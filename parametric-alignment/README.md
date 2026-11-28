@@ -2,6 +2,23 @@
 
 [Draft paper (PDF)](paper.pdf) · [LaTeX source](paper.tex)
 
+**Evolutionary log-odds scores.** For a stationary nucleotide model, score $i,j$ by $\log(P_{ij}(t)/\pi_j)$ and vary its evolutionary parameters, branch length and both affine gap prices. The sharp worst-case number of different optimal score summaries is $\Theta(n^p)$ in every open parameter window meeting the marker inequalities (paper, “Finite-time reversible nucleotide models”). This holds for fully charged global alignment and for fixed-row-count sum-of-pairs alignment.
+
+| Model | Sharp exponent $p$ |
+| --- | --- |
+| JC69 | $3/2$ |
+| K80 (K2P) | $12/5$ |
+| T92, K81 (K3P) | $10/3$ |
+| F81, TNe | $30/7$ |
+| TIMe | $21/4$ |
+| HKY85, F84, TN93 | $56/9$ |
+| TPM2u, TPM3u, TIM2, TIM3 | $36/5$ |
+| TVM, GTR | $55/6$ |
+
+The catalogue gives rigorous lower and upper indices for all 203 exchangeability partitions under uniform and free frequencies. They coincide in 118 of the 406 entries. For example, the SYM exponent lies between $36/5$ and $55/6$. Entries count distinct optimal score functions for one input. The GTR exponent also holds for any **fixed** site-rate distribution giving positive probability to a positive rate, including gamma rates with a fraction of invariant sites. The paper identifies eight further named submodels with the same fixed-law guarantee for their respective exponents. [Full catalogue](reversible_hierarchy.tsv) · [Rank and identity certificates](verify_reversible.py) · [Lean proof of the TN93 power identity](Reversible.lean)
+
+On the published fly introns with the same base frequencies and gap prices, changing only the CT exchangeability from 0.8 (HKY85) to 2 (TN93) changes every optimum from 29 gap positions in seven runs to 15 positions in five runs. The certificate covers the unrounded log-odds scores.
+
 **Theorem 12 covers full symmetric substitution matrices, including different rewards for identity matches.** With HOXD70 on DNA or BLOSUM62 on the 20 canonical amino acids, the following are sharp worst-case counts for one pair of length at most $n$ in every open neighborhood of the stated gap settings.
 
 | What varies | Distinct optimal summaries |
@@ -36,7 +53,7 @@ Every fixed open ratio window inside $2e<c_j<2(e+g)$ attains the corresponding o
 
 ## Reproduce
 
-With Lean 4.19.0, Python 3 and a LaTeX installation, run from this directory
+With Lean 4.19.0, Python 3.10 or newer and a LaTeX installation, run from this directory
 
 ```sh
 lake build
@@ -44,6 +61,8 @@ python3 verify.py
 python3 verify_direct_sum.py
 python3 verify_affine.py
 python3 verify_matrix.py
+python3 verify_reversible.py
+python3 verify_reversible.py --all | diff - reversible_hierarchy.tsv
 pdflatex paper.tex
 pdflatex paper.tex
 ```
