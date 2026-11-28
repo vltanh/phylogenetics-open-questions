@@ -1,0 +1,320 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\title{The largest decisive quartet collection that fixing taxa fail to complete}
+\author{Research note on catalogue question Q009}
+\date{November 28, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For $n\ge6$, a decisive collection of taxon sets that is not fixing taxon
+traceable covers at most $\bin n4-3n+13$ distinct quadruples. This proves
+Conjecture~1 of Fischer and Pott, whose construction attains the bound.
+More generally, among nonempty stable families of missing $k$-sets that
+contain no complete transversal system of a $k$-partition, the minimum
+size is $3(n-k)-1$ for every $k\ge3$ and $n\ge k+2$.
+We characterize all such families on $k+2$ vertices by graphs of girth at
+least five. The unique extremizer up to relabelling at this order comes from
+a five-cycle. Cloning a vertex gives sharp examples at every larger order.
+\end{abstract}
+
+\section{The question and its implication for reconstruction}
+Suppose that loci have been sampled on different subsets of a common set
+$X$ of $n$ taxa. Write $Q$ for the four-element subsets contained in at least
+one sampled subset. Decisiveness means that for every binary unrooted tree
+on $X$, its restrictions to the sampled subsets determine the tree uniquely.
+Fischer and Pott introduced a polynomial-time sufficient test. If an unknown
+four-set $F$ has an outside taxon $v$ for which all four replacements
+$F-u+v$, $u\in F$, are known, declare $F$ known. Repeat until no further
+addition is possible. A collection is \emph{fixing taxon traceable} (FTT)
+if this process fills all four-sets. Here the recorded object is a set of
+four distinct taxa. Several loci covering the same four taxa count once.
+
+Fischer and Pott constructed decisive non-FTT examples with
+$\bin n4-3n+13$ covered four-sets and asked if any larger example exists
+\cite[Theorem 3.22 and Conjecture 1]{FP}. Their maximality assertion is
+with respect to single additions to their construction. The question asks
+for the maximum over \emph{all} collections. We prove the proposed value.
+Consequently, when fewer than $3n-13$ quadruples are missing, the fixing
+test decides decisiveness exactly. At the threshold it can already reject a
+decisive collection. For such a collection, success certifies a unique tree for every compatible choice of locus trees, and failure supplies a negative decision.
+
+\subsection*{Prior work}
+Steel and Sanderson characterized decisive coverage by the four-way partition
+property \cite[Theorem 2]{SS}. Every partition into four nonempty blocks must
+have a covered transversal, a four-set selecting one taxon from each block.
+A failed partition permits two distinct trees with the same sampled
+restrictions. This criterion lets us work with an unordered set system
+without selecting a topology. Sanderson, McMahon and Steel considered the
+effect of patchy locus coverage in phylogenomic data and distinguished
+universal decisiveness from conclusions conditional on particular trees or
+sampling models \cite{SMS}. Our bound concerns universal decisiveness.
+
+Moan and Rusinko used linked systems of quartet trees to prove that
+$\bin n4-(n-4)$ covered quadruples force decisiveness, with a sharp
+threshold \cite[Theorem 3.10]{MR}. Their extremum concerns families that
+can fail decisiveness itself. Here the extremizing families are already
+decisive, and the obstruction is failure of a particular certificate.
+Parvini, Braught and Fern\'andez-Baca proved coNP-completeness for general
+decisiveness, related the partition criterion to no-rainbow colorings, and
+gave exact algorithms and satisfiability and integer-programming
+formulations \cite{PBF}. Fischer and Pott analyzed the fixing rule,
+compared its reach with the decisive class, and obtained sufficient
+density conditions and the extremal candidate \cite{FP}.
+
+Combinatorially the fixing rule adds the last missing face of a complete
+$k$-uniform hypergraph on $k+1$ vertices. This is the weak saturation
+operation studied for hypergraphs, for example by Pikhurko \cite{Pik}.
+The familiar weak saturation number minimizes the number of initially
+present edges needed to complete a hypergraph. We maximize the initial
+size subject both to failure of completion and to meeting every partition.
+The extra partition hypothesis changes even the least possible deficit: a partition with $k-1$ singleton blocks has
+only $n-k+1$ transversals, and this transversal system itself is stable.
+
+\section{A uniform extremal theorem}
+Let $D\subseteq\bin Xk$ be the missing sets, where $\bin Xk$ denotes the
+family of $k$-subsets. Call $D$ \emph{stable} if for every $F\in D$
+and $v\in X\setminus F$ at least one set $F-u+v$ with $u\in F$ also
+belongs to $D$. Equivalently, no $(k+1)$-set contains exactly one member
+of $D$. Write that $D$ \emph{contains a cut} if it contains every
+transversal of some partition of $X$ into $k$ nonempty blocks.
+For $Y\subseteq X$, put $D[Y]=\{F\in D:F\subseteq Y\}$. Stability
+passes to restrictions, by applying the defining condition with $v\in Y$.
+Absence of a cut passes to subfamilies on the same ground set.
+
+\begin{theorem}\label{t:lower}
+If $k\ge3$ and $D$ is nonempty, stable and contains no cut, then
+$|D|\ge 3(|X|-k)-1$.
+\end{theorem}
+
+\begin{lemma}\label{l:degree}
+Under the hypotheses of Theorem~\ref{t:lower}, every vertex belongs to
+at least three members of $D$.
+\end{lemma}
+\begin{proof}
+Fix $v$. There is a member containing $v$: if an initially chosen member
+omits $v$, apply stability to it with $v$. Write $L$ for the family of
+$(k-1)$-sets $t$ such that $t+v\in D$, with $v\notin t$. Given $t\in L$,
+use its $k-1$ singleton blocks and their nonempty complement as a partition.
+Some transversal $t+w$ lies outside $D$, and $w\ne v$. Stability of $t+v$
+with $w$ therefore replaces an element of $t$ and gives a second member of
+$L$ sharing $k-2$ elements with $t$.
+
+If $|L|\le2$, it therefore consists exactly of $S+c,S+d$ with $|S|=k-2$
+and distinct $c,d\notin S$. For any $y$ outside $S\cup\{c,d,v\}$, apply
+stability to $S+c+v$ with $y$. Removing anything except $v$ would give
+a third member of $L$ containing $y$. Thus $S+c+y\in D$, and the same
+argument gives $S+d+y\in D$. Both inclusions already hold for $y=v$.
+These sets form all transversals of the partition into the singletons of
+$S$, the pair $\{c,d\}$, and its remaining block (which contains $v$).
+This contradicts absence of a cut.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:lower}]
+Use strong induction on $n=|X|$ with $k$ fixed. When $n\le k$ the bound
+is immediate. When $n=k+1$, stability applied to a missing member with
+the remaining vertex gives a second member, as required. Now choose
+$F\in D$ and $v\notin F$, and put $D'=D[X-v]$. This is nonempty and stable.
+If it contains no cut on $X-v$, induction on $D'$ and
+Lemma~\ref{l:degree} prove the result.
+
+Otherwise choose a partition of $X-v$ all of whose transversals belong to
+$D'$. Write $A$ for a largest block, $a=|A|$, and $B_1,\ldots,B_{k-1}$
+for the remaining blocks. Put $b_i=|B_i|$, $p=\prod_i b_i$ and
+$e=\sum_i(b_i-1)$. Then
+\[
+ n=k+a+e,\qquad 3(n-k)-1=3a+3e-1.
+\]
+On extending $A$ by $v$, the resulting partition of $X$ must admit an
+unmissing transversal. It has the form $\{v\}\cup t_0$, where $t_0$
+selects one vertex of each $B_i$, because all the old transversals are missing.
+
+For $x\in A$ define its profile
+$L_x=\{t\subseteq X\setminus A:\{x\}\cup t\in D\}$. Every one of the
+$p$ choices of one vertex per $B_i$ belongs to every $L_x$. Applying
+stability to $\{x\}\cup t_0$ with $v$ cannot replace $x$, since
+$\{v\}\cup t_0\notin D$. It supplies an additional member of $L_x$
+obtained from $t_0$ by replacing one element with $v$. Thus
+$|L_x|\ge p+1$.
+
+\emph{Equal profiles.} Suppose all the $L_x$ are equal. If $p=1$, each
+$B_i$ is a singleton and the one transversal choice is $t_0$. Take the
+additional profile member just constructed, say $t_0-u+v$. For every
+$x\in A$, both $x+t_0$ and $x+(t_0-u+v)$ are missing. Adjoin $v$ to the
+singleton $\{u\}$ in the partition of $X-v$. All transversals of the
+resulting partition are now missing, a contradiction.
+
+Hence $p\ge2$, and $a\ge2$. Keep one representative $x_0$ of $A$ and
+all vertices outside $A$, obtaining $Y$. The family $D[Y]$ is nonempty
+and stable. If a partition of $Y$ had all its transversals missing, add
+the deleted vertices of $A$ to the block containing $x_0$. In any new
+transversal, replacing its new vertex of $A$ by $x_0$ gives an old missing
+transversal. Equal profiles imply that the new one is missing as well.
+This is a cut on $X$. We may therefore apply induction to $D[Y]$. Each
+of the $a-1$ deleted vertices contributes at least $p+1\ge3$ members
+meeting $A$ only at that vertex. These contributions are disjoint from
+each other and from $D[Y]$, giving the bound on $X$.
+
+\emph{Unequal profiles.} If $L_x\ne L_y$, interchange $x,y$ if necessary
+and take $t\in L_x\setminus L_y$. Apply stability to $x+t$ with $y$.
+Replacing $x$ gives the unmissing $y+t$, so the resulting missing member
+meets $A$ exactly in $\{x,y\}$. Distinct unordered pairs give distinct
+such members. A profile class of size $h$, $1\le h<a$, has
+$h(a-h)\ge a-1$ pairs crossing to its complement, since
+$(h-1)(a-h-1)\ge0$. Adding the members meeting $A$ in a singleton gives
+\begin{equation}\label{eq:mixed}
+ |D|\ge a(p+1)+a-1=a(p+2)-1.
+\end{equation}
+This suffices whenever $a(p-1)\ge3e$. Expanding
+$\prod_i(1+(b_i-1))$ gives $p-1\ge e$, which suffices for $a\ge3$.
+Unequal profiles require $a\ge2$. For $a=2$, let $j$ be the number of
+two-element blocks among the $B_i$. Then $p=2^j$, $e=j$.
+The inequality $2(2^j-1)\ge3j$ holds for $j=0$ and for $j\ge2$
+(by induction starting at $2$).
+
+It remains to treat $a=2$, $j=1$. Write $A=\{x,y\}$,
+$B_1=\{b,c\}$, with $S$ the set of all the $k-2$ singleton vertices
+in the other $B_i$. The target is eight and \eqref{eq:mixed} gives seven.
+If $|D|=7$, each of $L_x,L_y$ has exactly three members, one missing
+set meets $A$ in two vertices, and no missing set is disjoint from $A$.
+For $z\in\{x,y\}$ its profile contains $S+b$ and $S+c$. Applying
+stability with $v$ to $z+S+b$ cannot replace $z$, so the unique
+remaining profile member contains $v$ and lies in $S\cup\{b,v\}$.
+Repeating with $c$ puts the same member in $S\cup\{c,v\}$. Its
+size is $k-1$, forcing it to equal $S+v$. This identifies both profiles
+and contradicts their inequality. The induction is complete.
+\end{proof}
+
+\section{Sharpness and classification at the first possible order}
+\begin{theorem}\label{t:small}
+Let $n=k+2$, and form a graph $G$ on $X$ with edge $X\setminus F$ for
+each $F\in D$. Then $D$ is stable and contains no cut exactly when $G$
+has no vertex of degree one and has no cycle of length three or four.
+The nonempty such families of size five correspond exactly to five-cycles
+with $k-3$ isolated vertices.
+\end{theorem}
+\begin{proof}
+The number of missing facets in the $(k+1)$-set $X-u$ is $\deg_G(u)$.
+A partition into $k$ blocks has either one triple or two pairs, with all
+other blocks singletons. In the first case, complements of its transversals
+are the three edges of a triangle. In the second case they are the four
+edges between the pairs. Conversely, a triangle or a four-cycle gives the
+associated partition, including when the cycle has a chord. A finite
+nonempty graph of minimum nonisolated degree at least two has a cycle.
+Under the stated exclusions it has at least five edges, and with exactly
+five edges it consists of a five-cycle and isolated vertices.
+\end{proof}
+
+\begin{lemma}\label{l:clone}
+Clone a vertex $w$ by introducing $z$, retaining all old members of $D$,
+and adjoining $F-w+z$ for each $F\in D$ containing $w$. Stability and
+absence of a cut are preserved. The number of members increases by
+$\deg_D(w)$, and that degree at $w$ is unchanged.
+\end{lemma}
+\begin{proof}
+For stability use the equivalent $(k+1)$-set test. A test set containing
+at most one of $w,z$ corresponds by relabelling to an old test set.
+If it contains both, its only possible missing facets omit one of $w,z$,
+and these two facets have equal status. For a partition of the extended
+ground set, delete $z$. If all blocks survive, an old unmissing transversal
+works. If $\{z\}$ is a block, take a transversal using both $z$ and $w$;
+no missing set contains them together. The count follows by the defining
+bijection.
+\end{proof}
+
+\begin{corollary}
+For $k\ge3$ and $n\ge k+2$, the minimum in Theorem~\ref{t:lower} is
+$3(n-k)-1$. For $n=k+2$ it is achieved by a single isomorphism class.
+\end{corollary}
+\begin{proof}
+Start with the five-cycle of Theorem~\ref{t:small}. A cycle vertex belongs
+to precisely three of the five complementary $k$-sets. Clone this vertex
+$n-k-2$ times. Lemma~\ref{l:clone} gives $5+3(n-k-2)$ members.
+\end{proof}
+For completeness, at $n=k$ the unique possible missing set is a cut.
+At $n=k+1$ a nonempty stable family has at least two members. The
+complementary singletons of any two members form a two-element block,
+which together with the remaining singleton blocks gives a cut. Thus
+$n=k+2$ really is the first order with an example.
+
+\section{Returning to fixing taxa}
+Start with any decisive family of covered quadruples $Q$. Its complement
+contains no cut by the four-way partition criterion. Iterative fixing
+shrinks the missing family to a stable subfamily $D$ that still contains
+no cut. The terminal family is independent of the order of fixing: a stable
+subfamily of the initial missing family survives every step, since any
+proposed deletion from it has a second missing facet in the same five-set.
+Thus the terminal family is the largest stable subfamily. If fixing fails,
+$D$ is nonempty. Theorem~\ref{t:lower} yields
+\[
+ \bin n4-|Q|\ \ge\ |D|\ \ge\ 3n-13.
+\]
+Conversely the sharp constructions above are nonempty stable deficits with
+no cut, hence give decisive non-FTT collections of the asserted size. Such
+a collection can be realized by taking its quadruples themselves as loci.
+At the maximum, equality also implies that the initial missing family
+already equals its terminal family: there is no successful first fixing
+step. On six taxa the classification gives $\bin65(5-1)!/2=72$ labelled
+maximizers. The published construction of Fischer and Pott is an instance
+of cloning a cycle vertex (up to relabelling).
+
+\subsection*{Verification}
+The companion program checks the original closure and four-way partition
+conditions for all $2^{15}=32{,}768$ quartet families on six labelled taxa,
+recovering exactly 72 maximizers. It independently searches for a smallest
+stable deficit by pinning one missing facet up to relabelling. Whenever a
+simplex has a unique missing facet, every stable extension must add at least
+one other facet of that simplex; all possibilities are searched. A branch
+containing a cut can be discarded because adding further missing sets retains
+that cut. The search gives minima eight and eleven for quartets at $n=7,8$, as well as
+five, eight and eleven for $k=3$ and $n=5,6,7$ respectively. The
+seven- and eight-taxon searches also return every minimizer containing one
+designated quartet. Comparing these families against all relabellings of
+the construction gives one isomorphism class at each order, with 1,260 and
+3,360 labelled maximizers respectively. Pinning one quartet loses no
+isomorphism class. At the optimum every initial deficit is stable by the
+equality argument above, so these counts also apply before closing the
+input. The cloning construction passes the two defining conditions for all
+$3\le k\le6$ and $k+2\le n\le11$.
+
+Lean checks the sharp upper bound and a matching construction on arbitrary
+finite label sets. The theorem \texttt{fischer\_pott\_maximum} quantifies
+over collections of loci and counts their distinct covered quadruples.
+\texttt{minimum\_stable\_deficit} gives both directions in every rank.
+The formal development implements the fixing passes and proves that their
+terminal family is the largest stable subfamily. It uses the four-way
+partition criterion as its definition of decisive coverage; its equivalence
+to tree uniqueness is the theorem of Steel and Sanderson \cite{SS}.
+Lean also checks the degree-one part of Theorem~\ref{t:small}. The
+short-cycle characterization in that theorem has the hand proof above,
+and the orbit counts at seven and eight taxa are computational.
+
+\begin{thebibliography}{9}
+\bibitem{SS} M. Steel and M. J. Sanderson. Characterizing phylogenetically
+decisive taxon coverage. \emph{Applied Mathematics Letters} 23 (2010),
+82--86. \href{https://doi.org/10.1016/j.aml.2009.08.009}{doi:10.1016/j.aml.2009.08.009}.
+\bibitem{SMS} M. J. Sanderson, M. M. McMahon and M. Steel. Phylogenomics
+with incomplete taxon coverage: the limits to inference.
+\emph{BMC Evolutionary Biology} 10 (2010), 155.
+\href{https://doi.org/10.1186/1471-2148-10-155}{doi:10.1186/1471-2148-10-155}.
+\bibitem{MR} E. Moan and J. Rusinko. Combinatorics of linked systems of
+quartet trees. \emph{Involve} 9 (2016), 171--180.
+\href{https://doi.org/10.2140/involve.2016.9.171}{doi:10.2140/involve.2016.9.171}.
+\bibitem{PBF} G. Parvini, K. Braught and D. Fern\'andez-Baca. Checking
+phylogenetics decisiveness in theory and in practice. \emph{IEEE/ACM
+Transactions on Computational Biology and Bioinformatics} 19 (2022),
+3307--3316. \href{https://doi.org/10.1109/TCBB.2021.3128381}{doi:10.1109/TCBB.2021.3128381}.
+\bibitem{FP} M. Fischer and J. Pott. Perfect taxon sampling and fixing
+taxon traceability: Introducing a class of phylogenetically decisive
+collections of taxon sets. \emph{Bulletin of Mathematical Biology} 87 (2025),
+94. \href{https://doi.org/10.1007/s11538-025-01457-7}{doi:10.1007/s11538-025-01457-7}.
+\bibitem{Pik} O. Pikhurko. Weakly saturated hypergraphs and exterior
+algebra. \emph{Combinatorics, Probability and Computing} 10 (2001),
+435--451. \href{https://doi.org/10.1017/S0963548301004746}{doi:10.1017/S0963548301004746}.
+\end{thebibliography}
+\end{document}
