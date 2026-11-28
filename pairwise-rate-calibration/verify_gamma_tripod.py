@@ -123,7 +123,7 @@ def gtr_sampling():
     pi=np.array([.31,.19,.27,.23])
     q=np.array([[0.,.7,3.,.5],[.7,0.,.4,2.],[3.,.4,0.,1.],[.5,2.,1.,0.]])*pi
     np.fill_diagonal(q,-q.sum(axis=1))
-    law=patterns(pi,q,[.45,.45,1.0],.83,4,"mean",0.)
+    law=patterns(pi,q,[.19,.62,1.15],.83,4,"mean",0.)
     rng=np.random.default_rng(88653)
     states=np.array(np.unravel_index(np.arange(64),(4,4,4)))
     for n in (10000,100000):

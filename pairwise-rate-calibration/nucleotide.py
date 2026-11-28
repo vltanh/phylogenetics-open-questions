@@ -41,8 +41,8 @@ def named_channels(reduced, model):
     return values
 
 
-def named_generator(decays, pi, model, alphabet, reference_channel=None):
-    """Least-squares fit to the three contrast decays, in reference-mode units."""
+def integrated_named_generator(decays, pi, model, alphabet):
+    """Fit integrated exchangeabilities to three additive contrast lengths."""
     a, c, g, t = map(alphabet.index, "ACGT")
     pur, pyr = pi[a] + pi[g], pi[c] + pi[t]
     design = np.array([[1., 0., 0.], [pyr, pur, 0.], [pur, 0., pyr]])
@@ -62,11 +62,17 @@ def named_generator(decays, pi, model, alphabet, reference_channel=None):
     np.fill_diagonal(q, 0.)
     np.fill_diagonal(q, -q.sum(axis=1))
     fitted = design @ fit.x
-    reference = fitted.min() if reference_channel is None else fitted[reference_channel]
-    relative = q / reference
-    mean_rate = float(-pi @ relative.diagonal())
     params = ({"kappa_AG": ar/beta, "kappa_CT": ay/beta}
               if model == "tn93" else {"kappa": ar/beta})
     if model == "t92":
         params["gc_fraction"] = pi[g] + pi[c]
+    return q, fitted, params
+
+
+def named_generator(decays, pi, model, alphabet, reference_channel=None):
+    """Normalize a fitted generator and recover lengths in expected substitutions."""
+    q, fitted, params = integrated_named_generator(decays, pi, model, alphabet)
+    reference = fitted.min() if reference_channel is None else fitted[reference_channel]
+    relative = q / reference
+    mean_rate = float(-pi @ relative.diagonal())
     return relative/mean_rate, mean_rate, params

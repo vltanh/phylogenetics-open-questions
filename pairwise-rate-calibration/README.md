@@ -15,21 +15,28 @@ Three fixed anchor taxa and two further taxa generically identify an unknown one
 
 The sparse design calibrates the law. Recovering the whole tree and its edge parameters uses complete pairs. If m probes are available and the three anchor readings are intact, maximum agreement also recovers the law after e arbitrary probe-block errors and s erasures whenever 2e + s < m − d. The companion [finite-rate study](../finite-rate-pairwise/) obtains earlier bounds for finite mixtures and [the F81 study](../f81-gamma-invariant/) treats full quartet patterns.
 
-## Three-taxon GTR+Gamma
+## GTR+Gamma without a molecular clock
 
-For GTR with a fixed number of gamma rate categories, including Yang’s four conditional means, **three taxa identify gamma shape, normalized GTR matrix and all three branch lengths on every positive molecular-clock tree**. The competing GTR tree can have unrestricted lengths. Three also suffice on almost every positive tripod for each fixed GTR matrix. The same results cover median categories, continuous gamma and a known invariant fraction. The larger-tree topology follows from additional pair tables after calibration.
+| Model and observations | What the population distribution identifies |
+|---|---|
+| GTR+Γ4, or any fixed continuous, conditional-mean or median gamma convention and known invariant fraction | **Every three-taxon tree with distinct tips** identifies the gamma shape, normalized generator and three arm lengths. The generator can be any irreducible reversible matrix on at least three states. Two tips are insufficient. |
+| Branch-specific TN93, HKY85 or T92 with common stationary frequencies, fixed gamma convention and known invariant fraction | **Every three distinct tips** calibrate the shape even if each branch has its own transition and transversion exchangeabilities. Additional pair tables recover each integrated edge generator and the unrooted tree. |
+| GTR with unknown invariant fraction and unknown category count, including continuous gamma as a candidate | **Any three of the four triplet marginals** identify the law and tree for almost every positive branch-length vector on each resolved quartet topology, for every fixed generator on at least three states. Three taxa can give exactly the same full joint distribution at different parameter values. |
+| Binary with known invariant fraction and convention | Three distinct tips suffice with unequal stationary frequencies. Under symmetric substitution four suffice on every positive quartet, and three are insufficient. |
 
-For nonuniform HKY85, T92 and TN93, and for F81 and JC, three pair correlations and one three-way moment identify shape on **every** positive tripod. A mixed three-way moment handles symmetric GTR cases with zero individual skew. On scalene trees its ordering can be checked directly from observations. The theorem fixes the category count and the invariant fraction. A pair alone allows different shapes when the substitution matrix is unknown. [Proof and literature](gamma-tripod.tex) · [Lean algebra](Calibration/GammaTripod.lean)
+The fixed-convention result allows repeated substitution decays, zero exchangeabilities consistent with irreducibility, arbitrarily unequal branch lengths, and one zero arm. Two mixed three-tip moments and three pair correlations give a monotone equation for the gamma shape once a pair table supplies the spectral basis. A nonzero-skew contrast needs only one three-way moment. The homogeneous GTR and branch-specific TN93 conclusions even admit competing commuting reversible edge matrices with shared composition. Separate calendar times and lineage speeds require external information. [Proof and literature](gamma-tripod.tex) · [Lean proof components](Calibration/GammaTripod.lean) · [Draft PDF](paper.pdf)
 
 ~~~sh
 python gamma_tripod.py alignment.fa --categories 4
-python gamma_tripod.py alignment.fa --categories 4 --anchors 7 --design skew
-python gamma_tripod.py alignment.fa --categories 4 --discretization median
-python gamma_tripod.py alignment.fa --categories 0
+python gamma_tripod.py alignment.fa --model tn93 --branch-specific
+python gamma_tripod.py alignment.fa --fit-invariant --category-candidates 0 2 4 8
+python gamma_tripod.py alignment.fa --anchors 7 --design skew --discretization median
+python gamma_tripod.py binary.fa --design binary --alphabet 01
 python verify_gamma_tripod.py
+python verify_nonclock.py
 ~~~
 
-The first three FASTA taxa are the default calibration triple. Additional taxa enter the distance tree. Increasing `--anchors` pools triple residuals. The default mixed and optional skew methods invert a monotone equation and report failure if the data do not bracket a shape. The `pairs` design fits variation in corrected mode ratios over a bounded numerical search. For three taxa it requires distinct modes and generic distances. The default shape interval is 0.1 to 20. The tree is unrooted with lengths in expected substitutions per site.
+The first three FASTA taxa supply the default calibration triple. The joint shape/invariant/category fit and the symmetric binary design use four anchors by default. Additional taxa enter the distance tree, and increasing `--anchors` pools more moment equations. The default shape interval is 0.1 to 20. The mixed and skew methods report failure when sampling error leaves no root in the interval. The joint fit reports the residual of every requested category count from a bounded numerical search. Zero denotes continuous gamma. The branch-specific output gives each edge matrix integrated over its lineage and a Newick tree in expected substitutions per site.
 
 ## HKY85, T92, TN93 and GTR
 
