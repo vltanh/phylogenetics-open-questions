@@ -30,4 +30,4 @@ pdflatex -halt-on-error paper.tex
 pdflatex -halt-on-error paper.tex
 ```
 
-The Python checker needs NumPy, SciPy and Python 3.10 or newer. It shares the sibling definitive-quartets project's labelled-tree enumerator. The default Python run stops at five taxa. The six-taxon run includes all 104 rivals for each cover on each of the two target shapes. The checker also validates the sharp caterpillar examples through order 40.
+The Python checker needs NumPy, SciPy and Python 3.10 or newer. It shares the Q003 project's labelled-tree enumerator. The default Python run stops at five taxa. The six-taxon run includes all 104 rivals for each cover on each of the two target shapes. The checker also validates the sharp caterpillar examples through order 40.

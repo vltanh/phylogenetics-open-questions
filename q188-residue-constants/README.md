@@ -22,7 +22,7 @@ This gives the exact leading coefficient q(U)/(8·65²) for every finite seed. S
 
 [ResidueConstants.lean](ResidueConstants.lean) proves saturation after two periods, the exact update for a covered alphabet, the geometric recurrence, and the real limit for the actual deck of any rooted binary seed, and the resulting lower bound for the corresponding global residue constant. The main declarations in `LeafGrowth.ResidueConstants` are `attachment_exact`, `period_step`, `pump`, `root_period_limit`, and `lower_residue`. The global theorem about maximizing templates is a manuscript proof and uses the bounded-core theorem from the preceding draft.
 
-The project depends on the sibling leaf-induced-growth package and uses its pinned Lean 4.35.0 toolchain. From this directory:
+The project depends on the sibling q185-leaf-induced-growth project and uses its pinned Lean 4.35.0 toolchain. From this directory:
 
 ```sh
 lake exe cache get
