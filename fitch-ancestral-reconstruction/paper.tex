@@ -1,0 +1,208 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.9in,top=.86in,bottom=.85in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,xcolor}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=black]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyfoot[L]{\small Ancestral-state reconstruction}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.5pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\U}{U}\newcommand{\A}{H}
+\newcommand{\acc}{\operatorname{acc}}
+\newcommand{\MP}{\mathrm{MP}}
+\newcommand{\CC}{\mathrm{coin}}
+\newcommand{\E}{\mathbb E}
+\hypersetup{pdftitle={A sharp alphabet threshold for Fitch ancestral-state reconstruction}}
+\renewcommand{\labelitemi}{$\bullet$}
+\begin{document}
+{\huge\bfseries A sharp alphabet threshold for Fitch ancestral-state reconstruction\par}
+\vspace{5pt}
+{\small Working manuscript \hfill November 27, 2026}\par
+\bigskip
+Herbst, Li and Steel [1, Conjecture 1] asked whether Fitch maximum parsimony estimates the ancestral state at the root of a known tree at least as accurately as a simple randomized estimator. They proved the claim for two states. We classify the alphabet sizes for which it holds on all trees. We also give a quantitative lower bound for every alphabet, identify the worst three-leaf clock deficit, and certify the three undecided clock alphabets through eight leaves.
+
+\textbf{Theorem.} In the symmetric Neyman model on an alphabet of size $r\ge2$, the inequality
+\[
+ P(\text{Fitch reconstructs the root})\ \ge\ P(\text{coin toss reconstructs the root})
+\]
+holds on every finite rooted binary tree, for every assignment of edge lengths, if and only if $r\le5$. A single three-leaf topology and a single choice of transition parameters give strict counterexamples for every $r\ge6$. All four edges have finite positive length.
+
+\textbf{The model.} Condition on the true root state $\alpha$. An edge with retention parameter $s$ copies its parent state with probability $s$ and otherwise draws a uniform state from the entire alphabet. Thus
+\[
+ K_s(i,j)=s\mathbf 1_{i=j}+(1-s)/r,\qquad K_s K_t=K_{st}.
+\]
+For the rate-one Neyman model, $s=\exp(-r\ell/(r-1))$ on an edge of length $\ell$. The branches evolve independently given the state at their parent. Symmetry makes the accuracy independent of the choice of $\alpha$.
+
+\textbf{The estimators.} Fitch assigns each leaf its observed singleton. To merge two nonempty sets $A,B$, write $F(A,B)=A\cap B$ when they intersect and $F(A,B)=A\cup B$ otherwise. Carry the full sets to the root and there select one state uniformly. The coin-toss estimator starts at the root, chooses a child with probability $1/2$ at each fork, and returns the state of the leaf it reaches. The coins are independent of the character. For two leaves these procedures agree in accuracy, even conditional on their observations.
+
+\textbf{Reduction to two kinds of random set.} Let $U_i$ be uniform on all $i$-subsets of the alphabet and $H_i$ uniform on those containing $\alpha$. A distribution invariant under permutations fixing $\alpha$, supported on $i$-subsets, is determined by the probability $h$ that it contains $\alpha$. When $h\ge i/r$, it is a mixture of $U_i$ and $H_i$, whose inclusion probabilities are $i/r$ and $1$. For $i=r$ the two laws coincide.
+
+For Fitch sets this inequality also follows from Theorem 5 and Corollary 2 of [1]. We give a direct closure proof on the next page, so the argument requires no accuracy theorem as an input.
+
+\newpage
+\section*{1\quad A local inequality for Fitch sets}
+\textbf{Closure.} Conditional on the state at a vertex, the Fitch sets arriving from each child are mixtures of the laws $U_i,H_i$ relative to that state. At a leaf the observed set has law $H_1$. Crossing a parent edge keeps the child's conditional law, with the parent as the reference state, with probability $s$. On a redraw, symmetry makes the set uniform conditional on its size. It remains to check closure under a merge of two independent component laws.
+\begin{itemize}\setlength\itemsep{0pt}
+\item Two uniform laws give a uniform output conditional on its size, by permutation symmetry. Two laws conditioned to contain $\alpha$ always give an intersection containing $\alpha$.
+\item Suppose $A\sim H_i$ and $B\sim U_j$. Given $A$ and $|A\cap B|=k>0$, the intersection is a uniform $k$-subset of $A$. Its probability of containing $\alpha$ is $k/i\ge k/r$. On disjointness, the output contains $\alpha$. The mixture characterization on page 1 applies at each output size.
+\end{itemize}
+Induction over the tree proves closure. Conditioning on a parent state preserves independence between its child branches.
+
+For a set law $L$ write $\acc(L)=\E[\mathbf 1_{\alpha\in S}/|S|]$ for $S\sim L$. In particular $\acc(U_i)=1/r$ and $\acc(H_i)=1/i$.
+
+\textbf{Merge lemma.} For $2\le r\le 5$, the accuracy after merging two independent child sets is at least the mean of their accuracies, all measured relative to the same parent state.
+
+\textit{Proof.} Both sides are affine in each child law separately. It suffices to check pairs of component laws. For $U_i,U_j$ both sides equal $1/r$. For $H_i,H_j$ the intersection contains $\alpha$ and has size at most $\min(i,j)$, giving at least the larger input accuracy.
+
+For $H_i,U_j$, put $D=\binom{r-i}{j}/\binom{r}{j}$, the disjointness probability, with the numerator zero when $j>r-i$. On a nonempty intersection the output, after the final uniform choice, is uniform on $A$ conditional on $A$ and intersection size. On disjointness the success probability is $1/(i+j)$. Thus the desired inequality is
+\[
+ \frac{1-D}{i}+\frac{D}{i+j}\ \ge\ \frac12\left(\frac1i+\frac1r\right)
+ \quad\Longleftrightarrow\quad 2rjD\le(r-i)(i+j).
+\]
+For $i=r$ this is immediate. For $1\le i<r$,
+\[
+ \frac{D}{r-i}=\frac{1}{r}\,\frac{\binom{r-i-1}{j-1}}{\binom{r-1}{j-1}} .
+\]
+This decreases weakly with $i$, while $i+j$ increases. It suffices to check $i=1$. The difference between the right and left sides there is
+\[
+ (r-1)(1+j)-2j(r-j)=(j-1)(2j+1-r).
+\]
+It is zero for $j=1$ and nonnegative for $j\ge2$ when $r\le5$. Symmetry covers the reversed order. \hfill$\square$
+
+\newpage
+\section*{2\quad From one merge to the whole tree}
+Both estimators commute with permutations of the alphabet. Suppose either estimates the state at a child with accuracy $p$ conditional on that state. Its accuracy relative to the parent across an edge of retention $s$ is $sp+(1-s)/r$. On a redraw, the estimate is uniform by symmetry. This affine map preserves inequalities.
+
+Now induct on the number of leaves. Both estimators are exact on a single leaf. Transfer the inductive comparisons from the two child roots across their incident edges. Their coin accuracies average to the parent's coin accuracy. The merge lemma bounds the parent's Fitch accuracy below by the mean of the two transferred Fitch accuracies. This proves the positive half of the theorem. An optional unary stem obeys the same affine transfer.
+
+\section*{3\quad An exact three-leaf calculation}
+Use topology $(a,(b,c))$ with internal vertex $v$ above $b,c$. Assign retention $x$ to $\rho a$, $y$ to $\rho v$, and $z$ to each of $vb,vc$. We compute $\Delta_r=P(\MP\text{ correct})-P(\CC\text{ correct})$. The coin benchmark is
+\[
+ P(\CC\text{ correct})=\frac1r+\frac{r-1}{2r}(x+yz).
+\]
+At the cherry, uniform selection from its Fitch set agrees in distribution with randomly choosing $b$ or $c$, conditional on their observed states. If they coincide, the root merges two singletons. Its contribution to the gap is zero for every such pattern. Otherwise the cherry outputs a pair, an event of probability
+\[
+ m=\frac{r-1}{r}(1-z^2).
+\]
+Indeed, a terminal child equals the state at $v$ with probability $u=z+(1-z)/r$ and reaches each specified other state with probability $w=(1-z)/r$. Coincidence has probability $u^2+(r-1)w^2$, independent of the state at $v$.
+
+Given discordance, the pair law relative to $\alpha$ is $(1-h)U_2+hH_2$ with $h=2yz/(1+z)$ for $r>2$ and $0<z<1$. To see this, relative to the state of $v$, the probabilities of a specified pair containing and excluding that state differ by $2uw-2w^2=2zw$ before conditioning. Crossing the stem scales this difference by $y$. The unconditional mass assigned to the $H_2$ component is therefore $(r-1)2yzw=mh$. The direct leaf has independent law $(1-x)U_1+xH_1$.
+
+The entries below are the root's excess over the mean input accuracy, given the component pair. They follow by intersecting the sets and taking their union on a miss, as in the merge lemma.
+\[
+\begin{array}{c|cc}
+ &U_2&H_2\\\hline
+ U_1 &0&(r-2)/(12r)\\[2pt]
+ H_1 &(5-r)/(6r)&1/4
+\end{array}
+\]
+Averaging with the indicated mixture weights and multiplying by $m$ gives
+\[
+\boxed{\displaystyle
+\Delta_r=\frac{(1-z)(r-1)}{6r^2}
+ \big[x(1+z)(5-r)+yz(r-2)(1+4x)\big].}
+\tag{1}
+\]
+
+\newpage
+\section*{4\quad The threshold and the molecular clock}
+Take $(x,y,z)=(3/4,1/4,1/5)$ in (1). Then
+\[
+ \Delta_r=-\frac{(r-1)(7r-41)}{75r^2}<0\qquad(r\ge6).
+\]
+In particular, for six states the coin succeeds with probability $1/2=270/540$ and Fitch with probability $269/540$. This completes the theorem. Two leaves always give equality, so three is the minimum number needed for a strict reversal.
+
+Li, Steel and Zhang [2] asked whether, on a molecular-clock tree, Fitch is at least as accurate as any single leaf. Every root-to-leaf path then has the same retention, and the coin estimator has exactly the accuracy of each leaf. The positive theorem therefore proves the five-state case on arbitrarily large clock trees. Earlier work established the two-state case [3] and the three- and four-state cases [4]. Jin [5] gave a three-leaf clock counterexample at $r=20$.
+
+\textbf{Three-leaf clock classification.} On this topology the clock requires the two cherry edges to have equal retention $z$ and the direct edge to have $x=yz$. Equation (1) becomes
+\[
+ \Delta_r=\frac{x(1-z)(r-1)}{6r^2}
+           \big[3-(r-5)z+4x(r-2)\big].
+\]
+For $3\le r\le8$ the bracket is nonnegative since $0\le z\le1$. The two-state case follows already from the merge lemma. For every $r\ge9$, choose $z=7/8$, $y=1/56$, and $x=1/64=yz$. The bracket is $(116-13r)/16<0$. At nine states Fitch succeeds with probability $62207/497664$, and each individual leaf with probability $1/8=62208/497664$. All lengths are positive and finite. Cases with a zero-length edge follow by continuity wherever an intermediate conditional law was defined only for $0<z<1$.
+
+Thus the arbitrary-tree comparison has a complete alphabet classification. For the single-leaf comparison on clock trees, the remaining alphabet sizes in this analysis are six, seven and eight. Section 7 rules out counterexamples through eight leaves.
+
+
+\textbf{Topology and strictness.} When $2\le r\le5$, every binary tree with at least three leaves and strictly positive finite edge lengths satisfies strict dominance. When $r\ge6$, every such topology admits nonempty open sets of parameters giving each sign of the difference. Under a clock this sign reversal on every topology holds for $r\ge9$. The proofs are given below.
+
+\newpage
+\section*{5\quad All tree shapes and alphabets}
+To prove strictness, track positive mixture weights in the closure construction. A subtree always has a positive $H_1$ component: start at its leaves and use the copy part of every edge. Along any positive finite edge both the copy and redraw components have positive mass. At a fork we can therefore pair $H_1$ from one side with $U_1$ from the other. On their disjointness the output has law $H_2$, with positive weight. This remains true for $r=2$, where $H_2=U_2$. At the root of a tree with at least three leaves at least one child is a fork. A positive-weight $H_2,H_1$ pairing across the root yields accuracy $1$, against mean input accuracy $3/4$. All other pairings satisfy the weak inequality when $r\le5$.
+
+For the sign reversals, partition the tips of the prescribed tree into three clades by taking the two children of an internal child of the root and the opposite child of the root. Assign the edges leading to these clades the three pendant lengths of a strict tripod example, with the fourth edge giving its stem. Set all further edges to zero. Each clade then returns a singleton with the ancestral state of its clade root, for both methods. Finite-tree accuracies are continuous in all edge parameters. Assigning the clades sufficiently small positive internal lengths therefore preserves any strict sign. Under a clock give each substituted clade a small common tip height and reduce its incident pendant length by that height. Single-leaf clades need no adjustment. This keeps the total height fixed. The positive example for every $r$ can be taken from the clock tripod formula with $y,z<1$ sufficiently close to one. The negative examples are those of Section 4. The resulting strict inequalities persist on relatively open sets of clock metrics.
+
+\textbf{A bound for every $r$.} Write $B=p-1/r$ for an estimator's excess accuracy over a uniform guess. Define the local constant
+\[
+ k_r=1-\max_{1\le j\le r}\frac{j(r-j)}{(r-1)(j+1)}.
+\]
+For independent admissible Fitch-set laws at a fork, $B_{\rm out}\ge k_r(B_1+B_2)$. This is the largest such constant on the class of mixtures $U_i,H_i$.
+Indeed, for $H_i,U_j$ with $i<r$ the ratio is $1-rjD/((r-i)(i+j))$ by Section 1. The smallest ratio for fixed $j$ is at $i=1$. The pair $H_1,U_j$ achieves it. Two $H$ laws give at least half the sum, and two $U$ laws give zero on both sides. Taking $j=1$ shows $k_r\le1/2$; the formula also gives $k_r>0$. The maximizing integers satisfy $j(j+1)\le r+1\le(j+1)(j+2)$, as follows by subtracting consecutive terms. In particular $k_r=1/2$ exactly for $r\le5$.
+
+An edge multiplies excess accuracy by its retention. Iterating from the leaves $L(T)$, with $d(v)$ their depths in edges, gives the explicit all-tree estimate
+\[
+ \Pr(\MP\text{ correct})\ \ge\ \frac1r+
+ \left(1-\frac1r\right)\sum_{v\in L(T)} k_r^{d(v)}
+       \prod_{e\in\mathrm{path}(\rho,v)}s_e .
+\]
+Sharpness here concerns the local mixture inequality. The optimal global constant among actually attainable tree laws may be larger when $r>5$.
+
+\newpage
+\section*{6\quad Extremal three-leaf accuracies}
+Allow unequal cherry retentions $u,v$ and retain the parameters $x,y$ for the direct branch and cherry stem. The four-event calculation of Section 3 now gives
+\[
+ \Delta=\frac{r-1}{12r^2}\big[2x(1-uv)(5-r)+y(u+v-2uv)(r-2)(1+4x)\big].
+\]
+Indeed, the discordance mass is $(r-1)(1-uv)/r$ and the mass assigned to its $H_2$ component is $(r-1)y(u+v-2uv)/r$. Substituting in the same table gives the formula for $r>2$. For $r=2$ the two pair laws coincide, so either decomposition gives the same result.
+
+\textbf{Sharp nonclock deficit.} On the closed parameter cube the minimum gap is $-(r-1)\max(r-5,0)/(6r^2)$. For $r\ge6$ the second term is nonnegative and $x(1-uv)\le1$; equality is obtained at $x=1,y=u=v=0$. For smaller alphabets the nonnegative minimum is zero, attained when all lengths vanish. The closed-cube extremum is an infimum over positive finite lengths. As $r$ grows, the worst three-leaf loss approaches $1/6$ in absolute accuracy. The maximum gap is $(r-1)/(4r)$. The gap is affine in each of $u,v$ separately, so it suffices to check their four endpoint pairs. At $(1,1)$ it vanishes. At $(0,0)$ the bound follows from $2(5-r)\le3r$. At $(1,0)$ or $(0,1)$ the bracket is largest at $y=1$, where it is $(r-2)+(2r+2)x\le3r$. Equality holds at $x=y=u=1,v=0$. By continuity the interval between the two extrema is precisely the closed-cube range.
+
+\textbf{Sharp clock deficit.} For $r\ge9$, the minimum over clock tripods is
+\[
+ -\frac{(r-1)(r-8)^3}{648r^2(r-5)(r-2)}.
+\]
+It is attained at positive finite lengths. To prove this, write $A=r-5$, $B=r-2$, $L=r-8$. In the clock coordinates $0\le x=yz\le z\le1$, the gap is $(r-1)/(6r^2)$ times $x(1-z)(4Bx-s)$, where $s=Az-3$. For $s\le0$ it is nonnegative. For $s>0$, completing the square gives the minimum at $x=s/(8B)$ for fixed $z$. This point satisfies $0<x<z$. Maximizing $(1-z)s^2=(L-s)s^2/A$ then gives $s=2L/3$, since
+\[
+ 4L^3-27(L-s)s^2=(2L-3s)^2(L+3s).
+\]
+Thus $z=(2A+3)/(3A)$, $x=L/(12B)$ and $y=x/z$. Substitution proves the claim. At nine states the largest clock-tripod loss is $1/183708$. The simple rational clock example of Section 4 has loss $1/497664$.
+
+For completeness the clock maximum, for every $r\ge2$, is
+$\tfrac{r-1}{2r^2}z_*(1-z_*)(1+(r-1)z_*)$, where
+$z_*=((r-2)+\sqrt{r^2-r+1})/(3(r-1))$.
+For fixed $z$ the gap is convex in $x\in[0,z]$, so a maximum lies at $x=0$ or $x=z$. The first gives zero. At the second endpoint the derivative in $z$ has the sign of $1+2(r-2)z-3(r-1)z^2$, whose unique positive root is $z_*$.
+
+\section*{7\quad Exact certificates for the remaining clock alphabets}
+For $r=6,7,8$ and every clock tree with at most eight leaves, the Fitch estimator is at least as accurate as each single leaf. This statement covers all branch lengths. It uses the finite, integer computation described here and implemented in \texttt{clock\_certificates.py}.
+
+Rank the $n-1$ internal branching events from root to tips, resolving ties arbitrarily. The epoch following the creation of $j$ lineages has retention $t_j\in[0,1]$, for $j=2,\ldots,n$. A path through consecutive epochs has retention equal to the product of their $t_j$. Equal-time events correspond to $t_j=1$. Every clock metric has such a representation.
+
+\newpage
+At a node store the probability of each \emph{specific} Fitch set given the true state at the node. Sets of the same size $k$ and the same inclusion status for that state have the same probability. Denote these per-set masses by $p^-_k,p^+_k$. On a redraw the mass for a specified $k$-set is $D_k=((r-k)p^-_k+kp^+_k)/r$. The stem sends $p^\pm_k$ to $D_k+s(p^\pm_k-D_k)$. At a merge, enumerate the two child masks and apply the literal Fitch operation. Each pair of orbit classes contributes its product of per-set masses times the number of pairs giving a particular output mask. The multiplicity is obtained by counting all such pairs and dividing by the output orbit size. Symmetry makes this division exact. Empty orbits carry no contribution.
+
+The checker performs these recursions over integer polynomials in the $t_j$, scaling each edge by $r$ and the root payoff by $\operatorname{lcm}(1,\ldots,r)$. The benchmark it subtracts is $1/r+(1-1/r)\prod_jt_j$. The resulting scaled gap $G$ has degree at most $j$ in $t_j$, since that epoch traverses $j$ edges and each edge channel is affine in its retention. All exponents can therefore be stored in mixed radix with bases $j+1$.
+
+For each epoch substitute $t_j=w_j/(1+w_j)$ and multiply by $(1+w_j)^j$. In one coordinate a monomial $t^i$ then contributes $\binom{j-i}{k-i}$ to the coefficient of $w^k$ for $k\ge i$. Nonnegative integer coefficients imply $G\ge0$ on the whole cube by continuity. This is a sufficient certificate. The checker verifies the signs directly using arbitrary-precision integers.
+
+\begin{center}
+\begin{tabular}{c|rrrrrrr}
+Leaves $n$ & 2 & 3 & 4 & 5 & 6 & 7 & 8\\
+\midrule
+Ranked, non-plane shapes & 1 & 1 & 2 & 5 & 16 & 61 & 272
+\end{tabular}
+\end{center}
+The enumeration splits each possible leaf of every smaller ranked shape at the last event, canonically orders both children, and removes duplicates. Contracting the last cherry proves exhaustion. All $3\cdot358=1074$ shape/alphabet pairs had nonnegative coefficients. Hence any counterexample in the three remaining alphabet sizes requires at least nine leaves.
+
+\textbf{Verification and scope.} The folder includes Lean theorems for arbitrary real-parameter trees up to five states, the all-$r$ tripod identities and sign results, and the clock optimization. A second Lean module connects the low-state induction to an explicit recursion on labeled bit masks. Exact Python enumeration reproduces the six-state example, the nine-state clock example and Jin's twenty-state example. The Bernstein certificate, the all-shapes perturbation argument and the sharp all-$r$ local constant are supplied separately from the Lean development. The unrestricted clock question for $r=6,7,8$ remains.
+
+\textbf{References}\par
+{\small
+[1] L. Herbst, H. Li and M. Steel. Quantifying the accuracy of ancestral state prediction in a phylogenetic tree under maximum parsimony. \emph{J. Math. Biol.} 78 (2019), 1953--1979. \href{https://doi.org/10.1007/s00285-019-01330-x}{DOI}.\par
+[2] G. Li, M. Steel and L. Zhang. More taxa are not necessarily better for the reconstruction of ancestral character states. \emph{Syst. Biol.} 57 (2008), 647--653. \href{https://doi.org/10.1080/10635150802203898}{DOI}.\par
+[3] M. Fischer and B. D. Thatte. Maximum parsimony on subsets of taxa. \emph{J. Theor. Biol.} 260 (2009), 290--293. \href{https://doi.org/10.1016/j.jtbi.2009.06.010}{DOI}.\par
+[4] L. Herbst and M. Fischer. On the accuracy of ancestral sequence reconstruction for ultrametric trees with parsimony. \emph{Bull. Math. Biol.} 80 (2018), 864--879. \href{https://doi.org/10.1007/s11538-018-0407-5}{DOI}.\par
+[5] K. Jin. A three-leaf counterexample for Fitch reconstruction under a molecular clock. Preprint, October 15, 2026. \href{https://clopen.solutions/submissions/aim-paper-main-43/v1/}{Manuscript record}.
+}
+\end{document}
