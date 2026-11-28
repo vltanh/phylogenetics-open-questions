@@ -69,11 +69,42 @@ For instance three red and three blue taxa with the two references give 21 votes
 A complete one-vote list supplies exactly one quartet on every four-subset of the entire taxon set. Our common-reference lists have missing supports, and same-colour supports supply two votes. The companion bound \cite{companion} implies a guaranteed excess of order \(n^2\) on complete data, hence its \(2^{O(\sqrt k)}\) exact algorithm. For context there is a simple probabilistic upper comparison on the minimum possible complete-data excess. Choose each resolution independently and uniformly on the \(M=\binom n4\) supports. A fixed tree has a binomial score with mean \(M/3\). For \(t=\sqrt{M(n\log(2n)+1)/2}\), Hoeffding's inequality and \((2n-5)!!\le (2n)^n\) show that the probability that any binary tree gains at least \(t\) is at most \(e^{-1}\) \cite{hoeffding}. Thus there exist complete inputs with optimum excess \(O(n^{5/2}\sqrt{\log n})\). These bounds on excess leave open the worst-case exponent for exact complete-data computation.
 
 \section{Verification}
-The Lean module checks the score identity for every finite set of attachment classes, the sharp balanced bound with its equality condition, the one-class witness, the general upper bound, the surplus singleton construction and the quadratic NO-instance arithmetic. The graph interpretation of attachment classes, the interpretation of the attainable class sizes as trees and the complete-data probabilistic comparison are in the proofs above. The Python checker independently enumerates all binary trees with up to six nonreference taxa. It tests the identity and all optimum values against four-point distance scoring, then checks the parameter and count formulas for 100 values of \(j\).
+The Lean development uses an arbitrary rooted binary tree obtained by deleting the
+pendant edge of the first anchor. Its distinguished leaf encodes the second
+anchor and the remaining labels form a permutation of the complete taxon set.
+The quartet evaluator traverses the child containing the second anchor and
+tests which of the queried taxa lie in the other child. This is the
+path characterization preceding Theorem~\ref{score}. The formal statements
+below quantify over these actual trees and sum unit indicators over the entire
+vote universe.
+\begin{center}\small
+\begin{tabular}{@{}p{.22\linewidth}p{.70\linewidth}@{}}
+\hline
+Claim & Lean declaration and scope\\ \hline
+Theorem~\ref{score} &
+\texttt{general\_tree\_identity} constructs a path decomposition of every valid
+tree for arbitrary $R,B$ and proves its score identity.
+\texttt{exact\_optimum} bounds all valid trees and returns a valid tree
+attaining the bound for every $R,B$. \texttt{balanced\_tree\_iff} characterizes
+the maximizers on that path when $R=B$.\\
+Corollary~\ref{sharp} &
+\texttt{sharp\_family} quantifies over every $j\ge1$, gives the two exact
+cardinalities, certifies local normalization and coverage of every support,
+bounds the actual score strictly below the target on every valid tree, and
+constructs a valid maximizing tree.\\
+Tree interpretation &
+\texttt{focus\_every\_tree} and \texttt{tree\_reads\_position} project binary
+trees to their anchor path. \texttt{realize\_ranks} constructs a valid binary
+tree for any surjection of a finite taxon set onto ordered attachment levels.\\
+Complete data & The Hoeffding comparison and the imported companion
+algorithmic results are justified in the manuscript.\\ \hline
+\end{tabular}
+\end{center}
+The Python checker independently enumerates all binary trees with up to six nonreference taxa. It tests the identity and all optimum values against four-point distance scoring, then checks the parameter and count formulas for 100 values of \(j\).
 \begin{thebibliography}{9}\small
 \bibitem{chor} B. Chor. Open problems, \S26 in \emph{Parameterized Complexity}, Dagstuhl Seminar 01311 (2001), Report 316 (2002). \href{https://doi.org/10.4230/DagSemRep.316}{Seminar report}.
 \bibitem{gramm} J. Gramm. \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}. Dissertation, T\"ubingen (2003), \S6.7. \href{https://d-nb.info/973911271/34}{Thesis}.
-\bibitem{companion} \emph{Quartet consistency above the random-tree baseline}. Companion research draft (2026). \href{https://github.com/vltanh/random-notes/blob/8ff7e9c/quartet-above-average/paper.pdf}{Archived manuscript}.
+\bibitem{companion} \emph{Quartet consistency above the random-tree baseline}. Companion research draft (2026). \href{https://github.com/vltanh/random-notes/tree/main/q195-quartet-above-average}{Companion manuscript}.
 \bibitem{ng} M. P. Ng, M. Steel and N. C. Wormald. The difficulty of constructing a leaf-labelled tree including or avoiding given subtrees. \emph{Discrete Applied Mathematics} 98 (2000), 227--235. \href{https://doi.org/10.1016/S0166-218X(99)00160-2}{Publisher}.
 \bibitem{anchored} \emph{Fixed error fractions in quartet reconstruction}. Companion research draft, catalogue Q012 (2026).
 \bibitem{alon} N. Alon, S. Snir and R. Yuster. On the compatibility of quartet trees. \emph{SIAM J. Discrete Math.} 28 (2014), 1493--1507. \href{https://doi.org/10.1137/130941043}{Publisher}.

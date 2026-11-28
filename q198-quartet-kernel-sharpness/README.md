@@ -13,9 +13,18 @@ This proves that both the normalized vote count and the number of active support
 ~~~sh
 lake exe cache get
 lake build
+lake env lean Audit.lean
 python3 verify.py
 ~~~
 
-[QuartetSharp.lean](QuartetSharp.lean) proves the arbitrary-partition score identity, equality characterization in the balanced case, general upper bound, surplus-class attaining construction, and quadratic family arithmetic. [verify.py](verify.py) independently scores 79,029 tree/colour-count cases by four-point distances, checks every optimum through six nonanchor leaves, and checks 100 negative instances. The tree-to-partition identification and complete-input probabilistic comparison are proved in the manuscript. Two runs of pdflatex rebuild the PDF.
+[AnchorTrees.lean](AnchorTrees.lean) represents arbitrary binary trees rooted at the first anchor and proves that the quartet evaluator projects to the attachment order along the path to the second anchor. [RealizeRanks.lean](RealizeRanks.lean) constructs a valid binary tree for every surjection onto ordered attachment levels. [VoteFamily.lean](VoteFamily.lean) counts accepted individual unit requests and proves the sum-of-squares identity by classifying actual pairs.
 
-[Original above-average draft](https://github.com/vltanh/random-notes/blob/8ff7e9c/quartet-above-average/paper.pdf) · [Companion analysis of common-anchor votes](../q012-fixed-error-quartets/README.md)
+| Main result | End-to-end Lean theorem |
+|---|---|
+| Every tree on arbitrary red and blue labels satisfies the score identity | [GeneralOptimum.lean](GeneralOptimum.lean), `general_tree_identity`. For every pair of colour counts and every valid tree, there exists a path decomposition with the asserted fiber counts and score. |
+| Unrestricted optimum and maximizing trees | `exact_optimum` bounds every valid tree and produces an attaining valid tree for every $R,B$. `balanced_tree_iff` identifies all maximizers in the balanced case. |
+| Sharp normalized NO family | [SharpFamily.lean](SharpFamily.lean), `sharp_family`. For each $j\ge1$ this proves exact vote and support counts, coverage, normalization, an upper bound for every valid tree, strict failure of the target, and existence of a valid tree attaining the optimum. |
+
+[QuartetSharp.lean](QuartetSharp.lean) provides the partition and parameter arithmetic. The complete-input probabilistic comparison uses Hoeffding's inequality in the manuscript. [verify.py](verify.py) independently scores 79,029 tree/colour-count cases by four-point distances, checks every optimum through six nonanchor leaves, and checks 100 negative instances. Two runs of pdflatex rebuild the PDF.
+
+[Original above-average draft](../q195-quartet-above-average/paper.pdf) · [Companion analysis of common-anchor votes](../q012-fixed-error-quartets/README.md)
