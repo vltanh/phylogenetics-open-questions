@@ -8,7 +8,7 @@ The construction in this directory joins two minimal definitive caterpillar syst
 
 $$ C(a+b) \ge C(a)+C(b)+(a-1)(b-1). $$
 
-One balanced join improves the published construction by at least $n-6$ quartets for $n\ge6$. Recursive balanced joins attain the following exact size for every $n\ge3$, with $h=\lfloor\log_2 n\rfloor$.
+One balanced join attains at least $\lfloor(n-2)^2/4\rfloor+n-6$ quartets for $n\ge6$. This exceeds both previous bounds for every $n\ge7$. Recursive balanced joins attain the following exact size for every $n\ge3$, with $h=\lfloor\log_2 n\rfloor$.
 
 $$ F(n) = \binom n2-(h+1)n+2^{h+1}-1. $$
 
