@@ -6,7 +6,7 @@ $$
 \lim_{n\to\infty} S(n)^{1/n} = 65^{1/10}.
 $$
 
-This determines the exponential base asked about in Problem 5.2 of Clifton et al. The proof gives $S(n)+1\le (32/49)65^{n/10}$ for $n\ge10$. A path with a repeating ten-leaf arrangement of side branches realizes at least $65^t$ shapes with $10t+7$ leaves. [Paper (PDF)](paper/subtree_growth.pdf) · [LaTeX source](paper/subtree_growth.tex) · [Original problem](https://doi.org/10.1016/j.ejc.2024.104076)
+In fact $S(n)=\Theta(65^{n/10})$. This answers catalogue Q185 and improves both bounds requested in Problem 5.2 of Clifton et al. The proof gives $S(n)+1\le (32/49)65^{n/10}$ for $n\ge10$. A path with a repeating ten-leaf arrangement of side branches realizes at least $65^t$ shapes with $10t+7$ leaves. [Paper (PDF)](paper/subtree_growth.pdf) · [LaTeX source](paper/subtree_growth.tex) · [Original problem](https://doi.org/10.1016/j.ejc.2024.104076)
 
 ## How many leaves does a distinct shape use?
 
@@ -47,7 +47,7 @@ six-leaf side tree. [Paper, Section 9](paper/subtree_growth.pdf) · [Residue lim
 
 ## Formal statement
 
-The statements of record are `LeafGrowth.exact_growth` and `LeafGrowth.sparse_deletion_bounds`. The Challenge defines binary hosts, their leaf counts, a canonical code for unordered shapes, and the set of restricted shapes. At a fork, a nonempty sample falls entirely on one side or meets both sides. This gives the three sets in `merge`. Sorting the two child codes before pairing them identifies exchanges of siblings. The supremum in `extremal` expresses the finite maximum for each positive leaf count. [Challenge](Challenge.lean) · [Solution](Solution.lean)
+`LeafGrowth.growth_order` proves the two-sided Θ estimate directly. The Comparator statements of record are `LeafGrowth.exact_growth` and `LeafGrowth.sparse_deletion_bounds`. The Challenge defines binary hosts, their leaf counts, a canonical code for unordered shapes, and the set of restricted shapes. At a fork, a nonempty sample falls entirely on one side or meets both sides. This gives the three sets in `merge`. Sorting the two child codes before pairing them identifies exchanges of siblings. The supremum in `extremal` expresses the finite maximum for each positive leaf count. [Challenge](Challenge.lean) · [Solution](Solution.lean)
 
 | Proof step | Lean source |
 | --- | --- |
@@ -56,6 +56,10 @@ The statements of record are `LeafGrowth.exact_growth` and `LeafGrowth.sparse_de
 | Check the 24 weight rows and the complete list of 94 small profiles, including every allowed transition. | [Data](Growth/Data.lean) · [Completeness](Growth/Small.lean) · [Transitions](Growth/Transitions.lean) |
 | Use a small profile as the continuing branch whenever its 24 inequalities hold. Check the remaining 26 profiles in pairs. | [Partition](Growth/BasePartition.lean) · [Finite base](Growth/BaseCases.lean) |
 | Induct on the host and take real nth roots of the finite estimates. | [Upper induction](Growth/Upper.lean) · [Limit](Growth/Limit.lean) |
+
+## Scope of the catalogue result
+
+Q185 concerns the total number of distinct shapes over all sample sizes. Q201, the source's Problem 5.3, asks for exact maxima and all maximizers of a single deck at every eligible finite pair of sizes. This draft provides asymptotics in specified sampling regimes for Q201. Q186–Q189, posed in the draft, ask respectively for the remaining fixed-fraction rate curve, the leading single-deck constants, the ten numerical residue constants, and the full classification of finite cores and period placements. These four questions remain open here. Q200 concerns reconstruction from decks. Q202 and Q203 concern minimum universal hosts. None of those three follows from the total growth order. [Clifton et al., Section 5](https://arxiv.org/pdf/2311.02255) · [Further questions in the draft](paper/subtree_growth.pdf)
 
 ## Why the ten-leaf period works
 
@@ -74,7 +78,7 @@ From this directory, with the toolchain specified in `lean-toolchain` available 
 ```sh
 lake exe cache get Mathlib.Tactic Mathlib.Analysis.SpecialFunctions.Pow.Continuity Mathlib.Data.Nat.Pairing Mathlib.Data.Finset.Prod
 lake build
-lake comparator --config comparator.json
+lake env lake comparator --config comparator.json
 python3 paper/verify_exact_growth.py
 ```
 

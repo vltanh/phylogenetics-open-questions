@@ -9,7 +9,8 @@ import Mathlib.Tactic
 namespace LeafGrowth
 open Filter Topology
 
-private theorem sandwich
+/-- Explicit two-sided exponential bounds used for the growth order and the nth-root limit. -/
+theorem finite_growth_bounds_of_upper
     (upper : ∀ t, 10 ≤ leaves t → 49*((deck t).card + 1 : ℝ) ≤ 32*p^(leaves t))
     (n : ℕ) (hn : 10 ≤ n) :
     (p^16)⁻¹ * p^n ≤ extremal n ∧ extremal n ≤ p^n := by
@@ -51,12 +52,12 @@ theorem growth_of_bound
     simpa [Function.comp_def] using h
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' hlim (tendsto_const_nhds (x:=p))
   · filter_upwards [eventually_ge_atTop (10:ℕ)] with n hn
-    obtain ⟨lo, _⟩ := sandwich upper n hn
+    obtain ⟨lo, _⟩ := finite_growth_bounds_of_upper upper n hn
     have h := Real.rpow_le_rpow (mul_nonneg hc.le (pow_nonneg p_pos.le n)) lo
       (by positivity : 0 ≤ 1/(n:ℝ))
     rwa [Real.mul_rpow hc.le (pow_nonneg p_pos.le n), root_pow n (by omega)] at h
   · filter_upwards [eventually_ge_atTop (10:ℕ)] with n hn
-    obtain ⟨lo, hi⟩ := sandwich upper n hn
+    obtain ⟨lo, hi⟩ := finite_growth_bounds_of_upper upper n hn
     have hnonneg := (mul_nonneg hc.le (pow_nonneg p_pos.le n)).trans lo
     have h := Real.rpow_le_rpow hnonneg hi (by positivity : 0 ≤ 1/(n:ℝ))
     rwa [root_pow n (by omega)] at h
