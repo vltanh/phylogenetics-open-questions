@@ -1,0 +1,216 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\F}{F_r}
+\newcommand{\D}{\mathcal D}
+\title{When Fitch root-support counts stabilize\\and how tree shape changes the minimum}
+\author{Research manuscript}
+\date{Working draft \quad November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Steel and Charleston asked in 1995 how few leaves can carry the unique parsimonious root state on a complete binary tree. For every even alphabet of size $2p$, we prove their proposed linear recurrence holds after a computable transient. The previously stated cutoff fails for every $p\ge5$. A run of $2p$ successive equalities certifies the infinite tail, and the search for such a run always terminates. For 20 states the last failure is at height 45. We give a scalar optimization with attaining leaf assignments for every alphabet, and recover the companion project's odd-alphabet formula. On arbitrary rooted binary trees we prove a weighted support bound with a sharp growth exponent. A ternary family shows that the complete tree can underestimate the worst-case minimum by an unbounded additive amount.
+\end{abstract}
+
+\section{Why leaf support matters}
+On a fixed tree, equally costly substitutions can have several equally parsimonious histories. A singleton root call means that every optimal history assigns the same state there. How much direct evidence among the tips does such agreement require? Inside a large clade, many leaves with the same state can contribute a single message to their parent. An arrangement of comparatively few tips elsewhere may determine the root. Counting the smallest possible support measures exactly how far uniqueness can coexist with low abundance.
+
+Fix a state $a$ in an alphabet $R$ with $r\ge2$ symbols. Let $T_h$ be the complete rooted binary tree whose $2^h$ leaves all lie at depth $h$. Define $\F(h)$ as the minimum, over assignments with Fitch root set $\{a\}$, of the number of leaves labeled $a$. Each extremum allows the other labels and their positions to vary. For example, a complete ten-state tree of height twelve has 4096 leaves. Five well-placed copies suffice for a unique call, and four never do. A direct application of the previously stated cutoff would give six. A support count alone does not certify what a particular assignment reconstructs.
+
+\paragraph{Prior work.} Fitch introduced the set recursion for unordered characters with unit cost for each change \cite{fitch}. Hartigan characterized minimum-change fits and possible ancestral states \cite{hartigan}. For a fixed root, the bottom-up Fitch set records exactly the states that occur there in an optimal assignment. Sankoff developed dynamic programming for more general mutation costs \cite{sankoff}. The calculations here use the symmetry of unit-cost changes, which allows arbitrary permutations of the non-target states independently in each subtree.
+
+Steel and Charleston \cite{sc} gave a recursion over all pairs of nonempty child state sets, obtained a Fibonacci law for two colors, and conjectured two scalar recurrences for general $r$. In our indexing their candidates are
+\begin{align}
+ F_{2p-1}(h)&=2F_{2p-1}(h-p),\label{oddguess}\\
+ F_{2p}(h)&=F_{2p}(h-p)+F_{2p}(h-p-1).\label{evenguess}
+\end{align}
+Herbst and Fischer \cite{hf} studied the cost of producing a prescribed set containing $a$. Their Theorem~3 relates that cost to the singleton cost at a lower height in its stated range. They found early failures of \eqref{oddguess} and proved eventual doubling for three states. Their discussion leaves general odd alphabets open. Their Main Theorem~2, in the openly available preprint version, asserts \eqref{evenguess} for $h\ge 2p+1$. We give a different proof of eventual equality and exhibit failures at $h=2p+2$ for every $p\ge5$. The argument for their equation~(17) invokes the central equality at earlier heights, although the induction establishing it starts at $k=r$. A single successful base height need not propagate. Section~\ref{sec:even} proves a sufficient block length.
+
+The companion repository manuscript \cite{companion} independently establishes the complete odd-alphabet formula, the doubling criterion and the even initial block. It also gives a weighted placement algorithm allowing distinct costs for target and non-target observations. We include a proof of the odd formula for a unified solution. Our additions relative to that manuscript are the correction and universal stabilization proof for even alphabets, the finite tail certificates, and the growth and shape results in Section~\ref{sec:shapes}. The capped-message recursion there is a specialization for nonnegative focal weights.
+
+The deterministic extremum differs from reconstruction probability. Li, Steel and Zhang \cite{lsz} studied how adding taxa can affect accuracy. Gascuel and Steel \cite{gs} studied information about ancestors as taxon sampling increases. Yang and colleagues \cite{yang} computed ambiguous and unambiguous reconstruction probabilities on trees, and Herbst, Li and Steel \cite{hls} analyzed prediction accuracy under a symmetric substitution model. These results concern a distribution on data. Here a constructive optimization over all assignments gives the exact support a singleton call can have, without branch lengths or a substitution law.
+
+\section{A scalar optimum with witnesses}
+Write $x_+=\max(x,0)$. The Fitch operation on nonempty sets returns their intersection if it is nonempty and their union otherwise. The following clipped recurrence includes all initial heights.
+\begin{theorem}\label{thm:dp}
+Put $f(0)=1$, and for $h\ge1$ put
+\begin{equation}
+ f(h)=\min_{i,j\ge1,\ i+j\le r+1}
+       \{ f(\pos{h-i})+f(\pos{h-j})\}.\label{dp}
+\end{equation}
+Then $f=\F$. More generally, for any prescribed nonempty $S\subseteq R$ with $c=|S|\le 2^h$, the minimum for root set $S$ is zero if $a\notin S$, and is $f(\pos{h+1-c})$ if $a\in S$. The positive minima have explicit attaining colorings.
+\end{theorem}
+\begin{proof}
+The recursion is triangular. It gives $f(1)=2$. Induction on $h$ shows $f(h+1)\ge f(h)$ by comparing each split with the same split one height earlier. Consequently the minimum may be taken over $i+j=r+1$.
+
+For the lower bound, consider an actual color assignment with $a$ in its root set. The leaf case is immediate. At height $h\ge1$, put $e=(h+1-c)_+$. In a disjoint union the child containing $a$ has size $i\le c-1$, so its lower bound $f((h-i)_+)$ covers the parent by monotonicity. In an intersection both children contain $a$. Their sizes $i,j$ satisfy $i+j\le r+c$ by inclusion--exclusion. The positive delays $i+1-c$ and $j+1-c$ sum to at most $r+1$. If $e>0$, applying \eqref{dp} with these delays bounds $f(e)$ by the sum of the two child lower bounds. If $e=0$, the presence of $a$ in a Fitch set requires an occurrence below it.
+
+For attainment, induct on height for every $S$ with $c\le h+1$. A leaf realizes its singleton. For a singleton parent at positive height choose a minimizing split in \eqref{dp}. Truncate each of $i,j$ to at most $h$. These cardinalities still sum to at most $r+1$, and truncation preserves both child costs. Pick child sets of these sizes whose only common element is $a$, using disjoint subsets of $R\setminus\{a\}$. The induction supplies both child colorings. For $2\le c\le h+1$, remove a symbol $b\ne a$ from $S$. Realize the remaining set on one child by induction and color the other child constantly $b$. Their union restores $S$ at the required cost.
+
+For $h+1\le c\le 2^h$, retain one path to a distinguished leaf and initially collapse each sibling subtree along that path to one block. This partitions the leaves into $h+1$ disjoint clades, including the distinguished leaf. Splitting any nonsingleton block into its children increases the block count by one, so every count up to $2^h$ occurs. Give the distinguished leaf state $a$ and each other block one distinct member of $S$. All joins between different blocks use disjoint union. The same block construction starting with the whole tree as one clade realizes any feasible set omitting $a$ at cost zero.
+\end{proof}
+Equation~\eqref{dp} takes $O(rh)$ integer operations through height $h$ and $O(r)$ stored integers if earlier output is discarded. A minimizing split records the two witnesses succinctly. Writing down every individual label naturally takes time proportional to the number of leaves.
+
+\section{Exact interpolation for odd alphabets}
+\begin{theorem}\label{thm:odd}
+If $r=2p-1$ and $h=kp+s$ with $0\le s<p$, then
+\[
+ F_{2p-1}(h)=\ceil{2^k\left(1+\frac{s}{p}\right)}.
+\]
+\end{theorem}
+\begin{proof}
+Let $L$ be the continuous, piecewise linear interpolation of $L(kp)=2^k$ on the nonnegative axis. Its successive slopes $2^k/p$ increase, so $L$ is convex and nondecreasing, and $L(x+p)=2L(x)$. We verify \eqref{dp} for $g(h)=\lceil L(h)\rceil$. For $1\le h\le p$, $g(h)=2$ and the split $(p,p)$ attains the minimum.
+
+Suppose $h>p$, and take any feasible split. The clipped child arguments $x=(h-i)_+$ and $y=(h-j)_+$ satisfy $x+y\ge2(h-p)$. Hence
+\[
+ L(x)+L(y)\ge 2L((x+y)/2)\ge 2L(h-p)=L(h).
+\]
+The sum of the two ceilings is an integer upper bound for $g(h)$. To attain it, write $h-p=kp+s$, take $d=\min(s,p-s)$ and choose delays $p+d,p-d$. The two child arguments $kp+s-d$ and $kp+s+d$ lie in the same linearity interval $[kp,(k+1)p]$, and one is an endpoint. Their unrounded values add to $L(h)$ and one is integral. Taking ceilings therefore loses nothing.
+\end{proof}
+\begin{corollary}\label{cor:double}
+On the residue class $h=kp+s$, the doubling relation between $h+p$ and $h$ holds for all sufficiently large $k$ exactly when $p/\gcd(p,s)$ is a power of two. It holds eventually at every height exactly when $p$ is a power of two. For each fixed alphabet the full defect sequence is eventually periodic in $k$ on each residue.
+\end{corollary}
+\begin{proof}
+Write $x=2^k(p+s)/p$. The defect is $2\lceil x\rceil-\lceil2x\rceil$, which equals one exactly for $0<\{x\}\le1/2$ and zero elsewhere. A dyadic denominator is eventually cleared. Conversely if doubling held from block $K$ onwards, then $2^{-k}F_{2p-1}(kp+s)$ would be constant for $k\ge K$. Its limit is $(p+s)/p$, so $2^K(p+s)/p$ would be integral. For periodicity write $p=2^v m$ with $m$ odd. For $k\ge v$ the fractional parts are determined by powers of two modulo $m$, which are periodic (constant if $m=1$). Taking $s=1$ gives the global criterion.
+\end{proof}
+For five states ($p=3$), the successive counts through height nine are $1,2,2,2,3,4,4,6,7,8$. Thus the effect of rounding persists even for arbitrarily large trees. With $n=2^h$ the support is $\Theta(n^{1/p})$ for each fixed odd alphabet.
+
+\section{Even alphabets and a finite stopping rule}\label{sec:even}
+Write $r=2p$. There is a unique $q\in(0,1)$ satisfying $q^p+q^{p+1}=1$, by continuity and strict increase. Set $a=q^p$, $b=q^{p+1}$, and $y_h=q^h F_{2p}(h)$.
+\begin{lemma}\label{lem:band}
+If a bounded real sequence satisfies $y_{n+p+1}\le a y_{n+1}+b y_n$ for $n\ge0$, with $a,b>0$, $a+b=1$ and $p\ge1$, then it converges.
+\end{lemma}
+\begin{proof}
+Let $c$ be its limit superior and $d=\min(a,b)$. Fix $\delta>0$ and choose an eventual upper bound $u$ with $c\le u<c+d^p\delta/2$. If a sufficiently late term $y_t$ is at most $u-\delta$, its deficit from $u$ propagates along steps of length $p$ and $p+1$. Induction gives $y_{t+kp+j}\le u-d^k\delta$ for $0\le j\le k$: in each averaging inequality one predecessor has the claimed deficit and the other is at most $u$. Take $t$ at least one index after the upper bound starts so that both predecessors are in range. At $k=p$ we get $p+1$ consecutive terms at most $u-d^p\delta$. Induction with the averaging inequality keeps every later term below this same bound, contradicting $c>u-d^p\delta$. Thus eventually $u-\delta<y_t\le u$. Arbitrarily small $\delta$ gives convergence.
+\end{proof}
+
+\begin{theorem}\label{thm:even}
+For every $p\ge1$ there is $H_p$ such that \eqref{evenguess} holds for all $h\ge H_p$. The normalized counts converge to a strictly positive constant. For sufficiently large $h$, the unordered pair $\{p,p+1\}$ is the unique minimizing saturated split.
+\end{theorem}
+\begin{proof}
+Choosing the central split in \eqref{dp} gives the upper inequality of Lemma~\ref{lem:band}. For every saturated split write $i\le p$, $j=2p+1-i$. Its normalized coefficient sum satisfies
+\[
+ q^i+q^j-1=(1-q^{p-i})(q^i-q^{p+1}).
+\]
+It is zero for $i=p$ and strictly positive for $i<p$. Through index $2p$ the numbers $y_h$ lie between $m=q^{2p}>0$ and $M=F_{2p}(2p)$ by monotonicity. Beyond that range no child argument clips. Induction preserves $m$ since every split has coefficient sum at least one, and preserves $M$ by the central split. The lemma gives convergence to some $C\ge m$.
+
+There are finitely many choices of $i$ at fixed $p$. Each normalized candidate converges to $(q^i+q^j)C$. The central pair is uniquely smallest among these limiting costs. A positive gap separates all other candidates once $p>1$. Thus the central recurrence holds eventually. For $p=1$ it is the only saturated unordered pair.
+\end{proof}
+
+\begin{theorem}\label{thm:cert}
+Suppose \eqref{evenguess} holds for $N,\ldots,N+2p-1$, where $N\ge1$ and negative indices in the initial window are clipped to zero. It then holds at every $h\ge N$. Scanning the scalar recurrence until the first such run returns all exceptions in the range scanned and certifies that no more follow.
+\end{theorem}
+\begin{proof}
+Use strong induction at $h\ge N+2p$. Each delay is at most $2p$. For any split $i,j$, both child heights are at least $N$, so their already established central equalities expand the candidate into four terms. Pair the terms with shift $p$ and the terms with shift $p+1$. By \eqref{dp} the groups are respectively at least $f(h-p)$ and $f(h-p-1)$. Successive clipped subtractions commute, so this reasoning also covers indices near the initial window. Every split therefore costs at least the central candidate, which itself is feasible. Termination follows from Theorem~\ref{thm:even}.
+\end{proof}
+Once the tail is found, its generating function is rational with denominator dividing $1-z^p-z^{p+1}$. Moreover, the limit $C$ is exactly computable in $\mathbb Q(q)$. For any sufficiently late $t$, the quantity
+\[
+ S_t=\sum_{j=0}^{p-1}y_{t-j}+b\,y_{t-p}
+\]
+is invariant: $S_t-S_{t-1}=y_t-a y_{t-p}-b y_{t-p-1}=0$. Taking the limit gives $C=S_t/(p+b)$. Thus for even alphabets the support on $2^h$ leaves is asymptotic to $C q^{-h}$.
+
+\subsection{Where the earlier cutoff fails}
+For any even alphabet, $f(h)\le1$ precisely when $h=0$. For $h>0$ formula~\eqref{dp} therefore gives $f(h)\le2$ precisely when $h\le p$, since both child arguments must be zero. Likewise $f(h)\le3$ requires one child argument zero and the other at most $p$. This gives $2h\le3p+1$. Conversely, if $p<h$ and this inequality holds, the delays $(h,2p+1-h)$ realize that bound. This proves the exact threshold for three occurrences. For $p<h\le2p$ both central child values are at most two, so these thresholds also describe the entire initial row.
+
+For $p\ge5$, the values at $p+1,p+2,p+3$ all equal three. At $h=2p+2$ use delays $(p-1,p+2)$. The child costs are three and two. Any cost at most four would require two children of cost two, because both child heights are positive. Each delay would then be at least $p+2$, beyond the sum budget. Consequently
+\[
+ F_{2p}(2p+2)=5,\qquad F_{2p}(p+2)+F_{2p}(p+1)=6.
+\]
+This establishes a discrepancy within the stated range of Main Theorem~2 of \cite{hfpre}. In the smallest such example the two child costs at height twelve are $F_{10}(8)=3$ and $F_{10}(5)=2$. Both are attained by the construction of Theorem~\ref{thm:dp}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rlll}
+\toprule
+$r$ & Exceptions in $h\ge p+1$ & First permanent height & Last tested height\\
+\midrule
+2 & none & 2 & 3\\
+4 & none & 3 & 6\\
+6 & 5 & 6 & 11\\
+8 & 6 & 7 & 14\\
+10 & 7, 8, 12 & 13 & 22\\
+12 & 8, 9, 14, 17, 22 & 23 & 34\\
+20 & 12--15, 22, 23, 27, 28, 32, 36, 37, 45 & 46 & 65\\
+64 & 49 exceptional heights, last at 158 & 159 & 222\\
+\bottomrule
+\end{tabular}
+\caption{Finite integer certificates for infinite tails. The last column ends the first run of $r$ successive agreements in the defined range.}
+\label{tab:cert}
+\end{table}
+The four small alphabets in Table~\ref{tab:cert} satisfy the previously stated cutoff $h\ge r+1$; the infinite family above covers every other even alphabet. Protein-size and 64-symbol alphabets illustrate why the transient matters. These examples concern freely assignable symbols with a unit cost for every change.
+
+\section{Weighted support on arbitrary rooted binary trees}\label{sec:shapes}
+Let each leaf $v$ of a fixed rooted binary tree $T$ have weight $w_v\ge0$. For $1\le i\le r$ let $M_i(T)$ be the smallest total weight assigned $a$ in a coloring whose root set contains $a$ and has size at most $i$. Every coordinate is finite and $M_1\ge\cdots\ge M_r$. At a leaf all coordinates equal its weight. The following formula uses only $r$ coordinates per vertex.
+\begin{theorem}\label{thm:arb}
+For children $L,R'$, define
+\[
+ I_i=\min_{1\le j,k\le r,\ j+k\le r+i}\{M_j(L)+M_k(R')\}.
+\]
+Then $M_1(T)=I_1$ and $M_i(T)=\min\{I_i,M_{i-1}(L),M_{i-1}(R')\}$ for $i>1$. The running time is $O(r^2 |T|)$ arithmetic operations.
+\end{theorem}
+\begin{proof}
+In an intersecting pair the child cardinalities satisfy $j+k\le r+i$. Conversely, given two optimal child sets under these caps, permute the non-target symbols independently to minimize their overlap. Sets of respective actual sizes $u,v$ containing $a$ can meet in exactly $\max(1,u+v-r)$ states, hence in at most $i$. Such relabeling preserves the locations carrying $a$. In a disjoint union, only one child can carry $a$ in its message and its size is at most $i-1$. Conversely, use its optimal coloring and choose one unused symbol for the entire opposite subtree; its added target weight is zero. Nonnegative weights ensure that any occurrences on the other side in a competing assignment cannot lower the cost. Finally for each $j$ it suffices to test the largest permitted $k$ by coordinate monotonicity. This gives $O(r)$ operations per coordinate.
+\end{proof}
+
+\begin{theorem}\label{thm:growth}
+Let $u=\lfloor(r+1)/2\rfloor$, $v=\lceil(r+1)/2\rceil$, and take $\alpha>0$ such that $2^{-u\alpha}+2^{-v\alpha}=1$. For every weighted binary tree,
+\[
+ M_1(T)\le 2^{(v-1)\alpha}
+       \left(\sum_{x\text{ leaf}}w_x^{1/\alpha}\right)^{\alpha}.
+\]
+For odd $r\ge3$ the leading constant is optimal. For unit weights the maximum over $n$-leaf topologies is $\Theta_r(n^\alpha)$ for all $r\ge2$.
+\end{theorem}
+\begin{proof}
+Write $A(T)=(\sum w_x^{1/\alpha})^\alpha$, $C=2^{(v-1)\alpha}$. We prove simultaneously $M_i(T)\le C2^{-(i-1)\alpha}A(T)$ for $1\le i\le v$. It holds at leaves because all these coefficients are at least one. For $i\ge2$, choose the smaller of the two child bounds for $M_{i-1}$ and use $\min(A(L),A(R'))\le 2^{-\alpha}A(T)$.
+
+For $i=1$ use the two orientations of the split $(u,v)$ and average their cost bounds. If $X,Y$ are the sums of $w_x^{1/\alpha}$ in the children, the resulting bound is
+\[
+ \tfrac C2(2^{-(u-1)\alpha}+2^{-(v-1)\alpha})(X^\alpha+Y^\alpha)
+ \le C(X+Y)^\alpha .
+\]
+Here $0<\alpha<1$ and the inequality follows by concavity and the defining equation. For odd $r=2p-1$, $u=v=p$, $\alpha=1/p$ and the two equal unit leaves of a cherry have ratio $2^{1-1/p}$, attaining $C$.
+
+For sharpness of the exponent, the complete tree achieves order $n^\alpha$ on powers of two by Theorems~\ref{thm:odd} and \ref{thm:even}. To pass to each $n$, start from the largest power of two below or equal to $n$ and replace individual leaves by cherries. For unit weights the cherry profile dominates the original leaf profile coordinatewise, and the recursion of Theorem~\ref{thm:arb} is monotone. No such replacement reduces the singleton minimum.
+\end{proof}
+
+\paragraph{A 64-leaf comparison that persists.}
+The complete tree was described as providing an upper bound over shapes at the same number of leaves in the discussion of \cite{hfpre}. The exponent above does persist over shapes; the exact count can be larger on another tree. For $r=3$ let $D(U)=(U,U)$ and put
+\[
+ A=(T_1,T_2),\qquad B=(T_3,D(A)),\qquad W=(D^2(A),D(B)).
+\]
+Thus $A,B,W$ respectively have 6, 20, and 64 leaves. To verify the difference directly, Theorem~\ref{thm:arb} gives
+\[
+\begin{array}{c|rrrrrrr}
+ U&A&D(A)&D^2(A)&T_3&B&D(B)&W\\\hline
+ (M_1,M_2,M_3)&(3,2,1)&(4,3,2)&(6,4,3)&(3,2,2)&(5,3,2)&(6,5,3)&(9,6,4).
+\end{array}
+\]
+The complete tree $T_6$ needs eight. Doubling $W$ once gives $(12,9,6)$, and twice gives $(18,12,9)\ge 2(9,6,4)$ coordinatewise. The profile recursion is homogeneous and monotone. Thus $D^{2k}(W)$ requires at least $9\cdot2^k$ copies for every $k\ge0$, while $T_{6+2k}$ on the same leaves needs exactly $8\cdot2^k$. Determining the exact maximum for every leaf count and alphabet remains a separate extremal problem.
+
+\section{Verification and scope}
+The accompanying Lean~4 project proves the lower bound on literal Fitch messages and constructs attaining labeled perfect-tree witnesses for every prescribed cardinality $c\le h+1$, including all singleton cases. The scalar recurrence, odd closed form, unconditional eventual even recurrence, finite stopping rule and infinite family of early exceptions are machine checked. The finite certificates use kernel reduction on integer rows. The main theorems use no admitted lemmas. The large-set clade construction, the residue-class arithmetic corollary, the generating-function calculation and the arbitrary-topology section have proofs in the text. The independent Python replay starts with literal singleton leaf messages and minimizes over labeled child sets for $2\le r\le10$ through height 16. A second replay checks the weighted algorithm against labeled messages and reproduces the two 64-leaf profiles. Instructions and the formal theorem names are in the accompanying README.
+
+On complete trees, a rare uniquely reconstructed state can be quantified exactly. The cost depends on how the observations are arranged, and changes when the tree changes. A natural next question is whether the leading constant for the worst unit-weight topology converges along dyadic subsequences. The proofs here settle its exponent and show why complete trees alone do not determine the constant.
+
+\begin{thebibliography}{10}
+\bibitem{fitch} W. M. Fitch. Toward defining the course of evolution: minimum change for a specific tree topology. \emph{Systematic Zoology} 20 (1971), 406--416. \href{https://doi.org/10.1093/sysbio/20.4.406}{doi:10.1093/sysbio/20.4.406}.
+\bibitem{hartigan} J. A. Hartigan. Minimum mutation fits to a given tree. \emph{Biometrics} 29 (1973), 53--65. \href{https://doi.org/10.2307/2529676}{doi:10.2307/2529676}.
+\bibitem{sankoff} D. Sankoff. Minimal mutation trees of sequences. \emph{SIAM J. Appl. Math.} 28 (1975), 35--42. \href{https://doi.org/10.1137/0128004}{doi:10.1137/0128004}.
+\bibitem{sc} M. Steel and M. Charleston. Five surprising properties of parsimoniously colored trees. \emph{Bull. Math. Biol.} 57 (1995), 367--375. \href{https://doi.org/10.1007/BF02460622}{doi:10.1007/BF02460622}.
+\bibitem{lsz} G. Li, M. Steel and L. Zhang. More taxa are not necessarily better for the reconstruction of ancestral character states. \emph{Systematic Biology} 57 (2008), 647--653. \href{https://doi.org/10.1080/10635150802203898}{doi:10.1080/10635150802203898}.
+\bibitem{gs} O. Gascuel and M. Steel. Inferring ancestral sequences in taxon-rich phylogenies. \emph{Mathematical Biosciences} 227 (2010), 125--135. \href{https://doi.org/10.1016/j.mbs.2010.07.002}{doi:10.1016/j.mbs.2010.07.002}.
+\bibitem{yang} J. Yang, J. Li, L. Dong and S. Gr\"unewald. Analysis on the reconstruction accuracy of the Fitch method for inferring ancestral states. \emph{BMC Bioinformatics} 12 (2011), article 18. \href{https://doi.org/10.1186/1471-2105-12-18}{doi:10.1186/1471-2105-12-18}.
+\bibitem{hf} L. Herbst and M. Fischer. Ancestral sequence reconstruction with maximum parsimony. \emph{Bull. Math. Biol.} 79 (2017), 2865--2886. \href{https://doi.org/10.1007/s11538-017-0354-6}{doi:10.1007/s11538-017-0354-6}.
+\bibitem{hfpre} L. Herbst and M. Fischer. Author preprint of \cite{hf}. Version 1, 5 February 2017. Numbering and precise cutoff audited here are from this version. \href{https://arxiv.org/abs/1702.01436}{arXiv:1702.01436}.
+\bibitem{companion} \emph{Minimum tip support for a Fitch ancestral state}. Companion repository manuscript and Lean formalization, November 2026. \href{https://github.com/vltanh/random-notes/tree/496b371f1cb9a5f52a36b99fff164fc0cf3f1723/fitch-extremal}{Version 496b371, fitch-extremal}.
+\bibitem{hls} L. Herbst, H. Li and M. Steel. Quantifying the accuracy of ancestral state prediction in a phylogenetic tree under maximum parsimony. \emph{J. Math. Biol.} 78 (2019), 1953--1979. \href{https://doi.org/10.1007/s00285-019-01330-x}{doi:10.1007/s00285-019-01330-x}.
+\end{thebibliography}
+\end{document}
