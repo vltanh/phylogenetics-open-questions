@@ -1,0 +1,258 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={When five taxa identify rate variation from pairwise sequence comparisons},pdfsubject={Sharp identifiability thresholds and inference with gamma-distributed site rates}}
+\setlength{\emergencystretch}{1.4em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\dd}{\mathrm d}
+\DeclareMathOperator{\diag}{diag}
+\title{When five taxa identify rate variation from pairwise sequence comparisons}
+\author{Research draft}
+\date{November 28, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Unknown variation in evolutionary rates across sites can make different trees agree on every pairwise sequence distribution. We determine the sharp generic taxon threshold for the equal-input model with continuous gamma rates. Nine scalar comparisons on five leaves identify the gamma shape for almost every positive branch-length vector on every binary topology, for every fixed shape. Four leaves admit an open set of ambiguous parameters. For a fixed nondegenerate backbone and attachment, at most two fifth-leaf pendant lengths preserve a false correction, and this bound is attained. Every choice of eight pairs on five taxa admits open ambiguity on some topology. The proof gives an estimator using at most three monotone scalar equations on one quartet. A separate cherry argument handles smooth families of mean-one rate distributions with tame Laplace transforms. It gives five leaves for Yang's discrete gamma with an unknown number of categories, six with an unknown invariant proportion, and explicit bounds for free finite mixtures. Calibration uses a single decay mode and applies to every stationary irreducible reversible generator. We give reproducible alignment experiments and a Lean verification of the analytic five-leaf argument.
+\end{abstract}
+
+\section{Introduction}
+A pair of sequences does not reveal whether its similarity came from a short evolutionary distance or from a broad distribution of site rates. The distinction matters because a change to the estimated rate distribution changes every entry of the distance matrix used to build the tree. A fifth sequence can resolve an ambiguity that persists throughout an open set of four-sequence data. The topology of either induced quartet may be unknown.
+
+Take four taxa and correct their six pairwise similarities using a trial gamma shape. A tree requires equality of two of the three four-point sums. Each possible equality has at most one positive shape on a nondegenerate quartet. Keep these candidates and attach a fifth leaf. For a wrong candidate, each possible split of a second quartet imposes an equation strictly monotone in the new pendant length. This gives a short proof of generic identification and a finite procedure for calibration.
+
+A different argument applies to discrete mixtures, where the first quartet need not produce isolated candidates. A pair of leaves with a common neighbor, called a cherry, sees every other leaf at the same difference of distances. Any competing binary tree has a cherry. Varying the other pendant lengths independently supplies enough equations to exclude a continuum of alternative rate laws. The resulting taxon bounds depend on the number of continuous parameters of the competing family. In particular, the bound for a discretized gamma distribution is independent of its number of bins. The results concern one unrooted substitution tree with a site rate shared along all its edges.
+
+\subsection{Previous work and the question answered here}
+Steel, Sz\'ekely and Hendy studied reconstruction with variable site rates in 1994 and found severe nonidentifiability for unrestricted rate laws in simple models \cite{SSH}. Yang's equal-probability discretization made likelihood computation with gamma variation practical that same year \cite{Yang}. Waddell and Steel developed inverse-transform distances for a specified rate distribution and considered gamma, inverse Gaussian and invariant-site variants \cite{WS}. Their matrix formula supplies the reconstruction step when the rate law is known. Susko and colleagues estimated site-rate distributions from alignments and investigated the fit and tail behavior of discretizations \cite{Susko}.
+
+Rogers claimed consistency for GTR with gamma rates and an invariant component \cite{Rogers}. Allman, An\'e and Rhodes identified gaps in that proof and established identifiability for continuous gamma from three-way distributions, for all DNA parameters and generic parameters with a general alphabet \cite{AAR}. They specifically asked about identifiability for discretized gamma, with or without an invariant class. Chai and Housworth later established a generic result for the continuous gamma-plus-invariants model \cite{CH}. For continuous gamma, Wu and Susko exploited distinct decay rates of a reversible generator to recover information using pairs \cite{Wu}. Equal-input models, including F81 and Jukes--Cantor, have only one distinct nonzero decay rate. The results below apply on this whole subfamily, including the symmetric binary case, with genericity imposed solely on edge lengths.
+
+Guindon and Gascuel already proposed fitting rate heterogeneity by assessing how closely corrected pairwise distances fit a tree \cite{GG}. Their work includes a tree-likeness criterion, simulations and a bias adjustment aimed at topology accuracy. Steel subsequently proved that for any two distinct positive gamma shapes and every binary topology on at least four leaves there are positive lengths and a different topology producing exactly the same pairwise distributions under equal input \cite{Steel}. Thus a uniqueness argument must specify which lengths it covers. We prove a five-leaf threshold, give an explicit exceptional-set bound, and show open overlap for quartets. Steel's examples at larger taxon counts are consistent with this measure-zero exception.
+
+Full site-pattern methods answer related questions with different observations. Allman and Rhodes used phylogenetic invariants for several hidden-state and mixture models \cite{AR}. Rhodes and Sullivant used tensor methods for large mixtures \cite{RS}, and Kagy and Sullivant extended identifiability to equivariant models \cite{KS}. Yourdkhani, Allman and Rhodes treated protein profile mixtures and highlighted the remaining discrete-gamma identifiability question \cite{YAR}. Generic identifiability in a larger family need not survive restriction to the common-generator, proportional-branch submodel. Chifman and Kubatko proved a species-topology result with discrete gamma and invariant sites under a coalescent model \cite{CK}. Their target is a species phylogeny under gene-tree variation. Our discrete-gamma result concerns the topology and all normalized numerical parameters on a single tree, using only pairwise distributions. Two companion repository drafts delimit the contribution further. The finite-rate pairwise draft \cite{CompFinite} already gives the five- and six-taxon discrete-gamma upper bounds and the finite-free-mixture bounds reproduced below, as well as smaller bounds with two distinct decay rates. The F81 draft \cite{CompF81} recovers continuous gamma and invariant sites from full four-way patterns. This paper contributes the sharp pairwise gamma taxon and observation thresholds, the attained two-length bound, and a common proof for smooth tame families. The overlapping finite-rate bounds are included to place those distinctions in context. Discrete gamma and FreeRate are both used in current inference software \cite{IQ}. The strength of finite-alignment information about the shape is illustrated in Section~\ref{sec:data}.
+
+\section{Observations and normalization}
+Let $T$ be an unrooted leaf-labelled binary tree on $n$ taxa with positive edge lengths. Write $d_{ij}$ for the path length between leaves. Every site independently draws a nonnegative rate $R$ with $\EE R=1$. Conditional on $R$, the site evolves along the tree with generator $RQ$ and stationary root distribution $\pi$. The finite-state generator $Q$ is irreducible and reversible and we fix $-\sum_a\pi_aQ_{aa}=1$. Distances then measure expected substitutions per site. Let $L(t)=\EE e^{-Rt}$, $p=\Pr(R=0)$ and $D=\diag(\pi)$. The one-leaf marginals give $D$. For a pairwise joint table $J_{ij}$, reversibility and the semigroup law give
+\[
+ S_{ij}=D^{-1/2}J_{ij}D^{-1/2}=L(Hd_{ij}),\qquad H=-D^{1/2}QD^{-1/2}.
+\]
+Here scalar functions of real symmetric matrices act on eigenvalues. The kernel of $H$ is spanned by $\sqrt\pi$. Let $\lambda>0$ be its smallest positive eigenvalue. Since $L$ is strictly decreasing, the largest eigenvalue of $S_{ij}$ on $(\sqrt\pi)^\perp$ is
+\begin{equation}
+ s_{ij}=L(x_{ij}),\qquad x_{ij}=\lambda d_{ij}. \label{eq:scalar}
+\end{equation}
+Multiplicity causes no ambiguity. Under equal input, $s_{ij}=1-\Pr(X_i\ne X_j)/(1-\sum_a\pi_a^2)$, so mismatch probabilities and the common base frequencies suffice. On fixed $T$, generic lengths means Lebesgue-almost-everywhere in its positive edge orthant. Rival models may use exceptional lengths.
+
+Once $L$ is identified, every $x_{ij}=L^{-1}(s_{ij})$ is known. The four-point theorem gives the unrooted tree and all its edge lengths in these units \cite{Buneman}. For a single pair with positive distance let $B=L^{-1}(S_{ij})/x_{ij}=H/\lambda$, including the eigenvalue $L^{-1}(1)=0$. Set $c=\sum_a\pi_aB_{aa}=1/\lambda$. Then $d_{ij}=cx_{ij}$ and $Q=-D^{-1/2}BD^{1/2}/c$. The scalar similarities identify the law and the slow-mode metric. The full pair tables supply the additional matrix information for $Q$.
+
+\section{A sharp threshold for continuous gamma}
+For shape $\alpha>0$, use $L_\alpha(x)=(1+x/\alpha)^{-\alpha}$. Inverting with a trial shape $\beta$ transforms distances by
+\[
+ h(x)=\beta\big[(1+x/\alpha)^{\alpha/\beta}-1\big].
+\]
+In every four-point equality the common scale and additive constant cancel. Write $y_{ij}=1+x_{ij}/\alpha$ and $r=\alpha/\beta$. A trial shape is consistent with a quartet only if two of its three pair sums of $y_{ij}^{r}$ agree. The true exponent is $r=1$.
+
+\begin{lemma}\label{lem:shift}
+For $r>0$, $r\ne1$, and $u\ne v$, the function
+$t\mapsto(t+u)^r-(t+v)^r$ is strictly monotone wherever both bases are positive.
+\end{lemma}
+\begin{proof}
+Its derivative is $r[(t+u)^{r-1}-(t+v)^{r-1}]$, of constant nonzero sign.
+\end{proof}
+
+\begin{lemma}\label{lem:unique}
+If $a,b,c,d>0$, $a\ne c$ and $a\ne d$, then $a^r+b^r=c^r+d^r$ has at most one solution $r>0$.
+\end{lemma}
+\begin{proof}
+At a solution $r$, set $A=a^r,B=b^r,C=c^r,D=d^r$ and $\delta=C-A=B-D\ne0$. A second solution $s$ gives
+$(A+\delta)^{s/r}-A^{s/r}=(D+\delta)^{s/r}-D^{s/r}$.
+If $s/r\ne1$, Lemma~\ref{lem:shift} forces $A=D$, contrary to $a\ne d$.
+\end{proof}
+
+\begin{theorem}\label{thm:five}
+Fix any positive gamma shape, reversible generator and binary topology with $n\ge5$. For generic lengths, the nine scalar similarities in the two quartets $1234,1235$ uniquely identify the shape among all positive alternatives. All pair tables then identify the normalized generator, all branch lengths and the unrooted topology. In the equal-input model five is the smallest taxon count with this generic conclusion.
+\end{theorem}
+\begin{proof}
+Consider the induced five-leaf tree. Hold the first quartet and the attachment point of leaf 5 fixed. Outside finitely many proper length hyperplanes, its first quartet's six distances are distinct and the three distances from the attachment point to leaves $1,2,3$ are distinct. Each equality excluded is nontrivial because at least one old pendant length has a different coefficient in the unsuppressed five-leaf tree. For example, two paths from the attachment vertex to different leaves have different terminal edges. Leaf 5's own pendant length occurs in none of these tests.
+
+There are three possible equalities on $1234$. Lemma~\ref{lem:unique} allows at most three distinct positive candidates, including the truth. Write $y_{i5}=t+u_i$ where $t$ is the freely varying pendant length in units $\lambda/\alpha$. On $1235$, the three pairing sums are
+\[
+ y_{12}^r+(t+u_3)^r,\quad y_{13}^r+(t+u_2)^r,\quad y_{23}^r+(t+u_1)^r .
+\]
+For any of the at most two false candidates, any equality among these sums fixes at most one $t$ by Lemma~\ref{lem:shift}. Thus at most six values of $t$ can admit a false shape, even before checking the four-point inequality. Integration over the other coordinates yields a null set. The exceptional set is measurable, for instance by exhausting the positive length and trial-exponent spaces by compacts separated from $r=1$ and projecting the closed equality conditions on each compact set. For $n>5$, induced edge lengths are sums of disjoint nonempty sets of original edge lengths. This surjective linear map onto the induced length coordinates pulls null sets back to null sets. Reconstruction after calibration follows from (\ref{eq:scalar}). Theorem~\ref{prop:four} proves sharpness.
+\end{proof}
+
+\begin{theorem}[Open quartet ambiguity]\label{prop:four}
+On four taxa, an open set of positive equal-input gamma parameters on a fixed binary topology admits a second topology with the same pair tables. This holds for every fixed strictly positive stationary distribution and for an open set of lengths at every prescribed true shape.
+\end{theorem}
+\begin{proof}
+For split $12|34$ and shape $2$, take slow-mode pendant lengths $(21,16,11,6)/5$ and internal length $1/5$. Correct its similarities with shape $1$, so $h(x)=x+x^2/4$. In pair order $12,13,14,23,24,34$ the distances are
+\[
+ x=(37,33,28,28,23,17)/5,\qquad h(x)=(2109,1749,1344,1344,989,629)/100.
+\]
+The three sums for $100h(x)$ are $2738,2738,2688$. Split $14|23$ has internal length $1/4$ and pendant lengths $(12.32,8.52,4.92,1.12)$ in label order $1,2,3,4$. Both trees give the same pair similarities and hence all equal-input pair tables.
+
+Let $z_{ij}=-\log s_{ij}$. The defining equality for the rival is a simple zero in $q=1/\beta$ of
+$e^{qz_{12}}+e^{qz_{34}}-e^{qz_{13}}-e^{qz_{24}}$.
+Indeed the four logs are strictly ordered, and the log-ratio of the two interval integrals in Section~\ref{sec:alg} has positive derivative. The implicit-function theorem gives a nearby rival shape under any sufficiently small perturbation of the observed similarities. The strict four-point inequality, positivity of the recovered limbs and separation of the two shapes persist by continuity. Pull this observation neighborhood back under the true parameter map. Multiplying the true and rival shapes and both sets of lengths by any $k>0$ raises every similarity in both representations to its $k$th power. This transfers the collision and its open neighborhood to any prescribed true shape. With at most three leaves, small changes in shape can be absorbed by the pendant lengths whenever the triangle inequalities are strict.
+\end{proof}
+
+\subsection{Two sharp refinements}
+\begin{theorem}\label{thm:two}
+For the nine observed pairs, the upper bound of six exceptional pendant lengths in the proof of Theorem~\ref{thm:five} improves to two. There are backbones and attachments for which two different positive pendant lengths each allow a false shape.
+\end{theorem}
+\begin{proof}
+Use the four-point \emph{inequality} as well as the equality. A consistent quartet must tie at the maximum of its three pairing sums. Order three curves by indices $0,1,2$ so that whenever curve $j>i$ has caught up to $i$, it is strictly above $i$ at every later argument. At any maximal tie take the two tied indices $i<j$. At a later maximal tie its lower index must exceed $i$, since all curves with indices at most $i$ were at most curve $j$ at the first tie and are strictly below it thereafter. The lower indices are in $\{0,1\}$. Hence there are at most two maximal ties.
+
+For quartet $1234$, order the three pairs by their larger log similarity distance $z=-\log s$. The integral-ratio argument in Section~\ref{sec:alg} shows that at any crossing the pair with larger maximum overtakes the other as $q=1/\beta$ increases. If both its ordered entries dominate, it is always ahead. This is the required ordering, so there is at most one false surviving shape. For that shape the three sums on $1235$ are constants plus $(t+u_i)^r$, with distinct offsets $u_i$. Their derivatives have a fixed strict ordering for all $t>0$ by $r\ne1$. The same maximal-tie argument bounds the exceptional lengths by two.
+
+For sharpness use the quartet of Theorem~\ref{prop:four} and attach leaf 5 at a point four slow-mode length units from leaf 1 along its pendant edge. The distances from that point to $1,2,3$ are $4,17/5,13/5$. For fifth pendant lengths $4$ and $39/5$, checking the wrong shape $1$ gives the following three sums on $1235$, in the order $12|35,13|25,15|23$.
+\[
+ (38.58,38.58,37.44),\qquad (58.53,60.05,60.05).
+\]
+These decimals are exact. The transformed triples satisfy strict triangle inequalities in both cases. Both corrected quartets extend the same tripod on $123$, so their attachments can be made on that tripod to give a common five-leaf metric for the nine observations. For length $4$ the extension is the positive tree in Theorem~\ref{thm:nine} below. For $39/5$ the two attachments are on different arms (towards 1 and 3). The first quartet has a tie of two individual distances within a pairing, which does not tie the maxima of distinct pairs. Small generic perturbations of the first quartet and attachment preserve both examples: the false first-quartet root is simple, each second-quartet crossing is transverse, and the inequalities and pendant lengths are strict.
+\end{proof}
+
+\begin{theorem}[Minimum number of observed pairs on five taxa]\label{thm:nine}
+Every fixed choice of nine of the ten pairs generically identifies the continuous gamma shape on every topology. For every fixed choice of eight pairs there is a five-leaf topology with a nonempty open set of equal-input parameters admitting another shape and another topology with those same eight pair tables. This open ambiguity can occur for every prescribed true gamma shape.
+\end{theorem}
+\begin{proof}
+Relabel the omitted pair as $45$ for sufficiency. For necessity two omitted pairs are adjacent or disjoint. Use the five-leaf example above with pendant length $4$. Leaves 1 and 5 form a cherry with equal limbs, so their distances to leaves $2,3,4$ coincide. In the rival quartet of Theorem~\ref{prop:four} attach leaf 5 to the pendant of 1 at distance $12$ from 1 and give it pendant length $12$. This is possible since the old limb is $12.32$. The new $15$ distance is $24=h(8)$ and the seven old and new pendant/internal lengths are positive.
+
+We show that the rival fits a neighborhood of the projected observations in either design. Write $D_{ij}(\beta)=\beta(s_{ij}^{-1/\beta}-1)$. Let $A$ be the $8\times7$ path matrix of the rival, with observed pairs in lexicographic order, columns the five singleton edges followed by the two splits with sides $15$ and $23$, and entries equal to one when a split separates the pair. The following checks specify a rank-seven minor and the sole relation on its rows. The indicated determinant deletes the first observed row.
+\[
+\begin{array}{c|r|c}
+\text{omitted pairs}&\det&\text{annihilating row }c^\top\\\hline
+35,45 &-8&(1,-1,0,0,0,-1,0,1)\\
+12,35 & 8&(1,-1,0,0,1,-1,-1,1)
+\end{array}
+\]
+At the witness, $D_{25}(\beta)=D_{12}(\beta)$ and $D_{45}(\beta)=D_{14}(\beta)$ for every trial $\beta$, since their input similarities agree. In the first design $c^\top D(\beta)=D_{12}-D_{13}-D_{24}+D_{34}$, and in the second it is the negative of that same expression at the witness data. Each has a simple zero at $\beta=1$ by the open-quartet proof. The implicit-function theorem therefore solves $c^\top D(\beta)=0$ near the data. Rank seven now gives unique rival edge lengths from the seven independent rows; the relation supplies the eighth. Positivity and the separation of shapes persist. Pull back this open observation set on the true tree, and use relabelling to cover either pattern of omissions. The simultaneous rescaling from Theorem~\ref{prop:four} transfers the construction to any prescribed true shape. All further deletions preserve the ambiguity. This lower bound is for a fixed choice of observed pairs and the requirement to identify on every topology. It concerns calibration; the unobserved tenth distance may still be needed to resolve a full metric after the shape is known.
+\end{proof}
+
+\section{General rate families from a single decay mode}
+In a countable union of smooth parameter charts let $d$ bound the number of continuous parameters per chart. Labels giving the same rate law are treated as equivalent. Every $L_\eta$ is a mean-one rate transform strictly decreasing from 1 to $p_\eta<1$, jointly smooth in its chart parameters and positive argument. Assume the graph of each fixed transform, as a function of its positive argument, is definable with real constants in a common o-minimal expansion of the real field. Finite exponential sums and continuous gamma transforms belong to the real exponential field \cite{Wilkie}. Constants in a particular sum may depend on the chart parameter in a way that is only smooth. Definability jointly in the chart parameters is unnecessary.
+
+\begin{lemma}\label{lem:rigid}
+For two distinct such laws, $h=L_\eta^{-1}\circ L$ cannot satisfy
+$h(x+\delta)-h(x)=C$ on a nonempty open interval for any fixed $\delta>0$.
+\end{lemma}
+\begin{proof}
+A Laplace transform is real analytic on $(0,\infty)$ and has strictly negative derivative there. Thus $h$ is analytic on $(0,T)$, where $T=\infty$ or $L(T)=p_\eta$. The identity extends to $0<x<T-\delta$. If $T$ is finite, sending $x$ to $T-\delta$ makes the first term diverge while the second stays finite. If $T=\infty$, the derivative is periodic. Since $h'$ is definable, the o-minimal monotonicity theorem makes it constant or strictly monotone on a tail. Periodicity forces constancy there, hence everywhere by analyticity. From $h(0+)=0$ and $h(x)/x\to1$ (both means equal one), $h$ is the identity. Uniqueness of Laplace transforms now gives equality of the laws.
+\end{proof}
+
+\begin{theorem}\label{thm:family}
+For every fixed true law in the stated family, every fixed reversible generator and every binary tree with $n\ge d+4$, the scalar pair similarities generically identify the rate law and slow-mode tree metric against the entire family. The full pair tables identify all normalized tree and substitution parameters.
+\end{theorem}
+\begin{proof}
+Any rival binary tree has a cherry $a,b$. In its metric, distances from $a$ and $b$ to each other taxon differ by the same real constant $C$. The same argument applies to a multifurcating rival, by giving any binary refinement zero internal lengths. In the true tree write
+$x_{aj}=t_j+A_j$, $x_{bj}=t_j+B_j$ for each $j\notin\{a,b\}$. Here $t_j$ is leaf $j$'s pendant length in slow-mode units. The offsets depend only on the remaining edge coordinates, called the skeleton coordinates. Exclude the hyperplanes $A_j=B_j$, which are proper since the two anchor pendants have different coefficients. Competing parameters must solve, simultaneously for $m=n-2$ independent pendant coordinates,
+\[
+ F_j(t_j,\eta,C)=h_\eta(t_j+A_j)-h_\eta(t_j+B_j)-C=0. \tag{1}
+\]
+For a genuinely different candidate law each function of its single pendant variable is nonidentically zero by Lemma~\ref{lem:rigid}. At any common zero it has finite multiplicity $k_j\ge1$ by analyticity.
+
+Counting equations alone would not justify projecting away a continuum of rivals. Stratify the bad incidence set by the vector of multiplicities. At a point of this stratum replace equation $j$ by $\partial_{t_j}^{k_j-1}F_j=0$. The enlarged local zero set contains the nearby points \emph{of this stratum}. Its Jacobian in $(t_1,\ldots,t_m)$ is diagonal with nonzero diagonal. The implicit-function theorem puts it in a smooth graph over the skeleton coordinates and $(\eta,C)$. A countable set of such neighborhoods suffices for each stratum by second countability. If the skeleton has $b$ coordinates, each graph projects to the true-length space by a locally Lipschitz map from dimension at most $b+d+1$ into $b+m$. Its image has measure zero when $m>d+1$: cover bounded Lipschitz pieces by cubes of side $\epsilon$ and let $\epsilon\downarrow0$. There are countably many charts and multiplicity vectors and finitely many anchor pairs. The union of the exceptional projections still has measure zero, even for nongeneric rival laws. Equal laws give the same metric by strict monotonicity; (\ref{eq:scalar}) finishes the reconstruction.
+\end{proof}
+The proof uses the finite-experiment dimension principle familiar from analytic identification \cite{Sontag}. Here the observations are endogenous distances. The cherry equations create the independent coordinates and require one additional nuisance parameter, the common distance difference.
+
+\begin{corollary}\label{cor:classes}
+The following taxon counts suffice for generic identification from pairs on every fixed topology and generator.
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule
+Competing normalized rate laws & $d$ & Sufficient $n$\\
+\midrule
+Continuous gamma or inverse Gaussian & 1 & 5\\
+Yang discrete gamma, any integer $K\ge2$ & 1 & 5\\
+Any of these, optional unknown invariant mass & 2 & 6\\
+At most $K$ freely weighted positive rates & $2K-2$ & $2K+2$\\
+At most $K$ freely weighted positive rates, optional zero atom & $2K-1$ & $2K+3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first two rows may be pooled, allowing the type of law and number of discrete gamma categories to be unknown. Five is sharp for this union by Theorem~\ref{prop:four}.
+\end{corollary}
+\begin{proof}
+Gamma and mean-one inverse Gaussian have respective transforms $(1+t/\alpha)^{-\alpha}$ and $\exp[\lambda(1-\sqrt{1+2t/\lambda})]$. An invariant fraction $p$ changes a positive-component transform $L_+$ to $p+(1-p)L_+(t/(1-p))$. This keeps the overall mean equal to one. For free finite laws the weights and ordered support points obey normalization of mass and mean. The zero atom, if present, adds one parameter. Boundary cases with smaller support lie in lower-dimensional charts. For fixed $K$ the conditional-mean gamma law is a finite exponential sum with support points smooth in shape: its interior quantiles are smooth by implicit differentiation of the CDF with strictly positive gamma density. The bin integrals are smooth by local dominated differentiation since the endpoints at zero and infinity cause no divergence for shapes on compact subintervals of $(0,\infty)$. Countably many $K$ leave the argument of Theorem~\ref{thm:family} intact.
+
+It remains to recover the discrete gamma \emph{shape} from the law. The $K$ bin means are strictly ordered, so support size recovers $K$. For a mean-one gamma variable $X_a$ of shape $a$ and $0<u<1$, let $H_a(u)=\int_0^u F_a^{-1}(v)\,\dd v$. For $a<b$, couple $X_a=U/a$ and $X_b=(U+V)/b$ with independent unit-scale gamma variables of shapes $a,b-a$. The conditional mean of $X_a$ given $X_b$ is $X_b$, by the beta-gamma change of variables $U/(U+V),U+V$. For every $s>0$, conditional Jensen gives $\EE(s-X_a)_+>\EE(s-X_b)_+$. On a positive-probability set of sums the conditional beta density places mass on both sides of $s$, giving strict inequality. The identity $H_a(u)=\max_s[us-\EE(s-X_a)_+]$ follows by differentiating at $s=F_a^{-1}(u)$ and integrating the quantile. Evaluating the strict inequality at this maximizer shows $H_a(u)<H_b(u)$. Thus the smallest bin rate $K H_a(1/K)$ is strictly increasing in shape. An invariant fraction is read from the atom at zero, and rescaling the positive support recovers the conditional means. Continuous gamma and inverse Gaussian laws are distinguished by the polynomial and stretched-exponential tails of their transforms; their shape parameters are read from their variances. Free finite laws determine their distinct atoms and weights.
+\end{proof}
+
+\section{Inference and sampling}\label{sec:alg}
+On exact continuous-gamma data take $z_{ij}=-\log s_{ij}$ and let $q=1/\beta$. Form the three pairs of $z$ values for one quartet and compare every two pairs. A root equates $e^{qa}+e^{qb}$ to $e^{qc}+e^{qd}$. Sort each pair and give the first pair the larger maximum. For distinct logs a positive root is possible only for $a<c\le d<b$. In this case solve
+\[
+ \log\int_d^b e^{qx}\,\dd x-\log\int_a^c e^{qx}\,\dd x=0 .
+\]
+The derivative is the difference of exponentially weighted means of the two intervals and is strictly positive. At $q=0$ the ratio of integrals is $(b-d)/(c-a)$; as $q\to\infty$ it diverges. A positive root exists exactly when $b-d<c-a$. This provides a bracket by doubling and a unique solution by bisection. Test the list from $1234$ on $1235$, retain the unique surviving shape, correct all similarities and apply neighbor joining \cite{NJ}. In exact arithmetic, at most three scalar root solves suffice for calibration. All-pairs tabulation for fixed alphabet takes $O(n^2N)$ time for $N$ sites. The NJ implementation takes $O(n^3)$ time and $O(n^2)$ distance storage.
+
+The \texttt{--nine-pairs} entry point takes only the nine similarities and ranks the first-quartet roots using both maximal-tie tests. Its default search covers all positive shapes. For aligned sequences the implementation pools leaf frequencies and uses mismatch proportions for equal input or the symmetric projected pair table for GTR. It brackets roots on a user-set compact shape interval and, for noise resistance, collects roots across quartets of a small fixed anchor set. Each candidate is scored by the mean squared gap between the two largest corrected four-point sums, divided by the squared maximum anchor distance. The estimator reports any similarity clipping and any negative sampled NJ limbs truncated to zero. A single pair near an intermediate similarity supplies the generator estimate under GTR. Negative estimated off-diagonal stationary fluxes are projected to zero before normalization. Complete-site deletion handles ambiguous characters. The consistency statement assumes i.i.d. complete sites, or deletion independent of their character states.
+
+\begin{corollary}
+For fixed $n$, on generic lengths, with true continuous gamma shape inside the chosen compact interval, the estimator with at least five fixed anchors is strongly consistent. At each such regular point the shape error is $O_{\Pr}(N^{-1/2})$ and the probability of a topology error tends to zero.
+\end{corollary}
+\begin{proof}
+Pair tables converge almost surely. Pooling, symmetric restriction, ordered eigenvalues and logarithms are locally Lipschitz at positive population similarities, including at repeated eigenvalues. A true first-quartet root is simple, so there is a candidate within $O(\epsilon)$ when all frequencies change by at most $\epsilon$. Its score tends to zero. By compactness, any accumulation point of selected roots has zero population score on all anchor quartets. In particular it satisfies the two equalities of Theorem~\ref{thm:five}, which force the true shape even without the ordering inequalities. For the local rate, every selected root close to the truth solves one of a finite list of simple equations at the truth, once equations nonzero there are excluded by continuity. Their local inverse slopes are bounded. Pair frequencies have $O_{\Pr}(N^{-1/2})$ error; the same order follows for shape and distances. Positive internal edges put the true distance matrix in a neighborhood of correct NJ reconstruction \cite{Atteson}. Constants may deteriorate for nearly equal pendant offsets, very large shapes, short internal branches, or near-saturated pairs. These convergence statements use exact scalar solves or numerical errors vanishing at the corresponding rate.
+\end{proof}
+
+For discrete gamma and optional invariant mass the implementation evaluates the Laplace transform at bin means and inverts it by bisection. It minimizes quartet residuals and triangle deficits on the anchor set over a compact parameter box, using a grid and local refinement. For a fixed class count a grid with mesh tending to zero is consistent when the true parameter belongs to the box, there are at least $d+4$ anchors, and the permitted invariant fraction stays strictly below every similarity being inverted. All objectives converge uniformly there by compactness and continuity, the grid approximates the population minimum, and Theorem~\ref{thm:family} implies a unique zero: a metric satisfying all four-point tests is a tree metric, including limiting representations with zero limbs. The finite default grid is a numerical approximation. Identification for unknown $K$ concerns exact population observations. As $K\to\infty$, discretized gamma approaches continuous gamma, so this theorem gives no uniform finite-data separation of all $K$.
+
+\section{Reproducible checks and limitations}\label{sec:data}
+The script \texttt{verify.py} checks the rational quartet exactly and verifies that adding one leaf separates its two shapes. Population checks recover four continuous shapes on one seven-leaf tree and recover the slow mode and shape of an unequal-spectrum GTR generator. Additional population checks recover the shape and invariant fraction in continuous and four-bin models, and verify the two ambiguous fifth-leaf lengths with rational arithmetic. The FASTA entry point is tested for F81 and GTR. The simulation uses one F81 tree with heterogeneous pendant lengths, shape $0.8$, base frequencies $(.32,.17,.28,.23)$ and independent gamma site rates. Forty independent seeds are used at each alignment length. Each estimate uses all seven anchor taxa.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Sites & Exact unrooted trees & Median shape & Interquartile interval\\
+\midrule
+2,000 & 40/40 & 1.055 & $[.771,1.669]$\\
+20,000 & 40/40 & .821 & $[.751,.888]$\\
+100,000 & 40/40 & .814 & $[.785,.833]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Short alignments recovered the topology in this design while giving a wide range of shape estimates. A second design uses the same topology and shape with pendant lengths ranging from $0.06$ to $1.90$ and internal lengths ranging from $0.072$ to $0.096$. We selected these lengths for failure of a homogeneous rate correction at the population level. All three methods use the same observed F81 similarities and the same NJ implementation. The oracle is given the generating gamma shape. There were no calibration failures.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Sites & Homogeneous NJ & Estimated gamma NJ & Oracle gamma NJ & Median shape\\
+\midrule
+2,000   & 0/40 & 13/40 & 19/40 & .938\\
+20,000  & 0/40 & 40/40 & 40/40 & .804\\
+100,000 & 0/40 & 40/40 & 40/40 & .796\\
+\bottomrule
+\end{tabular}
+\end{center}
+The short-alignment difference between the fitted and oracle methods shows the cost of estimating the correction. The two designs give no estimate of average performance over empirical alignments or relative to full likelihood. A molecular clock or symmetrically assigned lengths can land exactly in the exceptional set. For instance, on an ultrametric tree any increasing transformation of the distances preserving zero is again ultrametric, so one scalar mode cannot determine its correction in general. The model requires a single stationary reversible process whose site rate is constant along the whole tree. Mixtures over gene trees or branch-specific changes of site-rate ordering require different arguments.
+
+The Lean 4 file \texttt{Calibration.lean} proves the strict translated-power argument, uniqueness of a positive quartet root, the six-exception bound, the almost-everywhere uniqueness of the gamma shape from the nine raw similarities at fixed nondegenerate attachment coordinates and the arithmetic of the four-taxon witness. It also proves the two-tie envelope lemma and verifies integer left-inverse certificates for the seven-row minors used in the eight-pair lower bound. The spectral model reduction, lifting through tree length coordinates, open-neighborhood argument, general-family incidence theorem, discrete-shape identification and statistical consistency have proofs in this manuscript. The minimum taxon count for gamma plus unknown invariant mass and the optimal free-mixture bounds remain open here.
+
+\begin{thebibliography}{99}\small
+\bibitem{CompFinite} Companion repository draft. Recovering site rates and an unrooted phylogeny from pairwise distributions. \href{https://github.com/vltanh/random-notes/tree/main/finite-rate-pairwise}{finite-rate-pairwise} (2026).
+\bibitem{CompF81} Companion repository draft. Four taxa identify F81 with gamma rates and invariant sites. \href{https://github.com/vltanh/random-notes/tree/main/f81-gamma-invariant}{f81-gamma-invariant} (2026).
+\bibitem{SSH} M. Steel, L. A. Sz\'ekely and M. D. Hendy. Reconstructing trees when sequence sites evolve at variable rates. \emph{J. Comput. Biol.} 1 (1994), 153--163. \href{https://doi.org/10.1089/cmb.1994.1.153}{doi:10.1089/cmb.1994.1.153}.
+\bibitem{Yang} Z. Yang. Maximum likelihood phylogenetic estimation from DNA sequences with variable rates over sites: approximate methods. \emph{J. Mol. Evol.} 39 (1994), 306--314. \href{https://pubmed.ncbi.nlm.nih.gov/7932792/}{PMID 7932792}.
+\bibitem{WS} P. J. Waddell and M. A. Steel. General time-reversible distances with unequal rates across sites: mixing gamma and inverse Gaussian distributions with invariant sites. \emph{Mol. Phylogenet. Evol.} 8 (1997), 398--414. \href{https://doi.org/10.1006/mpev.1997.0452}{doi:10.1006/mpev.1997.0452}.
+\bibitem{Susko} E. Susko, C. Field, C. Blouin and A. J. Roger. Estimation of rates-across-sites distributions in phylogenetic substitution models. \emph{Syst. Biol.} 52 (2003), 594--603. \href{https://doi.org/10.1080/10635150390235395}{doi:10.1080/10635150390235395}.
+\bibitem{Rogers} J. S. Rogers. Maximum likelihood estimation of phylogenetic trees is consistent when substitution rates vary according to the invariable sites plus gamma distribution. \emph{Syst. Biol.} 50 (2001), 713--722. \href{https://doi.org/10.1080/106351501753328839}{doi:10.1080/106351501753328839}.
+\bibitem{GG} S. Guindon and O. Gascuel. Efficient biased estimation of evolutionary distances when substitution rates vary across sites. \emph{Mol. Biol. Evol.} 19 (2002), 534--543. \href{https://doi.org/10.1093/oxfordjournals.molbev.a004109}{doi:10.1093/oxfordjournals.molbev.a004109}.
+\bibitem{AAR} E. S. Allman, C. An\'e and J. A. Rhodes. Identifiability of a Markovian model of molecular evolution with gamma-distributed rates. \emph{Adv. Appl. Probab.} 40 (2008), 229--249. \href{https://doi.org/10.1239/aap/1208358894}{doi:10.1239/aap/1208358894}.
+\bibitem{Steel} M. Steel. A basic limitation on inferring phylogenies by pairwise sequence comparisons. \emph{J. Theor. Biol.} 256 (2009), 467--472. \href{https://doi.org/10.1016/j.jtbi.2008.10.010}{doi:10.1016/j.jtbi.2008.10.010}.
+\bibitem{Wu} J. Wu and E. Susko. Rate-variation need not defeat phylogenetic inference through pairwise sequence comparisons. \emph{J. Theor. Biol.} 263 (2010), 587--589. \href{https://doi.org/10.1016/j.jtbi.2009.12.022}{doi:10.1016/j.jtbi.2009.12.022}.
+\bibitem{CH} J. Chai and E. A. Housworth. On Rogers' proof of identifiability for the GTR + gamma + I model. \emph{Syst. Biol.} 60 (2011), 713--718. \href{https://doi.org/10.1093/sysbio/syr023}{doi:10.1093/sysbio/syr023}.
+\bibitem{AR} E. S. Allman and J. A. Rhodes. The identifiability of tree topology for phylogenetic models, including covarion and mixture models. \emph{J. Comput. Biol.} 13 (2006), 1101--1113. \href{https://doi.org/10.1089/cmb.2006.13.1101}{doi:10.1089/cmb.2006.13.1101}.
+\bibitem{RS} J. A. Rhodes and S. Sullivant. Identifiability of large phylogenetic mixture models. \emph{Bull. Math. Biol.} 74 (2012), 212--231. \href{https://arxiv.org/abs/1011.4134}{arXiv:1011.4134}.
+\bibitem{KS} B. Kagy and S. Sullivant. Identifiability of large phylogenetic mixtures for many phylogenetic model structures. \href{https://arxiv.org/abs/2508.05832}{arXiv:2508.05832} (2025).
+\bibitem{YAR} S. Yourdkhani, E. S. Allman and J. A. Rhodes. Parameter identifiability for a profile mixture model of protein evolution. \emph{J. Comput. Biol.} 28 (2021), 570--586. \href{https://doi.org/10.1089/cmb.2020.0315}{doi:10.1089/cmb.2020.0315}.
+\bibitem{CK} J. Chifman and L. Kubatko. Identifiability of the unrooted species tree topology under the coalescent model with time-reversible substitution processes, site-specific rate variation, and invariable sites. \emph{J. Theor. Biol.} 374 (2015), 35--47. \href{https://doi.org/10.1016/j.jtbi.2015.03.006}{doi:10.1016/j.jtbi.2015.03.006}.
+\bibitem{IQ} B. Q. Minh et al. IQ-TREE 2: New models and efficient methods for phylogenetic inference in the genomic era. \emph{Mol. Biol. Evol.} 37 (2020), 1530--1534. \href{https://doi.org/10.1093/molbev/msaa015}{doi:10.1093/molbev/msaa015}.
+\bibitem{Buneman} P. Buneman. The recovery of trees from measures of dissimilarity. In \emph{Mathematics in the Archaeological and Historical Sciences} (1971), 387--395.
+\bibitem{NJ} N. Saitou and M. Nei. The neighbor-joining method: a new method for reconstructing phylogenetic trees. \emph{Mol. Biol. Evol.} 4 (1987), 406--425. \href{https://doi.org/10.1093/oxfordjournals.molbev.a040454}{doi:10.1093/oxfordjournals.molbev.a040454}.
+\bibitem{Atteson} K. Atteson. The performance of neighbor-joining methods of phylogenetic reconstruction. \emph{Algorithmica} 25 (1999), 251--278. \href{https://doi.org/10.1007/PL00008277}{doi:10.1007/PL00008277}.
+\bibitem{Wilkie} A. J. Wilkie. O-minimal structures. \emph{S\'eminaire Bourbaki}, Exp. 985, \emph{Ast\'erisque} 326 (2009). \href{https://eprints.maths.manchester.ac.uk/1745/}{Author's version}.
+\bibitem{Sontag} E. D. Sontag. For differential equations with $r$ parameters, $2r+1$ experiments are enough for identification. \emph{J. Nonlinear Sci.} 12 (2002), 553--583. \href{https://arxiv.org/abs/math/0111135}{arXiv:math/0111135}.
+\end{thebibliography}
+\end{document}
