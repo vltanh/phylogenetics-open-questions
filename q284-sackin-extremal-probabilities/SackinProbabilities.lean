@@ -142,7 +142,7 @@ def yule : Plane → ℚ
   | .nil => 1
   | .node _ l r => yule l * yule r / (l.numNodes+r.numNodes+1 : ℚ)
 
-private theorem sum_pairs (L R : Finset Plane) (f : Plane → ℚ) :
+theorem sum_pairs (L R : Finset Plane) (f : Plane → ℚ) :
     ∑ z ∈ Tree.pairwiseNode L R,f z = ∑ l ∈ L, ∑ r ∈ R, f (.node () l r) := by
   rw [Tree.pairwiseNode,sum_map,sum_product]; rfl
 
@@ -273,7 +273,7 @@ open Colless (Assignments LeftTaxa Labelled)
 
 def count (t : Tree Unit) : ℚ := Fintype.card (Assignments t)
 
-private theorem count_node (l r : Tree Unit) : count (.node () l r) =
+theorem count_node (l r : Tree Unit) : count (.node () l r) =
     ((l.numNodes+r.numNodes+1).choose l.numNodes : ℚ)*count l*count r := by
   unfold count
   change (Fintype.card (LeftTaxa l.numNodes r.numNodes × Assignments l × Assignments r) : ℚ) = _
@@ -359,7 +359,7 @@ theorem labelled_layer (k t : ℕ) :
 noncomputable def pdaMinimum (n : ℕ) : ℚ := by
   classical exact (∑ z : Labelled n, if isMinimum z.1.val then (1:ℚ) else 0)/Fintype.card (Labelled n)
 
-private theorem count_codes (n : ℕ) :
+theorem count_codes (n : ℕ) :
     (Fintype.card (Labelled n) : ℚ)=scale n*(catalan n : ℚ) := by
   have lay := Colless.labelled_total n (fun _=>1)
   change (∑ z∈allTrees n,count z * 1)=scale n * (∑ _z∈allTrees n,(1:ℚ)) at lay

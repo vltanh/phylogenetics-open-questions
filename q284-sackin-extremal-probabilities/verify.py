@@ -53,6 +53,15 @@ def budget(k, t):
     return sum(budget(k-1, a) * budget(k-1, t-a) for a in range(t+1)) / (2**k+t-1)
 
 
+@cache
+def labelled_yule(tree):
+    if tree == ():
+        return F(1)
+    left, right = tree
+    n = size(tree)
+    return F(2, (n - 1) * comb(n, size(left))) * labelled_yule(left) * labelled_yule(right)
+
+
 def check_models(max_n):
     law = {(): F(1)}
     for n in range(1, max_n + 1):
@@ -73,6 +82,9 @@ def check_models(max_n):
         if n <= 8:
             labelled_shapes = labelled(tuple(range(n)))
             assert len(labelled_shapes) == prod(range(1, 2*n-2, 2))
+            assert sum(map(labelled_yule, labelled_shapes)) == 1
+            factor = F(2**(n-1), factorial(n))
+            assert all(labelled_yule(z) == factor * law[z] for z in set(labelled_shapes))
             assert F(sum(sackin(z) == low for z in labelled_shapes), len(labelled_shapes)) == pmin
         print(f"n={n:2}  shapes={len(law):6}  PDA-min={str(pmin):>12}  Yule-min={str(ymin):>15}")
         if n < max_n:
@@ -83,25 +95,31 @@ def check_models(max_n):
             law = next_law
 
 
-def denominator(mask, k):
+def arrangement(mask, k):
     q = 2**k
     value = 1
+    clustered = even = True
     for r in range(1, k+1):
         width = 2**r
         block = (1 << width) - 1
-        for start in range(0, q, width):
-            value *= width-1 + ((mask >> start) & block).bit_count()
-    return value
+        row = [((mask >> start) & block).bit_count() for start in range(0, q, width)]
+        value *= prod(width-1 + used for used in row)
+        clustered &= sum(0 < used < width for used in row) <= 1
+        even &= max(row) - min(row) <= 1
+    return value, clustered, even
 
 
 def check_arrangements(k):
     q = 2**k
-    denoms = [denominator(mask, k) for mask in range(1 << q)]
+    placements = [arrangement(mask, k) for mask in range(1 << q)]
     spread_order = sorted(range(q), key=lambda x: f"{x:0{k}b}"[::-1])
     for t in range(q+1):
-        values = [d for mask, d in enumerate(denoms) if mask.bit_count() == t]
-        assert min(values) == denoms[(1 << t)-1]
-        assert max(values) == denoms[sum(1 << x for x in spread_order[:t])]
+        entries = [entry for mask, entry in enumerate(placements) if mask.bit_count() == t]
+        values = [entry[0] for entry in entries]
+        low, high = min(values), max(values)
+        assert low == placements[(1 << t)-1][0]
+        assert high == placements[sum(1 << x for x in spread_order[:t])][0]
+        assert all((d == low) == clustered and (d == high) == even for d, clustered, even in entries)
         assert sum((F(1, d) for d in values), F(0)) == budget(k, t)
     print(f"checked all {1 << q} arrangements on {q} slots")
 
