@@ -1,12 +1,32 @@
-# Four taxa identify F81 with gamma rates and invariant sites
+# Four taxa identify reversible DNA evolution with gamma rates and invariant sites
 
-A quartet identifies its unrooted split, all five branch lengths, the equilibrium frequencies, the shape of a continuous gamma rate distribution and the fraction of invariant sites. The result includes star quartets, equal branch lengths and a zero invariant fraction. With a separate composition for invariant sites, that composition is identifiable whenever the class has positive mass.
+For every stationary irreducible four-state GTR generator, one quartet identifies the unrooted topology, normalized generator, base frequencies, five edge lengths, continuous gamma shape and invariant fraction. The proof includes repeated eigenvalues, one or two pair-distance levels, stars, zero invariant fraction, and non-clock trees. Variable and invariant sites share their stationary frequencies. For larger trees, any full quartet plus one fixed same-nucleotide probability per remaining leaf pair suffices. Three leaves can have identical full pattern laws at different parameters.
 
-For any larger tree, one full quartet marginal together with one fixed discordant state-pair probability for each taxon pair suffices. Positive finite pendant lengths and at least four states with positive variable-site frequency are assumed. The gamma rate scale is fixed. Two equilateral tripods with identical full pattern laws show that four taxa are necessary for a global guarantee.
+[Draft paper (PDF)](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [GTR proof](paper/reversible.tex)
 
-[Draft paper (PDF)](paper/paper.pdf) · [LaTeX source](paper/paper.tex)
+| Substitution family | Examples | Population guarantee |
+| --- | --- | --- |
+| Equal input | JC69, F81 | Full recovery. Seven connectivity readings suffice on a known split. A separate invariant composition is also allowed. |
+| Transition and transversion models | K80, K81, F84, HKY85, T92, TN93 | Full recovery against any stationary GTR competitor. TN93 and its submodels also have an arbitrary-rate topology test. |
+| Other reversible models | TPM, TIM, TVM, SYM, GTR | Full recovery, including positive-branch quartets with only two distance levels. |
 
-## Finite-alignment inference
+An overlapping model name is not a parameter. The theorem identifies the generator. For ordinary constant-rate GTR the matrix logarithm of one population pair transition gives the generator times its distance. Finite-category gamma implementations use a different rate law.
+
+## GTR quartet inference
+
+[infer_reversible.py](infer_reversible.py) fits the exact continuous-rate pattern likelihood on all three splits, with no molecular clock. Supply a four-record A,C,G,T FASTA or a CSV with columns `pattern,count`. Python dependencies are NumPy, SciPy and mpmath. From this directory:
+
+```sh
+python infer_reversible.py quartet.fasta --model GTR
+python infer_reversible.py counts.csv --model TN93 --starts 4
+python check_reversible.py --examples
+```
+
+The output lists every split with its likelihood, fitted parameters, convergence flag and active search bounds. Lengths are expected substitutions on a variable site. Exchangeabilities are ordered AC, AG, AT, CG, CT, GT. The reported log-likelihood floor gives a simultaneous finite-sample confidence set of parameters whose log likelihood exceeds that floor. A local optimizer cannot certify that an entire split falls below it.
+
+[Independent checks](check_reversible.py) compare all 256 pattern cells for 24 model specifications against rate quadrature and matrix-exponential pruning. In two seeded GTR alignments of 500 and 1,000 sites both fits recovered the generating split, but estimated zero invariant mass when the generating value was 0.20. These two fits illustrate sampling variability.
+
+## Equal-input inference
 
 The seven-reading map has an invertible Jacobian at every admissible quartet, including stars and zero invariant fraction. The draft proves local analytic inversion, a first-order sampling law on resolved quartets, and a simultaneous confidence-box test. For topology alone, three centered contrasts recover the displayed split under any shared rate distribution with a positive split signal. The known-frequency sample bound for a quartet is `N > 8 B² log(6/δ) / γ²`, where γ is its exact two-pair partition probability and B bounds one site score.
 
@@ -32,11 +52,12 @@ python check_inference.py
 | File | Contents |
 | --- | --- |
 | [Quartet.lean](Quartet.lean) | Real-variable proof of the two rectangle identities' rigidity and recovery from seven quartet readings. The new `F81.jacobian_kernel` proves the explicit seven-row matrix has trivial kernel. |
+| [Reversible.lean](Reversible.lean) | Constant-square construction, repeated-mode tensor separation, and recovery of rates and scaled geometry from the exceptional-case projected observations. `F81.spectral_rates` in Quartet.lean checks the second rectangle criterion. |
 | [Patterns.lean](Patterns.lean) | Reconstruction of partition weights, split, frequencies and metric parameters from the labeled quartet pattern law. Main theorem `F81.siteLaw_injective`. `F81.contrast_dual` identifies the population split score. |
 | [Model.lean](Model.lean) | Gamma density integral, path-union and partition-table checks, exact three-taxon moment collision. |
 | [Invariant.lean](Invariant.lean) | Separate invariant composition and arbitrary-size distance-matrix recovery. Main theorems `F81.separateLaw_injective` and `F81.quartet_and_pairs`. |
 
-The paper derives the marginalized model from independent equal-input edge transitions conditional on the shared site rate. It proves tree reconstruction from the recovered distances, identification of an F81 point against stationary GTR competitors with shared class frequencies, and strong consistency of near-maximum-likelihood fits in the equal-input family. These tree-metric, spectral and asymptotic arguments are in the paper.
+The paper derives the marginalized model from independent equal-input edge transitions conditional on the shared site rate. It proves tree reconstruction from the recovered distances, identification of an F81 point against stationary GTR competitors with shared class frequencies, and strong consistency of near-maximum-likelihood fits in the equal-input family. The complete GTR argument, including the Markov moment identities, the use of the published pairwise theorem and the assembly of its cases, is in the paper. The table specifies the scope of the Lean proofs.
 
 ## Build
 

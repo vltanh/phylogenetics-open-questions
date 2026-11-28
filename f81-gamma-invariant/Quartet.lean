@@ -393,3 +393,84 @@ theorem jacobian_kernel {p α : ℝ} (hp : p < 1) (hα : 0 < α) (g : Geometry)
   simp [lengthTangent, HP, HH] at left right cross tr₁ tr₂
   exact ⟨HP,HH,edge_tangent_rigidity left right cross tr₁ tr₂⟩
 end F81
+
+namespace F81
+
+/-- Additivity cannot hold when one positive side increases strictly and the other weakly
+when the derivative has the one-turn property. -/
+private theorem expanding_rectangles {f d : ℝ → ℝ} (hd : DerivOnRay f d) (hv : Valley d)
+    {x X y Y : ℝ} (hx : 0 < x) (hX : x < X) (hy : 0 < y) (hY : y ≤ Y)
+    (base : f (x+y) + f 0 = f x + f y) :
+    f (X+Y) + f 0 > f X + f Y := by
+  have eq : inc f y 0 ≤ inc f y x := by simp [inc]; linarith
+  have step := inc_valley hd hv hy 0 x X le_rfl hx hX eq
+  have eq' : inc f X 0 < inc f X y := by
+    simp only [inc, zero_add] at step eq ⊢
+    rw [add_comm y X]
+    linarith
+  rcases hY.eq_or_lt with rfl | hY
+  · simp only [inc, zero_add] at eq'
+    rw [add_comm X y]
+    linarith
+  · have last := inc_valley hd hv (hx.trans hX) 0 y Y le_rfl hy hY eq'.le
+    simp only [inc, zero_add] at last eq'
+    rw [add_comm X Y]
+    linarith
+
+/-- Three Laplace readings at the two sides of a rectangle and their sum. -/
+noncomputable def spectralTriple (r : Rates) (x y : ℝ) : ℝ × ℝ × ℝ :=
+  (survival r.p r.shape x, survival r.p r.shape y, survival r.p r.shape (x+y))
+
+private theorem spectral_ordered (r s : Rates) {x y X Y u v U V : ℝ}
+    (hx : 0 < x) (hy : 0 < y) (hX : x < X) (hY : y ≤ Y)
+    (hu : 0 ≤ u) (hv : 0 ≤ v) (hU : 0 ≤ U) (hV : 0 ≤ V) (hp : s.p ≤ r.p)
+    (h : spectralTriple r x y = spectralTriple s u v)
+    (H : spectralTriple r X Y = spectralTriple s U V) :
+    r.p = s.p ∧ r.shape = s.shape := by
+  let D := (r.p-s.p)/(1-r.p)
+  let B := 1/s.shape
+  let K := ((1-s.p)/(1-r.p))^(-B)
+  have hD : 0 ≤ D := div_nonneg (sub_nonneg.mpr hp) (sub_pos.mpr r.mass_lt_one).le
+  have obs {a b : ℝ} (hb : 0 ≤ b) (he : survival r.p r.shape a = survival s.p s.shape b) :
+      warp r.shape B D a = K*(1+b) := warp_match r s hb he
+  have zero := obs (b := 0) (a := 0) le_rfl (by simp [survival])
+  have rect {a b c d : ℝ} (hc : 0 ≤ c) (hd : 0 ≤ d)
+      (hh : spectralTriple r a b = spectralTriple s c d) :
+      warp r.shape B D (a+b) + warp r.shape B D 0 =
+        warp r.shape B D a + warp r.shape B D b := by
+    have h₁ := obs hc (congrArg Prod.fst hh)
+    have h₂ := obs hd (congrArg (fun z : ℝ × ℝ × ℝ => z.2.1) hh)
+    have h₃ := obs (add_nonneg hc hd) (congrArg (fun z : ℝ × ℝ × ℝ => z.2.2) hh)
+    simp_all only [add_zero, mul_one]
+    linarith
+  have main : D = 0 ∧ r.shape*B = 1 := by
+    by_contra hn
+    have valley := valley_of_up (neg_speed_deriv (a := r.shape) (b := B) hD)
+      (bend_up r.shape_pos (one_div_pos.mpr s.shape_pos) hD hn)
+    have deriv : DerivOnRay (fun t => -warp r.shape B D t) (fun t => -speed r.shape B D t) :=
+      fun t ht => (warp_deriv hD t ht).neg
+    have small := rect hu hv h
+    have big := rect hU hV H
+    have impossible := expanding_rectangles deriv valley hx hX hy hY (by linarith)
+    linarith
+  rcases main with ⟨hd,hb⟩
+  dsimp [D] at hd
+  dsimp [B] at hb
+  have hmass := (div_eq_zero_iff.mp hd).resolve_right (sub_pos.mpr r.mass_lt_one).ne'
+  exact ⟨sub_eq_zero.mp hmass, by field_simp [s.shape_pos.ne'] at hb; linarith⟩
+
+/-- Two spectral modes with strictly ordered positive widths identify the invariant
+fraction and gamma shape, even when their widths in the competing model are unknown. -/
+theorem spectral_rates (r s : Rates) {x y X Y u v U V : ℝ}
+    (hx : 0 < x) (hy : 0 < y) (hX : x < X) (hY : y ≤ Y)
+    (hu : 0 < u) (hv : 0 < v) (hU : u < U) (hV : v ≤ V)
+    (h : spectralTriple r x y = spectralTriple s u v)
+    (H : spectralTriple r X Y = spectralTriple s U V) :
+    r.p = s.p ∧ r.shape = s.shape := by
+  rcases le_total s.p r.p with hp | hp
+  · exact spectral_ordered r s hx hy hX hY hu.le hv.le (hu.trans hU).le (hv.le.trans hV) hp h H
+  · have back := spectral_ordered s r hu hv hU hV hx.le hy.le (hx.trans hX).le
+      (hy.le.trans hY) hp h.symm H.symm
+    exact ⟨back.1.symm,back.2.symm⟩
+
+end F81
