@@ -1,0 +1,195 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\W}{\operatorname{W}}
+\newcommand{\sepchar}{\#}
+\newcommand{\other}{\mathtt{o}}
+\newcommand{\expo}{\frac{d(d-1)}{d+1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\title{Sharp local bounds on the number of optimal summaries\protect\\in parametric sequence alignment}
+\author{Research draft}
+\date{November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many different alignment summaries can be selected by small changes to a scoring rule on a single, fixed input? For every fixed $d\ge2$, we exhibit a letter-weighted global alignment model on $d+1$ symbols whose worst-case answer on strings of length at most $n$ is $\Theta(n^{d(d-1)/(d+1)})$. A single family attains the lower-bound order in every fixed open neighborhood of positive weights, even for equal-length strings of identical composition. With three parameters the alphabet is DNA and the exponent is $3/2$. The same exponent holds for unweighted sum-of-pairs alignment of any fixed number of pairwise distinct, equal-length, equal-composition rows. One alignment attains all pairwise optima simultaneously at each parameter. A single separator symbol lets one pair of words encode an entire arrangement of integer hyperplanes. This establishes worst-case sharpness of the general lattice bound for a fixed alphabet-dependent family. The conventional affine gap-opening model poses a separate sharpness question.
+\end{abstract}
+
+\section{Introduction}
+
+An alignment program usually returns one answer at one scoring matrix. A biologist comparing two alignments may instead want to know which changes in costs can switch the answer, and whether those changes alter which bases are counted as homologous matches. Parametric alignment answers the optimization part of that question by partitioning the parameter space into regions. Even an exact algorithm must spend time proportional to the number of regions if it lists them individually. The size of this output for a single collection of sequences is the subject of this paper.
+
+Fix $d\ge2$. The alphabet contains $d-1$ data letters, a further letter $\other$, and a separator $\sepchar$. A match of data letter $i$ earns $w_i$. Matches of either $\other$ or $\sepchar$ earn $w_d$. Unequal pairs and gaps earn zero. All $w_i$ are positive. Thus the $d$ coordinates of the summary count matches by weight class, with $\other$ and $\sepchar$ pooled but still distinguishable as symbols. A summary is \emph{strictly exposed} when it alone maximizes the score among distinct summaries at a parameter. Different alignments may have that same summary. A strict optimum persists on an open set because the set of summaries is finite. Positive rescaling preserves all decisions, so there are $d-1$ effective ratios. Write $\mathcal P=\{w>0:w_d=1\}$.
+
+\begin{theorem}\label{thm:main}
+Fix a nonempty relatively open $U\subseteq\mathcal P$. The maximum number of distinct summaries strictly exposed in $U$ by a pair of strings of length at most $n$ is
+\[
+  \Theta_{d,U}\bigl(n^{d(d-1)/(d+1)}\bigr).
+\]
+The lower bound is attained in order of magnitude by strings of the same length and with the same number of copies of every letter. The alphabet and scoring rule are independent of $U$ and $n$. A single sequence of input pairs works for every fixed $U$. For every fixed $k\ge2$ the same conclusion holds for ordinary sum-of-pairs scoring on $k$ pairwise distinct strings of equal length and equal composition, with constants allowed to depend on $k$. For each fixed $k$, the family of inputs can again be chosen independently of $U$.
+\end{theorem}
+
+For DNA take $A,C$ as data letters, $G=\other$ and $T=\sepchar$. Hence a fixed window of, for example, one percent around equal nucleotide weights still permits order $n^{3/2}$ distinct optima. The hidden constant depends on the window. The result concerns worst-case alignment sensitivity. No implication about the distribution of natural DNA sequences or the number of inferred species-tree topologies is assumed.
+
+The same theorem holds for minimum-cost global alignment in a metric. Put $w(-)=0$ and set $c(a,b)=w(a)+w(b)$ for different symbols (including the gap), with $c(a,a)=0$. This is the path metric of a star centered at the gap. For each pair of rows the total cost equals the sum of their ungapped weights minus twice their matched weight. This identity holds column by column and adds over pairs. Thus the two objectives induce the same regions, up to an invertible affine transformation of the summaries for fixed input.
+
+\subsection{Prior work and the open question}
+
+Waterman, Eggert and Lander \cite{wel} formulated parametric sequence comparison as a way of studying how penalties affect the optimum. Gusfield, Balasubramanian and Naor \cite{gbn} analyzed the geometry and computation of the regions in global alignment, including an $O(n^{2/3})$ bound in the classical two-summary setting. Fern\'andez-Baca, Sepp\"al\"ainen and Slutzki \cite{fss02} obtained a matching growth rate with a growing alphabet and a weaker binary construction. Vinzant \cite{vinzant} reached $\Theta(n^{2/3})$ on binary inputs and at the end of her paper explicitly asked about tightness of the exponent $d(d-1)/(d+1)$ for $d>2$. The expected number of regions was a second question. Our theorem concerns the maximum.
+
+Pachter and Sturmfels \cite{ps} expressed parametric inference through Newton polytopes. A fixed observation gives one polytope, and the normal cones of its vertices describe the scoring directions that select those vertices. Andrews's lattice-polytope theorem \cite{andrews} bounds how many vertices can fit in a bounded score box. Dewey et al.\ \cite{dewey} computed alignment polytopes for \emph{Drosophila} genomic data and examined how alignment parameters affect inferred evolutionary quantities. Their standard three-dimensional model counts mismatches, spaces, and gap runs. Our three-dimensional DNA construction varies the relative weights of different nucleotide matches. Whether the same lower bound holds for their three named statistics remains open in this work.
+
+Fern\'andez-Baca, Sepp\"al\"ainen and Slutzki \cite{fss04} gave bounds on parameter-space decompositions for sum-of-pairs, tree, and generalized phylogenetic alignment. Counting regions and solving for one optimum are different questions. Even solving for one sum-of-pairs optimum with a fixed metric is NP-hard when the number of sequences varies \cite{elias}. Our witness instances have the additional property that all induced pairwise alignments can attain their optima together. They locate the source of the many regions in the scoring parameters themselves.
+
+Elizalde and Woods \cite{ew} used arrangements of integer hyperplanes to count inference functions in graphical models, including a common refinement over many observations. Their lattice-arrangement estimate supplies the geometric input here. A common refinement over many string pairs does not by itself construct a \emph{single} pair that realizes the refinement. We prove the single-input realization directly. The fixed-parameter objective is a weighted longest common subsequence, a scoring rule also used in complexity reductions for sequence similarity \cite{abw}. Our concern is the change in its optimizing summary as the weights vary. The result settles the general exponent as a model-independent upper bound that can be attained by an explicit fixed model. Its specialization to a prescribed scoring matrix family requires a realization for that family.
+
+\section{One separator for independent choices}
+
+A pairwise alignment selects an increasing matching between occurrences in the two words. Its rewarded columns spell a common subsequence. Conversely, any common subsequence gives an increasing matching that can be extended to a global alignment by placing the remaining letters opposite gaps. Write $\W(X,Y)$ for the largest weight of a common subsequence and $w(P)$ for the sum of the letter weights of a word $P$.
+
+\begin{lemma}[Separator formula]\label{lem:sep}
+Take any data words $P_1,\ldots,P_m$ and integers $0\le b_j\le B$. Form
+\[
+ X=\prod_{j=1}^m P_j\other^{b_j}\sepchar^B,
+ \qquad
+ Y=\prod_{j=1}^m \other^{b_j}P_j\sepchar^B
+\]
+in the displayed order. For $u,t\ge0$,
+\[
+ \W(X\sepchar^u,Y\sepchar^t)
+   =(mB+\min(u,t))w_d+\sum_{j=1}^m\max\{w(P_j),b_jw_d\}.                 \tag{1}
+\]
+\end{lemma}
+
+\begin{proof}
+Keep all corresponding separators and the heavier of $P_j$ and $\other^{b_j}$ in each block. Append $\min(u,t)$ separators. This attains (1).
+
+First suppose $t\le u$. Consider an arbitrary increasing matching of identical letters. Call an upper block mixed if it uses both a data letter and a copy of $\other$. The upper data match precedes the upper $\other$ match. In the lower word those two matched positions must lie in different blocks since all $\other$ letters precede all data within each lower block. Between them lies a full run of $B$ lower separators. All of them must remain unmatched because the intervening upper positions lie in the payload and contain no separator. Lower intervals assigned in this way to different mixed upper blocks are disjoint by monotonicity. With $e$ mixed blocks, at most $mB+t-eB$ lower separators are matched. A mixed block earns at most $w(P_j)+b_jw_d$, which exceeds its local maximum by at most $b_jw_d\le Bw_d$. Every other block earns at most its local maximum, even if it matches against a different lower block. Summing proves the upper bound. If $u<t$, count mixed lower blocks instead. Within such a block a match to $\other$ precedes a data match, forcing an intervening stretch of $B$ unmatched upper separators. The available budget is now $mB+u$, and the local surplus bound is unchanged.
+\end{proof}
+
+For three DNA blocks $(P_j,b_j)=(A,1),(C,1),(AC,3)$ and $B=3$, both words have length 18. With $x=w_A/w_T$, $y=w_C/w_T$ and $w_G=w_T$, the optimum in units of $w_T$ is
+\[
+   9+\max(x,1)+\max(y,1)+\max(x+y,3).
+\]
+The lines $x=1$, $y=1$ and $x+y=3$ give seven open regions in the positive quadrant. For example, $1<x,1<y,x+y<3$ selects the two single-letter words and the three $G$'s, with summary $(1,1,12)$. Crossing $x+y=3$ while keeping $x,y>1$ changes it to $(2,2,9)$. The accompanying exact implementation independently computes all optimum summaries at an interior point of each region.
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{0.85pt}
+\begin{picture}(190,171)(-13,-13)
+  \color{black!75}\put(0,0){\vector(1,0){166}}\put(0,0){\vector(0,1){155}}
+  \put(169,-2){\makebox(0,0)[l]{$x$}}\put(-4,155){\makebox(0,0)[r]{$y$}}
+  \color{blue!50!black}
+  \put(42,0){\line(0,1){150}}\put(0,42){\line(1,0){158}}
+  \put(0,126){\line(1,-1){126}}
+  \color{black}\footnotesize
+  \put(42,-7){\makebox(0,0){1}}\put(126,-7){\makebox(0,0){3}}
+  \put(-6,42){\makebox(0,0){1}}\put(-6,126){\makebox(0,0){3}}
+  \put(20,19){\makebox(0,0){$\varnothing$}}
+  \put(63,20){\makebox(0,0){$1$}}\put(20,63){\makebox(0,0){$2$}}
+  \put(55,55){\makebox(0,0){$1,2$}}
+  \put(131,20){\makebox(0,0){$1,3$}}\put(20,131){\makebox(0,0){$2,3$}}
+  \put(99,94){\makebox(0,0){$1,2,3$}}
+\end{picture}
+\caption{The seven regions of the 18-base DNA example. A label lists the blocks in which matching the data word beats matching the run of $G$'s.}
+\end{figure}
+
+\section{Packing the hyperplanes into one pair of words}
+
+\begin{lemma}[Integer arrangement]\label{lem:ew}
+For fixed $d\ge2$ the central arrangement formed by the nonzero normals $a\in\N^d$, $\sum a_i<q$, has $\Omega_d(q^{d(d-1)})$ chambers. At least a $1/(2d)$ fraction of that lower bound is met in $x_d>0$, $|x_i|<x_d$ for $i<d$.
+\end{lemma}
+
+\begin{proof}
+Elizalde and Woods \cite[Lemma 11 in the arXiv version]{ew} show that the subarrangement with positive integer normals of this size has $\Omega_d(q^{d(d-1)})$ one-dimensional faces. Including normals with zero coordinates can only refine it. For completeness, the number of chambers of any finite real arrangement is at least the number of distinct nonempty intersection flats, counting the whole ambient space. Start with the empty arrangement and insert a hyperplane $H$. Each new flat is a flat of the arrangement restricted to $H$. Each chamber of that restriction splits one old chamber into two, since the intersections of an open convex chamber with $H$ are connected. Induction, including dimension zero, proves the claim. At most two one-dimensional faces are supported on any one line. This gives the first bound. The $2d$ cones obtained by choosing the unique largest absolute coordinate and its sign cover a dense open set. The arrangement is invariant under coordinate permutations and global sign reversal. Each chamber meets at least one such cone, and all cones meet the same number of chambers.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, pairwise case]
+Normalize $x_d=1$ in the cone of Lemma~\ref{lem:ew}. Its section is the box $|x_i|<1$. Choose a rational center $(r_1,\ldots,r_{d-1},1)\in U$ and a fixed positive integer $K$ such that $c_i=Kr_i$ are integers $\ge2$ and the image
+\[
+             w_d=1,\qquad w_i=r_i+x_i/K \quad(i<d)
+\]
+of the box lies in $U$. For every arrangement normal whose hyperplane intersects this open box let $P_a$ contain $Ka_i$ copies of data letter $i$ in increasing letter order, and put
+\[
+        b_a=\sum_{i<d}c_i a_i-a_d .
+\]
+A retained normal has $a_d<\sum_{i<d}a_i$ (including the case $a_d=0$), so $b_a$ is a nonnegative integer. Normals missing the open box have constant sign on it. The identity
+\[
+             w(P_a)-b_aw_d=\sum_{i<d}a_ix_i+a_d= a\cdot x           \tag{2}
+\]
+places that hyperplane exactly at the tie between the two payloads. Repetitions of a hyperplane from proportional normals cause no difficulty.
+
+Use Lemma~\ref{lem:sep} with all these blocks, $B=\max_a b_a$, and no extra tails. Each open chamber in the box picks a unique arm of each maximum. Its canonical subsequence has a fixed summary. If two chambers differ, at least one arm changes, and scoring the second choice at a point of the first chamber incurs a strict loss in that block and no gain elsewhere. Thus the canonical summary vectors are distinct. To check \emph{strict} exposure among all feasible summaries, the optimum is a single linear form in an open cone above the chamber. A competing linear form bounded by it on that cone and equal at an interior point must agree identically. This also handles ties between different subsequences having the same summary.
+
+There are $O_d(q^d)$ blocks and each uses $O_{d,U}(q)$ positions, including its separator. The two words have equal compositions and length at most $C_{d,U}q^{d+1}$. Taking $q=\lfloor(n/C_{d,U})^{1/(d+1)}\rfloor$ gives the claimed lower bound for every sufficiently large $n$. A common terminal separator run pads both words to any prescribed larger length without changing the chambers, by (1).
+
+To construct a single family for all windows, take \emph{all} coefficient vectors $(l_1,\ldots,l_{d-1},b)\in\{0,\ldots,Q\}^d$, with $P$ containing $l_i$ copies of $i$ and $B=Q$. The length $L$ is $\Theta_d(Q^{d+1})$. For each fixed $U$, the preceding transformed normals at scale $q=\lfloor Q/C_U\rfloor$ occur among those blocks for a suitable constant $C_U$. The additional maxima refine the decomposition. In particular a strict loss in one differing block cannot be offset by other independently optimized blocks. This universal family consequently attains the same order in every fixed $U$.
+
+For the upper bound take the convex hull of all summary vectors. It is a lattice polytope in $[0,n]^d$. In affine dimension $h\le d$ one can project onto $h$ coordinate axes injectively on the affine span, by choosing a nonzero rank-$h$ minor. The resulting lattice polytope has volume at most $n^h$. For $h\ge2$ Andrews's bound \cite{andrews} yields $O_h(n^{h(h-1)/(h+1)})$ vertices, and for $h\le1$ there are at most two. The exponent increases with $h$. Every strict optimum is a vertex.
+\end{proof}
+
+\section{Distinct taxa and simultaneous pairwise optima}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, sum-of-pairs case]
+For an alignment with $k$ rows, the sum of the pairwise summary vectors lies in $[0,\binom{k}{2}n]^d$. The same vertex bound proves the upper estimate for fixed $k$.
+
+For the lower estimate use the box of weights in the preceding proof. Normalize $w_d=1$ and choose an integer $M\ge1$ bounding every letter weight throughout the box. Let $X,Y$ be the two core words above of length $L$. Choose one data letter $A$. Give row $i$, $0\le i<k$, the tag
+\[
+    Z_i=A^i\other^R A^{k-1-i},\qquad R=Mk .
+\]
+Every tag has length $H=R+k-1$. Partition the $k$ rows into two nonempty groups of sizes $p,k-p$. Give the first group core $X$, the second core $Y$. Between core and tag insert the same fence $\sepchar^F$ of length $F=M(L+H)+1$. This gives distinct strings of equal length and equal composition, using the original alphabet.
+
+For a pair of these rows the cores and tags optimize separately. To see this, suppose a matched pair connects a core letter in one row to a tag letter in the other. The entire fence of the former row is after the matched pair, and can only face the remainder of the other tag, which has no separator. Thus an entire fence is unmatched. The same argument with the rows exchanged handles the opposite orientation. All remaining matches score at most $M(L+H)$, by summing the weights of all positions outside the lost fence in that row. Matching the two fences alone scores $F>M(L+H)$. Therefore an optimum has no such crossing. The only occurrences of $\sepchar$ are in the cores and fences, so any remaining matching decomposes between the extended cores and the tags. Formula (1), with $t=u=F$, gives exactly the core optimum plus $F$ for unlike cores. Identical extended cores align positionwise.
+
+For $Z_i,Z_j$, the weight of all $A$'s in either tag is at most $M(k-1)<R$, so an optimum must match at least one $\other$. Once an $\other$ is matched, $A$'s to its left can only match $A$'s to its left, and likewise on the right. The optimum tag score is therefore
+\[
+       R+\bigl(\min(i,j)+\min(k-1-i,k-1-j)\bigr)w_A.
+\]
+A single $k$-row alignment achieves these scores for all pairs by aligning the left $A$ runs in nested positions, the $\other$ runs flush, and the right $A$ runs in nested positions. For the cores, duplicate the two rows of any maximizing pair alignment according to their groups. Align the fences flush and concatenate the tag alignment. Every projected pair is optimal, so the resulting sum is globally optimal.
+
+Consequently the sum-of-pairs optimum, on the box, is a linear form in $w$ plus $p(k-p)\W(X,Y)$. All the core chambers survive. The length is $O_{d,U}(L+k)$, proving the result for fixed $k$. More generally the construction gives the same $\Omega_{d,U}(n^{d(d-1)/(d+1)})$ lower bound uniformly for $2\le k\le c_{d,U}n$, by choosing $c_{d,U}>0$ small enough and choosing $q$ so the core uses a sufficiently small fixed fraction of $n$. This is a lower bound in $n$, and leaves the best joint dependence on $k,n$ undetermined.
+\end{proof}
+
+For the window-independent version with fixed $k$, use the universal cores of length $L$, take $R=k+\lceil\sqrt L\rceil$ and $F=L$. Fix any window and a bounded box inside it, with maximum normalized letter weight $M$. Eventually $R>M(k-1)$ and $F>2MH$. If a core letter matches a tag letter, one entire fence is lost as above. Remove every pair incident with either tag, at a cost of at most $2MH$. The remaining matching uses a bare core in the row with the lost fence and an extended core in the other. Formula (1) with a zero tail on either side bounds its score by the bare core optimum. For identical cores the weight of the shorter word gives the same bound. A crossing therefore loses more fence weight than both tags together can recover. With crossings excluded, the simultaneous construction applies verbatim. These input rows have length $O_k(L)$ and are independent of the chosen window.
+
+The simultaneous attainment also gives a weighted version. For any fixed nonnegative pair weights whose sum across the two groups is positive, the optimum is again linear plus that positive sum times the core optimum. This transfers every lower-bound chamber. The lattice upper bound above applies directly to the unweighted score and, after clearing denominators, to fixed rational pair weights for fixed $k$.
+
+\begin{corollary}[Shrinking uncertainty around equal weights]
+For $0<\delta\le1/2$, and $n\delta$ sufficiently large in terms of $d$, some pair of equal-length, equal-composition words of length at most $n$ exposes at least
+\[
+       c_d(n\delta)^{d(d-1)/(d+1)}
+\]
+distinct summaries within $|w_i/w_d-1|<\delta$ for every $i<d$. For fixed $k$ the same conclusion holds for distinct equal-composition rows with constants depending on $d,k$.
+\end{corollary}
+\begin{proof}
+Use the window-adapted construction at center $r_i=1$ and $K=\lceil 2/\delta\rceil$. There are $O_d(q^d)$ blocks and each has length at most $C_d Kq$. Take $q$ of order $(n/K)^{1/(d+1)}$. The number of box chambers in Lemma~\ref{lem:ew} has a constant depending only on $d$. For the multiple-row construction $M=2$ suffices uniformly, so tags and the fence take $O(L+k)$ positions.
+\end{proof}
+
+\section{Verification and scope}
+
+The companion Lean 4 project constructs the actual two words and a maximizing subsequence. The theorem \texttt{separator\_formula\_min} proves both attainment and a bound on every competing common subsequence, with arbitrary data lists, block lengths, and either order of the two terminal run lengths. It uses natural weights. Scaling covers nonnegative rational weights, and continuity of maxima of finitely many linear forms gives (1) for real weights. The file \texttt{Regions.lean} checks strict separation of different choices and the scaled integer identity behind (2). The file \texttt{Fence.lean} proves the fence split, the exact tag optimum, and the exact pairwise optimum on complete tagged rows of opposite core types. The lattice geometry, real-parameter argument and simultaneous assembly of all rows have mathematical proofs above. The exact Python check recomputes the seven DNA regions' representative scores and verifies all six projections of a four-row example in every region, in addition to 1,152 small two-block inputs.
+
+The theorem quantifies how large the output of an exhaustive sensitivity analysis can be. It allows an optimizer for a single chosen weight vector to stay fast. Empirical frequencies of the constructed behavior, and its effect on the topology of a downstream inferred tree, require other evidence. For the conventional mismatch, gap-length and gap-opening coordinates, the separator formula uses statistics unavailable in that model. An analogous construction there would settle the corresponding model-specific question.
+
+\begin{thebibliography}{99}
+\small\setlength{\itemsep}{2pt}
+\bibitem{wel} M. S. Waterman, M. Eggert and E. Lander. Parametric sequence comparisons. \emph{Proc. Natl. Acad. Sci. USA} 89 (1992), 6090--6093. \doi{10.1073/pnas.89.13.6090}.
+\bibitem{gbn} D. Gusfield, K. Balasubramanian and D. Naor. Parametric optimization of sequence alignment. \emph{Algorithmica} 12 (1994), 312--326. \doi{10.1007/BF01185430}.
+\bibitem{fss02} D. Fern\'andez-Baca, T. Sepp\"al\"ainen and G. Slutzki. Bounds for parametric sequence comparison. \emph{Discrete Appl. Math.} 118 (2002), 181--198. \doi{10.1016/S0166-218X(01)00206-2}.
+\bibitem{vinzant} C. Vinzant. Lower bounds for optimal alignments of binary sequences. \emph{Discrete Appl. Math.} 157 (2009), 3341--3346. \doi{10.1016/j.dam.2009.06.028}.
+\bibitem{ps} L. Pachter and B. Sturmfels. Parametric inference for biological sequence analysis. \emph{Proc. Natl. Acad. Sci. USA} 101 (2004), 16138--16143. \doi{10.1073/pnas.0406011101}.
+\bibitem{andrews} G. E. Andrews. A lower bound for the volume of strictly convex bodies with many boundary lattice points. \emph{Trans. Amer. Math. Soc.} 106 (1963), 270--279. \doi{10.1090/S0002-9947-1963-0143105-7}.
+\bibitem{dewey} C. N. Dewey, P. M. Huggins, K. Woods, B. Sturmfels and L. Pachter. Parametric alignment of Drosophila genomes. \emph{PLoS Comput. Biol.} 2 (2006), e73. \doi{10.1371/journal.pcbi.0020073}.
+\bibitem{fss04} D. Fern\'andez-Baca, T. Sepp\"al\"ainen and G. Slutzki. Parametric multiple sequence alignment and phylogeny construction. \emph{J. Discrete Algorithms} 2 (2004), 271--287. \doi{10.1016/S1570-8667(03)00078-9}.
+\bibitem{elias} I. Elias. Settling the intractability of multiple alignment. \emph{J. Comput. Biol.} 13 (2006), 1323--1339. \doi{10.1089/cmb.2006.13.1323}.
+\bibitem{ew} S. Elizalde and K. Woods. Bounds on the number of inference functions of a graphical model. \emph{Statistica Sinica} 17 (2007), 1395--1415. \href{https://arxiv.org/abs/math/0610233}{arXiv:math/0610233}.
+\bibitem{abw} A. Abboud, A. Backurs and V. Vassilevska Williams. Tight hardness results for LCS and other sequence similarity measures. \emph{FOCS} (2015), 59--78. \doi{10.1109/FOCS.2015.14}.
+\end{thebibliography}
+\end{document}
