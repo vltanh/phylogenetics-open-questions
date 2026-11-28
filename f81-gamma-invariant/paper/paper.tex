@@ -1,0 +1,235 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.04in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\I}{\mathrm I}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\hypersetup{pdftitle={Four taxa identify the F81 model with gamma rates and invariant sites},pdfsubject={Theory of phylogenetic identifiability},pdfkeywords={F81, gamma rates, invariant sites, quartet, maximum likelihood}}
+\setlength{\emergencystretch}{1.7em}
+\title{Four taxa identify the F81 model with gamma rates and invariant sites}
+\author{Research draft}
+\date{November 27, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An invariant site and a site evolving at a very small positive rate can both produce a constant alignment column. We prove that under stationary F81, the joint distribution at four taxa uniquely determines the invariant fraction, continuous gamma shape, equilibrium frequencies, unrooted tree and every branch length under a fixed rate normalization. The result includes Jukes--Cantor frequencies, equal path lengths, star quartets and zero invariant fraction. Seven scalar connectivity probabilities suffice for the numerical parameters on a known quartet split. Two of their additive identities rule out every competing inverse gamma transform by a single change of curvature. Four taxa are necessary for global identifiability. The result also permits a separate unknown composition for invariant sites. We also prove strong consistency of approximate maximum likelihood within the model without compact parameter bounds. The quartet injectivity theorem is formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+Consider two explanations for a collection of constant alignment columns. One assigns substantial probability to sites that never change. The other assigns more variable sites a rate close to zero. A distinction between these explanations matters even when the tree topology is known: different rate distributions can imply different amounts of evolutionary change along the branches. The population question is whether two such histories can produce exactly the same distribution of labeled site patterns.
+
+Rogers addressed consistency with gamma-distributed rates and an invariant class in 2001 \cite{rogers}. Subsequent corrections and identifiability results left the equal-input rate matrices as an explicit exception \cite{aar,chai,ars}. This exception includes both Felsenstein's four-frequency DNA model and the equal-frequency Jukes--Cantor model. We settle the equal-input case for the usual stationary model in which the invariant and variable classes share their equilibrium frequencies. The statement concerns the continuous gamma distribution.
+
+\begin{theorem}[Global identifiability]\label{main}
+Let a finite unrooted phylogenetic tree have at least four labeled leaves, positive finite pendant lengths and positive finite lengths on its retained internal edges. Suppress degree-two vertices and contract zero-length internal edges. Use a stationary equal-input model with a finite alphabet of at least four states of positive frequency. Independently for each site, draw a rate equal to zero with probability $p\in[0,1)$ and otherwise from a gamma law with shape $\alpha>0$ and mean one. Use this single rate on every edge of the site. The quartet site-pattern marginals determine the tree, every edge length in fixed rate units, the frequency vector $\pi$, $p$ and $\alpha$. More precisely, one full quartet marginal together with one fixed off-diagonal state-pair probability per taxon pair suffices for the entire tree. Three leaves do not suffice in general.
+\end{theorem}
+
+The information that resolves the rate mixture lies in a quartet's joint patterns. For example, one can recover the probability of simultaneous connectivity for the two pairs on opposite sides of an internal edge. Together with two triple-connectivity probabilities and the probability that all four leaves are connected, this constrains a competing rate distribution at longer total lengths than the pairwise data alone. The argument applies to an equidistant star as well as to a resolved tree with unequal pendant lengths. Section~\ref{separate} extends the result to invariant sites with a different unknown composition. Section~\ref{inference} uses the same seven quantities to prove continuity of the inverse and consistency of approximate likelihood maximization.
+
+\subsection{Previous work and relation to the present result}
+Felsenstein's likelihood model permits unequal equilibrium frequencies with equal exchangeabilities \cite{f81}. Yang introduced likelihood methods for continuously varying rates and a discrete-category approximation \cite{yang93,yang94}. Gu, Fu and Li developed likelihood estimation for among-site heterogeneity including an invariant component \cite{gu}. The distinction between an exactly zero rate and a continuous density near zero is particularly important in this model. Nguyen, von Haeseler and Minh documented difficulties in numerical estimation for discrete-category implementations \cite{nguyen}. Population identifiability, numerical conditioning and the effect of discretization are three distinct questions.
+
+Steel, Sz\'ekely and Hendy studied how restrictions on an across-site rate law influence recovery of trees \cite{ssh}. Rogers claimed complete consistency for GTR with invariant sites and gamma rates \cite{rogers}. Allman, An\'e and Rhodes proved full four-state GTR identifiability for gamma rates alone, using three-taxon joint distributions, and examined gaps in earlier reasoning \cite{aar}. Allman and Rhodes treated a general Markov model augmented with an invariant class and obtained generic parameter-identifiability results \cite{gmi}. The latter model has a single variable Markov process per site class and a different parameterization from a shared continuous gamma mixture.
+
+Chai and Housworth revisited the argument for GTR with both sources of rate variation. Their result uses informative eigenvalues of the rate matrix and sufficiently many distinct interspecies distances \cite{chai,nguyen}. Allman, Rhodes and Sullivant explicitly described the F81 case as open \cite{ars}. Every nonconstant eigenmode of the F81 substitution process has the same decay rate, so a single pairwise comparison supplies just one scalar transform value. Steel exhibited topologically different trees with identical pairwise distributions for different gamma shapes even in the absence of an invariant atom \cite{steel}. Wu and Susko analyzed conditions under which additional spectral information restores identifiability from pairwise data \cite{wu}. These results explain why the choice of observable matters.
+
+Casanellas and Steel developed the random-cluster description of equal-input models and studied the linear space of mixtures on a tree, its partition basis and topology invariants \cite{cs}. Their work supplies the probabilistic interpretation and the linear separation of quartet topologies used here. The problem that remains after that separation is nonlinear: could different gamma shapes, invariant fractions and edge lengths give the same partition weights on the \emph{same} quartet? Sections~\ref{observables} and~\ref{rigid} exhibit seven connectivity probabilities and prove injectivity from two identities among their inverse images. The final step for a larger tree uses the classical uniqueness of an additive tree metric \cite{buneman}.
+
+\section{The model and seven quartet observables}\label{observables}
+Fix the rate scale by writing the transition matrix on an edge of length $\ell$ at positive rate $r$ as
+\[
+ P(r,\ell)=e^{-r\ell}I+(1-e^{-r\ell})\mathbf 1\pi^{\mathsf T}.
+\]
+Branch lengths here are in equal-input units. Multiplying by $1-\sum_i\pi_i^2$ gives mean substitutions on a rate-one site under stationarity. A normalization using the mean rate over all sites introduces the additional, identifiable factor $1-p$. In the proof use scaled lengths $x=\ell/\alpha$. The survival probability for total scaled length $x$ is
+\begin{equation}\label{laplace}
+ L_{p,\alpha}(x)=p+(1-p)(1+x)^{-\alpha}.
+\end{equation}
+This follows by integrating $e^{-\alpha xr}$ against the conditional gamma density of shape and rate $\alpha$. For $p<1$ the transform is strictly decreasing.
+
+\begin{lemma}[Reading connectivity from observed colors]\label{colors}
+The quartet site-pattern distribution determines $\pi$ and the distribution of the partition of the leaves into connected components of uncut edges. Given $\pi$, one labeled pattern for each of the fifteen leaf partitions suffices. The recovery is continuous at each strictly positive $\pi$.
+\end{lemma}
+\begin{proof}
+At a fixed rate, independently leave each edge uncut with probability $e^{-r\ell}$, draw the root state from $\pi$, and draw a fresh state from $\pi$ after each cut. Conditional on the cuts, the leaf components thus have independent colors of law $\pi$. The one-leaf marginal is $\pi$. For a partition $P$, choose a labeled pattern $x_P$ assigning distinct colors to its blocks, possible since there are at most four. Writing $w_Q$ for the probability of exact partition $Q$, its pattern probability is
+\[
+ \PP(x_P)=\sum_{Q\text{ refines }P}w_Q\prod_{B\in Q}\pi(x_P(B)).
+\]
+The color on a block $B$ of a refining partition is well defined. Order the partitions from finest to coarsest. This system is triangular, and the coefficient of $w_P$ is strictly positive. Successive divisions recover all fifteen weights and depend continuously on the observed frequencies and $\pi$.
+\end{proof}
+
+For a leaf partition $P$, let $H(P)$ be the probability that every block of $P$ is internally connected. Different blocks may belong to the same component. Thus $H(P)$ sums $w_Q$ over coarsenings $Q$ of $P$. If $s(P)$ is the total scaled length of the \emph{union} of the paths required to connect these blocks, the random-cut construction gives $H(P)=L_{p,\alpha}(s(P))$. Shared edges are counted once. In particular, under a split $12\mid34$ the requirement $1\leftrightarrow2,\,3\leftrightarrow4$ omits the interior edge. Either competing pairing uses the entire tree. The displayed pairing therefore has strictly larger $H$ than all-four connectivity when the interior length is positive. On a star all three values coincide. This recovers the split before any rate parameter is estimated.
+
+\begin{center}
+\setlength{\unitlength}{0.8pt}
+\begin{picture}(275,74)
+\put(90,37){\line(1,0){94}}
+\put(40,62){\line(2,-1){50}}\put(40,12){\line(2,1){50}}
+\put(184,37){\line(2,1){50}}\put(184,37){\line(2,-1){50}}
+\put(90,37){\circle*{4}}\put(184,37){\circle*{4}}
+\put(24,59){$1$}\put(24,8){$2$}\put(242,59){$3$}\put(242,8){$4$}
+\put(62,54){$a$}\put(62,12){$b$}\put(134,43){$e$}\put(207,54){$c$}\put(207,12){$d$}
+\end{picture}
+\end{center}
+Use the order $12\mid34$, choosing it arbitrarily for a star. Denote the four scaled pendant lengths by $a,b,c,d>0$ and the internal length by $e\geq0$. Write $A=a+b$ and $C=c+d$. The needed probabilities are as follows. Singletons impose no connectivity condition.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}\toprule
+Blocks required to be connected & Argument of $L_{p,\alpha}$\\\midrule
+$12$ \quad and, separately, $34$ & $A$ \quad and $C$\\
+$12$ and $34$ simultaneously & $A+C$\\
+$13$ & $e+a+c$\\
+$123$ & $e+A+c$\\
+$134$ & $e+a+C$\\
+$1234$ & $e+A+C$\\\bottomrule
+\end{tabular}
+\end{center}
+Along with the known value $L(0)=1$, the table contains two additive rectangles. Their relative positions, rather than the numerical magnitude of any probability, force identification.
+
+\section{Why both rectangles determine the rate law}\label{rigid}
+Suppose two parameter choices give the same seven observations on the same split. Label them so that $p\geq q$, and let their shapes be $\alpha,\beta$. Set $b_0=1/\beta$, $D=(p-q)/(1-p)\geq0$, and define
+\[
+ W(x)=D+(1+x)^{-\alpha},\qquad F(x)=W(x)^{-b_0}.
+\]
+If $L_{p,\alpha}(x)=L_{q,\beta}(y)$, then $F(x)=K(1+y)$ for the same constant $K=((1-q)/(1-p))^{-b_0}>0$. The competing lengths therefore satisfy the following identities when expressed through $F$:
+\begin{align}
+ F(A+C)+F(0)&=F(A)+F(C),\label{rect1}\\
+ F(e+A+C)+F(e+a+c)&=F(e+A+c)+F(e+a+C).\label{rect2}
+\end{align}
+We give the analytic argument because checking a few branch configurations or a local Jacobian would not establish this uniqueness.
+
+\begin{lemma}[A secant comparison]\label{secant}
+Say $g$ satisfies property $(V)$ on $[0,\infty)$ if, for $x<y<z$, $g(x)\leq g(y)$ implies $g(y)<g(z)$. Suppose $f$ is differentiable and $f'$ satisfies $(V)$. Then $x\mapsto f(x+h)-f(x)$ satisfies $(V)$ for every $h>0$.
+\end{lemma}
+\begin{proof}
+First, if $g$ satisfies $(V)$, $x<y$, $x<u<v$, $y\leq v$, and $g(x)\leq g(y)$, then $g(u)<g(v)$. For $u<y$ one has $g(u)<g(y)$, since the contrary would give $g(x)\leq g(u)$ and hence $g(u)<g(y)$. If $y<v$, apply $(V)$ at $x,y,v$. For $u=y$ use $(V)$ directly. For $u>y$, apply $(V)$ at $x,y,u$ and then at $y,u,v$.
+
+Second, a differentiable function $G$ satisfies $(V)$ whenever its derivative has the following sign property: $G'(x)\geq0$ implies $G'(y)>0$ for all $y>x$. Indeed the mean value theorem gives a nonnegative derivative at an interior point of an interval with nonnegative secant, and then a strictly positive derivative at the mean-value point of the next interval. Apply this observation to $G(x)=f(x+h)-f(x)$. The first paragraph, applied to $g=f'$ and the endpoints $x,x+h,u,u+h$, gives the required sign property for $G'$.
+\end{proof}
+
+\begin{lemma}[Incompatible rectangle identities]\label{rect}
+If $f'$ satisfies $(V)$, $0<a<A$, $0<c<C$ and $e\geq0$, the first identity \eqref{rect1} for $f$ implies
+\[
+ f(e+A+C)+f(e+a+c)>f(e+A+c)+f(e+a+C).
+\]
+\end{lemma}
+\begin{proof}
+Write $D_h f(t)=f(t+h)-f(t)$. From \eqref{rect1}, $D_C f(0)=D_C f(A)$. Lemma~\ref{secant} and its endpoint comparison, applied to the intervals $[0,A]$ and $[a,A]$, give $D_C f(a)<D_C f(A)$. Rearranging yields $D_{A-a}f(a)<D_{A-a}f(a+C)$. Apply the same comparison to $D_{A-a}f$, moving the endpoints $a,a+C$ to $e+a+c,e+a+C$. The left endpoint increases strictly, the right one weakly. Expanding this last strict inequality gives the claim.
+\end{proof}
+
+\begin{proposition}[Rate and branch recovery]\label{rate}
+Equations \eqref{rect1}--\eqref{rect2} force $p=q$ and $\alpha=\beta$. Then the seven observations determine $a,b,c,d,e$.
+\end{proposition}
+\begin{proof}
+Put $u=1+x$. Direct differentiation gives
+\begin{align*}
+ F'(x)&=\alpha b_0 W(x)^{-b_0-1}u^{-\alpha-1}>0,\\
+ -F''(x)&=\frac{F'(x)}{uW(x)}\left[(\alpha+1)D+(1-\alpha b_0)u^{-\alpha}\right].
+\end{align*}
+Unless $D=0$ and $\alpha b_0=1$, the bracket has this sign property: a nonnegative value at $x$ implies a strictly positive value at every larger argument. If $\alpha b_0<1$ it is positive. If $\alpha b_0=1$ it is a positive constant in the remaining case. If $\alpha b_0>1$ it is strictly increasing. The positive factor preserves the sign. By the mean-value argument of Lemma~\ref{secant}, $-F'$ satisfies $(V)$. Apply Lemma~\ref{rect} to $f=-F$. Its strict inequality contradicts \eqref{rect2}. Thus $D=0$ and $\alpha b_0=1$, proving both parameter equalities.
+
+With $L$ known, invert it at the seven readings. Subtracting the $13$ argument from those of $123$ and $134$ gives $b$ and $d$. Subtraction from $A$ and $C$ then gives $a$ and $c$, and the $13$ argument gives $e$. These are scaled lengths, so multiplying by $\alpha$ returns the original edge lengths.
+\end{proof}
+
+\section{Larger trees and the sharp taxon threshold}
+\begin{proof}[Completion of the positive assertion in Theorem~\ref{main}]
+Marginalizing to four leaves preserves the model. Conditional on the shared rate, suppressing a degree-two vertex composes two transitions and adds their lengths. Integrating over the rate afterwards therefore gives the same quartet formula. Apply Lemma~\ref{colors} and Proposition~\ref{rate} to any quartet. For every leaf pair $i,j$, its probability of connectivity is now known and equals $L_{p,\alpha}(x_{ij})$. For any two distinct states $s,t$, the pairwise probability of $(s,t)$ is $\pi_s\pi_t[1-L_{p,\alpha}(x_{ij})]$, so a single such entry supplies the required connectivity. Inverting gives every pair distance. The uniqueness theorem for additive tree metrics recovers the reduced unrooted tree and its positive edge lengths \cite{buneman}.
+\end{proof}
+
+\begin{proposition}[Three leaves can give identical full distributions]\label{tripod}
+Fix any positive equilibrium distribution. Equilateral tripods with the following parameters have the same distribution on every labeled site pattern:
+\[
+\begin{array}{c|ccc|cc}
+ &p&\alpha&\text{scaled pendant }x&L(2x)&L(3x)\\\hline
+ 1&31/76&1&19/7&1/2&121/256\\
+ 2&7/16&2&1&1/2&121/256
+\end{array}
+\]
+\end{proposition}
+\begin{proof}
+Direct substitution in \eqref{laplace} gives the last two columns. The probabilities of the five possible leaf partitions are $L(3x)$ for the connected triple, $L(2x)-L(3x)$ for each of the three exact pairs, and $1-3L(2x)+2L(3x)$ for three singletons. They agree for the two models. Independent coloring of the blocks with the common $\pi$ preserves equality of the full pattern laws.
+\end{proof}
+
+\begin{corollary}[Identification within the reversible family]\label{gtr}
+An F81 parameter point satisfying Theorem~\ref{main} is identifiable even against stationary irreducible GTR competitors with their own continuous gamma shape, invariant fraction and positive lengths, under the same scalar normalization of the generator.
+\end{corollary}
+\begin{proof}
+The leaf marginal gives a common $\pi$. For any distinct leaves let $J$ be their joint probability matrix. Reversibility and the shared site rate give $\operatorname{diag}(\pi)^{-1}J=\E[e^{RdQ}]$ for a positive path length $d$. At an F81 point this operator has a single eigenvalue on the $\pi$-mean-zero subspace. A competing reversible generator is self-adjoint for the $\pi$-weighted inner product. If its eigenvalues on that subspace are $-\lambda_i$, the observed operator has eigenvalues $\E[e^{-Rd\lambda_i}]$. The transform is strictly decreasing since the positive-rate class has positive mass. All $\lambda_i$ must therefore coincide. The generator is a scalar multiple of $\mathbf 1\pi^{\mathsf T}-I$, and the fixed normalization determines its scale. Theorem~\ref{main} now applies.
+\end{proof}
+
+\subsection{A separate composition for invariant sites}\label{separate}
+The shared-frequency assumption can be removed within the equal-input family. Let $\pi$ be the positive stationary distribution of the variable class, and let $\eta$ be any distribution of the common state on invariant sites. The observed one-leaf distribution is now $m=(1-p)\pi+p\eta$.
+
+\begin{corollary}\label{separate-result}
+Four taxa identify $\pi,p,\alpha$ and the reduced metric tree under this extension. They identify $\eta$ whenever $p>0$.
+\end{corollary}
+\begin{proof}
+Choose any two distinct leaves at scaled distance $x>0$, and denote their joint law by $J$. For distinct states $i,k$,
+\[
+ J_{ik}=(1-p)\big[1-(1+x)^{-\alpha}\big]\pi_i\pi_k.
+\]
+For any $i\ne j$, choose $k$ different from both. The positive ratio $J_{ik}/J_{jk}=\pi_i/\pi_j$ gives all ratios of variable-site frequencies. Normalization gives $\pi$. For a constant full pattern of color $i$, subtract $m_i-\pi_i$ from its observed probability. Keep the probabilities of the other patterns. The modified distribution is exactly the shared-frequency model with the same variable process, since only the atom at zero changed its coloring law. Theorem~\ref{main} identifies $p,\alpha$ and the metric tree. For $p>0$, the vector $\pi+(m-\pi)/p$ is $\eta$. At $p=0$ every choice of $\eta$ has the same law. All operations preceding the application of Theorem~\ref{main} are continuous at every admissible true distribution.
+\end{proof}
+
+\section{Continuous recovery and maximum likelihood}\label{inference}
+Identifiability alone does not exclude sequences of distant parameters whose pattern distributions approach the target. This matters here because the shape and the branch lengths have no upper bounds. We give a continuity argument that includes the star and the boundary $p=0$.
+
+\begin{proposition}[Continuous inverse of the seven readings]\label{embed}
+For a fixed quartet split, the map taking $(p,\alpha,a,b,c,d,e)$ to the seven probabilities in Section~\ref{observables} is a topological embedding, also at $p=0$ and $e=0$. With the frequencies fixed and the split resolved, seven is the minimum number of continuous real-valued summaries that can identify these parameters on an open subset.
+\end{proposition}
+\begin{proof}
+First allow the auxiliary parameter $p$ to take every real value below one. Formula \eqref{laplace} is still strictly decreasing and the proof of Proposition~\ref{rate} still works: the ordered comparison uses only $p\geq q$ and $1-p,1-q>0$. Let $V$ be the open subset of $\R^7$ given by $p<1$, $\alpha,a,b,c,d>0$, $e\in\R$. On $e\geq0$ use the original seven-coordinate map. For $e<0$ compute the readings at $|e|$ and interchange the coordinates for $A+C$ and $e+A+C$ (using $|e|$ in the latter argument). At zero these two coordinates coincide, giving a continuous map on $V$. Their order is strict and opposite on the two open half-spaces. This separates the halves, while Proposition~\ref{rate} gives injectivity on each closed half. Invariance of domain \cite{munkres} now gives a continuous inverse on the image. Restrict to the physical parameters.
+
+For minimality take the open physical domain with $0<p<1$ and $e>0$. An injective continuous summary with fewer than seven coordinates, padded by zeros to seven, would be a continuous injection from an open subset of $\R^7$ with image of empty interior, contradicting the same theorem.
+\end{proof}
+
+\begin{theorem}[Strong consistency within the equal-input model]\label{mle}
+Fix the finite taxon set and a true parameter as in Theorem~\ref{main}. Draw sites independently with the specified law. Let the fitted model at sample size $N$ have average log likelihood within $o(1)$ of the supremum over the entire stated equal-input model, allowing all unrooted tree topologies. Almost surely, its frequencies, invariant fraction, gamma shape and all leaf distances converge to the true ones. For a binary true tree the topology is eventually correct and every branch length converges. For a multifurcating tree, positive true splits are eventually present and lengths of additional resolving edges tend to zero. These conclusions extend to fitting the model with a free invariant-class composition. Its fitted invariant-class frequencies converge when the true $p$ is positive.
+\end{theorem}
+\begin{proof}
+Let $H_N$ be the empirical distribution on the finite pattern alphabet, $P$ the true distribution and $Q_N$ the fitted distribution. The strong law gives $H_N\to P$ almost surely. Every pattern has positive true probability: conditional on any positive rate, cutting every pendant edge has positive probability. Writing $D$ for relative entropy and using the empirical entropy identity for average log likelihood gives
+\[
+ 0\leq D(H_N\Vert Q_N)\leq D(H_N\Vert P)+o(1)\longrightarrow0.
+\]
+Pinsker's inequality implies $Q_N\to P$ in total variation. In particular the one-leaf frequencies and all quartet pattern marginals converge. Lemma~\ref{colors} gives convergence of their exact partition weights and hence of all connectivity probabilities.
+
+For a resolved true quartet the displayed-pair connectivity gap is strictly positive. Eventually the fitted quartet must have that split, since every other split makes its gap exactly zero. For a star we may choose any fixed split along a subsequence on which the fitted quartet split is constant. In each case Proposition~\ref{embed} implies convergence of the seven quartet parameters in the chosen chart, with $e\to0$ at a star. There are only three split choices. Thus the shared parameters converge along the full sequence. Pairwise connectivity converges as well, and the inverse
+\[
+ x_{ij}=\left(\frac{H(ij)-p}{1-p}\right)^{-1/\alpha}-1
+\]
+is continuous at every true finite distance. Multiplying by $\alpha$ gives convergence of all distances in the original units.
+
+For completeness, pass to a subsequence of constant fitted combinatorial topology. On that topology the edge lengths are linear functions of the pairwise distances. For an internal edge take one leaf from each of two distinct incident subtrees on either side. Half the difference between a crossing pair-distance sum and the within-side sum is its length. A pendant length follows from the corresponding three-leaf formula. Consequently all fitted lengths have nonnegative limits. Contract the zero limits and suppress degree-two vertices: the resulting tree realizes the true metric, so it equals the reduced true tree by uniqueness. This holds on each of the finitely many possible fitted topologies and gives the asserted split and edge conclusions. For the free-composition fit the same entropy bound gives convergence of its full pattern law. The continuous correction in Corollary~\ref{separate-result} gives convergence of the variable-site frequencies and of the corrected shared-frequency laws. The preceding argument now applies, and the formula for $\eta$ is continuous when $p>0$.
+\end{proof}
+
+\section{Interpretation and verification}
+The extra information comes from observing which changes co-occur in the same alignment column across taxa. Two parameters can reproduce pair patterns on a tripod, as Proposition~\ref{tripod} makes explicit. A fourth taxon supplies two related comparisons of simultaneous connectivity. Their opposite implications for any competing transform identify the fraction of invariant sites and the gamma shape even with equal base frequencies and equal pendant lengths.
+
+The statistical conclusion is pointwise for a fixed taxon set and a correctly specified, single-tree continuous-rate model. An internal branch approaching zero can make the topology gap arbitrarily small. A large invariant fraction can make informative columns rare. The theorem gives no uniform finite-alignment length or guarantee that a numerical optimizer attains near-optimal likelihood. Discrete gamma categories, branch-specific rate processes and mixtures of tree topologies have different pattern maps. Corollary~\ref{gtr} concerns exact equality against GTR competitors at an F81 point. The likelihood result uses equal-input competitors throughout.
+
+In the companion Lean~4 project, \texttt{F81.siteLaw\_injective} takes equality of the full labeled quartet pattern functions as its data hypothesis and proves equality of the frequencies, split, rates and five lengths. Stars use one canonical encoding. The formal model evaluates site probabilities by coloring the cluster partition after marginalizing the rate. The companion theorem \texttt{F81.separateLaw\_injective} covers a free invariant-class composition. The files check the gamma density integral, the finite quartet cut and partition tables, the analytic rectangle theorem and the exact tripod moment values. The theorem \texttt{F81.quartet\_and\_pairs} also proves recovery of an arbitrary-size distance matrix from the reduced observations. The stochastic interpretation of the cut process, the arbitrary-taxon tree-metric argument, the reversible-model comparison and the strong consistency argument are proved in this manuscript. The repository gives the pinned toolchain and build command.
+
+\begin{thebibliography}{99}\small
+\bibitem{f81} J. Felsenstein. Evolutionary trees from DNA sequences: a maximum likelihood approach. \emph{Journal of Molecular Evolution} 17 (1981), 368--376. \doi{10.1007/BF01734359}.
+\bibitem{yang93} Z. Yang. Maximum-likelihood estimation of phylogeny from DNA sequences when substitution rates differ over sites. \emph{Molecular Biology and Evolution} 10 (1993), 1396--1401. \doi{10.1093/oxfordjournals.molbev.a040082}.
+\bibitem{yang94} Z. Yang. Maximum likelihood phylogenetic estimation from DNA sequences with variable rates over sites: approximate methods. \emph{Journal of Molecular Evolution} 39 (1994), 306--314. \doi{10.1007/BF00160154}.
+\bibitem{gu} X. Gu, Y.-X. Fu and W.-H. Li. Maximum likelihood estimation of the heterogeneity of substitution rate among nucleotide sites. \emph{Molecular Biology and Evolution} 12 (1995), 546--557. \doi{10.1093/oxfordjournals.molbev.a040235}.
+\bibitem{ssh} M. A. Steel, L. A. Sz\'ekely and M. D. Hendy. Reconstructing trees when sequence sites evolve at variable rates. \emph{Journal of Computational Biology} 1 (1994), 153--163. \doi{10.1089/cmb.1994.1.153}.
+\bibitem{rogers} J. S. Rogers. Maximum likelihood estimation of phylogenetic trees is consistent when substitution rates vary according to the invariable sites plus gamma distribution. \emph{Systematic Biology} 50 (2001), 713--722. \doi{10.1080/106351501753328839}.
+\bibitem{aar} E. S. Allman, C. An\'e and J. A. Rhodes. Identifiability of a Markovian model of molecular evolution with gamma-distributed rates. \emph{Advances in Applied Probability} 40 (2008), 229--249. \doi{10.1239/aap/1208358894}.
+\bibitem{gmi} E. S. Allman and J. A. Rhodes. Identifying evolutionary trees and substitution parameters for the general Markov model with invariable sites. \emph{Mathematical Biosciences} 211 (2008), 18--33. \doi{10.1016/j.mbs.2007.09.001}.
+\bibitem{steel} M. Steel. A basic limitation on inferring phylogenies by pairwise sequence comparisons. \emph{Journal of Theoretical Biology} 256 (2009), 467--472. \doi{10.1016/j.jtbi.2008.10.010}.
+\bibitem{wu} J. Wu and E. Susko. Rate-variation need not defeat phylogenetic inference through pairwise sequence comparisons. \emph{Journal of Theoretical Biology} 263 (2010), 587--589. \doi{10.1016/j.jtbi.2009.12.022}.
+\bibitem{chai} J. Chai and E. A. Housworth. On Rogers' proof of identifiability for the GTR $+\Gamma+$ I model. \emph{Systematic Biology} 60 (2011), 713--718. \doi{10.1093/sysbio/syr023}.
+\bibitem{ars} E. S. Allman, J. A. Rhodes and S. Sullivant. When do phylogenetic mixture models mimic other phylogenetic models? \emph{Systematic Biology} 61 (2012), 1049--1059. \doi{10.1093/sysbio/sys064}.
+\bibitem{cs} M. Casanellas and M. Steel. Phylogenetic mixtures and linear invariants for equal input models. \emph{Journal of Mathematical Biology} 74 (2017), 1107--1138. \doi{10.1007/s00285-016-1055-8}.
+\bibitem{nguyen} L.-T. Nguyen, A. von Haeseler and B. Q. Minh. Complex models of sequence evolution require accurate estimators as exemplified with the invariable site plus gamma model. \emph{Systematic Biology} 67 (2018), 552--558. \doi{10.1093/sysbio/syx092}.
+\bibitem{buneman} P. Buneman. The recovery of trees from measures of dissimilarity. In \emph{Mathematics in the Archaeological and Historical Sciences}. Edinburgh University Press (1971), 387--395.
+\bibitem{munkres} J. R. Munkres. \emph{Topology}, 2nd ed., Prentice Hall (2000), Section~62.
+\end{thebibliography}
+\end{document}
