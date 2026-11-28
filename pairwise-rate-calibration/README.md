@@ -15,6 +15,22 @@ Three fixed anchor taxa and two further taxa generically identify an unknown one
 
 The sparse design calibrates the law. Recovering the whole tree and its edge parameters uses complete pairs. If m probes are available and the three anchor readings are intact, maximum agreement also recovers the law after e arbitrary probe-block errors and s erasures whenever 2e + s < m − d. The companion [finite-rate study](../finite-rate-pairwise/) obtains earlier bounds for finite mixtures and [the F81 study](../f81-gamma-invariant/) treats full quartet patterns.
 
+## Three-taxon GTR+Gamma
+
+For GTR with a fixed number of gamma rate categories, including Yang’s four conditional means, **three taxa identify gamma shape, normalized GTR matrix and all three branch lengths on every positive molecular-clock tree**. The competing GTR tree can have unrestricted lengths. Three also suffice on almost every positive tripod for each fixed GTR matrix. The same results cover median categories, continuous gamma and a known invariant fraction. The larger-tree topology follows from additional pair tables after calibration.
+
+For nonuniform HKY85, T92 and TN93, and for F81 and JC, three pair correlations and one three-way moment identify shape on **every** positive tripod. A mixed three-way moment handles symmetric GTR cases with zero individual skew. On scalene trees its ordering can be checked directly from observations. The theorem fixes the category count and the invariant fraction. A pair alone allows different shapes when the substitution matrix is unknown. [Proof and literature](gamma-tripod.tex) · [Lean algebra](Calibration/GammaTripod.lean)
+
+~~~sh
+python gamma_tripod.py alignment.fa --categories 4
+python gamma_tripod.py alignment.fa --categories 4 --anchors 7 --design skew
+python gamma_tripod.py alignment.fa --categories 4 --discretization median
+python gamma_tripod.py alignment.fa --categories 0
+python verify_gamma_tripod.py
+~~~
+
+The first three FASTA taxa are the default calibration triple. Additional taxa enter the distance tree. Increasing `--anchors` pools triple residuals. The default mixed and optional skew methods invert a monotone equation and report failure if the data do not bracket a shape. The `pairs` design fits variation in corrected mode ratios over a bounded numerical search. For three taxa it requires distinct modes and generic distances. The default shape interval is 0.1 to 20. The tree is unrooted with lengths in expected substitutions per site.
+
 ## HKY85, T92, TN93 and GTR
 
 Both FASTA estimators accept `--model hky85`, `t92`, `tn93` and `gtr`. TN93 denotes Tamura–Nei 1993. HKY85 returns the transition exchangeability relative to transversions. T92 also estimates GC content under complementary-base equality. TN93 returns separate A↔G and C↔T exchangeability ratios. GTR estimates the unrestricted stationary reversible generator, normalized to one expected substitution per unit length.

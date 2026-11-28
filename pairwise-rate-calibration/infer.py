@@ -13,7 +13,7 @@ from scipy.optimize import brentq, minimize
 from scipy.special import gammainc, gammaincc, gammaincinv, logsumexp
 
 
-def read_fasta(path, alphabet, complete=True):
+def read_fasta(path, alphabet, complete=True, minimum_taxa=5):
     if len(set(alphabet)) != len(alphabet) or len(alphabet) < 2:
         raise ValueError("alphabet needs at least two distinct states")
     names, seqs = [], []
@@ -26,8 +26,8 @@ def read_fasta(path, alphabet, complete=True):
             if not seqs:
                 raise ValueError("sequence before first FASTA header")
             seqs[-1].append(line.upper())
-    if len(names) < 5 or len(set(names)) != len(names) or "" in names:
-        raise ValueError("five or more distinct nonempty taxon labels required")
+    if len(names) < minimum_taxa or len(set(names)) != len(names) or "" in names:
+        raise ValueError(f"{minimum_taxa} or more distinct nonempty taxon labels required")
     rows = ["".join(seq) for seq in seqs]
     if len({len(row) for row in rows}) != 1 or not rows[0]:
         raise ValueError("aligned, nonempty sequences required")
