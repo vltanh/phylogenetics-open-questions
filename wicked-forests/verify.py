@@ -1,4 +1,4 @@
-"""Exact certificates for rooted, unranked wicked forests on six and seven taxa.
+"""Exact certificates for rooted, unranked wicked forests on six, seven, and fully paired eight taxa.
 
 Run with Python 3.10+; only the standard library is used. A lineage is its
 leaf bitmask. Bit s in a topology records an internal clade with leaf mask s.
@@ -45,7 +45,7 @@ def postorder(tree, node):
     return postorder(tree, left) + postorder(tree, right) + [node]
 
 
-def history_counts(tree, full):
+def history_counts(tree, full, paired_only=False, allowed=None):
     """Count ordered within-population pair choices by event counts and topology."""
     def visit(node):
         if node.bit_count() == 1:
@@ -64,6 +64,8 @@ def history_counts(tree, full):
                             output[ya + yb + (count,), lines, gene] += multiplicity
                         for a, b in combinations(lines, 2):
                             merged = a | b
+                            if (paired_only and merged.bit_count() % 2) or (allowed is not None and merged not in allowed):
+                                continue
                             after = tuple(sorted((set(lines) - {a, b}) | {merged}))
                             following[after, gene | (1 << merged)] += multiplicity
                     level = following
@@ -102,11 +104,51 @@ def fixed_size_cliques(chosen, candidates, graph, size):
         candidates ^= 1 << i
 
 
-def upper(n, forbidden_size):
+def check_anchor_transfers(n, tree, orbit, perms, maps, clades, trees, rows, possible):
+    """Test every fixed-marker relabelling of this representative at every history."""
+    full = (1 << n) - 1
+    markers = {min(bits(c)) for c in bits(tree) if c.bit_count() == 2}
+    protected = set(markers)
+    for side in children(tree, full):
+        parts = (side,) if side.bit_count() == 1 else children(tree, side)
+        for part in parts:
+            if not any(part >> i & 1 for i in protected):
+                protected.add(min(bits(part)))
+    assert len(protected) <= len(markers) + 2
+
+    def unroot(g):
+        return frozenset(min(c, full ^ c) for c in bits(g) if 2 <= c.bit_count() <= n-2)
+    anchored = set()
+    unrooted = set()
+    def fixes(p, marks):
+        return all(p[i] == i for i in marks)
+    for p, tab in zip(perms, maps):
+        if fixes(p, markers):
+            gene = rename(clades, tab)
+            anchored.add(gene)
+            if fixes(p, protected):
+                unrooted.add(unroot(gene))
+    assert anchored <= {trees[j] for j in orbit}
+    assert anchored.isdisjoint(trees[j] for j in possible)
+    own = unroot(tree)
+    keys = {g: key for g in trees if (key := unroot(g)) in unrooted}
+    for row in rows:
+        sums = Counter()
+        for g, key in keys.items():
+            sums[key] += row[g]
+        assert all(sums[key] <= sums[own] for key in unrooted)
+
+
+def upper(n, forbidden_size, paired_only=False):
     full = (1 << n) - 1
     trees = topologies(full)
+    expected = prod(range(1, 2*n-2, 2))
+    if paired_only:
+        assert n % 2 == 0
+        trees = tuple(t for t in trees if all(s.bit_count() % 2 == 0 for s in bits(t)))
+        expected = prod(range(1, n, 2)) * prod(range(1, n-2, 2))
     indices = {t: i for i, t in enumerate(trees)}
-    assert len(indices) == len(trees) == prod(range(1, 2*n-2, 2))
+    assert len(indices) == len(trees) == expected
     clades = [tuple(bits(t)) for t in trees]
     perms = list(permutations(range(n)))
     pindex = {p: i for i, p in enumerate(perms)}
@@ -122,10 +164,14 @@ def upper(n, forbidden_size):
         reps.append(i)
         orbits.append(orbit)
         orientations.update({j: (shape, pi) for j, pi in orbit.items()})
-        counts = list(history_counts(tree, full).values())
+        counts = list(history_counts(tree, full, paired_only).values())
         rows.append(counts)
         possible.append({indices[g] for row in counts for g, value in row.items()
                          if value > row[tree]})
+
+        if not paired_only:
+            check_anchor_transfers(n, tree, orbit, perms, maps, clades[i], trees, counts,
+                                   possible[-1])
 
     def orient(i, j):
         shape, pi = orientations[i]
@@ -170,6 +216,14 @@ def upper(n, forbidden_size):
         assert all(graph[i] >> j & 1 for i, j in combinations(nine, 2))
         assert all(not any(fixed_size_cliques([i], graph[i], graph, 10)) for i in reps)
 
+    if paired_only and n == 8:
+        candidates = [family for i in reps
+                      for family in fixed_size_cliques([i], graph[i], graph, 12)]
+        viable = [family for family in candidates if not blocked(family)]
+        assert (len(candidates), len(viable)) == (728, 1)
+        pair_sets = {tuple(c for c in clades[j] if c.bit_count() == 2) for j in viable[0]}
+        assert len(pair_sets) == 1
+
     counts = []
     for i in reps:
         count = 0
@@ -202,19 +256,44 @@ WITNESS = (
 )
 
 
-def lower_seven():
-    full = 127
-    trees = [(1 << full) + sum(1 << s for s, _ in row) for row in WITNESS]
-    assert len(set(trees)) == 7 and set(trees) <= set(topologies(full))
-    for own, row in zip(trees, WITNESS):
-        survival = {s: Fraction(1000-h, 1000) for s, h in row}
+
+# Postorder (proper clade mask, 10000 * (1 - exp(-length))).
+EIGHT_WITNESS = (
+    ((12,10),(76,10),(48,150),(124,10),(3,20),(131,50)),
+    ((48,4100),(192,1400),(240,100),(12,5900),(252,100),(3,9900)),
+    ((12,4000),(192,1400),(204,100),(48,5900),(252,100),(3,9900)),
+    ((12,300),(48,300),(60,100),(192,500),(252,800),(3,9900)),
+    ((48,4100),(192,1400),(240,100),(3,5900),(243,100),(12,9900)),
+    ((3,4100),(192,1400),(195,100),(48,5900),(243,100),(12,9900)),
+    ((3,300),(48,300),(51,100),(192,500),(243,800),(12,9900)),
+    ((12,4000),(192,1400),(204,100),(3,5900),(207,100),(48,9900)),
+    ((3,4100),(192,1400),(195,100),(12,5900),(207,100),(48,9900)),
+    ((3,200),(12,200),(15,100),(192,500),(207,800),(48,9900)),
+    ((48,10),(176,10),(12,150),(188,10),(3,20),(67,50)),
+    ((12,1),(76,1),(3,312),(79,1),(48,1),(176,59)),
+    ((3,1),(67,1),(12,312),(79,1),(48,1),(176,59)),
+    ((48,1),(176,1),(3,312),(179,1),(12,1),(76,59)),
+    ((3,1),(131,1),(48,312),(179,1),(12,1),(76,59)),
+)
+
+
+def lower_check(n, family, scale, margin, restrict=False):
+    full = (1 << n) - 1
+    trees = [(1 << full) + sum(1 << s for s, _ in row) for row in family]
+    assert len(set(trees)) == len(family) and set(trees) <= set(topologies(full))
+    allowed = set().union(*(set(bits(t)) for t in trees)) if restrict else None
+    for own, row in zip(trees, family):
+        survival = {s: Fraction(scale-h, scale) for s, h in row}
         order = postorder(own, full)
         values = [Fraction(0) for _ in trees]
         mass = Fraction(0)
-        for y, counts in history_counts(own, full).items():
+        normalization = Fraction(0)
+        for y, counts in history_counts(own, full, allowed=allowed).items():
             w = Fraction(1)
+            copies = 1
             for s, k in zip(order, y):
                 a = s.bit_count() - sum(v for t, v in zip(order, y) if t != s and t&s == t)
+                copies *= prod(comb(h, 2) for h in range(a-k+1, a+1))
                 if s == full:
                     assert a-k == 1
                     w /= prod(comb(h, 2) for h in range(2, a+1))
@@ -222,18 +301,22 @@ def lower_seven():
                     w *= per_sequence(a, a-k, survival[s])
             assert w > 0
             mass += w * sum(counts.values())
+            normalization += w * copies
             for j, t in enumerate(trees):
                 values[j] += w * counts[t]
-        assert mass == 1
+        assert normalization == 1
+        assert 0 < mass <= 1 if restrict else mass == 1
         matching = values[trees.index(own)]
         gap = min(value-matching for t, value in zip(trees, values) if t != own)
-        assert gap > Fraction(3, 100000)
-        print(f"seven-taxon row {trees.index(own)+1}: exact minimum gap {gap}")
+        assert gap > margin
+        print(f"{n}-taxon row {trees.index(own)+1}: exact minimum gap {gap}")
 
 
 if __name__ == "__main__":
-    lower_seven()
+    lower_check(7, WITNESS, 1000, Fraction(3, 100000))
+    lower_check(8, EIGHT_WITNESS, 10000, Fraction(6, 10**9), restrict=True)
     six_edges, six_candidates = upper(6, 4)
     seven_edges, seven_candidates = upper(7, 8)
     assert (six_edges, six_candidates) == (6885, 0)
     assert (seven_edges, seven_candidates) == (1467585, 1072)
+    assert upper(8, 13, paired_only=True) == (55125, 182)

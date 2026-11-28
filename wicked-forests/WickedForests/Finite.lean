@@ -2,7 +2,7 @@ import Std
 import Std.Internal.Rat
 
 /-! Finite multispecies-coalescent certificates. One lineage per species,
-rooted unranked gene topologies, six or seven distinctly labelled leaves.
+rooted unranked gene topologies, up to eight distinctly labelled leaves.
 There are no external data files or package dependencies. -/
 
 namespace WickedForests
@@ -48,11 +48,14 @@ def permutations : Nat → List (List Nat)
   | 0 => [[]]
   | n+1 => (permutations n).flatMap (insertEverywhere n)
 
-def translate (labels : List Nat) (mask : Nat) : Nat := Id.run do
-  let mut answer := 0
-  for (label, i) in labels.zipIdx do
-    if mask.testBit i then answer := answer ||| (1 <<< label)
-  return answer
+/-- Relabel all lineage masks using the union with their lowest set bit. -/
+def labelTable (p : Array Nat) : Array Nat := Id.run do
+  let mut table := #[0]
+  for mask in [1:(1 <<< p.size)] do
+    let rest := mask &&& (mask-1)
+    let leaf := (mask ^^^ rest).log2
+    table := table.push (table[rest]! ||| (1 <<< p[leaf]!))
+  return table
 
 def renamed (clades : List Nat) (table : Array Nat) : Nat :=
   clades.foldl (fun t s => t ||| (1 <<< table[s]!)) 0
@@ -70,16 +73,18 @@ structure Universe where
   index : HashMap Nat Nat := {}
   deriving Inhabited
 
-def makeUniverse (n : Nat) : Universe := Id.run do
-  let masks := List.range (1 <<< n)
+def leafCount (s : Nat) : Nat :=
+  ((List.range (s.log2+1)).filter s.testBit).length
+
+def makeUniverse (n : Nat) (keep : Nat → Bool) : Universe := Id.run do
   let maps := (permutations n).map fun p =>
-    let forward := (masks.map (translate p)).toArray
+    let forward := labelTable p.toArray
     let backward := (Array.range (1 <<< n)).foldl
       (fun a s => a.set! forward[s]! s) (Array.replicate (1 <<< n) 0)
     (forward, backward)
   let mut u : Universe := {}
   for t in shapeTrees n n 0 do
-    unless u.index.contains (encode t.nodes) do
+    if t.nodes.all keep && !u.index.contains (encode t.nodes) then
       let s := u.reps.size
       u := { u with reps := u.reps.push t }
       for (forward, backward) in maps do
@@ -104,32 +109,33 @@ structure History where
 
 /-- Enumerate the possible ordered Kingman pair choices in one population.
 At the root only completed genealogies are kept. Place three bits per
-population in the event-count vector (n ≤ 7). -/
-def extend (root : Bool) (s : Nat) : Nat → Nat → History → List History
+population in the event-count vector (n ≤ 8). The clade filter may restrict gene topologies. -/
+def extend (keep : Nat → Bool) (root : Bool) (s : Nat) : Nat → Nat → History → List History
   | 0, _, _ => []
   | fuel+1, k, state =>
     let rest := (merges state.lines).flatMap fun (m, lines) =>
-      extend root s fuel (k+1) { state with lines, gene := state.gene ||| (1 <<< m) }
+      if keep m then extend keep root s fuel (k+1) { state with lines, gene := state.gene ||| (1 <<< m) }
+      else []
     if !root || state.lines.length == 1 then
       { state with counts := state.counts ||| (k <<< (3*s)) } :: rest
     else rest
 
-def histories (root : Bool) : Tree → List History
+def histories (keep : Nat → Bool) (root : Bool) : Tree → List History
   | .tip i => [⟨[1 <<< i], 0, 0⟩]
   | .fork l r =>
-    let left := histories false l
-    let right := histories false r
+    let left := histories keep false l
+    let right := histories keep false r
     let s := l.mask ||| r.mask
     left.flatMap fun a => right.flatMap fun b =>
       let lines := a.lines ++ b.lines
-      extend root s lines.length 0 ⟨lines, a.gene ||| b.gene, a.counts ||| b.counts⟩
+      extend keep root s lines.length 0 ⟨lines, a.gene ||| b.gene, a.counts ||| b.counts⟩
 
 abbrev Counts := HashMap Nat Nat
 abbrev Rows := HashMap Nat Counts
 
-def tally (t : Tree) : Rows := Id.run do
+def tally (t : Tree) (keep : Nat → Bool := fun _ => true) : Rows := Id.run do
   let mut table : Rows := {}
-  for h in histories true t do
+  for h in histories keep true t do
     table := table.alter h.counts fun old =>
       some ((old.getD {}).alter h.gene fun count => some (count.getD 0 + 1))
   return table
@@ -207,9 +213,9 @@ def auditCliques (adj : Array Nat) (exclude : List Nat → Bool)
       p := p ^^^ (1 <<< i)
     return (found, missed)
 
-def upperCertificate (n forbidden : Nat) : Nat × Nat × Nat × Nat := Id.run do
-  let u := makeUniverse n
-  let tables := u.reps.map tally
+def upperCertificate (n forbidden : Nat) (keep : Nat → Bool := fun _ => true) : Nat × Nat × Nat × Nat := Id.run do
+  let u := makeUniverse n keep
+  let tables := u.reps.map (fun t => tally t keep)
   let wins := u.reps.mapIdx fun i t => canWin u t tables[i]!
   let adj := graph u wins
   let mut found := 0
@@ -224,6 +230,12 @@ def upperCertificate (n forbidden : Nat) : Nat × Nat × Nat × Nat := Id.run do
 theorem six_upper_check : upperCertificate 6 4 = (945, 6, 0, 0) := by native_decide
 
 theorem seven_upper_check : upperCertificate 7 8 = (10395, 11, 1072, 0) := by native_decide
+
+/-- Every leaf is in a cherry exactly when every internal clade has even size.
+The eight-taxon class ranges over all 105 perfect matchings of the labels. -/
+theorem eight_four_cherry_upper_check :
+    upperCertificate 8 13 (fun m => leafCount m % 2 == 0) = (1575, 2, 182, 0) := by
+  native_decide
 
 end WickedForests
 
@@ -249,8 +261,22 @@ def sixFamily : List EdgeList := [
   [(3,50),(48,50),(51,1),(12,270)],
   [(12,50),(48,50),(60,1),(3,270)]]
 
-def leafCount (s : Nat) : Nat :=
-  ((List.range (s.log2+1)).filter s.testBit).length
+def eightFamily : List EdgeList := [
+  [(12,10),(76,10),(48,150),(124,10),(3,20),(131,50)],
+  [(48,4100),(192,1400),(240,100),(12,5900),(252,100),(3,9900)],
+  [(12,4000),(192,1400),(204,100),(48,5900),(252,100),(3,9900)],
+  [(12,300),(48,300),(60,100),(192,500),(252,800),(3,9900)],
+  [(48,4100),(192,1400),(240,100),(3,5900),(243,100),(12,9900)],
+  [(3,4100),(192,1400),(195,100),(48,5900),(243,100),(12,9900)],
+  [(3,300),(48,300),(51,100),(192,500),(243,800),(12,9900)],
+  [(12,4000),(192,1400),(204,100),(3,5900),(207,100),(48,9900)],
+  [(3,4100),(192,1400),(195,100),(12,5900),(207,100),(48,9900)],
+  [(3,200),(12,200),(15,100),(192,500),(207,800),(48,9900)],
+  [(48,10),(176,10),(12,150),(188,10),(3,20),(67,50)],
+  [(12,1),(76,1),(3,312),(79,1),(48,1),(176,59)],
+  [(3,1),(67,1),(12,312),(79,1),(48,1),(176,59)],
+  [(48,1),(176,1),(3,312),(179,1),(12,1),(76,59)],
+  [(3,1),(131,1),(48,312),(179,1),(12,1),(76,59)]]
 
 def parse (nodes : List Nat) (s : Nat) : Nat → Tree
   | 0 => .tip s.log2
@@ -276,7 +302,7 @@ def sequenceWeight (a b : Nat) (x : Q) : Q :=
     let denominator := (rates.erase r).foldl (fun (z : Int) (s : Nat) => z*(Int.ofNat s-Int.ofNat r)) 1
     value + power x r / (denominator : Q)) 0
 
-def historyWeight (t : Tree) (edges : EdgeList) (y : Nat) : Q :=
+def historyWeight (t : Tree) (edges : EdgeList) (y scale : Nat) : Q :=
   let nodes := t.nodes
   let count := fun s => (y >>> (3*s)) &&& 7
   nodes.foldl (fun w s =>
@@ -286,30 +312,37 @@ def historyWeight (t : Tree) (edges : EdgeList) (y : Nat) : Q :=
       let d := (List.range (a-1)).foldl (fun z i => z * pairs (i+2)) 1
       w / ((d : Int) : Q)
     else
-      let h := (edges.lookup s).getD 1000
-      w * sequenceWeight a (a-count s) (mkRat (1000 - (h : Int)) 1000)) 1
+      let h := (edges.lookup s).getD scale
+      w * sequenceWeight a (a-count s) (mkRat ((scale : Int) - (h : Int)) scale)) 1
 
-def familyCheck (n : Nat) (family : List EdgeList) (margin : Q) : Bool := Id.run do
+def familyCheck (n : Nat) (family : List EdgeList) (margin : Q)
+    (scale : Nat := 1000) (restrict : Bool := false) : Bool := Id.run do
   let full := (1 <<< n)-1
   let genes := family.map fun edges => encode (full :: edges.map Prod.fst)
   if genes.eraseDups.length != family.length then return false
+  let allowed := genes.foldl (· ||| ·) 0
   for (edges, i) in family.zipIdx do
     let t := parse (edges.map Prod.fst) full n
     if encode t.nodes != genes[i]! || t.mask != full then return false
-    unless edges.all (fun (_, h) => h > 0 && h < 1000) do return false
+    unless edges.all (fun (_, h) => h > 0 && h < scale) do return false
     let mut masses := Array.replicate family.length (0 : Q)
     let mut total : Q := 0
-    for (y, row) in (tally t).toList do
-      let w := historyWeight t edges y
+    for (y, row) in (tally t (fun m => !restrict || allowed.testBit m)).toList do
+      let w := historyWeight t edges y scale
       unless w > 0 do return false
       total := total + w * (((row.toList.map Prod.snd).sum : Int) : Q)
       masses := masses.mapIdx fun j old => old + w * (((row.getD genes[j]! 0) : Int) : Q)
-    unless total == 1 do return false
+    if restrict then
+      unless total > 0 && total ≤ 1 do return false
+    else unless total == 1 do return false
     for j in [:family.length] do
       if i != j && !(masses[i]! + margin < masses[j]!) then return false
   return true
 
 theorem six_lower_check : familyCheck 6 sixFamily 0 = true := by native_decide
+theorem eight_lower_check : familyCheck 8 eightFamily (mkRat 6 1000000000) 10000 true = true := by
+  native_decide
+
 theorem seven_lower_check : familyCheck 7 sevenFamily (mkRat 3 100000) = true := by native_decide
 
 end WickedForests
