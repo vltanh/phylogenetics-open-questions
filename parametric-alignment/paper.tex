@@ -3,7 +3,7 @@
 \usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Sharp local bounds for parametric DNA alignment with affine gaps},pdfsubject={Weighted longest common subsequences and sum-of-pairs alignment}}
+\hypersetup{pdftitle={Sharp local bounds for parametric DNA and protein alignment},pdfsubject={Weighted longest common subsequences and sum-of-pairs alignment}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -14,18 +14,20 @@
 \newcommand{\other}{\mathtt{o}}
 \newcommand{\expo}{\frac{d(d-1)}{d+1}}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
-\title{Sharp local bounds for parametric DNA alignment\protect\\with affine gaps}
+\title{Sharp local bounds for parametric DNA and protein alignment}
 \author{Research draft}
 \date{November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-How many distinct alignment summaries can become uniquely optimal as DNA substitution and gap penalties vary? For the conventional affine-gap summary counting mismatches, gap positions, and gap runs, we prove the sharp worst-case order $\Theta(n^{3/2})$. Separating transitions from transversions gives $\Theta(n^{12/5})$, and separating the three Kimura substitution classes gives $\Theta(n^{10/3})$. The lower bounds also transfer to positive-match local alignment and free terminal gaps after linear-length padding. For the global models they hold in every open window where each substitution costs more than two gap extension units and less than two one-base gaps. The same exponents hold for sum-of-pairs alignment on any fixed number of distinct, equal-length anagram rows. The construction produces two competing alignments whose tie can be placed on a prescribed integer hyperplane. Common intervening DNA strings then realize many such ties on one input. We also characterize exact block separation for letter-weighted longest common subsequences. An exact computation on a published fly intron pair illustrates the dependence on mismatch and terminal-gap penalties.
+How many different alignment summaries can be uniquely optimal when an analyst changes the gap penalties but keeps the substitution matrix fixed? For HOXD70 on DNA and BLOSUM62 on amino acids, the sharp worst-case count for length-$n$ sequences is $\Theta(n^{3/2})$ in every open neighborhood of the published gap settings. Varying only one gap price gives $\Theta(n^{2/3})$. Both bounds hold for global, free-end and local pairwise alignment. More generally, for global alignment in rational scoring families of rank $d$ satisfying explicit local inequalities, the sharp exponent is $d(d-1)/(d+1)$. This gives $21/4$ for complement-symmetric DNA scoring and $55/6$ for a full symmetric DNA table. Fixed-row-count sum-of-pairs alignment attains the same global exponents on distinct equal-length anagram rows. The proof assembles many independently switchable blocks, allowing a marker residue to occur among the substitutions. Exact calculations illustrate different responses to gap tuning: two human globin summaries tie at the BLOSUM62 opening value 11, while a pair of fly introns retains one HOXD70 summary throughout an open relative gap-price box of radius $141/710$.
 \end{abstract}
 
 \section{Introduction}
 
 An alignment program usually returns one answer at one scoring matrix. A biologist comparing two alignments may instead want to know which changes in costs can switch the answer, and whether those changes alter which bases are counted as homologous matches. Parametric alignment answers the optimization part of that question by partitioning the parameter space into regions. Even an exact algorithm must spend time proportional to the number of regions if it lists them individually. The size of this output for a single collection of sequences is the subject of this paper.
+
+A common practical choice is to keep a published substitution matrix and tune only gap opening and extension. Vingron and Waterman \cite{vingron} studied the interaction between these choices in biological examples. We ask how many different summaries such tuning can select, even if it is confined to a small neighborhood of an empirical operating point. Theorem~\ref{thm:matrix} gives a sharp $\Theta(n^{3/2})$ answer for the HOXD70 genomic matrix and the BLOSUM62 protein matrix. When the gap prices and substitution entries all vary, the same theorem permits unequal diagonal rewards and distinct costs for every pair of residues. Section~\ref{sec:matrix} shows where the proof uses the actual matrix entries.
 
 For the conventional affine-gap DNA models, Theorem~\ref{thm:affine} attains the lattice upper bound for the three-, four- and five-coordinate summaries used in comparative genomics. A gap position measures the total amount inserted or deleted. A gap run measures how many separate events an alignment uses to explain that change. Both can switch at a fixed substitution cost, and grouping transitions and transversions differently changes the exponent. The bounds concern the output of a full sensitivity analysis. They do not give a frequency estimate for naturally occurring sequences.
 
@@ -364,6 +366,116 @@ The lower bounds survive free terminal gaps in this positive-match scoring conve
 \paragraph{Local alignment.}
 The same lower bounds also transfer to pairwise Smith--Waterman alignment \cite{sw} with positive match reward $M$ and affine internal gaps. A local alignment chooses one contiguous substring in each row and aligns them. After subtracting its score from the same whole-input constant, every nucleotide clipped from a prefix or suffix costs $M/2$. Apply the identical two-flank padding argument, declaring clipped guard positions to be unmatched and counting their positive cost with $\lambda'\le M/2$. The competing canonical full alignment supplies the same upper bound on cost. Both anchors must therefore lie inside an optimal local alignment. Its middle pays the global internal cost, and equality forces both exterior pieces to have zero cost, with no clipped positions. Consequently every local optimizer on these padded inputs spans the full strings; the strict global summaries transfer. For a fixed $M>0$ the normalized ratio windows can be realized locally by varying the substitution and internal gap prices about any interior setting with positive original penalties. As with separately priced ends, this statement gives a lower bound for the local model.
 
+\section{Empirical substitution matrices and gap-only sensitivity}\label{sec:matrix}
+
+HOXD70 rewards $\mathtt{AA}$ and $\mathtt{CC}$ differently. It also assigns different scores to $\mathtt{AT}$ and $\mathtt{CG}$. Chiaromonte, Yap and Miller estimated genomic substitution scores from aligned sequences \cite{chiaromonte}. Mammalian alignments have used HOXD70 with gap cost $400+30\ell$ \cite{flanks}. Protein alignments routinely retain a fixed empirical exchange matrix, such as BLOSUM62 \cite{blosum,ncbigap}, while changing the costs of opening and extending a gap. In this setting two alignments are distinguishable by gap-parameter tuning precisely when their score functions differ.
+
+Let $v\ge3$ be a fixed alphabet size. In raw scores a symmetric table $S$ awards $S_{ab}$ to a diagonal column, and a gap run costs $g+\beta\ell$. Write $M_a=S_{aa}$. Subtract the score from half the total $M$-weight of the two input rows. This yields normalized costs
+\begin{equation}
+ e_a=\beta+M_a/2,\qquad c_{aa}=0,\qquad
+ c_{ab}=(M_a+M_b)/2-S_{ab}\quad(a\ne b),                         \label{eq:matrixgauge}
+\end{equation}
+with gap opening $g$. Each gap position containing letter $a$ incurs $e_a$ in addition to any opening. The summary counts the unordered mismatch types, gapped letters of each type, and gap runs. The ambient dimension is $D=\binom v2+v+1$. On a linear model $V\subseteq\R^D$ we identify summaries defining the same linear score function on $V$. For a fixed integer raw matrix and two varying gap prices the relevant summary is equivalently $(\sigma,l,r)$, the raw sum of all diagonal scores, the number of gap positions and the number of runs. Its score is $\sigma-\beta l-gr$.
+
+Call a letter $a_0$ a marker for a parameter point if $e_a>0$ for all $a$ and $g>0$, with
+\begin{align}
+ |e_a-e_b| &< c_{ab}<e_a+e_b+2g &&(a\ne b),\nonumber\\
+ c_{a_0 b}&>\max(e_{a_0},e_b) &&(b\ne a_0).                                                     \label{eq:markerzone}
+\end{align}
+These are sufficient conditions. They permit a substitution to cost less than two extensions, as occurs for transitions in HOXD70. The marker is an ordinary residue which can also appear inside the aligned data.
+
+\begin{theorem}[Full matrices and rational parameter families]\label{thm:matrix}
+Let $V$ be a rational linear subspace of dimension $d\ge2$. In any nonempty relatively open projective window in $V$ containing a point satisfying \eqref{eq:markerzone}, the worst-case number of strictly optimal projected summaries of one global alignment on rows of length at most $n$ is
+\[
+                    \Theta_{V,U}(n^{d(d-1)/(d+1)}).
+\]
+Identically composed, equal-length rows attain this order. It also holds for sum-of-pairs alignment of any fixed number of distinct rows. Both statements hold under either convention for adjacent opposite gaps.
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Family (fully charged ends) & $d$ & Sharp exponent \\
+\midrule
+Fixed matrix and extension, varying opening & 2 & $2/3$ \\
+Fixed matrix, varying both gap prices & 3 & $3/2$ \\
+Complement-symmetric DNA including two diagonal rewards & 7 & $21/4$ \\
+Six independent DNA mismatches and uniform diagonal reward & 8 & $56/9$ \\
+Full symmetric DNA table and affine gaps & 11 & $55/6$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Here rank counts homogeneous parameters, before quotienting by positive scaling. For example, with a fixed matrix, the vectors multiplying $\sigma,l,r$ have a two-dimensional ratio window after fixing the coefficient of $\sigma$. Complement symmetry groups the six unordered DNA pairs into four classes and the four letter-extension costs into two. For the unrestricted symmetric amino-acid table, $v=20$ gives $D=211$; this large-dimensional exponent concerns independent perturbation of the entire table. Using a fixed BLOSUM62 table gives the first two rows instead.
+
+\paragraph{Affine preliminaries.}
+The common-flank and block-sum lemma extends to the variable $e_a$ in \eqref{eq:markerzone}. In the prefix exchange of Lemma~\ref{lem:affinesum}, a deleted $a$ may be replaced by a deleted $b$. Its additional extension cost $e_b-e_a$ is covered by the removed diagonal cost $c_{ba}$. The argument for insertions and reversed suffixes is the same. In the crowded-interval proof use the minimum of the extension and positive mismatch costs and the maximum of $2(\max_a e_a+g)$ on a compact box. The guard alphabet can be any fixed subset of size at least two: off-diagonal guard matches in its two-letter projection still certify losses, while the number of payload positions remains bounded by their length. Also an alignment of $U$ and $W$ costs at least
+\[
+        |e(U)-e(W)|+g r,\qquad e(U)=\sum_{i=1}^{|U|}e_{U_i} .
+\]
+This follows column by column from $c_{ab}\ge |e_a-e_b|$ and the triangle inequality.
+
+\paragraph{Two alternatives with a marker inside the payload.}
+Fix a compact neighborhood satisfying \eqref{eq:markerzone} for the same marker, denoted $A$. Write $m=v-1$. For each unordered pair $a,b$ use $p_{ab}$ copies of \emph{each} orientation of the one-letter atom $a/b$, and use $r$ copies of each orientation of $B_*/\varnothing$ for one fixed nonmarker $B_*$. Put $q=r+\sum p_{ab}>0$. Each substitution atom costs $c_{ab}$ and each one-sided atom costs $e_{B_*}+g$. Join the $2q$ atoms by common guards over the $m$ nonmarker letters. Choose all adjacent chunks of the same sufficiently large length, a multiple of $m$, for the block-sum lemma. Require also that each chunk contains at least $R$ letters, where $R\min_{b\ne A}(c_{Ab}-e_b)\ge g$ uniformly. Both payloads are anagrams. The number of copies of $A$ in either is $t_A=\sum_{b\ne A}p_{Ab}$. Arbitrary common nonmarker padding may be appended to both words by flank cancellation. Denote the resulting words by $P,Q$ and their common length by $s$.
+
+Take a master word $FJ$ on the nonmarker alphabet from Lemma~\ref{lem:guard}, with both halves having length $H$ which is a multiple of $m$. Choose the balanced permutation-tile construction in the proof of that lemma. Set $W=FPJ$, $W'=FQJ$ and, for $L>t_A$, use the rows
+\[
+                            A^L W,\qquad W'A^L .
+\]
+Choose $H=O_B(s+1)$ sufficiently large as specified below, also at least $R$ and $L_0$. We claim that the optimum is
+\begin{equation}
+ \min\left\{2e(W)+2g-2t_A(e_A-g)_+,\quad 2Le_A+2g+2\sum p_{ab}c_{ab}+2r(e_{B_*}+g)\right\}.        \label{eq:matrixswitch}
+\end{equation}
+Here $x_+=\max(x,0)$. When $g\ge e_A$ the first path matches the marker tracts and gaps $W,W'$. When $g<e_A$ it matches every $A$ occurrence in the two whole words in order. The first $t_A$ lower payload markers match upper tract letters, the next $L-t_A>0$ matches use both tracts, and the last $t_A$ lower tract letters match the upper payload markers. All other positions lie in $2(t_A+1)$ nonempty single-sided gap runs, separated by diagonals. The second path gaps both marker tracts, matches the flanks, and aligns the atoms separately. Both paths avoid adjacent opposite gaps. To bound all competing paths, subtract their cost from the total $e$-weight of both rows. A diagonal $a/b$ then gains $e_a+e_b-c_{ab}$, an unpaired position gains zero, and every opening subtracts $g$.
+
+If a tract position matches a tract position, the row order prohibits every $W$-to-$W'$ diagonal. Allocate $e_A$ to each of the $2L$ tract positions. A tract-to-tract match uses exactly its allocation. A tract-to-payload diagonal with nonmarker $b$ leaves a deficit $c_{Ab}-e_b>0$ relative to its one-position allocation, while a match to a payload $A$ gains an extra $e_A$. Count these latter matches on the two payload rows as $u$ and $w$. In each row the corresponding $u+1$ or $w+1$ intervening stretches include at least $R$ consecutive nonmarker positions: all payload $A$'s are isolated atoms separated by nonmarker guards, with long nonmarker flanks at the ends. Each stretch contains a gap on its payload side, or all $R$ positions are mismatched against tract letters. Charge $g$ to a run in the first case and at least $g$ to the mismatch deficits in the second. These charges are disjoint. Consecutive stretches on the same side are separated by a diagonal, and the two rows charge different gap directions and different mismatch columns. Since $0\le u+w\le2t_A$, the score is at most $2Le_A-2g+(u+w)(e_A-g)\le2Le_A-2g+2t_A(e_A-g)_+$, exactly the first path's score.
+
+Suppose no two tract positions match. Assign a budget $e_b$ to each flank position $b$ on each side; its total is $B_F=2e(FJ)$. In columns missing both central words $P,Q$, equal flank matches exhaust their allocation. An unequal flank-to-flank diagonal leaves $c_{ab}$, a gapped flank position leaves $e_b$, and a flank-to-tract diagonal leaves $c_{Ab}-e_A$. These positive deficits are uniformly bounded below by some $\lambda>0$. A single gapped tract position uses no budget. At most $2s$ columns touch $P$ or $Q$, each exceeding its allocation by at most $2e_{\max}$, where $e_{\max}$ bounds all extensions on the compact box.
+
+If either $F$ or $J$ contains no equal-coordinate anchor, a consecutive anchor-free interval of the master contains that entire half. Its projection onto any two nonmarker letters loses at least $\gamma H$ upper flank positions from exact flank-to-flank matches. At most $s$ such positions face a lower central letter. All others incur the stated deficit. The score is at most $B_F-\lambda(\gamma H-s)+4e_{\max}s$. Take $H$ large enough that this is strictly below $B_F-4g$ throughout the box. Matching the flanks and gapping the tracts and the central words earns at least $B_F-4g$ in the unrestricted path model, and the second path does as well or better. If both flanks have an anchor, cut at one in each. Each exterior piece has $e$-weight difference $Le_A$ and at least one opening. The middle has common flanks around the central payloads and pays at least their separate optimal cost. This proves \eqref{eq:matrixswitch}. The upper-bound witness in each alternative also works under the restricted gap convention.
+
+\paragraph{Which integer normals can be realized?}
+The following step ensures that the differing diagonal rewards really supply additional independent coordinates. Put $N_b=|W|_b-r\mathbf 1_{b=B_*}$ for $b\ne A$, and $u_A=L-t_A$. Define $d_{Ab}=c_{Ab}+(e_A-g)_+$, leaving all other $d_{ab}=c_{ab}$. Subtracting the first branch of \eqref{eq:matrixswitch} from the second and dividing by two gives the wall
+\begin{equation}
+        \sum p_{ab}d_{ab}+rg+u_Ae_A-\sum_{b\ne A}N_b e_b=0 .          \label{eq:normalmatrix}
+\end{equation}
+Passing from $c$ to $d$ is an invertible rational linear change on each side of $e_A=g$ and is the identity on that hyperplane.
+For a fixed large integer $K$ every integral choice
+\[
+ p_{ab}>0,\quad r>0,\quad u_A>0,\qquad Kq<N_b<(K+1)q\quad(b\ne A)
+\]
+is realizable at length linear in the norm of this integer vector. To see the order of choices, first bound the per-letter counts of the unpadded atom construction by $C_0 q$ with $C_0$ integral. Pad the central words to give each nonmarker exactly $C_0 q+z_b+r\mathbf 1_{b=B_*}$ copies for arbitrary integers $0<z_b<q$. Now $s\le C_1q$ for a constant $C_1$ independent of $z$. Choose $H=mD_0q$ with a fixed integer $D_0$ large enough for the flank proof. Each half of the master contributes exactly $D_0q$ copies of each nonmarker. Thus $K=C_0+2D_0$ works, $N_b=Kq+z_b$, and $L=u_A+\sum p_{Ab}$. We may increase $D_0$ at this stage. These strict homogeneous inequalities define a full-dimensional open convex cone $C$ of normals. Given any weight vector $w_0$ in the compact neighborhood, $C$ intersects $w_0^\perp$: fix positive $p,r$ and interior $N_b$, then solve \eqref{eq:normalmatrix} for $u_A$. A sufficiently large $K$ makes it positive, uniformly on the neighborhood.
+
+\begin{proof}[Proof of Theorem~\ref{thm:matrix}]
+Work on one side of $e_A=g$, or in that hyperplane if it contains $V$, and express $V$ in the effective $d_{ab}$ coordinates. Any relatively open window meeting the hyperplane has such a subwindow. Choose a rational $w_0$ in the relatively open window satisfying \eqref{eq:markerzone}, and a small compact neighborhood there, up to scale. The guard constants may be taken on a full ambient compact box around the point in the original costs, even when $V$ lies in $e_A=g$; only the restrictions of the branch costs to $V$ enter the chart. Let $V$ have dimension $d$. Restriction of $w_0^\perp$ onto the dual of $V$ has image the full $(d-1)$-dimensional annihilator of $w_0$ in $V^*$, by extension of linear functionals. The relatively open subset $C\cap w_0^\perp$ spans $w_0^\perp$. Its rational points are dense. Choose $d-1$ rational vectors from it whose restrictions are independent. Choose one more rational vector from $C$ taking positive value on $w_0$, possible since $C$ is open at a vector orthogonal to $w_0$. Scale the vectors individually to obtain integer normals $v_1,\ldots,v_d$ in $C$. The map
+\[
+     w\longmapsto \left(\frac{v_i\cdot w}{v_d\cdot w}\right)_{i<d}
+\]
+is a projective coordinate chart on $V$ near $w_0$ and sends $w_0$ to zero. Multiplying its first $d-1$ normals by a sufficiently large fixed integer places the preimage of the entire unit box inside the desired neighborhood.
+
+For each nonnegative nonzero integer vector $a$ in Lemma~\ref{lem:ew} with $\sum a_i<Q$, the normal $\sum a_i v_i$ belongs to $C$ and has norm $O(Q)$. Realize it by one matrix switch. Join all $O(Q^d)$ switches by the weighted affine block-sum lemma over the full alphabet. In the displayed chart these are exactly the arrangement walls $\sum_{i<d}a_i x_i+a_d=0$. Distinct box chambers induce distinct strictly optimal projected summaries by the branchwise strict-loss and linearity arguments above. The row length is $O(Q^{d+1})$ and the number of chambers is $\Omega(Q^{d(d-1)})$. The outer joins preserve the two unrestricted and restricted witnesses. For the upper bound choose an integral basis of the rational space $V$ over the reals. Pairing feasible integer summaries with those basis vectors gives points of a $d$-dimensional integer box of side $O_V(n)$. Andrews's bound and affine-span projection give the claimed exponent.
+
+For sum-of-pairs use the two-group construction already proved. For the binary row labels use the two distinct rows of any fixed switch in $C$ as the two bit words. These bit words have identical length and composition, and one of their two canonical paths is optimal throughout the box at each choice of costs. They may be duplicated among the taxa exactly as before. The uniform-size block guards apply to all pairs. The length overhead is $O_B(\log k)$ for $k$ rows, which also preserves the lower bound for $k\le 2^{b_B n}$ for sufficiently small $b_B>0$. The matching upper bound here is for fixed $k$. Around a fixed rational interior chart point on a chosen side, a radius-$\delta$ window needs only an $O(1/\delta)$ multiplier on the first $d-1$ normals. The same calculation yields $\Omega((n\delta)^{d(d-1)/(d+1)})$ when $n\delta$ is sufficiently large.
+\end{proof}
+
+\paragraph{Fixed matrices with local alignment and free ends.}
+When $M_a>0$ for every letter, clipping a position of type $a$ in local alignment costs $M_a/2$ after \eqref{eq:matrixgauge}. The identical two-flank padding argument of Section~\ref{sec:affine} applies with the smallest of these prices and the positive internal error costs. It also applies to free terminal gaps, whose normalized extension is $M_a/2$. On the padded inputs every optimizer reaches the ends. For a fixed rational raw table, varying only $(\beta,g)$ gives a matching upper bound for these two models as well: $\sigma,l,r$ remain bounded integer coordinates after clearing denominators, with $l,r$ counting charged spaces and runs. Fixing one of the two rational gap prices reduces this to two integer coordinates. Thus the first two rows of the table are sharp also for local alignment and for free ends. For the one-price case the same argument works with opening fixed and extension varying. The broader matrix lower bounds transfer when the raw match rewards remain positive; additional local statistics may affect their upper bound.
+
+The proof also works on the linear-gap face $g=0$ for subspaces contained in that face, with the other strict inequalities unchanged. In this case the all-$A$ path supplies the marker alternative. The rank is that of the restricted model.
+
+\paragraph{Checking two empirical operating points.}
+The first three numbers below are the minimum slacks in the marker conditions; the fourth locates the operating point relative to the two marker regimes. All are doubled to clear halves:
+\[
+ c_{ab}-|e_a-e_b|,\qquad e_a+e_b+2g-c_{ab},\qquad
+ c_{Ab}-\max(e_A,e_b),\qquad g-e_A .
+\]
+In raw scores the first three slacks simplify respectively to $\min(M_a,M_b)-S_{ab}$, $2\beta+2g+S_{ab}$, and $\min(M_A,M_b)/2-\beta-S_{Ab}$. The marker condition can thus be tested directly on a signed matrix, even when some nonidentical residues earn a positive score.
+For HOXD70 with $(\beta,g)=(30,400)$ the DNA marker $\mathtt A$ gives $(244,1470,93,649)$. For BLOSUM62 on the 20 canonical amino acids with $(\beta,g)=(1,11)$, proline gives $(2,40,4,13)$. In the third term $b$ ranges over nonmarkers. Both points are interior to the proved regions. HOXD70 has $M_A=M_T=91$, $M_C=M_G=100$, and transition score $-31$. Consequently $c_{AG}=126.5<e_A+e_G=155.5$; the earlier two-extension condition excludes this example. The guarantees concern exact affine optimization under the published scores, including local optimization where stated. The search heuristics of genome aligners have additional steps.
+
+\paragraph{Observed sensitivity on two sequence pairs.}
+On the fly introns identified in Section~\ref{sec:verify}, fully charged HOXD70 yields the unique projected summary $(\sigma,l,r)=(263,5,2)$ at $(\beta,g)=(30,400)$. Define a relative radius $\rho$ by allowing each of these two prices to vary independently by up to a factor $1\pm\rho$. The exact first tie occurs at $\rho=141/710$, about $19.86\%$, when both prices decrease. The competing summary is $(1401,39,3)$. To certify the radius, dynamic programming checks all four corners at this rational radius, with the base summary optimal at every corner. Each competitor's excess score is affine, so none wins inside the box; strict central optimality gives strictness in its interior. The observed competitor ties at the lower corner and wins immediately beyond it because its additional gap cost falls at rate $30\cdot34+400=1420$.
+
+For the canonical human hemoglobin $\alpha$ and $\beta$ chains (UniProt P69905 and P68871, sequence version 2 \cite{globin}), fully charged BLOSUM62 with $(\beta,g)=(1,11)$ yields exactly $(324,9,3)$ and $(335,9,4)$, both scoring $282$. Changing $g$ to $10.99$ selects four runs; $11.01$ selects three. This is uniqueness of the projected summary, allowing multiple paths with that summary. Both examples and a separate 303-base anagram switch involving all six DNA mismatch types are reproduced by \texttt{verify\_matrix.py}.
+
 \section{Verification and scope}\label{sec:verify}
 
 The companion Lean 4 project constructs the actual two words and a maximizing subsequence. The theorem \texttt{separator\_formula\_min} proves both attainment and a bound on every competing common subsequence, with arbitrary data lists, block lengths, and either order of the two terminal run lengths. It uses natural weights. Scaling covers nonnegative rational weights, and continuity of maxima of finitely many linear forms gives (1) for real weights. The file \texttt{Regions.lean} checks strict separation of different choices and the scaled integer identity behind (2). The file \texttt{Fence.lean} proves the fence split, the exact tag optimum, and the exact pairwise optimum on complete tagged rows of opposite core types. The lattice geometry, real-parameter argument and simultaneous assembly of all rows have mathematical proofs above. The exact Python check recomputes the seven DNA regions' representative scores and verifies all six projections of a four-row example in every region, in addition to 1,152 small two-block inputs.
@@ -379,7 +491,9 @@ We recomputed the summaries for the 61- and 60-base orthologous eighth introns o
 \]
 Their common cost in the doubled gauge is $523$. At mismatch penalty $3.995$ the last summary alone is optimal, and at $4.005$ the first alone is optimal. Linearity and the tie at $4$ give the same one-sided choices for arbitrarily small positive perturbations. With free terminal gaps and the original mismatch penalty, the unique summary has 12 substitutions, 25 internal gap positions, six internal runs, and four terminal positions. On the padded 100-base synthetic example, an independent Smith--Waterman score computation also agrees with the predicted global score after the gauge change. The program retains all optimal intron summary vectors in each of the three path states and cross-checks the minima with a score-only recurrence. These values describe the two specified sequences and the stated gap convention.
 
-The theorem quantifies how large the output of an exhaustive sensitivity analysis can be. It allows an optimizer for a single chosen weight vector to stay fast. Empirical frequencies of the constructed behavior, and its effect on the topology of a downstream inferred tree, require other evidence. For affine gaps the global worst-case exponent is sharp. Local sharpness outside \eqref{eq:wedge}, joint sharp dependence on the row count, and typical growth under a specified evolutionary process remain separate questions.
+For the full matrix extension, \texttt{Matrix.lean} proves signed raw-score normalization, the reduction of letter-dependent gap extension to the certified affine recurrence, exact cancellation of common flanks, the weighted length lower bound including opening charges, and the per-column marker budget. It also proves the charging inequality in both opening-cost regimes once the intervening stretches supply their charges. The guard assignment to those stretches, realization of the open cone of integer normals, and the rank-$d$ counting argument are given in the proof of Theorem~\ref{thm:matrix}. The file \texttt{verify\_matrix.py} tests all unordered pairs in the two published matrices, computes the exact sets of optimal projected summaries on the biological examples, and checks synthetic switches on both sides of the opening threshold.
+ 
+The theorem quantifies how large the output of an exhaustive sensitivity analysis can be. It allows an optimizer for a single chosen weight vector to stay fast. Empirical frequencies of the constructed behavior, and its effect on the topology of a downstream inferred tree, require other evidence. For affine gaps the global worst-case exponent is sharp. Theorem~\ref{thm:matrix} covers additional points outside \eqref{eq:wedge}. Local sharpness for scores outside the proved regions, joint sharp dependence on the row count, and growth under a specified evolutionary process remain separate questions.
 
 \begin{thebibliography}{99}
 \small\setlength{\itemsep}{2pt}
@@ -404,5 +518,11 @@ The theorem quantifies how large the output of an exhaustive sensitivity analysi
 \bibitem{needle} EMBOSS. \emph{needle: Needleman--Wunsch global alignment of two sequences}. \href{https://emboss.sourceforge.net/apps/release/6.4/emboss/apps/needle.html}{Program manual}; \href{https://github.com/kimrutherford/EMBOSS/blob/master/nucleus/embaln.c}{affine-gap scoring implementation}.
 \bibitem{matrix} T. Lowe. \emph{EDNAFULL nucleotide scoring matrix}. EMBOSS data distribution. \href{https://github.com/kimrutherford/EMBOSS/blob/master/emboss/data/EDNAFULL}{Matrix entries}.
 \bibitem{sw} T. F. Smith and M. S. Waterman. Identification of common molecular subsequences. \emph{J. Mol. Biol.} 147 (1981), 195--197. \doi{10.1016/0022-2836(81)90087-5}.
+\bibitem{vingron} M. Vingron and M. S. Waterman. Sequence alignment and penalty choice. Review of concepts, case studies and implications. \emph{J. Mol. Biol.} 235 (1994), 1--12. \doi{10.1016/S0022-2836(05)80006-3}.
+\bibitem{chiaromonte} F. Chiaromonte, V. B. Yap and W. Miller. Scoring pairwise genomic sequence alignments. \emph{Pac. Symp. Biocomput.} 7 (2002), 115--126. \doi{10.1142/9789812799623\_0012}.
+\bibitem{flanks} M. C. Frith, Y. Park, S. L. Sheetlin and J. L. Spouge. The whole alignment and nothing but the alignment: the problem of spurious alignment flanks. \emph{Nucleic Acids Res.} 36 (2008), 5863--5871. \doi{10.1093/nar/gkn579}.
+\bibitem{blosum} S. Henikoff and J. G. Henikoff. Amino acid substitution matrices from protein blocks. \emph{Proc. Natl. Acad. Sci. USA} 89 (1992), 10915--10919. \doi{10.1073/pnas.89.22.10915}. \href{https://github.com/biopython/biopython/blob/master/Bio/Align/substitution_matrices/data/BLOSUM62}{BLOSUM62 entries}.
+\bibitem{ncbigap} NCBI. \href{https://www.ncbi.nlm.nih.gov/blast/html/sub_matrix.html}{BLAST substitution matrices} and \href{https://www.ncbi.nlm.nih.gov/sites/books/NBK62051/}{BLAST glossary}, substitution and gap conventions.
+\bibitem{globin} UniProtKB/Swiss-Prot. Human hemoglobin subunits \href{https://www.uniprot.org/uniprotkb/P69905/entry}{$\alpha$ (P69905)} and \href{https://www.uniprot.org/uniprotkb/P68871/entry}{$\beta$ (P68871)}, canonical sequences, sequence version 2.
 \end{thebibliography}
 \end{document}

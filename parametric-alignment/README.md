@@ -1,6 +1,20 @@
-# Sharp local bounds for parametric sequence alignment
+# Sharp local bounds for parametric DNA and protein alignment
 
 [Draft paper (PDF)](paper.pdf) · [LaTeX source](paper.tex)
+
+**Theorem 12 covers full symmetric substitution matrices, including different rewards for identity matches.** With HOXD70 on DNA or BLOSUM62 on the 20 canonical amino acids, the following are sharp worst-case counts for one pair of length at most $n$ in every open neighborhood of the stated gap settings.
+
+| What varies | Distinct optimal summaries |
+| --- | --- |
+| Only gap opening, or only gap extension | $\Theta(n^{2/3})$ |
+| Both gap prices with the substitution matrix fixed | $\Theta(n^{3/2})$ |
+| Complement-symmetric DNA scores and affine gaps near HOXD70 | $\Theta(n^{21/4})$ |
+| Six DNA mismatch scores and affine gaps with equal diagonal rewards, near EDNAFULL | $\Theta(n^{56/9})$ |
+| Full symmetric DNA table and affine gaps near HOXD70 | $\Theta(n^{55/6})$ |
+
+The first two rows hold for global, free-end and Smith–Waterman local alignment. The last three give sharp global bounds and lower bounds for local and free-end scoring with positive match rewards. The theorem specifies sufficient inequalities on the entries, and covers fixed-row-count sum-of-pairs global alignment as well. For fixed matrices the summary records the raw sum of residue-pair scores, the number of charged gap positions, and the number of charged runs.
+
+**Two empirical examples, fully charged ends.** On the published fly introns, the HOXD70 optimum at gap cost $400+30l$ has a unique summary under independent relative changes below $141/710$ (19.86%) in the two prices. A competing summary first ties when both prices decrease by that fraction. For the canonical human alpha- and beta-globin chains, BLOSUM62 at $11+l$ gives two summaries with nine gap positions and either three or four runs. Openings 10.99 and 11.01 select the four- and three-run summaries, respectively. The accompanying script checks every tied summary with exact arithmetic. [Fly introns](https://doi.org/10.1371/journal.pcbi.0020073) · [Alpha-globin](https://www.uniprot.org/uniprotkb/P69905/entry) · [Beta-globin](https://www.uniprot.org/uniprotkb/P68871/entry)
 
 Theorem 9 gives sharp worst-case counts of strictly optimal summaries for three standard DNA substitution models with affine gap penalties. The bounds hold for pairs and for sum-of-pairs alignment of any fixed number of distinct rows. Equal-length anagram rows suffice.
 
@@ -29,12 +43,16 @@ lake build
 python3 verify.py
 python3 verify_direct_sum.py
 python3 verify_affine.py
+python3 verify_matrix.py
 pdflatex paper.tex
 pdflatex paper.tex
 ```
 
 | Result | Verification |
 | --- | --- |
+| Full-matrix score normalization, calibrated affine optimum, common-flank cancellation, weighted length and marker inequalities | [Matrix.lean](Matrix.lean) |
+| Open-cone wall realization, both opening regimes and sharp counts by model rank | [Paper, Theorem 12](paper.pdf) |
+| HOXD70 and BLOSUM62 eligibility, exact fly and globin results, and switches with marker residues in the data | [verify_matrix.py](verify_matrix.py) |
 | Affine three-state recurrence versus all paths, attainment, common-flank cancellation, score accounting, marker bound, exact elementary switches | [Affine.lean](Affine.lean) |
 | Affine block joins, full switches, local and free-end transfer, sharp exponents | [Paper, Theorem 9 and Lemmas 10–11](paper.pdf) |
 | K81 five-coordinate switch certificate, charged/free intron summaries and local alignment check | [verify_affine.py](verify_affine.py) |

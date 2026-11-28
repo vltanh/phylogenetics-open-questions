@@ -75,15 +75,17 @@ private theorem first_lower {t : List (Col α)} (h : bottom t = a :: y) :
       · exact Or.inr ⟨b :: xs,r,by simp [ht]⟩
 
 private theorem peel_del (c : α → α → Nat) (e g : Nat)
-    {t : List (Col α)} (h : bottom t = a :: y) :
+    {t : List (Col α)} (h : bottom t = a :: y) (credit : Nat)
+    (hgap : credit ≤ 2*e) (hdiag : ∀ b, credit ≤ c b a) :
     ∃ u, top u = top t ∧ bottom u = y ∧
-      cost c e g .neutral u ≤ cost c e g .neutral (.del a :: t) := by
+      credit + cost c e g .neutral u ≤ cost c e g .neutral (.del a :: t) := by
   rcases first_lower h with ⟨xs,b,r,rfl⟩ | ⟨xs,r,rfl⟩
   · let v := xs ++ [b]
     refine ⟨v.map Col.del ++ r, ?_, ?_, ?_⟩
     · simp [rows_del, v, top]
     · simpa [rows_del, bottom] using (List.cons.inj (by simpa [rows_del, bottom] using h : a :: bottom r = a :: y)).2
-    · have hd := del_start c e g v r
+    · have hb := hdiag b
+      have hd := del_start c e g v r
       have ht := from_del c e g r
       simp only [v, length_append, length_cons, length_nil, Nat.zero_add, Nat.succ_mul,
         Nat.add_mul, Nat.one_mul] at hd
@@ -120,30 +122,38 @@ private theorem swap_cost (c : α → α → Nat) (e g : Nat) (s : State) (t : L
 
 /-- Delete a common first letter from an arbitrary competing path, obtaining
 a path of the two tails with no greater cost from a neutral state. -/
-theorem peel (c : α → α → Nat) (e g : Nat) {a : α} {x y : List α}
-    (t : List (Col α)) (hx : top t = a :: x) (hy : bottom t = a :: y) :
-    ∃ u, top u = x ∧ bottom u = y ∧ cost c e g .neutral u ≤ cost c e g .neutral t := by
+theorem peel_with_credit (c : α → α → Nat) (e g : Nat) {a : α} {x y : List α}
+    (t : List (Col α)) (hx : top t = a :: x) (hy : bottom t = a :: y)
+    (credit : Nat) (hgap : credit ≤ 2*e)
+    (hleft : ∀ b, credit ≤ c b a) (hright : ∀ b, credit ≤ c a b) :
+    ∃ u, top u = x ∧ bottom u = y ∧ credit + cost c e g .neutral u ≤ cost c e g .neutral t := by
   cases t with
   | nil => simp [top] at hx
   | cons p t =>
     cases p with
     | diag b d =>
       simp [top] at hx; simp [bottom] at hy
-      exact ⟨t,hx.2,hy.2,by simp [cost]⟩
+      exact ⟨t,hx.2,hy.2,by simpa only [cost, hx.1, hy.1] using Nat.add_le_add_right (hleft a) _⟩
     | del b =>
       simp [top] at hx
-      simpa [hx.1,hx.2] using peel_del c e g (t := t) hy
+      simpa [hx.1,hx.2] using peel_del c e g (t := t) hy credit hgap hleft
     | ins b =>
       simp [bottom] at hy
       obtain ⟨heq, htail⟩ := hy
       subst b
       have h : bottom (t.map swap) = a :: x := (swap_rows t).2.trans hx
-      obtain ⟨v,ht,hb,hc⟩ := peel_del (fun b a => c a b) e g h
+      obtain ⟨v,ht,hb,hc⟩ := peel_del (fun b a => c a b) e g h credit hgap hright
       refine ⟨v.map swap,(swap_rows v).1.trans hb,(swap_rows v).2.trans (ht.trans ((swap_rows t).1.trans htail)),?_⟩
       have h1 := swap_cost (fun b a => c a b) e g .neutral v
       have h2 := swap_cost c e g .neutral (.ins a :: t)
       simp only [flip, List.map_cons, swap] at h1 h2
       rw [h1, ← h2]; exact hc
+
+theorem peel (c : α → α → Nat) (e g : Nat) {a : α} {x y : List α}
+    (t : List (Col α)) (hx : top t = a :: x) (hy : bottom t = a :: y) :
+    ∃ u, top u = x ∧ bottom u = y ∧ cost c e g .neutral u ≤ cost c e g .neutral t := by
+  simpa using peel_with_credit c e g t hx hy 0 (Nat.zero_le _) (fun _ => Nat.zero_le _)
+    (fun _ => Nat.zero_le _)
 
 /-- The lower bound for every alignment after adding an arbitrary common prefix. -/
 theorem peel_prefix (c : α → α → Nat) (e g : Nat) (p x y : List α)
