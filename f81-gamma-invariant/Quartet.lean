@@ -255,3 +255,141 @@ theorem readings_injective (r s : Rates) (g k : Geometry) (h : readings r g = re
   · cases g; cases k; congr <;> dsimp at * <;> linarith
 
 end F81
+
+namespace F81
+
+/-- Tangent to length recovered by a perturbation of the rate parameters.
+The coefficients absorb the two nonzero factors from implicit differentiation. -/
+noncomputable def lengthTangent (α h k x : ℝ) :=
+  h * ((1+x)^(α+1) - (1+x)) + k * ((1+x)*Real.log (1+x))
+
+private noncomputable def tangentSpeed (α h k x : ℝ) :=
+  h*((α+1)*(1+x)^α - 1) + k*(Real.log (1+x)+1)
+
+private theorem tangent_deriv (α h k : ℝ) :
+    DerivOnRay (lengthTangent α h k) (tangentSpeed α h k) := by
+  intro x hx
+  have hu : 0 < 1+x := by linarith
+  have u : HasDerivAt (fun y : ℝ => 1+y) 1 x := (hasDerivAt_id x).const_add 1
+  have hh := ((((u.rpow_const (p := α+1) (Or.inl hu.ne')).sub u).const_mul h).add
+    ((u.mul (u.log hu.ne')).const_mul k))
+  convert hh using 1
+  simp only [tangentSpeed, add_sub_cancel_right, one_mul]
+  field_simp [hu.ne']
+
+private noncomputable def tangentBend (α h k x : ℝ) :=
+  (h*α*(α+1)*(1+x)^α + k)/(1+x)
+
+private theorem speed_deriv (α h k : ℝ) :
+    DerivOnRay (tangentSpeed α h k) (tangentBend α h k) := by
+  intro x hx
+  have hu : 0 < 1+x := by linarith
+  have u : HasDerivAt (fun y : ℝ => 1+y) 1 x := (hasDerivAt_id x).const_add 1
+  have hh := (((((u.rpow_const (p := α) (Or.inl hu.ne')).const_mul (α+1)).sub_const 1).const_mul h).add
+    (((u.log hu.ne').add_const 1).const_mul k))
+  convert hh using 1
+  simp only [tangentBend, one_mul, Real.rpow_sub_one hu.ne' α]
+  field_simp [hu.ne']; ring
+
+private theorem signed_tangent {α h k a A c C e : ℝ} (hα : 0 < α)
+    (hsign : 0 < h ∨ (h = 0 ∧ 0 < k)) (ha : 0 < a) (hA : a < A)
+    (hc : 0 < c) (hC : c < C) (he : 0 ≤ e)
+    (base : lengthTangent α h k (A+C) + lengthTangent α h k 0 =
+      lengthTangent α h k A + lengthTangent α h k C) :
+    lengthTangent α h k (e+A+C) + lengthTangent α h k (e+a+c) >
+      lengthTangent α h k (e+A+c) + lengthTangent α h k (e+a+C) := by
+  apply rectangles (tangent_deriv α h k) _ ha hA hc hC he base
+  apply valley_of_up (speed_deriv α h k)
+  intro x y hx hxy hb
+  have ux : 0 < 1+x := by linarith
+  have uy : 0 < 1+y := by linarith
+  unfold tangentBend at *
+  apply div_pos _ uy
+  rcases hsign with hh | ⟨rfl,hk⟩
+  · have hb' := (le_div_iff₀ ux).mp hb
+    have H := Real.rpow_lt_rpow ux.le (show 1+x < 1+y by linarith) hα
+    have := mul_lt_mul_of_pos_left H (show 0 < h*α*(α+1) by positivity)
+    linarith
+  · simpa using hk
+
+/-- The two linearized quartet rectangle equations have trivial kernel at
+all admissible parameters, including p = 0 and stars. -/
+theorem tangent_rigidity {α h k a A c C e : ℝ} (hα : 0 < α) (ha : 0 < a) (hA : a < A)
+    (hc : 0 < c) (hC : c < C) (he : 0 ≤ e)
+    (base : lengthTangent α h k (A+C) + lengthTangent α h k 0 =
+      lengthTangent α h k A + lengthTangent α h k C)
+    (top : lengthTangent α h k (e+A+C) + lengthTangent α h k (e+a+c) =
+      lengthTangent α h k (e+A+c) + lengthTangent α h k (e+a+C)) : h = 0 ∧ k = 0 := by
+  by_contra! hn
+  have sign : (0 < h ∨ h = 0 ∧ 0 < k) ∨ (0 < -h ∨ -h = 0 ∧ 0 < -k) := by
+    rcases lt_trichotomy h 0 with hh | rfl | hh
+    · exact Or.inr (Or.inl (by linarith))
+    · rcases lt_or_gt_of_ne (hn rfl) with hk | hk
+      · exact Or.inr (Or.inr ⟨by simp, by linarith⟩)
+      · exact Or.inl (Or.inr ⟨rfl,hk⟩)
+    · exact Or.inl (Or.inl hh)
+  rcases sign with hpos | hneg
+  · linarith [signed_tangent hα hpos ha hA hc hC he base]
+  · have neg (x : ℝ) : lengthTangent α (-h) (-k) x = -lengthTangent α h k x := by
+      unfold lengthTangent; ring
+    have hb : lengthTangent α (-h) (-k) (A+C) + lengthTangent α (-h) (-k) 0 =
+        lengthTangent α (-h) (-k) A + lengthTangent α (-h) (-k) C := by simp only [neg]; linarith
+    have ht := signed_tangent hα hneg ha hA hc hC he hb
+    simp only [neg] at ht; linarith
+
+/-- Zero variation of the five independent spans forces all edge velocities to vanish. -/
+theorem edge_tangent_rigidity {a b c d e : ℝ} (hl : a+b=0) (hr : c+d=0)
+    (hx : e+a+c=0) (h₁ : e+(a+b)+c=0) (h₂ : e+a+(c+d)=0) :
+    a=0 ∧ b=0 ∧ c=0 ∧ d=0 ∧ e=0 := by
+  exact ⟨by linarith, by linarith, by linarith, by linarith, by linarith⟩
+end F81
+
+namespace F81
+
+private theorem velocity_from_row {p α x P H v : ℝ} (hp : p < 1) (ha : 0 < α) (hx : 0 ≤ x)
+    (row : (1-(1+x)^(-α))*P - (1-p)*(1+x)^(-α)*Real.log (1+x)*H -
+      (1-p)*α*(1+x)^(-α)/(1+x)*v = 0) :
+    v = lengthTangent α (P/(α*(1-p))) (-H/α) x := by
+  have hu : 0 < 1+x := by linarith
+  have hw := (Real.rpow_pos_of_pos hu α).ne'
+  have hp' := (sub_pos.mpr hp).ne'
+  rw [Real.rpow_neg hu.le] at row
+  unfold lengthTangent
+  rw [Real.rpow_add_one hu.ne']
+  field_simp [hw, hu.ne', hp', ha.ne'] at row
+  have hrow : (((1+x)^α-1)*P-(1-p)*Real.log (1+x)*H)*(1+x) - (1-p)*α*v = 0 := by
+    apply mul_left_cancel₀ hw
+    linear_combination row
+  field_simp [hp', ha.ne']
+  linear_combination -α*hrow
+
+/-- The explicit 7 by 7 sensitivity matrix of the observable map has trivial
+kernel. Each row uses the corresponding linear variation of its span. -/
+theorem jacobian_kernel {p α : ℝ} (hp : p < 1) (hα : 0 < α) (g : Geometry)
+    (P H a b c d e : ℝ)
+    (rows : ∀ i : Reading, let x := span g i
+      let v := match i with
+        | .empty => 0 | .left => a+b | .right => c+d | .both => (a+b)+(c+d)
+        | .cross => e+a+c | .leftTriple => e+(a+b)+c | .rightTriple => e+a+(c+d)
+        | .allFour => e+(a+b)+(c+d)
+      (1-(1+x)^(-α))*P - (1-p)*(1+x)^(-α)*Real.log (1+x)*H -
+        (1-p)*α*(1+x)^(-α)/(1+x)*v = 0) :
+    P=0 ∧ H=0 ∧ a=0 ∧ b=0 ∧ c=0 ∧ d=0 ∧ e=0 := by
+  let h := P/(α*(1-p)); let k := -H/α
+  have eqn (i : Reading) := velocity_from_row hp hα (span_nn g i) (rows i)
+  have z := eqn .empty; have left := eqn .left; have right := eqn .right
+  have both := eqn .both; have cross := eqn .cross; have tr₁ := eqn .leftTriple
+  have tr₂ := eqn .rightTriple; have four := eqn .allFour
+  simp only [span] at z left right both cross tr₁ tr₂ four
+  obtain ⟨h0,k0⟩ := tangent_rigidity (h := h) (k := k) hα g.a_pos
+    (show g.a < g.a+g.b by linarith [g.b_pos]) g.c_pos
+    (show g.c < g.c+g.d by linarith [g.d_pos]) g.e_nonneg
+    (by dsimp [h,k]; linarith) (by dsimp [h,k]; linarith)
+  have hp' := (sub_pos.mpr hp).ne'
+  dsimp [h] at h0; dsimp [k] at k0
+  field_simp [hα.ne', hp'] at h0 k0
+  have HP : P = 0 := by linarith
+  have HH : H = 0 := by linarith
+  simp [lengthTangent, HP, HH] at left right cross tr₁ tr₂
+  exact ⟨HP,HH,edge_tangent_rigidity left right cross tr₁ tr₂⟩
+end F81

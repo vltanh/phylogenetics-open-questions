@@ -242,3 +242,31 @@ theorem siteLaw_injective (colors : Leaf ↪ S) (π ρ : S → ℝ) (hp : ∀ z,
   exact ⟨rfl, from_moments r k g h s t hs ht hm⟩
 end Colors
 end F81
+
+namespace F81
+open Finset
+
+/-- Multilinear moment of a conditional coloring of partition j. The four fixed
+leaf functions are f,f,g,g, in this order. -/
+noncomputable def blockContrast {S : Type*} [Fintype S] (π f g : S → ℝ) (j : Part) :=
+  ∏ k : Leaf, if rep j k = k then
+    ∑ z : S, π z * ∏ l : Leaf, if rep j l = k then (if l < 2 then f z else g z) else 1
+    else 1
+
+/-- Centered, disjoint-support contrasts isolate an exact two-pair partition. -/
+theorem contrast_dual {S : Type*} [Fintype S] (π f g : S → ℝ)
+    (hf : ∑ z, π z * f z = 0) (hg : ∑ z, π z * g z = 0)
+    (hd : ∀ z, f z * g z = 0) (j : Part) : blockContrast π f g j =
+    if j = 9 then (∑ z, π z * (f z * f z)) * (∑ z, π z * (g z * g z)) else 0 := by
+  have h0 (z) : f z * (g z * g z) = 0 := by rw [← mul_assoc, hd, zero_mul]
+  have h1 (z) : f z * (f z * (g z * g z)) = 0 := by rw [h0, mul_zero]
+  fin_cases j <;> simp [blockContrast, Fin.prod_univ_four, rep, hf, hg, hd, h0, h1, mul_assoc]
+
+/-- A certified strict sign, with the pairing and all-four probabilities enclosed, determines the split. -/
+theorem split_of_separated_moments (r : Rates) (g : Geometry) (trueSplit proposed : Split)
+    {lo hi : ℝ} (hl : lo ≤ moments r g trueSplit (displayedPart proposed))
+    (hu : moments r g trueSplit 14 ≤ hi) (gap : hi < lo) : trueSplit = proposed := by
+  by_contra hn
+  simp only [moments, span_other g hn, span_all] at hl hu
+  linarith
+end F81
