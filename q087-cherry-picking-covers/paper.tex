@@ -1,0 +1,139 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\title{Covering induced phylogenies by shortest cherry-picking sequences}
+\author{Research note for catalogue question Q087}
+\date{November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A shortest cherry-picking sequence reduces a rooted phylogeny to one taxon. Whether it also reduces a restriction depends on which cherry partners survive taxon sampling. We give a polynomial test for one sequence to reduce any prescribed family of restrictions, allowing arbitrary polytomies in the reference tree. Every eligible first deletion can be chosen without backtracking. Partitioning the requested restrictions into feasible classes then computes their exact ordinary covering number. For the family of all nontrivial restrictions of an $n$-leaf tree we prove a uniform lower bound of $(9-\sqrt{33})n/6-1$ sequences. Two independent exhaustive computations show that the eight-leaf star requires six sequences, extending the known range $4\le n\le7$. The equality for stars of every order $n\ge9$ remains open.
+\end{abstract}
+
+\section{Introduction}
+A cherry reduction deletes one of two leaves with a common parent and suppresses the resulting unary vertex when necessary. A sequence legal on the full phylogeny can encounter a missing partner on a taxon-restricted phylogeny. As a result a reduction strategy that succeeds on one sample may leave several taxa on another. The ordinary covering number counts how many shortest sequences of the full tree are needed to reduce every induced subtree. The question is particularly natural at a polytomy, where several distinct choices of partner are legal and a single choice can serve many sampled leaf sets.
+
+Cherry-picking has been used to characterize temporal hybridization across collections of phylogenies \cite{humphries} and to decide containment for classes of phylogenetic networks \cite{janssen}. The combinatorics of possible reduction orders have also been studied independently. Coronado, Pons and Riera relate the counting problem for tree-child networks to linear extensions \cite{coronado}. Covering asks which induced subtrees each sequence can serve. Many different reduction orders can have the same coverage.
+
+Dee studied both enumeration and covering, including caterpillars and double caterpillars \cite{dee}. Kollmann, Murakami and Suzuki \cite{kms} gave a linear-time recursion for the ordinary covering number of binary phylogenies and for the survival covering number of arbitrary phylogenies. The survival condition prescribes which leaf must remain in the reduced subtree. In ordinary covering different restrictions may end at different leaves. Their Theorem~6.3 also permits a single sequence of length $\bin n2$ when the shortest-length condition is lifted. Here the sequences have exactly $n-1$ operations. For the star, their Theorem~5.1 replaces each sequence with a labelled spanning tree, and asks for every taxon subset to be connected in at least one tree. Their Theorem~5.3 bounds the increase from one order to the next by one. They obtained $c_\star(n)=n-2$ for $4\le n\le7$ and asked what happens at larger orders.
+
+Our first result supplies an exact algorithm for ordinary covering on multifurcating trees. It distinguishes the choice of the sequence for a single class of restrictions, which takes polynomial time, from assigning the restrictions to classes. On a star, recognition of one class is the classical tree-convexity problem. The dual hypergraph has a join tree precisely when the requested sets have a common supporting tree \cite{beeri}. Its acyclicity can be tested in linear time \cite{tarjan}. For a fixed nonstar phylogeny the choices must also respect clade boundaries at each deletion. Our exchange argument incorporates these constraints. The second result uses the local obligations of pairs and triples to give a lower bound for every reference phylogeny. At eight leaves the remaining gap can be closed by finite obstruction searches. No polynomial-time bound in the number of taxa follows for the full ordinary covering number.
+
+\section{Recognition on a partially resolved reference tree}
+Take a nonempty leaf set $X$ and represent the reference phylogeny by its laminar family $\HH$ of descendant sets. Restricting to a nonempty live set $D\subseteq X$ takes the distinct nonempty traces $C\cap D$. The root and singletons can be inserted explicitly. Distinct live leaves $x,y$ have a common parent precisely when
+\begin{equation}\label{eq:cherry}
+  x\in C\ \Longleftrightarrow\ y\in C\qquad
+  (C\in\HH,\ |C\cap D|\ge2).
+\end{equation}
+Indeed, their parents are the minimal nonsingleton clades containing them. In a laminar family all clades containing any one leaf form a chain. Equality of the two families of nonsingleton ancestors is equivalent to equality of their minimal elements.
+
+Let $s$ be a shortest valid sequence on $D$. On a restriction to $A\subseteq D$ apply each ordered pair as a cherry reduction if legal and otherwise skip it. Write $e_s(A)$ for the number of pairs in $s$ with both endpoints in $A$. Kollmann, Murakami and Suzuki's Lemma~3.3 gives the following test for nonempty $A$:
+\[
+       s\text{ reduces }A\text{ to a singleton}\quad\Longleftrightarrow\quad
+       e_s(A)=|A|-1.
+\]
+The unordered pairs form a tree on $D$. Starting with the final survivor, reverse the sequence and attach each restored taxon by its pair. Thus $e_s(A)\le |A|-1$. Alternatively, equality forces the first operation, when its deleted taxon lies in a nonsingleton target, to have its partner in that target. Both operations are then legal by \eqref{eq:cherry}, and induction gives the test. This argument applies to shortest sequences on a phylogeny of any arity.
+
+Fix a finite family $\PP$ of requested leaf sets. On $D$ discard all row constraints with at most one surviving member. Write $x\to y$ when $x,y$ are distinct and live, satisfy \eqref{eq:cherry}, and also satisfy
+\begin{equation}\label{eq:safe}
+  x\in A\ \Longrightarrow\ y\in A\qquad(A\in\PP,\ |A\cap D|\ge2).
+\end{equation}
+We call such a pair eligible. A suffix is required to reduce the traces on its current live set. If a valid sequence starts by deleting $x$ toward $y$, it reduces every requested trace if and only if \eqref{eq:safe} holds and the suffix reduces every trace on $D\setminus\{x\}$. This follows by subtracting the contribution of $(x,y)$ in the test for $e_s(A\cap D)$. If $x$ belongs to a nonsingleton trace but $y$ does not, the suffix has access to at most $|A\cap D|-1$ of its taxa and can supply at most $|A\cap D|-2$ edges.
+
+\begin{theorem}[Greedy recognition]\label{thm:greedy}
+For a nonempty live set $D$, a shortest sequence jointly reducing the nonsingleton traces of $\PP$ exists if and only if the following procedure ends at a singleton. Repeatedly select any eligible pair $x\to y$, record it, and delete $x$. Terminate unsuccessfully if no pair is eligible while at least two leaves remain.
+\end{theorem}
+\begin{proof}
+A sequence of eligible steps ending at a singleton works by the suffix criterion. Conversely, suppose some successful sequence starts with $u\to v$, and choose an arbitrary eligible $x\to y$. We prove by induction on the length of the successful sequence that $x$ can be deleted first. If $u=x$ the remaining live set is already the desired one. If $u=y$ and $v=x$, the two taxa have identical incidence in every currently nonsingleton clade and request. Exchanging them in the successful suffix therefore gives a successful suffix after removing $x$. Rows of size at most one can only shrink and impose no conditions at later stages.
+
+In the other cases, after removing $u$, $x$ can still point to $y$ unless $y=u$, in which case it can point to $v$. The incidence equalities and inclusions compose, and restriction only removes row constraints. Similarly $u$ can be removed after $x$, pointing to $v$ unless $v=x$, in which case it points to $y$. The excluded opposite case ensures that the assigned partners are distinct from their victims. By induction the successful suffix after deleting $u$ admits the indicated deletion of $x$. Its remainder works on the same set $D\setminus\{x,u\}$ whichever of the two is removed first. This gives a successful continuation after the arbitrary choice.
+\end{proof}
+
+With $h$ clade rows and $r$ requested rows in an incidence matrix, maintain their live cardinalities. Testing one pair costs $O(h+r+1)$, and a deletion updates the counts in the same time. Examining all ordered pairs at each of fewer than $n$ stages costs $O(n^3(h+r+1))$ operations. The trace rows need only $O(n(h+r+1))$ memory. As an example, two requests $\{a,b\},\{b,c\}$ on a three-leaf star can be reduced by deleting $a$ and $c$ toward $b$. Adding $\{a,c\}$ leaves no eligible pair. If $\{a,b\}$ is a proper clade of the reference tree, the sequence must also obey its common-parent condition.
+
+\begin{theorem}[Ordinary covering]\label{thm:min}
+For a nonempty reference phylogeny, a budget of $k$ shortest sequences covers $\PP$ exactly when $\PP$ can be partitioned into at most $k$ classes accepted by Theorem~\ref{thm:greedy}. The least accepted budget exists in $[0,r]$ and is the ordinary covering number for these requests.
+\end{theorem}
+\begin{proof}
+Assign each request to one sequence reducing it. Conversely take the list containing one witness sequence per class. Each singleton class can be served. At each stage there is a cherry in a deepest nonsingleton clade. Orient it toward a member of the request whenever exactly one of the leaves belongs to that request. Then \eqref{eq:safe} holds and induction completes the sequence.
+\end{proof}
+Specifically, let $G(Q)$ denote greedy acceptance. Set $B_0(P)=[P=\varnothing]$ and
+\[
+ B_{k+1}(P)=\bigvee_{Q\subseteq P}\bigl(G(Q)\land B_k(P\setminus Q)\bigr).
+\]
+Taking the least true budget gives the exact minimum. Equivalently, tabulate optimum values by subset, using $f(\varnothing)=0$ and minimizing $1+f(P\setminus Q)$ over accepted $Q$ containing a fixed element of nonempty $P$. Precomputing the $2^r$ recognition answers and inspecting at most $3^r$ pairs $(P,Q)$ costs $O(2^r n^3(h+r+1)+3^r\operatorname{poly}(r))$ operations. For the complete problem $r=2^n-n-1$; this algorithm is primarily relevant when the requested family is supplied explicitly.
+
+\section{A uniform bound from small restrictions}
+\begin{theorem}\label{thm:bound}
+Let $k$ shortest sequences of an $n$-leaf reference phylogeny cover every restriction of size at least two, where $n\ge3$. When $k\le n-1$,
+\begin{equation}\label{eq:quad}
+ n(n-1)\le3\{k(n-k)+(2k-n)(n-1)\}.
+\end{equation}
+For any budget $k$ admitting a cover, $(9-\sqrt{33})n\le 6k+6$.
+\end{theorem}
+\begin{proof}
+Let $d_{iv}$ be the degree of taxon $v$ in the tree of pairs of sequence $i$. Every pair must be an edge in some tree, so $\sum_i d_{iv}\ge n-1$. Every covered triple has a central taxon adjacent to the other two. Therefore
+\[
+ \bin n3\le \sum_{i,v}\bin{d_{iv}}2.
+\]
+Set $a_{iv}=d_{iv}-1$, $U=n-2$ and $L=n-k-1$. Every row sums to $U$, every entry lies in $[0,U]$, and each column sum $s_v$ is at least $L$. For $k\le n-1$, the truncated entries of a column satisfy $\sum_i\min(a_{iv},L)\ge L$. If any entry exceeds $L$, it suffices on its own, and otherwise the sum equals $s_v$. Consequently
+\[
+ \sum_i a_{iv}^2\le Ls_v+U\sum_i(a_{iv}-L)_+\le Ls_v+U(s_v-L).
+\]
+This uses $a^2\le La+U(a-L)_+$ for $0\le a\le U$. Now $2\bin{d_{iv}}2=a_{iv}^2+a_{iv}$. Sum the column estimate and substitute $\sum_v s_v=kU$, obtaining
+\[
+ 2\bin n3\le LkU+U(kU-nL)+kU.
+\]
+Cancel $U=n-2$ and rearrange to obtain \eqref{eq:quad}. Completing the square gives $(9n-6-6k)^2\le33n^2$ for $n\ge3$. Indeed the stronger upper bound from \eqref{eq:quad} is $33n^2-60n+36$. Taking square roots gives the stated inequality. A list shorter than the budget only strengthens its conclusion. If $k\ge n$, the linear inequality holds immediately.
+\end{proof}
+Counting pairs alone gives $k(n-1)\ge\bin n2$. Theorem~\ref{thm:bound} raises the uniform asymptotic coefficient from $1/2$ to $(9-\sqrt{33})/6\approx 0.54257$. The distinction is that each taxon must separately have enough incident edges across the family. Those obligations limit the degree concentration available to cover triples.
+
+\section{The eight-leaf star}
+\begin{theorem}[Computer-assisted]\label{thm:eight}
+The eight-leaf star has ordinary covering number six.
+\end{theorem}
+The star permits any pair of distinct live taxa. Conversely, orient any labelled tree toward one vertex and delete its leaves successively toward their parents. By the within-set edge test, a set $A$ is reduced precisely when the induced subgraph is connected \cite[Theorem~5.1]{kms}. In what follows the eight labels are vertices of the supporting trees, including their internal vertices.
+
+For the upper bound begin with paths $0,1,2,3$ and $2,0,3,1$, which cover all subsets of the first four labels. Attach each of $4,5,6,7$ to $0$ in both paths. Add the four stars centred at these additional labels. A subset containing at least one additional label is connected in the corresponding star. These six trees give legal shortest sequences, as recorded in the finite Lean check.
+
+Suppose five trees suffice. A smaller family can be padded to five, since repeats do not change coverage. If a vertex of one tree has degree at least five, remove the vertex from all five trees. Its own tree retains at most two edges. Each of the other four resulting forests can be extended to a tree on the seven remaining labels; edges added in this process preserve every previously connected restriction. We require the following finite obstruction.
+\begin{lemma}[Seven labels]\label{lem:seven}
+Four spanning trees and a forest of at most two edges on seven vertices cannot jointly connect every nonsingleton subset.
+\end{lemma}
+\begin{proof}[Exhaustive proof]
+A seven-vertex tree has a unique centroid: deleting it leaves components of size at most three. Existence follows by moving toward any component of size at least four until there is none; after a move, the component behind it has at most three vertices and a further move strictly decreases the largest forward component. If $z$ is a centroid, each component of its deletion has at most three vertices. Deleting a vertex in such a component leaves the other four or more vertices together, so that vertex cannot be a centroid. Equivalently, the centroid is the common vertex of all connected four-sets. Every such set must contain it, and deleting any other vertex leaves a component with at least four vertices from which a connected four-set can be selected.
+
+The supplementary forest covers no four-set. The centroids of the four trees must therefore be distinct, for otherwise a four-set avoiding all four centroid choices exists. Relabel the centroids $0,1,2,3$. Only tree $i$ can cover $\{i,4,5,6\}$. Among the $7^5$ labelled trees exactly 784 choices meet these conditions for each $i$. Filter pairs of choices $i,j$ by requiring all subsets of sizes four through six containing precisely these two centroids to be covered by one of the pair. Up to relabelling the other centroids and the noncentroids, there are 38 choices of the first tree. The exhaustive enumeration finds 27,461,674 pair-compatible quadruples following this first-tree reduction, of which 6,386,365 cover every subset of size four through six. The seven-set is connected in every tree.
+
+For each remaining quadruple list its missing pairs and triples. A forest with at most two edges can supply at most two missing pairs and one missing triple. If one triple is missing, both forest edges must be among its labels, so every missing pair must lie in that triple. These conditions are sufficient too, by taking any required edges and completing a two-edge path in the triple if necessary. No quadruple passes this test. The companion C++ checker enumerates the choices by Prüfer words. An independent integer model permits four sets of at most six edges subject to $|E_i(S)|\le |S|-1$ for every proper nonempty set, which enforces acyclicity without completing these forests. For every set not served by the fixed forest it requires equality in some tree. Both possible two-edge forests, a path and a matching, yield infeasible models. Every smaller forest extends to one of these.
+\end{proof}
+
+It remains to exclude five trees of maximum degree four. A tree on eight vertices has six units of degree above one. With no vertex of degree greater than four, $\sum_v\bin{d_v}{2}$ is at most 12. Equality occurs only for degree excesses $3,3$ and hence for a double-star with two adjacent degree-four centres. Every other partition of six into parts of size at most three has at most ten wedges; among these the partition $3,2,1$ gives ten. There are 56 triples. Two double-stars and three other trees supply at most $24+30=54$, so at least three double-stars are necessary. Four distinct trees can supply at most 48 triples, ruling out repetitions. Each candidate must cover at least eight triples.
+
+Fix the first double-star up to isomorphism. Of the $8^6$ labelled trees, 134,960 have maximum degree at most four and cover at least eight triples, including 560 double-stars. Two further trees cover at most 24 triples, so the union of the first three must cover at least 32. The first tree has 72 automorphisms, which permute its two groups of three leaves and can exchange its centres. Up to these relabellings and exchanging the second and third trees, there are 317 eligible double-star triples. Among all extensions by a fourth candidate tree, 8,993 leave at most twelve triples uncovered. In every case, none of the candidate trees can cover the remaining pairs and triples simultaneously. This completes the proof of Theorem~\ref{thm:eight}. A second enumeration constructs trees by testing all seven-edge subsets of $K_8$ for acyclicity and intersects precomputed supports of each missing pair and triple to test possible fifth trees.
+
+Deleting clade constraints preserves every valid sequence on the full tree, and its induced edge counts are unchanged. The edge-count criterion thus preserves each successful restriction. More generally, refining a reference tree can only increase its minimum covering number for any fixed request family. The eight-leaf star consequently attains the smallest ordinary covering number over all eight-leaf phylogenies. In Lean this argument is \texttt{minimum\_coarser}.
+
+\section{Verification and scope}
+The Lean~4 development uses finite clade families on natural-number taxon labels. The mathematical results tolerate an arbitrary relabelling. Theorems \ref{thm:greedy}, \ref{thm:min} and \ref{thm:bound} are proved for actual valid sequences and actual restricted runs. The correspondence with common parents is \texttt{cherry\_iff\_common\_parent}. The exchange step is \texttt{can\_delete} and the decision equivalence is \texttt{greedy\_iff}. The budget recurrence is \texttt{greedy\_cover} and \texttt{minimum\_cover\_spec} identifies its least budget. The inequalities are \texttt{complete\_quadratic} and \texttt{cover\_linear}. The resource bounds above concern an incidence-matrix implementation with cached row sizes and tabulated subproblems. No timing or complexity conclusion is extracted from Lean's finite-set representation.
+
+Theorem~\ref{thm:eight} combines a Lean kernel check of all six sequences against all eight-label subsets with the two independent finite obstruction computations. The theorem \texttt{star\_eight\_exact} proves the exact equality under two explicit finite obstruction hypotheses. It extracts genuine two-element edges from valid sequences, proves the induced edge counts and forest rank inequalities, splits on the maximum degree and restricts all five graphs to seven labels when required. The low-degree hypothesis concerns only pairs and triples. The seven-label hypothesis permits four arbitrary forests and a fifth forest with at most two edges. Its relabelling-invariant form covers any of the eight possible deleted labels. The two obstruction hypotheses are established by the external searches described above. The Boolean specifications are identified with these hypotheses in \texttt{FiniteTables.lean}. Their full brute-force evaluation would enumerate five unrestricted edge sets. The unconditional Lean theorem \texttt{star\_eight\_sandwich} proves that the minimum is five or six. A third checker generates shortest sequences directly on suppressed rooted trees, independently testing recognition and partitioning. The full question $c_\star(n)=n-2$ for all $n\ge9$ and a structural formula for general multifurcations remain open.
+
+\begin{thebibliography}{10}
+\bibitem{beeri} C. Beeri, R. Fagin, D. Maier and M. Yannakakis.
+On the desirability of acyclic database schemes. \emph{J. ACM} 30 (1983), 479--513. \href{https://doi.org/10.1145/2402.322389}{doi:10.1145/2402.322389}.
+\bibitem{coronado} T. M. Coronado, J. C. Pons and G. Riera. Counting cherry reduction sequences in phylogenetic tree-child networks is counting linear extensions. \emph{Bull. Math. Biol.} 86 (2024), 146. \href{https://doi.org/10.1007/s11538-024-01374-1}{doi:10.1007/s11538-024-01374-1}.
+\bibitem{dee} M. A. Dee. \emph{Counting cherry-picking sequences in phylogenetic trees}. Bachelor's thesis, Delft University of Technology, 2024. \href{https://repository.tudelft.nl/record/uuid:9a14d534-5e26-4941-ad17-a80b90452629}{TU Delft repository}.
+\bibitem{humphries} P. J. Humphries, S. Linz and C. Semple. Cherry picking: a characterization of the temporal hybridization number for a set of phylogenies. \emph{Bull. Math. Biol.} 75 (2013), 1879--1890. \href{https://doi.org/10.1007/s11538-013-9874-x}{Publisher}.
+\bibitem{janssen} R. Janssen and Y. Murakami. On cherry-picking and network containment. \emph{Theoret. Comput. Sci.} 856 (2021), 121--150. \href{https://doi.org/10.1016/j.tcs.2020.12.031}{doi:10.1016/j.tcs.2020.12.031}.
+\bibitem{kms} B. Kollmann, Y. Murakami and T. Suzuki. How many cherry-picking sequences are needed to reduce all subtrees of a phylogenetic tree? (2026). \href{https://arxiv.org/abs/2608.19916}{arXiv:2608.19916}.
+\bibitem{tarjan} R. E. Tarjan and M. Yannakakis. Simple linear-time algorithms to test chordality of graphs, test acyclicity of hypergraphs, and selectively reduce acyclic hypergraphs. \emph{SIAM J. Comput.} 13 (1984), 566--579. \href{https://doi.org/10.1137/0213035}{doi:10.1137/0213035}.
+\end{thebibliography}
+\end{document}
