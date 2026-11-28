@@ -4,7 +4,19 @@ Herbst, Li and Steel asked how far an exponential discount on substitutions can 
 
 A positive uniform budget exists exactly when $m=\inf_{d\ge1}w_d/g^d>0$. Let $U$ be the minimum failure cost in the sense of an infimum over all finite histories, and let $E$ be the corresponding cost of excluding the true root state from the Fitch set. The sharp comparisons are $gm\le U\le2g^2m$ and $m\le E\le2gm$. On trees of bounded height, a depth-by-depth recurrence computes both exact thresholds in linear time and constant auxiliary space.
 
-[DepthDiscounts.lean](DepthDiscounts.lean) proves both equivalences on actual histories, the all-alphabet sufficiency bound, the two explicit Fibonacci witnesses, and the finite recurrence for complete trees. The manuscript proves the sharp four comparison factors and the reduction from bounded-height trees to complete trees. The imported critical geometric bounds and fixed-tree optimizer are in the [companion Fitch project](../q166-fitch-ancestral-reconstruction/).
+## Mathematical results and Lean proofs
+
+| Result | Declarations |
+|---|---|
+| The smallest geometric base for a positive uniqueness budget is $g$. | `geometric_threshold` in [LayerAttainment.lean](LayerAttainment.lean), for every $0\le q\le1$, uses the exact absolute-depth cost in the manuscript. |
+| Every schedule of finite nonnegative weights satisfies the four comparison inequalities. | `sharp_comparisons` in [SharpBounds.lean](SharpBounds.lean) works with the infima over literal binary histories. `uniform_budgets` proves both equivalences to a positive envelope. `positive_radius_iff` and `positive_membership_iff` in [DepthDiscounts.lean](DepthDiscounts.lean) characterize both uniform budgets. |
+| All four constants are attained with envelope one. | `geometric_attainment` proves both lower equalities. `upper_attainment` proves the uniqueness upper equality for a cheap second level and the exclusion upper equality for a cheap first level. |
+| All single-generation counts are sharp. | `single_layer_lower` covers every alphabet and any tree shape, and `witness_layers` and `witness_messages` certify the explicit matching binary histories. |
+| The bounded-height minima, their decreasing limits, and alphabet invariance hold for actual histories. | `horizon_exact`, `answer_antitone`, `horizon_limit` and `radius_alphabet` in [Horizons.lean](Horizons.lean). The padding construction preserves the Fitch message, root state and cost. |
+
+The recurrence uses two values per depth and takes $O(D)$ additions and comparisons for a horizon of $D$. This operation count is given in the paper. The imported critical geometric estimates and fixed-tree optimizer are in the [companion Fitch project](../q166-fitch-ancestral-reconstruction/).
+
+## Reproduction
 
 ~~~sh
 lake exe cache get

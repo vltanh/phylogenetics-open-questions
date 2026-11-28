@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -115,12 +115,20 @@ one the counts are \(1,2\). An unchanged subtree joined to an excluding
 one returns both labels, while an ambiguous and an excluding subtree
 return the wrong singleton. The pair of counts therefore advances from
 \((u,e)\) to \((e,u+e)\). Padding short branches preserves both the
-messages and the depths of the substitutions. These counts are also
-minimal among histories whose changes are confined to a single depth.
-In Theorem~\ref{finite} give all earlier edges price \(2^d+1\) and the
-last edges price one. An optimum of cost at most \(2^d\) then uses only
-the last edges. The displayed recurrence yields the same Fibonacci pair.
-Any branches continuing below the change layer are monochromatic.
+messages and the depths of the substitutions. These counts are also minimal over all tree shapes and alphabets when
+changes are confined to a single depth. Here is a direct proof that
+does not require a complete topology. At depth one any failure requires
+one change, and exclusion requires at least two changes: with only one
+changed edge the other root branch supports the true state, or, if the
+change is deeper, both root branches contain it. Suppose the minimum
+numbers at a given depth are bounded below by $u,e$ with $e\le 2u$.
+Move the change layer down one generation. The two child roots now have
+the true parent state. If the root loses uniqueness then some child
+excludes that state, or both child messages differ from its singleton.
+This costs at least $\min(e,2u)=e$. If the root excludes the state, at
+least one child excludes it and neither child can return its singleton;
+the cost is at least $e+u$. Induction gives the two Fibonacci lower
+bounds, and the binary witnesses attain them.
 
 \begin{theorem}\label{profile}
 Set \(m=\inf_{d\ge1} w_d/g^d\). For every sequence of finite nonnegative weights,
@@ -161,19 +169,54 @@ eliminate both guarantees. Conversely any schedule uniformly bounded below
 by a positive multiple of \(g^d\) protects every binary topology, even if
 its adjacent weight ratios oscillate.
 
-\section{Formal and numerical verification}
-The Lean declaration \texttt{positive\_radius\_iff} proves the classification
-on literal two-state histories. The declaration \texttt{positive\_membership\_iff} proves the corresponding all-depth classification for retaining the root state. The sufficiency theorem \texttt{protect}
-quantifies over arbitrary state types with decidable equality.
-\texttt{witness\_costs} computes both single-layer witness costs for every
-depth and schedule. \texttt{full\_radii} identifies the finite recurrence
-with the formal exact weighted Fitch optimizer. The sharp constants,
-height padding, single-layer optimality and examples in
-Theorem~\ref{profile} have manuscript proofs. A separate implementation
-enumerates literal child messages for binary, three-state and four-state
-characters; it checks zero, nonmonotone and rational costs, and an
-independent integer computation verifies the Fibonacci minima through
-depth 30.
+\section{Correspondence with the formal proof}
+The Lean representation gives each vertex of a finite rooted binary tree
+its realized character state. Its root message is the Fitch set computed
+from the leaves. The modules use nonnegative real edge weights.
+The value at depth zero is unused and may be set to zero; the infimum
+in $m$ ranges over positive depths only. The finite-horizon recurrence
+takes values in the extended nonnegative reals, allowing height zero
+to have no failing history. The unrestricted failure radii are real
+infima of nonempty sets of finite costs.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.23\linewidth}p{0.72\linewidth}@{}}\toprule
+Claim & Lean declarations and hypotheses\\\midrule
+Original geometric question &
+\texttt{geometric\_threshold} gives equivalence to $g\le q$ for every
+$0\le q\le1$, using the absolute depth cost on literal binary histories.
+It specializes the companion theorem \texttt{Fitch.Safety.sharp\_threshold}.\\[1ex]
+Finite horizons (Theorem~\ref{finite}) &
+\texttt{horizon\_exact} gives lower bounds for all histories on any alphabet
+with decidable equality of height at most $D$, and attains both finite values
+on binary histories of height exactly $D$. \texttt{pad\_message} and
+\texttt{pad\_cost} preserve messages and costs under completion.
+\texttt{answer\_antitone} and \texttt{horizon\_limit} prove decrease and
+convergence to the unrestricted infimum for each failure. The linear
+arithmetic-operation count follows by inspection of the two-scalar recurrence.\\[1ex]
+One-generation counts &
+\texttt{single\_layer\_lower} bounds the number of changed edges for every
+alphabet, positive change depth and tree shape. \texttt{witness\_layers}
+places all changes at that level in its explicit binary histories and
+proves the two Fibonacci counts. \texttt{witness\_messages} identifies
+their respective root messages.\\[1ex]
+Envelope (Theorem~\ref{profile}) &
+\texttt{sharp\_comparisons} proves the four inequalities for the actual
+binary infima over all finite histories and each nonnegative weight
+schedule. \texttt{radius\_alphabet} identifies these with the infima on any
+alphabet admitting an injection from the two states.
+\texttt{uniform\_budgets} identifies a positive envelope with each of the
+two uniform-budget criteria.\\[1ex]
+Sharpness (Theorem~\ref{profile}) &
+\texttt{geometric\_attainment} proves both lower constants are attained with
+$m=1$. \texttt{upper\_attainment} proves the two upper equalities and computes
+$m=1$ for each of the two schedules with a single cheap level.\\\bottomrule
+\end{tabular}
+\end{center}
+The independent checker optimizes over the full child Fitch sets for binary,
+three-state and four-state characters. It compares 1,089 finite schedules
+and alphabet choices, including zero, nonmonotone and rational costs, and
+checks the single-generation counts through depth 30.
 
 \begin{thebibliography}{99}
 \bibitem{fitch} W. M. Fitch. \href{https://doi.org/10.1093/sysbio/20.4.406}{Toward defining the course of evolution: minimum change for a specific tree topology}. \emph{Syst. Zool.} 20 (1971), 406--416.
