@@ -1,5 +1,6 @@
-"""Print and check representative Lean proof dependencies for the pre-catalogue projects."""
+"""Check the named proof dependencies of catalogue or pre-catalogue projects."""
 import argparse
+import csv
 from pathlib import Path
 import re
 import subprocess
@@ -138,8 +139,26 @@ COMPILED = {
 }
 
 
-def check_project(name):
-    modules, theorems = PROJECTS[name]
+def catalogue_projects():
+    tracker = ROOT / "formal-phylogenetics" / "solutions.tsv"
+    with tracker.open(newline="") as handle:
+        rows = csv.DictReader(handle, delimiter="\t")
+        result = {}
+        for row in rows:
+            if row["Dedicated project review"] == "Pending":
+                continue
+            name = row["Directory"]
+            modules = row["Lean imports"].split()
+            theorems = row["Representative Lean declarations"].split()
+            if not modules or not theorems:
+                raise ValueError(f"{row['Question ID']} has no recorded proof declarations")
+            if not (ROOT / name).is_dir() or (ROOT / name).is_symlink():
+                raise ValueError(f"{row['Question ID']} lacks a physical project directory")
+            result[name] = (modules, theorems)
+    return result
+
+
+def check_project(name, modules, theorems):
     commands = [f"import {module}" for module in modules]
     commands.extend(f"#print axioms {theorem}" for theorem in theorems)
     with TemporaryDirectory() as temp:
@@ -167,7 +186,12 @@ def check_project(name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("project", choices=sorted(PROJECTS), nargs="?")
+    parser.add_argument("--catalogue", action="store_true",
+                        help="check the proof declarations in every reviewed tracker row")
+    parser.add_argument("project", nargs="?", help="restrict the check to a project directory")
     args = parser.parse_args()
-    for project in ([args.project] if args.project else PROJECTS):
-        check_project(project)
+    projects = catalogue_projects() if args.catalogue else PROJECTS
+    if args.project and args.project not in projects:
+        parser.error(f"unknown project {args.project!r} in the selected index")
+    for name in ([args.project] if args.project else projects):
+        check_project(name, *projects[name])
