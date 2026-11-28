@@ -8,7 +8,7 @@ $$\left\lceil 2^k(1+j/p)\right\rceil.$$
 
 For a specified root set of size *s* containing *a*, evaluate the same formula at `max(0, h + 1 − s)`. The set is feasible if `s ≤ min(r, 2^h)`. With five states and 256 tips the exact singleton minimum is seven. The root call for an observed site depends on placement and on the other letters.
 
-Steel and Charleston proposed a doubling recurrence in 1995. Herbst and Fischer proved the corrected three-state case and stated an even-alphabet recurrence in 2017. The [even-alphabet follow-up](../fitch-minimum-support) proves that recurrence after a computable transient and corrects the preprint’s starting height. The paper derives the complete odd formula, proves that eventual exact doubling holds precisely when *p* is a power of two, and supplies the full initial block for even alphabets. [1995 paper](https://doi.org/10.1007/BF02460622) · [2017 paper](https://doi.org/10.1007/s11538-017-0354-6)
+Steel and Charleston proposed a doubling recurrence in 1995. Herbst and Fischer proved the corrected three-state case and stated an even-alphabet recurrence in 2017. The [even-alphabet follow-up](../q182-fitch-minimum-support) proves that recurrence after a computable transient and corrects the preprint’s starting height. The paper derives the complete odd formula, proves that eventual exact doubling holds precisely when *p* is a power of two, and supplies the full initial block for even alphabets. [1995 paper](https://doi.org/10.1007/BF02460622) · [2017 paper](https://doi.org/10.1007/s11538-017-0354-6)
 
 ## Use
 
@@ -55,4 +55,4 @@ pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 | Eventual doubling and even initial values | Analytical proofs in the paper. |
 | Arbitrary-shape tip optimization and observed-site sensitivity | Proofs in the paper and independent exact comparisons in `check.py`. |
 
-The repository's [Fitch accuracy and safety-radii project](../fitch-ancestral-reconstruction) studies stochastic ancestral accuracy and changes on edges. This project studies extremal tip support and tip-edit costs.
+The repository's [Fitch accuracy and safety-radii project](../q166-fitch-ancestral-reconstruction) studies stochastic ancestral accuracy and changes on edges. This project studies extremal tip support and tip-edit costs.

@@ -1,0 +1,9 @@
+# Formal phylogenetics question catalogue
+
+The workbook lists 266 theoretical questions and 35 experimental questions. The companion tracker follows the workbook question IDs, retains each source's status, and records which conclusions have a dedicated research project. [Source workbook](catalogue.xlsx) · [Question-by-question tracker](solutions.tsv)
+
+Research directories use a question ID and a short topic name, for example [Q008, minimum decisive quartets](../q008-minimum-decisive-quartets/) and [Q217, Fitch root-state support](../q217-fitch-support-budgets/). Each project's README links its manuscript, Lean sources and reproduction commands. The paper identifies the parts of the result proved in Lean, the arguments supplied in the text, and any independent computational evidence. Some source questions were answered in the literature before this catalogue was compiled. Their papers credit the published answer and describe the extension examined here.
+
+In the tracker, **Verified** means the project gives an answer to the indexed question in the scope recorded in the last column. **Partial** means a specific case, range, bound or model has been established and part of the question remains open. **Pending** means the row awaits a dedicated project review. The workbook also links related research, so a paper may contain results about a second ID before that ID receives a dedicated treatment.
+
+The retrospective review records the mathematical scope and verification of the 17 pre-catalogue projects. Earlier directory names are retained as checkout links. The independent exact-coverage model used in the discordance study is preserved as a supporting subproject. [Retrospective review](prior-project-review.md) · [Proof dependency checks](review_prior_proofs.py) · [Independent-coverage manuscript](../q175-discordance-and-collapse/independent-coverage/paper.pdf)

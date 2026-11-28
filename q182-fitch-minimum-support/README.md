@@ -9,7 +9,7 @@ How few tips can carry the only state that maximum parsimony allows at the root?
 | Every even alphabet of size $2p$ | The proposed recurrence $f(h)=f(h-p)+f(h-p-1)$ holds after a finite, computable transient. Checking $2p$ successive agreements proves every later equality. |
 | Every even alphabet of size at least ten | At height $2p+2$ the true value is five and the central sum is six. This is inside the range asserted by the 2017 preprint. |
 | Twenty and 64 states | The last failures occur at heights 45 and 158, respectively. The accompanying integer certificates establish the exact cutoffs. |
-| Every odd alphabet of size $2p-1$ | At height $kp+s$, $0\le s<p$, the minimum is $\lceil2^k(1+s/p)\rceil$. The [companion project](../fitch-extremal) also proves this result. |
+| Every odd alphabet of size $2p-1$ | At height $kp+s$, $0\le s<p$, the minimum is $\lceil2^k(1+s/p)\rceil$. The [companion project](../q181-fitch-extremal) also proves this result. |
 | Arbitrary rooted binary topologies | The worst singleton minimum grows as $\Theta_r(n^\alpha)$ with the same exponent as on complete trees. At three states an explicit 64-leaf tree needs nine copies and the complete tree needs eight. The additive gap grows without bound. |
 
 The companion manuscript already gives the odd formula and an arbitrary-tree placement algorithm. This manuscript supplies the corrected even-alphabet theorem and the topology bounds. Its weighted bound applies to nonnegative tip weights and is sharp in its leading constant for odd alphabets. The counts describe what some placement can achieve.

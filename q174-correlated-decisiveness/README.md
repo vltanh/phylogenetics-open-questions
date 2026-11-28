@@ -1,6 +1,6 @@
 # Sharp sampling laws for phylogenetic decisiveness under correlated taxon coverage
 
-**Q174.** Which hypotheses on correlated taxon losses give a sharp law for phylogenetic decisiveness? Two sufficient sampling models are persistent discovery and shared locus quality. In both, observed subtrees are exact restrictions of one unrooted binary tree. [Proof (PDF)](paper.pdf) · [LaTeX source](paper.tex) · [Original question](../decisive-locus-threshold/paper.pdf)
+**Q174.** Which hypotheses on correlated taxon losses give a sharp law for phylogenetic decisiveness? Two sufficient sampling models are persistent discovery and shared locus quality. In both, observed subtrees are exact restrictions of one unrooted binary tree. [Proof (PDF)](paper.pdf) · [LaTeX source](paper.tex) · [Original question](../q175-discordance-and-collapse/independent-coverage/paper.pdf)
 
 ## Persistent discovery
 

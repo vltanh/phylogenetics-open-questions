@@ -46,7 +46,7 @@ Three fixed anchor taxa and two further taxa generically identify an unknown one
 | Noncommuting branch-specific reversible generators sharing a slow direction | The largest eigenvalue of the symmetrized, whitened pair table on the nonstationary subspace calibrates the law and reconstructs the tree in slow-mode units. |
 | Known binary partition with symmetric rates of switching classes on each edge | Raw sign correlations calibrate the law and reconstruct the unrooted tree in character units. Within-class dynamics can be nonreversible and nonstationary. The root may depend on the site rate. For branch-specific K3P, three characters recover all three integrated intensities per edge under this arbitrary-root assumption. |
 
-The sparse design calibrates the law. Recovering the whole tree and its edge parameters uses complete pairs. If m probes are available and the three anchor readings are intact, maximum agreement also recovers the law after e arbitrary probe-block errors and s erasures whenever 2e + s < m − d. The companion [finite-rate study](../finite-rate-pairwise/) obtains earlier bounds for finite mixtures and [the F81 study](../f81-gamma-invariant/) treats full quartet patterns.
+The sparse design calibrates the law. Recovering the whole tree and its edge parameters uses complete pairs. If m probes are available and the three anchor readings are intact, maximum agreement also recovers the law after e arbitrary probe-block errors and s erasures whenever 2e + s < m − d. The companion [finite-rate study](../q180-finite-rate-pairwise) obtains earlier bounds for finite mixtures and [the F81 study](../q072-f81-gamma-invariant) treats full quartet patterns.
 
 ## HKY85, T92, TN93 and GTR
 

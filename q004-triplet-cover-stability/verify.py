@@ -10,7 +10,7 @@ import numpy as np
 from scipy.optimize import linprog
 
 # Each labelled tree occurs once by inserting its newest taxon on an edge.
-trees = run_path(str(Path(__file__).resolve().parents[1] / 'definitive-quartets' / 'verify.py'))['trees']
+trees = run_path(str(Path(__file__).resolve().parents[1] / 'q003-definitive-quartets' / 'verify.py'))['trees']
 
 
 def describe(edges, n):

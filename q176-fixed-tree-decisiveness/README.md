@@ -1,6 +1,6 @@
 # Which missing taxa prevent an unrooted tree from being identified?
 
-Catalogue question Q176 asks for the probability that exact restrictions at independent, incompletely sampled loci uniquely identify **one specified tree**. Each taxon appears at each locus with probability $p$. A competitor may be any other binary tree on the same labels. [Manuscript](paper.pdf) · [LaTeX source](paper.tex) · [Source question](../decisive-locus-threshold/paper.pdf)
+Catalogue question Q176 asks for the probability that exact restrictions at independent, incompletely sampled loci uniquely identify **one specified tree**. Each taxon appears at each locus with probability $p$. A competitor may be any other binary tree on the same labels. [Manuscript](paper.pdf) · [LaTeX source](paper.tex) · [Source question](../q175-discordance-and-collapse/independent-coverage/paper.pdf)
 
 At fixed $p$, let $K$ be the number of three-leaf sides of edge splits in the target tree. Put $a=1-p^3$ and $b=1-2p^3+p^4$. The difference between the probability that all $K$ triples have been seen and the probability of identifying the tree is at most
 

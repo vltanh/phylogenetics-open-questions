@@ -8,48 +8,48 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = {
-    "birooted-quartets": (
+    "q190-birooted-quartets": (
         ('Birooted',),
         (
             "Birooted.fixed_distance_iff",
             "Birooted.amplified_size_gap",
         ),
     ),
-    "covarion-identifiability": (
+    "q048-covarion-identifiability": (
         ('Covarion',),
         (
             "Covarion.recover_hidden_joint",
             "Covarion.binary_jets",
         ),
     ),
-    "decisive-locus-threshold": (
+    "q175-discordance-and-collapse/independent-coverage": (
         ('Decisiveness.Sampling',),
         (
             "Decisiveness.failure_probability_le",
         ),
     ),
-    "deep-coalescence": (
+    "q163-deep-coalescence": (
         ('Spectrum', 'Counterexample'),
         (
             "HeightProfile.BranchTree.spectrum",
             "DeepCoalescence.cherry_counterexample",
         ),
     ),
-    "f81-gamma-invariant": (
+    "q072-f81-gamma-invariant": (
         ('Reversible', 'Invariant'),
         (
             "GTR.repeated_readings_injective",
             "F81.separateLaw_injective",
         ),
     ),
-    "finite-rate-pairwise": (
+    "q180-finite-rate-pairwise": (
         ('Incidence', 'Rigidity'),
         (
             "PairwiseRates.regular_incidence_null",
             "PairwiseRates.normalized_dilation",
         ),
     ),
-    "fitch-ancestral-reconstruction": (
+    "q166-fitch-ancestral-reconstruction": (
         ('Literal', 'Positive', 'Safety'),
         (
             "Fitch.Literal.literal_all_trees",
@@ -58,13 +58,13 @@ PROJECTS = {
             "Fitch.Positive.two_candidate_all_alphabets",
         ),
     ),
-    "fitch-extremal": (
+    "q181-fitch-extremal": (
         ('Fitch.OutputSet',),
         (
             "Fitch.odd_exact_set",
         ),
     ),
-    "fitch-minimum-support": (
+    "q182-fitch-minimum-support": (
         ('FitchSupport',),
         (
             "FitchSupport.even_tree_result",
@@ -72,13 +72,13 @@ PROJECTS = {
             "FitchSupport.le_three_iff",
         ),
     ),
-    "hgt-distance-realization": (
+    "q165-hgt-distance-realization": (
         ('Quartet',),
         (
             "HGT.Quartet.quartet_realization",
         ),
     ),
-    "leaf-induced-growth": (
+    "q185-leaf-induced-growth": (
         ('Solution',),
         (
             "LeafGrowth.exact_growth",
@@ -86,26 +86,26 @@ PROJECTS = {
             "LeafGrowth.sparse_deletion_bounds",
         ),
     ),
-    "minimum-flips": (
+    "q164-minimum-flips": (
         ('MinimumFlips',),
         (
             "MinimumFlips.reduction",
         ),
     ),
-    "pairwise-rate-calibration": (
+    "q179-pairwise-rate-calibration": (
         ('Calibration.GammaTripod',),
         (
             "RateCalibration.GammaTripod.five_readings_identify",
         ),
     ),
-    "parametric-alignment": (
+    "q169-parametric-alignment": (
         ('Matrix', 'Reversible'),
         (
             "ParametricAlignment.Matrix.marker_charge_both",
             "ParametricAlignment.Reversible.four_terms",
         ),
     ),
-    "pda-colless": (
+    "q287-pda-colless": (
         ('Colless',),
         (
             "Colless.pda_mean",
@@ -118,7 +118,7 @@ PROJECTS = {
             "Quartet.exists_above_of_energy",
         ),
     ),
-    "wicked-forests": (
+    "q191-wicked-forests": (
         ('WickedForests.Finite', 'WickedForests.Construction'),
         (
             "WickedForests.six_upper_check",

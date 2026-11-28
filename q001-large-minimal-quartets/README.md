@@ -14,7 +14,7 @@ $$ F(n) = \binom n2-(h+1)n+2^{h+1}-1. $$
 
 Among compositions built from the three seeds of orders 3, 4 and 5, this count is optimal over every choice of binary splits. [CompositionOptimal.lean](CompositionOptimal.lean)
 
-Together with $M(n)\le\binom{n-2}{2}$, this proves both $C(n)/n^2$ and $M(n)/n^2$ tend to $1/2$. The upper bound also follows from the affine-space representation of Keijsper and Pendavingh, and has an independent real split-metric Lean proof in the companion directory. Equality of $C(n)$ and $M(n)$ at every order remains open. [Companion upper bound](../definitive-quartets/README.md) · [Keijsper and Pendavingh](https://arxiv.org/abs/1308.5206)
+Together with $M(n)\le\binom{n-2}{2}$, this proves both $C(n)/n^2$ and $M(n)/n^2$ tend to $1/2$. The upper bound also follows from the affine-space representation of Keijsper and Pendavingh, and has an independent real split-metric Lean proof in the companion directory. Equality of $C(n)$ and $M(n)$ at every order remains open. [Companion upper bound](../q003-definitive-quartets/README.md) · [Keijsper and Pendavingh](https://arxiv.org/abs/1308.5206)
 
 The rectangle of cross-block quartets and the single four-endpoint observation are due to Shutters, Vakati and Fernández-Baca. Their full rectangle is minimally incompatible. Removing one corner and prescribing both local trees makes the remaining observations uniquely determine the assembled caterpillar. [Shutters, Vakati and Fernández-Baca](https://doi.org/10.1186/1748-7188-8-11)
 

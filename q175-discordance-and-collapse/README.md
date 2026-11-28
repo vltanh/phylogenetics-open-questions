@@ -2,7 +2,7 @@
 
 [Draft paper](paper.pdf) · [LaTeX source](paper.tex) · [Checked Lean development](Discordance.lean)
 
-Q175 asks how within-locus edge collapse and true gene-tree discordance affect sampling thresholds. The [source manuscript](../decisive-locus-threshold/paper.pdf) assumes exact locus restrictions of a shared tree. This note gives model-specific answers for unique refinement and for optimal statistical recovery.
+Q175 asks how within-locus edge collapse and true gene-tree discordance affect sampling thresholds. The [source manuscript](independent-coverage/paper.pdf) assumes exact locus restrictions of a shared tree. This note gives model-specific answers for unique refinement and for optimal statistical recovery.
 
 - **Edge contraction.** With all leaves sampled, retain each internal edge of a binary tree independently with probability $s$ at each locus. The chance of a unique common binary refinement after $m$ loci is $[1-(1-s)^m]^{n-3}$. The exact formula gives a discrete Gumbel window.
 - **Discordant triplets.** On a known backbone, independently change the local gene topology of each of $r$ pendant triplets. The correct type has probability $a>1/3$ and each alternative has probability $b=(1-a)/2$. Sample local taxa with probability $p$, retain the local resolving edge with probability $s$, and always observe an outgroup. With $q=p^3s$, the whole-tree threshold has leading term $\log(r)/I$, where $I=-\log[1-q(\sqrt a-\sqrt b)^2]$. The paper derives the single-site error prefactor, the $\log\log r$ displacement and the limiting minimax success probability.

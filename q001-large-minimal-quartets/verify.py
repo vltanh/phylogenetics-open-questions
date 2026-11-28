@@ -6,7 +6,7 @@ from pathlib import Path
 from runpy import run_path
 
 # Share the edge-insertion and four-point implementation with the companion upper-bound project.
-companion = run_path(str(Path(__file__).resolve().parents[1] / 'definitive-quartets' / 'verify.py'))
+companion = run_path(str(Path(__file__).resolve().parents[1] / 'q003-definitive-quartets' / 'verify.py'))
 trees = companion['trees']
 leaf_distances = companion['leaf_distances']
 quartet_types = companion['quartet_types']

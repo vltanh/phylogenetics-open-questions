@@ -8,7 +8,7 @@ For fixed $0<p<1$, ordinary universal decisiveness takes asymptotically $3\log n
 
 ## Follow-up questions
 
-[Q174](../correlated-decisiveness/README.md) gives sharp laws in specified correlated coverage models. [Q175](../q175-discordance-and-collapse/README.md) treats within-locus edge contraction, local gene-tree discordance, and a separated-branch multispecies coalescent family. [Q176](../q176-fixed-tree-decisiveness/README.md) gives critical-window results for specified fixed tree families. The present manuscript's whole-locus adversarial error guarantee assumes a shared exact tree word before corruption.
+[Q174](../../q174-correlated-decisiveness/README.md) gives sharp laws in specified correlated coverage models. [Q175](../README.md) treats within-locus edge contraction, local gene-tree discordance, and a separated-branch multispecies coalescent family. [Q176](../../q176-fixed-tree-decisiveness/README.md) gives critical-window results for specified fixed tree families. The present manuscript's whole-locus adversarial error guarantee assumes a shared exact tree word before corruption.
 
 ## Verification
 
