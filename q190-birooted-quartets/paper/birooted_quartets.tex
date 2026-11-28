@@ -29,24 +29,9 @@ checked in Lean 4.
 \end{abstract}
 
 \section{Introduction}
-A collection of four-taxon trees may admit several different supertrees.
-A biologist examining one such tree might ask whether two particular taxa
-could be closer together while every observed split still holds. Distance
-here counts edges in the reduced tree on the sampled taxa. A distance of
-two means that the leaves form a cherry. Increasing that distance by one
-allows another subtree to branch off the path between the leaves. This is a
-question about branching order, so it can be asked without estimating
-substitution rates or divergence times.
+A quartet $ab\mid cd$ records which of the three resolved splits occurs when a tree is restricted to taxa $a,b,c,d$. Trees inferred on overlapping taxon sets supply collections of such constraints in supertree construction \cite{Warnow}. Even when all observed splits can be displayed together, the data may permit several distinct supertrees. We study the separation of two reference taxa across those solutions. The distance between leaves is the number of edges on their path in the unrooted binary supertree. A distance of two identifies a cherry. Each additional edge permits one more side branch between the two taxa. Thus the distance describes the branching structure supported by the sampled taxa without requiring edge lengths.
 
-Suppose every input quartet contains at least one of two distinguished
-labels, $x$ and $y$. Each acts as an outgroup for the quartets in which it
-occurs. Ng, Steel, and Wormald called the resulting decision problem
-\emph{bi-rooted quartet consistency} \cite{NSW}. They proved it NP-complete with
-unrestricted distance, and polynomial when $x$ and $y$ must be at distance
-two or three. On p.~228 they explicitly left open whether every fixed distance
-is tractable or whether hardness begins at four. Their unbounded-distance
-reduction permits a long path that encodes a linear ordering. At distance four
-there are just three internal vertices on the path. What could they encode?
+Suppose every observed quartet contains at least one of two designated reference labels, $x$ and $y$. In a quartet containing $x$, rooting at the edge leading to $x$ gives a rooted triple on the other three labels. A single reference shared by the whole collection therefore permits a polynomial compatibility test \cite{Aho}. With two references the local rootings must agree on the intervening branches of one unrooted tree. Ng, Steel, and Wormald proved NP-completeness when their distance is unrestricted, and gave polynomial algorithms at distances two and three \cite{NSW}. On p.~228 they asked whether every fixed distance is tractable. Their hardness construction used a long path to encode a linear ordering, leaving open the case of distance four, where the path has only three internal vertices.
 
 \begin{theorem}\label{th:threshold}
 Fix an integer $k\ge4$. Given a set of quartets each containing exactly one of
@@ -55,14 +40,7 @@ The same holds for $d(x,y)\le k$. In both cases the input may include an explici
 binary tree that displays every quartet.
 \end{theorem}
 
-Thus, even when compatibility has already been certified, optimizing one
-specified pairwise topological distance can be hard. Theorem~\ref{th:gap}
-shows that a feasible starting tree can overstate the attainable distance by
-an arbitrarily large factor. Theorem~\ref{th:approx} quantifies how much of
-that gap can be hidden in a polynomial-size instance. The conclusions concern
-worst-case exact supertree inference from sparse resolved quartets. Error
-models, sequence lengths, and estimation under gene-tree discordance are
-separate questions.
+In particular, a displaying tree certifies feasibility but can leave a substantial ambiguity in the placement of its reference taxa. Theorem~\ref{th:gap} constructs data for which the minimum distance is either $4$ or $2t+4$, even though a tree of the latter distance is supplied in both cases. Theorem~\ref{th:approx} converts this gap into an approximation bound in the number of taxa. These results describe what an exact display of sparse quartet observations can determine about the two reference placements.
 
 \section{Related work}
 \paragraph{Rooting and compatibility.}
