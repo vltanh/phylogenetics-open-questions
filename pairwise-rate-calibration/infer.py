@@ -12,7 +12,7 @@ from scipy.optimize import brentq, minimize
 from scipy.special import gammainc, gammaincc, gammaincinv, logsumexp
 
 
-def read_fasta(path, alphabet):
+def read_fasta(path, alphabet, complete=True):
     if len(set(alphabet)) != len(alphabet) or len(alphabet) < 2:
         raise ValueError("alphabet needs at least two distinct states")
     names, seqs = [], []
@@ -33,7 +33,8 @@ def read_fasta(path, alphabet):
     codes = {char: i for i, char in enumerate(alphabet)}
     data = np.array([[codes.get(char, -1) for char in row] for row in rows])
     # Complete columns ensure identical site sampling for all pairs.
-    data = data[:, np.all(data >= 0, axis=0)]
+    if complete:
+        data = data[:, np.all(data >= 0, axis=0)]
     if data.shape[1] == 0:
         raise ValueError("no complete columns in the requested alphabet")
     return names, data

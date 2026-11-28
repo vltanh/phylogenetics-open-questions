@@ -1,6 +1,6 @@
-# When five taxa identify rate variation from pairwise sequence comparisons
+# Identifying static and switching site rates from sparse phylogenetic comparisons
 
-[Draft paper](paper.pdf) · [LaTeX source](paper.tex) · [Gamma Lean proof](Calibration.lean) · [Rate-law and directed-path Lean proofs](Calibration/RateLaws.lean) · [Inference implementation](infer.py)
+[Draft paper](paper.pdf) · [LaTeX source](paper.tex) · [Gamma Lean proof](Calibration.lean) · [Rate-law and directed-path Lean proofs](Calibration/RateLaws.lean) · [Static-rate estimator](infer.py) · [Switching-rate estimator](infer_covarion.py)
 
 Three fixed anchor taxa and two further taxa generically identify an unknown one-parameter site-rate law from nine pair similarities. This holds at each fixed true parameter, for almost every choice of positive lengths on each binary topology. The paper gives matching lower bounds for equal-input models and extends reconstruction to different substitution processes on different edges.
 
@@ -14,6 +14,38 @@ Three fixed anchor taxa and two further taxa generically identify an unknown one
 | Known binary partition with symmetric rates of switching classes on each edge | Raw sign correlations calibrate the law and reconstruct the unrooted tree in character units. Within-class dynamics can be nonreversible and nonstationary. The root may depend on the site rate. For branch-specific K3P, three characters recover all three integrated intensities per edge under this arbitrary-root assumption. |
 
 The sparse design calibrates the law. Recovering the whole tree and its edge parameters uses complete pairs. If m probes are available and the three anchor readings are intact, maximum agreement also recovers the law after e arbitrary probe-block errors and s erasures whenever 2e + s < m − d. The companion [finite-rate study](../finite-rate-pairwise/) obtains earlier bounds for finite mixtures and [the F81 study](../f81-gamma-invariant/) treats full quartet patterns.
+
+## Rates that change along lineages
+
+The new [paper section](switching.tex) lets descendants inherit a changing site speed. The following are sufficient generic population counts for model parameters. Complete pairs recover the unrooted tree. Counts refer to distinct taxon pairs.
+
+| Switching model | Taxa | Pair locations | Identified quantities |
+| --- | ---: | ---: | --- |
+| On/off with one active speed | 6 | 12 | Both switch rates |
+| On/off with permanent gamma, lognormal, Weibull, or Yang gamma differences across sites | 7 | 15 | Both switch rates and the permanent rate law, including an unknown Yang bin count |
+| All sites redraw speeds from a gamma law, or Yang gamma | 6 | 12 | Redraw rate and speed distribution |
+| An unknown fraction of sites redraw speeds from a gamma law or specified-count Yang gamma | 7 | 15 | Switching fraction, redraw rate and speed distribution |
+
+For the last model, two distinct substitution modes identify the switching fraction, redraw rate, and any normalized positive-variance speed distribution with finite fourth moment once its effective transforms are known. Finite-taxon calibration requires smooth finite-dimensional candidate families. The manuscript also gives an inverse for an arbitrary finite chain of dormant stages ending in one active stage. These stronger structural inverses are proved in the paper. For an arbitrary reversible clock with at most K hidden speed classes, 2K + 2 taxa and 6K pair readings calibrate the effective law. A single F81 triplet then detects switching generically. With two hidden speeds and two base decay modes, twelve first-mode readings plus three second-mode readings identify both speeds and both switching rates on six taxa. The alignment estimator implements the two-state and Poisson redraw families in the table with constant or gamma-distributed speeds, as applicable.
+
+A static mixture can exactly reproduce the reference-mode pairs. For stationary F81 on DNA, including Jukes–Cantor, a single centered three-tip nucleotide moment separates switching from that matched static law on every positive tripod after calibration. For stationary symmetric binary data all three-tip distributions agree, and for every four positive pendants there is exactly one exceptional internal length for the four-sign comparison. A second GTR mode, or a single four-sign measurement on a resolved quartet, generically distinguishes the switching mechanism from that matched static model under the stated calibration assumptions. Formalized steps include finite-state moment identities, physical parameter inverses, the two-state quartet bridge formula, and the integral uniqueness bound in the renewal argument. [Switching Lean proof](Calibration/Switching.lean)
+
+~~~sh
+python infer_covarion.py alignment.fa --model sign --positive-states AG\npython infer_covarion.py alignment.fa --model f81 --process reset
+python infer_covarion.py alignment.fa --model gtr --active-rates discrete-gamma --categories 4
+python infer_covarion.py alignment.fa --process reset --active-rates gamma --nodes 64
+python infer_covarion.py alignment.fa --process reset --categories 4 --fraction-bounds 0.1 1 --joint
+~~~
+
+In the sign model the user specifies a symmetric binary projection; the DNA default is purines versus pyrimidines. The F81 model estimates unequal stationary frequencies and reports a three-tip comparison. The GTR model uses a stationary reversible base substitution process and reports its normalized generator. Hidden switching rates are per unit mean reference-mode decay. Pairwise and quartet-wise deletion accommodates incomplete taxa when coverage is independent of states and speeds. The program reports coverage, clipping, parameters reaching their search bounds, and residuals. In sign mode the default fit uses pairs alone. Its four-sign residual compares the inferred dynamics with the exactly pair-matched static law. Optional joint refinement fits pairs and quartets on the preliminary anchor topology, updates the clock parameters and rebuilds the complete distance tree. The joint residual is an in-sample fit statistic. Neither residual is a model-selection p-value.
+
+With 14% independent missing characters, all 24 simulated seven-taxon trees were recovered in each of the on/off and redraw experiments. In the redraw case, the pair-only fit hit a search bound in 19/24 replicates. Joint refinement did so in 0/24. On the much shorter nine-primate alignment both pair-only models hit the bounds even after widening them.
+
+~~~sh
+python verify_switching.py --replicates 24
+curl -L -o mtprim9.nuc https://raw.githubusercontent.com/abacus-gene/paml/220b4875e9d162198d689d1c7233d157edc2f354/examples/mtprim9.nuc
+python verify_switching.py --mtprim9 mtprim9.nuc
+~~~
 
 ## Run
 
