@@ -19,9 +19,15 @@ At each unresolved vertex, regard its child clades as distinguishable blocks wei
 | `variance_zero_iff`, `ternary_equal_iff` | Zero variance characterizes constant score on a nonempty outcome space. The three positive child weights give constant score precisely when they agree. |
 | `ordinary_variance` | The original explicit finite binomial-sum formula in the uniform labelled model, imported from Q287. |
 
-The formal statement answering Q288 is Theorem `ordinary_variance`. It is the exact finite variance of the original index on uniformly sampled rooted binary trees with fixed distinct labels. The conditional extension `conditional_variance` computes a recursive sum over the compatible labelled topologies. The faster subset sum in the draft is a separate formula.
+The formal statement answering the original Q288 is `ordinary_variance`, the exact finite variance of the original index on uniformly sampled rooted binary trees with fixed distinct labels. Two further modules verify the faster subset formula of Theorem 1 in its local resolution coordinates. [Clade coefficients and local moments](SubsetVariance.lean) · [Hierarchy moments](HierarchyMoments.lean)
 
-The manuscript proves the factorization by polytomies, the double-factorial clade probabilities, their use in the faster subset sum, and the zero-variance criterion at arbitrary degree. The separate Python checker compares that subset sum to enumeration of the full labelled PDA universe restricted to each possible hierarchy. It checks counts and the first two moments exactly. The eight-taxon run tests 135,135 binary trees and 660,032 compatible clade families at order eight alone.
+| Declaration in `ConditionalColless.Subsets` | Hypotheses and conclusion |
+| --- | --- |
+| `mass_state` | For every nonempty finite child set and arbitrary natural weights, the size of the uniform unordered labelled resolution space is the odd double factorial $N_d$. |
+| `subset_mean`, `subset_variance` | On every such child set, the mean and variance of the genuine weighted labelled PDA model equal the subset sums. The coefficient of each local split is $N_{d-s+1}N_aN_b/N_d$, where the two daughter subsets have sizes $a,b$ and $s=a+b$. The proof contracts a fixed subset to one distinguished leaf. |
+| `explicit_hierarchy_moments` | For any finite list of nonempty weighted child sets, the uniform sample consists of one labelled binary resolution per vertex. The mean and variance of the sum of their weighted Colless scores equal both explicit expressions in Theorem 1. The right sides contain only child sets, weights and rational arithmetic. |
+
+The conversion between these independent local coordinates and the global clade-constrained sample via grafting and contraction is proved in the paper. The running-time bound and the zero-variance classification for four or more children also have manuscript proofs. The separate Python checker compares the fast subset sum to enumeration of the full labelled universe restricted to every possible hierarchy. It checks counts and both moments exactly. At eight taxa alone it tests 135,135 trees and 660,032 clade families.
 
 ## Reproduction
 
