@@ -258,6 +258,41 @@ The F81 implementation reports an additional three-tip statistic using the state
 Missing residues are deleted separately for each pair or quartet. If the mask is independent of the hidden trajectory and character states, with positive coverage for each required subset, observed frequencies converge to the target probabilities under independent site sampling. No complete alignment column is required. Erasing a reference pair everywhere breaks that specified sparse design. Trees are unrooted and comparisons of screening residuals have no assigned significance level. Additional-mode diagnostics use the other pairs after fitting relative generator modes at one reference pair; four-sign diagnostics in the pair-only fit use moments excluded from the fitting objective.
 
 \section{Supplementary experiments and formal verification}\label{sec:supp-checks}
+\subsection{Longer alignments on the same GTR trees}\label{sec:long-gamma}
+For comparison with the 500- and 1,000-site experiments in Section~\ref{sec:data}, we retained the earlier 30-replicate experiments at larger site counts. They use the same trees, generating parameters, estimators and error definitions. The command \texttt{python benchmark\_gamma.py --long} reproduces them with their original seeds. All 30 tripod fits returned estimates at both lengths. One three-anchor fit failed on the short-internal-edge tree at 2,000 sites and counts as unsuccessful.
+
+\begin{table}[htbp]\centering
+\caption{Paired errors on one non-clock GTR+$\Gamma_4$ tripod. Lower values indicate greater accuracy. A dash marks a method that does not estimate shape.}\label{tab:long-tripod}
+\begin{tabular}{lrrrr}
+\toprule
+&\multicolumn{2}{c}{10,000 sites}&\multicolumn{2}{c}{100,000 sites}\\
+Method & Shape & Branch & Shape & Branch\\
+\midrule
+Constant-rate distances       & --- & .2914 & --- & .2884\\
+Estimated gamma, mixed moments & .0713 & .0602 & .0312 & .0153\\
+Estimated gamma, full-pattern likelihood & .0621 & .0374 & .0154 & .0155\\
+Distances with known gamma shape & --- & .0311 & --- & .0116\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering
+\caption{Exact unrooted topologies out of 30 GTR+$\Gamma_4$ alignments per row. All four nontrivial splits must agree. The three-anchor fit uses the first three tips. The seven-anchor fit pools all 35 triplets.}\label{tab:long-topol}
+\begin{tabular}{lrrrrr}
+\toprule
+& & Constant & Mixed & Mixed & Known\\
+Design & Sites & rate & 3 anchors & 7 anchors & shape\\
+\midrule
+Longer internal edges & 2,000 & 30 & 30 & 30 & 30\\
+                      & 20,000 & 30 & 30 & 30 & 30\\
+Short internal edges & 2,000 & 0 & 5 & 7 & 9\\
+                     & 20,000 & 0 & 28 & 28 & 28\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With 20,000 sites on the short-internal-edge tree, both fitted-shape methods recovered 28 of 30 exact topologies, matching the count with known shape. At 2,000 sites, even the known-shape method recovered only 9 of 30. On the tripod, fuller use of pattern counts reduced median shape error at 10,000 and 100,000 sites. These longer runs describe the approach toward the large-sample regime.
+
 \subsection{Topology from pairwise F81 distances}
 The script \texttt{verify.py} checks the rational quartet exactly and verifies that adding one leaf separates its two shapes. Population checks recover four continuous shapes on one seven-leaf tree and recover the slow mode and shape of an unequal-spectrum GTR generator. Additional population checks recover the shape and invariant fraction in continuous and four-bin models, and verify the two ambiguous fifth-leaf lengths with rational arithmetic. The FASTA entry point is tested for F81 and GTR. The simulation uses one F81 tree with heterogeneous pendant lengths, shape $0.8$, base frequencies $(.32,.17,.28,.23)$ and independent gamma site rates. Forty independent seeds are used at each alignment length. Each estimate uses all seven anchor taxa.
 \begin{center}
@@ -299,7 +334,7 @@ On the nine-primate, 888-site mitochondrial alignment distributed in PAML \cite{
 \subsection{Numerical checks of the tripod identities}
 For the gamma tripod results, direct matrix-exponential pruning and independent integration of the gamma bins gave six continuous, conditional-mean, median and known-invariant comparisons. The largest absolute error in the skew-based shape estimates was $3.1\times 10^{-14}$. Four mixed-moment checks using rounded pattern counts at 250,000 sites had a maximum shape error of $.00064$. The non-clock checks in \texttt{verify\_nonclock.py} permute the labels of three unequal-arm tripods with zero individual mode skew. They include an exact triangle equality $h=j+k$, a zero arm, and a known positive invariant fraction in separate configurations. Three further rounded quartets used distinct exchangeability ratios on their five edges under TN93, HKY85 and T92. All three inferred topologies matched and the largest entrywise error across their fifteen integrated generators was $.00029$. Across the 18 labelings and a five-state median-category example the maximum absolute shape error was $1.9\times10^{-13}$. On a quartet with 256 population pattern probabilities, a joint fit over continuous gamma and $K=2,4,8$ recovered $K=4$, shape $.72$ and invariant fraction $.16$. Marginalizing out one taxon allowed shape $.67236$ and fraction $.14$ to reproduce all 64 triplet probabilities to numerical precision.
 
-The distribution of mixed estimates in the 30 GTR replicates of Section~\ref{sec:data} had lower quartile, median and upper quartile $(.687,.805,.860)$ at 10,000 sites and $(.799,.830,.855)$ at 100,000 sites. The generating shape was $.83$.
+The distribution of mixed estimates in the 30 longer-alignment GTR replicates of Appendix~\ref{sec:long-gamma} had lower quartile, median and upper quartile $(.687,.805,.860)$ at 10,000 sites and $(.799,.830,.855)$ at 100,000 sites. The generating shape was $.83$.
 
 \subsection{Formalization in Lean 4}
 The file \texttt{Calibration/GammaTripod.lean} formalizes the finite single-crossing power comparison, unrestricted arm ordering, the branch-specific TN93 moment balance and order, five-reading uniqueness under the inverse-ratio order, the weighted trace inequality giving a qualifying triangle, and the quartet halving identity and rigidity step. The derivation of the rate-law order, the phylogenetic spectral reduction, statistical consistency and the quartet dimension argument have manuscript proofs.

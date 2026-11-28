@@ -17,7 +17,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Can an alignment distinguish long branches from substantial variation in evolutionary rate across sites? We answer this question for the general time-reversible substitution model with discretized gamma rates, including the four-category model GTR+$\Gamma_4$. With a fixed gamma convention and known invariant fraction, the joint distribution at three distinct tips determines the gamma shape, the substitution matrix and all three lengths of their connecting tripod, without a molecular clock. The estimator measures how nucleotide contrasts agree in pairs and triples, solves one monotone equation for the shape, and uses the resulting distances to reconstruct an unrooted tree. Four taxa suffice for almost every set of branch lengths when both the invariant fraction and the category count are unknown. In paired simulations on a seven-taxon tree with short internal edges, calibration recovered the correct topology in 28 of 30 alignments of 20,000 sites, compared with 0 of 30 under a constant-rate correction. Both methods recovered 30 of 30 on a second tree. Full-pattern likelihood estimated gamma shape more accurately on a separate three-taxon benchmark.
+Can an alignment distinguish long branches from substantial variation in evolutionary rate across sites? We answer this question for the general time-reversible substitution model with discretized gamma rates, including the four-category model GTR+$\Gamma_4$. With a fixed gamma convention and known invariant fraction, the joint distribution at three distinct tips determines the gamma shape, the substitution matrix and all three lengths of their connecting tripod, without a molecular clock. The estimator measures how nucleotide contrasts agree in pairs and triples, solves one monotone equation for the shape, and uses the resulting distances to reconstruct an unrooted tree. Four taxa suffice for almost every set of branch lengths when both the invariant fraction and the category count are unknown. In 100 paired simulations on a seven-taxon tree with short internal edges, pooling all triplets recovered 30\% of internal splits at 500 sites and 41\% at 1,000, compared with 2.75\% at either length under a constant-rate correction. Complete recovery remained rare (1 and 8 trees, respectively). On a second tree the pooled estimates recovered 82 and 97 complete topologies. Full-pattern likelihood gave smaller median shape and branch-length errors on a separate three-tip benchmark.
 \end{abstract}
 
 \section{Introduction}
@@ -85,49 +85,58 @@ Choosing the assignments to respect the order of the three arms makes the residu
 For a fixed alphabet and a fixed number of anchors, alignment counts take $O(n^2N)$ operations for $n$ taxa and $N$ sites, followed by $O(n^3)$ neighbor joining in this implementation. The default uses three anchors. Pooling all $n$ taxa adds $\binom{n}{3}$ triplets. With unknown $p$ and $K$, the estimator fits the mixed identities and pair-mode ratios over bounded shape and invariant-fraction intervals for each candidate count, then reports their residuals. This is a numerical model comparison. Theorem~\ref{thm:gamma-four} concerns exact distributions and allows an unbounded set of competing category counts.
 
 \section{Accuracy on finite alignments}\label{sec:data}
-We measure error in the gamma shape, error in expected substitutions per branch, and recovery of all internal splits. An unrooted three-tip tree has only one topology, so a tripod can test the first two outcomes only. We use seven taxa for topology. Within each experiment every method sees the same replicates. The script \texttt{benchmark\_gamma.py} generates the alignments and reproduces both tables.
+We measure error in the gamma shape, error in expected substitutions per branch, and recovery of individual internal splits as well as the whole topology. An unrooted three-tip tree has only one topology, so a tripod can test the first two outcomes only. We use seven taxa for topology. We generated 100 independent alignments per tree and site count at lengths of 500 and 1,000 sites. All methods see the same alignments within a condition. Appendix~\ref{sec:long-gamma} gives the earlier, longer-sequence comparisons. The script \texttt{benchmark\_gamma.py} generates the alignments and reproduces both tables.
 
 \subsection{Shape and branch lengths}
-The generating tripod has stationary frequencies $(.31,.19,.27,.23)$ in A,C,G,T order, exchangeabilities $(.7,3,.5,.4,2,1)$ in lexicographic order, and arms $(.19,.62,1.15)$ in the units of this unnormalized generator. Their true lengths in expected substitutions per site are $(.18924,.61752,1.14540)$. We drew 30 multinomial alignments per site count under four conditional-mean categories, shape $.83$ and $p=0$. Each replicate supplies fresh estimates of base frequencies and substitution modes. Shape error is $|\hat a-.83|$. Branch error in a replicate is the mean absolute error over its three arms after normalization to expected substitutions per site. Table~\ref{tab:trip-accuracy} reports medians over replicates.
+The generating tripod has stationary frequencies $(.31,.19,.27,.23)$ in A,C,G,T order, exchangeabilities $(.7,3,.5,.4,2,1)$ in lexicographic order, and arms $(.19,.62,1.15)$ in the units of this unnormalized generator. Their true lengths in expected substitutions per site are $(.18924,.61752,1.14540)$. We sampled the 64 pattern counts from their multinomial distribution under four conditional-mean categories, shape $.83$ and $p=0$. Each replicate supplies fresh estimates of base frequencies and substitution modes. Shape error is $|\hat a-.83|$. Branch error in a replicate is the mean absolute error over its three arms after normalization to expected substitutions per site. Table~\ref{tab:trip-accuracy} reports medians over the fits each method returned, together with their denominators.
 
 \begin{table}[htbp]\centering
-\caption{Paired errors on one non-clock GTR+$\Gamma_4$ tripod. Lower values indicate greater accuracy. A dash marks a method that does not estimate shape.}\label{tab:trip-accuracy}
-\begin{tabular}{lrrrr}
+\caption{GTR+$\Gamma_4$ parameter estimation on the non-clock tripod. Fits are counts out of 100. Errors are medians over those fits, in shape units or expected substitutions per site. A dash denotes a method with no shape estimate.}\label{tab:trip-accuracy}
+\begin{tabular}{lrrrrrr}
 \toprule
-&\multicolumn{2}{c}{10,000 sites}&\multicolumn{2}{c}{100,000 sites}\\
-Method & Shape & Branch & Shape & Branch\\
+&\multicolumn{3}{c}{500 sites}&\multicolumn{3}{c}{1,000 sites}\\
+Method & Fits & Shape & Branch & Fits & Shape & Branch\\
 \midrule
-Constant-rate distances       & --- & .2914 & --- & .2884\\
-Estimated gamma, mixed moments & .0713 & .0602 & .0312 & .0153\\
-Estimated gamma, full-pattern likelihood & .0621 & .0374 & .0154 & .0155\\
-Distances with known gamma shape & --- & .0311 & --- & .0116\\
+Constant-rate distances & 100 & --- & .299 & 100 & --- & .292\\
+Mixed moments & 91 & .440 & .273 & 99 & .263 & .178\\
+Full-pattern likelihood & 100 & .253 & .188 & 100 & .160 & .151\\
+Distances with known shape & 100 & --- & .149 & 100 & --- & .099\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The three distance methods use identical pair similarities and the same generator and length reconstruction. The only difference is the choice among $-\log s$, $H_{\hat a}(s)$ or $H_{.83}(s)$. The likelihood comparator fits all 64 triplet pattern counts by multinomial likelihood with the same pooled empirical base frequencies as the moment fit. It estimates five free exchangeability ratios, three branch lengths and shape, using two deterministic starts and the same shape interval $[.1,8]$. Both estimated-shape methods returned fits on all replicates. This comparator optimizes the pruning likelihood on a tripod and performs no topology search.
+The three distance methods use identical pair similarities and the same generator and length reconstruction. The only difference is the choice among $-\log s$, $H_{\hat a}(s)$ or $H_{.83}(s)$. The likelihood comparator fits all 64 triplet pattern counts by multinomial likelihood with the same pooled empirical base frequencies as the moment fit. It estimates five free exchangeability ratios, three branch lengths and shape, using two deterministic starts and the same shape interval $[.1,8]$. This comparator optimizes the pruning likelihood on a tripod and performs no topology search.
 
-Calibrating gamma reduced median branch error by 79\% at 10,000 sites and 95\% at 100,000 sites relative to the constant-rate correction. Under rate variation Jensen's inequality gives $-\log\mathbb E[e^{-Rt}]<t$ for $t>0$. Long paths can therefore appear too short even when their similarities are measured exactly. The known-shape row shows how much branch error remained when the rate correction was supplied. Likelihood had smaller median shape error at both lengths, and smaller median branch error at 10,000 sites. At 100,000 sites the two branch-error medians were close. In paired comparisons at that length, likelihood had lower branch error in 18 of 30 replicates.
+At 500 sites the mixed estimator returned 91 fits. On those same 91 alignments, median branch error was $.273$ with estimated gamma and $.299$ with constant rates. The mixed estimator gave a smaller branch error in 53 of the 91 paired comparisons. At 1,000 sites it returned 99 fits, with median errors of $.178$ versus $.291$ on those alignments and a smaller error in 82 of 99 pairs. Full-pattern likelihood returned all 100 fits at both lengths and had smaller median errors for shape and branches. In the successful mixed fits, likelihood had the smaller branch error in 63 of 91 comparisons at 500 sites and 65 of 99 at 1,000. The upper tail changes the interpretation of these medians. Among the 91 returned mixed fits at 500 sites, the 90th percentile of branch error was $3.377$ expected substitutions per site. The corresponding 90th percentiles over all 100 fits were $.344$ for constant rates and $.814$ for likelihood. At 1,000 sites these percentiles were $.594$, $.326$ and $.425$, respectively. A returned root can therefore still give a poor length estimate.
 
 \subsection{Topology recovery}
-We used the same normalized GTR matrix, shape and four rate categories on two seven-tip trees. The first design has heterogeneous pendant lengths and longer internal edges. The second uses the same topology with internal lengths $.072$ to $.096$ and pendants $.06$ to $1.90$. The second length vector came from an earlier F81 stress test selected for failure of constant-rate distances. We retained it unchanged for GTR. All methods used the same pair tables and neighbor-joining implementation. Table~\ref{tab:gtrtrees} counts a fit failure as an unsuccessful reconstruction.
+We used the same normalized GTR matrix, shape and four rate categories on two seven-tip trees. The first design has heterogeneous pendant lengths and internal lengths between $.17$ and $.23$. The second uses the same topology with internal lengths $.072$ to $.096$ and pendants $.06$ to $1.90$. The second length vector came from an earlier F81 stress test selected for failure of constant-rate distances. We retained it unchanged for GTR. All methods used the same pair tables and neighbor-joining implementation. For each alignment we scored all four nontrivial splits against the known tree. Whole-tree recovery requires all four. A failed fit contributes zero recovered splits and an unsuccessful topology, so both scores include all 100 attempts. The known-shape comparator uses the true rate correction with empirically estimated pair similarities.
 
 \begin{table}[htbp]\centering
-\caption{Exact unrooted topologies out of 30 GTR+$\Gamma_4$ alignments per row. All four nontrivial splits must agree. The three-anchor fit uses the first three tips. The seven-anchor fit pools all 35 triplets.}\label{tab:gtrtrees}
+\caption{Unrooted tree recovery on 100 paired GTR+$\Gamma_4$ alignments per condition. Each method uses neighbor joining. Three anchors use the first three tips. Seven anchors pool all 35 triplets.}\label{tab:gtrtrees}
 \begin{tabular}{lrrrrr}
 \toprule
 & & Constant & Mixed & Mixed & Known\\
-Design & Sites & rate & 3 anchors & 7 anchors & shape\\
+Internal edges & Sites & rate & 3 anchors & 7 anchors & shape\\
 \midrule
-Longer internal edges & 2,000 & 30 & 30 & 30 & 30\\
-                      & 20,000 & 30 & 30 & 30 & 30\\
-Short internal edges & 2,000 & 0 & 5 & 7 & 9\\
-                     & 20,000 & 0 & 28 & 28 & 28\\
+\multicolumn{6}{l}{Exact topologies out of 100}\\
+Longer & 500 & 78 & 76 & 82 & 85\\
+       & 1,000 & 96 & 93 & 97 & 97\\
+Short  & 500 & 0 & 0 & 1 & 2\\
+       & 1,000 & 0 & 6 & 8 & 8\\
+\midrule
+\multicolumn{6}{l}{Percentage of 400 true internal splits returned}\\
+Longer & 500  & 94.25 & 85.50 & 93.75 & 96.00\\
+       & 1,000 & 99.00 & 96.75 & 99.25 & 99.25\\
+Short  & 500 & 2.75 & 22.25 & 30.00 & 34.00\\
+       & 1,000 & 2.75 & 39.00 & 41.25 & 46.75\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-On the longer-internal-edge tree, correcting distances made no difference to topology recovery. On the short-internal-edge tree, 20,000 sites gave 28 exact trees with estimated gamma and none with a constant rate. At 2,000 sites even supplying the true shape recovered only nine trees. One three-anchor estimate had no bracketed root at 2,000 sites on this tree. Pooling seven anchors gave two more exact trees on those 30 replicates. The table compares distance corrections on specified trees. A comparison with likelihood-based topology search would require an additional benchmark.
+On the longer-internal-edge tree at 500 sites, pooling yielded five exact trees that constant rates missed, while constant rates yielded one that pooling missed. The two methods returned nearly the same share of all splits. At 1,000 sites their exact counts differed by only one. Single-triple calibration failed on 11 and 2 alignments at the respective lengths, compared with 2 and 0 after pooling.
+
+On the short-internal-edge tree, pooling returned 120 of 400 internal splits at 500 sites and 165 of 400 at 1,000. Constant rates returned 11 of 400 at each length. But even the known-shape distance method recovered the entire tree only 2 and 8 times. With one calibration triple, there were 17 fit failures at 500 sites and 2 at 1,000. Pooling returned a tree in every replicate on this design. These comparisons isolate the effect of distance correction and anchor choice within neighbor joining. Full-pattern likelihood was benchmarked on the tripod only.
 
 \subsection{An empirical alignment without ground truth}
 The nine-primate mitochondrial alignment distributed with PAML contains 888 sites \cite{Primate,PAML}. With the standard four-category convention and $p=0$, the human--chimpanzee--gorilla triple gave no root on $[.1,20]$. Pooling all 84 triplets gave shape $.175$ with mixed moments and $.181$ with the 72 usable single-contrast triplets. On the first four taxa, allowing both $p$ and $K$ to vary gave residual $.139$ with four categories, shape $.182$ and invariant fraction $.152$. Two categories gave residual $.143$ and invariant fraction $.562$. Similar fit with such different fractions shows how little this locus resolves the two parameters. Its true parameters are unknown, so these values measure sensitivity across fits.
@@ -135,7 +144,7 @@ The nine-primate mitochondrial alignment distributed with PAML contains 888 site
 \section{Discussion}
 The principal gain is knowing which data determine the correction. With a fixed gamma convention, one scalar parameter can be recovered on any three-tip GTR tree by a monotone equation. Every other pair can then be placed on the same distance scale. When both the invariant fraction and category count are unknown, the extra information in a fourth taxon is necessary for a uniform guarantee over generators, and generically sufficient. Neither conclusion requires a molecular clock.
 
-The finite-sample gain depends on the source of error. Estimating gamma helped when repeated substitutions compressed distances enough to change a branching order. It yielded no additional correct topologies on the easier seven-tip design, and retaining all 64 patterns improved shape accuracy in the likelihood comparison. Thirty replicates on a given tree characterize that design. They do not establish average accuracy across phylogenies. The one-dimensional estimator offers an explicit root, a visible failure condition and a strongly consistent correction with fixed model settings. A broad comparison on diverse trees and loci remains necessary to assess its accuracy for routine inference.
+At 500--1,000 sites the practical benefit on the difficult tree was recovery of additional branches. Complete topology recovery remained rare even with the true gamma shape supplied. On the easier tree, constant-rate distances already recovered most splits, and a single calibration triple sometimes failed to return a tree. Pooling reduced failures in both designs. On the tripod the median branch-length gain over constant rates was modest at 500 sites and larger at 1,000, while occasional fitted lengths had much larger errors. Likelihood estimated both the shape and the branch lengths more accurately in median error at both lengths. The identifiability theorem guarantees that the population observations determine the answer. The replicate results show how much information these particular short alignments carried about it.
 
 Two changes to the observation model explain the scope of the result. If only one similarity per pair is available, the three-way length identity is lost. Under equal input, five taxa and nine suitably chosen pair comparisons are generically sufficient and sharp for a one-parameter gamma law (Appendices~\ref{sec:pair-threshold} and~\ref{sec:sparse}). If a site's speed changes within a lineage, a single fixed rate draw no longer describes the entire tree. A dynamic process can then match the pairwise observations of a static mixture, and additional modes or higher-order moments can separate them (Appendix~\ref{sec:switching}). Appendix~\ref{sec:supp-checks} reports the additional simulations and distinguishes the machine-checked parts of the arguments from the manuscript proofs.
 

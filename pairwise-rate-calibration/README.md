@@ -6,7 +6,9 @@ Can an alignment tell a long branch from strong rate variation across sites? For
 
 ## How accurate was the estimator?
 
-On the short-internal-edge GTR+Γ4 design, fitting gamma and running neighbor joining recovered 28/30 exact trees at 20,000 sites. Constant-rate neighbor joining recovered 0/30. Both recovered 30/30 on the longer-internal-edge design. On a separate scalene tripod, median branch-length error at 10,000 sites was 0.060 with estimated gamma, 0.291 with constant rates, and 0.037 with full-pattern likelihood. Likelihood also had the smallest median gamma-shape error at both lengths tested. Tables 1 and 2 in the paper give the paired designs, success counts and accuracy measures. Likelihood was evaluated for parameters on a tripod.
+The main benchmarks use **500 and 1,000 sites**, with 100 paired simulations per tree and length. On the short-internal-edge tree, pooling all seven taxa recovered **30.0% and 41.25% of true splits**, versus **2.75% at both lengths** with a constant-rate correction. Exact trees were rare even with known gamma shape (2/100 and 8/100). The fitted seven-anchor method recovered 1/100 and 8/100 on this tree, and 82/100 and 97/100 on the tree with longer internal edges. Failed fits count as zero recovered splits.
+
+On a single calibration triple, mixed moments returned 91/100 parameter estimates at 500 sites and 99/100 at 1,000. On the fits returned, median branch errors were 0.273 and 0.178 expected substitutions per site. The 500-site 90th percentile was 3.377. Full-pattern likelihood on the same tripod returned every fit and had lower median errors at both lengths (0.188 and 0.151). Tables 1 and 2 in the paper report the short-alignment results. The longer-sequence controls are in the appendix.
 
 ## GTR+Gamma without a molecular clock
 
@@ -128,7 +130,7 @@ Inverse Gaussian and invariant-only calibration enumerate at most three first-qu
 
 ## Reproduce
 
-Run the paired GTR+Γ4 experiments for Tables 1 and 2 with `python benchmark_gamma.py`. The default is 30 replicates per condition. `python benchmark_gamma.py --experiment figure` regenerates Figure 1 and requires Matplotlib.
+Run `python benchmark_gamma.py` for Tables 1 and 2 (500 and 1,000 sites, 100 replicates per condition). Use `--sites 500` to select a length or `--long` to reproduce the earlier 30-replicate controls. The optional `--experiment figure` regenerates Figure 1 and requires Matplotlib.
 
 ~~~sh
 lake exe cache get

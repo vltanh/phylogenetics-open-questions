@@ -84,7 +84,7 @@ def distance_limbs(data, pi, sim, shape):
     return np.maximum(0., distances.sum(axis=1)-distances.sum()/4)*scale
 
 
-def compare(reps):
+def compare(reps, site_counts=(500, 1000), historical=False):
     q = generator(PI, RATES)
     truth = ARMS*(-PI@q.diagonal())
     law = patterns(PI, q, ARMS, TRUE_SHAPE, 4, "mean", 0.).ravel()
@@ -94,12 +94,18 @@ def compare(reps):
     np.testing.assert_allclose(np.r_[a, limbs], np.r_[TRUE_SHAPE, truth], atol=1e-7)
     rng = np.random.default_rng(88653)
     patterns_by_tip = np.array(np.unravel_index(np.arange(64), (4, 4, 4)))
-    for sites in (10000, 100000):
+    for sites in site_counts:
         fits = {key: [] for key in ("mixed", "likelihood", "constant", "known_shape")}
         paired = []
-        for _ in range(reps):
+        baseline_on_mixed = []
+        for replicate in range(reps):
+            if not historical:
+                rng = np.random.default_rng([88653, sites, replicate])
             counts = rng.multinomial(sites, law)
             data = np.repeat(patterns_by_tip, counts, axis=1)
+            if np.any(np.bincount(data.ravel(), minlength=4)==0):
+                # All four fits use the same positive empirical base frequencies.
+                continue
             sim, pi, _ = similarities(data, 4, "gtr")
             _, _, basis = spectral_data(data, pi, 3)
             estimates = {}
@@ -116,17 +122,26 @@ def compare(reps):
                 estimates[key] = np.nan, distance_limbs(data, pi, sim, a)
             for key, (a, lens) in estimates.items():
                 fits[key].append((abs(a-TRUE_SHAPE), np.mean(abs(lens-truth))))
+            if "mixed" in estimates:
+                baseline_on_mixed.append(fits["constant"][-1][1])
             if "mixed" in estimates and "likelihood" in estimates:
                 paired.append(np.array(fits["mixed"][-1])<fits["likelihood"][-1])
         for key, errors in fits.items():
             med = np.median(errors, axis=0) if errors else [np.nan, np.nan]
             print(sites, key, len(errors), "of", reps, "median absolute shape error", f"{med[0]:.6f}",
-                  "median mean absolute limb error", f"{med[1]:.6f}", flush=True)
+                  "median mean absolute limb error", f"{med[1]:.6f}",
+                  "90th percentile limb error",
+                  f"{np.quantile(np.asarray(errors)[:, 1], .9):.6f}" if errors else "NA", flush=True)
+        if baseline_on_mixed:
+            mixed_errors = np.asarray(fits["mixed"])[:, 1]
+            print("constant/mixed median branch errors on the same fits",
+                  np.median(baseline_on_mixed), np.median(mixed_errors),
+                  "mixed lower", np.sum(mixed_errors<baseline_on_mixed), "of", len(mixed_errors))
         print("mixed beats likelihood on shape and limbs respectively", np.sum(paired, axis=0),
               "in", len(paired), "paired fits", flush=True)
 
 
-def topology_comparison(reps):
+def topology_comparison(reps, site_counts=(500, 1000), historical=False):
     q = generator(PI, RATES)
     q /= -PI@q.diagonal()
     rates = category_means(TRUE_SHAPE, 4)
@@ -135,26 +150,32 @@ def topology_comparison(reps):
     truth = {(0, 1), (0, 1, 2), (4, 5, 6), (5, 6)}
     names = list(map(str, range(7)))
 
-    def correct(distances):
-        return splits_from_newick(neighbor_joining(distances, names)[0])==truth
+    def recovered_splits(distances):
+        estimated = splits_from_newick(neighbor_joining(distances, names)[0])
+        return len(estimated & truth)
 
     for design, edges in (("ordinary", EDGES), ("short_internals", short)):
         transitions = [np.cumsum([expm(q*t*r) for r in rates], axis=-1) for _, _, t in edges]
-        for sites in (2000, 20000):
+        for sites in site_counts:
             methods = ["constant", "mixed_3", "mixed_7", "known_shape"]
-            recovered = dict.fromkeys(methods, 0)
+            by_method = {key: [] for key in methods}
             failures = dict.fromkeys(methods, 0)
             for seed in range(reps):
-                rng = np.random.default_rng(71637+seed)
+                rng = np.random.default_rng(71637+seed if historical else [71637, sites, seed])
                 bins = rng.integers(0, 4, sites)
                 states = {7: rng.choice(4, sites, p=PI)}
                 for (parent, child, _), cumulative in zip(edges, transitions):
                     cutoffs = cumulative[bins, states[parent], :3]
                     states[child] = (rng.random((sites, 1))>cutoffs).sum(axis=1)
                 data = np.stack([states[k] for k in range(7)])
+                if np.any(np.bincount(data.ravel(), minlength=4)==0):
+                    for key in methods:
+                        failures[key] += 1
+                        by_method[key].append(0)
+                    continue
                 sim, pi, _ = similarities(data, 4, "gtr")
-                recovered["constant"] += correct(-np.log(sim))
-                recovered["known_shape"] += correct(inverse(sim, TRUE_SHAPE, 4, "mean", 0.))
+                by_method["constant"].append(recovered_splits(-np.log(sim)))
+                by_method["known_shape"].append(recovered_splits(inverse(sim, TRUE_SHAPE, 4, "mean", 0.)))
                 for anchors in (3, 7):
                     key = f"mixed_{anchors}"
                     _, _, basis = spectral_data(data, pi, anchors)
@@ -162,10 +183,19 @@ def topology_comparison(reps):
                         shape, _ = mixed_root(data[:anchors], pi, basis, SHAPE_BOUNDS, 4, "mean", 0.)
                     except ValueError:
                         failures[key] += 1
+                        by_method[key].append(0)
                         continue
-                    recovered[key] += correct(inverse(sim, shape, 4, "mean", 0.))
+                    by_method[key].append(recovered_splits(inverse(sim, shape, 4, "mean", 0.)))
+            recovered = {key: scores.count(len(truth)) for key, scores in by_method.items()}
+            split_fractions = {key: round(float(np.mean(scores))/len(truth), 5) for key, scores in by_method.items()}
             print(design, sites, "exact topology counts", recovered, "out of", reps,
-                  "fit failures", failures, flush=True)
+                  "fit failures", failures, "fraction of true splits returned", split_fractions, flush=True)
+            # Matched counts expose comparisons hidden by marginal success rates.
+            for key in ("mixed_3", "mixed_7"):
+                exact = np.asarray(by_method[key])==len(truth)
+                constant = np.asarray(by_method["constant"])==len(truth)
+                print(key, "only mixed exact", np.sum(exact & ~constant),
+                      "only constant exact", np.sum(~exact & constant), flush=True)
 
 
 def method_figure(path):
@@ -207,15 +237,23 @@ def method_figure(path):
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--replicates", type=int, default=30)
+    parser.add_argument("--replicates", type=int, help="default 100 on short alignments or 30 in the historical long-sequence benchmark")
+    parser.add_argument("--long", action="store_true", help="reproduce the earlier long-sequence designs and random streams")
+    parser.add_argument("--sites", nargs="+", type=int, help="override the default 500 and 1000 sites")
     parser.add_argument("--experiment", choices=["tripod", "topology", "both", "figure"], default="both")
     args = parser.parse_args()
+    if args.long and args.sites:
+        parser.error("use either --long or --sites")
+    if args.sites and min(args.sites)<1:
+        parser.error("site counts must be positive")
+    if args.replicates is None:
+        args.replicates = 30 if args.long else 100
     if args.replicates<1:
         parser.error("replicates must be positive")
     if args.experiment=="figure":
         from pathlib import Path
         method_figure(Path(__file__).with_name("tripod-calibration.pdf"))
     if args.experiment in ("tripod", "both"):
-        compare(args.replicates)
+        compare(args.replicates, (10000, 100000) if args.long else args.sites or (500, 1000), args.long)
     if args.experiment in ("topology", "both"):
-        topology_comparison(args.replicates)
+        topology_comparison(args.replicates, (2000, 20000) if args.long else args.sites or (500, 1000), args.long)
