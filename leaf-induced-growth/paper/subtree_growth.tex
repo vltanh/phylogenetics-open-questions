@@ -1,0 +1,398 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs}
+\usepackage[letterpaper,margin=0.92in,top=0.80in,bottom=0.82in]{geometry}
+\usepackage{xcolor,fancyhdr,tikz}
+\usepackage[colorlinks=true,urlcolor=teal!65!black,linkcolor=black]{hyperref}
+\hypersetup{pdftitle={The exponential growth constant for leaf-induced shapes of a rooted binary tree},pdfauthor={The-Anh Vu-Le}}
+\definecolor{ink}{HTML}{18342E}
+\definecolor{accent}{HTML}{246B58}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily Leaf-induced binary tree shapes}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\newcommand{\heading}[1]{\par\smallskip{\large\sffamily\bfseries\color{ink}#1}\par}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rows}{\mathcal V}
+\begin{document}
+
+\title{The exponential growth constant for leaf-induced shapes\\of a rooted binary tree}
+\author{The-Anh Vu-Le}
+\date{}
+\maketitle
+\begin{abstract}
+Taking all subsamples of the leaves of a single phylogenetic tree produces a family of
+rooted tree shapes. We determine the largest possible exponential growth rate of this
+family. If $S(n)$ is the maximum number of distinct nonempty restrictions of a rooted
+binary tree with $n$ leaves, then $S(n)=\Theta(65^{n/10})$ and the exponential
+growth constant is $65^{1/10}$. A path carrying a periodic sequence of side
+branches realizes this rate. For the
+upper bound we give a weighted inequality for attaching a branch and an explicit
+finite certificate of 24 weights. These two ingredients reduce the proof for arbitrary
+trees to integer comparisons on trees with at most nine leaves per branch.
+A Lean formalization proves the limit, determining the exponential base in
+Problem~5.2 of Clifton et al.
+\end{abstract}
+\section{Introduction}
+Consider a phylogeny on $n$ taxa, and suppose that only the branching pattern of a
+sample is recorded. Two samples of different taxa can give the same observation. For
+example, every three-taxon sample of a rooted binary phylogeny gives the same
+unlabelled shape. Four-taxon samples can distinguish a balanced split from a
+caterpillar. How many observations can a single phylogeny support if the sample size
+can also vary? The answer measures the worst-case number of entries in an explicit
+catalogue of these outcomes; it depends on the host topology even when branch lengths
+and sampling probabilities play no role.
+
+For a nonempty subset of leaves, take the subtree connecting them, root it at their
+most recent common ancestor, and suppress each vertex with a single child. Forget
+the taxon labels and the order of siblings. Let $\DD(T)$ be the set of shapes so
+obtained from $T$, let $|T|$ be its leaf count, and put
+$S(T)=|\DD(T)|$ and $S(n)=\max_{|T|=n}S(T)$. The empty outcome is excluded.
+\heading{Theorem}
+With $p=65^{1/10}$ one has $S(n)=\Theta(p^n)$. In particular,
+\[
+\boxed{\displaystyle \lim_{n\to\infty}S(n)^{1/n}=65^{1/10}
+      =1.51806838442875841086\ldots .}
+\]
+The proof gives $S(n)+1\leq (32/49)p^n$ for every $n\geq10$.
+The upper argument is an induction with a finite certificate checked in integer arithmetic.
+
+
+\section{Related work}
+The relevant counting questions depend on what is held fixed. The classical
+enumeration of Otter \cite{otter} counts all rooted tree shapes in a class.
+For rooted unordered full binary trees on $k$ leaves, the relevant counts are
+the Wedderburn--Etherington numbers $b_k$ \cite{etherington}. Their generating
+function $B(z)=\sum_{k\ge1}b_k z^k$ satisfies
+$B(z)=z+(B(z)^2+B(z^2))/2$: the extra term accounts for two identical children.
+In particular $b_k$ bounds the number of $k$-leaf shapes in any one host. Counting all possible shapes separately
+at each $k$ discards the requirement that the same host must realize them.
+That requirement is central here.
+
+For particular hosts, Dossou-Olory obtained a nonlinear recurrence and an asymptotic
+formula for the number of distinct shapes in leaf-Fibonacci trees \cite{fib}.
+The parameter in that recurrence is the order of the Fibonacci construction; the
+leaf count of the tree of order $j$ is $F_{j+2}$. Dossou-Olory and Boadi
+\cite{complete} treated complete $d$-ary trees and $d$-ary caterpillars. For the
+complete binary tree on $2^h$ leaves, their exponential base per leaf is approximately
+$1.24602$. They also determined the minimum for general topological trees on
+$n\geq5$ leaves. Precisely the star and binary caterpillar have only $n$ distinct
+restrictions. These results illustrate the range of behaviour within individual
+families.
+
+Clifton et al.\ \cite{decks} study both the set of restricted shapes at each
+sample size (the deck) and the multiset retaining occurrence counts (the multideck).
+For the maximum of the sum of the deck cardinalities, their Theorems 4.10 and 4.13
+give $S(n)=O(1.8648^n)$ and $S(n)=\Omega(5^{n/4})$. Their upper proof compares the
+available $k$-leaf shapes with the $\binom nk$ samples. Their lower construction
+repeats a four-leaf arrangement of side branches. Problem~5.2 asks for improved
+asymptotic bounds. The ten-leaf construction below improves the lower bound, and a
+weighted count that is stable under every root split proves its optimality in
+exponential order.
+
+Two other extremal problems help locate the scope of this result. Universal trees
+must contain every shape of a specified size. For a universal host for $k$-leaf
+shapes, Clifton et al. give an $\Omega(k\log k)$ lower bound and an $O(k^2)$
+upper bound on the minimum host size \cite{universal}. Inducibility fixes one shape and maximizes its sampling density
+\cite{induce}. Here each shape contributes once even when many subsets induce it.
+Czabarka, Székely and Wagner also obtained the base $5^{1/4}$ for a graph-theoretic
+problem counting isomorphism classes of ordinary subtrees in a host of a given
+vertex order \cite{ordinary}. Leaf restriction allows path suppression and measures
+host size in leaves, so that result does not imply the phylogenetic bound.
+
+\section{The lower construction}
+
+Write $(A,B)$ for the tree joining two shapes under a new root. Let $L$ be a
+leaf, $C=(L,L)$, $H=(L,C)$, and $G=(L,(C,H))$. The six-leaf tree $G$ has
+nine induced shapes. The counts in sizes one through six are $1,1,1,2,3,1$.
+Indeed its five-leaf shapes are $(C,H)$, $(L,(L,H))$, and $(L,(C,C))$,
+and these contain both four-leaf shapes.
+
+Along a path attach the side branches $L,C,L,G$, repeat this block $t$ times,
+and finish with a seven-leaf tree (Figure~\ref{fig:block}). Retain all seven terminal leaves. Each side
+can disappear or contribute one shape, a letter in $\DD(G)$. The surviving
+word determines the induced tree and can be recovered from it. With more than
+seven leaves, exactly one child continues toward the terminal tree and has at
+least seven leaves. Record the other child and repeat.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.03cm,y=0.68cm,thick,line cap=round,
+  dot/.style={circle,fill=black,inner sep=1.5pt},
+  tip/.style={circle,fill=accent,inner sep=1.8pt}]
+  \draw (0,0) -- (6.7,0);
+  \foreach \x in {0,1.5,3,4.9} \node[dot] at (\x,0) {};
+  \node[above] at (0,0) {\small root};
+  \node[right] at (6.7,0) {\small continuation};
+  \draw (0,0) -- (0,-1) (1.5,0) -- (1.5,-.6)
+    (1.14,-1.18) -- (1.5,-.6) -- (1.86,-1.18) (3,0) -- (3,-1);
+  \draw (4.9,0) -- (4.9,-.57) -- (4.22,-1.16)
+    (4.9,-.57) -- (5.55,-1.16) -- (5,-1.82)
+    (5.55,-1.16) -- (6.1,-1.82) -- (5.85,-2.43)
+    (6.1,-1.82) -- (6.5,-2.43) -- (6.25,-3.02)
+    (6.5,-2.43) -- (6.75,-3.02)
+    (4.73,-2.43) -- (5,-1.82) -- (5.27,-2.43);
+  \foreach \x/\y in {0/-1,1.14/-1.18,1.86/-1.18,3/-1,4.22/-1.16,4.73/-2.43,5.27/-2.43,5.85/-2.43,6.25/-3.02,6.75/-3.02}
+    \node[tip] at (\x,\y) {};
+  \node[below] at (0,-1.07) {$L$};
+  \node[below] at (1.5,-1.22) {$C$};
+  \node[below] at (3,-1.07) {$L$};
+  \node at (4.4,-1.94) {$G$};
+\end{tikzpicture}
+\caption{One period of the lower construction. The four side branches have
+ten leaves in total. The right edge leads to another period or to the terminal
+tree. A sample may skip each side branch or retain one of its induced shapes.}
+\label{fig:block}
+\end{figure}
+
+The count uses the last-letter decomposition familiar from distinct-subsequence enumeration \cite{words}. Here a position can supply any letter from the deck of a side tree. Let $e_s$ count the distinct attainable words ending in letter $s$ and put
+$D=1+\sum_s e_s$ for the count including the empty word. At a position allowing
+$s$, replace $e_s$ by the old $D$. Each old word can acquire that final letter,
+and every old word already ending in $s$ has an attainable prefix. Counts for
+disallowed letters stay fixed. After each $G$, all nine counts equal $v$, with
+$v=0$ initially. Through the next three positions $L,C,L$, the successive totals
+are $2+17v$, $5+41v$, and $8+65v$. The next $G$ sets all counts to $8+65v$.
+Consequently
+\[
+ S(10t+7)\ \geq\ 1+9\frac{65^t-1}{8}
+               =\frac{9\cdot65^t-1}{8}.
+\]
+Joining an extra leaf above the old root preserves every old restriction, so
+$S(n)$ is nondecreasing. Taking $t=\lfloor(n-7)/10\rfloor$ gives
+$S(n)=\Omega(p^n)$ for arbitrary $n$.
+
+There is a short certificate for the factor 65 that avoids counting interactions
+between successive blocks. Let $U$ be the words attainable from $L,C,L$, and
+$V$ those attainable from $L,C,L,G$. The calculation for the first block gives
+$|U|=8$ and $|V|=73$. Every proper prefix of a word in $V$ occurs before the
+last position and hence belongs to $U$. Thus $V\setminus U$ consists of 65
+words, none a prefix of another. Concatenating one of these words per block
+gives $65^t$ distinct words, decodable from left to right. The Lean proof
+uses this construction and checks the single-block counts directly.
+
+\section{Weighted restriction counts}
+Call the nine shapes in $I=\DD(G)$ tracked. A vector $a$ has one nonnegative
+coordinate $a_s$ for each $s\in I$ and a default coordinate $h$. Set $a_s=h$
+for every untracked shape. We use vectors for which $a_s\leq h$ and
+$a_u\leq a_s$ whenever $u\in\DD(s)$. The set $I$ is closed under taking
+induced shapes, so these conditions can be checked on $I$.
+
+Count the empty shape $\varnothing$ as well, writing $\DD^+(T)=\DD(T)\cup\{\varnothing\}$.
+Give the empty shape and the one-leaf shape weight $h$. For a non-leaf shape
+$r=(u,v)$ define $\wt_a(r)=\min(a_u,a_v)$ and put
+\[
+ W_a(T)=\sum_{r\in\DD^+(T)}\wt_a(r).
+\]
+This definition uses the coordinates of the two children. In particular,
+$W_{\1}(T)=S(T)+1$. The weighted count is coordinatewise increasing and
+positively homogeneous.
+
+For a nonempty side tree $J$, write $A=I\cap\DD(J)$ and
+$g=\sum_{s\in\DD(J)}a_s$. Define the vector $E_Ja$ by
+\[
+ (E_Ja)_s=\begin{cases}g&s\in A,\\g+a_s&s\in I\setminus A,\end{cases}
+ \qquad (E_Ja)_{\rm default}=g+h .
+\]
+The same formula assigns $g+h$ to each untracked shape.
+
+\heading{Attachment lemma}
+For all nonempty trees $J,B$ and every vector with the stated properties,
+\[
+                    W_a((J,B))\ \leq\ W_{E_Ja}(B).
+\]
+To prove this, retain the outcomes from $\DD^+(B)$ except for each non-leaf
+shape with a root child in $A$. Every shape set aside is a join of a shape from
+$\DD(J)$ and a shape from $\DD(B)$, since its other child is itself induced by
+$B$. The retained outcomes keep their original weights.
+
+The remaining outcomes can be covered for a total additional weight of at
+most $g|\DD^+(B)|$. For each $s\in\DD(J)$ and each nonempty $u\in\DD(B)$
+allow weight $a_s$ for the outcome $(s,u)$. Its actual weight is at most $a_s$.
+For $u=\varnothing$ the same allowance covers any non-leaf $s$ arising from
+$J$ alone. Its root children are induced by $s$, so $\wt_a(s)\leq a_s$.
+The singleton and empty shapes were retained from $B$.
+
+For each $r\in\DD^+(B)$ the new weight $\wt_{E_Ja}(r)$ is $g$ plus its
+retained weight, counting its retained weight as zero if it was set aside.
+For a non-leaf shape this follows by taking the minimum of its two updated child
+coordinates. For the singleton and empty shapes it follows from the updated
+default. Summation gives the claimed inequality.
+
+We also use a bound valid at every split. Each outcome of $(X,Y)$ is represented
+by a pair in $\DD^+(X)\times\DD^+(Y)$, interpreting a join with the empty shape
+as returning the other input. Since all weights are at most $h$,
+\[
+ W_a((X,Y))\leq h\,W_{\1}(X)\,W_{\1}(Y).
+\]
+
+\section{The certificate and the extremal bound}
+Put $K=49/32$. The 24 vectors $\rows$ specified in Appendix~\ref{app:data} satisfy the following
+finite facts, verified by the accompanying \texttt{verify\_exact\_growth.py}.
+\begin{enumerate}
+\item $\1\in\rows$. Every vector satisfies the coordinate hypotheses of the
+attachment lemma and has default $h\leq K$.
+\item For every $a\in\rows$ and every $J$ on at most nine leaves, there is
+$b\in\rows$ such that $p^{-|J|}E_Ja\leq b$ coordinatewise.
+\item For every $a\in\rows$ and every $X,Y$ on at most nine leaves each with
+$n=|X|+|Y|\geq10$, one has $W_a((X,Y))\leq p^n/K$.
+\end{enumerate}
+
+We prove, simultaneously for all $a\in\rows$, that
+\[
+        W_a(T)\leq p^{|T|}/K \qquad (|T|\geq10).
+\]
+Let $T=(X,Y)$ have $n$ leaves. Induct on $n$. If both children have at most
+nine leaves, fact 3 proves the assertion, including the initial cases.
+If one child $J$ has at most nine leaves and the other child $B$ has at least
+ten, choose $b$ as in fact 2. The attachment lemma, monotonicity, homogeneity
+and the induction hypothesis give
+\[
+ W_a(T)\ \leq\ W_{E_Ja}(B)
+        \ \leq\ p^{|J|}W_b(B)
+        \ \leq\ p^{|J|+|B|}/K .
+\]
+If both children have at least ten leaves, the general split bound, fact 1
+and the induction hypothesis at the all-ones vector give
+\[
+ W_a(T)\leq h W_{\1}(X)W_{\1}(Y)
+       \leq K\,\frac{p^{|X|}}{K}\frac{p^{|Y|}}{K}
+       =\frac{p^n}{K}.
+\]
+These cases exhaust all splits. Setting $a=\1$ gives the universal upper bound.
+Combining it with the family in Section~3 proves the theorem.
+
+\heading{Reproducing the finite proof}
+Run \texttt{python3 verify\_exact\_growth.py} with Python 3.10 or later. The
+script generates every unordered tree on at most nine leaves by joining smaller
+trees. There are 94 such shapes. It calculates each deck by retaining shapes
+from either child alone and adjoining all unordered joins drawn from both
+nonempty child decks. This recursion follows by partitioning a leaf subset
+between the two children.
+
+The verifier checks 2,256 transitions for fact 2. For fact 3 it considers all
+4,372 unordered pairs of small trees whose combined size is at least ten,
+giving 104,928 inequalities across the vectors. Success requires every
+inequality. All comparisons use the identity $p^{10}=65$ and integer arithmetic.
+
+The Lean development proves the same upper bound directly from the recursive
+definition of a deck. Its small profiles carry both the leaf count and the
+deck, and closure under joining proves the list covers every tree on at most
+nine leaves. For 68 profiles the weighted induction bound already holds for
+every row, so the attachment lemma applies with any of these profiles as the
+continuing branch. For the remaining 26 profiles the kernel checks the base
+inequalities on pairs. Inexpensive cardinality bounds discharge a pair whenever
+they suffice. The proof of the limit uses the periodic lower construction and
+squeezes the $n$th root between two sequences tending to $p$.
+The theorem of record is \texttt{LeafGrowth.exact\_growth} in
+\texttt{Solution.lean}.
+
+
+\section{Consequences and further questions}
+Let $M(n)$ be the maximum, over $n$-leaf hosts and choices of sample size $k$,
+of the number of distinct $k$-leaf restrictions. Since different sizes give disjoint
+decks, $M(n)\leq S(n)\leq n M(n)$. Thus $M(n)^{1/n}$ also tends to $65^{1/10}$.
+The argument allows the maximizing sample size to depend on $n$.
+It leaves open the profile when $k/n$ is prescribed. Other finite-size questions are
+whether $S(n)/65^{n/10}$ has limits along congruence classes and which trees
+maximize $S(T)$ at each $n$. The periodic family establishes the exponential rate;
+a classification of finite maximizers would require further structure.
+
+\paragraph{Computation and authorship.}
+The accompanying Python verifier uses exact integer arithmetic. OpenAI Codex
+generated the proof, certificate, software and manuscript in an interactive
+research session. The repository maintainer is The-Anh Vu-Le. Independent expert
+review is pending.
+
+\appendix
+\section{Certificate data}\label{app:data}
+Define $P=(L,H)$, $B=(C,C)$, $F=(L,B)$ and $J=(C,H)$, in addition to
+$L,C,H,G$ in Section~3. The alphabet $I$ consists of
+\[
+       L,\ C,\ H,\ P,\ B,\ (L,P),\ F,\ J,\ G.
+\]
+Let $a_0=\1$. For $a_1$, divide all entries in the following row by 2080.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Coordinate & $L$ & $C$ & Each of the other seven & Default\\
+\midrule
+Numerator & 1176 & 2352 & 3136 & 3185\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each entry $(i,k,Z)$ below specifies $a_i=p^{-|Z|}E_Za_k$. This table
+defines all remaining vectors and does not require a search.
+\begin{center}
+\begin{tabular}{rrl@{\hspace{3.5em}}rrl}
+\toprule
+$i$ & $k$ & $Z$ & $i$ & $k$ & $Z$\\
+\midrule
+2 & 1 & $G$      & 13 & 1 & $(C,B)$ \\
+3 & 2 & $L$      & 14 & 2 & $C$ \\
+4 & 3 & $C$      & 15 & 3 & $H$ \\
+5 & 0 & $C$      & 16 & 5 & $L$ \\
+6 & 1 & $H$      & 17 & 6 & $L$ \\
+7 & 1 & $P$      & 18 & 9 & $L$ \\
+8 & 1 & $B$      & 19 & 10 & $L$ \\
+9 & 1 & $F$      & 20 & 14 & $L$ \\
+10 & 1 & $J$     & 21 & 15 & $L$ \\
+11 & 1 & $(L,F)$ & 22 & 17 & $C$ \\
+12 & 1 & $(C,P)$ & 23 & 21 & $C$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each vector has the form $u/(2080p^e)$ for an integer vector $u$ and a
+nonnegative integer $e$. Applying an instruction replaces $u$ by $E_Zu$
+and increases $e$ by $|Z|$. To compare coordinates $x/(2080p^e)$ and
+$y/(2080p^f)$, the exact test for the first to be at most the second is
+\[
+                        x^{10}65^f\leq y^{10}65^e .
+\]
+For a base tree $(X,Y)$, enumerate the distinct unordered root-child pairs
+of its induced non-leaf shapes. Let $u_*$ be the default entry of $u$, and
+use that entry for all untracked shapes. Its integer score is
+\[
+ w=2u_*+\sum_{\{s,t\}}\min(u_s,u_t),
+\]
+where an equal-child pair is included once when present. Fact 3 is exactly
+$(49w)^{10}\leq(32\cdot2080)^{10}65^{n+e}$.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{decks} A. Clifton, É. Czabarka, A. Dossou-Olory, K. Liu, S. Loeb,
+U. Okur, L. Székely and K. Wicke. Decks of rooted binary trees.
+\emph{European Journal of Combinatorics} 124 (2025), 104076.
+\href{https://doi.org/10.1016/j.ejc.2024.104076}{doi:10.1016/j.ejc.2024.104076}.
+\bibitem{universal} A. Clifton, É. Czabarka, K. Liu, S. Loeb, U. Okur, L. Székely
+and K. Wicke. Universal rooted phylogenetic tree shapes and universal tanglegrams.
+\href{https://arxiv.org/abs/2308.06580}{arXiv:2308.06580} (2023).
+\bibitem{ordinary} É. Czabarka, L. A. Székely and S. Wagner. On the number of
+nonisomorphic subtrees of a tree. \emph{Journal of Graph Theory} 87 (2018), 89--95.
+\href{https://doi.org/10.1002/jgt.22144}{doi:10.1002/jgt.22144}.
+\bibitem{induce} É. Czabarka, L. A. Székely and S. Wagner. Inducibility in binary
+trees and crossings in random tanglegrams. \emph{SIAM Journal on Discrete Mathematics} 31 (2017), 1732--1750. \href{https://doi.org/10.1137/16M1060741}{doi:10.1137/16M1060741}.
+\bibitem{fib} A. A. V. Dossou-Olory. Leaf-induced subtrees of leaf-Fibonacci trees.
+\emph{Discrete Mathematics Letters} 1 (2019), 1--7.
+\href{https://arxiv.org/abs/1811.06392}{arXiv:1811.06392}.
+\bibitem{complete} A. A. V. Dossou-Olory and I. Boadi. On isomorphism classes of
+leaf-induced subtrees in topological trees.
+\href{https://arxiv.org/abs/2206.14287}{arXiv:2206.14287} (2022).
+\bibitem{words} C. Elzinga, S. Rahmann and H. Wang. Algorithms for subsequence
+combinatorics. \emph{Theoretical Computer Science} 409 (2008), 394--404.
+\href{https://doi.org/10.1016/j.tcs.2008.08.035}{doi:10.1016/j.tcs.2008.08.035}.
+\bibitem{etherington} I. M. H. Etherington. Non-associate powers and a functional
+equation. \emph{Mathematical Gazette} 21 (1937), 36--39.
+\href{https://doi.org/10.2307/3605743}{doi:10.2307/3605743}.
+\bibitem{otter} R. Otter. The number of trees. \emph{Annals of Mathematics}
+49 (1948), 583--599. \href{https://doi.org/10.2307/1969048}{doi:10.2307/1969048}.
+\end{thebibliography}
+\endgroup
+\end{document}
