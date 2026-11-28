@@ -48,6 +48,14 @@ def main():
         for residue in range(1, modulus+1):
             line = alphabet_tail(k, residue)
             assert line.slope == modulus * dyadic_depth(k)
+            start = (2*residue+1)*(k-1)+1
+            def value(t):
+                return cutoffs(2*(residue+modulus*t), k)[-1]
+            at_start = value(start)
+            slope = value(start+1) - at_start
+            assert slope == line.slope and at_start == slope*start+line.intercept
+            for t in [start+2, start+137, 10**40+start]:
+                assert value(t) == at_start + (t-start)*slope
             for t in [line.start, line.start+1, line.start+17]:
                 p = residue + modulus*t
                 assert cutoffs(2*p, k)[-1] == line.slope*t+line.intercept

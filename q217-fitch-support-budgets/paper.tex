@@ -20,8 +20,8 @@ operations, independent of the alphabet size. For an even alphabet \(2p\),
 exactly three supporting tips are necessary and sufficient precisely at heights
 \(p<h\le\lfloor(3p+1)/2\rfloor\). For each fixed budget the threshold changes
 affinely with alphabet size on each sufficiently late residue class. We give
-its exact leading coefficient and an algorithm certifying where each affine
-formula starts.
+its exact leading coefficient and a uniform starting point on each residue.
+Two evaluations at prescribed alphabet sizes determine every subsequent value on that residue.
 \end{abstract}
 
 \section{A small number of observations can force a root state}
@@ -136,7 +136,11 @@ For all \(p,k\ge1\),
 \]
 For fixed \(k\), \(H_{2p}(k)/p\) tends to \(L(k)\). More precisely, on each
 residue of \(p\) modulo \(D=2^{k-1}\), the difference \(H_{2p}(k)-pL(k)\)
-is eventually constant. The constants and valid starting points are computable.
+is constant whenever \(p=s+Dt\), \(1\le s\le D\) and
+\(t\ge T=(2s+1)(k-1)+1\). In particular, writing \(G(t)=H_{2(s+Dt)}(k)\),
+\[
+G(t)=G(T)+(t-T)\bigl(G(T+1)-G(T)\bigr)\qquad(t\ge T).
+\]
 \end{theorem}
 \begin{proof}
 The odd-alphabet formula \cite{odd,prior} is
@@ -155,17 +159,20 @@ a division \(i+j=k\) by
 The base \(k=1\) is immediate, and rounding down gives the upper bound.
 
 Fix \(k\), and write \(p=s+Dt\) with \(1\le s\le D\) and integer \(t\ge0\).
-Inductively, each threshold at budget \(j\le k\) eventually has the form
-\(u_j t+v_j\) with integer slope divisible by \(D/2^{j-1}\). The initial
-zero and the parameter \(2p\) obey the divisibility claim. In a transition
-to budget \(j\), each child slope is divisible by \(D/2^{j-2}\). The
-floor of the half-sum therefore has integer slope divisible by
-\(D/2^{j-1}\); the two other candidates also satisfy the claim. Each finite
-minimum or maximum eventually selects a line, determined first by slope
-and then by intercept. A valid starting point is the largest of the child
-starting points and all integer crossing thresholds against that line.
-This proves the effective eventual form. The two-sided bound, which has
-width bounded independently of \(t\), forces \(u_k=DL(k)\).
+For each budget \(j\le k\), we claim that for \(t\ge (2s+1)(j-1)+1\)
+the threshold at budget \(j\) equals \(u_jt+v_j\), where
+\(D/2^{j-1}\) divides \(u_j\) and \(0\le v_j\le (2s+1)(j-1)\).
+At budget one both coefficients vanish. For a split \(i+i'=j\), the two
+child slopes are divisible by \(D/2^{j-2}\), as is the slope of \(2p\).
+The half-sum in the recurrence thus halves the slope exactly and takes
+the integer part of half the intercept. Before halving, this intercept is at most
+\((2s+1)(i-1+i'-1)+2s+1=(2s+1)(j-1)\). Each of the other two candidate
+intercepts also satisfies the bound. All three slopes are divisible by \(D/2^{j-1}\).
+Once \(t>(2s+1)(j-1)\), a difference of at least one in the integer slopes
+dominates every possible difference in intercepts. The ordering of all candidate
+lines is then fixed, and taking the required minima and maximum selects
+a line with the claimed coefficients. This proves the induction. At budget \(k\)
+the two-sided bound has width independent of \(t\), forcing \(u_k=DL(k)\).
 \end{proof}
 The period bound is sufficient and need not be minimal. When \(k=3\) the
 rounding depends on \(p\) modulo two, and when \(k=5\) it depends on \(p\)
@@ -178,13 +185,16 @@ two subtrees have identical shapes.
 The Lean declaration \texttt{literal\_cutoff} quantifies over finite
 alphabets and actual colorings of the complete binary tree. It proves
 Theorem~\ref{thm:main} from the formal forward recurrence and its attainment.
-Separate declarations verify the full three-occurrence range and the Q217
-witness. The asymptotic and periodic assertions of Theorem~\ref{thm:slope}
-have the manuscript proof above. The executable verifies 8,320 inverse
-cutoffs against the forward recurrence, independently combines literal
-Fitch sets for alphabets through eight, and checks affine-tail coefficients
-and values on every residue for budgets through ten. The crossing thresholds
-in that implementation come from integer comparisons of candidate lines.
+The declaration \texttt{first\_six} proves all six closed expressions in
+Corollary~\ref{cor:small}. In Theorem~\ref{thm:slope},
+\texttt{floor\_bounds} and \texttt{alphabet\_limit} prove the finite bounds
+and limiting coefficient. The declarations \texttt{effective\_tail},
+\texttt{tail\_from\_two\_values} and \texttt{residue\_stability} prove the
+uniform onset, the extrapolation formula and constancy of the residue offset.
+The independent checker compares 8,320 cutoffs with the forward recurrence
+and combines literal Fitch sets on alphabets through eight. It compares the
+uniform two-evaluation formula with a separate algorithm that calculates
+pairwise crossing thresholds, on every residue for budgets through ten.
 The repository includes the pinned dependencies and exact reproduction
 commands.
 
