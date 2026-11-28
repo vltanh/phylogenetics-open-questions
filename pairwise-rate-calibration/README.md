@@ -15,6 +15,21 @@ Three fixed anchor taxa and two further taxa generically identify an unknown one
 
 The sparse design calibrates the law. Recovering the whole tree and its edge parameters uses complete pairs. If m probes are available and the three anchor readings are intact, maximum agreement also recovers the law after e arbitrary probe-block errors and s erasures whenever 2e + s < m − d. The companion [finite-rate study](../finite-rate-pairwise/) obtains earlier bounds for finite mixtures and [the F81 study](../f81-gamma-invariant/) treats full quartet patterns.
 
+## HKY85, T92, TN93 and GTR
+
+Both FASTA estimators accept `--model hky85`, `t92`, `tn93` and `gtr`. TN93 denotes Tamura–Nei 1993. HKY85 returns the transition exchangeability relative to transversions. T92 also estimates GC content under complementary-base equality. TN93 returns separate A↔G and C↔T exchangeability ratios. GTR estimates the unrestricted stationary reversible generator, normalized to one expected substitution per unit length.
+
+After calibration, an observable score from three aligned taxa separates inherited speed switching from its slow-mode-matched static law with the same generator on **every positive tripod**. It works through repeated base decay rates, including JC. With two distinct rates, one additional faster-mode reading already separates these same-generator predictions at any positive distance. These uniform-in-length results cover ordered reversible speed chains and Poisson redraws. Arbitrary finite reversible speed chains give generic tripod separation.
+
+Under nonuniform HKY85, T92 and TN93, `--skew-channel` selects a nucleotide contrast with a nonzero stationary third moment, calibrates in that contrast, and reports its observed three-tip residual. In the population theorem a static rival may refit its entire GTR matrix if it must match one observed pair table and the calibrated contrast. This requires calibration within the combined candidate rate-law family. For any finite reversible clock of at most K speed states and two distinct base decay rates, K + m − 1 different positive path lengths exclude a refitted static matrix after calibrating a reference law with m atoms. Three distances suffice for two speed states, including at uniform base frequencies. A short alignment or nearly uniform frequencies can yield little empirical separation. [Derivations and proof](nucleotide.tex) · [Formalized algebra](Calibration/Nucleotide.lean)
+
+~~~sh
+python infer.py alignment.fa --model t92
+python infer_covarion.py alignment.fa --model tn93 --process reset
+python infer_covarion.py alignment.fa --model hky85 --skew-channel
+python verify_nucleotide.py
+~~~
+
 ## Rates that change along lineages
 
 The new [paper section](switching.tex) lets descendants inherit a changing site speed. The following are sufficient generic population counts for model parameters. Complete pairs recover the unrooted tree. Counts refer to distinct taxon pairs.
@@ -31,7 +46,8 @@ For the last model, two distinct substitution modes identify the switching fract
 A static mixture can exactly reproduce the reference-mode pairs. For stationary F81 on DNA, including Jukes–Cantor, a single centered three-tip nucleotide moment separates switching from that matched static law on every positive tripod after calibration. For stationary symmetric binary data all three-tip distributions agree, and for every four positive pendants there is exactly one exceptional internal length for the four-sign comparison. A second GTR mode, or a single four-sign measurement on a resolved quartet, generically distinguishes the switching mechanism from that matched static model under the stated calibration assumptions. Formalized steps include finite-state moment identities, physical parameter inverses, the two-state quartet bridge formula, and the integral uniqueness bound in the renewal argument. [Switching Lean proof](Calibration/Switching.lean)
 
 ~~~sh
-python infer_covarion.py alignment.fa --model sign --positive-states AG\npython infer_covarion.py alignment.fa --model f81 --process reset
+python infer_covarion.py alignment.fa --model sign --positive-states AG
+python infer_covarion.py alignment.fa --model f81 --process reset
 python infer_covarion.py alignment.fa --model gtr --active-rates discrete-gamma --categories 4
 python infer_covarion.py alignment.fa --process reset --active-rates gamma --nodes 64
 python infer_covarion.py alignment.fa --process reset --categories 4 --fraction-bounds 0.1 1 --joint

@@ -4,7 +4,7 @@ from itertools import combinations, product
 import json
 
 import numpy as np
-from scipy.linalg import null_space
+import nucleotide
 from scipy.optimize import brentq, least_squares
 from scipy.special import roots_genlaguerre
 
@@ -69,16 +69,21 @@ class Clock:
             raise ValueError("Laplace inversion did not converge")
         return np.where(s==1,0.,x)
 
-    def survival(self, limbs):
+    def survival(self, limbs, mode=1.):
         """Expected attenuation given initial switch state and permanent site speed."""
-        rates, _ = self.spectrum()
+        rates, _ = self.spectrum(mode)
         low, high = np.split(rates,2)
-        c = self.rates/self.p
+        c = mode*self.rates/self.p
         lengths = np.asarray(limbs)[...,None]
         e0, e1 = np.exp(-lengths*low), np.exp(-lengths*high)
         diff = (e0-e1)/(high-low)
         off = e0+low*diff
         return off, off-c*diff
+
+    def stationary_arms(self, limbs, mode):
+        off, on = self.survival(limbs, mode)
+        return (np.concatenate((off, on), axis=-1),
+                np.r_[(1-self.p)*self.weights, self.p*self.weights])
 
     def triples(self, limbs):
         off,on=self.survival(limbs)
@@ -121,9 +126,17 @@ class ResetClock(Clock):
         mass = self.weights[self.rates==0].sum()
         return mass*((1-self.fraction)+self.fraction*np.exp(-self.k*(1-mass)*t))
 
-    def survival(self, limbs):
-        eigen,basis = self.eigen(1.)
+    def survival(self, limbs, mode=1.):
+        eigen,basis = self.eigen(mode)
         return (np.exp(-np.asarray(limbs)[...,None]*eigen)*(self.root@basis))@basis.T/self.root
+
+    def stationary_arms(self, limbs, mode):
+        moving = self.survival(limbs, mode)
+        if self.fraction == 1:
+            return moving, self.weights
+        frozen = np.exp(-mode*np.asarray(limbs)[..., None]*self.rates)
+        return (np.concatenate((moving, frozen), axis=-1),
+                np.r_[self.fraction*self.weights, (1-self.fraction)*self.weights])
 
     def triples(self, limbs):
         moving = self.survival(limbs).prod(axis=1)@self.weights
@@ -210,7 +223,7 @@ def sign_data(data, alphabet, positive):
     return np.where(data>=0,labels[data],0.)
 
 
-def readings(data, alphabet, model, positive):
+def readings(data, alphabet, model, positive, skew_channel=False):
     valid = data>=0
     counts = valid.astype(np.int64) @ valid.T.astype(np.int64)
     i,j = np.triu_indices(len(data),1)
@@ -233,10 +246,16 @@ def readings(data, alphabet, model, positive):
         info["pi"]=pi
     else:
         k = len(alphabet)
-        pi = np.bincount(data[valid],minlength=k)/valid.sum()
-        if pi.min() <= 0:
-            raise ValueError("every state in the GTR alphabet must occur")
-        basis = null_space(np.sqrt(pi)[None,:])
+        pi = nucleotide.frequencies(np.bincount(data[valid], minlength=k), model, alphabet)
+        basis = nucleotide.contrast_basis(pi, model, alphabet)
+        if skew_channel:
+            contrasts = basis / np.sqrt(pi)[:,None]
+            skews = pi @ (contrasts**3)
+            index = int(np.argmax(abs(skews)))
+            if abs(skews[index]) <= 32*np.finfo(float).eps*np.max(abs(contrasts[:,index]))**3:
+                raise ValueError("all three named contrasts have zero numerical skew; use the default nucleotide score")
+            info["channel_index"] = index
+            info["contrast"] = np.sign(skews[index])*contrasts[:,index]
         whiten = np.sqrt(np.outer(pi,pi))
         raw = []
         reference = None
@@ -245,9 +264,10 @@ def readings(data, alphabet, model, positive):
             use = valid[a]&valid[b]
             J = np.bincount(k*data[a,use]+data[b,use],minlength=k*k).reshape(k,k)/use.sum()
             M = basis.T@((J+J.T)/(2*whiten))@basis
-            eigen = np.linalg.eigvalsh(M)
+            eigen = (np.sort(nucleotide.named_channels(M, model)) if model in nucleotide.NAMED
+                     else np.linalg.eigvalsh(M))
             spectra.append(eigen)
-            s = eigen[-1]
+            s = M[index,index] if skew_channel else eigen[-1]
             raw.append(s)
             if reference is None or abs(s-.65)<reference[0]:
                 reference = (abs(s-.65),a,b,M)
@@ -283,16 +303,22 @@ def tree_metric(children,n):
     return d[:n,:n]
 
 
-def triple_report(clock,data,pi,dist,alphabet,anchors):
-    skew=pi*(1-pi)*(1-2*pi)
-    state=int(np.argmax(abs(skew)))
+def triple_report(clock,data,pi,dist,alphabet,anchors,contrast=None):
+    if contrast is None:
+        skew=pi*(1-pi)*(1-2*pi)
+        state=int(np.argmax(abs(skew)))
+        contrast=(np.arange(len(pi))==state).astype(float)-pi[state]
+        label={"indicator_state":alphabet[state],"centered_indicator_third_moment":float(skew[state])}
+    else:
+        label={"contrast":dict(zip(alphabet,contrast)), "stationary_third_moment":float(pi@contrast**3)}
+    third=float(pi@contrast**3)
     triples=[]; observed=[]; counts=[]
     for a,b,c in combinations(range(min(len(data),anchors)),3):
         sub=data[[a,b,c]]
         keep=np.all(sub>=0,axis=0)
         if not keep.any():
             continue
-        obs=(sub[:,keep]==state).astype(float)-pi[state]
+        obs=contrast[sub[:,keep]]
         observed.append(obs.prod(axis=0).mean())
         counts.append(int(keep.sum()))
         ab,ac,bc=dist[a,b],dist[a,c],dist[b,c]
@@ -300,12 +326,63 @@ def triple_report(clock,data,pi,dist,alphabet,anchors):
     if not triples:
         return {"triples":0}
     arms=np.maximum(triples,0.)
-    dyn=skew[state]*clock.triples(arms)
-    static=skew[state]*clock.similarity(arms.sum(axis=1))
-    return {"triples":len(triples),"indicator_state":alphabet[state],
-            "centered_indicator_third_moment":float(skew[state]),"minimum_joint_sites":min(counts),
+    dyn=third*clock.triples(arms)
+    static=third*clock.similarity(arms.sum(axis=1))
+    return {"triples":len(triples),**label,"minimum_joint_sites":min(counts),
             "switching_rmse":float(np.sqrt(np.mean((observed-dyn)**2))),
             "matched_static_rmse":float(np.sqrt(np.mean((observed-static)**2)))}
+
+
+def pattern_score(x, y, z, pi):
+    return (2. - (x==y)/pi[x] - (x==z)/pi[x] - (y==z)/pi[y]
+            + ((x==y)&(y==z))/pi[x]**2)
+
+
+def nucleotide_predictions(clock, pi, q, limbs):
+    """Expected cubic score on tripods in units of the slowest base decay."""
+    limbs = np.asarray(limbs)
+    root = np.sqrt(pi)
+    eigen, vectors = np.linalg.eigh(-root[:, None]*q/root[None, :])
+    if eigen[1] <= 0:
+        raise ValueError("the base generator needs one stationary class")
+    ratios = eigen[1:] / eigen[1]
+    f = vectors[:, 1:] / root[:, None]
+    coeff = np.einsum("s,si,sj,sk->ijk", pi, f, f, f)
+    arms = []
+    for mode in ratios:
+        surv, weights = clock.stationary_arms(limbs, mode)
+        arms.append(surv)
+    arms = np.stack(arms)
+    dynamic = np.einsum("ijk,inr,jnr,knr,r->n", coeff**2, arms[:,:,0,:],
+                        arms[:,:,1,:], arms[:,:,2,:], weights, optimize=True)
+    rates, masses = clock.spectrum()
+    static = np.zeros(len(limbs))
+    for i, j, k in np.ndindex(coeff.shape):
+        time = limbs @ ratios[[i,j,k]]
+        static += coeff[i,j,k]**2 * (np.exp(-time[:,None]*rates) @ masses)
+    return dynamic, static
+
+
+def nucleotide_report(clock, data, pi, q, dist, anchors):
+    arms, empirical, counts = [], [], []
+    for a,b,c in combinations(range(min(len(data),anchors)),3):
+        sub = data[[a,b,c]]
+        complete = np.all(sub>=0,axis=0)
+        if not complete.any():
+            continue
+        x,y,z = sub[:,complete]
+        empirical.append(pattern_score(x,y,z,pi).mean())
+        counts.append(int(complete.sum()))
+        ab, ac, bc = dist[a,b], dist[a,c], dist[b,c]
+        arms.append([(ab+ac-bc)/2,(ab+bc-ac)/2,(ac+bc-ab)/2])
+    if not counts:
+        return {"triples": 0}
+    dynamic, static = nucleotide_predictions(clock, pi, q, np.maximum(arms,0.))
+    obs = np.array(empirical)
+    return {"triples":len(counts), "minimum_joint_sites":min(counts),
+            "switching_rmse":float(np.sqrt(np.mean((dynamic-obs)**2))),
+            "same_generator_static_rmse":float(np.sqrt(np.mean((static-obs)**2))),
+            "mean_predicted_gap":float(np.mean(dynamic-static))}
 
 
 def quartet_report(clock, signs, dist, anchors):
@@ -333,13 +410,10 @@ def quartet_report(clock, signs, dist, anchors):
             "rms_model_separation":float(np.sqrt(np.mean((dyn-static)**2)))}
 
 
-def base_generator(clock, dist, info, counts):
-    _,i,j,M=info["reference"]
-    values,vectors=np.linalg.eigh(M)
-    t=dist[i,j]
+def invert_modes(clock, t, values, count):
     # The active occupation time can vanish, so the mode map has a positive floor.
     floor=clock.mode_floor(t)
-    eps=.5/(counts[i,j]+1)
+    eps=.5/(count+1)
     safe=np.clip(values,floor+eps*(1-floor),1-eps*(1-floor))
     def solve(s):
         hi=1.
@@ -348,7 +422,15 @@ def base_generator(clock, dist, info, counts):
         if clock.similarity(t,hi)>s:
             raise ValueError("substitution-mode inversion exceeds numerical range")
         return brentq(lambda g: clock.similarity(t,g)-s,0.,hi)
-    ratios=np.array([solve(s) for s in safe])
+    return np.array([solve(s) for s in safe]), int(np.count_nonzero(values!=safe))
+
+
+def base_generator(clock, dist, info, counts):
+    _,i,j,M=info["reference"]
+    values,vectors=np.linalg.eigh(M)
+    t=dist[i,j]
+    ratios, clipped = invert_modes(clock, t, values, counts[i,j])
+    eps=.5/(counts[i,j]+1)
     modes=info["basis"]@vectors
     pi=info["pi"]
     flux=-(modes*ratios)@modes.T*np.sqrt(np.outer(pi,pi))
@@ -359,6 +441,13 @@ def base_generator(clock, dist, info, counts):
     factor=float(-pi@np.diag(q))
     if factor<=0:
         raise ValueError("degenerate generator estimate")
+    root = np.sqrt(pi)
+    decays = np.linalg.eigvalsh(-root[:,None]*q/root[None,:])[1:]
+    if decays[0] <= 0:
+        raise ValueError("projected GTR estimate is disconnected")
+    # Flux clipping can change the slowest decay. Retain the calibrated
+    # reference unit when converting to expected substitutions per site.
+    relative = decays/decays[0]
     check = {}
     if len(values)>1:
         pair_times=dist[np.triu_indices(len(dist),1)]
@@ -367,12 +456,12 @@ def base_generator(clock, dist, info, counts):
         mask[pair_ids.index((i,j))]=False
         other_times=pair_times[mask]
         observed=info["spectra"][mask,:-1]
-        dynamic=np.column_stack([clock.similarity(other_times,g) for g in ratios[:-1]])
+        dynamic=np.column_stack([clock.similarity(other_times,g) for g in relative[:0:-1]])
         static_ratios=clock.inverse(np.clip(values[:-1],eps,1-eps))/t
         static=np.column_stack([clock.similarity(other_times*g) for g in static_ratios])
         check={"other_pairs":int(mask.sum()),"switching_rmse":float(np.sqrt(np.mean((dynamic-observed)**2))),
                "matched_static_rmse":float(np.sqrt(np.mean((static-observed)**2)))}
-    return q/factor,factor,int(negatives),int(np.count_nonzero(values!=safe)),check
+    return q/factor,float(factor/decays[0]),int(negatives),clipped,check
 
 
 def joint_fit(sim,counts,signs,clock,pars,bounds,args):
@@ -432,7 +521,9 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("fasta")
     parser.add_argument("--alphabet",default="ACGT")
-    parser.add_argument("--model",choices=["sign","f81","gtr"],default="sign")
+    parser.add_argument("--model",choices=["sign","f81","gtr",*nucleotide.NAMED],default="sign")
+    parser.add_argument("--skew-channel", action="store_true",
+                        help="calibrate a nonzero-skew named DNA contrast for a refitted static GTR comparison")
     parser.add_argument("--positive-states",default=None,help="default AG for DNA sign mode")
     parser.add_argument("--process",choices=["on-off","reset"],default="on-off")
     parser.add_argument("--active-rates",choices=["constant","discrete-gamma","gamma"],default=None)
@@ -448,6 +539,8 @@ def main():
     args=parser.parse_args()
     try:
         args.active_rates=args.active_rates or ("discrete-gamma" if args.process=="reset" else "constant")
+        if args.skew_channel and args.model not in nucleotide.NAMED:
+            raise ValueError("--skew-channel requires hky85, t92 or tn93")
         if args.fraction_bounds and args.process!="reset":
             raise ValueError("--fraction-bounds requires --process reset")
         if args.joint and args.model!="sign":
@@ -457,7 +550,7 @@ def main():
             raise ValueError("--positive-states applies to the sign model")
         plus=(args.positive_states or "AG").upper()
         names,data=read_fasta(args.fasta,alpha,complete=False)
-        sim,counts,info,clips=readings(data,alpha,args.model,plus)
+        sim,counts,info,clips=readings(data,alpha,args.model,plus,args.skew_channel)
         bounds=[args.on_bounds,args.switch_bounds,args.shape_bounds]
         if args.fraction_bounds:
             bounds.append(args.fraction_bounds)
@@ -493,6 +586,16 @@ def main():
                        clipped_modes=clipped,clipped_fluxes=neg,
                        length_unit="expected substitutions per site",
                        expected_substitutions_per_contrast_unit=scale)
+        elif args.model in nucleotide.NAMED:
+            _, i, j, reduced = info["reference"]
+            values = nucleotide.named_channels(reduced, args.model)
+            ratios, clips = invert_modes(clock, dist[i,j], values, counts[i,j])
+            Q, scale, params = nucleotide.named_generator(ratios, info["pi"], args.model, alpha,
+                                                     info.get("channel_index"))
+            out.update(base_generator=Q.tolist(), stationary=info["pi"].tolist(),
+                       substitution_parameters=params, clipped_modes=clips,
+                       length_unit="expected substitutions per site",
+                       expected_substitutions_per_contrast_unit=scale)
         elif args.model=="f81":
             pi=info["pi"]
             scale=float(1-pi@pi)
@@ -509,6 +612,14 @@ def main():
         if args.model=="f81":
             metric=tree_metric(children,len(names))/scale
             out["three_tip_check"]=triple_report(clock,data,pi,metric,alpha,args.anchors)
+        if args.model in (*nucleotide.NAMED, "gtr") and len(alpha)==4:
+            metric = tree_metric(children,len(names))/scale
+            if args.skew_channel:
+                out["reference_contrast"] = ["purine_pyrimidine", "within_purines", "within_pyrimidines"][info["channel_index"]]
+                out["three_tip_check"] = triple_report(clock,data,info["pi"],metric,alpha,args.anchors,info["contrast"])
+            else:
+                out["nucleotide_tripod_check"] = nucleotide_report(clock,data,info["pi"],Q,metric,args.anchors)
+            out["alphabet"] = alpha
         out.update(tree=tree,truncated_limbs=trunc)
         print(json.dumps(out,indent=2,allow_nan=False))
     except (ValueError,RuntimeError,FloatingPointError) as exc:

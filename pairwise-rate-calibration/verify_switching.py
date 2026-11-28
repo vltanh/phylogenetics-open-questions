@@ -287,7 +287,7 @@ def empirical(path):
         f=Path(temp)/"primate.fa"
         f.write_text(read_mtprim9(path))
         for model in ("on-off","reset"):
-            for channel in ("sign","gtr","f81"):
+            for channel in ("sign","gtr","f81","hky85","t92","tn93"):
                 cmd=[sys.executable,str(Path(__file__).with_name("infer_covarion.py")),str(f),
                      "--process",model,"--model",channel,"--anchors","9"]
                 record=json.loads(subprocess.check_output(cmd))

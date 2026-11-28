@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import rate_models
+import nucleotide
 from scipy.linalg import null_space
 from scipy.optimize import brentq, minimize
 from scipy.special import gammainc, gammaincc, gammaincinv, logsumexp
@@ -47,12 +48,10 @@ def pair_modes(data, i, j, basis, whitening):
     return basis.T @ ((joint + joint.T) / (2 * whitening)) @ basis
 
 
-def similarities(data, states, model):
+def similarities(data, states, model, alphabet="ACGT"):
     n, sites = data.shape
-    pi = np.bincount(data.ravel(), minlength=states) / data.size
-    if min(pi) <= 0:
-        raise ValueError("every state in the supplied alphabet must occur")
-    basis = null_space(np.sqrt(pi)[None, :])
+    pi = nucleotide.frequencies(np.bincount(data.ravel(), minlength=states), model, alphabet)
+    basis = nucleotide.contrast_basis(pi, model, alphabet)
     denom = 1 - pi @ pi
     whitening = np.sqrt(np.outer(pi, pi))
     results = np.eye(n)
@@ -62,7 +61,8 @@ def similarities(data, states, model):
             value = 1 - np.mean(data[i] != data[j]) / denom
         else:
             reduced = pair_modes(data, i, j, basis, whitening)
-            value = np.linalg.eigvalsh(reduced)[-1]
+            value = (nucleotide.named_channels(reduced, model).max() if model in nucleotide.NAMED
+                     else np.linalg.eigvalsh(reduced)[-1])
         eps = 0.5 / (sites + 1)
         safe = np.clip(value, eps, 1 - eps)
         clipped += int(safe != value)
@@ -429,7 +429,7 @@ def main():
     parser = argparse.ArgumentParser(__doc__)
     parser.add_argument("input", help="aligned FASTA or, with --nine-pairs, a JSON object")
     parser.add_argument("--nine-pairs", action="store_true", help="calibrate the selected rate law from nine scalar similarities")
-    parser.add_argument("--model", choices=["f81", "gtr", "shared-slow", "k3p", "binary-contrast", "commuting"], default="f81")
+    parser.add_argument("--model", choices=["f81", "gtr", *nucleotide.NAMED, "shared-slow", "k3p", "binary-contrast", "commuting"], default="f81")
     parser.add_argument("--positive-states", help="states assigned +1 in the binary-contrast model")
     parser.add_argument("--rates", choices=["gamma", *rate_models.DEFAULT_BOUNDS], default="gamma")
     parser.add_argument("--alphabet", default="ACGT")
@@ -486,7 +486,7 @@ def main():
             eps = .5/(1+data.shape[1])
             sim,clipped = commuting_channel(tables,pairs,len(data),eps)
         else:
-            sim, pi, clipped = similarities(data, len(args.alphabet), args.model)
+            sim, pi, clipped = similarities(data, len(args.alphabet), args.model, args.alphabet.upper())
         invariant, rates, root_count = 0., None, None
         inverse_fn = None
         parameter_out = {}
@@ -517,6 +517,19 @@ def main():
                     "shared-slow": "common slow mode"}[args.model]
             if args.model == "k3p":
                 pi = np.full(4, .25)  # Stationary law of the edge generators.
+        elif args.model in nucleotide.NAMED:
+            alphabet = args.alphabet.upper()
+            basis = nucleotide.contrast_basis(pi, args.model, alphabet)
+            i, j = min(itertools.combinations(range(len(sim)), 2), key=lambda ij: abs(sim[ij]-.65))
+            reduced = pair_modes(data, i, j, basis, np.sqrt(np.outer(pi, pi)))
+            values = nucleotide.named_channels(reduced, args.model)
+            eps = .5/(data.shape[1]+1)
+            safe = np.clip(values, invariant+eps*(1-invariant), 1-eps*(1-invariant))
+            invert = inverse_fn or (lambda s: inverse_similarity(s, shape, invariant, rates))
+            generator, factor, params = nucleotide.named_generator(invert(safe)/dist[i,j], pi, args.model, alphabet)
+            parameter_out.update(substitution_model=args.model, alphabet=alphabet,
+                                 substitution_parameters=params, clipped_modes=int((values!=safe).sum()))
+            unit = "expected substitutions per site"
         else:
             generator, factor = normalized_generator(data, pi, sim, shape, dist, args.model, invariant, rates, inverse_fn)
             unit = "expected substitutions per site"
