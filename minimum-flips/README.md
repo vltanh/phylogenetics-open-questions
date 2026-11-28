@@ -22,7 +22,7 @@ A second theorem treats the duplication–mutation with complementarity (DMC) mo
 From this directory, with Lean 4.19.0 and Python 3.10 or later:
 
 ```sh
-lean MinimumFlips.lean
+lake build
 python3 check_small.py
 python3 check_dmc.py
 ```
