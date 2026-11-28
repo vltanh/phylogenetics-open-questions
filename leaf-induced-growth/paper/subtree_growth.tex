@@ -176,6 +176,61 @@ words, none a prefix of another. Concatenating one of these words per block
 gives $65^t$ distinct words, decodable from left to right. The Lean proof
 uses this construction and checks the single-block counts directly.
 
+\subsection{Optimal order within the three-branch family}
+\label{sec:branch-family}
+The choice of period can be derived by hand if the side branches are drawn
+from $L,C,G$. We show that every order of these three branches has a word
+count of order at most $p^n$ in its total leaf cost~$n$. The periodic example
+achieves that rate. Here the order is arbitrary and the terminal tree is fixed.
+
+Immediately after a $G$, let $v$ be the common last-letter count. Set $v=0$
+before the first position. The seven counts for letters other than $L,C$
+remain fixed until the next $G$. Put $U=1+7v$ and
+$(X,Y)=(e_L+U,e_C+U)$. The total count is $D=X+Y-U$. A position of type $L$
+sends $(X,Y)$ to $(X+Y,Y)$, while a position of type $C$ sends it to
+$(X+Y,X+Y)$.
+
+Starting at equal coordinates $X=Y$, a run of $r$ leaves followed by a cherry
+multiplies the common coordinate by $r+2$ and costs $r+2$ leaves. A final run
+of $r$ leaves multiplies the initial common coordinate by $r+2$ to give
+$X+Y$, at a cost of $r$ leaves. Thus a gap of cost $k$ gives $X+Y=m(1+8v)$,
+where $m$ is a product of parts of size at least two summing to $k+2$. The
+next $G$ sets the new common count to $v'=X+Y-U$, so
+\[
+                 1+8v'=(8m-7)(1+8v).
+\]
+
+Let $M(k)$ be the largest product of parts with that sum. Splitting a part
+$j\ge5$ into $3$ and $j-3$ increases the product. A part of four can be
+split into two twos, and three twos can be replaced by two threes with a
+larger product. The remainder modulo three therefore determines the number
+of twos among the maximizing parts. In particular,
+$M(0)=2$, $M(1)=3$, $M(2)=4$, and $M(k+3)=3M(k)$.
+For $R(k)=8M(k)-7$ the six initial values are $9,17,25,41,65,89$, and
+$R(k+3)=3R(k)+14$.
+
+We claim $R(k)\le p^{k+6}$ for all $k\ge0$. Since $3/2<p<19/12$,
+the cases $k=0,1,2$ follow by using the powers of $3/2$.
+For $k=3$ one has $p^9=65/p>780/19>41$. For $k=4$ the inequality is
+equality, and $65p>89$ treats $k=5$. At $k\ge3$ we have $R(k)\ge41$, so
+\[
+        R(k+3)\le (3+14/41)R(k)<(3/2)^3R(k)<p^3R(k).
+\]
+This proves the claim by advancing the last three initial cases in steps
+of three. Equality requires $k=4$, and the maximizing parts of $k+2=6$
+are $3,3$. The corresponding positions are $L,C,L$.
+
+Multiplying the inequalities over completed gaps bounds $1+8v$ by $p$
+raised to the cost of those gaps and their closing branches. In the final
+gap, $D\le m(1+8v)$ and each part $d\ge2$ satisfies $d\le p^d$.
+Indeed $2\le p^2$ and $(d+1)/d\le3/2<p$. Therefore the entire word count is
+at most $p^{n+2}$. A restriction of the host is described by a word and a
+choice of induced shape or the empty outcome at the terminal tree. For a
+fixed terminal tree this incurs only a constant factor. The Lean development
+formalizes this argument in \texttt{Growth/Spine.lean}. The argument here
+establishes optimality within the three-branch family. The upper bound for
+arbitrary binary trees is proved in Sections~4--5.
+
 \section{Weighted restriction counts}
 Call the nine shapes in $I=\DD(G)$ tracked. A vector $a$ has one nonnegative
 coordinate $a_s$ for each $s\in I$ and a default coordinate $h$. Set $a_s=h$
@@ -326,6 +381,17 @@ Numerator & 1176 & 2352 & 3136 & 3185\\
 \bottomrule
 \end{tabular}
 \end{center}
+The relative coordinates in this row come from the period. If their sum
+is $x$, then $E_G$ sets all nine tracked coordinates to $x$. The next
+three operators $E_L,E_C,E_L$ give the final coordinates $3x$ for the leaf,
+$6x$ for the cherry and $8x$ for each of the other seven shapes. Their sum
+is $65x$. The default increases by $x+x+3x+3x=8x$. For a vector multiplied
+by $65$ over the period, normalizing its initial default to $1$ gives
+$1+8x=65$, so $x=8$. Dividing the final coordinates by $65$ gives the initial
+relative weights $24/65$, $48/65$, and $64/65$. Scaling the default to
+$K=49/32$ gives the row above. The remaining checks ensure that this choice
+also controls the transitions away from the period.
+
 Each entry $(i,k,Z)$ below specifies $a_i=p^{-|Z|}E_Za_k$. This table
 defines all remaining vectors and does not require a search.
 \begin{center}

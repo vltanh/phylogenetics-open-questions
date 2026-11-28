@@ -20,6 +20,16 @@ The statement of record is `LeafGrowth.exact_growth`. The Challenge defines bina
 | Use a small profile as the continuing branch whenever its 24 inequalities hold. Check the remaining 26 profiles in pairs. | [Partition](Growth/BasePartition.lean) · [Finite base](Growth/BaseCases.lean) |
 | Induct on the host and take real nth roots of the finite estimates. | [Upper induction](Growth/Upper.lean) · [Limit](Growth/Limit.lean) |
 
+## Why the ten-leaf period works
+
+Section 3.1 of the paper proves by hand that the period is optimal among all
+spines whose side branches are a leaf, a cherry, or the specified six-leaf
+tree. Between six-leaf branches, a run of leaves and cherries gives an integer
+product. The best product explains the four intervening leaves in the period.
+Lean checks the gap arithmetic, the associated word count, and its application
+to tree shapes. The unrestricted upper bound uses the finite certificate.
+[Hand argument (PDF)](paper/subtree_growth.pdf) · [Lean proof](Growth/Spine.lean) · [Interactive diagram (download and open in a browser)](paper/phylogenetic-growth.html)
+
 ## Reproduce
 
 From this directory, with the toolchain specified in `lean-toolchain` available through Elan, run
