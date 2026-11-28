@@ -1,47 +1,77 @@
-# When does Fitch parsimony beat a coin toss?
+# Accuracy and safety radii for Fitch ancestral-state reconstruction
 
-[Read the seven-page manuscript](paper.pdf). The question is about estimating the ancestral state at the root of a known tree. The coin estimator walks from the root to a leaf, choosing between children with equal probability at each fork. Fitch uses all leaf states and breaks ties uniformly at the root. Edge lengths are arbitrary and the evolutionary model is the symmetric Neyman model on r states.
+[Read the manuscript](paper.pdf) · [LaTeX source](paper.tex)
 
-| Alphabet | Arbitrary rooted binary trees | Trees under a molecular clock |
+The project studies the root of a known binary tree. It resolves the deterministic safety-radius question and the model-based fair-coin conjecture posed by Herbst, Li and Steel. Both classifications cover trees with arbitrarily many leaves. The manuscript includes an introduction, a literature review, proofs, and a discussion of the remaining clock problem. [Original paper](https://doi.org/10.1007/s00285-019-01330-x)
+
+## How much substitution can ordinary Fitch tolerate?
+
+Weight a changed edge at depth *d* by *q* to the power *d*, counting a root edge at depth one. Let *C* be the sum over all changed edges. The critical discount is **(√5 − 1)/2 ≈ 0.618034**. At and above this discount, up to *q* = 1, the following budgets are optimal.
+
+| Budget | What the root set guarantees |
+|---|---|
+| C < q | The true root state is its only member |
+| C < q + q² | The true root state is a member |
+
+Both inequalities are sharp at equality already on two-state trees. Below the critical discount, the truth can be excluded with arbitrarily small budget. These are deterministic statements about an evolutionary history and require no substitution model.
+
+With arbitrary nonnegative edge costs, two numbers per vertex suffice to compute the exact minimum costs of losing uniqueness and excluding the truth. Two labels suffice to attain the minima on **every** topology. [Lean proof of the sharp threshold](Safety.lean) · [Lean proof of the weighted algorithm](Weighted.lean) · [Python implementation](safety_radius.py)
+
+Given only upper bounds on the marginal change probability of each edge, a linear-size LP computes the **largest possible probability of failure**, even with arbitrary dependence between substitutions. A distribution on two-state histories attains this worst case. The paper proves the duality result. The optional numerical implementation uses SciPy. [Marginal-risk implementation](marginal_risk.py)
+
+## When does parsimony beat a fair coin?
+
+In the symmetric Neyman model, the fair-coin estimator walks from the root to a leaf, choosing each child with probability one half, then reports its state. Under a molecular clock every single leaf has the same accuracy as this estimator.
+
+| States | Ordinary Fitch on arbitrary trees | Ordinary Fitch under a clock |
 |---|---|---|
-| 2–5 | Fitch is at least as accurate on every tree | Holds on every tree |
-| 6–8 | Every shape with at least three leaves admits strict reversal | Holds through eight leaves for all clock lengths. Larger trees remain open here. |
-| 9 or more | Every shape with at least three leaves admits strict reversal | Every such shape admits strict reversal even under the clock |
+| 2–5 | At least as accurate as the coin on every tree | At least as accurate as each leaf |
+| 6–8 | Every shape with at least three leaves admits strict reversal | Dominance through eight leaves for all branch lengths. Larger trees remain open. |
+| 9 or more | Every shape with at least three leaves admits strict reversal | Every such shape admits strict reversal |
 
-On every tree with at least three leaves and positive finite lengths, the positive comparison is strict for two through five states. The paper also derives a quantitative lower bound for every alphabet, identifies the complete range of three-leaf accuracy gaps with and without a clock, and gives exact branch parameters realizing the worst clock deficit. For six states the simplest nonclock example has Fitch accuracy 269/540 and coin accuracy 270/540.
+Dominance for two through five states is strict with at least three leaves and positive finite lengths. The paper also gives the full range of three-leaf accuracy gaps, an all-alphabet lower bound, and an explicit low-substitution-rate regime where ordinary Fitch has a strict advantage even for state-dependent transition rules. Jin's earlier twenty-state clock example is credited and reproduced. [Earlier counterexample](https://clopen.solutions/submissions/aim-paper-main-43/v1/)
 
-Herbst, Li and Steel posed the coin comparison in 2019 and proved the two-state case. Li, Steel and Zhang posed the single-leaf clock question in 2008. Jin posted a three-leaf, twenty-state clock counterexample in October 2026. The exact checker reproduces that example. [2019 conjecture](https://doi.org/10.1007/s00285-019-01330-x) · [2008 clock question](https://doi.org/10.1080/10635150802203898) · [Jin's earlier counterexample](https://clopen.solutions/submissions/aim-paper-main-43/v1/)
+## A constructive alternative for every alphabet
 
-## Reproduce the proofs
+The two-candidate estimator passes at most two labels per fork and needs no branch lengths. It preserves intersections. On a conflict it takes a uniform representative from each side, with a three-state full-alphabet exception. It meets the coin's accuracy on every tree for every alphabet. It wins strictly on every tree with at least three leaves and positive finite branch lengths. [All-alphabet Lean theorem](Positive.lean) · [Estimator](two_candidate.py)
 
-From this folder, with Elan and Python 3.10+ installed, run:
+```python
+from random import Random
+from two_candidate import reconstruct
+from safety_radius import safety_radii
 
-```sh
-lake exe cache get Mathlib.Data.Real.Basic Mathlib.Data.Fintype.Prod Mathlib.Data.Nat.Choose.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.Ring Mathlib.Tactic.NormNum Mathlib.Tactic.FieldSimp Mathlib.Tactic.Positivity Mathlib.Tactic.IntervalCases
-lake build
-python3 verify_fitch.py
+reconstruct(((1, 1), (1, 2)), alphabet_size=20, rng=Random(7))  # 1
+# Direct edge costs 5, cherry stem 2, and the two cherry edges cost 1 each.
+safety_radii(((5, None), (2, ((1, None), (1, None)))))  # (2, 6)
 ```
 
-The Lean toolchain and Mathlib are pinned to 4.19.0. The Python witness checker uses only the standard library. The clock certificates additionally require NumPy. With NumPy installed, run:
+## Reproduce
+
+From this directory, with Elan and Python 3.10+ installed, run the following commands. Lean and Mathlib are pinned to 4.19.0.
+
+```sh
+lake exe cache get Mathlib.Data.Real.Basic Mathlib.Data.Real.Sqrt Mathlib.Data.ENNReal.Basic Mathlib.Algebra.Order.Archimedean.Basic Mathlib.Data.Fintype.Prod Mathlib.Data.Nat.Choose.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.Ring Mathlib.Tactic.NormNum Mathlib.Tactic.FieldSimp Mathlib.Tactic.Positivity Mathlib.Tactic.IntervalCases
+lake build
+python3 verify_fitch.py
+python3 verify_positive.py
+```
+
+The witness and positive-result checks use the Python standard library. The latter compares the safety algorithm with exhaustive vertex colorings and independently verifies the two-candidate transition formulas from labeled messages. With SciPy installed, `python3 verify_positive.py --lp` additionally compares the compact LP with the full primal over failing histories. With NumPy installed, the following rebuilds 1,074 exact continuous-domain certificates for six, seven and eight states on clock trees through eight leaves.
 
 ```sh
 python3 clock_certificates.py --max-leaves 8
 ```
 
-This rebuilds 1,074 certificates over 358 ranked shapes for each of three alphabet sizes. Each certificate covers the full continuous branch-length domain. The script uses exact integers, checks its three-leaf polynomial against an independent formula, and stops on the first negative coefficient. To rebuild the manuscript, compile [paper.tex](paper.tex) twice with pdfLaTeX.
+Compile the manuscript twice with pdfLaTeX (including TikZ).
 
 ## Formal coverage
 
-| Theorem or calculation | Where to inspect it |
+| Claim | Lean theorem or verification |
 |---|---|
-| Every finite tree, real edge retentions, 2–5 states | `Fitch.Literal.literal_all_trees` in [Literal.lean](Literal.lean) |
-| Finite set-law reduction and tree induction | `Fitch.small_tables` and `Fitch.all_trees` in [Fitch.lean](Fitch.lean) |
-| Exact formula with four independent branch parameters, strict examples for every r ≥ 6, clock examples for every r ≥ 9 | `Fitch.tripod_identity`, `Fitch.negative_all_large`, `Fitch.clock_negative_all_large` |
-| Sharp lower endpoints of the three-leaf ranges | `Fitch.nonclock_minimum`, `Fitch.clock_sharp_lower`, `Fitch.clock_minimum_attained` |
-| Six-state counterexample evaluated with labeled sets on the actual tree | `Fitch.Literal.six_state_direct` |
-| All-shapes sign reversal, strictness, sharp local constant and upper endpoints | Sections 5–6 of the manuscript, by hand |
-| Clock trees through eight leaves for 6–8 states | Section 7 and [clock_certificates.py](clock_certificates.py), an exact Python certificate |
+| Ordinary Fitch, two through five states, arbitrary real parameters and trees | [Literal.lean](Literal.lean), `Fitch.Literal.literal_all_trees` |
+| Tripod identities, sign thresholds, sharp lower endpoints | [Fitch.lean](Fitch.lean), including `tripod_identity`, `nonclock_minimum`, `clock_sharp_lower` |
+| Deterministic optimal discount and both sharp budgets on literal Fitch sets | [Safety.lean](Safety.lean), `sharp_threshold`, `unique_of_budget_lt`, `exclusion_cost`, `radii_attained` |
+| Arbitrary edge costs, arbitrary alphabet lower bound and exact binary witnesses | [Weighted.lean](Weighted.lean), `lower` and `exact_radii` |
+| Two-candidate rule for every alphabet and tree | [Positive.lean](Positive.lean), `two_candidate_all_alphabets` on the reduced set laws |
 
-The all-alphabet tripod theorems use the four-event probability calculation in the manuscript. Their equivalence to the labeled evolutionary process for arbitrary alphabet size is proved there. For the small-alphabet induction, Lean also checks the passage from the reduced state space to literal labeled sets. The reduced proof uses kernel reduction. The labeled-set bridge and the direct six-state replay use Lean's `native_decide` for finite exact calculations, which adds `Lean.ofReduceBool` to their trust base.
-
-The manuscript has not undergone independent peer review.
+The manuscript derives the all-alphabet tripod and two-candidate formulas from labeled observations. It gives hand proofs for strictness, all-shapes sign reversal, the sharp local coefficient, the upper tripod endpoints, the marginal-risk LP duality, the rare-substitution expansion, and decision-theoretic dominance. The bounded clock result uses the exact Python certificates. The labeled small-alphabet bridge and direct six-state replay in `Literal.lean` use `native_decide`, adding `Lean.ofReduceBool` to their trust base. The deterministic safety theorems and the two-candidate comparison use ordinary kernel-checked proofs. This is a working manuscript.
