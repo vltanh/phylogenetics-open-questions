@@ -1,0 +1,77 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks,pdftitle={Bounds on the universal excess in quartet agreement}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\F}{\mathbb F_2}
+\title{Bounds on the universal excess in quartet agreement}
+\author{Research note on catalogue question 197}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For integer-weighted quartet votes on \(n\) active taxa, what constant fraction of \(n\) can always be gained above the random-tree expectation? The previous constructive guarantee was \(n/192\), and disjoint single quartets limited a universal constant to \(1/6\). We improve the lower bound to \(n/147\) by choosing a high-weight target in the componentwise Fourier span and rounding the excess separately within each connected component. A cyclic five-taxon system gives an upper bound of \(1/15\), even with no repeated four-taxon support. We give the stronger componentwise formula, a polynomial-time construction and the associated smaller taxon cutoff for above-average decision. The two constants leave the optimum open.
+\end{abstract}
+
+\section{Agreement beyond one third}
+An unrooted binary tree on labelled taxa displays one of three possible pairings on each set of four leaves. Combining votes over partially overlapping loci leads to the maximum quartet consistency problem. If the votes have total weight \(W\), a uniformly relabelled tree has expected score \(W/3\). A linear lower bound on the attainable excess implies a preprocessing rule: if the number of active taxa is large in relation to a target \(k\), the input is already a YES instance and a witnessing tree can be returned. The size of the universal constant directly affects that cutoff.
+
+Chor asked for a fixed-parameter algorithm in the additive excess \(k\) \cite[\S26]{chor}. The companion draft proves such an algorithm for arbitrary partial lists and integer weights, with a \(1/192\) lower bound per active taxon \cite{companion}. The proof combines a quartet-specific four-colour tree construction with a rank argument for pseudo-Boolean functions. The latter is a form of the induced-independent-set bound of Crowston and coauthors \cite{crowston}. Alon, Snir and Yuster studied best compatible subsystems and extremal examples for agreement as a \emph{fraction of votes} \cite{alon}. Complete-input approximation schemes and the general approximation-resistance results also concern multiplicative accuracy \cite{jiang,cm}. The present constant multiplies the number of active taxa; the number of votes can vary substantially at a fixed taxon count.
+
+For each four-set, subtract the minimum of its three integer weights from all three and discard constant supports. This preserves excess. We call the remaining four-sets active and count only taxa in active four-sets. The hypergraph on these taxa, with one hyperedge per active support, splits into connected components. On labels used by no active support, a tree can be extended after optimization.
+
+\section{A heavier target within a component}
+We recall the precise inputs from the preceding quartet transform \cite[\S\S2--3]{companion}. Independently assign the taxa four colours represented by pairs of sign bits. A random four-colour scaffold and orders within each colour give a conditional expected score. Let \(P\) be 48 times its excess. On a component with \(s\) vertices, \(P\) has no constant term, its nonzero Walsh coefficients are integers, and each mask has Hamming weight at most six among the \(2s\) sign coordinates. The span of the nonzero masks consists of exactly the vectors whose XOR of two-bit blocks over the \(s\) taxa is zero. A colouring can be rounded to a binary tree with at least its conditional expected score in polynomial time. The original rank proof uses a span vector with ones at its pivot coordinates. Here the exact span identifies a heavier target.
+
+\begin{lemma}\label{target}
+In a connected component of size \(s\), a tree with excess at least
+\(\lceil(s-(s\bmod2))/3\rceil/48\) can be produced in polynomial time.
+\end{lemma}
+\begin{proof}
+Choose the two-bit block \(11\) on \(s-(s\bmod2)\) taxa, and block \(00\) on the remaining taxon, if present. The selected block occurs an even number of times, so the XOR is zero and the target lies in the span. Its Hamming weight is \(2(s-(s\bmod2))\).
+
+Represent the target as an XOR of an independent subfamily of the nonzero masks by Gaussian elimination. If another mask lies in its span, replace the unique subfamily representing it by that mask. This preserves independence and the XOR of the family, and it shortens the list since all masks are distinct and nonzero. At termination no outside mask lies in the selected span. Each selected mask covers at most six target coordinates, so at least \(\lceil(s-(s\bmod2))/3\rceil\) remain. Fix their parities to agree with the signs of their coefficients. They are independent, so the parity system has a solution. Under the uniform distribution on its solutions every outside mask has mean zero. The expected \(P\) is the sum of the selected coefficient magnitudes, at least the size of the selected family. Conditional expectation and the quartet rounding algorithm give the required tree. All searches here require only polynomially many elimination and expectation steps.
+\end{proof}
+
+\begin{theorem}\label{component}
+For component \(i\) let \(s_i\) be its active taxon count, \(W_i\) its normalized weight, and \(g_i\) the smallest integer satisfying
+\[
+ g_i\ \ge\ \left\lceil\frac{s_i-(s_i\bmod2)}{48}\right\rceil,\qquad
+ g_i\equiv -W_i\pmod 3 .
+\]
+A polynomial-time algorithm returns a tree with excess at least
+\(\frac13\sum_i g_i\ge n/147\). Consequently \(n\ge147k\) guarantees a constructive YES answer at target \(W/3+k\).
+\end{theorem}
+\begin{proof}
+For integer component score \(S_i\), the quantity \(3S_i-W_i\) is integral and has the indicated residue. Lemma~\ref{target} therefore gives \(3S_i-W_i\ge g_i\). For every active component \(s_i\ge4\), hence \(g_i\ge1\), and
+\[
+ s_i\le 48g_i+1\le49g_i .
+\]
+Choose the component trees independently. Their label sets are disjoint, so subdividing edges and joining these trees produces a binary tree displaying all their respective quartet resolutions. Excess adds over components, giving the result. On an even component one has \(s_i\le48g_i\). The largest rounding loss permitted by this numerical argument is at \(s_i=49,g_i=1\); realizing those values as the true maximum of a quartet instance is a separate question.
+\end{proof}
+
+\section{A five-taxon obstruction}
+\begin{theorem}\label{pentagon}
+A universal guarantee \(\mathrm{score}-W/3\ge c n\) has \(c\le1/15\), even for unit votes on distinct four-sets.
+\end{theorem}
+\begin{proof}
+Label the five taxa by \(\mathbb Z/5\mathbb Z\). On the set missing \(i\), request
+\[
+       (i-1)(i+1)\mid (i-2)(i+2).
+\]
+A pair of distinct taxa \(a,b\ne i\) occurs on one side of this vote precisely if \(a+b=2i\bmod5\). An unrooted binary tree on five leaves has three internal vertices in a path. Write \(a,b\) for the two leaves forming the cherry at one end, \(c,d\) for the cherry at the other end and \(e\) for the middle leaf. When \(i\) is \(a\) or \(b\), the other cherry \(c,d\) determines the split; there is at most one possible \(i\) with \(c+d=2i\). When \(i\) is different from \(a,b\), there is at most one possible \(i\) with \(a+b=2i\). Thus at most two of the five votes hold. The cherries \(0,1\) and \(2,3\) attain two, from \(i=3\) and \(i=0\). The excess is \(2-5/3=1/3\) on five taxa. Disjoint copies have additive optimum and attain the same ratio \(1/15\) at arbitrarily large \(n\).
+\end{proof}
+The five-taxon example is complete within each copy. Disjoint unions leave mixed four-sets unreported, as allowed by the original arbitrary-list formulation. The resulting interval \(1/147\le c_\ast\le1/15\) is a partial answer to the sharp-constant question. The upper construction also explains why exploiting only the number of active taxa cannot yield an arbitrarily strong YES rule.
+
+\section{Verification}
+The accompanying Lean project checks the support and Hamming-weight argument for every XOR representation of the concrete target, the component and summed rounding inequalities, and the optimum of the pentagonal instance on every five-taxon cherry representation. The span characterization and the conditional tree-rounding theorem are inherited from the companion proof. The implementation calls that solver's rank procedure with the new target, constructs every component witness and glues the returned trees. The independent checker scores the result directly on all 243 complete five-taxon inputs, at the rounding boundaries, and on disconnected sparse lists. The classification of the five-taxon tree shapes and the polynomial-time statements are proved in the text.
+\begin{thebibliography}{9}\small
+\bibitem{chor} B. Chor. Open problems, \S26, in \emph{Parameterized Complexity}, Dagstuhl Seminar 01311 (2001), Report 316 (2002). \href{https://doi.org/10.4230/DagSemRep.316}{Seminar report}.
+\bibitem{companion} \emph{Quartet consistency above the random-tree baseline}. Companion research draft (2026). \href{https://github.com/vltanh/random-notes/blob/8ff7e9c/quartet-above-average/paper.pdf}{Archived manuscript}.
+\bibitem{crowston} R. Crowston, M. Fellows, G. Gutin, M. Jones, E. J. Kim, F. Rosamond, I. Z. Ruzsa, S. Thomass\'e and A. Yeo. Satisfying more than half of a system of linear equations over GF(2): a multivariate approach. \emph{JCSS} 80 (2014), 687--696. \href{https://doi.org/10.1016/j.jcss.2013.10.002}{Publisher}.
+\bibitem{alon} N. Alon, S. Snir and R. Yuster. On the compatibility of quartet trees. \emph{SIAM J. Discrete Math.} 28 (2014), 1493--1507. \href{https://doi.org/10.1137/130941043}{Publisher}.
+\bibitem{jiang} T. Jiang, P. Kearney and M. Li. A polynomial time approximation scheme for inferring evolutionary trees from quartet topologies and its application. \emph{SIAM J. Comput.} 30 (2001), 1942--1961. \href{https://doi.org/10.1137/S0097539799361683}{Publisher}.
+\bibitem{cm} V. Chatziafratis and K. Makarychev. Triplet reconstruction and all other phylogenetic CSPs are approximation resistant. \emph{FOCS} (2023). \href{https://arxiv.org/abs/2212.12765}{arXiv:2212.12765}.
+\end{thebibliography}
+\end{document}
