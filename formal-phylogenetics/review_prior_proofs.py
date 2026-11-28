@@ -112,7 +112,7 @@ PROJECTS = {
             "Colless.pda_variance",
         ),
     ),
-    "quartet-above-average": (
+    "q195-quartet-above-average": (
         ('Quartet',),
         (
             "Quartet.exists_above_of_energy",

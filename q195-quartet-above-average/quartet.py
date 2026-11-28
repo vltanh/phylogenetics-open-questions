@@ -79,15 +79,17 @@ def basis_of(columns):
     return basis, independent
 
 
-def rank_coloring(coeff):
+def rank_coloring(coeff, target=None):
     """Construct an induced independent family, then condition on its signs."""
     basis, independent = basis_of(coeff)
-    # A span element having a 1 in every pivot position.
-    target = 0
-    for p in sorted(basis, reverse=True):
-        if not (target >> p) & 1:
-            target ^= basis[p][0]
-    _, rep = reduce_mask(target, basis)
+    if target is None:
+        target = 0
+        for p in sorted(basis, reverse=True):
+            if not (target >> p) & 1:
+                target ^= basis[p][0]
+    rest, rep = reduce_mask(target, basis)
+    if rest:
+        raise ValueError("the target must be in the span of the quartet masks")
     family = [v for i, v in enumerate(independent) if (rep >> i) & 1]
     while True:
         local, _ = basis_of(family)
