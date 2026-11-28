@@ -37,7 +37,11 @@ upper bound we give a weighted inequality for attaching a branch and an explicit
 finite certificate of 24 weights. These two ingredients reduce the proof for arbitrary
 trees to integer comparisons on trees with at most nine leaves per branch.
 A Lean formalization proves the limit, determining the exponential base in
-Problem~5.2 of Clifton et al.
+Problem~5.2 of Clifton et al. At a prescribed sampling fraction the
+exponential rate exists and is maximized uniquely at $212/325$. We determine
+the rate on a neighborhood of that fraction. A separate elementary proof
+shows that omitting $d=o(\sqrt n)$ leaves gives a maximum asymptotic to
+$(2n/3)^d/d!$.
 \end{abstract}
 \section{Introduction}
 Consider a phylogeny on $n$ taxa, and suppose that only the branching pattern of a
@@ -63,6 +67,14 @@ With $p=65^{1/10}$ one has $S(n)=\Theta(p^n)$. In particular,
 The proof gives $S(n)+1\leq (32/49)p^n$ for every $n\geq10$.
 The upper argument is an induction with a finite certificate checked in integer arithmetic.
 
+
+A count over all sample sizes leaves open which samples carry the diversity.
+Section~\ref{sec:deletions} treats samples missing a small number of taxa by
+grouping the leaves that a restriction cannot distinguish. Sections~\ref{sec:entropy}
+and~\ref{sec:marked} give a growth rate at each sampling fraction and determine
+the unique fraction at which one fixed sample size has the full exponential base.
+These statements count each observed shape once, independently of its frequency
+among samples.
 
 \section{Related work}
 The relevant counting questions depend on what is held fixed. The classical
@@ -348,15 +360,305 @@ The theorem of record is \texttt{LeafGrowth.exact\_growth} in
 \texttt{Solution.lean}.
 
 
-\section{Consequences and further questions}
-Let $M(n)$ be the maximum, over $n$-leaf hosts and choices of sample size $k$,
-of the number of distinct $k$-leaf restrictions. Since different sizes give disjoint
-decks, $M(n)\leq S(n)\leq n M(n)$. Thus $M(n)^{1/n}$ also tends to $65^{1/10}$.
-The argument allows the maximizing sample size to depend on $n$.
-It leaves open the profile when $k/n$ is prescribed. Other finite-size questions are
-whether $S(n)/65^{n/10}$ has limits along congruence classes and which trees
-maximize $S(T)$ at each $n$. The periodic family establishes the exponential rate;
-a classification of finite maximizers would require further structure.
+\section{Omitting a small number of leaves}\label{sec:deletions}
+Let $D_k(T)$ be the number of distinct $k$-leaf restrictions and let
+$M(n,k)=\max_{|T|=n}D_k(T)$. Set $D_0(T)=M(n,0)=1$ to count the empty
+sample when needed. Clifton et al.\ determine $M(n,n-1)$ exactly in
+Theorem~4.9 of \cite{decks}, obtaining $2n/3+O(1)$. The following extension
+to several deletions has an elementary proof.
+
+\heading{Theorem (sparse deletions)}
+Set $t=\lfloor(n-3)/3\rfloor$ and $m=\lfloor(2n-1)/3\rfloor$ with $n\ge3$.
+Then
+\[
+  2^d\binom{t}{d}\ \le\ M(n,n-d)\ \le\ \binom{m+d-1}{d}
+       \qquad(0\le d<n),
+\]
+where the lower bound is zero for $d>t$. Uniformly for $1\le d=o(n)$,
+\[
+ M(n,n-d)=\frac{(2n/3)^d}{d!}\exp\!\left(O\left(\frac{d^2}{n}\right)\right).
+ \tag{1}\label{eq:sparse}
+\]
+In particular the ratio to $(2n/3)^d/d!$ tends to one for every
+$d=o(\sqrt n)$, including every fixed positive number of deletions.
+
+\emph{Upper bound.}
+Look at the tree on internal vertices alone. A vertex has zero, one or two
+internal children. Its vertices with zero internal children are the $c$
+cherries of the original tree. On suppressing the vertices with one internal
+child, we have a full binary tree with $c$ tips and $c-1$ branching vertices.
+Each surviving vertex has a possibly empty chain of suppressed vertices
+immediately above it, including a possible chain above the new root. Each
+suppressed vertex contributes a single pendant leaf.
+
+Partition the original leaves as follows. At each tip, group both leaves
+of the cherry together with all the pendant leaves on its incoming chain.
+This entire piece is a caterpillar, so keeping $j$ of its leaves always gives
+the same $j$-leaf caterpillar. At a branching vertex, group the pendant
+leaves on its incoming chain if that chain is nonempty. Keeping $j$ leaves
+from this chain places $j$ successive single leaves above the retained
+descendant tree. If that descendant tree vanishes, the $j$ leaves alone
+give a caterpillar (or the empty outcome). Thus the number retained from
+each group specifies the whole restriction, by reconstruction from the tips
+upwards.
+
+If $r$ branching vertices have a nonempty incoming chain, the number of
+groups is $g=c+r$. Since $r\le c-1$ and $r\le n-2c$,
+\[
+        g\le\min(2c-1,n-c)\le(2n-1)/3.
+\]
+Every $d$-deletion outcome is described by nonnegative counts, one per
+group, summing to $d$. Allowing each group arbitrarily many deletions gives
+at most $\binom{g+d-1}{d}$ such vectors.
+
+\emph{Lower bound.}
+Attach $t$ pairs of side branches $L,C$ along a path. Retain every leaf of
+a terminal tree on $n-3t\in\{3,4,5\}$ leaves. Each pair offers three choices:
+\[
+\begin{array}{c|ccc}
+\text{operation}&\text{keep all three leaves}&\text{omit the singleton}&
+                                      \text{omit one cherry leaf}\\
+\text{word}&LC&C&LL
+\end{array}
+\]
+The continuation always has at least three leaves, so the induced tree
+recovers the word by reading off its smaller side until reaching the fixed
+terminal. These three words form a prefix code. An initial $C$ consumes
+one letter, and an initial $L$ consumes two. Hence choosing $d$ pairs
+and either deletion in each gives $2^d\binom td$ distinct shapes.
+
+Multiplying the finite bounds by $d!$ and taking $d$th roots bounds the
+result between $2(t-d+1)$ and $m+d-1$ when $d\le t$. Both are
+$2n/3+O(d)$ for $d\ge1$. Taking logarithms gives \eqref{eq:sparse}.
+The two finite inequalities are formalized together in
+\texttt{LeafGrowth.sparse\_deletion\_bounds}. The Lean theorem
+\texttt{Deletions.sparse\_asymptotic} also proves the relative limit
+for every integer sequence with $d^2/n\to0$.
+
+\section{A growth rate for every sampling fraction}\label{sec:entropy}
+Write $H(x)=-x\log x-(1-x)\log(1-x)$, with $0\log0=0$. There is a continuous
+concave function $h:[0,1]\to\mathbb R$ such that for every $\alpha\in[0,1]$
+\[
+    \frac{1}{n}\log M(n,k_n)\longrightarrow h(\alpha)
+           \qquad\text{whenever }k_n/n\longrightarrow\alpha .
+   \tag{2}\label{eq:entropy}
+\]
+At rational $\alpha=a/b$ in $(0,1)$ this gives the exact characterization
+$h(a/b)=\sup_{j\ge1}\log M(jb,ja)/(jb)$.
+
+\emph{Proof.}
+Joining two hosts supplies the unordered pair of the two sampled shapes.
+When both samples are nonempty, each outcome has at most two preimages.
+Different sample sizes determine the order as well. In particular, if one
+joins $j$ copies of a host on $N$ leaves along a path and samples $K>0$
+leaves in each, the first join loses at most a factor of two and every
+subsequent join is injective, since its two sample sizes differ. This gives
+at least $M(N,K)^j/2$ shapes.
+
+For $0<\alpha<1$, let $h(\alpha)$ be the largest subsequential upper
+limit of $\log M(N,K)/N$ over $N\to\infty$, $K/N\to\alpha$. Such a
+sequence exists by diagonal selection and $1\le M(N,K)\le 2^N$.
+Choose $(N,K)$ along that sequence and take
+$c=\lceil(|K-\alpha N|+2)/\min(\alpha,1-\alpha)\rceil$.
+Then $0<\alpha(N+c)-K<c$ and $c/N\to0$. For this fixed pair and any
+target sequence in \eqref{eq:entropy}, put $j=\lfloor n/(N+c)\rfloor$.
+The remaining host size $r=n-jN$ satisfies $r/j\to c$, while
+$(k_n-jK)/j\to\alpha(N+c)-K$. For all sufficiently large $n$ a filler
+tree on $r$ leaves therefore supplies a nonempty sample of exactly
+$k_n-jK$ leaves. Joining it loses at most one further factor of two.
+Consequently the lower limit is at least $\log M(N,K)/(N+c)$. Letting
+$N\to\infty$ proves \eqref{eq:entropy}. The repeated-copy bound along
+multiples of $b$ proves the stated supremum formula.
+
+At the endpoints $\log M(n,k)\le\log\binom nk\le nH(k/n)$ gives
+$h(0)=h(1)=0$. To see concavity, join two hosts with relative sizes tending
+to $\lambda$ and $1-\lambda$, and sampling fractions tending to any two
+points of $(0,1)$. The loss $\log 2$ disappears after division by $n$.
+Continuity in the interior follows from finite concavity, and continuity
+at the endpoints follows from $0\le h\le H$.
+
+Two endpoint asymptotics follow by hand. Let $b_j$ denote the number of
+unordered rooted binary shapes on $j$ leaves and let
+$b=\lim b_j^{1/j}$, the Wedderburn--Etherington growth constant
+\cite{decks,etherington}. Then
+\[
+ \lim_{\alpha\downarrow0}\frac{h(\alpha)}{\alpha}=\log b,\qquad
+ h(1-\epsilon)=\epsilon\log(1/\epsilon)
+       +(1+\log(2/3))\epsilon+O(\epsilon^2).
+ \tag{3}\label{eq:ends}
+\]
+For the first assertion, $M(n,k)\le b_k$ gives the upper bound. Joining
+one copy of every $j$-leaf shape gives a finite universal host of some
+size $N_j$. Replication gives
+$h(j/N_j)\ge\log(b_j)/N_j$. Concavity and $h(0)=0$ imply
+$h(\alpha)/\alpha\ge \log(b_j)/j$ whenever $0<\alpha\le j/N_j$.
+Now let $j\to\infty$. For the second assertion, put $d/n\to\epsilon$
+in the finite bounds of Section~\ref{sec:deletions}. Stirling's formula
+bounds $h(1-\epsilon)$ below by $H(3\epsilon)/3+\epsilon\log2$ for
+$0<\epsilon<1/3$, and above by
+$(2/3+\epsilon)H(\epsilon/(2/3+\epsilon))$. Expanding both at zero gives
+the same two terms in \eqref{eq:ends}.
+
+\section{The sampling fraction of maximal diversity}\label{sec:marked}
+There is exactly one sampling fraction at which the full exponential growth
+rate survives, namely
+\[
+                   \alpha_* = \frac{212}{325}.
+\]
+In fact the curve $h$ is explicit on an open interval around $\alpha_*$.
+Define the polynomial
+\[
+ Q(z)=z^3+7z^4+11z^5+12z^6+14z^7+13z^8+6z^9+z^{10}.
+\]
+For every positive $z$ sufficiently close to one,
+\[
+ \alpha(z)=\frac{zQ'(z)}{10Q(z)},\qquad
+ h(\alpha(z))=\tfrac1{10}\log Q(z)-\alpha(z)\log z .
+ \tag{4}\label{eq:local}
+\]
+The construction and coefficient estimate below are by hand. The upper
+bound for arbitrary trees uses the strict inequalities of the finite certificate.
+
+\subsection{Counting the chosen leaves in one block}
+Give each letter $s\in I$ the monomial $z^{|s|}$. Their sum is
+$A=z+z^2+z^3+2z^4+3z^5+z^6$.
+The eight words before the $G$ position are the empty word, $L,C,LL,LC,CL,LLL,LCL$.
+Their polynomial by leaf count is $U=1+z+2z^2+3z^3+z^4$.
+Appending one of the nine letters gives each nonempty word attainable in
+the full block exactly once by its last letter and prefix. Removing the
+seven nonempty old words gives $Q=AU-(U-1)$. Prefix decoding from
+Section~3 now gives at least
+\[
+                [z^j]Q(z)^t
+   \quad\text{distinct shapes on }7+j\text{ leaves in a }(10t+7)\text{-leaf host}.
+ \tag{5}\label{eq:coded}
+\]
+In particular $Q(1)=65$ and $Q'(1)=424$. A uniformly chosen codeword uses
+$424/65$ leaves per block of ten, giving the stated $212/325$.
+The Lean theorem \texttt{SampleSize.layer\_lower} formalizes the coefficient
+bound using a fixed six-leaf restriction of the same seven-leaf terminal.
+That six-leaf caterpillar lies outside $I$, and every further continuation
+has more than six leaves, so it too can be distinguished from every side letter.
+
+There is also an elementary way to see directly why this fraction attains
+the full base. In $65s$ blocks choose each of the 65 codewords exactly $s$
+times. Every concatenation uses $424s$ leaves on the sides. The number
+of such words is at least $65^{65s}/(65s+1)^{65}$. Indeed there are at most
+$(65s+1)^{65}$ vectors of multiplicities, and the balanced vector has the
+largest multinomial coefficient: moving one occurrence from a count $a$
+to a count $b$ with $a>b+1$ increases that coefficient by $a/(b+1)$.
+The seven terminal leaves give a sampling fraction tending to $212/325$.
+Equation~\eqref{eq:entropy} and the total upper bound now give
+$h(212/325)=\log p$.
+
+\subsection{Marking sample size in the upper proof}
+Put $P_z=Q(z)^{1/10}$ and
+$F_T(z)=\sum_{k=0}^{|T|}D_k(T)z^k$. We prove, for $z$ in an open interval
+about one and all $|T|\ge10$, that
+\[
+                           F_T(z)\le P_z^{|T|}/K .
+ \tag{6}\label{eq:marked}
+\]
+Multiply each summand of $W_a(T)$ by $z^{|s|}$, with the empty shape of
+size zero. In $E_Ja$ replace the gain by $g=\sum_{s\in\DD(J)}z^{|s|}a_s$.
+The attachment proof still applies: joining $s$ to $u$ multiplies the
+allowance $z^{|s|}a_s$ by $z^{|u|}$. Putting $u=\varnothing$ covers $s$
+alone. The general split bound is $h_a F_X(z)F_Y(z)$, where $h_a$ is the
+default coordinate. Thus the same induction works once the three finite
+facts of Section~5 hold with $p$ replaced by $P_z$.
+
+Here is a continuous choice of all the rows. Row zero is still all ones.
+To obtain row one, put $b_0=2z^3+z^4$, $d_0=2z^2+z^3$ and use the vector
+\[
+ f_L=b_0,\quad f_C=b_0+d_0,\quad
+ f_s=U\ (s\in I\setminus\{L,C\}),\quad f_*=QU/(Q-1).
+\]
+Scale it to have default $K$. To check the formula, start immediately
+after $E_G$ with each tracked coordinate equal to one. The gains of the
+subsequent $E_L,E_C,E_L$ are $z,d_0,b_0$. The final tracked coordinates
+are exactly the displayed ones. Their weighted sum is
+$AU-z(U-b_0)-z^2(U-b_0-d_0)=AU-(U-1)=Q$. Starting the full cycle at
+$f$ therefore gives an initial gain $Q$ at $G$ and increases the default
+over the four steps by $Q(1+z+d_0+b_0)=QU$. Our choice of $f_*$ makes
+the whole vector multiply by $Q$. All entries reduce to the original
+normalized row at $z=1$.
+
+Define each remaining row by its instruction in the appendix, now dividing
+by $P_z^{|J|}$. These 22 transitions and the return from row four via $L$
+are identities throughout a neighborhood of one. For the other 2,233
+transitions the verifier checks that at $z=1$ there is a target strictly
+larger in \emph{every} coordinate. All 104,928 base inequalities are strict
+there, as are the default caps except the one fixed at $K$ by normalization.
+Each strict inequality persists on an open interval. There are finitely
+many of them, so their intervals have a common open intersection containing
+one. The initial rows are monotone under restriction there: the leaf,
+cherry, remaining tracked shapes and default have increasing weights in
+row one. Each extension preserves monotonicity because its reset set is
+closed under restriction. Positivity and the induction of Section~5 now
+give \eqref{eq:marked}. Together with $F_T(z)\ge z^7Q(z)^t$ in the periodic
+family and padding by up to nine leaves, this also gives
+$\lim_n(\max_{|T|=n}F_T(z))^{1/n}=P_z$ on this interval.
+
+\subsection{Extracting the profile}
+Write $q_i=[z^i]Q$ and choose independent random variables $Y_1,\ldots,Y_t$
+with $\Pr_z(Y=i)=q_i z^i/Q(z)$. Their mean is $\mu=zQ'/Q$, and their
+variance $v$ is positive because both 3 and 4 occur. Differentiating the
+finite sum gives $d\mu/d\log z=v$. Thus $\alpha(z)=\mu/10$ parametrizes
+an open interval. For integers $j=t\mu+O(1)$,
+\[
+ [w^j]Q(w)^t \sim
+          \frac{Q(z)^t z^{-j}}{\sqrt{2\pi t v}} .
+ \tag{7}\label{eq:lclt}
+\]
+For completeness, the coefficient times $z^j/Q(z)^t$ is the probability
+that the sum is $j$. With $\phi(u)=\mathbb E_z e^{iuY}$, Fourier inversion
+expresses this probability as $(2\pi)^{-1}\int_{-\pi}^{\pi}
+\phi(u)^t e^{-iju}\,du$. The consecutive support points give
+$|\phi(u)|<1$ for $0<|u|\le\pi$. Near zero,
+$\phi(u)e^{-i\mu u}=1-vu^2/2+O(|u|^3)$, hence
+$|\phi(u)|\le e^{-vu^2/4}$ there. Substituting $u=y/\sqrt t$ and applying
+dominated convergence on this neighborhood gives $1/\sqrt{2\pi tv}$.
+The rest of the integral is exponentially small.
+
+Take $k=\lfloor\alpha(z)n\rfloor$, $t=\lfloor(n-7)/10\rfloor$ and
+$j=k-7$, so $j=t\mu+O(1)$. Equations \eqref{eq:coded} and \eqref{eq:lclt}
+give the lower bound in \eqref{eq:local}. In fact this lower bound applies
+for every $z>0$ and hence every $3/10<\alpha<1$, since $\mu$ increases from
+3 to 10 as $z$ goes from zero to infinity. In the interval where
+\eqref{eq:marked} holds, the matching upper bound is
+$M(n,k)z^k\le P_z^n/K$ by \eqref{eq:marked}. In particular there exists
+$a>0$ such that $M(n,\lfloor212n/325\rfloor)\ge a p^n/\sqrt n$
+for all sufficiently large $n$. The curvature of the profile is explicit as
+well. Differentiating \eqref{eq:local} gives $h'(\alpha)=-\log z$ and
+$h''(\alpha)=-10/v$. At $z=1$ the polynomial gives
+$v=10804/4225$.
+
+The weighted upper bound also controls every other fraction. Put
+$f(s)=\log Q(e^s)/10$. Then $f(0)=\log p$, $f'(0)=\alpha_*$, and
+$f(s)\le\log p+\alpha_*s+Bs^2$ for some $B>0$ and $|s|\le s_0$.
+Given $0\le d\le n$, choose $s=bd/n$ with
+$0<b\le\min(s_0,1/(2B))$. Bounding the high tail by
+$e^{-s(\alpha_*n+d)}F_T(e^s)$ and the low tail using $-s$ gives
+\[
+   \sum_{|k-\alpha_* n|\ge d}D_k(T)
+       \le \frac{2}{K}\,p^n\exp\!\left(-\frac{b d^2}{2n}\right)
+       \qquad (|T|=n\ge10).
+ \tag{8}\label{eq:tails}
+\]
+Thus $h(\alpha)<\log p$ at every $\alpha\ne\alpha_*$, and every sample
+size maximizing $M(n,k)$ satisfies $k=\alpha_*n+O(\sqrt{n\log n})$.
+In hosts realizing at least a fixed positive fraction of $S(n)$, dividing
+\eqref{eq:tails} by the number of shapes gives concentration on the
+$\sqrt n$ scale for the size of a uniformly chosen distinct shape.
+
+\section{Further questions}
+The intermediate parts of the curve $h$ outside the interval in
+\eqref{eq:local} remain to be determined. At the maximizing fraction the
+lower construction contributes order $p^n/\sqrt n$ shapes of that precise
+size. An upper bound of the same polynomial order would determine the
+order of the largest single deck. For the sum of all decks, further
+questions are whether $S(n)/p^n$ has limits along congruence classes and
+which hosts maximize $S(T)$ at each finite $n$.
 
 \paragraph{Computation and authorship.}
 The accompanying Python verifier uses exact integer arithmetic. OpenAI Codex

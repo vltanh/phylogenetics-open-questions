@@ -8,9 +8,31 @@ $$
 
 This determines the exponential base asked about in Problem 5.2 of Clifton et al. The proof gives $S(n)+1\le (32/49)65^{n/10}$ for $n\ge10$. A path with a repeating ten-leaf arrangement of side branches realizes at least $65^t$ shapes with $10t+7$ leaves. [Paper (PDF)](paper/subtree_growth.pdf) · [LaTeX source](paper/subtree_growth.tex) · [Original problem](https://doi.org/10.1016/j.ejc.2024.104076)
 
+## How many leaves does a distinct shape use?
+
+Let $M(n,k)$ count the largest possible number of distinct shapes in a single
+$k$-leaf deck of an $n$-leaf host. The exponential rate of $M(n,k)$ exists
+whenever $k/n$ tends to a fixed fraction. It reaches $65^{1/10}$ at exactly
+one fraction, $212/325$. The paper gives the rate throughout a neighborhood
+of that fraction and a concentration inequality valid for every host. The
+unrestricted upper proof uses strict inequalities in the finite certificate.
+
+When $d=o(\sqrt n)$ leaves are omitted, there is an independent hand proof
+of the asymptotic equivalence
+
+$$
+M(n,n-d)\sim\frac{(2n/3)^d}{d!}.
+$$
+
+The proof groups interchangeable leaves on every host. On a matching family
+of hosts, the three words $LC,C,LL$ distinguish retaining a pair of side
+branches from its two possible one-leaf deletions. Lean proves both finite
+bounds for all host sizes and deletion counts in the theorem's range and
+proves the asymptotic equivalence for every integer sequence with $d^2/n\to0$. [Paper, Sections 6–8](paper/subtree_growth.pdf) · [Finite deletion bounds](Growth/Deletions.lean) · [Asymptotic equivalence](Growth/DeletionLimit.lean) · [Fixed-size decks and block polynomial](Growth/SampleSize.lean)
+
 ## Formal statement
 
-The statement of record is `LeafGrowth.exact_growth`. The Challenge defines binary hosts, their leaf counts, a canonical code for unordered shapes, and the set of restricted shapes. At a fork, a nonempty sample falls entirely on one side or meets both sides. This gives the three sets in `merge`. Sorting the two child codes before pairing them identifies exchanges of siblings. The supremum in `extremal` expresses the finite maximum for each positive leaf count. [Challenge](Challenge.lean) · [Solution](Solution.lean)
+The statements of record are `LeafGrowth.exact_growth` and `LeafGrowth.sparse_deletion_bounds`. The Challenge defines binary hosts, their leaf counts, a canonical code for unordered shapes, and the set of restricted shapes. At a fork, a nonempty sample falls entirely on one side or meets both sides. This gives the three sets in `merge`. Sorting the two child codes before pairing them identifies exchanges of siblings. The supremum in `extremal` expresses the finite maximum for each positive leaf count. [Challenge](Challenge.lean) · [Solution](Solution.lean)
 
 | Proof step | Lean source |
 | --- | --- |
@@ -41,10 +63,10 @@ lake comparator --config comparator.json
 python3 paper/verify_exact_growth.py
 ```
 
-The Challenge has one deliberate statement hole for Comparator. The Solution proves the corresponding theorem. The finite certificates use Lean kernel reduction. The standalone Python checker takes a different route, enumerating the 4,372 unordered base trees directly and testing 104,928 integer inequalities. The paper and either verification can be read independently.
+The Challenge has two deliberate statement holes for Comparator. The Solution proves both statements. The finite certificates use Lean kernel reduction. The standalone Python checker takes a different route, enumerating the 4,372 unordered base trees directly and testing 104,928 integer inequalities. The paper and either verification can be read independently.
 
 To rebuild the PDF, run `pdflatex subtree_growth.tex` twice in `paper/`.
 
 ## Palomar and authorship
 
-The selected project is `leaf-induced-growth` and the repository-relative Comparator configuration is `leaf-induced-growth/comparator.json`. The configuration selects one theorem and enables NanoDa. The root license is Apache-2.0. The-Anh Vu-Le (`vltanh`) is the responsible maintainer. OpenAI Codex developed the argument and certificate and wrote the manuscript and Lean implementation under the maintainer's direction. [Formalization metadata](formalization.yaml) · [License](../LICENSE) · [Palomar submission requirements](https://github.com/PalomarRegistry/PalomarPolicy/blob/main/CONTRIBUTING.md)
+The selected project is `leaf-induced-growth` and the repository-relative Comparator configuration is `leaf-induced-growth/comparator.json`. The configuration selects the growth theorem and the finite deletion theorem and enables NanoDa. The root license is Apache-2.0. The-Anh Vu-Le (`vltanh`) is the responsible maintainer. OpenAI Codex developed the argument and certificate and wrote the manuscript and Lean implementation under the maintainer's direction. [Formalization metadata](formalization.yaml) · [License](../LICENSE) · [Palomar submission requirements](https://github.com/PalomarRegistry/PalomarPolicy/blob/main/CONTRIBUTING.md)

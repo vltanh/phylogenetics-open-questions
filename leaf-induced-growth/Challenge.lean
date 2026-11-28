@@ -44,4 +44,27 @@ theorem exact_growth :
     Filter.Tendsto (fun n : ℕ => (extremal n) ^ (1 / (n : ℝ)))
       Filter.atTop (nhds ((65 : ℝ) ^ (1 / 10 : ℝ))) := by
   sorry
+
+namespace SampleSize
+/-- Leaf count of a shape in the canonical unordered-pair encoding. -/
+def size : ℕ → ℕ
+  | 0 => 1
+  | n+1 => size (Nat.unpair n).1 + size (Nat.unpair n).2
+termination_by n => n
+decreasing_by
+  all_goals first | exact Nat.lt_succ_of_le (Nat.unpair_left_le _) |
+    exact Nat.lt_succ_of_le (Nat.unpair_right_le _)
+
+/-- The shapes in a host that can be obtained by sampling exactly k leaves. -/
+def layer (t : Tree) (k : ℕ) := (deck t).filter (fun s => size s = k)
+end SampleSize
+
+/-- Finite bounds for omitting d leaves. The upper bound holds for every host
+and one host at each n attains the lower bounds simultaneously for all d. -/
+theorem sparse_deletion_bounds (n : ℕ) (hn : 3 ≤ n) :
+    (∀ t : Tree, leaves t = n → ∀ d < n,
+      (SampleSize.layer t (n-d)).card ≤ (((2*n-1)/3+d-1).choose d)) ∧
+    ∃ t : Tree, leaves t = n ∧ ∀ d < n,
+      2^d * ((n-3)/3).choose d ≤ (SampleSize.layer t (n-d)).card := by
+  sorry
 end LeafGrowth

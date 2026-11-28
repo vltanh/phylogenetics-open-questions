@@ -94,25 +94,37 @@ def main():
     for parent, side in instructions:
         rows.append(extend(rows[parent], side))
 
-    def dominated(left, right):
+    def strictly_dominated(left, right):
         left_factor = 65**right.exponent
         right_factor = 65**left.exponent
-        return all(x**10 * left_factor <= y**10 * right_factor
+        return all(x**10 * left_factor < y**10 * right_factor
                    for x, y in zip(left.entries, right.entries))
 
+    # These transitions are identities as functions of the leaf marker.
+    # The row definitions give the first 22. The last closes the critical cycle.
+    identities = {edge: target for target, edge in enumerate(instructions, start=2)}
+    identities[4, leaf] = 1
     transitions = 0
     for i, row in enumerate(rows):
         values, e = row
         require(max(values) == values[-1], f"Default weight in row {i}")
-        require((K_DEN * values[-1])**10 <= (K_NUM * DEN)**10 * 65**e,
-                f"Weight cap in row {i}")
+        cap_left = (K_DEN * values[-1])**10
+        cap_right = (K_NUM * DEN)**10 * 65**e
+        require(cap_left == cap_right if i == 1 else cap_left < cap_right,
+                f"Strict weight cap or normalized critical row {i}")
         for t in tracked:
             require(all(values[slot[u]] <= values[slot[t]] for u in decks[t]),
                     f"Containment monotonicity in row {i}")
         for t in range(len(decks)):
             successor = extend(row, t)
-            require(any(dominated(successor, target) for target in rows),
-                    f"Undominated transition from row {i} using tree {t}")
+            if (i, t) in identities:
+                target = rows[identities[i, t]]
+                require(all(x**10 * 65**target.exponent == y**10 * 65**successor.exponent
+                            for x, y in zip(successor.entries, target.entries)),
+                        f"Row identity from row {i} using tree {t}")
+            else:
+                require(any(strictly_dominated(successor, target) for target in rows),
+                        f"Missing strict transition from row {i} using tree {t}")
             transitions += 1
 
     cases = 0
@@ -132,13 +144,13 @@ def main():
             score = 2 * values[-1]  # Empty shape and one-leaf shape.
             score += sum(count * min(values[a], values[b])
                          for (a, b), count in multiplicities.items())
-            require((K_NUM * score)**10 <= (K_DEN * DEN)**10 * 65**(e + n),
-                    f"Base inequality for {x}, {y}, row {i}")
+            require((K_NUM * score)**10 < (K_DEN * DEN)**10 * 65**(e + n),
+                    f"Strict base inequality for {x}, {y}, row {i}")
         cases += 1
 
     print(f"{len(rows)} weight vectors, {len(decks)} small trees, "
-          f"{transitions} verified transitions.")
-    print(f"{cases} base trees, {cases * len(rows)} verified base inequalities.")
+          f"{transitions - len(identities)} strict transitions and {len(identities)} identities.")
+    print(f"{cases} base trees, {cases * len(rows)} strict base inequalities.")
     print("All comparisons passed in exact integer arithmetic.")
 
 
