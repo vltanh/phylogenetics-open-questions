@@ -1,0 +1,30 @@
+import Examples
+
+#print axioms CollessCounts.merge_bound
+#print axioms CollessCounts.half_exact
+#print axioms CollessCounts.minimum_iff_band
+#print axioms CollessCounts.plant_colless
+#print axioms CollessCounts.plant_injective
+#print axioms CollessCounts.plant_surjects_band
+#print axioms CollessCounts.colless_minimizer_count
+#print axioms CollessCounts.complement_min_equiv
+#print axioms CollessCounts.bestEquivChildren
+#print axioms CollessCounts.slotCount_step
+#print axioms CollessCounts.slotLaw
+#print axioms CollessCounts.bestEquivVectors
+#print axioms CollessCounts.slotCount_bitwords
+#print axioms CollessCounts.closed_polynomial
+#print axioms CollessCounts.count_degree
+#print axioms CollessCounts.count_closed
+#print axioms CollessCounts.coefficient_nonneg
+#print axioms CollessCounts.leading_coefficient_pos
+#print axioms CollessCounts.minimizer_formula
+#print axioms CollessCounts.minimizer_word_formula
+#print axioms CollessCounts.power_count
+#print axioms CollessCounts.reflected_count
+#print axioms CollessCounts.markCoefficient_nat
+#print axioms CollessCounts.markCoefficient_top
+#print axioms CollessCounts.pair_tests_bound
+#print axioms CollessCounts.countAt_correct
+#print axioms CollessCounts.integerCoefficient_correct
+#print axioms CollessCounts.first_six_coefficients
