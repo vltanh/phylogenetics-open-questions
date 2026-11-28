@@ -1,0 +1,117 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks,pdftitle={Fixed error fractions in quartet reconstruction}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\OPT}{OPT}
+\newcommand{\FPT}{\mathrm{FPT}}
+\title{Fixed error fractions in quartet reconstruction}
+\author{Research note on catalogue question 12}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Chor asked for a parameterized approach to reconstructing trees when a fixed fraction of quartet votes may be erroneous. For every fixed rational agreement fraction \(1/3<\rho<1\), attaining \(\rho m\) agreements is NP-complete even if all \(m\) unit votes contain the same two taxa, every four-taxon support occurs once at most, and each other taxon occurs only a bounded number of times. At perfect agreement these common-pair instances are polynomial, while at most one third agreement is always achievable. As a positive parameterization, we give a constructive algorithm for exact weighted quartet optimization in \(2^{O(w\log(w+2))}|I|^{O(1)}\) time on a supplied width-\(w\) tree decomposition of the taxon interaction graph. It accommodates any fraction of errors. The reduction uses weak orders along the path between two fixed leaves and an exact adjustment of the target score. The algorithm combines compatible trees on overlapping bags.
+\end{abstract}
+
+\section{The fraction and the parameter}
+In quartet reconstruction a vote \(ab\mid cd\) requests the unrooted binary tree on four named taxa that pairs \(a,b\) against \(c,d\). A candidate tree displays the vote when its restriction to those four leaves has the requested split. Write \(m\) for the number of votes and \(\OPT\) for the largest possible score. A fixed error allowance \(cm\) is the exact decision problem \(\OPT\ge (1-c)m\). Its difficulty depends on how the observations overlap, even when every measurement includes the same reference taxa.
+
+Chor's Dagstuhl problem list presents arbitrary and complete quartet input, recalls the guarantee of \(m/3\) agreements, and mentions the algorithm parameterized by the number of errors on complete data. Item~2 asks for a different parameterization capable of handling a fixed error fraction, and does not specify an additional parameter or a gap promise \cite[\S26]{chor}. Here we classify the computational effect of fixing that fraction alone and supply a structural parameter that permits exact optimization. The hardness instances are sparse partial lists. The treewidth parameter applies to a complete list too, where its primal graph is complete and hence has width \(n-1\).
+
+Steel proved NP-completeness of unrooted quartet consistency \cite{steel}. Ng, Steel and Wormald proved hardness of perfect consistency when each quartet contains \emph{at least one} of two designated taxa \cite[Theorem~1]{ng}. Requiring \emph{both} in every quartet makes perfect consistency easy. Our reduction retains both taxa in every vote throughout and uses the permitted errors to encode an ordering objective. Byrka, Guillemot and Jansson studied the related optimization of rooted triplets, including hardness for minimally dense inputs and constructions of triplet systems with agreement near one third \cite{byrka}. Rooted triplets correspond to unrooted quartets with a single common outgroup. A second common reference reduces all observations to relative positions on a path, including possible ties.
+
+Gramm and Niedermeier obtained fixed-parameter tractability in the absolute number of errors for complete quartet data \cite{gn}. Jiang, Kearney and Li gave a polynomial-time approximation scheme for the complete problem \cite{jiang}. Chatziafratis and Makarychev studied approximation resistance under the Unique Games Conjecture \cite{cm}. These are different guarantees from exact comparison at a prescribed constant fraction of a partial list. The affirmative above-average parameterization in the companion Q013 draft uses \(k=\text{target}-m/3\); at fixed \(\rho>1/3\), this parameter grows linearly with \(m\). Our structural parameter counts labels in a separator of the observations. Local consistency on separators is also the underlying mechanism of algorithms for constraint languages with the patchwork property \cite{patchwork}.
+
+\section{Two common reference taxa}
+Fix two leaves \(x,y\). Every other leaf attaches by its unique nearest vertex to the \(x\)--\(y\) path. Since the tree is binary, only one off-path branch leaves each internal path vertex. Write \(a<b\) if the attachment of \(a\) is strictly closer to \(x\) along the path than that of \(b\), and \(a=b\) if the attachments coincide. The equality here denotes equal ranks of distinct taxa.
+
+\begin{lemma}\label{weak}
+For two nonanchor leaves \(a,b\), the three resolutions \(xa\mid by\), \(xb\mid ay\), \(xy\mid ab\) are equivalent respectively to \(a<b\), \(b<a\), \(a=b\). Every weak order on the nonanchor taxa is realized by an unrooted binary tree.
+\end{lemma}
+\begin{proof}
+If the two attachments differ, an edge of the path separates the earlier leaf together with \(x\) from the later leaf together with \(y\). If they agree, the off-path branch leads to both and separates them from \(x,y\). Conversely, build a path from \(x\) to \(y\) with one internal vertex per nonempty rank class, and attach an arbitrary rooted binary tree on that class to its vertex. A singleton supplies a pendant leaf.
+\end{proof}
+Consequently an arbitrary collection of votes on nonanchor groups that are pairwise disjoint outside \(x,y\) has optimum equal to the sum of the separate optima. Indeed, restrict a global rank assignment for the upper bound. For the lower bound concatenate, or overlay, locally optimal rank assignments. At threshold one, collapse all required ties and test the strict requests on the quotient for a directed cycle. A topological ordering of the quotient solves any feasible instance.
+
+\begin{lemma}\label{base}
+For a simple graph \(G=(V,E)\), there is a list of \(m=|V|+2|E|\) common-pair, distinct-support unit votes of optimum \(m-\tau(G)\), where \(\tau(G)\) is the minimum vertex-cover size. Each nonanchor taxon appears at most \(1+\Delta(G)\) times.
+\end{lemma}
+\begin{proof}
+Use the vertex splitting in the classical reduction from vertex cover to feedback arc set \cite{karp}. Introduce taxa \(v_i,v_o\) for every vertex \(v\) and request \(v_i<v_o\). For every edge \(uv\), request \(u_o<v_i\) and \(v_o<u_i\). These are distinct unordered pairs of nonanchor labels. Any rank assignment yields a vertex cover by marking \(v\) if its own request fails, and marking \(u\) if a request \(u_o<v_i\) fails. Otherwise an unmarked edge would give the strict cycle
+\(u_i<u_o<v_i<v_o<u_i\). The number marked is at most the number of failed requests. Conversely, for a cover \(C\), use four successive ranks containing, in order, the outputs of covered vertices, inputs of uncovered vertices, outputs of uncovered vertices, and inputs of covered vertices. Both cross requests of each edge hold, and precisely the \(|C|\) covered own requests fail. Lemma~\ref{weak} realizes the ranks.
+\end{proof}
+
+\begin{lemma}\label{low}
+For each real \(\rho>1/3\) there exists a finite common-pair list on \(t\) nonanchors with one request per pair and agreement strictly below \(\rho\) for every weak order.
+\end{lemma}
+\begin{proof}
+Choose each of the \(h=\binom t2\) requests independently and uniformly among its three types. For fixed ranks the score is \(\operatorname{Binomial}(h,1/3)\). There are at most \(t^t\) weak orders since each has a representation by ranks in \([t]\). Thus the probability that any ranks score at least \(\rho h\) is at most \(t^t e^{-2(\rho-1/3)^2 h}\) by Hoeffding's inequality \cite{hoeffding}. It tends to zero. For a fixed rational \(\rho\) the block and its exact optimum \(s\) can be computed once by exhaustive finite search, independently of the instance to be reduced. Equivalently, the number of request words agreeing with fixed ranks on exactly \(j\) pairs is \(\binom hj2^{h-j}\), giving a fully discrete certificate whenever the corresponding union bound is less than \(3^h\).
+\end{proof}
+
+\begin{theorem}\label{dichotomy}
+For each fixed rational \(1/3<\rho<1\), the decision problem \(\OPT\ge\rho m\) is NP-complete on unit, distinct-support lists containing a common pair in every vote. The occurrence bound for each other taxon is a constant depending only on \(\rho\). The same holds for unrestricted partial lists. For \(0\le\rho\le1/3\) every instance is feasible. For \(\rho=1\), the common-pair case is polynomial and the unrestricted partial-list case is NP-complete.
+\end{theorem}
+\begin{proof}
+Write \(\rho=p/q\). Begin with a cubic vertex cover instance and Lemma~\ref{base}, with source score cutoff \(k\) and optimum \(o\), \(0\le k\le m\). Cubic vertex cover is NP-hard \cite{cubic}. Take the block of Lemma~\ref{low} with \(h\) votes and optimum \(s\). Put \(e=q-p>0,\ d=ph-qs>0,\ J=ed\).
+Make \(J\) copies of the source, \(dpm\) independent single satisfiable votes, and \(eqk\) copies of the low block. All groups share \(x,y\), with fresh nonanchor labels for every copy. By Lemma~\ref{weak} the new optimum \(o'\) and number of votes \(m'\) satisfy
+\[
+ \begin{split}
+ o'&=Jo+dpm+eqks,\qquad m'=Jm+dpm+eqkh,\\
+ q o'-p m'&=Jq(o-k).
+ \end{split}
+\]
+Thus the answer at the fixed fraction is exactly the answer to the source instance, including equality and fractional rounding. Size is linear in the source size at each fixed fraction. Every nonanchor occurs at most \(\max(4,t-1)\) times. A displayed topology and its score can be verified in polynomial time, giving membership in NP.
+
+For the lower endpoint, randomly relabel any fixed binary tree. Exchangeability gives probability \(1/3\) of displaying each vote, hence some tree attains at least \(m/3\). Successive choices can be derandomized by conditional expectation using the four named leaves of each vote. Perfect consistency follows respectively from Lemma~\ref{weak}'s quotient test and the classical NP-completeness result \cite{steel,ng}.
+\end{proof}
+The reduction concerns exact attainment. It needs no assertion about distinguishing two score fractions separated by a positive constant. A polynomial-time procedure that always returns a feasible tree whenever one exists, with a polynomial running-time bound, would also solve the corresponding exact decision problem by verifying its output. Recovering a particular evolutionary tree under a specified noise distribution is a different inference question.
+
+\section{A parameter that permits many errors}
+The primal graph has one vertex per taxon and makes the four labels of each reported vote into a clique. A tree decomposition consists of a tree with a bag of taxa at each node, covering every vertex and edge of this graph, with the bags containing each taxon forming a connected subtree. Its width is the largest bag size minus one. Every quartet support occurs together in at least one bag, by the Helly property of subtrees applied to its four taxa.
+
+\begin{lemma}\label{glue}
+Two unrooted binary trees on taxon sets \(A,B\) that agree on \(A\cap B\) have a common binary extension on \(A\cup B\). Such an extension can be constructed in polynomial time. On zero, one, two or three leaves take the unique restricted topology of that size.
+\end{lemma}
+\begin{proof}
+Start with the tree on \(A\), and add leaves of \(B\setminus A\) in any order. Suppose its restriction to the current \(C\subseteq B\) agrees with the second tree on \(C\), initially \(C=A\cap B\). If \(|C|\ge2\), the desired next restriction on \(C\cup\{b\}\) is obtained by attaching \(b\) along a particular edge of the current restriction to \(C\). Every such edge is the suppression of a nonempty path in the minimal subtree spanned by \(C\). Subdivide an edge of its preimage and attach \(b\). Deleting \(b\) restores the entire old tree and restricting to \(C\cup\{b\}\) has the prescribed effect. When \(|C|<2\) there is a unique restriction after one insertion, so attach anywhere, using the degenerate one- or two-leaf tree if needed. This induction proves existence. For an implementation one can enumerate the \(O(|A\cup B|)\) insertion edges at each step and check the resulting restriction. This is the two-tree case of supertree agreement \cite{supertree}.
+\end{proof}
+
+\begin{theorem}\label{width}
+Given a width-\(w\) tree decomposition of the taxon primal graph, arbitrary integer-weighted quartet votes with repeated supports admit exact optimization and a witnessing tree in time \(2^{O(w\log(w+2))}|I|^{O(1)}\), where \(|I|\) includes the decomposition and weight encoding. This decides every fixed error fraction on unit inputs. The problem is fixed-parameter tractable in primal treewidth when no decomposition is supplied.
+\end{theorem}
+\begin{proof}
+Root the decomposition and assign each vote to one containing bag. At a bag \(B\), enumerate all unrooted binary topologies \(T\) on \(B\). Write \(s_B(T)\) for the score of the votes assigned directly to \(B\), and \(D_B(T)\) for the maximum score in the entire subtree of bags conditional on \(T\). If \(C\) ranges over the children of \(B\), use
+\[
+ D_B(T)=s_B(T)+\sum_C
+ \max\{D_C(U): U|_{B\cap C}=T|_{B\cap C}\}.
+\]
+Every global tree induces compatible states, giving the upper bound. Conversely, choose a maximizing state and a witness from every child and successively glue them to \(T\) by Lemma~\ref{glue}. The running-intersection condition ensures that a child's taxon set meets the previously assembled union exactly in \(B\cap C\). Every score from every child is retained. Induction gives equality and backtracking gives an optimal witness.
+
+For bags of size \(b\ge3\) there are \((2b-5)!!\) states, obtained by inserting the next leaf on each edge in turn. The smaller bags each have one state. For each child, tabulate its maximum and an attaining state for each restriction to the separator. Each parent state can then look up each child in time polynomial in \(w\) using a canonical restriction code. The largest table has at most \((2w-3)!!\) entries for \(w\ge2\). Standard elementary encodings or all induced quartet splits give polynomial-size keys. All comparisons and additions on weights use polynomial bit length. Without a supplied decomposition one may first apply the fixed-parameter treewidth algorithm of Bodlaender \cite{bod}, whose dependence on \(w\) can differ from the displayed cost of the subsequent optimization.
+\end{proof}
+An alternative input representation uses the incidence graph with one vertex per taxon and per vote. Replacing a vote vertex in every bag by its four taxa produces a primal decomposition of width at most \(4(w_{\rm inc}+1)-1\). Each expanded occurrence of a taxon meets its original connected subtree in a bag witnessing the corresponding incidence edge, so its bags remain connected. The same algorithm is thus FPT in incidence treewidth. Width can stay constant on arbitrarily large instances with a linear optimum number of errors. For example, take arbitrarily many copies of the four-nonanchor block below sharing \(x,y\), and use one six-taxon bag per copy in a path. Half the votes in each block must be discarded.
+
+\section{Small checks and proof coverage}
+A six-vote low block on four nonanchors uses, in lexicographic pair order \(01,02,03,12,13,23\), the requests \(<,=,>,=,<,=\). Its optimum is three. The verifier enumerates all 105 unrooted binary trees on the six labels and obtains exactly the same 75 signatures as the weak orders of four taxa. It checks all \(3^6=729\) choices of requests, all 64 vertex-cover gadgets from simple graphs on four vertices, a fixed-fraction reduction at \(\rho=2/3\), and 24 signed-weight decomposition instances by independently scoring all tree alternatives through eight taxa.
+
+The Lean project proves the request trichotomy, the four-tier cover construction and the extraction of a cover with at most one vertex per failure. It verifies additivity on independent nonanchor groups, the exact padding margin and the threshold equivalence. A finite enumeration proves the agreement-count formula used in Lemma~\ref{low}, and a finite union bound proves its existence criterion. A separate module proves simultaneous extension for two restricted, ordered rooted binary trees, including an empty intersection, by lifting successive insertions. The unrooted path representation, analytic estimate in the probabilistic construction, unrooted graph interpretation, tree-decomposition algorithm and complexity bounds are proved above. The formal statements operate on finite requests and on a concrete ordered tree representation.
+
+\begin{thebibliography}{99}\small
+\bibitem{chor} B. Chor. Open problems, \S26 in R. Downey, M. Fellows, R. Niedermeier and P. Rossmanith, \emph{Parameterized Complexity}, Dagstuhl Seminar 01311 (2001), Report 316 (2002). \href{https://doi.org/10.4230/DagSemRep.316}{doi:10.4230/DagSemRep.316}.
+\bibitem{steel} M. Steel. The complexity of reconstructing trees from qualitative characters and subtrees. \emph{J. Classification} 9 (1992), 91--116. \href{https://doi.org/10.1007/BF02618470}{doi:10.1007/BF02618470}.
+\bibitem{ng} M. P. Ng, M. Steel and N. C. Wormald. The difficulty of constructing a leaf-labelled tree including or avoiding given subtrees. \emph{Discrete Applied Mathematics} 98 (2000), 227--235. \href{https://doi.org/10.1016/S0166-218X(99)00160-2}{Publisher}.
+\bibitem{byrka} J. Byrka, S. Guillemot and J. Jansson. New results on optimizing rooted triplets consistency. \emph{Discrete Applied Mathematics} 158 (2010), 1136--1147. \href{https://dflund.se/~jj/Publications/MaxRTC6_DAM_2010.pdf}{Author's copy}.
+\bibitem{gn} J. Gramm and R. Niedermeier. A fixed-parameter algorithm for minimum quartet inconsistency. \emph{JCSS} 67 (2003), 723--741. \href{https://doi.org/10.1016/S0022-0000(03)00077-1}{Publisher}.
+\bibitem{jiang} T. Jiang, P. Kearney and M. Li. A polynomial time approximation scheme for inferring evolutionary trees from quartet topologies and its application. \emph{SIAM J. Comput.} 30 (2001), 1942--1961. \href{https://doi.org/10.1137/S0097539799361683}{Publisher}.
+\bibitem{cm} V. Chatziafratis and K. Makarychev. Triplet reconstruction and all other phylogenetic CSPs are approximation resistant. \emph{FOCS} (2023). \href{https://arxiv.org/abs/2212.12765}{arXiv:2212.12765}.
+\bibitem{patchwork} K. K. Dabrowski, P. Jonsson, S. Ordyniak and G. Osipov. Solving infinite-domain CSPs using the patchwork property. \emph{Artificial Intelligence} 317 (2023), 103880. \href{https://doi.org/10.1016/j.artint.2023.103880}{Publisher}.
+\bibitem{karp} R. M. Karp. Reducibility among combinatorial problems. In \emph{Complexity of Computer Computations} (1972), 85--103. \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{Publisher}.
+\bibitem{cubic} P. Alimonti and V. Kann. Some APX-completeness results for cubic graphs. \emph{Theoretical Computer Science} 237 (2000), 123--134. \href{https://doi.org/10.1016/S0304-3975(98)00158-3}{Publisher}.
+\bibitem{hoeffding} W. Hoeffding. Probability inequalities for sums of bounded random variables. \emph{JASA} 58 (1963), 13--30. \href{https://doi.org/10.1080/01621459.1963.10500830}{Publisher}.
+\bibitem{supertree} V. Berry and F. Nicolas. Maximum agreement and compatible supertrees. \emph{Journal of Discrete Algorithms} 5 (2007), 564--591. \href{https://doi.org/10.1016/j.jda.2006.08.005}{Publisher}.
+\bibitem{bod} H. L. Bodlaender. A linear-time algorithm for finding tree-decompositions of small treewidth. \emph{SIAM J. Comput.} 25 (1996), 1305--1317. \href{https://doi.org/10.1137/S0097539793251219}{Publisher}.
+\end{thebibliography}
+\end{document}
