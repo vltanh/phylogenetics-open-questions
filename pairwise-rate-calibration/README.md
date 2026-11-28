@@ -1,19 +1,12 @@
-# Identifying static and switching site rates from sparse phylogenetic comparisons
+# Identifying gamma rate variation from three taxa without a molecular clock
 
-[Draft paper](paper.pdf) · [LaTeX source](paper.tex) · [Gamma Lean proof](Calibration.lean) · [Rate-law and directed-path Lean proofs](Calibration/RateLaws.lean) · [Static-rate estimator](infer.py) · [Switching-rate estimator](infer_covarion.py)
+Can an alignment tell a long branch from strong rate variation across sites? For stationary GTR+Γ4, the joint nucleotide counts at three distinct tips identify the gamma shape, normalized substitution matrix and branch lengths for every non-clock or clock tree. The estimator solves one monotone equation from pair and triplet correlations and then reconstructs an unrooted tree from the corrected pair distances.
 
-Three fixed anchor taxa and two further taxa generically identify an unknown one-parameter site-rate law from nine pair similarities. This holds at each fixed true parameter, for almost every choice of positive lengths on each binary topology. The paper gives matching lower bounds for equal-input models and extends reconstruction to different substitution processes on different edges.
+[Draft paper](paper.pdf) · [LaTeX source](paper.tex) · [Triplet estimator](gamma_tripod.py) · [Lean proof components](Calibration/GammaTripod.lean) · [Reproduce the accuracy tables](benchmark_gamma.py)
 
-| Model | Result |
-| --- | --- |
-| Continuous gamma, Yang discrete gamma, mean-one lognormal, Weibull, inverse Gaussian, invariant plus one active rate | Five taxa / nine pairs suffice. Four taxa, or any fixed eight-pair design on five taxa, admit open ambiguity on some topology. The lower bounds hold at every interior shape or fraction, including every fixed discrete category count of at least two. |
-| Continuous gamma, inverse Gaussian, invariant plus one active rate | On a nondegenerate first quartet and fixed attachment, at most two fifth-leaf pendant lengths preserve a false candidate. Each model attains two. |
-| A countable union of smooth normalized rate families of dimension at most d | Three anchors and d + 1 probes suffice, using 3d + 6 scalar readings. Optional invariant mass adds one dimension. A single fit can allow an unknown family or discrete gamma category count. Labels giving the same physical law are equivalent. |
-| Commuting branch-specific reversible generators with common stationary distribution | Sparse pair tables calibrate the law. Complete pair tables identify the unrooted tree and the integrated generator on every edge, including with unknown common eigenbasis or changing order of decay rates. |
-| Noncommuting branch-specific reversible generators sharing a slow direction | The largest eigenvalue of the symmetrized, whitened pair table on the nonstationary subspace calibrates the law and reconstructs the tree in slow-mode units. |
-| Known binary partition with symmetric rates of switching classes on each edge | Raw sign correlations calibrate the law and reconstruct the unrooted tree in character units. Within-class dynamics can be nonreversible and nonstationary. The root may depend on the site rate. For branch-specific K3P, three characters recover all three integrated intensities per edge under this arbitrary-root assumption. |
+## How accurate was the estimator?
 
-The sparse design calibrates the law. Recovering the whole tree and its edge parameters uses complete pairs. If m probes are available and the three anchor readings are intact, maximum agreement also recovers the law after e arbitrary probe-block errors and s erasures whenever 2e + s < m − d. The companion [finite-rate study](../finite-rate-pairwise/) obtains earlier bounds for finite mixtures and [the F81 study](../f81-gamma-invariant/) treats full quartet patterns.
+On the short-internal-edge GTR+Γ4 design, fitting gamma and running neighbor joining recovered 28/30 exact trees at 20,000 sites. Constant-rate neighbor joining recovered 0/30. Both recovered 30/30 on the longer-internal-edge design. On a separate scalene tripod, median branch-length error at 10,000 sites was 0.060 with estimated gamma, 0.291 with constant rates, and 0.037 with full-pattern likelihood. Likelihood also had the smallest median gamma-shape error at both lengths tested. Tables 1 and 2 in the paper give the paired designs, success counts and accuracy measures. Likelihood was evaluated for parameters on a tripod.
 
 ## GTR+Gamma without a molecular clock
 
@@ -38,6 +31,21 @@ python verify_nonclock.py
 
 The first three FASTA taxa supply the default calibration triple. The joint shape/invariant/category fit and the symmetric binary design use four anchors by default. Additional taxa enter the distance tree, and increasing `--anchors` pools more moment equations. The default shape interval is 0.1 to 20. The mixed and skew methods report failure when sampling error leaves no root in the interval. The joint fit reports the residual of every requested category count from a bounded numerical search. Zero denotes continuous gamma. The branch-specific output gives each edge matrix integrated over its lineage and a Newick tree in expected substitutions per site.
 
+## What can be recovered using pairs alone?
+
+Three fixed anchor taxa and two further taxa generically identify an unknown one-parameter site-rate law from nine pair similarities. This holds at each fixed true parameter, for almost every choice of positive lengths on each binary topology. The paper gives matching lower bounds for equal-input models and extends reconstruction to different substitution processes on different edges.
+
+| Model | Result |
+| --- | --- |
+| Continuous gamma, Yang discrete gamma, mean-one lognormal, Weibull, inverse Gaussian, invariant plus one active rate | Five taxa / nine pairs suffice. Four taxa, or any fixed eight-pair design on five taxa, admit open ambiguity on some topology. The lower bounds hold at every interior shape or fraction, including every fixed discrete category count of at least two. |
+| Continuous gamma, inverse Gaussian, invariant plus one active rate | On a nondegenerate first quartet and fixed attachment, at most two fifth-leaf pendant lengths preserve a false candidate. Each model attains two. |
+| A countable union of smooth normalized rate families of dimension at most d | Three anchors and d + 1 probes suffice, using 3d + 6 scalar readings. Optional invariant mass adds one dimension. A single fit can allow an unknown family or discrete gamma category count. Labels giving the same physical law are equivalent. |
+| Commuting branch-specific reversible generators with common stationary distribution | Sparse pair tables calibrate the law. Complete pair tables identify the unrooted tree and the integrated generator on every edge, including with unknown common eigenbasis or changing order of decay rates. |
+| Noncommuting branch-specific reversible generators sharing a slow direction | The largest eigenvalue of the symmetrized, whitened pair table on the nonstationary subspace calibrates the law and reconstructs the tree in slow-mode units. |
+| Known binary partition with symmetric rates of switching classes on each edge | Raw sign correlations calibrate the law and reconstruct the unrooted tree in character units. Within-class dynamics can be nonreversible and nonstationary. The root may depend on the site rate. For branch-specific K3P, three characters recover all three integrated intensities per edge under this arbitrary-root assumption. |
+
+The sparse design calibrates the law. Recovering the whole tree and its edge parameters uses complete pairs. If m probes are available and the three anchor readings are intact, maximum agreement also recovers the law after e arbitrary probe-block errors and s erasures whenever 2e + s < m − d. The companion [finite-rate study](../finite-rate-pairwise/) obtains earlier bounds for finite mixtures and [the F81 study](../f81-gamma-invariant/) treats full quartet patterns.
+
 ## HKY85, T92, TN93 and GTR
 
 Both FASTA estimators accept `--model hky85`, `t92`, `tn93` and `gtr`. TN93 denotes Tamura–Nei 1993. HKY85 returns the transition exchangeability relative to transversions. T92 also estimates GC content under complementary-base equality. TN93 returns separate A↔G and C↔T exchangeability ratios. GTR estimates the unrestricted stationary reversible generator, normalized to one expected substitution per unit length.
@@ -55,7 +63,7 @@ python verify_nucleotide.py
 
 ## Rates that change along lineages
 
-The new [paper section](switching.tex) lets descendants inherit a changing site speed. The following are sufficient generic population counts for model parameters. Complete pairs recover the unrooted tree. Counts refer to distinct taxon pairs.
+The [switching-model appendix](switching.tex) lets descendants inherit a changing site speed. The following are sufficient generic population counts for model parameters. Complete pairs recover the unrooted tree. Counts refer to distinct taxon pairs.
 
 | Switching model | Taxa | Pair locations | Identified quantities |
 | --- | ---: | ---: | --- |
@@ -120,6 +128,8 @@ Inverse Gaussian and invariant-only calibration enumerate at most three first-qu
 
 ## Reproduce
 
+Run the paired GTR+Γ4 experiments for Tables 1 and 2 with `python benchmark_gamma.py`. The default is 30 replicates per condition. `python benchmark_gamma.py --experiment figure` regenerates Figure 1 and requires Matplotlib.
+
 ~~~sh
 lake exe cache get
 lake build
@@ -131,9 +141,9 @@ pdflatex paper.tex
 
 Lean 4.19.0 and mathlib are pinned. `five_leaf_gamma` proves almost-everywhere uniqueness of the shape from the nine gamma similarities in normalized tree coordinates. `six_exceptions` counts the six possible exceptions before the four-point inequality is applied. `two_envelope_ties` gives the sharper upper-envelope count under a single-crossing hypothesis. `quartet_collision` verifies the rational collision, and `rank_certificate_1` and `rank_certificate_2` check integer left inverses for the minors in the eight-pair lower bound. The manuscript proves the embeddings in the full tree model, the single-crossing application and sharpness witnesses, neighborhood ambiguity, general-family identification and statistical consistency.
 
-The verification script checks exact witnesses, population recovery for continuous and four-bin laws with optional invariant sites, and both FASTA modes. It then reproduces the two seven-taxon simulation tables. These are simulations on specified trees. On the short-internal-edge design with 2,000 sites, estimated gamma recovered 13/40 trees and oracle gamma recovered 19/40. With 20,000 sites both recovered 40/40. The homogeneous correction recovered 0/40 at both lengths. The generic theorems allow exceptional branch lengths and weak conditioning near them.
+The verification script checks exact witnesses, population recovery for continuous and four-bin laws with optional invariant sites, and both FASTA modes. It reproduces the two supplementary seven-taxon F81 simulation tables. These are simulations on specified trees. On the short-internal-edge design with 2,000 sites, estimated gamma recovered 13/40 trees and oracle gamma recovered 19/40. With 20,000 sites both recovered 40/40. The homogeneous correction recovered 0/40 at both lengths. The generic theorems allow exceptional branch lengths and weak conditioning near them.
 
 
 The extended Lean file proves compact moment determinacy, `laplace_translation_identifies` for mean-one probability laws, the two closed-form quartet identities, the Kimura linear inversion and `ancestral_sign_correlation` for arbitrary finite directed paths. Analytic continuation, the smooth incidence theorem, sharpness for the named distributions and the general branch-matrix results have manuscript proofs.
 
-The extended verification uses independent adaptive integration for the four new rate fits, exact rational checks of the two invariant-site placements, and population examples with commuting, noncommuting and directed nonstationary generators. A seven-taxon branch-specific Kimura simulation with inverse Gaussian variance 0.8 recovered every split in 40/40 replicates at 5,000 and at 50,000 sites. Median fitted variance was 0.411 and 0.712, respectively. These figures concern the specified simulated tree.
+The extended verification uses independent adaptive integration for four fitted rate laws, exact rational checks of the two invariant-site placements, and population examples with commuting, noncommuting and directed nonstationary generators. A seven-taxon branch-specific Kimura simulation with inverse Gaussian variance 0.8 recovered every split in 40/40 replicates at 5,000 and at 50,000 sites. Median fitted variance was 0.411 and 0.712, respectively. These figures concern the specified simulated tree.
