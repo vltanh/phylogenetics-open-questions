@@ -6,6 +6,10 @@ Sample each taxon independently at each locus with probability $p$, and suppose 
 
 For fixed $0<p<1$, ordinary universal decisiveness takes asymptotically $3\log n/[-\log(1-p^3)]$ loci. The draft gives the critical-window law, the very sparse regimes, the sharp worst-case leading coefficient for one unknown tree, a finite heterogeneous-coverage bound, and an exact certificate and reconstruction procedure for suitable observed matrices.
 
+## Follow-up questions
+
+[Q174](../correlated-decisiveness/README.md) gives sharp laws in specified correlated coverage models. [Q175](../q175-discordance-and-collapse/README.md) treats within-locus edge contraction, local gene-tree discordance, and a separated-branch multispecies coalescent family. [Q176](../q176-fixed-tree-decisiveness/README.md) gives critical-window results for specified fixed tree families. The present manuscript's whole-locus adversarial error guarantee assumes a shared exact tree word before corruption.
+
 ## Verification
 
 From this directory, with Lean 4.19.0 and Python 3.10 or later:
