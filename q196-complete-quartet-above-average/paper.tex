@@ -1,0 +1,146 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,tabularx,geometry,microtype}
+\usepackage[hidelinks]{hyperref}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\hypersetup{pdftitle={A quadratic excess bound for complete quartet profiles},pdfauthor={Formal Phylogenetics Catalogue}}
+\title{A quadratic excess bound for complete quartet profiles}
+\author{Formal Phylogenetics Catalogue, Q196}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A complete quartet profile specifies one unrooted quartet on each four-subset of an $n$-taxon set. Gramm asked whether one can decide in fixed-parameter time if a binary tree displays $m/3+k$ of the $m=\binom n4$ specified quartets. We give a direct bound on the optimum. For $h=\lfloor n/4\rfloor\ge1$ and $a_h=2^{1-h}\binom{h-1}{\lfloor(h-1)/2\rfloor}$, some tree displays at least $m/3+(ha_h)^4/24$ votes. The excess is at least $h^2/96$. Thus a polynomial-time reduction answers yes or retains at most $4\lfloor\sqrt{96k-1}\rfloor+3$ taxa. A subset recurrence gives a deterministic $2^{O(\sqrt{k})}|I|^{O(1)}$ decision algorithm. In the large-order case independent random scaffold pairs find a witness in at most $3m$ draws in expectation. The proof compares two fully resolved trees after assigning taxa to four cohorts. The four-way sign contrast isolates precisely one vote for each transversal of the cohorts.
+\end{abstract}
+
+\section{Introduction}
+Quartet-based reconstruction asks whether four-taxon inferences can be assembled into a single phylogenetic tree. Even when the observations cover every four-subset, different local inferences can favour incompatible splits. A tree on $X$ displays the quartet $ab\mid cd$ if an edge separates $a,b$ from $c,d$. We allow an arbitrary edge to be subdivided by a degree-two root for representing the binary tree. Suppressing that root preserves every displayed quartet.
+
+Let $B$ contain one resolution on each four-subset of $X$, and write $S_B(T)$ for the number displayed by $T$. The mean score of any fixed binary shape under uniform labelling is $m/3$. A permutation of three leaves acts transitively on the three possible resolutions of a fixed four-set. Each tree realizes exactly one of them. Chor asked for parameterized tractability above this baseline in his Dagstuhl problem \cite[\S26]{chor}. Gramm posed the complete one-resolution-per-four-set version explicitly \cite[\S6.7, question 5]{gramm}. The input integer $k\ge0$ specifies the absolute gain and the decision predicate is $3S_B(T)\ge m+3k$.
+
+A companion manuscript establishes fixed-parameter tractability for arbitrary integer-weighted quartet data and already yields $2^{O(\sqrt{k})}|I|^{O(1)}$ on complete profiles \cite{weighted}. Its complete-input estimate applies a variance bound for a general weighted polynomial. The sufficient test there becomes $6\binom n4\ge 8(82\cdot48 k)^2$ for $k>0$. We use the single observed matching on every transversal directly. This gives a larger explicit guaranteed excess and a distribution on pairs of genuine trees whose expected better score achieves the guarantee. The argument keeps the leaf set intact, including up to three labels outside the four equally sized cohorts.
+
+\paragraph{Previous work.}
+Gramm and Niedermeier obtained an $O(4^d n+n^4)$ algorithm for a complete profile when the parameter $d$ counts quartet disagreements \cite{gn}. At the above-average threshold the permissible number of disagreements is roughly $2m/3-k$. It can grow without bound for fixed $k$. Ben-Dor et al. developed quartet reconstruction algorithms, including an exact dynamic program and a geometric neighbour-joining heuristic \cite{bendor}. Bryant and Steel expressed quartet support through a dynamic program on allowed splits \cite{bryant}. Our exact search uses all subsets, with one local charge per displayed vote. The role of the excess theorem is to bound the number of labels on which that search is needed.
+
+Jiang, Kearney and Li gave a polynomial-time approximation scheme on complete quartet inputs \cite{jiang}. An error proportional to the optimum can exceed an additive target of one vote on a large profile. Alon, Snir and Yuster studied the fraction of compatible quartets and the information conveyed by consistency of small subfamilies \cite{alon}. Their near-one-third examples include incomplete systems. Chatziafratis and Makarychev study approximation resistance for phylogenetic constraint satisfaction under the Unique Games Conjecture \cite{resist}. Arvanitakis et al. study inference from randomly sampled quartet answers with classification noise \cite{sample}. Here the votes on all four-sets are arbitrary, and every agreement contributes unit weight. The companion extremal constructions for weighted or incomplete profiles \cite{extremal} do not establish the optimal exponent of the complete-input algorithm.
+
+\section{Two trees on the same four bins}
+Write $n=4h+r$, $h\ge1$ and $r\ge0$. Label $4h$ positions by $(A,i),(B,i),(C,i),(D,i)$ for $1\le i\le h$, and leave $r$ additional positions. Choose a uniform bijection $e$ from the taxa to these positions. Independently choose one sign for each cohort position. With $b=0,1$ denoting signs $-1,+1$, assign each position a two-bit colour according to the following table.
+\[
+\begin{array}{c|ccccc}
+\text{cohort}&A&B&C&D&\text{additional}\\ \hline
+\text{colour}&(0,b)&(1,b)&(b,0)&(b,0)&(0,0)
+\end{array}
+\]
+Within each colour bin put the occupied positions on a fixed caterpillar in positional order. Join the four resulting rooted subtrees in two ways. In the column tree, pair $00$ with $10$ and $01$ with $11$. In the diagonal tree, pair $00$ with $11$ and $01$ with $10$. Bypass an empty child each time such a pair is joined. The two resulting trees are proper and have all $n$ leaves. Let $C(e,s)$ and $D(e,s)$ denote their scores after pulling the labels back along $e$, and put $F=C-D$. At fixed signs each positional tree is independent of $e$. Consequently $\E_e C=\E_e D=m/3$ for every $s$.
+
+For each row write its voted pairs in the order $01\mid23$. If the four positions have different colours, the column tree displays the vote exactly when leaves 0 and 1 have the same second bit. The diagonal tree displays it when their two colours have the same bit parity. When fewer colours occur, the two unrooted restrictions agree. To see this, first contract each occupied within-bin subtree on the sampled leaves. On at most three occupied bins there is a unique unrooted connection, and restoring the common within-bin restrictions preserves the displayed resolution. In particular this observation covers three sampled leaves in a single bin. If all four leaves are in that bin the two restrictions are identical.
+
+Let $g$ range over the sixteen subsets of cohorts and let $g s$ flip every sign in each selected cohort. Define the linear operator
+\[
+(PF)(s)=\tfrac1{16}\sum_g(-1)^{|g|}F(gs).
+\]
+For each $e$, the triangle inequality and invariance of uniform signs give $\E_s|PF(s)|\le\E_s|F(s)|$. A row missing a cohort cancels upon flipping that cohort. For a transversal, its four sampled leaves have all four colours only if the two A,B bits are both 1 and the C,D bits are opposite. These are the only two of the sixteen local bit settings contributing to its projected difference. In both settings the column resolution is $AB\mid CD$. The diagonal resolutions are $AC\mid BD$ and $AD\mid BC$, one of each. The product of the four local signs is $-1$ at both settings. It follows that
+\[
+16(PF)(s)=\sum_{i,j,l,t=1}^h w_{ijlt}\,s_{Ai}s_{Bj}s_{Cl}s_{Dt},
+\qquad
+w_{ijlt}=
+\begin{cases}
+-2 & \text{for a vote }AB\mid CD,\\
+1 & \text{for either other vote}.
+\end{cases}                                                    \tag{1}
+\]
+Completeness supplies exactly one term at each of the $h^4$ indices. For any fixed index the corresponding four labels occupy the four roles uniformly conditional on their unordered set. Thus $\E_e|w_{ijlt}|=4/3$.
+
+\section{Majority correlation and the guaranteed excess}
+\begin{lemma}\label{lem:majority}
+For independent uniform signs $s_1,\ldots,s_h$ and arbitrary real coefficients $b_i$,
+\[
+ \E\left|\sum_i b_i s_i\right|\ \ge\ a_h\sum_i|b_i|,
+ \qquad a_h=2^{1-h}\binom{h-1}{\lfloor(h-1)/2\rfloor}.
+\]
+For a multilinear form $H$ on $d$ independent groups of $h$ signs with one sign drawn from each group in each monomial, the bound becomes $\E|H|\ge a_h^d\sum|w|$.
+\end{lemma}
+\begin{proof}
+Flipping coordinates makes all coefficients nonnegative. Let $M(s)$ be the sign of $\sum s_i$, taking value $+1$ at zero. Pair assignments that differ at $i$. The conditional mean of $s_iM(s)$ is 1 precisely when the remaining $h-1$ signs contain $\lfloor(h-1)/2\rfloor$ positive entries, and is zero otherwise. Hence $\E[s_i M(s)]=a_h$. Now $|\sum_i b_i s_i|\ge M(s)\sum_i b_i s_i$. Taking expectations proves the scalar bound. It attains equality for equal nonnegative coefficients. For $H$, condition on all groups except the first, apply the scalar bound, and repeat for each coefficient form on the remaining groups.
+\end{proof}
+
+\begin{theorem}\label{th:excess}
+Let a finite label set admit a bijection to $4h+r$ positions as above, with $h\ge1$ and $r\ge0$. For every complete profile $B$ there exists a proper binary tree on its complete label set with
+\[
+S_B(T)\ \ge\ m/3+\Phi_h,\qquad \Phi_h=(h a_h)^4/24.
+\]
+The mean better score of the two trees over independent uniform layouts and signs satisfies the same bound.
+\end{theorem}
+\begin{proof}
+By (1), the lemma and the absolute-mean contraction,
+$16\E_s|F|\ge a_h^4 \sum_{i,j,l,t}|w_{ijlt}|$ at every layout. Averaging the right side over $e$ gives $4h^4a_h^4/3$. Since $2\max(C,D)=C+D+|C-D|$ and each scaffold has mean $m/3$, the claim follows. The sample space is finite, so some realised tree attains the lower bound.
+\end{proof}
+
+\begin{lemma}\label{lem:square}
+For $h\ge1$, $2h a_h^2\ge1$ and $\Phi_h\ge h^2/96$.
+\end{lemma}
+\begin{proof}
+Put $b_j=4^{-j}\binom{2j}j$. Pascal's identity gives $a_{2j}=a_{2j+1}=b_j$ for $j\ge1$, and $a_1=1$. The identity $(2j+2)b_{j+1}=(2j+1)b_j$ implies
+$4(j+1)b_{j+1}^2=4j b_j^2+b_j^2/(j+1)$. Since $4b_1^2=1$, induction gives the first inequality, and squaring it gives the second.
+\end{proof}
+
+\begin{theorem}\label{th:kernel}
+Let $n\ge4$ and $k\in\mathbb N$. If $96k\le\lfloor n/4\rfloor^2$, the input is feasible. Otherwise $k\ge1$ and $n\le4\lfloor\sqrt{96k-1}\rfloor+3$. There is a deterministic $2^{O(\sqrt{k})}|I|^{O(1)}$ decision algorithm. If $k\le\Phi_{\lfloor n/4\rfloor}$, independent draws of the two scaffolds return a verifiable witness in at most $3m$ draws in expectation.
+\end{theorem}
+\begin{proof}
+The previous two results imply the threshold condition. On failure $\lfloor n/4\rfloor^2\le96k-1$ gives the displayed taxon bound. A successful reduction may be replaced by a fixed four-label yes-instance at parameter zero. A retained instance has $O(k^2)$ votes and, after numbering the taxa, $O(k^2\log(k+2))$ bits in an explicit list. A fixed implicit ordering of supports and two bits per answer reduce this to $O(k^2)$ bits. Computing the rational binomial bound also takes polynomial bit time. The subset recurrence below gives the running time.
+
+For the witness, let $V=\max(C,D)$, $L=m/3+k$ and $p=\Pr(V\ge L)$. On failure $3V\le 3L-1$ by integrality. On success $3V\le3m\le 3L-1+3m$ since $m\ge1$ and $3L\ge1$. Theorem~\ref{th:excess} gives $3L\le3\E V\le3L-1+3mp$, so $p\ge1/(3m)$. Independent trials have geometric waiting time, and scoring both actual trees is polynomial. For inputs beyond this sampling condition use the deterministic subset recurrence. The latter also returns an optimal tree by traceback.
+\end{proof}
+
+For example, the square cutoff certifies every complete profile from 40 taxa at $k=1$, from 124 at $k=10$, and from 392 at $k=100$. The exact binomial bound gives sufficient orders 36, 100 and 308. These are sufficient thresholds. The decision program also uses the integrality of scores: it certifies a yes when $\lceil m/3+\Phi_h\rceil\ge\lceil m/3+k\rceil$. Witness sampling uses the unrounded hypothesis of Theorem~\ref{th:kernel}.
+
+\section{Optimization of a retained profile}
+Choose an order for the two sides of each voted quartet $ab\mid cd$. At a fork with child leaf sets $A,B$, the three incident sectors are $A$, $B$, and $X\setminus(A\cup B)$. Define $J(A,B)$ to count the rows for which $c,d$ lie together in one sector and $a,b$ lie separately in the other two. Each displayed vote is charged precisely once. Indeed the median of $a,b,c$ is the unique common vertex of their three pairwise paths. This vertex has $a,b$ in distinct sectors and $c,d$ in the third exactly when the tree displays $ab\mid cd$. An undisplayed vote gives no charge. At the artificial root the outside sector is empty and the charge is zero. In particular, this counting rule uses only the two child leaf sets and the full taxon set, even for subproblems.
+
+Put $V(\{x\})=0$. For $|S|\ge2$ use the recurrence
+\[
+ V(S)=\max_{\varnothing\ne A\subsetneq S}
+  \bigl[V(A)+V(S\setminus A)+J(A,S\setminus A)\bigr].
+\]
+For each nonempty $S$, a maximizing pair of child trees realizes $V(S)$ by joining their roots. Conversely, splitting the root of any tree on $S$ gives one of the listed candidates and the corresponding total cannot exceed $V(S)$. These two inductions prove $V(X)=\OPT(B)$. There are at most $3^n$ ordered pairs $(S,A)$, since each taxon belongs to $A$, to $S\setminus A$, or to $X\setminus S$. A direct evaluation of $J$ scans $m$ rows, and the table uses $O(2^n)$ values and split choices apart from the input. These operation counts allow polynomial factors for label masks, integer arithmetic and returning the tree. In particular an $O^*(3^n)$ table on the retained kernel gives the bound in Theorem~\ref{th:kernel}.
+
+\section{Formal statements and computational checks}
+The formalization uses Lean 4 with Mathlib. A vote is an injection from four positions, with the first two entries and last two entries specifying its matching. The profile axioms assert exactly one row per four-set. A proper tree is a recursive binary tree with disjoint leaf sets at every fork. The variable $r$ in Theorem~\ref{th:excess} is unrestricted. The kernel theorem chooses the quotient and remainder on division by four.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.38\linewidth}X@{}}\toprule
+Declaration in \code{CompleteQuartets} & Checked conclusion\\\midrule
+\code{Relabelling.matching_count}, \code{Relabelling.permuted_vote} & Every proper full tree displays exactly one of three resolutions, with mean $1/3$ after relabelling.\\
+\code{scaffold_difference}, \code{projected_gap}, \code{average_entry} & Actual tree scores give (1), with mean coefficient magnitude $4/3$ for each cell.\\
+\code{majority_bound}, \code{tensor_bound}, \code{alpha_square} & Lemma~\ref{lem:majority} for real weights and any number of sign groups, and the quadratic estimate of Lemma~\ref{lem:square}.\\
+\code{expected_scaffold}, \code{complete_excess} & Both conclusions of Theorem~\ref{th:excess}, including properness and exact coverage of $X$.\\
+\code{square_cutoff}, \code{retained_size}, \code{optimized_correct} & Threshold, integer size bound and the optimized Boolean decision predicate equivalent to existence of a proper full tree reaching the target.\\
+\code{sampling_chance} & Number of all draws is at most $3m$ times the number reaching the requested score, assuming $m>0$ and $k\le\Phi_h$.\\
+\code{Bellman.optimal_score}, \code{Bellman.split_work} & A proper full tree attains the full-set Bellman value and dominates every proper full tree on the same labels. The number of admissible ordered split candidates is at most $3^n$.\\\bottomrule
+\end{tabularx}
+\end{center}
+The equality $m=\binom n4$ is proved by \code{row_count}. The Lean decision procedure also has a reference evaluator that enumerates proper bounded-depth trees. The separate Bellman proof gives the value computed by the faster subset formulation. Bit complexity, geometric waiting time from a per-draw probability, and the implementation of random bit generation are analyzed in the text. The independent Python verifier evaluates all $5^4 2^4=10{,}000$ cohort/bit patterns using distances on actual scaffold trees. It compares the subset solver with full unrooted-tree enumeration for all 246 complete profiles on four and five taxa and 24 seeded profiles on six through eight taxa. The extremal order of the minimum possible complete-profile excess and the optimal dependence on $k$ remain open.
+
+\begin{thebibliography}{10}\small
+\bibitem{chor} B. Chor. Open problems, \S26, in R. Downey, M. Fellows, R. Niedermeier and P. Rossmanith, \emph{Parameterized Complexity}. Dagstuhl Seminar 01311, Report 316 (2002). \doi{10.4230/DagSemRep.316}.
+\bibitem{gramm} J. Gramm. \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}. Dissertation, T\"ubingen (2003), \S6.7, question 5. \url{https://d-nb.info/973911271/34}.
+\bibitem{gn} J. Gramm and R. Niedermeier. A fixed-parameter algorithm for minimum quartet inconsistency. \emph{J. Comput. Syst. Sci.} 67 (2003), 723--741. \doi{10.1016/S0022-0000(03)00077-1}.
+\bibitem{bendor} A. Ben-Dor, B. Chor, D. Graur, R. Ophir and D. Pelleg. Constructing phylogenies from quartets: elucidation of eutherian superordinal relationships. \emph{J. Comput. Biol.} 5 (1998), 377--390. \doi{10.1089/cmb.1998.5.377}.
+\bibitem{bryant} D. Bryant and M. Steel. Constructing optimal trees from quartets. \emph{J. Algorithms} 38 (2001), 237--259. \doi{10.1006/jagm.2000.1133}.
+\bibitem{jiang} T. Jiang, P. Kearney and M. Li. A polynomial time approximation scheme for inferring evolutionary trees from quartet topologies and its application. \emph{SIAM J. Comput.} 30 (2001), 1942--1961. \doi{10.1137/S0097539799361683}.
+\bibitem{alon} N. Alon, S. Snir and R. Yuster. On the compatibility of quartet trees. \emph{SIAM J. Discrete Math.} 28 (2014), 1493--1507. \doi{10.1137/130941043}.
+\bibitem{resist} V. Chatziafratis and K. Makarychev. Triplet reconstruction and all other phylogenetic CSPs are approximation resistant. \emph{FOCS} (2023). \url{https://arxiv.org/abs/2212.12765}.
+\bibitem{sample} D. Arvanitakis, V. Chatziafratis, Y. Luo and K. Makarychev. Optimal phylogenetic reconstruction from sampled quartets (2026). \url{https://arxiv.org/abs/2604.17461}.
+\bibitem{weighted} Formal Phylogenetics Catalogue, Q195. \emph{Quartet consistency above the random-tree baseline}. Companion research manuscript (2026).
+\bibitem{extremal} Formal Phylogenetics Catalogue, Q198. \emph{Quadratically many normalized quartet votes below an above-average target}. Companion research manuscript (2026).
+\end{thebibliography}
+\end{document}
