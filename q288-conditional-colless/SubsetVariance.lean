@@ -422,6 +422,10 @@ theorem subset_mean (D : Finset ℕ) (w : ℕ→ℕ) (hd : 0<D.card) :
   rw [←grouped_mean Subset.rfl hd w]
   field_simp [ne_of_gt (N_pos hd)]
 
+theorem state_variance (D : Finset ℕ) (w : ℕ→ℕ) (hd : 0<D.card) :
+    variance (state w D) = grouped D D (localNoise w)/N D.card := by
+  rw [variance_split_sum,grouped_noise Subset.rfl hd,mass_state w D hd]
+
 /-- Double-factorial clade weights, applied to the variance of the actual
 uniform distribution on all unordered labelled trees on the child set. -/
 theorem subset_variance (D : Finset ℕ) (w : ℕ→ℕ) (hd : 0<D.card) :

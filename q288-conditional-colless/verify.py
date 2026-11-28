@@ -3,7 +3,7 @@ from argparse import ArgumentParser
 from collections import defaultdict
 from fractions import Fraction
 from functools import cache
-from itertools import combinations
+from itertools import combinations, combinations_with_replacement
 from math import prod
 
 
@@ -44,6 +44,12 @@ def local(weights):
         variance += Fraction(ns*count(m-sizes[s]+1),count(m))*conditional
     constant = m <= 2 or (m == 3 and len(set(weights)) == 1)
     assert (variance == 0) == constant
+    if m >= 4:
+        a, b, *rest = sorted(weights)
+        c = sum(rest)
+        gap = abs(a-(b+c))+abs(b-c)-abs(a-b)-abs((a+b)-c)
+        assert gap == sum(weights)-b
+        assert gap*gap <= 2*(2*m-3)*(2*m-5)*variance
     return means[full], variance
 
 
@@ -102,6 +108,9 @@ if __name__ == '__main__':
     parser = ArgumentParser()
     parser.add_argument('--max-leaves',type=int,choices=range(1,9),default=7)
     args = parser.parse_args()
+    for degree in range(3, 7):
+        for weights in combinations_with_replacement(range(1, 5), degree):
+            local(weights)
     for n in range(1,args.max_leaves+1):
         check(n)
     assert conditional(6,[15]) == (45, Fraction(116,15), Fraction(1574,225))

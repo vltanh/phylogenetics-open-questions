@@ -15,7 +15,7 @@ noncomputable instance (b : Block) : Fintype b.Atom :=
   Fintype.ofEquiv (Outcome (state b.weight b.children))
     (refinementEquiv ∅ b.children b.weight b.positive)
 
-private theorem count_block (b : Block) : (Fintype.card b.Atom : ℚ)=N b.children.card := by
+theorem count_block (b : Block) : (Fintype.card b.Atom : ℚ)=N b.children.card := by
   rw [←mass_state b.weight b.children b.positive]
   unfold mass
   exact_mod_cast (Fintype.card_congr (refinementEquiv ∅ b.children b.weight b.positive)).symm
@@ -40,7 +40,7 @@ private theorem mean_block (b : Block) :
   intro x _
   exact (realizes ∅ b.weight b.children.card b.children b.positive (by omega) x).2.symm
 
-private theorem variance_block (b : Block) :
+theorem variance_block (b : Block) :
     var (fun t : b.Atom => colless b.weight t.val) =
       grouped b.children b.children (localNoise b.weight)/N b.children.card :=
   subset_variance _ _ b.positive

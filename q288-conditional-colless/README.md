@@ -27,7 +27,11 @@ The formal statement answering the original Q288 is `ordinary_variance`, the exa
 | `subset_mean`, `subset_variance` | On every such child set, the mean and variance of the genuine weighted labelled PDA model equal the subset sums. The coefficient of each local split is $N_{d-s+1}N_aN_b/N_d$, where the two daughter subsets have sizes $a,b$ and $s=a+b$. The proof contracts a fixed subset to one distinguished leaf. |
 | `explicit_hierarchy_moments` | For any finite list of nonempty weighted child sets, the uniform sample consists of one labelled binary resolution per vertex. The mean and variance of the sum of their weighted Colless scores equal both explicit expressions in Theorem 1. The right sides contain only child sets, weights and rational arithmetic. |
 
-The conversion between these independent local coordinates and the global clade-constrained sample via grafting and contraction is proved in the paper. The running-time bound and the zero-variance classification for four or more children also have manuscript proofs. The separate Python checker compares the fast subset sum to enumeration of the full labelled universe restricted to every possible hierarchy. It checks counts and both moments exactly. At eight taxa alone it tests 135,135 trees and 660,032 clade families.
+For arbitrary compatible clade families on nonempty sets of taxa, `Grafting.globalEquiv` and `globalEquiv_score` give the score-preserving bijection from local resolutions to global trees. Theorems `compatible_hierarchy_moments` and `compatible_hierarchy_count` consequently give the conditional mean, variance, and number of refinements of the original input. [Grafting and contraction](Grafting.lean) · [Repeated grafts](GlobalHierarchy.lean) · [Compatible clade families](CompatibleClades.lean)
+
+Theorem `Grafting.ordinary_immediate_variance_zero` classifies the deterministic hierarchies directly on their immediate child clades. The local representatives have the actual clades’ leaf counts. Theorem `Grafting.hierarchy_probability` gives the probability of displaying the entire hierarchy. [Child-clade identification](HierarchyChildren.lean) · [Zero-variance criterion](ImmediateVariance.lean) If a vertex has degree $d\ge4$, total child weight $W$, and second-smallest child weight $b$, `paired_rotation_bound` gives the lower bound $(W-b)^2/[2(2d-3)(2d-5)]$ on its contribution. Theorems `splitCandidates_eq` and `hierarchy_work_le` count the subset/split pairs, and `tableSize` counts the subset indices. [Rotation witnesses](RotationSpread.lean) · [Quantitative bound](PairedRotations.lean) · [Local variance classification](TripleVariance.lean) · [Global lower bound](HierarchyVariance.lean) · [Operation count](WorkBounds.lean)
+
+The separate Python checker compares the fast subset sum to enumeration of the full labelled universe restricted to every possible hierarchy. It checks counts and both moments exactly. At eight taxa alone it tests 135,135 trees and 660,032 clade families.
 
 ## Reproduction
 
@@ -36,6 +40,7 @@ The project uses Lean 4.19.0 and the sibling q287-pda-colless package. From this
 ```sh
 lake exe cache get
 lake build
+lake env lean Audit.lean
 python3 verify.py --max-leaves 8
 pdflatex -halt-on-error paper.tex
 pdflatex -halt-on-error paper.tex
