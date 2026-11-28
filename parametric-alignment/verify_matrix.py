@@ -114,6 +114,55 @@ GLOBIN = (
 )
 
 
+def optimal_pair_support(x, y, matrix, extension, opening):
+    """Return the optimal score, number of paths, and intersection/union sizes
+    of their sets of aligned residue pairs. All terminal gaps are charged.
+    """
+    def best(entries):
+        entries = [entry for entry in entries if entry is not None]
+        if not entries:
+            return None
+        score = max(value for value, _ in entries)
+        return score, sum(count for value, count in entries if value == score)
+
+    def extend(states, mode, increment):
+        return best((entry[0] + increment - (opening if mode and mode != old else 0),
+                     entry[1])
+                    for old, entry in enumerate(states) if entry is not None)
+
+    def prefixes(a, b):
+        table = []
+        previous = []
+        for i in range(len(a) + 1):
+            row = []
+            for j in range(len(b) + 1):
+                if i == 0 and j == 0:
+                    row.append(((0, 1), None, None))
+                    continue
+                diagonal = extend(previous[j-1], 0, matrix[a[i-1], b[j-1]]) if i and j else None
+                deletion = extend(previous[j], 1, -extension) if i else None
+                insertion = extend(row[j-1], 2, -extension) if j else None
+                row.append((diagonal, deletion, insertion))
+            table.append([best(states) for states in row])
+            previous = row
+        return table
+
+    prefix = prefixes(x, y)
+    suffix = prefixes(x[::-1], y[::-1])
+    score, paths = prefix[-1][-1]
+    possible = required = 0
+    for i, a in enumerate(x):
+        for j, b in enumerate(y):
+            before, left_count = prefix[i][j]
+            after, right_count = suffix[len(x)-1-i][len(y)-1-j]
+            # A diagonal terminates a gap run on either side. Every optimal
+            # path through it splits uniquely into these two shorter paths.
+            if before + matrix[a, b] + after == score:
+                possible += 1
+                required += (left_count * right_count == paths)
+    return score, paths, required, possible
+
+
 def search_radius(rows, matrix, center, e, g):
     """Start with a box of relative radius one. Every strict improvement
     at a corner supplies a smaller rational radius at which the paths tie.
@@ -179,7 +228,10 @@ def check():
     assert globin == {(324, 9, 3), (335, 9, 4)}
     assert best_summaries(*GLOBIN, BLOSUM62, 1, Fraction(1099,100)) == {(335,9,4)}
     assert best_summaries(*GLOBIN, BLOSUM62, 1, Fraction(1101,100)) == {(324,9,3)}
-    print("Human globins: two projected summaries tie at opening 11.")
+    assert optimal_pair_support(*FLY, HOXD70, 30, 400) == (-687, 1, 58, 58)
+    assert optimal_pair_support(*GLOBIN, BLOSUM62, 1, 11) == (282, 3, 136, 144)
+    print("Fly introns: one optimal path with 58 aligned pairs.")
+    print("Human globins: three optimal paths, 136 shared pairs and 144 possible pairs.")
 
 
 if __name__ == "__main__":
