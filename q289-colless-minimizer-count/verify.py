@@ -3,7 +3,7 @@ from functools import cache
 from itertools import combinations_with_replacement, product
 from math import comb
 
-from colless_counts import coefficients, count, digit_total, dyadic_count, substitution_coefficients
+from colless_counts import coefficients, count, digit_total, dyadic_count, splits, substitution_coefficients
 
 
 @cache
@@ -80,6 +80,11 @@ def test():
         assert digit_total(s) == sum(i.bit_count() for i in range(s))
         assert c == substitution_coefficients(s)
         print(f"offset {s:2}: {c}")
+    for s in range(1, 2049):
+        exhaustive = tuple((a,s-a) for a in range(1, s//2+1)
+                           if digit_total(a)+digit_total(s-a)+a == digit_total(s))
+        assert splits(s) == exhaustive, s
+    print("The sparse split generator agrees with digit-sum equality through offset 2,048.")
     for s in range(1, 65):
         for j, coefficient in enumerate(coefficients(s)):
             assert (coefficient > 0) == (s <= 2**j and j < s), (s, j)

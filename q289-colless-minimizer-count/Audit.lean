@@ -1,4 +1,5 @@
 import Examples
+import SparseEvaluation
 
 #print axioms CollessCounts.merge_bound
 #print axioms CollessCounts.half_exact
@@ -31,3 +32,8 @@ import Examples
 #print axioms CollessCounts.positive_difference
 #print axioms CollessCounts.markCoefficient_pos_iff
 #print axioms CollessCounts.strict_offset_growth
+#print axioms CollessCounts.reflected_splits
+#print axioms CollessCounts.splitList_spec
+#print axioms CollessCounts.splitList_nodup
+#print axioms CollessCounts.sparse_terms_bound
+#print axioms CollessCounts.sparse_step

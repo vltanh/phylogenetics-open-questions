@@ -8,7 +8,7 @@ $$M(2^h+s)=\sum_{j=0}^{s-1} b_{s,j}\binom hj.$$
 
 The coefficients are explicit functions of binary digit sums, with no tree counts on the right. The paper gives both a polynomial substitution and a finite sum over binary words. All coefficients are nonnegative integers. A coefficient is positive exactly when $s\le 2^j$ and $j<s$. At every feasible fixed offset $s\ge2$, the number of minimizers strictly increases as the base power of two doubles. Complementing the expanded cherry positions gives $M(2^h+s)=M(2^{h+1}-s)$. This permits evaluating the formula using the nearer endpoint of a dyadic interval.
 
-At offsets two and three the counts are $h$ and $\binom h2$. At offset four the count is $\binom h2+\binom h3$. The integer difference table computes all coefficients at a given offset in $O(s^3)$ integer arithmetic operations. For repeated queries at the same offset the coefficients can be reused.
+At offsets two and three the counts are $h$ and $\binom h2$. At offset four the count is $\binom h2+\binom h3$. The integer difference table computes all coefficients at a given offset in $O(s^2\log(2s))$ integer arithmetic operations. For repeated queries at the same offset the coefficients can be reused.
 
 ## Using the formula
 
@@ -36,7 +36,7 @@ The formal count is the cardinality of a type of globally minimizing trees in th
 | Degree and positive highest coefficient | count_degree and count_closed in [NewtonCounts.lean](NewtonCounts.lean); leading_coefficient_pos in [PositiveCoefficients.lean](PositiveCoefficients.lean) |
 | Arithmetic ingredients and examples | merge_bound and half_exact in [DigitSum.lean](DigitSum.lean); countAt_correct and first_six_coefficients in [Examples.lean](Examples.lean) |
 
-The paper states the operation count for the integer difference-table algorithm. The declaration pair_tests_bound bounds the total number of daughter pairs its table examines. The independent Python implementation has been run against separate shape, optimization, and symbolic checks.
+The paper states the operation count for the integer difference-table algorithm. The lean results splitList_spec, splitList_nodup and sparse_terms_bound identify the admissible pairs and bound their number. The theorem sparse_step proves that summing over this list gives the next exact count. [Split generator](SparseSplits.lean) · [Sparse recurrence](SparseEvaluation.lean) The independent Python implementation has been run against separate shape, optimization, and symbolic checks.
 
 ## Reproduction
 

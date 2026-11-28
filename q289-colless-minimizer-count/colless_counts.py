@@ -17,8 +17,18 @@ def digit_total(n):
 @cache
 def splits(s):
     """All pairs of positive child mark counts that attain Graham's bound."""
-    return tuple((a, s-a) for a in range(1, s//2+1)
-                 if digit_total(a) + digit_total(s-a) + a == digit_total(s))
+    remainder = s
+    smaller = 0
+    pairs = []
+    while remainder > 1:
+        # Pick N < remainder <= 2N. Each positive reflected split translates
+        # by remainder-N, and the zero split supplies the first new pair.
+        half = 1 << ((remainder-1).bit_length()-1)
+        increase = remainder-half
+        smaller += increase
+        pairs.append((smaller, s-smaller))
+        remainder = half-increase
+    return tuple(pairs)
 
 
 def advance(previous):
