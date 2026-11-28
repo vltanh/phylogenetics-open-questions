@@ -1,4 +1,4 @@
-"""Pairwise inference under a shared mean-one continuous gamma site rate."""
+"""Pairwise inference under a shared mean-one site rate."""
 import argparse
 import itertools
 import json
@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 import numpy as np
+import rate_models
 from scipy.linalg import null_space
 from scipy.optimize import brentq, minimize
 from scipy.special import gammainc, gammaincc, gammaincinv, logsumexp
@@ -144,20 +145,25 @@ def calibrate(sim, shape_bounds=(0.05, 50.0), anchors=7):
     return best, corrected(logs, best), score(best), len(roots)
 
 
-def infer_nine(readings, shape_bounds=None):
+def sparse_similarities(readings):
     """Rank first-quartet roots using the nine observed slow-mode similarities."""
     pairs = [ij for ij in itertools.combinations(range(5), 2) if ij != (3,4)]
     expected = {f"{i+1}{j+1}" for i,j in pairs}
     if set(readings) != expected:
         raise ValueError(f"nine pair labels required: {sorted(expected)}")
-    if shape_bounds is not None and not 0 < shape_bounds[0] < shape_bounds[1]:
-        raise ValueError("positive ordered shape bounds required")
-    logs = np.zeros((5,5))
+    sim = np.ones((5,5))
     for i,j in pairs:
         value = float(readings[f"{i+1}{j+1}"])
         if not 0 < value < 1:
             raise ValueError("each off-diagonal similarity must be strictly between zero and one")
-        logs[i,j] = logs[j,i] = -math.log(value)
+        sim[i,j] = sim[j,i] = value
+    return sim
+
+
+def infer_nine(readings, shape_bounds=None):
+    if shape_bounds is not None and not 0 < shape_bounds[0] < shape_bounds[1]:
+        raise ValueError("positive ordered shape bounds required")
+    logs = -np.log(sparse_similarities(readings))
     quartets = np.array([[0,1,2,3], [0,1,2,4]])
     roots = quartet_roots(logs,quartets[0],shape_bounds)
     if not roots:
@@ -252,7 +258,7 @@ def fit_family(sim, shape_bounds, anchors, categories, invariant_max, grid_size)
     return shape, invariant, rates, inverse_similarity(sim,shape,invariant,rates), best
 
 
-def normalized_generator(data, pi, sim, shape, dist, model, invariant=0., rates=None):
+def normalized_generator(data, pi, sim, shape, dist, model, invariant=0., rates=None, inverse_fn=None):
     """Estimate a stationary generator and convert slow-mode time to mean changes."""
     if model == "f81":
         relative = np.broadcast_to(pi, (len(pi), len(pi))).copy() - np.eye(len(pi))
@@ -262,8 +268,8 @@ def normalized_generator(data, pi, sim, shape, dist, model, invariant=0., rates=
         basis = null_space(np.sqrt(pi)[None, :])
         eigenvalues, vectors = np.linalg.eigh(pair_modes(data, i, j, basis, np.sqrt(np.outer(pi, pi))))
         eps = 0.5 / (data.shape[1] + 1)
-        times = inverse_similarity(np.clip(eigenvalues, invariant+eps*(1-invariant), 1-eps*(1-invariant)),
-                                   shape, invariant, rates)
+        values = np.clip(eigenvalues, invariant+eps*(1-invariant), 1-eps*(1-invariant))
+        times = inverse_fn(values) if inverse_fn else inverse_similarity(values, shape, invariant, rates)
         modes = basis @ vectors
         symmetric = -(modes * (times / dist[i, j])) @ modes.T
         flux = np.maximum(0, symmetric * np.sqrt(np.outer(pi, pi)))
@@ -276,7 +282,7 @@ def normalized_generator(data, pi, sim, shape, dist, model, invariant=0., rates=
     return relative / factor, factor
 
 
-def neighbor_joining(dist, names):
+def neighbor_joining(dist, names, return_topology=False):
     """Standard unrooted NJ with negative sample limbs truncated to zero."""
     nodes = list(range(len(names)))
     distances = np.array(dist, copy=True)
@@ -306,14 +312,125 @@ def neighbor_joining(dist, names):
     for parent, branches in children.items():
         parts = [rendered.pop(child) + f":{length:.9g}" for child, length in branches]
         rendered[parent] = "(" + ",".join(parts) + ")"
-    return rendered[root] + ";", truncated
+    tree = rendered[root] + ";"
+    return (tree, truncated, children) if return_topology else (tree, truncated)
+
+
+def k3p_edges(data, names, children, invert, floor):
+    """Recover the three integrated XOR substitution rates on each NJ edge."""
+    signs = np.array([[1., 1., -1., -1.], [1., -1., 1., -1.], [1., -1., -1., 1.]])
+    distances = []
+    clipped = []
+    eps = .5/(1+data.shape[1])
+    for character in signs:
+        scores = character[data]
+        raw = scores @ scores.T / data.shape[1]
+        safe = np.clip(raw, floor + eps*(1-floor), 1-eps*(1-floor))
+        clipped.append(int(np.count_nonzero(np.triu(raw != safe, 1))))
+        np.fill_diagonal(safe, 1.)
+        distances.append(invert(safe))
+    return k3p_edge_rates(np.array(distances), names, children), clipped
+
+
+def edge_components(D, names, children):
+    """Extract edge contributions from vector-valued path distances."""
+    neighbors = {i: [] for i in range(len(names)+len(children))}
+    for u, branches in children.items():
+        for v, _ in branches:
+            neighbors[u].append(v)
+            neighbors[v].append(u)
+    def leaves(start, parent):
+        stack, tips = [(start,parent)], []
+        while stack:
+            node, prev = stack.pop()
+            if node < len(names):
+                tips.append(node)
+            else:
+                stack.extend((nbr,node) for nbr in neighbors[node] if nbr != prev)
+        return sorted(tips)
+    edges = []
+    for u, branches in children.items():
+        for v,_ in branches:
+            a,b = [leaves(w,u)[0] for w in neighbors[u] if w != v]
+            side = leaves(v,u)
+            if v < len(names):
+                mode = (D[:,v,a]+D[:,v,b]-D[:,a,b])/2
+            else:
+                c,d = [leaves(w,v)[0] for w in neighbors[v] if w != u]
+                mode = (D[:,a,c]+D[:,b,d]-D[:,a,b]-D[:,c,d])/2
+            edges.append(([names[i] for i in side],mode))
+    return edges
+
+
+def k3p_edge_rates(D, names, children):
+    """Invert the three character lengths on each unrooted tree edge."""
+    edges = []
+    for side,mode in edge_components(D, names, children):
+        raw = (mode.sum()-2*mode)/4
+        rates = np.maximum(raw, 0.)
+        edges.append({"split_side": side, "xor_rates": rates.tolist(),
+                      "expected_substitutions": float(rates.sum()),
+                      "negative_rates_clipped": int((raw < 0).sum())})
+    return edges
+
+
+def commuting_tables(data, states):
+    pi = np.bincount(data.ravel(),minlength=states)/data.size
+    if min(pi) <= 0:
+        raise ValueError("every state in the supplied alphabet must occur")
+    basis = null_space(np.sqrt(pi)[None,:])
+    whitening = np.sqrt(np.outer(pi,pi))
+    pairs = np.array(list(itertools.combinations(range(len(data)),2)))
+    tables = np.stack([pair_modes(data,i,j,basis,whitening) for i,j in pairs])
+    return pairs,tables,pi,basis
+
+
+def commuting_channel(tables, pairs, n, eps):
+    # A generic linear combination separates distinct joint signatures in the
+    # population. Use bounded weights and a fixed seed for reproducibility.
+    weights = np.random.default_rng(31627).uniform(.5,1.5,len(tables))
+    combined = np.einsum("i,ijk->jk",weights/weights.sum(),tables)
+    vector = np.linalg.eigh(combined)[1][:,-1]
+    raw = np.einsum("j,ijk,k->i",vector,tables,vector)
+    safe = np.clip(raw,eps,1-eps)
+    sim = np.eye(n)
+    i,j = pairs.T
+    sim[i,j] = sim[j,i] = safe
+    return sim,int(np.count_nonzero(safe != raw))
+
+
+def commuting_edges(tables, pairs, pi, basis, names, invert, floor, eps):
+    values, vectors = np.linalg.eigh(tables)
+    safe = np.clip(values,floor+eps*(1-floor),1-eps*(1-floor))
+    times = invert(safe)
+    modes = basis @ vectors
+    matrices = (modes * times[:,None,:]) @ modes.transpose(0,2,1)
+    n,k = len(names),len(pi)
+    i,j = pairs.T
+    components = np.zeros((k*k,n,n))
+    components[:,i,j] = components[:,j,i] = matrices.reshape(-1,k*k).T
+    mean_dist = np.zeros((n,n))
+    mean_dist[i,j] = mean_dist[j,i] = np.diagonal(matrices,axis1=1,axis2=2) @ pi
+    tree,truncated,children = neighbor_joining(mean_dist,names,return_topology=True)
+    edges = []
+    for side,mode in edge_components(components,names,children):
+        flux = -mode.reshape(k,k)*np.sqrt(np.outer(pi,pi))
+        np.fill_diagonal(flux,0.)
+        q = np.maximum(flux,0.)/pi[:,None]
+        np.fill_diagonal(q,-q.sum(axis=1))
+        edges.append({"split_side":side, "integrated_generator":q.tolist(),
+                      "expected_substitutions":float(-pi@np.diag(q)),
+                      "negative_fluxes_clipped":int(np.count_nonzero(np.triu(flux<0,1)))})
+    return tree,truncated,edges,int(np.count_nonzero(safe != values))
 
 
 def main():
     parser = argparse.ArgumentParser(__doc__)
     parser.add_argument("input", help="aligned FASTA or, with --nine-pairs, a JSON object")
-    parser.add_argument("--nine-pairs", action="store_true", help="calibrate continuous gamma from nine scalar similarities")
-    parser.add_argument("--model", choices=["f81", "gtr"], default="f81")
+    parser.add_argument("--nine-pairs", action="store_true", help="calibrate the selected rate law from nine scalar similarities")
+    parser.add_argument("--model", choices=["f81", "gtr", "shared-slow", "k3p", "binary-contrast", "commuting"], default="f81")
+    parser.add_argument("--positive-states", help="states assigned +1 in the binary-contrast model")
+    parser.add_argument("--rates", choices=["gamma", *rate_models.DEFAULT_BOUNDS], default="gamma")
     parser.add_argument("--alphabet", default="ACGT")
     parser.add_argument("--anchors", type=int, default=7, help="first taxa used for calibration")
     parser.add_argument("--shape-bounds", nargs=2, type=float, default=None)
@@ -322,30 +439,104 @@ def main():
     parser.add_argument("--grid-size", type=int, default=9, help="points per fitted dimension for numerical search")
     args = parser.parse_args()
     try:
+        if args.model == "binary-contrast" and not args.nine_pairs:
+            if not args.positive_states or not set(args.positive_states.upper()) < set(args.alphabet.upper()):
+                raise ValueError("--positive-states must be a nonempty proper subset of the alphabet")
+        elif args.positive_states:
+            raise ValueError("--positive-states applies to binary-contrast FASTA input")
+        if args.rates != "gamma" and (args.categories or args.invariant_max):
+            raise ValueError("--categories and --invariant-max apply to the gamma rate family")
         if args.nine_pairs:
             if args.categories or args.invariant_max:
                 raise ValueError("nine-pair calibration is for continuous gamma with no invariant class")
-            candidates = infer_nine(json.loads(Path(args.input).read_text()), args.shape_bounds)
+            readings = json.loads(Path(args.input).read_text())
+            if args.rates == "gamma":
+                candidates = infer_nine(readings, args.shape_bounds)
+            else:
+                sim = sparse_similarities(readings)
+                quartets = np.array([[0,1,2,3], [0,1,2,4]])
+                ranked = rate_models.fit(sim, quartets, args.rates, args.shape_bounds,
+                                         args.grid_size, quartet_loss, sparse=True)
+                candidates = [{rate_models.PARAMETER[args.rates]: row["parameter"],
+                               "quartet_loss": row["quartet_loss"]} for row in ranked]
+                if args.rates in ("lognormal", "weibull"):
+                    candidates = candidates[:1]
             print(json.dumps({"ranked_candidates": candidates},indent=2))
             return
         shape_bounds = args.shape_bounds or (.05,50.)
         names, data = read_fasta(args.input, args.alphabet.upper())
-        sim, pi, clipped = similarities(data, len(args.alphabet), args.model)
+        if args.model in ("k3p", "binary-contrast"):
+            if args.model == "k3p":
+                if len(args.alphabet) != 4:
+                    raise ValueError("K3P requires four alphabet states")
+                contrast = [1., 1., -1., -1.]
+            else:
+                plus = set(args.positive_states.upper())
+                contrast = [1. if state in plus else -1. for state in args.alphabet.upper()]
+            signs = np.array(contrast)[data]
+            raw = signs @ signs.T / data.shape[1]
+            eps = .5/(1+data.shape[1])
+            sim = np.clip(raw, eps, 1-eps)
+            clipped = int(np.count_nonzero(np.triu(raw != sim, 1)))
+            np.fill_diagonal(sim, 1.)
+            pi = None
+        elif args.model == "commuting":
+            pairs,tables,pi,basis = commuting_tables(data,len(args.alphabet))
+            eps = .5/(1+data.shape[1])
+            sim,clipped = commuting_channel(tables,pairs,len(data),eps)
+        else:
+            sim, pi, clipped = similarities(data, len(args.alphabet), args.model)
         invariant, rates, root_count = 0., None, None
-        if args.categories or args.invariant_max:
+        inverse_fn = None
+        parameter_out = {}
+        if args.rates != "gamma":
+            size = min(len(sim), args.anchors)
+            if size < 5:
+                raise ValueError("at least five calibration anchors required")
+            quartets = np.array(list(itertools.combinations(range(size), 4)))
+            ranked = rate_models.fit(sim[:size,:size], quartets, args.rates, args.shape_bounds,
+                                     args.grid_size, quartet_loss, min_similarity=sim.min())
+            parameter, loss = ranked[0]["parameter"], ranked[0]["quartet_loss"]
+            inverse_fn = lambda values: rate_models.inverse(values, args.rates, parameter)
+            dist, shape = inverse_fn(sim), None
+            parameter_out[rate_models.PARAMETER[args.rates]] = parameter
+            if args.rates == "invariant":
+                invariant = parameter
+        elif args.categories or args.invariant_max:
             shape, invariant, rates, dist, loss = fit_family(
                 sim, shape_bounds, args.anchors, args.categories, args.invariant_max, args.grid_size)
         else:
             shape, dist, loss, root_count = calibrate(sim, shape_bounds, args.anchors)
-        generator, factor = normalized_generator(data, pi, sim, shape, dist, args.model, invariant, rates)
-        tree, truncated = neighbor_joining(dist * factor, names)
+        if args.model == "commuting":
+            generator = None
+            unit = "expected substitutions per site"
+        elif args.model in ("k3p", "shared-slow", "binary-contrast"):
+            generator, factor = None, 1.
+            unit = {"k3p": "first Hadamard character", "binary-contrast": "binary contrast",
+                    "shared-slow": "common slow mode"}[args.model]
+            if args.model == "k3p":
+                pi = np.full(4, .25)  # Stationary law of the edge generators.
+        else:
+            generator, factor = normalized_generator(data, pi, sim, shape, dist, args.model, invariant, rates, inverse_fn)
+            unit = "expected substitutions per site"
+        if args.model == "commuting":
+            invert = inverse_fn or (lambda s: inverse_similarity(s, shape, invariant, rates))
+            tree,truncated,edges,mode_clips = commuting_edges(tables,pairs,pi,basis,names,invert,invariant,eps)
+            parameter_out.update(commuting_edges=edges, clipped_eigenvalues=mode_clips)
+        elif args.model == "k3p":
+            tree, truncated, children = neighbor_joining(dist, names, return_topology=True)
+            invert = inverse_fn or (lambda s: inverse_similarity(s, shape, invariant, rates))
+            edges, counts = k3p_edges(data, names, children, invert, invariant)
+            parameter_out.update(k3p_edges=edges, character_clipped_pairs=counts)
+        else:
+            tree, truncated = neighbor_joining(dist * factor, names)
     except (ValueError, FloatingPointError, RuntimeError) as exc:
         parser.exit(2, f"calibration failed: {exc}\n")
-    print(json.dumps(dict(gamma_shape=shape, invariant_mass=invariant, positive_categories=args.categories or None, tree=tree, stationary=pi.tolist(),
-                          generator=generator.tolist(), length_unit="expected substitutions per site",
+    print(json.dumps(dict(rate_family=args.rates, gamma_shape=shape, invariant_mass=invariant, positive_categories=args.categories or None, tree=tree, stationary=None if pi is None else pi.tolist(),
+                          generator=None if generator is None else generator.tolist(), length_unit=unit,
                           complete_columns=data.shape[1], clipped_pairs=clipped,
                           quartet_loss=loss, candidate_roots=root_count,
-                          truncated_limbs=truncated), indent=2))
+                          truncated_limbs=truncated) | parameter_out, indent=2))
 
 
 if __name__ == "__main__":
