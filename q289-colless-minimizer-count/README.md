@@ -6,7 +6,7 @@ For every $1\le s\le2^h$ the answer is
 
 $$M(2^h+s)=\sum_{j=0}^{s-1} b_{s,j}\binom hj.$$
 
-The coefficients are explicit functions of binary digit sums, with no tree counts on the right. The paper gives both a polynomial substitution and a finite sum over binary words. All coefficients are nonnegative integers, and $b_{s,s-1}>0$. Complementing the expanded cherry positions gives $M(2^h+s)=M(2^{h+1}-s)$. This permits evaluating the formula using the nearer endpoint of a dyadic interval.
+The coefficients are explicit functions of binary digit sums, with no tree counts on the right. The paper gives both a polynomial substitution and a finite sum over binary words. All coefficients are nonnegative integers. A coefficient is positive exactly when $s\le 2^j$ and $j<s$. At every feasible fixed offset $s\ge2$, the number of minimizers strictly increases as the base power of two doubles. Complementing the expanded cherry positions gives $M(2^h+s)=M(2^{h+1}-s)$. This permits evaluating the formula using the nearer endpoint of a dyadic interval.
 
 At offsets two and three the counts are $h$ and $\binom h2$. At offset four the count is $\binom h2+\binom h3$. The integer difference table computes all coefficients at a given offset in $O(s^3)$ integer arithmetic operations. For repeated queries at the same offset the coefficients can be reused.
 
@@ -29,7 +29,7 @@ The formal count is the cardinality of a type of globally minimizing trees in th
 
 | Result | Declarations |
 | --- | --- |
-| Explicit formula and exact degree | minimizer_formula, markCoefficient_nat and markCoefficient_top in [Solution.lean](Solution.lean); polynomial_coefficient_eq in [ClosedPolynomial.lean](ClosedPolynomial.lean) |
+| Explicit formula and exact degree | minimizer_formula, markCoefficient_nat, markCoefficient_pos_iff and strict_offset_growth in [Solution.lean](Solution.lean); polynomial_coefficient_eq in [ClosedPolynomial.lean](ClosedPolynomial.lean) |
 | Finite binomial and bit-word formula | minimizer_word_formula in [Solution.lean](Solution.lean); bestEquivVectors in [SlotWords.lean](SlotWords.lean) |
 | All global minimizers and the mirror bijection | minimum_iff_band in [CollessBand.lean](CollessBand.lean); colless_minimizer_count and complement_min_equiv in [PlacementBridge.lean](PlacementBridge.lean) |
 | Unordered pairs at equal daughter counts | bestEquivChildren and slotCount_step in [SlotCounts.lean](SlotCounts.lean); slotLaw in [SlotLaw.lean](SlotLaw.lean) |

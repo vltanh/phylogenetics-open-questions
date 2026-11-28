@@ -14,7 +14,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Let $M(n)$ count unordered, unlabelled rooted binary tree shapes minimizing the Colless index among trees with $n$ leaves. We obtain a finite formula for $M(2^h+s)$ whose coefficients depend only on $s$ and contain no unknown tree counts. For a fixed positive offset $s$ the answer is an integer-valued polynomial in $h$ of degree exactly $s-1$ on the entire feasible range. Its Newton coefficients are nonnegative integers. Complementing cherry positions reflects the counts within each dyadic interval. The coefficients can be evaluated by polynomial substitution or in $O(s^3)$ integer arithmetic operations by a difference table. The construction distinguishes unordered tree shapes from plane embeddings, including at nodes with equally many marked positions in their two children.
+Let $M(n)$ count unordered, unlabelled rooted binary tree shapes minimizing the Colless index among trees with $n$ leaves. We obtain a finite formula for $M(2^h+s)$ whose coefficients depend only on $s$ and contain no unknown tree counts. For a fixed positive offset $s$ the answer is an integer-valued polynomial in $h$ of degree exactly $s-1$ on the entire feasible range. Its Newton coefficients are positive integers exactly in orders $\lceil\log_2 s\rceil$ through $s-1$ and vanish elsewhere. Complementing cherry positions reflects the counts within each dyadic interval. The coefficients can be evaluated by polynomial substitution or in $O(s^3)$ integer arithmetic operations by a difference table. The construction distinguishes unordered tree shapes from plane embeddings, including at nodes with equally many marked positions in their two children.
 \end{abstract}
 
 \section{Introduction}
@@ -45,7 +45,7 @@ For $h\ge0$ and $1\le s\le2^h$, the number of minimizing unordered tree shapes i
  M(2^h+s)=\sum_{j=0}^{s-1}\bin hj\, b_{s,j},
  \qquad b_{s,j}=e\bigl(\dd^{\,j}X_s\bigr).
 \end{equation}
-The coefficients $b_{s,j}$ are nonnegative integers and $b_{s,s-1}>0$. Thus for fixed $s$ the polynomial has degree exactly $s-1$ and leading coefficient $b_{s,s-1}/(s-1)!$. At $s=0$ the count is one. For $0\le s\le2^h$ it also satisfies
+The coefficients $b_{s,j}$ are nonnegative integers, with $b_{s,j}>0$ exactly when $s\le 2^j$ and $j<s$. Thus for fixed $s$ the polynomial has degree exactly $s-1$ and leading coefficient $b_{s,s-1}/(s-1)!$. At $s=0$ the count is one. For $0\le s\le2^h$ it also satisfies
 \begin{equation}\label{reflection}
  M(2^h+s)=M(2^{h+1}-s).
 \end{equation}
@@ -81,7 +81,26 @@ Write $\Delta f(h)=f(h+1)-f(h)$. For $s=1$ the sequence is constant. Inductively
 \]
 proves the product bound by induction. All differences of order $s$ or higher vanish. The Gregory--Newton expansion of $A_s(h)$ about zero therefore stops at $j=s-1$, giving \eqref{closed} even for $h<s-1$.
 
-To see positivity, the same product rule shows that nonnegative forward differences at all orders are preserved under products, additions, and translations by one. The increments of $A_s$ are sums of products and positive multiples of child sequences of this kind. The zeroth difference counts placements and is nonnegative. Induction on $s$ now proves $b_{s,j}\ge0$. If the $i$th and $j$th differences of two such child sequences are strictly positive everywhere, the $(i+j)$th difference of their product is strictly positive everywhere; induct on $i+j$ in the displayed rule. At each $s\ge2$ the equal-half split is admissible. Its two child sequences have strictly positive top differences by induction. Its product thus makes the $(s-2)$nd difference of $\Delta A_s$ strictly positive at every height. At $s=1$ the zeroth difference is one. This proves the degree assertion in Theorem~\ref{main}.
+To see positivity, the same product rule shows that nonnegative forward differences at all orders are preserved under products, additions, and translations by one. The increments of $A_s$ are sums of products and positive multiples of child sequences of this kind. The zeroth difference counts placements and is nonnegative. Induction on $s$ now proves $b_{s,j}\ge0$. We now determine which coefficients are positive.
+
+For $j<s$ we claim $\Delta^j A_s(n)>0$ whenever $s\le 2^{n+j}$.
+For $j=0$, a placement exists by repeatedly dividing the marks as evenly as possible.
+For a difference of order $j+1<s$, choose the admissible root split
+$a=\lfloor s/2\rfloor$, $b=\lceil s/2\rceil$. Write $i=\min(j,a-1)$.
+Both children fit at height $n+j$ and $a$ fits at height $n+i$:
+if $i<j$, use $a\le 2^{a-1}$. The inequalities $i<a$ and $j-i<b$
+allow induction on $s$ for both child differences. In particular
+\[
+ (\Delta^i A_a)(n)\,(\Delta^{j-i}A_b)(n+i)>0 .
+\]
+Iterating the product rule shows this product occurs with positive multiplicity
+in $\Delta^j(A_a A_b)(n)$, whose other terms are nonnegative.
+The admissible split thus gives a positive contribution to $\Delta^{j+1}A_s(n)$,
+including when $a=b$ and the term carries a factor of $1/2$.
+At $n=0$ this proves positivity for all $s\le 2^j$, $j<s$.
+If $2^j<s$, all $A_s(0),\ldots,A_s(j)$ vanish for lack of slots, so $b_{s,j}=0$.
+Higher orders vanish by the degree bound. In particular the degree is exactly $s-1$.
+The first difference also proves $M(2^{h+1}+s)>M(2^h+s)$ for every $2\le s\le 2^h$.
 
 \paragraph{An elementary finite sum.}
 For a binary word $v$ of length $2^i$, split the word into halves at every dyadic interval. Keep it if each left half precedes or equals the right half in the order that first compares their numbers of ones and then compares their bits lexicographically ($0<1$). This selects exactly one representative of each orbit of marked slots under sibling interchanges. Write $J_{i,s}(v)=1$ if $v$ passes this test, has $s$ ones, and the sum of the smaller daughter mark counts equals $P(s)$; otherwise put $J_{i,s}(v)=0$. The cardinality interpretation of $A_s(i)$ and the finite difference identity give
@@ -118,7 +137,7 @@ Planting, score, uniqueness up to isomorphism & \dec{plant_colless}, \dec{plant_
 Enumeration including identical children & \dec{bestEquivChildren}, \dec{slotCount_step}, \dec{slotLaw}\\
 Polynomial and its signed difference formula & \dec{closed_polynomial}, \dec{count_closed}, \dec{coefficient_eq}\\
 Global closed formulas and reflection & \dec{minimizer_formula}, \dec{minimizer_word_formula}, \dec{power_count}, \dec{complement_min_equiv}, \dec{reflected_count}\\
-Integral coefficients and exact degree & \dec{markCoefficient_nat}, \dec{markCoefficient_top}\\
+Integral coefficients, support and strict growth & \dec{markCoefficient_nat}, \dec{markCoefficient_pos_iff}, \dec{strict_offset_growth}\\
 Evaluated examples and pair-test count & \dec{first_six_coefficients}, \dec{pair_tests_bound}\\
 \bottomrule
 \end{tabularx}

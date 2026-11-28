@@ -80,6 +80,14 @@ def test():
         assert digit_total(s) == sum(i.bit_count() for i in range(s))
         assert c == substitution_coefficients(s)
         print(f"offset {s:2}: {c}")
+    for s in range(1, 65):
+        for j, coefficient in enumerate(coefficients(s)):
+            assert (coefficient > 0) == (s <= 2**j and j < s), (s, j)
+        if s >= 2:
+            first_height = (s-1).bit_length()
+            for height in range(first_height, first_height+4):
+                assert dyadic_count(height+1, s) > dyadic_count(height, s)
+    print("The coefficient support and strict growth agree at offsets through 64.")
     h = 1000
     assert dyadic_count(h, 2) == h and dyadic_count(h, 3) == comb(h,2)
     assert dyadic_count(h, 4) == comb(h+1,3)

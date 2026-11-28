@@ -53,26 +53,32 @@ private theorem pos_mul (f g : Seq) (p : PositiveDiffs f) (q : PositiveDiffs g) 
     rw [Function.iterate_succ_apply,product_rule,fwdDiff_iter_add]
     exact add_nonneg (ih _ _ (pos_diff p) (pos_shift q) n) (ih _ _ p (pos_diff q) n)
 
-private theorem strict_mul (i j : ℕ) (f g : Seq) (p : PositiveDiffs f) (q : PositiveDiffs g)
-    (a : StrictAt i f) (b : StrictAt j g) : StrictAt (i+j) (f*g) := by
+/-- A positive differentiated factor at n and another at the shifted argument
+supply a positive summand in the forward difference of the product. -/
+private theorem product_point (i j n : ℕ) (f g : Seq) (p : PositiveDiffs f) (q : PositiveDiffs g)
+    (a : 0 < D^[i] f n) (b : 0 < D^[j] g (n+i)) : 0 < D^[i+j] (f*g) n := by
   cases i with
   | zero =>
+    simp only [Nat.add_zero] at b
     cases j with
-    | zero => exact fun n => mul_pos (a n) (b n)
+    | zero => exact mul_pos a b
     | succ j =>
-      intro n
       rw [zero_add,Function.iterate_succ_apply,product_rule,fwdDiff_iter_add]
       exact add_pos_of_nonneg_of_pos (pos_mul _ _ (pos_diff p) (pos_shift q) j n)
-        (by simpa only [zero_add] using strict_mul 0 j f (D g) p (pos_diff q) a b n)
+        (by simpa only [zero_add] using product_point 0 j n f (D g) p (pos_diff q) a (by simpa using b))
   | succ i =>
-    intro n
     rw [show i+1+j=(i+j)+1 by omega,Function.iterate_succ_apply,product_rule,fwdDiff_iter_add]
-    have bs : StrictAt j (fun n => g (n+1)) := by
-      intro k; rw [shift_iterate]; exact b _
-    exact add_pos_of_pos_of_nonneg (strict_mul i j (D f) _ (pos_diff p) (pos_shift q) a bs n)
+    have shifted : 0 < D^[j] (fun t => g (t+1)) (n+i) := by
+      rw [shift_iterate]
+      simpa only [Nat.add_assoc] using b
+    exact add_pos_of_pos_of_nonneg (product_point i j n (D f) _ (pos_diff p) (pos_shift q) a shifted)
       (pos_mul _ _ p (pos_diff q) (i+j) n)
 termination_by i+j
 decreasing_by all_goals omega
+
+private theorem strict_mul (i j : ℕ) (f g : Seq) (p : PositiveDiffs f) (q : PositiveDiffs g)
+    (a : StrictAt i f) (b : StrictAt j g) : StrictAt (i+j) (f*g) :=
+  fun n => product_point i j n f g p q (a n) (b (n+i))
 
 private theorem pos_split {A : ℕ → Seq} {a b : ℕ} (p : PositiveDiffs (A a)) (q : PositiveDiffs (A b)) :
     PositiveDiffs (splitTerm A a b) := by
@@ -147,5 +153,53 @@ theorem leading_coefficient_pos {A : ℕ → Seq} (law : CountLaw A) (nonneg : �
         rwa [show u/2-1+((u+1)/2-1)=u-2 by omega] at strict
   rw [coefficient_eq]
   exact all s hs 0
+
+/-- At any starting height, positivity of each finite difference already follows
+from the available final capacity and its order being below the offset. -/
+theorem positive_difference {A : ℕ → Seq} (law : CountLaw A)
+    (nonneg : ∀ s h, 0 ≤ A s h) (fits : ∀ h s, s ≤ 2^h → 0 < A s h)
+    (s j n : ℕ) (order : j < s) (cap : s ≤ 2^(n+j)) : 0 < D^[j] (A s) n := by
+  induction s using Nat.strong_induction_on generalizing j n with
+  | h s ih =>
+    cases j with
+    | zero => exact fits _ _ (by simpa using cap)
+    | succ j =>
+      let a := s/2
+      let b := (s+1)/2
+      let i := min j (a-1)
+      have bounds : 0<a ∧ 0<b ∧ a≤b ∧ a+b=s := by dsimp [a,b]; omega
+      have cj : b≤2^(n+j) := by rw [←Nat.add_assoc,pow_succ] at cap; dsimp [b]; omega
+      have ai : a≤2^(n+i) := by
+        by_cases enough : j≤a-1
+        · simpa only [i,min_eq_left enough] using bounds.2.2.1.trans cj
+        · have small : a≤2^(a-1) := by have := Nat.lt_two_pow_self (n:=a-1); omega
+          apply small.trans
+          apply Nat.pow_le_pow_right (by decide : 0<2)
+          dsimp [i]; omega
+      have left := ih a (by omega) i n (by dsimp [i]; omega) ai
+      have right := ih b (by omega) (j-i) (n+i) (by dsimp [i]; omega)
+        (by simpa only [show n+i+(j-i)=n+j by dsimp [i]; omega] using cj)
+      have pa := count_posDiffs law nonneg a (by omega)
+      have pb := count_posDiffs law nonneg b (by omega)
+      have prod := product_point i (j-i) n (A a) (A b) pa pb left right
+      rw [show i+(j-i)=j by dsimp [i]; omega] at prod
+      have good : digitTotal a + digitTotal b + min a b = digitTotal (a+b) := by
+        rw [min_eq_left bounds.2.2.1,bounds.2.2.2]; exact half_exact s
+      have selected : 0 < D^[j] (splitTerm A a b) n := by
+        unfold splitTerm
+        rw [if_pos good]
+        split_ifs
+        · simp only [D,fwdDiff_iter_const_smul,fwdDiff_iter_add,Pi.smul_apply,Pi.add_apply,smul_eq_mul]
+          exact mul_pos (by norm_num) (add_pos_of_pos_of_nonneg prod (pa _ _))
+        · exact prod
+      simp only [D,Function.iterate_succ_apply]
+      rw [law.2 s (by omega),fwdDiff_iter_finset_sum,Finset.sum_apply]
+      apply Finset.sum_pos'
+      · intro t ht
+        have lim := mem_range.mp ht
+        exact pos_split (count_posDiffs law nonneg _ (by omega))
+          (count_posDiffs law nonneg _ (by omega)) j n
+      · refine ⟨a-1,mem_range.mpr (by dsimp [a] at *; omega),?_⟩
+        simpa only [show a-1+1=a by omega, show s-a=b by omega] using selected
 
 end CollessCounts

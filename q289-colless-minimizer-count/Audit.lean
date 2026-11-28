@@ -28,3 +28,6 @@ import Examples
 #print axioms CollessCounts.countAt_correct
 #print axioms CollessCounts.integerCoefficient_correct
 #print axioms CollessCounts.first_six_coefficients
+#print axioms CollessCounts.positive_difference
+#print axioms CollessCounts.markCoefficient_pos_iff
+#print axioms CollessCounts.strict_offset_growth

@@ -328,6 +328,13 @@ theorem colless_minimizer_count (h s : ℕ) (hs : s≤2^h) :
     Nat.card (UnorderedMin (2^h+s)) = slotCount h s :=
   Nat.card_congr (placement_equiv_min h s hs).symm
 
+theorem slotCount_pos (h s : ℕ) (hs : s≤2^h) : 0 < slotCount h s := by
+  have size := (halfTree_count h s hs).1
+  let ref : UnorderedMin (2^h+s) := ⟨treeClass (halfTree h s),size,
+    (class_minimal size).2 (reference_minimal h s hs)⟩
+  letI : Nonempty (BestPlacement h s) := ⟨(placement_equiv_min h s hs).symm ref⟩
+  exact Nat.card_pos
+
 /-- Complement the marks on the complete h-level skeleton, interchanging leaves
 and cherries at that level. -/
 def flipSlots : ℕ → Tree → Tree

@@ -134,22 +134,24 @@ theorem coefficient_eq (f : Seq) (j : ℕ) :
   rw [fwdDiff_iter_eq_sum_shift]
   simp [coefficient]
 
+theorem coefficient_zero_of_order {A : ℕ → Seq} (law : CountLaw A) {s j : ℕ}
+    (hs : 1≤s) (hj : s≤j) : coefficient (A s) j = 0 := by
+  obtain ⟨r,rfl⟩ := Nat.exists_eq_add_of_le hj
+  rw [coefficient_eq,Nat.add_comm,Function.iterate_add_apply]
+  have deg := count_degree law s hs
+  unfold degreeLE at deg
+  rw [show s-1+1=s by omega] at deg
+  rw [deg]
+  have z : (fwdDiff (1:ℕ))^[r] (0:Seq)=0 := by
+    clear hj
+    induction r with
+    | zero => rfl
+    | succ i ih => rw [Function.iterate_succ_apply',ih]; funext n; simp [fwdDiff]
+  rw [z]; rfl
+
 /-- Exact binomial interpolation at every height, even below the degree. -/
 theorem count_closed {A : ℕ → Seq} (law : CountLaw A) (s h : ℕ) (hs : 1≤s) :
     A s h = ∑ j ∈ range s, h.choose j • coefficient (A s) j := by
-  have vanish (j : ℕ) (hj : s≤j) : coefficient (A s) j=0 := by
-    obtain ⟨r,rfl⟩ := Nat.exists_eq_add_of_le hj
-    rw [coefficient_eq,Nat.add_comm,Function.iterate_add_apply]
-    have deg := count_degree law s hs
-    unfold degreeLE at deg
-    rw [show s-1+1=s by omega] at deg
-    rw [deg]
-    have z : (fwdDiff (1:ℕ))^[r] (0:Seq)=0 := by
-      clear hj
-      induction r with
-      | zero => rfl
-      | succ i ih => rw [Function.iterate_succ_apply',ih]; funext n; simp [fwdDiff]
-    rw [z]; rfl
   have newton := shift_eq_sum_fwdDiff_iter (1:ℕ) (A s) h 0
   simp only [smul_eq_mul,mul_one,zero_add] at newton
   rw [newton]
@@ -164,7 +166,7 @@ theorem count_closed {A : ℕ → Seq} (law : CountLaw A) (s h : ℕ) (hs : 1≤
     apply Finset.sum_subset_zero_on_sdiff (Finset.range_mono (by omega : s≤h+1))
     · intro j hj
       simp only [Finset.mem_sdiff,Finset.mem_range] at hj
-      simp [vanish j (by omega)]
+      simp [coefficient_zero_of_order law hs (show s≤j by omega)]
     · simp
 
 end CollessCounts
