@@ -39,9 +39,12 @@ trees to integer comparisons on trees with at most nine leaves per branch.
 A Lean formalization proves the limit, determining the exponential base in
 Problem~5.2 of Clifton et al. At a prescribed sampling fraction the
 exponential rate exists and is maximized uniquely at $212/325$. We determine
-the rate on a neighborhood of that fraction. A separate elementary proof
+the rate on a neighborhood of that fraction, including the $n^{-1/2}$ factor
+for a single deck. A separate elementary proof
 shows that omitting $d=o(\sqrt n)$ leaves gives a maximum asymptotic to
-$(2n/3)^d/d!$.
+$(2n/3)^d/d!$. Every maximizing host is obtained from a bounded-size
+tree by inserting copies of the ten-leaf period. Positive leading constants
+exist along each residue class modulo ten.
 \end{abstract}
 \section{Introduction}
 Consider a phylogeny on $n$ taxa, and suppose that only the branching pattern of a
@@ -73,6 +76,8 @@ Section~\ref{sec:deletions} treats samples missing a small number of taxa by
 grouping the leaves that a restriction cannot distinguish. Sections~\ref{sec:entropy}
 and~\ref{sec:marked} give a growth rate at each sampling fraction and determine
 the unique fraction at which one fixed sample size has the full exponential base.
+Section~\ref{sec:stability} characterizes the hosts attaining the growth rate
+and proves convergence of the leading factors on residue classes.
 These statements count each observed shape once, independently of its frequency
 among samples.
 
@@ -588,7 +593,11 @@ by $P_z^{|J|}$. These 22 transitions and the return from row four via $L$
 are identities throughout a neighborhood of one. For the other 2,233
 transitions the verifier checks that at $z=1$ there is a target strictly
 larger in \emph{every} coordinate. All 104,928 base inequalities are strict
-there, as are the default caps except the one fixed at $K$ by normalization.
+there. Indeed, in the cleared integer comparison of the appendix, the
+left side is divisible by seven and the right side has prime factors
+only $2,5,13$. The default caps are strict except the one fixed at $K$
+by normalization. Lean also checks the strict transitions and proves the
+base strictness in \texttt{Growth/Strict.lean}.
 Each strict inequality persists on an open interval. There are finitely
 many of them, so their intervals have a common open intersection containing
 one. The initial rows are monotone under restriction there: the leaf,
@@ -651,14 +660,261 @@ In hosts realizing at least a fixed positive fraction of $S(n)$, dividing
 \eqref{eq:tails} by the number of shapes gives concentration on the
 $\sqrt n$ scale for the size of a uniformly chosen distinct shape.
 
+\section{Which hosts attain the growth rate?}\label{sec:stability}
+Call an occurrence of the period four consecutive attachment vertices with
+off-path subtrees $L,C,L,G$, in root-to-tip order. Include the four vertices
+and all four off-path subtrees in the occurrence, and exclude the subtree at
+its continuing edge. Let $r(T)$ be the fewest leaves left after contracting
+vertex-disjoint occurrences, each to its continuation. This contraction
+removes exactly ten leaves per occurrence. The remaining tree is called
+the core. Figure~\ref{fig:core} illustrates why periods can lie on several
+branches of one host.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.86cm,y=0.75cm,thick,line cap=round,
+  period/.style={draw=accent,fill=white,rounded corners=1pt,inner sep=2.3pt,
+                 font=\small,text=accent}]
+  \draw (0,0)--(1.8,0)--(2.8,1.05)--(4.4,1.05);
+  \draw (1.8,0)--(2.8,-1.05)--(4.4,-1.05);
+  \node[period] at (.85,0) {$L,C,L,G$};
+  \node[period] at (3.4,1.05) {$L,C,L,G$};
+  \node[period] at (3.4,-1.05) {$L,C,L,G$};
+  \fill (1.8,0) circle (1.7pt);
+  \foreach \y in {-1.05,1.05} \fill[accent] (4.4,\y) circle (2pt);
+  \draw[->,thin] (5.15,0)--(7.05,0) node[midway,above,font=\small]{contract};
+  \draw (7.8,0)--(9,.72) (7.8,0)--(9,-.72);
+  \fill (7.8,0) circle (1.7pt);
+  \foreach \y in {-.72,.72} \fill[accent] (9,\y) circle (2pt);
+\end{tikzpicture}
+\caption{Each box represents the ten side leaves and four attachment
+vertices of Figure~\ref{fig:block}. Contracting the three boxes in this
+32-leaf host gives the two-leaf cherry.}
+\label{fig:core}
+\end{figure}
+
+\heading{Theorem (structure of extremal hosts)}
+There are absolute constants $a,b>0$ such that, for every $n$-leaf
+host $T$ with $n\ge10$,
+\[
+        p^n e^{-b r(T)} \ \le\ S(T)+1
+        \ \le\ K^{-1}p^n e^{-a r(T)} .                  \tag{9}\label{eq:rigidity}
+\]
+Consequently $S(T_n)^{1/n}\to p$ if and only if $r(T_n)=o(n)$ for a
+sequence of $n$-leaf hosts. For each fixed $c>0$, every host with
+$S(T)\ge c p^n$ has a core of bounded size, with a bound depending only
+on $c$. In particular this applies to every exact maximizer at every $n$.
+The upper bound in \eqref{eq:rigidity} uses the strict comparisons of the
+certificate. Its converse has a direct decoding proof.
+
+\emph{Upper bound.}
+Work at $z=1$ and follow the induction of Section~5 from the all-ones row.
+Use the 23 identities designated in Section~\ref{sec:marked} whenever their
+row and side match. For every other small attachment choose one of its
+strictly dominating rows. Finiteness and positivity give a common
+$0<\theta<1$ such that each such attachment costs a factor of at most
+$\theta$ in the normalized induction bound. The strict base inequalities
+give the same conclusion for a terminal split with two small children,
+after increasing $\theta$ if necessary. At a split with two large children
+the two factors multiply, since the induction continues in the all-ones
+row on each child.
+
+Let $s$ count the strict attachments and $B$ the terminal splits. Induction
+now gives $S(T)+1\le p^n\theta^{s+B}/K$. There are $B-1$ splits with
+two large children, so the intervening single-child paths form at most
+$2B-1$ runs, counting the run above the first split. Cutting at the $s$
+strict attachments leaves at most $2B-1+s$ runs of identities.
+
+In the directed graph of the row instructions, every edge increases its
+row index except the edge $4\to1$. The only directed cycle is
+$2\xrightarrow{L}3\xrightarrow{C}4\xrightarrow{L}1\xrightarrow{G}2$,
+as is seen directly from the parent column of the table. In a run of
+identities, every edge outside this cycle occurs at most once and the
+cycle edges form a single consecutive segment. Its complete turns starting
+at row two are disjoint occurrences of the period. At most three initial
+and three final edges of the segment are unused. There are at most 23 other
+edges in a run. Each unused side costs at most nine leaves, and each terminal
+split contains at most 18 leaves. The occurrences on different paths are
+vertex-disjoint. They give
+\[
+ r(T)\le 18B+9s+9(23+6)(2B-1+s)\le 600(B+s).
+\]
+The upper inequality follows with $a=-\log(\theta)/600$.
+
+\emph{Lower bound.}
+Contract a maximum packing, leaving a core with $r=r(T)\ge1$ leaves.
+To recover $T$, insert strings of periods on the edges of the core and
+possibly above its root. There are $2r-1$ possible positions, one immediately
+above each core vertex. Write $m=(n-r)/10$ and let $u\le 2r-1$ be the
+number of occupied positions. Work upwards in the core. A binary join of
+two sets of nonempty outputs loses at most a factor of two, since its root
+determines the unordered pair. At an occupied position retain all the
+side leaves in its bottom period. Attaching these four fixed side shapes
+is injective on continuation shapes, by cancellation in an unordered pair.
+Every output now has at least eleven leaves. For each higher period at
+that position, the 65 prefix-free words give distinct outputs jointly with
+the choices below. Indeed equal outputs force the two words to be
+prefix-comparable by reading off side children of size at most six. The
+prefix code then fixes the word, and cancellation recovers the continuation.
+Multiplying over the core gives $S(T)\ge 2^{-(r-1)}65^{m-u}$.
+Since $65^m=p^{n-r}$, this implies the lower inequality in
+\eqref{eq:rigidity}, for example with $b=\log p+2\log65+\log2$.
+The equivalence and bounded-core assertions follow by taking logarithms
+and applying the lower bound for $S(n)$ from Section~3.
+
+\subsection{Leading constants along residue classes}
+For every $j\in\{0,\ldots,9\}$ there is $c_j>0$ such that
+\[
+                         S(10t+j)\sim c_j65^t .
+\]
+Only the boundedness in the earlier total-count theorem is needed for the
+upper part of this conclusion. The monotonicity that yields convergence
+has a short hand proof.
+
+Write $I=\DD(G)$ as before. Given any host $T$, attach one period above it.
+For each continuation shape outside $I$, use any of the 65 prefix-free
+words. A join of an $I$-letter with a continuation outside $I$ is itself
+outside $I$, since $I$ is closed under restriction. At every common
+decoding step the child outside $I$ identifies the continuation. Thus two
+equal outputs force their words to be prefix-comparable, and then equal,
+after which cancellation recovers the original shape. The attached $G$ side
+also supplies all nine shapes of $I$. Maximizing over the starting host
+gives, for every $n\ge1$,
+\[
+                       S(n+10)-9\ \ge\ 65(S(n)-9).       \tag{10}\label{eq:pump}
+\]
+For fixed $j$, $(S(10t+j)-9)/65^t$ is therefore nondecreasing starting
+with $10t+j\ge1$. It is bounded above by Section~5 and eventually positive
+by Section~3, so it has a positive finite limit. Adding back $9/65^t$
+gives the claim. The proof also identifies $c_j$ as the supremum of these
+shifted ratios. The Lean theorem \texttt{LeafGrowth.residue\_limit} gives
+the positive limit starting at any offset $n\ge10$.
+
+\subsection{The polynomial factor for a single sample size}\label{sec:single}
+In an open interval of sampling fractions around $\alpha_*$, the exact
+exponential rate in \eqref{eq:local} has a universal polynomial factor:
+\[
+ M(n,\lfloor\alpha n\rfloor)
+      =\Theta_\alpha\!\left(\frac{e^{n h(\alpha)}}{\sqrt n}\right).
+ \tag{11}\label{eq:sharp}
+\]
+In particular, $\max_k M(n,k)=\Theta(p^n/\sqrt n)$. Every host maximizing
+a single deck at $k=\lfloor\alpha n\rfloor$ in this interval has a bounded
+core, with the bound allowed to depend on $\alpha$. We prove the stronger
+pointwise estimate
+\[
+ z^kD_k(T)\le C P_z^n e^{-b_1r(T)}/\sqrt n                 \tag{12}\label{eq:pointwise}
+\]
+for $z$ in a closed interval about one with one in its interior. All
+constants in \eqref{eq:pointwise} can be chosen uniformly on that interval.
+
+\emph{Weighted word counts.}
+For a sequence of side branches, count each attainable word once with
+weight $z$ to the sum of its letters' leaf counts. Let $H$ be the total,
+including the empty word, and let $e_s$ be the total of words ending in
+$s$, divided by $z^{|s|}$. At an allowed position $e_s$ becomes the old
+$H$ for each allowed $s$. All other $e_s$ stay fixed. Consequently the
+coordinates $a_s=H-e_s$, with default $H$, evolve by the marked attachment
+rule, starting from ones. The exact rule resets every allowed coordinate
+to the gain. Resetting only its tracked coordinates, as in the certificate,
+gives an upper bound: each update is a nonnegative linear map on the
+coordinates, and an extra reset only reduces an entry. For a run of small
+sides of total cost $l$ with $s$ strict transitions, its word count is
+therefore at most $K P_z^l\theta^s$. Shrink the closed interval, if
+necessary, so that one $\theta<1$ works throughout, by the strict
+comparisons of Section~\ref{sec:marked}. The same argument as for the
+upper half of \eqref{eq:rigidity} gives
+$F_J(z)\le P_z^{|J|}e^{-a r(J)}/K$ whenever $|J|\ge10$, uniformly in $z$.
+
+\emph{One long string of periods.}
+Let $W_t(w)$ be the polynomial counting \emph{all} words on $t$ periods.
+Immediately after a $G$ all nine divided counts $e_s$ have a common
+value $v$, initially zero, and $H=1+A v$. Through $L,C,L$ the gain
+in $H$ is $(U-1)(1+(A-1)v)$ by the three gains computed in
+Section~\ref{sec:marked}, with $w$ as the marker. Thus the next $G$
+sets $v'=U+Qv$. It follows that
+\[
+                  W_t=1+AU\sum_{i=0}^{t-1}Q^i .
+\]
+For a nonnegative polynomial $B$ write
+$\|B\|_{z,\infty}=\max_j z^j[w^j]B(w)$.
+The Fourier proof of \eqref{eq:lclt}, taking absolute values before
+integrating, gives $\|Q^i\|_{z,\infty}\le C Q(z)^i/\sqrt{i+1}$ for
+\emph{every} coefficient. This is uniform on our closed interval:
+the tilted variance has a positive minimum, the third moment is bounded,
+and away from zero the characteristic function has modulus bounded
+strictly below one by compactness. Multiplication by $AU$ costs at most
+$A(z)U(z)$. Since $Q(z)$ is bounded away from one on the high side,
+summing the last display gives
+$\|W_t\|_{z,\infty}\le C'Q(z)^t/\sqrt{t+1}$.
+For instance, split the sum at $i=t/2$ and use a geometric series on
+each half.
+
+\emph{The rest of the host.}
+If $r=r(T)\ge n/2$, the weighted structural upper bound already implies
+\eqref{eq:pointwise}, with a reduced exponent $b_1>0$. Otherwise choose
+a maximum packing of periods. At one of its at most $2r-1$ core positions
+there is a string of $t\ge n/(40r)$ periods. Let $V$ be its continuing
+subtree. The path above this string has $q$ large side branches $J_i$
+and $q+1$ intervening runs of small sides. Any restriction can be described
+by a word on that upper path, a word on the string, and a terminal outcome
+from $V$, possibly empty. Reading the selected side shapes and suppressing
+empty branches reconstructs the restriction, and their leaf counts add.
+The upper path's word polynomial is bounded coefficient by coefficient by
+the product of the word polynomials of its runs and the $F_{J_i}$.
+Each factor chooses a word for its own positions, and concatenation
+covers every upper word.
+
+Let $s$ be the total of strict transitions on the small runs, each
+starting with the all-ones row. The $q+1$ factors of $K$ from those runs
+cancel all but one of the $q$ factors of $1/K$ from the large sides.
+Applying the weighted structural bound to $V$ as well (using a uniform
+constant for $|V|<10$), the product of all the outside factors at $z$ is
+at most
+\[
+ C P_z^{n-10t}\exp\{-a'(s+r(V)+\textstyle\sum_i r(J_i))\}
+\]
+for some $a'>0$. To relate its exponent to $r(T)$, pack the $t$ middle
+periods, use maximum packings inside $V$ and the $J_i$, and select the
+complete cycle turns in each small run. As in the proof of
+\eqref{eq:rigidity}, at most $9s+9\cdot29(s+q+1)$ small-side leaves are
+uncovered. Thus, with $E=s+r(V)+\sum_i r(J_i)$, we have
+$r(T)\le271E+270$, using $q\le\sum_i r(J_i)$. This constructs a packing
+regardless of which periods the original maximum packing used on the
+upper path.
+
+Finally $\|B W_t\|_{z,\infty}\le B(z)\|W_t\|_{z,\infty}$ for every
+polynomial $B$ with nonnegative coefficients. Multiplying the middle
+and outside bounds gives $C P_z^n e^{-b' r}/\sqrt{t+1}$. The lower bound
+on $t$ costs a factor of at most $\sqrt{40r}/\sqrt n$ in place of
+$1/\sqrt{t+1}$. Absorbing $\sqrt r$ into half of the exponential penalty
+proves \eqref{eq:pointwise}.
+
+For $k=\lfloor\alpha(z)n\rfloor$ the lower estimate
+\eqref{eq:lclt} matches \eqref{eq:pointwise} up to a constant and forces
+$r=O_z(1)$ for any maximizing host. This proves \eqref{eq:sharp}. At
+$z=1$ the same upper bound applies to every $k$. Moreover, using
+$\log z=s$ proportional to $(k-\alpha_*n)/n$ as in \eqref{eq:tails}
+gives, for absolute $c,C>0$,
+\[
+       M(n,k)\le C\frac{p^n}{\sqrt n}
+                   \exp\!\left(-c\frac{(k-\alpha_*n)^2}{n}\right).
+\]
+Comparison with the central lower bound improves the localization of
+every maximizing sample size to $k=\alpha_*n+O(\sqrt n)$. In a host
+realizing at least a fixed positive fraction of $S(n)$, the variance of the
+size of a uniformly chosen distinct shape is of order $n$. The upper bound
+follows by summing the tail bound in \eqref{eq:tails}. The pointwise bound gives each size
+probability at most $C/\sqrt n$, so any interval of radius
+$\delta\sqrt n$ about the mean has mass at most one half for a sufficiently
+small fixed $\delta>0$ and large $n$.
+
 \section{Further questions}
 The intermediate parts of the curve $h$ outside the interval in
-\eqref{eq:local} remain to be determined. At the maximizing fraction the
-lower construction contributes order $p^n/\sqrt n$ shapes of that precise
-size. An upper bound of the same polynomial order would determine the
-order of the largest single deck. For the sum of all decks, further
-questions are whether $S(n)/p^n$ has limits along congruence classes and
-which hosts maximize $S(T)$ at each finite $n$.
+\eqref{eq:local} remain to be determined. The leading multiplicative constants for the largest single decks in
+\eqref{eq:sharp} are also open. For the sum of all decks,
+Section~\ref{sec:stability} proves that ten residue-class constants exist.
+Their values, the possible bounded cores of exact maximizers, and the
+placement of periods on a maximizing core remain to be determined.
 
 \paragraph{Computation and authorship.}
 The accompanying Python verifier uses exact integer arithmetic. OpenAI Codex

@@ -14,7 +14,9 @@ Let $M(n,k)$ count the largest possible number of distinct shapes in a single
 $k$-leaf deck of an $n$-leaf host. The exponential rate of $M(n,k)$ exists
 whenever $k/n$ tends to a fixed fraction. It reaches $65^{1/10}$ at exactly
 one fraction, $212/325$. The paper gives the rate throughout a neighborhood
-of that fraction and a concentration inequality valid for every host. The
+of that fraction, including the polynomial factor. The largest single deck
+has order $65^{n/10}/\sqrt n$, and every maximizing sample size lies within
+$O(\sqrt n)$ leaves of $212n/325$. The
 unrestricted upper proof uses strict inequalities in the finite certificate.
 
 When $d=o(\sqrt n)$ leaves are omitted, there is an independent hand proof
@@ -29,6 +31,19 @@ of hosts, the three words $LC,C,LL$ distinguish retaining a pair of side
 branches from its two possible one-leaf deletions. Lean proves both finite
 bounds for all host sizes and deletion counts in the theorem's range and
 proves the asymptotic equivalence for every integer sequence with $d^2/n\to0$. [Paper, Sections 6–8](paper/subtree_growth.pdf) · [Finite deletion bounds](Growth/Deletions.lean) · [Asymptotic equivalence](Growth/DeletionLimit.lean) · [Fixed-size decks and block polynomial](Growth/SampleSize.lean)
+
+## Which hosts attain the rate?
+
+Contracting one occurrence of the four side branches $L,C,L,G$ removes ten
+leaves and preserves its continuation. A sequence of hosts attains the
+optimal exponential rate exactly when disjoint occurrences can be contracted
+until only $o(n)$ leaves remain. For hosts that actually maximize the total
+number of shapes, the number remaining is bounded independently of $n$.
+
+For each residue $j$ modulo ten the ratio $S(10t+j)/65^t$ converges to a
+positive constant. Attaching a single period gives the hand inequality
+$S(n+10)-9\ge65(S(n)-9)$. The nine shapes are precisely those of the
+six-leaf side tree. [Paper, Section 9](paper/subtree_growth.pdf) · [Residue limits in Lean](Growth/Residues.lean) · [Strict certificate checks](Growth/Strict.lean)
 
 ## Formal statement
 
