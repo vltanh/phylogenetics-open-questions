@@ -2,6 +2,7 @@
 """Generate/check the standalone Challenge and exact Solution statement copies."""
 from pathlib import Path
 import sys
+import re
 
 root = Path(__file__).resolve().parents[1]
 items = [
@@ -33,7 +34,7 @@ for module, name, args in items:
     text = (root/f'SignedStar/{module}.lean').read_text()
     start = text.index(f'theorem {name} ')
     end = text.index(':= by', start)
-    statement = text[start:end]
+    statement = re.sub(r"(?<![\w.])Star\b", "SignedStar.Star", text[start:end])
     challenge += statement + ':= by\n  sorry\n\n'
     solution += statement + f':= by\n  exact SignedStar.{name} {args}\n\n'
 challenge += 'end SignedStarChallenge\n'

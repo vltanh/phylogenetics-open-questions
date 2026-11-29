@@ -57,7 +57,8 @@ theorem four_height_injective : Function.Injective fourHeight := by
 
 theorem four_level (p : TaxonPair (Fin 4)) : fourCenter p = fourHeight (fourLabel p) := by
   rcases p with ⟨⟨a,b⟩,hab⟩
-  fin_cases a <;> fin_cases b <;> norm_num [fourCenter, fourHeight, fourLabel] at *
+  fin_cases a <;> fin_cases b <;> norm_num [fourCenter, fourHeight, fourLabel] at * <;>
+    exact False.elim (hab rfl)
 
 theorem four_gap (i j : Fin 3) (h : fourHeight i < fourHeight j) :
     (1 : ℝ) < fourHeight j - fourHeight i := by

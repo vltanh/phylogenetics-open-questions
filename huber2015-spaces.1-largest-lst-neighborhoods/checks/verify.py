@@ -125,7 +125,14 @@ def verify(g,labels,moves=False):
  formula=2*n-6+6*b-5*c[3]-2*c[4]-2*l+t;bound=4*n-10-(n+1)//7
  assert formula<=bound
  assert (formula==bound)==(c[3]==e==l==0 and t==(n+1)//7)
- assert 9*c[3]+c[4]+13*e+11*l<=7*(bound-formula)+6
+ obstruction=9*c[3]+c[4]+13*e+11*l
+ residue=7*((n+1)//7)+5-n
+ assert 0<=residue<=6
+ assert n+obstruction+3*(2*t+l+1-b)==7*(t+c[3]+2*e+2*l)+5
+ assert obstruction<=7*(bound-formula)+residue
+ if formula==bound:
+  d=2*t+1-b
+  assert d in (0,1,2) and c[4]+3*d==residue
  if moves:
   actual=len(neighbors(g,labels));assert actual==formula,(n,actual,formula)
  return formula

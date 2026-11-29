@@ -127,67 +127,67 @@ namespace SignedStarChallenge
 open SignedStar
 variable {α : Type*} [DecidableEq α] {ι : Type*} [Fintype ι]
 
-theorem objective_expansion (w : ι → ℝ) (v : ι → Star α) (x : Star α) :
+theorem objective_expansion (w : ι → ℝ) (v : ι → SignedStar.Star α) (x : SignedStar.Star α) :
     objective w v x = mass w * x.radius ^ 2 -
       2 * moment w v x.ray * x.radius + constant w v := by
   sorry
 
-theorem candidate_value (w : ι → ℝ) (v : ι → Star α) (a : α)
+theorem candidate_value (w : ι → ℝ) (v : ι → SignedStar.Star α) (a : α)
     (hW : 0 < mass w) :
     objective w v (candidate w v a hW) =
       constant w v - (positiveMoment w v a)^2 / mass w := by
   sorry
 
-theorem minimizer_iff (w : ι → ℝ) (v : ι → Star α) (hW : 0 < mass w)
-    (x : Star α) :
+theorem minimizer_iff (w : ι → ℝ) (v : ι → SignedStar.Star α) (hW : 0 < mass w)
+    (x : SignedStar.Star α) :
     IsMinimizer w v x ↔
       x.radius = positiveMoment w v x.ray / mass w ∧
         ∀ a, positiveMoment w v a ≤ positiveMoment w v x.ray := by
   sorry
 
 theorem exists_minimizer [Fintype α] [Nonempty α] (w : ι → ℝ)
-    (v : ι → Star α) (hW : 0 < mass w) : ∃ x, IsMinimizer w v x := by
+    (v : ι → SignedStar.Star α) (hW : 0 < mass w) : ∃ x, IsMinimizer w v x := by
   sorry
 
-theorem unique_ray_minimizer_iff (w : ι → ℝ) (v : ι → Star α)
+theorem unique_ray_minimizer_iff (w : ι → ℝ) (v : ι → SignedStar.Star α)
     (hW : 0 < mass w) (a : α) (ha : 0 < moment w v a)
-    (hstrict : ∀ b, b ≠ a → moment w v b < moment w v a) (x : Star α) :
+    (hstrict : ∀ b, b ≠ a → moment w v b < moment w v a) (x : SignedStar.Star α) :
     IsMinimizer w v x ↔ x.ray = a ∧ x.radius = moment w v a / mass w := by
   sorry
 
-theorem zero_mass_minimizer_iff (w : ι → ℝ) (v : ι → Star α)
-    (hW : mass w = 0) (x : Star α) :
+theorem zero_mass_minimizer_iff (w : ι → ℝ) (v : ι → SignedStar.Star α)
+    (hW : mass w = 0) (x : SignedStar.Star α) :
     IsMinimizer w v x ↔ (∀ a, moment w v a ≤ 0) ∧
       moment w v x.ray * x.radius = 0 := by
   sorry
 
-theorem negative_mass_no_minimizer (w : ι → ℝ) (v : ι → Star α)
-    (hW : mass w < 0) (x : Star α) : ¬ IsMinimizer w v x := by
+theorem negative_mass_no_minimizer (w : ι → ℝ) (v : ι → SignedStar.Star α)
+    (hW : mass w < 0) (x : SignedStar.Star α) : ¬ IsMinimizer w v x := by
   sorry
 
-theorem tripod_positive_minimizer (t : ℝ) (ht : 0 < t) (x : Star (Fin 3)) :
+theorem tripod_positive_minimizer (t : ℝ) (ht : 0 < t) (x : SignedStar.Star (Fin 3)) :
     IsMinimizer (tripodWeights t) tripodData x ↔
       x.ray = 1 ∧ x.radius = 1 + 2*t := by
   sorry
 
-theorem tripod_negative_minimizer (t : ℝ) (ht : t < 0) (x : Star (Fin 3)) :
+theorem tripod_negative_minimizer (t : ℝ) (ht : t < 0) (x : SignedStar.Star (Fin 3)) :
     IsMinimizer (tripodWeights t) tripodData x ↔
       x.ray = 2 ∧ x.radius = 1 - 2*t := by
   sorry
 
-theorem tripod_zero_minimizer (x : Star (Fin 3)) :
+theorem tripod_zero_minimizer (x : SignedStar.Star (Fin 3)) :
     IsMinimizer (tripodWeights 0) tripodData x ↔
       (x.ray = 1 ∨ x.ray = 2) ∧ x.radius = 1 := by
   sorry
 
-theorem no_continuous_selector (f : ℝ → Star (Fin 3))
+theorem no_continuous_selector (f : ℝ → SignedStar.Star (Fin 3))
     (hf : ∀ t, IsMinimizer (tripodWeights t) tripodData (f t)) :
     ¬ ContinuousAt f 0 := by
   sorry
 
 theorem any_negative_weight_nonunique {ι : Type*} [Fintype ι] [DecidableEq ι]
     (w : ι → ℝ) (hW : 0 < mass w) (j : ι) (hj : w j < 0) :
-    ∃ (v : ι → Star (Fin 3)) (x y : Star (Fin 3)),
+    ∃ (v : ι → SignedStar.Star (Fin 3)) (x y : SignedStar.Star (Fin 3)),
       IsMinimizer w v x ∧ IsMinimizer w v y ∧ 0 < starDist x y := by
   sorry
 

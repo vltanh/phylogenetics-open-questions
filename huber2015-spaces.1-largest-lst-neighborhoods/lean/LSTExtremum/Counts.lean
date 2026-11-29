@@ -39,7 +39,7 @@ theorem leaf_balance (C : Cactus) :
         ∑ i, (trees (c i) + 3 * cycles (c i) + excess (c i) + 1) :=
       Finset.sum_congr rfl (fun i _ => ih i)
     simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
-      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one] at h
+      Finset.card_univ, Fintype.card_fin, Nat.nsmul_eq_mul, mul_one] at h
     simp only [leaves, triangles, squares, trees, cycles, excess]
     split_ifs <;> omega
 

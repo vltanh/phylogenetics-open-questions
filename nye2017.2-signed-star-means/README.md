@@ -36,6 +36,8 @@ The obstruction to universal uniqueness holds for **every** finite weight vector
 
 The common origin is represented by any ray label with radius zero. `starDist_eq_zero_iff` proves that this is the only duplication. Thus neither the nonuniqueness result nor the continuity obstruction arises from duplicated origin labels. The BHV interpretation of the tripod is cited background; no high-dimensional BHV model is asserted to be formalized.
 
+The Lean continuity theorem is stated on pseudometric representatives. Descent to and lifting from the separation quotient is the standard metric-star interpretation, and is not explicitly formalized. The two minimizing witnesses have strictly positive distance.
+
 All numbered mathematical statements in the manuscript have matching Lean declarations and follow the same proof. Only the standalone Palomar Challenge contains intentional `sorry` placeholders. The Solution imports the library and proves the same statements. Literature novelty and publication suitability require independent review; this draft does not claim the full catalogue question is solved.
 
 ## Reproduction
