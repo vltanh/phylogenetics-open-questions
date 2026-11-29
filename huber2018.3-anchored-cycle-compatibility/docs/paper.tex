@@ -1,0 +1,325 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\bet}{\operatorname{Bet}}
+\newcommand{\Disp}{\operatorname{Disp}}
+\newcommand{\score}{\operatorname{score}}
+\title{Missing anchored four-cycles: a single-cycle normal form,\protect\\
+Betweenness hardness, and a closed incompatible quarnet system}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Huber, Moulton, Semple and Wu asked for inference results for quarnet systems
+with missing data. We consider the restrictive case in which every supplied
+quarnet is an undirected four-cycle and contains one common anchor taxon.
+Every binary level-1 network can be replaced by a single-cycle network on the
+same taxa that preserves all such quarnets. Consequently maximum-weight
+compatibility is exactly Maximum Betweenness, with nonnegative weights.
+Decision compatibility is NP-complete even with at most one supplied quarnet
+on each four-taxon set. A seven-quarnet system on eight taxa is thin, consistent,
+and closed under all three published inference rules, yet incompatible; its
+exact maximum compatible subset has size five. We supply a subset dynamic
+programming solver, independent raw-graph checks, and Lean draft proofs of the
+recursive-cactus normal form and finite obstruction. The graph dictionary and
+complexity consequences are proved in prose. Lean compilation and kernel
+acceptance have not been performed.
+\end{abstract}
+
+\section{The missing-data question}
+A quarnet in this paper is an \emph{undirected} binary level-1 network on four
+labelled leaves, in the sense of Huber et al.~\cite{HMSW18}. Their induced
+subnetwork operation retains every edge on a simple path between selected
+leaves, then suppresses degree-two vertices and parallel edges. In particular,
+a four-cycle is specified by the circular order of its four pendant leaves,
+up to reversal and rotation. No hybrid-edge orientation is part of this data.
+
+Theorem 4 of \cite{HMSW18} gives a closure characterization for minimally dense
+systems. Section 6 asks what can be done when some four-taxon subsets have no
+supplied quarnet. Our contribution concerns a particularly sparse, structured
+part of that question. It does not replace the complete-data theorem or claim
+a result about arbitrary semidirected quarnets.
+
+Let $X=U\sqcup\{\rho\}$, $|U|\geq3$, where $\rho$ is a distinguished anchor.
+Write
+\[
+ q(a,b,c)=(\rho,a,b,c)
+\]
+for the four-cycle with that circular order; $a,b,c$ are distinct elements of
+$U$. Reversing the order gives $q(c,b,a)=q(a,b,c)$. In a linear ordering $L$ of
+$U$, write $\bet_L(a,b,c)$ if $a$ precedes $b$ precedes $c$, or the reverse.
+Thus $b$ is the designated middle. A system is \emph{thin} when at most one
+quarnet is prescribed on any four-taxon support. We retain the full declared
+taxon universe, including taxa not appearing in constraints.
+
+\section{A concrete cactus normal form}
+We use a rooted representation of an undirected binary level-1 network, with
+the anchor on an extra edge at the root port. It has three constructors:
+a labelled leaf; a fork with two children; and a cycle with an ordered list of
+$k\geq2$ children. Such a cycle has $k+1$ vertices: one root port and one port
+for each child. The children attach by cut edges. Each label occurs once.
+The \emph{frontier word} $L(N)$ recursively concatenates the child words; a
+leaf contributes its label. For a cycle, the order starts immediately after
+its root port and follows the chosen orientation around the cycle.
+
+\paragraph{Graph dictionary (paper proof).}
+Every binary undirected level-1 graph has this representation. Root at the
+neighbour of $\rho$. If that vertex is outside a cycle, its two remaining
+edges lead to the two fork children. If it lies on a cycle, each other cycle
+vertex has exactly one incident edge leaving the cycle, giving the ordered
+children. Recurse on these components. Binary level-1 cycles are vertex
+disjoint: sharing a vertex would require degree at least four. Hence the
+construction terminates and accounts for every vertex. Conversely, the
+constructors give a connected graph whose leaves have degree one and all
+internal vertices degree three, with vertex-disjoint cycles. This is the
+precise graph class of \cite{HMSW18}, with a harmless choice of cycle orientation.
+
+To restrict to $\rho,a,b,c$, consider the first constructor where the three
+non-anchor leaves do not all lie in one child. A fork at that point gives a
+nontrivial cut in the restriction, so the quarnet is not a pure four-cycle.
+At a cycle, if two leaves share one child, at most three cycle ports survive;
+there is a three-cycle or a cut structure, not a four-cycle. If the three
+leaves occupy distinct child ports, the root port is the fourth surviving
+port, and the restriction is a four-cycle in their port order. Before this
+first branching point, every cycle has only two occupied ports: its two
+paths suppress to parallel edges, which suppress to one edge. The same holds
+along a child branch with only one selected leaf. These observations prove
+that the recursive \texttt{Displays} predicate in the Lean definitions is
+exactly the raw-graph induced-four-cycle predicate. Lean formalizes the
+recursive predicate and subsequent proofs; the graph-construction and
+suppression dictionary in this paragraph is not separately formalized.
+
+\begin{theorem}[Single-cycle normal form]\label{thm:normal}
+For a well-formed rooted binary cactus $N$ on non-anchor leaf set $U$, every
+anchored four-cycle displayed by $N$ satisfies
+\[
+ \Disp_N q(a,b,c)\ \Longrightarrow\ \bet_{L(N)}(a,b,c).
+\]
+The single cycle $C(L)$ with pendant order $(\rho,L)$ displays $q(a,b,c)$ if
+and only if $\bet_L(a,b,c)$. Therefore $C(L(N))$ is a binary level-1 network
+on exactly $X$ that displays every anchored four-cycle displayed by $N$.
+\end{theorem}
+\begin{proof}
+At a fork, a displayed anchored four-cycle comes from one child; its frontier
+word is a subsequence of the concatenated word. The same argument applies
+when a cycle restriction descends into one child. In the remaining case the
+three selected taxa occur in distinct child ports, in forward or reverse
+order. Picking one label from each of those ports gives the required
+three-term subsequence in the concatenated word. This proves the first claim
+by induction on the recursive display derivation.
+
+For $C(L)$, the child words are singletons. Picking three distinct child ports
+in their order is precisely taking a three-term subsequence of $L$, with
+reversal allowed. This proves both directions of the second claim. The
+single-cycle construction preserves every leaf and satisfies the binary
+level-1 degree conditions since $|U|\geq3$.
+\end{proof}
+
+\begin{theorem}[Exact weighted equivalence]\label{thm:weighted}
+Let $F$ be a finite collection of anchored four-cycle constraints with
+nonnegative rational weights. The maximum total weight displayed by a binary
+level-1 network equals the maximum weight of Betweenness constraints satisfied
+by a linear ordering of $U$. More precisely, for every rational threshold $v$,
+\[
+ \exists N\text{ on }X:\score_F(N)\geq v
+ \quad\Longleftrightarrow\quad
+ \exists L\text{ ordering }U:\score_F(L)\geq v.
+\]
+A network can be converted to an order without decreasing its score, and an
+order can be converted to a single-cycle network with exactly the same score.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:normal} to each constraint. Nonnegative weights and the
+single-cycle display criterion give
+\[
+ \score_F(N)\leq\score_F(L(N)),\qquad
+ \score_F(C(L))=\score_F(L).
+\]
+There are finitely many orders of $U$, so the
+maximum exists. These two conversions prove the threshold statement and
+optimum equality.
+\end{proof}
+
+The conversions preserve any additive or multiplicative approximation
+guarantee for nonnegative weights. For thin quarnet data, this is an equivalence
+with the equally restricted Maximum Betweenness problem having one designated
+middle per unordered triple. We do not transfer an approximation-hardness
+constant from unrestricted data to this thin subclass.
+
+\paragraph{Complexity consequence (paper proof).}
+Compatibility is NP-complete even for thin anchored cycle-only input. Reduce
+Betweenness, which is NP-complete by Opatrny~\cite{Opatrny79}, by replacing
+each proper constraint $(a,b,c)$ with $q(a,b,c)$. Reverse endpoint order has
+no effect. If two constraints prescribe different middles on the same
+unordered triple, the source instance is already impossible; output the
+fixed thin incompatible system in Section~\ref{sec:fano}. Otherwise collapse
+duplicate constraints and use the direct translation, which is thin. Isolated
+taxa are retained; instances with fewer than three taxa can be decided
+directly and replaced by fixed instances. The translation has linear size
+after grouping supports. Theorem~\ref{thm:weighted} with unit weights gives
+correctness. A permutation of $U$ is a polynomial-size certificate, checked
+by recording the position of each taxon and testing all triples. This proves
+NP membership as well as hardness. The external NP-completeness theorem and
+Turing-machine complexity classes are not encoded as Lean axioms or targets.
+
+\section{A practical exact solver}
+The equivalence removes any need to search over cactus topologies. The supplied
+solver accepts the original cyclic orders, with $\rho$ allowed anywhere in
+each four-entry list, and outputs an explicit single-cycle graph, retained
+input indices, and an exact rational score.
+
+For a prefix set $S\subseteq U$ and $v\notin S$, define
+\[
+ g(v,S)=\sum_{(a,v,c)\in F} w(a,v,c)
+       \mathbf1\{\text{exactly one of }a,c\text{ lies in }S\}.
+\]
+When $v$ is appended, a constraint having middle $v$ is satisfied exactly
+when one endpoint precedes it and the other follows it. Every constraint is
+therefore scored exactly once, when its middle is appended. With $D(\varnothing)=0$,
+\[
+ D(S\cup\{v\})\gets\max\{D(S\cup\{v\}),D(S)+g(v,S)\}
+\]
+gives the optimum. Induction on prefix length proves the recurrence: the
+last entry of a prefix determines its predecessor, and all gains depend only
+on that predecessor set. Backtracking gives a maximizing order.
+
+Grouping constraints by their middle gives $O((n+m)2^n)$ arithmetic operations
+and $O(2^n+n+m)$ memory for $n=|U|$ and $m=|F|$. Exact rational arithmetic
+adds the usual polynomial bit cost. This is the standard subset dynamic
+programming method for ordering constraints, specialized here using the
+normal form; we do not claim the general dynamic programming technique is
+new. A separate prefix branch-and-bound implementation is included as an
+independent verification route. The dynamic program's execution refinement
+is a paper proof and Python check, not a Lean theorem.
+
+\section{A closed incompatible system}\label{sec:fano}
+Use $U=\mathbb Z/7\mathbb Z$ and a distinct anchor $\rho$. For each $i\in U$
+include
+\[
+ q_i=(\rho,i+1,i,i+3),\qquad\text{indices modulo }7.
+\]
+The seven non-anchor supports are the lines of a Fano plane. Written as
+Betweenness constraints, the input is:
+\begin{center}
+\begin{tabular}{ccc|ccc|ccc}
+\toprule
+left & middle & right & left & middle & right & left & middle & right\\
+\midrule
+1&0&3 & 2&1&4 & 3&2&5\\
+4&3&6 & 5&4&0 & 6&5&1\\
+0&6&2 & && & &&\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem}[Failure of missing-data closure]\label{thm:closed}
+The seven quarnets have distinct supports, and any two supports intersect in
+exactly two taxa. Their family is closed under CL1, CL2 and CL3 of
+\cite{HMSW18}, but no binary level-1 network displays all seven.
+\end{theorem}
+\begin{proof}
+Each pair of distinct Fano triples intersects in one element, so adjoining
+$\rho$ gives intersections of size two. This finite incidence fact is checked
+directly in the Lean proof and in the independent tests. CL1 and CL2 each
+require a qnet with a nontrivial cut edge as a premise, absent here. CL3 has
+premises $(a,b,c,d)$ and $(e,a,c,d)$ on five distinct taxa, whose supports
+intersect in the three taxa $a,c,d$. Hence CL3 cannot apply either. The family
+is already closed. It is thin; consistency of overlapping three-taxon
+restrictions is vacuous because no two inputs share three taxa.
+
+Every $i\in U$ is the middle of its designated constraint. In any linear
+order, its first element cannot lie strictly between two other elements.
+Thus no order satisfies all seven. Theorem~\ref{thm:normal} rules out every
+binary level-1 network, including networks with multiple cycles.
+\end{proof}
+
+\begin{theorem}[Exact compatible-subset size]\label{thm:five}
+The maximum number of these seven constraints simultaneously displayed by a
+binary level-1 network is five. The order
+\[
+ (0,4,1,3,2,5,6)
+\]
+attains five, and therefore gives an explicit maximizing eight-cycle with the
+anchor placed first.
+\end{theorem}
+\begin{proof}
+The first and last elements of any seven-element order are distinct. Each
+fails its own designated-middle constraint, so at most five constraints hold.
+The displayed order satisfies precisely the constraints with middles
+$1,2,3,4,5$. Theorem~\ref{thm:weighted} transfers the exact optimum to networks.
+The Lean upper-bound proof uses the two extremes and a finite-set cardinality
+bound, not an enumeration of all permutations. The witness is checked by
+finite reduction.
+\end{proof}
+
+The example exposes a concrete limitation of extending the complete-data
+closure characterization: even thin, consistent, already-closed missing-data
+systems may be incompatible. It does not contradict the minimally dense
+hypothesis of \cite{HMSW18}. With only seven observed supports out of
+$\binom84=70$, the issue is missing data, without conflicting observations on
+an individual support.
+
+\section{Formal scope and independent checks}
+The Lean library uses actual recursive leaf, fork, and ordered-cycle
+constructors, with minimum cycle arity, a repetition-free frontier, and exact
+leaf-set equality. Its display relation follows the structural restriction
+cases established in the graph dictionary. The frontier theorem is proved
+from those constructors; preservation is not assumed as a hypothesis.
+The full qnet closure definition includes the literal CL1--CL3 rules and all
+triangle-flag choices. It proves that, on cycle-only input, full rule closure
+is equivalent to CL3 closure.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.59\linewidth}}
+\toprule
+Result & Lean declarations or explicit boundary\\
+\midrule
+Theorem~\ref{thm:normal} & \texttt{displayed\_implies\_between},
+\texttt{singleCycle\_displays\_iff}, \texttt{single\_cycle\_normal\_form}\\
+Feasibility equivalence & \texttt{compatibility\_iff\_betweenness}\\
+Theorem~\ref{thm:weighted} & \texttt{networkScore\_le\_frontier},
+\texttt{singleCycle\_score}, \texttt{weighted\_threshold\_equivalence}\\
+Theorem~\ref{thm:closed} & \texttt{fano\_support\_injective},
+\texttt{fano\_support\_intersection}, \texttt{fano\_size},
+\texttt{fano\_all\_rules\_closed}, \texttt{fano\_no\_network}\\
+Theorem~\ref{thm:five} & \texttt{fano\_at\_most\_five},
+\texttt{fano\_witness\_five}, \texttt{fano\_exact\_maximum}, \texttt{fano\_network\_exact\_maximum}\\
+Raw graph dictionary & Paper proof; independently tested on literal graph restrictions\\
+NP-completeness & Paper reduction plus Opatrny's cited hardness theorem\\
+Subset dynamic program & Paper recurrence proof; Python implementation and independent exhaustive checks\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All mathematical statements in the numbered results are represented at the
+recursive-cactus/list level. The graph dictionary is the stated external
+interpretation boundary. No NP-completeness premise, abstract frontier
+oracle, assumed normal-form lemma, or external axiom is inserted into Lean.
+The Palomar Challenge reproduces shared definitions independently; Solution
+provides matching proof headers. Compilation, kernel verification, Comparator,
+and NanoDa have deliberately not been run. The code is a source-reviewed
+draft, not an accepted formal verification.
+
+Independent checks build 240 raw binary cactus graphs and compare 15,120
+induced quarnets with the recursive predicate. They enumerate all 5,040 orders
+of the Fano instance, with 35,280 raw graph restrictions; the maximum is five,
+attained by 154 orders. All 6,720 ordered five-tuples of eight labels fail to
+activate CL3. The exact solver is compared with exhaustive enumeration and an
+independent branch-and-bound solver on 100 weighted instances. These checks
+support the model correspondence and implementation; the uniform arguments
+above are the mathematical proofs.
+
+\begin{thebibliography}{9}
+\bibitem{HMSW18} K. T. Huber, V. Moulton, C. Semple and T. Wu.
+Quarnet inference rules for level-1 networks.
+\emph{Bulletin of Mathematical Biology} 80 (2018), 2137--2153.
+\href{https://doi.org/10.1007/s11538-018-0450-2}{doi:10.1007/s11538-018-0450-2}.
+\bibitem{Opatrny79} J. Opatrny.
+Total ordering problem. \emph{SIAM Journal on Computing} 8 (1979), 111--114.
+\href{https://doi.org/10.1137/0208008}{doi:10.1137/0208008}.
+\end{thebibliography}
+\end{document}
