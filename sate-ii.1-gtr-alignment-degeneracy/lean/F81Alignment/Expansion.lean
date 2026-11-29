@@ -50,7 +50,7 @@ theorem expansion_symbols (c : τ → Option σ) (t : Tree τ) :
       apply Mix.all_bind
       apply Mix.all_mono ir
       intro v hv
-      simpa [Mix.All, Requirement.symbols_join, hu, hv, seen, Tree.leaves] using rfl
+      simp [Mix.All, Requirement.symbols_join, hu, hv, seen, Tree.leaves]
   | edge p t ih =>
       refine ⟨ih, Mix.all_bind ?_⟩
       apply Mix.all_mono ih
@@ -61,7 +61,7 @@ theorem expansion_conditional (π : Stationary σ) (c : τ → Option σ) (t : T
     (expansion c t).mean (fun u => u.eval π a) = conditional π c t a := by
   induction t generalizing a with
   | leaf i => cases h : c i <;> simp [expansion, Mix.mean, conditional,
-      Requirement.eval, Requirement.closedProb, singletonObservation, matches, h, eq_comm]
+      Requirement.eval, Requirement.closedProb, singletonObservation, matchingWeight, h, eq_comm]
   | fork l r il ir =>
       simp only [expansion, Mix.mean_bind, Mix.mean, Requirement.eval_join]
       simp only [Mix.mean_mul_left, Mix.mean_mul_right, il, ir, conditional]

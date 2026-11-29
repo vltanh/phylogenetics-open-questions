@@ -1,4 +1,4 @@
-# Metric compatibility strengthens alignment projection bounds
+# Metric and hypermetric compatibility strengthen alignment projection bounds
 
 **Question:** `kobayashi1998.2` (Kobayashi and Imai, 1998): develop stronger and more efficient estimators for exact multiple sequence alignment.
 
@@ -6,18 +6,23 @@ The sum-of-pairs costs induced by one common alignment obey triangle inequalitie
 
 The concrete result uses five strings, **AB, ABA, B, BAB, BAA**, with unit mismatch and unit linear gap cost. All exact pair and triple optima give a projection-only bound of **17**. One additional triangle inequality raises the bound to **18**, the true optimum. This improvement survives integer rounding.
 
+A second instance, **AB, BB, BA, B, A**, separates the full hypermetric family from every triangle inequality: all exact pair/triple costs plus triangles give **13**, whereas hypermetric constraints give exactly **40/3**, rounding to the attained optimum **14**. A seven-column cut decomposition certifies the rational point against every integer hypermetric inequality, not merely the one pentagonal inequality needed by the lower bound.
+
 The general results allow arbitrary finite numbers of sequences, arbitrary lengths, any finite pattern family, and rational metric column costs. They prove:
 
 - Actual alignment pair costs obey the metric inequalities.
 - Finite rational dual certificates give valid lower bounds; an external LP solver is not trusted.
 - A fixed certificate, and any finite pointwise maximum of fixed certificates, preserves one-step consistency when its input bounds are consistent.
 - Every pair and triple optimum in the strict example is certified by Bellman tables and an attaining alignment.
+- Under unit mismatch/gap scores on any finite alphabet, actual pair vectors satisfy every integer hypermetric inequality; a second exact instance proves the stronger relaxation can matter.
 
 ## Status and scope
 
 This is a theoretical strengthening within the original authors' estimator program. The broad research direction remains **partial**. No general speedup or improved biological alignment accuracy is claimed. Affine gaps and nonmetric scoring matrices are outside the metric-column theorem.
 
 Higher-dimensional projection bounds themselves are established work: Kobayashi–Imai (1998) already use them, and Skjelnes–Gnad–Seipp (ECAI 2024) already optimize weights for arbitrary pattern collections. This package attributes those results and compares against that stronger baseline. Its mathematical contribution is the extra compatibility information and the strict instance; historical priority beyond the sources reviewed has not been independently established.
+
+Hypermetric inequalities for cut metrics are also classical. The manuscript attributes them to the existing polyhedral literature and provides a direct proof from alignment columns. **Compiler and independent comparator verification remain pending** until the checks in `VALIDATION.md` have passed.
 
 The general lemmas use actual lists of alignment columns. The concrete optimum theorem defines alignments by the standard monotone lattice paths that consume the input strings. It quantifies over every finite valid path, including any number of idle all-gap moves. A separate formal equivalence with the `Aligns` column predicate is not asserted.
 
@@ -29,6 +34,8 @@ The general lemmas use actual lists of alignment columns. The concrete optimum t
 - `lean/MetricProjection/Grid.lean`: finite-state Bellman certificates and projection of paths.
 - `lean/MetricProjection/WitnessData.lean`: finite tables and attaining paths.
 - `lean/MetricProjection/Witness.lean`: kernel checks and the exact 17-versus-18 theorem.
+- `lean/MetricProjection/Hypermetric.lean`: the full integer hypermetric family for unit-score alignment columns.
+- `lean/MetricProjection/HypermetricData.lean`, `HypermetricWitness.lean`: the 13-versus-40/3-versus-14 example and cut certificate.
 - `lean/palomar/MetricProjection/`: Challenge, Solution, comparator configuration and registry metadata.
 - `checks/reproduce.py`: independent exact reproduction using Python's standard library.
 
@@ -53,6 +60,7 @@ Lean and Mathlib are pinned to `v4.37.0-rc1`. The only admitted statements belon
 - Carrillo and Lipman, *The Multiple Sequence Alignment Problem in Biology* (1988). [DOI](https://doi.org/10.1137/0148063)
 - Colbourn and Kumar, *Lower bounds on multiple sequence alignment using exact 3-way alignment* (2007). [DOI](https://doi.org/10.1186/1471-2105-8-140)
 - Skjelnes, Gnad and Seipp, *Cost Partitioning for Multiple Sequence Alignment* (ECAI 2024), especially the post-hoc LP and Theorem 9. [Paper](https://mrlab.ai/papers/skjelnes-et-al-ecai2024.pdf)
+- Deza and Laurent, *The Fibonacci and Parachute Inequalities for ℓ1-Metrics* (1992), p. 55, for the classical hypermetric family. [Paper](https://www.fq.math.ca/Scanned/30-1/deza.pdf)
 
 ## Credits
 

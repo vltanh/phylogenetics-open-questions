@@ -1,6 +1,7 @@
 module
 
 public import MetricProjection.Defs
+public import Mathlib.Data.Fintype.Option
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum

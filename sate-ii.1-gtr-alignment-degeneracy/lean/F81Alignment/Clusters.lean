@@ -1,37 +1,41 @@
 module
 public import F81Alignment.Mixture
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.List
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.List
 public import Mathlib.Tactic.Tauto
 @[expose] public section
 noncomputable section
 namespace F81Alignment
 variable {σ : Type} [Fintype σ] [DecidableEq σ]
 
-def matches (s : Finset σ) (a : σ) : ℝ := if s ⊆ {a} then 1 else 0
-def clusterProb (π : Stationary σ) (s : Finset σ) : ℝ := ∑ a, π.prob a * matches s a
+def matchingWeight (s : Finset σ) (a : σ) : ℝ := if s ⊆ {a} then 1 else 0
+def clusterProb (π : Stationary σ) (s : Finset σ) : ℝ := ∑ a, π.prob a * matchingWeight s a
 
 theorem prob_le_one (π : Stationary σ) (a : σ) : π.prob a ≤ 1 := by
   rw [← π.total]
   exact Finset.single_le_sum (fun b _ => π.nonneg b) (Finset.mem_univ a)
 
-theorem matches_nonneg (s : Finset σ) (a : σ) : 0 ≤ matches s a := by
-  unfold matches; split_ifs <;> norm_num
+theorem matches_nonneg (s : Finset σ) (a : σ) : 0 ≤ matchingWeight s a := by
+  unfold matchingWeight; split_ifs <;> norm_num
 
 theorem matches_union (s t : Finset σ) (a : σ) :
-    matches (s ∪ t) a = matches s a * matches t a := by
-  simp only [matches, Finset.union_subset_iff]
+    matchingWeight (s ∪ t) a = matchingWeight s a * matchingWeight t a := by
+  simp only [matchingWeight, Finset.union_subset_iff]
   split_ifs <;> simp_all
 
 theorem clusterProb_nonneg (π : Stationary σ) (s : Finset σ) : 0 ≤ clusterProb π s :=
   Finset.sum_nonneg (fun a _ => mul_nonneg (π.nonneg a) (matches_nonneg s a))
 
 @[simp] theorem clusterProb_empty (π : Stationary σ) : clusterProb π ∅ = 1 := by
-  simp [clusterProb, matches, π.total]
+  simp [clusterProb, matchingWeight, π.total]
 
 @[simp] theorem clusterProb_singleton (π : Stationary σ) (a : σ) :
     clusterProb π {a} = π.prob a := by
-  simp [clusterProb, matches]
+  simp [clusterProb, matchingWeight]
 
 theorem clusterProb_le (π : Stationary σ) (s : Finset σ) :
     clusterProb π s ≤ ∏ a ∈ s, π.prob a := by
@@ -39,9 +43,9 @@ theorem clusterProb_le (π : Stationary σ) (s : Finset σ) :
   · subst s; simp
   by_cases hs : ∃ a, s = {a}
   · obtain ⟨a, rfl⟩ := hs; simp
-  have hm : ∀ a, matches s a = 0 := by
+  have hm : ∀ a, matchingWeight s a = 0 := by
     intro a
-    unfold matches
+    unfold matchingWeight
     rw [if_neg]
     intro h
     have := Finset.eq_singleton_iff_nonempty_unique_mem.mpr
@@ -54,7 +58,7 @@ theorem prod_union_bound (π : Stationary σ) (s t : Finset σ) :
     (∏ a ∈ s, π.prob a) * (∏ a ∈ t, π.prob a) ≤ ∏ a ∈ s ∪ t, π.prob a := by
   rw [← Finset.prod_union_inter]
   exact mul_le_of_le_one_right (Finset.prod_nonneg (fun a _ => π.nonneg a))
-    (Finset.prod_le_one (fun a _ => π.nonneg a) (fun a _ => prob_le_one π a))
+    (Finset.prod_le_one₀ (fun a _ => π.nonneg a) (fun a _ => prob_le_one π a))
 
 structure Requirement (σ : Type) where
   root : Finset σ
@@ -67,7 +71,7 @@ def symbols (r : Requirement σ) : Finset σ := r.root ∪ r.closed.foldr (· �
 def closedProb (π : Stationary σ) (r : Requirement σ) : ℝ :=
   (r.closed.map (clusterProb π)).prod
 def eval (π : Stationary σ) (r : Requirement σ) (a : σ) : ℝ :=
-  matches r.root a * r.closedProb π
+  matchingWeight r.root a * r.closedProb π
 def marginal (π : Stationary σ) (r : Requirement σ) : ℝ :=
   clusterProb π r.root * r.closedProb π
 
@@ -81,7 +85,7 @@ theorem eval_join (π : Stationary σ) (r s : Requirement σ) (a : σ) :
 
 theorem eval_cut (π : Stationary σ) (r : Requirement σ) (a : σ) :
     r.cut.eval π a = r.marginal π := by
-  simp [eval, cut, matches, closedProb, marginal]
+  simp [eval, cut, matchingWeight, closedProb, marginal]
 
 theorem symbols_join (r s : Requirement σ) :
     (r.join s).symbols = r.symbols ∪ s.symbols := by

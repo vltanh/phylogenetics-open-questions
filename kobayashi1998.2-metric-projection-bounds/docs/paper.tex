@@ -15,7 +15,7 @@
 Projection-based search for an optimal multiple sequence alignment combines costs of smaller alignment problems. The usual cost-partitioning linear program prevents the same pairwise contribution from being charged too often, but does not require its relaxed pair-cost vector to satisfy compatibility constraints obeyed by every alignment. We add metric inequalities when the scoring function on letters and the gap symbol is a metric. Under unit mismatch and linear gap scores, we also prove the full integer hypermetric family directly from alignment columns. The resulting bounds admit finite rational certificates and preserve consistency for search through any fixed finite family of certificates. Two five-sequence examples separate the bounds after integer rounding: triangles raise the usual projection bound from~17 to the attained optimum~18; a pentagonal hypermetric inequality raises a metric bound of~13 to~$40/3$, which rounds to the attained optimum~14. All pair and triple projection values are exact. The formal development covers arbitrary finite pattern families and contains the finite certificates for both examples. This is a refinement of an established estimator family, with no running-time or biological-accuracy claim.
 \end{abstract}
 
-\paragraph{Verification status.} This research draft contains proposed Lean proofs and exact finite certificates. Compilation and independent comparator checks are pending; the accompanying \texttt{VALIDATION.md} records the checks actually completed.
+\paragraph{Verification status.} This research draft contains proposed Lean proofs and exact finite certificates. Compilation and independent comparison remain pending. The file \texttt{VALIDATION.md} records completed checks.
 
 \section{The question and its context}
 Kobayashi and Imai asked for more efficient estimators and bounding techniques for exact multiple sequence alignment, observing that their strongest higher-dimensional estimator requires too many subsidiary searches \cite{kobayashi}. This is question \texttt{kobayashi1998.2} in the accompanying catalogue. We address the strength of the bound obtainable from a fixed collection of already computed projection costs. The comparison therefore holds the expensive alignment subproblems fixed.
@@ -201,12 +201,16 @@ Optimum &4&3&4&4&4&4&3&4&4&4\\\bottomrule
 \end{tabular}
 \end{center}
 
+Let $B_{\mathrm{hyp}}$ be the relaxation containing all projection and metric constraints together with every integer hypermetric inequality from Theorem~\ref{thm:hypermetric}.
+
 \begin{theorem}[Improvement beyond every triangle]\label{thm:hyper-strict}
 For this instance and all pair and triple projections,
 \[
- B_{\mathrm{proj}}=B_{\mathrm{met}}=13<14=\OPT.
+ B_{\mathrm{proj}}=B_{\mathrm{met}}=13,
+ \qquad B_{\mathrm{hyp}}=\frac{40}{3},
+ \qquad \lceil B_{\mathrm{hyp}}\rceil=\OPT=14.
 \]
-The hypermetric inequality for $b=(-1,1,-1,1,1)$, together with the listed projection bounds, certifies $40\le3\SP(A)$ for every valid lattice alignment. Since its score is an integer, this gives the sharp lower bound~14.
+The single weight vector $b=(-1,1,-1,1,1)$ suffices for the rational lower bound.
 \end{theorem}
 \begin{proof}
 The vector
@@ -221,14 +225,27 @@ For the stronger bound, the chosen hypermetric inequality is
  x_{02}+x_{13}+x_{14}+x_{34}
  \le x_{01}+x_{03}+x_{04}+x_{12}+x_{23}+x_{24}.
 \]
-Take twice the pair bounds for $01$ and $12$, four times those for $02$, $13$ and $14$, and twice each of the triple bounds for $034$ and $234$. Their right-hand sides total~40. Adding the nonnegative difference between the right and left sides of the displayed hypermetric inequality makes every pair coefficient exactly three. Thus $3\SP(A)\ge40$. Each column cost is a nonnegative integer, hence $\SP(A)\ge14$. The rows
+Take twice the pair bounds for $01$ and $12$, four times those for $02$, $13$ and $14$, and twice each of the triple bounds for $034$ and $234$. Their right-hand sides total~40. Adding the nonnegative difference between the right and left sides of the displayed hypermetric inequality makes every pair coefficient exactly three. Thus every feasible hypermetric vector has total at least~$40/3$.
+
+The rational vector
+\[
+ x^*=(1,2,4/3,1,1,1,2,4/3,1,5/3)
+\]
+satisfies every listed projection and metric constraint and has total~$40/3$. To certify the infinite hypermetric family, let $d^T_{ij}=1$ when exactly one of $i,j$ lies in $T$, and zero otherwise. Direct calculation gives
+\[
+ 3x^*=d^{\{0,1\}}+d^{\{1,2\}}+d^{\{3\}}
+       +2d^{\{0,1,3\}}+2d^{\{1,2,3\}}.
+\]
+Each cut is a unit-score binary column, so Theorem~\ref{thm:hypermetric} proves that the sum satisfies every integer hypermetric inequality. Dividing by three preserves them. The Lean certificate supplies these seven columns and checks their pair vector against~$3x^*$; their role is to certify the relaxation vector, without imposing the input rows on those seven columns. This proves $B_{\mathrm{hyp}}=40/3$.
+
+For an actual alignment each column cost is a nonnegative integer, hence $\SP(A)\ge14$. The rows
 \[
  \begin{array}{c}\texttt{AB}\\\texttt{BB}\\\texttt{BA}\\\texttt{B-}\\\texttt{A-}\end{array}
 \]
 attain cost~14. All projected values and the attaining full path use the same Bellman-certificate checks as the first example, now with coordinate range $\{0,1,2\}$.
 \end{proof}
 
-The theorem certifies the rational lower bound $40/3$ and the exact integer alignment optimum; it does not require an exact characterization of the relaxation containing every hypermetric inequality.
+Thus the full hypermetric relaxation is attained by an explicit rational point, while rounding its value gives the exact alignment optimum on this instance.
 
 \section{Formal scope, limitations and next steps}
 The Lean development is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}. The theorem correspondence is:
@@ -244,7 +261,7 @@ Projection table correctness & \texttt{potential\_bound}, \texttt{pair\_tables\_
 Theorem~\ref{thm:strict} & \texttt{strict\_witness}, \texttt{five\_metric\_certificate}\\
 Theorem~\ref{thm:hypermetric} & \texttt{unit\_pairCost\_hypermetric}\\
 Theorem~\ref{thm:hyper-strict} & \texttt{HyperWitness.strict\_hypermetric\_witness},\\
-& \texttt{HyperWitness.five\_hypermetric\_certificate}\\\bottomrule
+& \texttt{HyperWitness.full\_hypermetric\_relaxation}\\\bottomrule
 \end{tabular}
 \end{center}
 

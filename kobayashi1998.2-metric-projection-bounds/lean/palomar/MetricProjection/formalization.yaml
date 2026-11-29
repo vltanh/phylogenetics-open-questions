@@ -1,13 +1,15 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: "v0.4"
 project:
-  name: "Metric compatibility strengthens projection bounds for exact multiple sequence alignment"
+  name: "Metric and hypermetric compatibility strengthen projection bounds for exact multiple sequence alignment"
   description: >-
     Actual pair costs in a common alignment obey metric inequalities when the
     gap-extended column score is metric. Finite rational certificates exploit
     these constraints, preserve consistency, and strictly improve the ordinary
     projection LP: all pair/triple optima on five short strings give 17 while
-    a triangle constraint yields the attained optimum 18.
+    a triangle constraint yields the attained optimum 18. Unit-score alignment
+    columns obey the full integer hypermetric family. A second instance has
+    metric relaxation value 13, full hypermetric value 40/3, and integer optimum 14.
   authors: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
   responsible_maintainers: ["The-Anh Vu-Le"]
@@ -15,7 +17,7 @@ classification:
   arxiv: ["cs.DS", "q-bio.QM"]
   msc2020: ["68R15", "90C05", "92D20"]
 sources:
-  - title: "Metric compatibility strengthens projection bounds for exact multiple sequence alignment"
+  - title: "Metric and hypermetric compatibility strengthen projection bounds for exact multiple sequence alignment"
     authors: ["The-Anh Vu-Le"]
     type: original-proof
     location: "docs/paper.tex"
@@ -37,13 +39,24 @@ sources:
     relationship: background
     note: "The baseline post-hoc projection LP and arbitrary pattern families are prior work."
     author_endorsement: not-contacted
+  - title: "The Fibonacci and Parachute Inequalities for l1-Metrics"
+    authors: ["Michel Deza", "Monique Laurent"]
+    type: article
+    location: "The Fibonacci Quarterly 30(1) (1992), 54-61"
+    relationship: background
+    note: "Page 55 states the classical integer hypermetric family valid for cut metrics; these polyhedral inequalities are not claimed as new."
+    author_endorsement: not-contacted
 related_formalizations: []
 status:
   scope: >-
     Arbitrary finite column alignments and metric scores; rational certificate
     admissibility; fixed-certificate and finite-maximum consistency; finite
     Bellman-table correctness; all exact pair/triple values in a concrete
-    five-sequence lattice-alignment instance and its strict 17-versus-18 bound.
+    five-sequence lattice-alignment instance and its strict 17-versus-18 bound;
+    all integer hypermetric inequalities for arbitrary finite-alphabet unit-score
+    column alignments; a second exact instance with projection/metric value 13,
+    full hypermetric value 40/3 certified by a seven-cut decomposition, and
+    integral alignment optimum 14.
     No formal column-to-lattice equivalence or running-time improvement is claimed.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -53,7 +66,7 @@ automation:
     - method: agent
       models: ["GPT-6 Astra Pro"]
       framework: "OpenAI Codex"
-      tool_setup: "Parallel research agents, primary-paper review, finite dynamic programs, exact rational certificates, Lean kernel verification."
+      tool_setup: "Parallel research agents, primary-paper review, finite dynamic programs, exact rational certificates, Lean proof development. See VALIDATION.md for verification status."
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
@@ -103,6 +116,34 @@ alignment:
       status: proved
     - source: "Theorem 4: strict separation"
       lean: "MetricProjectionChallenge.strict_witness"
+      module: "MetricProjection.Solution"
+      status: proved
+    - source: "Theorem 5: full integer hypermetric family"
+      lean: "MetricProjectionChallenge.unit_pairCost_hypermetric"
+      module: "MetricProjection.Solution"
+      status: proved
+    - source: "Theorem 6: exact pair values"
+      lean: "MetricProjectionChallenge.HyperWitness.pair_optimal"
+      module: "MetricProjection.Solution"
+      status: proved
+    - source: "Theorem 6: exact triple values"
+      lean: "MetricProjectionChallenge.HyperWitness.triple_optimal"
+      module: "MetricProjection.Solution"
+      status: proved
+    - source: "Theorem 6: rational lower certificate"
+      lean: "MetricProjectionChallenge.HyperWitness.five_hypermetric_certificate"
+      module: "MetricProjection.Solution"
+      status: proved
+    - source: "Theorem 6: integral unit-score costs"
+      lean: "MetricProjectionChallenge.HyperWitness.unit_pathCost_integral"
+      module: "MetricProjection.Solution"
+      status: proved
+    - source: "Theorem 6: metric value and exact alignment optimum"
+      lean: "MetricProjectionChallenge.HyperWitness.strict_hypermetric_witness"
+      module: "MetricProjection.Solution"
+      status: proved
+    - source: "Theorem 6: exact full hypermetric relaxation"
+      lean: "MetricProjectionChallenge.HyperWitness.full_hypermetric_relaxation"
       module: "MetricProjection.Solution"
       status: proved
 acknowledgements: "Lean 4 and Mathlib."

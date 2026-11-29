@@ -84,7 +84,7 @@ theorem trans {x y z : List α} {a b : ℝ}
     (hxy : Script w τ x y a) (hyz : Script w τ y z b) : Script w τ x z (a + b) := by
   induction hxy with
   | refl x => simpa using hyz
-  | cons hstep hscript ih => simpa only [add_assoc] using cons hstep ih
+  | cons hstep hscript ih => simpa only [add_assoc] using cons hstep (ih hyz)
 
 theorem prepend (l : List α) {x y : List α} {c : ℝ} (h : Script w τ x y c) :
     Script w τ (l ++ x) (l ++ y) c := by

@@ -59,12 +59,17 @@ for file,name,args in items:
     solution+=signature+' := by\n  exact MetricProjection.'+name+(' '+args if args else '')+'\n\n'
 challenge+='end MetricProjectionChallenge\n'
 solution+='end MetricProjectionChallenge\n'
-hyper_prefix='\nnamespace MetricProjectionChallenge.HyperWitness\n\nopen scoped BigOperators\n\nopen MetricProjection MetricProjection.HyperWitness\n\n'
+hyper_prefix='\nnamespace MetricProjectionChallenge.HyperWitness\n\nopen scoped BigOperators\n\nopen MetricProjection (Alignment GridAlignment GridState Move zeroState pathCost unitScore PairMetric)\nopen MetricProjection.HyperWitness\n\n'
 challenge+=hyper_prefix
 solution+=hyper_prefix
 for file,name,args in hyper_items:
     full=decl('MetricProjection/'+file+'.lean','theorem',name)
     signature=full.split(':= by',1)[0].rstrip()
+    for local_name in ['witnessSequences','pairPatterns','pairValues','triplePatterns',
+                       'tripleValues','witnessPath','pairVector','ProjectionFeasible',
+                       'metricVector','hyperVector','HypermetricFeasible']:
+        signature=re.sub(r'(?<![\w.])'+local_name+r'\b',
+                         'MetricProjection.HyperWitness.'+local_name, signature)
     challenge+=signature+' := by\n  sorry\n\n'
     solution+=signature+' := by\n  exact MetricProjection.HyperWitness.'+name+(' '+args if args else '')+'\n\n'
 challenge+='end MetricProjectionChallenge.HyperWitness\n'

@@ -101,7 +101,8 @@ theorem potential_bound {n L : ℕ} {α : Type} {δ : Option α → Option α �
   induction hA with
   | nil h => simp only [pathCost]; exact le_of_eq (hφ.1 _ h)
   | cons hlegal hA ih =>
-    exact (hφ.2 _ _ hlegal).trans (add_le_add_left ih _)
+    simp only [pathCost]
+    linarith [hφ.2 _ _ hlegal]
 
 theorem spCost_cons {I α : Type} [Fintype I] [LinearOrder I]
     (δ : Option α → Option α → ℚ) (c : I → Option α) (A : Alignment I α) :

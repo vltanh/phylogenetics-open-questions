@@ -288,24 +288,25 @@ namespace MetricProjectionChallenge.HyperWitness
 
 open scoped BigOperators
 
-open MetricProjection MetricProjection.HyperWitness
+open MetricProjection (Alignment GridAlignment GridState Move zeroState pathCost unitScore PairMetric)
+open MetricProjection.HyperWitness
 
 theorem pair_optimal (p : Fin 10) :
-    (∀ ms, GridAlignment (witnessSequences ∘ pairPatterns p) (zeroState 2 2) ms →
-      pairValues p ≤ pathCost unitScore (witnessSequences ∘ pairPatterns p)
+    (∀ ms, GridAlignment (MetricProjection.HyperWitness.witnessSequences ∘ MetricProjection.HyperWitness.pairPatterns p) (zeroState 2 2) ms →
+      MetricProjection.HyperWitness.pairValues p ≤ pathCost unitScore (MetricProjection.HyperWitness.witnessSequences ∘ MetricProjection.HyperWitness.pairPatterns p)
         (zeroState 2 2) ms) ∧
-    ∃ ms, GridAlignment (witnessSequences ∘ pairPatterns p) (zeroState 2 2) ms ∧
-      pathCost unitScore (witnessSequences ∘ pairPatterns p) (zeroState 2 2) ms =
-        pairValues p := by
+    ∃ ms, GridAlignment (MetricProjection.HyperWitness.witnessSequences ∘ MetricProjection.HyperWitness.pairPatterns p) (zeroState 2 2) ms ∧
+      pathCost unitScore (MetricProjection.HyperWitness.witnessSequences ∘ MetricProjection.HyperWitness.pairPatterns p) (zeroState 2 2) ms =
+        MetricProjection.HyperWitness.pairValues p := by
   sorry
 
 theorem triple_optimal (p : Fin 10) :
-    (∀ ms, GridAlignment (witnessSequences ∘ triplePatterns p) (zeroState 3 2) ms →
-      tripleValues p ≤ pathCost unitScore (witnessSequences ∘ triplePatterns p)
+    (∀ ms, GridAlignment (MetricProjection.HyperWitness.witnessSequences ∘ MetricProjection.HyperWitness.triplePatterns p) (zeroState 3 2) ms →
+      MetricProjection.HyperWitness.tripleValues p ≤ pathCost unitScore (MetricProjection.HyperWitness.witnessSequences ∘ MetricProjection.HyperWitness.triplePatterns p)
         (zeroState 3 2) ms) ∧
-    ∃ ms, GridAlignment (witnessSequences ∘ triplePatterns p) (zeroState 3 2) ms ∧
-      pathCost unitScore (witnessSequences ∘ triplePatterns p) (zeroState 3 2) ms =
-        tripleValues p := by
+    ∃ ms, GridAlignment (MetricProjection.HyperWitness.witnessSequences ∘ MetricProjection.HyperWitness.triplePatterns p) (zeroState 3 2) ms ∧
+      pathCost unitScore (MetricProjection.HyperWitness.witnessSequences ∘ MetricProjection.HyperWitness.triplePatterns p) (zeroState 3 2) ms =
+        MetricProjection.HyperWitness.tripleValues p := by
   sorry
 
 theorem five_hypermetric_certificate (x : Fin 5 → Fin 5 → ℚ)
@@ -325,20 +326,20 @@ theorem unit_pathCost_integral {n L : ℕ} {α : Type} [DecidableEq α]
   sorry
 
 theorem strict_hypermetric_witness :
-    (ProjectionFeasible metricVector ∧ PairMetric (pairVector metricVector) ∧
-      (∑ p, metricVector p) = 13) ∧
-    (∀ v, ProjectionFeasible v → 13 ≤ ∑ p, v p) ∧
-    (∀ ms, GridAlignment witnessSequences (zeroState 5 2) ms →
-      14 ≤ pathCost unitScore witnessSequences (zeroState 5 2) ms) ∧
-    (GridAlignment witnessSequences (zeroState 5 2) witnessPath ∧
-      pathCost unitScore witnessSequences (zeroState 5 2) witnessPath = 14) := by
+    (MetricProjection.HyperWitness.ProjectionFeasible MetricProjection.HyperWitness.metricVector ∧ PairMetric (MetricProjection.HyperWitness.pairVector MetricProjection.HyperWitness.metricVector) ∧
+      (∑ p, MetricProjection.HyperWitness.metricVector p) = 13) ∧
+    (∀ v, MetricProjection.HyperWitness.ProjectionFeasible v → 13 ≤ ∑ p, v p) ∧
+    (∀ ms, GridAlignment MetricProjection.HyperWitness.witnessSequences (zeroState 5 2) ms →
+      14 ≤ pathCost unitScore MetricProjection.HyperWitness.witnessSequences (zeroState 5 2) ms) ∧
+    (GridAlignment MetricProjection.HyperWitness.witnessSequences (zeroState 5 2) MetricProjection.HyperWitness.witnessPath ∧
+      pathCost unitScore MetricProjection.HyperWitness.witnessSequences (zeroState 5 2) MetricProjection.HyperWitness.witnessPath = 14) := by
   sorry
 
 theorem full_hypermetric_relaxation :
-    (ProjectionFeasible hyperVector ∧ PairMetric (pairVector hyperVector) ∧
-      HypermetricFeasible hyperVector ∧ (∑ p, hyperVector p) = 40/3) ∧
-    (∀ v, ProjectionFeasible v → PairMetric (pairVector v) →
-      HypermetricFeasible v → 40/3 ≤ ∑ p, v p) := by
+    (MetricProjection.HyperWitness.ProjectionFeasible MetricProjection.HyperWitness.hyperVector ∧ PairMetric (MetricProjection.HyperWitness.pairVector MetricProjection.HyperWitness.hyperVector) ∧
+      MetricProjection.HyperWitness.HypermetricFeasible MetricProjection.HyperWitness.hyperVector ∧ (∑ p, MetricProjection.HyperWitness.hyperVector p) = 40/3) ∧
+    (∀ v, MetricProjection.HyperWitness.ProjectionFeasible v → PairMetric (MetricProjection.HyperWitness.pairVector v) →
+      MetricProjection.HyperWitness.HypermetricFeasible v → 40/3 ≤ ∑ p, v p) := by
   sorry
 
 end MetricProjectionChallenge.HyperWitness

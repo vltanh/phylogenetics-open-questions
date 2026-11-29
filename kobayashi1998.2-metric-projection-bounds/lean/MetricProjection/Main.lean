@@ -102,6 +102,7 @@ theorem maximum_consistent [DecidableEq K] (C : Finset K) (hne : C.Nonempty)
     C.sup' hne H₀ ≤ cost + C.sup' hne H₁ := by
   apply Finset.sup'_le
   intro k hk
-  exact (h k hk).trans (add_le_add_left (Finset.le_sup' H₁ hk) cost)
+  have hmax : H₁ k ≤ C.sup' hne H₁ := Finset.le_sup' H₁ hk
+  linarith [h k hk]
 
 end MetricProjection

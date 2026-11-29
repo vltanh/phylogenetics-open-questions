@@ -38,10 +38,10 @@ theorem site_allgap (π : Stationary σ) (t : Tree τ) :
   simp [siteLikelihood, conditional_allgap, π.total]
 
 theorem zero_conditional (π : Stationary σ) (c : τ → Option σ) (t : Tree τ) (a : σ) :
-    conditional π c t.zero a = matches (seen c t) a := by
+    conditional π c t.zero a = matchingWeight (seen c t) a := by
   induction t with
   | leaf i => cases h : c i <;>
-      simp [Tree.zero, conditional, seen_leaf, singletonObservation, matches, h, eq_comm]
+      simp [Tree.zero, conditional, seen_leaf, singletonObservation, matchingWeight, h, eq_comm]
   | fork l r il ir => simp [Tree.zero, conditional, il, ir, matches_union]
   | edge p t ih => simpa [Tree.zero, conditional] using ih
 
