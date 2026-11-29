@@ -44,6 +44,12 @@ jobs:
       - name: Build the library and submission modules
         working-directory: ${{ matrix.directory }}/lean
         run: lake build
+      - name: Install the comparator sandbox
+        run: |
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y bubblewrap
+          fi
       - name: Check the statements and axioms
         working-directory: ${{ matrix.directory }}/lean
         run: |
@@ -55,7 +61,7 @@ jobs:
           configs=(palomar/*/comparator.json)
           test "${#configs[@]}" -eq 1
           test -f "${configs[0]}"
-          lake comparator --config="${configs[0]}"
+          lake env lake comparator --config="${configs[0]}"
       - name: Run independent finite checks
         working-directory: ${{ matrix.directory }}
         run: python3 checks/verify.py

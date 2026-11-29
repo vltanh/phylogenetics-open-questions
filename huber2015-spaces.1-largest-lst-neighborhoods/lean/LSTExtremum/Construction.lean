@@ -1,6 +1,7 @@
 module
 
 public import LSTExtremum.Extremum
+public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Tactic.FinCases
 
 @[expose] public section
@@ -47,8 +48,21 @@ theorem grow_stats (C : Cactus) :
       excess, rootGall, links]
   | fork a b ha hb =>
     obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := ha
-    simp only [grow, leaves, trees, cycles, triangles, squares, excess, rootGall, links]
-    omega
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, rfl, ?_⟩
+    · change leaves (grow a) + leaves b = leaves a + leaves b + 7
+      omega
+    · change trees (grow a) + trees b + 1 = trees a + trees b + 1 + 1
+      omega
+    · change cycles (grow a) + cycles b = cycles a + cycles b + 2
+      omega
+    · change triangles (grow a) + triangles b = triangles a + triangles b
+      omega
+    · change squares (grow a) + squares b = squares a + squares b
+      omega
+    · change excess (grow a) + excess b = excess a + excess b
+      omega
+    · change links (grow a) + links b = links a + links b
+      omega
   | gall k c ih =>
     obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := ih 0
     have s1 := sum_update_add c leaves (grow (c 0)) 7 h1
