@@ -83,6 +83,11 @@ jobs:
           tar --exclude='./.lake' -cf - . | tar -xf - -C "${comparator_dir}"
           cd "${comparator_dir}"
           export PATH="$(dirname "$(elan which lean)"):${PATH}"
+          # Reuse only official pinned dependencies; rebuild project proofs freshly.
+          if python3 -c 'import json, sys; sys.exit(not any(p["name"] == "mathlib" for p in json.load(open("lake-manifest.json"))["packages"]))'; then
+            lake exe cache get
+            rm -rf .lake/build
+          fi
           lake comparator --config="${{ matrix.comparator_config }}" --json
 
   papers:
