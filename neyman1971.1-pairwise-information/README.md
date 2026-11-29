@@ -2,7 +2,9 @@
 
 **Question:** `neyman1971.1` (1971): how much information is lost by replacing five three-species comparison-outcome counts by three pairwise differences, and which substitution mechanisms make that reduction sufficient?
 
-**Status:** draft; verification in progress. The project is not yet represented as kernel-verified. The formal statements concern the five-category count experiment, with explicit symmetric-substitution applications.
+**Status:** machine-verified draft, recorded as partial progress on the original question. The formal statements concern the five-category count experiment, with explicit symmetric-substitution applications. Exceptional fixed-length families with arbitrary zero supports remain beyond the stated converse.
+
+[CI run 46273332465](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46273332465/job/141378923600) passed at commit `9a3a573e7bd769a9fd422ef854cc2a7b86efaed1`: Lean build, both axiom audits, strict comparison of all 11 Palomar statements and their definitions, independent NanoDa and Lean kernel checks, and the exact-arithmetic regression checks. The full audit checked 276 declarations, including the proved Solution; all use only `propext`, `Classical.choice`, and `Quot.sound`. Scientific novelty and manuscript fidelity have not received external human review.
 
 ## Results
 
@@ -45,7 +47,7 @@ pdflatex -interaction=nonstopmode -halt-on-error -output-directory=docs docs/pap
 pdflatex -interaction=nonstopmode -halt-on-error -output-directory=docs docs/paper.tex
 ```
 
-The pinned toolchain is Lean 4.37.0-rc1 with the matching Mathlib release. The solution library contains no intentional proof placeholders. The separate Palomar Challenge contains intentional theorem holes; Solution supplies the same statements with proofs. `Audit.lean` checks every library declaration and rejects axioms beyond Lean's standard `propext`, `Classical.choice`, and `Quot.sound`.
+The pinned toolchain is Lean 4.37.0-rc1 with the matching Mathlib release. `python lean/scripts/prepare_submission.py` regenerates the independent Challenge and proved Solution from the canonical definitions and theorem signatures. The solution library contains no intentional proof placeholders. The separate Palomar Challenge contains intentional theorem holes; Solution supplies the same statements with proofs. `Audit.lean` checks every library declaration and rejects axioms beyond Lean's standard `propext`, `Classical.choice`, and `Quot.sound`.
 
 The independent script uses exact rational arithmetic. It checks all 53,130 count vectors through length 20, actual rooted-state pruning for 2–8 states, normalized conditional distributions, and finite-sample information identities. These finite checks do not replace the arbitrary-length Lean proofs.
 

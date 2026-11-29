@@ -57,11 +57,11 @@ cd ..
 python checks/verify.py
 ```
 
-[CI run 46270610394](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270610394/job/141370448388)
-verified the complete project at commit `eca4c6a`: the Lean build, production and submission
+[CI run 46273332465](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46273332465/job/141378923458)
+verified the complete project, including arbitrary probability laws, at commit `9a3a573`: the Lean build, production and submission
 axiom audits, Palomar statement comparison, NanoDa kernel check, and Lean default kernel
-check all passed. The general probability-law extension is undergoing the same CI checks.
-The audited finite-mixture results depend only on `propext`, `Classical.choice`, and
+check all passed. All seven Palomar obligations passed strict comparison.
+The audited results depend only on `propext`, `Classical.choice`, and
 `Quot.sound`. The comparator command requires `bubblewrap`, installed by the CI workflow.
 
 The exact checker passes 108 rational cases, including the transition-free boundary,
