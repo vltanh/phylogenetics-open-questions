@@ -2,6 +2,7 @@ module
 
 public import HybridIndegree.Defs
 public import Mathlib.Order.Fin.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 

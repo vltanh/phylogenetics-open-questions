@@ -1,6 +1,7 @@
 module
 
 public import HybridIndegree.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 
 @[expose] public section
 
@@ -15,11 +16,16 @@ namespace Covariance
 
 variable (C : Covariance N A w K)
 
+include C
+
 /-- Conditioning at a vertex is valid whenever that vertex cannot be an
 ancestor of the other argument, irrespective of their topological order. -/
 lemma parent_average {u v : Vertex n} (hnot : ¬N.Ancestor v u) :
     K u v = ∑ p ∈ N.parents v, A.probability v p * K u p := by
-  revert v
+  suffices h : ∀ u v : Vertex n, ¬N.Ancestor v u →
+      K u v = ∑ p ∈ N.parents v, A.probability v p * K u p by
+    exact h u v hnot
+  intro u
   refine (measure (fun u : Vertex n => u.val)).wf.induction
     (C := fun u => ∀ v, ¬N.Ancestor v u →
       K u v = ∑ p ∈ N.parents v, A.probability v p * K u p) u ?_
@@ -65,7 +71,7 @@ lemma parent_average {u v : Vertex n} (hnot : ¬N.Ancestor v u) :
 lemma normal_parent_average {u v p : Vertex n}
     (hp : N.parents v = {p}) (hnot : ¬N.Ancestor v u) : K u v = K u p := by
   rw [C.parent_average hnot]
-  simp [hp, A.singleton hp]
+  simp [hp, ParentLaw.singleton N A hp]
 
 lemma normal_path_self {a x : Vertex n} (hx : N.NormalPath a x) : K a x = K a a := by
   induction hx with
@@ -74,7 +80,7 @@ lemma normal_path_self {a x : Vertex n} (hx : N.NormalPath a x) : K a x = K a a 
     have hab' := N.ancestor_le (N.normalPath_ancestor hab)
     have hbc' : b < c := N.earlier c b (by simp [hbc])
     rw [C.earlier a c (lt_of_le_of_lt hab' hbc')]
-    simpa [hbc, A.singleton hbc] using ih
+    simpa [hbc, ParentLaw.singleton N A hbc] using ih
 
 lemma normal_path_other {a x z : Vertex n} (hx : N.NormalPath a x)
     (hnot : ¬N.Ancestor a z) : K z x = K z a := by
@@ -119,7 +125,7 @@ lemma root_zero (hw : w 0 = 0) (v : Vertex n) : K 0 v = 0 := by
   · subst v
     simpa [hw, N.rootParents] using C.diagonal 0
   · have h0v : (0 : Vertex n) < v := by
-      have hv' : v.val ≠ 0 := by simpa [Fin.ext_iff] using hv
+      have hv' : v.val ≠ 0 := fun h => hv (Fin.ext h)
       change 0 < v.val
       omega
     rw [C.earlier 0 v h0v]
@@ -139,7 +145,7 @@ lemma covariance_from_distance (hw : w 0 = 0) (u v : Vertex n) :
 lemma normal_weight {p v : Vertex n} (hp : N.parents v = {p}) :
     w v = K v v - K p p := by
   have hdiag := C.diagonal v
-  simp only [hp, Finset.sum_singleton, A.singleton hp, one_mul] at hdiag
+  simp only [hp, Finset.sum_singleton, ParentLaw.singleton N A hp, one_mul] at hdiag
   linarith
 
 end Covariance

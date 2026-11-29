@@ -24,12 +24,19 @@ noncomputable def kernel (N : Network n) (A : ParentLaw N)
     ∑ p : N.parents i, A.probability i p * kernel N A w p j
 termination_by max i.val j.val
 decreasing_by
-  all_goals
-    have hp := N.earlier _ _ p.property
-    simp only [Fin.lt_def] at hp
-    try simp only [Fin.lt_def] at hlt
-    simp only [Fin.val_mk] at *
-    omega
+  · have hp : p.val.val < i.val := N.earlier _ _ p.property
+    change max p.val.val p.val.val < max i.val j.val
+    simpa only [max_self] using lt_of_lt_of_le hp (le_max_left i.val j.val)
+  · have hp : p.val.val < j.val := N.earlier _ _ p.property
+    have hi : i.val < j.val := hlt
+    change max i.val p.val.val < max i.val j.val
+    exact lt_of_lt_of_le (max_lt hi hp) (le_max_right i.val j.val)
+  · have hp : p.val.val < i.val := N.earlier _ _ p.property
+    have hneq : i.val ≠ j.val := fun h => hij (Fin.ext h)
+    have hji : j.val < i.val := by
+      exact lt_of_le_of_ne (Nat.le_of_not_gt hlt) (Ne.symm hneq)
+    change max p.val.val j.val < max i.val j.val
+    exact lt_of_lt_of_le (max_lt hp hji) (le_max_left i.val j.val)
 
 lemma kernel_symmetric (N : Network n) (A : ParentLaw N) (w : Vertex n → ℝ)
     (i j : Vertex n) : kernel N A w i j = kernel N A w j i := by
@@ -43,7 +50,7 @@ lemma kernel_symmetric (N : Network n) (A : ParentLaw N) (w : Vertex n → ℝ)
     · have hji : ¬j < i := not_lt_of_ge (le_of_lt hlt)
       conv_lhs => rw [kernel]
       conv_rhs => rw [kernel]
-      simp only [dif_neg hij, dif_neg hij.symm, dif_pos hlt, dif_neg hji]
+      simp only [dif_neg hij, dif_neg (Ne.symm hij), dif_pos hlt, dif_neg hji]
       apply Finset.sum_congr rfl
       intro p hp
       congr 1
@@ -52,10 +59,10 @@ lemma kernel_symmetric (N : Network n) (A : ParentLaw N) (w : Vertex n → ℝ)
       change max i.val p.val.val < max i.val j.val
       simp only [Fin.lt_def] at hlt hparent
       omega
-    · have hji : j < i := lt_of_le_of_ne (le_of_not_gt hlt) hij.symm
+    · have hji : j < i := lt_of_le_of_ne (le_of_not_gt hlt) (Ne.symm hij)
       conv_lhs => rw [kernel]
       conv_rhs => rw [kernel]
-      simp only [dif_neg hij, dif_neg hij.symm, dif_neg hlt, dif_pos hji]
+      simp only [dif_neg hij, dif_neg (Ne.symm hij), dif_neg hlt, dif_pos hji]
       apply Finset.sum_congr rfl
       intro p hp
       congr 1
@@ -69,13 +76,18 @@ lemma kernel_diagonal (N : Network n) (A : ParentLaw N) (w : Vertex n → ℝ)
     (v : Vertex n) : kernel N A w v v =
       w v + ∑ p ∈ N.parents v, A.probability v p * kernel N A w p p := by
   conv_lhs => rw [kernel]
-  simp only [dif_pos rfl, Finset.sum_coe_sort]
+  rw [dif_pos (rfl : v = v)]
+  congr 1
+  exact Finset.sum_coe_sort (N.parents v)
+    (fun p => A.probability v p * kernel N A w p p)
 
 lemma kernel_earlier (N : Network n) (A : ParentLaw N) (w : Vertex n → ℝ)
     {u v : Vertex n} (huv : u < v) : kernel N A w u v =
       ∑ p ∈ N.parents v, A.probability v p * kernel N A w u p := by
   conv_lhs => rw [kernel]
-  simp only [dif_neg (ne_of_lt huv), dif_pos huv, Finset.sum_coe_sort]
+  rw [dif_neg (ne_of_lt huv), dif_pos huv]
+  exact Finset.sum_coe_sort (N.parents v)
+    (fun p => A.probability v p * kernel N A w u p)
 
 lemma kernel_covariance (N : Network n) (A : ParentLaw N) (w : Vertex n → ℝ) :
     Covariance N A w (kernel N A w) where
@@ -112,7 +124,7 @@ theorem covariance_unique (N : Network n) (A : ParentLaw N) (w : Vertex n → �
       change max i.val p.val < max i.val j.val
       simp only [Fin.lt_def] at hlt hparent
       omega
-    · have hji : j < i := lt_of_le_of_ne (le_of_not_gt hlt) hij.symm
+    · have hji : j < i := lt_of_le_of_ne (le_of_not_gt hlt) (Ne.symm hij)
       rw [CK.symmetric i j, CL.symmetric i j, CK.earlier j i hji, CL.earlier j i hji]
       apply Finset.sum_congr rfl
       intro p hp

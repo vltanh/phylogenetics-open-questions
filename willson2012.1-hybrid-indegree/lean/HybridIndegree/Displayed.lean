@@ -83,14 +83,14 @@ theorem expectation_kernel (N : Network n) (A : ParentLaw N)
     treeExpectation N A w k (fun M => M i j) = kernel N A w i j := by
   induction k generalizing i j with
   | zero =>
-    have hi0 : i = 0 := Fin.ext (by omega)
-    have hj0 : j = 0 := Fin.ext (by omega)
+    have hi0 : i = 0 := Fin.ext (by change i.val = 0; omega)
+    have hj0 : j = 0 := Fin.ext (by change j.val = 0; omega)
     subst i
     subst j
     simp only [treeExpectation]
     rw [kernel_diagonal, N.rootParents, Finset.sum_empty, hw0, add_zero]
   | succ k ih =>
-    let v : Vertex n := ⟨k + 1, by omega⟩
+    let v : Vertex n := ⟨k + 1, Nat.lt_succ_of_le hk⟩
     have hv0 : v ≠ 0 := by
       intro h
       have := congrArg Fin.val h
@@ -110,7 +110,7 @@ theorem expectation_kernel (N : Network n) (A : ParentLaw N)
     · subst i
       by_cases hjv : j = v
       · subst j
-        simp only [attach, if_pos rfl]
+        simp only [attach, ite_true]
         calc
           (∑ p ∈ N.parents v, A.probability v p *
             treeExpectation N A w k (fun M => M p p + w v)) =
@@ -131,7 +131,7 @@ theorem expectation_kernel (N : Network n) (A : ParentLaw N)
             exact h
           omega
         have hjlt : j < v := by change j.val < k+1; omega
-        simp only [attach, if_pos rfl, if_neg hjv]
+        simp only [attach, ite_true, if_neg hjv]
         calc
           (∑ p ∈ N.parents v, A.probability v p *
             treeExpectation N A w k (fun M => M p j)) =
@@ -154,7 +154,7 @@ theorem expectation_kernel (N : Network n) (A : ParentLaw N)
       by_cases hjv : j = v
       · subst j
         have hilt : i < v := by change i.val < k+1; omega
-        simp only [attach, if_neg hiv, if_pos rfl]
+        simp only [attach, if_neg hiv, ite_true]
         rw [kernel_earlier N A w hilt]
         apply Finset.sum_congr rfl
         intro p hp

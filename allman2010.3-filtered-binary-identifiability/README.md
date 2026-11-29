@@ -6,6 +6,12 @@
 
 All five free fidelities may be chosen independently in `(0,1)`. It is not a finite parameter search. The result answers the existence question and characterizes the double-equal locus. The exactly-one-equal locus, a separately imposed rooted molecular clock, unknown topology and boundary parameters remain outside this result.
 
+## Verification status
+
+All eight Lean modules, including the independent Challenge and the five-theorem Solution, compile locally with Lean `v4.37.0-rc1`. The [18-declaration axiom report](checks/lean-axioms.txt) contains only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. The library and Solution contain no proof placeholders or custom axioms. The Challenge's five placeholders specify the requested proofs.
+
+The statement-generation check and the independent exact-rational checks pass. The independent Comparator/Nanoda verification is pending in CI; local compilation and the axiom audit have passed.
+
 ## Why this matters
 
 These branch parameters cannot be distinguished even with exact conditional frequencies. The formulas allow an inference program to return the entire identified set instead of selecting one indistinguishable point. The package makes no claim of improved finite-sample accuracy.
@@ -42,6 +48,7 @@ The five inequalities in the paper determine precisely which values are feasible
 - `lean/FilteredBinary/GenericSymmetry.lean`: unrestricted seven-edge symmetry detection and the complete positive fiber against all seven-edge competitors (`generic_exact_fiber`).
 - `lean/palomar/FilteredBinary/`: independent Challenge, Solution, Comparator configuration and registry metadata.
 - `checks/verify.py`: exact-rational independent probability checks and identified-interval computation.
+- [Unfinished extension](RESEARCH_STATUS.md): the unformalized exactly-one-equal-cherry route, separated from the verified paper claims.
 
 ## Reproduce
 
@@ -51,12 +58,14 @@ lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
 python scripts/package.py --check
-lake env lake comparator --config=palomar/FilteredBinary/comparator.json
+bash scripts/compare_clean.sh
 cd ..
 python checks/verify.py
 cd docs
 latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 ```
+
+The comparator helper copies the project into a fresh temporary directory excluding `.lake`, uses the pinned Lean binary and the normal comparator sandbox, and removes only that temporary copy afterward. It requires Bubblewrap and the network access needed to obtain pinned dependencies. This preserves the comparator's clean-build guarantee even after a local `lake build`.
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`. The Challenge intentionally contains theorem placeholders; the Solution and mathematical modules contain none. The challenge includes the complete unrestricted-competitor fiber theorem. All definitions, including the generic seven-edge stochastic model, are copied verbatim from `Defs.lean`, and its theorem statements are generated together with the Solution statements. `scripts/Audit.lean` reports the axiom dependencies of the principal results.
 

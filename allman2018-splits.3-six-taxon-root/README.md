@@ -81,7 +81,7 @@ lake exe cache get
 lake build
 python scripts/sync_challenge_defs.py --check
 python scripts/check_axioms.py
-lake env lake comparator --config=palomar/SixTaxonRoot/comparator.json
+bash scripts/compare_clean.sh
 ```
 
 The comparator requires its normal runtime dependencies, including bubblewrap

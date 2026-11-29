@@ -16,7 +16,7 @@ All project modules use `import all` so their proof bodies are available. -/
 elab "#audit" : command => do
   let env ← getEnv
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  let mut checked := 0
+  let mut checked : Nat := 0
   let mut bad : Array Name := #[]
   for m in env.header.moduleNames, d in env.header.moduleData do
     if (`HybridIndegree).isPrefixOf m && m != `HybridIndegree.Challenge then
@@ -28,5 +28,14 @@ elab "#audit" : command => do
   unless bad.isEmpty do
     throwError m!"Nonstandard axioms in {bad}"
   logInfo m!"Checked {checked} declarations; only propext, Quot.sound, and Classical.choice."
+
+#print axioms HybridIndegree.expectation_kernel
+#print axioms HybridIndegree.treeAverageDistance_eq
+#print axioms HybridIndegree.normal_network_tree_average_identifiable
+#print axioms HybridIndegreeChallenge.normal_network_tree_average_identifiable
+#print axioms HybridIndegreeChallenge.star_observations_iff
+#print axioms HybridIndegreeChallenge.star_fiber_reweight
+#print axioms HybridIndegreeChallenge.star_reweight_observations
+#print axioms HybridIndegreeChallenge.star_positive_reweight_iff
 
 #audit

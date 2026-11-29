@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: identifiability-${{ github.ref }}
+  group: identifiability-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -77,12 +77,4 @@ jobs:
           sudo apt-get install -y bubblewrap
       - name: Compare from a fresh project copy
         working-directory: ${{ matrix.project }}/lean
-        shell: bash
-        run: |
-          comparison_dir="$(mktemp -d "${RUNNER_TEMP}/identifiability-comparator.XXXXXX")"
-          tar --exclude=.lake -cf - . | tar -xf - -C "$comparison_dir"
-          lean_bin_dir="$(dirname "$(elan which lean)")"
-          export PATH="$lean_bin_dir:$PATH"
-          cd "$comparison_dir"
-          test ! -e .lake
-          lake comparator --config=palomar/${{ matrix.namespace }}/comparator.json
+        run: bash scripts/compare_clean.sh

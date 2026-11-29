@@ -40,5 +40,6 @@ is a different, already solved, problem.
    it would not by itself prove global injectivity. This route is unformalized and
    no novelty claim is made.
 
-The explicit six-taxon root exception `allman2018-splits.3` is being investigated
-as an alternative target for closure of a finite exceptional case.
+The agent pivoted to the explicit six-taxon root exception `allman2018-splits.3`.
+That directory now contains a linear root test and a compiled Lean development;
+the general clade-length conjecture above remains open.

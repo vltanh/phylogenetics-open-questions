@@ -92,9 +92,9 @@ theorem observation_fiber (q : Coordinates) (hq : Admissible q) (z : ℝ)
     unfold fiber
     rw [chart_weights _ _ _ _ _ hz0 hw0 i]
     congr 1
-    fin_cases i <;> simp only [Matrix.cons_val_zero, Matrix.cons_val_succ]
-    · linarith
-    · linarith
+    have hleft : t q + s q * fiberY q z - r q * z = t q + h q := by linarith
+    have hright : t q - s q * fiberY q z + r q * z = t q - h q := by linarith
+    rw [hleft, hright]
   have hd' : crossWeight (fiber q z) ≠ 0 := cross_chart_ne_zero _ _ _ _ _ hz hw
   have hd : crossWeight q ≠ 0 := ne_of_gt (data_positive q hq).1
   funext i
@@ -195,11 +195,11 @@ theorem fiber_interval (q : Coordinates) (hq : Admissible q) :
   have eC : ∀ᶠ z in 𝓝 (X q), 0 < (fiber q z).C :=
     continuousAt_const.eventually_lt hfC (by simpa only [hbase] using hC)
   have ec : ∀ᶠ z in 𝓝 (X q), (fiber q z).A * (fiber q z).C < (fiber q z).B :=
-    (hfA.mul hfC).eventually_lt hfB (by simpa only [hbase] using hc)
+    (hfA.mul hfC).eventually_lt hfB (by simpa only [Pi.mul_apply, hbase] using hc)
   have eu : ∀ᶠ z in 𝓝 (X q), (fiber q z).A * (fiber q z).B < (fiber q z).x * (fiber q z).C :=
-    (hfA.mul hfB).eventually_lt (hfx.mul hfC) (by simpa only [hbase] using hu)
+    (hfA.mul hfB).eventually_lt (hfx.mul hfC) (by simpa only [Pi.mul_apply, hbase] using hu)
   have ev : ∀ᶠ z in 𝓝 (X q), (fiber q z).B * (fiber q z).C < (fiber q z).y * (fiber q z).A :=
-    (hfB.mul hfC).eventually_lt (hfy.mul hfA) (by simpa only [hbase] using hv)
+    (hfB.mul hfC).eventually_lt (hfy.mul hfA) (by simpa only [Pi.mul_apply, hbase] using hv)
   have ez : ∀ᶠ z in 𝓝 (X q), 1 < z :=
     continuousAt_const.eventually_lt continuousAt_id (X_gt_one q ⟨hx,hx1,hy,hy1,hA,hB,hC,hc,hu,hv⟩)
   have ew : ∀ᶠ z in 𝓝 (X q), 1 < fiberY q z :=

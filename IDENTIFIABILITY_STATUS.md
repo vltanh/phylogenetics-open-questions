@@ -15,7 +15,7 @@ The initial allocation favored the 2010 filtered-model problem, the 2011 clade-l
 
 ## Verification
 
-The first clean CI run reached the proof sources and exposed elaboration errors. They are being repaired. **Lean verification and Palomar comparison are pending; no question is marked solved yet.**
+All three Lean developments, their independent Challenge/Solution modules, and their axiom audits now pass local compilation with the pinned toolchain. The audits permit only `propext`, `Classical.choice`, and `Quot.sound`. **Clean Palomar statement comparison and independent-kernel checking are still running in CI.** The catalogue uses `claimed` for the six-taxon closure and `partial` for the two restricted-scope results; none is described as peer reviewed.
 
 The independent exact checks pass: 25 six-taxon split polynomials via backward Kolmogorov equations, filtered binary model identities over exact positive samples, and network recovery over exact arbitrary-indegree examples. These checks support the calculations but do not replace formal verification.
 

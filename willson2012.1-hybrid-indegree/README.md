@@ -53,7 +53,7 @@ Every positive point in that fiber is obtained by choosing `β_i > 0`, `Σ β_i 
 a'_i=S_i/\beta_i,\qquad b'_i=R_i-S_i/\beta_i,\qquad c'=c.
 \]
 
-These lengths are positive exactly when `β_i > S_i/R_i` for every parent. This is an exhaustive fiber characterization, and records the limitation of recovery when inheritance is not supplied.
+These lengths are positive exactly when `β_i > S_i/R_i` for every parent. This is an exhaustive fiber characterization of the displayed algebraic observation map. Lean uses these star-distance formulas as its model; it does not separately embed the scaffold into the general `Network` type and derive the formulas there. The main arbitrary-degree theorem does include its direct displayed-tree bridge.
 
 ## Lean and Palomar
 
@@ -65,7 +65,7 @@ lake exe cache get
 lake build
 python scripts/sync_challenge_defs.py --check
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/HybridIndegree/comparator.json
+bash scripts/compare_clean.sh
 ```
 
 The independent Challenge imports only Mathlib and reproduces the exact shared definition block. Its five `sorry` placeholders are deliberate problem statements. The Solution imports the proof library and does not import the Challenge. The library and Solution contain no proof placeholders. The audit rejects every axiom except `propext`, `Quot.sound`, and `Classical.choice`.
@@ -79,7 +79,7 @@ The independent Challenge imports only Mathlib and reproduces the exact shared d
 | Complete star fibers | `StarParameters.observe_eq_iff`, `fiber_reweight`, `observe_reweight` |
 | Exact positive domain of each fiber | `StarParameters.positive_reweight_iff` |
 
-**Verification status:** exact-rational implementation checks pass (29 tested indegrees, one interacting network, and an unknown-inheritance collision). Shared-definition parity passes. The PDF builds. Lean compilation, the axiom audit, and Palomar comparison remain pending; the local environment was unable to load a minimal Mathlib import within its resource limits. This draft must not be described as machine-verified until those gates pass. The proof sources and submission layout are prepared for those checks.
+**Verification status:** the full Lean library, independent Solution, and standalone Challenge compile with the pinned toolchain. The full-library audit checks 239 declarations and permits only `propext`, `Classical.choice`, and `Quot.sound`; its output is recorded in [checks/lean-axioms.txt](checks/lean-axioms.txt). Shared-definition parity passes. Exact-rational implementation checks pass (29 tested indegrees, one interacting network, and an unknown-inheritance collision). The PDF builds and has been visually reviewed. Palomar's independent comparator remains pending; no submission has been made.
 
 ## Sources and remaining work
 
