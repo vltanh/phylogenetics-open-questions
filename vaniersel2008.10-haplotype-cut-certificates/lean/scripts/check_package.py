@@ -2,8 +2,15 @@
 """Check definition copies and the public Challenge/Solution statements."""
 from pathlib import Path
 import re
+import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
+
+lake = tomllib.loads((ROOT / 'lakefile.toml').read_text())
+palomar = next(lib for lib in lake['lean_lib'] if lib['name'] == 'Palomar')
+assert set(palomar['roots']) == {
+    'HaplotypeCuts.ChallengeDefs', 'HaplotypeCuts.ChallengeGreedy',
+    'HaplotypeCuts.Challenge', 'HaplotypeCuts.Solution'}
 
 
 def definitions(text):
