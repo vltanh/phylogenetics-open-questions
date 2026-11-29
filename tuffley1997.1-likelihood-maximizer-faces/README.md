@@ -32,11 +32,15 @@ With Lean/Mathlib `v4.37.0-rc1` installed:
 
 ```sh
 cd lean
-lake update
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+lake env lake comparator --config=palomar/LikelihoodFaces/comparator.json
 ```
+
+The comparator requires Linux, `bubblewrap`, and an unprivileged user. It checks the
+Challenge/Solution statement match, permitted axioms, and proof exports with Lean
+and NanoDa. Keep its sandbox enabled.
 
 Run the independent checks and a continuum example:
 

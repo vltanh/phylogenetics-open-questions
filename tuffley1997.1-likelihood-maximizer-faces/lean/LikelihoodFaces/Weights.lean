@@ -95,7 +95,13 @@ lemma forced_corner (D : Finset E) : forced (corner D) = D := by
 
 lemma possible_corner (D : Finset E) : possible (corner D) = D := by
   ext e
-  by_cases he : e ∈ D <;> simp [possible, corner, he]
+  constructor
+  · intro he
+    have hp : 0 < corner D e := (Finset.mem_filter.mp he).2
+    by_contra hn
+    simpa [corner, hn] using hp
+  · intro he
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ e, by simp [corner, he]⟩
 
 lemma weight_corner_self (D : Finset E) : weight (corner D) D = 1 := by
   simp only [weight, corner]

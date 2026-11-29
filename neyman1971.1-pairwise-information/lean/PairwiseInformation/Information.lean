@@ -34,8 +34,9 @@ theorem conditional_pos (s : Finset Counts) (hs : s.Nonempty) (x y : Counts) (b 
 theorem conditional_sum (s : Finset Counts) (hs : s.Nonempty) (x : Counts) (b : ℝ) :
     (∑ y ∈ s, conditional s x b y) = 1 := by
   unfold conditional
-  rw [← Finset.sum_div]
-  exact div_self (ne_of_gt (partition_pos s hs x b))
+  simp only [div_eq_mul_inv]
+  rw [← Finset.sum_mul]
+  exact mul_inv_cancel₀ (ne_of_gt (partition_pos s hs x b))
 
 theorem conditional_log_ratio (s : Finset Counts) (hs : s.Nonempty)
     (x y : Counts) (b g : ℝ) :
