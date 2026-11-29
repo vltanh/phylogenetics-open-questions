@@ -17,6 +17,7 @@ import all BirthDeathDiversity.KernelQuadratureDefs
 import all BirthDeathDiversity.KernelQuadrature
 import all BirthDeathDiversity.BetaGridDefs
 import all BirthDeathDiversity.BetaGrid
+import all BirthDeathDiversity.GridRate
 import all BirthDeathDiversity.Solution
 -- One `import all` line per module of the libraries, so that proofs are visible to the dependency
 -- traversal (the module system hides them from a plain `import`): every module of `PaperName/`
@@ -87,7 +88,9 @@ meta def paperResults : List (String × Name) :=
    ("laplace_grid_enclosure", ``BirthDeathDiversity.laplace_grid_enclosure),
    ("asd_grid_enclosure", ``BirthDeathDiversity.asd_grid_enclosure),
    ("rank_beta_cell_formula", ``BirthDeathDiversity.rank_beta_cell_formula),
-   ("uniform_rank_bin_formula", ``BirthDeathDiversity.uniform_rank_bin_formula)]
+   ("uniform_rank_bin_formula", ``BirthDeathDiversity.uniform_rank_bin_formula),
+   ("laplaceGridBound_le", ``BirthDeathDiversity.laplaceGridBound_le),
+   ("asd_grid_width_rate", ``BirthDeathDiversity.asd_grid_width_rate)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/PaperName/comparator.json`), as the Solution restates them. -/
@@ -108,7 +111,9 @@ meta def solutionResults : List Name :=
    ``BirthDeathDiversityChallenge.laplace_grid_enclosure,
    ``BirthDeathDiversityChallenge.asd_grid_enclosure,
    ``BirthDeathDiversityChallenge.rank_beta_cell_formula,
-   ``BirthDeathDiversityChallenge.uniform_rank_bin_formula]
+   ``BirthDeathDiversityChallenge.uniform_rank_bin_formula,
+   ``BirthDeathDiversityChallenge.laplaceGridBound_le,
+   ``BirthDeathDiversityChallenge.asd_grid_width_rate]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
@@ -301,3 +306,12 @@ end Audit
 #print axioms BirthDeathDiversity.beta_polynomial_integral
 #print axioms BirthDeathDiversityChallenge.rank_beta_cell_formula
 #print axioms BirthDeathDiversityChallenge.uniform_rank_bin_formula
+
+#print axioms BirthDeathDiversity.laplaceGridBound_le
+#print axioms BirthDeathDiversity.asd_grid_width_rate
+#print axioms BirthDeathDiversity.integer_beta_polynomial_le
+#print axioms BirthDeathDiversity.rank_beta_cell_le
+#print axioms BirthDeathDiversity.uniform_rank_bin_le
+#print axioms BirthDeathDiversity.rank_maxBinMass_le
+#print axioms BirthDeathDiversityChallenge.laplaceGridBound_le
+#print axioms BirthDeathDiversityChallenge.asd_grid_width_rate

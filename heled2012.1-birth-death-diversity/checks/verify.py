@@ -229,11 +229,15 @@ def run(dps=70):
         assert lower - tolerance <= beta <= upper + tolerance
         assert upper - lower <= real(max_mass) + tolerance
         assert max_mass <= weighted_max <= Fraction(n, 64)
+        explicit_asd_rate = Fraction(3 * n, 4 * 64) / (1 + Fraction(ns) * Fraction(ss))
+        asd_grid_width = mp.mpf(3) / 4 * (upper - lower) / (1 + population * s)
+        assert asd_grid_width <= real(explicit_asd_rate) + tolerance
         records.append(dict(n=n, birth=bs, death=ds, N=ns, s=ss,
             laplace=mp.nstr(beta, 35), asd=mp.nstr(asd, 35),
             direct_beta_error=mp.nstr(abs(direct - beta), 8),
             grid64_width=mp.nstr(upper - lower, 12), max_bin_mass=str(max_mass),
             formal_grid_bound=str(weighted_max),
+            explicit_asd_rate=str(explicit_asd_rate),
             asd_grid_bound=mp.nstr(mp.mpf(3)/4*real(weighted_max)/(1+population*s), 12)))
         print(f'case {number:2d}: n={n:2d}, death/birth={mp.nstr(death/birth, 8)}, '
               f'ASD={mp.nstr(asd, 18)}', flush=True)
@@ -284,6 +288,7 @@ def run(dps=70):
         comparisons=comparisons, max_comparison_error=mp.nstr(max(errors), 12),
         exact_rank_cases='all 2 <= k <= n <= 30',
         near_critical_difference=mp.nstr(near - critical, 12), cases=records,
+        explicit_rate_cases=len(cases),
         qualification='High-precision numerical audit; not interval arithmetic or a formal proof.')
 
 

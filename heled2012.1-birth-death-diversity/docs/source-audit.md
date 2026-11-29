@@ -159,8 +159,14 @@ CDF identity or the desired quadrature bounds. The standard binomial-tail
 CDF gives an independent numerical cross-check (see
 [NIST DLMF 8.17.5](https://dlmf.nist.gov/8.17.E5)).
 
-The package does not claim a formally verified `n/M` error rate or an
-outward-rounded implementation of transcendental endpoint evaluation.
+`GridRate.lean` proves the explicit bound `p(k,i)≤n/M`, and hence the
+Laplace enclosure has width at most `n/M`. The ASD enclosure width is at most
+`3n/[4M(1+sN)]`. The proof writes each integer-beta density as `n` times
+one term of the binomial expansion of `(u+(1-u))^(n-1)`. That term is at
+most one because all terms are nonnegative and their sum is one. Integrating
+the density bound over each cell, then using the normalized rank weights,
+gives the stated rate. The package does not implement outward-rounded
+transcendental endpoint evaluation.
 
 ## Reproducible numerical check
 
@@ -185,6 +191,7 @@ finite antiderivative proved in `BetaGrid.lean`, and compares it with an
 independent binomial-tail expression. Its endpoint kernel evaluations use high-precision floating
 point, not outward-rounded interval arithmetic. Numerical agreement and
 these example brackets supplement the Lean proofs; they are not themselves
-formal certificates. The recorded run passed 505 comparisons, with largest discrepancy `2.90865e-66`.
+formal certificates. The recorded run passed 505 comparisons and all ten
+explicit ASD rate checks, with largest comparison discrepancy `2.90865e-66`.
 The generated `checks/results.json` records the run's
 precision, comparison count, discrepancies, and parameter values.

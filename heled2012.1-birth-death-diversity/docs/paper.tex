@@ -166,7 +166,7 @@ beta expectation. Define
  E_M=\sum_{k=2}^n w_{n,k}\max_{0\le i<M}p_{k,i}.
 \]
 \begin{theorem}[Verified quadrature enclosure]\label{thm:quadrature}
-Under the assumptions of Theorem~\ref{thm:monotone},
+For $n\ge2$, $\lambda>0$, real $\delta\le\lambda$, $N>0$, $s\ge0$, and $M\ge1$,
 \[
  L_M\le L_n(s)\le U_M,\qquad U_M-L_M\le E_M.
 \]
@@ -214,6 +214,27 @@ $\B(p+1,q+1)=B_{p,q}$. Expanding the beta measure's density on $(a,b]$ proves
 the claim, including the zero-measure endpoints.
 \end{proof}
 
+\begin{theorem}[Explicit grid error rate]\label{thm:gridrate}
+With the parameters of Theorem~\ref{thm:quadrature},
+\[
+ p_{k,i}\le\frac nM\quad(2\le k\le n,\ 0\le i<M),\qquad
+ E_M\le\frac nM.
+\]
+The width of the ASD enclosure is at most
+\[
+ \frac{3n}{4M(1+sN)}.
+\]
+\end{theorem}
+\begin{proof}
+The normalized beta density is
+$n\binom{n-1}{n-k}u^{n-k}(1-u)^{k-1}$. Its factor after $n$ is one
+nonnegative term of the binomial expansion of
+$(u+(1-u))^{n-1}=1$. Thus the density is at most $n$ on $[0,1]$.
+Integrating over a cell of length $1/M$ proves the first bound. Take the
+maximum for each rank and use $\sum_k w_{n,k}=1$ to obtain the second.
+Apply Theorem~\ref{thm:quadrature} to obtain the ASD bound.
+\end{proof}
+
 These are exact real-arithmetic error bounds with exact rational cell masses.
 The independent checker evaluates these masses using rational arithmetic and
 checks endpoint kernels at high precision; it is not a certified floating-point
@@ -233,7 +254,8 @@ Theorem~\ref{thm:super} & \texttt{birth\_death\_asd\_formula}, \texttt{supercrit
 Theorem~\ref{thm:critical} & \texttt{critical\_laplace\_formula}, \texttt{critical\_asd\_formula}\\
 Theorem~\ref{thm:monotone} & \texttt{quantile\_integral\_representation}, \texttt{quantile\_monotone\_extinction}, \texttt{pair\_laplace\_antitone\_extinction}, \texttt{asd\_monotone\_extinction}, \texttt{asd\_strict\_extinction}, \texttt{extinction\_identifiable}\\
 Theorem~\ref{thm:quadrature} & \texttt{rank\_laplace\_grid\_enclosure}, \texttt{laplace\_grid\_enclosure}, \texttt{asd\_grid\_enclosure}\\
-Lemma~\ref{lem:betacell} & \texttt{rank\_beta\_cell\_formula}, \texttt{uniform\_rank\_bin\_formula}\\\bottomrule
+Lemma~\ref{lem:betacell} & \texttt{rank\_beta\_cell\_formula}, \texttt{uniform\_rank\_bin\_formula}\\
+Theorem~\ref{thm:gridrate} & \texttt{uniform\_rank\_bin\_le}, \texttt{laplaceGridBound\_le}, \texttt{asd\_grid\_width\_rate}\\\bottomrule
 \end{tabular}
 \end{center}
 

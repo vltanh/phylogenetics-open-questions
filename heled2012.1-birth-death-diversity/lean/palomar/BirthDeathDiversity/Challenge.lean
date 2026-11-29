@@ -112,4 +112,15 @@ theorem uniform_rank_bin_formula {n k m i : ℕ} (hk : 2 ≤ k) (hm : 0 < m)
       betaCellMassFormula (n - k) (k - 1) (uniformCut m i) (uniformCut m (i + 1)) := by
   sorry
 
+theorem laplaceGridBound_le {n m : ℕ} (hn : 2 ≤ n) (hm : 0 < m) :
+    laplaceGridBound n m ≤ (n : ℝ) / m := by
+  sorry
+
+theorem asd_grid_width_rate {n m : ℕ} (hn : 2 ≤ n) (hm : 0 < m)
+    {birth death N s : ℝ} (hb : 0 < birth) (hd : death ≤ birth)
+    (hN : 0 < N) (hs : 0 ≤ s) :
+    asdUpper n m birth death N s - asdLower n m birth death N s ≤
+      (3 * (n : ℝ)) / (4 * (m : ℝ) * (1 + s * N)) := by
+  sorry
+
 end BirthDeathDiversityChallenge

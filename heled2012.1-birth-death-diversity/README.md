@@ -18,7 +18,7 @@ At criticality `λ=δ>0`, replace the final power by `exp(−su/[λ(1−u)])`. F
 
 The merger-rank weights, Gernhard’s age law, and Heled’s coalescent-waiting reduction are credited background. The contribution is the all-n birth–death composition, strict extinction comparison, and verified finite quadrature bounds; this is not a new claim to those earlier ingredients.
 
-The quadrature theorem gives explicit upper and lower ASD sums whose width is at most `3 Σₖ wₖ maxᵢ pₖᵢ / [4(1+sN)]`. Lean proves the cell masses equal finite polynomial differences divided by factorial normalizers, so rational grids have exactly evaluable rational masses. Endpoint exponentials remain real quantities; the Python checker is not a certified floating-point implementation.
+The quadrature theorem gives explicit upper and lower ASD sums whose width is at most `3 Σₖ wₖ maxᵢ pₖᵢ / [4(1+sN)] ≤ 3n/[4M(1+sN)]`. Lean proves the cell masses equal finite polynomial differences divided by factorial normalizers, so rational grids have exactly evaluable rational masses. Endpoint exponentials remain real quantities; the Python checker is not a certified floating-point implementation.
 
 ## Files
 
@@ -37,7 +37,7 @@ The published theorem identifying Gernhard’s ranked-age representation with a 
 
 The theorem-free `RankDefs`, `AnalyticDefs`, `QuadratureDefs`, `KernelQuadratureDefs`, and `BetaGridDefs` modules are shared verbatim as **the same imported declarations** by the Challenge and proved library. The fidelity guard forbids proof declarations or extra local imports in that definition closure. Only the Challenge intentionally contains theorem holes; proved modules and the Solution must contain none.
 
-The package has **17 independent Palomar theorem targets**. All eight numbered paper results are covered by the verified library.
+The package has **19 independent Palomar theorem targets**. All nine numbered paper results are covered by the verified library.
 
 ## Verification
 
@@ -55,11 +55,11 @@ python3 -m pip install -r checks/requirements.txt
 python3 checks/verify.py
 ```
 
-Local Lean verification compiled all proof modules and the 17 Challenge/Solution targets. The all-declarations audit checked 208 library declarations; 53 explicit theorem reports use only the three permitted standard axioms.
+Local Lean verification compiled all proof modules and the 19 Challenge/Solution targets. The all-declarations audit checked 220 library declarations; 61 explicit theorem reports use only the three permitted standard axioms.
 
-The independent audit passed **505 high-precision comparisons** at 70 decimal digits with tolerance `1e−45`, plus exact rational rank checks through `n=30`. It compares the original time-domain density, beta/Euler formula, actual gene-time convolution, published Yule formulas, and critical/near-critical cases. This is numerical verification, not interval arithmetic or a replacement for Lean.
+The independent audit passed **505 high-precision comparisons** at 70 decimal digits with tolerance `1e−45`, plus exact rational rank checks through `n=30` and 10 explicit ASD grid-rate checks. It compares the original time-domain density, beta/Euler formula, actual gene-time convolution, published Yule formulas, and critical/near-critical cases. This is numerical verification, not interval arithmetic or a replacement for Lean.
 
-CI runs source builds, standard-axiom audits, definition fidelity, independent checks, and sandboxed Lean/NanoDa comparison. It rebuilds project modules while reusing only pinned trusted dependency caches. The final verification report records the actual run outcome.
+CI runs source builds, standard-axiom audits, definition fidelity, independent checks, and sandboxed Lean/NanoDa comparison. It rebuilds project modules while reusing only pinned trusted dependency caches. [PR #25](https://github.com/vltanh/phylogenetics-open-questions/pull/25) records the actual CI outcome and links the comparator artifacts.
 
 ## Credits and status
 

@@ -3,8 +3,8 @@
 Use `lean/` as the project root. The manuscript is `docs/paper.pdf`; source and conditioning provenance is recorded in `docs/source-audit.md`.
 
 - Registry metadata: `lean/palomar/BirthDeathDiversity/formalization.yaml` (v0.4).
-- Challenge: `lean/palomar/BirthDeathDiversity/Challenge.lean` (17 intended theorem holes).
-- Solution: `lean/palomar/BirthDeathDiversity/Solution.lean` (17 proved statements).
+- Challenge: `lean/palomar/BirthDeathDiversity/Challenge.lean` (19 intended theorem holes).
+- Solution: `lean/palomar/BirthDeathDiversity/Solution.lean` (19 proved statements).
 - Comparator: `lean/palomar/BirthDeathDiversity/comparator.json`, with NanoDa enabled and only standard Lean axioms allowed.
 
 Run `lake build`, `lake env lean scripts/Audit.lean`, `python3 scripts/sync_challenge_defs.py --check`, and `lake comparator --config=palomar/BirthDeathDiversity/comparator.json --json` from `lean/`. Run `python3 checks/verify.py` from the question directory after installing `checks/requirements.txt`. CI additionally requires an accepted sandboxed comparator report and rebuilds all project modules.

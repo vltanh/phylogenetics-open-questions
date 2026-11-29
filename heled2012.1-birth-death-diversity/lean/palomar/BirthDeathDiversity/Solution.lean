@@ -1,7 +1,7 @@
 module
 
 public import BirthDeathDiversity.Strict
-public import BirthDeathDiversity.BetaGrid
+public import BirthDeathDiversity.GridRate
 
 @[expose] public section
 
@@ -111,5 +111,16 @@ theorem uniform_rank_bin_formula {n k m i : ℕ} (hk : 2 ≤ k) (hm : 0 < m)
     binMass (rankAgeMeasure n k) (uniformCut m) i =
       betaCellMassFormula (n - k) (k - 1) (uniformCut m i) (uniformCut m (i + 1)) := by
   exact BirthDeathDiversity.uniform_rank_bin_formula (n := n) (k := k) (m := m) (i := i) hk hm hi
+
+theorem laplaceGridBound_le {n m : ℕ} (hn : 2 ≤ n) (hm : 0 < m) :
+    laplaceGridBound n m ≤ (n : ℝ) / m := by
+  exact BirthDeathDiversity.laplaceGridBound_le (n := n) (m := m) hn hm
+
+theorem asd_grid_width_rate {n m : ℕ} (hn : 2 ≤ n) (hm : 0 < m)
+    {birth death N s : ℝ} (hb : 0 < birth) (hd : death ≤ birth)
+    (hN : 0 < N) (hs : 0 ≤ s) :
+    asdUpper n m birth death N s - asdLower n m birth death N s ≤
+      (3 * (n : ℝ)) / (4 * (m : ℝ) * (1 + s * N)) := by
+  exact BirthDeathDiversity.asd_grid_width_rate (n := n) (m := m) (birth := birth) (death := death) (N := N) (s := s) hn hm hb hd hN hs
 
 end BirthDeathDiversityChallenge

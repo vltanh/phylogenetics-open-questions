@@ -14,6 +14,7 @@ TARGETS = {
     "Strict": ["asd_strict_extinction", "extinction_identifiable"],
     "KernelQuadrature": ["laplace_grid_enclosure", "asd_grid_enclosure"],
     "BetaGrid": ["rank_beta_cell_formula", "uniform_rank_bin_formula"],
+    "GridRate": ["laplaceGridBound_le", "asd_grid_width_rate"],
 }
 PROOF_ARGUMENTS = {
     "pairRankMass_eq_weight": "hk hkn",
@@ -33,6 +34,8 @@ PROOF_ARGUMENTS = {
     "asd_grid_enclosure": "(n := n) (m := m) (birth := birth) (death := death) (N := N) (s := s) hn hm hb hd hN hs",
     "rank_beta_cell_formula": "(n := n) (k := k) (a := a) (b := b) hk ha hab hb",
     "uniform_rank_bin_formula": "(n := n) (k := k) (m := m) (i := i) hk hm hi",
+    "laplaceGridBound_le": "(n := n) (m := m) hn hm",
+    "asd_grid_width_rate": "(n := n) (m := m) (birth := birth) (death := death) (N := N) (s := s) hn hm hb hd hN hs",
 }
 
 
@@ -47,7 +50,7 @@ def render():
                  "public import BirthDeathDiversity.BetaGridDefs\n\n"
                  "@[expose] public section\n\n" + namespace)
     solution = ("module\n\npublic import BirthDeathDiversity.Strict\n"
-                "public import BirthDeathDiversity.BetaGrid\n\n"
+                "public import BirthDeathDiversity.GridRate\n\n"
                 "@[expose] public section\n\n" + namespace)
     for module, names in TARGETS.items():
         source = (ROOT / f"BirthDeathDiversity/{module}.lean").read_text()
