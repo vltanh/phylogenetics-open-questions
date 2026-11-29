@@ -16,7 +16,7 @@ open scoped Topology
 
 namespace QuartetKmer
 
-private theorem eventually_above_of_deriv_pos {q : ℝ → ℝ} {d : ℝ}
+theorem eventually_above_of_deriv_pos {q : ℝ → ℝ} {d : ℝ}
     (hq : HasDerivAt q d 0) (hd : 0 < d) :
     ∀ᶠ t in 𝓝[>] (0 : ℝ), q 0 < q t := by
   have hs := hq.tendsto_slope_zero_right (Ioi_mem_nhds hd)

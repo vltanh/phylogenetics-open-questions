@@ -21,27 +21,21 @@ private theorem edge_hasStrictFDerivAt (cross : Bool) (i j : Fin 6) :
   | false => simpa [edgeProduct, edgeDerivative, coordinate] using h
   | true =>
     have hh := h.mul ((hasStrictFDerivAt_apply (𝕜 := ℝ) (4 : Fin 6) star).const_sub 1)
-    convert hh using 1
-    · ext p; simp [edgeProduct]
-    · ext v
-      simp [edgeDerivative, coordinate, star]
-      ring
+    convert hh using 1 <;> ext v <;>
+      simp [edgeProduct, edgeDerivative, coordinate, star] <;> ring
 
 private theorem signal_hasStrictFDerivAt
     {X : E → ℝ} {X' : E →L[ℝ] ℝ} (hX : HasStrictFDerivAt X X' star) :
     HasStrictFDerivAt (fun p => signal (p 5) (X p))
       ((3+6*X star) • X' - (3/2*X star + 2*(X star)^2) • coordinate 5) star := by
   have hs := hasStrictFDerivAt_apply (𝕜 := ℝ) (5 : Fin 6) star
-  have hd1 := (hasStrictFDerivAt_const star (1 : ℝ)).add hs
-  have hd2 := (hasStrictFDerivAt_const star (1 : ℝ)).add (hs.const_mul 2)
+  have hd1 := (hasStrictFDerivAt_const (1 : ℝ) star).add hs
+  have hd2 := (hasStrictFDerivAt_const (1 : ℝ) star).add (hs.const_mul 2)
   have hi1 := (hasStrictDerivAt_inv (show (1 : ℝ)+star 5 ≠ 0 by norm_num [star])).comp_hasStrictFDerivAt star hd1
   have hi2 := (hasStrictDerivAt_inv (show (1 : ℝ)+2*star 5 ≠ 0 by norm_num [star])).comp_hasStrictFDerivAt star hd2
   have H := ((hX.const_mul 6).mul hi1).add (((hX.mul hX).const_mul 9).mul hi2)
-  convert H using 1
-  · ext p; simp [signal, div_eq_mul_inv, pow_two, Function.comp_def]
-  · ext v
-    simp [star, coordinate]
-    ring
+  convert H using 1 <;> ext v <;>
+    simp [signal, div_eq_mul_inv, pow_two, Function.comp_def, star, coordinate] <;> ring
 
 theorem chart12_hasStrictFDerivAt :
     HasStrictFDerivAt chart12 (equivalence12 : E →L[ℝ] E) star := by
@@ -49,105 +43,57 @@ theorem chart12_hasStrictFDerivAt :
   intro k
   fin_cases k
   · have H := signal_hasStrictFDerivAt (edge_hasStrictFDerivAt false 0 1)
-    convert H using 1
-    · ext p; simp [chart12, path12, edgeProduct]
-    · ext v
-      change (equivalence12 v) 0 = _
-      simp [equivalence12_apply, jac12, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_succ, edgeDerivative, edgeProduct, coordinate, star]
-      ring
+    convert H using 1 <;> ext v <;>
+      simp [chart12, path12, edgeProduct, equivalence12_apply, jac12,
+        Matrix.mulVec, dotProduct, Fin.sum_univ_succ, edgeDerivative, coordinate, star] <;> ring
   · have H := signal_hasStrictFDerivAt (edge_hasStrictFDerivAt true 0 2)
-    convert H using 1
-    · ext p; simp [chart12, path12, edgeProduct]
-    · ext v
-      change (equivalence12 v) 1 = _
-      simp [equivalence12_apply, jac12, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_succ, edgeDerivative, edgeProduct, coordinate, star]
-      ring
+    convert H using 1 <;> ext v <;>
+      simp [chart12, path12, edgeProduct, equivalence12_apply, jac12,
+        Matrix.mulVec, dotProduct, Fin.sum_univ_succ, edgeDerivative, coordinate, star] <;> ring
   · have H := signal_hasStrictFDerivAt (edge_hasStrictFDerivAt true 0 3)
-    convert H using 1
-    · ext p; simp [chart12, path12, edgeProduct]
-    · ext v
-      change (equivalence12 v) 2 = _
-      simp [equivalence12_apply, jac12, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_succ, edgeDerivative, edgeProduct, coordinate, star]
-      ring
+    convert H using 1 <;> ext v <;>
+      simp [chart12, path12, edgeProduct, equivalence12_apply, jac12,
+        Matrix.mulVec, dotProduct, Fin.sum_univ_succ, edgeDerivative, coordinate, star] <;> ring
   · have H := signal_hasStrictFDerivAt (edge_hasStrictFDerivAt true 1 2)
-    convert H using 1
-    · ext p; simp [chart12, path12, edgeProduct]
-    · ext v
-      change (equivalence12 v) 3 = _
-      simp [equivalence12_apply, jac12, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_succ, edgeDerivative, edgeProduct, coordinate, star]
-      ring
+    convert H using 1 <;> ext v <;>
+      simp [chart12, path12, edgeProduct, equivalence12_apply, jac12,
+        Matrix.mulVec, dotProduct, Fin.sum_univ_succ, edgeDerivative, coordinate, star] <;> ring
   · have H := signal_hasStrictFDerivAt (edge_hasStrictFDerivAt true 1 3)
-    convert H using 1
-    · ext p; simp [chart12, path12, edgeProduct]
-    · ext v
-      change (equivalence12 v) 4 = _
-      simp [equivalence12_apply, jac12, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_succ, edgeDerivative, edgeProduct, coordinate, star]
-      ring
+    convert H using 1 <;> ext v <;>
+      simp [chart12, path12, edgeProduct, equivalence12_apply, jac12,
+        Matrix.mulVec, dotProduct, Fin.sum_univ_succ, edgeDerivative, coordinate, star] <;> ring
   · have H := signal_hasStrictFDerivAt (edge_hasStrictFDerivAt false 2 3)
-    convert H using 1
-    · ext p; simp [chart12, path12, edgeProduct]
-    · ext v
-      change (equivalence12 v) 5 = _
-      simp [equivalence12_apply, jac12, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_succ, edgeDerivative, edgeProduct, coordinate, star]
-      ring
+    convert H using 1 <;> ext v <;>
+      simp [chart12, path12, edgeProduct, equivalence12_apply, jac12,
+        Matrix.mulVec, dotProduct, Fin.sum_univ_succ, edgeDerivative, coordinate, star] <;> ring
 theorem chart14_hasStrictFDerivAt :
     HasStrictFDerivAt chart14 (equivalence14 : E →L[ℝ] E) star := by
   apply hasStrictFDerivAt_pi'.2
   intro k
   fin_cases k
   · have H := signal_hasStrictFDerivAt (edge_hasStrictFDerivAt true 0 1)
-    convert H using 1
-    · ext p; simp [chart14, path14, edgeProduct]
-    · ext v
-      change (equivalence14 v) 0 = _
-      simp [equivalence14_apply, jac14, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_succ, edgeDerivative, edgeProduct, coordinate, star]
-      ring
+    convert H using 1 <;> ext v <;>
+      simp [chart14, path14, edgeProduct, equivalence14_apply, jac14,
+        Matrix.mulVec, dotProduct, Fin.sum_univ_succ, edgeDerivative, coordinate, star] <;> ring
   · have H := signal_hasStrictFDerivAt (edge_hasStrictFDerivAt true 0 2)
-    convert H using 1
-    · ext p; simp [chart14, path14, edgeProduct]
-    · ext v
-      change (equivalence14 v) 1 = _
-      simp [equivalence14_apply, jac14, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_succ, edgeDerivative, edgeProduct, coordinate, star]
-      ring
+    convert H using 1 <;> ext v <;>
+      simp [chart14, path14, edgeProduct, equivalence14_apply, jac14,
+        Matrix.mulVec, dotProduct, Fin.sum_univ_succ, edgeDerivative, coordinate, star] <;> ring
   · have H := signal_hasStrictFDerivAt (edge_hasStrictFDerivAt false 0 3)
-    convert H using 1
-    · ext p; simp [chart14, path14, edgeProduct]
-    · ext v
-      change (equivalence14 v) 2 = _
-      simp [equivalence14_apply, jac14, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_succ, edgeDerivative, edgeProduct, coordinate, star]
-      ring
+    convert H using 1 <;> ext v <;>
+      simp [chart14, path14, edgeProduct, equivalence14_apply, jac14,
+        Matrix.mulVec, dotProduct, Fin.sum_univ_succ, edgeDerivative, coordinate, star] <;> ring
   · have H := signal_hasStrictFDerivAt (edge_hasStrictFDerivAt false 1 2)
-    convert H using 1
-    · ext p; simp [chart14, path14, edgeProduct]
-    · ext v
-      change (equivalence14 v) 3 = _
-      simp [equivalence14_apply, jac14, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_succ, edgeDerivative, edgeProduct, coordinate, star]
-      ring
+    convert H using 1 <;> ext v <;>
+      simp [chart14, path14, edgeProduct, equivalence14_apply, jac14,
+        Matrix.mulVec, dotProduct, Fin.sum_univ_succ, edgeDerivative, coordinate, star] <;> ring
   · have H := signal_hasStrictFDerivAt (edge_hasStrictFDerivAt true 1 3)
-    convert H using 1
-    · ext p; simp [chart14, path14, edgeProduct]
-    · ext v
-      change (equivalence14 v) 4 = _
-      simp [equivalence14_apply, jac14, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_succ, edgeDerivative, edgeProduct, coordinate, star]
-      ring
+    convert H using 1 <;> ext v <;>
+      simp [chart14, path14, edgeProduct, equivalence14_apply, jac14,
+        Matrix.mulVec, dotProduct, Fin.sum_univ_succ, edgeDerivative, coordinate, star] <;> ring
   · have H := signal_hasStrictFDerivAt (edge_hasStrictFDerivAt true 2 3)
-    convert H using 1
-    · ext p; simp [chart14, path14, edgeProduct]
-    · ext v
-      change (equivalence14 v) 5 = _
-      simp [equivalence14_apply, jac14, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_succ, edgeDerivative, edgeProduct, coordinate, star]
-      ring
+    convert H using 1 <;> ext v <;>
+      simp [chart14, path14, edgeProduct, equivalence14_apply, jac14,
+        Matrix.mulVec, dotProduct, Fin.sum_univ_succ, edgeDerivative, coordinate, star] <;> ring
 
 end QuartetKmer

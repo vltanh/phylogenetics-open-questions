@@ -1,109 +1,110 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,array}
+\usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\R}{\mathbb R}
 \newcommand{\D}{\mathcal D}
-\title{Positive-interior ambiguity of two-mer quartet distances under the coalescent}
+\title{Open topology ambiguity of quartet $k$-mer distances for every $k\geq2$}
 \author{The-Anh Vu-Le\\\small AI-assisted research draft}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-For the Jukes--Cantor/coalescent expected two-mer distance model with an unknown
-common population parameter, we prove that two distinct four-taxon topologies
-have images whose intersection contains a nonempty open subset of the
-six-dimensional observation space. Every observation in this set has a
-representation on each topology with five strictly positive, finite branch
-lengths and a strictly positive population parameter. Consequently an open
-set of positive source parameters is topologically ambiguous. The proof uses
-a local inverse criterion and an exact rational Jacobian certificate at a
-shared star boundary. This settles the two-mer instance of the four-taxon
-question of Durden and Sullivant; values $k\geq3$ remain outside this draft.
-The accompanying Lean source is independently source-reviewed but uncompiled.
+For every fixed finite word length $k\geq2$, we prove that two distinct
+four-taxon topologies have expected $k$-mer distance images whose intersection
+contains a nonempty open subset of the six-dimensional observation space.
+Every observation in this set has a representation on each topology with five
+strictly positive, finite branch lengths and a positive unknown common
+population parameter. An open set of positive source parameters is therefore
+topologically ambiguous. The result answers the four-taxon question of Durden
+and Sullivant in their non-ultrametric Jukes--Cantor/coalescent parameterization.
+The uniform proof uses two lowest binomial coefficients, a two-dimensional
+quotient of the quartet Jacobian, and the inverse function theorem. Exact
+rational certificates for $k=2$ are retained as an independent worked example.
+The accompanying Lean source is source-reviewed but uncompiled.
 \end{abstract}
 
-\section{Question and precise scope}
+\section{Question, observation model, and main result}
 Durden and Sullivant derive coalescent corrections for expected squared
-Euclidean distances between $k$-mer count vectors. Their Section~4 asks
-whether the topology of a four-leaf tree is generically identifiable from
-one fixed $k\geq2$, and reports a suspicion of failure without an example
-\cite{DS}. We study their non-ultrametric, unrooted parameterization, with
-one unknown common effective population parameter. We specialize their
-Corollary~2.3 to $k=2$.
+Euclidean distances between $k$-mer count vectors. Their Section~4 asks whether
+a four-leaf topology is generically identifiable for a fixed $k\geq2$, and
+reports a suspicion of failure without an example~\cite{DS}. We prove failure
+for every such $k$. We use their arbitrary unrooted branch lengths and one
+unknown common effective population parameter. Competing representations may
+have different population parameters. No ultrametric restriction is imposed.
 
-Our observation is the vector of six \emph{expectations}. We make no claim
-about equality of full joint $k$-mer count distributions, aligned sequence
-laws, or expectations for several different $k$ simultaneously. The two
-competing population parameters may differ. The established source formula
-is the interface to the stochastic model; its derivation from the
-continuous-time coalescent is not reconstructed in Lean here.
+The observation is the vector of six \emph{expectations}. Equality of full
+joint $k$-mer count distributions, aligned sequence laws, or expectations for
+several different $k$ simultaneously is not asserted. The published
+Corollary~2.3 formula is the interface to the stochastic model; its derivation
+from the continuous-time coalescent is not reconstructed in Lean.
 
-Write $a_i=\exp(-4w_i/3)$ for the pendant-edge fidelities and
-$u=\exp(-4w_0/3)$ for the resolving-edge fidelity. Put
+Fan, Legried and Roch~\cite{FLR} prove a different impossibility result:
+under a two-state substitution model, whole-sequence $k$-mer counts do not
+permit statistically consistent topology estimation as sequence length grows.
+Here the data are exact coalescent-corrected expectations in a four-state
+model. Our claim is open overlap of their parameterized observation images,
+which is not supplied by that long-sequence consistency result.
+
+Write $a_i=\exp(-4w_i/3)$ for the four pendant-edge fidelities and
+$u=\exp(-4w_0/3)$ for the resolving-edge fidelity. Set
 \[
  p=(a_1,a_2,a_3,a_4,h,s),\qquad h=1-u,\qquad s=8\theta/3.
 \]
-The strictly positive finite parameter domain is
+The positive finite parameter domain is
 \[
  \D=(0,1)^4\times(0,1)\times(0,\infty)\subset\R^6.
 \]
-The order of the observed pairs is $12,13,14,23,24,34$. For split $12|34$
-define the path-product vector
-\[
- X_{12}(p)=(a_1a_2,a_1a_3(1-h),a_1a_4(1-h),
- a_2a_3(1-h),a_2a_4(1-h),a_3a_4),
-\]
-and for split $14|23$ define
-\[
- X_{14}(p)=(a_1a_2(1-h),a_1a_3(1-h),a_1a_4,
- a_2a_3,a_2a_4(1-h),a_3a_4(1-h)).
-\]
-The scalar signal and the two observation charts are
+In pair order $12,13,14,23,24,34$, the two path-product vectors are
+\begin{align*}
+ X_{12}(p)&=(a_1a_2,a_1a_3(1-h),a_1a_4(1-h),a_2a_3(1-h),a_2a_4(1-h),a_3a_4),\\
+ X_{14}(p)&=(a_1a_2(1-h),a_1a_3(1-h),a_1a_4,a_2a_3,a_2a_4(1-h),a_3a_4(1-h)).
+\end{align*}
+For each fixed integer $k\geq2$ define the signal and observation charts
 \begin{equation}\label{eq:signal}
- F_s(x)=\frac{6x}{1+s}+\frac{9x^2}{1+2s},\qquad
- f(p)_i=F_s(X_{12}(p)_i),\quad g(p)_i=F_s(X_{14}(p)_i).
+ F_{k,s}(x)=\sum_{j=1}^k\binom{k}{j}\frac{3^j x^j}{1+js},\qquad
+ f_k(p)_i=F_{k,s}(X_{12}(p)_i),\quad
+ g_k(p)_i=F_{k,s}(X_{14}(p)_i).
 \end{equation}
-For sequences of length $m\geq2$, the corresponding expected two-mer
-squared Euclidean distance is
-\[
- 2(m-1)\frac{15-F_s(x)}{16}.
-\]
-Thus equality of our signals is exactly equality of the six source-model
-expectations. The fixed affine normalization is injective.
+For sequences of length $m\geq k$, the corresponding expected squared
+Euclidean distance is
+\begin{equation}\label{eq:distance}
+ 2(m-k+1)\frac{4^k-1-F_{k,s}(x)}{4^k}.
+\end{equation}
+This fixed affine transformation is injective, so signal equality is exactly
+expected-distance equality.
 
 \begin{theorem}[Open positive-interior ambiguity]\label{thm:main}
-There is a nonempty open set $W\subset\R^6$ such that
-\[
- W\subset f(\D)\cap g(\D).
-\]
-Moreover, there is a nonempty open set $U\subset\D$ such that for every
-$p\in U$ there is $q\in\D$ with $g(q)=f(p)$.
+For every integer $k\geq2$, there is a nonempty open set $W\subset\R^6$ such
+that $W\subset f_k(\D)\cap g_k(\D)$. Moreover, there is a nonempty open set
+$U\subset\D$ such that for every $p\in U$ there is $q\in\D$ with
+$g_k(q)=f_k(p)$.
 \end{theorem}
 
-The second assertion rules out generic topology identifiability for $k=2$
-in the usual algebraic or almost-everywhere senses: the ambiguous source
-set contains an open subset of the full six-dimensional parameter domain.
-The use of a star in the proof does not restrict the conclusion to
-zero-length branches. All parameters in $U$ and their exhibited competitors
-belong to $\D$.
+Consequently topology is not generically identifiable from these expectations
+for any fixed $k\geq2$, in either the algebraic or almost-everywhere sense.
+The ambiguous source set contains an open subset of the full six-dimensional
+parameter domain. Although the proof starts at a star boundary, all
+representations in the conclusion have positive resolving edges. The theorem
+quantifies over all finite $k$; it does not assert one common ambiguous region
+or one common pair of parameters for all $k$ simultaneously.
 
 \section{A local overlap criterion}
-The following elementary consequence of the inverse function theorem makes
-the strict-interior conclusion explicit. It is also useful for other
-statistical parameterizations with shared unresolved boundaries.
+The following elementary consequence of the inverse function theorem is
+independent of the observation model.
 
 \begin{lemma}[Common inward direction]\label{lem:overlap}
 Let $f,g:\R^n\to\R^n$ be strictly differentiable at $a,b$, respectively,
 with invertible derivatives $J,K$, and suppose $f(a)=g(b)$. Let
 $\ell_1,\ell_2:\R^n\to\R$ be linear functionals and let $A,B$ be open
-neighborhoods of $a,b$. If some $v\in\R^n$ satisfies
+neighbourhoods of $a,b$. If some observation direction $v$ satisfies
 \[
  \ell_1(J^{-1}v)>0,\qquad \ell_2(K^{-1}v)>0,
 \]
-then the intersection
+then
 \[
  f\{x\in A:\ell_1(x)>\ell_1(a)\}\ \cap\
  g\{x\in B:\ell_2(x)>\ell_2(b)\}
@@ -111,151 +112,262 @@ then the intersection
 contains a nonempty open set.
 \end{lemma}
 \begin{proof}
-The inverse function theorem supplies local inverses $r_f,r_g$ on
-neighborhoods of $z=f(a)=g(b)$. Their derivatives at $z$ are $J^{-1}$ and
-$K^{-1}$. Along the observation ray $z+tv$, the derivatives at $t=0$ of
-$\ell_1(r_f(z+tv))$ and $\ell_2(r_g(z+tv))$ are strictly positive.
-For all sufficiently small $t>0$, both strict inequalities in the statement
-hold. Continuity keeps the inverse images in $A,B$ and inside the
-homeomorphism domains. Fix one such $t$. Each local homeomorphism sends
-its open strict-halfspace parameter set to an open set containing $z+tv$.
-The intersection of those two open images is the required set.
+The inverse function theorem gives local inverses $r_f,r_g$ near the common
+observation $z=f(a)=g(b)$, with derivatives $J^{-1},K^{-1}$. Along the ray
+$z+tv$, both scalar inverse coordinates have positive derivative at $t=0$.
+They therefore satisfy the strict inequalities for all sufficiently small
+$t>0$. Continuity keeps their preimages inside $A,B$ and their local
+homeomorphism domains. Fix such a $t$. The images of the open strict-halfspace
+parts of those domains are open and both contain $z+tv$; their intersection
+is the required set.
 \end{proof}
 
-An observation overlap also gives an open source overlap. If $D$ is open,
-$f$ is continuous on $D$, and nonempty open $W$ is contained in
-$f(D)\cap g(D')$, then $D\cap f^{-1}(W)$ is open and nonempty. For every
-$x$ in this set, $f(x)\in g(D')$. This fact is formalized separately as
-\texttt{exists\_open\_source\_ambiguity}.
+If $\D$ is open, $f$ is continuous on $\D$, and nonempty open $W$ lies in
+$f(\D)\cap g(\D')$, then $\D\cap f^{-1}(W)$ is open and nonempty. Every
+point of this set has a competing representation in $\D'$. This proves the
+source-open conclusion from the observation-open conclusion and is separately
+included in the Lean development.
 
-\section{An exact certificate at a star}
-Use the common boundary point
+\section{The removable population tangent for all word lengths}
+Fix the population coordinate at $s=1$. Write
+\begin{align*}
+ A_k(x)&=\partial_xF_{k,1}(x)
+   =\sum_{j=1}^k\binom{k}{j}\frac{3^j j}{1+j}x^{j-1},\\
+ C_k(x)&=\frac{\partial_sF_{k,s}(x)|_{s=1}}{x}
+   =-\sum_{j=1}^k\binom{k}{j}\frac{3^j j}{(1+j)^2}x^{j-1},\\
+ w_k(x)&=C_k(x)/A_k(x).
+\end{align*}
+The second expression defines $C_k$ at zero as well. For $x>0$, $w_k$ is
+exactly $(\partial_sF)/(x\partial_xF)$ at $s=1$.
+
+\begin{lemma}[Uniform low-coefficient calculation]\label{lem:expansion}
+For $k\geq2$, $A_k(x)>0$ whenever $x\geq0$. The ratio $w_k$ is differentiable
+at zero, and
 \[
- p_*=(1/5,2/5,3/5,4/5,0,1).
+ w_k(0)=-\tfrac12,\qquad w'_k(0)=\frac{k-1}{3}>0.
 \]
-Both charts extend smoothly to a neighborhood of this point. Their common
-value is
+\end{lemma}
+\begin{proof}
+Every coefficient of $A_k$ is nonnegative and its constant coefficient is
+$3k/2>0$. Only the terms $j=1,2$ contribute to the values and first derivatives
+at zero. They give
 \[
- f(p_*)=g(p_*)=\frac1{625}(162,252,348,558,792,1332).
+ \begin{array}{c|cc}
+ &\text{value at }0&\text{derivative at }0\\\hline
+ A_k&3k/2&3k(k-1)\\
+ C_k&-3k/4&-k(k-1).
+ \end{array}
 \]
-Write $J=Df(p_*)$ and $K=Dg(p_*)$. In the coordinate order fixed above,
+The denominator is nonzero at zero, so the quotient rule applies. Substitution
+gives $w_k(0)=-1/2$ and
 \[
-J=\begin{pmatrix}
+ \frac{[-k(k-1)](3k/2)-[-3k/4][3k(k-1)]}{(3k/2)^2}
+ =\frac{k-1}{3}.
+\]
+The formal proof differentiates the exact finite binomial sum; no truncated
+series is substituted for the source signal.
+\end{proof}
+
+\section{A two-dimensional quotient of the Jacobian}
+At a star $p_*=(a_1,a_2,a_3,a_4,0,1)$ with positive pendant fidelities, set
+$x_{ij}=a_i a_j$. Divide observation row $ij$ of each Jacobian by the positive
+quantity $x_{ij}A_k(x_{ij})$ and use relative pendant tangent coordinates
+$b_i=\delta a_i/a_i$. Each normalized row is
+\begin{equation}\label{eq:row}
+ b_i+b_j-c_{ij}\,\delta h+w_k(x_{ij})\,\delta s,
+\end{equation}
+where $c_{ij}=1$ for a pair crossing the split and $0$ for a cherry pair.
+Let $N_{12}(w),N_{14}(w)$ denote these normalized linear maps for an arbitrary
+population-tangent vector $w\in\R^6$.
+
+Define two opposite-pair contrasts
+\[
+ Q_1(y)=y_{12}+y_{34}-y_{13}-y_{24},\qquad
+ Q_2(y)=y_{12}+y_{34}-y_{14}-y_{23},
+\]
+and write $\alpha=Q_1(w)$, $\beta=Q_2(w)$. Both contrasts annihilate every
+pendant column in Equation~\eqref{eq:row}. The remaining two columns are
+\begin{equation}\label{eq:quotient}
+ \begin{array}{c|cc}
+ &\delta h&\delta s\\\hline
+ QN_{12}&(2,2)^{\mathsf T}&(\alpha,\beta)^{\mathsf T}\\
+ QN_{14}&(0,-2)^{\mathsf T}&(\alpha,\beta)^{\mathsf T}.
+ \end{array}
+\end{equation}
+
+\begin{lemma}[Quotient geometry]\label{lem:geometry}
+If $\alpha>0$ and $\beta-\alpha>0$, both normalized maps are invertible.
+For $\bar v=(0,-1,-1,-1,-1,0)=N_{12}e_h$,
+\[
+ (N_{12}^{-1}\bar v)_h=1,\qquad
+ (N_{14}^{-1}\bar v)_h=\frac{\beta-\alpha}{\alpha}>0.
+\]
+The same inward property holds for the original observation Jacobians with
+observation direction $v=J_{12}e_h$.
+\end{lemma}
+\begin{proof}
+The two quotient matrices have determinants $2(\beta-\alpha)$ and
+$2\alpha$. If a normalized tangent lies in the kernel, the quotient equations
+first force $\delta h=\delta s=0$. The remaining equations are
+$b_i+b_j=0$ for all pairs, which force every $b_i=0$. Thus each six-dimensional
+endomorphism is injective and hence invertible.
+
+The first inverse identity follows from the definition of $\bar v$.
+For the second, $Q\bar v=(2,2)$, so
+\[
+ \alpha\,\delta s=2,\qquad -2\delta h+\beta\,\delta s=2.
+\]
+Eliminating $\delta s$ gives the stated value of $\delta h$. Finally,
+$J=RNP$, where $R$ is the positive diagonal row scaling and
+$P=\operatorname{diag}(a_1^{-1},\ldots,a_4^{-1},1,1)$. These are invertible,
+and $P$ leaves the $h$ coordinate unchanged. Since $J_{12}e_h=R\bar v$,
+the two original inverse $h$ coordinates equal their normalized values.
+\end{proof}
+
+\section{Choosing the star and proving open ambiguity}
+
+\begin{lemma}[Small positive fidelities]\label{lem:small}
+If a real function $w$ is differentiable at zero and $w'(0)>0$, there are
+arbitrarily small $\varepsilon>0$ for which
+\[
+ w(2\varepsilon^2)+w(12\varepsilon^2)
+ >w(3\varepsilon^2)+w(8\varepsilon^2)
+ >w(4\varepsilon^2)+w(6\varepsilon^2).
+\]
+In particular one can require $\varepsilon<1/4$.
+\end{lemma}
+\begin{proof}
+Let $d=w'(0)>0$. The functions
+\[
+ H_1(t)=w(2t)+w(12t)-w(3t)-w(8t),\quad
+ H_2(t)=w(3t)+w(8t)-w(4t)-w(6t)
+\]
+vanish at zero and have derivatives $3d$ and $d$ there. Both are therefore
+positive for all sufficiently small $t>0$. Take $\varepsilon=\sqrt t$ and
+restrict $t$ further to satisfy any desired positive upper bound on
+$\varepsilon$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $k\geq2$. Apply Lemmas~\ref{lem:expansion} and~\ref{lem:small} to $w_k$
+and choose $0<\varepsilon<1/4$. At the star
+\[
+ p_*=(\varepsilon,2\varepsilon,3\varepsilon,4\varepsilon,0,1),
+\]
+the path products are $\varepsilon^2(2,3,4,6,8,12)$, and both charts have
+the same image. The first strict inequality in Lemma~\ref{lem:small} gives
+$\alpha>0$; the second gives $\beta-\alpha>0$. The rational charts extend
+smoothly to a neighbourhood of $p_*$ because all population denominators are
+positive there. Their strict derivatives are exactly the Jacobians in
+Equation~\eqref{eq:row}; Lemma~\ref{lem:geometry} makes both invertible and
+provides a common inward direction.
+
+Let $A=B$ consist of all parameters with the four pendant fidelities in
+$(0,1)$, with $h<1$, and with $s>0$, omitting only $h>0$. This is an open
+neighbourhood of $p_*$. Apply Lemma~\ref{lem:overlap} with $\ell_1=\ell_2=h$.
+Its two strict-halfspace domains are exactly $\D$, yielding the open
+observation set $W$. Finally $f_k$ is continuous on $\D$, since its finite
+sum denominators are positive. The set $U=\D\cap f_k^{-1}(W)$ gives the
+source-open conclusion.
+\end{proof}
+
+\begin{corollary}[Expected-distance ambiguity]\label{cor:distance}
+For every fixed $k\geq2$ and every sequence length $m\geq k$, the two
+quartet topologies have a nonempty open overlap of normalized expected-distance
+images, and admit positive finite parameter vectors with identical
+six expected $k$-mer distances. Equality of signals is equivalent to equality
+after the normalization $z_i\mapsto(4^k-1-z_i)/4^k$.
+\end{corollary}
+\begin{proof}
+The affine normalization is a homeomorphism, so it carries $W$ to a nonempty
+open overlap. Choose a point of that overlap and a preimage in each topology.
+The denominator $4^k$ is nonzero, so the normalization is injective coordinatewise.
+The further common factor $2(m-k+1)$ in Equation~\eqref{eq:distance} is
+strictly positive and preserves equality.
+\end{proof}
+
+\section{An independent exact two-mer certificate}
+The original two-mer certificate is retained as a separate exact example.
+It uses the star
+\[
+ p_0=(1/5,2/5,3/5,4/5,0,1),\qquad
+ f_2(p_0)=g_2(p_0)=\tfrac1{625}(162,252,348,558,792,1332).
+\]
+The derivative for split $12|34$ is
+\[
+ J=\begin{pmatrix}
 174/125&87/125&0&0&0&-83/625\\
 279/125&0&93/125&0&-279/625&-261/1250\\
 396/125&0&0&99/125&-396/625&-182/625\\
 0&333/125&222/125&0&-666/625&-297/625\\
 0&492/125&0&246/125&-984/625&-428/625\\
 0&0&588/125&441/125&0&-738/625
-\end{pmatrix},
-\]
-\[
-K=\begin{pmatrix}
-174/125&87/125&0&0&-174/625&-83/625\\
-279/125&0&93/125&0&-279/625&-261/1250\\
-396/125&0&0&99/125&0&-182/625\\
-0&333/125&222/125&0&0&-297/625\\
-0&492/125&0&246/125&-984/625&-428/625\\
-0&0&588/125&441/125&-1764/625&-738/625
 \end{pmatrix}.
 \]
-The partial derivatives used to obtain these matrices are, at $s=1$,
+The derivative $K$ for split $14|23$ has the same pendant and population
+columns; replace its fifth column by
+$(-174,-279,0,0,-984,-1764)^{\mathsf T}/625$.
+For $v=(0,-279,-396,-666,-984,0)/625$, the exact identities are
 \[
- \partial_xF_s(x)=3+6x,\qquad
- \partial_sF_s(x)=-\frac32x-2x^2.
+ J^{-1}v=(0,0,0,0,1,0),
 \]
-For a cross-split pair the derivative of $a_i a_j(1-h)$ at $h=0$ is
-$a_j\, da_i+a_i\,da_j-a_i a_j\,dh$; for a cherry pair the final term is absent.
-
-\begin{lemma}[Rational inward certificate]\label{lem:cert}
-The matrices $J,K$ above are invertible. Define
 \[
- v=(0,-279/625,-396/625,-666/625,-984/625,0).
-\]
-Then $J^{-1}v=(0,0,0,0,1,0)$ and
-\[
- K^{-1}v=
- \left(
- \frac{179392381}{13092750},\frac{182519659}{7339875},
+ K^{-1}v=\left(\frac{179392381}{13092750},\frac{182519659}{7339875},
  \frac{172150409}{4893250},\frac{293395262}{6546375},
- \frac{1421}{3663},\frac{3612182}{13225}
- \right).
+ \frac{1421}{3663},\frac{3612182}{13225}\right).
 \]
-In particular the fifth coordinate of each inverse direction is positive.
-\end{lemma}
-\begin{proof}
-The accompanying canonical definitions give rational matrices $J^{-1},K^{-1}$.
-Multiplying on both sides gives the identity in each case, and direct
-multiplication gives the displayed direction identities. These four matrix
-products and two vector products are the exact certificates used by the Lean
-draft. Independently, the symbolic verification script computes
+The Lean definitions contain rational matrices for both inverses; multiplication
+on both sides gives the identity. Independent symbolic differentiation gives
 \[
  \det J=-\frac{420860821248}{3814697265625},\qquad
  \det K=-\frac{1084879090944}{3814697265625}.
 \]
-The displayed determinant values are diagnostic checks; the formal
-nonsingularity proof uses the explicit inverses.
-\end{proof}
+These determinants are diagnostic checks; the original formal proof uses the
+explicit inverse matrices. The all-$k$ proof instead uses the uniform quotient
+argument and does not rely on checking any finite list of word lengths.
 
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-Let $A=B$ consist of parameters with all four pendant fidelities in $(0,1)$,
-$h<1$, and $s>0$; the inequality $h>0$ is omitted. This is an open
-neighborhood of $p_*$. Apply Lemma~\ref{lem:overlap} with
-$a=b=p_*$, $\ell_1(p)=\ell_2(p)=h$, and the vector $v$ of
-Lemma~\ref{lem:cert}. The two inverse derivatives of $h$ are $1$ and
-$1421/3663$, so both are strictly positive. The two strict-halfspace
-domains in the lemma are exactly $\D$. This gives the claimed $W$.
-The chart $f$ is continuous throughout $\D$, because its denominators are
-positive there. Taking $U=\D\cap f^{-1}(W)$ proves the second assertion.
-\end{proof}
+\section{Formalization, verification, and boundaries}
+The package pins Lean \texttt{v4.37.0-rc1} and Mathlib. The proof and Palomar
+Solution contain no proof placeholders or custom axioms. Independent source
+review covers the coefficient identities, strict derivatives, quotient
+geometry, local-inverse argument, and the relevant Mathlib interfaces.
+Exact SymPy checks separately reconstruct the two-mer Jacobians and verify
+the symbolic all-$k$ coefficient and quotient identities. Finite diagnostic
+checks are explicitly distinguished from the uniform proof.
 
-\begin{corollary}[Exact positive collisions for expected distances]\label{cor:distance}
-There are parameter vectors $p,q\in\D$ on splits $12|34$ and $14|23$
-whose six expected two-mer squared Euclidean distances are identical.
-Equality of signal vectors is equivalent to equality after applying the
-normalization $z_i\mapsto(15-z_i)/16$.
-\end{corollary}
-\begin{proof}
-Choose a point of $W$ and one preimage in each domain. For normalization,
-cancel the common nonzero denominator $16$ coordinatewise. Multiplication
-by the further common positive factor $2(m-1)$ preserves equality.
-\end{proof}
-
-\section{Formalization, verification, and remaining work}
-The Lean \texttt{v4.37.0-rc1} package pins Mathlib and contains no proof
-placeholders or custom axioms in the proof or Palomar Solution. Two agents
-independently reviewed the calculus, matrix identities, and Mathlib APIs.
-Exact SymPy checks reconstruct both Jacobians from Equation~\eqref{eq:signal}
-and verify all inverse and inward-direction certificates. Lean compilation,
-kernel checking, and Palomar comparison have not run: this is a
-source-reviewed proof draft.
-
-\begin{center}
-\small
-\begin{tabular}{p{.31\linewidth}p{.6\linewidth}}
+\begin{center}\small
+\begin{tabular}{@{}p{.24\linewidth}>{\raggedright\arraybackslash}p{.72\linewidth}@{}}
 \toprule
-Manuscript result & Lean declaration(s)\\
-\midrule
-Theorem~\ref{thm:main} & \texttt{two\_mer\_open\_overlap},\\
- & \texttt{two\_mer\_open\_parameter\_ambiguity}\\
+Manuscript result & Lean declarations\\\midrule
+Theorem~\ref{thm:main} & \texttt{all\_k\_open\_overlap},
+\texttt{all\_k\_open\_parameter\_ambiguity}\\
 Lemma~\ref{lem:overlap} & \texttt{exists\_open\_overlap\_of\_inward\_direction}\\
-Lemma~\ref{lem:cert} & \texttt{inverse12\_right}, \texttt{inverse12\_left},\\
- & \texttt{inverse14\_right}, \texttt{inverse14\_left},\\
- & \texttt{inward12\_certificate}, \texttt{inward14\_certificate}\\
-Corollary~\ref{cor:distance} & \texttt{two\_mer\_distance\_collision},\\
- & \texttt{normalized\_distance\_eq\_iff}\\
-Derivative calculation & \texttt{chart12\_hasStrictFDerivAt},\\
- & \texttt{chart14\_hasStrictFDerivAt}\\
+Lemma~\ref{lem:expansion} & \texttt{slopeX\_pos}, \texttt{slopeX\_zero},
+\texttt{slopeS\_zero}, \texttt{slopeX\_hasDerivAt\_zero},
+\texttt{slopeS\_hasDerivAt\_zero}, \texttt{populationRatio\_hasDerivAt}\\
+Lemma~\ref{lem:geometry} & \texttt{quotient12}, \texttt{quotient14},
+\texttt{normal12\_injective}, \texttt{normal14\_injective},
+\texttt{normal14\_inward\_coordinate}, \texttt{mer\_inverse12\_inward},
+\texttt{mer\_inverse14\_inward}\\
+Lemma~\ref{lem:small} & \texttt{exists\_fidelity\_below\_of\_deriv\_pos}\\
+Corollary~\ref{cor:distance} & \texttt{mer\_normalized\_distance\_eq\_iff},
+\texttt{all\_k\_distance\_open\_overlap}, \texttt{all\_k\_distance\_collision}\\
+Strict derivatives & \texttt{merChart12\_hasStrictFDerivAt},
+\texttt{merChart14\_hasStrictFDerivAt}\\
+Two-mer example & \texttt{inverse12\_left/right}, \texttt{inverse14\_left/right},
+\texttt{inward12\_certificate}, \texttt{inward14\_certificate}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The $k\geq3$ case is unclaimed; a separate continuation note records an
-all-$k$ small-fidelity expansion and its unclosed formal steps. Ultrametric
-restrictions and quantitative sizes of ambiguous regions are also outside
-this draft. Targeted searches found no later answer to this precise
-four-taxon two-mer question; publication priority and independent human
-review remain to be established.
+Lean compilation, kernel checking, the axiom audit, and Palomar comparison
+have not run. The deliverable is a source-reviewed proof draft. The coalescent
+expectation formula is credited source input, not a mechanized stochastic
+construction. Ultrametric restrictions, quantitative sizes of ambiguous
+regions, and additional observations that restore identifiability are outside
+this draft. Targeted searches found no later resolution of this precise
+four-taxon question; publication priority and independent human review remain
+to be established.
 
 \begin{thebibliography}{9}
 \bibitem{DS}
@@ -264,9 +376,14 @@ Identifiability of phylogenetic parameters from $k$-mer data under the coalescen
 \emph{Bulletin of Mathematical Biology} 81 (2019), 431--451.
 \href{https://doi.org/10.1007/s11538-018-0399-1}{doi:10.1007/s11538-018-0399-1}.
 Preprint: \href{https://arxiv.org/abs/1705.06993}{arXiv:1705.06993}.
+\bibitem{FLR}
+W.-T.~L.~Fan, B.~Legried and S.~Roch.
+Impossibility of phylogeny reconstruction from $k$-mer counts.
+\emph{Annals of Applied Probability} 32 (2022), 4893--4913.
+Preprint: \href{https://arxiv.org/abs/2010.14460}{arXiv:2010.14460}.
 \bibitem{Mathlib}
-The Mathlib Community.
-The Lean mathematical library. CPP 2020, 367--381.
+The Mathlib Community. The Lean mathematical library.
+CPP 2020, 367--381.
 \href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
 \end{thebibliography}
 \end{document}

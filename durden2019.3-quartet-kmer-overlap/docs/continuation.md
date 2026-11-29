@@ -1,31 +1,25 @@
-# Continuation: the all-k extension is not claimed
+# Development note: the all-k extension is closed
 
-For k >= 2 and scaled population s > 0, the source signal is
+The first version proved the k=2 instance with exact rational matrices and
+recorded an unclaimed all-k route. This revision closes that route for every
+fixed finite k≥2.
 
-    F(k,s,x) = sum(j=1..k) binomial(k,j) * 3^j * x^j / (1+j*s).
+| Earlier obligation | Completed proof source |
+|---|---|
+| Removable population-tangent expansion | `AllKExpansion.lean`: exact finite sums, value −1/2 and derivative (k−1)/3 at zero |
+| Uniform Jacobian quotient | `AllKGeometry.lean`: opposite-pair contrasts, injectivity, and inverse resolving-edge coordinate |
+| Strictly positive inward direction | `SmallFidelity.lean` plus `mer_inverse12_inward` and `mer_inverse14_inward` |
+| Actual model derivative and open overlap | `AllKDerivatives.lean`, `LocalOverlap.lean`, and `AllKMain.lean` |
 
-The normalized population tangent is
+The proof fixes the base population coordinate at s=1. This is sufficient:
+the inverse charts vary the population parameter and all other coordinates,
+producing full-dimensional open overlaps. The coefficients needed for arbitrary
+positive base s are also elementary, but are unnecessary for the stated result.
 
-    w(k,s,x) = (partial_s F)/(x * partial_x F).
+The rational k=2 matrices remain as an independent certificate, not as evidence
+for an extrapolation in k. Finite diagnostic k-values in the Python checks are
+also not used as a proof of the universal statement.
 
-After cancelling x, it extends analytically to x=0. Direct expansion gives
-
-    w(k,s,0) = -1/(1+s),
-    partial_x w(k,s,0) = 3*(k-1)*s/(1+2*s)^2 > 0.
-
-At pendant fidelities epsilon*(1,2,3,4), the three pair-product sums are
-14,11,10 times epsilon^2. Consequently the three opposite-pair sums of w
-have distinct leading coefficients. This should imply nonsingularity of all
-three quartet charts for sufficiently small positive epsilon, and two of
-those charts have compatible inward directions. The generic overlap lemma
-already proved in `LocalOverlap.lean` then supplies open nonidentifiability.
-
-Remaining steps before promoting this route into the paper:
-
-1. Prove the removable rational extension and its derivative for arbitrary k.
-2. Prove the determinant/quotient identity uniformly in k, including signs.
-3. Obtain a compatible positive inward direction with all denominators nonzero.
-4. Connect those statements to the existing analytic overlap lemma.
-
-These formulas are a source-reviewed route, not a completed all-k proof or
-Palomar target. No claim is made for k >= 3 in this package.
+Remaining work is compilation and independent review, together with optional
+quantitative overlap bounds, clock restrictions, and joint observations at
+several word lengths. No claim about those extensions is included.
