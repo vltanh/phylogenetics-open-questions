@@ -15,7 +15,7 @@ argument was available after checking the source.
 | --- | ---: | --- | --- |
 | `evans2004.2` | 2004 | Sharp branch-length identified sets and inverse conditioning under a rate second-moment bound | The moment bound is supplied; full joint inference from an unknown phylogeny remains open. |
 | `matsen2008.2` | 2008 | An exact two/four-point star-mixture projection, constructive separation, and obstructions invisible in proper marginals | A full unrestricted H-description for all taxa is not claimed. |
-| `francis2018-identifiability.3` | 2018 | Identifiability with independent switching probabilities through a symmetric hidden Markov model | The biological graph reconstruction bridge and singular switching cases need explicit treatment. |
+| `francis2018-identifiability.3` | 2018 | Identifiability with independent switching probabilities through a symmetric hidden Markov model | Published graph bridges require a known mutation parameter; vertex-specific rate assignment and the phylogenetic half-rate locus remain open. |
 
 These are reviewed research drafts. Lean compilation and Palomar kernel
 comparison are not required for this round and must not be described as having
@@ -84,6 +84,36 @@ The new draft must distinguish this starting description from the derived
 projection inequalities and marginal obstructions.
 
 ## Final package and review records
+
+All three catalogue entries are marked **partial**. The completed packages are:
+
+| Package | Strongest result | Independent Palomar targets |
+| --- | --- | ---: |
+| [Rate moment certificates](evans2004.2-rate-moment-certificates/) | Sharp possible-length intervals from one contrast, positive-rate endpoint classification, exact rational endpoint enclosures and optimal local conditioning | 13 |
+| [Star moment polytope](matsen2008.2-star-moment-polytope/) | Exact all-order pair/fourth projection with constructive separation; for every `n >= 6`, a positive law lies outside the star polytope while every proper marginal belongs | 16 |
+| [Independent switching](francis2018-identifiability.3-independent-switching/) | Full symmetric HMM identification within the nonsingular separated class, unknown state count, exact switching-rank boundary and half-rate averaging/fibres | 12 |
+
+The star result includes both directions between the actual endpoint-star
+projection and the cardinality-mixture model. Its infinite obstruction includes
+normalization, positivity, every Fourier coordinate and actual probability
+marginalization. The switching result identifies the whole transition matrix up
+to hidden-state permutation; that is not an assignment of rates to named
+reticulations. Both competing HMMs must satisfy separation and nonsingularity.
+
+The coordinating agent reviewed all three mathematical arguments. Separate
+agents cross-reviewed the star and HMM arguments. Exact arithmetic checks and
+high-precision regressions are recorded separately in each package; the rate
+solver's rational enclosures are not a Lean refinement. Each paper was rendered
+and visually checked. All 41 written Challenge/Solution signatures, canonical
+definition independence, proof-source placeholder scans and v0.4 metadata schema
+checks passed. These are source/package checks: Lean elaboration, kernel checks,
+runtime axiom audits, Palomar Comparator and NanoDa were not run.
+
+Each directory contains `submission.zip` and `submission.sha256`. The archives
+include the paper, pinned Lean project, independent statements and solutions,
+metadata, checks, license, a static-check report and a per-file SHA-256 manifest.
+They are reproduced with `scripts/package_identifiability_drafts.py`; source
+consistency is checked with `scripts/check_identifiability_drafts.py`.
 
 The per-question READMEs, theorem correspondence tables, and
 `checks/VERIFICATION.md` files are the authoritative records of scope and

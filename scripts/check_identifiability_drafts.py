@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import re
+import tomllib
 from pathlib import Path
 
 
@@ -138,8 +139,17 @@ def check_package(name: str) -> dict:
     lean_root = directory / "lean"
     for relative in ("README.md", "docs/paper.tex", "docs/paper.pdf",
                      "lean/lakefile.toml", "lean/lean-toolchain",
-                     "lean/lake-manifest.json", "checks/VERIFICATION.md"):
+                     "lean/lake-manifest.json", "checks/VERIFICATION.md", "checks/verify.py"):
         assert (directory / relative).is_file(), f"{name}: missing {relative}"
+    lake = tomllib.loads((lean_root / "lakefile.toml").read_text())
+    manifest = json.loads((lean_root / "lake-manifest.json").read_text())
+    assert lake["name"] == manifest["name"], f"{name}: project/manifest name mismatch"
+    requirement = next(p for p in lake["require"] if p["name"] == "mathlib")
+    resolved = next(p for p in manifest["packages"] if p["name"] == "mathlib")
+    assert requirement["rev"] == resolved["rev"] == resolved["inputRev"] == (
+        "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
+    ), f"{name}: inconsistent pinned Mathlib revision"
+    assert (lean_root / "lean-toolchain").read_text().strip() == "leanprover/lean4:v4.37.0-rc1"
     configs = list((lean_root / "palomar").glob("*/comparator.json"))
     assert len(configs) == 1, f"{name}: expected one comparator configuration"
     config = json.loads(configs[0].read_text())
