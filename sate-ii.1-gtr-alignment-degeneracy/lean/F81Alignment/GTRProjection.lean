@@ -2,7 +2,6 @@ module
 public import F81Alignment.GTRQuartet
 public import Mathlib.Data.List.Basic
 public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.List
-public import Mathlib.Tactic.Omega
 
 @[expose] public section
 noncomputable section

@@ -22,14 +22,16 @@ theorem swap_after_keep (hα : BinaryAlphabet α) (hw : w.Nonnegative)
   | @keep k x y c h =>
       obtain ⟨hk, htail⟩ := List.cons.inj hy
       clear hy
-      rename htail => hy
+      have hy := htail
+      clear htail
       subst k
       subst r
       exact ⟨_, .swap a b hab h, by linarith⟩
   | @sub k v x y c h =>
       obtain ⟨hv, htail⟩ := List.cons.inj hy
       clear hy
-      rename htail => hy
+      have hy := htail
+      clear htail
       subst v
       subst r
       rcases hα a b hab k with hk | hk
@@ -40,7 +42,8 @@ theorem swap_after_keep (hα : BinaryAlphabet α) (hw : w.Nonnegative)
   | @ins v x y c h =>
       obtain ⟨hv, htail⟩ := List.cons.inj hy
       clear hy
-      rename htail => hy
+      have hy := htail
+      clear htail
       subst v
       subst r
       exact ⟨_, .ins b (.keep a h), by linarith [ht a b hab]⟩
@@ -55,7 +58,8 @@ theorem swap_after_keep (hα : BinaryAlphabet α) (hw : w.Nonnegative)
   | @swap u v huv x y c h =>
       obtain ⟨hv, htail⟩ := List.cons.inj hy
       clear hy
-      rename htail => hy
+      have hy := htail
+      clear htail
       subst v
       subst r
       rcases hα a b hab u with hu | hu
@@ -82,13 +86,15 @@ theorem swap_target_head (hα : BinaryAlphabet α) (hw : w.Nonnegative)
   | @keep k x y c h =>
       obtain ⟨hk, htail⟩ := List.cons.inj hy
       clear hy
-      rename htail => hy
+      have hy := htail
+      clear htail
       subst k
       exact swap_after_keep hα hw ht hτ h a b r hab hy
   | @sub k v x y c h =>
       obtain ⟨hv, htail⟩ := List.cons.inj hy
       clear hy
-      rename htail => hy
+      have hy := htail
+      clear htail
       subst v
       rcases hα a b hab k with hk | hk
       · subst k
@@ -100,18 +106,21 @@ theorem swap_target_head (hα : BinaryAlphabet α) (hw : w.Nonnegative)
   | @ins v x y c h =>
       obtain ⟨hv, htail⟩ := List.cons.inj hy
       clear hy
-      rename htail => hy
+      have hy := htail
+      clear htail
       subst v
       obtain ⟨d, hd, hb⟩ := insert_target hα h [b] r a hy
       exact ⟨d, hd, by linarith [ht a b hab]⟩
   | @swap u v huv x y c h =>
       obtain ⟨hv, htail⟩ := List.cons.inj hy
       clear hy
-      rename htail => hy
+      have hy := htail
+      clear htail
       subst v
       obtain ⟨hu, htail⟩ := List.cons.inj hy
       clear hy
-      rename htail => hy
+      have hy := htail
+      clear htail
       subst u
       subst r
       exact ⟨c, .keep b (.keep a h), by linarith [ht b a huv, ht a b hab]⟩
@@ -135,21 +144,24 @@ theorem swap_target (hα : BinaryAlphabet α) (hw : w.Nonnegative)
       | @keep k x y c h =>
           obtain ⟨he, htail⟩ := List.cons.inj hy
           clear hy
-          rename htail => hy
+          have hy := htail
+          clear htail
           subst e
           obtain ⟨d, hd, hb⟩ := swap_target hα hw ht hτ h l a b r hab hy
           exact ⟨d, .keep k hd, hb⟩
       | @sub k v x y c h =>
           obtain ⟨he, htail⟩ := List.cons.inj hy
           clear hy
-          rename htail => hy
+          have hy := htail
+          clear htail
           subst e
           obtain ⟨d, hd, hb⟩ := swap_target hα hw ht hτ h l a b r hab hy
           exact ⟨_, .sub k v hd, by linarith⟩
       | @ins v x y c h =>
           obtain ⟨he, htail⟩ := List.cons.inj hy
           clear hy
-          rename htail => hy
+          have hy := htail
+          clear htail
           subst e
           obtain ⟨d, hd, hb⟩ := swap_target hα hw ht hτ h l a b r hab hy
           exact ⟨_, .ins v hd, by linarith⟩
@@ -159,13 +171,15 @@ theorem swap_target (hα : BinaryAlphabet α) (hw : w.Nonnegative)
       | @swap u v huv x y c h =>
           obtain ⟨he, htail⟩ := List.cons.inj hy
           clear hy
-          rename htail => hy
+          have hy := htail
+          clear htail
           subst e
           cases l with
           | nil =>
               obtain ⟨hu, htail⟩ := List.cons.inj hy
               clear hy
-              rename htail => hy
+              have hy := htail
+              clear htail
               subst u
               rcases hα a v huv b with hb | hb
               · exact False.elim (hab hb.symm)
@@ -178,7 +192,8 @@ theorem swap_target (hα : BinaryAlphabet α) (hw : w.Nonnegative)
           | cons f l =>
               obtain ⟨hf, htail⟩ := List.cons.inj hy
               clear hy
-              rename htail => hy
+              have hy := htail
+              clear htail
               subst f
               obtain ⟨d, hd, hb⟩ := swap_target hα hw ht hτ h l a b r hab hy
               exact ⟨_, .swap u v huv hd, by linarith⟩

@@ -30,21 +30,24 @@ theorem insert_target (hα : BinaryAlphabet α)
       | @keep k x y c h =>
           obtain ⟨hk, htail⟩ := List.cons.inj hy
           clear hy
-          rename htail => hy
+          have hy := htail
+          clear htail
           subst a
           obtain ⟨d, hd, hb⟩ := insert_target hα h l r b hy
           exact ⟨d, .keep k hd, hb⟩
       | @sub k v x y c h =>
           obtain ⟨hv, htail⟩ := List.cons.inj hy
           clear hy
-          rename htail => hy
+          have hy := htail
+          clear htail
           subst a
           obtain ⟨d, hd, hb⟩ := insert_target hα h l r b hy
           exact ⟨_, .sub k v hd, by linarith⟩
       | @ins v x y c h =>
           obtain ⟨hv, htail⟩ := List.cons.inj hy
           clear hy
-          rename htail => hy
+          have hy := htail
+          clear htail
           subst a
           obtain ⟨d, hd, hb⟩ := insert_target hα h l r b hy
           exact ⟨_, .ins v hd, by linarith⟩
@@ -54,7 +57,8 @@ theorem insert_target (hα : BinaryAlphabet α)
       | @swap u v huv x y c h =>
           obtain ⟨hv, htail⟩ := List.cons.inj hy
           clear hy
-          rename htail => hy
+          have hy := htail
+          clear htail
           subst a
           cases l with
           | nil =>
@@ -67,7 +71,8 @@ theorem insert_target (hα : BinaryAlphabet α)
           | cons e l =>
               obtain ⟨he, htail⟩ := List.cons.inj hy
               clear hy
-              rename htail => hy
+              have hy := htail
+              clear htail
               subst e
               obtain ⟨d, hd, hb⟩ := insert_target hα h l r b hy
               exact ⟨_, .swap u v huv hd, by linarith⟩
@@ -95,7 +100,8 @@ theorem delete_target (hw : w.Nonnegative)
       | cons e l =>
           obtain ⟨he, htail⟩ := List.cons.inj hy
           clear hy
-          rename htail => hy
+          have hy := htail
+          clear htail
           subst e
           obtain ⟨d, hd, hb⟩ := delete_target hw ht h l a r hy
           exact ⟨d, .keep k hd, hb⟩
@@ -110,7 +116,8 @@ theorem delete_target (hw : w.Nonnegative)
       | cons e l =>
           obtain ⟨he, htail⟩ := List.cons.inj hy
           clear hy
-          rename htail => hy
+          have hy := htail
+          clear htail
           subst e
           obtain ⟨d, hd, hb⟩ := delete_target hw ht h l a r hy
           exact ⟨_, .sub k v hd, by linarith⟩
@@ -125,7 +132,8 @@ theorem delete_target (hw : w.Nonnegative)
       | cons e l =>
           obtain ⟨he, htail⟩ := List.cons.inj hy
           clear hy
-          rename htail => hy
+          have hy := htail
+          clear htail
           subst e
           obtain ⟨d, hd, hb⟩ := delete_target hw ht h l a r hy
           exact ⟨_, .ins v hd, by linarith⟩
@@ -140,7 +148,8 @@ theorem delete_target (hw : w.Nonnegative)
       | cons e l =>
           obtain ⟨he, htail⟩ := List.cons.inj hy
           clear hy
-          rename htail => hy
+          have hy := htail
+          clear htail
           subst e
           cases l with
           | nil =>
@@ -152,7 +161,8 @@ theorem delete_target (hw : w.Nonnegative)
           | cons f l =>
               obtain ⟨hf, htail⟩ := List.cons.inj hy
               clear hy
-              rename htail => hy
+              have hy := htail
+              clear htail
               subst f
               obtain ⟨d, hd, hb⟩ := delete_target hw ht h l a r hy
               exact ⟨_, .swap u v huv hd, by linarith⟩
@@ -181,7 +191,8 @@ theorem sub_target (hα : BinaryAlphabet α) (hw : w.Nonnegative)
       | cons e l =>
           obtain ⟨he, htail⟩ := List.cons.inj hy
           clear hy
-          rename htail => hy
+          have hy := htail
+          clear htail
           subst e
           obtain ⟨d, hd, hb⟩ := sub_target hα hw ht h l a b r hy
           exact ⟨d, .keep k hd, hb⟩
@@ -196,7 +207,8 @@ theorem sub_target (hα : BinaryAlphabet α) (hw : w.Nonnegative)
       | cons e l =>
           obtain ⟨he, htail⟩ := List.cons.inj hy
           clear hy
-          rename htail => hy
+          have hy := htail
+          clear htail
           subst e
           obtain ⟨d, hd, hb⟩ := sub_target hα hw ht h l a b r hy
           exact ⟨_, .sub k v hd, by linarith⟩
@@ -211,7 +223,8 @@ theorem sub_target (hα : BinaryAlphabet α) (hw : w.Nonnegative)
       | cons e l =>
           obtain ⟨he, htail⟩ := List.cons.inj hy
           clear hy
-          rename htail => hy
+          have hy := htail
+          clear htail
           subst e
           obtain ⟨d, hd, hb⟩ := sub_target hα hw ht h l a b r hy
           exact ⟨_, .ins v hd, by linarith⟩
@@ -230,7 +243,8 @@ theorem sub_target (hα : BinaryAlphabet α) (hw : w.Nonnegative)
       | cons e l =>
           obtain ⟨he, htail⟩ := List.cons.inj hy
           clear hy
-          rename htail => hy
+          have hy := htail
+          clear htail
           subst e
           cases l with
           | nil =>
@@ -246,7 +260,8 @@ theorem sub_target (hα : BinaryAlphabet α) (hw : w.Nonnegative)
           | cons f l =>
               obtain ⟨hf, htail⟩ := List.cons.inj hy
               clear hy
-              rename htail => hy
+              have hy := htail
+              clear htail
               subst f
               obtain ⟨d, hd, hb⟩ := sub_target hα hw ht h l a b r hy
               exact ⟨_, .swap u v huv hd, by linarith⟩
