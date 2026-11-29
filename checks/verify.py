@@ -25,17 +25,16 @@ def restricted(x, y, insertion, deletion, substitution, swaps):
 
 
 def universally_safe(alphabet, insertion, deletion, substitution, swaps):
-    """Exact finite parameter certificate for a complete directed cost table on >=3 letters."""
+    """Exact finite parameter certificate for any finite alphabet and directed cost table."""
     letters = set(alphabet)
-    if len(letters) < 3:
-        raise ValueError("The necessary-and-sufficient certificate requires at least three letters.")
     expected = {(a, b) for a in letters for b in letters if a != b}
     if set(swaps) != expected:
         raise ValueError("Provide exactly one cost for every directed pair of distinct letters.")
     if min(insertion, deletion, substitution, *swaps.values()) < 0:
         raise ValueError("All edit costs must be nonnegative.")
     threshold = min(2 * substitution, insertion + deletion)
-    return all(cost >= threshold for cost in swaps.values())
+    multiplier = 2 if len(letters) <= 2 else 1
+    return all(multiplier * cost >= threshold for cost in swaps.values())
 
 
 def main():
@@ -56,8 +55,15 @@ def main():
             if tau < threshold:
                 assert tau + ins < actual
             cases += 1
+            binary_swaps = {("A", "B"): tau, ("B", "A"): threshold + 1}
+            binary_actual = restricted("AAB", "BAA", ins, dele, sub, binary_swaps)
+            assert binary_actual == threshold, (ins, dele, sub, tau, binary_actual)
+            assert universally_safe("AB", ins, dele, sub, binary_swaps) == (2 * tau >= threshold)
+            if 2 * tau < threshold:
+                assert 2 * tau < binary_actual
+            cases += 1
     print(f"Verified {cases} exact-rational witness/parameter cases.")
-    print("Unit example: restricted(CA, ABC) = 3; swap then insert costs 2.")
+    print("Unit examples: CA→ABC separates on three letters; all binary strings satisfy equality.")
 
 
 if __name__ == "__main__":

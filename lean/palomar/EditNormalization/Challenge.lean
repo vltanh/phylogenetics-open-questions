@@ -88,7 +88,16 @@ noncomputable def restrictedDistance {α : Type*} (w : Costs) (τ : α → α �
 
 end EditNormalization
 
-/-! The six independent Palomar targets. Only these statements have placeholders. -/
+namespace EditNormalization
+
+/-- Every letter is one of the members of any distinct pair. This also allows
+empty and singleton alphabets, where the condition is vacuous. -/
+def BinaryAlphabet (α : Type*) : Prop :=
+  ∀ a b : α, a ≠ b → ∀ c : α, c = a ∨ c = b
+
+end EditNormalization
+
+/-! Independent Palomar targets. Only these statements have placeholders. -/
 
 namespace EditNormalizationChallenge
 
@@ -132,4 +141,37 @@ theorem cheap_swap_obstruction {α : Type*} {w : Costs} {τ : α → α → ℝ}
     Script w τ [a,b] [b,c,a] (τ a b + w.insertion) ∧
       ¬ ∃ k, Restricted w τ [a,b] [b,c,a] k ∧ k ≤ τ a b + w.insertion := by
   sorry
+theorem binary_normalizes_of_threshold {α : Type*} {w : Costs} {τ : α → α → ℝ}
+    (hα : BinaryAlphabet α) (hw : w.Nonnegative)
+    (ht : ∀ a b : α, a ≠ b → 0 ≤ τ a b)
+    (hτ : ∀ a b : α, a ≠ b → swapThreshold w ≤ 2 * τ a b) :
+    Normalizes w τ := by
+  sorry
+
+theorem binary_normalizes_iff {α : Type*} {w : Costs} {τ : α → α → ℝ}
+    (hα : BinaryAlphabet α) (hw : w.Nonnegative)
+    (ht : ∀ a b : α, a ≠ b → 0 ≤ τ a b) :
+    Normalizes w τ ↔ ∀ a b : α, a ≠ b → swapThreshold w ≤ 2 * τ a b := by
+  sorry
+
+theorem binary_distances_eq_iff {α : Type*} {w : Costs} {τ : α → α → ℝ}
+    (hα : BinaryAlphabet α) (hw : w.Nonnegative)
+    (ht : ∀ a b : α, a ≠ b → 0 ≤ τ a b) :
+    (∀ x y : List α, restrictedDistance w τ x y = unrestrictedDistance w τ x y) ↔
+      ∀ a b : α, a ≠ b → swapThreshold w ≤ 2 * τ a b := by
+  sorry
+
+theorem binary_uniform_distances_eq_iff {α : Type*} [Nontrivial α] {w : Costs}
+    (hα : BinaryAlphabet α) (hw : w.Nonnegative) (T : ℝ) (hT : 0 ≤ T) :
+    (∀ x y : List α, restrictedDistance w (fun _ _ => T) x y =
+      unrestrictedDistance w (fun _ _ => T) x y) ↔
+        min w.substitution ((w.insertion + w.deletion) / 2) ≤ T := by
+  sorry
+
+theorem binary_witness_restrictedDistance {α : Type*} {w : Costs} {τ : α → α → ℝ}
+    (hw : w.Nonnegative) (ht : ∀ a b : α, a ≠ b → 0 ≤ τ a b)
+    (a b : α) (hab : a ≠ b) :
+    restrictedDistance w τ [a,a,b] [b,a,a] = swapThreshold w := by
+  sorry
+
 end EditNormalizationChallenge
