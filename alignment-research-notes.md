@@ -31,6 +31,8 @@ For SATé-II, general GTR and K2P remain unresolved. The F81 proof uses the equa
 
 ## Verification and delivery
 
-The manuscripts, Lean projects, independent finite checks, and Palomar Challenge/Solution metadata are kept together in the three directories. Verification is recorded by the `Alignment formal proofs` workflow and each package's final validation notes. Pending checks must not be described as successful.
+The manuscripts, Lean projects, independent finite checks, and Palomar Challenge/Solution metadata are kept together in the three directories. At research revision `172b0b7353427e11a102755b0440ddfcbf6d51c5`, [all three CI jobs passed](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46273349293): complete builds, 49 audited declarations using only the standard axioms, all 28 Challenge/Solution targets, and Lean default, NanoDa, and con-ron kernel checks. Each package records its detailed verification scope. Intentional Challenge placeholders are separate from the proved Solution modules.
 
 The existing monorepo contains unrelated older Lean files that do not satisfy Palomar's current whole-repository module-header rule. The exporter `.github/scripts/export_alignment_package.py` therefore prepares an isolated source snapshot for each question, retaining the `docs/` and `lean/` layout and the root Apache licence. Submission uses that snapshot's full commit SHA, selected project `lean`, and explicit Comparator and metadata paths. Preparing a package does not register it with Palomar.
+
+Each question's `SUBMISSION.json` records the immutable isolated revision, download URL, selected project, metadata paths, and successful independent verification run. The catalogue retains `partial` for all three original research questions; this distinguishes the proved results from their broader open remainders.

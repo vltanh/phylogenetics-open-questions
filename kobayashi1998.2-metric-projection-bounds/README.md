@@ -20,9 +20,9 @@ The general results allow arbitrary finite numbers of sequences, arbitrary lengt
 
 This is a theoretical strengthening within the original authors' estimator program. The broad research direction remains **partial**. No general speedup or improved biological alignment accuracy is claimed. Affine gaps and nonmetric scoring matrices are outside the metric-column theorem.
 
-Higher-dimensional projection bounds themselves are established work: Kobayashi–Imai (1998) already use them, and Skjelnes–Gnad–Seipp (ECAI 2024) already optimize weights for arbitrary pattern collections. This package attributes those results and compares against that stronger baseline. Its mathematical contribution is the extra compatibility information and the strict instance; historical priority beyond the sources reviewed has not been independently established.
+Higher-dimensional projection bounds themselves are established work: Kobayashi–Imai (1998) already use them, and Skjelnes–Gnad–Seipp (ECAI 2024) already optimize weights for arbitrary pattern collections. This package compares against their scalar post-hoc projection LP with the original projected scoring functions fixed. Optimal cost partitioning that recomputes projected problems under different transition costs requires a separate comparison. The contribution here is the extra compatibility information and the two strict instances; historical priority beyond the sources reviewed has not been independently established.
 
-Hypermetric inequalities for cut metrics are also classical. The manuscript attributes them to the existing polyhedral literature and provides a direct proof from alignment columns. **Compiler and independent comparator verification remain pending** until the checks in `VALIDATION.md` have passed.
+Hypermetric inequalities for cut metrics are also classical. The manuscript attributes them to the existing polyhedral literature and provides a direct proof from alignment columns. **All 15 formal targets passed Lean compilation, the exact Palomar statement/model comparator, and the Lean, nanoda and con-ron kernel checks.** The axiom audit reports only Lean's standard axioms. See `VALIDATION.md` for the recorded CI run and reproducible commands.
 
 The general lemmas use actual lists of alignment columns. The concrete optimum theorem defines alignments by the standard monotone lattice paths that consume the input strings. It quantifies over every finite valid path, including any number of idle all-gap moves. A separate formal equivalence with the `Aligns` column predicate is not asserted.
 
@@ -47,12 +47,12 @@ lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
 python3 scripts/sync_challenge_defs.py --check
-lake env lake comparator --config=palomar/MetricProjection/comparator.json
+bash ../../.github/scripts/verify_alignment_comparator.sh
 cd ..
 python3 checks/reproduce.py
 ```
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`. The only admitted statements belong to the intentionally unproved Palomar Challenge; library and Solution proofs must have no `sorry` or extra axioms. See `VALIDATION.md` for the actual checks run in this environment.
+Lean and Mathlib are pinned to `v4.37.0-rc1`. The only admitted statements belong to the intentionally unproved Palomar Challenge; the library and Solution proofs contain no `sorry`, native-decision proofs or extra axioms. The comparator helper explicitly selects the bundled nanoda and con-ron kernels. On Linux it requires Bubblewrap and permission to create unprivileged user namespaces, as configured in the repository workflow. See `VALIDATION.md` for the actual checks run.
 
 ## Original and closest sources
 

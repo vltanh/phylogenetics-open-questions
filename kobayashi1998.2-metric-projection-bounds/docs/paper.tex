@@ -15,7 +15,7 @@
 Projection-based search for an optimal multiple sequence alignment combines costs of smaller alignment problems. The post-hoc projection linear program prevents the same pairwise contribution from being charged too often, but does not require its relaxed pair-cost vector to satisfy compatibility constraints obeyed by every alignment. We add metric inequalities when the scoring function on letters and the gap symbol is a metric. Under unit mismatch and linear gap scores, we also prove the full integer hypermetric family directly from alignment columns. The resulting bounds admit finite rational certificates and preserve consistency for search through any fixed finite family of certificates. Two five-sequence examples separate the bounds after integer rounding: triangles raise the usual projection bound from~17 to the attained optimum~18; a pentagonal hypermetric inequality raises a metric bound of~13 to~$40/3$, which rounds to the attained optimum~14. All pair and triple projection values are exact. The formal development covers arbitrary finite pattern families and contains the finite certificates for both examples. This is a refinement of an established estimator family, with no running-time or biological-accuracy claim.
 \end{abstract}
 
-\paragraph{Verification status.} This research draft contains proposed Lean proofs and exact finite certificates. Compilation and independent comparison remain pending. The file \texttt{VALIDATION.md} records completed checks.
+\paragraph{Verification status.} All formal results and finite certificates compile in Lean. The Palomar comparator accepted all 15 target statements with identical model definitions; Lean's kernel and the independent nanoda and con-ron kernels accepted the proof exports. The file \texttt{VALIDATION.md} records the checks and their scope.
 
 \section{The question and its context}
 Kobayashi and Imai asked for more efficient estimators and bounding techniques for exact multiple sequence alignment, observing that their strongest higher-dimensional estimator requires too many subsidiary searches \cite{kobayashi}. This is question \texttt{kobayashi1998.2} in the accompanying catalogue. We address the strength of the bound obtainable from a fixed collection of already computed projection costs. The comparison therefore holds the expensive alignment subproblems fixed.
@@ -40,9 +40,9 @@ The score includes the gap symbol in its domain. Throughout, a metric score mean
 \]
 The formalization proves that restriction preserves the ungapped rows and pair costs. Retaining all-gap columns in a restriction changes neither quantity.
 
-Suppose that $b_P$ is a valid lower bound on the optimal cost of aligning the sequences indexed by $P$. It can be an exact projected optimum, but an already certified weaker bound is sufficient. Every full alignment then satisfies $C_P(A)\ge b_P$. With one variable per unordered pair, the familiar projection relaxation is
+Suppose that $b_P\in\mathbb Q$ is a valid lower bound on the optimal cost of aligning the sequences indexed by $P$. It can be an exact projected optimum, but an already certified weaker bound is sufficient. Every full alignment then satisfies $C_P(A)\ge b_P$. Put $E=\binom I2$. Throughout, the relaxation vectors lie in $\mathbb Q^E$, matching the formal statements. With one variable per unordered pair, the familiar projection relaxation is
 \begin{equation}\label{eq:plain}
- B_{\mathrm{proj}}=\min_x\left\{\sum_{i<j}x_{ij}:x_{ij}\ge0,\quad
+ B_{\mathrm{proj}}=\min_{x\in\mathbb Q^E}\left\{\sum_{i<j}x_{ij}:x_{ij}\ge0,\quad
  \sum_{\{i,j\}\subseteq P}x_{ij}\ge b_P\quad(P\in\mathcal P)\right\}.
 \end{equation}
 Its dual is the usual fractional cost-allocation rule: give nonnegative weights to the pattern bounds so that no pair receives aggregate weight greater than one. This is the pair-component formulation of post-hoc optimization \cite[Definition~20]{skjelnes}; no novelty is claimed for that rule. The comparison retains each projected problem's original scoring function and optimizes scalar pattern weights. Methods that recompute projected optima under newly partitioned transition costs require a separate comparison.
@@ -123,6 +123,8 @@ Optimum &4&4&6&4&6&4&6&6&5&5\\\bottomrule
 \end{tabular}
 \end{center}
 
+For both concrete examples, $\OPT$ denotes the minimum sum-of-pairs column cost over finite paths in the sequence lattice, starting at the zero vector and ending at the vector of input lengths. A legal move advances each coordinate by zero or one without passing its input length. An advancing row emits its next input symbol; every other row emits a gap. Coordinates range from zero to the maximum input length, and idle all-gap moves are allowed. This is the \texttt{GridAlignment} formulation used by the formal optimum theorems.
+
 \begin{theorem}[Strict separation]\label{thm:strict}
 For this instance and the collection of all pairs and triples,
 \[
@@ -154,7 +156,7 @@ form an alignment of cost~18, so the metric lower bound is attained. Its actual 
 \end{proof}
 
 \paragraph{How the numerical claims are verified.}
-The formal example uses the standard alignment lattice directly: a state records the number of consumed symbols in each row, and a move consumes zero or one symbol in each row without exceeding its input length. A path terminates after consuming every row. Idle all-gap moves are permitted. The example has maximum row length three, so each coordinate is represented by $\{0,1,2,3\}$; the theorem still quantifies over arbitrary finite paths, including arbitrarily many idle moves.
+The first example has maximum row length three, so each lattice coordinate is represented by $\{0,1,2,3\}$. The theorem quantifies over arbitrary finite paths, including arbitrarily many idle moves; the finite coordinate representation imposes no bound on the number of columns.
 
 For each of the twenty projections, the source supplies a table of rational remaining-cost potentials and an attaining path. Lean checks every Bellman inequality and the terminal value, proves by induction that any terminating path has cost at least the initial potential, and checks that the supplied path attains that value. Projection of a full path is proved to be a valid projected path, and its score is proved to equal the score of the restricted column list. The exact table checks use kernel reduction, not a native-decide axiom. The linear certificate above is checked independently by rational arithmetic.
 
@@ -201,7 +203,7 @@ Optimum &4&3&4&4&4&4&3&4&4&4\\\bottomrule
 \end{tabular}
 \end{center}
 
-Let $B_{\mathrm{hyp}}$ be the relaxation containing all projection and metric constraints together with every integer hypermetric inequality from Theorem~\ref{thm:hypermetric}.
+Let $B_{\mathrm{hyp}}$ be the relaxation over $x\in\mathbb Q^{\binom52}$ containing all projection and metric constraints together with every integer hypermetric inequality from Theorem~\ref{thm:hypermetric}.
 
 \begin{theorem}[Improvement beyond every triangle]\label{thm:hyper-strict}
 For this instance and all pair and triple projections,
