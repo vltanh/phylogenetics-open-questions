@@ -4,6 +4,7 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.Module.Pi
 public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 public import Mathlib.LinearAlgebra.Span.Basic
+public import Mathlib.Data.Fintype.Sum
 
 @[expose] public section
 
@@ -51,6 +52,17 @@ structure CutCertificate {E V : Type*} [Fintype E] [Fintype V]
 end HaplotypeCuts
 -- END SHARED DEFINITIONS
 
+namespace HaplotypeCuts
+
+-- BEGIN SHARED MATCHING DEFINITIONS
+/-- Two actual genotype rows are compatible precisely when a common haplotype
+can participate in resolving both rows. -/
+def RowCompatible {J : Type*} (g₁ g₂ : Genotype J) : Prop :=
+  ∃ u v w : Haplotype J, blend u v = g₁ ∧ blend u w = g₂
+-- END SHARED MATCHING DEFINITIONS
+
+end HaplotypeCuts
+
 namespace HaplotypeCutsChallenge
 
 open HaplotypeCuts
@@ -81,6 +93,22 @@ theorem cut_basis_density {E V : Type*} [Fintype E] [DecidableEq V]
     (hn : ∀ e, a e ≠ b e)
     (hi : ∀ e f, (a e = a f ∧ b e = b f) ∨ (a e = b f ∧ b e = a f) → e = f) :
     2 * Fintype.card E ≤ (∑ c ∈ C, cutSize a b c) + C.card := by
+  sorry
+
+theorem matching_resolution_approximation {P U V W J : Type*}
+    [Fintype P] [Fintype U] [Fintype V] [Fintype W]
+    [DecidableEq W] [Nonempty W]
+    {g : P ⊕ (P ⊕ U) → Genotype J}
+    {h₁ : V → Haplotype J} {h₂ : W → Haplotype J}
+    {a₁ b₁ : P ⊕ (P ⊕ U) → V} {a₂ b₂ : P ⊕ (P ⊕ U) → W} {ell : Nat}
+    (_res₁ : Resolves g h₁ a₁ b₁) (res₂ : Resolves g h₂ a₂ b₂)
+    (nt : Nontrivial g) (hg : Function.Injective g) (hh₂ : Function.Injective h₂)
+    (bound : ColumnBound g ell)
+    (shared : ∀ p, a₁ (Sum.inl p) = a₁ (Sum.inr (Sum.inl p)))
+    (used : ∀ v, (∃ e, a₁ e = v) ∨ (∃ e, b₁ e = v))
+    (unmatched : ∀ u v, u ≠ v →
+      ¬ RowCompatible (g (Sum.inr (Sum.inr u))) (g (Sum.inr (Sum.inr v)))) :
+    4 * Fintype.card V < (3 * ell + 4) * Fintype.card W := by
   sorry
 
 end HaplotypeCutsChallenge

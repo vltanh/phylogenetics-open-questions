@@ -9,6 +9,7 @@ import all HaplotypeCuts.BasisExistence
 import all HaplotypeCuts.Counting
 import all HaplotypeCuts.Haplotypes
 import all HaplotypeCuts.Main
+import all HaplotypeCuts.Matching
 import all HaplotypeCuts.Examples
 import all HaplotypeCuts.Solution
 
@@ -28,6 +29,7 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 3", ``HaplotypeCuts.smallCutSpan_eq_top),
    ("Lemma 4", ``HaplotypeCuts.cutCertificate_exists),
    ("Theorem 5", ``HaplotypeCuts.cut_basis_density),
+   ("Theorem 6", ``HaplotypeCuts.matching_resolution_approximation),
    ("Sharp example validity", ``HaplotypeCuts.example_valid),
    ("Sharp example optimum", ``HaplotypeCuts.example_optimal),
    ("Square example validity", ``HaplotypeCuts.square_valid),
@@ -37,7 +39,8 @@ meta def paperResults : List (String × Name) :=
 meta def solutionResults : List Name :=
   [``HaplotypeCutsChallenge.general_lbsha,
    ``HaplotypeCutsChallenge.used_resolution_approximation,
-   ``HaplotypeCutsChallenge.cut_basis_density]
+   ``HaplotypeCutsChallenge.cut_basis_density,
+   ``HaplotypeCutsChallenge.matching_resolution_approximation]
 
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 

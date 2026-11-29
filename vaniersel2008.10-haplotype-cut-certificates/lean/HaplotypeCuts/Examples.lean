@@ -22,6 +22,7 @@ def exampleB : Fin 6 → Fin 5 := ![1, 2, 2, 3, 4, 4]
 theorem example_valid : Resolves exampleG exampleH exampleA exampleB ∧
     Nontrivial exampleG ∧ Function.Injective exampleG ∧
     Function.Injective exampleH ∧ ColumnBound exampleG 2 := by
+  unfold Resolves Nontrivial ColumnBound Function.Injective
   decide
 
 /-- The five exhibited haplotypes are optimal for the six concrete genotypes. -/
@@ -46,6 +47,7 @@ def squareB : Fin 4 → Fin 4 := ![1, 3, 2, 3]
 theorem square_valid : Resolves squareG squareH squareA squareB ∧
     Nontrivial squareG ∧ Function.Injective squareG ∧
     Function.Injective squareH ∧ ColumnBound squareG 2 := by
+  unfold Resolves Nontrivial ColumnBound Function.Injective
   decide
 
 /-- The first two rows cannot share a resolving haplotype, so compatibility is not a clique. -/

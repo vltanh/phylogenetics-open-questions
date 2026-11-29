@@ -28,6 +28,8 @@ The bijection supplies direct enumeration and a natural uniform sampler by choos
 
 The library proves the local/global normality equivalence, unique canonical representatives of unordered core isomorphism classes, exhaustive finite enumeration semantics, the one-leaf chain lemma, the two-ordinary-leaf lower bound, complete extremal classification and exact cardinalities.
 
+Labels in the formal model are natural numbers, with ordinary and reticulation labels in separate roles. The all-taxon count uses complementary subsets of the same label set.
+
 The count is independently specified: `objects` filters all core terms within a proved height bound. `mem_objects_iff` proves no matching core is excluded. `objects_two_leaves` identifies this finite set with an injective permutation image. The count is not defined through the desired formula or permutation codes.
 
 The interpretation as network isomorphism classes uses the external folding/unfolding representation of Gunawan–Rathin–Zhang, [arXiv:1812.08569](https://arxiv.org/abs/1812.08569), Theorem 2 (preprint p. 5), equations (1)–(2) on p. 4, restricted to tree-child networks. Zhang's [arXiv:2611.16186](https://arxiv.org/abs/2611.16186), Theorem 3.1, restates this representation. Paper Section 2 spells out the restriction and inverse. This is an explicit external mathematical bridge, not a Lean axiom or a claimed directed-graph formalization.
@@ -39,6 +41,12 @@ The interpretation as network isomorphism classes uses the external folding/unfo
 - [`lean/palomar/OneComponentNormal`](lean/palomar/OneComponentNormal): Challenge, Solution, Comparator configuration and metadata.
 - [`checks/verify.py`](checks/verify.py), [`checks/results.json`](checks/results.json): independent insertion, actual graph checks and exploratory recurrence.
 - [`docs/recurrence-notes.md`](docs/recurrence-notes.md): remaining work for arbitrary reticulation counts.
+
+## Verification
+
+[GitHub Actions run 46270635366](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270635366), on source commit `31b8e5d06c4458dbf90373a057a57a16ad6a2b2d`, completed the full Lean library and Solution build, the strict audit of all **315 declarations**, statement/definition synchronization, and the independent combinatorial checks. Every audited declaration uses only `propext`, `Classical.choice`, and `Quot.sound`.
+
+The additional clean Comparator and NanoDa check is pending: that run stopped before comparison because the bundled `nanoda_bin` was absent from the runner's command search path. The completed Lean build and axiom audit are separate from this pending check.
 
 ## Reproduce
 
@@ -52,7 +60,7 @@ lake env lean scripts/Audit.lean
 python3 scripts/sync_challenge.py --check
 ```
 
-The proof library and Solution contain no `sorry`, additional axiom or `native_decide`. The statement-only Challenge deliberately has proof placeholders and imports no project theorem. Its definitions and statements are generated from the library. The Comparator permits only `propext`, `Quot.sound` and `Classical.choice`; the external Palomar Comparator has not been run in this environment.
+The proof library and Solution contain no `sorry`, additional axiom or `native_decide`. The statement-only Challenge deliberately has proof placeholders and imports no project theorem. Its definitions and statements are generated from the library. The Comparator permits only `propext`, `Quot.sound` and `Classical.choice`; the external Palomar Comparator has not yet completed successfully; see the verification status above.
 
 From this directory:
 

@@ -1,6 +1,7 @@
 module
 
 public import HaplotypeCuts.Counting
+public import Mathlib.Data.Fintype.Sum
 public import Mathlib.Tactic.Push
 
 @[expose] public section
