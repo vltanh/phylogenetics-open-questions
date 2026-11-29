@@ -1,7 +1,5 @@
 name: Gene tree estimation proofs
 on:
-  push:
-    branches: [codex/gene-tree-estimation-20261129]
   pull_request:
     paths:
       - '.github/workflows/gene-tree-estimation.yml'
@@ -28,7 +26,7 @@ jobs:
             checker: verify.py
           - directory: tuffley1997.1-likelihood-maximizer-faces
             target: LikelihoodFaces
-            checker: certify.py
+            checker: verify.py
           - directory: huggins2011.1-nonbinary-bayes-estimator
             target: BayesPath
             checker: verify.py
@@ -49,6 +47,18 @@ jobs:
       - name: Audit theorem axioms
         working-directory: ${{ matrix.directory }}/lean
         run: lake env lean scripts/Audit.lean
+      - name: Install comparator sandbox
+        run: |
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y bubblewrap
+          fi
+      - name: Compare submission statements and verify exported proofs
+        working-directory: ${{ matrix.directory }}/lean
+        run: lake env lake comparator --config=palomar/${{ matrix.target }}/comparator.json --json
+      - name: Check standalone specification synchronization
+        working-directory: ${{ matrix.directory }}/lean
+        run: python3 scripts/prepare_submission.py --check
       - name: Independent exact checks
         working-directory: ${{ matrix.directory }}
         run: python3 checks/${{ matrix.checker }}

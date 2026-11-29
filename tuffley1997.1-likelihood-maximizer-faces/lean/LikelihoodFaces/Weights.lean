@@ -3,7 +3,7 @@ module
 public import LikelihoodFaces.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
@@ -95,7 +95,7 @@ lemma forced_corner (D : Finset E) : forced (corner D) = D := by
 
 lemma possible_corner (D : Finset E) : possible (corner D) = D := by
   ext e
-  simp [possible, corner]
+  by_cases he : e ∈ D <;> simp [possible, corner, he]
 
 lemma weight_corner_self (D : Finset E) : weight (corner D) D = 1 := by
   simp only [weight, corner]

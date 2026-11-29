@@ -40,12 +40,16 @@ theorem pairwise_sufficient_iff_odds {Θ : Type*} (n : ℕ) (hn : 3 ≤ n)
     (p : Θ → Fin 5 → ℝ) (hp : ∀ θ i, 0 < p θ i) :
     PairwiseSufficient n (fun θ => logProfile (p θ)) ↔
       ∀ θ η, odds (p θ) = odds (p η) := by
+  have ho : ∀ θ, 0 < odds (p θ) := by
+    intro θ
+    unfold odds
+    exact div_pos (mul_pos (hp θ 0) (pow_pos (hp θ 4) 2))
+      (mul_pos (mul_pos (hp θ 1) (hp θ 2)) (hp θ 3))
   rw [pairwise_sufficient_iff n hn]
   simp_rw [log_contrast_eq_log_odds _ (hp _)]
   constructor
   · intro h θ η
-    exact Real.log_injOn_pos (by unfold odds; positivity)
-      (by unfold odds; positivity) (h θ η)
+    exact Real.log_injOn_pos (ho θ) (ho η) (h θ η)
   · intro h θ η
     rw [h θ η]
 

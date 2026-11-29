@@ -55,9 +55,15 @@ theorem log_contrast_eq_log_odds (p : Fin 5 → ℝ) (hp : ∀ i, 0 < p i) :
     contrast (logProfile p) = Real.log (odds p) := by
   unfold contrast logProfile odds
   dsimp
-  rw [Real.log_div (by positivity) (by positivity), Real.log_mul (by positivity)
-    (by positivity), Real.log_pow, Real.log_mul (by positivity) (by positivity),
-    Real.log_mul (by positivity) (by positivity)]
+  have h0 : p 0 ≠ 0 := ne_of_gt (hp 0)
+  have h1 : p 1 ≠ 0 := ne_of_gt (hp 1)
+  have h2 : p 2 ≠ 0 := ne_of_gt (hp 2)
+  have h3 : p 3 ≠ 0 := ne_of_gt (hp 3)
+  have h4 : p 4 ≠ 0 := ne_of_gt (hp 4)
+  rw [Real.log_div (mul_ne_zero h0 (pow_ne_zero 2 h4))
+      (mul_ne_zero (mul_ne_zero h1 h2) h3),
+    Real.log_mul h0 (pow_ne_zero 2 h4), Real.log_pow,
+    Real.log_mul (mul_ne_zero h1 h2) h3, Real.log_mul h1 h2]
   ring
 
 theorem shift_components (c : Counts) (k : ℤ)
@@ -73,8 +79,7 @@ theorem shift_components (c : Counts) (k : ℤ)
   have h2 : 0 ≤ (c.two : ℤ) - k := by omega
   have h3 : 0 ≤ (c.three : ℤ) - k := by omega
   have h4 : 0 ≤ (c.distinct : ℤ) + 2*k := by omega
-  simp only [shift, Int.toNat_of_nonneg, h0, h1, h2, h3, h4,
-    Int.toNat_of_nonneg h0, Int.toNat_of_nonneg h1,
+  simp only [shift, Int.toNat_of_nonneg h0, Int.toNat_of_nonneg h1,
     Int.toNat_of_nonneg h2, Int.toNat_of_nonneg h3, Int.toNat_of_nonneg h4,
     and_self]
 

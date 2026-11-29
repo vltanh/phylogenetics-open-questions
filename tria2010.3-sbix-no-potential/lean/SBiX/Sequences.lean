@@ -1,4 +1,5 @@
 import SBiX.Scaling
+import Mathlib.Data.Fintype.Fin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
@@ -67,7 +68,7 @@ theorem hamming_append_same (x y z : List Bool) (h : x.length = y.length) :
     hamming (x ++ z) (y ++ z) = hamming x y := by
   induction x generalizing y with
   | nil =>
-    have hy : y = [] := List.length_eq_zero.mp h.symm
+    have hy : y = [] := List.length_eq_zero_iff.mp h.symm
     subst y
     simp [hamming, hamming_self]
   | cons a x ih =>
