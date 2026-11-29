@@ -74,5 +74,32 @@ theorem cherry_exception_classification (p : GenericEdges) (hp : ValidGenericEdg
       (p.d = p.e ∧ p.a ≠ p.b ∧ p.d*p.v*(1+p.c^2) ≠ p.c*(1+p.d^2)) := by
   exact FilteredBinary.Single.cherry_exception_classification p hp heq
 
+theorem single_fiber_admissible_iff_affine (q : Single.Coordinates) (hq : Single.Admissible q)
+    (hd : Single.determinant q = 0) (z : ℝ) :
+    (Single.Admissible (Single.fiber q z) ∧ 1 < z ∧ 1 < Single.fiberY q z) ↔
+      ∀ i : Fin 10, 0 <
+        (![z-1, Single.fiberY q z-1, z-Single.s q,
+          Single.fiberY q z-Single.r q+Single.delta q,
+          Single.fiberY q z-Single.r q-Single.delta q,
+          Single.r q*z+Single.s q*Single.fiberY q z-Single.r q*Single.s q-
+            Single.t q-Single.k q+Single.s q*Single.delta q,
+          (Single.t q+Single.h q+Single.k q+Single.s q*Single.delta q)*z-
+            Single.s q*(Single.t q+Single.k q)-Single.fiberY q z+Single.r q-Single.delta q,
+          (Single.t q+Single.k q-Single.h q)*Single.fiberY q z+
+            (Single.delta q*(Single.r q+Single.delta q)-1)*z+Single.s q-
+            (Single.r q+Single.delta q)*(Single.t q+Single.k q),
+          (1-Single.delta q)*Single.fiberY q z-Single.r q,
+          (1+Single.delta q)*Single.fiberY q z-Single.r q] : Fin 10 → ℝ) i := by
+  exact FilteredBinary.Single.fiber_admissible_iff_affine q hq hd z
+
+theorem single_fiber_domain_interpolation (q : Single.Coordinates) (hq : Single.Admissible q)
+    (hd : Single.determinant q = 0) (a b θ : ℝ)
+    (ha : Single.Admissible (Single.fiber q a) ∧ 1 < a ∧ 1 < Single.fiberY q a)
+    (hb : Single.Admissible (Single.fiber q b) ∧ 1 < b ∧ 1 < Single.fiberY q b)
+    (hθ : 0 ≤ θ) (hθ1 : θ ≤ 1) :
+    Single.Admissible (Single.fiber q ((1-θ)*a+θ*b)) ∧
+      1 < (1-θ)*a+θ*b ∧ 1 < Single.fiberY q ((1-θ)*a+θ*b) := by
+  exact FilteredBinary.Single.fiber_domain_interpolation q hq hd a b θ ha hb hθ hθ1
+
 
 end FilteredBinaryChallenge

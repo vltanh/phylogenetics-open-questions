@@ -43,3 +43,15 @@ public import FilteredBinary.Solution
 #print axioms FilteredBinaryChallenge.single_generic_exact_fiber
 #print axioms FilteredBinaryChallenge.single_positive_dimensional_fiber
 #print axioms FilteredBinaryChallenge.cherry_exception_classification
+#print axioms FilteredBinary.Single.chart_interior_iff_affine
+#print axioms FilteredBinary.Single.fiber_admissible_iff_affine
+#print axioms FilteredBinary.Single.affineFace_interpolation
+#print axioms FilteredBinary.Single.affineFace_linear
+#print axioms FilteredBinary.Single.fiber_domain_isOpen
+#print axioms FilteredBinary.Single.fiber_domain_ordConnected
+#print axioms FilteredBinary.Single.fiber_domain_nonempty
+#print axioms FilteredBinary.Single.linear_pos_iff_bounds
+#print axioms FilteredBinary.Single.fiber_domain_bounds
+#print axioms FilteredBinary.Single.fiber_domain_interpolation
+#print axioms FilteredBinaryChallenge.single_fiber_admissible_iff_affine
+#print axioms FilteredBinaryChallenge.single_fiber_domain_interpolation

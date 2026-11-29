@@ -7,7 +7,7 @@ pkgs=root/'.lake/packages'
 out=root/'.lake/build/lib/lean'
 env=os.environ.copy()
 env['LEAN_PATH']=':'.join([str(out)]+[str(p/'.lake/build/lib/lean') for p in pkgs.iterdir() if p.is_dir()])
-modules=sys.argv[1:] or ['Defs','Model','Fiber','Domain','GenericSymmetry','GenericReflection','SingleDefs','SingleModel','SingleFiber','SingleInterval','SingleMain','SingleReflection','Main','Challenge','Solution']
+modules=sys.argv[1:] or ['Defs','Model','Fiber','Domain','GenericSymmetry','GenericReflection','SingleDefs','SingleModel','SingleFiber','SingleInterval','SingleMain','SingleReflection','SingleDomain','Main','Challenge','Solution']
 for name in modules:
  source=root/('palomar/FilteredBinary' if name in ['Challenge','Solution'] else 'FilteredBinary')/(name+'.lean')
  dest=out/'FilteredBinary'/(name+'.olean'); dest.parent.mkdir(parents=True,exist_ok=True)

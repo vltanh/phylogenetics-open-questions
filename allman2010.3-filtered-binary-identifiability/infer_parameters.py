@@ -7,9 +7,9 @@ normalized internally. This is an inverse for exact model observations, not
 a statistical estimator for noisy frequencies. Fidelity squares are exact;
 displayed square roots are numerical conveniences.
 
-For a singular observation, the output gives the full semialgebraic fiber.
-Its nonemptiness is equivalent to feasibility of the listed inequalities.
---parameter evaluates one proposed point.
+For a singular observation, the output gives the complete open parameter
+interval, with exact rational endpoints, and a feasible point. Ten affine
+inequalities determine the interval. --parameter evaluates a proposed point.
 """
 from __future__ import annotations
 import argparse
@@ -30,6 +30,8 @@ FIBER_FORMULAS = {
 FEASIBILITY = ["z > 1","Y > 1","A > 0","Bd > 0","Be > 0","Cd > 0","Ce > 0",
                "Bd*Ce = Be*Cd","A*Cd < Bd","A*Bd < x*Cd","Bd*Ce < y*A",
                "y*Cd < Ce","y*Ce < Cd"]
+FACE_NAMES = ("z > 1", "Y > 1", "A > 0", "Cd > 0", "Ce > 0",
+              "c^2 < 1", "u^2 < 1", "v^2 < 1", "d^2 < 1", "e^2 < 1")
 
 def _strings(values):
     return {k:str(v) for k,v in values.items()}
@@ -50,6 +52,41 @@ def _domain(q):
     x,y,A,B,E,C,F = (q[k] for k in ("x","y","A","Bd","Be","Cd","Ce"))
     return (0 < x < 1 and 0 < y < 1 and min(A,B,E,C,F) > 0 and B*F == E*C
             and A*C < B and A*B < x*C and B*F < y*A and y*C < F and y*F < C)
+
+def _affine_faces(r,z):
+    """The ten faces formalized in FilteredBinary.Single.affineFaces."""
+    R,S,T,H,D,K = (r[k] for k in ("rho","sigma","tau","eta","delta","kappa"))
+    w = (H+R*z)/S
+    return (z-1,w-1,z-S,w-R+D,w-R-D,
+            R*z+S*w-R*S-T-K+S*D,
+            (T+H+K+S*D)*z-S*(T+K)-w+R-D,
+            (T+K-H)*w+(D*(R+D)-1)*z+S-(R+D)*(T+K),
+            (1-D)*w-R,(1+D)*w-R)
+
+def _interval(r):
+    """Intersect strict affine half-lines using exact rational arithmetic."""
+    at_zero,at_one = _affine_faces(r,Q(0)),_affine_faces(r,Q(1))
+    lower,upper = None,None
+    faces = []
+    for name,b,f1 in zip(FACE_NAMES,at_zero,at_one):
+        m = f1-b
+        faces.append({"constraint":name,"slope":str(m),"intercept":str(b)})
+        if m > 0:
+            bound = -b/m
+            lower = bound if lower is None else max(lower,bound)
+        elif m < 0:
+            bound = -b/m
+            upper = bound if upper is None else min(upper,bound)
+        elif b <= 0:
+            return None,"a constant affine face is nonpositive: "+name
+    assert lower is not None  # The first face is z-1.
+    if upper is not None and upper <= lower:
+        return None,"the strict affine lower and upper bounds do not overlap"
+    witness = lower+1 if upper is None else (lower+upper)/2
+    return {"lower":str(lower),"upper":None if upper is None else str(upper),
+            "lower_included":False,"upper_included":False,
+            "upper_unbounded":upper is None,"affine_faces":faces,
+            "witness":str(witness)},None
 
 def _weights(q):
     x,y,A,B,E,C,F = (q[k] for k in ("x","y","A","Bd","Be","Cd","Ce"))
@@ -73,7 +110,7 @@ def _point(q,reflected):
             "fidelities_approx":{k:math.sqrt(float(v)) for k,v in squares.items()}}
 
 def infer(data,parameter=None):
-    """Return an exact singleton or a formula for the full supported fiber."""
+    """Return an exact singleton, an empty fiber, or the full open interval."""
     if set(data) != set(PAIRS):
         raise ValueError("input must have exactly the ten keys: "+",".join(PAIRS))
     p = [Q(str(data[k])) for k in PAIRS]
@@ -114,10 +151,19 @@ def infer(data,parameter=None):
         return base | {"kind":"unique","parameter":str(z)} | _point(q,reflected)
     if numerator:
         return base | {"kind":"empty_fiber","reason":"the two linear constraints are inconsistent"}
+    interval,reason = _interval(r)
+    if interval is None:
+        return base | {"kind":"empty_fiber","reason":reason}
+    witness = Q(interval["witness"])
+    w,q = _chart(r,witness)
+    weights = _weights(q)
+    if not (witness > 1 and w > 1 and _domain(q)) or [v/sum(weights) for v in weights] != p:
+        return base | {"kind":"empty_fiber","reason":"the interval witness does not reproduce a positive model observation"}
     result = base | {"kind":"one_parameter_fiber",
                      "parameter":"z = (1+a^2)/(1-a^2) in the indicated orientation",
                      "coordinate_formulas":FIBER_FORMULAS,"feasibility":FEASIBILITY,
-                     "nonemptiness":"equivalent to existence of a parameter satisfying all feasibility conditions"}
+                     "parameter_interval":interval,"witness_point":_point(q,reflected),
+                     "nonemptiness":"certified by the displayed exact interval witness"}
     if parameter is not None:
         z = Q(str(parameter))
         w,q = _chart(r,z)

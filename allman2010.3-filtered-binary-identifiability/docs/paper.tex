@@ -14,11 +14,11 @@ for filtered binary data}
 \begin{document}
 \maketitle
 \begin{abstract}
-Allman, Holder and Rhodes left open whether numerical identifiability of the five-taxon binary symmetric model, conditioned on parsimony-informative patterns, fails when either cherry has equal pendant transition matrices. We classify the entire positive exceptional locus on the known topology. With pendant fidelities $a,a,c,d,e$ and internal fidelities $u,v$, a point is identifiable among all positive seven-edge competitors exactly when $d\ne e$ and $au(1+c^2)\ne c(1+a^2)$. The reflected criterion covers the other cherry. Six observable ratios give a rational reconstruction in the identifiable case and an explicit complete semialgebraic fiber otherwise. Every singular point lies on a nonconstant interval of strictly interior indistinguishable parameters. The previously established double-equal result is retained, including its five-inequality feasibility test. The stochastic probability sum, positive realization, both orientations and unrestricted competitors are represented in Lean. An exact-rational inverse program accompanies the proofs. Rooted-clock submodels and boundary parameters are outside the claims.
+Allman, Holder and Rhodes left open whether numerical identifiability of the five-taxon binary symmetric model, conditioned on parsimony-informative patterns, fails when either cherry has equal pendant transition matrices. We classify the entire positive exceptional locus on the known topology. With pendant fidelities $a,a,c,d,e$ and internal fidelities $u,v$, a point is identifiable among all positive seven-edge competitors exactly when $d\ne e$ and $au(1+c^2)\ne c(1+a^2)$. The reflected criterion covers the other cherry. Six observable ratios give a rational reconstruction in the identifiable case and a complete fiber parameterized by an explicit open interval otherwise. Ten affine inequalities give an exact bound algorithm. Every singular point lies on a nonconstant interval of strictly interior indistinguishable parameters. The previously established double-equal result is retained, including its five-inequality feasibility test. The stochastic probability sum, positive realization, both orientations and unrestricted competitors are represented in Lean. An exact-rational inverse program accompanies the proofs. Rooted-clock submodels and boundary parameters are outside the claims.
 \end{abstract}
 
 \paragraph{Verification status of this revision.}
-The earlier double-equal result passed both Lean and Nanoda kernels and the independent statement comparator. The extended proof sources in this revision compile locally, including the independent ten-target Challenge and Solution, and their 41-declaration selected axiom audit passes. Fresh CI namespace auditing and clean Comparator acceptance of this revision remain pending. The dated record in \lean{checks/VERIFICATION.md} distinguishes the accepted predecessor from the current revision.
+The earlier double-equal result passed both Lean and Nanoda kernels and the independent statement comparator. The extended proof sources in this revision compile locally, including the independent twelve-target Challenge and Solution, and their 53-declaration selected axiom audit passes. Fresh CI namespace auditing and clean Comparator acceptance of this revision remain pending. The dated record in \lean{checks/VERIFICATION.md} distinguishes the accepted predecessor from the current revision.
 
 \section{Question and classification}
 Only twenty of the $2^5$ binary characters on five taxa are parsimony-informative: they have state counts two and three. Conditioning on retaining only these patterns removes the frequency of rejected characters. The resulting parameter-identifiability problem is therefore distinct from inference with all pattern frequencies.
@@ -29,6 +29,7 @@ Fix the known labeled unrooted topology with cherries $\{1,2\}$ and $\{4,5\}$ an
 \[
 \theta=(a,b,c,d,e,u,v)\in(0,1)^7.
 \]
+This is the positive finite-branch continuous-time submodel. The original article also allows positive-entry discrete-time transition matrices without diagonal dominance~\cite{AHR}; those with nonpositive fidelity are outside our domain.
 Identifiability means uniqueness among \emph{all} such seven-edge points with the same filtered distribution on this topology. Competing points are not assumed to satisfy the same cherry equalities.
 
 \begin{theorem}[Complete positive exceptional-locus classification]\label{classification}
@@ -108,7 +109,7 @@ Define
 L&=(1+x)(1+y)-2A(1+y)+(C+F)(1+x)-2(B+E),\notag\\
 R&=(1+x)(1+y)+2A(1+y)-(C+F)(1+x)-2(B+E),\notag\\
 P&=(1-x)(1+y-C-F),\notag\\
-D_-&=(1-x)(1-y-C+F),&
+D_-&=(1-x)(1-y-C+F),\notag\\
 D_+&=(1-x)(1-y+C-F),\notag\\
 Q_-&=(1+x)(1-y)-2A(1-y)+(1+x)(C-F)-2(B-E),\notag\\
 Q_+&=(1+x)(1-y)-2A(1-y)-(1+x)(C-F)+2(B-E).\label{weights}
@@ -213,6 +214,47 @@ Fix a positive point $\theta$ with $a=b$ and $\Delta=0$. There is $\varepsilon>0
 The linear equations are consistent at the original point. When $\Delta=0$, substituting $w=(h+rz)/s$ makes the compatibility equation hold identically in $z$. At $z=X$, the curve equals the original coordinate point. Its components are continuous there and all fourteen strict inequalities defining the interior part of \eqref{domain} hold. They persist on a neighborhood, as do $z,w>1$. Thus the entire neighborhood lies in $\D$. Theorem~\ref{fiber} gives observation equality and distinctness.
 \end{proof}
 
+\begin{theorem}[Global feasible interval and exact bounds]\label{globalinterval}
+Fix $q\in\D$ with $\Delta=0$. The complete feasible scalar set
+\[
+\mathcal I_q=\{z:z>1,\ w(z)>1,\ q(z)\in\D\}
+\]
+is a nonempty open interval, possibly unbounded. It is exactly the set satisfying the following ten strict affine inequalities, with $w=(h+rz)/s$:
+\begin{gather}
+z>1,\quad w>1,\quad z>s,\quad w>r-\delta,\quad w>r+\delta,\notag\\
+rz+sw>rs+t+k-s\delta,\label{affineineq}\\
+(t+h+k+s\delta)z>s(t+k)+w-r+\delta,\notag\\
+(t+k-h)w+\bigl(\delta(r+\delta)-1\bigr)z+s
+  >(r+\delta)(t+k),\notag\\
+(1-\delta)w>r,\qquad (1+\delta)w>r.\notag
+\end{gather}
+In particular, feasible $a,b$ and $0\le\lambda\le1$ give the feasible scalar
+$(1-\lambda)a+\lambda b$.
+
+Write the left-minus-right expression of inequality $i$ as $f_i(z)$. Its exact slope and intercept are
+\[
+m_i=f_i(1)-f_i(0),\qquad b_i=f_i(0),\qquad f_i(z)=m_i z+b_i.
+\]
+Feasibility is equivalently the conjunction, for all ten faces, of
+\[
+m_i>0\Rightarrow z>-b_i/m_i,\quad
+m_i<0\Rightarrow z<-b_i/m_i,\quad
+m_i=0\Rightarrow b_i>0.
+\]
+Thus finite strict lower and upper bounds, together with zero-slope consistency tests, determine the complete identified interval.
+\end{theorem}
+\begin{proof}
+For a compatible chart with $z,w>1$, the tests $z>s$ and $w>r\mp\delta$ give $A,C,F>0$. Clearing positive denominators in $B-AC$, $xC-AB$ and $yA-BF$ gives the next three affine faces. Their respective denominators are
+\[
+(z+1)(w+1),\quad (z+1)^2(w+1),\quad (z+1)(w+1)^2.
+\]
+The first of these faces forces $B>0$, and $BF=EC$ then forces $E>0$. The numerators of $F-yC$ and $C-yF$ are twice the last two faces, over the positive denominator $(w+1)^2$. This proves exact equivalence with \eqref{domain}; compatibility along the singular curve follows from Lemma~\ref{recovery} and $\Delta=0$.
+
+Each face is affine after substituting $w(z)$. Hence
+$f_i((1-\lambda)a+\lambda b)=(1-\lambda)f_i(a)+\lambda f_i(b)$.
+Positivity at both endpoints proves interpolation and order connectedness. The ten strict continuous inequalities define an open set. It contains $X$, because $q(X)=q$. A nonempty open order-connected subset of the real line is an open interval. Finally, division by a positive or negative slope gives the displayed exact bounds; at zero slope the inequality is precisely $b_i>0$.
+\end{proof}
+
 The observable determinant also has a direct physical factorization:
 \begin{equation}\label{factor}
 \Delta=
@@ -287,7 +329,7 @@ The determinant vanishes throughout this locus. The preceding correspondence and
 Use $sw-rz=h$ to obtain the last two inequalities. The conditions $z,w>1$ give $0<x,y<1$.
 \end{proof}
 
-This specialization retains the previously accepted five-theorem Palomar package and its direct proofs. No global interval assertion for the general single-equal feasible set is needed here: the complete set is specified by \eqref{chart} and \eqref{domain}, and the local interval is Theorem~\ref{interval}.
+This specialization retains the previously accepted five-theorem Palomar package and its direct proofs. The general ten-face theorem now gives a global open interval for every singular positive fiber, while \eqref{doubleineq} provides the reduced five-inequality test on this specialization.
 
 \section{An exact inverse for model frequencies}
 The equations give a direct decision and reconstruction procedure.
@@ -296,12 +338,12 @@ The equations give a direct decision and reconstruction procedure.
 \item Compute the two observable contrasts in Lemma~\ref{contrasts}. If the right cherry alone is equal, exchange the cherries. The procedure here applies when at least one contrast is zero.
 \item Compute the six ratios \eqref{ratios} and $\Delta=k+\delta s$.
 \item If $\Delta\ne0$, evaluate \eqref{reconstruct}, then \eqref{chart} and \eqref{inverse}. This gives the unique positive parameter point when the input belongs to this model.
-\item If $\Delta=0$, return the rational curve \eqref{chart} with the exact feasibility conditions $z>1$, $w(z)>1$ and \eqref{domain}. Optional scalar inputs can be checked and realized individually.
+\item If $\Delta=0$, intersect the strict bounds in Theorem~\ref{globalinterval}. A nonpositive zero-slope face or incompatible lower and upper bounds certifies emptiness. Otherwise return the exact open parameter interval, its rational-coordinate curve and a feasible witness. Optional scalar inputs can also be checked and realized.
 \end{enumerate}
 
-The accompanying \lean{infer_parameters.py} implements these formulas using rational arithmetic. For rational observations it returns exact squared fidelities in the unique case. In the singular case it reports the complete rational-coordinate fiber and feasibility conditions; nonemptiness means existence of a feasible scalar. Positive square roots then determine the fidelities. The implementation is an inverse for exact model frequencies, not an estimator or numerical identifiability test for noisy empirical frequencies.
+The accompanying \lean{infer_parameters.py} implements these formulas using rational arithmetic. For rational observations it returns exact squared fidelities in the unique case. In the singular case it reports the exact strict lower and upper bounds (with an unbounded endpoint represented explicitly), all ten slopes and intercepts, and a witness with its realized squared fidelities. For rational observations, every finite bound and the witness are computed with exact rational arithmetic. The program checks the original nonlinear coordinate domain and reconstructed observation at the witness. Positive square roots determine the fidelities. The implementation is an inverse for exact model frequencies, not an estimator or numerical identifiability test for noisy empirical frequencies.
 
-The independent direct-hidden-state test covers 192 interior models across both orientations, eight singular single-equal examples, the double-equal case and invalid-input cases. The retained checker covers 243 double-equal interior rational points and all twenty informative patterns at each, with a distinct feasible alternative. These are supplementary checks, not proofs of the universal statements. The source revision's exact executable-check status is recorded with the verification evidence.
+The independent direct-hidden-state test covers 192 interior models across both orientations, eight singular single-equal examples, the double-equal case and invalid-input cases. The tests also compare interval membership against the original nonlinear domain, including exact boundary points and empty singular inputs. The retained checker covers 243 double-equal interior rational points and all twenty informative patterns at each, with a distinct feasible alternative. These are supplementary checks, not proofs of the universal statements. The source revision's exact executable-check status is recorded with the verification evidence.
 
 \section{Formal correspondence, verification and limits}
 The Lean definitions start with the actual transition probabilities and the three-hidden-state sum \eqref{prob}. No assumed polynomial data model replaces it. The positive coordinate domain is proved realizable in both directions. Identifiability quantifies over all positive seven-edge competitors; equality strata are consequences of observable contrasts. The reflection theorem permutes actual observations, so the right-equal result does not rely on an informal relabeling.
@@ -328,6 +370,10 @@ Lemma~\ref{recovery} &
 Theorem~\ref{interval} &
 \lean{Single.degenerate_compatible}, \lean{Single.fiber_interval},
 \lean{Single.positive_dimensional_fiber}\\
+Theorem~\ref{globalinterval} &
+\lean{Single.fiber_admissible_iff_affine}, \lean{Single.fiber_domain_interpolation},
+\lean{Single.fiber_domain_isOpen}, \lean{Single.fiber_domain_ordConnected},
+\lean{Single.fiber_domain_nonempty}, \lean{Single.fiber_domain_bounds}\\
 Equation~\eqref{factor}, Theorem~\ref{classification} &
 \lean{Single.determinant_factor}, \lean{Single.identifiable_iff_determinant},
 \lean{Single.cherry_exception_classification}\\
@@ -339,7 +385,7 @@ Theorem~\ref{double} &
 \end{tabular}
 \end{center}
 
-The extended package has sixteen project modules including the umbrella import, independent Challenge and Solution. Its ten Palomar targets retain the original five and add the single-equal stochastic formula, rational recovery, complete positive fiber, singular local interval and union classification. Challenge definitions are independent copies of the model definitions; the Challenge and Solution theorem statements are generated together. The comparator uses a fresh project copy, its ordinary sandbox, Lean's default kernel and Nanoda. Only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} are permitted. The Challenge's theorem placeholders are intentional; the solution sources contain no proof placeholders or additional axioms.
+The extended package has seventeen project modules including the umbrella import, independent Challenge and Solution. Its twelve Palomar targets retain the original five and add the single-equal stochastic formula, rational recovery, complete positive fiber, singular local interval, union classification, exact ten-face domain and interpolation theorem. Challenge definitions are independent copies of the model definitions; the Challenge and Solution theorem statements are generated together. The comparator uses a fresh project copy, its ordinary sandbox, Lean's default kernel and Nanoda. Only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} are permitted. The Challenge's theorem placeholders are intentional; the solution sources contain no proof placeholders or additional axioms.
 
 The accepted predecessor snapshot, current passing local build and remaining CI checks are distinguished in \lean{checks/VERIFICATION.md}. Kernel checking establishes the formal statements relative to the definitions and permitted axioms. It does not establish publication priority or substitute for mathematical review. A literature check of the accessible original paper and later work did not locate a prior classification of this exception; no claim of exhaustive priority verification is made.
 
