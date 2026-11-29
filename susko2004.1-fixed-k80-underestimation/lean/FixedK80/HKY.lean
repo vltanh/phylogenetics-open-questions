@@ -53,7 +53,7 @@ lemma probability_laplace_le_one {Ω : Type*} [MeasurableSpace Ω] {μ : Measure
     nlinarith
   have h := integral_mono_ae (probability_laplace_integrable M ha ht)
     (integrable_const (1 : ℝ)) hpoint
-  simpa only [integral_const, probReal_univ, one_smul] using h
+  simpa only [probabilityLaplace, integral_const, probReal_univ, one_smul] using h
 
 lemma laplace_distance_bounds {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] (M : ProbabilityRateLaw Ω μ) {t : ℝ} (ht : 0 ≤ t) :
