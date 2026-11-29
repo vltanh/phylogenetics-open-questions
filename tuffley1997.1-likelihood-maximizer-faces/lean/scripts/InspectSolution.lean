@@ -3,8 +3,7 @@ module
 public import LikelihoodFaces.Solution
 
 set_option pp.all true
-set_option pp.width 200
 
 #check @LikelihoodFacesChallenge.global_maximizer_iff
-#check @LikelihoodFaces.minBlocks
+#print LikelihoodFaces.minBlocks
 #check @LikelihoodFaces.exists_compatible_blocks

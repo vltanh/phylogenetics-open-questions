@@ -77,15 +77,16 @@ lemma exists_compatible_blocks (G : ObservedGraph V E X) (χ : X → S) :
 
 /-- Minimum number of observed components in a compatible edge deletion. -/
 noncomputable def minBlocks (G : ObservedGraph V E X) (χ : X → S) : ℕ :=
-  by classical exact Nat.find (exists_compatible_blocks G χ)
+  @Nat.find _ (fun _ => Classical.propDecidable _) (exists_compatible_blocks G χ)
 
 lemma minBlocks_le (G : ObservedGraph V E X) (χ : X → S) {D : Finset E}
     (hD : Compatible G χ D) : minBlocks G χ ≤ blocks G D :=
-  by classical exact Nat.find_min' (exists_compatible_blocks G χ) ⟨D, hD, rfl⟩
+  @Nat.find_min' _ (fun _ => Classical.propDecidable _)
+    (exists_compatible_blocks G χ) _ ⟨D, hD, rfl⟩
 
 lemma minBlocks_attained (G : ObservedGraph V E X) (χ : X → S) :
     ∃ D : Finset E, Compatible G χ D ∧ blocks G D = minBlocks G χ :=
-  by classical exact Nat.find_spec (exists_compatible_blocks G χ)
+  @Nat.find_spec _ (fun _ => Classical.propDecidable _) (exists_compatible_blocks G χ)
 
 
 end LikelihoodFaces

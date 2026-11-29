@@ -65,7 +65,7 @@ lemma exists_compatible_blocks (G : ObservedGraph V E X) (χ : X → S) :
 
 /-- Minimum number of observed components in a compatible edge deletion. -/
 noncomputable def minBlocks (G : ObservedGraph V E X) (χ : X → S) : ℕ :=
-  by classical exact Nat.find (exists_compatible_blocks G χ)
+  @Nat.find _ (fun _ => Classical.propDecidable _) (exists_compatible_blocks G χ)
 
 /-- Edge cut probabilities are in the closed unit cube. -/
 def InCube (q : E → ℝ) : Prop := ∀ e, 0 ≤ q e ∧ q e ≤ 1
