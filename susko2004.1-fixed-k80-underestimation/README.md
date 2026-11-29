@@ -1,44 +1,89 @@
-# Spectral brackets and underestimation for fixed K80 distances
+# Underestimation and spectral bounds for fixed K80, HKY85 and TN93 distances
 
 **Question:** `susko2004.1`, Susko, Inagaki and Roger (2004), p. 1634,
 [DOI 10.1093/molbev/msh159](https://doi.org/10.1093/molbev/msh159).
 
-**Scope: partial answer.** The fixed-K80 case is proved for arbitrary probability distributions of nonnegative
-site rates with finite mean one, including continuous laws and invariant sites. Unequal-frequency
-HKY85 and empirical amino-acid rate matrices remain open here.
+**Scope: partial answer.** The fixed-K80 case is proved for every nonnegative
+transition/transversion exchangeability ratio. The unequal-frequency result covers fixed
+HKY85 with `κ ≥ 1` and fixed TN93 with both transition exchangeabilities at least the
+transversion exchangeability. All results allow arbitrary probability distributions of
+nonnegative site rates with finite mean one, including continuous laws and invariant sites.
 
-## Result
+## Results
 
-Fix any transition/transversion ratio `κ ≥ 0`, and set `m=(κ+1)/2`. From the observed
-fractions of identical pairs, transitions and transversions, form
-`B=1−2·p_transversion` and `C=p_identical−p_transition`.
-When `0<B<1` and `0<C<1`, **every positive local or global likelihood optimum lies between**
+| Fixed model | Assumptions | Certified conclusion |
+| --- | --- | --- |
+| K80 | `κ ≥ 0`; positive observed spectral coordinates | Every positive local/global optimum lies between two spectral logarithms. |
+| K80 with rate variation | Any nonnegative mean-one rate law | No positive population-likelihood optimum overestimates the true distance. |
+| HKY85 | Arbitrary strictly positive fixed base frequencies, `κ ≥ 1` | Every positive local/global population optimum satisfies `s* ≤ −log B ≤ t`. |
+| TN93 | Arbitrary strictly positive fixed base frequencies; independent `κ_R, κ_Y ≥ 1` | The same transversion-based upper bound holds. |
+
+Here the transversion exchangeability is normalized to one; the `κ` parameters
+are exchangeability ratios, not ratios of observed transition and transversion counts.
+Frequencies and exchangeabilities stay fixed while fitting distance.
+
+### K80: a bracket from empirical pattern counts
+
+Set `m=(κ+1)/2`. From the fractions of identical pairs, transitions and transversions,
+form `B=1−2·p_transversion` and `C=p_identical−p_transition`.
+If `0<B<1` and `0<C<1`, **every positive local or global likelihood optimum lies between**
 
 `−log B` and `−log C / m`.
 
-This is a computable interval for fixed-matrix pairwise likelihood optimization; no
-unimodality assumption is used. These are scaled time units. Multiply both endpoints by
-`(κ+2)/4` to obtain expected substitutions per site.
+This gives a search interval without a unimodality assumption. These are scaled time units;
+multiply both endpoints by `(κ+2)/4` for expected substitutions per site.
 
-For any nonnegative rate distribution of finite mean one generated at scaled distance `t>0`, both spectral
-distances are at most `t`, and the likelihood score is strictly negative at every `s>t`.
-Thus **no positive population-likelihood optimum overestimates the true distance**.
-Finite, countable, continuous and mixed laws are covered; no finite support, density,
-boundedness, or second moment is required. Invariant sites are allowed.
-This does not assert that every finite-sample estimate is below its unknown true distance.
+### Unequal-frequency HKY85/TN93: a population upper bound
 
-The original paper's free-K2P result permits the rate matrix to change when fitting the data.
-This proof keeps the ratio fixed and checks the actual one-dimensional likelihood score.
-The manuscript includes motivation, prior work, exact model formulas, proofs and remaining scope.
+Let `p=π_A+π_G`, `q=1−p`, and let `p_V` be the population transversion probability.
+For either covered model,
+
+`B=1−p_V/(2pq)` and **`s* ≤ −log B ≤ t`**.
+
+The proof decomposes the actual sixteen-cell likelihood score into the between-class
+binary channel and two within-class binary channels. Jensen's power inequality orders
+their observed and fitted correlations. Beyond `−log B`, the first channel score is
+strictly negative and the other two are nonpositive.
+
+The rate law can be finite, countable, continuous, or mixed. It needs no density,
+bounded support, or second moment. The true distance may be zero; in that case the theorem
+rules out a positive maximum. No existence or uniqueness assertion is used.
+
+For arbitrary unequal-frequency empirical pair counts, the three spectral-coordinate
+model and power inequalities need not hold. The transversion bound is consequently
+a population bound, or a deterministic certificate for coordinates satisfying those
+conditions. It is not an unconditional finite-sample bound.
+
+## Model and physical units
+
+The Lean model explicitly constructs the reversible four-state semigroup, proves its
+generator is TN93, specializes it to HKY85, differentiates its actual stationary pair
+likelihood, and integrates its entries over the rate law. The likelihood omits only the
+root-frequency term, which is constant in distance.
+
+With `x=π_A/p`, `y=π_C/q`, `a_R=q+κ_R p`, and `a_Y=p+κ_Y q`, the
+mean substitution rate in the chosen time scale is
+
+`ν=2[pq+p(a_R−q)x(1−x)+q(a_Y−p)y(1−y)] > 0`.
+
+Thus multiplying either side of a distance comparison by `ν` gives the same comparison
+in expected substitutions per site.
 
 ## Files
 
-- [Manuscript](docs/paper.pdf), [LaTeX source](docs/paper.tex).
-- [Definitions](lean/FixedK80/Defs.lean), [main proof](lean/FixedK80/Main.lean),
-  [explicit stochastic model and finite-mixture bridge](lean/FixedK80/Model.lean),
-  [arbitrary probability-law extension](lean/FixedK80/Probability.lean).
-- [Independent exact checks](checks/verify.py).
-- [Palomar challenge](lean/palomar/FixedK80/Challenge.lean),
+- [Manuscript](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
+- [Canonical definitions](lean/FixedK80/Defs.lean).
+- K80: [score and bracket proof](lean/FixedK80/Main.lean),
+  [stochastic model](lean/FixedK80/Model.lean),
+  [arbitrary probability laws](lean/FixedK80/Probability.lean).
+- HKY85/TN93: [Laplace bounds](lean/FixedK80/Laplace.lean),
+  [power Jensen inequality](lean/FixedK80/LaplacePower.lean),
+  [binary-channel algebra](lean/FixedK80/HKYCore.lean),
+  [concrete model bridge](lean/FixedK80/HKYModel.lean),
+  [population optimum bounds](lean/FixedK80/HKY.lean).
+- Independent exact checks: [combined entry point](checks/verify.py),
+  [unequal-frequency checker](checks/verify_tn93.py).
+- Palomar: [challenge](lean/palomar/FixedK80/Challenge.lean),
   [solution](lean/palomar/FixedK80/Solution.lean),
   [metadata](lean/palomar/FixedK80/formalization.yaml),
   [comparator configuration](lean/palomar/FixedK80/comparator.json).
@@ -57,35 +102,40 @@ cd ..
 python checks/verify.py
 ```
 
-[CI run 46273332465](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46273332465/job/141378923458)
-verified the complete project, including arbitrary probability laws, at commit `9a3a573`: the Lean build, production and submission
-axiom audits, Palomar statement comparison, NanoDa kernel check, and Lean default kernel
-check all passed. All seven Palomar obligations passed strict comparison.
-The audited results depend only on `propext`, `Classical.choice`, and
-`Quot.sound`. The comparator command requires `bubblewrap`, installed by the CI workflow.
+Verified on 29 November 2026 in [CI run 46280863171, FixedK80 job](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46280863171/job/141402479011),
+at source commit `ead7bd59004a66c86b2b05e3d64bafd25ab99650`:
 
-The exact checker passes 108 rational cases, including the transition-free boundary,
-invariant sites and fractional rates. It verifies stochasticity, the semigroup identity,
-the score decomposition and sign conclusions. It supplements the general Lean proof.
-The Challenge contains seven intentional `sorry` obligations; library and Solution have none.
-The package is ready for submission review; no Palomar submission has been made.
+- The complete Lean project builds.
+- The production audit checks **233 declarations**, including `FixedHKY` declarations
+  defined in `FixedK80` modules, and allows only `propext`, `Classical.choice`, and `Quot.sound`.
+- All **eleven** Challenge/Solution statements pass the strict comparator.
+- Both the **NanoDa kernel** and the **Lean default kernel** accept the submitted solutions.
+- The independent exact checks pass all **324 cases**.
+- The manuscript builds in the paper job; the committed nine-page PDF was visually reviewed.
 
-## Coverage and limits
+The independent checker passes **108 K80 cases and 216 HKY85/TN93 cases**, using
+`fractions.Fraction` throughout. It checks concrete generators, mean-rate normalization,
+stochasticity, reversibility, the semigroup and mixture identities, transversion recovery,
+power-moment ordering, and equality of the full matrix and channel scores. These checks
+supplement the general Lean proof.
 
-| Paper | Lean |
-| --- | --- |
-| Stochastic K80 model | `kernel_mul`, `kernel_row_sum`, `transition_semigroup`, `transition_at_zero`, `transition_nonneg`, `transition_pos`, `transition_derivative_at_zero` |
-| True pair likelihood and rate mixture | `pair_likelihood_eq`, `mixture_kernel` |
-| Score factorization and coefficient signs | `score_decomposition`, `coefficients_sign` |
-| Computable bracket | `local_max_log_bracket` |
-| Finite-mixture Jensen inequality | `finite_laplace_lower` |
-| Arbitrary probability-law Laplace bound and model bridge | `probability_laplace_integrable`, `probability_laplace_lower`, `probability_mixture_kernel` |
-| Negative score beyond truth | `mixture_score_negative`, `probability_score_negative` |
-| Exclusion of overestimating optima | `local_max_no_overestimate`, `global_max_no_overestimate`, `probability_local_max_no_overestimate`, `probability_global_max_no_overestimate` |
+The standalone Challenge contains eleven intentional `sorry` obligations.
+The proof library and Solution contain none. The comparator remains fully strict,
+and shared definitions appear in exactly the same order in production and Challenge.
+The package is prepared for submission review; no Palomar submission has been made.
 
-The original question is not closed. General unequal-frequency HKY85, PAM and other empirical
-amino-acid models are not included. The proof does not assert existence
-or uniqueness of an optimum. No statistical finite-sample error bound is claimed.
+## Coverage and remaining work
 
-The proof, code and manuscript were developed with OpenAI Codex and await human review.
-No Palomar submission or author endorsement has been made.
+The manuscript's theorem maps identify the corresponding Lean declarations. An independent
+agent checked the paper against the model and theorem statements, including the arbitrary
+rate-law assumptions and the boundary at true distance zero.
+
+The original question is not closed. For unequal stationary frequencies, the cases
+`κ<1` in HKY85, or a transition exchangeability below one in TN93, remain unresolved here.
+The power-convexity step used by this proof does not supply the necessary ordering in that
+range. No counterexample is asserted. PAM and other empirical amino-acid rate matrices
+also remain outside the proved scope. Fitting frequencies or exchangeabilities jointly
+with distance is a different optimization problem.
+
+The proof, code, exact checks and manuscript were developed with OpenAI Codex. The results
+are research drafts awaiting human review; no author endorsement has been obtained.
