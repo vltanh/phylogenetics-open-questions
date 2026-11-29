@@ -56,7 +56,8 @@ theorem necessary_logarithmic_budget {k m : ℕ} (hk : 2 ≤ k)
   have hmul := (div_le_iff₀ hlogpos).mp hmain
   have htwice := log_avoidance_le_twice (le_of_lt hp0) hp2
   have hm : (0:ℝ) ≤ (m:ℝ) := by positivity
+  have hmulbound := mul_le_mul_of_nonneg_left htwice hm
   apply (div_le_iff₀ (by linarith : 0 < 2*p)).mpr
-  nlinarith
+  linarith
 
 end QuartetSampling

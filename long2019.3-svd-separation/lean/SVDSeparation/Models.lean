@@ -60,6 +60,10 @@ theorem obstruction_exact_Gram_distance {a : ℝ} (ha : 0 ≤ a) :
 lemma jc_sum (b : ℝ) (r : State) : ∑ i, jc b r i = 1 := by
   fin_cases r <;> norm_num [jc, Fin.sum_univ_succ] <;> ring
 
+lemma sum_jc_mul (b : ℝ) (r : State) (c : ℝ) :
+    (∑ i : State, c * jc b r i) = c := by
+  rw [← Finset.mul_sum, jc_sum, mul_one]
+
 lemma jc_nonneg {b : ℝ} (hb : 0 ≤ b) (hb1 : b ≤ 1) (r i : State) : 0 ≤ jc b r i := by
   unfold jc
   split_ifs <;> linarith
@@ -71,8 +75,7 @@ lemma jc_positive {b : ℝ} (hb : 0 ≤ b) (hb1 : b < 1) (r i : State) : 0 < jc 
 lemma jcStar_mass (b : ℝ) : mass (jcStar b) = 1 := by
   unfold mass jcStar
   rw [Finset.sum_comm]
-  simp only [Fintype.sum_prod_type]
-  simp_rw [← Finset.mul_sum, jc_sum, mul_one]
+  simp only [Fintype.sum_prod_type, sum_jc_mul]
   norm_num [Fin.sum_univ_succ]
 
 lemma jcStar_pair (b : ℝ) (i j : State) :
@@ -86,7 +89,7 @@ lemma jcStar_pair (b : ℝ) (i j : State) :
       exact Finset.sum_comm
     _ = ∑ r : State, ∑ k : State, ∑ l : State,
         (1/4:ℝ) * jc b r i * jc b r j * jc b r k * jc b r l := Finset.sum_comm
-    _ = _ := by simp_rw [← Finset.mul_sum, jc_sum, mul_one]
+    _ = _ := by simp only [sum_jc_mul]
 
 theorem jcStar_pairGram (b : ℝ) : PairGram (jcStar b) := by
   refine ⟨4, fun _ => 1/4, fun r i => jc b r i, by intro r; norm_num, ?_⟩

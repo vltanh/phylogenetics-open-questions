@@ -36,9 +36,11 @@ theorem queryWitness_disjoint {k : ℕ} {i j : Fin k} (hij : i ≠ j) :
     Disjoint (queryWitness i) (queryWitness j) := by
   apply Finset.disjoint_left.mpr
   intro q hi hj
-  apply Finset.disjoint_left.mp (witnesses_disjoint hij) (a := q.val)
-  · exact Finset.mem_filter.mpr ⟨q.property,(mem_queryWitness i q).mp hi⟩
-  · exact Finset.mem_filter.mpr ⟨q.property,(mem_queryWitness j q).mp hj⟩
+  have hi' : q.val ∈ witnesses i :=
+    Finset.mem_filter.mpr ⟨q.property,(mem_queryWitness i q).mp hi⟩
+  have hj' : q.val ∈ witnesses j :=
+    Finset.mem_filter.mpr ⟨q.property,(mem_queryWitness j q).mp hj⟩
+  exact Finset.disjoint_left.mp (witnesses_disjoint hij) hi' hj'
 
 theorem queries_nonempty {k : ℕ} (hk : 2 ≤ k) : Nonempty (Query k) := by
   have hpos : 0 < (quartets k).card := by
@@ -75,8 +77,11 @@ theorem all_quartets_injective {k : ℕ} (hk : 2 ≤ k) :
   have hji : j ≠ i := by
     intro h
     have hv := congrArg Fin.val h
-    dsimp [j] at hv
-    split_ifs at hv <;> omega
+    by_cases hi : i.val=0
+    · have hh : (1:ℕ)=i.val := by simpa [j,hi] using hv
+      omega
+    · have hh : (0:ℕ)=i.val := by simpa [j,hi] using hv
+      exact hi hh.symm
   let d : Taxon k := (j,0)
   have hd : d ∉ triple i := by simpa [d] using hji
   obtain ⟨a,b,hab,hcherry⟩ := Finset.card_eq_two.mp (card_cherry cfg i)
@@ -132,13 +137,12 @@ theorem averageError_eq_mean_fixedError {k m : ℕ}
     intro s
     simp only [conditionalError,←Finset.sum_div,Finset.sum_sub_distrib,
       Finset.sum_const,Finset.card_univ,nsmul_eq_mul,mul_one]
-    field_simp
-    ring
+    field_simp <;> ring
   unfold averageError
   simp_rw [hs]
   rw [expect_sum]
   simp only [expect,fixedError]
-  simp_rw [mul_div_assoc,←Finset.sum_div]
+  simp_rw [←mul_div_assoc,←Finset.sum_div]
 
 
 theorem unseen_sample_error {k m : ℕ} (s : Fin m → Query k)
