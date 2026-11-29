@@ -1,0 +1,364 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\MC}{\mathcal M}
+\newcommand{\R}{\mathbb R}
+\title{Exact calibration of incompatible-split tests\newline via maximal compatible supports}
+\author{The-Anh Vu-Le}
+\date{Research draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Huson and Bryant proposed rejecting tree-likeness when a confidence network contains two
+incompatible splits whose intervals exclude zero, and asked for more powerful tests.
+We determine the exact worst-case null probability of this rejection rule in a fixed-coordinate
+additive-noise experiment. For every finite incompatibility graph, including arbitrary dependent
+noise, the supremum is the maximum over maximal compatible supports of the probability that
+some coordinate outside the support exceeds its null threshold. Independent coordinates give
+an explicit product formula. Complete circular split systems reduce heterogeneous calibration
+to polygon triangulation, computed in cubic arithmetic time with a verifiable witness.
+For equal null non-exceedance probability $q$ and $n$ taxa, the exact size is
+$1-q^{(n-2)(n-3)/2}$. The least-favourable signals are approached by increasing positive
+coordinates on a compatible support; calibration at the zero-signal star can be anti-conservative.
+These results provide exact calibration and an explicit power bound in the stated observation
+model. They do not establish that NeighborNet estimates satisfy that model. The accompanying
+Lean sources are proof drafts, audited at source level and not compiled.
+\end{abstract}
+
+\section{Question, prior work, and scope}
+Huson and Bryant's confidence networks represent simultaneous intervals for split weights.
+Their tree-likeness test rejects if the splits whose intervals exclude zero are incompatible.
+They reported low power and asked for improved methods \cite{HB06}; this is question
+\texttt{huson2005.3} in the accompanying catalogue. The proposed result retains the
+incompatible-pair rejection rule and calibrates it directly, instead of requiring simultaneous
+coverage of every split coordinate. This question had no previous draft in the repository when
+selected.
+
+Other tree-likeness procedures exist. In particular, Cherryh, Minh, and Lanfear describe a
+tree-proportion statistic and a parametric-bootstrap test \cite{CML21}. NeighborNet's
+split-weight estimation has also received substantial algorithmic improvements
+\cite{BH23}. We do not claim that tree-likeness testing or polygon dynamic programming is
+new. The contribution examined here is the exact maximal-support envelope for this
+particular test, including its independent heterogeneous specialization and circular
+calibration reduction. The literature search located no earlier statement of this envelope;
+this is a provisional novelty assessment, not a certification of novelty.
+
+\paragraph{Observation experiment.}
+Let $V$ be a finite coordinate set and $G=(V,E)$ a simple undirected graph. An edge denotes
+incompatibility. Let $Z=(Z_v)_{v\in V}$ be a real-valued random vector with a fixed joint law,
+and observe
+\[
+Y_v=\theta_v+Z_v.
+\]
+Thresholds $t_v\in\R$ are fixed. The null class consists of all nonnegative signals
+$\theta$ whose nonzero support is an independent set of $G$. Write $R_\theta$ for the event
+\[
+R_\theta=\{\text{there is }uv\in E\text{ with }Y_u>t_u\text{ and }Y_v>t_v\}.
+\tag{1}
+\]
+For a support $S$, put
+\[
+B_S=\{\text{there is }v\notin S\text{ with }Z_v>t_v\}.
+\tag{2}
+\]
+Let $\MC(G)$ be the family of inclusion-maximal independent sets. Equivalently, $S\in\MC(G)$
+is independent and every vertex outside $S$ has a neighbour in $S$. This family is nonempty,
+including when $V$ is empty.
+
+For phylogenetic splits, independent support is precisely pairwise compatibility; the
+classical split equivalence characterizes such supports as the splits of a tree
+\cite{HB06,BH23}. Trivial splits are isolated graph vertices. They belong to every maximal
+compatible support and can therefore be omitted from calibration.
+
+\paragraph{Limits of the experiment.}
+The graph, thresholds, and noise law are specified before testing. Estimated split weights
+can be dependent; NeighborNet also chooses its circular ordering from data. Neither
+independence nor a signal-independent additive error law is automatic in that setting.
+The exact result below handles dependence if the correct fixed joint noise law is supplied,
+but does not estimate that law or justify a fitted bootstrap. This paper is a partial advance
+on the original statistical question, not a completed sequence-based network test.
+
+\section{The exact null envelope}
+\begin{theorem}[Arbitrary dependent noise]\label{thm:general}
+For $S\in\MC(G)$, let $\theta^{S,m}_v=m$ if $v\in S$, and $0$ otherwise, where
+$m\in\mathbb N$. Then
+\[
+\sup_{m\in\mathbb N}\Prb(R_{\theta^{S,m}})=\Prb(B_S).
+\tag{3}
+\]
+Consequently, the exact size of the test is
+\[
+\sup_{\theta\in H_0}\Prb(R_\theta)
+ =\max_{S\in\MC(G)}\Prb(B_S).
+\tag{4}
+\]
+No independence, common distribution, continuity, or Gaussian hypothesis is required.
+\end{theorem}
+\begin{proof}
+Every independent set is contained in an inclusion-maximal one: add compatible vertices
+until none remains, which terminates because $V$ is finite. If a null signal is supported
+on an independent set contained in $S\in\MC(G)$, every incompatible pair has an endpoint
+outside $S$. That endpoint has signal zero. Hence
+$R_\theta\subseteq B_S$, proving the upper bound in (4).
+
+For a maximal $S$, the events $R_{\theta^{S,m}}$ increase with $m$ and all lie in $B_S$.
+If an outcome belongs to $B_S$, choose $v\notin S$ with $Z_v>t_v$. By maximality there is
+$u\in S$ with $uv\in E$. Since $Z_u$ is real, some natural $m$ satisfies $m+Z_u>t_u$.
+That outcome then belongs to $R_{\theta^{S,m}}$. Thus
+$\bigcup_mR_{\theta^{S,m}}=B_S$. Continuity of probability from below proves (3).
+All $\theta^{S,m}$ are null signals, so (3) gives the reverse bound in (4). There are
+finitely many maximal supports, so the maximum over $S$ exists.
+\end{proof}
+
+Equation (4) is a supremum over finite signals. It need not be attained at a finite signal
+amplitude. The increasing sequence in (3) proves sharpness even when the noise has
+unbounded lower tails. On a finite sample space, a sufficiently large amplitude makes
+every coordinate in $S$ exceed everywhere, so that $R_{\theta^{S,m}}=B_S$ and the
+maximum is attained.
+
+The same proof applies to any joint distribution of threshold-exceedance patterns. Under
+dependence, (4) reduces calibration to finitely many outside-coordinate probabilities;
+it does not imply that those probabilities are easy to compute.
+
+\section{Independent and heterogeneous coordinates}
+Write $F_v(x)=\Prb(Z_v\le x)$ and $q_v=F_v(t_v)$.
+\begin{theorem}[Exact independent-coordinate size]\label{thm:independent}
+If the coordinates $Z_v$ are independent, then, for every $S\subseteq V$,
+\[
+\Prb(B_S)=1-\prod_{v\notin S}q_v.
+\tag{5}
+\]
+In particular,
+\[
+\sup_{\theta\in H_0}\Prb(R_\theta)
+ = 1-\min_{S\in\MC(G)}\prod_{v\notin S}q_v.
+\tag{6}
+\]
+This includes different marginal distributions and different thresholds, with
+$0\le q_v\le1$ and the usual empty-product convention.
+\end{theorem}
+\begin{proof}
+The complement of $B_S$ is the intersection of the events $Z_v\le t_v$ for $v\notin S$.
+Independence factors its probability, giving (5). Substitute in (4) to obtain (6).
+\end{proof}
+
+\begin{corollary}[Homogeneous calibration]\label{cor:homogeneous}
+Suppose $q_v=q$ for all $v$, and let
+\[
+K=\max_{S\in\MC(G)}|V\setminus S|.
+\]
+The exact null size is $1-q^K$. If every maximal support has the same size $r$,
+then $K=|V|-r$.
+\end{corollary}
+\begin{proof}
+For $0\le q\le1$, $q^a$ decreases as the nonnegative integer $a$ increases.
+Thus the minimum in (6) is $q^K$. The asserted common-size specialization follows.
+\end{proof}
+
+In general the extremal support has \emph{minimum cardinality among maximal compatible
+supports}; a maximum independent set would give the wrong answer. For the three-vertex
+path $a-b-c$, the maximal supports are $\{b\}$ and $\{a,c\}$. At common $q$ the exact
+size is $1-q^2$, whereas using a maximum independent set gives $1-q$.
+
+\paragraph{A complete circular system.}
+Fix a circular order of $n\ge3$ taxa and put the polygon vertices at the gaps between
+consecutive taxa. Its diagonals correspond to the nontrivial circular splits;
+two such splits conflict exactly when their diagonals cross. A maximal compatible
+system is a polygon triangulation, with $n-3$ diagonals. These are the classical
+polygon and split correspondences, not new reconstruction results
+\cite{BH23,MR08}. There are $n(n-3)/2$ diagonals, so Corollary~\ref{cor:homogeneous} gives
+\[
+K=\frac{n(n-3)}2-(n-3)=\frac{(n-2)(n-3)}2,
+\qquad \operatorname{size}=1-q^K.
+\tag{7}
+\]
+When $n=3$, $K=0$ and the test never rejects. For $n\ge4$ and desired size
+$0<\alpha<1$, exact common-tail calibration is
+\[
+q=(1-\alpha)^{1/K}.
+\tag{8}
+\]
+For independent standardized Gaussian errors, the threshold is
+$\Phi^{-1}((1-\alpha)^{1/K})$. With known unequal standard deviations, first standardize
+the coordinates. Without standardization, use $q_v=\Phi(t_v/\sigma_v)$ in (6).
+The Gaussian CDF evaluation and classical polygon correspondence are background
+specializations; they are not new probability models inferred from sequence data.
+
+\section{Power and the danger of star calibration}
+\begin{proposition}[Incompatible-pair power]\label{prop:power}
+Under independence, for any signal $\theta$ and incompatible pair $uv\in E$,
+\[
+\Prb(R_\theta)\ge
+ \Prb(Z_u>t_u-\theta_u)\Prb(Z_v>t_v-\theta_v).
+\tag{9}
+\]
+\end{proposition}
+\begin{proof}
+The intersection of the two exceedance events in (9) is contained in $R_\theta$.
+The endpoints are distinct because $G$ is loop-free. Independence factors the
+intersection probability, and monotonicity of probability gives the bound.
+\end{proof}
+
+For independent standard Gaussian errors, the right side is
+$\Phi(\theta_u-t_u)\Phi(\theta_v-t_v)$. It approaches one as both signal strengths
+increase. Equation (9) gives a concrete guarantee for a particular conflicting pair;
+it does not establish a uniformly most powerful test against every network alternative.
+
+Calibrating only at the all-zero signal can fail. For a single incompatible pair with
+independent equal-tail errors, let $p=\Prb(Z_v>t_v)$. At the zero-signal star the rejection
+probability is $p^2$. The exact null supremum is $p$, attained in the limit by sending
+one of the two compatible single-coordinate signals to infinity. Choosing $p^2=0.05$
+therefore gives worst-case size $\sqrt{0.05}\simeq0.224$, rather than $0.05$.
+This example diagnoses star-only calibration of this particular rule; it is not a claim
+about every phylogenetic bootstrap.
+
+Direct calibration is also less conservative than requiring all $|V|$ independent null
+errors to stay below their thresholds. Under equal-tail calibration the simultaneous
+requirement uses $q=(1-\alpha)^{1/|V|}$, whereas the exact rule uses (8). Since $K\le|V|$,
+the exact rule permits a smaller common threshold, and its rejection region contains
+the simultaneous-coverage rejection region. This is the precise power improvement
+established here. For large complete circular systems the relative reduction in the
+exponent is modest; the formula alone does not promise a large empirical power gain.
+
+\section{Cubic calibration on a fixed circle}
+Assume $0<q_v\le1$ for all polygon diagonals. Write $Q=\prod_vq_v$. Then
+\[
+\min_{T\text{ triangulation}}\prod_{v\notin T}q_v
+ =\frac{Q}{\max_{T\text{ triangulation}}\prod_{v\in T}q_v}.
+\tag{10}
+\]
+Equivalently, maximize the product on a triangulation, or minimize its total weight
+with diagonal weights $-\log q_v$. The polygon optimization is classical
+\cite{MR08}. The following product recurrence avoids logarithms and permits exact
+rational certificates.
+
+Index the polygon vertices by $0,\ldots,n-1$. Give a diagonal $(i,j)$ its value $q_{ij}$
+and every original polygon boundary edge value $1$. Let $D(i,j)$ include the factor of
+its own interval boundary $(i,j)$ unless the interval is a single edge. Compute
+\[
+\begin{split}
+D(i,i+1)&=1,\\
+D(i,j)&=q_{ij}\max_{i<k<j}\{D(i,k)D(k,j)\}\quad(j\ge i+2).
+\end{split}
+\tag{11}
+\]
+Here $q_{0,n-1}=1$. A maximizing pivot provides two subintervals and a witness
+triangulation. Each internal diagonal is introduced exactly once in this recursive
+representation; the outer polygon edge has factor one.
+
+\begin{theorem}[Bellman certificate]\label{thm:bellman}
+Let $q_{ij}\ge0$ and let a nonnegative table $D$ satisfy the edge values in (11).
+Suppose that, for every $i<k<j$,
+$q_{ij}D(i,k)D(k,j)\le D(i,j)$, and for every nontrivial interval some pivot attains
+equality. Then $D(i,j)$ is the greatest product over all recursive triangulations of
+the interval $[i,j]$. A maximizing triangulation exists.
+\end{theorem}
+\begin{proof}
+For the upper bound, induct on a recursive triangulation. The edge case has product one.
+At a join with pivot $k$, the inductive bounds on the two products can be multiplied,
+since all products and table values are nonnegative, and then multiplied by $q_{ij}$.
+The Bellman upper inequality gives the result.
+
+For attainment, induct strongly on $j-i$. An interval of length one has its unique edge
+representation. Otherwise select an attaining pivot $k$. Both subintervals have smaller
+length, so the inductive hypothesis supplies attaining triangulations on each side.
+Joining them gives product $q_{ij}D(i,k)D(k,j)=D(i,j)$.
+\end{proof}
+
+The constructive table (11) satisfies both certificate conditions because the pivot set is
+finite and nonempty. Evaluating intervals by increasing length uses one candidate
+multiplication for each triple $i<k<j$: $\binom n3$ candidates, $O(n^3)$ arithmetic
+operations and $O(n^2)$ table entries. This is an arithmetic operation count; exact
+rational bit complexity also depends on input encoding lengths. The Python implementation
+is not extracted from Lean. Its loops implement (11), and a separate checker verifies the
+Bellman equalities, the recovered noncrossing maximal support, and the final probability.
+
+The included five-taxon heterogeneous example has null non-exceedance probabilities
+$q_{02}=19/20$, $q_{03}=9/10$, $q_{13}=99/100$, $q_{14}=4/5$, $q_{24}=9/10$.
+The maximizing support is $\{(0,3),(1,3)\}$; its outside product is $171/250$ and the
+exact size is $79/250$. This example checks calibration of supplied thresholds; to
+obtain size $0.05$, the supplied thresholds must instead satisfy (6).
+
+\section{Proof correspondence and reproducibility}
+The code uses a finite coordinate type, explicit symmetric irreflexive relation, real
+noise functions, actual Mathlib measures, and actual \texttt{iIndepFun} independence.
+The probability formulas are not assumptions in the Lean statements. Without measurability hypotheses, the arbitrary-noise Lean statement remains valid as an outer-measure identity; the paper uses measurable random variables. The arbitrary-noise
+proof uses the increasing-event argument of Theorem~\ref{thm:general}. In the code,
+probabilities take values in $\mathbb R_{\ge0}\cup\{\infty\}$; under a probability measure
+they lie in $[0,1]$, and subtraction agrees with ordinary probability subtraction.
+
+\begin{center}\small
+\begin{tabular}{p{0.24\linewidth}p{0.69\linewidth}}
+\toprule
+Paper result & Lean declaration in namespace \texttt{SplitTest} \\
+\midrule
+Theorem 1, (3) & \texttt{saturation\_probability} \\
+Theorem 1, (4) & \texttt{exact\_null\_envelope} \\
+Theorem 2, (5) & \texttt{independent\_outside\_probability} \\
+Theorem 2, (6) & \texttt{independent\_null\_envelope} \\
+Corollary 3 & \texttt{uniform\_null\_envelope\_max}, \texttt{uniform\_null\_envelope} \\
+Proposition 4 & \texttt{pair\_power\_lower\_bound} \\
+Theorem 5 & \texttt{bellman\_exact} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The polygon-to-split correspondence and triangulation counts are cited classical
+background, rather than re-formalized graph topology. The new generic statistical
+theorems quantify over arbitrary incompatibility graphs. The new Bellman certificate
+is formalized on recursive triangulations. The executable runtime count, CDF numerical
+evaluation, and source/literature interpretation are documented mathematical or
+implementation analysis, not kernel-checked program semantics.
+
+Independent exact checks test 11,614 graph event identities, 308 finite independent or
+dependent laws, 625 triangulations, and 140 heterogeneous calibrations through nine taxa.
+For circles through seven taxa, brute-force maximal noncrossing sets independently agree
+with the recursive triangulation enumeration. These checks are finite corroboration,
+not substitutes for the general proof.
+
+\paragraph{Verification status.}
+All numbered new claims have matching Lean proof drafts, with no \texttt{sorry} or added
+axioms in the proof library or Solution. The Challenge contains intentional theorem
+placeholders. Source-level review checked the argument and the paper--proof map.
+\textbf{Lean compilation, kernel verification, and Palomar comparison have not been run.}
+The package is prepared for those checks and submission; no submission is claimed.
+
+\paragraph{Work remaining.}
+The original statistical question remains open for the full sequence-based workflow.
+Further work must connect a real split estimator to a justified noise law, account for
+selection of the circular order and thresholds, obtain usable correlated orthant
+probabilities or safe estimates, and compare power on biological alternatives.
+The exact envelope supplies the calibration target for that work.
+
+\paragraph{Contributions and review.}
+The-Anh Vu-Le directed the research. OpenAI Codex generated the proof, Lean draft,
+implementation, manuscript, and packaging; parallel agent review checked source-level
+alignment. No independent human review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{HB06} D. H. Huson and D. Bryant.
+Application of phylogenetic networks in evolutionary studies.
+\emph{Molecular Biology and Evolution} 23(2), 254--267 (2006).
+\href{https://doi.org/10.1093/molbev/msj030}{doi:10.1093/molbev/msj030}.
+\bibitem{CML21} C. Cherryh, B. Q. Minh, and R. Lanfear.
+A test statistic to quantify treelikeness in phylogenetics (2021).
+Preprint and author implementation,
+\href{https://doi.org/10.1101/2021.02.16.431544}{doi:10.1101/2021.02.16.431544};
+\url{https://github.com/caitlinch/treelikeness}.
+\bibitem{BH23} D. Bryant and D. H. Huson.
+NeighborNet: improved algorithms and implementation.
+\emph{Frontiers in Bioinformatics} 3, 1178600 (2023).
+\href{https://doi.org/10.3389/fbinf.2023.1178600}{doi:10.3389/fbinf.2023.1178600}.
+\bibitem{MR08} W. Mulzer and G. Rote.
+Minimum-weight triangulation is NP-hard.
+\emph{Journal of the ACM} 55(2), Article 11 (2008).
+The introduction and Appendix A describe the classical polygon dynamic program and
+credit Gilbert (1979) and Klincsek (1980).
+\href{https://arxiv.org/abs/cs/0601002}{arXiv:cs/0601002}.
+\end{thebibliography}
+\end{document}
