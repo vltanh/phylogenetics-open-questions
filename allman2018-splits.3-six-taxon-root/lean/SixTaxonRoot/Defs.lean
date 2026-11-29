@@ -123,6 +123,9 @@ def scoreB (p : ℕ → ℝ) : ℝ := -p 12 - 2 * p 7 + 2 * p 17
 
 def scoreC (p : ℕ → ℝ) : ℝ := -p 48 - 2 * p 19 + 2 * p 5
 
+/-- A symmetric, explicit lower bound for both winning score gaps. -/
+def margin (x y z w : ℝ) : ℝ := (1 / 3 : ℝ) * w * z * (1 - w ^ 2) * (x + y)
+
 /-- The nine split marginals used by the root classifier. `across i` is the
 cross-pair split between the two cherries other than `i`. -/
 structure SplitData where

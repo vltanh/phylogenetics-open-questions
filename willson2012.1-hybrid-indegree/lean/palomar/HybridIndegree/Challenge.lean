@@ -24,6 +24,8 @@ structure Network (n : ℕ) where
 
 variable {n : ℕ} (N : Network n)
 
+namespace Network
+
 def Ancestor (a b : Vertex n) : Prop :=
   Relation.ReflTransGen (fun p v => p ∈ N.parents v) a b
 
@@ -33,6 +35,8 @@ def NormalPath (a b : Vertex n) : Prop :=
 def Normal (v : Vertex n) : Prop := (N.parents v).card = 1
 
 def Hybrid (v : Vertex n) : Prop := 2 ≤ (N.parents v).card
+
+end Network
 
 /-- Normality is tree-child plus absence of shortcuts. Unobserved normal
 vertices have at least two children, so edge subdivision is observable. -/

@@ -1,60 +1,93 @@
-# Arc-length identifiability on normal networks of arbitrary degree
+# Known inheritance identifies lengths at arbitrary hybrid degree
 
-Question **`willson2012.1`** asks whether Willson's tree-average distance theorem extends beyond hybrid indegree two. This directory establishes the **specified-inheritance case for every indegree and every outdegree**, on the full class of normal networks in the paper's observation convention. Inheritance probabilities can be arbitrary positive specified values.
+**Catalogue question:** `willson2012.1`. **Scope:** the specified-inheritance part of Willson's arbitrary-indegree question, plus a complete unknown-inheritance fiber calculation for a star scaffold.
 
-The graph, the root's distances and the inheritance probabilities are inputs. All incoming hybrid arcs have length zero. The theorem then identifies every remaining arc length, including zero lengths. It has no restriction on the number, degree, level or arrangement of reticulations.
+## Result
 
-The broader question of recovering unknown inheritance probabilities and lengths together remains open under general extensions of Willson's side-witness hypotheses. A second theorem gives the complete positive fibers of an arbitrary-parent star scaffold when the probabilities are unknown.
+On a supplied finite rooted normal network, **every arc length is identifiable from tree-average distances when the root is observed and all positive inheritance probabilities are supplied**. Hybrid indegrees, hybrid outdegrees, and the arrangement and number of hybrids are unrestricted. Incoming hybrid arcs have length zero; remaining lengths may be zero. Unobserved normal vertices must have at least two children.
 
-[Draft paper](docs/paper.pdf) · [LaTeX](docs/paper.tex) · [Main Lean theorem](lean/HybridIndegree/Displayed.lean) · [Inference implementation](infer_lengths.py)
+The graph hypotheses are explicit: every nonroot vertex has a parent, every unobserved vertex has a child of indegree one, and distinct parents of the same vertex are incomparable by ancestry. Normal descendant witnesses are constructed from these hypotheses in Lean; their existence is not an extra assumption.
 
-## Main theorem
+This extends the specified-inheritance portion of Willson's 2012 theorem beyond two-parent, one-child hybrids and permits nonuniform known probabilities. **It does not establish joint recovery of unknown inheritance probabilities and lengths on arbitrary networks.** The graph and root observation are supplied, and incoming hybrid lengths are fixed to zero.
 
-Let a finite rooted DAG have observation set `X`, containing its root. Assume that every unobserved vertex has a child of indegree one, every unobserved vertex of indegree one has at least two children, and distinct parents of a vertex are incomparable by ancestry. These are the tree-child, no hidden subdivision, and no-shortcut conditions.
+[Draft paper](docs/paper.pdf) · [Paper source](docs/paper.tex) · [Main theorem](lean/HybridIndegree/Displayed.lean) · [Recovery algorithm](infer_lengths.py)
 
-At every nonroot vertex choose one parent independently with specified strictly positive probabilities. Every hybrid incoming edge has length zero. Then equal observed **tree-average distances imply equality of all arc lengths**.
+## Proof and algorithm
 
-The Lean statement `normal_network_tree_average_identifiable` is over the explicit finite average of randomly displayed trees. It does not assume an injective summary map, a successful reconstruction, a rank condition, or witness availability. Normal descendant witnesses are constructed from the graph conditions. The equality of the displayed-tree average and the covariance recurrence is proved separately.
+Let `K(u,v)` be the expected length common to the two root paths. Observed distances determine it on the observation set:
 
-| Issue | Result here |
-|---|---|
-| Specified equal inheritance, arbitrary hybrid indegree | All arc lengths identifiable |
-| Specified unequal positive inheritance | Same theorem |
-| Hybrid outdegree greater than one | Included |
-| Zero normal arc lengths | Included |
-| Unknown inheritance on the star scaffold | Exact complete positive fibers |
-| Unknown inheritance on general normal networks | Not settled |
-| Unknown rooted topology or unobserved root | Not covered |
+\[
+K(x,z)=\frac{d(0,x)+d(0,z)-d(x,z)}2.
+\]
 
-## Reconstruction formula
+For each vertex choose an observed descendant reached entirely through indegree-one vertices. If `h` is hybrid, `p` is one of its parents, and `x_q` and `y` are normal witnesses for its parents and for `h`, then
 
-From observed rooted distances form
+\[
+K(p,p)=\frac{K(x_p,y)-\sum_{q\ne p}\alpha_{hq}K(x_p,x_q)}{\alpha_{hp}}.
+\]
 
-`K(x,z) = (d(root,x) + d(root,z) - d(x,z))/2`.
+A normal vertex with two normal children has height equal to the covariance of their witnesses. Every remaining unobserved normal vertex has a hybrid child, so the displayed formula applies. Hybrid heights are weighted averages of parent heights. Each normal incoming length is the difference of two recovered heights.
 
-For a hybrid `h`, select a normal descendant witness `y` of `h` and a normal descendant witness `x_q` of each parent `q`. For parent `p`,
+The finite displayed-tree law is defined directly by nested sums over independent parent choices. The Lean source proves its expected matrix equal to the recursive covariance kernel before applying the inverse argument. The main statement uses this explicit tree-average law rather than assuming the recurrence or an injectivity certificate.
 
-`height(p) = [K(x_p,y) - sum_{q != p} alpha(h,q) K(x_p,x_q)] / alpha(h,p)`.
-
-Ordinary branching vertices use the covariance of two normal-child witnesses. Hybrid heights are averages of their parent heights. Subtract heights along each normal edge. No displayed-tree enumeration is needed for reconstruction.
-
-## Unknown inheritance: exact fiber
-
-In the star scaffold, parent `i` has stem length `a_i`, pendant witness length `b_i`, and inheritance probability `alpha_i`; the hybrid has terminal length `c`. The data determine exactly
-
-`R_i = a_i+b_i`, `S_i = alpha_i*a_i`, and `c`.
-
-Every positive parameter choice with the same data is obtained from a probability vector `beta` by
-
-`a'_i = S_i/beta_i`, `b'_i = R_i-S_i/beta_i`, `c'=c`,
-
-with `beta_i > S_i/R_i` and `sum beta_i = 1`. This characterizes the whole fiber for every finite parent set.
-
-## Implementation
+`infer_lengths.py` implements the inverse with exact rational arithmetic and the Python standard library. It validates the graph conditions and reports an exact forward residual.
 
 ```sh
-python infer_lengths.py checks/example.json
 python checks/verify.py
+python infer_lengths.py checks/example.json
 ```
 
-The input supplies topologically ordered parent sets, positive rational probabilities, observed vertices including `0`, and their distance matrix. The program validates the graph assumptions and returns incoming normal weights, exact residu
+Input is JSON with topologically ordered `parents`, corresponding `probability`, an `observed` list containing vertex zero, and a `distances` matrix on that observation list. Rational numbers may be strings such as `"2/7"`. The included example demonstrates interacting hybrids and a hybrid with two children. The implementation is not extracted from Lean.
+
+## What unknown inheritance leaves unidentified
+
+For a star scaffold with parent stems `a_i`, witness pendants `b_i`, hybrid terminal length `c`, and unknown probabilities `α_i`, the entire observation fiber is determined by
+
+\[
+R_i=a_i+b_i,\qquad S_i=\alpha_i a_i,\qquad c.
+\]
+
+Every positive point in that fiber is obtained by choosing `β_i > 0`, `Σ β_i = 1`, and setting
+
+\[
+a'_i=S_i/\beta_i,\qquad b'_i=R_i-S_i/\beta_i,\qquad c'=c.
+\]
+
+These lengths are positive exactly when `β_i > S_i/R_i` for every parent. This is an exhaustive fiber characterization, and records the limitation of recovery when inheritance is not supplied.
+
+## Lean and Palomar
+
+The project is pinned to Lean `v4.37.0-rc1` and Mathlib at commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
+
+```sh
+cd lean
+lake exe cache get
+lake build
+python scripts/sync_challenge_defs.py --check
+lake env lean scripts/Audit.lean
+lake env lake comparator --config=palomar/HybridIndegree/comparator.json
+```
+
+The independent Challenge imports only Mathlib and reproduces the exact shared definition block. Its five `sorry` placeholders are deliberate problem statements. The Solution imports the proof library and does not import the Challenge. The library and Solution contain no proof placeholders. The audit rejects every axiom except `propext`, `Quot.sound`, and `Classical.choice`.
+
+| Paper content | Lean declaration |
+| --- | --- |
+| Explicit independent-parent expectation | `treeExpectation`, `expectation_kernel`, `treeAverageDistance_eq` |
+| Normal witnesses exist | `NormalNetwork.exists_normal_witness` |
+| Hybrid witness identity and inverse | `NormalNetwork.hybrid_witness_identity`, `hybrid_parent_recovery` |
+| All-degree identifiability | `normal_network_tree_average_identifiable` |
+| Complete star fibers | `StarParameters.observe_eq_iff`, `fiber_reweight`, `observe_reweight` |
+| Exact positive domain of each fiber | `StarParameters.positive_reweight_iff` |
+
+**Verification status:** exact-rational implementation checks pass (29 tested indegrees, one interacting network, and an unknown-inheritance collision). Shared-definition parity passes. The PDF builds. Lean compilation, the axiom audit, and Palomar comparison remain pending; the local environment was unable to load a minimal Mathlib import within its resource limits. This draft must not be described as machine-verified until those gates pass. The proof sources and submission layout are prepared for those checks.
+
+## Sources and remaining work
+
+- [Willson (2012), Theorem 4.1 and Section 6](https://doi.org/10.1186/1748-7188-7-13): original result and arbitrary-indegree question.
+- [Willson (2013)](https://doi.org/10.1007/s11538-013-9872-z): tree-average reconstruction in restricted topological classes.
+- [Xu and Ané (2023)](https://doi.org/10.1007/s00285-022-01847-8): average-distance identifiability with a different root and edge parameterization.
+- [Bordewich, Huber, Moulton and Semple (2018)](https://doi.org/10.1007/s00285-018-1218-x): shortest distances, a distinct observable.
+
+A literature search found no directly matching arbitrary-degree, specified-inheritance theorem; this is not a proof of priority. General recovery with unknown inheritance, unobserved roots, unknown graphs, or unrestricted hybrid incoming lengths is not claimed. Willson's side-witness setting for unknown inheritance remains a natural next target.
+
+The-Anh Vu-Le directed the task. OpenAI Codex developed the argument, source code, implementation, and research draft. Independent mathematical and biological review has not been obtained. No Palomar submission has been made.

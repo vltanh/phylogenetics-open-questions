@@ -1,6 +1,7 @@
 module
 
 public import FilteredBinary.Defs
+public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -99,17 +100,14 @@ theorem coordinates_realize (q : Coordinates) (hq : Admissible q) :
   · exact sx
   · exact sy
   · apply (sq_eq_sq₀ hnA (le_of_lt hA)).1
-    dsimp [coordinates, realize]
     rw [mul_pow, mul_pow, sx, su, sc]
     field_simp [ne_of_gt hx, ne_of_gt hy, ne_of_gt hA, ne_of_gt hB, ne_of_gt hC]
     <;> ring
   · apply (sq_eq_sq₀ hnB (le_of_lt hB)).1
-    dsimp [coordinates, realize]
     rw [mul_pow, mul_pow, mul_pow, sx, su, sv, sy]
     field_simp [ne_of_gt hx, ne_of_gt hy, ne_of_gt hA, ne_of_gt hB, ne_of_gt hC]
     <;> ring
   · apply (sq_eq_sq₀ hnC (le_of_lt hC)).1
-    dsimp [coordinates, realize]
     rw [mul_pow, mul_pow, sc, sv, sy]
     field_simp [ne_of_gt hx, ne_of_gt hy, ne_of_gt hA, ne_of_gt hB, ne_of_gt hC]
     <;> ring
@@ -125,16 +123,16 @@ theorem realize_coordinates (e : Edges) (he : ValidEdges e) :
   ext
   · exact Real.sqrt_sq (le_of_lt ha)
   · have hr : (e.a*e.u*e.c)*(e.c*e.v*e.d)/(e.a*e.u*e.v*e.d) = e.c^2 := by
-      field_simp [haneq,huneq,hvneq,hdneq]; ring
+      field_simp [haneq,huneq,hvneq,hdneq] <;> ring
     dsimp [realize,coordinates]
     rw [hr,Real.sqrt_sq (le_of_lt hc)]
   · exact Real.sqrt_sq (le_of_lt hd)
   · have hr : (e.a*e.u*e.c)*(e.a*e.u*e.v*e.d)/(e.a^2*(e.c*e.v*e.d)) = e.u^2 := by
-      field_simp [haneq,hcneq,hvneq,hdneq]; ring
+      field_simp [haneq,hcneq,hvneq,hdneq] <;> ring
     dsimp [realize,coordinates]
     rw [hr,Real.sqrt_sq (le_of_lt hu)]
   · have hr : (e.a*e.u*e.v*e.d)*(e.c*e.v*e.d)/(e.d^2*(e.a*e.u*e.c)) = e.v^2 := by
-      field_simp [haneq,hcneq,huneq,hdneq]; ring
+      field_simp [haneq,hcneq,huneq,hdneq] <;> ring
     dsimp [realize,coordinates]
     rw [hr,Real.sqrt_sq (le_of_lt hv)]
 

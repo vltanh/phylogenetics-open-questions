@@ -29,10 +29,13 @@ jobs:
         include:
           - project: allman2010.3-filtered-binary-identifiability
             namespace: FilteredBinary
+            audit_root: FilteredBinary.Main
           - project: allman2018-splits.3-six-taxon-root
             namespace: SixTaxonRoot
+            audit_root: SixTaxonRoot.Main
           - project: willson2012.1-hybrid-indegree
             namespace: HybridIndegree
+            audit_root: HybridIndegree
     env:
       LEAN_NUM_THREADS: '1'
     steps:
@@ -47,7 +50,7 @@ jobs:
           use-mathlib-cache: true
           use-github-cache: false
           axiom-audit: true
-          axiom-audit-root: ${{ matrix.namespace }}
+          axiom-audit-root: ${{ matrix.audit_root }}
       - name: Check independent statements and definitions
         working-directory: ${{ matrix.project }}/lean
         shell: bash
@@ -60,6 +63,14 @@ jobs:
             echo "Missing statement synchronization check" >&2
             exit 1
           fi
+      - name: Record theorem axiom dependencies
+        working-directory: ${{ matrix.project }}/lean
+        run: lake env lean scripts/Audit.lean
+      - name: Run independent exact checks
+        working-directory: ${{ matrix.project }}
+        run: |
+          python -m pip install sympy==1.14.0
+          python checks/verify.py
       - name: Compare theorem types and check proof kernels
         working-directory: ${{ matrix.project }}/lean
         run: lake env lake comparator --config=palomar/${{ matrix.namespace }}/comparator.json

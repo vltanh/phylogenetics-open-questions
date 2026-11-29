@@ -19,6 +19,8 @@ open Finset
 
 variable {n : ℕ} (N : Network n)
 
+namespace Network
+
 lemma parent_ne_root {p v : Vertex n} (hp : p ∈ N.parents v) : v ≠ 0 := by
   intro hv
   simpa [hv, N.rootParents] using hp
@@ -52,7 +54,7 @@ lemma ancestor_normal_end {a b p : Vertex n} (hb : N.parents b = {p})
 
 lemma normalPath_ancestor_cases {a x z : Vertex n} (h : N.NormalPath a x)
     (hz : N.Ancestor z x) : N.Ancestor z a ∨ N.NormalPath a z := by
-  induction h with
+  induction h generalizing z with
   | refl => exact Or.inl hz
   | @tail b c hab hbc ih =>
     obtain hzc | hzb := N.ancestor_normal_end hbc hz
@@ -76,6 +78,8 @@ lemma hybrid_not_ancestor_witness {h p x : Vertex n} (hh : N.Hybrid h)
     have hc := N.normalPath_end_normal hph hne
     simp only [Hybrid, Normal] at hh hc
     omega
+
+end Network
 
 namespace NormalNetwork
 

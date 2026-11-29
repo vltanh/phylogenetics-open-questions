@@ -27,7 +27,7 @@ theorem chart_admissible_iff (R S T z w : ℝ) (hz : 1 < z) (hw : 1 < w) :
       R*S+T < R*z+S*w := by
     have heq : (chart R S T z w).B - (chart R S T z w).A * (chart R S T z w).C =
         (R*z+S*w-R*S-T)/((z+1)*(w+1)) := by
-      dsimp [chart]; field_simp [hzne,hwne]; ring
+      dsimp [chart]; field_simp [hzne,hwne] <;> ring
     rw [← sub_pos, heq, div_pos_iff_of_pos_right (mul_pos hzpos hwpos)]
     constructor <;> intro h <;> linarith
   have hu : (chart R S T z w).A * (chart R S T z w).B <
@@ -36,7 +36,7 @@ theorem chart_admissible_iff (R S T z w : ℝ) (hz : 1 < z) (hw : 1 < w) :
     have heq : (chart R S T z w).x * (chart R S T z w).C -
         (chart R S T z w).A * (chart R S T z w).B =
         ((T+S*w-R*z)*z-S*T-w+R)/((z+1)^2*(w+1)) := by
-      dsimp [chart]; field_simp [hzne,hwne]; ring
+      dsimp [chart]; field_simp [hzne,hwne] <;> ring
     rw [← sub_pos, heq, div_pos_iff_of_pos_right (mul_pos (sq_pos_of_pos hzpos) hwpos)]
     constructor <;> intro h <;> linarith
   have hv : (chart R S T z w).B * (chart R S T z w).C <
@@ -45,7 +45,7 @@ theorem chart_admissible_iff (R S T z w : ℝ) (hz : 1 < z) (hw : 1 < w) :
     have heq : (chart R S T z w).y * (chart R S T z w).A -
         (chart R S T z w).B * (chart R S T z w).C =
         ((T-S*w+R*z)*w-R*T-z+S)/((z+1)*(w+1)^2) := by
-      dsimp [chart]; field_simp [hzne,hwne]; ring
+      dsimp [chart]; field_simp [hzne,hwne] <;> ring
     rw [← sub_pos, heq, div_pos_iff_of_pos_right (mul_pos hzpos (sq_pos_of_pos hwpos))]
     constructor <;> intro h <;> linarith
   constructor
@@ -71,7 +71,7 @@ theorem fiber_admissible_iff (q : Coordinates) (hq : Admissible q) (z : ℝ)
       r q*t q+z-s q < (t q-h q)*fiberY q z := by
   have hs : s q ≠ 0 := ne_of_gt (data_positive q hq).2.2
   have hh : s q * fiberY q z - r q*z = h q := by
-    dsimp [fiberY]; field_simp [hs]; ring
+    dsimp [fiberY]; field_simp [hs] <;> ring
   unfold fiber
   rw [chart_admissible_iff _ _ _ _ _ hz hw]
   have hl : t q+s q*fiberY q z-r q*z = t q+h q := by linarith

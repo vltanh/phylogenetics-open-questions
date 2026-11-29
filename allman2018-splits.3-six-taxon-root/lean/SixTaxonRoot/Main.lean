@@ -11,9 +11,6 @@ namespace SixTaxonRoot
 
 noncomputable section
 
-/-- A symmetric, explicit lower bound for both winning score gaps. -/
-def margin (x y z w : ℝ) : ℝ := (1 / 3 : ℝ) * w * z * (1 - w ^ 2) * (x + y)
-
 /-- The bracket in the exact gap has a positive, uniform lower bound. -/
 theorem bracket_lower (x y w : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y)
     (hy1 : y ≤ 1) (hw : 0 ≤ w) (hw1 : w ≤ 1) :

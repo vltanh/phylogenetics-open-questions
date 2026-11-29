@@ -17,3 +17,5 @@ public import FilteredBinary.Solution
 #print axioms FilteredBinary.right_cherry_identified
 #print axioms FilteredBinary.symmetry_preserved
 #print axioms FilteredBinaryChallenge.positive_dimensional_fiber
+#print axioms FilteredBinary.genericMass_complement
+#print axioms FilteredBinary.generic_exact_fiber
