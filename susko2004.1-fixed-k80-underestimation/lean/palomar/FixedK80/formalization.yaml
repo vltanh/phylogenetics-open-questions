@@ -1,0 +1,82 @@
+version: "v0.4"
+project:
+  name: "Spectral brackets and underestimation for fixed-matrix Kimura distances"
+  description: >-
+    A partial answer to Susko, Inagaki and Roger (2004), question susko2004.1.
+    For every fixed K80 transition/transversion ratio kappa >= 0, positive local
+    likelihood maxima are bracketed by two logarithms of spectral pattern coordinates.
+    For every arbitrary finite mean-one nonnegative site-rate mixture, the score is
+    strictly negative beyond the true distance, excluding overestimating maxima.
+    Unequal-frequency HKY85, empirical amino-acid matrices and continuous rate laws
+    remain outside the scope.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["q-bio.PE", "math.ST"]
+  msc2020: ["92D15", "62F10", "60J27"]
+sources:
+  - title: "Spectral brackets and underestimation for fixed-matrix Kimura distances"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.tex"
+    relationship: other
+    note: "The accompanying manuscript; partial answer to the original fixed-matrix question."
+  - title: "On Inconsistency of the Neighbor-Joining, Least Squares, and Minimum Evolution Estimation When Substitution Processes Are Incorrectly Modeled"
+    authors: ["Edward Susko", "Yuji Inagaki", "Andrew J. Roger"]
+    id: "doi:10.1093/molbev/msh159"
+    type: article
+    location: "Molecular Biology and Evolution 21 (2004), 1629-1642, especially p. 1634"
+    relationship: background
+    note: "Poses the fixed-Q underestimation question; the present result covers fixed K80."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Explicit four-state stochastic semigroup and rate-mixture kernel;
+    equivalence of the sixteen-pair likelihood and the class-count expression;
+    exact score factorization and sign; all-local-optimum spectral bracket;
+    finite-mixture Laplace bound; no-overestimation for local and global population optima.
+    No existence, uniqueness, finite-sample error bound or general HKY85/PAM claim.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Parallel research agent developed the fixed-K80 proof, Lean code, exact checks and draft; root reviewed scope and packaging."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: "Choose unclaimed theoretical evolution-modeling questions and supply matching Lean proofs, papers and Palomar packages."
+  spend_usd: "not tracked"
+  notes: "AI-assisted research draft; no human line-by-line review, submission or author endorsement."
+fidelity:
+  divergences: "The finite-mixture, fixed-K80 scope is identical in the manuscript and formal statements; continuous rate laws and unequal-frequency HKY85 are explicitly excluded."
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "Exact rational checker supplements the formal proof. Comparator/Nanoda execution is not asserted."
+alignment:
+  namespace: "FixedK80Challenge"
+  statements:
+    - source: "Theorem 2: spectral bracket"
+      lean: "FixedK80Challenge.local_max_log_bracket"
+      module: "FixedK80.Solution"
+      status: proved
+    - source: "Lemma 4: finite Laplace bound"
+      lean: "FixedK80Challenge.finite_laplace_lower"
+      module: "FixedK80.Solution"
+      status: proved
+    - source: "Theorem 5: negative score beyond truth"
+      lean: "FixedK80Challenge.mixture_score_negative"
+      module: "FixedK80.Solution"
+      status: proved
+    - source: "Theorem 5: no overestimating global optimum"
+      lean: "FixedK80Challenge.global_max_no_overestimate"
+      module: "FixedK80.Solution"
+      status: proved
+acknowledgements: "Lean 4 and Mathlib."

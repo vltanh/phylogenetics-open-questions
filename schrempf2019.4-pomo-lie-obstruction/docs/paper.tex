@@ -1,0 +1,157 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}[2]{Q(#1,#2)}
+\title{Lie closure in boundary-mutation population models:\\a scalar-line obstruction}
+\author{The-Anh Vu-Le\\\small Research draft with an accompanying Lean formalization}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A Lie model for nucleotide mutation need not remain a Lie model after it is lifted to a polymorphism-aware population process. We prove that this obstruction is unavoidable for the standard boundary-mutation state space with a common neutral drift profile. For every finite allele alphabet and every virtual population size $N\geq3$, a real linear space of such population generators that is closed under commutators and contains a nonzero drift component is contained in a single scalar line. In particular, changing a mutation-to-drift ratio cannot be absorbed into a Lie model while retaining the original boundary-mutation transition structure. The proof identifies the exact two-count transition created by a commutator and applies to arbitrary directed mutation rates and arbitrary chain-drift profiles with nonzero endpoint rates. We give the explicit full state-space matrices, a Lean proof, and exact rational checks. This is a structural advance on the Lie-model direction proposed for PoMo in 2019; it does not claim to solve the associated software, inference, or biological model-selection questions.
+\end{abstract}
+
+\section{The modeling question and prior work}
+Polymorphism-aware phylogenetic models (PoMo) separate mutation from changes in allele frequency within a population. Their state space contains fixed alleles and biallelic frequency states. Mutation leaves a fixed state by introducing one copy of another allele; drift moves between neighboring counts. Schrempf et al.\ \cite{schrempf} proposed adding nonreversible Lie--Markov mutation models to PoMo, motivated by heterogeneity of mutation rates. This is catalogue question \texttt{schrempf2019.4}.
+
+The Lie--Markov framework studies linear spaces of rate matrices that are closed under commutators \cite{sumner2012,woodhams}. The algebraic closure requirement is central to consistent composition of heterogeneous processes; its relationship with multiplicative closure is developed by Sumner \cite{sumner2017}. Those results concern the generator of the full stochastic process. A mutation model on the allele alphabet and a population model on an expanded state space have different generators.
+
+Nonreversible mutation is already available in the RevBayes PoMo implementation of Borges et al.\ \cite{borges}, which also permits arbitrary alphabet sizes. We therefore do not claim the addition of nonreversible rates as new. The question addressed here is narrower and mathematical: \emph{which linear Lie models can lie inside the standard boundary-mutation PoMo space when drift is present?} Our answer is that they contain only scalar multiples of one generator. This rules out transfer of Lie closure merely by choosing a Lie mutation model, even when only the overall mutation rate is changed.
+
+The result is a statement about commutator closure, not a proof that heterogeneous PoMo evolution is impossible. Epoch-dependent generators can still be used and their transition matrices multiplied. Nor does the result assert that every individual product lacks a stochastic logarithm. Such global embedding claims require additional analysis and are not made here.
+
+\section{The full population matrices}
+Let the allele set be $\{0,\ldots,K-1\}$ and put $m=N-2\geq1$. The state space is
+\[
+ \mathcal S=\{F_a:0\leq a<K\}\;\sqcup\;
+ \{P_{ab,i}:0\leq a<b<K,\ 0\leq i\leq m\}.
+\]
+Here $P_{ab,i}$ has $i+1$ copies of $b$ and $N-i-1$ copies of $a$. The cardinality is $K+\binom K2(N-1)$. We use the row-source matrix convention.
+
+For a directed mutation-rate array $q=(q_{ab})$, with diagonal entries ignored, define $M(q)$ by
+\begin{align*}
+ M(q)_{F_a,P_{ab,0}}&=q_{ab} &&(a<b),\\
+ M(q)_{F_b,P_{ab,m}}&=q_{ba} &&(a<b),\\
+ M(q)_{F_a,F_a}&=-\sum_{b\ne a}q_{ab}.
+\end{align*}
+All other entries are zero. The $q$ convention is the population-level boundary rate in Schrempf et al.\ \cite[eq.~(2)]{schrempf}; if a per-individual mutation parameter $\mu$ is used, then $q_{ab}=N\mu_{ab}$.
+
+Choose a common drift profile $r_0,\ldots,r_m$. The matrix $D(r)$ has zero rows at fixed states. From $P_{ab,i}$ it has rate $r_i$ to each neighboring state, interpreting the lower neighbor of $P_{ab,0}$ as $F_a$ and the upper neighbor of $P_{ab,m}$ as $F_b$; its diagonal entry is $-2r_i$. Thus the only nonzero off-diagonal entries are the adjacent-count transitions. Neutral Moran drift is the profile
+\[
+ r_i=\frac{(i+1)(N-i-1)}{N},\qquad
+ r_0=r_m=\frac{N-1}{N}>0.
+\]
+For a drift scale $d$, define
+\[
+ Q(d,q)=dD(r)+M(q),\qquad
+ \mathcal P_r=\{Q(d,q):d\in\R,\ q\in\R^{K\times K}\}.
+\]
+Physical rates are nonnegative; signed parameters are allowed in $\mathcal P_r$ because a Lie model is a real linear space. All matrices have zero row sums by construction. Nothing in the algebraic proof assumes symmetry or detailed balance of $q$.
+
+\section{The obstruction and classification}
+The proof uses entries that every matrix in $\mathcal P_r$ must set to zero.
+
+\begin{lemma}[A unique two-step path]\label{lem:path}
+For $a<b$ and $m\geq1$,
+\begin{align*}
+ (Q(d_1,q_1)Q(d_2,q_2))_{F_a,P_{ab,1}}
+     &=q_{1,ab}d_2r_0,\\
+ (Q(d_1,q_1)Q(d_2,q_2))_{F_b,P_{ab,m-1}}
+     &=q_{1,ba}d_2r_m.
+\end{align*}
+\end{lemma}
+\begin{proof}
+Expand the first matrix product as a sum over its intermediate state. A fixed intermediate state contributes zero: only $F_a$ could contribute through the first factor, but a direct transition $F_a\to P_{ab,1}$ is forbidden. A polymorphic state on another allele pair cannot reach $P_{ab,1}$ by drift. On pair $ab$, the first factor has a nonzero entry from $F_a$ only to $P_{ab,0}$. The surviving product is $q_{1,ab}d_2r_0$. The second identity follows by the same argument from the other end of the chain, with the unique intermediate state $P_{ab,m}$.
+\end{proof}
+
+\begin{theorem}[Exact forbidden commutators]\label{thm:bracket}
+Write $[A,B]=AB-BA$. Under the hypotheses of Lemma~\ref{lem:path},
+\begin{align*}
+ [Q(d_1,q_1),Q(d_2,q_2)]_{F_a,P_{ab,1}}
+     &=(d_2q_{1,ab}-d_1q_{2,ab})r_0,\\
+ [Q(d_1,q_1),Q(d_2,q_2)]_{F_b,P_{ab,m-1}}
+     &=(d_2q_{1,ba}-d_1q_{2,ba})r_m.
+\end{align*}
+If $r_0r_m\ne0$ and the commutator lies in $\mathcal P_r$, then
+\begin{equation}\label{eq:proportional}
+ d_2q_{1,ab}=d_1q_{2,ab}\qquad\text{for every }a\ne b.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Subtract the two orders of multiplication in Lemma~\ref{lem:path}. Every matrix in $\mathcal P_r$ is zero at these positions. The nonzero endpoint drift coefficients therefore force the two coefficient differences to vanish. The lower and upper endpoint identities cover both directions of every unordered allele pair.
+\end{proof}
+
+\begin{theorem}[Scalar-line classification]\label{thm:line}
+Assume $N\geq3$ and $r_0r_m\ne0$. Let $L$ be a real linear subspace of matrices, contained in $\mathcal P_r$, and closed under commutators. If $Q_0=Q(d_0,q_0)$ belongs to $L$ with $d_0\ne0$, then
+\[
+  \forall Q\in L\quad\exists c\in\R\quad Q=cQ_0.
+\]
+\end{theorem}
+\begin{proof}
+Write $Q=Q(d,q)$. Closure gives $[Q_0,Q]\in L\subseteq\mathcal P_r$. Theorem~\ref{thm:bracket} gives $dq_{0,ab}=d_0q_{ab}$ for every off-diagonal mutation coefficient. The mutation diagonals are the negative sums of these coefficients, so $dM(q_0)=d_0M(q)$. The drift terms also satisfy $d(d_0D)=d_0(dD)$. Hence $dQ_0=d_0Q$, and division by $d_0$ yields $Q=(d/d_0)Q_0$.
+\end{proof}
+
+\begin{corollary}[Mutation-rate variation]\label{cor:scaling}
+Fix a mutation pattern $q$ with some $q_{ab}\ne0$, $a<b$, and assume $r_0\ne0$. No linear commutator-closed model retaining the forbidden zeros $F_a\to P_{ab,i}$ for $i\ne0$ can contain both $Q(d,\alpha q)$ and $Q(f,\beta q)$ when $f\alpha\ne d\beta$.
+\end{corollary}
+\begin{proof}
+At the forbidden coordinate the commutator is
+$(f\alpha-d\beta)q_{ab}r_0\ne0$, by Theorem~\ref{thm:bracket}. This contradicts closure and the retained zero constraint.
+\end{proof}
+
+\section{Implications and precise scope}
+For standard Moran drift, the endpoint coefficients are positive for every $N\geq3$, so Theorem~\ref{thm:line} applies uniformly to arbitrary finite allele alphabets. There is no fixed population-size search in the proof. The argument also covers any common birth--death profile with nonzero endpoint rates. It does not cover independently changing drift profiles or arbitrary allele-dependent selection coefficients.
+
+The scalar-line conclusion says that a Lie model inside the unchanged PoMo space cannot independently vary the mutation pattern, the total mutation rate, and the drift rate. Changing all rates by the same factor remains possible. A model that seeks richer Lie closure must enlarge the generator space, for example by allowing the multi-count transitions exposed by the commutator. The dimension and biological interpretation of the required enlarged space remain open.
+
+The original research direction remains partially open. This paper does not provide a new inference implementation, assess finite-data accuracy, or prove a closure statement for nonlinear families. Population size $N=2$ is included only in the independent computational checks; the theorem and its formalization require $N\geq3$. This boundary case is intentionally not asserted as a proved extension.
+
+\section{Formalization and reproduction}
+The Lean definitions enumerate the entire state space as a disjoint sum of fixed alleles and canonically ordered allele pairs with frequency indices. Matrices are given entry by entry; the witness identities are derived by expanding the actual finite matrix product. The proof does not assume the commutator formula as a model axiom.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.29\linewidth}p{0.62\linewidth}}
+\toprule
+Paper result & Lean declarations in \texttt{PoMoLie.Main}\\
+\midrule
+Lemma~\ref{lem:path} & \texttt{product\_second}, \texttt{product\_penultimate}\\
+Theorem~\ref{thm:bracket} & \texttt{commutator\_second}, \texttt{commutator\_penultimate}, \texttt{proportional\_rates\_of\_commutator\_mem}\\
+Theorem~\ref{thm:line} & \texttt{lie\_model\_is\_scalar}\\
+Corollary~\ref{cor:scaling} & \texttt{mutation\_scaling\_obstruction}\\
+Moran endpoint positivity & \texttt{moran\_first\_pos}, \texttt{moran\_last\_pos}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The project pins Lean and Mathlib at \texttt{v4.37.0-rc1}. From \texttt{lean/}, run \texttt{lake build}; the Palomar challenge and solution state the same central results. The axiom audit is \texttt{lake env lean scripts/Audit.lean}. The independent standard-library Python script \texttt{checks/verify.py} builds full matrices with exact rational arithmetic and checks 630 directed commutator coordinates for $2\leq K\leq6$ and $2\leq N\leq10$. These finite checks are supplementary evidence; they do not replace the uniform proof.
+
+\paragraph{Research and review status.}
+The result was developed with OpenAI Codex under the direction of The-Anh Vu-Le. The manuscript and formal statements require independent expert review. The literature audit located existing nonreversible PoMo implementations and the general Lie--Markov theory, but did not locate this PoMo-specific scalar-line obstruction. This absence is a search result, not a guarantee of novelty.
+
+\begin{thebibliography}{9}
+\bibitem{schrempf} D. Schrempf, B. Q. Minh, A. von Haeseler, and C. Kosiol.
+Polymorphism-aware species trees with advanced mutation models, bootstrap, and rate heterogeneity.
+\emph{Molecular Biology and Evolution} 36 (2019), 1294--1301.
+\href{https://doi.org/10.1093/molbev/msz043}{doi:10.1093/molbev/msz043}.
+\bibitem{sumner2012} J. G. Sumner, J. Fern\'andez-S\'anchez, and P. D. Jarvis.
+Lie Markov models. \emph{Journal of Theoretical Biology} 298 (2012), 16--31.
+\href{https://doi.org/10.1016/j.jtbi.2011.12.017}{doi:10.1016/j.jtbi.2011.12.017}.
+\bibitem{woodhams} M. D. Woodhams, J. Fern\'andez-S\'anchez, and J. G. Sumner.
+A new hierarchy of phylogenetic models consistent with heterogeneous substitution rates.
+\emph{Systematic Biology} 64 (2015), 638--650.
+\href{https://doi.org/10.1093/sysbio/syv021}{doi:10.1093/sysbio/syv021}.
+\bibitem{sumner2017} J. G. Sumner.
+Multiplicatively closed Markov models must form Lie algebras.
+\emph{The ANZIAM Journal} 59 (2017), 240--246.
+\href{https://doi.org/10.1017/S1446181117000359}{doi:10.1017/S1446181117000359}.
+\bibitem{borges} R. Borges, B. Boussau, S. H\"ohna, R. J. Pereira, and C. Kosiol.
+Polymorphism-aware estimation of species trees and evolutionary forces from genomic sequences with RevBayes.
+\emph{Methods in Ecology and Evolution} 13 (2022), 2339--2346.
+\href{https://doi.org/10.1111/2041-210X.13980}{doi:10.1111/2041-210X.13980}.
+\end{thebibliography}
+\end{document}

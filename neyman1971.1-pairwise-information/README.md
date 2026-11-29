@@ -1,0 +1,52 @@
+# Pairwise sufficiency and exact information loss for three taxa
+
+**Question:** `neyman1971.1` (1971): how much information is lost by replacing five three-species comparison-outcome counts by three pairwise differences, and which substitution mechanisms make that reduction sufficient?
+
+**Status:** draft; verification in progress. The project is not yet represented as kernel-verified. The formal statements concern the five-category count experiment, with explicit symmetric-substitution applications.
+
+## Results
+
+- Exact fibre classification: count vectors with the same pairwise totals differ by an integer multiple of `(1,-1,-1,-1,2)`.
+- Retaining any single category count recovers all five. Binary data lose no count information.
+- The largest fibre at sample length `n` has exactly `floor(n/3)+1` elements. An explicit family attains the bound for every `n`.
+- For every positive model family and every `n >= 3`, pairwise sufficiency is equivalent to constancy of `p0*p4^2/(p1*p2*p3)`.
+- A polynomial criterion extends the classification to zero category probabilities: at every fixed `n >= 3` it requires only nonzero all-equal probability; uniform sufficiency over all sample lengths requires no support assumption.
+- Exact conditional probabilities are a one-parameter exponential tilt on an explicitly enumerated fibre.
+- Exact finite-sample information loss is a scalar times an outer product. An interior DNA example preserves local score information despite global nonsufficiency.
+
+The general sufficiency and missing-information principles are classical. The draft identifies and credits that background; it does not claim to have invented them. This is a complete calculation for the specified experiment, not a tree-search algorithm for arbitrary taxon sets or a claim that state-label information is irrelevant under general nonexchangeable models.
+
+## Files
+
+- [Manuscript source](docs/paper.tex)
+- [Lean definitions](lean/PairwiseInformation/Defs.lean)
+- [Fibre and sufficiency proofs](lean/PairwiseInformation/Main.lean)
+- [Boundary-support extension](lean/PairwiseInformation/Boundary.lean)
+- [Exact conditional law and enumeration](lean/PairwiseInformation/Conditional.lean)
+- [Sharp fibre-size bound](lean/PairwiseInformation/Size.lean)
+- [Concrete substitution models](lean/PairwiseInformation/Concrete.lean)
+- [Information loss](lean/PairwiseInformation/Information.lean)
+- [Independent exact checks](checks/verify.py)
+- [Palomar package](lean/palomar/PairwiseInformation/)
+
+## Reproduce
+
+```sh
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/Audit.lean
+cd ..
+python checks/verify.py
+tectonic -X compile docs/paper.tex --outdir docs
+```
+
+The pinned toolchain is Lean 4.37.0-rc1 with the matching Mathlib release. The solution library contains no intentional proof placeholders. The separate Palomar Challenge contains intentional theorem holes; Solution supplies the same statements with proofs. `Audit.lean` checks every library declaration and rejects axioms beyond Lean's standard `propext`, `Classical.choice`, and `Quot.sound`.
+
+The independent script uses exact rational arithmetic. It checks all 53,130 count vectors through length 20, actual rooted-state pruning for 2–8 states, normalized conditional distributions, and finite-sample information identities. These finite checks do not replace the arbitrary-length Lean proofs.
+
+## Scope and review
+
+For a symmetric state model with a uniform root, the five equality categories represent the state-label orbits. For other models, reducing labeled patterns to those five categories can itself discard additional information; the results here analyze the subsequent pairwise reduction. Model formulas, symbolic derivatives, score definitions, and finite covariance identities are stated explicitly in the formalization.
+
+The Palomar metadata is self-assessed and records the AI-assisted provenance. No external author endorsement or human line-by-line review is claimed.

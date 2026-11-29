@@ -1,0 +1,50 @@
+name: Evolution modeling proofs
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/evolution-models.yml'
+      - 'neyman1971.1-pairwise-information/**'
+      - 'susko2004.1-fixed-k80-underestimation/**'
+      - 'schrempf2019.4-pomo-lie-obstruction/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evolution-models-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - directory: neyman1971.1-pairwise-information
+            namespace: PairwiseInformation
+          - directory: susko2004.1-fixed-k80-underestimation
+            namespace: FixedK80
+          - directory: schrempf2019.4-pomo-lie-obstruction
+            namespace: PoMoLie
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: ${{ matrix.directory }}/lean
+          auto-config: 'false'
+          build: 'true'
+          use-mathlib-cache: 'true'
+          axiom-audit: 'true'
+          axiom-audit-root: ${{ matrix.namespace }}
+      - name: Audit submission declarations
+        working-directory: ${{ matrix.directory }}/lean
+        run: lake env lean scripts/Audit.lean
+      - name: Independent exact checks
+        working-directory: ${{ matrix.directory }}
+        run: python3 checks/verify.py

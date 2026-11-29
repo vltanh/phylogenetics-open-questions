@@ -1,0 +1,175 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Spectral brackets and underestimation for\ fixed-matrix Kimura distances}
+\author{The-Anh Vu-Le\\\small Research draft; AI-assisted proof and formalization}
+\date{29 November 2026}
+\begin{document}\maketitle
+\begin{abstract}
+Susko, Inagaki and Roger (2004) asked whether ignoring rate variation across sites necessarily underestimates a pairwise evolutionary distance when the substitution matrix is fixed. Their proof for freely fitted substitution matrices does not answer this constrained optimization question. We prove a positive result for every fixed Kimura two-parameter matrix with a positive transversion rate and any nonnegative transition rate. More generally, two logarithms of the observed spectral coordinates bracket every positive local maximum of the likelihood. This gives a finite search interval computable directly from pairwise pattern frequencies. For every finite mixture of nonnegative site rates of mean one, both endpoints are at most the generating distance, so no population likelihood maximum can overestimate it. The number of mixture classes is unrestricted, and invariant sites are included. The proof uses an exact decomposition of the likelihood score, not an optimization over the rate matrix. The stochastic model, mixture formula, score, bracket and underestimation theorem are formalized in Lean. Unequal-frequency HKY85 matrices, empirical amino-acid matrices, and general continuous rate distributions remain outside the theorem.
+\end{abstract}
+
+\section{The question and its scope}
+Rates of substitution vary between sequence positions. A distance fitted under a single-rate model is therefore generally a parameter of a misspecified likelihood. Its direction of bias matters both for interpreting branch lengths and for distance-based tree reconstruction.
+
+Kimura's two-parameter model distinguishes transitions from transversions and supplies an analytic distance when both substitution intensities are fitted \cite{kimura}. Golding showed the importance of rate heterogeneity for sequence divergence and established the downward effect for the Jukes--Cantor setting \cite{golding}. Kelly and Rice developed heterogeneous-rate models and analyzed biases from fitting equal rates \cite{kelly}. Susko, Inagaki and Roger proved underestimation for several widely used models, including K2P and GTR, by allowing the remaining rate-matrix parameters to be estimated along with distance \cite{susko}. Their proof recovers the mixed pairwise transition matrix and then applies a matrix-logarithm argument. On page 1634 they explicitly leave open fixed-matrix situations, naming HKY85 and amino-acid models such as PAM.
+
+A fixed transition/transversion ratio changes the problem: the fitted matrix is restricted to a one-dimensional semigroup and need not reproduce the mixed transition matrix. The earlier free-K2P result consequently does not imply the result below. We settle the fixed-K80 subcase of that question, including all nonnegative transition/transversion ratios. K80 is the equal-frequency subfamily of HKY85. We do not claim to settle unequal-frequency HKY85 or PAM, and we do not claim that the general phenomenon of underestimation is new. The contribution is a proof that respects the fixed-matrix constraint and a bracket for every local optimum. Focused literature searches through 29 November 2026 found no earlier theorem with this precise fixed-ratio bracket; this novelty assessment remains subject to expert review.
+
+The assertions concern the population objective and deterministic pattern frequencies satisfying the stated conditions. They are not a claim that every finite-sample estimate is smaller than the unknown true distance.
+
+\section{An explicit fixed-matrix model}
+Order the nucleotide states so that states 0 and 1 form one transition pair and states 2 and 3 form the other. Fix $m\geq\tfrac12$, and for $s\geq0$ put
+\[
+ b_s=e^{-s},\qquad c_s=e^{-ms},\qquad
+ a_s=\frac{1+b_s+2c_s}{4},\quad
+ d_s=\frac{1+b_s-2c_s}{4},\quad
+ v_s=\frac{1-b_s}{4}.
+\]
+The model is the transition semigroup
+\begin{equation}\label{eq:kernel}
+ P_m(s)=\begin{pmatrix}
+ a_s&d_s&v_s&v_s\\d_s&a_s&v_s&v_s\\
+ v_s&v_s&a_s&d_s\\v_s&v_s&d_s&a_s
+ \end{pmatrix}.
+\end{equation}
+Its stationary distribution is uniform. Its instantaneous transition rate divided by the rate to each individual transversion state is $\kappa=2m-1\geq0$; each transversion rate in the $s$ scale is $1/4$, and each transition rate is $(2m-1)/4$. The mean number of substitutions per site is $d=(1+2m)s/4=(\kappa+2)s/4$. This strictly positive rescaling preserves all comparisons and intervals below. Fixing $m$ fixes the full substitution matrix up to this distance scale.
+
+\begin{proposition}\label{prop:model}
+For $m\geq\tfrac12$, $P_m(0)=I$, $P_m(s+t)=P_m(s)P_m(t)$, and $P_m(s)$ is row stochastic for $s\geq0$. All its entries are positive for $s>0$.
+\end{proposition}
+\begin{proof}
+Write $K(b,c)$ for the matrix on the right of \eqref{eq:kernel}. Direct multiplication gives
+$K(b,c)K(b',c')=K(bb',cc')$, and each row sum is one.
+For $s>0$, $0<b_s<1$, $c_s>0$, and $c_s^2\leq b_s$, since $2m\geq1$. Thus
+\[
+ (1+b_s)^2-4c_s^2\geq(1-b_s)^2>0,
+\]
+which implies $1+b_s-2c_s>0$. The other entries are immediately positive. At zero the matrix is the identity.
+\end{proof}
+
+Let $p_0,p_1,p_V$ be the total frequencies of identical states, transitions, and transversions, respectively, with nonnegative entries summing to one. Define
+\[
+ B=1-2p_V,\qquad C=p_0-p_1.
+\]
+Then $p_0=(1+B+2C)/4$, $p_1=(1+B-2C)/4$, and $p_V=(1-B)/2$. Apart from the constant root-frequency term, the per-site log likelihood is
+\begin{equation}\label{eq:lik}
+ \ell(s)=\frac{1+B+2C}{4}\log a_s+
+ \frac{1+B-2C}{4}\log d_s+
+ \frac{1-B}{2}\log v_s,\qquad s>0.
+\end{equation}
+The formalization also expresses this as the sum over all sixteen stationary state pairs with probabilities $K(B,C)_{ij}/4$. Arbitrary empirical pair counts reduce to the same three class totals because the corresponding fitted probabilities agree within each class.
+
+\section{A bracket for every local optimum}
+\begin{theorem}[Spectral bracket]\label{thm:bracket}
+Fix $m\geq\tfrac12$. Suppose the pattern frequencies in \eqref{eq:lik} have $0<B<1$ and $0<C<1$. Every positive local maximum $s_*$ of $\ell$, and hence every positive global maximum, satisfies
+\begin{equation}\label{eq:bracket}
+ \min\{-\log B,-\log C/m\}\leq s_*\leq
+ \max\{-\log B,-\log C/m\}.
+\end{equation}
+More precisely, the score is strictly positive below the lower endpoint and strictly negative above the upper endpoint.
+\end{theorem}
+This interval is calculated from three pattern counts and the fixed ratio. It brackets all optima, so it can be supplied to a numerical distance-fitting routine without assuming unimodality or selecting an initial local optimum. The theorem does not assert uniqueness, a complexity bound for global optimization within the interval, or validity for nonpositive empirical spectral coordinates.
+
+\begin{lemma}[Score decomposition]\label{lem:score}
+Let $b=b_s$, $c=c_s$, and $D=(1+b)^2-4c^2$. For $s>0$,
+\[
+ \ell'(s)=A_m(b,c)(B-b)+H_m(b,c)(C-c),
+\]
+where
+\[
+ A_m(b,c)=\frac{2c^2\{m(1-b)+b\}-b(1+b)}{(1-b)D},\qquad
+ H_m(b,c)=\frac{2c\{b-m(1+b)\}}{D}.
+\]
+For every $m\geq\tfrac12$ and $s>0$, $A_m(b_s,c_s)\leq0$ and $H_m(b_s,c_s)<0$.
+\end{lemma}
+\begin{proof}
+Differentiate \eqref{eq:lik}, using $b'=-b$ and $c'=-mc$. The score before collecting terms is
+\[
+ \frac14\left[
+ \frac{(1+B+2C)(-b-2mc)}{1+b+2c}+
+ \frac{(1+B-2C)(-b+2mc)}{1+b-2c}+
+ \frac{2(1-B)b}{1-b}\right].
+\]
+Collecting its coefficients in $B-b$ and $C-c$ gives the displayed decomposition. All denominators are positive by Proposition~\ref{prop:model}. Since $m\geq\tfrac12$ and $b<1$, $m(1+b)>b$, so $H_m<0$.
+
+For the other coefficient set $r=2m-1\geq0$ and $E=e^{rs}$. The elementary tangent bound $e^x\geq1+x$ yields $1-b\leq s$, and hence
+\[
+ E\geq 1+r(1-b),\qquad
+ E(1+b)\geq1+b+r(1-b).
+\]
+Multiply the second inequality by $c^2$, and use $Ec^2=b$. Since
+$1+b+r(1-b)=2\{m(1-b)+b\}$, the numerator of $A_m$ is nonpositive. The proof includes $m=\tfrac12$, where $A_m=0$.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:bracket}]
+Write $u=-\log B$ and $v=-\log C/m$. For $s>\max(u,v)$, both $B-b_s$ and $C-c_s$ are strictly positive, so Lemma~\ref{lem:score} gives $\ell'(s)<0$. For $0<s<\min(u,v)$ both differences are negative, and the score is strictly positive. A differentiable function has zero derivative at an interior local maximum. This proves the interval assertion and both score statements.
+\end{proof}
+
+\section{Rate mixtures and the direction of bias}
+A finite rate law consists of an arbitrary finite index set $I$, weights $w_i\geq0$ and rates $r_i\geq0$ such that
+\[
+ \sum_{i\in I}w_i=1,\qquad \sum_{i\in I}w_i r_i=1.
+\]
+There is no bound on $|I|$. Zero rates represent invariant sites, and zero weights are allowed. Given the true scaled distance $t>0$, the pairwise transition matrix is
+\[
+ \overline P=\sum_iw_iP_m(tr_i)=K(B,C),\qquad
+ B=\sum_iw_i e^{-tr_i},\quad C=\sum_iw_i e^{-mtr_i}.
+\]
+This equality is verified entry by entry in Lean, and the expected likelihood under the mixed process is precisely \eqref{eq:lik}.
+
+\begin{lemma}[Finite Laplace bound]\label{lem:jensen}
+For a finite mean-one rate law and every real $a,t$,
+\[
+ e^{-at}\leq\sum_iw_i e^{-atr_i}.
+\]
+\end{lemma}
+\begin{proof}
+For each $i$ use
+$e^{-atr_i}\geq e^{-at}\{1-at(r_i-1)\}$,
+which is the exponential tangent inequality. Multiply by $w_i$ and sum. The two normalization identities make the resulting right-hand side $e^{-at}$.
+\end{proof}
+
+\begin{theorem}[No overestimation for fixed K80]\label{thm:bias}
+For every $m\geq\tfrac12$, every true distance $t>0$, and every finite mean-one nonnegative rate law, the score of the single-rate population likelihood is strictly negative at every $s>t$. Every positive local maximum and every global maximum over positive distances therefore satisfies $s_*\leq t$. Equivalently, in mean-substitution units $d_*\leq d_{\rm true}$.
+\end{theorem}
+\begin{proof}
+For $s>t$, Lemma~\ref{lem:jensen} gives
+\[
+ B\geq e^{-t}>e^{-s},\qquad C\geq e^{-mt}>e^{-ms},
+\]
+since $m>0$. Lemma~\ref{lem:score} then makes the score strictly negative. The derivative at an interior local maximum is zero. Every positive global maximum is a local maximum, which proves the assertion without assuming existence or uniqueness of an optimum. The conversion to mean-substitution units multiplies both sides by the positive constant $(1+2m)/4$.
+\end{proof}
+The homogeneous single-rate law is included. We do not require a positive variance to exclude overestimation, and we make no separate strict-bias assertion at $s=t$.
+
+\section{Formal coverage, checks, and remaining work}
+The Lean definitions specify the actual four-state semigroup and finite rate mixture. The proof does not assume that a fitted matrix equals the mixed matrix, and it does not optimize the transition/transversion ratio. The main correspondence is:
+\begin{center}\small
+\begin{tabular}{ll}\toprule
+Manuscript result & Lean declaration(s)\\\midrule
+Proposition~\ref{prop:model} & \texttt{kernel\_mul}, \texttt{transition\_semigroup},\\
+ & \texttt{transition\_at\_zero}, \texttt{transition\_nonneg}\\
+Pair-model and mixture formulas & \texttt{pair\_likelihood\_eq}, \texttt{mixture\_kernel}\\
+Lemma~\ref{lem:score} & \texttt{score\_decomposition}, \texttt{coefficients\_sign},\\
+ & \texttt{likelihood\_hasDerivAt}\\
+Theorem~\ref{thm:bracket} & \texttt{local\_max\_spectral\_bracket}, \texttt{local\_max\_log\_bracket}\\
+Lemma~\ref{lem:jensen} & \texttt{finite\_laplace\_lower}\\
+Theorem~\ref{thm:bias} & \texttt{mixture\_score\_negative},\\
+ & \texttt{local\_max\_no\_overestimate}, \texttt{global\_max\_no\_overestimate}\\\bottomrule
+\end{tabular}
+\end{center}
+A separate standard-library Python script checks the matrix multiplication, row sums, score decomposition and signs by exact rational arithmetic in 108 cases. It includes the boundary $m=1/2$, invariant sites, and nonintegral rates. These checks provide independent error detection; they are not used as proof premises.
+
+The full question recorded as \texttt{susko2004.1} remains open here. The two-coefficient sign argument does not directly extend to unequal stationary frequencies in HKY85: in that setting the separate coefficient of a spectral gap can be positive. No counterexample to the desired underestimation conclusion follows from that obstruction. Empirical amino-acid matrices introduce further spectral modes and are also unresolved. Continuous rate laws are not included in the formal theorem, although the analytic argument suggests extending the finite Laplace bound by integration. This manuscript claims only the proved finite-mixture result.
+
+\paragraph{Provenance.} The proof, code, exact checks and manuscript were developed with OpenAI Codex. This is an unreviewed research draft. The accompanying Palomar challenge states the concrete model and theorem obligations independently of the solution. No submission or author endorsement is implied.
+
+\begin{thebibliography}{9}
+\bibitem{kimura} M. Kimura (1980). A simple method for estimating evolutionary rates of base substitutions through comparative studies of nucleotide sequences. \emph{Journal of Molecular Evolution} 16, 111--120. \href{https://doi.org/10.1007/BF01731581}{doi:10.1007/BF01731581}.
+\bibitem{golding} G. B. Golding (1983). Estimates of DNA and protein sequence divergence: an examination of some assumptions. \emph{Molecular Biology and Evolution} 1, 125--142. \href{https://doi.org/10.1093/oxfordjournals.molbev.a040303}{doi:10.1093/oxfordjournals.molbev.a040303}.
+\bibitem{kelly} C. Kelly and J. Rice (1996). Modeling nucleotide evolution: a heterogeneous rate analysis. \emph{Mathematical Biosciences} 133, 85--109. \href{https://doi.org/10.1016/0025-5564(95)00083-6}{doi:10.1016/0025-5564(95)00083-6}.
+\bibitem{susko} E. Susko, Y. Inagaki and A. J. Roger (2004). On inconsistency of the neighbor-joining, least squares, and minimum evolution estimation when substitution processes are incorrectly modeled. \emph{Molecular Biology and Evolution} 21, 1629--1642. \href{https://doi.org/10.1093/molbev/msh159}{doi:10.1093/molbev/msh159}.
+\end{thebibliography}
+\end{document}

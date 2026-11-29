@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Lk}{\mathcal L}
+\newcommand{\st}{\mathsf S}
+\title{Pairwise sufficiency and exact information loss\ in three-taxon evolutionary models}
+\author{The-Anh Vu-Le}
+\date{Draft, November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For three aligned sequences, replacing five equality-pattern counts by three pairwise difference totals discards a single integer coordinate. We characterize exactly when this reduction is statistically sufficient: for every positive family of category probabilities and every alignment length at least three, the odds $p_0p_4^2/(p_1p_2p_3)$ must be constant across the family. We give the full conditional distribution of the omitted count, an exact linear-size enumeration algorithm, and the sharp maximum fibre size $\lfloor n/3\rfloor+1$. An exact finite-sample covariance identity expresses the lost Fisher information as a scalar times one outer product. Symmetric substitution models with any alphabet size at least three fail the global sufficiency criterion. A concrete interior DNA point nevertheless preserves local score information. The result addresses the five-outcome experiment in Neyman's question; it does not claim sufficiency of these five categories for arbitrary nonexchangeable substitution models.
+\end{abstract}
+
+\section{Question, scope, and related work}
+Pairwise distances are economical summaries of aligned molecular sequences. Their statistical cost is less transparent than their computational appeal. Neyman \cite{neyman} asked how much information is lost by replacing the five comparison-outcome counts for three species by the three pairwise numbers of differences, and under which substitution mechanisms those numbers are sufficient. This paper studies precisely that reduced experiment, for arbitrary sample length and arbitrary positive families of five-outcome probabilities.
+
+The main answer is one-dimensional and exact. A pairwise summary leaves only the all-equal count undetermined. The model affects its conditional distribution through a single odds parameter. Consequently, sufficiency is a complete algebraic condition on a model family; the omitted conditional law is explicitly computable; and its contribution to the information matrix has rank at most one. Retaining any one of the five counts alongside the pairwise totals restores the entire five-count experiment. These statements hold at finite sample sizes, including the short alignments used in practice.
+
+There are two distinct reductions. First, an alignment can be reduced to counts of equality patterns, disregarding the identities of the states. Second, those five counts can be reduced to pairwise totals. We analyze the second reduction. Under the symmetric $k$-state model with a uniform ancestral state, global relabeling of the states leaves all probabilities unchanged and is transitive within each equality class. The five counts then retain the likelihood of the full alignment, up to a parameter-independent factor. With general unequal-frequency or nonexchangeable models, state identities can carry additional information; the present result does not remove that earlier loss.
+
+\paragraph{Existing phylogenetic results.}
+The symmetric substitution models originate with Jukes and Cantor \cite{jukes} and Neyman \cite{neyman}; likelihood calculations on trees were developed into general pruning methods by Felsenstein \cite{felsenstein}. Analytic three-taxon inference under binary models has a long history, including Yang's analysis \cite{yang2000} and the recent complete treatment by Hill, Roch, and Rodriguez \cite{kosta}. Hobolth and Wiuf \cite{hobolth} establish equality of maximum-likelihood and natural pairwise estimating equations for three sequences under a symmetric two-state model. The binary case has only four equality patterns, and pairwise totals determine their counts. Parks and Goldman \cite{parks} analyze the five-pattern Jukes--Cantor likelihood and its relation to distance reconstruction, including boundary maxima and long-branch behavior. Our result does not replace their likelihood optimization analysis. It identifies the exact conditional information removed by the distance summary.
+
+Results on identifiability from pairwise pattern distributions answer a different question. Steel \cite{steel} shows that unknown rate variation can allow topologically different trees to have matching pairwise distributions. Identifiability concerns the infinite-data distribution; sufficiency concerns the information in a particular random sample. A parameter can be identifiable from pairwise summaries although those summaries are not sufficient. Our criterion and covariance formula make no identifiability assumption.
+
+\paragraph{Statistical ingredients and contribution.}
+The argument uses classical finite-sample sufficiency and exponential-family reasoning. Diaconis and Sturmfels \cite{diaconis} develop the general integer-kernel and conditional-distribution approach for discrete exponential families. The missing-information identity is classical; Louis \cite{louis} provides an influential treatment. We do not claim a new general sufficiency theorem or a new general missing-information principle. The contribution here is their explicit, sharp specialization to Neyman's three-species experiment: the complete positive-model criterion, the full conditional law, the exact maximal fibre size, and the single scalar governing every entry of the information loss. The Lean development verifies the corresponding finite algebraic statements and their concrete symmetric-model applications.
+
+\section{The experiment and its exact fibres}
+Let $X=(A,B,C,D,E)$ count the five mutually exclusive equality types:
+\begin{center}
+\begin{tabular}{cll}
+\toprule
+Count & Site type & Meaning\\
+\midrule
+$A$ & $xxx$ & all three taxa equal\\
+$B$ & $yxx$ & only taxon 1 differs\\
+$C$ & $xyx$ & only taxon 2 differs\\
+$D$ & $xxy$ & only taxon 3 differs\\
+$E$ & $xyz$ & all three taxa differ\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here different letters denote different states. Let $n=A+B+C+D+E$. The pairwise summary, including the known alignment length, is
+\begin{equation}\label{eq:summary}
+\st(X)=(n,\Delta_{12},\Delta_{13},\Delta_{23})
+=(n,B+C+E,B+D+E,C+D+E).
+\end{equation}
+For a summary $s$, write $F_s=\{x\in\N^5:\st(x)=s\}$.
+
+\begin{theorem}[Exact fibre]\label{thm:fibre}
+Two count vectors $x=(a,b,c,d,e)$ and $x'=(a',b',c',d',e')$ have the same summary if and only if
+\[
+ a+b=a'+b',\quad a+c=a'+c',\quad a+d=a'+d',\quad e+2a'=e'+2a.
+\]
+Equivalently, their difference is an integer multiple of
+\[v=(1,-1,-1,-1,2).
+\]
+The summary together with any one category count determines all five counts. On a common support omitting any category, the summary alone is injective. It is also injective for $n<3$.
+\end{theorem}
+\begin{proof}
+Subtract the four equations in \eqref{eq:summary}. Their solutions give
+$b'-b=c'-c=d'-d=-(a'-a)$ and $e'-e=2(a'-a)$; substitution proves the converse. Every coordinate of $v$ is nonzero, so equality of any one count forces $a'=a$. If $a'>a$, then $b,c,d\ge a'-a$, requiring $n\ge3$; interchange $x,x'$ for the other case.
+\end{proof}
+In particular, the binary model has $E=0$ and therefore loses no count information under this reduction.
+
+The theorem gives an executable reconstruction algorithm. For each $a=0,\ldots,n$, form
+\begin{equation}\label{eq:reconstruction}
+\left(a,n-\Delta_{23}-a,n-\Delta_{13}-a,n-\Delta_{12}-a,
+\Delta_{12}+\Delta_{13}+\Delta_{23}+2a-2n\right).
+\end{equation}
+Keep the nonnegative vectors having the requested summary. These are exactly $F_s$, with no repetitions. The Lean implementation uses truncated natural subtraction and then checks the summary, which yields the same valid vectors. It examines $n+1$ candidates; it does not enumerate all $\binom{n+4}{4}$ count vectors.
+
+\begin{theorem}[Sharp size bound]\label{thm:size}
+For every feasible summary of length $n$,
+\[|F_s|\le\lfloor n/3\rfloor+1.
+\]
+For every $n$, some summary attains equality.
+\end{theorem}
+\begin{proof}
+If two fibre elements differ by $kv$ with $k\ge0$, their first element has $b,c,d\ge k$, so $3k\le n$. The possible all-equal counts are distinct integers in an interval of width at most $\lfloor n/3\rfloor$, proving the upper bound. Write $n=3m+r$, $0\le r<3$. The $m+1$ vectors
+\[
+(r+j,m-j,m-j,m-j,2j),\qquad 0\le j\le m,
+\]
+have length $n$ and common pairwise totals $(2m,2m,2m)$.
+\end{proof}
+Thus the omitted information can be encoded by an index in a fibre of at most $\lfloor n/3\rfloor+1$ elements. The bound is sharp. In particular, at lengths 500 and 1000, at most 167 and 334 count vectors, respectively, share one summary.
+
+\section{Complete sufficiency classification}
+Let $p=(p_0,p_1,p_2,p_3,p_4)$ be a strictly positive category-probability vector. For independent, identically distributed sites,
+\[
+ \Pr_p\{X=x\}=C_n(x)\Lk_p(x),\quad
+ C_n(x)=\frac{n!}{a!b!c!d!e!},\quad
+ \Lk_p(x)=p_0^a p_1^b p_2^c p_3^d p_4^e.
+\]
+Define the odds and its logarithm by
+\begin{equation}\label{eq:odds}
+ R(p)=\frac{p_0p_4^2}{p_1p_2p_3},\qquad
+ \gamma(p)=\log R(p).
+\end{equation}
+All results about likelihood ratios remain true for positive unnormalized weights, since the sample length is fixed.
+
+\begin{lemma}[Likelihood on a fibre]\label{lem:likelihood}
+If $x,x'\in F_s$, then
+\[
+ \log\Lk_p(x')-\log\Lk_p(x)=(a'-a)\gamma(p).
+\]
+For any anchor $r\in F_s$, the exact conditional law is
+\begin{equation}\label{eq:conditional}
+ \Pr_p\{X=x\mid\st(X)=s\}
+ =\frac{C_n(x)\exp((a-r_0)\gamma(p))}
+ {\sum_{y\in F_s}C_n(y)\exp((y_0-r_0)\gamma(p))}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Insert the four differences from Theorem~\ref{thm:fibre} into the log likelihood. Exponentiation factors $\Lk_p(r)$ out of every mass in the fibre; the common factor cancels on normalization.
+\end{proof}
+Equation~\eqref{eq:conditional} describes the entire omitted random variable, rather than only an asymptotic variance. It is a one-parameter exponential family and can be evaluated with the enumeration in \eqref{eq:reconstruction}. Anchoring at the least all-equal count makes the exponential factors nonnegative integer powers of $R(p)$.
+
+\begin{theorem}[All positive model families]\label{thm:sufficiency}
+Let $\{p_\theta:\theta\in\Theta\}$ be any family of strictly positive five-category probabilities, and fix any $n\ge3$. The pairwise summary is sufficient for $\theta$ in the count experiment if and only if
+\[R(p_\theta)=R(p_\eta)\quad\text{for all }\theta,\eta\in\Theta.
+\]
+For $n<3$, the summary is sufficient for every family.
+\end{theorem}
+\begin{proof}
+For a positive finite experiment, sufficiency is equivalent to parameter-independence of likelihood ratios within every summary fibre. Equivalently, for every $x,y\in F_s$ and every $\theta,\eta$,
+\begin{equation}\label{eq:cross}
+ \Lk_{p_\theta}(x)\Lk_{p_\eta}(y)
+ =\Lk_{p_\eta}(x)\Lk_{p_\theta}(y).
+\end{equation}
+The multinomial coefficients cancel. Lemma~\ref{lem:likelihood} makes \eqref{eq:cross} equivalent to
+$(y_0-x_0)(\gamma(p_\eta)-\gamma(p_\theta))=0$.
+Constancy of $R$ is therefore sufficient. For necessity, set $m=n-3$ and use
+\[
+ x=(m,1,1,1,0),\qquad y=(m+1,0,0,0,2).
+\]
+They share a summary, and $y_0-x_0=1$. For $n<3$, use Theorem~\ref{thm:fibre}.
+\end{proof}
+The quantifier over $\Theta$ includes discrete, continuous, constrained, and mixture families. The theorem is a classification of their probability images: a positive family is sufficient precisely when its image lies in one level set of $R$. No differentiability or identifiability is needed.
+
+\section{Exact information loss}
+We give an identity that is entirely finite algebra. This also specifies precisely the part formalized in Lean.
+Let $\Omega\subset\N^5$ be any finite support, and let $w_x>0$ be weights. For a probability vector $p$ and a perturbation vector $h$, define
+\[
+ U_h(x)=\sum_{i=0}^4x_i\frac{h_i}{p_i},\qquad
+ \kappa_h=\frac{h_0}{p_0}-\frac{h_1}{p_1}-\frac{h_2}{p_2}-\frac{h_3}{p_3}
+ +2\frac{h_4}{p_4}.
+\]
+For each attained summary $s$, let $\Omega_s=\{x\in\Omega:\st(x)=s\}$ and $W_s=\sum_{x\in\Omega_s}w_x$. Put
+\begin{align*}
+ I_{h,g}&=\sum_{x\in\Omega}w_xU_h(x)U_g(x),\\
+ J_{h,g}&=\sum_s\frac{\bigl(\sum_{x\in\Omega_s}w_xU_h(x)\bigr)
+                    \bigl(\sum_{x\in\Omega_s}w_xU_g(x)\bigr)}{W_s},\\
+ V&=\sum_s\left(\sum_{x\in\Omega_s}w_xx_0^2
+                   -\frac{(\sum_{x\in\Omega_s}w_xx_0)^2}{W_s}\right).
+\end{align*}
+\begin{theorem}[Finite weighted information identity]\label{thm:information}
+For every such finite support and positive weights,
+\begin{equation}\label{eq:info}
+ I_{h,g}-J_{h,g}=V\kappa_h\kappa_g.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:fibre} gives
+$U_h(y)-U_h(x)=(y_0-x_0)\kappa_h$ on a fibre. Hence
+$U_h(x)=\alpha_{s,h}+x_0\kappa_h$ there. Substitute this affine expression and the corresponding expression for $g$ into the weighted covariance. All terms containing either intercept cancel. The result for one fibre is its unnormalized variance of $x_0$, multiplied by $\kappa_h\kappa_g$. Sum over the fibres.
+\end{proof}
+For a differentiable probability family, take $h$ and $g$ to be genuine parameter derivatives, $\Omega$ to be all length-$n$ count vectors, and $w_x=\Pr_p\{X=x\}$. Then $U_h$ is the directional score, $I$ is the full Fisher information, and $J$ is the information of the summary. Differentiating a finite sum shows that the summary score is the conditional mean of the full score. Consequently,
+\[
+ I_{\rm full}-I_{\rm pairwise}
+ =\E[\Var(A\mid\st(X))]\,
+       (\nabla\gamma)(\nabla\gamma)^{\mathsf T}.
+\]
+This is exact for every finite $n$. It uses the actual joint distribution of the pairwise totals, which are generally dependent. Replacing that distribution by independent pairwise likelihoods would give a different quantity.
+
+\section{Concrete symmetric substitution models}
+For $k$ states, use the symmetric branch channel
+\[
+ P_t(i,j)=t\mathbf1_{i=j}+(1-t)/k,\qquad 0\le t<1,
+\]
+and a uniform root. The parameter $t$ is a branch fidelity; for a continuous-time symmetric chain it is an exponential of a negative multiple of branch length. On an equal-edge three-leaf star, the category probabilities are
+\begin{align}\label{eq:star}
+ p_0&=\frac{1+3(k-1)t^2+(k-1)(k-2)t^3}{k^2},\nonumber\\
+ p_1=p_2=p_3&=\frac{(k-1)(1-t)(1+t+(k-2)t^2)}{k^2},\\
+ p_4&=\frac{(k-1)(k-2)(1-t)^2(1+2t)}{k^2}.\nonumber
+\end{align}
+One can derive these by conditioning on which leaves copy the root and which resample uniformly. With at most one copying leaf, the three outputs are independent uniform states. With two copying leaves, their equality is forced and the remaining leaf agrees with probability $1/k$. These observations yield the three category formulas. They are normalized, and all five are positive when $k\ge3$ and $0\le t<1$.
+
+\begin{proposition}[Every alphabet size at least three]\label{prop:symmetric}
+For every integer $k\ge3$,
+\[R(p_{t=1/2})<R(p_{t=1/3}).
+\]
+Thus, for every $n\ge3$, pairwise totals are not sufficient even on the equal-edge symmetric-star subfamily. For $k=2$, the all-different category is absent and Theorem~\ref{thm:fibre} gives sufficiency.
+\end{proposition}
+\begin{proof}
+Substitution gives
+\begin{align*}
+ R(p_{1/2})&=\frac{16(k-2)^2(k^2+3k+4)}{(k-1)(k+4)^3},\\
+ R(p_{1/3})&=\frac{50(k-2)^2(k^2+6k+20)}{(k-1)(k+10)^3}.
+\end{align*}
+After multiplication by the positive denominators, their difference has numerator
+$2k^2(k-2)^2(k-1)(17k^3+186k^2+348k-1360)$, which is positive for $k\ge3$. Apply Theorem~\ref{thm:sufficiency}.
+\end{proof}
+For DNA, these odds are $4/3$ and $500/343$. The counterexample uses two strictly positive models with finite nonzero branch lengths, not a singular or infinite-length limit.
+
+Global nonsufficiency does not imply positive first-order information loss at every parameter point. For a general tripod with fidelities $(x,y,z)$,
+\[
+ p_0=\frac{1+(k-1)(xy+xz+yz)+(k-1)(k-2)xyz}{k^2},
+\]
+and $p_1=(1+(k-1)yz)/k-p_0$, with analogous formulas for $p_2,p_3$ and normalization determining $p_4$. At $k=4$ and $x=y=z=1/3$,
+\[
+ p=(5/36,7/36,7/36,7/36,5/18),\qquad
+ \partial_xp=(1/6,-1/6,1/12,1/12,-1/6).
+\]
+Substitution gives $\kappa_{\partial_xp}=0$. Theorem~\ref{thm:information} then shows that the first-edge score loses no information, or cross-information with any other score, under pairwise compression at this point and at any sample length. This is a local statement at a specific interior model, fully compatible with Proposition~\ref{prop:symmetric}.
+
+\section{Reproducibility and formal scope}
+The project uses Lean 4.37.0-rc1 and the matching Mathlib release. Proofs are symbolic and quantify over arbitrary sample lengths, count vectors, and positive model families. The main theorem statements are duplicated in the Palomar Challenge and Solution modules. The Challenge intentionally contains proof placeholders; the solution library contains no placeholders, additional axioms, or unchecked evaluation.
+
+\begin{center}
+\small
+\begin{tabular}{p{.38\textwidth}p{.53\textwidth}}
+\toprule
+Paper statement & Lean declaration (namespace \texttt{PairwiseInformation})\\
+\midrule
+Theorem~\ref{thm:fibre} & \texttt{same\_summary\_iff}; \texttt{summary\_and\_one\_count\_injective}; \texttt{short\_summary\_injective}\\
+Exact reconstruction & \texttt{reconstruct\_summary}; \texttt{mem\_fibre}\\
+Theorem~\ref{thm:size} & \texttt{fibre\_card\_le}; \texttt{maximum\_fibre\_size}\\
+Lemma~\ref{lem:likelihood} & \texttt{logLikelihood\_fibre}; \texttt{conditional\_tilt}\\
+Theorem~\ref{thm:sufficiency} & \texttt{sufficient\_iff\_constant\_odds}; \texttt{sufficient\_short}\\
+Theorem~\ref{thm:information} & \texttt{information\_loss\_rank\_one}\\
+Proposition~\ref{prop:symmetric} & \texttt{symmetricStar\_odds\_differ}\\
+Interior DNA example & \texttt{dna\_local\_information\_preserved}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The finite-experiment sufficiency condition is formalized as the cross-product identity \eqref{eq:cross}. Its standard equivalence to probabilistic sufficiency for positive finite experiments is explained in the proof. The information theorem is formalized directly as \eqref{eq:info}, with actual finite sums, arbitrary positive weights, and defined score vectors. The interpretation as Fisher information follows when those vectors are parameter derivatives. The project does not formalize a general theory of CTMCs or claim that the five equality categories are sufficient for nonsymmetric models.
+
+The independent Python check enumerates all 53,130 count vectors through $n=20$, verifies every fibre and its maximal size, computes category probabilities by direct rooted-state pruning for alphabet sizes 2 through 8, and checks exact rational conditional laws and finite-sample information identities. These computations are regression checks; the unrestricted conclusions come from the Lean proofs.
+
+\paragraph{Remaining scope.}
+For families with parameter-dependent zero probabilities, the positive-model theorem requires a support-sensitive replacement. A common proper support is covered by injectivity, including the binary model. The present work does not address dependent sites, alignment error, arbitrary nonexchangeable state-label information, or a new algorithm for tree search over unrestricted numbers of taxa.
+
+\paragraph{Acknowledgement and authorship.}
+The draft and formalization were developed with AI assistance at the maintainer's request. Lean checks the formal proof terms. Scientific novelty and the relationship between formal definitions and biological modeling still require human review; no author of the cited source papers has endorsed this draft.
+
+\begin{thebibliography}{99}
+\bibitem{neyman} J. Neyman. Molecular studies of evolution: a source of novel statistical problems. In S. S. Gupta and J. Yackel (eds.), \emph{Statistical Decision Theory and Related Topics}, pp. 1--27. Academic Press, 1971. \href{https://doi.org/10.1016/B978-0-12-307550-5.50005-8}{doi:10.1016/B978-0-12-307550-5.50005-8}.
+\bibitem{jukes} T. H. Jukes and C. R. Cantor. Evolution of protein molecules. In H. N. Munro (ed.), \emph{Mammalian Protein Metabolism}, vol. 3, pp. 21--132, 1969. \href{https://doi.org/10.1016/B978-1-4832-3211-9.50009-7}{doi:10.1016/B978-1-4832-3211-9.50009-7}.
+\bibitem{felsenstein} J. Felsenstein. Evolutionary trees from DNA sequences: a maximum likelihood approach. \emph{Journal of Molecular Evolution} 17:368--376, 1981. \href{https://doi.org/10.1007/BF01734359}{doi:10.1007/BF01734359}.
+\bibitem{yang2000} Z. Yang. Complexity of the simplest phylogenetic estimation problem. \emph{Proceedings of the Royal Society B} 267:109--116, 2000. \href{https://doi.org/10.1098/rspb.2000.0974}{doi:10.1098/rspb.2000.0974}.
+\bibitem{kosta} M. Hill, S. Roch, and J. I. Rodriguez. Maximum likelihood estimation for unrooted 3-leaf trees: an analytic solution for the CFN model. \emph{Bulletin of Mathematical Biology} 86:106, 2024. \href{https://doi.org/10.1007/s11538-024-01340-x}{doi:10.1007/s11538-024-01340-x}.
+\bibitem{hobolth} A. Hobolth and C. Wiuf. Maximum likelihood estimation and natural pairwise estimating equations are identical for three sequences and a symmetric 2-state substitution model. \emph{Theoretical Population Biology} 156:1--4, 2024. \href{https://doi.org/10.1016/j.tpb.2023.12.004}{doi:10.1016/j.tpb.2023.12.004}.
+\bibitem{parks} S. L. Parks and N. Goldman. Maximum likelihood inference of small trees in the presence of long branches. \emph{Systematic Biology} 63:798--811, 2014. \href{https://doi.org/10.1093/sysbio/syu044}{doi:10.1093/sysbio/syu044}.
+\bibitem{steel} M. Steel. A basic limitation on inferring phylogenies by pairwise sequence comparisons. \emph{Journal of Theoretical Biology} 256:467--472, 2009. \href{https://doi.org/10.1016/j.jtbi.2008.10.010}{doi:10.1016/j.jtbi.2008.10.010}.
+\bibitem{diaconis} P. Diaconis and B. Sturmfels. Algebraic algorithms for sampling from conditional distributions. \emph{Annals of Statistics} 26:363--397, 1998. \href{https://doi.org/10.1214/aos/1030563990}{doi:10.1214/aos/1030563990}.
+\bibitem{louis} T. A. Louis. Finding the observed information matrix when using the EM algorithm. \emph{Journal of the Royal Statistical Society B} 44:226--233, 1982. \href{https://doi.org/10.1111/j.2517-6161.1982.tb01203.x}{doi:10.1111/j.2517-6161.1982.tb01203.x}.
+\end{thebibliography}
+\end{document}

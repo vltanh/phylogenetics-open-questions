@@ -1,0 +1,88 @@
+version: "v0.4"
+project:
+  name: "Lie closure in boundary-mutation population models: a scalar-line obstruction"
+  description: >-
+    For every finite allele alphabet and population size N at least 3, a real linear
+    commutator-closed subspace of the boundary-mutation PoMo generator space with one
+    common drift profile is contained in a scalar line whenever it contains a nonzero
+    drift component. Endpoint drift rates must be nonzero. The full finite population
+    state space and matrices are defined explicitly. This is a structural partial
+    answer to schrempf2019.4, not a solution of its implementation or inference scope.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["q-bio.PE", "math.PR"]
+  msc2020: ["60J27", "17B45", "92D15"]
+sources:
+  - title: "Lie closure in boundary-mutation population models: a scalar-line obstruction"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/schrempf2019.4-pomo-lie-obstruction"
+    relationship: other
+    note: "The accompanying docs/paper.tex; every numbered result has a named Lean proof."
+  - title: "Polymorphism-Aware Species Trees with Advanced Mutation Models, Bootstrap, and Rate Heterogeneity"
+    authors: ["Dominik Schrempf", "Bui Quang Minh", "Arndt von Haeseler", "Carolin Kosiol"]
+    id: "doi:10.1093/molbev/msz043"
+    type: article
+    location: "Molecular Biology and Evolution 36 (2019), 1294-1301"
+    relationship: background
+    note: "Original proposed Lie-Markov mutation extension and full PoMo generator definitions."
+    author_endorsement: not-contacted
+  - title: "Polymorphism-aware estimation of species trees and evolutionary forces from genomic sequences with RevBayes"
+    authors: ["Rui Borges", "Bastien Boussau", "Sebastian Höhna", "Ricardo J. Pereira", "Carolin Kosiol"]
+    id: "doi:10.1111/2041-210X.13980"
+    type: article
+    location: "Methods in Ecology and Evolution 13 (2022), 2339-2346"
+    relationship: background
+    note: "Credits the existing implementation of nonreversible PoMo mutation; that implementation is not claimed as new."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Lemma 1 (two actual finite matrix-product entries), Theorem 2 (both forbidden
+    commutator entries and coefficient proportionality), Theorem 3 (scalar-line
+    classification), Corollary 4 (changing mutation-to-drift ratios), and endpoint
+    positivity of Moran drift. Population size N=2 is outside the formal theorem.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Parallel research agent selected this unclaimed catalogue row, audited literature, derived the theorem, wrote all sources and exact checks; parent reviewed scope and integration."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared Linux workspace"
+      prompting_notes: "Develop a substantive evolutionary-modeling result with matching Lean and manuscript, avoiding solved or claimed work."
+  spend_usd: "not tracked"
+  notes: "No human line-by-line review is claimed."
+fidelity:
+  divergences: "None intended: the paper's numbered results are the finite-matrix statements in the library. General multiplicative closure and statistical inference are discussed only as literature and future scope."
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "First kernel build is pending CI; do not submit until it passes. Independent mathematical and novelty review still required."
+alignment:
+  namespace: "PoMoLieChallenge"
+  statements:
+    - source: "Theorem 2, lower-endpoint commutator"
+      lean: "PoMoLieChallenge.commutator_second"
+      module: "PoMoLie.Solution"
+      status: proved
+    - source: "Theorem 2, upper-endpoint commutator"
+      lean: "PoMoLieChallenge.commutator_penultimate"
+      module: "PoMoLie.Solution"
+      status: proved
+    - source: "Theorem 2, obstruction to retaining the original support"
+      lean: "PoMoLieChallenge.no_lie_extension"
+      module: "PoMoLie.Solution"
+      status: proved
+    - source: "Theorem 3, scalar-line classification"
+      lean: "PoMoLieChallenge.lie_model_is_scalar"
+      module: "PoMoLie.Solution"
+      status: proved
+acknowledgements: "Lean 4 and Mathlib."
