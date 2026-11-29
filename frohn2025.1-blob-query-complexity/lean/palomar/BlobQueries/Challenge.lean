@@ -347,10 +347,9 @@ def programInsertion {σ β ρ κ ε γ : Type} (I : QueryInterface σ β ρ κ)
     (fuel : Nat) (s : σ) (expand : ρ → ExpansionPlan ε κ)
     (update : ρ → List ε → γ) (fallback : γ) : OracleProgram κ (InsertionResult γ) :=
   (programRun I fuel s).bind (fun found =>
-    match found.answer with
-    | none => .done ⟨fallback, 0⟩
-    | some location => (programExpansion (expand location)).bind (fun removed =>
-        .done ⟨update location removed, removed.length⟩))
+    Option.elim found.answer (.done ⟨fallback, 0⟩) (fun location =>
+      (programExpansion (expand location)).bind (fun removed =>
+        .done ⟨update location removed, removed.length⟩)))
 
 /-- Execute insertions on the evolving state. Later oracle requests can depend
 on all answers and state updates from earlier insertions. -/
