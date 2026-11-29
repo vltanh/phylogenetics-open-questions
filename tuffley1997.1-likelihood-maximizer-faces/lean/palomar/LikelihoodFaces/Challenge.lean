@@ -21,9 +21,8 @@ open scoped BigOperators
 
 -- BEGIN SHARED DEFINITIONS
 namespace LikelihoodFaces
-variable {V : Type uV} {E : Type uE} {X : Type uX}
+variable {V : Type uV} {E : Type uE} {X : Type uX} {S : Type uS}
   [Fintype E] [DecidableEq E] [Fintype X]
-variable {S : Type uS}
 
 /-- A finite graph with distinguished observed vertices. Parallel edges are allowed. -/
 structure ObservedGraph (V : Type uV) (E : Type uE) (X : Type uX) where

@@ -62,3 +62,9 @@ jobs:
       - name: Independent exact checks
         working-directory: ${{ matrix.directory }}
         run: python3 checks/${{ matrix.checker }}
+      - name: Show compared signatures on failure
+        if: ${{ failure() && matrix.target == 'LikelihoodFaces' }}
+        working-directory: ${{ matrix.directory }}/lean
+        run: |
+          lake env lean scripts/InspectChallenge.lean
+          lake env lean scripts/InspectSolution.lean

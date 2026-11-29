@@ -18,6 +18,7 @@ def block(text, start, end):
 
 # The definition of the minimum uses existence of a compatible all-cut graph.
 # Those elementary existence proofs are supplied, not treated as axioms.
+basic_variables = block(base, 'variable {V', '/-- A finite graph')
 basic_defs = block(base, '/-- A finite graph', 'lemma relation_antitone')
 minimum_defs = block(base, 'lemma compatible_univ', 'lemma minBlocks_le')
 weight_defs = block(weights, '/-- Edge cut probabilities', 'lemma weight_nonneg')
@@ -47,8 +48,7 @@ open scoped BigOperators
 
 -- BEGIN SHARED DEFINITIONS
 namespace LikelihoodFaces
-{variables}
-variable {{S : Type uS}}
+{basic_variables}
 
 {shared}
 
