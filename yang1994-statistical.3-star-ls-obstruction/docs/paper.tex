@@ -1,0 +1,382 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\one}{\mathbf1}
+\title{When crossing splits improve an ordinary least-squares star fit}
+\author{The-Anh Vu-Le}
+\date{Research draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+After pendant edges have been fitted, the ordinary least-squares interaction of two
+crossing splits depends only on their four intersection-cell sizes. We give its
+closed form and a complete sign classification. Positive interaction is impossible
+on at most seven taxa and possible at every order from eight onwards. We also give
+two explicit, fully resolved eight-taxon metric trees with strictly positive edge
+lengths and no common internal split: the incorrect tree fits the true tree's exact
+distances better than every star, with a uniform quantitative margin. An elementary
+cone certificate gives an exact rational test for whether a proposed topology can
+improve a fitted star. The positive-incorrect-edge phenomenon has substantial prior
+history, which we credit. This draft concerns unweighted least squares, rather than
+the broader likelihood comparison or calibration of branch tests. The accompanying
+Lean source is a reviewed, uncompiled draft; no kernel verification is claimed.
+\end{abstract}
+
+\section{Question and scope}
+
+The catalogue question \texttt{yang1994-statistical.3}, referring to Yang
+\cite{Yang1994}, asks whether an incorrect tree can outperform a star under least
+squares in the infinite-data limit and why likelihood may behave differently. We
+study the arbitrary-taxon, unrooted, ordinary least-squares (OLS) formulation:
+\[
+ L(d,q)=\sum_{i<j}(d_{ij}-q_{ij})^2.
+\]
+Every distance in this paper is an exact tree distance when so stated; a sampling
+or misspecification effect is not needed for our example.
+
+The distinction between branch support and topology support is not new.
+Sitnikova, Rzhetsky and Nei \cite[pp.~320--321]{Sitnikova1995} exhibited positive
+expected OLS lengths on incorrect splits of larger trees. They also conjectured
+that a wrong bifurcating topology always has at least one negative unconstrained
+internal estimate. Our result does not settle that conjecture. Indeed our example
+has two negative internal coefficients in its unconstrained fit. Nor does it
+contradict consistency of global OLS: the true tree has zero error on its exact
+distance matrix.
+
+The proposed contribution is a complete crossing-profile sign classifier, the
+sharp seven/eight threshold for that particular classifier, and a fully positive
+metric-tree certificate with exact error margins. No claim of first discovery of
+positive incorrect branch estimates is made. The original Yang abstract and the
+catalogue were checked, but the full text of Yang's p.~340 was not retrieved in
+this pass. We therefore address the catalogue's unrestricted reading, without
+attributing an unrestricted theorem to the original author. The 1995 paper was
+read directly. Further literature review and human assessment of novelty remain
+necessary.
+
+\section{The exact star certificate}
+
+Let $E=\{\{i,j\}:1\leq i<j\leq n\}$, with the Euclidean inner product. A star
+has off-diagonal distances $p_i+p_j$. Let $P\subseteq\R^E$ be the linear space
+of such arrays, allowing real pendant parameters for the moment. For a split
+$A\mid A^c$, write $\delta_A\in\{0,1\}^E$ for its cut metric. A topology with
+internal split set $\mathcal S$ has distance arrays
+\[
+ Mp+\sum_{A\in\mathcal S}t_A\delta_A,\qquad t_A\geq0,
+\]
+where $(Mp)_{ij}=p_i+p_j$. This is ordinary branch fitting; its relation to other
+distance criteria is discussed, for example, in \cite{Bryant1998,Desper2004}.
+
+For a distance array $d$, define $d_i=\sum_{j\ne i}d_{ij}$ and
+$D=\sum_{i<j}d_{ij}$. The unconstrained star fit has pendant parameters
+\begin{equation}\label{eq:starfit}
+ \widehat p_i=\frac{d_i-D/(n-1)}{n-2},\qquad n>2.
+\end{equation}
+Indeed $M^TM=(n-2)I+\one\one^T$, so these parameters solve the normal equations.
+Equivalently, the residual $r=d-M\widehat p$ has zero row sums:
+$\sum_{j\ne i}r_{ij}=0$ for every $i$. Thus $r$ is orthogonal to $P$.
+
+\begin{theorem}[Finite cone certificate]\label{thm:cone}
+Let $r,g_1,\ldots,g_m$ be vectors in a finite-dimensional real Euclidean space.
+Then
+\[
+ \|r\|^2\leq\left\|r-\sum_jt_jg_j\right\|^2
+ \quad\hbox{for every }t_j\geq0
+ \quad\Longleftrightarrow\quad
+ \ip r{g_j}\leq0\quad\hbox{for every }j.
+\]
+The equivalence remains true if arbitrary additional adjustments $u$ with
+$\ip r u=0$ are allowed inside the fitted sum. Consequently, if the fitted star
+in \eqref{eq:starfit} has nonnegative pendants, it minimizes OLS error on a given
+topology exactly when every score $c_A=\ip r{\delta_A}$ is nonpositive. If
+$c_A>0$, retaining these pendants and adding the edge with length
+\[
+ t=\frac{c_A}{\|\delta_A\|^2+1}
+\]
+gives a nonnegative metric fit with strictly smaller error.
+\end{theorem}
+\begin{proof}
+For $v=\sum_jt_jg_j$, expand
+\[
+ \|r-v\|^2-\|r\|^2=\|v\|^2-2\sum_jt_j\ip r{g_j}.
+\]
+Nonpositive scores make the right side nonnegative. An orthogonal adjustment $u$
+changes $\|v\|^2$ to $\|u+v\|^2$ and leaves the linear term unchanged. Conversely,
+if $c=\ip r{g_j}>0$ and $q=\|g_j\|^2\geq0$, take $t=c/(q+1)>0$. The error
+decrease is
+\[
+ 2tc-t^2q=\frac{c^2(q+2)}{(q+1)^2}>0.
+\]
+For star fitting, all pendant adjustments belong to $P$ and are orthogonal to
+$r$. The improving one-edge construction keeps the fitted pendants fixed, so
+nonnegativity of those pendants guarantees feasibility. In a topology with more
+internal edges, the other lengths may remain zero. Strict positivity of every
+edge is supplied separately in Theorem~\ref{thm:example}.
+\end{proof}
+
+The elementary optimization principle is background, not a new general theorem
+of convex optimization. Its practical role here is a checkable certificate.
+The prototype \path{checks/star_certificate.py} uses exact fractions, validates
+the distance matrix and compatibility of the proposed splits, computes
+\eqref{eq:starfit}, and verifies the normal equations. It then returns either all
+nonpositive scores or an explicit improving edge. If a fitted pendant is
+negative, the output restricts its conclusion to unrestricted pendant fitting.
+No conclusion about the constrained star is silently substituted. A direct
+implementation uses $O(n^2+n^2|\mathcal S|)$ rational arithmetic operations;
+bit complexity and optimal running time are not claimed.
+
+\section{A complete classifier for crossing splits}
+
+Let two splits have intersection-cell sizes
+\[
+ x=|A\cap B|,\quad y=|A\cap B^c|,\quad
+ z=|A^c\cap B|,\quad w=|A^c\cap B^c|,
+ \qquad n=x+y+z+w.
+\]
+They cross precisely when all four numbers are positive. Put
+$a=x+y$ and $b=x+z$. The fitted pendant vector for the cut metric $\delta_A$ is
+\begin{equation}\label{eq:cutpendant}
+ p^A_i=\frac{s^A_i-a(n-a)/(n-1)}{n-2},\qquad
+ s^A_i=\begin{cases}n-a&i\in A,\\a&i\notin A.\end{cases}
+\end{equation}
+Define $R_A=\delta_A-Mp^A$ and similarly $R_B$.
+
+\begin{lemma}[Grouped residual calculation]\label{lem:gram}
+For $n>2$, the residual rows of $R_A$ and $R_B$ sum to zero, and
+\begin{equation}\label{eq:gram}
+ G(A,B):=\ip {R_A}{R_B}
+ =\frac{2[(xw-yz)^2-xw(x+w-1)-yz(y+z-1)]}{(n-1)(n-2)}.
+\end{equation}
+The same formula is $\ip {R_A}{\delta_B}$.
+\end{lemma}
+\begin{proof}
+Equation~\eqref{eq:cutpendant} gives zero residual row sums by direct substitution,
+or by \eqref{eq:starfit}. Since $R_A\perp P$, subtracting $Mp^B$ from the second
+argument does not change its inner product with $R_A$.
+
+For completeness, $\ip{\delta_A}{\delta_B}=xw+yz$, while the row-sum inner
+product is
+\[
+ Q=x(n-a)(n-b)+y(n-a)b+za(n-b)+wab.
+\]
+The sums of row sums are $2a(n-a)$ and $2b(n-b)$. Hence, using the inverse of
+$(n-2)I+\one\one^T$,
+\[
+ G=xw+yz-\frac Q{n-2}
+       +\frac{2a(n-a)b(n-b)}{(n-1)(n-2)}.
+\]
+Expansion gives \eqref{eq:gram}. There is also a direct grouped calculation,
+which is the one used by the Lean draft. For four cell masses $m_c$ and arrays
+$U_{cd},V_{cd}$ constant on cell pairs, the unordered-pair sum is
+\[
+ \frac12\left(\sum_{c,d}m_cm_dU_{cd}V_{cd}
+                   -\sum_cm_cU_{cc}V_{cc}\right).
+\]
+The subtraction removes the diagonal taxon pairs. Substituting the residual
+arrays into this formula proves the same identity without probabilistic
+assumptions or an unproved tree-model premise.
+\end{proof}
+
+\begin{theorem}[Complete sign classification and sharp threshold]\label{thm:threshold}
+For any crossing profile $(x,y,z,w)$,
+\begin{equation}\label{eq:sign}
+ G(A,B)>0\quad\Longleftrightarrow\quad
+ (xw-yz)^2>xw(x+w-1)+yz(y+z-1).
+\end{equation}
+Replacing $>$ by $=$ or $<$ gives the other two regimes. No crossing split pair
+on at most seven taxa has positive $G$. On eight taxa, $(1,3,3,1)$ has $G=6/7$.
+For every $n\geq8$, the profile $(1,3,n-5,1)$ has
+\[
+ G=\frac{12(n-5)(n-7)}{(n-1)(n-2)}>0.
+\]
+\end{theorem}
+\begin{proof}
+The denominator of \eqref{eq:gram} is positive, giving the complete classifier.
+To check the small orders by hand, write
+$H=(xw-yz)^2-xw(x+w-1)-yz(y+z-1)$. Complementing either split and interchanging
+the splits preserve $H$. The following are all positive-cell profiles of total
+at most seven up to those operations:
+\begin{center}
+\begin{tabular}{@{}ccc@{}}\toprule
+$n$ & Representative $(x,y,z,w)$ & $H$\\\midrule
+4 & $(1,1,1,1)$ & $-2$\\
+5 & $(2,1,1,1)$ & $-4$\\
+6 & $(3,1,1,1)$ & $-6$\\
+6 & $(2,2,1,1)$ & $-8$\\
+6 & $(2,1,1,2)$ & $-4$\\
+7 & $(4,1,1,1)$ & $-8$\\
+7 & $(3,2,1,1)$ & $-12$\\
+7 & $(3,1,1,2)$ & $0$\\
+7 & $(2,2,2,1)$ & $-12$\\\bottomrule
+\end{tabular}
+\end{center}
+This list follows from distributing at most three units above the four baseline
+ones; for two unequal elevated cells, only adjacent versus opposite positions
+matter. Thus $G\leq0$ at all these orders. Substitution of $(1,3,3,1)$ proves
+sharpness. More generally, substituting $x=w=1$, $y=3$, $z=n-5$ gives the
+displayed positive formula.
+\end{proof}
+
+The threshold concerns crossing pairs only. A candidate split may be compatible
+with a true split without being identical to it, and a candidate tree may share
+some true edges. Those effects can improve a star on fewer taxa. The theorem does
+not assert that eight is the first order for every possible wrong-tree improvement.
+For a true distance decomposition $d=Mp+\sum_A\ell_A\delta_A$, the score of a
+proposed edge $B$ is exactly $\sum_A\ell_AG(A,B)$. Thus the classifier also
+identifies each individual contribution to the full certificate.
+
+\section{A positive, fully resolved metric family}
+
+Number the eight leaves $0,\ldots,7$. The true tree $T_\varepsilon$ has
+pendant lengths $1$, central split $0123\mid4567$ of length $1$, and four cherry
+stems $01$, $23$, $45$, $67$, all of length $\varepsilon$. The candidate tree
+$W_\varepsilon$ has pendant lengths $5/4$, central split $0456\mid1237$ of
+length $1/8$, and cherry stems $04$, $56$, $12$, $37$, again of length
+$\varepsilon$. Each tree consists of two cherry pairs joined by its central
+edge. Both have eight leaves, six internal vertices of degree three, and thirteen
+edges. No internal split, including its complementary representation, is shared.
+
+With $\delta_S$ denoting the indicated cut metric, their off-diagonal arrays are
+\begin{align*}
+ d_\varepsilon&=2+\delta_{0123}
+       +\varepsilon(\delta_{01}+\delta_{23}+\delta_{45}+\delta_{67}),\\
+ q_\varepsilon&=\frac52+\frac18\delta_{0456}
+       +\varepsilon(\delta_{04}+\delta_{56}+\delta_{12}+\delta_{37}).
+\end{align*}
+These are actual path distances. The Lean draft constructs the binary trees and
+proves the path-distance identities; the independent Python check constructs
+their fourteen-vertex graphs and computes all twenty-eight leaf paths.
+
+\begin{lemma}[Exact square decomposition]\label{lem:squares}
+Put $s_\varepsilon=(9+6\varepsilon)/7$. For every real pendant vector
+$p\in\R^8$,
+\begin{align*}
+ L(d_\varepsilon,Mp)
+   &=\frac{16(6\varepsilon^2+4\varepsilon+3)}7
+       +6\sum_i(p_i-s_\varepsilon)^2
+       +\left(\sum_i(p_i-s_\varepsilon)\right)^2,\\
+ L(d_\varepsilon,q_\varepsilon)
+   &=\frac{128\varepsilon^2+36\varepsilon+27}{4}.
+\end{align*}
+The minimum star error is attained at the constant pendant vector
+$s_\varepsilon$. Its difference from the candidate error is
+\begin{equation}\label{eq:improvement}
+ \Delta(\varepsilon)=\frac{3+4\varepsilon-512\varepsilon^2}{28}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Every row of $d_\varepsilon$ sums to $18+12\varepsilon$, so
+\eqref{eq:starfit} gives the stated constant pendant. The residual is orthogonal
+to all star arrays. If $v_i=p_i-s_\varepsilon$, then
+\[
+ \sum_{i<j}(v_i+v_j)^2=6\sum_iv_i^2+\left(\sum_iv_i\right)^2.
+\]
+Expansion of the twenty-eight pair entries yields the two constant error terms.
+Subtracting them gives \eqref{eq:improvement}. These expansions are polynomial
+identities; they do not use numerical optimization.
+\end{proof}
+
+\begin{theorem}[Wrong-tree improvement with all lengths positive]\label{thm:example}
+For every $0<\varepsilon\leq1/16$, both trees above have strictly positive edge
+lengths, and for every real star pendant vector $p$,
+\[
+ L(d_\varepsilon,q_\varepsilon)+\frac5{112}
+       \leq L(d_\varepsilon,Mp).
+\]
+In particular, the candidate beats every star with nonnegative lengths. The
+exact improvement condition for the entire algebraic family is
+$512\varepsilon^2-4\varepsilon-3<0$. At $\varepsilon=1/100$, the minimum star
+error, candidate error and improvement are respectively
+\[
+ \frac{30406}{4375},\qquad\frac{4277}{625},\qquad\frac{467}{4375}.
+\]
+\end{theorem}
+\begin{proof}
+Positivity follows directly from the edge lengths. Lemma~\ref{lem:squares}
+compares with all stars, including signed ones. On the stated interval,
+$\varepsilon^2\leq\varepsilon/16$, hence
+\[
+ \Delta(\varepsilon)\geq\frac3{28}-\varepsilon
+       \geq\frac3{28}-\frac1{16}=\frac5{112}.
+\]
+The exact condition and rational values follow from the same polynomial identity.
+\end{proof}
+
+The candidate is an explicit feasible metric, not an assertion that every one
+of its displayed lengths is an OLS optimizer. Allowing the topology to optimize
+its nonnegative lengths can only improve its error further. On that topology,
+the unconstrained fit has central coefficient $(2\varepsilon+1)/8$, two twig
+coefficients $-(2\varepsilon+3)/8$, and two $(3-2\varepsilon)/8$. Thus the
+example respects, rather than refutes, the separate negative-coefficient
+conjecture of \cite{Sitnikova1995}.
+
+\section{Formal draft and reproducibility}
+
+The Lean project is pinned to version \texttt{v4.37.0-rc1}. It contains explicit
+finite arrays, grouped sums, concrete binary metric trees and proofs of the
+displayed results. The independent Palomar Challenge copies the definitions and
+states nineteen targets; the Solution uses exactly the same signatures. A script
+checks copied definitions and signatures byte for byte. The correspondence is:
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.25\linewidth}>{\raggedright\arraybackslash}p{.69\linewidth}@{}}\toprule
+Paper & Lean declarations in namespace \texttt{StarLS}\\\midrule
+Theorem~\ref{thm:cone} & \texttt{zeroOptimal\_iff}, \texttt{orthogonal\_nuisance\_iff}, \texttt{one\_ray\_improves}\\
+Lemma~\ref{lem:gram} & \texttt{grouped\_pairDot}, \texttt{residualA\_rows}, \texttt{residualB\_rows}, \texttt{labelled\_split\_gram}, \texttt{labelled\_split\_score}\\
+Theorem~\ref{thm:threshold} & \texttt{crossing\_positive\_iff}, \texttt{crossing\_nonpositive\_small}, \texttt{crossing\_positive\_all\_orders}, \texttt{eight\_taxon\_gram}\\
+Concrete tree bridge & \texttt{split\_systems\_valid}, \texttt{trees\_positive}, \texttt{true\_tree\_distances}, \texttt{wrong\_tree\_distances}\\
+Lemma~\ref{lem:squares} & \texttt{star\_decomposition}, \texttt{candidate\_score}, \texttt{exact\_improvement}\\
+Theorem~\ref{thm:example} & \texttt{metric\_tree\_counterexample}, \texttt{improvement\_iff}, \texttt{rational\_witness}\\\bottomrule
+\end{tabular}
+\end{center}
+
+The finite-cone theorem is formalized in Euclidean coordinates; applying the
+standard normal equations \eqref{eq:starfit} to an arbitrary input matrix is the
+mathematical interpretation used by the prototype. For the crossing-profile
+formulas and the eight-taxon witness, the pair-array and actual-tree bridges are
+part of the Lean source itself. The prototype is independent Python code and is
+not extracted from Lean. The general matrix-inverse derivation, prototype runtime
+and cited background are not claimed as separately formalized results.
+
+No Lean compilation, kernel axiom audit or Comparator execution was run. The
+source contains no admitted proof or custom axiom outside the deliberate
+Challenge placeholders, but elaboration and kernel acceptance remain to be
+checked. Exact rational checks passed for all $1{,}820$ positive crossing
+profiles through sixteen taxa, the all-order construction through one hundred
+taxa, five positive binary metric examples and sixty signed-star square
+identities. These checks support the derivation; the uniform proofs are above.
+The portable submission archive is prepared for a later verification pass and
+has not been submitted to a registry.
+
+\paragraph{Acknowledgements.}
+The author directed the work. OpenAI research agents drafted the mathematics,
+Lean source, computational checks and manuscript. No independent human review is
+claimed. The development uses Lean 4 and Mathlib.
+
+\begin{thebibliography}{9}
+\small\raggedright
+\setlength{\itemsep}{3pt}
+\bibitem{Yang1994} Z. Yang. Statistical properties of the maximum likelihood method
+of phylogenetic estimation and comparison with distance matrix methods.
+\emph{Systematic Biology} 43 (1994), 329--342.
+\href{https://doi.org/10.1093/sysbio/43.3.329}{doi:10.1093/sysbio/43.3.329}.
+\bibitem{Sitnikova1995} T. Sitnikova, A. Rzhetsky and M. Nei.
+Interior-branch and bootstrap tests of phylogenetic trees.
+\emph{Molecular Biology and Evolution} 12 (1995), 319--333.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040205}{doi:10.1093/oxfordjournals.molbev.a040205}.
+\bibitem{Bryant1998} D. Bryant and P. Waddell.
+Rapid evaluation of least-squares and minimum-evolution criteria on phylogenetic trees.
+\emph{Molecular Biology and Evolution} 15 (1998), 1346--1359.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a025863}{doi:10.1093/oxfordjournals.molbev.a025863}.
+\bibitem{Desper2004} R. Desper and O. Gascuel.
+Theoretical foundation of the balanced minimum evolution method of phylogenetic
+inference and its relationship to weighted least-squares tree fitting.
+\emph{Molecular Biology and Evolution} 21 (2004), 587--598.
+\href{https://doi.org/10.1093/molbev/msh049}{doi:10.1093/molbev/msh049}.
+\end{thebibliography}
+\end{document}
