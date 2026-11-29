@@ -75,10 +75,11 @@ lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
 python3 scripts/sync_challenge.py --check
+export PATH="$(dirname "$(elan which lean)"):${PATH}"
 lake comparator --config=palomar/OneComponentNormal/comparator.json --json
 ```
 
-The earlier nine-target extremal package passed clean sandboxed Comparator verification in [Actions run 46271194919](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46271194919). The continuation adds nine targets. Its local full build, synchronization and strict audit of 534 declarations passed; recovered sources are rechecked in CI. The source-specific report in `lean/palomar/OneComponentNormal/ci-verification.json` records the commit actually verified.
+[CI run 46281454176, network job](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46281454176/job/141404443359) verifies source commit [7939169](https://github.com/vltanh/phylogenetics-open-questions/commit/7939169b9e22825904d0484f037cbe88f5e157f7). The normal pinned build, strict audit of **534 library and Solution declarations**, exact statement alignment, independent checks and executable scalar examples all pass. The clean sandboxed Comparator accepts **all 18 targets**, with successful Lean and NanoDa proof checks. The complete machine-readable report is in [ci-verification.json](lean/palomar/OneComponentNormal/ci-verification.json).
 
 From this directory:
 

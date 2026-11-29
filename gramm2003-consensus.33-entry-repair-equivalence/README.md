@@ -40,7 +40,7 @@ lake comparator --config=palomar/EntryRepair/comparator.json --json
 
 Lean is pinned to `leanprover/lean4:v4.37.0-rc1`, with **no Mathlib dependency**. The strict audit passes for 77 library/Solution declarations, permitting only `propext`, `Classical.choice`, and `Quot.sound`. All five challenge targets are exact library statements, with definitions synchronized by script. The only `sorry` occurrences are the five intentional statement-only Challenge placeholders.
 
-Independent checks pass on 1,567 binary matrices, 32,001 induced graphs, 61,602 witness transformations, and 256 ternary triploid matrices; three malformed inputs are rejected. Comparator results are to be recorded separately after clean sandboxed CI verification. No Palomar submission or external review is claimed.
+Independent checks pass on 1,567 binary matrices, 32,001 induced graphs, 61,602 witness transformations, and 256 ternary triploid matrices; three malformed inputs are rejected. [CI run 46281454176, entry-repair job](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46281454176/job/141404443397) verifies source commit [7939169](https://github.com/vltanh/phylogenetics-open-questions/commit/7939169b9e22825904d0484f037cbe88f5e157f7): the clean sandboxed Comparator accepts all five targets, and both Lean and NanoDa proof checks succeed. The full report is in [ci-verification.json](lean/palomar/EntryRepair/ci-verification.json). No Palomar submission or external review is claimed.
 
 ## Sources and attribution
 

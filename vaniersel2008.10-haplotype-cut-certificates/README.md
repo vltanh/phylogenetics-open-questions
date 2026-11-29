@@ -46,22 +46,15 @@ The stronger PH comparison uses actual genotype resolutions. If there are `p` ma
 | Concrete six-genotype example is optimal | `HaplotypeCuts.example_valid`, `HaplotypeCuts.example_optimal` |
 | Nonclique square instance is PH-optimal | `HaplotypeCuts.square_valid`, `HaplotypeCuts.square_incompatible`, `HaplotypeCuts.square_optimal` |
 
+The independent Challenge imports only its own definition modules and Mathlib. `ChallengeDefs.lean` and `ChallengeGreedy.lean` preserve the library's module boundaries so that Lean generates identical auxiliary definitions; the comparator configuration is unchanged and every reachable definition is compared.
+
 The main formal statement contains actual ternary genotype vectors, binary haplotype vectors and resolution equations. Mader's theorem and Gomory–Hu existence are not introduced as axioms: the elementary cut-space argument provides the required basis. The Challenge contains six intentional theorem holes, as required for the reference Palomar layout; the library and Solution contain none. The strict axiom audit checks all **180 library and Solution declarations**, including private and generated declarations, against Lean's standard axioms only.
 
 Lean proves the integral lower bound and both pairwise size comparisons. The paper's ceiling formula and optimum comparison are mathematical consequences; execution-time bounds, existence of an optimizer and the perfect-phylogeny predicate are outside the formalization. The recursive greedy construction, its termination, feasibility, cardinality invariants and approximation guarantee are now formalized. The nonclique square example concerns PH.
 
 ## Verification
 
-The algorithm extension compiles with the pinned Lean toolchain. The strict local audit covers **180 declarations** and the independent Challenge repeats the executable algorithm definitions exactly. Its six target statements match the Solution. The previously accepted CI report below is retained as historical evidence for the earlier four-target version; it does not cover the new algorithm targets until refreshed.
-
-### Previously accepted CI
-
-[CI run 46271194919, haplotype job](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46271194919/job/141372267150) passed on 2026-11-29 for source commit [`08c1c2284580c013ee44fc52f9f5ebd2002dde6f`](https://github.com/vltanh/phylogenetics-open-questions/commit/08c1c2284580c013ee44fc52f9f5ebd2002dde6f).
-
-- The normal pinned `lake build` succeeded.
-- The full axiom audit checked all **123 library and Solution declarations** and found only the permitted standard axioms.
-- The sandboxed Palomar comparator returned **`accepted` for all four target statements**, with successful Lean and NanoDa proof checks.
-- The statement-alignment and independent combinatorial checks also passed.
+[CI run 46281454176, haplotype job](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46281454176/job/141404443291) verifies source commit [7939169](https://github.com/vltanh/phylogenetics-open-questions/commit/7939169b9e22825904d0484f037cbe88f5e157f7). The pinned build, strict audit of **180 library and Solution declarations**, exact statement alignment, independent checks and executable greedy examples all pass. The clean sandboxed Comparator accepts **all six targets**, including constructor correctness and its actual-output approximation guarantee, with successful Lean and NanoDa proof checks. The complete report is in [ci-verification.json](lean/palomar/HaplotypeCuts/ci-verification.json).
 
 ## Reproduce
 
@@ -79,6 +72,8 @@ lake build
 lake env lean scripts/Audit.lean
 python3 scripts/check_package.py
 lake env lean scripts/RunGreedy.lean
+export PATH="$(dirname "$(elan which lean)"):${PATH}"
+lake comparator --config=palomar/HaplotypeCuts/comparator.json --json
 ```
 
 The independent checks cover **4,638** distinct resolution graphs on at most four of the eight three-bit haplotypes and **4,638** independently checked greedy matching outputs. They also verify a sharp six-genotype/five-haplotype example, an optimal four-genotype PH instance whose compatibility graph is not a clique, and rejection of two malformed cut certificates and two malformed matching certificates. They do not enter the general Lean proof.
