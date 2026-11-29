@@ -224,7 +224,8 @@ theorem necessary_quartet_budget {k m : ℕ} (hk : 2 ≤ k) (δ : ℝ)
     apply (div_le_one hN).mpr
     rw [card_queries] at hhalf
     nlinarith
-  apply necessary_missing_budget (by positivity) hδ
+  apply necessary_missing_budget
+    (mul_nonneg (by positivity) (pow_nonneg (sub_nonneg.mpr hp) m)) hδ
   exact hlower.trans hsuccess
 
 end QuartetSampling

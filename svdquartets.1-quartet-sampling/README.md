@@ -14,7 +14,7 @@ even when the sampled quartet topologies are exact. The target is fixed before t
 
 The formal finite logarithmic inversion gives an `n³ log n` obstruction along `n=3k`. The code constructs the binary tree hierarchies, proves that different configurations have distinct unrooted quartet systems, proves the actual observation bridge, and derives the randomized-estimator and iid sampling bounds. It does not assume a ternary observation model in place of the quartet geometry.
 
-This is an exact-recovery, uniform-sampling result. The broad catalogue question remains open in other interpretations, including sequence length, noisy quartet assembly and sampling designs. No claim is made that this supplies a practical SVDquartets tuning rule or a matching statistical algorithm.
+This is an exact-recovery, uniform-sampling result for exact quartet-label observations. It also extends to target-independent corruption of those labels, but does not imply a lower bound for unrestricted full site-data estimators or model-dependent error channels. The broad catalogue question remains open in other interpretations, including sequence length, noisy quartet assembly and sampling designs. No claim is made that this supplies a practical SVDquartets tuning rule or a matching statistical algorithm.
 
 ## Verification status
 

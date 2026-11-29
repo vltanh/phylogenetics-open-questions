@@ -3,9 +3,10 @@ import QuartetSampling.SecondMoment
 namespace QuartetSampling
 open Finset
 
-/-- A randomized estimator assigns a probability to every possible output configuration. -/
+/-- A randomized estimator assigns a subprobability to the represented configurations.
+Unassigned probability may correspond to outputs outside the hard family. -/
 def Decoder {I D : Type*} [Fintype I] [DecidableEq I] (dec : D → (I → Fin 3) → ℝ) : Prop :=
-  (∀ d cfg, 0 ≤ dec d cfg) ∧ (∀ d, ∑ cfg, dec d cfg = 1)
+  (∀ d cfg, 0 ≤ dec d cfg) ∧ (∀ d, ∑ cfg, dec d cfg ≤ 1)
 
 /-- Average error under a uniform prior on all pendant resolutions, conditional on the sample. -/
 noncomputable def conditionalError {I D : Type*} [Fintype I] [DecidableEq I]
@@ -25,7 +26,7 @@ theorem conditionalError_nonneg {I D : Type*} [Fintype I] [DecidableEq I]
         calc
           dec (obs cfg) cfg ≤ ∑ c, dec (obs cfg) c :=
             Finset.single_le_sum (fun c _ => hd.1 _ c) (Finset.mem_univ cfg)
-          _ = 1 := hd.2 _
+          _ ≤ 1 := hd.2 _
       _ = _ := by simp
   unfold conditionalError
   have hdiv : (∑ cfg, dec (obs cfg) cfg) / (Fintype.card (I → Fin 3) : ℝ) ≤ 1 :=
@@ -68,7 +69,7 @@ theorem missing_coordinate_error {I D : Type*} [Fintype I] [DecidableEq I]
         apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
         intro c _ _
         exact hd.1 _ c
-      _ = 1 := hd.2 _
+      _ ≤ 1 := hd.2 _
   have hsum : (∑ cfg, dec (obs cfg) cfg) ≤ (Fintype.card Rest : ℝ) := by
     calc
       (∑ cfg, dec (obs cfg) cfg) =

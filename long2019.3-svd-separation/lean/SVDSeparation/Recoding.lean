@@ -19,7 +19,13 @@ theorem recode_ranks (e : Equiv.Perm State) (p : Tensor) :
     (flat0 (recode e p)).rank = (flat0 p).rank ∧
     (flat1 (recode e p)).rank = (flat1 p).rank ∧
     (flat2 (recode e p)).rank = (flat2 p).rank := by
-  simp [recode_flat0, recode_flat1, recode_flat2]
+  refine ⟨?_, ?_, ?_⟩
+  · rw [recode_flat0]
+    exact Matrix.rank_submatrix (flat0 p) (liftFirst e) (Equiv.refl Pair)
+  · rw [recode_flat1]
+    exact Matrix.rank_submatrix (flat1 p) (liftFirst e) (Equiv.refl Pair)
+  · rw [recode_flat2]
+    exact Matrix.rank_submatrix (flat2 p) (liftFirst e) (Equiv.refl Pair)
 
 lemma frobSq_submatrix {m n : Type*} [Fintype m] [Fintype n]
     (A B : Matrix m n ℝ) (e : Equiv.Perm m) (f : Equiv.Perm n) :
@@ -27,11 +33,11 @@ lemma frobSq_submatrix {m n : Type*} [Fintype m] [Fintype n]
   change (∑ i, ∑ j, (A (e i) (f j) - B (e i) (f j))^2) =
     ∑ i, ∑ j, (A i j - B i j)^2
   calc
-    _ = ∑ i, ∑ j, (A i (f j) - B i (f j))^2 := e.sum_comp _
+    _ = ∑ i, ∑ j, (A i (f j) - B i (f j))^2 := Equiv.sum_comp e _
     _ = _ := by
       apply Finset.sum_congr rfl
       intro i _
-      exact f.sum_comp _
+      exact Equiv.sum_comp f _
 
 theorem rankDistances_submatrix {m n : Type*} [Fintype m] [Fintype n]
     (r : ℕ) (A : Matrix m n ℝ) (e : Equiv.Perm m) (f : Equiv.Perm n) :
@@ -53,14 +59,20 @@ theorem recode_rankDistances (e : Equiv.Perm State) (p : Tensor) (r : ℕ) :
     rankDistances r (flat0 (recode e p)) = rankDistances r (flat0 p) ∧
     rankDistances r (flat1 (recode e p)) = rankDistances r (flat1 p) ∧
     rankDistances r (flat2 (recode e p)) = rankDistances r (flat2 p) := by
-  simp [recode_flat0, recode_flat1, recode_flat2, rankDistances_submatrix]
+  refine ⟨?_, ?_, ?_⟩
+  · rw [recode_flat0]
+    exact rankDistances_submatrix r (flat0 p) (liftFirst e) (Equiv.refl Pair)
+  · rw [recode_flat1]
+    exact rankDistances_submatrix r (flat1 p) (liftFirst e) (Equiv.refl Pair)
+  · rw [recode_flat2]
+    exact rankDistances_submatrix r (flat2 p) (liftFirst e) (Equiv.refl Pair)
 
 theorem recode_probability (e : Equiv.Perm State) {p : Tensor} (hp : Probability p) :
     Probability (recode e p) := by
   constructor
   · intro x; exact hp.1 _
   · change (∑ x, p (liftPattern e x)) = 1
-    rw [(liftPattern e).sum_comp p]
+    rw [Equiv.sum_comp (liftPattern e) p]
     exact hp.2
 
 theorem recode_fullSupport (e : Equiv.Perm State) {p : Tensor} (hp : FullSupport p) :
@@ -71,8 +83,12 @@ theorem flip_contrast (p : Tensor) : contrast (recode flip p) = -contrast p := b
     contrast (recode flip p) = ∑ x, -(weight (liftPattern flip x) * p (liftPattern flip x)) := by
       apply Finset.sum_congr rfl
       intro x _
-      simp [recode, liftPattern, weight, flip_sign]
-    _ = ∑ x, -(weight x * p x) := (liftPattern flip).sum_comp _
+      rcases x with ⟨i,j,k,l⟩
+      change sign i * sign j * p (flip i,j,k,l) =
+        -(sign (flip i) * sign j * p (flip i,j,k,l))
+      rw [flip_sign]
+      ring
+    _ = ∑ x, -(weight x * p x) := Equiv.sum_comp (liftPattern flip) _
     _ = -contrast p := by simp [contrast]
 
 theorem spectral_collision_distance (p q : Tensor) (hq : nonnegativeContrast q) :

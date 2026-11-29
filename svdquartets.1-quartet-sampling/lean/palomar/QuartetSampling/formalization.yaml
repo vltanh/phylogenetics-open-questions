@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "A fixed-target lower bound for exact phylogeny reconstruction from uniformly sampled quartets"
+  description: >-
+    For n=3k>=6 taxa, m independent uniform quartet queries, p=(n-3)/choose(n,4),
+    and mu=k(1-p)^m, every randomized estimator has a fixed binary target with
+    error at least 2mu/(3(1+mu)). The formalization constructs valid binary tree
+    hierarchies, proves distinctness of their unrooted quartet systems, proves the
+    concrete observation bridge, and derives the independent-sampling and
+    randomized-decision bounds. It includes explicit finite logarithmic sample
+    lower bounds. The observation model consists of exact quartet labels.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["05C05", "62C20", "92D15"]
+sources:
+  - title: "A fixed-target lower bound for exact phylogeny reconstruction from uniformly sampled quartets"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/svdquartets.1-quartet-sampling"
+    relationship: other
+    note: "Accompanying docs/paper.pdf; finite theorem types and proofs are aligned with the Lean library. Verification status is recorded in README.md."
+  - title: "Quartet inference from SNP data under the coalescent model"
+    authors: ["Julia Chifman", "Laura Kubatko"]
+    id: "doi:10.1093/bioinformatics/btu530"
+    type: article
+    location: "Bioinformatics 30 (2014), 3317-3324"
+    relationship: background
+    note: "Original quartet-sampling question. The present result treats a precise exact-label, uniform-sampling interpretation; broader statistical versions remain open."
+    author_endorsement: not-contacted
+  - title: "Optimal Phylogenetic Reconstruction from Sampled Quartets"
+    authors: ["Dionysis Arvanitakis", "Vaggos Chatziafratis", "Yiyuan Luo", "Konstantin Makarychev"]
+    id: "arxiv:2604.17461"
+    type: article
+    location: "STOC 2026; arXiv:2604.17461"
+    relationship: background
+    note: "Linear approximate recovery; Appendix E proves an Omega(n^3) nonadaptive exact-query lower bound. The present result gives the logarithmic uniform-iid sampling obstruction with fixed-target quantifiers."
+    author_endorsement: not-contacted
+  - title: "On rainbow-free colourings of uniform hypergraphs"
+    authors: ["Ragnar Groot Koerkamp", "Stanislav Zivny"]
+    id: "doi:10.1016/j.tcs.2021.06.022"
+    type: article
+    location: "Theoretical Computer Science 885 (2021), 69-76"
+    relationship: background
+    note: "Theorem 7, combined with four-way partition decisiveness, gives the already-known n^3 log n order for simultaneous all-tree decisiveness. That event is stronger than the fixed-target minimax formulation here."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Source checkpoint for all numbered finite manuscript statements. Binary trees
+    are represented by their nonempty laminar clusters with binary partitions;
+    no graph-isomorphism equivalence is claimed. The distinctness of unrooted
+    quartet systems and the actual query observation bridge are explicit.
+    The solution library has no admissions. Compilation and axiom audit are in
+    progress; this checkpoint must not be described as verified.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["ChatGPT (exact model identifier not recorded)"]
+      framework: "OpenAI Codex"
+      tool_setup: "Parallel research agents audited prior work, constructed the proof, wrote Lean and the paper, and used clean GitHub Actions builds for compiler diagnostics."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared environment and GitHub Actions"
+      prompting_notes: "Choose unclaimed theoretical site-based phylogenetic questions, strengthen useful results, and provide a matching Lean proof, paper and Palomar package."
+  spend_usd: "not tracked"
+  notes: "No external author endorsement, independent human review, or external Comparator/Nanoda execution is claimed."
+fidelity:
+  divergences: >-
+    Finite theorem statements and proofs follow the manuscript. The phrase n^3 log n
+    describes the scaling of the explicit finite logarithmic inequalities; no
+    separate formal asymptotic-limit declaration is included. The graph-to-hierarchy
+    equivalence is not separately formalized, since both paper and code define
+    trees by their binary cluster hierarchy. Taxon counts are exactly n=3k.
+review:
+  status: self-assessed
+  reviewers: ["parallel ChatGPT agent"]
+  notes: "A separate agent read the fixed-target averaging and hierarchy bridge. Definitions and six theorem signatures are compared mechanically with the independent Challenge and Solution. Proof compilation is in progress."
+alignment:
+  namespace: "QuartetSamplingChallenge"
+  statements:
+    - source: "Lemma 1, binary hierarchy realization"
+      lean: "QuartetSamplingChallenge.gadget_binary_hierarchy"
+      module: "QuartetSampling.Solution"
+      status: in-progress
+    - source: "Lemma 1, distinct unrooted quartet systems"
+      lean: "QuartetSamplingChallenge.all_quartets_injective"
+      module: "QuartetSampling.Solution"
+      status: in-progress
+    - source: "Theorem 1, average error"
+      lean: "QuartetSamplingChallenge.quartet_sampling_lower_bound"
+      module: "QuartetSampling.Solution"
+      status: in-progress
+    - source: "Theorem 1, fixed target"
+      lean: "QuartetSamplingChallenge.fixed_target_lower_bound"
+      module: "QuartetSampling.Solution"
+      status: in-progress
+    - source: "Corollary 1, avoidance budget"
+      lean: "QuartetSamplingChallenge.necessary_quartet_budget"
+      module: "QuartetSampling.Solution"
+      status: in-progress
+    - source: "Corollary 1, two logarithmic bounds"
+      lean: "QuartetSamplingChallenge.necessary_logarithmic_budget"
+      module: "QuartetSampling.Solution"
+      status: in-progress
+acknowledgements: "Lean 4 and Mathlib."

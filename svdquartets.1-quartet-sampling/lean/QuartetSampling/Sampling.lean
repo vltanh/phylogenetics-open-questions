@@ -43,8 +43,14 @@ theorem missing_union {Q : Type*} [DecidableEq Q] {m : ℕ}
   classical
   have h : (∀ t, s t ∉ U ∪ V) ↔ (∀ t, s t ∉ U) ∧ (∀ t, s t ∉ V) := by
     simp only [Finset.mem_union, not_or, forall_and]
-  by_cases hu : ∀ t, s t ∉ U <;> by_cases hv : ∀ t, s t ∉ V <;>
-    simp [missing,h,hu,hv]
+  by_cases hu : ∀ t, s t ∉ U
+  · by_cases hv : ∀ t, s t ∉ V
+    · have huv := h.mpr ⟨hu,hv⟩
+      simp only [missing,if_pos hu,if_pos hv,if_pos huv,mul_one]
+    · have huv : ¬∀ t, s t ∉ U ∪ V := fun hh => hv (h.mp hh).2
+      simp only [missing,if_pos hu,if_neg hv,if_neg huv,mul_zero]
+  · have huv : ¬∀ t, s t ∉ U ∪ V := fun hh => hu (h.mp hh).1
+    simp only [missing,if_neg hu,if_neg huv,zero_mul]
 
 /-- Exact avoidance probability, derived by summing all independent ordered samples. -/
 theorem mean_missing {Q : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q]
@@ -67,7 +73,7 @@ theorem mean_missing {Q : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q]
     linarith
   have hprod : ∀ s : Fin m → Q, missing W s = ∏ t, f (s t) := by
     intro s
-    exact (Fintype.prod_boole (p := fun t : Fin m => s t ∉ W)).symm
+    exact (Fintype.prod_boole (M₀ := ℝ) (p := fun t : Fin m => s t ∉ W)).symm
   calc
     expect (sampleWeight (Q := Q) m) (missing W) =
         (1 / (Fintype.card Q : ℝ)) ^ m * ∑ s : Fin m → Q, missing W s := by

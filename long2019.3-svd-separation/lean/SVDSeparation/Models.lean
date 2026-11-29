@@ -72,7 +72,7 @@ lemma jcStar_mass (b : ℝ) : mass (jcStar b) = 1 := by
   unfold mass jcStar
   rw [Finset.sum_comm]
   simp only [Fintype.sum_prod_type]
-  simp_rw [← Finset.mul_sum, jc_sum]
+  simp_rw [← Finset.mul_sum, jc_sum, mul_one]
   norm_num [Fin.sum_univ_succ]
 
 lemma jcStar_pair (b : ℝ) (i j : State) :
@@ -86,7 +86,7 @@ lemma jcStar_pair (b : ℝ) (i j : State) :
       exact Finset.sum_comm
     _ = ∑ r : State, ∑ k : State, ∑ l : State,
         (1/4:ℝ) * jc b r i * jc b r j * jc b r k * jc b r l := Finset.sum_comm
-    _ = _ := by simp_rw [← Finset.mul_sum, jc_sum]; simp
+    _ = _ := by simp_rw [← Finset.mul_sum, jc_sum, mul_one]
 
 theorem jcStar_pairGram (b : ℝ) : PairGram (jcStar b) := by
   refine ⟨4, fun _ => 1/4, fun r i => jc b r i, by intro r; norm_num, ?_⟩
