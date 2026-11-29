@@ -1,0 +1,389 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\D}{\mathcal D}
+\newcommand{\cc}{\mathcal C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\title{An exact information boundary for clade-summary STAR}
+\author{Research draft for the Formal Phylogenetics catalogue}
+\date{Research draft, 29 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The ordinary STAR distance can be calculated from marginal gene-clade
+probabilities. We characterize exactly which generalized STAR node numberings
+retain this property. For rooted binary gene trees on a fixed set of $n$ taxa,
+the expected distance is determined by all marginal clade probabilities for
+every finite gene-tree law if and only if the node numbers are affine in depth.
+Necessity is witnessed by two samples of only three trees: their clade
+frequencies agree, while their distance difference is a second difference of
+the numbering. Grafting this construction realizes every possible depth.
+For $n\ge4$, we give an exact augmentation by $n-3$ mean excess-depth statistics per pair;
+each coordinate is indispensable, and $n-3$ is the least possible number of
+auxiliary scalar features permitting linear recovery. The numbering $(4,3,1)$
+produces different UPGMA topologies on our equal-clade samples. A rational
+implementation constructs the summaries and trees. The accompanying Lean
+proof drafts follow literal binary-tree and MRCA definitions and have been
+reviewed at source level, without compilation.
+\end{abstract}
+
+\section{Question and scope}
+
+Allman, Degnan and Rhodes proved consistency of generalized STAR under the
+multispecies coalescent (MSC), and expressed ordinary STAR distances in terms
+of marginal clade probabilities \cite{adr}. Their Section 5 proposes using
+that expression to build a concordance tree from estimated clade probabilities,
+including summaries produced by BUCKy. This is catalogue question
+\code{allman2013.3}. Their finite-sample questions also motivate changing the
+node numbering. Degnan subsequently studied efficiency using exact moments
+and normal approximations for small species trees \cite{degnan}.
+
+The missing structural issue is whether the same clade-only interface can
+support those changes of numbering. We settle that issue for unrestricted
+finite gene-tree laws and empirical samples, and provide the extra information
+needed when it cannot. The original ordinary-STAR formula and its MSC
+consistency are prior results. The classification, all-depth six-tree
+obstruction, sharp linear augmentation, and equal-clade topology example are
+the results developed here.
+
+Our negative statement concerns loss of information when gene-tree samples or
+posterior laws are compressed to marginal clade probabilities. It is not a
+claim that two MSC species trees have identical clade probabilities. Restricting
+the input law to an MSC model may impose additional relations. Nor do we
+identify a uniformly most accurate numbering or solve the finite-sample
+efficiency questions \code{allman2013.1} and \code{allman2013.5}.
+
+\section{The literal tree statistic}
+
+Let $X=\{0,\ldots,n-1\}$, with $n\ge2$. A gene tree $T$ is rooted and binary,
+and each element of $X$ labels exactly one leaf. Write $d_T(i,j)$ for the
+number of edges from the root to the most recent common ancestor of distinct
+leaves $i,j$. Thus $0\le d_T(i,j)\le n-2$. Child order is immaterial.
+
+For a numbering $a=(a_0,\ldots,a_{n-2})$, generalized STAR assigns the
+off-diagonal distance $2a_{d_T(i,j)}$. The usual admissible numberings are
+nonnegative and nonincreasing, with a strict decrease; our algebraic results
+hold for arbitrary real numbers. For a finite law $\mu$, set
+\[
+ D_a^\mu(i,j)=2\E_\mu a_{d_T(i,j)},\qquad
+ p_\mu(C)=\Prb_\mu(C\text{ is a clade of }T).
+\]
+Every vertex defines its actual descendant leaf set. We include singleton
+and full-set clades; their probabilities are one. Define
+\[
+ S_\mu(i,j)=\sum_{C\subseteq X:\ i,j\in C}p_\mu(C),\qquad
+ z_\mu(i,j)=S_\mu(i,j)-1.
+\]
+Equivalently, $z_\mu(i,j)$ sums only proper non-singleton clades containing
+the pair. Including the full set adds exactly one.
+
+\begin{lemma}[Tree-to-clade bridge]\label{lem:bridge}
+For a valid binary tree and distinct present leaves,
+\[
+ \#\{C\in\cc(T):i,j\in C\}=d_T(i,j)+1,
+ \qquad d_T(i,j)+2\le n.
+\]
+Consequently $\E_\mu d_T(i,j)=z_\mu(i,j)$ for every finite law on these trees.
+If $a_k=A+Bk$ on $0\le k\le n-2$, then
+\begin{equation}\label{eq:affine}
+ D_a^\mu(i,j)=2\{A+Bz_\mu(i,j)\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The vertices whose descendant sets contain both leaves are exactly the MRCA
+and its ancestors, including the root. The tree is valid, so different
+vertices have different descendant sets: descendant sets in different child
+subtrees are disjoint, and a parent set strictly contains either child set.
+Thus counting vertices is counting actual clades, not clade multiplicities.
+For the depth bound, each edge above the MRCA has a nonempty side subtree;
+these supply distinct leaves, in addition to $i$ and $j$. Taking expectations
+and interchanging finite sums proves the remaining identities.
+\end{proof}
+
+For ordinary STAR, $a_k=n-k$, equation~\eqref{eq:affine} is the previously
+published clade formula \cite[Equation (5)]{adr}. We explicitly formalize its
+tree interpretation because it is also needed for the necessity argument.
+
+\section{A six-tree obstruction at every depth}
+
+Start with four disjoint nonempty blocks $A,B,C,D$, each equipped with a fixed
+rooted binary subtree. Parentheses below denote literal binary joins of those
+subtrees. Consider the uniform laws on these two lists:
+\begin{center}
+\begin{tabular}{c@{\qquad}c@{\qquad}c}
+\toprule
+& Positive sample & Negative sample\\
+\midrule
+1 & $(((A,B),C),D)$ & $(((A,C),B),D)$\\
+2 & $((A,C),(B,D))$ & $(A,((B,D),C))$\\
+3 & $(A,((C,D),B))$ & $((A,B),(C,D))$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both samples contain each block subtree three times and the full root clade
+three times. Their remaining clades, with multiplicity, are the identical list
+\[
+ AB,\ ABC,\ AC,\ BD,\ CD,\ BCD.
+\]
+Here, for example, $AB$ means the union of blocks $A$ and $B$.
+
+Take $A=\{0\}$, $B=\{1\}$, $C=\{2\}$. For $r\ge0$, let $D$ be a fixed
+caterpillar on $\{3,\ldots,r+3\}$. Attach $d$ singleton leaves with labels
+$r+4,\ldots,r+d+3$, one above another, above each of the six roots. This gives
+six valid complete trees on $n=d+r+4$ taxa. Denote their uniform three-tree
+laws by $\mu_{d,r}^{+}$ and $\mu_{d,r}^{-}$.
+
+\begin{theorem}[Exact witness]\label{thm:witness}
+For every $d,r\ge0$, the laws $\mu_{d,r}^{+}$ and $\mu_{d,r}^{-}$ have identical
+marginal clade probabilities for every subset. Their MRCA depths for $0,1$,
+in the displayed order, are respectively
+\[
+ (d+2,d,d)\quad\text{and}\quad(d+1,d,d+1).
+\]
+Writing $\Delta^2a_d=a_d-2a_{d+1}+a_{d+2}$, their distance difference is
+\begin{equation}\label{eq:witness}
+ D_a^{\mu_{d,r}^{+}}(0,1)-D_a^{\mu_{d,r}^{-}}(0,1)
+       =\frac23\Delta^2a_d.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The displayed clade cancellation proves equality inside the four-block
+gadget, including every internal clade of $D$. Each attached singleton and
+each new ancestor clade is identical in all six trees, so cancellation persists
+after grafting. The focal depths inside the gadget are $(2,0,0)$ and
+$(1,0,1)$; every attachment increases all depths by one. Averaging the actual
+numbered distances gives~\eqref{eq:witness}.
+\end{proof}
+
+Say that $a$ is \emph{clade determined} if equal clade-probability vectors imply
+equal $D_a$ matrices for every pair of finite laws on complete valid trees.
+The recovery rule itself may be nonlinear.
+
+\begin{theorem}[Classification]\label{thm:classification}
+A numbering is clade determined if and only if there are real $A,B$ such that
+$a_k=A+Bk$ for every reachable depth $0\le k\le n-2$. For $n\ge4$, failure is
+already witnessed by two three-locus samples. For $n\le3$, the affine condition
+is automatic on the reachable depths.
+\end{theorem}
+
+\begin{proof}
+Sufficiency is equation~\eqref{eq:affine}. If the numbering is clade determined,
+apply Theorem~\ref{thm:witness} with $r=n-d-4$ for each $0\le d\le n-4$.
+It follows that every $\Delta^2a_d$ vanishes. Induction now gives
+$a_k=a_0+k(a_1-a_0)$. Conversely, any nonzero second difference supplies the
+claimed three-locus counterexample. This also rules out a nonlinear function
+of the marginal vector recovering that distance on all inputs.
+\end{proof}
+
+\section{The information that must be retained}
+
+Throughout this section assume $n\ge4$.
+For $0\le r\le n-4$, define the mean excess-depth statistic
+\[
+ H_r^\mu(i,j)=\E_\mu(d_T(i,j)-r-1)_+,
+ \qquad x_+=\max\{x,0\}.
+\]
+These are joint-clade statistics in the concrete sense that depth is the
+number of proper shared clades. They can be computed without storing a joint
+distribution over all clade subsets. They are not determined by marginal
+clade probabilities.
+
+\begin{theorem}[Exact augmentation and coordinate necessity]\label{thm:augmentation}
+For every numbering and every finite complete gene-tree law,
+\begin{equation}\label{eq:augmented}
+ D_a^\mu(i,j)=2\left\{a_0+(a_1-a_0)z_\mu(i,j)
+          +\sum_{r=0}^{n-4}\Delta^2a_r H_r^\mu(i,j)\right\}.
+\end{equation}
+For the witnesses of Theorem~\ref{thm:witness},
+\begin{equation}\label{eq:diagonal}
+ H_r^{\mu_{d,s}^{+}}(0,1)-H_r^{\mu_{d,s}^{-}}(0,1)
+       =\frac13\mathbf1_{\{r=d\}}.
+\end{equation}
+Thus each of the $n-3$ extra coordinates is indispensable even when all other
+coordinates and every marginal clade probability are available.
+\end{theorem}
+
+\begin{proof}
+For integers $0\le k\le n-2$, the discrete linear-spline identity is
+\[
+ a_k=a_0+(a_1-a_0)k+
+              \sum_{r=0}^{n-4}\Delta^2a_r(k-r-1)_+.
+\]
+Both sides agree at $k=0,1$. Their second differences agree, since the second
+difference of $k\mapsto(k-r-1)_+$ at $d$ is $\mathbf1_{\{d=r\}}$.
+Induction proves the identity, and expectation gives~\eqref{eq:augmented}.
+The same second-difference calculation applied to the exact witness depths
+gives~\eqref{eq:diagonal}. Taking $s=n-d-4$ establishes indispensability.
+\end{proof}
+
+The coordinate statement can be strengthened to a count bound for linear
+compression. An auxiliary scalar feature is $\E_\mu F_j(T)$ for an arbitrary
+fixed real-valued function of a gene tree. An affine-linear reconstruction of
+the hinge vector may use a constant, all marginal clade probabilities, and
+these auxiliary feature expectations; the coefficients may depend on the
+target coordinate.
+
+\begin{theorem}[Minimum size for linear reconstruction]\label{thm:minimal}
+If $m$ auxiliary scalar features allow affine-linear reconstruction of every
+$H_r^\mu(0,1)$ for all finite laws, then $m\ge n-3$. Equality is attained by
+the $n-3$ hinge features. In particular these features permit linear
+reconstruction of every generalized STAR distance for that pair.
+\end{theorem}
+
+\begin{proof}
+Write $A_{rj}$ for the coefficients of the auxiliary expectations in the
+reconstruction of $H_r$. For each witness direction $d$, let
+\[
+ v_d=\bigl(\E_{\mu_{d,n-d-4}^{+}}F_j-
+                 \E_{\mu_{d,n-d-4}^{-}}F_j\bigr)_{j=1}^{m}\in\R^m.
+\]
+The constant and marginal-clade terms cancel. Equation~\eqref{eq:diagonal}
+therefore gives $\sum_j A_{rj}(v_d)_j=\mathbf1_{\{r=d\}}/3$.
+If $\sum_dc_dv_d=0$, applying the $r$th row yields $c_r/3=0$.
+The $n-3$ vectors $v_d$ are linearly independent in $\R^m$, proving the lower
+bound. Choosing the hinge features themselves attains it; equation
+\eqref{eq:augmented} recovers every numbering.
+\end{proof}
+
+This is explicitly a bound for scalar feature expectations with linear
+reconstruction. It does not forbid arbitrary nonlinear encodings of an
+entire dataset into one real number. The count is per fixed taxon pair;
+we make no claim that concatenating the coordinates over all pairs is globally
+minimal when cross-pair sharing is allowed.
+
+\section{Clade compression can change the inferred topology}
+
+The obstruction affects an actual tree-building step, not only numerical
+branch lengths. Use $n=4$, $d=r=0$, and the admissible numbering $(4,3,1)$,
+which is one of the alternatives discussed in the source paper \cite{adr}.
+
+\begin{corollary}[Different UPGMA trees]\label{cor:upgma}
+The two equal-clade three-tree laws have distance vectors
+\[
+\begin{array}{c|rrrrrr}
+ &01&02&03&12&13&23\\\hline
+ D^+&6&20/3&8&20/3&20/3&6\\
+ D^-&20/3&6&8&20/3&6&20/3
+\end{array}
+\]
+UPGMA returns $((0,1),(2,3))$ from the positive sample and
+$((0,2),(1,3))$ from the negative sample, independently of its choice among
+tied minima.
+\end{corollary}
+
+\begin{proof}
+Compute the six entries directly from the three literal trees on each side.
+In either matrix the two disjoint stated pairs have distance $6$, and every
+cross pair has distance at least $20/3>6$. After either minimal pair is merged,
+its average-linkage distance to either remaining singleton is still greater
+than $6$. The other minimal pair is therefore merged next. This checks both
+nontrivial merges, including both possible first-step ties.
+\end{proof}
+
+\section{Implementation and verification boundary}
+
+The accompanying \code{clade\_star.py} reads complete binary Newick gene trees,
+or a sparse JSON table of proper non-singleton clade probabilities. Its
+\code{infer} command computes ordinary STAR from those marginals and applies
+UPGMA. It accepts any affine numbering through the same interface. For a
+non-affine numbering it requires the hinge profile, and gives an explicit
+obstruction message when that information is absent. The \code{witness}
+command exports the two three-tree samples at any permissible depth.
+
+The \code{summarize --hinges} command accumulates an MRCA-depth histogram for
+every pair. For one binary tree, traversing its vertices assigns each pair
+once, at its MRCA, in $O(n^2)$ operations. Across $L$ trees this takes
+$O(Ln^2)$ operations. Suffix sums convert all pair histograms to hinges in
+$O(n^3)$ operations. Thus constructing the dense augmentation takes
+$O(Ln^2+n^3)$ arithmetic operations, with $O(n^3)$ numeric profile storage
+plus the sparse clade table. These are operation counts, not bit-complexity
+bounds for exact rational arithmetic. From $K$ supplied clades, affine
+reconstruction takes $O(n^2+\sum_C|C|^2)$ operations; the supplied UPGMA
+implementation adds $O(n^3)$. Nonnegative locus weights with positive total
+are normalized exactly. Probabilities supplied independently are treated as
+estimates; the tool does not certify their joint realizability.
+
+These implementation and operation-count observations are separate from the
+Lean claims. The mathematical input is a finite distribution on actual valid
+binary trees. The following table records the proof correspondence; namespace
+prefixes are omitted.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\textwidth}
+                >{\raggedright\arraybackslash}p{0.65\textwidth}}
+\toprule
+Paper statement & Lean declarations\\
+\midrule
+Lemma~\ref{lem:bridge} & \code{mrca\_depth\_clades}, \code{mrca\_depth\_bound},
+  \code{expected\_depth}, \code{affine\_distance\_formula}\\
+Theorem~\ref{thm:witness} & \code{positive\_complete}, \code{negative\_complete},
+  \code{witness\_same\_clades}, \code{witness\_star\_gap}\\
+Theorem~\ref{thm:classification} & \code{clade\_characterization},
+  \code{nonlinear\_witness}\\
+Theorem~\ref{thm:augmentation} & \code{hinge\_expansion},
+  \code{augmented\_distance\_formula}, \code{witness\_hinge\_gap},
+  \code{hinge\_coordinate\_indispensable}\\
+Theorem~\ref{thm:minimal} & \code{linear\_augmentation\_lower\_bound},
+  \code{hinge\_family\_reconstructs}\\
+Corollary~\ref{cor:upgma} & \code{positive\_example\_distances},
+  \code{negative\_example\_distances},
+  \code{different\_upgma\_certificates}, \code{certificate\_second\_merge}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Independent exact checks cover all $11{,}464$ rooted binary labelled trees on
+two through seven taxa for the literal clade/depth bridge; every numbering
+basis vector on the $1{,}069$ trees through six taxa; all $253$ witness
+embeddings through $25$ taxa; and $40$ rationally weighted laws. Exact rational
+matrix ranks on four, five and six taxa give respectively $1,2,3$ missing
+directions beyond the clade summary. The topology example and rejection of
+insufficient clade-only inputs are also checked.
+
+The proof sources and paper have been reviewed for mathematical and
+source-level alignment. Lean, Lake, the kernel axiom audit, and the Palomar
+Comparator have not been run. Consequently this is an uncompiled Lean draft,
+not a report of kernel verification. The solution library has no admitted
+proofs or custom axioms; the independent Challenge has intentional theorem
+holes. The Palomar package records the precise targets and verification status.
+
+\paragraph{Remaining questions.}
+The classification permits every finite law, so the corresponding restriction
+to MSC laws remains separate. Missing taxa, gene-tree error, inference of the
+best numbering from limited data, and comparison of topology error rates are
+not settled here. Retaining the augmentation makes later changes of numbering
+possible without returning to the original trees; determining which changes
+improve biological inference still needs statistical analysis.
+
+\paragraph{Disclosure.}
+The mathematical draft, code, and checks were developed with GPT-6 Astra Pro
+through OpenAI Codex, including an independent agent source review. No author
+of the cited papers has been contacted or has endorsed these claims.
+
+\begin{thebibliography}{9}
+\bibitem{adr}
+E.~S. Allman, J.~H. Degnan and J.~A. Rhodes.
+Species tree inference by the STAR method and its generalizations.
+\emph{Journal of Computational Biology} \textbf{20} (2013), 50--61.
+\href{https://doi.org/10.1089/cmb.2012.0101}{doi:10.1089/cmb.2012.0101}.
+
+\bibitem{degnan}
+J.~H. Degnan.
+Evaluating variations on the STAR algorithm for relative efficiency and sample
+sizes needed to reconstruct species trees.
+\emph{Pacific Symposium on Biocomputing} \textbf{18} (2013), 262--272.
+\url{https://psb.stanford.edu/psb-online/proceedings/psb13/degnan.pdf}.
+\end{thebibliography}
+
+\end{document}
