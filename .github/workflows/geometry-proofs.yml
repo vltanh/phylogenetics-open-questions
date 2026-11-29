@@ -33,15 +33,18 @@ jobs:
       LEAN_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
-      - name: Build the library and independent Palomar targets
+      - name: Prepare the pinned toolchain and cached dependencies
         uses: leanprover/lean-action@v1
         with:
           lake-package-directory: ${{ matrix.project }}/lean
           auto-config: false
-          build: true
+          build: false
           test: false
           lint: false
           use-mathlib-cache: auto
+      - name: Build the library and independent Palomar targets
+        working-directory: ${{ matrix.project }}/lean
+        run: lake build
       - name: Audit theorem dependencies
         working-directory: ${{ matrix.project }}/lean
         run: lake env lean scripts/Audit.lean

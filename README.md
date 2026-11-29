@@ -12,6 +12,8 @@ Each directory is named after the question it was written for, then its topic. [
 
 Each draft's README links its manuscript, Lean sources and reproduction commands. The paper identifies the parts of the result proved in Lean, the arguments supplied in the text and any independent computational evidence. Where the literature answered a question before the draft, the paper credits the published answer and describes the extension examined here.
 
+The [geometry research record](geometry-priorities.md) explains the selection of four parallel geometry problems, the results developed, the formal boundaries, and the candidates deferred after screening.
+
 The [draft list](drafts.tsv) gives each draft's directory and title, the question it was written for, the questions it settles and those it advances, and its review. A draft is Verified when it answers its question in the scope recorded in the last column, and Partial when a case, range, bound or model is established and part of the question remains open. The list also names the Lean modules and representative declarations of each draft.
 
 ## License

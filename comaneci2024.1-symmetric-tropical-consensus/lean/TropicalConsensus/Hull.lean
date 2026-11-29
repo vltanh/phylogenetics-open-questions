@@ -73,7 +73,7 @@ lemma hullProject_shift (v : σ → ι → ℝ) (x : ι → ℝ) (c : ℝ) :
     linarith
   · apply le_hullProject v ((hullProject_mem v x).shift c)
     intro i
-    exact add_le_add_right (hullProject_le v x i) c
+    exact add_le_add (hullProject_le v x i) le_rfl
 
 lemma hullProject_nonexpansive (v : σ → ι → ℝ) (x y : ι → ℝ) :
     tropicalDist (hullProject v x) (hullProject v y) ≤ tropicalDist x y := by
@@ -228,13 +228,14 @@ lemma InHull.preserves_lt {v : σ → ι → ℝ} {x : ι → ℝ} (hx : InHull 
   obtain ⟨a, ha⟩ := hx
   obtain ⟨s, hs⟩ := peak_attained (fun t => v t i + a t)
   rw [ha i, ha j, ← hs]
-  exact (add_lt_add_right (h s) (a s)).trans_le (le_peak (fun t => v t j + a t) s)
+  have hslt : v s i + a s < v s j + a s := by linarith [h s]
+  exact hslt.trans_le (le_peak (fun t => v t j + a t) s)
 
 lemma InHull.preserves_le {v : σ → ι → ℝ} {x : ι → ℝ} (hx : InHull v x)
     {i j : ι} (h : ∀ s, v s i ≤ v s j) : x i ≤ x j := by
   obtain ⟨a, ha⟩ := hx
   rw [ha i, ha j]
-  exact peak_mono (fun s => add_le_add_right (h s) (a s))
+  exact peak_mono (fun s => add_le_add (h s) le_rfl)
 
 theorem hullConsensus_pareto (v : σ → ι → ℝ) {i j : ι}
     (h : ∀ s, v s i < v s j) : hullConsensus v i < hullConsensus v j :=

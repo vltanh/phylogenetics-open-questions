@@ -20,7 +20,7 @@ lemma exists_greatest_below (U : MaxPlusSet ι) (x : ι → ℝ) :
   have hK : IsCompact K := isCompact_Icc.inter_right U.closed
   have hKne : K.Nonempty := ⟨a, ⟨⟨le_rfl, hax⟩, haU⟩⟩
   have hcont : Continuous (fun y : ι → ℝ => ∑ i, y i) :=
-    continuous_finset_sum _ (fun i _ => continuous_apply i)
+    continuous_finsetSum _ (fun i _ => continuous_apply i)
   obtain ⟨g, hg, hmax⟩ := hK.exists_isMaxOn hKne hcont.continuousOn
   refine ⟨g, ⟨hg.2, hg.1.2⟩, ?_⟩
   intro y hy
@@ -72,7 +72,7 @@ lemma project_shift (U : MaxPlusSet ι) (x : ι → ℝ) (c : ℝ) :
     linarith
   · apply le_project U (U.shift_mem (project_mem U x) c)
     intro i
-    exact add_le_add_right (project_le U x i) c
+    exact add_le_add (project_le U x i) le_rfl
 
 lemma project_nonexpansive (U : MaxPlusSet ι) (x y : ι → ℝ) :
     tropicalDist (project U x) (project U y) ≤ tropicalDist x y := by

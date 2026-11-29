@@ -2,6 +2,10 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all Tuffley.Defs
+import all Tuffley.Closure
+import all Tuffley.Main
+import all Tuffley.Solution
 -- One `import all` line per module of the libraries, so that proofs are visible to the dependency
 -- traversal (the module system hides them from a plain `import`): every module of `PaperName/`
 -- (`Basic/`, `External/` and the paper's library) and the paper's Solution in `palomar/`, but no
@@ -42,11 +46,6 @@ Keep one `import all` line per module of the libraries, each on its own line: a 
 missing is still imported through the others, but without its proofs, and the audit then misses the
 axioms and the routes inside them. The CI template checks the list.
 -/
-
-import all Tuffley.Defs
-import all Tuffley.Closure
-import all Tuffley.Main
-import all Tuffley.Solution
 
 open Lean Elab Command
 

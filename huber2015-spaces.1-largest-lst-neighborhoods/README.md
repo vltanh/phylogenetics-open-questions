@@ -104,7 +104,11 @@ The [submission directory](lean/palomar/LSTMax/) contains:
 `scripts/sync_challenge.py --check` checks literal equality of copied definitions
 and theorem statements against the proved library. The challenge's intentional
 holes are excluded from the proof audit. This is a locally checked submission
-package; no Palomar upload or remote comparator execution is claimed.
+package; no Palomar upload or successful comparator execution is claimed.
+The local comparator attempt was blocked by the container's bubblewrap sandbox
+(`NETLINK_ROUTE socket: Operation not permitted`). Independent CI passed the
+build, strict axiom audit and literal statement-alignment check; see
+[`checks/verification.txt`](checks/verification.txt).
 
 ## Status and remaining work
 

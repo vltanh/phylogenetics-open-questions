@@ -19,7 +19,7 @@ lemma InHull.ultrametric {v : σ → PairCoord α → ℝ} {x : PairCoord α →
     rw [ha _]
     apply peak_le
     intro s
-    have hs := add_le_add_right ((hv s).2 b c d hbc hbd hcd) (a s)
+    have hs := add_le_add ((hv s).2 b c d hbc hbd hcd) (le_refl (a s))
     have hb := le_peak (fun t => v t (pairCoord b d hbd) + a t) s
     have hc := le_peak (fun t => v t (pairCoord c d hcd) + a t) s
     rw [← ha _] at hb hc

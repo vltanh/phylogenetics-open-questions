@@ -26,7 +26,7 @@ lemma peak_attained (x : ι → ℝ) : ∃ i, x i = peak x := by
 
 lemma peak_shift (x : ι → ℝ) (c : ℝ) : peak (shift x c) = peak x + c := by
   apply le_antisymm
-  · exact peak_le (fun i => add_le_add_right (le_peak x i) c)
+  · exact peak_le (fun i => add_le_add (le_peak x i) le_rfl)
   · obtain ⟨i, hi⟩ := peak_attained x
     simpa [shift, hi] using le_peak (shift x c) i
 
@@ -44,7 +44,7 @@ lemma peak_submodular (x y : ι → ℝ) :
   calc
     max (peak x) (peak y) + peak (x ⊓ y) ≤
         max (peak x) (peak y) + min (peak x) (peak y) :=
-      add_le_add_left (peak_inf_le x y) _
+      add_le_add le_rfl (peak_inf_le x y)
     _ = peak x + peak y := max_add_min _ _
 
 lemma tropicalDist_nonneg (x y : ι → ℝ) : 0 ≤ tropicalDist x y := by
@@ -106,10 +106,10 @@ lemma tropicalDist_submodular (x y v : ι → ℝ) :
     funext i; simp [min_sub_sub_right]
   have e₃ : (fun i => v i - (x ⊔ y) i) =
       (fun i => v i - x i) ⊓ (fun i => v i - y i) := by
-    funext i; simp [sub_max]
+    funext i; exact (min_sub_sub_left (v i) (x i) (y i)).symm
   have e₄ : (fun i => v i - (x ⊓ y) i) =
       (fun i => v i - x i) ⊔ (fun i => v i - y i) := by
-    funext i; simp [sub_min]
+    funext i; exact (max_sub_sub_left (v i) (x i) (y i)).symm
   simp only [tropicalDist, e₁, e₂, e₃, e₄]
   linarith
 
@@ -126,7 +126,7 @@ lemma continuous_tropicalDist (v : ι → ℝ) :
 variable {σ : Type*} [Fintype σ]
 
 lemma continuous_loss (v : σ → ι → ℝ) : Continuous (loss v) :=
-  continuous_finset_sum _ (fun s _ => continuous_tropicalDist (v s))
+  continuous_finsetSum _ (fun s _ => continuous_tropicalDist (v s))
 
 lemma loss_nonneg (v : σ → ι → ℝ) (x : ι → ℝ) : 0 ≤ loss v x :=
   Finset.sum_nonneg (fun _ _ => tropicalDist_nonneg _ _)
