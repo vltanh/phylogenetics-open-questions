@@ -1,0 +1,59 @@
+name: Metric-space proofs
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/metric-space.yml'
+      - 'huber2015-spaces.1-largest-lst-neighborhoods/**'
+      - 'lin2018.1-essential-ultrametric-medians/**'
+      - 'nye2017.2-signed-star-means/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: metric-space-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - directory: huber2015-spaces.1-largest-lst-neighborhoods
+            target: LSTExtremum
+          - directory: lin2018.1-essential-ultrametric-medians
+            target: EssentialMedian
+          - directory: nye2017.2-signed-star-means
+            target: SignedStar
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: ${{ matrix.directory }}/lean
+          use-mathlib-cache: 'true'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+      - name: Build the mathematical library
+        working-directory: ${{ matrix.directory }}/lean
+        run: lake build ${{ matrix.target }}
+      - name: Check the statements and axioms
+        working-directory: ${{ matrix.directory }}/lean
+        run: |
+          if test -f scripts/Audit.lean; then lake env lean scripts/Audit.lean; fi
+          if test -f scripts/sync_challenge_defs.py; then python3 scripts/sync_challenge_defs.py --check; fi
+          for config in palomar/*/comparator.json; do
+            test -f "$config" || continue
+            lake comparator --config="$config"
+          done
+      - name: Run independent finite checks
+        working-directory: ${{ matrix.directory }}
+        run: |
+          if test -f checks/verify.py; then python3 checks/verify.py; fi
