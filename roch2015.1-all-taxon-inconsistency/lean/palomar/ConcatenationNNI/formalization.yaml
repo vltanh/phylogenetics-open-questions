@@ -1,0 +1,312 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: v0.4
+project:
+  name: A sharp local parsimony gap at every taxon count and its consequence for concatenated likelihood
+  description: An exact NNI expected-Fitch-score factorization for arbitrary binary subtrees, bias amplification,
+    a sharp size-independent first-order gap of at least 1/60, explicit witnesses for every n >= 6,
+    and a numerical likelihood-transfer theorem. The accompanying mathematical application uses published
+    Roch–Steel MSC estimates; that stochastic application is outside the Lean formalization.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 60J28
+  - 92D15
+sources:
+- title: A sharp local parsimony gap at every taxon count and its consequence for concatenated likelihood
+  authors:
+  - The-Anh Vu-Le
+  id: docs/paper.pdf
+  type: original-proof
+  location: Numbered deterministic results in Sections 2–5
+  relationship: formalizes
+  note: The manuscript in this directory. Every numbered result is mapped to matching Lean declarations;
+    Section 6 is explicitly a mathematical application of external stochastic inputs.
+  author_endorsement: n/a
+- title: Likelihood-based tree reconstruction on a concatenation of aligned sequence data sets can be
+    statistically inconsistent
+  authors:
+  - Sébastien Roch
+  - Mike Steel
+  id: doi:10.1016/j.tpb.2014.12.005
+  type: article
+  location: Proposition 1; Claims 1–6; Section 5
+  relationship: background
+  note: States the all-taxon extension conjecture and supplies the Ewens and arbitrary-taxon stochastic/likelihood
+    inputs used in the paper. Those inputs are not project axioms and are not formalized here.
+  author_endorsement: not-contacted
+- title: Inconsistency of parsimony under the multispecies coalescent
+  authors:
+  - D. A. Rickert
+  - W.-T. (L.) Fan
+  - M. W. Hahn
+  id: doi:10.1016/j.tpb.2025.09.004
+  type: article
+  location: Inspected arXiv:2407.02634v3, Section 4.3 and discussion
+  relationship: background
+  note: Recent related parsimony work. The inspected text did not establish the arbitrary-subtree factorization
+    or sharp uniform coefficient claimed here; priority remains subject to expert review.
+  author_endorsement: not-contacted
+- title: 'Toward Defining the Course of Evolution: Minimum Change for a Specific Tree Topology'
+  authors:
+  - Walter M. Fitch
+  id: doi:10.1093/sysbio/20.4.406
+  type: article
+  relationship: background
+  note: Minimum-parsimony interpretation of Fitch unions is a classical input outside this formal development.
+  author_endorsement: not-contacted
+- title: The sampling theory of selectively neutral alleles
+  authors:
+  - W. J. Ewens
+  id: doi:10.1016/0040-5809(72)90035-4
+  type: article
+  relationship: background
+  note: The exact first-order partition coefficient is used through the explicit specialization in Roch–Steel
+    Proposition 1.
+  author_endorsement: not-contacted
+related_formalizations: []
+automation:
+  methods:
+  - method: agent
+    framework: OpenAI Codex
+    tool_setup: Parallel problem agents and a coordinating agent; primary-source research; mathematical
+      derivation; Lean source review without compilation; exact-rational Python checks; PDF rendering
+      and visual review; static definition/signature audits.
+    prompting_notes: Solve long-standing theoretical concatenation problems, strengthen results in the
+      original authors’ direction, and prepare one paper/Lean/Palomar directory per question. No Lean
+      compilation was requested.
+  notes: AI agents wrote and cross-reviewed the work under the maintainer’s direction. No person has
+    reviewed it line by line. Costs and exact model identifiers were not recorded.
+status:
+  scope: Source-reviewed, uncompiled Lean draft of all numbered deterministic paper results. Tree enumeration,
+    local Fitch identity, sharp integral bound, all-taxon certificate, and explicit-hypothesis scalar
+    transfer are included. Classical Fitch optimality, the Ewens/MSC interpretation, and stochastic
+    concentration and likelihood estimates are external mathematical inputs; the all-taxon MSC application
+    is not an end-to-end Lean theorem.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+  - declaration: ConcatenationNNI.nni_enumeration_identity
+    file: ConcatenationNNI/Fitch.lean
+    sorry_count: 0
+    comparator_config: palomar/ConcatenationNNI/comparator.json
+  - declaration: ConcatenationNNI.bernoulli_gap_positive
+    file: ConcatenationNNI/Bias.lean
+    sorry_count: 0
+    comparator_config: palomar/ConcatenationNNI/comparator.json
+  - declaration: ConcatenationNNI.firstOrderGap_pos_iff
+    file: ConcatenationNNI/Bias.lean
+    sorry_count: 0
+    comparator_config: palomar/ConcatenationNNI/comparator.json
+  - declaration: ConcatenationNNI.firstOrderGap_ge_one_sixtieth
+    file: ConcatenationNNI/Quantitative.lean
+    sorry_count: 0
+    comparator_config: palomar/ConcatenationNNI/comparator.json
+  - declaration: ConcatenationNNI.all_taxon_uniform_certificate
+    file: ConcatenationNNI/Main.lean
+    sorry_count: 0
+    comparator_config: palomar/ConcatenationNNI/comparator.json
+  - declaration: ConcatenationNNI.likelihood_gap_lower_bound
+    file: ConcatenationNNI/Transfer.lean
+    sorry_count: 0
+    comparator_config: palomar/ConcatenationNNI/comparator.json
+  - declaration: ConcatenationNNI.strict_likelihood_from_bounds
+    file: ConcatenationNNI/Transfer.lean
+    sorry_count: 0
+    comparator_config: palomar/ConcatenationNNI/comparator.json
+  verification:
+    lean_compiled: false
+    kernel_axiom_audit: false
+    comparator: false
+    nanoda: false
+    static_source_audit: true
+    exact_arithmetic_checks: true
+    paper_pdf_visual_review: All 7 pages reviewed by coordinating agent; no clipping, overfull boxes,
+      or unresolved references.
+fidelity:
+  divergences: The deterministic numbered paper statements and Lean targets agree. The manuscript’s
+    separate full MSC consequence invokes published inputs outside the formal scope, identified explicitly
+    rather than encoded as unproved project axioms. This package generalizes the six-taxon local comparison
+    to arbitrary attached binary subtrees and supplies a uniform sharp coefficient.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex problem agent
+  - OpenAI Codex coordinating agent
+  notes: Independent review corrected the ambiguous/ambiguous Fitch term and checked all 81 root-state
+    cases. The coordinating agent reviewed the triangle identities, integral and scalar-transfer proof
+    sources, and the application of Roch–Steel Claims 1–6. Python independently compares Fitch with
+    minimum-extension DP. The final seven-page PDF was rendered and visually checked. This is source
+    and mathematical review; no Lean elaboration, kernel axiom audit, Comparator, NanoDa, or human referee
+    review was performed.
+alignment:
+  status: source-reviewed-uncompiled
+  namespace: ConcatenationNNIChallenge
+  statements:
+  - source: Lemma 2.1
+    lean: ConcatenationNNIChallenge.stats_eq_enumeration
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.stats_eq_enumeration
+  - source: Lemma 2.1
+    lean: ConcatenationNNIChallenge.stats_mass
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.stats_mass
+  - source: Lemma 2.1
+    lean: ConcatenationNNIChallenge.bernoulli_mass
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.bernoulli_mass
+  - source: Lemma 2.2
+    lean: ConcatenationNNIChallenge.nni_stats_identity
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.nni_stats_identity
+  - source: Lemma 2.2
+    lean: ConcatenationNNIChallenge.nni_enumeration_identity
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.nni_enumeration_identity
+  - source: Section 3 definitions
+    lean: ConcatenationNNIChallenge.profile_matches_stats
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.profile_matches_stats
+  - source: Theorem 3.1
+    lean: ConcatenationNNIChallenge.bernoulli_gap_factorization
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.bernoulli_gap_factorization
+  - source: Theorem 3.1
+    lean: ConcatenationNNIChallenge.bernoulli_gap_positive
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.bernoulli_gap_positive
+  - source: Theorem 3.1
+    lean: ConcatenationNNIChallenge.bernoulli_gap_half
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.bernoulli_gap_half
+  - source: Lemma 3.2
+    lean: ConcatenationNNIChallenge.profile_nonneg
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.profile_nonneg
+  - source: Lemma 3.2
+    lean: ConcatenationNNIChallenge.profile_singletons_pos
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.profile_singletons_pos
+  - source: Lemma 3.2
+    lean: ConcatenationNNIChallenge.profile_order
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.profile_order
+  - source: Lemma 3.2
+    lean: ConcatenationNNIChallenge.profile_order_strict
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.profile_order_strict
+  - source: Lemma 3.2
+    lean: ConcatenationNNIChallenge.profile_swap
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.profile_swap
+  - source: Theorem 4.1
+    lean: ConcatenationNNIChallenge.gapDensity_nonneg
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.gapDensity_nonneg
+  - source: Theorem 4.1
+    lean: ConcatenationNNIChallenge.firstOrderGap_as_expectation
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.firstOrderGap_as_expectation
+  - source: Theorem 4.1
+    lean: ConcatenationNNIChallenge.firstOrderGap_pos
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.firstOrderGap_pos
+  - source: Theorem 4.1
+    lean: ConcatenationNNIChallenge.firstOrderGap_pos_iff
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.firstOrderGap_pos_iff
+  - source: Corollary 4.2
+    lean: ConcatenationNNIChallenge.all_taxon_certificate
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.all_taxon_certificate
+  - source: Lemma 4.3
+    lean: ConcatenationNNIChallenge.profile_normalized
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.profile_normalized
+  - source: Lemma 4.3
+    lean: ConcatenationNNIChallenge.profile_excess_nonneg
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.profile_excess_nonneg
+  - source: Lemma 4.3
+    lean: ConcatenationNNIChallenge.profile_difference_lower
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.profile_difference_lower
+  - source: Theorem 4.4(a)
+    lean: ConcatenationNNIChallenge.gapDensity_uniform_lower
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.gapDensity_uniform_lower
+  - source: Theorem 4.4 proof
+    lean: ConcatenationNNIChallenge.baseline_integral
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.baseline_integral
+  - source: Theorem 4.4(b)
+    lean: ConcatenationNNIChallenge.firstOrderGap_ge_one_sixtieth
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.firstOrderGap_ge_one_sixtieth
+  - source: Theorem 4.4(b), sharpness
+    lean: ConcatenationNNIChallenge.cherries_firstOrderGap
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.cherries_firstOrderGap
+  - source: Theorem 4.4(c)
+    lean: ConcatenationNNIChallenge.all_taxon_uniform_certificate
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.all_taxon_uniform_certificate
+  - source: Lemma 5.1
+    lean: ConcatenationNNIChallenge.same_trial_separation
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.same_trial_separation
+  - source: Theorem 5.2
+    lean: ConcatenationNNIChallenge.likelihood_gap_lower_bound
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.likelihood_gap_lower_bound
+  - source: Theorem 5.2, strict form
+    lean: ConcatenationNNIChallenge.strict_likelihood_from_bounds
+    module: ConcatenationNNI.Solution
+    status: source-reviewed-uncompiled
+    library: ConcatenationNNI.strict_likelihood_from_bounds
+  external_boundaries:
+  - source: Section 6, all-taxon MSC inconsistency consequence
+    status: mathematical argument using cited inputs; not a Lean theorem
+    dependencies: Roch–Steel Claims 1–6; their Proposition 1 Ewens coefficient; classical Fitch optimality.
+  - source: Interpretation of firstOrderGap as a coalescent first-order coefficient
+    status: Beta-integral identity is formalized; Ewens probability interpretation is cited background.
+acknowledgements: Lean 4, Mathlib, and the original phylogenetic authors. No source-author endorsement
+  or Palomar submission is implied.
