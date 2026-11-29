@@ -21,12 +21,13 @@ private theorem det_one_add_eq_prod {C : Matrix n n ℝ} (hC : C.IsHermitian) :
     simpa only [Function.comp_def, RCLike.ofReal_real_eq_id, id_eq] using hC.spectral_theorem
   conv_lhs => rw [hs]
   rw [← map_one (Unitary.conjStarAlgAut ℝ _ U), ← map_add]
-  simp only [Unitary.conjStarAlgAut_apply, det_mul, det_conjTranspose]
+  simp only [Unitary.conjStarAlgAut_apply, star_eq_conjTranspose, det_mul, det_conjTranspose]
   have hu : (U : Matrix n n ℝ).det * star (U : Matrix n n ℝ).det = 1 := by
     rw [← det_conjTranspose, ← det_mul]
-    simpa only [star_eq_conjTranspose] using congrArg Matrix.det (Unitary.coe_mul_star_self U)
+    simpa only [Unitary.coe_star, star_eq_conjTranspose, det_one] using
+      congrArg Matrix.det (Unitary.coe_mul_star_self U)
   have hd : (1 + diagonal hC.eigenvalues).det = ∏ i, (1 + hC.eigenvalues i) := by
-    rw [← diagonal_one, ← diagonal_add, det_diagonal]
+    rw [← diagonal_one, diagonal_add, det_diagonal]
     rfl
   rw [hd]
   calc
@@ -70,7 +71,8 @@ theorem det_lt_of_posDef_sub_posSemidef {A B : Matrix n n ℝ}
     rw [conjTranspose_mul, conjTranspose_conjTranspose, hDstar]
     rw [mul_assoc, ← mul_assoc D D, hDsquare]
     simpa only [U, Unitary.conjStarAlgAut_apply, Function.comp_def,
-      RCLike.ofReal_real_eq_id, id_eq, star_eq_conjTranspose] using hA.isHermitian.spectral_theorem
+      RCLike.ofReal_real_eq_id, id_eq, star_eq_conjTranspose, mul_assoc] using
+      hA.isHermitian.spectral_theorem
   have hRdet : R.det ≠ 0 := by
     have h := hA.det_pos
     rw [hRfac, det_mul, det_conjTranspose] at h
@@ -97,7 +99,8 @@ theorem det_lt_of_posDef_sub_posSemidef {A B : Matrix n n ℝ}
     have hcancel : star (u : Matrix n n ℝ) *
         (star (↑(u⁻¹) : Matrix n n ℝ) * (B - A) *
           (↑(u⁻¹) : Matrix n n ℝ)) * (↑u : Matrix n n ℝ) = B - A := by
-      simp [mul_assoc, ← star_mul, ← Units.val_mul]
+      simp only [← mul_assoc, ← star_mul, Units.inv_mul, star_one, one_mul]
+      simp
     rw [hcancel] at hz
     exact hne (sub_eq_zero.mp hz)
   have hid : star S * B * S = 1 + C := by

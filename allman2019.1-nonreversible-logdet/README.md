@@ -1,27 +1,49 @@
-# Nonreversible stationary kernels and log-det ordering
+# Coherent Markov ancestry and log-det ordering
 
 Work for catalogue question **allman2019.1** (Allman, Long and Rhodes, 2019): how robust is log-det species-tree inference to nonreversible substitution?
 
 ## Result and scope
 
-The mathematical result proves the log-det ordering argument for arbitrary finite alphabets and arbitrary discrete or continuous mixtures of stationary transition kernels. Detailed balance is not an assumption. Each class has a positive stationary measure. The two descendant transitions must agree, and the older transition must factor as a stationary kernel times the younger transition. A positive-probability strictly mixing component makes the determinant ordering strict.
+The mathematical result proves the log-det ordering argument for arbitrary finite alphabets and arbitrary discrete or continuous mixtures of coherently transported Markov kernels. Detailed balance is not an assumption. Each class has an older law ρ and a younger law π = ρK. The two descendant transitions must agree, and the older transition must factor as K times the younger transition. Stationarity is not required. A positive-probability strictly mixing component makes the determinant ordering strict.
 
 The key identity is the exact weighted variance decomposition
 
 ```text
-Eπ[f²] − Eπ[(Kf)²] = Σᵢ πᵢ Σⱼ Kᵢⱼ (fⱼ − (Kf)ᵢ)².
+Eπ[f²] − Eρ[(Kf)²] = Σᵢ ρᵢ Σⱼ Kᵢⱼ (fⱼ − (Kf)ᵢ)².
 ```
 
 This yields the positive-semidefinite ordering of pair matrices `Pᵀ diag(π) P`, and the ordering survives continuous mixtures. The paper carefully distinguishes this transition-kernel theorem from the standard CTMC and multispecies-coalescent constructions used to interpret it.
 
-**Work in progress:** proof compilation and paper/Palomar packaging are underway. No claim of a completed original problem or a verified submission is made by this checkpoint.
+**Verification checkpoint:** the mathematical paper, candidate Lean proof, independent checks and Palomar package files are present. Clean CI compilation is being used to check and repair the proofs; the current source must not yet be described as verified. The original broad question remains partial because arbitrary lineage-specific heterotachy and the complete CTMC/MSC generative bridge are outside the proved transition model.
+
+## Paper and submission files
+
+- [Manuscript](docs/paper.pdf) and [LaTeX source](docs/paper.tex): six pages, with motivation, literature, complete mathematical proofs and scope.
+- [Submission archive](submission.zip): deterministic source/PDF package. Packaging does not imply accepted or verified submission.
+- [Challenge](lean/palomar/NonreversibleLogdet/Challenge.lean), [Solution](lean/palomar/NonreversibleLogdet/Solution.lean), [Comparator configuration](lean/palomar/NonreversibleLogdet/comparator.json) and [metadata](lean/palomar/NonreversibleLogdet/formalization.yaml).
+
+```sh
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/Audit.lean
+python3 scripts/make_package.py --check
+lake env lake comparator --config=palomar/NonreversibleLogdet/comparator.json
+cd ..
+python3 checks/verify.py
+```
+
+Lean and Mathlib are pinned to `v4.37.0-rc1`. The four deliberate `sorry` placeholders belong only to the independent Challenge; implementation and Solution contain none. The generated Challenge copies the definitions and theorem statements from the proof sources; `make_package.py --check` checks that synchronization.
+
+The exact Python checks passed for 96 transported-law instances and 32 mixtures (alphabet sizes 2–5), including a strictly positive nonreversible kernel transporting unequal ancestral state laws. These finite checks do not substitute for the Lean proof of the unrestricted theorem.
 
 ## Files
 
 - `lean/NonreversibleLogdet/Kernel.lean`: exact variance identity, weak/strict contraction, pair matrices.
 - `lean/NonreversibleLogdet/Mixture.lean`: continuous-mixture positivity and strictness.
-- `lean/NonreversibleLogdet/Determinant.lean`: determinant ordering (integration by parent agent).
-- `docs/`: manuscript.
+- `lean/NonreversibleLogdet/Determinant.lean`: determinant ordering.
+- `lean/NonreversibleLogdet/Main.lean`: continuous-mixture and log-det theorems.
+- `docs/`: manuscript source and rendered PDF.
 - `checks/`: independent reproducible model checks.
 
 ## Source and attribution

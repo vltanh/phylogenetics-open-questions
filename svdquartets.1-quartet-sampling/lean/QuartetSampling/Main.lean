@@ -1,4 +1,5 @@
 import QuartetSampling.QuartetBridge
+import QuartetSampling.Hierarchy
 import QuartetSampling.Risk
 import QuartetSampling.Sampling
 
@@ -61,6 +62,49 @@ abbrev SampleData (k m : ℕ) :=
 
 def sampleObservation {k m : ℕ} (s : Fin m → Query k) (cfg : Configuration k) :
     SampleData k m := fun t => Observation cfg (s t).val
+
+/-- Distinct configurations are distinct unrooted trees: some quartet separates them. -/
+theorem all_quartets_injective {k : ℕ} (hk : 2 ≤ k) :
+    Function.Injective (fun cfg : Configuration k =>
+      fun q : Query k => Observation cfg q.val) := by
+  classical
+  intro cfg cfg' heq
+  funext i
+  let c : Taxon k := (i,cfg i)
+  let j : Fin k := if hi : i.val=0 then ⟨1,by omega⟩ else ⟨0,by omega⟩
+  have hji : j ≠ i := by
+    intro h
+    have hv := congrArg Fin.val h
+    dsimp [j] at hv
+    split_ifs at hv <;> omega
+  let d : Taxon k := (j,0)
+  have hd : d ∉ triple i := by simpa [d] using hji
+  obtain ⟨a,b,hab,hcherry⟩ := Finset.card_eq_two.mp (card_cherry cfg i)
+  have haC : a ∈ cherry cfg i := by simp [hcherry]
+  have hbC : b ∈ cherry cfg i := by simp [hcherry]
+  have ha : a ∈ triple i := cherry_subset cfg i haC
+  have hb : b ∈ triple i := cherry_subset cfg i hbC
+  have hc : c ∈ triple i := by simp [c]
+  have hac : a ≠ c := (Finset.mem_erase.mp haC).1
+  have hbc : b ≠ c := (Finset.mem_erase.mp hbC).1
+  have had : a ≠ d := by intro h; exact hd (h ▸ ha)
+  have hbd : b ≠ d := by intro h; exact hd (h ▸ hb)
+  have hcd : c ≠ d := by intro h; exact hd (h ▸ hc)
+  let q : Query k := ⟨insert d (triple i),by
+    apply Finset.mem_powersetCard.mpr
+    exact ⟨Finset.subset_univ _,by simp [hd]⟩⟩
+  have ho : Observation cfg q.val a b c d := by
+    refine ⟨?_,?_,?_,?_,hab,hac,had,hbc,hbd,hcd,?_⟩
+    · exact Finset.mem_insert_of_mem ha
+    · exact Finset.mem_insert_of_mem hb
+    · exact Finset.mem_insert_of_mem hc
+    · exact Finset.mem_insert_self _ _
+    · exact (witnessing_split_iff cfg i ha hb hc hd hac hbc).mpr rfl
+  have hprop : Observation cfg q.val a b c d = Observation cfg' q.val a b c d :=
+    congrFun (congrFun (congrFun (congrFun (congrFun heq q) a) b) c) d
+  have ho' : Observation cfg' q.val a b c d := hprop ▸ ho
+  have hdisp : Displays cfg' a b c d := ho'.2.2.2.2.2.2.2.2.2.2
+  exact ((witnessing_split_iff cfg' i ha hb hc hd hac hbc).mp hdisp).symm
 
 /-- Risk averaged over the uniform ternary tree family and iid uniform query samples. -/
 noncomputable def averageError {k m : ℕ}

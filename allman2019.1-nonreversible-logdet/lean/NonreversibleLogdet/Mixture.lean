@@ -4,6 +4,8 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 open scoped BigOperators
 open Matrix MeasureTheory
 
+noncomputable section
+
 namespace NonreversibleLogdet
 
 variable {n Ω : Type*} [Fintype n] [DecidableEq n]

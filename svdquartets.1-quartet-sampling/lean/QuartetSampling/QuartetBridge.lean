@@ -8,12 +8,15 @@ private theorem triple_forced {α : Type*} [DecidableEq α]
     (hT : T.card = 3) (ha : a ∈ T) (hb : b ∈ T) (hc : c ∈ T)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (haq : a ∈ q) (hbq : b ∈ q) (hcq : c ∈ q) : T ⊆ q := by
-  have hsub : ({a,b,c} : Finset α) ⊆ T := by simp_all
+  have hsub : ({a,b,c} : Finset α) ⊆ T := by
+    simp only [Finset.insert_subset_iff,Finset.singleton_subset_iff]
+    exact ⟨ha,hb,hc⟩
   have hcard : ({a,b,c} : Finset α).card = 3 := by simp [hab,hac,hbc]
   have heq : ({a,b,c} : Finset α) = T :=
     Finset.eq_of_subset_of_card_le hsub (by omega)
   rw [←heq]
-  simp_all
+  simp only [Finset.insert_subset_iff,Finset.singleton_subset_iff]
+  exact ⟨haq,hbq,hcq⟩
 
 /-- A variable cherry cannot alter a quartet that misses the third leaf of its triple. -/
 theorem cherry_redundant {k : ℕ} (cfg : Configuration k) (i : Fin k)

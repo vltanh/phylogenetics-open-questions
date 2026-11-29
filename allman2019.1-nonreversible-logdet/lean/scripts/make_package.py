@@ -31,6 +31,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 open scoped BigOperators
 open Matrix MeasureTheory
 
+noncomputable section
+
 namespace NonreversibleLogdet
 variable {n Ω : Type*} [Fintype n] [DecidableEq n] [MeasurableSpace Ω]
 variable (μ : Measure Ω)
@@ -42,6 +44,8 @@ solution='''import NonreversibleLogdet.Main
 
 open scoped BigOperators
 open Matrix MeasureTheory
+
+noncomputable section
 
 namespace NonreversibleLogdetChallenge
 open NonreversibleLogdet

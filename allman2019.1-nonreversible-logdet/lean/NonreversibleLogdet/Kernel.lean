@@ -6,6 +6,8 @@ import Mathlib.Tactic.Linarith
 open scoped BigOperators
 open Matrix
 
+noncomputable section
+
 namespace NonreversibleLogdet
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
@@ -63,7 +65,7 @@ theorem energy_gap (ρ π : n → ℝ) (K : Matrix n n ℝ)
   rw [Finset.sum_sub_distrib, hfirst]
   rfl
 
-/-- All stationary finite Markov kernels contract weighted second moments. -/
+/-- Transported finite Markov kernels contract the corresponding weighted second moments. -/
 theorem energy_contracts (ρ π : n → ℝ) (hρ : ∀ i, 0 ≤ ρ i)
     (K : Matrix n n ℝ) (hK : MarkovTransport ρ π K) (f : n → ℝ) :
     energy ρ (K *ᵥ f) ≤ energy π f := by
@@ -102,7 +104,7 @@ theorem gram_contracts (ρ π : n → ℝ) (hρ : ∀ i, 0 ≤ ρ i)
 /-- A contrast taking at least two distinct values. -/
 def Nonconstant (f : n → ℝ) : Prop := ∃ i j, f i ≠ f j
 
-/-- A strictly positive stationary kernel strictly contracts every nonconstant contrast. -/
+/-- A strictly positive transport kernel strictly contracts every nonconstant contrast. -/
 theorem energy_strictly_contracts (ρ π : n → ℝ) (hρ : ∀ i, 0 < ρ i)
     (K : Matrix n n ℝ) (hK : MarkovTransport ρ π K)
     (hpos : ∀ i j, 0 < K i j) (f : n → ℝ) (hf : Nonconstant f) :
@@ -151,7 +153,7 @@ theorem gram_strict_contrast (ρ π : n → ℝ) (hρ : ∀ i, 0 < ρ i)
   exact sub_pos.mpr (energy_strictly_contracts ρ π hρ K hK hpos (P *ᵥ x)
     (nonconstant_mulVec P hrow hinj x hx))
 
-/-- The pair matrix is positive definite when all stationary weights are positive
+/-- The pair matrix is positive definite when all state weights are positive
 and the transition is injective. -/
 theorem gram_posDef (π : n → ℝ) (hπ : ∀ i, 0 < π i)
     (P : Matrix n n ℝ) (hinj : Function.Injective P.mulVec) :

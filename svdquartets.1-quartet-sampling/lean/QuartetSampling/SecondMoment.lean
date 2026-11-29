@@ -21,7 +21,7 @@ theorem nonzero_second_moment {Ω : Type*} [Fintype Ω]
   have hr : 0 ≤ r := by
     apply Finset.sum_nonneg
     intro x _
-    exact mul_nonneg (hw x) (by split_ifs <;> norm_num)
+    exact mul_nonneg (hw x) (by dsimp only; split_ifs <;> norm_num)
   have hCS : μ^2 ≤ r * expect w (fun x => (z x)^2) := by
     have h := Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul Finset.univ
       (r := fun x => w x * z x)

@@ -1,10 +1,12 @@
 import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.FinCases
+
+noncomputable section
 
 namespace SVDSeparationChallenge
 open scoped BigOperators

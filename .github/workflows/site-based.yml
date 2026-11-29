@@ -42,3 +42,15 @@ jobs:
       - name: Audit theorem axioms
         working-directory: ${{ matrix.project }}/lean
         run: lake env lean scripts/Audit.lean
+      - name: Install proof-comparison sandbox
+        run: |
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y bubblewrap
+          fi
+      - name: Compare submission statements and check proof certificates
+        working-directory: ${{ matrix.project }}/lean
+        run: |
+          config=$(find palomar -name comparator.json -print -quit)
+          test -n "$config"
+          lake env lake comparator --config="$config"
