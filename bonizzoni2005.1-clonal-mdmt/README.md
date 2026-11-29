@@ -103,6 +103,6 @@ subtree. [Wu and Zhang (2011)](https://doi.org/10.1186/1471-2105-12-S9-S7)
 discusses the mapping conventions; its biological duplication objective
 must not be substituted for the equality-only event predicate used here.
 
-The-Anh Vu-Le directed the work. OpenAI GPT-6.2 agents developed and
+The-Anh Vu-Le directed the work. OpenAI ChatGPT agents developed and
 source-reviewed the proposed theorem, proof draft, algorithm and manuscript.
 License: Apache-2.0, as in the parent repository.
