@@ -9,7 +9,8 @@
 \newcommand{\Prob}{\mathbb P}
 \newcommand{\ind}{\mathbf 1}
 \newcommand{\RR}{\mathbb R}
-\title{Finite-block support recovery with heterogeneous recombination probabilities}
+\title{Finite-block support and switching-coordinate recovery\\
+for heterogeneous recombination}
 \author{The-Anh Vu-Le\\\small AI-assisted research draft}
 \date{November 29, 2026}
 \begin{document}
@@ -26,9 +27,20 @@ unequal switching probabilities. We instantiate this result in the finite
 cumulative-XOR experiment of the Francis--Moulton recombination--mutation
 model. For at most $R$ reticulations the threshold is $2^{-R-1}$ and a sufficient
 condition is $(B+1)(L-1)\sum_v p_v<2^{-R-1}$. Zero switching probabilities are
-allowed. The result addresses the small-switching direction of catalogue
-question \texttt{francis2018-identifiability.3}; unrestricted switching and
-joint recovery of mutation and switching parameters remain open here.
+allowed. We also characterize every state permutation preserving an independent
+binary-switching transition matrix when each rate lies in $(0,1)\setminus\{1/2\}$:
+it is a permutation of equally matched rate coordinates followed by bit
+translations. Squaring the transition matrix gives positive weighted-cube
+intervals, which recover the coordinates and original rates by exact rational
+operations. This includes repeated rates and rates above one half. Grouping
+identical rows further recovers the full rate multiset for every interior
+rate vector, including half-rate coordinates; only their number, not their
+original coordinate wiring, is recovered at rate one half. A boundary example
+shows why rate identification cannot extend to all endpoint rates.
+Together these results address complementary parts of catalogue question
+\texttt{francis2018-identifiability.3}. Statistical recovery of the hidden
+transition matrix and phylogenetic graph reconstruction are explicitly credited
+external inputs; unknown mutation parameters remain outside the claims.
 The accompanying Lean files are source-reviewed drafts and have not been compiled.
 \end{abstract}
 
@@ -56,6 +68,15 @@ It does not formalize phylogenetic graph isomorphism, the known reconstruction
 theorem for embedded trees, or construction of the mutation table from a
 graph. Those connections are stated explicitly in Section~\ref{sec:network}.
 No continuous-time limit is used.
+
+The second part starts from the transition matrix, given up to an arbitrary
+permutation of its hidden states. We recover its binary coordinates and rates
+throughout the interior except at half-rate coordinates. This removes a
+parameter-label ambiguity left after generic hidden-state labels have been
+identified. A row-class reduction extends rate-multiset recovery to half-rate
+coordinates. These are statements about an exact matrix, with a constructive
+certificate algorithm. Its connection to observed alignments uses a published
+hidden Markov model identification theorem, stated separately below.
 
 \section{An exact dual observable}
 
@@ -258,6 +279,241 @@ counts, or a positive lower bound on any switching probability. Zero
 switching affects ergodicity of a single realized alignment, but not the
 uniform initial mixture that defines its block distribution.
 
+\section{Recovering coordinates from the switching matrix}\label{sec:rates}
+
+For a finite coordinate set $I$ and rates $p_i$, write $S_I=\{0,1\}^I$ and
+\[
+ b_p(a,b)=\begin{cases}1-p,&a=b,\\p,&a\ne b,\end{cases}
+ \qquad T_p(x,y)=\prod_{i\in I}b_{p_i}(x_i,y_i).
+\]
+This is the one-boundary transition matrix of independent parent-choice
+switching. Let $x^{(i)}$ denote $x$ with precisely coordinate $i$ flipped.
+Throughout the recovery theorem assume
+\begin{equation}\label{eq:interior}
+ 0<p_i<1,\qquad p_i\ne\tfrac12\quad(i\in I).
+\end{equation}
+No ordering, distinctness, or smallness assumption is imposed on the rates.
+
+\begin{lemma}[The actual two-step kernel]\label{thm:square}
+For every real rate vector,
+\[
+ (T_p^2)(x,y)=\sum_{z\in S_I}T_p(x,z)T_p(z,y)=T_q(x,y),
+ \qquad q_i=2p_i(1-p_i).
+\]
+Under~\eqref{eq:interior}, every $q_i$ lies in $(0,1/2)$.
+\end{lemma}
+\begin{proof}
+Distribute the sum over the intermediate binary coordinates. At one coordinate,
+two independent switches change the bit with probability $2p(1-p)$, while
+the unchanged probability is $(1-p)^2+p^2=1-2p(1-p)$. These polynomial
+identities also hold for arbitrary real $p$. Under the stated hypotheses,
+$q_i>0$ and $1/2-q_i=2(p_i-1/2)^2>0$.
+\end{proof}
+
+Call $z$ \emph{between} $x$ and $y$ when it agrees with them on every
+coordinate where $x$ and $y$ agree. For a positive matrix $K$, its product
+interval equality is
+\begin{equation}\label{eq:interval}
+ K(x,z)K(z,y)=K(x,x)K(x,y).
+\end{equation}
+
+\begin{lemma}[Product intervals]\label{thm:interval}
+If $0<q_i<1/2$ for every $i$, then
+\[
+ T_q(x,z)T_q(z,y)\le T_q(x,x)T_q(x,y),
+\]
+with equality precisely when $z$ is between $x$ and $y$.
+\end{lemma}
+\begin{proof}
+If $x_i\ne y_i$, the two possible values of $z_i$ both give the factor
+$q_i(1-q_i)$ on either side. If $x_i=y_i$, agreement of $z_i$ gives
+$(1-q_i)^2$ on both sides; disagreement gives $q_i^2<(1-q_i)^2$ on the
+left. All factors are positive, so their products are equal exactly when
+no coordinate gives a strict inequality.
+\end{proof}
+
+Define a matrix edge between distinct states $x,y$ when every $z$ satisfying
+\eqref{eq:interval} is $x$ or $y$. This uses the entries of $K$ alone and
+is therefore invariant under any simultaneous row and column permutation.
+
+\begin{theorem}[Canonical cube and coordinates]\label{thm:cube}
+Assume~\eqref{eq:interior} and put $Q=T_p^2$. Distinct $x,y$ are a matrix
+edge of $Q$ if and only if $y=x^{(i)}$ for some unique $i\in I$.
+Furthermore, for any base state $x$,
+\[
+ Q(x,x^{(i)})Q(x^{(i)},y)=Q(x,x)Q(x,y)
+ \quad\Longleftrightarrow\quad x_i\ne y_i.
+\]
+Thus the neighbors of one base state provide the coordinates of every state,
+up to an ordering of those neighbors and the choice of base state.
+\end{theorem}
+\begin{proof}
+Apply Lemmas~\ref{thm:square} and~\ref{thm:interval}. The interval of a pair
+differing in one bit contains exactly its endpoints. Conversely, choose
+a differing coordinate $i$. The state $x^{(i)}$ lies in the interval and
+differs from $x$; indecomposability forces $y=x^{(i)}$. Flipping different
+coordinates gives different states. Finally, $x^{(i)}$ lies between $x$
+and $y$ exactly when $x_i\ne y_i$, which proves the coordinate test.
+\end{proof}
+
+\begin{proposition}[Original rate recovery]\label{thm:rate}
+If $0<p_j<1$ for every $j$, then for every $x$ and $i$,
+\[
+ p_i=\frac{T_p(x,x^{(i)})}{T_p(x,x)+T_p(x,x^{(i)})}.
+\]
+The formula recovers the original rate, including which side of $1/2$ it lies
+on, rather than only its squared-kernel value $2p_i(1-p_i)$.
+\end{proposition}
+\begin{proof}
+Put $c=\prod_{j\ne i}(1-p_j)>0$. The numerator is $p_ic$ and the
+diagonal term is $(1-p_i)c$, so the denominator is $c$.
+\end{proof}
+
+\begin{theorem}[Complete state-permutation characterization]\label{thm:rigidity}
+Let $p$ on $I$ and $p'$ on $J$ both satisfy~\eqref{eq:interior}, and let
+$e:S_I\to S_J$ be a bijection. The identity
+\[
+ T_p(x,y)=T_{p'}(e(x),e(y))\qquad(x,y\in S_I)
+\]
+holds if and only if there is a coordinate bijection $\sigma:I\to J$ such
+that
+\[
+ p_i=p'_{\sigma(i)},\qquad
+ e(y)_{\sigma(i)}=e(0)_{\sigma(i)}\ \mathsf{xor}\ y_i
+ \qquad(y\in S_I,\ i\in I).
+\]
+In particular, the unlabelled transition matrix determines the dimension,
+the rate multiset with multiplicities, and the binary coordinate system up
+to coordinate permutations and bit translations.
+\end{theorem}
+\begin{proof}
+Matrix squaring commutes with relabelling, as follows by reindexing its
+finite intermediate-state sum. Product intervals and matrix edges are also
+preserved. Fix the zero base state. By Theorem~\ref{thm:cube}, $e$ bijects
+its neighbors with the neighbors of $e(0)$, giving a bijection $\sigma$ of
+coordinate sets. The rate ratio of Proposition~\ref{thm:rate} is unchanged
+by relabelling, hence $p_i=p'_{\sigma(i)}$.
+The coordinate test in Theorem~\ref{thm:cube} gives
+$e(y)_{\sigma(i)}\ne e(0)_{\sigma(i)}$ exactly when $y_i=1$, which is the
+displayed binary formula. For the converse, simultaneous bit translation
+preserves equality or inequality of a coordinate's endpoints, and a
+coordinate bijection reindexes the product. Matching rates therefore give
+the same matrix entries.
+\end{proof}
+
+\subsection{Half-rate coordinates and the canonical row quotient}
+
+Split an arbitrary interior rate vector into its non-half coordinates $I$
+and half-rate coordinates $J$. Put $h=|J|$ and write a state as $(x,a)$,
+where $x\in\{0,1\}^I$ and $a\in\{0,1\}^J$. The actual independent-switch
+kernel on this disjoint union of coordinate sets will be denoted by $K$.
+
+\begin{lemma}[Fair-coordinate factor]\label{thm:fairfactor}
+For every real vector $p$ on $I$, with no range hypothesis
+needed for this algebraic identity,
+\[
+ K((x,a),(y,b))=2^{-h}T_p(x,y).
+\]
+\end{lemma}
+\begin{proof}
+Split the coordinate product over $I$ and $J$. Each factor in $J$ is
+$1/2$ regardless of the endpoint bits, so their product is $2^{-h}$.
+The Lean definition uses the actual switching product on $I\sqcup J$.
+\end{proof}
+
+\begin{theorem}[Canonical row quotient]\label{thm:halfquotient}
+Assume the rates in $I$ satisfy~\eqref{eq:interior}. Two rows of $K$ are
+equal if and only if their non-half components $x$ are equal. Each row class
+therefore has exactly $2^h$ states. For every source state $(x,a)$, summing
+over the target row class indexed by $y$ gives
+\[
+ \sum_{b\in\{0,1\}^J}K((x,a),(y,b))=T_p(x,y).
+\]
+Thus the canonical equal-row quotient is precisely the non-half switching
+kernel.
+\end{theorem}
+\begin{proof}
+First the non-half kernel has distinct rows. If its rows at $x,y$ were
+equal, their two-step rows would also be equal. Symmetry then gives
+$T_q(x,y)T_q(y,x)=T_q(x,x)^2$. Lemma~\ref{thm:interval} says that $y$
+lies between $x$ and itself, forcing $x=y$. The positive common factor in
+Lemma~\ref{thm:fairfactor} now proves the equal-row characterization for
+$K$. Mapping $(x,b)$ to $b$ bijects each class with $\{0,1\}^J$, proving
+its size. Summing the factorization over its $2^h$ target states proves
+the quotient identity.
+\end{proof}
+
+\begin{theorem}[All interior rate multisets]\label{thm:allrates}
+Let two independent switching kernels have non-half coordinate sets $I,I'$
+with interior rates $p,p'$, and half-rate coordinate sets $J,J'$. If an
+arbitrary bijection of their full state sets preserves every transition
+entry, then
+\[
+ |J|=|J'|\quad\text{and}\quad
+ \exists\sigma:I\mathrel{\cong}I'\quad
+ p_i=p'_{\sigma(i)}\quad(i\in I).
+\]
+Consequently the unlabelled switching transition matrix determines the
+entire rate multiset, with multiplicities, for every rate vector in $(0,1)^r$.
+\end{theorem}
+\begin{proof}
+An entry-preserving state bijection preserves equality of rows and hence
+bijections their equal-row classes. Theorem~\ref{thm:halfquotient} gives
+class sizes $2^{|J|}$ and $2^{|J'|}$, so $|J|=|J'|$. The bijection descends
+to a bijection of non-half state sets. Summing over corresponding classes
+gives an entry-preserving bijection between the two quotient kernels,
+which are $T_p,T_{p'}$. Apply Theorem~\ref{thm:rigidity} to identify the
+non-half rates. Appending the identified number of half-rates proves the
+last assertion.
+\end{proof}
+
+The half-rate coordinates have no distinguished wiring within these
+classes: any independent permutation of the states inside each row class
+preserves the matrix. The quotient coordinates and all rate multiplicities
+are identifiable, while a particular binary labelling of each fair part is
+a choice.
+
+\paragraph{Exact reconstruction algorithm.}
+Given a $K\times K$ matrix $T$ in arbitrary state order, group identical
+rows and verify that the class sizes agree and are powers of two. Aggregate
+entries over target classes. On this quotient matrix compute its square,
+choose a base class, and find its matrix-edge neighbors using
+\eqref{eq:interval}. Read the original non-half rates using
+Proposition~\ref{thm:rate}, and assign quotient bits by the coordinate test.
+Append $h$ half-rates, with arbitrary binary labels inside each class.
+Finally verify that the resulting full product kernel equals every input
+entry. The program
+\texttt{checks/rates.py} performs all operations over rational numbers and
+rejects an input that fails its certificate checks. It uses $O(K^3)$ rational
+arithmetic operations with a dense matrix input; no bound independent of
+numerator and denominator bit lengths is asserted. Since $K=2^r$ for $r$
+reticulations, this
+is not a polynomial bound in the reticulation count. Exact equality tests
+do not provide a numerical stability guarantee for estimated matrices.
+
+\begin{proposition}[An endpoint obstruction]\label{thm:boundary}
+On two coordinates, the switching kernels with rate vectors $(1,0)$ and
+$(1,1)$ are conjugate by the involution
+\[
+ e(a,b)=(a,a\ \mathsf{xor}\ b),
+\]
+although their rate multisets differ. Thus rate recovery from an unlabelled
+transition matrix cannot include all rates in $[0,1]$.
+\end{proposition}
+\begin{proof}
+The first kernel deterministically sends $(a,b)$ to $(1-a,b)$; applying
+$e$ turns that into the simultaneous flip of both image coordinates,
+which is the second kernel. Applying $e$ twice is the identity. One rate
+vector contains zero and the other does not, so no coordinate bijection
+matches their rates.
+\end{proof}
+
+This is a transition-matrix obstruction. It is not a counterexample for
+phylogenetic emissions constrained by a particular network. Half-rate
+coordinates fall outside the full cube-rigidity theorem but their
+multiplicity is recovered by Theorem~\ref{thm:halfquotient}. This does not
+solve observation-law identification of a singular hidden Markov model.
+
 \section{Phylogenetic application and remaining boundaries}\label{sec:network}
 
 Fix a finite labelled taxon set, a reticulation bound $R$, an alphabet, and
@@ -277,10 +533,28 @@ exactly: the reconstructed tree set determines it in this class.
 This last graph interpretation uses published input and is not presented as
 a mechanized graph theorem. The finite-law theorem applies more generally
 when different assignments yield the same emission label, but such a label
-set need not determine a general network. We have not answered the converse
-question for equal embedded-tree sets, recovered the individual $p_v$, or
-handled unknown mutation parameters, large switching probabilities, or
-root-adjacent reticulations with non-$X$-tree emissions.
+set need not determine a general network.
+
+\paragraph{Published hidden-state identification input.}
+Alexandrovich, Holzmann and Leister~\cite[Theorem 1 and Corollaries 3--4]{AHL}
+identify the state count, transition matrix, and emissions of an ergodic
+full-rank finite hidden Markov model with distinct emission laws, up to a
+common state permutation. Linear independence of the emission laws is not
+required. Under~\eqref{eq:interior}, the switching matrix is strictly
+positive. Its binary tensor factors have eigenvalues $1$ and $1-2p_i$,
+so it is invertible. Uniform initialization is stationary. When parent
+assignments have distinct emissions, this published result therefore
+supplies the unlabelled matrix to which Theorem~\ref{thm:rigidity} applies.
+It yields switching coordinates and their rates, with no small-rate bound.
+For the source tree-child class, the credited emission and graph results
+also identify the network. Attaching a recovered coordinate to a named
+graph reticulation uses the graph-to-parent-assignment correspondence;
+that correspondence and the hidden Markov identification theorem are
+outside the Lean formalization.
+
+The package does not settle half-rate singularities in the phylogenetic
+model, the converse question for equal embedded-tree sets, unknown mutation
+parameters, or root-adjacent reticulations with non-$X$-tree emissions.
 
 The proof uses direct finite inequalities throughout. In the accepted
 manuscript of \cite{FM}, the displayed logarithmic step following its
@@ -304,9 +578,16 @@ computed by summing actual hidden-vertex assignments, retaining degree-two
 vertices. Nine target checks verify the complete two-site law and threshold.
 Additional checks cover 300 finite-library target cases, duplicate labels,
 zero and unequal switching probabilities, and 101 explicit XOR histories.
+The matrix-recovery checks cover 86 exact non-half cases, including all state
+permutations of the selected one- and two-coordinate examples, repeated
+rates, rates on either side of $1/2$, and random permutations in dimensions
+three through five. They check the two-step identity, all product intervals,
+coordinate recovery, exact reconstructed matrices, and the endpoint shear.
+Another 25 exact cases test half-rate row classes, their cardinalities,
+the quotient entries, and reconstruction, including all-half kernels.
 
-\begin{center}\small
-\begin{tabular}{p{.32\linewidth}p{.60\linewidth}}
+{\small
+\begin{longtable}{p{.32\linewidth}p{.60\linewidth}}
 \toprule
 Paper result & Lean declaration in \texttt{IndependentSwitching}\\
 \midrule
@@ -322,12 +603,28 @@ Lemma~\ref{thm:budget} & \texttt{independent\_change\_budget},
 Theorem~\ref{thm:rm} & \texttt{rm\_support\_recovery}; dependencies include
 \texttt{uniform\_parent\_choices}, \texttt{xor\_state\_zero},
 \texttt{vertex\_switch\_budget}\\
+Lemma~\ref{thm:square} & \texttt{cube\_transition\_square},
+\texttt{squared\_rate\_range}\\
+Lemma~\ref{thm:interval} & \texttt{cube\_interval\_le},
+\texttt{cube\_interval\_iff}\\
+Theorem~\ref{thm:cube} & \texttt{square\_edge\_iff},
+\texttt{cube\_flip\_injective}, \texttt{square\_coordinate\_test}\\
+Proposition~\ref{thm:rate} & \texttt{edge\_rate\_recovers}\\
+Theorem~\ref{thm:rigidity} & \texttt{switching\_cube\_iff};
+\texttt{switching\_rates\_identifiable} is its rate consequence\\
+Lemma~\ref{thm:fairfactor} & \texttt{half\_kernel\_formula}\\
+Theorem~\ref{thm:halfquotient} & \texttt{half\_rows\_iff},
+\texttt{half\_class\_size}, \texttt{half\_aggregate}\\
+Theorem~\ref{thm:allrates} & \texttt{all\_interior\_rates\_identifiable}\\
+Proposition~\ref{thm:boundary} & \texttt{shear\_involutive},
+\texttt{boundary\_kernels\_conjugate}, \texttt{boundary\_rates\_not\_equivalent}\\
 \bottomrule
-\end{tabular}
-\end{center}
+\end{longtable}
+}
 
 The new formal statements use finite real-valued probability tables with
-explicit nonnegativity and normalization. Nine Palomar declarations are
+explicit nonnegativity and normalization, and actual product switching kernels
+with explicit rate hypotheses. Twenty-four Palomar declarations are
 provided independently of the proof module. Their headers are generated
 from the source and compared exactly. The Challenge's placeholders are
 intentional; the proof library and Solution contain none. This revision has
@@ -347,5 +644,10 @@ recombination-mutation model of evolution}, Journal of Theoretical Biology
 \href{https://doi.org/10.1016/j.jtbi.2018.03.011}{doi:10.1016/j.jtbi.2018.03.011}.
 Accepted manuscript:
 \url{https://ueaeprints.uea.ac.uk/id/eprint/66480/4/Accepted_manuscript.pdf}.
+\bibitem{AHL} G. Alexandrovich, H. Holzmann and A. Leister,
+\emph{Nonparametric identification and maximum likelihood estimation for
+hidden Markov models}, Biometrika 103 (2016), 423--434.
+\href{https://doi.org/10.1093/biomet/asw001}{doi:10.1093/biomet/asw001}.
+\url{https://arxiv.org/abs/1404.4210}.
 \end{thebibliography}
 \end{document}
