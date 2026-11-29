@@ -78,4 +78,6 @@ theorem conditional_fibre_formula (x y : Counts) (h : SameSummary x y) (l : LogP
   exact conditional_weight_formula (fibre x) x y h
     (fun z hz => (mem_fibre x z).mp hz) l
 
+end
+
 end PairwiseInformation

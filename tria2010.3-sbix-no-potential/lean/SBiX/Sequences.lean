@@ -1,4 +1,6 @@
 import SBiX.Scaling
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Ring
 
 -- BEGIN SEQUENCE DEFINITIONS
 namespace SBiX
@@ -38,11 +40,15 @@ set_option maxHeartbeats 0
 theorem sequence_lengths : ∀ i, (sequences i).length = 26 := by decide
 
 theorem hamming_matrix : ∀ i j,
-    (hamming (sequences i) (sequences j) : ℚ) = 2 * witness i j := by decide
+    (hamming (sequences i) (sequences j) : ℚ) = 2 * witness i j := by
+  intro i j
+  fin_cases i <;> fin_cases j <;> norm_num [sequences, hamming, witness]
 
 theorem normalized_matrix : sequenceDistance = scaled witness (1 / 13) := by
-  have h : ∀ i j, sequenceDistance i j = scaled witness (1 / 13) i j := by decide
-  exact funext (fun i => funext (h i))
+  funext i j
+  unfold sequenceDistance scaled
+  rw [hamming_matrix]
+  ring
 
 /-- A concrete binary alignment realizes the strict-metric obstruction. -/
 theorem hamming_counterexample {β : Type*} [Preorder β] :
@@ -50,7 +56,7 @@ theorem hamming_counterexample {β : Type*} [Preorder β] :
       ¬ ∃ F : ETree (Fin 6) → β, DecreasingPotential sequenceDistance 5 F := by
   refine ⟨sequence_lengths, ?_⟩
   rw [normalized_matrix]
-  exact no_potential_scaled (1 / 13) (by decide)
+  exact no_potential_scaled (1 / 13) (by norm_num)
 
 theorem hamming_self (x : List Bool) : hamming x x = 0 := by
   induction x with

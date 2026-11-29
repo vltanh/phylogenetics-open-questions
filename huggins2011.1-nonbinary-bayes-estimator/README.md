@@ -32,7 +32,9 @@ All six trees are binary and share the cherry `{1,2}`.
 
 At `q=2/7`, the target's expected loss is `81/7`; every other topology has
 expected loss at least `82/7`. Each B tree attains that competing minimum.
-Thus the phenomenon is strict and persists throughout an open interval of weights.
+Equivalently, use an empirical sample with two copies of each A tree and five
+copies of each B tree: all 21 sampled trees are binary, while the unique optimum is unresolved.
+The phenomenon also persists throughout an open interval of weights.
 
 ## Proof and formal scope
 

@@ -74,6 +74,8 @@ def shift (c : Counts) (k : ℤ) : Counts :=
 def fibre (c : Counts) : Finset Counts :=
   (Finset.Icc (-(lowerSlack c : ℤ)) (upperSlack c : ℤ)).image (shift c)
 
+end
+
 end PairwiseInformation
 
 namespace PairwiseInformation
@@ -95,6 +97,8 @@ def conditionalKL (s : Finset Counts) (x : Counts) (b g : ℝ) : ℝ :=
   ∑ y ∈ s, conditional s x b y *
     Real.log (conditional s x b y / conditional s x g y)
 
+
+end
 
 end PairwiseInformation
 

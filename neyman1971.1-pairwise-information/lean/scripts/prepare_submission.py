@@ -8,7 +8,7 @@ items=[('Fibre','sameSummary_iff','x y'),('Fibre','mem_fibre','x y'),('Fibre','f
 defs=(root/ns/'Defs.lean').read_text()
 info=(root/ns/'Information.lean').read_text()
 extra=info[info.index('noncomputable section'):info.index('theorem reducedWeight_pos')]
-head=defs+'\nnamespace '+ns+'\n'+extra+'\nend '+ns+'\n\nnamespace '+ns+'Challenge\nopen '+ns+'\n\n'
+head=defs+'\nnamespace '+ns+'\n'+extra+'\nend\n\nend '+ns+'\n\nnamespace '+ns+'Challenge\nopen '+ns+'\n\n'
 sol='import '+ns+'.Information\n\nnamespace '+ns+'Challenge\nopen '+ns+'\n\n'
 audit='import '+ns+'.Information\nimport '+ns+'.Solution\n\n'
 for module,name,args in items:

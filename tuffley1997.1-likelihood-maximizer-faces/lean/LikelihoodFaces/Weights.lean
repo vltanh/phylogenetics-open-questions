@@ -2,9 +2,11 @@ module
 
 public import LikelihoodFaces.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 public import Mathlib.Data.Real.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 @[expose] public section
 
@@ -36,7 +38,10 @@ lemma weight_nonneg {q : E → ℝ} (hq : InCube q) (D : Finset E) :
   · exact Finset.prod_nonneg (fun e _ => sub_nonneg.mpr (hq e).2)
 
 lemma weights_sum (q : E → ℝ) : ∑ D : Finset E, weight q D = 1 := by
-  simpa [weight] using (Fintype.prod_add q (fun e => 1 - q e)).symm
+  calc
+    ∑ D : Finset E, weight q D = ∏ e, (q e + (1 - q e)) := by
+      simpa only [weight] using (Fintype.prod_add q (fun e => 1 - q e)).symm
+    _ = 1 := Finset.prod_eq_one (fun _ _ => by ring)
 
 lemma weight_pos_iff {q : E → ℝ} (hq : InCube q) (D : Finset E) :
     0 < weight q D ↔ forced q ⊆ D ∧ D ⊆ possible q := by

@@ -74,4 +74,6 @@ def shift (c : Counts) (k : ℤ) : Counts :=
 def fibre (c : Counts) : Finset Counts :=
   (Finset.Icc (-(lowerSlack c : ℤ)) (upperSlack c : ℤ)).image (shift c)
 
+end
+
 end PairwiseInformation

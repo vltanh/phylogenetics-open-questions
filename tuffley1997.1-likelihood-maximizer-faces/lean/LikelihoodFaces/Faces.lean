@@ -68,8 +68,7 @@ theorem symmetric_transition {r : ℕ} (hr : 2 ≤ r) (p : ℝ) (a b : Fin r) :
   have hr0 : (r : ℝ) ≠ 0 := ne_of_gt (lt_trans zero_lt_one
     (by exact_mod_cast (lt_of_lt_of_le (by decide : 1 < 2) hr)))
   by_cases hab : a = b
-  · simp [hab, mul_div_cancel_left₀ p hr0]
-    ring
+  · simp [hab, mul_div_cancel_left₀ p hr0] <;> ring
   · simp [hab, mul_div_cancel_left₀ p hr0]
 
 end LikelihoodFaces

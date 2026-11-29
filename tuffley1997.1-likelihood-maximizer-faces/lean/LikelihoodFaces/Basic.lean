@@ -3,10 +3,9 @@ module
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Logic.Relation
+public import Mathlib.Data.Nat.Find
 
 @[expose] public section
-
-open scoped BigOperators
 
 namespace LikelihoodFaces
 
@@ -60,13 +59,14 @@ lemma blocks_mono (G : ObservedGraph V E X) {A B : Finset E} (h : A ⊆ B) :
 lemma compatible_univ (G : ObservedGraph V E X) (χ : X → S) :
     Compatible G χ Finset.univ := by
   intro x y hxy
-  have heq : G.leaf x = G.leaf y := by
-    induction hxy with
+  have hall : ∀ {a b : V}, Relation.EqvGen (KeptAdj G Finset.univ) a b → a = b := by
+    intro a b hab
+    induction hab with
     | rel a b hab => obtain ⟨e, he, _⟩ := hab; exact (he (Finset.mem_univ e)).elim
     | refl a => rfl
     | symm a b hab ih => exact ih.symm
     | trans a b c hab hbc ihab ihbc => exact ihab.trans ihbc
-  exact congrArg χ (G.leaf.injective heq)
+  exact congrArg χ (G.leaf.injective (hall hxy))
 
 lemma exists_compatible_blocks (G : ObservedGraph V E X) (χ : X → S) :
     ∃ k : ℕ, ∃ D : Finset E, Compatible G χ D ∧ blocks G D = k :=
