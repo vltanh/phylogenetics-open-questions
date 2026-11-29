@@ -1,4 +1,5 @@
 module
+public import F81Alignment.GTRDefinitions
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Finset.Dedup
@@ -142,3 +143,33 @@ theorem finite_weighted_mixture_bound {ι : Type} [Fintype ι]
   sorry
 
 end F81AlignmentChallenge
+
+
+namespace GTRAlignmentChallenge
+open GTRAlignment
+
+theorem raw_pair_bound (G : Generator) (t : NNReal) (a b : State) (hab : a ≠ b) :
+    G.freq.prob a * G.transition t a b ≤
+      G.freq.prob a * G.freq.prob b / (G.freq.prob a + G.freq.prob b) := by
+  sorry
+
+theorem raw_wrong_quartet_bound (G : Generator) (l : QuartetLengths)
+    (A : Alignment) (hf : Fits A) : G.pruningLikelihood l A ≤ 15 / 1024 := by
+  sorry
+
+theorem raw_witness_score_lower :
+    (253 / 2048 : ℝ) ^ 2 * (255 / 256) ^ 8 ≤ witnessRawScore := by
+  sorry
+
+theorem raw_optimization_bounds_differ :
+    (∀ (G : Generator) (l : QuartetLengths) (A : Alignment),
+      Fits A → G.pruningLikelihood l A ≤ 15 / 1024) ∧
+    Fits witnessAlignment ∧ NoAllGapColumns witnessAlignment ∧
+    (∀ a, 0 < witnessFrequencies a) ∧ (∑ a, witnessFrequencies a) = 1 ∧
+    (∀ a b : State, a ≠ b → 0 < K2P.rates a b) ∧
+    (∀ a, ∑ b, K2P.rates a b = 0) ∧
+    (∀ a b, K2P.rates a b = K2P.rates b a) ∧
+    0 < witnessCentral ∧ 0 < witnessPendant ∧ 15 / 1024 < witnessRawScore := by
+  sorry
+
+end GTRAlignmentChallenge
