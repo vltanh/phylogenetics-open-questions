@@ -1,6 +1,4 @@
-module
-
-public meta import Lean.Elab.Command
+import Lean.Elab.Command
 import all Rarefaction.Defs
 import all Rarefaction.Main
 import all Rarefaction.Mean

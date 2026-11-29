@@ -172,7 +172,7 @@ theorem expected_bwpd_one_unbiased_iff {α ε : Type*} [DecidableEq α]
     · exact Or.inl hz
     · right
       by_contra hnot
-      have hlen : 0 < length e := by have := hl e he; linarith
+      have hlen : 0 < length e := lt_of_le_of_ne (hl e he) (Ne.symm hz)
       have hstrict :
           sampleMean U m (fun S => balanceWeight 1 m (S ∩ A e).card) <
             balanceWeight 1 U.card (A e).card := by

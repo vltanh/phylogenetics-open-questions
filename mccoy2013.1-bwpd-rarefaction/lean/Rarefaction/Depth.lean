@@ -52,6 +52,7 @@ theorem sampleMean_nested {α : Type*} [DecidableEq α] (U : Finset α)
       rw [sum_div]
       apply sum_congr rfl
       intro T hT
+      dsimp only
       rw [(mem_powersetCard.mp hT).2]
     _ = sampleMean U m F := by
       rw [sum_nested_samples U m l hml F]

@@ -1,14 +1,12 @@
-module
-
-public meta import Lean.Elab.Command
-import all UltrametricPAM.Defs
-import all UltrametricPAM.Exchange
-import all UltrametricPAM.Metric
-import all UltrametricPAM.Solution
+import Lean.Elab.Command
+import UltrametricPAM.Defs
+import UltrametricPAM.Exchange
+import UltrametricPAM.Metric
+import UltrametricPAM.Solution
 
 /-! Fail if any library or Solution declaration uses an axiom outside the standard
-three. The independent Challenge is deliberately not imported. `import all` makes
-proof bodies available to the dependency traversal. -/
+three. The independent Challenge is deliberately not imported. These libraries use
+legacy imports, which retain proof bodies for the dependency traversal. -/
 open Lean Elab Command
 
 namespace UltrametricPAMAudit

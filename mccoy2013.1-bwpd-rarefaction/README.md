@@ -1,5 +1,7 @@
 # Exact rarefaction and unbiasedness of balance-weighted phylogenetic diversity
 
+> **Verification pending.** CI is compiling the project and checking its axiom dependencies. This draft does not yet claim a successful Lean verification.
+
 Question [`mccoy2013.1`](../questions.tsv), from McCoy and Matsen (2013), asks for the expectation of BWPDθ under rarefaction.
 
 ## Result and scope

@@ -1,22 +1,21 @@
-module
-
-public meta import Lean.Elab.Command
-import all ContinuousEDPL.Defs
-import all ContinuousEDPL.Integral
-import all ContinuousEDPL.Main
-import all ContinuousEDPL.Solution
+import Lean.Elab.Command
+import ContinuousEDPL.Defs
+import ContinuousEDPL.Integral
+import ContinuousEDPL.Main
+import ContinuousEDPL.Solution
 
 /-! Enforced axiom audit. The Challenge is intentionally not imported. Every declaration
 of the proof library and Solution is checked; `sorryAx` and all nonstandard axioms fail.
-`import all` keeps proof bodies visible to dependency traversal in Lean's module system. -/
+These library files use Lean's legacy module format, which retains proof bodies under
+ordinary imports. -/
 
 open Lean Elab Command
 
 namespace ContinuousEDPLAudit
 
-meta def allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+def allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
-meta def targets : List Name :=
+def targets : List Name :=
   [``ContinuousEDPL.integral_abs_sub,
    ``ContinuousEDPL.pairIntegral_formula,
    ``ContinuousEDPL.splitDistance_integral,
