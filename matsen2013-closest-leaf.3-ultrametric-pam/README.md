@@ -74,12 +74,14 @@ Challenge under identical imports. The Solution restates all 22 Challenge theore
 
 ## Verification status
 
-All mathematical proofs and the 22-target Challenge/Solution package compiled in
-[CI run 46271054693](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46271054693),
-job 141371827882, commit `f7baef539fd876532e964b7886136d6951396e1a`.
-The enforced axiom audit, independent computations, and statement-alignment checks passed.
-The independent comparator is pending: the definitions have since been centralized to
-make equation-compiler auxiliaries identical, and this layout is awaiting the next CI run.
+**All verification gates passed** in
+[CI run 46272193806](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46272193806),
+job 141375374395, commit `74094d206a2c5ba45cc818c33313e755451f3684`.
+The library and all 22 Challenge/Solution statements compiled. The enforced axiom audit
+checked 403 library declarations and 46 named main/Solution targets. Independent exact
+computations and import/definition/statement alignment passed. The Palomar comparator
+confirmed all 22 targets; both NanoDa and Lean's default kernel accepted the exported
+solution, ending with `Your solution is okay!`.
 
 The audit rejects axioms outside `propext`, `Quot.sound`, and `Classical.choice` for every
 library declaration and named target. There are no `sorry`, `admit`, extra axioms, or
