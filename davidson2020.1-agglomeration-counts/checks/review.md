@@ -9,6 +9,7 @@ Date: 2026-11-29.
 - `checks/static_check.py --schema .../v0.4.schema.json` passed: 17 target signatures match library/Challenge/Solution; shared definitions are identical; implementation and Solution have no admission tokens/new axiom declarations; dependency pin and v0.4 metadata are valid.
 - `checks/verify.py` passed: all 987 unlabelled trees of size at most 12 against an independent subset count; individual root counts against all permutations for 25 trees of size at most 7; lower bound, equality class, stronger leaf factor, and evenness checked.
 - CLI examples returned 8 orders for the four-vertex path and 12 for the four-vertex star, with root-count vectors `[1,3,3,1]` and `[6,2,2,2]` respectively.
+- An independent research agent checked the original source definition, mathematical bridge, lower-bound equality proof, singleton cases, and the principal Mathlib path/induced-tree/degree APIs. No substantive issue was found. Explicit sum-notation scopes were added conservatively after that review.
 - Paper PDF generated, all six pages rendered, and layout inspected. No clipped equations, missing references, or overflowing text observed.
 - Reproducible `submission.zip` generated from the complete directory, excluding caches and transient TeX outputs.
 
