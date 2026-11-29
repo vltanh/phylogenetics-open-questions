@@ -1,0 +1,381 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{example}[lemma]{Example}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem*{f81cor}{Corollary 4.1 (Equal-input reconstruction)}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\ind}{\mathbf 1}
+\title{Weighted maxZ on phylogenetic trees:\\a complete scalar-normalization criterion}
+\author{The-Anh Vu-Le\\\small Research draft prepared with AI assistance}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Ahola et al.\ (2006) proposed adding sequence weights to their maxZ conservation
+score. We give its exact second-moment normalization for a known homogeneous
+stationary reversible tree model and any fixed nonnegative weights.
+A single effective sample size works for \emph{every} residue scoring direction
+if and only if the model is equal-input, or all positively weighted taxa have
+zero pairwise distance. The characterization has no restriction on tree size,
+shape, clock structure, or stationary residue frequencies. A prescribed finite
+scoring matrix can admit a scalar even outside this class; we give its exact
+criterion and a DNA example separating the two questions.
+A tree recurrence computes all modal variance factors in linear time per
+spectral rate without constructing a pairwise-distance table.
+The results concern null covariances, not the null law of a maximum or empirical
+alignment accuracy. Complete Lean proof-source drafts accompany all numbered
+finite statements; compilation and kernel checking have not been performed.
+\end{abstract}
+
+\section{Question, scope, and prior work}
+The maxZ statistic standardizes each scoring-matrix row against a multinomial
+background and takes the largest standardized value. Its authors explicitly
+left sequence weighting for future work \cite{ahola2006}; their 2008 follow-up
+still uses the multinomial covariance \cite{ahola2008}. We address catalogue
+question \texttt{ahola2006.2}: how should the normalization change when the
+weighted residues are phylogenetically dependent?
+
+Sequence weighting and covariance-based weights are established subjects.
+Newberg, McCue and Lawrence \cite{newberg} derive the equal-input covariance
+and optimal unconstrained weights, and discuss negative weights. We make no
+priority claim for generalized least squares or for the idea of an effective
+sample size. Parameter dependence of effective sample size is also explicit
+in the phylogenetic literature \cite{bartoszek}. De Maio et al.\ \cite{demaio}
+develop computationally efficient phylogenetic novelty weights. Such weights,
+when fixed independently of the tested column, can be used in our formula.
+Our proposed contribution is the exact \emph{all-scoring-direction}
+classification, its fixed-matrix boundary, and a concrete evaluator for the
+full variance correction.
+
+Throughout, the tree, model, and weights are supplied. We do not claim that
+weights fitted to the tested residues have the same unconditional moments.
+The results do not choose an empirically best weighting rule, infer an unknown
+tree, or provide maxZ tail probabilities. They are a constructive partial
+answer to the original alignment-quality question.
+
+\section{The supplied spectral model and literal covariance}
+Let $A$ be a finite residue alphabet with $|A|\ge2$, and let
+$\pi_a>0$, $\sum_a\pi_a=1$. A supplied centered orthonormal spectral basis
+consists of $\phi_k:A\to\R$, $k\in K$, where $K$ is nonempty, satisfying
+\begin{align}
+ \sum_a\pi_a\phi_k(a)&=0,&
+ \sum_a\pi_a\phi_k(a)\phi_l(a)&=\ind_{\{k=l\}}, \label{eq:basis}\\
+ \pi_a\pi_b\sum_k\phi_k(a)\phi_k(b)
+   &=\ind_{\{a=b\}}\pi_a-\pi_a\pi_b. \label{eq:complete}
+\end{align}
+For positive modal rates $\lambda_k$, the two-taxon joint law at distance $t$ is
+\begin{equation}
+ J_t(a,b)=\pi_a\pi_b\left[1+\sum_k e^{-\lambda_k t}
+                                  \phi_k(a)\phi_k(b)\right]. \label{eq:joint}
+\end{equation}
+The scientific model requires $J_t$ to be nonnegative and
+$P_t(a,b)=J_t(a,b)/\pi_a$ to be stochastic.
+For a homogeneous stationary reversible irreducible generator $Q$, this is
+the usual spectral description: with $D=\operatorname{diag}(\pi)$,
+$-D^{1/2}QD^{-1/2}$ is symmetric; its nonconstant eigenvectors give
+$\phi_k$ and its positive eigenvalues give $\lambda_k$.
+Stationarity and reversibility give \eqref{eq:joint} along the path between
+two leaves. This standard passage from a CTMC to its supplied spectral
+description is background, not a formalized spectral theorem in this project.
+The Lean statements use exactly \eqref{eq:basis}--\eqref{eq:joint}.
+
+For a scoring direction $f:A\to\R$, write
+$\mu_f=\sum_a\pi_af(a)$ and
+$c_k(f)=\sum_a\pi_af(a)\phi_k(a)$.
+
+\begin{lemma}[Pair and one-site covariance]\label{lem:pair}
+For every $f,g:A\to\R$,
+\begin{align*}
+ \sum_{a,b}[J_t(a,b)-\pi_a\pi_b]f(a)g(b)
+     &=\sum_k c_k(f)c_k(g)e^{-\lambda_k t},\\
+ \sum_a\pi_af(a)g(a)-\mu_f\mu_g
+     &=\sum_kc_k(f)c_k(g).
+\end{align*}
+\end{lemma}
+\begin{proof}
+Substitute \eqref{eq:joint}, cancel the product of the marginal probabilities,
+interchange the three finite sums, and separate the sums over $a$ and $b$.
+For the second equality, expand the right-hand side, use
+\eqref{eq:complete}, and sum the diagonal term.
+\end{proof}
+
+Let the leaf set be $I$, let $d_{ij}$ be its finite path distances, and fix
+$w_i\ge0$ with $\sum_iw_i=1$. The weighted residue profile is
+$\widehat p_a=\sum_iw_i\ind_{\{X_i=a\}}$.
+Define
+\begin{equation}
+ F_w(r)=\sum_{i,j}w_iw_j e^{-r d_{ij}}. \label{eq:factor}
+\end{equation}
+
+\begin{theorem}[Exact weighted-profile covariance]\label{thm:cov}
+For any scoring directions $f,g$,
+\[
+ \Cov\left(\sum_iw_if(X_i),\sum_jw_jg(X_j)\right)
+       =\sum_k c_k(f)c_k(g)F_w(\lambda_k).
+\]
+In particular the exact null variance of the weighted row numerator
+$f^\mathsf{T}(\widehat p-\pi)$ is
+$\sum_k c_k(f)^2F_w(\lambda_k)$.
+\end{theorem}
+\begin{proof}
+Expand the covariance as
+$\sum_{i,j}w_iw_j\sum_{a,b}[J_{d_{ij}}(a,b)-\pi_a\pi_b]f(a)g(b)$.
+Apply Lemma~\ref{lem:pair} and interchange the finite leaf and mode sums.
+This is the literal \texttt{rawCovariance} expression used in Lean.
+\end{proof}
+
+Thus each nonconstant maxZ row can use the denominator
+\[
+ \left(\sum_kc_k(f)^2F_w(\lambda_k)\right)^{1/2}.
+\]
+Taking a maximum afterwards does not make that maximum Gaussian or supply a
+p-value. Simulation or another justified calculation of its joint null law
+would still be needed for the original significance-based AQ procedure.
+
+\section{Exactly when one scalar is enough}
+Call the weighted support \emph{clonal} if $d_{ij}=0$ whenever $w_iw_j>0$.
+This includes a weight concentrated on a single taxon.
+
+\begin{lemma}[Monotonicity and clone degeneracy]\label{lem:monotone}
+For nonnegative distances and weights, $F_w$ is nonincreasing.
+If $w_i,w_j,d_{ij}>0$ for some pair, it is strictly decreasing on $\R$.
+If the support is clonal, then
+$F_w(r)=(\sum_iw_i)^2$ for every $r$, hence it equals $1$ for normalized weights.
+With any positive weight, $F_w(r)>0$ for every finite $r$.
+\end{lemma}
+\begin{proof}
+Each summand of \eqref{eq:factor} is nonincreasing in $r$.
+A summand with positive coefficient and positive distance is strictly
+decreasing, so the finite sum is strictly decreasing.
+On clonal support every nonzero summand has exponential factor $1$;
+their sum is $(\sum_iw_i)^2$.
+A positive diagonal coefficient contributes a strictly positive exponential
+term, and all other terms are nonnegative.
+\end{proof}
+
+\begin{theorem}[Complete scalar-normalization criterion]\label{thm:scalar}
+There is a scalar $\gamma$ such that
+\[
+ \Var\left(\sum_iw_if(X_i)\right)
+       =\gamma\left(\sum_a\pi_af(a)^2-\mu_f^2\right)
+       \qquad\text{for every }f:A\to\R
+\]
+if and only if all the rates $\lambda_k$ are equal, or the support is clonal.
+\end{theorem}
+\begin{proof}
+For $f=\phi_k$, orthonormality makes its one-site variance $1$ and its
+weighted variance $F_w(\lambda_k)$.
+Consequently a scalar working in every direction forces
+$F_w(\lambda_k)=\gamma$ for every $k$.
+If the support is not clonal, nonnegative distances imply a positively
+weighted pair at positive distance. Lemma~\ref{lem:monotone} makes $F_w$
+injective, so all rates are equal. Conversely, equal rates give equal mode
+factors, and clonal support gives the factor $1$. Theorem~\ref{thm:cov} then
+proves the displayed equality for every $f$.
+\end{proof}
+
+\begin{f81cor}
+For the explicitly reconstructed generator
+$Q_{ab}=-\pi_b\sum_k\lambda_k\phi_k(a)\phi_k(b)$ and any $\rho$,
+\[
+ Q_{ab}=\rho(\pi_b-\ind_{\{a=b\}})\quad\text{for all }a,b
+ \quad\Longleftrightarrow\quad
+ \lambda_k=\rho\quad\text{for all }k.
+\]
+Thus the single-rate class in Theorem~\ref{thm:scalar} is exactly the
+equal-input class (F81 on DNA).
+\end{f81cor}
+\begin{proof}
+With all rates equal, multiply \eqref{eq:complete} by $-\rho/\pi_a$.
+Conversely, the spectral formula gives $Q\phi_k=-\lambda_k\phi_k$, while
+the equal-input formula and centering give $Q\phi_k=-\rho\phi_k$.
+The norm-one eigenfunction $\phi_k$ is not zero, so $\lambda_k=\rho$.
+\end{proof}
+
+\begin{theorem}[Sharp envelope]\label{thm:envelope}
+Let $\lambda_{\min}$ and $\lambda_{\max}$ be attained extreme modal rates.
+For every $f$,
+\[
+ F_w(\lambda_{\max})\Var_\pi(f)
+ \ \le\ \Var\left(\sum_iw_if(X_i)\right)
+ \ \le\ F_w(\lambda_{\min})\Var_\pi(f).
+\]
+Both endpoints are attained by corresponding eigenfunctions $\phi_k$.
+\end{theorem}
+\begin{proof}
+Every factor lies between the two endpoints by Lemma~\ref{lem:monotone}.
+Multiply by the nonnegative coefficients $c_k(f)^2$, sum, and use
+Lemma~\ref{lem:pair}. A single eigenfunction has only one nonzero coefficient.
+\end{proof}
+
+\section{A linear tree evaluator}
+Represent the tree as a rooted binary tree, with nonnegative lengths $a,b$
+to its two child subtrees. Zero-length edges allow polytomies and exact clones
+in the usual binary representation. At a leaf of mass $w$, set $(S,V)=(w,w^2)$.
+At an internal node with child outputs $(S_L,V_L),(S_R,V_R)$, set
+\begin{equation}
+ u=e^{-ra}S_L,\qquad v=e^{-rb}S_R,\qquad
+ (S,V)=(u+v,\ V_L+V_R+2uv). \label{eq:tree}
+\end{equation}
+
+\begin{theorem}[Evaluator correctness and cost]\label{thm:algorithm}
+At every subtree root $v$, the recurrence gives
+\[
+ S=\sum_{i\text{ below }v}w_i e^{-r d(v,i)},\qquad
+ V=\sum_{i,j\text{ below }v}w_iw_j e^{-r d(i,j)}.
+\]
+In particular its final $V$ is $F_w(r)$.
+The explicit ordered-pair specification contains exactly $n^2$ terms for $n$
+leaves, whereas the recurrence's operation counter satisfies
+$\mathrm{work}+13=14n$.
+The counter charges one multiplication at a leaf and, at an internal node,
+six multiplications, three additions, two negations, and two exponential calls.
+\end{theorem}
+\begin{proof}
+At a leaf both formulas are immediate. Within-child pairs contribute $V_L+V_R$.
+For a cross pair its path length is the sum of its two distances from the parent,
+so the cross contribution factors as $uv$ in each orientation. Root attenuations
+add, proving \eqref{eq:tree} by induction.
+If the child leaf counts are $m,n$, their pair lists contribute
+$m^2+n^2+2mn=(m+n)^2$. Finally
+$W_L+W_R+13+13=14m+14n$, giving the stated operation identity inductively.
+\end{proof}
+
+After one spectral decomposition, the recurrence takes $O(nr)$ real operations
+for $r$ distinct nonzero rates; factors for repeated rates can be reused.
+Processing one rate at a time uses $O(n+r)$ storage including the tree.
+The exact formal cost result is the stated counter identity; bit complexity,
+floating-point error, CTMC diagonalization, and Python-to-Lean program
+refinement are not formalized. For fixed weights and tree the factors can be
+reused across every alignment column. The supplied NumPy prototype accepts a
+generator, stationary distribution, binary tree, nonnegative weights, observed
+residues, and scoring rows, and reports the corrected variances and maxZ value.
+
+\section{A fixed scoring matrix has a different criterion}
+\begin{example}[A DNA separation]\label{ex:dna}
+Take uniform $\pi$ and the symmetric generator with diagonal $-5/4$,
+rate $3/4$ within the pairs $\{1,2\}$ and $\{3,4\}$, and rate $1/4$
+between them. At distance $\log 2$ its transition matrix is
+\[
+ P=\begin{pmatrix}
+ 1/2&1/4&1/8&1/8\\1/4&1/2&1/8&1/8\\
+ 1/8&1/8&1/2&1/4\\1/8&1/8&1/4&1/2
+ \end{pmatrix}.
+\]
+For two equally weighted taxa, the scoring directions
+$(1,1,-1,-1)$ and $(1,-1,1,-1)$ have one-site variance $1$ and weighted
+variances $3/4$ and $5/8$, respectively. Therefore no all-direction scalar
+exists. Nevertheless every residue-indicator scoring row has one-site
+variance $3/16$ and weighted variance $1/8$; the identity scoring matrix
+has the common variance multiplier $2/3$.
+\end{example}
+\begin{proof}
+The matrix is symmetric, strictly positive, and row stochastic.
+For each displayed row, sum the sixteen probabilities
+$\pi_aP_{ab}$ times
+$[(f(a)+f(b))/2-\mu_f]^2$.
+These finite rational calculations, including the no-scalar consequence, are
+literal Lean targets. The generator's modal rates are $1,2,2$; its elementary
+matrix-exponential interpretation identifies the standard DNA model, while
+the example's formal calculation starts from the displayed $P$.
+\end{proof}
+
+\begin{proposition}[Exact fixed-family test]\label{prop:fixed}
+Let a nonempty prescribed family of scoring rows have modal coefficient
+vectors $c_a$ and positive one-site variances
+$B_a=\sum_kc_{ak}^2$. Put $V_a=\sum_kc_{ak}^2F_w(\lambda_k)$.
+There exists a scalar $\gamma$ with $V_a=\gamma B_a$ for every row if and only if
+\[
+ V_aB_b=V_bB_a\qquad\text{for every pair of rows }a,b.
+\]
+Equivalently, all normalized modal-energy vectors
+$(c_{ak}^2/B_a)_k$ have the same inner product with the factor vector.
+\end{proposition}
+\begin{proof}
+The forward implication is multiplication. For the reverse implication,
+fix a row $a_0$ and set $\gamma=V_{a_0}/B_{a_0}$; the pairwise identity
+and $B_{a_0}>0$ give the result.
+\end{proof}
+
+\section{Verification and remaining work}
+The proof library and its independent Palomar Challenge use explicit finite
+sums, the supplied spectral-basis identities, and a recursive tree data type.
+No theorem assumes the covariance conclusion, scalar criterion, or recurrence
+correctness. The following map covers every numbered statement:
+\begin{center}\small
+\begin{tabular}{p{.22\linewidth}>{\raggedright\arraybackslash}p{.70\linewidth}}
+\toprule
+Paper result & Lean declarations in namespace \texttt{WeightedMaxZ}\\
+\midrule
+Lemma 1 & \texttt{pair\_covariance\_spectral}, \texttt{iid\_covariance\_spectral}\\
+Theorem 2 & \texttt{raw\_covariance\_spectral}\\
+Lemma 3 & \texttt{factor\_antitone}, \texttt{factor\_strictAnti},
+ \texttt{factor\_clones}, \texttt{factor\_pos}\\
+Theorem 4 & \texttt{scalar\_at\_iff}, \texttt{scalar\_calibration\_iff}\\
+Corollary 4.1 & \texttt{generator\_equal\_input\_iff}\\
+Theorem 5 & \texttt{raw\_spectral\_envelope}, \texttt{mode\_variances}\\
+Theorem 6 & \texttt{tree\_eval\_correct}, \texttt{pair\_terms\_length},
+ \texttt{tree\_eval\_work}\\
+Example 7 & \texttt{dna\_transition\_valid}, \texttt{dna\_distinct\_variance\_factors},
+ \texttt{dna\_no\_all\_score\_scalar}, \texttt{dna\_indicators\_share\_scalar}\\
+Proposition 8 & \texttt{fixed\_rows\_iff}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The deterministic checks compare the recurrence against explicit path distances
+on 591 weighted binary trees, make 1,773 exact pair-sum comparisons, and test
+73,875 modal-envelope certificates. An independently written check enumerates
+1,024 hidden-state assignments on a three-leaf reversible DNA model with three
+different rates; nine modal covariances and nine arbitrary row variances agree
+with the formulas. These checks supplement the proofs.
+
+The Lean sources have been reviewed without compilation. They are proof drafts,
+not kernel-verified results; Comparator, NanoDa, and an executed axiom audit
+remain pending. The standard CTMC spectral reduction, probabilistic sampling
+semantics, and numerical eigensolver are explicitly outside the finite Lean
+targets. No independent human review, publication-priority certification, or
+Palomar acceptance is claimed.
+
+The next scientific tasks are justified max-statistic tail calculations,
+the effect of estimating trees and weights from the same data, and a biological
+comparison of weighting choices. Those questions remain open in this package.
+
+\begin{thebibliography}{9}
+\bibitem{ahola2006}
+V. Ahola, T. Aittokallio, M. Vihinen, and E. Uusipaikka.
+A statistical score for assessing the quality of multiple sequence alignments.
+\emph{BMC Bioinformatics} 7, 484 (2006).
+\href{https://doi.org/10.1186/1471-2105-7-484}{doi:10.1186/1471-2105-7-484}.
+\bibitem{ahola2008}
+V. Ahola et al.
+Model-based prediction of sequence alignment quality.
+\emph{Bioinformatics} 24, 2165--2171 (2008).
+\href{https://doi.org/10.1093/bioinformatics/btn414}{doi:10.1093/bioinformatics/btn414}.
+\bibitem{newberg}
+L. A. Newberg, L. A. McCue, and C. E. Lawrence.
+The relative inefficiency of sequence weights approaches in determining a
+nucleotide position weight matrix.
+\emph{Statistical Applications in Genetics and Molecular Biology} 4 (2005).
+\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC1479456/}{Open-access manuscript}.
+\bibitem{bartoszek}
+K. Bartoszek.
+Phylogenetic effective sample size.
+\emph{Journal of Theoretical Biology} (2016).
+\href{https://www.sciencedirect.com/science/article/pii/S002251931630159X}{Publisher article}.
+\bibitem{demaio}
+N. De Maio et al.
+A phylogenetic approach for weighting genetic sequences.
+\emph{BMC Bioinformatics} 22, 285 (2021).
+\href{https://doi.org/10.1186/s12859-021-04183-8}{doi:10.1186/s12859-021-04183-8}.
+\end{thebibliography}
+\end{document}
