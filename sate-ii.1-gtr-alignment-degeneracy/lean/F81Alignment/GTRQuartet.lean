@@ -240,17 +240,19 @@ theorem site_le_weight (K : ReversibleSemigroup) (l : QuartetLengths) (c : Colum
 
 theorem site_le_singleton (K : ReversibleSemigroup) (l : QuartetLengths) (c : Column)
     (i : Fin 4) (a : State) (hc : c i = some a) : site K l c ≤ K.freq.prob a := by
-  fin_cases i
-  · simpa only [singletonWeight, hc] using
-      (site_le_pair K l c).trans (pairEvidence_le_first K l.left₀ l.left₂ (c 0) (c 2))
-  · simpa only [singletonWeight, hc] using
-      (site_le_right_pair K l c).trans
+  have hs (j : Fin 4) : site K l c ≤ singletonWeight K.freq (c j) := by
+    fin_cases j
+    · exact (site_le_pair K l c).trans
+        (pairEvidence_le_first K l.left₀ l.left₂ (c 0) (c 2))
+    · exact (site_le_right_pair K l c).trans
         (pairEvidence_le_first K l.right₁ l.right₃ (c 1) (c 3))
-  · simpa only [singletonWeight, hc] using
-      (site_le_pair K l c).trans (pairEvidence_le_second K l.left₀ l.left₂ (c 0) (c 2))
-  · simpa only [singletonWeight, hc] using
-      (site_le_right_pair K l c).trans
+    · exact (site_le_pair K l c).trans
+        (pairEvidence_le_second K l.left₀ l.left₂ (c 0) (c 2))
+    · exact (site_le_right_pair K l c).trans
         (pairEvidence_le_second K l.right₁ l.right₃ (c 1) (c 3))
+  have hi := hs i
+  rw [hc] at hi
+  exact hi
 
 theorem site_allgap (K : ReversibleSemigroup) (l : QuartetLengths) (c : Column)
     (h : ∀ i, c i = none) : site K l c = 1 := by

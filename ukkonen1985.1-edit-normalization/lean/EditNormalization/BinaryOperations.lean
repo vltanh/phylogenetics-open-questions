@@ -62,6 +62,7 @@ theorem insert_target (hα : BinaryAlphabet α)
           subst a
           cases l with
           | nil =>
+              change u :: y = r at hy
               subst r
               rcases hα u v huv b with hb | hb
               · subst b

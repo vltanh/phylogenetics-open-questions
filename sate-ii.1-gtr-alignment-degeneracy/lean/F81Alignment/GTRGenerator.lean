@@ -11,6 +11,10 @@ public import Mathlib.Tactic.NormNum
 noncomputable section
 open scoped BigOperators NNReal Matrix.Norms.Operator
 
+-- Matrix exponential lemmas transport the operator norm to the canonical
+-- product topology. Mathlib uses this elaboration option for the same bridge.
+set_option backward.isDefEq.respectTransparency false
+
 namespace GTRAlignment
 
 abbrev RateMatrix := Matrix State State ℝ
@@ -37,7 +41,9 @@ theorem matrix_pow_nonneg (A : RateMatrix) (hA : ∀ a b, 0 ≤ A a b)
 theorem matrix_exp_nonneg (A : RateMatrix) (hA : ∀ a b, 0 ≤ A a b)
     (a b : State) : 0 ≤ NormedSpace.exp A a b := by
   have hs := NormedSpace.expSeries_summable' (𝕂 := ℝ) A
-  rw [NormedSpace.exp_eq_tsum ℝ, Pi.tsum_apply hs,
+  rw [NormedSpace.exp_eq_tsum ℝ]
+  change 0 ≤ (∑' n : ℕ, (n.factorial : ℝ)⁻¹ • A ^ n) a b
+  rw [Pi.tsum_apply hs,
     Pi.tsum_apply (Pi.summable.mp hs a)]
   exact tsum_nonneg fun n =>
     mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _)) (matrix_pow_nonneg A hA n a b)
@@ -77,7 +83,7 @@ theorem transition_nonneg (G : Generator) (t : ℝ≥0) (a b : State) :
   have hcomm : Commute ((-(t : ℝ) * c) • (1 : RateMatrix))
       ((t : ℝ) • (G.rate + c • (1 : RateMatrix))) := by
     show _ * _ = _ * _
-    simp only [Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one]
+    simp only [Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one, smul_smul, mul_comm]
   unfold transition
   rw [heq, Matrix.exp_add_of_commute _ _ hcomm, matrix_exp_scalar,
     Matrix.smul_mul, one_mul]
@@ -88,8 +94,9 @@ theorem transition_row_sum (G : Generator) (t : ℝ≥0) (a : State) :
   let J : RateMatrix := fun _ _ => 1
   have h : SemiconjBy J (0 : RateMatrix) ((t : ℝ) • G.rate) := by
     show J * 0 = ((t : ℝ) • G.rate) * J
+    rw [mul_zero]
     ext i j
-    simp only [mul_zero, Matrix.zero_apply, Matrix.mul_apply, Matrix.smul_apply,
+    simp only [Matrix.zero_apply, Matrix.mul_apply, Matrix.smul_apply,
       smul_eq_mul, J, mul_one, ← Finset.mul_sum, G.row_sum, mul_zero]
   have he := congrArg (fun M : RateMatrix => M a 0) h.exp_right
   simpa only [NormedSpace.exp_zero, mul_one, Matrix.mul_apply, J, mul_one,
@@ -103,7 +110,11 @@ theorem transition_reversible (G : Generator) (t : ℝ≥0) (a b : State) :
     ext i j
     simp only [D, Matrix.diagonal_mul, Matrix.mul_diagonal, Matrix.transpose_apply,
       Matrix.smul_apply, smul_eq_mul]
-    nlinarith [G.reversible i j]
+    calc
+      G.freq.prob i * ((t : ℝ) * G.rate i j) =
+          (t : ℝ) * (G.freq.prob i * G.rate i j) := by ring
+      _ = (t : ℝ) * (G.freq.prob j * G.rate j i) := by rw [G.reversible]
+      _ = (t : ℝ) * G.rate j i * G.freq.prob j := by ring
   have he := congrArg (fun M : RateMatrix => M a b) h.exp_right
   simpa only [Matrix.exp_transpose, D, Matrix.diagonal_mul, Matrix.mul_diagonal,
     Matrix.transpose_apply, transition, mul_comm] using he

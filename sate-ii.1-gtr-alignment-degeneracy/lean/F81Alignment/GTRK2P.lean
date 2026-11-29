@@ -6,6 +6,7 @@ public import Mathlib.Tactic.FinCases
 @[expose] public section
 noncomputable section
 open scoped BigOperators NNReal Matrix.Norms.Operator
+set_option backward.isDefEq.respectTransparency false
 
 namespace GTRAlignment.K2P
 
