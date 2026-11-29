@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Counting neighbor-joining agglomeration orders by the internal skeleton
+  description: Exact source-definition bridge and finite enumerator for Davidson--Martin del Campo Problem
+    3.5; sharp minimum and path equality classification for all finite internal trees. Companion Python
+    evaluation applies the classical rooted hook formula and reroot algorithm.
+  authors:
+  - OpenAI research assistant (AI-assisted draft; maintainer attribution pending)
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C30
+  - 05C05
+  - 92D15
+sources:
+- title: Counting neighbor-joining agglomeration orders by the internal skeleton
+  type: original-proof
+  location: docs/paper.tex, Theorems 1, 2 and 4, Lemma 3, Corollary 5
+  relationship: formalizes
+  note: The accompanying self-contained draft; numbered results have source-reviewed Lean proofs, not
+    compiled.
+- title: Combinatorial and Computational Investigations of Neighbor-Joining Bias
+  authors:
+  - Ruth Davidson
+  - Abraham Martín del Campo
+  id: doi:10.3389/fgene.2020.584785
+  type: article
+  location: Frontiers in Genetics 11 (2020), 584785; Definition 3.1 and Problem 3.5
+  relationship: adapts
+  note: Source agglomeration orders are decreasing internal labels away from infinity. The bridge proves
+    equivalence with pruning lists. Theorem 3.3 supplies the optional final-tie interpretation.
+  author_endorsement: not-contacted
+- title: 'Rumors in a Network: Who''s the Culprit?'
+  authors:
+  - Devavrat Shah
+  - Tauhid Zaman
+  id: doi:10.1109/TIT.2011.2158885
+  type: article
+  location: IEEE Transactions on Information Theory 57(8) (2011), 5163-5181
+  relationship: background
+  note: Classical rooted hook counts and linear arithmetic reroot evaluation, credited explicitly. The
+    efficient Python implementation and complexity are not Lean targets.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: SOURCE-REVIEWED, UNCOMPILED DRAFT. Lean compilation, kernel verification, comparator, and axiom
+    extraction were not run, as requested. No elaboration or kernel-check claim is made. The concrete
+    graph/list development supplies the complete source-rank bridge, enumerator/cardinality correctness,
+    recurrence, leaf identity, sharp minimum and equality case. The binary-phylogeny corollary takes the
+    internal skeleton and m+2=n as inputs; the separate taxon-labelled phylogeny datatype and the fast
+    hook/reroot evaluator are outside the formal boundary.
+  sorry_count: 0
+  sorry_in_definitions: 0
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI ChatGPT
+    tool_setup: Parallel research task; original and later primary sources inspected; concrete Lean source
+      drafted and APIs checked against pinned Mathlib sources; exact standard-library Python checks. No
+      Lean compilation.
+    prompting_notes: Prioritize statistics open questions by tractability and impact; package one question
+      in the reference Palomar layout; source-reviewed proof draft with no compilation needed.
+  notes: AI-assisted draft; no attribution to an unconsulted human author. Source authors have not been
+    contacted.
+fidelity:
+  divergences: All numbered manuscript results are matched to concrete Lean declarations. The path/list
+    equivalence is proved rather than assumed. The paper translates a binary phylogeny to its internal
+    skeleton; Lean receives that skeleton with m+2=n. The classical hook-length/reroot formula and Python
+    efficiency implementation are explicitly cited background outside the formalized statements. Draft
+    status is not evidence of elaboration or kernel verification.
+review:
+  status: self-assessed-source-review-uncompiled
+  reviewers:
+  - OpenAI research assistant
+  notes: Mathematical argument checked against the original definition; key Mathlib APIs inspected; definitions
+    and 17 target signatures checked by script. Independent finite checks cover all 987 unlabelled trees
+    through size 12 and all permutations for 25 trees through size 7. No compiler or comparator execution.
+alignment:
+  namespace: AgglomerationChallenge
+  statements:
+  - source: 'Theorem 1: path/rank source bridge'
+    lean: AgglomerationChallenge.rank_local_iff_path
+    module: Agglomeration.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 1: local rank listing and deletion'
+    lean: AgglomerationChallenge.prunes_iff_local
+    module: Agglomeration.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 1: complete source-order/enumerator bridge'
+    lean: AgglomerationChallenge.source_order_iff_enumerated
+    module: Agglomeration.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 2: enumeration semantics'
+    lean: AgglomerationChallenge.mem_enumerate_iff
+    module: Agglomeration.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 2: numerical and enumeration agreement'
+    lean: AgglomerationChallenge.card_enumerate
+    module: Agglomeration.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 2: exact recurrence'
+    lean: AgglomerationChallenge.count_recurrence
+    module: Agglomeration.Solution
+    status: draft-uncompiled
+  - source: 'Lemma 3: deletion preserves a nonempty tree'
+    lean: AgglomerationChallenge.tree_erase
+    module: Agglomeration.Solution
+    status: draft-uncompiled
+  - source: 'Lemma 3: leaf/excess identity'
+    lean: AgglomerationChallenge.leaf_excess
+    module: Agglomeration.Solution
+    status: draft-uncompiled
+  - source: 'Lemma 3: equality class for two leaves'
+    lean: AgglomerationChallenge.two_leaves_iff_path
+    module: Agglomeration.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 4: universal lower bound'
+    lean: AgglomerationChallenge.count_lower
+    module: Agglomeration.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 4: exact equality class'
+    lean: AgglomerationChallenge.count_eq_lower_iff_path
+    module: Agglomeration.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 4: stronger leaf-factor bound'
+    lean: AgglomerationChallenge.leaf_factor_lower
+    module: Agglomeration.Solution
+    status: draft-uncompiled
+  - source: 'Corollary 5: sharp phylogenetic minimum'
+    lean: AgglomerationChallenge.phylogenetic_minimum
+    module: Agglomeration.Solution
+    status: draft-uncompiled
+acknowledgements: Lean 4 and Mathlib; Davidson and Martín del Campo for the source question; Shah and
+  Zaman for the classical counting/reroot formulation.
