@@ -44,9 +44,9 @@ The interpretation as network isomorphism classes uses the external folding/unfo
 
 ## Verification
 
-[GitHub Actions run 46270635366](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270635366), on source commit `31b8e5d06c4458dbf90373a057a57a16ad6a2b2d`, completed the full Lean library and Solution build, the strict audit of all **315 declarations**, statement/definition synchronization, and the independent combinatorial checks. Every audited declaration uses only `propext`, `Classical.choice`, and `Quot.sound`.
+[GitHub Actions run 46271194919](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46271194919), on source commit `08c1c2284580c013ee44fc52f9f5ebd2002dde6f`, completed the full Lean library and Solution build, the strict audit of all **315 declarations**, statement/definition synchronization, and the independent combinatorial checks. Every audited declaration uses only `propext`, `Classical.choice`, and `Quot.sound`.
 
-The additional clean Comparator and NanoDa check is pending: that run stopped before comparison because the bundled `nanoda_bin` was absent from the runner's command search path. The completed Lean build and axiom audit are separate from this pending check.
+The clean, sandboxed Palomar Comparator also **accepted all nine targets** in [job 141372266921](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46271194919/job/141372266921). Statement comparison and axiom checks succeeded, and both the Lean and NanoDa kernels accepted the proofs. This is verification of the submission package; the package has not been submitted to Palomar or independently reviewed by a human.
 
 ## Reproduce
 
@@ -60,7 +60,7 @@ lake env lean scripts/Audit.lean
 python3 scripts/sync_challenge.py --check
 ```
 
-The proof library and Solution contain no `sorry`, additional axiom or `native_decide`. The statement-only Challenge deliberately has proof placeholders and imports no project theorem. Its definitions and statements are generated from the library. The Comparator permits only `propext`, `Quot.sound` and `Classical.choice`; the external Palomar Comparator has not yet completed successfully; see the verification status above.
+The proof library and Solution contain no `sorry`, additional axiom or `native_decide`. The statement-only Challenge deliberately has proof placeholders and imports no project theorem. Its definitions and statements are generated from the library. The accepted Comparator configuration permits only `propext`, `Quot.sound` and `Classical.choice`.
 
 From this directory:
 

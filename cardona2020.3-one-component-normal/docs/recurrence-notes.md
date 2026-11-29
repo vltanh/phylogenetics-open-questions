@@ -27,3 +27,28 @@ Still required:
 4. Verify an evaluation order and implementation if an efficient algorithm is claimed; distinguish arithmetic-operation count from bit complexity.
 
 Other columns in `checks/results.json` are exploratory data, not a claimed solution of the full question.
+
+## A concrete next boundary target
+
+The proposed decomposition suggests the following sharper target with two ordinary leaves and pending single marks:
+
+\[
+B(s,d)=F(2,s,d)=s!(d!)^2\binom{2d+s+2}{s}.
+\]
+
+This extension is **not formalized** and is not a result claimed by the paper. Its prospective proof is explicit: a core with two ordinary leaves has a stem chain above one fork and two chains below it. Double labels must occur once on each lower chain. Partition the single labels into the stem and the two lower chains. If the lower chains receive `i` and `j` single labels, their orders give
+
+\[
+s!\sum_{i,j\ge0,\ i+j\le s}
+\frac{(d+i)!}{i!}\frac{(d+j)!}{j!}.
+\]
+
+Vandermonde convolution followed by the hockey-stick identity gives the displayed candidate `B(s,d)`. Its `s=0` specialization is the verified theorem in the paper. A Lean proof would still need the full three-chain classification, the disjoint label-partition/cardinality argument, and the binomial summation.
+
+At three ordinary leaves, the root has a one-leaf side and a two-leaf side. Choosing the isolated ordinary label and the `s` reticulation labels crossing the root suggests
+
+\[
+F(3,0,k)=3\sum_{s=0}^{k}\binom{k}{s}s!B(s,k-s).
+\]
+
+This would determine the entire next row `k=n-3` after multiplying by `choose(n,3)`. It is also unformalized. Direct arithmetic checks found agreement with the implemented recurrence on all 36 profiles `0≤s,d≤5` in the two-leaf formula and all seven profiles `0≤k≤6` in the three-leaf formula. These additional comparisons use the exploratory recurrence, so they are weaker evidence than the independent insertion and graph checks accompanying the verified theorem.
