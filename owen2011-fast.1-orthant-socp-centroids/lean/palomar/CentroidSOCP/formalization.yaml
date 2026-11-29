@@ -1,0 +1,282 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: A conic formulation and vertex-cover reduction for BHV Fréchet means
+  description: Source-complete, uncompiled Lean drafts for a zero-safe conic upper distance certificate,
+    proper-support conversion, coordinate-deletion contraction, and a cover of all input-supported trees
+    by at most 2^k closed orthants. The exact epigraph converse explicitly takes a classical geodesic
+    support witness and its published distance formula.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.MG
+  - math.OC
+  - q-bio.PE
+  msc2020:
+  - 51F99
+  - 90C25
+  - 92D15
+sources:
+- title: A conic formulation and vertex-cover reduction for BHV Fréchet means
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  relationship: formalizes
+  id: https://github.com/vltanh/phylogenetics-open-questions/tree/research/geometry-more-20261129/owen2011-fast.1-orthant-socp-centroids
+  location: docs/paper.tex, Theorems 1–4 and Lemmas 5–6
+  note: Every numbered statement maps to explicit draft targets. Published geodesic-support completeness
+    is an explicit background boundary. Novelty review and compilation remain pending.
+  author_endorsement: participated
+- title: A fast algorithm for computing geodesic distances in tree space
+  authors:
+  - Megan Owen
+  - J. Scott Provan
+  id: doi:10.1109/TCBB.2010.3
+  type: article
+  relationship: background
+  location: IEEE/ACM TCBB 8 (2011), 2–13; Section 5 and the geodesic-support characterization
+  note: Supplies the original centroid question and classical completeness/path formula for geodesic supports.
+    The conversion is proved here; existence is explicit in the conditional epigraph theorem and is not
+    re-proved or declared as an axiom. The conic-to-metric direction has no support-formula hypothesis.
+  author_endorsement: not-contacted
+- title: Geometry of the space of phylogenetic trees
+  authors:
+  - Louis J. Billera
+  - Susan P. Holmes
+  - Karen Vogtmann
+  id: doi:10.1006/aama.2001.0759
+  type: article
+  relationship: background
+  location: Advances in Applied Mathematics 27 (2001), 733–767
+  note: Classical interpretation of compatible split families as trees and their nonnegative orthant metric.
+  author_endorsement: not-contacted
+- title: Polyhedral computational geometry for averaging metric phylogenetic trees
+  authors:
+  - Ezra Miller
+  - Megan Owen
+  - J. Scott Provan
+  id: doi:10.1016/j.aam.2015.04.002
+  type: article
+  relationship: background
+  location: Advances in Applied Mathematics 68 (2015), 51–91; Lemma 5.1
+  note: Credits existing mean algorithms and the no-new-splits property. Coordinate deletion contraction
+    is independently proved here; the support restriction is not claimed as new.
+  author_endorsement: not-contacted
+- title: Relative optimality conditions and algorithms for treespace Fréchet means
+  authors:
+  - Sean Skwerer
+  - Scott Provan
+  - J. S. Marron
+  id: doi:10.1137/15M1050914
+  type: article
+  relationship: background
+  location: SIAM Journal on Optimization 28 (2018), 959–988
+  note: Credits prior closed-orthant optimization, including singular boundary points.
+  author_endorsement: not-contacted
+- title: Certified geodesic bounds from incomplete incompatibility flows
+  authors:
+  - The-Anh Vu-Le
+  id: https://github.com/vltanh/phylogenetics-open-questions/pull/33
+  type: original-proof
+  relationship: adapts
+  location: amenta2007.1-certified-geodesic-bounds and its separate convex extension
+  note: Earlier unmerged draft supplied the orthant-chain setup and an unformalized scheduling idea. This
+    self-contained package adds a sorted finite grid, compatible timed paths, zero-safe coordinates, and
+    the energy proof.
+  author_endorsement: participated
+related_formalizations: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel agents checked primary papers, developed the formulation, wrote Lean and the
+      manuscript, and inspected pinned Mathlib APIs without compilation. The coordinating agent independently
+      implemented CVXPY/Clarabel, exhaustive proper-support comparisons, graph enumeration, and rational
+      upper-certificate repair/replay. A different geometry agent reviewed all mathematical modules.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: API and CPU research environment
+    prompting_notes: Continue with other theoretical geometry questions, strengthen reachable results,
+      provide matching paper and Lean, and prepare an independent Palomar package. The user said no compilation
+      was needed.
+  spend_usd: not tracked
+  notes: No Lean compilation, kernel check, axiom audit, or comparator execution was performed. Source
+    checks compare 14 library/Challenge/Solution signatures, literal definitions, imports, and absence
+    of holes/extra axioms. Numerical solver output is distinct from exactly replayed feasible upper certificates,
+    which do not certify a global optimization gap.
+status:
+  scope: 'Fourteen targets cover the numbered statements: conic upper distance, proper-support conversion
+    and conditional epigraph, projection/objective contraction, candidate soundness/coverage/count/global
+    reduction, scalar ordering/zero trimming/cone equivalence, grid existence and timed-path energy. Classical
+    existence/completeness of geodesic supports is not formalized here. Sources are complete but uncompiled.'
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  axiom_audit: Not run. The list is the standard permitted set and provisional upper bound, not an observed
+    dependency report. No additional axioms are declared.
+  verification: mathematically agent-reviewed, source-audited, uncompiled
+  main_results:
+  - declaration: CentroidSOCP.cone_upper_bound
+    file: CentroidSOCP/Schedule.lean
+    sorry_count: 0
+    comparator_config: palomar/CentroidSOCP/comparator.json
+    literature_dependencies: []
+  - declaration: CentroidSOCP.proper_support_cone
+    file: CentroidSOCP/Support.lean
+    sorry_count: 0
+    comparator_config: palomar/CentroidSOCP/comparator.json
+    literature_dependencies: []
+  - declaration: CentroidSOCP.epigraph_from_geodesic_support
+    file: CentroidSOCP/Support.lean
+    sorry_count: 0
+    comparator_config: palomar/CentroidSOCP/comparator.json
+    literature_dependencies:
+    - statement: Every BHV pair admits a geodesic support and the classical path-length formula; explicit
+        witness hypotheses appear in this conditional theorem.
+      source: A fast algorithm for computing geodesic distances in tree space
+  - declaration: CentroidSOCP.restriction_contraction
+    file: CentroidSOCP/Projection.lean
+    sorry_count: 0
+    comparator_config: palomar/CentroidSOCP/comparator.json
+    literature_dependencies: []
+  - declaration: CentroidSOCP.frechet_restriction
+    file: CentroidSOCP/Projection.lean
+    sorry_count: 0
+    comparator_config: palomar/CentroidSOCP/comparator.json
+    literature_dependencies: []
+  - declaration: CentroidSOCP.candidate_sound
+    file: CentroidSOCP/Cover.lean
+    sorry_count: 0
+    comparator_config: palomar/CentroidSOCP/comparator.json
+    literature_dependencies: []
+  - declaration: CentroidSOCP.candidate_covers
+    file: CentroidSOCP/Cover.lean
+    sorry_count: 0
+    comparator_config: palomar/CentroidSOCP/comparator.json
+    literature_dependencies: []
+  - declaration: CentroidSOCP.candidate_count
+    file: CentroidSOCP/Cover.lean
+    sorry_count: 0
+    comparator_config: palomar/CentroidSOCP/comparator.json
+    literature_dependencies: []
+  - declaration: CentroidSOCP.global_from_candidates
+    file: CentroidSOCP/Cover.lean
+    sorry_count: 0
+    comparator_config: palomar/CentroidSOCP/comparator.json
+    literature_dependencies: []
+  - declaration: CentroidSOCP.cone_time_order
+    file: CentroidSOCP/Scalar.lean
+    sorry_count: 0
+    comparator_config: palomar/CentroidSOCP/comparator.json
+    literature_dependencies: []
+  - declaration: CentroidSOCP.trim_zero_rows
+    file: CentroidSOCP/Support.lean
+    sorry_count: 0
+    comparator_config: palomar/CentroidSOCP/comparator.json
+    literature_dependencies: []
+  - declaration: CentroidSOCP.rotated_cone_iff
+    file: CentroidSOCP/Scalar.lean
+    sorry_count: 0
+    comparator_config: palomar/CentroidSOCP/comparator.json
+    literature_dependencies: []
+  - declaration: CentroidSOCP.grid_exists
+    file: CentroidSOCP/Grid.lean
+    sorry_count: 0
+    comparator_config: palomar/CentroidSOCP/comparator.json
+    literature_dependencies: []
+  - declaration: CentroidSOCP.timed_upper_bound
+    file: CentroidSOCP/Geometry.lean
+    sorry_count: 0
+    comparator_config: palomar/CentroidSOCP/comparator.json
+    literature_dependencies: []
+fidelity:
+  divergences: The finite nonnegative orthant-chain model generalizes splits to a symmetric compatibility
+    relation and permits extra axes for all other topologies. Candidate lengths may vanish. Option-valued
+    support assignments explicitly leave zero/Euclidean axes unused. Theorem 2(b) retains its published
+    geodesic-support witness and distance formula; the new conic-to-metric direction assumes no desired
+    metric bound. The fixed-orthant conic interpretation uses that cited classical completeness theorem.
+    Numerical code is not extracted from Lean.
+review:
+  status: agent-reviewed, uncompiled draft
+  reviewers:
+  - 'Independent geometry research agent: Grid, Scalar, Geometry, Schedule, Support, Projection, Cover'
+  - 'Coordinating OpenAI agent: independent implementation, mathematical manuscript review, numerical
+    and exact certificate checks'
+  notes: Review found no substantive mathematical gap in zero coordinates, grid cuts and union supports,
+    timed energy, ratio direction, projection, or cover reduction. No person reviewed the proofs line
+    by line. Kernel verification, comparator pass, original-author endorsement, and Palomar submission
+    are not claimed.
+alignment:
+  namespace: CentroidSOCPChallenge
+  status_meaning: draft-source-complete means supplied hole-free proof source, not elaboration or kernel
+    verification
+  statements:
+  - source: Theorem 1
+    lean: CentroidSOCPChallenge.cone_upper_bound
+    module: CentroidSOCP.Solution
+    status: draft-source-complete
+  - source: Theorem 2(a)
+    lean: CentroidSOCPChallenge.proper_support_cone
+    module: CentroidSOCP.Solution
+    status: draft-source-complete
+  - source: Theorem 2(b)
+    lean: CentroidSOCPChallenge.epigraph_from_geodesic_support
+    module: CentroidSOCP.Solution
+    status: draft-source-complete
+  - source: Theorem 3(a)
+    lean: CentroidSOCPChallenge.restriction_contraction
+    module: CentroidSOCP.Solution
+    status: draft-source-complete
+  - source: Theorem 3(b)
+    lean: CentroidSOCPChallenge.frechet_restriction
+    module: CentroidSOCP.Solution
+    status: draft-source-complete
+  - source: Theorem 4(a)
+    lean: CentroidSOCPChallenge.candidate_sound
+    module: CentroidSOCP.Solution
+    status: draft-source-complete
+  - source: Theorem 4(b)
+    lean: CentroidSOCPChallenge.candidate_covers
+    module: CentroidSOCP.Solution
+    status: draft-source-complete
+  - source: Theorem 4(c)
+    lean: CentroidSOCPChallenge.candidate_count
+    module: CentroidSOCP.Solution
+    status: draft-source-complete
+  - source: Theorem 4(d)
+    lean: CentroidSOCPChallenge.global_from_candidates
+    module: CentroidSOCP.Solution
+    status: draft-source-complete
+  - source: Lemma 5(a)
+    lean: CentroidSOCPChallenge.cone_time_order
+    module: CentroidSOCP.Solution
+    status: draft-source-complete
+  - source: Lemma 5(b)
+    lean: CentroidSOCPChallenge.trim_zero_rows
+    module: CentroidSOCP.Solution
+    status: draft-source-complete
+  - source: Lemma 5(c)
+    lean: CentroidSOCPChallenge.rotated_cone_iff
+    module: CentroidSOCP.Solution
+    status: draft-source-complete
+  - source: Lemma 6(a)
+    lean: CentroidSOCPChallenge.grid_exists
+    module: CentroidSOCP.Solution
+    status: draft-source-complete
+  - source: Lemma 6(b)
+    lean: CentroidSOCPChallenge.timed_upper_bound
+    module: CentroidSOCP.Solution
+    status: draft-source-complete
+acknowledgements: Lean 4, Mathlib, the cited original authors, and the reference layout fischer2025-perfect.3-fixing-taxon-extremum.
