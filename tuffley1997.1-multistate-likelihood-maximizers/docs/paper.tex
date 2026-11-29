@@ -29,16 +29,12 @@ continuum optimum; enumerating the corners of a parameter face is unnecessary.
 The result holds for every finite graph under the explicitly defined independent
 cluster-colouring law, any set of observed vertices, and every number of states at
 least two. The conditional probability calculation, monotonicity argument, support argument,
-maximum attainment, and global characterization have accompanying Lean proof source, pending kernel verification. The
+maximum attainment, and global characterization are formalized and kernel-verified
+in Lean. The
 published equivalence of the cluster representation with the ordinary tree Markov
 model is cited explicitly as background rather than claimed as an additional
 formalized theorem.
 \end{abstract}
-
-\paragraph{Verification status of this draft.} The Lean source and standalone
-submission statements are prepared, but kernel compilation, the axiom audit,
-and Comparator checks have not yet completed. This snapshot is not a verified
-submission; its mathematical proof is presented for review.
 
 \section{The problem and its context}
 Maximum likelihood usually reports an optimum value and one parameter vector.
@@ -134,7 +130,7 @@ specified state to another is $p_e=q_e/r$. Indeed the copy-or-reset kernel is
  =\begin{cases}1-(r-1)p_e,&a=b,\\p_e,&a\ne b.\end{cases}
  \label{eq:kernel}
 \end{equation}
-The local identity~\eqref{eq:kernel} has accompanying Lean proof source. Equality of the resulting
+The local identity~\eqref{eq:kernel} is proved in Lean. Equality of the resulting
 whole-tree Markov distribution with~\eqref{eq:likelihood} is the published
 representation theorem of Casanellas and Steel~\cite[Proposition~2]{CS2017}.
 We adopt~\eqref{eq:likelihood} as the formal definition of that distribution.
@@ -306,13 +302,17 @@ The equality to the conventional ancestral-state sum is the cited background
 result of Casanellas and Steel, not an unreported Lean axiom. Similarly, the
 interpretation $k=s+1$ uses the published Tuffley--Steel theorem. All numbered
 new results above are statements about the explicit cluster law; the accompanying
-Lean source follows these arguments, with kernel verification still pending.
+Lean source proves them by the same arguments.
 
 The Palomar package contains a standalone challenge, matching solution,
 Comparator configuration, formalization metadata, definition-sync check, and
 axiom audit. The solution and library contain no proof placeholders. The
 challenge contains the usual deliberately unproved target statements.
-The executable \texttt{checks/verify.py} independently compares exact rational
+The complete build and axiom audit passed for all 61 library and solution
+declarations, using only Lean's standard axioms. Comparator matched the four
+standalone target statements, and both NanoDa and Lean's default kernel accepted
+the solution. The reproducibility receipt records the exact CI run and source
+hashes. The executable \texttt{checks/verify.py} independently compares exact rational
 pruning probabilities with the cluster expansion and optimizer criterion on
 2,973 instances and checks 21 points in a continuous family. These checks are
 separate from the proof and do not establish novelty.

@@ -2,14 +2,16 @@
 
 **Question:** `tuffley1997.1`, Tuffley and Steel (1997), Section 7, p. 606.
 
-**Candidate result:** a complete characterization of all optimizing edge parameters
+**Result:** a complete characterization of all optimizing edge parameters
 for one character in the independent symmetric random-cluster representation, for
 every number of states `r ≥ 2`. It includes continuous families and all boundaries.
 
-**Verification status:** kernel verification is pending. The source proof and
-submission package are drafted; dependency-cache and resource failures prevented
-a completed local Lean run. The PR's CI is intended to supply the missing check.
-This directory must not be reported as a verified solution until that succeeds.
+**Verified:** the complete Lean build and the axiom audit passed for all **61
+library/Solution declarations**. Comparator matched all four standalone submission
+statements and both **NanoDa and Lean's default kernel accepted the solution**.
+The independent exact checks also passed. See the [verification receipt](docs/verification.md)
+and [successful CI job](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270754720/job/141370895002).
+The package is prepared for Palomar submission; independent novelty review remains open.
 
 ## Exact statement and formal boundary
 
@@ -22,7 +24,7 @@ and an actual minimum over edge subsets, not axiomatized costs.
 Independently cut edge `e` with probability `q(e)`, then colour the components
 independently and uniformly from the `r` available states. The likelihood is the
 explicit finite sum of the resulting observation probability over all cut sets.
-For `q ∈ [0,1]^E`, put `H={e:q(e)=1}` and `U={e:q(e)>0}`. The claimed criterion is
+For `q ∈ [0,1]^E`, put `H={e:q(e)=1}` and `U={e:q(e)>0}`. The proved criterion is
 
 \[
  q\text{ globally maximizes likelihood}
@@ -48,6 +50,7 @@ numbered manuscript claims concern exactly the explicit cluster law.
 | --- | --- |
 | `docs/paper.tex`, `docs/paper.pdf` | Full draft and sources |
 | `docs/theorem-map.md` | Every numbered result mapped to Lean |
+| `docs/verification.md` | CI evidence, kernel results and source hashes |
 | `lean/MultistateLikelihood/Forest.lean` | Graph deletions, component probability, monotonicity, combinatorial minimum |
 | `lean/MultistateLikelihood/Mixture.lean` | Bernoulli support and equality in a mixture bound |
 | `lean/MultistateLikelihood/Main.lean` | Maximum, attainment, interval property, full criterion |
@@ -57,8 +60,8 @@ numbered manuscript claims concern exactly the explicit cluster law.
 | `checks/verify.py` | Independent exact-rational comparison with ordinary tree pruning |
 
 The Challenge intentionally contains four target `sorry` placeholders. The
-library and Solution have no intended placeholders. They still require a
-successful kernel run before proof claims can be made.
+library and Solution contain none. The full axiom audit allows only `propext`,
+`Quot.sound`, and `Classical.choice`; no new axioms are assumed.
 
 ## Reproduce
 
@@ -84,7 +87,7 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 The exact Python checks passed on **2,973 instances and 21 points of a continuum
 family**. They compare ordinary Markov pruning, the cluster expansion, and the
 optimizer criterion, with two through five states and arbitrary observed sets.
-They support the model correspondence independently of the intended formal proof.
+They support the model correspondence independently of the formal proof.
 
 ## Scope, novelty and remaining work
 
@@ -92,9 +95,8 @@ Once `k` is supplied, checking the criterion requires two graph traversals. The
 draft does not claim a new maximum-parsimony tree algorithm, measured performance
 improvements, or better statistical reconstruction. Shared branch parameters
 across sites, clock constraints, and unequal stationary frequencies remain outside
-its scope. The unresolved packaging task is successful Lean/axiom/comparator
-verification; independent specialist review of interpretation and novelty is also
-outstanding.
+its scope. Kernel verification and submission-package checks are complete.
+Independent specialist review of interpretation and novelty remains outstanding.
 
 The original question's wording and location were read from the catalogue because
 the original full text was inaccessible. Accessible primary follow-up sources

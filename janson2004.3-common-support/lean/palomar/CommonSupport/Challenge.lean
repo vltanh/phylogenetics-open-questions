@@ -70,7 +70,7 @@ noncomputable def exclusions (R : A → A → Prop) : ℕ → Finset (A × Finse
   | 0 => initial
   | n + 1 => step (B := B) R (exclusions R n)
 
-/-- The explicit height bound; at most one strict deletion per nonstationary round. -/
+/-- The explicit height bound; at least one position is deleted per nonstationary round. -/
 def heightBound : ℕ := (initial (A := A)).card
 
 /-- A finite obstruction to ever having equal supports. -/

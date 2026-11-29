@@ -1,6 +1,8 @@
 # Manuscript–Lean correspondence
 
-Names are in namespace `MultistateLikelihood`. Verification is pending.
+Names are in namespace `MultistateLikelihood`. All numbered results are Lean-verified;
+the four main submission statements additionally passed Comparator and both kernel
+checks. See [verification.md](verification.md) for the exact run and source hashes.
 
 | Claim | Lean declarations | Matching argument |
 | --- | --- | --- |

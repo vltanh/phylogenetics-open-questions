@@ -88,7 +88,8 @@ theorem bound_subset_all (R : A → A → Prop) (n : ℕ) :
   by_cases hn : n ≤ heightBound (A := A)
   · exact exclusions_antitone R hn
   · have hn' : heightBound (A := A) ≤ n := by omega
-    have heq := stationary_add R (heightBound (A := A)) (stationary_at_bound R)
+    have heq := stationary_add (B := B) R (heightBound (A := A))
+      (stationary_at_bound (B := B) R)
       (n - heightBound (A := A))
     rw [Nat.add_sub_of_le hn'] at heq
     exact le_of_eq heq.symm

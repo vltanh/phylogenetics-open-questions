@@ -5,11 +5,12 @@ This directory addresses **`gusfield1991.1`**, the question in Section 1.3 of
 entry-query lower bound for deciding binary perfect phylogeny survive the
 promise that all rows represent different character sets?
 
-**Verification pending:** the manuscript and proof sources are complete drafts,
-but the current workspace has not yet compiled them successfully. The shared
-Mathlib cache could not be restored within the available runtime resources.
-CI verification and the theorem axiom audit must pass before this directory is
-labelled verified or submitted to Palomar.
+**Verified:** the complete Lean project builds, the axiom audit uses only
+`propext`, `Classical.choice`, and `Quot.sound`, and Palomar Comparator accepts
+all four submitted statements. Both the Lean default kernel and the independent
+Nanoda kernel accept the solution. See the
+[successful CI job](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270754720/job/141370894995)
+and [verification receipt](checks/lean-verification.json).
 
 The result is affirmative throughout the feasible dimension range with at
 least four rows. It also extends to unknown ancestral states and to finite
@@ -119,8 +120,11 @@ Use `gusfield1991.1-distinct-row-query-lower-bound/lean` as the project path.
 - [Submission metadata](lean/palomar/DistinctRows/formalization.yaml).
 
 The synchronization script checks that the standalone definitions and all four
-challenge/solution statement types exactly match the proof library. The axiom
-audit imports the proofs and solution, never the challenge.
+challenge/solution statement types exactly match the proof library. Comparator
+also checks the standalone statements against the solution and validates its
+proofs with both kernels. The axiom audit imports the proofs and solution,
+never the challenge. The package is ready for Palomar submission; it has not
+been submitted by this workflow.
 
 ## Research status
 
