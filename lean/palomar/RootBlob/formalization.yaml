@@ -11,9 +11,12 @@ project:
     every family of actual finite labelled binary genealogies whose mixed-pair marginals
     are consistent across sample sizes. This supplies the probabilistic argument for
     Ané et al.'s Conjecture 6 at arbitrary network level under independent, common and
-    Dirichlet-correlated inheritance. The standard sampling-consistency correspondence
-    for the network coalescent is documented in the paper; the Lean project does not
-    separately implement the continuous-time coalescent on a directed network.
+    Dirichlet-correlated inheritance. Further concrete process results establish
+    pair-clock restriction, parental routing for arbitrary real probability vectors,
+    finite shared-latent mixtures, exact finite clock histories and restriction of an
+    explicit Poisson mixture using a common capacity. Capacity independence, composition
+    over the full network DAG and continuous Dirichlet integration remain paper steps;
+    the genealogy-family theorem retains its explicit consistency hypothesis.
   authors:
     - "The-Anh Vu-Le"
   license: "Apache-2.0"
@@ -30,7 +33,10 @@ sources:
     type: original-proof
     location: "https://github.com/vltanh/phylogenetics-open-questions/tree/codex/blob-tree-certified-results/ane2024.1-root-blob-anomalies"
     relationship: other
-    note: "The manuscript accompanying this project; its finite-tree and genealogy-family proofs are the proofs implemented in Lean."
+    note: >-
+      The manuscript accompanying this project. Its finite-tree, genealogy-family and
+      numbered local-process statements are represented by the Challenge and Solution.
+      The Poisson restriction statement uses the identical fixed capacity on both sides.
   - title: "Anomalous networks under the multispecies coalescent: theory and prevalence"
     authors: ["Cécile Ané", "John Fogg", "Elizabeth S. Allman", "Hector Baños", "John A. Rhodes"]
     id: "doi:10.1007/s00285-024-02050-7"
@@ -70,10 +76,15 @@ status:
     their symmetries and clone convention, positive semidefinite quartet slices,
     the exact energy identity, the paired-sampling inequality, finite mixture closure,
     repeated-index counting, the Archimedean extension theorem for concrete genealogy
-    distributions, and the stem-dependent bound. The complete library and seven-statement
-    Palomar package passed Lean compilation, the all-declaration axiom audit, and sandboxed
-    Comparator with Lean-kernel replay and independent NanoDa checking. The README links
-    the successful CI job and records the exact formalization boundary.
+    distributions, and the stem-dependent bound. The fifteen-statement package also
+    covers concrete generator, conditional and finite-mixture routing, finite clock
+    histories, and common-capacity Poisson normalization, convergence, bounds and
+    restriction. The complete package passed Lean compilation, an axiom audit of all
+    524 project declarations, exact-definition synchronization, supplementary exact
+    computations, and all fifteen sandboxed Comparator comparisons with Lean-kernel
+    replay and independent NanoDa checking at commit
+    c1d51e51d89fb2fbb7224bb4f44c348159cbe2b2. There are no admissions in the proof library
+    or Solution; the Challenge has fifteen designated placeholders.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -88,7 +99,10 @@ automation:
         quartet-kernel energy argument and finite-sample extension; a second formalized
         the concrete tree-kernel induction; the coordinating agent audited the network
         sampling-consistency bridge, built the labelled genealogy model, and reviewed
-        the manuscript and packaging. GitHub CI provides an isolated verification runtime.
+        the manuscript and packaging. Further agents implemented conditional parental
+        routing and concrete symmetrized clock histories; the Poisson mixture extends
+        their common-capacity restriction identity. GitHub CI provides an isolated
+        verification runtime.
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
@@ -101,10 +115,16 @@ fidelity:
   divergences: >-
     The finite-tree and sampling-consistent genealogy theorems have the statements and
     proofs in the paper. Sampling consistency is an explicit model hypothesis, not the
-    desired quartet inequality. The NMSC-to-genealogy correspondence is explained using
-    the standard constituent kernels in the paper, rather than reimplemented as a
-    continuous-time DAG process. The graph-theoretic implications citing Ané et al.
-    remain external to this formalization.
+    desired quartet inequality. The process wrappers match the paper's concrete
+    pair-clock, conditional routing, finite-history and Poisson-mixture statements.
+    Conditional routing permits arbitrary real coordinates on a finite parent set;
+    the formal shared-latent mixture has a finite index set. Continuous Dirichlet
+    integration is not formalized. Both sides of the Poisson restriction theorem use
+    the same admissible capacity N. Independence from N, full population-indexed
+    execution along a network DAG, ancestral-root completion and extraction of the
+    final unrooted genealogy remain unformalized. Consequently these local statements
+    alone do not establish the family consistency hypothesis across sample sizes.
+    The graph-theoretic implications citing Ané et al. remain external as well.
 
 review:
   status: agent-reviewed
@@ -112,9 +132,13 @@ review:
   notes: >-
     Mathematical arguments and the network-model correspondence received independent
     agent review. No human line-by-line review is claimed. Lean compilation, the
-    all-declaration axiom audit, all seven sandboxed Comparator comparisons, Lean-kernel
-    replay and NanoDa checking passed at commit 0cad7d5f6141870a546cec8290e22d54a03277c7:
-    https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46272484503/job/141376262728.
+    axiom audit of all 524 project declarations, all fifteen sandboxed Comparator
+    comparisons, Lean-kernel replay and NanoDa checking passed at commit
+    c1d51e51d89fb2fbb7224bb4f44c348159cbe2b2:
+    https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46279592564/job/141398509585.
+    This run includes the concrete process modules, Poisson-mixture results and all
+    expanded submission wrappers. Exact-definition synchronization and supplementary
+    exact computations passed in the same isolated job.
 
 alignment:
   namespace: "RootBlobChallenge"
@@ -145,6 +169,38 @@ alignment:
       status: proved
     - source: "Equal alternative concordance factors are no larger than the matching one"
       lean: "RootBlobChallenge.matching_dominates_equal_alternatives"
+      module: "RootBlob.Solution"
+      status: proved
+    - source: "Theorem: Concrete pair-clock restriction"
+      lean: "RootBlobChallenge.pair_clock_restriction"
+      module: "RootBlob.Solution"
+      status: proved
+    - source: "Theorem: Conditional parental routing"
+      lean: "RootBlobChallenge.conditional_parental_routing"
+      module: "RootBlob.Solution"
+      status: proved
+    - source: "Conditional parental routing: finite shared-latent mixture"
+      lean: "RootBlobChallenge.finite_latent_parental_routing"
+      module: "RootBlob.Solution"
+      status: proved
+    - source: "Theorem: Finite clock histories"
+      lean: "RootBlobChallenge.finite_clock_histories"
+      module: "RootBlob.Solution"
+      status: proved
+    - source: "Finite clock histories: positive-capacity normalization and restriction"
+      lean: "RootBlobChallenge.finite_clock_probability_pruning"
+      module: "RootBlob.Solution"
+      status: proved
+    - source: "Common-capacity Poisson restriction: nonnegative normalized weights"
+      lean: "RootBlobChallenge.poisson_clock_weights"
+      module: "RootBlob.Solution"
+      status: proved
+    - source: "Common-capacity Poisson restriction: summability and probability bounds"
+      lean: "RootBlobChallenge.poisson_clock_probability"
+      module: "RootBlob.Solution"
+      status: proved
+    - source: "Theorem: Common-capacity Poisson restriction"
+      lean: "RootBlobChallenge.poisson_clock_pruning"
       module: "RootBlob.Solution"
       status: proved
 

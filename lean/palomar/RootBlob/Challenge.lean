@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.Real.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Probability.Distributions.Poisson.Basic
 
 /-! # Quartet positivity and the two-population matching bound
 
@@ -10,8 +11,11 @@ This file imports only Mathlib. Its concrete binary trees, probability laws and
 consistency definitions are copied exactly from the project, without proof modules.
 The main genealogy theorem assumes a family of actual finite labelled binary-tree
 distributions. It does not assume positivity or the non-anomaly inequality.
-The NMSC interpretation uses the sampling-consistency correspondence documented
-in the accompanying paper; a separate continuous-time DAG simulator is outside scope.
+The process statements cover explicit pair clocks, conditional parental routing,
+finite clock histories and a Poisson mixture with a common capacity. Independence
+from that capacity, full network-DAG execution and Dirichlet integration remain
+outside the formal process correspondence. The main genealogy theorem continues
+to take its family consistency hypothesis explicitly.
 -/
 
 @[expose] public section
@@ -176,6 +180,172 @@ def familyKernel (G : GenealogyFamily) (m : ℕ) :
   else fun _a _b _c _d => BinaryTree.quartet .leaf () () () ()
 
 end RootBlob
+
+-- Exact definitions from RootBlob/CoalescentDefs.lean
+namespace RootBlob.Coalescent
+
+/-- A lineage carries its complete binary genealogy on the sampled labels. -/
+inductive Tree (α : Type) where
+  | leaf (label : α)
+  | join (left right : Tree α)
+  deriving DecidableEq, Repr
+
+/-- Delete empty children and suppress a unary root after sample restriction. -/
+def joinPruned {α : Type} : Option (Tree α) → Option (Tree α) → Option (Tree α)
+  | none, right => right
+  | left, none => left
+  | some left, some right => some (.join left right)
+
+/-- Restrict the complete genealogy to the labels selected by `keep`. -/
+def prune {α : Type} (keep : α → Bool) : Tree α → Option (Tree α)
+  | .leaf a => if keep a then some (.leaf a) else none
+  | .join left right => joinPruned (prune keep left) (prune keep right)
+
+/-- Every choice of one list position, together with the remaining positions.
+Identical values retain their multiplicities. -/
+def picks {α : Type} : List α → List (α × List α)
+  | [] => []
+  | a :: rest => (a, rest) :: (picks rest).map (fun q => (q.1, a :: q.2))
+
+/-- Every unordered pair of distinct positions, with its remaining forest.
+The first component precedes the second in the original list. -/
+def pairPicks {α : Type} : List α → List (α × α × List α)
+  | [] => []
+  | a :: rest =>
+    (picks rest).map (fun q => (a, q.1, q.2)) ++
+    (pairPicks rest).map (fun q => (q.1, q.2.1, a :: q.2.2))
+
+def projectPick {α β : Type} (project : α → Option β) (q : α × List α) :
+    Option (β × List β) :=
+  (project q.1).map (fun a => (a, q.2.filterMap project))
+
+/-- Retain a pair clock exactly when both ancestral lineages remain nonempty. -/
+def projectPair {α β : Type} (project : α → Option β) (q : α × α × List α) :
+    Option (β × β × List β) :=
+  (project q.1).bind (fun a =>
+    (project q.2.1).map (fun b => (a, b, q.2.2.filterMap project)))
+
+def forestPrune {α : Type} (keep : α → Bool) (forest : List (Tree α)) :
+    List (Tree α) := forest.filterMap (prune keep)
+
+/-- One actual Kingman pair-coalescence event. -/
+def mergePair {α : Type} (q : Tree α × Tree α × List (Tree α)) : List (Tree α) :=
+  .join q.1 q.2.1 :: q.2.2
+
+/-- Each unordered active pair has rate one. Integer test functions already
+determine the finite transition-rate coefficients; real test functions are also allowed. -/
+def generator {α R : Type} [Add R] [Sub R] [Zero R]
+    (test : List (Tree α) → R) (forest : List (Tree α)) : R :=
+  ((pairPicks forest).map (fun q => test (mergePair q) - test forest)).sum
+
+end RootBlob.Coalescent
+
+-- Exact definitions from RootBlob/CoalescentClockDefs.lean
+namespace RootBlob.Coalescent
+
+/-- All ordered pairs of distinct lineage positions. Both child orientations
+occur once, so the induced genealogy law does not depend on forest order.
+Unit rates here are twice the conventional Kingman pair rate. -/
+def orderedPairs {α : Type} (xs : List α) : List (α × α × List α) :=
+  (picks xs).flatMap (fun p => (picks p.2).map (fun q => (p.1, q.1, q.2)))
+
+def choiceSum {α : Type} (score : α → List α → Int) (xs : List α) : Int :=
+  ((picks xs).map (fun q => score q.1 q.2)).sum
+
+/-- The symmetrized generator assigns rate one to each ordered pair. Equivalently,
+each unordered pair has rate two and a fair choice of child orientation. -/
+def orderedGenerator {α : Type} (test : List (Tree α) → Int)
+    (forest : List (Tree α)) : Int :=
+  ((orderedPairs forest).map (fun q => test (mergePair q) - test forest)).sum
+
+/-- An unnormalized uniformization tick with `C` clock slots. When the number
+of active ordered clocks is at most `C`, the remaining slots are self-loops. -/
+def clockOperator {α : Type} (C : Nat) (test : List (Tree α) → Int)
+    (forest : List (Tree α)) : Int :=
+  (C : Int) * test forest + orderedGenerator test forest
+
+/-- The exact unnormalized test expectation after a specified number of clock ticks. -/
+def clockIterate {α : Type} (C : Nat) : Nat → (List (Tree α) → Int) →
+    List (Tree α) → Int
+  | 0, test => test
+  | k + 1, test => clockOperator C (clockIterate C k test)
+
+/-- A concrete finite list of equally weighted successor states. Every actual
+ordered merger occupies one slot, and unused slots repeat the current state. -/
+def clockStep {α : Type} (N : Nat) (forest : List (Tree α)) : List (List (Tree α)) :=
+  (orderedPairs forest).map mergePair ++
+    List.replicate (N * (N - 1) - (orderedPairs forest).length) forest
+
+/-- Final forests from every equally weighted length-`k` clock history.
+Multiplicity records how many clock histories give the same final forest. -/
+def clockOutcomes {α : Type} (N : Nat) : Nat → List (Tree α) → List (List (Tree α))
+  | 0, forest => [forest]
+  | k + 1, forest => (clockStep N forest).flatMap (clockOutcomes N k)
+
+end RootBlob.Coalescent
+
+-- Exact definitions from RootBlob/ClockMixtureDefs.lean
+namespace RootBlob.Coalescent
+
+/-- A common upper bound `N` supplies this many ordered-pair clock slots. -/
+def clockCapacity (N : Nat) : Nat := N * (N - 1)
+
+/-- The exact event frequency among all length-`k` clock histories.
+For a probability interpretation use `N ≥ 2` and at most `N` initial lineages. -/
+def clockProbability {α : Type} (N k : Nat) (event : List (Tree α) → Bool)
+    (forest : List (Tree α)) : ℝ :=
+  ((clockOutcomes N k forest).countP event : ℝ) / (clockCapacity N : ℝ) ^ k
+
+/-- Poisson weights with mean `N(N-1)t/2`. The factor `1/2` gives each
+unordered lineage pair the conventional Kingman rate one. -/
+def poissonClockWeight (N : Nat) (t : ℝ) (k : Nat) : ℝ :=
+  Real.exp (-((clockCapacity N : ℝ) * t / 2)) *
+    ((clockCapacity N : ℝ) * t / 2) ^ k / (k.factorial : ℝ)
+
+/-- An explicit continuous-time event law, obtained by Poisson mixing the
+finite padded-clock laws with one fixed capacity `N`. Its definition does not
+identify the laws obtained from different capacities. -/
+def poissonClockProbability {α : Type} (N : Nat) (t : ℝ)
+    (event : List (Tree α) → Bool) (forest : List (Tree α)) : ℝ :=
+  ∑' k, poissonClockWeight N t k * clockProbability N k event forest
+
+end RootBlob.Coalescent
+
+-- Exact definitions from RootBlob/RoutingDefs.lean
+namespace RootBlob.Coalescent
+
+open scoped BigOperators
+
+/-- An actual finite probability vector, used both for parental probabilities
+and for latent finite mixtures of such vectors. -/
+structure ProbabilityVector (S : Type) [Fintype S] where
+  weight : S → ℝ
+  nonneg : ∀ s, 0 ≤ weight s
+  mass : ∑ s, weight s = 1
+
+/-- Conditional independent parental choices, retaining the entire genealogy
+carried by each ancestral lineage. -/
+def routingMean {P α : Type} [Fintype P] (p : ProbabilityVector P) :
+    List (Tree α) → (List (P × Tree α) → ℝ) → ℝ
+  | [], test => test []
+  | tree :: rest, test =>
+    ∑ parent, p.weight parent *
+      routingMean p rest (fun routed => test ((parent, tree) :: routed))
+
+def projectRouting {P α : Type} (keep : α → Bool) (routed : P × Tree α) :
+    Option (P × Tree α) :=
+  (prune keep routed.2).map (fun tree => (routed.1, tree))
+
+def pruneRouting {P α : Type} (keep : α → Bool) (routed : List (P × Tree α)) :
+    List (P × Tree α) := routed.filterMap (projectRouting keep)
+
+/-- A latent parental-probability vector is drawn once, then used for every lineage. -/
+def mixtureRoutingMean {H P α : Type} [Fintype H] [Fintype P]
+    (latent : ProbabilityVector H) (parent : H → ProbabilityVector P)
+    (forest : List (Tree α)) (test : List (P × Tree α) → ℝ) : ℝ :=
+  ∑ h, latent.weight h * routingMean (parent h) forest test
+
+end RootBlob.Coalescent
 -- END COPIED DEFINITIONS
 
 namespace RootBlobChallenge
@@ -221,6 +391,82 @@ theorem genealogy_stem_strict (G : GenealogyFamily) (q s : ℝ)
 /-- Equal cross resolutions are no more probable than the matching resolution. -/
 theorem matching_dominates_equal_alternatives (p r : ℝ)
     (hp : 1 / 3 ≤ p) (htotal : p + r + r = 1) : r ≤ p := by
+  sorry
+
+open RootBlob.Coalescent
+
+/-- Paper theorem: concrete pair-clock restriction, including idempotence,
+clock cardinality, retained-clock identification and the real generator identity. -/
+theorem pair_clock_restriction {α : Type} (keep : α → Bool)
+    (test : List (RootBlob.Coalescent.Tree α) → ℝ)
+    (hperm : ∀ xs ys, xs.Perm ys → test xs = test ys)
+    (forest : List (RootBlob.Coalescent.Tree α)) :
+    forestPrune keep (forestPrune keep forest) = forestPrune keep forest ∧
+    2 * (pairPicks forest).length = forest.length * (forest.length - 1) ∧
+    (pairPicks forest).filterMap (projectPair (prune keep)) =
+      pairPicks (forestPrune keep forest) ∧
+    generator (fun xs => test (forestPrune keep xs)) forest =
+      generator test (forestPrune keep forest) := by
+  sorry
+
+/-- Paper theorem: conditional routing for every real probability vector on a finite parent set. -/
+theorem conditional_parental_routing {P α : Type} [Fintype P] (p : ProbabilityVector P)
+    (keep : α → Bool) (forest : List (RootBlob.Coalescent.Tree α)) (test : List (P × RootBlob.Coalescent.Tree α) → ℝ) :
+    routingMean p forest (fun routed => test (pruneRouting keep routed)) =
+      routingMean p (forestPrune keep forest) test := by
+  sorry
+
+/-- The routing identity also holds after a finite mixture over a shared latent vector. -/
+theorem finite_latent_parental_routing {H P α : Type} [Fintype H] [Fintype P]
+    (latent : ProbabilityVector H) (parent : H → ProbabilityVector P)
+    (keep : α → Bool) (forest : List (RootBlob.Coalescent.Tree α)) (test : List (P × RootBlob.Coalescent.Tree α) → ℝ) :
+    mixtureRoutingMean latent parent forest (fun routed => test (pruneRouting keep routed)) =
+      mixtureRoutingMean latent parent (forestPrune keep forest) test := by
+  sorry
+
+/-- Paper theorem: exact finite history counts and event restriction at one fixed capacity. -/
+theorem finite_clock_histories {α : Type} (N k : Nat) (keep : α → Bool)
+    (event : List (RootBlob.Coalescent.Tree α) → Bool)
+    (hperm : ∀ xs ys, xs.Perm ys → event xs = event ys)
+    (forest : List (RootBlob.Coalescent.Tree α)) (hforest : forest.length ≤ N) :
+    (clockOutcomes N k forest).length = (N * (N - 1)) ^ k ∧
+    (∀ next ∈ clockOutcomes N k forest, next.length ≤ N) ∧
+    (clockOutcomes N k forest).countP (fun xs => event (forestPrune keep xs)) =
+      (clockOutcomes N k (forestPrune keep forest)).countP event := by
+  sorry
+
+/-- Positive capacity normalizes the finite counts to event probabilities. -/
+theorem finite_clock_probability_pruning {α : Type} (N k : Nat) (hN : 2 ≤ N)
+    (keep : α → Bool) (event : List (RootBlob.Coalescent.Tree α) → Bool)
+    (hperm : ∀ xs ys, xs.Perm ys → event xs = event ys)
+    (forest : List (RootBlob.Coalescent.Tree α)) (hforest : forest.length ≤ N) :
+    0 ≤ clockProbability N k event forest ∧ clockProbability N k event forest ≤ 1 ∧
+    clockProbability N k (fun xs => event (forestPrune keep xs)) forest =
+      clockProbability N k event (forestPrune keep forest) := by
+  sorry
+
+/-- The explicit Poisson weights at mean N(N-1)t/2 are nonnegative and normalized. -/
+theorem poisson_clock_weights (N : Nat) (t : ℝ) (ht : 0 ≤ t) :
+    (∀ k, 0 ≤ poissonClockWeight N t k) ∧ HasSum (poissonClockWeight N t) 1 := by
+  sorry
+
+/-- The normalized clock-history mixture converges and gives event values in [0,1]. -/
+theorem poisson_clock_probability {α : Type} (N : Nat) (hN : 2 ≤ N)
+    (t : ℝ) (ht : 0 ≤ t) (event : List (RootBlob.Coalescent.Tree α) → Bool)
+    (forest : List (RootBlob.Coalescent.Tree α)) (hforest : forest.length ≤ N) :
+    Summable (fun k => poissonClockWeight N t k * clockProbability N k event forest) ∧
+    0 ≤ poissonClockProbability N t event forest ∧
+    poissonClockProbability N t event forest ≤ 1 := by
+  sorry
+
+/-- Paper theorem: the explicit continuous-time mixture commutes with pruning,
+with the identical admissible capacity N and time t on both sides. -/
+theorem poisson_clock_pruning {α : Type} (N : Nat) (_hN : 2 ≤ N)
+    (t : ℝ) (_ht : 0 ≤ t) (keep : α → Bool) (event : List (RootBlob.Coalescent.Tree α) → Bool)
+    (hperm : ∀ xs ys, xs.Perm ys → event xs = event ys)
+    (forest : List (RootBlob.Coalescent.Tree α)) (hforest : forest.length ≤ N) :
+    poissonClockProbability N t (fun xs => event (forestPrune keep xs)) forest =
+      poissonClockProbability N t event (forestPrune keep forest) := by
   sorry
 
 end RootBlobChallenge
