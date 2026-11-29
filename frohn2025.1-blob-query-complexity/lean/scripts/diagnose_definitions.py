@@ -22,7 +22,7 @@ run_cmd do
   let env ← getEnv
   let prefixes : List Name := [NAMES]
   for (n, info) in env.constants.toList do
-    if prefixes.any (fun prefix => prefix.isPrefixOf n) then
+    if prefixes.any (fun baseName => baseName.isPrefixOf n) then
       match info with
       | .defnInfo d =>
         let item := Json.mkObj [("name", toJson d.name.toString),
