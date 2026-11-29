@@ -16,6 +16,8 @@ The [draft list](drafts.tsv) gives each draft's directory and title, the questio
 
 The [second gene-tree research round](GENE_TREE_ESTIMATION_ROUND2.md) records three new packages, the selection rationale, prior-work exclusions, and verification boundaries.
 
+The [third gene-tree research round](GENE_TREE_ESTIMATION_ROUND3.md) adds a fixed-penalty consensus hardness dichotomy, arbitrarily accurate parsimony reconstruction at the critical branching value, and sharp error-propagation bounds for standard neighbor joining. Its ledger records the remaining formalization and statistical boundaries.
+
 ## License
 
 [Apache License 2.0](LICENSE).
