@@ -3,6 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 set_option autoImplicit false
+noncomputable section
 namespace FixedK80
 
 /-- A finite mean-one site-rate law. Zero rates and zero weights are allowed. -/

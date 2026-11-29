@@ -14,7 +14,7 @@ For every finite allele alphabet and every population size **N ≥ 3**, consider
 
 Here `D` is one fixed drift profile along the allele-frequency chains, `d` scales drift, and `q` contains arbitrary directed boundary mutation rates. If the two endpoint drift rates are nonzero, every real linear subspace of these matrices that is closed under commutators and contains a nonzero drift component consists of **scalar multiples of one generator**.
 
-Thus an unchanged PoMo model cannot acquire Lie closure just by choosing a Lie–Markov mutation model. Independently changing the mutation-to-drift ratio already violates closure, even when the mutation pattern is fixed. This applies to neutral Moran drift and, more generally, common birth–death profiles with nonzero endpoint rates.
+Thus an unchanged PoMo model cannot acquire Lie closure just by choosing a Lie–Markov mutation model. Independently changing the mutation-to-drift ratio already violates closure, even when the mutation pattern is fixed. This applies to neutral Moran drift and, more generally, common drift profiles with equal up/down rates at each polymorphic state and nonzero endpoint rates.
 
 The proof uses an exact coordinate. In the row-source convention, for `a < b`,
 

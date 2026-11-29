@@ -1,8 +1,9 @@
 import FixedK80.Main
-import Mathlib.Data.Matrix.Notation
+import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 
 set_option autoImplicit false
+noncomputable section
 namespace FixedK80
 
 /-- The explicit four-state K80 transition matrix in its two spectral coordinates.

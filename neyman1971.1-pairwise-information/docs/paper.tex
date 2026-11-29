@@ -1,8 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[a4paper,margin=28mm]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[expansion=false]{microtype}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
@@ -152,6 +151,32 @@ They share a summary, and $y_0-x_0=1$. For $n<3$, use Theorem~\ref{thm:fibre}.
 \end{proof}
 The quantifier over $\Theta$ includes discrete, continuous, constrained, and mixture families. The theorem is a classification of their probability images: a positive family is sufficient precisely when its image lies in one level set of $R$. No differentiability or identifiability is needed.
 
+
+\subsection{Boundary probabilities and an assumption-free polynomial criterion}
+The divisions in $R$ are unnecessary if some categories have probability zero. Let
+$U(p)=p_1p_2p_3$ and $V(p)=p_0p_4^2$.
+\begin{theorem}[Polynomial extension]\label{thm:boundary}
+For any family of category probabilities, including zero probabilities, the pairwise summary is sufficient at every sample length if and only if
+\begin{equation}\label{eq:cubic}
+ U(p_\theta)V(p_\eta)=U(p_\eta)V(p_\theta)
+ \quad\text{for all }\theta,\eta.
+\end{equation}
+If $p_{\theta,0}>0$ for every parameter, the same equivalence holds at each individual fixed sample length $n\ge3$.
+\end{theorem}
+\begin{proof}
+Use the cross-product formulation \eqref{eq:cross}, which is meaningful also at zero probabilities. By Theorem~\ref{thm:fibre}, an ordered pair of points in a fibre can be written as
+\[
+ x=(z_0,z_1+j,z_2+j,z_3+j,z_4),\qquad
+ y=(z_0+j,z_1,z_2,z_3,z_4+2j)
+\]
+for $z\in\N^5$, $j\in\N$. Their likelihoods are
+$\Lk_p(x)=\Lk_p(z)U(p)^j$ and
+$\Lk_p(y)=\Lk_p(z)V(p)^j$.
+Equation~\eqref{eq:cubic} therefore implies every within-fibre cross-product equality, at every length, without division or cancellation. Conversely, the length-three witness in Theorem~\ref{thm:sufficiency} gives \eqref{eq:cubic} directly. At a fixed longer length, pad that witness by $n-3$ all-equal sites and cancel the nonzero factor
+$p_{\theta,0}^{n-3}p_{\eta,0}^{n-3}$.
+\end{proof}
+This extension covers models with invariant or otherwise impossible categories. The condition on the all-equal category is only needed for the converse at a single prescribed length; it is absent from the characterization that quantifies over all lengths.
+
 \section{Exact information loss}
 We give an identity that is entirely finite algebra. This also specifies precisely the part formalized in Lean.
 Let $\Omega\subset\N^5$ be any finite support, and let $w_x>0$ be weights. For a probability vector $p$ and a perturbation vector $h$, define
@@ -233,7 +258,7 @@ The project uses Lean 4.37.0-rc1 and the matching Mathlib release. Proofs are sy
 
 \begin{center}
 \small
-\begin{tabular}{p{.38\textwidth}p{.53\textwidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{.30\textwidth}>{\raggedright\arraybackslash}p{.61\textwidth}}
 \toprule
 Paper statement & Lean declaration (namespace \texttt{PairwiseInformation})\\
 \midrule
@@ -242,6 +267,7 @@ Exact reconstruction & \texttt{reconstruct\_summary}; \texttt{mem\_fibre}\\
 Theorem~\ref{thm:size} & \texttt{fibre\_card\_le}; \texttt{maximum\_fibre\_size}\\
 Lemma~\ref{lem:likelihood} & \texttt{logLikelihood\_fibre}; \texttt{conditional\_tilt}\\
 Theorem~\ref{thm:sufficiency} & \texttt{sufficient\_iff\_constant\_odds}; \texttt{sufficient\_short}\\
+Theorem~\ref{thm:boundary} & \texttt{all\_lengths\_sufficient\_iff\_cubic}; \texttt{sufficient\_iff\_cubic}\\
 Theorem~\ref{thm:information} & \texttt{information\_loss\_rank\_one}\\
 Proposition~\ref{prop:symmetric} & \texttt{symmetricStar\_odds\_differ}\\
 Interior DNA example & \texttt{dna\_local\_information\_preserved}\\
@@ -253,7 +279,7 @@ The finite-experiment sufficiency condition is formalized as the cross-product i
 The independent Python check enumerates all 53,130 count vectors through $n=20$, verifies every fibre and its maximal size, computes category probabilities by direct rooted-state pruning for alphabet sizes 2 through 8, and checks exact rational conditional laws and finite-sample information identities. These computations are regression checks; the unrestricted conclusions come from the Lean proofs.
 
 \paragraph{Remaining scope.}
-For families with parameter-dependent zero probabilities, the positive-model theorem requires a support-sensitive replacement. A common proper support is covered by injectivity, including the binary model. The present work does not address dependent sites, alignment error, arbitrary nonexchangeable state-label information, or a new algorithm for tree search over unrestricted numbers of taxa.
+The polynomial theorem characterizes sufficiency uniformly over all sample lengths, including parameter-dependent zero probabilities. At one fixed sample length, its converse requires nonzero all-equal probability; families violating that condition can have additional length-specific behavior. The present work does not address dependent sites, alignment error, arbitrary nonexchangeable state-label information, or a new algorithm for tree search over unrestricted numbers of taxa.
 
 \paragraph{Acknowledgement and authorship.}
 The draft and formalization were developed with AI assistance at the maintainer's request. Lean checks the formal proof terms. Scientific novelty and the relationship between formal definitions and biological modeling still require human review; no author of the cited source papers has endorsed this draft.

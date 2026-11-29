@@ -116,6 +116,8 @@ theorem cross_likelihood_iff {p q : Weights} (hp : Positive p) (hq : Positive q)
     nlinarith
   · intro heq
     apply Real.log_injOn_pos (mul_pos hpx hqy) (mul_pos hqx hpy)
+    change Real.log (likelihood p x * likelihood q y) =
+      Real.log (likelihood q x * likelihood p y)
     rw [Real.log_mul hpx.ne' hqy.ne', Real.log_mul hqx.ne' hpy.ne',
       log_likelihood hp, log_likelihood hq, log_likelihood hq,
       log_likelihood hp]
@@ -147,7 +149,7 @@ theorem sufficient_iff_constant_odds {Θ : Type*} (p : Θ → Weights)
 theorem sufficient_short {Θ : Type*} (p : Θ → Weights) (n : ℕ) (hn : n < 3) :
     RatioSufficientAt p n := by
   intro θ η x y hx hxy
-  have h := short_summary_injective x y hxy (hx ▸ hn)
+  have h := short_summary_injective x y hxy (by omega)
   subst y
   ring
 

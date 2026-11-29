@@ -54,6 +54,9 @@ lemma positive_denominators {b c : ℝ} (hb : 0 < b) (hb1 : b < 1)
   have hs : 0 < (1-b)^2 := sq_pos_of_pos (by linarith)
   have hd : 0 < (1+b)^2-4*c^2 := by nlinarith
   refine ⟨by positivity, ?_, by linarith, hd⟩
+  by_contra h
+  have he : 1+b ≤ 2*c := by linarith
+  have hsq := mul_self_le_mul_self (by positivity : 0 ≤ 1+b) he
   nlinarith
 
 lemma coefficient_bound {m s : ℝ} (hm : 1/2 ≤ m) (hs : 0 < s) :
@@ -87,7 +90,7 @@ lemma score_decomposition {m b c B C : ℝ} (h0 : 1+b+2*c ≠ 0)
     (h1 : 1+b-2*c ≠ 0) (h2 : 1-b ≠ 0) (hd : (1+b)^2-4*c^2 ≠ 0) :
     score m b c B C = slowCoefficient m b c*(B-b) + fastCoefficient m b c*(C-c) := by
   unfold score slowCoefficient fastCoefficient
-  field_simp
+  field_simp [h0, h1, h2, hd]
   <;> ring
 
 lemma coefficients_sign {m s : ℝ} (hm : 1/2 ≤ m) (hs : 0 < s) :
@@ -137,7 +140,7 @@ lemma likelihood_hasDerivAt {m s : ℝ} (B C : ℝ) (hm : 1/2 ≤ m) (hs : 0 < s
     (h1.const_mul ((1+B-2*C)/4))).add (h2.const_mul ((1-B)/2)) using 1
   · rfl
   · unfold score
-    field_simp
+    field_simp [ne_of_gt hp0, ne_of_gt hp1, ne_of_gt hp2]
     <;> ring
 
 lemma score_positive {m s B C : ℝ} (hm : 1/2 ≤ m) (hs : 0 < s)

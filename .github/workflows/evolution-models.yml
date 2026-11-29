@@ -34,6 +34,12 @@ jobs:
       LEAN_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
+      - name: Restore dependencies
+        id: dependency-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ matrix.directory }}/lean/.lake/packages
+          key: evolution-mathlib-${{ runner.os }}-${{ matrix.namespace }}-${{ hashFiles('**/lean-toolchain', '**/lake-manifest.json') }}
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: ${{ matrix.directory }}/lean
@@ -42,9 +48,20 @@ jobs:
           use-mathlib-cache: 'true'
           axiom-audit: 'true'
           axiom-audit-root: ${{ matrix.namespace }}
+      - name: Save dependencies
+        if: always() && steps.dependency-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ matrix.directory }}/lean/.lake/packages
+          key: evolution-mathlib-${{ runner.os }}-${{ matrix.namespace }}-${{ hashFiles('**/lean-toolchain', '**/lake-manifest.json') }}
       - name: Audit submission declarations
         working-directory: ${{ matrix.directory }}/lean
         run: lake env lean scripts/Audit.lean
+      - name: Install comparator sandbox
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - name: Compare Palomar statements and proofs
+        working-directory: ${{ matrix.directory }}/lean
+        run: lake env lake comparator --config=palomar/${{ matrix.namespace }}/comparator.json
       - name: Independent exact checks
         working-directory: ${{ matrix.directory }}
         run: python3 checks/verify.py

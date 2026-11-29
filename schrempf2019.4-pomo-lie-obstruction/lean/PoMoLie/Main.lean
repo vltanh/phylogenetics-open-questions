@@ -171,16 +171,18 @@ theorem proportional_rates_of_commutator_mem {K m : ℕ} (hm : 1 ≤ m)
         (fixed a) (poly e ⟨1, by omega⟩) = 0 := by
       rw [heq]
       exact generator_support r d₃ μ₃ e ⟨1, by omega⟩ (by norm_num)
-    rw [commutator_second hm] at hz
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_right hfirst)
+    have hp : (d₂ * μ₁ a b - d₁ * μ₂ a b) * r 0 = 0 :=
+      (commutator_second hm r d₁ d₂ μ₁ μ₂ e).symm.trans hz
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hp).resolve_right hfirst)
   · let e : AllelePair K := ⟨(b, a), hgt⟩
     have hn : m - 1 ≠ m := by omega
     have hz : commutator (generator r d₁ μ₁) (generator r d₂ μ₂)
         (fixed a) (poly e ⟨m - 1, by omega⟩) = 0 := by
       rw [heq]
-      simpa [hn] using generator_fixed_poly_reverse r d₃ μ₃ e ⟨m - 1, by omega⟩
-    rw [commutator_penultimate hm] at hz
-    exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_right hlast)
+      exact (generator_fixed_poly_reverse r d₃ μ₃ e ⟨m - 1, by omega⟩).trans (if_neg hn)
+    have hp : (d₂ * μ₁ a b - d₁ * μ₂ a b) * r ⟨m, by omega⟩ = 0 :=
+      (commutator_penultimate hm r d₁ d₂ μ₁ μ₂ e).symm.trans hz
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hp).resolve_right hlast)
 
 private theorem scaled_mutations_eq {K m : ℕ} (d₁ d₂ : ℝ)
     (μ₁ μ₂ : MutationRates K)
@@ -195,14 +197,16 @@ private theorem scaled_mutations_eq {K m : ℕ} (d₁ d₂ : ℝ)
     | inl b =>
       by_cases hab : a = b
       · subst b
-        simp only [mutation, if_pos rfl, mul_neg]
-        congr 1
-        simp only [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro j _
-        by_cases haj : a = j
-        · simp [haj]
-        · simpa [haj] using hμ a j haj
+        have hsum :
+            d₂ * (∑ j : Fin K, if a = j then 0 else μ₁ a j) =
+            d₁ * (∑ j : Fin K, if a = j then 0 else μ₂ a j) := by
+          simp only [Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro j _
+          by_cases haj : a = j
+          · simp [haj]
+          · simpa [haj] using hμ a j haj
+        simpa [mutation, mul_neg] using congrArg (fun x : ℝ => -x) hsum
       · simp [mutation, hab]
     | inr z =>
       rcases z with ⟨e, i⟩
