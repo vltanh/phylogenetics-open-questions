@@ -8,6 +8,7 @@ public import HybridIndegree.Positive
 namespace HybridIndegree
 
 open Finset
+open scoped Matrix
 
 variable {n : ℕ}
 
@@ -34,14 +35,14 @@ theorem moment_equation {A : ParentLaw G.toNetwork} {w : Vertex n → ℝ}
   funext i
   cases hr : S.row i with
   | none =>
-    simp only [matrix, target, hr, Matrix.mulVec, dotProduct, one_mul]
+    simp only [matrix, Matrix.of_apply, target, hr, Matrix.mulVec, dotProduct, one_mul]
     rw [Finset.sum_coe_sort (G.parents h) (fun p => A.probability h p)]
     exact A.normalized h hh0
   | some z =>
     have hz := S.external i z hr
     have hnot : ¬G.toNetwork.Ancestor h z :=
       fun hh => hz p₀ hp₀ ((G.toNetwork.ancestor_of_parent hp₀).trans hh)
-    simp only [matrix, target, hr, Matrix.mulVec, dotProduct,
+    simp only [matrix, Matrix.of_apply, target, hr, Matrix.mulVec, dotProduct,
       observedCovariance_eq C hw0]
     rw [C.normal_path_other S.descendantPath hnot, C.parent_average hnot]
     trans ∑ p : ParentIndex G.toNetwork h, A.probability h p.val * K z p.val
@@ -67,7 +68,7 @@ lemma matrix_congr {d d' : Vertex n → Vertex n → ℝ}
   cases hr : S.row i with
   | none => simp [matrix, hr]
   | some z =>
-    simp only [matrix, hr, observedCovariance]
+    simp only [matrix, Matrix.of_apply, hr, observedCovariance]
     rw [he 0 G.rootObserved z (S.rowObserved i z hr),
       he 0 G.rootObserved _ (S.parentObserved j),
       he z (S.rowObserved i z hr) _ (S.parentObserved j)]

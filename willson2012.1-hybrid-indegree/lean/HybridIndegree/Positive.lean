@@ -2,24 +2,26 @@ module
 
 public import HybridIndegree.Displayed
 public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Algebra.Order.Star.Real
 
 @[expose] public section
 
 namespace HybridIndegree
 
 open Finset
+open scoped Matrix
 
 variable {n : ℕ}
 
 lemma attach_posSemidef {w : Vertex n → ℝ} (hw : ∀ v, 0 ≤ w v)
-    (v p : Vertex n) {M : KernelMatrix n} (hM : Matrix.PosSemidef M) :
-    Matrix.PosSemidef (attach w v p M) := by
+    (v p : Vertex n) {M : KernelMatrix n} (hM : Matrix.PosSemidef (Matrix.of M)) :
+    Matrix.PosSemidef (Matrix.of (attach w v p M)) := by
   let e : Vertex n → Vertex n := fun i => if i = v then p else i
-  have he : attach w v p M = M.submatrix e e +
+  have he : Matrix.of (attach w v p M) = (Matrix.of M).submatrix e e +
       Matrix.diagonal (fun i => if i = v then w v else 0) := by
     funext i j
     by_cases hi : i = v <;> by_cases hj : j = v <;>
-      simp [attach, e, Matrix.submatrix, Matrix.diagonal, hi, hj, Matrix.add_apply]
+      simp_all [attach, e, Matrix.submatrix, Matrix.diagonal, Matrix.add_apply, eq_comm]
   rw [he]
   exact (hM.submatrix e).add (.diagonal (by
     intro i
@@ -27,7 +29,7 @@ lemma attach_posSemidef {w : Vertex n → ℝ} (hw : ∀ v, 0 ≤ w v)
 
 lemma treeExpectation_nonneg (N : Network n) (A : ParentLaw N)
     (w : Vertex n → ℝ) (hw : ∀ v, 0 ≤ w v) (k : ℕ)
-    (f : KernelMatrix n → ℝ) (hf : ∀ M, Matrix.PosSemidef M → 0 ≤ f M) :
+    (f : KernelMatrix n → ℝ) (hf : ∀ M, Matrix.PosSemidef (Matrix.of M) → 0 ≤ f M) :
     0 ≤ treeExpectation N A w k f := by
   induction k generalizing f with
   | zero => exact hf _ Matrix.PosSemidef.zero
@@ -56,25 +58,26 @@ lemma treeExpectation_sum (N : Network n) (A : ParentLaw N)
 kernel for every nonnegative incoming-weight assignment. -/
 theorem kernel_posSemidef (N : Network n) (A : ParentLaw N)
     (w : Vertex n → ℝ) (hw : ∀ v, 0 ≤ w v) (hw0 : w 0 = 0) :
-    Matrix.PosSemidef (kernel N A w) := by
+    Matrix.PosSemidef (Matrix.of (kernel N A w)) := by
   apply Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
   · ext i j
-    simpa [Matrix.conjTranspose_apply] using kernel_symmetric N A w j i
+    change star (kernel N A w j i) = kernel N A w i j
+    simpa using kernel_symmetric N A w j i
   · intro x
     have h := treeExpectation_nonneg N A w hw n
-      (fun M => star x ⬝ᵥ (M *ᵥ x))
+      (fun M => star x ⬝ᵥ (Matrix.of M *ᵥ x))
       (fun M hM => hM.dotProduct_mulVec_nonneg x)
-    have he : treeExpectation N A w n (fun M => star x ⬝ᵥ (M *ᵥ x)) =
-        star x ⬝ᵥ (kernel N A w *ᵥ x) := by
-      simp only [dotProduct, Matrix.mulVec, Finset.mul_sum]
+    have he : treeExpectation N A w n (fun M => star x ⬝ᵥ (Matrix.of M *ᵥ x)) =
+        star x ⬝ᵥ (Matrix.of (kernel N A w) *ᵥ x) := by
+      simp only [dotProduct, Matrix.mulVec, Matrix.of_apply, Finset.mul_sum]
       rw [treeExpectation_sum]
       apply Finset.sum_congr rfl
       intro i hi
       rw [treeExpectation_sum]
       apply Finset.sum_congr rfl
       intro j hj
-      have hmul : (fun M : KernelMatrix n => star (x i) * (M i j * x j)) =
-          (fun M => (star (x i) * x j) * M i j) := by
+      have hmul : (fun M : KernelMatrix n => star x i * (M i j * x j)) =
+          (fun M => (star x i * x j) * M i j) := by
         funext M
         ring
       rw [hmul, treeExpectation_mul,
@@ -143,7 +146,7 @@ theorem incomparable_kernel_posDef (N : Network n) (A : ParentLaw N)
     {ι : Type*} [Fintype ι] [DecidableEq ι] (s : ι → Vertex n)
     (hinc : ∀ i j, i ≠ j → ¬N.Ancestor (s i) (s j))
     (hpos : ∀ i, 0 < w (s i)) :
-    Matrix.PosDef (fun i j => kernel N A w (s i) (s j)) := by
+    Matrix.PosDef (Matrix.of (fun i j => kernel N A w (s i) (s j))) := by
   classical
   let w₀ : Vertex n → ℝ := fun v => if ∃ i, s i = v then 0 else w v
   have hw₀ : ∀ v, 0 ≤ w₀ v := by
@@ -165,12 +168,12 @@ theorem incomparable_kernel_posDef (N : Network n) (A : ParentLaw N)
         exact (not_le_of_gt (N.earlier _ _ hp)) (N.ancestor_le ht)
       · exact hinc j i hji (ht.trans (N.ancestor_of_parent hp))
     simp [w₀, hnone]
-  have he : (fun i j => kernel N A w (s i) (s j)) =
-      (kernel N A w₀).submatrix s s + Matrix.diagonal (fun i => w (s i)) := by
+  have he : Matrix.of (fun i j => kernel N A w (s i) (s j)) =
+      (Matrix.of (kernel N A w₀)).submatrix s s + Matrix.diagonal (fun i => w (s i)) := by
     funext i j
     by_cases hij : i = j
     · subst j
-      simp only [Matrix.add_apply, Matrix.submatrix_apply, Matrix.diagonal_apply_eq]
+      simp only [Matrix.add_apply, Matrix.submatrix_apply, Matrix.of_apply, Matrix.diagonal_apply_eq]
       rw [C.diagonal, C₀.diagonal]
       have hz : w₀ (s i) = 0 := by simp [w₀]
       rw [hz, zero_add]
@@ -179,7 +182,7 @@ theorem incomparable_kernel_posDef (N : Network n) (A : ParentLaw N)
       apply Finset.sum_congr rfl
       intro p hp
       rw [hprivate i p hp]
-    · simp only [Matrix.add_apply, Matrix.submatrix_apply, Matrix.diagonal_apply_ne _ hij,
+    · simp only [Matrix.add_apply, Matrix.submatrix_apply, Matrix.of_apply, Matrix.diagonal_apply_ne _ hij,
         add_zero]
       apply C.common_ancestor_weights C₀ (s i) (s j)
       intro t hti htj
@@ -191,7 +194,7 @@ theorem incomparable_kernel_posDef (N : Network n) (A : ParentLaw N)
         · exact hinc k i hki hti
       simp [w₀, hnone]
   rw [he]
-  exact ((kernel_posSemidef N A w₀ hw₀ hw₀root).submatrix s).posSemidef_add
-    (.diagonal hpos)
+  exact Matrix.PosDef.posSemidef_add
+    ((kernel_posSemidef N A w₀ hw₀ hw₀root).submatrix s) (.diagonal hpos)
 
 end HybridIndegree

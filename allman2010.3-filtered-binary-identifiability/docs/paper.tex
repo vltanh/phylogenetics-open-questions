@@ -6,191 +6,348 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\Obs}{\mathcal O}
 \newcommand{\D}{\mathcal D}
-\title{Exact nonidentifiability fibers for parsimony-informative binary data}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\title{Identifiability and exact fibers in the cherry-equality exceptions\\
+for filtered binary data}
 \author{The-Anh Vu-Le}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Allman, Holder and Rhodes asked in 2010 whether numerical identifiability of the five-taxon binary symmetric model, conditioned on parsimony-informative patterns, can fail when the two pendant edges of a cherry have equal transition matrices. We answer the existence question affirmatively and describe the complete positive fibers when both cherries have equal pendant edges. Every strictly interior point of this locus belongs to a nonconstant interval of strictly interior parameter points with the same filtered distribution. Four observable ratios determine a rational parameterization, and five strict inequalities characterize feasibility. Positive square roots recover the edge fidelities. Observable linear contrasts force every positive preimage on the known topology to retain both cherry equalities. The result concerns the unrestricted model, not a separately imposed molecular-clock submodel. A Lean formalization accompanies the probability calculation, coordinate correspondence and fiber theorems.
+Allman, Holder and Rhodes left open whether numerical identifiability of the five-taxon binary symmetric model, conditioned on parsimony-informative patterns, fails when either cherry has equal pendant transition matrices. We classify the entire positive exceptional locus on the known topology. With pendant fidelities $a,a,c,d,e$ and internal fidelities $u,v$, a point is identifiable among all positive seven-edge competitors exactly when $d\ne e$ and $au(1+c^2)\ne c(1+a^2)$. The reflected criterion covers the other cherry. Six observable ratios give a rational reconstruction in the identifiable case and an explicit complete semialgebraic fiber otherwise. Every singular point lies on a nonconstant interval of strictly interior indistinguishable parameters. The previously established double-equal result is retained, including its five-inequality feasibility test. The stochastic probability sum, positive realization, both orientations and unrestricted competitors are represented in Lean. An exact-rational inverse program accompanies the proofs. Rooted-clock submodels and boundary parameters are outside the claims.
 \end{abstract}
 
-\section{The problem and its scope}
-Morphological characters are often selected because they vary across taxa. If only parsimony-informative binary characters are retained, every observed character on five taxa has two copies of one state and three of the other. Conditioning the likelihood on this selection is essential, but discards the frequency of rejected characters. The identifiability question is whether the resulting conditional distribution still determines the branch parameters.
+\paragraph{Verification status of this revision.}
+The earlier double-equal result passed both Lean and Nanoda kernels and the independent statement comparator. The extended proof sources in this revision have been reconstructed after an execution-environment interruption; validation of these exact source bytes is pending. The dated record in \lean{checks/VERIFICATION.md} distinguishes the accepted predecessor from the current revision.
 
-Lewis introduced the Mk approach with ascertainment correction for variable characters~\cite{Lewis}; Nylander and coauthors considered conditioning on parsimony-informative characters~\cite{Nylander}. Allman, Holder and Rhodes proved numerical identifiability on known trees with at least seven leaves and generic identifiability in the binary five-leaf case~\cite{AHR}. Their Corollary~17 establishes identifiability when the pendant matrices of both cherries are unequal. They explicitly left open whether identifiability fails in the exceptional cases, noting that equal cherry edges arise under a molecular clock.
+\section{Question and classification}
+Only twenty of the $2^5$ binary characters on five taxa are parsimony-informative: they have state counts two and three. Conditioning on retaining only these patterns removes the frequency of rejected characters. The resulting parameter-identifiability problem is therefore distinct from inference with all pattern frequencies.
 
-We consider the known unrooted five-leaf topology with cherries $\{1,2\}$ and $\{4,5\}$ and central leaf~3. All fidelities lie strictly between zero and one. The main theorem covers the entire locus where both pairs of cherry edges are equal, without restricting the remaining three edges. It goes beyond a collision or parameter count: it determines all positive preimages on this topology, gives a family through every point, and characterizes feasibility by scalar inequalities.
+Lewis developed the Mk likelihood with ascertainment correction for variable characters~\cite{Lewis}; Nylander and coauthors considered conditioning on parsimony-informative characters~\cite{Nylander}. Allman, Holder and Rhodes studied identifiability of these filtered models~\cite{AHR}. Their Corollary~17 establishes numerical identifiability for the binary five-leaf model on a known topology when the two pendant matrices of each cherry differ. Immediately afterward they ask whether identifiability can fail when either pair is equal, and note the relevance of equal cherry edges to molecular clocks.
 
-More observations from this same conditional distribution cannot distinguish the points of a fiber. A method can instead report the identified set, or use additional data or assumptions. An optimizer returning one point on the fiber does not identify that point. The result answers the existence question about exceptional nonidentifiability; it does not classify every point with exactly one equal cherry. The alternatives need not preserve a chosen rooted-clock constraint. Tree-topology recovery and boundary cases are outside the claims.
+Fix the known labeled unrooted topology with cherries $\{1,2\}$ and $\{4,5\}$ and central leaf~3. Its pendant fidelities are $a,b,c,d,e$ and internal fidelities are $u,v$. Throughout,
+\[
+\theta=(a,b,c,d,e,u,v)\in(0,1)^7.
+\]
+Identifiability means uniqueness among \emph{all} such seven-edge points with the same filtered distribution on this topology. Competing points are not assumed to satisfy the same cherry equalities.
+
+\begin{theorem}[Complete positive exceptional-locus classification]\label{classification}
+Suppose $a=b$ or $d=e$. Then $\theta$ is identifiable if and only if
+\begin{align*}
+&\bigl(a=b,\ d\ne e,\ au(1+c^2)\ne c(1+a^2)\bigr)\\
+&\qquad\text{or}\qquad
+\bigl(d=e,\ a\ne b,\ dv(1+c^2)\ne c(1+d^2)\bigr).
+\end{align*}
+Consequently every double-equal point is nonidentifiable. On either exactly-one-equal stratum, an explicit additional equation distinguishes nonidentifiable from identifiable points.
+\end{theorem}
+
+The proof below gives more than a decision criterion. It reconstructs the unique point when identifiable, describes every positive preimage when nonidentifiable, and supplies a nonconstant local family through every singular point. The result closes the two stated exceptions within the positive-fidelity model on the known topology. The already published both-unequal result is background, not a formal dependency of our Lean theorem. Alternatives in our fibers need not preserve a separately imposed rooted molecular clock. We make no assertion about unknown topology, zero or negative fidelities, or boundary parameters.
 
 \section{The stochastic model and positive coordinates}
 For $z\in(0,1)$ let
 \[
-M_z(i,j)=\begin{cases}(1+z)/2&i=j,\\(1-z)/2&i\ne j.\end{cases}
+M_z(i,j)=
+\begin{cases}(1+z)/2&i=j,\\(1-z)/2&i\ne j.\end{cases}
 \]
-The central state is uniform. Pendant fidelities are $a,a,c,d,d$ and internal fidelities are $u,v$, so $e=(a,c,d,u,v)\in(0,1)^5$. The joint probability is
+The central state is uniform. The actual joint probability is
 \begin{equation}\label{prob}
-p_{ijklm}=\frac12\sum_{h,g,f\in\{0,1\}}
- M_c(h,k)M_u(h,g)M_a(g,i)M_a(g,j)
- M_v(h,f)M_d(f,l)M_d(f,m).
+p_{ijklm}(\theta)=\frac12\sum_{h,g,f\in\{0,1\}}
+M_c(h,k)M_u(h,g)M_a(g,i)M_b(g,j)
+M_v(h,f)M_d(f,l)M_e(f,m).
 \end{equation}
-Complementing all five states preserves this probability. Write $p_{ij}$ for the pattern with ones at the pair $\{i,j\}$, and zeros elsewhere. The ten patterns and their complements are precisely the twenty informative patterns. The pooled conditional probability is
+Write $p_{ij}$ for the pattern whose ones occupy the pair $\{i,j\}$ and whose other states are zero. The pooled conditional probabilities are
 \begin{equation}\label{obs}
- \Obs_{ij}(e)=p_{ij}/\sum_{k<l}p_{kl}.
+\Obs_{ij}(\theta)=p_{ij}(\theta)\Big/\sum_{k<l}p_{kl}(\theta).
 \end{equation}
-Each individual pattern has conditional probability $\Obs_{ij}/2$, so pooling loses no information.
 
-Put
-\begin{equation}\label{coords}
-x=a^2,\quad y=d^2,\quad A=auc,\quad B=auvd,\quad C=cvd,
-\end{equation}
-and define
-\begin{equation}\label{domain}
-\D=\{(x,y,A,B,C):0<x,y<1,\ A,B,C>0,\ AC<B,\ AB<xC,\ BC<yA\}.
-\end{equation}
-\begin{lemma}[Positive coordinate correspondence]\label{coordinateLemma}
-The map~\eqref{coords} takes $(0,1)^5$ into $\D$. Every $q\in\D$ is realized by
-\begin{equation}\label{inverse}
-a=\sqrt x,\quad d=\sqrt y,\quad c=\sqrt{AC/B},\quad
-u=\sqrt{AB/(xC)},\quad v=\sqrt{BC/(yA)}.
-\end{equation}
-These fidelities are in $(0,1)$ and recover $q$ under~\eqref{coords}. Conversely, applying~\eqref{inverse} to the coordinates of an original edge point recovers that point, so the two maps are inverses.
-\end{lemma}
-\begin{proof}
-For an original edge point, $AC=Bc^2$, $AB=xCu^2$ and $BC=yAv^2$. Conversely the five radicands in~\eqref{inverse} lie in $(0,1)$. The squares of $auc$, $auvd$ and $cvd$ are respectively $A^2,B^2,C^2$. Positivity identifies the products with $A,B,C$. Substitution of~\eqref{coords} in~\eqref{inverse} gives the positive square root of each original squared fidelity, recovering the edge point.
-\end{proof}
-Define
-\begin{align}
-L&=(1+x)(1+y)-2A(1+y)+2C(1+x)-4B,\notag\\
-R&=(1+x)(1+y)+2A(1+y)-2C(1+x)-4B,\notag\\
-P&=(1-x)(1+y-2C),\quad Q=(1-y)(1+x-2A),\notag\\
-D&=(1-x)(1-y).\label{weights}
-\end{align}
-\begin{lemma}[Exact informative probabilities]\label{weightLemma}
-The ten values of $32p_{ij}$ are
-\[
-\begin{array}{c|cccccccccc}
-ij&12&13&14&15&23&24&25&34&35&45\\\hline
-32p_{ij}&L&P&D&D&P&D&D&Q&Q&R.
-\end{array}
-\]
-Every entry is positive on $\D$. The observation is this vector divided by $L+R+2P+2Q+4D$.
-\end{lemma}
-\begin{proof}
-Expand the eight terms of~\eqref{prob} for each pattern, then use~\eqref{coords}. Every transition entry is positive. Lemma~\ref{coordinateLemma} extends this positivity statement to every point of $\D$.
-\end{proof}
-
-\section{Exact fibers and their feasible domain}
-The ratios
-\begin{equation}\label{ratios}
-r=P/D,\quad s=Q/D,\quad t=(L+R)/(2D),\quad h=(L-R)/(2D)
-\end{equation}
-are observable from conditional frequencies, and $r,s>0$. Define
-\begin{equation}\label{XY}
-X=(1+x)/(1-x)>1,\qquad Y=(1+y)/(1-y)>1.
-\end{equation}
-Direct algebra gives $h=sY-rX$. For a scalar $z$, set $w=w(z)=(h+rz)/s$ and
-\begin{equation}\label{fiber}
-q(z)=\left(\frac{z-1}{z+1},\frac{w-1}{w+1},
-\frac{z-s}{z+1},\frac{zw-t}{(z+1)(w+1)},\frac{w-r}{w+1}\right).
-\end{equation}
-\begin{theorem}[Complete positive fiber]\label{fiberTheorem}
-Fix $q\in\D$ and compute $(r,s,t,h)$. For every $q'\in\D$,
-\[
-\Obs(q')=\Obs(q)\quad\Longleftrightarrow\quad
-q'=q(z)\text{ for some }z>1\text{ with }w(z)>1.
-\]
-The scalar $z$ is unique and equals $(1+x')/(1-x')$. Also $q(X)=q$.
-\end{theorem}
-\begin{proof}
-The ten weights of~\eqref{fiber}, divided by their cross-pair weight, are
-\[
-(t+sw-rz,r,1,1,r,1,1,s,s,t-sw+rz).
-\]
-Since $sw-rz=h$, normalizing gives the same observation for every such point.
-Conversely, dividing observed frequencies by their cross-pair frequency recovers the four ratios. Solving their definitions gives
-\[
-A=\frac{X-s}{X+1},\quad C=\frac{Y-r}{Y+1},\quad
-B=\frac{XY-t}{(X+1)(Y+1)},\quad h=sY-rX.
-\]
-Apply these identities to $q'$. Equality of the first coordinate at two scalars $z,z'>1$ cross-multiplies to $2z=2z'$, proving uniqueness. Substitution at $z=X$ proves the last assertion.
-\end{proof}
-
-\begin{theorem}[Explicit feasible domain]\label{domainTheorem}
-For $z>1$ and $w=w(z)>1$, the condition $q(z)\in\D$ is equivalent to
-\begin{align}
-z&>s,& w&>r,\notag\\
-rz+sw&>rs+t,\label{inequalities}\\
-(t+h)z&>st+w-r,& (t-h)w&>rt+z-s.\notag
-\end{align}
-\end{theorem}
-\begin{proof}
-The first two inequalities give $A,C>0$. Clearing positive denominators turns $AC<B$ into the middle inequality, which also implies $B>0$. The numerators of $xC-AB$ and $yA-BC$ are
-\[
-(t+sw-rz)z-st-w+r,\qquad(t-sw+rz)w-rt-z+s.
-\]
-Use $sw-rz=h$. The conditions $z,w>1$ imply $0<x,y<1$.
-\end{proof}
-
-\begin{theorem}[Nonidentifiability at every interior point]\label{nonidentTheorem}
-For every $e\in(0,1)^5$, there is $\varepsilon>0$ such that $|z-X|<\varepsilon$ implies that realization~\eqref{inverse} of $q(z)$ belongs to $(0,1)^5$ and has the same filtered observation as $e$. It differs from $e$ whenever $z\ne X$. Distinct feasible scalars give distinct edge points.
-\end{theorem}
-\begin{proof}
-At $z=X$ the curve equals the original point of $\D$. Its components are continuous there, and all defining inequalities of $\D$ are strict. They persist on a neighborhood, as do $z,w>1$. Lemma~\ref{coordinateLemma} and Theorem~\ref{fiberTheorem} give valid realizations and observation equality. Distinctness follows from injectivity of the first coordinate and recovery of coordinates by realization.
-\end{proof}
-
-\section{Observable detection of the locus}
-Allow all seven fidelities to vary, with pendant values $a,b,c,d,e$ and internal values $u,v$. Write $W_{ij}=32p_{ij}$.
-\begin{lemma}[Cherry contrasts]\label{symmetryLemma}
-For strictly interior fidelities,
+\begin{lemma}[Lossless pooling and observable cherry equalities]\label{contrasts}
+Complementing all five states preserves \eqref{prob}. Thus each individual informative pattern has conditional probability $\Obs_{ij}/2$, and pooling loses no information. With $W_{ij}=32p_{ij}$,
 \begin{align*}
 W_{14}+W_{15}-W_{24}-W_{25}&=4cu(a-b)(de-1),\\
 W_{14}+W_{24}-W_{15}-W_{25}&=4cv(d-e)(ab-1).
 \end{align*}
-The first contrast vanishes exactly when $a=b$; the second vanishes exactly when $d=e$. The same equivalences hold for conditional probabilities.
+The respective contrasts vanish exactly when $a=b$ and $d=e$. The same equivalences hold for $\Obs$. In particular, equal filtered observations preserve each cherry-equality condition among positive seven-edge points.
 \end{lemma}
 \begin{proof}
-Expand the hidden-state sum and cancel. The factors $c,u,v$ are positive and $de-1,ab-1$ are negative. Conditioning divides every contrast by the same positive factor.
+Relabel each hidden state by its complement to prove the first identity, or expand the eight terms of \eqref{prob}. Expanding the four relevant probabilities gives the displayed contrasts. The factors $c,u,v$ are positive, while $de-1$ and $ab-1$ are negative. Conditioning divides a contrast by a common positive factor.
 \end{proof}
-\begin{theorem}[Complete fiber in the unrestricted positive model]\label{genericTheorem}
-Fix a double-equal edge point in $(0,1)^5$ and its observable ratios. A seven-edge parameter point on the same known topology, with every fidelity in $(0,1)$, gives the same filtered distribution if and only if it is
+
+We first treat $a=b$, allowing both $d=e$ and $d\ne e$. Introduce seven product coordinates with one relation:
+\begin{equation}\label{coords}
+x=a^2,\quad y=de,\quad A=auc,\quad
+B=auvd,\quad E=auve,\quad C=cvd,\quad F=cve.
+\end{equation}
+Let $\D$ consist of $(x,y,A,B,E,C,F)$ satisfying
+\begin{gather}
+0<x,y<1,\qquad A,B,E,C,F>0,\qquad BF=EC,\label{domain}\\
+AC<B,\quad AB<xC,\quad BF<yA,\quad yC<F,\quad yF<C.\notag
+\end{gather}
+
+\begin{lemma}[Exact positive coordinate correspondence]\label{coordinates}
+The map \eqref{coords} is a bijection from the positive left-equal edge stratum onto $\D$. Its inverse is
+\begin{equation}\label{inverse}
+\begin{aligned}
+a=b&=\sqrt{x},& c&=\sqrt{AC/B},&
+d&=\sqrt{yC/F},& e&=\sqrt{yF/C},\\
+u&=\sqrt{AB/(xC)},&v&=\sqrt{BF/(yA)}.
+\end{aligned}
+\end{equation}
+All seven realized fidelities lie in $(0,1)$. Both compositions are the identity.
+\end{lemma}
+\begin{proof}
+For an original point, $BF=EC$ and
 \[
-(a_z,a_z,c_z,d_z,d_z,u_z,v_z),
+AC=Bc^2,\quad AB=xCu^2,\quad BF=yAv^2,\quad
+yC=Fd^2,\quad yF=Ce^2.
 \]
-where $(a_z,c_z,d_z,u_z,v_z)$ is the realization~\eqref{inverse} of $q(z)$ for some $z>1$ satisfying $w(z)>1$ and $q(z)\in\D$.
+These identities give every inequality in \eqref{domain}. Conversely the six distinct radicands in \eqref{inverse} lie in $(0,1)$. Squaring each reconstructed product shows that it equals the square of its intended positive coordinate; recovery of $E$ uses $BF=EC$. Positivity removes sign ambiguity. Substitution of \eqref{coords} into \eqref{inverse} gives the positive square root of each original squared fidelity.
+\end{proof}
+
+Define
+\begin{align}
+L&=(1+x)(1+y)-2A(1+y)+(C+F)(1+x)-2(B+E),\notag\\
+R&=(1+x)(1+y)+2A(1+y)-(C+F)(1+x)-2(B+E),\notag\\
+P&=(1-x)(1+y-C-F),\notag\\
+D_-&=(1-x)(1-y-C+F),&
+D_+&=(1-x)(1-y+C-F),\notag\\
+Q_-&=(1+x)(1-y)-2A(1-y)+(1+x)(C-F)-2(B-E),\notag\\
+Q_+&=(1+x)(1-y)-2A(1-y)-(1+x)(C-F)+2(B-E).\label{weights}
+\end{align}
+
+\begin{lemma}[Exact informative probabilities]\label{probabilities}
+For $a=b$, the ten values of $32p_{ij}$ are
+\[
+\begin{array}{c|cccccccccc}
+ij&12&13&14&15&23&24&25&34&35&45\\\hline
+32p_{ij}&L&P&D_-&D_+&P&D_-&D_+&Q_-&Q_+&R.
+\end{array}
+\]
+All entries are positive on $\D$. Dividing this vector by its sum gives \eqref{obs}.
+\end{lemma}
+\begin{proof}
+Expand \eqref{prob} with $a=b$ and substitute \eqref{coords}. Every transition entry is positive. The inverse correspondence extends positivity to all of $\D$.
+\end{proof}
+
+\section{Observable equations, complete fibers and singularity}
+The positive base weight
+\[
+D_0=(1-x)(1-y)=\frac{D_-+D_+}{2}
+\]
+is observable up to the same normalization as every weight. Define six observable ratios:
+\begin{equation}\label{ratios}
+\begin{aligned}
+r&=P/D_0,&s&=(Q_-+Q_+)/(2D_0),&t&=(L+R)/(2D_0),\\
+h&=(L-R)/(2D_0),&
+\delta&=(D_+-D_-)/(2D_0),&
+k&=(Q_--Q_+)/(2D_0).
+\end{aligned}
+\end{equation}
+Here $r,s>0$. Let
+\[
+X=\frac{1+x}{1-x}>1,\qquad Y=\frac{1+y}{1-y}>1.
+\]
+For any $z$, set $w(z)=(h+rz)/s$ and define
+\begin{equation}\label{chart}
+\begin{aligned}
+x(z)&=\frac{z-1}{z+1},&
+y(z)&=\frac{w-1}{w+1},&
+A(z)&=\frac{z-s}{z+1},\\
+B(z)&=\frac{zw-t+\delta z-k}{(z+1)(w+1)},&
+E(z)&=\frac{zw-t-\delta z+k}{(z+1)(w+1)},\\
+C(z)&=\frac{w-r+\delta}{w+1},&
+F(z)&=\frac{w-r-\delta}{w+1}.
+\end{aligned}
+\end{equation}
+Write $q(z)$ for this coordinate point.
+
+\begin{theorem}[Complete positive fiber]\label{fiber}
+Fix a positive seven-edge point $\theta$ with $a=b$, and compute the six ratios \eqref{ratios}. A positive seven-edge point $\theta'$ on the same topology satisfies
+$\Obs(\theta')=\Obs(\theta)$ if and only if, for some $z>1$,
+\[
+w(z)>1,\qquad q(z)\in\D,\qquad
+\theta'=\operatorname{realize}(q(z)),
+\]
+where realization is \eqref{inverse}. The scalar $z$ is unique, equals $(1+(a')^2)/(1-(a')^2)$, and $q(X)$ is the original coordinate point.
 \end{theorem}
 \begin{proof}
-Lemma~\ref{symmetryLemma} forces both cherry equalities in any competing positive preimage. It is therefore the embedding of a five-parameter edge point. Apply the inverse coordinate correspondence and Theorem~\ref{fiberTheorem} to this point. Conversely every displayed realization has the original observation by those same results.
+Lemma~\ref{contrasts} forces $a'=b'$ without a symmetry assumption on the competitor. From its conditional probabilities, dividing by
+$(\Obs_{14}+\Obs_{15})/2$ recovers every weight divided by $D_0$, and therefore all six ratios. Solving their definitions recovers \eqref{chart} at $z=X$, $w=Y$, and gives $h=sY-rX$. Apply the same identities to the competitor to obtain the forward direction.
+
+Conversely, substituting a chart point into \eqref{weights} and dividing by its base weight gives
+\[
+(t+sw-rz,\ r,\ 1-\delta,\ 1+\delta,\ r,\ 1-\delta,\
+1+\delta,\ s+k,\ s-k,\ t-sw+rz).
+\]
+Since $sw-rz=h$, its normalized vector is the original observation. Membership in $\D$ makes realization a valid positive point. The map $z\mapsto(z-1)/(z+1)$ is injective for $z>1$: cross multiplication at two equal values gives $2z=2z'$. The inverse coordinate correspondence transfers this injectivity to realized edge points.
 \end{proof}
 
-\section{The identified set and verification}
-The formulas yield a direct procedure for exact model frequencies. Check the two contrasts, divide by the common cross-pair frequency, and compute $(r,s,t,h)$. Substitute $w=(h+rz)/s$ into $z>1$, $w>1$ and~\eqref{inequalities}. Each condition has the form $\alpha z+\beta>0$: a positive coefficient gives a lower bound, a negative coefficient an upper bound, and a zero coefficient requires a positive constant. Realizations~\eqref{inverse} of the feasible curve points give exactly the identified set. The original point has a feasible open neighborhood by Theorem~\ref{nonidentTheorem}. For rational input coordinates, the accompanying checker performs the bound comparisons with exact rational arithmetic.
-
-For $(a,c,d,u,v)=(1/2,2/5,3/5,7/10,4/5)$,
+\begin{lemma}[Linear compatibility and exact recovery]\label{recovery}
+Every $q\in\D$ satisfies
+\begin{equation}\label{linear}
+h=sY-rX,\qquad \delta rX+kY=kr+\delta t.
+\end{equation}
+For a chart point with $z,w>1$, its compatibility equation $BF=EC$ is equivalent to the second equation with $(X,Y)$ replaced by $(z,w)$. Define
 \[
-(r,s,t,h)=\left(\frac{61}{40},\frac{97}{75},\frac{257}{120},\frac{31}{150}\right),
-\quad z\in\left(\frac{110647}{85245},\infty\right),\quad X=5/3.
+\Delta=k+\delta s.
 \]
-The included checker evaluates the hidden-state probabilities in exact rational arithmetic, verifies all twenty informative patterns and constructs a distinct positive alternative at each of 243 rational edge points. Sampling is not used as a proof. No finite-sample accuracy claim is made.
+If $\Delta\ne0$, then
+\begin{equation}\label{reconstruct}
+X=\frac{s(kr+\delta t)-kh}{r\Delta},\qquad
+Y=\frac{h+rX}{s}.
+\end{equation}
+Equal observations at admissible coordinate points therefore imply equal coordinates whenever $\Delta\ne0$.
+\end{lemma}
+\begin{proof}
+The first equation follows from \eqref{weights} and \eqref{ratios}. In the chart,
+\[
+BF-EC=\frac{2(kr+\delta t-\delta rz-kw)}
+                 {(z+1)(w+1)^2},
+\]
+giving the compatibility equivalence and second equation. Eliminate $Y$ from \eqref{linear}; since $r>0$ and $\Delta\ne0$, division gives \eqref{reconstruct}. Every other coordinate follows from \eqref{chart}.
+\end{proof}
 
-The Lean definitions use the actual transition probabilities and hidden-state sum. The coordinate domain is proved realizable, rather than assumed to represent the stochastic model. The paper's new results correspond to the following declarations.
+\begin{theorem}[Nonconstant local family at every singular point]\label{interval}
+Fix a positive point $\theta$ with $a=b$ and $\Delta=0$. There is $\varepsilon>0$ such that, for every $|z-X|<\varepsilon$, realization of $q(z)$ is a positive seven-edge point with observation $\Obs(\theta)$, and differs from $\theta$ whenever $z\ne X$.
+\end{theorem}
+\begin{proof}
+The linear equations are consistent at the original point. When $\Delta=0$, substituting $w=(h+rz)/s$ makes the compatibility equation hold identically in $z$. At $z=X$, the curve equals the original coordinate point. Its components are continuous there and all fourteen strict inequalities defining the interior part of \eqref{domain} hold. They persist on a neighborhood, as do $z,w>1$. Thus the entire neighborhood lies in $\D$. Theorem~\ref{fiber} gives observation equality and distinctness.
+\end{proof}
+
+The observable determinant also has a direct physical factorization:
+\begin{equation}\label{factor}
+\Delta=
+\frac{2v(d-e)\bigl(c(1+a^2)-au(1+c^2)\bigr)}
+     {(1-a^2)(1-de)}.
+\end{equation}
+This is a polynomial identity after clearing nonzero denominators, verified from the actual probability formulas.
+
+\begin{proof}[Proof of Theorem~\ref{classification}]
+On $a=b$, a nonzero determinant gives uniqueness by Lemmas~\ref{coordinates} and~\ref{recovery}, with unrestricted competitors reduced to the left-equal stratum by Lemma~\ref{contrasts}. A zero determinant gives distinct positive competitors by Theorem~\ref{interval}. In \eqref{factor}, $v$ and the denominator are positive, so $\Delta\ne0$ is exactly the first criterion in Theorem~\ref{classification}.
+
+Exchange leaf labels $1\leftrightarrow4$, $2\leftrightarrow5$, fixing $3$. This sends
+\[
+(a,b,c,d,e,u,v)\longmapsto(d,e,c,a,b,v,u).
+\]
+The joint probability sum and conditional observations are equivariant under this permutation. It preserves the positive parameter domain and is an involution, so it preserves identifiability. Applying the left criterion to the exchanged point proves the right criterion. If both cherries are equal, both nonzero criteria fail.
+\end{proof}
+
+The same involution transports Theorem~\ref{fiber} to the entire right-equal stratum: compute the six ratios after exchanging the cherries, realize every feasible point of that chart, and exchange the resulting fidelities back. This is an exact description against all positive seven-edge competitors.
+
+\section{The double-equal specialization retained}
+If $a=b$ and $d=e$, then $E=B$, $F=C$, $y=d^2$ and $\delta=k=0$. The five independent coordinates are
+\[
+\widetilde q=(x,y,A,B,C)=(a^2,d^2,auc,auvd,cvd)
+\]
+with exact domain
+\[
+\widetilde\D=\{0<x,y<1;\ A,B,C>0;\ AC<B;\ AB<xC;\ BC<yA\}.
+\]
+The inverse is
+\[
+a=\sqrt{x},\quad c=\sqrt{AC/B},\quad d=\sqrt{y},\quad
+u=\sqrt{AB/(xC)},\quad v=\sqrt{BC/(yA)}.
+\]
+The weights reduce to
+\[
+(L,P,D,D,P,D,D,Q,Q,R),
+\]
+where
+\begin{align*}
+L&=(1+x)(1+y)-2A(1+y)+2C(1+x)-4B,\\
+R&=(1+x)(1+y)+2A(1+y)-2C(1+x)-4B,\\
+P&=(1-x)(1+y-2C),\qquad Q=(1-y)(1+x-2A),\\
+D&=(1-x)(1-y).
+\end{align*}
+Thus $r=P/D$, $s=Q/D$, $t=(L+R)/(2D)$ and $h=(L-R)/(2D)$.
+
+\begin{theorem}[Double-equal fiber and exact feasible domain]\label{double}
+Every positive point with both equal cherries lies on a nonconstant local interval of indistinguishable positive points. Its complete positive fiber, including all seven-edge competitors on the topology, consists of the embedded realizations of
+\begin{equation}\label{doublechart}
+\widetilde q(z)=
+\left(\frac{z-1}{z+1},\frac{w-1}{w+1},
+\frac{z-s}{z+1},\frac{zw-t}{(z+1)(w+1)},\frac{w-r}{w+1}\right),
+\quad w=\frac{h+rz}{s},
+\end{equation}
+for $z>1$, $w>1$, and $\widetilde q(z)\in\widetilde\D$.
+For $z,w>1$, this last condition is equivalent to precisely five inequalities:
+\begin{align}
+z&>s,& w&>r,\notag\\
+rz+sw&>rs+t,\label{doubleineq}\\
+(t+h)z&>st+w-r,&
+(t-h)w&>rt+z-s.\notag
+\end{align}
+For any two points in $\widetilde\D$, their normalized weight vectors are equal if and only if one is on the curve \eqref{doublechart} determined by the other.
+\end{theorem}
+\begin{proof}
+The determinant vanishes throughout this locus. The preceding correspondence and fiber proofs specialize to the five-coordinate model; the cherry contrasts force every positive competitor to retain both equalities. For the feasibility statement, $z>s,w>r$ give $A,C>0$. Clearing positive denominators turns $AC<B$ into the middle inequality, which also implies $B>0$. The numerators of $xC-AB$ and $yA-BC$ are
+\[
+(t+sw-rz)z-st-w+r,\qquad
+(t-sw+rz)w-rt-z+s.
+\]
+Use $sw-rz=h$ to obtain the last two inequalities. The conditions $z,w>1$ give $0<x,y<1$.
+\end{proof}
+
+This specialization retains the previously accepted five-theorem Palomar package and its direct proofs. No global interval assertion for the general single-equal feasible set is needed here: the complete set is specified by \eqref{chart} and \eqref{domain}, and the local interval is Theorem~\ref{interval}.
+
+\section{An exact inverse for model frequencies}
+The equations give a direct decision and reconstruction procedure.
+
+\begin{enumerate}
+\item Compute the two observable contrasts in Lemma~\ref{contrasts}. If the right cherry alone is equal, exchange the cherries. The procedure here applies when at least one contrast is zero.
+\item Compute the six ratios \eqref{ratios} and $\Delta=k+\delta s$.
+\item If $\Delta\ne0$, evaluate \eqref{reconstruct}, then \eqref{chart} and \eqref{inverse}. This gives the unique positive parameter point when the input belongs to this model.
+\item If $\Delta=0$, return the rational curve \eqref{chart} with the exact feasibility conditions $z>1$, $w(z)>1$ and \eqref{domain}. Optional scalar inputs can be checked and realized individually.
+\end{enumerate}
+
+The accompanying \lean{infer_parameters.py} implements these formulas using rational arithmetic. For rational observations it returns exact squared fidelities in the unique case. In the singular case it reports the complete rational-coordinate fiber and feasibility conditions; nonemptiness means existence of a feasible scalar. Positive square roots then determine the fidelities. The implementation is an inverse for exact model frequencies, not an estimator or numerical identifiability test for noisy empirical frequencies.
+
+The independent direct-hidden-state test covers 192 interior models across both orientations, eight singular single-equal examples, the double-equal case and invalid-input cases. The retained checker covers 243 double-equal interior rational points and all twenty informative patterns at each, with a distinct feasible alternative. These are supplementary checks, not proofs of the universal statements. The source revision's exact executable-check status is recorded with the verification evidence.
+
+\section{Formal correspondence, verification and limits}
+The Lean definitions start with the actual transition probabilities and the three-hidden-state sum \eqref{prob}. No assumed polynomial data model replaces it. The positive coordinate domain is proved realizable in both directions. Identifiability quantifies over all positive seven-edge competitors; equality strata are consequences of observable contrasts. The reflection theorem permutes actual observations, so the right-equal result does not rely on an informal relabeling.
+
+Declarations without a prefix in the following table are in \lean{FilteredBinary}. The prefix \lean{Single.} denotes the extension namespace.
 \begin{center}\small
-\begin{tabular}{l>{\raggedright\arraybackslash}p{9cm}}
+\begin{tabular}{p{4.2cm}>{\raggedright\arraybackslash}p{9cm}}
 \toprule
-Result&Lean declaration\\\midrule
-Lemma~\ref{coordinateLemma}&\texttt{coordinates\_admissible}, \texttt{realize\_valid}, \texttt{coordinates\_realize}, \texttt{realize\_coordinates}\\
-Lemma~\ref{weightLemma}&\texttt{mass\_complement}, \texttt{pairMass\_formula}, \texttt{observation\_formula}\\
-Theorem~\ref{fiberTheorem}&\texttt{exact\_fiber}, \texttt{fiber\_at\_X}, \texttt{fiber\_x\_injective}\\
-Theorem~\ref{domainTheorem}&\texttt{fiber\_admissible\_iff}\\
-Theorem~\ref{nonidentTheorem}&\texttt{positive\_dimensional\_fiber}, \texttt{fiber\_interval}\\
-Lemma~\ref{symmetryLemma}&\texttt{left\_cherry\_identified}, \texttt{right\_cherry\_identified}\\
-Theorem~\ref{genericTheorem}&\texttt{generic\_exact\_fiber}\\\bottomrule
+Paper result & Lean declarations\\\midrule
+Lemma~\ref{contrasts} &
+\lean{genericMass_complement}, \lean{left_cherry_identified},
+\lean{right_cherry_identified}, \lean{symmetry_preserved}\\
+Lemma~\ref{coordinates} &
+\lean{Single.coordinates_admissible}, \lean{Single.realize_valid},
+\lean{Single.coordinates_realize}, \lean{Single.realize_coordinates}\\
+Lemma~\ref{probabilities} &
+\lean{Single.pairMass_formula}, \lean{Single.observation_formula}\\
+Theorem~\ref{fiber} &
+\lean{Single.exact_fiber}, \lean{Single.generic_exact_fiber},
+\lean{Single.fiber_at_X}, \lean{Single.fiber_x_injective}\\
+Lemma~\ref{recovery} &
+\lean{Single.compatibility_relation}, \lean{Single.compatible_chart_iff},
+\lean{Single.recover_X}, \lean{Single.nondegenerate_injective}\\
+Theorem~\ref{interval} &
+\lean{Single.degenerate_compatible}, \lean{Single.fiber_interval},
+\lean{Single.positive_dimensional_fiber}\\
+Equation~\eqref{factor}, Theorem~\ref{classification} &
+\lean{Single.determinant_factor}, \lean{Single.identifiable_iff_determinant},
+\lean{Single.cherry_exception_classification}\\
+Reflected complete fiber &
+\lean{genericObservation_cherryFlip_eq_iff}, \lean{Single.right_exact_fiber}\\
+Theorem~\ref{double} &
+\lean{pairMass_formula}, \lean{exact_fiber}, \lean{fiber_admissible_iff},
+\lean{positive_dimensional_fiber}, \lean{generic_exact_fiber}\\\bottomrule
 \end{tabular}
 \end{center}
-The historical results cited above are background, not formal dependencies. The rooted-clock submodel, exactly-one-equal-cherry locus, topology ambiguity and boundary points remain outside this paper's claims.
 
-\paragraph{Disclosure.} The mathematical draft, formalization and checks were produced with AI assistance and have not received external mathematical or peer review.
+The extended package has sixteen project modules including the umbrella import, independent Challenge and Solution. Its ten Palomar targets retain the original five and add the single-equal stochastic formula, rational recovery, complete positive fiber, singular local interval and union classification. Challenge definitions are independent copies of the model definitions; the Challenge and Solution theorem statements are generated together. The comparator uses a fresh project copy, its ordinary sandbox, Lean's default kernel and Nanoda. Only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} are permitted. The Challenge's theorem placeholders are intentional; the solution sources contain no proof placeholders or additional axioms.
+
+The accepted predecessor snapshot and the current revision's pending checks are distinguished in \lean{checks/VERIFICATION.md}. Kernel checking establishes the formal statements relative to the definitions and permitted axioms. It does not establish publication priority or substitute for mathematical review. A literature check of the accessible original paper and later work did not locate a prior classification of this exception; no claim of exhaustive priority verification is made.
+
+\paragraph{Remaining scope.}
+The claims concern positive fidelities on a known labeled topology. Separately imposed rooted-clock constraints, topology uncertainty and boundary or nonpositive fidelities remain outside the paper. The exact inverse is not assessed for sampling error or numerical conditioning. The cited both-unequal theorem has not been re-formalized here.
+
+\paragraph{Disclosure.}
+The mathematical draft, formalization and checks were produced with AI assistance and have not received external mathematical or peer review.
 
 \begin{thebibliography}{9}
 \bibitem{AHR} E.~S. Allman, M.~T. Holder and J.~A. Rhodes.

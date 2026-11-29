@@ -10,6 +10,8 @@ noncomputable section
 
 namespace HybridIndegree
 
+open scoped Matrix
+
 abbrev ParentIndex {n : ℕ} (N : Network n) (h : Vertex n) := ↥(N.parents h)
 
 /-- Rooted covariance calculated entirely from the observed distances. -/
@@ -37,7 +39,7 @@ variable {n : ℕ} {G : NormalNetwork n} {h : Vertex n}
 
 def matrix (S : ObservationSystem G h) (d : Vertex n → Vertex n → ℝ) :
     Matrix (ParentIndex G.toNetwork h) (ParentIndex G.toNetwork h) ℝ :=
-  fun i j => match S.row i with
+  Matrix.of fun i j => match S.row i with
     | none => 1
     | some z => observedCovariance d z (S.parentWitness j)
 

@@ -104,8 +104,9 @@ theorem coordinates_realize (q : Coordinates) (hq : Admissible q) :
   have se := Real.sq_sqrt (le_of_lt (div_pos (mul_pos hy hF) hC))
   have su := Real.sq_sqrt (le_of_lt (div_pos (mul_pos hA hB) (mul_pos hx hC)))
   have sv := Real.sq_sqrt (le_of_lt (div_pos (mul_pos hB hF) (mul_pos hy hA)))
+  have hcomp : q.B*q.F = q.E*q.C := hq.2
   have hcsq : q.B^2*q.F^2 = q.E^2*q.C^2 := by
-    simpa only [mul_pow] using congrArg (fun z : ℝ => z^2) hq.2
+    rw [← mul_pow,← mul_pow,hcomp]
   have hny : 0 ≤ Real.sqrt (q.y*q.C/q.F)*Real.sqrt (q.y*q.F/q.C) := by positivity
   have hnA : 0 ≤ Real.sqrt q.x*Real.sqrt (q.A*q.B/(q.x*q.C))*Real.sqrt (q.A*q.C/q.B) := by positivity
   have hnB : 0 ≤ Real.sqrt q.x*Real.sqrt (q.A*q.B/(q.x*q.C))*Real.sqrt (q.B*q.F/(q.y*q.A))*Real.sqrt (q.y*q.C/q.F) := by positivity
