@@ -106,4 +106,41 @@ def chart (R S T z w : ℝ) : Coordinates :=
 def fiber (q : Coordinates) (z : ℝ) : Coordinates :=
   chart (r q) (s q) (t q) z (fiberY q z)
 
+/-- The unrestricted seven-edge positive binary symmetric model on the same topology. -/
+@[ext] structure GenericEdges where
+  a : ℝ
+  b : ℝ
+  c : ℝ
+  d : ℝ
+  e : ℝ
+  u : ℝ
+  v : ℝ
+
+def ValidGenericEdges (p : GenericEdges) : Prop :=
+  0 < p.a ∧ p.a < 1 ∧ 0 < p.b ∧ p.b < 1 ∧ 0 < p.c ∧ p.c < 1 ∧
+  0 < p.d ∧ p.d < 1 ∧ 0 < p.e ∧ p.e < 1 ∧
+  0 < p.u ∧ p.u < 1 ∧ 0 < p.v ∧ p.v < 1
+
+def genericMass (p : GenericEdges) (i j k l m : Bool) : ℝ :=
+  (1 / 2 : ℝ) * ∑ h : Bool, transition p.c h k *
+    (∑ g : Bool, transition p.u h g * transition p.a g i * transition p.b g j) *
+    (∑ f : Bool, transition p.v h f * transition p.d f l * transition p.e f m)
+
+def genericPairMass (p : GenericEdges) : Fin 10 → ℝ :=
+  ![genericMass p true true false false false,
+    genericMass p true false true false false,
+    genericMass p true false false true false,
+    genericMass p true false false false true,
+    genericMass p false true true false false,
+    genericMass p false true false true false,
+    genericMass p false true false false true,
+    genericMass p false false true true false,
+    genericMass p false false true false true,
+    genericMass p false false false true true]
+
+def genericObservation (p : GenericEdges) (i : Fin 10) : ℝ :=
+  genericPairMass p i / ∑ j : Fin 10, genericPairMass p j
+
+def embed (p : Edges) : GenericEdges := ⟨p.a, p.a, p.c, p.d, p.d, p.u, p.v⟩
+
 end FilteredBinary

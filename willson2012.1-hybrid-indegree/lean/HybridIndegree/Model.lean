@@ -1,6 +1,6 @@
 module
 
-public import HybridIndegree.Recovery
+public import HybridIndegree.Basic
 
 @[expose] public section
 
@@ -123,14 +123,5 @@ theorem covariance_unique (N : Network n) (A : ParentLaw N) (w : Vertex n → �
       simp only [Fin.lt_def] at hji hparent
       omega
 
-/-- Concrete identifiability of the finite polynomial tree-average map. -/
-theorem normal_network_identifiable (G : NormalNetwork n) (A : ParentLaw G.toNetwork)
-    {w w' : Vertex n → ℝ}
-    (hw : AdmissibleWeight G.toNetwork w) (hw' : AdmissibleWeight G.toNetwork w')
-    (hobs : ∀ x ∈ G.observed, ∀ y ∈ G.observed,
-      distance (kernel G.toNetwork A w) x y = distance (kernel G.toNetwork A w') x y) :
-    w = w' :=
-  G.weights_identifiable A hw hw'
-    (kernel_covariance G.toNetwork A w) (kernel_covariance G.toNetwork A w') hobs
 
 end HybridIndegree

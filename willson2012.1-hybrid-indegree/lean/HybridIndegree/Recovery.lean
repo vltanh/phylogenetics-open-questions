@@ -20,7 +20,9 @@ ancestor of the other argument, irrespective of their topological order. -/
 lemma parent_average {u v : Vertex n} (hnot : ¬N.Ancestor v u) :
     K u v = ∑ p ∈ N.parents v, A.probability v p * K u p := by
   revert v
-  refine (measure (fun u : Vertex n => u.val)).wf.induction u ?_
+  refine (measure (fun u : Vertex n => u.val)).wf.induction
+    (C := fun u => ∀ v, ¬N.Ancestor v u →
+      K u v = ∑ p ∈ N.parents v, A.probability v p * K u p) u ?_
   intro u ih v hnot
   by_cases huv : u < v
   · exact C.earlier u v huv
@@ -110,7 +112,8 @@ lemma fork {v a b x y : Vertex n} (hab : a ≠ b)
     C.symmetric a v, C.normal_path_self (.tail .refl ha)]
 
 lemma root_zero (hw : w 0 = 0) (v : Vertex n) : K 0 v = 0 := by
-  refine (measure (fun v : Vertex n => v.val)).wf.induction v ?_
+  refine (measure (fun v : Vertex n => v.val)).wf.induction
+    (C := fun v => K 0 v = 0) v ?_
   intro v ih
   by_cases hv : v = 0
   · subst v
@@ -200,7 +203,8 @@ theorem weights_identifiable
     rw [hobs 0 G.rootObserved x hx, hobs 0 G.rootObserved y hy, hobs x hx y hy]
   have hheight : ∀ v, K v v = K' v v := by
     intro v
-    refine (measure (fun v : Vertex n => v.val)).wf.induction v ?_
+    refine (measure (fun v : Vertex n => v.val)).wf.induction
+      (C := fun v => K v v = K' v v) v ?_
     intro v ih
     by_cases hvobs : v ∈ G.observed
     · exact hkobs v hvobs v hvobs

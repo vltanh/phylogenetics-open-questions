@@ -11,48 +11,11 @@ noncomputable section
 set_option maxRecDepth 4096
 set_option maxHeartbeats 1600000
 
-/-- The unrestricted seven-edge positive binary symmetric model on the same topology. -/
-@[ext] structure GenericEdges where
-  a : ℝ
-  b : ℝ
-  c : ℝ
-  d : ℝ
-  e : ℝ
-  u : ℝ
-  v : ℝ
-
-def ValidGenericEdges (p : GenericEdges) : Prop :=
-  0 < p.a ∧ p.a < 1 ∧ 0 < p.b ∧ p.b < 1 ∧ 0 < p.c ∧ p.c < 1 ∧
-  0 < p.d ∧ p.d < 1 ∧ 0 < p.e ∧ p.e < 1 ∧
-  0 < p.u ∧ p.u < 1 ∧ 0 < p.v ∧ p.v < 1
-
-def genericMass (p : GenericEdges) (i j k l m : Bool) : ℝ :=
-  (1 / 2 : ℝ) * ∑ h : Bool, transition p.c h k *
-    (∑ g : Bool, transition p.u h g * transition p.a g i * transition p.b g j) *
-    (∑ f : Bool, transition p.v h f * transition p.d f l * transition p.e f m)
-
 /-- State-complement pooling is lossless throughout the unrestricted binary model. -/
 theorem genericMass_complement (p : GenericEdges) (i j k l m : Bool) :
     genericMass p (!i) (!j) (!k) (!l) (!m) = genericMass p i j k l m := by
   cases i <;> cases j <;> cases k <;> cases l <;> cases m <;>
     simp [genericMass, transition, Fintype.sum_bool] <;> ring
-
-def genericPairMass (p : GenericEdges) : Fin 10 → ℝ :=
-  ![genericMass p true true false false false,
-    genericMass p true false true false false,
-    genericMass p true false false true false,
-    genericMass p true false false false true,
-    genericMass p false true true false false,
-    genericMass p false true false true false,
-    genericMass p false true false false true,
-    genericMass p false false true true false,
-    genericMass p false false true false true,
-    genericMass p false false false true true]
-
-def genericObservation (p : GenericEdges) (i : Fin 10) : ℝ :=
-  genericPairMass p i / ∑ j : Fin 10, genericPairMass p j
-
-def embed (p : Edges) : GenericEdges := ⟨p.a, p.a, p.c, p.d, p.d, p.u, p.v⟩
 
 @[simp] theorem genericMass_embed (p : Edges) (i j k l m : Bool) :
     genericMass (embed p) i j k l m = mass p i j k l m := rfl
@@ -143,7 +106,7 @@ theorem right_cherry_identified {p : GenericEdges} (hp : ValidGenericEdges p) :
   simp [div_eq_zero_iff, mul_eq_zero, ne_of_gt hc, ne_of_gt hv, hab', sub_eq_zero]
 
 /-- Equal observations have the same cherry-equality stratum; this permits a global fiber
-classification by computing separately within the three symmetry strata. -/
+classification by computing separately within the cherry-equality strata. -/
 theorem symmetry_preserved {p q : GenericEdges}
     (hp : ValidGenericEdges p) (hq : ValidGenericEdges q)
     (hobs : genericObservation p = genericObservation q) :

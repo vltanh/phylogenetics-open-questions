@@ -33,5 +33,13 @@ theorem positive_dimensional_fiber (e : Edges) (he : ValidEdges e) :
       (z ≠ X (coordinates e) → realize (fiber (coordinates e) z) ≠ e) := by
   exact FilteredBinary.positive_dimensional_fiber e he
 
+theorem generic_exact_fiber (q : Edges) (hq : ValidEdges q)
+    (p : GenericEdges) (hp : ValidGenericEdges p) :
+    genericObservation p = observation q ↔
+      ∃ z : ℝ, 1 < z ∧ 1 < fiberY (coordinates q) z ∧
+        Admissible (fiber (coordinates q) z) ∧
+        p = embed (realize (fiber (coordinates q) z)) := by
+  exact FilteredBinary.generic_exact_fiber q hq p hp
+
 
 end FilteredBinaryChallenge

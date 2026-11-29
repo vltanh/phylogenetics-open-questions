@@ -19,3 +19,4 @@ public import FilteredBinary.Solution
 #print axioms FilteredBinaryChallenge.positive_dimensional_fiber
 #print axioms FilteredBinary.genericMass_complement
 #print axioms FilteredBinary.generic_exact_fiber
+#print axioms FilteredBinaryChallenge.generic_exact_fiber

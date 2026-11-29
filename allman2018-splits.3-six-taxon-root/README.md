@@ -1,8 +1,9 @@
 # A linear root test for the six-taxon species tree with three cherries
 
-**Draft status:** the mathematical calculation has been independently reproduced;
-Lean build, axiom audit and Palomar comparator verification are pending. This
-package has not been submitted to Palomar.
+**Draft status:** the mathematical calculation has been independently reproduced.
+All six Lean modules compile, and the 31-declaration axiom audit passes.
+Palomar comparator verification is pending in CI; the local executor blocks
+bubblewrap network-namespace setup. This package has not been submitted to Palomar.
 
 This directory addresses catalogue question `allman2018-splits.3`: the remaining
 six-taxon root exception in Allman, Degnan and Rhodes,
@@ -109,7 +110,8 @@ Use project path `allman2018-splits.3-six-taxon-root/lean` and these files:
 All eleven exported theorem types are compared. The audit checks those eleven
 library theorems, the eleven corresponding Solution declarations and the nine
 history-count table theorems. It rejects every axiom outside `propext`,
-`Quot.sound` and `Classical.choice`.
+`Quot.sound` and `Classical.choice`. The current successful audit output is
+[checks/lean-axioms.txt](checks/lean-axioms.txt).
 
 ## Credits and license
 

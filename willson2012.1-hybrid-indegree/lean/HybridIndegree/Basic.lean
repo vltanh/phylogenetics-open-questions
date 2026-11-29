@@ -1,6 +1,7 @@
 module
 
 public import HybridIndegree.Defs
+public import Mathlib.Order.Fin.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 
@@ -87,7 +88,8 @@ variable (G : NormalNetwork n)
 
 lemma exists_normal_witness (v : Vertex n) :
     ∃ x, x ∈ G.observed ∧ G.toNetwork.NormalPath v x := by
-  refine (measure (fun v : Vertex n => n + 1 - v.val)).wf.induction v ?_
+  refine (measure (fun v : Vertex n => n + 1 - v.val)).wf.induction
+    (C := fun v => ∃ x, x ∈ G.observed ∧ G.toNetwork.NormalPath v x) v ?_
   intro v ih
   by_cases hv : v ∈ G.observed
   · exact ⟨v, hv, .refl⟩

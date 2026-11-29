@@ -12,6 +12,8 @@ statements = [
  'Admissible (fiber q z) ↔\n      s q < z ∧ r q < fiberY q z ∧\n      r q*s q+t q < r q*z+s q*fiberY q z ∧\n      s q*t q+fiberY q z-r q < (t q+h q)*z ∧\n      r q*t q+z-s q < (t q-h q)*fiberY q z', 'q hq z hz hw'),
 ('positive_dimensional_fiber', '(e : Edges) (he : ValidEdges e)',
  '∃ ε : ℝ, 0 < ε ∧ ∀ z : ℝ, |z - X (coordinates e)| < ε →\n      ValidEdges (realize (fiber (coordinates e) z)) ∧\n      observation (realize (fiber (coordinates e) z)) = observation e ∧\n      (z ≠ X (coordinates e) → realize (fiber (coordinates e) z) ≠ e)', 'e he'),
+('generic_exact_fiber', '(q : Edges) (hq : ValidEdges q)\n    (p : GenericEdges) (hp : ValidGenericEdges p)',
+ 'genericObservation p = observation q ↔\n      ∃ z : ℝ, 1 < z ∧ 1 < fiberY (coordinates q) z ∧\n        Admissible (fiber (coordinates q) z) ∧\n        p = embed (realize (fiber (coordinates q) z))', 'q hq p hp'),
 ]
 header='\nnamespace FilteredBinaryChallenge\n\nopen FilteredBinary\n\n'
 footer='\nend FilteredBinaryChallenge\n'

@@ -4,7 +4,7 @@
 
 **Result:** Yes. At **every strictly interior point with equal pendant edges in both cherries**, a nonconstant interval of distinct strictly interior edge parameters gives exactly the same filtered distribution. Four observable ratios determine an explicit rational curve; five inequalities describe its feasible part. Positive square roots recover the original edge fidelities. Linear observable contrasts force every positive preimage on the known topology to retain both cherry equalities, so the description gives the complete positive fiber there.
 
-This class allows arbitrary positive finite values of all five remaining parameters. It is not a finite parameter search. The result answers the existence question and characterizes the double-equal locus. The exactly-one-equal locus, a separately imposed rooted molecular clock, unknown topology and boundary parameters remain outside this result.
+All five free fidelities may be chosen independently in `(0,1)`. It is not a finite parameter search. The result answers the existence question and characterizes the double-equal locus. The exactly-one-equal locus, a separately imposed rooted molecular clock, unknown topology and boundary parameters remain outside this result.
 
 ## Why this matters
 
@@ -35,11 +35,11 @@ The five inequalities in the paper determine precisely which values are feasible
 ## Files
 
 - [Paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
-- `lean/FilteredBinary/Defs.lean`: stochastic model, coordinates and curve.
+- `lean/FilteredBinary/Defs.lean`: both stochastic models, coordinates and curve.
 - `lean/FilteredBinary/Model.lean`: probability expansion and coordinate realization.
 - `lean/FilteredBinary/Fiber.lean`: exact fiber and interval through every interior point.
 - `lean/FilteredBinary/Domain.lean`: explicit feasible-domain inequalities.
-- `lean/FilteredBinary/GenericSymmetry.lean`: unrestricted seven-edge symmetry detection.
+- `lean/FilteredBinary/GenericSymmetry.lean`: unrestricted seven-edge symmetry detection and the complete positive fiber against all seven-edge competitors (`generic_exact_fiber`).
 - `lean/palomar/FilteredBinary/`: independent Challenge, Solution, Comparator configuration and registry metadata.
 - `checks/verify.py`: exact-rational independent probability checks and identified-interval computation.
 
@@ -58,7 +58,7 @@ cd docs
 latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 ```
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`. The Challenge intentionally contains theorem placeholders; the Solution and mathematical modules contain none. The challenge definitions are copied verbatim from `Defs.lean`, and its theorem statements are generated together with the Solution statements. `scripts/Audit.lean` reports the axiom dependencies of the principal results.
+Lean and Mathlib are pinned to `v4.37.0-rc1`. The Challenge intentionally contains theorem placeholders; the Solution and mathematical modules contain none. The challenge includes the complete unrestricted-competitor fiber theorem. All definitions, including the generic seven-edge stochastic model, are copied verbatim from `Defs.lean`, and its theorem statements are generated together with the Solution statements. `scripts/Audit.lean` reports the axiom dependencies of the principal results.
 
 The exact checker passed 243 interior rational edge points and all twenty informative patterns at each, with a distinct feasible alternative on every fiber. These checks supplement the universal symbolic proof.
 

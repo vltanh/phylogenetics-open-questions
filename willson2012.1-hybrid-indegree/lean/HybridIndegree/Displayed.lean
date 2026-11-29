@@ -1,6 +1,7 @@
 module
 
 public import HybridIndegree.Model
+public import HybridIndegree.Recovery
 public import Mathlib.Tactic.SplitIfs
 
 @[expose] public section
@@ -10,6 +11,17 @@ namespace HybridIndegree
 open Finset
 
 variable {n : ℕ}
+
+/-- Concrete identifiability of the finite polynomial tree-average map. -/
+theorem normal_network_identifiable (G : NormalNetwork n) (A : ParentLaw G.toNetwork)
+    {w w' : Vertex n → ℝ}
+    (hw : AdmissibleWeight G.toNetwork w) (hw' : AdmissibleWeight G.toNetwork w')
+    (hobs : ∀ x ∈ G.observed, ∀ y ∈ G.observed,
+      distance (kernel G.toNetwork A w) x y = distance (kernel G.toNetwork A w') x y) :
+    w = w' :=
+  G.weights_identifiable A hw hw'
+    (kernel_covariance G.toNetwork A w) (kernel_covariance G.toNetwork A w') hobs
+
 
 lemma treeExpectation_const (N : Network n) (A : ParentLaw N)
     (w : Vertex n → ℝ) (k : ℕ) (c : ℝ) :

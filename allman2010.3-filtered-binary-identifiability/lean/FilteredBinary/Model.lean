@@ -31,7 +31,7 @@ theorem observation_formula (e : Edges) (i : Fin 10) :
     observation e i = coordinateObservation (coordinates e) i := by
   simp only [observation, coordinateObservation, pairMass_formula]
   rw [← Finset.sum_div]
-  simp
+  exact div_div_div_cancel_right₀ (by norm_num : (32 : ℝ) ≠ 0) _ _
 
 private theorem square_in_unit {a : ℝ} (ha : 0 < a) (h1 : a < 1) :
     0 < a ^ 2 ∧ a ^ 2 < 1 := by
