@@ -8,6 +8,7 @@ import OPR.Bounds
 import OPR.Budget
 import OPR.Sparsity
 import OPR.Main
+import OPR.Radius
 import OPR.Solution
 
 open Lean Elab Command
@@ -39,3 +40,8 @@ run_cmd do
 #print axioms OPR.balanced_character
 #print axioms OPR.character_distance_formula
 #print axioms OPRChallenge.full_reduction
+
+#print axioms OPR.profile_decomposition
+#print axioms OPR.radius_three_decision
+#print axioms OPRChallenge.unary_decomposition
+#print axioms OPRChallenge.radius_three_algorithm

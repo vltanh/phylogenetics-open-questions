@@ -3,7 +3,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,microtype}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={An exact SAT reduction for degree-four parsimony refinement},
+\hypersetup{pdftitle={Degree-four parsimony refinement: hardness and a sharp Hamming-radius boundary},
   pdfauthor={The-Anh Vu-Le},pdfsubject={Research draft}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -11,7 +11,7 @@
 \newcommand{\bits}{\{0,1\}}
 \newcommand{\score}{\operatorname{score}}
 \newcommand{\ind}[1]{\mathbf{1}[#1]}
-\title{An exact SAT reduction for degree-four parsimony refinement}
+\title{Degree-four parsimony refinement: hardness and a sharp Hamming-radius boundary}
 \author{Research draft for The-Anh Vu-Le}
 \date{Research draft, November 29, 2026}
 
@@ -29,8 +29,12 @@ choice at a polytomy never improves the optimum. Consequently the reduction
 preserves every excess budget. Using MAX-2-SAT, the decision problem remains
 NP-complete even when all characters are balanced and lie within Hamming
 distance four of one common background character. Its zero-budget
-specialization uses 3-SAT and distance six. The accompanying
-Lean development checks the score identity, its ancestral-state semantics,
+specialization uses 3-SAT and distance six. On the same tree family, every
+arbitrary binary profile whose characters lie within distance three of that
+background has an exact linear-time optimizer. More generally, the optimizer
+applies whenever each character has at most one vertex with two homogeneous
+pendant cherries. Thus distance three versus four is a sharp tractability
+boundary for this family. The accompanying Lean development checks the score identity, its ancestral-state semantics,
 the refinement construction, and the budget equivalence. The use of the
 classical source hardness theorem and the polynomial-time encoding argument
 are stated separately from the formal combinatorial proof.
@@ -79,7 +83,12 @@ It gives a negative answer to bounded degree alone as a sufficient
 tractability condition, assuming $\mathrm{P}\ne\mathrm{NP}$. It does not
 rule out the existing parameterizations by character count, nor does the
 large explicit score offset establish a multiplicative approximation
-hardness ratio for the total parsimony score.
+hardness ratio for the total parsimony score. We also give a complementary
+algorithm that identifies precisely where the construction first becomes
+hard as the character data depart from its common background: radius three
+is tractable for all binary characters, whereas radius four is already hard.
+This boundary concerns the fixed family $U_n$ and its specified background;
+it is not asserted for every degree-four tree and every background.
 
 \section{The tree and character construction}
 
@@ -331,6 +340,120 @@ defined baseline $B$ for this construction; it should not be confused
 with the usual perfect-phylogeny lower bound of one change per
 nonconstant binary character.
 
+\section{A sharp radius boundary and an exact optimizer}
+
+We now allow arbitrary binary characters $\chi$ on the leaves of $U_n$,
+including arbitrary states at $L$ and $R$ and all sixteen assignments to
+the four leaves at a variable. The characters need not arise from clauses.
+The reference character $\chi_\varnothing$ remains the one with $L=0$,
+$R=1$, and both pendant cherries mixed at every variable.
+
+Call $v$ \emph{active for $\chi$} when both $A_v$ and $B_v$ are
+homogeneous under $\chi$, and write $A(\chi)$ for its active variables.
+A homogeneous cherry has Fitch message $(0,\{b\})$; a mixed cherry has
+message $(1,\{0,1\})$.
+
+\begin{lemma}[Local influence and distance]\label{lem:influence}
+For every character $\chi$, the entire Fitch message of a resolved suffix
+depends only on the choices at its active variables. In particular, if
+$\rho$ and $\sigma$ agree on $A(\chi)$, then
+\[
+ \score(T_\rho,\chi)=\score(T_\sigma,\chi).
+\]
+Moreover,
+\[
+ 2|A(\chi)|\leq d_H(\chi,\chi_\varnothing).
+\]
+\end{lemma}
+\begin{proof}
+A message with state set $\{0,1\}$ leaves every other nonempty state set
+unchanged when combined with it and introduces no extra change. Its own
+score is simply added. Thus, if either pendant cherry is mixed, the
+three local resolutions yield identical scores and root state sets for
+every incoming suffix message. Induction from the right end of the path
+shows that choices outside $A(\chi)$ cannot change the final message.
+Attaching $L$ then gives the score assertion, for either state at $L$.
+For the distance inequality, each of the two cherries at an active variable
+needs at least one changed leaf relative to its mixed background. Distinct
+variables have disjoint leaf sets. Endpoint differences and any further
+changes only increase the distance.
+\end{proof}
+
+Suppose every character of a profile $\mathcal X$ has at most one active
+variable. Associate an owner $o_\chi$ to each character: its unique active
+variable when there is one, and $\bot$ otherwise. For $r\in\{+,-,0\}$,
+compute
+\[
+ g_\chi(r)=\score(T_{\text{all }r},\chi),
+\]
+where every local choice in $T_{\text{all }r}$ is $r$. Define
+\[
+ C=\sum_{\chi:o_\chi=\bot} g_\chi(0),\qquad
+ Q_v(r)=\sum_{\chi:o_\chi=v}g_\chi(r).
+\]
+
+\begin{theorem}[Exact unary decomposition]\label{thm:unary}
+If $|A(\chi)|\leq1$ for every $\chi\in\mathcal X$, then every refinement
+has the exact score
+\[
+ \score(T_\rho,\mathcal X)=C+\sum_v Q_v(\rho(v)).
+\]
+Choose $\widehat\rho(v)$ to minimize the three integers
+$Q_v(+),Q_v(-),Q_v(0)$, breaking ties in that order. Then
+\[
+ \min_{T\text{ refines }U_n}\score(T,\mathcal X)
+   =C+\sum_v \min_{r\in\{+,-,0\}}Q_v(r)
+   =\score(T_{\widehat\rho},\mathcal X).
+\]
+For every threshold $k$, an arbitrary binary refinement with ancestral
+assignments of total changed-edge cost at most $k$ exists if and only if
+$\score(T_{\widehat\rho},\mathcal X)\leq k$.
+\end{theorem}
+\begin{proof}
+When $o_\chi=\bot$, Lemma~\ref{lem:influence} makes the character's score
+constant. When $o_\chi=v$, that lemma gives
+$\score(T_\rho,\chi)=g_\chi(\rho(v))$. Summing and grouping by owner proves
+the decomposition. Minimizing each independent three-way summand proves
+optimality. The coverage of all refinements from Theorem~\ref{thm:exact}
+and the attained ancestral minimum from Lemma~\ref{lem:semantics} give the
+last assertion, including both directions and an explicit optimal
+refinement.
+\end{proof}
+
+\begin{corollary}[Sharp radius boundary]\label{cor:radius}
+On the input family $U_n$, optimal parsimony refinement is solvable in
+$O(n(m+1))$ time for any profile of $m$ arbitrary binary characters within
+Hamming distance three of $\chi_\varnothing$. The decision problem is
+NP-complete when this distance bound is four, even for balanced characters.
+In particular, balanced radius-two data are tractable and balanced
+radius-four data already give NP-completeness.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:influence} implies $|A(\chi)|\leq1$ at radius three, so
+Theorem~\ref{thm:unary} applies. Scan each character to identify its owner
+and run Fitch's algorithm on the three uniform refinements. Add its three
+scores to that owner's three counters, or add its neutral score to the
+constant counter. After all characters, choose the minimum counter at
+each variable and output the corresponding refinement. A character takes
+$O(n)$ work, and initialization and output take $O(n)$, giving the stated
+time and $O(n)$ working memory when characters are streamed. These are the
+usual word-RAM bounds for the polynomially bounded integer scores.
+Corollary~\ref{cor:hardness} proves hardness at radius four using exactly
+the same $U_n$ and background. Balanced radius-two profiles are a special
+case of the radius-three algorithm.
+\end{proof}
+
+The unary condition is broader than the radius-three promise: for example,
+swapping the two states within many mixed cherries can produce a large
+Hamming distance without making any variable active. The algorithm checks
+the unary condition directly, so it also accepts all such profiles. Its
+correctness does not require balanced characters, fixed endpoint states,
+or the literal patterns used by the reduction. The provided implementation
+\texttt{checks/radius\_solver.py} computes an optimal resolution and score.
+The Lean proof certifies the cost compilation and optimizer's mathematical
+semantics; the stated runtime follows from the described array algorithm,
+not from a machine-level Lean cost model.
+
 \section{Formal verification and reproducibility}
 
 The Lean development uses Lean 4.37.0-rc1 and its standard library.
@@ -355,6 +478,9 @@ All legal binary refinements & \texttt{valid\_shape\_classification}, \texttt{al
 Neutral choices and all budgets & \texttt{complete\_preserves}, \texttt{completion\_score\_le}, \texttt{excess\_budget\_iff}\\
 Actual refinement and ancestral witnesses & \texttt{refinement\_budget\_iff}, \texttt{sat\_to\_OPR}, \texttt{satisfiable\_iff\_OPR}\\
 Unique leaves, degree and output size & \texttt{skeleton\_leaves\_nodup}, \texttt{maximum\_degree\_four}, \texttt{output\_matrix\_entries}\\
+Lemma~\ref{lem:influence} & \texttt{passive\_resolve}, \texttt{site\_agree\_active}, \texttt{active\_distance\_bound}\\
+Theorem~\ref{thm:unary} & \texttt{profile\_decomposition}, \texttt{optimizeProfile\_correct}, \texttt{unary\_refinement\_decision}\\
+Corollary~\ref{cor:radius}: radius-three optimizer & \texttt{radius\_three\_unary}, \texttt{radius\_three\_decision}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -364,7 +490,11 @@ binary refinement and a separate ancestral-state assignment for every
 character. Its cost is the sum of the actual changed edges. The theorem
 \texttt{sat\_to\_OPR} therefore reaches this semantic target directly;
 neither the recurrence nor the three local modes define target feasibility.
-The accompanying README lists the complete reproduction commands.
+For arbitrary character profiles, \texttt{BinaryOPRFeasible} uses the same
+independent refinement and ancestral-assignment semantics.
+\texttt{radius\_three\_decision} equates this target with the score test
+on the explicitly computed optimum. The accompanying README lists the
+complete reproduction commands.
 Challenge and Solution modules state the checked theorems independently
 of their proof implementations, with a Palomar comparator configuration
 and an axiom audit.
@@ -376,8 +506,8 @@ Comparator and external-kernel acceptance are therefore not claimed;
 those checks require a compatible host. This limitation is separate
 from ordinary Lean compilation and its axiom audit.
 
-The formal scope is the combinatorial reduction and its mathematical
-semantics. We do not formalize a Turing-machine definition of NP, the
+The formal scope is the combinatorial reduction, the arbitrary-character
+unary and radius-three optimizer, and their mathematical semantics. We do not formalize a Turing-machine definition of NP, the
 external proofs of 3-SAT's or MAX-2-SAT's NP-completeness, or a machine-level running-time
 analysis of the encoder. Corollary~\ref{cor:hardness} is the ordinary
 complexity-theoretic consequence of the verified equivalence, the
@@ -387,8 +517,13 @@ is part of the claim, not an assumed hardness axiom in the formal proof.
 As an independent implementation check, \texttt{checks/ancestral\_audit.py}
 constructs adjacency lists and exhaustively enumerates every internal
 state assignment for all 91 combinations with at most two variables.
-It does not call Fitch's recurrence. These checks are supplementary;
-the Lean induction covers arbitrary numbers of variables and clauses.
+It does not call Fitch's recurrence. The separate
+\texttt{checks/radius\_audit.py} enumerates all internal-state assignments
+for all binary characters with at most two variables and all radius-three
+characters with three variables. It checks 22,102 character/refinement
+pairs, 1,498 unary characters and 400 profile optima against the decomposition
+and optimizer. These checks are supplementary; the Lean induction covers
+arbitrary numbers of variables and characters.
 
 \paragraph{Acknowledgements and authorship.}
 The-Anh Vu-Le directed the project. OpenAI ChatGPT, with

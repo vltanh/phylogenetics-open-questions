@@ -42,6 +42,14 @@ def definitions():
                block('Main', 'def OPRFeasible')]
     chunks += [block('Sparsity', name) for name in
                ['def background', 'def difference', 'def characterDistance']]
+    chunks += [block('Radius', name) for name in
+               ['abbrev BinaryCharacter', 'def active (', 'def activeVars', 'def siteDistance',
+                'def siteScore', 'def binaryProfileScore', 'structure CharacterRow',
+                'def modeTable', 'def compileCharacter', 'def rowValue', 'def compileProfile',
+                'def rowScore', 'def constantCost', 'def bucketCost', 'def bestMode',
+                'def optimizeRows', 'def optimizeProfile', 'inductive BinaryProfileExtension']]
+    chunks += ['namespace BinaryProfileExtension', block('Radius', 'def cost'),
+               'end BinaryProfileExtension', block('Radius', 'def BinaryOPRFeasible')]
     chunks += ['end OPR']
     return '\n\n'.join(chunks) + '\n'
 

@@ -1,5 +1,6 @@
 import OPR.Main
 import OPR.Sparsity
+import OPR.Radius
 
 namespace OPRChallenge
 open OPR
@@ -38,5 +39,30 @@ theorem sparse_balanced_data (vars : List α) (c : Clause α) :
       2 * vars.length + 1) ∧
     characterDistance vars c = 2 * clauseSize vars c :=
   ⟨balanced_character vars c, character_distance_formula vars c⟩
+
+theorem local_influence (vars : List α) (χ : BinaryCharacter α) :
+    2 * (activeVars vars χ).length ≤ siteDistance vars χ ∧
+      (∀ ρ σ : α → Mode,
+        (∀ v ∈ vars, active χ v = true → ρ v = σ v) →
+        siteScore vars χ ρ = siteScore vars χ σ) :=
+  ⟨active_distance_bound vars χ, fun ρ σ h => site_agree_active vars χ ρ σ h⟩
+
+
+theorem unary_decomposition [DecidableEq α] (vars : List α) (hn : vars.Nodup)
+    (cs : List (BinaryCharacter α)) (h : ∀ χ ∈ cs, (activeVars vars χ).length ≤ 1)
+    (ρ : α → Mode) (budget : Nat) :
+    binaryProfileScore cs (tree vars ρ) = constantCost (compileProfile vars cs) +
+      (vars.map (fun v => bucketCost (compileProfile vars cs) v (ρ v))).sum ∧
+    (BinaryOPRFeasible vars cs budget ↔
+      binaryProfileScore cs (tree vars (optimizeProfile vars cs)) ≤ budget) :=
+  ⟨profile_decomposition vars hn cs h ρ, unary_refinement_decision vars hn cs h budget⟩
+
+
+theorem radius_three_algorithm [DecidableEq α] (vars : List α) (hn : vars.Nodup)
+    (cs : List (BinaryCharacter α)) (h : ∀ χ ∈ cs, siteDistance vars χ ≤ 3)
+    (budget : Nat) :
+    BinaryOPRFeasible vars cs budget ↔
+      binaryProfileScore cs (tree vars (optimizeProfile vars cs)) ≤ budget :=
+  radius_three_decision vars hn cs h budget
 
 end OPRChallenge
