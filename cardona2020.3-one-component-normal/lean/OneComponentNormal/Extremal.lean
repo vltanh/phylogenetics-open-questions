@@ -57,7 +57,7 @@ theorem not_matches_mark_complete (U D : Finset ℕ) (r : ℕ) (t : Core) :
   have hn : r ∉ t.marks := h.2.2.1.1
   have hc := congrArg (Multiset.count r) h.2.1
   simp only [marks_mark, Multiset.count_add, Multiset.count_singleton,
-    Finset.empty_val, Multiset.count_zero, zero_add, Multiset.count_eq_zero.mpr hn] at hc
+    Finset.empty_val, Multiset.count_zero, zero_add, Multiset.count_eq_zero.mpr hn, if_pos rfl] at hc
   omega
 
 /-- Two repetition-free lists jointly containing each label twice each contain
@@ -202,18 +202,20 @@ theorem objects_two_leaves (a b : ℕ) (hab : a < b) (D : Finset ℕ) :
 /-- The two independent permutations give the square of a factorial. -/
 theorem count_two_leaves (U D : Finset ℕ) (hU : U.card = 2) :
     count U ∅ D = D.card.factorial ^ 2 := by
+  have hpair (a b : ℕ) (hlt : a < b) : count {a,b} ∅ D = D.card.factorial ^ 2 := by
+    rw [count, objects_two_leaves _ _ hlt]
+    have hinj : Function.Injective
+        (fun p : List ℕ × List ℕ => fork (chain p.1 a) (chain p.2 b)) := by
+      intro p q h
+      have he := Core.fork.inj h
+      exact Prod.ext (chain_injective a he.1) (chain_injective b he.2)
+    rw [Finset.card_image_of_injective _ hinj, Finset.card_product,
+      card_permutations, pow_two]
   obtain ⟨a,b,hab,rfl⟩ := Finset.card_eq_two.mp hU
-  wlog hlt : a < b generalizing a b
-  · have hgt : b < a := lt_of_le_of_ne (le_of_not_gt hlt) hab.symm
-    simpa [Finset.pair_comm] using this b a hab.symm hgt
-  rw [count, objects_two_leaves _ _ hlt]
-  have hinj : Function.Injective
-      (fun p : List ℕ × List ℕ => fork (chain p.1 a) (chain p.2 b)) := by
-    intro p q h
-    have he := Core.fork.inj h
-    exact Prod.ext (chain_injective a he.1) (chain_injective b he.2)
-  rw [Finset.card_image_of_injective _ hinj, Finset.card_product,
-    card_permutations, pow_two]
+  by_cases hlt : a < b
+  · exact hpair a b hlt
+  · rw [Finset.pair_comm]
+    exact hpair b a (by omega)
 
 /-- Count with all taxon labels, choosing which two remain ordinary. -/
 def extremalCount (X : Finset ℕ) : ℕ :=

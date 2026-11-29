@@ -1,7 +1,7 @@
 module
 
 public import HaplotypeCuts.Main
-public import Mathlib.Data.Matrix.Notation
+public import Mathlib.Data.Fin.VecNotation
 
 @[expose] public section
 

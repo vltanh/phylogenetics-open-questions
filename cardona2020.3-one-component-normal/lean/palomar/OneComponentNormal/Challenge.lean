@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.Finset.Powerset
 
 public import Mathlib.Data.Finset.Prod
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Multiset.AddSub
 public import Lean.Elab.Tactic.Omega
@@ -59,17 +60,23 @@ def Canonical : Core → Prop
   | mark _ t => Canonical t
   | fork t u => minLeaf t < minLeaf u ∧ Canonical t ∧ Canonical u
 
-instance (t : Core) : Decidable t.Normal := by
-  induction t with
-  | leaf => exact isTrue trivial
-  | mark x t ih => unfold Normal; infer_instance
-  | fork t u ih₁ ih₂ => unfold Normal; infer_instance
+instance instDecidableNormal : (t : Core) → Decidable t.Normal
+  | leaf _ => isTrue trivial
+  | mark x t =>
+    letI := instDecidableNormal t
+    inferInstanceAs (Decidable (x ∉ t.marks ∧ t.Normal))
+  | fork t u =>
+    letI := instDecidableNormal t
+    letI := instDecidableNormal u
+    inferInstanceAs (Decidable (t.Normal ∧ u.Normal))
 
-instance (t : Core) : Decidable t.Canonical := by
-  induction t with
-  | leaf => exact isTrue trivial
-  | mark x t ih => exact ih
-  | fork t u ih₁ ih₂ => unfold Canonical; infer_instance
+instance instDecidableCanonical : (t : Core) → Decidable t.Canonical
+  | leaf _ => isTrue trivial
+  | mark _ t => instDecidableCanonical t
+  | fork t u =>
+    letI := instDecidableCanonical t
+    letI := instDecidableCanonical u
+    inferInstanceAs (Decidable (t.minLeaf < u.minLeaf ∧ t.Canonical ∧ u.Canonical))
 
 /-- Isomorphism of labelled rooted cores; the children of a fork are unordered. -/
 inductive Iso : Core → Core → Prop
@@ -91,11 +98,11 @@ instance (U S D : Finset ℕ) (t : Core) : Decidable (Matches U S D t) :=
 
 /-- Exhaustive finite search space, with height at most `fuel`.
 This definition is independent of the profile-specific recurrence. -/
-def universe (L R : Finset ℕ) : ℕ → Finset Core
+def boundedCores (L R : Finset ℕ) : ℕ → Finset Core
   | 0 => ∅
   | n + 1 => L.image leaf ∪
-      (R ×ˢ universe L R n).image (fun p => mark p.1 p.2) ∪
-      (universe L R n ×ˢ universe L R n).image (fun p => fork p.1 p.2)
+      (R ×ˢ boundedCores L R n).image (fun p => mark p.1 p.2) ∪
+      (boundedCores L R n ×ˢ boundedCores L R n).image (fun p => fork p.1 p.2)
 
 /-- Height, used only to bound the independently specified search space. -/
 def height : Core → ℕ
@@ -105,7 +112,7 @@ def height : Core → ℕ
 
 /-- Independent specification of the finite set to be counted. -/
 def objects (U S D : Finset ℕ) : Finset Core :=
-  (universe U (S ∪ D) (2 * U.card + S.card + 2 * D.card)).filter (Matches U S D)
+  (boundedCores U (S ∪ D) (2 * U.card + S.card + 2 * D.card)).filter (Matches U S D)
 
 /-- Exact count of canonical marked cores, not defined through a counting recurrence. -/
 def count (U S D : Finset ℕ) : ℕ := (objects U S D).card

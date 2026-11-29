@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Module.Pi
 public import Mathlib.LinearAlgebra.Span.Basic
 
 @[expose] public section

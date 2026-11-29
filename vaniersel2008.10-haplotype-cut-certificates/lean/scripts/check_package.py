@@ -31,4 +31,9 @@ for path in [*(ROOT / 'HaplotypeCuts').glob('*.lean'),
     source = path.read_text()
     assert not re.search(r'\b(sorry|sorryAx|native_decide)\b', source), path
     assert not re.search(r'^\s*axiom\b', source, re.M), path
-print('Shared definitions match; three statement signatures match; library and Solution have no holes.')
+audit = (ROOT / 'scripts/Audit.lean').read_text()
+expected = {'HaplotypeCuts.' + p.stem for p in (ROOT / 'HaplotypeCuts').glob('*.lean')}
+expected.add('HaplotypeCuts.Solution')
+assert set(re.findall(r'^import all (\S+)$', audit, re.M)) == expected
+assert 'HaplotypeCuts.Challenge' not in re.findall(r'^import all (\S+)$', audit, re.M)
+print('Shared definitions and three signatures match; no library/Solution holes; strict audit covers every module.')

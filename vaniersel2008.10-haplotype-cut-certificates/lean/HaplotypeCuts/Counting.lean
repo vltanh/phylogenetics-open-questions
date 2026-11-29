@@ -3,8 +3,9 @@ module
 public import HaplotypeCuts.Defs
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Choose
+public import Mathlib.Tactic.SplitIfs
 public import Lean.Elab.Tactic.Omega
 
 @[expose] public section
@@ -48,7 +49,7 @@ theorem sums_eq_of_spanning {V : Type*} {C : Finset (Cut V)} (hc : SpanningCuts 
         _ = c x + d x + (c y + d y) := by ring
   | smul z c _ hc =>
       simp only [Pi.smul_apply, smul_eq_mul]
-      linear_combination z * hc
+      simpa only [mul_add] using congrArg (fun w : Bit => z * w) hc
 
 /-- Two nonloop unordered pairs with the same sums for all vertex functions coincide. -/
 theorem unordered_eq_of_sums {V : Type*} [DecidableEq V] {u v x y : V}

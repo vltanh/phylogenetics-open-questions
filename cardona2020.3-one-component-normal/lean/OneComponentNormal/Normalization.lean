@@ -69,7 +69,7 @@ theorem canonical_normalize {t : Core} (h : t.leaves.Nodup) : t.normalize.Canoni
       have hc₁ : 0 < Multiset.count t.minLeaf t.leaves :=
         Multiset.count_pos.mpr (minLeaf_mem t)
       have hc₂ : 0 < Multiset.count t.minLeaf u.leaves :=
-        Multiset.count_pos.mpr (heq ▸ minLeaf_mem u)
+        Multiset.count_pos.mpr (by simpa [heq] using minLeaf_mem u)
       simp only [leaves_fork, Multiset.count_add] at hn
       omega
     by_cases hlt : t.minLeaf < u.minLeaf

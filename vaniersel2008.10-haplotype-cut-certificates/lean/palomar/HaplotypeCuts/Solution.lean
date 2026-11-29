@@ -7,6 +7,7 @@ public import HaplotypeCuts.Main
 namespace HaplotypeCutsChallenge
 
 open HaplotypeCuts
+open scoped BigOperators
 
 theorem general_lbsha {E V J : Type*} [Fintype E] [Fintype V]
     [DecidableEq V] [Nonempty V]

@@ -5,6 +5,7 @@ public import Mathlib.Algebra.CharP.Two
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.Tactic.Choose
 public import Mathlib.Tactic.FinCases
 public import Lean.Elab.Tactic.Omega
 public import Mathlib.Tactic.Ring

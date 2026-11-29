@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Module.Pi
 public import Mathlib.LinearAlgebra.Span.Basic
 
 @[expose] public section
@@ -52,6 +53,7 @@ end HaplotypeCuts
 namespace HaplotypeCutsChallenge
 
 open HaplotypeCuts
+open scoped BigOperators
 
 theorem general_lbsha {E V J : Type*} [Fintype E] [Fintype V]
     [DecidableEq V] [Nonempty V]

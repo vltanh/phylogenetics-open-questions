@@ -42,17 +42,16 @@ The formal objects are actual inductive binary trees. `ShapeEq` is rooted isomor
 | All intermediate integer-valued tree statistics | `intermediate_spectrum` |
 | Original distinct-values question | `spectra_equal`, `spectrum_card_equal` |
 
-All declarations are in namespace `IndexSpectra`.
+All declarations are in namespace `IndexSpectra`. `spectrumCount` counts distinct attainable entries in the finite range `0, ..., n − 1`; `rogers_lt_leaves` and `symmetry_lt_leaves` prove that this range includes every value.
 
 ## Reproduction
 
-Lean and Mathlib are pinned at `v4.37.0-rc1`.
+Lean is pinned at `v4.37.0-rc1`. The proof uses only Lean's standard library and has no external package dependencies.
 
 ```sh
 cd lean
-lake exe cache get
 lake build
-lake env lean scripts/Audit.lean
+lake env lean -j1 scripts/Audit.lean
 python3 scripts/sync_challenge_defs.py --check
 lake env lake comparator --config=palomar/IndexSpectra/comparator.json
 cd ..
@@ -61,6 +60,8 @@ cd docs
 pdflatex -halt-on-error paper.tex
 pdflatex -halt-on-error paper.tex
 ```
+
+The normal `lake build` passed (19 jobs). The fail-on-error axiom audit checked all **289** library and Solution declarations and accepted only Lean's standard axioms. The independent Challenge definition-copy audit also passed.
 
 The checker enumerates all 19,767 unordered rooted binary shapes through 16 leaves, checks all 7,802 simultaneous witnesses for admissible pairs through 128 leaves, and checks additional dyadic-boundary witnesses through 1,025 leaves. These are independent checks, not assumptions of the arbitrary-size Lean proof.
 
@@ -77,7 +78,7 @@ assert statistics(witness(257, 2))[:3] == (257, 2, 2)
 
 The project path is `fischer2023-balance.11-index-spectra/lean`. The submission files are in [`lean/palomar/IndexSpectra`](lean/palomar/IndexSpectra): `Challenge.lean`, `Solution.lean`, `comparator.json`, and `formalization.yaml`.
 
-The Challenge copies the semantic definitions independently; the synchronization script verifies exact agreement with the library. Its six theorem placeholders are intentional. The library and Solution have no placeholders. The package is prepared for submission; no claim is made that it has been accepted or published by Palomar.
+The Challenge copies the semantic definitions independently; the synchronization script verifies exact agreement with the library. Its six theorem placeholders are intentional. The library and Solution have no placeholders. The package is prepared for submission. The local comparator run stopped before comparison because the container forbids the network namespace operation used by `bwrap` (`NETLINK_ROUTE: Operation not permitted`). The comparator and NanoDa result is therefore unverified here. On CI with `bubblewrap` and permitted user/network namespaces, run the comparator command above; its configuration enables NanoDa. No Palomar acceptance or publication is claimed.
 
 ## Credits and license
 

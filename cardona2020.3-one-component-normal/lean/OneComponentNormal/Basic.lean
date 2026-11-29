@@ -103,19 +103,19 @@ theorem canonical_iso_iff_eq {t u : Core} (ht : t.Canonical) (hu : u.Canonical) 
 
 /-- Exact semantics of the independent finite enumeration. -/
 theorem mem_universe_iff (L R : Finset ℕ) (n : ℕ) (t : Core) :
-    t ∈ universe L R n ↔
+    t ∈ boundedCores L R n ↔
       t.height ≤ n ∧ (∀ x ∈ t.leaves, x ∈ L) ∧ (∀ x ∈ t.marks, x ∈ R) := by
   induction n generalizing t with
   | zero =>
-    cases t <;> simp [universe, height]
+    cases t <;> simp [boundedCores, height]
   | succ n ih =>
     cases t with
-    | leaf x => simp [universe, height]
+    | leaf x => simp [boundedCores, height]
     | mark x t =>
-      simp [universe, height, ih, Nat.succ_le_succ_iff, and_assoc, and_left_comm,
+      simp [boundedCores, height, ih, Nat.succ_le_succ_iff, and_assoc, and_left_comm,
         and_comm]
     | fork t u =>
-      simp [universe, height, ih, Nat.succ_le_succ_iff, max_le_iff,
+      simp [boundedCores, height, ih, Nat.succ_le_succ_iff, max_le_iff,
         Multiset.mem_add, or_imp, forall_and, and_assoc, and_left_comm, and_comm]
 
 /-- The independent search contains exactly the cores with the prescribed profile. -/
@@ -133,6 +133,10 @@ theorem mem_objects_iff (U S D : Finset ℕ) (t : Core) :
       exact (height_le_size t).trans (by omega)
     · simpa [h.1] using (fun x (hx : x ∈ U) => hx)
     · simp only [h.2.1, Multiset.mem_add, Finset.mem_val, Finset.mem_union]
-      tauto
+      intro x hx
+      rcases hx with (hs | hd) | hd
+      · exact Or.inl hs
+      · exact Or.inr hd
+      · exact Or.inr hd
 
 end OneComponentNormal.Core
