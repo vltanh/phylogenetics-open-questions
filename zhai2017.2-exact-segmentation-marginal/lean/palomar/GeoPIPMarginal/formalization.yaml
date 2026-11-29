@@ -1,0 +1,242 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: v0.4
+project:
+  name: Exact segmentation marginalization for GeoPIP with arbitrarily many empty blocks
+  description: 'Reviewed, uncompiled Lean draft for a fixed supplied alignment: independent finite category
+    reduction, a concrete weak-composition codec, exact geometric elimination of arbitrarily many empty
+    segments, a finite likelihood recurrence and its uniqueness, posterior first moments, and the rho=1
+    and zero-column boundaries. This explicitly completes the route suggested by Zhai and Bouchard-Cote;
+    it does not claim a new general epsilon-elimination method.'
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
+sources:
+- title: Exact segmentation marginalization for GeoPIP with arbitrarily many empty blocks
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex, Lemmas 1-2, Theorems 3-4, Proposition 5 and Corollary 6
+  relationship: formalizes
+  note: The accompanying AI-prepared research draft. Its mathematical argument was independently reviewed
+    by other agents. Lean compilation and human peer review have not occurred.
+  author_endorsement: n/a
+- title: A Poissonian Model of Indel Rate Variation for Phylogenetic Tree Inference
+  authors:
+  - Yun Zhai
+  - Alexandre Bouchard-Cote
+  id: doi:10.1093/sysbio/syx033
+  type: article
+  location: Systematic Biology 66(5):698-714 (2017), p. 702; author manuscript pp. 8-13
+  relationship: adapts
+  note: Defines the independent-category GeoPIP law with a geometric count on the positive integers. The
+    authors already suggest finite empty-block elimination for the marginal likelihood and leave the calculation
+    for future work. We supply its explicit specialization at the fixed-alignment block-likelihood interface.
+  author_endorsement: not-contacted
+- title: Evolutionary inference via the Poisson Indel Process
+  authors:
+  - Alexandre Bouchard-Cote
+  - Michael I. Jordan
+  id: doi:10.1073/pnas.1220450110
+  type: article
+  location: PNAS 110(4):1160-1166 (2013)
+  relationship: background
+  note: The stochastic PIP model and pruning probabilities are external inputs. The scalar marginal identities
+    are proved for arbitrary real block arrays; posterior interpretation requires a normalized nonnegative
+    block law.
+  author_endorsement: not-contacted
+- title: Generic Epsilon-Removal and Input Epsilon-Normalization Algorithms for Weighted Transducers
+  authors:
+  - Mehryar Mohri
+  id: doi:10.1142/S0129054102000996
+  type: article
+  location: International Journal of Foundations of Computer Science 13(1):129-143 (2002)
+  relationship: background
+  note: Credits the classical general elimination framework. This draft gives a direct scalar geometric-series
+    proof rather than assuming that general theorem.
+  author_endorsement: not-contacted
+related_formalizations: []
+classification:
+  arxiv:
+  - q-bio.PE
+  - cs.CE
+automation:
+  methods:
+  - method: agent
+    models:
+    - OpenAI Codex (model identifier not recorded)
+    framework: OpenAI Codex
+    tool_setup: Parallel research agents, primary-source manuscript and code audit, complete Lean proof
+      scripts, static independent-Challenge synchronization, exact-rational enumeration and log-space
+      Python checks. No Lean compiler or Comparator was invoked.
+    prompting_notes: Select a tractable theoretical alignment-estimation question; strengthen the result
+      in the source authors intended direction; prepare a paper, matching uncompiled Lean draft, and Palomar
+      package.
+  notes: The maintainer directed the task. AI agents developed the argument, Lean code, Python implementation,
+    and manuscript. The claims are agent-reviewed drafts; no human review, measured kernel axioms, successful
+    build, or Palomar acceptance is claimed.
+status:
+  scope: All six numbered paper results at the stated block-likelihood interface, through 26 independent
+    Challenge targets. The raw-history codec, exact real infinite sums, recurrence, and first moments
+    are covered. Runtime analysis, numerical error, optional boundary/segment diagnostic code, stochastic
+    PIP pruning, alignment inference and tree inference are outside the Lean targets. All scripts are
+    uncompiled.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+  - declaration: GeoPIPMarginal.raw_history_has_canonical
+    file: GeoPIPMarginal/Coding.lean
+    sorry_count: 0
+    comparator_config: palomar/GeoPIPMarginal/comparator.json
+  - declaration: GeoPIPMarginal.hasSum_rawWeight
+    file: GeoPIPMarginal/Resummation.lean
+    sorry_count: 0
+    comparator_config: palomar/GeoPIPMarginal/comparator.json
+  - declaration: GeoPIPMarginal.marginal_nonempty
+    file: GeoPIPMarginal/Resummation.lean
+    sorry_count: 0
+    comparator_config: palomar/GeoPIPMarginal/comparator.json
+  - declaration: GeoPIPMarginal.marginal_dp
+    file: GeoPIPMarginal/DynamicProgramming.lean
+    sorry_count: 0
+    comparator_config: palomar/GeoPIPMarginal/comparator.json
+  - declaration: GeoPIPMarginal.visible_first_moment_dp
+    file: GeoPIPMarginal/DynamicProgramming.lean
+    sorry_count: 0
+    comparator_config: palomar/GeoPIPMarginal/comparator.json
+  - declaration: GeoPIPMarginal.total_blocks_mean
+    file: GeoPIPMarginal/Resummation.lean
+    sorry_count: 0
+    comparator_config: palomar/GeoPIPMarginal/comparator.json
+  - declaration: GeoPIPMarginal.rho_one_nonempty
+    file: GeoPIPMarginal/DynamicProgramming.lean
+    sorry_count: 0
+    comparator_config: palomar/GeoPIPMarginal/comparator.json
+fidelity:
+  divergences: The Lean block array b i h is the paper B(i,i+h). Analytic finite identities are generalized
+    to arbitrary real weights, and posterior claims retain the stated nonzero/positive-mass conditions.
+    The stochastic block law is a supplied interface rather than a reconstruction of the cited PIP process.
+    Generic finite normalization and averaging lemmas implement the paper posterior formulas. No numbered
+    claim asserts machine-cost verification or executable refinement.
+review:
+  status: agent-reviewed-draft
+  reviewers:
+  - authoring agent
+  - independent model and proof-coverage agent
+  - integration agent
+  notes: Mathematical and source-fidelity review covered geometric indexing, a concrete fixed-length history
+    bijection, zero-posterior conditioning, empty-observation means, first-block moment extraction, and
+    rho=1. Four identified coverage/notation issues were fixed and rechecked. No Lean compilation, axiom
+    audit, Comparator run, or human review occurred. See VERIFICATION.md.
+alignment:
+  namespace: GeoPIPMarginalChallenge
+  statements:
+  - source: 'Lemma 1: independent category assignments'
+    lean: GeoPIPMarginalChallenge.mixture_factorization
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Lemma 1: empty mixture probability bounds'
+    lean: GeoPIPMarginalChallenge.mixture_empty_bounds
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Lemma 2: raw-list codec, first inverse'
+    lean: GeoPIPMarginalChallenge.decode_encode
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Lemma 2: raw-list codec, second inverse'
+    lean: GeoPIPMarginalChallenge.encode_decode
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Lemma 2: every fixed-length raw history is represented'
+    lean: GeoPIPMarginalChallenge.raw_history_has_canonical
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Lemma 2: unique positive composition'
+    lean: GeoPIPMarginalChallenge.raw_history_unique_composition
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Lemma 2: unique zero-run vector'
+    lean: GeoPIPMarginalChallenge.canonical_runs_injective
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Lemma 2: observed length is preserved'
+    lean: GeoPIPMarginalChallenge.canonical_sum
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Proposition 5: conditional law for a nonzero composition weight'
+    lean: GeoPIPMarginalChallenge.conditional_gaplaw
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Theorem 3: absolute resummation of one actual raw-history fiber'
+    lean: GeoPIPMarginalChallenge.hasSum_rawWeight
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Theorem 3 and Corollary 6: empty-observation likelihood'
+    lean: GeoPIPMarginalChallenge.marginal_empty
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Theorem 3: finite nonempty-observation marginal'
+    lean: GeoPIPMarginalChallenge.marginal_nonempty
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Theorem 4: base case'
+    lean: GeoPIPMarginalChallenge.visibleSum_zero
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Theorem 4: first-part recurrence'
+    lean: GeoPIPMarginalChallenge.visibleSum_succ
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Theorem 4: uniqueness of the recurrence'
+    lean: GeoPIPMarginalChallenge.recurrence_unique
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Theorem 4: unweighted first block and root likelihood'
+    lean: GeoPIPMarginalChallenge.marginal_dp
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Proposition 5: first-moment base case'
+    lean: GeoPIPMarginalChallenge.visibleMoment_zero
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Proposition 5: first-moment recurrence'
+    lean: GeoPIPMarginalChallenge.visibleMoment_succ
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Proposition 5: conditional gap-law normalization'
+    lean: GeoPIPMarginalChallenge.hasSum_gapPosterior
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Proposition 5: expected number of empty blocks conditional on a composition'
+    lean: GeoPIPMarginalChallenge.hasSum_gapCount
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Proposition 5: empty-observation mean with total count at least one'
+    lean: GeoPIPMarginalChallenge.hasSum_empty_posterior_count
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Proposition 5: normalization of finite composition weights'
+    lean: GeoPIPMarginalChallenge.normalized_weights_sum
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Proposition 5: finite posterior weighted-mean ratio'
+    lean: GeoPIPMarginalChallenge.posterior_mean_ratio
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Proposition 5: visible-count numerator with explicit first-block extraction'
+    lean: GeoPIPMarginalChallenge.visible_first_moment_dp
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Proposition 5: finite averaging gives the total-count identity'
+    lean: GeoPIPMarginalChallenge.total_blocks_mean
+    module: GeoPIPMarginal.Solution
+    status: draft
+  - source: 'Corollary 6: the one-block boundary for nonempty observations'
+    lean: GeoPIPMarginalChallenge.rho_one_nonempty
+    module: GeoPIPMarginal.Solution
+    status: draft
+acknowledgements: Lean 4 and Mathlib; Zhai and Bouchard-Cote for the GeoPIP model and proposed reduction;
+  Bouchard-Cote and Jordan for PIP; the weighted epsilon-elimination literature.
