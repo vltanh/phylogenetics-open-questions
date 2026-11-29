@@ -10,8 +10,7 @@ The pseudo-caterpillar part of the original question remains open here.
 The [research draft](docs/paper.pdf) and [LaTeX source](docs/paper.tex) give the
 argument, complete probability table, and its relationship to the question in
 Allman, Degnan and Rhodes (2011), Appendix B. This is AI-assisted work without
-independent human review. The current PR is a draft while Lean verification is
-being completed; the presence of proof source alone is not a successful build.
+independent human review.
 
 ## Result and proof
 
@@ -78,7 +77,12 @@ python3 checks/coalescent_map.py
 
 The independent check verifies all 25 probabilities, normalization, the exact
 affine inverse, and the obstruction on all 91 monomials of degree at most two.
-It passes. Lean build and axiom-audit status is recorded in the PR and CI.
+It passes. The [ILS proofs workflow](../.github/workflows/ils-proofs.yml) requires
+the full Lean build, a standard-axiom audit, definition fidelity, and these exact
+checks. It also compares all five Palomar statements and checks their proofs
+with Lean and NanoDa in a sandbox. Project modules are rebuilt from source;
+pinned dependency build caches are trusted and reused. Comparator JSON reports
+are retained as CI artifacts. Current results are recorded in the PR and CI.
 
 To build the paper, run `pdflatex paper.tex` twice from `docs/`.
 
@@ -86,8 +90,15 @@ To build the paper, run `pdflatex paper.tex` twice from `docs/`.
 
 [`lean/palomar/CladeIdeal/`](lean/palomar/CladeIdeal/) contains standalone
 challenge statements, the supplied solution, comparator configuration, and
-`formalization.yaml`. The challenge imports Mathlib and contains intentional
+`formalization.yaml`. The challenge imports the shared, theorem-free
+[`CladeIdeal.Defs`](lean/CladeIdeal/Defs.lean) module and contains intentional
 `sorry` placeholders. The library and solution must compile without `sorry`;
 their permitted axioms are only `propext`, `Classical.choice`, and `Quot.sound`.
-`scripts/sync_challenge_defs.py` checks that the challenge's model definitions
-are copied exactly from the library. Submission and acceptance are not claimed.
+`scripts/sync_challenge_defs.py` checks that the shared module imports only
+Mathlib, contains no theorem, axiom, or proof hole, and that the challenge and
+solution have identical theorem statements. Submission and acceptance are not claimed.
+
+The [pseudocaterpillar checkpoint](docs/pseudocaterpillar-notes.md) records a
+rank calculation and generic reconstruction for the other shape, together with
+the missing ideal-completeness argument. It is outside the verified paper and
+submission claims.

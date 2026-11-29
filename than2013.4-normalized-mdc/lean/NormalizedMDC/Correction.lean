@@ -1,5 +1,5 @@
 module
-public import NormalizedMDC.Defs
+public import NormalizedMDC.CriterionDefs
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
@@ -14,24 +14,6 @@ namespace NormalizedMDC
 open NormalizedMDC.Tree
 set_option maxRecDepth 4096
 set_option maxHeartbeats 0
-
-/-- The correction uses weights 2 and 3 for caterpillar and balanced gene trees,
-and 4 and 5 for caterpillar and balanced candidate species trees. -/
-def correctedLoss (g : Tree) (s : Fin 15) : ℝ :=
-  geneWeight 2 3 g * (if balanced (quartet s) then 5 else 4) * (dc g (quartet s) : ℝ)
-
-def correctedScore (X Y : ℝ) (s : Fin 15) : ℝ := msc X Y (fun g => correctedLoss g s)
-
-/-- Finite Kingman event law on the balanced species tree ((0,1),(2,3)). -/
-def mscBalanced (X Y : ℝ) (f : Tree → ℝ) : ℝ :=
-  let A := leaf 0; let B := leaf 1; let C := leaf 2; let D := leaf 3
-  (1-X)*(1-Y) * f (node (node A B) (node C D)) +
-  (1-X)*Y * finish3 (node A B) C D f +
-  X*(1-Y) * finish3 (node C D) A B f +
-  X*Y * finish4 A B C D f
-
-def correctedBalancedScore (X Y : ℝ) (s : Fin 15) : ℝ :=
-  mscBalanced X Y (fun g => correctedLoss g s)
 
 /-- A strictly positive witness for each false candidate on a caterpillar species tree. -/
 def correctedCatGap (X Y : ℝ) (s : Fin 15) : ℝ := ![

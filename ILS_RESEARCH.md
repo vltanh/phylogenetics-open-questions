@@ -33,6 +33,12 @@ clades in restricted gene trees. That missing marginalization/identifiability
 step was not established. The agent moved to the related explicit ideal
 question, where completeness could be proved.
 
+For the pseudocaterpillar, a separate exact rank calculation gives generic
+parameter reconstruction away from the symmetric locus. The
+[checkpoint](allman2011-clades.8-caterpillar-ideal/docs/pseudocaterpillar-notes.md)
+records the missing saturation and ideal-completeness steps; this calculation
+is outside the Lean-verified manuscript.
+
 ### `wascher2021.1`: multilocus MSC maximum likelihood
 
 For a fixed locus length, a whole alignment is a finite-alphabet observation.

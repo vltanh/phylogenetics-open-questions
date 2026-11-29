@@ -12,19 +12,6 @@ noncomputable section
 set_option maxRecDepth 10000
 set_option maxHeartbeats 5000000
 
-def badPoint : Fin 12 → ℚ := ![0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0]
-def badEval : P12 →ₐ[ℚ] ℚ := aeval badPoint
-
-/-- The span of constant, linear and quadratic monomials. -/
-def quadraticSpace (n : ℕ) : Submodule ℚ (MvPolynomial (Fin n) ℚ) :=
-  Submodule.span ℚ ({1} ∪ Set.range X ∪
-    Set.range (fun ij : Fin n × Fin n => X ij.1 * X ij.2))
-
-/-- Sum the coefficients in the 3 by 3 rectangle with z-exponent zero. -/
-def rectangle : P3 →ₗ[ℚ] ℚ :=
-  ∑ a : Fin 3, ∑ b : Fin 3,
-    lcoeff ℚ (Finsupp.single 0 a.val + Finsupp.single 1 b.val)
-
 private theorem rectangle_one : rectangle (1 : P3) = 1 := by
   norm_num [rectangle, Fin.sum_univ_succ, lcoeff_apply, coeff_one,
     Finsupp.ext_iff, Fin.forall_fin_succ]
@@ -55,9 +42,6 @@ theorem quadratic_functional (p : P12) (hp : p ∈ quadraticSpace 12) :
   | zero => simp
   | add p q hp hq ihp ihq => simp [map_add, ihp, ihq]
   | smul r p hp ih => simp [map_smul, ih]
-
-def quadraticInvariants : Set P12 :=
-  {p | p ∈ quadraticSpace 12 ∧ normalParam p = 0}
 
 theorem quadratic_invariants_vanish_at_bad_point (p : P12)
     (hp : p ∈ quadraticInvariants) : badEval p = 0 := by
@@ -158,9 +142,6 @@ theorem linear_clades_affine (i : Fin 25) : linearClades i ∈ affineSpace 12 :=
     | apply Submodule.add_mem
     | exact affine_one 12
     | apply affine_C_mul_X
-
-def cladeQuadraticInvariants : Set P25 :=
-  {p | p ∈ quadraticSpace 25 ∧ cladeParam p = 0}
 
 theorem clade_quadratics_vanish (p : P25) (hp : p ∈ cladeQuadraticInvariants) :
     badEval (linearMap p) = 0 := by

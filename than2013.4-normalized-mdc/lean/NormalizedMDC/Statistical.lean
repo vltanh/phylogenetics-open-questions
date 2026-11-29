@@ -13,11 +13,6 @@ namespace NormalizedMDC
 open MeasureTheory ProbabilityTheory Filter Finset
 open scoped Topology
 
-/-- Average corrected loss of a candidate on the first `n` sampled gene topologies. -/
-def empiricalCorrected {Ω : Type*} (G : ℕ → Ω → Fin 15)
-    (n : ℕ) (ω : Ω) (s : Fin 15) : ℝ :=
-  (∑ i ∈ Finset.range n, correctedLoss (quartet (G i ω)) s) / n
-
 /-- A scalar strong law for any loss on the finite gene-topology alphabet. -/
 theorem finite_loss_strong_law
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
@@ -171,12 +166,6 @@ theorem corrected_balanced_iid
   exact (integral_corrected_of_law μ (G 0) hG (balProbability X Y)
     (bal_probability_nonneg X Y hX0.le hX1.le hY0.le hY1.le) hlaw s).trans
     (bal_probability_corrected_mean X Y s)
-
-/-- Empirical average of the original gene-shape weighted MDC criterion. -/
-def empiricalWeighted {Ω : Type*} (G : ℕ → Ω → Fin 15) (a b : ℝ)
-    (n : ℕ) (ω : Ω) (s : Fin 15) : ℝ :=
-  (∑ i ∈ Finset.range n,
-    geneWeight a b (quartet (G i ω)) * (dc (quartet (G i ω)) (quartet s) : ℝ)) / n
 
 /-- Every positive weighting of the two gene shapes is strongly inconsistent at
 one common finite-branch caterpillar law: eventually the balanced rival scores better. -/

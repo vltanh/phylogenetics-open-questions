@@ -10,22 +10,6 @@ noncomputable section
 set_option maxRecDepth 10000
 set_option maxHeartbeats 4000000
 
-/-- Five quadratics and four cubics, in triangular order. Coordinate order:
- z,y,yz,yz³,x,xy,xyz,xyz³,xy³,xy³z,xy³z³,xy³z⁶. -/
-def graphGenerators : Fin 9 → P12 := ![
-  X 5 - X 4 * X 1,
-  X 2 - X 1 * X 0,
-  X 6 - X 5 * X 0,
-  X 3 - X 2 * X 0 ^ 2,
-  X 7 - X 4 * X 3,
-  X 8 - X 5 * X 1 ^ 2,
-  X 9 - X 8 * X 0,
-  X 10 - X 7 * X 1 ^ 2,
-  X 11 - X 7 * X 3 * X 1]
-
-def graphIdeal : Ideal P12 := Ideal.span (Set.range graphGenerators)
-def baseSection : P3 →ₐ[ℚ] P12 := aeval ![X 4, X 1, X 0]
-
 theorem graph_generator_vanishes (i : Fin 9) : normalParam (graphGenerators i) = 0 := by
   fin_cases i <;> simp [normalParam, graphGenerators, monomials] <;> ring
 

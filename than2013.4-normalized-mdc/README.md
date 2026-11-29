@@ -60,6 +60,9 @@ than the true tree. Ordinary MDC has a strict anomaly exactly where
   motivation, related work, hand proofs, and theorem-to-code mapping.
 - [`lean/NormalizedMDC/Defs.lean`](lean/NormalizedMDC/Defs.lean): binary trees, recursive
   extra-lineage cost, all 15 rooted quartet representatives, and the exact finite MSC event law.
+- [`lean/NormalizedMDC/CriterionDefs.lean`](lean/NormalizedMDC/CriterionDefs.lean): shared,
+  theorem-free definitions of the corrected loss, balanced event law, probability vectors,
+  and empirical criteria.
 - [`lean/NormalizedMDC/Main.lean`](lean/NormalizedMDC/Main.lean): full weighted phase
   characterization, universal obstruction, and strict enlargement under normalization.
 - [`lean/NormalizedMDC/Correction.lean`](lean/NormalizedMDC/Correction.lean): corrected
@@ -112,8 +115,17 @@ pdflatex -halt-on-error paper.tex
 
 The Palomar project path is `than2013.4-normalized-mdc/lean`. The only intended `sorry`
 declarations are the theorem holes of the independent Challenge. The Solution imports the
-proved library and restates exactly those theorem signatures. The synchronization script
-checks that Challenge definitions and theorem statements match their source declarations.
+proved library and restates exactly those theorem signatures. Both use the same canonical
+definitions. The synchronization script checks the eleven target signatures and ensures
+that the Challenge's local dependencies contain definitions without theorem proofs,
+custom axioms, or proof holes.
+
+The [ILS proofs workflow](../.github/workflows/ils-proofs.yml) requires the full
+Lean build, standard-axiom audit, definition fidelity, and independent exact
+checks. It also compares all eleven Palomar statements and checks their proofs
+with Lean and NanoDa in a sandbox. Project modules are rebuilt from source;
+pinned dependency build caches are trusted and reused. Comparator JSON reports
+are retained as CI artifacts. Current results are recorded in the PR and CI.
 
 ## Interpretation and remaining work
 

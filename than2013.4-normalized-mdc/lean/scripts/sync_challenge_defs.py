@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate/check the independent Palomar challenge and exact-statement solution."""
+"""Generate/check Palomar statements with shared, theorem-free canonical definitions."""
 from pathlib import Path
 import argparse
 import re
@@ -14,36 +14,35 @@ TARGETS = {
                     "weighted_eventually_prefers_rival"],
 }
 
-
-def extract_def(source, name):
-    start = re.search(r"^def " + re.escape(name) + r"\b", source, re.M)
-    if not start:
-        raise ValueError(f"Cannot find definition {name}")
-    following = source[start.start():]
-    end = re.search(r"\n\n(?=(?:/--|theorem |private |def |end ))", following)
-    if not end:
-        raise ValueError(f"Cannot find end of definition {name}")
-    return following[:end.start()] + "\n\n"
+# Pass every explicit theorem argument. In the consistency theorems, X and Y
+# occur only in hypotheses, so `apply ... <;> assumption` can unify them with
+# the same branch parameter before reaching the categorical-law hypothesis.
+PROOF_ARGUMENTS = {
+    "universal_witness": "a b ha hb",
+    "true_minimizer_iff": "X Y a b hX hX1 hY hY1 ha hb",
+    "rival_minimizer_iff": "X Y a b hX hX1 hY hY1 ha hb",
+    "normalization_expands": "X Y hX hX1 hY hY1 hs",
+    "normalization_strictly_expands": "",
+    "corrected_cat_minimizer_iff": "X Y hX0 hX1 hY0 hY1 s",
+    "corrected_bal_minimizer_iff": "X Y hX0 hX1 hY0 hY1 s",
+    "shape_weight_classification": "a b c ha hb",
+    "corrected_caterpillar_iid": "μ G hG hindep hident X Y hX0 hX1 hY0 hY1 hlaw",
+    "corrected_balanced_iid": "μ G hG hindep hident X Y hX0 hX1 hY0 hY1 hlaw",
+    "weighted_eventually_prefers_rival": "μ G hG hindep hident hlaw a b ha hb",
+}
 
 
 def render():
-    definitions = (ROOT / "NormalizedMDC/Defs.lean").read_text()
-    definitions = definitions.replace("module\n", "module\n\npublic import Mathlib.Probability.StrongLaw\npublic import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure\n", 1)
-    correction = (ROOT / "NormalizedMDC/Correction.lean").read_text()
-    extra = correction[correction.index("/-- The correction"):correction.index("/-- A strictly positive witness")]
-    definitions += "\nnamespace NormalizedMDC\nopen Tree\n\n" + extra + "\nend NormalizedMDC\n"
-    uniqueness = (ROOT / "NormalizedMDC/Uniqueness.lean").read_text()
-    unique_defs = uniqueness[uniqueness.index("def twoSidedCatScore"):uniqueness.index("theorem collapsed_kernel")]
-    definitions += "\nnamespace NormalizedMDC\n\n" + unique_defs + "\nend NormalizedMDC\n"
-    finite = (ROOT / "NormalizedMDC/FiniteLaw.lean").read_text()
-    statistical = (ROOT / "NormalizedMDC/Statistical.lean").read_text()
-    definitions += ("\nnamespace NormalizedMDC\nopen MeasureTheory ProbabilityTheory Filter Finset\nopen scoped Topology\n\n"
-                    + extract_def(finite, "catProbability") + extract_def(finite, "balProbability")
-                    + extract_def(statistical, "empiricalCorrected")
-                    + extract_def(statistical, "empiricalWeighted") + "\nend NormalizedMDC\n")
+    # The Challenge imports exactly the same definition objects as the proof
+    # modules, avoiding structural mismatches from re-elaboration. The local
+    # dependency closure is checked below and may contain no result declarations.
+    check_definition_modules()
     namespace = ("namespace NormalizedMDCChallenge\nopen NormalizedMDC\n"
                  "open MeasureTheory ProbabilityTheory Filter Finset\nopen scoped Topology\n\n")
-    challenge = definitions + "\n" + namespace
+    challenge = ("module\n\npublic import NormalizedMDC.CriterionDefs\n"
+                 "public import Mathlib.Probability.StrongLaw\n"
+                 "public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure\n\n"
+                 "@[expose] public section\n\n" + namespace)
     solution = ("module\n\npublic import NormalizedMDC.Main\npublic import NormalizedMDC.Correction\npublic import NormalizedMDC.Uniqueness\npublic import NormalizedMDC.Statistical\n\n@[expose] public section\n\n"
                 + namespace)
     for module, names in TARGETS.items():
@@ -54,10 +53,79 @@ def render():
                 raise ValueError(f"Cannot find theorem {name}")
             signature = match.group()
             challenge += signature + "\n  sorry\n\n"
-            solution += signature + f"\n  apply NormalizedMDC.{name} <;> assumption\n\n"
+            proof = f"exact NormalizedMDC.{name} {PROOF_ARGUMENTS[name]}".rstrip()
+            solution += signature + f"\n  {proof}\n\n"
     challenge += "end NormalizedMDCChallenge\n"
     solution += "end NormalizedMDCChallenge\n"
     return {"Challenge.lean": challenge, "Solution.lean": solution}
+
+
+def check_definition_modules():
+    """Keep the shared local dependency closure independent of mathematical proofs."""
+    expected = {
+        "Defs": set(),
+        "CriterionDefs": {"Defs"},
+    }
+    for module, dependencies in expected.items():
+        source = strip_comments((ROOT / f"NormalizedMDC/{module}.lean").read_text())
+        forbidden = re.search(r"\b(?:sorry|admit|axiom|opaque|theorem|lemma)\b", source)
+        if forbidden:
+            raise ValueError(f"Forbidden token {forbidden.group()} in canonical definition module {module}")
+        imports = set(re.findall(r"^\s*(?:public\s+)?import NormalizedMDC\.(\w+)\s*$",
+                                 source, re.M))
+        if imports != dependencies:
+            raise ValueError(f"Unexpected local imports in {module}: {sorted(imports)}")
+
+
+def strip_comments(source):
+    """Remove Lean line comments and nested block comments, retaining line breaks."""
+    out = []
+    i = 0
+    depth = 0
+    line_comment = False
+    in_string = False
+    escaped = False
+    while i < len(source):
+        pair = source[i:i+2]
+        ch = source[i]
+        if depth:
+            if pair == "/-":
+                depth += 1
+                i += 2
+            elif pair == "-/":
+                depth -= 1
+                i += 2
+            else:
+                out.append("\n" if ch == "\n" else " ")
+                i += 1
+        elif line_comment:
+            out.append("\n" if ch == "\n" else " ")
+            line_comment = ch != "\n"
+            i += 1
+        elif in_string:
+            out.append(ch)
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+            i += 1
+        elif pair == "/-":
+            out.append(" ")
+            depth = 1
+            i += 2
+        elif pair == "--":
+            out.append(" ")
+            line_comment = True
+            i += 2
+        else:
+            out.append(ch)
+            in_string = ch == '"'
+            i += 1
+    if depth:
+        raise ValueError("Unterminated Lean block comment")
+    return "".join(out)
 
 
 def main():
@@ -72,7 +140,7 @@ def main():
                 raise SystemExit(f"Out of sync: {path}")
         else:
             path.write_text(text)
-    print("Palomar definitions and theorem statements match the source modules.")
+    print("Palomar theorem statements match; shared definitions have a proof-independent local dependency closure.")
 
 
 if __name__ == "__main__":

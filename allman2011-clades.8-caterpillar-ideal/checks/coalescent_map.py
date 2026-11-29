@@ -72,5 +72,6 @@ if __name__=='__main__':
   mat=s.Matrix([[s.Poly(v,x,y,z).coeff_monomial(m) for m in mon] for v in p.values()])
   print(name,'rows',len(p),'monomials',len(mon),'rank',mat.rank(),flush=True)
   print(mon,flush=True)
-  print('null dim',len(mat.T.nullspace()),flush=True)
+  print('affine-relation dimension',len(mat.T.nullspace()),flush=True)
+  print('coefficient-column nullspace',mat.nullspace(),flush=True)
   for m,v in p.items():print(''.join('ABCDE'[i] for i in range(5) if m>>i&1),':',v,flush=True)

@@ -10,14 +10,6 @@ noncomputable section
 set_option maxRecDepth 10000
 set_option maxHeartbeats 4000000
 
-/-- The affine equations cutting out the clade-coordinate subspace. -/
-def linearResiduals (i : Fin 25) : P25 :=
-  X i - coordinateMap (linearMap (X i))
-
-/-- Complete generators in the original 25 clade coordinates. -/
-def cladeIdeal : Ideal P25 := Ideal.span
-  (Set.range linearResiduals ∪ Set.range (fun i => coordinateMap (graphGenerators i)))
-
 theorem clade_coordinate_param : cladeParam.comp coordinateMap = normalParam := by
   rw [cladeParam_factor, AlgHom.comp_assoc, coordinate_section]
   rfl

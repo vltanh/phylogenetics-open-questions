@@ -1,31 +1,53 @@
 #!/usr/bin/env python3
-"""Regenerate/check the independent Palomar challenge definitions."""
+"""Check the shared definition-only contract and independent challenge statements.
+
+The historical script name is retained for the documented CI command. No source
+copying is needed: Challenge and Solution use the same elaborated definitions.
+"""
 from pathlib import Path
 import argparse
-ROOT=Path(__file__).resolve().parents[1]
-START='-- BEGIN EXACT DEFINITIONS\n'
-END='-- END EXACT DEFINITIONS\n'
+import json
+import re
 
-def block(name,start,end):
-    s=(ROOT/'CladeIdeal'/name).read_text()
-    return s[s.index(start):s.index(end)].rstrip()+'\n\n'
+ROOT = Path(__file__).resolve().parents[1]
 
-def definitions():
-    ans=block('Model.lean','set_option maxRecDepth','theorem cladeParam_factor')
-    ans+=block('Normal.lean','/-- Five quadratics','theorem graph_generator_vanishes')
-    ans+=block('Main.lean','/-- The affine equations','theorem clade_coordinate_param')
-    ans+=block('Admissible.lean','/-- Polynomial invariants','theorem admissible_invariant_iff')
-    ans+=block('Obstruction.lean','def badPoint','private theorem rectangle_one')
-    ans+=block('Obstruction.lean','def quadraticInvariants','theorem quadratic_invariants_vanish_at_bad_point')
-    ans+=block('Obstruction.lean','def cladeQuadraticInvariants','theorem clade_quadratics_vanish')
-    return ans
+
+def without_comments(text):
+    # The checked files use non-nested block comments.
+    return re.sub(r"--[^\n]*", "", re.sub(r"/\-.*?\-/", "", text, flags=re.S))
+
+
+def imports(text):
+    return re.findall(r"^(?:public\s+)?import\s+(\S+)", text, flags=re.M)
+
+
+def statements(text):
+    return {
+        name: " ".join(statement.split())
+        for name, statement in re.findall(
+            r"^theorem\s+(\w+)\s*(.*?)\s*:=\s*by\b", text, flags=re.M | re.S
+        )
+    }
+
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--check',action='store_true');args=ap.parse_args()
-    p=ROOT/'palomar/CladeIdeal/Challenge.lean';s=p.read_text();a=s.index(START)+len(START);b=s.index(END)
-    generated=s[:a]+definitions()+s[b:]
-    if args.check:
-        if generated!=s:raise SystemExit('Challenge definitions differ from source')
-        print('Challenge definitions exactly match source')
-    else:p.write_text(generated)
-if __name__=='__main__':main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true", help="check the definition contract")
+    parser.parse_args()
+    definitions = without_comments((ROOT / "CladeIdeal/Defs.lean").read_text())
+    challenge = without_comments((ROOT / "palomar/CladeIdeal/Challenge.lean").read_text())
+    solution = without_comments((ROOT / "palomar/CladeIdeal/Solution.lean").read_text())
+    assert imports(definitions) and all(name.startswith("Mathlib.") for name in imports(definitions))
+    assert not re.search(r"\b(theorem|lemma|axiom|opaque|sorry|admit)\b", definitions)
+    assert imports(challenge) == ["CladeIdeal.Defs"]
+    assert statements(challenge) == statements(solution)
+    config = json.loads((ROOT / "palomar/CladeIdeal/comparator.json").read_text())
+    expected = {name.removeprefix("CladeIdealChallenge.") for name in config["theorem_names"]}
+    assert set(statements(challenge)) == expected
+    assert len(re.findall(r"\bsorry\b", challenge)) == len(expected)
+    assert not re.search(r"\b(sorry|admit|axiom)\b", solution)
+    print("PASS: shared definition-only contract; independent challenge; identical theorem statements")
+
+
+if __name__ == "__main__":
+    main()

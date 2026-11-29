@@ -10,11 +10,6 @@ namespace CladeIdeal
 open MvPolynomial
 noncomputable section
 
-/-- Polynomial invariants can equivalently be tested on all strictly positive,
-finite transformed edge lengths. Rational points already determine the ideal. -/
-def AdmissibleInvariant (f : P25) : Prop :=
-  ∀ t : Fin 3 → ℚ, (∀ i, 0 < t i ∧ t i < 1) → eval t (cladeParam f) = 0
-
 theorem admissible_invariant_iff (f : P25) :
     AdmissibleInvariant f ↔ f ∈ cladeIdeal := by
   rw [← full_clade_ideal]

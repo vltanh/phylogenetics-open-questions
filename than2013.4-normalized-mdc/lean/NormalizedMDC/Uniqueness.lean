@@ -13,13 +13,6 @@ open scoped Topology
 set_option maxRecDepth 4096
 set_option maxHeartbeats 0
 
-def twoSidedCatScore (X Y a b c : ℝ) (s : Fin 15) : ℝ :=
-  (if balanced (quartet s) then 1 else c) * score X Y a b s
-
-def twoSidedBalScore (X Y a b c : ℝ) (s : Fin 15) : ℝ :=
-  (if balanced (quartet s) then 1 else c) *
-    mscBalanced X Y (fun g => geneWeight a b g * (dc g (quartet s) : ℝ))
-
 theorem collapsed_kernel (X : ℝ) (f : Tree → ℝ) : msc X 1 f = mscBalanced X 1 f := by
   norm_num [msc, mscBalanced]
 

@@ -11,42 +11,6 @@ open NormalizedMDC.Tree
 set_option maxRecDepth 4096
 set_option maxHeartbeats 0
 
-/-- Exact probabilities of the 15 canonical gene topologies for a caterpillar source. -/
-def catProbability (X Y : ℝ) : Fin 15 → ℝ := ![
-  X*Y^3/18,
-  X*Y*(3-2*Y^2)/18,
-  X*Y^3/18,
-  Y*(6-3*X-X*Y^2)/18,
-  X*Y*(3-Y^2)/18,
-  X*Y*(3-Y^2)/18,
-  X*(Y^3-6*Y+6)/18,
-  (X*Y^3+6*X*Y-12*X-12*Y+18)/18,
-  X*(Y^3-6*Y+6)/18,
-  X*Y^3/18,
-  Y*(6-3*X-2*X*Y^2)/18,
-  X*Y^3/18,
-  X*Y^3/18,
-  X*Y*(3-2*Y^2)/18,
-  X*Y^3/18]
-
-/-- Exact probabilities of the 15 canonical gene topologies for a balanced source. -/
-def balProbability (X Y : ℝ) : Fin 15 → ℝ := ![
-  X*(1-Y)/3+X*Y/18,
-  X*Y/18,
-  X*Y/18,
-  (1-X)*(1-Y)+(1-X)*Y/3+X*(1-Y)/3+X*Y/9,
-  X*Y/9,
-  X*Y/9,
-  X*Y/18,
-  (1-X)*Y/3+X*Y/18,
-  X*Y/18,
-  X*Y/18,
-  (1-X)*Y/3+X*Y/18,
-  X*Y/18,
-  X*(1-Y)/3+X*Y/18,
-  X*Y/18,
-  X*Y/18]
-
 /-- A rooted topology event is equality of its proper nontrivial clade sets;
 left/right child order does not enter this event. -/
 def topologyEvent (t : Tree) (g : Fin 15) : ℝ :=
