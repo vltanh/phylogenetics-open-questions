@@ -85,8 +85,9 @@ theorem empirical_recode (e : Equiv.Perm State) {n : ℕ} (data : Fin n → Patt
   have he : liftPattern e.symm (data t) = x ↔ data t = liftPattern e x := by
     change (liftPattern e).symm (data t) = x ↔ data t = liftPattern e x
     exact (Equiv.symm_apply_eq (liftPattern e))
+  change (if liftPattern e.symm (data t) = x then (1:ℝ) else 0) =
+    (if data t = liftPattern e x then (1:ℝ) else 0)
   simp only [he]
-  rfl
 
 /-- The entire rank-distance summary agrees for every finite data set, not just in expectation. -/
 theorem empirical_spectral_collision (e : Equiv.Perm State) {n : ℕ}

@@ -1,4 +1,5 @@
 import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 
@@ -74,8 +75,13 @@ theorem energy_contracts (ρ π : n → ℝ) (hρ : ∀ i, 0 ≤ ρ i)
 
 lemma gram_quadratic (π : n → ℝ) (P : Matrix n n ℝ) (x : n → ℝ) :
     x ⬝ᵥ (gram π P *ᵥ x) = energy π (P *ᵥ x) := by
-  simp only [gram, ← Matrix.mulVec_mulVec, dotProduct_mulVec, vecMul_transpose, ← Matrix.vecMul_vecMul, Matrix.vecMul_diagonal]
-  simp [Matrix.mulVec_diagonal, dotProduct, energy, mul_assoc, mul_left_comm, pow_two]
+  unfold gram
+  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+  rw [dotProduct_mulVec, vecMul_transpose]
+  simp only [dotProduct, Matrix.mulVec_diagonal, energy]
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
 
 lemma gram_hermitian (π : n → ℝ) (P : Matrix n n ℝ) :
     (gram π P).IsHermitian := by

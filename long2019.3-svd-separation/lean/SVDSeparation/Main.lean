@@ -1,5 +1,8 @@
 import SVDSeparation.Defs
 
+set_option maxHeartbeats 2000000
+set_option maxRecDepth 4096
+
 namespace SVDSeparation
 open scoped BigOperators
 
@@ -32,9 +35,11 @@ theorem obstruction_probability {a : ℝ} (ha : 0 ≤ a) (ha1 : a < 1) :
 theorem obstruction_marginals (a : ℝ) (i : State) :
     marginal0 (obstruction a) i = 1/4 ∧ marginal1 (obstruction a) i = 1/4 ∧
     marginal2 (obstruction a) i = 1/4 ∧ marginal3 (obstruction a) i = 1/4 := by
-  fin_cases i <;>
-    norm_num [marginal0, marginal1, marginal2, marginal3, obstruction, weight,
-      sign, Fin.sum_univ_succ] <;> constructor <;> ring
+  refine ⟨?_, ?_, ?_, ?_⟩
+  all_goals
+    fin_cases i <;>
+      norm_num [marginal0, marginal1, marginal2, marginal3, obstruction, weight,
+        sign, Fin.sum_univ_succ] <;> ring
 
 theorem obstruction_contrast (a : ℝ) : contrast (obstruction a) = -a := by
   norm_num [contrast, obstruction, weight, sign, Fintype.sum_prod_type, Fin.sum_univ_succ]
@@ -78,7 +83,7 @@ theorem obstruction_exact_distance {a : ℝ} (ha : 0 ≤ a) :
     IsLeast {d : ℝ | ∃ q : Tensor, nonnegativeContrast q ∧ tv (obstruction a) q = d}
       (a / 2) := by
   constructor
-  · exact ⟨uniform, by unfold nonnegativeContrast; rw [uniform_contrast],
+  · exact ⟨uniform, by simp [nonnegativeContrast, uniform_contrast],
       obstruction_tv_uniform ha⟩
   · rintro d ⟨q,hq,rfl⟩
     exact negative_contrast_distance (obstruction_contrast a) hq

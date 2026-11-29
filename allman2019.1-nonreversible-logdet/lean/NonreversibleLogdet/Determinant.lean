@@ -19,7 +19,8 @@ private theorem det_one_add_eq_prod {C : Matrix n n ℝ} (hC : C.IsHermitian) :
   let U := hC.eigenvectorUnitary
   have hs : C = Unitary.conjStarAlgAut ℝ _ U (diagonal hC.eigenvalues) := by
     simpa only [Function.comp_def, RCLike.ofReal_real_eq_id, id_eq] using hC.spectral_theorem
-  rw [hs, ← map_one (Unitary.conjStarAlgAut ℝ _ U), ← map_add]
+  conv_lhs => rw [hs]
+  rw [← map_one (Unitary.conjStarAlgAut ℝ _ U), ← map_add]
   simp only [Unitary.conjStarAlgAut_apply, det_mul, det_conjTranspose]
   have hu : (U : Matrix n n ℝ).det * star (U : Matrix n n ℝ).det = 1 := by
     rw [← det_conjTranspose, ← det_mul]
@@ -59,12 +60,14 @@ theorem det_lt_of_posDef_sub_posSemidef {A B : Matrix n n ℝ}
   let R : Matrix n n ℝ := D * Uᴴ
   have hDstar : Dᴴ = D := by simp [D]
   have hDsquare : D * D = diagonal hA.isHermitian.eigenvalues := by
-    rw [D, diagonal_mul_diagonal]
+    dsimp only [D]
+    rw [diagonal_mul_diagonal]
     congr 1
     funext i
     exact Real.mul_self_sqrt (hA.eigenvalues_pos i).le
   have hRfac : A = Rᴴ * R := by
-    rw [R, conjTranspose_mul, conjTranspose_conjTranspose, hDstar]
+    dsimp only [R]
+    rw [conjTranspose_mul, conjTranspose_conjTranspose, hDstar]
     rw [mul_assoc, ← mul_assoc D D, hDsquare]
     simpa only [U, Unitary.conjStarAlgAut_apply, Function.comp_def,
       RCLike.ofReal_real_eq_id, id_eq, star_eq_conjTranspose] using hA.isHermitian.spectral_theorem
@@ -92,7 +95,8 @@ theorem det_lt_of_posDef_sub_posSemidef {A B : Matrix n n ℝ}
     dsimp [C, S] at hz
     simp only [mul_zero, zero_mul] at hz
     have hcancel : star (u : Matrix n n ℝ) *
-        (star (↑(u⁻¹) : Matrix n n ℝ) * (B - A) * ↑(u⁻¹)) * ↑u = B - A := by
+        (star (↑(u⁻¹) : Matrix n n ℝ) * (B - A) *
+          (↑(u⁻¹) : Matrix n n ℝ)) * (↑u : Matrix n n ℝ) = B - A := by
       simp [mul_assoc, ← star_mul, ← Units.val_mul]
     rw [hcancel] at hz
     exact hne (sub_eq_zero.mp hz)

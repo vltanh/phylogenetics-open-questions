@@ -19,7 +19,7 @@ stationarity and reversibility are not assumed. -/
 theorem mixture_determinant_order
     (μ : Measure Ω) (hμ : μ Set.univ ≠ 0)
     (ρ π : Ω → n → ℝ) (P K : Ω → Matrix n n ℝ)
-    (hρ : ∀ ω i, 0 < ρ ω i) (hπ : ∀ ω i, 0 < π ω i)
+    (hρ : ∀ ω i, 0 < ρ ω i)
     (hK : ∀ ω, MarkovTransport (ρ ω) (π ω) (K ω))
     (hProw : ∀ ω i, ∑ j, P ω i j = 1)
     (hPinj : ∀ ω, Function.Injective (P ω).mulVec)
@@ -29,6 +29,8 @@ theorem mixture_determinant_order
     (x : n → ℝ) (hx : Nonconstant x)
     (S : Set Ω) (hS : 0 < μ S)
     (hKpos : ∀ ω ∈ S, ∀ i j, 0 < K ω i j) :
+    (expected μ (fun ω => gram (π ω) (P ω)) -
+      expected μ (fun ω => gram (ρ ω) (K ω * P ω))).PosSemidef ∧
     0 < (expected μ (fun ω => gram (ρ ω) (K ω * P ω))).det ∧
     (expected μ (fun ω => gram (ρ ω) (K ω * P ω))).det <
       (expected μ (fun ω => gram (π ω) (P ω))).det := by
@@ -45,7 +47,7 @@ theorem mixture_determinant_order
     expected_ne_of_strict_contrast μ F G hNearInt hFarInt horder x S hS
       (fun ω hω => gram_strict_contrast (ρ ω) (π ω) (hρ ω)
         (K ω) (P ω) (hK ω) (hKpos ω hω) (hProw ω) (hPinj ω) x hx)
-  exact ⟨hG.det_pos, det_lt_of_posDef_sub_posSemidef hG hdiff hne⟩
+  exact ⟨hdiff, hG.det_pos, det_lt_of_posDef_sub_posSemidef hG hdiff hne⟩
 
 /-- Determinant ordering is exactly the log-det distance ordering when the
 normalization and alphabet size agree. -/

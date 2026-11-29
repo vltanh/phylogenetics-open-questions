@@ -6,7 +6,13 @@ open Finset
 @[simp] theorem mem_triple {k : ℕ} (i : Fin k) (x : Taxon k) :
     x ∈ triple i ↔ x.1 = i := by
   rcases x with ⟨a,b⟩
-  simp [triple]
+  simp only [triple, Finset.mem_map]
+  constructor
+  · rintro ⟨j,_,hj⟩
+    exact (congrArg Prod.fst hj).symm
+  · intro h
+    subst a
+    exact ⟨b,Finset.mem_univ _,rfl⟩
 
 @[simp] theorem card_triple {k : ℕ} (i : Fin k) : (triple i).card = 3 := by
   simp [triple]
@@ -21,14 +27,14 @@ theorem triple_disjoint {k : ℕ} {i j : Fin k} (h : i ≠ j) :
   simp [Taxon, Nat.mul_comm]
 
 @[simp] theorem card_quartets (k : ℕ) : (quartets k).card = (3*k).choose 4 := by
-  simp [quartets]
+  simp [quartets,Nat.mul_comm]
 
 @[simp] theorem card_witnesses {k : ℕ} (i : Fin k) :
     (witnesses i).card = 3*k - 3 := by
   unfold witnesses quartets
   rw [Finset.card_filter_powersetCard_subset (triple i) Finset.univ 4
     (Finset.subset_univ _) (by simp)]
-  simp
+  simp [Nat.mul_comm]
 
 /-- No quartet can reveal two different pendant resolutions. -/
 theorem witnesses_disjoint {k : ℕ} {i j : Fin k} (h : i ≠ j) :

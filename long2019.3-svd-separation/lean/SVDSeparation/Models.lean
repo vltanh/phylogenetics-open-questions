@@ -1,5 +1,8 @@
 import SVDSeparation.Recoding
 
+set_option maxHeartbeats 2000000
+set_option maxRecDepth 4096
+
 namespace SVDSeparation
 open scoped BigOperators
 
