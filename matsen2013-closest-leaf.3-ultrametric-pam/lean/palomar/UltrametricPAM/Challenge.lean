@@ -1,6 +1,8 @@
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 
 /-! Independent statements of the accompanying paper. Intentional holes occur only here. -/
+
+noncomputable section
 
 namespace UltrametricPAM
 
@@ -10,16 +12,16 @@ inductive Shape where
   | node : Shape → Shape → Shape
   deriving DecidableEq
 
-def Selection : Shape → Type
+@[reducible] def Selection : Shape → Type
   | .leaf => Bool
   | .node l r => Selection l × Selection r
 
-def Weights : Shape → Type
+@[reducible] def Weights : Shape → Type
   | .leaf => ℝ
   | .node l r => ℝ × Weights l × Weights r
 
 def count : {t : Shape} → Selection t → ℕ
-  | .leaf, s => if s then 1 else 0
+  | .leaf, s => if (s : Bool) then 1 else 0
   | .node _ _, s => count s.1 + count s.2
 
 /-- Number of leaves selected in the first configuration but not the second. -/
@@ -35,7 +37,7 @@ def value : {t : Shape} → Weights t → Selection t → ℝ
       bonus w.1 (count s) + value w.2.1 s.1 + value w.2.2 s.2
 
 def Nonnegative : {t : Shape} → Weights t → Prop
-  | .leaf, w => 0 ≤ w
+  | .leaf, w => (0 : ℝ) ≤ (w : ℝ)
   | .node _ _, w => 0 ≤ w.1 ∧ Nonnegative w.2.1 ∧ Nonnegative w.2.2
 
 /-- One leaf present only in the first configuration moves to the second. -/
@@ -66,11 +68,11 @@ def LocalBound {t : Shape} (w : Weights t) (s : Selection t) (epsilon : ℝ) : P
   ∀ s', count s' = count s → diff s s' = 1 → value w s' ≤ value w s + epsilon
 
 /-- A leaf position, independent of the names of taxa. -/
-def Leaf : Shape → Type
+@[reducible] def Leaf : Shape → Type
   | .leaf => Unit
   | .node l r => Leaf l ⊕ Leaf r
 
-def Heights : Shape → Type
+@[reducible] def Heights : Shape → Type
   | .leaf => Unit
   | .node l r => ℝ × Heights l × Heights r
 
@@ -99,7 +101,7 @@ def leafSum : {t : Shape} → (Leaf t → ℝ) → ℝ
 
 /-- The minimum distance to a selected leaf; `b` is the value for an empty selection. -/
 def nearest : {t : Shape} → Heights t → Selection t → Leaf t → ℝ → ℝ
-  | .leaf, _, s, _, b => if s then 0 else b
+  | .leaf, _, s, _, b => if (s : Bool) then 0 else b
   | .node _ _, h, s, i, b =>
       if count s = 0 then b else
         match i with

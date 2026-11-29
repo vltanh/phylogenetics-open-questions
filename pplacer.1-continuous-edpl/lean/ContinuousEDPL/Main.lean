@@ -1,7 +1,7 @@
 import ContinuousEDPL.Integral
 
 open scoped BigOperators
-open MeasureTheory intervalIntegral
+open intervalIntegral
 namespace ContinuousEDPL
 
 variable {E I : Type*} [Fintype E] [Fintype I]

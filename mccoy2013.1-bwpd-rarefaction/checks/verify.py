@@ -70,6 +70,9 @@ def verify():
                     enumerated = direct(n, m, [(A, Fraction(3,2))], theta)
                     if theta in (0, 1):
                         assert exact == enumerated
+                        if theta == 1:
+                            original = Fraction(3,2) * balance(n,a,1)
+                            assert (exact == original) == (2*min(a,n-a) <= m)
                     else:
                         assert isclose(exact, enumerated, rel_tol=2e-12, abs_tol=1e-12)
                     checks += 1

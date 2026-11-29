@@ -1,7 +1,7 @@
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 open scoped BigOperators
-open MeasureTheory intervalIntegral
+open intervalIntegral
 
 namespace ContinuousEDPL
 

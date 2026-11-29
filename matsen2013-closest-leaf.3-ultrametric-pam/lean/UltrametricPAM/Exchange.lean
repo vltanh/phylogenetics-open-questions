@@ -102,7 +102,7 @@ theorem surplus_transfer {t : Shape} (w : Weights t) (hw : Nonnegative w)
       refine ⟨(a,s.2),(b,o.2),hh,?_⟩
       simp only [value] at *
       linarith
-    · have hright : count o.2 < count s.2 := by simpa only [count] at hlt; omega
+    · have hright : count o.2 < count s.2 := by simp only [count] at hlt; omega
       obtain ⟨a,b,hab,hv⟩ := ir _ hr s.2 o.2 hright
       let hh : Transfer s o (s.1,a) (o.1,b) := Transfer.right s.1 o.1 hab
       have hc' := transfer_counts hh
@@ -172,7 +172,7 @@ theorem local_global_gap {t : Shape} (w : Weights t) (hw : Nonnegative w)
       have hi := ih (diff s o') (by omega) o' (hcounts.2.trans hc) rfl
       have hdcast : (diff s o : ℝ) = (diff s o' : ℝ) + 1 := by
         exact_mod_cast hdiff.2
-      rw [← hn]
+      rw [← hn, hdcast]
       nlinarith
 
 theorem local_is_global {t : Shape} (w : Weights t) (hw : Nonnegative w)

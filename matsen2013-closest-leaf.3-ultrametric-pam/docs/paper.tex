@@ -3,6 +3,7 @@
 \usepackage{amsmath,amssymb,amsthm,booktabs,array}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+\setlength{\emergencystretch}{2em}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -19,7 +20,7 @@
 Selecting a small set of reference leaves by minimizing the weighted distance to a
 closest selected leaf is a natural way to specialize a phylogenetic database.
 The partitioning-around-medoids heuristic can stop at a suboptimal set on general
-phylogenetic trees. We give a self-contained, formally verified stopping certificate
+phylogenetic trees. We give a self-contained stopping certificate and Lean proof source
 for the leaf-supported ultrametric case, with arbitrary nonnegative masses, arbitrary
 tree size, and every feasible reference-set size. If no single replacement improves
 the objective by more than $\epsilon$, then the gap to any competing set $O$ is at
@@ -86,7 +87,7 @@ and $M^\natural$-concavity provides a related characterization \cite{fujishige20
 We give an elementary induction specialized to hit indicators so that the argument
 can be checked directly in Lean. Draganov and coauthors already give fast exact
 center-based clustering algorithms on ultrametrics, including solutions for all
-$k$ \cite{draganov2025}. Our contribution is a verified analysis of the PAM
+$k$ \cite{draganov2025}. Our contribution is a formal analysis of the PAM
 stopping condition, an explicit approximation certificate, and an exact bridge
 between the nearest-leaf objective and the exchange argument. We do not claim a
 new first exact algorithm for ultrametric $k$-median, or a full characterization of
@@ -140,7 +141,7 @@ fallback cost is $BM$. Nonnegativity follows from $B\geq H$, nonnegative subtree
 mass, and the corresponding conditions in both children.
 \end{proof}
 
-The formal development also verifies symmetry, zero self-distance, and the strong
+The formal development also contains proofs of symmetry, zero self-distance, and the strong
 triangle inequality for the dendrogram distance. The nearest-distance routine is
 therefore connected to a genuine distance model; the coverage identity is not
 introduced as an unproved assumption about ADCL.
@@ -263,7 +264,13 @@ Corollary~\ref{cor:error} & \texttt{perturbed\_global\_gap}\\
 \end{tabular}
 \end{center}
 
-The contribution is a complete certificate on this unbounded structural class.
+Kernel compilation is pending in the current draft: the local execution environment
+could not complete even a minimal import of the real-number library. The source
+contains no unproved theorem holes outside the independent Challenge, but this
+source check does not establish successful kernel verification. The accompanying
+README records the current build and comparison status.
+
+The mathematical contribution is a certificate on this unbounded structural class.
 For non-ultrametric reference trees, the coverage coefficients used here need
 not describe the actual nearest-leaf objective. Demand at interior points is also
 outside the current formal model. A full geometric characterization of traps in

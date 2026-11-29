@@ -52,9 +52,33 @@ theorem split_fiber_card {α : Type*} [DecidableEq α] (U A : Finset α)
     rcases mem_product.mp hp with ⟨hp1, hp2⟩
     have h1 := (mem_powersetCard.mp hp1).1
     have h2 := (mem_powersetCard.mp hp2).1
-    apply Prod.ext <;> ext x <;>
-      simp only [mem_inter, mem_union, mem_sdiff] at * <;> aesop
+    apply Prod.ext
+    · ext x
+      simp only [mem_inter, mem_union]
+      constructor
+      · rintro ⟨hx | hx, ha⟩
+        · exact hx
+        · exact False.elim ((mem_sdiff.mp (h2 hx)).2 ha)
+      · intro hx
+        exact ⟨Or.inl hx, h1 hx⟩
+    · ext x
+      simp only [mem_sdiff, mem_union]
+      constructor
+      · rintro ⟨hx | hx, hnot⟩
+        · exact False.elim (hnot (h1 hx))
+        · exact hx
+      · intro hx
+        exact ⟨Or.inr hx, (mem_sdiff.mp (h2 hx)).2⟩
   · intro S hS
-    exact inter_union_sdiff S A
+    ext x
+    simp only [mem_union, mem_inter, mem_sdiff]
+    constructor
+    · rintro (hx | hx)
+      · exact hx.1
+      · exact hx.1
+    · intro hx
+      by_cases ha : x ∈ A
+      · exact Or.inl ⟨hx, ha⟩
+      · exact Or.inr ⟨hx, ha⟩
 
 end Rarefaction

@@ -4,6 +4,7 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Positivity
 
 namespace Rarefaction
 open Finset

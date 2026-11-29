@@ -1,13 +1,15 @@
 import UltrametricPAM.Exchange
 
+noncomputable section
+
 namespace UltrametricPAM
 
 /-- A leaf position, independent of the names of taxa. -/
-def Leaf : Shape → Type
+@[reducible] def Leaf : Shape → Type
   | .leaf => Unit
   | .node l r => Leaf l ⊕ Leaf r
 
-def Heights : Shape → Type
+@[reducible] def Heights : Shape → Type
   | .leaf => Unit
   | .node l r => ℝ × Heights l × Heights r
 
@@ -36,7 +38,7 @@ def leafSum : {t : Shape} → (Leaf t → ℝ) → ℝ
 
 /-- The minimum distance to a selected leaf; `b` is the value for an empty selection. -/
 def nearest : {t : Shape} → Heights t → Selection t → Leaf t → ℝ → ℝ
-  | .leaf, _, s, _, b => if s then 0 else b
+  | .leaf, _, s, _, b => if (s : Bool) then 0 else b
   | .node _ _, h, s, i, b =>
       if count s = 0 then b else
         match i with
@@ -82,13 +84,13 @@ theorem exists_selected {t : Shape} (s : Selection t) (hs : 0 < count s) :
 
 theorem heightBound_nonneg {t : Shape} (h : Heights t) (b : ℝ) (hb : HeightBound h b) :
     0 ≤ b := by
-  induction t with
+  induction t generalizing b with
   | leaf => exact hb
   | node l r il ir => exact (il _ _ hb.2.1).trans hb.1
 
 theorem leafDistance_le_bound {t : Shape} (h : Heights t) (b : ℝ)
     (hb : HeightBound h b) (i j : Leaf t) : leafDistance h i j ≤ b := by
-  induction t with
+  induction t generalizing b with
   | leaf => exact hb
   | node l r il ir =>
     cases i <;> cases j
@@ -107,7 +109,7 @@ theorem leafDistance_self {t : Shape} (h : Heights t) (i : Leaf t) :
 
 theorem leafDistance_nonneg {t : Shape} (h : Heights t) (b : ℝ)
     (hb : HeightBound h b) (i j : Leaf t) : 0 ≤ leafDistance h i j := by
-  induction t with
+  induction t generalizing b with
   | leaf => simp [leafDistance]
   | node l r il ir =>
     cases i <;> cases j
@@ -130,7 +132,7 @@ theorem leafDistance_symm {t : Shape} (h : Heights t) (i j : Leaf t) :
 theorem leafDistance_ultra {t : Shape} (h : Heights t) (b : ℝ)
     (hb : HeightBound h b) (i j k : Leaf t) :
     leafDistance h i k ≤ max (leafDistance h i j) (leafDistance h j k) := by
-  induction t with
+  induction t generalizing b with
   | leaf => simp [leafDistance]
   | node l r il ir =>
     cases i <;> cases j <;> cases k
@@ -151,8 +153,8 @@ theorem nearest_empty {t : Shape} (h : Heights t) (s : Selection t)
 
 theorem nearest_le_bound {t : Shape} (h : Heights t) (b : ℝ) (hb : HeightBound h b)
     (s : Selection t) (i : Leaf t) : nearest h s i b ≤ b := by
-  induction t with
-  | leaf => cases s <;> simp_all [nearest]
+  induction t generalizing b with
+  | leaf => cases s <;> simp_all [nearest, HeightBound]
   | node l r il ir =>
     by_cases hs : count s = 0
     · simp [nearest,hs]
@@ -163,7 +165,7 @@ theorem nearest_le_bound {t : Shape} (h : Heights t) (b : ℝ) (hb : HeightBound
 theorem nearest_le_selected {t : Shape} (h : Heights t) (b : ℝ) (hb : HeightBound h b)
     (s : Selection t) (i j : Leaf t) (hj : selected s j = true) :
     nearest h s i b ≤ leafDistance h i j := by
-  induction t with
+  induction t generalizing b with
   | leaf => cases s <;> simp_all [selected, nearest, leafDistance]
   | node l r il ir =>
     have hne : count s ≠ 0 := Nat.ne_of_gt (selected_count_pos s j hj)
@@ -178,7 +180,7 @@ theorem nearest_le_selected {t : Shape} (h : Heights t) (b : ℝ) (hb : HeightBo
 theorem nearest_attained {t : Shape} (h : Heights t) (b : ℝ) (s : Selection t)
     (hs : 0 < count s) (i : Leaf t) :
     ∃ j, selected s j = true ∧ nearest h s i b = leafDistance h i j := by
-  induction t with
+  induction t generalizing b with
   | leaf => cases s <;> simp_all [count, selected, nearest, leafDistance]
   | node l r il ir =>
     have hne : count s ≠ 0 := Nat.ne_of_gt hs
@@ -233,7 +235,7 @@ theorem adcl_node {l r : Shape} (h : Heights (.node l r)) (m : Leaf (.node l r) 
 
 theorem coverage_nonnegative {t : Shape} (h : Heights t) (b : ℝ) (hb : HeightBound h b)
     (m : Leaf t → ℝ) (hm : ∀ i, 0 ≤ m i) : Nonnegative (coverageWeights h m b) := by
-  induction t with
+  induction t generalizing b with
   | leaf => exact mul_nonneg hb (hm ())
   | node l r il ir =>
     exact ⟨mul_nonneg (sub_nonneg.mpr hb.1) (leafSum_nonneg m hm),
@@ -244,7 +246,7 @@ theorem coverage_nonnegative {t : Shape} (h : Heights t) (b : ℝ) (hb : HeightB
 theorem coverage_identity {t : Shape} (h : Heights t) (m : Leaf t → ℝ)
     (s : Selection t) (b : ℝ) :
     value (coverageWeights h m b) s = b * leafSum m - adcl h m s b := by
-  induction t with
+  induction t generalizing b with
   | leaf => cases s <;> simp [value, coverageWeights, count, bonus, leafSum, adcl, nearest] <;> ring
   | node l r il ir =>
     rw [adcl_node]

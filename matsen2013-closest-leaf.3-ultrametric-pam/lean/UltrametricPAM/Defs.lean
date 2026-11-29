@@ -1,6 +1,8 @@
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 
 /-! Binary hierarchies, selections, and nonnegative laminar hit valuations. -/
+noncomputable section
+
 namespace UltrametricPAM
 
 inductive Shape where
@@ -8,16 +10,16 @@ inductive Shape where
   | node : Shape → Shape → Shape
   deriving DecidableEq
 
-def Selection : Shape → Type
+@[reducible] def Selection : Shape → Type
   | .leaf => Bool
   | .node l r => Selection l × Selection r
 
-def Weights : Shape → Type
+@[reducible] def Weights : Shape → Type
   | .leaf => ℝ
   | .node l r => ℝ × Weights l × Weights r
 
 def count : {t : Shape} → Selection t → ℕ
-  | .leaf, s => if s then 1 else 0
+  | .leaf, s => if (s : Bool) then 1 else 0
   | .node _ _, s => count s.1 + count s.2
 
 /-- Number of leaves selected in the first configuration but not the second. -/
@@ -33,7 +35,7 @@ def value : {t : Shape} → Weights t → Selection t → ℝ
       bonus w.1 (count s) + value w.2.1 s.1 + value w.2.2 s.2
 
 def Nonnegative : {t : Shape} → Weights t → Prop
-  | .leaf, w => 0 ≤ w
+  | .leaf, w => (0 : ℝ) ≤ (w : ℝ)
   | .node _ _, w => 0 ≤ w.1 ∧ Nonnegative w.2.1 ∧ Nonnegative w.2.2
 
 /-- One leaf present only in the first configuration moves to the second. -/
