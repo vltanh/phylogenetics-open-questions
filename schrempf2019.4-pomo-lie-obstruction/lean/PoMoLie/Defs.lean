@@ -1,6 +1,7 @@
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Algebra.Module.Submodule.Defs
 import Mathlib.Data.Real.Basic
+import Mathlib.LinearAlgebra.Span.Basic
 -- BEGIN SHARED DEFINITIONS
 noncomputable section
 open scoped BigOperators
@@ -49,6 +50,35 @@ def PoMoSupport {K m : ℕ} (Q : Mat K m) : Prop :=
 /-- All neutral-drift PoMo matrices, allowing signed rates for their linear span. -/
 def PoMoSpace {K m : ℕ} (r : Fin (m + 1) → ℝ) : Set (Mat K m) :=
   {Q | ∃ d : ℝ, ∃ μ : MutationRates K, Q = generator r d μ}
+
+/-- The column space reachable from fixed-state basis vectors by repeated drift. -/
+def fixedReachable {K m : ℕ} (r : Fin (m + 1) → ℝ) :
+    Submodule ℝ (State K m → ℝ) :=
+  Submodule.span ℝ {v | ∃ a : Fin K, ∃ j : ℕ,
+    v = (drift r ^ j) *ᵥ Pi.single (fixed a) 1}
+
+/-- Matrices whose columns lie in a prescribed subspace. -/
+def imagePart {K m : ℕ} (W : Submodule ℝ (State K m → ℝ)) :
+    Submodule ℝ (Mat K m) where
+  carrier := {A | ∀ j, (fun i => A i j) ∈ W}
+  zero_mem' := by
+    intro j
+    exact W.zero_mem
+  add_mem' := by
+    intro A B hA hB j
+    exact W.add_mem (hA j) (hB j)
+  smul_mem' := by
+    intro c A hA j
+    exact W.smul_mem c (hA j)
+
+/-- A Lie envelope retaining the quotient action of the common drift matrix. -/
+def columnEnvelope {K m : ℕ} (r : Fin (m + 1) → ℝ) : Submodule ℝ (Mat K m) :=
+  Submodule.span ℝ {drift r} ⊔ imagePart (fixedReachable r)
+
+/-- The smallest real Lie subspace containing every boundary-mutation PoMo generator. -/
+def generatedPoMo {K m : ℕ} (r : Fin (m + 1) → ℝ) : Submodule ℝ (Mat K m) :=
+  sInf {L : Submodule ℝ (Mat K m) | BracketClosed L ∧
+    ∀ (d : ℝ) (μ : MutationRates K), generator r d μ ∈ L}
 
 end PoMoLie
 -- END SHARED DEFINITIONS
