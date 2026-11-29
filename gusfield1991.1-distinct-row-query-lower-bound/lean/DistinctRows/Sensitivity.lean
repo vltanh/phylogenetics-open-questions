@@ -22,9 +22,14 @@ theorem flip_distinct_of_new_row {n m : ℕ} (M : Matrix n m) (q : Cell n m)
       rw [hk, hf] at he
       exact False.elim (hnew i he.symm)
     · apply hM
-      funext j
-      have h := congrFun he j
-      simpa [flip, hi, hk] using h
+      calc
+        M i = flip M q i := by
+          funext j
+          exact (flip_row_ne M q.1 i q.2 j hi).symm
+        _ = flip M q k := he
+        _ = M k := by
+          funext j
+          exact flip_row_ne M q.1 k q.2 j hk
 
 theorem candidate_flip_distinct {n m : ℕ} (hn : 4 ≤ n) (hm : n - 1 ≤ m)
     (p : Fin (n - 2) × Fin m) :

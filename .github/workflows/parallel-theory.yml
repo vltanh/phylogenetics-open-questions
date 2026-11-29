@@ -36,17 +36,36 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Restore pinned dependency cache
+        id: dependencies
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ matrix.project }}/lean/.lake/packages
+          key: ${{ runner.os }}-phylo-v4.37.0-rc1-${{ matrix.package }}-v1
       - name: Restore Mathlib artifacts
         working-directory: ${{ matrix.project }}/lean
         run: |
           mapfile -t targets < <(rg --no-filename '^public import Mathlib\.' --glob '*.lean' '${{ matrix.package }}' palomar | cut -d' ' -f3 | sort -u)
           lake exe cache get "${targets[@]}"
+      - name: Save pinned dependency cache
+        if: steps.dependencies.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ matrix.project }}/lean/.lake/packages
+          key: ${{ steps.dependencies.outputs.cache-primary-key }}
       - name: Build proofs and Palomar modules
         working-directory: ${{ matrix.project }}/lean
         run: lake build
       - name: Audit proof axioms
         working-directory: ${{ matrix.project }}/lean
         run: lake env lean scripts/Audit.lean
+      - name: Inspect challenge definition identity
+        if: matrix.package == 'MultistateLikelihood'
+        continue-on-error: true
+        working-directory: ${{ matrix.project }}/lean
+        run: |
+          lake env lean scripts/PrintChallenge.lean
+          lake env lean scripts/PrintSolution.lean
       - name: Install Comparator sandbox
         run: |
           if ! command -v bwrap >/dev/null; then

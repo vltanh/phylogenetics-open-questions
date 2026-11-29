@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Basic.NNReal.Defs
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 public import Mathlib.Data.Fintype.Powerset

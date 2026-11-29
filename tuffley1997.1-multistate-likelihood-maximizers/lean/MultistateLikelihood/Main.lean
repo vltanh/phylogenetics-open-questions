@@ -8,8 +8,9 @@ public import Mathlib.Tactic.NormNum
 noncomputable section
 open Finset SimpleGraph
 namespace MultistateLikelihood
+universe u
 attribute [local instance] Classical.propDecidable
-variable {V : Type*} [Fintype V] [DecidableEq V]
+variable {V : Type u} [Fintype V] [DecidableEq V]
 
 /-- Probability of the character under independent edge cuts and uniform component states. -/
 def likelihood {r : ℕ} (G : SimpleGraph V) (L : Finset V) (χ : V → Fin r)

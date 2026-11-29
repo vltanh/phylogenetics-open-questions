@@ -9,9 +9,10 @@ noncomputable section
 open Finset SimpleGraph
 
 namespace MultistateLikelihoodChallenge
+universe u
 open MultistateLikelihood
 attribute [local instance] Classical.propDecidable
-variable {V : Type*} [Fintype V] [DecidableEq V]
+variable {V : Type u} [Fintype V] [DecidableEq V]
 
 theorem likelihood_le_maximum {r : ℕ} (hr : 2 ≤ r) (G : SimpleGraph V)
     (L : Finset V) (χ : V → Fin r) (q : G.edgeSet → ℝ)

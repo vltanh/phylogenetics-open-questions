@@ -57,20 +57,24 @@ open scoped BigOperators
 
 -- BEGIN SHARED DEFINITIONS
 namespace MultistateLikelihood
+universe u
+section MixtureDefinitions
 variable {E : Type*} [Fintype E] [DecidableEq E]
 
 """
 challenge += "\n\n".join(definition("Mixture", name) for name in DEFS["Mixture"])
-challenge += "\n\nattribute [local instance] Classical.propDecidable\n"
-challenge += "variable {V : Type*} [Fintype V] [DecidableEq V]\n\n"
+challenge += "\n\nend MixtureDefinitions\n"
+challenge += "\nattribute [local instance] Classical.propDecidable\n"
+challenge += "variable {V : Type u} [Fintype V] [DecidableEq V]\n\n"
 challenge += "\n\n".join(definition(file, name) for file in ("Forest", "Main") for name in DEFS[file])
 challenge += "\n\nend MultistateLikelihood\n-- END SHARED DEFINITIONS\n"
 
 common = """
 namespace MultistateLikelihoodChallenge
+universe u
 open MultistateLikelihood
 attribute [local instance] Classical.propDecidable
-variable {V : Type*} [Fintype V] [DecidableEq V]
+variable {V : Type u} [Fintype V] [DecidableEq V]
 
 """
 challenge += common

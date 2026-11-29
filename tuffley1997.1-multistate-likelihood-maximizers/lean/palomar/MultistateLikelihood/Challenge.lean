@@ -32,6 +32,8 @@ open scoped BigOperators
 
 -- BEGIN SHARED DEFINITIONS
 namespace MultistateLikelihood
+universe u
+section MixtureDefinitions
 variable {E : Type*} [Fintype E] [DecidableEq E]
 
 noncomputable def bernoulliWeight (q : E → ℝ) (D : Finset E) : ℝ :=
@@ -46,8 +48,10 @@ noncomputable def forced (q : E → ℝ) : Finset E :=
 noncomputable def possible (q : E → ℝ) : Finset E :=
   Finset.univ.filter (fun e => 0 < q e)
 
+end MixtureDefinitions
+
 attribute [local instance] Classical.propDecidable
-variable {V : Type*} [Fintype V] [DecidableEq V]
+variable {V : Type u} [Fintype V] [DecidableEq V]
 
 def cutGraph (G : SimpleGraph V) (D : Finset G.edgeSet) : SimpleGraph V :=
   G.deleteEdges (Subtype.val '' (D : Set G.edgeSet))
@@ -90,9 +94,10 @@ end MultistateLikelihood
 -- END SHARED DEFINITIONS
 
 namespace MultistateLikelihoodChallenge
+universe u
 open MultistateLikelihood
 attribute [local instance] Classical.propDecidable
-variable {V : Type*} [Fintype V] [DecidableEq V]
+variable {V : Type u} [Fintype V] [DecidableEq V]
 
 theorem likelihood_le_maximum {r : ℕ} (hr : 2 ≤ r) (G : SimpleGraph V)
     (L : Finset V) (χ : V → Fin r) (q : G.edgeSet → ℝ)

@@ -14,7 +14,8 @@ theorem probability_pos_iff (M : A → A → NNReal) (n : ℕ)
     (a : A) (t : Boundary A B n) :
     0 < boundaryProbability M n a t ↔ Supports (fun i j => 0 < M i j) n a t := by
   induction n generalizing a with
-  | zero => simp [boundaryProbability, Supports]
+  | zero =>
+    by_cases h : a = t <;> simp [boundaryProbability, Supports, h]
   | succ n ih =>
     have hm : ∀ x y : NNReal, 0 < x * y ↔ 0 < x ∧ 0 < y := by
       intro x y

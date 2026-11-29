@@ -14,10 +14,11 @@ noncomputable section
 open Finset SimpleGraph
 open scoped BigOperators
 namespace MultistateLikelihood
+universe u
 attribute [local instance] Classical.propDecidable
 set_option linter.unusedSectionVars false
 
-variable {V : Type*} [Fintype V] [DecidableEq V]
+variable {V : Type u} [Fintype V] [DecidableEq V]
 
 /-- Actual graph obtained by deleting the designated edges. -/
 def cutGraph (G : SimpleGraph V) (D : Finset G.edgeSet) : SimpleGraph V :=
