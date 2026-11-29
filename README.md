@@ -14,6 +14,8 @@ Each draft's README links its manuscript, Lean sources and reproduction commands
 
 The [draft list](drafts.tsv) gives each draft's directory and title, the question it was written for, the questions it settles and those it advances, and its review. A draft is Verified when it answers its question in the scope recorded in the last column, and Partial when a case, range, bound or model is established and part of the question remains open. The list also names the Lean modules and representative declarations of each draft.
 
+`ReviewDraft` identifies a source-reviewed Lean draft that has not been compiled or accepted by the kernel or Palomar Comparator. Independent exact computations and matching statement interfaces are recorded separately from proof verification. The [third species-tree research batch](SPECIES_TREE_ROUND3.md) records the selection, results, and remaining work for the MRP, SDM, and clade-summary STAR drafts.
+
 ## License
 
 [Apache License 2.0](LICENSE).
