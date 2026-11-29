@@ -81,12 +81,14 @@ are only `propext`, `Classical.choice`, and `Quot.sound`. The solution contains
 no admitted lemmas or custom axioms. Fifteen intentional theorem holes occur
 only in the Challenge.
 
-The local Comparator attempt was blocked before compilation by
-`bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted`.
-It therefore did not run statement comparison or the Lean/NanoDa rechecks.
-The package is configured for those checks on a supported runner. See
-`VERIFICATION.md` for the exact record; no successful local Comparator or
-NanoDa run is claimed.
+The complete clean sandboxed Comparator check **passed** for all fifteen
+targets, including exact statement comparison, permitted axioms, Lean and
+NanoDa kernels. The [accepted report](docs/comparator-ci-report.json) comes from
+[GitHub Actions run 46284544945](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46284544945/job/141414072609),
+commit `00b0775ec72450ca40ce7c0fa9b7155abdf893e0`.
+See [VERIFICATION.md](VERIFICATION.md) for provenance and the earlier local
+sandbox limitation. The package is ready for submission; it has not been
+submitted to Palomar.
 
 ## Reproduce
 

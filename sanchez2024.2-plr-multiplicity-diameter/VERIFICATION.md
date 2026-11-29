@@ -70,30 +70,29 @@ citations resolve, with no overfull/underfull boxes or LaTeX warnings. Every
 page was rendered and visually checked, including the three formula settings,
 threshold example, and 15-target alignment table.
 
-## Local Comparator: blocked by environment
+## Comparator: accepted, including both kernels
 
-The final configuration was attempted with the documented command:
+The clean sandboxed [GitHub Actions run 46284544945](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46284544945/job/141414072609)
+accepted all fifteen targets at commit `00b0775ec72450ca40ce7c0fa9b7155abdf893e0`.
+The full [machine-readable report](docs/comparator-ci-report.json) records
+`sandboxed: true`, successful statement equality and permitted-axiom checks,
+and success from both the `Lean default` and `nanoda` kernels. Comparator
+built and exported Challenge and Solution from a checkout without restored
+project proofs.
 
-```sh
-cd lean
-lake env lake comparator --config=palomar/PLRDiameter/comparator.json --json
-```
+The earlier local attempt failed before Challenge compilation because the
+host could not create a NETLINK_ROUTE socket. Its exact report is retained
+in `checks/comparator-local.json`; none of its skipped stages were counted
+as verification. The successful CI run used the required bubblewrap sandbox
+without disabling any protection.
 
-Dependency resolution succeeded. The sandbox failed before building Challenge:
+## Metadata: validated
 
-```text
-bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted
-```
-
-The exact machine-readable result is `checks/comparator-local.json`.
-Comparator marked Challenge build as failed and the remaining build,
-export, statement comparison, axiom comparison, Lean-kernel, and NanoDa stages
-as skipped. No sandbox protections were disabled.
-
-**No successful local Comparator or NanoDa result is claimed.** The supplied
-configuration requests all fifteen statements, standard axioms only, and
-NanoDa checking on a supported runner. Native Lean checking and the source
-boundary checks above passed independently of this environmental limitation.
+The final `formalization.yaml` validates against the official v0.4 schema.
+Its `status.axioms` explicitly lists `propext`, `Classical.choice`, and
+`Quot.sound`, as required even for standard Lean axioms. The zero sorry counts
+refer to the completed proof development; the schema explicitly excludes
+intentional Comparator Challenge placeholders.
 
 ## Review limits
 

@@ -21,11 +21,14 @@ submission checks are recorded separately in each question directory. This
 keeps a failed or pending infrastructure check distinct from native Lean
 verification and from review of the biological model.
 
-Five packages have accepted clean sandboxed Comparator reports, including both
-Lean and NanoDa kernels: binary PLR, exact counting, NMC neighborhoods, collision
-expectation, and pooled inversion. The newly added diameter package has complete
-native Lean verification and is queued for the same CI gate. Reports and precise
-commit provenance are retained inside the corresponding directories.
+All six packages have accepted clean sandboxed Comparator reports, including
+statement equality, permitted-axiom checks, Lean and NanoDa kernels. All 62
+submission targets passed. Complete reports and the exact checked commit
+provenance are retained inside the corresponding directories. The final
+formalization metadata validates against the official v0.4 schema and lists
+the three standard Lean axioms explicitly; deliberate Challenge placeholders
+are excluded from the completed proof-development sorry counts, as specified
+by that schema.
 
 ## Routes deliberately not claimed
 
