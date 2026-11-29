@@ -10,11 +10,6 @@ noncomputable section
 namespace PairwiseInformation
 open scoped BigOperators
 
-/-- Directional multinomial log-likelihood score. -/
-def score (p dp : Weights) (x : Counts) : ℝ :=
-  x.a * (dp.a / p.a) + x.b * (dp.b / p.b) + x.c * (dp.c / p.c) +
-    x.d * (dp.d / p.d) + x.e * (dp.e / p.e)
-
 /-- The score used below is the actual derivative of log likelihood. -/
 theorem logLikelihood_hasDerivAt (p : ℝ → Weights) (dp : Weights) (t : ℝ)
     (hp : Positive (p t)) (x : Counts)
@@ -45,15 +40,6 @@ theorem score_fibre (p dp : Weights) (x y : Counts) (h : summary x = summary y) 
       show (y.d : ℝ) = x.a + x.d - y.a by linarith,
       show (y.e : ℝ) = x.e + 2 * y.a - 2 * x.a by linarith]
   ring
-
-/-- An unnormalized covariance contribution. For a fibre of probability W,
-this is W times its conditional covariance. -/
-def rawInformation {α : Type*} (F : Finset α) (w u v : α → ℝ) : ℝ :=
-  (∑ x ∈ F, w x * u x * v x) -
-    (∑ x ∈ F, w x * u x) * (∑ x ∈ F, w x * v x) / (∑ x ∈ F, w x)
-
-def rawVariance {α : Type*} (F : Finset α) (w f : α → ℝ) : ℝ :=
-  (∑ x ∈ F, w x * f x ^ 2) - (∑ x ∈ F, w x * f x) ^ 2 / (∑ x ∈ F, w x)
 
 theorem weighted_affine_sum {α : Type*} (F : Finset α) (w f : α → ℝ) (a b : ℝ) :
     (∑ x ∈ F, w x * (a + f x * b)) =
@@ -127,19 +113,6 @@ theorem fibre_information_factor (F : Finset Counts) (w : Counts → ℝ)
     nlinarith only [h]
   rw [rawInformation_congr F w _ _ _ _ hp hq]
   exact rawInformation_affine F w _ hW a _ c _
-
-def fullInformation (Ω : Finset Counts) (w : Counts → ℝ) (p dp dq : Weights) : ℝ :=
-  ∑ x ∈ Ω, w x * score p dp x * score p dq x
-
-def compressedInformation (Ω : Finset Counts) (w : Counts → ℝ) (p dp dq : Weights) : ℝ :=
-  ∑ s ∈ Ω.image summary,
-    (∑ x ∈ Ω with summary x = s, w x * score p dp x) *
-    (∑ x ∈ Ω with summary x = s, w x * score p dq x) /
-      (∑ x ∈ Ω with summary x = s, w x)
-
-def missingCountVariance (Ω : Finset Counts) (w : Counts → ℝ) : ℝ :=
-  ∑ s ∈ Ω.image summary,
-    rawVariance (Ω.filter (fun x => summary x = s)) w (fun x => (x.a : ℝ))
 
 /-- Exact finite-sample information loss is an outer product with one scalar.
 Take Ω to be all count vectors of sample size n and w to be their multinomial

@@ -10,15 +10,6 @@ copy-or-uniform-resample representation of the symmetric Markov channel. -/
 noncomputable section
 namespace PairwiseInformation
 
-/-- The five equality-pattern probabilities on a three-leaf symmetric star.
-`k` is an alphabet size (the algebra also works for every real `k ≥ 3`). -/
-def symmetricStar (k t : ℝ) : Weights where
-  a := (1 + 3 * (k - 1) * t ^ 2 + (k - 1) * (k - 2) * t ^ 3) / k ^ 2
-  b := (k - 1) * (1 - t) * (1 + t + (k - 2) * t ^ 2) / k ^ 2
-  c := (k - 1) * (1 - t) * (1 + t + (k - 2) * t ^ 2) / k ^ 2
-  d := (k - 1) * (1 - t) * (1 + t + (k - 2) * t ^ 2) / k ^ 2
-  e := (k - 1) * (k - 2) * (1 - t) ^ 2 * (1 + 2 * t) / k ^ 2
-
 theorem symmetricStar_positive {k t : ℝ} (hk : 3 ≤ k) (ht : 0 ≤ t)
     (ht1 : t < 1) : Positive (symmetricStar k t) := by
   have hk0 : 0 < k := by linarith
@@ -126,26 +117,9 @@ theorem symmetricStar_not_sufficient {k : ℝ} (hk : 3 ≤ k) (n : ℕ) (hn : 3 
     ⟨1 / 3, by constructor <;> norm_num⟩
   exact (ne_of_lt (symmetricStar_odds_differ hk)) he
 
-/-- The general three-edge symmetric model; b denotes the first leaf being odd. -/
-def symmetricTripod (k x y z : ℝ) : Weights :=
-  let a := (1 + (k - 1) * (x * y + x * z + y * z) +
-    (k - 1) * (k - 2) * x * y * z) / k ^ 2
-  let b := (1 + (k - 1) * y * z) / k - a
-  let c := (1 + (k - 1) * x * z) / k - a
-  let d := (1 + (k - 1) * x * y) / k - a
-  ⟨a, b, c, d, 1 - a - b - c - d⟩
-
 theorem symmetricTripod_on_diagonal {k : ℝ} (hk : k ≠ 0) (t : ℝ) :
     symmetricTripod k t t t = symmetricStar k t := by
   ext <;> dsimp [symmetricTripod, symmetricStar] <;> field_simp <;> ring
-
-/-- The first-edge derivative of the five tripod probabilities. -/
-def tripodDerivativeFirst (k y z : ℝ) : Weights :=
-  let a := (k - 1) * (y + z + (k - 2) * y * z) / k ^ 2
-  let b := -a
-  let c := (k - 1) * z / k - a
-  let d := (k - 1) * y / k - a
-  ⟨a, b, c, d, -a - b - c - d⟩
 
 theorem tripod_first_affine (k x y z : ℝ) :
     let p := symmetricTripod k 0 y z
@@ -178,10 +152,6 @@ theorem tripod_first_hasDerivAt (k x y z : ℝ) :
   all_goals
     intro u
     exact congrArg _ (tripod_first_affine k u y z)
-
-/-- The scalar coefficient of the missing count in any directional score. -/
-def scoreContrast (p dp : Weights) : ℝ :=
-  dp.a / p.a - dp.b / p.b - dp.c / p.c - dp.d / p.d + 2 * dp.e / p.e
 
 theorem dna_interior_values :
     symmetricTripod 4 (1 / 3) (1 / 3) (1 / 3) =

@@ -54,7 +54,6 @@ def fastCoefficient (m b c : ℝ) : ℝ :=
 def mixtureLikelihood {ι : Type*} [Fintype ι] (M : RateMixture ι) (m t s : ℝ) : ℝ :=
   logLikelihood m (laplace M 1 t) (laplace M m t) s
 
-
 /-- The explicit four-state K80 transition matrix in its two spectral coordinates.
 States 0,1 form one transition pair, and states 2,3 the other. -/
 def kernel (b c : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=

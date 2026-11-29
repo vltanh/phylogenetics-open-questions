@@ -7,16 +7,6 @@ set_option autoImplicit false
 noncomputable section
 namespace FixedK80
 
-/-- The explicit four-state K80 transition matrix in its two spectral coordinates.
-States 0,1 form one transition pair, and states 2,3 the other. -/
-def kernel (b c : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
-  !![(1+b+2*c)/4, (1+b-2*c)/4, (1-b)/4, (1-b)/4;
-     (1+b-2*c)/4, (1+b+2*c)/4, (1-b)/4, (1-b)/4;
-     (1-b)/4, (1-b)/4, (1+b+2*c)/4, (1+b-2*c)/4;
-     (1-b)/4, (1-b)/4, (1+b-2*c)/4, (1+b+2*c)/4]
-
-def transition (m s : ℝ) : Matrix (Fin 4) (Fin 4) ℝ := kernel (slow s) (fast m s)
-
 /-- Instantaneous generator: transition rate `(2*m-1)/4`, each transversion rate `1/4`. -/
 def generator (m : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   !![(-1-2*m)/4, (2*m-1)/4, 1/4, 1/4;

@@ -39,7 +39,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ matrix.directory }}/lean/.lake/packages
-          key: evolution-mathlib-${{ runner.os }}-${{ matrix.namespace }}-${{ hashFiles('**/lean-toolchain', '**/lake-manifest.json') }}
+          key: evolution-mathlib-${{ runner.os }}-${{ matrix.namespace }}-${{ hashFiles(format('{0}/lean/lean-toolchain', matrix.directory), format('{0}/lean/lake-manifest.json', matrix.directory)) }}
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: ${{ matrix.directory }}/lean
@@ -54,7 +54,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ matrix.directory }}/lean/.lake/packages
-          key: evolution-mathlib-${{ runner.os }}-${{ matrix.namespace }}-${{ hashFiles('**/lean-toolchain', '**/lake-manifest.json') }}
+          key: ${{ steps.dependency-cache.outputs.cache-primary-key }}
       - name: Audit submission declarations
         working-directory: ${{ matrix.directory }}/lean
         run: lake --quiet env lean scripts/Audit.lean

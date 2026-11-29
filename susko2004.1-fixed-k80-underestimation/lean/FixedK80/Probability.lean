@@ -8,21 +8,6 @@ open MeasureTheory
 
 namespace FixedK80
 
-/-- An arbitrary nonnegative rate variable of finite mean one on a probability space. -/
-structure ProbabilityRateLaw (Ω : Type*) [MeasurableSpace Ω] (μ : Measure Ω) where
-  rate : Ω → ℝ
-  nonneg : ∀ᵐ ω ∂μ, 0 ≤ rate ω
-  integrable : Integrable rate μ
-  mean_one : (∫ ω, rate ω ∂μ) = 1
-
-def probabilityLaplace {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    (M : ProbabilityRateLaw Ω μ) (a t : ℝ) : ℝ :=
-  ∫ ω, Real.exp (-a*t*M.rate ω) ∂μ
-
-def probabilityLikelihood {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    (M : ProbabilityRateLaw Ω μ) (m t s : ℝ) : ℝ :=
-  logLikelihood m (probabilityLaplace M 1 t) (probabilityLaplace M m t) s
-
 lemma probability_laplace_integrable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] (M : ProbabilityRateLaw Ω μ) {a t : ℝ}
     (ha : 0 ≤ a) (ht : 0 ≤ t) :

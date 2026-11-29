@@ -3,14 +3,6 @@ import PairwiseInformation.Main
 /-! Polynomial sufficiency, allowing zero category probabilities. -/
 namespace PairwiseInformation
 
-noncomputable def threeSingletons (p : Weights) : ℝ := p.b * p.c * p.d
-
-noncomputable def equalAndDifferent (p : Weights) : ℝ := p.a * p.e ^ 2
-
-/-- The homogeneous cubic relation, expressed without division or logarithms. -/
-def CubicCompatible (p q : Weights) : Prop :=
-  threeSingletons p * equalAndDifferent q = threeSingletons q * equalAndDifferent p
-
 def addSingletons (x : Counts) (k : ℕ) : Counts :=
   ⟨x.a, x.b + k, x.c + k, x.d + k, x.e⟩
 

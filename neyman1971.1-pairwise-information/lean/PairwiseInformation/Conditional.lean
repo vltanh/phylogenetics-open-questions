@@ -5,18 +5,8 @@ noncomputable section
 
 namespace PairwiseInformation
 
-/-- Reconstruction from a pairwise summary and the all-equal count.
-The final filter in `fibre` removes candidates with infeasible natural subtractions. -/
-def reconstruct (s : Summary) (a : ℕ) : Counts :=
-  ⟨a, s.n - s.d23 - a, s.n - s.d13 - a, s.n - s.d12 - a,
-    s.d12 + s.d13 + s.d23 + 2 * a - 2 * s.n⟩
-
 theorem reconstruct_summary (x : Counts) : reconstruct (summary x) x.a = x := by
   ext <;> simp only [reconstruct, summary] <;> omega
-
-/-- Exact fibre enumeration using only n+1 candidates. -/
-def fibre (s : Summary) : Finset Counts :=
-  ((Finset.range (s.n + 1)).image (reconstruct s)).filter fun x => summary x = s
 
 theorem mem_fibre (x : Counts) (s : Summary) : x ∈ fibre s ↔ summary x = s := by
   simp only [fibre, Finset.mem_filter, Finset.mem_image, Finset.mem_range]
@@ -29,14 +19,6 @@ theorem mem_fibre (x : Counts) (s : Summary) : x ∈ fibre s ↔ summary x = s :
       omega
     · rw [← h]
       exact reconstruct_summary x
-
-
-def conditional (p : Weights) (s : Summary) (x : Counts) : ℝ :=
-  mass p x / ∑ y ∈ fibre s, mass p y
-
-/-- Unnormalized one-dimensional exponential-family weights within a fibre. -/
-def tiltWeight (p : Weights) (anchor x : Counts) : ℝ :=
-  multinomialCoefficient x * Real.exp (((x.a : ℝ) - anchor.a) * contrast p)
 
 theorem multinomialCoefficient_pos (x : Counts) : 0 < multinomialCoefficient x := by
   unfold multinomialCoefficient

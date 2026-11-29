@@ -77,19 +77,22 @@ def multinomialCoefficient (x : Counts) : ℝ :=
 
 def mass (p : Weights) (x : Counts) : ℝ := multinomialCoefficient x * likelihood p x
 
-
 open scoped BigOperators
 
+/-- Reconstruction from a pairwise summary and the all-equal count.
+The final filter in `fibre` removes candidates with infeasible natural subtractions. -/
 def reconstruct (s : Summary) (a : ℕ) : Counts :=
   ⟨a, s.n - s.d23 - a, s.n - s.d13 - a, s.n - s.d12 - a,
     s.d12 + s.d13 + s.d23 + 2 * a - 2 * s.n⟩
 
+/-- Exact fibre enumeration using only n+1 candidates. -/
 def fibre (s : Summary) : Finset Counts :=
   ((Finset.range (s.n + 1)).image (reconstruct s)).filter fun x => summary x = s
 
 def conditional (p : Weights) (s : Summary) (x : Counts) : ℝ :=
   mass p x / ∑ y ∈ fibre s, mass p y
 
+/-- Unnormalized one-dimensional exponential-family weights within a fibre. -/
 def tiltWeight (p : Weights) (anchor x : Counts) : ℝ :=
   multinomialCoefficient x * Real.exp (((x.a : ℝ) - anchor.a) * contrast p)
 
@@ -97,9 +100,12 @@ noncomputable def threeSingletons (p : Weights) : ℝ := p.b * p.c * p.d
 
 noncomputable def equalAndDifferent (p : Weights) : ℝ := p.a * p.e ^ 2
 
+/-- The homogeneous cubic relation, expressed without division or logarithms. -/
 def CubicCompatible (p q : Weights) : Prop :=
   threeSingletons p * equalAndDifferent q = threeSingletons q * equalAndDifferent p
 
+/-- The five equality-pattern probabilities on a three-leaf symmetric star.
+`k` is an alphabet size (the algebra also works for every real `k ≥ 3`). -/
 def symmetricStar (k t : ℝ) : Weights where
   a := (1 + 3 * (k - 1) * t ^ 2 + (k - 1) * (k - 2) * t ^ 3) / k ^ 2
   b := (k - 1) * (1 - t) * (1 + t + (k - 2) * t ^ 2) / k ^ 2
@@ -107,6 +113,7 @@ def symmetricStar (k t : ℝ) : Weights where
   d := (k - 1) * (1 - t) * (1 + t + (k - 2) * t ^ 2) / k ^ 2
   e := (k - 1) * (k - 2) * (1 - t) ^ 2 * (1 + 2 * t) / k ^ 2
 
+/-- The general three-edge symmetric model; b denotes the first leaf being odd. -/
 def symmetricTripod (k x y z : ℝ) : Weights :=
   let a := (1 + (k - 1) * (x * y + x * z + y * z) +
     (k - 1) * (k - 2) * x * y * z) / k ^ 2
@@ -115,6 +122,7 @@ def symmetricTripod (k x y z : ℝ) : Weights :=
   let d := (1 + (k - 1) * x * y) / k - a
   ⟨a, b, c, d, 1 - a - b - c - d⟩
 
+/-- The first-edge derivative of the five tripod probabilities. -/
 def tripodDerivativeFirst (k y z : ℝ) : Weights :=
   let a := (k - 1) * (y + z + (k - 2) * y * z) / k ^ 2
   let b := -a
@@ -122,13 +130,17 @@ def tripodDerivativeFirst (k y z : ℝ) : Weights :=
   let d := (k - 1) * y / k - a
   ⟨a, b, c, d, -a - b - c - d⟩
 
+/-- The scalar coefficient of the missing count in any directional score. -/
 def scoreContrast (p dp : Weights) : ℝ :=
   dp.a / p.a - dp.b / p.b - dp.c / p.c - dp.d / p.d + 2 * dp.e / p.e
 
+/-- Directional multinomial log-likelihood score. -/
 def score (p dp : Weights) (x : Counts) : ℝ :=
   x.a * (dp.a / p.a) + x.b * (dp.b / p.b) + x.c * (dp.c / p.c) +
     x.d * (dp.d / p.d) + x.e * (dp.e / p.e)
 
+/-- An unnormalized covariance contribution. For a fibre of probability W,
+this is W times its conditional covariance. -/
 def rawInformation {α : Type*} (F : Finset α) (w u v : α → ℝ) : ℝ :=
   (∑ x ∈ F, w x * u x * v x) -
     (∑ x ∈ F, w x * u x) * (∑ x ∈ F, w x * v x) / (∑ x ∈ F, w x)
@@ -148,6 +160,9 @@ def compressedInformation (Ω : Finset Counts) (w : Counts → ℝ) (p dp dq : W
 def missingCountVariance (Ω : Finset Counts) (w : Counts → ℝ) : ℝ :=
   ∑ s ∈ Ω.image summary,
     rawVariance (Ω.filter (fun x => summary x = s)) w (fun x => (x.a : ℝ))
+
+
+open scoped BigOperators
 
 end PairwiseInformation
 
