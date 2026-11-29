@@ -35,8 +35,14 @@ theorem suffixRows_prepend {n L : ℕ} {α : Type} {S : Fin n → List α}
   | true =>
     have hn := hm i hi
     have hcap : (s i).val + 1 ≤ L := (Nat.succ_le_of_lt hn).trans (hL i)
-    simp [suffixRows, prependRows, emitted, advance, hi,
-      Nat.min_eq_left hcap, List.getElem?_eq_getElem hn, List.drop_eq_getElem_cons hn]
+    have hadv : (advance s m i).val = (s i).val + 1 := by
+      simp only [advance, hi, ite_true, Nat.min_eq_left hcap]
+    change (S i).drop (s i).val =
+      (match emitted S s m i with
+       | none => (S i).drop (advance s m i).val
+       | some a => a :: (S i).drop (advance s m i).val)
+    simp only [emitted, hi, ite_true, List.getElem?_eq_getElem hn, hadv]
+    exact List.drop_eq_getElem_cons hn
 
 /-- Every legal lattice path emits an ordinary alignment of the current suffixes. -/
 theorem grid_columns_aligns_suffix {n L : ℕ} {α : Type} {S : Fin n → List α}
@@ -114,9 +120,9 @@ theorem aligns_iff_grid {n L : ℕ} {α : Type} (S : Fin n → List α)
   constructor
   · intro hA
     apply alignment_to_grid_suffix hL hz
-    simpa only [suffixRows, zeroState, Fin.val_zero, List.drop_zero] using hA
+    simpa only [Aligns, suffixRows, zeroState, Fin.val_zero, List.drop_zero] using hA
   · rintro ⟨ms, hg, rfl⟩
-    simpa only [suffixRows, zeroState, Fin.val_zero, List.drop_zero] using
+    simpa only [Aligns, suffixRows, zeroState, Fin.val_zero, List.drop_zero] using
       grid_columns_aligns_suffix hL hz hg
 
 /-- Full reoptimization is consistent on the actual suffix states of the lattice. -/

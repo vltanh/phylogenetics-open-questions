@@ -132,14 +132,14 @@ theorem pair_bound (t : ℝ≥0) (a b : State) (hab : a ≠ b) :
         (K.freq.prob a + K.freq.prob b) ≤
       (K.freq.prob a * K.freq.prob b) * (K.freq.prob a + K.freq.prob b) := by
     nlinarith [hsquare, ha', hb']
-  exact (le_div_iff₀ hsum).2 ((mul_le_mul_right hsum).mp hscaled)
+  exact (le_div_iff₀ hsum).2 ((mul_le_mul_iff_right₀ hsum).mp hscaled)
 
 theorem kernel_offdiag_le (t : ℝ≥0) (a b : State) (hab : a ≠ b) :
     K.kernel t a b ≤ K.freq.prob b / (K.freq.prob a + K.freq.prob b) := by
   have hsum : 0 < K.freq.prob a + K.freq.prob b :=
     add_pos (K.freq.positive a) (K.freq.positive b)
   apply (le_div_iff₀ hsum).2
-  apply (mul_le_mul_left (K.freq.positive a)).mp
+  apply (mul_le_mul_iff_left₀ (K.freq.positive a)).mp
   simpa only [mul_assoc] using (le_div_iff₀ hsum).mp (K.pair_bound t a b hab)
 
 end ReversibleSemigroup
