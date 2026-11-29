@@ -68,6 +68,9 @@ that distinguishes the unfiltered models.
 
 ## Files and verification
 
+- [Verification record](checks/verification-status.md): normal library build,
+  216-declaration axiom audit, and all six Palomar statements accepted by
+  Lean, NanoDa and con-ron in remote CI.
 - [Manuscript source](docs/paper.tex) and [paper](docs/paper.pdf).
 - [Model definitions](lean/FilteredFibres/Defs.lean),
   [pruning identities](lean/FilteredFibres/Pruning.lean),
@@ -89,7 +92,7 @@ lake exe cache get
 LEAN_NUM_THREADS=1 lake build FilteredFibres Palomar
 lake env lean -j1 scripts/Audit.lean
 python3 scripts/sync_challenge_defs.py --check
-lake env lake comparator --config=palomar/FilteredFibres/comparator.json
+bash scripts/verify-comparator.sh
 cd ..
 python3 checks/verify.py
 ```

@@ -1,8 +1,8 @@
 # Verification record
 
 The ColorBuild job passed on revision
-`6014f57c2412f8e2fb312b45068ca4eeefdb6c55`:
-[GitHub Actions run 46269482510, job 141366930062](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46269482510/job/141366930062).
+`84e8d3847ab3860916a61c7c4a77b6634c478ef2`:
+[GitHub Actions run 46270087037, job 141368814448](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270087037/job/141368814448).
 Lean and Mathlib are pinned to `v4.37.0-rc1`.
 
 | Check | Result |

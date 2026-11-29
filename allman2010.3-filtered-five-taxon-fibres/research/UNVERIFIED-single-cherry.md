@@ -15,7 +15,7 @@ K=1+x^2-xu(c+1/c).
 The candidate claim is that the numerical parameters are identifiable in the full
 known-tree interior model when `K≠0`, and have a one-dimensional observational fibre
 when `K=0`. The right-equal-cherry statement should follow by reflection. Together
-with the paper's both-equal classification, this would settle the entire exceptional
+with the paper's both-equal classification, this would settle the entire positive-fidelity exceptional
 union in `allman2010.3`.
 
 ## Six model coordinates

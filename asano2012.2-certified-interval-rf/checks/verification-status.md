@@ -1,7 +1,7 @@
 # Verification status
 
-Snapshot: 2026-11-29, after [remote CI run 2, IntervalRF job](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46269482510/job/141366929823),
-at commit `6014f57c2412f8e2fb312b45068ca4eeefdb6c55`.
+Snapshot: 2026-11-29, after [remote CI run 2, IntervalRF job](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270087037/job/141368814282),
+at commit `84e8d3847ab3860916a61c7c4a77b6634c478ef2`.
 
 - `lake build` passed for all seven Lean library modules (`Defs`, `Geometry`,
   `Distance`, `Collision`, `Prefix`, `Algorithm`, `Retry`) and both Palomar

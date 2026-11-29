@@ -59,7 +59,7 @@ lake build
 lake build Palomar
 lake env lean scripts/Audit.lean
 python3 scripts/sync_challenge_defs.py --check
-lake env lake comparator --config=palomar/ColorBuild/comparator.json
+bash scripts/verify-comparator.sh
 cd ..
 python3 checks/verify.py
 cd docs
