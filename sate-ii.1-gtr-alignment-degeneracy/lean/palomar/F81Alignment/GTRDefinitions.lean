@@ -23,6 +23,9 @@ structure Frequencies where
 
 abbrev RateMatrix := Matrix State State ℝ
 
+abbrev matrixTransition (Q : RateMatrix) (t : ℝ) : RateMatrix :=
+  NormedSpace.exp (t • Q)
+
 structure Generator where
   freq : Frequencies
   rate : RateMatrix
@@ -66,7 +69,7 @@ def witnessAlignment : Alignment := [firstColumn, secondColumn]
 namespace Generator
 
 def transition (G : Generator) (t : ℝ≥0) : RateMatrix :=
-  NormedSpace.exp ((t : ℝ) • G.rate)
+  matrixTransition G.rate (t : ℝ)
 
 /-- Direct observations under the matrix exponential, without semigroup proof fields. -/
 def rawEmission (G : Generator) (t : ℝ≥0) (x : State) : Option State → ℝ
@@ -105,13 +108,13 @@ end K2P
 /-- Raw matrix-exponential emission, taking only numerical rate and time data. -/
 def matrixEmission (Q : RateMatrix) (t : ℝ) (x : State) : Option State → ℝ
   | none => 1
-  | some a => NormedSpace.exp (t • Q) x a
+  | some a => matrixTransition Q t x a
 
 /-- Standard matching-quartet pruning with one internal and four equal pendant times. -/
 def matrixGoodSite (prob : State → ℝ) (Q : RateMatrix) (m p : ℝ) (c : Column) : ℝ :=
   ∑ x, prob x *
     (matrixEmission Q p x (c (canonicalIndex 0)) * matrixEmission Q p x (c (canonicalIndex 1))) *
-    (∑ y, NormedSpace.exp (m • Q) x y *
+    (∑ y, matrixTransition Q m x y *
       (matrixEmission Q p y (c (canonicalIndex 2)) * matrixEmission Q p y (c (canonicalIndex 3))))
 
 def matrixGoodLikelihood (prob : State → ℝ) (Q : RateMatrix) (m p : ℝ)

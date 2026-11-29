@@ -19,6 +19,10 @@ namespace GTRAlignment
 
 abbrev RateMatrix := Matrix State State ℝ
 
+/-- Canonical matrix exponential shared by every copied raw probability definition. -/
+abbrev matrixTransition (Q : RateMatrix) (t : ℝ) : RateMatrix :=
+  NormedSpace.exp (t • Q)
+
 /-- An ordinary stationary reversible continuous-time rate matrix. Zero
 off-diagonal rates are allowed, so this includes the strictly positive GTR model. -/
 structure Generator where
@@ -56,7 +60,7 @@ theorem matrix_exp_scalar (r : ℝ) :
 namespace Generator
 
 def transition (G : Generator) (t : ℝ≥0) : RateMatrix :=
-  NormedSpace.exp ((t : ℝ) • G.rate)
+  matrixTransition G.rate (t : ℝ)
 
 theorem transition_nonneg (G : Generator) (t : ℝ≥0) (a b : State) :
     0 ≤ G.transition t a b := by
@@ -84,7 +88,7 @@ theorem transition_nonneg (G : Generator) (t : ℝ≥0) (a b : State) :
       ((t : ℝ) • (G.rate + c • (1 : RateMatrix))) := by
     show _ * _ = _ * _
     simp only [Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one, smul_smul, mul_comm]
-  unfold transition
+  unfold transition matrixTransition
   rw [heq, Matrix.exp_add_of_commute _ _ hcomm, matrix_exp_scalar,
     Matrix.smul_mul, one_mul]
   exact mul_nonneg (Real.exp_pos _).le (matrix_exp_nonneg _ hscaled a b)
@@ -102,7 +106,7 @@ theorem transition_row_sum (G : Generator) (t : ℝ≥0) (a : State) :
       NormedSpace.exp ((t : ℝ) • G.rate) * J := h.exp_right
   rw [NormedSpace.exp_zero, mul_one] at he
   have ha := congrArg (fun M : RateMatrix => M a 0) he
-  simpa only [Matrix.mul_apply, J, mul_one, transition] using ha.symm
+  simpa only [Matrix.mul_apply, J, mul_one, transition, matrixTransition] using ha.symm
 
 theorem transition_reversible (G : Generator) (t : ℝ≥0) (a b : State) :
     G.freq.prob a * G.transition t a b = G.freq.prob b * G.transition t b a := by
@@ -119,18 +123,18 @@ theorem transition_reversible (G : Generator) (t : ℝ≥0) (a b : State) :
       _ = (t : ℝ) * G.rate j i * G.freq.prob j := by ring
   have he := congrArg (fun M : RateMatrix => M a b) h.exp_right
   simpa only [Matrix.exp_transpose, D, Matrix.diagonal_mul, Matrix.mul_diagonal,
-    Matrix.transpose_apply, transition, mul_comm] using he
+    Matrix.transpose_apply, transition, matrixTransition, mul_comm] using he
 
 theorem transition_zero (G : Generator) (a b : State) :
     G.transition 0 a b = if a = b then 1 else 0 := by
-  simp only [transition, NNReal.coe_zero, zero_smul, NormedSpace.exp_zero, Matrix.one_apply]
+  simp only [transition, matrixTransition, NNReal.coe_zero, zero_smul, NormedSpace.exp_zero, Matrix.one_apply]
 
 theorem transition_add (G : Generator) (s t : ℝ≥0) (a b : State) :
     G.transition (s + t) a b = ∑ x, G.transition s a x * G.transition t x b := by
   have hcomm : Commute ((s : ℝ) • G.rate) ((t : ℝ) • G.rate) := by
     show _ * _ = _ * _
     simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_comm]
-  simp only [transition, NNReal.coe_add, add_smul,
+  simp only [transition, matrixTransition, NNReal.coe_add, add_smul,
     Matrix.exp_add_of_commute _ _ hcomm, Matrix.mul_apply]
 
 /-- Every standard GTR generator supplies the common semigroup used by the

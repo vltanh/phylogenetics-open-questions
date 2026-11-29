@@ -47,13 +47,13 @@ end Generator
 /-- Raw matrix-exponential emission, taking only numerical rate and time data. -/
 def matrixEmission (Q : RateMatrix) (t : ℝ) (x : State) : Option State → ℝ
   | none => 1
-  | some a => NormedSpace.exp (t • Q) x a
+  | some a => matrixTransition Q t x a
 
 /-- Standard matching-quartet pruning with one internal and four equal pendant times. -/
 def matrixGoodSite (prob : State → ℝ) (Q : RateMatrix) (m p : ℝ) (c : Column) : ℝ :=
   ∑ x, prob x *
     (matrixEmission Q p x (c (canonicalIndex 0)) * matrixEmission Q p x (c (canonicalIndex 1))) *
-    (∑ y, NormedSpace.exp (m • Q) x y *
+    (∑ y, matrixTransition Q m x y *
       (matrixEmission Q p y (c (canonicalIndex 2)) * matrixEmission Q p y (c (canonicalIndex 3))))
 
 def matrixGoodLikelihood (prob : State → ℝ) (Q : RateMatrix) (m p : ℝ)
