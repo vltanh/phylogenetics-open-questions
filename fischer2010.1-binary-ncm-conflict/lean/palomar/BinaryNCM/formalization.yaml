@@ -1,0 +1,129 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Seven binary sites separate maximum parsimony from bounded no-common-mechanism likelihood"
+  description: >-
+    A draft affirmative answer to Fischer and Thatte's strict-conflict question for binary
+    characters under a bounded no-common-mechanism model. The formal statements encode actual
+    transition probabilities and all 26 resolved and unresolved five-taxon topologies. An explicit
+    seven-site alignment at u=1/8 has a unique MP tree and an admissible likelihood assignment
+    on another tree that beats every assignment on that MP tree. A uniform theorem gives an
+    explicit repeated-site family for every 0<u<1-1/sqrt(2). Source-audited but not compiled.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["q-bio.PE", "math.ST"]
+  msc2020: ["92D15", "62F10"]
+sources:
+  - title: "Seven binary sites separate maximum parsimony from bounded no-common-mechanism likelihood"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.tex in fischer2010.1-binary-ncm-conflict"
+    relationship: formalizes
+    note: "Theorems 1-5; source-audited draft, not kernel verified."
+    author_endorsement: n/a
+  - title: "Revisiting an equivalence between maximum parsimony and maximum likelihood methods in phylogenetics"
+    authors: ["Mareike Fischer", "Bhalchandra Thatte"]
+    id: "doi:10.1007/s11538-009-9446-2"
+    type: article
+    location: "Bulletin of Mathematical Biology 72 (2010), 208-220; Section 3.1 and Discussion; arXiv:0808.3609v2"
+    relationship: background
+    note: "States the binary strict-conflict question. The proof here starts from the genuine transition probabilities and does not assume their computed likelihood formulas."
+    author_endorsement: not-contacted
+  - title: "Links between maximum likelihood and maximum parsimony under a simple model of site substitution"
+    authors: ["Chris Tuffley", "Mike Steel"]
+    id: "doi:10.1007/BF02459467"
+    type: article
+    location: "Bulletin of Mathematical Biology 59 (1997), 581-607"
+    relationship: background
+    note: "Unrestricted NCM equivalence; not used as an unproved premise of the formal strict-conflict theorem."
+    author_endorsement: not-contacted
+status:
+  scope: >-
+    The main statements are explicit parsimony uniqueness over all 26 encoded topologies,
+    a uniform upper bound for arbitrary independent parameters at every alignment column,
+    an attaining assignment for that upper bound, the competing assignment and likelihood
+    ratio, the uniform existence theorem and seven-site rational specialization.
+    No compilation or kernel/Comparator/NanoDa validation has been performed. There are
+    no custom axioms in the source; actual transitive axiom dependencies await Audit.lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "BinaryNCM.uniform_conflict"
+      file: "BinaryNCM/Main.lean"
+      sorry_count: 0
+      comparator_config: "palomar/BinaryNCM/comparator.json"
+      literature_dependencies: []
+    - declaration: "BinaryNCM.seven_site_conflict"
+      file: "BinaryNCM/Main.lean"
+      sorry_count: 0
+      comparator_config: "palomar/BinaryNCM/comparator.json"
+      literature_dependencies: []
+automation:
+  methods:
+    - method: agent
+      framework: "OpenAI Codex with parallel research agents"
+      tool_setup: >-
+        One agent selected the question, derived the construction, wrote the proof and
+        uncompiled Lean draft, and ran exact rational checks. The parent agent independently
+        enumerated all 26 topologies and reviewed the result. The user explicitly allowed
+        an uncompiled verified draft; this is reported as source-audited, not kernel verified.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+      prompting_notes: "Choose long-standing tractable statistics questions; supply paper, matching Lean draft and Palomar layout."
+  notes: "No compilation, kernel axiom audit, Comparator or NanoDa run is claimed."
+fidelity:
+  divergences: >-
+    All five numbered paper theorems have the corresponding Lean statements listed below.
+    Lean uses an explicit canonical 26-element model of five-taxon phylogenies, including
+    contraction constraints, rather than proving an isomorphism classification for an
+    independent abstract graph type. General compactness existence of an ML optimizer is
+    explanatory background; the formal result proves direct strict dominance over every
+    parameter assignment on the unique MP tree, so it does not rely on that existence theorem.
+    Computational uniqueness of the ML winner is not part of the formal theorem.
+review:
+  status: "agent-reviewed-uncompiled"
+  reviewers: ["OpenAI Codex research agent", "OpenAI Codex parent agent"]
+  notes: >-
+    Static statement matching and source audit passed. Rational enumeration over all 26
+    topologies independently confirms the seven-site witness, including unresolved trees.
+    No human review or kernel proof checking is claimed. Literature novelty review is targeted,
+    not exhaustive. Future compilation may expose elaboration errors that require correction.
+alignment:
+  namespace: "BinaryNCMChallenge"
+  statements:
+    - source: "Theorem 1"
+      lean: "BinaryNCMChallenge.unique_mp"
+      module: "BinaryNCM.Solution"
+      status: "source-audited-uncompiled"
+    - source: "Theorem 2, upper bound"
+      lean: "BinaryNCMChallenge.mp_likelihood_upper"
+      module: "BinaryNCM.Solution"
+      status: "source-audited-uncompiled"
+    - source: "Theorem 2, attainment"
+      lean: "BinaryNCMChallenge.mp_attainment"
+      module: "BinaryNCM.Solution"
+      status: "source-audited-uncompiled"
+    - source: "Theorem 3, witness likelihood"
+      lean: "BinaryNCMChallenge.witness_likelihood"
+      module: "BinaryNCM.Solution"
+      status: "source-audited-uncompiled"
+    - source: "Theorem 3, ratio identity"
+      lean: "BinaryNCMChallenge.ratio_identity"
+      module: "BinaryNCM.Solution"
+      status: "source-audited-uncompiled"
+    - source: "Theorem 4"
+      lean: "BinaryNCMChallenge.uniform_conflict"
+      module: "BinaryNCM.Solution"
+      status: "source-audited-uncompiled"
+    - source: "Theorem 5, strict conflict"
+      lean: "BinaryNCMChallenge.seven_site_conflict"
+      module: "BinaryNCM.Solution"
+      status: "source-audited-uncompiled"
+    - source: "Theorem 5, exact values"
+      lean: "BinaryNCMChallenge.seven_site_values"
+      module: "BinaryNCM.Solution"
+      status: "source-audited-uncompiled"
+acknowledgements: "Lean 4 and Mathlib."
