@@ -14,6 +14,8 @@ Each draft's README links its manuscript, Lean sources and reproduction commands
 
 The [draft list](drafts.tsv) gives each draft's directory and title, the question it was written for, the questions it settles and those it advances, and its review. A draft is Verified when it answers its question in the scope recorded in the last column, and Partial when a case, range, bound or model is established and part of the question remains open. The list also names the Lean modules and representative declarations of each draft.
 
+The review label **Source-audited, uncompiled** records mathematical and proof-source review without a Lean build. Such entries state their claimed coverage separately in the Settles, Advances and scope columns; they do not claim kernel verification. The [statistics research pass](STATISTICS_RESEARCH.md) records the selection, results, checks and remaining work for three such drafts.
+
 ## License
 
 [Apache License 2.0](LICENSE).
