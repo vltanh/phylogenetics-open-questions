@@ -9,6 +9,20 @@ question directories at its root; the historical `random-notes/` prefix is
 absent. Three research agents worked in parallel, with independent review
 and literal-object checks by the coordinating agent.
 
+A final publication check also inspected the concurrently opened PRs
+#44--#51. [PR #51](https://github.com/vltanh/phylogenetics-open-questions/pull/51)
+independently addresses `li2014.3` through pair-seed closure. That overlap
+was discovered after this batch's proofs were complete and is recorded in
+the cluster manuscript and source notes. Its general-family algorithm uses
+`O(m n^3)` operations for minimum search, where `m` counts input hard clades:
+for two trees, `O(n^4)` for search and `O(n^5)` for a complete sequence.
+The component method here improves the two-tree bounds to `O(n^3)` and
+`O(n^4)`, respectively, adds the explicit nonnegative weighted candidate
+characterization, and provides a separate proof through minimal-step
+diamonds. The shared longest-sequence conclusion is not presented as a
+second independent priority claim. Both draft implementations remain
+separately reviewable; this PR does not alter the concurrent branch.
+
 The 1998 question received priority for age and a clear candidate restriction.
 The 2012 question offers a concrete approximation question about a specified
 heuristic. The 2014 question offers a practical exact algorithm in place of
@@ -65,8 +79,9 @@ contraction proof and states its treatment of the final residual pair.
   cluster-partitioning background; it is not treated as a proof of the
   unrestricted sibling-union search claim made here.
 
-Targeted literature checks did not establish an earlier identical result.
-This is not an exhaustive priority certification. The source notes in each
+Targeted published-literature checks did not establish an earlier identical
+algorithmic result. The concurrent draft overlap is described above. This
+is not an exhaustive priority certification. The source notes in each
 directory record the model distinctions and attribution in more detail.
 
 ## Deliverables and review status

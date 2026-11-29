@@ -12,6 +12,16 @@ statements. An additional agent independently reviewed the generic
 termination/diamond proof, the cluster quotient-tree bridge, and the
 FastTree score, obstruction, count, and reflective proofs.
 
+The final repository check also inspected concurrent PRs #44--#51 and
+identified the overlapping cluster result in
+[PR #51](https://github.com/vltanh/phylogenetics-open-questions/pull/51).
+Its manuscript was compared directly. The cluster package records this
+relationship: its component method improves the concurrent two-tree
+minimum-search and complete-sequence bounds from quartic/quintic to
+cubic/quartic, and supplies an independent weighted characterization and
+diamond proof. This comparison is between research drafts, not published
+priority claims.
+
 All three manuscripts were rendered and visually inspected: **16 pages**
 in total. The Palomar interfaces contain **70 targets**. Their Challenge
 and Solution statements match, and the supplied proof libraries and

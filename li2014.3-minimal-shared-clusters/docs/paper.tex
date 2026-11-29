@@ -66,16 +66,22 @@ subtracts one from every nonempty complete sequence and preserves all
 optimality comparisons. A collapsed cluster always counts as one current
 leaf, regardless of its original size.
 
-The result concerns this preprocessing problem. It is not a polynomial
-algorithm for hybridization number, and ``soft cluster'' here does not mean a
-softwired cluster displayed by a reticulate network. Li and Zeh's later account
-discusses the usefulness of cluster partitioning; its presentation of the
-reduction techniques is for binary trees, while noting the extra complications
-of multifurcations~\cite[Sections~3 and~3.4]{liz2017}. The basic partition-join
-operation below is elementary. We claim a self-contained solution and a
-formalization draft for the exact catalogue question, not an exhaustive
-publication-priority determination. The thesis title page dates it August
-2014; the later article's bibliography instead lists 2015.
+The result concerns cluster preprocessing, not hybridization-number
+optimization or softwired network clusters. Li and Zeh's later presentation
+uses common hard clades~\cite[Sections~3 and~3.4]{liz2017}.
+The thesis title page dates it August 2014, although that article's bibliography
+lists 2015. The partition-join operation used below is elementary.
+
+\paragraph{Concurrent work.}
+During this draft's preparation, repository PR~51 independently developed
+pair-seed closure and a hierarchy-exchange proof of longest-sequence
+optimality~\cite{concurrent}. Its arbitrary-family method uses $O(mn^3)$
+operations for a minimum cluster and $O(mn^4)$ for a complete run, with $m$
+input hard clades: $O(n^4)$ and $O(n^5)$ for two trees. Our complementary
+two-tree component search gives $O(n^3)$ and $O(n^4)$, explicitly supports
+nonnegative weights, and supplies an independently derived contraction-diamond
+proof. The overlapping existence and longest-sequence conclusions are
+acknowledged concurrent work; no separate first-resolution claim is made.
 
 \section{Safe components solve the minimum search}
 
@@ -226,7 +232,10 @@ Lemma~\ref{lem:soft} in each projected tree.
 \section{Every minimal strategy has maximum length}
 
 An inclusion-minimal legal choice $A$ contains no proper legal subchoice.
-The following closure facts drive the argument. If $S,T\in F_{\cl}$ then
+The compatibility family $F_{\cl}$ is the adjoint cluster system. Its
+intersection and crossing-difference closure are established saturated-patchwork
+background~\cite[Proposition~4.2 and Lemma~4.3]{dmsw}; we reprove the needed
+facts in Lean. If $S,T\in F_{\cl}$ then
 $S\cap T\in F_{\cl}$. If $S\cap T\ne\varnothing$, their union is also in
 $F_{\cl}$. If $T\setminus S\ne\varnothing$, then $S\setminus T$ is in
 $F_{\cl}$. The latter two assertions follow by considering, for each hard
@@ -363,24 +372,21 @@ Corollary~\ref{cor:ties} & \texttt{weighted\_cardinality\_tie\_is\_minimal} \\
 \end{tabular}
 \end{center}
 
-The proof library and independent Palomar challenge share theorem-free
-definitions, including the nominal tree structure; the challenge imports no
-proof module. The solution imports the proved library and fills the same
-statements. The pinned Lean/Mathlib sources are supplied for later replay.
-The solution and library contain no \texttt{sorry}, \texttt{admit}, or custom
-axiom declarations. Compilation, kernel checking, Comparator, and NanoDa
-have not been run; ``reviewed draft'' describes source review, not machine
-verification. Timing and bit-cost analysis remain paper-level arguments.
+The independent Palomar challenge shares theorem-free definitions with the
+library and imports no proof module; its solution proves identical statements.
+Lean/Mathlib dependencies are pinned for replay. The library and solution have
+no \texttt{sorry}, \texttt{admit}, or custom axioms. Compilation, kernel
+checking, Comparator, and NanoDa have not been run. Source review does not
+mean machine verification; timing and bit-cost analysis remain paper-level.
 
-Two independent checks supplement the proofs. A literal-tree checker tests
-29,328 pairs, comprising every unordered pair through five leaves and 1,000
-seeded six-leaf pairs. It checks 640 distinct common-cluster families,
-3,895 quotient partition states, 4,588 minimal choices, and 2,047 local
-diamonds against unrestricted sequence optima. A second checker exhausts
-66,430 pairs of partial two-child maps through five leaves, with 199,290
-weighted minima including zero weights, and validates the executable solver
-and its literal contractions on 2,362 tree pairs. All checks pass. These
-finite checks cannot establish the infinite theorems or replace Lean replay.
+Independent checks pass on 29,328 literal-tree pairs: all unordered pairs
+through five leaves and 1,000 seeded six-leaf pairs. They cover 640 common
+families, 3,895 quotient states, 4,588 minimal choices, and 2,047 diamonds,
+comparing against unrestricted optima. A separate checker exhausts 66,430
+partial-map pairs through five leaves and 199,290 weighted minima, including
+zeros; it also validates the executable solver and contractions on 2,362 tree
+pairs. These finite checks supplement the general proofs and do not replace
+Lean replay.
 
 \begin{thebibliography}{9}
 \bibitem{li2014}
@@ -396,5 +402,18 @@ Zhijiang Li and Norbert Zeh.
 Computing maximum agreement forests without cluster partitioning is folly.
 In \emph{ESA 2017}, LIPIcs 87, 56:1--56:14.
 \href{https://doi.org/10.4230/LIPIcs.ESA.2017.56}{doi:10.4230/LIPIcs.ESA.2017.56}.
+
+\bibitem{concurrent}
+Formal Phylogenetics research draft.
+\emph{Minimum common soft clusters and longest reduction sequences}.
+Concurrent repository PR~51, 29 November 2026; reviewed at commit
+\texttt{6ccf1dfd2831}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/51}{Draft and source package}.
+
+\bibitem{dmsw}
+Andreas Dress, Vincent Moulton, Mike Steel, and Taoyang Wu.
+\emph{On Patchworks and Hierarchies}.
+2012, Proposition~4.2 and Lemma~4.3, p.~5.
+\href{https://arxiv.org/abs/1202.2460}{arXiv:1202.2460}.
 \end{thebibliography}
 \end{document}

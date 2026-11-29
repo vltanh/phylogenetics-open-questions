@@ -11,6 +11,12 @@
 
 Read the [draft paper](docs/paper.pdf), its [LaTeX source](docs/paper.tex), the [theorem correspondence](docs/theorem-correspondence.md), and the [source/attempt record](docs/sources-and-attempts.md).
 
+## Concurrent work and contribution
+
+[Concurrent PR #51](https://github.com/vltanh/phylogenetics-open-questions/pull/51), prepared during this batch, independently addresses the same question through pair-seed closure and a hierarchy-exchange proof. Its general-family method has stated bounds **O(m n³)** for minimum search and **O(m n⁴)** for a complete sequence, with `m` input hard clades; for two trees these become **O(n⁴)** and **O(n⁵)**. This package provides a complementary **O(n³)/O(n⁴) two-tree search/sequence algorithm**, explicit nonnegative-weight support, and an independently derived component/diamond proof. The overlapping polynomial-solvability and longest-sequence conclusions are acknowledged concurrent work; no separate first-resolution claim is made.
+
+The elementary compatibility closure facts are established adjoint/saturated-patchwork background: Dress, Moulton, Steel and Wu, [*On Patchworks and Hierarchies*](https://arxiv.org/abs/1202.2460), Proposition 4.2 and Lemma 4.3. They are independently reproved in the Lean source.
+
 ## What the result proves
 
 For a fixed parent in each tree, join leaves that belong to the same child fiber under either parent. A component is safe when every leaf lies below both parents. **All shared sibling unions are exactly unions of safe components.** The inclusion-minimal nontrivial local unions are one component of size at least two, or two singleton components. Comparing the large components with the two cheapest singleton components avoids child-subset enumeration.

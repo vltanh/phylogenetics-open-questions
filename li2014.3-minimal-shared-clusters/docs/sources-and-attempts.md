@@ -21,7 +21,26 @@ Zhijiang Li and Norbert Zeh, *Computing Maximum Agreement Forests without Cluste
 
 Its Section 3 presents reduction techniques for binary trees and points out that multifurcating variants are more involved. Section 3.4 describes shared hard-clade partitioning in that presentation. This does not itself supply the arbitrary-degree two-sided sibling-union search and longest soft-polytomy sequence theorem proved here.
 
-Targeted searches checked the thesis, this later primary article, and terms concerning minimum common clusters, shared sibling unions, and longest multifurcating cluster sequences. No directly matching solution was identified. This is not an exhaustive priority search. The connected-component calculation is the familiar join of two partial partitions; no novelty is claimed for that elementary operation by itself. The package contributes a source-faithful algorithm, complete family characterization, quotient bridge, unrestricted longest-sequence proof, implementation, and matching formal proof draft.
+The initial targeted search checked the thesis, this later primary article, and terms concerning minimum common clusters, shared sibling unions, and longest multifurcating cluster sequences. The final publication check then identified the concurrent draft described below. Publication priority remains unconfirmed. The connected-component calculation is the familiar join of two partial partitions; no novelty is claimed for that elementary operation by itself.
+
+### Concurrent PR #51
+
+[PR #51](https://github.com/vltanh/phylogenetics-open-questions/pull/51), *Minimum common soft clusters and longest reduction sequences*, was prepared during the same batch. Its [README](https://github.com/vltanh/phylogenetics-open-questions/blob/6ccf1dfd28318664fcd6f459f06d08d6b57a89c2/li2014.3-soft-cluster-reduction/README.md) and [paper](https://github.com/vltanh/phylogenetics-open-questions/blob/6ccf1dfd28318664fcd6f459f06d08d6b57a89c2/li2014.3-soft-cluster-reduction/docs/paper.tex) were reviewed at head `6ccf1dfd28318664fcd6f459f06d08d6b57a89c2` on 2026-11-29. That draft uses pair-seed closure for arbitrary finite hard-clade families, then a hierarchy-exchange argument and literal quotient transport to prove longest-sequence optimality.
+
+| Stated arithmetic/indexed-operation bound | Concurrent pair-closure draft | This component-search draft |
+|---|---:|---:|
+| Minimum search, arbitrary family of `m` hard clades | O(m n³) | No matching arbitrary-family runtime claim |
+| Complete sequence, arbitrary family | O(m n⁴) | Structural optimality proved; no matching runtime claim |
+| Minimum search, two rooted trees | O(n⁴) | O(n³) |
+| Complete sequence, two rooted trees | O(n⁵) | O(n⁴) |
+
+This package is a complementary treatment: faster stated two-tree bounds, explicit nonnegative integer weighted candidates, a complete fixed-parent component representation, and an independently derived contraction-diamond/refinement proof. The polynomial-solvability and longest-sequence conclusions overlap the concurrent draft; they are not presented as a separate first-resolution discovery. Both packages are source-reviewed, uncompiled drafts. This note does not assert new lower bounds or optimality of either running-time bound.
+
+### Established adjoint/patchwork background
+
+Andreas Dress, Vincent Moulton, Mike Steel and Taoyang Wu, *On Patchworks and Hierarchies*, 2012. [Primary arXiv record](https://arxiv.org/abs/1202.2460); [primary PDF](https://arxiv.org/pdf/1202.2460).
+
+Section 2 defines the adjoint of a cluster family through compatibility. Proposition 4.2 and Lemma 4.3, printed p. 5, prove that the adjoint is a saturated patchwork, including the intersection, union, and difference closure for crossing clusters. These are established background for the closure facts used in our diamond argument; our Lean source independently reproves them. No new general closure theory is claimed. This primary source was inspected after the concurrent draft brought the specific attribution to attention.
 
 ## Scope decisions
 
