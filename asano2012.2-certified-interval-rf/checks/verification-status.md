@@ -21,9 +21,10 @@ Snapshot: 2026-11-29, before remote CI.
   comparisons against an independent explicit oracle (at most two trials in
   those random comparisons).
 - The six-page PDF was compiled twice and every page was visually checked.
-- Ruby was unavailable for the official metadata validator. The standard
+- Metadata passed schema validation by the coordinating agent. Ruby was
+  unavailable for the standalone Ruby validator in this worker. The standard
   Comparator sandbox is unavailable on the local host; remote CI must perform
-  these release checks. No sandbox bypass or registry submission was attempted.
+  that release check. No sandbox bypass or registry submission was attempted.
 
 Update this file with the final CI evidence before describing the whole package
 as verified or submission-ready.

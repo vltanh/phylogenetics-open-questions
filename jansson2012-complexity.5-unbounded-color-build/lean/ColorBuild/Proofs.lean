@@ -354,7 +354,7 @@ lemma lower_canonical_minimum (hp : 2 ≤ p) (i : Fin k) :
     MinimumColoring (Instance k p) (ownerSet i) lowerColor := by
   refine ⟨lower_canonical_valid i, ?_⟩
   intro c hc
-  have hle : ((ownerSet i).image lowerColor).card ≤ p := by
+  have hle : ((ownerSet (p := p) i).image lowerColor).card ≤ p := by
     calc
       _ ≤ (range p).card := by
         apply card_le_card
@@ -432,10 +432,12 @@ theorem execution_exists (hk : 2 ≤ k) (hp : 2 ≤ p) :
       BuildCost (Instance k p) (univ.filter fun x => x.1.val = q) (p + 1) := by
     intro q hq
     obtain ⟨x, _, rfl⟩ := mem_image.mp hq
-    have he := root_fiber hk hc x.1
-    simp only [a] at he
-    rw [he]
-    exact owner_execution hp x.1
+    have hset : (univ.filter fun y : Taxon k p => y.1.val = x.1.val) =
+        ownerSet x.1 := by
+      ext y
+      simp only [mem_filter, mem_univ, true_and, mem_ownerSet]
+      exact ⟨fun he => Fin.ext he, fun he => congrArg Fin.val he⟩
+    exact hset.symm ▸ owner_execution hp x.1
   have h := BuildCost.branch (R := Instance k p) univ (fun x => x.1.val) (fun _ => p + 1)
     (univ_hasTriplet hk) hc hb
   simpa [root_palette_card hk hc] using h
@@ -501,7 +503,7 @@ lemma mem_competitor (C : Finset (Taxon k p)) : C ∈ competitor k p ↔
       (∃ i : Fin k, C = anchorSet i) ∨ (∃ j : Fin p, C = columnSet j) := by
   simp only [competitor, mem_union, mem_insert, mem_singleton, mem_image, mem_univ, true_and]
   constructor
-  · rintro ((h | h) | ⟨i, h⟩) | ⟨j, h⟩
+  · rintro (((h | h) | ⟨i, h⟩) | ⟨j, h⟩)
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr (Or.inl ⟨i, h.symm⟩))

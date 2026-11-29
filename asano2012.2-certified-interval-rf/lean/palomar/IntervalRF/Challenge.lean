@@ -261,6 +261,7 @@ theorem at_most_half_bad (S : Finset (Finset α))
     2 * (badSeeds (G := G) S).card ≤ Fintype.card (α → G) := by
   sorry
 
+omit [Fintype G] in
 theorem certified_retry_tail [Fintype G] (rows : List (EncodedCluster α)) (t : ℕ)
     (hq : 2 * ((trialSupport rows).card * (trialSupport rows).card) ≤ Fintype.card G) :
     2 ^ t * (rejectedSeeds (G := G) rows).card ^ t ≤ (Fintype.card (α → G)) ^ t := by

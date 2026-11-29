@@ -12,7 +12,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-A phylogenetic network may have a short interval representation of every cluster even when the leaf order making that representation short differs from the order used by another network. This prevents direct comparison of the interval lists. We give an exact comparison algorithm that uses shared additive leaf fingerprints to propose matches and orthogonal range counts to certify them. Every accepted answer is the multiset Robinson--Foulds distance. For $M$ cluster occurrences, at most $s$ intervals per cluster and a finite additive group of size at least $2M^2$, each trial uses at most $Ms^2$ rectangle queries and succeeds with probability at least one half. The algorithm works for every finite leaf set and every pair of interval representations; no molecular-clock, tree-child or binary assumption is used. Its representation-level correctness, collision bound, retry tail and rectangle-query bound are proved in Lean. Combining these results with standard range counting gives an expected near-linear algorithm for fixed network level. The graph-to-interval construction and the machine-level cost of range counting remain explicitly external to the formalization.
+A phylogenetic network may have a short interval representation of every cluster even when the leaf order making that representation short differs from the order used by another network. This prevents direct comparison of the interval lists. We give an exact comparison algorithm that uses shared additive leaf fingerprints to propose matches and orthogonal range counts to certify them. Every accepted integer is twice the true multiset Robinson--Foulds distance. For $M$ cluster occurrences, at most $s$ intervals per cluster and a finite additive group of size at least $2M^2$, each trial uses at most $Ms^2$ rectangle queries and succeeds with probability at least one half. The algorithm works for every finite leaf set and every pair of interval representations; no molecular-clock, tree-child or binary assumption is used. Its representation-level correctness, collision bound, retry tail and rectangle-query bound are proved in Lean. Combining these results with standard range counting gives an expected near-linear algorithm for fixed network level. The graph-to-interval construction and the machine-level cost of range counting remain explicitly external to the formalization.
 \end{abstract}
 
 \section{Problem, motivation and prior work}
@@ -93,7 +93,7 @@ Thus the fingerprints computed in different leaf orders agree whenever the decod
 When $a\le b$, the interval leaf set is the difference between the prefix sets at $b+1$ and $a$, and the latter is a subset of the former. Subtract the two finite sums. When $a>b$ the interval is empty. Finally, add over the pairwise disjoint interval leaf sets.
 \end{proof}
 
-There is no prime-modulus requirement. One may take the cyclic additive group $\mathbb Z/2^b\mathbb Z$, or a vector space of $b$ bits with XOR as addition. The reference code uses addition modulo a power of two. With word length $\Omega(\log(n+M))$, a group of size between $2M^2$ and $4M^2$ requires a constant number of words. Two prefix arrays are computed in $O(n)$ group operations, followed by $O(Ms)$ operations to fingerprint the rows.
+There is no prime-modulus requirement. One may take the cyclic additive group $\mathbb Z/2^b\mathbb Z$, or a vector space of $b$ bits with XOR as addition. The reference code uses addition modulo a power of two. For $M\geq1$, with word length $\Omega(\log(n+M+1))$, a group of size between $2M^2$ and $4M^2$ requires a constant number of words. Empty input has distance zero and can be returned immediately; the reference code instead uses the harmless group of size two. Two prefix arrays are computed in $O(n)$ group operations, followed by $O(Ms)$ operations to fingerprint the rows.
 
 \section{The certified trial and multiset semantics}
 Concatenate the rows of the two networks into a list $L$ of length $M$. For each group element $g$ that occurs as a key, choose the first row of $L$ having key $g$ as the bucket representative. For every row, apply Theorem~\ref{thm:overlap} to that row and its representative. Reject the seed if any certificate fails. If every certificate succeeds, replace each cluster occurrence by its key, preserving its side and its multiplicity, and compute the multiset symmetric difference of the keys.
@@ -170,13 +170,13 @@ The standard-library Python code in \texttt{checks/interval\_rf.py} implements n
 The independent checks exhaust permutation rectangle instances for up to five leaves, force collisions using every small-modulus seed on a four-leaf example with repeated clusters, and compare randomized multiset inputs against an uncompressed exact oracle. They also test an equal-size false match, empty clusters, empty leaf sets and an odd twice-distance. These are correctness checks, not a performance benchmark or a proof of an asymptotic speed advantage.
 
 \begin{center}\small
-\begin{tabular}{p{0.18\linewidth}p{0.73\linewidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.73\linewidth}}
 \toprule
 Paper result & Lean declarations\\\midrule
 Theorem~\ref{thm:overlap} & \texttt{overlap\_eq\_inter\_card}, \texttt{equality\_certificate\_iff}, \texttt{rectangle\_query\_count}, \texttt{rectangle\_query\_bound}\\[3pt]
 Theorem~\ref{thm:prefix} & \texttt{intervalFingerprint\_eq}, \texttt{prefix\_fingerprint\_eq}\\[3pt]
 Theorem~\ref{thm:trial} & \texttt{checker\_accepts\_iff}, \texttt{certifiedTrial\_sound}; multiset bridge \texttt{card\_sub\_map}, \texttt{rfTwice\_map\_of\_injOn}\\[3pt]
-Theorem~\ref{thm:collision} & \texttt{collision\_seed\_bound}, \texttt{bad\_seed\_bound}, \texttt{at\_most\_half\_bad}, \texttt{retry\_tail\_bound}\\[3pt]
+Theorem~\ref{thm:collision} & \texttt{collision\_seed\_bound}, \texttt{bad\_seed\_bound}, \texttt{at\_most\_half\_bad}, \texttt{retry\_tail\_bound}; checker bridge \texttt{checker\_eq\_true\_iff\_not\_bad}, \texttt{rejectedSeeds\_eq\_badSeeds}, \texttt{certified\_retry\_tail}\\[3pt]
 Theorem~\ref{thm:cost} & \texttt{trialQueries\_bound}\\\bottomrule
 \end{tabular}
 \end{center}

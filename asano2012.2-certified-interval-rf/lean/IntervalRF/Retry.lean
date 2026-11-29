@@ -20,7 +20,7 @@ theorem checker_eq_true_iff_not_bad [Fintype G]
     certificateChecker rows w = true ↔ w ∉ badSeeds (G := G) (trialSupport rows) := by
   rw [checker_accepts_iff, not_mem_badSeeds_iff]
   simp only [Set.InjOn, trialSupport, Finset.mem_coe, List.mem_toFinset,
-    Set.mem_setOf_eq]
+    Set.mem_ofPred_eq]
 
 /-- The seeds rejected by the actual executable checker. -/
 def rejectedSeeds [Fintype G] (rows : List (EncodedCluster α)) : Finset (α → G) :=
@@ -30,7 +30,8 @@ theorem rejectedSeeds_eq_badSeeds [Fintype G] (rows : List (EncodedCluster α)) 
     rejectedSeeds (G := G) rows = badSeeds (G := G) (trialSupport rows) := by
   ext w
   simp only [rejectedSeeds, Finset.mem_filter, Finset.mem_univ, true_and]
-  rw [Bool.eq_false_iff, checker_eq_true_iff_not_bad, not_not]
+  rw [Bool.eq_false_iff]
+  simpa only [not_not] using not_congr (checker_eq_true_iff_not_bad rows w)
 
 /-- The retry-tail count applies to rejection by the implemented checker itself. -/
 theorem certified_retry_tail [Fintype G] (rows : List (EncodedCluster α)) (t : ℕ)

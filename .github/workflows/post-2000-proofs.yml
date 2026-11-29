@@ -66,6 +66,10 @@ jobs:
           PY
       - name: Build the library and Palomar statement modules
         run: lake build
+      - name: Diagnose downstream fibre proofs after a failed build
+        if: ${{ failure() && matrix.namespace == 'FilteredFibres' }}
+        working-directory: ${{ matrix.directory }}
+        run: python3 checks/diagnose_lean.py
       - name: Audit theorem axioms
         run: lake env lean -j1 scripts/Audit.lean
       - name: Verify copied definitions

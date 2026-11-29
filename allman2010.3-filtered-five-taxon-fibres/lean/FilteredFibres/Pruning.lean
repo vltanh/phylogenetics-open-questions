@@ -23,7 +23,8 @@ theorem transition_complement (q : ℝ) (s t : Bool) :
 theorem probability_complement (p : Params) (z : Pattern) :
     probability p (complement z) = probability p z := by
   simp only [probability, complement, Fintype.sum_bool, transition_complement]
-  simp only [transition, Bool.false_eq_true, Bool.true_eq_false, ↓reduceIte]
+  simp only [transition, Bool.not, Bool.false_eq_true,
+    Bool.true_eq_false, ↓reduceIte]
   ring
 
 theorem probability_pos {p : Params} (hp : Interior p) (z : Pattern) :
@@ -100,12 +101,12 @@ theorem probability_proportional {p q : Params} {k : ℝ}
     intro z _
     by_cases hz : informative z = true
     · simp only [hz, ↓reduceIte, heq z hz]
-    · simp only [hz, ↓reduceIte, mul_zero]
+    · simp [hz]
   funext z
   unfold filtered
   by_cases hz : informative z = true
   · simp only [hz, ↓reduceIte, heq z hz, hm]
     exact mul_div_mul_left _ _ hk
-  · simp only [hz, ↓reduceIte]
+  · simp [hz]
 
 end FilteredFibres

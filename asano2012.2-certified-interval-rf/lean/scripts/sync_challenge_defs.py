@@ -94,8 +94,11 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
     for file, name, args in selected:
         text = (SRC / file).read_text()
         statement = theorem_statement(text, name)
-        challenge += statement + ' := by\n  sorry\n\n'
-        solution += statement + ' := by\n  exact IntervalRF.' + name + ' ' + args + '\n\n'
+        # Retry declares this instance explicitly; omit the enclosing section's
+        # instance so its exported statement has the same binders as the library.
+        prefix = 'omit [Fintype G] in\n' if name == 'certified_retry_tail' else ''
+        challenge += prefix + statement + ' := by\n  sorry\n\n'
+        solution += prefix + statement + ' := by\n  exact IntervalRF.' + name + ' ' + args + '\n\n'
     challenge += 'end IntervalRFChallenge\n'
     solution += 'end IntervalRFChallenge\n'
     return {'Challenge.lean': challenge, 'Solution.lean': solution}, [x[1] for x in selected]
