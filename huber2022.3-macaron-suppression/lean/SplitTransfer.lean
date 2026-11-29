@@ -133,7 +133,8 @@ structure LocalChart (X : Type*) [DecidableEq X] (fam : Finset (Finset X))
   triangle : ∀ x y z, d y z ≤ d x y + d x z
   symmetric : ∀ x y, d x y = d y x
   nonnegative : ∀ x y, 0 ≤ d x y
-  isolated : ∀ P : Finset (Fin arity), BridgeTest (leafMatrix d) P →
+  isolated : ∀ P : Finset (Fin arity), P.Nonempty → (∃ i, i ∉ P) →
+    BridgeTest (leafMatrix d) P →
     (∃ j, ∀ i, i∈P ↔ i=j) ∨ (∃ j, ∀ i, i∉P ↔ i=j)
 
 /-- Completeness of the split test after arbitrary positive bridge elongations.
@@ -174,7 +175,11 @@ theorem decorated_split_iff [Fintype X] (D : Matrix X) (family : Finset (Finset 
   have parentOut : g.parent ∉ P := by
     intro h; have vals := (uniform _ _ (g.is_rep g.parent)).mpr h
     exact (g.parent_side _).mp (g.is_rep g.parent) (ac vals)
-  rcases g.isolated P localTest with ⟨j,alone⟩|⟨j,alone⟩
+  have inside : P.Nonempty := by
+    obtain ⟨x,hx⟩ := nonempty
+    obtain ⟨i,hi⟩ := g.cover x
+    exact ⟨i,(uniform i x hi).mp hx⟩
+  rcases g.isolated P inside ⟨g.parent,parentOut⟩ localTest with ⟨j,alone⟩|⟨j,alone⟩
   · have jp : j∈P := (alone j).mpr rfl
     have notParent : j≠g.parent := fun h => parentOut (h ▸ jp)
     have eq : A = g.block j := by

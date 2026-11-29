@@ -32,14 +32,25 @@ pdflatex -halt-on-error paper.tex
 pdflatex -halt-on-error paper.tex
 ```
 
-## What Lean checks
+## The compared theorems
 
-| File | Checked conclusion |
-| --- | --- |
-| SplitTransfer.lean | Passing split tests cannot cross. A candidate at one node gives a passing split on the isolated node, including all repeated-index cases. On the contracted incidence charts, the accepted shores are exactly the true clades. |
-| PortNeighbors.lean | For every admissible three-strand length tuple and every marked theta port, there are two other distinct nearby ports. The strand relations realize simple paths of length at most two. |
-| LimbDecoder.lean | Exact shift of the minimum three-point contrast, bounds on the local contribution, and the two decoding formulas for literal branch distance data. |
-| Suppression.lean | Shortest and longest paths over a string of genuine diamonds between arbitrary graphs, recovery of the suppressed distance data, a bijection of realization sets on the recovered skeleton, and transfer of the alt-path characterization. |
-| Spacing.lean | General integer spacing criterion and an explicit four-leaf counterexample with bridge lengths one and three in the alternative spacing-two model. |
+The [standalone Lean project](lean/lakefile.toml) depends on Mathlib alone. Its [Challenge](lean/palomar/MacaronSuppression/Challenge.lean) states three results for finite incidence charts. The [Solution](lean/palomar/MacaronSuppression/Solution.lean) proves them. The two relevant published inputs are Huber et al.'s Theorem 2 for the isolated reduced split test and Corollary 3 / Theorem 4 for reduced alt-path uniqueness. The manuscript supplies the identification of literal binary level-two graph isomorphism classes with these charts.
 
-The published inputs are the split theorem on each isolated reduced blob and the reduced alt-path characterization. The manuscript proves how a literal finite binary graph supplies its incidence charts and how the charts assemble into labelled isomorphism classes. Lean checks the combinatorial and metric deductions with those interfaces explicit. [Axiom audit](Audit.lean) · [Reconstruction code](normalize.py) · [Independent verifier](verify.py)
+| Lean theorem | Conclusion |
+|---|---|
+| `normalize_from_distances` | The observed quartet tests recover the entire split family. The observed endpoint minima recover every nonnegative edge count. Subtracting their contributions recovers the reduced matrix entry by entry. |
+| `suppression_bijection` | Projection to the core is a bijection between the expanded and reduced distance fibres. Its inverse retains the full count vector. Competing cores may start with different split families. |
+| `reduced_obstruction_transfer` | An explicit reduced characterization of uniqueness by absence of an obstruction transfers to all decorated cores. The graph application takes the obstruction to be an alt-path structure. |
+
+The isolated split test requires both shores to be nonempty. The formal proof constructs these witnesses before invoking the criterion. As a nontrivial existence check, `Tripod.starRecovers` constructs a three-way junction with an arbitrary number of macarons on each arm and proves exact recovery of its three shores and counts.
+
+The outer project also proves crossing distances on literal diamond chains, unaffected exterior paths, nearby ports of admissible theta graphs and a counterexample for a different spacing convention. [Detailed formal correspondence](docs/REPORT.md) · [Credits](docs/CREDITS.md) · [Metadata](lean/palomar/MacaronSuppression/formalization.yaml) · [Axiom audit](Audit.lean)
+
+From this directory, the following commands build the selected project and compare the three isolated Challenge statements to their independent proofs in Lean's kernel and NanoDa. The Apache-2.0 licence is included in that project. The local result is separate from the registry's hosted preflight and registration.
+
+```sh
+python scripts/check_challenge.py
+cd lean
+lake build
+lake env lake comparator --config=palomar/MacaronSuppression/comparator.json
+```
