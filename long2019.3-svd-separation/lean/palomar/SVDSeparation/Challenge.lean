@@ -5,6 +5,9 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Convert
+import Mathlib.Tactic.Ext
+import Mathlib.Tactic.SimpRw
 
 noncomputable section
 

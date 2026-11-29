@@ -1,1 +1,1 @@
-import QuartetSampling.Main
+import QuartetSampling.Budget

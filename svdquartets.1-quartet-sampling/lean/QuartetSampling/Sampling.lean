@@ -4,7 +4,7 @@ namespace QuartetSampling
 open Finset
 
 /-- The probability of a particular ordered sample of `m` independent uniform queries. -/
-def sampleWeight {Q : Type*} [Fintype Q] (m : ℕ) (_s : Fin m → Q) : ℝ :=
+noncomputable def sampleWeight {Q : Type*} [Fintype Q] (m : ℕ) (_s : Fin m → Q) : ℝ :=
   (1 / (Fintype.card Q : ℝ)) ^ m
 
 /-- Indicator that a sample avoids a given witness set. -/
@@ -43,9 +43,8 @@ theorem missing_union {Q : Type*} [DecidableEq Q] {m : ℕ}
   classical
   have h : (∀ t, s t ∉ U ∪ V) ↔ (∀ t, s t ∉ U) ∧ (∀ t, s t ∉ V) := by
     simp only [Finset.mem_union, not_or, forall_and]
-  unfold missing
-  rw [h]
-  split_ifs <;> simp_all
+  by_cases hu : ∀ t, s t ∉ U <;> by_cases hv : ∀ t, s t ∉ V <;>
+    simp [missing,h,hu,hv]
 
 /-- Exact avoidance probability, derived by summing all independent ordered samples. -/
 theorem mean_missing {Q : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q]
@@ -68,7 +67,7 @@ theorem mean_missing {Q : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q]
     linarith
   have hprod : ∀ s : Fin m → Q, missing W s = ∏ t, f (s t) := by
     intro s
-    simp [missing, f, Fintype.prod_boole]
+    exact (Fintype.prod_boole (p := fun t : Fin m => s t ∉ W)).symm
   calc
     expect (sampleWeight (Q := Q) m) (missing W) =
         (1 / (Fintype.card Q : ℝ)) ^ m * ∑ s : Fin m → Q, missing W s := by
@@ -79,7 +78,7 @@ theorem mean_missing {Q : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q]
       rw [Fintype.sum_pow]
     _ = ((1 / (Fintype.card Q : ℝ)) *
         ((Fintype.card Q : ℝ) - (W.card : ℝ))) ^ m := by rw [hsum, mul_pow]
-    _ = _ := by congr 1; field_simp; ring
+    _ = _ := by congr 1; field_simp
 
 /-- Missing counts for any collection of witness sets. -/
 noncomputable def missingCount {I Q : Type*} [Fintype I] [DecidableEq Q]
@@ -138,8 +137,8 @@ theorem coupon_moments {I Q : Type*} [Fintype I] [Fintype Q] [DecidableEq I]
       have hh : (fun s : Fin m → Q => missing (W i) s * missing (W i) s) =
           missing (W i) := by funext s; simpa [pow_two] using missing_sq (W i) s
       rw [hh,hm]
-      simp only [if_pos rfl]
-      nlinarith [sq_nonneg a]
+      simp only [eq_self_iff_true,ite_true]
+      exact le_add_of_nonneg_left (sq_nonneg a)
     · have hc : ((W i ∪ W j).card : ℝ) = 2*(w:ℝ) := by
         rw [Finset.card_union_of_disjoint (hdisj i j hij),hcard i,hcard j]
         push_cast
@@ -148,7 +147,7 @@ theorem coupon_moments {I Q : Type*} [Fintype I] [Fintype Q] [DecidableEq I]
         have hn : 0 ≤ 1-2*p := by linarith
         have hab : 1-2*p ≤ (1-p)^2 := by nlinarith [sq_nonneg p]
         have hpow := pow_le_pow_left₀ hn hab m
-        simpa [a,pow_mul,Nat.mul_comm] using hpow
+        simpa only [a,←pow_mul,Nat.mul_comm] using hpow
       simp_rw [missing_union]
       rw [mean_missing]
       rw [hc,if_neg hij,add_zero]

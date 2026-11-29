@@ -28,7 +28,6 @@ private theorem det_one_add_eq_prod {C : Matrix n n ℝ} (hC : C.IsHermitian) :
       congrArg Matrix.det (Unitary.coe_mul_star_self U)
   have hd : (1 + diagonal hC.eigenvalues).det = ∏ i, (1 + hC.eigenvalues i) := by
     rw [← diagonal_one, diagonal_add, det_diagonal]
-    rfl
   rw [hd]
   calc
     _ = ((U : Matrix n n ℝ).det * star (U : Matrix n n ℝ).det) *

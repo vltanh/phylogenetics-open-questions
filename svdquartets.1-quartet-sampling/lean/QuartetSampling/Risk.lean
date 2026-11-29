@@ -4,15 +4,15 @@ namespace QuartetSampling
 open Finset
 
 /-- A randomized estimator assigns a probability to every possible output configuration. -/
-def Decoder {I D : Type*} [Fintype I] (dec : D → (I → Fin 3) → ℝ) : Prop :=
+def Decoder {I D : Type*} [Fintype I] [DecidableEq I] (dec : D → (I → Fin 3) → ℝ) : Prop :=
   (∀ d cfg, 0 ≤ dec d cfg) ∧ (∀ d, ∑ cfg, dec d cfg = 1)
 
 /-- Average error under a uniform prior on all pendant resolutions, conditional on the sample. -/
-def conditionalError {I D : Type*} [Fintype I]
+noncomputable def conditionalError {I D : Type*} [Fintype I] [DecidableEq I]
     (obs : (I → Fin 3) → D) (dec : D → (I → Fin 3) → ℝ) : ℝ :=
   1 - (∑ cfg, dec (obs cfg) cfg) / (Fintype.card (I → Fin 3) : ℝ)
 
-theorem conditionalError_nonneg {I D : Type*} [Fintype I]
+theorem conditionalError_nonneg {I D : Type*} [Fintype I] [DecidableEq I]
     (obs : (I → Fin 3) → D) (dec : D → (I → Fin 3) → ℝ) (hd : Decoder dec) :
     0 ≤ conditionalError obs dec := by
   classical
@@ -63,8 +63,7 @@ theorem missing_coordinate_error {I D : Type*} [Fintype I] [DecidableEq I]
       (∑ r, dec (obs (e.symm (0,rest))) (e.symm (r,rest))) =
           ∑ c ∈ Finset.univ.image g, dec (obs (e.symm (0,rest))) c := by
         rw [Finset.sum_image]
-        · rfl
-        · exact fun r _ s _ h => hg h
+        exact fun r _ s _ h => hg h
       _ ≤ ∑ c, dec (obs (e.symm (0,rest))) c := by
         apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
         intro c _ _

@@ -90,12 +90,13 @@ theorem obstruction_exact_distance {a : ℝ} (ha : 0 ≤ a) :
 
 lemma affine_rank_two {m n : Type*} [Fintype m] [Fintype n]
     (u v : m → ℝ) (s t : n → ℝ) :
-    (fun i j => u i * s j + v i * t j : Matrix m n ℝ).rank ≤ 2 := by
+    Matrix.rank ((fun i j => u i * s j + v i * t j) : Matrix m n ℝ) ≤ 2 := by
   let A : Matrix m (Fin 2) ℝ := fun i k => if k = 0 then u i else v i
   let B : Matrix (Fin 2) n ℝ := fun k j => if k = 0 then s j else t j
-  have he : (fun i j => u i * s j + v i * t j : Matrix m n ℝ) = A * B := by
+  have he : ((fun i j => u i * s j + v i * t j) : Matrix m n ℝ) = A * B := by
     ext i j
-    simp [A, B, Matrix.mul_apply, Fin.sum_univ_succ]
+    rw [Matrix.mul_apply]
+    simp [A, B, Fin.sum_univ_succ]
   rw [he]
   exact (Matrix.rank_mul_le_left A B).trans (by simpa using Matrix.rank_le_card_width A)
 
@@ -107,11 +108,29 @@ theorem obstruction_ranks (a : ℝ) :
   have h1 := affine_rank_two (fun _ : Pair => 1/256)
     (fun ij : Pair => -a*sign ij.1/256) (fun _ : Pair => 1) (fun ij : Pair => sign ij.1)
   have h0' : (flat0 (obstruction a)).rank ≤ 2 := by
-    convert h0 using 1 <;> congr 1 <;> ext i j <;> simp [flat0, obstruction, weight] <;> ring
+    have he : flat0 (obstruction a) =
+        ((fun ij kl : Pair => ((1-a*sign ij.1*sign ij.2)/256)*1+0*0) : Matrix Pair Pair ℝ) := by
+      ext i j
+      simp [flat0, obstruction, weight]
+      ring
+    rw [he]
+    exact h0
   have h1' : (flat1 (obstruction a)).rank ≤ 2 := by
-    convert h1 using 1 <;> congr 1 <;> ext i j <;> simp [flat1, obstruction, weight] <;> ring
+    have he : flat1 (obstruction a) =
+        ((fun ij kl : Pair => (1/256)*1+(-a*sign ij.1/256)*sign kl.1) : Matrix Pair Pair ℝ) := by
+      ext i j
+      simp [flat1, obstruction, weight]
+      ring
+    rw [he]
+    exact h1
   have h2' : (flat2 (obstruction a)).rank ≤ 2 := by
-    convert h1 using 1 <;> congr 1 <;> ext i j <;> simp [flat2, obstruction, weight] <;> ring
+    have he : flat2 (obstruction a) =
+        ((fun ij kl : Pair => (1/256)*1+(-a*sign ij.1/256)*sign kl.1) : Matrix Pair Pair ℝ) := by
+      ext i j
+      simp [flat2, obstruction, weight]
+      ring
+    rw [he]
+    exact h1
   exact ⟨h0', h1', h2'⟩
 
 end SVDSeparation

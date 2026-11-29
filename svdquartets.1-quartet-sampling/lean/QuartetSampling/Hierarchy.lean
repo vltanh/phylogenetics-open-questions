@@ -11,7 +11,7 @@ def BinaryHierarchy {α : Type*} [Fintype α] [DecidableEq α]
   (∀ S ∈ H, 2 ≤ S.card → ∃ A ∈ H, ∃ B ∈ H,
     A.Nonempty ∧ B.Nonempty ∧ Disjoint A B ∧ A ∪ B = S)
 
-def prefix {k : ℕ} (i : Fin k) : Finset (Taxon k) :=
+def prefixClade {k : ℕ} (i : Fin k) : Finset (Taxon k) :=
   univ.filter (fun x => x.1 ≤ i)
 
 /-- All clusters of the explicit caterpillar with ternary pendant resolutions. -/
@@ -60,20 +60,20 @@ private theorem local_nested {k : ℕ} {cfg : Configuration k} {i j : Fin k}
   · exact Or.inr (Or.inr ((triple_disjoint hij).mono (local_subset ha) (local_subset hb)))
 
 private theorem prefix_local_nested {k : ℕ} {cfg : Configuration k} (i j : Fin k)
-    {A : Finset (Taxon k)} (ha : LocalClade cfg i A) : Nested A (prefix j) := by
+    {A : Finset (Taxon k)} (ha : LocalClade cfg i A) : Nested A (prefixClade j) := by
   by_cases h : i ≤ j
   · apply Or.inl
     intro x hx
     have hx' : x.1 = i := (mem_triple i x).mp (local_subset ha hx)
-    simp [prefix,hx',h]
+    simp [prefixClade,hx',h]
   · apply Or.inr; apply Or.inr
     apply Finset.disjoint_left.mpr
     intro x hx hx'
     have hx'' : x.1 = i := (mem_triple i x).mp (local_subset ha hx)
-    exact h (by simpa [prefix,hx''] using hx')
+    exact h (by simpa [prefixClade,hx''] using hx')
 
 theorem hierarchy_cases {k : ℕ} {cfg : Configuration k} {S : Finset (Taxon k)}
-    (hS : S ∈ hierarchy cfg) : (∃ i, S = prefix i) ∨ ∃ i, LocalClade cfg i S := by
+    (hS : S ∈ hierarchy cfg) : (∃ i, S = prefixClade i) ∨ ∃ i, LocalClade cfg i S := by
   rcases Finset.mem_union.mp hS with hc | hs
   · rcases Finset.mem_union.mp hc with hb | hc
     · rcases Finset.mem_union.mp hb with ht | hp
@@ -100,16 +100,16 @@ theorem hierarchy_cherry {k : ℕ} (cfg : Configuration k) (i : Fin k) :
     (Finset.mem_image.mpr ⟨i,Finset.mem_univ _,rfl⟩))
 
 theorem hierarchy_prefix {k : ℕ} (cfg : Configuration k) (i : Fin k) :
-    prefix i ∈ hierarchy cfg :=
+    prefixClade i ∈ hierarchy cfg :=
   Finset.mem_union_left _ (Finset.mem_union_left _
     (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨i,Finset.mem_univ _,rfl⟩)))
 
-theorem triple_subset_prefix {k : ℕ} (i : Fin k) : triple i ⊆ prefix i := by
+theorem triple_subset_prefix {k : ℕ} (i : Fin k) : triple i ⊆ prefixClade i := by
   intro x hx
-  simp [prefix,(mem_triple i x).mp hx]
+  simp [prefixClade,(mem_triple i x).mp hx]
 
-theorem prefix_nonempty {k : ℕ} (i : Fin k) : (prefix i).Nonempty := by
-  exact ⟨(i,0),by simp [prefix]⟩
+theorem prefix_nonempty {k : ℕ} (i : Fin k) : (prefixClade i).Nonempty := by
+  exact ⟨(i,0),by simp [prefixClade]⟩
 
 theorem hierarchy_laminar {k : ℕ} (cfg : Configuration k) :
     ∀ A ∈ hierarchy cfg, ∀ B ∈ hierarchy cfg, A ⊆ B ∨ B ⊆ A ∨ Disjoint A B := by
@@ -117,10 +117,10 @@ theorem hierarchy_laminar {k : ℕ} (cfg : Configuration k) :
   rcases hierarchy_cases hA with ⟨i,rfl⟩ | ⟨i,ha⟩ <;>
     rcases hierarchy_cases hB with ⟨j,rfl⟩ | ⟨j,hb⟩
   · rcases le_total i j with hij | hji
-    · apply Or.inl; intro x hx; simp only [prefix,mem_filter,mem_univ,true_and] at *
+    · apply Or.inl; intro x hx; simp only [prefixClade,mem_filter,mem_univ,true_and] at *
       exact hx.trans hij
     · apply Or.inr; apply Or.inl
-      intro x hx; simp only [prefix,mem_filter,mem_univ,true_and] at *
+      intro x hx; simp only [prefixClade,mem_filter,mem_univ,true_and] at *
       exact hx.trans hji
   · exact nested_symm (prefix_local_nested j i hb)
   · exact prefix_local_nested i j ha
@@ -133,7 +133,7 @@ private theorem triple_children {k : ℕ} (cfg : Configuration k) (i : Fin k) :
     ?_,Finset.singleton_nonempty _,?_,?_⟩
   · apply Finset.card_pos.mp; rw [card_cherry]; norm_num
   · simp [cherry]
-  · ext x; simp [cherry]; by_cases hx : x=(i,cfg i) <;> simp_all
+  · ext x; simp [cherry]
 
 /-- Every configuration is a valid binary phylogenetic hierarchy, not just an abstract
 ternary response experiment. Prefix clusters give a fixed caterpillar backbone. -/
@@ -141,9 +141,9 @@ theorem gadget_binary_hierarchy {k : ℕ} (hk : 1 ≤ k) (cfg : Configuration k)
     BinaryHierarchy (hierarchy cfg) := by
   refine ⟨?_,hierarchy_singleton cfg,?_,hierarchy_laminar cfg,?_⟩
   · let i : Fin k := ⟨k-1,by omega⟩
-    have hi : prefix i = univ := by
+    have hi : prefixClade i = univ := by
       ext x
-      simp only [prefix,mem_filter,mem_univ,true_and,iff_true]
+      simp only [prefixClade,mem_filter,mem_univ,true_and,iff_true]
       have hx := x.1.isLt
       change x.1.val ≤ k-1
       omega
@@ -159,27 +159,27 @@ theorem gadget_binary_hierarchy {k : ℕ} (hk : 1 ≤ k) (cfg : Configuration k)
   · intro S hS hcard
     rcases hierarchy_cases hS with ⟨i,rfl⟩ | ⟨i,h⟩
     · by_cases hi : i.val=0
-      · have heq : prefix i = triple i := by
+      · have heq : prefixClade i = triple i := by
           ext x
-          simp only [prefix,mem_filter,mem_univ,true_and,mem_triple]
+          simp only [prefixClade,mem_filter,mem_univ,true_and,mem_triple]
           constructor
           · intro hx; apply Fin.ext; have hx0 : x.1.val ≤ i.val := hx; omega
           · intro hx; simp [hx]
         rw [heq]
         exact triple_children cfg i
       · let j : Fin k := ⟨i.val-1,by have := i.isLt; omega⟩
-        refine ⟨prefix j,hierarchy_prefix cfg j,triple i,hierarchy_triple cfg i,
+        refine ⟨prefixClade j,hierarchy_prefix cfg j,triple i,hierarchy_triple cfg i,
           prefix_nonempty j,?_,?_,?_⟩
         · apply Finset.card_pos.mp; rw [card_triple]; norm_num
         · apply Finset.disjoint_left.mpr
           intro x hx hx'
-          have hx1 : x.1 ≤ j := by simpa [prefix] using hx
+          have hx1 : x.1 ≤ j := by simpa [prefixClade] using hx
           have hx2 : x.1=i := (mem_triple i x).mp hx'
           rw [hx2] at hx1
           have hh : i.val ≤ i.val-1 := hx1
           omega
         · ext x
-          simp only [mem_union,prefix,mem_filter,mem_univ,true_and,mem_triple]
+          simp only [mem_union,prefixClade,mem_filter,mem_univ,true_and,mem_triple]
           constructor
           · rintro (hx | hx)
             · have hh : x.1.val ≤ i.val-1 := hx

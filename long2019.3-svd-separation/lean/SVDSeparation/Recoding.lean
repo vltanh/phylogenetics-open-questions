@@ -24,9 +24,14 @@ theorem recode_ranks (e : Equiv.Perm State) (p : Tensor) :
 lemma frobSq_submatrix {m n : Type*} [Fintype m] [Fintype n]
     (A B : Matrix m n ℝ) (e : Equiv.Perm m) (f : Equiv.Perm n) :
     frobSq (A.submatrix e f) (B.submatrix e f) = frobSq A B := by
-  simp only [frobSq, Matrix.submatrix_apply]
-  simp_rw [f.sum_comp (fun j => (A _ j - B _ j)^2)]
-  exact e.sum_comp (fun i => ∑ j, (A i j - B i j)^2)
+  change (∑ i, ∑ j, (A (e i) (f j) - B (e i) (f j))^2) =
+    ∑ i, ∑ j, (A i j - B i j)^2
+  calc
+    _ = ∑ i, ∑ j, (A i (f j) - B i (f j))^2 := e.sum_comp _
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro i _
+      exact f.sum_comp _
 
 theorem rankDistances_submatrix {m n : Type*} [Fintype m] [Fintype n]
     (r : ℕ) (A : Matrix m n ℝ) (e : Equiv.Perm m) (f : Equiv.Perm n) :
