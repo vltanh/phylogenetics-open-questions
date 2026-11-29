@@ -1,0 +1,354 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\calC}{\mathcal C}
+\newcommand{\compat}{\operatorname{compatible}}
+\newcommand{\occ}{\operatorname{occ}}
+\title{All multistate likelihood maximizers from two deletion forests}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Tuffley and Steel determined the maximum probability of a character under the fully
+symmetric substitution model, and asked for a classification of all maximizing edge
+parameters for arbitrary numbers of states. We give an exact criterion in the
+independent random-cluster representation of that model. Delete first the edges
+whose reset probability is one, and then all edges whose reset probability is positive.
+A parameter vector is globally maximizing precisely when the first deletion forest
+has no conflicting observations and the two forests have the same minimum possible
+number of observed components. Thus two forests characterize every boundary and
+continuum optimum; enumerating the corners of a parameter face is unnecessary.
+The result holds for every finite graph under the explicitly defined independent
+cluster-colouring law, any set of observed vertices, and every number of states at
+least two. The conditional probability calculation, monotonicity argument, support argument,
+maximum attainment, and global characterization have accompanying Lean proof source, pending kernel verification. The
+published equivalence of the cluster representation with the ordinary tree Markov
+model is cited explicitly as background rather than claimed as an additional
+formalized theorem.
+\end{abstract}
+
+\paragraph{Verification status of this draft.} The Lean source and standalone
+submission statements are prepared, but kernel compilation, the axiom audit,
+and Comparator checks have not yet completed. This snapshot is not a verified
+submission; its mathematical proof is presented for review.
+
+\section{The problem and its context}
+Maximum likelihood usually reports an optimum value and one parameter vector.
+Neither object describes the whole set of optima. A likelihood function can be
+constant along a positive-dimensional subset of parameter space, and individual
+edge lengths can remain undetermined even when the maximum value is known.
+An exact description of the optimizing set is useful for recognizing this
+nonuniqueness and for checking whether an optimizer has found a global maximum.
+
+Tuffley and Steel~\cite{TS1997} connected maximum parsimony to maximum likelihood
+under the fully symmetric model with no common mechanism. For a single observed
+character with parsimony score $s$, they obtained maximum probability
+$r^{-(s+1)}$, where $r$ is the number of available states. The catalogue entry
+\texttt{tuffley1997.1}, citing their Section~7, p.~606, records the remaining
+question: classify all maximizing edge-parameter vectors for arbitrary $r$,
+extending their two-state result and allowing continua of solutions.
+The original article's full text was not accessible during preparation of this
+draft; this precise question and location are taken from the repository catalogue.
+The publication and the maximum-value theorem are independently corroborated by
+accessible primary follow-up literature~\cite{FT2010,CS2017}.
+
+The distinction between one character and many characters matters. Multiple
+separated likelihood maxima for sequence data were studied by Chor, Hendy,
+Holland, and Penny~\cite{CHHP2000}. Their problem concerns products of character
+likelihoods with shared parameters. Our theorem concerns one character, or one
+site of a no-common-mechanism model. It does not classify likelihood maxima for
+ordinary alignments with branch lengths shared across sites. Fischer and
+Thatte~\cite{FT2010} also showed that restricting substitution probabilities or
+imposing a molecular clock changes the relationship between parsimony and
+likelihood. We retain the full closed parameter cube in the question.
+
+Our proof uses a standard representation rather than a new evolutionary model.
+Casanellas and Steel~\cite[Section~2.3 and Proposition~2]{CS2017} describe equal-input
+Markov processes by independently deleting edges and assigning an independent
+state to each resulting component. Their proposition proves equality of the
+character distributions. Uniform component-state probabilities recover the
+fully symmetric model. The present contribution is the observation that optimal
+cut sets form intervals: once both extreme cut sets of a parameter face are
+optimal, every intermediate cut set is optimal. Combined with positivity of the
+Bernoulli weights, this reduces the complete optimizer classification to two
+forests. The result and its proof are independent of $r$ apart from requiring
+$r\ge2$.
+
+This is a candidate resolution of the catalogue question in this precise model.
+The literature search located the cited background results but no earlier
+statement of the two-forest criterion. That search is not a guarantee of novelty;
+independent specialist review remains necessary.
+
+\section{The probability law and the statement}
+Let $G=(V,E)$ be a finite simple graph, let $L\subseteq V$ be its observed vertices,
+and let $\chi:L\to[r]$ be a character. On a phylogenetic tree, $L$ can be its leaf
+set. Allowing an arbitrary observed set also accommodates missing observations
+and observations at internal vertices. The implementation represents $\chi$ by a
+function on $V$ and ignores its values outside $L$.
+
+For $D\subseteq E$, write $G-D$ for the graph after deleting $D$. Let
+$\calC_L(D)$ be the connected components of $G-D$ meeting $L$, and set
+\[
+ c(D)=|\calC_L(D)|.
+\]
+Call $D$ \emph{compatible} when $\chi$ is constant on the observed vertices in
+every component of $G-D$. Empty components contribute neither a conflict nor a
+factor to the marginal probability of the observations. Define
+\begin{equation}
+ k=\min\{c(D):D\subseteq E,\ D\text{ compatible}\}.
+ \label{eq:k}
+\end{equation}
+This is an actual minimum over edge deletions. It is defined even if $L$ is empty,
+when $k=0$. Deleting every edge gives a compatible cut, so the minimizing set is
+nonempty.
+
+Let $q_e\in[0,1]$. Independently delete edge $e$ with probability $q_e$;
+then give each observed component an independent uniform state in $[r]$.
+For a component $C$ the probability of agreeing with all its observations is
+\[
+ m(C)=\sum_{a=1}^r \frac1r\,
+     \mathbf 1[\chi(x)=a\text{ for all }x\in C\cap L].
+\]
+Consequently the conditional and unconditional character probabilities are
+\begin{align}
+ F(D)&=\prod_{C\in\calC_L(D)}m(C),\label{eq:component-law}\\
+ \mathcal L(q)&=\sum_{D\subseteq E}w_q(D)F(D),\qquad
+ w_q(D)=\prod_{e\in D}q_e\prod_{e\notin D}(1-q_e).
+ \label{eq:likelihood}
+\end{align}
+These equations, including the uniform-colour sum, are the definitions used in
+Lean. No endpoint-probability formula or optimizer property is assumed.
+
+For a tree, the usual symmetric transition probability of changing from one
+specified state to another is $p_e=q_e/r$. Indeed the copy-or-reset kernel is
+\begin{equation}
+ (1-q_e)\mathbf1[a=b]+q_e/r
+ =\begin{cases}1-(r-1)p_e,&a=b,\\p_e,&a\ne b.\end{cases}
+ \label{eq:kernel}
+\end{equation}
+The local identity~\eqref{eq:kernel} is checked in Lean. Equality of the resulting
+whole-tree Markov distribution with~\eqref{eq:likelihood} is the published
+representation theorem of Casanellas and Steel~\cite[Proposition~2]{CS2017}.
+We adopt~\eqref{eq:likelihood} as the formal definition of that distribution.
+For general graphs the theorem below concerns exactly this independently defined
+cluster law; it does not assert equivalence to a directed network model.
+
+Put
+\[
+ H(q)=\{e:q_e=1\},\qquad U(q)=\{e:q_e>0\}.
+\]
+The first graph $G-H(q)$ retains every edge not forced to be cut; the second graph
+$G-U(q)$ retains only the edges forced to be retained.
+
+\begin{theorem}[Complete optimizer criterion]\label{thm:main}
+Let $r\ge2$. The maximum of $\mathcal L$ on $[0,1]^E$ is $r^{-k}$ and is attained.
+For any $q\in[0,1]^E$, the following are equivalent:
+\begin{enumerate}
+\item $\mathcal L(q')\le\mathcal L(q)$ for every $q'\in[0,1]^E$;
+\item $\mathcal L(q)=r^{-k}$;
+\item $H(q)$ is compatible and $c(H(q))=c(U(q))=k$.
+\end{enumerate}
+\end{theorem}
+
+There is no requirement that all $r$ states occur in the observations. There is
+also no positive lower bound on edge parameters, no binary-tree hypothesis, no
+restriction on vertex degree, and no generic-parameter exception. Parameters
+strictly between zero and one are included by the same criterion as endpoints.
+For trees, the known Tuffley--Steel maximum value and the published representation
+theorem identify $k=s+1$ for a nonempty character. We use this published background
+identity when interpreting the theorem in parsimony notation; it is not an
+additional theorem claimed by this formalization.
+
+\section{Proof}
+\begin{lemma}[Conditional component probability]\label{lem:conditional}
+For every $D\subseteq E$,
+\[
+ F(D)=\begin{cases}r^{-c(D)},&D\text{ compatible},\\0,&D\text{ incompatible}.
+ \end{cases}
+\]
+\end{lemma}
+\begin{proof}
+Every component in $\calC_L(D)$ has an observation. If its observations agree,
+exactly one uniform state matches all of them, so its factor is $1/r$. If a
+component contains two different observed states, no uniform state matches both,
+and its factor is zero. Multiplying proves the formula, including the empty
+product when $L$ is empty.
+\end{proof}
+
+\begin{lemma}[Monotonicity under deletion]\label{lem:monotone}
+If $A\subseteq B$, compatibility of $A$ implies compatibility of $B$, and
+$c(A)\le c(B)$.
+\end{lemma}
+\begin{proof}
+Every path in $G-B$ is a path in $G-A$, so each component of $G-B$ lies in a
+component of $G-A$. Thus compatible observations remain compatible. Mapping an
+observed component of $G-B$ to the containing component of $G-A$ is a surjection
+onto the observed components of $G-A$: an observed vertex witnesses every target
+component. Taking cardinalities gives the inequality. The Lean proof uses the
+actual maps between graph connected-component quotients.
+\end{proof}
+
+\begin{lemma}[Support and equality for a Bernoulli mixture]\label{lem:mixture}
+The weights $w_q(D)$ are nonnegative and sum to one. Moreover
+\[
+ w_q(D)>0\quad\Longleftrightarrow\quad H(q)\subseteq D\subseteq U(q).
+\]
+If real coefficients $f(D)$ satisfy $f(D)\le M$, then
+\[
+ \sum_Dw_q(D)f(D)=M
+ \quad\Longleftrightarrow\quad
+ f(D)=M\text{ for every }H(q)\subseteq D\subseteq U(q).
+\]
+\end{lemma}
+\begin{proof}
+The sum of the weights is $\prod_e(q_e+(1-q_e))=1$. A weight is positive exactly
+when every selected edge has positive cut probability and every unselected edge
+has cut probability less than one. These are exactly the stated subset
+conditions. Finally,
+\[
+ M-\sum_Dw_q(D)f(D)=\sum_Dw_q(D)(M-f(D))
+\]
+is a sum of nonnegative terms. It vanishes precisely when every term with positive
+weight has $f(D)=M$.
+\end{proof}
+
+\begin{proposition}[The maximum and the interval property]\label{prop:interval}
+Every $F(D)$ is at most $r^{-k}$; equality holds precisely for compatible $D$ with
+$c(D)=k$. At least one such $D$ exists. If $A\subseteq B\subseteq C$ and
+$F(A)=F(C)=r^{-k}$, then $F(B)=r^{-k}$.
+\end{proposition}
+\begin{proof}
+The first claims follow from the definition of $k$, Lemma~\ref{lem:conditional},
+and strict decrease of $r^{-j}$ in the integer $j$ for $r>1$. A compatible
+minimizer in~\eqref{eq:k} gives attainment at a corner: set $q_e=1$ on its cut
+and zero elsewhere. For the interval property, $B$ is compatible by
+Lemma~\ref{lem:monotone}, while
+\[
+ k=c(A)\le c(B)\le c(C)=k.
+\]
+Hence $c(B)=k$ and Lemma~\ref{lem:conditional} applies.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The coefficient bound and the fact that the weights sum to one give
+$\mathcal L(q)\le r^{-k}$; the corner just constructed attains it.
+Lemma~\ref{lem:mixture} says equality holds exactly when every cut in
+$[H(q),U(q)]$ is optimal. Proposition~\ref{prop:interval} reduces this condition
+to optimality of its two endpoints. By the conditional formula this requires
+compatibility and count $k$ at both endpoints. Compatibility of $U(q)$ follows
+from that of $H(q)$, so the three conditions in the theorem are exactly what
+remains. Attainment of $r^{-k}$ makes equality to this value equivalent to global
+maximality.
+\end{proof}
+
+\section{Use and limits of the criterion}
+The criterion describes all optima at once. For a proposed parameter vector,
+form $H$ and $U$, find the components of the two graphs, check the observations in
+$G-H$, and count observed components in each graph. Once the combinatorial optimum
+$k$ is supplied, these checks use two graph traversals. They do not evaluate a
+likelihood polynomial or enumerate the $2^{|U\setminus H|}$ corners of the face.
+For trees, standard parsimony computation together with the published identity
+$k=s+1$ supplies this optimum. This work does not claim a new algorithm for
+computing a maximum-parsimony tree or an improvement in statistical reconstruction
+accuracy.
+
+A simple example illustrates why a complete classification must allow continua.
+Consider a star with three observed leaves in three distinct states. Its minimum
+observed-component count is three. Set two pendant reset probabilities to one;
+then the third pendant probability can take any value in $[0,1]$, and the
+likelihood remains $r^{-3}$. At the endpoint where all three edges are deleted,
+the isolated centre is unobserved and contributes no factor. Counting all
+components, rather than observed components, would give an incorrect answer.
+The included exact checks compare the ordinary pruning likelihood against the
+cluster law, including rational points throughout this continuum. This example
+is illustrative computational evidence; the general theorem, including its
+handling of unobserved components, is the formal result.
+
+The result does not extend automatically to shared branch lengths across multiple
+characters, clock constraints, or unequal stationary frequencies. The proof's
+interval argument uses the uniformly weighted observed-component count. Those
+extensions require their own analysis. The present result already covers the
+whole finite-state symmetric class in the catalogue question.
+
+\section{Formal verification and reproducibility}
+The project pins Lean and Mathlib to \texttt{v4.37.0-rc1}. The mathematical
+objects are actual finite simple graphs, their edge sets, deleted-edge graphs,
+and connected components. No axiom asserts a desired likelihood value, a cut
+characterization, or an optimizer property. The definitions of the probability
+law are~\eqref{eq:component-law}--\eqref{eq:likelihood}; their simplification and
+optimization are proved.
+
+\begin{center}\small
+\begin{tabular}{p{0.31\textwidth}p{0.59\textwidth}}
+\toprule
+Paper result & Lean declaration(s)\\
+\midrule
+Lemma~\ref{lem:conditional} & \texttt{forestProbability\_eq}\\
+Lemma~\ref{lem:monotone} & \texttt{compatible\_of\_le}, \texttt{occupiedCount\_antitone}\\
+Lemma~\ref{lem:mixture} & \texttt{sum\_weight}, \texttt{weight\_pos\_iff}, \texttt{mixture\_eq\_iff\_supported}\\
+Proposition~\ref{prop:interval} & \texttt{forestProbability\_eq\_maximum\_iff}, \texttt{optimal\_cuts\_interval}, \texttt{maximumLikelihood\_attained}\\
+Theorem~\ref{thm:main} & \texttt{likelihood\_le\_maximum}, \texttt{likelihood\_eq\_maximum\_iff}, \texttt{global\_maximizer\_iff}\\
+Local kernel identity & \texttt{resetKernel\_symmetric}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The formalization deliberately adopts the independent-cluster representation.
+The equality to the conventional ancestral-state sum is the cited background
+result of Casanellas and Steel, not an unreported Lean axiom. Similarly, the
+interpretation $k=s+1$ uses the published Tuffley--Steel theorem. All numbered
+new results above are statements about the explicit cluster law; the accompanying
+Lean source follows these arguments, with kernel verification still pending.
+
+The Palomar package contains a standalone challenge, matching solution,
+Comparator configuration, formalization metadata, definition-sync check, and
+axiom audit. The solution and library contain no proof placeholders. The
+challenge contains the usual deliberately unproved target statements.
+The executable \texttt{checks/verify.py} independently compares exact rational
+pruning probabilities with the cluster expansion and optimizer criterion on
+2,973 instances and checks 21 points in a continuous family. These checks are
+separate from the proof and do not establish novelty.
+
+\paragraph{Authorship and review.}
+OpenAI Codex generated the candidate proof, Lean code, checks, and manuscript
+under the maintainer's direction. Kernel verification concerns the stated
+formal theorems. No human specialist has yet reviewed the interpretation,
+novelty, or manuscript line by line.
+
+\begin{thebibliography}{9}
+\bibitem{TS1997}
+C.~Tuffley and M.~Steel.
+Links between maximum likelihood and maximum parsimony under a simple model of
+site substitution.
+\emph{Bulletin of Mathematical Biology} 59(3):581--607, 1997.
+\href{https://doi.org/10.1007/BF02459467}{doi:10.1007/BF02459467}.
+
+\bibitem{CS2017}
+M.~Casanellas and M.~Steel.
+Phylogenetic mixtures and linear invariants for equal input models.
+\emph{Journal of Mathematical Biology} 74(5):1107--1138, 2017.
+\href{https://doi.org/10.1007/s00285-016-1055-8}{doi:10.1007/s00285-016-1055-8}.
+Preprint: \href{https://arxiv.org/abs/1602.04671}{arXiv:1602.04671}.
+
+\bibitem{FT2010}
+M.~Fischer and B.~Thatte.
+Revisiting an equivalence between maximum parsimony and maximum likelihood
+methods in phylogenetics.
+\emph{Bulletin of Mathematical Biology} 72(1):208--220, 2010.
+\href{https://doi.org/10.1007/s11538-009-9446-2}{doi:10.1007/s11538-009-9446-2}.
+
+\bibitem{CHHP2000}
+B.~Chor, M.~D.~Hendy, B.~R.~Holland, and D.~Penny.
+Multiple maxima of likelihood in phylogenetic trees: an analytic approach.
+\emph{Molecular Biology and Evolution} 17(10):1529--1541, 2000.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a026252}{doi:10.1093/oxfordjournals.molbev.a026252}.
+\end{thebibliography}
+\end{document}
