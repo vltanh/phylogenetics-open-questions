@@ -80,7 +80,7 @@ theorem unrootedParameters_card {n m : ℕ} (hn : 4 ≤ n) (hm : n - 1 ≤ m) :
   have he : unrootedParameters n m = (rootedParameters n m).erase p := by
     ext q
     rcases q with ⟨a,j⟩
-    simp only [unrootedParameters, Finset.mem_filter, Finset.mem_erase,
+    simp only [unrootedParameters, Finset.mem_filter, Finset.mem_erase, ne_eq,
       p, Prod.mk.injEq, Fin.ext_iff]
     tauto
   have hp : p ∈ rootedParameters n m := by

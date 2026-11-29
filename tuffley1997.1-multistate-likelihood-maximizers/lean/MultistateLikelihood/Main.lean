@@ -101,7 +101,9 @@ theorem maximumLikelihood_attained {r : ℕ} (hr : 2 ≤ r) (G : SimpleGraph V)
   refine ⟨q, hq, ?_⟩
   rw [likelihood_eq_maximum_iff hr G L χ q hq]
   have hf : forced q = D := by ext e; simp [q]
-  have hp : possible q = D := by ext e; simp [q]
+  have hp : possible q = D := by
+    ext e
+    by_cases he : e ∈ D <;> simp [q, he]
   simpa [hf, hp] using And.intro hD (And.intro hcount hcount)
 
 /-- The criterion is genuinely global optimization over the whole parameter cube. -/

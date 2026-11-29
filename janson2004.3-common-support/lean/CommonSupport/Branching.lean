@@ -20,7 +20,12 @@ theorem supports_replicate_iff (R : A → A → Prop) (f : C → B)
   | zero => rfl
   | succ n ih =>
     simp only [replicateBoundary, Supports, ih]
-    exact hf.forall
+    constructor
+    · intro h b
+      obtain ⟨c, rfl⟩ := hf b
+      exact h c
+    · intro h c
+      exact h (f c)
 
 variable [Fintype A] [DecidableEq A] [Fintype B] [Fintype C]
 

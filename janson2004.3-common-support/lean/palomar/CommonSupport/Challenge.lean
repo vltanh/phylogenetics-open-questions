@@ -36,7 +36,9 @@ variable [Fintype A] [DecidableEq A] [Fintype B]
 /-- The actual finite-state broadcast probability, including all hidden states. -/
 noncomputable def boundaryProbability (M : A → A → NNReal) :
     (n : ℕ) → A → Boundary A B n → NNReal
-  | 0, a, t => if a = t then 1 else 0
+  | 0, a, t => by
+      classical
+      exact if a = t then 1 else 0
   | n + 1, a, t => ∏ b : B, ∑ c : A, M a c * boundaryProbability M n c (t b)
 
 /-- Equality of the supports of all root-conditioned boundary distributions. -/
