@@ -12,13 +12,31 @@ of priority for the mathematics in these drafts.
 | --- | --- | ---: | --- |
 | 1 | `mccoy2013.1` | 2013 | Exact rarefaction expectations for balance-weighted phylogenetic diversity. A finite-sample formula would remove Monte Carlo error from the expectation calculation and address the authors' stated obstacle with fractional moments. |
 | 2 | `pplacer.1` | 2010 | Integrate positional uncertainty in EDPL. The useful target is continuous placement uncertainty: pplacer already integrates positions when computing posterior edge probabilities. |
-| 3 | `matsen2013-closest-leaf.3` | 2013 | Identify a broad class in which PAM cannot stop at a suboptimal reference subset, and obtain a quantitative stopping certificate. The initial target is arbitrary weighted, leaf-supported ultrametric instances. |
+| 3 | `matsen2013-closest-leaf.3` | 2013 | Identify a broad class in which PAM cannot stop at a suboptimal reference subset, and obtain a quantitative stopping certificate. The initial leaf-supported target was strengthened to arbitrary finite interior placements on ultrametric trees. |
 
 The directories for these questions record the precise verified scope and the
 remaining questions. A result for piecewise-uniform densities is not a proof for
 every likelihood density; a result for ultrametric trees is not a classification
 of all phylogenetic trees. General identities and earlier algorithms are credited
 to their sources. Formal verification alone does not establish novelty.
+
+## Draft results and remaining work
+
+| Package | Result | Remaining scope |
+| --- | --- | --- |
+| [BWPD rarefaction](mccoy2013.1-bwpd-rarefaction/) | Exact finite-sample expectations for arbitrary edge-additive split-count scores; concave-score depth monotonicity; exponent-one unbiasedness exactly when every positive-length edge has twice its smaller-side population count at most the sample depth. | Compact fractional-moment formulas, variance and error bounds, probabilistic placement generation, and extrapolation. |
+| [Continuous EDPL](pplacer.1-continuous-edpl/) | Exact integration for uniform segments and vertex atoms; midpoint loss `(1/3) sum_e length_e mass_e^2`; a sharp `h/3` raw error bound and a postorder evaluation prototype. | Likelihood-derived nonuniform densities, certified histogram approximation, and biological calibration. |
+| [Ultrametric PAM](matsen2013-closest-leaf.3-ultrametric-pam/) | A one-swap local optimum is global for nonnegative finite placement demand, including interior points, on arbitrary finite ultrametric dendrograms; the quantitative gap is at most `abs(S minus O) times epsilon`, with a uniform scoring-error extension. | Nonclock trees, continuous demand measures, and a complete characterization of local traps. |
+
+Each package follows the reference layout: a manuscript and PDF in `docs/`, a pinned
+Lean project in `lean/`, independent computations in `checks/`, and a standalone
+Palomar Challenge, Solution, comparator configuration, and metadata. The repository
+workflow builds the proofs and submission targets, enforces the axiom allowlist,
+checks statement alignment, runs the computations, and runs the comparator with
+NanoDa. Verification status is recorded in each package.
+The workflow pins NanoDa commit `8de7e0c4ed3052745a7f8725164efd9e76d84c56`
+and Rust `1.90.0`; reproducing the comparator locally requires `nanoda_bin` on
+`PATH` and working bubblewrap support.
 
 ## Source corrections and alternatives
 

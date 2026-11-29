@@ -5,54 +5,6 @@ import Mathlib.Algebra.BigOperators.Group.List.Defs
 noncomputable section
 namespace UltrametricPAM
 
-/-- Clipping at height `r` preserves the hierarchy. -/
-def clipHeights : {t : Shape} → Heights t → ℝ → Heights t
-  | .leaf, _, _ => ()
-  | .node _ _, h, r => (max (h.1 - r) 0, clipHeights h.2.1 r, clipHeights h.2.2 r)
-
-def placementDistance {t : Shape} (h : Heights t) (r : ℝ) (a j : Leaf t) : ℝ :=
-  max r (leafDistance h a j) - r / 2
-
-def placementNearest {t : Shape} (h : Heights t) (r : ℝ) (s : Selection t)
-    (a : Leaf t) (b : ℝ) : ℝ :=
-  nearest (clipHeights h r) s a (max (b-r) 0) + r / 2
-
-/-- One layer assigns mass to anchors at a common height; singleton masses suffice. -/
-abbrev Layer (t : Shape) := ℝ × (Leaf t → ℝ)
-
-def ValidLayer {t : Shape} (p : Layer t) : Prop := 0 ≤ p.1 ∧ ∀ a, 0 ≤ p.2 a
-
-def layerCost {t : Shape} (h : Heights t) (b : ℝ) (p : Layer t) (s : Selection t) : ℝ :=
-  adcl (clipHeights h p.1) p.2 s (max (b-p.1) 0) + (p.1/2) * leafSum p.2
-
-def layerBaseline {t : Shape} (b : ℝ) (p : Layer t) : ℝ :=
-  (max (b-p.1) 0) * leafSum p.2 + (p.1/2) * leafSum p.2
-
-def zeroWeights : (t : Shape) → Weights t
-  | .leaf => 0
-  | .node l r => (0,zeroWeights l,zeroWeights r)
-
-def addWeights : {t : Shape} → Weights t → Weights t → Weights t
-  | .leaf, u, v => u+v
-  | .node _ _, u, v => (u.1+v.1,addWeights u.2.1 v.2.1,addWeights u.2.2 v.2.2)
-
-def placementWeights {t : Shape} (h : Heights t) (b : ℝ) : List (Layer t) → Weights t
-  | [] => zeroWeights t
-  | p::ps => addWeights (coverageWeights (clipHeights h p.1) p.2 (max (b-p.1) 0))
-      (placementWeights h b ps)
-
-def placementCost {t : Shape} (h : Heights t) (b : ℝ)
-    (ps : List (Layer t)) (s : Selection t) : ℝ :=
-  (ps.map (fun p => layerCost h b p s)).sum
-
-def placementBaseline {t : Shape} (b : ℝ) (ps : List (Layer t)) : ℝ :=
-  (ps.map (layerBaseline b)).sum
-
-def PlacementLocalBound {t : Shape} (h : Heights t) (b : ℝ)
-    (ps : List (Layer t)) (s : Selection t) (epsilon : ℝ) : Prop :=
-  ∀ s', count s' = count s → diff s s' = 1 →
-    placementCost h b ps s ≤ placementCost h b ps s' + epsilon
-
 theorem clipHeights_bound {t : Shape} (h : Heights t) (b : ℝ) (hb : HeightBound h b)
     (r : ℝ) : HeightBound (clipHeights h r) (max (b-r) 0) := by
   induction t generalizing b with

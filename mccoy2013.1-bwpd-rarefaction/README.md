@@ -1,6 +1,6 @@
 # Exact rarefaction and unbiasedness of balance-weighted phylogenetic diversity
 
-> **Lean verified.** The proof library, independent Challenge, and Solution compile. The enforcing dependency audit, numerical checks, and definition/statement alignment check pass in [CI](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270474312). Independent NanoDa comparison is not yet complete.
+> **Verification passed.** The proof library, Challenge, and Solution compile; the enforcing axiom audit and numerical/alignment checks pass; and the sandboxed comparator validates all 12 targets with both Lean's kernel and NanoDa. [Successful CI run](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46271054693).
 
 Question [`mccoy2013.1`](../questions.tsv), from McCoy and Matsen (2013), asks for the expectation of BWPDθ under rarefaction.
 
@@ -51,7 +51,7 @@ cd docs
 latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 ```
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`. The comparator needs a host where its sandbox is supported. The only intended `sorry` declarations are the unanswered Challenge targets; the Solution imports the proved library rather than the Challenge. No submission to Palomar has been made.
+Lean and Mathlib are pinned to `v4.37.0-rc1`. The comparator requires a host supporting bubblewrap and a compatible `nanoda_bin` on `PATH`. The [CI workflow](../.github/workflows/placement-theory.yml) supplies reproducible setup, pinning NanoDa to `8de7e0c4ed3052745a7f8725164efd9e76d84c56`, the revision selected by the Lean toolchain. The only `sorry` declarations are the unanswered Challenge targets; the Solution imports the proved library rather than the Challenge. No submission to Palomar has been made.
 
 The audit checked all 90 declarations from the proof-library and Solution modules and fails if any depends on an axiom other than `propext`, `Classical.choice`, or `Quot.sound`. It also requires all principal manuscript results to be present. The independent Challenge's deliberate holes are excluded from the proof dependency graph.
 

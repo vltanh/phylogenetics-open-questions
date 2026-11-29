@@ -4,6 +4,8 @@
 
 **Scope:** exact continuous expected distance between placement locations for arbitrary finite mixtures of uniform edge segments and vertex atoms, on reference trees of arbitrary finite size and shape. Subdivide edges at density breakpoints and atom locations. This is a partial answer to the broader research direction: it assumes the posterior histogram is supplied and does not certify approximating an arbitrary model-derived density by that histogram.
 
+**Verification:** [CI passed](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46271054693/job/141371827609): the complete Lean library and Solution, the enforcing 137-declaration axiom audit, 510 exact rational checks, statement alignment, and the sandboxed Palomar comparator with both Lean and NanoDa. See [the verification record](VERIFICATION.md) for exact versions and evidence.
+
 The source paper already integrates attachment position and pendant branch length for its edge marginal likelihood (Eq. 1). The remaining suggestion concerns integrating positions in the **uncertainty statistic** instead of assigning all edge mass to one representative. This package addresses that suggestion.
 
 ## Result
@@ -77,7 +79,7 @@ lake env lake comparator --config=palomar/ContinuousEDPL/comparator.json
 
 The Palomar project path is `pplacer.1-continuous-edpl/lean`. The challenge copies the definitions independently and contains only intentional statement placeholders. The solution imports the proved library and restates the challenge statements. No placeholder is permitted in the library or solution. The comparator configuration permits only `propext`, `Quot.sound`, and `Classical.choice`.
 
-See [verification record](VERIFICATION.md) for the commands actually run and any execution-environment limitations. No submission has been made.
+The comparator requires Linux bubblewrap and a compatible `nanoda_bin` on `PATH`. The [CI workflow](../.github/workflows/placement-theory.yml) builds NanoDa 0.4.31 at commit `8de7e0c4ed3052745a7f8725164efd9e76d84c56`, the revision pinned by Lean v4.37.0-rc1, using Rust 1.90.0 and its checked-in lockfile. The Palomar package is ready for submission; no submission has been made.
 
 ## Prior work and limits
 

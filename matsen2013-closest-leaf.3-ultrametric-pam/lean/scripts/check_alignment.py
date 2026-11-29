@@ -7,14 +7,10 @@ import re
 root = Path(__file__).resolve().parents[1]
 defs = (root / "UltrametricPAM/Defs.lean").read_text()
 defs = defs.split("namespace UltrametricPAM\n", 1)[1].rsplit("end UltrametricPAM", 1)[0].strip()
-metric = (root / "UltrametricPAM/Metric.lean").read_text()
-metric = metric.split("namespace UltrametricPAM\n", 1)[1].split("theorem selected_count_pos", 1)[0].strip()
-placements = (root / "UltrametricPAM/Placements.lean").read_text()
-placements = placements.split("namespace UltrametricPAM\n", 1)[1].split("theorem clipHeights_bound", 1)[0].strip()
 challenge = (root / "palomar/UltrametricPAM/Challenge.lean").read_text()
 solution = (root / "palomar/UltrametricPAM/Solution.lean").read_text()
 copied = challenge.split("-- BEGIN SHARED DEFINITIONS\n", 1)[1].split("\n-- END SHARED DEFINITIONS", 1)[0]
-assert copied == defs + "\n\n" + metric + "\n\n" + placements, "Challenge definitions differ from the library"
+assert copied == defs, "Challenge definitions differ from the library"
 config = json.loads((root / "palomar/UltrametricPAM/comparator.json").read_text())
 for qualified_name in config["theorem_names"]:
     name = qualified_name.split(".")[-1]

@@ -5,63 +5,6 @@ noncomputable section
 
 namespace UltrametricPAM
 
-/-- A leaf position, independent of the names of taxa. -/
-@[reducible] def Leaf : Shape → Type
-  | .leaf => Unit
-  | .node l r => Leaf l ⊕ Leaf r
-
-@[reducible] def Heights : Shape → Type
-  | .leaf => Unit
-  | .node l r => ℝ × Heights l × Heights r
-
-/-- Nonnegative, nondecreasing heights on every path toward the root. -/
-def HeightBound : {t : Shape} → Heights t → ℝ → Prop
-  | .leaf, _, b => 0 ≤ b
-  | .node _ _, h, b => h.1 ≤ b ∧ HeightBound h.2.1 h.1 ∧ HeightBound h.2.2 h.1
-
-def selected : {t : Shape} → Selection t → Leaf t → Bool
-  | .leaf, s, _ => s
-  | .node _ _, s, .inl i => selected s.1 i
-  | .node _ _, s, .inr i => selected s.2 i
-
-/-- The height of the least common ancestor, the usual dendrogram distance. -/
-def leafDistance : {t : Shape} → Heights t → Leaf t → Leaf t → ℝ
-  | .leaf, _, _, _ => 0
-  | .node _ _, h, .inl i, .inl j => leafDistance h.2.1 i j
-  | .node _ _, h, .inr i, .inr j => leafDistance h.2.2 i j
-  | .node _ _, h, .inl _, .inr _ => h.1
-  | .node _ _, h, .inr _, .inl _ => h.1
-
-/-- Sum of a function over all leaves, implemented structurally. -/
-def leafSum : {t : Shape} → (Leaf t → ℝ) → ℝ
-  | .leaf, f => f ()
-  | .node _ _, f => leafSum (fun i => f (.inl i)) + leafSum (fun i => f (.inr i))
-
-/-- The minimum distance to a selected leaf; `b` is the value for an empty selection. -/
-def nearest : {t : Shape} → Heights t → Selection t → Leaf t → ℝ → ℝ
-  | .leaf, _, s, _, b => if (s : Bool) then 0 else b
-  | .node _ _, h, s, i, b =>
-      if count s = 0 then b else
-        match i with
-        | .inl j => nearest h.2.1 s.1 j h.1
-        | .inr j => nearest h.2.2 s.2 j h.1
-
-/-- The weighted (unnormalized) average distance to a closest leaf. -/
-def adcl {t : Shape} (h : Heights t) (m : Leaf t → ℝ) (s : Selection t) (b : ℝ) : ℝ :=
-  leafSum (fun i => m i * nearest h s i b)
-
-/-- Weights of the laminar hit-coverage representation. -/
-def coverageWeights : {t : Shape} → Heights t → (Leaf t → ℝ) → ℝ → Weights t
-  | .leaf, _, m, b => b * m ()
-  | .node _ _, h, m, b =>
-      ((b - h.1) * leafSum m,
-       coverageWeights h.2.1 (fun i => m (.inl i)) h.1,
-       coverageWeights h.2.2 (fun i => m (.inr i)) h.1)
-
-def CostLocalBound {t : Shape} (h : Heights t) (m : Leaf t → ℝ)
-    (s : Selection t) (b epsilon : ℝ) : Prop :=
-  ∀ s', count s' = count s → diff s s' = 1 → adcl h m s b ≤ adcl h m s' b + epsilon
-
 theorem selected_count_pos {t : Shape} (s : Selection t) (i : Leaf t)
     (hi : selected s i = true) : 0 < count s := by
   induction t with

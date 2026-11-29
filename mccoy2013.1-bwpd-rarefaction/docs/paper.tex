@@ -3,6 +3,7 @@
 \usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,longtable,array}
 \usepackage[margin=1in]{geometry}
 \usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -17,7 +18,7 @@
 \begin{abstract}
 McCoy and Matsen asked in 2013 for the expectation of balance-weighted phylogenetic diversity under rarefaction. We give an explicitly evaluable finite-sum answer for every real exponent, by deriving the split-count distribution directly from uniformly sampled subsets of the observed individuals. More generally, the same transform computes the exact mean of every edge-additive function of split abundances. The argument uses the classical hypergeometric law; the contribution is its explicit application and a complete Lean formalization connecting the actual sampling experiment to the formula. For concave scores of mean read values we also establish downward rarefaction bias and monotonicity in sampling depth, allowing fractional read values. These results do not imply that increasing the balance exponent always reduces the bias: a balanced four-read example disproves that stronger interpretation. For exponent one we characterize exact unbiasedness: every positive-length edge must have at most $m/2$ observed individuals on its smaller side. The supplied evaluator avoids Monte Carlo sampling, and its integer and rational cases are checked by independent enumeration.
 \end{abstract}
-\paragraph{Verification status.} The Lean library and Solution compile successfully, and an enforcing axiom audit passes. Reproduction details appear in Section~6.
+\paragraph{Verification status.} The Lean build, axiom audit, and sandboxed statement comparison pass. Both Lean's kernel and NanoDa accept the Solution. Reproduction details appear in Section~6.
 
 \section{The question and its scope}
 Comparisons of microbial communities are affected by sequencing depth. Rarefaction fixes a depth $m$ and chooses $m$ observed individuals without replacement. A statistic averaged over many such subsamples approximates its conditional rarefaction expectation. An exact expectation removes this Monte Carlo error and can be evaluated at several depths without repeatedly drawing samples.
@@ -170,7 +171,7 @@ A separate direct enumeration of subsets checks the exponent-one threshold and s
 \paragraph{Formal scope.}
 The Lean project uses Lean 4 and Mathlib pinned at \texttt{v4.37.0-rc1}. Its sampling mean is defined over the actual finite set of size-$m$ subsets. It proves the split-counting bijection before deriving the transform. The family of splits is explicit input rather than an assumption that a target probability law already holds. The numerical implementation is independently checked, not extracted from Lean.
 
-The library and Palomar Challenge/Solution builds, enforcing dependency audit, numerical checks, and definition/statement synchronization passed in \href{https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270474312}{the project's continuous-integration run}. The audit checks all 90 library and Solution declarations, allowing only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The Challenge's deliberate proof holes are excluded from proof dependencies. Independent NanoDa comparison is not yet complete; its final status is recorded in the accompanying README.
+The builds, numerical checks, and definition/statement synchronization passed in \href{https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46271054693}{continuous integration}. An enforcing audit covers all 90 library and Solution declarations. It permits only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Challenge holes are excluded from proof dependencies. The sandboxed comparator validates all 12 targets, and both Lean's kernel and the independent NanoDa kernel accept the Solution.
 
 \clearpage
 \small
