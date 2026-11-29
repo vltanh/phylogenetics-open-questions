@@ -21,7 +21,7 @@ lemma finite_laplace_lower {ι : Type*} [Fintype ι] (M : RateMixture ι) (a t :
     have he : Real.exp (-a*t) * Real.exp (-a*t*M.rate i+a*t) =
         Real.exp (-a*t*M.rate i) := by rw [← Real.exp_add]; congr 1 <;> ring
     rw [he] at h
-    simpa only [add_comm 1] using h
+    convert h using 1 <;> ring
   have h := Finset.sum_le_sum (s := Finset.univ) (fun i _ =>
     mul_le_mul_of_nonneg_left (tangent i) (M.weight_nonneg i))
   have he : (∑ i, M.weight i * (Real.exp (-a*t) * (1+(-a*t*M.rate i+a*t)))) =
@@ -89,8 +89,10 @@ lemma coefficient_bound {m s : ℝ} (hm : 1/2 ≤ m) (hs : 0 < s) :
 lemma score_decomposition {m b c B C : ℝ} (h0 : 1+b+2*c ≠ 0)
     (h1 : 1+b-2*c ≠ 0) (h2 : 1-b ≠ 0) (hd : (1+b)^2-4*c^2 ≠ 0) :
     score m b c B C = slowCoefficient m b c*(B-b) + fastCoefficient m b c*(C-c) := by
+  have hfactor : (1+b)^2-4*c^2 = (1+b+2*c)*(1+b-2*c) := by ring
   unfold score slowCoefficient fastCoefficient
-  field_simp [h0, h1, h2, hd]
+  simp only [hfactor]
+  field_simp [h0, h1, h2]
   <;> ring
 
 lemma coefficients_sign {m s : ℝ} (hm : 1/2 ≤ m) (hs : 0 < s) :
@@ -127,15 +129,18 @@ lemma likelihood_hasDerivAt {m s : ℝ} (B C : ℝ) (hm : 1/2 ≤ m) (hs : 0 < s
   obtain ⟨hb0,hb1,hc0,hc2⟩ := coordinates hm hs
   obtain ⟨hp0,hp1,hp2,_⟩ := positive_denominators hb0 hb1 hc0 hc2
   have hb : HasDerivAt slow (-slow s) s := by
-    simpa [slow] using ((hasDerivAt_id s).neg.exp)
+    change HasDerivAt (fun x : ℝ => Real.exp (-x)) (-Real.exp (-s)) s
+    simpa using (hasDerivAt_id s).neg.exp
   have hc : HasDerivAt (fast m) (-m*fast m s) s := by
-    simpa [fast, mul_comm] using ((hasDerivAt_id s).const_mul (-m)).exp
+    change HasDerivAt (fun x : ℝ => Real.exp (-m*x)) (-m*Real.exp (-m*s)) s
+    simpa [mul_comm] using ((hasDerivAt_id s).const_mul (-m)).exp
   have h0 := (((hb.const_add 1).add (hc.const_mul 2)).div_const 4).log
     (ne_of_gt (div_pos hp0 (by norm_num)))
   have h1 := (((hb.const_add 1).sub (hc.const_mul 2)).div_const 4).log
     (ne_of_gt (div_pos hp1 (by norm_num)))
   have h2 := ((hb.const_sub 1).div_const 4).log
     (ne_of_gt (div_pos hp2 (by norm_num)))
+  simp only [Pi.add_apply, Pi.sub_apply] at h0 h1
   convert ((h0.const_mul ((1+B+2*C)/4)).add
     (h1.const_mul ((1+B-2*C)/4))).add (h2.const_mul ((1-B)/2)) using 1
   · rfl
@@ -186,7 +191,7 @@ theorem local_max_log_bracket {m B C s : ℝ} (hm : 1/2 ≤ m) (hs : 0 < s)
   have hslow : slow (-Real.log B) = B := by simp [slow, Real.exp_log hB]
   have hfast : fast m (-Real.log C/m) = C := by
     unfold fast
-    have h : -m * (-Real.log C/m) = Real.log C := by field_simp; ring
+    have h : -m * (-Real.log C/m) = Real.log C := by field_simp <;> ring
     rw [h, Real.exp_log hC]
   have h := local_max_spectral_bracket (m := m) (u := -Real.log B)
     (v := -Real.log C/m) hm hs
@@ -199,7 +204,7 @@ theorem global_max_log_bracket {m B C s : ℝ} (hm : 1/2 ≤ m) (hs : 0 < s)
     min (-Real.log B) (-Real.log C/m) ≤ s ∧
     s ≤ max (-Real.log B) (-Real.log C/m) := by
   apply local_max_log_bracket hm hs hB hC
-  filter_upwards [isOpen_Ioi.mem_nhds hs] with x hx
+  filter_upwards [Ioi_mem_nhds hs] with x hx
   exact hmax x hx
 
 theorem mixture_score_negative {ι : Type*} [Fintype ι] (M : RateMixture ι)
@@ -243,7 +248,7 @@ theorem global_max_no_overestimate {ι : Type*} [Fintype ι] (M : RateMixture ι
   have hst := lt_of_not_ge h
   have hs := lt_trans ht hst
   have hlocal : IsLocalMax (mixtureLikelihood M m t) s := by
-    filter_upwards [isOpen_Ioi.mem_nhds hs] with x hx
+    filter_upwards [Ioi_mem_nhds hs] with x hx
     exact hmax x hx
   exact h (local_max_no_overestimate M hm ht hlocal)
 

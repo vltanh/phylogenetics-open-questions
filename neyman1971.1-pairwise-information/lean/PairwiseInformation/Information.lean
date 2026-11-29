@@ -5,8 +5,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-! Exact finite-experiment information loss.  The weights can be the actual
 multinomial masses. No large-sample approximation is used. -/
-namespace PairwiseInformation
 noncomputable section
+namespace PairwiseInformation
 open scoped BigOperators
 
 /-- Directional multinomial log-likelihood score. -/
@@ -87,7 +87,7 @@ theorem rawInformation_affine {α : Type*} (F : Finset α) (w f : α → ℝ)
   unfold rawInformation
   rw [weighted_affine_product, weighted_affine_sum, weighted_affine_sum]
   unfold rawVariance
-  field_simp
+  field_simp [hW]
   <;> ring
 
 theorem rawInformation_congr {α : Type*} (F : Finset α) (w u v u' v' : α → ℝ)

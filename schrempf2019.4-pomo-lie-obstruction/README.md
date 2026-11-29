@@ -2,7 +2,7 @@
 
 Research on **schrempf2019.4**, the proposal to use nonreversible Lie–Markov mutation models in PoMo. **Scope: a structural partial answer; the original modeling and software question remains open.**
 
-**Validation status:** proof scripts are prepared; Lean kernel verification is pending CI. The package must pass that gate before submission.
+**Validation status:** the complete Lean project, axiom audit, Palomar comparator, NanoDa kernel check, and independent exact checks passed in [CI job 141367545388](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46269681792/job/141367545388) at commit `e4f33783f5edecd95055d88dfba6f442df162852` on 2026-11-29. Independent mathematical and novelty review remains outstanding.
 
 [Manuscript](docs/paper.pdf) · [LaTeX source](docs/paper.tex) · [Lean proof](lean/PoMoLie/Main.lean) · [Palomar package](lean/palomar/PoMoLie/)
 
@@ -64,6 +64,8 @@ pdflatex paper.tex
 ```
 
 The four `sorry` declarations in `Challenge.lean` are deliberately unproved submission tasks. The library and `Solution.lean` must contain none. The solution restates the challenge statements verbatim and proves them from the library; copied definitions are checked by the synchronization script. The comparator requires its usual sandbox support and NanoDa availability.
+
+The successful CI run executed `lake build` with both `PoMoLie` and `Palomar` as default targets, `lake env lean scripts/Audit.lean`, `lake env lake comparator --config=palomar/PoMoLie/comparator.json`, and `python3 checks/verify.py`. All ten audited declarations depend only on `propext`, `Classical.choice`, and `Quot.sound`; none depends on `sorryAx`. The comparator checked all four submission theorems, and its independent NanoDa kernel accepted the solution. The shared-definition synchronization check also passed locally.
 
 The independent Python check uses exact fractions and constructs the full matrices separately. It passed **630 directed commutator-coordinate checks**, for `K = 2,…,6` and `N = 2,…,10`, and checks zero row sums. It is supplementary validation rather than the proof.
 

@@ -7,8 +7,8 @@ import Mathlib.Tactic.NormNum
 /-! Concrete symmetric substitution experiments, with arbitrary alphabet size.
 The branch fidelity is the probability of retaining the ancestral state in the
 copy-or-uniform-resample representation of the symmetric Markov channel. -/
-namespace PairwiseInformation
 noncomputable section
+namespace PairwiseInformation
 
 /-- The five equality-pattern probabilities on a three-leaf symmetric star.
 `k` is an alphabet size (the algebra also works for every real `k ≥ 3`). -/
@@ -73,10 +73,14 @@ theorem symmetricStar_odds_half {k : ℝ} (hk : 3 ≤ k) :
   have hk0 : k ≠ 0 := by linarith
   have hk1 : k - 1 ≠ 0 := by linarith
   have hk4 : k + 4 ≠ 0 := by linarith
+  have hkpos : 0 < k := by linarith
+  have hpoly : 64 + k * 48 + k ^ 2 * 12 + k ^ 3 ≠ 0 := by positivity
   unfold odds symmetricStar
   dsimp
-  field_simp
-  <;> ring
+  field_simp [hk0, hk1, hk4]
+  all_goals ring_nf
+  all_goals field_simp [hpoly]
+  all_goals ring
 
 theorem symmetricStar_odds_third {k : ℝ} (hk : 3 ≤ k) :
     odds (symmetricStar k (1 / 3)) =
@@ -84,10 +88,14 @@ theorem symmetricStar_odds_third {k : ℝ} (hk : 3 ≤ k) :
   have hk0 : k ≠ 0 := by linarith
   have hk1 : k - 1 ≠ 0 := by linarith
   have hk10 : k + 10 ≠ 0 := by linarith
+  have hkpos : 0 < k := by linarith
+  have hpoly : 1000 + k * 300 + k ^ 2 * 30 + k ^ 3 ≠ 0 := by positivity
   unfold odds symmetricStar
   dsimp
-  field_simp
-  <;> ring
+  field_simp [hk0, hk1, hk10]
+  all_goals ring_nf
+  all_goals field_simp [hpoly]
+  all_goals ring
 
 /-- All alphabet sizes at least three have nonconstant conditional odds,
 witnessed by two strictly positive, finite-length star models. -/
@@ -159,12 +167,13 @@ theorem tripod_first_hasDerivAt (k x y z : ℝ) :
       (hf : ∀ u, f (symmetricTripod k u y z) =
         f (symmetricTripod k 0 y z) + u * f (tripodDerivativeFirst k y z)) :
       HasDerivAt (fun u => f (symmetricTripod k u y z)) (f (tripodDerivativeFirst k y z)) x := by
-    have he : (fun u => f (symmetricTripod k u y z)) =
-        (fun u => f (symmetricTripod k 0 y z) + u * f (tripodDerivativeFirst k y z)) :=
-      funext hf
-    rw [he]
-    simpa using (hasDerivAt_const x (f (symmetricTripod k 0 y z))).add
-      ((hasDerivAt_id x).mul_const (f (tripodDerivativeFirst k y z)))
+    have hd : HasDerivAt
+        (fun u => f (symmetricTripod k 0 y z) + u * f (tripodDerivativeFirst k y z))
+        (f (tripodDerivativeFirst k y z)) x := by
+      simpa only [zero_add, one_mul] using
+        (hasDerivAt_const x (f (symmetricTripod k 0 y z))).add
+          ((hasDerivAt_id x).mul_const (f (tripodDerivativeFirst k y z)))
+    exact hd.congr_of_eventuallyEq (Filter.Eventually.of_forall hf)
   refine ⟨h Weights.a ?_, h Weights.b ?_, h Weights.c ?_, h Weights.d ?_, h Weights.e ?_⟩
   all_goals
     intro u
