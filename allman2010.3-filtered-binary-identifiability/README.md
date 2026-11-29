@@ -12,19 +12,19 @@ au(1+c^2)\ne c(1+a^2).
 
 Exchanging the cherries gives the corresponding right-equal criterion. Every double-equal point is nonidentifiable. On each exactly-one-equal stratum, one explicit equation separates the identifiable and nonidentifiable points.
 
-Six observable ratios give a practical exact inverse when identifiable, and a complete rational-coordinate fiber with explicit feasibility conditions otherwise. Every singular point has a nonconstant interval of positive parameters with the same observation. The previous double-equal result and its five-inequality feasibility test are retained.
+Six observable ratios give a practical exact inverse when identifiable, and a complete rational-coordinate fiber over an explicitly computed open interval otherwise. Ten strict affine tests determine the entire feasible interval. Every singular point has a nonconstant interval of positive parameters with the same observation. The previous double-equal result and its five-inequality feasibility test are retained.
 
 ## Verification status
 
-**All sixteen current modules compile locally, and the 41-declaration selected axiom report passes.** The statement-generation check and exact inference tests also pass. Fresh CI namespace auditing and clean Comparator acceptance by Nanoda and Lean remain pending. The two simplification issues found during reconstruction have been repaired and checked in the complete local build.
+**All nineteen current modules compile locally, and the 53-declaration selected axiom report passes.** The statement-generation check and exact inference tests also pass. Fresh CI namespace auditing and clean Comparator acceptance by Nanoda and Lean remain pending. The two simplification issues found during reconstruction have been repaired and checked in the complete local build.
 
 The earlier double-equal package passed all nine modules, a 201-declaration namespace audit, an 18-declaration selected audit, and the fresh-copy Comparator with both Nanoda and Lean kernels in [CI run 46272691554](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46272691554/job/141376910190). That acceptance applies to the documented predecessor snapshot, not automatically to this extension. [VERIFICATION.md](checks/VERIFICATION.md) separates the evidence.
 
-The extended import closure contains sixteen project modules, including the umbrella import, independent Challenge and Solution. Ten Comparator targets retain the original five and add the single-equal probability formula, exact reconstruction, full positive fiber, singular local interval and union classification. The library and Solution have no proof placeholders or custom axioms. The ten Challenge placeholders specify the requested proofs.
+The extended import closure contains nineteen project modules, including the umbrella import, two independent definition modules, Challenge and Solution. Twelve Comparator targets retain the original five and add the single-equal probability formula, exact reconstruction, full positive fiber, singular local interval, union classification, ten-face domain and interpolation. The library and Solution have no proof placeholders or custom axioms. The twelve Challenge placeholders specify the requested proofs.
 
 ## Model and complete fiber
 
-The known labeled topology has cherries `{1,2}` and `{4,5}` and central leaf `3`. Every fidelity lies in `(0,1)`. The binary symmetric transition probabilities are `(1+z)/2` for equal states and `(1-z)/2` for unequal states. Lean starts from the actual three-hidden-state Markov sum, then conditions on informative patterns. Complement pooling is proved lossless.
+The known labeled topology has cherries `{1,2}` and `{4,5}` and central leaf `3`. Every fidelity lies in `(0,1)`, corresponding to positive finite continuous-time branches. The binary symmetric transition probabilities are `(1+z)/2` for equal states and `(1-z)/2` for unequal states. Lean starts from the actual three-hidden-state Markov sum, then conditions on informative patterns. Complement pooling is proved lossless.
 
 For the left-equal stratum, use
 
@@ -57,7 +57,7 @@ X=\frac{s(kr+\delta t)-kh}{r\Delta},\qquad
 Y=\frac{h+rX}{s},
 \]
 
-and all coordinates follow. At zero determinant, compatibility holds along the curve and strict positivity persists on a local interval. The paper specifies the entire feasible set by the coordinate inequalities; it makes no additional global-interval claim for the single-equal case.
+and all coordinates follow. At zero determinant, the complete feasible set is a nonempty open interval. Ten explicit affine faces give exact lower and upper bounds; zero slopes give constant-sign tests. Lean proves the exact domain equivalence, openness, order connectedness, nonemptiness, interpolation and bound rules.
 
 ## Exact inverse program
 
@@ -69,12 +69,12 @@ python infer_parameters.py checks/singular_example.json --parameter 5003/3000
 Input is JSON with ten positive rational pair weights, keyed by `12,13,14,15,23,24,25,34,35,45`. Normalization is automatic. The program detects the equality orientation and returns:
 
 - `unique`: exact rational fidelity squares and approximate positive square roots;
-- `one_parameter_fiber`: the complete rational-coordinate formulas and feasibility conditions, with optional evaluation at a proposed scalar;
+- `one_parameter_fiber`: the complete rational-coordinate formulas, exact strict parameter interval, ten slopes/intercepts and a feasible witness with its realized parameter point;
 - `empty_fiber` or `outside_supported_strata` when the input fails the applicable conditions.
 
-For a returned parametric set, nonemptiness means that a scalar satisfies all listed feasibility conditions; the program does not infer nonemptiness from a zero determinant alone. This is an inverse for exact model frequencies, not an estimator for noisy data.
+The `parameter_interval` object gives rational `lower` and `upper` bounds (`upper: null` means unbounded), endpoint-exclusion flags, the ten affine faces and an exact witness. The program rejects an empty bound intersection and checks a returned witness against the original nonlinear domain and observation. `--parameter` additionally evaluates any proposed scalar. This is an inverse for exact model frequencies, not an estimator for noisy data.
 
-The independent hidden-state checker recovers 192 interior models in both orientations, checks eight single-equal singular fibers, the double-equal fiber and rejection cases. The retained checker covers 243 double-equal interior models and all twenty informative patterns at each. These executable checks supplement the universal proofs.
+The independent hidden-state checker recovers 192 interior models in both orientations, checks eight single-equal singular fibers, the double-equal fiber and rejection cases. Interval membership is also checked against the nonlinear coordinate domain, including exact endpoints and empty singular data. The retained checker covers 243 double-equal interior models and all twenty informative patterns at each. These executable checks supplement the universal proofs.
 
 ## Paper and source map
 
@@ -84,6 +84,7 @@ The independent hidden-state checker recovers 192 interior models in both orient
 - `GenericReflection.lean`: stochastic cherry exchange and observation equivariance.
 - `SingleDefs.lean`, `SingleModel.lean`: seven product coordinates, exact domain, positive inverse and actual probability formulas.
 - `SingleFiber.lean`: observable equations, complete coordinate fiber, rational recovery and determinant factorization.
+- `SingleDomain.lean`: exact ten affine faces, global open interval, interpolation and strict bound rules.
 - `SingleInterval.lean`, `SingleMain.lean`, `SingleReflection.lean`: nonconstant singular families, unrestricted competitors and complete exceptional-union classification.
 - `lean/palomar/FilteredBinary/`: independent Challenge, matching Solution, Comparator configuration and registry metadata.
 - [Research status](RESEARCH_STATUS.md): completed scope and explicitly deferred strengthening.
@@ -106,10 +107,10 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 
 The comparator helper creates a fresh temporary copy excluding `.lake`, selects the pinned Lean binary, uses the normal comparator sandbox, and removes only its temporary copy. It requires Bubblewrap and access to pinned dependencies. Running it after `lake build` preserves the clean-build guarantee.
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`. Challenge definitions are copied independently from `Defs.lean` and `SingleDefs.lean`; theorem statements are generated together with the Solution. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
+Lean and Mathlib are pinned to `v4.37.0-rc1`. Challenge definitions are copied independently from `Defs.lean` and `SingleDefs.lean` into separate modules, preserving Lean’s elaboration boundaries; theorem statements are generated together with the Solution. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Scope and literature
 
-The new classification assumes the exceptional union \(a=b\) or \(d=e\). Corollary 17 of the original paper covers the both-unequal complement; that historical result is cited background and has not been re-formalized here. The extension settles the named positive exceptional locus, not a separately imposed rooted-clock submodel. Unknown topology, boundary or nonpositive fidelities, and sampling-error performance remain outside the claims.
+The new classification assumes the exceptional union \(a=b\) or \(d=e\). Corollary 17 of the original paper covers the both-unequal complement; that historical result is cited background and has not been re-formalized here. The extension settles the existence question and classifies the named positive finite continuous-time exceptional locus. The original article also allows non-diagonal-dominant discrete-time matrices; their negative-fidelity extension remains outside this classification, as does a separately imposed rooted-clock submodel. Unknown topology, boundary or nonpositive fidelities, and sampling-error performance remain outside the claims.
 
 A search of the accessible original paper and subsequent literature did not locate a resolution of the stated exception. This is a literature check, not a guarantee of publication priority. The mathematical draft, formalization and checks were produced with AI assistance and have not received external mathematical or peer review.

@@ -24,9 +24,14 @@ def theorem(item, solution):
  proof = f'exact FilteredBinary.{implementation} {args}' if solution else 'sorry'
  return f'theorem {name} {binders} :\n    {prop} := by\n  {proof}\n\n'
 single_defs = (root/'FilteredBinary/SingleDefs.lean').read_text()
-single_body = single_defs[single_defs.index('namespace FilteredBinary\n'):]
 contents = {
- 'palomar/FilteredBinary/Challenge.lean': (root/'FilteredBinary/Defs.lean').read_text()+single_body+header+''.join(theorem(t,False) for t in statements)+footer,
+ # Preserve the definition-module boundaries: Lean caches numeral proof
+ # auxiliaries per module, so concatenating these independent copies changes
+ # their elaborated constants even when the copied text is identical.
+ 'palomar/FilteredBinary/ChallengeDefs.lean': (root/'FilteredBinary/Defs.lean').read_text(),
+ 'palomar/FilteredBinary/ChallengeSingleDefs.lean': single_defs.replace(
+  'public import FilteredBinary.Defs', 'public import FilteredBinary.ChallengeDefs'),
+ 'palomar/FilteredBinary/Challenge.lean': 'module\n\npublic import FilteredBinary.ChallengeSingleDefs\n\n@[expose] public section\n'+header+''.join(theorem(t,False) for t in statements)+footer,
  'palomar/FilteredBinary/Solution.lean': 'module\n\npublic import FilteredBinary.Main\n\n@[expose] public section\n'+header+''.join(theorem(t,True) for t in statements)+footer,
  'palomar/FilteredBinary/comparator.json': json.dumps({
   'challenge_module':'FilteredBinary.Challenge', 'solution_module':'FilteredBinary.Solution',

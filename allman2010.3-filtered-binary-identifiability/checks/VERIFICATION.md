@@ -2,29 +2,31 @@
 
 ## Current exceptional-union extension — local build passed, CI acceptance pending
 
-The reconstructed extension was checkpointed in [commit f6a1d6618ae33635109101bf005be900f20a5d8e](https://github.com/vltanh/phylogenetics-open-questions/commit/f6a1d6618ae33635109101bf005be900f20a5d8e). Its first [CI job 141394714803](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46278376683/job/141394714803) compiled the independent ten-target Challenge, `SingleDefs` and `GenericReflection`, then stopped at a simplification issue in `SingleModel`. The issue was the need to expose the compatibility equation before rewriting its square. A second checkpoint compiled that repair and exposed a conjunction-simplification issue at the final determinant criterion. Both issues have been repaired. A complete serial direct Lean build now passes all sixteen current modules, followed by the 41-declaration selected axiom audit. Fresh CI namespace auditing and clean Comparator acceptance remain pending.
+The reconstructed extension was checkpointed in [commit f6a1d6618ae33635109101bf005be900f20a5d8e](https://github.com/vltanh/phylogenetics-open-questions/commit/f6a1d6618ae33635109101bf005be900f20a5d8e). Its first [CI job 141394714803](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46278376683/job/141394714803) compiled the independent ten-target Challenge, `SingleDefs` and `GenericReflection`, then stopped at a simplification issue in `SingleModel`. The issue was the need to expose the compatibility equation before rewriting its square. A second checkpoint compiled that repair and exposed a conjunction-simplification issue at the final determinant criterion. Both issues have been repaired. A complete serial direct Lean build now passes all nineteen current modules, followed by the 53-declaration selected axiom audit. Fresh CI namespace auditing and clean Comparator acceptance remain pending.
 
-The intended current scope is the complete strictly positive exceptional union `a=b OR d=e` on the known topology, with all positive seven-edge competitors. It includes exact rational reconstruction at a nonzero observable determinant, a complete semialgebraic fiber at zero determinant, a nonconstant local family through every singular point, and both cherry orientations.
+The intended current scope is the complete strictly positive exceptional union `a=b OR d=e` on the known topology, with all positive seven-edge competitors. It includes exact rational reconstruction at a nonzero observable determinant, a complete rational-coordinate fiber over an explicit open interval at zero determinant, exact strict bound rules, a nonconstant local family through every singular point, and both cherry orientations.
 
 | Current check | Observed result |
 |---|---|
-| Reconstructed Lean library | All sixteen project modules compiled locally, including the umbrella, independent Challenge and ten-target Solution. |
-| Independent definitions and statements | `python scripts/package.py --check` passes locally for all ten targets. |
-| Exact inverse program | `python checks/test_inference.py` passes locally: 192 unique positive models in both orientations, eight singular single-equal fibers, a double-equal fiber, and rejection cases. |
+| Reconstructed Lean library | All nineteen project modules compiled locally, including the umbrella, independent Challenge and twelve-target Solution. |
+| Independent definitions and statements | `python scripts/package.py --check` passes locally for all twelve targets. |
+| Exact inverse program | `python checks/test_inference.py` passes locally: 192 unique positive models in both orientations, eight singular single-equal fibers, a double-equal fiber, and rejection cases, with exact interval boundaries checked against the nonlinear domain. |
 | Full namespace axiom audit | Pending for the extension. |
-| Selected-result axiom report | All **41 declarations** pass; actual output is saved in [lean-axioms.txt](lean-axioms.txt). Every entry uses only `propext`, `Classical.choice` and `Quot.sound`. |
+| Selected-result axiom report | All **53 declarations** pass; actual output is saved in [lean-axioms.txt](lean-axioms.txt). Every entry uses only `propext`, `Classical.choice` and `Quot.sound`. |
 | Fresh-copy Comparator and both kernels | Pending for the extension. |
 | Revised manuscript PDF | Pending rendering and visual review of the current source. |
 
 Before the execution-environment interruption, the earlier local versions of `SingleDefs`, `SingleModel`, `SingleFiber`, `SingleInterval` and `SingleMain` completed direct Lean compilation. The recovered compiler session ended with exit code 0. Those earlier observations were not used to certify the reconstruction; the complete local rebuild described above checks the current source bytes.
 
-The extended project has sixteen modules, including the umbrella, thirteen mathematical library modules, Challenge and Solution. Its ten Comparator targets are the five historical names below plus:
+The extended project has nineteen modules, including the umbrella, fourteen mathematical library modules, two independent definition modules, Challenge and Solution. Its twelve Comparator targets are the five historical names below plus:
 
 1. `FilteredBinaryChallenge.single_pairMass_formula`
 2. `FilteredBinaryChallenge.single_recover_X`
 3. `FilteredBinaryChallenge.single_generic_exact_fiber`
 4. `FilteredBinaryChallenge.single_positive_dimensional_fiber`
 5. `FilteredBinaryChallenge.cherry_exception_classification`
+6. `FilteredBinaryChallenge.single_fiber_admissible_iff_affine`
+7. `FilteredBinaryChallenge.single_fiber_domain_interpolation`
 
 The ordinary clean-copy comparator remains `bash scripts/compare_clean.sh`. No sandbox or independent-definition check has been disabled.
 
