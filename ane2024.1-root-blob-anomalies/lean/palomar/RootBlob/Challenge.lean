@@ -398,9 +398,9 @@ open RootBlob.Coalescent
 /-- Paper theorem: concrete pair-clock restriction, including idempotence,
 clock cardinality, retained-clock identification and the real generator identity. -/
 theorem pair_clock_restriction {α : Type} (keep : α → Bool)
-    (test : List (Tree α) → ℝ)
+    (test : List (RootBlob.Coalescent.Tree α) → ℝ)
     (hperm : ∀ xs ys, xs.Perm ys → test xs = test ys)
-    (forest : List (Tree α)) :
+    (forest : List (RootBlob.Coalescent.Tree α)) :
     forestPrune keep (forestPrune keep forest) = forestPrune keep forest ∧
     2 * (pairPicks forest).length = forest.length * (forest.length - 1) ∧
     (pairPicks forest).filterMap (projectPair (prune keep)) =
@@ -411,7 +411,7 @@ theorem pair_clock_restriction {α : Type} (keep : α → Bool)
 
 /-- Paper theorem: conditional routing for every real probability vector on a finite parent set. -/
 theorem conditional_parental_routing {P α : Type} [Fintype P] (p : ProbabilityVector P)
-    (keep : α → Bool) (forest : List (Tree α)) (test : List (P × Tree α) → ℝ) :
+    (keep : α → Bool) (forest : List (RootBlob.Coalescent.Tree α)) (test : List (P × RootBlob.Coalescent.Tree α) → ℝ) :
     routingMean p forest (fun routed => test (pruneRouting keep routed)) =
       routingMean p (forestPrune keep forest) test := by
   sorry
@@ -419,16 +419,16 @@ theorem conditional_parental_routing {P α : Type} [Fintype P] (p : ProbabilityV
 /-- The routing identity also holds after a finite mixture over a shared latent vector. -/
 theorem finite_latent_parental_routing {H P α : Type} [Fintype H] [Fintype P]
     (latent : ProbabilityVector H) (parent : H → ProbabilityVector P)
-    (keep : α → Bool) (forest : List (Tree α)) (test : List (P × Tree α) → ℝ) :
+    (keep : α → Bool) (forest : List (RootBlob.Coalescent.Tree α)) (test : List (P × RootBlob.Coalescent.Tree α) → ℝ) :
     mixtureRoutingMean latent parent forest (fun routed => test (pruneRouting keep routed)) =
       mixtureRoutingMean latent parent (forestPrune keep forest) test := by
   sorry
 
 /-- Paper theorem: exact finite history counts and event restriction at one fixed capacity. -/
 theorem finite_clock_histories {α : Type} (N k : Nat) (keep : α → Bool)
-    (event : List (Tree α) → Bool)
+    (event : List (RootBlob.Coalescent.Tree α) → Bool)
     (hperm : ∀ xs ys, xs.Perm ys → event xs = event ys)
-    (forest : List (Tree α)) (hforest : forest.length ≤ N) :
+    (forest : List (RootBlob.Coalescent.Tree α)) (hforest : forest.length ≤ N) :
     (clockOutcomes N k forest).length = (N * (N - 1)) ^ k ∧
     (∀ next ∈ clockOutcomes N k forest, next.length ≤ N) ∧
     (clockOutcomes N k forest).countP (fun xs => event (forestPrune keep xs)) =
@@ -437,9 +437,9 @@ theorem finite_clock_histories {α : Type} (N k : Nat) (keep : α → Bool)
 
 /-- Positive capacity normalizes the finite counts to event probabilities. -/
 theorem finite_clock_probability_pruning {α : Type} (N k : Nat) (hN : 2 ≤ N)
-    (keep : α → Bool) (event : List (Tree α) → Bool)
+    (keep : α → Bool) (event : List (RootBlob.Coalescent.Tree α) → Bool)
     (hperm : ∀ xs ys, xs.Perm ys → event xs = event ys)
-    (forest : List (Tree α)) (hforest : forest.length ≤ N) :
+    (forest : List (RootBlob.Coalescent.Tree α)) (hforest : forest.length ≤ N) :
     0 ≤ clockProbability N k event forest ∧ clockProbability N k event forest ≤ 1 ∧
     clockProbability N k (fun xs => event (forestPrune keep xs)) forest =
       clockProbability N k event (forestPrune keep forest) := by
@@ -452,8 +452,8 @@ theorem poisson_clock_weights (N : Nat) (t : ℝ) (ht : 0 ≤ t) :
 
 /-- The normalized clock-history mixture converges and gives event values in [0,1]. -/
 theorem poisson_clock_probability {α : Type} (N : Nat) (hN : 2 ≤ N)
-    (t : ℝ) (ht : 0 ≤ t) (event : List (Tree α) → Bool)
-    (forest : List (Tree α)) (hforest : forest.length ≤ N) :
+    (t : ℝ) (ht : 0 ≤ t) (event : List (RootBlob.Coalescent.Tree α) → Bool)
+    (forest : List (RootBlob.Coalescent.Tree α)) (hforest : forest.length ≤ N) :
     Summable (fun k => poissonClockWeight N t k * clockProbability N k event forest) ∧
     0 ≤ poissonClockProbability N t event forest ∧
     poissonClockProbability N t event forest ≤ 1 := by
@@ -462,9 +462,9 @@ theorem poisson_clock_probability {α : Type} (N : Nat) (hN : 2 ≤ N)
 /-- Paper theorem: the explicit continuous-time mixture commutes with pruning,
 with the identical admissible capacity N and time t on both sides. -/
 theorem poisson_clock_pruning {α : Type} (N : Nat) (_hN : 2 ≤ N)
-    (t : ℝ) (_ht : 0 ≤ t) (keep : α → Bool) (event : List (Tree α) → Bool)
+    (t : ℝ) (_ht : 0 ≤ t) (keep : α → Bool) (event : List (RootBlob.Coalescent.Tree α) → Bool)
     (hperm : ∀ xs ys, xs.Perm ys → event xs = event ys)
-    (forest : List (Tree α)) (hforest : forest.length ≤ N) :
+    (forest : List (RootBlob.Coalescent.Tree α)) (hforest : forest.length ≤ N) :
     poissonClockProbability N t (fun xs => event (forestPrune keep xs)) forest =
       poissonClockProbability N t event (forestPrune keep forest) := by
   sorry

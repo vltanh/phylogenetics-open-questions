@@ -51,10 +51,13 @@ theorem poissonClockWeight_nonneg (N k : Nat) (t : ℝ) (ht : 0 ≤ t) :
 /-- The actual Poisson weights are summable and have total mass one. -/
 theorem poissonClockWeight_hasSum (N : Nat) (t : ℝ) (ht : 0 ≤ t) :
     HasSum (poissonClockWeight N t) 1 := by
-  let r : NNReal := ⟨(clockCapacity N : ℝ) * t / 2,
-    div_nonneg (mul_nonneg (Nat.cast_nonneg _) ht) (by norm_num)⟩
+  let r : NNReal := NNReal.mk ((clockCapacity N : ℝ) * t / 2)
+    (div_nonneg (mul_nonneg (Nat.cast_nonneg _) ht) (by norm_num))
+  have hr : (r : ℝ) = (clockCapacity N : ℝ) * t / 2 := NNReal.coe_mk _ _
+  have h := ProbabilityTheory.hasSum_one_poissonMeasure r
+  rw [hr] at h
   unfold poissonClockWeight
-  simpa only [r, NNReal.coe_mk] using ProbabilityTheory.hasSum_one_poissonMeasure r
+  exact h
 
 theorem poissonClockProbability_summable {α : Type} (N : Nat) (hN : 2 ≤ N)
     (t : ℝ) (ht : 0 ≤ t) (event : List (Tree α) → Bool)

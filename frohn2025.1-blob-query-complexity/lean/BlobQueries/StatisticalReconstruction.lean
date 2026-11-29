@@ -43,9 +43,9 @@ theorem cf_reconstruction_failure_bound {κ α Ω : Type} [MeasurableSpace Ω]
     by_contra hnone
     have herr : ∀ q ∈ trace, ∀ j,
         |empiricalCF X ω q j - trueCF q j| < error := by
-      apply List.forall_mem_iff_get.mpr
-      intro i j
-      exact lt_of_not_ge (fun h => hnone ⟨i, j, h⟩)
+      exact (List.forall_mem_iff_get (l := trace)
+        (p := fun q => ∀ j : Fin 3, |empiricalCF X ω q j - trueCF q j| < error)).mpr
+          (fun i j => lt_of_not_ge (fun h => hnone ⟨i, j, h⟩))
     have heq : evalOracle (fun q => thresholdCF threshold (empiricalCF X ω q)) program =
         evalOracle (fun q => exactCF (trueCF q)) program := by
       apply evalOracle_replay
