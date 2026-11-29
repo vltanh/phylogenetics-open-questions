@@ -14,6 +14,11 @@ Each draft's README links its manuscript, Lean sources and reproduction commands
 
 The [draft list](drafts.tsv) gives each draft's directory and title, the question it was written for, the questions it settles and those it advances, and its review. A draft is Verified when it answers its question in the scope recorded in the last column, and Partial when a case, range, bound or model is established and part of the question remains open. The list also names the Lean modules and representative declarations of each draft.
 
+The [second identifiability batch](IDENTIFIABILITY_ROUND2.md) adds three research
+packages and a parked checkpoint. Its **Uncompiled draft** review label records
+mathematical and source review without claiming Lean elaboration or kernel
+verification; each package states its precise formalization boundary.
+
 ## License
 
 [Apache License 2.0](LICENSE).
