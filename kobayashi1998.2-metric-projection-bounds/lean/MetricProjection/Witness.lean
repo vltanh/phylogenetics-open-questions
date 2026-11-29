@@ -160,7 +160,7 @@ theorem plain_lower {v : Fin 10 → ℚ} (h : ProjectionFeasible v) :
   have h7 := h.1 7
   have h8 := h.1 8
   have h9 := h.1 9
-  simp [pairVector, pairPatterns, triplePatterns, pairValues, tripleValues,
+  simp [canonicalIndex, pairVector, pairPatterns, triplePatterns, pairValues, tripleValues,
     Fin.sum_univ_succ] at ht h1 h2 h4 h5 h7 h8 h9 ⊢
   linarith
 
@@ -186,7 +186,7 @@ theorem metric_lower {v : Fin 10 → ℚ} (h : MetricFeasible v) :
   have h014 := h.1.2 2
   have h024 := h.1.2 4
   have ht := h.2.triangle 0 3 4
-  simp [pairVector, pairPatterns, triplePatterns, pairValues, tripleValues,
+  simp [canonicalIndex, pairVector, pairPatterns, triplePatterns, pairValues, tripleValues,
     Fin.sum_univ_succ] at h12 h13 h23 h014 h024 ht ⊢
   linarith
 

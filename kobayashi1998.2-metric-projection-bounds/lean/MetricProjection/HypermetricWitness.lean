@@ -210,7 +210,7 @@ theorem plain_lower {v : Fin 10 → ℚ} (h : ProjectionFeasible v) :
   have h6 := h.1 6
   have h7 := h.1 7
   have h8 := h.1 8
-  simp [pairVector, pairPatterns, triplePatterns, pairValues, tripleValues,
+  simp [canonicalIndex, pairVector, pairPatterns, triplePatterns, pairValues, tripleValues,
     Fin.sum_univ_succ] at ht h0 h1 h4 h5 h6 h7 h8 ⊢
   linarith
 
@@ -292,7 +292,7 @@ theorem hypermetric_relaxation_lower {v : Fin 10 → ℚ}
   have h14 := hv.1 6
   have h034 := hv.2 5
   have h234 := hv.2 9
-  simp [pairVector, pairPatterns, triplePatterns, pairValues, tripleValues,
+  simp [canonicalIndex, pairVector, pairPatterns, triplePatterns, pairValues, tripleValues,
     Fin.sum_univ_succ] at hh h01 h02 h12 h13 h14 h034 h234 ⊢
   linarith
 
