@@ -1,0 +1,20 @@
+import LossThreshold.Solution
+
+#print axioms LossThresholdChallenge.risk_decomposition
+#print axioms LossThresholdChallenge.majority_minimizes
+#print axioms LossThresholdChallenge.hierarchy_encode_iff
+#print axioms LossThresholdChallenge.odd_path_bound
+#print axioms LossThresholdChallenge.maximum_penalized_score
+#print axioms LossThresholdChallenge.dominating_refinement_exact
+#print axioms LossThresholdChallenge.refined_risk
+#print axioms LossThresholdChallenge.refined_optimizer_extracts_maximum
+#print axioms LossThresholdChallenge.threshold_constants
+#print axioms LossThresholdChallenge.cyclicArc_start_unique
+#print axioms LossThresholdChallenge.arcHits_card_le
+#print axioms LossThresholdChallenge.arc_incidence_le_common
+#print axioms LossThresholdChallenge.mixture_incidence_le
+#print axioms LossThresholdChallenge.centroid_order
+#print axioms LossThresholdChallenge.centroid_parameter
+#print axioms LossThresholdChallenge.cycle_cover_regular
+#print axioms LossThresholdChallenge.cycle_cover_independent
+#print axioms LossThresholdChallenge.cycle_cover_dominating
