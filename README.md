@@ -14,6 +14,16 @@ Each draft's README links its manuscript, Lean sources and reproduction commands
 
 The [draft list](drafts.tsv) gives each draft's directory and title, the question it was written for, the questions it settles and those it advances, and its review. A draft is Verified when it answers its question in the scope recorded in the last column, and Partial when a case, range, bound or model is established and part of the question remains open. The list also names the Lean modules and representative declarations of each draft.
 
+## Fourth hardness and approximation batch
+
+[Research ledger](HARDNESS_ROUND4.md) · [Verification receipt](VERIFICATION_ROUND4.md) · [Palomar packages](PALOMAR_ROUND4.md)
+
+This batch studies the bounded-subset median barrier for tree alignment,
+the approximation behavior of rooted-triplet FastTree, and minimum shared
+clusters of multifurcating trees. Its Lean files are source-reviewed,
+uncompiled drafts. The catalogue distinguishes the scoped conclusions from
+the remaining fixed-alphabet and general finite-size approximation questions.
+
 ## License
 
 [Apache License 2.0](LICENSE).
