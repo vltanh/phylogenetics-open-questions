@@ -1,0 +1,163 @@
+\documentclass[11pt]{article}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\title{Exact information loss in three pairwise sequence comparisons}
+\author{The-Anh Vu-Le\thanks{Research draft prepared with OpenAI Codex. The accompanying Lean proofs are machine checked; independent human review and novelty assessment remain necessary.}}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Neyman asked how much information is lost when the five equality-pattern counts of three aligned sequences are replaced by their three pairwise difference counts. We give an exact finite-sample description of this compression. Every fibre is an integer interval in the direction $(1,-1,-1,-1,2)$, with at most $\lfloor n/3\rfloor+1$ tables at alignment length $n$, and this bound is sharp. For every strictly positive family of five-category distributions and every $n\geq3$, pairwise counts are sufficient precisely when $p_0p_4^2/(p_1p_2p_3)$ is constant across the family. The complete discarded conditional distribution is a one-parameter exponential family, giving an exact conditional Kullback--Leibler formula and a linear-size enumeration algorithm. The results concern the five equality classes; they do not assert that those classes retain all labelled nucleotide information under asymmetric substitution models. The main statements and proofs are formalized in Lean 4.
+\end{abstract}
+
+\section{The question and its scope}
+Pairwise distances make gene tree estimation computationally accessible, but reduce an alignment before a tree is fitted. A useful theoretical question is therefore what that reduction preserves and what it discards. Neyman's 1971 discussion explicitly asks this for three species and five site-comparison outcomes \cite{neyman}; it is question \texttt{neyman1971.1} in the accompanying catalogue. This paper studies that exact observation model at every alignment length, rather than a fixed sample-size example.
+
+For a site $(X_1,X_2,X_3)$, label the five classes by $0$ (all equal), $1$ ($X_2=X_3\ne X_1$), $2$ ($X_1=X_3\ne X_2$), $3$ ($X_1=X_2\ne X_3$), and $4$ (all distinct). Write the count vector as $c=(c_0,c_1,c_2,c_3,c_4)\in\N^5$ and its total as $n$. The observed differences are
+\[
+ d_{12}=c_1+c_2+c_4,\qquad d_{13}=c_1+c_3+c_4,
+ \qquad d_{23}=c_2+c_3+c_4.
+\]
+We include $n$ in the summary $T(c)=(n,d_{12},d_{13},d_{23})$, as the alignment length is known. Let $\mathcal F(c)=\{y:T(y)=T(c)\}$.
+
+For independent sites with equality-class probabilities $p_i>0$, $\sum_i p_i=1$, the count likelihood is
+\[
+ L_p(c)=a(c)\prod_{i=0}^4p_i^{c_i},\qquad
+ a(c)=\frac{n!}{\prod_{i=0}^4c_i!}.
+\]
+The same analysis applies to arbitrary log weights $\ell_i\in\R$: set
+$L_\ell(c)=a(c)\exp(s_\ell(c))$ with $s_\ell(c)=\sum_i c_i\ell_i$.
+A parameter-only normalizer has no effect on the conditional laws or on sufficiency.
+
+\paragraph{What is already known.}
+Symmetric substitution models go back to Jukes--Cantor and Neyman \cite{jukes,neyman}; likelihood computation on trees is standard \cite{felsenstein}. Hobolth and Wiuf \cite{hobolth} prove that pairwise comparisons give maximum-likelihood estimates for three sequences under a symmetric two-state model, and explain why this does not extend generally to larger state spaces, richer models, or larger trees. Our binary recovery statement is an elementary formal confirmation of that existing phenomenon, not a claim to have newly discovered it.
+
+The mathematical mechanism is also familiar: integer fibres, likelihood-ratio sufficiency, and conditional exponential families are classical statistical tools. Diaconis and Sturmfels \cite{diaconis} develop the general algebraic approach to conditional sampling. Kullback and Leibler \cite{kullback} provide the information measure used below. Our contribution is the explicit, uniform description for Neyman's five-category compression: the exact primitive direction, all feasible counts, a sharp ambiguity bound, the complete positive-family criterion, and the exact conditional distribution and divergence. These are concrete applications and refinements of standard theory. A targeted literature review did not locate this full collection of formulas, but an exhaustive novelty claim is not made.
+
+\paragraph{Model boundary.}
+The comparison is between the five counts and their three pairwise sums. Under state-symmetric models the five classes are a natural reduction. Under a general asymmetric nucleotide model, collapsing labelled patterns into these classes can itself lose information. We do not conflate that earlier loss with the additional compression studied here. Sufficiency is stronger than identifiability or consistency: a nonsufficient distance summary can still support a consistent estimator.
+
+\section{All tables compatible with the distances}
+Define
+\[
+ u(c)=\min(c_1,c_2,c_3),\qquad
+ v(c)=\min(c_0,\lfloor c_4/2\rfloor),\qquad
+ z=(1,-1,-1,-1,2).
+\]
+
+\begin{theorem}[Exact fibres and sharp size]\label{thm:fibre}
+For every $c\in\N^5$,
+\[
+ \mathcal F(c)=\{c+kz:k\in\Z,\ -v(c)\leq k\leq u(c)\}.
+\]
+Different feasible integers give different tables. Consequently
+\[
+ |\mathcal F(c)|=u(c)+v(c)+1\leq \lfloor n/3\rfloor+1.
+\]
+For every $n\geq0$ the bound is attained. The summary together with $c_0$ determines all five counts. The summary alone determines them if $n<3$, or if one restricts to tables with $c_4=0$.
+\end{theorem}
+\begin{proof}
+Subtract the four equations defining $T(c)=T(y)$. If $k=y_0-c_0$, solving them gives
+\[
+ y_1=c_1-k,\quad y_2=c_2-k,\quad y_3=c_3-k,
+ \quad y_4=c_4+2k.
+\]
+Conversely these equations preserve the summary. Nonnegativity is equivalent to $-v(c)\leq k\leq u(c)$. The zeroth coordinate makes this parameterization injective. Since $c_1+c_2+c_3\geq3u(c)$ and $c_0+c_4\geq3v(c)$, $3(u(c)+v(c))\leq n$. For sharpness write $n=3m+r$ with $0\leq r<3$ and take $c=(r,m,m,m,0)$. This fibre has $m+1$ members. Fixing $c_0$ forces $k=0$. If $n<3$, the size bound is one. If both compared tables have fourth coordinate zero, $2k=0$ again forces $k=0$.
+\end{proof}
+
+An implementation enumerates the consecutive integers in this interval and updates five counts per step. Its number of table evaluations is at most $\lfloor n/3\rfloor+1$, independently of the substitution mechanism. The formalized function \texttt{fibre} uses exactly this interval. At lengths 500 and 1,000, the bounds are 167 and 334 tables; the corresponding index needs at most eight or nine binary digits. These are storage and enumeration statements, not estimates of a universal statistical accuracy loss.
+
+\section{A complete sufficiency criterion}
+Define the contrast and positive odds ratio by
+\[
+ \beta(\ell)=\ell_0-\ell_1-\ell_2-\ell_3+2\ell_4,
+ \qquad R(p)=\frac{p_0p_4^2}{p_1p_2p_3}.
+\]
+For positive $p$, $\beta(\log p)=\log R(p)$.
+
+We use the standard likelihood-ratio criterion for sufficiency on a positive finite experiment: for any two parameter values, their log-likelihood ratio is constant on every summary fibre. The parameter-independent multinomial coefficient cancels in that ratio. This is the definition used in the formal statement \texttt{PairwiseSufficient}.
+
+\begin{theorem}[Universal positive-family criterion]\label{thm:suff}
+Let $\{p_\theta:\theta\in\Theta\}$ be any family of strictly positive five-category probability vectors. For every $n\geq3$, the pairwise summary is sufficient if and only if $R(p_\theta)$ is independent of $\theta$. Equivalently, for arbitrary real log weights, sufficiency holds exactly when $\beta(\ell_\theta)$ is constant. For $n<3$, every such family is sufficient.
+\end{theorem}
+\begin{proof}
+The fibre equations give the exact identity
+\begin{equation}\label{eq:score}
+ s_\ell(y)-s_\ell(c)=(y_0-c_0)\beta(\ell).
+\end{equation}
+Subtract this identity for two profiles. If their contrasts agree, the log-likelihood ratio is constant on every fibre. Conversely, for $n\geq3$ the tables
+\[
+ c=(n-3,1,1,1,0),\qquad y=(n-2,0,0,0,2)
+\]
+have the same summary and $y_0-c_0=1$. Constancy of their log-likelihood ratio forces the two contrasts to agree. Positivity allows taking logarithms, and injectivity of the logarithm converts the contrast criterion to the odds criterion. Small samples follow from Theorem~\ref{thm:fibre}.
+\end{proof}
+
+The criterion is unrestricted in the parameter set, its dimension, and how the class probabilities were produced. It includes mixtures and non-clock parameterizations whenever their five class probabilities are positive. It does not claim that an unknown mechanism can be identified solely from $R$: $R$ describes exactly the residual conditional dependence after the pairwise summary has been fixed. Families with structural zeros require their support to be specified separately; the two-state case in Theorem~\ref{thm:fibre} is one such boundary case.
+
+\section{The complete discarded conditional law}
+Fix a reference table $c$ and a nonempty finite subset $S\subseteq\mathcal F(c)$. Put $k_y=y_0-c_0$ and
+\[
+ w_b(y)=a(y)e^{bk_y},\qquad Z_S(b)=\sum_{y\in S}w_b(y),
+ \qquad q_b(y)=\frac{w_b(y)}{Z_S(b)}.
+\]
+These weights are positive. The most relevant choice is $S=\mathcal F(c)$.
+
+\begin{theorem}[Conditional law and exact divergence]\label{thm:information}
+For $y\in S$, the likelihood conditioned on $S$ is
+\[
+ \frac{L_\ell(y)}{\sum_{z\in S}L_\ell(z)}=q_{\beta(\ell)}(y).
+\]
+For arbitrary $b,g\in\R$, define $m_b=\sum_{y\in S}q_b(y)k_y$. Then
+\[
+ D(q_b\Vert q_g)
+ =(b-g)m_b+\log Z_S(g)-\log Z_S(b).
+\]
+Thus the entire remaining conditional experiment depends on the model through one scalar, and its conditional divergence is computable by enumerating the fibre of Theorem~\ref{thm:fibre}.
+\end{theorem}
+\begin{proof}
+Equation~\eqref{eq:score} gives
+$L_\ell(y)=a(y)e^{k_y\beta(\ell)}e^{s_\ell(c)}$.
+The last factor is positive and common to the fibre, so cancels on conditioning.
+The normalized weights sum to one. Taking their ratio cancels $a(y)$ and gives
+\[
+ \log\frac{q_b(y)}{q_g(y)}=k_y(b-g)+\log Z_S(g)-\log Z_S(b).
+\]
+Multiplication by $q_b(y)$ and summation proves the formula.
+\end{proof}
+
+The divergence in Theorem~\ref{thm:information} concerns a specified observed fibre and two specified parameter values. It is not a model-independent number of bits lost from every alignment. Averaging conditional divergences with the appropriate summary probabilities gives the usual chain-rule description of the loss under a statistic \cite{kullback}; that general interpretation is background, not a separately claimed new formal theorem. The formula itself is finite-sample and exact, with no asymptotic or independence approximation between the three pairwise sums.
+
+\section{Verification and practical use}
+The Lean project pins Lean and Mathlib to \texttt{v4.37.0-rc1}. Counts are natural numbers; the fibre displacement is an integer; log weights and conditional laws use real numbers. The proof follows the displayed elimination and likelihood calculations. The use of real log weights avoids any unstated assumption about a specific rate matrix. The standalone Palomar Challenge repeats the definitions and claims; the Solution proves the same statements. Intentional placeholders occur only in the challenge specification, never in the proof library or Solution.
+
+\begin{center}\small
+\begin{tabular}{p{.22\linewidth}p{.69\linewidth}}
+\toprule
+Paper claim & Lean declaration(s) \\
+\midrule
+Theorem~\ref{thm:fibre} & \texttt{sameSummary\_iff}, \texttt{mem\_fibre}, \texttt{fibre\_card}, \texttt{fibre\_card\_le}, \texttt{fibre\_card\_sharp}, \texttt{recover\_with\_one\_count}, \texttt{small\_sample\_injective}, \texttt{binary\_counts\_injective} \\
+Theorem~\ref{thm:suff} & \texttt{pairwise\_sufficient\_iff}, \texttt{pairwise\_sufficient\_iff\_odds}, \texttt{small\_sample\_sufficient} \\
+Theorem~\ref{thm:information} & \texttt{conditional\_weight\_formula}, \texttt{conditional\_fibre\_formula}, \texttt{conditional\_KL\_formula} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The independent Python checker verifies all fibres through length 15, the sharp size bound, and exact conditional probabilities for rational four-state symmetric-star profiles. It is a regression check, not a substitute for the arbitrary-length Lean theorems. A practical use is an audit layer: retain the all-equal count when saving three pairwise comparisons, or reconstruct all compatible tables and assess the conditional loss under candidate models. Extending this compression analysis to four or more taxa is a different problem with a higher-dimensional integer kernel. No claim is made here of a new unrestricted gene tree reconstruction algorithm or an empirical improvement in topological accuracy.
+
+\begin{thebibliography}{9}
+\bibitem{neyman} J. Neyman. Molecular studies of evolution: a source of novel statistical problems. In \emph{Statistical Decision Theory and Related Topics}, pp. 1--27, Academic Press, 1971. \href{https://doi.org/10.1016/B978-0-12-307550-5.50005-8}{doi:10.1016/B978-0-12-307550-5.50005-8}.
+\bibitem{jukes} T. H. Jukes and C. R. Cantor. Evolution of protein molecules. In \emph{Mammalian Protein Metabolism}, vol. 3, pp. 21--132, 1969.
+\bibitem{felsenstein} J. Felsenstein. Evolutionary trees from DNA sequences: a maximum likelihood approach. \emph{Journal of Molecular Evolution} 17:368--376, 1981. \href{https://doi.org/10.1007/BF01734359}{doi:10.1007/BF01734359}.
+\bibitem{hobolth} A. Hobolth and C. Wiuf. Maximum likelihood estimation and natural pairwise estimating equations are identical for three sequences and a symmetric 2-state substitution model. \emph{Theoretical Population Biology} 156:1--4, 2024. \href{https://doi.org/10.1016/j.tpb.2023.12.004}{doi:10.1016/j.tpb.2023.12.004}.
+\bibitem{diaconis} P. Diaconis and B. Sturmfels. Algebraic algorithms for sampling from conditional distributions. \emph{Annals of Statistics} 26:363--397, 1998. \href{https://doi.org/10.1214/aos/1030563990}{doi:10.1214/aos/1030563990}.
+\bibitem{kullback} S. Kullback and R. A. Leibler. On information and sufficiency. \emph{Annals of Mathematical Statistics} 22:79--86, 1951. \href{https://doi.org/10.1214/aoms/1177729694}{doi:10.1214/aoms/1177729694}.
+\end{thebibliography}
+\end{document}

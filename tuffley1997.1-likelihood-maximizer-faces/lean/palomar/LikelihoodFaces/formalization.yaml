@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Two endpoint tests for all single-character likelihood maximizers"
+  description: >-
+    For a finite observed graph and a uniform finite random-cluster model, classify all
+    edge-cut probability vectors maximizing one character's likelihood. A vector is optimal
+    exactly when deleting its certain-cut edges leaves monochromatic observed components,
+    and deleting its possible-cut edges gives the minimum compatible observed-component count.
+    This also describes all maximizing coordinate faces and proves an exact deficit identity.
+    The classical symmetric tree-model interpretation uses explicitly cited prior results.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["q-bio.PE", "math.CO"]
+  msc2020: ["92D15", "05C05", "60C05"]
+sources:
+  - title: "Two endpoint tests for all single-character likelihood maximizers"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/tuffley1997.1-likelihood-maximizer-faces"
+    relationship: other
+    note: "Accompanying docs/paper.pdf; all new numbered mathematical statements are formalized."
+  - title: "Links between maximum likelihood and maximum parsimony under a simple model of site substitution"
+    authors: ["Chris Tuffley", "Mike Steel"]
+    id: "doi:10.1007/BF02459467"
+    type: article
+    location: "Bulletin of Mathematical Biology 59 (1997), 581-607"
+    relationship: background
+    note: >-
+      Section 7, p. 606 asks for the complete all-state maximizer classification.
+      Theorem 1's classical maximum formula is cited background, not assumed as a Lean axiom.
+    author_endorsement: not-contacted
+  - title: "Phylogenetic mixtures and linear invariants for equal input models"
+    authors: ["Marta Casanellas", "Mike Steel"]
+    id: "doi:10.1007/s00285-016-1055-8"
+    type: article
+    location: "Journal of Mathematical Biology 74 (2017), 1107-1138"
+    relationship: background
+    note: >-
+      Published Proposition 2 gives the equivalence of the equal-input and random-cluster
+      character distributions on trees. This established equivalence is outside the present
+      Lean proof boundary; the formal model is defined by the random-cluster formula.
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    The exact concrete-graph random-cluster likelihood, its maximum and attainment, the
+    two-endpoint characterization of all global maximizers, the union of closed coordinate
+    faces, the cut-wise deficit identity and bound, and the algebraic edge-parameter
+    normalization. Graph connectedness and component monotonicity are proved from endpoints.
+    The established Markov/random-cluster tree equivalence, the classical parsimony theorem,
+    and the Python algorithm's correctness and runtime are not separately formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI ChatGPT Work"
+      tool_setup: >-
+        A delegated research agent selected the 1997 question from the gene-tree catalogue,
+        checked primary sources, derived the two-endpoint proof, wrote the Lean library and
+        manuscript, and supplied an exact Python certificate. The parent integrated the package.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared execution environment"
+      prompting_notes: >-
+        Select long-standing gene tree estimation questions with useful theoretical results;
+        supply matching Lean, paper, and a Palomar-ready package; state all proof boundaries.
+  spend_usd: "not tracked"
+  notes: >-
+    AI-assisted draft and formalization. No independent expert review or author endorsement.
+    The standalone Challenge deliberately contains six theorem placeholders; the solution
+    library and Solution contain no placeholders. Standard foundational axioms are permitted
+    by comparator.json; no problem-specific axioms are introduced.
+fidelity:
+  divergences: >-
+    None for the new mathematical statements: both paper and Lean define the likelihood by
+    independent cuts and uniform component coloring. The paper explicitly cites, rather than
+    newly claims or formalizes, the Markov/random-cluster equivalence and the parsimony formula.
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: >-
+    Theorem statements are generated identically in the standalone Challenge and the Solution.
+    Exact numerical checks independently compare the two likelihood formulas in 405 examples.
+    Novelty is unconfirmed; see LITERATURE_AUDIT.md. No Palomar submission has been made.
+alignment:
+  namespace: "LikelihoodFacesChallenge"
+  statements:
+    - source: "Theorem 3.3: complete characterization of global maximizers"
+      lean: "LikelihoodFacesChallenge.global_maximizer_iff"
+      module: "LikelihoodFaces.Solution"
+      status: proved
+    - source: "Theorem 3.3: attainment of the maximum"
+      lean: "LikelihoodFacesChallenge.optimum_attained"
+      module: "LikelihoodFaces.Solution"
+      status: proved
+    - source: "Theorem 4.1: all maximizing closed coordinate faces"
+      lean: "LikelihoodFacesChallenge.maximizer_faces_iff"
+      module: "LikelihoodFaces.Solution"
+      status: proved
+    - source: "Theorem 4.2: exact deficit identity"
+      lean: "LikelihoodFacesChallenge.deficit_identity"
+      module: "LikelihoodFaces.Solution"
+      status: proved
+    - source: "Theorem 4.2: cut-wise lower bound on the deficit"
+      lean: "LikelihoodFacesChallenge.deficit_ge_cut"
+      module: "LikelihoodFaces.Solution"
+      status: proved
+    - source: "Equation (2): entrywise symmetric edge normalization"
+      lean: "LikelihoodFacesChallenge.symmetric_transition"
+      module: "LikelihoodFaces.Solution"
+      status: proved
+acknowledgements: "Lean 4, Mathlib, and the authors of the cited background results."

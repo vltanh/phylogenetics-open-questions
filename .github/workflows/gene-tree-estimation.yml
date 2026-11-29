@@ -1,0 +1,54 @@
+name: Gene tree estimation proofs
+on:
+  push:
+    branches: [codex/gene-tree-estimation-20261129]
+  pull_request:
+    paths:
+      - '.github/workflows/gene-tree-estimation.yml'
+      - 'neyman1971.1-pairwise-information/**'
+      - 'tuffley1997.1-likelihood-maximizer-faces/**'
+      - 'huggins2011.1-nonbinary-bayes-estimator/**'
+      - 'tria2010.3-sbix-no-potential/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gene-tree-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - directory: neyman1971.1-pairwise-information
+            target: PairwiseInformation
+            checker: verify.py
+          - directory: tuffley1997.1-likelihood-maximizer-faces
+            target: LikelihoodFaces
+            checker: certify.py
+          - directory: huggins2011.1-nonbinary-bayes-estimator
+            target: BayesPath
+            checker: verify.py
+          - directory: tria2010.3-sbix-no-potential
+            target: SBiX
+            checker: verify.py
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: ${{ matrix.directory }}/lean
+          auto-config: false
+          build: true
+          build-args: ${{ matrix.target }} Palomar
+          use-github-cache: false
+      - name: Audit theorem axioms
+        working-directory: ${{ matrix.directory }}/lean
+        run: lake env lean scripts/Audit.lean
+      - name: Independent exact checks
+        working-directory: ${{ matrix.directory }}
+        run: python3 checks/${{ matrix.checker }}
