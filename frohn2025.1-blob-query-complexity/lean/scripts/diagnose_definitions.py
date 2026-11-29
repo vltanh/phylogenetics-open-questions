@@ -20,13 +20,15 @@ open Lean Elab Command
 
 run_cmd do
   let env ← getEnv
-  for n in [NAMES] do
-    match env.find? n with
-    | some (.defnInfo d) =>
-      let item := Json.mkObj [("name", toJson d.name.toString),
-        ("type", toJson (reprStr d.type)), ("value", toJson (reprStr d.value))]
-      logInfo m!"DUMP {item.compress}"
-    | _ => throwError m!"Missing definition: {n}"
+  let prefixes : List Name := [NAMES]
+  for (n, info) in env.constants.toList do
+    if prefixes.any (fun prefix => prefix.isPrefixOf n) then
+      match info with
+      | .defnInfo d =>
+        let item := Json.mkObj [("name", toJson d.name.toString),
+          ("type", toJson (reprStr d.type)), ("value", toJson (reprStr d.value))]
+        logInfo m!"DUMP {item.compress}"
+      | _ => pure ()
 """.replace("NAMES", ", ".join("`BlobQueries." + name for name in NAMES))
 
 
@@ -44,9 +46,12 @@ def main():
                 if "DUMP " in line:
                     item = json.loads(line.split("DUMP ", 1)[1])
                     data[item.pop("name")] = item
-            assert len(data) == len(NAMES), result.stdout
+            assert {"BlobQueries." + n for n in NAMES} <= data.keys(), result.stdout
             dumps[name] = data
-    for name in dumps["Challenge"]:
+    for name in sorted(dumps["Challenge"].keys() | dumps["Solution"].keys()):
+        if name not in dumps["Challenge"] or name not in dumps["Solution"]:
+            print(f"ONE ENVIRONMENT ONLY: {name}")
+            continue
         for field in ("type", "value"):
             a, b = dumps["Challenge"][name][field], dumps["Solution"][name][field]
             if a != b:

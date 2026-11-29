@@ -28,12 +28,14 @@ The probability law is a finite mixture of concrete `BinaryTree` values, with
 nonnegative weights summing to one and a bijective labelling of each tree. It has
 no field assuming a positive quartet kernel or the target lower bound.
 
-For the network multispecies coalescent, sampling consistency follows from
-restriction of the within-population coalescent and of parental draws conditional
-on their locus-specific inheritance probabilities. This includes independent,
-common and Dirichlet-correlated inheritance. The paper documents that standard
-model correspondence; a continuous-time coalescent simulator on a directed network
-is not part of the Lean development.
+For the network multispecies coalescent, the paper derives sampling consistency
+from restriction of the within-population coalescent and of parental draws
+conditional on their locus-specific inheritance probabilities. This includes
+independent, common and Dirichlet-correlated inheritance. The additional Lean
+process modules establish concrete local restriction identities, including an
+explicit Poisson mixture at a common capacity. The full network-to-genealogy
+correspondence remains a paper argument; the main Lean theorem still takes
+`PairConsistent` as an explicit hypothesis.
 
 If `s` is the probability that neither pair coalesces before entering the shared
 ancestral structure, the stronger bound is
@@ -65,6 +67,42 @@ reductions; those graph-theoretic reductions are not newly formalized here.
 4. Arbitrarily large `m` force `q ≥ 1/3`. The Lean proof uses an explicit
    Archimedean contradiction, so no measure-theoretic limiting machinery is needed.
 
+## Concrete process results
+
+The process representation retains each lineage's complete labelled binary tree.
+Pruning deletes unselected labels, suppresses unary vertices and removes empty
+lineages. The added results correspond to numbered theorems in the paper:
+
+1. **Pair-clock restriction.** The explicit unordered clock list has one entry
+   per pair of lineage positions. Pruning preserves exactly the clocks with two
+   nonempty endpoints; the remaining mergers are silent for every test that
+   ignores forest order. This proves the Kingman generator identity for arbitrary
+   real test functions.
+2. **Conditional parental routing.** For every probability vector on a finite
+   parent set, with arbitrary real coordinates, independently routing the lineages
+   and then pruning has the same expectation as pruning first and then routing.
+   A finite mixture over a shared latent vector preserves this identity. The
+   conditional identity holds at every vector, but integration against a
+   continuous Dirichlet distribution is still a paper step.
+3. **Finite clock histories.** Both orientations of each merger are included, so
+   the transition operator preserves invariance under forest permutations. With
+   at most `N` lineages, pad the clock list to `C = N(N-1)` slots using self-loops.
+   There are exactly `C^k` histories after `k` ticks. Every order-invariant event
+   has the same history count after pruning as in the process started from the
+   pruned forest, using the **same fixed `N`**.
+4. **Explicit Poisson mixture.** For `N ≥ 2`, divide the event counts by `C^k` and
+   mix with Poisson weights of mean `Ct/2`, for `t ≥ 0`. The weights sum to one;
+   the event series converges, lies in `[0,1]`, and preserves the same pruning
+   identity. The time scale gives each unordered pair total rate one in the usual
+   uniformization construction.
+
+These results retain a precise boundary. The current code does **not** identify
+the Poisson mixtures obtained with different admissible capacities, construct the
+population-indexed stochastic execution on the network DAG, or formalize ancestral
+root completion and extraction of the final unrooted genealogy. The common-capacity
+identity alone does not prove `PairConsistent` across arbitrarily large sample
+sizes. The original `q ≥ 1/3` theorem and its proof are unchanged.
+
 ## Formal statements and layout
 
 | Result | Lean module |
@@ -77,22 +115,28 @@ reductions; those graph-theoretic reductions are not newly formalized here.
 | Exact collision correction and extension | [`Sampling`](lean/RootBlob/Sampling.lean) |
 | Concrete finite genealogy distributions | [`GenealogyDefs`](lean/RootBlob/GenealogyDefs.lean) |
 | Main population theorem and stem bound | [`GenealogyModel`](lean/RootBlob/GenealogyModel.lean) |
+| Labelled lineage trees, pruning and pair clocks | [`CoalescentDefs`](lean/RootBlob/CoalescentDefs.lean), [`CoalescentRestriction`](lean/RootBlob/CoalescentRestriction.lean) |
+| Real parental probabilities and finite latent mixtures | [`RoutingDefs`](lean/RootBlob/RoutingDefs.lean), [`ParentalRouting`](lean/RootBlob/ParentalRouting.lean) |
+| Symmetric clocks and explicit finite histories | [`CoalescentClockDefs`](lean/RootBlob/CoalescentClockDefs.lean), [`CoalescentDynamics`](lean/RootBlob/CoalescentDynamics.lean) |
+| Common-capacity Poisson event mixture | [`ClockMixtureDefs`](lean/RootBlob/ClockMixtureDefs.lean), [`ClockMixture`](lean/RootBlob/ClockMixture.lean) |
 | Standalone statements and matching solutions | [`Palomar package`](lean/palomar/RootBlob/) |
 
 The Challenge imports only Mathlib. Its definitions are copied exactly from the
-three definition modules. The Solution imports the proof library and repeats each
-Challenge statement unchanged. Only the Challenge's seven designated placeholders
-contain `sorry`; the proof library and Solution contain none.
+separate definition modules. The Solution imports the proof library and repeats
+each Challenge statement unchanged. Only designated Challenge placeholders contain
+`sorry`; the proof library and Solution contain none.
 
 ## Verification status
 
-**All checks passed in [isolated CI](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46272484503/job/141376262728)**
-on commit `0cad7d5f6141870a546cec8290e22d54a03277c7`:
+**The complete fifteen-statement package passed
+[isolated CI](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46279592564/job/141398509585)**
+on commit `c1d51e51d89fb2fbb7224bb4f44c348159cbe2b2`, including the concrete
+process and Poisson-mixture modules:
 
 - `lake build` compiled the complete proof library, Challenge and Solution.
-- The all-declaration axiom audit permits only `propext`, `Classical.choice` and
-  `Quot.sound`; the proof library and Solution contain no admissions.
-- Sandboxed Comparator accepted all **seven** Challenge/Solution statements and
+- The axiom audit checked **524 project declarations**, permitting only `propext`,
+  `Classical.choice` and `Quot.sound`; the proof library and Solution contain no admissions.
+- Sandboxed Comparator accepted all **15** Challenge/Solution statements and
   their dependency definitions. Both Lean's kernel and the independent **NanoDa**
   checker accepted the exported proofs.
 - The standalone-definition synchronization check passed. Supplementary rational

@@ -121,10 +121,10 @@ def programRun {σ β ρ κ : Type} (I : QueryInterface σ β ρ κ) :
     Nat → σ → OracleProgram κ (SearchResult ρ)
   | 0, _ => .done ⟨none, 0⟩
   | fuel + 1, s => (programLocal I s).bind (fun step =>
-      match step with
-      | .done a => .done ⟨some a, 1⟩
-      | .more t => (programRun I fuel t).bind (fun result =>
-          .done ⟨result.answer, result.rounds + 1⟩))
+      Step.casesOn step
+        (fun a => .done ⟨some a, 1⟩)
+        (fun t => (programRun I fuel t).bind (fun result =>
+          .done ⟨result.answer, result.rounds + 1⟩)))
 
 /-- The four taxa are ordered so that `.first` denotes the split `ab|cd`. -/
 structure QuartetRequest (τ : Type) where
