@@ -53,6 +53,50 @@ theorem rootings_markedCount (a b g : Tree α) (h : g ∈ rootings a b) :
   · exact rootsFrom_markedCount p a b g h
   · rw [rootsFrom_markedCount p b a g h, Nat.add_comm]
 
+theorem rootsFrom_leaves_perm (a b g : Tree α) (h : g ∈ rootsFrom a b) :
+    g.leaves.Perm (a.leaves ++ b.leaves) := by
+  induction a generalizing b g with
+  | leaf x =>
+    simp only [rootsFrom, List.mem_singleton] at h
+    subst g
+    exact List.Perm.refl _
+  | fork a c ia ic =>
+    simp only [rootsFrom, List.mem_cons, List.mem_append] at h
+    rcases h with h | h | h
+    · subst g; exact List.Perm.refl _
+    · simpa [leaves, List.append_assoc] using ia _ _ h
+    · have ih := ic _ _ h
+      have hs : (c.leaves ++ (a.leaves ++ b.leaves)).Perm
+          ((a.leaves ++ c.leaves) ++ b.leaves) := by
+        simpa [List.append_assoc] using
+          (List.perm_append_comm (l₁ := c.leaves) (l₂ := a.leaves)).append_right b.leaves
+      exact ih.trans hs
+
+theorem rootings_leaves_perm (a b g : Tree α) (h : g ∈ rootings a b) :
+    g.leaves.Perm (Tree.fork a b).leaves := by
+  rcases List.mem_append.mp h with h | h
+  · exact rootsFrom_leaves_perm a b g h
+  · exact (rootsFrom_leaves_perm b a g h).trans List.perm_append_comm
+
+theorem rootsFrom_is_fork (a b g : Tree α) (h : g ∈ rootsFrom a b) :
+    ∃ x y, g = .fork x y := by
+  induction a generalizing b g with
+  | leaf x =>
+    simp only [rootsFrom, List.mem_singleton] at h
+    exact ⟨.leaf x, b, h⟩
+  | fork a c ia ic =>
+    simp only [rootsFrom, List.mem_cons, List.mem_append] at h
+    rcases h with h | h | h
+    · exact ⟨.fork a c, b, h⟩
+    · exact ia _ _ h
+    · exact ic _ _ h
+
+theorem rootings_is_fork (a b g : Tree α) (h : g ∈ rootings a b) :
+    ∃ x y, g = .fork x y := by
+  rcases List.mem_append.mp h with h | h
+  · exact rootsFrom_is_fork a b g h
+  · exact rootsFrom_is_fork b a g h
+
 theorem rootings_initial (a b : Tree α) : .fork a b ∈ rootings a b := by
   apply List.mem_append.mpr
   left
@@ -106,7 +150,8 @@ theorem exists_good_pair_from (a b : Tree α)
   | leaf x =>
     refine ⟨.fork (.leaf x) b, ?_, ?_, ?_⟩
     · simp [rootsFrom]
-    · simpa [rootGood, good, top, hits, ha] using ha
+    · change p x = true at ha
+      simp [rootGood, good, top, hits, ha]
     · exact good_compl_of_no_hits_right p (.leaf x) b hb
   | fork a c ia ic =>
     cases ea : hits p a <;> cases ec : hits p c

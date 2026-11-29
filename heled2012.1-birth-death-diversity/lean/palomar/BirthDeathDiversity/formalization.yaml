@@ -1,0 +1,177 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Exact birth-death average sequence diversity and extinction identifiability
+  description: Exact all-n positive-integral ASD formulas for supercritical and critical birth-death species
+    trees under the published Gernhard uniform stem-origin representation. Includes actual coalescent
+    waiting integration, strict extinction comparison and conditional identifiability, direct quadrature
+    enclosures, and exact rational beta cell masses. Partial progress on heled2012.1 with explicit biological
+    and formal boundaries.
+  authors:
+  - OpenAI Codex (AI-assisted research draft)
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  msc2020:
+  - 92D15
+  - 60J80
+  - 60J28
+sources:
+- title: Exact birth-death average sequence diversity and extinction identifiability
+  authors:
+  - OpenAI Codex (AI-assisted research draft)
+  type: original-proof
+  location: docs/paper.pdf in this directory
+  relationship: other
+  note: All eight numbered manuscript results match the verified theorem chain. Published stochastic-process
+    representation is a modelling input.
+- title: Sequence diversity under the multispecies coalescent with Yule process and constant population
+    size
+  authors:
+  - Joseph Heled
+  id: doi:10.1016/j.tpb.2011.12.007
+  type: article
+  location: Theoretical Population Biology 81 (2012), 97-101
+  relationship: background
+  note: Section 2.2 asks for the birth-death extension. Original waiting-time reduction and Yule formula
+    are credited background.
+  author_endorsement: not-contacted
+- title: The conditioned reconstructed process
+  authors:
+  - Tanja Gernhard
+  id: doi:10.1016/j.jtbi.2008.04.005
+  type: article
+  location: Journal of Theoretical Biology 253 (2008), 769-778
+  relationship: background
+  note: Uniform ordered merger ranks and ranked speciation-age law under uniform stem origin, conditioned
+    on n extant species. This representation theorem is cited, not assumed as a Lean axiom.
+  author_endorsement: not-contacted
+- title: On the distribution of interspecies correlation for Markov models of character evolution on Yule
+    trees
+  authors:
+  - Wim H. Mulder
+  - Forrest W. Crawford
+  id: doi:10.1016/j.jtbi.2014.09.016
+  type: article
+  location: Journal of Theoretical Biology 364 (2015), 275-283
+  relationship: background
+  note: Published pair-rank weights. Fixed crown-age Yule trait calculation has a different conditioning
+    convention and is not the target MSC expectation.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: 'All eight numbered paper results for the explicit finite ranked-age representation: merger counting,
+    beta expectation normalization, quantile identities, exponential coalescent waiting integration, exact
+    supercritical and critical ASD formulas, strict extinction monotonicity and conditional identification,
+    direct integral quadrature bounds, and polynomial/factorial evaluation of actual beta cell masses.
+    Complete continuous-time birth-death tree construction, subcritical priors, varying population sizes,
+    other age conditioning, and certified floating-point endpoint evaluation are outside scope.'
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel research, primary-source audit, exact rank checks, high-precision independent
+      integrations, Lean proof development, paper-to-theorem review, canonical-definition fidelity guard,
+      all-declarations axiom audit, and sandboxed Lean/NanoDa CI comparator.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace and GitHub Actions
+    prompting_notes: Continue with other unclaimed theoretical ILS questions; provide a matching paper,
+      verified Lean code and Palomar package.
+  spend_usd: not tracked
+  notes: AI-generated research draft. No independent human expert review or acceptance is implied.
+fidelity:
+  divergences: None for the numbered results. Both manuscript and Lean begin with the explicit ranked-age
+    model and the actual nested exponential waiting expectation. Analytic statements allow real extinction
+    parameters below the birth rate; the manuscript restricts biological interpretation to nonnegative
+    extinction. The external identification with the birth-death tree process is explicitly outside the
+    certificate.
+review:
+  status: self-assessed
+  reviewers:
+  - none
+  notes: Independent exact rational and high-precision numerical checks supplement the proof. Source search
+    did not find an earlier matching full calculation in the reviewed primary sources, but is not an exhaustive
+    priority guarantee.
+alignment:
+  namespace: BirthDeathDiversityChallenge
+  statements:
+  - source: 'Lemma 1: first-merger rank mass'
+    lean: BirthDeathDiversityChallenge.pairRankMass_eq_weight
+    module: BirthDeathDiversity.Solution
+    status: proved
+  - source: 'Lemma 1: rank normalization'
+    lean: BirthDeathDiversityChallenge.pairRankWeight_sum
+    module: BirthDeathDiversity.Solution
+    status: proved
+  - source: 'Lemma 2: supercritical quantile inverse'
+    lean: BirthDeathDiversityChallenge.supercritical_cdf_inverse
+    module: BirthDeathDiversity.Solution
+    status: proved
+  - source: 'Lemma 2: critical quantile inverse'
+    lean: BirthDeathDiversityChallenge.critical_cdf_inverse
+    module: BirthDeathDiversity.Solution
+    status: proved
+  - source: 'Lemma 2: explicit Laplace kernel'
+    lean: BirthDeathDiversityChallenge.supercritical_laplace_kernel
+    module: BirthDeathDiversity.Solution
+    status: proved
+  - source: 'Lemma 2: pure-birth reduction'
+    lean: BirthDeathDiversityChallenge.yule_quantile
+    module: BirthDeathDiversity.Solution
+    status: proved
+  - source: 'Lemma 3: actual coalescent waiting integral'
+    lean: BirthDeathDiversityChallenge.conditional_dissimilarity_formula
+    module: BirthDeathDiversity.Solution
+    status: proved
+  - source: 'Theorem 4: all-n supercritical ASD formula'
+    lean: BirthDeathDiversityChallenge.supercritical_asd_formula
+    module: BirthDeathDiversity.Solution
+    status: proved
+  - source: 'Theorem 5: exact critical ASD formula'
+    lean: BirthDeathDiversityChallenge.critical_asd_formula
+    module: BirthDeathDiversity.Solution
+    status: proved
+  - source: 'Theorem 6 proof: quantile integral representation'
+    lean: BirthDeathDiversityChallenge.quantile_integral_representation
+    module: BirthDeathDiversity.Solution
+    status: proved
+  - source: 'Theorem 6: weak extinction comparison'
+    lean: BirthDeathDiversityChallenge.asd_monotone_extinction
+    module: BirthDeathDiversity.Solution
+    status: proved
+  - source: 'Theorem 6: strict extinction comparison'
+    lean: BirthDeathDiversityChallenge.asd_strict_extinction
+    module: BirthDeathDiversity.Solution
+    status: proved
+  - source: 'Theorem 6: conditional extinction identifiability'
+    lean: BirthDeathDiversityChallenge.extinction_identifiable
+    module: BirthDeathDiversity.Solution
+    status: proved
+  - source: 'Theorem 7: direct Laplace grid bounds'
+    lean: BirthDeathDiversityChallenge.laplace_grid_enclosure
+    module: BirthDeathDiversity.Solution
+    status: proved
+  - source: 'Theorem 7: direct ASD grid bounds'
+    lean: BirthDeathDiversityChallenge.asd_grid_enclosure
+    module: BirthDeathDiversity.Solution
+    status: proved
+  - source: 'Lemma 8: exact finite beta cell formula'
+    lean: BirthDeathDiversityChallenge.rank_beta_cell_formula
+    module: BirthDeathDiversity.Solution
+    status: proved
+  - source: 'Lemma 8: rational uniform-grid masses'
+    lean: BirthDeathDiversityChallenge.uniform_rank_bin_formula
+    module: BirthDeathDiversity.Solution
+    status: proved
+acknowledgements: Lean 4, Mathlib, and the credited original phylogenetics authors.

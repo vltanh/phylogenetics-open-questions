@@ -69,7 +69,7 @@ theorem preCut_shared_zero {desc : β → Block α} (hd : DisjointDescendants de
     exact Finset.disjoint_left.mp (hd j k hne) hb (hCk hbC)
   exact hij (hik.trans hjk.symm)
 
-/-- The formal continuation reward is exactly the full leaf-genealogy clade count
+/-- The formal continuation reward is exactly the full leaf-clade-family count
 for distinct active lineage tags, including all pre-cut subtrees. -/
 theorem continuation_is_actual_clade_count [Fintype β] {r : ℕ}
     {s : Schedule β r} {h : History β r} (hh : Legal s h)

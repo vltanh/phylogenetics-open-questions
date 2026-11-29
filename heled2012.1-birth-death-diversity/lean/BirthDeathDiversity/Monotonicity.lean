@@ -27,21 +27,28 @@ theorem quantile_hasDerivAt {birth death u : ℝ} (hb : 0 < birth)
   have hfirst : HasDerivAt (fun v : ℝ => birth - death * v) (-death) u := by
     convert ((hasDerivAt_id u).const_mul death).const_sub birth using 1 <;> simp
   have hsecond : HasDerivAt (fun v : ℝ => birth * (1 - v)) (-birth) u := by
-    convert ((hasDerivAt_id u).const_sub 1).const_mul birth using 1 <;> ring
+    simpa using ((hasDerivAt_id u).const_sub 1).const_mul birth
+  have hb0 := ne_of_gt hb
+  have hu0' := ne_of_gt (sub_pos.mpr hu1)
+  have hnum0 := ne_of_gt hnum
+  have hnum2 : birth - u * death ≠ 0 := by simpa [mul_comm] using hnum0
   unfold birthDeathQuantile
   split_ifs with heq
   · subst death
     unfold criticalQuantile
     convert (hasDerivAt_id u).div hsecond (ne_of_gt hp) using 1
-    field_simp
-    <;> ring
+    · rfl
+    · simp only [id_eq]
+      field_simp [hb0, hu0', hnum0, hnum2]
+      <;> ring
   · have hrate : birth - death ≠ 0 := sub_ne_zero.mpr (Ne.symm heq)
     have hratio : (birth - death * u) / (birth * (1 - u)) ≠ 0 :=
       ne_of_gt (div_pos hnum hp)
     unfold supercriticalQuantile
     convert ((hfirst.div hsecond (ne_of_gt hp)).log hratio).div_const (birth - death) using 1
-    field_simp
-    <;> ring
+    · simp only [Pi.div_apply]
+      field_simp [hb0, hu0', hnum0, hnum2, hrate]
+      <;> ring
 
 theorem quantile_integral_representation {birth death u : ℝ} (hb : 0 < birth)
     (hd : death ≤ birth) (hu : u ∈ Ico (0 : ℝ) 1) :
@@ -115,7 +122,7 @@ theorem asd_monotone_extinction {n : ℕ} (hn : 2 ≤ n)
     birthDeathASD n birth death₁ N s ≤ birthDeathASD n birth death₂ N s := by
   rw [birth_death_asd_formula hn hb (le_trans h12 h2) hN hs,
     birth_death_asd_formula hn hb h2 hN hs]
-  have h := div_le_div_of_nonneg_right (pair_laplace_antitone_extinction hb h12 h2 hs)
+  have h := div_le_div_of_nonneg_right (pair_laplace_antitone_extinction (n := n) hb h12 h2 hs)
     (by positivity : 0 ≤ 1 + s * N)
   linarith
 

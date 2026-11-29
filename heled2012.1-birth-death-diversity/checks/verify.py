@@ -16,7 +16,7 @@ from __future__ import annotations
 import argparse
 from fractions import Fraction
 import json
-from math import comb
+from math import comb, factorial
 from pathlib import Path
 
 import mpmath as mp
@@ -134,17 +134,36 @@ def beta_cdf_fraction(n: int, k: int, u: Fraction) -> Fraction:
                 for j in range(n - k + 1, n + 1)), Fraction(0))
 
 
+def beta_primitive_fraction(p: int, q: int, u: Fraction) -> Fraction:
+    """The finite antiderivative betaPrimitive in BetaGridDefs.lean."""
+    return sum(((-1) ** j * comb(q, j) * u ** (p + j + 1) / (p + j + 1)
+                for j in range(q + 1)), Fraction(0))
+
+
+def beta_cell_fraction(n: int, k: int, a: Fraction, b: Fraction) -> Fraction:
+    """The exact factorial/polynomial expression betaCellMassFormula."""
+    p, q = n - k, k - 1
+    normalizer = Fraction(factorial(p) * factorial(q), factorial(p + q + 1))
+    return (beta_primitive_fraction(p, q, b)
+            - beta_primitive_fraction(p, q, a)) / normalizer
+
+
 def grid_bracket(n, birth, death, s, cells=64):
     """Exact rational cell masses; high-precision (not interval) endpoints."""
-    mixture_cdf = [sum((rank_weight(n, k) * beta_cdf_fraction(n, k, Fraction(i, cells))
-                       for k in range(2, n + 1)), Fraction(0))
+    components = [(rank_weight(n, k),
+                   [beta_cell_fraction(n, k, Fraction(0), Fraction(i, cells))
+                    for i in range(cells + 1)])
+                  for k in range(2, n + 1)]
+    mixture_cdf = [sum((w * cdf[i] for w, cdf in components), Fraction(0))
                    for i in range(cells + 1)]
+    weighted_max = sum((w * max(cdf[i + 1] - cdf[i] for i in range(cells))
+                        for w, cdf in components), Fraction(0))
     masses = [mixture_cdf[i + 1] - mixture_cdf[i] for i in range(cells)]
     assert min(masses) >= 0 and sum(masses) == 1
     values = [kernel(birth, death, s, mp.mpf(i) / cells) for i in range(cells + 1)]
     lower = mp.fsum(real(p) * values[i + 1] for i, p in enumerate(masses))
     upper = mp.fsum(real(p) * values[i] for i, p in enumerate(masses))
-    return lower, upper, max(masses)
+    return lower, upper, max(masses), weighted_max
 
 
 def run(dps=70):
@@ -168,6 +187,16 @@ def run(dps=70):
             for j in range(k + 1, n + 1):
                 survival *= 1 - Fraction(2, j * (j - 1))
             assert survival * Fraction(2, k * (k - 1)) == rank_weight(n, k)
+
+    # Independently compare the finite antiderivative with the binomial CDF,
+    # then with mpmath's incomplete beta.
+    for n in (2, 3, 5, 12):
+        for k in range(2, n + 1):
+            for u in (Fraction(1, 5), Fraction(7, 10)):
+                mass = beta_cell_fraction(n, k, Fraction(0), u)
+                assert mass == beta_cdf_fraction(n, k, u)
+                close('integer-beta CDF', real(mass),
+                      mp.betainc(n - k + 1, k, 0, real(u), regularized=True))
 
     # n, birth, death, mean coalescent population parameter, JC Laplace rate.
     cases = [(2, '1', '0', '0.7', '0.4'), (3, '1.3', '0', '0.4', '0.8'),
@@ -196,14 +225,16 @@ def run(dps=70):
                   hypergeometric_formula(n, birth, death, s))
         asd = asd_from_laplace(beta, population, s)
         assert 0 <= asd <= mp.mpf(3) / 4
-        lower, upper, max_mass = grid_bracket(n, birth, death, s)
+        lower, upper, max_mass, weighted_max = grid_bracket(n, birth, death, s)
         assert lower - tolerance <= beta <= upper + tolerance
         assert upper - lower <= real(max_mass) + tolerance
-        assert max_mass <= Fraction(n, 64)
+        assert max_mass <= weighted_max <= Fraction(n, 64)
         records.append(dict(n=n, birth=bs, death=ds, N=ns, s=ss,
             laplace=mp.nstr(beta, 35), asd=mp.nstr(asd, 35),
             direct_beta_error=mp.nstr(abs(direct - beta), 8),
-            grid64_width=mp.nstr(upper - lower, 12), max_bin_mass=str(max_mass)))
+            grid64_width=mp.nstr(upper - lower, 12), max_bin_mass=str(max_mass),
+            formal_grid_bound=str(weighted_max),
+            asd_grid_bound=mp.nstr(mp.mpf(3)/4*real(weighted_max)/(1+population*s), 12)))
         print(f'case {number:2d}: n={n:2d}, death/birth={mp.nstr(death/birth, 8)}, '
               f'ASD={mp.nstr(asd, 18)}', flush=True)
 

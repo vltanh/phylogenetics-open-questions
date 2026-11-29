@@ -26,7 +26,8 @@ theorem beta_ae_unit_interval (a b : ℝ) :
   rw [ae_withDensity_iff ((measurable_betaPDFReal a b).ennreal_ofReal)]
   filter_upwards [] with u hu
   by_contra h
-  exact hu (by simp [betaPDF, betaPDFReal, h])
+  have h' : ¬(0 < u ∧ u < 1) := by simpa only [Set.mem_Ioo] using h
+  exact hu (by simp [betaPDFReal, h'])
 
 theorem rank_age_integral (n k : ℕ) (hk : 1 ≤ k) (f : ℝ → ℝ) :
     (∫ u, f u ∂rankAgeMeasure n k) =
@@ -42,13 +43,15 @@ theorem rank_age_integral (n k : ℕ) (hk : 1 ≤ k) (f : ℝ → ℝ) :
   · have ha : (0 : ℝ) < (n - k : ℕ) + 1 := by positivity
     have hb : (0 : ℝ) < k := by exact_mod_cast (lt_of_lt_of_le (by decide : 0 < 1) hk)
     have hp := (betaPDFReal_pos hu.1 hu.2 ha hb).le
+    have hu' : 0 < u ∧ u < 1 := ⟨hu.1, hu.2⟩
     rw [Set.indicator_of_mem hu, smul_eq_mul, ENNReal.toReal_ofReal hp,
-      betaPDFReal, if_pos hu]
+      betaPDFReal, if_pos hu']
     rw [add_sub_cancel_right,
       show (k : ℝ) - 1 = ((k - 1 : ℕ) : ℝ) by rw [Nat.cast_sub hk]; norm_num,
       Real.rpow_natCast, Real.rpow_natCast]
     ring
-  · simp [hu, betaPDF, betaPDFReal]
+  · have hu' : ¬(0 < u ∧ u < 1) := by simpa only [Set.mem_Ioo] using hu
+    simp [hu, betaPDFReal, hu']
 
 theorem laplace_kernel_integrable {n k : ℕ} (hk : 1 ≤ k)
     {birth death s : ℝ} (hb : 0 < birth) (hd : death ≤ birth) (hs : 0 ≤ s) :

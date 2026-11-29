@@ -119,7 +119,7 @@ theorem merger_isForest {F I : Forest α} (hF : IsForest F) (hI : I ⊆ F) :
       exact ⟨a, subset_unionBlocks hB ha⟩
     have hdis {B : Block α} (hB : B ∈ F \ I) : Disjoint (unionBlocks I) B := by
       obtain ⟨hBF, hBI⟩ := Finset.mem_sdiff.mp hB
-      apply Finset.disjoint_biUnion_left.mpr
+      apply (Finset.disjoint_biUnion_left I id B).mpr
       intro C hC
       exact hF.2 C (hI hC) B hBF (by intro he; exact hBI (he ▸ hC))
     unfold merge

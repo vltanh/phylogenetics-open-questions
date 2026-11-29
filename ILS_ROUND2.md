@@ -6,9 +6,17 @@ This batch continues after PR #13 and selects different questions that were open
 | --- | --- | --- | --- |
 | 1 | `allman2011-clades.1` (2011) | Clade recovery for exchangeable multiple-merger models | Legal merger histories, genuine clade counts, arbitrary taxa, and a strict triple-gap criterion; continuous-time embedding stated separately. |
 | 2 | `gorecki2012-deep.1` (2012) | Reconcile both an unrooted gene tree and an unrooted species tree | Steiner-hull characterization and a near-linear algorithm; the requested linear bound remains a separate question. |
-| 3 | `heled2012.1` (2012) | Average sequence dissimilarity for birth–death species trees | Exact all-n supercritical and critical formulas under the uniform stem-origin prior, plus extinction monotonicity. |
+| 3 | `heled2012.1` (2012) | Average sequence dissimilarity for birth–death species trees | Exact all-n supercritical and critical formulas under the uniform stem-origin prior, plus strict extinction identifiability and exact quadrature enclosures. |
 
-The directories follow the Fischer–Pott reference layout. Their final READMEs and CI results specify exactly which claims are kernel-checked. This initial commit is a research/verification checkpoint, not a declaration that every original question has been settled.
+The three directories follow the Fischer–Pott reference layout and contain a paper/PDF, Lean library, independent checks, and Palomar Challenge/Solution/metadata package. All three catalogue entries are marked **partial**: the precise scope is established and the remaining original question is preserved. PR #25 contains the batch.
+
+## Established results
+
+- **Exchangeable clades:** legal finite partition mergers, delayed activation and unequal descendant blocks imply a clade-score gap at least the resolved mass, hence strict rooted-triple recovery when that mass is positive. The actual-subset Lambda pair rate equals the mass functional. A continuous-time MSC construction and its disintegration remain open in this package.
+- **Unrooted reconciliation:** the minimum clade lineage count is the complementary gene-tree hull length minus twice its leaf count plus three. A single gene rooting attains all these minima; minimizing species-root hull scores attains the joint optimum. Sparse union semantics and an amortized bound are verified. The companion O(n log n) implementation passes exhaustive small-tree tests; complete Python refinement and the original O(n) target remain open.
+- **Birth–death diversity:** exact all-n positive-integral formulas cover supercritical and critical rates under the improper uniform stem-origin prior. Strict extinction monotonicity identifies extinction with the other parameters fixed. Verified grid enclosures use exact rational beta cell masses. The published ranked-age representation is the formal model boundary; subcritical priors, other conditioning and certified floating-point evaluation are not claimed.
+
+Local Lean builds, axiom audits, Challenge fidelity checks and independent mathematical checks pass. The shared workflow performs fresh source builds and sandboxed Lean/NanoDa comparison. Final run links and outcomes are recorded in the PR and verification report.
 
 ## Parked attempt: complete-taxon MDC hardness
 

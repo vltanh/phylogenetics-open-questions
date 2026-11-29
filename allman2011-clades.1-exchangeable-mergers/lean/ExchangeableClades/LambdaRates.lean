@@ -96,7 +96,12 @@ theorem tagged_subset_count {α : Type*} [DecidableEq α]
     (k : ℕ) (hk : 2 ≤ k) :
     ((F.powersetCard k).filter (fun I => ({a, b} : Finset α) ⊆ I)).card =
       (F.card - 2).choose (k - 2) := by
-  have hsub : ({a, b} : Finset α) ⊆ F := by simp [ha, hb]
+  have hsub : ({a, b} : Finset α) ⊆ F := by
+    intro x hx
+    rcases Finset.mem_insert.mp hx with rfl | hx
+    · exact ha
+    · have he : x = b := Finset.mem_singleton.mp hx
+      exact he.symm ▸ hb
   have hcard : ({a, b} : Finset α).card = 2 := Finset.card_pair hab
   simpa only [hcard] using
     Finset.card_filter_powersetCard_subset ({a, b} : Finset α) F k hsub

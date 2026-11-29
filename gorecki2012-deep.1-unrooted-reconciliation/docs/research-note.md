@@ -1,7 +1,10 @@
 # Both roots under deep coalescence: research checkpoint
 
-This is an unfinished research derivation, not a claim that the catalogue question
-has been solved or that the implementation below has been formally verified.
+This is the initial research checkpoint, retained to document the route and the
+failed shortcut. The mathematical hull and joint-root reductions below have
+since been proved in Lean; the current scope is in `../README.md` and the seven
+theorems of `paper.pdf`. The complete Python refinement remains unverified, and
+the catalogue question's linear-time target remains open.
 
 ## Target and scope
 

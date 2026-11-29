@@ -124,6 +124,44 @@ finding, not a proof of publication priority.
 The result does not address arbitrary demographic trajectories, variable
 population sizes, incomplete sampling, or a different origin/crown prior.
 
+## Certified quadrature and exact cell masses
+
+`Quadrature.lean` proves a measure-theoretic enclosure on an actual partition
+into intervals `(x_i,x_{i+1}]`. For an antitone kernel taking values in `[0,1]`,
+the right-endpoint sum is a lower bound, the left-endpoint sum is an upper
+bound, and their difference is at most the largest cell mass. The proof
+decomposes the integral over disjoint cells and telescopes the endpoint drops.
+
+`KernelQuadrature.lean` applies this theorem to every beta component of the
+birth–death rank mixture, then to ASD. The endpoint at `u=1` is explicitly
+defined as `0` when `s>0` and `1` when `s=0`; this preserves the kernel almost
+everywhere and avoids Lean's total-function values of division and logarithm
+at the singular endpoint. The certified mixture error is
+`Σ_k w(n,k) max_i p(k,i)`, with actual beta probabilities `p(k,i)`. The ASD
+width is bounded by this quantity times `3/[4(1+sN)]`.
+
+`BetaGrid.lean` additionally derives these cell probabilities from the actual
+beta measure as finite polynomial and factorial expressions. For nonnegative
+integers `p,q`, define
+
+\[
+ A_{p,q}(x)=\sum_{j=0}^{q}(-1)^j\binom qj
+              \frac{x^{p+j+1}}{p+j+1},\qquad
+ B_{p,q}=\frac{p!q!}{(p+q+1)!}.
+\]
+
+For `p=n-k`, `q=k-1`, `2≤k`, and `0≤a≤b≤1`, the verified identity is
+`Beta(p+1,q+1)((a,b]) = (A(b)-A(a))/B`. Thus rational grid endpoints give
+exact rational cell masses, including the final cell ending at `1`.
+The proof expands the integer powers, integrates each monomial, and derives
+the beta normalizer from the gamma factorial identity. It does not assume a
+CDF identity or the desired quadrature bounds. The standard binomial-tail
+CDF gives an independent numerical cross-check (see
+[NIST DLMF 8.17.5](https://dlmf.nist.gov/8.17.E5)).
+
+The package does not claim a formally verified `n/M` error rate or an
+outward-rounded implementation of transcendental endpoint evaluation.
+
 ## Reproducible numerical check
 
 Run from this directory's parent:
@@ -142,9 +180,11 @@ the exponential MSC waiting integral, Heled's general and `n=3` formulas,
 and the two-species Yule/critical expressions. Rank identities through
 `n=30` use exact rational arithmetic.
 
-The grid illustration computes integer-beta bin masses as exact rational
-binomial tails. Its endpoint kernel evaluations use high-precision floating
+The grid illustration computes integer-beta bin masses using the exact
+finite antiderivative proved in `BetaGrid.lean`, and compares it with an
+independent binomial-tail expression. Its endpoint kernel evaluations use high-precision floating
 point, not outward-rounded interval arithmetic. Numerical agreement and
 these example brackets supplement the Lean proofs; they are not themselves
-formal certificates. The generated `checks/results.json` records the run's
+formal certificates. The recorded run passed 505 comparisons, with largest discrepancy `2.90865e-66`.
+The generated `checks/results.json` records the run's
 precision, comparison count, discrepancies, and parameter values.

@@ -13,7 +13,7 @@ import json
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from algorithm import all_species_scores
+from algorithm import all_species_scores, root_gene_for_split, reconcile
 
 
 def node(a, b):
@@ -155,6 +155,9 @@ def check(n):
             scores, merger = all_species_scores(gadj, glabels, sadj, slabels)
             for edge, s in rootings(sadj, slabels).items():
                 assert scores[edge] == min(dc(g, s) for g in gs)
+                marked = {x for x in range(n) if mask(s[0]) & (1 << x)}
+                g_edge = root_gene_for_split(gadj, glabels, marked)
+                assert dc(actual_roots[g_edge], s) == scores[edge]
     return {"taxa": n, "unrooted_trees": len(groups), "hull_identities": hull_checks,
             "literal_reconciliation_scores": score_checks,
             "fast_all_root_pair_instances": len(groups)**2}
@@ -175,6 +178,10 @@ def pendant_counterexample():
     assert best==4 and min(common)==5
     fast,_=all_species_scores(*adjacency(G),*adjacency(S))
     assert min(fast.values())==best
+    def strings(t):
+        return chr(97+t) if isinstance(t,int) else [strings(t[0]),strings(t[1])]
+    result = reconcile(strings(G), strings(S))
+    assert result["extra_lineages"] == 4
     return {"taxa": 8, "optimal": best, "common_pendant_scores": common}
 
 

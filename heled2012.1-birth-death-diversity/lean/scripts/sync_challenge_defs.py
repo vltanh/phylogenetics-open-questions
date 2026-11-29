@@ -11,6 +11,9 @@ TARGETS = {
     "Waiting": ["conditional_dissimilarity_formula"],
     "Main": ["supercritical_asd_formula", "critical_asd_formula"],
     "Monotonicity": ["quantile_integral_representation", "asd_monotone_extinction"],
+    "Strict": ["asd_strict_extinction", "extinction_identifiable"],
+    "KernelQuadrature": ["laplace_grid_enclosure", "asd_grid_enclosure"],
+    "BetaGrid": ["rank_beta_cell_formula", "uniform_rank_bin_formula"],
 }
 PROOF_ARGUMENTS = {
     "pairRankMass_eq_weight": "hk hkn",
@@ -24,6 +27,12 @@ PROOF_ARGUMENTS = {
     "critical_asd_formula": "hn hb hN hs",
     "quantile_integral_representation": "hb hd hu",
     "asd_monotone_extinction": "hn hb h12 h2 hN hs",
+    "asd_strict_extinction": "hn hb h12 h2 hN hs",
+    "extinction_identifiable": "hn hb h1 h2 hN hs heq",
+    "laplace_grid_enclosure": "(n := n) (m := m) (birth := birth) (death := death) (s := s) hm hb hd hs",
+    "asd_grid_enclosure": "(n := n) (m := m) (birth := birth) (death := death) (N := N) (s := s) hn hm hb hd hN hs",
+    "rank_beta_cell_formula": "(n := n) (k := k) (a := a) (b := b) hk ha hab hb",
+    "uniform_rank_bin_formula": "(n := n) (k := k) (m := m) (i := i) hk hm hi",
 }
 
 
@@ -34,9 +43,11 @@ def render():
     check_definition_modules()
     namespace = ("namespace BirthDeathDiversityChallenge\nopen BirthDeathDiversity\n"
                  "open MeasureTheory ProbabilityTheory Set Finset\nopen scoped BigOperators\n\n")
-    challenge = ("module\n\npublic import BirthDeathDiversity.AnalyticDefs\n\n"
+    challenge = ("module\n\npublic import BirthDeathDiversity.KernelQuadratureDefs\n"
+                 "public import BirthDeathDiversity.BetaGridDefs\n\n"
                  "@[expose] public section\n\n" + namespace)
-    solution = ("module\n\npublic import BirthDeathDiversity.Monotonicity\n\n"
+    solution = ("module\n\npublic import BirthDeathDiversity.Strict\n"
+                "public import BirthDeathDiversity.BetaGrid\n\n"
                 "@[expose] public section\n\n" + namespace)
     for module, names in TARGETS.items():
         source = (ROOT / f"BirthDeathDiversity/{module}.lean").read_text()
@@ -58,6 +69,9 @@ def check_definition_modules():
     expected = {
         "RankDefs": set(),
         "AnalyticDefs": {"RankDefs"},
+        "QuadratureDefs": set(),
+        "KernelQuadratureDefs": {"QuadratureDefs", "AnalyticDefs"},
+        "BetaGridDefs": {"AnalyticDefs"},
     }
     for module, dependencies in expected.items():
         source = strip_comments((ROOT / f"BirthDeathDiversity/{module}.lean").read_text())

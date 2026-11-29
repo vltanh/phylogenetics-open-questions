@@ -7,21 +7,21 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\E}{\mathbb E}
 \newcommand{\B}{\mathrm B}
-\title{Exact birth--death average sequence diversity\\and extinction monotonicity}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI ChatGPT}
+\title{Exact birth--death average sequence diversity\\and extinction identifiability}
+\author{Research draft prepared with AI assistance}
 \date{November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Heled asked for average sequence dissimilarity under a birth--death species-tree prior in place of a Yule prior. We give an exact finite positive-integral formula for every sample size, for supercritical and critical constant-rate birth--death trees under Gernhard's uniform stem-origin prior. The within-population coalescent contribution separates as a single rational factor. A quantile coupling proves that increasing extinction, at fixed birth rate, increases average sequence dissimilarity throughout the supercritical-to-critical range. The finite rank law, probability-measure calculation, explicit integral formulas, and coupling inequalities have matching Lean statements. The identification of Gernhard's ranked-age representation with the underlying birth--death tree process is cited background, not an additional Lean construction of that process.
+Heled asked for average sequence dissimilarity under a birth--death species-tree prior in place of a Yule prior. We give an exact finite positive-integral formula for every sample size, for supercritical and critical constant-rate birth--death trees under Gernhard's uniform stem-origin prior. The within-population coalescent contribution separates as a single rational factor. A quantile coupling proves that, for positive mutation rate, average sequence dissimilarity is strictly increasing in extinction throughout the supercritical-to-critical range. Extinction is therefore identifiable when the other parameters are fixed. The finite rank law, probability-measure calculation, explicit integral formulas, and coupling inequalities have matching Lean statements. The identification of Gernhard's ranked-age representation with the underlying birth--death tree process is cited background, not an additional Lean construction of that process.
 \end{abstract}
 
 \section{Question, conditioning, and scope}
 Heled's sequence-diversity calculation \cite{heled} draws a species tree, then a gene genealogy from the multispecies coalescent, and finally character states from the Jukes--Cantor model. Catalogue question \texttt{heled2012.1} asks to replace the pure-birth species tree by a birth--death process. The conditioning convention matters: a fixed crown age, a fixed stem age, a uniform prior on stem origin, and the age of an embedded subtree give different answers.
 
-We use birth rate $\lambda>0$, extinction rate $0\le\delta\le\lambda$, and $n\ge2$ extant species with complete sampling. The stem-origin prior is uniform on $(0,\infty)$ before conditioning on $n$, as in Gernhard \cite{gernhard}. Every population has the same two-lineage coalescent waiting mean $N>0$. Write $s=8\mu/3\ge0$, where $\mu$ is the Jukes--Cantor mutation rate. Thus a gene pair coalescing $t$ time units in the past differs with probability $\frac34(1-e^{-st})$.
+We use birth rate $\lambda>0$, extinction rate $0\le\delta\le\lambda$, and $n\ge2$ extant species with complete sampling. The improper stem-origin prior is uniform on $(0,\infty)$ before conditioning on $n$, as in Gernhard \cite{gernhard}. Every population has the same two-lineage coalescent waiting mean $N>0$. Write $s=8\mu/3\ge0$, where $\mu$ is the Jukes--Cantor mutation rate. Thus a gene pair coalescing $t$ time units in the past differs with probability $\frac34(1-e^{-st})$.
 
-The results below apply to all $n$, not a fixed small-tree catalogue. They do not address varying population sizes, a fixed tree age, subcritical birth--death priors, or arbitrary substitution models. Published rank and age laws are explicitly credited. The new calculation concerns their composition with the multispecies coalescent and the resulting extinction comparison.
+The results below apply to all $n$, not a fixed small-tree catalogue. They do not address varying population sizes, a fixed tree age, subcritical birth--death priors, or arbitrary substitution models. Published rank and age laws are explicitly credited. The new calculation concerns their composition with the multispecies coalescent and the resulting extinction comparison. The analytic identities also hold for real parameters $\delta\le\lambda$ without the lower bound $\delta\ge0$; the formulas and expectations then refer to the explicit ranked-age model, with a biological birth--death interpretation only for nonnegative rates.
 
 \section{The ranked-age representation}
 For $2\le k\le n$, define
@@ -62,13 +62,13 @@ Q_{\lambda,\delta}(u)=
 Equivalently, the $n-1$ speciation ages are the lower $n-1$ order statistics of $n$ transformed uniform draws; the maximum is the \emph{stem origin}. Retaining it as a speciation event would shift the beta parameters and give a different answer. The time-rescaling treatment of \cite{ignatieva} provides a further description of this representation.
 
 \begin{lemma}[Explicit quantile identities]\label{lem:quantile}
-For $0<u<1$, the quantiles in \eqref{eq:time} are nonnegative and invert
+For $\lambda>0$, real $\delta\le\lambda$, and $0<u<1$, the quantiles in \eqref{eq:time} are nonnegative and invert
 \[
 F_{\lambda,\delta}(t)=\frac{\lambda(1-e^{-(\lambda-\delta)t})}{\lambda-\delta e^{-(\lambda-\delta)t}}
 \quad(\delta<\lambda),\qquad
 F_{\lambda,\lambda}(t)=\frac{\lambda t}{1+\lambda t}.
 \]
-If $r=\lambda-\delta>0$, $q=\delta/\lambda$, and $a=s/r$, then
+If $r=\lambda-\delta>0$, $q=\delta/\lambda$, and $a=s/r$ for any real $s$, then
 \begin{equation}\label{eq:kernel}
 e^{-sQ_{\lambda,\delta}(u)}=
 \left(\frac{1-u}{1-qu}\right)^a.
@@ -101,7 +101,7 @@ Expand the integrand as a constant multiple of the difference of exponentials wi
 \end{proof}
 
 \begin{theorem}[All-sample-size supercritical formula]\label{thm:super}
-For $n\ge2$, $\lambda>\delta\ge0$, $N>0$, and $s\ge0$, put $r=\lambda-\delta$, $q=\delta/\lambda$, $a=s/r$. Define the positive Euler integral
+For $n\ge2$, $\lambda>0$, real $\delta<\lambda$, $N>0$, and $s\ge0$, put $r=\lambda-\delta$, $q=\delta/\lambda$, $a=s/r$. Define the positive Euler integral
 \[
 J_{m,k}(a,q)=\int_0^1 u^m(1-u)^{k-1}
 \left(\frac{1-u}{1-qu}\right)^a du.
@@ -133,12 +133,13 @@ All integrands in the two formulas are nonnegative. The formulas are therefore s
 
 \section{Extinction comparison}
 \begin{theorem}[Monotonicity through criticality]\label{thm:monotone}
-Fix $n\ge2$, $\lambda>0$, $N>0$, and $s\ge0$. If $0\le\delta_1\le\delta_2\le\lambda$, then
+Fix $n\ge2$, $\lambda>0$, $N>0$, and $s\ge0$. If real parameters satisfy $\delta_1\le\delta_2\le\lambda$, then
 \[
 Q_{\lambda,\delta_1}(u)\le Q_{\lambda,\delta_2}(u)\quad(0<u<1),\qquad
 L_n(s;\delta_2)\le L_n(s;\delta_1),\qquad
 D_n(\delta_1)\le D_n(\delta_2).
 \]
+If $\delta_1<\delta_2$, the quantile inequality is strict for every $0<u<1$. If also $s>0$, both expectation inequalities are strict. Consequently, with $n,\lambda,N,s>0$ fixed as above, equality of the two ASD values implies $\delta_1=\delta_2$.
 \end{theorem}
 \begin{proof}
 Differentiation of either branch of \eqref{eq:time}, followed by the fundamental theorem of calculus and $Q_{\lambda,\delta}(0)=0$, gives
@@ -146,9 +147,77 @@ Differentiation of either branch of \eqref{eq:time}, followed by the fundamental
 Q_{\lambda,\delta}(u)=\int_0^u\frac{dv}{(1-v)(\lambda-\delta v)}.
 \]
 The denominator is positive on $[0,u]$. Increasing $\delta$ decreases it, so the quantile increases. Couple the two models by the same merger rank and the same beta draw. Since $e^{-st}$ decreases with $t$, each rank-conditional Laplace transform decreases. The rank weights are nonnegative; their weighted sum also decreases. Formula \eqref{eq:D}, whose denominator is positive, proves the final inequality.
+
+If $\delta_1<\delta_2$, the two continuous integrands in the quantile representation are strictly ordered at every $0<v\le u$, so their integrals are strictly ordered. For $s>0$, the exponential transforms are strictly ordered everywhere on $(0,1)$. Each beta measure gives that interval probability one; equality of the two integrals would force equality almost everywhere, a contradiction. Every rank weight is positive and there is at least one rank, so the mixture comparison is strict. Distinct extinction rates therefore give distinct ASD values.
 \end{proof}
 
-The comparison fixes the birth rate, not the net diversification rate. It makes no assertion beyond $\delta=\lambda$, and it does not identify extinction from a single diversity statistic.
+The comparison fixes the birth rate, not the net diversification rate. It makes no assertion beyond $\delta=\lambda$, and it does not jointly identify unknown birth, extinction, and population-size parameters from one diversity statistic.
+
+\section{Finite quadrature enclosures}
+The positive-integral formulas also admit explicit upper and lower sums. For
+$M\ge1$, let $x_i=i/M$ and let $p_{k,i}$ be the actual probability of
+$(x_i,x_{i+1}]$ under $\operatorname{Beta}(n-k+1,k)$. Extend
+$h(u)=e^{-sQ_{\lambda,\delta}(u)}$ from $0\le u<1$ by $h(1)=0$ when
+$s>0$, and by $h(1)=1$ when $s=0$. This endpoint convention changes no
+beta expectation. Define
+\[
+ L_M=\sum_{k=2}^n w_{n,k}\sum_{i=0}^{M-1}p_{k,i}h(x_{i+1}),\qquad
+ U_M=\sum_{k=2}^n w_{n,k}\sum_{i=0}^{M-1}p_{k,i}h(x_i),\qquad
+ E_M=\sum_{k=2}^n w_{n,k}\max_{0\le i<M}p_{k,i}.
+\]
+\begin{theorem}[Verified quadrature enclosure]\label{thm:quadrature}
+Under the assumptions of Theorem~\ref{thm:monotone},
+\[
+ L_M\le L_n(s)\le U_M,\qquad U_M-L_M\le E_M.
+\]
+Consequently
+\[
+ \frac34\left(1-\frac{U_M}{1+sN}\right)\le D_n\le
+ \frac34\left(1-\frac{L_M}{1+sN}\right),
+\]
+and the difference between these two diversity bounds is at most
+$3E_M/[4(1+sN)]$.
+\end{theorem}
+\begin{proof}
+The derivative in the quantile representation is nonnegative, so $Q$ increases
+on $[0,1)$ and $h$ decreases on $[0,1]$. Integrate
+$h(x_{i+1})\le h(u)\le h(x_i)$ on each disjoint grid cell and sum. The cells
+cover a set of beta probability one. For a fixed rank, the difference of the
+two sums is bounded by
+\[
+ \max_i p_{k,i}\sum_{i=0}^{M-1}\bigl(h(x_i)-h(x_{i+1})\bigr)
+ =\max_i p_{k,i}\bigl(h(0)-h(1)\bigr)\le\max_i p_{k,i}.
+\]
+Average with the nonnegative rank weights and apply \eqref{eq:D}.
+\end{proof}
+
+\begin{lemma}[Finite evaluation of cell probabilities]\label{lem:betacell}
+For nonnegative integers $p,q$ define
+\[
+ A_{p,q}(x)=\sum_{j=0}^{q}(-1)^j\binom qj\frac{x^{p+j+1}}{p+j+1},
+ \qquad B_{p,q}=\frac{p!q!}{(p+q+1)!}.
+\]
+For $k\ge2$, $p=n-k$, $q=k-1$, and $0\le a\le b\le1$, the actual
+$\operatorname{Beta}(p+1,q+1)$ cell probability equals
+\[
+ \Pr(a<U\le b)=\frac{A_{p,q}(b)-A_{p,q}(a)}{B_{p,q}}.
+\]
+Here $n-k$ denotes truncated natural subtraction if $k>n$; all mixture
+applications have $k\le n$. In particular, every $p_{k,i}$ above is rational
+and has an exact finite formula.
+\end{lemma}
+\begin{proof}
+The binomial theorem expands $x^p(1-x)^q$ as
+$\sum_{j=0}^q(-1)^j\binom qj x^{p+j}$. Integrating its finitely many monomials
+gives $A_{p,q}(b)-A_{p,q}(a)$. The gamma-factorial identity gives
+$\B(p+1,q+1)=B_{p,q}$. Expanding the beta measure's density on $(a,b]$ proves
+the claim, including the zero-measure endpoints.
+\end{proof}
+
+These are exact real-arithmetic error bounds with exact rational cell masses.
+The independent checker evaluates these masses using rational arithmetic and
+checks endpoint kernels at high precision; it is not a certified floating-point
+or interval-arithmetic implementation.
 
 \section{Formal scope and reproducibility}
 The formalization begins with the explicit finite ranked-age representation \eqref{eq:w}--\eqref{eq:time}. Gernhard's theorem connecting it to the continuous-time birth--death process is a published modelling input. Lean verifies the finite merger-count calculation, normalized beta laws, all subsequent integrals, rational and exponential identities, and the comparison proof. It does not formalize a sample space of complete birth--death trees or a pathwise construction of the multispecies coalescent. Every new numbered result has the same hypotheses and proof structure in Lean.
@@ -162,7 +231,9 @@ Lemma~\ref{lem:quantile} & \texttt{supercritical\_cdf\_inverse}, \texttt{critica
 Lemma~\ref{lem:waiting} & \texttt{conditional\_dissimilarity\_formula}, \texttt{within\_species\_formula}\\
 Theorem~\ref{thm:super} & \texttt{birth\_death\_asd\_formula}, \texttt{supercritical\_laplace\_formula}, \texttt{supercritical\_asd\_formula}\\
 Theorem~\ref{thm:critical} & \texttt{critical\_laplace\_formula}, \texttt{critical\_asd\_formula}\\
-Theorem~\ref{thm:monotone} & \texttt{quantile\_integral\_representation}, \texttt{quantile\_monotone\_extinction}, \texttt{pair\_laplace\_antitone\_extinction}, \texttt{asd\_monotone\_extinction}\\\bottomrule
+Theorem~\ref{thm:monotone} & \texttt{quantile\_integral\_representation}, \texttt{quantile\_monotone\_extinction}, \texttt{pair\_laplace\_antitone\_extinction}, \texttt{asd\_monotone\_extinction}, \texttt{asd\_strict\_extinction}, \texttt{extinction\_identifiable}\\
+Theorem~\ref{thm:quadrature} & \texttt{rank\_laplace\_grid\_enclosure}, \texttt{laplace\_grid\_enclosure}, \texttt{asd\_grid\_enclosure}\\
+Lemma~\ref{lem:betacell} & \texttt{rank\_beta\_cell\_formula}, \texttt{uniform\_rank\_bin\_formula}\\\bottomrule
 \end{tabular}
 \end{center}
 

@@ -126,6 +126,20 @@ def extraScore [DecidableEq α] (g s : Tree α) : Nat :=
 def edgeScore [DecidableEq α] (a b s : Tree α) : Nat :=
   ((speciesColors s).map (fun q => frontier q a b - 1)).sum
 
+/-- Directly evaluable all-side hull formula; natural subtraction is exact
+on represented proper species clades. -/
+def hullScore [DecidableEq α] (a b s : Tree α) : Nat :=
+  ((speciesColors s).map (fun q => edgeHull q a b + 2 -
+    2 * (markedCount q a + markedCount q b))).sum
+
+def chooseMin (f : Tree α → Nat) (fallback : Tree α) : List (Tree α) → Tree α
+  | [] => fallback
+  | t :: ts => let best := chooseMin f fallback ts
+      if f t ≤ f best then t else best
+
+def bestSpeciesRoot [DecidableEq α] (a b s t : Tree α) : Tree α :=
+  chooseMin (hullScore a b) (.fork s t) (rootings s t)
+
 def SplitDominated (p : α → Bool) (qs : List (α → Bool)) : Prop :=
   ∀ q ∈ qs, ColorLE p q ∨ ColorLE (compl p) q
 
