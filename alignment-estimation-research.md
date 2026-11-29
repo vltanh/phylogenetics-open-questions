@@ -41,8 +41,8 @@ the repository's draft-result convention. All three verification entries are
 accepted them in this pass. These are separate mathematical-scope and
 machine-verification assessments.
 
-For a further pass, first run the supplied kernel and Comparator checks, then
-benchmark GeoPIP within the published inference pipeline. A new theoretical
+Kernel and Comparator checks remain separate follow-up work, as does
+benchmarking GeoPIP within the published inference pipeline. A new theoretical
 trace attempt should preserve the pairwise promise from its first construction.
 An average-case Waterman theorem needs an explicit input distribution before
 either an upper bound or a counterexample can answer it.
@@ -101,7 +101,7 @@ to future work. The intended contribution here completes that route. Generic
 geometric-series resummation and sum-product dynamic programming are prior
 mathematics, not new claims.
 
-## Verification policy
+## First-pass verification and shared policy
 
 The three independent Challenge/Solution pairs contain 60 targets: 22 for
 Waterman, 12 for trace alignment, and 26 for GeoPIP. Static checks synchronize
@@ -129,3 +129,110 @@ must contain complete proof terms without admitted results.
 Research papers and code are AI-written drafts. No human peer review,
 exhaustive novelty certification, Palomar registration, or submission acceptance
 is claimed.
+
+## Second pass: different questions
+
+The continuation adds three different question directories to the same draft
+PR. Three agents again work independently, with the integrating agent reviewing
+the mathematics, source interpretation, implementation, and proof interfaces.
+The oldest selected question is from 1993. Problems already covered by other
+open PRs, and questions with a published resolution found during source review,
+are excluded from new research claims.
+
+| Priority | Question | Result and reason to pursue it | Boundary |
+| --- | --- | --- | --- |
+| 1 | `gusfield1993.1` | An inexpensive input-specific certificate: if terminal MST weight is `M` and terminal diameter is `D`, every evolutionary tree costs at least `(M+D)/2`. Thus the MST ratio is at most `2M/(M+D)`, improving the original worst-case factor. A star family makes the bound sharp using only these summaries. | Metric tree measure; pairwise distances must satisfy the stated distance laws. Stronger endpoint-path bounds can use more of the distance matrix. |
+| 2 | `akutsu2000.2` | A relative-entropy inequality and feasible clone rounding give a PTAS reduction for background-proportional pseudocounts. Fixed rational mass and effectively sublinear rational schedules of polynomial numerical height inherit the published no-PTAS result. | The original question covers more scoring conventions. Linear or larger mass, non-background priors, and integrated Bayesian scores remain open here. Complexity-theory machinery is a paper argument, with its exact analytic and combinatorial premises supplied in Lean. |
+| 3 | `zhai2017.7` | Finite-state Markov rate categories admit exact empty-block elimination, fixed-alignment likelihood evaluation, a posterior count moment, and joint MAP history reconstruction. | The alignment, phylogeny, and category parameters are supplied. The complexity claim counts arithmetic operations after block likelihoods are available. |
+
+### Strengthening and rejected shortcuts
+
+The MST development constructs covering walks from arbitrary labelled trees;
+it does not assume the desired traversal bound as an input. Sharp examples
+include literal insertion/deletion distances between homopolymers. That string
+realization allows the alphabet to grow with the number of terminals; it is
+not a fixed-DNA-alphabet sharpness claim. A distance matrix having an abstract
+additive-tree representation alone does not prove that its internal vertices
+are realizable as strings, so no such shortcut is used for an alignment
+optimality assertion.
+
+The stronger MST certificate accepts a supplied family of weighted terminal
+cuts dominated by the distance matrix. If their total weight is `L` and the
+residual matrix has MST weight `N` and maximum entry `R`, it gives
+`OPT >= L + (N+R)/2`. The residual need not satisfy the triangle inequality:
+shortcutting occurs only in the original metric. Exact additive-tree splits
+give the tree's total weight, while optimality among actual ancestral strings
+requires a string-valued realization. A rational certificate checker verifies
+every input inequality and the resulting bound. Optional numerical LP weight
+selection affects strength only; the separation-based polynomial claim is for
+a supplied polynomial-size cut family, not an implicit enumeration of all cuts.
+
+The pseudocount reduction lets duplicate input rows choose their starts
+independently. Convex rounding produces an actual feasible original alignment.
+The multiplicative entropy bound avoids requiring a positive constant lower
+bound on the optimum. Exact integer-product comparisons supply the polynomial
+rounding algorithm on the binary uniform-background hardness instances; an
+unspecified exact-real oracle is not used. The extension to effective sublinear
+mass schedules uses a replication factor depending only on the requested PTAS
+tolerance. Its dependence on inverse tolerance need not be polynomial.
+
+The Markov-category development sums actual category-labelled block histories,
+including leading, interior, and trailing empty segments. It also records why
+deleting all empty segments is invalid for MAP with correlated categories:
+an empty segment can supply a necessary category transition. The implementation
+uses constant-size next-hop updates during max-product closure, preserving the
+claimed cubic dependence on category count instead of copying whole witness
+paths inside that loop.
+
+### Second-pass source audit
+
+- [Gusfield (1993), Section 3.2](https://csiflabs.cs.ucdavis.edu/~gusfield/multmaster.pdf)
+  asks for an input-specific bound under the evolutionary tree measure with
+  the optimal topology unknown. Later fixed-topology tree-alignment work is a
+  distinct problem. Edge doubling, metric shortcutting, and general Steiner
+  bounds are classical ingredients, not asserted discoveries of this draft.
+- [Akutsu, Arimura, and Shimozono (2007), Sections 4 and 6](https://www.jstage.jst.go.jp/article/imt/2/2/2_2_514/_pdf)
+  supplies the binary uniform-background hardness theorem and repeats the
+  pseudocount question from the 2000 paper. The draft states precisely which
+  plug-in pseudocount convention its reduction covers.
+- [Zhai and Bouchard-Côté (2017), discussion](https://www.stat.ubc.ca/~bouchard/pub/Zhai2017Poissonian.pdf)
+  explicitly proposes dependence of each segment category on the preceding
+  category. Resolvent and max-product elimination are established methods;
+  the result here instantiates them with complete raw-history bookkeeping for
+  this model.
+- `waterman1992.2` is a literature correction, not a new result. The original
+  two-parameter `O(nm × number of regions)` target is explicitly matched by
+  [Pachter and Sturmfels (2004), Section 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC528961/),
+  which also credits XPARAL. The
+  [XPARAL documentation](https://www.cs.ucdavis.edu/~gusfield/xparall/xparalhtml/node2.html)
+  gives the corresponding amortized per-region bound. The catalogue is marked
+  `solved` with these sources, without creating a new proof package for an
+  already addressed question.
+
+### Continuation status
+
+The new mathematical-scope entries are `claimed` for the MST certificate and
+Markov-category GeoPIP, and `partial` for the pseudocount classification.
+Verification remains `Partial` for all three: independent statement packages,
+source review, and finite computations do not establish Lean kernel acceptance.
+Each directory contains its own source audit, exact formal-coverage map,
+remaining questions, and reproducible package checks. The continuation also
+corrects the first GeoPIP package's metadata author name to Yongliang Zhai and
+rebuilds its archive; its mathematics is unchanged.
+
+The continuation adds **84 independent targets**: 27 MST, 22 pseudocount, and
+35 Markov-category GeoPIP, bringing the six-directory PR to **144 targets**.
+Its three papers total 20 PDF pages, all rendered and visually inspected.
+Static audits check independent definitions, theorem signatures, and source
+replay where used; all metadata is checked against the official v0.4 schema,
+and archives are checked against the final source files.
+
+Independent computations include 225 indel distances, 70 extremal homopolymer
+families, 1,160 enumerated spanning trees across 32 nonnegative graph cases,
+and 54 weighted-tree cut decompositions for MST certificates; 23,040 copied-row
+alignments, 69,120 exact group comparisons, 360 optimum comparisons and 38,144
+approximation-transfer checks for pseudocounts; and 54 full augmented systems,
+108 raw-series layers, 18 complete raw MAP enumerations, and 15 iid reductions
+for Markov GeoPIP. The exact four-terminal cut example improves the lower bound
+from 6 to 7 and certifies the MST optimum. These are finite checks of the code
+and formulas, not substitutes for the general proofs or for kernel acceptance.
