@@ -10,7 +10,7 @@
 \newcommand{\ToB}{\mathcal T}
 \newcommand{\NN}{\mathcal N}
 \title{Quadratic quarnet-split reconstruction of trees of blobs\\
-\large A centroid algorithm with a verified search and amortization kernel}
+\large A counted oracle protocol and a concordance-factor estimator}
 \author{The-Anh Vu-Le}
 \date{Research draft, 29 November 2026}
 \begin{document}
@@ -28,12 +28,20 @@ contracts geometrically, so locating an insertion costs at most $12k$ queries
 on $k$ previously inserted taxa. Expanding its weak stem costs at most
 $k(s+1)$ queries, where $s$ internal edges are subsequently contracted.
 Internal-edge conservation gives a total bound of $14n^2$ queries and
-$O(n^2)$ time with unit-cost oracle access. The query order is adaptive and
-the level is unrestricted. Lean verifies the explicit oracle-interface
-search, compression equivalence, termination and amortization. The
-application of this interface to semi-directed networks uses the published
-geometric lemmas of Frohn et al.; the graph model and that instantiation
-are not themselves formalized in the accompanying Lean project.
+$O(n^2)$ time with unit-cost oracle access. A concrete query program
+records every requested quartet; its search, expansion and reconstruction
+bounds concern this execution trace. For generic binary networks under
+the standard Network Multispecies Coalescent, the strict-cut
+concordance-factor decoder supplies the required oracle, including
+anomalous cuts. With $M$ independent gene trees reused across all queries,
+a positive CF separation margin $\gamma$, the probability of a
+wrong result or budget failure is at most $6Q\exp(-M\gamma^2/8)$,
+where the exact reference trace has length $Q\le14n^2$. A verified
+cap limits every empirical execution to $14n^2$ requests. The Lean development covers
+the query protocol, deterministic replay, real-valued stability,
+concentration and the capped failure bound. Applying the interface to networks
+uses published geometric and identifiability results; a raw-network
+formalization remains outside the package.
 \end{abstract}
 
 \section{Problem, motivation and prior work}
@@ -45,9 +53,9 @@ search. Allman et al.~\cite{allman2023} established identifiability from
 gene-tree quartet distributions under the coalescent, and TINNiK translates
 this theory into statistical inference~\cite{tinnik}. Xu and An\'e
 studied recovery of global network features from average
-distances~\cite{xu}. These works concern what biological data identify;
-the present paper concerns the combinatorial work needed once exact
-quarnet-split answers are available.
+distances~\cite{xu}. We reduce the combinatorial work needed once exact
+quarnet-split answers are available, then transfer the algorithm to
+concordance factors with an explicit finite-sample error bound.
 
 Huber et al.~\cite{huber} proved that quarnets determine the blob tree of
 a binary semi-directed network and asked whether quadratic reconstruction
@@ -66,9 +74,11 @@ of Frohn et al. with quadratic total cost. The structural reconstruction
 lemmas are theirs. The new work is the high-degree branch tournament,
 compression of already excluded components, and charging weak-stem
 exploration to edges that disappear. The result applies to the full
-arbitrary-level class in their model, rather than a bounded-level
-subclass. It does not give a noisy-data estimator or a bound on the work
-needed to infer one quarnet from sequences.
+arbitrary-level class in their model. The statistical application uses
+the same insertion algorithm, a margin-based CF decoder, and a replay
+lemma for adaptive programs. It allows an anomalous strictly cut CF,
+whose split coordinate is the smallest entry. It does not charge or
+bound the work needed to infer gene trees from sequences.
 
 \section{The exact oracle and the structural interface}
 We use the network conventions of~\cite{frohn}: networks are binary and
@@ -103,15 +113,17 @@ cannot simply be interpreted as a quartet of the final blob tree.
 
 \begin{definition}[Certified search interface]\label{def:interface}
 A search state has a positive integer size, a pivot, a list of distinct
-incident branches, and a four-answer query on three distinct branches.
-Each branch has an exact classification: away, strong, or other.
+incident branches, and a four-answer request on three distinct branches.
+Each branch has two explicit lists of fixed-side requests. A side test
+accepts exactly when every answer has the required split; the pair of
+side-test results classifies the branch as away, strong, or other.
 A valid state contains the whole stem. The interface contracts are:
 (i) a query involving an away or strong branch retains that branch;
 (ii) following an away branch gives another valid state of at most
 three-quarters of the old size; (iii) a strong branch supplies a correct
 answer; (iv) if no branch is away or strong, the pivot is a correct
-answer. There are at most $t$ branches at size $t$, and an exact branch
-classification costs at most $t$ queries.
+answer. There are at most $t$ branches at size $t$, and the two request
+lists of each branch have total length at most $t$.
 \end{definition}
 The Lean theorem is stated for this interface, with all four contracts
 as explicit hypotheses. Correctness of a pivot means that it belongs to
@@ -119,6 +131,23 @@ the weak stem, or is the stem vertex; expansion is still required.
 Sections~\ref{sec:tournament} and~\ref{sec:compression} show how the
 oracle and geometry give these contracts. We do not insert the desired
 global query bound as an assumption.
+
+\paragraph{Query programs and their traces.}
+The executable datatype \texttt{OracleProgram} has two constructors:
+\texttt{done}, returning a value, and \texttt{ask}, holding one request
+and a continuation for each of the four answers. Evaluation returns
+both the value and the ordered list of requests actually made. The
+cost is the length of this list, including repeated requests. Sequential
+composition concatenates the traces. Side tests stop at their first
+failing answer, and branch selection retains its computed classification
+alongside the candidate. Thus selecting an exceptional branch never
+classifies it a second time. An IO interpreter calls its supplied oracle
+once at each \texttt{ask} node; the formal cost theorem is about the
+query-program trace, not the running time of Lean's evaluator.
+For two nonempty disjoint sides with a fresh inserted taxon,
+\texttt{quartetSideTests} constructs exactly the lists in
+\eqref{eq:side}; Lean also checks that each request has four distinct
+taxa and that the total list length is the total side size minus two.
 
 \section{An unbounded-degree branch tournament}\label{sec:tournament}
 At pivot $v$, select one representative from each incident branch.
@@ -229,16 +258,17 @@ state has strictly smaller positive size, so $t+1$ recursive rounds
 suffice. For the cost, induct on the allowed number of rounds. A
 terminating round costs at most $3t\le12t$. A continuing round costs
 at most $3t+12t'\le12t$ by the contraction inequality. The Lean
-functions \texttt{reduce}, \texttt{localStep}, and \texttt{run} implement
-these operations; the proof establishes correctness and termination of
-the returned value, not just an arithmetic bound.
+function \texttt{programTournament} has exactly the survivor list and
+query count of \texttt{reduce}. The cached
+\texttt{programLocal} and \texttt{programRun} return exactly the values
+of the certified \texttt{localStep} and \texttt{run}. Their request
+trace is bounded using the actual side-test lists, so the proof
+establishes the returned answer and its executed query count.
 \end{proof}
-Precisely, the formal per-round charge is the tournament's query count
-plus the number of survivors times the state size. The exact-classification
-contract makes this an upper bound for the algorithm with retained
-classification results. Lean proves the bound for this explicit cost
-functional; it does not instrument IO oracle calls or establish a running-time
-semantics for the Lean evaluator.
+The theorem \texttt{counted\_linear\_search} states both correctness and
+the $12t$ bound for this program's trace. Its cost hypotheses are the
+structural bounds on branch count and request-list lengths in
+Definition~\ref{def:interface}, with no supplied classification charge.
 
 \section{Weak-stem expansion and the quadratic bound}
 Suppose search returns a vertex in the weak stem, including the case of
@@ -256,6 +286,28 @@ $k$ queries there. A weak subtree with $s$ edges has $s+1$ vertices,
 so expansion costs at most $k(s+1)$. The already known pivot need not
 be searched for again.
 
+\begin{lemma}[Counted weak expansion]\label{lem:expansion}
+Let a finite rooted branch plan give a one-sided request list to each
+outgoing edge, with total list length at most $k$ at every vertex.
+The program that follows exactly the failing tests returns a list of
+$s$ weak edges and makes at most $k(s+1)$ requests.
+\end{lemma}
+\begin{proof}
+The datatype \texttt{ExpansionPlan} records an edge, its request list,
+the plan below it, and the remaining sibling branches. A successful
+test skips the plan below that edge. A failing test returns the edge
+and evaluates its child plan. Therefore the initial vertex is visited
+once, and every further visited vertex is charged to one returned edge.
+Short-circuit testing uses at most the sum of the lists at a visited
+vertex. Structural induction gives $k$ times one plus the number of
+returned edges, exactly as stated in
+\texttt{programExpansion\_budget}. No expansion-cost field is supplied.
+\end{proof}
+The network geometry supplies a plan with these list-length bounds,
+identifies the failing edges as precisely the weak subtree, and makes
+them the edges contracted by the update. These graph-to-plan facts are
+separate from the formal traversal theorem.
+
 \begin{lemma}[Internal-edge ledger]\label{lem:ledger}
 In a sequence of insertions, let $e_i$ be the current number of internal
 edges, $s_i$ the number contracted, and $c_i\in\{0,1\}$ the net number
@@ -269,16 +321,31 @@ The balance is exact for the insertion operations. A strong insertion
 adds at most one internal edge; a vertex insertion adds none; and
 contracting a weak subtree removes precisely its internal edges.
 
-\begin{theorem}[Verified quadratic accounting]\label{thm:accounting}
-Consider at most $n$ insertion stages with search cost at most $12n$
-per stage and expansion cost at most $n(s_i+1)$. If their internal-edge
-ledger starts at zero, their total query count is at most $14n^2$.
+\begin{theorem}[Counted reconstruction]\label{thm:accounting}
+Consider the program that prepares a search state, runs the counted
+search, evaluates the expansion plan selected by its answer, and
+updates the state, for each of $m\le n$ insertions. Suppose preparation
+gives a valid search state of size at most $n$ satisfying
+Definition~\ref{def:interface}; expansion plans satisfy
+Lemma~\ref{lem:expansion} with $k=n$; and each correct search answer and
+its actual returned edge list give a valid updated state with
+$e_i+s_i\le e_{i-1}+1$. If $e_0=0$, the program returns a final valid
+state and its actual request trace has length at most $14n^2$.
 \end{theorem}
 \begin{proof}
-For $m\le n$ stages, the sum is at most
-$13nm+n\sum_i s_i\le14n^2$ by Lemma~\ref{lem:ledger}.
-The Lean theorem sums the actual two cost fields of every stage and
-applies the inductive ledger, rather than postulating a global bound.
+Theorem~\ref{thm:linear} and Lemma~\ref{lem:expansion} give a stage
+trace of length at most $13n+ns_i$. Adding $ne_i$ and applying the
+update inequality gives at most $14n+ne_{i-1}$. Induction simultaneously
+preserves state validity and proves the stronger potential bound
+\[
+  C+ne_m\le14nm+ne_0,
+\]
+where $C$ is the length of the concatenated execution trace.
+Now use $e_0=0$, $e_m\ge0$ and $m\le n$.
+The Lean theorem \texttt{concrete\_reconstruction\_budget} composes the
+search and expansion programs directly. Its hypotheses contain the
+geometric validity and edge-balance contracts and structural list
+budgets, but no assumed per-stage or total query bound.
 \end{proof}
 
 \paragraph{Network application.}
@@ -305,48 +372,276 @@ The same ledger therefore gives $O(n^2)$ total running time, with
 constant-time oracle calls, and $O(n)$ working memory if queries are
 not cached. Oracle estimation time is additional.
 
+\section{Concordance factors supply the local oracle}\label{sec:cf}
+For a quartet $q=\{a,b,c,d\}$, write
+$p(q)=(p_{ab\mid cd},p_{ac\mid bd},p_{ad\mid bc})$ for the three
+gene-quartet probabilities under the standard Network Multispecies
+Coalescent (NMSC). Define the strict-cut decoder $D$ to return $ab\mid cd$
+when
+\[
+ p_{ac\mid bd}=p_{ad\mid bc}\ne p_{ab\mid cd},
+\]
+with the analogous rules for the other two splits, and to return
+unresolved otherwise. The unequal coordinate may be either larger or
+smaller than the equal pair; no majority-quartet assumption is made.
+
+TINNiK's Definition 6 and Theorem 1~\cite{tinnik} identify $D(p(q))$
+with the reduced tree of blobs of the induced four-taxon network for
+generic parameters on a binary rooted NMSC network. Genericity excludes
+an all-equal CF and accidental equalities in a four-taxon blob.
+Semi-directing and restricting commute, as recalled in
+\cite[Section 2, preceding Definition 2]{frohn}; the normalization
+operations preserve the reduced local tree of blobs. Thus the decoder
+supplies exactly the split/no-split quarnet oracle used above, for the
+normalized binary class under consideration. This use of the standard
+NMSC does not assert the same identifiability under a Dirichlet model
+of inheritance.
+
+This local statement concerns $\ToB(\NN|q)$, not
+$\ToB(\NN)|q$. A resolved local quartet may still be unresolved in
+the full tree of blobs restricted to those taxa. The insertion algorithm
+already accommodates this difference; it does not identify every global
+B-quartet directly from the equality pattern of that quartet's CF.
+
+\begin{corollary}[Exact CF reconstruction and complete B table]\label{cor:cf}
+Under the preceding generic binary NMSC hypotheses, the reduced tree of
+blobs is reconstructed from at most $14n^2$ adaptively requested exact
+CF triples. The complete indicator table of B-quartets can then be
+produced in $O(n^4)$ time, with unit-cost CF access.
+\end{corollary}
+\begin{proof}
+Compose the strict-cut decoder with the exact reconstruction theorem.
+For the second claim, give the returned tree unit edge lengths and
+compute all leaf distances in $O(n^2)$ time. For each four-taxon set,
+the restricted tree is unresolved exactly when
+\[
+ d(a,b)+d(c,d)=d(a,c)+d(b,d)=d(a,d)+d(b,c).
+\]
+This takes constant time per table entry, hence $O(n^4)$ overall,
+linear in the number of entries in the full table.
+\end{proof}
+TINNiK's B-quartet propagation takes $O(n^5)$ time~\cite[Algorithms]{tinnik}.
+Corollary~\ref{cor:cf} provides an alternative under the promise that
+the input CFs come from the stated network model. It is not an
+$O(n^4)$ procedure for the least B-rule closure of an arbitrary noisy
+classification table. In particular, it is progress toward catalogue
+question \texttt{allman2023.5}, without settling that broader closure
+problem.
+
+\section{A stable decoder and a finite-data guarantee}\label{sec:statistics}
+Fix a deterministic query program, including the insertion order and
+all tie-breaking choices. Let $T$ be its request trace under the exact
+CF oracle and let $Q=|T|$, counting repetitions. Assume $\gamma>0$
+is a lower bound on every nonzero coordinate difference
+$|p_i(q)-p_j(q)|$ for $q$ in $T$. Such a margin exists for a finite
+trace with generic CFs; it need not be uniform over all possible
+networks. Given estimates $\widehat p$, declare two coordinates equal
+when their estimated difference is at most $\gamma/2$, and apply the
+same equality-pattern decoder. Denote this threshold decoder by
+$D_{\gamma/2}$.
+
+\begin{lemma}[Deterministic margin stability]\label{lem:margin}
+If $|\widehat p_i(q)-p_i(q)|<\gamma/4$ for all three coordinates of
+a quartet whose nonzero coordinate gaps are at least $\gamma$, then
+$D_{\gamma/2}(\widehat p(q))=D(p(q))$.
+\end{lemma}
+\begin{proof}
+A true equality gives an estimated gap strictly below $\gamma/2$
+by the triangle inequality. A true inequality gives an estimated gap
+strictly above $\gamma-\gamma/2=\gamma/2$. All three equality tests,
+and consequently the decoder, are unchanged. This treats both major
+and anomalous minor split coordinates in the same way.
+\end{proof}
+More generally, coordinate error below $\epsilon$ and a pair threshold
+$\tau$ suffice whenever $2\epsilon\le\tau$ and
+$\tau+2\epsilon\le\gamma$. The strict error assumption permits
+equality in these two threshold conditions.
+
+\begin{lemma}[Replay on the exact reference trace]\label{lem:replay}
+For any finite oracle program, if an observed oracle agrees with a
+reference oracle on the latter's execution trace, their returned
+values and full request traces are equal. Thus a wrong returned value
+implies a discrepant answer at some request in the reference trace.
+\end{lemma}
+\begin{proof}
+Induct on the query program. A completed program returns the same
+value and empty trace. At an \texttt{ask} node, the first request lies
+in the reference trace, so the two answers agree. Both executions
+select the same continuation, to which the induction hypothesis
+applies. Prefixing the common request gives equality of the complete
+runs. The last assertion is the contrapositive.
+\end{proof}
+In particular, an error introduced at a query reached only after an
+earlier erroneous answer needs no separate term in the error bound.
+The exact trace is fixed by the underlying network, not by the sampled
+data.
+
+\begin{lemma}[Request cap]\label{lem:cap}
+For any oracle program and budget $B$, there is an executable capped
+program that makes at most $B$ requests for every oracle. If the
+uncapped execution makes at most $B$ requests, its value is returned
+successfully and its full trace is preserved. Consequently, agreement
+on an exact reference trace of length at most $B$ guarantees the same
+successful capped result.
+\end{lemma}
+\begin{proof}
+The function \texttt{limitProgram} returns a completed value as
+\texttt{some}, even at zero remaining budget. Before an \texttt{ask}
+node, zero remaining budget returns \texttt{none} without calling the
+oracle; otherwise one request is made and the continuation has budget
+$B-1$. Induction on $B$ proves the universal request bound and exact
+preservation when the original trace fits. Apply
+Lemma~\ref{lem:replay} for the last assertion.
+\end{proof}
+
+\begin{theorem}[Finite-data reconstruction]\label{thm:statistics}
+Assume the generic binary NMSC hypotheses of
+Corollary~\ref{cor:cf}, a fixed deterministic reconstruction program,
+and the trace margin $\gamma>0$ above. Let $M\ge1$ independent gene
+trees on the full taxon set be sampled from this model, and estimate
+each requested CF by its three empirical gene-quartet frequencies.
+The same $M$ gene trees may be reused for every request. For every
+$0<\epsilon\le\gamma/4$, threshold decoding at $\gamma/2$ with a
+request cap of $14n^2$ makes at most $14n^2$ requests on every dataset
+and satisfies
+\begin{equation}\label{eq:failure}
+ \Pr(\text{wrong tree or budget failure})
+ \le 6Qe^{-2M\epsilon^2}
+ \le 84n^2e^{-2M\epsilon^2}.
+\end{equation}
+In particular the sharper margin bound is
+\begin{equation}\label{eq:marginfailure}
+ \Pr(\text{wrong tree or budget failure})
+ \le84n^2e^{-M\gamma^2/8}.
+\end{equation}
+For $0<\eta<1$, it is sufficient to have
+\begin{equation}\label{eq:sample}
+ M\ge \frac{8}{\gamma^2}\log\!\left(\frac{84n^2}{\eta}\right)
+\end{equation}
+to make this probability at most $\eta$.
+\end{theorem}
+\begin{proof}
+For a fixed quartet and coordinate, the empirical frequency is the
+mean of $M$ independent Bernoulli indicators. Hoeffding's
+inequality~\cite{hoeffding} gives
+$\Pr(|\widehat p_i-p_i|\ge\epsilon)\le2e^{-2M\epsilon^2}$.
+A union bound over the three coordinates and the $Q$ requests in the
+fixed exact trace gives $6Qe^{-2M\epsilon^2}$. On the complementary
+event every error is strictly below $\epsilon\le\gamma/4$.
+Lemmas~\ref{lem:margin} and~\ref{lem:replay} imply that the uncapped
+empirical execution returns the exact tree and has exactly the
+reference trace. Theorem~\ref{thm:accounting} bounds $Q$ by $14n^2$,
+so Lemma~\ref{lem:cap} preserves this successful result and bounds
+every capped execution, even outside the accuracy event.
+Setting $\epsilon=\gamma/4$ proves~\eqref{eq:marginfailure}; solving
+for $M$ gives~\eqref{eq:sample}. The union bound needs no independence
+between different quartet requests or their three coordinates.
+\end{proof}
+
+\paragraph{Unknown margin and consistency.}
+The margin need not be known for pointwise consistency. Use
+$\tau_M=M^{-1/4}$ as the pair threshold and
+$\epsilon_M=\tau_M/4$ as the accuracy event. For every fixed generic
+network, eventually $2\tau_M\le\gamma$. The general margin condition
+then holds, and the same argument bounds the failure probability by
+$6Q\exp(-\sqrt M/8)$, which tends to zero. This limiting deduction
+is a mathematical corollary; it is not currently a separate Lean
+asymptotics theorem.
+
+\paragraph{Execution and data scope.}
+The geometric $Q\le14n^2$ bound concerns the exact reference execution;
+the explicit cap extends it to all empirical executions. Wrong answers
+may violate the geometric contracts, but they cannot exceed the
+capped request budget. Both an incorrect completed tree and an
+exhausted budget count as failure. The statistical theorem assumes
+independent true gene trees and does not cover arbitrary gene-tree
+estimation errors, a sequence-length guarantee, or a finite-data
+accuracy comparison with TINNiK. The CF-to-quarnet identification is
+the cited standard-NMSC theorem, not a new biological-model
+identifiability proof.
+
 \section{Formalization, implementation, and remaining scope}
-The project uses Lean 4.37.0-rc1 and only its standard library for the
-proofs. There are no unproved assertions in the proof library or
-solution. Intentional placeholders occur only in the independent
-Palomar Challenge. The Challenge copies the definitions and states the
-same interface theorems as the Solution. The principal mapping is:
+The project pins Lean 4.37.0-rc1. The counted query protocol,
+compression and replay proofs use the standard library; real-valued
+CF stability and concentration use Mathlib. Intentional proof
+placeholders belong only in the independent Palomar Challenge, whose
+statements are paired with Solutions. The principal source mapping is:
 \begin{center}\small
-\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}p{0.43\linewidth}X@{}}\toprule
 Paper result & Lean declaration \\\midrule
 Lemma~\ref{lem:tournament} & \texttt{tournament\_certificate} \\
+Exact tournament trace & \texttt{programTournament\_execution} \\
 Cut implication for responses & \texttt{responsive\_of\_cut} \\
 Lemma~\ref{lem:compression} & \texttt{compressed\_test\_iff} \\
 Lemma~\ref{lem:contraction} & \texttt{compressed\_size\_contraction} \\
-Theorem~\ref{thm:linear} & \texttt{compressed\_localStep\_sound}, \texttt{linear\_search} \\
+Theorem~\ref{thm:linear} & \texttt{counted\_linear\_search} \\
+Lemma~\ref{lem:expansion} & \texttt{programExpansion\_budget} \\
 Lemma~\ref{lem:ledger} & \texttt{ledger\_conservation} \\
-Theorem~\ref{thm:accounting} & \texttt{quadratic\_reconstruction\_budget} \\\bottomrule
+Actual edge-potential inequality & \texttt{reconstruction\_potential} \\
+Theorem~\ref{thm:accounting} & \texttt{concrete\_reconstruction\_budget} \\
+Lemma~\ref{lem:margin} & \texttt{thresholdCF\_quarter\_margin} \\
+Lemma~\ref{lem:replay} & \texttt{evalOracle\_replay} \\
+Lemma~\ref{lem:cap} & \texttt{limitProgram\_queries}, \texttt{limitProgram\_exact}, \texttt{limitProgram\_replay} \\
+CF stability on reference requests & \texttt{cf\_program\_replay} \\
+Union bound with arbitrary dependence & \texttt{oracle\_failure\_mass\_le\_product} \\
+Three-coordinate concentration & \texttt{cf\_uniform\_concentration} \\
+Uncapped statistical bound & \texttt{cf\_reconstruction\_failure\_bound} \\
+Theorem~\ref{thm:statistics}, capped margin bound~\eqref{eq:marginfailure} & \texttt{cf\_capped\_reconstruction\_bound} \\\bottomrule
 \end{tabularx}
 \end{center}
-The formalized object is the certified interface, not a graph-theoretic
-definition of a semi-directed network. The published network lemmas,
-centroid existence, the pendant-cut substitution argument, and weak
-subtree traversal instantiate its contracts on paper. A complete Lean
-formalization from a raw semi-directed graph remains additional work;
-the present package must not be represented as having verified that
-bridge. This boundary is recorded in the submission metadata.
+For the general capped bound~\eqref{eq:failure}, apply the uncapped
+probability theorem to the capped program. The sufficient-cap identity
+identifies its reference trace and exact output.
+The statistical declarations compare with the exact program output and
+take its query bound as an explicit hypothesis. Correctness as a blob
+tree and discharge of that query hypothesis come from the separate
+reconstruction theorem and the network-interface correspondence.
+The complete development passed
+\href{https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46283163272/job/141409699685}{isolated CI}
+on proof commit \texttt{c391969d}: the library and submission modules
+compiled, all 774 project declarations passed the axiom audit, and
+sandboxed Comparator accepted all twenty-three Challenge/Solution
+statements and their definitions. Both Lean's kernel and the independent
+NanoDa checker accepted the exported solution. Exact-definition
+synchronization and the implementation checks also passed. The same CI
+run executed the native IO smoke test: its 20 effectful requests matched
+the pure trace and result, a cap of 5 stopped before the sixth request,
+and a cap of 20 preserved the full result. The README records the full
+proof commit and reproduction commands.
+
+The formalized object remains a certified interface, not a raw
+semi-directed graph. The published stem and side-test theorems,
+centroid existence, the persistent-cut substitution bridge, and the
+construction of a valid graph expansion plan and update instantiate its
+contracts on paper. The recursive expansion traversal and its cost are
+formalized; identifying that plan with a network's weak stem is not.
+The CF-to-local-quarnet identification likewise uses the cited NMSC
+theorem and restriction conventions. The complete B-table output and
+unknown-margin consistency deduction are mathematical corollaries,
+not separately formalized graph or limit theorems. These boundaries
+remain explicit in the submission metadata.
 
 The accompanying Python reference implementation receives only a
 quarnet-split oracle. Exact implementation checks compare its output
 against independently computed common splits for 206 explicit tree
 families, including every single tree and pair through five taxa and
-selected larger families. They test representation, branch reduction,
-compression and contraction; they are not a replacement for the
-unrestricted proof. The implementation is a research reference rather
-than a finite-data inference program. Choosing confidence tests and
-handling inconsistent answers are separate statistical problems.
+selected larger families. A further 27 deterministic cases at 16, 32
+and 64 taxa exercise six search rounds in one insertion, 59 contracted
+weak edges in one insertion, and degree 63. These checks test
+representation, reduction, compression and contraction; they do not
+replace the unrestricted argument. The current Python implementation
+accepts an exact quarnet oracle. The statistical section gives a
+threshold-based estimator and its guarantee, including a Lean request
+cap; a production empirical-CF pipeline and finite-data benchmarks
+remain to be built.
 
 \paragraph{Automation and review.}
 The-Anh Vu-Le directed this project. OpenAI Codex agents developed the
-argument, formalization, implementation, and manuscript. The proof has
-not received independent human review. The Lean kernel checks the
-precisely stated interface results; it does not certify novelty or the
-unformalized network instantiation.
+argument, formalization, implementation, and manuscript. Separate agents
+reviewed the counted protocol, statistical hypotheses, source-to-paper
+correspondence, and rendered manuscript. No independent human review is
+claimed. The Lean kernel checks the precisely stated interface results;
+it does not certify novelty or the unformalized network instantiation.
 
 \begin{thebibliography}{9}
 \bibitem{frohn} M. Frohn, N. Holtgrefe, L. van Iersel, M. Jones, and S. Kelk.
@@ -370,5 +665,9 @@ coalescent model. \emph{Algorithms for Molecular Biology} 19 (2024), 23.
 of phylogenetic networks from average distances.
 \emph{Journal of Mathematical Biology} 86 (2023), 12.
 \url{https://doi.org/10.1007/s00285-022-01847-8}.
+\bibitem{hoeffding} W. Hoeffding.
+Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association} 58 (1963), 13--30.
+\url{https://doi.org/10.1080/01621459.1963.10500830}.
 \end{thebibliography}
 \end{document}
