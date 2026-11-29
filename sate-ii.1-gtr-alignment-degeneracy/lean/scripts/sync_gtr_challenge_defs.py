@@ -40,9 +40,8 @@ namespace GTRAlignment
         ('GTRQuartet', 'QuartetLengths'), ('GTRQuartet', 'row'),
         ('GTRQuartet', 'input'), ('GTRQuartet', 'Fits'),
         ('GTRQuartet', 'FullColumn'), ('GTRQuartet', 'NoAllGapColumns'),
-        ('GTRLower', 'equalPendantLengths'), ('GTRLower', 'firstColumn'),
-        ('GTRLower', 'secondColumn'), ('GTRLower', 'witnessAlignment'),
-        ('GTRSeparation', 'QuartetLengths.StrictlyPositive')]:
+        ('GTRLower', 'firstColumn'),
+        ('GTRLower', 'secondColumn'), ('GTRLower', 'witnessAlignment')]:
         parts.append(declaration(module, name))
     parts.append('namespace Generator\n')
     parts.append(declaration('GTRGenerator', 'transition'))
@@ -50,10 +49,10 @@ namespace GTRAlignment
     parts.append(raw.split('-- BEGIN RAW PRUNING DEFINITIONS\n', 1)[1]
         .split('-- END RAW PRUNING DEFINITIONS', 1)[0].rstrip() + '\n')
     parts.append('end Generator\nnamespace K2P\n')
-    for name in ['uniform', 'rates', 'generator', 'central', 'pendant']:
-        parts.append(declaration('GTRK2P', name))
+    parts.append(declaration('GTRK2P', 'rates'))
     parts.append('end K2P\n')
-    parts.append(declaration('GTRSeparation', 'witnessLengths'))
+    parts.append(raw.split('-- BEGIN PURE WITNESS DEFINITIONS\n', 1)[1]
+        .split('-- END PURE WITNESS DEFINITIONS', 1)[0].rstrip() + '\n')
     parts.append('end GTRAlignment\n')
     return '\n'.join(parts)
 

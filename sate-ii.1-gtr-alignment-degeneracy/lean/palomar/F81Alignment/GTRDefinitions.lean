@@ -55,9 +55,6 @@ def FullColumn (c : Column) : Prop := ∃ i, c i ≠ none
 
 def NoAllGapColumns (A : Alignment) : Prop := ∀ c ∈ A, FullColumn c
 
-def equalPendantLengths (middle pendant : ℝ≥0) : QuartetLengths :=
-  ⟨pendant, pendant, middle, pendant, pendant⟩
-
 def firstColumn : Column :=
   fun i => some (if i.val < 2 then canonicalIndex 0 else canonicalIndex 2)
 
@@ -65,9 +62,6 @@ def secondColumn : Column :=
   fun i => some (if i.val < 2 then canonicalIndex 1 else canonicalIndex 3)
 
 def witnessAlignment : Alignment := [firstColumn, secondColumn]
-
-def QuartetLengths.StrictlyPositive (l : QuartetLengths) : Prop :=
-  0 < l.left₀ ∧ 0 < l.left₂ ∧ 0 < l.middle ∧ 0 < l.right₁ ∧ 0 < l.right₃
 
 namespace Generator
 
@@ -102,34 +96,32 @@ def pruningGoodLikelihood (G : Generator) (l : QuartetLengths) (A : Alignment) :
 end Generator
 namespace K2P
 
-def uniform : Frequencies where
-  prob := fun _ => 1 / 4
-  positive := fun _ => by norm_num
-  total := by norm_num [Fin.sum_univ_succ]
-
 def rates : RateMatrix :=
   ![![-1027, 1, 1025, 1], ![1, -1027, 1, 1025],
     ![1025, 1, -1027, 1], ![1, 1025, 1, -1027]]
 
-def generator : Generator where
-  freq := uniform
-  rate := rates
-  offdiag := by
-    intro a b hab
-    fin_cases a <;> fin_cases b <;> norm_num [rates] at *
-  row_sum := by
-    intro a
-    fin_cases a <;> norm_num [rates, Fin.sum_univ_succ]
-  reversible := by
-    intro a b
-    fin_cases a <;> fin_cases b <;> norm_num [uniform, rates]
-
-def central : ℝ≥0 := ⟨1 / 256, by norm_num⟩
-
-def pendant : ℝ≥0 := ⟨1 / (256 * 2052), by norm_num⟩
-
 end K2P
 
-def witnessLengths : QuartetLengths := equalPendantLengths K2P.central K2P.pendant
+/-- Raw matrix-exponential emission, taking only numerical rate and time data. -/
+def matrixEmission (Q : RateMatrix) (t : ℝ) (x : State) : Option State → ℝ
+  | none => 1
+  | some a => NormedSpace.exp (t • Q) x a
+
+/-- Standard matching-quartet pruning with one internal and four equal pendant times. -/
+def matrixGoodSite (prob : State → ℝ) (Q : RateMatrix) (m p : ℝ) (c : Column) : ℝ :=
+  ∑ x, prob x *
+    (matrixEmission Q p x (c (canonicalIndex 0)) * matrixEmission Q p x (c (canonicalIndex 1))) *
+    (∑ y, NormedSpace.exp (m • Q) x y *
+      (matrixEmission Q p y (c (canonicalIndex 2)) * matrixEmission Q p y (c (canonicalIndex 3))))
+
+def matrixGoodLikelihood (prob : State → ℝ) (Q : RateMatrix) (m p : ℝ)
+    (A : Alignment) : ℝ := (A.map (matrixGoodSite prob Q m p)).prod
+
+def witnessFrequencies : State → ℝ := fun _ => 1 / 4
+def witnessCentral : ℝ := 1 / 256
+def witnessPendant : ℝ := 1 / (256 * 2052)
+
+def witnessRawScore : ℝ :=
+  matrixGoodLikelihood witnessFrequencies K2P.rates witnessCentral witnessPendant witnessAlignment
 
 end GTRAlignment

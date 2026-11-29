@@ -158,17 +158,18 @@ theorem raw_wrong_quartet_bound (G : Generator) (l : QuartetLengths)
   sorry
 
 theorem raw_witness_score_lower :
-    (253 / 2048 : ℝ) ^ 2 * (255 / 256) ^ 8 ≤
-      K2P.generator.pruningGoodLikelihood witnessLengths witnessAlignment := by
+    (253 / 2048 : ℝ) ^ 2 * (255 / 256) ^ 8 ≤ witnessRawScore := by
   sorry
 
 theorem raw_optimization_bounds_differ :
     (∀ (G : Generator) (l : QuartetLengths) (A : Alignment),
       Fits A → G.pruningLikelihood l A ≤ 15 / 1024) ∧
     Fits witnessAlignment ∧ NoAllGapColumns witnessAlignment ∧
-    witnessLengths.StrictlyPositive ∧
-    (∀ a b : State, a ≠ b → 0 < K2P.generator.rate a b) ∧
-    15 / 1024 < K2P.generator.pruningGoodLikelihood witnessLengths witnessAlignment := by
+    (∀ a, 0 < witnessFrequencies a) ∧ (∑ a, witnessFrequencies a) = 1 ∧
+    (∀ a b : State, a ≠ b → 0 < K2P.rates a b) ∧
+    (∀ a, ∑ b, K2P.rates a b = 0) ∧
+    (∀ a b, K2P.rates a b = K2P.rates b a) ∧
+    0 < witnessCentral ∧ 0 < witnessPendant ∧ 15 / 1024 < witnessRawScore := by
   sorry
 
 end GTRAlignmentChallenge
