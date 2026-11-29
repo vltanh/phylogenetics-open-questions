@@ -1,6 +1,6 @@
 # Quadratic quarnet-split reconstruction of trees of blobs
 
-**Question:** `frohn2025.1`, also addressing the quadratic upper bound in `huber2025.2`.
+**Question:** `frohn2025.1` in the [question catalogue](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), also addressing the quadratic upper bound in `huber2025.2`.
 
 The [paper](docs/paper.pdf) gives an adaptive algorithm reconstructing the tree of blobs of an arbitrary-level binary semi-directed phylogenetic network with **O(n²) quarnet-split queries and O(n²) time**, assuming constant-time access to exact oracle answers. An explicit, deliberately loose bound is **14n² queries**. Frohn et al. gave O(n³) and an Ω(n²) lower bound, so the proposed query order is optimal in their oracle model.
 
@@ -21,6 +21,8 @@ The proof library verifies the **certified search interface**, not a raw graph d
 
 The formalization nevertheless verifies the executable branch reduction and recursive search, including the returned answer and termination; it does not merely check the final complexity arithmetic. All the following statements match the corresponding numbered **interface** results in the paper.
 
+The formal search cost is the explicit charge `tournament calls + survivor count × state size` per round. It charges at most `t` oracle calls once for each retained candidate in a size-`t` state, under the exact-classification contract. The reference algorithm retains each classification result. Lean proves the bound for this cost functional; it does not instrument IO oracle calls or prove the running time of Lean's evaluator. The final stage theorem sums supplied search and expansion counts under their stated local bounds.
+
 | Paper result | Lean declaration |
 | --- | --- |
 | Tournament certificate | `BlobQueries.tournament_certificate` |
@@ -34,7 +36,7 @@ The formalization nevertheless verifies the executable branch reduction and recu
 
 There are no proof placeholders or additional axioms in the library or Solution. Only the independent Challenge contains intentional `sorry` placeholders. The proofs use Lean's standard library; Mathlib is not required for the proofs. Lean is pinned to `v4.37.0-rc1`.
 
-[CI on commit `9f08376`](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46269981448/job/141368487122) passed the build, axiom audit, and default **sandboxed Comparator with NanoDa**. Comparator accepted all eight independent Challenge/Solution statements and their permitted-axiom lists.
+[CI on commit `4a15b317`](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46271127359/job/141372052085) passed the build, axiom audit, and default **sandboxed Comparator with NanoDa**. Comparator accepted all eight independent Challenge/Solution statements and their permitted-axiom lists.
 
 A separate fresh-copy [local report](checks/comparator-local.json) also records acceptance by Lean's kernel and NanoDa. It records `sandboxed: false`: the workspace cannot create Bubblewrap's network namespace, so that diagnostic used Comparator's documented `--inadvisably-no-sandbox` mode. The linked CI run supplies the sandboxed verification.
 
@@ -79,4 +81,4 @@ The mathematical draft claims the unrestricted quadratic oracle result. Independ
 
 ## Credits and license
 
-The-Anh Vu-Le directed the project. OpenAI Codex agents developed the argument, Lean proof, code, and draft. No person has checked the proof line by line. Apache-2.0, following the repository license.
+The-Anh Vu-Le directed the project. OpenAI Codex agents developed the argument, Lean proof, code, and draft. No person has checked the proof line by line. [Apache-2.0](LICENSE), following the source repository's license.

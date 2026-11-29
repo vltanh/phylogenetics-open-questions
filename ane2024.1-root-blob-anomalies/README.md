@@ -1,6 +1,6 @@
 # Quartet positivity and root-trapping two-blobs
 
-This project addresses [`ane2024.1`](../questions.tsv): Conjecture 6 of
+This project addresses [`ane2024.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv): Conjecture 6 of
 [Ané, Fogg, Allman, Baños and Rhodes (2024)](https://doi.org/10.1007/s00285-024-02050-7).
 A four-taxon network has a two-blob trapping its root; one pair of taxa descends
 from each of the blob's two boundary populations. The conjecture says that its
@@ -115,8 +115,8 @@ Its configuration requests both Lean-kernel and NanoDa checks and permits only
 `propext`, `Classical.choice` and `Quot.sound`. The axiom audit imports every library
 module with proof bodies exposed and checks every declaration, including helpers.
 
-For Palomar, the project path is
-`ane2024.1-root-blob-anomalies/lean`. The registry metadata is
+For Palomar, the project path is `lean` in the standalone snapshot, or
+`ane2024.1-root-blob-anomalies/lean` in the full repository. The registry metadata is
 [`formalization.yaml`](lean/palomar/RootBlob/formalization.yaml). No submission to
 Palomar or contact with the source authors has been made.
 
@@ -127,4 +127,4 @@ To rebuild the paper, run `latexmk -pdf paper.tex` in `docs/`.
 The-Anh Vu-Le directed the research. OpenAI Codex agents developed the argument,
 formalization and manuscript, with independent agent review of the mathematical
 steps. No human line-by-line review is claimed. Apache-2.0, following the
-[repository license](../LICENSE).
+[repository license](LICENSE).

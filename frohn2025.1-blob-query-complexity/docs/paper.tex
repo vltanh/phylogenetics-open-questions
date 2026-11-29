@@ -154,8 +154,9 @@ occurs, the pivot lies in the stem: otherwise the connected stem would
 lie in one incident branch, whose away edge could not have been discarded.
 The two classifications require at most $2t$ queries in an active
 $t$-taxon representation, since the two side tests of one edge together
-use at most $t-2$ queries. Including the tournament, one round costs at
-most $3t$.
+use at most $t-2$ queries. Each classification result is retained, so
+each surviving candidate is tested once. Including the tournament,
+one round costs at most $3t$.
 
 \section{Persistent-cut compression}\label{sec:compression}
 After following an away edge, every discarded component is separated
@@ -232,6 +233,12 @@ functions \texttt{reduce}, \texttt{localStep}, and \texttt{run} implement
 these operations; the proof establishes correctness and termination of
 the returned value, not just an arithmetic bound.
 \end{proof}
+Precisely, the formal per-round charge is the tournament's query count
+plus the number of survivors times the state size. The exact-classification
+contract makes this an upper bound for the algorithm with retained
+classification results. Lean proves the bound for this explicit cost
+functional; it does not instrument IO oracle calls or establish a running-time
+semantics for the Lean evaluator.
 
 \section{Weak-stem expansion and the quadratic bound}
 Suppose search returns a vertex in the weak stem, including the case of
