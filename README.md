@@ -14,6 +14,8 @@ Each draft's README links its manuscript, Lean sources and reproduction commands
 
 The [draft list](drafts.tsv) gives each draft's directory and title, the question it was written for, the questions it settles and those it advances, and its review. A draft is Verified when it answers its question in the scope recorded in the last column, and Partial when a case, range, bound or model is established and part of the question remains open. The list also names the Lean modules and representative declarations of each draft.
 
+Draft marks a source-reviewed Lean development whose compilation and formal validation have not yet been performed. Its mathematical scope is recorded separately in the question status and the final column; source checks and independent computations do not imply kernel verification. The [second species-tree round](SPECIES_TREE_ROUND2.md) records three such packages, their selection, literature corrections, and completed checks.
+
 ## License
 
 [Apache License 2.0](LICENSE).
