@@ -19,22 +19,18 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-A prefix alignment that permits adjacent transpositions can disagree with the least cost of an unrestricted edit script. We give a sharp characterization for uniform nonnegative insertion, deletion, and substitution costs $I,D,S$, while allowing the cost $\tau(a,b)$ of a directed adjacent transposition to depend arbitrarily on its two letters. On an alphabet containing at least three letters, the two distances agree for every pair of finite strings if and only if
-\[
-  \tau(a,b)\geq\min\{2S,I+D\}\qquad(a\ne b).
-\]
-The same condition characterizes whether every unrestricted script admits a restricted representative of no larger cost. A violating pair gives a witness of lengths two and three: for any third letter $c$, the restricted cost of $ab\to bca$ is exactly $I+\min\{2S,I+D\}$, whereas an unrestricted script costs $\tau(a,b)+I$. Sufficiency is proved by explicitly composing ordinary alignments after eliminating swaps. The paper and accompanying Lean project prove these claims without bounds on string lengths or script lengths. This resolves the stated operation class, giving a partial answer to Ukkonen's question for general edit-operation sets; arbitrary block operations and letter-dependent ordinary costs remain outside the result.
+A prefix alignment that permits adjacent transpositions can disagree with the least cost of an unrestricted edit script. We give a sharp alphabet-dependent characterization for uniform nonnegative insertion, deletion, and substitution costs $I,D,S$, allowing arbitrary nonnegative directed transposition costs $\tau(a,b)$. Write $\theta=\min\{2S,I+D\}$. On an alphabet of at least three letters, the distances agree for every pair of finite strings exactly when $\tau(a,b)\geq\theta$ for all distinct $a,b$. On a binary alphabet the exact threshold is instead $\tau(a,b)\geq\theta/2$. Both conditions also characterize normalization of every finite unrestricted script. A third letter yields the exact restricted witness $D_{\mathrm{res}}(ab,bca)=I+\theta$, against an unrestricted cost $\tau(a,b)+I$. The binary obstruction is $D_{\mathrm{res}}(aab,baa)=\theta$, against two same-direction swaps of total cost $2\tau(a,b)$. Binary sufficiency follows from a finite reduction of all possible overlaps between a restricted alignment and a subsequent arbitrary-context edit; genuinely useful swaps need not be eliminated. The Lean formalization proves these statements for arbitrary finite strings and histories, including zero-cost boundaries. Together they classify this operation class for every alphabet size. Ukkonen's question for arbitrary substring operations and letter-dependent ordinary costs remains open beyond this class.
 \end{abstract}
 
 \section{Question, scope, and prior work}
 
 An alignment algorithm must optimize the intended space of edit histories. In a prefix alignment, output already emitted cannot be changed later. An unrestricted history can instead edit the result of an earlier operation. Adding an adjacent-swap transition to a prefix recurrence therefore requires a justification if the intended objective is the unrestricted edit distance.
 
-Ukkonen introduced general operations replacing a substring $x$ by a substring $y$, distinguished restricted and unrestricted costs, and asked which operation sets and cost functions make them equal~\cite[Section 4, pp.~114--116]{ukkonen}. His restricted histories advance an active suffix past each operation. For the operations studied here, these are exactly the block alignments defined in Section~\ref{sec:model}. The present target is the adjacent-transposition extension with uniform ordinary costs. We do not claim a characterization for all finite substring-rewriting systems.
+Ukkonen introduced general operations replacing a substring $x$ by a substring $y$, distinguished restricted and unrestricted costs, and asked which operation sets and cost functions make them equal~\cite[Section 4, pp.~114--116]{ukkonen}. His restricted histories advance an active suffix past each operation. For the operations studied here, these are exactly the block alignments defined in Section~\ref{sec:model}. The present target is the adjacent-transposition extension with uniform ordinary costs, including its complete dependence on alphabet size. We do not claim a characterization for all finite substring-rewriting systems.
 
 Classical string correction with insertion, deletion, and substitution was treated by Wagner and Fischer~\cite{wagner}. Lowrance and Wagner extended the operation set to transpositions~\cite{lowrance}. The distinction between the full distance and optimal string alignment is established in subsequent literature: van der Loo gives the restricted recurrence and a three-letter failure of its triangle inequality~\cite[Section 3.1]{vanderloo}, while Zhao and Sahni explicitly give the unit-cost example $\texttt{CA}\to\texttt{ABC}$, with unrestricted cost two and restricted cost three~\cite[Background]{zhao}. The latter paper also discusses the condition $2T\geq I+D$ used in the Lowrance--Wagner algorithm. That condition concerns the full-distance algorithm; it does not imply equality with a one-pass restricted alignment.
 
-The known unit-cost example is not a new counterexample claimed here. Our formal target is the complete parameter condition, including directed pair-dependent swap costs, together with an explicit normalization theorem for arbitrary finite histories. We have not established priority for this exact formulation beyond the cited literature. In particular, this draft should not be read as claiming that the whole 1985 open question has been settled.
+The known unit-cost example is not a new counterexample claimed here. Our formal target is the complete alphabet-dependent parameter condition, including directed pair-dependent swap costs, together with an explicit normalization theorem for arbitrary finite histories. We have not established priority for this exact formulation beyond the cited literature. In particular, this draft should not be read as claiming that the whole 1985 open question has been settled.
 
 There is also a source-audit consequence. Theorem 6 in the printed Ukkonen paper asserts equality under a cost monotonicity condition which includes unit costs. Read with that paper's active-suffix definition, the known three-letter example contradicts the assertion. The proofs below establish the necessary stronger threshold for the operation class considered here. They do not challenge the ordinary edit-distance algorithms elsewhere in that paper.
 
@@ -63,7 +59,7 @@ Define
 \[
  \thres=\min\{2S,I+D\}.
 \]
-The alphabet assumption used below is that every distinct pair has a third letter. Every alphabet of cardinality at least three has this property.
+First assume that every distinct pair has a third letter. Every alphabet of cardinality at least three has this property. Section~\ref{sec:binary} proves the different sharp condition for alphabets of at most two letters.
 
 \begin{theorem}[Sharp characterization]\label{thm:main}
 Assume every distinct pair of letters has a third letter. The following statements are equivalent:
@@ -84,7 +80,7 @@ On an alphabet containing at least three letters, a constant nonnegative transpo
 \]
 \end{corollary}
 
-Thus the restricted recurrence is universally valid for the unrestricted objective precisely when every allowed swap is already dominated by ordinary edits. For a finite alphabet, checking the characterization requires inspecting each directed distinct pair once. Rational input costs allow exact comparison, without floating-point tolerances. This is a parameter validation rule, not a claim of a faster algorithm for the general unrestricted problem.
+On alphabets with at least three letters, the restricted recurrence is universally valid for the unrestricted objective precisely when every allowed swap is already dominated by ordinary edits. For a finite alphabet, checking the characterization requires inspecting each directed distinct pair once. Rational input costs allow exact comparison, without floating-point tolerances. This is a parameter validation rule, not a claim of a faster algorithm for the general unrestricted problem.
 
 \section{Constructive normalization}
 
@@ -157,7 +153,82 @@ If a distinct pair violates condition 3, choose a third letter $c$. Lemma~\ref{l
 contradicting condition 1. It also directly contradicts condition 2 for the displayed two-step script. This proves all equivalences. Specializing every $\tau(a,b)$ to $T$ gives the corollary.
 \end{proof}
 
-At unit costs, the proof gives restricted cost three and an unrestricted script of cost two. This is the familiar obstruction, now contained in a parameterized proof. The result explains why simply lowering or raising a swap penalty cannot provide a universally correct unrestricted objective unless the threshold is reached.
+At unit costs, the proof gives restricted cost three and an unrestricted script of cost two. This is the familiar obstruction, now contained in a parameterized proof. For alphabets with at least three letters, simply lowering or raising a swap penalty cannot provide a universally correct unrestricted objective unless this threshold is reached. The binary case has a different answer.
+
+
+\section{The exact binary threshold}\label{sec:binary}
+
+Assume now that every letter belongs to any given distinct pair: if $a\ne b$, then every $c\in\Sigma$ equals $a$ or $b$. This is the predicate \texttt{BinaryAlphabet} in Lean. It includes empty and singleton alphabets, for which conditions on distinct pairs are vacuous. Every intermediate string in an unrestricted history uses this same alphabet.
+
+\begin{theorem}[Binary classification]\label{thm:binary}
+On an alphabet of at most two letters, the following statements are equivalent:
+\begin{enumerate}
+\item $\DR(x,y)=\DU(x,y)$ for all finite strings $x,y$;
+\item every finite unrestricted script has a restricted alignment of no greater cost;
+\item $2\tau(a,b)\geq\thres$ for every distinct pair $a,b$.
+\end{enumerate}
+The directed swap costs are independent; no symmetry is assumed.
+\end{theorem}
+
+\begin{corollary}[Uniform binary cost]\label{cor:binary}
+On an alphabet of exactly two letters, a constant nonnegative swap cost $T$ gives equality on all strings if and only if
+\[
+ T\geq\min\{S,(I+D)/2\}.
+\]
+\end{corollary}
+
+In particular, unit costs give equality on binary strings, although they fail on an alphabet with a third letter. The binary condition can hold with $2T<I+D$ when substitutions are cheaper. It also permits $T<\thres$, so the binary sufficiency proof must retain useful swaps.
+
+\begin{lemma}[Ordinary edits of the output]\label{lem:binary-ordinary}
+Let a restricted binary alignment from $x$ to $y$ have cost $c$. If an insertion, deletion, or substitution changes $y$ to $z$ at cost $e$, then there is a restricted alignment from $x$ to $z$ of cost at most $c+e$.
+\end{lemma}
+\begin{proof}
+Induct through the alignment to the position of the target edit. Source deletions do not consume a target position and are retained. For ordinary columns, the reductions are those in Lemma~\ref{lem:compose}.
+
+It remains to edit the output $vu$ of a swap $uv\to vu$. An inserted binary letter equals $u$ or $v$. Inserting $u$ between $v,u$ can instead be done after the swap block; inserting $v$ can instead be done before it. The cost is unchanged. Deleting either output can be performed by deleting the corresponding source letter and keeping the other, dropping the nonnegative swap cost. Changing one output either preserves its value or makes the two outputs equal. In the latter case, one source letter is kept and the other substituted, again dropping the swap cost. These cases cover all positions inside a swap block. Insertion closure uses no sign condition; deletion closure in fact works on every alphabet. The stated common hypotheses suffice for all three operations.
+\end{proof}
+
+\begin{lemma}[Swap closure]\label{lem:binary-swap}
+Assume $2\tau(a,b)\geq\thres$ for all distinct $a,b$. If a restricted alignment $x\to y$ costs $c$ and a directed adjacent swap changes $y$ to $z$ at cost $e$, then a restricted alignment $x\to z$ costs at most $c+e$.
+\end{lemma}
+\begin{proof}
+We give the finite local reduction used by the formal proof. First consider a free kept source letter $a$ followed by an alignment $H:x\to br$ of cost $q$, where $a\ne b$. We seek an alignment $ax\to bar$ costing at most $q+\tau(a,b)$.
+
+Induct on $H$. If its first column keeps $b$, use a swap of the two source letters. If it substitutes a source $a$ to $b$, substitute the first source $a$ to $b$ and keep the second $a$; if it substitutes $b$ to itself, use a swap and discard the paid identity substitution. If it inserts $b$, insert that $b$ before the kept $a$ and discard the proposed swap cost. If it deletes a source $a$, delete the first source $a$ instead and apply induction with the other $a$ as the kept letter. If it deletes a source $b$, swap the first source pair $ab$ and apply Lemma~\ref{lem:binary-ordinary} to remove the leading output $b$ of the remaining alignment. The deletion cost is unchanged.
+
+The remaining first column of $H$ is a swap. Its leading output is $b$, so binarity forces its source pair to be $ab$. The relevant source is $aab$ and the desired target is $baa$. Both swaps have direction $(a,b)$, and the budget is $2\tau(a,b)$. Either substitute the two unequal ends for cost $2S$, or insert $b$ first, keep both $a$'s, and delete the old $b$ for cost $I+D$. One choice costs at most $2\tau(a,b)$.
+
+This helper handles a new swap at the beginning of the output when the first alignment column is a keep. A first source deletion is retained inductively. A first substitution either reduces to the keep case or becomes a keep followed by one substitution of the remaining output. A first insertion is moved after the next output using Lemma~\ref{lem:binary-ordinary}. A first existing swap is canceled by the new opposite-direction swap; both discarded costs are nonnegative. This proves closure at the beginning of the output.
+
+For an arbitrary output position, retain alignment columns lying entirely before it and induct on the remaining prefix. The only additional case starts the new swap inside an existing swap block. Write that block as $uv\to vu$. The next target letter must be $v$, since the new swap exchanges $u$ with a distinct binary letter. If the remaining alignment is $H:x\to vr$ of cost $q$, the desired transformation is
+\[
+ uvx\longrightarrow vvur,
+\]
+with a budget of $q+2\tau(u,v)$. There are two reductions. Substitute the first $u$ to $v$, keep the source $v$, and substitute the leading output $v$ of $H$ to $u$; Lemma~\ref{lem:binary-ordinary} bounds the cost by $q+2S$. Alternatively, delete the first $u$, keep the source $v$, and insert $u$ after the leading output $v$ of $H$, costing at most $q+D+I$. Again the threshold makes one reduction affordable. Every recursive call shortens the original alignment or the retained output prefix. This covers arbitrary deletion runs, string lengths, and swap positions.
+\end{proof}
+
+\begin{lemma}[Binary separating strings]\label{lem:binary-witness}
+For distinct $a,b$ on any alphabet,
+\[
+ \DR(aab,baa)=\thres.
+\]
+An unrestricted script from $aab$ to $baa$ has cost $2\tau(a,b)$.
+\end{lemma}
+\begin{proof}
+Any restricted alignment with an insertion or deletion has both, because the endpoint lengths agree. Its cost is at least $I+D$. Without such gaps, a swap block cannot fit either pair of corresponding positions: the first source pair is $aa$, and the last target pair is $aa$. Thus the unequal first and last letters must both be substituted, costing at least $2S$. Paid identity substitutions only add nonnegative cost. These alternatives, including alignments with one swap and compensating gaps, are checked by exhaustive elimination of the restricted-alignment constructors in Lean.
+
+Two end substitutions attain $2S$. Inserting $b$ first, keeping both $a$'s, and deleting the old $b$ attains $I+D$. Hence the restricted infimum is exactly $\thres$. Finally,
+\[
+ aab\xrightarrow{\tau(a,b)}aba\xrightarrow{\tau(a,b)}baa
+\]
+uses the same directed swap twice. No cost involving $\tau(b,a)$ is needed.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:binary} and Corollary~\ref{cor:binary}]
+Under condition 3, Lemmas~\ref{lem:binary-ordinary} and~\ref{lem:binary-swap} let a restricted alignment be extended along any actual edit step without exceeding the sum of costs. Start with the identity alignment and induct through an arbitrary finite unrestricted script. This proves condition 2. Comparing infima, as in Theorem~\ref{thm:main}, proves condition 1. Conversely, a violation $2\tau(a,b)<\thres$ makes the two-step script of Lemma~\ref{lem:binary-witness} cheaper than every restricted alignment with the same endpoints, contradicting either condition 1 or condition 2. For constant $T$, divide the threshold by two to obtain the corollary.
+\end{proof}
+
+Together, Theorems~\ref{thm:main} and~\ref{thm:binary} classify the chosen edit-operation class for every alphabet size. The cost test examines each directed pair once; the required lower bound is $\thres/2$ for a binary alphabet and $\thres$ when a third letter is available. For alphabets of size zero or one, there are no distinct-pair inequalities and normalization always holds.
 
 \section{Formalization and reproducibility}
 
@@ -175,13 +246,18 @@ Lemma~\ref{lem:compose} & \texttt{Basic.compose}\\
 Lemma~\ref{lem:swap} & \texttt{Basic.remove\_swap}, \texttt{step\_normalizes}\\
 Theorem~\ref{thm:normalization} & \texttt{script\_normalizes}\\
 Lemma~\ref{lem:witness} & \texttt{witness\_costs}, \texttt{witness\_lower}, \texttt{witness\_attains}, \texttt{witness\_restrictedDistance}, \texttt{separating\_script}\\
+Theorem~\ref{thm:binary} & \texttt{binary\_distances\_eq\_iff}, \texttt{binary\_normalizes\_iff}, \texttt{binary\_normalizes\_of\_threshold}\\
+Corollary~\ref{cor:binary} & \texttt{binary\_uniform\_distances\_eq\_iff}\\
+Lemma~\ref{lem:binary-ordinary} & \texttt{Restricted.insert\_target}, \texttt{Restricted.delete\_target}, \texttt{Restricted.sub\_target}\\
+Lemma~\ref{lem:binary-swap} & \texttt{Restricted.swap\_after\_keep}, \texttt{Restricted.swap\_target\_head}, \texttt{Restricted.swap\_target}, \texttt{Restricted.extend\_step}\\
+Lemma~\ref{lem:binary-witness} & \texttt{binary\_witness\_lower}, \texttt{binary\_witness\_attains}, \texttt{binary\_witness\_restrictedDistance}, \texttt{binary\_separating\_script}\\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-The Palomar Challenge duplicates the definitions, and the Solution proves its six targets. \href{https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270689326/job/141370692345}{CI validation} compiled all modules, audited 13 results, and accepted statement comparison plus the Lean, Nanoda, and con-ron kernel checks. Only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} were reported as axioms. Challenge placeholders are isolated from the proof library. An independent exact-rational check tested 256 parameter choices; these computations are not used in the proof.
+The Palomar Challenge independently duplicates all definitions, and the Solution proves its eleven targets. \href{https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46279309007/job/141397620845}{CI validation} compiled the eight proof-library modules and both submission modules, audited 29 declarations, and accepted all eleven statement comparisons with the Lean, Nanoda, and con-ron kernels. Only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} were reported as axioms. Challenge placeholders are isolated from the proof library. Independent exact-rational checks cover 512 parameter/witness cases and are not used in the proofs. The exact verification record is in \texttt{docs/verification.md}.
 
-The original catalogue question \texttt{ukkonen1985.1} remains \emph{partial}: arbitrary substring-operation sets, letter-dependent insertion/deletion/substitution costs, and binary-alphabet necessity are not classified here. No performance or biological-accuracy claim is inferred from the normalization theorem.
+The original catalogue question \texttt{ukkonen1985.1} remains \emph{partial}: arbitrary substring-operation sets and letter-dependent insertion/deletion/substitution costs are not classified here. The binary and larger-alphabet cases of the stated four-operation class are fully classified. No performance or biological-accuracy claim is inferred from the normalization theorem.
 
 \paragraph{Research provenance.}
 The-Anh Vu-Le directed this task. OpenAI Codex generated the argument, Lean formalization, and this draft. No human line-by-line review or author endorsement is asserted. The classical example and algorithmic context are attributed above; novelty of the exact classification remains subject to further literature review.

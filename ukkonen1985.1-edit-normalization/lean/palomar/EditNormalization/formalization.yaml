@@ -3,13 +3,14 @@ version: "v0.4"
 project:
   name: "When restricted alignment equals unrestricted edit distance"
   description: >-
-    A sharp characterization for the adjacent-transposition case of Ukkonen's 1985
-    question. With uniform nonnegative real insertion/deletion/substitution costs I,D,S
-    and arbitrary directed nonnegative swap costs tau(a,b), restricted and unrestricted
-    distances agree for all finite strings, on an alphabet with a third letter for every
-    distinct pair, exactly when every tau(a,b) is at least min(2S,I+D). The same condition
-    characterizes normalization of every finite script; a violating pair has a length-two
-    to length-three witness with exact restricted cost I+min(2S,I+D).
+    A sharp alphabet-dependent characterization for the adjacent-transposition case of
+    Ukkonen's 1985 question. With uniform nonnegative real insertion/deletion/substitution
+    costs I,D,S and arbitrary directed nonnegative swap costs tau(a,b), write theta=min(2S,I+D).
+    Restricted and unrestricted distances agree for every finite string pair exactly when
+    tau(a,b)>=theta on alphabets with at least three letters, or 2*tau(a,b)>=theta on alphabets
+    of at most two letters. The same conditions characterize normalization of every finite
+    script. Binary sufficiency follows from explicit reductions for all overlapping edits.
+    Exact restricted witnesses are I+theta for ab-to-bca and theta for aab-to-baa.
   authors: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
   responsible_maintainers: ["The-Anh Vu-Le"]
@@ -49,11 +50,14 @@ sources:
 related_formalizations: []
 status:
   scope: >-
-    Every numbered manuscript result: constructive ordinary alignment composition,
-    swap elimination, normalization of arbitrary finite scripts, the exact four witness
-    cost forms, the restricted witness infimum, and the sharp iff classifications for
-    directed pair-dependent swaps and uniform swaps. The original arbitrary-E question
-    remains partial. No statistical or biological inference guarantee is asserted.
+    Every numbered manuscript result: ordinary alignment composition, dominated-swap
+    elimination, normalization of arbitrary finite scripts, exact ternary witness cost
+    forms and infimum, and the sharp directed and uniform classifications on alphabets
+    with a third letter. Also the complete binary classification, closure under arbitrary
+    target insertion/deletion/substitution/swap operations, finite-script extension,
+    the exact binary witness infimum, and the uniform half-threshold. The stated four-edit
+    operation class is classified for every alphabet size; the original arbitrary-E and
+    letter-dependent-ordinary-cost question remains partial.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -74,18 +78,21 @@ fidelity:
   divergences: >-
     None between the manuscript and proof statements. Strings are lists and costs are real;
     both distances are infima of the actual inductively defined costs. The formal HasThird
-    assumption says every distinct pair has a third letter. Paid identity substitutions
+    assumption says every distinct pair has a third letter; BinaryAlphabet says every letter
+    belongs to any distinct pair, including empty and singleton alphabets vacuously. Paid identity substitutions
     are permitted as redundant nonnegative-cost operations, with free identity available.
 review:
   status: self-assessed
   reviewers: ["none"]
   notes: >-
-    CI run 46270689326, job 141370692345, built all modules, audited 13 results,
-    and accepted all six Comparator targets with Lean, Nanoda, and con-ron kernels.
+    CI run 46279309007, job 141397620845, source head fe54aee9f23047b137fee17119447ca56ba1af4a,
+    built all eight proof-library modules and both submission modules, audited 29 declarations,
+    and accepted all eleven Comparator targets with Lean, Nanoda, and con-ron kernels.
     Only propext, Classical.choice, and Quot.sound occur; no additional axioms are used.
     A separate research agent checked the mathematical argument, source definitions, and
-    paper-to-code correspondence. No human review, novelty certification, or solution
-    of the original unrestricted operation-set question is claimed.
+    paper-to-code correspondence, including every binary overlapping-edit reduction.
+    No human review, novelty certification, or solution of the original arbitrary-operation
+    question is claimed.
 alignment:
   namespace: "EditNormalizationChallenge"
   statements:
@@ -111,6 +118,26 @@ alignment:
       status: proved
     - source: "Lemma 4.1 and necessity proof: explicit obstruction"
       lean: "EditNormalizationChallenge.cheap_swap_obstruction"
+      module: "EditNormalization.Solution"
+      status: proved
+    - source: "Theorem 5.1: binary script normalization sufficiency"
+      lean: "EditNormalizationChallenge.binary_normalizes_of_threshold"
+      module: "EditNormalization.Solution"
+      status: proved
+    - source: "Theorem 5.1: exact binary normalization condition"
+      lean: "EditNormalizationChallenge.binary_normalizes_iff"
+      module: "EditNormalization.Solution"
+      status: proved
+    - source: "Theorem 5.1: exact binary distance condition"
+      lean: "EditNormalizationChallenge.binary_distances_eq_iff"
+      module: "EditNormalization.Solution"
+      status: proved
+    - source: "Corollary 5.2: uniform binary half-threshold"
+      lean: "EditNormalizationChallenge.binary_uniform_distances_eq_iff"
+      module: "EditNormalization.Solution"
+      status: proved
+    - source: "Lemma 5.5: exact binary restricted witness cost"
+      lean: "EditNormalizationChallenge.binary_witness_restrictedDistance"
       module: "EditNormalization.Solution"
       status: proved
 acknowledgements: "Lean 4 and Mathlib."
