@@ -24,11 +24,11 @@ def witnessAlignment : Alignment := [firstColumn, secondColumn]
 
 theorem witness_fits : Fits witnessAlignment := by
   intro i
-  fin_cases i <;> norm_num [row, witnessAlignment, firstColumn, secondColumn, input]
+  fin_cases i <;> rfl
 
 theorem witness_no_allgap : NoAllGapColumns witnessAlignment := by
   intro c hc
-  simp only [witnessAlignment, List.mem_cons, List.mem_singleton] at hc
+  simp [witnessAlignment] at hc
   rcases hc with rfl | rfl
   · exact ⟨0, by simp [firstColumn]⟩
   · exact ⟨0, by simp [secondColumn]⟩

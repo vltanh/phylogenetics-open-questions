@@ -98,9 +98,11 @@ theorem transition_row_sum (G : Generator) (t : ℝ≥0) (a : State) :
     ext i j
     simp only [Matrix.zero_apply, Matrix.mul_apply, Matrix.smul_apply,
       smul_eq_mul, J, mul_one, ← Finset.mul_sum, G.row_sum, mul_zero]
-  have he := congrArg (fun M : RateMatrix => M a 0) h.exp_right
-  simpa only [NormedSpace.exp_zero, mul_one, Matrix.mul_apply, J, mul_one,
-    transition] using he.symm
+  have he : J * NormedSpace.exp (0 : RateMatrix) =
+      NormedSpace.exp ((t : ℝ) • G.rate) * J := h.exp_right
+  rw [NormedSpace.exp_zero, mul_one] at he
+  have ha := congrArg (fun M : RateMatrix => M a 0) he
+  simpa only [Matrix.mul_apply, J, mul_one, transition] using ha.symm
 
 theorem transition_reversible (G : Generator) (t : ℝ≥0) (a b : State) :
     G.freq.prob a * G.transition t a b = G.freq.prob b * G.transition t b a := by

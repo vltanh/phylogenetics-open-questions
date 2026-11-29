@@ -17,9 +17,9 @@ theorem swap_after_keep (hα : BinaryAlphabet α) (hw : w.Nonnegative)
     {x y : List α} {c : ℝ} (h : Restricted w τ x y c)
     (a b : α) (r : List α) (hab : a ≠ b) (hy : y = b :: r) :
     ∃ d, Restricted w τ (a :: x) (b :: a :: r) d ∧ d ≤ c + τ a b := by
-  cases h with
+  induction h generalizing a b r with
   | nil => simp at hy
-  | @keep k x y c h =>
+  | @keep k x y c h _ =>
       obtain ⟨hk, htail⟩ := List.cons.inj hy
       clear hy
       have hy := htail
@@ -27,7 +27,7 @@ theorem swap_after_keep (hα : BinaryAlphabet α) (hw : w.Nonnegative)
       subst k
       subst r
       exact ⟨_, .swap a b hab h, by linarith⟩
-  | @sub k v x y c h =>
+  | @sub k v x y c h _ =>
       obtain ⟨hv, htail⟩ := List.cons.inj hy
       clear hy
       have hy := htail
@@ -39,7 +39,7 @@ theorem swap_after_keep (hα : BinaryAlphabet α) (hw : w.Nonnegative)
         exact ⟨_, .sub a b (.keep a h), by linarith [ht a b hab]⟩
       · subst k
         exact ⟨_, .swap a b hab h, by linarith [hw.2.2]⟩
-  | @ins v x y c h =>
+  | @ins v x y c h _ =>
       obtain ⟨hv, htail⟩ := List.cons.inj hy
       clear hy
       have hy := htail
@@ -47,15 +47,15 @@ theorem swap_after_keep (hα : BinaryAlphabet α) (hw : w.Nonnegative)
       subst v
       subst r
       exact ⟨_, .ins b (.keep a h), by linarith [ht a b hab]⟩
-  | @del k x y c h =>
+  | @del k x y c h ih =>
       rcases hα a b hab k with hk | hk
       · subst k
-        obtain ⟨d, hd, hb⟩ := swap_after_keep hα hw ht hτ h a b r hab hy
+        obtain ⟨d, hd, hb⟩ := ih a b r hab hy
         exact ⟨_, .del a hd, by linarith⟩
       · subst k
         obtain ⟨d, hd, hb⟩ := delete_target hw ht h [] b r hy
         exact ⟨_, .swap a b hab hd, by linarith⟩
-  | @swap u v huv x y c h =>
+  | @swap u v huv x y c h _ =>
       obtain ⟨hv, htail⟩ := List.cons.inj hy
       clear hy
       have hy := htail
@@ -68,7 +68,6 @@ theorem swap_after_keep (hα : BinaryAlphabet α) (hw : w.Nonnegative)
         · exact ⟨_, .sub a b (.keep a (.sub b a h)), by linarith⟩
         · exact ⟨_, .ins b (.keep a (.keep a (.del b h))), by linarith⟩
       · exact False.elim (huv hu)
-termination_by x.length + y.length
 
 /-- A binary restricted alignment is stable under swapping its first two
 output letters at the cost of that directed swap. -/
@@ -78,19 +77,19 @@ theorem swap_target_head (hα : BinaryAlphabet α) (hw : w.Nonnegative)
     {x y : List α} {c : ℝ} (h : Restricted w τ x y c)
     (a b : α) (r : List α) (hab : a ≠ b) (hy : y = a :: b :: r) :
     ∃ d, Restricted w τ x (b :: a :: r) d ∧ d ≤ c + τ a b := by
-  cases h with
+  induction h generalizing a b r with
   | nil => simp at hy
-  | @del k x y c h =>
-      obtain ⟨d, hd, hb⟩ := swap_target_head hα hw ht hτ h a b r hab hy
+  | @del k x y c h ih =>
+      obtain ⟨d, hd, hb⟩ := ih a b r hab hy
       exact ⟨_, .del k hd, by linarith⟩
-  | @keep k x y c h =>
+  | @keep k x y c h _ =>
       obtain ⟨hk, htail⟩ := List.cons.inj hy
       clear hy
       have hy := htail
       clear htail
       subst k
       exact swap_after_keep hα hw ht hτ h a b r hab hy
-  | @sub k v x y c h =>
+  | @sub k v x y c h _ =>
       obtain ⟨hv, htail⟩ := List.cons.inj hy
       clear hy
       have hy := htail
@@ -103,7 +102,7 @@ theorem swap_target_head (hα : BinaryAlphabet α) (hw : w.Nonnegative)
       · subst k
         obtain ⟨d, hd, hb⟩ := sub_target hα hw ht h [] b a r hy
         exact ⟨d, .keep b hd, by linarith [ht a b hab]⟩
-  | @ins v x y c h =>
+  | @ins v x y c h _ =>
       obtain ⟨hv, htail⟩ := List.cons.inj hy
       clear hy
       have hy := htail
@@ -111,7 +110,7 @@ theorem swap_target_head (hα : BinaryAlphabet α) (hw : w.Nonnegative)
       subst v
       obtain ⟨d, hd, hb⟩ := insert_target hα h [b] r a hy
       exact ⟨d, hd, by linarith [ht a b hab]⟩
-  | @swap u v huv x y c h =>
+  | @swap u v huv x y c h _ =>
       obtain ⟨hv, htail⟩ := List.cons.inj hy
       clear hy
       have hy := htail
@@ -124,7 +123,6 @@ theorem swap_target_head (hα : BinaryAlphabet α) (hw : w.Nonnegative)
       subst u
       subst r
       exact ⟨c, .keep b (.keep a h), by linarith [ht b a huv, ht a b hab]⟩
-termination_by x.length + y.length
 
 /-- All overlaps of a new target swap with an existing restricted alignment
 reduce to one repeated binary letter. Two same-direction swaps are replaced
