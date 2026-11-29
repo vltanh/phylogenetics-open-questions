@@ -1,0 +1,270 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\BT}{\operatorname{BT}_{\mathrm{red}}}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\E}{\mathbb E}
+\title{Generic realization of distance split trees\\for binary phylogenetic networks of arbitrary level}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every fixed binary semidirected network topology, we give an explicit nonzero polynomial in its inheritance and edge-length parameters such that, off its zero set, the splits satisfying the average-distance four-point conditions are exactly the network's cut splits. Consequently the distance split tree equals the reduced tree of blobs. Replacing degree-two blobs by effective edges then gives a distance-equivalent realization of no greater level, establishing the generic binary case of Xu--An\'e's distance-split-tree conjecture without a planarity or level restriction. The proof combines a five-taxon separator invariant for the B-quartet inference rule with switching-polynomial witnesses. More strongly, for every fixed admissible length assignment the conclusion holds for generic inheritance probabilities alone, including when all hybrid lengths are zero. A pointwise result covers networks with at most two displayed topologies per quartet. A literal nonplanar level-four network illustrates the expanded scope. Lean drafts cover the finite separator and polynomial arguments; the network applications explicitly use named published graph results.
+\end{abstract}
+\noindent\textbf{Draft status.} Prepared with OpenAI Codex / GPT-6 Astra Pro assistance. Lean scripts were source-reviewed, without compilation or kernel verification. No external peer review or source-author endorsement is claimed.
+
+\section{Question, conventions, and contribution}
+Xu and An\'e \cite{xa2023} define the distance split tree $\tau(d)$ of a taxon metric $d$ and ask in Conjecture 9 whether every metric semidirected network $N$ has a distance-equivalent network $N'$ of no greater level whose tree of blobs is $\tau(d_N)$. Their Theorem 8 makes $\tau(d_N)$ a refinement of the tree of blobs under positivity assumptions, but does not exclude additional splits. Rhodes, Ba\~nos, Xu and An\'e \cite[Proposition 6.2 and Corollary 6.3]{rbxa2025} give pointwise recovery for binary outer-labelled planar networks. The result here removes that topological restriction, with a generic numerical qualification.
+
+Fix a finite taxon set $X$, $|X|\ge4$. A binary network has a rooted acyclic realization with root degrees $(0,2)$, taxon degrees $(1,0)$, tree-vertex degrees $(1,2)$, and hybrid degrees $(2,1)$. We work below the lowest stable ancestor of all taxa; the associated semidirected network forgets tree-edge directions and suppresses the root when appropriate. Parallel hybrid edges and arbitrary blob levels are allowed. A tree edge is an edge not entering a hybrid. Give every tree edge strictly positive length, every hybrid edge nonnegative length, and each hybrid an independent inheritance coordinate $0<\gamma_h<1$.
+
+A switching retains one incoming edge at each hybrid. Pruning unlabelled dead ends and suppressing degree-two vertices gives an unrooted displayed tree on $X$; suppressed lengths add. The average distance is
+\begin{equation}\label{eq:mean-distance}
+ d_N(x,y)=\sum_{s\in\{0,1\}^H}w_s(\boldsymbol\gamma)d_{T_s}(x,y),\qquad
+ w_s=\prod_{h\in H}\gamma_h^{s_h}(1-\gamma_h)^{1-s_h}.
+\end{equation}
+This is the up--down-path distance of \cite[Proposition 14]{xa2023}. It is the displayed-tree model; no coalescent model or random locus-wide rate is added.
+
+Write $\BT(N)$ for the tree obtained by contracting blobs and suppressing unlabelled degree-two vertices. Its edge-split set is the set of distinct nonempty taxon splits induced by cut edges of $N$; duplicate splits along degree-two chains count once. Root remnants with no taxon contribution are pruned. This reduced convention is necessary when degree-two blobs occur.
+
+For $a,b\in A$ and $c,d\in B$, the four-point condition for a split $A\mid B$ is
+\begin{equation}\label{eq:fourpoint}
+ d(a,b)+d(c,d)\le d(a,c)+d(b,d)=d(a,d)+d(b,c).
+\end{equation}
+Let $\Sig(d)$ contain all splits satisfying this for every crossing quartet, and let $\Sig'(d)$ contain those members compatible with every member of $\Sig(d)$. By definition $\Sig(\tau(d))=\Sig'(d)$ \cite[Definition 12]{xa2023}. We prove the stronger generic equality
+\begin{equation}\label{eq:main}
+ \Sig(d_N)=\Sig(\BT(N)).
+\end{equation}
+The right side is compatible, so the compatibility filter cannot change it.
+
+\paragraph{Scope and prior-art qualification.}
+The theorem is for each fixed binary topology, with genericity in its independent numerical coordinates. It does not assert the universal nongeneric conjecture or a nonbinary extension. An SSRN abstract by Rasschaert \cite{rasschaert2026} announces a six-taxon counterexample to the universal conjecture. The full proof was not accessible during preparation, so we record the claim without treating it as independently verified. Our generic result neither depends on that announcement nor excludes exceptional counterexamples.
+
+\section{A separator invariant for five-taxon inference}
+Color taxa by the two sides of a proposed split. A quartet is \emph{crossing} when exactly two of its taxa have each color. For a five-taxon injection $x:\{0,1,2,3,4\}\hookrightarrow X$, write $F_i$ for its quartet omitting $x_i$.
+
+The B-quartet rule uses the two B-faces $F_0,F_4$. A witness $F_k$, $k\notin\{0,4\}$, is either another B-face or a resolved local T-face in which $x_0,x_4$ are separated. It concludes that all five faces are B. The published version permits an induced-network B-witness \cite[Theorem 2]{abmr2023}; allowing an already inferred global B-witness is also sound. Indeed, if $F_0,F_4$ are stars in a tree of blobs but the five leaves do not all meet at its common center, $x_0,x_4$ must share a branch, contradicting either witness. Our formal calculus allows this harmless stronger version.
+
+\begin{lemma}[Five-taxon color table]\label{lem:table}
+For every coloring $c:\{0,\ldots,4\}\to\{0,1\}$, suppose $F_0,F_4$ are noncrossing. If $k\notin\{0,4\}$ and either $F_k$ is noncrossing or $c_0\ne c_4$, then every $F_i$ is noncrossing.
+\end{lemma}
+\begin{proof}
+With color counts $0+5$ or $1+4$, no four-subset is crossing. In the remaining case the counts are $2+3$. The only noncrossing faces omit one of the two minority-color taxa. Thus the premise forces those taxa to be $x_0,x_4$. Every permitted witness face is crossing and $c_0=c_4$, contradicting the trigger. Lean's proof enumerates the literal 32 colorings, all three witness indices, and all conclusions.
+\end{proof}
+
+Let $\mathcal B_0$ be initial B-quartets. Define $\mathcal B^*$ inductively by adjoining faces through the two rule constructors just described. Let $\operatorname{Sep}(x,k)$ denote the resolved-local-witness predicate.
+\begin{theorem}[Closure preserves a separator]\label{thm:closure}
+Suppose no member of $\mathcal B_0$ crosses a fixed coloring. Suppose also that whenever $\operatorname{Sep}(x,k)$ holds and $F_k$ crosses, $c(x_0)\ne c(x_4)$. Then no member of $\mathcal B^*$ crosses.
+\end{theorem}
+\begin{proof}
+Induct on a derivation. An initial member is covered by the first hypothesis. For a third-B rule, all three premise faces are noncrossing by induction, so Lemma~\ref{lem:table} applies. For a separated-local rule, either its witness is noncrossing or the second hypothesis gives distinct endpoint colors; apply the same lemma. The Lean definition uses actual finite sets of taxa and injective five-taxon maps, rather than an assumed global split characterization.
+\end{proof}
+
+\paragraph{Network Application A: common displayed splits are cut splits (paper-only graph step).}
+For a binary network,
+\begin{equation}\label{eq:common}
+ \bigcap_{s}\Sig(T_s)=\Sig(\BT(N)).
+\end{equation}
+The five-taxon nontrivial-split case is already proved in \cite[Lemma 7.4]{rbxa2025}; the separator argument here gives arbitrary taxon number. Here and below intersections concern unrooted taxon splits. The inclusion from right to left follows because switching and suppression preserve each taxon-separating cut.
+
+For the converse, let $A\mid B$ occur in every $T_s$, with $|A|,|B|\ge2$. Every induced crossing quartet has the unique displayed topology $AA\mid BB$: restricting full switchings gives induced switchings, and any induced switching extends to the full network by choosing the remaining parental edges. By An\'e et al.\ \cite[Lemma 1]{afabr2024}, an induced binary quartet has one displayed topology exactly when it has no four-blob. Therefore no initial induced B-quartet crosses $A\mid B$. On a crossing local T-quartet the two same-colored taxa are a cherry, so a separated witness $x_0,x_4$ necessarily has different colors. Theorem~\ref{thm:closure} applies.
+
+The parameter-free completeness argument in \cite[proof of Theorem 3]{abmr2023} says that exact induced quartet blob trees and the B-rule identify every B-quartet of the full reduced blob tree. Hence none of its crossing quartets is a star. It is essential also to retain the resolved \emph{orientation}: a resolved quartet of the full blob tree is displayed by every switching, so its split must be $AA\mid BB$ under the common-split hypothesis. Thus every crossing quartet of $\BT(N)$ has that orientation. The standard quartet characterization of a split in a tree now gives $A\mid B\in\Sig(\BT(N))$. Trivial taxon splits are pendant cut splits directly. This proves \eqref{eq:common}. The published completeness result, restriction argument and final tree representation are not claimed as newly formalized Lean graph theorems.
+
+\section{Exact quartet pair sums}
+Index the three quartet topologies by $0,1,2$. In a finite state set $S$, let $q_s$ be the displayed topology, $p_s$ its sum of four pendant arm lengths, and $t_s$ its middle-path length. The pair sum indexed by $i$ is
+\[
+ R_i(s)=p_s+2t_s\mathbf1_{q_s\ne i}.
+\]
+For weights $w_s$, put $S_i=\sum_sw_sR_i(s)$,
+$C=\sum_sw_s(p_s+2t_s)$, and $L_i=\sum_{q_s=i}w_st_s$.
+
+\begin{lemma}[Mixture geometry]\label{lem:mixture}
+For arbitrary real weights and lengths, $S_i=C-2L_i$. If all weights and middle lengths are strictly positive, the following hold.
+\begin{enumerate}
+\item If $S$ is nonempty and every $q_s=i$, then $S_i<S_j=S_k$ for $j,k\ne i$.
+\item If topologies $i,j$ both occur and topology $k$ does not occur, then $S_i<S_k$ and $S_j<S_k$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Expand each summand. A topology's contribution $L_i$ is zero when absent and is positive when present: it is a sum of nonnegative terms with at least one positive term. Substitution gives both conclusions. The identities need no normalization assumption on the weights; the network weights in \eqref{eq:mean-distance} are normalized.
+\end{proof}
+
+\paragraph{Positive middle paths, including zero hybrid lengths.}
+Every displayed quartet of a binary network is resolved after topological suppression. Its two branching vertices are surviving tree vertices: a hybrid has only one retained incoming and one outgoing edge and cannot branch in the switched tree. The path joining two tree branching vertices contains a tree edge. If one endpoint is ancestral to the other, its edge entering the descendant endpoint is a tree edge. Otherwise the path first ascends through a tree edge at an endpoint. Thus $t_s>0$ whenever tree edges are positive, even if all hybrid edges have zero length. This observation supplies the geometric hypothesis in the finite lemmas; it is stated here as a paper graph argument.
+
+\section{An explicit polynomial exceptional set}
+Let $H,E$ be finite sets of hybrids and length coordinates. For each switching, write
+$p_s=\sum_ep_{s,e}\ell_e$ and $t_s=\sum_et_{s,e}\ell_e$. These are actual path-incidence linear forms; on the zero-hybrid-length face take $E$ to contain only tree edges. Define
+\[
+ A_i(\gamma,\ell)=\sum_s w_s(\gamma)
+ \left(\sum_ep_{s,e}\ell_e+2\mathbf1_{q_s\ne i}\sum_et_{s,e}\ell_e\right),
+ \qquad D_{ij}=A_i-A_j.
+\]
+These are polynomials, with one independent coordinate per hybrid and per length.
+
+\begin{lemma}[Switching weights]\label{lem:weights}
+Interior inheritance coordinates make every $w_s$ positive. For a fixed switching $u$, the boundary specialization $\gamma_h=u_h\in\{0,1\}$ gives $w_s=\mathbf1_{s=u}$, and consequently $\sum_sw_sf_s=f_u$ for every finite real-valued function $f$.
+\end{lemma}
+\begin{proof}
+Every interior factor is positive. At the boundary, equal choices give factors one, while a differing parental choice gives a factor zero. Sum the resulting point mass.
+\end{proof}
+
+\begin{lemma}[Polynomial evaluation and witnesses]\label{lem:witness}
+Evaluating $A_i$ at $(\gamma,\ell)$ gives the pair sum $S_i$ of the corresponding finite switching mixture. At the boundary selecting $u$,
+\[
+ D_{ij}=R_i(u)-R_j(u).
+\]
+If $i\ne j$, $q_u\in\{i,j\}$ and $t_u>0$, this value is respectively $-2t_u$ or $2t_u$, so $D_{ij}$ is a nonzero polynomial.
+\end{lemma}
+\begin{proof}
+Evaluation commutes with finite sums, products and subtraction. Apply Lemma~\ref{lem:weights}; the common pendant term cancels. A zero polynomial cannot have a nonzero evaluation.
+\end{proof}
+
+\begin{lemma}[Mixed quartet nonvanishing]\label{lem:mixed}
+Suppose a quartet has two switchings with different displayed topologies and there is a length assignment for which all switching middle paths are positive. Then each $D_{ij}$, $i\ne j$, is nonzero.
+\end{lemma}
+\begin{proof}
+Of two distinct members of a three-element set, at least one belongs to any specified two-element subset $\{i,j\}$. Select its switching and apply Lemma~\ref{lem:witness}. Different factors may use different boundary witnesses; simultaneous selection is unnecessary.
+\end{proof}
+
+Let $\mathcal M$ index the taxon quartets with at least two displayed topologies. Add the quartet index to $A_i,D_{ij}$ and define
+\begin{equation}\label{eq:poly}
+ P_N(\gamma,\ell)=\prod_{Q\in\mathcal M}D_{Q,01}D_{Q,02}D_{Q,12},
+\end{equation}
+with empty product one.
+
+\begin{theorem}[Finite polynomial certificate]\label{thm:poly}
+For arbitrary finite $H,E,\mathcal M$ and path coefficient arrays, assume each indexed quartet has two differently resolved states and one length assignment makes every indexed state's middle length positive. Then $P_N\ne0$. At every parameter assignment with $P_N\ne0$, the three pair sums of every indexed quartet are pairwise distinct.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:mixed} makes every factor nonzero; the real multivariate polynomial ring has no zero divisors. If an evaluation of the product is nonzero, no evaluated factor is zero. Each factor is the corresponding pair-sum difference by Lemma~\ref{lem:witness}.
+\end{proof}
+
+\begin{lemma}[Four-point rejection]\label{lem:reject}
+If the three pair sums are pairwise distinct, no four-point orientation holds.
+\end{lemma}
+\begin{proof}
+Every orientation requires equality of two distinct-index pair sums.
+\end{proof}
+
+\section{Network applications and algorithm}
+\paragraph{Network Application B: generic arbitrary-level realization (paper-only application of the finite theorems).}
+For every fixed binary semidirected topology $N$, the polynomial \eqref{eq:poly} is nonzero. If $P_N(\gamma,\ell)\ne0$ and the stated positivity assumptions hold, then
+\[
+ \Sig(d_N)=\Sig(\BT(N)),\qquad \tau(d_N)=\BT(N).
+\]
+There is a metric semidirected $N'$ with $d_{N'}=d_N$, level no greater than that of $N$, and its unreduced tree of blobs equal to $\tau(d_N)$ after the usual suppression of the unlabelled root. In particular, Conjecture 9 holds generically in the binary case.
+
+To prove this, use the actual quartet path coefficients. Positive tree lengths give positive middle paths, so Theorem~\ref{thm:poly} applies. A single-topology quartet has precisely its strict four-point pattern by Lemmas~\ref{lem:mixture} and \ref{lem:weights}. Every mixed quartet fails all four-point patterns by Theorem~\ref{thm:poly} and Lemma~\ref{lem:reject}. Therefore a split belongs to $\Sig(d_N)$ exactly when every crossing quartet has its uniquely displayed topology oriented along that split. Equivalently, the split occurs in every full displayed tree, by the quartet split characterization applied separately to each tree. Network Application A gives \eqref{eq:main}. The compatibility filter is then redundant.
+
+For the realization, repeatedly replace each degree-two blob by its effective edge and suppress resulting degree-two vertices, using \cite[Proposition 4]{xa2023}. These local replacements preserve all taxon average distances and do not increase level. They leave exactly the reduced blob tree as the ordinary tree of blobs. Thus the resulting $N'$ supplies the claimed realization. If no degree-two blobs are present, the original network itself is a witness.
+
+There is also a stronger quantifier statement: for every fixed admissible length assignment, the restriction of $P_N$ to inheritance coordinates alone is nonzero. Indeed, each boundary witness in Lemma~\ref{lem:witness} remains nonzero at those fixed lengths, and the product is still a product of nonzero polynomials in $\gamma$. Thus recovery is generic in inheritance probabilities for every fixed positive-tree-length metric.
+
+The full parameter domain is $(0,1)^H\times(0,\infty)^{E_T}\times[0,\infty)^{E_H}$. The exceptional set is the zero set of an explicit nonzero polynomial in these independent coordinates. It has empty interior and Lebesgue measure zero in the ambient coordinates. More strongly, set all hybrid lengths to zero and repeat the construction using $E=E_T$. The preceding positive-middle-path argument gives boundary witnesses on this very face, so the restricted polynomial is still nonzero. Its exception has empty interior and measure zero relative to $(0,1)^H\times(0,\infty)^{E_T}$. Boundary inheritance choices prove polynomial nonvanishing; they are not allowed generative parameters in the conclusion. No assertion is made for arbitrary additional clock constraints or other coordinate equalities.
+
+\paragraph{Network Application C: a pointwise class.}
+If every induced quartet displays at most two unrooted topologies, the same conclusion holds for \emph{all} admissible parameters. Single-topology quartets satisfy their strict pattern. Two-topology quartets have a unique largest pair sum by Lemma~\ref{lem:mixture}, and hence no four-point pattern. Apply Network Application A as before. Outer-labelled planar binary networks satisfy the topology-count condition by \cite[Proposition 6.1]{rbxa2025}, recovering the published pointwise case. This class strictly extends outer-labelled planarity: the published network $N_2$ in \cite[Figure 9 and Section 7.2]{rbxa2025} is not outer-labelled planar but displays only two full unrooted tree topologies, so each of its induced quartets displays at most two. This example and its two-tree property are cited prior work, not a new construction here.
+
+\paragraph{Exact-data reconstruction.}
+Compute the three pair sums on every taxon quartet: $O(|X|^4)$ arithmetic operations. Off the exception, a pair of equal larger sums labels an induced resolved T-quartet, and three different sums label an induced four-blob B-quartet. Apply the existing B-quartet closure and tree reconstruction. This gives an algorithmic corollary without enumerating all displayed trees or constructing $P_N$ from an unknown topology. The $O(|X|^4)$ bound is for the classification stage only; no new bound or novelty claim is attached to the subsequent published reconstruction algorithm. The following deterministic bound supplies an error-dependent threshold; statistical sampling rates require an additional estimation model.
+
+
+\begin{lemma}[Deterministic robustness]\label{lem:robust}
+Let $\epsilon\ge0$. If every estimated pairwise distance has absolute error at most $\epsilon$, each estimated quartet pair sum $\widehat S_i$ has error at most $2\epsilon$. Suppose every nonzero true pair-sum difference has magnitude at least $\delta>8\epsilon$. Then, on every quartet,
+\[
+ |\widehat S_i-\widehat S_j|\le4\epsilon
+ \quad\Longleftrightarrow\quad S_i=S_j,
+\]
+and $S_i<S_j$ implies $\widehat S_i<\widehat S_j$.
+\end{lemma}
+\begin{proof}
+Two distance errors add to at most $2\epsilon$, so a difference of pair sums has error at most $4\epsilon$. A true equality stays within the threshold. A nonzero difference has observed magnitude at least $\delta-4\epsilon>4\epsilon$, and its sign cannot reverse. The Lean proofs use the corresponding two-sided real inequalities, without any probability assumption.
+\end{proof}
+
+For finitely many quartets, choose $\delta$ as the minimum of their nonzero true differences, provided that collection is nonempty. It is nonempty in the generic and pointwise network settings above, since every quartet has a strict pair-sum difference. The lemma recovers the exact local labels, so the existing graph reconstruction gives the same blob tree. It also covers two-topology quartets whose two \emph{smaller} sums coincide: a resolved T-label requires that the equal pair be the two larger sums, and strict-order preservation makes this distinction reliable. This is a deterministic margin guarantee, not a claimed statistical sample-complexity bound, and the true margin need not be known to apply the threshold $4\epsilon$ when an error bound is available.
+
+\section{Examples and the limit of genericity}
+\paragraph{A literal nonplanar network.}
+Take taxon vertices $0,1,2,3,4$, root $5$, hybrids $10,12,14,16$, and directed edge list
+\[
+\begin{split}
+ &(6,7),(7,2),(7,8),(6,9),(5,10),(9,10),(10,11),\\
+ &(11,0),(8,12),(12,3),(11,12),(5,13),(13,6),(14,4),\\
+ &(13,14),(8,15),(15,14),(9,16),(16,1),(15,16).
+\end{split}
+\]
+The order $5,13,6,7,9,2,8,10,11,15,0,12,14,16,1,3,4$ is topological. Degrees have the binary types specified above. The nonleaf core remains connected after deleting any one core vertex and has cycle rank four, so it is one level-four blob. Its reduced blob tree is the five-leaf star.
+
+Its underlying graph contains a subdivision of $K_{3,3}$ with branch sets $\{8,9,13\}$ and $\{10,6,15\}$. Nine internally disjoint paths are
+\[
+\begin{gathered}
+(6,9),\ (9,10),\ (13,6),\ (8,15),\ (8,7,6),\ (10,5,13),\\
+(8,12,11,10),\ (13,14,15),\ (9,16,15).
+\end{gathered}
+\]
+This certifies nonplanarity independently of any drawing. Give a tree edge its one-based position in the displayed list as length and give hybrid edges length zero. With parents ordered by that edge list, the probability of choosing the second parent at hybrids $10,12,14,16$ is respectively $1/3,2/5,3/7,4/9$. Enumerating the 16 literal switchings gives the following average pair sums. For a quartet $a<b<c<d$, columns correspond to $ab\mid cd$, $ac\mid bd$, $ad\mid bc$.
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+Quartet & $S_0$ & $S_1$ & $S_2$\\
+\midrule
+$0123$ & $11587/135$ & $11581/135$ & $3043/45$\\
+$0124$ & $17723/189$ & $5575/63$ & $5375/63$\\
+$0134$ & $20414/189$ & $27686/315$ & $97222/945$\\
+$0234$ & $1730/21$ & $2364/35$ & $8116/105$\\
+$1234$ & $4952/63$ & $77422/945$ & $24158/315$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All five quartets display all three topologies and have three distinct average pair sums. Hence the distance split tree is the star, as predicted. The supplied exact-rational checker verifies degrees, acyclicity, core connectivity, all subdivision paths, all switching distances, 80 positive-middle-path certificates, and all polynomial boundary witnesses. These concrete graph checks are executable evidence; they are not a claimed Lean formalization of this graph.
+
+\paragraph{A known exceptional cancellation.}
+Xu--An\'e's level-two Example 1 and Figure 9 already show why a generic qualification is needed for equality with the original blob tree. In their notation take $t_1=t_2=t_5=1$ and $\gamma_3=\gamma_7=1/2$, with complementary inheritances also $1/2$. Their auxiliary values are $u=1$, $v=2$, and $S_0$ is their common external-edge sum. Their formulas give
+\[
+ (S_a,S_b,S_c)=C+(1,2,2),\qquad C=S_0+(u+v)/2=S_0+3/2.
+\]
+Thus the average metric has split $oa\mid bc$, while the network's reduced blob tree is a star. This is a cited existing example, not a new counterexample to Conjecture 9: the equivalent tree itself realizes that four-taxon distance. It demonstrates numerical cancellation of the same type excluded by $P_N$.
+
+\section{Formal correspondence and remaining work}
+The Lean development imports only Mathlib, defines actual finite taxon faces and a closure derivation type, and constructs switching probabilities and multivariate polynomials. No common-split characterization, generic network conclusion, or graph-to-polynomial identification is assumed as a formal hypothesis. The finite coefficient arrays are explicit inputs, and their realization by network paths is justified in the paper.
+
+\begin{longtable}{p{.23\textwidth}p{.69\textwidth}}
+\toprule
+Paper result & Lean declaration in \texttt{DistanceSplit.Main}\\
+\midrule
+\endhead
+Lemma 1 & \texttt{five\_taxon\_separator\_table}\\
+Theorem 2 & \texttt{closure\_preserves\_separator}; helper \texttt{crossing\_face}\\
+Lemma 3 & \texttt{mean\_pair\_formula}, \texttt{one\_topology\_four\_point}, \texttt{two\_topology\_unique\_max}; contribution sign helpers\\
+Lemma 4 & \texttt{switching\_weight\_positive}, \texttt{switching\_weight\_boundary}, \texttt{boundary\_mean}\\
+Lemma 5 & \texttt{pair\_poly\_evaluation}, \texttt{difference\_at\_boundary}, \texttt{difference\_poly\_nonzero\_witness}\\
+Lemma 6 & \texttt{mixed\_difference\_nonzero}; finite three-topology table\\
+Theorem 7 & \texttt{exception\_polynomial\_nonzero}, \texttt{off\_exception\_pairwise}; finite pair-index tables\\
+Lemma 8 & \texttt{distinct\_pair\_sums\_reject\_four\_point}\\
+Lemma 9 & \texttt{pair\_sum\_error}, \texttt{stable\_pair\_equality}, \texttt{stable\_pair\_order}\\
+Applications A--C & Paper-only network arguments using the finite results, An\'e et al.\ Lemma 1, Allman et al.\ B-rule completeness, ordinary tree split representation, and Xu--An\'e's degree-two replacement.\\
+\bottomrule
+\end{longtable}
+
+The independent Palomar Challenge repeats definitions and statement headers; its Solution imports the proof module. Solution scripts have no proof holes or additional axioms in their source. Challenge placeholders are intentional submission targets. Neither Lean, Comparator nor NanoDa was run. The next formal step is to represent semidirected restriction and the published completeness theorem as graph-level Lean objects. The mathematical tasks left open here are nonbinary networks, the exceptional parameter locus in the universal conjecture, and statistical sample complexity under an explicit distance-estimation model.
+
+\begin{thebibliography}{9}
+\bibitem{xa2023} J. Xu and C. An\'e. Identifiability of local and global features of phylogenetic networks from average distances. \emph{Journal of Mathematical Biology} 86 (2023).
+\href{https://doi.org/10.1007/s00285-022-01847-8}{doi:10.1007/s00285-022-01847-8}.
+Full article text also appears in Chapter 1 of J. Xu, \emph{Distance Methods for Phylogenetic Semidirected Networks}, University of Wisconsin--Madison, 2024.
+\bibitem{abmr2023} E. S. Allman, H. Ba\~nos, J. D. Mitchell and J. A. Rhodes. The tree of blobs of a species network: identifiability under the coalescent. \emph{Journal of Mathematical Biology} 86 (2023), 10.
+\href{https://doi.org/10.1007/s00285-022-01838-9}{doi:10.1007/s00285-022-01838-9}.
+\bibitem{afabr2024} C. An\'e, J. Fogg, E. S. Allman, H. Ba\~nos and J. A. Rhodes. Anomalous networks under the multispecies coalescent: theory and prevalence. \emph{Journal of Mathematical Biology} 88 (2024), 29.
+\href{https://doi.org/10.1007/s00285-024-02050-7}{doi:10.1007/s00285-024-02050-7}.
+\bibitem{rbxa2025} J. A. Rhodes, H. Ba\~nos, J. Xu and C. An\'e. Identifying circular orders for blobs in phylogenetic networks. \emph{Advances in Applied Mathematics} (2025), 102804.
+\href{https://doi.org/10.1016/j.aam.2024.102804}{doi:10.1016/j.aam.2024.102804}.
+\bibitem{rasschaert2026} S. Rasschaert. A six-taxon counterexample to the Xu--An\'e distance-split-tree conjecture. SSRN abstract, posted August 16, 2026.
+\href{https://doi.org/10.2139/ssrn.7292396}{doi:10.2139/ssrn.7292396}. Abstract inspected; full manuscript not inspected.
+\end{thebibliography}
+\end{document}
