@@ -68,7 +68,7 @@ meta def paperResults : List (String × Name) :=
    ("Section 4, enumeration", ``OneComponentNormal.Core.mem_objects_iff),
    ("Lemma 3.1, chain", ``OneComponentNormal.Core.exists_chain_of_one_leaf),
    ("Lemma 3.1, bound", ``OneComponentNormal.Core.two_leaves_le_of_reticulation),
-   ("Theorem 3.2", ``OneComponentNormal.Core.matches_two_leaves_iff),
+   ("Theorem 3.2", ``OneComponentNormal.Core.matches_two_leaves_unique),
    ("Corollary 3.3, fixed labels", ``OneComponentNormal.Core.count_two_leaves),
    ("Corollary 3.3, all taxa", ``OneComponentNormal.Core.extremal_count_formula)]
 
@@ -81,7 +81,7 @@ meta def solutionResults : List Name :=
    ``OneComponentNormalChallenge.mem_objects_iff,
    ``OneComponentNormalChallenge.exists_chain_of_one_leaf,
    ``OneComponentNormalChallenge.two_leaves_le_of_reticulation,
-   ``OneComponentNormalChallenge.matches_two_leaves_iff,
+   ``OneComponentNormalChallenge.matches_two_leaves_unique,
    ``OneComponentNormalChallenge.count_two_leaves,
    ``OneComponentNormalChallenge.extremal_count_formula]
 

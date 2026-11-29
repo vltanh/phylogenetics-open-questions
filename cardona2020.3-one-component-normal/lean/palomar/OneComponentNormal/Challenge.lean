@@ -135,7 +135,7 @@ inductive Above : Core → ℕ → ℕ → Prop
   | right {r s : ℕ} {t u : Core} : Above u r s → Above (fork t u) r s
 
 def extremalCount (X : Finset ℕ) : ℕ :=
-  ∑ U ∈ X.powersetCard 2, count U ∅ (X \ U)
+  ((X.powersetCard 2).biUnion (fun U => objects U ∅ (X \ U))).card
 
 end OneComponentNormal.Core
 
@@ -169,10 +169,10 @@ theorem two_leaves_le_of_reticulation {U D : Finset ℕ} {t : Core}
     (hD : D.Nonempty) (h : Matches U ∅ D t) : 2 ≤ U.card := by
   sorry
 
-theorem matches_two_leaves_iff (a b : ℕ) (hab : a < b) (D : Finset ℕ) (t : Core) :
+theorem matches_two_leaves_unique (a b : ℕ) (hab : a < b) (D : Finset ℕ) (t : Core) :
     Matches {a, b} ∅ D t ↔
-      ∃ l r : List ℕ, (l : Multiset ℕ) = D.val ∧ (r : Multiset ℕ) = D.val ∧
-        t = fork (chain l a) (chain r b) := by
+      ∃! p : List ℕ × List ℕ, (p.1 : Multiset ℕ) = D.val ∧
+        (p.2 : Multiset ℕ) = D.val ∧ t = fork (chain p.1 a) (chain p.2 b) := by
   sorry
 
 theorem count_two_leaves (U D : Finset ℕ) (hU : U.card = 2) :

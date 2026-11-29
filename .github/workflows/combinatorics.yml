@@ -27,10 +27,13 @@ jobs:
         include:
           - project: vaniersel2008.10-haplotype-cut-certificates
             package_check: python3 scripts/check_package.py
+            comparator_config: palomar/HaplotypeCuts/comparator.json
           - project: fischer2023-balance.11-rogers-symmetry-spectrum/standard-library-proof
             package_check: python3 scripts/sync_challenge_defs.py --check
+            comparator_config: palomar/IndexSpectra/comparator.json
           - project: cardona2020.3-one-component-normal
             package_check: python3 scripts/sync_challenge.py --check
+            comparator_config: palomar/OneComponentNormal/comparator.json
     env:
       LEAN_NUM_THREADS: '1'
     steps:
@@ -54,3 +57,16 @@ jobs:
       - name: Independent combinatorial checks
         working-directory: ${{ matrix.project }}
         run: python3 checks/verify.py
+      - name: Install comparator sandbox
+        run: |
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y bubblewrap
+          fi
+      - name: Compare Palomar statements and check with NanoDa
+        working-directory: ${{ matrix.project }}/lean
+        run: |
+          comparator_dir="$(mktemp -d "${RUNNER_TEMP}/palomar.XXXXXX")"
+          tar --exclude='./.lake' -cf - . | tar -xf - -C "${comparator_dir}"
+          cd "${comparator_dir}"
+          lake comparator --config="${{ matrix.comparator_config }}" --json

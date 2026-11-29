@@ -32,11 +32,11 @@ theorem two_leaves_le_of_reticulation {U D : Finset ℕ} {t : Core}
     (hD : D.Nonempty) (h : Matches U ∅ D t) : 2 ≤ U.card := by
   exact OneComponentNormal.Core.two_leaves_le_of_reticulation hD h
 
-theorem matches_two_leaves_iff (a b : ℕ) (hab : a < b) (D : Finset ℕ) (t : Core) :
+theorem matches_two_leaves_unique (a b : ℕ) (hab : a < b) (D : Finset ℕ) (t : Core) :
     Matches {a, b} ∅ D t ↔
-      ∃ l r : List ℕ, (l : Multiset ℕ) = D.val ∧ (r : Multiset ℕ) = D.val ∧
-        t = fork (chain l a) (chain r b) := by
-  exact OneComponentNormal.Core.matches_two_leaves_iff a b hab D t
+      ∃! p : List ℕ × List ℕ, (p.1 : Multiset ℕ) = D.val ∧
+        (p.2 : Multiset ℕ) = D.val ∧ t = fork (chain p.1 a) (chain p.2 b) := by
+  exact OneComponentNormal.Core.matches_two_leaves_unique a b hab D t
 
 theorem count_two_leaves (U D : Finset ℕ) (hU : U.card = 2) :
     count U ∅ D = D.card.factorial ^ 2 := by

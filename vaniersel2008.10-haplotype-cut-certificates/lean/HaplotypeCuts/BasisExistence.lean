@@ -104,7 +104,10 @@ theorem smallCutSpan_eq_top (a b : E → V) (ℓ : ℕ)
     intro u v huv
     obtain ⟨c, hc, hcv⟩ := hsep u v huv
     have hc' : c ∈ smallCutSpan a b ℓ := Submodule.subset_span hc
-    have hbits (x : Bit) : x = 0 ∨ x = 1 := by fin_cases x <;> decide
+    have hbits (x : Bit) : x = 0 ∨ x = 1 := by
+      fin_cases x
+      · exact Or.inl rfl
+      · exact Or.inr rfl
     rcases hbits (c u) with hu | hu
     · have hv : c v = 1 := (hbits (c v)).resolve_left (by intro hv; exact hcv (by rw [hu, hv]))
       refine ⟨1 - c, (smallCutSpan a b ℓ).sub_mem (one_mem_smallCutSpan a b ℓ) hc', ?_, ?_⟩

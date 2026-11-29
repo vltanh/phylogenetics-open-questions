@@ -68,10 +68,10 @@ theorem two_nodup_summands {l r : List ℕ} (D : Finset ℕ)
     (l : Multiset ℕ) = D.val ∧ (r : Multiset ℕ) = D.val := by
   have hc (x : ℕ) := congrArg (Multiset.count x) h
   have hl' (x : ℕ) : Multiset.count x (l : Multiset ℕ) ≤ 1 :=
-    Multiset.nodup_iff_count_le_one.mp hl x
+    Multiset.nodup_iff_count_le_one.mp (show (l : Multiset ℕ).Nodup from by simpa using hl) x
   have hr' (x : ℕ) : Multiset.count x (r : Multiset ℕ) ≤ 1 :=
-    Multiset.nodup_iff_count_le_one.mp hr x
-  constructor <;> apply Multiset.ext <;> intro x
+    Multiset.nodup_iff_count_le_one.mp (show (r : Multiset ℕ).Nodup from by simpa using hr) x
+  constructor <;> apply Multiset.ext.mpr <;> intro x
   · have hcx := hc x
     simp only [Multiset.count_add] at hcx
     have := hl' x
@@ -153,7 +153,7 @@ theorem two_leaves_le_of_reticulation {U D : Finset ℕ} {t : Core}
   obtain ⟨r, hr⟩ := hD
   have hc := congrArg (Multiset.count r) h.2.1
   have hcount : Multiset.count r (rs : Multiset ℕ) ≤ 1 :=
-    Multiset.nodup_iff_count_le_one.mp hn r
+    Multiset.nodup_iff_count_le_one.mp (show (rs : Multiset ℕ).Nodup from by simpa using hn) r
   have hd : Multiset.count r D.val = 1 :=
     Multiset.count_eq_one_of_mem D.nodup hr
   simp only [marks_chain, Finset.empty_val, zero_add, Multiset.count_add, hd] at hc
@@ -186,6 +186,27 @@ theorem chain_injective (a : ℕ) : Function.Injective (fun l : List ℕ => chai
       have h' : x = y ∧ chain xs a = chain ys a := Core.mark.inj h
       exact congrArg₂ List.cons h'.1 (ih h'.2)
 
+/-- The two chain orders are recovered uniquely from the core. -/
+theorem two_chain_injective (a b : ℕ) : Function.Injective
+    (fun p : List ℕ × List ℕ => fork (chain p.1 a) (chain p.2 b)) := by
+  intro p q h
+  have he := Core.fork.inj h
+  exact Prod.ext (chain_injective a he.1) (chain_injective b he.2)
+
+/-- The classification includes uniqueness of the complete permutation pair. -/
+theorem matches_two_leaves_unique (a b : ℕ) (hab : a < b) (D : Finset ℕ) (t : Core) :
+    Matches {a, b} ∅ D t ↔
+      ∃! p : List ℕ × List ℕ, (p.1 : Multiset ℕ) = D.val ∧
+        (p.2 : Multiset ℕ) = D.val ∧ t = fork (chain p.1 a) (chain p.2 b) := by
+  constructor
+  · intro h
+    obtain ⟨l, r, hl, hr, ht⟩ := (matches_two_leaves_iff a b hab D t).mp h
+    refine ⟨(l, r), ⟨hl, hr, ht⟩, ?_⟩
+    intro q hq
+    exact two_chain_injective a b (hq.2.2.symm.trans ht)
+  · rintro ⟨p, hp, _⟩
+    exact (matches_two_leaves_iff a b hab D t).mpr ⟨p.1, p.2, hp.1, hp.2.1, hp.2.2⟩
+
 /-- Exact enumerated equality, not merely an upper bound. -/
 theorem objects_two_leaves (a b : ℕ) (hab : a < b) (D : Finset ℕ) :
     objects {a,b} ∅ D = (permutations D ×ˢ permutations D).image
@@ -204,12 +225,7 @@ theorem count_two_leaves (U D : Finset ℕ) (hU : U.card = 2) :
     count U ∅ D = D.card.factorial ^ 2 := by
   have hpair (a b : ℕ) (hlt : a < b) : count {a,b} ∅ D = D.card.factorial ^ 2 := by
     rw [count, objects_two_leaves _ _ hlt]
-    have hinj : Function.Injective
-        (fun p : List ℕ × List ℕ => fork (chain p.1 a) (chain p.2 b)) := by
-      intro p q h
-      have he := Core.fork.inj h
-      exact Prod.ext (chain_injective a he.1) (chain_injective b he.2)
-    rw [Finset.card_image_of_injective _ hinj, Finset.card_product,
+    rw [Finset.card_image_of_injective _ (two_chain_injective a b), Finset.card_product,
       card_permutations, pow_two]
   obtain ⟨a,b,hab,rfl⟩ := Finset.card_eq_two.mp hU
   by_cases hlt : a < b
@@ -217,14 +233,28 @@ theorem count_two_leaves (U D : Finset ℕ) (hU : U.card = 2) :
   · rw [Finset.pair_comm]
     exact hpair b a (by omega)
 
-/-- Count with all taxon labels, choosing which two remain ordinary. -/
+/-- Independent finite set count, forgetting any choice of an ordinary-leaf pair. -/
 def extremalCount (X : Finset ℕ) : ℕ :=
-  ∑ U ∈ X.powersetCard 2, count U ∅ (X \ U)
+  ((X.powersetCard 2).biUnion (fun U => objects U ∅ (X \ U))).card
+
+/-- Different ordinary-leaf sets give disjoint sets of actual core terms. -/
+theorem extremal_count_eq_sum (X : Finset ℕ) :
+    extremalCount X = ∑ U ∈ X.powersetCard 2, count U ∅ (X \ U) := by
+  have hd : (↑(X.powersetCard 2) : Set (Finset ℕ)).PairwiseDisjoint
+      (fun U => objects U ∅ (X \ U)) := by
+    intro U _ V _ hne
+    apply Finset.disjoint_left.mpr
+    intro t htU htV
+    apply hne
+    apply Finset.val_injective
+    exact ((mem_objects_iff U ∅ (X \ U) t).mp htU).1.symm.trans
+      ((mem_objects_iff V ∅ (X \ V) t).mp htV).1
+  simpa [extremalCount, count] using Finset.card_biUnion hd
 
 /-- Uniform formula for maximally reticulated one-component normal cores. -/
 theorem extremal_count_formula (X : Finset ℕ) :
     extremalCount X = X.card.choose 2 * (X.card - 2).factorial ^ 2 := by
-  unfold extremalCount
+  rw [extremal_count_eq_sum]
   calc
     ∑ U ∈ X.powersetCard 2, count U ∅ (X \ U) =
         ∑ U ∈ X.powersetCard 2, (X.card - 2).factorial ^ 2 := by

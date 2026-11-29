@@ -104,9 +104,12 @@ extremal graph theory, with an elementary proof adapted to finite
 formalization. We do not claim a new extremal graph theorem. The added
 haplotyping conclusion removes the clique hypothesis, and the added
 certificate exposes the finite data that suffice for the numerical bound.
-The cited haplotyping paper gave a general approximation guarantee
-$\ell(\ell+3)/(\ell+1)$ for nontrivial inputs; the argument above replaces
-it by $\ell+1$. A search of the source paper, its accessible later versions,
+Corollary~1 of~\cite{shorelines} gives a general size comparison
+$\ell(\ell+3)/(\ell+1)$ for arbitrary used feasible PH or MPPH resolutions
+of nontrivial inputs. The argument above improves this comparison to $\ell+1$.
+For PH, the same source gives a specialized algorithm with the better ratio
+$3\ell/4+7/4-3/[2(\ell+1)]$; our PH guarantee applies to arbitrary phasing,
+and does not improve that algorithm. A search of the source paper, its accessible later versions,
 and literature using $LB_{\rm sha}$ did not identify a prior explicit
 statement of this generalization. This search is not a proof of novelty.
 
@@ -219,13 +222,14 @@ and $LB_{\rm sha}=5$, so the exhibited solution is optimal. This small
 example illustrates the sharpness of the numerical bound; the new result
 is its validity on arbitrary compatibility graphs.
 
-For an optimum example outside the clique class, take the genotypes
+For a PH-optimal example outside the clique class, take the genotypes
 $02,12,20,21$. The four haplotypes $00,01,10,11$ resolve them along the four
 edges of a square. Each column contains two 2s, and
-$LB_{\rm sha}(4,2)=4$, so this resolution is optimal. The first two genotypes
+$LB_{\rm sha}(4,2)=4$, so this PH resolution is optimal. The first two genotypes
 cannot share a resolving haplotype because they require opposite homozygous
 states in their first column. Their compatibility graph is therefore not a
-clique. Both examples, including this incompatibility, are checked in Lean.
+clique. This example concerns PH. Both examples, including this incompatibility,
+are checked in Lean.
 
 The accompanying checker receives the haplotypes, genotypes, selected
 resolving pairs and a list of cut masks. It checks distinctness, nontriviality,
@@ -246,6 +250,11 @@ to haplotype indices. Cuts are functions into \texttt{ZMod 2}. Thus the
 formal statements refer to actual genotype resolution and actual cut
 capacities, rather than to an assumed numerical inequality.
 
+The Lean statements prove the integral inequality and a pairwise comparison
+of resolution sizes. The ceiling notation and the comparison with an optimum
+are mathematical consequences used in the exposition; execution-time bounds,
+existence of an optimizer and the perfect-phylogeny predicate are not formalized.
+
 The source modules separate the definitions, cut-space existence argument,
 incidence count and haplotype application. The Palomar Challenge imports
 only the required Mathlib modules and repeats the definitions; its Solution
@@ -258,6 +267,7 @@ The finite checker is reproduced with
 \begin{verbatim}
 python3 checks/verify.py
 \end{verbatim}
+\begin{samepage}
 The Lean proof and its axiom audit are reproduced from \texttt{lean/} with
 \begin{verbatim}
 lake exe cache get
@@ -265,6 +275,7 @@ lake build
 lake env lean scripts/Audit.lean
 python3 scripts/check_package.py
 \end{verbatim}
+\end{samepage}
 The paper was written with AI assistance and has not received external
 mathematical review. The package metadata records authorship, automation and the exact
 theorem alignment.

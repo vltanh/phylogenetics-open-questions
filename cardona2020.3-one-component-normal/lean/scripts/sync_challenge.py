@@ -13,7 +13,7 @@ THEOREMS = [
     ('Basic', 'mem_objects_iff'),
     ('Extremal', 'exists_chain_of_one_leaf'),
     ('Extremal', 'two_leaves_le_of_reticulation'),
-    ('Extremal', 'matches_two_leaves_iff'),
+    ('Extremal', 'matches_two_leaves_unique'),
     ('Extremal', 'count_two_leaves'),
     ('Extremal', 'extremal_count_formula'),
 ]
@@ -24,7 +24,7 @@ CALLS = {
     'mem_objects_iff': 'U S D t',
     'exists_chain_of_one_leaf': 'h',
     'two_leaves_le_of_reticulation': 'hD h',
-    'matches_two_leaves_iff': 'a b hab D t',
+    'matches_two_leaves_unique': 'a b hab D t',
     'count_two_leaves': 'U D hU',
     'extremal_count_formula': 'X',
 }
@@ -41,7 +41,7 @@ def render():
     extra = '\nnamespace OneComponentNormal.Core\n\nopen scoped BigOperators\n\n'
     extra += between(source('Extremal'), 'def chain :', '@[simp] theorem leaves_chain') + '\n\n'
     extra += between(source('Ancestry'), 'inductive Above :', '/-- The local normality') + '\n\n'
-    extra += between(source('Extremal'), 'def extremalCount ', '/-- Uniform formula')
+    extra += between(source('Extremal'), 'def extremalCount ', '/-- Different ordinary-leaf sets')
     extra += '\n\nend OneComponentNormal.Core\n'
     challenge = defs.replace('module\n', 'module\n\npublic import Mathlib.Data.Finset.Powerset\n', 1) + extra
     challenge += '\n/-! Statement-only Palomar challenge. Intentional proof placeholders below. -/\n'

@@ -16,7 +16,9 @@ open Finset
 open scoped BigOperators
 
 theorem bit_zero_or_one (x : Bit) : x = 0 ∨ x = 1 := by
-  fin_cases x <;> decide
+  fin_cases x
+  · exact Or.inl rfl
+  · exact Or.inr rfl
 
 theorem bit_sum_eq_of_neq {x y z w : Bit} (hxy : x ≠ y) (hzw : z ≠ w) :
     x + y = z + w := by
@@ -89,7 +91,7 @@ theorem nonempty_separatingCuts {E V : Type*} [DecidableEq V]
   have zz := all (fun s => if s = a e then 1 else 0)
   have hn' : b e ≠ a e := Ne.symm (hn e)
   have hz : (1 : Bit) = 0 := by
-    simpa only [if_pos rfl, if_neg hn', add_zero, bit_sum_self] using zz
+    simpa only [ite_eq_left rfl, ite_eq_right hn', ite_true, add_zero, bit_sum_self] using zz
   exact (by decide : (1 : Bit) ≠ 0) hz
 
 theorem one_cut_edges_unique {E V : Type*} [DecidableEq V]
@@ -143,8 +145,8 @@ theorem single_edge_count {E V : Type*} [Fintype E] [DecidableEq V]
   have hinj : Set.InjOn F S := by
     intro e he g hg heq
     apply one_cut_edges_unique a b hc hn hi (hf' e he)
-    have hfe : F e = f e he := by simp [F, he]
-    have hfg : F g = f g hg := by simp [F, hg]
+    have hfe : F e = f e he := dite_eq_left he
+    have hfg : F g = f g hg := dite_eq_left hg
     have heq' : f e he = f g hg := hfe.symm.trans (heq.trans hfg)
     exact (hf' g hg).trans
       (congrArg (fun c => ({c} : Finset (Cut V))) heq'.symm)
