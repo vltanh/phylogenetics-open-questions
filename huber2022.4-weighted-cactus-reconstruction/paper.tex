@@ -1,0 +1,163 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=.91in]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\lo}{d^-}
+\newcommand{\hi}{d^+}
+\newcommand{\id}[1]{\texttt{\detokenize{#1}}}
+\title{Recovering positive weighted phylogenetic cacti from inter-leaf path lengths}
+\author{Formal Phylogenetics Catalogue Project}
+\date{November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Which restrictions allow an unrooted phylogenetic network with unknown edge lengths to be reconstructed from distances between its leaves? We prove that the shortest and longest simple-path lengths determine every edge of a positive weighted sunlet with at least four leaves. Four leaves suffice to determine the circumference of its cycle, even with an unknown cyclic order. We then recover any positive weighted binary cactus in which every cycle has at least four vertices from its pairwise path-length multisets. The number of paths identifies the branches incident with each cycle. Factoring each length multiset as a translated multiset of subset sums separates the contributions of successive cycles. The reconstruction allows repeated edge lengths, antipodal ports and arbitrarily long cycle edges. An open family of positive weighted triangles has two realizations, even when every path length is supplied. We give exact rational reconstruction algorithms and specify the graph, metric and multiset claims verified in Lean.
+\end{abstract}
+
+\section{The weighted identification problem}
+A tree has one route between each pair of taxa. An unrooted phylogenetic network may have several. A shortest route can avoid an edge altogether, making its length invisible however many taxa are sampled. For example, put one leaf at every vertex of a four-cycle with consecutive edge lengths $1,1,1,t$, where $t>3$. Increasing $t$ leaves all shortest leaf distances unchanged. A longest route can still measure that edge. More generally, the lengths of several routes depend on which cycles the pair traverses. The question is how to recover each contribution when only their sums are observed.
+
+Huber et al.\ proved that the shortest and longest distances determine unweighted level-two networks under their bridge convention. In their final discussion they ask what conditions would enable a weighted analogue, observing that distances used to locate cherries and chains depend on unit lengths \cite{huber}. The catalogue records this direction as question huber2022.4. Our sufficient condition is structural and places no upper or lower ratio bound on positive edge lengths. It covers level-one networks with any number of cycles of length at least four. At a single cycle with one taxon per vertex two endpoint matrices suffice; for networks with several cycles we use path multiplicities as well as lengths.
+
+A network here is a finite, connected, simple undirected graph with a finite set $X$ of labelled leaves, all other vertices of degree three and a strictly positive real length on every edge. We assume $|X|\ge2$. A \emph{cactus} is a network in which every edge belongs to at most one cycle. Its cycles are vertex-disjoint, since two cycles meeting at a vertex would require degree at least four. Each cycle vertex is a \emph{port} incident to exactly one bridge. A \emph{sunlet} has one cycle and one pendant leaf at every port. A simple path visits no vertex twice. We observe the multiset $\PP_{xy}$ of its possible lengths for each unordered pair of distinct taxa $x,y$, counting each path once. Write $\lo_{xy}=\min\PP_{xy}$ and $\hi_{xy}=\max\PP_{xy}$. A reconstruction must determine the graph up to a label-preserving isomorphism that preserves every edge length.
+
+\begin{theorem}\label{t:main}
+Within the class of positive weighted binary cacti whose cycles all have at least four ports, the family $(\PP_{xy})_{x\ne y}$ uniquely determines the network. Within the class of sunlets with at least four taxa, $(\lo_{xy},\hi_{xy})_{x\ne y}$ suffices. Positive three-port sunlets need not be identifiable from the full family $(\PP_{xy})$.
+\end{theorem}
+
+The tree case is included. For every class in the theorem the observations are exact. A biological estimate of an average evolutionary distance measures a different quantity; obtaining information about all routes from biological samples would require an observation model of its own.
+
+\paragraph{Prior work.}
+Buneman's reconstruction of positive additive tree metrics supplies the bridge lengths in our final step \cite{buneman}. Van Iersel, Moulton and Murakami established identifiability from shortest distances for unweighted level-one networks and from path-length multisets at level two \cite{vimm}. Huber et al.\ showed that the endpoints of those multisets suffice at level two \cite{huber}. Both results give a precedent for using several possible lengths of the same leaf pair. Allowing the edges to vary independently changes the inverse problem even for a triangle.
+
+Hayamizu et al.\ proved that a cactus metric has a unique optimal realization and gave a cubic-time algorithm for recognizing and realizing such metrics \cite{cactus}. Optimality refers to minimum total edge length among realizations of the shortest-path metric. Bocci and Capresi used compactification and reduction matrices to recognize weighted unicyclic realizations of distance matrices \cite{bocci}. The four-cycle example above illustrates the distinction between realizing a shortest-distance matrix and recovering the generating edge lengths. In a different phylogenetic setting, Xu and Ané reconstructed a distance split tree and identified a mixed representation of level-one semidirected networks from average distances \cite{xu}. Their model assigns probabilities to displayed trees, whereas each simple route here contributes one observation. A companion study recovers the contracted tree of blobs from the numbers of simple paths in an unweighted level-two graph \cite{counts}. We include the cactus specialization of its count argument, because it explains exactly which information remains available before examining edge lengths.
+
+\section{The circumference and locations of a weighted cycle}
+Give a cycle circumference $C$ and choose an origin and orientation. Let $z_i\in[0,C)$ be the coordinate of port $i$. For two ports put $A=|z_i-z_j|$ and $a_{ij}=\min(A,C-A)$. Let $p_i$ be the pendant length at $i$ in a sunlet. Its two paths have lengths $p_i+p_j+A$ and $p_i+p_j+C-A$. Indeed, a path from a tip must cross its pendant edge. Once it chooses a direction around the cycle, reversing direction repeats a vertex and entering any intermediate leaf prevents reaching its destination. Both directed arcs give simple paths, including when their lengths coincide. The two observable scalar combinations are
+\begin{equation}\label{e:sum}
+ S_{ij}=\lo_{ij}+\hi_{ij}=2(p_i+p_j)+C,\qquad
+ D_{ij}=\hi_{ij}-\lo_{ij}=|C-2A|=C-2a_{ij}.
+\end{equation}
+The contrasts $D_{ij}$ are independent of the pendants.
+
+\begin{lemma}\label{l:four}
+The six contrasts $D_{ij}$ among any four distinct ports of a positive weighted circle determine its circumference, without knowing their cyclic order.
+\end{lemma}
+\begin{proof}
+Three marked ports divide the circle into positive gaps $a,b,c$ of sum $C$. Their three contrasts are $|C-2a|,|C-2b|,|C-2c|$. Write $T$ for their sum and $s$ for their minimum. If no gap exceeds $C/2$, summing gives $T=C$. If $c>C/2$, its contrast $2c-C$ is the smallest, since its difference from each other contrast in absolute ordering is twice the remaining positive gap. Subtracting twice this smallest contrast gives $C$. Thus every triple proposes the candidates $T$ and $T-2s$.
+
+For four ports, intersect the four candidate sets. If two distinct numbers belong to the intersection, the larger must equal the total $T$ of each triple. It remains to handle equal totals. Write $a,b,c,d$ for the four positive successive gaps, and put $A=|C-2a|,B=|C-2b|,E=|C-2c|,F=|C-2d|$. The four totals in cyclic order are
+\[
+ A+B+U,\quad B+E+V,\quad E+F+U,\quad F+A+V,
+\]
+where $U=|C-2(a+b)|$ and $V=|C-2(b+c)|$. Equality of the first and third, and of the second and fourth, gives $A=E$ and $B=F$. Hence $a=c$ or $a+c=C$; the latter is excluded by $b,d>0$. Similarly $b=d$. Then $C=2(a+b)$, $U=0$, and the common total is $C$. The algorithm takes this total whenever all four totals agree. Otherwise the intersection contains exactly the true circumference. All tests are invariant under relabelling.
+\end{proof}
+
+Once $C$ is known, (\ref{e:sum}) gives $a_{ij}=(C-D_{ij})/2$. Put an arbitrary port at zero and select another whose distance $a$ from it satisfies $0<a<C/2$. At most one port is antipodal to the origin, so the selection is possible. Orient the circle to put that port at $a$. A third port at folded distance $d$ from zero has the two candidate coordinates $d,C-d$. If distinct, their folded distances from $a$ differ: equality would imply that the two coordinates coincide modulo $C$ or that $2a=0$ modulo $C$. Thus distances to the two landmarks give every coordinate. Sorting gives the cyclic order, and consecutive coordinate differences, including the wrap-around gap, give every edge. This argument also recovers a long edge whose complementary arc is shorter. Each pendant length is recovered using any two other taxa $j,k$ by
+\begin{equation}\label{e:p}
+ p_i=(S_{ij}+S_{ik}-S_{jk}-C)/4.
+\end{equation}
+This proves the sunlet part of Theorem~\ref{t:main}. The argument based solely on contrasts recovers a bare weighted cycle on any known port set of size at least four.
+
+\paragraph{A single cycle with attached trees.}
+Deleting the cycle edges partitions the leaves according to their attachment port. Two distinct taxa at the same port have one simple path. Those at different ports have two, counted separately in a length tie. The cardinalities of $\PP_{xy}$ therefore recover the partition. Select one representative at each port; formulas (\ref{e:sum})--(\ref{e:p}) recover the cycle and each representative's distance to its port. For every other taxon $x$ use an external representative $y$ to read its distance to its own port as $(S_{xy}-C)/2-p_y$. Within one class the unique leaf distances and these distances to the port give a complete additive metric on its taxa together with its port. In this tree the port has degree one, including the case of a single attached taxon. Additive tree reconstruction recovers all of its edges. This establishes the single-cycle case independently of the many-cycle algorithm.
+
+\section{Three ports and an open set of ambiguities}
+For three ports the two proposed circumferences can both be realized. Sort the three contrasts as $0<s<m\le l$. Set
+\[
+ C=s+m+l,\qquad K=m+l-s .
+\]
+For circumference $C$, give the three edges the lengths $(C-u)/2$ for $u=s,m,l$, with each edge attached to the taxon pair having that contrast. For circumference $K$, use $(K+s)/2,(K-m)/2,(K-l)/2$, in the same pair order. Each list is positive and sums to its indicated circumference. The two realizations have the same contrasts. Start with any positive pendants at circumference $C$ and increase each by $s/2$ at circumference $K$. The change preserves every sum $S_{ij}$, because $C-K=2s$. Sum and difference determine the sorted pair of lengths, so all three path multisets agree. The strict case $0<s<m<l$ yields an open parameter family. Since a triangle's three leaf pairs identify its three cycle edges, a candidate circumference gives at most one positive realization up to labelled isomorphism: the folded distances fix the coordinates up to reflection, and (\ref{e:p}) fixes the arms. Checking the at most two candidates, including positivity and every observed entry, handles coincident contrasts as well.
+
+For example, circumferences $9$ and $5$, coordinates $(0,7/2,13/2)$ and $(0,7/2,9/2)$, and constant pendants $1$ and $2$, respectively, produce the same three observations:
+\[
+ \PP_{12}=\{11/2,15/2\},\qquad
+ \PP_{13}=\{9/2,17/2\},\qquad
+ \PP_{23}=\{5,8\}.
+\]
+Their total cycle lengths distinguish the weighted graphs. The example establishes a boundary on any unconditional result which allows every triangle and every positive weighting.
+
+\section{Recovering each cycle in a cactus}
+Contract every cycle to one vertex to obtain a tree $T$, retaining the lengths of the bridges. Every edge of $T$ has taxa on both shores: a finite leafless shore would contain a terminal vertex that was neither a leaf nor of degree at least three. Write $V_{xy}$ for the cycle vertices on the $T$-path from $x$ to $y$. At $v\in V_{xy}$ this path enters and leaves through two distinct ports. Denote the shorter arc length by $a_v(x,y)$ and the difference between the longer and shorter by $g_v(x,y)=C_v-2a_v(x,y)$. A simple path cannot visit a branch off the $T$-path, since returning would repeat a bridge. Conversely, each choice of one arc at each visited cycle gives a simple path, since the cycle vertex sets are disjoint. If $b_{xy}$ is the sum of bridge lengths on the $T$-path, then
+\begin{align}
+ |\PP_{xy}|&=2^{|V_{xy}|},&
+ \lo_{xy}&=b_{xy}+\sum_{v\in V_{xy}}a_v(x,y),\label{e:decomp}\\
+ \PP_{xy}-\lo_{xy}
+   &=\left\{\!\!\left\{\,\sum_{v\in J}g_v(x,y)
+              :J\subseteq V_{xy}\,\right\}\!\!\right\}. \label{e:factors}
+\end{align}
+The expression on the left in (\ref{e:factors}) means translation of every observation by the same amount. A zero contrast still contributes two choices.
+
+\begin{lemma}\label{l:rank}
+The cardinalities of the pair multisets determine the partition of $X$ among the branches incident to each cycle, and identify these cycles in a common contracted tree.
+\end{lemma}
+\begin{proof}
+Give every cycle vertex of $T$ rank one and every other vertex rank zero. Temporarily assign each edge $uv$ length $r_u+r_v$. The path length between $x,y$ then equals $2\log_2|\PP_{xy}|$, because each internal cycle is counted twice. Contract the zero-length edges, keeping taxa as marks. A contracted component of ordinary vertices with no taxon has at least three incident edges: if it has $k$ ordinary degree-three vertices then it has $3k-2(k-1)=k+2$ incident edges. Each cycle vertex survives with all its original incident branches. Hence the positive tree has no unlabelled vertex of degree below three; marks may coincide or occur internally.
+
+For completeness, root this tree at the position of a fixed taxon $r$. If $d$ is its known pseudometric, the common length of its two root paths to $x,y$ is $(d_{rx}+d_{ry}-d_{xy})/2$. Each vertex along the root path to $x$ is witnessed at its own height by a mark there or by a mark in a side branch. Conversely every such common height is a vertex. Heights along the taxon paths and equality of their initial segments thus reconstruct the marked tree with its edge lengths. Starting at $r$ with rank zero, a positive edge of length $w$ leading from rank $a$ has other endpoint of rank $w-a$. This identifies the rank-one vertices. At each, deleting the vertex partitions the taxa into branches, one for each original port. This proof is the rank-one case of the count metric in \cite{counts}.
+\end{proof}
+
+\begin{lemma}\label{l:factors}
+The multiset of subset sums of a finite multiset of nonnegative real numbers determines that multiset, with multiplicity.
+\end{lemma}
+\begin{proof}
+Remove one occurrence of zero corresponding to the empty subset. If anything remains, its smallest member is the smallest summand, including when this is zero. In the real-exponent group algebra over $\mathbb Z$, the full histogram is $\prod_i(1+t^{g_i})$. Two such products with the same histogram have the same smallest summand and one can cancel the common factor $1+t^{g_i}$. Cancellation holds because products of nonzero finite sums have a nonzero leading coefficient at the sum of their largest exponents. This also handles $1+t^0=2$. Induction proves uniqueness. For a constructive version, keep the histogram of all subset sums of the summands already read. Remove these from the input. The least residual value is the next summand, since every residual occurrence uses an unread summand and all summands are nonnegative. Subtract one copy of the current known histogram shifted by the new value, and add it to the known histogram. This handles all coincidences of sums and terminates on finite valid input.
+\end{proof}
+
+By (\ref{e:factors}) and Lemma~\ref{l:factors}, one can read $\DD_{xy}=\{\!\{g_v(x,y):v\in V_{xy}\}\!\}$ from each pair. These recovered numbers do not specify their cycles. In particular, a frequency table of all the $\DD_{xy}$ would confound different cycles that happened to have equal arc differences.
+
+\begin{lemma}\label{l:peel}
+If every cycle has at least four ports, the count tree and $(\DD_{xy})$ determine the full labelled port-contrast matrix of every cycle.
+\end{lemma}
+\begin{proof}
+Root the count tree of Lemma~\ref{l:rank} at a taxon $r$ and process descendants first. For each child branch $i$ at the current vertex, retain a representative taxon $x_i$ in that branch and the multiset $H_i$ of contributions from cycles strictly below the current vertex along its route from $x_i$. At a marked ordinary vertex its own taxon is an available representative with empty list. At an unmarked ordinary vertex pass up any child's representative and its current list. There is no local cycle to add.
+
+At a cycle vertex $v$ let $p$ be its parent port. For distinct child branches $i,j$, subtract $H_i$ and $H_j$ as submultisets from $\DD_{x_ix_j}$. The single remaining member is the required contrast $g_{ij}$ at $v$. For each child form $R_i=\DD_{x_i r}-H_i$. There is a common exterior multiset $B$ along the route from the parent port to $r$, so
+\[
+                          R_i=B+\{\!\{ g_{ip}\}\!\}.
+\]
+At least three different child ports are present. Their clockwise coordinates from $p$ are distinct, and the function $z\mapsto |C_v-2z|$ takes a given value at most twice. Hence the $g_{ip}$ are not all equal. Taking the minimum multiplicity at each real value across all $R_i$ recovers exactly $B$: every value has a row in which it receives no extra copy. Subtract $B$ from each row to read each $g_{ip}$. Pass any $x_i$ and $H_i+\{\!\{g_{ip}\}\!\}$ to the parent. This preserves the stated invariant and completes the induction. The root itself has rank zero. Only off-diagonal port contrasts are measured. For the induction one may extend each local contrast table by zero on its unused diagonal.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{t:main}]
+Apply Lemma~\ref{l:four} and the two-landmark reconstruction to the matrix at each cycle. Its ports carry their known incident taxon classes. For every pair subtract the sum of the now known shorter arcs from $\lo_{xy}$ in (\ref{e:decomp}). The result is $b_{xy}$, the leaf distance matrix on $T$ with its original positive bridge lengths. All its internal vertices have degree at least three. Thus it is uniquely determined as a weighted leaf-labelled tree \cite{buneman}. Equivalently one can use the rooted common heights from Lemma~\ref{l:rank} on this positive metric.
+
+For each recovered cycle, find its vertex in $T$ by its partition of the leaves. It is the unique median of any three leaves chosen from three distinct incident branches; this also identifies the attachment of each incident edge. Replace that vertex by the recovered weighted cycle, joining each bridge to the port specified by its branch. Cyclic rotation and reversal only change the presentation of the same weighted graph. This gives all cycle edges and all bridges, proving the claimed identification. The triangle example proves the final assertion.
+\end{proof}
+
+\section{Computation and formal scope}
+The rational reconstruction uses integer and fraction arithmetic. The sunlet routine forms $S,D$ and tests at most two candidate circumferences from the triples of the first four taxa, or from the sole triple for a triangle. A successful fit determines all circle coordinates, then the pendants. It checks every input entry. The unicyclic routine groups taxa using counts and realizes the augmented tree at each port. The multicycle routine factors the pair records, reconstructs the count tree, processes its cycles in descendant order, fits the positive bridge tree and expands each cycle. The checker recomputes the full observed multiset on the output graph. In an expanded input a pair crossing $k$ cycles contributes $2^k$ occurrences; the reconstruction statement makes no polynomial bound in the number of taxa for reading such a listing. The identification theorem holds for real lengths. The exact rational tests include 623 sunlets, 150 networks with attached trees, 125 subset-sum multisets and 108 labelled weighted graph isomorphism comparisons across 12 cactus families. They include equal-length routes, cycles with a longer edge than their complementary path, and networks with five cycles.
+
+The following table distinguishes statements about physical graph paths, numerical records and the assembly of an arbitrary cactus. Listed declarations are in namespace \id{WeightedSunlet}, its \id{CycleRoutes}, \id{Factors}, \id{CactusTrace} and \id{Branches} subnamespaces.
+\begin{center}\small
+\begin{tabular}{@{}p{.30\linewidth}p{.64\linewidth}@{}}
+\toprule
+Mathematical step & Lean declaration and hypotheses\\ \midrule
+Simple paths on a sunlet & \id{simple_walk_supports} and \id{card_simple_paths} classify Mathlib paths between distinct tips of the explicit $2n$-vertex graph, $n\ge3$. \id{two_path_weights} sums arbitrary real edge weights. \id{observed_eq} identifies the actual multiset of weights with $\{\!\{\lo,\hi\}\!\}$ for nonnegative cycle weights.\\
+Four-port circumference & \id{circumference_unique} and \id{unique_candidate} use four strictly positive successive gaps in each physical realization, allowing different cyclic orders and common totals.\\
+Coordinates and stems & \id{weighted_records} identifies normalized coordinate and pendant functions given two four-port realizations, the endpoint records and a non-antipodal landmark. \id{three_port_ambiguity}, \id{two_triangle_families} and \id{stem_shift} certify the example and family.\\
+Trees on a single cycle & \id{partition_by_counts} assumes the one-path equivalence; \id{whole_unicycle} gives equality of the augmented metrics from a common partition, representatives and endpoint/within-branch data. \id{augmented_tree_unique_offdiag} recovers valid planted binary trees from arms and off-diagonal within-branch distances.\\
+Path multisets over several cycles & \id{unique_factors} proves uniqueness for sorted nonnegative real factors from equality of subset-sum histograms. \id{intersection_exterior} and \id{port_contrasts_not_constant} justify extraction of parent rows. \id{CactusTrace.agree} propagates table equality on a supplied finite layout with earlier child traces, symmetric markings, common diagonal, varying parent contrasts and equal factored rows.\\
+Arbitrary cactus & Path decomposition across bridges, construction of the count-tree layout in Lemmas~\ref{l:rank} and \ref{l:peel}, recovery of the positive bridge tree and its final expansion are graph-theoretic proofs in this paper. The corresponding exact algorithm is independently exercised on actual graphs.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The four-port hypothesis is used twice: to isolate the parent contribution when several cycles occur and to identify the circumference of an individual cycle. The triangle family explains why a general theorem cannot simply omit that hypothesis. Weighted level-two blobs permit interacting routes within a single blob. Whether two endpoint matrices or full path multisets determine useful classes of such weighted networks remains open here.
+
+\begin{thebibliography}{9}
+\bibitem{buneman} P. Buneman. The recovery of trees from measures of dissimilarity. In \emph{Mathematics in the Archaeological and Historical Sciences}, Edinburgh University Press, 1971, 387--395. \href{https://www.research.ed.ac.uk/en/publications/the-recovery-of-trees-from-measures-of-dissimilarity/}{Publication record.}
+\bibitem{vimm} L. van Iersel, V. Moulton and Y. Murakami. Reconstructibility of unrooted level-$k$ phylogenetic networks from distances. \emph{Advances in Applied Mathematics} 120 (2020), 102075. \href{https://doi.org/10.1016/j.aam.2020.102075}{doi:10.1016/j.aam.2020.102075}.
+\bibitem{huber} K.~T. Huber, L. van Iersel, R. Janssen, M. Jones, V. Moulton and Y. Murakami. Level-2 networks from shortest and longest distances. \emph{Discrete Applied Mathematics} 306 (2022), 138--165. \href{https://doi.org/10.1016/j.dam.2021.09.026}{doi:10.1016/j.dam.2021.09.026}.
+\bibitem{cactus} M. Hayamizu, K.~T. Huber, V. Moulton and Y. Murakami. Recognizing and realizing cactus metrics. \emph{Information Processing Letters} 157 (2020), 105916. \href{https://doi.org/10.1016/j.ipl.2020.105916}{doi:10.1016/j.ipl.2020.105916}.
+\bibitem{bocci} C. Bocci and C. Capresi. Realization of distance matrices by unicyclic graphs. \emph{Rendiconti del Seminario Matematico} 79(2) (2021), 55--76. \href{https://hdl.handle.net/11365/1218516}{Institutional copy.}
+\bibitem{xu} J. Xu and C. Ané. Identifiability of local and global features of phylogenetic networks from average distances. \emph{Journal of Mathematical Biology} 86 (2023), 12. \href{https://doi.org/10.1007/s00285-022-01847-8}{doi:10.1007/s00285-022-01847-8}.
+\bibitem{counts} Formal Phylogenetics Catalogue Project. What path multiplicities determine in an unrooted level-two phylogenetic network. Companion research note, 2026. \href{../vaniersel2020.5-path-multiplicity-reconstruction/paper.pdf}{Project paper.}
+\end{thebibliography}
+\end{document}

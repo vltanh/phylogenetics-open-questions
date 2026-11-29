@@ -1,0 +1,127 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Gradients of finite-temperature neighbor joining at topology changes}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\declar}[1]{\texttt{\detokenize{#1}}}
+\title{Gradients of finite-temperature neighbor joining at topology changes}
+\author{Formal Phylogenetics Catalogue}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A hyperbolic embedding represents taxa by continuous coordinates, while neighbor joining selects a discrete sequence of cherries from their pairwise distances. We study a decoder that draws each cherry with a Gibbs probability and applies the ordinary neighbor-joining update to the selected pair. For any differentiable score of a completed tree, we give an unbiased single-history estimator of the gradient of its mean. At fixed input, as inverse temperature $\beta$ grows, the derivative in any fixed direction has the form $A+\beta C+o(1)$. Here $A$ averages the fixed-history derivatives over greedy ties, and $C$ is computed recursively from covariances of score slopes and continuation values among tied joins. Thus a tie can produce a linear divergence whose coefficient is calculable. We give a finite-temperature error bound for the complete topology distribution and an exact logistic transition law at a quartet boundary. The results apply to hyperbolic gradient calculations wherever the input taxa occupy distinct positions.
+\end{abstract}
+
+\section{Inference from an embedding}
+Hyperbolic coordinates provide a continuous proposal space for phylogenetic trees. In Dodonaphy, pair distances in that space determine both a topology and a collection of branch lengths through neighbor joining (NJ). Macaulay, Darling and Fourment asked whether differentiation through the decoder could support likelihood search and gradient-based Bayesian inference \cite[Section 3.3.5]{fidelity}. The branch lengths within a fixed join sequence admit ordinary derivatives. The challenge is to account for how a coordinate perturbation changes the choice of tree.
+
+Macaulay and Fourment answered the methodological question by developing soft-NJ and demonstrating maximum-likelihood and variational inference \cite{softnj}. Their algorithm uses differentiable sorting of the NJ criterion, building on the soft-sort operator of Prillo and Eisenschlos \cite{softsort}. Our question concerns a probability distribution on actual join sequences. What gradient does a tree likelihood acquire from that distribution, and how does it behave near a change of the ordinary NJ topology as the relaxation is removed? This matters when estimating the influence of a change in the embedding. A gradient conditional on the current topology can miss the dominant term in that change.
+
+Saitou and Nei introduced the agglomerative criterion and reduction used here \cite{nj}. Eickmeyer et al. described the polyhedral geometry of NJ in dissimilarity space \cite{cones}. Within a prescribed sequence, both the comparisons and the raw lengths are linear forms of the pair distances. The hyperbolic realization of the same comparison regions and branch-length fibres was developed in the companion project \cite{fibres}. These descriptions identify boundaries and provide the individual score slopes used below. They do not specify a probability law on competing histories. Probabilistic models over tree topologies have also been used directly for variational phylogenetic inference \cite{zhang}. Our distribution is specified by distances and by the NJ update at each realized join. We apply the likelihood-ratio gradient identity of Glynn \cite{glynn} to this distribution. For phylogenetic likelihoods the fixed-tree component can be evaluated by differentiating Felsenstein's pruning recursion \cite{pruning}.
+
+\section{A law on ordinary NJ histories}
+Begin with $n\ge3$ labelled taxa. At a state with $m>3$ active clusters and symmetric dissimilarity matrix $D$, write
+\[
+ r_i=\sum_{j} D_{ij},\qquad Q_{ij}=(m-2)D_{ij}-r_i-r_j,\qquad
+ p_i^{\vphantom1}=\frac{e^{-\beta Q_i}}{\sum_j e^{-\beta Q_j}}.
+\]
+In the probability expression $i,j$ index unordered candidate pairs, and $\beta\ge0$ is inverse temperature. Given a sampled pair $(a,b)$, create a fresh cluster $u$ with $D'_{uj}=(D_{aj}+D_{bj}-D_{ab})/2$. Record the limb $\ell_a=\tfrac12[D_{ab}+(r_a-r_b)/(m-2)]$ and its companion $\ell_b=D_{ab}-\ell_a$. Finish the last three active clusters by the three-point formula. The resulting distribution is normalized. Every legal trace has positive probability for finite $\beta$, since its probability is a product of positive conditional probabilities. The representation permits different agglomeration orders for the same topology. Probabilities of that topology sum over the orders that yield it.
+
+Let the embedding vary smoothly along a parameter $x$. Dots denote derivatives in that direction at the input of interest. Along a fixed history the score, matrix and limb updates above also apply to $\dot D$. In the future-sheet hyperboloid model with curvature $-1$, let $G_{ij}=t_i t_j-z_i^\mathsf{T}z_j$ for time and spatial coordinates $(t_i,z_i)$. For distinct input positions
+\[
+ D_{ij}=\operatorname{arcosh}(G_{ij}),\qquad
+ \dot D_{ij}=\frac{\dot t_i t_j+t_i\dot t_j-
+               \dot z_i^\mathsf{T}z_j-z_i^\mathsf{T}\dot z_j}{\sqrt{G_{ij}^2-1}} .
+\]
+We take the diagonal distances and their derivatives to be zero. These formulas allow any differentiable fixed-history score $F$, including a likelihood on positive branch lengths. If raw NJ limbs can become negative, a differentiable positive limb transform can be included in $F$.
+
+\begin{theorem}\label{gradient}
+Along a trajectory $T$, let $i_s$ be the pair drawn at step $s$, let $\overline{\dot Q}_s$ be the mean of the candidate slopes under their conditional distribution at that step, and put $Z_\beta=\E_\beta F(T)$. Then
+\[
+ \dot Z_\beta=\E_\beta\left[\dot F(T)+
+   \beta F(T)\sum_s\big(\overline{\dot Q}_s-\dot Q_{s,i_s}\big)\right].
+\]
+When $Z_\beta>0$, $\dd\log Z_\beta/\dd x=\dot Z_\beta/Z_\beta$.
+\end{theorem}
+\begin{proof}
+For each history differentiate the finite product of its selection probabilities. At a single join its logarithmic derivative is $\beta(\overline{\dot Q}-\dot Q_i)$. The derivative of $F$ holds the history fixed. Summing the product rule over terminal histories proves the result. Equivalently, if the conditional continuation means are $V_i$ and $M$ denotes averaging with the current $p_i$, the recursive derivative is $M\dot V-\beta\cov_p(\dot Q,V)$. This identity also proves the formula inductively over the number of remaining joins.
+\end{proof}
+One sampled tree provides an unbiased estimate of $\dot Z_\beta$. A ratio of two single-tree estimates need not be unbiased for $\dd\log Z_\beta/\dd x$. If $F$ is the likelihood shared by all sites on each single tree, the marginal here is the mean of the whole-alignment likelihood. This specifies the statistical target for an embedding analysis.
+
+\section{Cold limits and decision boundaries}
+At each state let $H$ denote uniform averaging over the set of all minimizers of $Q$. Let $V$ be the terminal-value average obtained by applying $H$ recursively. This convention resolves all greedy ties, including the identical complementary-pair scores at the last four clusters. If all greedy histories have the same reported value, $V$ equals that ordinary NJ value.
+
+\begin{theorem}\label{cold}
+Suppose at each greedy-reachable state there are at most $B$ nonminimizing pairs and every one has score at least $\delta>0$ above the minimum. For any terminal score in $[l,h]$,
+\[
+ |Z_\beta-V|\le (h-l)(n-3)B e^{-\beta\delta}.
+\]
+At fixed input the full distribution of the decoded topology converges to the greedy distribution with uniform ties.
+\end{theorem}
+\begin{proof}
+Each nonminimizing pair has probability at most $e^{-\beta\delta}$ by comparison with a minimizing pair in the denominator. Conditional on choosing a minimizer the distribution is exactly uniform on minimizers. A single step thus changes a bounded mean by at most $(h-l)B e^{-\beta\delta}$. Compare to the greedy process after each of its at most $n-3$ joins and add the errors. At a fixed input there are finitely many states, so all positive gaps have a positive common lower bound. With no positive gaps, the two distributions coincide. Taking indicators of arbitrary sets of topologies gives the distributional assertion.
+\end{proof}
+
+For the derivative one needs the continuations of every tied choice. At a terminal history set $V=F$, $A=\dot F$ and $C=0$. At an internal state define
+\begin{equation}\label{coeff}
+ V=H V_i,\qquad A=H A_i,\qquad C=H C_i-\cov_H(\dot Q_i,V_i).
+\end{equation}
+The $V_i$ in this covariance are the greedy continuation means for their own reduced matrices.
+\begin{theorem}\label{wall}
+At any fixed table and in any fixed differentiable direction,
+\[
+                  \dot Z_\beta=A+\beta C+o(1)\qquad(\beta\to\infty).
+\]
+In particular $C=0$ is necessary and sufficient for the directional gradients to stay bounded in this limit, and their limit is then $A$. Equal slopes among tied minimizers at each greedy-reachable state suffice for $C=0$.
+\end{theorem}
+\begin{proof}
+At finite temperature let $V_\beta$ and $A_\beta$ be the averages of $F$ and $\dot F$, respectively. Form $C_\beta$ by the recursion in \eqref{coeff}, using Gibbs instead of greedy averages throughout, including for the continuation values. The recursive derivative in Theorem~\ref{gradient} gives $\dot Z_\beta=A_\beta+\beta C_\beta$ exactly.
+
+Consider functions with $f(\beta)=a+o(1/\beta)$. Finite sums and products preserve this form, as does division when the limiting denominator is nonzero. To evaluate any Gibbs average subtract the minimum score $q$ from every $Q_i$ before exponentiation. If $Q_i=q$ the resulting weight is one. Otherwise $\beta e^{-\beta(Q_i-q)}\to0$. Thus the unnormalized weights have the required form and their denominator tends to the number of minimizers. Backward induction proves $C_\beta=C+o(1/\beta)$ and $A_\beta\to A$. If all tied slopes agree, each covariance in \eqref{coeff} vanishes.
+\end{proof}
+
+\paragraph{Four taxa.}
+Let $S_0=D_{01}+D_{23}$, $S_1=D_{02}+D_{13}$, and $S_2=D_{03}+D_{12}$. Each complementary cherry pair has the same $Q$-score, equal to its $S_i$ minus the sum of all six dissimilarities. Writing $g=S_1-S_0$ and $u=S_2-S_0$ gives the exact split probability
+\[
+ P_0=(1+e^{-\beta g}+e^{-\beta u})^{-1}.
+\]
+Take $u>0$ fixed. Along $g=z/\beta$, the limit is $(1+e^{-z})^{-1}$. At $g=0$, $(\partial P_0/\partial g)/\beta\to1/4$. This realizes linear gradient growth and explains the width of the transition layer in Figure~\ref{fig:law}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.75\linewidth,height=4.2cm,xlabel={$g=S_1-S_0$},ylabel={Probability of $01\mid23$},
+ xmin=-.7,xmax=.7,ymin=0,ymax=1,legend style={at={(1.02,0.5)},anchor=west,draw=none},
+ axis lines=left,domain=-.7:.7,samples=90]
+\addplot[thick,blue!70!black] {1/(1+exp(-2*x)+exp(-2))};\addlegendentry{$\beta=2$}
+\addplot[thick,dashed,red!70!black] {1/(1+exp(-8*x)+exp(-8))};\addlegendentry{$\beta=8$}
+\addplot[thick,dotted,black] {1/(1+exp(-32*x)+exp(-32))};\addlegendentry{$\beta=32$}
+\end{axis}
+\end{tikzpicture}
+\caption{Exact quartet split probabilities for a third-split gap $u=1$.}\label{fig:law}
+\end{figure}
+
+\section{Implementation and verification}
+The reference decoder enumerates histories for exact small-tree calculations and samples individual histories for stochastic gradients. On a synthetic five-taxon, two-site alignment under the stationary four-state Jukes--Cantor model, it evaluates all 60 histories, applies the positive limb transform $r\mapsto\log(1+e^{8r})/8$, and differentiates the pruning likelihood. At $\beta=3$ the directional derivative of the log marginal is $-0.45576452$. A symmetric finite difference with step $2\times10^{-5}$ agrees to eight decimal places. Across six taxa the verifier finds 900 histories, all 105 unrooted binary labelled topologies, unit total mass, and zero derivative of total mass. The alignment, coordinates, direction and random seed accompany the source.
+
+The main Lean theorems operate on the ordinary NJ score, reduction and limb functions from the companion formalization. \declar{walk_legal} and \declar{legal_positive} verify the legal-history support. \declar{labelled_embedding_deriv}, \declar{length_deriv} and \declar{likelihood_deriv} give the chain rule along a fixed history. \declar{sample_unbiased} and \declar{marginal_log_deriv} prove Theorem~\ref{gradient}. \declar{temperature_bound} and \declar{cold_limit} prove Theorem~\ref{cold}. \declar{derivative_split}, \declar{wall_gradient_limit} and \declar{regular_wall_zero} give the expansion and slope condition of Theorem~\ref{wall}. \declar{four_taxon_law}, \declar{wall_limit} and \declar{wall_slope} check the quartet formulas. The Jukes--Cantor calculation is an independent executable example of a fixed-history likelihood.
+
+\begin{thebibliography}{10}
+\bibitem{nj} N. Saitou and M. Nei. The neighbor-joining method: a new method for reconstructing phylogenetic trees. \emph{Molecular Biology and Evolution} 4 (1987), 406--425. \href{https://doi.org/10.1093/oxfordjournals.molbev.a040454}{Publisher's article}.
+\bibitem{fidelity} M. Macaulay, A. E. Darling and M. Fourment. Fidelity of hyperbolic space for Bayesian phylogenetics. \emph{PLoS Computational Biology} 19 (2023), e1011084. \href{https://doi.org/10.1371/journal.pcbi.1011084}{Publisher's article}.
+\bibitem{softnj} M. Macaulay and M. Fourment. Differentiable phylogenetics via hyperbolic embeddings with Dodonaphy. \emph{Bioinformatics Advances} 4 (2024), vbae082. \href{https://doi.org/10.1093/bioadv/vbae082}{Publisher's article}.
+\bibitem{softsort} S. Prillo and J. Eisenschlos. SoftSort: a continuous relaxation for the argsort operator. \emph{Proceedings of ICML} 119 (2020), 7793--7802. \href{https://proceedings.mlr.press/v119/prillo20a.html}{Proceedings}.
+\bibitem{cones} K. Eickmeyer, P. Huggins, L. Pachter and R. Yoshida. On the optimality of the neighbor-joining algorithm. \emph{Algorithms for Molecular Biology} 3 (2008), 5. \href{https://arxiv.org/abs/0710.5142}{Preprint}.
+\bibitem{fibres} Formal Phylogenetics Catalogue. Which hyperbolic embeddings give the same neighbor-joining tree? Research draft, 2026. \href{https://github.com/vltanh/random-notes/tree/main/dodonaphy.1-hyperbolic-decoder-fibres}{Manuscript and proof}.
+\bibitem{zhang} C. Zhang and F. A. Matsen IV. A variational approach to Bayesian phylogenetic inference. \emph{Journal of Machine Learning Research} 25(145) (2024), 1--56. \href{https://jmlr.org/papers/volume25/22-0348/22-0348.pdf}{Journal article}.
+\bibitem{glynn} P. W. Glynn. Likelihood ratio gradient estimation for stochastic systems. \emph{Communications of the ACM} 33 (1990), 75--84. \href{https://web.stanford.edu/~glynn/papers/1990/G90a.html}{Author's copy}.
+\bibitem{pruning} J. Felsenstein. Evolutionary trees from DNA sequences: a maximum likelihood approach. \emph{Journal of Molecular Evolution} 17 (1981), 368--376. \href{https://doi.org/10.1007/BF01734359}{Publisher's article}.
+\end{thebibliography}
+\end{document}

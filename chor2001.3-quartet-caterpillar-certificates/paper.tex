@@ -1,0 +1,346 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\title{What caterpillar trees can certify about quartet consistency above average}
+\author{Research draft}
+\date{November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Benny Chor asked whether an unrooted phylogenetic tree agreeing with at least
+$m/3+k$ of $m$ quartet votes can be found in fixed-parameter time in $k$.
+An earlier research draft gives a deterministic $2^{O(k)}$ algorithm. We
+examine which affirmative instances admit certificates on a caterpillar
+tree. A projection onto ternary betweenness preserves twice the excess of each
+leaf order. We characterize the rational kernel of this projection and show
+that its dimension is $2\bin n4-2\bin n3+\bin n2$ after centering separately on
+each four-set. On six taxa a complete list of fifteen unit votes gives every
+caterpillar five agreements, whereas another tree gives six. For infinitely
+many $n$, complete lists exist for which every caterpillar agrees with exactly
+one third of the votes and an unrestricted tree gains at least $\bin n4/105$
+additional agreements. The obstruction persists at the scale of a fixed
+fraction of the entire data set.
+\end{abstract}
+
+\section{The question and the choice of tree shape}
+An unrooted phylogenetic tree has distinct taxon labels at its leaves and
+degree three at each internal vertex. On four leaves it displays $ab|cd$ if
+the paths from $a$ to $b$ and from $c$ to $d$ are disjoint. A vote of weight
+$w$ contributes $w$ to the score of each tree displaying its quartet. We
+allow repeated votes and write $W$ for total weight, equal to the list length
+$m$ on unit input. Randomly labeling any fixed binary shape gives each of the
+three resolutions with probability $1/3$. Thus $W/3$ is a baseline available
+even when the shape is prescribed.
+
+In problem 3 of his 2001 Dagstuhl contribution, Chor asked for an FPT
+algorithm with the number of agreements above $m/3$ as parameter \cite{Chor}.
+Gramm subsequently posed the version with one vote on every four-set
+\cite[\S6.7]{Gramm}. The companion manuscript \cite{Full} answers the
+unrestricted question affirmatively, for sparse and complete input: after
+polynomial preprocessing, it either supplies an above-target tree or reduces
+to $O(k)$ active labels. Subset dynamic programming then yields a tree in
+$2^{O(k)}$ time up to a polynomial factor in the input length. Its proof uses
+a random colored tree scaffold capable of branching on multiple sides. Here
+we study a simpler candidate witness, a tree whose internal vertices lie on
+one path. Such trees are called caterpillars. A caterpillar can be specified
+by listing its leaves along that path, with the end pairs in either order.
+Conversely, every leaf permutation specifies one. When an ordering solver
+finds a caterpillar of score $W/3+k$, the ordering is a short, directly
+verifiable certificate for Chor's problem. When it finds none, the possible
+gain available on other shapes is a question about the objective itself.
+
+\paragraph{Prior work.}
+Steel's NP-completeness proof for quartet compatibility already used
+caterpillars to encode betweenness \cite{Steel}. Ng, Steel and Wormald
+localized compatibility hardness to instances in which each quartet meets
+two fixed labels \cite{NSW}. Those reductions impose order relations using
+trees. In the other direction, Chatziafratis, Mahdian and Ahmadian used
+the four-variable ordering predicate \emph{4-Separatedness} to relate
+quartet agreement and ranking \cite{CMA}. Their predicate is the quartet
+indicator on a caterpillar. General ordering constraints of fixed arity are
+FPT above their mean by the theorem of Makarychev, Makarychev and Zhou
+\cite{MMZ}, so fixed-parameter tractability on caterpillars already follows
+from the four-variable predicate. A quadratic kernel for the ternary
+betweenness problem was proved earlier by Gutin, Kim, Mnich and Yeo
+\cite{GKMY}. The projection below relates this specific kernel to the quartet
+objective and identifies the directions in quartet space to which an order
+is insensitive. Conditional approximation resistance for phylogenetic CSPs
+\cite{CM} concerns algorithms that beat the random baseline by a fixed
+factor on arbitrary instances. Here we ask how large a gap can occur between
+two sets of feasible tree shapes on the \emph{same} complete instance.
+
+\section{The ternary projection}
+Write $w_{ab|cd}$ for an aggregate quartet weight, allowing zero on missing
+votes. Let $B_\pi(a,v,b)$ indicate that $v$ lies strictly between $a$ and $b$
+in the order $\pi$. For each $T=\{a,b,c\}$ put
+\[
+ M_T(a)=\sum_{d\notin T}w_{ad|bc},\quad
+ r_T=\max_{i\in T}M_T(i),\quad v_T(i)=r_T-M_T(i),\quad
+ V=\sum_T\sum_{i\in T}v_T(i).
+\]
+Write $S(\pi)$ for the quartet score, and
+$B(\pi)=\sum_T v_T(\operatorname{mid}_\pi T)$ for the weight of satisfied
+betweenness constraints.
+
+\begin{theorem}\label{proj}
+Every order satisfies $2(S(\pi)-W/3)=B(\pi)-V/3$. On a list with
+nonnegative integer weights, $V\le 8W$. All orders have the same quartet
+score if and only if $M_T$ is constant on each triple $T$.
+\end{theorem}
+\begin{proof}
+The caterpillar displays $ab|cd$ precisely when the intervals with endpoints
+$a,b$ and $c,d$ are disjoint. If they overlap, exactly two of the four
+endpoints lie strictly inside the opposite interval, both in the inner
+interval's endpoint set under containment and one in each under partial
+overlap. Thus twice the quartet indicator plus
+\[
+ B_\pi(a,c,b)+B_\pi(a,d,b)+B_\pi(c,a,d)+B_\pi(c,b,d)
+\]
+is two. Summing with weights gives $2S(\pi)=2W-\sum_T M_T(\operatorname{mid}_\pi T)$.
+Every vote enters four loads. Hence $V=3\sum_T r_T-4W\le8W$ and subtracting
+the means gives the claimed score identity.
+
+Constant loads suffice for constant scores. Conversely fix $T$ and place
+its three labels in the first three positions, fixing the entire suffix.
+For each proposed middle label choose equally between the two internal
+orders with that middle. Every triple other than $T$ has identical
+expected contribution under the three choices. A triple with two block
+labels sees either one later than the other with probability $1/2$. With
+at most one block label its middle is fixed. Only the selected value of
+$M_T$ can change the expectation; constant scores force equality of the
+three values.
+\end{proof}
+
+One may also give each of the four negative middle predicates its two positive
+complements before aggregating any rows. This produces exactly eight positive
+ternary votes per unit quartet and changes every order's ternary score from
+$B(\pi)$ by a constant. Its centered score is identical to that of the
+compressed system in Theorem~\ref{proj}.
+
+On a unit input, forming the projected multiset expands the list to at most
+$8m$ ternary constraints. A betweenness solver at parameter $2k$ therefore
+decides whether a qualifying caterpillar exists. The compiler works by
+adding four entries per input row before aggregating the loads. Binary
+weights may instead be retained in a weighted exact subset algorithm.
+For a taxon set $P$, keep the maximum contribution already decided when the
+labels of $P$ have been placed as the initial segment of the order. On
+appending $v\notin P$, add $v_{\{a,v,b\}}(v)$ for every triple with exactly
+one of $a,b$ in $P$. The contribution of a triple is added precisely when
+its middle is appended. The increment depends only on $(P,v)$, which proves
+the recurrence and permits backtracking. Scanning only triples containing
+$v$ yields $O(2^n(n+s))$ arithmetic operations for $s$ stored triples, and
+$O(2^n+s+n)$ space including a witness order. The subset algorithm is
+parameterized by $n$. The ordering-CSP theorems give the bound in $k$.
+A target missed by every order can still be reached using the unrestricted
+algorithm \cite{Full}.
+
+\section{How many quartet contrasts do leaf orders distinguish?}
+Subtract the mean of the three weights on each four-set. This changes the
+score of every tree by the same amount. Work henceforth over $\mathbb Q$.
+The centered domain $D_n$ has dimension $2\bin n4$ and the linear
+map $L:w\mapsto M$ takes values in the space $C_n$ of triple arrays with
+three entries summing to zero on each triple. Indeed, for a fixed triple,
+each possible fourth label contributes the sum of its three quartet weights.
+By Theorem~\ref{proj}, $\ker L$ is precisely the set of centered objectives
+whose score vanishes on every caterpillar.
+
+\begin{theorem}\label{rank}
+For $n\ge4$ the rank is $2\bin n3-\bin n2$. Its orthogonal complement
+in $C_n$ consists exactly of the arrays
+\[
+ h_a(b,c)=u_{ab}+u_{ac},\qquad u_{ab}=-u_{ba},
+\]
+where $a,b,c$ are distinct and $h_a(b,c)$ is the entry indexed by $a$.
+Consequently $\dim\ker L=2\bin n4-2\bin n3+\bin n2$.
+\end{theorem}
+\begin{proof}
+Use the ordinary coordinate dot product. An array $h\in C_n$ annihilates
+the image precisely when on every four-set the following expression is
+independent of which pairing is used:
+\[
+ h_a(c,d)+h_b(c,d)+h_c(a,b)+h_d(a,b).
+\]
+The sum of the expressions for the three pairings is zero because every
+triple entry occurs once. Thus each expression must be zero. Antisymmetric
+potentials have this property by cancellation and are centered on each
+triple. They are uniquely determined by $h$ since
+$2u_{ab}=h_a(b,c)+h_a(b,d)-h_a(c,d)$ for four distinct labels.
+
+For $n=4$ the two centered quartet contrasts already project injectively
+on any one triple. The left nullspace therefore has dimension $8-2=6$,
+which is exactly the dimension of the exhibited potentials. Induct on $n$.
+Remove $v$, use induction on the remaining labels, extend the recovered
+potentials by zero at $v$, and subtract them from $h$. The residual
+vanishes on every old triple. Write $A_{ij}=h_i(j,v)$ for distinct old
+$i,j$. The triple sum forces $h_v(i,j)=-A_{ij}-A_{ji}$. The four-set
+equation for the pairing $va|bc$ now reads
+\[
+  (A_{ba}-A_{bc})+(A_{ca}-A_{cb})=0.
+\]
+The three pairings show that $t_{abc}=A_{ab}-A_{ac}$ is alternating in
+$a,b,c$: for example the displayed equation and the one exchanging $a,b$
+give $t_{abc}=t_{cab}=-t_{bac}$. On four distinct old labels put
+$(x,y,z,w)=(t_{abc},t_{abd},t_{acd},t_{bcd})$. Telescoping the row
+differences for each fixed first index gives
+$x+z=y$, $-x+w=-y$, $x-w=-z$, and $y+w=z$. Hence
+$w=-z$, $w=y$ and $z=2y$, which over $\mathbb Q$ forces all four to vanish.
+There are at least four old labels. Therefore $A_{ij}$ depends only on $i$.
+Taking $u_{iv}=A_{ij}$ and $u_{vi}=-u_{iv}$ represents the residual on
+all remaining triples. The dimension statements follow by rank-nullity.
+\end{proof}
+
+On four and five leaves all tree shapes are caterpillars and the kernel is
+zero. At six leaves its dimension jumps to five. This loss can be realized
+with a single unit vote on every four-set.
+
+\section{Complete instances with an undetectable excess}
+A perfect matching on six taxa partitions them into three pairs. A
+1-factorization of $K_6$ partitions its fifteen edges into five perfect
+matchings. On labels $\{\infty,0,1,2,3,4\}$, the matchings are
+$\{\{\infty,i\},\{i+1,i-1\},\{i+2,i-2\}\}$ for $i$ modulo five.
+For each matching, include as votes the three ways of selecting two of
+its edges as the two sides of a quartet. The complement pair of a four-set
+belongs to exactly one matching, so the list is complete with one unit
+vote per four-set.
+
+\begin{lemma}\label{six}
+Every caterpillar on these six labels satisfies five votes. Of the
+fifteen other binary trees, five satisfy three votes and ten satisfy six.
+\end{lemma}
+\begin{proof}
+For a triple $\{a,b,c\}$, the factor containing $bc$ pairs $a$ to one
+other label $d$. This is the unique fourth label giving a vote $ad|bc$.
+Hence every triple load is one, and every caterpillar achieves the mean
+$15/3=5$. A binary six-leaf tree outside the caterpillar class has three
+cherries attached to a common central vertex. Its cherries form a perfect
+matching $P$, and it displays a vote precisely when at least one of the
+two voted pairs is a cherry. Each cherry occurs in two votes. If $P$ is a
+factor, the three satisfied votes are counted twice. Otherwise its
+three cherries belong to three distinct factors and the six satisfied
+votes are distinct. Five of the fifteen possible perfect matchings are
+factors.
+\end{proof}
+
+\begin{theorem}\label{design}
+Suppose there is a Steiner $4$-$(n,6,1)$ design. There exists a complete
+unit quartet system on its $n$ taxa with $S(\pi)=\bin n4/3$ on every
+caterpillar and unrestricted optimum at least $\bin n4(1/3+1/105)$.
+This holds for all sufficiently large $n\equiv6\bmod 360$.
+\end{theorem}
+\begin{proof}
+Every four-set occurs in exactly one design block, and there are
+$b=\bin n4/15$ blocks. Choose a uniform labeled unrooted binary tree on
+$n$ leaves. Its restriction to any six specified leaves is uniform on
+the $105$ labeled trees there: successively inserting the other leaves
+at a subdivided edge gives the same number of extensions for each starting
+tree, with insertion reversible in the prescribed order. Exactly fifteen
+restrictions have three cherries. By linearity of expectation there is
+a tree with at least $b/7$ such block restrictions.
+
+On each block choose the construction of Lemma~\ref{six}. When the selected
+tree restricts to three cherries, relabel the factorization to ensure that
+its cherry matching is outside the five factors. This can always be done
+because all perfect matchings are equivalent under relabeling. Every
+remaining block then contributes five, and each selected block contributes
+six. Every global caterpillar restricts to a caterpillar on every block
+and therefore scores exactly $5b$. The selected unrestricted tree scores
+at least $5b+b/7$. Finally Keevash's existence theorem \cite{Keevash}
+supplies the required designs for all sufficiently large admissible orders.
+The conditions are $\bin{6-i}{4-i}\mid\bin{n-i}{4-i}$ for $0\le i\le3$.
+For $n\equiv6\bmod360$ they hold because $360$ is divisible by
+$(4-i)!\bin{6-i}{4-i}$ for each such $i$, and the falling-factorial
+numerator is an integer polynomial in $n$.
+\end{proof}
+
+\paragraph{Implications and verification.}
+Thus a negative caterpillar decision can coexist with an unrestricted
+affirmative decision for $k$ linear in the entire complete input. The
+constant-score test itself requires only the triple loads and runs in time
+linear in the number of input rows using a hash table on taxon triples.
+The numerical constant $1/105$ is a lower bound on the worst-case separation;
+its optimal value remains undetermined. Table~\ref{audit} gives the proof boundary for each result.
+
+\begin{table}[ht]\centering\small
+\caption{Lean statements and the remaining manuscript steps.}\label{audit}
+\begin{tabular}{@{}p{.16\linewidth}p{.42\linewidth}p{.36\linewidth}@{}}\toprule
+Result & Machine-checked statement & Additional argument in the text\\ \midrule
+Theorem~\ref{proj} &
+\texttt{projection\_score}, \texttt{certificate\_iff}: arbitrary finite signed
+integer vote list, arbitrary injective natural-valued ranks, exact centered
+score identity and equivalence of thresholds $k,2k$ for the eight-vote expansion.
+\texttt{reversal\_cancellation} checks all internal orders and all
+external triple configurations in a six-rank universe. &
+Reindex the eight-vote expansion by triple, remove a common weight from all
+three middle choices, and average over the reversed block to obtain the
+global constant-score equivalence. The FPT algorithm for betweenness is cited.\\[3pt]
+Theorem~\ref{rank} &
+\texttt{annihilator\_iff} characterizes the rational triple/four-point equations
+by antisymmetric edge potentials. \texttt{annihilator\_dimension} gives their
+subspace dimension $\bin n2$ on every finite linearly ordered label type
+of size $n\ge4$. &
+Identify the local equations with the orthogonal complement of $L(D_n)$;
+subtract the verified nullspace dimension from $\dim C_n$ and apply
+rank-nullity in $D_n$.\\[3pt]
+Lemma~\ref{six} &
+\texttt{six\_complete\_gap}: one unit vote per four-set, every permutation
+scores five, every coded tree scores at most six and one scores six.
+\texttt{six\_cherry\_scores} checks the five/ten counts. &
+The two codes, a leaf order or a perfect matching of cherries, represent
+all six-leaf unrooted binary tree shapes.\\[3pt]
+Theorem~\ref{design} &
+\texttt{design\_witness}: any finite block and nonempty finite host sets,
+with a six-tree restriction for each incidence and at least $1/7$ central
+restrictions per block, admit actual complete block ballots, score $5b$ on
+every set of local orders, and one host of score at least $5b+b/7$. &
+Use a Steiner design to unite the ballots, count the extensions of each
+six-tree to verify the $1/7$ hypothesis, and invoke Keevash's existence
+theorem.\\ \bottomrule
+\end{tabular}
+\end{table}
+
+The independent Python checks use exact rational elimination through
+nine taxa, directly score all $105$ six-leaf trees by path distances,
+and compare the subset solver and both sides of the score identity
+with $62{,}280$ permutation scores on weighted input.
+
+\begin{thebibliography}{99}\small
+\bibitem{Chor} B. Chor. Open problems, \S26, problem 3, in R. Downey,
+M. Fellows, R. Niedermeier and P. Rossmanith, \emph{Parameterized Complexity}.
+Dagstuhl Seminar 01311 (2001), Report 316 (2002). \doi{10.4230/DagSemRep.316}.
+\bibitem{Gramm} J. Gramm. \emph{Fixed-Parameter Algorithms for the Consensus
+Analysis of Genomic Data}. PhD thesis, University of T\"ubingen (2003).
+\url{https://d-nb.info/973911271/34}.
+\bibitem{Full} \emph{Quartet consistency above the random-tree baseline}.
+Companion research draft, manuscript and formal components.
+\href{https://github.com/vltanh/random-notes/tree/main/chor2001.3-quartet-above-average}{Manuscript and solver}.
+\bibitem{Steel} M. Steel. The complexity of reconstructing trees from qualitative
+characters and subtrees. \emph{J. Classification} 9 (1992), 91--116.
+\doi{10.1007/BF02618470}.
+\bibitem{NSW} M. P. Ng, M. Steel and N. C. Wormald. The difficulty of constructing
+a leaf-labelled tree including or avoiding given subtrees.
+\emph{Discrete Appl. Math.} 98 (2000), 227--235. \doi{10.1016/S0166-218X(99)00160-2}.
+\bibitem{CMA} V. Chatziafratis, M. Mahdian and S. Ahmadian. Maximizing agreements
+for ranking, clustering and hierarchical clustering via MAX-CUT.
+\emph{AISTATS}, PMLR 130 (2021), 1657--1665.
+\url{https://proceedings.mlr.press/v130/chatziafratis21a.html}.
+\bibitem{MMZ} K. Makarychev, Y. Makarychev and Y. Zhou. Satisfiability of ordering
+CSPs above average is fixed-parameter tractable. \emph{FOCS} (2015), 975--993.
+\url{https://arxiv.org/abs/1503.03851}.
+\bibitem{GKMY} G. Gutin, E. J. Kim, M. Mnich and A. Yeo. Betweenness parameterized
+above tight lower bound. \emph{J. Comput. Syst. Sci.} 76 (2010), 872--878.
+\doi{10.1016/j.jcss.2010.05.001}.
+\bibitem{CM} V. Chatziafratis and K. Makarychev. Triplet reconstruction and all
+other phylogenetic CSPs are approximation resistant. \emph{FOCS} (2023).
+\url{https://arxiv.org/abs/2212.12765}.
+\bibitem{Keevash} P. Keevash. The existence of designs. Preprint, 2014,
+revised 2024. \url{https://arxiv.org/abs/1401.3665}.
+\end{thebibliography}
+\end{document}

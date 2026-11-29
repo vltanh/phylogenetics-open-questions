@@ -1,0 +1,133 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{E_2}
+\newcommand{\ph}{\varphi}
+\newcommand{\al}{\alpha}
+\newcommand{\const}{C}
+\title{The worst binary Fitch root-support count at dyadic leaf numbers}
+\author{Research note on the dyadic leading-constant question of \cite{q182}}
+\date{November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a rooted binary phylogeny, consider the smallest number of tips that must carry a specified binary character state for parsimony to return it alone at the root. Let $\E(n)$ be the largest such minimum over all $n$-leaf topologies. We prove that the perfect tree is the unique maximizer when $n=2^j$, and that $\E(2^j)=F_{j+2}$. Writing $\ph=(1+\sqrt5)/2$ and $\alpha=\log_2\ph$, the normalized maximum converges on powers of two to $C=\ph^2/\sqrt5$. This is also the sharp upper limit over all leaf numbers. Nevertheless $\E(n)/n^\alpha$ does not converge over the integers. On each ray strictly between successive powers of two its upper limit lies strictly below $C$. For the ray $3\cdot 2^j$ we give explicit bounds on both limiting extremes. These results address binary characters; the maximum on a general alphabet presents a different extremal problem.
+\end{abstract}
+
+\section{Introduction}
+How much observed support can be necessary to obtain an unambiguous parsimonious root state? Fix a rooted binary phylogeny $T$ and a distinguished character state $a$. Among assignments to its leaves that return the singleton $\{a\}$ at the root, let $m(T)$ be the least number of leaves assigned $a$. The location of these leaves matters. The worst topology at a fixed sample size has the largest $m(T)$, so its value bounds how many suitably placed observations suffice for every topology of that size.
+
+Fitch's first pass computes the set of optimal root states for an unordered character with equal transition costs \cite{fitch}. Sankoff's dynamic program treats more general substitution costs \cite{sankoff}. Steel and Charleston \cite{steel} studied how rarely a uniquely inferred state can occur at the tips of a perfect tree. They obtained the Fibonacci count for binary characters on that topology. Herbst and Fischer \cite{hf} studied prescribed root sets and larger alphabets on perfect trees. Their motivating discussion describes a perfect tree as a worst case at its leaf number. A separate distinction concerns stochastic reconstruction accuracy. For example, Herbst, Li and Steel \cite{prob} give bounds under a symmetric substitution model. The support question here optimizes over character patterns and requires neither a branch-length model nor a probability on topologies.
+
+The catalogue question comes from the arbitrary-topology section of \cite{q182}, which established the growth exponent of the unit-weight maximum and asked whether a leading constant exists along dyadic subsequences. That draft exhibits a three-state tree on 64 leaves requiring nine copies of a state where the perfect tree requires eight. The circle of results for perfect trees therefore leaves a genuine optimization over topologies. The finite recurrence for that optimization and the connection between message-size profiles and literal character assignments are developed in \cite{q183}. A finite recurrence alone does not determine an asymptotic coefficient.
+
+For binary characters we identify the unique worst topology at every power of two. The Fibonacci law on the perfect tree is the known input to this comparison. The new bound applies to every competing topology, and its equality conditions force both daughter clades to be perfect of equal size. The same bound also answers a different sampling question. The leading coefficient at powers of two is the global upper limit, while every fixed non-power dyadic ray lies strictly below it after the same normalization by $n^\alpha$. Whether an individual such ray has its own limit is left open.
+
+\section{Two root-support costs}
+For two states, write $x(T)=m(T)$ and let $y(T)$ be the least number of copies of $a$ when the root set merely has to contain $a$. Both costs are one on a leaf, and $y(T)\le x(T)$. The Fitch combination of two nonempty messages is their intersection if that intersection is nonempty, and their union otherwise. Consequently, for a fork $T=(L,R)$,
+\begin{align}
+ x(T)&=\min\{x(L)+y(R),\ y(L)+x(R)\},\label{eq:x}\\
+ y(T)&=\min\{x(L),\ x(R),\ y(L)+y(R)\}.\label{eq:y}
+\end{align}
+Indeed, a singleton result needs both child sets to contain $a$ and at least one of them to be the singleton. To retain $a$, both children may retain it, or one child can supply the singleton while the other supplies the opposite state at zero cost. These identities are the binary specialization of the attained capped-message recurrence of \cite{q183}.
+
+Let $P_j$ be the perfect tree of height $j$, with $P_0$ a leaf. Use $F_0=0$, $F_1=1$, $F_{j+2}=F_{j+1}+F_j$. Equations \eqref{eq:x}--\eqref{eq:y} give $(x(P_j),y(P_j))=(F_{j+2},F_{j+1})$ by induction. The inequality $F_{j+2}\le 2F_{j+1}$ ensures that the unary alternative in \eqref{eq:y} attains the minimum on the next perfect tree.
+
+\begin{theorem}[Supporting lines]\label{thm:lines}
+For every rooted binary topology with $n$ leaves and every integer $j\ge0$,
+\begin{align}
+ 2^j x(T)&\le 2^j F_j+F_{j+1}n,\label{eq:xline}\\
+ 2^j(x(T)+y(T))&\le 2^j F_{j+1}+F_{j+2}n.\label{eq:hline}
+\end{align}
+At any internal root, $2^{j+1}y(T)\le 2^{j+1}F_j+F_{j+1}n$.
+\end{theorem}
+\begin{proof}
+At $j=0$ we need $x(T)\le n$ and $x(T)+y(T)\le n+1$. Coloring every leaf $a$ gives the first bound. At a fork, \eqref{eq:x} and \eqref{eq:y} give $x(T)+y(T)\le x(L)+y(R)+x(R)$, so induction on the tree proves the second.
+
+At every fork,
+\[
+ 2x(T)\le(x(L)+y(L))+(x(R)+y(R)),\qquad
+ 2y(T)\le x(L)+x(R).
+\]
+Apply both bounds at index $j$ to the daughters. The first gives \eqref{eq:xline} at $j+1$. The second gives the stated bound for $y(T)$, and adding the inequalities gives \eqref{eq:hline} at $j+1$. At a leaf the first bound follows from $F_{j+1}\ge1$ at positive indices. The second reduces to $2\cdot2^j\le 2^jF_{j+1}+F_{j+2}$, checked directly for $j=0,1$ and immediate from $F_{j+1}\ge2$ for $j\ge2$.
+\end{proof}
+
+In particular, $x(T)\le F_{j+2}$ and $y(T)\le F_{j+1}$ if $n=2^j$. Taking $2^j\le n\le2^{j+1}$ and $\theta=n/2^j-1$ in \eqref{eq:xline} yields
+\begin{equation}\label{eq:interpolation}
+ \E(n)\le (1-\theta)F_{j+2}+\theta F_{j+3}.
+\end{equation}
+This comparison uses only the number of tips. It bounds every singleton minimum even if the two daughter clades are very different in size.
+
+\section{Equality at powers of two}
+\begin{theorem}\label{thm:unique}
+For every $j\ge0$ and every two-state alphabet with a distinguished state, $\E(2^j)=F_{j+2}$. An unlabelled rooted binary tree with $2^j$ leaves attains this value if and only if it is $P_j$. Leaf labels can be assigned arbitrarily.
+\end{theorem}
+\begin{proof}
+The upper bound is \eqref{eq:xline} and $P_j$ attains it. To identify equality cases, consider the affine bound $H_j(m)=F_{j+1}+2^{-j}F_{j+2}m$ on $x+y$. For $j\ge2$,
+\[
+ H_j(m)-H_{j-1}(m)= F_{j-1}(1-m/2^j).
+\]
+If $m<2^j$, the preceding line bounds $x+y$ strictly below $H_j(m)$. A parent with $2^{j+1}$ leaves split unequally has a child of size $m<2^j$. Average the two child sums $x+y$ as in Theorem~\ref{thm:lines}. Because one bound is strict and the other weak, $x(T)<H_j(2^j)=F_{j+3}$. Equality thus forces a split into two groups of $2^j$.
+
+The two-leaf split is forced. At four leaves the only unequal split has sizes one and three. For a three-leaf child the internal-root bound for $y$ at $j=0$ gives $2y\le3$, so a one--three split has $x\le2$. A maximizing four-leaf tree needs three copies. In every equal split that attains $F_{j+3}$, both children must attain $F_{j+2}$ in their singleton coordinates. Indeed each child has $x\le F_{j+2}$ and $y\le F_{j+1}$, and both upper bounds on their sums must be equalities. Induction now identifies both daughters with $P_j$.
+\end{proof}
+
+\section{Leading constants and separation between leaf numbers}
+Set $\ph=(1+\sqrt5)/2$, $\psi=(1-\sqrt5)/2$, $\alpha=\log_2\ph$ and $C=\ph^2/\sqrt5$. Let $R(n)=\E(n)/n^\alpha$ for $n\ge1$. For $0\le\theta\le1$ define
+\[
+ B(\theta)=\frac{1-\theta+\theta\ph}{(1+\theta)^\alpha}.
+\]
+\begin{theorem}\label{thm:limits}
+The normalized worst-case support satisfies
+\begin{align*}
+ \lim_{j\to\infty} R(2^j)&=C,&
+ \E(n)&\le C n^\alpha+1/\sqrt5\quad(n\ge1),&
+ \limsup_{n\to\infty} R(n)&=C.
+\end{align*}
+For a positive integer $s=(1+\theta)2^k$ with $k\ge0$ and $0\le\theta\le1$,
+\begin{equation}\label{eq:ray}
+ \limsup_{j\to\infty} R(s2^j)\le C B(\theta).
+\end{equation}
+If $0<\theta<1$ this upper limit is strictly below $C$. In particular $R(n)$ has no limit over all positive integers.
+\end{theorem}
+\begin{proof}
+Binet's formula gives $F_{j+2}/\ph^j=(\ph^2-\psi^2(\psi/\ph)^j)/\sqrt5$, which tends to $C$. By Theorem~\ref{thm:unique} and $2^\alpha=\ph$, this is the power-of-two limit. Since $|\psi|<1$, $F_{j+2}\le C\ph^j+1/\sqrt5$. Inserting this bound at both endpoints of \eqref{eq:interpolation} gives
+\[
+ \E(n)\le C\ph^j(1-\theta+\theta\ph)+1/\sqrt5,\qquad n=(1+\theta)2^j.
+\]
+The function $u^\alpha$ is strictly concave since $0<\alpha<1$. Its chord from $1$ to $2$ satisfies $1-\theta+\theta\ph\le(1+\theta)^\alpha$, strictly at interior points. Choosing $j=\lfloor\log_2 n\rfloor$ proves the finite bound and hence the upper limit; powers of two attain it asymptotically. For $n=s2^j$ the interpolation coordinate $\theta$ stays fixed, so dividing by $n^\alpha$ and passing to the upper limit gives \eqref{eq:ray}. The ray $s=3$ lies at an interior point, whereas powers of two converge to $C$. Thus a common limit is impossible.
+\end{proof}
+
+\begin{theorem}[A non-power ray]\label{thm:three}
+For $j\ge0$, the tree $(P_j,P_{j+1})$ has $3\cdot2^j$ leaves and singleton minimum $2 F_{j+2}$. Hence
+\[
+ \frac{2C}{3^\alpha}\le\liminf_{j\to\infty}R(3\cdot2^j)
+ \le\limsup_{j\to\infty}R(3\cdot2^j)
+ \le\frac{C(\ph+\ph^2)}{2\,3^\alpha}<C.
+\]
+\end{theorem}
+\begin{proof}
+The two candidates in \eqref{eq:x} for this tree are $2F_{j+2}$ and $F_{j+1}+F_{j+3}$. The second exceeds or equals the first since $F_{j+1}\ge F_j$. The tree yields the lower bound at every $j$. Its normalized value converges to $2C/3^\alpha$ by Binet's formula. The upper bound is \eqref{eq:ray} at $k=1$, $\theta=1/2$.
+\end{proof}
+Numerically these ray bounds are $1.0921510$ and $1.1566065$, whereas $C=1.1708204$. The exact maxima on the ray for $j=0,\ldots,7$ are $2,4,6,10,16,26,42,68$ in the accompanying finite enumeration. They agree with the displayed witness throughout these orders. Whether that witness remains extremal or whether the ray even has a limit is unresolved. The binary dyadic conclusion does not establish convergence for larger alphabets.
+
+\section{Formalization and independent checks}
+The Lean development imports the arbitrary-tree capped-profile recurrence from \cite{q183}. Its worst value is a maximum over all rooted shapes of the minimum number of actual target-coloured leaves giving a singleton Fitch root. For each shape a colouring attains the minimum; on each positive order a shape attains the maximum. Thus Theorem~\ref{thm:unique} applies to the original support problem. The proof uses the integer supporting lines of Theorem~\ref{thm:lines}, which also give the interpolation inequality used in Theorem~\ref{thm:limits}. Mathlib supplies Binet's formula and strict concavity of fractional powers. The sharp upper limit, lack of a common limit and both bounds in Theorem~\ref{thm:three} are statements about these actual extremal values.
+
+An independent Python implementation directly evaluates Fitch intersections and unions on all 131,726 binary colourings of the 192 nonplane shapes with at most ten leaves. It agrees with both capped costs on every shape and checks the equality cases at dyadic orders in that range. A second enumeration retains nondominated pairs of costs, using monotonicity of \eqref{eq:x}--\eqref{eq:y} in all four child entries. It checks the envelopes at every order up to 512 and supplies the finite ray values above. The closed-form results require neither enumeration.
+
+\begin{thebibliography}{9}
+\bibitem{fitch} W. M. Fitch. Toward defining the course of evolution: minimum change for a specific tree topology. \emph{Syst. Zool.} 20 (1971), 406--416. \href{https://doi.org/10.2307/2412116}{doi:10.2307/2412116}.
+\bibitem{sankoff} D. Sankoff. Minimal mutation trees of sequences. \emph{SIAM J. Appl. Math.} 28 (1975), 35--42. \href{https://doi.org/10.1137/0128004}{doi:10.1137/0128004}.
+\bibitem{steel} M. Steel and M. A. Charleston. Five surprising properties of parsimoniously colored trees. \emph{Bull. Math. Biol.} 57 (1995), 367--375. \href{https://doi.org/10.1007/BF02460622}{doi:10.1007/BF02460622}.
+\bibitem{hf} L. Herbst and M. Fischer. Ancestral sequence reconstruction with maximum parsimony. \emph{Bull. Math. Biol.} 79 (2017), 2865--2886. \href{https://doi.org/10.1007/s11538-017-0354-6}{doi:10.1007/s11538-017-0354-6}.
+\bibitem{prob} L. Herbst, H. Li and M. Steel. Quantifying the accuracy of ancestral state prediction in a phylogenetic tree under maximum parsimony. \emph{J. Math. Biol.} 78 (2019), 1953--1979. \href{https://doi.org/10.1007/s00285-019-01330-x}{doi:10.1007/s00285-019-01330-x}.
+\bibitem{q182} \emph{When Fitch root-support counts stabilize and how tree shape changes the minimum}. Companion manuscript on catalogue question steel1995.1 (2026). \href{https://github.com/vltanh/random-notes/tree/main/steel1995.1-fitch-minimum-support}{Project and manuscript}.
+\bibitem{q183} \emph{The extremal tip support of a Fitch root state over all binary tree topologies}. Companion finite-profile development (2026). \href{https://github.com/vltanh/random-notes/tree/main/arbitrary-tree-fitch-support}{Project and formalization}.
+\end{thebibliography}
+\end{document}

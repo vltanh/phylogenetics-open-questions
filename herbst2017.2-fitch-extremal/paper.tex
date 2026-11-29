@@ -1,0 +1,239 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\title{How few tips can determine a Fitch root state?\\
+\large Exact support counts and optimal tip placement}
+\author{}
+\date{Research draft \quad November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Steel and Charleston asked in 1995 how few copies of a state at the tips of a complete binary tree can make it the unique maximum-parsimony estimate at the root. For an odd alphabet of size $2p-1$ and height $h=kp+j$, $0\le j<p$, we prove that the minimum is $\lceil 2^k(1+j/p)\rceil$. A convex lower bound applies to every coloring, and a recursive construction attains the rounded bound. The proposed doubling recurrence holds eventually exactly when $p$ is a power of two. We also give the minimum for every feasible prescribed root set and the complete initial block through height $r$ for each even alphabet of size $r$. On arbitrary rooted binary trees, an inverse algorithm finds a least-cost tip coloring that produces any prescribed root set in $O(nr^2)$ arithmetic operations for $n$ vertices and $r$ states, with separate prices per tip for the focal state and its alternatives.
+\end{abstract}
+
+\section{Introduction}
+Consider one unordered character on a fixed rooted phylogeny, with a unit cost for every change of state. A unique parsimonious root estimate means that every minimum-change extension of the observations assigns the same state $a$ to the root \cite{fitch,hartigan}. How frequent must $a$ be among the sampled taxa? With five available states on a complete binary tree of 256 tips, seven appropriately placed copies can force a unique estimate of $a$, and six never suffice. Minimizing over all characters includes choosing the states of the other 249 tips. This gives a deterministic bound on what the agreement of all optimal ancestral histories implies about tip prevalence.
+
+Steel and Charleston derived a Fibonacci law for two states and proposed scalar recurrences for larger alphabets \cite{sc}. Herbst and Fischer exhibited early failures of the odd-alphabet proposal and resolved the three-state case with corrected initial conditions \cite{hf}. Their question for larger odd alphabets has two parts. What is the minimum tip count, and can the proposed doubling law be recovered by starting at a later height? Our formula answers both for every odd alphabet.
+
+Complete trees make the extremal count amenable to a closed form. Empirical topologies have unequal tip depths, and observations can differ in reliability. We therefore solve an inverse problem on an arbitrary rooted binary tree. Give every tip one price for reporting a focal state and another for reporting any alternative. What is the least total cost of a tip labeling with a specified ancestral Fitch set? Our algorithm returns an attaining labeling. It can evaluate how sensitive an inference is to a set of focal-state observations even when the other letters are unspecified.
+
+\subsection*{Prior work and relation to inference}
+Fitch's algorithm computes a minimum-change explanation on a given binary topology \cite{fitch}. Hartigan characterized optimal ancestral assignments on a given tree \cite{hartigan}. In particular, the set at the root of the Fitch upward pass is exactly the set of root states of optimal extensions. At an interior node this interpretation applies to its descendant subtree. Data outside that subtree can constrain globally optimal assignments. Sankoff's dynamic program generalizes the minimum-cost extension calculation \cite{sankoff}. Here we vary the tip observations themselves while imposing a specified output of the Fitch rule. Joy et al. review the broader uses and assumptions of ancestral reconstruction, including likelihood and Bayesian approaches \cite{joy}.
+
+Steel and Charleston tracked singleton and ambiguous root sets to obtain the two-state minimum. For $r=2p-1$ states they proposed $f_{h+p,r}=2f_{h,r}$ \cite{sc}. Herbst and Fischer related the cost of producing a specified root set to a singleton cost at a lower height \cite{hf}. We bound those costs simultaneously and construct a character attaining the rounded bound. The arithmetic of that rounding determines exactly which odd alphabets eventually obey the doubling law. For even alphabets we establish the initial values through height $r$. The companion study gives the subsequent transient and a finite certificate for the height at which the even recurrence becomes permanent \cite{evenfollow}.
+
+A different literature asks for the probability of a correct root call under a substitution process. Li, Steel and Zhang studied how adding taxa can affect this probability \cite{lsz}. Fischer and Thatte analyzed subsets under a two-state model \cite{ft}. Herbst and Fischer studied the symmetric four-state case under a molecular clock \cite{clock}. Roch and Wang established a branching-rate condition under which parsimony retains information on general weighted binary trees under the two-state symmetric model \cite{rw}. Herbst, Li and Steel also studied deterministic budgets for changes on edges \cite{hls}. The companion repository manuscript on accuracy and safety radii treats sharp edge-change thresholds and a two-state reduction for that problem \cite{companion}. The resource optimized here is tip support. A change at one ancestral edge can affect many tips, and the two optimization problems have different extremizers. Herbst and Fischer explicitly identified the investigation of other tree shapes and sizes as a further direction \cite{hf}. Section~\ref{sec:fit} gives an exact shape-specific algorithm with taxon-dependent prices.
+
+\section{An exact support formula}
+Let $T_h$ be the complete rooted binary tree with all leaves at distance $h$ from the root. Fix an alphabet $U$ of size $r\ge2$ and a state $a\in U$. A leaf reports its singleton. An internal node combines its two nonempty child sets by
+\[
+ B*C=\begin{cases}B\cap C,&B\cap C\ne\varnothing,\\ B\cup C,&B\cap C=\varnothing.\end{cases}
+\]
+Let $f_{h,r}(S)$ be the minimum number of tips labeled $a$ among colorings with root set exactly $S$, where $a\in S\subseteq U$. Write $f_{h,r}=f_{h,r}(\{a\})$. A nonempty set $S$ is feasible exactly when $|S|\le 2^h$. Its letters must occur at the tips. Conversely, any such set can be realized using only its letters. When it contains two or more letters, split it into disjoint nonempty parts of size at most $2^{h-1}$ and realize the parts recursively. Use a constant coloring for a singleton.
+
+\begin{theorem}\label{thm:odd}
+Let $r=2p-1$, $p\ge2$. For $h=kp+j$, $0\le j<p$,
+\[
+             f_{h,r}=\ceil{2^k(1+j/p)}.
+\]
+More generally, $f_{h,r}(S)=f_{\max(0,h-|S|+1),r}$ for every feasible $S$ containing $a$.
+\end{theorem}
+
+\subsection*{A lower bound shared by both parities}
+Put $D=(r+1)/2$. Define $L_D$ on $\mathbb R$ by linear interpolation between $(kD,2^k)$ and $((k+1)D,2^{k+1})$ for each integer $k$. Its successive slopes are $2^k/D$. Thus it is increasing and convex, and $L_D(x+D)=2L_D(x)$.
+\begin{lemma}\label{lem:bound}
+Every coloring of $T_h$ with root set $S\ni a$ contains at least $L_D(h-|S|+1)$ copies of $a$.
+\end{lemma}
+\begin{proof}
+At a leaf the assertion is $1\ge L_D(0)=1$. Suppose the child sets are $B,C$, of sizes $i,j$, and put $s=|S|$. In a disjoint union, the child containing $a$ has size at most $s-1$. Its induction bound at height $h-1$ is already at least $L_D(h-s+1)$. In an intersection, both children contain $a$ and $i+j=|B\cup C|+s\le r+s$. Their lower bounds sum to at least
+\[
+ L_D(h-i)+L_D(h-j)
+ \ \ge\ 2L_D\big(h-(i+j)/2\big)
+ \ \ge\ L_D\big(h+(1-s)/2\big)
+ \ \ge\ L_D(h-s+1).
+\]
+These inequalities use convexity, the shift by $D$, and $s\ge1$, respectively.
+\end{proof}
+
+\subsection*{A construction that preserves rounding}
+A coloring with root set $\{a\}$ at height $x$ can be extended upward by $d$ levels, adding one prescribed new letter at each level without adding any copies of $a$. Give each new sibling a constant coloring in the new letter and the same height as the current subtree. Thus two singleton witnesses of heights $x,y<h$ can be joined at height $h$ whenever
+\begin{equation}\label{eq:room}
+       (h-1-x)+(h-1-y)\le r-1.
+\end{equation}
+Use disjoint sets of additional letters on the two sides. The two extended root sets intersect exactly in $a$. Each initial witness may use the entire alphabet internally.
+
+\begin{proof}[Proof of Theorem~\ref{thm:odd}]
+Here $D=p$. Height zero takes one copy. For $1\le h\le p$ join two leaves using $x=y=0$. This needs $2h-2\le2p-2$ additional letters and attains $2=\lceil L_p(h)\rceil$.
+
+For $h>p$, write $z=h-p=kp+j$, $0\le j<p$, and choose
+\[
+\begin{array}{c|cc}
+ &x&y\\ \hline
+2j\le p & kp & kp+2j\\
+2j>p & (k+1)p & kp+2j-p .
+\end{array}
+\]
+Both numbers are nonnegative and strictly less than $h$. Their sum is $2(h-p)$, so \eqref{eq:room} is an equality. They lie on one affine piece of $L_p$ and $x$ is an endpoint. Hence $L_p(x)+L_p(y)=2L_p(z)=L_p(h)$ and $L_p(x)$ is an integer. By induction the two witnesses use exactly $\lceil L_p(x)\rceil+\lceil L_p(y)\rceil=\lceil L_p(h)\rceil$ copies. Lemma~\ref{lem:bound} proves optimality.
+
+For prescribed $S$ with $s=|S|\le h+1$, extend the singleton witness at height $h-s+1$ by $s-1$ levels. For $s>h+1$ place a single copy of $a$ at one tip. Along its path the sibling subtrees have capacities $1,2,\ldots,2^{h-1}$. Partition $S\setminus\{a\}$ into nonempty disjoint blocks of sizes at most those capacities. This is possible because $h\le s-1\le2^h-1$ and every intermediate sum is obtained by filling the blocks one unit at a time. Realize each block in its subtree. All merges along the path are unions. A root set containing $a$ always requires at least one occurrence.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.62cm,y=.65cm,every node/.style={font=\small,inner sep=1.5pt,fill=white}]
+\draw[black!55] (0.5,1) -- (0,0);
+\draw[black!55] (0.5,1) -- (1,0);
+\draw[black!55] (2.5,1) -- (2,0);
+\draw[black!55] (2.5,1) -- (3,0);
+\draw[black!55] (4.5,1) -- (4,0);
+\draw[black!55] (4.5,1) -- (5,0);
+\draw[black!55] (6.5,1) -- (6,0);
+\draw[black!55] (6.5,1) -- (7,0);
+\draw[black!55] (8.5,1) -- (8,0);
+\draw[black!55] (8.5,1) -- (9,0);
+\draw[black!55] (10.5,1) -- (10,0);
+\draw[black!55] (10.5,1) -- (11,0);
+\draw[black!55] (12.5,1) -- (12,0);
+\draw[black!55] (12.5,1) -- (13,0);
+\draw[black!55] (14.5,1) -- (14,0);
+\draw[black!55] (14.5,1) -- (15,0);
+\draw[black!55] (1.5,2) -- (0.5,1);
+\draw[black!55] (1.5,2) -- (2.5,1);
+\draw[black!55] (5.5,2) -- (4.5,1);
+\draw[black!55] (5.5,2) -- (6.5,1);
+\draw[black!55] (9.5,2) -- (8.5,1);
+\draw[black!55] (9.5,2) -- (10.5,1);
+\draw[black!55] (13.5,2) -- (12.5,1);
+\draw[black!55] (13.5,2) -- (14.5,1);
+\draw[black!55] (3.5,3) -- (1.5,2);
+\draw[black!55] (3.5,3) -- (5.5,2);
+\draw[black!55] (11.5,3) -- (9.5,2);
+\draw[black!55] (11.5,3) -- (13.5,2);
+\draw[black!55] (7.5,4) -- (3.5,3);
+\draw[black!55] (7.5,4) -- (11.5,3);
+\node[text=blue!65!black] at (0,0) {$a$};
+\node[] at (1,0) {$b$};
+\node[] at (2,0) {$c$};
+\node[] at (3,0) {$c$};
+\node[] at (4,0) {$d$};
+\node[] at (5,0) {$d$};
+\node[] at (6,0) {$d$};
+\node[] at (7,0) {$d$};
+\node[text=blue!65!black] at (8,0) {$a$};
+\node[] at (9,0) {$b$};
+\node[text=blue!65!black] at (10,0) {$a$};
+\node[] at (11,0) {$c$};
+\node[] at (12,0) {$e$};
+\node[] at (13,0) {$e$};
+\node[] at (14,0) {$e$};
+\node[] at (15,0) {$e$};
+\node[] at (0.5,1) {$\{a,b\}$};
+\node[] at (2.5,1) {$\{c\}$};
+\node[] at (4.5,1) {$\{d\}$};
+\node[] at (6.5,1) {$\{d\}$};
+\node[] at (8.5,1) {$\{a,b\}$};
+\node[] at (10.5,1) {$\{a,c\}$};
+\node[] at (12.5,1) {$\{e\}$};
+\node[] at (14.5,1) {$\{e\}$};
+\node[] at (1.5,2) {$\{a,b,c\}$};
+\node[] at (5.5,2) {$\{d\}$};
+\node[text=blue!65!black] at (9.5,2) {$\{a\}$};
+\node[] at (13.5,2) {$\{e\}$};
+\node[] at (3.5,3) {$\{a,b,c,d\}$};
+\node[] at (11.5,3) {$\{a,e\}$};
+\node[text=blue!65!black] at (7.5,4) {$\{a\}$};
+\end{tikzpicture}
+\caption{An optimal five-state character at height four. Three of the 16 tips carry $a$. The two children of the root report $\{a,b,c,d\}$ and $\{a,e\}$, so their intersection singles out $a$. Theorem~\ref{thm:odd} rules out two copies.}
+\end{figure}
+
+\begin{corollary}\label{cor:doubling}
+For every $h$, $2f_{h,r}-f_{h+p,r}\in\{0,1\}$. With $h=kp+j$, it is one precisely when the fractional part of $2^k j/p$ belongs to $(0,1/2]$. Doubling holds at every sufficiently large height if and only if $p$ is a power of two.
+\end{corollary}
+\begin{proof}
+Apply the ceiling to $L_p(h)$ and to $2L_p(h)$. If $p=2^e$, all values are integral for $k\ge e$. This cutoff is sharp since $h=ep-1$ gives a half-integer. Otherwise write $p=2^e s$ with $s>1$ odd. At $j=1$ take $k=e+t\operatorname{ord}_s(2)$, $t\ge0$, where $\operatorname{ord}_s(2)$ is the multiplicative order of $2$ modulo $s$. The fractional part is $1/s$, so failures occur infinitely often.
+\end{proof}
+For example $r=5$ gives $f_{0,5},\ldots,f_{9,5}=1,2,2,2,3,4,4,6,7,8$. At heights $h=3k$ the fraction of tips needed for a unique call is $2^{-2k}$.
+
+\subsection*{Initial values for even alphabets}
+\begin{theorem}\label{thm:even}
+For $r=2p\ge2$ and $0\le h\le2p$ the values are
+\[
+ f_{h,2p}=\begin{cases}
+ 1&h=0,\\
+ 2&1\le h\le p,\\
+ 3&p<h\le\floor{(3p+1)/2},\\
+ 4&\floor{(3p+1)/2}<h\le2p.
+ \end{cases}
+\]
+
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{lem:bound} with $D=p+1/2$. Its ceiling equals two for $1\le h\le p$, three for $D<h\le3D/2$, and four for $3D/2<h\le2p$. Integrality of $h$ makes $h\le3D/2$ equivalent to $2h\le3p+1$. For the matching constructions use \eqref{eq:room} with $x=y=0$ for the two-copy range. For the three-copy range take $x=0,y=p$. The room requirement is $2h-p-2\le2p-1$. For the four-copy range take $x=y=p$. These witnesses use $1+1$, $1+2$, and $2+2$ copies, respectively. A single leaf gives the base case.
+\end{proof}
+
+Extending this initial block by the linear recurrence $f_{h,2p}=f_{h-p,2p}+f_{h-p-1,2p}$ requires a separate stopping rule. At $p=5$ it gives six copies at height twelve, whereas the exact count is five. The companion study derives the intermediate values and proves eventual validity of the recurrence for every $p$ \cite{evenfollow}.
+
+\section{Least-cost tip placement on an arbitrary tree}\label{sec:fit}
+The closed form uses equal tip depths. On a supplied tree of any shape we can still find an optimal arrangement, including when different tips have different costs. Fix a focal state $a$. At each tip $\ell$ specify a price $c_{\ell,1}$ for assigning $a$ and a price $c_{\ell,0}$ for assigning any other single state. Either price can be infinite to forbid that choice. Given a prescribed nonempty root set $S$, minimize the total tip cost over all characters with exactly that Fitch set.
+
+Unit prices $(c_{\ell,0},c_{\ell,1})=(0,1)$ give the original support question. Another use is a sensitivity analysis in which one records only whether a site carries $a$. Charge zero for keeping each observed membership and one for reversing it. The answer is the minimum number of those observations that must change to permit root set $S$, with the other letters free. Fixed, separately observed identities of the nonfocal states would be additional constraints.
+
+\begin{theorem}\label{thm:fit}
+On a rooted binary tree with $n$ vertices and an alphabet of size $r$, the optimum and an attaining tip coloring for a prescribed root set can be computed in $O(nr^2)$ arithmetic operations and $O(nr)$ space. The optimization allows arbitrary finite rational prices and forbidden choices.
+\end{theorem}
+\begin{proof}
+Permuting $U\setminus\{a\}$ preserves both the cost and the Fitch rule. Store one entry $D_v(s,t)$ for any fixed set of size $s$ with $t=\mathbf1_{\{a\in S\}}$. It is the minimum cost for that particular set. At a tip the only finite candidates are $D_v(1,t)=c_{v,t}$. Infeasible entries have cost $+\infty$.
+
+Suppose the child entries use $(i,b)$ and $(j,c)$. For a disjoint union it is necessary and sufficient that $bc=0$, $t=b+c$, and $s=i+j$, with feasible nonempty child sizes. To realize it, partition the nonfocal part of the specified output into pieces of sizes $i-b$ and $j-c$, giving $a$ to its designated child if needed.
+
+For an intersection, it is necessary and sufficient that $t=bc$, $s\ge1$, and, putting $d=s-t$,
+\begin{equation}\label{eq:range}
+  d\le i-b,\qquad d\le j-c,\qquad (i-b)+(j-c)-d\le r-1.
+\end{equation}
+Both children use the $d$ common nonfocal letters. Choose the required extra nonfocal letters disjointly outside the output. The last inequality gives exactly the room needed. Place $a$ according to $b,c$. These constructions prove sufficiency for the \emph{specified} output set, so the child minima can be attained simultaneously by renaming letters in each subtree. Minimize their sum over the two kinds of merge.
+
+For fixed $s,b,c$ the union fixes $j$ for each $i$. At an intersection the permissible right sizes form the interval
+\[
+ \max(1,d+c)\ \le j\le\ \min(r,r-1+d-(i-b)+c).
+\]
+The lower endpoint is independent of $i$. A single sweep of the right entries computes the cheapest size from that lower endpoint through every upper endpoint. Then all left sizes can be considered in $O(r)$ operations. There are $O(r)$ choices of $s$ and four bit pairs. Store one minimizing choice per reachable entry. Trace from the prescribed root set, partitioning or extending its actual letters as above. This constructs the tip assignment in $O(nr)$ additional operations. The per-node traceback tables and the temporary running minima satisfy the claimed space bound.
+\end{proof}
+
+For example, let the tree be $(x,(y,z))$, with three states, and focal state $a$. Give assigning $a$ at the three tips prices $4,3,1$, respectively, and give every nonfocal assignment price zero. To obtain root set $\{a\}$, $x$ must report $a$ and at least one of $y,z$ must report $a$. The least cost is five, attained at $x,z$. Price four at $x$ can be replaced by infinity to certify infeasibility. The accompanying program returns the entire assignment or reports that the target cannot be attained.
+
+\subsection*{Fully observed sites}
+With a fully observed DNA character the identities of all four nucleotides are known. The focal-state symmetry used in Theorem~\ref{thm:fit} would discard some of those observations. The implementation also supplies a full-set calculation for small alphabets. Give each tip a cost for changing its observed letter to another letter. For every exact nonempty set $S$, store the minimum edit cost $E_v(S)$ attaining it. At a leaf use the specified prices on singleton sets. Then
+\[
+ E_v(S)=\min_{B*C=S}\{E_{\mathrm{left}}(B)+E_{\mathrm{right}}(C)\}.
+\]
+Induction and traceback follow because the tips in the two subtrees can be edited independently. Minimizing the root table first over $S\ne\{a\}$ and then over $a\notin S$ gives the exact price of breaking a unique call and of ruling $a$ out altogether. This is the explicit-set recurrence of the earlier extremal work \cite{hf} with observed-site edit costs. It uses at most $(2^r-1)^2$ pairs per fork, or 225 for DNA. For a two-tip site $(A,A)$ with unit costs, one tip edit makes the call ambiguous and two edits are necessary and sufficient to exclude $A$. These prices concern edits to specified observations. Changes on ancestral edges are a different model \cite{companion}.
+
+\section{Interpretation and verification}
+The support formula answers an existential question about tip placement. Seven occurrences in the five-state example are compatible with a unique call. The count alone cannot decide a particular observed site. On a supplied topology the algorithm gives a witness for the least-cost explanation under the stated observation constraints. A probability that an inferred ancestor is correct would require a distribution on histories.
+
+The Lean development uses finite sets of letters and height-indexed, leaf-labeled binary trees. The theorem \texttt{Fitch.odd\_exact} is an equivalence between existence of an actual coloring under an integer copy budget $m$ and the explicit inequality $2^{\lfloor h/p\rfloor}(p+(h\bmod p))\le pm$. Its proof includes necessity and attainment. The stronger \texttt{Fitch.odd\_exact\_set} checks the complete prescribed-set statement of Theorem~\ref{thm:odd}, including sets larger than $h+1$. The arithmetic corollaries, the even initial block, and the arbitrary-shape algorithm have proofs above. The companion program evaluates the formula in integer arithmetic and implements the inverse optimization using exact rational costs. Independent finite checks use an explicit-subset recurrence on complete trees and direct enumeration of leaf assignments on other shapes, including forbidden entries and outputs without the focal state.
+
+\begin{thebibliography}{10}\small
+\bibitem{fitch} W. M. Fitch. Toward defining the course of evolution: minimum change for a specific tree topology. \emph{Systematic Zoology} 20 (1971), 406--416. \href{https://doi.org/10.1093/sysbio/20.4.406}{doi:10.1093/sysbio/20.4.406}.
+\bibitem{hartigan} J. A. Hartigan. Minimum mutation fits to a given tree. \emph{Biometrics} 29 (1973), 53--65. \href{https://doi.org/10.2307/2529676}{doi:10.2307/2529676}.
+\bibitem{sankoff} D. Sankoff. Minimal mutation trees of sequences. \emph{SIAM Journal on Applied Mathematics} 28 (1975), 35--42. \href{https://doi.org/10.1137/0128004}{doi:10.1137/0128004}.
+\bibitem{sc} M. Steel and M. Charleston. Five surprising properties of parsimoniously colored trees. \emph{Bulletin of Mathematical Biology} 57 (1995), 367--375. \href{https://doi.org/10.1007/BF02460622}{doi:10.1007/BF02460622}.
+\bibitem{lsz} G. Li, M. Steel and L. Zhang. More taxa are not necessarily better for the reconstruction of ancestral character states. \emph{Systematic Biology} 57 (2008), 647--653. \href{https://doi.org/10.1080/10635150802203898}{doi:10.1080/10635150802203898}.
+\bibitem{ft} M. Fischer and B. D. Thatte. Maximum parsimony on subsets of taxa. \emph{Journal of Theoretical Biology} 260 (2009), 290--293. \href{https://doi.org/10.1016/j.jtbi.2009.06.010}{doi:10.1016/j.jtbi.2009.06.010}.
+\bibitem{joy} J. B. Joy, R. H. Liang, R. M. McCloskey, T. Nguyen and A. F. Y. Poon. Ancestral reconstruction. \emph{PLoS Computational Biology} 12 (2016), e1004763. \href{https://doi.org/10.1371/journal.pcbi.1004763}{doi:10.1371/journal.pcbi.1004763}.
+\bibitem{hf} L. Herbst and M. Fischer. Ancestral sequence reconstruction with maximum parsimony. \emph{Bulletin of Mathematical Biology} 79 (2017), 2865--2886. \href{https://doi.org/10.1007/s11538-017-0354-6}{doi:10.1007/s11538-017-0354-6}.
+\bibitem{clock} L. Herbst and M. Fischer. On the accuracy of ancestral sequence reconstruction for ultrametric trees with parsimony. \emph{Bulletin of Mathematical Biology} 80 (2018), 864--879. \href{https://doi.org/10.1007/s11538-018-0407-5}{doi:10.1007/s11538-018-0407-5}.
+\bibitem{hls} L. Herbst, H. Li and M. Steel. Quantifying the accuracy of ancestral state prediction in a phylogenetic tree under maximum parsimony. \emph{Journal of Mathematical Biology} 78 (2019), 1953--1979. \href{https://doi.org/10.1007/s00285-019-01330-x}{doi:10.1007/s00285-019-01330-x}.
+\bibitem{rw} S. Roch and K.-C. Wang. Sufficient condition for root reconstruction by parsimony on binary trees with general weights. \emph{Electronic Communications in Probability} 26 (2021), paper 55. \href{https://doi.org/10.1214/21-ECP423}{doi:10.1214/21-ECP423}.
+\bibitem{evenfollow} \emph{When Fitch root-support counts stabilize}. Companion repository manuscript and Lean formalization, 2026. \href{https://github.com/vltanh/random-notes/tree/main/steel1995.1-fitch-minimum-support}{Manuscript, exact recurrences and counterexamples}.
+\bibitem{companion} \emph{Accuracy and safety radii for Fitch ancestral-state reconstruction}. Companion repository manuscript, 2026. \href{https://github.com/vltanh/random-notes/tree/5553822de0e1e614e279a14d7121108162d24126/fitch-ancestral-reconstruction}{Source and formal development}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,228 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\title{A quadratic bound on minimal definitive quartet sets\\
+\large A proof by four-point equations}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many four-taxon observations can be individually indispensable to determining
+one unrooted binary tree on $n$ labelled leaves?
+We prove an upper bound of $\binom{n-2}{2}$ for every compatible irredundant quartet system.
+Together with the construction of Dietrich, McCartin and Semple, this gives order
+$\Theta(n^2)$ for the largest minimal definitive system. A quartet gives one linear
+equation on pairwise dissimilarities. A rival tree supplies a vector detecting a single
+indispensable equation, while edge weights on the common tree supply $2n-3$ independent
+directions in the joint kernel. We also derive the bound from an earlier cyclic-order
+representation and give a Lean proof of the dissimilarity argument.
+\end{abstract}
+
+\section{Introduction}
+Suppose different observers report relationships among overlapping groups of four taxa.
+A report $ab\mid cd$ says that, in the unrooted tree connecting these four leaves, an
+edge separates $a,b$ from $c,d$. If the reports determine a unique tree on the full
+label set, one can remove reports while uniqueness persists. At termination, dropping
+\emph{any} one of the remaining reports permits another tree. How many reports can
+remain? The answer measures the largest irreducible description produced by this
+deletion process. The question concerns exact, compatible observations of a common
+topology.
+
+Fix a label set $X$ of size $n\ge4$. Trees are unrooted, have leaves labelled
+bijectively by $X$, and have degree three at each interior vertex. Isomorphisms fix
+the labels. A tree \emph{displays} $ab\mid cd$ when the paths from $a$ to $b$ and from
+$c$ to $d$ are disjoint. Equivalently, some edge separates the two pairs.
+A quartet set is \emph{definitive} if exactly one such tree displays it and
+\emph{minimal definitive} if deleting any member destroys uniqueness on the same $X$.
+Let $M(n)$ be the maximum size of a minimal definitive set. There are
+$\binom n4$ possible four-leaf subsets, so counting observations gives a quartic
+upper bound. Dowden asked for an improvement in the final section of
+his paper~\cite{dowden}. This is question dowden2010.3 in the accompanying catalogue.
+His definition also admits unresolved trees. Any such displaying tree has
+at least two binary refinements, both retaining all its displayed quartets.
+If deleting a quartet removes a label from the observations entirely, attaching
+that label at two different edges of a binary tree on the other labels gives
+two witnesses on the original $X$. For $n=4$ the empty system admits all three
+trees. These observations give the fixed-label binary formulation above.
+
+We obtain
+\[
+ \left\lfloor\frac{(n-2)^2}{4}\right\rfloor
+ \ \le\ M(n)\ \le\ \binom{n-2}{2}.
+\]
+The left side is the construction of Dietrich, McCartin and Semple~\cite{dms}.
+The upper bound implies that a collection with more than $\binom{n-2}{2}$
+compatible reports always contains a report forced by the others. For example,
+on ten leaves there are 210 four-leaf subsets, yet at most 28 reports can
+each be indispensable in an irredundant system. The two bounds determine the growth order
+and leave a factor of two between their leading constants.
+
+\section{Prior work}
+\paragraph{Encoding a topology.}
+Böcker, Dress and Steel studied how small subtrees can encode a larger tree and
+characterized tight quartet encodings using a patchwork of excess-free subfamilies
+\cite{patch}. An unrooted binary tree admits a definitive choice of $n-3$
+quartets, one per internal edge. Inclusion-minimality permits larger choices
+because several quartets can jointly rule out a rival. Dowden constructed
+examples with at least $2n-8$ members, improving on the earlier lower bound of
+Humphries described there \cite{dowden}. Dietrich, McCartin and Semple then exhibited
+minimal definitive sets with $\sum_{i=1}^{n-3}\lceil i/2\rceil$ members and proved
+the upper bound $\sum_{i=1}^{n-3}i(i+2)$ \cite[Theorems 1.1 and 1.2]{dms}.
+Their upper argument exploits quartets with a common pair of taxa. Here all
+quartets contribute rows to the same matrix.
+
+\paragraph{Compatibility and obstructions.}
+Steel proved NP-completeness of deciding whether unrooted input quartets have a
+common displaying tree \cite{steel}. The size of an irredundant input poses a
+different question. Shutters, Vakati and Fernández-Baca studied systems in which
+every single deletion restores compatibility \cite{svf}. They constructed such
+systems of quadratic size and observed that deleting one member leaves an
+irredundant compatible system. In Section~\ref{sec:bounds} this observation gives
+a quadratic upper bound for these incompatible systems as well.
+
+\paragraph{Tree metrics and their coordinates.}
+Buneman's four-point description relates the induced split on four taxa to the
+three sums of pairwise path lengths \cite{buneman}. Dress, Huber and Steel studied
+which subsets of observed pairwise distances suffice to recover the weights or
+the topology of a tree \cite{lasso}. Their subsequent matroid construction uses the
+linear functionals that send edge weights to distances between pairs of leaves
+\cite{matroid}. We use the same edge-to-distance map, then apply quartet
+equations to its image. Its injectivity subtracts $2n-3$ dimensions from the
+ambient pair space.
+
+\paragraph{An earlier linear representation giving the same bound.}
+Keijsper and Pendavingh encode cyclic orders by vectors over $\mathbb F_2$
+\cite{kp}. In the numbering of their preprint, Section~3.5 gives an affine
+ambient dimension $\binom{n-1}{2}$ and Lemma~9 gives dimension $n-2$ for the
+space $U(T)$ associated to a binary tree. By Lemma~5 a quartet is displayed by
+$T$ exactly when its affine equation holds throughout $U(T)$. These facts already
+imply the numerical upper bound. Translate the origin to any vector of a
+common displaying tree. If one equation were a linear consequence of the others,
+it would hold throughout the space of every rival displaying the others. A
+deletion witness rules this out. The independent equations therefore have
+number at most $\binom{n-1}{2}-(n-2)=\binom{n-2}{2}$. This deduction applies to
+sparse input as well because Lemma~5 concerns each quartet separately. The proof
+below uses real split distances and is the one checked in Lean.
+
+\section{Quartet equations and their witnesses}\label{sec:bounds}
+Write $V=\R^{\binom X2}$ for the space of symmetric dissimilarities, extended by
+$D_{xx}=0$. For an edge split $A\mid A^c$ define $\delta_A(x,y)$ to be 1 if $x,y$
+lie on opposite sides and 0 otherwise. For $q=ab\mid cd$ choose one ordering of
+its pairs and set
+\[
+ L_q(D)=D_{ac}+D_{bd}-D_{ad}-D_{bc}.
+\]
+Changing the ordering can only change the sign.
+Call $Q$ \emph{irredundant} if for each $q\in Q$ some binary tree $U_q$ on $X$
+displays $Q\setminus\{q\}$ and fails to display $q$.
+
+\begin{theorem}
+If $Q$ is irredundant and some binary tree $T$ on $X$ displays every member of
+$Q$, then $|Q|\le\binom{n-2}{2}$.
+\end{theorem}
+\begin{proof}
+Consider any binary tree $U$ and $q=ab\mid cd$. If $U$ displays $q$, every
+edge cut $C$ of $U$ has $L_q(\delta_C)=0$. Indeed, an edge separating $a,b$
+from $c,d$ lies between their two disjoint paths. Any other edge can separate
+at most one of the pairs $a,b$ and $c,d$. In either case the four terms cancel.
+If $U$ fails to display $q$, its four-leaf restriction has one of the two
+other splits. Choose an edge inducing that split. For $ac\mid bd$ the residual
+is $-2$ and for $ad\mid bc$ it is $2$.
+
+Write $F(D)=(L_q(D))_{q\in Q}$. Apply the previous observation to $U_q$.
+One edge cut of $U_q$ has a nonzero residual for $q$ and zero residual for all
+other members of $Q$. Scaling its cut vector gives a preimage of the $q$th
+coordinate unit vector. Thus $F$ has rank $|Q|$.
+
+Every edge cut of the common tree $T$ lies in $\ker F$. These $2n-3$ cut
+vectors are linearly independent. To see this, assign arbitrary real
+coefficients $w_e$ to the edges and form $D=\sum_e w_e\delta_e$, the sums of
+weights along paths. For an internal edge $e$, choose $a,b$ from its two incident
+branches at one endpoint, and $c,d$ similarly at its other endpoint. Then
+\[
+ 2w_e=D_{ac}+D_{bd}-D_{ab}-D_{cd}.
+\]
+For a pendant edge at $a$, choose $b,c$ in the other two branches incident at
+its attachment. Then $2w_e=D_{ab}+D_{ac}-D_{bc}$. In particular $D=0$ forces
+every coefficient to vanish. Finally, summing vertex degrees and using the
+tree edge count gives $2n-3$ edges. Rank--nullity now gives
+$|Q|+2n-3\le\dim V=\binom n2$, as claimed.
+\end{proof}
+
+\begin{corollary}
+Every minimal definitive quartet set on $X$ has at most $\binom{n-2}{2}$
+members. Every inclusion-minimal incompatible set on $X$ has at most
+$\binom{n-2}{2}+1$ members.
+\end{corollary}
+\begin{proof}
+For a minimal definitive system a second tree appears after deleting each $q$.
+That tree must fail $q$, since the full system has a unique displaying tree.
+For a minimal incompatible system $P$, delete one member $q$. The remainder
+has a common tree. For every surviving member $s$, a tree displaying
+$P\setminus\{s\}$ necessarily fails $s$ and displays every other member of
+$P\setminus\{q\}$. Apply the theorem to that remainder.
+\end{proof}
+
+\section{Formal and finite verification}
+The Lean development uses the library types \texttt{QuartetTree},
+\texttt{IsBinaryTree} and \texttt{Displays}. A pair coordinate is an unordered
+pair of distinct taxa. Choosing one side of each split by excluding a fixed
+taxon indexes the tree edges exactly once. The library's edge-weight
+four-point identity proves injectivity for arbitrary real edge weights.
+Theorems \texttt{card\_le\_of\_irredundant}, \texttt{minimalDefinitive\_card\_le}
+and \texttt{minimalIncompatible\_card\_le} give the upper bounds. The
+lower bound used to infer the asymptotic growth order is the cited construction
+in~\cite{dms}.
+
+An independent exact program checks the definition on small instances. Starting
+with the three-leaf tree, it inserts the largest leaf on each possible edge.
+Deletion of that leaf recovers a unique predecessor. For each tree it enumerates
+every subset of its displayed quartets and intersects the sets of candidate
+trees. A subset is minimal definitive precisely when the intersection is a
+singleton and every single deletion enlarges it.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Leaves & Labelled binary trees & Largest minimal definitive set & Upper bound\\
+\midrule
+4 & 3 & 1 & 1\\
+5 & 15 & 2 & 3\\
+6 & 105 & 4 & 6\\
+\bottomrule
+\end{tabular}
+\end{center}
+Equality in the rank bound already fails at five taxa. The bounds above leave
+open the exact value of $M(n)$ in general.
+
+\begin{thebibliography}{10}
+\bibitem{patch} S.~Böcker, A.~W.~M.~Dress and M.~A.~Steel.
+\href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/patch.pdf}{Patching up $X$-trees}.
+\emph{Annals of Combinatorics} 3 (1999), 1--12.
+\bibitem{buneman} P.~Buneman.
+\href{https://www.research.ed.ac.uk/en/publications/the-recovery-of-trees-from-measures-of-dissimilarity/}{The recovery of trees from measures of dissimilarity}.
+In \emph{Mathematics in the Archaeological and Historical Sciences}, 1971, 387--395.
+\bibitem{dms} M.~Dietrich, C.~McCartin and C.~Semple.
+\href{https://www.math.canterbury.ac.nz/~c.semple/papers/DMS12.pdf}{Bounding the maximum size of a minimal definitive set of quartets}. Author manuscript, 2012.
+\bibitem{dowden} C.~Dowden. \href{https://doi.org/10.1016/j.disc.2010.06.002}{On the maximum size of minimal definitive quartet sets}.
+\emph{Discrete Mathematics} 310 (2010), 2546--2549.
+\bibitem{lasso} A.~W.~M.~Dress, K.~T.~Huber and M.~Steel.
+\href{https://doi.org/10.1007/s00285-011-0450-4}{‘Lassoing’ a phylogenetic tree I: basic properties, shellings, and covers}.
+\emph{Journal of Mathematical Biology} 65 (2012), 77--105.
+\bibitem{matroid} A.~Dress, K.~Huber and M.~Steel.
+\href{https://arxiv.org/abs/1307.7287}{A matroid associated with a phylogenetic tree}. arXiv:1307.7287.
+\bibitem{kp} J.~C.~M.~Keijsper and R.~A.~Pendavingh.
+\href{https://arxiv.org/abs/1308.5206}{Reconstructing a phylogenetic level-1 network from quartets}. arXiv:1308.5206. Lemma numbers refer to version 1.
+\bibitem{svf} B.~Shutters, S.~Vakati and D.~Fernández-Baca.
+\href{https://doi.org/10.1186/1748-7188-8-11}{Incompatible quartets, triplets, and characters}.
+\emph{Algorithms for Molecular Biology} 8 (2013), article 11.
+\bibitem{steel} M.~Steel.
+\href{https://doi.org/10.1007/BF02618470}{The complexity of reconstructing trees from qualitative characters and subtrees}.
+\emph{Journal of Classification} 9 (1992), 91--116.
+\end{thebibliography}
+\end{document}
