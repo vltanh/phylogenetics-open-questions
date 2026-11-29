@@ -76,7 +76,7 @@ tectonic -X compile docs/paper.tex --outdir docs
 
 `lake build` checks the proof library and Palomar Solution. The Challenge has six intentional `sorry` statements; it is never imported by the Solution or the proof library. The source checks reject proof holes, custom axioms, unsafe declarations and `native_decide` in the solutions. The axiom audit prints the dependencies of every numbered result and the Palomar wrappers.
 
-**Verification status:** source signature and definition checks pass; the proof compilation and Comparator results are recorded in the PR checks. Do not infer successful kernel verification from the presence of the source files alone.
+**Verification status:** the complete Lean build, axiom audit, statement checks, sandboxed Comparator, NanoDa, and independent checks passed. See [VERIFICATION.md](VERIFICATION.md) for the exact commit, CI evidence, and scope.
 
 The independent checks use Python's standard library and exact rational arithmetic. They verify the four-taxon data and a finite set of gap examples. They are supplementary checks; the arbitrary-cardinality assertions are proved by the Lean theorems.
 

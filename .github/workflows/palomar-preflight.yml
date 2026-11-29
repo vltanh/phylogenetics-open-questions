@@ -1,0 +1,32 @@
+name: Palomar full mechanical preflight
+
+on:
+  push:
+    branches: ['palomar/metric-space-20261129']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - request_id: metriclst001
+            options: '{"project_path":"huber2015-spaces.1-largest-lst-neighborhoods/lean","comparator_config_path":"huber2015-spaces.1-largest-lst-neighborhoods/lean/palomar/LSTExtremum/comparator.json","formalization_metadata_path":"huber2015-spaces.1-largest-lst-neighborhoods/lean/palomar/LSTExtremum/formalization.yaml","authorization_relationship":"I have approval from a responsible author or maintainer","authorization_evidence":"The repository user''s task requests these original Lean developments, a PR, and packages ready for Palomar. This is mechanical package preparation only; no Palomar intake or registration is requested."}'
+          - request_id: metrictro001
+            options: '{"project_path":"lin2018.1-essential-ultrametric-medians/lean","comparator_config_path":"lin2018.1-essential-ultrametric-medians/lean/palomar/EssentialMedian/comparator.json","formalization_metadata_path":"lin2018.1-essential-ultrametric-medians/lean/palomar/EssentialMedian/formalization.yaml","authorization_relationship":"I have approval from a responsible author or maintainer","authorization_evidence":"The repository user''s task requests these original Lean developments, a PR, and packages ready for Palomar. This is mechanical package preparation only; no Palomar intake or registration is requested."}'
+          - request_id: metricsig001
+            options: '{"project_path":"nye2017.2-signed-star-means/lean","comparator_config_path":"nye2017.2-signed-star-means/lean/palomar/SignedStar/comparator.json","formalization_metadata_path":"nye2017.2-signed-star-means/lean/palomar/SignedStar/formalization.yaml","authorization_relationship":"I have approval from a responsible author or maintainer","authorization_evidence":"The repository user''s task requests these original Lean developments, a PR, and packages ready for Palomar. This is mechanical package preparation only; no Palomar intake or registration is requested."}'
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@351a8fde2398f75215fc3e4ada37061d0ef4f151
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: 351a8fde2398f75215fc3e4ada37061d0ef4f151
+      request_id: ${{ matrix.request_id }}
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: ${{ matrix.options }}
+
