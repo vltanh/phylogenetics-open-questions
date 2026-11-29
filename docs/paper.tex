@@ -1,0 +1,282 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\SP}{\operatorname{SP}}
+\newcommand{\OPT}{\operatorname{OPT}}
+\title{Metric and hypermetric compatibility strengthen projection bounds\ for exact multiple sequence alignment}
+\author{The-Anh Vu-Le\\\small Research draft developed with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Projection-based search for an optimal multiple sequence alignment combines costs of smaller alignment problems. The post-hoc projection linear program prevents the same pairwise contribution from being charged too often, but does not require its relaxed pair-cost vector to satisfy compatibility constraints obeyed by every alignment. We add metric inequalities when the scoring function on letters and the gap symbol is a metric. Under unit mismatch and linear gap scores, we also prove the full integer hypermetric family directly from alignment columns. The resulting bounds admit finite rational certificates and preserve consistency for search through any fixed finite family of certificates. Two five-sequence examples separate the bounds after integer rounding: triangles raise the usual projection bound from~17 to the attained optimum~18; a pentagonal hypermetric inequality raises a metric bound of~13 to~$40/3$, which rounds to the attained optimum~14. All pair and triple projection values are exact. The formal development covers arbitrary finite pattern families and contains the finite certificates for both examples. This is a refinement of an established estimator family, with no running-time or biological-accuracy claim.
+\end{abstract}
+
+\paragraph{Verification status.} All formal results and finite certificates compile in Lean. The Palomar comparator accepted all 15 target statements with identical model definitions; Lean's kernel and the independent nanoda and con-ron kernels accepted the proof exports. The file \texttt{VALIDATION.md} records the checks and their scope.
+
+\section{The question and its context}
+Kobayashi and Imai asked for more efficient estimators and bounding techniques for exact multiple sequence alignment, observing that their strongest higher-dimensional estimator requires too many subsidiary searches \cite{kobayashi}. This is question \texttt{kobayashi1998.2} in the accompanying catalogue. We address the strength of the bound obtainable from a fixed collection of already computed projection costs. The comparison therefore holds the expensive alignment subproblems fixed.
+
+Carrillo and Lipman introduced the geometric pruning of alignment paths through bounds on their pairwise projections \cite{carrillo}. Their suggestion to use projections of larger dimension was subsequently implemented in higher-dimensional A* estimators \cite{kobayashi,ikeda}. Thus the existence of higher-dimensional projection estimators is not a new result of this paper. Colbourn and Kumar studied lower bounds assembled from exact three-way alignments \cite{colbourn}. Skjelnes, Gnad and Seipp recently placed these estimators in a cost-partitioning framework, proved that post-hoc optimization dominates uniform combination of equal-size projections, and explicitly allowed arbitrary pattern collections \cite{skjelnes}. We use that linear-programming bound as the baseline, rather than compare only with a weaker sum of pairwise optima.
+
+The present observation concerns information that this baseline discards. The pair costs induced by one common alignment are not arbitrary nonnegative numbers. If the gap-extended column score satisfies the triangle inequality, so does their sum over columns. Enforcing those inequalities can make the projection relaxation strictly stronger. The proof is short, but a concrete strict example is necessary: adding valid inequalities alone does not establish that an optimum changes. Section~\ref{sec:witness} provides such an example with all pairs and all triples, exact values, and an attained global optimum.
+
+For unit scores, column compatibility also supplies hypermetric inequalities. These are classical valid inequalities for cut metrics; Deza and Laurent state the family, including triangles as a special case, in \cite[p.~55]{deza}. We claim no new polyhedral inequality. Section~\ref{sec:hypermetric} proves their validity for actual alignment columns and gives a second exact sequence instance on which a pentagonal inequality improves even the relaxation containing every triangle.
+
+Our scope is the sum-of-pairs objective with a nonnegative metric column score, including unit mismatch and unit linear gap costs. Affine gap costs and a general substitution score matrix need separate arguments: their induced pair costs need not satisfy the column argument used here. The work does not claim that an alignment of smaller objective value is more biologically accurate, or that solving the additional LP constraints saves wall-clock time on realistic inputs. Those are empirical questions.
+
+\section{Alignments and projection information}
+Let $I$ be a finite, linearly ordered index set and let $\Sigma$ be an alphabet. A column is a function $c:I\to\Sigma\cup\{-\}$. A column alignment is a finite list $A=(c_1,\ldots,c_m)$. Removing gaps from its $i$th row gives the input sequence $S_i$. All-gap columns are harmless because their cost is zero. For a rational-valued symmetric nonnegative scoring function $\delta$, with $\delta(a,a)=0$, define
+\[
+ x_{ij}(A)=\sum_{t=1}^m\delta(c_t(i),c_t(j)),\qquad
+ \SP(A)=\sum_{i<j}x_{ij}(A).
+\]
+The score includes the gap symbol in its domain. Throughout, a metric score means a pseudometric: distinct symbols may have zero cost, and only nonnegativity, symmetry, the zero diagonal and the triangle inequality are required. Restricting the columns to $P\subseteq I$ gives an alignment of the selected sequences, with score
+\[
+ C_P(A)=\sum_{i<j\,;\ i,j\in P}x_{ij}(A).
+\]
+The formalization proves that restriction preserves the ungapped rows and pair costs. Retaining all-gap columns in a restriction changes neither quantity.
+
+Suppose that $b_P\in\mathbb Q$ is a valid lower bound on the optimal cost of aligning the sequences indexed by $P$. It can be an exact projected optimum, but an already certified weaker bound is sufficient. Every full alignment then satisfies $C_P(A)\ge b_P$. Put $E=\binom I2$. Throughout, the relaxation vectors lie in $\mathbb Q^E$, matching the formal statements. With one variable per unordered pair, the familiar projection relaxation is
+\begin{equation}\label{eq:plain}
+ B_{\mathrm{proj}}=\min_{x\in\mathbb Q^E}\left\{\sum_{i<j}x_{ij}:x_{ij}\ge0,\quad
+ \sum_{\{i,j\}\subseteq P}x_{ij}\ge b_P\quad(P\in\mathcal P)\right\}.
+\end{equation}
+Its dual is the usual fractional cost-allocation rule: give nonnegative weights to the pattern bounds so that no pair receives aggregate weight greater than one. This is the pair-component formulation of post-hoc optimization \cite[Definition~20]{skjelnes}; no novelty is claimed for that rule. The comparison retains each projected problem's original scoring function and optimizes scalar pattern weights. Methods that recompute projected optima under newly partitioned transition costs require a separate comparison.
+
+\begin{lemma}[Actual pair costs are metric]\label{lem:metric}
+If $\delta$ is a metric on the letters together with the gap symbol, then for every column alignment $A$,
+\[
+ x_{ii}(A)=0,\quad x_{ij}(A)=x_{ji}(A)\ge0,\quad
+ x_{ik}(A)\le x_{ij}(A)+x_{jk}(A).
+\]
+Identity of indiscernibles for the rows is not required.
+\end{lemma}
+\begin{proof}
+Nonnegativity, symmetry and the zero diagonal follow column by column. For a triple of indices, apply the triangle inequality to $c_t(i),c_t(j),c_t(k)$ and sum over $t$. The Lean proof is induction on the list of columns, with precisely this addition step.
+\end{proof}
+
+Adding all triangle inequalities to \eqref{eq:plain} yields $B_{\mathrm{met}}$. Every actual alignment remains feasible, so this is an admissible lower bound and $B_{\mathrm{met}}\ge B_{\mathrm{proj}}$. There are $3\binom{|I|}{3}$ unoriented triangle inequalities. The number of extra inequalities is polynomial in the number of sequences; this does not bound the cost of obtaining the projection values.
+
+\section{Certificates and search consistency}
+For precision, our verified implementation accepts finite rational certificates rather than trusting a numerical optimizer. Let $E$ index cost components, $R$ index inequalities, $a_{re}$ be rational coefficients and $b_r$ the right-hand sides. For a nonnegative cost vector $x$, the supplied inequalities have the form
+\[
+ b_r\le\sum_{e\in E} a_{re}x_e.
+\]
+Pattern rows have coefficients zero or one and right-hand side $b_P$. A triangle row has right-hand side zero and coefficients $+1,+1,-1$ on its two short sides and long side. The objective is $\sum_e w_ex_e$.
+
+\begin{theorem}[Checked certificate bound]\label{thm:certificate}
+Suppose $\lambda_r\ge0$ and
+$\sum_r\lambda_ra_{re}\le w_e$ for every $e$. If $x_e\ge0$ and all the supplied rows hold, then
+\[
+ \sum_r\lambda_rb_r\le\sum_e w_ex_e.
+\]
+\end{theorem}
+\begin{proof}
+Multiply each supplied inequality by its nonnegative weight and sum. Interchanging the two finite sums gives
+\[
+ \sum_r\lambda_rb_r\le
+ \sum_e\left(\sum_r\lambda_ra_{re}\right)x_e
+ \le\sum_e w_ex_e.
+\]
+Both inequalities are valid over the rationals; there is no floating-point tolerance.
+\end{proof}
+
+For search, let $h_r(s)$ be the bound supplied by row $r$ at state $s$. Exact projected distances satisfy the usual one-step consistency inequality. Metric rows use the constant function zero. A legal next column gives a nonnegative pair-cost vector $c$, and Lemma~\ref{lem:metric}, applied to that single column, validates its metric rows.
+
+\begin{theorem}[Consistency of certificate potentials]\label{thm:consistency}
+Fix one feasible certificate $\lambda$. If a transition $s\to t$ has component vector $c\ge0$ and
+\[
+ h_r(s)\le\sum_e a_{re}c_e+h_r(t)\qquad(r\in R),
+\]
+then $H_\lambda(s)=\sum_r\lambda_rh_r(s)$ satisfies
+\[
+ H_\lambda(s)\le\sum_e w_ec_e+H_\lambda(t).
+\]
+The pointwise maximum over any fixed nonempty finite collection of such potentials satisfies the same inequality. The maximizing certificate can differ between states.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:certificate} to $b_r=h_r(s)-h_r(t)$ and $x=c$, then rearrange. For the maximum, take a certificate attaining the finite maximum at $s$, apply its inequality, and bound its value at $t$ by the maximum there.
+\end{proof}
+
+Thus a finite certificate pool can be reused during A* search without sacrificing consistency. The formal theorem states exactly this finite-pool result; an implementation of an LP solver and a theorem about its running time are outside the formal scope.
+
+\section{An integer separation with all pair and triple costs}\label{sec:witness}
+Take the five input sequences, numbered from zero,
+\[
+ (S_0,S_1,S_2,S_3,S_4)=(\mathrm{AB},\mathrm{ABA},\mathrm B,\mathrm{BAB},\mathrm{BAA}),
+\]
+with $\delta(a,b)=1$ for unequal symbols, including gaps, and zero otherwise. The exact projection optima, in lexicographic order, are
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
+Pair &01&02&03&04&12&13&14&23&24&34\\\midrule
+Optimum &1&1&1&2&2&2&2&2&2&1\\\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
+Triple &012&013&014&023&024&034&123&124&134&234\\\midrule
+Optimum &4&4&6&4&6&4&6&6&5&5\\\bottomrule
+\end{tabular}
+\end{center}
+
+For both concrete examples, $\OPT$ denotes the minimum sum-of-pairs column cost over finite paths in the sequence lattice, starting at the zero vector and ending at the vector of input lengths. A legal move advances each coordinate by zero or one without passing its input length. An advancing row emits its next input symbol; every other row emits a gap. Coordinates range from zero to the maximum input length, and idle all-gap moves are allowed. This is the \texttt{GridAlignment} formulation used by the formal optimum theorems.
+
+\begin{theorem}[Strict separation]\label{thm:strict}
+For this instance and the collection of all pairs and triples,
+\[
+ B_{\mathrm{proj}}=17<18=B_{\mathrm{met}}=\OPT.
+\]
+The separation persists after rounding the lower bounds to integers.
+\end{theorem}
+\begin{proof}
+The vector
+\[
+ (x_{01},x_{02},x_{03},x_{04},x_{12},x_{13},x_{14},x_{23},x_{24},x_{34})
+ =(1,1,1,3,2,2,2,2,2,1)
+\]
+satisfies every pair and triple constraint and has total~17. Conversely, the bound $b_{014}=6$, together with the pairwise bounds on the seven pairs outside that triple, sums to~17. Hence the ordinary projection LP has value~17.
+
+For the stronger bound, add the two inequalities for triples $014$ and $024$ and the three pairwise inequalities $x_{12},x_{13},x_{23}\ge2$. Their right-hand sides sum to~18. Their left-hand side is the full objective with $x_{03}+x_{34}$ replaced by a second copy of $x_{04}$. The triangle inequality $x_{04}\le x_{03}+x_{34}$ therefore proves that every metric-feasible vector has total at least~18.
+
+Finally, the rows
+\[
+\begin{array}{c}
+\texttt{-AB-}\\
+\texttt{-ABA}\\
+\texttt{--B-}\\
+\texttt{BAB-}\\
+\texttt{BAA-}
+\end{array}
+\]
+form an alignment of cost~18, so the metric lower bound is attained. Its actual pair-cost vector is feasible for both programs.
+\end{proof}
+
+\paragraph{How the numerical claims are verified.}
+The first example has maximum row length three, so each lattice coordinate is represented by $\{0,1,2,3\}$. The theorem quantifies over arbitrary finite paths, including arbitrarily many idle moves; the finite coordinate representation imposes no bound on the number of columns.
+
+For each of the twenty projections, the source supplies a table of rational remaining-cost potentials and an attaining path. Lean checks every Bellman inequality and the terminal value, proves by induction that any terminating path has cost at least the initial potential, and checks that the supplied path attains that value. Projection of a full path is proved to be a valid projected path, and its score is proved to equal the score of the restricted column list. The exact table checks use kernel reduction, not a native-decide axiom. The linear certificate above is checked independently by rational arithmetic.
+
+The general column lemmas and the concrete lattice-path theorem are stated in their respective representations. We do not claim a separately formalized equivalence between arbitrary column lists satisfying \texttt{Aligns} and the lattice representation. The paper defines the concrete sequence-alignment optimization in the lattice representation, so no such equivalence is an assumption of the stated formal result.
+
+\section{Unit scores admit stronger compatibility constraints}\label{sec:hypermetric}
+Now take a finite alphabet and the unit score $\delta(a,b)=\mathbf 1[a\ne b]$, including the gap symbol. A single column partitions the rows by their emitted symbols. Its pair costs therefore have more structure than an arbitrary metric. The following theorem gives the exact family used by the formal development.
+
+\begin{theorem}[Hypermetric alignment constraints]\label{thm:hypermetric}
+For every finite index set $I$, finite alphabet $\Sigma$, integer vector $b:I\to\mathbb Z$ with $\sum_i b_i=1$, and finite column alignment $A$ under the unit score,
+\[
+ \sum_{i\in I}\sum_{j\in I} b_i b_j x_{ij}(A)\le0.
+\]
+The diagonal is zero and the pair costs are symmetric, so this double sum is twice the corresponding unordered-pair sum.
+\end{theorem}
+\begin{proof}
+For a column $c$ and each symbol $a$, including the gap, put
+$z_a=\sum_{i:c(i)=a}b_i$. Then $\sum_a z_a=1$ and
+\[
+ \sum_{i,j}b_i b_j\mathbf 1[c(i)\ne c(j)]
+ =\left(\sum_i b_i\right)^2-\sum_a z_a^2
+ =1-\sum_a z_a^2\le0,
+\]
+because $z\le z^2$ for every integer $z$. Sum this inequality over the columns of $A$. The proof in Lean follows this integer identity and then casts it to the rational score domain.
+\end{proof}
+
+Any finite selection of these inequalities can be added as zero-right-hand-side rows of Theorem~\ref{thm:certificate}. They also satisfy its consistency premise column by column, so Theorem~\ref{thm:consistency} continues to apply. This does not assert a separation algorithm for the infinite family of integer vectors~$b$.
+
+Consider the five strings
+\[
+ (S_0,S_1,S_2,S_3,S_4)=(\mathrm{AB},\mathrm{BB},\mathrm{BA},\mathrm B,\mathrm A).
+\]
+Their exact projection optima, in the same order as before, are
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
+Pair &01&02&03&04&12&13&14&23&24&34\\\midrule
+Optimum &1&2&1&1&1&1&2&1&1&1\\\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
+Triple &012&013&014&023&024&034&123&124&134&234\\\midrule
+Optimum &4&3&4&4&4&4&3&4&4&4\\\bottomrule
+\end{tabular}
+\end{center}
+
+Let $B_{\mathrm{hyp}}$ be the relaxation over $x\in\mathbb Q^{\binom52}$ containing all projection and metric constraints together with every integer hypermetric inequality from Theorem~\ref{thm:hypermetric}.
+
+\begin{theorem}[Improvement beyond every triangle]\label{thm:hyper-strict}
+For this instance and all pair and triple projections,
+\[
+ B_{\mathrm{proj}}=B_{\mathrm{met}}=13,
+ \qquad B_{\mathrm{hyp}}=\frac{40}{3},
+ \qquad \lceil B_{\mathrm{hyp}}\rceil=\OPT=14.
+\]
+The single weight vector $b=(-1,1,-1,1,1)$ suffices for the rational lower bound.
+\end{theorem}
+\begin{proof}
+The vector
+\[
+ (x_{01},x_{02},x_{03},x_{04},x_{12},x_{13},x_{14},x_{23},x_{24},x_{34})
+ =(1,2,1,1,1,1,2,1,1,2)
+\]
+satisfies every projection and triangle constraint and has total~13. The bound $b_{034}=4$ plus the seven pair bounds outside that triple sums to~13, proving both relaxation values.
+
+For the stronger bound, the chosen hypermetric inequality is
+\[
+ x_{02}+x_{13}+x_{14}+x_{34}
+ \le x_{01}+x_{03}+x_{04}+x_{12}+x_{23}+x_{24}.
+\]
+Take twice the pair bounds for $01$ and $12$, four times those for $02$, $13$ and $14$, and twice each of the triple bounds for $034$ and $234$. Their right-hand sides total~40. Adding the nonnegative difference between the right and left sides of the displayed hypermetric inequality makes every pair coefficient exactly three. Thus every feasible hypermetric vector has total at least~$40/3$.
+
+The rational vector
+\[
+ x^*=(1,2,4/3,1,1,1,2,4/3,1,5/3)
+\]
+satisfies every listed projection and metric constraint and has total~$40/3$. To certify the infinite hypermetric family, let $d^T_{ij}=1$ when exactly one of $i,j$ lies in $T$, and zero otherwise. Direct calculation gives
+\[
+ 3x^*=d^{\{0,1\}}+d^{\{1,2\}}+d^{\{3\}}
+       +2d^{\{0,1,3\}}+2d^{\{1,2,3\}}.
+\]
+Each cut is a unit-score binary column, so Theorem~\ref{thm:hypermetric} proves that the sum satisfies every integer hypermetric inequality. Dividing by three preserves them. The Lean certificate supplies these seven columns and checks their pair vector against~$3x^*$; their role is to certify the relaxation vector, without imposing the input rows on those seven columns. This proves $B_{\mathrm{hyp}}=40/3$.
+
+For an actual alignment each column cost is a nonnegative integer, hence $\SP(A)\ge14$. The rows
+\[
+ \begin{array}{c}\texttt{AB}\\\texttt{BB}\\\texttt{BA}\\\texttt{B-}\\\texttt{A-}\end{array}
+\]
+attain cost~14. All projected values and the attaining full path use the same Bellman-certificate checks as the first example, now with coordinate range $\{0,1,2\}$.
+\end{proof}
+
+Thus the full hypermetric relaxation is attained by an explicit rational point, while rounding its value gives the exact alignment optimum on this instance.
+
+\section{Formal scope, limitations and next steps}
+The Lean development is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}. The theorem correspondence is:
+\begin{center}
+\begin{tabular}{@{}ll@{}}\toprule
+Paper result & Lean declaration\\\midrule
+Restriction preserves rows and costs & \texttt{project\_aligns}, \texttt{pairCost\_project}\\
+Lemma~\ref{lem:metric} & \texttt{pairCost\_metric}\\
+Theorem~\ref{thm:certificate} & \texttt{certificate\_bound}\\
+Theorem~\ref{thm:consistency} & \texttt{certificate\_consistent}, \texttt{maximum\_consistent}\\
+Projection table correctness & \texttt{potential\_bound}, \texttt{pair\_tables\_valid},\\
+& \texttt{triple\_tables\_valid}, attaining-path checks\\
+Theorem~\ref{thm:strict} & \texttt{strict\_witness}, \texttt{five\_metric\_certificate}\\
+Theorem~\ref{thm:hypermetric} & \texttt{unit\_pairCost\_hypermetric}\\
+Theorem~\ref{thm:hyper-strict} & \texttt{HyperWitness.strict\_hypermetric\_witness},\\
+& \texttt{HyperWitness.full\_hypermetric\_relaxation}\\\bottomrule
+\end{tabular}
+\end{center}
+
+The contribution is a certified strengthening within the original authors' estimator program. That program is not closed: the best pattern selection policy, the wall-clock benefit of compatibility constraints, the choice of hypermetric cuts, and the treatment of nonmetric and affine-gap scoring remain to be established. The two separations concern bound quality on exact finite inputs and are not benchmark results. The companion code can reproduce the dynamic programs and certificates; large-instance performance is intentionally left for measurement.
+
+\paragraph{Disclosure.} The-Anh Vu-Le directed the research request. OpenAI Codex developed the mathematical argument, code and manuscript. No human line-by-line mathematical review is asserted. Kernel checking verifies the formal statements, while their modeling scope is documented above.
+
+\begin{thebibliography}{9}
+\bibitem{carrillo} H. Carrillo and D. Lipman. The Multiple Sequence Alignment Problem in Biology. \emph{SIAM Journal on Applied Mathematics} 48(5), 1073--1082, 1988. \url{https://doi.org/10.1137/0148063}.
+\bibitem{kobayashi} H. Kobayashi and H. Imai. Improvement of the A* Algorithm for Multiple Sequence Alignment. \emph{Genome Informatics} 9, 120--130, 1998. \url{https://doi.org/10.11234/gi1990.9.120}.
+\bibitem{ikeda} T. Ikeda and H. Imai. Enhanced A* algorithms for multiple alignments: optimal alignments for several sequences and k-opt approximate alignments for large cases. \emph{Theoretical Computer Science} 210, 341--374, 1999. \url{https://doi.org/10.1016/S0304-3975(98)00093-0}.
+\bibitem{colbourn} C. J. Colbourn and S. Kumar. Lower bounds on multiple sequence alignment using exact 3-way alignment. \emph{BMC Bioinformatics} 8, 140, 2007. \url{https://doi.org/10.1186/1471-2105-8-140}.
+\bibitem{skjelnes} M. Skjelnes, D. Gnad and J. Seipp. Cost Partitioning for Multiple Sequence Alignment. \emph{ECAI 2024}, 4224--4231, 2024. \url{https://doi.org/10.3233/FAIA240995}.
+\bibitem{deza} M. Deza and M. Laurent. The Fibonacci and Parachute Inequalities for $\ell_1$-Metrics. \emph{The Fibonacci Quarterly} 30(1), 54--61, 1992. \url{https://www.fq.math.ca/Scanned/30-1/deza.pdf}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,53 @@
+name: Palomar proof package
+
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alignment-proofs-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: kobayashi1998.2-metric-projection-bounds
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check selected source package
+        run: python .github/scripts/check_alignment_package.py "."
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          lake-package-directory: lean
+          auto-config: false
+          build: true
+          test: false
+          lint: false
+          use-mathlib-cache: true
+      - name: Audit proof axioms
+        working-directory: lean
+        run: |
+          set -euo pipefail
+          lake env lean scripts/Audit.lean | tee axiom-audit.log
+          python "${GITHUB_WORKSPACE}/.github/scripts/check_alignment_axioms.py" axiom-audit.log
+      - name: Install Comparator sandbox
+        run: |
+          sudo apt-get update -qq >/dev/null
+          sudo apt-get install -y -qq bubblewrap >/dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Compare statements and check independent kernels
+        working-directory: lean
+        run: bash "${GITHUB_WORKSPACE}/.github/scripts/verify_alignment_comparator.sh"
+      - name: Preserve verification reports
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: verification-kobayashi1998.2-metric-projection-bounds
+          path: |
+            lean/axiom-audit.log
+            lean/comparator-report.json
+          if-no-files-found: ignore
