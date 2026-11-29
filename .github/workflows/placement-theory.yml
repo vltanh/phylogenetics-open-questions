@@ -1,0 +1,65 @@
+name: Placement theory
+
+on:
+  pull_request:
+    paths:
+      - 'pplacer.1-continuous-edpl/**'
+      - 'mccoy2013.1-bwpd-rarefaction/**'
+      - 'matsen2013-closest-leaf.3-ultrametric-pam/**'
+      - '.github/workflows/placement-theory.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: placement-theory-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: pplacer.1-continuous-edpl
+            namespace: ContinuousEDPL
+          - project: mccoy2013.1-bwpd-rarefaction
+            namespace: Rarefaction
+          - project: matsen2013-closest-leaf.3-ultrametric-pam
+            namespace: UltrametricPAM
+    env:
+      LEAN_NUM_THREADS: 1
+      MATHLIB_CACHE_PARALLEL_MAX: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build the proof library
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
+        with:
+          lake-package-directory: ${{ matrix.project }}/lean
+          auto-config: 'false'
+          build: 'true'
+          build-args: ${{ matrix.namespace }}
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'true'
+      - name: Build challenge and solution
+        working-directory: ${{ matrix.project }}/lean
+        run: lake build Palomar
+      - name: Audit proof dependencies
+        working-directory: ${{ matrix.project }}/lean
+        run: lake env lean scripts/Audit.lean
+      - name: Check independent computations
+        working-directory: ${{ matrix.project }}
+        run: |
+          python3 checks/verify.py
+          if test -f checks/verify_threshold.py; then
+            python3 checks/verify_threshold.py
+          fi
+      - name: Install the comparator sandbox
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - name: Compare challenge and solution
+        working-directory: ${{ matrix.project }}/lean
+        run: lake comparator --config palomar/${{ matrix.namespace }}/comparator.json

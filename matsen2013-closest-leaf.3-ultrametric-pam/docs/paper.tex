@@ -1,0 +1,301 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\cost}{\operatorname{ADCL}}
+\newcommand{\val}{\operatorname{V}}
+\newcommand{\one}{\mathbf{1}}
+\title{Certified stopping bounds for PAM\\on ultrametric reference trees}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Selecting a small set of reference leaves by minimizing the weighted distance to a
+closest selected leaf is a natural way to specialize a phylogenetic database.
+The partitioning-around-medoids heuristic can stop at a suboptimal set on general
+phylogenetic trees. We give a self-contained, formally verified stopping certificate
+for the leaf-supported ultrametric case, with arbitrary nonnegative masses, arbitrary
+tree size, and every feasible reference-set size. If no single replacement improves
+the objective by more than $\epsilon$, then the gap to any competing set $O$ is at
+most $|S\setminus O|\epsilon$. In particular, every exact one-swap local optimum is
+global. The proof derives an exact laminar hit-coverage representation of the actual
+nearest-leaf objective and establishes its exchange property by induction. A further
+bound propagates a uniform error in objective evaluations. These are certified
+applications of established laminar discrete-concavity theory, not a claim that
+ultrametric clustering was previously unsolved. The non-ultrametric and
+interior-placement cases of the original PAM question remain open here.
+\end{abstract}
+
+\section{The question and the certificate}
+Matsen, Gallagher and McCoy introduced average distance to a closest leaf (ADCL)
+as an objective for choosing representative phylogenetic references
+\cite{matsen2013}. Their PAM variant repeatedly replaces one selected reference
+by one unselected reference whenever this lowers the objective. Their counterexample
+shows that this procedure can become trapped, and their discussion asks for a better
+understanding of when traps occur. This is question
+\texttt{matsen2013-closest-leaf.3} in the accompanying catalogue.
+
+Here a finite rooted binary dendrogram has leaf set $L$, height zero at every leaf,
+and nonnegative internal heights that do not decrease toward the root. The distance
+$d(i,j)$ is the height of the least common ancestor of distinct leaves, and
+$d(i,i)=0$. Heights may coincide, so zero distances between distinct leaves are
+permitted. This includes ordinary positive ultrametric distances and resolutions of
+multifurcations at equal heights. For a molecular-clock tree the dendrogram height
+is twice the usual time from the tips. Demand is supported on the leaves, with
+arbitrary masses $m_i\geq 0$. For a nonempty selected set $S\subseteq L$, define
+\[
+  \cost(S)=\sum_{i\in L}m_i\min_{j\in S}d(i,j).
+\]
+When the masses sum to one this is an average; otherwise it is the corresponding
+unnormalized objective. Scaling all masses scales every bound below by the same
+factor.
+
+\begin{theorem}[Global gap from one-swap checks]\label{thm:main}
+Let $S,O\subseteq L$ have the same positive cardinality. Suppose that, for every
+$x\in S$ and $y\in L\setminus S$,
+\[
+ \cost(S)\leq\cost(S-x+y)+\epsilon.
+\]
+Then
+\[
+ \cost(S)\leq\cost(O)+|S\setminus O|\epsilon.
+\]
+In particular, setting $\epsilon=0$ shows that a one-swap local optimum is global.
+For a nonnegative tolerance, the simpler bound $|S|\epsilon$ is also valid.
+\end{theorem}
+
+This gives a direct interpretation of a stopping tolerance: evaluate all permitted
+single replacements, and let $\epsilon$ be zero or the largest positive improvement,
+whichever is larger. The theorem bounds the global deficit of the current selection.
+It requires no restriction on the number of leaves, number of references, or
+numerical values of the nonnegative masses and valid heights. It does require the
+ultrametric reference geometry and leaf-supported demand.
+
+\paragraph{Relation to earlier theory.}
+The combinatorial mechanism is established discrete convexity. A nonnegative
+weighted sum of indicators that a selected set meets a laminar family is a special
+case of a laminar concave set function; its discrete-concavity properties are treated
+by Murota \cite{murota2003,murota2016}. The equivalence between gross substitutes
+and $M^\natural$-concavity provides a related characterization \cite{fujishige2003}.
+We give an elementary induction specialized to hit indicators so that the argument
+can be checked directly in Lean. Draganov and coauthors already give fast exact
+center-based clustering algorithms on ultrametrics, including solutions for all
+$k$ \cite{draganov2025}. Our contribution is a verified analysis of the PAM
+stopping condition, an explicit approximation certificate, and an exact bridge
+between the nearest-leaf objective and the exchange argument. We do not claim a
+new first exact algorithm for ultrametric $k$-median, or a full characterization of
+PAM traps on arbitrary phylogenetic trees.
+
+\section{From distances to a laminar valuation}
+For a node $v$, let $L_v$ be its descendant leaves, let $H_v$ be its height, and
+let $M_v=\sum_{i\in L_v}m_i$. Give the root a fictitious parent height $B$ at least
+as large as its own height. The value $B$ is only a convenient fallback for an empty
+selection. Define weights
+\[
+  w_v=(H_{\operatorname{parent}(v)}-H_v)M_v,
+\]
+where the root's parent height is $B$. The weights are nonnegative. Define the
+hit valuation
+\[
+  \val(S)=\sum_v w_v\one\{S\cap L_v\ne\varnothing\}.
+\]
+
+\begin{lemma}[Nearest-distance routine]\label{lem:nearest}
+For a nonempty selection, the following recursive routine returns a minimum
+distance to a selected leaf. At a selected singleton it returns zero. At an empty
+subtree it returns the supplied parent height. At a nonempty internal subtree, it
+recurses into the child containing the query leaf, supplying the current node's
+height. The returned value equals the distance to some selected leaf and is no
+larger than the distance to any selected leaf.
+\end{lemma}
+\begin{proof}
+Induct on the binary hierarchy. If the query's child contains a selected leaf, the
+induction hypothesis supplies a minimum within that child. Every leaf in the other
+child is at the current node's height, which bounds all distances within the first
+child. If the query's child has no selected leaf, the other child must contain one;
+all these leaves are at exactly the current node's height. The singleton case is
+immediate. This proves attainment and the lower-bound property separately.
+\end{proof}
+
+\begin{lemma}[Exact objective representation]\label{lem:coverage}
+For every selection $S$, including the empty one with fallback cost $B\sum_i m_i$,
+\[
+  \val(S)=B\sum_i m_i-\cost(S).
+\]
+All weights $w_v$ are nonnegative under the stated height and mass assumptions.
+\end{lemma}
+\begin{proof}
+At a singleton the identity is immediate, separately for a selected or unselected
+leaf. At an internal node with height $H$, the weight at that node is
+$(B-H)M$. For a nonempty selection this is collected, and the induction hypotheses
+for the two children contribute $HM_1-\cost_1$ and $HM_2-\cost_2$. Their sum is
+$BM-\cost$. For an empty selection, neither child nor the node is hit, and the
+fallback cost is $BM$. Nonnegativity follows from $B\geq H$, nonnegative subtree
+mass, and the corresponding conditions in both children.
+\end{proof}
+
+The formal development also verifies symmetry, zero self-distance, and the strong
+triangle inequality for the dendrogram distance. The nearest-distance routine is
+therefore connected to a genuine distance model; the coverage identity is not
+introduced as an unproved assumption about ADCL.
+
+\section{An elementary exchange proof}
+We now allow arbitrary nonnegative node weights on a finite binary hierarchy,
+independently of their origin in distances. Put $b_w(n)=0$ for $n=0$ and $b_w(n)=w$
+for $n>0$. At an internal node, its valuation is the sum of its children's
+valuations plus $b_w$ of the selected-leaf count.
+
+\begin{lemma}[Surplus transfer]\label{lem:transfer}
+If $|S|>|O|$, there is $x\in S\setminus O$ such that
+\[
+ \val(S)+\val(O)\leq\val(S-x)+\val(O+x).
+\]
+\end{lemma}
+\begin{proof}
+The singleton case has $S$ selected and $O$ unselected; the sum is unchanged by
+transfer. At an internal node, some child has a larger selected count in $S$ than
+in $O$. Apply induction in that child and leave the other child unchanged. At the
+node itself, transferring one unit from count $n$ to count $m<n$ never decreases
+$b_w(n)+b_w(m)$. If $m=0<n-1$, the sum increases by $w\geq0$; if $m=0=n-1$, or
+if $m>0$, it is unchanged. Add the inequalities.
+\end{proof}
+
+\begin{lemma}[Balanced exchange]\label{lem:exchange}
+If $|S|=|O|$ and $S\ne O$, there are $x\in S\setminus O$ and
+$y\in O\setminus S$ such that
+\[
+ \val(S)+\val(O)\leq\val(S-x+y)+\val(O-y+x).
+\]
+The second exchanged set has one fewer element missing from $S$.
+\end{lemma}
+\begin{proof}
+Induct on the hierarchy. If the two configurations have the same counts in each
+child, apply induction in a child where they differ. Otherwise one child has
+surplus $S$ count and the other has surplus $O$ count. Apply
+Lemma~\ref{lem:transfer} once in each child, in opposite directions. The two
+transfers preserve total counts, so the parent-node bonuses are unchanged. Adding
+the child inequalities gives the claim. The transferred leaves belong to the
+opposite set differences, so $O-y+x$ is closer to $S$ by one.
+\end{proof}
+
+\begin{theorem}[Laminar stopping bound]\label{thm:laminar}
+Suppose $\val(S-x+y)\leq\val(S)+\epsilon$ for every permitted one-leaf
+replacement. For every $O$ with $|O|=|S|$,
+\[
+  \val(O)\leq\val(S)+|S\setminus O|\epsilon.
+\]
+\end{theorem}
+\begin{proof}
+Induct on $r=|S\setminus O|$. If $r=0$, equal cardinality implies $S=O$.
+Otherwise Lemma~\ref{lem:exchange} gives configurations $S'$ and $O'$. Local
+optimality up to $\epsilon$ and the exchange inequality imply
+$\val(O)\leq\val(O')+\epsilon$. The induction hypothesis applies to $O'$, whose
+difference from $S$ is $r-1$. Hence
+$\val(O)\leq\val(S)+(r-1)\epsilon+\epsilon$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use the nonnegative weights and exact identity from Lemma~\ref{lem:coverage}.
+An improvement of ADCL is an equal increase in $\val$. Apply
+Theorem~\ref{thm:laminar} and cancel the constant $B\sum_i m_i$.
+For $\epsilon\geq0$, use $|S\setminus O|\leq|S|$ for the simpler bound.
+\end{proof}
+
+\section{Imperfect objective evaluations}
+A stopping test sometimes uses a rounded, approximated, or otherwise perturbed
+objective. The next statement explicitly requires a uniform error certificate;
+it does not infer such a certificate from floating-point output.
+
+\begin{corollary}[Uniform evaluation error]\label{cor:error}
+Let $\widetilde C$ satisfy
+$|\widetilde C(A)-\cost(A)|\leq\eta$ for every set $A$ with $|A|=|S|$.
+If $\widetilde C(S)\leq\widetilde C(S-x+y)+\epsilon$ for every single replacement,
+then, for any $O$ with $|O|=|S|$,
+\[
+ \widetilde C(S)\leq\widetilde C(O)
+     +|S\setminus O|(\epsilon+2\eta)+2\eta.
+\]
+\end{corollary}
+\begin{proof}
+The two evaluation errors at $S$ and a neighbor show that the exact objective is
+swap-stationary up to $\epsilon+2\eta$. Apply Theorem~\ref{thm:main}, then use
+the errors at $S$ and $O$ once more.
+\end{proof}
+
+\section{Implementation, verification, and remaining scope}
+The accompanying Python program constructs dendrogram distances explicitly,
+evaluates the nearest-leaf objective with exact rational arithmetic, enumerates
+every single replacement, and reports $k$ times the maximum positive gain as a
+global-gap certificate. Its PAM routine repeats a strict best swap until that
+certificate is zero. This is a reference implementation, with a deliberately
+simple neighborhood scan; it is not a claim to improve the fastest known
+ultrametric optimizer. Its tests compare direct distances against the laminar
+formula and compare every candidate with every equal-cardinality competitor on
+21 deterministic examples with 2--8 leaves, including zero masses and tied
+heights. These checks complement, and do not replace, the general Lean proofs.
+
+The Lean model uses one Boolean per leaf, so selections are exactly subsets of
+the leaf positions. The structural count is their cardinality and \texttt{diff}
+counts the first set difference. The definitions of distance, selected-leaf
+minimum, objective, and weights are explicit. The following table maps the
+numbered mathematical results to their declarations.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.30\linewidth}p{0.61\linewidth}}
+\toprule
+Result & Lean declaration in namespace \texttt{UltrametricPAM}\\
+\midrule
+Theorem~\ref{thm:main} & \texttt{adcl\_global\_gap}, \texttt{adcl\_local\_is\_global}\\
+Lemma~\ref{lem:nearest} & \texttt{nearest\_spec}\\
+Lemma~\ref{lem:coverage} & \texttt{coverage\_identity}, \texttt{coverage\_nonnegative}\\
+Lemma~\ref{lem:transfer} & \texttt{surplus\_transfer}\\
+Lemma~\ref{lem:exchange} & \texttt{balanced\_exchange}, \texttt{exchange\_diffs}\\
+Theorem~\ref{thm:laminar} & \texttt{local\_global\_gap}\\
+Corollary~\ref{cor:error} & \texttt{perturbed\_global\_gap}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The contribution is a complete certificate on this unbounded structural class.
+For non-ultrametric reference trees, the coverage coefficients used here need
+not describe the actual nearest-leaf objective. Demand at interior points is also
+outside the current formal model. A full geometric characterization of traps in
+either setting remains to be developed. The work is a draft research and
+formalization package; its claims of novelty require external scholarly review.
+The mathematical argument and Lean development were produced with AI assistance.
+
+\begin{thebibliography}{9}
+\bibitem{matsen2013}
+F.~A. Matsen IV, A. Gallagher, and C.~O. McCoy.
+Minimizing the average distance to a closest leaf in a phylogenetic tree.
+\emph{Systematic Biology} 62(6):824--836, 2013.
+\href{https://doi.org/10.1093/sysbio/syt044}{doi:10.1093/sysbio/syt044}.
+
+\bibitem{murota2003}
+K. Murota. \emph{Discrete Convex Analysis}. SIAM, 2003.
+\href{https://doi.org/10.1137/1.9780898718508}{doi:10.1137/1.9780898718508}.
+
+\bibitem{murota2016}
+K. Murota. Discrete convex analysis: A tool for economics and game theory.
+\emph{Journal of Mechanism and Institution Design} 1(1):151--273, 2016.
+\href{https://doi.org/10.22574/jmid.2016.12.005}{doi:10.22574/jmid.2016.12.005}.
+
+\bibitem{fujishige2003}
+S. Fujishige and Z. Yang. A note on Kelso and Crawford's gross substitutes condition.
+\emph{Mathematics of Operations Research} 28(3):463--469, 2003.
+\href{https://doi.org/10.1287/moor.28.3.463.16393}{doi:10.1287/moor.28.3.463.16393}.
+
+\bibitem{draganov2025}
+A. Draganov, P. Weber, R. J\o rgensen, A. Beer, C. Plant, and I. Assent.
+Ultrametric cluster hierarchies: I want 'em all!
+\emph{Advances in Neural Information Processing Systems} 38, 2025.
+\href{https://proceedings.neurips.cc/paper_files/paper/2025/hash/ba1293b663ddd4a29c6854e4d3bf766a-Abstract-Conference.html}{Official proceedings}.
+\end{thebibliography}
+\end{document}

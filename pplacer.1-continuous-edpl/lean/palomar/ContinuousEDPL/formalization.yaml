@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Exact continuous placement uncertainty for piecewise-uniform posteriors"
+  description: >-
+    Exact real double-integral evaluation of continuous expected distance between placement
+    locations in a finite tree-cut coordinate model, with endpoint atoms and uniform segment
+    components. The contribution of an edge is length times
+    [2b(1-b)+m(1-2b)-2m^2/3]. Replacing uniform segments by their midpoints loses exactly
+    one third of the sum of length times squared uniform mass. This gives a sharp h/3
+    unnormalized error bound when elementary segment lengths are at most h.
+    The formalization assumes the cut-coordinate model explicitly; it does not formalize
+    likelihood inference, graph parsing, or approximation of a nonuniform density.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["q-bio.PE", "math.PR"]
+  msc2020: ["92D15", "60B05", "68V15"]
+sources:
+  - title: "Exact continuous placement uncertainty for piecewise-uniform posteriors"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/pplacer.1-continuous-edpl"
+    relationship: other
+    note: "Accompanying draft; theorem statements and proofs correspond to this formalization."
+  - title: "pplacer: linear time maximum-likelihood and Bayesian phylogenetic placement of sequences onto a fixed reference tree"
+    authors: ["Frederick A. Matsen", "Robin B. Kodner", "E. Virginia Armbrust"]
+    id: "doi:10.1186/1471-2105-11-538"
+    type: article
+    location: "BMC Bioinformatics 11 (2010), 538"
+    relationship: background
+    note: "Equation 1 already integrates edge marginal likelihood; the unpursued extension after Equation 4 concerns position-integrated uncertainty."
+    author_endorsement: not-contacted
+  - title: "The phylogenetic Kantorovich-Rubinstein metric for environmental sequence samples"
+    authors: ["Steven N. Evans", "Frederick A. Matsen"]
+    id: "doi:10.1111/j.1467-9868.2011.01018.x"
+    type: article
+    location: "Journal of the Royal Statistical Society B 74 (2012), 569-592"
+    relationship: background
+    note: "Prior probability-measure treatment of spread placements and tree-integral formulas; that general framework is not claimed as new."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    All numbered mathematical results in the accompanying draft, in its explicit finite
+    cut-coordinate model: true real-integral evaluation, cut contribution formula,
+    midpoint correction, positivity, error bounds, and sharpness. The postorder Python
+    implementation and graph conversion are outside formalization scope.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI ChatGPT"]
+      framework: "OpenAI Codex"
+      tool_setup: "Parallel research task: one agent developed this package; root agent reviewed source interpretation, scope, and packaging."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local container"
+      prompting_notes: "Address theoretical placement questions with Lean proofs, matching manuscripts, and Palomar packages."
+  spend_usd: "not tracked"
+  notes: "AI-generated draft and formalization at the maintainer's request; no independent human review claimed. Challenge placeholders are excluded from the proof library."
+fidelity:
+  divergences: "None for the explicitly stated coordinate-model theorems. Likelihood inference and a graph-library realization are not claimed as formalized."
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "Source interpretation, mathematical statements, finite exact implementation checks, and formal proof audit are recorded in README and VERIFICATION.md."
+alignment:
+  namespace: "ContinuousEDPLChallenge"
+  statements:
+    - source: "Lemma 1: one-coordinate double integral"
+      lean: "ContinuousEDPLChallenge.pairIntegral_formula"
+      module: "ContinuousEDPL.Solution"
+      status: proved
+    - source: "Theorem 1: exact cut formula"
+      lean: "ContinuousEDPLChallenge.expectedDistance_formula"
+      module: "ContinuousEDPL.Solution"
+      status: proved
+    - source: "Theorem 2: exact midpoint correction"
+      lean: "ContinuousEDPLChallenge.midpoint_correction"
+      module: "ContinuousEDPL.Solution"
+      status: proved
+    - source: "Lemma 2: nonnegative contribution"
+      lean: "ContinuousEDPLChallenge.contribution_nonnegative"
+      module: "ContinuousEDPL.Solution"
+      status: proved
+    - source: "Theorem 3: unnormalized sharp midpoint error bound"
+      lean: "ContinuousEDPLChallenge.midpoint_error_bound"
+      module: "ContinuousEDPL.Solution"
+      status: proved
+    - source: "Theorem 3: normalized error bound"
+      lean: "ContinuousEDPLChallenge.normalized_error_bound"
+      module: "ContinuousEDPL.Solution"
+      status: proved
+    - source: "Theorem 3: attainment by a single segment"
+      lean: "ContinuousEDPLChallenge.single_segment_exact"
+      module: "ContinuousEDPL.Solution"
+      status: proved
+acknowledgements: "Lean 4 and Mathlib."

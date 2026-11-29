@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Exact rarefaction of balance-weighted phylogenetic diversity"
+  description: >-
+    Exact finite-sum expectations for arbitrary edge-additive split-count scores and
+    BWPD_theta under uniform sampling of fixed-size subsets of labelled individuals.
+    The hypergeometric law is derived by a subset bijection. Finite-population Jensen
+    inequalities and nested subsampling prove downward bias and monotonicity in depth
+    for concave scores of mean read values, including fractional read values.
+    The finite hypergeometric transform is classical; no claim of a new general
+    probability law or compact fractional-moment formula is made.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["q-bio.PE", "math.PR"]
+  msc2020: ["92D15", "60C05", "05A10"]
+sources:
+  - title: "Exact rarefaction of balance-weighted phylogenetic diversity"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/mccoy2013.1-bwpd-rarefaction"
+    relationship: other
+    note: "The accompanying docs/paper.pdf; a finite-sum specialization of classical sampling facts, with proofs matching the Lean code. Novelty has not been independently reviewed."
+  - title: "Abundance-weighted phylogenetic diversity measures distinguish microbial community states and are robust to sampling depth"
+    authors: ["Connor O. McCoy", "Frederick A. Matsen IV"]
+    id: "doi:10.7717/peerj.157"
+    type: article
+    location: "PeerJ 1 (2013), e157"
+    relationship: background
+    note: "Defines BWPD_theta and explicitly asks for its rarefaction expectation; the finite contingency-table formulation is the target."
+    author_endorsement: not-contacted
+  - title: "The mean and variance of phylogenetic diversity under rarefaction"
+    authors: ["David A. Nipperess", "Frederick A. Matsen IV"]
+    id: "doi:10.1111/2041-210X.12042"
+    type: article
+    location: "Methods in Ecology and Evolution 4 (2013), 566-572"
+    relationship: background
+    author_endorsement: not-contacted
+  - title: "Rarefaction and Extrapolation: Making Fair Comparison of Abundance-Sensitive Phylogenetic Diversity among Multiple Assemblages"
+    authors: ["T. C. Hsieh", "Anne Chao"]
+    id: "doi:10.1093/sysbio/syw073"
+    type: article
+    location: "Systematic Biology 66 (2017), 100-111"
+    relationship: background
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    All numbered results in the accompanying paper: the split-count bijection,
+    arbitrary-score and BWPD expectation identities, full-sample and symmetry facts,
+    unbiased sample means, Jensen bound, balance-profile concavity, nested-sampling
+    identity, monotonicity in sampling depth, and the exact exponent-bias example.
+    The tree is represented by its finite family of labelled-read splits. Numerical
+    Python evaluation is independently checked but is not extracted from Lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["not recorded"]
+      framework: "OpenAI Codex"
+      tool_setup: "Parallel research agents; this package was developed from the catalogue question, primary sources, and the reference project layout."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared execution host"
+      prompting_notes: "Select mature theoretical placement questions, strengthen useful results, supply matching Lean proofs and a draft paper."
+  spend_usd: "not tracked"
+  notes: "AI-generated mathematics and implementation; no human review or author endorsement. Standard Lean logical axioms only in completed proof declarations; Challenge holes are deliberate targets."
+fidelity:
+  divergences: "The paper and Lean use the same finite-population split model. Continuous geometric trees and probabilistic placement generation are not encoded. The Python algorithm is checked independently, not formally extracted."
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex"]
+  notes: "No human review; literature search does not establish exhaustive novelty. Comparator configuration is supplied; execution requires a host supporting its sandbox."
+alignment:
+  namespace: "RarefactionChallenge"
+  statements:
+    - source: "Lemma 1: split counting"
+      lean: "RarefactionChallenge.split_fiber_card"
+      module: "Rarefaction.Solution"
+      status: proved
+    - source: "Theorem 2: arbitrary edge-score mean"
+      lean: "RarefactionChallenge.sampleMean_diversity"
+      module: "Rarefaction.Solution"
+      status: proved
+    - source: "Corollary 3: BWPD expectation"
+      lean: "RarefactionChallenge.expected_bwpd"
+      module: "Rarefaction.Solution"
+      status: proved
+    - source: "Lemma 4: preservation of sample averages"
+      lean: "RarefactionChallenge.sampleMean_average"
+      module: "Rarefaction.Solution"
+      status: proved
+    - source: "Theorem 5: concave-score bias"
+      lean: "RarefactionChallenge.sampleMean_concave_le"
+      module: "Rarefaction.Solution"
+      status: proved
+    - source: "Theorem 5: monotonicity in depth"
+      lean: "RarefactionChallenge.concave_depth_monotone"
+      module: "Rarefaction.Solution"
+      status: proved
+    - source: "Proposition 6: balance-power concavity"
+      lean: "RarefactionChallenge.concave_balance_profile"
+      module: "Rarefaction.Solution"
+      status: proved
+    - source: "Proposition 7: exponent monotonicity fails"
+      lean: "RarefactionChallenge.exponent_robustness_counterexample"
+      module: "Rarefaction.Solution"
+      status: proved
+acknowledgements: "Lean 4 and Mathlib."

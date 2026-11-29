@@ -1,0 +1,166 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\BWPD}{\operatorname{BWPD}}
+\title{Exact rarefaction of balance-weighted phylogenetic diversity}
+\author{The-Anh Vu-Le}
+\date{Draft, November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+McCoy and Matsen asked in 2013 for the expectation of balance-weighted phylogenetic diversity under rarefaction. We give an explicitly evaluable finite-sum answer for every real exponent, by deriving the split-count distribution directly from uniformly sampled subsets of the observed individuals. More generally, the same transform computes the exact mean of every edge-additive function of split abundances. The argument uses the classical hypergeometric law; the contribution is its explicit application and a complete Lean formalization connecting the actual sampling experiment to the formula. For concave scores of mean read values we also establish downward rarefaction bias and monotonicity in sampling depth, allowing fractional read values. These results do not imply that increasing the balance exponent always reduces the bias: a balanced four-read example disproves that stronger interpretation. The supplied evaluator avoids Monte Carlo sampling, and its integer and rational cases are checked by independent enumeration.
+\end{abstract}
+
+\section{The question and its scope}
+Comparisons of microbial communities are affected by sequencing depth. Rarefaction fixes a depth $m$ and chooses $m$ observed individuals without replacement. A statistic averaged over many such subsamples approximates its conditional rarefaction expectation. An exact expectation removes this Monte Carlo error and can be evaluated at several depths without repeatedly drawing samples.
+
+McCoy and Matsen introduced the family $\BWPD_\theta$, interpolating between unrooted phylogenetic diversity and a balance-weighted version \cite{mccoy}. After reporting empirical robustness to rarefaction, they asked whether expectations could explain it. They identified noninteger hypergeometric moments as a difficulty and gave a compact expectation formula for phylogenetic quadratic entropy, but not for $\BWPD_\theta$.
+
+We answer the computational expectation question for their finite contingency-table formulation. The answer is a finite hypergeometric sum, with at most $m+1$ terms per distinct split abundance. It is not a constant-length expression for arbitrary fractional hypergeometric moments and does not introduce a new hypergeometric probability theorem. It is nevertheless exact at the level of real-valued mathematics and directly implementable. We distinguish the conditional mean over subsamples of observed individuals from inference about unseen organisms or the underlying community distribution.
+
+\paragraph{Prior work.}
+Faith's phylogenetic diversity \cite{faith} sums the lengths of edges connecting observed taxa. Nipperess and Matsen derived its mean and variance under rarefaction \cite{nipperess}. McCoy and Matsen's balance family allows intermediate abundance sensitivity \cite{mccoy}. Hsieh and Chao subsequently developed rarefaction and extrapolation for abundance-sensitive phylogenetic Hill measures, including transformations of phylogenetic entropy and quadratic entropy \cite{hsieh}. Those measures and their extrapolation questions differ from the symmetric split score considered here. The standard hypergeometric distribution and finite Jensen inequality supply the probability and convexity arguments in this paper. Our literature check found no subsequent source presenting this exact BWPD finite-sum specialization; this negative search result is not a claim of exhaustive novelty review.
+
+\section{Finite populations and split scores}
+Let $U$ be a finite set of $N$ distinct individual reads. Distinctness identifies sampled individuals, not distinct species: arbitrarily many individuals may occupy the same taxon. Let $\mathcal E$ be a finite collection of tree edges. Edge $e$ has length $\ell_e$ and one side contains the individuals $A_e\subseteq U$. Write $a_e=|A_e|$. For an $m$-element sample $S\subseteq U$ define
+\[
+ K_e(S)=|S\cap A_e|,\qquad
+ D_f(S)=\sum_{e\in\mathcal E}\ell_e f_e(K_e(S)).
+\]
+The expectation is the uniform average over the $\binom Nm$ distinct $m$-subsets. Throughout its probabilistic interpretation, $1\leq m\leq N$.
+
+For a real exponent $\theta$, set
+\[
+ b_{\theta,m}(k)=
+ \begin{cases}
+ 0,&k=0\text{ or }k=m,\\
+ \left(\dfrac{2\min(k,m-k)}m\right)^\theta,&0<k<m.
+ \end{cases}
+\]
+The explicit endpoint convention makes $\theta=0$ the occupied-edge indicator and agrees with the limiting convention in \cite{mccoy}. Then $\BWPD_\theta(S)=D_b(S)$. The biologically usual range is $0\leq\theta\leq1$, although the exact expectation identity does not require that restriction.
+
+The formalization represents a weighted tree by this finite family of splits. No binary, ultrametric, clock, or taxon-number restriction is used. Its theorem holds for any family of subsets and hence, in particular, for the splits of every finite tree. Reads assigned to finitely many fixed interior points can be handled by subdividing edges at those points. A read whose placement is spread fractionally across multiple regions is not a binary membership variable; Section~\ref{sec:bias} treats the bias question for such values, but the binary hypergeometric evaluation formula does not directly apply to them.
+
+\section{The exact expectation}
+We use $\binom nk=0$ when $k>n$.
+\begin{lemma}[Split counting]\label{lem:count}
+For $A\subseteq U$, $|A|=a$, and $0\leq k\leq m$, the number of size-$m$ subsets $S$ with $|S\cap A|=k$ is
+\[
+ \binom ak\binom{N-a}{m-k}.
+\]
+\end{lemma}
+\begin{proof}
+The map $S\mapsto(S\cap A,S\setminus A)$ is a bijection from these samples to pairs $(R,Q)$ with $R\subseteq A$, $|R|=k$, $Q\subseteq U\setminus A$, and $|Q|=m-k$. Its inverse is $(R,Q)\mapsto R\cup Q$. The two sets are disjoint, so their union has $m$ elements. Taking cardinalities gives the product.
+\end{proof}
+
+\begin{theorem}[Arbitrary edge-score transform]\label{thm:mean}
+For arbitrary real-valued functions $f_e$, the uniform rarefaction expectation is
+\begin{equation}\label{eq:mean}
+ \E D_f(S)=\sum_{e\in\mathcal E}\frac{\ell_e}{\binom Nm}
+ \sum_{k=0}^{m}\binom{a_e}k\binom{N-a_e}{m-k}f_e(k).
+\end{equation}
+\end{theorem}
+\begin{proof}
+First fix one edge. Partition all samples by $K_e(S)$. On the $k$th part the score is $f_e(k)$, and Lemma~\ref{lem:count} gives the size of that part. Divide by the total number of samples. Interchanging the two finite sums proves the formula for all edges. No independence among different edges is assumed or needed.
+\end{proof}
+
+\begin{corollary}[BWPD expectation]\label{cor:bwpd}
+For every real $\theta$,
+\begin{equation}\label{eq:bwpd}
+ \E\BWPD_\theta(S)=\sum_{e\in\mathcal E}\frac{\ell_e}{\binom Nm}
+ \sum_{k=0}^{m}\binom{a_e}k\binom{N-a_e}{m-k}b_{\theta,m}(k).
+\end{equation}
+For $m=N$ this equals the original sample's BWPD value. The edge score is unchanged when $k$ is replaced by $m-k$.
+\end{corollary}
+\begin{proof}
+Substitute $f_e=b_{\theta,m}$ into Theorem~\ref{thm:mean}. For $m=N$, $U$ is the only sample. Complement symmetry follows from $\min(k,m-k)=\min(m-k,k)$, including the two explicitly zero endpoints.
+\end{proof}
+
+\section{Bias and sampling depth}\label{sec:bias}
+The following results separate monotonicity in sample size from monotonicity in the balance exponent. They also accommodate fractional values attached to individual reads.
+
+\begin{lemma}[Preservation of sample averages]\label{lem:average}
+For any values $v_i\in\mathbb R$ assigned to individuals in $U$,
+\[
+ \E\left[\frac1m\sum_{i\in S}v_i\right]=\frac1N\sum_{i\in U}v_i.
+\]
+\end{lemma}
+\begin{proof}
+Each individual belongs to exactly $\binom{N-1}{m-1}$ samples. Interchange the sums over individuals and samples and use $N\binom{N-1}{m-1}=m\binom Nm$.
+\end{proof}
+
+\begin{theorem}[Concave rarefaction scores]\label{thm:bias}
+Let $v_i\in[0,1]$ and let $g:[0,1]\to\mathbb R$ be concave. Then
+\[
+ \E\,g\left(\frac1m\sum_{i\in S}v_i\right)
+ \leq g\left(\frac1N\sum_{i\in U}v_i\right).
+\]
+Moreover, if $1\leq m\leq l\leq N$, the expectation of this score at depth $m$ is at most its expectation at depth $l$.
+\end{theorem}
+\begin{proof}
+The first assertion is finite Jensen inequality and Lemma~\ref{lem:average}. For the second, first choose a uniform $l$-subset $T$, then choose a uniform $m$-subset of $T$. Each fixed $m$-subset of $U$ is contained in exactly $\binom{N-m}{l-m}$ possible $T$. The identity
+\[
+ \binom Nl\binom lm=\binom Nm\binom{N-m}{l-m}
+\]
+therefore makes the resulting $m$-subset uniform in $U$. Apply the first assertion within each $T$ and average over $T$.
+\end{proof}
+
+\begin{proposition}[Balance-power concavity]\label{prop:concave}
+For $0\leq\theta\leq1$, the function $g(x)=[2\min(x,1-x)]^\theta$, with the ordinary real-power convention at $\theta=0$, is concave on $[0,1]$. Consequently it obeys the bias and depth inequalities of Theorem~\ref{thm:bias} for arbitrary read values in $[0,1]$.
+\end{proposition}
+\begin{proof}
+The function $x\mapsto2\min(x,1-x)$ is nonnegative and concave on $[0,1]$. The power $t\mapsto t^\theta$ is nondecreasing and concave on $[0,\infty)$ in the indicated range. Apply the concavity inequality for the power to a convex combination of the two balance values, followed by monotonicity and concavity of the balance function.
+\end{proof}
+At $\theta>0$ this profile has the intended zero endpoint values. At $\theta=0$ its ordinary real-power convention is the constant one function; the occupied-edge convention used for BWPD is separately encoded in $b_{0,m}$. No identification of these two endpoint conventions is made in Proposition~\ref{prop:concave}.
+
+\begin{proposition}[Exponent monotonicity fails]\label{prop:counterexample}
+For a single split of four individuals into two groups of two, rarefied to three individuals, the BWPD bias is zero at $\theta=0$ and $1/3$ at $\theta=1$ (for unit edge length).
+\end{proposition}
+\begin{proof}
+Every three-subset has split counts $(1,2)$ or $(2,1)$. Its occupied-edge score is one and its balance score is $2/3$. The full population has score one for both exponents. The values also follow immediately from \eqref{eq:bwpd}.
+\end{proof}
+Thus the empirical tendency in \cite{mccoy} cannot be upgraded to a universal theorem that increasing $\theta$ reduces absolute rarefaction bias. Downward bias and monotonicity in depth are different, valid statements.
+
+\section{Evaluation and verification}
+For one depth, \eqref{eq:bwpd} requires at most $m+1$ score evaluations per edge. Terms outside $\max(0,m-N+a_e)\leq k\leq\min(m,a_e)$ are zero. Edges with the same value of $\min(a_e,N-a_e)$ share the same transform, so their lengths can be aggregated before evaluation. These are operation counts for the finite sums, not bit-complexity bounds for arbitrary-size binomial coefficients.
+
+The Python evaluator uses exact integer binomial coefficients and rational probabilities. It returns exact rational answers for rational edge lengths at $\theta=0$ and $\theta=1$. Other real exponents are evaluated in floating point. Exactness of the mathematical formula does not assert exactness of those floating-point powers. No empirical accuracy improvement for tree inference or species classification is claimed.
+
+Independent enumeration checks all population sizes $1\leq N\leq9$, all sample depths and split abundances, and exponents $0,1/4,1/2,1,2$. It also checks sums of overlapping split scores. All 3,324 checks pass. For example, $N=8$, $m=4$, split sizes $3,4$, lengths $3/2,2/3$, and $\theta=1$ give the exact mean $1271/840$.
+
+\paragraph{Formal scope.}
+The Lean project uses Lean 4 and Mathlib pinned at \texttt{v4.37.0-rc1}. Its sampling mean is defined over the actual finite set of size-$m$ subsets. It proves the split-counting bijection before deriving the transform. The family of splits is explicit input rather than an assumption that a target probability law already holds. The numerical implementation is independently checked, not extracted from Lean.
+
+\small
+\begin{longtable}{p{0.30\textwidth}p{0.62\textwidth}}
+\toprule Paper statement & Lean declaration \\\midrule
+Lemma~\ref{lem:count} & \texttt{split\_fiber\_card} \\
+Theorem~\ref{thm:mean} & \texttt{sampleMean\_count}, \texttt{sampleMean\_diversity} \\
+Corollary~\ref{cor:bwpd} & \texttt{expected\_bwpd}, \texttt{sampleMean\_full}, \texttt{balanceWeight\_symm}, \texttt{balanceWeight\_zero} \\
+Lemma~\ref{lem:average} & \texttt{sum\_sample\_totals}, \texttt{sampleMean\_average} \\
+Theorem~\ref{thm:bias} & \texttt{sampleMean\_concave\_le}, \texttt{sum\_nested\_samples}, \texttt{sampleMean\_nested}, \texttt{concave\_depth\_monotone} \\
+Proposition~\ref{prop:concave} & \texttt{concave\_balance\_profile}, \texttt{expected\_balance\_profile\_le} \\
+Proposition~\ref{prop:counterexample} & \texttt{exponent\_robustness\_counterexample} \\\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Remaining questions}
+The finite-sum formula answers exact evaluation for fixed individual assignments. It does not give compact fractional-moment expressions, variance formulas, or sampling-depth error rates. A fully numerical treatment of fractional placement uncertainty requires more than binary hypergeometric counts. The present results do not address extrapolation to unseen species, model misspecification, or universal comparisons of robustness between different diversity statistics. Whether any of the applicable specializations constitute a publishable new result requires independent mathematical and literature review.
+
+\paragraph{Authorship and review.}
+OpenAI Codex developed this draft and its accompanying formalization at the maintainer's request. No human has checked the mathematical statements or reviewed the novelty claims. Lean checks only the encoded statements; the mapping between the biological interpretation and the encoded finite-population model is described above.
+
+\begin{thebibliography}{9}
+\bibitem{faith} D.~P. Faith. Conservation evaluation and phylogenetic diversity. \emph{Biological Conservation} 61 (1992), 1--10. \href{https://doi.org/10.1016/0006-3207(92)91201-3}{doi:10.1016/0006-3207(92)91201-3}.
+\bibitem{mccoy} C.~O. McCoy and F.~A. Matsen IV. Abundance-weighted phylogenetic diversity measures distinguish microbial community states and are robust to sampling depth. \emph{PeerJ} 1 (2013), e157. \href{https://doi.org/10.7717/peerj.157}{doi:10.7717/peerj.157}.
+\bibitem{nipperess} D.~A. Nipperess and F.~A. Matsen IV. The mean and variance of phylogenetic diversity under rarefaction. \emph{Methods in Ecology and Evolution} 4 (2013), 566--572. \href{https://doi.org/10.1111/2041-210X.12042}{doi:10.1111/2041-210X.12042}.
+\bibitem{hsieh} T.~C. Hsieh and A. Chao. Rarefaction and extrapolation: making fair comparison of abundance-sensitive phylogenetic diversity among multiple assemblages. \emph{Systematic Biology} 66 (2017), 100--111. \href{https://doi.org/10.1093/sysbio/syw073}{doi:10.1093/sysbio/syw073}.
+\end{thebibliography}
+\end{document}

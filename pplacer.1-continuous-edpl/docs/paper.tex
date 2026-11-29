@@ -1,0 +1,193 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\ED}{\mathcal D}
+\newcommand{\R}{\mathbb R}
+\title{Exact continuous placement uncertainty\texorpdfstring{\\}{ }for piecewise-uniform posteriors}
+\author{The-Anh Vu-Le\\\small Draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The expected distance between placement locations (EDPL) measures how broadly a query's possible positions are distributed on a fixed reference tree. Its usual representative-point calculation discards uncertainty within each edge. We give an exact finite calculation for arbitrary finite mixtures of uniform segment distributions and vertex atoms, on trees of unrestricted size and shape. If an elementary edge has length $\ell$, uniform mass $m$, and mass $b$ on its distal side, including the distal endpoint, its contribution to unnormalized EDPL is
+$\ell[2b(1-b)+m(1-2b)-2m^2/3]$.
+Equivalently, replacing every uniform segment by its midpoint loses exactly
+$\frac13\sum_e\ell_em_e^2$.
+If all segment lengths are at most $h$, the loss is at most $h/3$, and this bound is attained. The accompanying Lean development starts from real double integrals, proves their finite evaluation and the error formula, and supplies a Palomar challenge and solution. A rational-arithmetic implementation evaluates the cut formula by a single postorder pass. This is an exact result for the stated posterior class; it does not derive a histogram approximation error for an arbitrary likelihood posterior.
+\end{abstract}
+
+\section{Problem, motivation, and prior work}
+A query may be confidently associated with one reference edge but poorly localized along that edge. A calculation that represents the entire edge posterior by one point gives zero within-edge uncertainty. This matters even when the edge assignment itself is certain. For example, a uniform posterior on a length-$\ell$ edge has expected pairwise distance $\ell/3$, whereas any single representative gives zero.
+
+Matsen, Kodner, and Armbrust introduced pplacer and its EDPL statistic in 2010~\cite{pplacer}. Equation (1) of that paper already integrates the phylogenetic likelihood over attachment position and pendant branch length to compute an edge marginal likelihood. Equation (4) then computes uncertainty using one optimized position per edge, weighted by edge confidence. The subsequent proposed extension concerns integration over possible positions in this uncertainty calculation. Thus the catalogue question \texttt{pplacer.1} should not be read as asking for the first marginalization of edge likelihoods.
+
+Expected pairwise dissimilarity is classical: it is the quantity underlying Rao's quadratic diversity~\cite{rao}. Evans and Matsen~\cite{evans} developed the probability-measure treatment of phylogenetic placements, including spread placements with densities, and tree-integral formulas for transport distances. Their framework already establishes the legitimacy of continuous placement distributions; we do not claim that framework or tree-cut decompositions as new. The standard placement exchange format~\cite{jplace} records representative positions and edge-associated confidence values. Such records alone do not determine a within-edge posterior density. Czech et al.'s review~\cite{review} discusses remaining placement-uncertainty questions and downstream uses.
+
+The contribution here is a completely explicit, verified calculation for a practically representable class: piecewise-constant density on reference edges, together with finite point masses. In particular, the midpoint correction identifies exactly how much uncertainty a midpoint summary loses. No substitution model, molecular clock, fixed number of taxa, or binary branching assumption enters the calculation. The distribution supplied to the algorithm, however, must belong to the stated class. For a smooth model-derived posterior, using a histogram introduces a separate approximation problem.
+
+\section{A finite model with continuous attachment positions}
+Subdivide the reference tree at every density breakpoint and atom location. Root the subdivided tree arbitrarily. Let $E$ be its finite set of elementary edges, with lengths $\ell_e\geq0$, and let $I$ index posterior components. Components are uniform distributions on elementary edges or point masses at vertices. Their nonnegative weights $w_i$ sum to one. Zero-length edges may be retained, although normalized EDPL requires total tree length $L=\sum_e\ell_e>0$.
+
+We use the standard edge coordinates of a geometric tree. For a cut edge $e$, a point wholly proximal to $e$ has coordinate $0$, a point wholly distal has coordinate $1$, and a point a fraction $t$ along $e$ has coordinate $t$. Each component therefore has, relative to each edge, one of three shapes:
+\[
+ c_{ei}\in\{0,1,U\},\qquad
+ q_0(t)=0,\quad q_1(t)=1,\quad q_U(t)=t.
+\]
+An atom has no $U$ coordinate. A uniform segment component has exactly one. For a tree, the distance between positions $(i,u)$ and $(j,v)$ is the sum of the lengths crossed along the unique connecting path:
+\begin{equation}\label{eq:distance}
+ d((i,u),(j,v))=\sum_{e\in E}\ell_e
+       |q_{c_{ei}}(u)-q_{c_{ej}}(v)|.
+\end{equation}
+We take this explicit cut-coordinate representation as the formal model. All identities below hold for any finite arrays $c_{ei}$, even arrays not obtained from a tree. Thus the proof needs no graph-theoretic oracle or assumed expectation formula.
+
+Choose component indices independently with probabilities $w_i,w_j$, and choose independent uniform parameters $u,v\in[0,1]$. The quantity to compute is the actual continuous expectation
+\begin{equation}\label{eq:expectation}
+ \ED=\sum_{i,j\in I}w_iw_j\int_0^1\!\int_0^1
+       d((i,u),(j,v))\,dv\,du.
+\end{equation}
+Its normalized version is $\ED/L$. Define
+\[
+ b_e=\sum_iw_i\mathbf1_{\{c_{ei}=1\}},\qquad
+ m_e=\sum_iw_i\mathbf1_{\{c_{ei}=U\}},\qquad
+ C(b,m)=2b(1-b)+m(1-2b)-\tfrac23m^2.
+\]
+The atom at the distal endpoint belongs to $b_e$; the atom at the proximal endpoint does not. These conventions also make zero-length edges harmless.
+
+\section{Exact integration and the midpoint correction}
+\begin{lemma}[One-coordinate integral]\label{lem:kernel}
+For $a,b\in\{0,1,U\}$ let
+$K(a,b)=\int_0^1\int_0^1|q_a(u)-q_b(v)|\,dv\,du$.
+In the order $0,1,U$, the matrix of these integrals is
+\[
+ \begin{pmatrix}0&1&1/2\\1&0&1/2\\1/2&1/2&1/3\end{pmatrix}.
+\]
+Equivalently, if $A_a=\mathbf1_{\{a=1\}}$ and $M_a=\mathbf1_{\{a=U\}}$, then
+\[
+ K(a,b)=A_a+A_b-2A_aA_b+
+ \frac{M_a+M_b}{2}-M_aA_b-A_aM_b-\frac23M_aM_b.
+\]
+\end{lemma}
+\begin{proof}
+The endpoint cases are integrals of constants or affine functions. For $u\in[0,1]$, split the remaining integral at $u$:
+\[
+ \int_0^1|u-v|\,dv
+ =\int_0^u(u-v)\,dv+\int_u^1(v-u)\,dv
+ =u^2-u+\tfrac12.
+\]
+Integrating this polynomial over $u\in[0,1]$ gives $1/3$. Substitution of the three possible pairs of flags gives the displayed algebraic identity.
+\end{proof}
+
+\begin{theorem}[Exact cut formula]\label{thm:cut}
+For the finite cut-coordinate model with $\sum_iw_i=1$,
+\begin{equation}\label{eq:cut}
+ \ED=\sum_{e\in E}\ell_e C(b_e,m_e).
+\end{equation}
+\end{theorem}
+\begin{proof}
+All coordinate functions are continuous, and all sums are finite. Move the edge sum through the two interval integrals in~\eqref{eq:expectation}, obtaining
+$\sum_e\ell_e\sum_{i,j}w_iw_jK(c_{ei},c_{ej})$.
+Apply Lemma~\ref{lem:kernel}. Each product separates; for example,
+$\sum_{i,j}w_iw_jA_{ei}M_{ej}=b_em_e$.
+The linear terms use $\sum_iw_i=1$. The resulting expression for each edge is precisely $C(b_e,m_e)$.
+\end{proof}
+
+\begin{theorem}[Exact midpoint correction]\label{thm:correction}
+Let $\ED_{\mathrm{mid}}=\sum_{i,j}w_iw_jd((i,1/2),(j,1/2))$.
+For arbitrary real component weights,
+\begin{equation}\label{eq:correction}
+ \ED=\ED_{\mathrm{mid}}+\frac13\sum_{e\in E}\ell_em_e^2.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:kernel}, checked in its nine cases, gives
+\[
+ K(a,b)=|q_a(1/2)-q_b(1/2)|+\tfrac13M_aM_b.
+\]
+Substitute into the integrated edge sum and factor
+$\sum_{i,j}(w_iM_{ei})(w_jM_{ej})=m_e^2$.
+No weight normalization is used in this identity.
+\end{proof}
+
+\begin{lemma}[Nonnegative contribution]\label{lem:nonnegative}
+If $b,m\geq0$ and $b+m\leq1$, then $C(b,m)\geq0$.
+\end{lemma}
+\begin{proof}
+With $a=1-b-m\geq0$, expansion gives
+$C(b,m)=2ab+am+bm+m^2/3$.
+Every summand is nonnegative.
+\end{proof}
+
+\begin{theorem}[Sharp midpoint error]\label{thm:error}
+Suppose $h\geq0$, $0\leq\ell_e\leq h$, $m_e\geq0$, and $\sum_em_e\leq1$. Then
+\[
+ 0\leq\ED-\ED_{\mathrm{mid}}\leq h/3.
+\]
+For $L>0$, the corresponding normalized bound is $h/(3L)$.
+The upper bound is attained by unit uniform mass on a single edge of length $h$.
+\end{theorem}
+\begin{proof}
+Each $m_e\leq1$, so $m_e^2\leq m_e$ and
+$0\leq\sum_e\ell_em_e^2\leq h\sum_em_e\leq h$.
+Apply Theorem~\ref{thm:correction} and divide by $L>0$ when normalizing. For a single uniformly occupied length-$h$ edge, Lemma~\ref{lem:kernel} gives $\ED=h/3$ and its midpoint distance is zero.
+\end{proof}
+For an actual tree posterior, $\sum_em_e\leq1$ follows because every uniform component varies along one elementary edge and atoms vary along none. The result permits arbitrarily many breakpoints and atoms. It does not compare a smooth posterior with a histogram fitted to it.
+
+\section{Computation and scope}
+For a rooted input tree, let $a_v$ be the atom mass at vertex $v$, and let $m_v$ be the uniform mass on its incoming edge. Compute
+\[
+ B_v=a_v+\sum_{u:\operatorname{parent}(u)=v}(m_u+B_u)
+\]
+in postorder. For the incoming edge to $v$, use $b_e=B_v$ and $m_e=m_v$ in~\eqref{eq:cut}. Once the tree and its subdivision are supplied, this takes a linear number of arithmetic operations and linear storage. The accompanying Python implementation uses exact rational arithmetic; its integer bit complexity depends on the input rational sizes. It is a prototype, not a formally verified implementation of the postorder traversal.
+
+The independent check constructs midpoint-subdivided trees, computes pairwise distances along their paths, and adds the exact same-segment integral. It compares this quadratic oracle against the postorder formula on finite rational examples, including branching and serial edges, zero-length edges, atoms, and nonuniform mass allocation. The tests support the implementation; the general identities are proved in Lean and do not depend on those tests.
+
+The method gives an exact correction to midpoint summaries, not a universal correction to maximum-likelihood mode representatives. A mode need not be a mean or midpoint; the cross-edge terms can then change. A placement file containing only edge weights and optimized positions supplies insufficient information to recover a unique continuous EDPL. A practical integration into pplacer would need the within-edge posterior or a fitted histogram. Constructing those histograms with certified approximation error, and measuring their empirical cost and calibration, remain open parts of the wider research direction.
+
+\section{Formal verification}
+The definitions \texttt{splitDistance} and \texttt{expectedDistance} are respectively~\eqref{eq:distance} and the literal double interval integral~\eqref{eq:expectation}. No uninterpreted ``expected distance'' or integral-evaluation hypothesis is used. The development formalizes the three-shape model, not a separate graph library or likelihood model. Its statements remain valid beyond tree-realizable shape arrays.
+
+\begin{center}\small
+\begin{tabular}{p{.35\textwidth}p{.57\textwidth}}
+\toprule
+Paper result & Lean declaration in \texttt{ContinuousEDPL}\\\midrule
+Lemma~\ref{lem:kernel} & \texttt{integral\_abs\_sub}, \texttt{pairIntegral\_formula}\\
+Theorem~\ref{thm:cut} & \texttt{expectedDistance\_formula}\\
+Theorem~\ref{thm:correction} & \texttt{midpoint\_correction}\\
+Lemma~\ref{lem:nonnegative} & \texttt{contribution\_nonnegative}\\
+Theorem~\ref{thm:error} & \texttt{midpoint\_error\_bound}, \texttt{normalized\_error\_bound}, \texttt{single\_segment\_exact}\\\bottomrule
+\end{tabular}
+\end{center}
+
+Lean and Mathlib are pinned to \texttt{v4.37.0-rc1}. The Palomar challenge has independent copies of the definitions and placeholder theorem proofs; the solution imports the proved library and restates the same statements. The accompanying audit checks theorem axioms. All mathematical claims made as numbered results above are included in this correspondence. The graph input parser, postorder program, and computational operation-count discussion are not formalized.
+
+\paragraph{Status and attribution.}
+This is a draft contribution to the continuous-uncertainty part of catalogue question \texttt{pplacer.1}, with the posterior class stated explicitly. It is not a claim that continuous placement distributions or expected pairwise-distance identities were previously unknown. OpenAI Codex prepared the mathematical argument, Lean code, program, and manuscript at the maintainer's request. No independent human review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{pplacer} F.~A. Matsen, R.~B. Kodner, and E.~V. Armbrust.
+\emph{pplacer: linear time maximum-likelihood and Bayesian phylogenetic placement of sequences onto a fixed reference tree}.
+BMC Bioinformatics 11 (2010), 538.
+\href{https://doi.org/10.1186/1471-2105-11-538}{doi:10.1186/1471-2105-11-538}.
+\bibitem{rao} C.~R. Rao.
+\emph{Diversity and dissimilarity coefficients: A unified approach}.
+Theoretical Population Biology 21 (1982), 24--43.
+\href{https://doi.org/10.1016/0040-5809(82)90004-1}{doi:10.1016/0040-5809(82)90004-1}.
+\bibitem{evans} S.~N. Evans and F.~A. Matsen.
+\emph{The phylogenetic Kantorovich--Rubinstein metric for environmental sequence samples}.
+Journal of the Royal Statistical Society B 74 (2012), 569--592.
+\href{https://doi.org/10.1111/j.1467-9868.2011.01018.x}{doi:10.1111/j.1467-9868.2011.01018.x}.
+\bibitem{jplace} F.~A. Matsen, N.~G. Hoffman, A. Gallagher, and A. Stamatakis.
+\emph{A format for phylogenetic placements}.
+PLOS ONE 7 (2012), e31009.
+\href{https://doi.org/10.1371/journal.pone.0031009}{doi:10.1371/journal.pone.0031009}.
+\bibitem{review} L. Czech et al.
+\emph{Metagenomic analysis using phylogenetic placement---A review of the first decade}.
+Frontiers in Bioinformatics 2 (2022), 871393.
+\href{https://doi.org/10.3389/fbinf.2022.871393}{doi:10.3389/fbinf.2022.871393}.
+\end{thebibliography}
+\end{document}

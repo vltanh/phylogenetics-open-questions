@@ -1,0 +1,13 @@
+import UltrametricPAM.Solution
+
+#print axioms UltrametricPAMChallenge.adcl_global_gap
+#print axioms UltrametricPAMChallenge.adcl_local_is_global
+#print axioms UltrametricPAMChallenge.adcl_global_gap_card
+#print axioms UltrametricPAMChallenge.nearest_spec
+#print axioms UltrametricPAMChallenge.coverage_identity
+#print axioms UltrametricPAMChallenge.coverage_nonnegative
+#print axioms UltrametricPAMChallenge.surplus_transfer
+#print axioms UltrametricPAMChallenge.balanced_exchange
+#print axioms UltrametricPAMChallenge.local_global_gap
+#print axioms UltrametricPAMChallenge.perturbed_global_gap
+#print axioms UltrametricPAMChallenge.leafDistance_ultra

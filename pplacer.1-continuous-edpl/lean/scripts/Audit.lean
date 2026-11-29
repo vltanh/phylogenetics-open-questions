@@ -1,0 +1,19 @@
+import ContinuousEDPL.Main
+import ContinuousEDPL.Solution
+
+#print axioms ContinuousEDPL.integral_abs_sub
+#print axioms ContinuousEDPL.pairIntegral_formula
+#print axioms ContinuousEDPL.splitDistance_integral
+#print axioms ContinuousEDPL.expectedDistance_formula
+#print axioms ContinuousEDPL.midpoint_correction
+#print axioms ContinuousEDPL.contribution_nonnegative
+#print axioms ContinuousEDPL.midpoint_error_bound
+#print axioms ContinuousEDPL.normalized_error_bound
+#print axioms ContinuousEDPL.single_segment_exact
+#print axioms ContinuousEDPLChallenge.pairIntegral_formula
+#print axioms ContinuousEDPLChallenge.expectedDistance_formula
+#print axioms ContinuousEDPLChallenge.midpoint_correction
+#print axioms ContinuousEDPLChallenge.contribution_nonnegative
+#print axioms ContinuousEDPLChallenge.midpoint_error_bound
+#print axioms ContinuousEDPLChallenge.normalized_error_bound
+#print axioms ContinuousEDPLChallenge.single_segment_exact
