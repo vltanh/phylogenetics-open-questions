@@ -18,7 +18,11 @@ This is an exact-recovery, uniform-sampling result for exact quartet-label obser
 
 ## Verification status
 
-**Draft: compilation in progress.** Sources have no admitted solution proofs, but an unrestricted Lean theorem is not called verified until the clean build and axiom audit succeed. GitHub Actions is used because the shared local compiler environment is resource constrained. Do not mark the question solved based on this draft checkpoint.
+**Verified.** The full Lean build, all nine axiom-audit declarations, the independent Challenge/Solution comparison, and both the NanoDa and Lean kernels passed in a clean CI environment. The audited declarations use only `propext`, `Classical.choice` and `Quot.sound`. There are no admitted solution proofs.
+
+The six Challenge theorem types and shared definitions match the library mechanically. Independent finite checks cover all configurations and quartets for `k=2,3,4`, and exactly 70,244 ordered sample sequences. See `docs/verification.md`, `checks/verification-output.txt` and `checks/verified-sources.json` for the verified commit and source hashes.
+
+The result establishes the stated exact-label sampling obstruction; the broad catalogue question remains open.
 
 ## Layout
 
@@ -46,7 +50,7 @@ pdflatex -interaction=nonstopmode -halt-on-error -output-directory=docs docs/pap
 python3 checks/build_submission.py
 ```
 
-Lean is pinned to `leanprover/lean4:v4.37.0-rc1`; Mathlib is pinned in the manifest. The Palomar Challenge intentionally has theorem proof placeholders. The Solution and main library must have none. Comparator is configured but an external Comparator/Nanoda run is not claimed unless its output is recorded.
+Lean is pinned to `leanprover/lean4:v4.37.0-rc1`; Mathlib is pinned in the manifest. The Palomar Challenge intentionally has theorem proof placeholders. The Solution and main library must have none. The recorded Comparator run accepted the solution with both NanoDa and Lean kernels.
 
 ## Attribution
 

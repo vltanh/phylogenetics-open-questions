@@ -1,9 +1,9 @@
 # An exact blind spot of quartet singular spectra
 
 **Question:** `long2019.3` (Long and Kubatko, 2019). **Research status: Partial.**
-**Build status: verification pending.** The exact independent checks pass; the Lean
-sources have not yet completed a kernel build in this resource-constrained session.
-Do not treat this checkpoint as a verified proof package until the build and axiom audit pass.
+**Build status: verified.** The Lean build, 17-declaration axiom audit, exact independent
+checks, and all 17 Palomar Comparator obligations pass. Both Lean's kernel and NanoDa
+accept the solution. See the [verification record](docs/verification.md).
 
 The [paper](docs/paper.pdf) addresses why small SVDQuartets rank residuals do not by
 themselves certify coalescent-model fit. The [LaTeX source](docs/paper.tex) gives the
@@ -47,6 +47,9 @@ explicit JC star. Continuous coalescent processes and their translation to Gram 
 background mathematics outside the Lean development. Eckart--Young's equivalence between
 rank residuals and singular values is also external; the stronger rank-distance set equality
 itself is formalized.
+
+An unimplemented resolved-quartet witness and a suggested proof decomposition are
+recorded in [research notes](docs/research-notes.md).
 
 ## Reproduce
 
