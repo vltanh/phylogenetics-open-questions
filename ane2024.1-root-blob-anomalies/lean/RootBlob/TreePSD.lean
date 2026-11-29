@@ -21,7 +21,7 @@ theorem triple_psd (T : BinaryTree) (a : Leaves T) (w : Leaves T → ℝ) :
     0 ≤ ∑ c, ∑ d, w c * w d * triple T c d a := by
   induction T with
   | leaf =>
-    simp only [Leaves, Fintype.sum_unique, triple]
+    simp only [Leaves, leavesFintype, Fintype.sum_unique, triple]
     have := mul_self_nonneg (w ())
     linarith
   | node l r il ir =>
@@ -29,14 +29,14 @@ theorem triple_psd (T : BinaryTree) (a : Leaves T) (w : Leaves T → ℝ) :
     | inl a =>
       have hl := il a (fun x => w (.inl x))
       have hr := sum_square_nonneg (fun y => w (.inr y))
-      simp only [Leaves, Fintype.sum_sum_type, triple, mul_zero, mul_one,
-        Finset.sum_zero, add_zero, zero_add, Finset.sum_add_distrib]
+      simp only [Leaves, leavesFintype, Fintype.sum_sum_type, triple, mul_zero, mul_one,
+        Finset.sum_const_zero, add_zero, zero_add, Finset.sum_add_distrib]
       exact add_nonneg hl hr
     | inr a =>
       have hl := sum_square_nonneg (fun x => w (.inl x))
       have hr := ir a (fun y => w (.inr y))
-      simp only [Leaves, Fintype.sum_sum_type, triple, mul_zero, mul_one,
-        Finset.sum_zero, add_zero, zero_add, Finset.sum_add_distrib]
+      simp only [Leaves, leavesFintype, Fintype.sum_sum_type, triple, mul_zero, mul_one,
+        Finset.sum_const_zero, add_zero, zero_add, Finset.sum_add_distrib]
       exact add_nonneg hl hr
 
 /-- The quartet slice minus the outer product of its rooted triple vector is PSD. -/
@@ -45,7 +45,7 @@ theorem quartet_residual_psd (T : BinaryTree) (a b : Leaves T) (w : Leaves T →
       (quartet T a b c d - triple T a b c * triple T a b d) := by
   induction T with
   | leaf =>
-    simp only [Leaves, Fintype.sum_unique, quartet, triple]
+    simp only [Leaves, leavesFintype, Fintype.sum_unique, quartet, triple]
     have := mul_self_nonneg (w ())
     linarith
   | node l r il ir =>
@@ -54,27 +54,27 @@ theorem quartet_residual_psd (T : BinaryTree) (a b : Leaves T) (w : Leaves T →
       cases b with
       | inl b =>
         have hl := il a b (fun x => w (.inl x))
-        simpa only [Leaves, Fintype.sum_sum_type, quartet, triple, mul_one,
-          one_mul, sub_self, mul_zero, Finset.sum_zero, add_zero, zero_add,
+        simpa only [Leaves, leavesFintype, Fintype.sum_sum_type, quartet, triple, mul_one,
+          one_mul, sub_self, mul_zero, Finset.sum_const_zero, add_zero, zero_add,
           Finset.sum_add_distrib] using hl
       | inr b =>
         have hl := triple_psd l a (fun x => w (.inl x))
         have hr := triple_psd r b (fun y => w (.inr y))
-        simpa only [Leaves, Fintype.sum_sum_type, quartet, triple, zero_mul,
-          mul_zero, sub_zero, Finset.sum_zero, add_zero, zero_add,
+        simpa only [Leaves, leavesFintype, Fintype.sum_sum_type, quartet, triple, zero_mul,
+          mul_zero, sub_zero, Finset.sum_const_zero, add_zero, zero_add,
           Finset.sum_add_distrib] using add_nonneg hl hr
     | inr a =>
       cases b with
       | inl b =>
         have hl := triple_psd l b (fun x => w (.inl x))
         have hr := triple_psd r a (fun y => w (.inr y))
-        simpa only [Leaves, Fintype.sum_sum_type, quartet, triple, zero_mul,
-          mul_zero, sub_zero, Finset.sum_zero, add_zero, zero_add,
+        simpa only [Leaves, leavesFintype, Fintype.sum_sum_type, quartet, triple, zero_mul,
+          mul_zero, sub_zero, Finset.sum_const_zero, add_zero, zero_add,
           Finset.sum_add_distrib] using add_nonneg hl hr
       | inr b =>
         have hr := ir a b (fun y => w (.inr y))
-        simpa only [Leaves, Fintype.sum_sum_type, quartet, triple, mul_one,
-          one_mul, sub_self, mul_zero, Finset.sum_zero, add_zero, zero_add,
+        simpa only [Leaves, leavesFintype, Fintype.sum_sum_type, quartet, triple, mul_one,
+          one_mul, sub_self, mul_zero, Finset.sum_const_zero, add_zero, zero_add,
           Finset.sum_add_distrib] using hr
 
 /-- A quartet kernel obtained from any finite binary genealogy is PSD. -/

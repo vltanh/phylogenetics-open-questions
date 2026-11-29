@@ -3,6 +3,7 @@ module
 public import RootBlob.Defs
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Linarith
@@ -82,6 +83,7 @@ private theorem triple_slice (K : α → α → α → α → ℝ)
             _ = _ := by rw [hK.resolution, mul_one]
         _ = (∑ a, μ a) ^ 3 := by
           simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
+          rw [← Finset.sum_mul_sum]
           ring
     rw [h₂, h₃] at hraw
     exact hraw

@@ -119,7 +119,7 @@ theorem quartet_pair_swap (T : BinaryTree) (a b c d : Leaves T) :
   | leaf => rfl
   | node l r il ir =>
     cases a <;> cases b <;> cases c <;> cases d <;> simp only [quartet]
-    all_goals first | exact il _ _ _ _ | exact ir _ _ _ _ | rfl
+    all_goals first | exact il _ _ _ _ | exact ir _ _ _ _
 
 theorem quartet_resolution (T : BinaryTree) (a b c d : Leaves T) :
     quartet T a b c d + quartet T a c b d + quartet T a d b c = 1 := by
