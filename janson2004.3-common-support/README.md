@@ -1,9 +1,13 @@
 # Common boundary supports in tree broadcasting
 
-**Verification status: pending compiler and axiom-audit completion.** The
-mathematical arguments, Lean source, and independent exact checks are present.
-Local verification is blocked by incomplete dependency-cache restoration; this
-snapshot must not be described as a verified Lean result until the build succeeds.
+**Verified:** [CI run 46272074765, job 141374998867](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46272074765/job/141374998867)
+passed at commit `db9bc739e73e9a2f0654645b1a6c4de1831a0132` on 29 November 2026.
+The Lean build, axiom audit, all eight Palomar statement comparisons, both Lean
+and NanoDa kernel checks, and the independent finite checks succeeded. The
+supporting proofs and Solution use no `sorry` or custom axioms; their only axioms
+are `propext`, `Classical.choice`, and `Quot.sound`. See
+[the verification receipt](lean/VERIFICATION.md) for source hashes and all 31
+axiom reports. Challenge placeholders are intentionally separate from the proofs.
 
 Question **janson2004.3**, from Janson and Mossel (2004), Remark 2.10: characterize
 the finite-state transition matrices for which the root-conditioned laws on
