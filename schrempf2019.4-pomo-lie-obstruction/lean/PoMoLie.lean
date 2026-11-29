@@ -1,1 +1,1 @@
-import PoMoLie.Main
+import PoMoLie.PopulationTwo

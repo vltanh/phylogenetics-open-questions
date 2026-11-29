@@ -1,25 +1,17 @@
-module
+import Lean.Elab.Command
+import Lean.DocString
+-- These source files use legacy Lean modules, which export proof terms.
+-- Import each production module and the Solution, excluding the Challenge holes.
 
-public meta import Lean.Elab.Command
-public meta import Lean.DocString
--- One `import all` line per module of the libraries, so that proofs are visible to the dependency
--- traversal (the module system hides them from a plain `import`): every module of `PaperName/`
--- (`Basic/`, `External/` and the paper's library) and the paper's Solution in `palomar/`, but no
--- Challenge, which holds a copy of the paper's definitions under the library's names. Generate the
--- lines with
---   { find PaperName -name '*.lean'; cd palomar && find . -name Solution.lean; } |
---     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
--- With several papers (references/multi-paper.md), `find ProjectName` in place of `find PaperName`
--- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
-
-import all PairwiseInformation.Defs
-import all PairwiseInformation.Main
-import all PairwiseInformation.Conditional
-import all PairwiseInformation.Size
-import all PairwiseInformation.Boundary
-import all PairwiseInformation.Concrete
-import all PairwiseInformation.Information
-import all PairwiseInformation.Solution
+import PairwiseInformation.Defs
+import PairwiseInformation.Main
+import PairwiseInformation.Conditional
+import PairwiseInformation.Size
+import PairwiseInformation.Boundary
+import PairwiseInformation.Concrete
+import PairwiseInformation.Information
+import PairwiseInformation.Fisher
+import PairwiseInformation.Solution
 
 /-!
 # Axiom and dependency audit
@@ -39,17 +31,14 @@ lemmas and stopping at numbered results, together with the TeX label that the re
 names in backticks. `route_check.py` (in the skill's `scripts/`) compares these routes with the
 results that the paper's proofs cite.
 
-The library's modules are imported with `import all`, which makes the proofs of their theorems
-available: the module system does not export them otherwise. The traversal tests membership in a
-precomputed set of the library's constants; looking up each constant's module instead
+Legacy source modules export their proof terms through plain imports. The traversal tests
+membership in a precomputed set of the library's constants; looking up each constant's module instead
 (`Environment.getModuleIdxFor?`) makes the interpreted script take minutes.
 
 To adapt: generate the `import all` lines, fill in the three lists, and set `isLibraryModule`:
 with one paper, every module under the root `PaperName` but the Challenge; with several, the root
 `ProjectName` and each paper's Solution module.
-Keep one `import all` line per module of the libraries, each on its own line: a module that is
-missing is still imported through the others, but without its proofs, and the audit then misses the
-axioms and the routes inside them. The CI template checks the list.
+Keep one import per production module and exclude the Challenge, which intentionally has holes.
 -/
 
 open Lean Elab Command

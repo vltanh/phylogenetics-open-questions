@@ -5,3 +5,4 @@ import PairwiseInformation.Size
 import PairwiseInformation.Boundary
 import PairwiseInformation.Concrete
 import PairwiseInformation.Information
+import PairwiseInformation.Fisher

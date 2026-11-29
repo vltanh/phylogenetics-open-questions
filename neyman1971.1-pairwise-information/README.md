@@ -14,7 +14,7 @@
 - Exact conditional probabilities are a one-parameter exponential tilt on an explicitly enumerated fibre.
 - Exact finite-sample information loss is a scalar times an outer product. An interior DNA example preserves local score information despite global nonsufficiency.
 
-The general sufficiency and missing-information principles are classical. The draft identifies and credits that background; it does not claim to have invented them. This is a complete calculation for the specified experiment, not a tree-search algorithm for arbitrary taxon sets or a claim that state-label information is irrelevant under general nonexchangeable models.
+The general sufficiency and missing-information principles are classical. The draft identifies and credits that background; it does not claim to have invented them. Binary losslessness and multistate nonsufficiency are also background phenomena; the concrete examples provide explicit interior witnesses. The contribution is the complete classification, sharp fibre calculation, and exact quantity of lost information for the specified experiment. The project makes no claim about tree search for arbitrary taxon sets or the irrelevance of state-label information under nonexchangeable models.
 
 ## Files
 

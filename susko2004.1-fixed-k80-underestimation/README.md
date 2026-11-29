@@ -50,21 +50,28 @@ cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+lake env lake comparator --config=palomar/FixedK80/comparator.json
 cd ..
 python checks/verify.py
 ```
 
+[CI run 46270610394](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270610394/job/141370448388)
+verified the complete project at commit `eca4c6a`: the Lean build, production and submission
+axiom audits, Palomar statement comparison, NanoDa kernel check, and Lean default kernel
+check all passed. The audited results depend only on `propext`, `Classical.choice`, and
+`Quot.sound`. The comparator command requires `bubblewrap`, installed by the CI workflow.
+
 The exact checker passes 108 rational cases, including the transition-free boundary,
 invariant sites and fractional rates. It verifies stochasticity, the semigroup identity,
 the score decomposition and sign conclusions. It supplements the general Lean proof.
-The Challenge contains four intentional `sorry` obligations; library and Solution must have
-none. Comparator/Nanoda configuration is provided; its execution is a separate submission check.
+The Challenge contains four intentional `sorry` obligations; library and Solution have none.
+The package is ready for submission review; no Palomar submission has been made.
 
 ## Coverage and limits
 
 | Paper | Lean |
 | --- | --- |
-| Stochastic K80 model | `kernel_mul`, `transition_semigroup`, `transition_at_zero`, `transition_nonneg` |
+| Stochastic K80 model | `kernel_mul`, `kernel_row_sum`, `transition_semigroup`, `transition_at_zero`, `transition_nonneg`, `transition_pos`, `transition_derivative_at_zero` |
 | True pair likelihood and rate mixture | `pair_likelihood_eq`, `mixture_kernel` |
 | Score factorization and coefficient signs | `score_decomposition`, `coefficients_sign` |
 | Computable bracket | `local_max_log_bracket` |

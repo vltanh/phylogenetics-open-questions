@@ -91,4 +91,19 @@ theorem lie_model_is_scalar {K m : ℕ} (hm : 1 ≤ m)
     ∀ Q ∈ L, ∃ c : ℝ, Q = c • generator r d₀ μ₀ := by
   sorry
 
+theorem commutator_two_fixed {K : ℕ} (r : Fin 1 → ℝ)
+    (d₁ d₂ : ℝ) (μ₁ μ₂ : MutationRates K) (a b : Fin K) (hab : a ≠ b) :
+    commutator (generator r d₁ μ₁) (generator r d₂ μ₂)
+      (fixed a) (fixed b) = (d₂ * μ₁ a b - d₁ * μ₂ a b) * r 0 := by
+  sorry
+
+theorem lie_model_is_scalar_all_sizes {K m : ℕ}
+    (r : Fin (m + 1) → ℝ) (hfirst : r 0 ≠ 0) (hlast : r ⟨m, by omega⟩ ≠ 0)
+    (L : Submodule ℝ (Mat K m)) (hc : BracketClosed L)
+    (hs : ∀ Q ∈ L, Q ∈ PoMoSpace r)
+    (d₀ : ℝ) (μ₀ : MutationRates K) (hd : d₀ ≠ 0)
+    (h₀ : generator r d₀ μ₀ ∈ L) :
+    ∀ Q ∈ L, ∃ c : ℝ, Q = c • generator r d₀ μ₀ := by
+  sorry
+
 end PoMoLieChallenge
