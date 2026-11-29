@@ -1,0 +1,208 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Q}{Q}
+\newcommand{\tri}{\tau}
+\title{A quartet positivity inequality and the absence of anomalies in root-trapping two-blobs}
+\author{The-Anh Vu-Le}
+\date{November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An\'e, Fogg, Allman, Ba\~nos and Rhodes conjectured that a two-blob trapping the root of a species network cannot make its unique displayed quartet anomalous. We reduce the question to a property of finite binary genealogies. Fixing two leaves in such a genealogy makes its quartet indicator a positive semidefinite kernel on the other two leaves, provided repeated samples are given their natural clone interpretation. Consequently, two independent samples from each of two probability measures on the leaves match their population pairing with probability at least one third. An exact finite-sample correction then extends this inequality to every sampling-consistent, separately exchangeable two-population genealogy law. The network multispecies coalescent has this property under independent, common, and Dirichlet-correlated inheritance, with no restriction on network level. The argument therefore proves the conjectured non-anomaly inequality and makes the effective length of a two-blob nonnegative. The finite-tree inequality, its energy identity, the finite-sample correction and the extension theorem are formalized in Lean 4. We state explicitly the standard model-to-genealogy correspondence used in applying the theorem to the network coalescent.
+\end{abstract}
+
+\section{The problem and its consequences}
+
+A species network represents both population splitting and reticulation. Its gene trees can disagree with its displayed trees because of incomplete lineage sorting and the different parental histories of lineages at reticulations. For four taxa, the three unrooted gene-tree probabilities are the quartet concordance factors. A network is hard-anomalous when a quartet that it displays has smaller probability than a quartet that it does not display \cite{Ane2024}.
+
+Contracting every blob, or maximal two-edge-connected component, gives a tree describing the parts of the network separated by cut edges. The tree of blobs is identifiable from quartet concordance factors under the usual generic assumptions \cite{Allman2023}. Understanding which metric information survives this contraction is a separate problem. An\'e et al. proved that a two-sub-blob can be replaced, without changing quartet concordance factors, by a single edge of an effective length bounded below by $-\log(3/2)$. They proved nonnegativity when the blob does not trap the root, and in certain other cases. The unresolved possibility of a negative effective length was precisely their Conjecture~6 \cite[Section~3.2]{Ane2024}.
+
+In that conjecture, a four-taxon rooted network has one nontrivial blob $G$, with boundary vertices $u,v$. The two taxa $a_1,a_2$ descend from $u$ outside $G$, and $b_1,b_2$ descend from $v$ outside $G$. The conjecture asserts
+\begin{equation}\label{eq:conjecture}
+ q:=\Prob(a_1a_2\mid b_1b_2)\geq \frac13.
+\end{equation}
+The other two probabilities are equal by exchangeability within each pair. Thus \eqref{eq:conjecture} is exactly the absence of a hard anomaly for this network.
+
+The previous partial proof used a decomposition into two funnels and a shared ancestral core, with at most two attachment points and an additional condition on the root \cite[Appendix~B]{Ane2024}. We instead use arbitrarily many auxiliary samples from each of the two boundary populations. A finite genealogy satisfies an algebraic positivity inequality. Sampling consistency lets us pass from the finite-sample inequality back to the original four lineages. Neither the number of reticulations, the number of funnel attachments, nor the position of the root occurs in the inequality.
+
+The method is deliberately about probabilities of genealogies, rather than an inference procedure fitted to finitely many estimated gene trees. It proves an identifiability obstruction cannot occur; it does not claim a new sequence-length guarantee or improved finite-data accuracy. It does provide the missing nonnegative-edge conclusion in the two-blob replacement theorem. The authors also explain that their topological reduction proving a restricted version of Conjecture~7 extends once Conjecture~6 is available \cite[Section~3.3]{Ane2024}; that consequence uses their existing network-topology arguments.
+
+\paragraph{Prior work and the model.}
+Kingman's coalescent supplies the sampling-consistent binary genealogy within a population \cite{Kingman1982}. The familiar absence of anomalous unrooted quartets on a species tree is part of the coalescent framework used for quartet inference \cite{Allman2011}. Reticulation can destroy this property in general: networks with a $3_2$-cycle can have a displayed quartet with less probability than either alternative \cite{Ane2024}. It is therefore essential that our four samples arise in two pairs from two source populations; the result is not a non-anomaly theorem for arbitrary four-taxon networks. Fogg, Allman and An\'e formulate correlated inheritance by drawing locus-specific parental-probability vectors and then choosing parental origins independently conditional on those vectors \cite{Fogg2023}. This formulation preserves sampling consistency and includes the independent and common-inheritance limits. We use that fact, not a product-of-marginals assumption after conditioning on a coalescent event.
+
+\section{A concrete finite-tree kernel}
+
+A finite rooted binary tree is either a leaf or a root with two rooted binary children. Let $L(T)$ be its leaf set. Define the rooted-triple score $\tri_T(a,b\mid c)$ recursively. If all three arguments lie in one child, use that child's score. If $a,b$ lie in one child and $c$ in the other, the score is $1$. If $a,b$ lie in different children, it is $0$. On a one-leaf tree it is $1/3$.
+
+Define the unrooted-quartet score $\Q_T(a,b\mid c,d)$ by the usual induced quartet when the arguments are distinct, with the following precise extension to repetitions. A repeated pair is a cherry. Three or four equal arguments give score $1/3$. Equivalently, the score is obtained by the following recursive tables, which also give a definition requiring no graph conventions. If $a,b$ are in the left child $T_L$, then
+\[
+\begin{array}{c|cc}
+ &d\in L(T_L)&d\in L(T_R)\\\hline
+ c\in L(T_L)&\Q_{T_L}(a,b\mid c,d)&\tri_{T_L}(a,b\mid c)\\
+ c\in L(T_R)&\tri_{T_L}(a,b\mid d)&1
+\end{array}
+\]
+and the reflected table applies if both are in the right child. If $a\in L(T_L)$ and $b\in L(T_R)$, then
+\[
+\begin{array}{c|cc}
+ &d\in L(T_L)&d\in L(T_R)\\\hline
+ c\in L(T_L)&\tri_{T_L}(c,d\mid a)&0\\
+ c\in L(T_R)&0&\tri_{T_R}(c,d\mid b).
+\end{array}
+\]
+Interchanging $a,b$ gives the remaining case. On a one-leaf tree the score is $1/3$.
+
+This clone convention matters. Assigning $1/3$ whenever \emph{any} arguments coincide would give an incorrect kernel: if $c=d$ is away from the path between distinct $a,b$, its matching score is $1$, not $1/3$.
+
+\begin{lemma}[Quartet laws]\label{lem:laws}
+The kernel is invariant under interchanging the leaves within either pair and under interchanging the pairs. It takes values in $[0,1]$, and
+\[
+ \Q_T(a,b\mid c,d)+\Q_T(a,c\mid b,d)+\Q_T(a,d\mid b,c)=1.
+\]
+If $a\ne c,d$, then $\Q_T(a,a\mid c,d)=1$.
+\end{lemma}
+\begin{proof}
+Induct on the two-child representation of the tree and sort the arguments by their root children. The tables above either reduce the identity to a child, give a permutation of $(1,0,0)$, or reduce it to the corresponding three rooted-triple scores. On the one-leaf tree the sum is $3(1/3)=1$. The same cases prove the stated bounds and clone identity.
+\end{proof}
+
+\begin{theorem}[Positive quartet slices]\label{thm:psd}
+For every finite rooted binary tree $T$, every $a,b\in L(T)$ and every real weight function $w$ on its leaves,
+\begin{equation}\label{eq:psd}
+ \sum_{c,d}w(c)w(d)\Q_T(a,b\mid c,d)\geq0.
+\end{equation}
+In fact, putting $v_{a,b}(c)=\tri_T(a,b\mid c)$, the matrix
+\[
+ [\Q_T(a,b\mid c,d)-v_{a,b}(c)v_{a,b}(d)]_{c,d\in L(T)}
+\]
+is positive semidefinite.
+\end{theorem}
+\begin{proof}
+First, $R_a(c,d)=\tri_T(c,d\mid a)$ is positive semidefinite. On a one-leaf tree its entry is $1/3$. When $a$ is in the left child, $R_a$ is block diagonal, with the child's $R_a$ as one block and an all-ones matrix as the other; the reflected statement holds when $a$ is in the right child. Induction proves the claim.
+
+Now consider $S_{a,b}=\Q_{a,b}-v_{a,b}v_{a,b}^{\mathsf T}$. On the one-leaf tree its entry is $1/3-(1/3)^2=2/9$. If $a,b$ lie in the same root child, the first quartet table shows that $S_{a,b}$ is block diagonal, with the child's residual kernel and a zero block: the cross blocks cancel exactly. If $a,b$ lie in different children, then $v_{a,b}=0$, and the second table gives two rooted-triple blocks, both positive semidefinite by the first part. Induction proves positivity of $S_{a,b}$. Adding the rank-one matrix $v_{a,b}v_{a,b}^{\mathsf T}$ proves \eqref{eq:psd}.
+\end{proof}
+
+The proof covers arbitrarily large finite trees. It does not enumerate network shapes or bound their level.
+
+\section{Paired sampling and an exact energy identity}
+
+For real functions $f,g,h,k$ on $L(T)$, write
+\[
+ F_T(f,g,h,k)=\sum_{a,b,c,d}f(a)g(b)h(c)k(d)\Q_T(a,b\mid c,d).
+\]
+Let $\mu,\nu$ be probability weights on the leaves and put $\sigma=\nu-\mu$.
+
+\begin{theorem}[Paired-sampling inequality]\label{thm:paired}
+For every finite binary tree and every two probability weights,
+\begin{align}
+ F_T(\mu,\mu,\nu,\nu)-\frac13
+ &=F_T(\mu,\mu,\sigma,\sigma)\label{eq:energy}\\
+ &=\sum_{a,b}\mu(a)\mu(b)\sum_{c,d}\sigma(c)\sigma(d)
+       \Q_T(a,b\mid c,d)\geq0.\nonumber
+\end{align}
+Thus independent draws $A_1,A_2\sim\mu$ and $B_1,B_2\sim\nu$, interpreted with the clone convention, have expected matching-quartet score at least $1/3$.
+\end{theorem}
+\begin{proof}
+When three arguments are independently drawn from $\mu$ and the fourth from any probability weight, the three resolutions have equal expectations by permutation symmetry. Their sum is one by Lemma~\ref{lem:laws}, so each expectation is $1/3$. In particular,
+\[
+ F_T(\mu,\mu,\mu,\nu)=F_T(\mu,\mu,\nu,\mu)
+ =F_T(\mu,\mu,\mu,\mu)=\frac13.
+\]
+Expanding $\sigma=\nu-\mu$ gives \eqref{eq:energy}. The inner sum in its second line is nonnegative by Theorem~\ref{thm:psd}; its multiplier $\mu(a)\mu(b)$ is nonnegative.
+\end{proof}
+
+The same proof applies to a finite mixture of binary genealogies on a fixed labelled leaf set: quartet symmetries, normalization and slice positivity are preserved by nonnegative normalized averaging. A single four-leaf law invariant under interchanging the two samples within each population need not satisfy the conclusion. The extension property in the next section is the extra ingredient.
+
+\section{From finite samples to a population genealogy}
+
+For each integer $m\geq2$, sample lineages $A_1,\ldots,A_m$ from one source and $B_1,\ldots,B_m$ from another. Their genealogy is a random finite binary tree. We require only the following pair-marginal consistency: for all $i\ne j$ and $k\ne l$,
+\begin{equation}\label{eq:consistent}
+ \E\Q(A_i,A_j\mid B_k,B_l)=q,
+\end{equation}
+where $q$ is independent of $m,i,j,k,l$. Full sampling consistency together with separate exchangeability implies \eqref{eq:consistent}. No coupling of the genealogies for different $m$ is needed.
+
+\begin{theorem}[Finite correction and extension]\label{thm:extension}
+Every such population genealogy law satisfies $q\geq1/3$. More precisely, for each $m\geq2$,
+\begin{equation}\label{eq:finite}
+ \frac13\leq \left(\frac2m-\frac1{m^2}\right)
+             +\left(1-\frac1m\right)^2q.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Conditional on a realized genealogy, give weight $1/m$ to each $A_i$ for $\mu$ and to each $B_i$ for $\nu$. Theorem~\ref{thm:paired} gives expected score at least $1/3$. Average over the random genealogy.
+
+In the four independent index draws, a repeat within at least one pair occurs with probability
+\[
+ r_m=1-(1-1/m)^2=2/m-1/m^2.
+\]
+The two colour classes are disjoint, so the clone identity gives matching score $1$ on every such repeat. Otherwise \eqref{eq:consistent} gives score $q$. Thus the averaged score is exactly $r_m+(1-r_m)q$, proving \eqref{eq:finite}. Let $m$ tend to infinity to obtain $q\geq1/3$.
+
+For clarity, the Lean proof does not need measure-theoretic limits. If $\varepsilon=1/3-q>0$, choose an integer $m>\max(2,2/\varepsilon)$. As $q\geq0$ and $(1-1/m)^2\leq1$, the right-hand side of \eqref{eq:finite} is at most $q+2/m<1/3$, a contradiction.
+\end{proof}
+
+The extension hypothesis is necessary. With only two leaves of each colour, the deterministic tree $A_1B_1\mid A_2B_2$, symmetrized under colour-preserving permutations, has matching probability zero. It cannot be extended to sampling-consistent binary genealogies with arbitrarily many leaves of each colour.
+
+\section{Application to the network multispecies coalescent}
+
+Start two lineages at $u$ and two at $v$. More generally start $m$ at each. For each fixed $m$, the network coalescent produces a finite binary genealogy, with only finitely many possible labelled topologies. Removing extra samples commutes with the genealogy law:
+
+\begin{itemize}
+\item On a population edge, Kingman's coalescent restricted to a subset of samples is Kingman's coalescent on that subset.
+\item At a tree vertex, ancestral lineages are pooled deterministically.
+\item At a hybrid vertex, condition on the locus-specific parental-probability vector. Parental draws for retained lineages are independent with that vector, regardless of extra lineages. Averaging over the vector preserves the restriction identity. This includes independent inheritance, the Dirichlet-correlated model, and common inheritance.
+\end{itemize}
+
+Composing these operations over the finite directed acyclic network yields separate exchangeability and the consistency condition \eqref{eq:consistent}. Hence Theorem~\ref{thm:extension} gives $q\geq1/3$ for the four lineages at the two boundary populations, without restrictions on their ancestral network.
+
+In the original four-taxon network, a coalescence within either pair before the lineages enter $G$ forces the displayed quartet. Conditional on no such coalescence, the lineages enter $u,v$ as two pairs and the bound just proved applies. In particular, if $s\in[0,1]$ is the probability of no pre-boundary pair coalescence, then
+\begin{equation}\label{eq:stem}
+ \Prob(a_1a_2\mid b_1b_2)=(1-s)+s q
+ \geq1-\frac23s\geq\frac13.
+\end{equation}
+For ordinary pair stems of coalescent lengths $t_u,t_v$, $s=\exp(-t_u-t_v)$. This proves Conjecture~6 and gives the sharper stem-dependent lower bound. The two-blob replacement formula in \cite[Theorem~4]{Ane2024} then has nonnegative effective length. The conclusion includes every value of the inheritance-correlation parameter in $[0,1]$ and every finite network level.
+
+\paragraph{Exact formalization boundary.}
+The Lean development defines finite binary genealogies concretely and proves their quartet identities and slice positivity. It also proves the energy identity, mixture closure, the exact finite-sample correction, the extension theorem, and the algebraic bound \eqref{eq:stem}. The extension theorem takes consistency of the genealogy family as an explicit hypothesis. The standard correspondence between the network-coalescent process and this family is the preceding composition argument; the development does not implement a separate directed-network stochastic simulator or the full continuous-time Kingman process. This is the same mathematical sampling-consistency property used in the model, not an assumption that the desired quartet is already non-anomalous. The graph-theoretic two-blob replacement and the further topological consequence for Conjecture~7 are the cited results of An\'e et al., not new graph formalizations in this package.
+
+\section{Lean verification and reproduction}
+
+The code is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}. Its central objects are the two-child type \texttt{BinaryTree}, the recursive rooted-triple and quartet functions, \texttt{QuartetLaws}, \texttt{KernelPSD}, and \texttt{PairConsistent}. The proof follows the same strengthened residual-kernel induction and finite averaging argument as the paper. The correspondence is:
+
+\begin{center}
+\begin{tabular}{p{.31\textwidth}p{.58\textwidth}}
+\toprule
+Result & Lean declaration\\\midrule
+Lemma~\ref{lem:laws} & \texttt{BinaryTree.quartet\_laws}, \texttt{quartet\_clone}, \texttt{quartet\_bounds}\\
+Theorem~\ref{thm:psd} & \texttt{BinaryTree.quartet\_psd} and its residual-kernel lemma\\
+Identity~\eqref{eq:energy} & \texttt{quartet\_energy\_identity}\\
+Theorem~\ref{thm:paired} & \texttt{paired\_sampling\_bound}\\
+Finite correction~\eqref{eq:finite} & \texttt{finite\_sampling\_identity}, \texttt{projective\_finite\_bound}\\
+Theorem~\ref{thm:extension} & \texttt{extendible\_pair\_bound}\\
+Bound~\eqref{eq:stem} & \texttt{stem\_coalescence\_bound}\\\bottomrule
+\end{tabular}
+\end{center}
+
+The accompanying README records the actual build, axiom audit, comparator checks and supplementary exact computations. The Palomar challenge states the verified finite-tree and genealogy-family results explicitly. It does not replace their definitions with an assumed non-anomaly statement.
+
+\paragraph{Authorship and review.}
+The-Anh Vu-Le directed this investigation. OpenAI Codex developed the argument, Lean code and manuscript using parallel agents. No human line-by-line review is claimed. A successful Lean check certifies the formal statements; the model correspondence and novelty assessment remain matters for mathematical review.
+
+\begin{thebibliography}{9}
+\bibitem{Kingman1982} J. F. C. Kingman. On the genealogy of large populations. \emph{Journal of Applied Probability} 19(A) (1982), 27--43. \href{https://doi.org/10.2307/3213548}{doi:10.2307/3213548}.
+\bibitem{Allman2011} E. S. Allman, J. H. Degnan and J. A. Rhodes. Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent. \emph{Journal of Mathematical Biology} 62 (2011), 833--862. \href{https://doi.org/10.1007/s00285-010-0355-7}{doi:10.1007/s00285-010-0355-7}.
+\bibitem{Allman2023} E. S. Allman, H. Ba\~nos, J. D. Mitchell and J. A. Rhodes. The tree of blobs of a species network: identifiability under the coalescent. \emph{Journal of Mathematical Biology} 86 (2023), article 10. \href{https://doi.org/10.1007/s00285-022-01838-9}{doi:10.1007/s00285-022-01838-9}.
+\bibitem{Fogg2023} J. Fogg, E. S. Allman and C. An\'e. PhyloCoalSimulations: A simulator for network multispecies coalescent models, including a new extension for the inheritance of gene flow. \emph{Systematic Biology} 72 (2023), 1171--1179. \href{https://doi.org/10.1093/sysbio/syad030}{doi:10.1093/sysbio/syad030}.
+\bibitem{Ane2024} C. An\'e, J. Fogg, E. S. Allman, H. Ba\~nos and J. A. Rhodes. Anomalous networks under the multispecies coalescent: theory and prevalence. \emph{Journal of Mathematical Biology} 88 (2024), article 29. \href{https://doi.org/10.1007/s00285-024-02050-7}{doi:10.1007/s00285-024-02050-7}.
+\end{thebibliography}
+\end{document}
