@@ -1,0 +1,98 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=.88in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor,microtype,enumitem,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue!55!black,linkcolor=black,citecolor=black}
+\title{How much time do extremal path lengths save in level-two network reconstruction?}
+\author{Formal Phylogenetics Catalogue Project}
+\date{November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Huber and coauthors asked how much faster reconstruction of unrooted level-two networks becomes when each pendant reduction updates only the shortest and longest intertaxon lengths. We held the topology search fixed and varied the mutable distance matrix in 756 paired timed reconstructions on 21 labelled graphs. On a reduced chain of eight theta blobs, maintaining expanded length occurrences cost 69.3 times as much in the update phase and 3.73 times as much overall as maintaining extrema. Keeping integer frequencies for distinct lengths reduced the overall ratio to 1.05. On one 48-leaf theta blob, overall times for the three representations were within two percent in paired medians. In a supplementary experiment, nine two-attachment diamonds on two taxa cost 46.24 times as much overall with expanded occurrences. A Lean proof establishes the bridge update on literal simple paths and gives exactly $4^t$ occurrences and $t+1$ occupied lengths for $t$ serial diamonds. These measurements distinguish the cost of carrying multiplicities from the cost of writing one entry per path.
+\end{abstract}
+
+\section{Introduction and earlier work}
+An unrooted binary phylogenetic network has labelled degree-one vertices and degree-three internal vertices. We consider connected simple graphs with unit edges. A blob is a nontrivial biconnected component. In a level-two network every blob can be made acyclic by removing at most two edges. The route between two leaves may cross several blobs. Each block offers only a few local routes, yet the number of whole simple paths grows multiplicatively. A multiset of path lengths can consequently be much larger than a pair of extrema even when the graph itself is small.
+
+Van Iersel, Moulton and Murakami proved that the multisets of interleaf distances determine a binary level-two network \cite{multi}. Their reduction proof removes recognizable terminal structures and changes the remaining distances. Mol implemented a recursive multiset reconstruction and studied its timing on randomly generated networks \cite{mol}. Her Table of practical running times in Section~6 reports 35,650 runs at eight leaf counts from 10 to 24. She distinguishes setup, deconstruction and reassembly. At 24 leaves, mean deconstruction time was about 2.68 seconds and the 95th percentile about 1.13 seconds; she attributes the long upper tail to networks with many blobs. Her thesis supplies algorithmic pseudocode and generator information. The public TU Delft repository record we located contains the thesis PDF. We did not obtain her executable or source. The generator, selector, hardware and software differ from the present experiment, so we use her results as historical measurements and compute ratios only within our experiment.
+
+Huber et al. proved that shortest and longest distances together determine a level-two network with no blob incident to just two cut edges \cite{sl}. Section~6 explicitly asks for the practical speed-up when these summaries replace multisets in pendant updates. Comparing independently developed solvers would also compare their candidate searches and validation rules. We instead give each treatment an indexed extremal cache, select the same pieces and change the data that must survive each contraction. This isolates the incremental price of keeping the full multiset in either of two common representations. The reduced graph search in Q296 implements a cubic-time reconstruction from extrema. Q295 gives a histogram and occurrence representation of the path data. Q298 extends extremal reconstruction to serial two-attachment diamonds by determining their numbers from shortest distances \cite{companions}. Trees, single blobs and reduced chains in our experiments satisfy Huber et al.'s hypotheses. The unreduced diamond and mixed cohorts address the broader class using the common Q298 preprocessing.
+
+\section{Quantities preserved by a reduction}
+Write $P_{xy}(z)=\sum_{p:x\rightsquigarrow y}z^{|p|}$ where $p$ is a vertex-simple path and $|p|$ counts edges. The list has $P_{xy}(1)$ entries; the frequency histogram has $|\operatorname{supp}P_{xy}|$ entries. The least and greatest nonzero exponents are the shortest and longest distances. Cutting a bridge splits each crossing path uniquely into a path on either side and the bridge edge. Thus $P_{xy}=zP_{xu}P_{vy}$ for bridge $uv$. More generally, at a fixed pendant socket the known arm $A$ and the residual $R$ satisfy $P=AR$; assign the crossing edge to either factor according to the two chosen endpoints. Positive coefficients give
+\[
+ \min R=\min P-\min A,\qquad \max R=\max P-\max A .
+\]
+Division by a nonzero $A$ uniquely specifies $R$ in $\mathbb N[z]$. To compute it, remove the lowest remaining term of $P$ using the lowest term of $A$, subtract its multiple of $A$, and continue to the maximum possible quotient degree. Exact division and a zero terminal remainder verify the calculation. When $A$ is a monomial of coefficient one, a length shift suffices. This shortcut is available to both full representations.
+
+\paragraph{An exact calibration on simple graphs.}
+A two-attachment level-two blob is a diamond, $K_4$ with one edge deleted; its attachment points are the two vertices of degree two inside the blob. Two local paths between them have length two and two have length three. Connecting $t$ diamonds in series between two labelled endpoints gives
+\[
+ P_t(z)=z\,[2z^3(1+z)]^t,\qquad
+ [z^{3t+1+j}]P_t=2^t\binom{t}{j}\quad(0\le j\le t).
+\]
+Hence the expanded cell has $4^t$ occurrences, the histogram has $t+1$ occupied lengths and the extremal records have two fields. This counts logical entries. A histogram frequency uses multiple bits as $t$ grows, and CPython can share references to small integer objects across expanded entries. The counts are neither byte footprints nor processor instruction counts.
+
+\paragraph{Machine-checked scope.}
+In \texttt{OperationVolume.lean}, \texttt{support\_iff} identifies the nonzero coefficients with the lengths of literal simple paths in every finite simple graph. \texttt{occurrence\_count} identifies evaluation at one with the number of paths. \texttt{quotient\_extrema} proves both subtraction identities for every pair of nonzero polynomials in $\mathbb N[z]$; \texttt{bridge\_update} specializes them to the actual graph bridge construction, assuming both factors have paths. \texttt{serial\_coeff}, \texttt{serial\_occurrences} and \texttt{serial\_bins} give the displayed coefficient, evaluation and support cardinality for every $t\ge0$ on the literal diamond-chain graph. The product formula for paths at a bridge and the explicit graph family come from Q292 and Q295. The software, its timings and its whole-network validation were checked experimentally.
+
+\section{Experimental design}
+Each input is a fixed labelled graph. The tree family recursively splits the label list at its midpoint on each side of a central edge. In the single-theta family, two poles are joined by three paths with side loads differing by at most one. Every internal port receives one pendant leaf. A reduced chain joins three-port $K_{2,3}$ blobs by bridges, placing a leaf at each unused port. A chain of $b$ such blobs has $b+2$ leaves. An unreduced chain joins two leaves by $t$ diamonds. The mixed family replaces the middle edge of the four-taxon binary tree by $t$ diamonds. The same deterministic seeded permutation assigns the taxon labels at each size.
+
+The panel specified 25 graphs. Trees and single thetas have 8, 16, 32 or 48 leaves. Reduced chains have 2, 4, 6, 8, 9 or 10 blobs. Diamond chains have 1, 3, 5, 7, 9 or 10 blobs. Mixed trees have 1, 3, 5, 7 or 9 diamonds. We counted occurrences from local route choices before constructing an expanded observation. A common cap of 1,000,000 occurrences in the upper triangle and 262,144 per cell excluded the reduced chains of sizes 9 and 10, the diamond chain of size 10 and the mixed graph of size 9. The remaining 21 graphs underwent all three treatments.
+
+\paragraph{Input preparation.}
+We timed construction of the labelled graph and computation of its block-incidence tree and local simple-path factors separately, once per graph. Every mode then built its native input from these same factors on every trial. The extrema encoder sums the local minima and maxima. The histogram encoder convolves local length counts, storing a sorted tuple of occupied lengths and counts. The occurrence encoder takes the Cartesian product of local path choices and sorts the resulting lengths. Both full encoders also populate an indexed extremal cache. The reconstruction receives only its native distance observation and cached extrema; the generating graph and its factors are used solely for preparation and checking.
+
+\paragraph{Reconstruction and timing boundaries.}
+All modes use the same shortest-distance procedure to identify two-attachment runs, the same split finder on the reduced distances, the same candidate generator and checks of all within-piece and crossing extrema, the same first sorted representative and the same graph assembly. Positive diamond runs are eliminated with one grouped divisor per affected pair. For an ordinary pendant gadget the retained row uses one exact arm quotient for every outside tip. All treatments enumerate the chosen local arm identically. The two full modes update their exact cells as well as the shared extrema. The occurrence mode groups equal terms during nonmonomial division and materializes the quotient as repeated lengths. The histogram mode carries each occupied length and its integer multiplicity. Old within-piece and crossing rows are discarded. Immutable unmodified cell contents can be shared in the initial working copy.
+
+Total reconstruction includes allocation, data-only normalization, candidate search, state updates, validation of the final edge and explicit assembly of the full output graph. The component labelled \emph{updates} includes the common residual matrix initialization and changes, row disposal, and quotient work. Normalization's discovery of the run counts from shortest distances belongs to the shared selection phase. The full modes also check that their terminal multiset has one path of length one. We did an independent leaf-label-preserving graph isomorphism check after every trial, outside the timer.
+
+\paragraph{Replication and hardware.}
+The benchmark used one process pinned to logical CPU 2 of an Intel Core i9-12900HK (SMT sibling 3), with the performance governor and turbo enabled. Linux was 7.2.15-76070215-generic x86-64, RAM was 62.5 GiB, CPython was 3.13.5 and NetworkX was 3.6.1. The host was shared and its sibling logical CPU was not reserved. We fixed the hash seed to zero and disabled cyclic garbage collection during each timed encoding and reconstruction. After one warm-up per graph and mode, we ran two independently shuffled blocks of the six mode orders, yielding twelve paired repetitions. We recorded monotonic wall and process CPU times. Graphs ran in the stated family and size order. Ratios divide times inside each matched repetition; reported quartiles use linear interpolation at the 25th and 75th percentiles. They measure repeatability on fixed inputs. Raw timings include all repetitions. The primary graph-generation and factorization measurements have only one observation per graph.
+
+\section{Results}
+\begin{table}[ht]
+\centering\small
+\caption{Largest admitted graph in each family. Parentheses give leaves for tree and theta, and blob count for the other families. E, H and O denote extrema, histogram and expanded occurrences. Total columns are median paired wall-time ratios, with interquartile ranges; update columns are median paired phase ratios. A ratio above one favors extrema.}
+\begin{tabular}{lrrrrr}\toprule
+& E total (ms)& H/E total [IQR]& O/E total [IQR]& H/E update& O/E update\\\midrule
+\input{data/results.tex}
+\end{tabular}
+\end{table}
+
+For the eight-blob reduced chain, 356,760 occurrences represented just 237 distinct length--pair combinations. The run performed 36 quotient cell updates. Their operands contained 203,844 occurrences versus 184 occupied bins, and the outputs contained 50,961 occurrences versus 148 bins. Maintaining expanded cells increased median total reconstruction time by a factor of 3.73, although the update phase alone differed by a factor of 69.30. The histogram gave a factor of 2.33 for updates and 1.05 overall.
+
+At 48 leaves the one-blob theta required a single quotient with three input occurrences. The extrema treatment spent a median of 2,096.5 ms on normalization, search and local arm work, out of a median total of 2,097.6 ms. Substantial common row disposal remains in this case, even though there is only one residual quotient. On the 48-leaf binary tree every path length has multiplicity one. Its 1,081 quotient updates move only one entry each; the two full modes still pay for tuple creation and housekeeping. The gap between update and total ratios is visible in both cases.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.9\linewidth]{data/ratios.pdf}
+\caption{Median paired reconstruction-time ratios on the three serial families, with interquartile bars across twelve repeats. The logarithmic axis refers to total reconstruction time. Points at the upper caps are omitted for all three representations.}
+\end{figure}
+
+On two taxa with nine diamonds, one grouped update reads 262,144 equal-or-repeated lengths in the expanded cell, ten occupied histogram bins, or the two extrema. All modes must still locate and expand the nine diamonds. The expanded-to-extremal update ratio was about 1,075, measured against an extremal update taking only a few microseconds. Its more stable interpretation comes from the whole reconstruction ratio of 46.24 and the corresponding operation counts. In the four-taxon mixed graph with seven diamonds this ratio was 6.59 overall.
+
+\begin{table}[ht]
+\centering\small
+\caption{Preparation for the same five graphs. The common block factorization was timed once (ms). The final three columns are separate median native encoding times (ms) after factorization. The first two numbers sum logical entries over unordered pairs.}
+\begin{tabular}{lrrrrrr}\toprule
+ & Occurrences & Bins & Factors & E encode & H encode & O encode\\\midrule
+\input{data/setup.tex}
+\end{tabular}
+\end{table}
+For the eight-blob reduced chain, expanded input generation alone took 28.27 ms after factorization, whereas encoding the scalar matrix took 0.05 ms. On the largest single theta the shared local factor computation took 360.12 ms. Neither setup cost appears in the reconstruction ratios. An application starting with a previously materialized full multiset would have a different input-conversion cost; the reconstruction measurements here begin with prepared observations.
+
+\section{Interpretation and reproducibility}
+The answer to the practical question depends on how path multiplicity is represented and on which part of reconstruction consumes time. Serial reticulation produces the clearest saving against explicitly repeated lengths. A histogram can absorb much of that saving before any information is discarded. Where one large blob dominates candidate search, changing the residual state had almost no effect on overall time in this panel. The five deterministic graph families provide controlled examples and include two supplementary unreduced families. They do not estimate the distribution of gains on biological networks or on Mol's random generator. Other divisors, lazy frequency updates, a different candidate search, or a direct scalar-only implementation that omits the shared local arm enumeration can change the measured ratios.
+
+The release includes the pretiming protocol, host metadata, all raw timings and skipped cases, analysis and figure scripts, Lean sources and manuscript tables generated directly from the data. The independent checker compares local factor products to direct whole-graph simple-path enumeration on 27 small graph instances (271 taxon pairs), checks all three reconstructions against the labelled input and tests 676 exact quotient pairs in both full representations. Reproduction commands and the mapping from data columns to timings are given in the README.
+
+\begin{thebibliography}{9}
+\bibitem{multi} L. van Iersel, V. Moulton and Y. Murakami. Reconstructibility of unrooted level-$k$ phylogenetic networks from distances. \emph{Advances in Applied Mathematics} 120 (2020), 102075. \href{https://doi.org/10.1016/j.aam.2020.102075}{doi:10.1016/j.aam.2020.102075}.
+\bibitem{mol} R. Mol. \emph{Reconstruction of phylogenetic networks: An algorithm for reconstructing level-2 binary networks based on their distances}. Bachelor's thesis, TU Delft (2020). \href{https://resolver.tudelft.nl/uuid:7b0f3919-0e78-4264-9e8f-028cf3fcde31}{TU Delft archival record}.
+\bibitem{sl} K. T. Huber, L. van Iersel, R. Janssen, M. Jones, V. Moulton and Y. Murakami. Level-2 networks from shortest and longest distances. \emph{Discrete Applied Mathematics} 306 (2022), 138--165. \href{https://doi.org/10.1016/j.dam.2021.09.026}{doi:10.1016/j.dam.2021.09.026}.
+\bibitem{companions} Formal Phylogenetics Catalogue Project. Companion manuscripts Q295 (path multiplicities), Q296 (extremal reconstruction on reduced networks), and Q298 (two-attachment blob counts from shortest distances). This repository (2026).
+\end{thebibliography}
+\end{document}
