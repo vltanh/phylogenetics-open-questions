@@ -4,9 +4,12 @@ public import LikelihoodFaces.Main
 
 @[expose] public section
 
+universe uV uE uX uS
+
 namespace LikelihoodFaces
 
-variable {V E X : Type*} [Fintype E] [DecidableEq E] [Fintype X]
+variable {V : Type uV} {E : Type uE} {X : Type uX}
+  [Fintype E] [DecidableEq E] [Fintype X]
 
 /-- Closed coordinate face: fixed-one edges D, fixed-zero edges outside A. -/
 def InFace (D A : Finset E) (q : E → ℝ) : Prop :=

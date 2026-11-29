@@ -7,12 +7,15 @@ public import Mathlib.Data.Nat.Find
 
 @[expose] public section
 
+universe uV uE uX uS
+
 namespace LikelihoodFaces
 
-variable {V E X S : Type*} [Fintype E] [DecidableEq E] [Fintype X]
+variable {V : Type uV} {E : Type uE} {X : Type uX} {S : Type uS}
+  [Fintype E] [DecidableEq E] [Fintype X]
 
 /-- A finite graph with distinguished observed vertices. Parallel edges are allowed. -/
-structure ObservedGraph (V E X : Type*) where
+structure ObservedGraph (V : Type uV) (E : Type uE) (X : Type uX) where
   left : E → V
   right : E → V
   leaf : X ↪ V

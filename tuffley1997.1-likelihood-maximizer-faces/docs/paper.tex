@@ -20,7 +20,7 @@ Tuffley and Steel asked for a complete classification of the edge parameters max
 \end{abstract}
 
 \section{Problem, motivation, and previous work}
-For a phylogenetic tree $T$, a character $\chi$ assigns one of $r\ge2$ states to each observed leaf. The symmetric $N_r$ model assigns to each edge $e$ the probability $p_e\in[0,1/r]$ of changing to any specified different state. Its diagonal transition probability is $1-(r-1)p_e$. The likelihood of a single character is a function of all edge parameters. Finding one maximizing point does not identify the full maximizing set: different edge parameters can give exactly the same maximal likelihood.
+For a phylogenetic tree $T$, a character $\chi$ assigns one of $r\ge2$ states to each observed leaf. The symmetric $N_r$ model assigns to each edge $e$ the probability $p_e\in[0,1/r]$ of changing to any specified different state. Its diagonal transition probability is $1-(r-1)p_e$. We use a per-target-state parameter: Tuffley and Steel's original total-change parameter is $p^{\rm TS}_e=(r-1)p_e\in[0,(r-1)/r]$. The likelihood of a single character is a function of all edge parameters. Finding one maximizing point does not identify the full maximizing set: different edge parameters can give exactly the same maximal likelihood.
 
 Tuffley and Steel~\cite{TS97} proved that the maximum equals
 \begin{equation}\label{eq:TS}
@@ -28,11 +28,11 @@ Tuffley and Steel~\cite{TS97} proved that the maximum equals
 \end{equation}
 where $\ell_T(\chi)$ is the parsimony score. Their Theorem~3 classifies maximizers for two states on phylogenetic trees without degree-two vertices. At the end of Section~5 they exhibit a three-state star with a continuum of maximizers. Their Section~7 explicitly requests a complete classification for general $r$, allowing these continua. This is catalogue question \texttt{tuffley1997.1}.
 
-The purpose of this paper is to classify all maximizing edge parameters. The result is uniform in the number of taxa, the topology, and the alphabet size. It requires only two component computations once the minimum compatible component count is known. On a tree, that minimum is the classical parsimony score plus one. Thus the result supplies a practical exact certificate for a proposed optimizer and a finite description of all free edge parameters.
+The purpose of this paper is to classify all maximizing edge parameters. The result is uniform in the number of taxa, the topology, and the alphabet size. It requires only two component computations once the minimum compatible component count is known. On a tree with at least one observed vertex, that minimum is the classical parsimony score plus one. With no observations the minimum is zero and every parameter vector has likelihood one. Thus the result supplies a practical exact certificate for a proposed optimizer and a finite description of all free edge parameters.
 
 The random-cluster representation is established background. Casanellas and Steel~\cite{CS17}, Section~2.3 and Proposition~2, prove that an equal-input Markov model on a tree is equivalent to independently cutting edges and assigning one independent state to each resulting component. For uniform state probabilities this is precisely the symmetric $N_r$ model, with cut probability
 \begin{equation}\label{eq:normalization}
- q_e=rp_e,\qquad P_e=(1-q_e)I+q_eJ/r.
+ q_e=rp_e=\frac{r}{r-1}p^{\rm TS}_e,\qquad P_e=(1-q_e)I+q_eJ/r.
 \end{equation}
 Their work concerns mixtures and linear invariants; the present argument uses the same representation to characterize maximizers. The general observation that a multilinear objective reaches its maximum at a cube corner is not new and does not by itself classify all noncorner maximizers. The additional reduction here is from every corner of the supporting face to just its two extreme deletion sets, using compatibility and component monotonicity.
 
@@ -116,7 +116,7 @@ Every supported cut is therefore optimal, and Lemma~\ref{lem:support} proves suf
 \end{proof}
 
 \paragraph{Classical tree interpretation (cited background).}
-On a phylogenetic tree, Proposition~2 of Casanellas and Steel~\cite{CS17} identifies \eqref{eq:L} with the standard symmetric substitution likelihood after \eqref{eq:normalization}. Combining the known maximum \eqref{eq:TS} with Theorem~\ref{thm:main} yields $m=\ell_T(\chi)+1$. Consequently \eqref{eq:criterion} answers the all-state classification requested by Tuffley and Steel: delete the edges with $p_e=1/r$ and test compatibility; delete the edges with $p_e>0$ and count exactly $\ell_T(\chi)+1$ observed components. The two cited background identifications are not separately re-proved in Lean.
+On a phylogenetic tree with a nonempty observed leaf set, Proposition~2 of Casanellas and Steel~\cite{CS17} identifies \eqref{eq:L} with the standard symmetric substitution likelihood after \eqref{eq:normalization}. Combining the known maximum \eqref{eq:TS} with Theorem~\ref{thm:main} yields $m=\ell_T(\chi)+1$. Consequently \eqref{eq:criterion} answers the all-state classification requested by Tuffley and Steel: delete the edges with $p_e=1/r$ and test compatibility; delete the edges with $p_e>0$ and count exactly $\ell_T(\chi)+1$ observed components. The two cited background identifications are not separately re-proved in Lean.
 
 \section{All continua and exact loss certificates}
 For $D\subseteq A\subseteq E$, let
@@ -154,7 +154,7 @@ The equality is \eqref{eq:deficit}; the inequalities retain one term of a finite
 A failed endpoint test therefore has a concrete explanation. If $D(q)$ is incompatible, its positive weight is assigned value zero. If $D(q)$ is compatible but $b(A(q))>m$, the positive-weight cut $A(q)$ has a strictly smaller value than the optimum. The certificate uses exactly the event responsible for a definite loss of likelihood.
 
 \section{Algorithm and example}
-For a tree, a proposed vector can be certified without evaluating a likelihood polynomial. Normalize $q_e=rp_e$. Compute the unit-cost parsimony score, form $D(q)$ and $A(q)$, and traverse the two retained forests. Accept precisely when the first is compatible and the second contains $\ell_T(\chi)+1$ observed components. For a fixed alphabet, the supplied Sankoff recurrence and the two component traversals are linear in the tree size. With a variable alphabet, the recurrence uses $O(|V|r)$ arithmetic operations by computing the minimum child-state cost once per child. This runtime observation concerns the Python implementation and the classical parsimony recurrence, not a formal Lean cost semantics.
+For a tree with at least one observation, a proposed vector can be certified without evaluating a likelihood polynomial. Normalize $q_e=rp_e$. Compute the unit-cost parsimony score, form $D(q)$ and $A(q)$, and traverse the two retained forests. Accept precisely when the first is compatible and the second contains $\ell_T(\chi)+1$ observed components. If the observation set is empty, use $m=0$: every vector is accepted and the maximum likelihood is one. For a fixed alphabet, the supplied Sankoff recurrence and the two component traversals are linear in the tree size. With a variable alphabet, the recurrence uses $O(|V|r)$ arithmetic operations by computing the minimum child-state cost once per child. This runtime observation concerns the Python implementation and the classical parsimony recurrence, not a formal Lean cost semantics.
 
 The implementation accepts exact rational cut probabilities. Exact endpoint tests are essential: a small positive probability and zero can have different optimality status. Approximate numerical optimizers should retain exact boundary information or use a stated tolerance only as a diagnostic, not as an exact certificate.
 

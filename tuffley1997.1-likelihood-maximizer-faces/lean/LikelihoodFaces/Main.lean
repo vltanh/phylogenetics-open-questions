@@ -7,11 +7,14 @@ public import Mathlib.Tactic.Ring
 
 @[expose] public section
 
+universe uV uE uX uS
+
 open scoped BigOperators
 
 namespace LikelihoodFaces
 
-variable {V E X : Type*} [Fintype E] [DecidableEq E] [Fintype X]
+variable {V : Type uV} {E : Type uE} {X : Type uX}
+  [Fintype E] [DecidableEq E] [Fintype X]
 
 /-- Conditional probability of the observed character after fixing the cut set. -/
 noncomputable def vertexValue {r : ℕ} (G : ObservedGraph V E X) (χ : X → Fin r)

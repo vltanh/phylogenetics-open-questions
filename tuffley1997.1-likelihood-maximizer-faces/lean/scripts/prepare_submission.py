@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """Generate a standalone Challenge and exactly matching Solution wrappers."""
 from pathlib import Path
+import argparse
 import json
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--check", action="store_true", help="Check generated files without modifying them")
+args_cli = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 base = (root/'LikelihoodFaces/Basic.lean').read_text()
 weights = (root/'LikelihoodFaces/Weights.lean').read_text()
@@ -29,19 +34,21 @@ for text,name in [(main,'global_maximizer_iff'),(main,'optimum_attained'),
     end=text.index(':= by',start)
     headers.append((name,text[start:end].strip()))
 ns='LikelihoodFacesChallenge'
-variables='variable {V E X : Type*} [Fintype E] [DecidableEq E] [Fintype X]'
+variables='variable {V : Type uV} {E : Type uE} {X : Type uX}\n  [Fintype E] [DecidableEq E] [Fintype X]'
 challenge = f'''module
 
 {imports}
 
 @[expose] public section
 
+universe uV uE uX uS
+
 open scoped BigOperators
 
 -- BEGIN SHARED DEFINITIONS
 namespace LikelihoodFaces
 {variables}
-variable {{S : Type*}}
+variable {{S : Type uS}}
 
 {shared}
 
@@ -58,6 +65,8 @@ solution=f'''module
 public import LikelihoodFaces.Faces
 
 @[expose] public section
+
+universe uV uE uX uS
 
 open scoped BigOperators
 
@@ -80,17 +89,28 @@ for name,header in headers:
 challenge+=f'end {ns}\n'
 solution+=f'end {ns}\n'
 out=root/'palomar/LikelihoodFaces'
-out.mkdir(parents=True,exist_ok=True)
-(out/'Challenge.lean').write_text(challenge)
-(out/'Solution.lean').write_text(solution)
-(out/'comparator.json').write_text(json.dumps({
- 'challenge_module':'LikelihoodFaces.Challenge',
- 'solution_module':'LikelihoodFaces.Solution',
- 'theorem_names':[ns+'.'+name for name,_ in headers],
- 'definition_names':[],
- 'permitted_axioms':['propext','Quot.sound','Classical.choice'],
- 'enable_nanoda':True,
-},indent=2)+'\n')
-(root/'scripts/Audit.lean').write_text('import LikelihoodFaces.Solution\n\n'+
- '\n'.join('#print axioms '+ns+'.'+name for name,_ in headers)+'\n')
-print('Generated standalone Challenge, matching Solution, comparator and axiom audit.')
+outputs = {
+    out/'Challenge.lean': challenge,
+    out/'Solution.lean': solution,
+    out/'comparator.json': json.dumps({
+        'challenge_module':'LikelihoodFaces.Challenge',
+        'solution_module':'LikelihoodFaces.Solution',
+        'theorem_names':[ns+'.'+name for name,_ in headers],
+        'definition_names':[],
+        'permitted_axioms':['propext','Quot.sound','Classical.choice'],
+        'enable_nanoda':True,
+    }, indent=2)+'\n',
+    root/'scripts/Audit.lean': 'import LikelihoodFaces.Solution\n\n'+
+        '\n'.join('#print axioms '+ns+'.'+name for name,_ in headers)+'\n',
+}
+if args_cli.check:
+    stale = [str(path.relative_to(root)) for path, expected in outputs.items()
+             if not path.is_file() or path.read_text() != expected]
+    if stale:
+        raise SystemExit('Generated submission files differ: ' + ', '.join(stale))
+    print('Standalone Challenge, Solution, comparator, and audit match their source; no files changed.')
+else:
+    for path, content in outputs.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
+    print('Generated standalone Challenge, matching Solution, comparator and axiom audit.')

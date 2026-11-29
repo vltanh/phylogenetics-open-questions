@@ -1,5 +1,7 @@
 # SBiX can cycle under strict local improvement
 
+**Verification:** The full Lean build, axiom audit, sandboxed Palomar comparator (including Lean and NanoDa), specification synchronization, and independent exact checker passed in [CI](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270422059/job/141369881431). Comparator judgement: `accepted`. The manuscript remains a research draft without independent human review.
+
 **Question:** `tria2010.3` (Tria et al., 2010). Can a global function have the same signs of change as the positive-exponent SBiX local costs?
 
 **Result:** No in general. At the paper's principal exponent `k = 5`, an explicit strict metric on six taxa admits four strictly improving nearest-neighbor interchanges that return to the starting tree. Thus no real-valued potential, or potential into any preordered set, can strictly decrease on all improving moves. Every positive rational scaling gives another strict-metric counterexample. Six explicit binary sequences of length 26 realize twice the matrix as their Hamming counts. Adding invariant sites gives examples at every length at least 26, including 500 and 1000 sites, for normalized Hamming distances.

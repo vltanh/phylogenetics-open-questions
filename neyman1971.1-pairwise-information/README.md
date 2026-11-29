@@ -2,7 +2,7 @@
 
 Question [`neyman1971.1`](../questions.tsv), from Neyman (1971), asks what is lost when five site-pattern counts on three taxa are reduced to three pairwise difference counts.
 
-**Draft verification pending.** The source contains candidate proofs without library or Solution placeholders. Do not treat the package as verified until the full build, axiom audit, and statement comparison pass; see [the batch status](../GENE_TREE_ESTIMATION.md).
+**Verified research draft.** The complete Lean build, all 14 submission targets, standard-axiom audit, sandboxed Palomar statement comparison, Lean/NanoDa export verification, specification synchronization, and exact checker passed in [CI](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270422059/job/141369881402). The comparator returned `accepted`. See [the batch status](../GENE_TREE_ESTIMATION.md) for scope and review boundaries.
 
 ## Results
 
@@ -18,7 +18,7 @@ These statements compare the five equality classes with pairwise sums. They do n
 
 - [Paper source](docs/paper.tex) and [paper PDF](docs/paper.pdf).
 - [Definitions](lean/PairwiseInformation/Defs.lean), [fibres](lean/PairwiseInformation/Fibre.lean), [sufficiency](lean/PairwiseInformation/Main.lean), [conditional information](lean/PairwiseInformation/Information.lean).
-- [Palomar Challenge](lean/palomar/PairwiseInformation/Challenge.lean), [Solution](lean/palomar/PairwiseInformation/Solution.lean), and [comparator configuration](lean/palomar/PairwiseInformation/comparator.json).
+- [Palomar Challenge](lean/palomar/PairwiseInformation/Challenge.lean), [Solution](lean/palomar/PairwiseInformation/Solution.lean), [comparator configuration](lean/palomar/PairwiseInformation/comparator.json), and [submission metadata](lean/palomar/PairwiseInformation/formalization.yaml).
 - [Independent exact checker](checks/verify.py).
 
 ```sh
@@ -31,6 +31,8 @@ lake env lake comparator --config=palomar/PairwiseInformation/comparator.json
 cd ..
 python3 checks/verify.py
 ```
+
+The comparator uses its normal Linux sandbox and requires `bubblewrap` on `PATH`. Challenge theorem holes are intentional specifications; the library and Solution contain none.
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`. The exact checker passes 15,504 tables through length 15 and rational conditional-weight checks at lengths 3, 4, 9, and 30. Those checks do not replace the general proofs. The paper's verification table maps every numbered result to Lean declarations. Submission project path: `neyman1971.1-pairwise-information/lean`.
 

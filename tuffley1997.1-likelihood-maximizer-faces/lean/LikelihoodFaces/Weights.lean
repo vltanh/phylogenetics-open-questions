@@ -10,11 +10,13 @@ public import Mathlib.Tactic.Ring
 
 @[expose] public section
 
+universe uV uE uX uS
+
 open scoped BigOperators
 
 namespace LikelihoodFaces
 
-variable {E : Type*} [Fintype E] [DecidableEq E]
+variable {E : Type uE} [Fintype E] [DecidableEq E]
 
 /-- Edge cut probabilities are in the closed unit cube. -/
 def InCube (q : E → ℝ) : Prop := ∀ e, 0 ≤ q e ∧ q e ≤ 1

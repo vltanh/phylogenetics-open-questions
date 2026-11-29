@@ -6,7 +6,9 @@
 
 ## Main result
 
-Normalize the symmetric edge parameter by `q_e = r p_e`. Let:
+Use the per-target-state symmetric edge parameter `p_e` and normalize by
+`q_e = r p_e`. Tuffley–Steel's original total-change parameter is
+`p_TS,e = (r − 1) p_e`, so equivalently `q_e = r p_TS,e / (r − 1)`. Let:
 
 - `D = {e : q_e = 1}` be the edges deleted with certainty;
 - `A = {e : q_e > 0}` be the edges that can be deleted;
@@ -65,7 +67,7 @@ The Lean likelihood is defined by the standard independent-cut/uniform-component
 Two established background results are cited, not silently assumed as Lean axioms:
 
 1. Casanellas and Steel (2017), published Proposition 2, identifies the random-cluster and equal-input Markov character distributions on trees.
-2. Tuffley and Steel (1997), Theorem 1, gives the maximum `r^(-parsimony-1)`. Combined with the first background result and the new maximum theorem, this identifies `m = parsimony + 1` on trees.
+2. Tuffley and Steel (1997), Theorem 1, gives the maximum `r^(-parsimony-1)`. Combined with the first background result and the new maximum theorem, this identifies `m = parsimony + 1` on trees with nonempty observations. For an empty observation set, `m = 0` and every parameter vector has likelihood one.
 
 The entrywise normalization of the symmetric transition matrix is checked algebraically in Lean. A separate formal proof of the full Markov/random-cluster equivalence is not included. The Python parsimony implementation and its runtime are outside the formal proof boundary. No common-mechanism multisite, molecular-clock, bounded-parameter, nonuniform-frequency, or GTR extension is claimed.
 

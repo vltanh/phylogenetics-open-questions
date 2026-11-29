@@ -1,5 +1,7 @@
 # A binary-tree posterior with a uniquely unresolved Bayes estimator
 
+**Verification:** The full Lean build, axiom audit, sandboxed Palomar comparator (including Lean and NanoDa), specification synchronization, and independent exact checker passed in [CI](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270422059/job/141369881404). Comparator judgement: `accepted`. The manuscript remains a research draft without independent human review.
+
 **Catalogue question:** `huggins2011.1`, from Huggins et al. (2011),
 [*Bayes estimators for phylogenetic reconstruction*](https://doi.org/10.1093/sysbio/syr021).
 

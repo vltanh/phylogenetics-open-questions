@@ -4,11 +4,14 @@ public import LikelihoodFaces.Faces
 
 @[expose] public section
 
+universe uV uE uX uS
+
 open scoped BigOperators
 
 namespace LikelihoodFacesChallenge
 open LikelihoodFaces
-variable {V E X : Type*} [Fintype E] [DecidableEq E] [Fintype X]
+variable {V : Type uV} {E : Type uE} {X : Type uX}
+  [Fintype E] [DecidableEq E] [Fintype X]
 
 theorem global_maximizer_iff {r : ℕ} (hr : 2 ≤ r) (G : ObservedGraph V E X)
     (χ : X → Fin r) {q : E → ℝ} (hq : InCube q) :
