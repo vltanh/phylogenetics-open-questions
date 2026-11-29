@@ -9,6 +9,7 @@ TARGETS = {
     "Main": ["universal_witness", "true_minimizer_iff", "rival_minimizer_iff",
              "normalization_expands", "normalization_strictly_expands"],
     "Correction": ["corrected_cat_minimizer_iff", "corrected_bal_minimizer_iff"],
+    "Uniqueness": ["shape_weight_classification"],
 }
 
 
@@ -17,8 +18,11 @@ def render():
     correction = (ROOT / "NormalizedMDC/Correction.lean").read_text()
     extra = correction[correction.index("/-- The correction"):correction.index("/-- A strictly positive witness")]
     definitions += "\nnamespace NormalizedMDC\nopen Tree\n\n" + extra + "\nend NormalizedMDC\n"
+    uniqueness = (ROOT / "NormalizedMDC/Uniqueness.lean").read_text()
+    unique_defs = uniqueness[uniqueness.index("def twoSidedCatScore"):uniqueness.index("theorem collapsed_kernel")]
+    definitions += "\nnamespace NormalizedMDC\n\n" + unique_defs + "\nend NormalizedMDC\n"
     challenge = definitions + "\nnamespace NormalizedMDCChallenge\nopen NormalizedMDC\n\n"
-    solution = ("module\n\npublic import NormalizedMDC.Main\npublic import NormalizedMDC.Correction\n\n@[expose] public section\n\n"
+    solution = ("module\n\npublic import NormalizedMDC.Main\npublic import NormalizedMDC.Correction\npublic import NormalizedMDC.Uniqueness\n\n@[expose] public section\n\n"
                 "namespace NormalizedMDCChallenge\nopen NormalizedMDC\n\n")
     for module, names in TARGETS.items():
         source = (ROOT / f"NormalizedMDC/{module}.lean").read_text()

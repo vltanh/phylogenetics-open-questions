@@ -25,7 +25,8 @@ caterpillar species trees. We derive the full phase boundary for arbitrary posit
 weights. We then give a constructive correction: multiply the diameter-normalized gene loss by
 4 for a caterpillar candidate species tree and by 5 for a balanced candidate.
 The corrected expected loss has the true rooted quartet as its unique minimizer for both species
-tree shapes and all positive internal branch lengths. The results are accompanied by executable
+tree shapes and all positive internal branch lengths. Its ratios are uniquely forced among
+positive multiplicative gene-shape and candidate-shape weights. The results are accompanied by executable
 tree-cost definitions, exact coalescent-event enumeration, and Lean proofs. The scope is four
 sampled species with one lineage each; no claim of consistency for a direct global MDC objective
 on more taxa is made.
@@ -201,6 +202,20 @@ Thus \eqref{eq:corrected} differs from the proposed criterion only by its candid
 factor and an irrelevant common scale. Both factors depend on topology alone, so the method
 does not estimate branch lengths.
 
+\begin{lemma}[Two-sided normalization]\label{lem:normalization}
+Let $\overline d(S)=15^{-1}\sum_G\dc(G,S)$, with the sum over all labeled rooted
+quartet gene topologies. Then $\overline d(S)=2$ for a caterpillar candidate and
+$\overline d(S)=8/5$ for a balanced candidate. Consequently,
+\[
+ L(G,S)=48\frac{\dc(G,S)}{m(G)\overline d(S)}.
+\]
+\end{lemma}
+\begin{proof}
+The sums of the recursively computed costs are respectively 30 and 24 for the two candidate
+shapes. Combine these totals with the gene diameters 3 and 2 and the four shape pairs
+in \eqref{eq:corrected}. The finite sums and the identity are checked in Lean.
+\end{proof}
+
 \begin{theorem}[Population consistency of the corrected quartet loss]\label{thm:corrected}
 Under either finite MSC law \eqref{eq:kernel} or \eqref{eq:balancedkernel}, with $0<X,Y<1$,
 the true species-tree topology uniquely minimizes $\E L(G,S)$ over all fifteen candidates.
@@ -231,10 +246,57 @@ identities; the formal proof checks every candidate. Taxon names can be permuted
 the construction and do not enter the loss, so the two shapes cover all labeled rooted quartets.
 \end{proof}
 
-For independent loci, the strong law converts the strict finite set of population gaps into
-eventual recovery by empirical minimization. This conclusion concerns correct input gene
-topologies under the MSC. It does not address errors from finite sequence estimation,
-hybridization, missing species, or a direct larger-taxon extension of the loss.
+\begin{theorem}[Unique multiplicative shape calibration]\label{thm:unique}
+Assign positive gene-shape factors $a$ to caterpillars and $b$ to balanced trees, and
+candidate-shape factors $c$ to caterpillars and 1 to balanced trees. The true tree is
+a population minimizer under both quartet species shapes, for every pair of positive
+internal branch lengths, if and only if
+\[
+ c=\frac45,\qquad 2b=3a.
+\]
+Thus, up to an irrelevant positive common factor, \eqref{eq:corrected} is the only
+universally consistent member of this multiplicatively separable shape-weight class.
+\end{theorem}
+\begin{proof}
+The expected scores are polynomials in $X,Y$ and hence continuous on $[0,1]^2$.
+At $X=Y=1$ both species shapes have the same star-population gene law. Optimality
+approached from each shape forces their two candidate scores to agree there. Their
+difference is
+\[
+ (5a+2b)(5c-4)/18.
+\]
+As $5a+2b>0$, this forces $c=4/5$.
+Next set $X=1/2$ and let $Y$ increase to 1. The two species laws both become the
+same population history with the $AB$ branch retained and an unresolved $AB,C,D$
+trichotomy. The cross-shape score difference with $c=4/5$ is $(2b-3a)/15$.
+Optimality from both sides again forces equality, so $2b=3a$.
+Conversely these ratios make the loss $a/10$ times \eqref{eq:corrected};
+Theorem~\ref{thm:corrected} gives strict true-tree optimality.
+\end{proof}
+
+\begin{theorem}[Empirical consistency and inconsistency]\label{thm:stat}
+Let gene topologies have the appropriate categorical MSC law above and be identically
+distributed and pairwise independent across loci. Almost surely, empirical minimization
+of the corrected loss has the true quartet as its unique minimizer for all sufficiently
+large sample sizes. At $X=Y=9/10$, for every fixed $a,b>0$, gene-shape weighting alone
+almost surely gives the balanced rival a strictly smaller empirical score than the
+true caterpillar for all sufficiently large sample sizes.
+\end{theorem}
+\begin{proof}
+For each of the fifteen candidates, the loss is a bounded function of a finite-valued
+gene topology and is therefore integrable. The strong law for pairwise independent,
+identically distributed variables gives convergence of its empirical mean to its
+categorical expectation. Intersect the fifteen probability-one events. Each strict
+population gap from Theorem~\ref{thm:corrected} then eventually remains positive;
+there are only finitely many such gaps. For the negative statement it suffices to use
+the two scores separated in Corollary~\ref{cor:failure}. The Lean implementation
+constructs the categorical probabilities from the merging-event law and verifies the
+expectation identities before applying Mathlib's strong law.
+\end{proof}
+
+These conclusions concern correct input gene topologies under the MSC. They do not address
+errors from finite sequence estimation, hybridization, missing species, or a direct
+larger-taxon extension of the loss.
 
 \section{Implementation and verification}
 The implementation represents a rooted topology by its binary tree, computes maximal contained
@@ -256,6 +318,9 @@ Corollary~\ref{cor:failure}, population gap & \texttt{universal\_witness}\\
 Corollary~\ref{cor:expands} & \texttt{normalized\_difference}, \texttt{normalization\_expands}, \texttt{normalization\_strictly\_expands}\\
 Lemma~\ref{lem:perturb} & \texttt{robust\_exclusion}\\
 Theorem~\ref{thm:corrected} & \texttt{corrected\_cat\_minimizer\_iff}, \texttt{corrected\_bal\_minimizer\_iff}\\
+Lemma~\ref{lem:normalization} & \texttt{candidate\_mean\_formula}, \texttt{two\_sided\_normalization}\\
+Theorem~\ref{thm:unique} & \texttt{shape\_weight\_classification}\\
+Theorem~\ref{thm:stat} & \texttt{corrected\_caterpillar\_iid}, \texttt{corrected\_balanced\_iid}, \texttt{weighted\_eventually\_prefers\_rival}\\
 \bottomrule
 \end{tabular}
 \end{center}

@@ -7,6 +7,9 @@ namespace CladeIdeal
 open MvPolynomial
 noncomputable section
 
+set_option maxRecDepth 10000
+set_option maxHeartbeats 4000000
+
 /-- The affine equations cutting out the clade-coordinate subspace. -/
 def linearResiduals (i : Fin 25) : P25 :=
   X i - coordinateMap (linearMap (X i))

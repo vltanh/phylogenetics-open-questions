@@ -4,6 +4,7 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Polynomial.Basic
 
 /-! Exact five-taxon caterpillar clade coordinates. Taxa are A,B,C,D,E;
 the species tree is ((((A,B):t₁,C):t₂,D):t₃,E). -/
@@ -12,6 +13,9 @@ the species tree is ((((A,B):t₁,C):t₂,D):t₃,E). -/
 namespace CladeIdeal
 open MvPolynomial
 noncomputable section
+set_option maxRecDepth 10000
+set_option maxHeartbeats 4000000
+
 abbrev P3 := MvPolynomial (Fin 3) ℚ
 abbrev P12 := MvPolynomial (Fin 12) ℚ
 abbrev P25 := MvPolynomial (Fin 25) ℚ
@@ -107,11 +111,11 @@ def coordinateMap : P12 →ₐ[ℚ] P25 := aeval affineCoordinates
 theorem cladeParam_factor : cladeParam = normalParam.comp linearMap := by
   ext i
   fin_cases i <;> simp [cladeParam, normalParam, linearMap, probabilities,
-    monomials, linearClades] <;> ring
+    monomials, linearClades] <;> polynomial
 
 theorem coordinate_section : linearMap.comp coordinateMap = AlgHom.id ℚ P12 := by
   ext i
-  fin_cases i <;> simp [linearMap, coordinateMap, linearClades, affineCoordinates] <;> ring
+  fin_cases i <;> simp [linearMap, coordinateMap, linearClades, affineCoordinates] <;> polynomial
 
 end
 end CladeIdeal

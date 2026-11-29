@@ -21,6 +21,14 @@ positive internal branches, and correctly observed rooted gene topologies.
    candidate species trees factors `4/5`. Multiply both factors by the extra-lineage
    reconciliation cost. The true species topology uniquely minimizes expected loss
    for both quartet shapes and every pair of positive internal branch lengths.
+4. **The correction is unique within the multiplicative shape-weight class.**
+   True-tree optimality for both species shapes at all positive branch lengths forces
+   precisely those ratios. Equivalently, the corrected loss is proportional to
+   `dc(G,S) / (geneDiameter(G) × uniformMeanCost(S))`.
+5. **The statistical conclusion uses the explicit finite MSC law.** For pairwise
+   independent, identically distributed gene topologies, corrected empirical minimization
+   eventually recovers the true quartet almost surely. Gene-only weighting eventually
+   favors the wrong balanced rival at the universal counterexample.
 
 These statements do not claim consistency of a direct corrected MDC objective on five
 or more taxa, or robustness to gene-tree estimation error or reticulation.
@@ -55,6 +63,13 @@ where `7XY³ + 3XY + 42Y − 36 > 0`. The second region strictly contains the fi
   loss and the exact positive gaps for both species-tree shapes.
 - [`lean/NormalizedMDC/Kernel.lean`](lean/NormalizedMDC/Kernel.lean): mass and
   nonnegativity of the finite branch-event probabilities.
+- [`lean/NormalizedMDC/Uniqueness.lean`](lean/NormalizedMDC/Uniqueness.lean): complete
+  characterization of the multiplicatively separable shape weights.
+- [`lean/NormalizedMDC/FiniteLaw.lean`](lean/NormalizedMDC/FiniteLaw.lean) and
+  [`lean/NormalizedMDC/Statistical.lean`](lean/NormalizedMDC/Statistical.lean): explicit
+  categorical laws, expectation identities, and the almost-sure empirical conclusions.
+- [`lean/NormalizedMDC/Interpretation.lean`](lean/NormalizedMDC/Interpretation.lean): the
+  exact expression as gene-diameter and candidate-mean normalization.
 - [`checks/verify.py`](checks/verify.py): independent exact rational enumeration of trees,
   coalescent pair choices, costs, witnesses, and the executable integer quartet estimator
   `infer_counts`.

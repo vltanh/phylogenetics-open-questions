@@ -1,9 +1,12 @@
 module
 public import NormalizedMDC.FiniteLaw
+public import NormalizedMDC.Main
 public import Mathlib.Probability.StrongLaw
 public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 
 @[expose] public section
+
+noncomputable section
 /-! The strong-law step from strict population loss separation to empirical recovery. -/
 namespace NormalizedMDC
 
@@ -14,6 +17,23 @@ open scoped Topology
 def empiricalCorrected {Ω : Type*} (G : ℕ → Ω → Fin 15)
     (n : ℕ) (ω : Ω) (s : Fin 15) : ℝ :=
   (∑ i ∈ Finset.range n, correctedLoss (quartet (G i ω)) s) / n
+
+/-- A scalar strong law for any loss on the finite gene-topology alphabet. -/
+theorem finite_loss_strong_law
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (G : ℕ → Ω → Fin 15) (hG : Measurable (G 0))
+    (hindep : Pairwise (fun i j => IndepFun (G i) (G j) μ))
+    (hident : ∀ i, IdentDistrib (G i) (G 0) μ μ) (L : Fin 15 → ℝ) :
+    ∀ᵐ ω ∂μ, Tendsto (fun n => (∑ i ∈ Finset.range n, L (G i ω)) / n)
+      atTop (𝓝 (∫ ω, L (G 0 ω) ∂μ)) := by
+  have hm : Measurable L := measurable_of_finite _
+  have hi : Integrable (fun ω => L (G 0 ω)) μ := by
+    apply Integrable.of_bound (hm.comp hG).aestronglyMeasurable
+      (∑ g : Fin 15, ‖L g‖)
+    exact ae_of_all _ (fun ω =>
+      Finset.single_le_sum (fun g _ => norm_nonneg (L g)) (Finset.mem_univ (G 0 ω)))
+  exact strong_law_ae_real (fun i ω => L (G i ω)) hi
+    (fun i j hij => (hindep hij).comp hm hm) (fun i => (hident i).comp hm)
 
 /-- For finite candidate sets, pairwise-independent identically distributed gene draws
 suffice for eventual exact recovery whenever the population minimizer is strict. -/
@@ -31,17 +51,10 @@ theorem empirical_corrected_eventually_unique
   have hc : ∀ s, ∀ᵐ ω ∂μ,
       Tendsto (fun n => empiricalCorrected G n ω s) atTop (𝓝 (E s)) := by
     intro s
-    let L : Fin 15 → ℝ := fun g => correctedLoss (quartet g) s
-    have hm : Measurable L := measurable_of_finite _
-    have hi : Integrable (fun ω => L (G 0 ω)) μ := by
-      apply Integrable.of_bound (hm.comp hG).aestronglyMeasurable
-        (∑ g : Fin 15, ‖L g‖)
-      exact ae_of_all _ (fun ω =>
-        Finset.single_le_sum (fun g _ => norm_nonneg (L g)) (Finset.mem_univ (G 0 ω)))
-    have h := strong_law_ae_real (fun i ω => L (G i ω)) hi
-      (fun i j hij => (hindep hij).comp hm hm)
-      (fun i => (hident i).comp hm)
-    simpa only [empiricalCorrected, L, hmean s] using h
+    have h := finite_loss_strong_law μ G hG hindep hident
+      (fun g => correctedLoss (quartet g) s)
+    rw [hmean s] at h
+    exact h
   have hall : ∀ᵐ ω ∂μ, ∀ s,
       Tendsto (fun n => empiricalCorrected G n ω s) atTop (𝓝 (E s)) := by
     rw [ae_all_iff]
@@ -95,26 +108,32 @@ theorem corrected_balanced_strong_consistency
   empirical_corrected_eventually_unique μ G hG hindep hident _ hmean rivalTree
     (fun s hs => corrected_bal_strict X Y hX0 hX1 hY0 hY1 s hs)
 
-/-- The expectation under an explicitly specified categorical gene-tree law. -/
-theorem integral_corrected_of_law
+/-- Integrating any real loss against an explicitly specified finite categorical law. -/
+theorem integral_finite_law
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (G : Ω → Fin 15) (hG : Measurable G) (p : Fin 15 → ℝ) (hp : ∀ g, 0 ≤ p g)
-    (hlaw : ∀ g, μ (G ⁻¹' {g}) = ENNReal.ofReal (p g)) (s : Fin 15) :
-    (∫ ω, correctedLoss (quartet (G ω)) s ∂μ) =
-      ∑ g, p g * correctedLoss (quartet g) s := by
-  let L : Fin 15 → ℝ := fun g => correctedLoss (quartet g) s
+    (hlaw : ∀ g, μ (G ⁻¹' {g}) = ENNReal.ofReal (p g)) (L : Fin 15 → ℝ) :
+    (∫ ω, L (G ω) ∂μ) = ∑ g, p g * L g := by
   have hm : Measurable L := measurable_of_finite _
   have hi : Integrable L (Measure.map G μ) := by
     apply Integrable.of_bound hm.aestronglyMeasurable (∑ g : Fin 15, ‖L g‖)
     exact ae_of_all _ (fun g =>
       Finset.single_le_sum (fun j _ => norm_nonneg (L j)) (Finset.mem_univ g))
-  change (∫ ω, L (G ω) ∂μ) = _
   rw [← integral_map hG.aemeasurable hm.aestronglyMeasurable, integral_fintype hi]
   apply Finset.sum_congr rfl
   intro g _
   rw [measureReal_def, Measure.map_apply hG (measurableSet_singleton g), hlaw g,
     ENNReal.toReal_ofReal (hp g)]
   rfl
+
+/-- The expectation under an explicitly specified categorical gene-tree law. -/
+theorem integral_corrected_of_law
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (G : Ω → Fin 15) (hG : Measurable G) (p : Fin 15 → ℝ) (hp : ∀ g, 0 ≤ p g)
+    (hlaw : ∀ g, μ (G ⁻¹' {g}) = ENNReal.ofReal (p g)) (s : Fin 15) :
+    (∫ ω, correctedLoss (quartet (G ω)) s ∂μ) =
+      ∑ g, p g * correctedLoss (quartet g) s :=
+  integral_finite_law μ G hG p hp hlaw (fun g => correctedLoss (quartet g) s)
 
 /-- Strong consistency with the explicit caterpillar categorical law. No expectation
 or convergence conclusion is assumed as a premise. -/
@@ -151,4 +170,38 @@ theorem corrected_balanced_iid
     (bal_probability_nonneg X Y hX0.le hX1.le hY0.le hY1.le) hlaw s).trans
     (bal_probability_corrected_mean X Y s)
 
+/-- Empirical average of the original gene-shape weighted MDC criterion. -/
+def empiricalWeighted {Ω : Type*} (G : ℕ → Ω → Fin 15) (a b : ℝ)
+    (n : ℕ) (ω : Ω) (s : Fin 15) : ℝ :=
+  (∑ i ∈ Finset.range n,
+    geneWeight a b (quartet (G i ω)) * (dc (quartet (G i ω)) (quartet s) : ℝ)) / n
+
+/-- Every positive weighting of the two gene shapes is strongly inconsistent at
+one common finite-branch caterpillar law: eventually the balanced rival scores better. -/
+theorem weighted_eventually_prefers_rival
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (G : ℕ → Ω → Fin 15) (hG : Measurable (G 0))
+    (hindep : Pairwise (fun i j => IndepFun (G i) (G j) μ))
+    (hident : ∀ i, IdentDistrib (G i) (G 0) μ μ)
+    (hlaw : ∀ g, μ (G 0 ⁻¹' {g}) = ENNReal.ofReal (catProbability (9/10) (9/10) g))
+    (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    ∀ᵐ ω ∂μ, ∀ᶠ n in atTop,
+      empiricalWeighted G a b n ω rivalTree < empiricalWeighted G a b n ω trueTree := by
+  have hconv : ∀ s, ∀ᵐ ω ∂μ,
+      Tendsto (fun n => empiricalWeighted G a b n ω s) atTop
+        (𝓝 (score (9/10) (9/10) a b s)) := by
+    intro s
+    let L : Fin 15 → ℝ := fun g =>
+      geneWeight a b (quartet g) * (dc (quartet g) (quartet s) : ℝ)
+    have hmean : (∫ ω, L (G 0 ω) ∂μ) = score (9/10) (9/10) a b s := by
+      exact (integral_finite_law μ (G 0) hG (catProbability (9/10) (9/10))
+        (cat_probability_nonneg _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+        hlaw L).trans (cat_probability_weighted_mean _ _ a b s)
+    have h := finite_loss_strong_law μ G hG hindep hident L
+    rw [hmean] at h
+    exact h
+  filter_upwards [hconv rivalTree, hconv trueTree] with ω hr ht
+  exact hr.eventually_lt ht (universal_witness a b ha hb)
+
 end NormalizedMDC
+

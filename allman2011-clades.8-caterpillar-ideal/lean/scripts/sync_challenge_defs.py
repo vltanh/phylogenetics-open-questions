@@ -11,7 +11,7 @@ def block(name,start,end):
     return s[s.index(start):s.index(end)].rstrip()+'\n\n'
 
 def definitions():
-    ans=block('Model.lean','abbrev P3','theorem cladeParam_factor')
+    ans=block('Model.lean','set_option maxRecDepth','theorem cladeParam_factor')
     ans+=block('Normal.lean','/-- Five quadratics','theorem graph_generator_vanishes')
     ans+=block('Main.lean','/-- The affine equations','theorem clade_coordinate_param')
     ans+=block('Admissible.lean','/-- Polynomial invariants','theorem admissible_invariant_iff')

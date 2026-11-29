@@ -8,6 +8,8 @@ public import Mathlib.Data.Fintype.Fin
 /-! An exact finite-event presentation of the four-taxon Kingman MSC. -/
 @[expose] public section
 
+noncomputable section
+
 namespace NormalizedMDC
 
 inductive Tree where
@@ -148,6 +150,18 @@ def correctedBalancedScore (X Y : ℝ) (s : Fin 15) : ℝ :=
 
 end NormalizedMDC
 
+namespace NormalizedMDC
+
+def twoSidedCatScore (X Y a b c : ℝ) (s : Fin 15) : ℝ :=
+  (if balanced (quartet s) then 1 else c) * score X Y a b s
+
+def twoSidedBalScore (X Y a b c : ℝ) (s : Fin 15) : ℝ :=
+  (if balanced (quartet s) then 1 else c) *
+    mscBalanced X Y (fun g => geneWeight a b g * (dc g (quartet s) : ℝ))
+
+
+end NormalizedMDC
+
 namespace NormalizedMDCChallenge
 open NormalizedMDC
 
@@ -182,6 +196,14 @@ theorem corrected_cat_minimizer_iff (X Y : ℝ) (hX0 : 0 < X) (hX1 : X < 1)
 theorem corrected_bal_minimizer_iff (X Y : ℝ) (hX0 : 0 < X) (hX1 : X < 1)
     (hY0 : 0 < Y) (hY1 : Y < 1) (s : Fin 15) :
     (∀ t, correctedBalancedScore X Y s ≤ correctedBalancedScore X Y t) ↔ s = rivalTree := by
+  sorry
+
+theorem shape_weight_classification (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    ((∀ X Y : ℝ, 0 < X → X < 1 → 0 < Y → Y < 1 →
+       ∀ s, twoSidedCatScore X Y a b c trueTree ≤ twoSidedCatScore X Y a b c s) ∧
+     (∀ X Y : ℝ, 0 < X → X < 1 → 0 < Y → Y < 1 →
+       ∀ s, twoSidedBalScore X Y a b c rivalTree ≤ twoSidedBalScore X Y a b c s)) ↔
+      c = 4/5 ∧ 2*b = 3*a := by
   sorry
 
 end NormalizedMDCChallenge

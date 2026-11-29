@@ -3,6 +3,9 @@ module
 public import NormalizedMDC.Main
 public import NormalizedMDC.Kernel
 public import NormalizedMDC.Correction
+public import NormalizedMDC.Uniqueness
+public import NormalizedMDC.Statistical
+public import NormalizedMDC.Interpretation
 
 #print axioms NormalizedMDC.diameter_formula
 #print axioms NormalizedMDC.branch_weights_nonneg
@@ -15,3 +18,8 @@ public import NormalizedMDC.Correction
 #print axioms NormalizedMDC.robust_exclusion
 #print axioms NormalizedMDC.corrected_cat_minimizer_iff
 #print axioms NormalizedMDC.corrected_bal_minimizer_iff
+#print axioms NormalizedMDC.two_sided_normalization
+#print axioms NormalizedMDC.shape_weight_classification
+#print axioms NormalizedMDC.corrected_caterpillar_iid
+#print axioms NormalizedMDC.corrected_balanced_iid
+#print axioms NormalizedMDC.weighted_eventually_prefers_rival

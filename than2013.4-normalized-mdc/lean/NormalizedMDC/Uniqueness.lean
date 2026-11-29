@@ -5,6 +5,8 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Tactic.FunProp
 
 @[expose] public section
+
+noncomputable section
 namespace NormalizedMDC
 open Tree
 open scoped Topology

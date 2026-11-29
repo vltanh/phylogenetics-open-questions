@@ -20,7 +20,8 @@ theorem branch_weights_nonneg (X Y : ℝ) (hX : 0 ≤ X) (hX1 : X ≤ 1)
       0 ≤ X*(Y-Y^3)/2 ∧ 0 ≤ X*(2-3*Y+Y^3)/6 := by
   have hx : 0 ≤ 1-X := by linarith
   have hy : 0 ≤ 1-Y := by linarith
-  have hy2 : Y^2 ≤ 1 := by nlinarith
+  have hy2 : Y^2 ≤ 1 := by
+    nlinarith [mul_nonneg (show 0 ≤ 1-Y by linarith) (show 0 ≤ 1+Y by linarith)]
   have hmid : 0 ≤ Y-Y^3 := by nlinarith [mul_nonneg hY (show 0 ≤ 1-Y^2 by linarith)]
   have hlast : 0 ≤ 2-3*Y+Y^3 := by
     have hh : 0 ≤ (1-Y)^2*(Y+2) := mul_nonneg (sq_nonneg _) (by linarith)

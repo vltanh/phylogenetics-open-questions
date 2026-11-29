@@ -8,6 +8,8 @@ public import Mathlib.Data.Fintype.Fin
 /-! An exact finite-event presentation of the four-taxon Kingman MSC. -/
 @[expose] public section
 
+noncomputable section
+
 namespace NormalizedMDC
 
 inductive Tree where

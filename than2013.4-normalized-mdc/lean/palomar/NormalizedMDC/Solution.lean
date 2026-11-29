@@ -2,6 +2,7 @@ module
 
 public import NormalizedMDC.Main
 public import NormalizedMDC.Correction
+public import NormalizedMDC.Uniqueness
 
 @[expose] public section
 
@@ -40,5 +41,13 @@ theorem corrected_bal_minimizer_iff (X Y : ℝ) (hX0 : 0 < X) (hX1 : X < 1)
     (hY0 : 0 < Y) (hY1 : Y < 1) (s : Fin 15) :
     (∀ t, correctedBalancedScore X Y s ≤ correctedBalancedScore X Y t) ↔ s = rivalTree := by
   apply NormalizedMDC.corrected_bal_minimizer_iff <;> assumption
+
+theorem shape_weight_classification (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    ((∀ X Y : ℝ, 0 < X → X < 1 → 0 < Y → Y < 1 →
+       ∀ s, twoSidedCatScore X Y a b c trueTree ≤ twoSidedCatScore X Y a b c s) ∧
+     (∀ X Y : ℝ, 0 < X → X < 1 → 0 < Y → Y < 1 →
+       ∀ s, twoSidedBalScore X Y a b c rivalTree ≤ twoSidedBalScore X Y a b c s)) ↔
+      c = 4/5 ∧ 2*b = 3*a := by
+  apply NormalizedMDC.shape_weight_classification <;> assumption
 
 end NormalizedMDCChallenge

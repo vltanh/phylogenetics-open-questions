@@ -1,7 +1,10 @@
 module
 public import NormalizedMDC.Correction
+public import Mathlib.Algebra.BigOperators.Fin
 
 @[expose] public section
+
+noncomputable section
 /-! Categorical presentations of the finite Kingman kernels. -/
 namespace NormalizedMDC
 open Tree
@@ -43,6 +46,31 @@ def balProbability (X Y : ℝ) : Fin 15 → ℝ := ![
   X*(1-Y)/3+X*Y/18,
   X*Y/18,
   X*Y/18]
+
+/-- A rooted topology event is equality of its proper nontrivial clade sets;
+left/right child order does not enter this event. -/
+def topologyEvent (t : Tree) (g : Fin 15) : ℝ :=
+  if (properClades t).toFinset = (properClades (quartet g)).toFinset then 1 else 0
+
+/-- The canonical representatives distinguish all fifteen topology events. -/
+theorem canonical_topology_event (g h : Fin 15) :
+    topologyEvent (quartet g) h = if g = h then 1 else 0 := by
+  fin_cases g <;> fin_cases h <;>
+    norm_num [topologyEvent, quartet, properClades, clades, leaves]
+
+/-- Direct derivation of every caterpillar topology probability from the merging law. -/
+theorem cat_probability_event (X Y : ℝ) (g : Fin 15) :
+    msc X Y (fun t => topologyEvent t g) = catProbability X Y g := by
+  fin_cases g <;>
+    norm_num [catProbability, topologyEvent, msc, finish3, finish4,
+      quartet, properClades, clades, leaves] <;> ring
+
+/-- Direct derivation of every balanced topology probability from the merging law. -/
+theorem bal_probability_event (X Y : ℝ) (g : Fin 15) :
+    mscBalanced X Y (fun t => topologyEvent t g) = balProbability X Y g := by
+  fin_cases g <;>
+    norm_num [balProbability, topologyEvent, mscBalanced, finish3, finish4,
+      quartet, properClades, clades, leaves] <;> ring
 
 theorem cat_probability_sum (X Y : ℝ) : (∑ g, catProbability X Y g) = 1 := by
   norm_num [catProbability, Fin.sum_univ_succ]
@@ -93,5 +121,14 @@ theorem bal_probability_corrected_mean (X Y : ℝ) (s : Fin 15) :
     norm_num [balProbability, Fin.sum_univ_succ, correctedBalancedScore, correctedLoss,
       mscBalanced, finish3, finish4, geneWeight, balanced, quartet, dc, properClades,
       clades, cover, leaves] <;> ring
+
+/-- The same categorical law computes every original gene-shape weighted score. -/
+theorem cat_probability_weighted_mean (X Y a b : ℝ) (s : Fin 15) :
+    (∑ g, catProbability X Y g *
+      (geneWeight a b (quartet g) * (dc (quartet g) (quartet s) : ℝ))) =
+      score X Y a b s := by
+  fin_cases s <;>
+    norm_num [catProbability, Fin.sum_univ_succ, score, msc, finish3, finish4,
+      geneWeight, balanced, quartet, dc, properClades, clades, cover, leaves] <;> ring
 
 end NormalizedMDC

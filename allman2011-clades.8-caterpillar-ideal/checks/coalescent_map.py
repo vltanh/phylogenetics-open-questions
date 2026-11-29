@@ -1,8 +1,15 @@
+#!/usr/bin/env python3
+"""Exact rooted-history derivation of the five-taxon clade map.
+
+Run this file to print the caterpillar table. Pass --shape pseudo to inspect
+the other shape in the original question; its full ideal is not settled here.
+The independent partition/event calculation is in verify.py.
+"""
+import argparse
 import sympy as s
 from functools import lru_cache
 from collections import defaultdict,Counter
 from itertools import combinations
-import pickle
 x,y,z=s.symbols('x y z')
 
 def canon(a,b): return tuple(sorted((a,b),key=str))
@@ -55,7 +62,11 @@ def make(st):
  return ans
 
 if __name__=='__main__':
+ parser=argparse.ArgumentParser(description=__doc__)
+ parser.add_argument('--shape',choices=('cat','pseudo','both'),default='cat')
+ args=parser.parse_args()
  for name,st in [('cat',((((0,1,x),2,y),3,z),4,0)),('pseudo',(((0,1,x),(3,4,y),z),2,0))]:
+  if args.shape not in (name,'both'):continue
   p=make(st)
   mon=sorted(set(m for v in p.values() for m in s.Poly(v,x,y,z).monoms()))
   mat=s.Matrix([[s.Poly(v,x,y,z).coeff_monomial(m) for m in mon] for v in p.values()])
@@ -63,4 +74,3 @@ if __name__=='__main__':
   print(mon,flush=True)
   print('null dim',len(mat.T.nullspace()),flush=True)
   for m,v in p.items():print(''.join('ABCDE'[i] for i in range(5) if m>>i&1),':',v,flush=True)
-  pickle.dump((p,mon,mat),open('/workspace/scratch/cfd5204e70ca/ils-tmp/'+name+'.pkl','wb'))

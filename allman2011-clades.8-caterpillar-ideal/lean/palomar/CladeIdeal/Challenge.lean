@@ -12,6 +12,9 @@ namespace CladeIdeal
 open MvPolynomial
 noncomputable section
 -- BEGIN EXACT DEFINITIONS
+set_option maxRecDepth 10000
+set_option maxHeartbeats 4000000
+
 abbrev P3 := MvPolynomial (Fin 3) ℚ
 abbrev P12 := MvPolynomial (Fin 12) ℚ
 abbrev P25 := MvPolynomial (Fin 25) ℚ

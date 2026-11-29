@@ -15,7 +15,7 @@ set_option maxRecDepth 4096
 set_option maxHeartbeats 0
 
 theorem msc_mass (X Y : ℝ) : msc X Y (fun _ => 1) = 1 := by
-  unfold msc finish3 finish4
+  norm_num [msc, finish3, finish4]
   ring
 
 theorem diameter_formula (g : Fin 15) :
@@ -61,8 +61,9 @@ theorem only_two_minimizers (X Y a b : ℝ) (hX : 0 < X) (hX1 : X < 1)
     (hY : 0 < Y) (hY1 : Y < 1) (ha : 0 < a) (hb : 0 < b)
     (s : Fin 15) (hs : IsMinimizer X Y a b s) : s = trueTree ∨ s = rivalTree := by
   by_contra h
-  push_neg at h
-  have hp := preferredGap_pos X Y a b hX hX1 hY hY1 ha hb s h.1 h.2
+  have hs' : s ≠ trueTree := fun hh => h (Or.inl hh)
+  have hr' : s ≠ rivalTree := fun hh => h (Or.inr hh)
+  have hp := preferredGap_pos X Y a b hX hX1 hY hY1 ha hb s hs' hr'
   have he := preferred_gap X Y a b s
   have hh := hs (preferred s)
   linarith
@@ -116,7 +117,8 @@ theorem rival_minimizer_iff (X Y a b : ℝ) (hX : 0 < X) (hX1 : X < 1)
 
 theorem weighting_coefficient_pos (X Y : ℝ) (hX : 0 < X) (hX1 : X ≤ 1)
     (hY : 0 < Y) (hY1 : Y ≤ 1) : 0 < -X*Y^3 - 3*X*Y + 6*Y := by
-  have hy2 : Y^2 ≤ 1 := by nlinarith
+  have hy2 : Y^2 ≤ 1 := by
+    nlinarith [mul_nonneg (show 0 ≤ 1-Y by linarith) (show 0 ≤ 1+Y by linarith)]
   have hxy2 : X*Y^2 ≤ 1 := by nlinarith [mul_nonneg (show 0 ≤ 1-X by linarith) (sq_nonneg Y)]
   have hp : 0 < Y*(6-X*(Y^2+3)) := mul_pos hY (by nlinarith)
   nlinarith

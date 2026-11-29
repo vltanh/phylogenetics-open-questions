@@ -7,6 +7,9 @@ namespace CladeIdeal
 open MvPolynomial
 noncomputable section
 
+set_option maxRecDepth 10000
+set_option maxHeartbeats 4000000
+
 /-- Five quadratics and four cubics, in triangular order. Coordinate order:
  z,y,yz,yz³,x,xy,xyz,xyz³,xy³,xy³z,xy³z³,xy³z⁶. -/
 def graphGenerators : Fin 9 → P12 := ![

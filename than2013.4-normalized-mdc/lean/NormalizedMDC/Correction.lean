@@ -7,6 +7,8 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 
 @[expose] public section
+
+noncomputable section
 /-! A two-sided shape correction for the four-taxon MDC loss. -/
 namespace NormalizedMDC
 open Tree
@@ -76,7 +78,7 @@ theorem corrected_cat_strict (X Y : ℝ) (hX0 : 0 < X) (hX1 : X < 1)
   have hYm : 0 < 1-Y := sub_pos.mpr hY1
   have hgap : 0 < correctedCatGap X Y s := by
     fin_cases s <;> norm_num [correctedCatGap, trueTree] at hs ⊢ <;>
-      first | positivity | nlinarith | (apply mul_pos <;> positivity)
+      first | positivity | linarith | nlinarith | (apply mul_pos <;> positivity)
   linarith
 
 /-- Explicit gap table on the balanced species tree. -/
@@ -118,7 +120,7 @@ theorem corrected_bal_strict (X Y : ℝ) (hX0 : 0 < X) (hX1 : X < 1)
   have hYm : 0 < 1-Y := sub_pos.mpr hY1
   have hgap : 0 < correctedBalGap X Y s := by
     fin_cases s <;> norm_num [correctedBalGap, rivalTree] at hs ⊢ <;>
-      first | positivity | nlinarith
+      first | positivity | linarith | nlinarith
   linarith
 
 /-- The repaired loss uniquely recovers the caterpillar topology at the population level. -/
@@ -162,6 +164,6 @@ theorem candidate_mean_formula (s : Fin 15) :
     candidateMean s = if balanced (quartet s) then 8/5 else 2 := by
   unfold candidateMean
   rw [candidate_mean_numerator]
-  split <;> norm_num
+  cases h : balanced (quartet s) <;> norm_num [h]
 
 end NormalizedMDC
