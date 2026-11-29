@@ -1,0 +1,289 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,hyperref,microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathcal F}
+\newcommand{\1}{\mathbf 1}
+\title{Exact count contrasts for a finite insertion--deletion channel}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give an exact correction based only on overlapping one- and two-mer counts
+for a Bernoulli insertion--deletion channel with symmetric substitutions.
+The ancestral sequence is observed and has independent uniform letters; each
+ancestral site is retained with probability $p$, substituted with correlation
+$\rho$, and preceded by one independent uniform inserted letter with probability
+$u$. A centered scalar contrast of the observed $k$-mer counts cancels every
+nonhomologous contribution after averaging over ancestral letters. In particular,
+three normalized observable moments are $a=p\rho$, $b=(p\rho)^2(1-u)$, and
+$r=p+u$. We characterize the full image of this moment map and invert it exactly
+for $p\rho>0$, including $u=1$. The proof is a finite sum argument and is accompanied
+by a reviewed, uncompiled Lean draft with an independent Palomar challenge.
+These are moment-identifiability and exact-expectation results for an observed
+ancestor--descendant channel. They do not establish consistency from a single
+increasing-length sequence or a complete estimator between two unobserved-ancestor
+leaves of a phylogenetic tree.
+\end{abstract}
+
+\section{Question and relation to previous work}
+
+Allman, Rhodes, and Sullivant~\cite{ARS} derived corrections to Euclidean distances
+between $k$-mer count vectors for substitution-only evolution. Their discussion
+asks for rigorous corrections using an explicit indel model. This is catalogue
+question \texttt{allman2017-statistically.1}. Our statistic is a centered scalar
+contrast of the count vector, rather than their squared Euclidean distance.
+
+Hera, Medvedev, Koslicki, and Blanca~\cite{Hera25,Hera26} provide mutation-rate
+estimators for a different channel with geometric insertions. Their theoretical
+observables include numbers of ancestral spans with prescribed mutation histories;
+their implementation estimates those quantities from sequence data. Their
+2026 inversion also uses a nonuniform ancestral base composition. We use directly
+observable count contrasts and average over a uniform random ancestor. We restrict
+the primary inverse theorem to at most one inserted letter per ancestral site.
+The two results therefore have different models and observation regimes.
+
+Daskalakis and Roch~\cite{DR} already use centered block correlations for
+alignment-free reconstruction under an indel model. Thus the first-order
+centered correlation principle is established. The proposed addition here is
+the exact overlapping two-mer cancellation and simultaneous parameter inverse
+for the stated finite channel.
+
+Centered products and their cancellation are classical Walsh orthogonality.
+We claim no novelty for this elementary identity. The proposed contribution is its
+explicit use to obtain an exact count-only indel correction, with its entire feasible
+moment region and an exact finite-channel proof. The targeted source search did not
+find this particular correction. An exhaustive novelty assessment and human peer
+review have not occurred.
+
+\section{Channel and observables}
+
+The alphabet in the proof is $\{-1,+1\}$. Let $X_1,\ldots,X_m$ be independent
+uniform signs. Independently draw multipliers $E_i$ with
+$\Pr(E_i=+1)=(1+\rho)/2$, survival indicators $D_i$ with
+$\Pr(D_i=1)=p$, insertion indicators $B_i$ with $\Pr(B_i=1)=u$, and uniform signs
+$Z_i$. Assume $0\leq p,u\leq1$ and $0\leq\rho\leq1$.
+At site $i$, emit $Z_i$ if $B_i=1$, followed by $X_iE_i$ if $D_i=1$.
+Concatenating these outputs gives the descendant $Y$. Thus insertions survive
+regardless of whether the adjacent original is deleted. All elementary draws are
+independent except that a retained descendant letter uses its own ancestral $X_i$.
+
+This binary model also describes a balanced two-class contrast of uniform DNA
+under the four-state symmetric substitution model. With $A,C$ assigned $+1$ and
+$G,T$ assigned $-1$, the induced multiplier has mean $\rho$ when the nucleotide
+transition is $\rho I+(1-\rho)\1\1^\mathsf T/4$. The formal project works directly
+with the binary signs; the four-state relabelling is explanatory background.
+
+For a finite sign sequence $S$ define
+\[
+ F_k(S)=\sum_{j=1}^{(|S|-k+1)_+}\prod_{t=0}^{k-1}S_{j+t}
+       =\sum_{w\in\{-1,+1\}^k}N_S(w)\prod_{t=1}^k w_t,
+\]
+where $N_S(w)$ counts every overlapping occurrence. Empty sums are zero.
+The second expression proves that no alignment, mutation history, position list,
+or homology label is used to compute the statistic. In particular,
+$F_1=N_+-N_-$ and $F_2=N_{++}+N_{--}-N_{+-}-N_{-+}$.
+Neither statistic is divided by the random length of $Y$.
+
+For $m\geq2$, use population moments
+\[
+ a=\frac{\E[F_1(X)F_1(Y)]}{m},\qquad
+ b=\frac{\E[F_2(X)F_2(Y)]}{m-1},\qquad
+ r=\frac{\E|Y|}{m}.
+\]
+The ancestor's length $m$ is known because the ancestor is observed. Expectations
+are over the ancestor as well as the channel. They are not conditional expectations
+for an arbitrary fixed input string.
+
+\section{A conditional theorem for arbitrary indel histories}
+
+Let $I$ index original positions and $J$ distinct inserted positions. Fix a
+deletion/insertion history independent of the ancestral letters, mutation
+multipliers, and inserted letters. Conditioning on this history therefore
+preserves their product law. Every target window can be represented by a pair
+$(T,U)$ of subsets of $I$ and $J$: the original positions and inserted positions it
+contains. Its sign product is
+\[
+ \chi_T(X)\chi_T(E)\chi_U(Z),\qquad
+ \chi_S(x)=\prod_{i\in S}x_i.
+\]
+This description permits arbitrary finite insertions. The original order is used
+only to determine which sets are consecutive target windows.
+
+\begin{lemma}[Exact orthogonality bridge]\label{lem:bridge}
+For any original window $S$ and target window $(T,U)$,
+\[
+ \E\big[\chi_S(X)\chi_T(X)\chi_T(E)\chi_U(Z)\mid\text{history}\big]
+ =\begin{cases}\rho^{|S|},&S=T\text{ and }U=\varnothing,\\0,&\text{otherwise}.
+ \end{cases}
+\]
+For arbitrary finite indexed collections of original and target windows, and
+arbitrary deterministic target weights, the cross-moment of their summed signals
+is the corresponding weighted sum of these terms.
+\end{lemma}
+\begin{proof}
+Independence factors the expectation into
+$\E[\chi_S(X)\chi_T(X)]\E[\chi_T(E)]\E[\chi_U(Z)]$.
+In the first factor, a sign occurring in exactly one of $S,T$ has mean zero; if
+$S=T$, every sign is squared and the factor is one. The second factor is
+$\rho^{|T|}$. The third is one for $U=\varnothing$ and zero otherwise.
+Finite distributivity gives the assertion for sums. These are explicit finite
+product probabilities, so no covariance or homology formula is a premise.
+\end{proof}
+
+For the Bernoulli channel, give each original position two ordered slots:
+its possible insertion and its possible survivor. Their integer locations are
+$2i$ and $2i+1$. A target bigram consists of two active slots with no active slot
+between them.
+
+\begin{lemma}[The exact adjacency condition]\label{lem:adjacency}
+The survivors of original sites $i,i+1$ form a consecutive target pair exactly when
+$D_i=D_{i+1}=1$ and $B_{i+1}=0$.
+\end{lemma}
+\begin{proof}
+The only slot strictly between the two survivor slots is the possible insertion
+at $i+1$. The two survivor slots must themselves be active.
+\end{proof}
+
+\begin{theorem}[Exact finite-channel moments]\label{thm:moments}
+For every source length $m$,
+\[
+ \E[F_1(X)F_1(Y)]=mp\rho,\qquad \E|Y|=m(p+u).
+\]
+For every $m\geq1$,
+\[
+ \E[F_2(X)F_2(Y)]=(m-1)(p\rho)^2(1-u).
+\]
+Consequently the three normalized moments for $m\geq2$ are
+$a=p\rho$, $b=(p\rho)^2(1-u)$, and $r=p+u$.
+\end{theorem}
+\begin{proof}
+Condition on all indicators. By Lemma~\ref{lem:bridge}, the one-mer cross-moment
+is $\rho\sum_iD_i$. For two-mers only the original pair $\{i,i+1\}$ paired with
+those same survivors can contribute; all pairs involving an insertion, a shifted
+origin, or a newly created deletion adjacency cancel. By
+Lemma~\ref{lem:adjacency}, the conditional value is
+$\rho^2\sum_{i=1}^{m-1}D_iD_{i+1}(1-B_{i+1})$.
+Average the independent indicators. Finally $|Y|=\sum_i(D_i+B_i)$.
+\end{proof}
+
+\section{Exact inversion and the complete feasible region}
+
+Define from candidate moments
+\[
+ h_*=\frac{b}{a^2},\quad u_*=1-h_*,\quad
+ p_*=r-1+h_*,\quad \rho_*=\frac{a}{p_*}.
+\]
+
+\begin{theorem}[Inverse and image]\label{thm:inverse}
+For $0<p\leq1$, $0<\rho\leq1$, and $0\leq u\leq1$, the three moments identify
+the three parameters uniquely, with inverse $(p_*,\rho_*,u_*)$ above.
+A triple $(a,b,r)$ occurs in this parameter domain if and only if
+\[
+ a>0,\qquad 0\leq b\leq a^2,\qquad a\leq r-1+\frac{b}{a^2}\leq1.
+\]
+Probability-one insertion is included: then $b=0$, $u_*=1$, and $p_*=r-1$.
+\end{theorem}
+\begin{proof}
+Substituting the exact moments gives $h_*=1-u$, then $p_*=p$ and
+$\rho_*=\rho$. This proves recovery and injectivity. Conversely, under the stated
+inequalities $h_*\in[0,1]$, $p_*\in[a,1]$, and
+$\rho_*\in(0,1]$. Substitution into the moment map returns $(a,b,r)$.
+These arguments do not divide by $b$ or $1-u$, so the boundary $u=1$ is retained.
+\end{proof}
+
+\section{Interpretation and limits}
+
+The correction can be computed in linear sequence time with constant count-vector
+storage. With independent replicated ancestor--descendant loci of the same fixed
+length and common parameters, sample averages estimate the three population
+moments. The explicit rational inverse is continuous wherever $a,p_*>0$.
+This provides a possible replicated-locus estimator; finite-sample error bounds
+and its statistical efficiency are not results of this paper.
+
+A single fixed-$k$ count vector does not become an effectively infinite set of
+independent observations as sequence length increases. The impossibility theorem
+of Fan, Legried, and Roch~\cite{Fan} makes that distinction essential. We do not
+claim single-sequence consistency, a two-leaf indel metric, additivity along a
+multi-edge phylogeny, or an implementation for an unknown common ancestor.
+
+The Bernoulli insertion assumption supplies the equation
+$\E G=1-\Pr(G=0)$. Without a specified insertion-count family the same argument
+suggests the moment relations $a=p\rho$, $b=a^2\Pr(G=0)$ and
+$r=p+\E G$. Their inversion is not unique when the zero probability does not
+determine the mean. For example the parameter pairs
+$(p,\rho)=(3/4,1/3)$ and $(1/2,1/2)$ have the same product $1/4$.
+Insertion laws with probabilities $(1/2,1/2)$ on $\{0,1\}$ and
+$(1/2,1/4,1/4)$ on $\{0,1,2\}$ have zero probability $1/2$ and means $1/2,3/4$,
+giving the same length ratio $5/4$. This explains why a general-law correction
+requires additional information. The current formalized channel permits only
+zero or one inserted letter; a general-law or geometric-channel inference theorem
+is left for subsequent work. The conditional history theorem itself already
+permits arbitrarily many distinct inserted positions.
+
+\section{Formal correspondence and verification}
+
+The Lean definitions use signs encoded by Booleans and explicitly sum their
+product probability masses. Slots and their active adjacency define the actual
+post-deletion sequence windows. Ordered active slots are the formal representation
+of the descendant sequence; a separate refinement to an emitted Lean
+\texttt{List} or \texttt{String} is not formalized. The executable checks compare
+the slot representation with ordinary overlapping counts in emitted strings.
+The paper's only numbered statements correspond
+to the following declarations.
+\begin{center}\small
+\begin{tabular}{p{.24\linewidth}p{.68\linewidth}}\toprule
+Paper result & Lean declaration(s)\\\midrule
+Lemma~\ref{lem:bridge} & \texttt{window\_cross\_moment}, \texttt{conditional\_cross\_moment}\\
+Lemma~\ref{lem:adjacency} & \texttt{adjacent\_originals\_iff}\\
+Theorem~\ref{thm:moments} & \texttt{exact\_one\_moment}, \texttt{exact\_two\_moment}, \texttt{exact\_length\_moment}\\
+Theorem~\ref{thm:inverse} & \texttt{recovered\_parameters}, \texttt{moment\_map\_injective}, \texttt{feasible\_iff\_exists}\\\bottomrule
+\end{tabular}
+\end{center}
+The count-vector identities are also checked in Lean:
+\begin{center}\small
+\begin{tabular}{l}
+\texttt{count\_contrast\_eq}\\
+\texttt{one\_profile\_count\_identity}\\
+\texttt{two\_profile\_count\_identity}
+\end{tabular}
+\end{center}
+No additional axiom or
+admitted proof is introduced in the proof library or Solution. The Challenge
+contains intentional proof placeholders. Lean compilation, kernel axiom audit,
+Comparator, and NanoDa have not been run. The code is a source-reviewed proof
+draft, and elaboration errors may remain. The independent Python check enumerates
+actual emitted strings with exact rational probabilities and verifies count
+statistics, overlap, boundaries, the inverse and feasible region.
+
+\paragraph{Attribution.} The-Anh Vu-Le directed the project. OpenAI Codex developed
+the proposed result, manuscript, proof draft and verification code. No human
+verification or endorsement by the authors of the source question is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{ARS} E. S. Allman, J. A. Rhodes, and S. Sullivant.
+Statistically Consistent $k$-mer Methods for Phylogenetic Tree Reconstruction.
+\emph{Journal of Computational Biology} 24 (2017), 153--171.
+\href{https://doi.org/10.1089/cmb.2015.0216}{doi:10.1089/cmb.2015.0216}.
+\bibitem{Hera25} M. R. Hera, P. Medvedev, D. Koslicki, and A. Blanca.
+Estimation of Substitution and Indel Rates via $k$-mer Statistics.
+\emph{WABI 2025}, LIPIcs 344, 16:1--16:15.
+\href{https://doi.org/10.4230/LIPIcs.WABI.2025.16}{doi:10.4230/LIPIcs.WABI.2025.16}.
+\bibitem{Hera26} M. R. Hera, P. Medvedev, D. Koslicki, and A. Blanca.
+Estimation of substitution and indel rates via $k$-mer statistics.
+\emph{Algorithms for Molecular Biology} 21 (2026), 15.
+\href{https://doi.org/10.1186/s13015-026-00299-9}{doi:10.1186/s13015-026-00299-9}.
+\bibitem{Fan} W.-T. L. Fan, B. Legried, and S. Roch.
+An impossibility result for phylogeny reconstruction from $k$-mer counts.
+\emph{Annals of Applied Probability} 32 (2022), 4893--4913.
+\href{https://doi.org/10.1214/22-AAP1805}{doi:10.1214/22-AAP1805}.
+\bibitem{DR} C. Daskalakis and S. Roch.
+Alignment-free phylogenetic reconstruction: Sample complexity via a branching
+process analysis. \emph{Annals of Applied Probability} 23 (2013), 693--721.
+\href{https://doi.org/10.1214/12-AAP852}{doi:10.1214/12-AAP852}.
+\end{thebibliography}
+\end{document}
