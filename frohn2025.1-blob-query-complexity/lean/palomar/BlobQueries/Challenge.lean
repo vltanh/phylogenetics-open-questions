@@ -381,11 +381,11 @@ open scoped BigOperators
 
 /-- Decode the unique equal pair of concordance factors. Its remaining coordinate
 names the quartet split, regardless of whether that coordinate is largest. -/
-def decodeEqualities : Bool → Bool → Bool → Answer
-  | false, false, true => .first
-  | false, true, false => .second
-  | true, false, false => .third
-  | _, _, _ => .unresolved
+def decodeEqualities (eq01 eq02 eq12 : Bool) : Answer :=
+  if !eq01 && !eq02 && eq12 then .first
+  else if !eq01 && eq02 && !eq12 then .second
+  else if eq01 && !eq02 && !eq12 then .third
+  else .unresolved
 
 /-- The three unrooted quartet concordance factors, in split order. -/
 abbrev ConcordanceFactors := Fin 3 → ℝ
