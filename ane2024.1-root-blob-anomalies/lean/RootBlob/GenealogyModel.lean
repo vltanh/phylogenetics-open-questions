@@ -41,6 +41,8 @@ theorem clone (G : GenealogyLaw α) : CloneLaw G.kernel := by
     _ = ∑ ω, G.weight ω := by
       apply Finset.sum_congr rfl
       intro ω _
+      change G.weight ω * (G.tree ω).quartet
+        (G.label ω a) (G.label ω a) (G.label ω c) (G.label ω d) = G.weight ω
       rw [(G.tree ω).quartet_clone _ _ _
         (fun h => hac ((G.label ω).injective h))
         (fun h => had ((G.label ω).injective h))]
