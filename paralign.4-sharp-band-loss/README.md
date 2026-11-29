@@ -22,8 +22,8 @@ terminal gaps, and adjacent opposite gap runs; the attaining paths use no
 opposite adjacent gap runs.
 
 For the single fixed scheme `R=3`, these are the two-letter DNA strings
-`A^(3k)` and `(AAAC)^k`, with opening cost 2 and extension cost 1. A span-2 band
-always has best score 5, whereas the full score is `k+2`.
+`A^(3k)` and `(AAAC)^k`, with opening cost 2 and extension cost 1. For `k >= 3`,
+a span-2 band has best score 5, whereas the full score is `k+2`.
 
 ## Exact strengthening
 
