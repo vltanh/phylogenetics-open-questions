@@ -1,5 +1,7 @@
 import SymmetricTriples.Robustness
 
+open scoped BigOperators
+
 namespace SymmetricTriplesChallenge
 
 open SymmetricTriples

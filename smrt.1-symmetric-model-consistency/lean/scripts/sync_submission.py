@@ -27,8 +27,8 @@ TARGETS = [
 
 def generated():
     definitions = (ROOT / "SymmetricTriples/Defs.lean").read_text()
-    challenge = definitions + "\nnamespace SymmetricTriplesChallenge\n\nopen SymmetricTriples\n\n"
-    solution = "import SymmetricTriples.Robustness\n\nnamespace SymmetricTriplesChallenge\n\nopen SymmetricTriples\n\n"
+    challenge = definitions + "\nopen scoped BigOperators\n\nnamespace SymmetricTriplesChallenge\n\nopen SymmetricTriples\n\n"
+    solution = "import SymmetricTriples.Robustness\n\nopen scoped BigOperators\n\nnamespace SymmetricTriplesChallenge\n\nopen SymmetricTriples\n\n"
     for module, name, proof in TARGETS:
         text = (ROOT / f"SymmetricTriples/{module}.lean").read_text()
         match = re.search(r"\btheorem " + re.escape(name) + r"\b[\s\S]*? := by", text)
@@ -67,6 +67,11 @@ def main():
     for path in list((ROOT / "SymmetricTriples").glob("*.lean")) + [ROOT / "palomar/SymmetricTriples/Solution.lean"]:
         text = re.sub(r"/\-[\s\S]*?\-/|--[^\n]*", "", path.read_text())
         assert not re.search(r"\b(sorry|admit|axiom|unsafe|native_decide)\b", text), path
+        if "∑" in text:
+            assert re.search(r"open scoped[^\n]*\bBigOperators\b", text), path
+    definitions = (ROOT / "SymmetricTriples/Defs.lean").read_text()
+    assert "\nnoncomputable section\n" in definitions
+    assert definitions.rstrip().endswith("end SymmetricTriples\n\nend")
     print(f"{len(TARGETS)} exact Challenge/Solution signatures; copied definitions match; no proof admissions")
     print("Source check only: Lean, Comparator and NanoDa were not executed.")
 

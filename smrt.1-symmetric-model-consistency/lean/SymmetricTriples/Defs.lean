@@ -1,5 +1,9 @@
 import Mathlib
 
+noncomputable section
+
+open scoped BigOperators
+
 /-!
 Definitions for the equal-rates clock-triple model.  The four polynomials are
 q^3 times the probability of one *individual* pattern in each equality class.
@@ -90,3 +94,5 @@ def spectralAgreement {ι : Type} [Fintype ι] (base c : ℝ)
   base + ∑ i, weight i * pairKernel c (rate i) t
 
 end SymmetricTriples
+
+end

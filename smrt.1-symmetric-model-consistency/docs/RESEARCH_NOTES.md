@@ -108,6 +108,14 @@ was corrected before packaging. The coordinating agent independently reviewed
 the early-component extension and visually inspected all seven rendered pages
 of the final PDF: no clipping or unresolved references were found.
 
+A subsequent import-context audit found that the definitions using real logarithms
+and exponentials needed an explicit `noncomputable section`. This was added and
+closed in `Defs.lean`; finite-sum notation now explicitly opens `BigOperators`
+in every module that uses it, including both independent submission modules.
+The regeneration script checks these declaration-context requirements as well
+as the existing source correspondence. This fixes source setup without changing
+any mathematical definition, theorem statement, or paper content.
+
 This remains an **uncompiled proof draft**. The source review and exact arithmetic
 checks are not kernel validation. The supplied audit and Comparator commands
 have not been executed. The package is prepared for submission, not submitted.

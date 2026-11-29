@@ -1,5 +1,7 @@
 import SymmetricTriples.Main
 
+open scoped BigOperators
+
 namespace SymmetricTriples
 
 theorem pairwise_perturbation {q ε : ℝ} {p w : PatternData ℝ}
