@@ -132,7 +132,8 @@ structure Stage where
   removedEdges : Nat
 
 def totalCalls (stages : List Stage) : Nat :=
-  (stages.map (fun s => s.searchCalls + s.expansionCalls)).sum
+  @List.sum Nat ⟨Nat.add⟩ ⟨Nat.zero⟩
+    (stages.map (fun s => s.searchCalls + s.expansionCalls))
 
 def removedEdges (stages : List Stage) : List Nat :=
   stages.map Stage.removedEdges
