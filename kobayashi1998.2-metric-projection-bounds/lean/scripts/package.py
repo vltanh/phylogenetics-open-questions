@@ -4,6 +4,21 @@ from pathlib import Path
 import re, json
 ROOT = Path(__file__).resolve().parents[1]
 P = ROOT / 'palomar/MetricProjection'
+HYPER_NAMES = ['witnessSequences','pairPatterns','pairValues','triplePatterns',
+               'tripleValues','witnessPath','pairVector','ProjectionFeasible',
+               'metricVector','hyperVector','HypermetricFeasible']
+
+def qualify_hyper_refs(text):
+    for name in HYPER_NAMES:
+        text=re.sub(r'(?<![\w.])'+name+r'\b',
+                    'MetricProjection.HyperWitness.'+name, text)
+    return text
+
+def hyper_def(file, name):
+    text=decl(file, 'def', name)
+    # Keep the declared name local, while pinning all referenced witness constants.
+    head='def '+name
+    return head+qualify_hyper_refs(text[len(head):])
 
 def decl(file, kind, name):
     text=(ROOT / file).read_text()
@@ -24,12 +39,21 @@ for name in ['witnessPath','pairVector','ProjectionFeasible','plainVector','Metr
 shared+='end MetricProjection\n'
 shared+='\nnamespace MetricProjection.HyperWitness\n\nopen scoped BigOperators\n\n'
 for name in ['witnessSequences','pairPatterns','pairValues','triplePatterns','tripleValues']:
-    shared+=decl('MetricProjection/HypermetricData.lean','def',name)+'\n\n'
+    shared+=hyper_def('MetricProjection/HypermetricData.lean',name)+'\n\n'
 for name in ['witnessPath','pairVector','ProjectionFeasible','metricVector','hyperVector','HypermetricFeasible']:
-    shared+=decl('MetricProjection/HypermetricWitness.lean','def',name)+'\n\n'
+    shared+=hyper_def('MetricProjection/HypermetricWitness.lean',name)+'\n\n'
 shared+='end MetricProjection.HyperWitness\n'
-imports=(ROOT/'MetricProjection/Defs.lean').read_text().split('@[expose] public section',1)[0]
-imports+='public import Mathlib.Data.Fin.VecNotation\npublic import Mathlib.Data.Fintype.Pi\npublic import Mathlib.Data.Finset.Lattice.Fold\npublic import Mathlib.Algebra.BigOperators.Ring.Finset\n\n@[expose] public section\n\n'
+# Preserve the source's Mathlib environment, including specialized finite-sum
+# instances, without importing any of the mathematical result modules.
+mathlib_imports=[]
+for module in ['Defs','Main','Grid','WitnessData','Witness','Hypermetric',
+               'HypermetricData','HypermetricWitness']:
+    for imported in re.findall(r'^public import (Mathlib\.[\w.]+)$',
+                              (ROOT/'MetricProjection'/f'{module}.lean').read_text(), re.M):
+        if imported not in mathlib_imports:
+            mathlib_imports.append(imported)
+imports='module\n\n'+''.join('public import '+name+'\n' for name in mathlib_imports)
+imports+='\n@[expose] public section\n\n'
 items=[
  ('Main','pairCost_metric','hδ A'),
  ('Main','certificate_bound','h hx hb'),
@@ -65,11 +89,7 @@ solution+=hyper_prefix
 for file,name,args in hyper_items:
     full=decl('MetricProjection/'+file+'.lean','theorem',name)
     signature=full.split(':= by',1)[0].rstrip()
-    for local_name in ['witnessSequences','pairPatterns','pairValues','triplePatterns',
-                       'tripleValues','witnessPath','pairVector','ProjectionFeasible',
-                       'metricVector','hyperVector','HypermetricFeasible']:
-        signature=re.sub(r'(?<![\w.])'+local_name+r'\b',
-                         'MetricProjection.HyperWitness.'+local_name, signature)
+    signature=qualify_hyper_refs(signature)
     challenge+=signature+' := by\n  sorry\n\n'
     solution+=signature+' := by\n  exact MetricProjection.HyperWitness.'+name+(' '+args if args else '')+'\n\n'
 challenge+='end MetricProjectionChallenge.HyperWitness\n'

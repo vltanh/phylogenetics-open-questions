@@ -4,11 +4,15 @@ public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.List.Basic
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
-
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Tactic.Ring
 
 @[expose] public section
 
@@ -190,15 +194,15 @@ def witnessPath : List (Move 5) :=
   [![true, true, true, true, true], ![true, true, true, false, false]]
 
 def pairVector (v : Fin 10 → ℚ) (i j : Fin 5) : ℚ :=
-  ∑ p : Fin 10, if (pairPatterns p 0 = i ∧ pairPatterns p 1 = j) ∨
-      (pairPatterns p 0 = j ∧ pairPatterns p 1 = i) then v p else 0
+  ∑ p : Fin 10, if (MetricProjection.HyperWitness.pairPatterns p 0 = i ∧ MetricProjection.HyperWitness.pairPatterns p 1 = j) ∨
+      (MetricProjection.HyperWitness.pairPatterns p 0 = j ∧ MetricProjection.HyperWitness.pairPatterns p 1 = i) then v p else 0
 
 def ProjectionFeasible (v : Fin 10 → ℚ) : Prop :=
-  (∀ p, pairValues p ≤ v p) ∧
-  (∀ p, tripleValues p ≤
-    pairVector v (triplePatterns p 0) (triplePatterns p 1) +
-    pairVector v (triplePatterns p 0) (triplePatterns p 2) +
-    pairVector v (triplePatterns p 1) (triplePatterns p 2))
+  (∀ p, MetricProjection.HyperWitness.pairValues p ≤ v p) ∧
+  (∀ p, MetricProjection.HyperWitness.tripleValues p ≤
+    MetricProjection.HyperWitness.pairVector v (MetricProjection.HyperWitness.triplePatterns p 0) (MetricProjection.HyperWitness.triplePatterns p 1) +
+    MetricProjection.HyperWitness.pairVector v (MetricProjection.HyperWitness.triplePatterns p 0) (MetricProjection.HyperWitness.triplePatterns p 2) +
+    MetricProjection.HyperWitness.pairVector v (MetricProjection.HyperWitness.triplePatterns p 1) (MetricProjection.HyperWitness.triplePatterns p 2))
 
 def metricVector : Fin 10 → ℚ := ![1, 2, 1, 1, 1, 1, 2, 1, 1, 2]
 
@@ -206,7 +210,7 @@ def hyperVector : Fin 10 → ℚ := ![1, 2, 4/3, 1, 1, 1, 2, 4/3, 1, 5/3]
 
 def HypermetricFeasible (v : Fin 10 → ℚ) : Prop :=
   ∀ b : Fin 5 → ℤ, (∑ i, b i) = 1 →
-    (∑ i, ∑ j, (b i : ℚ) * (b j : ℚ) * pairVector v i j) ≤ 0
+    (∑ i, ∑ j, (b i : ℚ) * (b j : ℚ) * MetricProjection.HyperWitness.pairVector v i j) ≤ 0
 
 end MetricProjection.HyperWitness
 -- END SHARED DEFINITIONS

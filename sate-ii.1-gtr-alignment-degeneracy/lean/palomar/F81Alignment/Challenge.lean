@@ -92,13 +92,13 @@ namespace F81AlignmentChallenge
 open F81Alignment
 variable {τ σ : Type} [Fintype σ] [DecidableEq σ]
 
-theorem site_split_bound (π : Stationary σ) (c : τ → Option σ) (t : Tree τ)
+theorem site_split_bound (π : Stationary σ) (c : τ → Option σ) (t : F81Alignment.Tree τ)
     (ht : t.Valid) : siteLikelihood π c t ≤ splitBound π c t := by
   sorry
 
 theorem universal_domination (π : Stationary σ) (alphabet : List σ)
     (hn : alphabet.Nodup) (ha : ∀ a, a ∈ alphabet)
-    (A : Alignment τ σ) (t u : Tree τ) (ht : t.Valid)
+    (A : Alignment τ σ) (t u : F81Alignment.Tree τ) (ht : t.Valid)
     (hct : Covers t) (hcu : Covers u) :
     (∀ i, row (split alphabet A) i = row A i) ∧
       likelihood π A t ≤ likelihood π (split alphabet A) u.zero := by
@@ -106,7 +106,7 @@ theorem universal_domination (π : Stationary σ) (alphabet : List σ)
 
 theorem trimmed_universal_domination (π : Stationary σ) (alphabet : List σ)
     (hn : alphabet.Nodup) (ha : ∀ a, a ∈ alphabet)
-    (A : Alignment τ σ) (t u : Tree τ) (ht : t.Valid)
+    (A : Alignment τ σ) (t u : F81Alignment.Tree τ) (ht : t.Valid)
     (hct : Covers t) (hcu : Covers u) :
     HasNoAllGapColumns (trim (split alphabet A)) ∧
       (∀ i, row (trim (split alphabet A)) i = row A i) ∧
@@ -115,15 +115,30 @@ theorem trimmed_universal_domination (π : Stationary σ) (alphabet : List σ)
 
 theorem topology_bounds_iff (π : Stationary σ) (alphabet : List σ)
     (hn : alphabet.Nodup) (ha : ∀ a, a ∈ alphabet)
-    (data : τ → List σ) (t u : Tree τ) (ht : Covers t) (hu : Covers u) (M : ℝ) :
+    (data : τ → List σ) (t u : F81Alignment.Tree τ) (ht : Covers t) (hu : Covers u) (M : ℝ) :
     IsLikelihoodBound π data t M ↔ IsLikelihoodBound π data u M := by
   sorry
 
 theorem profiled_bounds_iff (frequencies : Set (Stationary σ)) (alphabet : List σ)
     (hn : alphabet.Nodup) (ha : ∀ a, a ∈ alphabet)
-    (data : τ → List σ) (t u : Tree τ) (ht : Covers t) (hu : Covers u) (M : ℝ) :
+    (data : τ → List σ) (t u : F81Alignment.Tree τ) (ht : Covers t) (hu : Covers u) (M : ℝ) :
     (∀ π ∈ frequencies, IsLikelihoodBound π data t M) ↔
       (∀ π ∈ frequencies, IsLikelihoodBound π data u M) := by
+  sorry
+
+theorem bounds_iff_no_allgap (π : Stationary σ) (data : τ → List σ)
+    (topology : F81Alignment.Tree τ) (M : ℝ) :
+    IsLikelihoodBound π data topology M ↔
+      ∀ (A : Alignment τ σ) (t : F81Alignment.Tree τ), Fits A data → HasNoAllGapColumns A →
+        t.Valid → t.zero = topology.zero → likelihood π A t ≤ M := by
+  sorry
+
+theorem finite_weighted_mixture_bound {ι : Type} [Fintype ι]
+    (π : Stationary σ) (c : τ → Option σ) (weights : ι → ℝ)
+    (hw : ∀ i, 0 ≤ weights i) (hws : ∑ i, weights i = 1)
+    (trees : ι → F81Alignment.Tree τ) (hv : ∀ i, (trees i).Valid) (hc : ∀ i, Covers (trees i))
+    (u : F81Alignment.Tree τ) (hu : Covers u) :
+    (∑ i, weights i * siteLikelihood π c (trees i)) ≤ splitBound π c u := by
   sorry
 
 end F81AlignmentChallenge
