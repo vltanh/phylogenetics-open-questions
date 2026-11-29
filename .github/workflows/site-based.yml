@@ -1,0 +1,44 @@
+name: Site-based Lean proofs
+
+on:
+  pull_request:
+    paths:
+      - 'allman2019.1-nonreversible-logdet/**'
+      - 'long2019.3-svd-separation/**'
+      - 'svdquartets.1-quartet-sampling/**'
+      - '.github/workflows/site-based.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-based-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - allman2019.1-nonreversible-logdet
+          - long2019.3-svd-separation
+          - svdquartets.1-quartet-sampling
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          lake-package-directory: ${{ matrix.project }}/lean
+          auto-config: 'false'
+          build: 'true'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'true'
+      - name: Audit theorem axioms
+        working-directory: ${{ matrix.project }}/lean
+        run: lake env lean scripts/Audit.lean
