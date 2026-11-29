@@ -172,7 +172,8 @@ abbrev GenealogyFamily := (m : ℕ) → 2 ≤ m → GenealogyLaw (Sample m)
 /-- The values at sample sizes below two are immaterial and are set to uniform. -/
 def familyKernel (G : GenealogyFamily) (m : ℕ) :
     Sample m → Sample m → Sample m → Sample m → ℝ :=
-  if hm : 2 ≤ m then (G m hm).kernel else fun _ _ _ _ => 1 / 3
+  if hm : 2 ≤ m then (G m hm).kernel
+  else fun _a _b _c _d => BinaryTree.quartet .leaf () () () ()
 
 end RootBlob
 -- END COPIED DEFINITIONS
