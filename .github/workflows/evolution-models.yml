@@ -94,3 +94,48 @@ jobs:
         if: matrix.namespace == 'PairwiseInformation'
         working-directory: ${{ matrix.directory }}/lean
         run: lake --quiet env lean --run scripts/Enumerate.lean 3 2 2 2
+
+  papers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        directory:
+          - neyman1971.1-pairwise-information
+          - susko2004.1-fixed-k80-underestimation
+          - schrempf2019.4-pomo-lie-obstruction
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install paper tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-fonts-recommended lmodern poppler-utils
+      - name: Build paper
+        working-directory: ${{ matrix.directory }}/docs
+        run: |
+          pdflatex -interaction=nonstopmode -halt-on-error paper.tex > paper-pass1.txt
+          pdflatex -interaction=nonstopmode -halt-on-error paper.tex > paper-pass2.txt
+          pdfinfo paper.pdf
+          if grep -E 'Overfull|undefined references|undefined citations' paper-pass2.txt; then exit 1; fi
+      - name: Preserve paper and render
+        working-directory: ${{ matrix.directory }}/docs
+        run: pdftoppm -scale-to 1400 -png paper.pdf page
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paper-${{ matrix.directory }}
+          path: |
+            ${{ matrix.directory }}/docs/paper.pdf
+            ${{ matrix.directory }}/docs/page-*.png
+            ${{ matrix.directory }}/docs/paper-pass*.txt
+          if-no-files-found: warn
+      - name: Export reproducible PDF bytes
+        working-directory: ${{ matrix.directory }}/docs
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64, hashlib
+          data = Path("paper.pdf").read_bytes()
+          print("PDF_BYTES", len(data), hashlib.sha256(data).hexdigest())
+          for i in range(0, len(data), 24000):
+              print("PDF_BASE64", i // 24000, base64.b64encode(data[i:i+24000]).decode())
+          PY

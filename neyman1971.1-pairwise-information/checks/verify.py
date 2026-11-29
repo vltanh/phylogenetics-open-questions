@@ -131,6 +131,22 @@ def verify():
                 assert len(xs) == 1
             binary = [x for x in xs if x[4] == 0]
             assert len(binary) <= 1
+        if n <= 8:
+            for d12, d13, d23 in product(range(n + 2), repeat=3):
+                s = (n, d12, d13, d23)
+                dmax = max(d12, d13, d23)
+                lo = max(0, n - (d12 + d13 + d23) // 2)
+                hi = max(0, n - dmax)
+                feasible = dmax <= n and lo <= hi
+                assert feasible == (s in groups)
+                direct = set()
+                if dmax <= n:
+                    direct = {
+                        (a, n - d23 - a, n - d13 - a, n - d12 - a,
+                         d12 + d13 + d23 + 2*a - 2*n)
+                        for a in range(lo, hi + 1)
+                    }
+                assert direct == set(groups.get(s, []))
     for k in range(2, 9):
         for t in [F(1, 4), F(1, 3), F(1, 2), F(2, 3)]:
             assert star_formula(k, t) == star_by_pruning(k, t)
@@ -169,6 +185,7 @@ def verify():
     print('independent rooted-state pruning for 2..8 states; exact conditional law;')
     print('finite-sample Fisher loss identity through n=8; distinct JC odds.')
     print(f'{boundary_checked} fixed-length boundary-model pairs, all supports, n=0..10.')
+    print('3024 arbitrary summaries checked for direct enumeration, including infeasible data.')
 
 
 if __name__ == '__main__':

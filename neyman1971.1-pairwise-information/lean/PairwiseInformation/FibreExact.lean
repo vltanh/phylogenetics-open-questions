@@ -100,17 +100,23 @@ theorem directFibre_eq_fibre (s : Summary) : directFibre s = fibre s := by
     rw [fibre_eq_summary_interval s hs]
     simp only [directFibre, if_pos hm]
   · have hf : fibre s = ∅ := by
-      apply Finset.eq_empty_iff_forall_not_mem.mpr
-      intro x hx
-      exact hs ⟨x, (mem_fibre x s).mp hx⟩
+      ext x
+      constructor
+      · intro hx
+        exfalso
+        exact hs ⟨x, (mem_fibre x s).mp hx⟩
+      · simp
     rw [hf]
     unfold directFibre
     split_ifs with hm
-    · apply Finset.eq_empty_iff_forall_not_mem.mpr
-      intro x hx
-      obtain ⟨a, ha, _⟩ := Finset.mem_image.mp hx
-      have hb := Finset.mem_Icc.mp ha
-      exact hs ((summary_feasible_iff s).mpr ⟨hm, le_trans hb.1 hb.2⟩)
+    · ext x
+      constructor
+      · intro hx
+        exfalso
+        obtain ⟨a, ha, _⟩ := Finset.mem_image.mp hx
+        have hb := Finset.mem_Icc.mp ha
+        exact hs ((summary_feasible_iff s).mpr ⟨hm, le_trans hb.1 hb.2⟩)
+      · simp
     · rfl
 
 end PairwiseInformation
