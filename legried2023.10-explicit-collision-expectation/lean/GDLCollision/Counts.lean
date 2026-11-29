@@ -1,5 +1,7 @@
 module
 
+public import GDLCollision.Defs
+
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -12,23 +14,6 @@ public import Lean.Elab.Tactic.Omega
 
 open scoped BigOperators
 namespace GDLCollision
-
-/-- The one-lineage birth-death count law, with extinction mass `p` and positive
-geometric tail parameter `q`. -/
-noncomputable def offspring (p q : ℝ) : ℕ → ℝ
-  | 0 => p
-  | k + 1 => (1-p)*(1-q)*q^k
-
-/-- Mass of total progeny `s` from `n` independent ancestral lineages. -/
-noncomputable def familyMass (p q : ℝ) : ℕ → ℕ → ℝ
-  | 0, s => if s = 0 then 1 else 0
-  | n+1, s => ∑ j ∈ Finset.range (s+1), offspring p q j * familyMass p q n (s-j)
-
-/-- The probability mass marked by the sum of squared family sizes. -/
-noncomputable def familyMoment (p q : ℝ) : ℕ → ℕ → ℝ
-  | 0, _ => 0
-  | n+1, s => ∑ j ∈ Finset.range (s+1), offspring p q j *
-      ((j:ℝ)^2 * familyMass p q n (s-j) + familyMoment p q n (s-j))
 
 lemma offspring_nonneg {p q : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1)
     (hq : 0 ≤ q) (hq1 : q ≤ 1) (j : ℕ) : 0 ≤ offspring p q j := by

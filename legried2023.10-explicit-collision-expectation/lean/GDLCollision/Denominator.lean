@@ -5,9 +5,6 @@ public import GDLCollision.Survival
 @[expose] public section
 namespace GDLCollision
 
-noncomputable def weightedGeometric (w rA rB : ℝ) : ℝ :=
-  1/(1-w)-rA/(1-w*rA)-rB/(1-w*rB)+(rA*rB)/(1-w*(rA*rB))
-
 lemma hasSum_weightedGeometric {w rA rB : ℝ} (hw : 0 ≤ w) (hw1 : w < 1)
     (hA : 0 ≤ rA) (hA1 : rA ≤ 1) (hB : 0 ≤ rB) (hB1 : rB ≤ 1) :
     HasSum (fun m : ℕ => leafWeight rA rB (m+1)*w^m) (weightedGeometric w rA rB) := by
@@ -30,10 +27,6 @@ lemma hasSum_weightedGeometric {w rA rB : ℝ} (hw : 0 ≤ w) (hw1 : w < 1)
   · unfold weightedGeometric
     simp only [div_eq_mul_inv]
     ring1
-
-noncomputable def denominatorClosed (a p q c rA rB : ℝ) : ℝ :=
-  (1-a)*(positiveTailMass a p q*weightedGeometric (effectiveTail a p q) rA rB -
-    c*positiveTailMass (a*c) p q*weightedGeometric (effectiveTail (a*c) p q) rA rB)
 
 theorem survivalDenominator_closed {a p q c rA rB : ℝ} (ha : 0 ≤ a) (ha1 : a < 1)
     (hp : 0 ≤ p) (hp1 : p ≤ 1) (hq : 0 ≤ q) (hq1 : q < 1)

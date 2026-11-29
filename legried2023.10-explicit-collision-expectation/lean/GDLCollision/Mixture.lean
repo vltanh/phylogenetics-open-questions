@@ -8,14 +8,6 @@ public import Mathlib.Analysis.SpecificLimits.Normed
 open scoped BigOperators
 namespace GDLCollision
 
-/-- Geometric mixture over the number of initial lineages, including `n=0`. -/
-noncomputable def mixtureMass (a p q : ℝ) (s : ℕ) : ℝ :=
-  ∑' n : ℕ, a^n * familyMass p q n s
-
-/-- Geometric mixture of squared-family-size marked probabilities. -/
-noncomputable def mixtureMoment (a p q : ℝ) (s : ℕ) : ℝ :=
-  ∑' n : ℕ, a^n * familyMoment p q n s
-
 lemma summable_mass {a p q : ℝ} (ha : 0 ≤ a) (ha1 : a < 1)
     (hp : 0 ≤ p) (hp1 : p ≤ 1) (hq : 0 ≤ q) (hq1 : q ≤ 1) (s : ℕ) :
     Summable (fun n : ℕ => a^n * familyMass p q n s) := by
@@ -108,13 +100,6 @@ lemma mixtureMoment_bound {a p q : ℝ} (ha : 0 ≤ a) (ha1 : a < 1)
   · exact summable_moment ha ha1 hp hp1 hq hq1 s
   · exact (summable_mass ha ha1 hp hp1 hq hq1 s).mul_left ((s:ℝ)^2)
 
-/-- A stem known to carry at least one lineage has positive geometric counts. -/
-noncomputable def positiveMoment (a p q : ℝ) (s : ℕ) : ℝ :=
-  ∑' n : ℕ, a^n * familyMoment p q (n+1) s
-
-noncomputable def positiveMass (a p q : ℝ) (s : ℕ) : ℝ :=
-  ∑' n : ℕ, a^n * familyMass p q (n+1) s
-
 lemma summable_positiveMass {a p q : ℝ} (ha : 0 ≤ a) (ha1 : a < 1)
     (hp : 0 ≤ p) (hp1 : p ≤ 1) (hq : 0 ≤ q) (hq1 : q ≤ 1) (s : ℕ) :
     Summable (fun n : ℕ => a^n * familyMass p q (n+1) s) := by
@@ -181,10 +166,6 @@ lemma mixtureMoment_eq_mul_positive {a p q : ℝ} (ha : 0 ≤ a) (ha1 : a < 1)
   rw [pow_succ, familyMoment]
   ring1
 
-/-- Marked count mass after requiring survival in the outgroup branch. -/
-noncomputable def survivingMoment (a p q c : ℝ) (s : ℕ) : ℝ :=
-  ∑' n : ℕ, (1-a)*a^n*(1-c^(n+1))*familyMoment p q (n+1) s
-
 lemma survivingMoment_eq {a p q c : ℝ} (ha : 0 ≤ a) (ha1 : a < 1)
     (hp : 0 ≤ p) (hp1 : p ≤ 1) (hq : 0 ≤ q) (hq1 : q ≤ 1)
     (hc : 0 ≤ c) (hc1 : c ≤ 1) (s : ℕ) :
@@ -244,10 +225,6 @@ lemma survivingMoment_bound {a p q c : ℝ} (ha : 0 ≤ a) (ha1 : a < 1)
     _ ≤ ∑' n : ℕ, ((1-a)*(s:ℝ)^2)*(a^n*familyMass p q (n+1) s) :=
       Summable.tsum_le_tsum hbound hsf hs
     _ = _ := by rw [tsum_mul_left, positiveMass]; ring1
-
-/-- Collision numerator at a fixed positive total number of descendants. -/
-noncomputable def collisionMass (a p q c : ℝ) (s : ℕ) : ℝ :=
-  survivingMoment a p q c s / (s:ℝ)^2
 
 lemma collisionMass_bounds {a p q c : ℝ} (ha : 0 ≤ a) (ha1 : a < 1)
     (hp : 0 ≤ p) (hp1 : p ≤ 1) (hq : 0 ≤ q) (hq1 : q ≤ 1)

@@ -9,12 +9,6 @@ public import Mathlib.Tactic.FieldSimp
 open PowerSeries
 namespace GDLCollision
 
-noncomputable def effectiveTail (a p q : ℝ) : ℝ :=
-  q + a*((1-p)*(1-q))/(1-a*p)
-
-noncomputable def positiveTailMass (a p q : ℝ) : ℝ :=
-  (1-p)*(1-q)/(1-a*p)^2
-
 lemma stemDenom_pos {a p : ℝ} (ha : 0 ≤ a) (ha1 : a < 1) (hp1 : p ≤ 1) :
     0 < 1-a*p := by
   exact sub_pos.mpr (lt_of_le_of_lt (mul_le_of_le_one_right ha hp1) ha1)

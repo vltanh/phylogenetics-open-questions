@@ -1,5 +1,7 @@
 module
 
+public import GDLCollision.Defs
+
 public import GDLCollision.Coefficients
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Tactic.FieldSimp
@@ -11,12 +13,6 @@ public import Mathlib.Tactic.Linarith.Frontend
 open Finset
 namespace GDLCollision
 noncomputable section
-
-/-- The real dilogarithm on its power-series domain. -/
-def dilog (x : ℝ) : ℝ := ∑' m : ℕ, x ^ (m + 1) / ((m : ℝ) + 1) ^ 2
-
-def kernelSeries (q w z : ℝ) : ℝ :=
-  ∑' m : ℕ, momentCoeff q w m * z ^ (m + 1) / ((m : ℝ) + 1) ^ 2
 
 theorem summable_dilog {x : ℝ} (hx : |x| < 1) :
     Summable (fun m : ℕ => x ^ (m + 1) / ((m : ℝ) + 1) ^ 2) := by

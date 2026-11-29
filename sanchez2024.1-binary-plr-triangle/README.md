@@ -112,14 +112,12 @@ project path for submission is `sanchez2024.1-binary-plr-triangle/lean`.
 See [verification status](VERIFICATION.md) for the checks actually run in this
 environment.
 
-All proof modules and the Palomar Solution were checked directly by the pinned
-Lean compiler, and the axiom audit passed. The sandboxed Comparator attempt
-could not begin its build: `bwrap: loopback: Failed to create NETLINK_ROUTE socket:
-Operation not permitted`. The documented prebuilt-export route was also
-investigated, but the exporter was killed by the environment before completing.
-Consequently **Comparator and NanoDa have not passed** in this environment.
-The supplied package is ready for those submission checks on a host that supports
-the required sandbox.
+All proof modules and the Palomar Solution passed the pinned Lean compiler and
+standard-axiom audit. The complete sandboxed Comparator check also **passed**:
+all eight statements match, only the permitted axioms occur, and both the Lean
+and NanoDa kernels accepted the proofs. See the [machine-readable report](docs/comparator-ci-report.json)
+and [GitHub Actions job](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46278119417/job/141395902434).
+The package is ready for submission; it has not been submitted to Palomar.
 
 ## Layout
 

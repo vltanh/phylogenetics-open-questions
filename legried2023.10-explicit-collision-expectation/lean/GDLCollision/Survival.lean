@@ -7,20 +7,6 @@ public import GDLCollision.CountCoefficients
 open scoped BigOperators
 namespace GDLCollision
 
-noncomputable def survivingMass (a p q c : ℝ) (s : ℕ) : ℝ :=
-  ∑' n : ℕ, (1-a)*a^n*(1-c^(n+1))*familyMass p q (n+1) s
-
-noncomputable def leafWeight (rA rB : ℝ) (s : ℕ) : ℝ := (1-rA^s)*(1-rB^s)
-
-noncomputable def survivalDenominator (a p q c rA rB : ℝ) : ℝ :=
-  ∑' m : ℕ, leafWeight rA rB (m+1)*survivingMass a p q c (m+1)
-
-noncomputable def survivalNumerator (a p q c rA rB : ℝ) : ℝ :=
-  ∑' m : ℕ, leafWeight rA rB (m+1)*collisionMass a p q c (m+1)
-
-noncomputable def conditionalCollision (a p q c rA rB : ℝ) : ℝ :=
-  survivalNumerator a p q c rA rB / survivalDenominator a p q c rA rB
-
 lemma survivingMass_term_nonneg {a p q c : ℝ} (ha : 0 ≤ a) (ha1 : a < 1)
     (hp : 0 ≤ p) (hp1 : p ≤ 1) (hq : 0 ≤ q) (hq1 : q ≤ 1)
     (hc : 0 ≤ c) (hc1 : c ≤ 1) (s n : ℕ) :

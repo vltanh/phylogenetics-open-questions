@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/gdl-palomar.yml'
+      - 'doyon2008.2-arbitrary-anchor-nmc-balls/**'
       - 'doyon2009.1-exact-cost-counting/**'
       - 'legried2023.10-explicit-collision-expectation/**'
       - 'sanchez2024.1-binary-plr-triangle/**'
@@ -13,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: gdl-palomar-${{ github.event.pull_request.number || github.ref }}
+  group: gdl-palomar-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -25,6 +26,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - directory: doyon2008.2-arbitrary-anchor-nmc-balls
+            module: NMCBalls
+            sync: sync_challenge.py
+            check: nmc_balls.py
+            arguments: --self-test
           - directory: doyon2009.1-exact-cost-counting
             module: GDLCount
             sync: sync_challenge.py

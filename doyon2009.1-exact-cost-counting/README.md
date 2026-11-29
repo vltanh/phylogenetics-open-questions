@@ -21,12 +21,13 @@ The Challenge has five intentional theorem placeholders.
 
 The Challenge imports the canonical definition-only modules, without importing
 any proof module. The synchronization script audits this boundary and its exact
-theorem statements. The comparator resolved its
-dependencies, then its sandbox could not create a `NETLINK_ROUTE` socket
-(`Operation not permitted`). Consequently its statement comparison and
-independent nanoda checks were skipped; the native Lean checks above passed.
-The exact report is in `docs/comparator-report.json`. The package is prepared
-for submission, not submitted to Palomar.
+theorem statements. The complete clean sandboxed Comparator check **passed**
+for all five targets, including statement equality, the permitted standard axioms,
+and both Lean and NanoDa kernels. The [full report](docs/comparator-ci-report.json)
+comes from [GitHub Actions run 46278119417](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46278119417/job/141395902419),
+commit `9adb75714a3b9711d2d048edda75112f1209d771`. Earlier unsuccessful local
+attempts are retained as historical records. The package is ready for submission;
+it has not been submitted to Palomar.
 
 The executable Python implementation has passed 29 independent exhaustive
 mapping comparisons and 224 budget-truncation checks.

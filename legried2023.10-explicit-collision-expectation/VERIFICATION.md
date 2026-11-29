@@ -5,10 +5,10 @@ in `lean/lake-manifest.json`.
 
 ## Passed
 
-- The complete mathematical proof chain compiled: `Counts`, `Mixture`,
+- The complete mathematical proof chain compiled: `Defs`, `Counts`, `Mixture`,
   `Generating`, `CountCoefficients`, `Survival`, `Denominator`, `Tail`,
   `Coefficients`, `KernelSeries`, `Analytic`, `ClosedKernel`, and `Numerator`.
-  All twelve modules were recompiled in the final sequential gate with
+  All thirteen modules were recompiled in the final sequential gate with
   `-DautoImplicit=false`, matching the package option; no source changes were
   needed. This includes the actual infinite count-mixture bridge, not just the
   rational-kernel evaluation.
@@ -19,8 +19,8 @@ in `lean/lake-manifest.json`.
   `propext`, `Classical.choice`, and `Quot.sound`; no `sorryAx`, compiler-trust
   axiom, or custom axiom occurs in these proofs.
 - `python3 lean/scripts/sync_challenge_defs.py --check` passed against the final
-  source modules: all 26 copied definitions and all ten theorem declarations
-  match the library, and the Solution statements match the Challenge.
+  source modules: the shared pure model file contains all 26 definitions, imports no result
+  proofs, and all ten Solution statements exactly match the Challenge.
 - `python3 checks/check_formula.py` passed five parameter cases, comparing
   direct finite offspring convolution with exact kernel coefficients, rational
   tail enclosures, and independent dilogarithm evaluation. The cases include
@@ -41,31 +41,23 @@ A complete clean `lake build` was not rerun from downloaded dependencies. The
 reproduction commands in the README describe that standard clean-checkout path.
 The Python checks exercise the implementation and do not replace the Lean proof.
 
-## Comparator: environment blocked, not passed
+## Comparator: fresh CI pending
 
-The following documented command was attempted for this package:
+A clean sandboxed CI build successfully compiled and exported the original
+Challenge and Solution, then reported a definition mismatch in `kernelClosed`.
+Independently copying source text had generated different elaborated auxiliary
+constants. The Challenge now imports `GDLCollision.Defs`, a canonical pure
+model module containing all 26 definitions and no result theorems. Its theorem
+statements remain independent placeholders, and the Solution provides the proofs.
 
-```sh
-cd lean
-lake env lake comparator --config=palomar/GDLCollision/comparator.json --json
-```
+The entire thirteen-module mathematical chain, umbrella, Challenge, Solution,
+and axiom audit was rebuilt successfully after this change, with
+`-DautoImplicit=false`. A fresh sandboxed Comparator/NanoDa CI check is pending.
+No sandbox protection is disabled, and no successful Comparator run is claimed
+until the accepted report is recorded here.
 
-Dependency resolution succeeded. Bubblewrap could not start the Challenge build,
-reporting exactly:
-
-```text
-bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted
-```
-
-The report marked the Challenge build as failed and all subsequent statement,
-axiom, and Lean/NanoDa kernel checks as skipped. No sandbox protection was
-disabled. The official prebuilt-export mode also sandboxes its kernel checks,
-so it would not remove this environment limitation.
-
-**No successful Comparator or NanoDa run is claimed.** Before submission, run
-this configuration on a host supporting the required sandbox. Source-level
-statement/definition synchronization and native Lean proof checking have passed;
-they are separately recorded above.
+The earlier local NETLINK_ROUTE failure remains in the historical report;
+GitHub Actions supplies a host with the required bubblewrap support.
 
 ## Scope and review
 

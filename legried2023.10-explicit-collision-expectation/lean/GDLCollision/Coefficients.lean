@@ -1,5 +1,7 @@
 module
 
+public import GDLCollision.Defs
+
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Tactic.Ring.Basic
@@ -12,14 +14,6 @@ open Finset
 namespace GDLCollision
 
 noncomputable section
-
-/-- Coefficient of `1 / ((1-q*z)*(1-w*z)^2)`. -/
-def weightedConvolution (q w : ℝ) (m : ℕ) : ℝ :=
-  ∑ j ∈ range (m + 1), ((j : ℝ) + 1) * w ^ j * q ^ (m - j)
-
-/-- Coefficient of `z*(1+q*z)/((1-q*z)*(1-w*z)^2)`, at `z^(m+1)`. -/
-def momentCoeff (q w : ℝ) (m : ℕ) : ℝ :=
-  2 * weightedConvolution q w m - ((m : ℝ) + 1) * w ^ m
 
 theorem weightedConvolution_zero (q w : ℝ) : weightedConvolution q w 0 = 1 := by
   simp [weightedConvolution]

@@ -14,10 +14,6 @@ lemma effectiveTail_ge {a p q : ℝ} (ha : 0 ≤ a) (ha1 : a < 1)
     (mul_nonneg ha (mul_nonneg (sub_nonneg.mpr hp1) (sub_nonneg.mpr hq1)))
     (stemDenom_pos ha ha1 hp1).le)
 
-def numeratorClosed (a p q c rA rB : ℝ) : ℝ :=
-  (1-a) * (positiveTailMass a p q * weightedKernel q (effectiveTail a p q) rA rB -
-    c * positiveTailMass (a*c) p q * weightedKernel q (effectiveTail (a*c) p q) rA rB)
-
 theorem survivalNumerator_closed {a p q c rA rB : ℝ} (ha : 0 ≤ a) (ha1 : a < 1)
     (hp : 0 ≤ p) (hp1 : p ≤ 1) (hq : 0 ≤ q) (hq1 : q < 1)
     (hc : 0 ≤ c) (hc1 : c ≤ 1) (hA : 0 ≤ rA) (hA1 : rA ≤ 1)

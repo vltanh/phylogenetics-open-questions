@@ -5,15 +5,15 @@ in `lean/lake-manifest.json`.
 
 ## Passed
 
-- Direct compilation by the pinned Lean compiler of `Defs`, `Witnesses`,
-  `Weights`, `Main`, and `Real`, followed by the separate Palomar Challenge and
+- Direct compilation by the pinned Lean compiler of `Defs`, `WitnessDefs`, `Witnesses`,
+  `Weights`, `Main`, `RealDefs`, and `Real`, followed by the separate Palomar Challenge and
   Solution. The final real-valued module, Challenge, and Solution were also
   compiled with `-DautoImplicit=false`, matching the package option.
 - `lean/scripts/Audit.lean`: every audited result depends on a subset of
   `propext`, `Classical.choice`, and `Quot.sound`. No `sorryAx`, compiler-trust
   axiom, or custom axiom occurs in the solution proofs.
-- `python3 lean/scripts/sync_challenge_defs.py --check`: every model definition
-  copied into the independent Challenge exactly matches the library source.
+- `python3 lean/scripts/sync_challenge_defs.py --check`: the Challenge imports only
+  canonical definition modules; all eight theorem statements match the Solution.
 - `python3 checks/verify.py`: all six triples satisfy independently implemented
   reconciliation and LCA checks and have the stated exact directed and symmetric
   component costs.
@@ -30,34 +30,25 @@ workspace's shared cache had been partially rebuilt. It did not replace any
 mathematical proof with an external computation. The finite proofs use
 `decide +kernel`; weighted identities and inequalities use ordinary proof terms.
 
-## Comparator: blocked by environment, not passed
+## Comparator: accepted, including both kernels
 
-The documented command was attempted:
+The clean sandboxed build in [GitHub Actions run 46278119417](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46278119417/job/141395902434)
+accepted all eight targets at commit `9adb75714a3b9711d2d048edda75112f1209d771`.
+The complete report is [docs/comparator-ci-report.json](docs/comparator-ci-report.json):
+`sandboxed: true`, statement comparison and axiom checks successful, and both
+`Lean default` and `nanoda` kernel reports successful. Comparator built and
+exported Challenge and Solution from a checkout with no project build cache.
 
-```sh
-cd lean
-lake env lake comparator --config=palomar/BinaryPLR/comparator.json --json
-```
+The Challenge imports the same pure model definitions as the Solution, without
+importing research proofs. This avoids elaboration-generated auxiliary
+constants differing between copied definitions. The synchronization script
+audits that import boundary and exact theorem statements.
 
-Dependency resolution succeeded. The sandbox could not start the Challenge
-build, reporting exactly:
-
-```text
-bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted
-```
-
-Comparator therefore reported failure before statement comparison, axiom
-comparison, or its Lean/NanoDa recheck. No sandbox protections were disabled.
-The official `--challenge-from-export` / `--solution-from-export` mode was
-considered as documented in `lake comparator --help`. Exporting the already
-compiled Challenge with the toolchain's `leanexport` was attempted first, but
-the exporter was killed with exit signal 9 after writing an incomplete export.
-No result from that partial export is used or distributed.
-
-**No successful Comparator or NanoDa run is claimed.** Run the supplied
-Comparator configuration on a host supporting bubblewrap before submission.
-It is configured to verify all eight Solution statements, the allowed standard
-axioms, and the Lean and NanoDa kernels.
+An earlier local attempt was blocked by the host's NETLINK_ROUTE restriction;
+the historical report is retained separately. An initial CI comparison also
+exposed the copied-definition issue. Neither unsuccessful attempt is treated
+as verification. The accepted run above used the required bubblewrap sandbox
+without disabling any protection.
 
 ## Review limits
 

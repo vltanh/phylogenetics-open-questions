@@ -29,10 +29,6 @@ theorem geometric_remainder_bound (f : ℕ → ℝ) {C w : ℝ} (hC : 0 ≤ C)
   rw [heq]
   exact ⟨tsum_nonneg (fun n => hf0 (n+M)), htail⟩
 
-noncomputable def partialCollision (a p q c rA rB : ℝ) (M : ℕ) : ℝ :=
-  (∑ m ∈ Finset.range M, leafWeight rA rB (m+1)*collisionMass a p q c (m+1)) /
-    survivalDenominator a p q c rA rB
-
 theorem conditionalCollision_tail {a p q c rA rB : ℝ} (ha : 0 ≤ a) (ha1 : a < 1)
     (hp : 0 ≤ p) (hp1 : p < 1) (hq : 0 ≤ q) (hq1 : q < 1)
     (hc : 0 ≤ c) (hc1 : c < 1) (hA : 0 ≤ rA) (hA1 : rA < 1)

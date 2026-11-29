@@ -7,12 +7,6 @@ public import GDLCollision.Analytic
 namespace GDLCollision
 noncomputable section
 
-/-- A closed form for the collision kernel, including its diagonal. -/
-def kernelClosed (q w z : ℝ) : ℝ :=
-  if w = q then z / (1 - q * z)
-  else 2 * q / (w - q) ^ 2 * (dilog (q * z) - dilog (w * z)) -
-    (q + w) / (w * (w - q)) * Real.log (1 - w * z)
-
 lemma abs_mul_lt_one {x z : ℝ} (hx : 0 ≤ x) (hx1 : x < 1)
     (hz : 0 ≤ z) (hz1 : z ≤ 1) : |x * z| < 1 := by
   rw [abs_of_nonneg (mul_nonneg hx hz)]
@@ -30,11 +24,6 @@ theorem hasSum_kernelClosed {q w z : ℝ} (hq : 0 ≤ q) (hqw : q ≤ w)
     have hwz := abs_mul_lt_one hw.le hw1 hz hz1
     simpa only [kernelClosed, if_neg he] using
       hasSum_kernel q w z (ne_of_gt hw) (sub_ne_zero.mpr he) hqz hwz
-
-/-- Inclusion-exclusion over the two sister species. -/
-def weightedKernel (q w rA rB : ℝ) : ℝ :=
-  kernelClosed q w 1 - kernelClosed q w rA - kernelClosed q w rB +
-    kernelClosed q w (rA * rB)
 
 theorem hasSum_weightedKernel {q w rA rB : ℝ} (hq : 0 ≤ q) (hqw : q ≤ w)
     (hw1 : w < 1) (hA : 0 ≤ rA) (hA1 : rA ≤ 1) (hB : 0 ≤ rB) (hB1 : rB ≤ 1) :
