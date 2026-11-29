@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "An exact SAT reduction for degree-four parsimony refinement"
+  description: >-
+    A uniform reduction from Boolean clause optimization to optimal parsimony refinement.
+    The input tree has maximum degree four, with its unresolved vertices on one path,
+    and 4n+2 distinctly labelled leaves. Every character is binary and balanced.
+    The parsimony score is an explicit baseline plus the number of clauses unsatisfied
+    by the local resolution choices. Neutral choices can be completed without increasing
+    the score. The formalization proves equivalence for every excess budget using explicit
+    ancestral assignments on arbitrary binary vertex-expansion refinements.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["cs.CC", "q-bio.PE"]
+  msc2020: ["68Q25", "05C05", "92D15"]
+
+sources:
+  - title: "An exact SAT reduction for degree-four parsimony refinement"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/dcm2.2-bounded-degree-parsimony"
+    relationship: other
+    note: "The manuscript docs/paper.pdf in this directory."
+  - title: "Solving Large Scale Phylogenetic Problems Using DCM2"
+    authors: ["Daniel H. Huson", "Lynn Vawter", "Tandy Warnow"]
+    type: article
+    location: "Proceedings of ISMB 1999, 118-129"
+    relationship: background
+    note: "Asks whether bounded-degree optimal parsimony refinement is polynomial-time solvable. Catalogue question dcm2.2."
+    author_endorsement: not-contacted
+  - title: "Refining Phylogenetic Trees Given Additional Data: An Algorithm Based on Parsimony"
+    authors: ["Taoyang Wu", "Vincent Moulton", "Mike Steel"]
+    id: "doi:10.1109/TCBB.2008.102"
+    type: article
+    location: "IEEE/ACM Transactions on Computational Biology and Bioinformatics 6 (2009), 118-125"
+    relationship: background
+    note: "The article's discussion asks specifically about maximum degree four. The printed article uses DOI .102; some catalogue metadata uses .100."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    The exact score identity, generic Fitch ancestral-state semantics, all-refinements
+    coverage from arbitrary binary port expansions, constructive Boolean completion,
+    every-budget feasibility equivalence with explicit ancestral assignments, distinct
+    leaves, degree-four bound, linear topology size, polynomial output matrix size,
+    balanced characters, and exact Hamming distance to a common background are proved.
+    The NP-completeness consequences use standard source-problem hardness and a
+    polynomial encoding/verifier argument in the paper; computational complexity
+    classes and a Turing-machine implementation are not defined in this Lean project.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI ChatGPT"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel problem exploration, followed by a division between the reduction,
+        tree-refinement structure and sparsity proofs, generic ancestral semantics,
+        independent exhaustive ancestral-assignment checks, and literature/manuscript audit.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared Linux execution environment"
+      prompting_notes: >-
+        Prioritize long-standing theoretical hardness questions from the catalogue,
+        prove meaningful results, and supply a matching paper and Lean/Palomar package.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer directed the project; agents developed the proof, Lean code and draft.
+    The challenge contains intentional proof holes and is excluded from the zero-sorry
+    count. The solution and all imported proof modules contain no proof holes.
+
+fidelity:
+  divergences: >-
+    The mathematical reduction and its supporting lemmas are formalized. Standard
+    source NP-hardness and conventional polynomial-time complexity consequences are
+    explicitly external to the Lean development. Refinement is represented by arbitrary
+    local binary vertex expansions, the standard equivalent rooted-tree description.
+
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: >-
+    Agent-reviewed; no human endorsement or journal review is claimed. The source
+    literature contains a conflicting solved marker in a later problems list; the
+    manuscript records the discrepancy and distinguishes fixed-character-parameter
+    algorithms from the unbounded-character degree-four problem.
+
+alignment:
+  namespace: "OPRChallenge"
+  statements:
+    - source: "Exact reduction: score identity"
+      lean: "OPRChallenge.exact_score"
+      module: "OPR.Solution"
+      status: proved
+    - source: "Exact reduction: coverage of every binary refinement"
+      lean: "OPRChallenge.refinement_coverage"
+      module: "OPR.Solution"
+      status: proved
+    - source: "Exact reduction: all excess budgets with ancestral semantics"
+      lean: "OPRChallenge.full_reduction"
+      module: "OPR.Solution"
+      status: proved
+    - source: "Ancestral-state minimum on a fixed tree"
+      lean: "OPRChallenge.ancestral_semantics"
+      module: "OPR.Solution"
+      status: proved
+    - source: "Input topology and output matrix bounds"
+      lean: "OPRChallenge.input_certificate"
+      module: "OPR.Solution"
+      status: proved
+    - source: "Balanced characters and sparse common-background differences"
+      lean: "OPRChallenge.sparse_balanced_data"
+      module: "OPR.Solution"
+      status: proved
+
+acknowledgements: "Lean 4 and its standard library."
