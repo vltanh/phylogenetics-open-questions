@@ -4,21 +4,20 @@ version: "v0.4"
 project:
   name: "The largest decisive quartet collection that fixing taxa fail to complete"
   description: >-
-    A collection of taxon sets is phylogenetically decisive when the restrictions of every binary
-    tree on all the taxa to the sets determine the tree; by a theorem of Steel and Sanderson this
-    holds exactly when every partition of the taxa into four nonempty blocks has a transversal
-    contained in one set. Fischer and Pott introduced fixing taxon traceability, a polynomial-time
-    test of decisiveness, constructed decisive collections on n taxa that fail it and cover
+    A collection of taxon sets is decisive when every partition of the taxa into four nonempty
+    blocks has a transversal contained in one set; by a theorem of Steel and Sanderson, this holds
+    exactly when the restrictions of every binary tree on all the taxa to the sets determine the
+    tree. Fischer and Pott introduced fixing taxon traceability, a polynomial-time test of
+    decisiveness, constructed decisive collections on n taxa that fail it and cover
     C(n,4) - 3n + 13 four-taxon sets, and conjectured that none covers more.
 
 
     This formalization proves the conjecture: for n at least 6, the largest number of four-taxon
     sets covered by a decisive collection that is not fixing taxon traceable is
-    C(n,4) - (3n - 13), and above that number the test completes exactly for the decisive
-    collections. It also proves the uniform theorem behind it: for k at least 3 and n at least
+    C(n,4) - (3n - 13), and above that number a collection is fixing taxon traceable exactly when
+    it is decisive. It also proves the uniform theorem behind it: for k at least 3 and n at least
     k + 2, the least size of a nonempty stable family of k-subsets of an n-set that contains no cut
-    is 3(n - k) - 1. Decisiveness is defined by the partition property of Steel and Sanderson;
-    their theorem relating it to trees is not formalized.
+    is 3(n - k) - 1, with the description of these families on k + 2 elements by graphs.
   authors:
     - "The-Anh Vu-Le"
   license: "Apache-2.0"
@@ -30,13 +29,13 @@ classification:
   msc2020: ["05D05", "05C65", "92D15"]
 
 sources:
-  - title: "The largest decisive quartet collection that fixing taxa fail to complete: the proof of Fischer and Pott's Conjecture 1 and of the least size of stable families with no cut, first presented in the paper docs/paper.pdf of this directory"
+  - title: "The largest decisive quartet collection that fixing taxa fail to complete"
     authors:
       - "The-Anh Vu-Le"
     type: original-proof
     location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/fischer2025-perfect.3-fixing-taxon-extremum"
     relationship: other
-    note: "The theorems formalized here are first presented in this paper, which the formalization accompanies."
+    note: "The paper docs/paper.pdf of this directory, which the formalization accompanies; its statements and proofs are those of the Lean code."
   - title: "Perfect taxon sampling and fixing taxon traceability: Introducing a class of phylogenetically decisive collections of taxon sets"
     authors:
       - "Mareike Fischer"
@@ -45,7 +44,7 @@ sources:
     type: article
     location: "Bulletin of Mathematical Biology 87 (2025), 94"
     relationship: background
-    note: "Defines fixing taxon traceability, constructs the extremal collections (Theorem 3.22) and states the conjecture (Conjecture 1) that the formalization proves. Their construction is not formalized as such; the formalization constructs its own extremal families."
+    note: "Defines fixing taxon traceability, constructs extremal collections (Theorem 3.22) and states the conjecture (Conjecture 1) that the formalization proves."
     author_endorsement: not-contacted
   - title: "Characterizing phylogenetically decisive taxon coverage"
     authors:
@@ -55,25 +54,18 @@ sources:
     type: article
     location: "Applied Mathematics Letters 23 (2010), 82-86"
     relationship: background
-    note: "Theorem 2, the four-way partition characterization of decisiveness, is not formalized: the formalization takes the partition property as its definition of a decisive collection."
+    note: "Theorem 2 characterizes decisiveness by four-way partitions; the paper and the formalization take this partition property as the definition of a decisive collection."
     author_endorsement: not-contacted
 
 related_formalizations: []
 
 status:
   scope: >-
-    Formalized: Fischer and Pott's Conjecture 1 with its attainment (Theorem 1.1 (a) and (b) of the
-    paper, fischer_pott_maximum), its consequence for collections above the threshold (Theorem
-    1.1 (c), dense_fixing_iff), the least size of a nonempty stable family of k-subsets with no
-    cut for every k at least 3 and n at least k + 2 (Theorem 1.2 and Corollary 3.3,
-    minimum_stable_deficit), the lower bound (Theorem 2.3) and the degree lemma (Lemma 2.2), the
-    cloning lemma (Lemma 3.2), the degree part of Theorem 3.1, and the description of what the
-    fixing rule leaves as the largest stable subfamily, independent of the order of its steps
-    (Lemma 4.1). Not formalized: the equivalence of the partition property with decisiveness for
-    trees (Steel and Sanderson's Theorem 2), which serves as the definition; the cycle part of
-    Theorem 3.1 and the uniqueness of the extremal family on k + 2 elements; the counts of
-    extremal families on six, seven and eight taxa, which the paper obtains by computation
-    (checks/verify.py).
+    Every result of the paper, by the paper's proofs: Theorem 1.1 (fischer_pott_maximum,
+    dense_fixing_iff), Theorem 1.2 and Corollary 3.3 (minimum_stable_deficit, with the uniqueness
+    of the extremal family on k + 2 elements), the lemmas and theorems of Sections 2 to 4, and the
+    remarks on small orders and on extremal collections. Decisiveness is the partition property,
+    as in the paper.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -92,35 +84,23 @@ automation:
     - method: agent
       models: ["Claude Opus 5.5"]
       framework: "Claude Code"
-      tool_setup: "One Claude Code agent laid the project out for Palomar, wrote the Defs module, the Challenge and the Solution, the axiom audit and the Comparator configuration, and wrote the text of the paper from the first manuscript, following the formalize-math-paper skill."
+      tool_setup: "Claude Code, following the formalize-math-paper skill: a main agent laid the project out for Palomar, wrote the Defs module, the Challenge, the Solution, the axiom audit and the Comparator configuration, rewrote the fixing rule as single steps with Lemma 4.1 by the paper's argument, rewrote the cloning lemma by the paper's proof, and wrote the text of the paper from the first manuscript; one subagent formalized Theorem 3.1, the uniqueness of the extremal family on k + 2 elements and the remark on small orders; another compared the paper's proofs with the Lean proofs."
       cost:
-        wall_time: "about half an hour"
+        wall_time: "about an hour and a quarter"
         spend_usd: "not tracked"
         hardware: "local machine"
-      prompting_notes: "The maintainer asked for this directory to be laid out with a Lean project holding the Palomar files, the paper in docs/ and a README, and for the paper to follow the maintainer's other papers."
+      prompting_notes: "The maintainer asked for this directory to be laid out with a Lean project holding the Palomar files, the paper in docs/ and a README, for the paper to follow the maintainer's other papers, for the paper and the Lean code to agree, and, where two proofs exist, for the shorter one on paper to be kept and formalized."
   spend_usd: "not tracked"
   notes: "The maintainer asked for a solution of an open question and directed the packaging; the AI systems wrote the proof, the Lean code and the paper. No person has checked the proof line by line. Lean's kernel checks the formal proofs. See the README of this directory."
 
 fidelity:
-  divergences: >-
-    A decisive collection is defined by the four-way partition property, Steel and Sanderson's
-    characterization of decisiveness, not by the uniqueness of trees. The fixing rule is
-    implemented as rounds in which every fixable set is filled at once; Lemma 4.1
-    (terminal_stable, stable_subset_terminal, terminal_erase_fixable) shows that single steps in
-    any order reach the same family. In the proofs of Lemma 3.2 and Corollary 3.3 a partition into
-    k nonempty blocks is represented by an onto colouring with k colours (Colors, with the bridge
-    noCut_of_colors). Corollary 3.3 starts from the five-cycle family with k = 3, whose stability
-    and absence of a cut are checked by computation, and adds k - 3 common elements to every member
-    (cone_stable, cone_noCut), where the paper takes these properties from Theorem 3.1; the cycle
-    part of Theorem 3.1 is not formalized. Otherwise the proofs follow the paper's. The maxima are
-    stated as greatest and least elements of sets of counts, with subtraction on natural numbers,
-    which does not truncate under the stated hypotheses.
+  divergences: "None: the formalization proves the paper's statements by the paper's proofs."
 
 review:
   status: self-assessed
   reviewers:
     - "none"
-  notes: "The Challenge's statements were compared with the paper by the agent that wrote this packaging. No independent review of the statements or the proofs has been made."
+  notes: "The Challenge's statements were compared with the paper by the agent that wrote this packaging, and a separate agent compared the paper's proofs with the Lean proofs result by result; the differences it found were removed. No person has reviewed the statements or the proofs."
 
 alignment:
   namespace: "FixingExtremumChallenge"
@@ -129,21 +109,21 @@ alignment:
       lean: "FixingExtremumChallenge.fischer_pott_maximum"
       module: "FixingExtremum.Solution"
       status: proved
-      note: "The greatest element of the set of coverage counts of decisive collections on which the fixing rule leaves a missing four-taxon set."
+      note: "The greatest element of the set of coverage counts of decisive collections that are not fixing taxon traceable."
     - source: "Theorem 1.1 (c)"
       lean: "FixingExtremumChallenge.dense_fixing_iff"
       module: "FixingExtremum.Solution"
       status: proved
-      note: "Above the maximum, the fixing rule completes exactly for decisive collections."
+      note: "Above the maximum, a collection is fixing taxon traceable exactly when it is decisive."
     - source: "Theorem 1.2 (Corollary 3.3)"
       lean: "FixingExtremumChallenge.minimum_stable_deficit"
       module: "FixingExtremum.Solution"
       status: proved
       note: "The least element of the set of sizes of nonempty stable k-uniform families with no cut."
     - source: "Lemma 4.1"
-      lean: "FixingExtremumChallenge.terminal_eq_greatest_stable"
+      lean: "FixingExtremumChallenge.fixing_ends_with_largest_stable"
       module: "FixingExtremum.Solution"
       status: proved
-      note: "What the fixing rule leaves is the largest stable subfamily; this ties the implemented rule to the paper's."
+      note: "Whatever the order of the fixing steps, the family left when no step applies is the largest stable subfamily."
 
 acknowledgements: "Lean 4 and Mathlib."

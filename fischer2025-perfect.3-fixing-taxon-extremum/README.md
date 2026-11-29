@@ -16,11 +16,11 @@ question `fischer2025-perfect.3` of the [catalogue](https://formal-phylogenetics
 
 This directory proves the conjecture, in a [paper](docs/paper.pdf) and in Lean 4 with Mathlib. So
 when fewer than `3n − 13` four-taxon sets are uncovered, the fixing test decides decisiveness
-exactly. OpenAI Codex found the proof, and no person has checked it; Lean's kernel checks every
-step, and every theorem depends only on Lean's standard axioms
-`propext`, `Classical.choice` and `Quot.sound`. The formalization takes Steel and Sanderson's
-partition characterization of decisiveness as its definition; their theorem that the
-characterization is equivalent to the uniqueness of trees is not formalized.
+exactly. OpenAI Codex found the proof, and no person has checked it. Every result of the paper is
+proved in Lean by the paper's own argument; Lean's kernel checks every step, and every theorem
+depends only on Lean's standard axioms `propext`, `Classical.choice` and `Quot.sound`. The paper and
+the Lean code call a collection decisive when it has Steel and Sanderson's partition property, which
+their theorem shows equivalent to the uniqueness of trees.
 
 ## Statements
 
@@ -33,14 +33,16 @@ once.
 
 * `DecisiveCoverage U loci`: every partition of `U` into four nonempty blocks has a transversal, one
   taxon from each block, contained in a locus. Steel and Sanderson (2010, Theorem 2) proved that a
-  collection has this property exactly when it is decisive.
-* `Completes U (cover4 U Q)`: the fixing rule, run on the uncovered four-taxon sets, leaves nothing.
-  The rule is implemented as rounds in which every set that can be filled is filled at once.
+  collection has this property exactly when the restrictions of every binary tree to its loci
+  determine the tree.
+* `FixingStep U D D'`: `D'` is `D` with one set removed that some outside taxon fixes, its four
+  replacements lying outside `D`; `FixingTaxonTraceable U loci`: fixing steps remove every uncovered
+  four-taxon set.
 
 ```lean
 theorem fischer_pott_maximum {α : Type*} [DecidableEq α] (U : Finset α) (hn : 6 ≤ U.card) :
     IsGreatest {m : ℕ | ∃ loci : Finset (Finset α), DecisiveCoverage U loci ∧
-        ¬Completes U (cover4 U (coveredQuartets U loci)) ∧ (coveredQuartets U loci).card = m}
+        ¬FixingTaxonTraceable U loci ∧ (coveredQuartets U loci).card = m}
       (U.card.choose 4 - (3 * U.card - 13))
 ```
 
@@ -49,7 +51,7 @@ theorem fischer_pott_maximum {α : Type*} [DecidableEq α] (U : Finset α) (hn :
 | `fischer_pott_maximum` | for `n ≥ 6`, the largest number of four-taxon sets that a decisive collection failing the test can cover is `C(n,4) − (3n − 13)` | Theorem 1.1 (a), (b) |
 | `dense_fixing_iff` | a collection that covers more passes the test exactly when it is decisive | Theorem 1.1 (c) |
 | `minimum_stable_deficit` | for `k ≥ 3` and `n ≥ k + 2`, the least size of a nonempty stable family of `k`-subsets of an `n`-set that contains no cut is `3(n − k) − 1` | Theorem 1.2 |
-| `terminal_eq_greatest_stable` | what the fixing rule leaves of a family is its largest stable subfamily, whatever the order of the steps | Lemma 4.1 |
+| `fixing_ends_with_largest_stable` | whatever the order of the steps, the family left when no step applies is the largest stable subfamily | Lemma 4.1 |
 
 Subtraction is on `ℕ`, and it does not truncate under the hypotheses.
 
@@ -72,11 +74,11 @@ taxa with different profiles force further members that contain both, and taxa w
 can be represented by one of them.
 
 On `k + 2` elements the complements of the members of `D` are the edges of a graph, and the two
-conditions say that the graph has no vertex of degree one and no cycle of length three or four. The
-five-cycle gives the minimum for `k = 3`. Cloning a vertex of the cycle adds three members at each
-larger order, and adding `k − 3` common elements to every member raises `k`. Taken as the uncovered
-four-taxon sets, these families are decisive collections on which the fixing rule makes no progress,
-and they attain the bound.
+conditions say that the graph has no vertex of degree one and no cycle of length three or four. A
+five-cycle, with the other vertices isolated, gives the minimum, and it is the only extremal family
+up to relabelling. Cloning a vertex of the cycle adds three members at each larger order. Taken as
+the uncovered four-taxon sets, these families are decisive collections on which the fixing rule
+makes no progress, and they attain the bound.
 
 ## Status
 
@@ -91,22 +93,20 @@ them.
 | Lemma 2.1 | `restrict_stable`, `noCut_of_subset` | [`Restriction`](lean/FixingExtremum/Restriction.lean), [`Closure`](lean/FixingExtremum/Closure.lean) |
 | Lemma 2.2 | `degree_at_least_three` | [`Degree`](lean/FixingExtremum/Degree.lean) |
 | Theorem 2.3 | `stable_deficit_bound` | [`Main`](lean/FixingExtremum/Main.lean) |
-| Theorem 3.1, degree part | `stable_iff_complement_degrees` | [`Girth`](lean/FixingExtremum/Girth.lean) |
-| Lemma 3.2 | `Sharp.Example.clone` | [`Sharp`](lean/FixingExtremum/Sharp.lean) |
-| Corollary 3.3, Theorem 1.2 | `minimum_stable_deficit` | [`Main`](lean/FixingExtremum/Main.lean), [`Pentagon`](lean/FixingExtremum/Pentagon.lean), [`Cone`](lean/FixingExtremum/Cone.lean) |
-| Lemma 4.1 | `terminal_stable`, `stable_subset_terminal`, `terminal_erase_fixable` | [`Closure`](lean/FixingExtremum/Closure.lean) |
-| Theorem 1.1 | `fischer_pott_maximum`, `dense_fixing_iff` | [`Main`](lean/FixingExtremum/Main.lean), [`Taxa`](lean/FixingExtremum/Taxa.lean) |
+| Theorem 3.1 | `stable_iff_complement_degrees`, `noCut_iff_no_triangle_no_fourCycle`, `stable_noCut_iff`, `stable_noCut_card_five_iff` | [`Girth`](lean/FixingExtremum/Girth.lean), [`Small`](lean/FixingExtremum/Small.lean) |
+| Lemma 3.2 | `clone_stable`, `clone_noCut`, `clone_card`, `clone_degree` | [`Clone`](lean/FixingExtremum/Clone.lean) |
+| Corollary 3.3, Theorem 1.2 | `minimum_stable_deficit`, `all_taxon_sets_attain`, `cycleFamily_unique` | [`Main`](lean/FixingExtremum/Main.lean), [`Sharp`](lean/FixingExtremum/Sharp.lean), [`Small`](lean/FixingExtremum/Small.lean) |
+| Remark 3.4 | `eq_empty_of_card_le_succ` | [`Small`](lean/FixingExtremum/Small.lean) |
+| Lemma 4.1 | `fixing_terminates`, `fixing_ends`, `fixing_ends_with_largest_stable` | [`Closure`](lean/FixingExtremum/Closure.lean) |
+| Lemma 4.2 | `card_sections`, `sections_nonempty`, `sections_stable`, `traceable_implies_noCut` | [`Partition`](lean/FixingExtremum/Partition.lean), [`Taxa`](lean/FixingExtremum/Taxa.lean) |
+| Theorem 1.1 | `decisiveCoverage_iff_noCut`, `fischer_pott_maximum`, `dense_fixing_iff` | [`Taxa`](lean/FixingExtremum/Taxa.lean), [`Main`](lean/FixingExtremum/Main.lean) |
+| Remark 4.3 | `extremal_no_step` | [`Main`](lean/FixingExtremum/Main.lean) |
 
-The paper proves in the text alone the cycle part of Theorem 3.1 and the uniqueness of the extremal
-family on `k + 2` elements. In Lean the sharp examples start from the five-cycle family for `k = 3`,
-whose two properties are checked by computation, where the paper takes them from Theorem 3.1; cloning
-and common elements then give every order and every `k`.
-
-[`checks/verify.py`](checks/verify.py), which uses only Python's standard library, checks the
-extremal families by exhaustive search. On six taxa it runs the fixing rule on every one of the
-`2^15` families of four-taxon sets. On seven and eight taxa it searches for every smallest stable
-family with no cut that contains one designated four-set, and compares the results with every
-relabelling of the construction. It also checks the construction for `3 ≤ k ≤ 6` and
+Beside the proofs, [`checks/verify.py`](checks/verify.py), which uses only Python's standard
+library, counts the extremal families by exhaustive search. On six taxa it runs the fixing rule on
+every one of the `2^15` families of four-taxon sets. On seven and eight taxa it searches for every
+smallest stable family with no cut that contains one designated four-set, and compares the results
+with every relabelling of the construction. It also checks the construction for `3 ≤ k ≤ 6` and
 `k + 2 ≤ n ≤ 11`.
 
 | Taxa | Largest number of covered four-taxon sets | Extremal families, labelled | Up to relabelling |
@@ -167,32 +167,33 @@ lean/                          the Lean project
     Defs.lean                  the definitions of the statements, shared with the Challenge
     Base.lean                  profiles
     Restriction.lean           restriction to a smaller set of taxa; the step with equal profiles
-    Closure.lean               the fixing rule and the largest stable subfamily
     Degree.lean                every taxon lies in three members
     Partition.lean             transversals of a partition as independent choices from its blocks
     Profiles.lean              counting with profiles
     Equal.lean                 a class of equal profiles replaced by one representative
     Exceptional.lean           two unequal profiles in a block of two
     Arithmetic.lean            the inequalities of the counting
-    Girth.lean                 families on k + 2 elements as graphs
-    Sharp.lean                 cloning, and onto colourings in place of partitions
-    Pentagon.lean              the five-cycle family and its growth to every order
-    Cone.lean                  adding a common element to every member
+    Girth.lean                 families on k + 2 elements as graphs: the degrees
+    Small.lean                 families on k + 2 elements: cuts, the five-cycle, below k + 2
+    Clone.lean                 cloning an element
+    Sharp.lean                 the sharp examples at every order
+    Closure.lean               the fixing rule and the largest stable subfamily
     Taxa.lean                  from collections of loci to covered four-taxon sets
     Main.lean                  the lower bound and the main theorems
   palomar/FixingExtremum/      the Palomar submission
   scripts/                     the axiom audit and the check of the copied definitions
 docs/                          the paper and its LaTeX source
-checks/verify.py               the computations
+checks/verify.py               the counts of extremal families by exhaustive search
 ```
 
 ## Credits
 
 The-Anh Vu-Le directed the work. OpenAI Codex (GPT-6.2), asked to solve an open question of the
-catalogue, chose this one, found the proof, and wrote the Lean formalization, the computations and a
-first manuscript. Claude Opus 5.5 (Anthropic), in Claude Code, laid the project out for Palomar,
-wrote the definitions module, the Challenge, the Solution and the audit, and wrote the paper and this
-README. The `automation` section of
+catalogue, chose this one, found the proof, and wrote most of the Lean formalization, the
+computations and a first manuscript. Claude Opus 5.5 (Anthropic), in Claude Code, laid the project
+out for Palomar; wrote the definitions module, the Challenge, the Solution and the audit; wrote the
+Lean proofs of Theorem 3.1, Lemma 3.2 and Section 4 of the paper, so that every proof follows the
+paper's; and wrote the paper and this README. The `automation` section of
 [`formalization.yaml`](lean/palomar/FixingExtremum/formalization.yaml) records how.
 
 ## License

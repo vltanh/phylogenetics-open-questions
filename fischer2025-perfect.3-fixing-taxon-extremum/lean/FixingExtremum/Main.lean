@@ -4,7 +4,7 @@ public import FixingExtremum.Partition
 public import FixingExtremum.Restriction
 public import FixingExtremum.Exceptional
 public import FixingExtremum.Taxa
-public import FixingExtremum.Pentagon
+public import FixingExtremum.Sharp
 
 @[expose] public section
 
@@ -108,7 +108,7 @@ theorem stable_deficit_bound {k : ℕ} (hk : 3 ≤ k) (U : Finset α) (D : Finse
 subtraction is grouped to accord with truncated natural-number arithmetic. -/
 theorem fischer_pott_upper {U : Finset α} {Q : Finset (Finset α)}
     (covered : Q ⊆ U.powersetCard 4) (decisive : NoCut 4 U (cover4 U Q))
-    (failed : ¬Completes U (cover4 U Q)) :
+    (failed : ¬Relation.ReflTransGen (FixingStep U) (cover4 U Q) ∅) :
     Q.card ≤ U.card.choose 4 - (3*U.card-13) :=
   coverage_bound_of_stable_bound covered decisive failed (fun D un ne st nc => by
     have h := stable_deficit_bound (by decide : 3 ≤ 4) U D un st nc ne
@@ -117,7 +117,7 @@ theorem fischer_pott_upper {U : Finset α} {Q : Finset (Finset α)}
 /-- The same upper bound for collections of arbitrary taxon sets. -/
 theorem fischer_pott_loci {U : Finset α} {loci : Finset (Finset α)}
     (decisive : DecisiveCoverage U loci)
-    (failed : ¬Completes U (cover4 U (coveredQuartets U loci))) :
+    (failed : ¬FixingTaxonTraceable U loci) :
     (coveredQuartets U loci).card ≤ U.card.choose 4 - (3*U.card-13) :=
   fischer_pott_upper (coveredQuartets_subset ..) (decisiveCoverage_iff_noCut.mp decisive) failed
 
@@ -125,8 +125,8 @@ theorem fischer_pott_loci {U : Finset α} {loci : Finset (Finset α)}
 recognizes precisely the locus collections satisfying the four-way partition property. -/
 theorem dense_fixing_iff {U : Finset α} {loci : Finset (Finset α)}
     (dense : U.card.choose 4 - (3*U.card-13) < (coveredQuartets U loci).card) :
-    Completes U (cover4 U (coveredQuartets U loci)) ↔ DecisiveCoverage U loci := by
-  refine ⟨fun done => decisiveCoverage_iff_noCut.mpr (completes_implies_noCut done), ?_⟩
+    FixingTaxonTraceable U loci ↔ DecisiveCoverage U loci := by
+  refine ⟨fun done => decisiveCoverage_iff_noCut.mpr (traceable_implies_noCut done), ?_⟩
   intro dec
   by_contra failed
   exact (Nat.not_lt_of_ge (fischer_pott_loci dec failed)) dense
@@ -135,23 +135,51 @@ theorem dense_fixing_iff {U : Finset α} {loci : Finset (Finset α)}
 the fixing procedure stops with missing quadruples. -/
 def untraceableCounts (U : Finset α) : Set ℕ :=
   {m | ∃ loci : Finset (Finset α), DecisiveCoverage U loci ∧
-    ¬Completes U (cover4 U (coveredQuartets U loci)) ∧ (coveredQuartets U loci).card = m}
+    ¬FixingTaxonTraceable U loci ∧ (coveredQuartets U loci).card = m}
 
 /-- **Theorem 1.1**(a) and (b) (`thm:main`). The exact maximum, attained on each given finite
 set of at least six taxon labels. -/
 theorem fischer_pott_maximum (U : Finset α) (hn : 6 ≤ U.card) :
     IsGreatest (untraceableCounts U) (U.card.choose 4 - (3*U.card-13)) := by
-  obtain ⟨D,un,st,nc,ne,card⟩ := Sharp.all_taxon_sets_attain U (by decide : 3 ≤ 4) hn
+  obtain ⟨D,un,st,nc,ne,card⟩ := all_taxon_sets_attain U (by decide : 3 ≤ 4) hn
   obtain ⟨Q,sub,dec,failed,sz⟩ := stable_attains_coverage un ne st nc
   have eq := coveredQuartets_eq_self sub
   have dsize : D.card = 3*U.card-13 := by omega
   constructor
   · refine ⟨Q, ?_, ?_, ?_⟩
     · exact decisiveCoverage_iff_noCut.mpr (by simpa only [eq] using dec)
-    · simpa [eq] using failed
+    · change ¬Relation.ReflTransGen _ (cover4 U (coveredQuartets U Q)) ∅
+      rw [eq]
+      exact failed
     · simpa [eq,dsize] using sz
   · rintro m ⟨loci,hl,hf,rfl⟩
     exact fischer_pott_loci hl hf
+
+/-- **Remark 4.3** (`rem:extremal`). At the maximum no fixing step applies: the uncovered quadruples
+of a decisive collection that is not fixing taxon traceable and covers `C(n,4) - (3n - 13)` of them
+already form a stable family. -/
+theorem extremal_no_step {U : Finset α} {loci : Finset (Finset α)}
+    (decisive : DecisiveCoverage U loci) (failed : ¬FixingTaxonTraceable U loci)
+    (extremal : (coveredQuartets U loci).card = U.card.choose 4 - (3*U.card-13)) :
+    ∀ D', ¬FixingStep U (cover4 U (coveredQuartets U loci)) D' := by
+  let Q := coveredQuartets U loci
+  obtain ⟨D, steps, done⟩ := fixing_ends U (cover4 U Q)
+  obtain ⟨st, small, -⟩ := fixing_ends_with_largest_stable U steps done
+  have uni : Uniform 4 U D := uniform_iff_subset.mpr (small.trans Finset.sdiff_subset)
+  have hn : D.Nonempty := by
+    by_contra empty
+    rw [Finset.not_nonempty_iff_eq_empty.mp empty] at steps
+    exact failed steps
+  have lb := stable_deficit_bound (by decide : 3 ≤ 4) U D uni st
+    (noCut_of_subset (decisiveCoverage_iff_noCut.mp decisive) small) hn
+  have cnt := cover4_count (uniform_iff_subset.mpr (coveredQuartets_subset U loci))
+  have le := Finset.card_le_card small
+  have eq : D = cover4 U Q := Finset.eq_of_subset_of_card_le small (by
+    change (cover4 U Q).card + Q.card = _ at cnt
+    change Q.card = _ at extremal
+    omega)
+  intro D' step
+  exact done D' (eq ▸ step)
 
 /-- **Corollary 3.3** (`cor:sharp`), which is **Theorem 1.2** (`thm:uniform`). The sharp deficit for
 the uniform generalization, on arbitrary vertex labels. -/
@@ -159,7 +187,7 @@ theorem minimum_stable_deficit {k : ℕ} (U : Finset α) (hk : 3 ≤ k) (hn : k+
     IsLeast {m : ℕ | ∃ D : Finset (Finset α), Uniform k U D ∧ Stable U D ∧ NoCut k U D ∧
       D.Nonempty ∧ D.card = m} (3*(U.card-k)-1) := by
   constructor
-  · exact Sharp.all_taxon_sets_attain U hk hn
+  · exact all_taxon_sets_attain U hk hn
   · rintro m ⟨D,un,st,nc,ne,rfl⟩
     have h := stable_deficit_bound hk U D un st nc ne
     omega

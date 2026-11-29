@@ -5,9 +5,9 @@ public import FixingExtremum.Partition
 
 @[expose] public section
 
-/-! From a collection of taxon subsets to covered quadruples and the
-    Steel--Sanderson four-way criterion. Completion is sufficient because
-    any missed cut is itself a nonempty stable family. -/
+/-! From a collection of loci to its covered quadruples: decisiveness is the absence of a cut in
+the uncovered ones, and a collection that is fixing taxon traceable is decisive, because the
+transversals of a partition form a nonempty stable family. -/
 namespace FixingExtremum
 
 open Finset
@@ -64,8 +64,8 @@ theorem coveredQuartets_eq_self {Q : Finset (Finset α)} {U : Finset α}
   · intro hf
     exact mem_filter.mpr ⟨h hf,F,hf,Subset.rfl⟩
 
-/-- Every partition-transversal family is stable. A new vertex can replace
-    the unique old representative of its own block. -/
+/-- **Lemma 4.2** (`lem:traceable`), first part. The transversals of a partition form a stable
+family: a new element replaces the element of its own block. -/
 theorem sections_stable {k : ℕ} {U : Finset α} {P : Finset (Finset α)}
     (part : IsPartition k U P) : Stable U (sections P) := by
   intro F hF v hv _
@@ -87,12 +87,15 @@ theorem sections_nonempty {k : ℕ} {U : Finset α} {P : Finset (Finset α)}
   rw [card_sections P part.2.2.2.1]
   exact Finset.prod_pos (fun B hB => card_pos.mpr (part.2.1 B hB))
 
-theorem completes_implies_noCut {k : ℕ} {U : Finset α} {D : Finset (Finset α)}
-    (done : Completes U D) : NoCut k U D := by
+/-- **Lemma 4.2** (`lem:traceable`). If fixing steps fix every set of `D`, then `D` contains no
+cut: the transversals of a cut would form a nonempty stable subfamily, which survives every step. -/
+theorem traceable_implies_noCut {k : ℕ} {U : Finset α} {D : Finset (Finset α)}
+    (done : Relation.ReflTransGen (FixingStep U) D ∅) : NoCut k U D := by
   classical
   intro P part
   by_contra! h
   have sub : sections P ⊆ D := fun F hF => h F (mem_sections.mp hF)
-  exact completes_iff_no_stable.mp done ⟨_,sub,sections_nonempty part,sections_stable part⟩
+  obtain ⟨F, hF⟩ := sections_nonempty part
+  exact notMem_empty F (stable_survives_steps sub (sections_stable part) done hF)
 
 end FixingExtremum

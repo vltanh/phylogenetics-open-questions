@@ -13,8 +13,8 @@ public meta import Lean.DocString
 -- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
 import all FixingExtremum.Arithmetic
 import all FixingExtremum.Base
+import all FixingExtremum.Clone
 import all FixingExtremum.Closure
-import all FixingExtremum.Cone
 import all FixingExtremum.Defs
 import all FixingExtremum.Degree
 import all FixingExtremum.Equal
@@ -22,10 +22,10 @@ import all FixingExtremum.Exceptional
 import all FixingExtremum.Girth
 import all FixingExtremum.Main
 import all FixingExtremum.Partition
-import all FixingExtremum.Pentagon
 import all FixingExtremum.Profiles
 import all FixingExtremum.Restriction
 import all FixingExtremum.Sharp
+import all FixingExtremum.Small
 import all FixingExtremum.Taxa
 import all FixingExtremum.Solution
 
@@ -72,22 +72,33 @@ meta def externalResults : List (String × Name) :=
 
 /-- The numbered results of the paper, in the order of the paper. -/
 meta def paperResults : List (String × Name) :=
-  [("Thm 1.1(a,b)", ``FixingExtremum.fischer_pott_maximum),
+  [("Thm 1.1", ``FixingExtremum.decisiveCoverage_iff_noCut),
+   ("Thm 1.1(a,b)", ``FixingExtremum.fischer_pott_maximum),
    ("Thm 1.1(c)", ``FixingExtremum.dense_fixing_iff),
    ("Lemma 2.1", ``FixingExtremum.restrict_stable),
    ("Lemma 2.1", ``FixingExtremum.noCut_of_subset),
    ("Lemma 2.2", ``FixingExtremum.degree_at_least_three),
    ("Thm 2.3", ``FixingExtremum.stable_deficit_bound),
-   ("Thm 3.1 (degrees)", ``FixingExtremum.stable_iff_complement_degrees),
-   ("Lemma 3.2", ``FixingExtremum.Sharp.Example.clone),
+   ("Thm 3.1", ``FixingExtremum.stable_noCut_iff),
+   ("Thm 3.1", ``FixingExtremum.stable_noCut_card_five_iff),
+   ("Lemma 3.2", ``FixingExtremum.clone_stable),
+   ("Lemma 3.2", ``FixingExtremum.clone_noCut),
+   ("Lemma 3.2", ``FixingExtremum.clone_card),
+   ("Lemma 3.2", ``FixingExtremum.clone_degree),
    ("Cor 3.3, Thm 1.2", ``FixingExtremum.minimum_stable_deficit),
-   ("Lemma 4.1", ``FixingExtremum.terminal_stable),
-   ("Lemma 4.1", ``FixingExtremum.stable_subset_terminal)]
+   ("Cor 3.3", ``FixingExtremum.cycleFamily_unique),
+   ("Remark 3.4", ``FixingExtremum.eq_empty_of_card_le_succ),
+   ("Lemma 4.1", ``FixingExtremum.fixing_terminates),
+   ("Lemma 4.1", ``FixingExtremum.fixing_ends),
+   ("Lemma 4.1", ``FixingExtremum.fixing_ends_with_largest_stable),
+   ("Lemma 4.2", ``FixingExtremum.sections_stable),
+   ("Lemma 4.2", ``FixingExtremum.traceable_implies_noCut),
+   ("Remark 4.3", ``FixingExtremum.extremal_no_step)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/PaperName/comparator.json`), as the Solution restates them. -/
 meta def solutionResults : List Name :=
-  [``FixingExtremumChallenge.terminal_eq_greatest_stable,
+  [``FixingExtremumChallenge.fixing_ends_with_largest_stable,
    ``FixingExtremumChallenge.fischer_pott_maximum,
    ``FixingExtremumChallenge.dense_fixing_iff,
    ``FixingExtremumChallenge.minimum_stable_deficit]

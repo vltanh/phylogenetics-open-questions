@@ -13,28 +13,28 @@ namespace FixingExtremumChallenge
 
 open FixingExtremum
 
-/-- What the fixing rule leaves of `D` is the largest stable subfamily of `D`: it is stable,
-contained in `D`, and contains every stable subfamily of `D`. -/
-theorem terminal_eq_greatest_stable {α : Type*} [DecidableEq α] (U : Finset α)
-    (D : Finset (Finset α)) :
-    Stable U (terminal U D) ∧ terminal U D ⊆ D ∧
-      ∀ E ⊆ D, Stable U E → E ⊆ terminal U D := by
-  exact ⟨terminal_stable U D, terminal_subset U D, fun E sub st => stable_subset_terminal sub st⟩
+/-- Whatever the order of the fixing steps, when no step applies the family left is the largest
+stable subfamily of the family `D₀` they started from. -/
+theorem fixing_ends_with_largest_stable {α : Type*} [DecidableEq α] (U : Finset α)
+    {D₀ D : Finset (Finset α)} (steps : Relation.ReflTransGen (FixingStep U) D₀ D)
+    (done : ∀ D', ¬FixingStep U D D') :
+    Stable U D ∧ D ⊆ D₀ ∧ ∀ E ⊆ D₀, Stable U E → E ⊆ D := by
+  exact FixingExtremum.fixing_ends_with_largest_stable U steps done
 
 /-- **Fischer and Pott's Conjecture 1.** On a set of `n ≥ 6` taxa, the largest number of covered
-quadruples of a decisive collection of loci on which the fixing rule leaves a missing quadruple is
+quadruples of a decisive collection of loci that is not fixing taxon traceable is
 `C(n,4) - (3n - 13)`. -/
 theorem fischer_pott_maximum {α : Type*} [DecidableEq α] (U : Finset α) (hn : 6 ≤ U.card) :
     IsGreatest {m : ℕ | ∃ loci : Finset (Finset α), DecisiveCoverage U loci ∧
-        ¬Completes U (cover4 U (coveredQuartets U loci)) ∧ (coveredQuartets U loci).card = m}
+        ¬FixingTaxonTraceable U loci ∧ (coveredQuartets U loci).card = m}
       (U.card.choose 4 - (3 * U.card - 13)) := by
   exact FixingExtremum.fischer_pott_maximum U hn
 
-/-- Above the maximum of `fischer_pott_maximum`, the fixing rule completes exactly for the
-decisive collections. -/
+/-- Above the maximum of `fischer_pott_maximum`, a collection is fixing taxon traceable exactly when
+it is decisive. -/
 theorem dense_fixing_iff {α : Type*} [DecidableEq α] {U : Finset α} {loci : Finset (Finset α)}
     (dense : U.card.choose 4 - (3 * U.card - 13) < (coveredQuartets U loci).card) :
-    Completes U (cover4 U (coveredQuartets U loci)) ↔ DecisiveCoverage U loci := by
+    FixingTaxonTraceable U loci ↔ DecisiveCoverage U loci := by
   exact FixingExtremum.dense_fixing_iff dense
 
 /-- For `k ≥ 3` and `n ≥ k + 2`, the least size of a nonempty stable family of `k`-subsets of a set

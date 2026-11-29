@@ -4,105 +4,98 @@ public import FixingExtremum.Base
 
 @[expose] public section
 
-/-! Terminal missing facets for the fixing rule, and its translation to the
-    number of covered quadruples. One pass simultaneously removes precisely
-    the missing facets for which an outside fixing taxon is available. -/
+/-! # The fixing rule
+
+A fixing step removes from the family of uncovered quadruples a set that some outside taxon fixes.
+Whatever the order of the steps, the rule ends with the largest stable subfamily of the uncovered
+sets (Lemma 4.1), and it fixes every set exactly when there is no nonempty stable subfamily. The
+second half translates bounds on the uncovered sets into bounds on the covered ones. -/
 namespace FixingExtremum
 
-open Finset
+open Finset Relation
 variable {α : Type*} [DecidableEq α]
 
-theorem fixingPass_subset (U : Finset α) (D : Finset (Finset α)) :
-    fixingPass U D ⊆ D := filter_subset ..
+theorem FixingStep.subset {U : Finset α} {D D' : Finset (Finset α)} (step : FixingStep U D D') :
+    D' ⊆ D := by
+  obtain ⟨F, _, rfl⟩ := step
+  exact erase_subset _ _
 
-theorem fixingPass_eq_iff {U : Finset α} {D : Finset (Finset α)} :
-    fixingPass U D = D ↔ Stable U D := by
-  constructor
-  · intro eq F hF
-    exact (mem_filter.mp (eq.symm ▸ hF : F ∈ fixingPass U D)).2
-  · intro st
-    exact Subset.antisymm (fixingPass_subset ..) (fun F hF => mem_filter.mpr ⟨hF, st F hF⟩)
+theorem steps_subset {U : Finset α} {D₀ D : Finset (Finset α)}
+    (steps : ReflTransGen (FixingStep U) D₀ D) : D ⊆ D₀ := by
+  induction steps with
+  | refl => exact Subset.rfl
+  | tail _ step ih => exact step.subset.trans ih
 
-/-- Any stable subfamily survives a single simultaneous fixing pass. -/
-theorem stable_subset_pass {U : Finset α} {D E : Finset (Finset α)} (sub : E ⊆ D)
-    (st : Stable U E) : E ⊆ fixingPass U D := by
-  intro F hF
-  refine mem_filter.mpr ⟨sub hF, ?_⟩
-  intro v hv hnot
-  obtain ⟨u,hu,hnew⟩ := st F hF v hv hnot
-  exact ⟨u,hu,sub hnew⟩
+/-- A stable subfamily of the current family survives a fixing step: a member that the step could
+remove has, by stability, a second member in the same five-set. -/
+theorem stable_survives_step {U : Finset α} {D D' E : Finset (Finset α)} (sub : E ⊆ D)
+    (st : Stable U E) (step : FixingStep U D D') : E ⊆ D' := by
+  obtain ⟨F, ⟨_, v, hv, vF, out⟩, rfl⟩ := step
+  intro G hG
+  refine mem_erase.mpr ⟨?_, sub hG⟩
+  rintro rfl
+  obtain ⟨u, hu, mem⟩ := st G hG v hv vF
+  exact out u hu (sub mem)
 
-private theorem passes_subset (U : Finset α) (r : ℕ) (D : Finset (Finset α)) :
-    fixingPasses U r D ⊆ D := by
-  induction r generalizing D with
-  | zero => exact Subset.rfl
-  | succ r ih => exact (ih _).trans (fixingPass_subset ..)
+theorem stable_survives_steps {U : Finset α} {D₀ D E : Finset (Finset α)} (sub : E ⊆ D₀)
+    (st : Stable U E) (steps : ReflTransGen (FixingStep U) D₀ D) : E ⊆ D := by
+  induction steps with
+  | refl => exact sub
+  | tail _ step ih => exact stable_survives_step ih st step
 
-theorem terminal_subset (U : Finset α) (D : Finset (Finset α)) : terminal U D ⊆ D :=
-  passes_subset U D.card D
+/-- When no fixing step applies, the family is stable. -/
+theorem stable_of_no_step {U : Finset α} {D : Finset (Finset α)}
+    (done : ∀ D', ¬FixingStep U D D') : Stable U D := by
+  intro F hF y hy yF
+  by_contra! h
+  exact done _ ⟨F, ⟨hF, y, hy, yF, h⟩, rfl⟩
 
-private theorem passes_eq {U : Finset α} {D : Finset (Finset α)} (r : ℕ) (st : Stable U D) :
-    fixingPasses U r D = D := by
-  induction r with
-  | zero => rfl
-  | succ r ih => simpa [fixingPasses, fixingPass_eq_iff.mpr st] using ih
+/-- No fixing step applies to a stable family. -/
+theorem no_step_of_stable {U : Finset α} {D : Finset (Finset α)} (st : Stable U D)
+    (D' : Finset (Finset α)) : ¬FixingStep U D D' := by
+  rintro ⟨F, ⟨hF, v, hv, vF, out⟩, -⟩
+  obtain ⟨u, hu, mem⟩ := st F hF v hv vF
+  exact out u hu mem
 
-theorem terminal_eq_of_stable {U : Finset α} {D : Finset (Finset α)}
-    (h : Stable U D) : terminal U D = D := passes_eq _ h
+/-- **Lemma 4.1** (`lem:terminal`). Whatever the order of its steps, the fixing rule ends with the
+largest stable subfamily of the family it starts from. -/
+theorem fixing_ends_with_largest_stable (U : Finset α) {D₀ D : Finset (Finset α)}
+    (steps : ReflTransGen (FixingStep U) D₀ D) (done : ∀ D', ¬FixingStep U D D') :
+    Stable U D ∧ D ⊆ D₀ ∧ ∀ E ⊆ D₀, Stable U E → E ⊆ D :=
+  ⟨stable_of_no_step done, steps_subset steps, fun _ sub st => stable_survives_steps sub st steps⟩
 
-private theorem stable_after_card (U : Finset α) (r : ℕ) (D : Finset (Finset α))
-    (enough : D.card ≤ r) : Stable U (fixingPasses U r D) := by
-  induction r generalizing D with
-  | zero =>
-    have hz : D = ∅ := Finset.card_eq_zero.mp (by omega)
-    subst D
-    simp [fixingPasses, Stable]
-  | succ r ih =>
-    by_cases st : Stable U D
-    · simpa [passes_eq (r+1) st] using st
-    · have shrink := Finset.card_lt_card <|
-        Finset.ssubset_iff_subset_ne.mpr ⟨fixingPass_subset U D, fun h => st (fixingPass_eq_iff.mp h)⟩
-      exact ih (fixingPass U D) (by omega)
+/-- **Lemma 4.1** (`lem:terminal`), first part. The fixing rule ends after finitely many steps:
+each step removes a set, so there is no infinite sequence of steps. -/
+theorem fixing_terminates (U : Finset α) :
+    WellFounded (fun D' D : Finset (Finset α) => FixingStep U D D') :=
+  Subrelation.wf (fun {D' D} (step : FixingStep U D D') => show D'.card < D.card by
+      obtain ⟨F, ⟨hF, -⟩, rfl⟩ := step
+      exact card_erase_lt_of_mem hF)
+    (measure Finset.card).wf
 
-/-- **Lemma 4.1** (`lem:terminal`): what the fixing rule leaves is stable. -/
-theorem terminal_stable (U : Finset α) (D : Finset (Finset α)) : Stable U (terminal U D) :=
-  stable_after_card U D.card D le_rfl
+/-- The fixing rule ends: each step removes a set, so from every family some sequence of steps
+reaches a family to which no step applies. -/
+theorem fixing_ends (U : Finset α) (D₀ : Finset (Finset α)) :
+    ∃ D, ReflTransGen (FixingStep U) D₀ D ∧ ∀ D', ¬FixingStep U D D' := by
+  induction D₀ using Finset.strongInduction with
+  | H D₀ ih =>
+    by_cases h : ∃ D', FixingStep U D₀ D'
+    · obtain ⟨D', step⟩ := h
+      have lt : D' ⊂ D₀ := by
+        obtain ⟨F, ⟨hF, -⟩, rfl⟩ := step
+        exact erase_ssubset hF
+      obtain ⟨D, steps, done⟩ := ih D' lt
+      exact ⟨D, ReflTransGen.head step steps, done⟩
+    · push Not at h
+      exact ⟨D₀, ReflTransGen.refl, h⟩
 
-private theorem stable_subset_passes {U : Finset α} {E : Finset (Finset α)}
-    (r : ℕ) (D : Finset (Finset α)) (sub : E ⊆ D) (st : Stable U E) :
-    E ⊆ fixingPasses U r D := by
-  induction r generalizing D with
-  | zero => exact sub
-  | succ r ih => exact ih _ (stable_subset_pass sub st)
-
-/-- **Lemma 4.1** (`lem:terminal`): it contains every stable subfamily. -/
-theorem stable_subset_terminal {U : Finset α} {D E : Finset (Finset α)} (sub : E ⊆ D)
-    (st : Stable U E) : E ⊆ terminal U D := stable_subset_passes _ _ sub st
-
-/-- Sequentially fixing any currently fixable facet leaves the terminal
-    deficit unchanged. Thus an arbitrary order of individual successful
-    updates ending at a stable family gives the same answer as the passes. -/
-theorem terminal_erase_fixable {U : Finset α} {D : Finset (Finset α)} {F : Finset α}
-    (fixable : F ∉ fixingPass U D) : terminal U (D.erase F) = terminal U D := by
-  apply Subset.antisymm
-  · exact stable_subset_terminal ((terminal_subset ..).trans (Finset.erase_subset ..))
-      (terminal_stable U _)
-  · apply stable_subset_terminal _ (terminal_stable U D)
-    intro G hG
-    refine Finset.mem_erase.mpr ⟨?_, terminal_subset U D hG⟩
-    rintro rfl
-    exact fixable (stable_subset_pass (terminal_subset U D) (terminal_stable U D) hG)
-
-theorem completes_iff_no_stable {U : Finset α} {D : Finset (Finset α)} :
-    Completes U D ↔ ¬ ∃ E ⊆ D, E.Nonempty ∧ Stable U E := by
-  constructor
-  · rintro done ⟨E,sub,⟨F,hF⟩,st⟩
-    have h := stable_subset_terminal sub st hF
-    rw [show terminal U D = ∅ from done] at h
-    exact notMem_empty F h
-  · intro absent
-    by_contra bad
-    exact absent ⟨terminal U D, terminal_subset .., Finset.ne_empty_iff_nonempty.mp bad, terminal_stable U D⟩
+/-- Fixing steps that start from a nonempty stable family fix nothing: no step applies to it. -/
+theorem not_traceable_of_stable {U : Finset α} {D : Finset (Finset α)} (ne : D.Nonempty)
+    (st : Stable U D) : ¬ReflTransGen (FixingStep U) D ∅ := by
+  intro steps
+  rcases steps.cases_head with h | ⟨D', step, -⟩
+  · exact ne.ne_empty h
+  · exact no_step_of_stable st D' step
 
 /-- **Lemma 2.1** (`lem:restriction`), second part: no cut passes to a subfamily. -/
 theorem noCut_of_subset {U : Finset α} {D E : Finset (Finset α)} {k : ℕ} (h : NoCut k U D)
@@ -128,36 +121,37 @@ theorem cover4_involutive {U : Finset α} {D : Finset (Finset α)} (h : Uniform 
   · simp [hf, sub hf]
   · simp [hf]
 
-/-- Transfer any lower bound on stable four-uniform no-cut families directly
-    to the initial count of covered quadruples after fixing has failed. -/
+/-- The proof of Theorem 1.1 (a) for a family `Q` of covered quadruples: the fixing rule, run on
+the uncovered sets `D₀` until no step applies, leaves a family `D` that is stable (Lemma 4.1),
+contains no cut (Lemma 2.1) and is nonempty when the rule does not fix every set, so a lower bound
+`L` for such families gives `C(n,4) - |Q| = |D₀| ≥ |D| ≥ L`. -/
 theorem coverage_bound_of_stable_bound {U : Finset α} {Q : Finset (Finset α)} {L : ℕ}
     (covered : Q ⊆ U.powersetCard 4) (decisive : NoCut 4 U (cover4 U Q))
-    (failed : ¬ Completes U (cover4 U Q))
+    (failed : ¬ReflTransGen (FixingStep U) (cover4 U Q) ∅)
     (bound : ∀ D : Finset (Finset α), Uniform 4 U D → D.Nonempty → Stable U D → NoCut 4 U D →
       L ≤ D.card) :
     Q.card ≤ U.card.choose 4 - L := by
-  let D := cover4 U Q
-  have small := terminal_subset U D
-  have uni : Uniform 4 U (terminal U D) :=
-    uniform_iff_subset.mpr (small.trans Finset.sdiff_subset)
-  have hn : (terminal U D).Nonempty := ne_empty_iff_nonempty.mp failed
-  have lb := bound _ uni hn (terminal_stable U D) (noCut_of_subset decisive small)
+  obtain ⟨D, steps, done⟩ := fixing_ends U (cover4 U Q)
+  obtain ⟨st, small, -⟩ := fixing_ends_with_largest_stable U steps done
+  have uni : Uniform 4 U D := uniform_iff_subset.mpr (small.trans Finset.sdiff_subset)
+  have hn : D.Nonempty := by
+    by_contra empty
+    exact failed (not_nonempty_iff_eq_empty.mp empty ▸ steps)
+  have lb := bound _ uni hn st (noCut_of_subset decisive small)
   have cnt := cover4_count (uniform_iff_subset.mpr covered)
-  change D.card + Q.card = _ at cnt
   have le := Finset.card_le_card small
   omega
 
-/-- A nonempty stable no-cut family is already a terminal obstruction and
-    its complement attains the deficit-to-coverage cardinality exactly. -/
+/-- A nonempty stable family with no cut, taken as the uncovered quadruples, is the family of a
+collection that is decisive and on which no fixing step applies. -/
 theorem stable_attains_coverage {U : Finset α} {D : Finset (Finset α)} (uni : Uniform 4 U D)
     (ne : D.Nonempty) (st : Stable U D) (nc : NoCut 4 U D) :
-    ∃ Q ⊆ U.powersetCard 4, NoCut 4 U (cover4 U Q) ∧ ¬ Completes U (cover4 U Q) ∧
-      Q.card = U.card.choose 4 - D.card := by
+    ∃ Q ⊆ U.powersetCard 4, NoCut 4 U (cover4 U Q) ∧
+      ¬ReflTransGen (FixingStep U) (cover4 U Q) ∅ ∧ Q.card = U.card.choose 4 - D.card := by
   refine ⟨cover4 U D, Finset.sdiff_subset, ?_⟩
   rw [cover4_involutive uni]
-  refine ⟨nc, ?_, ?_⟩
-  · simpa [Completes, terminal_eq_of_stable st] using ne.ne_empty
-  · have := cover4_count uni
-    omega
+  refine ⟨nc, not_traceable_of_stable ne st, ?_⟩
+  have := cover4_count uni
+  omega
 
 end FixingExtremum
