@@ -25,10 +25,12 @@ upon balanced continuation only when $a+b$ exceeds six sevenths of the total
 mass. Moreover, every finite path of balanced side branches can be improved
 by dividing its first side branch in the ratio $1:7$. This disproves the
 proposed optimality of the four-block construction of Dossou-Olory and
-Wagner. Thirteen explicitly specified masses give
-$\I>0.24715502760578219$. The published semidefinite upper bound
-$0.2471566$ leaves a gap below $1.58\cdot10^{-6}$. The exact value of
-$\I$ remains open.
+Wagner. Thirteen explicitly specified masses and a certified piecewise-linear
+upper bound give $0.24715502760578219<\I<0.24715504013$. This
+determines the inducibility to seven decimal places and reduces the gap
+between the previously published bounds by a factor exceeding 6700.
+A rational dynamic program gives enclosures of arbitrarily small
+width with an explicit uniform error bound. The exact value remains open.
 \end{abstract}
 
 \section{The extremal sampling problem}
@@ -252,10 +254,169 @@ These masses were obtained by seeking stationary points numerically at
 each successive length and rounding to integers. They can be checked
 without an optimizer. For comparison, the gap between the previously
 reported four-block value and the level-11 bound was about
-$8.51\cdot10^{-5}$. The displayed rational score leaves less than
-$1.58\cdot10^{-6}$ to that same published upper endpoint. No assumption
-about the existence or uniqueness of an optimal infinite mass sequence
-enters either comparison.
+$8.51\cdot10^{-5}$. The displayed rational score alone leaves less than
+$1.58\cdot10^{-6}$ to that published upper endpoint. A new upper
+certificate narrows the interval further.
+
+\section{A two-sided numerical enclosure}
+
+For a clade of mass $x\ge 6N/7$, set $z=7x/N-6$; this coordinate ranges
+from zero to one. If its larger daughter has mass $b\ge 6N/7$, put
+$w=7b/N-6$. Define
+\[
+ g(z,w)=z(z-w)(6+w)(6+2w-z)^2,\qquad e(z)=z(6+z)^4/16.
+\]
+Then $G_N(x-b,b)=(N^5/50421)g(z,w)$. When both daughters have mass
+at most $6N/7$, their continued gains are bounded by zero. The immediate
+gain from any such split is bounded by $(N^5/50421)e(z)$, since the
+difference between this quantity and $G_N(a,b)$ is
+$(7x-6N)(x^2-8ab)^2/336$.
+
+\begin{lemma}\label{lem:bellman}
+Suppose $F:[0,1]\to\mathbb R$ satisfies
+\[
+ F(z)\ge e(z)\quad(0\le z\le1),\qquad
+ F(z)\ge g(z,w)+F(w)\quad(0\le w\le z\le1).
+\]
+Then $\I\le 1/7+(10/16807)F(1)$.
+\end{lemma}
+\begin{proof}
+Subtract balanced continuation at the current node. In an active clade
+the smaller daughter has mass below the threshold. If the larger daughter
+also lies below it, the first inequality bounds the gain. Otherwise the
+second inequality combines the immediate gain with the bound for the
+larger daughter. Induction on the skeleton bounds its total excess by
+$(N^5/50421)F(z)$. Apply Theorem~\ref{thm:variational} at $z=1$.
+\end{proof}
+
+\begin{theorem}\label{thm:upper}
+The inducibility satisfies
+\[
+ \I\le\frac{4153934759454101}{16807000000000000}
+    <0.24715504013.
+\]
+Together with Theorem~\ref{thm:number} this gives $\I=0.2471550$
+when rounded to seven decimal places.
+\end{theorem}
+\begin{proof}
+The accompanying table specifies a continuous piecewise-linear $F$ on
+$1070$ knots $0=z_0<\cdots<z_{1069}=1$. The knots are integers divided
+by $2^{28}$ and the ordinates $u_i$ are integers divided by $10^{13}$.
+We give the complete certificate test, including the passage from the
+finite table to all real arguments.
+
+Both $e(z)$ and $g(z,w)$ are convex in the starting coordinate $z$ on
+$[0,1]$ for fixed $w\in[0,1]$. Indeed $16e(z)$ has nonnegative
+coefficients, and upon writing $t=1-z$, the coefficients of $t^4,t^3,t^2$
+in $g(z,w)/(6+w)$ are $1,5w+8,8w^2+21w+6$. Lower powers contribute
+an affine function. Thus the exit inequality in Lemma~\ref{lem:bellman}
+follows by interpolation from the $1070$ knot values. For the second
+inequality it suffices to test a starting knot $z_i$ and all real
+destinations in the cells $[z_j,z_{j+1}]$ with $j<i$. To see this, fix
+a destination $w$. On each later cell $F$ is linear and $g(\cdot,w)$
+is convex, so the inequalities at the two endpoints suffice. The first
+partial cell begins at $w$ itself, where $g(w,w)=0$.
+
+For each pair $j<i$ put $y=(1-t)z_j+t z_{j+1}$. Expand the slack
+$u_i-(1-t)u_j-tu_{j+1}-g(z_i,y)$ as $\sum_{r=0}^4 c_r t^r$. In the
+basis $t^r(1-t)^{4-r}$ the five coefficients are
+\[
+ c_0,\quad 4c_0+c_1,\quad 6c_0+3c_1+c_2,\quad
+ 4c_0+3c_1+2c_2+c_3,\quad \textstyle\sum_{r=0}^4 c_r .
+\]
+Each basis function is nonnegative on $[0,1]$. The independent verifier
+checks these five signs on every one of the $571915$ pairs $(i,j)$ by
+integer arithmetic.
+
+The kernel certificate groups tests into rectangles. It first verifies
+that the successive slopes of $F$ are nondecreasing. On a range of
+destination cells the chord between its outer knots lies above $F$.
+On a range of starting knots the continuation of any edge of the convex
+polygon lies below $F$. The program takes a supporting line at a middle
+edge of the starting range and tests the quartic slack against the
+destination chord at the two outer starting knots. Convexity in the
+starting coordinate then certifies every required pair in that rectangle.
+Recursively partitioning the remaining rectangles covers the triangle
+$j<i$. Subdivision hints carry no mathematical assumption: the checker
+verifies each terminal rectangle and each subdivision is exhaustive.
+
+Finally $F(1)=1752934759454101/10^{13}$. Lemma~\ref{lem:bellman} gives
+the stated rational upper bound. The rational endpoints differ by less
+than $1.253\cdot10^{-8}$.
+\end{proof}
+
+\section{Certified approximation at every precision}
+
+The adaptive table gives a narrow interval at a specific precision. A
+different use of Lemma~\ref{lem:bellman} gives a uniform guarantee for
+all grid sizes. For $m\ge1$ write $z_j=j/m$ and compute
+\[
+ D_0=e(0),\qquad
+ D_j=\max\bigl(\{e(z_j)\}\cup
+          \{g(z_j,z_i)+D_i:0\le i<j\}\bigr)\quad(1\le j\le m).
+\]
+The candidate $e(z_j)$ ends a sequence of active clades at $z_j$. Define
+$A_m=1/7+(10/16807)D_m$.
+
+\begin{theorem}\label{thm:rate}
+For every positive integer $m$,
+\[
+ A_m\le\I\le A_m+\frac{9720}{16807m}.
+\]
+In particular, $\lim_{m\to\infty}A_m=\I$.
+\end{theorem}
+\begin{proof}
+Each candidate in the recurrence is realized by a real-weight spine at
+clade mass $x=(6+z_j)/7$ in ambient mass one. For a stopping candidate
+choose $a=x(2-\sqrt2)/4$ and $b=x(2+\sqrt2)/4$. These positive masses
+satisfy $8ab=x^2$, so the squared residual in the stopping inequality
+vanishes. For a move from $z_j$ to $z_i$, attach a balanced block of mass
+$(z_j-z_i)/7$ above a skeleton realizing $D_i$. Induction and the gain
+identity give a skeleton whose score at the root $z_m=1$ equals $A_m$.
+Theorem~\ref{thm:variational} gives the lower bound.
+
+Let $p(z)=\lfloor mz\rfloor/m$, $\delta(z)=z-p(z)$, and
+$H(z,w)=z(6+w)(6+2w-z)^2$, so $g(z,w)=(z-w)H(z,w)$. On the unit
+square, $H$ is increasing in each coordinate. For coordinatewise
+comparable points $(x,y)\le(a,b)$ one has
+\[
+ 0\le H(a,b)-H(x,y)\le448(a-x)+288(b-y).
+\]
+Indeed, the first partial derivative is
+$(6+y)(6+2y-x)(6+2y-3x)$ and the second is
+$x(6+2y-x)^2+4x(6+y)(6+2y-x)$. Bounding factors on $[0,1]^2$ gives
+the constants. Similarly $0\le e(b)-e(a)\le236(b-a)$ on $0\le a\le b\le1$.
+The formal proof establishes the same estimates by factoring differences.
+
+Define the correction to the grid value by
+\[
+ F(z)=D_{\lfloor mz\rfloor}+\delta(z)H(z,z)
+      +\frac{736}{m}p(z)+\frac{236}{m}.
+\]
+The exit inequality follows from $e(z)\le e(p(z))+236/m$. For a
+transition set $p=p(z)$ and $q=p(w)$. Monotonicity of $H$ yields
+\[
+ g(z,w)+\delta(w)H(w,w)-\delta(z)H(z,z)
+ \le (p-q)H(z,w)
+ \le g(p,q)+\frac{736}{m}(p-q).
+\]
+The grid update applies for $q<p$, and for $q=p$ its move term is zero.
+These inequalities give $g(z,w)+F(w)\le F(z)$ regardless of the
+number of splits. Since $p(1)=1$, Lemma~\ref{lem:bellman} gives the
+stated error. The two bounds converge to the same limit.
+\end{proof}
+
+A bottom-up evaluation considers $m(m+1)/2$ possible moves. All entries
+$16m^5D_j$ are integers: a stopping numerator is $j(6m+j)^4$ and a
+move numerator adds $16j(j-i)(6m+i)(6m+2i-j)^2$ to the preceding
+entry. Thus an implementation stores $m+1$ integers and performs
+$O(m^2)$ arithmetic operations. This operation count concerns
+tabulation of the recurrence; an unshared recursive implementation can
+recompute previous entries. The finite-tree convergence results of
+\cite{dary,further} are consistent with the order of the error here.
+The new guarantee applies directly to a program indexed only by the
+remaining clade mass, with its running time independent of the number
+of tree shapes at any host size.
 
 \section{Formal proof and reproducibility}
 
@@ -290,6 +451,14 @@ Theorem~\ref{thm:refinement} & \texttt{eighth\_gain},
 Theorem~\ref{thm:number} & \texttt{certificate\_score},
 \texttt{certified\_lower}, \texttt{decimal\_lower}. The kernel checks
 the rational evaluation.\\
+Lemma~\ref{lem:bellman}, Theorem~\ref{thm:upper} &
+\texttt{Bellman.super\_bounds\_inducibility}, \texttt{Bellman.mesh\_super},
+\texttt{Bellman.checkBox\_sound}, \texttt{Bellman.data\_mesh},
+\texttt{Bellman.rational\_upper}, \texttt{Bellman.enclosure}.\\
+Theorem~\ref{thm:rate} & \texttt{Bellman.uniform\_grid\_upper},
+\texttt{Bellman.realize\_optimum}, \texttt{Bellman.grid\_enclosure},
+\texttt{Bellman.approx\_converges}. The quadratic arithmetic-operation
+count follows from the displayed tabulation and is outside Lean.\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -297,9 +466,10 @@ the rational evaluation.\\
 The accompanying Python check independently enumerates every five-taxon
 subset of all 187 rooted unlabelled binary shapes with five through ten
 leaves, compares the induced shape with \eqref{eq:counts}, and reevaluates
-the rational certificate. The published semidefinite upper bound, the
-literature comparisons and the numerical search that selected the masses
-are external to the formal proof.
+the rational lower certificate. It also checks the new upper certificate
+directly on all mesh transitions. The published semidefinite comparison
+and the numerical searches that selected the masses and the mesh are
+external to the formal proof.
 
 \begin{thebibliography}{9}
 \bibitem{csw} É. Czabarka, L. A. Székely and S. Wagner.
