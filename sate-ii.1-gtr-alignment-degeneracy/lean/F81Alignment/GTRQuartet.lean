@@ -9,6 +9,9 @@ noncomputable section
 open scoped BigOperators NNReal
 namespace GTRAlignment
 
+/-- Explicit finite index avoids module-local numeral proof caches in copied definitions. -/
+def canonicalIndex (n : ℕ) : State := ⟨n % 4, Nat.mod_lt n (Nat.succ_pos 3)⟩
+
 abbrev Column := Fin 4 → Option State
 abbrev Alignment := List Column
 
@@ -55,7 +58,9 @@ def likelihood (K : ReversibleSemigroup) (l : QuartetLengths) (A : Alignment) : 
 
 def row (A : Alignment) (i : Fin 4) : List State := A.filterMap (fun c => c i)
 
-def input : Fin 4 → List State := ![[0, 1], [0, 1], [2, 3], [2, 3]]
+def input : Fin 4 → List State :=
+  ![[canonicalIndex 0, canonicalIndex 1], [canonicalIndex 0, canonicalIndex 1],
+    [canonicalIndex 2, canonicalIndex 3], [canonicalIndex 2, canonicalIndex 3]]
 def Fits (A : Alignment) : Prop := ∀ i, row A i = input i
 
 def FullColumn (c : Column) : Prop := ∃ i, c i ≠ none

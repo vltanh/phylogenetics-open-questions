@@ -36,7 +36,7 @@ namespace GTRAlignment
     for module, name in [
         ('GTRSemigroup', 'State'), ('GTRSemigroup', 'Frequencies'),
         ('GTRGenerator', 'RateMatrix'), ('GTRGenerator', 'Generator'),
-        ('GTRQuartet', 'Column'), ('GTRQuartet', 'Alignment'),
+        ('GTRQuartet', 'canonicalIndex'), ('GTRQuartet', 'Column'), ('GTRQuartet', 'Alignment'),
         ('GTRQuartet', 'QuartetLengths'), ('GTRQuartet', 'row'),
         ('GTRQuartet', 'input'), ('GTRQuartet', 'Fits'),
         ('GTRQuartet', 'FullColumn'), ('GTRQuartet', 'NoAllGapColumns'),

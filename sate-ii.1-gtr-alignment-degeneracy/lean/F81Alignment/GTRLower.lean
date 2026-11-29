@@ -18,8 +18,10 @@ def goodLikelihood (K : ReversibleSemigroup) (l : QuartetLengths) (A : Alignment
 def equalPendantLengths (middle pendant : ℝ≥0) : QuartetLengths :=
   ⟨pendant, pendant, middle, pendant, pendant⟩
 
-def firstColumn : Column := fun i => some (if i.val < 2 then 0 else 2)
-def secondColumn : Column := fun i => some (if i.val < 2 then 1 else 3)
+def firstColumn : Column :=
+  fun i => some (if i.val < 2 then canonicalIndex 0 else canonicalIndex 2)
+def secondColumn : Column :=
+  fun i => some (if i.val < 2 then canonicalIndex 1 else canonicalIndex 3)
 def witnessAlignment : Alignment := [firstColumn, secondColumn]
 
 theorem witness_fits : Fits witnessAlignment := by

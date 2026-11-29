@@ -30,6 +30,8 @@ structure Generator where
   row_sum : ∀ a, ∑ b, rate a b = 0
   reversible : ∀ a b, freq.prob a * rate a b = freq.prob b * rate b a
 
+def canonicalIndex (n : ℕ) : State := ⟨n % 4, Nat.mod_lt n (Nat.succ_pos 3)⟩
+
 abbrev Column := Fin 4 → Option State
 
 abbrev Alignment := List Column
@@ -43,7 +45,9 @@ structure QuartetLengths where
 
 def row (A : Alignment) (i : Fin 4) : List State := A.filterMap (fun c => c i)
 
-def input : Fin 4 → List State := ![[0, 1], [0, 1], [2, 3], [2, 3]]
+def input : Fin 4 → List State :=
+  ![[canonicalIndex 0, canonicalIndex 1], [canonicalIndex 0, canonicalIndex 1],
+    [canonicalIndex 2, canonicalIndex 3], [canonicalIndex 2, canonicalIndex 3]]
 
 def Fits (A : Alignment) : Prop := ∀ i, row A i = input i
 
@@ -54,9 +58,11 @@ def NoAllGapColumns (A : Alignment) : Prop := ∀ c ∈ A, FullColumn c
 def equalPendantLengths (middle pendant : ℝ≥0) : QuartetLengths :=
   ⟨pendant, pendant, middle, pendant, pendant⟩
 
-def firstColumn : Column := fun i => some (if i.val < 2 then 0 else 2)
+def firstColumn : Column :=
+  fun i => some (if i.val < 2 then canonicalIndex 0 else canonicalIndex 2)
 
-def secondColumn : Column := fun i => some (if i.val < 2 then 1 else 3)
+def secondColumn : Column :=
+  fun i => some (if i.val < 2 then canonicalIndex 1 else canonicalIndex 3)
 
 def witnessAlignment : Alignment := [firstColumn, secondColumn]
 
@@ -76,16 +82,16 @@ def rawEmission (G : Generator) (t : ℝ≥0) (x : State) : Option State → ℝ
 /-- Direct matrix-exponential pruning on split {0,2}|{1,3}. -/
 def pruningSite (G : Generator) (l : QuartetLengths) (c : Column) : ℝ :=
   ∑ x, G.freq.prob x *
-    (G.rawEmission l.left₀ x (c 0) * G.rawEmission l.left₂ x (c 2)) *
+    (G.rawEmission l.left₀ x (c (canonicalIndex 0)) * G.rawEmission l.left₂ x (c (canonicalIndex 2))) *
     (∑ y, G.transition l.middle x y *
-      (G.rawEmission l.right₁ y (c 1) * G.rawEmission l.right₃ y (c 3)))
+      (G.rawEmission l.right₁ y (c (canonicalIndex 1)) * G.rawEmission l.right₃ y (c (canonicalIndex 3))))
 
 /-- Direct matrix-exponential pruning on split {0,1}|{2,3}. -/
 def pruningGoodSite (G : Generator) (l : QuartetLengths) (c : Column) : ℝ :=
   ∑ x, G.freq.prob x *
-    (G.rawEmission l.left₀ x (c 0) * G.rawEmission l.left₂ x (c 1)) *
+    (G.rawEmission l.left₀ x (c (canonicalIndex 0)) * G.rawEmission l.left₂ x (c (canonicalIndex 1))) *
     (∑ y, G.transition l.middle x y *
-      (G.rawEmission l.right₁ y (c 2) * G.rawEmission l.right₃ y (c 3)))
+      (G.rawEmission l.right₁ y (c (canonicalIndex 2)) * G.rawEmission l.right₃ y (c (canonicalIndex 3))))
 
 def pruningLikelihood (G : Generator) (l : QuartetLengths) (A : Alignment) : ℝ :=
   (A.map (G.pruningSite l)).prod

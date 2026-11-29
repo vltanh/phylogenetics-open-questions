@@ -16,16 +16,16 @@ def rawEmission (G : Generator) (t : ℝ≥0) (x : State) : Option State → ℝ
 /-- Direct matrix-exponential pruning on split {0,2}|{1,3}. -/
 def pruningSite (G : Generator) (l : QuartetLengths) (c : Column) : ℝ :=
   ∑ x, G.freq.prob x *
-    (G.rawEmission l.left₀ x (c 0) * G.rawEmission l.left₂ x (c 2)) *
+    (G.rawEmission l.left₀ x (c (canonicalIndex 0)) * G.rawEmission l.left₂ x (c (canonicalIndex 2))) *
     (∑ y, G.transition l.middle x y *
-      (G.rawEmission l.right₁ y (c 1) * G.rawEmission l.right₃ y (c 3)))
+      (G.rawEmission l.right₁ y (c (canonicalIndex 1)) * G.rawEmission l.right₃ y (c (canonicalIndex 3))))
 
 /-- Direct matrix-exponential pruning on split {0,1}|{2,3}. -/
 def pruningGoodSite (G : Generator) (l : QuartetLengths) (c : Column) : ℝ :=
   ∑ x, G.freq.prob x *
-    (G.rawEmission l.left₀ x (c 0) * G.rawEmission l.left₂ x (c 1)) *
+    (G.rawEmission l.left₀ x (c (canonicalIndex 0)) * G.rawEmission l.left₂ x (c (canonicalIndex 1))) *
     (∑ y, G.transition l.middle x y *
-      (G.rawEmission l.right₁ y (c 2) * G.rawEmission l.right₃ y (c 3)))
+      (G.rawEmission l.right₁ y (c (canonicalIndex 2)) * G.rawEmission l.right₃ y (c (canonicalIndex 3))))
 
 def pruningLikelihood (G : Generator) (l : QuartetLengths) (A : Alignment) : ℝ :=
   (A.map (G.pruningSite l)).prod
