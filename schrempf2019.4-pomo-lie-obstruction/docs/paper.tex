@@ -13,7 +13,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-A Lie model for nucleotide mutation need not remain a Lie model after it is lifted to a polymorphism-aware population process. We prove that this obstruction is unavoidable for the standard boundary-mutation state space with a common neutral drift profile. For every finite allele alphabet and every virtual population size $N\geq3$, a real linear space of such population generators that is closed under commutators and contains a nonzero drift component is contained in a single scalar line. In particular, changing a mutation-to-drift ratio cannot be absorbed into a Lie model while retaining the original boundary-mutation transition structure. The proof identifies the exact two-count transition created by a commutator and applies to arbitrary directed mutation rates and arbitrary chain-drift profiles with nonzero endpoint rates. We give the explicit full state-space matrices, a Lean proof, and exact rational checks. This is a structural advance on the Lie-model direction proposed for PoMo in 2019; it does not claim to solve the associated software, inference, or biological model-selection questions.
+A Lie model for nucleotide mutation need not remain a Lie model after it is lifted to a polymorphism-aware population process. We prove that this obstruction is unavoidable for the standard boundary-mutation state space with a common neutral drift profile. For every finite allele alphabet and every virtual population size $N\geq2$, a real linear space of such population generators that is closed under commutators and contains a nonzero drift component is contained in a single scalar line. In particular, changing a mutation-to-drift ratio cannot be absorbed into a Lie model while retaining the original boundary-mutation transition structure. The proof identifies an exact forbidden transition created by a commutator and applies to arbitrary directed mutation rates and arbitrary chain-drift profiles with nonzero endpoint rates. We give the explicit full state-space matrices, a Lean proof, and exact rational checks. This is a structural advance on the Lie-model direction proposed for PoMo in 2019; it does not claim to solve the associated software, inference, or biological model-selection questions.
 \end{abstract}
 
 \section{The modeling question and prior work}
@@ -26,7 +26,7 @@ Nonreversible mutation is already available in the RevBayes PoMo implementation 
 The result is a statement about commutator closure, not a proof that heterogeneous PoMo evolution is impossible. Epoch-dependent generators can still be used and their transition matrices multiplied. Nor does the result assert that every individual product lacks a stochastic logarithm. Such global embedding claims require additional analysis and are not made here.
 
 \section{The full population matrices}
-Let the allele set be $\{0,\ldots,K-1\}$ and put $m=N-2\geq1$. The state space is
+Let the allele set be $\{0,\ldots,K-1\}$ and put $m=N-2\geq0$. The state space is
 \[
  \mathcal S=\{F_a:0\leq a<K\}\;\sqcup\;
  \{P_{ab,i}:0\leq a<b<K,\ 0\leq i\leq m\}.
@@ -64,30 +64,39 @@ For $a<b$ and $m\geq1$,
  (Q(d_1,q_1)Q(d_2,q_2))_{F_b,P_{ab,m-1}}
      &=q_{1,ba}d_2r_m.
 \end{align*}
+For $m=0$ and any $a\ne b$, the corresponding identity is
+\[
+ (Q(d_1,q_1)Q(d_2,q_2))_{F_a,F_b}=q_{1,ab}d_2r_0.
+\]
 \end{lemma}
 \begin{proof}
-Expand the first matrix product as a sum over its intermediate state. A fixed intermediate state contributes zero: only $F_a$ could contribute through the first factor, but a direct transition $F_a\to P_{ab,1}$ is forbidden. A polymorphic state on another allele pair cannot reach $P_{ab,1}$ by drift. On pair $ab$, the first factor has a nonzero entry from $F_a$ only to $P_{ab,0}$. The surviving product is $q_{1,ab}d_2r_0$. The second identity follows by the same argument from the other end of the chain, with the unique intermediate state $P_{ab,m}$.
+Expand the first matrix product as a sum over its intermediate state. A fixed intermediate state contributes zero: only $F_a$ could contribute through the first factor, but a direct transition $F_a\to P_{ab,1}$ is forbidden. A polymorphic state on another allele pair cannot reach $P_{ab,1}$ by drift. On pair $ab$, the first factor has a nonzero entry from $F_a$ only to $P_{ab,0}$. The surviving product is $q_{1,ab}d_2r_0$. The second identity follows by the same argument from the other end of the chain, with the unique intermediate state $P_{ab,m}$. When $m=0$, direct changes between distinct fixed states are forbidden. The only nonzero two-step path from $F_a$ to $F_b$ passes through the sole polymorphic state of the pair $\{a,b\}$, again giving $q_{1,ab}d_2r_0$.
 \end{proof}
 
 \begin{theorem}[Exact forbidden commutators]\label{thm:bracket}
-Write $[A,B]=AB-BA$. Under the hypotheses of Lemma~\ref{lem:path},
+Write $[A,B]=AB-BA$. For $m\geq1$ and $a<b$,
 \begin{align*}
  [Q(d_1,q_1),Q(d_2,q_2)]_{F_a,P_{ab,1}}
      &=(d_2q_{1,ab}-d_1q_{2,ab})r_0,\\
  [Q(d_1,q_1),Q(d_2,q_2)]_{F_b,P_{ab,m-1}}
      &=(d_2q_{1,ba}-d_1q_{2,ba})r_m.
 \end{align*}
-If $r_0r_m\ne0$ and the commutator lies in $\mathcal P_r$, then
+For $m=0$ and any $a\ne b$,
+\[
+ [Q(d_1,q_1),Q(d_2,q_2)]_{F_a,F_b}
+       =(d_2q_{1,ab}-d_1q_{2,ab})r_0.
+\]
+In either case, if $r_0r_m\ne0$ and the commutator lies in $\mathcal P_r$, then
 \begin{equation}\label{eq:proportional}
  d_2q_{1,ab}=d_1q_{2,ab}\qquad\text{for every }a\ne b.
 \end{equation}
 \end{theorem}
 \begin{proof}
-Subtract the two orders of multiplication in Lemma~\ref{lem:path}. Every matrix in $\mathcal P_r$ is zero at these positions. The nonzero endpoint drift coefficients therefore force the two coefficient differences to vanish. The lower and upper endpoint identities cover both directions of every unordered allele pair.
+Subtract the two orders of multiplication in Lemma~\ref{lem:path}. Every matrix in $\mathcal P_r$ is zero at the relevant positions. The nonzero endpoint drift coefficients therefore force the coefficient differences to vanish. For $m\geq1$, the lower and upper endpoint identities cover both directions of every unordered allele pair; for $m=0$, the fixed-to-fixed identity covers every directed pair.
 \end{proof}
 
 \begin{theorem}[Scalar-line classification]\label{thm:line}
-Assume $N\geq3$ and $r_0r_m\ne0$. Let $L$ be a real linear subspace of matrices, contained in $\mathcal P_r$, and closed under commutators. If $Q_0=Q(d_0,q_0)$ belongs to $L$ with $d_0\ne0$, then
+Assume $N\geq2$ and $r_0r_m\ne0$. Let $L$ be a real linear subspace of matrices, contained in $\mathcal P_r$, and closed under commutators. If $Q_0=Q(d_0,q_0)$ belongs to $L$ with $d_0\ne0$, then
 \[
   \forall Q\in L\quad\exists c\in\R\quad Q=cQ_0.
 \]
@@ -97,7 +106,7 @@ Write $Q=Q(d,q)$. Closure gives $[Q_0,Q]\in L\subseteq\mathcal P_r$. Theorem~\re
 \end{proof}
 
 \begin{corollary}[Mutation-rate variation]\label{cor:scaling}
-Fix a mutation pattern $q$ with some $q_{ab}\ne0$, $a<b$, and assume $r_0\ne0$. No linear commutator-closed model retaining the forbidden zeros $F_a\to P_{ab,i}$ for $i\ne0$ can contain both $Q(d,\alpha q)$ and $Q(f,\beta q)$ when $f\alpha\ne d\beta$.
+Assume $N\geq3$. Fix a mutation pattern $q$ with some $q_{ab}\ne0$, $a<b$, and assume $r_0\ne0$. No linear commutator-closed model retaining the forbidden zeros $F_a\to P_{ab,i}$ for $i\ne0$ can contain both $Q(d,\alpha q)$ and $Q(f,\beta q)$ when $f\alpha\ne d\beta$.
 \end{corollary}
 \begin{proof}
 At the forbidden coordinate the commutator is
@@ -105,11 +114,11 @@ $(f\alpha-d\beta)q_{ab}r_0\ne0$, by Theorem~\ref{thm:bracket}. This contradicts 
 \end{proof}
 
 \section{Implications and precise scope}
-For standard Moran drift, the endpoint coefficients are positive for every $N\geq3$, so Theorem~\ref{thm:line} applies uniformly to arbitrary finite allele alphabets. There is no fixed population-size search in the proof. The argument also covers any common drift profile of the form defined here, with equal up/down rates at each state and nonzero endpoint rates. It does not cover independently changing drift profiles or arbitrary allele-dependent selection coefficients.
+For standard Moran drift, the endpoint coefficients are positive for every $N\geq2$, so Theorem~\ref{thm:line} applies uniformly to arbitrary finite allele alphabets and every admissible population size. There is no fixed population-size search in the proof. The argument also covers any common drift profile of the form defined here, with equal up/down rates at each state and nonzero endpoint rates. It does not cover independently changing drift profiles or arbitrary allele-dependent selection coefficients.
 
 The scalar-line conclusion says that a Lie model inside the unchanged PoMo space cannot independently vary the mutation pattern, the total mutation rate, and the drift rate. Changing all rates by the same factor remains possible. A model that seeks richer Lie closure must enlarge the generator space, for example by allowing the multi-count transitions exposed by the commutator. The dimension and biological interpretation of the required enlarged space remain open.
 
-The original research direction remains partially open. This paper does not provide a new inference implementation, assess finite-data accuracy, or prove a closure statement for nonlinear families. Population size $N=2$ is included only in the independent computational checks; the theorem and its formalization require $N\geq3$. This boundary case is intentionally not asserted as a proved extension.
+The original research direction remains partially open. This paper does not provide a new inference implementation, assess finite-data accuracy, or prove a closure statement for nonlinear families. The boundary population size $N=2$ is included in the classification through its distinct fixed-to-fixed commutator witness.
 
 \section{Formalization and reproduction}
 The Lean definitions enumerate the entire state space as a disjoint sum of fixed alleles and canonically ordered allele pairs with frequency indices. Matrices are given entry by entry; the witness identities are derived by expanding the actual finite matrix product. The proof does not assume the commutator formula as a model axiom.
@@ -118,11 +127,11 @@ The Lean definitions enumerate the entire state space as a disjoint sum of fixed
 \small
 \begin{tabular}{p{0.29\linewidth}p{0.62\linewidth}}
 \toprule
-Paper result & Lean declarations in \texttt{PoMoLie.Main}\\
+Paper result & Lean declarations in namespace \texttt{PoMoLie}\\
 \midrule
-Lemma~\ref{lem:path} & \texttt{product\_second}, \texttt{product\_penultimate}\\
-Theorem~\ref{thm:bracket} & \texttt{commutator\_second}, \texttt{commutator\_penultimate}, \texttt{proportional\_rates\_of\_commutator\_mem}\\
-Theorem~\ref{thm:line} & \texttt{lie\_model\_is\_scalar}\\
+Lemma~\ref{lem:path} & \texttt{product\_second}, \texttt{product\_penultimate}, \texttt{product\_two\_fixed}, \texttt{product\_two\_fixed\_reverse}\\
+Theorem~\ref{thm:bracket} & \texttt{commutator\_second}, \texttt{commutator\_penultimate}, \texttt{commutator\_two\_fixed}, \texttt{proportional\_rates\_all\_sizes}\\
+Theorem~\ref{thm:line} & \texttt{lie\_model\_is\_scalar\_all\_sizes}\\
 Corollary~\ref{cor:scaling} & \texttt{mutation\_scaling\_obstruction}\\
 Moran endpoint positivity & \texttt{moran\_first\_pos}, \texttt{moran\_last\_pos}\\
 \bottomrule

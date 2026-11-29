@@ -4,6 +4,16 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
+import Mathlib.Data.Finset.Union
+import Mathlib.Data.Finset.Max
+import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Tactic.NormNum
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Tactic.Convert
+import Mathlib.Topology.Order.OrderClosed
 
 /-! Five equality-pattern categories of three aligned taxa. -/
 noncomputable section

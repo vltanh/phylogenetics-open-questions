@@ -126,7 +126,8 @@ theorem proportional_rates_all_sizes {K m : ℕ}
     ∀ a b, a ≠ b → d₂ * μ₁ a b = d₁ * μ₂ a b := by
   cases m with
   | zero => exact proportional_rates_two r d₁ d₂ μ₁ μ₂ hfirst hmem
-  | succ m => exact proportional_rates_of_commutator_mem (by omega) r d₁ d₂ μ₁ μ₂
+  | succ m =>
+    exact proportional_rates_of_commutator_mem (by omega) r d₁ d₂ μ₁ μ₂
       hfirst hlast hmem
 
 private theorem mutation_scaled {K m : ℕ} (d₁ d₂ : ℝ)
