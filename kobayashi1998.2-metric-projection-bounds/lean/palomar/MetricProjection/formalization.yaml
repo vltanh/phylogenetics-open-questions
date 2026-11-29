@@ -10,6 +10,9 @@ project:
     a triangle constraint yields the attained optimum 18. Unit-score alignment
     columns obey the full integer hypermetric family. A second instance has
     metric relaxation value 13, full hypermetric value 40/3, and integer optimum 14.
+    The full primal relaxation is admissible and consistent when reoptimized at
+    every suffix state. An exact column/path correspondence transfers both
+    optimum statements to ordinary column alignments.
   authors: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
   responsible_maintainers: ["The-Anh Vu-Le"]
@@ -46,6 +49,20 @@ sources:
     relationship: background
     note: "Page 55 states the classical integer hypermetric family valid for cut metrics; these polyhedral inequalities are not claimed as new."
     author_endorsement: not-contacted
+  - title: "LP-based Heuristics for Cost-optimal Planning"
+    authors: ["Florian Pommerening", "Gabriele Röger", "Malte Helmert", "Blai Bonet"]
+    type: article
+    location: "ICAPS 2014, 226-234"
+    relationship: background
+    note: "State-dependent LP heuristic bounds and the operator-counting framework are established work."
+    author_endorsement: not-contacted
+  - title: "Heuristic Subset Selection in Classical Planning"
+    authors: ["Levi H. S. Lelis", "Santiago Franco", "Marvin Abisrror", "Mike Barley", "Sandra Zilles", "Robert C. Holte"]
+    type: article
+    location: "IJCAI 2016, 3185-3190, Section 3"
+    relationship: background
+    note: "Explicitly states the standard fact that a maximum of consistent heuristics remains consistent."
+    author_endorsement: not-contacted
 related_formalizations: []
 status:
   scope: >-
@@ -57,7 +74,13 @@ status:
     column alignments; a second exact instance with projection/metric value 13,
     full hypermetric value 40/3 certified by a seven-cut decomposition, and
     integral alignment optimum 14.
-    No formal column-to-lattice equivalence or running-time improvement is claimed.
+    Constructively nonempty full primal relaxations; nonnegative admissible values
+    and zero at the goal; unrestricted reoptimization consistency at every suffix
+    state for fixed projection families and metric or full hypermetric constraints;
+    exact equivalence of ordinary column alignments and bounded-coordinate lattice
+    paths, preserving every column; and both optimum statements over ordinary
+    alignments. No LP implementation, separation oracle or running-time improvement
+    is claimed.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -76,9 +99,12 @@ automation:
   notes: "AI-developed research draft. No human line-by-line proof review is claimed."
 fidelity:
   divergences: >-
-    General metric bounds use column lists. The exact witness explicitly defines
-    alignment by monotone lattice paths; no unproved equivalence is used in its
-    formal statement. Numerical certificates use kernel reduction.
+    General metric bounds use column lists, and an exact formal correspondence
+    now connects them to the lattice paths used by finite certificates. Both
+    exact optimum statements are also given directly for ordinary alignments.
+    Numerical certificates use kernel reduction. The full relaxation takes a
+    real infimum of rational objective values, without assuming an attained
+    optimum or invoking LP duality.
 review:
   status: self-assessed
   reviewers: ["none"]
@@ -144,6 +170,46 @@ alignment:
       status: proved
     - source: "Theorem 6: exact full hypermetric relaxation"
       lean: "MetricProjectionChallenge.HyperWitness.full_hypermetric_relaxation"
+      module: "MetricProjection.Solution"
+      status: proved
+    - source: "Theorem 7: nonnegative admissible full relaxation"
+      lean: "MetricProjectionChallenge.reoptimized_admissible"
+      module: "MetricProjection.Solution"
+      status: proved
+    - source: "Theorem 7: zero at the goal"
+      lean: "MetricProjectionChallenge.reoptimized_empty"
+      module: "MetricProjection.Solution"
+      status: proved
+    - source: "Theorem 7: full primal reoptimization consistency"
+      lean: "MetricProjectionChallenge.reoptimized_consistent"
+      module: "MetricProjection.Solution"
+      status: proved
+    - source: "Theorem 7: metric compatibility closure"
+      lean: "MetricProjectionChallenge.metric_columnClosed"
+      module: "MetricProjection.Solution"
+      status: proved
+    - source: "Theorem 7: full hypermetric compatibility closure"
+      lean: "MetricProjectionChallenge.hypermetric_columnClosed"
+      module: "MetricProjection.Solution"
+      status: proved
+    - source: "Theorem 7: full metric relaxation at every suffix state"
+      lean: "MetricProjectionChallenge.metric_grid_consistent"
+      module: "MetricProjection.Solution"
+      status: proved
+    - source: "Theorem 7: full hypermetric relaxation at every suffix state"
+      lean: "MetricProjectionChallenge.hypermetric_grid_consistent"
+      module: "MetricProjection.Solution"
+      status: proved
+    - source: "Theorem 8: exact column and lattice representation correspondence"
+      lean: "MetricProjectionChallenge.aligns_iff_grid"
+      module: "MetricProjection.Solution"
+      status: proved
+    - source: "Theorems 4 and 8: ordinary alignment optimum 18"
+      lean: "MetricProjectionChallenge.column_witness_optimal"
+      module: "MetricProjection.Solution"
+      status: proved
+    - source: "Theorems 6 and 8: ordinary alignment optimum 14"
+      lean: "MetricProjectionChallenge.column_hypermetric_witness_optimal"
       module: "MetricProjection.Solution"
       status: proved
 acknowledgements: "Lean 4 and Mathlib."

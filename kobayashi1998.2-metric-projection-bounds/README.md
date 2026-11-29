@@ -13,6 +13,7 @@ The general results allow arbitrary finite numbers of sequences, arbitrary lengt
 - Actual alignment pair costs obey the metric inequalities.
 - Finite rational dual certificates give valid lower bounds; an external LP solver is not trusted.
 - A fixed certificate, and any finite pointwise maximum of fixed certificates, preserves one-step consistency when its input bounds are consistent.
+- The full primal relaxation is admissible, zero at the goal and consistent when reoptimized at every suffix state, with exact projection values and either metric or all integer hypermetric constraints. This uses real infima of rational feasible objective values and does not assume a minimizing vector exists.
 - Every pair and triple optimum in the strict example is certified by Bellman tables and an attaining alignment.
 - Under unit mismatch/gap scores on any finite alphabet, actual pair vectors satisfy every integer hypermetric inequality; a second exact instance proves the stronger relaxation can matter.
 
@@ -22,9 +23,11 @@ This is a theoretical strengthening within the original authors' estimator progr
 
 Higher-dimensional projection bounds themselves are established work: Kobayashi–Imai (1998) already use them, and Skjelnes–Gnad–Seipp (ECAI 2024) already optimize weights for arbitrary pattern collections. This package compares against their scalar post-hoc projection LP with the original projected scoring functions fixed. Optimal cost partitioning that recomputes projected problems under different transition costs requires a separate comparison. The contribution here is the extra compatibility information and the two strict instances; historical priority beyond the sources reviewed has not been independently established.
 
-Hypermetric inequalities for cut metrics are also classical. The manuscript attributes them to the existing polyhedral literature and provides a direct proof from alignment columns. **All 15 formal targets passed Lean compilation, the exact Palomar statement/model comparator, and the Lean, nanoda and con-ron kernel checks.** The axiom audit reports only Lean's standard axioms. See `VALIDATION.md` for the recorded CI run and reproducible commands.
+Hypermetric inequalities for cut metrics are also classical. The manuscript attributes them to the existing polyhedral literature and provides a direct proof from alignment columns. The general consistency of heuristic maxima and the use of a separate LP at each search state are established search techniques; the added result checks the full alignment relaxation and its compatibility constraints directly.
 
-The general lemmas use actual lists of alignment columns. The concrete optimum theorem defines alignments by the standard monotone lattice paths that consume the input strings. It quantifies over every finite valid path, including any number of idle all-gap moves. A separate formal equivalence with the `Aligns` column predicate is not asserted.
+**All 25 targets passed Lean compilation, the exact Palomar statement/model comparator, and the Lean, nanoda and con-ron kernel checks.** The axiom audit reports only Lean's standard axioms. See `VALIDATION.md` for the recorded CI run and reproducible commands.
+
+The general lemmas use actual lists of alignment columns. A new correspondence theorem connects `Aligns` directly to the standard monotone lattice paths, preserving the emitted columns and their cost. It includes every finite valid path, with any number of idle all-gap moves. The exact optima 18 and 14 are consequently stated directly over ordinary alignments as well.
 
 ## Files
 
@@ -36,6 +39,8 @@ The general lemmas use actual lists of alignment columns. The concrete optimum t
 - `lean/MetricProjection/Witness.lean`: kernel checks and the exact 17-versus-18 theorem.
 - `lean/MetricProjection/Hypermetric.lean`: the full integer hypermetric family for unit-score alignment columns.
 - `lean/MetricProjection/HypermetricData.lean`, `HypermetricWitness.lean`: the 13-versus-40/3-versus-14 example and cut certificate.
+- `lean/MetricProjection/ReoptimizationDefs.lean`, `Reoptimization.lean`: exact projected suffix values, nonempty bounded full relaxations, admissibility and unrestricted reoptimization consistency.
+- `lean/MetricProjection/GridBridge.lean`, `ColumnWitness.lean`: column/path correspondence, consistency at actual suffix states and ordinary-alignment optimum statements.
 - `lean/palomar/MetricProjection/`: Challenge, Solution, comparator configuration and registry metadata.
 - `checks/reproduce.py`: independent exact reproduction using Python's standard library.
 
@@ -61,6 +66,10 @@ Lean and Mathlib are pinned to `v4.37.0-rc1`. The only admitted statements belon
 - Colbourn and Kumar, *Lower bounds on multiple sequence alignment using exact 3-way alignment* (2007). [DOI](https://doi.org/10.1186/1471-2105-8-140)
 - Skjelnes, Gnad and Seipp, *Cost Partitioning for Multiple Sequence Alignment* (ECAI 2024), especially the post-hoc LP and Theorem 9. [Paper](https://mrlab.ai/papers/skjelnes-et-al-ecai2024.pdf)
 - Deza and Laurent, *The Fibonacci and Parachute Inequalities for ℓ1-Metrics* (1992), p. 55, for the classical hypermetric family. [Paper](https://www.fq.math.ca/Scanned/30-1/deza.pdf)
+- Pommerening, Röger and Helmert, *Getting the Most Out of Pattern Databases for Classical Planning* (IJCAI 2013), for post-hoc LP optimization. [Paper](https://ijcai.org/proceedings/2013/0347.pdf)
+- Pommerening, Röger, Helmert and Bonet, *LP-based Heuristics for Cost-optimal Planning* (ICAPS 2014), for state-dependent LP bounds. [Paper](https://ai.dmi.unibas.ch/papers/pommerening-et-al-icaps2014.pdf)
+- Lelis et al., *Heuristic Subset Selection in Classical Planning* (IJCAI 2016), §3, explicitly records the standard maximum-consistency fact. [Paper](https://ijcai.org/proceedings/2016/0451.pdf)
+- Fast Downward developers, release 23.06 evaluator documentation, records consistency of operator-counting LP bounds under consistent constraint generators. [Documentation](https://www.fast-downward.org/23.06/documentation/search/Evaluator/)
 
 ## Credits
 

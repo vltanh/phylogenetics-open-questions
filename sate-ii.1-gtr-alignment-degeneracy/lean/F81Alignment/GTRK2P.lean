@@ -110,8 +110,17 @@ theorem kernel_CT (t : ℝ≥0) :
 def central : ℝ≥0 := ⟨1 / 256, by norm_num⟩
 def pendant : ℝ≥0 := ⟨1 / (256 * 2052), by norm_num⟩
 
-theorem central_pos : 0 < central := by norm_num [central]
-theorem pendant_pos : 0 < pendant := by norm_num [pendant]
+theorem central_coe : (central : ℝ) = 1 / 256 := rfl
+theorem pendant_coe : (pendant : ℝ) = 1 / (256 * 2052) := rfl
+
+theorem central_pos : 0 < central := by
+  apply NNReal.coe_pos.mp
+  rw [central_coe]
+  norm_num
+theorem pendant_pos : 0 < pendant := by
+  apply NNReal.coe_pos.mp
+  rw [pendant_coe]
+  norm_num
 
 theorem fast_central_upper : Real.exp (-2052 * (central : ℝ)) ≤ 1 / 256 := by
   have htwo : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp 1]
@@ -124,13 +133,14 @@ theorem fast_central_upper : Real.exp (-2052 * (central : ℝ)) ≤ 1 / 256 := b
     exact h
   have hinv : Real.exp (-8) ≤ 1 / 256 := by
     rw [Real.exp_neg]
-    exact (inv_le_inv₀ (Real.exp_pos 8) (by norm_num)).2 hlarge
-  exact (Real.exp_le_exp.mpr (by norm_num [central])).trans hinv
+    simpa only [one_div] using (inv_le_inv₀ (Real.exp_pos 8) (by norm_num)).2 hlarge
+  exact (Real.exp_le_exp.mpr (by rw [central_coe]; norm_num)).trans hinv
 
 theorem slow_central_lower : 63 / 64 ≤ Real.exp (-4 * (central : ℝ)) := by
   have h := Real.add_one_le_exp (-4 * (central : ℝ))
-  norm_num [central] at h ⊢
-  exact h
+  rw [central_coe] at h ⊢
+  norm_num at h ⊢
+  linarith
 
 theorem transition_AG_lower : 253 / 512 ≤ model.kernel central 0 2 := by
   rw [kernel_AG]
@@ -144,13 +154,14 @@ theorem diagonal_lower (a : State) : 255 / 256 ≤ model.kernel pendant a a := b
   rw [kernel_diagonal]
   have hfast : 255 / 256 ≤ Real.exp (-2052 * (pendant : ℝ)) := by
     have h := Real.add_one_le_exp (-2052 * (pendant : ℝ))
-    norm_num [pendant] at h ⊢
-    exact h
+    rw [pendant_coe] at h ⊢
+    norm_num at h ⊢
+    linarith
   have hslow : Real.exp (-2052 * (pendant : ℝ)) ≤
       Real.exp (-4 * (pendant : ℝ)) :=
-    Real.exp_le_exp.mpr (by norm_num [pendant])
+    Real.exp_le_exp.mpr (by rw [pendant_coe]; norm_num)
   have hone : Real.exp (-2052 * (pendant : ℝ)) ≤ 1 :=
-    Real.exp_le_one_iff.mpr (by norm_num [pendant])
+    Real.exp_le_one_iff.mpr (by rw [pendant_coe]; norm_num)
   linarith
 
 end GTRAlignment.K2P
