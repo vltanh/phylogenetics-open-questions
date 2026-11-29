@@ -13,7 +13,7 @@ noncomputable section
 namespace BlobQueries
 
 open MeasureTheory ProbabilityTheory
-open scoped BigOperators
+open scoped BigOperators NNReal
 
 theorem subGaussian_two_sided {Ω : Type} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {Y : Ω → ℝ} {c : ℝ≥0}

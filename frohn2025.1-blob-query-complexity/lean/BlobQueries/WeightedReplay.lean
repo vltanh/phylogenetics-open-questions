@@ -1,6 +1,7 @@
 module
 
 public import BlobQueries.CFDecoder
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 @[expose] public section
 
@@ -45,7 +46,7 @@ theorem eventMass_any_le_sum {Ω κ : Type} [Fintype Ω] (weight : Ω → ℝ)
   | cons q rest ih =>
     simp only [List.any_cons, List.map_cons, List.sum_cons]
     exact le_trans (eventMass_or_le weight hw (fun ω => error ω q)
-      (fun ω => rest.any (error ω))) (add_le_add_left ih _)
+      (fun ω => rest.any (error ω))) (add_le_add le_rfl ih)
 
 /-- Adaptive program failure is bounded by the sum of error probabilities on
 the deterministic exact trace, even when every answer reuses the same data. -/
