@@ -148,6 +148,11 @@ end F81AlignmentChallenge
 namespace GTRAlignmentChallenge
 open GTRAlignment
 
+theorem raw_pair_bound (G : Generator) (t : NNReal) (a b : State) (hab : a ≠ b) :
+    G.freq.prob a * G.transition t a b ≤
+      G.freq.prob a * G.freq.prob b / (G.freq.prob a + G.freq.prob b) := by
+  sorry
+
 theorem raw_wrong_quartet_bound (G : Generator) (l : QuartetLengths)
     (A : Alignment) (hf : Fits A) : G.pruningLikelihood l A ≤ 15 / 1024 := by
   sorry

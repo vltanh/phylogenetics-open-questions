@@ -33,3 +33,4 @@ noncomputable section
 #print axioms GTRAlignment.raw_wrong_quartet_bound
 #print axioms GTRAlignment.raw_witness_score_lower
 #print axioms GTRAlignment.raw_optimization_bounds_differ
+#print axioms GTRAlignment.raw_pair_bound

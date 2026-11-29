@@ -43,6 +43,12 @@ theorem pruningGoodLikelihood_eq (G : Generator) (l : QuartetLengths) (A : Align
 
 end Generator
 
+/-- The pair bound also holds directly for the matrix exponential of a GTR generator. -/
+theorem raw_pair_bound (G : Generator) (t : ℝ≥0) (a b : State) (hab : a ≠ b) :
+    G.freq.prob a * G.transition t a b ≤
+      G.freq.prob a * G.freq.prob b / (G.freq.prob a + G.freq.prob b) :=
+  G.toSemigroup.pair_bound t a b hab
+
 /-- Palomar target stated directly in ordinary GTR generator coordinates. -/
 theorem raw_wrong_quartet_bound (G : Generator) (l : QuartetLengths)
     (A : Alignment) (hf : Fits A) : G.pruningLikelihood l A ≤ 15 / 1024 :=
