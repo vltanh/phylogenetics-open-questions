@@ -14,6 +14,8 @@ Each draft's README links its manuscript, Lean sources and reproduction commands
 
 The [draft list](drafts.tsv) gives each draft's directory and title, the question it was written for, the questions it settles and those it advances, and its review. A draft is Verified when it answers its question in the scope recorded in the last column, and Partial when a case, range, bound or model is established and part of the question remains open. The list also names the Lean modules and representative declarations of each draft.
 
+`Source-reviewed (uncompiled)` records a draft whose mathematical arguments, Lean source and independent checks have been reviewed, while Lean elaboration and kernel/comparator replay remain pending. The [second hardness batch](HARDNESS_ROUND2.md) records this review level explicitly and distinguishes its complete-question claims from partial results.
+
 ## License
 
 [Apache License 2.0](LICENSE).
