@@ -73,7 +73,17 @@ theorem mean_missing {Q : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q]
     linarith
   have hprod : ∀ s : Fin m → Q, missing W s = ∏ t, f (s t) := by
     intro s
-    exact (Fintype.prod_boole (M₀ := ℝ) (p := fun t : Fin m => s t ∉ W)).symm
+    by_cases hs : ∀ t, s t ∉ W
+    · simp only [missing,if_pos hs]
+      symm
+      apply Finset.prod_eq_one
+      intro t _
+      simp [f,hs t]
+    · obtain ⟨t,ht⟩ := not_forall.mp hs
+      have ht' : s t ∈ W := not_not.mp ht
+      have hz : (∏ t, f (s t)) = 0 :=
+        Finset.prod_eq_zero (Finset.mem_univ t) (by simp [f,ht'])
+      simp only [missing,if_neg hs,hz]
   calc
     expect (sampleWeight (Q := Q) m) (missing W) =
         (1 / (Fintype.card Q : ℝ)) ^ m * ∑ s : Fin m → Q, missing W s := by

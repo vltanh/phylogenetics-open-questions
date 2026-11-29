@@ -14,12 +14,12 @@ Eπ[f²] − Eρ[(Kf)²] = Σᵢ ρᵢ Σⱼ Kᵢⱼ (fⱼ − (Kf)ᵢ)².
 
 This yields the positive-semidefinite ordering of pair matrices `Pᵀ diag(π) P`, and the ordering survives continuous mixtures. The paper carefully distinguishes this transition-kernel theorem from the standard CTMC and multispecies-coalescent constructions used to interpret it.
 
-**Verification checkpoint:** the mathematical paper, candidate Lean proof, independent checks and Palomar package files are present. Clean CI compilation is being used to check and repair the proofs; the current source must not yet be described as verified. The original broad question remains partial because arbitrary lineage-specific heterotachy and the complete CTMC/MSC generative bridge are outside the proved transition model.
+**Verified:** a clean CI build passed on 29 November 2026. The axiom audit found only Lean's standard axioms; the Comparator confirmed all four Challenge/Solution theorem statements and both NanoDa and Lean accepted their proof certificates. See the [verification record](docs/verification.md) for the exact commit, CI job, commands and scope. The original broad question remains partial because arbitrary lineage-specific heterotachy and the complete CTMC/MSC generative bridge are outside the proved transition model.
 
 ## Paper and submission files
 
 - [Manuscript](docs/paper.pdf) and [LaTeX source](docs/paper.tex): six pages, with motivation, literature, complete mathematical proofs and scope.
-- [Submission archive](submission.zip): deterministic source/PDF package. Packaging does not imply accepted or verified submission.
+- [Submission archive](submission.zip): deterministic source/PDF package, ready for submission review. It has not been submitted to or accepted by Palomar.
 - [Challenge](lean/palomar/NonreversibleLogdet/Challenge.lean), [Solution](lean/palomar/NonreversibleLogdet/Solution.lean), [Comparator configuration](lean/palomar/NonreversibleLogdet/comparator.json) and [metadata](lean/palomar/NonreversibleLogdet/formalization.yaml).
 
 ```sh
@@ -34,6 +34,8 @@ python3 checks/verify.py
 ```
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`. The four deliberate `sorry` placeholders belong only to the independent Challenge; implementation and Solution contain none. The generated Challenge copies the definitions and theorem statements from the proof sources; `make_package.py --check` checks that synchronization.
+
+The Comparator command needs its supported sandbox environment (including `bubblewrap` on Linux). The repository's `Site-based Lean proofs` workflow supplies it. The standalone archive includes all source, pinned dependencies, scripts, manuscript and verification records; dependency downloads and compilation are reproduced by the commands above.
 
 The exact Python checks passed for 96 transported-law instances and 32 mixtures (alphabet sizes 2–5), including a strictly positive nonreversible kernel transporting unequal ancestral state laws. These finite checks do not substitute for the Lean proof of the unrestricted theorem.
 

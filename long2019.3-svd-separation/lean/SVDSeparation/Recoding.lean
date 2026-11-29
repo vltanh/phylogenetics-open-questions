@@ -1,5 +1,8 @@
 import SVDSeparation.Main
 
+set_option maxHeartbeats 2000000
+set_option maxRecDepth 4096
+
 namespace SVDSeparation
 open scoped BigOperators
 
@@ -33,11 +36,12 @@ lemma frobSq_submatrix {m n : Type*} [Fintype m] [Fintype n]
   change (∑ i, ∑ j, (A (e i) (f j) - B (e i) (f j))^2) =
     ∑ i, ∑ j, (A i j - B i j)^2
   calc
-    _ = ∑ i, ∑ j, (A i (f j) - B i (f j))^2 := Equiv.sum_comp e _
+    _ = ∑ i, ∑ j, (A i (f j) - B i (f j))^2 :=
+      Equiv.sum_comp e (fun i : m => ∑ j : n, (A i (f j) - B i (f j))^2)
     _ = _ := by
       apply Finset.sum_congr rfl
       intro i _
-      exact Equiv.sum_comp f _
+      exact Equiv.sum_comp f (fun j : n => (A i j - B i j)^2)
 
 theorem rankDistances_submatrix {m n : Type*} [Fintype m] [Fintype n]
     (r : ℕ) (A : Matrix m n ℝ) (e : Equiv.Perm m) (f : Equiv.Perm n) :
@@ -88,7 +92,8 @@ theorem flip_contrast (p : Tensor) : contrast (recode flip p) = -contrast p := b
         -(sign (flip i) * sign j * p (flip i,j,k,l))
       rw [flip_sign]
       ring
-    _ = ∑ x, -(weight x * p x) := Equiv.sum_comp (liftPattern flip) _
+    _ = ∑ x, -(weight x * p x) :=
+      Equiv.sum_comp (liftPattern flip) (fun x : Pattern => -(weight x * p x))
     _ = -contrast p := by simp [contrast]
 
 theorem spectral_collision_distance (p q : Tensor) (hq : nonnegativeContrast q) :

@@ -31,13 +31,15 @@ sources:
 related_formalizations: []
 status:
   scope: >-
-    Candidate Lean source for all numbered mathematical results of the manuscript:
+    Verified Lean proofs for all numbered mathematical results of the manuscript:
     transported variance, Gram ordering, integration, strict determinant comparison,
-    and the continuous-mixture theorem. No completed build or Palomar verification
-    is asserted by this metadata; consult README.md. The challenge deliberately has
-    four statement placeholders; implementation and solution contain none.
+    and the continuous-mixture theorem. A clean CI build, axiom audit, Challenge/Solution
+    comparison, and NanoDa and Lean certificate checks passed on 29 November 2026.
+    See docs/verification.md for the exact commit and CI job. The challenge deliberately
+    has four statement placeholders; implementation and solution contain none.
   sorry_count: 0
   sorry_in_definitions: 0
+  axioms: []
 automation:
   methods:
     - method: agent
@@ -53,34 +55,37 @@ automation:
   notes: "No human mathematical review has occurred. Standard Markov contraction and determinant lemmas are credited as background."
 fidelity:
   divergences: >-
-    Numbered mathematical results are intended to match the Lean code.
+    Numbered mathematical results match the Lean statements and proofs.
+    For Corollary 7 the formal cancellation statement is stronger: it does
+    not need the positive normalization assumed for the paper's probability
+    interpretation, because the common log-normalization term cancels.
     The manuscript's explanatory CTMC/MSC application is not formalized;
     no claim of complete stochastic model verification is made.
 review:
   status: self-assessed
   reviewers: ["none"]
-  notes: "Source and theorem-statement synchronization is automated. Kernel and Comparator validation status is recorded in README.md."
+  notes: "Source and theorem-statement synchronization is automated. A clean build and the Comparator passed; the axiom audit uses only propext, Classical.choice and Quot.sound. See docs/verification.md. No human mathematical review has occurred."
 alignment:
   namespace: "NonreversibleLogdetChallenge"
   statements:
     - source: "Theorem 2: exact transported variance identity"
       lean: "NonreversibleLogdetChallenge.energy_gap"
       module: "NonreversibleLogdet.Solution"
-      status: planned
-      note: "Proof source present; successful kernel compilation is not yet recorded."
+      status: proved
+      note: "Clean Lean build and independent NanoDa certificate check passed."
     - source: "Lemma 3: pair-kernel ordering"
       lean: "NonreversibleLogdetChallenge.gram_contracts"
       module: "NonreversibleLogdet.Solution"
-      status: planned
-      note: "Proof source present; successful kernel compilation is not yet recorded."
+      status: proved
+      note: "Clean Lean build and independent NanoDa certificate check passed."
     - source: "Theorem 6: continuous-mixture ordering"
       lean: "NonreversibleLogdetChallenge.mixture_determinant_order"
       module: "NonreversibleLogdet.Solution"
-      status: planned
+      status: proved
       note: "Arbitrary finite alphabet and arbitrary measurable mixture space."
     - source: "Corollary 7: log-det ordering"
       lean: "NonreversibleLogdetChallenge.logdetScore_lt_of_det_lt"
       module: "NonreversibleLogdet.Solution"
-      status: planned
+      status: proved
       note: "The same normalization and positive alphabet scale are used on both matrices."
 acknowledgements: "Lean 4, Mathlib, and the authors of the source papers."
