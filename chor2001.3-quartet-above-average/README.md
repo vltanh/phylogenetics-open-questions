@@ -10,6 +10,10 @@ Benny Chor asked in 2001 whether finding a tree satisfying at least `m/3 + k` qu
 
 Preprocessing either returns a witness or leaves fewer than `192k` active taxa and `O(k²)` residual votes for positive integer `k`. A separate linear-size reduction relates faster algorithms on sparse instances to sparse 3-SAT. The upper bounds are unconditional. [Paper (PDF)](paper.pdf) · [LaTeX source](paper.tex) · [Original question, §26](https://doi.org/10.4230/DagSemRep.316)
 
+## Extensions
+
+[The universal excess bounds](quartet-excess-bounds/README.md) show that every integer-weighted list on n active taxa has a tree n/147 above the one-third baseline and that no universal constant exceeds 1/15. [The kernel sharpness note](quartet-kernel-sharpness/README.md) shows that negative instances attain the quadratic bound on normalized residual votes.
+
 ## Reproduce
 
 From this directory, run the reference solver, the independent checks, or the Lean build.

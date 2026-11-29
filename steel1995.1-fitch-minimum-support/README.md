@@ -14,6 +14,10 @@ How few tips can carry the only state that maximum parsimony allows at the root?
 
 The companion manuscript already gives the odd formula and an arbitrary-tree placement algorithm. This manuscript supplies the corrected even-alphabet theorem and the topology bounds. Its weighted bound applies to nonnegative tip weights and is sharp in its leading constant for odd alphabets. The counts describe what some placement can achieve.
 
+## Extensions
+
+[The extremal tip support over all binary topologies](arbitrary-tree-fitch-support/README.md) computes, for each number of leaves and alphabet size, the worst topology that this paper asks about. [The dyadic extrema](dyadic-fitch-extrema/README.md) take up its question on the leading constant at dyadic leaf numbers: for binary characters the perfect tree is the unique worst topology at 2ʲ leaves.
+
 ## Verification
 
 | Result | Where to check it |

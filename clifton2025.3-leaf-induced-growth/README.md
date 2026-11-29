@@ -71,6 +71,10 @@ Lean checks the gap arithmetic, the associated word count, and its application
 to tree shapes. The unrestricted upper bound uses the finite certificate.
 [Hand argument (PDF)](paper/subtree_growth.pdf) · [Lean proof](Growth/Spine.lean) · [Interactive diagram (download and open in a browser)](paper/phylogenetic-growth.html)
 
+## Extensions
+
+[The residue constants](residue-constants/README.md) take up the ten constants of S(10t + j)/65ᵗ that this paper leaves open, with an explicit lower bound for each residue class.
+
 ## Reproduce
 
 From this directory, with the toolchain specified in `lean-toolchain` available through Elan, run
