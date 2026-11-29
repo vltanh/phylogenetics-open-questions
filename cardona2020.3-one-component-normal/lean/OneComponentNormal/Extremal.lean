@@ -56,8 +56,8 @@ theorem not_matches_mark_complete (U D : Finset ℕ) (r : ℕ) (t : Core) :
   intro h
   have hn : r ∉ t.marks := h.2.2.1.1
   have hc := congrArg (Multiset.count r) h.2.1
-  simp only [marks_mark, Multiset.count_add, Multiset.count_singleton,
-    Finset.empty_val, Multiset.count_zero, zero_add, Multiset.count_eq_zero.mpr hn, if_pos rfl] at hc
+  simp only [marks_mark, Multiset.count_add, Multiset.count_singleton_self,
+    Finset.empty_val, Multiset.count_zero, zero_add, Multiset.count_eq_zero.mpr hn] at hc
   omega
 
 /-- Two repetition-free lists jointly containing each label twice each contain

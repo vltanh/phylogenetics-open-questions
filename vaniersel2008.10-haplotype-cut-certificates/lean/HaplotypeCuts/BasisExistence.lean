@@ -5,6 +5,9 @@ public import Mathlib.Algebra.CharP.Two
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Dimension.Finite
+public import Mathlib.LinearAlgebra.LinearIndependent.Basic
+public import Mathlib.Tactic.Convert
 public import Mathlib.Tactic.Choose
 public import Mathlib.Tactic.FinCases
 public import Lean.Elab.Tactic.Omega
@@ -101,13 +104,13 @@ theorem smallCutSpan_eq_top (a b : E → V) (ℓ : ℕ)
     intro u v huv
     obtain ⟨c, hc, hcv⟩ := hsep u v huv
     have hc' : c ∈ smallCutSpan a b ℓ := Submodule.subset_span hc
-    have hbits (x : Bit) : x = 0 ∨ x = 1 := by fin_cases x <;> simp
+    have hbits (x : Bit) : x = 0 ∨ x = 1 := by fin_cases x <;> decide
     rcases hbits (c u) with hu | hu
-    · have hv : c v = 1 := (hbits (c v)).resolve_left (by simpa [hu] using hcv)
+    · have hv : c v = 1 := (hbits (c v)).resolve_left (by intro hv; exact hcv (by rw [hu, hv]))
       refine ⟨1 - c, (smallCutSpan a b ℓ).sub_mem (one_mem_smallCutSpan a b ℓ) hc', ?_, ?_⟩
       · simp [hu]
       · simp [hv]
-    · have hv : c v = 0 := (hbits (c v)).resolve_right (by simpa [hu] using hcv)
+    · have hv : c v = 0 := (hbits (c v)).resolve_right (by intro hv; exact hcv (by rw [hu, hv]))
       exact ⟨c, hc', hu, hv⟩
   have hsingle (u : V) : Pi.single u (1 : Bit) ∈ smallCutSpan a b ℓ := by
     have hex : ∀ v : V, ∃ c : Cut V,
@@ -145,7 +148,7 @@ theorem cutCertificate_exists [Nonempty V] (a b : E → V) (ℓ : ℕ)
   let S := smallCuts a b ℓ
   have h1 : (1 : Cut V) ∈ S := by simp [S, smallCuts, cutSize]
   have hlin : LinearIndepOn Bit id ({1} : Set (Cut V)) :=
-    linearIndepOn_singleton_iff.mpr one_ne_zero
+    (linearIndepOn_singleton_iff Bit).mpr one_ne_zero
   obtain ⟨B, hBS, h1B, hSB, hBlin⟩ :=
     exists_linearIndepOn_id_extension hlin (Set.singleton_subset_iff.mpr h1)
   let F : Finset (Cut V) := B.toFinite.toFinset

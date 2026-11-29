@@ -18,7 +18,12 @@ theorem leaves_nonempty (t : Core) : t.leaves ≠ 0 := by
   induction t with
   | leaf x => simp
   | mark x t ih => exact ih
-  | fork t u iht ihu => simp [leaves_fork, iht]
+  | fork t u iht ihu =>
+    intro h
+    have hc := congrArg Multiset.card h
+    have ht : 0 < t.leaves.card := Multiset.card_pos.mpr iht
+    simp only [leaves_fork, Multiset.card_add, Multiset.card_zero] at hc
+    omega
 
 /-- The displayed minimum is an ordinary leaf. -/
 theorem minLeaf_mem (t : Core) : t.minLeaf ∈ t.leaves := by

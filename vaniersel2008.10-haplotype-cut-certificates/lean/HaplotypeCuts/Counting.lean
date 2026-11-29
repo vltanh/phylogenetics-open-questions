@@ -16,7 +16,7 @@ open Finset
 open scoped BigOperators
 
 theorem bit_zero_or_one (x : Bit) : x = 0 ∨ x = 1 := by
-  fin_cases x <;> simp
+  fin_cases x <;> decide
 
 theorem bit_sum_eq_of_neq {x y z w : Bit} (hxy : x ≠ y) (hzw : z ≠ w) :
     x + y = z + w := by
@@ -26,7 +26,7 @@ theorem bit_sum_eq_of_neq {x y z w : Bit} (hxy : x ≠ y) (hzw : z ≠ w) :
   rcases bit_zero_or_one w with rfl | rfl <;> norm_num at *
 
 theorem bit_sum_self (x : Bit) : x + x = 0 := by
-  rcases bit_zero_or_one x with rfl | rfl <;> norm_num
+  fin_cases x <;> decide
 
 /-- Agreement of endpoint sums extends from a spanning cut family to every function. -/
 theorem sums_eq_of_spanning {V : Type*} {C : Finset (Cut V)} (hc : SpanningCuts C)
@@ -88,7 +88,9 @@ theorem nonempty_separatingCuts {E V : Type*} [DecidableEq V]
       (x := a e) (y := a e) (by intro c hC; rw [eqs c hC])
   have zz := all (fun s => if s = a e then 1 else 0)
   have hn' : b e ≠ a e := Ne.symm (hn e)
-  norm_num [hn'] at zz
+  have hz : (1 : Bit) = 0 := by
+    simpa only [if_pos rfl, if_neg hn', add_zero, bit_sum_self] using zz
+  exact (by decide : (1 : Bit) ≠ 0) hz
 
 theorem one_cut_edges_unique {E V : Type*} [DecidableEq V]
     (a b : E → V) {C : Finset (Cut V)} (hc : SpanningCuts C)
@@ -141,9 +143,11 @@ theorem single_edge_count {E V : Type*} [Fintype E] [DecidableEq V]
   have hinj : Set.InjOn F S := by
     intro e he g hg heq
     apply one_cut_edges_unique a b hc hn hi (hf' e he)
-    have := hf' g hg
-    simp only [F, dif_pos he, dif_pos hg] at heq
-    simpa [heq] using this
+    have hfe : F e = f e he := by simp [F, he]
+    have hfg : F g = f g hg := by simp [F, hg]
+    have heq' : f e he = f g hg := hfe.symm.trans (heq.trans hfg)
+    exact (hf' g hg).trans
+      (congrArg (fun c => ({c} : Finset (Cut V))) heq'.symm)
   have : S.card ≤ C.card := by
     calc
       S.card = (S.image F).card := (card_image_iff.mpr hinj).symm
@@ -171,7 +175,8 @@ theorem cut_basis_density {E V : Type*} [Fintype E] [DecidableEq V]
   have hs := sum_le_sum (s := (univ : Finset E)) (fun e _ => hp e)
   simp only [sum_add_distrib, sum_const, card_univ, smul_eq_mul] at hs
   have hid : (∑ e : E, if (separatingCuts a b C e).card = 1 then 1 else 0) =
-      (univ.filter fun e => (separatingCuts a b C e).card = 1).card := by simp
+      (univ.filter fun e => (separatingCuts a b C e).card = 1).card :=
+    (Finset.card_filter (fun e => (separatingCuts a b C e).card = 1) univ).symm
   rw [hid, incidence_count] at hs
   have hb := single_edge_count a b hc hn hi
   omega

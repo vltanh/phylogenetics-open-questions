@@ -27,8 +27,8 @@ theorem normal_iff_no_comparable_equal_marks (t : Core) :
     constructor
     · intro hn r h
       cases h with
-      | top _ _ _ hs => exact hn.1 hs
-      | downMark _ hs => exact ih.mp hn.2 r hs
+      | top => exact hn.1 (by assumption)
+      | downMark => exact ih.mp hn.2 r (by assumption)
     · intro h
       constructor
       · intro hx
