@@ -13,6 +13,9 @@ import Mathlib.Tactic.FinCases
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 
+import Mathlib.Analysis.Convex.Integral
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+
 set_option autoImplicit false
 noncomputable section
 open MeasureTheory
