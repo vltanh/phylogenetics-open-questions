@@ -1,0 +1,283 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\ideal}[1]{\langle #1\rangle}
+\title{The clade-invariant ideal of the five-taxon caterpillar}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Allman, Degnan and Rhodes (2011) asked for the full polynomial ideals of
+clade probabilities for two five-taxon species-tree shapes. For the
+caterpillar they suggested that linear and quadratic generators might suffice.
+We describe its full ideal by an explicit affine change of coordinates:
+the probability map becomes a graph of nine monomials over three parameters.
+Five quadratic and four cubic graph relations, together with affine
+reconstruction relations, generate every invariant. A point satisfying every
+invariant of degree at most two but failing a cubic identifies the obstruction
+to quadratic generation. The proof uses substitution and a section of a
+polynomial map, avoiding a large elimination computation. Lean checks the
+algebraic argument for the explicit rational parameterization, which two exact
+coalescent calculations independently verify. The pseudo-caterpillar part of
+the original question remains open in this draft.
+\end{abstract}
+
+\section{The question and its significance}
+Incomplete lineage sorting allows gene genealogies to disagree within a
+single species tree. The multispecies coalescent (MSC) describes this by
+allowing ancestral lineages to merge within successive ancestral populations.
+A collection of gene trees can be summarized by clade frequencies. Which
+information do these marginals retain, and which equations must they satisfy?
+
+Allman, Degnan and Rhodes~\cite{ADR11} proved generic topology identifiability
+from clade probabilities and constructed linear invariants. Their Appendix B
+compared these with computations on small trees. The full ideal computation
+for the five-taxon caterpillar did not finish. The authors found quadratic
+relations and speculated that generators of degree one and two suffice.
+They also left the pseudo-caterpillar ideal unresolved. These are the two
+parts of catalogue question \texttt{allman2011-clades.8}.
+
+We give a complete characterization of all polynomial invariants for the
+caterpillar, for all assignments of its positive internal lengths. An
+incomplete equation list can accept distributions outside even the algebraic
+closure of the MSC model. Our cubic obstruction shows this happens for the
+linear and quadratic equations alone. The result supplies exact model
+equations; it does not establish a finite-sample accuracy improvement or
+numerical stability of an estimator based on them.
+
+\paragraph{Prior work.}
+Kingman~\cite{Kingman82} introduced the within-population coalescent.
+Tavar\'e~\cite{Tavare84} developed lineage-count probabilities, and Degnan
+and Salter~\cite{DS05} computed gene-tree distributions within species
+trees. Degnan et al.~\cite{DDBR09} analyzed the failures of consensus
+rules under the MSC. This motivated studying the information retained by
+clade marginals, rather than selecting their largest entries.
+Our target is the explicit algebraic question in~\cite{ADR11}; its general
+topology-identifiability theorem is background. Later work on split
+probabilities~\cite{ADR18} develops related invariant methods for a
+different, unrooted summary. We contribute a complete generating set and
+a short completeness certificate for the rooted caterpillar clade map.
+
+\section{The explicit probability map}
+Fix the species tree $((((A,B),C),D),E)$. Let $t_1,t_2,t_3>0$ be the
+lengths of the branches ancestral to $AB$, $ABC$, and $ABCD$, respectively,
+in coalescent units. Put $x=e^{-t_1}$, $y=e^{-t_2}$, and $z=e^{-t_3}$.
+For each of the 25 nontrivial clades $C$, write $p_C$ for its gene-tree
+probability, in the order in Table~\ref{tab:map}. Define
+\begin{equation}\label{eq:monomials}
+m=(z,y,yz,yz^3,x,xy,xyz,xyz^3,xy^3,xy^3z,xy^3z^3,xy^3z^6).
+\end{equation}
+All probabilities are affine-linear in these twelve monomials:
+\begin{equation}\label{eq:matrix}
+                         p=M(1,m)^\mathsf{T}.
+\end{equation}
+Table~\ref{tab:map} specifies the integer matrix $540M$ completely.
+Let $P:\Q[p_C:C]\to\Q[x,y,z]$ be the substitution homomorphism
+specified by this table. The invariant ideal under consideration is $\ker P$.
+
+\paragraph{Deriving the table.}
+For $k$ lineages each possible pair merges at rate one; write
+$\lambda_k=\binom{k}{2}$. The probability for one specified sequence of
+$k-j$ mergers, with exactly $j$ lineages surviving to the end of a branch
+of survival parameter $q$, is
+\begin{equation}\label{eq:transition}
+w_{k,j}(q)=\sum_{r=j}^k
+\frac{q^{\lambda_r}}{\prod_{s=j,\,s\ne r}^k(\lambda_s-\lambda_r)}.
+\end{equation}
+An empty product is one; the root population corresponds to $q=0$.
+Multiplication along the species tree followed by summation over histories
+displaying $C$ yields its table entry. This is the standard finite-history
+MSC calculation~\cite{Tavare84,DS05}.
+One accompanying exact program enumerates rooted merger histories.
+A second propagates set partitions and a clade-event flag, without building
+gene trees, and obtains weights from the triangular pure-death ODE rather
+than partial fractions. Both give precisely the 25 rational polynomials.
+Lean takes this explicit table as its definition of $P$; it does not
+reconstruct the continuous-time stochastic process.
+
+\section{Affine coordinates and a section}
+Introduce variables $u_0,\ldots,u_{11}$ corresponding to the entries of
+$m$. Let $F:\Q[p]\to\Q[u]$ substitute $M(1,u)^\mathsf{T}$ and
+$N:\Q[u]\to\Q[x,y,z]$ substitute $u=m$. Then $P=NF$.
+
+The inverse coordinates have a compact explicit description. Select
+\[
+I=(AB,AC,ABC,AD,ABD,CD,ABCD,AE,ABE,CE,ABCE,ADE)
+\]
+from the rows of $M$, and write $M_I=(b\mid A)$, separating the constant
+column. The matrix $A$ is invertible. Define
+\begin{equation}\label{eq:inverse}
+                 q(p)=A^{-1}(p_I-b),\qquad G(u_i)=q_i(p).
+\end{equation}
+The full rational matrices and expanded inverse forms are supplied in
+\texttt{checks/coordinates.json} and the Lean definition
+\texttt{affineCoordinates}; no numerical matrix inverse is used.
+
+\begin{proposition}\label{prop:section}
+The substitutions satisfy $P=NF$ and $FG=\mathrm{id}$.
+\end{proposition}
+\begin{proof}
+Substitution of the table entries into~\eqref{eq:inverse} gives the twelve
+coordinate variables. Substituting~\eqref{eq:monomials} into the same table
+gives $P=NF$. Both assertions are rational polynomial identities.
+\end{proof}
+
+\begin{lemma}\label{lem:section}
+Let $\phi:\Q[v]\to\Q[w]$ and $\psi:\Q[w]\to\Q[v]$ be algebra
+homomorphisms. If $J\subseteq\ker\phi$ contains every
+$v_i-\psi\phi(v_i)$, then $J=\ker\phi$.
+If in addition $\phi\psi=\mathrm{id}$, the kernel is generated by those
+coordinate residuals.
+\end{lemma}
+\begin{proof}
+Induction using constants, addition and multiplication by a variable gives
+$f-\psi\phi(f)\in J$. In the multiplicative step use
+\[
+fv_i-\psi\phi(f)\psi\phi(v_i)
+=(f-\psi\phi(f))v_i+\psi\phi(f)(v_i-\psi\phi(v_i)).
+\]
+If $\phi(f)=0$, this proves $f\in J$. With a section, each coordinate
+residual is itself in the kernel, which gives the final assertion.
+\end{proof}
+
+\section{The full ideal}
+Define
+\begin{equation}\label{eq:generators}
+\begin{array}{lll}
+g_0=u_5-u_4u_1,&g_1=u_2-u_1u_0,&g_2=u_6-u_5u_0,\\
+g_3=u_3-u_2u_0^2,&g_4=u_7-u_4u_3,&g_5=u_8-u_5u_1^2,\\
+g_6=u_9-u_8u_0,&g_7=u_{10}-u_7u_1^2,&g_8=u_{11}-u_7u_3u_1.
+\end{array}
+\end{equation}
+Five are quadratic and four are cubic.
+
+\begin{theorem}\label{thm:normal}
+$\ker N=\ideal{g_0,\ldots,g_8}$.
+\end{theorem}
+\begin{proof}
+All nine generators vanish under~\eqref{eq:monomials}. Map the three base
+variables $(x,y,z)$ back to $(u_4,u_1,u_0)$. Modulo the displayed ideal,
+the nine equations successively express every other $u_i$ as its designated
+monomial in these base coordinates. Thus every coordinate residual belongs
+to the ideal. Lemma~\ref{lem:section} proves completeness.
+\end{proof}
+
+\begin{theorem}\label{thm:full}
+Writing $r_C=p_C-GF(p_C)$, the full ideal is
+\[
+\ker P=\ideal{r_C:C\text{ nontrivial}}+
+                         \ideal{G(g_0),\ldots,G(g_8)}.
+\]
+The first family is affine-linear and can contain zero or redundant members;
+every generator in the second family has degree at most three.
+\end{theorem}
+\begin{proof}
+Every displayed generator lies in $\ker P$, by $P=NF$, $FG=\mathrm{id}$,
+and Theorem~\ref{thm:normal}. Conversely, $P(f)=0$ implies that $F(f)$
+is in the ideal generated by the $g_i$. Applying $G$ puts $GF(f)$ in
+the second displayed ideal. The section lemma applied to $F,G$ puts
+$f-GF(f)$ in the first. Their sum is $f$.
+\end{proof}
+
+The proof gives a membership procedure: use the affine coordinates, reduce
+the nine graph coordinates in the displayed order, and check whether the
+resulting polynomial in three variables is zero. Completeness is proved by
+substitution, independently of the numerical size of an elimination basis.
+
+\section{The quadratic obstruction}
+Consider the normalized point
+\[
+                       b=(0,1,0,0,1,1,0,0,0,0,0,0).
+\]
+Only the coordinates for $x,y,xy$ are one. The $xy^3$ coordinate is zero,
+so $g_5(b)=-1$. For a polynomial $h$ of degree at most two, $h(b)$ is
+the sum of the coefficients of $N(h)$ at
+$x^a y^b z^0$ with $0\leq a,b\leq2$. Check this on constants, single
+variables, and products of two variables. Any factor involving $z$ gives
+positive $z$ degree; a factor representing $xy^3$ gives $y$ degree at least
+three. The remaining monomials involve only $x,y,xy$ and evaluate to one.
+Linearity completes the check.
+
+\begin{theorem}\label{thm:cubic}
+The cubic $g_5\in\ker N$ is outside the ideal generated by every
+element of $\ker N$ of degree at most two.
+\end{theorem}
+\begin{proof}
+The coefficient identity shows that all such low-degree invariants vanish
+at $b$. Their generated ideal also vanishes there. But $g_5(b)=-1$.
+\end{proof}
+The obstruction transfers to the original coordinates because both $F$ and
+$G$ are affine and $FG=\mathrm{id}$. Quadratic generators for $\ker P$
+would map under $F$ to quadratic generators for $\ker N$. Thus cubic
+degree is necessary in the full probability ideal as well.
+
+\section{Verification and scope}
+Lean 4 and Mathlib are pinned to \texttt{v4.37.0-rc1}. The algebraic
+proofs follow the arguments above. The quadratic space is defined as the
+linear span of constants, variables, and products of two variables.
+\begin{center}\small
+\begin{tabular}{ll}\toprule
+Statement & Lean declaration\\\midrule
+Proposition~\ref{prop:section}&\texttt{cladeParam\_factor}, \texttt{coordinate\_section}\\
+Lemma~\ref{lem:section}&\texttt{kernel\_eq\_of\_coordinate\_relations}\\
+Theorem~\ref{thm:normal}&\texttt{normal\_kernel}\\
+Theorem~\ref{thm:full}&\texttt{full\_clade\_ideal}\\
+Theorem~\ref{thm:cubic}&\texttt{cubic\_not\_in\_quadratic\_ideal}\\\bottomrule
+\end{tabular}
+\end{center}
+The explicit probability table is the boundary of the formal model.
+The continuous-time stochastic interpretation uses the standard MSC
+transition law and two independent exact checks. No numerical approximation
+is used in the ideal proof. We make no claim of a smallest-cardinality
+generating set or of robustness to estimated gene-tree error.
+
+The pseudo-caterpillar portion of \texttt{allman2011-clades.8} remains
+open here. Its coordinate span differs from the caterpillar's, so this
+affine graph argument alone does not settle it. The general branch-length
+identifiability question for arbitrary species trees also remains open.
+
+\paragraph{Reproduction and provenance.}
+From \texttt{lean/}, run \texttt{lake exe cache get}, \texttt{lake build},
+and the axiom audit in the README. From the directory root run
+\texttt{python3 checks/verify.py}. Palomar challenge and solution files
+state the same algebraic claims. The-Anh Vu-Le directed this work;
+OpenAI ChatGPT agents performed the source audit, calculations, proof
+development, formalization and drafting. This is an AI-assisted research
+draft, without independent human review. The verification record lists
+only commands actually completed.
+
+\clearpage
+\appendix
+\section{Complete coefficient table}
+\input{coefficient-table.tex}
+\begin{thebibliography}{9}
+\bibitem{Kingman82} J. F. C. Kingman. The coalescent.
+\emph{Stochastic Processes and their Applications} 13 (1982), 235--248.
+\href{https://doi.org/10.1016/0304-4149(82)90011-4}{doi:10.1016/0304-4149(82)90011-4}.
+\bibitem{Tavare84} S. Tavar\'e. Line-of-descent and genealogical processes,
+and their applications in population genetics models.
+\emph{Theoretical Population Biology} 26 (1984), 119--164.
+\href{https://doi.org/10.1016/0040-5809(84)90027-3}{doi:10.1016/0040-5809(84)90027-3}.
+\bibitem{DS05} J. H. Degnan and L. A. Salter. Gene tree distributions under
+the coalescent process. \emph{Evolution} 59 (2005), 24--37.
+\href{https://doi.org/10.1111/j.0014-3820.2005.tb00891.x}{doi:10.1111/j.0014-3820.2005.tb00891.x}.
+\bibitem{DDBR09} J. H. Degnan, M. DeGiorgio, D. Bryant and N. A. Rosenberg.
+Properties of consensus methods for inferring species trees from gene trees.
+\emph{Systematic Biology} 58 (2009), 35--54.
+\href{https://doi.org/10.1093/sysbio/syp008}{doi:10.1093/sysbio/syp008}.
+\bibitem{ADR11} E. S. Allman, J. H. Degnan and J. A. Rhodes.
+Determining species tree topologies from clade probabilities under the coalescent.
+\emph{Journal of Theoretical Biology} 289 (2011), 96--106.
+\href{https://doi.org/10.1016/j.jtbi.2011.08.006}{doi:10.1016/j.jtbi.2011.08.006}.
+\bibitem{ADR18} E. S. Allman, J. H. Degnan and J. A. Rhodes.
+Split probabilities and species tree inference under the multispecies coalescent model.
+\emph{Bulletin of Mathematical Biology} 80 (2018), 64--103.
+\href{https://doi.org/10.1007/s11538-017-0363-5}{doi:10.1007/s11538-017-0363-5}.
+\end{thebibliography}
+\end{document}

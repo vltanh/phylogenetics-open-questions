@@ -1,0 +1,52 @@
+name: ILS proofs
+
+on:
+  pull_request:
+    paths:
+      - 'than2013.4-normalized-mdc/**'
+      - 'allman2011-clades.8-caterpillar-ideal/**'
+      - '.github/workflows/ils-proofs.yml'
+  push:
+    branches: ['research/ils-normalized-mdc-ml']
+    paths:
+      - 'than2013.4-normalized-mdc/**'
+      - 'allman2011-clades.8-caterpillar-ideal/**'
+      - '.github/workflows/ils-proofs.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ils-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - than2013.4-normalized-mdc
+          - allman2011-clades.8-caterpillar-ideal
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          lake-package-directory: ${{ matrix.project }}/lean
+          auto-config: 'false'
+          build: 'true'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'true'
+      - name: Axiom audit
+        working-directory: ${{ matrix.project }}/lean
+        run: lake env lean scripts/Audit.lean
+      - name: Exact independent checks
+        working-directory: ${{ matrix.project }}
+        run: |
+          python3 -m pip install 'sympy==1.14.0'
+          python3 checks/verify.py
