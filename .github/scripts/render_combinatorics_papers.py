@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Rebuild the papers and emit chunked public artifacts for review and Git recovery.
+"""Rebuild papers, render every page, and report artifact hashes.
 
-Only project PDFs and their rendered pages are emitted. No credentials or
-environment variables are logged. The job has repository read permissions.
+Pass --emit-base64 for explicit artifact recovery when no local executor is
+available. Normal CI logs contain only metadata, warnings, and page counts.
 """
 from pathlib import Path
 import base64
@@ -11,6 +11,7 @@ import json
 import re
 import subprocess
 import tempfile
+import sys
 
 PROJECTS = (
     "vaniersel2008.10-haplotype-cut-certificates",
@@ -21,6 +22,9 @@ PROJECTS = (
 def emit(path, kind, data):
     info = {"path": path, "kind": kind, "bytes": len(data),
             "sha256": hashlib.sha256(data).hexdigest()}
+    if "--emit-base64" not in sys.argv:
+        print("PAPER_ARTIFACT " + json.dumps(info), flush=True)
+        return
     print("COMBINATORICS_ARTIFACT_BEGIN " + json.dumps(info), flush=True)
     encoded = base64.b64encode(data).decode("ascii")
     for start in range(0, len(encoded), 4096):
