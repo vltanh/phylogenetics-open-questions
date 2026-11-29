@@ -31,7 +31,7 @@ the local rule, and containing at least one singleton exclusion.
 The Lean statement refers directly to the actual finite broadcast probabilities:
 
 ```lean
-theorem finite_channel_criterion (M : A → A → ℝ≥0) :
+theorem finite_channel_criterion (M : A → A → NNReal) :
     (∃ n, ∀ (a a' : A) (t : Boundary A B n),
       0 < boundaryProbability M n a t ↔ 0 < boundaryProbability M n a' t) ↔
     ∀ a a' : A, (a, {a'}) ∉ exclusions (B := B) (fun i j => 0 < M i j)
@@ -68,6 +68,8 @@ state zero. Nonzero weights need not be supplied.
 ```sh
 python3 checks/decide.py --rows 011,101,110 --degree 2
 python3 checks/decide.py --rows 0111,1011,1101,1110 --degree 2
+python3 checks/decide.py --rows 011,101,110 --degree 2 > result.json
+python3 checks/check_certificate.py result.json
 ```
 
 The first example returns `common_support: false` and a finite blocking

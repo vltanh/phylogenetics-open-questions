@@ -17,7 +17,7 @@ namespace CommonSupport
 
 open scoped BigOperators
 
-variable (A B : Type*)
+variable (A B : Type)
 
 /-- A labelling of the leaves of the complete `B`-branching tree of height `n`. -/
 def Boundary : ℕ → Type _
@@ -34,8 +34,8 @@ def Supports (R : A → A → Prop) : (n : ℕ) → A → Boundary A B n → Pro
 variable [Fintype A] [DecidableEq A] [Fintype B]
 
 /-- The actual finite-state broadcast probability, including all hidden states. -/
-noncomputable def boundaryProbability (M : A → A → ℝ≥0) :
-    (n : ℕ) → A → Boundary A B n → ℝ≥0
+noncomputable def boundaryProbability (M : A → A → NNReal) :
+    (n : ℕ) → A → Boundary A B n → NNReal
   | 0, a, t => if a = t then 1 else 0
   | n + 1, a, t => ∏ b : B, ∑ c : A, M a c * boundaryProbability M n c (t b)
 
@@ -65,7 +65,7 @@ noncomputable def step (R : A → A → Prop) (E : Finset (A × Finset A)) :
 
 noncomputable def exclusions (R : A → A → Prop) : ℕ → Finset (A × Finset A)
   | 0 => initial
-  | n + 1 => step (B := B) R (exclusions (B := B) R n)
+  | n + 1 => step (B := B) R (exclusions R n)
 
 /-- The explicit height bound; at most one strict deletion per nonstationary round. -/
 def heightBound : ℕ := (initial (A := A)).card

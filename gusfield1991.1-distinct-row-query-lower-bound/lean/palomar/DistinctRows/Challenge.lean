@@ -85,6 +85,8 @@ def flatten {n m : ℕ} (M : Matrix n m) : Cell n m → Bool := fun q => M q.1 q
 def Correct {n m : ℕ} (P : Matrix n m → Prop) (t : QueryTree (Cell n m)) : Prop :=
   ∀ M, Distinct M → (t.run (flatten M) = true ↔ P M)
 
+noncomputable section
+
 def failure (expected actual : Bool) : ℝ := if actual = expected then 0 else 1
 
 def errorRate {n m : ℕ} {S : Type*} [Fintype S] (w : S → ℝ)
@@ -104,6 +106,8 @@ def RandomCorrect {n m : ℕ} {S : Type*} [Fintype S]
   ∀ M, Distinct M →
     (P M → errorRate w trees M true ≤ ε) ∧
     (¬P M → errorRate w trees M false ≤ ε)
+
+end
 
 end DistinctRows
 

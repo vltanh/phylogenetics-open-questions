@@ -2,7 +2,8 @@ module
 
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Linarith
 
 @[expose] public section
@@ -106,7 +107,7 @@ theorem mixture_eq_iff_supported (q : E → ℝ) (hq : ∀ e, 0 ≤ q e ∧ q e 
         by_cases hw : bernoulliWeight q D = 0
         · simp [hw]
         · have hpos : 0 < bernoulliWeight q D :=
-            lt_of_le_of_ne (weight_nonneg q hq D) hw.symm
+            lt_of_le_of_ne (weight_nonneg q hq D) (Ne.symm hw)
           obtain ⟨hD1, hD2⟩ := (weight_pos_iff q hq D).mp hpos
           rw [hall D hD1 hD2]
       _ = c := by rw [← Finset.sum_mul, sum_weight, one_mul]

@@ -49,7 +49,8 @@ theorem staircase_distinct {n m : ℕ} (hm : n - 1 ≤ m) :
 theorem candidateCell_injective {n m : ℕ} :
     Function.Injective (@candidateCell n m) := by
   intro p q h
-  have hj : p.2 = q.2 := congrArg Prod.snd h
+  have hj : p.2 = q.2 := by
+    simpa only [candidateCell] using congrArg (fun z : Cell n m => z.2) h
   have hi : (candidateRow p.1 p.2).val = (candidateRow q.1 q.2).val :=
     congrArg (fun z => z.1.val) h
   apply Prod.ext
@@ -78,8 +79,9 @@ theorem unrootedParameters_card {n m : ℕ} (hn : 4 ≤ n) (hm : n - 1 ≤ m) :
   let p : Fin (n-2) × Fin m := (⟨n-3, by omega⟩, ⟨n-3, by omega⟩)
   have he : unrootedParameters n m = (rootedParameters n m).erase p := by
     ext q
+    rcases q with ⟨a,j⟩
     simp only [unrootedParameters, Finset.mem_filter, Finset.mem_erase,
-      p, Prod.ext_iff, Fin.ext_iff]
+      p, Prod.mk.injEq, Fin.ext_iff]
     tauto
   have hp : p ∈ rootedParameters n m := by
     simp only [rootedParameters, Finset.mem_filter, Finset.mem_univ, true_and, p]

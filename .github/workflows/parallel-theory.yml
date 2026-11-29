@@ -45,6 +45,15 @@ jobs:
       - name: Audit proof axioms
         working-directory: ${{ matrix.project }}/lean
         run: lake env lean scripts/Audit.lean
+      - name: Install Comparator sandbox
+        run: |
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y bubblewrap
+          fi
+      - name: Compare Palomar statements and check kernels
+        working-directory: ${{ matrix.project }}/lean
+        run: lake env lake comparator --config=palomar/${{ matrix.package }}/comparator.json
       - name: Independent finite checks
         working-directory: ${{ matrix.project }}
         run: python3 checks/verify.py

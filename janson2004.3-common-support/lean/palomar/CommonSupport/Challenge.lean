@@ -17,7 +17,7 @@ namespace CommonSupport
 
 open scoped BigOperators
 
-variable (A B : Type*)
+variable (A B : Type)
 
 /-- A labelling of the leaves of the complete `B`-branching tree of height `n`. -/
 def Boundary : ℕ → Type _
@@ -34,8 +34,8 @@ def Supports (R : A → A → Prop) : (n : ℕ) → A → Boundary A B n → Pro
 variable [Fintype A] [DecidableEq A] [Fintype B]
 
 /-- The actual finite-state broadcast probability, including all hidden states. -/
-noncomputable def boundaryProbability (M : A → A → ℝ≥0) :
-    (n : ℕ) → A → Boundary A B n → ℝ≥0
+noncomputable def boundaryProbability (M : A → A → NNReal) :
+    (n : ℕ) → A → Boundary A B n → NNReal
   | 0, a, t => if a = t then 1 else 0
   | n + 1, a, t => ∏ b : B, ∑ c : A, M a c * boundaryProbability M n c (t b)
 
@@ -65,7 +65,7 @@ noncomputable def step (R : A → A → Prop) (E : Finset (A × Finset A)) :
 
 noncomputable def exclusions (R : A → A → Prop) : ℕ → Finset (A × Finset A)
   | 0 => initial
-  | n + 1 => step (B := B) R (exclusions (B := B) R n)
+  | n + 1 => step (B := B) R (exclusions R n)
 
 /-- The explicit height bound; at most one strict deletion per nonstationary round. -/
 def heightBound : ℕ := (initial (A := A)).card
@@ -79,9 +79,9 @@ end CommonSupport
 
 namespace CommonSupportChallenge
 open CommonSupport
-variable {A B : Type*} [Fintype A] [DecidableEq A] [Fintype B]
+variable {A B : Type} [Fintype A] [DecidableEq A] [Fintype B]
 
-theorem support_bridge (M : A → A → ℝ≥0) (n : ℕ)
+theorem support_bridge (M : A → A → NNReal) (n : ℕ)
     (a : A) (t : Boundary A B n) :
     0 < boundaryProbability M n a t ↔ Supports (fun i j => 0 < M i j) n a t := by
   sorry
@@ -95,18 +95,18 @@ theorem stationarity (R : A → A → Prop) :
       exclusions (B := B) R (heightBound (A := A)) := by
   sorry
 
-theorem height_bound (A : Type*) [Fintype A] [DecidableEq A] :
+theorem height_bound (A : Type) [Fintype A] [DecidableEq A] :
     heightBound (A := A) ≤ Fintype.card A * 2 ^ Fintype.card A := by
   sorry
 
-theorem finite_channel_criterion (M : A → A → ℝ≥0) :
+theorem finite_channel_criterion (M : A → A → NNReal) :
     (∃ n, ∀ (a a' : A) (t : Boundary A B n),
       0 < boundaryProbability M n a t ↔ 0 < boundaryProbability M n a' t) ↔
     ∀ a a' : A, (a, {a'}) ∉ exclusions (B := B) (fun i j => 0 < M i j)
       (heightBound (A := A)) := by
   sorry
 
-theorem matrix_obstruction (M : A → A → ℝ≥0) :
+theorem matrix_obstruction (M : A → A → NNReal) :
     (¬ ∃ n, ∀ (a a' : A) (t : Boundary A B n),
       0 < boundaryProbability M n a t ↔ 0 < boundaryProbability M n a' t) ↔
     ∃ E : Finset (A × Finset A),
@@ -117,7 +117,7 @@ theorem one_step [Nonempty B] (R : A → A → Prop) :
     CommonAt (B := B) R 1 ↔ ∀ a a' c : A, R a c ↔ R a' c := by
   sorry
 
-theorem branch_replication {C : Type*} [Fintype C] (R : A → A → Prop) (f : C → B)
+theorem branch_replication {C : Type} [Fintype C] (R : A → A → Prop) (f : C → B)
     (hf : Function.Surjective f) (n : ℕ) (h : CommonAt (B := C) R n) :
     CommonAt (B := B) R n := by
   sorry

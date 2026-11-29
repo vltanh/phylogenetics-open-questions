@@ -3,10 +3,14 @@ module
 public import DistinctRows.Queries
 public import Mathlib.Data.Real.Basic
 public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 
 @[expose] public section
+
+noncomputable section
 
 namespace DistinctRows
 
@@ -57,8 +61,13 @@ theorem hits_le_cost {n m : ℕ} (t : QueryTree (Cell n m)) (M : Matrix n m)
     (C : Finset (Cell n m)) :
     (∑ q ∈ C, if q ∈ t.visited (flatten M) then (1 : ℝ) else 0) ≤
       (t.cost (flatten M) : ℝ) := by
+  have hinter : C ∩ t.visited (flatten M) =
+      C.filter (fun q => q ∈ t.visited (flatten M)) := by
+    ext q
+    simp
   have he : (∑ q ∈ C, if q ∈ t.visited (flatten M) then (1 : ℝ) else 0) =
-      ((C.filter (fun q => q ∈ t.visited (flatten M))).card : ℝ) := by simp
+      ((C.filter (fun q => q ∈ t.visited (flatten M))).card : ℝ) := by
+    simp [← hinter]
   rw [he]
   have hsub : C.filter (fun q => q ∈ t.visited (flatten M)) ⊆ t.visited (flatten M) := by
     intro q hq; exact (Finset.mem_filter.mp hq).2
@@ -72,7 +81,7 @@ theorem randomized_sensitive_lower_bound {n m : ℕ} {S : Type*} [Fintype S]
     (hno : ∀ q ∈ C, errorRate w trees (flip M q) false ≤ ε) :
     (C.card : ℝ) * (1 - 2 * ε) ≤ expectedCost w trees M := by
   calc
-    (C.card : ℝ) * (1 - 2 * ε) = ∑ q ∈ C, (1 - 2 * ε) := by simp
+    (C.card : ℝ) * (1 - 2 * ε) = ∑ q ∈ C, (1 - 2 * ε) := by simp [mul_sub]
     _ ≤ ∑ q ∈ C, queryMass w trees M q := by
       apply Finset.sum_le_sum
       intro q hq

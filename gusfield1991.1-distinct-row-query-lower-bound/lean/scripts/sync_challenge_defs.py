@@ -11,8 +11,8 @@ names = ["rooted_query_lower_bound", "unrooted_query_lower_bound",
          "rooted_randomized_lower_bound", "unrooted_randomized_lower_bound"]
 defs = (root / "DistinctRows/Defs.lean").read_text()
 randomized = (root / "DistinctRows/Randomized.lean").read_text()
-random_defs = randomized.split("namespace DistinctRows\n\n", 1)[1].split(
-    "theorem error_query_tradeoff", 1)[0]
+random_defs = "noncomputable section\n\n" + randomized.split("namespace DistinctRows\n\n", 1)[1].split(
+    "theorem error_query_tradeoff", 1)[0] + "end\n\n"
 standalone = defs.rsplit("end DistinctRows", 1)[0] + random_defs + "end DistinctRows\n"
 standalone = standalone.replace("public import Mathlib.Tactic.Tauto",
     "public import Mathlib.Tactic.Tauto\npublic import Mathlib.Data.Real.Basic\n"

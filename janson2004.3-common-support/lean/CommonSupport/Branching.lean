@@ -6,7 +6,7 @@ public import CommonSupport.Finite
 
 namespace CommonSupport
 
-variable {A B C : Type*}
+variable {A B C : Type}
 
 /-- Replicate branches along a surjection of child indices. -/
 def replicateBoundary (f : C → B) : (n : ℕ) → Boundary A B n → Boundary A C n

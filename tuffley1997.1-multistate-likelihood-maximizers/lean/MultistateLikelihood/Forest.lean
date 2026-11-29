@@ -2,6 +2,7 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 public import Mathlib.Data.Real.Basic
 public import Mathlib.Order.Lattice.Nat
 public import Mathlib.Tactic.FieldSimp
@@ -136,8 +137,12 @@ def minimumBlocks {r : ℕ} (G : SimpleGraph V) (L : Finset V) (χ : V → Fin r
 
 theorem minimumBlocks_attained {r : ℕ} (G : SimpleGraph V) (L : Finset V) (χ : V → Fin r) :
     ∃ D : Finset G.edgeSet, Compatible (cutGraph G D) L χ ∧
-      occupiedCount (cutGraph G D) L = minimumBlocks G L χ :=
-  Nat.sInf_mem ⟨_, Finset.univ, compatible_cut_univ G L χ, rfl⟩
+      occupiedCount (cutGraph G D) L = minimumBlocks G L χ := by
+  have hnonempty : Set.Nonempty {k : ℕ | ∃ D : Finset G.edgeSet,
+      Compatible (cutGraph G D) L χ ∧ occupiedCount (cutGraph G D) L = k} :=
+    ⟨occupiedCount (cutGraph G Finset.univ) L,
+      Finset.univ, compatible_cut_univ G L χ, rfl⟩
+  exact Nat.sInf_mem hnonempty
 
 theorem minimumBlocks_le {r : ℕ} (G : SimpleGraph V) (L : Finset V) (χ : V → Fin r)
     (D : Finset G.edgeSet) (h : Compatible (cutGraph G D) L χ) :

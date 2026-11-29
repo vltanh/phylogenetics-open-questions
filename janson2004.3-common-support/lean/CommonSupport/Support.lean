@@ -8,18 +8,18 @@ namespace CommonSupport
 
 open scoped BigOperators
 
-variable {A B : Type*} [Fintype A] [DecidableEq A] [Fintype B]
+variable {A B : Type} [Fintype A] [DecidableEq A] [Fintype B]
 
-theorem probability_pos_iff (M : A → A → ℝ≥0) (n : ℕ)
+theorem probability_pos_iff (M : A → A → NNReal) (n : ℕ)
     (a : A) (t : Boundary A B n) :
     0 < boundaryProbability M n a t ↔ Supports (fun i j => 0 < M i j) n a t := by
   induction n generalizing a with
   | zero => simp [boundaryProbability, Supports]
   | succ n ih =>
-    have hm : ∀ x y : ℝ≥0, 0 < x * y ↔ 0 < x ∧ 0 < y := by
+    have hm : ∀ x y : NNReal, 0 < x * y ↔ 0 < x ∧ 0 < y := by
       intro x y
       simp only [pos_iff_ne_zero, mul_ne_zero_iff]
-    have hp : ∀ f : B → ℝ≥0, 0 < ∏ b, f b ↔ ∀ b, 0 < f b := by
+    have hp : ∀ f : B → NNReal, 0 < ∏ b, f b ↔ ∀ b, 0 < f b := by
       intro f
       simp [pos_iff_ne_zero, Finset.prod_ne_zero_iff]
     simp only [boundaryProbability, Supports, hp, Finset.sum_pos_iff,
@@ -91,7 +91,7 @@ theorem common_iff_no_singleton (R : A → A → Prop) (n : ℕ) :
       by_contra hn
       exact h a' a ⟨t, hp, by simpa using hn⟩
 
-theorem common_probability_iff (M : A → A → ℝ≥0) (n : ℕ) :
+theorem common_probability_iff (M : A → A → NNReal) (n : ℕ) :
     (∀ (a a' : A) (t : Boundary A B n),
       (0 < boundaryProbability M n a t ↔ 0 < boundaryProbability M n a' t)) ↔
       CommonAt (B := B) (fun i j => 0 < M i j) n := by

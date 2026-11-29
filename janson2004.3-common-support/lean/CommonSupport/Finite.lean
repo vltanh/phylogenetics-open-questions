@@ -6,7 +6,7 @@ public import CommonSupport.Support
 
 namespace CommonSupport
 
-variable {A B : Type*} [Fintype A] [DecidableEq A] [Fintype B]
+variable {A B : Type} [Fintype A] [DecidableEq A] [Fintype B]
 
 theorem mem_step_iff (R : A → A → Prop) (E : Finset (A × Finset A))
     (p : A × Finset A) : p ∈ step (B := B) R E ↔ CanStep (B := B) R E p := by
