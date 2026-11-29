@@ -248,4 +248,38 @@ theorem probability_mixture_kernel {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
       kernel (probabilityLaplace M 1 t) (probabilityLaplace M m t) i j := by
   sorry
 
+
+theorem tn93_probability_mixture_kernel {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] (P : FixedHKY.Parameters) (M : ProbabilityRateLaw Ω μ)
+    {t : ℝ} (ht : 0 ≤ t) (i j : Fin 4) :
+    (∫ ω, FixedHKY.transition P (t*M.rate ω) i j ∂μ) =
+      FixedHKY.kernel P (probabilityLaplace M 1 t) (probabilityLaplace M P.aR t)
+        (probabilityLaplace M P.aY t) i j := by
+  sorry
+
+theorem tn93_population_local_max_bound {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] (P : FixedHKY.Parameters) (M : ProbabilityRateLaw Ω μ)
+    {t s : ℝ} (ht : 0 ≤ t) (hs : 0 < s)
+    (hmax : IsLocalMax (FixedHKY.populationLikelihood P M t) s) :
+    s ≤ -Real.log (probabilityLaplace M 1 t) ∧
+      -Real.log (probabilityLaplace M 1 t) ≤ t := by
+  sorry
+
+theorem tn93_population_global_max_bound {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] (P : FixedHKY.Parameters) (M : ProbabilityRateLaw Ω μ)
+    {t s : ℝ} (ht : 0 ≤ t) (hs : 0 < s)
+    (hmax : ∀ u, 0 < u →
+      FixedHKY.populationLikelihood P M t u ≤ FixedHKY.populationLikelihood P M t s) :
+    s ≤ -Real.log (probabilityLaplace M 1 t) ∧
+      -Real.log (probabilityLaplace M 1 t) ≤ t := by
+  sorry
+
+theorem hky_generator_off_diagonal (p x y κ : ℝ) (hp : 0 < p) (hp1 : p < 1)
+    (hx : 0 < x) (hx1 : x < 1) (hy : 0 < y) (hy1 : y < 1) (hκ : 1 ≤ κ)
+    (i j : Fin 4) (hij : i ≠ j) :
+    FixedHKY.generator (FixedHKY.ofHKY p x y κ hp hp1 hx hx1 hy hy1 hκ) i j =
+      (if (i.val < 2 ↔ j.val < 2) then κ else 1) *
+        FixedHKY.stationary (FixedHKY.ofHKY p x y κ hp hp1 hx hx1 hy hy1 hκ) j := by
+  sorry
+
 end FixedK80Challenge

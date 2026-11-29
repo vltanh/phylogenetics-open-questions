@@ -38,3 +38,8 @@ for M in mixtures:
 print(json.dumps({'arithmetic':'fractions.Fraction','exact_cases':count,
  'identities':['score decomposition','coefficient signs','strict score beyond truth',
  'row stochasticity','semigroup'],'status':'passed'},indent=2))
+
+# Exercise the unequal-frequency extension in the same independent-check entry point.
+from pathlib import Path
+import runpy
+runpy.run_path(str(Path(__file__).with_name('verify_tn93.py')), run_name='__main__')

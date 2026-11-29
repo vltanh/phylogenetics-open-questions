@@ -1,4 +1,5 @@
 import PoMoLie.PopulationTwo
+import PoMoLie.ClosureEnvelope
 
 namespace PoMoLieChallenge
 open PoMoLie
@@ -50,5 +51,24 @@ theorem lie_model_is_scalar_all_sizes {K m : ℕ}
     (h₀ : generator r d₀ μ₀ ∈ L) :
     ∀ Q ∈ L, ∃ c : ℝ, Q = c • generator r d₀ μ₀ := by
   exact PoMoLie.lie_model_is_scalar_all_sizes r hfirst hlast L hc hs d₀ μ₀ hd h₀
+
+theorem generator_mem_columnEnvelope {K m : ℕ} (r : Fin (m + 1) → ℝ)
+    (d : ℝ) (μ : MutationRates K) : generator r d μ ∈ columnEnvelope r := by
+  exact PoMoLie.generator_mem_columnEnvelope r d μ
+
+theorem columnEnvelope_commutator_mem {K m : ℕ} (r : Fin (m + 1) → ℝ)
+    (A B : Mat K m) (hA : A ∈ columnEnvelope r) (hB : B ∈ columnEnvelope r) :
+    commutator A B ∈ imagePart (fixedReachable r) := by
+  exact PoMoLie.columnEnvelope_commutator_mem r A B hA hB
+
+theorem generatedPoMo_le_columnEnvelope {K m : ℕ} (r : Fin (m + 1) → ℝ) :
+    generatedPoMo r ≤ columnEnvelope r := by
+  exact PoMoLie.generatedPoMo_le_columnEnvelope r
+
+theorem rank_one_products_mem {K m : ℕ} (L : Submodule ℝ (Mat K m))
+    (hc : BracketClosed L) (E A : Mat K m) (hE : E ∈ L) (hA : A ∈ L)
+    (hEE : E * E = -E) (c : ℝ) (hEAE : E * A * E = c • E) :
+    E * A ∈ L ∧ A * E ∈ L := by
+  exact PoMoLie.rank_one_products_mem L hc E A hE hA hEE c hEAE
 
 end PoMoLieChallenge

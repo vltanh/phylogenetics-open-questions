@@ -2,9 +2,9 @@
 
 **Question:** `neyman1971.1` (1971): how much information is lost by replacing five three-species comparison-outcome counts by three pairwise differences, and which substitution mechanisms make that reduction sufficient?
 
-**Status:** draft with a complete sufficiency classification for the original five-category count experiment, including every sample length and arbitrary zero supports. Exact conditional laws, relative entropy, and Fisher information quantify the information discarded. The new extension is undergoing final CI comparison; the earlier core has the successful machine-verification record below.
+**Status:** machine-verified draft with a complete sufficiency classification for the original five-category count experiment, including every sample length and arbitrary zero supports. Exact conditional laws, relative entropy, and Fisher information quantify the information discarded. The package includes a verified, executable direct enumeration algorithm.
 
-[CI run 46273332465](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46273332465/job/141378923600) passed at commit `9a3a573e7bd769a9fd422ef854cc2a7b86efaed1`: Lean build, both axiom audits, strict comparison of all 11 Palomar statements and their definitions, independent NanoDa and Lean kernel checks, and the exact-arithmetic regression checks. The full audit checked 276 declarations, including the proved Solution; all use only `propext`, `Classical.choice`, and `Quot.sound`. Scientific novelty and manuscript fidelity have not received external human review.
+[CI run 46278233899](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46278233899/job/141394341834) passed at commit `6b7d442cb256e1449ec4209764e4e48ec8a8b567`: Lean build, both axiom audits, strict comparison of all 24 Palomar statements and their definitions, independent NanoDa and Lean kernel checks, exact-arithmetic regression checks, and the executable enumeration command. The full audit checked 360 declarations, including the proved Solution; all use only `propext`, `Classical.choice`, and `Quot.sound`. The [paper build](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46278233899/job/141394341869) also passed. Scientific novelty and manuscript fidelity have not received external human review.
 
 ## Results
 
@@ -57,7 +57,7 @@ The pinned toolchain is Lean 4.37.0-rc1 with the matching Mathlib release. `pyth
 
 The enumeration command accepts `N D12 D13 D23` and returns all compatible `(a,b,c,d,e)` count vectors. For `3 2 2 2`, it returns `(0,1,1,1,0)` and `(1,0,0,0,2)`. Infeasible summaries return the empty set.
 
-The independent script uses exact rational arithmetic. It checks all 53,130 count vectors through length 20, exact fibre intervals and cardinalities, actual rooted-state pruning for 2–8 states, normalized conditional distributions, and finite-sample information identities. It also checks 15,059 model-pair/length combinations through length 10, covering every pair of five-category supports and nonuniform examples. These finite checks do not replace the arbitrary-length Lean proofs.
+The independent script uses exact rational arithmetic. It checks all 53,130 count vectors through length 20, exact fibre intervals and cardinalities, actual rooted-state pruning for 2–8 states, normalized conditional distributions, and finite-sample information identities. It also checks 15,059 model-pair/length combinations through length 10, covering every pair of five-category supports and nonuniform examples. It additionally checks the direct algorithm on 3,024 arbitrary summaries, including infeasible inputs. These finite checks do not replace the arbitrary-length Lean proofs.
 
 ## Scope and review
 

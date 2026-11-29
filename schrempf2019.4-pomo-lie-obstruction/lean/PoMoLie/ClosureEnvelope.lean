@@ -110,10 +110,43 @@ theorem generatedPoMo_le_columnEnvelope {K m : ℕ} (r : Fin (m + 1) → ℝ) :
     generatedPoMo r ≤ columnEnvelope r :=
   sInf_le ⟨columnEnvelope_closed r, generator_mem_columnEnvelope r⟩
 
+
+theorem generator_mem_generatedPoMo {K m : ℕ} (r : Fin (m + 1) → ℝ)
+    (d : ℝ) (μ : MutationRates K) : generator r d μ ∈ generatedPoMo r := by
+  apply Submodule.mem_sInf.mpr
+  intro L hL
+  exact hL.2 d μ
+
+theorem generatedPoMo_closed {K m : ℕ} (r : Fin (m + 1) → ℝ) :
+    BracketClosed (generatedPoMo r) := by
+  intro A hA B hB
+  apply Submodule.mem_sInf.mpr
+  intro L hL
+  exact hL.1 A (Submodule.mem_sInf.mp hA L hL)
+    B (Submodule.mem_sInf.mp hB L hL)
+
+theorem generatedPoMo_commutator_mem {K m : ℕ} (r : Fin (m + 1) → ℝ)
+    (A B : Mat K m) (hA : A ∈ generatedPoMo r) (hB : B ∈ generatedPoMo r) :
+    commutator A B ∈ imagePart (fixedReachable r) :=
+  columnEnvelope_commutator_mem r A B (generatedPoMo_le_columnEnvelope r hA)
+    (generatedPoMo_le_columnEnvelope r hB)
+
 /-- Rank-one elementary controls separate an associative product from Lie brackets. -/
 theorem rank_one_product_mem {K m : ℕ} (L : Submodule ℝ (Mat K m))
     (hc : BracketClosed L) (E A : Mat K m) (hE : E ∈ L) (hA : A ∈ L)
     (hEE : E * E = -E) (c : ℝ) (hEAE : E * A * E = c • E) : E * A ∈ L := by
   exact ClosureTools.right_mul_mem L hc E A hE hA hEE c hEAE
+
+theorem rank_one_products_mem {K m : ℕ} (L : Submodule ℝ (Mat K m))
+    (hc : BracketClosed L) (E A : Mat K m) (hE : E ∈ L) (hA : A ∈ L)
+    (hEE : E * E = -E) (c : ℝ) (hEAE : E * A * E = c • E) :
+    E * A ∈ L ∧ A * E ∈ L := by
+  have hEA := rank_one_product_mem L hc E A hE hA hEE c hEAE
+  refine ⟨hEA, ?_⟩
+  have heq : A * E = E * A - commutator E A := by
+    unfold commutator
+    abel
+  rw [heq]
+  exact L.sub_mem hEA (hc E hE A hA)
 
 end PoMoLie

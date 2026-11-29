@@ -80,7 +80,20 @@ theorem transition_pos (P : Parameters) {s : ℝ} (hs : 0 < s) (i j : Fin 4) :
   have hw := mass_pos hq hq1 hb.le
   have hf := (conditional_bounds P.p_pos P.p_lt_one P.aR_ge_one hs).2.2
   have hg := (conditional_bounds hq hq1 P.aY_ge_one hs).2.2
-  fin_cases i <;> fin_cases j <;> dsimp [transition, kernel] <;> positivity
+  fin_cases i <;> fin_cases j <;> dsimp [transition, kernel] <;>
+    first
+    | exact add_pos (mul_pos hx hz) (mul_pos hxq hc)
+    | exact mul_pos hxq hf
+    | exact mul_pos (mul_pos hq hy) hb1
+    | exact mul_pos (mul_pos hq hyq) hb1
+    | exact mul_pos hx hf
+    | exact add_pos (mul_pos hxq hz) (mul_pos hx hc)
+    | exact mul_pos (mul_pos hp hx) hb1
+    | exact mul_pos (mul_pos hp hxq) hb1
+    | exact add_pos (mul_pos hy hw) (mul_pos hyq hd)
+    | exact mul_pos hyq hg
+    | exact mul_pos hy hg
+    | exact add_pos (mul_pos hyq hw) (mul_pos hy hd)
 
 theorem transition_nonneg (P : Parameters) {s : ℝ} (hs : 0 ≤ s) (i j : Fin 4) :
     0 ≤ transition P s i j := by
@@ -96,15 +109,15 @@ theorem transition_hasDerivAt (P : Parameters) (s : ℝ) (i j : Fin 4) :
       (velocity P (-slow s) (-P.aR*fast P.aR s) (-P.aY*fast P.aY s) i j) s := by
   have hb : HasDerivAt slow (-slow s) s := by
     change HasDerivAt (fun u : ℝ => Real.exp (-u)) (-Real.exp (-s)) s
-    convert (hasDerivAt_id s).neg.exp using 1 <;> ring
+    convert (hasDerivAt_id s).neg.exp using 1 <;> simp [id, Pi.neg_apply] <;> ring
   have hc : HasDerivAt (fast P.aR) (-P.aR*fast P.aR s) s := by
     change HasDerivAt (fun u : ℝ => Real.exp (-P.aR*u))
       (-P.aR*Real.exp (-P.aR*s)) s
-    convert ((hasDerivAt_id s).const_mul (-P.aR)).exp using 1 <;> ring
+    convert ((hasDerivAt_id s).const_mul (-P.aR)).exp using 1 <;> simp [id, Pi.neg_apply] <;> ring
   have hd : HasDerivAt (fast P.aY) (-P.aY*fast P.aY s) s := by
     change HasDerivAt (fun u : ℝ => Real.exp (-P.aY*u))
       (-P.aY*Real.exp (-P.aY*s)) s
-    convert ((hasDerivAt_id s).const_mul (-P.aY)).exp using 1 <;> ring
+    convert ((hasDerivAt_id s).const_mul (-P.aY)).exp using 1 <;> simp [id, Pi.neg_apply] <;> ring
   have h := (((hb.const_mul (velocity P 1 0 0 i j)).const_add
       (kernel P 0 0 0 i j)).add (hc.const_mul (velocity P 0 1 0 i j))).add
         (hd.const_mul (velocity P 0 0 1 i j))
@@ -141,9 +154,11 @@ theorem exchangeability_ge_one (P : Parameters) (i j : Fin 4) :
 theorem generator_off_diagonal (P : Parameters) (i j : Fin 4) (hij : i ≠ j) :
     generator P i j = exchangeability P i j * stationary P j := by
   have hq : 0 < 1-P.p := sub_pos.mpr P.p_lt_one
-  fin_cases i <;> fin_cases j <;>
-    norm_num [generator, velocity, exchangeability, stationary] at hij ⊢ <;>
-    field_simp [ne_of_gt P.p_pos, ne_of_gt hq] <;> ring
+  fin_cases i <;> fin_cases j
+  all_goals first
+    | exact (hij rfl).elim
+    | (norm_num [generator, velocity, exchangeability, stationary] <;>
+        field_simp [ne_of_gt P.p_pos, ne_of_gt hq] <;> ring)
 
 theorem generator_row_sum (P : Parameters) (i : Fin 4) :
     ∑ j, generator P i j = 0 := by
@@ -175,9 +190,10 @@ theorem hky_generator_off_diagonal (p x y κ : ℝ) (hp : 0 < p) (hp1 : p < 1)
       (if (i.val < 2 ↔ j.val < 2) then κ else 1) *
         stationary (ofHKY p x y κ hp hp1 hx hx1 hy hy1 hκ) j := by
   rw [generator_off_diagonal _ i j hij]
+  congr 1
   have hq : 0 < 1-p := sub_pos.mpr hp1
   fin_cases i <;> fin_cases j <;>
-    norm_num [exchangeability, ofHKY, stationary] <;>
+    norm_num [exchangeability, ofHKY] <;>
     field_simp [ne_of_gt hp, ne_of_gt hq] <;> ring
 
 theorem transversion_probability (P : Parameters) (B C D : ℝ) :
@@ -240,7 +256,7 @@ theorem probability_mixture_kernel {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
     simp only [probabilityLaplace, fast, neg_mul, mul_assoc]
   have hdInt : (∫ ω, fast P.aY (t*M.rate ω) ∂μ) = probabilityLaplace M P.aY t := by
     simp only [probabilityLaplace, fast, neg_mul, mul_assoc]
-  have h0 := integrable_const (kernel P 0 0 0 i j)
+  have h0 : Integrable (fun _ : Ω => kernel P 0 0 0 i j) μ := integrable_const _
   have h1 := h0.add (hb.const_mul (velocity P 1 0 0 i j))
   have h2 := h1.add (hc.const_mul (velocity P 0 1 0 i j))
   calc

@@ -136,4 +136,23 @@ theorem lie_model_is_scalar_all_sizes {K m : ℕ}
     ∀ Q ∈ L, ∃ c : ℝ, Q = c • generator r d₀ μ₀ := by
   sorry
 
+theorem generator_mem_columnEnvelope {K m : ℕ} (r : Fin (m + 1) → ℝ)
+    (d : ℝ) (μ : MutationRates K) : generator r d μ ∈ columnEnvelope r := by
+  sorry
+
+theorem columnEnvelope_commutator_mem {K m : ℕ} (r : Fin (m + 1) → ℝ)
+    (A B : Mat K m) (hA : A ∈ columnEnvelope r) (hB : B ∈ columnEnvelope r) :
+    commutator A B ∈ imagePart (fixedReachable r) := by
+  sorry
+
+theorem generatedPoMo_le_columnEnvelope {K m : ℕ} (r : Fin (m + 1) → ℝ) :
+    generatedPoMo r ≤ columnEnvelope r := by
+  sorry
+
+theorem rank_one_products_mem {K m : ℕ} (L : Submodule ℝ (Mat K m))
+    (hc : BracketClosed L) (E A : Mat K m) (hE : E ∈ L) (hA : A ∈ L)
+    (hEE : E * E = -E) (c : ℝ) (hEAE : E * A * E = c • E) :
+    E * A ∈ L ∧ A * E ∈ L := by
+  sorry
+
 end PoMoLieChallenge

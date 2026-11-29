@@ -11,3 +11,12 @@ import FixedK80.Solution
 #print axioms FixedK80Challenge.probability_laplace_lower
 #print axioms FixedK80Challenge.probability_global_max_no_overestimate
 #print axioms FixedK80Challenge.probability_mixture_kernel
+
+#print axioms FixedK80Challenge.tn93_probability_mixture_kernel
+#print axioms FixedK80Challenge.tn93_population_local_max_bound
+#print axioms FixedK80Challenge.tn93_population_global_max_bound
+#print axioms FixedK80Challenge.hky_generator_off_diagonal
+#print axioms FixedHKY.pair_likelihood_hasDerivAt
+#print axioms FixedHKY.transition_semigroup
+#print axioms FixedHKY.expected_substitution_rate_pos
+#print axioms FixedK80.probabilityLaplace_rpow_le
