@@ -86,14 +86,23 @@ contain `sorry`; the proof library and Solution contain none.
 
 ## Verification status
 
-**Compilation and independent kernel checks are pending.** Local attempts were
-terminated by the shared runtime before reporting Lean source errors. The project
-has complete proof terms in source, but this README does not yet claim that they
-have passed Lean. The matching-definition check has passed.
+**All checks passed in [isolated CI](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46272484503/job/141376262728)**
+on commit `0cad7d5f6141870a546cec8290e22d54a03277c7`:
 
-The recorded status will be updated after the isolated CI build, all-declaration
-axiom audit, and Comparator checks. Supplementary exact rational checks in
-[`checks/verify.py`](checks/verify.py) are separate from proof verification.
+- `lake build` compiled the complete proof library, Challenge and Solution.
+- The all-declaration axiom audit permits only `propext`, `Classical.choice` and
+  `Quot.sound`; the proof library and Solution contain no admissions.
+- Sandboxed Comparator accepted all **seven** Challenge/Solution statements and
+  their dependency definitions. Both Lean's kernel and the independent **NanoDa**
+  checker accepted the exported proofs.
+- The standalone-definition synchronization check passed. Supplementary rational
+  computations in [`checks/verify.py`](checks/verify.py) checked 23 rooted tree
+  shapes, 906 positive-semidefinite matrices and 47 exact collision identities.
+
+The computations supplement the unrestricted Lean theorems. Independent agents
+reviewed the mathematical argument and the model correspondence; no human
+line-by-line review is claimed. The formalization boundary is stated above and
+in the paper.
 
 ## Reproduce
 
@@ -110,7 +119,9 @@ cd ..
 python3 checks/verify.py
 ```
 
-Comparator requires its supported sandbox runtime, including `bubblewrap`.
+Comparator requires `bubblewrap` and `nanoda_bin` on `PATH`. The
+[CI workflow](https://github.com/vltanh/phylogenetics-open-questions/blob/codex/blob-tree-certified-results/.github/workflows/blob-tree-proofs.yml)
+installs NanoDa from pinned commit `90b9055e25a4e4a3fd0ad324649af8576dfa5754`.
 Its configuration requests both Lean-kernel and NanoDa checks and permits only
 `propext`, `Classical.choice` and `Quot.sound`. The axiom audit imports every library
 module with proof bodies exposed and checks every declaration, including helpers.
