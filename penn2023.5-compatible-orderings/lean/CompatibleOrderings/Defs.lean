@@ -1,0 +1,158 @@
+import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Finset.Powerset
+import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Data.Fintype.Perm
+import Mathlib.Data.Nat.Choose.Basic
+import Lean.Elab.Tactic.Omega
+
+set_option autoImplicit false
+
+/-!
+# Compatible leaf-birth orderings
+
+Tips are distinguishable positions in a fixed rooted binary tree. A birth code
+specifies which side retains the old tip label, which later birth times belong to
+the left subtree, and the two child codes. `labeling` executes this description
+as a bijection from tips to their arrival ranks. `Compatible` is a property of
+these actual tip permutations, not of decorated histories. The injectivity
+theorem is what makes counting the birth codes legitimate.
+-/
+
+-- BEGIN SHARED DEFINITIONS
+noncomputable section
+namespace CompatibleOrderings
+
+inductive Tree where
+  | tip
+  | fork (left right : Tree)
+  deriving DecidableEq, Repr
+
+def Tree.internal : Tree → ℕ
+  | .tip => 0
+  | .fork l r => l.internal + r.internal + 1
+
+def Tip : Tree → Type
+  | .tip => Unit
+  | .fork l r => Tip l ⊕ Tip r
+
+instance tipFintype : (t : Tree) → Fintype (Tip t)
+  | .tip => inferInstanceAs (Fintype Unit)
+  | .fork l r => by
+      letI := tipFintype l
+      letI := tipFintype r
+      exact inferInstanceAs (Fintype (Tip l ⊕ Tip r))
+
+instance tipDecidableEq : (t : Tree) → DecidableEq (Tip t)
+  | .tip => inferInstanceAs (DecidableEq Unit)
+  | .fork l r => by
+      letI := tipDecidableEq l
+      letI := tipDecidableEq r
+      exact inferInstanceAs (DecidableEq (Tip l ⊕ Tip r))
+
+@[simp] theorem card_tips (t : Tree) : Fintype.card (Tip t) = t.internal + 1 := by
+  induction t with
+  | tip => simp [Tip, Tree.internal]
+  | fork l r hl hr =>
+    change Fintype.card (Tip l ⊕ Tip r) = l.internal + r.internal + 1 + 1
+    rw [Fintype.card_sum, hl, hr]
+    omega
+
+/-- The left subtree receives `a` of the `a+b` births after the root split. -/
+def Slots (a b : ℕ) := {s : Finset (Fin (a + b)) // s.card = a}
+
+instance (a b : ℕ) : Fintype (Slots a b) :=
+  inferInstanceAs (Fintype {s : Finset (Fin (a + b)) // s.card = a})
+
+def Code : Tree → Type
+  | .tip => Unit
+  | .fork l r => Bool × Slots l.internal r.internal × Code l × Code r
+
+instance codeFintype : (t : Tree) → Fintype (Code t)
+  | .tip => inferInstanceAs (Fintype Unit)
+  | .fork l r => by
+      letI := codeFintype l
+      letI := codeFintype r
+      exact inferInstanceAs
+        (Fintype (Bool × Slots l.internal r.internal × Code l × Code r))
+
+def tailEmbedding (a b : ℕ) : Fin (a + b) ↪ Fin (a + b + 2) where
+  toFun i := ⟨i.val + 2, by omega⟩
+  inj' := by
+    intro i j h
+    apply Fin.ext
+    have h' := congrArg Fin.val h
+    simpa using h'
+
+def firstRank (a b : ℕ) (leftFirst : Bool) : Fin (a + b + 2) :=
+  ⟨if leftFirst then 0 else 1, by cases leftFirst <;> simp <;> omega⟩
+
+def leftRanks (a b : ℕ) (leftFirst : Bool) (s : Slots a b) :
+    Finset (Fin (a + b + 2)) :=
+  insert (firstRank a b leftFirst) (s.val.map (tailEmbedding a b))
+
+theorem first_not_tail (a b : ℕ) (leftFirst : Bool) (s : Slots a b) :
+    firstRank a b leftFirst ∉ s.val.map (tailEmbedding a b) := by
+  intro h
+  obtain ⟨i, _, hi⟩ := Finset.mem_map.mp h
+  have hv := congrArg Fin.val hi
+  cases leftFirst <;> simp [tailEmbedding, firstRank] at hv <;> omega
+
+theorem leftRanks_card (a b : ℕ) (leftFirst : Bool) (s : Slots a b) :
+    (leftRanks a b leftFirst s).card = a + 1 := by
+  rw [leftRanks, Finset.card_insert_of_notMem (first_not_tail a b leftFirst s),
+    Finset.card_map, s.property]
+
+theorem rightRanks_card (a b : ℕ) (leftFirst : Bool) (s : Slots a b) :
+    ((leftRanks a b leftFirst s)ᶜ).card = b + 1 := by
+  rw [Finset.card_compl, Fintype.card_fin, leftRanks_card]
+  omega
+
+def allocation (a b : ℕ) (leftFirst : Bool) (s : Slots a b) :
+    (Fin (a + 1) ⊕ Fin (b + 1)) ≃ Fin (a + b + 2) := by
+  let L := leftRanks a b leftFirst s
+  let eL : Fin (a + 1) ≃ ↥L :=
+    (L.orderIsoOfFin (leftRanks_card a b leftFirst s)).toEquiv
+  let eR₀ : Fin (b + 1) ≃ ↥(Lᶜ) :=
+    ((Lᶜ).orderIsoOfFin (rightRanks_card a b leftFirst s)).toEquiv
+  let eR : Fin (b + 1) ≃ {x : Fin (a + b + 2) // x ∉ L} :=
+    eR₀.trans (Equiv.subtypeEquivRight (fun _ => Finset.mem_compl))
+  exact (Equiv.sumCongr eL eR).trans (Equiv.sumCompl (· ∈ L))
+
+@[simp] theorem allocation_inl (a b : ℕ) (c : Bool) (s : Slots a b)
+    (i : Fin (a + 1)) :
+    allocation a b c s (.inl i) =
+      (leftRanks a b c s).orderEmbOfFin (leftRanks_card a b c s) i := rfl
+
+@[simp] theorem allocation_inr (a b : ℕ) (c : Bool) (s : Slots a b)
+    (i : Fin (b + 1)) :
+    allocation a b c s (.inr i) =
+      ((leftRanks a b c s)ᶜ).orderEmbOfFin (rightRanks_card a b c s) i := rfl
+
+def labeling : (t : Tree) → Code t → (Tip t ≃ Fin (t.internal + 1))
+  | .tip, _ => Equiv.ofUnique _ _
+  | .fork l r, ⟨c, s, x, y⟩ =>
+      (Equiv.sumCongr (labeling l x) (labeling r y)).trans
+        (allocation l.internal r.internal c s)
+
+/-- A compatible ordering is a permutation of the actual tips obtained by the
+terminal-birth labeling procedure. The root receives ranks 0 and 1; the two
+recursively compatible child orders retain their internal order when interleaved. -/
+def Compatible (t : Tree) (p : Tip t ≃ Fin (t.internal + 1)) : Prop :=
+  ∃ c : Code t, labeling t c = p
+
+def count (t : Tree) : ℕ :=
+  by
+    classical
+    exact Fintype.card {p : Tip t ≃ Fin (t.internal + 1) // Compatible t p}
+
+/-- Product of the internal-vertex subtree sizes (the classical hook product). -/
+def hooks : Tree → ℕ
+  | .tip => 1
+  | .fork l r => (l.internal + r.internal + 1) * hooks l * hooks r
+
+def perfect : ℕ → Tree
+  | 0 => .tip
+  | h + 1 => .fork (perfect h) (perfect h)
+
+end CompatibleOrderings
+-- END SHARED DEFINITIONS

@@ -1,0 +1,12 @@
+import TropicalConsensus.Solution
+
+#print axioms TropicalConsensusChallenge.canonical_selection
+#print axioms TropicalConsensusChallenge.regular_unanimity
+#print axioms TropicalConsensusChallenge.regular_anonymity
+#print axioms TropicalConsensusChallenge.regular_neutrality
+#print axioms TropicalConsensusChallenge.pareto_copareto
+#print axioms TropicalConsensusChallenge.linear_program_sublevel
+#print axioms TropicalConsensusChallenge.two_linear_programs
+#print axioms TropicalConsensusChallenge.tree_output
+#print axioms TropicalConsensusChallenge.taxon_neutrality
+#print axioms TropicalConsensusChallenge.projective_well_defined

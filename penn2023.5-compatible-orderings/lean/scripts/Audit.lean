@@ -1,0 +1,13 @@
+import CompatibleOrderings.Main
+
+#print axioms CompatibleOrderings.labeling_injective
+#print axioms CompatibleOrderings.compatible_iff_unique_code
+#print axioms CompatibleOrderings.count_tip
+#print axioms CompatibleOrderings.count_fork
+#print axioms CompatibleOrderings.count_mul_hooks
+#print axioms CompatibleOrderings.count_formula
+#print axioms CompatibleOrderings.perfect_tips
+#print axioms CompatibleOrderings.perfect_hook_bound
+#print axioms CompatibleOrderings.perfect_factorial_lower_bound
+#print axioms CompatibleOrderings.count_le_factorial
+#print axioms CompatibleOrderings.balanced_table
