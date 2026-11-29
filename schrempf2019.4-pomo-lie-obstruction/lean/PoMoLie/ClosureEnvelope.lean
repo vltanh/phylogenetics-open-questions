@@ -2,7 +2,7 @@ import PoMoLie.MatrixTools
 import Mathlib.Tactic.Abel
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Matrix
 namespace PoMoLie
 
 theorem fixed_mem_reachable {K m : ℕ} (r : Fin (m + 1) → ℝ) (a : Fin K) :

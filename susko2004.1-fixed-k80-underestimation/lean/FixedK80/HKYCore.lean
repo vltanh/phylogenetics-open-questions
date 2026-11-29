@@ -126,9 +126,9 @@ lemma block_score_factor (p x z Z c C dz dc : ℝ) (hz : z ≠ 0) (hZ : Z ≠ 0)
     (hA : x*z+(1-x)*c ≠ 0) (hE : (1-x)*z+x*c ≠ 0) (hF : z-c ≠ 0) :
     blockScore p x z Z c C dz dc =
       p*Z*dz/z + p*Z*((dc*z-c*dz)/z^2)*binaryScore x (C/Z) (c/z) := by
-  have h0 : x+(1-x)*(c/z) = (x*z+(1-x)*c)/z := by field_simp; ring
-  have h1 : (1-x)+x*(c/z) = ((1-x)*z+x*c)/z := by field_simp; ring
-  have h2 : 1-c/z = (z-c)/z := by field_simp; ring
+  have h0 : x+(1-x)*(c/z) = (x*z+(1-x)*c)/z := by field_simp <;> ring
+  have h1 : (1-x)+x*(c/z) = ((1-x)*z+x*c)/z := by field_simp <;> ring
+  have h2 : 1-c/z = (z-c)/z := by field_simp <;> ring
   unfold blockScore binaryScore
   rw [h0,h1,h2]
   field_simp [hz,hZ,hA,hE,hF]

@@ -4,7 +4,7 @@ import Mathlib.Data.Real.Basic
 import Mathlib.LinearAlgebra.Span.Basic
 -- BEGIN SHARED DEFINITIONS
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Matrix
 namespace PoMoLie
 abbrev AllelePair (K : ℕ) := {p : Fin K × Fin K // p.1 < p.2}
 /-- `m = N - 2`: fixed states and `N - 1` polymorphic states per allele pair. -/
