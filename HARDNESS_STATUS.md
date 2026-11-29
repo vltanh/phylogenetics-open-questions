@@ -10,7 +10,7 @@ resolves to this repository; the active catalogue is [questions.tsv](questions.t
 | 1 | **dcm2.2 (1999)**, also **wu2008.2 (2009)** | Old, central algorithmic question; a bounded-degree classification would rule in or rule out a broad refinement strategy. | Exact all-budget reduction verified. Degree-four refinement is NP-complete by standard MAX-2-SAT hardness, even with balanced binary characters within Hamming distance four of a common background. |
 | 2 | **ng2000.2 (2000)** | Old question with a precise frequency restriction and a tractable exact tree construction. | Verified partial answer: polynomial padding preserves hardness for any fixed positive-power frequency bound on one reference. The logarithmic-to-positive-power gap remains open. |
 | 3 | **chindelevitch2006.1 (2006)** | Long-standing binary-tree unit-cost hardness question with practical ancestral-reconstruction relevance. | Parked after identifying the obstruction to the natural star-to-binary reduction. No hardness result claimed. |
-| Pivot | **docker2026.3 (2026)** | A recent question whose exact reversal condition admits a short structural reduction and a stronger all-budget characterization. | Subdivision construction and independent checks established; Lean proof checking in progress at this checkpoint. |
+| Pivot | **docker2026.3 (2026)** | A recent question whose exact reversal condition admits a short structural reduction and a stronger all-budget characterization. | Verified exact-q reduction on subdivisions of cubic graphs, with a stronger scaling theorem for every at-most reversal budget. |
 
 Three agents investigated different problems concurrently. The indel thread
 pivoted when its natural reduction failed to preserve the stated model. The
@@ -73,6 +73,36 @@ independent definitions checked, and exhaustive adjacency-tree/path checks
 covering all source-quartet truth profiles on the tested leaf sets. The
 five-page PDF was rendered and inspected.
 
+### Robust st-orientations under exact reversal budgets
+
+Directory: [docker2026.3-robust-orientations](docker2026.3-robust-orientations/).
+
+Replace each edge by a path of length `q`. Every st-orientation of the
+subdivision is forced to orient each path coherently, because each new vertex
+has degree two and is neither the designated source nor the designated sink.
+Lean proves that an orientation safe under exactly `q` reversals exists in
+the subdivision if and only if a one-reversal-safe st-orientation exists in
+the original graph. The established cubic-graph hardness theorem in
+[Döcker–Linz](https://arxiv.org/abs/2608.28654) therefore gives NP-completeness
+for each fixed `q >= 2`, even on subdivisions of cubic graphs.
+
+The stronger theorem says that a coherent lift with path length `ell` is
+safe under at most `K` reversals exactly when the original orientation is
+safe under at most `floor(K/ell)`. The literal exactly-q case is proved
+separately; exact and bounded reversal safety differ in general.
+
+The formalization includes rational ranks equivalent to finite-graph
+acyclicity, arbitrary target-orientation coherence, designated source/sink
+preservation, simplicity, and exact vertex and edge counts. The degree-three
+consequence follows directly from the verified incidence descriptions; no
+separate numeric degree predicate or theory of NP is claimed as formalized.
+
+Validation: all proof modules and eight independent Challenge/Solution
+statements compiled, all 142 library/Solution declarations passed the axiom
+audit, copied definitions and metadata checked, and 1,892 independent
+reversal-budget comparisons plus 108 bipolar orientations checked. The
+manuscript PDF was rendered and inspected.
+
 ## Parked: binary unit-cost indel parsimony
 
 The [2006 paper](https://doi.org/10.1142/S0219720006002168) establishes
@@ -101,8 +131,11 @@ Classical source NP-completeness and the conventional encoding/certificate
 runtime arguments are explicitly external to Lean. No source hardness is
 smuggled into a new axiom.
 
-The normal Palomar comparator is blocked before comparison on this host by
-`bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted`.
-No sandbox relaxation was used. The manuscripts and package READMEs record
-that comparator/NanoDa acceptance must be rerun on a compatible host. No
-Palomar submission or independent human endorsement has been made.
+The normal Palomar comparator was blocked before comparison for the parsimony
+and quartet projects by `bwrap: loopback: Failed to create NETLINK_ROUTE socket:
+Operation not permitted`. The orientation project's clean-copy attempt stopped
+earlier, while fetching the pinned Mathlib dependency, because `github.com`
+could not be resolved in that execution context. No sandbox relaxation was
+used. The manuscripts and package READMEs record that comparator/NanoDa
+acceptance must be rerun on a compatible host. No Palomar submission or
+independent human endorsement has been made.
