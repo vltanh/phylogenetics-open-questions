@@ -1,0 +1,334 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype,needspace}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\KR}{W_1}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\calA}{\mathcal A}
+\title{Sharp conditional normalization for phylogenetic KR distances}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026\\\small Research draft; source-reviewed, uncompiled Lean companion}
+\begin{document}
+\maketitle
+\begin{abstract}
+Evans and Matsen asked how to scale phylogenetic Kantorovich--Rubinstein distances so that
+comparisons across reference trees have a useful interpretation. We specify one such
+interpretation for two equally sized empirical samples: the fraction of the largest KR separation
+obtainable by reallocating their fixed pooled observations. A positive normalizing scale depending
+only on the reference cannot be both homogeneous and unchanged under arbitrary unused-reference
+extension, already on metric paths. The pooled maximum avoids that obstruction. We give an exact
+tree-knapsack recurrence, prove that it optimizes the actual allocation space, and characterize
+the resulting sharp denominator. Computing it is weakly NP-hard for binary-encoded counts:
+unit-star saturation is equivalent to PARTITION, and a gap amplification preserves hardness on
+binary trees with strictly positive integer edge lengths. A bottom-up implementation takes
+$O(Vn^2)$ arithmetic operations for $2n$ pooled observations and $V$ tree nodes. This is a precise
+finite-pool answer, not a claim of a universally meaningful biological scale. The accompanying
+Lean source contains proof terms for every numbered result but has not been compiled.
+\end{abstract}
+
+\section{Question and scope}
+The author directed the research; the arguments, code, and draft were developed with OpenAI
+Codex (GPT-6.2 Astra). No human line-by-line review or Lean compilation has been performed.
+
+The tree KR identity of Evans and Matsen~\cite{evans} expresses a transportation distance as
+a sum of branch lengths times absolute differences in descendant mass. Section 2 of their paper
+discusses normalization by the tree diameter, by a support diameter, or by twice the distance
+from the pooled distribution to a root or barycentre. The authors then question how similar
+normalized values from very different reference trees should be interpreted.
+
+Here the interpretation is fixed explicitly: \emph{the observed fraction of the largest separation
+compatible with the same pooled individuals and equal sample sizes}. The feasible reallocations
+are part of this definition. Consequently, a value of one means maximal conditional separation;
+it does not mean a fixed number of substitutions, a fixed ecological effect, or a fixed
+significance level. We do not claim that the original, broadly stated question has a unique
+answer, or that all conceivable normalizations are impossible.
+
+The basic tools---finite maxima, tree knapsack, and a PARTITION reduction---are standard.
+The proposed contribution is their application to this sharp, pooled-data normalizer and its
+precise tradeoff between interpretation, reference invariance, and computational cost. A targeted
+prior-art search did not locate this exact combination; novelty remains subject to expert review.
+
+\section{Finite tree model}
+Let a finite tree have nonnegative integer branch lengths and pooled counts $c_i\in\N$ at finitely many
+locations. We assume $\sum_i c_i=2n$ with $n>0$. A point inside an edge becomes a vertex by
+subdivision; an observation at an internal vertex may be attached by a zero-length leaf. Root the
+tree arbitrarily. A feasible allocation is
+\[
+ \calA_n=\{a:0\leq a_i\leq c_i,\ a_i\in\N,\ \sum_i a_i=n\}.
+\]
+It assigns $a_i$ individuals at location $i$ to the first sample and $c_i-a_i$ to the second.
+For an edge $e$, let $C_e$ be the pooled count on its descendant side and $A_e(a)$ the first-sample
+count on that side. Define
+\begin{equation}\label{score}
+ S_T(a)=\sum_e \ell_e|2A_e(a)-C_e|,
+ \qquad M_T(n)=\max_{a\in\calA_n}S_T(a).
+\end{equation}
+The KR identity~\cite{evans} gives $\KR(P_a,Q_a)=S_T(a)/n$. We take this established identity
+as background; the Lean development formalizes the cut score in~\eqref{score}, rather than
+reproving optimal transport duality.
+
+The sharp conditional normalized value is
+\begin{equation}\label{normal}
+ N_T(a)=\begin{cases}S_T(a)/M_T(n),&M_T(n)>0,\\0,&M_T(n)=0.\end{cases}
+\end{equation}
+In particular, the factor $n$ cancels. Our executable prototype accepts rational lengths.
+The formal definitions use nonnegative integer lengths and rational ratios. Clearing the
+common denominator of finitely many rational lengths changes every score and its maximum by
+the same positive factor, and hence leaves~\eqref{normal} unchanged.
+
+For the proofs and implementation, use three tree constructors: a leaf of capacity $c$; an edge
+of length $\ell$ over a child tree; and a fork joining two child trees. Zero-length forks represent
+multifurcations without changing any score. Let $m(t)$ be pooled mass. A choice at a leaf is an
+integer between $0$ and $c$, an edge retains its child's choice, and a fork carries one choice
+for each child. Write $k_t(a)$ for the selected count in a subtree. The score is defined recursively
+by zero at a leaf, by adding $\ell|2k_t(a)-m(t)|$ at an edge, and by adding child scores at a fork.
+This definition is exactly~\eqref{score}.
+
+\section{An obstruction for reference-only scales}
+The next result concerns a positive scalar depending on the reference, rather than on the data.
+On a metric path of length $L$, denote it by $s(L)$. Invariance of the normalized distance of a
+fixed, noncoincident pair under extending the path forces equality of these scales.
+
+\begin{theorem}[Reference-only path obstruction]\label{thm:nogo}
+There is no function $s:\mathbb R\to\mathbb R$ satisfying all three conditions:
+\begin{align*}
+ s(a)&>0 &&(a>0),\\
+ s(a)&=s(b) &&(0<a\leq b),\\
+ s(ca)&=c\,s(a) &&(a,c>0).
+\end{align*}
+Thus a positive reference-only normalizer cannot be both homogeneous and invariant under every
+unused metric-path extension.
+\end{theorem}
+\begin{proof}
+Extension invariance gives $s(1)=s(2)$; homogeneity gives $s(2)=2s(1)$. Hence $s(1)=0$,
+contrary to positivity. The path formulation suffices to obstruct such a rule on all metric trees.
+It does not obstruct normalizers that depend on the pooled data or that abandon one of the axioms.
+\end{proof}
+
+\section{Exact dynamic programming}
+For any subtree $t$ and any budget $k$, define $M_t(k)$ to be the maximum score over choices
+with selected count $k$; set it to zero when that set is empty. This convention is only a
+table representation: impossible budgets are filtered before a fork uses them.
+Consider the recurrence
+\begin{align*}
+ D_{\operatorname{leaf}(c)}(k)&=0,\\
+ D_{\operatorname{edge}(\ell,t)}(k)
+  &=\begin{cases}D_t(k)+\ell|2k-m(t)|,&k\leq m(t),\\0,&k>m(t),\end{cases}\\
+ D_{\operatorname{fork}(t,u)}(k)
+  &=\max_{\substack{0\leq i\leq k\\ i\leq m(t),\ k-i\leq m(u)}}
+        \bigl(D_t(i)+D_u(k-i)\bigr),
+\end{align*}
+where an empty maximum of nonnegative scores is zero.
+
+\begin{theorem}[Exact recurrence]\label{thm:dp}
+For every constructor tree $t$ and every integer $k\geq0$, $D_t(k)=M_t(k)$.
+\end{theorem}
+\begin{proof}
+First, every choice satisfies $k_t(a)\leq m(t)$, by induction. Conversely, for each
+$0\leq k\leq m(t)$ there is a choice of size $k$: at a leaf choose $k$; at an edge use its
+child; at a fork use $i=\min\{k,m(t)\}$ in the left child and $k-i$ in the right child.
+The latter budget does not exceed the right child's mass.
+
+Every nonempty feasible set is finite, so its maximum is attained. The leaf case of the
+recurrence is immediate. At an edge, all choices of budget $k$ receive exactly the same
+additional score, and the child maximum is attained whenever the budget is possible. At a
+fork, each feasible choice splits into child budgets $i$ and $k-i$ in the displayed range, so
+its score is at most the displayed maximum. Conversely, for every displayed split both child
+budgets are possible; choose child maximizers and combine them. This attains their sum.
+Induction proves the recurrence for all $k$, including impossible budgets.
+\end{proof}
+
+\paragraph{Implementation and arithmetic cost.}
+Evaluate tables bottom-up for $0\leq k\leq n$. An edge takes $O(n)$ additions and
+multiplications; a fork uses max-plus convolution with $O(n^2)$ candidate sums. Thus the
+arithmetic-operation count is $O(Vn^2)$, with $O(Vn)$ score storage and a maximizing allocation
+obtained by backtracking one stored split per fork state. The supplied implementation uses
+exact rational arithmetic. These are counts of arithmetic operations and stored numbers;
+bit costs also depend on the count and length encodings. The formal proof establishes the
+recurrence's correctness, not a machine-cost model or a compiler verification of the Python code.
+
+\section{Sharpness and reference changes}
+\begin{theorem}[Sharp conditional denominator]\label{thm:sharp}
+For every feasible choice $a$, $0\leq N_T(a)\leq1$. If $M_T(n)>0$, some feasible choice
+has value one. More generally, fix any possible budget $n$. If a common rational number $d>0$ satisfies
+$S_T(a)/d\leq1$ for every feasible choice and equality holds for at least one such choice,
+then $d=M_T(n)$.
+\end{theorem}
+\begin{proof}
+Every feasible score is nonnegative and at most the finite maximum. If that maximum is
+positive, one of its maximizers has ratio one. For uniqueness, evaluate the upper-bound
+condition at a maximizer to get $M_T(n)\leq d$. An allocation attaining ratio one has score
+$d$, so $d\leq M_T(n)$. The zero-maximum case follows the convention in~\eqref{normal}.
+\end{proof}
+
+\Needspace{8\baselineskip}
+\begin{lemma}[Cut identities and invariance]\label{lem:invariance}
+The following identities hold.
+\begin{enumerate}
+\item Replacing one edge of length $\ell_1+\ell_2$ by two successive edges of lengths
+$\ell_1,\ell_2$ preserves every score, its feasible maximum, and the normalized value.
+\item Attaching an arbitrarily long pendant edge whose terminal pooled count is zero
+preserves every old score, its feasible maximum, and the normalized value.
+\item If $c\leq2n$, $x\leq c$, $x\leq n$, and $n-x\leq2n-c$, then
+$|2(n-x)-(2n-c)|=|2x-c|$. Thus a balanced cut may be read from either side.
+\item For rational $a,b,q$ with $q\ne0$, $(qa)/(qb)=a/b$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For (1), both edges have identical cut counts; distribute their summed length. Their choice
+sets are identical. For (2), the added leaf has only the zero choice, whose edge discrepancy
+is zero; adjoining and forgetting that forced choice are inverse maps. In both cases these
+bijections preserve budgets and scores, so they preserve finite maxima and ratios. Part (3)
+reverses the sign inside the absolute value; the bounds ensure natural-number subtractions
+used by the formalization have the intended values. Part (4) is cancellation in $\Q$.
+\end{proof}
+
+In particular, the score is independent of rooting: changing the root complements precisely
+the affected edge sides and leaves their balanced discrepancies unchanged. A common positive
+change of branch-length units multiplies every feasible score, and hence its maximum, by that
+factor; the ratio cancels it. These facts do not assert invariance when new observations or new
+phylogenetic information alter the pooled mass distribution itself.
+
+\section{A sharp complexity obstruction}
+We first isolate the exact arithmetic statement. Let $I$ be any finite index set,
+$c_i,a_i\in\N$, $a_i\leq c_i$, and define
+\[
+ S_\star(a)=\sum_{i\in I}|2a_i-c_i|,\qquad C=\sum_{i\in I}c_i.
+\]
+These are the numerator scores of a unit-edge star. A feasible allocation at budget $n$
+also satisfies $\sum_i a_i=n$; the following equivalence does not itself require $C=2n$.
+
+\begin{theorem}[Star saturation is PARTITION]\label{thm:star}
+For every bounded allocation, $S_\star(a)\leq C$, with equality if and only if
+$a_i\in\{0,c_i\}$ for every $i$. Consequently,
+\[
+ \exists a:\ \bigl(0\leq a_i\leq c_i,\ \sum_i a_i=n,\ S_\star(a)=C\bigr)
+ \quad\Longleftrightarrow\quad
+ \exists J\subseteq I:\ \sum_{i\in J}c_i=n.
+\]
+\end{theorem}
+\begin{proof}
+For $0\leq x\leq c$, $|2x-c|\leq c$, with equality exactly at $x=0$ or $x=c$.
+Equality in the sum of these nonnegative deficits forces equality in every summand.
+A saturated allocation therefore selects whole leaf capacities; take
+$J=\{i:a_i=c_i\}$. Conversely, allocate $c_i$ to the first sample precisely on a subset
+$J$ of total capacity $n$. Zero capacities cause no difficulty.
+\end{proof}
+
+The obstruction does not depend on allowing polytomies or zero-length internal branches.
+Let $E$ be another finite index set, $U_e\subseteq I$ arbitrary cuts, and $r_e\in\N$
+nonnegative lengths. Define
+\[
+ R(a)=\sum_{e\in E}r_e\left|2\sum_{i\in U_e}a_i-\sum_{i\in U_e}c_i\right|,
+ \qquad B=\left(\sum_{e\in E}r_e\right)C.
+\]
+
+\Needspace{10\baselineskip}
+\begin{theorem}[Positive-edge gap amplification]\label{thm:amplify}
+For every bounded allocation, $R(a)\leq B$. With $W=B+1$,
+\[
+ \exists a:\ \bigl(0\leq a_i\leq c_i,\ \sum_i a_i=n,
+       \ WC\leq W S_\star(a)+R(a)\bigr)
+ \quad\Longleftrightarrow\quad
+ \exists J\subseteq I:\ \sum_{i\in J}c_i=n.
+\]
+\end{theorem}
+\begin{proof}
+Every cut discrepancy is at most its pooled cut count, which is at most $C$;
+multiplying by $r_e$ and summing gives $R(a)\leq B$. If $S_\star(a)=C$ the threshold
+holds. Otherwise integrality gives $S_\star(a)\leq C-1$, and
+\[
+ W S_\star(a)+R(a)\leq W(C-1)+B=WC-1<WC.
+\]
+Thus reaching the threshold is equivalent to star saturation; apply Theorem~\ref{thm:star}.
+\end{proof}
+
+\paragraph{Complexity consequences.}
+Given a PARTITION instance $w_1,\ldots,w_m$ of nonnegative binary integers, set
+$c_i=2w_i$ and $n=\sum_i w_i$. Now $C=2n$, and a subset of the $c_i$ has sum $n$
+exactly when the original instance has an equal partition. This handles odd original totals
+without a separate promise. The unit-star maximum equals $C$ exactly in the yes case.
+For the binary construction assume $m\geq3$, handling smaller instances directly. Use a rooted
+caterpillar with these $m$ leaves, pendant lengths $W$, and
+all internal lengths one. There are $m-2$ internal edges, so one may use
+$B=(m-2)C$ and $W=B+1$. Theorem~\ref{thm:amplify} applies to its internal cuts.
+Suppressing the degree-two root, if an unrooted binary presentation is desired, simply adds
+the two incident positive lengths and preserves every balanced score.
+
+Both constructions have polynomial size in the binary input length. An allocation vector
+is a polynomial-size witness whose budget and score can be checked by integer arithmetic.
+Using the standard NP-completeness of PARTITION~\cite{karp}, threshold testing for the maximum
+is NP-complete, even on positive-edge binary trees; exact computation is weakly NP-hard.
+The $O(Vn^2)$ algorithm is pseudopolynomial in a compressed count input and polynomial in
+the explicit number of pooled individuals. Lean proves the finite arithmetic reductions;
+the complexity classification invokes the external PARTITION theorem and an encoding-size
+argument, rather than a formal theory of Turing machines.
+
+\section{Example, limitations, and reproducibility}
+On a three-leaf unit star with $c=(2,2,2)$, take $a=(2,0,1)$ and $n=3$.
+Its score is four. No subset of $c$ has total three, so the score cannot reach six;
+inspection, or the recurrence, gives $M_T(3)=4$. Hence the raw KR distance and its conditional
+maximum are both $4/3$, and the normalized value is one. The diameter and twice the distance
+of the pooled measure to the central vertex both equal two, yielding the less sharp ratio
+$2/3$. The conditional normalization explains the distinction: the pool cannot be divided
+into two entirely disjoint sets of occupied tips of equal size.
+
+This draft treats equal-size finite pools with integer observation counts. It does not prove
+that the continuous relaxation has the same optimum, replication invariance under multiplying
+all counts, a population analogue for arbitrary spread placements, or a calibration for unequal
+sample sizes. Nor does it prove a triangle inequality for the pair-dependent normalized
+quantity, attach a $p$-value, or establish superior empirical performance. These are separate
+questions. In particular, small and large absolute distances can both attain value one when
+each is the largest distance allowed by its own pool.
+
+The prototype is in \texttt{checks/algorithm.py}. Its table recurrence is exactly the one in
+Theorem~\ref{thm:dp}; it accepts rational edge lengths and returns an exact maximizing allocation.
+The independent cut-based enumeration in \texttt{checks/verify.py} checks 714 small tree instances,
+5,894 feasible allocations, 363 star reductions, and 351 positive-binary reductions with
+exact rational arithmetic. It also checks reversal, empty-reference extensions, subdivisions,
+the displayed example, and the zero-denominator convention. These checks do not establish
+novelty, population claims, or Lean compilation.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.19\textwidth}>{\raggedright\arraybackslash}p{.72\textwidth}}
+\toprule
+Paper result & Main Lean declarations in \texttt{ConditionalKR}\\
+\midrule
+Theorem 1 & \texttt{no\_reference\_only\_scale}\\
+Theorem 2 & \texttt{dp\_correct}; helpers prove feasible budgets, attained maxima, edge and fork rules\\
+Theorem 3 & \texttt{normalized\_bounds}, \texttt{normalized\_attained}, \texttt{unique\_sharp\_denominator}\\
+Lemma 4 & \texttt{subdivision\_score}, \texttt{empty\_branch\_score}, \texttt{reverse\_split}, \texttt{common\_scale\_ratio}, \texttt{subdivision\_invariant}, \texttt{empty\_extension\_invariant}\\
+Theorem 5 & \texttt{star\_upper\_and\_equality}, \texttt{star\_partition\_iff}\\
+Theorem 6 & \texttt{cutResidual\_le}, \texttt{amplified\_partition\_iff}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The source has been reviewed against these statements, with no proof placeholders in the
+development or Solution. The Challenge intentionally contains statement placeholders.
+The requested workflow did not require compilation, and no Lean or comparator run has been
+performed. The package is laid out for a subsequent Palomar build and review; it is not a claim
+of kernel verification or accepted submission.
+
+\begin{thebibliography}{9}
+\bibitem{evans} S. N. Evans and F. A. Matsen IV.
+The phylogenetic Kantorovich--Rubinstein metric for environmental sequence samples.
+\emph{Journal of the Royal Statistical Society, Series B} 74 (2012), 569--592.
+\href{https://doi.org/10.1111/j.1467-9868.2011.01018.x}{doi:10.1111/j.1467-9868.2011.01018.x}.
+\bibitem{karp} R. M. Karp. Reducibility among combinatorial problems.
+In \emph{Complexity of Computer Computations} (1972), 85--103.
+\href{https://doi.org/10.1007/978-1-4684-2001-2_9}{doi:10.1007/978-1-4684-2001-2\_9}.
+\bibitem{matsen} F. A. Matsen IV and S. N. Evans.
+Edge principal components and squash clustering: using the special structure of phylogenetic
+placement data for sample comparison. \emph{PLOS ONE} 8 (2013), e56859.
+\href{https://doi.org/10.1371/journal.pone.0056859}{doi:10.1371/journal.pone.0056859}.
+\bibitem{guppy} Matsen Group. \emph{pplacer documentation: guppy lpca}.
+\url{https://matsen.github.io/pplacer/generated_rst/guppy_lpca.html}.
+Accessed November 29, 2026. Documents an existing length-PCA implementation and its
+edge-subdivision invariance; this prevented treating that adjacent catalogue question as a
+new algorithmic result.
+\end{thebibliography}
+\end{document}
