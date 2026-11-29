@@ -3,6 +3,7 @@ module
 public import MetricProjection.Main
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Algebra.BigOperators.Fin
 
 @[expose] public section
 

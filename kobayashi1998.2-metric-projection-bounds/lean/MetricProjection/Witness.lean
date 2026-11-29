@@ -73,8 +73,9 @@ theorem pair_projection_lower (p : Fin 10) {ms : List (Move 5)}
     pairValues p ≤ spCost unitScore
       (project (pairPatterns p) (columns witnessSequences (zeroState 5 3) ms)) := by
   have hb := potential_bound (pair_tables_valid p) (project_grid (pairPatterns p) h)
-  rw [pair_initial] at hb
   rw [pathCost_eq_spCost, project_columns] at hb
+  have hz : zeroState 5 3 ∘ pairPatterns p = zeroState 2 3 := rfl
+  rw [hz, pair_initial] at hb
   exact hb
 
 theorem triple_projection_lower (p : Fin 10) {ms : List (Move 5)}
@@ -82,8 +83,9 @@ theorem triple_projection_lower (p : Fin 10) {ms : List (Move 5)}
     tripleValues p ≤ spCost unitScore
       (project (triplePatterns p) (columns witnessSequences (zeroState 5 3) ms)) := by
   have hb := potential_bound (triple_tables_valid p) (project_grid (triplePatterns p) h)
-  rw [triple_initial] at hb
   rw [pathCost_eq_spCost, project_columns] at hb
+  have hz : zeroState 5 3 ∘ triplePatterns p = zeroState 3 3 := rfl
+  rw [hz, triple_initial] at hb
   exact hb
 
 /-- The metric certificate for the strict five-sequence example. -/

@@ -22,3 +22,4 @@ noncomputable section
 #print axioms F81Alignment.trim_preserves_likelihood
 #print axioms F81Alignment.trimmed_universal_domination
 #print axioms F81Alignment.bounds_iff_no_allgap
+#print axioms F81Alignment.edge_kernel

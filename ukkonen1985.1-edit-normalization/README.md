@@ -76,6 +76,11 @@ admits a third letter.
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`.
 
+[CI verification on 2026-11-29](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270689326/job/141370692345) passed the complete build,
+13-result axiom audit, and all six Challenge/Solution comparisons. Lean's kernel, Nanoda, and
+con-ron accepted the submission targets. The audit found only `propext`, `Classical.choice`,
+and `Quot.sound`. See the [verification record](docs/verification.md).
+
 ```sh
 cd lean
 lake exe cache get

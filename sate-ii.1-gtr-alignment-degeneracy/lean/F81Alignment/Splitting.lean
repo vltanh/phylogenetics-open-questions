@@ -115,8 +115,7 @@ theorem seen_isolate (c : τ → Option σ) (t : Tree τ) (a : σ) :
     · rintro ⟨i, hi, hb⟩
       unfold isolate at hb
       split_ifs at hb with hc
-      · exact (Option.some.inj hb).symm
-      · contradiction
+      exact (Option.some.inj hb).symm
     · intro hb
       subst b
       obtain ⟨i, hi, hc⟩ := (mem_seen c t a).mp ha
@@ -125,8 +124,7 @@ theorem seen_isolate (c : τ → Option σ) (t : Tree τ) (a : σ) :
     rintro ⟨i, hi, hb⟩
     unfold isolate at hb
     split_ifs at hb with hc
-    · exact ha ((mem_seen c t a).mpr ⟨i, hi, hc⟩)
-    · contradiction
+    exact ha ((mem_seen c t a).mpr ⟨i, hi, hc⟩)
 
 theorem zero_isolate (π : Stationary σ) (c : τ → Option σ) (t : Tree τ) (a : σ) :
     siteLikelihood π (isolate c a) t.zero = if a ∈ seen c t then π.prob a else 1 := by
