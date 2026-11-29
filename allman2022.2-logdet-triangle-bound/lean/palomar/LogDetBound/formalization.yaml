@@ -1,0 +1,139 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Replicated-sample bounds for phylogenetic logDet triples"
+  description: >-
+    Actual finite probability laws for arbitrarily many sister replicates imply a
+    positive semidefinite Schur residual, a determinant inequality, and a normalized
+    logDet sister coordinate at most one half. The proof starts with nonnegative
+    normalized site weights and explicit pairwise moments. The original NMSC
+    application is discussed separately: its sampling-consistency bridge is not
+    mechanized, so this is partial progress on catalogue question allman2022.2.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["q-bio.PE", "math.PR"]
+  msc2020: ["92D15", "60B20", "15A45"]
+
+sources:
+  - title: "Replicated-sample bounds for phylogenetic logDet triples"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/research/network-estimation-round2-2026-11-29/allman2022.2-logdet-triangle-bound"
+    relationship: other
+    note: >-
+      The accompanying docs/paper.pdf. Every numbered statement is proved in Lean;
+      the clearly labeled NMSC application section is unmechanized mathematical
+      discussion rather than a formalized source-model corollary.
+  - title: "Identifiability of species network topologies from genomic sequences using the logDet distance"
+    authors: ["Elizabeth S. Allman", "Hector Baños", "John A. Rhodes"]
+    id: "doi:10.1007/s00285-022-01734-2"
+    type: article
+    location: "Journal of Mathematical Biology 84 (2022), 35"
+    relationship: background
+    note: >-
+      Proposition 4 gives the repeated distance; Proposition 9 attains normalized
+      sister coordinates in (0,1/2); Figure 13 leaves the extension beyond 1/2 open.
+      This source does not directly supply the finite-law replication hypothesis.
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All numbered results of the accompanying paper: exact finite second moment;
+    symmetry and block positive semidefiniteness; Schur residual; principal-minor
+    nonnegativity; determinant, logDet, and normalized-distance bounds; and the
+    compatibility obstruction. Hypotheses are finite site laws for every n,
+    not a formal definition of the structured network coalescent. NMSC leaf
+    replication, strict endpoint classification, and finite-sample calibration
+    are outside this formalization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel research session. This track screened older quartet-inference
+        questions, audited source and later literature, developed the finite-law
+        theorem, wrote the Lean proof and paper, and supplied independent exact
+        and numerical checks. The parent agent reviewed scope and paper alignment.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared Linux executor and clean CI"
+      prompting_notes: >-
+        Select theoretical network-estimation questions, prioritize tractable
+        substantive results, provide matching Lean and paper, and prepare Palomar.
+  spend_usd: "not tracked"
+  notes: >-
+    No original-author endorsement or external human mathematical review is claimed.
+    The finite-law theorem is kernel checked. The NMSC bridge remains unmechanized
+    and the catalogue question is not claimed to be fully resolved.
+
+fidelity:
+  divergences: >-
+    None for the numbered finite-law results: definitions and proofs match the
+    paper. Section 5 explicitly discusses a proposed NMSC model bridge outside
+    the formalization; it is not represented as a formalized theorem.
+
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: >-
+    Parent-agent review checked the source-model boundary and paper/main-proof
+    correspondence. Exact statement and definition-closure checks are included.
+    No external person has reviewed the mathematical argument.
+
+alignment:
+  namespace: "LogDetBoundChallenge"
+  statements:
+    - source: "Lemma 2.1"
+      lean: "LogDetBoundChallenge.score_second_moment"
+      module: "LogDetBound.Solution"
+      status: proved
+    - source: "Proposition 2.2, symmetry"
+      lean: "LogDetBoundChallenge.replicated_symmetric"
+      module: "LogDetBound.Solution"
+      status: proved
+    - source: "Proposition 2.2, block positivity"
+      lean: "LogDetBoundChallenge.replicated_block_posSemidef"
+      module: "LogDetBound.Solution"
+      status: proved
+    - source: "Corollary 2.3"
+      lean: "LogDetBoundChallenge.replicated_schur_posSemidef"
+      module: "LogDetBound.Solution"
+      status: proved
+    - source: "Proposition 4.1"
+      lean: "LogDetBoundChallenge.replicated_principal_minor_nonnegative"
+      module: "LogDetBound.Solution"
+      status: proved
+    - source: "Theorem 3.1"
+      lean: "LogDetBoundChallenge.replicated_determinant_bound"
+      module: "LogDetBound.Solution"
+      status: proved
+    - source: "Corollary 3.2, determinant positivity"
+      lean: "LogDetBoundChallenge.replicated_det_pos"
+      module: "LogDetBound.Solution"
+      status: proved
+    - source: "Corollary 3.2, distance bound"
+      lean: "LogDetBoundChallenge.replicated_logDet_bound"
+      module: "LogDetBound.Solution"
+      status: proved
+    - source: "Corollary 3.2, normalized bound"
+      lean: "LogDetBoundChallenge.normalized_sister_le_half"
+      module: "LogDetBound.Solution"
+      status: proved
+    - source: "Corollary 4.2"
+      lean: "LogDetBoundChallenge.beyond_half_not_replicable"
+      module: "LogDetBound.Solution"
+      status: proved
+
+acknowledgements: "Lean 4 and Mathlib."
