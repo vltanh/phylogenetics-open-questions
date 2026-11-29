@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Source/package checks only: this script does not invoke Lean or Comparator."""
+from pathlib import Path
+import json
+import re
+import subprocess
+import sys
+import yaml
+from jsonschema import Draft7Validator
+
+ROOT=Path(__file__).resolve().parents[1]
+
+
+def strip_comments(text):
+    out=[];i=0;depth=0
+    while i<len(text):
+        if text[i:i+2]=='/-':depth+=1;i+=2
+        elif depth and text[i:i+2]=='-/':depth-=1;i+=2
+        elif depth:i+=1
+        elif text[i:i+2]=='--':
+            j=text.find('\n',i);i=len(text) if j<0 else j
+        else:out.append(text[i]);i+=1
+    assert depth==0,'unclosed Lean comment'
+    return ''.join(out)
+
+
+def main():
+    subprocess.run([sys.executable,str(ROOT/'lean/scripts/sync_targets.py'),'--check'],check=True)
+    proofs=list((ROOT/'lean/WeightedConversion').glob('*.lean'))
+    solution=ROOT/'lean/palomar/WeightedConversion/Solution.lean'
+    forbidden=[]
+    for p in proofs+[solution]:
+        hits=re.findall(r'\b(?:sorry|admit|axiom|unsafe)\b',strip_comments(p.read_text()))
+        if hits:forbidden.append(str(p))
+    assert not forbidden,forbidden
+    defs=(ROOT/'lean/WeightedConversion/Defs.lean').read_text()
+    assert not re.search(r'(?m)^theorem\s',strip_comments(defs))
+    challenge=(ROOT/'lean/palomar/WeightedConversion/Challenge.lean').read_text()
+    assert challenge.splitlines()[0]=='import WeightedConversion.Defs'
+    assert len(re.findall(r'\bsorry\b',strip_comments(challenge)))==13
+    cfg=json.loads((ROOT/'lean/palomar/WeightedConversion/comparator.json').read_text())
+    assert len(cfg['theorem_names'])==13
+    assert cfg['enable_nanoda'] is True
+    metadata=yaml.safe_load((ROOT/'lean/palomar/WeightedConversion/formalization.yaml').read_text())
+    schema=json.loads((ROOT/'lean/palomar/WeightedConversion/v0.4.schema.json').read_text())
+    Draft7Validator(schema).validate(metadata)
+    assert metadata['status']['sorry_count']==0
+    assert 'uncompiled' in metadata['status']['scope'].lower()
+    assert len(metadata['alignment']['statements'])==13
+    manifest=json.loads((ROOT/'lean/lake-manifest.json').read_text())
+    assert manifest['name']=='WeightedConversion'
+    mathlib=next(p for p in manifest['packages'] if p['name']=='mathlib')
+    assert mathlib['inputRev']=='v4.37.0-rc1'
+    assert mathlib['rev']=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
+    assert (ROOT/'lean/lean-toolchain').read_text().strip()=='leanprover/lean4:v4.37.0-rc1'
+    results=json.loads((ROOT/'checks/results.json').read_text())
+    assert results['status']=='passed'
+    # A PDF text check accompanies the separately recorded visual review.
+    import pymupdf
+    doc=pymupdf.open(ROOT/'docs/paper.pdf')
+    assert len(doc)==5
+    assert '??' not in ''.join(p.get_text() for p in doc)
+    ntheorems=sum(len(re.findall(r'\btheorem\s+\w+',strip_comments(p.read_text()))) for p in proofs)
+    record={'status':'passed','proof_source_theorems':ntheorems,'palomar_targets':13,
+            'metadata_schema':'official v0.4','paper_pages':5,
+            'proof_admissions':0,'definition_admissions':0,
+            'challenge_intentional_holes':13,
+            'lean_compilation':'not run','kernel_or_comparator':'not run',
+            'pdf_visual_review':'five pages reviewed by root agent'}
+    print(json.dumps(record,indent=2))
+    (ROOT/'checks/static-audit.json').write_text(json.dumps(record,indent=2)+'\n')
+
+if __name__=='__main__':main()

@@ -1,0 +1,15 @@
+import WeightedConversion.Main
+
+#print axioms WeightedConversion.forced_cherries
+#print axioms WeightedConversion.doubled_duplication_bound
+#print axioms WeightedConversion.minimum_duplications_no_losses
+#print axioms WeightedConversion.copy_conservation
+#print axioms WeightedConversion.unpaired_duplication
+#print axioms WeightedConversion.baseline_cost
+#print axioms WeightedConversion.optimal_lower_bound
+#print axioms WeightedConversion.exact_optimum
+#print axioms WeightedConversion.strict_improvement_iff
+#print axioms WeightedConversion.every_discount_fails
+#print axioms WeightedConversion.positive_unbounded_gap
+#print axioms WeightedConversion.zero_conversion_optimum
+#print axioms WeightedConversion.uniform_lca_iff
