@@ -73,6 +73,15 @@ def main() -> None:
     check = '--check' in args
     pairs = PAIRS or [(DEFS, CHALLENGE)]
     current = [sync(d, c, check) for d, c in pairs]
+    package = (ROOT / CHALLENGE).parent
+    for name in ('comparator.json', 'formalization.yaml'):
+        source, target = package / name, ROOT / name
+        if check:
+            same = target.exists() and target.read_bytes() == source.read_bytes()
+            current.append(same)
+            print(f'{name}: root and Palomar copies ' + ('match' if same else 'differ'))
+        else:
+            target.write_bytes(source.read_bytes())
     if not all(current):
         sys.exit(1)
 

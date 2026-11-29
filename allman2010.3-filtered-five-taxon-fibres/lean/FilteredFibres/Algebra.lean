@@ -28,8 +28,7 @@ theorem normalized_amplitudes (q : Coords) (hc : cross q ≠ 0) (i : Fin 5) :
 
 theorem data_relation (q : Coords) (hx : 1 - q.X ≠ 0) (hy : 1 - q.Y ≠ 0) :
     (data q).D = (data q).S * V q - (data q).R * U q := by
-  simp only [data, amplitude, cross, U, V, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_succ, Matrix.head_cons]
+  dsimp [data, amplitude, cross, U, V]
   field_simp
   ring
 
@@ -77,8 +76,8 @@ theorem data_chart (b : Data) (t w : ℝ) (ht : t + 1 ≠ 0) (hw : w + 1 ≠ 0) 
     data (chart b t w) = ⟨b.R, b.S, b.S * w - b.R * t, b.H⟩ := by
   have hX : 1 - (t - 1) / (t + 1) = 2 / (t + 1) := by field_simp; ring
   have hY : 1 - (w - 1) / (w + 1) = 2 / (w + 1) := by field_simp; ring
-  simp only [data, chart, amplitude, cross, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_succ, Matrix.head_cons, Data.mk.injEq]
+  dsimp [data, chart, amplitude, cross]
+  simp only [Data.mk.injEq]
   rw [hX, hY]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> field_simp <;> ring
 

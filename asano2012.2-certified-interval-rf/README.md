@@ -20,11 +20,11 @@ Let `M` be the total number of cluster occurrences and `s` the largest number of
 | Executable certified trial | The Lean checker evaluates exact certificates. Every returned integer is **twice the true multiset RF distance**, with duplicate clusters retained. |
 | Collision and retry bound | Any finite additive group of size `q ≥ 2M²` suffices; no prime modulus is required. Each independent uniform trial succeeds with probability at least `1/2`, and rejection through `t` trials has probability at most `2⁻ᵗ`. |
 | Verified rectangle-query bound | At most `M s²` queries per trial, without fixing `M`, `s` or the number of taxa. |
-| Algorithmic consequence | Standard offline range counting gives expected time `O(n + Ms + M log(M+1) + (n + Ms²) log(n+1))` for compressed input. |
+| Proposed fast refinement; not verified | The target expected time is `O(n + Ms + M log(M+1) + (n + Ms²) log(n+1))` for compressed input, conditional on the sorting/range-counting refinement and its standard cost analysis. |
 
 The first five rows are covered by the Lean proofs; the probability wording is the direct interpretation of proved finite counting inequalities. The expected time row also uses ordinary sorting, the standard Fenwick data structure and the geometric-series calculation. Those implementations and the published graph-to-interval construction are **outside the machine-checked scope**.
 
-Asano et al.'s interval construction gives `s ≤ k+1` in `O((k+1)e)` time. Combining it with the comparison method yields an expected near-linear algorithm for fixed `k`. The package therefore advances the original algorithmic question with a verified core, while **full formal verification of the graph-level runtime remains open**. Novelty beyond the cited earlier hashing methods still merits independent specialist review. This is not a claim of a fully verified fast machine implementation.
+Asano et al.'s interval construction gives `s ≤ k+1` in `O((k+1)e)` time. Combining it with the proposed fast refinement targets an expected near-linear algorithm for fixed `k`. Proving that refinement and its graph-level runtime is **remaining formalization work**, not a completed Lean theorem. The package advances the original algorithmic question with a verified exact core and an unverified fast implementation. Novelty beyond the cited earlier hashing methods still merits independent specialist review.
 
 ## Why different leaf orders cease to be a problem
 
@@ -81,9 +81,10 @@ A pseudorandom generator is used in the reference code. Correctness is independe
 ## Reproduction
 
 Lean and Mathlib are pinned to `v4.37.0-rc1` with a committed dependency manifest.
-The current [verification snapshot](checks/verification-status.md) distinguishes
-the six successfully compiled core modules from the final retry bridge, Palomar
-wrappers and audit awaiting a completed CI run after local memory failures.
+The [verification snapshot](checks/verification-status.md) records the successful
+remote build of all seven proof modules and both Palomar wrappers, the strict
+axiom audit, synchronization and Python checks. Comparator replay passed in
+Lean, NanoDa and con-ron for all eleven advertised statements.
 
 ```sh
 cd lean

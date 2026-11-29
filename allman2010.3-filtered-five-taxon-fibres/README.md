@@ -11,8 +11,8 @@ The original paper proves generic numerical identifiability for the five-taxon b
 symmetric model conditioned on parsimony-informative characters. It leaves open the
 exceptional cases where the two pendant transition matrices in a cherry are equal.
 This draft proves nonidentifiability at **every strict-interior parameter point with
-both cherry equalities**. It describes the entire fibre in the full seven-edge model,
-including competitors not assumed symmetric in advance.
+both cherry equalities**. It describes the entire fibre in the full seven-edge,
+positive-fidelity model, including competitors not assumed symmetric in advance.
 
 ## Result
 
@@ -93,6 +93,10 @@ lake env lake comparator --config=palomar/FilteredFibres/comparator.json
 cd ..
 python3 checks/verify.py
 ```
+
+`checks/diagnose_lean.py` is a failure-triage utility: it temporarily concatenates
+proof modules to collect downstream elaboration errors. It creates no library
+artifacts and does not replace any verification command above.
 
 The independent Python checks use only the standard library and exact rational
 arithmetic. They check 243 interior parameter vectors against a direct hidden-state

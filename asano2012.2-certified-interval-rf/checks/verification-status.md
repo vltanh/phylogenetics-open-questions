@@ -1,30 +1,28 @@
 # Verification status
 
-Snapshot: 2026-11-29, before remote CI.
+Snapshot: 2026-11-29, after [remote CI run 2, IntervalRF job](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46269482510/job/141366929823),
+at commit `6014f57c2412f8e2fb312b45068ca4eeefdb6c55`.
 
-- The original six Lean modules (`Defs`, `Geometry`, `Distance`, `Collision`,
-  `Prefix`, `Algorithm`) compiled successfully with the pinned Lean/Mathlib
-  versions. They include the exact certificate, prefix identity, executable
-  trial soundness and acceptance characterization, collision counts, finite
-  retry tail, and query bound.
-- The final `Retry` module adds the explicit bridge from the checker's rejected
-  seeds to the already proved finite tail bound. Compilation of this thin
-  extension was killed by the shared host (SIGKILL), before any Lean diagnostic.
-  Its verification, the regenerated Palomar wrappers, and the strict axiom audit
-  therefore still require a completed CI run. No successful final audit or
-  Comparator run is claimed in this snapshot.
+- `lake build` passed for all seven Lean library modules (`Defs`, `Geometry`,
+  `Distance`, `Collision`, `Prefix`, `Algorithm`, `Retry`) and both Palomar
+  wrappers (`Challenge`, `Solution`). This includes the explicit bridge from
+  rejection by the actual checker to the finite retry-tail bound.
+- The strict axiom audit passed for all **117 project declarations**. It imports every library module and Solution
+  with `import all`, checks all their declarations including auxiliaries, and
+  rejects any axiom outside `propext`, `Classical.choice` and `Quot.sound`.
 - The source-policy check and definition/statement/metadata synchronization
   check pass. There are eleven intentional `sorry` stubs in Challenge and none
   in the proof library or Solution.
-- The final Python implementation passes 29,635 exact rectangle-count checks,
+- The final Python implementation passed again in remote CI: 29,635 exact rectangle-count checks,
   414 accepted and 564 rejected collision-heavy seeds, and 140 random multiset
   comparisons against an independent explicit oracle (at most two trials in
   those random comparisons).
 - The six-page PDF was compiled twice and every page was visually checked.
-- Metadata passed schema validation by the coordinating agent. Ruby was
-  unavailable for the standalone Ruby validator in this worker. The standard
-  Comparator sandbox is unavailable on the local host; remote CI must perform
-  that release check. No sandbox bypass or registry submission was attempted.
+- Metadata passed schema validation by the coordinating agent.
+- Palomar Comparator passed all three replay engines: **Lean, NanoDa and
+  con-ron**. All eleven advertised Challenge/Solution statements passed.
+- No registry submission has been made.
 
-Update this file with the final CI evidence before describing the whole package
-as verified or submission-ready.
+The proof build, axiom audit and Comparator replay are complete. The
+sorting/Fenwick refinement, machine-cost analysis and graph-to-interval
+construction remain outside the formalization independently of the CI outcome.

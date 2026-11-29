@@ -68,9 +68,12 @@ pdflatex paper.tex
 ```
 
 The Challenge contains two intentional proof placeholders. The proof library
-and Solution contain none. The axiom audit checks the main results and the
-Solution. The comparator configuration permits only `propext`, `Classical.choice`,
-and `Quot.sound`, and enables NanoDa.
+and Solution contain none. The axiom audit uses `import all` on every project
+module and checks all 158 declarations, including generated auxiliaries and
+the Solution. It permits only `propext`, `Classical.choice`, and `Quot.sound`.
+The Comparator has passed statement comparison and proof replay with Lean,
+NanoDa, and con-ron; see the [verification record](checks/verification-status.md)
+for the tested revision and CI evidence.
 
 The independent Python checker builds actual triplet sets, recomputes Aho
 components, enumerates all minimum-color partitions, and checks both the

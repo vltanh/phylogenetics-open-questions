@@ -16,7 +16,8 @@ theorem coords_admissible {p : Params} (hp : Interior p) : Admissible (coords p)
   have hA : 0 < p.a * p.u * p.c := by positivity
   have hB : 0 < p.d * p.v * p.c := by positivity
   have hC : 0 < p.a * p.d * p.u * p.v := by positivity
-  refine ⟨ha2, by nlinarith, hd2, by nlinarith, hA, hB, hC, ?_, ?_, ?_⟩
+  refine ⟨ha2, by change p.a ^ 2 < 1; nlinarith,
+    hd2, by change p.d ^ 2 < 1; nlinarith, hA, hB, hC, ?_, ?_, ?_⟩
   · change p.a * p.u * p.c * (p.d * p.v * p.c) < p.a * p.d * p.u * p.v
     calc
       _ = (p.a * p.d * p.u * p.v) * p.c ^ 2 := by ring
@@ -57,7 +58,7 @@ theorem coords_realize {q : Coords} (hq : Admissible q) : coords (realize q) = q
   refine ⟨Real.sq_sqrt (le_of_lt hX), Real.sq_sqrt (le_of_lt hY), ?_, ?_, ?_⟩
   · field_simp
   · field_simp
-    nlinarith [hk2]
+    simpa only [mul_comm] using hk2.symm
   · field_simp
 
 theorem realize_interior {q : Coords} (hq : Admissible q) : Interior (realize q) := by
@@ -114,8 +115,7 @@ theorem realize_coords {p : Params} (hp : Interior p) (hs : Symmetric p) :
   have hv0 := ne_of_gt hv
   have hk : (coords p).A * (coords p).C / (coords p).B = (p.a * p.u) ^ 2 := by
     dsimp [coords]
-    field_simp
-    ring
+    field_simp <;> ring
   unfold realize
   rw [hk, Real.sqrt_sq (le_of_lt (mul_pos ha hu))]
   simp only [coords, Real.sqrt_sq (le_of_lt ha), Real.sqrt_sq (le_of_lt hd)]
@@ -123,7 +123,7 @@ theorem realize_coords {p : Params} (hp : Interior p) (hs : Symmetric p) :
   cases p
   simp only [Params.mk.injEq]
   dsimp at *
-  refine ⟨rfl, hab, ?_, rfl, hde, ?_, ?_⟩ <;> field_simp <;> ring
+  refine ⟨trivial, hab, ?_, trivial, hde, ?_, ?_⟩ <;> field_simp <;> ring
 
 theorem coords_injective {p q : Params} (hp : Interior p) (hq : Interior q)
     (hps : Symmetric p) (hqs : Symmetric q) (heq : coords p = coords q) : p = q := by

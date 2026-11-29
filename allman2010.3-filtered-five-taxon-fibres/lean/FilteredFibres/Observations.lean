@@ -39,7 +39,10 @@ theorem data_eq_of_filtered_eq {p q : Params} (hp : Interior p) (hq : Interior q
   rw [normalized_amplitudes _ hcp, normalized_amplitudes _ hcq] at h0 h1 h7 h9
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_succ,
     Matrix.head_cons] at h0 h1 h7 h9
-  exact data_ext _ _ h1 h7 (by linarith) (by linarith)
+  change (data (coords p)).S = (data (coords q)).S at h7
+  change (data (coords p)).H - (data (coords p)).D =
+    (data (coords q)).H - (data (coords q)).D at h9
+  exact data_ext _ _ h1 h7 (by linarith only [h0, h9]) (by linarith only [h0, h9])
 
 theorem filtered_eq_of_data_eq {p q : Params} (hp : Interior p) (hq : Interior q)
     (hps : Symmetric p) (hqs : Symmetric q) (heq : data (coords p) = data (coords q)) :
