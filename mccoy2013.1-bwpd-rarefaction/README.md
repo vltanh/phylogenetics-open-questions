@@ -1,6 +1,6 @@
 # Exact rarefaction and unbiasedness of balance-weighted phylogenetic diversity
 
-> **Verification pending.** CI is compiling the project and checking its axiom dependencies. This draft does not yet claim a successful Lean verification.
+> **Lean verified.** The proof library, independent Challenge, and Solution compile. The enforcing dependency audit, numerical checks, and definition/statement alignment check pass in [CI](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270474312). Independent NanoDa comparison is not yet complete.
 
 Question [`mccoy2013.1`](../questions.tsv), from McCoy and Matsen (2013), asks for the expectation of BWPDθ under rarefaction.
 
@@ -32,6 +32,7 @@ A balanced population of four reads, sampled to depth three, has zero θ = 0 bia
 - [`lean/Rarefaction/Depth.lean`](lean/Rarefaction/Depth.lean): nested subsampling and monotonicity in sampling depth.
 - [`lean/Rarefaction/BalanceOne.lean`](lean/Rarefaction/BalanceOne.lean): sharp single-cut and whole-tree unbiasedness criteria.
 - [`checks/verify.py`](checks/verify.py): reusable exact evaluator and independent enumeration.
+- [`checks/verify_threshold.py`](checks/verify_threshold.py): direct exact-subset checks of the sharp θ = 1 threshold.
 - [`lean/palomar/Rarefaction/`](lean/palomar/Rarefaction/): Challenge, Solution, comparator configuration, submission metadata.
 
 ## Reproduction
@@ -45,13 +46,18 @@ python3 scripts/sync_challenge.py --check
 lake env lake comparator --config=palomar/Rarefaction/comparator.json
 cd ..
 python3 checks/verify.py
+python3 checks/verify_threshold.py
 cd docs
 latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 ```
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`. The comparator needs a host where its sandbox is supported. The only intended `sorry` declarations are the unanswered Challenge targets; the Solution imports the proved library rather than the Challenge. No submission to Palomar has been made.
 
+The audit checked all 90 declarations from the proof-library and Solution modules and fails if any depends on an axiom other than `propext`, `Classical.choice`, or `Quot.sound`. It also requires all principal manuscript results to be present. The independent Challenge's deliberate holes are excluded from the proof dependency graph.
+
 The Python evaluator accepts nonnegative exponents. Its checks cover `N ≤ 9`, every depth and split abundance, five exponents, and overlapping splits: 3,324 checks pass. Probabilities and θ = 0/1 values use exact rational arithmetic; other powers use floating point. For `N=8, m=4`, splits of sizes `3,4`, lengths `3/2,2/3`, and θ = 1, the exact mean is `1271/840`.
+
+A separate direct-subset computation checks all 235 combinations of `1 ≤ N ≤ 10`, smaller-side abundance, and positive rarefaction depth. It confirms the exponent-one unbiasedness threshold and strict downward bias below it using exact rational arithmetic.
 
 ## Limits and remaining work
 

@@ -1,4 +1,4 @@
-import UltrametricPAM.Metric
+import UltrametricPAM.Placements
 
 /-! Exact restatements of the independent Challenge, proved from the library. -/
 
@@ -68,5 +68,67 @@ theorem leafDistance_ultra {t : Shape} (h : Heights t) (b : ℝ)
     (hb : HeightBound h b) (i j k : Leaf t) :
     leafDistance h i k ≤ max (leafDistance h i j) (leafDistance h j k) := by
   exact UltrametricPAM.leafDistance_ultra h b hb i j k
+
+theorem leafDistance_clip {t : Shape} (h : Heights t) (r : ℝ) (hr : 0 ≤ r)
+    (a j : Leaf t) : leafDistance (clipHeights h r) a j = max (leafDistance h a j-r) 0 := by
+  exact UltrametricPAM.leafDistance_clip h r hr a j
+
+theorem placementDistance_eq_clip {t : Shape} (h : Heights t) (r : ℝ) (hr : 0 ≤ r)
+    (a j : Leaf t) : placementDistance h r a j = leafDistance (clipHeights h r) a j + r/2 := by
+  exact UltrametricPAM.placementDistance_eq_clip h r hr a j
+
+theorem placementDistance_anchor_invariant {t : Shape} (h : Heights t) (b : ℝ)
+    (hb : HeightBound h b) (r : ℝ) (a a' j : Leaf t) (ha : leafDistance h a a' ≤ r) :
+    placementDistance h r a j = placementDistance h r a' j := by
+  exact UltrametricPAM.placementDistance_anchor_invariant h b hb r a a' j ha
+
+theorem placementNearest_spec {t : Shape} (h : Heights t) (b : ℝ) (hb : HeightBound h b)
+    (r : ℝ) (hr : 0 ≤ r) (s : Selection t) (hs : 0 < count s) (a : Leaf t) :
+    (∃ j, selected s j = true ∧ placementNearest h r s a b = placementDistance h r a j) ∧
+    (∀ j, selected s j = true → placementNearest h r s a b ≤ placementDistance h r a j) := by
+  exact UltrametricPAM.placementNearest_spec h b hb r hr s hs a
+
+theorem layerCost_eq_minima {t : Shape} (h : Heights t) (b : ℝ) (p : Layer t)
+    (s : Selection t) :
+    layerCost h b p s = leafSum (fun a => p.2 a * placementNearest h p.1 s a b) := by
+  exact UltrametricPAM.layerCost_eq_minima h b p s
+
+theorem placementWeights_nonnegative {t : Shape} (h : Heights t) (b : ℝ)
+    (hb : HeightBound h b) (ps : List (Layer t)) (hp : ∀ p ∈ ps, ValidLayer p) :
+    Nonnegative (placementWeights h b ps) := by
+  exact UltrametricPAM.placementWeights_nonnegative h b hb ps hp
+
+theorem placement_coverage_identity {t : Shape} (h : Heights t) (b : ℝ)
+    (ps : List (Layer t)) (s : Selection t) :
+    value (placementWeights h b ps) s = placementBaseline b ps - placementCost h b ps s := by
+  exact UltrametricPAM.placement_coverage_identity h b ps s
+
+theorem placement_global_gap {t : Shape} (h : Heights t) (b : ℝ) (hb : HeightBound h b)
+    (ps : List (Layer t)) (hp : ∀ p ∈ ps, ValidLayer p) (s : Selection t) (epsilon : ℝ)
+    (hl : PlacementLocalBound h b ps s epsilon) (o : Selection t) (hc : count o = count s) :
+    placementCost h b ps s ≤ placementCost h b ps o + (diff s o : ℝ) * epsilon := by
+  exact UltrametricPAM.placement_global_gap h b hb ps hp s epsilon hl o hc
+
+theorem placement_local_is_global {t : Shape} (h : Heights t) (b : ℝ) (hb : HeightBound h b)
+    (ps : List (Layer t)) (hp : ∀ p ∈ ps, ValidLayer p) (s : Selection t)
+    (hl : PlacementLocalBound h b ps s 0) (o : Selection t) (hc : count o = count s) :
+    placementCost h b ps s ≤ placementCost h b ps o := by
+  exact UltrametricPAM.placement_local_is_global h b hb ps hp s hl o hc
+
+theorem placement_global_gap_card {t : Shape} (h : Heights t) (b : ℝ) (hb : HeightBound h b)
+    (ps : List (Layer t)) (hp : ∀ p ∈ ps, ValidLayer p) (s : Selection t) (epsilon : ℝ)
+    (hepsilon : 0 ≤ epsilon) (hl : PlacementLocalBound h b ps s epsilon)
+    (o : Selection t) (hc : count o = count s) :
+    placementCost h b ps s ≤ placementCost h b ps o + (count s : ℝ) * epsilon := by
+  exact UltrametricPAM.placement_global_gap_card h b hb ps hp s epsilon hepsilon hl o hc
+
+theorem placement_perturbed_global_gap {t : Shape} (h : Heights t) (b : ℝ)
+    (hb : HeightBound h b) (ps : List (Layer t)) (hp : ∀ p ∈ ps, ValidLayer p)
+    (s : Selection t) (approx : Selection t → ℝ) (epsilon eta : ℝ)
+    (close : ∀ a, count a = count s → |approx a - placementCost h b ps a| ≤ eta)
+    (hl : ∀ a, count a = count s → diff s a = 1 → approx s ≤ approx a + epsilon)
+    (o : Selection t) (hc : count o = count s) :
+    approx s ≤ approx o + (diff s o : ℝ) * (epsilon + 2 * eta) + 2 * eta := by
+  exact UltrametricPAM.placement_perturbed_global_gap h b hb ps hp s approx epsilon eta close hl o hc
 
 end UltrametricPAMChallenge

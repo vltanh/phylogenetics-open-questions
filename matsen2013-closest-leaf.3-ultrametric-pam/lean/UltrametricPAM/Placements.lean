@@ -1,4 +1,5 @@
 import UltrametricPAM.Metric
+import Mathlib.Algebra.BigOperators.Group.List.Defs
 
 /-! Finite stem placements via clipped ultrametrics on one hierarchy. -/
 noncomputable section
@@ -112,7 +113,8 @@ theorem placementNearest_spec {t : Shape} (h : Heights t) (b : ℝ) (hb : Height
     rw [placementNearest, placementDistance_eq_clip h r hr, he]
   · intro j hj
     rw [placementNearest, placementDistance_eq_clip h r hr]
-    exact add_le_add_right (hle j hj) _
+    have hh := hle j hj
+    linarith
 
 theorem leafSum_add {t : Shape} (f g : Leaf t → ℝ) :
     leafSum (fun a => f a + g a) = leafSum f + leafSum g := by

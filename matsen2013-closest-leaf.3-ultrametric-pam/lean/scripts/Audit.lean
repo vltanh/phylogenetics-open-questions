@@ -51,7 +51,18 @@ meta def solutionResults : List Name :=
    ``UltrametricPAMChallenge.balanced_exchange,
    ``UltrametricPAMChallenge.local_global_gap,
    ``UltrametricPAMChallenge.perturbed_global_gap,
-   ``UltrametricPAMChallenge.leafDistance_ultra]
+   ``UltrametricPAMChallenge.leafDistance_ultra,
+   ``UltrametricPAMChallenge.leafDistance_clip,
+   ``UltrametricPAMChallenge.placementDistance_eq_clip,
+   ``UltrametricPAMChallenge.placementDistance_anchor_invariant,
+   ``UltrametricPAMChallenge.placementNearest_spec,
+   ``UltrametricPAMChallenge.layerCost_eq_minima,
+   ``UltrametricPAMChallenge.placementWeights_nonnegative,
+   ``UltrametricPAMChallenge.placement_coverage_identity,
+   ``UltrametricPAMChallenge.placement_global_gap,
+   ``UltrametricPAMChallenge.placement_local_is_global,
+   ``UltrametricPAMChallenge.placement_global_gap_card,
+   ``UltrametricPAMChallenge.placement_perturbed_global_gap]
 
 meta def libraryConstants (env : Environment) : NameSet := Id.run do
   let mut out : NameSet := {}
