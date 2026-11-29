@@ -30,8 +30,11 @@ def decl(file, kind, name):
 
 shared=(ROOT/'MetricProjection/Defs.lean').read_text().split('namespace MetricProjection',1)[1]
 shared='namespace MetricProjection'+shared.rstrip()+'\n'
+extra=(ROOT/'MetricProjection/ReoptimizationDefs.lean').read_text().split('namespace MetricProjection',1)[1]
+shared+='\nnamespace MetricProjection'+extra.rstrip()+'\n'
 grid=(ROOT/'MetricProjection/Grid.lean').read_text().split('abbrev GridState',1)[1].split('\ninstance ',1)[0]
 shared+='\nnamespace MetricProjection\n\nopen scoped BigOperators\n\nabbrev GridState'+grid.rstrip()+'\n\n'
+shared+=decl('MetricProjection/GridBridge.lean','def','suffixRows')+'\n\n'
 for name in ['witnessSequences','pairPatterns','pairValues','triplePatterns','tripleValues']:
     shared+=decl('MetricProjection/WitnessData.lean','def',name)+'\n\n'
 for name in ['witnessPath','pairVector','ProjectionFeasible','plainVector','MetricFeasible','metricVector']:
@@ -47,7 +50,8 @@ shared+='end MetricProjection.HyperWitness\n'
 # instances, without importing any of the mathematical result modules.
 mathlib_imports=[]
 for module in ['Defs','Main','Grid','WitnessData','Witness','Hypermetric',
-               'HypermetricData','HypermetricWitness']:
+               'HypermetricData','HypermetricWitness','ReoptimizationDefs',
+               'Reoptimization','GridBridge','ColumnWitness']:
     for imported in re.findall(r'^public import (Mathlib\.[\w.]+)$',
                               (ROOT/'MetricProjection'/f'{module}.lean').read_text(), re.M):
         if imported not in mathlib_imports:
@@ -64,6 +68,16 @@ items=[
  ('Witness','triple_optimal','p'),
  ('Witness','strict_witness',''),
  ('Hypermetric','unit_pairCost_hypermetric','b hb A'),
+ ('Reoptimization','reoptimized_admissible','hδ hC k f S'),
+ ('Reoptimization','reoptimized_empty','hδ hC k f'),
+ ('Reoptimization','reoptimized_consistent','hδ hC k f c S'),
+ ('Reoptimization','metric_columnClosed','hδ'),
+ ('Reoptimization','hypermetric_columnClosed',''),
+ ('GridBridge','aligns_iff_grid','S hL A'),
+ ('GridBridge','metric_grid_consistent','hδ k f S hL s m hm'),
+ ('GridBridge','hypermetric_grid_consistent','k f S hL s m hm'),
+ ('ColumnWitness','column_witness_optimal',''),
+ ('ColumnWitness','column_hypermetric_witness_optimal',''),
 ]
 hyper_items=[
  ('HypermetricWitness','pair_optimal','p'),
@@ -75,7 +89,7 @@ hyper_items=[
 ]
 prefix='namespace MetricProjectionChallenge\n\nopen scoped BigOperators\n\nopen MetricProjection\n\nvariable {I J α R E V K : Type} [Fintype R] [Fintype E]\n\n'
 challenge=imports+'-- BEGIN SHARED DEFINITIONS\n'+shared+'-- END SHARED DEFINITIONS\n\n'+prefix
-solution='module\n\npublic import MetricProjection.Witness\npublic import MetricProjection.HypermetricWitness\n\n@[expose] public section\n\n'+prefix
+solution='module\n\npublic import MetricProjection.Witness\npublic import MetricProjection.HypermetricWitness\npublic import MetricProjection.ColumnWitness\n\n@[expose] public section\n\n'+prefix
 for file,name,args in items:
     full=decl('MetricProjection/'+file+'.lean','theorem',name)
     signature=full.split(':= by',1)[0].rstrip()
@@ -98,5 +112,5 @@ P.mkdir(parents=True,exist_ok=True)
 (P/'Challenge.lean').write_text(challenge)
 (P/'Solution.lean').write_text(solution)
 (P/'comparator.json').write_text(json.dumps({'challenge_module':'MetricProjection.Challenge','solution_module':'MetricProjection.Solution','theorem_names':['MetricProjectionChallenge.'+x[1] for x in items]+['MetricProjectionChallenge.HyperWitness.'+x[1] for x in hyper_items],'definition_names':[], 'permitted_axioms':['propext','Quot.sound','Classical.choice'],'enable_nanoda':True},indent=2)+'\n')
-(ROOT/'scripts/Audit.lean').write_text('module\n\npublic import MetricProjection.Witness\npublic import MetricProjection.HypermetricWitness\npublic import MetricProjection.Solution\n\n'+''.join('#print axioms MetricProjection.'+name+'\n' for _,name,_ in items)+''.join('#print axioms MetricProjection.HyperWitness.'+name+'\n' for _,name,_ in hyper_items))
+(ROOT/'scripts/Audit.lean').write_text('module\n\npublic import MetricProjection.Witness\npublic import MetricProjection.HypermetricWitness\npublic import MetricProjection.ColumnWitness\npublic import MetricProjection.Solution\n\n'+''.join('#print axioms MetricProjection.'+name+'\n' for _,name,_ in items)+''.join('#print axioms MetricProjection.HyperWitness.'+name+'\n' for _,name,_ in hyper_items))
 print('Wrote Palomar Challenge, Solution, comparator and axiom audit.')

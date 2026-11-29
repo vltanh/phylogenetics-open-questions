@@ -12,10 +12,10 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Projection-based search for an optimal multiple sequence alignment combines costs of smaller alignment problems. The post-hoc projection linear program prevents the same pairwise contribution from being charged too often, but does not require its relaxed pair-cost vector to satisfy compatibility constraints obeyed by every alignment. We add metric inequalities when the scoring function on letters and the gap symbol is a metric. Under unit mismatch and linear gap scores, we also prove the full integer hypermetric family directly from alignment columns. The resulting bounds admit finite rational certificates and preserve consistency for search through any fixed finite family of certificates. Two five-sequence examples separate the bounds after integer rounding: triangles raise the usual projection bound from~17 to the attained optimum~18; a pentagonal hypermetric inequality raises a metric bound of~13 to~$40/3$, which rounds to the attained optimum~14. All pair and triple projection values are exact. The formal development covers arbitrary finite pattern families and contains the finite certificates for both examples. This is a refinement of an established estimator family, with no running-time or biological-accuracy claim.
+Projection-based search for an optimal multiple sequence alignment combines costs of smaller alignment problems. The post-hoc projection linear program prevents the same pairwise contribution from being charged too often, but does not require its relaxed pair-cost vector to satisfy compatibility constraints obeyed by every alignment. We add metric inequalities when the scoring function on letters and the gap symbol is a metric. Under unit mismatch and linear gap scores, we also prove the full integer hypermetric family directly from alignment columns. The resulting bounds admit finite rational certificates. The entire relaxation, including all hypermetric constraints, remains admissible and consistent when reoptimized at every suffix state, for arbitrary numbers and lengths of sequences. Two five-sequence examples separate the bounds after integer rounding: triangles raise the usual projection bound from~17 to the attained optimum~18; a pentagonal hypermetric inequality raises a metric bound of~13 to~$40/3$, which rounds to the attained optimum~14. All pair and triple projection values are exact. A formal correspondence between ordinary column alignments and lattice paths transfers both optimum statements to ordinary alignments. This is a refinement of an established estimator family, with no running-time or biological-accuracy claim.
 \end{abstract}
 
-\paragraph{Verification status.} All formal results and finite certificates compile in Lean. The Palomar comparator accepted all 15 target statements with identical model definitions; Lean's kernel and the independent nanoda and con-ron kernels accepted the proof exports. The file \texttt{VALIDATION.md} records the checks and their scope.
+\paragraph{Verification status.} All formal results and finite certificates compile in Lean. The Palomar comparator accepted all 25 target statements with identical model definitions; Lean's kernel and the independent nanoda and con-ron kernels accepted the proof exports. The file \texttt{VALIDATION.md} records the checks and their scope.
 
 \section{The question and its context}
 Kobayashi and Imai asked for more efficient estimators and bounding techniques for exact multiple sequence alignment, observing that their strongest higher-dimensional estimator requires too many subsidiary searches \cite{kobayashi}. This is question \texttt{kobayashi1998.2} in the accompanying catalogue. We address the strength of the bound obtainable from a fixed collection of already computed projection costs. The comparison therefore holds the expensive alignment subproblems fixed.
@@ -102,7 +102,7 @@ The pointwise maximum over any fixed nonempty finite collection of such potentia
 Apply Theorem~\ref{thm:certificate} to $b_r=h_r(s)-h_r(t)$ and $x=c$, then rearrange. For the maximum, take a certificate attaining the finite maximum at $s$, apply its inequality, and bound its value at $t$ by the maximum there.
 \end{proof}
 
-Thus a finite certificate pool can be reused during A* search without sacrificing consistency. The formal theorem states exactly this finite-pool result; an implementation of an LP solver and a theorem about its running time are outside the formal scope.
+Thus a finite certificate pool can be reused during A* search while preserving consistency. The fact that maxima of consistent heuristics remain consistent is standard \cite[Section~3]{lelis}; the finite maximum statement is included to expose the exact guarantee of the certificate interface. Section~\ref{sec:reoptimization} proves consistency of the full reoptimized primal relaxation. An implementation of an LP solver and a theorem about its running time are outside the formal scope.
 
 \section{An integer separation with all pair and triple costs}\label{sec:witness}
 Take the five input sequences, numbered from zero,
@@ -123,7 +123,7 @@ Optimum &4&4&6&4&6&4&6&6&5&5\\\bottomrule
 \end{tabular}
 \end{center}
 
-For both concrete examples, $\OPT$ denotes the minimum sum-of-pairs column cost over finite paths in the sequence lattice, starting at the zero vector and ending at the vector of input lengths. A legal move advances each coordinate by zero or one without passing its input length. An advancing row emits its next input symbol; every other row emits a gap. Coordinates range from zero to the maximum input length, and idle all-gap moves are allowed. This is the \texttt{GridAlignment} formulation used by the formal optimum theorems.
+For both concrete examples, $\OPT$ denotes the minimum sum-of-pairs cost over ordinary column alignments of the inputs. The finite certificates use paths in the sequence lattice, starting at the zero vector and ending at the vector of input lengths. A legal move advances each coordinate by zero or one without passing its input length. An advancing row emits its next input symbol; every other row emits a gap. Coordinates range from zero to the maximum input length, and idle all-gap moves are allowed. Theorem~\ref{thm:representation} proves that this \texttt{GridAlignment} formulation represents exactly the ordinary column alignments, with identical costs.
 
 \begin{theorem}[Strict separation]\label{thm:strict}
 For this instance and the collection of all pairs and triples,
@@ -160,7 +160,7 @@ The first example has maximum row length three, so each lattice coordinate is re
 
 For each of the twenty projections, the source supplies a table of rational remaining-cost potentials and an attaining path. Lean checks every Bellman inequality and the terminal value, proves by induction that any terminating path has cost at least the initial potential, and checks that the supplied path attains that value. Projection of a full path is proved to be a valid projected path, and its score is proved to equal the score of the restricted column list. The exact table checks use kernel reduction, not a native-decide axiom. The linear certificate above is checked independently by rational arithmetic.
 
-The general column lemmas and the concrete lattice-path theorem are stated in their respective representations. We do not claim a separately formalized equivalence between arbitrary column lists satisfying \texttt{Aligns} and the lattice representation. The paper defines the concrete sequence-alignment optimization in the lattice representation, so no such equivalence is an assumption of the stated formal result.
+The exact lattice-path optimum transfers to ordinary column alignments by the general representation theorem in Section~\ref{sec:representation}. The source declaration \texttt{column\_witness\_optimal} states the resulting universal lower bound and an attaining ordinary alignment explicitly.
 
 \section{Unit scores admit stronger compatibility constraints}\label{sec:hypermetric}
 Now take a finite alphabet and the unit score $\delta(a,b)=\mathbf 1[a\ne b]$, including the gap symbol. A single column partitions the rows by their emitted symbols. Its pair costs therefore have more structure than an arbitrary metric. The following theorem gives the exact family used by the formal development.
@@ -249,6 +249,76 @@ attain cost~14. All projected values and the attaining full path use the same Be
 
 Thus the full hypermetric relaxation is attained by an explicit rational point, while rounding its value gives the exact alignment optimum on this instance.
 
+\section{Full reoptimization at every suffix state}\label{sec:reoptimization}
+The preceding certificates are finite witnesses for individual bounds. We now state the search guarantee for the entire primal feasible set. State-dependent LP heuristics and their admissibility are established tools in heuristic search \cite{pommerening2013,pommerening2014}; consistency under suitable constraint generators is also documented in the Fast Downward implementation \cite{downward}. We use a direct feasible-vector translation argument to establish the guarantee for the alignment compatibility constraints here.
+
+Fix a number $n$ of rows and a nonnegative rational column score $\delta$. For a family of finite strings $S$, let
+\[
+ d(S)=\inf\{\SP(A):A\text{ is an ordinary column alignment of }S\},
+\]
+where rational costs are embedded in $\mathbb R$. A pattern $p$ has arity $k_p$ and a row map $f_p:\{0,\ldots,k_p-1\}\to\{0,\ldots,n-1\}$. The usual subsets use injective row maps; the formal theorem also permits repeated rows. Put $b_p(S)=d(S\circ f_p)$ and
+\[
+ Q_p(x)=\sum_{a<b}x_{f_p(a),f_p(b)},\qquad W(x)=\sum_{i<j}x_{ij}.
+\]
+Let $\mathcal K\subseteq\mathbb Q^{n\times n}$ contain zero and every column vector $\gamma(c)_{ij}=\delta(c_i,c_j)$, be closed under addition, and consist of nonnegative vectors. Define
+\[
+ \mathcal F_{\mathcal K}(S)=\{x\in\mathcal K:b_p(S)\le Q_p(x)\text{ for every }p\},
+ \qquad h_{\mathcal K}(S)=\inf_{x\in\mathcal F_{\mathcal K}(S)}W(x).
+\]
+Both infima are real infima of rational-cost sets. This definition neither selects a finite pool of dual certificates nor assumes that a minimizing vector exists. The pattern family and $\mathcal K$ are fixed throughout the search.
+
+\begin{theorem}[The full reoptimized heuristic]\label{thm:reoptimization}
+For every finite family of finite input strings, the feasible set $\mathcal F_{\mathcal K}(S)$ is nonempty and its objective values are bounded below. Moreover,
+\[
+ 0\le h_{\mathcal K}(S)\le d(S),\qquad h_{\mathcal K}(\varnothing,\ldots,\varnothing)=0.
+\]
+If a legal alignment column $c$ leaves suffixes $T$, so that $S_i=T_i$ for a gap and $S_i=c_iT_i$ otherwise, then
+\[
+ h_{\mathcal K}(S)\le W(\gamma(c))+h_{\mathcal K}(T).
+\]
+Consequently the full relaxation remains consistent when reoptimized at every legal suffix-lattice state. This holds for the metric cone under every rational metric score, and for the metric cone intersected with every integer hypermetric inequality under unit scores on a finite alphabet. The number and lengths of the sequences are unrestricted.
+\end{theorem}
+\begin{proof}
+Every finite family has an alignment: emit the symbols of its first row with gaps elsewhere, then its second row, and so on. The formal construction is \texttt{serialAlignment}. The sum of the column vectors of any alignment lies in $\mathcal K$, by closure under addition. Restricting that alignment to any pattern proves $b_p(S)\le Q_p(x(A))$. Thus every actual alignment supplies a feasible pair vector, proving nonemptiness and the upper bound by $d(S)$. Nonnegative pair entries bound all objective values below by zero. The empty alignment proves the goal value is zero.
+
+Prepending the projected column to every alignment of $T\circ f_p$ gives
+\[
+ b_p(S)\le Q_p(\gamma(c))+b_p(T).
+\]
+This inequality follows by taking infima and does not require an attaining projected alignment. If $x\in\mathcal F_{\mathcal K}(T)$, then $\gamma(c)+x\in\mathcal K$, and
+\[
+ b_p(S)\le Q_p(\gamma(c))+Q_p(x)=Q_p(\gamma(c)+x).
+\]
+Hence $\gamma(c)+x\in\mathcal F_{\mathcal K}(S)$ and
+$h_{\mathcal K}(S)\le W(\gamma(c))+W(x)$. Taking the infimum over the nonempty successor feasible set proves consistency. The proof of this last step in Lean uses the defining lower-bound property of the infimum, without invoking LP duality.
+
+Metric vectors are closed under addition, and Lemma~\ref{lem:metric} applies to each column. Under unit scores, Theorem~\ref{thm:hypermetric} supplies every additional hypermetric inequality; each is homogeneous and linear, so their simultaneous intersection is also closed under addition. Finally, the suffix-step identity proved with Theorem~\ref{thm:representation} identifies prepending a column with each legal lattice transition.
+\end{proof}
+
+The result proves a heuristic property even for the infinite hypermetric family. It does not supply a separation oracle for that family, an exact LP implementation, or a polynomial-time method to compute its value. For a finite selection of metric or hypermetric constraints, the same proof applies to that fixed selection.
+
+\section{Ordinary alignments and lattice paths}\label{sec:representation}
+The path certificates above use a bound $L$ on input row lengths, but impose no bound on the number of columns. Let $s_i$ record the consumed prefix length and write $S^{(s)}_i=\operatorname{drop}_{s_i}(S_i)$ for the remaining suffix. For a legal move $m$, the emitted column $c$ and the successor state $s'$ satisfy
+\[
+ S^{(s)}=\operatorname{prependRows}(c,S^{(s')}).
+\]
+An advancing row has $s_i<|S_i|\le L$, so its increment is exact; the bounded-coordinate encoding cannot truncate a legal advance.
+
+\begin{theorem}[Exact representation correspondence]\label{thm:representation}
+For every $n$, every family $S$ of finite strings with $|S_i|\le L$, and every finite column list $A$,
+\[
+ A\text{ aligns }S
+ \quad\Longleftrightarrow\quad
+ \exists\text{ legal finite lattice path from zero to the input lengths emitting exactly }A.
+\]
+The path cost equals $\SP(A)$. All-gap columns and their idle moves are included on both sides. In particular, the optimal values $18$ and $14$ in Theorems~\ref{thm:strict} and~\ref{thm:hyper-strict} hold over all ordinary column alignments of the stated inputs.
+\end{theorem}
+\begin{proof}
+For the forward direction, induct on $A$. At its first column, advance precisely the rows that contain a letter. Equality of the ungapped rows with the remaining suffixes proves that every such row has an available next symbol, and that the emitted symbol agrees with the column. The tail aligns the successor suffixes, so the induction hypothesis supplies the remaining path. The empty list forces every suffix to be empty, which is exactly the terminal condition.
+
+Conversely, induct on a legal path. A terminal empty path emits empty suffixes. At a nonempty path, prepend its emitted column to the alignment supplied inductively for the successor state, using the suffix-step identity. Starting from zero gives the original strings. The cost equality follows by summing the identical emitted columns, as in \texttt{pathCost\_eq\_spCost}. Applying the correspondence to the already certified lower bounds and attaining paths proves the two ordinary-alignment optimum statements.
+\end{proof}
+
 \section{Formal scope, limitations and next steps}
 The Lean development is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}. The theorem correspondence is:
 \begin{center}
@@ -266,17 +336,33 @@ Theorem~\ref{thm:hyper-strict} & \texttt{HyperWitness.strict\_hypermetric\_witne
 & \texttt{HyperWitness.full\_hypermetric\_relaxation}\\\bottomrule
 \end{tabular}
 \end{center}
+\begin{center}
+\begin{tabular}{@{}ll@{}}\toprule
+Additional paper result & Lean declaration\\\midrule
+Theorem~\ref{thm:reoptimization}: admissibility, goal & \texttt{reoptimized\_admissible}, \texttt{reoptimized\_empty}\\
+Theorem~\ref{thm:reoptimization}: full consistency & \texttt{reoptimized\_consistent}\\
+Metric and hypermetric instances & \texttt{metric\_grid\_consistent},\\
+& \texttt{hypermetric\_grid\_consistent}\\
+Theorem~\ref{thm:representation}: correspondence & \texttt{aligns\_iff\_grid}\\
+Ordinary-alignment optimum 18 & \texttt{column\_witness\_optimal}\\
+Ordinary-alignment optimum 14 & \texttt{column\_hypermetric\_witness\_optimal}\\\bottomrule
+\end{tabular}
+\end{center}
 
 The contribution is a certified strengthening within the original authors' estimator program. That program is not closed: the best pattern selection policy, the wall-clock benefit of compatibility constraints, the choice of hypermetric cuts, and the treatment of nonmetric and affine-gap scoring remain to be established. The two separations concern bound quality on exact finite inputs and are not benchmark results. The companion code can reproduce the dynamic programs and certificates; large-instance performance is intentionally left for measurement.
 
 \paragraph{Disclosure.} The-Anh Vu-Le directed the research request. OpenAI Codex developed the mathematical argument, code and manuscript. No human line-by-line mathematical review is asserted. Kernel checking verifies the formal statements, while their modeling scope is documented above.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \bibitem{carrillo} H. Carrillo and D. Lipman. The Multiple Sequence Alignment Problem in Biology. \emph{SIAM Journal on Applied Mathematics} 48(5), 1073--1082, 1988. \url{https://doi.org/10.1137/0148063}.
 \bibitem{kobayashi} H. Kobayashi and H. Imai. Improvement of the A* Algorithm for Multiple Sequence Alignment. \emph{Genome Informatics} 9, 120--130, 1998. \url{https://doi.org/10.11234/gi1990.9.120}.
 \bibitem{ikeda} T. Ikeda and H. Imai. Enhanced A* algorithms for multiple alignments: optimal alignments for several sequences and k-opt approximate alignments for large cases. \emph{Theoretical Computer Science} 210, 341--374, 1999. \url{https://doi.org/10.1016/S0304-3975(98)00093-0}.
 \bibitem{colbourn} C. J. Colbourn and S. Kumar. Lower bounds on multiple sequence alignment using exact 3-way alignment. \emph{BMC Bioinformatics} 8, 140, 2007. \url{https://doi.org/10.1186/1471-2105-8-140}.
 \bibitem{skjelnes} M. Skjelnes, D. Gnad and J. Seipp. Cost Partitioning for Multiple Sequence Alignment. \emph{ECAI 2024}, 4224--4231, 2024. \url{https://doi.org/10.3233/FAIA240995}.
 \bibitem{deza} M. Deza and M. Laurent. The Fibonacci and Parachute Inequalities for $\ell_1$-Metrics. \emph{The Fibonacci Quarterly} 30(1), 54--61, 1992. \url{https://www.fq.math.ca/Scanned/30-1/deza.pdf}.
+\bibitem{pommerening2013} F. Pommerening, G. R\"oger and M. Helmert. Getting the Most Out of Pattern Databases for Classical Planning. \emph{IJCAI 2013}, 2357--2363. \url{https://ijcai.org/proceedings/2013/0347.pdf}.
+\bibitem{pommerening2014} F. Pommerening, G. R\"oger, M. Helmert and B. Bonet. LP-based Heuristics for Cost-optimal Planning. \emph{ICAPS 2014}, 226--234. \href{https://ai.dmi.unibas.ch/papers/pommerening-et-al-icaps2014.pdf}{Author-hosted paper}.
+\bibitem{lelis} L. H. S. Lelis, S. Franco, M. Abisrror, M. Barley, S. Zilles and R. C. Holte. Heuristic Subset Selection in Classical Planning. \emph{IJCAI 2016}, 3185--3190. Section~3. \url{https://ijcai.org/proceedings/2016/0451.pdf}.
+\bibitem{downward} Fast Downward developers. \emph{Evaluator documentation}, release 23.06, operator-counting heuristic. \href{https://www.fast-downward.org/23.06/documentation/search/Evaluator/}{Official documentation}. Accessed November 29, 2026.
 \end{thebibliography}
 \end{document}

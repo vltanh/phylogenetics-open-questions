@@ -2,6 +2,7 @@ module
 
 public import MetricProjection.Witness
 public import MetricProjection.HypermetricWitness
+public import MetricProjection.ColumnWitness
 
 @[expose] public section
 
@@ -75,6 +76,74 @@ theorem unit_pairCost_hypermetric {I α : Type} [Fintype I] [Fintype α]
     [DecidableEq α] (b : I → ℤ) (hb : ∑ i, b i = 1) (A : Alignment I α) :
     (∑ i, ∑ j, (b i : ℚ) * (b j : ℚ) * pairCost unitScore A i j) ≤ 0 := by
   exact MetricProjection.unit_pairCost_hypermetric b hb A
+
+theorem reoptimized_admissible {n : ℕ} {α P : Type}
+    {δ : Option α → Option α → ℚ} (hδ : ∀ a b, 0 ≤ δ a b)
+    {C : (Fin n → Fin n → ℚ) → Prop} (hC : ColumnClosed δ C)
+    (k : P → ℕ) (f : ∀ p, Fin (k p) → Fin n) (S : Fin n → List α) :
+    0 ≤ reoptimizedBound δ C k f S ∧
+      reoptimizedBound δ C k f S ≤ alignmentInfimum δ S := by
+  exact MetricProjection.reoptimized_admissible hδ hC k f S
+
+theorem reoptimized_empty {n : ℕ} {α P : Type}
+    {δ : Option α → Option α → ℚ} (hδ : ∀ a b, 0 ≤ δ a b)
+    {C : (Fin n → Fin n → ℚ) → Prop} (hC : ColumnClosed δ C)
+    (k : P → ℕ) (f : ∀ p, Fin (k p) → Fin n) :
+    reoptimizedBound δ C k f (fun _ => []) = 0 := by
+  exact MetricProjection.reoptimized_empty hδ hC k f
+
+theorem reoptimized_consistent {n : ℕ} {α P : Type}
+    {δ : Option α → Option α → ℚ} (hδ : ∀ a b, 0 ≤ δ a b)
+    {C : (Fin n → Fin n → ℚ) → Prop} (hC : ColumnClosed δ C)
+    (k : P → ℕ) (f : ∀ p, Fin (k p) → Fin n)
+    (c : Fin n → Option α) (S : Fin n → List α) :
+    reoptimizedBound δ C k f (prependRows c S) ≤
+      (pairTotal (columnVector δ c) : ℝ) + reoptimizedBound δ C k f S := by
+  exact MetricProjection.reoptimized_consistent hδ hC k f c S
+
+theorem metric_columnClosed {n : ℕ} {α : Type}
+    {δ : Option α → Option α → ℚ} (hδ : MetricScore δ) :
+    ColumnClosed (n := n) δ PairMetric := by
+  exact MetricProjection.metric_columnClosed hδ
+
+theorem hypermetric_columnClosed {n : ℕ} {α : Type} [Fintype α] [DecidableEq α] :
+    ColumnClosed (n := n) (@unitScore α _) HypermetricPairs := by
+  exact MetricProjection.hypermetric_columnClosed
+
+theorem aligns_iff_grid {n L : ℕ} {α : Type} (S : Fin n → List α)
+    (hL : ∀ i, (S i).length ≤ L) (A : Alignment (Fin n) α) :
+    Aligns S A ↔ ∃ ms, GridAlignment S (zeroState n L) ms ∧
+      columns S (zeroState n L) ms = A := by
+  exact MetricProjection.aligns_iff_grid S hL A
+
+theorem metric_grid_consistent {n L : ℕ} {α P : Type}
+    {δ : Option α → Option α → ℚ} (hδ : MetricScore δ)
+    (k : P → ℕ) (f : ∀ p, Fin (k p) → Fin n) (S : Fin n → List α)
+    (hL : ∀ i, (S i).length ≤ L) (s : GridState n L) (m : Move n)
+    (hm : Legal S s m) :
+    reoptimizedBound δ PairMetric k f (suffixRows S s) ≤
+      (columnCost δ S s m : ℝ) +
+        reoptimizedBound δ PairMetric k f (suffixRows S (advance s m)) := by
+  exact MetricProjection.metric_grid_consistent hδ k f S hL s m hm
+
+theorem hypermetric_grid_consistent {n L : ℕ} {α P : Type}
+    [Fintype α] [DecidableEq α] (k : P → ℕ) (f : ∀ p, Fin (k p) → Fin n)
+    (S : Fin n → List α) (hL : ∀ i, (S i).length ≤ L)
+    (s : GridState n L) (m : Move n) (hm : Legal S s m) :
+    reoptimizedBound unitScore HypermetricPairs k f (suffixRows S s) ≤
+      (columnCost unitScore S s m : ℝ) +
+        reoptimizedBound unitScore HypermetricPairs k f (suffixRows S (advance s m)) := by
+  exact MetricProjection.hypermetric_grid_consistent k f S hL s m hm
+
+theorem column_witness_optimal :
+    (∀ A, Aligns witnessSequences A → 18 ≤ spCost unitScore A) ∧
+    ∃ A, Aligns witnessSequences A ∧ spCost unitScore A = 18 := by
+  exact MetricProjection.column_witness_optimal
+
+theorem column_hypermetric_witness_optimal :
+    (∀ A, Aligns HyperWitness.witnessSequences A → 14 ≤ spCost unitScore A) ∧
+    ∃ A, Aligns HyperWitness.witnessSequences A ∧ spCost unitScore A = 14 := by
+  exact MetricProjection.column_hypermetric_witness_optimal
 
 end MetricProjectionChallenge
 
