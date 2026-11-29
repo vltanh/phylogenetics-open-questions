@@ -7,9 +7,11 @@ resolves to this repository; the active catalogue is [questions.tsv](questions.t
 
 | Priority | Question | Reason for choosing it | Outcome |
 | --- | --- | --- | --- |
-| 1 | **dcm2.2 (1999)**, also **wu2008.2 (2009)** | Old, central algorithmic question; a bounded-degree classification would rule in or rule out a broad refinement strategy. | Exact all-budget reduction verified. Degree-four refinement is NP-complete by standard MAX-2-SAT hardness, even with balanced binary characters within Hamming distance four of a common background. |
+| 1 | **dcm2.2 (1999)**, also **wu2008.2 (2009)** | Old, central algorithmic question; a bounded-degree classification would rule in or rule out a broad refinement strategy. | Exact all-budget reduction verified. Degree-four refinement is NP-complete by standard MAX-2-SAT hardness, even with balanced binary characters within Hamming distance four of a common background. A verified exact optimizer establishes the sharp radius-three/radius-four boundary on the same tree family. |
 | 2 | **ng2000.2 (2000)** | Old question with a precise frequency restriction and a tractable exact tree construction. | Verified partial answer: polynomial padding preserves hardness for any fixed positive-power frequency bound on one reference. The logarithmic-to-positive-power gap remains open. |
 | 3 | **chindelevitch2006.1 (2006)** | Long-standing binary-tree unit-cost hardness question with practical ancestral-reconstruction relevance. | Parked after identifying the obstruction to the natural star-to-binary reduction. No hardness result claimed. |
+| Continuation 1 | **ng2000.3 (2000)** | Old exact-probability question; a Boolean marginal construction can settle every fixed confidence below one. | Verified reduction from three-coloring with actual rooted-tree distributions; full rational-confidence dichotomy, jointly compatible small queries, three probabilities and witnesses supported on at most four trees. |
+| Continuation 2 | **gei2017.1 (2018)** | A direct finite tree argument can settle the unweighted addition case and transfer approximation hardness. | Verified tournament-input arc-addition reduction and approximation-transfer bounds. Deletion and unrestricted editing remain open here. |
 | Pivot | **docker2026.3 (2026)** | A recent question whose exact reversal condition admits a short structural reduction and a stronger all-budget characterization. | Verified exact-q reduction on subdivisions of cubic graphs, with a stronger scaling theorem for every at-most reversal budget. |
 
 Three agents investigated different problems concurrently. The indel thread
@@ -37,10 +39,23 @@ formula gives a common Hamming ball of radius four for MAX-2-SAT. Baseline
 attainment instead uses 3-SAT and radius six. No multiplicative approximation
 ratio is inferred from the additive offset.
 
-Validation: complete Lake build, all 736 declarations audited for standard
-axioms, six independent Challenge/Solution statements compiled, exact copied
-definitions checked, metadata schema checked, and 91 independent exhaustive
-ancestral-state cases passed. The six-page PDF was rendered and inspected.
+The continuation proves a complementary exact algorithm for arbitrary binary
+characters on this same tree family. If each character is within Hamming
+distance three of the common mixed-cherry background, its score depends on at
+most one local choice. The total objective separates into independent
+three-choice cost buckets, yielding an O(n(m+1)) optimizer. Radius four is
+already NP-complete. The stronger sufficient condition is at most one variable
+with two homogeneous pendant cherries per character; endpoint states and all
+other character patterns are arbitrary. This boundary is specific to the
+constructed tree family and its stated background.
+
+The package includes a runnable JSON solver with optimal ancestral witnesses.
+Validation: complete Lake build, all 888 declarations audited for standard
+axioms, nine independent Challenge/Solution statements compiled, exact copied
+definitions and metadata schema checked. Independent checks cover the original
+91 cases, 22,102 arbitrary character/refinement pairs with 400 profile optima,
+and a separate solver comparison on 1,498 characters, 21,526 scores and 120
+profiles. The expanded eight-page PDF was rendered and inspected.
 
 Sources include the [DCM2 paper](https://cdn.aaai.org/ISMB/1999/ISMB99-015.pdf),
 [Wu–Moulton–Steel](https://pubmed.ncbi.nlm.nih.gov/19179705/), and
@@ -103,6 +118,100 @@ audit, copied definitions and metadata checked, and 1,892 independent
 reversal-budget comparisons plus 108 bipolar orientations checked. The
 manuscript PDF was rendered and inspected.
 
+## Further completed reductions
+
+### Exact high-confidence expected subtrees
+
+Directory: [ng2000.3-expected-subtrees](ng2000.3-expected-subtrees/).
+
+For every fixed rational confidence `0 < c < 1`, exact subtree-probability
+lifting is NP-complete. At `c = 1`, the known rooted-tree compatibility
+algorithm applies. The construction uses only three- or six-leaf queries,
+three probability values, jointly compatible input subtrees and active taxa
+throughout. Every positive instance admits an explicit distribution on at most
+four complete binary trees sharing one fixed backbone. For an arbitrary real
+confidence below one, the construction also gives hardness on promised
+rational-probability inputs by choosing a fixed rational alpha above it.
+
+The reduction starts from graph three-coloring. A gate of mass alpha forces
+all variable events on its support. Outside the gate, equal singleton masses
+and zero pair intersections force one color at each vertex and different
+colors across every edge. Three cyclic permutations of a proper coloring,
+plus the all-true gate outcome, give the reverse witness. Disjoint three-leaf
+tree gadgets realize variable events, while six-leaf queries realize their
+conjunctions. Probability-one separation queries make this equivalence hold
+for every candidate tree, not only for the constructed witnesses.
+
+Lean verifies the actual finite input record list, arbitrary finite tree
+laws, the literal delete-leaves-and-suppress-unary-vertices display semantics,
+distinct complete taxa, the four-tree law, confidence and query-size promises,
+and a quadratic record bound. Standard source three-coloring hardness,
+rational-certificate bit bounds, and the known c=1 algorithm are explicitly
+external. The primary question is [Ng–Steel–Wormald, pp. 233–234](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/two-root.pdf).
+
+Independent checks use literal pruning rather than the formal triple
+predicates: all 10,395 seven-leaf binary trees, 18 exact-rational four-tree
+laws and 15,138 marginal equations passed, including simultaneous
+compatibility and activity of every taxon.
+
+Validation: all ten proof modules and twelve independent Challenge/Solution
+statements compiled with automatic implicit parameters disabled. All 486
+library/Solution declarations passed the standard-axiom audit; 58 copied
+definitions and the statement headers match exactly. Metadata and comparator
+configuration checks passed. The six-page PDF was independently reviewed
+against Lean and every rendered page was inspected.
+
+### Directed Fitch arc addition on tournament inputs
+
+Directory: [gei2017.1-directed-fitch-completion](gei2017.1-directed-fitch-completion/).
+
+Unweighted directed Fitch arc addition is NP-complete already when the input
+is a tournament. This resolves the addition part of the original modification
+question; deletion and unrestricted editing remain unclaimed.
+
+For a tournament with n vertices and feedback vertex number p, append a
+transitive tournament of M anchors, with all original-to-anchor arcs. Every
+Fitch completion yields an acyclic source subset from the originals missing
+an outgoing arc from a selected anchor. The last marked ancestors of these
+vertices lie on the anchor's root path, and their depths give the required
+rank. Conversely, a source acyclic subset gives an explicit marked caterpillar
+completion. The finite bounds are
+
+    M*p <= optimum added arcs <= M*p + n^2.
+
+Taking `M = n^2 + 1` gives the exact decision reduction. Increasing M also
+transfers approximation ratios with arbitrarily small fixed loss, so standard
+tournament-feedback-vertex-set hardness gives APX-hardness and the
+Unique-Games barrier below two. This is not asserted to be an L-reduction.
+The integer-scaled approximation inequality is proved in Lean.
+
+The formal model uses finite prefix-free leaf paths and marked edge prefixes,
+so the reverse proof quantifies actual edge-labelled trees. It includes exact
+cost blocks and complete nonduplicating vertex enumeration. Validation:
+25 Lake jobs, 191 audited declarations, eight independent Palomar claims,
+copied definitions and metadata schema checks passed. The independent audit
+enumerates 27,893 literal marked trees, 3,266 resulting graphs, 7,035 anchor
+checks and 90 amplified instances including every eligible small completion.
+The normal comparator stopped at the host's NETLINK_ROUTE permission error.
+
+The [2023 weighted completion result](https://arxiv.org/abs/2306.06878) is a
+different optimization problem. The source NP/APX/Unique-Games hardness is
+recorded in [Mnich–Vassilevska Williams–Végh](https://theory.stanford.edu/~virgi/fvsapprox.pdf).
+
+## Parked: metric alignment hardness
+
+The continuation also screened **wang1994.1**, **bonizzoni2001.4** and
+**just2001.2** before pivoting to directed Fitch completion. The precise
+zero-cost wildcard entries used in the old star-tree reduction violate the
+triangle inequality. Replacing them by fixed positive costs introduces a
+quadratic background while the bounded-degree MAXCUT source objective is
+linear, so that direct repair does not preserve the required approximation
+gap. The replicated templates and threshold-dependent test string in the
+fixed-metric alignment proof also did not yield an immediate approximation
+reduction. These are obstructions to the attempted routes, not impossibility
+theorems. Detailed sources and remaining tasks are in the Fitch package's
+research checkpoint. No catalogue resolution is claimed for those questions.
+
 ## Parked: binary unit-cost indel parsimony
 
 The [2006 paper](https://doi.org/10.1142/S0219720006002168) establishes
@@ -131,9 +240,9 @@ Classical source NP-completeness and the conventional encoding/certificate
 runtime arguments are explicitly external to Lean. No source hardness is
 smuggled into a new axiom.
 
-The normal Palomar comparator was blocked before comparison for the parsimony
-and quartet projects by `bwrap: loopback: Failed to create NETLINK_ROUTE socket:
-Operation not permitted`. The orientation project's clean-copy attempt stopped
+The normal Palomar comparator was blocked before comparison for the parsimony,
+quartet, expected-subtrees and Fitch projects by `bwrap: loopback: Failed to
+create NETLINK_ROUTE socket: Operation not permitted`. The orientation project's clean-copy attempt stopped
 earlier, while fetching the pinned Mathlib dependency, because `github.com`
 could not be resolved in that execution context. No sandbox relaxation was
 used. The manuscripts and package READMEs record that comparator/NanoDa
