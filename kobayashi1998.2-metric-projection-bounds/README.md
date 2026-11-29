@@ -2,7 +2,7 @@
 
 **Question:** `kobayashi1998.2` (Kobayashi and Imai, 1998): develop stronger and more efficient estimators for exact multiple sequence alignment.
 
-The sum-of-pairs costs induced by one common alignment obey triangle inequalities whenever the score on letters **and gaps** is a metric. Adding these constraints strengthens the usual projection/cost-partitioning LP without computing larger alignment subproblems.
+The sum-of-pairs costs induced by one common alignment obey triangle inequalities whenever the score on letters **and gaps** is a metric. Adding these constraints strengthens the projection LP with post-hoc pattern weights without computing larger alignment subproblems.
 
 The concrete result uses five strings, **AB, ABA, B, BAB, BAA**, with unit mismatch and unit linear gap cost. All exact pair and triple optima give a projection-only bound of **17**. One additional triangle inequality raises the bound to **18**, the true optimum. This improvement survives integer rounding.
 

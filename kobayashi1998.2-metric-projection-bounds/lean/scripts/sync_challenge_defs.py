@@ -11,4 +11,4 @@ if '--check' in sys.argv:
     if changed:
         for p,b in before.items():p.write_bytes(b)
         raise SystemExit('Out of sync: '+', '.join(changed))
-    print('Definitions and signatures match the library sources exactly.')
+    print('Copied definitions and signatures are synchronized with the library sources.')

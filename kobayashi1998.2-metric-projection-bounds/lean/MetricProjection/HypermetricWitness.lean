@@ -179,15 +179,15 @@ theorem witness_attaining :
   · decide +kernel
 
 def pairVector (v : Fin 10 → ℚ) (i j : Fin 5) : ℚ :=
-  ∑ p : Fin 10, if (pairPatterns p 0 = i ∧ pairPatterns p 1 = j) ∨
-      (pairPatterns p 0 = j ∧ pairPatterns p 1 = i) then v p else 0
+  ∑ p : Fin 10, if (pairPatterns p (canonicalIndex 0) = i ∧ pairPatterns p (canonicalIndex 1) = j) ∨
+      (pairPatterns p (canonicalIndex 0) = j ∧ pairPatterns p (canonicalIndex 1) = i) then v p else 0
 
 def ProjectionFeasible (v : Fin 10 → ℚ) : Prop :=
   (∀ p, pairValues p ≤ v p) ∧
   (∀ p, tripleValues p ≤
-    pairVector v (triplePatterns p 0) (triplePatterns p 1) +
-    pairVector v (triplePatterns p 0) (triplePatterns p 2) +
-    pairVector v (triplePatterns p 1) (triplePatterns p 2))
+    pairVector v (triplePatterns p (canonicalIndex 0)) (triplePatterns p (canonicalIndex 1)) +
+    pairVector v (triplePatterns p (canonicalIndex 0)) (triplePatterns p (canonicalIndex 2)) +
+    pairVector v (triplePatterns p (canonicalIndex 1)) (triplePatterns p (canonicalIndex 2)))
 
 def metricVector : Fin 10 → ℚ := ![1, 2, 1, 1, 1, 1, 2, 1, 1, 2]
 

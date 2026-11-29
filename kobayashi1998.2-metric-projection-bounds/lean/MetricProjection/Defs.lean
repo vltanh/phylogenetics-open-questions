@@ -11,6 +11,11 @@ namespace MetricProjection
 
 open scoped BigOperators
 
+/-- A canonical finite index with an explicit bound proof. This avoids fresh
+module-local `NeZero` proofs when independently copying finite model definitions. -/
+abbrev canonicalIndex {n : ℕ} (k : ℕ) : Fin (n + 1) :=
+  ⟨k % (n + 1), Nat.mod_lt k (Nat.succ_pos n)⟩
+
 /-- An alignment is a finite list of columns; `none` is a gap. All-gap columns
 are allowed and cost zero under the scoring assumptions below. -/
 abbrev Alignment (I α : Type) := List (I → Option α)

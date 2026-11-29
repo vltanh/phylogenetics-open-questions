@@ -21,6 +21,11 @@ namespace MetricProjection
 
 open scoped BigOperators
 
+/-- A canonical finite index with an explicit bound proof. This avoids fresh
+module-local `NeZero` proofs when independently copying finite model definitions. -/
+abbrev canonicalIndex {n : ℕ} (k : ℕ) : Fin (n + 1) :=
+  ⟨k % (n + 1), Nat.mod_lt k (Nat.succ_pos n)⟩
+
 /-- An alignment is a finite list of columns; `none` is a gap. All-gap columns
 are allowed and cost zero under the scoring assumptions below. -/
 abbrev Alignment (I α : Type) := List (I → Option α)
@@ -134,13 +139,13 @@ def witnessSequences : Fin 5 → List Bool :=
   ![[false, true], [false, true, false], [true], [true, false, true], [true, false, false]]
 
 def pairPatterns : Fin 10 → Fin 2 → Fin 5 :=
-  ![![0, 1], ![0, 2], ![0, 3], ![0, 4], ![1, 2], ![1, 3], ![1, 4], ![2, 3], ![2, 4], ![3, 4]]
+  ![![(canonicalIndex 0), (canonicalIndex 1)], ![(canonicalIndex 0), (canonicalIndex 2)], ![(canonicalIndex 0), (canonicalIndex 3)], ![(canonicalIndex 0), (canonicalIndex 4)], ![(canonicalIndex 1), (canonicalIndex 2)], ![(canonicalIndex 1), (canonicalIndex 3)], ![(canonicalIndex 1), (canonicalIndex 4)], ![(canonicalIndex 2), (canonicalIndex 3)], ![(canonicalIndex 2), (canonicalIndex 4)], ![(canonicalIndex 3), (canonicalIndex 4)]]
 
 def pairValues : Fin 10 → ℚ :=
   ![1, 1, 1, 2, 2, 2, 2, 2, 2, 1]
 
 def triplePatterns : Fin 10 → Fin 3 → Fin 5 :=
-  ![![0, 1, 2], ![0, 1, 3], ![0, 1, 4], ![0, 2, 3], ![0, 2, 4], ![0, 3, 4], ![1, 2, 3], ![1, 2, 4], ![1, 3, 4], ![2, 3, 4]]
+  ![![(canonicalIndex 0), (canonicalIndex 1), (canonicalIndex 2)], ![(canonicalIndex 0), (canonicalIndex 1), (canonicalIndex 3)], ![(canonicalIndex 0), (canonicalIndex 1), (canonicalIndex 4)], ![(canonicalIndex 0), (canonicalIndex 2), (canonicalIndex 3)], ![(canonicalIndex 0), (canonicalIndex 2), (canonicalIndex 4)], ![(canonicalIndex 0), (canonicalIndex 3), (canonicalIndex 4)], ![(canonicalIndex 1), (canonicalIndex 2), (canonicalIndex 3)], ![(canonicalIndex 1), (canonicalIndex 2), (canonicalIndex 4)], ![(canonicalIndex 1), (canonicalIndex 3), (canonicalIndex 4)], ![(canonicalIndex 2), (canonicalIndex 3), (canonicalIndex 4)]]
 
 def tripleValues : Fin 10 → ℚ :=
   ![4, 4, 6, 4, 6, 4, 6, 6, 5, 5]
@@ -152,15 +157,15 @@ def witnessPath : List (Move 5) :=
    ![false, true, false, false, false]]
 
 def pairVector (v : Fin 10 → ℚ) (i j : Fin 5) : ℚ :=
-  ∑ p : Fin 10, if (pairPatterns p 0 = i ∧ pairPatterns p 1 = j) ∨
-      (pairPatterns p 0 = j ∧ pairPatterns p 1 = i) then v p else 0
+  ∑ p : Fin 10, if (pairPatterns p (canonicalIndex 0) = i ∧ pairPatterns p (canonicalIndex 1) = j) ∨
+      (pairPatterns p (canonicalIndex 0) = j ∧ pairPatterns p (canonicalIndex 1) = i) then v p else 0
 
 def ProjectionFeasible (v : Fin 10 → ℚ) : Prop :=
   (∀ p, pairValues p ≤ v p) ∧
   (∀ p, tripleValues p ≤
-    pairVector v (triplePatterns p 0) (triplePatterns p 1) +
-    pairVector v (triplePatterns p 0) (triplePatterns p 2) +
-    pairVector v (triplePatterns p 1) (triplePatterns p 2))
+    pairVector v (triplePatterns p (canonicalIndex 0)) (triplePatterns p (canonicalIndex 1)) +
+    pairVector v (triplePatterns p (canonicalIndex 0)) (triplePatterns p (canonicalIndex 2)) +
+    pairVector v (triplePatterns p (canonicalIndex 1)) (triplePatterns p (canonicalIndex 2)))
 
 def plainVector : Fin 10 → ℚ := ![1, 1, 1, 3, 2, 2, 2, 2, 2, 1]
 
@@ -179,13 +184,13 @@ def witnessSequences : Fin 5 → List Bool :=
   ![[false, true], [true, true], [true, false], [true], [false]]
 
 def pairPatterns : Fin 10 → Fin 2 → Fin 5 :=
-  ![![0, 1], ![0, 2], ![0, 3], ![0, 4], ![1, 2], ![1, 3], ![1, 4], ![2, 3], ![2, 4], ![3, 4]]
+  ![![(canonicalIndex 0), (canonicalIndex 1)], ![(canonicalIndex 0), (canonicalIndex 2)], ![(canonicalIndex 0), (canonicalIndex 3)], ![(canonicalIndex 0), (canonicalIndex 4)], ![(canonicalIndex 1), (canonicalIndex 2)], ![(canonicalIndex 1), (canonicalIndex 3)], ![(canonicalIndex 1), (canonicalIndex 4)], ![(canonicalIndex 2), (canonicalIndex 3)], ![(canonicalIndex 2), (canonicalIndex 4)], ![(canonicalIndex 3), (canonicalIndex 4)]]
 
 def pairValues : Fin 10 → ℚ :=
   ![1, 2, 1, 1, 1, 1, 2, 1, 1, 1]
 
 def triplePatterns : Fin 10 → Fin 3 → Fin 5 :=
-  ![![0, 1, 2], ![0, 1, 3], ![0, 1, 4], ![0, 2, 3], ![0, 2, 4], ![0, 3, 4], ![1, 2, 3], ![1, 2, 4], ![1, 3, 4], ![2, 3, 4]]
+  ![![(canonicalIndex 0), (canonicalIndex 1), (canonicalIndex 2)], ![(canonicalIndex 0), (canonicalIndex 1), (canonicalIndex 3)], ![(canonicalIndex 0), (canonicalIndex 1), (canonicalIndex 4)], ![(canonicalIndex 0), (canonicalIndex 2), (canonicalIndex 3)], ![(canonicalIndex 0), (canonicalIndex 2), (canonicalIndex 4)], ![(canonicalIndex 0), (canonicalIndex 3), (canonicalIndex 4)], ![(canonicalIndex 1), (canonicalIndex 2), (canonicalIndex 3)], ![(canonicalIndex 1), (canonicalIndex 2), (canonicalIndex 4)], ![(canonicalIndex 1), (canonicalIndex 3), (canonicalIndex 4)], ![(canonicalIndex 2), (canonicalIndex 3), (canonicalIndex 4)]]
 
 def tripleValues : Fin 10 → ℚ :=
   ![4, 3, 4, 4, 4, 4, 3, 4, 4, 4]
@@ -194,15 +199,15 @@ def witnessPath : List (Move 5) :=
   [![true, true, true, true, true], ![true, true, true, false, false]]
 
 def pairVector (v : Fin 10 → ℚ) (i j : Fin 5) : ℚ :=
-  ∑ p : Fin 10, if (MetricProjection.HyperWitness.pairPatterns p 0 = i ∧ MetricProjection.HyperWitness.pairPatterns p 1 = j) ∨
-      (MetricProjection.HyperWitness.pairPatterns p 0 = j ∧ MetricProjection.HyperWitness.pairPatterns p 1 = i) then v p else 0
+  ∑ p : Fin 10, if (MetricProjection.HyperWitness.pairPatterns p (canonicalIndex 0) = i ∧ MetricProjection.HyperWitness.pairPatterns p (canonicalIndex 1) = j) ∨
+      (MetricProjection.HyperWitness.pairPatterns p (canonicalIndex 0) = j ∧ MetricProjection.HyperWitness.pairPatterns p (canonicalIndex 1) = i) then v p else 0
 
 def ProjectionFeasible (v : Fin 10 → ℚ) : Prop :=
   (∀ p, MetricProjection.HyperWitness.pairValues p ≤ v p) ∧
   (∀ p, MetricProjection.HyperWitness.tripleValues p ≤
-    MetricProjection.HyperWitness.pairVector v (MetricProjection.HyperWitness.triplePatterns p 0) (MetricProjection.HyperWitness.triplePatterns p 1) +
-    MetricProjection.HyperWitness.pairVector v (MetricProjection.HyperWitness.triplePatterns p 0) (MetricProjection.HyperWitness.triplePatterns p 2) +
-    MetricProjection.HyperWitness.pairVector v (MetricProjection.HyperWitness.triplePatterns p 1) (MetricProjection.HyperWitness.triplePatterns p 2))
+    MetricProjection.HyperWitness.pairVector v (MetricProjection.HyperWitness.triplePatterns p (canonicalIndex 0)) (MetricProjection.HyperWitness.triplePatterns p (canonicalIndex 1)) +
+    MetricProjection.HyperWitness.pairVector v (MetricProjection.HyperWitness.triplePatterns p (canonicalIndex 0)) (MetricProjection.HyperWitness.triplePatterns p (canonicalIndex 2)) +
+    MetricProjection.HyperWitness.pairVector v (MetricProjection.HyperWitness.triplePatterns p (canonicalIndex 1)) (MetricProjection.HyperWitness.triplePatterns p (canonicalIndex 2)))
 
 def metricVector : Fin 10 → ℚ := ![1, 2, 1, 1, 1, 1, 2, 1, 1, 2]
 

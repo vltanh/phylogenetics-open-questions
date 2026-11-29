@@ -11,7 +11,7 @@ def witnessSequences : Fin 5 → List Bool :=
   ![[false, true], [true, true], [true, false], [true], [false]]
 
 def pairPatterns : Fin 10 → Fin 2 → Fin 5 :=
-  ![![0, 1], ![0, 2], ![0, 3], ![0, 4], ![1, 2], ![1, 3], ![1, 4], ![2, 3], ![2, 4], ![3, 4]]
+  ![![(canonicalIndex 0), (canonicalIndex 1)], ![(canonicalIndex 0), (canonicalIndex 2)], ![(canonicalIndex 0), (canonicalIndex 3)], ![(canonicalIndex 0), (canonicalIndex 4)], ![(canonicalIndex 1), (canonicalIndex 2)], ![(canonicalIndex 1), (canonicalIndex 3)], ![(canonicalIndex 1), (canonicalIndex 4)], ![(canonicalIndex 2), (canonicalIndex 3)], ![(canonicalIndex 2), (canonicalIndex 4)], ![(canonicalIndex 3), (canonicalIndex 4)]]
 
 def pairValues : Fin 10 → ℚ :=
   ![1, 2, 1, 1, 1, 1, 2, 1, 1, 1]
@@ -44,7 +44,7 @@ def pairPaths : Fin 10 → List (Move 2) :=
     [![true, true]]]
 
 def triplePatterns : Fin 10 → Fin 3 → Fin 5 :=
-  ![![0, 1, 2], ![0, 1, 3], ![0, 1, 4], ![0, 2, 3], ![0, 2, 4], ![0, 3, 4], ![1, 2, 3], ![1, 2, 4], ![1, 3, 4], ![2, 3, 4]]
+  ![![(canonicalIndex 0), (canonicalIndex 1), (canonicalIndex 2)], ![(canonicalIndex 0), (canonicalIndex 1), (canonicalIndex 3)], ![(canonicalIndex 0), (canonicalIndex 1), (canonicalIndex 4)], ![(canonicalIndex 0), (canonicalIndex 2), (canonicalIndex 3)], ![(canonicalIndex 0), (canonicalIndex 2), (canonicalIndex 4)], ![(canonicalIndex 0), (canonicalIndex 3), (canonicalIndex 4)], ![(canonicalIndex 1), (canonicalIndex 2), (canonicalIndex 3)], ![(canonicalIndex 1), (canonicalIndex 2), (canonicalIndex 4)], ![(canonicalIndex 1), (canonicalIndex 3), (canonicalIndex 4)], ![(canonicalIndex 2), (canonicalIndex 3), (canonicalIndex 4)]]
 
 def tripleValues : Fin 10 → ℚ :=
   ![4, 3, 4, 4, 4, 4, 3, 4, 4, 4]

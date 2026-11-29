@@ -20,8 +20,11 @@ assert not target.exists(), f'Refusing to overwrite {target}'
 source = repo / question
 
 def ignored(_directory, names):
-    return set(names) & {'.lake', '.git', '__pycache__', '.DS_Store',
-                         'axiom-audit.log', 'comparator-report.json', 'SUBMISSION.json'}
+    temporary = {name for name in names if name.endswith(
+        ('.aux', '.log', '.out', '.toc', '.fls', '.fdb_latexmk', '.synctex.gz'))}
+    return temporary | (set(names) & {
+        '.lake', '.git', '__pycache__', '.DS_Store',
+        'axiom-audit.log', 'comparator-report.json', 'SUBMISSION.json'})
 
 shutil.copytree(source, target, ignore=ignored, symlinks=False)
 shutil.copyfile(repo / 'LICENSE', target / 'LICENSE')

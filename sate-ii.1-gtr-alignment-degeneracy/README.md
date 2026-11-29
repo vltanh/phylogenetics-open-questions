@@ -40,7 +40,7 @@ An unproved next direction is the four-sequence data `AC, AC, GT, GT`. A limitin
 
 ## Verification
 
-**Current checkpoint: proof source drafted; compiler validation pending.** Local compilation was blocked by a saturated shared environment. Do not treat this checkpoint as a verified result until the independent build and axiom audit pass.
+**Verified on November 29, 2026:** [GitHub Actions build and proof checks](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46272165269/job/141375283195) passed for commit `e279e2aa2c7dda722b9370e0e75b9f778ca9d91a`. The complete Lean project built successfully. All 21 audited declarations depend only on `propext`, `Classical.choice`, and `Quot.sound`. Comparator accepted all seven Challenge/Solution targets; the Lean default kernel, Nanoda, and Con-Ron checks all succeeded.
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`.
 
@@ -54,6 +54,17 @@ lake env lake comparator --config=palomar/F81Alignment/comparator.json
 ```
 
 Only the Challenge contains intentional `sorry` statement placeholders. No proof source uses `sorry`, `admit`, `native_decide`, or a declared axiom. The Challenge copies `Defs.lean` exactly; the synchronization check detects drift. The Palomar project path is `sate-ii.1-gtr-alignment-degeneracy/lean`.
+
+## Palomar source package
+
+The package is prepared and verified for submission; this work has not submitted it to Palomar. From the original repository root, create a self-contained source snapshot with its paper, license, metadata, and verification workflow:
+
+```sh
+python .github/scripts/export_alignment_package.py \
+  sate-ii.1-gtr-alignment-degeneracy /path/to/new/sate-package
+```
+
+The destination must not already exist. Use the isolated snapshot when intake validates the whole repository; it contains only this question's module-based Lean sources. The project path within that snapshot is `lean`.
 
 ## Primary sources and credit
 
