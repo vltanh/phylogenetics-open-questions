@@ -46,10 +46,10 @@ theorem row_two {c d : Column} {i : Fin 4} {a b : State}
 theorem two_column_bound (K : ReversibleSemigroup) (l : QuartetLengths)
     (h : ∀ a, 1 / 16 ≤ K.freq.prob a) (c d : Column) (hf : Fits [c, d]) :
     likelihood K l [c, d] ≤ 15 / 1024 := by
-  have hc₀ := row_two (show row [c, d] 0 = [0, 1] by simpa [input] using hf 0)
-  have hc₁ := row_two (show row [c, d] 1 = [0, 1] by simpa [input] using hf 1)
-  have hc₂ := row_two (show row [c, d] 2 = [2, 3] by simpa [input] using hf 2)
-  have hc₃ := row_two (show row [c, d] 3 = [2, 3] by simpa [input] using hf 3)
+  have hc₀ := row_two (show row [c, d] 0 = [0, 1] by simpa [input, canonicalIndex] using hf 0)
+  have hc₁ := row_two (show row [c, d] 1 = [0, 1] by simpa [input, canonicalIndex] using hf 1)
+  have hc₂ := row_two (show row [c, d] 2 = [2, 3] by simpa [input, canonicalIndex] using hf 2)
+  have hc₃ := row_two (show row [c, d] 3 = [2, 3] by simpa [input, canonicalIndex] using hf 3)
   have hb₀ := full_site_bound K l h c 0 2 hc₁.1 hc₃.1 (by decide)
   have hb₁ := full_site_bound K l h d 1 3 hc₁.2 hc₃.2 (by decide)
   norm_num [hc₀.1, hc₂.1, pairWeight] at hb₀
@@ -78,9 +78,9 @@ theorem wrong_quartet_bound_no_allgap (K : ReversibleSemigroup) (l : QuartetLeng
     (A : Alignment) (hf : Fits A) (hn : NoAllGapColumns A) :
     likelihood K l A ≤ 15 / 1024 := by
   have hl : PairStep.leftRow (projection A) = [0, 1] := by
-    simpa [input] using (projection_left A).trans (hf 0)
+    simpa [input, canonicalIndex] using (projection_left A).trans (hf 0)
   have hr : PairStep.rightRow (projection A) = [2, 3] := by
-    simpa [input] using (projection_right A).trans (hf 2)
+    simpa [input, canonicalIndex] using (projection_right A).trans (hf 2)
   rcases PairStep.thirteen_types_bound K.freq (projection A) hl hr with hcanon | hother
   · have hp := projectedScore_canonical K.freq A hcanon
     by_cases hsmall : ∃ a, K.freq.prob a ≤ 1 / 16
