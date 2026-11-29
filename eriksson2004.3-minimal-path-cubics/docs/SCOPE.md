@@ -37,3 +37,16 @@ Searches used the 2004 author paper, the 2011 journal article and author preprin
 - No Lean or Palomar verifier was run. Standard expected axioms are listed as expectations, not an executed dependency report.
 
 All automation was under the maintainer's direction. No human line-by-line proof review or source-author endorsement is claimed.
+
+## Remaining formalization work
+
+The paper's application to every minimal binomial generating set uses the cited general toric fibre criterion. Completing that application in Lean requires additional algebra, even if the published general criterion is provided as an explicit hypothesis. A genuine hypothesis would quantify over arbitrary finite binomial families in the actual word polynomial ring and equate binomial ideal membership with connectivity by monomial multiples of those moves; it would not mention the desired cubic count or selected bridge set.
+
+The remaining steps are:
+
+1. Define normalized binomial generating families, their multidegrees, and ideal irredundancy in the actual full-word polynomial ring.
+2. Prove the degree bound on moves acting on a cubic, identify lower-degree connectivity with the proved quadratic components, and identify every crossing cubic with a classified bridge.
+3. Prove that the lower-degree portion of an arbitrary full basis generates the lower-degree kernel ideal, including the passage from kernel polynomials to kernel binomials.
+4. Extract one bridge per classified fibre from an arbitrary minimal basis, then prove all additional generators redundant.
+
+The actual-word fibre equivalences, reversal, graph minimality, enumeration, and unconditional equality of polynomial presentations are already supplied. The full-kernel equality explicitly takes the published Hara–Takemura spanning input. A hypothesis directly equating minimal bases with bridge selections would hide the missing argument and is deliberately not used. These are remaining formalization tasks, not asserted mathematical counterexamples or unresolved parts of the paper proof.
