@@ -1,20 +1,23 @@
 # Verification record
 
-## Current exceptional-union extension — local build passed, CI acceptance pending
+## Current exceptional-union extension — kernel preflight passed, clean CI pending
 
-The reconstructed extension was checkpointed in [commit f6a1d6618ae33635109101bf005be900f20a5d8e](https://github.com/vltanh/phylogenetics-open-questions/commit/f6a1d6618ae33635109101bf005be900f20a5d8e). Its first [CI job 141394714803](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46278376683/job/141394714803) compiled the independent ten-target Challenge, `SingleDefs` and `GenericReflection`, then stopped at a simplification issue in `SingleModel`. The issue was the need to expose the compatibility equation before rewriting its square. A second checkpoint compiled that repair and exposed a conjunction-simplification issue at the final determinant criterion. Both issues have been repaired. A complete serial direct Lean build now passes all nineteen current modules, followed by the 53-declaration selected axiom audit. Fresh CI namespace auditing and clean Comparator acceptance remain pending.
+The corrected package is checkpointed at [source commit df4f03c8309d706257e64fb82ad25995c7be6745](https://github.com/vltanh/phylogenetics-open-questions/commit/df4f03c8309d706257e64fb82ad25995c7be6745). All nineteen project modules compile locally. The current [CI run 46282649924, job 141408100739](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46282649924/job/141408100739) has passed the Lean action, statement-generation check, selected axiom report and exact Python checks. Its fresh-copy Comparator is still running.
+
+An exact-export preflight of this corrected package **passed all twelve targets** using the production `Lake.Check.compareAt` and `Lake.Check.checkAxioms` functions, followed by **Nanoda (exit 0)** and **Lean's default kernel (exit 0)**. This preflight used existing compiled exports; it is separate from the required fresh-copy sandboxed CI acceptance, which remains pending. The correction preserves independent definition-module boundaries so Lean generates the same numeral-proof auxiliaries in Challenge and Solution. Mathematical definitions, proof statements, permitted axioms and comparator checks were not changed.
 
 The intended current scope is the complete strictly positive exceptional union `a=b OR d=e` on the known topology, with all positive seven-edge competitors. It includes exact rational reconstruction at a nonzero observable determinant, a complete rational-coordinate fiber over an explicit open interval at zero determinant, exact strict bound rules, a nonconstant local family through every singular point, and both cherry orientations.
 
 | Current check | Observed result |
 |---|---|
-| Reconstructed Lean library | All nineteen project modules compiled locally, including the umbrella, independent Challenge and twelve-target Solution. |
+| Reconstructed Lean library | All nineteen project modules compiled locally; the current CI Lean action passes. This includes the umbrella, fourteen mathematical modules, two independent definition modules, Challenge and twelve-target Solution. |
 | Independent definitions and statements | `python scripts/package.py --check` passes locally for all twelve targets. |
 | Exact inverse program | `python checks/test_inference.py` passes locally: 192 unique positive models in both orientations, eight singular single-equal fibers, a double-equal fiber, and rejection cases, with exact interval boundaries checked against the nonlinear domain. |
-| Full namespace axiom audit | Pending for the extension. |
+| Full namespace axiom audit | The current CI Lean action passes its namespace audit; its complete count will be recorded from the terminal job log. |
 | Selected-result axiom report | All **53 declarations** pass; actual output is saved in [lean-axioms.txt](lean-axioms.txt). Every entry uses only `propext`, `Classical.choice` and `Quot.sound`. |
-| Fresh-copy Comparator and both kernels | Pending for the extension. |
-| Revised manuscript PDF | Pending rendering and visual review of the current source. |
+| Exact-export preflight | Production recursive comparison and axiom checks pass all twelve targets. Nanoda and Lean each return exit 0. |
+| Fresh-copy Comparator and both kernels | Still running in job 141408100739; acceptance pending. |
+| Revised manuscript PDF | All ten pages of source `df4f03c` passed visual review. [Render run 46282649866 / job 141408100095](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46282649866/job/141408100095) reports zero warnings; PDF Git blob `db5e989f49169f77ecb7ac9eaf19ecfd5d2c330f`. |
 
 Before the execution-environment interruption, the earlier local versions of `SingleDefs`, `SingleModel`, `SingleFiber`, `SingleInterval` and `SingleMain` completed direct Lean compilation. The recovered compiler session ended with exit code 0. Those earlier observations were not used to certify the reconstruction; the complete local rebuild described above checks the current source bytes.
 

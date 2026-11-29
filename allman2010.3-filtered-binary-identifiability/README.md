@@ -16,7 +16,7 @@ Six observable ratios give a practical exact inverse when identifiable, and a co
 
 ## Verification status
 
-**All nineteen current modules compile locally, and the 53-declaration selected axiom report passes.** The statement-generation check and exact inference tests also pass. Fresh CI namespace auditing and clean Comparator acceptance by Nanoda and Lean remain pending. The two simplification issues found during reconstruction have been repaired and checked in the complete local build.
+**All nineteen modules compile, and the 53-declaration selected axiom report passes.** The corrected [source snapshot df4f03c](https://github.com/vltanh/phylogenetics-open-questions/commit/df4f03c8309d706257e64fb82ad25995c7be6745) has also passed an exact-export preflight of all twelve targets: production recursive definition/statement comparison, axiom checking, Nanoda and Lean's default kernel. The active [clean CI job](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46282649924/job/141408100739) has passed its build, statement check, axiom reports and exact Python tests; fresh-copy sandboxed Comparator acceptance remains pending. The preflight and clean gate are recorded separately.
 
 The earlier double-equal package passed all nine modules, a 201-declaration namespace audit, an 18-declaration selected audit, and the fresh-copy Comparator with both Nanoda and Lean kernels in [CI run 46272691554](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46272691554/job/141376910190). That acceptance applies to the documented predecessor snapshot, not automatically to this extension. [VERIFICATION.md](checks/VERIFICATION.md) separates the evidence.
 
