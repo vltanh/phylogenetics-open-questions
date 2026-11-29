@@ -146,7 +146,7 @@ theorem columnEnvelope_commutator_mem {K m : ℕ} (r : Fin (m + 1) → ℝ)
   sorry
 
 theorem generatedPoMo_le_columnEnvelope {K m : ℕ} (r : Fin (m + 1) → ℝ) :
-    generatedPoMo r ≤ columnEnvelope r := by
+    generatedPoMo (K := K) r ≤ columnEnvelope r := by
   sorry
 
 theorem rank_one_products_mem {K m : ℕ} (L : Submodule ℝ (Mat K m))

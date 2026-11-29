@@ -62,7 +62,7 @@ theorem columnEnvelope_commutator_mem {K m : ℕ} (r : Fin (m + 1) → ℝ)
   exact PoMoLie.columnEnvelope_commutator_mem r A B hA hB
 
 theorem generatedPoMo_le_columnEnvelope {K m : ℕ} (r : Fin (m + 1) → ℝ) :
-    generatedPoMo r ≤ columnEnvelope r := by
+    generatedPoMo (K := K) r ≤ columnEnvelope r := by
   exact PoMoLie.generatedPoMo_le_columnEnvelope r
 
 theorem rank_one_products_mem {K m : ℕ} (L : Submodule ℝ (Mat K m))

@@ -8,7 +8,7 @@ namespace PoMoLie
 theorem fixed_mem_reachable {K m : ℕ} (r : Fin (m + 1) → ℝ) (a : Fin K) :
     Pi.single (fixed a) 1 ∈ fixedReachable r := by
   apply Submodule.subset_span
-  exact ⟨a, 0, by simp⟩
+  exact ⟨a, 0, by rw [pow_zero, Matrix.one_mulVec]⟩
 
 theorem reachable_drift_mul {K m : ℕ} (r : Fin (m + 1) → ℝ)
     (v : State K m → ℝ) (hv : v ∈ fixedReachable r) :
@@ -59,7 +59,7 @@ theorem mutation_mem_imagePart {K m : ℕ} (r : Fin (m + 1) → ℝ)
     (fixedReachable r).smul_mem _ (fixed_mem_reachable r a))
 
 theorem drift_mem_columnEnvelope {K m : ℕ} (r : Fin (m + 1) → ℝ) :
-    drift r ∈ columnEnvelope r :=
+    drift r ∈ columnEnvelope (K := K) r :=
   (show Submodule.span ℝ {drift r} ≤ columnEnvelope r from le_sup_left)
     (Submodule.subset_span (by simp))
 
@@ -82,7 +82,7 @@ theorem columnEnvelope_commutator_mem {K m : ℕ} (r : Fin (m + 1) → ℝ)
       (a • (drift r * V) + b • (U * drift r) + U * V) -
       (b • (drift r * U) + a • (V * drift r) + V * U) := by
     simp only [commutator, add_mul, mul_add, smul_mul_assoc,
-      mul_smul_comm, smul_smul]
+      mul_smul_comm, smul_add, smul_smul]
     rw [mul_comm b a]
     abel
   rw [heq]
@@ -101,13 +101,13 @@ theorem columnEnvelope_commutator_mem {K m : ℕ} (r : Fin (m + 1) → ℝ)
     · exact imagePart_mul_right _ V U hV
 
 theorem columnEnvelope_closed {K m : ℕ} (r : Fin (m + 1) → ℝ) :
-    BracketClosed (columnEnvelope r) := by
+    BracketClosed (columnEnvelope (K := K) r) := by
   intro A hA B hB
   exact (show imagePart (fixedReachable r) ≤ columnEnvelope r from le_sup_right)
     (columnEnvelope_commutator_mem r A B hA hB)
 
 theorem generatedPoMo_le_columnEnvelope {K m : ℕ} (r : Fin (m + 1) → ℝ) :
-    generatedPoMo r ≤ columnEnvelope r :=
+    generatedPoMo (K := K) r ≤ columnEnvelope r :=
   sInf_le ⟨columnEnvelope_closed r, generator_mem_columnEnvelope r⟩
 
 
@@ -118,7 +118,7 @@ theorem generator_mem_generatedPoMo {K m : ℕ} (r : Fin (m + 1) → ℝ)
   exact hL.2 d μ
 
 theorem generatedPoMo_closed {K m : ℕ} (r : Fin (m + 1) → ℝ) :
-    BracketClosed (generatedPoMo r) := by
+    BracketClosed (generatedPoMo (K := K) r) := by
   intro A hA B hB
   apply Submodule.mem_sInf.mpr
   intro L hL

@@ -256,9 +256,20 @@ theorem probability_mixture_kernel {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
     simp only [probabilityLaplace, fast, neg_mul, mul_assoc]
   have hdInt : (∫ ω, fast P.aY (t*M.rate ω) ∂μ) = probabilityLaplace M P.aY t := by
     simp only [probabilityLaplace, fast, neg_mul, mul_assoc]
-  have h0 : Integrable (fun _ : Ω => kernel P 0 0 0 i j) μ := integrable_const _
-  have h1 := h0.add (hb.const_mul (velocity P 1 0 0 i j))
-  have h2 := h1.add (hc.const_mul (velocity P 0 1 0 i j))
+  have hmix (k e f g : ℝ) :
+      (∫ ω, k+e*slow (t*M.rate ω)+f*fast P.aR (t*M.rate ω)+
+        g*fast P.aY (t*M.rate ω) ∂μ) =
+      k+e*probabilityLaplace M 1 t+f*probabilityLaplace M P.aR t+
+        g*probabilityLaplace M P.aY t := by
+    have h0 : Integrable (fun _ : Ω => k) μ := integrable_const _
+    have h1 : Integrable (fun ω => k+e*slow (t*M.rate ω)) μ :=
+      h0.add (hb.const_mul e)
+    have h2 : Integrable (fun ω => k+e*slow (t*M.rate ω)+f*fast P.aR (t*M.rate ω)) μ :=
+      h1.add (hc.const_mul f)
+    rw [integral_add h2 (hd.const_mul g), integral_add h1 (hc.const_mul f),
+      integral_add h0 (hb.const_mul e)]
+    simp only [integral_const_mul, integral_const, probReal_univ, one_smul,
+      hbInt, hcInt, hdInt]
   calc
     (∫ ω, transition P (t*M.rate ω) i j ∂μ) =
         ∫ ω, kernel P 0 0 0 i j + velocity P 1 0 0 i j*slow (t*M.rate ω) +
@@ -270,11 +281,8 @@ theorem probability_mixture_kernel {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
           (fast P.aY (t*M.rate ω)) i j)
     _ = kernel P 0 0 0 i j + velocity P 1 0 0 i j*probabilityLaplace M 1 t +
         velocity P 0 1 0 i j*probabilityLaplace M P.aR t +
-        velocity P 0 0 1 i j*probabilityLaplace M P.aY t := by
-      rw [integral_add h2 (hd.const_mul _), integral_add h1 (hc.const_mul _),
-        integral_add h0 (hb.const_mul _)]
-      simp only [integral_const_mul, integral_const, probReal_univ, one_smul,
-        hbInt, hcInt, hdInt]
+        velocity P 0 0 1 i j*probabilityLaplace M P.aY t :=
+      hmix _ _ _ _
     _ = _ := (kernel_affine P _ _ _ i j).symm
 
 end FixedHKY
