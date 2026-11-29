@@ -1,4 +1,8 @@
-import FixingBase
+module
+
+public import FixingExtremum.Base
+
+@[expose] public section
 
 namespace FixingExtremum
 

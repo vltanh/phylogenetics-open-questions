@@ -1,4 +1,8 @@
-import FixingBase
+module
+
+public import FixingExtremum.Base
+
+@[expose] public section
 
 namespace FixingExtremum
 namespace Sharp
@@ -64,6 +68,7 @@ structure Example (k : ℕ) (U : Finset α) (m : ℕ) where
   card_eq : missing.card = m
   degree : (missing.filter (mark ∈ ·)).card = 3
 
+/-- **Lemma 3.2** (`lem:clone`). -/
 noncomputable def Example.clone {k m U} (e : Example k U m) (z : α) (fresh : z ∉ U) :
     Example k (insert z U) (m+3) := by
   classical

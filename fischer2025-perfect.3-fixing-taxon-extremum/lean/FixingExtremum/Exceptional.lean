@@ -1,4 +1,8 @@
-import FixingProfiles
+module
+
+public import FixingExtremum.Profiles
+
+@[expose] public section
 
 namespace FixingExtremum
 

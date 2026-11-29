@@ -1,4 +1,8 @@
-import FixingBase
+module
+
+public import FixingExtremum.Base
+
+@[expose] public section
 
 /-! At codimension two the missing facets are complementary pairs.
     Stability is exactly the absence of a degree-one vertex. -/
@@ -93,8 +97,8 @@ theorem degree_complementEdges {k : ℕ} {U : Finset α} {D : Finset (Finset α)
   simpa [Finset.sdiff_sdiff_self_left, Finset.inter_eq_right.mpr uR, Finset.inter_eq_right.mpr uS]
     using back
 
-/-- At the first possible order, stability is precisely the absence of a
-    degree-one vertex of the graph whose edges are complementary pairs. -/
+/-- **Theorem 3.1** (`thm:small`), its degree part. At the first possible order, stability is
+precisely the absence of a degree-one vertex of the graph whose edges are complementary pairs. -/
 theorem stable_iff_complement_degrees {k : ℕ} {U : Finset α} {D : Finset (Finset α)}
     (un : Uniform k U D) (size : U.card = k+2) :
     Stable U D ↔ ∀ u ∈ U, ((complementEdges U D).filter (u ∈ ·)).card ≠ 1 := by

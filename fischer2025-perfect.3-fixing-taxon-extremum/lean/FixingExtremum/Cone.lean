@@ -1,4 +1,8 @@
-import FixingPartition
+module
+
+public import FixingExtremum.Partition
+
+@[expose] public section
 
 /-! Adding a new vertex to every missing edge raises the uniformity by one
 and preserves the deficit, stability and the absence of a complete cut. -/

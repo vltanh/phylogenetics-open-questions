@@ -1,6 +1,10 @@
-import FixingDegree
-import FixingEqual
-import FixingArithmetic
+module
+
+public import FixingExtremum.Degree
+public import FixingExtremum.Equal
+public import FixingExtremum.Arithmetic
+
+@[expose] public section
 
 namespace FixingExtremum
 
@@ -11,6 +15,7 @@ theorem restrict_uniform {k : ℕ} {U Y : Finset α} {D : Finset (Finset α)}
   intro F h
   exact ⟨(Finset.mem_filter.mp h).2, (un _ (Finset.mem_filter.mp h).1).2⟩
 
+/-- **Lemma 2.1** (`lem:restriction`), first part: stability passes to a restriction. -/
 theorem restrict_stable {U Y : Finset α} {D : Finset (Finset α)}
     (yu : Y ⊆ U) (st : Stable U D) : Stable Y (D.filter (· ⊆ Y)) := by
   intro F h y hy hf

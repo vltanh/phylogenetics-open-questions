@@ -1,8 +1,12 @@
-import FixingPartition
-import FixingRestriction
-import FixingExceptional
-import FixingTaxa
-import FixingPentagon
+module
+
+public import FixingExtremum.Partition
+public import FixingExtremum.Restriction
+public import FixingExtremum.Exceptional
+public import FixingExtremum.Taxa
+public import FixingExtremum.Pentagon
+
+@[expose] public section
 
 namespace FixingExtremum
 
@@ -62,8 +66,8 @@ private theorem cut_step {k : ℕ} (hk : 3 ≤ k)
     exact compress_bound un st nc inside a2 hx (fun y hy => mixed y hy x hx)
       (fun y hy => by have := lower y hy; omega) ih
 
-/-- A nonempty stable k-uniform missing family containing no complete partition
-cut has at least 3(n-k)-1 members. Addition avoids truncated subtraction. -/
+/-- **Theorem 2.3** (`thm:lower`). A nonempty stable k-uniform missing family containing no complete
+partition cut has at least 3(n-k)-1 members. Addition avoids truncated subtraction. -/
 theorem stable_deficit_bound {k : ℕ} (hk : 3 ≤ k) (U : Finset α) (D : Finset (Finset α))
     (un : Uniform k U D) (st : Stable U D) (nc : NoCut k U D) (ne : D.Nonempty) :
     3 * U.card ≤ D.card + 3*k+1 := by
@@ -117,8 +121,8 @@ theorem fischer_pott_loci {U : Finset α} {loci : Finset (Finset α)}
     (coveredQuartets U loci).card ≤ U.card.choose 4 - (3*U.card-13) :=
   fischer_pott_upper (coveredQuartets_subset ..) (decisiveCoverage_iff_noCut.mp decisive) failed
 
-/-- Strictly above the sharp threshold, the fixing test recognizes precisely
-the locus collections satisfying the four-way partition property. -/
+/-- **Theorem 1.1**(c) (`thm:main`). Strictly above the sharp threshold, the fixing test
+recognizes precisely the locus collections satisfying the four-way partition property. -/
 theorem dense_fixing_iff {U : Finset α} {loci : Finset (Finset α)}
     (dense : U.card.choose 4 - (3*U.card-13) < (coveredQuartets U loci).card) :
     Completes U (cover4 U (coveredQuartets U loci)) ↔ DecisiveCoverage U loci := by
@@ -133,7 +137,8 @@ def untraceableCounts (U : Finset α) : Set ℕ :=
   {m | ∃ loci : Finset (Finset α), DecisiveCoverage U loci ∧
     ¬Completes U (cover4 U (coveredQuartets U loci)) ∧ (coveredQuartets U loci).card = m}
 
-/-- The exact maximum, attained on each given finite set of at least six taxon labels. -/
+/-- **Theorem 1.1**(a) and (b) (`thm:main`). The exact maximum, attained on each given finite
+set of at least six taxon labels. -/
 theorem fischer_pott_maximum (U : Finset α) (hn : 6 ≤ U.card) :
     IsGreatest (untraceableCounts U) (U.card.choose 4 - (3*U.card-13)) := by
   obtain ⟨D,un,st,nc,ne,card⟩ := Sharp.all_taxon_sets_attain U (by decide : 3 ≤ 4) hn
@@ -148,7 +153,8 @@ theorem fischer_pott_maximum (U : Finset α) (hn : 6 ≤ U.card) :
   · rintro m ⟨loci,hl,hf,rfl⟩
     exact fischer_pott_loci hl hf
 
-/-- The sharp deficit for the uniform generalization, on arbitrary vertex labels. -/
+/-- **Corollary 3.3** (`cor:sharp`), which is **Theorem 1.2** (`thm:uniform`). The sharp deficit for
+the uniform generalization, on arbitrary vertex labels. -/
 theorem minimum_stable_deficit {k : ℕ} (U : Finset α) (hk : 3 ≤ k) (hn : k+2 ≤ U.card) :
     IsLeast {m : ℕ | ∃ D : Finset (Finset α), Uniform k U D ∧ Stable U D ∧ NoCut k U D ∧
       D.Nonempty ∧ D.card = m} (3*(U.card-k)-1) := by

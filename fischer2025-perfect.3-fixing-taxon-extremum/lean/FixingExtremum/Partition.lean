@@ -1,4 +1,8 @@
-import FixingBase
+module
+
+public import FixingExtremum.Base
+
+@[expose] public section
 
 /-! Transversals factor as independent choices from disjoint blocks.
 A failed cut on the vertex-deleted ground set forces all these choices

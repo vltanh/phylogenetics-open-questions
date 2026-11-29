@@ -1,51 +1,200 @@
-# The exact limit of the fixing-taxon test
+# The largest decisive quartet collection that fixing taxa fail to complete
 
-**Catalogue question fischer2025-perfect.3.** On any set of $n\ge6$ taxa, the largest number of distinct quadruples that a decisive, non-fixing-taxon-traceable collection can cover is
+In a phylogenomic study, loci are sampled on different subsets of the taxa, and each locus gives a
+tree on its own taxa. The collection of taxon sets is *phylogenetically decisive* when, for every
+binary tree on all the taxa, the restrictions of the tree to the sets determine it. Deciding this is
+coNP-complete. Fischer and Pott (2025) introduced a test that runs in polynomial time, *fixing taxon
+traceability*: a four-taxon set is declared known once some outside taxon completes it with four
+known sets, and a collection passes when every four-taxon set becomes known. A collection that
+passes is decisive, but a decisive collection can fail. For every `n ≥ 6` they constructed a decisive
+collection on `n` taxa that fails the test and covers
 
-$$
-\binom{n}{4}-3n+13.
-$$
+  `C(n,4) − 3n + 13`
 
-Fischer and Pott conjectured this value after constructing a family that attains it. Thus, when fewer than $3n-13$ quadruples are missing, running the fixing-taxon test decides decisiveness exactly. At equality the test can miss a decisive collection. The number counts distinct four-taxon subsets covered by at least one locus. [Draft paper](paper.pdf) · [LaTeX source](paper.tex) · [Original conjecture and attaining construction](https://doi.org/10.1007/s11538-025-01457-7)
+four-taxon sets, and conjectured that none covers more ([Conjecture 1](https://doi.org/10.1007/s11538-025-01457-7);
+question `fischer2025-perfect.3` of the [catalogue](https://formal-phylogenetics.vltanh.me/#questions)).
 
-## Proof
+This directory proves the conjecture, in a [paper](docs/paper.pdf) and in Lean 4 with Mathlib. So
+when fewer than `3n − 13` four-taxon sets are uncovered, the fixing test decides decisiveness
+exactly. OpenAI Codex found the proof, and no person has checked it; Lean's kernel checks every
+step, and every theorem depends only on Lean's standard axioms
+`propext`, `Classical.choice` and `Quot.sound`. The formalization takes Steel and Sanderson's
+partition characterization of decisiveness as its definition; their theorem that the
+characterization is equivalent to the uniqueness of trees is not formalized.
 
-Take the quadruples still missing after every possible fixing step. Each missing quadruple has a missing neighbor in every five-set containing it. Decisiveness implies that no four-way partition has every transversal missing. The proof removes one taxon. If a partition loses its last covered transversal, examine the largest block and record which triples complete each of its taxa to a missing quadruple. Two taxa with different records force another missing quadruple containing both. Taxa with identical records can be represented by a single taxon in the induction. These counts give the sharp lower bound on the number still missing. [Induction](FixingExtremum.lean) · [Profile counting](FixingProfiles.lean)
+## Statements
 
-The argument proves a uniform theorem. On any $n\ge k+2$ vertices, for $k\ge3$, a nonempty stable family of missing $k$-sets containing no complete transversal system of a $k$-partition has at least $3(n-k)-1$ members. Start with the complementary triples of a five-cycle, duplicate a cycle vertex as many times as needed, and add $k-3$ common vertices to all missing sets. The resulting examples attain the bound for every allowed pair $(k,n)$. [Sharp construction](FixingPentagon.lean)
+The statements are in [`lean/palomar/FixingExtremum/Challenge.lean`](lean/palomar/FixingExtremum/Challenge.lean),
+which imports only Mathlib. Its definitions are copied word for word from
+[`lean/FixingExtremum/Defs.lean`](lean/FixingExtremum/Defs.lean). The taxa form a finite set `U` in
+a type with decidable equality, a collection of loci is a finite set of subsets of `U`, and
+`coveredQuartets U loci` is the set of four-subsets of `U` contained in some locus, each counted
+once.
 
-## Formal scope
+* `DecisiveCoverage U loci`: every partition of `U` into four nonempty blocks has a transversal, one
+  taxon from each block, contained in a locus. Steel and Sanderson (2010, Theorem 2) proved that a
+  collection has this property exactly when it is decisive.
+* `Completes U (cover4 U Q)`: the fixing rule, run on the uncovered four-taxon sets, leaves nothing.
+  The rule is implemented as rounds in which every set that can be filled is filled at once.
 
-Lean verifies the following theorems over arbitrary finite sets of labels.
-
-| Theorem in the main file | Statement |
-| --- | --- |
-| `fischer_pott_maximum` | The displayed number is attained and bounds every decisive locus collection on which fixing fails. |
-| `dense_fixing_iff` | Above that maximum, fixing completes exactly for decisive collections. |
-| `minimum_stable_deficit` | The exact minimum in the uniform theorem for all admissible $k,n$. |
-
-The formalization starts from the published four-way partition characterization of tree decisiveness. It defines coverage by subsets of actual loci, implements successive fixing passes, and proves order independence. The correspondence between the partition criterion and uniqueness of binary trees comes from Steel and Sanderson. [Main theorems](FixingExtremum.lean) · [Fixing procedure](FixingClosure.lean) · [Locus coverage](FixingTaxa.lean) · [Tree characterization](https://doi.org/10.1016/j.aml.2009.08.009)
-
-On $k+2$ vertices the paper identifies the deficits with graphs having no degree-one vertex and no triangle or four-cycle. Lean checks the stability/degree equivalence. The short-cycle characterization and uniqueness of the five-cycle extremizer at that order have manuscript proofs. At seven and eight taxa the additional classification uses exhaustive enumeration. [Degree proof](FixingGirth.lean) · [Independent checker](verify.py)
-
-## Reproduce
-
-From this directory, run
-
-```sh
-lake exe cache get Mathlib.Tactic Mathlib.Data.Finset.Powerset Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-lake build
-python3 verify.py
-pdflatex -halt-on-error paper.tex
-pdflatex -halt-on-error paper.tex
+```lean
+theorem fischer_pott_maximum {α : Type*} [DecidableEq α] (U : Finset α) (hn : 6 ≤ U.card) :
+    IsGreatest {m : ℕ | ∃ loci : Finset (Finset α), DecisiveCoverage U loci ∧
+        ¬Completes U (cover4 U (coveredQuartets U loci)) ∧ (coveredQuartets U loci).card = m}
+      (U.card.choose 4 - (3 * U.card - 13))
 ```
 
-The project pins Lean 4.37.0-rc1 and Mathlib. The Python checker uses the standard library. It inspects all 32,768 six-taxon quartet families using the original fixing rule. For seven and eight taxa it searches all minimum deficits containing a designated quartet, then compares them to every relabelling of the construction.
+| Theorem | In words | Paper |
+| --- | --- | --- |
+| `fischer_pott_maximum` | for `n ≥ 6`, the largest number of four-taxon sets that a decisive collection failing the test can cover is `C(n,4) − (3n − 13)` | Theorem 1.1 (a), (b) |
+| `dense_fixing_iff` | a collection that covers more passes the test exactly when it is decisive | Theorem 1.1 (c) |
+| `minimum_stable_deficit` | for `k ≥ 3` and `n ≥ k + 2`, the least size of a nonempty stable family of `k`-subsets of an `n`-set that contains no cut is `3(n − k) − 1` | Theorem 1.2 |
+| `terminal_eq_greatest_stable` | what the fixing rule leaves of a family is its largest stable subfamily, whatever the order of the steps | Lemma 4.1 |
 
-| Taxa | Maximum covered quadruples | Labelled maximizing coverage families | Isomorphism classes |
+Subtraction is on `ℕ`, and it does not truncate under the hypotheses.
+
+## How the proof works
+
+The proof passes to what the fixing rule cannot fill. The uncovered four-taxon sets of a decisive
+collection contain no *cut*: no partition of the taxa into four blocks has all its transversals
+uncovered. A family is *stable* when, for every member `F` and every taxon `v` outside it, some set
+`F − u + v` with `u ∈ F` is also a member; equivalently, no five-set contains exactly one member. The
+fixing rule ends with the largest stable subfamily `D` of the uncovered sets, which still contains no
+cut and is nonempty when the collection fails the test. The conjecture is thus the case `k = 4` of a
+theorem about families of `k`-sets for every `k ≥ 3`: a nonempty stable family of `k`-subsets of an
+`n`-set that contains no cut has at least `3(n − k) − 1` members, and the bound is sharp.
+
+The lower bound is an induction on `n`. Remove a taxon `v` outside some member of `D`. If what
+remains still contains no cut, induction applies, and every taxon lies in at least three members of
+`D`. Otherwise some partition of the other taxa has all its transversals in `D`. In a largest block,
+compare the taxa by their *profiles*, the `(k − 1)`-sets that complete them to members of `D`: two
+taxa with different profiles force further members that contain both, and taxa with equal profiles
+can be represented by one of them.
+
+On `k + 2` elements the complements of the members of `D` are the edges of a graph, and the two
+conditions say that the graph has no vertex of degree one and no cycle of length three or four. The
+five-cycle gives the minimum for `k = 3`. Cloning a vertex of the cycle adds three members at each
+larger order, and adding `k − 3` common elements to every member raises `k`. Taken as the uncovered
+four-taxon sets, these families are decisive collections on which the fixing rule makes no progress,
+and they attain the bound.
+
+## Status
+
+[`lean/FixingExtremum/Main.lean`](lean/FixingExtremum/Main.lean) proves the main theorems, and
+[`lean/palomar/FixingExtremum/Solution.lean`](lean/palomar/FixingExtremum/Solution.lean) restates
+the four theorems of the Challenge word for word and proves them from the library, with no `sorry`.
+The only `sorry`s of a build are those of the Challenge, which states the theorems without proving
+them.
+
+| Result of the paper | Lean | Module |
+| --- | --- | --- |
+| Lemma 2.1 | `restrict_stable`, `noCut_of_subset` | [`Restriction`](lean/FixingExtremum/Restriction.lean), [`Closure`](lean/FixingExtremum/Closure.lean) |
+| Lemma 2.2 | `degree_at_least_three` | [`Degree`](lean/FixingExtremum/Degree.lean) |
+| Theorem 2.3 | `stable_deficit_bound` | [`Main`](lean/FixingExtremum/Main.lean) |
+| Theorem 3.1, degree part | `stable_iff_complement_degrees` | [`Girth`](lean/FixingExtremum/Girth.lean) |
+| Lemma 3.2 | `Sharp.Example.clone` | [`Sharp`](lean/FixingExtremum/Sharp.lean) |
+| Corollary 3.3, Theorem 1.2 | `minimum_stable_deficit` | [`Main`](lean/FixingExtremum/Main.lean), [`Pentagon`](lean/FixingExtremum/Pentagon.lean), [`Cone`](lean/FixingExtremum/Cone.lean) |
+| Lemma 4.1 | `terminal_stable`, `stable_subset_terminal`, `terminal_erase_fixable` | [`Closure`](lean/FixingExtremum/Closure.lean) |
+| Theorem 1.1 | `fischer_pott_maximum`, `dense_fixing_iff` | [`Main`](lean/FixingExtremum/Main.lean), [`Taxa`](lean/FixingExtremum/Taxa.lean) |
+
+The paper proves in the text alone the cycle part of Theorem 3.1 and the uniqueness of the extremal
+family on `k + 2` elements. In Lean the sharp examples start from the five-cycle family for `k = 3`,
+whose two properties are checked by computation, where the paper takes them from Theorem 3.1; cloning
+and common elements then give every order and every `k`.
+
+[`checks/verify.py`](checks/verify.py), which uses only Python's standard library, checks the
+extremal families by exhaustive search. On six taxa it runs the fixing rule on every one of the
+`2^15` families of four-taxon sets. On seven and eight taxa it searches for every smallest stable
+family with no cut that contains one designated four-set, and compares the results with every
+relabelling of the construction. It also checks the construction for `3 ≤ k ≤ 6` and
+`k + 2 ≤ n ≤ 11`.
+
+| Taxa | Largest number of covered four-taxon sets | Extremal families, labelled | Up to relabelling |
 | ---: | ---: | ---: | ---: |
 | 6 | 10 | 72 | 1 |
 | 7 | 27 | 1,260 | 1 |
 | 8 | 59 | 3,360 | 1 |
 
-Different collections of larger loci can induce the same quartet coverage. The last two columns count the induced families of quadruples.
+Different collections of loci can cover the same four-taxon sets; the last two columns count the
+families of covered sets.
+
+## Prior work
+
+Steel and Sanderson introduced decisiveness and its partition characterization
+([2010](https://doi.org/10.1016/j.aml.2009.08.009)), and Sanderson, McMahon and Steel studied the
+limits that patchy locus coverage puts on phylogenomic inference
+([2010](https://doi.org/10.1186/1471-2148-10-155)). Moan and Rusinko proved that `C(n,4) − (n − 4)`
+covered four-taxon sets force decisiveness, and that this threshold is sharp
+([2016](https://doi.org/10.2140/involve.2016.9.171)). Parvini, Braught and Fernández-Baca proved
+that deciding decisiveness is coNP-complete ([2022](https://doi.org/10.1109/TCBB.2021.3128381)).
+Fischer and Pott introduced fixing taxon traceability and the extremal construction
+([2025](https://doi.org/10.1007/s11538-025-01457-7)). The fixing rule is the weak saturation
+operation for 4-uniform hypergraphs (see Pikhurko, [2001](https://doi.org/10.1017/S0963548301004746)).
+
+## Paper
+
+[`docs/paper.pdf`](docs/paper.pdf), *The largest decisive quartet collection that fixing taxa fail
+to complete*, writes the proof as self-contained mathematics; its Section 5 lists the Lean
+declarations behind each numbered result. `latexmk -pdf paper.tex` in [`docs/`](docs) rebuilds it
+from [`docs/paper.tex`](docs/paper.tex).
+
+## Verification
+
+```sh
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/Audit.lean                  # every declaration uses only the standard axioms
+python3 scripts/sync_challenge_defs.py --check    # the Challenge's definitions are the library's
+lake env lake comparator --config=palomar/FixingExtremum/comparator.json   # needs bubblewrap
+cd ..
+python3 checks/verify.py                          # the computations
+```
+
+Lean and Mathlib are pinned at `v4.37.0-rc1`. Comparator checks, with Lean's kernel and with NanoDa,
+that the Solution proves exactly the Challenge.
+
+The Palomar files are in [`lean/palomar/FixingExtremum/`](lean/palomar/FixingExtremum): the
+Challenge, the Solution, the Comparator configuration and
+[`formalization.yaml`](lean/palomar/FixingExtremum/formalization.yaml), the metadata for the
+registry. A submission names `fischer2025-perfect.3-fixing-taxon-extremum/lean` as its project path.
+
+## Layout
+
+```text
+lean/                          the Lean project
+  FixingExtremum/
+    Defs.lean                  the definitions of the statements, shared with the Challenge
+    Base.lean                  profiles
+    Restriction.lean           restriction to a smaller set of taxa; the step with equal profiles
+    Closure.lean               the fixing rule and the largest stable subfamily
+    Degree.lean                every taxon lies in three members
+    Partition.lean             transversals of a partition as independent choices from its blocks
+    Profiles.lean              counting with profiles
+    Equal.lean                 a class of equal profiles replaced by one representative
+    Exceptional.lean           two unequal profiles in a block of two
+    Arithmetic.lean            the inequalities of the counting
+    Girth.lean                 families on k + 2 elements as graphs
+    Sharp.lean                 cloning, and onto colourings in place of partitions
+    Pentagon.lean              the five-cycle family and its growth to every order
+    Cone.lean                  adding a common element to every member
+    Taxa.lean                  from collections of loci to covered four-taxon sets
+    Main.lean                  the lower bound and the main theorems
+  palomar/FixingExtremum/      the Palomar submission
+  scripts/                     the axiom audit and the check of the copied definitions
+docs/                          the paper and its LaTeX source
+checks/verify.py               the computations
+```
+
+## Credits
+
+The-Anh Vu-Le directed the work. OpenAI Codex (GPT-6.2), asked to solve an open question of the
+catalogue, chose this one, found the proof, and wrote the Lean formalization, the computations and a
+first manuscript. Claude Opus 5.5 (Anthropic), in Claude Code, laid the project out for Palomar,
+wrote the definitions module, the Challenge, the Solution and the audit, and wrote the paper and this
+README. The `automation` section of
+[`formalization.yaml`](lean/palomar/FixingExtremum/formalization.yaml) records how.
+
+## License
+
+Apache-2.0 ([`LICENSE`](../LICENSE)).

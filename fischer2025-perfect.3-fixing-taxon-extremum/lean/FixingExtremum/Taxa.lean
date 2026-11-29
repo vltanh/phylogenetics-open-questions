@@ -1,5 +1,9 @@
-import FixingClosure
-import FixingPartition
+module
+
+public import FixingExtremum.Closure
+public import FixingExtremum.Partition
+
+@[expose] public section
 
 /-! From a collection of taxon subsets to covered quadruples and the
     Steel--Sanderson four-way criterion. Completion is sufficient because
@@ -8,15 +12,6 @@ namespace FixingExtremum
 
 open Finset
 variable {α : Type*} [DecidableEq α]
-
-/-- A four-set counts once if at least one observed locus contains it. -/
-def coveredQuartets (U : Finset α) (loci : Finset (Finset α)) :=
-  (U.powersetCard 4).filter (fun F => ∃ L ∈ loci, F ⊆ L)
-
-/-- Every partition into four nonempty taxon classes has a transversal
-    completely observed at one locus. -/
-def DecisiveCoverage (U : Finset α) (loci : Finset (Finset α)) : Prop :=
-  ∀ P, IsPartition 4 U P → ∃ F, Transversal P F ∧ ∃ L ∈ loci, F ⊆ L
 
 private theorem transversal_card {P : Finset (Finset α)} (sep : PairwiseBlocks P)
     {F : Finset α} (tr : Transversal P F) : F.card = P.card := by

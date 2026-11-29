@@ -1,5 +1,9 @@
-import FixingSharp
-import FixingCone
+module
+
+public import FixingExtremum.Sharp
+public import FixingExtremum.Cone
+
+@[expose] public section
 
 namespace FixingExtremum.Sharp
 
@@ -7,17 +11,17 @@ namespace FixingExtremum.Sharp
 def pentagon : Finset (Finset (Fin 5)) :=
   {{2,3,4}, {0,3,4}, {0,1,4}, {0,1,2}, {1,2,3}}
 
-private theorem pentagon_uniform : Uniform 3 Finset.univ pentagon := by
+theorem pentagon_uniform : Uniform 3 Finset.univ pentagon := by
   unfold Uniform
   decide +kernel
 
-private theorem pentagon_stable : Stable Finset.univ pentagon := by
+theorem pentagon_stable : Stable Finset.univ pentagon := by
   unfold Stable
   decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem pentagon_colors : Colors 3 Finset.univ pentagon := by
+theorem pentagon_colors : Colors 3 Finset.univ pentagon := by
   unfold Colors
   decide +kernel
 

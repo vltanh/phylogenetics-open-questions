@@ -1,4 +1,8 @@
-import FixingBase
+module
+
+public import FixingExtremum.Base
+
+@[expose] public section
 
 /-! Two successive applications of the partition condition, each followed
 by a stability replacement, force three distinct missing sets through
@@ -125,7 +129,7 @@ private theorem one_part_completion {k : Nat} {U A : Finset α} {D : Finset (Fin
   rw [rem_eq] at hd
   exact ⟨d, (Finset.mem_sdiff.mp hd).1, (Finset.mem_sdiff.mp hd).2, by simpa [ha] using hbad⟩
 
-/-- In every uniformity k ≥ 2, a stable nonempty missing family whose
+/-- **Lemma 2.2** (`lem:degree`). In every uniformity k ≥ 2, a stable nonempty missing family whose
 complement meets every k-partition has at least three edges at each vertex. -/
 theorem degree_at_least_three {k : Nat} {U : Finset α} {D : Finset (Finset α)}
     (hk : 2 ≤ k) (du : Uniform k U D) (stable : Stable U D)

@@ -1,4 +1,8 @@
-import FixingProfiles
+module
+
+public import FixingExtremum.Profiles
+
+@[expose] public section
 
 /-! Restrict a class of equal profiles to a single representative. A
 partition of the smaller universe pulls back along the map that sends

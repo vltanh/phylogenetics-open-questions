@@ -1,4 +1,8 @@
-import FixingBase
+module
+
+public import FixingExtremum.Base
+
+@[expose] public section
 
 /-! Terminal missing facets for the fixing rule, and its translation to the
     number of covered quadruples. One pass simultaneously removes precisely
@@ -7,9 +11,6 @@ namespace FixingExtremum
 
 open Finset
 variable {α : Type*} [DecidableEq α]
-
-def fixingPass (U : Finset α) (D : Finset (Finset α)) : Finset (Finset α) :=
-  D.filter (fun F => ∀ v ∈ U, v ∉ F → ∃ u ∈ F, insert v (F.erase u) ∈ D)
 
 theorem fixingPass_subset (U : Finset α) (D : Finset (Finset α)) :
     fixingPass U D ⊆ D := filter_subset ..
@@ -30,12 +31,6 @@ theorem stable_subset_pass {U : Finset α} {D E : Finset (Finset α)} (sub : E �
   intro v hv hnot
   obtain ⟨u,hu,hnew⟩ := st F hF v hv hnot
   exact ⟨u,hu,sub hnew⟩
-
-def fixingPasses (U : Finset α) : ℕ → Finset (Finset α) → Finset (Finset α)
-  | 0, D => D
-  | r+1, D => fixingPasses U r (fixingPass U D)
-
-def terminal (U : Finset α) (D : Finset (Finset α)) := fixingPasses U D.card D
 
 private theorem passes_subset (U : Finset α) (r : ℕ) (D : Finset (Finset α)) :
     fixingPasses U r D ⊆ D := by
@@ -69,6 +64,7 @@ private theorem stable_after_card (U : Finset α) (r : ℕ) (D : Finset (Finset 
         Finset.ssubset_iff_subset_ne.mpr ⟨fixingPass_subset U D, fun h => st (fixingPass_eq_iff.mp h)⟩
       exact ih (fixingPass U D) (by omega)
 
+/-- **Lemma 4.1** (`lem:terminal`): what the fixing rule leaves is stable. -/
 theorem terminal_stable (U : Finset α) (D : Finset (Finset α)) : Stable U (terminal U D) :=
   stable_after_card U D.card D le_rfl
 
@@ -79,6 +75,7 @@ private theorem stable_subset_passes {U : Finset α} {E : Finset (Finset α)}
   | zero => exact sub
   | succ r ih => exact ih _ (stable_subset_pass sub st)
 
+/-- **Lemma 4.1** (`lem:terminal`): it contains every stable subfamily. -/
 theorem stable_subset_terminal {U : Finset α} {D E : Finset (Finset α)} (sub : E ⊆ D)
     (st : Stable U E) : E ⊆ terminal U D := stable_subset_passes _ _ sub st
 
@@ -96,9 +93,6 @@ theorem terminal_erase_fixable {U : Finset α} {D : Finset (Finset α)} {F : Fin
     rintro rfl
     exact fixable (stable_subset_pass (terminal_subset U D) (terminal_stable U D) hG)
 
-/-- All missing facets have been filled. -/
-def Completes (U : Finset α) (D : Finset (Finset α)) := terminal U D = ∅
-
 theorem completes_iff_no_stable {U : Finset α} {D : Finset (Finset α)} :
     Completes U D ↔ ¬ ∃ E ⊆ D, E.Nonempty ∧ Stable U E := by
   constructor
@@ -110,6 +104,7 @@ theorem completes_iff_no_stable {U : Finset α} {D : Finset (Finset α)} :
     by_contra bad
     exact absent ⟨terminal U D, terminal_subset .., Finset.ne_empty_iff_nonempty.mp bad, terminal_stable U D⟩
 
+/-- **Lemma 2.1** (`lem:restriction`), second part: no cut passes to a subfamily. -/
 theorem noCut_of_subset {U : Finset α} {D E : Finset (Finset α)} {k : ℕ} (h : NoCut k U D)
     (sub : E ⊆ D) : NoCut k U E := by
   intro P hp
@@ -119,9 +114,6 @@ theorem noCut_of_subset {U : Finset α} {D E : Finset (Finset α)} {k : ℕ} (h 
 omit [DecidableEq α] in
 theorem uniform_iff_subset {U : Finset α} {D : Finset (Finset α)} {k : ℕ} :
     Uniform k U D ↔ D ⊆ U.powersetCard k := by simp [Uniform, Finset.subset_iff, mem_powersetCard]
-
-/-- Covered quadruples from an arbitrary uniform deficit. -/
-def cover4 (U : Finset α) (D : Finset (Finset α)) := U.powersetCard 4 \ D
 
 theorem cover4_count {U : Finset α} {D : Finset (Finset α)} (h : Uniform 4 U D) :
     (cover4 U D).card + D.card = U.card.choose 4 := by
