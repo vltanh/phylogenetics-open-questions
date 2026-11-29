@@ -1,0 +1,163 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: v0.4
+project:
+  name: Optimal recognition of dense undirected level-one quarnets
+  description: Exact O(n^4) triangle-preserving dense qnet recognition, with concrete decorated-hierarchy
+    inverse composition and sharp deterministic and randomized query bounds. Raw network interpretation
+    explicitly uses the published HMSW representation theorem.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C85
+  - 68Q25
+  - 92D15
+sources:
+- title: Optimal recognition of dense undirected level-one quarnets
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/research/tob-dense-qnets-20261129/huber2018.1-dense-qnet-recognition/docs/paper.pdf
+  relationship: formalizes
+  note: All new numbered mathematical results use the same finite definitions and proof arguments as the
+    Lean drafts. The RAM complexity accounting is in prose; the raw graph interpretation invokes cited
+    background.
+- title: Quarnet inference rules for level-1 networks
+  authors:
+  - Katharina T. Huber
+  - Vincent Moulton
+  - Charles Semple
+  - Taoyang Wu
+  id: doi:10.1007/s11538-018-0450-2
+  type: article
+  location: https://www.math.canterbury.ac.nz/~c.semple/papers/HMSW18.pdf
+  relationship: background
+  note: 'The question after Theorem 4 asks to improve O(n^5) dense recognition. Proof of Theorem 2, manuscript
+    pp.8–12: Claims 1–3 establish representative-invariant flags and circles; the four-type case analysis
+    identifies qnets by their medians and flags. This existing raw-graph representation is external mathematical
+    background, not a custom Lean axiom.'
+  author_endorsement: not-contacted
+- title: Reconstructing a phylogenetic level-1 network from quartets
+  authors:
+  - Judith C. M. Keijsper
+  - Rudi A. Pendavingh
+  id: doi:10.1007/s11538-014-0022-z
+  type: article
+  relationship: background
+  note: Earlier O(n^3) reconstruction from displayed quartets containing a fixed anchor. Anchor reconstruction
+    is credited; bare quartet input does not retain triangle flags.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Complete source drafts for exact hierarchy recovery, actual port-label endpoint/rank recovery,
+    median-array decoding and trinet flag projections, explicit decorated-coordinate assembly and serialization,
+    candidate recognition soundness/completeness, deterministic adaptive traces and finite weighted randomized
+    query lower bounds. The paper uses these coordinates as its mathematical object. The published raw-graph
+    representation theorem, raw extraction of observations, and RAM cost analysis are cited/prose background
+    rather than kernel-formalized graph paths or program verification. No Lean compilation or kernel replay
+    was performed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  axiom_status: 'Permitted standard dependencies only; prepared #print axioms audit has not been executed.
+    Exact kernel-reported dependency lists are not claimed.'
+  main_results:
+  - declaration: DenseQnetChallenge.reconstruction_serialization
+    file: lean/palomar/DenseQnet/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DenseQnet/comparator.json
+    literature_dependencies:
+    - statement: Identification of finite decorated-tree medians, flags and circular ports with literal
+        level-1 qnet restrictions (used only for the paper graph corollary).
+      source: Huber–Moulton–Semple–Wu, proof of Theorem 2, pp.8–12.
+  - declaration: DenseQnetChallenge.recognition_complete
+    file: lean/palomar/DenseQnet/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DenseQnet/comparator.json
+  - declaration: DenseQnetChallenge.randomized_distinct_query_lower_bound
+    file: lean/palomar/DenseQnet/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/DenseQnet/comparator.json
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: One lead research agent, a separate port-order formalization/review agent, and root mathematical/source
+      review with an independently derived randomized coupling proof. Python exhaustive literal-graph
+      checks, LaTeX PDF rendering, local primary-source/API inspection. No Lean compiler invocation.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared research workspace
+    prompting_notes: Prioritize long-standing tree-of-blobs problems, avoid duplicate results, strengthen
+      toward a practical algorithm or hardness result, and prepare the reference-layout Palomar package
+      with source-reviewed Lean drafts; no compilation requested.
+  notes: AI agents developed the proof, code, paper and package under maintainer direction. No person
+    has checked the proof line by line. No kernel-check or Palomar acceptance result is asserted.
+fidelity:
+  divergences: The new numbered theorems are stated directly in the finite coordinate, query-tree and
+    rank models proved by Lean. The raw graph corollary explicitly invokes the published representation
+    rather than silently assuming a new reconstruction theorem. Complexity and executable implementation
+    are explained and independently tested, not formally program-verified.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex root agent
+  - OpenAI Codex independent order-proof agent
+  notes: Independent source review checked the median-array decoder and coordinate inverse, found and
+    fixed the positive taxon-label condition needed for reserved port 0, reviewed finite-order and random-query
+    proofs, and compared the executable solver with literal cactus restrictions. All 759375 five-taxon
+    tables were checked. No Lean compilation, kernel replay, comparator or NanoDa execution.
+alignment:
+  namespace: DenseQnetChallenge
+  statements:
+  - source: 'Lemma 1: exact hierarchy recovery'
+    lean:
+    - DenseQnetChallenge.pairCluster_eq_minimal
+    - DenseQnetChallenge.every_nonsingleton_is_pair
+    - DenseQnetChallenge.hierarchy_recovered
+    status: source-reviewed-draft
+  - source: 'Lemma 2: endpoint scan'
+    lean:
+    - DenseQnetChallenge.endpoint_step_exact
+    - DenseQnetChallenge.endpoint_fold_bounds
+    status: source-reviewed-draft
+  - source: 'Lemma 3: actual port-label order and permutation recovery'
+    lean: DenseQnetChallenge.local_order_recovery
+    status: source-reviewed-draft
+  - source: 'Lemma 4: actual median-array decoder and trinet flags'
+    lean:
+    - DenseQnetChallenge.median_decode_split
+    - DenseQnetChallenge.median_decode_cycle
+    - DenseQnetChallenge.split_projection_reads_flag
+    - DenseQnetChallenge.cycle_projection_reads_flag
+    status: source-reviewed-draft
+  - source: 'Theorem 5: concrete coordinate inverse and recognition'
+    lean:
+    - DenseQnetChallenge.hierarchy_assembly
+    - DenseQnetChallenge.reconstructed_local_orders
+    - DenseQnetChallenge.reconstruct_admissible
+    - DenseQnetChallenge.reconstruction_serialization
+    - DenseQnetChallenge.recognition_complete
+    - DenseQnetChallenge.recognition_sound
+    status: source-reviewed-draft
+  - source: 'Theorem 6: sharp deterministic and randomized query bounds'
+    lean:
+    - DenseQnetChallenge.every_coordinate_required
+    - DenseQnetChallenge.randomized_distinct_query_lower_bound
+    status: source-reviewed-draft
+acknowledgements: Lean 4, Mathlib, and the original authors for their representation theorem and open
+  question.
