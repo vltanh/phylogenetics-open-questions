@@ -52,12 +52,22 @@ lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
 python3 scripts/sync_challenge_defs.py --check
-bash ../../.github/scripts/verify_alignment_comparator.sh
+lake comparator --config palomar/MetricProjection/comparator.json
 cd ..
 python3 checks/reproduce.py
 ```
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`. The only admitted statements belong to the intentionally unproved Palomar Challenge; the library and Solution proofs contain no `sorry`, native-decision proofs or extra axioms. The comparator helper explicitly selects the bundled nanoda and con-ron kernels. On Linux it requires Bubblewrap and permission to create unprivileged user namespaces, as configured in the repository workflow. See `VALIDATION.md` for the actual checks run.
+These commands work from the question directory in the monorepo or from the root of the isolated submission archive. To run the exact comparator with all three kernels, execute the appropriate helper **from `lean/`**:
+
+```sh
+# Isolated submission archive: lean/ is immediately below the archive root.
+bash ../.github/scripts/verify_alignment_comparator.sh
+
+# Monorepo: lean/ is below kobayashi1998.2-metric-projection-bounds/.
+bash ../../.github/scripts/verify_alignment_comparator.sh
+```
+
+Lean and Mathlib are pinned to `v4.37.0-rc1`. The only admitted statements belong to the intentionally unproved Palomar Challenge; the library and Solution proofs contain no `sorry`, native-decision proofs or extra axioms. The comparator helper explicitly selects the bundled nanoda and con-ron kernels in addition to Lean's default kernel. On Linux it requires Bubblewrap and permission to create unprivileged user namespaces, as configured in the repository workflow. See `VALIDATION.md` for the actual checks run.
 
 ## Original and closest sources
 
