@@ -52,4 +52,4 @@ This is a generating-function extension of established subset optimization, not 
 
 The catalogue question remains **partial**: asymptotic distributions, other event models, and all missing-species conventions remain outside this result. Publication priority requires specialist review. No Palomar registration or submission was made.
 
-The-Anh Vu-Le directed the project; OpenAI GPT-6.2 Astra wrote the research draft, implementation, and Lean source, with parallel agent source review. Apache-2.0.
+The-Anh Vu-Le directed the project; OpenAI ChatGPT agents wrote the research draft, implementation, and Lean source, with parallel agent source review. Apache-2.0.
