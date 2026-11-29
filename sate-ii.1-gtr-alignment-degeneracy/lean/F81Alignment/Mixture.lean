@@ -1,5 +1,6 @@
 module
 public import F81Alignment.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum

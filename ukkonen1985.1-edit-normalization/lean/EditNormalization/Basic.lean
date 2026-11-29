@@ -24,7 +24,7 @@ theorem nonnegative (hw : w.Nonnegative) {x y : List α} {c : ℝ}
   | del a h ih => exact add_nonneg hw.2.1 ih
   | ins b h ih => exact add_nonneg hw.1 ih
 
-theorem prefix (l : List α) {x y : List α} {c : ℝ} (h : Basic w x y c) :
+theorem prepend (l : List α) {x y : List α} {c : ℝ} (h : Basic w x y c) :
     Basic w (l ++ x) (l ++ y) c := by
   induction l with
   | nil => exact h
@@ -41,7 +41,7 @@ theorem suffix (r : List α) {x y : List α} {c : ℝ} (h : Basic w x y c) :
 
 theorem context (l r : List α) {x y : List α} {c : ℝ} (h : Basic w x y c) :
     Basic w (l ++ x ++ r) (l ++ y ++ r) c := by
-  simpa only [List.append_assoc] using prefix l (suffix r h)
+  simpa only [List.append_assoc] using prepend l (suffix r h)
 
 /-- Composition of ordinary alignments by deleting middle-only letters and merging
 substitutions. It neither assumes nor invokes an edit-distance triangle inequality. -/

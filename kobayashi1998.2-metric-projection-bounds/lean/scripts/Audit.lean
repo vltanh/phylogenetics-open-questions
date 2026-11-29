@@ -1,6 +1,7 @@
 module
 
 public import MetricProjection.Witness
+public import MetricProjection.HypermetricWitness
 public import MetricProjection.Solution
 
 #print axioms MetricProjection.pairCost_metric
@@ -11,3 +12,10 @@ public import MetricProjection.Solution
 #print axioms MetricProjection.pair_optimal
 #print axioms MetricProjection.triple_optimal
 #print axioms MetricProjection.strict_witness
+#print axioms MetricProjection.unit_pairCost_hypermetric
+#print axioms MetricProjection.HyperWitness.pair_optimal
+#print axioms MetricProjection.HyperWitness.triple_optimal
+#print axioms MetricProjection.HyperWitness.five_hypermetric_certificate
+#print axioms MetricProjection.HyperWitness.unit_pathCost_integral
+#print axioms MetricProjection.HyperWitness.strict_hypermetric_witness
+#print axioms MetricProjection.HyperWitness.full_hypermetric_relaxation

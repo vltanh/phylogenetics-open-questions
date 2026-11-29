@@ -1,13 +1,6 @@
 name: Alignment formal proofs
 
 on:
-  push:
-    branches: [research/alignment-theory-20261129]
-    paths:
-      - 'ukkonen1985.1-edit-normalization/**'
-      - 'sate-ii.1-gtr-alignment-degeneracy/**'
-      - 'kobayashi1998.2-metric-projection-bounds/**'
-      - '.github/workflows/alignment-lean.yml'
   pull_request:
     paths:
       - 'ukkonen1985.1-edit-normalization/**'
@@ -49,4 +42,7 @@ jobs:
           use-mathlib-cache: true
       - name: Audit proof axioms
         working-directory: ${{ matrix.package }}/lean
-        run: lake env lean scripts/Audit.lean
+        run: |
+          set -euo pipefail
+          lake env lean scripts/Audit.lean | tee axiom-audit.log
+          python "${GITHUB_WORKSPACE}/.github/scripts/check_alignment_axioms.py" axiom-audit.log

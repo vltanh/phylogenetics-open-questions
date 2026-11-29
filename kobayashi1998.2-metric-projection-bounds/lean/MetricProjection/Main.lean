@@ -67,14 +67,14 @@ theorem pairCost_metric {δ : Option α → Option α → ℚ} (hδ : MetricScor
 variable {R E V K : Type} [Fintype R] [Fintype E]
 
 /-- Weak duality for checked rational certificates; no optimizer is trusted. -/
-theorem certificate_bound {a : R → E → ℚ} {w : E → ℚ} {λ : R → ℚ}
-    (h : Certificate a w λ) {b : R → ℚ} {x : E → ℚ}
+theorem certificate_bound {a : R → E → ℚ} {w : E → ℚ} {weights : R → ℚ}
+    (h : Certificate a w weights) {b : R → ℚ} {x : E → ℚ}
     (hx : ∀ e, 0 ≤ x e) (hb : ∀ r, b r ≤ ∑ e, a r e * x e) :
-    ∑ r, λ r * b r ≤ ∑ e, w e * x e := by
+    ∑ r, weights r * b r ≤ ∑ e, w e * x e := by
   calc
-    ∑ r, λ r * b r ≤ ∑ r, λ r * (∑ e, a r e * x e) :=
+    ∑ r, weights r * b r ≤ ∑ r, weights r * (∑ e, a r e * x e) :=
       Finset.sum_le_sum (fun r _ => mul_le_mul_of_nonneg_left (hb r) (h.nonneg r))
-    _ = ∑ e, (∑ r, λ r * a r e) * x e := by
+    _ = ∑ e, (∑ r, weights r * a r e) * x e := by
       simp_rw [Finset.mul_sum, Finset.sum_mul, mul_assoc]
       rw [Finset.sum_comm]
     _ ≤ ∑ e, w e * x e :=
@@ -82,11 +82,11 @@ theorem certificate_bound {a : R → E → ℚ} {w : E → ℚ} {λ : R → ℚ}
 
 /-- Fixed certificates preserve one-step consistency, including zero-valued rows
 for column-valid constraints such as triangle and hypermetric inequalities. -/
-theorem certificate_consistent {a : R → E → ℚ} {w : E → ℚ} {λ : R → ℚ}
-    (h : Certificate a w λ) {h₀ h₁ : R → ℚ} {c : E → ℚ}
+theorem certificate_consistent {a : R → E → ℚ} {w : E → ℚ} {weights : R → ℚ}
+    (h : Certificate a w weights) {h₀ h₁ : R → ℚ} {c : E → ℚ}
     (hc : ∀ e, 0 ≤ c e)
     (step : ∀ r, h₀ r ≤ (∑ e, a r e * c e) + h₁ r) :
-    ∑ r, λ r * h₀ r ≤ (∑ e, w e * c e) + ∑ r, λ r * h₁ r := by
+    ∑ r, weights r * h₀ r ≤ (∑ e, w e * c e) + ∑ r, weights r * h₁ r := by
   have hb : ∀ r, h₀ r - h₁ r ≤ ∑ e, a r e * c e := by
     intro r
     linarith [step r]

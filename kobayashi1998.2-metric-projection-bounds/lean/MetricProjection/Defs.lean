@@ -58,9 +58,9 @@ structure PairMetric {I : Type} (x : I → I → ℚ) : Prop where
 /-- A general finite rational lower-bound certificate. Rows can include projected
 alignment bounds and zero-right-hand-side metric inequalities. -/
 structure Certificate {R E : Type} [Fintype R] (a : R → E → ℚ)
-    (objective : E → ℚ) (λ : R → ℚ) : Prop where
-  nonneg : ∀ r, 0 ≤ λ r
-  capacity : ∀ e, ∑ r, λ r * a r e ≤ objective e
+    (objective : E → ℚ) (weights : R → ℚ) : Prop where
+  nonneg : ∀ r, 0 ≤ weights r
+  capacity : ∀ e, ∑ r, weights r * a r e ≤ objective e
 
 /-- A pattern family need not contain every pair or every fixed-size subset. -/
 def patternCost {I α : Type} [Fintype I] [LinearOrder I]

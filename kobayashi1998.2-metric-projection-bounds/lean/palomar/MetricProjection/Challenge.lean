@@ -64,9 +64,9 @@ structure PairMetric {I : Type} (x : I → I → ℚ) : Prop where
 /-- A general finite rational lower-bound certificate. Rows can include projected
 alignment bounds and zero-right-hand-side metric inequalities. -/
 structure Certificate {R E : Type} [Fintype R] (a : R → E → ℚ)
-    (objective : E → ℚ) (λ : R → ℚ) : Prop where
-  nonneg : ∀ r, 0 ≤ λ r
-  capacity : ∀ e, ∑ r, λ r * a r e ≤ objective e
+    (objective : E → ℚ) (weights : R → ℚ) : Prop where
+  nonneg : ∀ r, 0 ≤ weights r
+  capacity : ∀ e, ∑ r, weights r * a r e ≤ objective e
 
 /-- A pattern family need not contain every pair or every fixed-size subset. -/
 def patternCost {I α : Type} [Fintype I] [LinearOrder I]
@@ -166,6 +166,49 @@ def MetricFeasible (v : Fin 10 → ℚ) : Prop :=
 def metricVector : Fin 10 → ℚ := ![1, 1, 1, 2, 2, 2, 3, 2, 3, 1]
 
 end MetricProjection
+
+namespace MetricProjection.HyperWitness
+
+open scoped BigOperators
+
+def witnessSequences : Fin 5 → List Bool :=
+  ![[false, true], [true, true], [true, false], [true], [false]]
+
+def pairPatterns : Fin 10 → Fin 2 → Fin 5 :=
+  ![![0, 1], ![0, 2], ![0, 3], ![0, 4], ![1, 2], ![1, 3], ![1, 4], ![2, 3], ![2, 4], ![3, 4]]
+
+def pairValues : Fin 10 → ℚ :=
+  ![1, 2, 1, 1, 1, 1, 2, 1, 1, 1]
+
+def triplePatterns : Fin 10 → Fin 3 → Fin 5 :=
+  ![![0, 1, 2], ![0, 1, 3], ![0, 1, 4], ![0, 2, 3], ![0, 2, 4], ![0, 3, 4], ![1, 2, 3], ![1, 2, 4], ![1, 3, 4], ![2, 3, 4]]
+
+def tripleValues : Fin 10 → ℚ :=
+  ![4, 3, 4, 4, 4, 4, 3, 4, 4, 4]
+
+def witnessPath : List (Move 5) :=
+  [![true, true, true, true, true], ![true, true, true, false, false]]
+
+def pairVector (v : Fin 10 → ℚ) (i j : Fin 5) : ℚ :=
+  ∑ p : Fin 10, if (pairPatterns p 0 = i ∧ pairPatterns p 1 = j) ∨
+      (pairPatterns p 0 = j ∧ pairPatterns p 1 = i) then v p else 0
+
+def ProjectionFeasible (v : Fin 10 → ℚ) : Prop :=
+  (∀ p, pairValues p ≤ v p) ∧
+  (∀ p, tripleValues p ≤
+    pairVector v (triplePatterns p 0) (triplePatterns p 1) +
+    pairVector v (triplePatterns p 0) (triplePatterns p 2) +
+    pairVector v (triplePatterns p 1) (triplePatterns p 2))
+
+def metricVector : Fin 10 → ℚ := ![1, 2, 1, 1, 1, 1, 2, 1, 1, 2]
+
+def hyperVector : Fin 10 → ℚ := ![1, 2, 4/3, 1, 1, 1, 2, 4/3, 1, 5/3]
+
+def HypermetricFeasible (v : Fin 10 → ℚ) : Prop :=
+  ∀ b : Fin 5 → ℤ, (∑ i, b i) = 1 →
+    (∑ i, ∑ j, (b i : ℚ) * (b j : ℚ) * pairVector v i j) ≤ 0
+
+end MetricProjection.HyperWitness
 -- END SHARED DEFINITIONS
 
 namespace MetricProjectionChallenge
@@ -180,17 +223,17 @@ theorem pairCost_metric {δ : Option α → Option α → ℚ} (hδ : MetricScor
     (A : Alignment I α) : PairMetric (pairCost δ A) := by
   sorry
 
-theorem certificate_bound {a : R → E → ℚ} {w : E → ℚ} {λ : R → ℚ}
-    (h : Certificate a w λ) {b : R → ℚ} {x : E → ℚ}
+theorem certificate_bound {a : R → E → ℚ} {w : E → ℚ} {weights : R → ℚ}
+    (h : Certificate a w weights) {b : R → ℚ} {x : E → ℚ}
     (hx : ∀ e, 0 ≤ x e) (hb : ∀ r, b r ≤ ∑ e, a r e * x e) :
-    ∑ r, λ r * b r ≤ ∑ e, w e * x e := by
+    ∑ r, weights r * b r ≤ ∑ e, w e * x e := by
   sorry
 
-theorem certificate_consistent {a : R → E → ℚ} {w : E → ℚ} {λ : R → ℚ}
-    (h : Certificate a w λ) {h₀ h₁ : R → ℚ} {c : E → ℚ}
+theorem certificate_consistent {a : R → E → ℚ} {w : E → ℚ} {weights : R → ℚ}
+    (h : Certificate a w weights) {h₀ h₁ : R → ℚ} {c : E → ℚ}
     (hc : ∀ e, 0 ≤ c e)
     (step : ∀ r, h₀ r ≤ (∑ e, a r e * c e) + h₁ r) :
-    ∑ r, λ r * h₀ r ≤ (∑ e, w e * c e) + ∑ r, λ r * h₁ r := by
+    ∑ r, weights r * h₀ r ≤ (∑ e, w e * c e) + ∑ r, weights r * h₁ r := by
   sorry
 
 theorem maximum_consistent [DecidableEq K] (C : Finset K) (hne : C.Nonempty)
@@ -234,4 +277,68 @@ theorem strict_witness :
       pathCost unitScore witnessSequences (zeroState 5 3) witnessPath = 18) := by
   sorry
 
+theorem unit_pairCost_hypermetric {I α : Type} [Fintype I] [Fintype α]
+    [DecidableEq α] (b : I → ℤ) (hb : ∑ i, b i = 1) (A : Alignment I α) :
+    (∑ i, ∑ j, (b i : ℚ) * (b j : ℚ) * pairCost unitScore A i j) ≤ 0 := by
+  sorry
+
 end MetricProjectionChallenge
+
+namespace MetricProjectionChallenge.HyperWitness
+
+open scoped BigOperators
+
+open MetricProjection MetricProjection.HyperWitness
+
+theorem pair_optimal (p : Fin 10) :
+    (∀ ms, GridAlignment (witnessSequences ∘ pairPatterns p) (zeroState 2 2) ms →
+      pairValues p ≤ pathCost unitScore (witnessSequences ∘ pairPatterns p)
+        (zeroState 2 2) ms) ∧
+    ∃ ms, GridAlignment (witnessSequences ∘ pairPatterns p) (zeroState 2 2) ms ∧
+      pathCost unitScore (witnessSequences ∘ pairPatterns p) (zeroState 2 2) ms =
+        pairValues p := by
+  sorry
+
+theorem triple_optimal (p : Fin 10) :
+    (∀ ms, GridAlignment (witnessSequences ∘ triplePatterns p) (zeroState 3 2) ms →
+      tripleValues p ≤ pathCost unitScore (witnessSequences ∘ triplePatterns p)
+        (zeroState 3 2) ms) ∧
+    ∃ ms, GridAlignment (witnessSequences ∘ triplePatterns p) (zeroState 3 2) ms ∧
+      pathCost unitScore (witnessSequences ∘ triplePatterns p) (zeroState 3 2) ms =
+        tripleValues p := by
+  sorry
+
+theorem five_hypermetric_certificate (x : Fin 5 → Fin 5 → ℚ)
+    (h01 : 1 ≤ x 0 1) (h02 : 2 ≤ x 0 2) (h12 : 1 ≤ x 1 2)
+    (h13 : 1 ≤ x 1 3) (h14 : 2 ≤ x 1 4)
+    (h034 : 4 ≤ x 0 3 + x 0 4 + x 3 4)
+    (h234 : 4 ≤ x 2 3 + x 2 4 + x 3 4)
+    (hp : x 0 2 + x 1 3 + x 1 4 + x 3 4 ≤
+      x 0 1 + x 0 3 + x 0 4 + x 1 2 + x 2 3 + x 2 4) :
+    40 ≤ 3 * (x 0 1 + x 0 2 + x 0 3 + x 0 4 + x 1 2 +
+      x 1 3 + x 1 4 + x 2 3 + x 2 4 + x 3 4) := by
+  sorry
+
+theorem unit_pathCost_integral {n L : ℕ} {α : Type} [DecidableEq α]
+    (S : Fin n → List α) (s : GridState n L) (ms : List (Move n)) :
+    ∃ N : ℕ, pathCost unitScore S s ms = (N : ℚ) := by
+  sorry
+
+theorem strict_hypermetric_witness :
+    (ProjectionFeasible metricVector ∧ PairMetric (pairVector metricVector) ∧
+      (∑ p, metricVector p) = 13) ∧
+    (∀ v, ProjectionFeasible v → 13 ≤ ∑ p, v p) ∧
+    (∀ ms, GridAlignment witnessSequences (zeroState 5 2) ms →
+      14 ≤ pathCost unitScore witnessSequences (zeroState 5 2) ms) ∧
+    (GridAlignment witnessSequences (zeroState 5 2) witnessPath ∧
+      pathCost unitScore witnessSequences (zeroState 5 2) witnessPath = 14) := by
+  sorry
+
+theorem full_hypermetric_relaxation :
+    (ProjectionFeasible hyperVector ∧ PairMetric (pairVector hyperVector) ∧
+      HypermetricFeasible hyperVector ∧ (∑ p, hyperVector p) = 40/3) ∧
+    (∀ v, ProjectionFeasible v → PairMetric (pairVector v) →
+      HypermetricFeasible v → 40/3 ≤ ∑ p, v p) := by
+  sorry
+
+end MetricProjectionChallenge.HyperWitness

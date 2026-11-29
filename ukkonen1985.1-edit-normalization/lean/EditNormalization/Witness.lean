@@ -50,15 +50,15 @@ theorem witness_attains (a b c : α) :
   · have h : Basic w [a,b] [b,c,a]
         (w.substitution + (w.substitution + (w.insertion + 0))) :=
         .sub a b (.sub b c (.ins a .nil))
-    simpa only [swapThreshold, min_eq_left hs] using (by
-      convert h using 1 <;> ring : Basic w [a,b] [b,c,a]
-        (w.insertion + 2 * w.substitution))
+    have hc : w.substitution + (w.substitution + (w.insertion + 0)) =
+        w.insertion + 2 * w.substitution := by ring
+    simpa only [hc, swapThreshold, min_eq_left hs] using h
   · have h : Basic w [a,b] [b,c,a]
         (w.deletion + (w.insertion + (w.insertion + 0))) :=
         .del a (.keep b (.ins c (.ins a .nil)))
-    simpa only [swapThreshold, min_eq_right (le_of_not_ge hs)] using (by
-      convert h using 1 <;> ring : Basic w [a,b] [b,c,a]
-        (w.insertion + (w.insertion + w.deletion)))
+    have hc : w.deletion + (w.insertion + (w.insertion + 0)) =
+        w.insertion + (w.insertion + w.deletion) := by ring
+    simpa only [hc, swapThreshold, min_eq_right (le_of_not_ge hs)] using h
 
 /-- A cheap swap has a concrete unrestricted script with no equally cheap restricted one. -/
 theorem cheap_swap_obstruction (hw : w.Nonnegative) (a b c : α)

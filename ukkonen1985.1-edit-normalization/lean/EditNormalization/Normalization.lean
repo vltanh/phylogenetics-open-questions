@@ -48,13 +48,13 @@ theorem step_normalizes (hτ : ∀ a b : α, a ≠ b → swapThreshold w ≤ τ 
   cases h with
   | sub l r a b =>
       refine ⟨w.substitution, ?_, le_rfl⟩
-      simpa using (Basic.sub a b (Basic.refl r)).prefix l
+      simpa using (Basic.sub a b (Basic.refl r)).prepend l
   | del l r a =>
       refine ⟨w.deletion, ?_, le_rfl⟩
-      simpa using (Basic.del a (Basic.refl r)).prefix l
+      simpa using (Basic.del a (Basic.refl r)).prepend l
   | ins l r b =>
       refine ⟨w.insertion, ?_, le_rfl⟩
-      simpa using (Basic.ins b (Basic.refl r)).prefix l
+      simpa using (Basic.ins b (Basic.refl r)).prepend l
   | swap l r a b hab =>
       obtain ⟨d, hd, hdc⟩ := Basic.remove_swap a b (hτ a b hab)
       exact ⟨d, by simpa using hd.context l r, hdc⟩
@@ -86,7 +86,7 @@ theorem trans {x y z : List α} {a b : ℝ}
   | refl x => simpa using hyz
   | cons hstep hscript ih => simpa only [add_assoc] using cons hstep ih
 
-theorem prefix (l : List α) {x y : List α} {c : ℝ} (h : Script w τ x y c) :
+theorem prepend (l : List α) {x y : List α} {c : ℝ} (h : Script w τ x y c) :
     Script w τ (l ++ x) (l ++ y) c := by
   induction h with
   | refl x => exact .refl _
@@ -122,14 +122,14 @@ theorem script {x y : List α} {c : ℝ} (h : Restricted w τ x y c) :
     Script w τ x y c := by
   induction h with
   | nil => exact .refl []
-  | keep a h ih => simpa using ih.prefix [a]
+  | keep a h ih => simpa using ih.prepend [a]
   | @sub a b x y c h ih =>
-      exact .cons (Step.sub [] x a b) (by simpa using ih.prefix [b])
+      exact .cons (Step.sub [] x a b) (by simpa using ih.prepend [b])
   | @del a x y c h ih => exact .cons (Step.del [] x a) ih
   | @ins b x y c h ih =>
-      exact .cons (Step.ins [] x b) (by simpa using ih.prefix [b])
+      exact .cons (Step.ins [] x b) (by simpa using ih.prepend [b])
   | @swap a b hab x y c h ih =>
-      exact .cons (Step.swap [] x a b hab) (by simpa using ih.prefix [b,a])
+      exact .cons (Step.swap [] x a b hab) (by simpa using ih.prepend [b,a])
 
 theorem nonnegative (hw : w.Nonnegative) (ht : ∀ a b : α, a ≠ b → 0 ≤ τ a b)
     {x y : List α} {c : ℝ} (h : Restricted w τ x y c) : 0 ≤ c :=

@@ -7,6 +7,8 @@ public import MetricProjection.HypermetricData
 
 namespace MetricProjection.HyperWitness
 
+open scoped BigOperators
+
 set_option maxRecDepth 100000
 set_option maxHeartbeats 20000000
 
@@ -33,6 +35,38 @@ theorem triple_attaining : ∀ p : Fin 10,
     follows (witnessSequences ∘ triplePatterns p) (zeroState 3 2) (triplePaths p) = true ∧
     pathCost unitScore (witnessSequences ∘ triplePatterns p) (zeroState 3 2)
       (triplePaths p) = tripleValues p := by decide
+
+/-- Every reported pair optimum is both a universal lower bound and attained. -/
+theorem pair_optimal (p : Fin 10) :
+    (∀ ms, GridAlignment (witnessSequences ∘ pairPatterns p) (zeroState 2 2) ms →
+      pairValues p ≤ pathCost unitScore (witnessSequences ∘ pairPatterns p)
+        (zeroState 2 2) ms) ∧
+    ∃ ms, GridAlignment (witnessSequences ∘ pairPatterns p) (zeroState 2 2) ms ∧
+      pathCost unitScore (witnessSequences ∘ pairPatterns p) (zeroState 2 2) ms =
+        pairValues p := by
+  constructor
+  · intro ms h
+    have hb := potential_bound (pair_tables_valid p) h
+    rw [pair_initial] at hb
+    exact hb
+  · exact ⟨pairPaths p, (follows_iff _ _ _).mp (pair_attaining p).1,
+      (pair_attaining p).2⟩
+
+/-- Every reported triple optimum is both a universal lower bound and attained. -/
+theorem triple_optimal (p : Fin 10) :
+    (∀ ms, GridAlignment (witnessSequences ∘ triplePatterns p) (zeroState 3 2) ms →
+      tripleValues p ≤ pathCost unitScore (witnessSequences ∘ triplePatterns p)
+        (zeroState 3 2) ms) ∧
+    ∃ ms, GridAlignment (witnessSequences ∘ triplePatterns p) (zeroState 3 2) ms ∧
+      pathCost unitScore (witnessSequences ∘ triplePatterns p) (zeroState 3 2) ms =
+        tripleValues p := by
+  constructor
+  · intro ms h
+    have hb := potential_bound (triple_tables_valid p) h
+    rw [triple_initial] at hb
+    exact hb
+  · exact ⟨triplePaths p, (follows_iff _ _ _).mp (triple_attaining p).1,
+      (triple_attaining p).2⟩
 
 theorem pair_projection_lower (p : Fin 10) {ms : List (Move 5)}
     (h : GridAlignment witnessSequences (zeroState 5 2) ms) :
@@ -189,5 +223,84 @@ theorem strict_hypermetric_witness :
       pathCost unitScore witnessSequences (zeroState 5 2) witnessPath = 14) := by
   exact ⟨⟨metric_feasible, metric_vector_metric, metric_total⟩,
     fun _ h => plain_lower h, fun _ h => witness_lower h, witness_attaining⟩
+
+/-- A feasible point attaining the full hypermetric-relaxation optimum. -/
+def hyperVector : Fin 10 → ℚ := ![1, 2, 4/3, 1, 1, 1, 2, 4/3, 1, 5/3]
+
+/-- Seven binary cuts whose pair vector is three times `hyperVector`. -/
+def hyperColumns : Alignment (Fin 5) Bool :=
+  [![some true, some true, some false, some false, some false],
+   ![some false, some true, some true, some false, some false],
+   ![some false, some false, some false, some true, some false],
+   ![some true, some true, some false, some true, some false],
+   ![some true, some true, some false, some true, some false],
+   ![some false, some true, some true, some true, some false],
+   ![some false, some true, some true, some true, some false]]
+
+def HypermetricFeasible (v : Fin 10 → ℚ) : Prop :=
+  ∀ b : Fin 5 → ℤ, (∑ i, b i) = 1 →
+    (∑ i, ∑ j, (b i : ℚ) * (b j : ℚ) * pairVector v i j) ≤ 0
+
+theorem hyper_feasible : ProjectionFeasible hyperVector := by
+  unfold ProjectionFeasible
+  decide
+
+theorem hyper_vector_metric : PairMetric (pairVector hyperVector) := by
+  constructor <;> decide
+
+theorem hyper_total : ∑ p, hyperVector p = 40/3 := by decide
+
+theorem hyper_columns_scaled : ∀ i j : Fin 5,
+    pairCost unitScore hyperColumns i j = 3 * pairVector hyperVector i j := by
+  decide
+
+/-- This point satisfies every integer hypermetric inequality, not only the
+pentagonal inequality used by the lower certificate. -/
+theorem hyper_vector_hypermetric : HypermetricFeasible hyperVector := by
+  intro b hb
+  have hh := unit_pairCost_hypermetric b hb hyperColumns
+  simp_rw [hyper_columns_scaled] at hh
+  have he : (∑ i, ∑ j, (b i : ℚ) * (b j : ℚ) *
+      (3 * pairVector hyperVector i j)) =
+      3 * (∑ i, ∑ j, (b i : ℚ) * (b j : ℚ) * pairVector hyperVector i j) := by
+    simp only [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  rw [he] at hh
+  linarith
+
+theorem hypermetric_relaxation_lower {v : Fin 10 → ℚ}
+    (hv : ProjectionFeasible v) (hm : PairMetric (pairVector v))
+    (hhyper : HypermetricFeasible v) : 40/3 ≤ ∑ p, v p := by
+  have hh := hhyper hyperWeights hyperWeights_sum
+  simp only [Fin.sum_univ_succ] at hh
+  norm_num [hyperWeights] at hh
+  simp only [hm.self 0, hm.self 1, hm.self 2, hm.self 3, hm.self 4,
+    hm.symm 1 0, hm.symm 2 0, hm.symm 3 0, hm.symm 4 0,
+    hm.symm 2 1, hm.symm 3 1, hm.symm 4 1,
+    hm.symm 3 2, hm.symm 4 2, hm.symm 4 3] at hh
+  have h01 := hv.1 0
+  have h02 := hv.1 1
+  have h12 := hv.1 4
+  have h13 := hv.1 5
+  have h14 := hv.1 6
+  have h034 := hv.2 5
+  have h234 := hv.2 9
+  simp [pairVector, pairPatterns, triplePatterns, pairValues, tripleValues,
+    Fin.sum_univ_succ] at hh h01 h02 h12 h13 h14 h034 h234 ⊢
+  linarith
+
+/-- Adding the entire hypermetric family gives exact LP value 40/3; integer
+alignment scores therefore have lower bound 14, attained by `witnessPath`. -/
+theorem full_hypermetric_relaxation :
+    (ProjectionFeasible hyperVector ∧ PairMetric (pairVector hyperVector) ∧
+      HypermetricFeasible hyperVector ∧ (∑ p, hyperVector p) = 40/3) ∧
+    (∀ v, ProjectionFeasible v → PairMetric (pairVector v) →
+      HypermetricFeasible v → 40/3 ≤ ∑ p, v p) := by
+  exact ⟨⟨hyper_feasible, hyper_vector_metric, hyper_vector_hypermetric, hyper_total⟩,
+    fun _ hv hm hh => hypermetric_relaxation_lower hv hm hh⟩
 
 end MetricProjection.HyperWitness
