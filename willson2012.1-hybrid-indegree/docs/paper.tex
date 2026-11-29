@@ -1,0 +1,190 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pset}{\operatorname{Pa}}
+\newcommand{\pa}{\alpha}
+\newcommand{\Anc}{\preceq}
+\title{Known inheritance identifies arc lengths in normal phylogenetic networks of arbitrary degree}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study the recovery of arc lengths from tree-average distances on a known rooted phylogenetic network. Incoming hybrid arcs have length zero, the root is among the observed vertices, and independent parental choices have specified positive probabilities. We prove that all remaining arc lengths are identifiable on every normal network, with no bound on hybrid indegree, hybrid outdegree, or the number and arrangement of reticulations. Normal vertices of indegree and outdegree one must be observed. The proof gives an explicit inverse using rooted distance contrasts and normal descendant witnesses. It extends the specified-inheritance part of Willson's 2012 theorem beyond semibinary networks, including arbitrary nonuniform inheritance. A separate result describes the complete positive parameter fibers of an arbitrary-parent star scaffold when inheritance probabilities are unknown. The graph theorem, witness existence, inverse identities, finite polynomial model and fiber characterization are formalized in Lean 4.
+\end{abstract}
+
+\section{Problem and contribution}
+A distance method for a network needs a precise account of what its distances determine. Even when the directed graph is supplied, the numerical parameters can be confounded. The problem addressed here is to recover arc lengths from the expectation of distances in randomly displayed trees.
+
+Willson~\cite{willson2012} proved recovery on normal networks whose hybrids have two parents and one child. Each hybrid has either specified equal inheritance probabilities or an additional side configuration permitting recovery of unknown probabilities. Section~6 of that paper asks whether the indegree restriction can be removed. The present result settles the specified-inheritance part for every indegree and also removes the outdegree restriction. It permits any specified positive inheritance probabilities.
+
+\begin{theorem}[Identifiability with specified inheritance]\label{thm:main}
+Let $N$ be a finite rooted directed acyclic graph with observation set $X$. Assume:
+\begin{enumerate}
+\item the root is in $X$; every other vertex has at least one parent;
+\item every unobserved vertex has a child of indegree one;
+\item an unobserved vertex of indegree one has at least two children;
+\item distinct parents of the same vertex are incomparable by directed ancestry.
+\end{enumerate}
+Assign zero length to all arcs entering vertices of indegree at least two, and nonnegative lengths to the remaining arcs. At each nonroot vertex, choose one parent independently, with specified strictly positive probabilities summing to one. Then the tree-average distances on $X$ uniquely determine every arc length.
+\end{theorem}
+
+The fourth condition is the no-shortcut condition. The second is tree-child visibility, in the convention that observed vertices need not satisfy it. These conditions include Willson's normal networks. The theorem allows zero normal arc lengths. It is a population statement about exact tree-average distances on a supplied graph, with the root observed. It does not infer an unobserved root, recover an unknown topology, or estimate unknown inheritance probabilities.
+
+The observation of the root is part of the model, rather than a consequence of merely including an arbitrary outgroup in an alignment. Its distances must be the rooted tree-average distances assumed in the theorem. Likewise, zero incoming hybrid lengths fix the convention under which the numerical parameters are recovered.
+
+\paragraph{Related work.}
+Willson's subsequent work~\cite{willson2013} reconstructs topology from tree-average distances for a restricted class, with a guarantee for a single reticulation cycle. Xu and An\'e~\cite{xuane2023} study what average distances identify without an observed root, including general-network obstructions and a mixed representation for level-1 networks. Those results treat a different parameterization and distinguish the ambiguities associated with roots, reticulation-adjacent lengths and small cycles. The present theorem supplies a uniform length-recovery result once the rooted normal graph, zero hybrid-edge convention and positive inheritance probabilities are fixed. Reconstruction from shortest inter-taxon distances~\cite{bordewich2018} concerns a different observable from the averages used here.
+
+\section{A finite polynomial model}
+Choose a topological ordering of the vertices as $V=\{0,\ldots,n\}$, with root $0$. Write $\Pset(v)$ for the parents of $v$. Thus every $p\in\Pset(v)$ satisfies $p<v$. A \emph{normal} vertex has one parent; a \emph{hybrid} has at least two. Put $w(0)=0$, put $w(v)=0$ at hybrids, and let $w(v)$ be the length of the unique incoming arc at a normal vertex. Write $\pa_{vp}>0$ for the probability of selecting $p\in\Pset(v)$, with
+\[\sum_{p\in\Pset(v)}\pa_{vp}=1\qquad(v\ne0).\]
+
+It is useful to define the common-root-path kernel $K$ by a finite recursion:
+\begin{align}
+K(v,v)&=w(v)+\sum_{p\in\Pset(v)}\pa_{vp}K(p,p),\label{eq:diagonal}\\
+K(u,v)&=\sum_{p\in\Pset(v)}\pa_{vp}K(u,p)\quad(u<v),\label{eq:earlier}\\
+K(v,u)&=K(u,v).\nonumber
+\end{align}
+In a displayed tree, $K(u,v)$ is the length shared by the two root paths, averaged over independent parent choices. The recursion is also the direct two-lineage ancestral description of this average: move the later of two different vertices to its chosen parent, or, when the vertices coincide, add its incoming length and move both together. Every move decreases the maximum topological index, so this definition is finite. The distances are
+\begin{equation}
+d(u,v)=K(u,u)+K(v,v)-2K(u,v).\label{eq:distance}
+\end{equation}
+The formalization also defines the displayed-tree expectation directly. Start with the zero root-path matrix and attach vertices in topological order. Attaching $v$ to its chosen parent $p$ preserves old entries, sets the new diagonal to $M(p,p)+w(v)$, and sets each new off-diagonal entry to $M(u,p)$. Nested finite sums, with factors $\alpha_{vp}$, average an arbitrary function of the resulting matrix over all independent parent choices. Induction on the number of attached vertices shows that its expected entries satisfy~\eqref{eq:diagonal}--\eqref{eq:earlier}; linearity then gives~\eqref{eq:distance}. This equality with the explicit displayed-tree law is proved in Lean.
+
+\begin{lemma}\label{lem:unique}
+Equations~\eqref{eq:diagonal}--\eqref{eq:earlier}, together with symmetry, have a unique solution $K$ for every $w$. Moreover,
+\begin{equation}
+K(0,v)=0,\qquad K(v,v)=d(0,v),\qquad
+K(u,v)=\frac{d(0,u)+d(0,v)-d(u,v)}2.\label{eq:contrast}
+\end{equation}
+\end{lemma}
+\begin{proof}
+For the diagonal, every recursive argument is $(p,p)$ with $p<v$. For $u<v$, each argument $(u,p)$ has maximum index less than $v$. The other ordering follows by symmetry. Induction on the maximum index therefore constructs and uniquely determines $K$ using only addition and multiplication. The same induction gives $K(0,v)=0$, beginning with $K(0,0)=w(0)=0$. The remaining equalities follow from~\eqref{eq:distance}.
+\end{proof}
+The last formula is observable whenever $u,v\in X$. We use it without estimating any unobserved vertex first.
+
+\section{Normal witnesses and the inverse}
+A \emph{normal path} from $a$ to $x$ is a directed path whose vertices after $a$ all have indegree one. Its arcs therefore occur in every displayed tree. The trivial path is allowed. Write $a\Anc b$ when a directed path, possibly trivial, goes from $a$ to $b$.
+
+\begin{lemma}[Normal witnesses]\label{lem:witness}
+Every vertex $v$ has a normal path to some observed vertex $x_v\in X$. If $K$ satisfies the recursion above, then:
+\begin{enumerate}
+\item $K(v,x_v)=K(v,v)$;
+\item if $a\not\Anc z$ and a normal path joins $a$ to $x$, then $K(z,x)=K(z,a)$;
+\item if $a,b$ are incomparable and normal paths join them to $x,y$, respectively, then $K(x,y)=K(a,b)$;
+\item if $a\ne b$ are normal children of $v$, with normal witnesses $x,y$, then $K(x,y)=K(v,v)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+From any unobserved vertex, follow a normal child. The topological index increases strictly, so the path reaches $X$ in finitely many steps. This constructs the witnesses from the graph.
+
+First extend~\eqref{eq:earlier} to
+\begin{equation}
+K(u,v)=\sum_{p\in\Pset(v)}\pa_{vp}K(u,p)
+\quad\text{whenever }v\not\Anc u.\label{eq:parent-average}
+\end{equation}
+If $u<v$, this is the defining equation. Otherwise apply~\eqref{eq:earlier} at $u$ and induct on its index. No parent of $u$ is a descendant of $v$. After applying the inductive assertion, interchange the two finite sums and use~\eqref{eq:earlier} again. This proves~\eqref{eq:parent-average} for every ordering.
+
+Along a normal edge, the sole parent probability equals one. The first assertion follows by repeated use of~\eqref{eq:earlier}. For the second, no vertex after $a$ on its normal path can be an ancestor of $z$, so~\eqref{eq:parent-average} strips off that path.
+
+An ancestor of a normal-path endpoint is either an ancestor of the starting point or is itself on the normal path. Consequently, if $a,b$ are incomparable, neither is an ancestor of the other endpoint. Applying the second assertion twice proves the third. Distinct normal children of one vertex are incomparable: any directed path from one to the other must enter the latter through their common parent, contradicting acyclicity. Strip their incoming edges to prove the fourth assertion.
+\end{proof}
+
+\begin{lemma}[Hybrid identity]\label{lem:hybrid}
+Let $h$ be a hybrid and $p\in\Pset(h)$. Choose normal witnesses $x_q$ for every parent $q$ and $y=x_h$ for $h$. Then
+\begin{equation}
+K(x_p,y)=\pa_{hp}K(p,p)+
+\sum_{q\in\Pset(h)\setminus\{p\}}\pa_{hq}K(x_p,x_q).\label{eq:hybrid}
+\end{equation}
+In particular,
+\begin{equation}
+K(p,p)=\frac{K(x_p,y)-
+\sum_{q\in\Pset(h)\setminus\{p\}}\pa_{hq}K(x_p,x_q)}{\pa_{hp}}.\label{eq:inverse}
+\end{equation}
+All terms on the right are observed, or are specified probabilities.
+\end{lemma}
+\begin{proof}
+The hybrid $h$ is not an ancestor of $x_p$. Otherwise the ancestor property of a normal path would make $h$ either an ancestor of $p$, producing a cycle, or a normal vertex on the path, contradicting its indegree. Lemma~\ref{lem:witness} and~\eqref{eq:parent-average} thus give
+\[K(x_p,y)=K(x_p,h)=\sum_{q\in\Pset(h)}\pa_{hq}K(x_p,q).\]
+The $q=p$ term is $\pa_{hp}K(p,p)$. Distinct parents are incomparable by the no-shortcut condition. For every other term, extending $q$ to its normal witness changes no common-root covariance, so $K(x_p,q)=K(x_p,x_q)$. This proves~\eqref{eq:hybrid}; division is valid because $\pa_{hp}>0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Consider two admissible weight functions $w,w'$ giving the same observed distances, and denote the corresponding kernels by $K,K'$. By~\eqref{eq:contrast}, their restrictions to $X\times X$ agree. We show by increasing topological index that $K(v,v)=K'(v,v)$ for every vertex.
+
+For $v\in X$, the assertion is already known. If an unobserved $v$ is normal, it has a normal child and at least one further child. If two children are normal, their witnesses recover $K(v,v)$ by Lemma~\ref{lem:witness}(4). Otherwise a further child $h$ is hybrid. Equation~\eqref{eq:inverse} at $h$, using $p=v$, recovers $K(v,v)$ entirely from observed covariances. The recovery formulas are the same for both kernels.
+
+If $v$ is hybrid, $w(v)=w'(v)=0$ and~\eqref{eq:diagonal} expresses its diagonal entry as an average of those of its earlier parents. The inductive hypothesis gives equality. These cases exhaust the vertices because the root is observed and every other vertex has a nonempty parent set.
+
+For a normal vertex $v$ with sole parent $p$, equation~\eqref{eq:diagonal} now gives
+\[w(v)=K(v,v)-K(p,p)=K'(v,v)-K'(p,p)=w'(v).\]
+Root and hybrid weights are zero by definition. Thus all arc lengths agree.
+\end{proof}
+
+The same argument is an algorithm. Construct normal witnesses once. Recover observed and unobserved normal vertex heights by the displayed formulas. Fill in hybrid heights in topological order, and subtract parent heights along normal edges. The inversion uses observed contrasts directly; it does not enumerate displayed trees. An exact-rational implementation is supplied as \texttt{infer\_lengths.py}. It validates the graph hypotheses and reports reconstructed weights and the forward residual. The Python program is an implementation of the formulas, not an extracted Lean program.
+
+\section{Complete fibers when inheritance is unknown}
+The extra information supplied by specified inheritance is visible in a simple, arbitrary-degree example. Let $h$ have parents indexed by a finite set $I$, with $|I|\ge2$. Each parent has a stem from the observed root of length $a_i>0$, a pendant edge to an observed witness $x_i$ of length $b_i>0$, and a zero-length edge into $h$. Let $c>0$ be the length from $h$ to its observed child $y$. Let $\alpha_i>0$ sum to one. This is a normal network.
+
+Put $R_i=a_i+b_i$, $S_i=\alpha_i a_i$ and $Y=c+\sum_iS_i$. Its observed distances are
+\begin{equation}
+\begin{split}
+d(0,x_i)&=R_i,\qquad d(0,y)=Y,\\
+d(x_i,x_j)&=R_i+R_j\quad(i\ne j),\\
+d(x_i,y)&=R_i+Y-2S_i.
+\end{split}\label{eq:star}
+\end{equation}
+
+\begin{theorem}[Star-scaffold fibers]\label{thm:fibers}
+Two parameter choices for~\eqref{eq:star} give the same observations if and only if they have the same $c$, all the same $R_i$, and all the same $S_i$. Fix one positive parameter choice. Every other positive parameter choice in its fiber is obtained by choosing probabilities $\beta_i>0$, $\sum_i\beta_i=1$, and setting
+\begin{equation}
+a'_i=\frac{S_i}{\beta_i},\qquad
+b'_i=R_i-\frac{S_i}{\beta_i},\qquad c'=c.\label{eq:fiber}
+\end{equation}
+The resulting lengths are all positive exactly when
+\begin{equation}\beta_i>\frac{S_i}{R_i}\quad\text{for every }i.\label{eq:range}\end{equation}
+\end{theorem}
+\begin{proof}
+The observations recover $R_i$ directly, then $S_i=(R_i+Y-d(x_i,y))/2$, and finally $c=Y-\sum_iS_i$. Conversely these quantities determine every distance in~\eqref{eq:star}. At a fixed probability vector $\beta$, equality of $S_i$ forces $a'_i=S_i/\beta_i$; equality of $R_i$ then forces the displayed $b'_i$. Thus the list~\eqref{eq:fiber} is exhaustive and preserves all observations. Since $S_i,R_i,\beta_i$ are positive, $a'_i>0$, while $b'_i>0$ is equivalent to~\eqref{eq:range}.
+\end{proof}
+
+This characterization records precisely the numerical freedom left on this scaffold. The unrestricted joint recovery of inheritance probabilities and weights for the larger classes suggested by Willson's side-witness conditions is not established here. In particular, the main theorem should not be read as a solution of every part of catalogue question \texttt{willson2012.1}.
+
+\section{Formalization and reproducibility}
+The formalization fixes a topological ordering by using \texttt{Fin (n+1)}. It defines ancestry and normal paths as reflexive transitive closures of the actual parent relation and of singleton-parent edges. The witnesses used in the proof are proved to exist from the finite graph assumptions; witness availability is not an added assumption. The recursive kernel is defined in Lean with termination measured by the maximum of its two vertex indices. The identifiability theorem applies to that explicit kernel, so covariance equations are not left as unproved hypotheses of the main result.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.32\linewidth}p{0.61\linewidth}@{}}
+\toprule
+Paper result & Lean declaration(s)\\\midrule
+Theorem~\ref{thm:main} & \texttt{normal\_network\_tree\_average\_identifiable}\\
+Displayed-tree definition & \texttt{expectation\_kernel}, \texttt{treeAverageDistance\_eq}\\
+Lemma~\ref{lem:unique} & \texttt{kernel\_covariance}, \texttt{covariance\_unique}, \texttt{Covariance.covariance\_from\_distance}\\
+Lemma~\ref{lem:witness} & \texttt{NormalNetwork.exists\_normal\_witness}, \texttt{Covariance.normal\_path\_self}, \texttt{normal\_path\_other}, \texttt{normal\_paths\_cross}, \texttt{fork}\\
+Lemma~\ref{lem:hybrid} & \texttt{NormalNetwork.hybrid\_witness\_identity}, \texttt{hybrid\_parent\_recovery}\\
+Theorem~\ref{thm:fibers} & \texttt{StarParameters.observe\_eq\_iff}, \texttt{fiber\_reweight}, \texttt{observe\_reweight}, \texttt{positive\_reweight\_iff}\\\bottomrule
+\end{tabular}
+\end{center}
+
+The companion checks compare the dynamic kernel with exact enumeration of parental choices, recover rational weights on arbitrary-parent examples, and include interacting hybrids with one hybrid of outdegree two. These checks are independent implementation checks, not the proof of Theorem~\ref{thm:main}. The Lean project is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}. Rebuild it with \texttt{lake build} in \texttt{lean/}; run \texttt{python checks/verify.py} from the question directory. The Palomar package contains separate Challenge and Solution modules, statement-comparison configuration and provenance metadata.
+
+\paragraph{Authorship and review.}
+The-Anh Vu-Le directed the research request. OpenAI Codex developed the argument, Lean code, implementation and manuscript. This is an AI-prepared research draft, and independent mathematical and biological review remains necessary before publication. Literature searches found no directly matching arbitrary-degree specified-inheritance theorem; that search is not a proof of priority.
+
+\begin{thebibliography}{9}
+\bibitem{willson2012} S.~J. Willson. Tree-average distances on certain phylogenetic networks have their weights uniquely determined. \emph{Algorithms for Molecular Biology} 7 (2012), 13. \href{https://doi.org/10.1186/1748-7188-7-13}{doi:10.1186/1748-7188-7-13}.
+\bibitem{willson2013} S.~J. Willson. Reconstruction of certain phylogenetic networks from their tree-average distances. \emph{Bulletin of Mathematical Biology} 75 (2013), 1840--1878. \href{https://doi.org/10.1007/s11538-013-9872-z}{doi:10.1007/s11538-013-9872-z}.
+\bibitem{xuane2023} J. Xu and C. An\'e. Identifiability of local and global features of phylogenetic networks from average distances. \emph{Journal of Mathematical Biology} 86 (2023), 12. \href{https://doi.org/10.1007/s00285-022-01847-8}{doi:10.1007/s00285-022-01847-8}.
+\bibitem{bordewich2018} M. Bordewich, K.~T. Huber, V. Moulton and C. Semple. Recovering normal networks from shortest inter-taxa distance information. \emph{Journal of Mathematical Biology} 77 (2018), 571--594. \href{https://doi.org/10.1007/s00285-018-1218-x}{doi:10.1007/s00285-018-1218-x}.
+\end{thebibliography}
+\end{document}

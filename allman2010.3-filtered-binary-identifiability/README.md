@@ -1,0 +1,69 @@
+# Exact nonidentifiability fibers for filtered binary data
+
+**Question:** [`allman2010.3`](../questions.tsv), from Allman, Holder and Rhodes (2010), following Corollary 17: can numerical identifiability of the five-taxon `M2pars-inf` model fail when a cherry has equal pendant transition matrices?
+
+**Result:** Yes. At **every strictly interior point with equal pendant edges in both cherries**, a nonconstant interval of distinct strictly interior edge parameters gives exactly the same filtered distribution. Four observable ratios determine an explicit rational curve; five inequalities describe its feasible part. Positive square roots recover the original edge fidelities. Linear observable contrasts force every positive preimage on the known topology to retain both cherry equalities, so the description gives the complete positive fiber there.
+
+This class allows arbitrary positive finite values of all five remaining parameters. It is not a finite parameter search. The result answers the existence question and characterizes the double-equal locus. The exactly-one-equal locus, a separately imposed rooted molecular clock, unknown topology and boundary parameters remain outside this result.
+
+## Why this matters
+
+These branch parameters cannot be distinguished even with exact conditional frequencies. The formulas allow an inference program to return the entire identified set instead of selecting one indistinguishable point. The package makes no claim of improved finite-sample accuracy.
+
+## Model and result
+
+The tree has cherries `{1,2}` and `{4,5}` and central leaf `3`. Its pendant fidelities are `a,a,c,d,d`, with internal fidelities `u,v`, all in `(0,1)`. The transition probability is `(1+z)/2` for equal states and `(1-z)/2` for different states. Lean defines the full three-hidden-state probability sum before conditioning on informative patterns.
+
+In coordinates
+
+`x=a², y=d², A=auc, B=auvd, C=cvd`,
+
+the valid domain is
+
+`0<x,y<1; A,B,C>0; AC<B; AB<xC; BC<yA`.
+
+Let `L,R` be the weights of pairs `12,45`, `P,Q` those of `13,34`, and `D` a cross-pair weight. The observable ratios are
+
+`r=P/D, s=Q/D, t=(L+R)/(2D), h=(L-R)/(2D)`.
+
+For any feasible scalar `z`, put `w=(h+r*z)/s`. Every point in the fiber is
+
+`((z-1)/(z+1), (w-1)/(w+1), (z-s)/(z+1), (z*w-t)/((z+1)*(w+1)), (w-r)/(w+1))`.
+
+The five inequalities in the paper determine precisely which values are feasible. Together with `z>1,w>1`, they describe the exact feasible set. Every original interior point has a feasible open neighborhood; the checker evaluates the bounds using exact arithmetic for rational input.
+
+## Files
+
+- [Paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
+- `lean/FilteredBinary/Defs.lean`: stochastic model, coordinates and curve.
+- `lean/FilteredBinary/Model.lean`: probability expansion and coordinate realization.
+- `lean/FilteredBinary/Fiber.lean`: exact fiber and interval through every interior point.
+- `lean/FilteredBinary/Domain.lean`: explicit feasible-domain inequalities.
+- `lean/FilteredBinary/GenericSymmetry.lean`: unrestricted seven-edge symmetry detection.
+- `lean/palomar/FilteredBinary/`: independent Challenge, Solution, Comparator configuration and registry metadata.
+- `checks/verify.py`: exact-rational independent probability checks and identified-interval computation.
+
+## Reproduce
+
+```sh
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/Audit.lean
+python scripts/package.py --check
+lake env lake comparator --config=palomar/FilteredBinary/comparator.json
+cd ..
+python checks/verify.py
+cd docs
+latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
+```
+
+Lean and Mathlib are pinned to `v4.37.0-rc1`. The Challenge intentionally contains theorem placeholders; the Solution and mathematical modules contain none. The challenge definitions are copied verbatim from `Defs.lean`, and its theorem statements are generated together with the Solution statements. `scripts/Audit.lean` reports the axiom dependencies of the principal results.
+
+The exact checker passed 243 interior rational edge points and all twenty informative patterns at each, with a distinct feasible alternative on every fiber. These checks supplement the universal symbolic proof.
+
+## Literature and scope audit
+
+The original paper is [Allman, Holder and Rhodes, *Journal of Theoretical Biology* 263 (2010), 108-119](https://doi.org/10.1016/j.jtbi.2009.12.001); the question is in Appendix D, immediately after Corollary 17. A search of the authors' accessible paper and subsequent literature did not locate a resolution of this exception. This is a literature check, not a guarantee of priority. The paper cites the relevant ascertainment-model background and distinguishes its conclusions from the existing generic-identifiability theorem.
+
+The mathematical and formal drafts were produced with AI assistance and have not received external mathematical or peer review.

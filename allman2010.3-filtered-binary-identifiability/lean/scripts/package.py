@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Synchronize independent Palomar definitions and same-typed solution statements."""
+from pathlib import Path
+import json, sys
+root = Path(__file__).resolve().parent.parent
+statements = [
+('pairMass_formula', '(e : Edges) (i : Fin 10)',
+ 'pairMass e i = weight (coordinates e) i / 32', 'e i'),
+('exact_fiber', "(q q' : Coordinates) (hq : Admissible q) (hq' : Admissible q')",
+ "coordinateObservation q' = coordinateObservation q ↔\n      ∃ z : ℝ, 1 < z ∧ 1 < fiberY q z ∧ q' = fiber q z", "q q' hq hq'"),
+('fiber_admissible_iff', '(q : Coordinates) (hq : Admissible q) (z : ℝ)\n    (hz : 1 < z) (hw : 1 < fiberY q z)',
+ 'Admissible (fiber q z) ↔\n      s q < z ∧ r q < fiberY q z ∧\n      r q*s q+t q < r q*z+s q*fiberY q z ∧\n      s q*t q+fiberY q z-r q < (t q+h q)*z ∧\n      r q*t q+z-s q < (t q-h q)*fiberY q z', 'q hq z hz hw'),
+('positive_dimensional_fiber', '(e : Edges) (he : ValidEdges e)',
+ '∃ ε : ℝ, 0 < ε ∧ ∀ z : ℝ, |z - X (coordinates e)| < ε →\n      ValidEdges (realize (fiber (coordinates e) z)) ∧\n      observation (realize (fiber (coordinates e) z)) = observation e ∧\n      (z ≠ X (coordinates e) → realize (fiber (coordinates e) z) ≠ e)', 'e he'),
+]
+header='\nnamespace FilteredBinaryChallenge\n\nopen FilteredBinary\n\n'
+footer='\nend FilteredBinaryChallenge\n'
+def theorem(item, solution):
+ name, binders, prop, args = item
+ proof = f'exact FilteredBinary.{name} {args}' if solution else 'sorry'
+ return f'theorem {name} {binders} :\n    {prop} := by\n  {proof}\n\n'
+contents = {
+ 'palomar/FilteredBinary/Challenge.lean': (root/'FilteredBinary/Defs.lean').read_text()+header+''.join(theorem(t,False) for t in statements)+footer,
+ 'palomar/FilteredBinary/Solution.lean': 'module\n\npublic import FilteredBinary.Main\n\n@[expose] public section\n'+header+''.join(theorem(t,True) for t in statements)+footer,
+ 'palomar/FilteredBinary/comparator.json': json.dumps({
+  'challenge_module':'FilteredBinary.Challenge', 'solution_module':'FilteredBinary.Solution',
+  'theorem_names':['FilteredBinaryChallenge.'+t[0] for t in statements],
+  'definition_names':[], 'permitted_axioms':['propext','Quot.sound','Classical.choice'],
+  'enable_nanoda':True},indent=2)+'\n',
+}
+check='--check' in sys.argv
+for name,text in contents.items():
+ p=root/name
+ if check:
+  assert p.read_text()==text, f'{name} differs; rerun scripts/package.py'
+ else:
+  p.parent.mkdir(parents=True,exist_ok=True); p.write_text(text)
+print('Palomar statements and independent definitions match.' if check else 'Palomar package synchronized.')
