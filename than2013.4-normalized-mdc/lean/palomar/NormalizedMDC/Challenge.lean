@@ -1,5 +1,8 @@
 module
 
+public import Mathlib.Probability.StrongLaw
+public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Finset.Lattice.Fold
@@ -162,8 +165,60 @@ def twoSidedBalScore (X Y a b c : ℝ) (s : Fin 15) : ℝ :=
 
 end NormalizedMDC
 
+namespace NormalizedMDC
+open MeasureTheory ProbabilityTheory Filter Finset
+open scoped Topology
+
+def catProbability (X Y : ℝ) : Fin 15 → ℝ := ![
+  X*Y^3/18,
+  X*Y*(3-2*Y^2)/18,
+  X*Y^3/18,
+  Y*(6-3*X-X*Y^2)/18,
+  X*Y*(3-Y^2)/18,
+  X*Y*(3-Y^2)/18,
+  X*(Y^3-6*Y+6)/18,
+  (X*Y^3+6*X*Y-12*X-12*Y+18)/18,
+  X*(Y^3-6*Y+6)/18,
+  X*Y^3/18,
+  Y*(6-3*X-2*X*Y^2)/18,
+  X*Y^3/18,
+  X*Y^3/18,
+  X*Y*(3-2*Y^2)/18,
+  X*Y^3/18]
+
+def balProbability (X Y : ℝ) : Fin 15 → ℝ := ![
+  X*(1-Y)/3+X*Y/18,
+  X*Y/18,
+  X*Y/18,
+  (1-X)*(1-Y)+(1-X)*Y/3+X*(1-Y)/3+X*Y/9,
+  X*Y/9,
+  X*Y/9,
+  X*Y/18,
+  (1-X)*Y/3+X*Y/18,
+  X*Y/18,
+  X*Y/18,
+  (1-X)*Y/3+X*Y/18,
+  X*Y/18,
+  X*(1-Y)/3+X*Y/18,
+  X*Y/18,
+  X*Y/18]
+
+def empiricalCorrected {Ω : Type*} (G : ℕ → Ω → Fin 15)
+    (n : ℕ) (ω : Ω) (s : Fin 15) : ℝ :=
+  (∑ i ∈ Finset.range n, correctedLoss (quartet (G i ω)) s) / n
+
+def empiricalWeighted {Ω : Type*} (G : ℕ → Ω → Fin 15) (a b : ℝ)
+    (n : ℕ) (ω : Ω) (s : Fin 15) : ℝ :=
+  (∑ i ∈ Finset.range n,
+    geneWeight a b (quartet (G i ω)) * (dc (quartet (G i ω)) (quartet s) : ℝ)) / n
+
+
+end NormalizedMDC
+
 namespace NormalizedMDCChallenge
 open NormalizedMDC
+open MeasureTheory ProbabilityTheory Filter Finset
+open scoped Topology
 
 theorem universal_witness (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
     score (9/10) (9/10) a b rivalTree < score (9/10) (9/10) a b trueTree := by
@@ -204,6 +259,41 @@ theorem shape_weight_classification (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) :
      (∀ X Y : ℝ, 0 < X → X < 1 → 0 < Y → Y < 1 →
        ∀ s, twoSidedBalScore X Y a b c rivalTree ≤ twoSidedBalScore X Y a b c s)) ↔
       c = 4/5 ∧ 2*b = 3*a := by
+  sorry
+
+theorem corrected_caterpillar_iid
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (G : ℕ → Ω → Fin 15) (hG : Measurable (G 0))
+    (hindep : Pairwise (fun i j => IndepFun (G i) (G j) μ))
+    (hident : ∀ i, IdentDistrib (G i) (G 0) μ μ)
+    (X Y : ℝ) (hX0 : 0 < X) (hX1 : X < 1) (hY0 : 0 < Y) (hY1 : Y < 1)
+    (hlaw : ∀ g, μ (G 0 ⁻¹' {g}) = ENNReal.ofReal (catProbability X Y g)) :
+    ∀ᵐ ω ∂μ, ∀ᶠ n in atTop,
+      ∀ s, (∀ t, empiricalCorrected G n ω s ≤ empiricalCorrected G n ω t) ↔
+        s = trueTree := by
+  sorry
+
+theorem corrected_balanced_iid
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (G : ℕ → Ω → Fin 15) (hG : Measurable (G 0))
+    (hindep : Pairwise (fun i j => IndepFun (G i) (G j) μ))
+    (hident : ∀ i, IdentDistrib (G i) (G 0) μ μ)
+    (X Y : ℝ) (hX0 : 0 < X) (hX1 : X < 1) (hY0 : 0 < Y) (hY1 : Y < 1)
+    (hlaw : ∀ g, μ (G 0 ⁻¹' {g}) = ENNReal.ofReal (balProbability X Y g)) :
+    ∀ᵐ ω ∂μ, ∀ᶠ n in atTop,
+      ∀ s, (∀ t, empiricalCorrected G n ω s ≤ empiricalCorrected G n ω t) ↔
+        s = rivalTree := by
+  sorry
+
+theorem weighted_eventually_prefers_rival
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (G : ℕ → Ω → Fin 15) (hG : Measurable (G 0))
+    (hindep : Pairwise (fun i j => IndepFun (G i) (G j) μ))
+    (hident : ∀ i, IdentDistrib (G i) (G 0) μ μ)
+    (hlaw : ∀ g, μ (G 0 ⁻¹' {g}) = ENNReal.ofReal (catProbability (9/10) (9/10) g))
+    (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    ∀ᵐ ω ∂μ, ∀ᶠ n in atTop,
+      empiricalWeighted G a b n ω rivalTree < empiricalWeighted G a b n ω trueTree := by
   sorry
 
 end NormalizedMDCChallenge

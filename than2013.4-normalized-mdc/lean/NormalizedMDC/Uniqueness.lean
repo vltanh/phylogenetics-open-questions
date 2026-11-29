@@ -8,7 +8,7 @@ public import Mathlib.Tactic.FunProp
 
 noncomputable section
 namespace NormalizedMDC
-open Tree
+open NormalizedMDC.Tree
 open scoped Topology
 set_option maxRecDepth 4096
 set_option maxHeartbeats 0
@@ -59,14 +59,14 @@ theorem star_shape_gap (a b c : ℝ) :
     twoSidedCatScore 1 1 a b c trueTree - twoSidedCatScore 1 1 a b c rivalTree =
       ((25*a+10*b)*c-(20*a+8*b))/18 := by
   norm_num [twoSidedCatScore, score, msc, finish3, finish4, geneWeight,
-    balanced, quartet, trueTree, rivalTree, dc, properClades, clades, cover, leaves]
+    balanced, quartet, trueTree, rivalTree, dc, properClades, clades, cover, leaves, Finset.subset_iff]
   ring
 
 theorem trichotomy_shape_gap (a b : ℝ) :
     twoSidedCatScore (1/2) 1 a b (4/5) trueTree -
       twoSidedCatScore (1/2) 1 a b (4/5) rivalTree = (2*b-3*a)/15 := by
   norm_num [twoSidedCatScore, score, msc, finish3, finish4, geneWeight,
-    balanced, quartet, trueTree, rivalTree, dc, properClades, clades, cover, leaves]
+    balanced, quartet, trueTree, rivalTree, dc, properClades, clades, cover, leaves, Finset.subset_iff]
   ring
 
 /-- Two necessary cross-shape optimality comparisons over every positive branch length

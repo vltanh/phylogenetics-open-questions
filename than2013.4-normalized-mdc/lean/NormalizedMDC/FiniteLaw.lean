@@ -7,7 +7,7 @@ public import Mathlib.Algebra.BigOperators.Fin
 noncomputable section
 /-! Categorical presentations of the finite Kingman kernels. -/
 namespace NormalizedMDC
-open Tree
+open NormalizedMDC.Tree
 set_option maxRecDepth 4096
 set_option maxHeartbeats 0
 
@@ -112,7 +112,7 @@ theorem cat_probability_corrected_mean (X Y : ℝ) (s : Fin 15) :
   fin_cases s <;>
     norm_num [catProbability, Fin.sum_univ_succ, correctedScore, correctedLoss,
       msc, finish3, finish4, geneWeight, balanced, quartet, dc, properClades,
-      clades, cover, leaves] <;> ring
+      clades, cover, leaves, Finset.subset_iff] <;> ring
 
 theorem bal_probability_corrected_mean (X Y : ℝ) (s : Fin 15) :
     (∑ g, balProbability X Y g * correctedLoss (quartet g) s) =
@@ -120,7 +120,7 @@ theorem bal_probability_corrected_mean (X Y : ℝ) (s : Fin 15) :
   fin_cases s <;>
     norm_num [balProbability, Fin.sum_univ_succ, correctedBalancedScore, correctedLoss,
       mscBalanced, finish3, finish4, geneWeight, balanced, quartet, dc, properClades,
-      clades, cover, leaves] <;> ring
+      clades, cover, leaves, Finset.subset_iff] <;> ring
 
 /-- The same categorical law computes every original gene-shape weighted score. -/
 theorem cat_probability_weighted_mean (X Y a b : ℝ) (s : Fin 15) :
@@ -129,6 +129,6 @@ theorem cat_probability_weighted_mean (X Y a b : ℝ) (s : Fin 15) :
       score X Y a b s := by
   fin_cases s <;>
     norm_num [catProbability, Fin.sum_univ_succ, score, msc, finish3, finish4,
-      geneWeight, balanced, quartet, dc, properClades, clades, cover, leaves] <;> ring
+      geneWeight, balanced, quartet, dc, properClades, clades, cover, leaves, Finset.subset_iff] <;> ring
 
 end NormalizedMDC

@@ -152,6 +152,9 @@ def rectangle : P3 →ₗ[ℚ] ℚ :=
 def quadraticInvariants : Set P12 :=
   {p | p ∈ quadraticSpace 12 ∧ normalParam p = 0}
 
+def cladeQuadraticInvariants : Set P25 :=
+  {p | p ∈ quadraticSpace 25 ∧ cladeParam p = 0}
+
 -- END EXACT DEFINITIONS
 end
 end CladeIdeal
@@ -171,6 +174,10 @@ theorem admissible_invariant_iff (f : P25) :
 
 theorem normal_kernel_not_generated_by_quadratics :
     RingHom.ker normalParam.toRingHom ≠ Ideal.span quadraticInvariants := by
+  sorry
+
+theorem clade_kernel_not_generated_by_quadratics :
+    RingHom.ker cladeParam.toRingHom ≠ Ideal.span cladeQuadraticInvariants := by
   sorry
 
 end CladeIdealChallenge

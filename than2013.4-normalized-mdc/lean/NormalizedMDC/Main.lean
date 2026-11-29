@@ -25,7 +25,7 @@ theorem diameter_formula (g : Fin 15) :
 theorem score_difference (X Y a b : ℝ) :
     score X Y a b trueTree - score X Y a b rivalTree = phase X Y a b / 18 := by
   norm_num [score, msc, trueTree, rivalTree, quartet, geneWeight, balanced,
-    finish3, finish4, dc, properClades, clades, cover, leaves, phase]
+    finish3, finish4, dc, properClades, clades, cover, leaves, Finset.subset_iff, phase]
   ring
 
 theorem normalized_difference (X Y : ℝ) :
@@ -45,7 +45,7 @@ theorem preferred_gap (X Y a b : ℝ) (s : Fin 15) :
     score X Y a b s - score X Y a b (preferred s) = preferredGap X Y a b s := by
   fin_cases s <;>
     norm_num [score, msc, trueTree, rivalTree, quartet, preferred, preferredGap,
-      geneWeight, balanced, finish3, finish4, dc, properClades, clades, cover, leaves] <;>
+      geneWeight, balanced, finish3, finish4, dc, properClades, clades, cover, leaves, Finset.subset_iff] <;>
     ring
 
 theorem preferredGap_pos (X Y a b : ℝ) (hX : 0 < X) (hX1 : X < 1)

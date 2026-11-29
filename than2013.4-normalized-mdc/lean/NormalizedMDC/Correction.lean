@@ -11,7 +11,7 @@ public import Mathlib.Tactic.Positivity
 noncomputable section
 /-! A two-sided shape correction for the four-taxon MDC loss. -/
 namespace NormalizedMDC
-open Tree
+open NormalizedMDC.Tree
 set_option maxRecDepth 4096
 set_option maxHeartbeats 0
 
@@ -55,7 +55,7 @@ theorem corrected_cat_gap_eq (X Y : ℝ) (s : Fin 15) :
     correctedScore X Y s - correctedScore X Y trueTree = correctedCatGap X Y s := by
   fin_cases s <;>
     norm_num [correctedScore, correctedLoss, msc, finish3, finish4, geneWeight,
-      balanced, quartet, trueTree, dc, properClades, clades, cover, leaves, correctedCatGap] <;> ring
+      balanced, quartet, trueTree, dc, properClades, clades, cover, leaves, Finset.subset_iff, correctedCatGap] <;> ring
 
 private theorem products_lt_one {X Y : ℝ} (hX0 : 0 < X) (hX1 : X < 1)
     (hY0 : 0 < Y) (hY1 : Y < 1) : X*Y < 1 ∧ X*Y^3 < 1 := by
@@ -77,7 +77,8 @@ theorem corrected_cat_strict (X Y : ℝ) (hX0 : 0 < X) (hX1 : X < 1)
   have hXm : 0 < 1-X := sub_pos.mpr hX1
   have hYm : 0 < 1-Y := sub_pos.mpr hY1
   have hgap : 0 < correctedCatGap X Y s := by
-    fin_cases s <;> norm_num [correctedCatGap, trueTree] at hs ⊢ <;>
+    fin_cases s <;> norm_num [trueTree] at hs <;>
+      norm_num [correctedCatGap] <;>
       first | positivity | linarith | nlinarith | (apply mul_pos <;> positivity)
   linarith
 
@@ -100,8 +101,7 @@ def correctedBalGap (X Y : ℝ) (s : Fin 15) : ℝ := ![
   (4/3)*(18-2*X*Y-11*X-5*Y)] s
 
 theorem mscBalanced_mass (X Y : ℝ) : mscBalanced X Y (fun _ => 1) = 1 := by
-  unfold mscBalanced finish3 finish4
-  ring
+  norm_num [mscBalanced, finish3, finish4] <;> ring
 
 theorem corrected_bal_gap_eq (X Y : ℝ) (s : Fin 15) :
     correctedBalancedScore X Y s - correctedBalancedScore X Y rivalTree =
@@ -109,7 +109,7 @@ theorem corrected_bal_gap_eq (X Y : ℝ) (s : Fin 15) :
   fin_cases s <;>
     norm_num [correctedBalancedScore, correctedLoss, mscBalanced, finish3, finish4,
       geneWeight, balanced, quartet, rivalTree, dc, properClades, clades, cover,
-      leaves, correctedBalGap] <;> ring
+      leaves, Finset.subset_iff, correctedBalGap] <;> ring
 
 theorem corrected_bal_strict (X Y : ℝ) (hX0 : 0 < X) (hX1 : X < 1)
     (hY0 : 0 < Y) (hY1 : Y < 1) (s : Fin 15) (hs : s ≠ rivalTree) :
@@ -119,7 +119,8 @@ theorem corrected_bal_strict (X Y : ℝ) (hX0 : 0 < X) (hX1 : X < 1)
   have hXm : 0 < 1-X := sub_pos.mpr hX1
   have hYm : 0 < 1-Y := sub_pos.mpr hY1
   have hgap : 0 < correctedBalGap X Y s := by
-    fin_cases s <;> norm_num [correctedBalGap, rivalTree] at hs ⊢ <;>
+    fin_cases s <;> norm_num [rivalTree] at hs <;>
+      norm_num [correctedBalGap] <;>
       first | positivity | linarith | nlinarith
   linarith
 

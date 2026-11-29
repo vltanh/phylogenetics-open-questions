@@ -8,6 +8,9 @@ namespace CladeIdeal
 open MvPolynomial
 noncomputable section
 
+set_option maxRecDepth 10000
+set_option maxHeartbeats 5000000
+
 def badPoint : Fin 12 → ℚ := ![0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0]
 def badEval : P12 →ₐ[ℚ] ℚ := aeval badPoint
 

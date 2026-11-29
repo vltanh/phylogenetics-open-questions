@@ -21,4 +21,8 @@ theorem normal_kernel_not_generated_by_quadratics :
     RingHom.ker normalParam.toRingHom ≠ Ideal.span quadraticInvariants := by
   exact CladeIdeal.normal_kernel_not_generated_by_quadratics
 
+theorem clade_kernel_not_generated_by_quadratics :
+    RingHom.ker cladeParam.toRingHom ≠ Ideal.span cladeQuadraticInvariants := by
+  exact CladeIdeal.clade_kernel_not_generated_by_quadratics
+
 end CladeIdealChallenge

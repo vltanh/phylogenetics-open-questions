@@ -7,3 +7,4 @@ public import CladeIdeal.Obstruction
 #print axioms CladeIdeal.full_clade_ideal
 #print axioms CladeIdeal.admissible_invariant_iff
 #print axioms CladeIdeal.normal_kernel_not_generated_by_quadratics
+#print axioms CladeIdeal.clade_kernel_not_generated_by_quadratics

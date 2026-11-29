@@ -17,6 +17,7 @@ def definitions():
     ans+=block('Admissible.lean','/-- Polynomial invariants','theorem admissible_invariant_iff')
     ans+=block('Obstruction.lean','def badPoint','private theorem rectangle_one')
     ans+=block('Obstruction.lean','def quadraticInvariants','theorem quadratic_invariants_vanish_at_bad_point')
+    ans+=block('Obstruction.lean','def cladeQuadraticInvariants','theorem clade_quadratics_vanish')
     return ans
 
 def main():

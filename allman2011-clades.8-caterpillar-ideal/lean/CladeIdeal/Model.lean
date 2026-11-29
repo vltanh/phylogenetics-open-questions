@@ -109,13 +109,17 @@ def linearMap : P25 →ₐ[ℚ] P12 := aeval linearClades
 def coordinateMap : P12 →ₐ[ℚ] P25 := aeval affineCoordinates
 
 theorem cladeParam_factor : cladeParam = normalParam.comp linearMap := by
-  ext i
+  apply MvPolynomial.algHom_ext
+  intro i
   fin_cases i <;> simp [cladeParam, normalParam, linearMap, probabilities,
-    monomials, linearClades] <;> polynomial
+    monomials, linearClades] <;>
+    change (_ : MvPolynomial (Fin 3) ℚ) = _ <;> polynomial
 
 theorem coordinate_section : linearMap.comp coordinateMap = AlgHom.id ℚ P12 := by
-  ext i
-  fin_cases i <;> simp [linearMap, coordinateMap, linearClades, affineCoordinates] <;> polynomial
+  apply MvPolynomial.algHom_ext
+  intro i
+  fin_cases i <;> simp [linearMap, coordinateMap, linearClades, affineCoordinates] <;>
+    change (_ : MvPolynomial (Fin 12) ℚ) = _ <;> polynomial
 
 end
 end CladeIdeal
