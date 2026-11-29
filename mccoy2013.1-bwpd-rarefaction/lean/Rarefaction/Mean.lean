@@ -1,4 +1,5 @@
 import Rarefaction.Main
+import Mathlib.Algebra.BigOperators.Field
 
 namespace Rarefaction
 open Finset
@@ -69,8 +70,7 @@ theorem balanceWeight_symm (θ : ℝ) (m k : ℕ) (hk : k ≤ m) :
     simp [balanceWeight]
   have hk0 : 0 < k := by omega
   have hkm : k < m := by omega
-  have hsub : m-(m-k) = k := by omega
-  simp [balanceWeight, hsub, h0, hkm.not_ge, min_comm,
+  simp [balanceWeight, h0, hkm.not_ge, Nat.cast_sub hk, sub_sub_cancel, min_comm,
     show m-k ≠ 0 by omega, show ¬m ≤ m-k by omega]
 
 /-- Increasing theta need not reduce rarefaction bias: a balanced four-read example. -/

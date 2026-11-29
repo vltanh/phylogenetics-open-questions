@@ -1,8 +1,10 @@
-# Exact rarefaction of balance-weighted phylogenetic diversity
+# Exact rarefaction and unbiasedness of balance-weighted phylogenetic diversity
 
 Question [`mccoy2013.1`](../questions.tsv), from McCoy and Matsen (2013), asks for the expectation of BWPDθ under rarefaction.
 
 ## Result and scope
+
+**Sharp θ = 1 criterion.** For every finite tree with nonnegative edge lengths, rarefaction to depth `m` preserves the full sample's expected BWPD1 exactly when every positive-length edge has at most `m/2` reads on its smaller side. Equivalently, `m ≥ 2 min(a_e, N−a_e)` for every such edge. Below this threshold the bias is strictly downward. Zero-length edges impose no restriction.
 
 For a population of `N` labelled individual reads, a uniformly sampled `m`-subset, and a tree edge with `a` reads on one side, the exact expected edge score is
 
@@ -26,6 +28,7 @@ A balanced population of four reads, sampled to depth three, has zero θ = 0 bia
 - [`lean/Rarefaction/Mean.lean`](lean/Rarefaction/Mean.lean): arbitrary-score transform, BWPD specialization, endpoint and complement properties, exact counterexample.
 - [`lean/Rarefaction/Bias.lean`](lean/Rarefaction/Bias.lean): unbiased averaging, Jensen, balance-power concavity.
 - [`lean/Rarefaction/Depth.lean`](lean/Rarefaction/Depth.lean): nested subsampling and monotonicity in sampling depth.
+- [`lean/Rarefaction/BalanceOne.lean`](lean/Rarefaction/BalanceOne.lean): sharp single-cut and whole-tree unbiasedness criteria.
 - [`checks/verify.py`](checks/verify.py): reusable exact evaluator and independent enumeration.
 - [`lean/palomar/Rarefaction/`](lean/palomar/Rarefaction/): Challenge, Solution, comparator configuration, submission metadata.
 

@@ -5,7 +5,7 @@ open Finset
 
 /-- At exponent one, the endpoint convention agrees with the elementary minimum formula. -/
 theorem balanceWeight_one (m k : ℕ) (hk : k ≤ m) :
-    balanceWeight 1 m k = 2 * (min k (m-k) : ℝ) / m := by
+    balanceWeight 1 m k = 2 * min (k : ℝ) ((m : ℝ)-k) / m := by
   unfold balanceWeight
   split_ifs with h
   · rcases h with h | h
@@ -19,7 +19,7 @@ theorem balanceWeight_one_le_linear (m k : ℕ) (hm : 0 < m) (hk : k ≤ m) :
     balanceWeight 1 m k ≤ 2 * (k : ℝ) / m := by
   rw [balanceWeight_one m k hk]
   apply div_le_div_of_nonneg_right _ (by positivity)
-  exact mul_le_mul_of_nonneg_left (by exact_mod_cast min_le_left k (m-k)) (by norm_num)
+  exact mul_le_mul_of_nonneg_left (min_le_left (k : ℝ) ((m : ℝ)-k)) (by norm_num)
 
 /-- Equality on the increasing branch holds exactly on the first half of the sample. -/
 theorem balanceWeight_one_eq_linear_iff (m k : ℕ) (hm : 0 < m) (hk : k ≤ m) :
@@ -28,14 +28,15 @@ theorem balanceWeight_one_eq_linear_iff (m k : ℕ) (hm : 0 < m) (hk : k ≤ m) 
   have hm0 : (m : ℝ) ≠ 0 := by exact_mod_cast hm.ne'
   constructor
   · intro h
-    have he : (min k (m-k) : ℝ) = (k : ℝ) := by
+    have he : min (k : ℝ) ((m : ℝ)-k) = (k : ℝ) := by
       have h' := (div_left_inj' hm0).mp h
       linarith
-    have hn : min k (m-k) = k := by exact_mod_cast he
-    have hle : k ≤ m-k := (min_eq_left_iff.mp hn)
-    omega
+    have hle : (k : ℝ) ≤ (m : ℝ)-k := min_eq_left_iff.mp he
+    have htwice : 2*(k : ℝ) ≤ m := by linarith
+    exact_mod_cast htwice
   · intro h
-    have hk' : k ≤ m-k := by omega
+    have htwice : 2*(k : ℝ) ≤ m := by exact_mod_cast h
+    have hk' : (k : ℝ) ≤ (m : ℝ)-k := by linarith
     rw [min_eq_left hk']
 
 /-- The expected increasing branch is unchanged by sampling without replacement. -/

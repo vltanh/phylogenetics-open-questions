@@ -14,10 +14,15 @@ lemma splitDistance_integral (length : E → ℝ) (shape : E → I → Shape) (i
       apply integral_congr
       intro u hu
       rw [Set.uIcc_of_le (by norm_num : (0:ℝ)≤1)] at hu
-      unfold splitDistance
+      change (∫ v in (0:ℝ)..1, ∑ e, length e *
+        |coord (shape e i) u - coord (shape e j) v|) =
+          ∑ e, length e * innerFormula (shape e i) (shape e j) u
       rw [integral_finsetSum]
       · apply Finset.sum_congr rfl
         intro e he
+        change (∫ v in (0:ℝ)..1, length e *
+          |coord (shape e i) u - coord (shape e j) v|) =
+            length e * innerFormula (shape e i) (shape e j) u
         rw [integral_const_mul, integral_coord _ _ u hu]
       · intro e he
         exact (continuous_const.mul
@@ -38,14 +43,14 @@ lemma mixture_contribution (shape : I → Shape) (w : I → ℝ) (hw : ∑ i, w 
   have ht (i j : I) : w i*w j*pairIntegral (shape i) (shape j) =
       (w i*distalFlag (shape i))*w j + w i*(w j*distalFlag (shape j)) -
       2*((w i*distalFlag (shape i))*(w j*distalFlag (shape j))) +
-      (w i*uniformFlag (shape i))*w j/2 + w i*(w j*uniformFlag (shape j))/2 -
+      (1/2)*((w i*uniformFlag (shape i))*w j) + (1/2)*(w i*(w j*uniformFlag (shape j))) -
       (w i*uniformFlag (shape i))*(w j*distalFlag (shape j)) -
       (w i*distalFlag (shape i))*(w j*uniformFlag (shape j)) -
       (2/3)*((w i*uniformFlag (shape i))*(w j*uniformFlag (shape j))) := by
     rw [pairIntegral_formula]
     ring
   simp_rw [ht]
-  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_div,
+  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib,
     ← Finset.mul_sum, ← Finset.sum_mul]
   unfold contribution distalMass uniformMass
   rw [hw]
@@ -89,31 +94,30 @@ theorem midpoint_correction (length : E → ℝ) (shape : E → I → Shape) (w 
   simp_rw [splitDistance_integral, pairIntegral_midpoint, mul_add,
     Finset.sum_add_distrib, mul_add, Finset.sum_add_distrib]
   congr 1
-  · rfl
-  · simp_rw [Finset.mul_sum]
-    calc
-      _ = ∑ i, ∑ e, ∑ j, w i*w j*(length e*(uniformFlag (shape e i)*uniformFlag (shape e j)/3)) := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        rw [Finset.sum_comm]
-      _ = ∑ e, ∑ i, ∑ j, w i*w j*(length e*(uniformFlag (shape e i)*uniformFlag (shape e j)/3)) := by
-        rw [Finset.sum_comm]
-      _ = ∑ e, (1/3)*length e*(∑ i, ∑ j,
-          (w i*uniformFlag (shape e i))*(w j*uniformFlag (shape e j))) := by
-        apply Finset.sum_congr rfl
-        intro e he
-        simp_rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro i hi
-        apply Finset.sum_congr rfl
-        intro j hj
-        ring
-      _ = _ := by
-        simp_rw [weighted_separable]
-        unfold uniformMass
-        apply Finset.sum_congr rfl
-        intro e he
-        ring
+  simp_rw [Finset.mul_sum]
+  calc
+    _ = ∑ i, ∑ e, ∑ j, w i*w j*(length e*(uniformFlag (shape e i)*uniformFlag (shape e j)/3)) := by
+      apply Finset.sum_congr rfl
+      intro i hi
+      rw [Finset.sum_comm]
+    _ = ∑ e, ∑ i, ∑ j, w i*w j*(length e*(uniformFlag (shape e i)*uniformFlag (shape e j)/3)) := by
+      rw [Finset.sum_comm]
+    _ = ∑ e, (1/3)*length e*(∑ i, ∑ j,
+        (w i*uniformFlag (shape e i))*(w j*uniformFlag (shape e j))) := by
+      apply Finset.sum_congr rfl
+      intro e he
+      simp_rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro i hi
+      apply Finset.sum_congr rfl
+      intro j hj
+      ring
+    _ = _ := by
+      simp_rw [weighted_separable]
+      unfold uniformMass
+      apply Finset.sum_congr rfl
+      intro e he
+      ring
 
 /-- Each edge contribution is nonnegative for feasible masses. -/
 theorem contribution_nonnegative (b m : ℝ) (hb : 0≤b) (hm : 0≤m) (ht : b+m≤1) :

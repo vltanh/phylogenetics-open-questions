@@ -9,13 +9,13 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\E}{\mathbb E}
 \newcommand{\BWPD}{\operatorname{BWPD}}
-\title{Exact rarefaction of balance-weighted phylogenetic diversity}
+\title{Exact rarefaction and unbiasedness of balance-weighted phylogenetic diversity}
 \author{The-Anh Vu-Le}
 \date{Draft, November 29, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-McCoy and Matsen asked in 2013 for the expectation of balance-weighted phylogenetic diversity under rarefaction. We give an explicitly evaluable finite-sum answer for every real exponent, by deriving the split-count distribution directly from uniformly sampled subsets of the observed individuals. More generally, the same transform computes the exact mean of every edge-additive function of split abundances. The argument uses the classical hypergeometric law; the contribution is its explicit application and a complete Lean formalization connecting the actual sampling experiment to the formula. For concave scores of mean read values we also establish downward rarefaction bias and monotonicity in sampling depth, allowing fractional read values. These results do not imply that increasing the balance exponent always reduces the bias: a balanced four-read example disproves that stronger interpretation. The supplied evaluator avoids Monte Carlo sampling, and its integer and rational cases are checked by independent enumeration.
+McCoy and Matsen asked in 2013 for the expectation of balance-weighted phylogenetic diversity under rarefaction. We give an explicitly evaluable finite-sum answer for every real exponent, by deriving the split-count distribution directly from uniformly sampled subsets of the observed individuals. More generally, the same transform computes the exact mean of every edge-additive function of split abundances. The argument uses the classical hypergeometric law; the contribution is its explicit application and a complete Lean formalization connecting the actual sampling experiment to the formula. For concave scores of mean read values we also establish downward rarefaction bias and monotonicity in sampling depth, allowing fractional read values. These results do not imply that increasing the balance exponent always reduces the bias: a balanced four-read example disproves that stronger interpretation. For exponent one we characterize exact unbiasedness: every positive-length edge must have at most $m/2$ observed individuals on its smaller side. The supplied evaluator avoids Monte Carlo sampling, and its integer and rational cases are checked by independent enumeration.
 \end{abstract}
 
 \section{The question and its scope}
@@ -23,7 +23,7 @@ Comparisons of microbial communities are affected by sequencing depth. Rarefacti
 
 McCoy and Matsen introduced the family $\BWPD_\theta$, interpolating between unrooted phylogenetic diversity and a balance-weighted version \cite{mccoy}. After reporting empirical robustness to rarefaction, they asked whether expectations could explain it. They identified noninteger hypergeometric moments as a difficulty and gave a compact expectation formula for phylogenetic quadratic entropy, but not for $\BWPD_\theta$.
 
-We answer the computational expectation question for their finite contingency-table formulation. The answer is a finite hypergeometric sum, with at most $m+1$ terms per distinct split abundance. It is not a constant-length expression for arbitrary fractional hypergeometric moments and does not introduce a new hypergeometric probability theorem. It is nevertheless exact at the level of real-valued mathematics and directly implementable. We distinguish the conditional mean over subsamples of observed individuals from inference about unseen organisms or the underlying community distribution.
+We answer the computational expectation question for their finite contingency-table formulation. The answer is a finite hypergeometric sum, with at most $m+1$ terms per distinct split abundance. It is not a constant-length expression for arbitrary fractional hypergeometric moments and does not introduce a new hypergeometric probability theorem. It is nevertheless exact at the level of real-valued mathematics and directly implementable. We also give a sharp diagnostic for exponent-one BWPD: its conditional mean is unchanged exactly when twice the smaller-side count of every positive-length edge is at most the rarefaction depth. This condition can be checked before subsampling. We distinguish the conditional mean over subsamples of observed individuals from inference about unseen organisms or the underlying community distribution.
 
 \paragraph{Prior work.}
 Faith's phylogenetic diversity \cite{faith} sums the lengths of edges connecting observed taxa. Nipperess and Matsen derived its mean and variance under rarefaction \cite{nipperess}. McCoy and Matsen's balance family allows intermediate abundance sensitivity \cite{mccoy}. Hsieh and Chao subsequently developed rarefaction and extrapolation for abundance-sensitive phylogenetic Hill measures, including transformations of phylogenetic entropy and quadratic entropy \cite{hsieh}. Those measures and their extrapolation questions differ from the symmetric split score considered here. The standard hypergeometric distribution and finite Jensen inequality supply the probability and convexity arguments in this paper. Our literature check found no subsequent source presenting this exact BWPD finite-sum specialization; this negative search result is not a claim of exhaustive novelty review.
@@ -128,6 +128,35 @@ Every three-subset has split counts $(1,2)$ or $(2,1)$. Its occupied-edge score 
 \end{proof}
 Thus the empirical tendency in \cite{mccoy} cannot be upgraded to a universal theorem that increasing $\theta$ reduces absolute rarefaction bias. Downward bias and monotonicity in depth are different, valid statements.
 
+\section{Exact unbiasedness at exponent one}
+At exponent one, the concave balance function is piecewise linear. This makes exact unbiasedness possible even for proper subsamples, and permits a sharp characterization. Orient each edge independently toward a smaller population side, so that $2a_e\leq N$. This orientation does not change BWPD by complement symmetry.
+
+\begin{theorem}[Sharp unbiasedness criterion]\label{thm:sharp}
+Let $1\leq m\leq N$. For one cut with $a\leq N/2$ individuals on its chosen side,
+\[
+ \E b_{1,m}(K(S))=b_{1,N}(a)
+ \quad\Longleftrightarrow\quad 2a\leq m.
+\]
+For a finite family of such cuts with nonnegative edge lengths,
+\[
+ \E\BWPD_1(S)=\BWPD_1(U)
+ \quad\Longleftrightarrow\quad
+ \text{for every }e,\quad \ell_e=0\ \text{or}\ 2a_e\leq m.
+\]
+Thus zero-length edges impose no restriction, and the threshold for positive-length edges is twice their largest smaller-side abundance.
+\end{theorem}
+\begin{proof}
+For $0\leq k\leq m$, the balance score satisfies
+\[
+ b_{1,m}(k)=\frac{2\min(k,m-k)}m\leq\frac{2k}m,
+\]
+with equality exactly when $2k\leq m$. Lemma~\ref{lem:average}, applied to twice the indicator of membership in $A$, shows that the expected linear branch is $2a/N=b_{1,N}(a)$.
+
+If $2a\leq m$, every sample has $K(S)\leq a\leq m/2$, so every sample lies on this linear branch and equality holds in expectation. Conversely suppose $m<2a$. When $m\leq a$, choose all $m$ sampled individuals inside $A$. When $a<m$, choose all individuals in $A$ and fill the remaining $m-a$ positions from $U\setminus A$, which is possible because $m\leq N$. In either case there is a feasible sample with $K(S)>m/2$. Its score is strictly below the linear branch, and every sample has positive uniform probability. The mean is therefore strictly below $2a/N$.
+
+For the full statistic, finite linearity expresses the mean as the length-weighted sum of edge means. Each edge's bias is nonnegative. A positive edge length preserves strict bias, so the sum has zero bias exactly when every positive-length edge does. This is the stated criterion.
+\end{proof}
+
 \section{Evaluation and verification}
 For one depth, \eqref{eq:bwpd} requires at most $m+1$ score evaluations per edge. Terms outside $\max(0,m-N+a_e)\leq k\leq\min(m,a_e)$ are zero. Edges with the same value of $\min(a_e,N-a_e)$ share the same transform, so their lengths can be aggregated before evaluation. These are operation counts for the finite sums, not bit-complexity bounds for arbitrary-size binomial coefficients.
 
@@ -138,6 +167,7 @@ Independent enumeration checks all population sizes $1\leq N\leq9$, all sample d
 \paragraph{Formal scope.}
 The Lean project uses Lean 4 and Mathlib pinned at \texttt{v4.37.0-rc1}. Its sampling mean is defined over the actual finite set of size-$m$ subsets. It proves the split-counting bijection before deriving the transform. The family of splits is explicit input rather than an assumption that a target probability law already holds. The numerical implementation is independently checked, not extracted from Lean.
 
+\clearpage
 \small
 \begin{longtable}{p{0.30\textwidth}p{0.62\textwidth}}
 \toprule Paper statement & Lean declaration \\\midrule
@@ -147,7 +177,7 @@ Corollary~\ref{cor:bwpd} & \texttt{expected\_bwpd}, \texttt{sampleMean\_full}, \
 Lemma~\ref{lem:average} & \texttt{sum\_sample\_totals}, \texttt{sampleMean\_average} \\
 Theorem~\ref{thm:bias} & \texttt{sampleMean\_concave\_le}, \texttt{sum\_nested\_samples}, \texttt{sampleMean\_nested}, \texttt{concave\_depth\_monotone} \\
 Proposition~\ref{prop:concave} & \texttt{concave\_balance\_profile}, \texttt{expected\_balance\_profile\_le} \\
-Proposition~\ref{prop:counterexample} & \texttt{exponent\_robustness\_counterexample} \\\bottomrule
+Proposition~\ref{prop:counterexample} & \texttt{exponent\_robustness\_counterexample} \\Theorem~\ref{thm:sharp} & \texttt{balance\_one\_unbiased\_iff}, \texttt{expected\_bwpd\_one\_unbiased\_iff} \\\bottomrule
 \end{longtable}
 \normalsize
 

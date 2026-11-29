@@ -101,4 +101,19 @@ theorem concave_depth_monotone {α : Type*} [DecidableEq α]
       sampleMean U l (fun T => g ((∑ i ∈ T, v i) / l)) := by
   sorry
 
+theorem balance_one_unbiased_iff {α : Type*} [DecidableEq α]
+    (U A : Finset α) (hAU : A ⊆ U) (hsmall : 2*A.card ≤ U.card)
+    (m : ℕ) (hm : 0 < m) (hmN : m ≤ U.card) :
+    sampleMean U m (fun S => balanceWeight 1 m (S ∩ A).card) =
+      balanceWeight 1 U.card A.card ↔ 2*A.card ≤ m := by
+  sorry
+
+theorem expected_bwpd_one_unbiased_iff {α ε : Type*} [DecidableEq α]
+    (U : Finset α) (edges : Finset ε) (A : ε → Finset α) (length : ε → ℝ)
+    (hAU : ∀ e ∈ edges, A e ⊆ U) (hsmall : ∀ e ∈ edges, 2*(A e).card ≤ U.card)
+    (hl : ∀ e ∈ edges, 0 ≤ length e) (m : ℕ) (hm : 0 < m) (hmN : m ≤ U.card) :
+    sampleMean U m (bwpd edges A length 1 m) = bwpd edges A length 1 U.card U ↔
+      ∀ e ∈ edges, length e = 0 ∨ 2*(A e).card ≤ m := by
+  sorry
+
 end RarefactionChallenge

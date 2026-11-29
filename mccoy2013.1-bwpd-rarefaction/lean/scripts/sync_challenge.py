@@ -14,11 +14,13 @@ targets = [
  ("Bias", "expected_balance_profile_le", "U m hm hmN v hv θ hθ0 hθ1"),
  ("Depth", "sampleMean_nested", "U m l hml hlN F"),
  ("Depth", "concave_depth_monotone", "U m l hm hml hlN v hv g hg"),
+ ("BalanceOne", "balance_one_unbiased_iff", "U A hAU hsmall m hm hmN"),
+ ("BalanceOne", "expected_bwpd_one_unbiased_iff", "U edges A length hAU hsmall hl m hm hmN"),
 ]
 defs = (root / "Rarefaction/Defs.lean").read_text()
 defs = "import Mathlib.Analysis.Convex.Jensen\n" + defs
 challenge = defs + "\nnamespace RarefactionChallenge\nopen Finset Rarefaction\n\n"
-solution = "import Rarefaction.Depth\n\nnamespace RarefactionChallenge\nopen Finset Rarefaction\n\n"
+solution = "import Rarefaction.Depth\nimport Rarefaction.BalanceOne\n\nnamespace RarefactionChallenge\nopen Finset Rarefaction\n\n"
 for mod, name, args in targets:
     src = (root / f"Rarefaction/{mod}.lean").read_text()
     match = re.search(r"^theorem " + re.escape(name) + r"\b.*? := by", src, re.M | re.S)
@@ -40,8 +42,6 @@ outputs = {
    "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
    "enable_nanoda": True,
  }, indent=2)+"\n",
- "scripts/Audit.lean": "import Rarefaction.Depth\n\n" + "\n".join(
-     "#print axioms Rarefaction."+n for _,n,_ in targets) + "\n",
 }
 check = "--check" in sys.argv
 for filename, content in outputs.items():

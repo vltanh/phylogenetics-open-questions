@@ -2,8 +2,8 @@
 """Exact rational reproducer for the ultrametric PAM stopping certificate.
 
 No numerical optimizer, floating-point comparisons, or external dependency is used.
-The Lean project proves the theorem for every finite hierarchy. These checks independently
-compare a direct distance matrix with the laminar formula and all feasible competitors.
+The Lean source states the theorem for every finite hierarchy; compilation status is
+recorded in the README. These checks independently compare a direct distance matrix with the laminar formula and all feasible competitors.
 """
 from dataclasses import dataclass
 from fractions import Fraction as Q
@@ -62,9 +62,31 @@ def coverage(tree, mass, selected, parent_height=None):
     return result
 
 
+def validate_instance(dist, mass, selected):
+    """Check the hypotheses required for a rigorous global-gap certificate."""
+    n = len(dist)
+    if len(mass) != n or any(len(row) != n for row in dist):
+        raise ValueError("The distance matrix must be square and match the mass vector")
+    if not selected or any(not isinstance(i, int) or not 0 <= i < n for i in selected):
+        raise ValueError("Select a nonempty subset of the leaf indices")
+    if any(not isinstance(x, (int, Q)) for row in dist for x in row):
+        raise TypeError("Use integers or Fraction distances for an exact certificate")
+    if any(not isinstance(x, (int, Q)) for x in mass):
+        raise TypeError("Use integers or Fraction masses for an exact certificate")
+    if any(x < 0 for x in mass):
+        raise ValueError("Leaf masses must be nonnegative")
+    if any(dist[i][j] < 0 or dist[i][j] != dist[j][i]
+           for i in range(n) for j in range(n)) or any(dist[i][i] != 0 for i in range(n)):
+        raise ValueError("Distances must be nonnegative, symmetric, and zero on the diagonal")
+    if any(dist[i][k] > max(dist[i][j], dist[j][k])
+           for i in range(n) for j in range(n) for k in range(n)):
+        raise ValueError("The global-gap certificate requires ultrametric distances")
+
+
 def certificate(dist, mass, selected):
     """Exhaustively check the actual one-swap neighborhood and report its global gap bound."""
     selected = frozenset(selected)
+    validate_instance(dist, mass, selected)
     current = objective(dist, mass, selected)
     epsilon = Q(0)
     best_swap = None

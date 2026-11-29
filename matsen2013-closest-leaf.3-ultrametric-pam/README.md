@@ -85,6 +85,27 @@ Lean and Mathlib are pinned at `v4.37.0-rc1`. Comparator uses the standard permi
 `propext`, `Quot.sound`, and `Classical.choice`, with NanoDa enabled. It needs working bubblewrap
 support. No sandbox check has been disabled.
 
+## Use the reference algorithm
+
+From this directory, the exact implementation can be imported directly:
+
+```python
+from fractions import Fraction
+from checks.verify import certificate, pam
+
+dist = [[0, 2, 6], [2, 0, 6], [6, 6, 0]]
+mass = [Fraction(1, 3)] * 3
+print(certificate(dist, mass, {0, 1}))
+selected, final_certificate, swaps = pam(dist, mass, {0, 1})
+# selected = {1, 2}; cost = 2/3; final gap_bound = 0.
+```
+
+`certificate` checks the ultrametric, nonnegative-mass, and exact-rational input
+hypotheses. It reports the current cost, maximum positive swap gain, the bound
+`k * max_gain`, and a best improving swap. `pam` repeats strict improving swaps
+until the bound is zero. The implementation deliberately scans the full
+neighborhood; the faster known exact algorithms are cited above.
+
 ## Layout
 
 ```text

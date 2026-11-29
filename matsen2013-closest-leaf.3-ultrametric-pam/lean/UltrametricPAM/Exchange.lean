@@ -82,14 +82,15 @@ theorem bonus_transfer (w : ℝ) (hw : 0 ≤ w) (n m n' m' : ℕ)
     (hn : n = n' + 1) (hm : m' = m + 1) (hlt : m < n) :
     bonus w n + bonus w m ≤ bonus w n' + bonus w m' := by
   unfold bonus
-  split_ifs <;> try omega <;> linarith
+  split_ifs <;> try omega
+  all_goals linarith
 
 theorem surplus_transfer {t : Shape} (w : Weights t) (hw : Nonnegative w)
     (s o : Selection t) (hlt : count o < count s) :
     ∃ s' o', Transfer s o s' o' ∧ value w s + value w o ≤ value w s' + value w o' := by
   induction t with
   | leaf =>
-    cases s <;> cases o <;> simp_all [count]
+    cases s <;> cases o <;> simp [count] at hlt
     exact ⟨false, true, Transfer.leaf, by simp [value, count, bonus]⟩
   | node l r il ir =>
     rcases hw with ⟨hw, hl, hr⟩
@@ -159,7 +160,7 @@ theorem local_global_gap {t : Shape} (w : Weights t) (hw : Nonnegative w)
     value w o ≤ value w s + (diff s o : ℝ) * epsilon := by
   generalize hn : diff s o = n
   induction n using Nat.strong_induction_on generalizing o with
-  | h n ih =>
+  | ind n ih =>
     by_cases hz : n = 0
     · have hso : s = o := eq_of_diff_zero s o (by omega) hc.symm
       subst o
