@@ -1,6 +1,7 @@
 module
 
 public import BinaryPLR.Main
+public import BinaryPLR.RealDefs
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Ring
 
@@ -19,9 +20,6 @@ theorem weighted_real (u v : ℝ) (σ : Nat → Path) (a b : Tree) :
     weighted u v σ a b = u * (totalPath σ a b : ℝ) + v * (totalLabel a b : ℝ) := by
   simp only [weighted, repeatAdd_real]
   ring
-
-/-- The original PLR dissimilarity. -/
-def plr (α : ℝ) (σ : Nat → Path) (a b : Tree) : ℝ := weighted α (1 - α) σ a b
 
 theorem compact_plr_costs (α : ℝ) :
     plr α pathMap compactA compactB = α ∧

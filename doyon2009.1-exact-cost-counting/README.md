@@ -19,8 +19,9 @@ Lean's standard `propext`, `Classical.choice` and `Quot.sound`; it reports no
 `sorryAx` or custom axiom. The proof modules and Solution contain no `sorry`.
 The Challenge has five intentional theorem placeholders.
 
-The source synchronization check confirms that the standalone Challenge has
-exactly the definition bodies used by the proof. The comparator resolved its
+The Challenge imports the canonical definition-only modules, without importing
+any proof module. The synchronization script audits this boundary and its exact
+theorem statements. The comparator resolved its
 dependencies, then its sandbox could not create a `NETLINK_ROUTE` socket
 (`Operation not permitted`). Consequently its statement comparison and
 independent nanoda checks were skipped; the native Lean checks above passed.
@@ -88,7 +89,7 @@ in the formal species-tree type.
 - `docs/verification.txt`: actual Palomar module and axiom-audit output.
 - `docs/LITERATURE.md`: original question, related algorithms, scope of novelty.
 - `checks/count_reconciliations.py`: exact integer implementation and independent checks.
-- `lean/palomar/GDLCount/`: standalone Challenge, Solution, comparator configuration and metadata.
+- `lean/palomar/GDLCount/`: independent Challenge, Solution, comparator configuration and metadata.
 
 The general use of generating functions and sum–product DP is established.
 The contribution is the explicit verified counting answer in

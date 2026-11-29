@@ -101,8 +101,9 @@ latexmk -pdf paper.tex
 The solution library and all Palomar solution statements contain no `sorry` and
 use only Lean's standard axioms `propext`, `Classical.choice`, and `Quot.sound`.
 The eight intentional `sorry` placeholders belong only to the independent
-Challenge module. The synchronization script checks that its model definitions
-exactly match the library definitions. Comparator is configured to check the
+Challenge module. The Challenge imports canonical definition-only modules and no proof module.
+The synchronization script audits that boundary and checks all eight theorem
+statements against the Solution. Comparator is configured to check the
 statements, allowed axioms, Lean kernel, and NanoDa kernel.
 
 The submission files are in [`lean/palomar/BinaryPLR`](lean/palomar/BinaryPLR):
@@ -125,10 +126,10 @@ the required sandbox.
 | Path | Contents |
 | --- | --- |
 | `lean/BinaryPLR/Defs.lean` | Finite tree model and independent reconciliation/LCA predicates |
-| `lean/BinaryPLR/Witnesses.lean` | Explicit binary trees and kernel-checked finite certificates |
+| `lean/BinaryPLR/WitnessDefs.lean`, `Witnesses.lean` | Explicit binary trees and separate kernel-checked finite certificates |
 | `lean/BinaryPLR/Weights.lean` | General weighted PLR definition |
 | `lean/BinaryPLR/Main.lean` | General cost formulas, violations, and quotient obstruction |
-| `lean/BinaryPLR/Real.lean` | Original real-valued PLR and all-weight statements |
+| `lean/BinaryPLR/RealDefs.lean`, `Real.lean` | Original real-valued PLR definition and separate all-weight statements |
 | `lean/palomar/BinaryPLR/` | Submission package |
 | `lean/scripts/` | Axiom audit and definition synchronization |
 | `docs/` | Paper PDF and LaTeX source |

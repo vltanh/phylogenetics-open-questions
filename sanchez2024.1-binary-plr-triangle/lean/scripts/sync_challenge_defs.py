@@ -1,40 +1,36 @@
 #!/usr/bin/env python3
-"""Keep all Challenge model definitions byte-for-byte identical to the library."""
+"""Audit the definition-only Challenge import boundary and exact statements."""
 from pathlib import Path
-import sys
+import re
 
 ROOT = Path(__file__).resolve().parent.parent
-BEGIN = '-- BEGIN SHARED DEFINITIONS\n'
-END = '-- END SHARED DEFINITIONS\n'
+MODEL = {'Defs', 'WitnessDefs', 'Weights', 'RealDefs'}
 
 
-def namespace_body(relative):
-    text = (ROOT / relative).read_text()
-    return text[text.index('namespace BinaryPLR'):text.rindex('end BinaryPLR') + len('end BinaryPLR')]
-
-
-def shared_definitions():
-    defs = namespace_body('BinaryPLR/Defs.lean')
-    witnesses = (ROOT / 'BinaryPLR/Witnesses.lean').read_text()
-    witnesses = witnesses[witnesses.index('namespace BinaryPLR'):witnesses.index('theorem label_admissible')].rstrip() + '\n\nend BinaryPLR'
-    weights = namespace_body('BinaryPLR/Weights.lean')
-    real = (ROOT / 'BinaryPLR/Real.lean').read_text()
-    plr = next(line for line in real.splitlines() if line.startswith('def plr '))
-    return '\n\n'.join([defs, witnesses, weights, 'namespace BinaryPLR\n\n' + plr + '\n\nend BinaryPLR'])
+def statement(text, name):
+    pattern = r'(?m)^theorem ' + re.escape(name) + r'\b'
+    start = re.search(pattern, text).start()
+    end = text.index(':= by', start)
+    return re.sub(r'\s+', ' ', text[start:end]).strip()
 
 
 def main():
-    path = ROOT / 'palomar/BinaryPLR/Challenge.lean'
-    text = path.read_text()
-    left = text.index(BEGIN) + len(BEGIN)
-    right = text.index(END)
-    expected = shared_definitions() + '\n'
-    if '--check' in sys.argv:
-        assert text[left:right] == expected, 'Challenge definitions differ from the library'
-        print('Challenge definitions exactly match all library model definitions.')
-    else:
-        path.write_text(text[:left] + expected + text[right:])
-        print('Synchronized Challenge definitions.')
+    for module in MODEL:
+        source = (ROOT / 'BinaryPLR' / (module + '.lean')).read_text()
+        assert not re.search(r'^\s*(theorem|lemma|axiom)\b', source, re.M), module
+        assert not re.search(r'\bsorry\b', source), module
+        for target in re.findall(r'^public import BinaryPLR\.(\w+)', source, re.M):
+            assert target in MODEL, (module, target)
+    challenge = (ROOT / 'palomar/BinaryPLR/Challenge.lean').read_text()
+    solution = (ROOT / 'palomar/BinaryPLR/Solution.lean').read_text()
+    imports = re.findall(r'^public import (.*)$', challenge, re.M)
+    assert imports == ['BinaryPLR.RealDefs'], imports
+    names = re.findall(r'^theorem (\w+)', challenge, re.M)
+    assert len(names) == 8, names
+    for name in names:
+        assert statement(challenge, name) == statement(solution, name), name
+    assert len(re.findall(r'\bsorry\b', challenge)) == len(names)
+    print('Challenge imports only canonical model definitions; all eight statements match Solution.')
 
 
 if __name__ == '__main__':

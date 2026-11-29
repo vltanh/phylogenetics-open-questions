@@ -1,20 +1,14 @@
 #!/usr/bin/env python3
-"""Construct/check a standalone Challenge from the actual definition modules."""
+"""Check shared model imports and the independent Challenge theorem statements."""
 from pathlib import Path
 import argparse
 root=Path(__file__).resolve().parents[1]
-imports=[]
-bodies=[]
-for name in ['Defs','CostDefs','JointDefs']:
-    lines=(root/'GDLCount'/f'{name}.lean').read_text().splitlines()
-    body=[]
-    for line in lines:
-        if line.startswith('public import '):
-            if 'GDLCount.' not in line and line not in imports:
-                imports.append(line)
-        elif line not in ('module','@[expose] public section'):
-            body.append(line)
-    bodies.append('\n'.join(body).strip())
+# The Challenge trusts only canonical model definitions, never proof modules.
+for name in ['Defs', 'CostDefs', 'JointDefs']:
+    source = (root / 'GDLCount' / f'{name}.lean').read_text()
+    import re
+    assert not re.search(r'^\s*(theorem|lemma|axiom)\b', source, re.M), name
+    assert not re.search(r'\bsorry\b', source), name
 statements='''namespace GDLCountChallenge
 
 open GDLCount
@@ -63,12 +57,13 @@ theorem joint_count (s : SpeciesTree) (t : Tree)
 
 end GDLCountChallenge
 '''
-text='module\n\n'+'\n'.join(imports)+'\n\n@[expose] public section\n\n'+'\n\n'.join(bodies)+'\n\n'+statements
+text = ('module\n\npublic import GDLCount.JointDefs\n\n@[expose] public section\n\n'
+        '-- Shared imports contain definitions only; proof modules are not imported.\n\n' + statements)
 p=root/'palomar/GDLCount/Challenge.lean'
 a=argparse.ArgumentParser();a.add_argument('--check',action='store_true');opts=a.parse_args()
 if opts.check:
     if p.read_text()!=text: raise SystemExit('Challenge definitions or statements are out of sync')
-    print('Standalone Challenge matches definition modules exactly')
+    print('Challenge uses canonical proof-free definitions and exact theorem statements')
 else:
     p.write_text(text)
     solution=statements.replace('  sorry','  exact SpeciesTree.histogram_coeff s D L t c k',1)
