@@ -29,7 +29,8 @@ CHALLENGE = 'palomar/HybridIndegree/Challenge.lean'
 #   PAIRS = [('ProjectName/PaperA/Defs.lean', 'palomar/PaperA/Challenge.lean'),
 #            ('ProjectName/PaperB/Defs.lean', 'palomar/PaperB/Challenge.lean')]
 # When PAIRS is empty, the single pair (DEFS, CHALLENGE) is used.
-PAIRS = []
+PAIRS = [(DEFS, CHALLENGE),
+         ('HybridIndegree/UnknownDefs.lean', 'palomar/HybridIndegree/UnknownChallenge.lean')]
 # The marker lines around the shared block, in both files.
 BEGIN = '-- BEGIN SHARED DEFINITIONS\n'
 END = '-- END SHARED DEFINITIONS\n'

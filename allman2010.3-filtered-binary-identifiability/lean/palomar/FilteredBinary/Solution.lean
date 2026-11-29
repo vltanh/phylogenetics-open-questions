@@ -41,5 +41,38 @@ theorem generic_exact_fiber (q : Edges) (hq : ValidEdges q)
         p = embed (realize (fiber (coordinates q) z)) := by
   exact FilteredBinary.generic_exact_fiber q hq p hp
 
+theorem single_pairMass_formula (p : GenericEdges) (hl : p.a = p.b) (i : Fin 10) :
+    genericPairMass p i = Single.weight (Single.coordinates p) i / 32 := by
+  exact FilteredBinary.Single.pairMass_formula p hl i
+
+theorem single_recover_X (q : Single.Coordinates) (hq : Single.Admissible q)
+    (hd : Single.determinant q ≠ 0) :
+    Single.X q = (Single.s q * (Single.k q * Single.r q + Single.delta q * Single.t q) -
+      Single.k q * Single.h q) / (Single.r q * Single.determinant q) := by
+  exact FilteredBinary.Single.recover_X q hq hd
+
+theorem single_generic_exact_fiber (p : GenericEdges) (hp : ValidGenericEdges p)
+    (hl : p.a = p.b) (q : GenericEdges) (hq : ValidGenericEdges q) :
+    genericObservation q = genericObservation p ↔
+      ∃ z : ℝ, 1 < z ∧ 1 < Single.fiberY (Single.coordinates p) z ∧
+        Single.Admissible (Single.fiber (Single.coordinates p) z) ∧
+        q = Single.realize (Single.fiber (Single.coordinates p) z) := by
+  exact FilteredBinary.Single.generic_exact_fiber p hp hl q hq
+
+theorem single_positive_dimensional_fiber (p : GenericEdges) (hp : ValidGenericEdges p)
+    (hl : p.a = p.b) (hd : Single.determinant (Single.coordinates p) = 0) :
+    ∃ ε : ℝ, 0 < ε ∧ ∀ z : ℝ, |z - Single.X (Single.coordinates p)| < ε →
+      ValidGenericEdges (Single.realize (Single.fiber (Single.coordinates p) z)) ∧
+      genericObservation (Single.realize (Single.fiber (Single.coordinates p) z)) = genericObservation p ∧
+      (z ≠ Single.X (Single.coordinates p) → Single.realize (Single.fiber (Single.coordinates p) z) ≠ p) := by
+  exact FilteredBinary.Single.positive_dimensional_fiber p hp hl hd
+
+theorem cherry_exception_classification (p : GenericEdges) (hp : ValidGenericEdges p)
+    (heq : p.a = p.b ∨ p.d = p.e) :
+    Identifiable p ↔
+      (p.a = p.b ∧ p.d ≠ p.e ∧ p.a*p.u*(1+p.c^2) ≠ p.c*(1+p.a^2)) ∨
+      (p.d = p.e ∧ p.a ≠ p.b ∧ p.d*p.v*(1+p.c^2) ≠ p.c*(1+p.d^2)) := by
+  exact FilteredBinary.Single.cherry_exception_classification p hp heq
+
 
 end FilteredBinaryChallenge

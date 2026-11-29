@@ -7,7 +7,12 @@ import all HybridIndegree.Recovery
 import all HybridIndegree.Model
 import all HybridIndegree.Displayed
 import all HybridIndegree.Star
+import all HybridIndegree.UnknownDefs
+import all HybridIndegree.Positive
+import all HybridIndegree.Unknown
+import all HybridIndegree.PrivateForks
 import all HybridIndegree.Solution
+import all HybridIndegree.UnknownSolution
 
 open Lean Elab Command
 
@@ -19,7 +24,8 @@ elab "#audit" : command => do
   let mut checked : Nat := 0
   let mut bad : Array Name := #[]
   for m in env.header.moduleNames, d in env.header.moduleData do
-    if (`HybridIndegree).isPrefixOf m && m != `HybridIndegree.Challenge then
+    if (`HybridIndegree).isPrefixOf m && m != `HybridIndegree.Challenge &&
+        m != `HybridIndegree.UnknownChallenge then
       for c in d.constNames do
         checked := checked + 1
         let axs ← liftCoreM <| collectAxioms c
@@ -37,5 +43,8 @@ elab "#audit" : command => do
 #print axioms HybridIndegreeChallenge.star_fiber_reweight
 #print axioms HybridIndegreeChallenge.star_reweight_observations
 #print axioms HybridIndegreeChallenge.star_positive_reweight_iff
+#print axioms HybridIndegreeChallenge.external_rows_recover_inheritance
+#print axioms HybridIndegreeChallenge.unknown_inheritance_from_observed_rank
+#print axioms HybridIndegreeChallenge.unknown_inheritance_from_private_forks
 
 #audit

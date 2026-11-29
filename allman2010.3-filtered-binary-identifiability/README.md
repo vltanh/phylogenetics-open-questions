@@ -1,5 +1,8 @@
 # Exact nonidentifiability fibers for filtered binary data
 
+> **Continuation checkpoint — verification pending.** The previously accepted source is commit `45b6039e4aca54828fbd0bcd5f1a472f2f0f0be8`. New single-equal-cherry classification and unknown-inheritance network extensions are being checked. The verification records below describe the accepted baseline, not yet the reconstructed continuation source.
+
+
 **Question:** [`allman2010.3`](../questions.tsv), from Allman, Holder and Rhodes (2010), following Corollary 17: can numerical identifiability of the five-taxon `M2pars-inf` model fail when a cherry has equal pendant transition matrices?
 
 **Result:** Yes. At **every strictly interior point with equal pendant edges in both cherries**, a nonconstant interval of distinct strictly interior edge parameters gives exactly the same filtered distribution. Four observable ratios determine an explicit rational curve; five inequalities describe its feasible part. Positive square roots recover the original edge fidelities. Linear observable contrasts force every positive preimage on the known topology to retain both cherry equalities, so the description gives the complete positive fiber there.

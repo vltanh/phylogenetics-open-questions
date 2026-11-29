@@ -5,6 +5,8 @@ from itertools import product
 from pathlib import Path
 import importlib.util
 import json
+import subprocess
+import sys
 
 root = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("infer_lengths", root / "infer_lengths.py")
@@ -83,3 +85,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+    subprocess.run([sys.executable, str(root / "checks/verify_unknown.py")], check=True)

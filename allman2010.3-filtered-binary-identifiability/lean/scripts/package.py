@@ -4,25 +4,27 @@ from pathlib import Path
 import json, sys
 root = Path(__file__).resolve().parent.parent
 statements = [
-('pairMass_formula', '(e : Edges) (i : Fin 10)',
- 'pairMass e i = weight (coordinates e) i / 32', 'e i'),
-('exact_fiber', "(q q' : Coordinates) (hq : Admissible q) (hq' : Admissible q')",
- "coordinateObservation q' = coordinateObservation q ↔\n      ∃ z : ℝ, 1 < z ∧ 1 < fiberY q z ∧ q' = fiber q z", "q q' hq hq'"),
-('fiber_admissible_iff', '(q : Coordinates) (hq : Admissible q) (z : ℝ)\n    (hz : 1 < z) (hw : 1 < fiberY q z)',
- 'Admissible (fiber q z) ↔\n      s q < z ∧ r q < fiberY q z ∧\n      r q*s q+t q < r q*z+s q*fiberY q z ∧\n      s q*t q+fiberY q z-r q < (t q+h q)*z ∧\n      r q*t q+z-s q < (t q-h q)*fiberY q z', 'q hq z hz hw'),
-('positive_dimensional_fiber', '(e : Edges) (he : ValidEdges e)',
- '∃ ε : ℝ, 0 < ε ∧ ∀ z : ℝ, |z - X (coordinates e)| < ε →\n      ValidEdges (realize (fiber (coordinates e) z)) ∧\n      observation (realize (fiber (coordinates e) z)) = observation e ∧\n      (z ≠ X (coordinates e) → realize (fiber (coordinates e) z) ≠ e)', 'e he'),
-('generic_exact_fiber', '(q : Edges) (hq : ValidEdges q)\n    (p : GenericEdges) (hp : ValidGenericEdges p)',
- 'genericObservation p = observation q ↔\n      ∃ z : ℝ, 1 < z ∧ 1 < fiberY (coordinates q) z ∧\n        Admissible (fiber (coordinates q) z) ∧\n        p = embed (realize (fiber (coordinates q) z))', 'q hq p hp'),
+("pairMass_formula", "(e : Edges) (i : Fin 10)", "pairMass e i = weight (coordinates e) i / 32", "e i", "pairMass_formula"),
+("exact_fiber", "(q q' : Coordinates) (hq : Admissible q) (hq' : Admissible q')", "coordinateObservation q' = coordinateObservation q ↔\n      ∃ z : ℝ, 1 < z ∧ 1 < fiberY q z ∧ q' = fiber q z", "q q' hq hq'", "exact_fiber"),
+("fiber_admissible_iff", "(q : Coordinates) (hq : Admissible q) (z : ℝ)\n    (hz : 1 < z) (hw : 1 < fiberY q z)", "Admissible (fiber q z) ↔\n      s q < z ∧ r q < fiberY q z ∧\n      r q*s q+t q < r q*z+s q*fiberY q z ∧\n      s q*t q+fiberY q z-r q < (t q+h q)*z ∧\n      r q*t q+z-s q < (t q-h q)*fiberY q z", "q hq z hz hw", "fiber_admissible_iff"),
+("positive_dimensional_fiber", "(e : Edges) (he : ValidEdges e)", "∃ ε : ℝ, 0 < ε ∧ ∀ z : ℝ, |z - X (coordinates e)| < ε →\n      ValidEdges (realize (fiber (coordinates e) z)) ∧\n      observation (realize (fiber (coordinates e) z)) = observation e ∧\n      (z ≠ X (coordinates e) → realize (fiber (coordinates e) z) ≠ e)", "e he", "positive_dimensional_fiber"),
+("generic_exact_fiber", "(q : Edges) (hq : ValidEdges q)\n    (p : GenericEdges) (hp : ValidGenericEdges p)", "genericObservation p = observation q ↔\n      ∃ z : ℝ, 1 < z ∧ 1 < fiberY (coordinates q) z ∧\n        Admissible (fiber (coordinates q) z) ∧\n        p = embed (realize (fiber (coordinates q) z))", "q hq p hp", "generic_exact_fiber"),
+("single_pairMass_formula", "(p : GenericEdges) (hl : p.a = p.b) (i : Fin 10)", "genericPairMass p i = Single.weight (Single.coordinates p) i / 32", "p hl i", "Single.pairMass_formula"),
+("single_recover_X", "(q : Single.Coordinates) (hq : Single.Admissible q)\n    (hd : Single.determinant q ≠ 0)", "Single.X q = (Single.s q * (Single.k q * Single.r q + Single.delta q * Single.t q) -\n      Single.k q * Single.h q) / (Single.r q * Single.determinant q)", "q hq hd", "Single.recover_X"),
+("single_generic_exact_fiber", "(p : GenericEdges) (hp : ValidGenericEdges p)\n    (hl : p.a = p.b) (q : GenericEdges) (hq : ValidGenericEdges q)", "genericObservation q = genericObservation p ↔\n      ∃ z : ℝ, 1 < z ∧ 1 < Single.fiberY (Single.coordinates p) z ∧\n        Single.Admissible (Single.fiber (Single.coordinates p) z) ∧\n        q = Single.realize (Single.fiber (Single.coordinates p) z)", "p hp hl q hq", "Single.generic_exact_fiber"),
+("single_positive_dimensional_fiber", "(p : GenericEdges) (hp : ValidGenericEdges p)\n    (hl : p.a = p.b) (hd : Single.determinant (Single.coordinates p) = 0)", "∃ ε : ℝ, 0 < ε ∧ ∀ z : ℝ, |z - Single.X (Single.coordinates p)| < ε →\n      ValidGenericEdges (Single.realize (Single.fiber (Single.coordinates p) z)) ∧\n      genericObservation (Single.realize (Single.fiber (Single.coordinates p) z)) = genericObservation p ∧\n      (z ≠ Single.X (Single.coordinates p) → Single.realize (Single.fiber (Single.coordinates p) z) ≠ p)", "p hp hl hd", "Single.positive_dimensional_fiber"),
+("cherry_exception_classification", "(p : GenericEdges) (hp : ValidGenericEdges p)\n    (heq : p.a = p.b ∨ p.d = p.e)", "Identifiable p ↔\n      (p.a = p.b ∧ p.d ≠ p.e ∧ p.a*p.u*(1+p.c^2) ≠ p.c*(1+p.a^2)) ∨\n      (p.d = p.e ∧ p.a ≠ p.b ∧ p.d*p.v*(1+p.c^2) ≠ p.c*(1+p.d^2))", "p hp heq", "Single.cherry_exception_classification"),
 ]
 header='\nnamespace FilteredBinaryChallenge\n\nopen FilteredBinary\n\n'
 footer='\nend FilteredBinaryChallenge\n'
 def theorem(item, solution):
- name, binders, prop, args = item
- proof = f'exact FilteredBinary.{name} {args}' if solution else 'sorry'
+ name, binders, prop, args, implementation = item
+ proof = f'exact FilteredBinary.{implementation} {args}' if solution else 'sorry'
  return f'theorem {name} {binders} :\n    {prop} := by\n  {proof}\n\n'
+single_defs = (root/'FilteredBinary/SingleDefs.lean').read_text()
+single_body = single_defs[single_defs.index('namespace FilteredBinary\n'):]
 contents = {
- 'palomar/FilteredBinary/Challenge.lean': (root/'FilteredBinary/Defs.lean').read_text()+header+''.join(theorem(t,False) for t in statements)+footer,
+ 'palomar/FilteredBinary/Challenge.lean': (root/'FilteredBinary/Defs.lean').read_text()+single_body+header+''.join(theorem(t,False) for t in statements)+footer,
  'palomar/FilteredBinary/Solution.lean': 'module\n\npublic import FilteredBinary.Main\n\n@[expose] public section\n'+header+''.join(theorem(t,True) for t in statements)+footer,
  'palomar/FilteredBinary/comparator.json': json.dumps({
   'challenge_module':'FilteredBinary.Challenge', 'solution_module':'FilteredBinary.Solution',

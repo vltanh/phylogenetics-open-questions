@@ -12,19 +12,21 @@
 \newcommand{\Pset}{\operatorname{Pa}}
 \newcommand{\pa}{\alpha}
 \newcommand{\Anc}{\preceq}
-\title{Known inheritance identifies arc lengths in normal phylogenetic networks of arbitrary degree}
+\title{Identifiability from tree-average distances on normal phylogenetic networks of arbitrary degree}
 \author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
 \date{29 November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-We study the recovery of arc lengths from tree-average distances on a known rooted phylogenetic network. Incoming hybrid arcs have length zero, the root is among the observed vertices, and independent parental choices have specified positive probabilities. We prove that all remaining arc lengths are identifiable on every normal network, with no bound on hybrid indegree, hybrid outdegree, or the number and arrangement of reticulations. Normal vertices of indegree and outdegree one must be observed. The proof gives an explicit inverse using rooted distance contrasts and normal descendant witnesses. It extends the specified-inheritance part of Willson's 2012 theorem beyond semibinary networks, including arbitrary nonuniform inheritance. A separate result describes the complete positive parameter fibers of an arbitrary-parent star scaffold when inheritance probabilities are unknown. The graph theorem, witness existence, inverse identities, finite polynomial model and fiber characterization are formalized in Lean 4.
+We study the recovery of arc lengths and inheritance probabilities from tree-average distances on a known rooted phylogenetic network. Incoming hybrid arcs have length zero, the root is observed, and independent parental choices have positive probabilities. For specified inheritance, every arc length is identifiable on every normal network, with no bound on hybrid indegree, outdegree, or reticulation arrangement. For unknown inheritance, observed external witnesses give a finite linear system: a nonzero observable determinant certifies joint recovery of probabilities and lengths. We also give a structural sufficient condition with no rank assumption. If every hybrid parent has an exclusive ancestral normal fork with an observed side descendant and positive incoming fork length, the observed coefficient matrix is a positive definite covariance Gram matrix. A separate theorem describes the complete positive fibers of an arbitrary-parent star when such information is absent. The previously accepted Lean formalization covers the specified-inheritance theorem and star fibers; the new unknown-inheritance proofs are candidate source awaiting kernel verification.
 \end{abstract}
+
+\paragraph{Continuation status.} The new results in Section~\ref{sec:unknown} have written mathematical and Lean proofs, but their Lean compilation and independent statement comparison are pending. The accepted five-target baseline is recorded at source commit \texttt{0ab87c4}. The current draft does not claim that this earlier verification certifies the continuation.
 
 \section{Problem and contribution}
 A distance method for a network needs a precise account of what its distances determine. Even when the directed graph is supplied, the numerical parameters can be confounded. The problem addressed here is to recover arc lengths from the expectation of distances in randomly displayed trees.
 
-Willson~\cite{willson2012} proved recovery on normal networks whose hybrids have two parents and one child. Each hybrid has either specified equal inheritance probabilities or an additional side configuration permitting recovery of unknown probabilities. Section~6 of that paper asks whether the indegree restriction can be removed. The present result settles the specified-inheritance part for every indegree and also removes the outdegree restriction. It permits any specified positive inheritance probabilities.
+Willson~\cite{willson2012} proved recovery on normal networks whose hybrids have two parents and one child. Each hybrid has either specified equal inheritance probabilities or an additional side configuration permitting recovery of unknown probabilities. Section~6 of that paper asks whether the indegree restriction can be removed. The specified-inheritance result below settles that part for every indegree and also removes the outdegree restriction. It permits any specified positive inheritance probabilities. Section~\ref{sec:unknown} addresses unknown inheritance through an observable rank certificate and a structural class with exclusive private forks; no assertion of joint identifiability on every normal network is made.
 
 \begin{theorem}[Identifiability with specified inheritance]\label{thm:main}
 Let $N$ be a finite rooted directed acyclic graph with observation set $X$. Assume:
@@ -37,7 +39,7 @@ Let $N$ be a finite rooted directed acyclic graph with observation set $X$. Assu
 Assign zero length to all arcs entering vertices of indegree at least two, and nonnegative lengths to the remaining arcs. At each nonroot vertex, choose one parent independently, with specified strictly positive probabilities summing to one. Then the tree-average distances on $X$ uniquely determine every arc length.
 \end{theorem}
 
-The fourth condition is the no-shortcut condition. The second is tree-child visibility, in the convention that observed vertices need not satisfy it. These conditions include Willson's normal networks. The theorem allows zero normal arc lengths. It is a population statement about exact tree-average distances on a supplied graph, with the root observed. It does not infer an unobserved root, recover an unknown topology, or estimate unknown inheritance probabilities.
+The fourth condition is the no-shortcut condition. The second is tree-child visibility, in the convention that observed vertices need not satisfy it. These conditions include Willson's normal networks. The theorem allows zero normal arc lengths. It is a population statement about exact tree-average distances on a supplied graph, with the root observed. Theorem~\ref{thm:main} does not infer an unobserved root, recover an unknown topology, or estimate unknown inheritance probabilities.
 
 The observation of the root is part of the model, rather than a consequence of merely including an arbitrary outgroup in an alignment. Its distances must be the rooted tree-average distances assumed in the theorem. Likewise, zero incoming hybrid lengths fix the convention under which the numerical parameters are recovered.
 
@@ -132,6 +134,80 @@ Root and hybrid weights are zero by definition. Thus all arc lengths agree.
 
 The same argument is an algorithm. Construct normal witnesses once. Recover observed and unobserved normal vertex heights by the displayed formulas. Fill in hybrid heights in topological order, and subtract parent heights along normal edges. The inversion uses observed contrasts directly; it does not enumerate displayed trees. An exact-rational implementation is supplied as \texttt{infer\_lengths.py}. It validates the graph hypotheses and reports reconstructed weights and the forward residual. The Python program is an implementation of the formulas, not an extracted Lean program.
 
+\section{Joint recovery when inheritance is unknown}\label{sec:unknown}
+
+Keep the graph and observation hypotheses of Theorem~\ref{thm:main}, but now allow the positive inheritance probabilities to be unknown. Let a hybrid $h$ have parents $p_1,\ldots,p_k$. Choose normal observed descendants $x_j$ of $p_j$ and $y$ of $h$, whose existence was proved above. Call an observed vertex $z$ \emph{external for $h$} if no $p_j$ is a directed ancestor of $z$. Rooted observed distances determine every covariance used below.
+
+\begin{theorem}[Observable rank certificate]\label{thm:rank}
+For each hybrid $h$, choose $k$ rows, each of which is either a normalization row or an external observation $z$. In a normalization row set
+\[
+ M_{rj}=1,\qquad b_r=1;
+\]
+in a row supplied by $z$ set
+\[
+ M_{rj}=K(z,x_j),\qquad b_r=K(z,y).
+\]
+If $\det M\ne0$ for every hybrid, then all inheritance probabilities and arc lengths are jointly identifiable. The explicit inheritance inverse is
+\begin{equation}\label{eq:unknowninverse}
+ (\alpha_{hp_j})_{j=1}^k=M^{-1}b.
+\end{equation}
+Each coefficient and each rank test uses only the graph-certified witnesses and observed distances.
+\end{theorem}
+
+\begin{proof}
+Since no parent of $h$ is ancestral to $z$, neither is $h$. Conditioning on the parent chosen at $h$ and extending along the normal witness paths gives
+\[
+ K(z,y)=K(z,h)=\sum_j\alpha_{hp_j}K(z,p_j)
+              =\sum_j\alpha_{hp_j}K(z,x_j).
+\]
+A normalization row records $\sum_j\alpha_{hp_j}=1$. Thus $M\alpha=b$, proving~\eqref{eq:unknowninverse}. Two parameter assignments giving the same observed distances give the same $M$ and $b$, so their probabilities coincide at every hybrid. At normal vertices the sole parent has probability one. Theorem~\ref{thm:main} then identifies the weights. The competing assignment need not independently satisfy an extra rank condition: its coefficient matrix is the same observed matrix.
+\end{proof}
+
+The determinant condition is a computable sufficient condition, not an assumption that the full parameter map is injective. Its failure does not imply nonidentifiability by other arguments. One can use every external observation together with normalization, select independent rows by Gaussian elimination, and return a square determinant certificate. There is no need to enumerate displayed trees or know upstream inheritance parameters to assemble the equations.
+
+For two parents and one external observation, normalization reduces~\eqref{eq:unknowninverse} to
+\[
+ \alpha_{hp_1}=
+ \frac{K(z,y)-K(z,x_2)}{K(z,x_1)-K(z,x_2)}.
+\]
+This makes explicit the nonzero covariance contrast needed by a binary side-witness formula. Willson's unknown-inheritance condition uses a normal ancestral side configuration on at least one parent branch~\cite{willson2012}. The next structural result uses a fork on \emph{every} parent branch. It supplies a sufficient condition at arbitrary indegree, rather than asserting that one side witness determines a higher-dimensional probability vector.
+
+\begin{lemma}[Positive private covariance]\label{lem:positive}
+Let $s_1,\ldots,s_k$ be pairwise incomparable vertices in the directed ancestry order. Suppose their incoming weights $w(s_i)$ are strictly positive. Then the matrix $(K(s_i,s_j))_{ij}$ is positive definite.
+\end{lemma}
+
+\begin{proof}
+For each displayed tree, its common-root-path matrix is a nonnegative weighted sum of matrices $vv^{\mathsf T}$, one for each edge, where $v$ indicates the vertices whose root path contains that edge. Hence its expectation is positive semidefinite. The formal proof establishes the same statement directly from the attachment operation and finite expectation.
+
+A covariance entry depends only on weights at common directed ancestors of its two arguments; this also follows by induction from the finite recurrence. Set all $w(s_i)$ to zero and leave the other weights and the inheritance law unchanged. Incomparability implies that this changes the selected covariance submatrix by exactly
+\[
+ \operatorname{diag}(w(s_1),\ldots,w(s_k)).
+\]
+The remaining submatrix is positive semidefinite, while this diagonal matrix is positive definite. Their sum is positive definite. In the admissible model, positive incoming weight excludes both the root and hybrid vertices, so each $s_i$ has an ordinary incoming edge.
+\end{proof}
+
+\begin{theorem}[Exclusive private forks]\label{thm:forks}
+For every hybrid $h$ and each parent $p_i$, suppose there are vertices $s_i,a_i,b_i$ and an observed vertex $z_i$ with:
+\begin{enumerate}
+\item $a_i\ne b_i$, and $a_i,b_i$ both have sole parent $s_i$;
+\item a normal path runs from $a_i$ to $p_i$, and a normal path runs from $b_i$ to $z_i$;
+\item $s_i$ is not ancestral to any other parent $p_j$, $j\ne i$;
+\item $w(s_i)>0$.
+\end{enumerate}
+Then all inheritance probabilities and arc lengths are jointly identifiable. Hybrid indegrees, outdegrees, number, and arrangement remain unrestricted by this theorem beyond the stated graph and fork conditions. No numerical rank assumption is needed.
+\end{theorem}
+
+\begin{proof}
+The fork vertices are pairwise incomparable: an ancestral relation from $s_i$ to $s_j$ would extend to $p_j$, contradicting the third condition. The two normal branches from $s_i$ cannot merge into one another, since every vertex on either branch has a unique parent. Together with the no-shortcut condition and exclusivity, this shows that no parent of $h$ is ancestral to $z_i$. Thus all $z_i$ are valid external observations.
+
+Use these $k$ observations as the rows of Theorem~\ref{thm:rank}. On the diagonal, the normal fork gives $K(z_i,x_i)=K(s_i,s_i)$. Off the diagonal, incomparable normal path extensions give $K(z_i,x_j)=K(s_i,s_j)$. Therefore the observed matrix is precisely the covariance matrix in Lemma~\ref{lem:positive}. Its determinant is positive, and Theorem~\ref{thm:rank} applies. Positivity of the private fork weights is required only for the true assignment; the uniqueness conclusion holds against all admissible competing assignments with positive inheritance.
+\end{proof}
+
+The positivity qualification avoids a real boundary degeneracy: if every arc has length zero, all distances vanish for every inheritance law. The positive star fibers in the next section show that positivity alone, without suitable observations or graph structure, also does not give joint recovery.
+
+\paragraph{Algorithm and exact checks.}
+The standard-library program \texttt{infer\_parameters.py} takes the graph, observed vertices, and their distances; inheritance is not supplied. It builds all external rows, performs exact rational Gaussian elimination, reports the chosen rows and determinant for each hybrid, and then invokes the length inverse. A rank-deficient system is reported as an unavailable certificate, not as a universal nonidentifiability verdict. Exact checks compare the kernel against independent parent-choice enumeration for indegrees $2$ through $30$, both with all private forks and with one fork omitted in a root-branch scaffold; they also recover three interacting hybrids and detect the deficient rank of the previously characterized star. These implementation checks have passed. They do not replace the pending Lean kernel checks for this section.
+
 \section{Complete fibers when inheritance is unknown}
 The extra information supplied by specified inheritance is visible in a simple, arbitrary-degree example. Let $h$ have parents indexed by a finite set $I$, with $|I|\ge2$. Each parent has a stem from the observed root of length $a_i>0$, a pendant edge to an observed witness $x_i$ of length $b_i>0$, and a zero-length edge into $h$. Let $c>0$ be the length from $h$ to its observed child $y$. Let $\alpha_i>0$ sum to one. This is a normal network.
 
@@ -160,9 +236,9 @@ The observations recover $R_i$ directly, then $S_i=(R_i+Y-d(x_i,y))/2$, and fina
 This characterization records precisely the numerical freedom left on this scaffold. The unrestricted joint recovery of inheritance probabilities and weights for the larger classes suggested by Willson's side-witness conditions is not established here. In particular, the main theorem should not be read as a solution of every part of catalogue question \texttt{willson2012.1}.
 
 \section{Formalization and reproducibility}
-\paragraph{Verification status.} The complete Lean library, independent Solution, and standalone Challenge compile with the pinned toolchain. An audit checks 238 declarations, including the five Palomar targets, and finds only Lean's standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The independent Palomar comparator accepts all five statements and proofs after rebuilding from a fresh project copy with its normal sandbox. Nanoda and Lean's default kernel both accept the Solution. These checks passed on 29 November 2026 for source commit \texttt{0ab87c4}; immutable CI evidence and reproduction instructions are recorded in the companion \texttt{checks/VERIFICATION.md}. No Palomar submission has been made.
+\paragraph{Verification status.} The accepted baseline Lean library, independent Solution, and standalone Challenge compile with the pinned toolchain. The new unknown-inheritance modules and three additional Palomar targets remain unverified pending CI. An audit checks 238 declarations, including the five Palomar targets, and finds only Lean's standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. For the accepted baseline, the independent Palomar comparator accepts all five statements and proofs after rebuilding from a fresh project copy with its normal sandbox. Nanoda and Lean's default kernel both accept the Solution. These checks passed on 29 November 2026 for source commit \texttt{0ab87c4}; immutable CI evidence and reproduction instructions are recorded in the companion \texttt{checks/VERIFICATION.md}. No Palomar submission has been made.
 
-The formalization fixes a topological ordering by using \texttt{Fin (n+1)}. It defines ancestry and normal paths as reflexive transitive closures of the actual parent relation and of singleton-parent edges. The witnesses used in the proof are proved to exist from the finite graph assumptions; witness availability is not an added assumption. The recursive kernel is defined in Lean with termination measured by the maximum of its two vertex indices. The identifiability theorem applies to that explicit kernel, so covariance equations are not left as unproved hypotheses of the main result.
+The formalization fixes a topological ordering by using \texttt{Fin (n+1)}. It defines ancestry and normal paths as reflexive transitive closures of the actual parent relation and of singleton-parent edges. The witnesses used in the proof are proved to exist from the finite graph assumptions; witness availability is not an added assumption. The recursive kernel is defined in Lean with termination measured by the maximum of its two vertex indices. The specified-inheritance theorem applies to that explicit kernel, so covariance equations are not left as unproved hypotheses of the main result. The continuation also states its final results using the explicit displayed-tree distance law. Its new \texttt{ObservationSystem} records graph-certified rows, and \texttt{PrivateForkFamily} records only graph/path conditions; positive definiteness is a conclusion of the new proof, not a field in that structure.
 
 \begin{center}
 \small
@@ -177,6 +253,8 @@ Lemma~\ref{lem:hybrid} & \texttt{NormalNetwork.hybrid\_witness\_identity}, \text
 Theorem~\ref{thm:fibers} & \texttt{StarParameters.observe\_eq\_iff}, \texttt{fiber\_reweight}, \texttt{observe\_reweight}, \texttt{positive\_reweight\_iff}\\\bottomrule
 \end{tabular}
 \end{center}
+
+The continuation declarations are \texttt{external\_rows\_recover\_inheritance}, \texttt{unknown\_inheritance\_from\_observed\_rank}, and \texttt{unknown\_inheritance\_from\_private\_forks}. The shared definitions are copied into a separate \texttt{UnknownChallenge} importing only the baseline Challenge and Mathlib; \texttt{UnknownSolution} imports the proof library and baseline Solution, never a Challenge. The combined comparator is configured for eight targets, with verification pending.
 
 For the supplementary star result, Lean defines \texttt{StarParameters.observe} by the explicit distance formulas~\eqref{eq:star} and proves the complete fibers of that algebraic map. A separate Lean construction embedding the scaffold into the general \texttt{Network} type and deriving~\eqref{eq:star} there is not included. The main graph theorem does include its direct displayed-tree expectation bridge.
 

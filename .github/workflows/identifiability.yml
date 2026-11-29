@@ -3,6 +3,17 @@ name: Identifiability proofs
 on:
   push:
     branches: [research/identifiability-parallel-20261129]
+    paths:
+      - 'allman2010.3-filtered-binary-identifiability/lean/**'
+      - 'allman2010.3-filtered-binary-identifiability/checks/*.py'
+      - 'allman2010.3-filtered-binary-identifiability/*.py'
+      - 'allman2018-splits.3-six-taxon-root/lean/**'
+      - 'allman2018-splits.3-six-taxon-root/checks/*.py'
+      - 'willson2012.1-hybrid-indegree/lean/**'
+      - 'willson2012.1-hybrid-indegree/checks/*.py'
+      - 'willson2012.1-hybrid-indegree/*.py'
+      - '.github/workflows/identifiability.yml'
+      - '!**/formalization.yaml'
   pull_request:
     paths:
       - 'allman2010.3-filtered-binary-identifiability/**'
@@ -71,6 +82,9 @@ jobs:
         run: |
           python -m pip install sympy==1.14.0
           python checks/verify.py
+          if [ -f checks/test_inference.py ]; then
+            python checks/test_inference.py
+          fi
       - name: Install comparator sandbox
         run: |
           sudo apt-get update -qq

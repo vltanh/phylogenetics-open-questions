@@ -1,5 +1,8 @@
 # Parallel identifiability research
 
+> **Continuation checkpoint — verification pending.** The previously accepted source is commit `45b6039e4aca54828fbd0bcd5f1a472f2f0f0be8`. New single-equal-cherry classification and unknown-inheritance network extensions are being checked. The verification records below describe the accepted baseline, not yet the reconstructed continuation source.
+
+
 Research date: November 29, 2026. [PR #16](https://github.com/vltanh/phylogenetics-open-questions/pull/16).
 
 ## Priority and outcomes

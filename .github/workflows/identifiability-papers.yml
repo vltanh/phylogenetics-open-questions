@@ -1,0 +1,36 @@
+name: Identifiability manuscripts
+
+on:
+  push:
+    branches: [research/identifiability-parallel-20261129]
+    paths:
+      - 'allman2010.3-filtered-binary-identifiability/docs/paper.tex'
+      - 'willson2012.1-hybrid-indegree/docs/paper.tex'
+      - '.github/workflows/identifiability-papers.yml'
+      - '.github/scripts/render_identifiability_papers.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    if: github.repository == 'vltanh/phylogenetics-open-questions' && github.ref == 'refs/heads/research/identifiability-parallel-20261129'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [allman2010.3-filtered-binary-identifiability, willson2012.1-hybrid-indegree]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install document tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y texlive-latex-extra texlive-fonts-recommended lmodern poppler-utils
+      - name: Render and preserve review artifacts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python .github/scripts/render_identifiability_papers.py '${{ matrix.project }}'

@@ -1,5 +1,7 @@
 # Known inheritance identifies lengths at arbitrary hybrid degree
 
+**Continuation candidate:** new source extends this package toward joint recovery of unknown inheritance and lengths using observable matrix certificates and exclusive private forks. The new Lean modules and three additional Palomar targets are **not yet kernel-verified**. See [the candidate argument](docs/unknown-inheritance-candidate.md) and [continuation status](checks/CONTINUATION.md). The accepted five-target baseline below remains verified at commit `0ab87c4`; its verification status does not apply to the new extension.
+
 **Catalogue question:** `willson2012.1`. **Scope:** the specified-inheritance part of Willson's arbitrary-indegree question, plus a complete unknown-inheritance fiber calculation for a star scaffold.
 
 ## Result
@@ -79,7 +81,7 @@ The independent Challenge imports only Mathlib and reproduces the exact shared d
 | Complete star fibers | `StarParameters.observe_eq_iff`, `fiber_reweight`, `observe_reweight` |
 | Exact positive domain of each fiber | `StarParameters.positive_reweight_iff` |
 
-**Verification status:** all verification gates passed on 29 November 2026 for source commit `0ab87c4033f4aa7d477e52c4dced5317f3f02c90`. The full Lean library, independent Solution, and standalone Challenge compile with the pinned toolchain. The audit checks 238 declarations, including the five Palomar targets, and permits only `propext`, `Classical.choice`, and `Quot.sound`; its output is recorded in [checks/lean-axioms.txt](checks/lean-axioms.txt). Shared-definition parity and exact-rational implementation checks pass (29 tested indegrees, one interacting network, and an unknown-inheritance collision). Palomar's independent comparator accepts all five statements and proofs after rebuilding from a fresh project copy with the normal sandbox; both Nanoda and Lean's default kernel accept the Solution. The PDF builds and has been visually reviewed. See [checks/VERIFICATION.md](checks/VERIFICATION.md) for the immutable CI evidence and reproduction commands. No submission has been made.
+**Verification status (accepted five-target baseline):** all verification gates passed on 29 November 2026 for source commit `0ab87c4033f4aa7d477e52c4dced5317f3f02c90`. The full Lean library, independent Solution, and standalone Challenge compile with the pinned toolchain. The audit checks 238 declarations, including the five Palomar targets, and permits only `propext`, `Classical.choice`, and `Quot.sound`; its output is recorded in [checks/lean-axioms.txt](checks/lean-axioms.txt). Shared-definition parity and exact-rational implementation checks pass (29 tested indegrees, one interacting network, and an unknown-inheritance collision). Palomar's independent comparator accepts all five statements and proofs after rebuilding from a fresh project copy with the normal sandbox; both Nanoda and Lean's default kernel accept the Solution. The PDF builds and has been visually reviewed. See [checks/VERIFICATION.md](checks/VERIFICATION.md) for the immutable CI evidence and reproduction commands. No submission has been made.
 
 ## Sources and remaining work
 
