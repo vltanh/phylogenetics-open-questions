@@ -1,0 +1,324 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\setlength{\emergencystretch}{2em}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\AI}{\operatorname{AI}}
+\title{Canonical phylogenetic binomials in arbitrary characteristic}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Sz\'ekely, Steel and Erd\H{o}s conjectured in 1993 that their polynomial canonical
+invariants for elementary abelian two-group models, together with the normalization
+polynomial, are algebraically independent. We give a direct proof for the larger
+family indexed by every nontrivial character. In independent Fourier indeterminates,
+the result holds over every nontrivial commutative coefficient ring and extends to
+every normalized Hadamard matrix. Moreover, the nontrivial binomials remain
+algebraically independent after fixing the trivial Fourier coordinate to any scalar,
+including zero. In site-pattern coordinates the Walsh result holds over fields of
+characteristic different from two; in characteristic two every nontrivial
+site-pattern binomial is zero. The proof uses explicit incidence-matrix identities
+over the rationals and distinct leading monomials, so it does not use a Jacobian
+criterion in positive characteristic. Matching Lean proof drafts and exact checks
+are supplied. Lean compilation and kernel verification have not been run.
+\end{abstract}
+
+\section{The question and its scope}
+
+Let $V=\F_2^d$, $N=2^d$, and let $R_s$, $s\in V$, be independent indeterminates.
+For $r\ne0$ put
+\begin{equation}\label{eq:canonical}
+ D_r(R)=\prod_{s:\,r\cdot s=0}R_s-
+              \prod_{s:\,r\cdot s=1}R_s,
+ \qquad D_0(R)=R_0-1.
+\end{equation}
+The dot product in the indexing condition is over $\F_2$. In site-pattern variables,
+\begin{equation}\label{eq:fourier}
+ R_s=\sum_{t\in V}(-1)^{s\cdot t}x_t.
+\end{equation}
+For a tree under a model with $G=\F_2^m$ and $n$ leaves, the source indexing group
+$G^{n-1}$ is identified with $V$ by taking $d=m(n-1)$. The canonical invariants
+of that tree form a specified subset of the polynomials $D_r$ with $r\ne0$.
+
+Sz\'ekely, Steel and Erd\H{o}s proved independence for locally defined canonical
+functions and asked for the corresponding polynomial statement
+\cite[p.~211]{SSE}. The question is catalogue entry \texttt{szekely1993.1}.
+Its characteristic-zero answer also follows from the standard Jacobian criterion:
+at $R_s=1$, the derivatives of the nontrivial binomials are the corresponding
+Walsh rows, and the normalization row is the coordinate vector at $0$.
+We do not claim priority for that consequence of classical algebra.
+The purpose here is an explicit proof with a stronger coefficient-ring statement,
+an exact characteristic boundary after the Fourier substitution, and independence
+on every normalization slice.
+
+This is an independence result. It does not assert that the canonical invariants
+generate a tree's ideal or define its global zero set. Sturmfels and Sullivant
+explain why those stronger claims fail \cite[Section 7]{SS}.
+
+\section{A theorem for normalized Hadamard matrices}
+
+Let $I$ be a finite set with a distinguished element $0$, and write $J=I\setminus\{0\}$
+and $N=|I|$. A normalized Hadamard matrix is an integer matrix
+$H=(h_{ij})_{i,j\in I}$ such that
+\begin{equation}\label{eq:hadamard}
+ h_{ij}\in\{1,-1\},\qquad h_{0j}=h_{i0}=1,\qquad
+ \sum_{j\in I}h_{ij}h_{kj}=N\,\mathbf1_{i=k}.
+\end{equation}
+For a nontrivial commutative ring $A$, define
+\begin{equation}\label{eq:general}
+ F_0=R_0-1,\qquad
+ F_i=\prod_{j:\,h_{ij}=1}R_j-\prod_{j:\,h_{ij}=-1}R_j\quad(i\in J)
+\end{equation}
+in $A[R_j:j\in I]$. Algebraic independence means that substitution
+$A[Y_i:i\in I]\longrightarrow A[R_j:j\in I]$, $Y_i\mapsto F_i$, is injective.
+This definition applies also when $A$ has zero divisors.
+
+\begin{theorem}\label{thm:hadamard}
+If $N\ne2$, the family $(F_i)_{i\in I}$ is algebraically independent over $A$.
+Every subfamily is consequently algebraically independent. The explicit
+order-two family $R_0-1,R_0-R_1$ is also algebraically independent over every
+commutative ring.
+\end{theorem}
+
+The order-two qualification belongs only to the first proof's choice of leading
+monomials, not to the conclusion.
+
+\begin{proposition}\label{prop:incidence}
+For $i,j\in J$, let $B_{ij}=(1+h_{ij})/2$, regarded as an integer or rational matrix.
+Then
+\begin{align}
+ 2\sum_{j\in J}B_{ij}&=N-2,\label{eq:row}\\
+ 4\sum_{j\in J}B_{ij}B_{kj}&=N\mathbf1_{i=k}+N-4.\label{eq:gram}
+\end{align}
+If $c=(c_i)_{i\in J}\in\Q^J$ and $y_j=\sum_i c_iB_{ij}$, then
+\begin{equation}\label{eq:inverse}
+ N(N-2)c_i=4(N-2)\sum_j B_{ij}y_j-2(N-4)\sum_j y_j.
+\end{equation}
+In particular, $c\mapsto y$ is injective when $N\ne2$.
+\end{proposition}
+
+\begin{proof}
+Orthogonality with row $0$ gives $\sum_{j\in J}h_{ij}=-1$ for every $i\in J$.
+Since $2B_{ij}=1+h_{ij}$ and $|J|=N-1$, this proves \eqref{eq:row}.
+Expanding $4B_{ij}B_{kj}$ as
+$h_{ij}h_{kj}+h_{ij}+h_{kj}+1$, then summing over $J$, proves \eqref{eq:gram}.
+Writing $S=\sum_i c_i$ and interchanging finite sums gives
+\[
+ 2\sum_j y_j=(N-2)S,
+ \qquad 4\sum_jB_{ij}y_j=Nc_i+(N-4)S.
+\]
+Eliminating $S$ yields \eqref{eq:inverse}. Its nonzero rational factor $N(N-2)$
+proves the final assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:leading}
+Let $(f_i)_{i\in L}$ be a finite family of monic multivariate polynomials for a
+fixed monomial order over a nontrivial commutative ring. Let $e_i$ be their leading
+exponents. If
+\[
+ \N^L\longrightarrow\N^I,\qquad a\longmapsto\sum_i a_ie_i
+\]
+is injective, then the $f_i$ are algebraically independent.
+\end{lemma}
+
+\begin{proof}
+For a nonzero relation polynomial $P(Y)=\sum_a p_aY^a$, choose the exponent $a$
+whose image $\sum_i a_ie_i$ is greatest in the monomial order. Injectivity makes
+it unique. The coefficient of that exponent in $P(f)$ is precisely $p_a$, since
+the leading coefficient of every product $\prod_i f_i^{a_i}$ is one and every
+other summand has smaller leading exponent. Hence $P(f)\ne0$. This argument
+uses no cancellation of nonunits and remains valid over rings with zero divisors.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hadamard}]
+Give $R_0$ first priority in a lexicographic order. For $i\in J$, the positive
+monomial in \eqref{eq:general} contains $R_0$ once and the negative monomial does
+not contain it. Thus its leading exponent is the positive row indicator. The
+leading exponent of $F_0$ is the coordinate vector at $0$. If two nonnegative
+integer combinations of these exponents are equal, comparison at the coordinates
+in $J$ and Proposition~\ref{prop:incidence} shows that the coefficients on every
+nontrivial row are equal. Comparison at $0$ then recovers the coefficient on
+$F_0$. Lemma~\ref{lem:leading} applies. Restriction to a subfamily is immediate
+from the injectivity of polynomial renaming.
+
+For $N=2$, the explicit inverse substitution is
+$R_0=Y_0+1$, $R_1=Y_0+1-Y_1$; it proves the assertion without division.
+\end{proof}
+
+\section{Fixing the normalization coordinate}
+
+The next result is stronger than independence of the normalization polynomial
+together with the binomials. Independence of a family does not in general survive
+specializing one member to a constant.
+
+\begin{theorem}\label{thm:slices}
+For every normalized Hadamard matrix and every $c\in A$, the polynomials
+\[
+ F_i^{(c)}=
+ c\prod_{j\in J:\,h_{ij}=1}R_j-
+   \prod_{j\in J:\,h_{ij}=-1}R_j,\qquad i\in J,
+\]
+are algebraically independent in $A[R_j:j\in J]$. This includes $c=0$ and the
+probability normalization $c=1$, with no order-two exception.
+\end{theorem}
+
+\begin{proof}
+Put $C_{ij}=1-B_{ij}=(1-h_{ij})/2$ for $i,j\in J$. Equations
+\eqref{eq:row}--\eqref{eq:gram} give
+\begin{equation}\label{eq:negative}
+ 2\sum_jC_{ij}=N,\qquad
+ 4\sum_jC_{ij}C_{kj}=N\mathbf1_{i=k}+N.
+\end{equation}
+These identities also prove row independence over $\Q$: if $\sum_i a_iC_{ij}=0$
+for all $j$, summing in $j$ gives $\sum_i a_i=0$; multiplying by $C_{kj}$ and
+summing then gives $Na_k=0$.
+
+Each nontrivial row of $H$ has equally many positive and negative entries, and
+its entry at $0$ is positive. Consequently the negative monomial has total degree
+exactly one greater than the positive monomial after deleting coordinate $0$.
+In a degree-lexicographic order, $-F_i^{(c)}$ is therefore monic with leading
+exponent the $i$th row of $C$, for every $c$, even if $c=0$ or is a zero divisor.
+Rational row independence makes the nonnegative integer exponent map injective.
+Apply Lemma~\ref{lem:leading}, followed by the automorphism $Y_i\mapsto-Y_i$.
+\end{proof}
+
+\section{Fourier substitution and the characteristic boundary}
+
+\begin{proposition}\label{prop:fourier}
+Let $K$ be a field and let $N\ne0$ in $K$. The substitution
+$R_i=\sum_jh_{ij}x_j$ is injective on polynomial rings. A left inverse is given by
+$x_j=N^{-1}\sum_i h_{ij}R_i$. Thus Theorem~\ref{thm:hadamard} also holds after
+this substitution whenever its order hypothesis is satisfied.
+\end{proposition}
+
+\begin{proof}
+Equation \eqref{eq:hadamard}, an integer identity, remains valid after mapping
+integers to $K$. Substituting the proposed inverse into each $R_i$ gives
+$N^{-1}\sum_k(\sum_jh_{ij}h_{kj})R_k=R_i$. An algebra homomorphism with a left
+inverse is injective, so it preserves algebraic independence.
+\end{proof}
+
+\begin{proposition}\label{prop:walsh}
+For $V=\F_2^d$, the matrix $h_{rs}=(-1)^{r\cdot s}$ is a normalized Hadamard
+matrix of order $2^d$.
+\end{proposition}
+
+\begin{proof}
+Normalization and the signs are immediate. Factoring the sum over binary
+coordinates gives
+\[
+ \sum_{s\in V}(-1)^{r\cdot s}(-1)^{t\cdot s}
+ =\prod_{\ell=1}^d\left(\sum_{b\in\{0,1\}}
+       (-1)^{r_\ell b}(-1)^{t_\ell b}\right)
+ =2^d\mathbf1_{r=t}.
+\]
+\end{proof}
+
+\begin{corollary}\label{cor:original}
+For $d\ge2$, the full family in \eqref{eq:canonical} is algebraically independent
+over every nontrivial commutative ring when the $R_s$ are independent variables.
+Over every field of characteristic different from two it is also algebraically
+independent in the site-pattern variables \eqref{eq:fourier}. Every tree's
+canonical subfamily, with the normalization polynomial if desired, is independent.
+\end{corollary}
+
+\begin{proof}
+Use Proposition~\ref{prop:walsh}, Theorem~\ref{thm:hadamard}, and
+Proposition~\ref{prop:fourier}; $2^d\ne0$ in the stated fields. Take the appropriate
+subset of indices for a tree. The separate order-two calculation in
+Theorem~\ref{thm:hadamard} handles $d=1$ in independent Fourier coordinates.
+\end{proof}
+
+\begin{proposition}\label{prop:char2}
+In characteristic two, every nontrivial binomial obtained from
+\eqref{eq:general} by the site-pattern Fourier substitution is zero.
+\end{proposition}
+
+\begin{proof}
+Every Fourier linear form becomes $L=\sum_jx_j$, because $1=-1$. Orthogonality
+with row $0$ shows that the positive and negative supports of a nontrivial row
+have equal cardinalities. The binomial therefore becomes $L^a-L^a=0$.
+This does not contradict Theorem~\ref{thm:hadamard} or Theorem~\ref{thm:slices},
+which concern independent Fourier variables; the Fourier coordinate change has
+collapsed in characteristic two.
+\end{proof}
+
+\section{Formalization, checks, and remaining questions}
+
+The Lean statements use \texttt{MvPolynomial} and Mathlib's actual
+\texttt{AlgebraicIndependent}, defined as injectivity of polynomial substitution.
+The Hadamard hypotheses are precisely \eqref{eq:hadamard}; the Walsh instance is
+constructed and proved from binary-coordinate sums. No rank or independence
+conclusion is inserted as a hypothesis. The table identifies every numbered result.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.18\linewidth}>{\raggedright\arraybackslash}p{.74\linewidth}@{}}
+\toprule
+Paper result & Lean declarations (namespace \texttt{CanonicalIndependence})\\
+\midrule
+Theorem~\ref{thm:hadamard} & \texttt{canonical\_independent}, \texttt{canonical\_subfamily\_independent},
+ \texttt{two\_family\_independent}\\
+Proposition~\ref{prop:incidence} & \texttt{incidence\_row\_sum}, \texttt{incidence\_gram},
+ \texttt{incidence\_recovery}, \texttt{incidence\_injective}\\
+Lemma~\ref{lem:leading} & \texttt{independent\_of\_injective\_leading\_exponents}\\
+Theorem~\ref{thm:slices} & \texttt{sliced\_canonical\_independent}; supported by
+ \texttt{negative\_incidence\_gram}, \texttt{negative\_incidence\_kernel},
+ \texttt{tail\_exponent\_injective}, \texttt{tail\_degree\_gap}\\
+Proposition~\ref{prop:fourier} & \texttt{inverse\_fourier\_on\_generator},
+ \texttt{fourier\_substitution\_injective}, \texttt{pattern\_coordinates\_independent}\\
+Proposition~\ref{prop:walsh} & \texttt{walsh\_signs}, \texttt{walsh\_zero\_left},
+ \texttt{walsh\_zero\_right}, \texttt{walsh\_orthogonal}, \texttt{walsh\_order},
+ \texttt{walshHadamard}\\
+Corollary~\ref{cor:original} & \texttt{walsh\_canonical\_independent},
+ \texttt{walsh\_pattern\_independent}, \texttt{walsh\_pattern\_subfamily\_independent}\\
+Proposition~\ref{prop:char2} & \texttt{balanced\_exponents}, \texttt{pattern\_binomial\_char\_two},
+ \texttt{walsh\_pattern\_char\_two}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The files are source-reviewed proof drafts, pinned to Lean \texttt{v4.37.0-rc1}
+and its Mathlib revision. No Lean elaboration, kernel verification, axiom audit,
+Comparator run, or NanoDa run is claimed. Library and Solution sources have no
+proof placeholders or new axioms; only the independent Challenge has the designated
+unproved targets. No human mathematical review or Palomar acceptance is claimed.
+
+The supplementary program uses exact integer, rational, and finite-field arithmetic.
+It checks Walsh orders $2,4,8,16,32,64$, and non-Walsh Paley orders $12,20$.
+It verifies orthogonality, both incidence identities, the explicit inverse, and
+nonvanishing determinants. Independently, sparse expansion and finite-field
+row reduction check low-degree substituted monomials in characteristics $2,3,5$,
+including fixed-coordinate slices and the characteristic-two collapse after
+the original Fourier substitution. These finite checks are not substitutes for
+the uniform proofs.
+
+The algebraic independence question is answered in the stated draft theorem.
+Efficient ideal generators, global stochastic membership, and statistical power
+of invariant-based tests are separate problems and are not settled here.
+
+\begin{thebibliography}{9}
+\bibitem{SSE}
+L. A. Sz\'ekely, M. A. Steel and P. L. Erd\H{o}s,
+\emph{Fourier calculus on evolutionary trees},
+Advances in Applied Mathematics 14 (1993), 200--216.
+\href{https://doi.org/10.1006/aama.1993.1011}{doi:10.1006/aama.1993.1011}.
+\href{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/fourier.pdf}{Author-hosted full text}.
+\bibitem{SS}
+B. Sturmfels and S. Sullivant,
+\emph{Toric ideals of phylogenetic invariants},
+Journal of Computational Biology 12 (2005), 457--481.
+\href{https://doi.org/10.1089/cmb.2005.12.457}{doi:10.1089/cmb.2005.12.457}.
+\href{https://arxiv.org/abs/q-bio/0402015}{arXiv:q-bio/0402015}.
+\end{thebibliography}
+\end{document}
