@@ -1,0 +1,136 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Certified comparison of network cluster multisets across different leaf orders
+  description: An exact certificate algorithm for comparing finite cluster multisets represented by disjoint
+    intervals in unrelated leaf orders. Prefix fingerprints propose matches and exact rectangle counts
+    certify them. The formalization proves that the executable trial accepts exactly collision-free input
+    keys and always returns twice the true multiset Robinson--Foulds distance, together with finite collision
+    counts, a geometric retry bound and a rectangle-query bound uniform in the number of taxa and intervals.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 68W20
+  - 68W30
+  - 92D15
+sources:
+- title: Certified comparison of network cluster multisets across different leaf orders
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  relationship: other
+  location: ../docs/paper.pdf
+  note: The accompanying manuscript; all five numbered statements are proved in the Lean library.
+- title: Faster computation of the Robinson--Foulds distance between phylogenetic networks
+  authors:
+  - Tetsuo Asano
+  - Jesper Jansson
+  - Kunihiko Sadakane
+  - Ryuhei Uehara
+  - Gabriel Valiente
+  type: article
+  id: doi:10.1016/j.ins.2012.01.038
+  location: Information Sciences 197 (2012), 77--90
+  relationship: background
+  author_endorsement: not-contacted
+  note: Section 7 poses the two-level-k network problem; Theorem 4 supplies the external graph-to-interval
+    representation.
+- title: A randomized algorithm for comparing sets of phylogenetic trees
+  authors:
+  - Seung-Jin Sul
+  - Tiffani L. Williams
+  type: article
+  id: doi:10.1142/9781860947995_0015
+  relationship: background
+  author_endorsement: not-contacted
+  note: Prior use of randomized fingerprints for tree RF comparison; hashing itself is not claimed new.
+- title: A new data structure for cumulative frequency tables
+  authors:
+  - Peter M. Fenwick
+  type: article
+  id: doi:10.1002/spe.4380240306
+  relationship: background
+  author_endorsement: not-contacted
+  note: The standard unformalized range-counting implementation used for the separate word-RAM consequence.
+related_formalizations: []
+status:
+  scope: 'All numbered results of docs/paper.tex: exact rectangle overlap/equality and query count; prefix
+    fingerprint identity; executable checker acceptance and unconditional returned multiset RF distance;
+    finite single-pair and whole-support collision bounds, half-bad bound and retry tail; at most M s^2
+    rectangle queries. The graph-to-interval construction, sorting refinement of the executable first-match
+    specification, Fenwick implementation, word-RAM runtime and expected-value calculation are explicitly
+    outside the formalization.'
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6.2 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: One network-problem agent researched Asano2012.2, developed the exact interval certification
+      method, wrote Lean and Python code and the manuscript; the coordinating agent audited scope and
+      packaging. Lean 4.37.0-rc1 and pinned Mathlib check the proofs.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared Linux environment
+    prompting_notes: Choose a post-2000 theoretical phylogenetics question; prioritize a useful exact
+      algorithm, verify the paper statements in Lean, and prepare a Palomar package.
+  spend_usd: not tracked
+  notes: The-Anh Vu-Le directed the research and requested a PR and submission-ready files. AI systems
+    produced the proof and artifacts. No claim of independent human review.
+fidelity:
+  divergences: All five numbered manuscript statements follow the formal proofs. The distinct algorithmic
+    and level-k consequences rely on cited standard preprocessing/data-structure facts and are explicitly
+    not advertised as fully machine-verified runtime theorems. The original paper uses cluster multisets
+    and division by two, both preserved here.
+review:
+  status: self-assessed
+  reviewers:
+  - none
+  notes: The validation workflow combines compiler checking, an axiom audit and independent exact oracle
+    checks of the Python implementation. See checks/verification-status.md for completed checks and pending
+    final CI validation. No independent human proof review or registry submission has occurred.
+alignment:
+  namespace: IntervalRFChallenge
+  statements:
+  - source: Theorem 1
+    lean: IntervalRFChallenge.equality_certificate_iff
+    module: IntervalRF.Solution
+    status: proved
+    note: Exact equality from interval rectangle counts; overlap and product count advertised separately.
+  - source: Theorem 2
+    lean: IntervalRFChallenge.prefix_fingerprint_eq
+    module: IntervalRF.Solution
+    status: proved
+    note: Prefix representation computes the global cluster fingerprint.
+  - source: Theorem 3
+    lean: IntervalRFChallenge.certifiedTrial_sound
+    module: IntervalRF.Solution
+    status: proved
+    note: Actual executable trial; no input assumption of fingerprint injectivity.
+  - source: Theorem 3 acceptance characterization
+    lean: IntervalRFChallenge.checker_accepts_iff
+    module: IntervalRF.Solution
+    status: proved
+    note: Acceptance is exactly injectivity on the distinct decoded input support.
+  - source: Theorem 4
+    lean: IntervalRFChallenge.certified_retry_tail
+    module: IntervalRF.Solution
+    status: proved
+    note: Finite count bound for rejection by the actual checker; q >= 2 support-size squared.
+  - source: Theorem 5
+    lean: IntervalRFChallenge.trialQueries_bound
+    module: IntervalRF.Solution
+    status: proved
+    note: At most M s^2 exact rectangle queries; not a machine-cost theorem.
+acknowledgements: Lean 4, Mathlib, the PalomarTemplate maintainers, and the authors of the cited algorithms.

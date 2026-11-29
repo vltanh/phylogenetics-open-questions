@@ -1,0 +1,204 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\RF}{d_{\mathrm{RF}}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\title{Certified comparison of network cluster multisets\newline across different leaf orders}
+\author{The-Anh Vu-Le}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A phylogenetic network may have a short interval representation of every cluster even when the leaf order making that representation short differs from the order used by another network. This prevents direct comparison of the interval lists. We give an exact comparison algorithm that uses shared additive leaf fingerprints to propose matches and orthogonal range counts to certify them. Every accepted answer is the multiset Robinson--Foulds distance. For $M$ cluster occurrences, at most $s$ intervals per cluster and a finite additive group of size at least $2M^2$, each trial uses at most $Ms^2$ rectangle queries and succeeds with probability at least one half. The algorithm works for every finite leaf set and every pair of interval representations; no molecular-clock, tree-child or binary assumption is used. Its representation-level correctness, collision bound, retry tail and rectangle-query bound are proved in Lean. Combining these results with standard range counting gives an expected near-linear algorithm for fixed network level. The graph-to-interval construction and the machine-level cost of range counting remain explicitly external to the formalization.
+\end{abstract}
+
+\section{Problem, motivation and prior work}
+A rooted phylogenetic network is a finite rooted directed acyclic graph whose leaves carry distinct taxon labels. For a vertex $v$, its hardwired cluster $C(v)$ is the set of leaves reachable from $v$, including $v$ itself when it is a leaf. Different vertices can induce the same cluster. Consequently the cluster collection $\mathcal C(N)$ is a \emph{multiset}, and the distance studied here is
+\[
+  2\RF(N_1,N_2)=
+  \card{\mathcal C(N_1)\setminus\mathcal C(N_2)}+
+  \card{\mathcal C(N_2)\setminus\mathcal C(N_1)}.
+\]
+Both differences are multiset differences. This is the convention of Asano et al.~\cite{asano}; replacing a multiset by its support changes the problem. The distance can be a half-integer, and our implementation returns $2\RF$ as an integer.
+
+The computational problem is to compare these multisets without expanding every cluster into an $n$-entry vector. Asano et al.~\cite{asano} show how level-$k$ networks admit leaf orders in which each cluster is the union of at most $k+1$ intervals. Their Section~7 asks whether these representations can lead to a faster algorithm when both networks have level greater than one. This is catalogue question \texttt{asano2012.2}. The obstacle is that each network may require a different leaf order.
+
+Randomized fingerprints for phylogenetic-tree comparison predate this question: Sul and Williams' Hash-RF algorithm~\cite{sul} uses hashing to organize tree bipartitions. Universal hashing is classical~\cite{carter}. We do not claim either idea as new. The contribution examined here is an exact, inexpensive verification step for independently ordered interval representations: a proposed equality is certified by a small number of rectangle counts on the permutation relating the orders. This converts a fingerprint comparison into a zero-error randomized algorithm without expanding the clusters. No assumption that distinct clusters have distinct fingerprints is accepted from the caller.
+
+For $n$ leaves, $M$ total vertex occurrences and at most $s$ intervals per cluster, the resulting representation-level algorithm has expected running time
+\begin{equation}\label{eq:ram}
+ O\!\left(n+Ms+M\log(M+1)+(n+Ms^2)\log(n+1)\right).
+\end{equation}
+The derivation uses ordinary comparison sorting and an offline sweep with a binary indexed tree~\cite{fenwick}. Together with the interval construction of Asano et al., this gives a candidate affirmative answer to the algorithmic question for every fixed $k$, with $s=k+1$. The exact mathematical core is formalized; the standard data-structure implementation and graph-to-interval preprocessing are not proved in Lean. Section~\ref{sec:scope} specifies this boundary.
+
+\section{The representation and its exact equality test}
+Let $X$ be a finite leaf set. A position map is a function $p:X\to\mathbb N$. In the application it is a bijection onto $\{0,\ldots,n-1\}$; the formal theorems below allow an arbitrary function. An interval is a pair $(a,b)$ of nonnegative integers with the inclusive convention
+\[
+ B_p(a,b)=\{x\in X:a\le p(x)\le b\}.
+\]
+If $a>b$, this set is empty. A row consists of a position map $p$ and a finite family $A$ of intervals whose leaf sets $B_p(I)$ are pairwise disjoint. The row decodes to
+\[
+ C_p(A)=\bigcup_{I\in A}B_p(I).
+\]
+Disjointness is a representation invariant, not an assumption about the relationship between the two networks. Maximal runs of a cluster in a leaf order satisfy it automatically.
+
+For position maps $p,q$ and intervals $I,J$, put
+\[
+ R_{p,q}(I,J)=\card{B_p(I)\cap B_q(J)},\qquad
+ O_{p,q}(A,B)=\sum_{I\in A}\sum_{J\in B}R_{p,q}(I,J).
+\]
+If $p,q$ are leaf orderings, $R_{p,q}$ is a rectangle count on the $n$ points $(p(x),q(x))$.
+
+\begin{theorem}[Exact overlap and equality certificate]\label{thm:overlap}
+For disjoint interval representations $A$ under $p$ and $B$ under $q$,
+\[
+ O_{p,q}(A,B)=\card{C_p(A)\cap C_q(B)}.
+\]
+Moreover, $C_p(A)=C_q(B)$ if and only if
+\[
+ O_{p,q}(A,B)=\card{C_p(A)}=\card{C_q(B)}.
+\]
+Evaluating the double sum uses exactly $\card A\card B$ rectangle counts, and hence at most $st$ when $\card A\le s$ and $\card B\le t$.
+\end{theorem}
+\begin{proof}
+Distribute the intersection over the two unions. The resulting sets
+$B_p(I)\cap B_q(J)$ are pairwise disjoint in the appropriate two successive unions: different $I$ have disjoint first factors, and different $J$ have disjoint second factors. Cardinality therefore distributes over both unions, giving the double sum. A finite intersection has the cardinality of each of its two containing sets exactly when it equals both sets. The query count is the cardinality of the Cartesian product $A\times B$.
+\end{proof}
+
+This test handles equal-size clusters with a colliding fingerprint. A size check alone does not: for example, $\{a,b\}$ and $\{c,d\}$ have the same size. The rectangle test distinguishes them even under the all-zero fingerprint seed. Exactness is independent of the quality of the random generator.
+
+\section{Order-independent fingerprints from interval prefixes}
+Let $G$ be any finite abelian group, written additively, and let $w:X\to G$ assign a weight to every leaf. Define
+\[
+ h_w(C)=\sum_{x\in C}w(x),\qquad
+ P_{p,w}(r)=\sum_{p(x)<r}w(x).
+\]
+The same weight function is used in every leaf order. For an interval $I=(a,b)$, define
+\[
+ H_{p,w}(I)=
+ \begin{cases}P_{p,w}(b+1)-P_{p,w}(a),&a\le b,\\0,&a>b.\end{cases}
+\]
+
+\begin{theorem}[Prefix implementation]\label{thm:prefix}
+For every interval $I$, $H_{p,w}(I)=\sum_{x\in B_p(I)}w(x)$. For every disjoint interval representation $A$,
+\[
+ \sum_{I\in A}H_{p,w}(I)=h_w(C_p(A)).
+\]
+Thus the fingerprints computed in different leaf orders agree whenever the decoded clusters agree.
+\end{theorem}
+\begin{proof}
+When $a\le b$, the interval leaf set is the difference between the prefix sets at $b+1$ and $a$, and the latter is a subset of the former. Subtract the two finite sums. When $a>b$ the interval is empty. Finally, add over the pairwise disjoint interval leaf sets.
+\end{proof}
+
+There is no prime-modulus requirement. One may take the cyclic additive group $\mathbb Z/2^b\mathbb Z$, or a vector space of $b$ bits with XOR as addition. The reference code uses addition modulo a power of two. With word length $\Omega(\log(n+M))$, a group of size between $2M^2$ and $4M^2$ requires a constant number of words. Two prefix arrays are computed in $O(n)$ group operations, followed by $O(Ms)$ operations to fingerprint the rows.
+
+\section{The certified trial and multiset semantics}
+Concatenate the rows of the two networks into a list $L$ of length $M$. For each group element $g$ that occurs as a key, choose the first row of $L$ having key $g$ as the bucket representative. For every row, apply Theorem~\ref{thm:overlap} to that row and its representative. Reject the seed if any certificate fails. If every certificate succeeds, replace each cluster occurrence by its key, preserving its side and its multiplicity, and compute the multiset symmetric difference of the keys.
+
+The Lean specification finds a representative by \texttt{List.find?} and evaluates the checks with \texttt{List.all}. The fast implementation obtains the same buckets and a valid representative for each of them by sorting keys, avoiding repeated linear searches. Representative choice does not affect any theorem: an accepted bucket consists of one actual cluster, with all its occurrences.
+
+\begin{theorem}[Acceptance and exact returned distance]\label{thm:trial}
+A trial accepts if and only if $h_w$ is injective on the set of distinct decoded clusters occurring in $L$. Whenever the trial returns an integer $d$,
+\[
+ d=\card{\mathcal A\setminus\mathcal B}+\card{\mathcal B\setminus\mathcal A},
+\]
+where $\mathcal A,\mathcal B$ are the decoded input multisets. This conclusion holds for every seed, including adversarial ones.
+\end{theorem}
+\begin{proof}
+The first matching row exists for every key queried from an input row, belongs to $L$ and has that key. If the hash is injective on distinct clusters, each row has the same decoded cluster as its representative, so every certificate passes. Conversely, a passing certificate proves equality with the representative. Two rows with the same key therefore decode to the same cluster.
+
+It remains to justify multiset subtraction. An injective map on the union of the two supports preserves the count of each input element. For each cluster $C$, subtraction contributes
+$\max\{\#_{\mathcal A}(C)-\#_{\mathcal B}(C),0\}$ occurrences. The corresponding key has the same count difference. Summing over the finite support proves preservation of each multiset-difference cardinality and hence of their sum. No vertex multiplicity is discarded.
+\end{proof}
+
+\section{Collision counts and retries}
+Let $q=\card G$, let $\Omega=G^X$ be the finite seed set, and choose a seed uniformly. Let $S$ be the support of the input cluster multiset, $m=\card S\le M$. Let $\mathrm{Bad}(S)$ consist of seeds that cause at least one collision between two different members of $S$.
+
+\begin{theorem}[Finite collision bound and retry tail]\label{thm:collision}
+For different clusters $C,D$,
+\[
+ q\,\card{\{w\in\Omega:h_w(C)=h_w(D)\}}\le\card\Omega.
+\]
+For the whole input,
+\[
+ q\,\card{\mathrm{Bad}(S)}\le m^2\card\Omega.
+\]
+If $q\ge2m^2$, then $2\card{\mathrm{Bad}(S)}\le\card\Omega$, and for every $t\in\mathbb N$,
+\[
+ 2^t\card{\mathrm{Bad}(S)}^t\le\card\Omega^t.
+\]
+Consequently independent uniform trials all reject with probability at most $2^{-t}$ after $t$ trials.
+\end{theorem}
+\begin{proof}
+Choose a leaf $x$ in the symmetric difference; exchange $C,D$ if necessary so that $x\in C\setminus D$. Once all weights except $w(x)$ have been fixed, the collision equation determines at most one value of $w(x)$ by cancellation in the group. Restricting a colliding seed to $X\setminus\{x\}$ is therefore injective. Splitting the full function space at coordinate $x$ shows that its size is $q$ times the number of such restrictions, giving the first bound.
+
+The bad seed set is the union of the collision sets over ordered pairs of distinct support clusters. Finite union cardinality is at most the sum of cardinalities, and there are at most $m^2$ ordered pairs. Multiply by $q$ and use the first bound. If $S$ is empty the half-bound is immediate. Otherwise multiply the desired half-bound by $m^2>0$ and cancel after using $q\ge2m^2$. Taking $t$th powers gives the last inequality. For independent uniform seeds, the failed length-$t$ sequences are precisely $\mathrm{Bad}(S)^t$ among $\Omega^t$.
+\end{proof}
+
+These bounds use no independence assumption between the collision events of different cluster pairs. Independence is required only between the sampled leaf weights and between successive complete seeds. The finite counting inequalities are the statements proved in Lean. The usual geometric-series calculation gives expected trial count at most two. The Python implementation uses a pseudorandom generator; its exactness is unconditional, while its runtime tail is an ideal-randomness theorem.
+
+\begin{theorem}[Rectangle-query bound]\label{thm:cost}
+If every input row has at most $s$ intervals, the complete certificate checker uses at most $Ms^2$ rectangle queries in one trial.
+\end{theorem}
+\begin{proof}
+Each representative is an input row and also has at most $s$ intervals. The exact query count for each row--representative pair is the product of its two interval counts by Theorem~\ref{thm:overlap}. Bound each product by $s^2$ and sum over the $M$ occurrences, retaining duplicates.
+\end{proof}
+
+\section{Implementation and the network consequence}\label{sec:scope}
+For two leaf orders, form the permutation points $(p(x),q(x))$. All cross-order certificate rectangles can be answered together. A closed rectangle $[a,b]\times[c,d]$ contributes a positive query at sweep coordinate $b$ and a negative query at $a-1$. Bucket events by their integer sweep coordinate. Insert the permutation points from left to right into a Fenwick tree storing counts by the second coordinate. Each event asks for the difference of two prefix counts. There are $n$ insertions and at most two events per rectangle. This gives $O((n+Q)\log(n+1))$ time and $O(n+Q)$ storage for $Q$ rectangles. Same-order equality of normalized interval lists is checked directly; the generic rectangle bound remains a valid upper bound.
+
+Sorting the $M$ keys costs $O(M\log(M+1))$. Including prefix construction and interval hashing, this yields~\eqref{eq:ram}. The finite retry bound makes the expected cost at most a constant multiple. The storage bound is $O(n+Ms+Ms^2)$ words for the batch implementation. A static range-counting data structure can instead process certificates one at a time if lower peak query storage is preferred.
+
+\paragraph{Consequence for level-$k$ networks.}
+Use the leaf order and interval lists of Asano et al.~\cite[Theorem~4]{asano} independently in each network. For $s=k+1$, add their $O((k+1)(e_1+e_2))$ construction time to~\eqref{eq:ram}. For fixed $k$, the resulting bound is
+\[
+ O\!\left(e_1+e_2+(n+M)\log(n+M+1)\right)
+\]
+in expectation. It compares arbitrary two inputs of that fixed level and permits unrelated compact leaf orders. The method does not improve the already linear special cases with spread one. When $k$ grows, the quadratic dependence on the spread can remove the advantage; an implementation can retain the general bit-vector method as an alternative.
+
+\paragraph{Formalization boundary.}
+Every numbered theorem in this paper is proved in Lean with the statements and arguments above. This includes the executable representation-level trial, its unconditional soundness, acceptance exactly for collision-free seeds, the finite collision and retry inequalities, and its exact rectangle-query count. The Lean trial's repeated \texttt{find?} is a functional specification, not the fast sorting implementation. The Lean range count is a finite-set cardinality, not a verified Fenwick program. Therefore the word-RAM bound, the sorting refinement, the Fenwick implementation, the elementary expected-value calculation and the published network interval-construction theorem are explicitly outside the machine-checked scope. The catalogue should retain a partial formal-verification status until these bridges are supplied; it should not advertise a fully verified machine implementation.
+
+\section{Reproduction and verification}
+Research direction was provided by The-Anh Vu-Le. The proof, formalization, reference implementation and manuscript were developed with OpenAI Codex. This draft has not received independent human mathematical review.
+
+The standard-library Python code in \texttt{checks/interval\_rf.py} implements normalization, prefix fingerprints, exact bucket verification, offline rectangle counting and retries. It returns twice the distance together with trial/query statistics. The optional trial budget raises an error on exhaustion and never returns an uncertified estimate. Input conversion from explicitly listed clusters is a convenience function and is not charged to the compressed-input complexity claim.
+
+The independent checks exhaust permutation rectangle instances for up to five leaves, force collisions using every small-modulus seed on a four-leaf example with repeated clusters, and compare randomized multiset inputs against an uncompressed exact oracle. They also test an equal-size false match, empty clusters, empty leaf sets and an odd twice-distance. These are correctness checks, not a performance benchmark or a proof of an asymptotic speed advantage.
+
+\begin{center}\small
+\begin{tabular}{p{0.18\linewidth}p{0.73\linewidth}}
+\toprule
+Paper result & Lean declarations\\\midrule
+Theorem~\ref{thm:overlap} & \texttt{overlap\_eq\_inter\_card}, \texttt{equality\_certificate\_iff}, \texttt{rectangle\_query\_count}, \texttt{rectangle\_query\_bound}\\[3pt]
+Theorem~\ref{thm:prefix} & \texttt{intervalFingerprint\_eq}, \texttt{prefix\_fingerprint\_eq}\\[3pt]
+Theorem~\ref{thm:trial} & \texttt{checker\_accepts\_iff}, \texttt{certifiedTrial\_sound}; multiset bridge \texttt{card\_sub\_map}, \texttt{rfTwice\_map\_of\_injOn}\\[3pt]
+Theorem~\ref{thm:collision} & \texttt{collision\_seed\_bound}, \texttt{bad\_seed\_bound}, \texttt{at\_most\_half\_bad}, \texttt{retry\_tail\_bound}\\[3pt]
+Theorem~\ref{thm:cost} & \texttt{trialQueries\_bound}\\\bottomrule
+\end{tabular}
+\end{center}
+
+All names are in namespace \texttt{IntervalRF}. The Palomar Challenge restates selected main results using copied definitions and only standard-library/Mathlib imports; its Solution imports the proof library. The theorem audit checks that no result uses \texttt{sorryAx} or a project-specific axiom. Standard Lean axioms may occur.
+
+\begin{thebibliography}{9}
+\bibitem{asano} T. Asano, J. Jansson, K. Sadakane, R. Uehara and G. Valiente.
+Faster computation of the Robinson--Foulds distance between phylogenetic networks.
+\emph{Information Sciences} 197 (2012), 77--90.
+\href{https://doi.org/10.1016/j.ins.2012.01.038}{doi:10.1016/j.ins.2012.01.038}.
+\bibitem{sul} S.-J. Sul and T. L. Williams.
+A randomized algorithm for comparing sets of phylogenetic trees.
+\emph{Proceedings of the Fifth Asia-Pacific Bioinformatics Conference} (2007), 121--130.
+\href{https://doi.org/10.1142/9781860947995_0015}{doi:10.1142/9781860947995\_0015}.
+\bibitem{carter} J. L. Carter and M. N. Wegman.
+Universal classes of hash functions.
+\emph{Journal of Computer and System Sciences} 18 (1979), 143--154.
+\href{https://doi.org/10.1016/0022-0000(79)90044-8}{doi:10.1016/0022-0000(79)90044-8}.
+\bibitem{fenwick} P. M. Fenwick.
+A new data structure for cumulative frequency tables.
+\emph{Software: Practice and Experience} 24 (1994), 327--336.
+\href{https://doi.org/10.1002/spe.4380240306}{doi:10.1002/spe.4380240306}.
+\end{thebibliography}
+\end{document}
