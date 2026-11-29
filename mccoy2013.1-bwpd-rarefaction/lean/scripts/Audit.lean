@@ -5,6 +5,8 @@ import Rarefaction.Mean
 import Rarefaction.Bias
 import Rarefaction.Depth
 import Rarefaction.BalanceOne
+import Rarefaction.Covariance
+import Rarefaction.Tail
 import Rarefaction.Solution
 
 /-! Enforcing audit of every library and Solution declaration. The Challenge is not
@@ -37,7 +39,17 @@ def requiredResults : List Name :=
    ``Rarefaction.sampleMean_nested,
    ``Rarefaction.concave_depth_monotone,
    ``Rarefaction.balance_one_unbiased_iff,
-   ``Rarefaction.expected_bwpd_one_unbiased_iff]
+   ``Rarefaction.expected_bwpd_one_unbiased_iff,
+   ``Rarefaction.three_fiber_card,
+   ``Rarefaction.sampleMean_three,
+   ``Rarefaction.joint_disjoint,
+   ``Rarefaction.joint_nested,
+   ``Rarefaction.sampleMean_joint_laminar,
+   ``Rarefaction.variance_sum,
+   ``Rarefaction.variance_diversity,
+   ``Rarefaction.balanceWeight_eq_balancePower,
+   ``Rarefaction.balance_tail_transform,
+   ``Rarefaction.triangle_card_le]
 
 elab "#audit_rarefaction" : command => do
   let env ← getEnv

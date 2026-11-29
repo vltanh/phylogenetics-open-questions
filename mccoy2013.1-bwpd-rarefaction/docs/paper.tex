@@ -10,15 +10,15 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\E}{\mathbb E}
 \newcommand{\BWPD}{\operatorname{BWPD}}
-\title{Exact rarefaction and unbiasedness of balance-weighted phylogenetic diversity}
+\title{Exact rarefaction moments and unbiasedness of balance-weighted phylogenetic diversity}
 \author{The-Anh Vu-Le}
 \date{Draft, November 29, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-McCoy and Matsen asked in 2013 for the expectation of balance-weighted phylogenetic diversity under rarefaction. We give an explicitly evaluable finite-sum answer for every real exponent, by deriving the split-count distribution directly from uniformly sampled subsets of the observed individuals. More generally, the same transform computes the exact mean of every edge-additive function of split abundances. The argument uses the classical hypergeometric law; the contribution is its explicit application and a complete Lean formalization connecting the actual sampling experiment to the formula. For concave scores of mean read values we also establish downward rarefaction bias and monotonicity in sampling depth, allowing fractional read values. These results do not imply that increasing the balance exponent always reduces the bias: a balanced four-read example disproves that stronger interpretation. For exponent one we characterize exact unbiasedness: every positive-length edge must have at most $m/2$ observed individuals on its smaller side. The supplied evaluator avoids Monte Carlo sampling, and its integer and rational cases are checked by independent enumeration.
+McCoy and Matsen asked in 2013 for the expectation of balance-weighted phylogenetic diversity under rarefaction. We give an explicitly evaluable finite-sum answer for every real exponent, by deriving the split-count distribution directly from uniformly sampled subsets of the observed individuals. More generally, the same transform computes the exact mean of every edge-additive function of split abundances. The argument uses the classical hypergeometric law; the contribution is its explicit application and a complete Lean formalization connecting the actual sampling experiment to the formula. For concave scores of mean read values we also establish downward rarefaction bias and monotonicity in sampling depth, allowing fractional read values. These results do not imply that increasing the balance exponent always reduces the bias: a balanced four-read example disproves that stronger interpretation. For exponent one we characterize exact unbiasedness: every positive-length edge must have at most $m/2$ observed individuals on its smaller side. We extend the expectation formula to exact covariances and variances for every edge-additive count score on a laminar split family, using three-cell tables with at most $(m+1)^2$ entries per edge pair. A reusable balance-tail table evaluates all balance exponents from the same probabilities. The supplied evaluator avoids Monte Carlo sampling, and its integer and rational cases are checked by independent enumeration.
 \end{abstract}
-\paragraph{Verification status.} The Lean build, axiom audit, and sandboxed statement comparison pass. Both Lean's kernel and NanoDa accept the Solution. Reproduction details appear in Section~6.
+\paragraph{Verification status.} The original expectation, bias, depth and sharp-unbiasedness results were checked by Lean's kernel and NanoDa in the predecessor package. Their source modules are unchanged. The additional covariance, variance and tail-transform results have matching, source-reviewed Lean proof drafts, with no proof holes; these additions have not been compiled or kernel-checked. The expanded Challenge contains 22 targets. Reproduction details appear in Section~\ref{sec:verification}.
 
 \section{The question and its scope}
 Comparisons of microbial communities are affected by sequencing depth. Rarefaction fixes a depth $m$ and chooses $m$ observed individuals without replacement. A statistic averaged over many such subsamples approximates its conditional rarefaction expectation. An exact expectation removes this Monte Carlo error and can be evaluated at several depths without repeatedly drawing samples.
@@ -28,7 +28,7 @@ McCoy and Matsen introduced the family $\BWPD_\theta$, interpolating between unr
 We answer the computational expectation question for their finite contingency-table formulation. The answer is a finite hypergeometric sum, with at most $m+1$ terms per distinct split abundance. It is not a constant-length expression for arbitrary fractional hypergeometric moments and does not introduce a new hypergeometric probability theorem. It is nevertheless exact at the level of real-valued mathematics and directly implementable. We also give a sharp diagnostic for exponent-one BWPD: its conditional mean is unchanged exactly when twice the smaller-side count of every positive-length edge is at most the rarefaction depth. This condition can be checked before subsampling. We distinguish the conditional mean over subsamples of observed individuals from inference about unseen organisms or the underlying community distribution.
 
 \paragraph{Prior work.}
-Faith's phylogenetic diversity \cite{faith} sums the lengths of edges connecting observed taxa. Nipperess and Matsen derived its mean and variance under rarefaction \cite{nipperess}. McCoy and Matsen's balance family allows intermediate abundance sensitivity \cite{mccoy}. Hsieh and Chao subsequently developed rarefaction and extrapolation for abundance-sensitive phylogenetic Hill measures, including transformations of phylogenetic entropy and quadratic entropy \cite{hsieh}. Those measures and their extrapolation questions differ from the symmetric split score considered here. The standard hypergeometric distribution and finite Jensen inequality supply the probability and convexity arguments in this paper. Our literature check found no subsequent source presenting this exact BWPD finite-sum specialization; this negative search result is not a claim of exhaustive novelty review.
+Faith's phylogenetic diversity \cite{faith} sums the lengths of edges connecting observed taxa. Nipperess and Matsen derived its mean and variance under rarefaction \cite{nipperess}. McCoy and Matsen's balance family allows intermediate abundance sensitivity \cite{mccoy}. Hsieh and Chao subsequently developed rarefaction and extrapolation for abundance-sensitive phylogenetic Hill measures, including transformations of phylogenetic entropy and quadratic entropy \cite{hsieh}. Those measures and their extrapolation questions differ from the symmetric split score considered here. The standard hypergeometric distribution and finite Jensen inequality supply the probability and convexity arguments in this paper. The extension below uses classical multivariate hypergeometric counting and the elementary tail-sum identity; neither is claimed as a new general probability law. In particular, the known PD variance result of Nipperess and Matsen is the exponent-zero special case, while our tables allow arbitrary real count scores and noninteger balance exponents. Our literature check found no subsequent source presenting this exact BWPD finite-sum specialization; this negative search result is not a claim of exhaustive novelty review.
 
 \section{Finite populations and split scores}
 Let $U$ be a finite set of $N$ distinct individual reads. Distinctness identifies sampled individuals, not distinct species: arbitrarily many individuals may occupy the same taxon. Let $\mathcal E$ be a finite collection of tree edges. Edge $e$ has length $\ell_e$ and one side contains the individuals $A_e\subseteq U$. Write $a_e=|A_e|$. For an $m$-element sample $S\subseteq U$ define
@@ -159,19 +159,107 @@ If $2a\leq m$, every sample has $K(S)\leq a\leq m/2$, so every sample lies on th
 For the full statistic, finite linearity expresses the mean as the length-weighted sum of edge means. Each edge's bias is nonnegative. A positive edge length preserves strict bias, so the sum has zero bias exactly when every positive-length edge does. This is the stated criterion.
 \end{proof}
 
-\section{Evaluation and verification}
+
+\section{Joint moments and exact variance}\label{sec:variance}
+For second moments the overlap of two edge sides matters. Rooting the tree once gives a \emph{laminar} family: for every pair $A_e,A_f$, either $A_e\subseteq A_f$, $A_f\subseteq A_e$, or $A_e\cap A_f=\varnothing$. This is the explicit representation of a tree used in this section. There is no bound on the number of individuals, edges, leaves or vertex degrees. The arbitrary-score expectation in Theorem~\ref{thm:mean} does not require laminarity.
+
+\begin{lemma}[Three-cell counting]\label{lem:three}
+Let $A,B,C$ be pairwise disjoint finite sets with cardinalities $a,b,c$. For $i,j\geq0$ with $i+j\leq m$, the number of $m$-subsets $S$ of $A\cup B\cup C$ for which $|S\cap A|=i$ and $|S\cap B|=j$ is
+\[
+ \binom ai\binom bj\binom c{m-i-j}.
+\]
+\end{lemma}
+\begin{proof}
+Map $S$ to its three intersections with $A,B,C$. The first two cardinalities are prescribed, and the last is $m-i-j$ because the cells are disjoint and exhaust the population. Conversely, independently chosen subsets of the three indicated sizes have a disjoint union of size $m$. Intersecting this union with each cell recovers its chosen subset, so this is a bijection. Multiplication of the three binomial counts proves the assertion.
+\end{proof}
+
+Write
+\[
+ \mathcal T_{a,b,c;m}(h)=\frac1{\binom{a+b+c}m}
+ \sum_{\substack{i,j\geq0\\ i+j\leq m}}
+ \binom ai\binom bj\binom c{m-i-j}\,h(i,j).
+\]
+A binomial coefficient outside its support is zero. The mathematical formula and the Lean definition sum over the triangular set inside $\{0,\ldots,m\}^2$; the implementation skips unsupported entries.
+
+\begin{theorem}[Joint tables for compatible splits]\label{thm:joint}
+For an arbitrary function $h:\mathbb N^2\to\mathbb R$, the uniform-sample expectation of $h(|S\cap A|,|S\cap B|)$ on the three-cell population is $\mathcal T_{a,b,c;m}(h)$.
+For two compatible sides $D,E\subseteq U$ and arbitrary scores $f,g$, put
+\[
+ J(D,E;f,g)=
+ \begin{cases}
+ \mathcal T_{|D|,|E\setminus D|,|U\setminus E|;m}
+       ((i,j)\mapsto f(i)g(i+j)), &D\subseteq E,\\
+ \mathcal T_{|E|,|D\setminus E|,|U\setminus D|;m}
+       ((i,j)\mapsto g(i)f(i+j)), &E\subseteq D,\\
+ \mathcal T_{|D|,|E|,|U\setminus(D\cup E)|;m}
+       ((i,j)\mapsto f(i)g(j)), &D\cap E=\varnothing.
+ \end{cases}
+\]
+The cases are taken in the displayed order. Then
+\[
+ \E[f(|S\cap D|)g(|S\cap E|)]=J(D,E;f,g).
+\]
+\end{theorem}
+\begin{proof}
+Partition the samples by their first two cell counts and use Lemma~\ref{lem:three}. For $D\subseteq E$, use the disjoint cells $D,E\setminus D,U\setminus E$; the two edge counts are $i$ and $i+j$. If $E\subseteq D$, exchange the roles and use commutativity of multiplication. Otherwise compatibility gives disjointness, and the cells are $D,E,U\setminus(D\cup E)$, with edge counts $i,j$. These partitions cover $U$, including equality and empty-cell cases.
+\end{proof}
+
+Let $H_e$ denote the unweighted edge expectation from Theorem~\ref{thm:mean}. Define $\operatorname{Cov}(F,G)=\E(FG)-\E(F)\E(G)$ and $\operatorname{Var}(F)=\operatorname{Cov}(F,F)$.
+\begin{theorem}[Complete variance formula]\label{thm:variance}
+For any laminar family $(A_e)_{e\in\mathcal E}$, arbitrary real edge scores $f_e$ and real coefficients $\ell_e$,
+\begin{equation}\label{eq:variance}
+ \operatorname{Var}(D_f)=
+ \sum_{e\in\mathcal E}\sum_{t\in\mathcal E}\ell_e\ell_t
+ \bigl[J(A_e,A_t;f_e,f_t)-H_eH_t\bigr].
+\end{equation}
+In particular, substituting $f_e=b_{\theta,m}$ gives the exact conditional rarefaction variance of $\BWPD_\theta$ for every real exponent with the stated endpoint convention.
+\end{theorem}
+\begin{proof}
+Expand $D_f(S)^2$ as the double sum of the products of its edge contributions, average, and subtract the square of its mean. Finite distributivity gives the usual double covariance sum; Theorem~\ref{thm:joint} evaluates every joint term and Theorem~\ref{thm:mean} evaluates the marginal terms. The proof uses no independence assumption between edges.
+\end{proof}
+
+\begin{proposition}[Table size]\label{prop:terms}
+For every $m\geq0$, the joint table's triangular index set has cardinality at most $(m+1)^2$.
+\end{proposition}
+\begin{proof}
+The index set is a subset of $\{0,\ldots,m\}\times\{0,\ldots,m\}$, which has that cardinality.
+\end{proof}
+Once the relevant cell cardinalities are known, the direct mean and variance formulas therefore use $O(|\mathcal E|m)$ and $O(|\mathcal E|^2m^2)$ scalar terms, respectively. These counts exclude arbitrary-precision integer bit costs and the cost of obtaining clade intersections. The prototype accepts taxon counts and descendant sets; it never expands a taxon with count $c$ into $c$ individual records. Computing descendant masses and ancestor relations from a rooted tree can be separated from the table evaluation. The present formal scope is the split representation; neither a Newick parser nor a machine-level runtime model is encoded.
+
+\section{A reusable balance-tail transform}\label{sec:tails}
+For one split set $B(k)=\min(k,m-k)$. All exponents use the same sampling distribution of $B(K)$. This allows the probabilistic part of an exponent sweep to be computed once.
+
+\begin{theorem}[Balance-tail identity]\label{thm:tails}
+For any $m\geq0$, any weights $w_0,\ldots,w_m\in\mathbb R$, and any function $h:\mathbb N\to\mathbb R$ with $h(0)=0$,
+\[
+ \sum_{k=0}^{m}w_k h(B(k))
+ =\sum_{r=0}^{m}\bigl[h(r+1)-h(r)\bigr]
+       \sum_{\substack{0\leq k\leq m\\ B(k)>r}}w_k.
+\]
+For $m>0$, take $h(0)=0$ and $h(r)=(2r/m)^\theta$ for $r>0$. On $0\leq k\leq m$, $h(B(k))=b_{\theta,m}(k)$, including the exponent-zero endpoint convention. With hypergeometric probabilities as $w_k$, the inner sums are the reusable tails $\Pr(B(K)>r)$.
+\end{theorem}
+\begin{proof}
+The identity $h(b)=\sum_{r=0}^{b-1}(h(r+1)-h(r))$ follows by telescoping and $h(0)=0$. Substitute $b=B(k)$, extend the inner sum by zeros to $0\leq r\leq m$, and interchange two finite sums. For the BWPD specialization, $B(k)=0$ holds exactly at $k=0$ or $k=m$ on the feasible range; elsewhere the definitions agree.
+\end{proof}
+For probabilities, one pass accumulates the masses of $B(K)$ and a reverse cumulative sum gives the tail table. Entries with $r\geq\lfloor m/2\rfloor$ are zero. At exponent zero the identity recovers the occupied-edge probability, whereas at exponent one it gives $2\E B(K)/m$. The identity is a standard summation-by-parts device, supplied here as a directly reusable transform for the BWPD family.
+
+\section{Evaluation and verification}\label{sec:verification}
 For one depth, \eqref{eq:bwpd} requires at most $m+1$ score evaluations per edge. Terms outside $\max(0,m-N+a_e)\leq k\leq\min(m,a_e)$ are zero. Edges with the same value of $\min(a_e,N-a_e)$ share the same transform, so their lengths can be aggregated before evaluation. These are operation counts for the finite sums, not bit-complexity bounds for arbitrary-size binomial coefficients.
 
-The Python evaluator accepts nonnegative exponents and uses exact integer binomial coefficients and rational probabilities. It returns exact rational answers for rational edge lengths at $\theta=0$ and $\theta=1$. Other supported exponents are evaluated in floating point. Exactness of the mathematical formula does not assert exactness of those floating-point powers. No empirical accuracy improvement for tree inference or species classification is claimed.
+The Python evaluators accept nonnegative exponents and use exact integer binomial coefficients and rational probabilities. The added \texttt{algorithm/rarefaction.py} streams three-cell probability rows and evaluates the full variance formula without random subsampling. The original evaluator returns exact rational answers for rational edge lengths at $\theta=0$ and $\theta=1$; the added evaluator does so at every nonnegative integer exponent. Other supported exponents are evaluated in floating point. Exactness of the mathematical formula does not assert exactness of those floating-point powers. No empirical accuracy improvement for tree inference or species classification is claimed.
 
 Independent enumeration checks all population sizes $1\leq N\leq9$, all sample depths and split abundances, and exponents $0,1/4,1/2,1,2$. It also checks sums of overlapping split scores. All 3,324 checks pass. For example, $N=8$, $m=4$, split sizes $3,4$, lengths $3/2,2/3$, and $\theta=1$ give the exact mean $1271/840$.
 
 A separate direct enumeration of subsets checks the exponent-one threshold and strict bias below it for every $1\leq N\leq10$, smaller-side abundance, and positive depth. All 235 cases pass using exact rational arithmetic.
 
+The extension adds 3,180 checks: 285 hypergeometric histograms, 1,155 three-cell histograms, 1,140 integer-exponent mean/tail comparisons, 570 arbitrary-score means, 18 exact whole-tree mean/variance comparisons and 12 fractional-exponent floating-point comparisons. The table checks enumerate every population size $0\leq N\leq8$, every depth and every two- or three-cell population composition. The whole-tree fixture has six reads on four taxa and both nested and disjoint clades. At depth three and exponent one it has exact mean $8/3$ and variance $4/9$. Fractional-exponent cases use exponents $1/2$ and $1/4$; these are numerical comparisons, not certified real-arithmetic computations.
+
 \paragraph{Formal scope.}
 The Lean project uses Lean 4 and Mathlib pinned at \texttt{v4.37.0-rc1}. Its sampling mean is defined over the actual finite set of size-$m$ subsets. It proves the split-counting bijection before deriving the transform. The family of splits is explicit input rather than an assumption that a target probability law already holds. The numerical implementation is independently checked, not extracted from Lean.
 
-The builds, numerical checks, and definition/statement synchronization passed in \href{https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46271054693}{continuous integration}. An enforcing audit covers all 90 library and Solution declarations. It permits only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Challenge holes are excluded from proof dependencies. The sandboxed comparator validates all 12 targets, and both Lean's kernel and the independent NanoDa kernel accept the Solution.
+The original six source modules, \texttt{Defs}, \texttt{Main}, \texttt{Mean}, \texttt{Bias}, \texttt{Depth} and \texttt{BalanceOne}, are unchanged from the predecessor's \href{https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46271054693}{successful continuous-integration run}. That run audited 90 library and Solution declarations and checked the original 12 comparator targets with Lean's kernel and NanoDa. This historical verification does not cover the additions.
+
+The extension is in \texttt{CovarianceDefs}, \texttt{CovarianceCounting}, \texttt{Covariance} and \texttt{Tail}. Its proofs and paper mapping have been reviewed as source, and the independently generated Challenge and Solution statements match by the supplied synchronization check. The expanded comparator has 22 targets. Its new proof terms have not been elaborated or kernel-checked, and the expanded dependency audit and comparator have not been run. No new proof module contains \texttt{sorry}, \texttt{admit} or a custom axiom. Deliberate holes appear only in the independent Challenge. The package supplies the complete commands and metadata needed for subsequent verification and submission; no Palomar submission has been made.
 
 \clearpage
 \small
@@ -183,12 +271,17 @@ Corollary~\ref{cor:bwpd} & \texttt{expected\_bwpd}, \texttt{sampleMean\_full}, \
 Lemma~\ref{lem:average} & \texttt{sum\_sample\_totals}, \texttt{sampleMean\_average} \\
 Theorem~\ref{thm:bias} & \texttt{sampleMean\_concave\_le}, \texttt{sum\_nested\_samples}, \texttt{sampleMean\_nested}, \texttt{concave\_depth\_monotone} \\
 Proposition~\ref{prop:concave} & \texttt{concave\_balance\_profile}, \texttt{expected\_balance\_profile\_le} \\
-Proposition~\ref{prop:counterexample} & \texttt{exponent\_robustness\_counterexample} \\Theorem~\ref{thm:sharp} & \texttt{balance\_one\_unbiased\_iff}, \texttt{expected\_bwpd\_one\_unbiased\_iff} \\\bottomrule
+Proposition~\ref{prop:counterexample} & \texttt{exponent\_robustness\_counterexample} \\Theorem~\ref{thm:sharp} & \texttt{balance\_one\_unbiased\_iff}, \texttt{expected\_bwpd\_one\_unbiased\_iff} \\
+Lemma~\ref{lem:three} & \texttt{three\_fiber\_card} \\
+Theorem~\ref{thm:joint} & \texttt{sampleMean\_three}, \texttt{joint\_disjoint}, \texttt{joint\_nested}, \texttt{sampleMean\_joint\_laminar} \\
+Theorem~\ref{thm:variance} & \texttt{variance\_sum}, \texttt{variance\_diversity} \\
+Proposition~\ref{prop:terms} & \texttt{triangle\_card\_le} \\
+Theorem~\ref{thm:tails} & \texttt{balance\_tail\_transform}, \texttt{balanceWeight\_eq\_balancePower} \\\bottomrule
 \end{longtable}
 \normalsize
 
 \section{Remaining questions}
-The finite-sum formula answers exact evaluation for fixed individual assignments. It does not give compact fractional-moment expressions, variance formulas, or sampling-depth error rates. A fully numerical treatment of fractional placement uncertainty requires more than binary hypergeometric counts. The present results do not address extrapolation to unseen species, model misspecification, or universal comparisons of robustness between different diversity statistics. Whether any of the applicable specializations constitute a publishable new result requires independent mathematical and literature review.
+The finite-sum formula answers exact evaluation for fixed individual assignments. The three-cell extension now supplies exact variances for arbitrary edge scores on laminar split families. Compact fractional-moment expressions and sampling-depth error rates remain open in this package. A fully numerical treatment of fractional placement uncertainty requires more than binary hypergeometric counts. The present results do not address extrapolation to unseen species, model misspecification, or universal comparisons of robustness between different diversity statistics. Whether any of the applicable specializations constitute a publishable new result requires independent mathematical and literature review.
 
 \paragraph{Authorship and review.}
 OpenAI Codex developed this draft and its accompanying formalization at the maintainer's request. No human has checked the mathematical statements or reviewed the novelty claims. Lean checks only the encoded statements; the mapping between the biological interpretation and the encoded finite-population model is described above.
