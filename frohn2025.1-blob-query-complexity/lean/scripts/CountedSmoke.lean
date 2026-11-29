@@ -1,6 +1,7 @@
 module
 
 public import BlobQueries.ExpansionDefs
+public import BlobQueries.CappedDefs
 
 @[expose] public section
 
@@ -47,6 +48,18 @@ def check : IO Unit := do
   unless issued = oneStage ++ oneStage do
     throw (IO.userError "Unexpected duplicate classification or expansion request")
   IO.println "PASS: 20 effectful requests match the complete certified trace and returned state."
+  let cappedCalls ← IO.mkRef ([] : List Nat)
+  let capped ← runOracleIO (fun q => do
+    cappedCalls.modify (q :: ·)
+    pure (testOracle q)) (limitProgram 5 testProgram)
+  let cappedIssued := (← cappedCalls.get).reverse
+  unless capped.value = none && capped.queries = reference.queries.take 5 &&
+      cappedIssued = capped.queries do
+    throw (IO.userError "The request cap did not stop before the sixth oracle call")
+  let sufficient ← runOracleIO (fun q => pure (testOracle q)) (limitProgram 20 testProgram)
+  unless sufficient.value = some reference.value && sufficient.queries = reference.queries do
+    throw (IO.userError "A sufficient cap changed the returned value or request trace")
+  IO.println "PASS: the cap stops at 5 calls and preserves the full result at 20 calls."
 
 end BlobQueries.CountedSmoke
 

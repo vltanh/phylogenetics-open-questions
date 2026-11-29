@@ -10,6 +10,8 @@ import all BlobQueries.Linear
 import all BlobQueries.Main
 import all BlobQueries.CountedDefs
 import all BlobQueries.Counted
+import all BlobQueries.CappedDefs
+import all BlobQueries.Capped
 import all BlobQueries.ExpansionDefs
 import all BlobQueries.Expansion
 import all BlobQueries.TraceReplay
@@ -17,6 +19,7 @@ import all BlobQueries.CFDefs
 import all BlobQueries.CFDecoder
 import all BlobQueries.WeightedReplay
 import all BlobQueries.Concentration
+import all BlobQueries.StatisticalReconstruction
 import all BlobQueries.Solution
 
 /-! Check every project constant, with proof bodies exposed, against the standard axiom allowlist.
@@ -37,7 +40,9 @@ meta def reported : List Name :=
    ``BlobQueries.evalOracle_replay,
    ``BlobQueries.thresholdCF_quarter_margin,
    ``BlobQueries.cf_program_replay,
-   ``BlobQueries.oracle_failure_mass_le_product]
+   ``BlobQueries.oracle_failure_mass_le_product,
+   ``BlobQueries.cf_reconstruction_quadratic_failure_bound,
+   ``BlobQueries.cf_capped_reconstruction_bound]
 
 elab "#audit" : command => do
   let env ← getEnv

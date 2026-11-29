@@ -43,4 +43,9 @@ probabilities; the union bounds need only nonnegativity. -/
 def eventMass {Ω : Type} [Fintype Ω] (weight : Ω → ℝ) (event : Ω → Bool) : ℝ :=
   ∑ ω, if event ω then weight ω else 0
 
+/-- Empirical quartet concordance factors from bounded per-locus observations. -/
+def empiricalCF {κ Ω : Type} {M : ℕ}
+    (X : κ → Fin 3 → Fin M → Ω → ℝ) (sample : Ω) (query : κ) : ConcordanceFactors :=
+  fun coordinate => (∑ locus, X query coordinate locus sample) / (M : ℝ)
+
 end BlobQueries

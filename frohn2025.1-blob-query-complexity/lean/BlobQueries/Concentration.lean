@@ -62,6 +62,7 @@ theorem bounded_average_two_sided {Ω : Type} [MeasurableSpace Ω]
       (2 * ((∑ _i : Fin M, (1 / 4 : ℝ≥0)) : ℝ)) = -2 * (M : ℝ) * ε ^ 2 := by
     rw [hparameter]
     field_simp [hMne] <;> ring
+  simp only [NNReal.coe_sum] at htail
   rw [hexponent] at htail
   have hsum : ∀ ω, (∑ i : Fin M, (X i ω - p)) =
       (M : ℝ) * ((∑ i : Fin M, X i ω) / (M : ℝ) - p) := by
