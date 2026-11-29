@@ -1,0 +1,363 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Dup}{\operatorname{Dup}}
+\newcommand{\RF}{\operatorname{RF}}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\ind}{\mathbf 1}
+\title{Complementing rooted triplets:\\hardness of maximum duplication and RF supertrees}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex (GPT-6 Astra Pro)}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We address two maximization questions in the species-tree optimization programme
+of Chang, G\'orecki and Eulenstein: maximum LCA-mapping gene duplication and
+maximum Robinson--Foulds supertrees. Replace every rooted triplet in a profile
+by the other two resolutions of its three taxa. For every actual binary species
+tree, the new duplication score is $m+C$ and its unnormalised RF score is
+$2m+2C$, where $m$ is the original profile length and $C$ is the number of
+original triplets displayed. This gives linear-size, exact threshold reductions
+from maximum rooted triplet consistency. Both target decision problems are
+NP-complete already for three-taxon input trees. Both optimization problems are
+APX-hard even when every input tree contains one common taxon, and the species
+tree may additionally be constrained to a rooted caterpillar shape. A separate
+dense restriction, with precisely two distinct triplets on every three-subset,
+is NP-hard. Every fixed positive linear combination of the two costs inherits
+the same conclusions. We supply a Lean draft on recursive binary trees, explicit
+LCA addresses, and cluster sets. Its proofs are written and manually reviewed,
+but have not been compiled; complexity-class results use explicitly cited
+published hardness theorems. Loss, duplication--loss, deep coalescence, and
+complete-taxon input promises remain outside this result.
+\end{abstract}
+
+\section{Question and scope}
+
+Chang, G\'orecki and Eulenstein study exact minimization and maximization for
+gene-tree parsimony and RF supertrees~\cite{chang}. The catalogue entry
+\texttt{chang2013.1} asks for the complexity of the maximization versions.
+Here each input gene tree can have a different taxon subset; the output is a
+rooted, binary species tree on their union. The result settles the duplication
+and rooted RF directions under these conventions. It does not settle the
+whole catalogue row.
+
+The reduction is short, but it is important to distinguish actual tree
+reconciliation from an arbitrarily assigned disagreement score. Section~2
+derives the one-triplet score directly from the two internal gene-tree nodes
+and the LCA mapping in a full species tree. The formal development carries
+this derivation out on recursive trees. The reduction retains the entire
+species-tree witness, so it preserves any additional restriction on the
+species tree. No independently selected collection of triplet outcomes is
+treated as a realizable tree.
+
+The published source problem is maximum rooted triplet consistency, abbreviated
+MaxRTC. Byrka, Gawrychowski, Huber and Kelk prove APX-completeness, including
+labeling a fixed rooted caterpillar topology~\cite[Observation 1 and its
+appendix]{byrka-hard}. Their reduction uses only triplets containing one
+distinguished taxon. Byrka, Guillemot and Jansson prove NP-hardness when there
+is exactly one input resolution on each three-subset~\cite[Theorem 5]{byrka}.
+We use these as established background results, not as new claims or newly
+mechanized theorems.
+
+\section{Actual trees and one-triplet scores}
+
+A rooted binary tree is either a labeled leaf or a fork with two nonempty
+child trees. Distinct leaves have distinct taxon labels. A vertex is encoded
+by its left/right address from the root. For a nonempty set $A$ of leaves,
+its LCA is computed recursively: descend left if all of $A$ is on the left,
+descend right if all of $A$ is on the right, and otherwise stop. This is the
+function \texttt{lca} in the Lean definitions.
+
+Fix three distinct leaves $a,b,c$ of a species tree $S$. Write
+$u_{ab}=\lca_S(a,b)$, $u_{ac}=\lca_S(a,c)$,
+$u_{bc}=\lca_S(b,c)$, and $u=\lca_S(a,b,c)$.
+The notation $ab\mid c$ denotes the rooted triplet whose cherry is $a,b$.
+
+\begin{lemma}\label{lem:leaf}
+If $a,b\in A\subseteq L(S)$ and $a\ne b$, then
+$\lca_S(A)\ne\lca_S(\{a\})$.
+\end{lemma}
+\begin{proof}
+Induct on $S$. A leaf cannot contain both $a$ and $b$. At a fork, if $A$
+is contained in one child, the corresponding child also contains $a$ and
+the claim follows by induction after prefixing both addresses by the same
+left/right bit. Otherwise $\lca_S(A)$ is the current root, while the LCA
+of $\{a\}$ lies in exactly one child and has a nonempty address.
+\end{proof}
+
+\begin{lemma}\label{lem:three}
+Exactly one of $u_{ab},u_{ac},u_{bc}$ differs from $u$; the other two
+equal $u$. The exceptional pair is the cherry in the induced triplet
+$S|\{a,b,c\}$ after suppressing unary vertices.
+\end{lemma}
+\begin{proof}
+Induct on $S$. If all three leaves are in one child, descend into that child.
+Otherwise the split between the two children has sizes two and one. The
+pair on the same side has a nonempty LCA address in that child; the other
+two pairs and the triple have LCA at the current root. These are the three
+possible two-versus-one splits. Pruning all other leaves and suppressing
+unary vertices retains precisely this split.
+\end{proof}
+
+For a gene tree $G$, its LCA mapping sends each vertex $v$ to the LCA in $S$
+of the species below $v$. An internal gene-tree vertex contributes one
+duplication exactly when it has the same image as at least one child.
+This is the standard duplication convention~\cite{bonizzoni,gorecki}.
+Let $\Dup(G,S)$ be the number of such vertices. RF distance is the cardinality
+of the symmetric difference of the two rooted cluster sets, after restricting
+$S$ to $L(G)$ and suppressing unary vertices~\cite{bansal}. We use the
+unnormalised convention.
+
+\begin{proposition}\label{prop:cost}
+For a rooted triplet $r$ on $\{a,b,c\}$ and a binary species tree $S$
+containing its taxa,
+\[
+ \Dup(r,S)=1-\ind\{S\text{ displays }r\},\qquad
+ \RF(r,S)=2\Dup(r,S).
+\]
+\end{proposition}
+\begin{proof}
+Take $r=ab\mid c$. At the gene cherry, its image $u_{ab}$ differs from
+the images of both leaves by Lemma~\ref{lem:leaf}; this vertex is not a
+duplication. At the gene root, its image $u$ differs from the image of $c$
+by the same lemma. Thus the root is a duplication exactly when $u=u_{ab}$.
+Lemma~\ref{lem:three} gives the first formula. The argument for the other
+two resolutions merely exchanges names.
+
+Every three-leaf binary tree has the singleton clusters, the full taxon
+set, and one two-leaf cherry cluster. Two such cluster sets have symmetric
+difference zero if their cherries agree and two otherwise. This proves
+the RF formula. In Lean this last computation uses the literal five-element
+cluster sets and their symmetric difference, not a postulated distance table.
+\end{proof}
+
+\section{The exact reduction}
+
+A profile $P$ is a list of rooted triplets, and repeated observations count
+repeatedly. Write $m=|P|$ and
+$C_P(S)=\sum_{r\in P}\ind\{S\text{ displays }r\}$.
+For a single observation $ab\mid c$, define
+\[
+ \overline{ab\mid c}=(ac\mid b,\;bc\mid a).
+\]
+Concatenate these pairs, with multiplicity, to form $\overline P$.
+This transformation emits exactly two fixed-size records per input record.
+
+\begin{theorem}\label{thm:reduction}
+The transformation $P\mapsto\overline P$ preserves the taxon union and has
+output length $2m$. For every binary species tree $S$ on that union,
+\begin{align*}
+ \Dup(\overline P,S)&=m+C_P(S),\\
+ \RF(\overline P,S)&=2(m+C_P(S)).
+\end{align*}
+Consequently, for each integer $k\ge0$,
+\begin{align*}
+ C_P(S)\ge k&\quad\Longleftrightarrow\quad
+      \Dup(\overline P,S)\ge m+k,\\
+ C_P(S)\ge k&\quad\Longleftrightarrow\quad
+      \RF(\overline P,S)\ge2(m+k).
+\end{align*}
+The same equivalences hold after existential quantification over any chosen
+class of feasible species trees. The sets of maximizing species trees agree.
+For every fixed three-subset, its number of observations is doubled. Any
+promise depending only on which taxon triples occur, including the existence
+of one taxon in every observation, is preserved.
+\end{theorem}
+\begin{proof}
+For a source observation $r$, the species tree displays exactly one of the
+three resolutions by Lemma~\ref{lem:three}. If it displays $r$, both
+alternative observations are discordant, contributing two duplications.
+Otherwise exactly one alternative agrees, contributing one duplication.
+Thus the contribution is $1+\ind\{S\text{ displays }r\}$. Sum this identity
+and use Proposition~\ref{prop:cost}. Both outputs have the original
+observation's taxa, so the input and output have the same taxon union and
+the same feasible species trees. Cancellation of the additive constant gives
+the thresholds, score ordering, and optimizer identity. The tree $S$ is
+unchanged, which proves preservation of additional species-tree constraints.
+Finally, each occurrence of a taxon triple is replaced by two occurrences
+of that same triple, with different resolutions.
+\end{proof}
+
+\begin{theorem}\label{thm:combined}
+For fixed nonnegative integers $a,b$ and every feasible $S$,
+\[
+ a\Dup(\overline P,S)+b\RF(\overline P,S)
+   =(a+2b)(m+C_P(S)).
+\]
+If $a+2b>0$, this combined objective has exactly the same maximizing
+species trees as $C_P$.
+\end{theorem}
+\begin{proof}
+Substitute the two identities in Theorem~\ref{thm:reduction} and distribute.
+Multiplication by the positive constant $a+2b$ preserves score ordering.
+\end{proof}
+
+\section{Complexity consequences and approximation transfer}
+
+\begin{proposition}\label{prop:gap}
+Let $C^*=\max_S C_P(S)$. The optimum target duplication score is $m+C^*$,
+and for every feasible $S$ its optimum gap is exactly $C^*-C_P(S)$.
+If the classical MaxRTC lower bound $m\le3C^*$ holds, then
+$m+C^*\le4C^*$. More generally, for nonnegative rational $\varepsilon$,
+\[
+ (1-\varepsilon)(m+C^*)\le m+C_P(S)
+ \quad\Longrightarrow\quad
+ (1-4\varepsilon)C^*\le C_P(S).
+\]
+Replacing $3$ in the hypothesis by a nonnegative integer $d$ replaces
+$4$ in both conclusions by $d+1$.
+\end{proposition}
+\begin{proof}
+The exact optimum and gap statements follow from Theorem~\ref{thm:reduction}.
+The inequality $m\le3C^*$ gives $m+C^*\le4C^*$. Subtract $m$ from the
+relative-error hypothesis to obtain
+$C_P(S)\ge C^*-\varepsilon(m+C^*)\ge(1-4\varepsilon)C^*$.
+The one-third lower bound is a published background fact: it holds for
+all rooted-triplet profiles, and even when a fixed tree shape is relabeled
+uniformly at random~\cite{byrka-hard,byrka}. The Lean arithmetic theorem
+states this fact explicitly as its hypothesis.
+The same calculation with $m\le dC^*$ proves the final assertion.
+\end{proof}
+
+\paragraph{NP-completeness.}
+MaxRTC is NP-hard~\cite{byrka-hard,byrka}. Theorem~\ref{thm:reduction}
+is a polynomial many-one reduction with thresholds $m+k$ and $2(m+k)$.
+A rooted binary species tree on $n$ distinct taxa has $2n-1$ vertices and
+is a polynomial certificate. Its leaf labels, binary structure, LCA
+reconciliations, and restricted cluster sets can be checked in polynomial
+time, even by direct traversals. Thus both maximum-score decision problems
+are NP-complete. This statement concerns incomplete three-taxon input trees;
+it does not require repeated labels within any gene tree.
+
+\paragraph{APX-hardness, common taxa, and caterpillars.}
+The target-to-source solution map is the identity on trees.
+Proposition~\ref{prop:gap} gives an L-reduction with constants $(4,1)$ for
+duplication. For unnormalised RF use $(8,1/2)$. Hence both optimization
+problems are APX-hard by the published APX-hardness of MaxRTC.
+The source hardness construction has observations $ux\mid v$ associated
+with directed arcs $(u,v)$ and a single new label $x$~\cite[appendix proof
+of Observation 1]{byrka-hard}. Complementation preserves this common label.
+The same source proof establishes hardness when the species-tree shape is
+a rooted caterpillar and only its leaf labeling is optimized. Theorem~\ref{thm:reduction}
+preserves that species-tree restriction as well. These two promises can hold
+simultaneously. All fixed positive integral combinations in
+Theorem~\ref{thm:combined} inherit the conclusion; fixed rational coefficients
+give the same objectives after clearing their constant denominators.
+For the anchored source instances $ux\mid v$, a caterpillar order and its
+reverse, with $x$ in the bottom cherry, together display every observation
+exactly once. Thus $C^*\ge m/2$ on those source instances, and the constants
+improve to $(3,1)$ for duplication and $(6,1/2)$ for RF; the relative-error
+factor improves from four to three. This uses the same arithmetic with $d=2$.
+
+\paragraph{A distinct dense regime.}
+Theorem 5 of Byrka, Guillemot and Jansson~\cite{byrka} supplies NP-hard
+MaxRTC instances with exactly one rooted triplet on each three-subset.
+Complementation produces exactly two distinct rooted triplets on each
+three-subset, with no repeated observations. Both target problems are
+NP-complete under this promise. We do not claim APX-hardness under this
+density promise: dense MaxRTC admits a PTAS~\cite[Section 2]{byrka}, and
+the affine objective identities transfer it to these dense complementary
+profiles.
+
+\section{Formal correspondence and review boundary}
+
+The source files implement actual binary trees over arbitrary finite sets
+of natural-number labels. Numerical labels lose no generality because any
+finite taxon set can be relabeled injectively. A well-formed fork has
+disjoint child leaf sets. LCA values are actual left/right addresses, and
+the duplication definition explicitly sums the two internal gene-tree
+duplication tests. The induced resolution is determined by the LCA
+trichotomy, and its RF score uses the explicit cluster set of that
+three-leaf restriction.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.66\textwidth}@{}}
+\toprule
+Paper statement & Lean declarations in namespace \texttt{TripletMax}\\
+\midrule
+\endhead
+Lemma~\ref{lem:leaf} & \texttt{lca\_nontrivial\_ne\_leaf}\\
+Lemma~\ref{lem:three} & \texttt{lca\_trichotomy}; the final pruning description identifies the LCA-based induced triplet convention\\
+Proposition~\ref{prop:cost} & \texttt{dup\_eq\_root}, \texttt{dup\_eq\_mismatch}, \texttt{tinyRF\_eq}, \texttt{rf\_eq\_twice\_dup}\\
+Theorem~\ref{thm:reduction} & \texttt{complement\_length}, \texttt{complement\_usedTaxa}, \texttt{complement\_dup\_score}, \texttt{complement\_rf\_score}; the two \texttt{decision\_reduction} and \texttt{restricted\_decision\_reduction} pairs; \texttt{dup\_order\_iff}; \texttt{complement\_block\_count}; \texttt{complement\_taxa\_predicate}\\
+Theorem~\ref{thm:combined} & \texttt{combined\_score}, \texttt{combined\_order\_iff}\\
+Proposition~\ref{prop:gap} & \texttt{exact\_dup\_gap}, \texttt{l\_reduction\_bounds}, \texttt{approximation\_transfer}, and their \texttt{\_general} versions\\
+\bottomrule
+\end{longtable}
+
+The proved-source drafts and the Palomar Solution have no admitted proofs
+or added axioms. The independent Challenge intentionally leaves its targets
+unproved. The Challenge copies the theorem-free definitions literally.
+This is an \emph{uncompiled draft}: no Lean kernel, NanoDa, or Comparator
+acceptance is claimed. Static definition and statement checks and the
+independent mathematical checks are reported separately. NP-hardness of
+MaxRTC, its one-third bound, conventional complexity-class definitions,
+and the polynomial certificate argument above are cited/prose background;
+they are not asserted to have been re-formalized in Lean.
+
+The finite independent checker enumerates all 1,068 rooted binary trees
+with three through six leaves. It computes reconciliation scores from
+actual node-to-node mappings and RF scores by pruning and suppressing the
+actual trees. It checks 60,039 local identities and 22,149 decision
+thresholds. These computations are supplementary evidence, not a proof
+for all sizes. The utility \texttt{checks/reduce.py} converts JSON triplet
+benchmarks to the two target objectives and their exact thresholds; it
+does not solve the resulting optimization problems.
+
+\section{Remaining questions and provenance}
+
+The original loss, duplication--loss, and deep-coalescence maximization
+directions remain open here. On incomplete data these costs can depend on
+the lengths of paths in the full species tree that are suppressed in its
+three-leaf restriction. The constant disagreement identity used for
+duplication and RF therefore does not justify transferring this proof to
+those objectives. Hardness with every gene tree on the full species taxon
+set also remains open in this package. Joining or completing the triplet
+gadgets would change the score and requires a separate argument.
+
+The source MaxRTC papers and the RF definitions paper were available in
+full during this audit. For Chang et al., the catalogue's question and
+the indexed abstract were available; the publisher's full PDF could not
+be retrieved. The standard conventions used in this manuscript are stated
+explicitly. This note claims the reductions above and does not claim that
+their publication priority has been settled. Specialist review of novelty
+and of the intended interpretation of the original maximization question
+remains appropriate.
+
+The-Anh Vu-Le directed the research. OpenAI Codex (GPT-6 Astra Pro) developed
+the argument, source draft, checks, and manuscript. No human mathematical
+review or external Palomar submission is claimed. The package is released
+under Apache-2.0.
+
+\begin{thebibliography}{9}
+\bibitem{chang} W.-C. Chang, P. G\'orecki, and O. Eulenstein.
+Exact solutions for species tree inference from discordant gene trees.
+\emph{Journal of Bioinformatics and Computational Biology} 11(5), 1342005, 2013.
+\href{https://doi.org/10.1142/S0219720013420055}{doi:10.1142/S0219720013420055}.
+\bibitem{byrka-hard} J. Byrka, P. Gawrychowski, K. T. Huber, and S. Kelk.
+Worst-case optimal approximation algorithms for maximizing triplet consistency
+within phylogenetic networks. \emph{Journal of Discrete Algorithms} 8(1),
+65--75, 2010. \href{https://doi.org/10.1016/j.jda.2009.01.004}{doi:10.1016/j.jda.2009.01.004}.
+Author preprint: \url{https://arxiv.org/abs/0710.3258}.
+\bibitem{byrka} J. Byrka, S. Guillemot, and J. Jansson.
+New results on optimizing rooted triplets consistency.
+\emph{Discrete Applied Mathematics} 158(11), 1136--1147, 2010.
+\href{https://doi.org/10.1016/j.dam.2010.03.004}{doi:10.1016/j.dam.2010.03.004}.
+\bibitem{bansal} M. S. Bansal, J. G. Burleigh, O. Eulenstein, and D. Fern\'andez-Baca.
+Robinson--Foulds supertrees. \emph{Algorithms for Molecular Biology} 5, 18, 2010.
+\href{https://doi.org/10.1186/1748-7188-5-18}{doi:10.1186/1748-7188-5-18}.
+\bibitem{bonizzoni} P. Bonizzoni, G. Della Vedova, and R. Dondi.
+Reconciling a gene tree to a species tree under the duplication cost model.
+\emph{Theoretical Computer Science} 347, 36--53, 2005.
+\href{https://doi.org/10.1016/j.tcs.2005.05.016}{doi:10.1016/j.tcs.2005.05.016}.
+\bibitem{gorecki} P. G\'orecki and O. Eulenstein.
+Algorithms: simultaneous error-correction and rooting for gene tree
+reconciliation and the gene duplication problem.
+\emph{BMC Bioinformatics} 13(Suppl 10), S14, 2012.
+\href{https://doi.org/10.1186/1471-2105-13-S10-S14}{doi:10.1186/1471-2105-13-S10-S14}.
+\end{thebibliography}
+\end{document}
