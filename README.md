@@ -14,6 +14,8 @@ Each draft's README links its manuscript, Lean sources and reproduction commands
 
 The [draft list](drafts.tsv) gives each draft's directory and title, the question it was written for, the questions it settles and those it advances, and its review. A draft is Verified when it answers its question in the scope recorded in the last column, and Partial when a case, range, bound or model is established and part of the question remains open. The list also names the Lean modules and representative declarations of each draft.
 
+Entries marked **Draft (manual audit)** have complete proof-term drafts reviewed against their manuscripts, with independent finite checks and static submission checks, but have not been compiled or checked by Lean's kernel or Comparator. The [second combinatorics batch](COMBINATORICS_ROUND2.md) records its problem selection, three proposed results, remaining open cases, and a parked reduction whose hardness dependency still needs review.
+
 ## License
 
 [Apache License 2.0](LICENSE).
