@@ -1,14 +1,14 @@
 module
 
-public import Mathlib.Data.Real.Basic
-public import Mathlib.Data.NNReal.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Basic.NNReal.Basic
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 
 @[expose] public section
 
-open scoped BigOperators
+open scoped BigOperators NNReal
 
 namespace GTRAlignment
 

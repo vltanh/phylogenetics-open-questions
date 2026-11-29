@@ -12,7 +12,7 @@ open scoped BigOperators
 
 theorem serialAlignment_aligns {n : ℕ} {α : Type} (S : Fin n → List α) :
     Aligns S (serialAlignment S) := by
-  induction n generalizing S with
+  induction n with
   | zero => intro i; exact Fin.elim0 i
   | succ n ih =>
     intro i
@@ -109,10 +109,19 @@ theorem closed_pairCost {n : ℕ} {α : Type}
     {δ : Option α → Option α → ℚ} {C : (Fin n → Fin n → ℚ) → Prop}
     (hC : ColumnClosed δ C) (A : Alignment (Fin n) α) : C (pairCost δ A) := by
   induction A with
-  | nil => simpa only [pairCost, List.map_nil, List.sum_nil] using hC.zero
+  | nil =>
+    have he : pairCost δ ([] : Alignment (Fin n) α) = fun _ _ => 0 := by
+      funext i j
+      simp [pairCost]
+    rw [he]
+    exact hC.zero
   | cons c A ih =>
-    simpa only [pairCost_cons, columnVector] using
-      hC.add (columnVector δ c) (pairCost δ A) (hC.column c) ih
+    have he : pairCost δ (c :: A) =
+        fun i j => columnVector δ c i j + pairCost δ A i j := by
+      funext i j
+      exact pairCost_cons δ c A i j
+    rw [he]
+    exact hC.add (columnVector δ c) (pairCost δ A) (hC.column c) ih
 
 theorem pairCost_full_feasible {n : ℕ} {α P : Type}
     {δ : Option α → Option α → ℚ} (hδ : ∀ a b, 0 ≤ δ a b)

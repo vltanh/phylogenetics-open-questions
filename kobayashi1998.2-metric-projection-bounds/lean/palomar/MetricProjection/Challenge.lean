@@ -13,6 +13,10 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fintype.Option
 public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Data.List.TakeDrop
 
 @[expose] public section
 
@@ -88,6 +92,80 @@ namespace MetricProjection
 
 open scoped BigOperators
 
+/-- Prepend the symbols emitted by one column, leaving gap rows unchanged. -/
+def prependRows {I α : Type} (c : I → Option α) (S : I → List α) : I → List α :=
+  fun i => match c i with
+    | none => S i
+    | some a => a :: S i
+
+/-- A concrete alignment exists for every finite family: emit each row in turn. -/
+def serialAlignment {α : Type} : {n : ℕ} → (Fin n → List α) → Alignment (Fin n) α
+  | 0, _ => []
+  | n + 1, S =>
+      (S (canonicalIndex 0)).map (fun a => Fin.cases (some a) (fun _ => none)) ++
+      (serialAlignment (fun i : Fin n => S i.succ)).map (fun c => Fin.cases none c)
+
+/-- Exact alignment costs, embedded in the reals to take genuine infima. -/
+def alignmentValues {n : ℕ} {α : Type} (δ : Option α → Option α → ℚ)
+    (S : Fin n → List α) : Set ℝ :=
+  {r | ∃ A, Aligns S A ∧ r = (spCost δ A : ℝ)}
+
+/-- Exact suffix alignment value, with arbitrary input lengths. -/
+noncomputable def alignmentInfimum {n : ℕ} {α : Type}
+    (δ : Option α → Option α → ℚ) (S : Fin n → List α) : ℝ :=
+  sInf (alignmentValues δ S)
+
+/-- Sum an arbitrary rational pair vector once per unordered pair. -/
+def pairTotal {n : ℕ} (x : Fin n → Fin n → ℚ) : ℚ :=
+  ∑ i, ∑ j, if i < j then x i j else 0
+
+/-- The objective of a projected pair vector. Patterns may have any size. -/
+def projectedTotal {n k : ℕ} (f : Fin k → Fin n) (x : Fin n → Fin n → ℚ) : ℚ :=
+  ∑ i, ∑ j, if i < j then x (f i) (f j) else 0
+
+/-- The pair vector consumed by a single alignment column. -/
+def columnVector {n : ℕ} {α : Type} (δ : Option α → Option α → ℚ)
+    (c : Fin n → Option α) : Fin n → Fin n → ℚ := fun i j => δ (c i) (c j)
+
+/-- Compatibility conditions that hold for columns and are closed under addition.
+No finite generation, polyhedrality, or existence of a minimizer is assumed. -/
+structure ColumnClosed {n : ℕ} {α : Type} (δ : Option α → Option α → ℚ)
+    (C : (Fin n → Fin n → ℚ) → Prop) : Prop where
+  zero : C (fun _ _ => 0)
+  add : ∀ x y, C x → C y → C (fun i j => x i j + y i j)
+  column : ∀ c, C (columnVector δ c)
+  nonneg : ∀ x, C x → ∀ i j, 0 ≤ x i j
+
+/-- Metric compatibility together with every integer hypermetric inequality. -/
+def HypermetricPairs {n : ℕ} (x : Fin n → Fin n → ℚ) : Prop :=
+  PairMetric x ∧ ∀ b : Fin n → ℤ, (∑ i, b i) = 1 →
+    (∑ i, ∑ j, (b i : ℚ) * (b j : ℚ) * x i j) ≤ 0
+
+/-- The unrestricted primal relaxation for a fixed family of exact projections.
+The full rational pair vector is reoptimized at every suffix state. -/
+def FullProjectionFeasible {n : ℕ} {α P : Type}
+    (δ : Option α → Option α → ℚ) (C : (Fin n → Fin n → ℚ) → Prop)
+    (k : P → ℕ) (f : ∀ p, Fin (k p) → Fin n) (S : Fin n → List α)
+    (x : Fin n → Fin n → ℚ) : Prop :=
+  C x ∧ ∀ p, alignmentInfimum δ (S ∘ f p) ≤ (projectedTotal (f p) x : ℝ)
+
+def relaxationValues {n : ℕ} {α P : Type}
+    (δ : Option α → Option α → ℚ) (C : (Fin n → Fin n → ℚ) → Prop)
+    (k : P → ℕ) (f : ∀ p, Fin (k p) → Fin n) (S : Fin n → List α) : Set ℝ :=
+  {r | ∃ x, FullProjectionFeasible δ C k f S x ∧ r = (pairTotal x : ℝ)}
+
+/-- The full relaxation value, not a maximum over a selected certificate pool. -/
+noncomputable def reoptimizedBound {n : ℕ} {α P : Type}
+    (δ : Option α → Option α → ℚ) (C : (Fin n → Fin n → ℚ) → Prop)
+    (k : P → ℕ) (f : ∀ p, Fin (k p) → Fin n) (S : Fin n → List α) : ℝ :=
+  sInf (relaxationValues δ C k f S)
+
+end MetricProjection
+
+namespace MetricProjection
+
+open scoped BigOperators
+
 abbrev GridState (n L : ℕ) := Fin n → Fin (L + 1)
 abbrev Move (n : ℕ) := Fin n → Bool
 
@@ -134,6 +212,9 @@ def ValidPotential {n L : ℕ} {α : Type} (δ : Option α → Option α → ℚ
     (S : Fin n → List α) (φ : GridState n L → ℚ) : Prop :=
   (∀ s, Terminal S s → φ s = 0) ∧
   ∀ s m, Legal S s m → φ s ≤ columnCost δ S s m + φ (advance s m)
+
+def suffixRows {n L : ℕ} {α : Type} (S : Fin n → List α)
+    (s : GridState n L) : Fin n → List α := fun i => (S i).drop (s i).val
 
 def witnessSequences : Fin 5 → List Bool :=
   ![[false, true], [false, true, false], [true], [true, false, true], [true, false, false]]
@@ -289,6 +370,74 @@ theorem strict_witness :
 theorem unit_pairCost_hypermetric {I α : Type} [Fintype I] [Fintype α]
     [DecidableEq α] (b : I → ℤ) (hb : ∑ i, b i = 1) (A : Alignment I α) :
     (∑ i, ∑ j, (b i : ℚ) * (b j : ℚ) * pairCost unitScore A i j) ≤ 0 := by
+  sorry
+
+theorem reoptimized_admissible {n : ℕ} {α P : Type}
+    {δ : Option α → Option α → ℚ} (hδ : ∀ a b, 0 ≤ δ a b)
+    {C : (Fin n → Fin n → ℚ) → Prop} (hC : ColumnClosed δ C)
+    (k : P → ℕ) (f : ∀ p, Fin (k p) → Fin n) (S : Fin n → List α) :
+    0 ≤ reoptimizedBound δ C k f S ∧
+      reoptimizedBound δ C k f S ≤ alignmentInfimum δ S := by
+  sorry
+
+theorem reoptimized_empty {n : ℕ} {α P : Type}
+    {δ : Option α → Option α → ℚ} (hδ : ∀ a b, 0 ≤ δ a b)
+    {C : (Fin n → Fin n → ℚ) → Prop} (hC : ColumnClosed δ C)
+    (k : P → ℕ) (f : ∀ p, Fin (k p) → Fin n) :
+    reoptimizedBound δ C k f (fun _ => []) = 0 := by
+  sorry
+
+theorem reoptimized_consistent {n : ℕ} {α P : Type}
+    {δ : Option α → Option α → ℚ} (hδ : ∀ a b, 0 ≤ δ a b)
+    {C : (Fin n → Fin n → ℚ) → Prop} (hC : ColumnClosed δ C)
+    (k : P → ℕ) (f : ∀ p, Fin (k p) → Fin n)
+    (c : Fin n → Option α) (S : Fin n → List α) :
+    reoptimizedBound δ C k f (prependRows c S) ≤
+      (pairTotal (columnVector δ c) : ℝ) + reoptimizedBound δ C k f S := by
+  sorry
+
+theorem metric_columnClosed {n : ℕ} {α : Type}
+    {δ : Option α → Option α → ℚ} (hδ : MetricScore δ) :
+    ColumnClosed (n := n) δ PairMetric := by
+  sorry
+
+theorem hypermetric_columnClosed {n : ℕ} {α : Type} [Fintype α] [DecidableEq α] :
+    ColumnClosed (n := n) (@unitScore α _) HypermetricPairs := by
+  sorry
+
+theorem aligns_iff_grid {n L : ℕ} {α : Type} (S : Fin n → List α)
+    (hL : ∀ i, (S i).length ≤ L) (A : Alignment (Fin n) α) :
+    Aligns S A ↔ ∃ ms, GridAlignment S (zeroState n L) ms ∧
+      columns S (zeroState n L) ms = A := by
+  sorry
+
+theorem metric_grid_consistent {n L : ℕ} {α P : Type}
+    {δ : Option α → Option α → ℚ} (hδ : MetricScore δ)
+    (k : P → ℕ) (f : ∀ p, Fin (k p) → Fin n) (S : Fin n → List α)
+    (hL : ∀ i, (S i).length ≤ L) (s : GridState n L) (m : Move n)
+    (hm : Legal S s m) :
+    reoptimizedBound δ PairMetric k f (suffixRows S s) ≤
+      (columnCost δ S s m : ℝ) +
+        reoptimizedBound δ PairMetric k f (suffixRows S (advance s m)) := by
+  sorry
+
+theorem hypermetric_grid_consistent {n L : ℕ} {α P : Type}
+    [Fintype α] [DecidableEq α] (k : P → ℕ) (f : ∀ p, Fin (k p) → Fin n)
+    (S : Fin n → List α) (hL : ∀ i, (S i).length ≤ L)
+    (s : GridState n L) (m : Move n) (hm : Legal S s m) :
+    reoptimizedBound unitScore HypermetricPairs k f (suffixRows S s) ≤
+      (columnCost unitScore S s m : ℝ) +
+        reoptimizedBound unitScore HypermetricPairs k f (suffixRows S (advance s m)) := by
+  sorry
+
+theorem column_witness_optimal :
+    (∀ A, Aligns witnessSequences A → 18 ≤ spCost unitScore A) ∧
+    ∃ A, Aligns witnessSequences A ∧ spCost unitScore A = 18 := by
+  sorry
+
+theorem column_hypermetric_witness_optimal :
+    (∀ A, Aligns HyperWitness.witnessSequences A → 14 ≤ spCost unitScore A) ∧
+    ∃ A, Aligns HyperWitness.witnessSequences A ∧ spCost unitScore A = 14 := by
   sorry
 
 end MetricProjectionChallenge
