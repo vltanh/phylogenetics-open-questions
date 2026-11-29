@@ -15,7 +15,9 @@ theorem finite_channel_criterion (M : A → A → NNReal) :
       0 < boundaryProbability M n a t ↔ 0 < boundaryProbability M n a' t) ↔
     ∀ a a' : A, (a, {a'}) ∉ exclusions (B := B) (fun i j => 0 < M i j)
       (heightBound (A := A)) := by
-  simp only [common_probability_iff, eventual_common_iff, common_iff_no_singleton]
+  simp only [common_probability_iff]
+  exact (eventual_common_iff (B := B) (fun i j => 0 < M i j)).trans
+    (common_iff_no_singleton (B := B) (fun i j => 0 < M i j) (heightBound (A := A)))
 
 /-- Finite certificates characterize failure directly for the boundary laws. -/
 theorem matrix_obstruction (M : A → A → NNReal) :
