@@ -222,12 +222,12 @@ def programSelect {β κ : Type} (tests : β → SideTests κ) :
       if exceptional kind then .done (some (b, kind)) else programSelect tests rest)
 
 def programTournament {β κ : Type} (request : β → β → β → κ) :
-    Nat → List β → OracleProgram κ (List β)
-  | 0, xs => .done xs
-  | fuel + 1, a :: b :: c :: rest =>
-      .ask (request a b c) (fun answer =>
-        programTournament request fuel (picked answer a b c ++ rest))
-  | _ + 1, xs => .done xs
+    Nat → List β → OracleProgram κ (List β) :=
+  Nat.rec (fun xs => .done xs) (fun _ recur xs =>
+    List.casesOn xs (.done xs) (fun a tail₁ =>
+      List.casesOn tail₁ (.done xs) (fun b tail₂ =>
+        List.casesOn tail₂ (.done xs) (fun c rest =>
+          .ask (request a b c) (fun answer => recur (picked answer a b c ++ rest))))))
 
 /-- The executable interface specifies requests rather than assigning costs
 to opaque classification operations. Geometric correctness remains a separate
@@ -262,13 +262,13 @@ def programLocal {σ β ρ κ : Type} (I : QueryInterface σ β ρ κ)
         | some (_, .other) => .done (I.pivotAnswer s))))
 
 def programRun {σ β ρ κ : Type} (I : QueryInterface σ β ρ κ) :
-    Nat → σ → OracleProgram κ (SearchResult ρ)
-  | 0, _ => .done ⟨none, 0⟩
-  | fuel + 1, s => (programLocal I s).bind (fun step =>
+    Nat → σ → OracleProgram κ (SearchResult ρ) :=
+  Nat.rec (fun _ => .done ⟨none, 0⟩) (fun _ recur s =>
+    (programLocal I s).bind (fun step =>
       Step.casesOn step
         (fun a => .done ⟨some a, 1⟩)
-        (fun t => (programRun I fuel t).bind (fun result =>
-          .done ⟨result.answer, result.rounds + 1⟩)))
+        (fun t => (recur t).bind (fun result =>
+          .done ⟨result.answer, result.rounds + 1⟩))))
 
 /-- The four taxa are ordered so that `.first` denotes the split `ab|cd`. -/
 structure QuartetRequest (τ : Type) where

@@ -170,6 +170,7 @@ theorem programRun_value {σ β ρ κ : Type} (I : QueryInterface σ β ρ κ)
   induction fuel generalizing s with
   | zero => rfl
   | succ fuel ih =>
+    simp only [programRun] at ih
     simp only [programRun, evalOracle_bind, programLocal_value]
     cases h : localStep (abstractInterface I oracle) s with
     | done a => simp [evalOracle, run, h]
@@ -185,6 +186,7 @@ theorem programRun_queries {σ β ρ κ : Type} (I : QueryInterface σ β ρ κ)
   induction fuel generalizing s with
   | zero => rfl
   | succ fuel ih =>
+    simp only [programRun] at ih
     simp only [programRun, evalOracle_bind, programLocal_value]
     cases h : localStep (abstractInterface I oracle) s with
     | done a => simp [evalOracle, runCost, h]
