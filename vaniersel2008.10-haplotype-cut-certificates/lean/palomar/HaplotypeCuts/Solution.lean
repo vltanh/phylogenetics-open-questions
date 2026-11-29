@@ -1,6 +1,6 @@
 module
 
-public import HaplotypeCuts.Matching
+public import HaplotypeCuts.Greedy
 
 @[expose] public section
 
@@ -52,5 +52,17 @@ theorem matching_resolution_approximation {P U V W J : Type*}
     4 * Fintype.card V < (3 * ell + 4) * Fintype.card W := by
   exact HaplotypeCuts.matching_resolution_approximation
     _res₁ res₂ nt hg hh₂ bound shared used unmatched
+
+theorem greedy_correct {E J : Type*} [LinearOrder E] [Fintype J]
+    (g : E → Genotype J) (S : Finset E) : GreedyCorrect g S (greedy g S) := by
+  exact HaplotypeCuts.greedy_correct g S
+
+theorem greedy_resolution_approximation {E W J : Type*}
+    [Fintype E] [LinearOrder E] [Fintype J] [Fintype W] [DecidableEq W] [Nonempty W]
+    {g : E → Genotype J} {h : W → Haplotype J} {a b : E → W} {ell : Nat}
+    (res : Resolves g h a b) (nt : Nontrivial g)
+    (hg : Function.Injective g) (hh : Function.Injective h) (bound : ColumnBound g ell) :
+    4 * (greedy g Finset.univ).haplotypes.card < (3 * ell + 4) * Fintype.card W := by
+  exact HaplotypeCuts.greedy_resolution_approximation res nt hg hh bound
 
 end HaplotypeCutsChallenge

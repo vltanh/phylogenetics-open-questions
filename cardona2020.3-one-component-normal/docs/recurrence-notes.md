@@ -1,36 +1,22 @@
-# Arbitrary-reticulation-count exploration
+# General recurrence: completed continuation
 
-This extension is unfinished and outside the paper's proved results and the Palomar Challenge.
+The previously exploratory three-parameter recurrence is now proved for all nonnegative parameters in `lean/OneComponentNormal/Scalar.lean`. The earlier labelled-profile obstacles are complete:
 
-Let `F(o,s,d)` be the intended number of canonical normal cores on fixed disjoint label sets: `o` ordinary leaves, `s` marks occurring once and `d` occurring twice. Repeated marks must be incomparable. The candidate recurrence in `checks/verify.py` is
+1. `Recurrence.lean` gives the disjoint root decomposition and exact labelled arithmetic recurrence, against an independent finite-set specification.
+2. `Relabel.lean` proves normalized relabelling bijections, simultaneous renaming of disjoint single/double label sets, cardinality compression and the all-taxon binomial factor.
+3. `SplitCount.lean` groups leaf splits by cardinality, anchoring the least ordinary label.
+4. `MarkSplit.lean` proves explicit inverse mark-location encodings and groups weighted sums into three binomial factors.
+5. `MarkProfiles.lean` identifies the left and right single/double profiles exactly.
+6. `Scalar.lean` combines these results into the full three-parameter recurrence.
+7. `ScalarDP.lean` proves correctness of a total integer-parameter evaluator, with sufficient fuel `2o+s+2d`; `scalarNetworkCount` uses fuel `2n` and equals the independently specified all-taxon count for all `n,k`.
 
-\[
-\begin{aligned}
-F(o,s,d)={}&[o=1,s=d=0]+sF(o,s-1,d)\\
-&+\sum_{a=1}^{o-1}\sum_{b=0}^s\sum_{\ell=0}^d\sum_{r=0}^{d-\ell}
-\binom{o-1}{a-1}\binom{s}{b}\binom d\ell\binom{d-\ell}r\\
-&\hspace{3em}F(a,b+q,\ell)F(o-a,s-b+q,r),\quad q=d-\ell-r.
-\end{aligned}
-\]
+The Python scalar implementation memoizes the proved recurrence using exact integers. An independent labelled evaluator and edge-insertion enumerator agree on the recorded tests. Lean verifies the reference evaluator, not Python execution, a memoization strategy or machine-cost bounds.
 
-Use zero for `o=0` or negative parameters. The intended network count is `choose(n,k) F(n-k,0,k)`.
-
-A root mark uses a single label. A root fork is ordered by the least ordinary label. Choose the ordinary and single labels on that side, then the double labels wholly on each side. The remaining `q` double labels occur once on each side and increase both children's single-label counts. Both children have an ordinary leaf; no division by two is needed.
-
-Established: independent core specification and canonicalization; exact finite-universe membership; global normality equivalence; complete extremal classification/count; agreement of this recurrence with independent insertion on 29 profiles; actual graph validation of 618 extremal cores.
-
-Still required:
-
-1. Construct the labelled disjoint root-decomposition equivalence, including three-way partitions of double labels.
-2. Prove relabelling invariance and compression to the three cardinalities.
-3. Prove fibre cardinalities and binomial factors, then equality with the independent `Core.count`.
-4. Verify an evaluation order and implementation if an efficient algorithm is claimed; distinguish arithmetic-operation count from bit complexity.
-
-Other columns in `checks/results.json` are exploratory data, not a claimed solution of the full question.
+Remaining foundational work is the direct Lean graph-to-core equivalence. The manuscript identifies the published external representation used to interpret core counts as network counts. Additional directions include verified memoization and cost analysis, asymptotics, and explicit structural formulas for further families.
 
 ## A concrete next boundary target
 
-The proposed decomposition suggests the following sharper target with two ordinary leaves and pending single marks:
+The proved recurrence suggests the following sharper target with two ordinary leaves and pending single marks:
 
 \[
 B(s,d)=F(2,s,d)=s!(d!)^2\binom{2d+s+2}{s}.
@@ -51,4 +37,4 @@ At three ordinary leaves, the root has a one-leaf side and a two-leaf side. Choo
 F(3,0,k)=3\sum_{s=0}^{k}\binom{k}{s}s!B(s,k-s).
 \]
 
-This would determine the entire next row `k=n-3` after multiplying by `choose(n,3)`. It is also unformalized. Direct arithmetic checks found agreement with the implemented recurrence on all 36 profiles `0≤s,d≤5` in the two-leaf formula and all seven profiles `0≤k≤6` in the three-leaf formula. These additional comparisons use the exploratory recurrence, so they are weaker evidence than the independent insertion and graph checks accompanying the verified theorem.
+This would determine the entire next row `k=n-3` after multiplying by `choose(n,3)`. It is also unformalized. Direct arithmetic checks found agreement with the proved recurrence on all 36 profiles `0≤s,d≤5` in the two-leaf formula and all seven profiles `0≤k≤6` in the three-leaf formula. These arithmetic comparisons do not replace proofs of the proposed closed forms; neither extra formula is claimed as a formalized result.

@@ -28,7 +28,12 @@ def matching_definitions(text):
         '\n-- END SHARED MATCHING DEFINITIONS', 1)[0]
 assert matching_definitions(matching) == matching_definitions(challenge)
 names = ['general_lbsha', 'used_resolution_approximation', 'cut_basis_density',
-         'matching_resolution_approximation']
+         'matching_resolution_approximation', 'greedy_correct', 'greedy_resolution_approximation']
+greedy = (ROOT / 'HaplotypeCuts/Greedy.lean').read_text()
+def greedy_definitions(text):
+    return text.split('-- BEGIN SHARED GREEDY DEFINITIONS\n', 1)[1].split(
+        '\n-- END SHARED GREEDY DEFINITIONS', 1)[0]
+assert greedy_definitions(greedy) == greedy_definitions(challenge)
 for name in names:
     assert signature(challenge, name) == signature(solution, name), name
 assert len(re.findall(r'^\s+sorry\s*$', challenge, flags=re.M)) == len(names)
@@ -42,4 +47,4 @@ expected = {'HaplotypeCuts.' + p.stem for p in (ROOT / 'HaplotypeCuts').glob('*.
 expected.add('HaplotypeCuts.Solution')
 assert set(re.findall(r'^import all (\S+)$', audit, re.M)) == expected
 assert 'HaplotypeCuts.Challenge' not in re.findall(r'^import all (\S+)$', audit, re.M)
-print('Shared definitions and four signatures match; no library/Solution holes; strict audit covers every module.')
+print('Shared definitions and six signatures match; no library/Solution holes; strict audit covers every module.')

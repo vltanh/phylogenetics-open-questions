@@ -3,7 +3,8 @@
 
 The enumeration never uses the root decomposition recurrence.  It starts with
 ordinary labelled trees and inserts reticulation parents on incomparable edges.
-The general recurrence is exploratory and is not a proved result of the paper.
+The scalar binomial recurrence is proved in Scalar.lean. The separate labelled DP
+implements the proved all-profile recurrence and is compared with insertion.
 The Lean extremal classification and count hold for arbitrary finite label sets.
 """
 from functools import lru_cache
@@ -11,12 +12,18 @@ from itertools import combinations, permutations
 from math import comb
 import argparse
 import json
+from labelled_dp import count_profile, count_networks
+
+@lru_cache(maxsize=None)
+def choose(n, k):
+    return comb(n, k)
+
 
 @lru_cache(maxsize=None)
 def coefficient(o, s, d):
     """Fixed labels: o ordinary, s once-marked, d twice-marked.
 
-    Candidate recurrence, checked against independent insertion at small profiles.
+    Exact recurrence proved in Lean, also checked against independent insertion.
     Python integers retain exact values. The root fork uses its least ordinary leaf.
     """
     if o <= 0 or s < 0 or d < 0:
@@ -25,13 +32,13 @@ def coefficient(o, s, d):
     if s:
         answer += s * coefficient(o, s - 1, d)
     for a in range(1, o):
-        ca = comb(o - 1, a - 1)
+        ca = choose(o - 1, a - 1)
         for b in range(s + 1):
-            cb = ca * comb(s, b)
+            cb = ca * choose(s, b)
             for left_d in range(d + 1):
                 for right_d in range(d - left_d + 1):
                     cross = d - left_d - right_d
-                    ways = cb * comb(d, left_d) * comb(d - left_d, right_d)
+                    ways = cb * choose(d, left_d) * choose(d - left_d, right_d)
                     answer += ways * coefficient(a, b + cross, left_d) * coefficient(
                         o - a, s - b + cross, right_d
                     )
@@ -199,6 +206,11 @@ def verify(max_work=8):
                     continue
                 trees = by_insertion(o, s, d)
                 assert len(trees) == coefficient(o, s, d), (o, s, d, len(trees), coefficient(o,s,d))
+                marks = tuple(sorted(tuple(range(s)) + tuple(range(s, s+d)) * 2))
+                assert count_profile(tuple(range(o)), marks) == len(trees)
+                moved_ordinary = tuple(sorted([17, 4, 92, 1][:o]))
+                moved_marks = tuple(sorted(3 * x + 7 for x in marks))
+                assert count_profile(moved_ordinary, moved_marks) == len(trees)
                 for tree in trees:
                     leaves, marks = label_counts(tree)
                     assert leaves == set(range(o))
@@ -223,8 +235,13 @@ def verify(max_work=8):
         assert coefficient(2, 0, k) == factorial(k) ** 2
     assert network_count(3, 1) == 3
     assert network_count(4, 1) + comb(4, 2) == 54
+    total_profiles = 0
+    for n in range(1, 7):
+        for k in range(n + 1):
+            assert count_networks(n, k) == network_count(n, k)
+            total_profiles += 1
     table = [{"n": n, "counts_by_k": [network_count(n,k) for k in range(n)]} for n in range(2,9)]
-    return {"verified_profiles": len(records), "extremal_graphs_checked": extremal_graphs, "method": "independent insertion on incomparable core edges", "profiles": records, "one_component_counts": table}
+    return {"verified_profiles": len(records), "extremal_graphs_checked": extremal_graphs, "labelled_dp_profiles_checked": len(records), "labelled_dp_all_taxon_profiles_checked": total_profiles, "method": "independent insertion on incomparable core edges", "profiles": records, "one_component_counts": table}
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

@@ -26,8 +26,10 @@ hypothesis from the $LB_{\rm sha}$ bound of van Iersel, Keijsper, Kelk and
 Stougie and answers their question about general instances. The bound applies
 to parsimony haplotyping and hence also to its perfect-phylogeny restriction.
 After removing unused haplotypes, every feasible resolution is within a strict
-factor $\ell+1$ of optimum. For PH resolutions carrying the standard matching
-certificate, we strengthen this to $3\ell/4+1$. The lower-bound argument is a consequence of Mader's classical
+factor $\ell+1$ of optimum. A fully specified greedy PH algorithm achieves the
+stronger factor $3\ell/4+1$; Lean verifies its termination, construction,
+feasibility and approximation guarantee for arbitrary finite inputs satisfying
+the stated hypotheses. The lower-bound argument is a consequence of Mader's classical
 extremal theorem for maximum local edge connectivity. We also give an elementary
 cut-space proof, together with a finite certificate theorem and an independent
 certificate checker. The formalization and its exact verification status are
@@ -211,7 +213,7 @@ Apply Lemma~\ref{lem:basis} to the resolution graph and its small site
 cuts. Apply Theorem~\ref{thm:certificate} to the resulting basis.
 \end{proof}
 
-\section{A matching certificate with a stronger PH guarantee}\label{sec:matching}
+\section{A verified greedy PH algorithm}\label{sec:matching}
 
 Two genotype rows are \emph{compatible} if some haplotype can participate in
 a resolution of both. A matching certificate partitions the rows into $p$
@@ -243,14 +245,63 @@ $2n\le(\ell+1)(r-1)$. Combining these inequalities,
 \]
 \end{proof}
 
-Algorithm \texttt{PHntM} of~\cite{shorelines} supplies these
-conditions: take a maximal matching in the row compatibility graph, resolve
-each matched pair with a common haplotype, and resolve each unmatched row
-separately. Maximality makes unmatched rows pairwise incompatible. The
-formal theorem verifies the performance implication of the explicit
-certificate. It does not formalize existence or execution of the matching
-algorithm. The accompanying Python program implements a greedy matching
-construction and checks its actual output certificate independently.
+Algorithm \texttt{PHntM} of~\cite{shorelines} supplies these conditions:
+take a maximal matching in the row compatibility graph, resolve each matched
+pair with a common haplotype, and resolve each unmatched row separately.
+We now give and verify an executable version of this construction, removing
+the need to supply a matching certificate as a hypothesis.
+
+Order the row indices. At each step, take the least remaining row $e$.
+Two rows $g,f$ are compatible exactly when, at each site $j$,
+\[
+ g_j=2\quad\text{or}\quad f_j=2\quad\text{or}\quad g_j=f_j.
+\]
+If a compatible remaining partner exists, take the least such row $f$.
+Choose their common haplotype to have allele 1 precisely where either row
+has the homozygous state 1, and allele 0 elsewhere. Complement this haplotype
+at the heterozygous sites of each row to obtain the other two haplotypes.
+Insert these three haplotypes into the output set, delete $e,f$, and recurse.
+If no partner exists, choose the haplotype with allele 1 precisely at the
+homozygous 1 sites of $e$, complement its heterozygous sites, insert both,
+record $e$ as unmatched, delete it, and recurse. The empty input returns
+empty sets and pair count zero. Set insertion removes duplicates.
+
+\begin{theorem}[Verified greedy PH algorithm]\label{thm:greedy}
+For every finite genotype family, the procedure terminates and returns a
+haplotype set $H$ resolving every input row, a set $U$ of unmatched row
+indices, and a pair count $p$. Writing $n$ for the number of input rows,
+\[
+ 2p+|U|=n,\qquad |H|+p\le2n,
+\]
+and distinct rows indexed by $U$ are pairwise incompatible.
+If the rows are distinct, nontrivial and satisfy the column bound $\ell$,
+then for every competing resolution with $r>0$ distinct haplotypes,
+\[
+ 4|H|<(3\ell+4)r.
+\]
+Thus this executable algorithm is a strict $(3\ell/4+1)$-approximation for
+PH on the full class of nonempty such inputs, with no supplied matching or certificate.
+\end{theorem}
+\begin{proof}
+The number of remaining rows decreases in every recursive call. Coordinate
+case analysis proves the compatibility test and the explicit phasings.
+Induct on the remaining set. A paired step deletes two rows, increases $p$
+by one and inserts at most three haplotypes. An unpaired step deletes one
+row, increases $|U|$ by one and inserts at most two haplotypes. These give
+both cardinality invariants and feasibility. In the unpaired case the deleted
+row is incompatible with every remaining row, hence with every row subsequently
+put in $U$; a paired step preserves this property. Against a competing
+resolution, pairwise incompatibility and nontriviality give $2|U|\le r$.
+The same arithmetic as in Theorem~\ref{thm:matching}, together with
+Theorem~\ref{thm:main}, gives the claimed strict inequality.
+\end{proof}
+
+For a tabulated $n$-row, $m$-column matrix, scanning the remaining partners
+and deduplicating the output takes $O(n^2m)$ elementary allele comparisons.
+Lean verifies the recursive procedure and its full correctness and guarantee;
+this operation-count estimate is not a formal complexity theorem.
+The independent Python implementation additionally emits selected resolving
+pairs and an explicit matching certificate for its checker.
 
 \section{A sharp example and a certificate checker}
 
@@ -306,9 +357,12 @@ capacities, rather than to an assumed numerical inequality.
 The Lean statements prove the integral inequality and a pairwise comparison
 of resolution sizes. The ceiling notation and the comparison with an optimum
 are mathematical consequences used in the exposition; execution-time bounds,
-existence of an optimizer, the perfect-phylogeny predicate and construction of
-a maximal matching are not formalized. Theorem~\ref{thm:matching} assumes
-explicit certificates for actual genotype resolutions.
+existence of an optimizer and the perfect-phylogeny predicate are not formalized.
+Theorem~\ref{thm:matching} assumes explicit certificates for actual genotype
+resolutions. Theorem~\ref{thm:greedy} instead proves correctness and the
+guarantee for the actual recursive Lean function, without those assumptions.
+Its declarations are \texttt{greedy\_correct} and
+\texttt{greedy\_resolution\_approximation} in \texttt{Greedy.lean}.
 
 The source modules separate the definitions, cut-space existence argument,
 incidence count and haplotype application. The Palomar Challenge imports
@@ -322,6 +376,7 @@ The finite checker is reproduced with
 \begin{verbatim}
 python3 checks/verify.py
 \end{verbatim}
+\par\medskip
 \begin{samepage}
 The Lean proof and its axiom audit are reproduced from \texttt{lean/} with
 \begin{verbatim}
@@ -329,6 +384,7 @@ lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
 python3 scripts/check_package.py
+lake env lean scripts/RunGreedy.lean
 \end{verbatim}
 \end{samepage}
 The paper was written with AI assistance and has not received external
@@ -337,6 +393,7 @@ theorem alignment.
 
 \clearpage
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{shorelines}
 L. van Iersel, J. Keijsper, S. Kelk and L. Stougie,
 \emph{Shorelines of islands of tractability: algorithms for parsimony and

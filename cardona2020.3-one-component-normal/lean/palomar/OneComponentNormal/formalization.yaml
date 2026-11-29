@@ -2,16 +2,8 @@
 version: "v0.4"
 
 project:
-  name: "A two-permutation description of extremal one-component normal networks"
-  description: >-
-    Cardona and Zhang asked for exact counts of one-component normal phylogenetic networks
-    with n leaves and k reticulations. This project treats the whole extremal family k=n-2,
-    with arbitrary n. It proves that every canonical marked core with two ordinary leaves
-    consists of two independent permutations of its reticulation labels on two chains.
-    Its exact count on a taxon set X is choose(|X|,2) ((|X|-2)!)^2. The independent counting
-    specification enumerates all bounded core terms and filters by label multiplicities,
-    normality, and canonical order; it is not defined through permutation codes or the answer.
-    The general question for other k is not claimed solved.
+  name: "A verified recurrence for one-component normal networks"
+  description: "Cardona and Zhang asked for exact counts of one-component normal phylogenetic networks with n leaves and k reticulations. This project proves an exact three-parameter binomial recurrence for all n,k and correctness of a total arithmetic Lean evaluator against an independent finite-set specification of canonical normal marked cores. It also proves the extremal two-permutation characterization and choose(n,2)((n-2)!)^2 count. The proof includes the labelled root decomposition, arbitrary relabelling, cardinality compression, disjoint mark-location encodings and weighted binomial sums. Interpretation as network isomorphism classes uses an explicitly cited external graph-to-core representation."
   authors: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
   responsible_maintainers: ["The-Anh Vu-Le"]
@@ -21,7 +13,7 @@ classification:
   msc2020: ["05A15", "05C05", "92D15"]
 
 sources:
-  - title: "A two-permutation description of extremal one-component normal networks"
+  - title: "A verified recurrence for one-component normal networks"
     authors: ["The-Anh Vu-Le"]
     type: original-proof
     location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/cardona2020.3-one-component-normal"
@@ -33,7 +25,7 @@ sources:
     type: article
     location: "Journal of Computer and System Sciences 114 (2020), 84-104"
     relationship: background
-    note: "The concluding discussion asks for one-component normal counts for n taxa and k reticulations; catalogue cardona2020.3. This formalization establishes the extremal k=n-2 family."
+    note: "Section 5.4 asks how to count one-component normal networks for all n taxa and k reticulations; catalogue cardona2020.3. The continuation supplies an exact all-parameter recurrence and verified arithmetic evaluator over canonical marked cores, with the published graph-to-core bridge stated explicitly."
     author_endorsement: not-contacted
   - title: "Counting and enumerating galled networks"
     authors: ["Andreas D. M. Gunawan", "Jeyaram Rathin", "Louxin Zhang"]
@@ -61,15 +53,7 @@ sources:
 related_formalizations: []
 
 status:
-  scope: >-
-    All numbered mathematical statements of docs/paper.tex over the marked-core model:
-    global normality equivalence; existence and uniqueness of canonical representatives;
-    the independent finite universe specification; the one-leaf chain lemma and the
-    two-ordinary-leaf lower bound; complete two-chain/permutation classification; the
-    fixed-label factorial-squared count; and the sum over ordinary-leaf pairs. The external
-    graph-to-core representation is stated explicitly in the paper. Suggested enumeration
-    and uniform sampling are consequences of the bijection, with no formal machine-cost
-    or probability model. The exploratory general recurrence is outside this scope.
+  scope: "All numbered mathematical statements of docs/paper.tex over the marked-core model: global normality; canonical representatives; independent finite specifications; extremal classification and count; arbitrary-multiplicity labelled recurrence; relabelling invariance and cardinality compression; complete scalar binomial recurrence; and correctness and sufficient recursion fuel for labelled and scalar arithmetic evaluators, including the all-taxon count. The graph-to-core representation is explicitly external. Suggested uniform sampling has no formal probability model. Python memoization, machine-cost analysis and bit complexity are not claimed formalized."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -79,7 +63,7 @@ automation:
     - method: agent
       models: ["GPT-6 Astra Pro"]
       framework: "OpenAI Codex"
-      tool_setup: "One research agent in a parallel task produced the mathematical argument, Lean development, independent checks, draft paper and Palomar package; the parent agent coordinated source and scope review."
+      tool_setup: "Four parallel research agents developed and cross-reviewed the decomposition, relabelling, weighted split counts, profile identities, scalar recurrence, evaluator, independent checks and manuscript; the parent coordinated sources, scope and integration."
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
@@ -89,17 +73,12 @@ automation:
   notes: "AI-generated research draft. No independent human review; no source-author endorsement. Intentional Challenge proof placeholders are excluded from the proof library and Solution."
 
 fidelity:
-  divergences: >-
-    The formal theorems count explicit canonical marked cores. Their interpretation as
-    phylogenetic network isomorphism classes uses the external published folding/unfolding
-    representation described in Section 2. No general directed-graph formalization is claimed.
-    The graph-to-core representation is not introduced as a Lean axiom. The arbitrary-k
-    recurrence in checks/verify.py is exploratory and is not a theorem of this manuscript.
+  divergences: "The formal theorems count explicit canonical marked cores. Their interpretation as phylogenetic network isomorphism classes uses the external published folding/unfolding representation described in Section 2. No general directed-graph formalization is claimed, and the bridge is not a Lean axiom. The scalar recurrence and total reference evaluator are fully verified; the separate Python implementation memoizes that same recurrence but its execution and machine-cost bounds are outside the Lean development."
 
 review:
   status: self-assessed
   reviewers: ["none"]
-  notes: "Definitions and theorem statements in the Challenge are generated from the proof library. GitHub Actions run 46271194919 at commit 08c1c2284580c013ee44fc52f9f5ebd2002dde6f completed the full library/Solution build, strict audit of all 315 declarations, synchronization check and independent combinatorial checks. All audited declarations use only the three standard permitted logical axioms. Job 141372266921 accepted all nine targets in a clean sandboxed Palomar Comparator run: statement comparison, axiom checks, Lean kernel and NanoDa kernel all succeeded. The package has not been submitted to Palomar. Source-author and human reviews have not been requested."
+  notes: "The Challenge definitions and theorem statements are generated from the independent specification and proof library. The earlier extremal package passed clean sandboxed Comparator verification in GitHub Actions run 46271194919 at source commit 08c1c2284580c013ee44fc52f9f5ebd2002dde6f (nine targets, 315 audited declarations). The all-parameter continuation adds nine targets; local compilation, synchronization and a strict audit of 534 declarations passed before workspace recovery. The recovered sources are rechecked in CI. Current source-specific verification is recorded in ci-verification.json. The package has not been submitted to Palomar; no source-author or independent human review has been obtained."
 
 alignment:
   namespace: "OneComponentNormalChallenge"
@@ -117,7 +96,7 @@ alignment:
       lean: "OneComponentNormalChallenge.unique_canonical_representative"
       module: "OneComponentNormal.Solution"
       status: proved
-    - source: "Section 4, independent specification"
+    - source: "Section 5, independent specification"
       lean: "OneComponentNormalChallenge.mem_objects_iff"
       module: "OneComponentNormal.Solution"
       status: proved
@@ -142,5 +121,51 @@ alignment:
       lean: "OneComponentNormalChallenge.extremal_count_formula"
       module: "OneComponentNormal.Solution"
       status: proved
+
+    - source: "Theorem 4.1"
+      lean: "OneComponentNormalChallenge.profileCount_recurrence"
+      module: "OneComponentNormal.Solution"
+      status: proved
+      note: "Arbitrary endpoint multiplicities; exact independent profile count."
+    - source: "Theorem 4.2, cardinality compression"
+      lean: "OneComponentNormalChallenge.count_eq_scalarCount"
+      module: "OneComponentNormal.Solution"
+      status: proved
+      note: "Disjoint single and double mark sets; arbitrary ordinary and mark labels."
+    - source: "Theorem 4.2, all taxa"
+      lean: "OneComponentNormalChallenge.networkCount_eq_choose_mul"
+      module: "OneComponentNormal.Solution"
+      status: proved
+      note: "All finite taxon sets and all k, including out-of-range cases."
+    - source: "Theorem 4.3"
+      lean: "OneComponentNormalChallenge.scalarCount_recurrence"
+      module: "OneComponentNormal.Solution"
+      status: proved
+      note: "Complete three-integer binomial recurrence; scalarCount is independently specified."
+    - source: "Theorem 4.4, labelled profiles"
+      lean: "OneComponentNormalChallenge.countDP_eq_profileCount"
+      module: "OneComponentNormal.Solution"
+      status: proved
+      note: "The labelled arithmetic evaluator agrees with the independent finite set at sufficient fuel."
+    - source: "Theorem 4.4, completed profiles"
+      lean: "OneComponentNormalChallenge.exactCount_eq_count"
+      module: "OneComponentNormal.Solution"
+      status: proved
+      note: "All ordinary and completed reticulation sets."
+    - source: "Theorem 4.4, labelled all-taxon evaluator"
+      lean: "OneComponentNormalChallenge.networkCountDP_correct"
+      module: "OneComponentNormal.Solution"
+      status: proved
+      note: "All finite taxon sets and all reticulation counts."
+    - source: "Theorem 4.4, scalar evaluator"
+      lean: "OneComponentNormalChallenge.scalarDP_eq_scalarCount"
+      module: "OneComponentNormal.Solution"
+      status: proved
+      note: "Explicit sufficient fuel 2o+s+2d."
+    - source: "Theorem 4.4, scalar all-taxon evaluator"
+      lean: "OneComponentNormalChallenge.scalarNetworkCount_correct"
+      module: "OneComponentNormal.Solution"
+      status: proved
+      note: "Total integer-parameter evaluator equals the independently specified all-taxon count for every n,k."
 
 acknowledgements: "Lean 4 and Mathlib."

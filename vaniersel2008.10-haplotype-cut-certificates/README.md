@@ -13,7 +13,7 @@ The result covers all numbers of rows and columns and places no bound on the het
 
 The source gives a general `ℓ(ℓ+3)/(ℓ+1)` size comparison for arbitrary used feasible PH or MPPH resolutions; the new bound improves that comparison to `ℓ+1`.
 
-**Stronger PH guarantee.** For a solution carrying the standard matching certificate, the verified theorem proves `4q < (3ℓ+4)r` against every competing resolution of size `r`. This gives the strict factor `3ℓ/4+1`, improving the source's `3ℓ/4 + 7/4 − 3/(2(ℓ+1))` guarantee when `ℓ > 1`. The certificate specifies a partition into matched pairs and unmatched rows, a shared selected endpoint for each matched pair, use of every output haplotype, and pairwise incompatibility of unmatched rows. The source's greedy maximal-matching construction supplies these conditions; construction and runtime of that algorithm are outside the Lean theorem.
+**Stronger PH guarantee.** For a solution carrying the standard matching certificate, the verified theorem proves `4q < (3ℓ+4)r` against every competing resolution of size `r`. This gives the strict factor `3ℓ/4+1`, improving the source's `3ℓ/4 + 7/4 − 3/(2(ℓ+1))` guarantee when `ℓ > 1`. The certificate specifies a partition into matched pairs and unmatched rows, a shared selected endpoint for each matched pair, use of every output haplotype, and pairwise incompatibility of unmatched rows. The new executable Lean function `greedy` constructs the output itself. `greedy_correct` proves that it resolves every row and establishes the matching invariants; `greedy_resolution_approximation` proves the strict ratio for that actual output without assuming a certificate. It works on arbitrary finite row and column sets (rows carry an order). Runtime bounds remain outside the Lean proof.
 
 ## Why the bound holds
 
@@ -29,7 +29,7 @@ The stronger PH comparison uses actual genotype resolutions. If there are `p` ma
 
 - [Paper PDF](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
 - [Lean definitions](lean/HaplotypeCuts/Defs.lean), [small-cut basis proof](lean/HaplotypeCuts/BasisExistence.lean), [counting proof](lean/HaplotypeCuts/Counting.lean), and [haplotype application](lean/HaplotypeCuts/Main.lean).
-- [Matching-certificate theorem](lean/HaplotypeCuts/Matching.lean) and [a constructed matching example](checks/matching_example.json).
+- [Matching-certificate theorem](lean/HaplotypeCuts/Matching.lean), [verified executable greedy algorithm](lean/HaplotypeCuts/Greedy.lean), [Lean execution examples](lean/scripts/RunGreedy.lean), and [a constructed matching example](checks/matching_example.json).
 - [Palomar Challenge](lean/palomar/HaplotypeCuts/Challenge.lean), [Solution](lean/palomar/HaplotypeCuts/Solution.lean), [comparator configuration](lean/palomar/HaplotypeCuts/comparator.json), and [metadata](lean/palomar/HaplotypeCuts/formalization.yaml).
 - [Independent checker](checks/verify.py) and [sharp example](checks/example.json).
 
@@ -41,14 +41,20 @@ The stronger PH comparison uses actual genotype resolutions. If there are `p` ma
 | Lemma 4: a basis modulo complements | `HaplotypeCuts.cutCertificate_exists` |
 | Theorem 5: individual-capacity certificate | `HaplotypeCuts.cut_basis_density` |
 | Theorem 6: strict `3ℓ/4+1` matching comparison | `HaplotypeCuts.matching_resolution_approximation` |
+| Theorem 7: executable constructor correctness | `HaplotypeCuts.greedy_correct` |
+| Theorem 7: unconditional algorithm guarantee | `HaplotypeCuts.greedy_resolution_approximation` |
 | Concrete six-genotype example is optimal | `HaplotypeCuts.example_valid`, `HaplotypeCuts.example_optimal` |
 | Nonclique square instance is PH-optimal | `HaplotypeCuts.square_valid`, `HaplotypeCuts.square_incompatible`, `HaplotypeCuts.square_optimal` |
 
-The main formal statement contains actual ternary genotype vectors, binary haplotype vectors and resolution equations. Mader's theorem and Gomory–Hu existence are not introduced as axioms: the elementary cut-space argument provides the required basis. The Challenge contains four intentional theorem holes, as required for the reference Palomar layout; the library and Solution contain none. The strict axiom audit checks all **123 library and Solution declarations**, including private and generated declarations, against Lean's standard axioms only.
+The main formal statement contains actual ternary genotype vectors, binary haplotype vectors and resolution equations. Mader's theorem and Gomory–Hu existence are not introduced as axioms: the elementary cut-space argument provides the required basis. The Challenge contains six intentional theorem holes, as required for the reference Palomar layout; the library and Solution contain none. The strict axiom audit checks all **180 library and Solution declarations**, including private and generated declarations, against Lean's standard axioms only.
 
-Lean proves the integral lower bound and both pairwise size comparisons. The paper's ceiling formula and optimum comparison are mathematical consequences; execution-time bounds, existence of an optimizer, the perfect-phylogeny predicate and maximal-matching construction are outside the formalization. The nonclique square example concerns PH.
+Lean proves the integral lower bound and both pairwise size comparisons. The paper's ceiling formula and optimum comparison are mathematical consequences; execution-time bounds, existence of an optimizer and the perfect-phylogeny predicate are outside the formalization. The recursive greedy construction, its termination, feasibility, cardinality invariants and approximation guarantee are now formalized. The nonclique square example concerns PH.
 
-## Successful CI verification
+## Verification
+
+The algorithm extension compiles with the pinned Lean toolchain. The strict local audit covers **180 declarations** and the independent Challenge repeats the executable algorithm definitions exactly. Its six target statements match the Solution. The previously accepted CI report below is retained as historical evidence for the earlier four-target version; it does not cover the new algorithm targets until refreshed.
+
+### Previously accepted CI
 
 [CI run 46271194919, haplotype job](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46271194919/job/141372267150) passed on 2026-11-29 for source commit [`08c1c2284580c013ee44fc52f9f5ebd2002dde6f`](https://github.com/vltanh/phylogenetics-open-questions/commit/08c1c2284580c013ee44fc52f9f5ebd2002dde6f).
 
@@ -72,6 +78,7 @@ lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
 python3 scripts/check_package.py
+lake env lean scripts/RunGreedy.lean
 ```
 
 The independent checks cover **4,638** distinct resolution graphs on at most four of the eight three-bit haplotypes and **4,638** independently checked greedy matching outputs. They also verify a sharp six-genotype/five-haplotype example, an optimal four-genotype PH instance whose compatibility graph is not a clique, and rejection of two malformed cut certificates and two malformed matching certificates. They do not enter the general Lean proof.
@@ -87,9 +94,13 @@ assert verify_matching_certificate(genotypes, certificate)
 print(certificate["haplotypes"])
 ```
 
-It returns the four optimal haplotypes for this PH example. The constructor takes `O(n²m)` allele comparisons for `n` rows and `m` columns; the Lean result verifies the size guarantee from the certificate, not the Python implementation.
+It returns the four optimal haplotypes for this PH example. The constructor takes `O(n²m)` allele comparisons for `n` rows and `m` columns; the Lean result verifies its own explicit greedy implementation, while the independent Python implementation emits additional certificate data. The Python code itself is not formalized.
 
 The paper can be built with `pdflatex` twice from `docs/` on a standard TeX installation. The toolchain and Mathlib revision are pinned. The submitted source contains no local cache paths.
+
+## Remaining directions
+
+The improved guarantee applies to distinct nontrivial rows. Formal correctness of the greedy constructor also holds for mixed or repeated rows, but its improved approximation theorem does not cover that broader input class. A sharper mixed-row analysis, approximation hardness or a PTAS classification, and a formal operation-count theorem remain open in this package. The algorithm constructs PH solutions; it does not impose the perfect-phylogeny condition.
 
 ## Scope and credits
 

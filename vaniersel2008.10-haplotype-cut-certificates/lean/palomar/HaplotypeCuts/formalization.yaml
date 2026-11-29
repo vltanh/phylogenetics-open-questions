@@ -13,6 +13,8 @@ project:
     and a strict ell+1 size comparison for used feasible resolutions. Actual
     genotype resolutions carrying an explicit matching certificate satisfy the
     stronger comparison 4*q < (3*ell+4)*r, giving the factor 3*ell/4+1.
+    An executable greedy algorithm is now proved to construct a resolving set
+    and satisfy this comparison without any supplied matching certificate.
   authors: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
   responsible_maintainers: ["The-Anh Vu-Le"]
@@ -35,7 +37,7 @@ sources:
     location: "IEEE/ACM Transactions on Computational Biology and Bioinformatics 5(2) (2008), 301-312"
     relationship: background
     author_endorsement: not-contacted
-    note: "Lemma 8 gives LB_sha under a compatibility-clique assumption and the following paragraph asks about general instances. Algorithm PHntM uses a maximal matching; our fourth formal theorem verifies a stronger size guarantee from its explicit certificate conditions. The algorithm's construction is cited background, not part of the Lean proof."
+    note: "Lemma 8 gives LB_sha under a compatibility-clique assumption and the following paragraph asks about general instances. Algorithm PHntM uses a maximal matching; our fourth target verifies the stronger certificate guarantee. The fifth and sixth targets verify an executable canonical greedy version, including construction, correctness and the stronger approximation ratio."
   - title: "Ein Extremalproblem des Zusammenhangs von Graphen"
     authors: ["Wolfgang Mader"]
     id: "doi:10.1007/BF01187240"
@@ -62,8 +64,12 @@ status:
     theorem and used-resolution approximation comparison. The matching theorem
     uses actual genotype resolutions, an explicit row partition, shared
     endpoints, use of all output haplotypes and pairwise incompatible unmatched
-    rows. The numerical sharp example and an optimal nonclique PH instance are
-    verified in Examples.lean. The Challenge template's four intentional holes
+    rows. The executable greedy implementation is also proved correct for every
+    finite row subset, with pairwise incompatible unmatched rows, exact partition
+    cardinality and the output-size invariant. Its actual output satisfies the
+    stronger approximation guarantee without matching assumptions.
+    The numerical sharp example and an optimal nonclique PH instance are
+    verified in Examples.lean. The Challenge template's six intentional holes
     are excluded from the solution count.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -82,6 +88,8 @@ automation:
         span and basis-existence argument, removing any reliance on an unproved
         graph-theorem interface. Another agent independently reviewed the source
         comparison and formalized the matching-certificate approximation theorem.
+        A continuation agent implemented canonical phasings and the recursive
+        greedy algorithm and proved its full correctness and size guarantee.
       cost:
         wall_time: "not tracked separately"
         spend_usd: "not tracked"
@@ -97,17 +105,21 @@ fidelity:
     combinatorial objects. The Lean theorem states the integral inequality
     2*n <= (ell+1)*(q-1); the paper also writes the equivalent ceiling lower
     bound. The perfect-phylogeny consequence is by inclusion of feasible sets,
-    and no phylogeny feasibility algorithm is claimed. The matching guarantee is
-    conditional on the explicit certificate conditions of Theorem 6. The known
-    maximal-matching construction, Python implementation, execution-time bounds
-    and existence of an optimizer are not formalized. A separate executable
-    checker validates the actual output certificates on finite instances.
+    and no phylogeny feasibility algorithm is claimed. Theorem 6 uses explicit
+    certificate conditions; Theorem 7 verifies the actual executable greedy
+    implementation without those assumptions. The Python implementation,
+    execution-time bounds and existence of an optimizer are not formalized.
+    A separate executable checker validates output certificates on finite instances.
 
 review:
   status: self-assessed
   reviewers: ["none"]
   notes: >-
     Independent agent review; no external mathematical or novelty review.
+    The continuation algorithm compiles locally, the full audit checks 180
+    declarations using standard axioms only, and six target signatures and the
+    exact executable definitions align. The historical CI record that follows
+    covers the prior four-target source, not the algorithm extension.
     On 2026-11-29, CI run 46271194919 job 141372267150 passed for source commit
     08c1c2284580c013ee44fc52f9f5ebd2002dde6f: the normal pinned lake build,
     the axiom audit of all 123 library/Solution declarations, statement alignment,
@@ -140,6 +152,17 @@ alignment:
       lean: "HaplotypeCutsChallenge.matching_resolution_approximation"
       module: "HaplotypeCuts.Solution"
       status: proved
-      note: "Actual resolutions with row indices P+(P+U), shared first endpoint in each matched pair, all output used, and pairwise incompatible unmatched rows. Certifies performance without formalizing maximal-matching construction."
+      note: "Actual resolutions with row indices P+(P+U), shared first endpoint in each matched pair, all output used, and pairwise incompatible unmatched rows. This conditional theorem is complemented by the fully constructive Theorem 7."
+
+    - source: "Theorem 7: executable greedy constructor correctness"
+      lean: "HaplotypeCutsChallenge.greedy_correct"
+      module: "HaplotypeCuts.Solution"
+      status: proved
+      note: "Every finite genotype family and every row subset; verifies resolution, unmatched-set independence and both cardinality invariants. The exact executable definitions are copied into the independent Challenge."
+    - source: "Theorem 7: unconditional greedy approximation guarantee"
+      lean: "HaplotypeCutsChallenge.greedy_resolution_approximation"
+      module: "HaplotypeCuts.Solution"
+      status: proved
+      note: "The actual greedy output satisfies 4*|H| < (3*ell+4)*r against every distinct-haplotype competing resolution. No matching or output certificate is assumed."
 
 acknowledgements: "Lean 4, Mathlib, and the cited prior graph and haplotyping results."

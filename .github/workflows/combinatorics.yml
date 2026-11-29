@@ -6,6 +6,8 @@ on:
       - 'vaniersel2008.10-haplotype-cut-certificates/**'
       - 'fischer2023-balance.11-rogers-symmetry-spectrum/standard-library-proof/**'
       - 'cardona2020.3-one-component-normal/**'
+      - 'gramm2003-consensus.33-entry-repair-equivalence/**'
+      - '.github/scripts/render_combinatorics_papers.py'
       - '.github/workflows/combinatorics.yml'
   workflow_dispatch:
 
@@ -34,6 +36,9 @@ jobs:
           - project: cardona2020.3-one-component-normal
             package_check: python3 scripts/sync_challenge.py --check
             comparator_config: palomar/OneComponentNormal/comparator.json
+          - project: gramm2003-consensus.33-entry-repair-equivalence
+            package_check: python3 scripts/sync_challenge.py --check
+            comparator_config: palomar/EntryRepair/comparator.json
     env:
       LEAN_NUM_THREADS: '1'
     steps:
@@ -57,6 +62,14 @@ jobs:
       - name: Independent combinatorial checks
         working-directory: ${{ matrix.project }}
         run: python3 checks/verify.py
+      - name: Execute the verified greedy constructor
+        if: matrix.project == 'vaniersel2008.10-haplotype-cut-certificates'
+        working-directory: ${{ matrix.project }}/lean
+        run: lake env lean --run scripts/RunGreedy.lean
+      - name: Execute the verified scalar recurrence
+        if: matrix.project == 'cardona2020.3-one-component-normal'
+        working-directory: ${{ matrix.project }}/lean
+        run: lake env lean --run scripts/RunScalar.lean
       - name: Install comparator sandbox
         run: |
           if ! command -v bwrap >/dev/null; then
@@ -71,3 +84,18 @@ jobs:
           cd "${comparator_dir}"
           export PATH="$(dirname "$(elan which lean)"):${PATH}"
           lake comparator --config="${{ matrix.comparator_config }}" --json
+
+  papers:
+    name: Render and inspect research papers
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install document tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended poppler-utils
+      - name: Rebuild PDFs and emit review artifacts
+        run: python3 .github/scripts/render_combinatorics_papers.py

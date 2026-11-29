@@ -18,6 +18,13 @@ import all OneComponentNormal.Extremal
 import all OneComponentNormal.Main
 import all OneComponentNormal.Normalization
 import all OneComponentNormal.Solution
+import all OneComponentNormal.Recurrence
+import all OneComponentNormal.Relabel
+import all OneComponentNormal.SplitCount
+import all OneComponentNormal.MarkSplit
+import all OneComponentNormal.MarkProfiles
+import all OneComponentNormal.Scalar
+import all OneComponentNormal.ScalarDP
 
 /-!
 # Axiom and dependency audit
@@ -65,12 +72,21 @@ meta def paperResults : List (String × Name) :=
   [("Lemma 2.1", ``OneComponentNormal.Core.normal_iff_no_comparable_equal_marks),
    ("Lemma 2.2, uniqueness", ``OneComponentNormal.Core.canonical_iso_iff_eq),
    ("Lemma 2.2, existence", ``OneComponentNormal.Core.unique_canonical_representative),
-   ("Section 4, enumeration", ``OneComponentNormal.Core.mem_objects_iff),
+   ("Section 5, enumeration", ``OneComponentNormal.Core.mem_objects_iff),
    ("Lemma 3.1, chain", ``OneComponentNormal.Core.exists_chain_of_one_leaf),
    ("Lemma 3.1, bound", ``OneComponentNormal.Core.two_leaves_le_of_reticulation),
    ("Theorem 3.2", ``OneComponentNormal.Core.matches_two_leaves_unique),
    ("Corollary 3.3, fixed labels", ``OneComponentNormal.Core.count_two_leaves),
-   ("Corollary 3.3, all taxa", ``OneComponentNormal.Core.extremal_count_formula)]
+   ("Corollary 3.3, all taxa", ``OneComponentNormal.Core.extremal_count_formula),
+   ("Theorem 4.1", ``OneComponentNormal.Core.profileCount_recurrence),
+   ("Theorem 4.2, profiles", ``OneComponentNormal.Core.count_eq_scalarCount),
+   ("Theorem 4.2, all taxa", ``OneComponentNormal.Core.networkCount_eq_choose_mul),
+   ("Theorem 4.3", ``OneComponentNormal.Core.scalarCount_recurrence),
+   ("Theorem 4.4, labelled", ``OneComponentNormal.Core.countDP_eq_profileCount),
+   ("Theorem 4.4, fixed roles", ``OneComponentNormal.Core.exactCount_eq_count),
+   ("Theorem 4.4, all labelled taxa", ``OneComponentNormal.Core.networkCountDP_correct),
+   ("Theorem 4.4, scalar", ``OneComponentNormal.Core.scalarDP_eq_scalarCount),
+   ("Theorem 4.4, all taxa", ``OneComponentNormal.Core.scalarNetworkCount_correct)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/PaperName/comparator.json`), as the Solution restates them. -/
@@ -83,7 +99,16 @@ meta def solutionResults : List Name :=
    ``OneComponentNormalChallenge.two_leaves_le_of_reticulation,
    ``OneComponentNormalChallenge.matches_two_leaves_unique,
    ``OneComponentNormalChallenge.count_two_leaves,
-   ``OneComponentNormalChallenge.extremal_count_formula]
+   ``OneComponentNormalChallenge.extremal_count_formula,
+   ``OneComponentNormalChallenge.profileCount_recurrence,
+   ``OneComponentNormalChallenge.countDP_eq_profileCount,
+   ``OneComponentNormalChallenge.exactCount_eq_count,
+   ``OneComponentNormalChallenge.networkCountDP_correct,
+   ``OneComponentNormalChallenge.count_eq_scalarCount,
+   ``OneComponentNormalChallenge.networkCount_eq_choose_mul,
+   ``OneComponentNormalChallenge.scalarCount_recurrence,
+   ``OneComponentNormalChallenge.scalarDP_eq_scalarCount,
+   ``OneComponentNormalChallenge.scalarNetworkCount_correct]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

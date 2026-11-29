@@ -14,17 +14,13 @@
 \newcommand{\fork}{\operatorname{fork}}
 \newcommand{\chain}{\operatorname{chain}}
 \newcommand{\Perm}{\operatorname{Perm}}
-\title{A two-permutation description of extremal\protect\\ one-component normal networks}
+\title{A verified recurrence for\protect\\ one-component normal networks}
 \author{The-Anh Vu-Le\thanks{Research draft prepared with OpenAI Codex. The formalization and manuscript have not received independent human review.}}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Cardona and Zhang asked how to count one-component normal phylogenetic networks with arbitrary numbers of leaves and reticulations. We give a complete structural description of the extremal case with $n$ labelled leaves and $n-2$ reticulations. After the two ordinary leaves are chosen, such a network is described by two independent permutations of its reticulation labels. Its count is consequently
-\[
-   \binom n2\bigl((n-2)!\bigr)^2.
-\]
-The description also provides a direct enumeration and uniform sampling procedure. The result holds for every $n\ge2$. We formalize the classification and exact count in Lean 4, using explicit marked rooted cores as the combinatorial representation. The standard conversion between one-component networks and multi-labelled trees is stated as an external representation result; it is not a Lean theorem about arbitrary directed graphs. The general counting problem for arbitrary $k$ remains outside the verified results of this paper.
+Cardona and Zhang asked how to count one-component normal phylogenetic networks with $n$ labelled leaves and $k$ reticulations. We give an exact recurrence for every $n$ and $k$. Its auxiliary state records the numbers of ordinary leaves, single-occurrence marks and double-occurrence marks in a normal marked core. A disjoint root decomposition, relabelling invariance and three-way partitions of double marks reduce the count to three integer parameters and binomial coefficients. Lean 4 verifies the recurrence against an independent finite-set specification, as well as a total arithmetic evaluator with an explicit sufficient recursion-depth bound. A memoized Python implementation supplies practical exact counts. We also characterize the entire extremal family $k=n-2$ by two independent permutations and recover the count $\binom n2((n-2)!)^2$. The formal model is an explicit marked rooted core; its interpretation as network isomorphism classes uses a cited external folding/unfolding representation, not a Lean theorem about arbitrary directed graphs.
 \end{abstract}
 
 \section{The question and its scope}
@@ -32,7 +28,7 @@ A binary phylogenetic network has a stem root of outdegree one, labelled leaves 
 
 These conditions make counting depend on both the positions of reticulation parents and the labels of their leaf children. One-component networks are useful building blocks in component decompositions. Cardona and Zhang derived counting methods for tree-child networks and several related classes, but explicitly left the one-component normal count open \cite{CZ}. Their question asks for all $n$ and $k$, not just bounded-size enumeration.
 
-The present result treats the entire extremal family $k=n-2$, with no bound on $n$. It determines every topology in that family, rather than only its number. The two remaining leaves play a distinguished structural role: every other leaf is the child of a reticulation, and its two parents occur on separate chains leading to those ordinary leaves.
+The present recurrence covers every pair $(n,k)$. It retains pending single-occurrence labels when a core is split at its root; this extra state makes normality local. Section~4 proves the resulting three-parameter recurrence and exact arithmetic evaluator. Section~3 additionally determines every topology in the extremal family $k=n-2$: after the ordinary-leaf pair is chosen, all reticulation labels appear on two separate chains as independent permutations.
 
 \paragraph{Relation to earlier counting results.}
 Gunawan, Rathin and Zhang used multi-labelled trees to count one-component and galled networks \cite{GRZ}. Zhang gave constructive generation methods for normal networks and enumerated small cases \cite{Z19}. Fuchs, Huang and Yu obtained asymptotic counts for a fixed number of reticulations \cite{FHY}; Fuchs and Steel subsequently treated normal networks by tree decoration and allowed the reticulation count to grow in a restricted range \cite{FS}. These are different regimes from $k=n-2$. A recent preprint of Zhang gives closed formulas for unrestricted one-component networks through doubly labelled trees \cite{Z26}. It does not impose the normality condition used here. These results establish the representation and counting context; none is used as an assumed formula for the extremal normal count below.
@@ -138,16 +134,90 @@ count&1&3&24&360&8,640&302,400\\
 \end{tabular}
 \end{center}
 
+\section{An exact recurrence for arbitrary reticulation counts}
+Let $U,S,D$ be fixed finite label sets, with $S\cap D=\varnothing$. Ordinary labels have their own role, so no condition between $U$ and the mark sets is needed. Let $C(U,M)$ count canonical normal cores with ordinary multiset $U$ and mark multiset $M$. This is an independent finite-set cardinality, defined by the same exhaustive height-bounded specification as in Section~2. A completed core has $M=D+D$; a partially decomposed core has $M=S+D+D$. Natural-number subtraction is truncated at zero outside the bounded sums.
+
+Write $\mathcal A(U)$ for the proper nonempty subsets $A\subset U$ containing $\min U$, and use $\mathcal A(\varnothing)=\varnothing$. A submultiset $B\le M$ is counted once, regardless of how equal occurrences could have been distinguished.
+
+\begin{theorem}[Labelled root recurrence]\label{thm:labelled}
+For every $U$ and every finite multiset $M$,
+\begin{align*}
+ C(U,M)={}&[|U|=1,\ M=0]
+       +\sum_{x:\,M(x)=1}C(U,M-[x])\\
+ &+\sum_{A\in\mathcal A(U)}\sum_{B\le M}
+          C(A,B)\,C(U\setminus A,M-B).
+\end{align*}
+\end{theorem}
+\begin{proof}
+A leaf contributes exactly the indicator term. A marked root labelled $x$ is normal exactly when $x$ has multiplicity one in the whole core and its child is normal. Deleting that mark gives the second term.
+
+A fork has two nonempty ordinary-leaf sets. Its canonical order places the least ordinary label on the first side, so that side determines a unique $A\in\mathcal A(U)$. Its first child's mark multiset determines a unique submultiset $B$. Both children remain normal; occurrences of a mark in different children are incomparable. Conversely, any two child cores with these profiles give a normal canonical fork. Their constructor, leaf sets and mark multisets recover all choices. The three root cases and all the indexed fork cases are therefore disjoint. Counting products and disjoint unions gives the formula.
+\end{proof}
+
+\begin{theorem}[Compression to cardinalities]\label{thm:compression}
+There is a well-defined function $F(o,s,d)$ such that
+\[
+ C(U,S+D+D)=F(|U|,|S|,|D|)\qquad(S\cap D=\varnothing).
+\]
+For a taxon set $X$ of size $n$, the number $N(X,k)$ of completed normal cores with exactly $k$ reticulation taxa is
+\[
+ N(X,k)=\binom nk F(n-k,0,k).
+\]
+\end{theorem}
+\begin{proof}
+Permute ordinary labels and mark labels independently, then restore canonical child order. Relabelling preserves multiplicities and normality. Applying the inverse permutations and normalizing recovers the original canonical core by Lemma~\ref{lem:canonical}. This is a bijection on the independent finite object sets. Any two disjoint pairs of mark sets of the same two cardinalities can be sent to one another by a single permutation. Thus the count depends only on the three cardinalities; the formal definition of $F$ uses fixed representative label sets and remains independent of the recurrence.
+
+Choose the $k$ reticulation taxa $D\subseteq X$. The ordinary set is $X\setminus D$. These object sets are disjoint: a core determines its ordinary labels, hence its complementary reticulation set. Each has the same count $F(n-k,0,k)$, giving the binomial factor. The formula also covers $k>n$, when both sides vanish.
+\end{proof}
+
+\begin{theorem}[Three-parameter recurrence]\label{thm:scalar}
+The boundary is $F(0,s,d)=0$. For all nonnegative $o,s,d$, put $q=d-\ell-r$ within the sum below. Then
+\begin{align*}
+ F(o,s,d)={}&[o=1,\ s=d=0]+sF(o,s-1,d)\\
+ &+\sum_{a=1}^{o-1}\sum_{b=0}^{s}\sum_{\ell=0}^{d}\sum_{r=0}^{d-\ell}
+   \binom{o-1}{a-1}\binom{s}{b}\binom d\ell\binom{d-\ell}{r}\\[-0.4ex]
+ &\hspace{6em}\cdot F(a,b+q,\ell)\,F(o-a,s-b+q,r).
+\end{align*}
+The single-mark term is zero when $s=0$; there is no call at a negative parameter.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:labelled} and then Theorem~\ref{thm:compression}. A marked root can use any of the $s$ single labels. A fork's left ordinary set has size $a$ and contains the fixed least ordinary label, giving $\binom{o-1}{a-1}$ choices.
+
+Choose the $b$ single labels assigned to the left child. Partition the $d$ double labels into $\ell$ labels occurring twice on the left, $r$ occurring twice on the right, and $q$ occurring once on each side. The number of choices is $\binom{s}{b}\binom d\ell\binom{d-\ell}{r}$. The two child profiles have sizes $(a,b+q,\ell)$ and $(o-a,s-b+q,r)$.
+
+For completeness of this partition argument, a left submultiset uniquely recovers its selected single labels by multiplicity one, its left-double labels by multiplicity two, and its right-double labels by multiplicity zero. Conversely, these three sets reconstruct the submultiset. Lean proves these inverse identities and reindexes the weighted sum by this bijection. Grouping subset sums by cardinality gives the displayed binomial coefficients. No division by two is needed because the least ordinary label fixes the fork order.
+\end{proof}
+
+\begin{theorem}[Verified arithmetic evaluation]\label{thm:evaluator}
+Evaluate the labelled recurrence or the scalar recurrence recursively, using zero at fuel zero and the previous fuel at each recursive call. The labelled evaluator equals $C(U,M)$ whenever the fuel is at least $2|U|+|M|$. The scalar evaluator equals $F(o,s,d)$ whenever the fuel is at least $2o+s+2d$. Consequently,
+\[
+ \binom nk\,\mathsf{scalarDP}(2n,n-k,0,k)=N([n],k)
+\]
+for every $n,k\in\N$. The independently specified all-taxon count is thus computed by a total Lean function using only integer arithmetic and finite sums.
+\end{theorem}
+\begin{proof}
+Induct on fuel. A root-single deletion reduces the profile weight by one. At a fork, both ordinary sets are nonempty, and each child has at most the parent's mark multiplicity; hence each child has strictly smaller weight. The induction hypothesis applies to every summand. At weight zero there are no ordinary leaves, so the count is zero. The recurrence supplies the induction step. For completed profiles with $k\le n$, the required weight is $2(n-k)+2k=2n$. If $k>n$, the binomial coefficient is zero. The labelled evaluator is proved by the same induction against the independent specification, including an all-taxon sum over complementary label sets.
+\end{proof}
+
+\paragraph{Implementation.}
+The executable Lean reference evaluator verifies numerical correctness and termination. The accompanying Python routine memoizes the three-parameter recurrence and uses exact integers; a separate labelled-profile implementation provides a second arithmetic route. The mathematical correctness theorem does not assert that the Python memoization mechanism or a machine-cost model has been formalized. For example, both arithmetic routes give $N([8],4)=208{,}787{,}040$ and $N([8],6)=14{,}515{,}200$; the latter agrees with Corollary~\ref{cor:count}.
+
+A separate implementation analysis gives a polynomial arithmetic bound. For $n\ge1$ and $0\le k\le n$, starting from $(n-k,0,k)$, reachable states satisfy $o\le n-k$ and $s+d\le k$. There are therefore $O(n(k+1)^2)$ states, with at most $O(n(k+1)^3)$ summands per state. With memoization and a precomputed binomial table this gives $O(n^2(k+1)^5)$ arithmetic operations. This bound counts exact-integer operations, not bit operations, and is not a Lean machine-cost theorem. As a recorded local example, the memoized Python implementation computes
+\[
+ N([20],5)=18{,}003{,}031{,}425{,}872{,}361{,}270{,}867{,}104{,}640{,}000
+\]
+using 295 scalar states and 111 cached binomial coefficients; the observed run took approximately 0.018 seconds. This single observation is not a general runtime guarantee.
+
 \section{Formal verification and independent checks}
 The Lean project uses an inductive datatype for cores. Its finite specification enumerates all core terms up to a sufficient height and then filters by the prescribed multisets, normality and canonical order. The identity
 \[
  |V(t)|+1=2|L(t)|+|M(t)|
 \]
-and the bound that height is at most vertex count show that this enumeration includes every matching core. The theorem \texttt{mem\_objects\_iff} proves exact agreement between enumeration and the structural predicate. The global count is the cardinality of the union over ordinary-leaf pairs. Different ordinary-label sets give disjoint core sets, and \texttt{extremal\_count\_eq\_sum} proves the reduction to their sum.
+and the bound that height is at most vertex count show that this enumeration includes every matching core. The theorem \texttt{mem\_objects\_iff} proves exact agreement between enumeration and the structural predicate. Both the extremal and general all-taxon counts are cardinalities of independently defined unions of matching core sets. Different ordinary-label sets give disjoint core sets. The labelled recurrence, its compression and the executable scalar evaluator are proved equal to these independent specifications.
 
 \begin{center}
 \small
-\begin{tabular}{p{0.31\linewidth}p{0.61\linewidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.61\linewidth}}
 \toprule
 Paper statement & Lean declaration\\
 \midrule
@@ -156,18 +226,22 @@ Lemma~\ref{lem:canonical} & \texttt{unique\_canonical\_representative}, \texttt{
 Lemma~\ref{lem:one} & \texttt{exists\_chain\_of\_one\_leaf}, \texttt{two\_leaves\_le\_of\_reticulation}\\
 Theorem~\ref{thm:classification} & \texttt{matches\_two\_leaves\_unique}\\
 Corollary~\ref{cor:count} & \texttt{count\_two\_leaves}, \texttt{extremal\_count\_formula}\\
+Theorem~\ref{thm:labelled} & \texttt{profileCount\_recurrence}\\
+Theorem~\ref{thm:compression} & \texttt{count\_eq\_scalarCount}, \texttt{networkCount\_eq\_choose\_mul}\\
+Theorem~\ref{thm:scalar} & \texttt{scalarCount\_recurrence}\\
+Theorem~\ref{thm:evaluator} & \texttt{countDP\_eq\_profileCount}, \texttt{networkCountDP\_correct}, \texttt{scalarDP\_eq\_scalarCount}, \texttt{scalarNetworkCount\_correct}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
 The statement-only Palomar Challenge duplicates the definitions, imports no project theorem and leaves the named results as challenges. The Solution proves the identical statements from the library. The admitted statements in the Challenge are not used by the proofs. An axiom audit checks the library and Solution for dependencies beyond Lean's standard logical axioms.
 
-The independent Python check starts with ordinary labelled binary trees and inserts each reticulation's parents on incomparable edges. It does not use the two-chain characterization to generate its objects. It checks the resulting label multiplicities, absence of comparable equal marks, and counts. These finite checks are additional evidence about the implementation; they do not replace the unrestricted Lean proof.
+The independent Python check starts with ordinary labelled binary trees and inserts each reticulation's parents on incomparable edges. It does not use the two-chain characterization to generate its objects. It checks the resulting label multiplicities, absence of comparable equal marks, and counts. The labelled and scalar arithmetic recurrences agree with insertion on 29 profiles, including relabelled inputs, and with each other on 27 all-taxon profiles through six taxa. Separately, 618 extremal cores through four reticulations are folded into directed graphs and checked for degrees, acyclicity, tree-child conditions and absence of shortcuts. These finite checks are additional evidence about the implementation; they do not replace the unrestricted Lean proof.
 
-\section{What remains open}
-The result establishes the extremal row of Cardona and Zhang's question. It does not count arbitrary one-component normal networks with $0\le k<n-2$. The companion computation contains a candidate dynamic recurrence on the numbers of ordinary, single-occurrence and double-occurrence labels. Its full cardinality reduction and a verified implementation remain separate work; that recurrence is not among the proved results of this manuscript.
+\section{Scope and further work}
+The recurrence and verified evaluator cover arbitrary reticulation counts in one-component normal cores; they are no longer restricted to the extremal row. The interpretation as labelled phylogenetic networks uses the explicitly cited graph-to-core representation from Section~2. Formalizing that representation directly for directed graphs would remove the remaining external bridge.
 
-The most direct extension is to prove the root decomposition with pending single marks, establish invariance under relabelling, and compress the labelled profile recurrence to three integer parameters. The core representation and independent enumeration supplied here make the remaining statement precise. They do not assume its conclusion.
+The Lean reference program is recursive and does not implement memoization. Verifying the memoized implementation, its operation count and bit complexity is separate work. Other useful directions include asymptotic analysis of the new recurrence and structural descriptions beyond the two-chain extremal family. No author endorsement or independent human assessment of novelty has been obtained.
 
 \begin{thebibliography}{9}
 \bibitem{CZ} G. Cardona and L. Zhang. Counting and enumerating tree-child networks and their subclasses. \emph{Journal of Computer and System Sciences} 114 (2020), 84--104. \href{https://doi.org/10.1016/j.jcss.2020.06.001}{doi:10.1016/j.jcss.2020.06.001}.

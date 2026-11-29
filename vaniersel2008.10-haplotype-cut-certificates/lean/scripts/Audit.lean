@@ -10,6 +10,7 @@ import all HaplotypeCuts.Counting
 import all HaplotypeCuts.Haplotypes
 import all HaplotypeCuts.Main
 import all HaplotypeCuts.Matching
+import all HaplotypeCuts.Greedy
 import all HaplotypeCuts.Examples
 import all HaplotypeCuts.Solution
 
@@ -30,6 +31,8 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 4", ``HaplotypeCuts.cutCertificate_exists),
    ("Theorem 5", ``HaplotypeCuts.cut_basis_density),
    ("Theorem 6", ``HaplotypeCuts.matching_resolution_approximation),
+   ("Theorem 7: constructor correctness", ``HaplotypeCuts.greedy_correct),
+   ("Theorem 7: algorithm guarantee", ``HaplotypeCuts.greedy_resolution_approximation),
    ("Sharp example validity", ``HaplotypeCuts.example_valid),
    ("Sharp example optimum", ``HaplotypeCuts.example_optimal),
    ("Square example validity", ``HaplotypeCuts.square_valid),
@@ -40,7 +43,9 @@ meta def solutionResults : List Name :=
   [``HaplotypeCutsChallenge.general_lbsha,
    ``HaplotypeCutsChallenge.used_resolution_approximation,
    ``HaplotypeCutsChallenge.cut_basis_density,
-   ``HaplotypeCutsChallenge.matching_resolution_approximation]
+   ``HaplotypeCutsChallenge.matching_resolution_approximation,
+   ``HaplotypeCutsChallenge.greedy_correct,
+   ``HaplotypeCutsChallenge.greedy_resolution_approximation]
 
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
