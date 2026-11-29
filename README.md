@@ -14,6 +14,8 @@ Each draft's README links its manuscript, Lean sources and reproduction commands
 
 The [draft list](drafts.tsv) gives each draft's directory and title, the question it was written for, the questions it settles and those it advances, and its review. A draft is Verified when it answers its question in the scope recorded in the last column, and Partial when a case, range, bound or model is established and part of the question remains open. The list also names the Lean modules and representative declarations of each draft.
 
+Entries marked **Draft (manual audit)** have undergone mathematical and source review, with the scope and checks recorded in the last column. Their Lean sources have not been compiled, and neither kernel acceptance nor Comparator execution is claimed. The [combinatorics research record](COMBINATORICS_NEW_RESULTS.md) documents the three packages added on 29 November 2026 and the directions left open.
+
 ## License
 
 [Apache License 2.0](LICENSE).
