@@ -1,9 +1,11 @@
 # A linear root test for the six-taxon species tree with three cherries
 
-**Draft status:** the mathematical calculation has been independently reproduced.
-All six Lean modules compile, and the 31-declaration axiom audit passes.
-Palomar comparator verification is pending in CI; the local executor blocks
-bubblewrap network-namespace setup. This package has not been submitted to Palomar.
+**Verified research draft:** all six Lean modules compile, the 31-declaration
+axiom audit passes, and the clean, sandboxed Palomar comparator accepts all
+eleven submitted theorems with both the Lean and `nanoda` kernels. The
+independent symbolic calculation also passes. See
+[checks/VERIFICATION.md](checks/VERIFICATION.md) for the verified source commit
+and successful CI job. The package has not been submitted to Palomar.
 
 This directory addresses catalogue question `allman2018-splits.3`: the remaining
 six-taxon root exception in Allman, Degnan and Rhodes,
@@ -84,9 +86,10 @@ python scripts/check_axioms.py
 bash scripts/compare_clean.sh
 ```
 
-The comparator requires its normal runtime dependencies, including bubblewrap
-and the configured independent kernel. No comparator success is claimed before
-that command succeeds.
+The comparator requires Linux, bubblewrap, and the pinned toolchain
+with `nanoda_bin` available. The clean comparison passed in
+[GitHub Actions](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270526954/job/141370186299)
+with its normal sandbox enabled.
 
 The source and solution contain no `sorry`, custom axioms or `native_decide`.
 The independent Challenge intentionally has statement placeholders; it imports

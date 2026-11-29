@@ -91,7 +91,7 @@ noncomputable def treeExpectation (N : Network n) (A : ParentLaw N)
   | 0 => f (fun _ _ => 0)
   | k + 1 =>
     if hk : k + 1 ≤ n then
-      let v : Vertex n := ⟨k + 1, by omega⟩
+      let v : Vertex n := ⟨k + 1, Nat.lt_succ_of_le hk⟩
       ∑ p ∈ N.parents v, A.probability v p *
         treeExpectation N A w k (fun M => f (attach w v p M))
     else treeExpectation N A w k f

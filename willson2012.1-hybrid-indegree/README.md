@@ -79,7 +79,7 @@ The independent Challenge imports only Mathlib and reproduces the exact shared d
 | Complete star fibers | `StarParameters.observe_eq_iff`, `fiber_reweight`, `observe_reweight` |
 | Exact positive domain of each fiber | `StarParameters.positive_reweight_iff` |
 
-**Verification status:** the full Lean library, independent Solution, and standalone Challenge compile with the pinned toolchain. The full-library audit checks 239 declarations and permits only `propext`, `Classical.choice`, and `Quot.sound`; its output is recorded in [checks/lean-axioms.txt](checks/lean-axioms.txt). Shared-definition parity passes. Exact-rational implementation checks pass (29 tested indegrees, one interacting network, and an unknown-inheritance collision). The PDF builds and has been visually reviewed. Palomar's independent comparator remains pending; no submission has been made.
+**Verification status:** the full Lean library, independent Solution, and standalone Challenge compile with the pinned toolchain. The full-library audit checks 238 declarations and permits only `propext`, `Classical.choice`, and `Quot.sound`; its output is recorded in [checks/lean-axioms.txt](checks/lean-axioms.txt). Shared-definition parity passes. Exact-rational implementation checks pass (29 tested indegrees, one interacting network, and an unknown-inheritance collision). The PDF builds and has been visually reviewed. Palomar's independent comparator remains pending; no submission has been made.
 
 ## Sources and remaining work
 
