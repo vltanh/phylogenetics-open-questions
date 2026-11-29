@@ -47,8 +47,8 @@ rather than assumed. All state sets, depths, and branching degrees are quantifie
 The result addresses the exact finite-support question in
 [Remark 2.10](https://arxiv.org/abs/math/0406447), not the general reconstruction
 threshold. Janson and Mossel already explain how this support hypothesis extends
-their erasure-noise argument. Whether it is necessary for
-non-erasure-robust-solvability remains open, as does optimality of our height bound.
+their erasure-noise argument. This work does not decide whether it is necessary
+for non-erasure-robust-solvability or whether our height bound is optimal.
 
 Subset constructions and finite fixed-point algorithms are classical in tree
 automata. The proposed contribution is the pointed exclusion representation,

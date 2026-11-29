@@ -15,7 +15,13 @@ theorem probability_pos_iff (M : A → A → NNReal) (n : ℕ)
     0 < boundaryProbability M n a t ↔ Supports (fun i j => 0 < M i j) n a t := by
   induction n generalizing a with
   | zero =>
-    by_cases h : a = t <;> simp [boundaryProbability, Supports, h]
+    classical
+    change (0 < (if a = t then (1 : NNReal) else 0)) ↔ a = t
+    by_cases h : a = t
+    · rw [if_pos h]
+      exact ⟨fun _ => h, fun _ => zero_lt_one⟩
+    · rw [if_neg h]
+      exact ⟨fun hp => False.elim ((lt_irrefl _) hp), fun hh => False.elim (h hh)⟩
   | succ n ih =>
     have hm : ∀ x y : NNReal, 0 < x * y ↔ 0 < x ∧ 0 < y := by
       intro x y
