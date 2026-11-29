@@ -1,22 +1,16 @@
-import EssentialMedian.Ultrametric
-import EssentialMedian.Essential
+module
+
+public import EssentialMedian.Ultrametric
+public import EssentialMedian.Essential
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 /-! An exact four-taxon counterexample, with an ambient uniqueness certificate. -/
 namespace EssentialMedian
-
-def fourCenter (p : TaxonPair (Fin 4)) : ℝ :=
-  2 * (max p.val.1.val p.val.2.val : ℕ)
-
-def fourLabel (p : TaxonPair (Fin 4)) : Fin 3 :=
-  ⟨max p.val.1.val p.val.2.val - 1, by
-    have ha := p.val.1.isLt
-    have hb := p.val.2.isLt
-    omega⟩
-
-def fourHeight (i : Fin 3) : ℝ := 2 * ((i.val : ℝ) + 1)
-
-instance : Nonempty (TaxonPair (Fin 4)) := ⟨⟨(0,1), by decide⟩⟩
 
 lemma four_max_pos (p : TaxonPair (Fin 4)) :
     0 < max p.val.1.val p.val.2.val := by
@@ -62,10 +56,8 @@ theorem four_height_injective : Function.Injective fourHeight := by
   exact_mod_cast hh
 
 theorem four_level (p : TaxonPair (Fin 4)) : fourCenter p = fourHeight (fourLabel p) := by
-  have hp := four_max_pos p
-  have he : max p.val.1.val p.val.2.val - 1 + 1 = max p.val.1.val p.val.2.val := by omega
-  unfold fourCenter fourHeight fourLabel
-  exact_mod_cast congrArg (fun t : ℕ => 2 * t) he.symm
+  rcases p with ⟨⟨a,b⟩,hab⟩
+  fin_cases a <;> fin_cases b <;> norm_num [fourCenter, fourHeight, fourLabel] at *
 
 theorem four_gap (i j : Fin 3) (h : fourHeight i < fourHeight j) :
     (1 : ℝ) < fourHeight j - fourHeight i := by
@@ -84,8 +76,6 @@ theorem four_small (p : TaxonPair (Fin 4)) : (1 : ℝ) < fourCenter p := by
   have hh : (1 : ℝ) ≤ (max p.val.1.val p.val.2.val : ℕ) := by exact_mod_cast hp
   unfold fourCenter
   linarith
-
-def fourSample : Fin 3 → TaxonPair (Fin 4) → ℝ := blockSample fourCenter fourLabel 1
 
 /-- The three observations are positive ultrametrics, have the center's distance preorder,
 and form an essential sample with a unique ambient median. -/

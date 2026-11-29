@@ -1,4 +1,10 @@
-import EssentialMedian.Gap
+module
+
+public import EssentialMedian.Gap
+
+import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 /-! The constructed observations form an essential sample. -/
 namespace EssentialMedian

@@ -1,4 +1,10 @@
-import EssentialMedian.Metric
+module
+
+public import EssentialMedian.Metric
+
+import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 namespace EssentialMedian
 variable {E I : Type*} [Fintype E] [Nonempty E] [Fintype I] [DecidableEq I]
@@ -105,18 +111,16 @@ theorem partition_median_iff (u x : E → ℝ) (label : E → I)
     have hg := partition_gap u x label hs hcard ε
     exact (dist_zero_iff x u).mp (by linarith [dist_nonneg x u])
   · rintro ⟨c, hc⟩
+    have hzero : tropicalDist x u = 0 := (dist_zero_iff x u).mpr ⟨c,hc⟩
+    have hzero' : tropicalDist u x = 0 := by rw [dist_symm, hzero]
     have heq : ∀ i, tropicalDist x (blockSample u label ε i) =
         tropicalDist u (blockSample u label ε i) := by
       intro i
-      unfold tropicalDist
-      have h : (fun e => x e - blockSample u label ε i e) =
-          (fun e => (u e - blockSample u label ε i e) + c) := by
-        funext e
-        rw [hc e]
-        ring
-      rw [h]
-      rw [Finset.sup'_add_const, Finset.inf'_add_const]
-      ring
+      have h₁ := dist_triangle x u (blockSample u label ε i)
+      have h₂ := dist_triangle u x (blockSample u label ε i)
+      rw [hzero] at h₁
+      rw [hzero'] at h₂
+      linarith
     have heqcost : cost (blockSample u label ε) x = cost (blockSample u label ε) u := by
       unfold cost
       simp_rw [heq]

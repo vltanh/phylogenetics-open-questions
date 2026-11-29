@@ -1,8 +1,11 @@
 module
 
 public import LSTExtremum.Extremum
+public import Mathlib.Tactic.FinCases
 
 @[expose] public section
+
+open scoped BigOperators
 
 namespace LSTExtremum
 

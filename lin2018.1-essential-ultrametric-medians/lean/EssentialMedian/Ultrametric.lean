@@ -1,4 +1,10 @@
-import EssentialMedian.Gap
+module
+
+public import EssentialMedian.Gap
+
+import Mathlib.Tactic.Linarith
+
+@[expose] public section
 
 /-! Distance-level perturbations stay in the original ultrametric cone. -/
 namespace EssentialMedian

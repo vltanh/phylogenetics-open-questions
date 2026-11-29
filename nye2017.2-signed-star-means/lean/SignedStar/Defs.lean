@@ -50,4 +50,72 @@ def IsMinimizer {ι : Type*} [Fintype ι]
     (w : ι → ℝ) (v : ι → Star α) (x : Star α) : Prop :=
   ∀ y, objective w v x ≤ objective w v y
 
+@[simp] theorem starDist_self (x : Star α) : starDist x x = 0 := by
+  simp [starDist]
+
+theorem starDist_comm (x y : Star α) : starDist x y = starDist y x := by
+  by_cases h : x.ray = y.ray
+  · simp [starDist, h, abs_sub_comm]
+  · simp [starDist, h, Ne.symm h, add_comm]
+
+theorem starDist_triangle (x y z : Star α) :
+    starDist x z ≤ starDist x y + starDist y z := by
+  have hx := x.nonneg
+  have hy := y.nonneg
+  have hz := z.nonneg
+  by_cases hxy : x.ray = y.ray
+  · by_cases hyz : y.ray = z.ray
+    · simp only [starDist, if_pos hxy, if_pos hyz, if_pos (hxy.trans hyz)]
+      exact abs_sub_le _ _ _
+    · have hxz : x.ray ≠ z.ray := by simpa only [hxy] using hyz
+      simp only [starDist, if_pos hxy, if_neg hyz, if_neg hxz]
+      have h := le_abs_self (x.radius - y.radius)
+      linarith
+  · by_cases hyz : y.ray = z.ray
+    · have hxz : x.ray ≠ z.ray := by simpa only [hyz] using hxy
+      simp only [starDist, if_neg hxy, if_pos hyz, if_neg hxz]
+      have h := neg_le_abs (y.radius - z.radius)
+      linarith
+    · by_cases hxz : x.ray = z.ray
+      · simp only [starDist, if_neg hxy, if_neg hyz, if_pos hxz]
+        exact (abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩)
+      · simp only [starDist, if_neg hxy, if_neg hyz, if_neg hxz]
+        linarith
+
+noncomputable instance : PseudoMetricSpace (Star α) where
+  dist := starDist
+  dist_self := starDist_self
+  dist_comm := starDist_comm
+  dist_triangle := starDist_triangle
+
+@[simp] theorem dist_eq_starDist (x y : Star α) : dist x y = starDist x y := rfl
+
+theorem starDist_eq_zero_iff (x y : Star α) : starDist x y = 0 ↔ samePoint x y := by
+  have hx := x.nonneg
+  have hy := y.nonneg
+  by_cases h : x.ray = y.ray
+  · simp [starDist, h, samePoint, sub_eq_zero]
+  · simp only [starDist, h, if_false, samePoint, false_or]
+    constructor
+    · intro hz
+      constructor <;> linarith
+    · rintro ⟨he, hz⟩
+      rw [hz] at he
+      rw [hz, ← he]
+      ring
+
+
+variable {ι : Type*} [Fintype ι]
+
+noncomputable def candidate (w : ι → ℝ) (v : ι → Star α) (a : α)
+    (hW : 0 < mass w) : Star α :=
+  ⟨a, positiveMoment w v a / mass w,
+    div_nonneg (le_max_left _ _) hW.le⟩
+
+def tripodData (i : Fin 3) : Star (Fin 3) := ⟨i, 1, by norm_num⟩
+
+def tripodWeights (t : ℝ) (i : Fin 3) : ℝ :=
+  if i = 0 then -1 else if i = 1 then 1 + t else 1 - t
+
+
 end SignedStar

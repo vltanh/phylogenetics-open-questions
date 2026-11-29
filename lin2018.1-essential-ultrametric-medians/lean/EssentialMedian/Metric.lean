@@ -1,12 +1,19 @@
-import EssentialMedian.Defs
+module
+
+public import EssentialMedian.Defs
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.ByContra
+
+@[expose] public section
+
 namespace EssentialMedian
 variable {E I : Type*} [Fintype E] [Nonempty E] [Fintype I] [DecidableEq I]
 
 lemma pair_le_dist (x y : E → ℝ) (e f : E) :
     (x e - y e) - (x f - y f) ≤ tropicalDist x y := by
   unfold tropicalDist
-  exact sub_le_sub (Finset.le_sup' _ (Finset.mem_univ e))
-    (Finset.inf'_le _ (Finset.mem_univ f))
+  exact sub_le_sub (Finset.le_sup' (fun e => x e - y e) (Finset.mem_univ e))
+    (Finset.inf'_le (fun e => x e - y e) (Finset.mem_univ f))
 
 lemma dist_nonneg (x y : E → ℝ) : 0 ≤ tropicalDist x y := by
   obtain ⟨e⟩ := ‹Nonempty E›
@@ -24,6 +31,42 @@ lemma dist_self (x : E → ℝ) : tropicalDist x x = 0 := by
   apply le_antisymm
   · simpa using dist_le x x 0 0 (by simp) (by simp)
   · exact dist_nonneg x x
+
+lemma dist_reverse_le (x y : E → ℝ) : tropicalDist y x ≤ tropicalDist x y := by
+  let lo := Finset.univ.inf' Finset.univ_nonempty (fun e => x e - y e)
+  let hi := Finset.univ.sup' Finset.univ_nonempty (fun e => x e - y e)
+  have h := dist_le y x (-hi) (-lo)
+    (by intro e; have hh := Finset.le_sup' (fun e => x e - y e) (Finset.mem_univ e)
+        change x e - y e ≤ hi at hh; linarith)
+    (by intro e; have hh := Finset.inf'_le (fun e => x e - y e) (Finset.mem_univ e)
+        change lo ≤ x e - y e at hh; linarith)
+  change tropicalDist y x ≤ hi - lo
+  linarith
+
+lemma dist_symm (x y : E → ℝ) : tropicalDist x y = tropicalDist y x :=
+  le_antisymm (dist_reverse_le y x) (dist_reverse_le x y)
+
+lemma dist_triangle (x y z : E → ℝ) :
+    tropicalDist x z ≤ tropicalDist x y + tropicalDist y z := by
+  let lo₁ := Finset.univ.inf' Finset.univ_nonempty (fun e => x e - y e)
+  let hi₁ := Finset.univ.sup' Finset.univ_nonempty (fun e => x e - y e)
+  let lo₂ := Finset.univ.inf' Finset.univ_nonempty (fun e => y e - z e)
+  let hi₂ := Finset.univ.sup' Finset.univ_nonempty (fun e => y e - z e)
+  have h := dist_le x z (lo₁ + lo₂) (hi₁ + hi₂)
+    (by intro e
+        have h₁ := Finset.inf'_le (fun e => x e - y e) (Finset.mem_univ e)
+        have h₂ := Finset.inf'_le (fun e => y e - z e) (Finset.mem_univ e)
+        change lo₁ ≤ x e - y e at h₁
+        change lo₂ ≤ y e - z e at h₂
+        linarith)
+    (by intro e
+        have h₁ := Finset.le_sup' (fun e => x e - y e) (Finset.mem_univ e)
+        have h₂ := Finset.le_sup' (fun e => y e - z e) (Finset.mem_univ e)
+        change x e - y e ≤ hi₁ at h₁
+        change y e - z e ≤ hi₂ at h₂
+        linarith)
+  change tropicalDist x z ≤ (hi₁ - lo₁) + (hi₂ - lo₂)
+  linarith
 
 lemma dist_zero_iff (x y : E → ℝ) : tropicalDist x y = 0 ↔ ProjectivelyEqual x y := by
   constructor
@@ -46,7 +89,7 @@ lemma block_pair_lower (u x : E → ℝ) (label : E → I) (ε : ℝ)
     {i j : I} {e f : E} (he : label e = i) (hf : label f = j) (hij : i ≠ j) :
     ε + (x e - u e) - (x f - u f) ≤ tropicalDist x (blockSample u label ε i) := by
   have h := pair_le_dist x (blockSample u label ε i) e f
-  simp only [blockSample, he, hf, if_pos rfl, if_neg (Ne.symm hij)] at h
+  simp [blockSample, he, hf, Ne.symm hij] at h
   linarith
 
 lemma exists_third (hcard : 3 ≤ Fintype.card I) (i j : I) :

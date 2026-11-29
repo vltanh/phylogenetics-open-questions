@@ -6,11 +6,6 @@ public import SignedStar.Main
 
 namespace SignedStar
 
-def tripodData (i : Fin 3) : Star (Fin 3) := ⟨i, 1, by norm_num⟩
-
-def tripodWeights (t : ℝ) (i : Fin 3) : ℝ :=
-  if i = 0 then -1 else if i = 1 then 1 + t else 1 - t
-
 @[simp] theorem tripod_mass (t : ℝ) : mass (tripodWeights t) = 1 := by
   norm_num [mass, tripodWeights, Fin.sum_univ_succ]
   ring

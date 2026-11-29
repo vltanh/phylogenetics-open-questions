@@ -2,10 +2,13 @@ module
 
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Linarith
 
 @[expose] public section
+
+open scoped BigOperators
 
 /-! A rooted blob tree is obtained by choosing one distinguished leaf of an
 unrooted cubic cactus and deleting that leaf.  A `fork` is a tree vertex; a

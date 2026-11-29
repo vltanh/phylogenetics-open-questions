@@ -1,13 +1,14 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Finset.Max
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.BigOperators
+
+@[expose] public section
 
 /-! Definitions for the partition construction of essential tropical medians. -/
+-- BEGIN SHARED DEFINITIONS
 namespace EssentialMedian
 
 variable {E I : Type*} [Fintype E] [Nonempty E] [Fintype I] [DecidableEq I]
@@ -50,4 +51,21 @@ def IsUltrametric {α : Type*} (u : TaxonPair α → ℝ) : Prop :=
 def SameDistanceOrder (x y : E → ℝ) : Prop :=
   ∀ e f, x e ≤ x f ↔ y e ≤ y f
 
+
+/-- An exact four-taxon center, in the coordinate order 01,02,03,12,13,23. -/
+def fourCenter (p : TaxonPair (Fin 4)) : ℝ :=
+  2 * (max p.val.1.val p.val.2.val : ℕ)
+
+def fourLabel (p : TaxonPair (Fin 4)) : Fin 3 :=
+  if p.val.1 = 3 ∨ p.val.2 = 3 then 2
+  else if p.val.1 = 2 ∨ p.val.2 = 2 then 1 else 0
+
+def fourHeight (i : Fin 3) : ℝ := 2 * ((i.val : ℝ) + 1)
+
+instance fourPairsNonempty : Nonempty (TaxonPair (Fin 4)) := ⟨⟨(0,1), by decide⟩⟩
+
+def fourSample : Fin 3 → TaxonPair (Fin 4) → ℝ := blockSample fourCenter fourLabel 1
+
 end EssentialMedian
+-- END SHARED DEFINITIONS
+

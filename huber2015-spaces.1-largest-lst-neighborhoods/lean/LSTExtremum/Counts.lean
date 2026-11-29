@@ -4,6 +4,8 @@ public import LSTExtremum.Defs
 
 @[expose] public section
 
+open scoped BigOperators
+
 namespace LSTExtremum
 
 open Cactus
@@ -33,8 +35,9 @@ theorem leaf_balance (C : Cactus) :
     simp only [leaves, triangles, squares, trees, cycles, excess]
     omega
   | gall k c ih =>
-    have h := Finset.sum_congr (s := Finset.univ) (t := Finset.univ) rfl
-      (fun i _ => ih i)
+    have h : (∑ i, (leaves (c i) + 2 * triangles (c i) + squares (c i))) =
+        ∑ i, (trees (c i) + 3 * cycles (c i) + excess (c i) + 1) :=
+      Finset.sum_congr rfl (fun i _ => ih i)
     simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
       Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one] at h
     simp only [leaves, triangles, squares, trees, cycles, excess]
@@ -53,7 +56,9 @@ theorem cycle_bound_rooted (C : Cactus) :
   | gall k c ih =>
     have h := Finset.sum_le_sum (s := Finset.univ) (fun i _ => ih i)
     simp only [Finset.sum_add_distrib, ← Finset.mul_sum] at h
-    simp only [cycles, trees, links, rootGall, Finset.sum_add_distrib]
+    change (∑ i, cycles (c i)) + 1 ≤
+      2 * (∑ i, trees (c i)) + (∑ i, (links (c i) + rootGall (c i))) + 1
+    simp only [Finset.sum_add_distrib]
     omega
 
 theorem cycle_bound (C : Cactus) : cycles C ≤ 2 * trees C + links C + 1 := by
