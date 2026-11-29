@@ -57,7 +57,7 @@ def species_law(t,r):
     out=defaultdict(Q)
     for (left,p),(right,q) in product(below(t[0],r).items(),below(t[1],r).items()):
         for gene,w in m.root_law(statecanon(left+right)).items(): out[gene]+=p*q*w
-    assert set(out)==set(T) and sum(out.values())==1 and min(out.values())>=0
+    assert set(out)==set(T) and sum(out.values())==1 and min(out.values())>0
     return dict(out)
 
 def score(law,s): return sum(p*Q(m.dc(g,s),D[g])/M[s] for g,p in law.items())
@@ -73,5 +73,16 @@ if __name__=='__main__':
         result['experiments'].append(row)
         if r == Q(99,100):
             assert scores[truth]-scores[best] == Q(10609699577,8000000000000)
+    star = m.root_law(tuple(range(5)))
+    star_groups = defaultdict(list)
+    for candidate in T:
+        star_groups[score(star, candidate)].append(candidate)
+    result['star_shape_scores'] = [
+        {'expected_score': str(value), 'topology_count': len(candidates),
+         'representative': candidates[0], 'candidate_uniform_mean': str(M[candidates[0]])}
+        for value, candidates in sorted(star_groups.items())]
+    assert set(star_groups) == {Q(161,900), Q(637,3540), Q(521,2880)}
+    assert sum(d == 6 for d in D.values()) == 60
+    assert sum(d == 5 for d in D.values()) == 45
     result['status'] = 'exact rational computation passed; five-taxon MSC bridge and inequality are not Lean-verified'
     print(json.dumps(result,indent=2))

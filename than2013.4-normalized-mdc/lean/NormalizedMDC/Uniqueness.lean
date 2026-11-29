@@ -21,7 +21,7 @@ def twoSidedBalScore (X Y a b c : ℝ) (s : Fin 15) : ℝ :=
     mscBalanced X Y (fun g => geneWeight a b g * (dc g (quartet s) : ℝ))
 
 theorem collapsed_kernel (X : ℝ) (f : Tree → ℝ) : msc X 1 f = mscBalanced X 1 f := by
-  simp [msc, mscBalanced]
+  norm_num [msc, mscBalanced]
 
 theorem collapsed_score (X a b c : ℝ) (s : Fin 15) :
     twoSidedCatScore X 1 a b c s = twoSidedBalScore X 1 a b c s := by

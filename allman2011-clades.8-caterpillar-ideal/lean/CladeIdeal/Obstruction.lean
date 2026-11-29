@@ -1,5 +1,6 @@
 module
 public import CladeIdeal.Normal
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-! A point satisfying every quadratic invariant but failing a cubic. -/
 @[expose] public section
@@ -32,14 +33,14 @@ private theorem rectangle_variable (i : Fin 12) :
     rectangle (monomials i) = badPoint i := by
   fin_cases i <;>
     norm_num [rectangle, monomials, badPoint, Fin.sum_univ_succ, lcoeff_apply,
-      X_pow_eq_monomial, X, monomial_mul_monomial, coeff_monomial,
+      X_pow_eq_monomial, X, monomial_pow, monomial_mul_monomial, coeff_monomial,
       Finsupp.ext_iff, Fin.forall_fin_succ]
 
 private theorem rectangle_product (i j : Fin 12) :
     rectangle (monomials i * monomials j) = badPoint i * badPoint j := by
   fin_cases i <;> fin_cases j <;>
     norm_num [rectangle, monomials, badPoint, Fin.sum_univ_succ, lcoeff_apply,
-      X_pow_eq_monomial, X, monomial_mul_monomial, coeff_monomial,
+      X_pow_eq_monomial, X, monomial_pow, monomial_mul_monomial, coeff_monomial,
       Finsupp.ext_iff, Fin.forall_fin_succ]
 
 theorem quadratic_functional (p : P12) (hp : p ∈ quadraticSpace 12) :

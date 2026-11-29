@@ -2,6 +2,7 @@ module
 public import CladeIdeal.Main
 public import Mathlib.Algebra.MvPolynomial.Funext
 public import Mathlib.Order.Interval.Set.Infinite
+public import Mathlib.Algebra.Order.Field.Basic
 
 @[expose] public section
 
