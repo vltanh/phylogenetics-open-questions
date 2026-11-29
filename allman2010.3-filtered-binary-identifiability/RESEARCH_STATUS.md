@@ -4,7 +4,7 @@
 
 The manuscript and Lean package establish the complete positive fiber on the known five-leaf topology for data generated with **both equal cherries**. The result allows every strictly interior choice of the five free fidelities and compares against all strictly interior seven-edge competitors. `symmetry_preserved` and `generic_exact_fiber` exclude competitors outside the double-equal locus.
 
-All library modules, the five-theorem Solution and the independent Challenge compiled locally with Lean `v4.37.0-rc1`. The principal-declaration axiom audit returned only `propext`, `Classical.choice` and `Quot.sound`. Challenge placeholders are intentional. CI supplies the independent Comparator/Nanoda check. The exact rational checker supplements the proofs; it is not their basis.
+All nine modules, including the root import module, five-theorem Solution and independent Challenge, compile with Lean `v4.37.0-rc1`. CI passed the 201-declaration namespace audit, the separate 18-declaration principal-result audit, statement/definition checks, exact rational checks, and the fresh-copy Comparator with acceptance by both Nanoda and Lean's default kernel. Only `propext`, `Classical.choice` and `Quot.sound` occur in the audited dependencies. Challenge placeholders are intentional. The [verification record](checks/VERIFICATION.md) identifies the exact passing source and job. The rational checker supplements the proofs; it is not their basis.
 
 The exactly-one-equal-cherry classification below is **research work, not a theorem claimed by the manuscript or included in the Palomar submission**. Its algebraic derivation is recorded so work can resume without rediscovery. It still needs a full formal proof and an independent review of its scope.
 

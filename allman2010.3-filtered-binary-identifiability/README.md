@@ -8,9 +8,9 @@ All five free fidelities may be chosen independently in `(0,1)`. It is not a fin
 
 ## Verification status
 
-All eight Lean modules, including the independent Challenge and the five-theorem Solution, compile locally with Lean `v4.37.0-rc1`. The [18-declaration axiom report](checks/lean-axioms.txt) contains only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. The library and Solution contain no proof placeholders or custom axioms. The Challenge's five placeholders specify the requested proofs.
+All nine Lean modules, including the root import module, independent Challenge and five-theorem Solution, compile in [the passing CI job](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46272691554/job/141376910190) with Lean `v4.37.0-rc1`. The full namespace audit checked **201 declarations**; the separate [18-declaration axiom report](checks/lean-axioms.txt) records the principal results. Both use only `propext`, `Classical.choice` and `Quot.sound`. The library and Solution contain no proof placeholders or custom axioms. The Challenge's five placeholders specify the requested proofs.
 
-The statement-generation check and the independent exact-rational checks pass. The independent Comparator/Nanoda verification is pending in CI; local compilation and the axiom audit have passed.
+The statement-generation check and independent exact-rational checks pass. The Comparator ran from a fresh project copy excluding `.lake`; **Nanoda and Lean's default kernel both accepted all five submitted theorems**. The [verification record](checks/VERIFICATION.md) gives the exact source commit, run, job, targets and acceptance times.
 
 ## Why this matters
 

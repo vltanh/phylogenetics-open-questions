@@ -15,7 +15,15 @@ The initial allocation favored the 2010 filtered-model problem, the 2011 clade-l
 
 ## Verification
 
-All three Lean developments, their independent Challenge/Solution modules, and their axiom audits now pass local compilation with the pinned toolchain. The audits permit only `propext`, `Classical.choice`, and `Quot.sound`. **Clean Palomar statement comparison and independent-kernel checking are still running in CI.** The catalogue uses `claimed` for the six-taxon closure and `partial` for the two restricted-scope results; none is described as peer reviewed.
+All three Lean developments and their independent Challenge/Solution modules compile with the pinned toolchain. **All 21 submitted theorem statements pass clean sandboxed Palomar comparison, Lean's default kernel, and the independent Nanoda kernel.** The axiom audits permit only `propext`, `Classical.choice`, and `Quot.sound`.
+
+| Package | Accepted Palomar targets | Verification record |
+| --- | ---: | --- |
+| Six-taxon root | 11 | [Source commit, successful CI job, and reproduction](allman2018-splits.3-six-taxon-root/checks/VERIFICATION.md) |
+| Filtered binary model | 5 | [Source commit, successful CI job, and reproduction](allman2010.3-filtered-binary-identifiability/checks/VERIFICATION.md) |
+| Arbitrary-degree network | 5 | [Source commit, successful CI job, and reproduction](willson2012.1-hybrid-indegree/checks/VERIFICATION.md) |
+
+Each record identifies the exact verified source. Later documentation edits preserve the accepted mathematical sources, theorem types, comparator settings, and dependency pins. The catalogue uses `claimed` for the six-taxon closure and `partial` for the two restricted-scope results; none is described as peer reviewed.
 
 The independent exact checks pass: 25 six-taxon split polynomials via backward Kolmogorov equations, filtered binary model identities over exact positive samples, and network recovery over exact arbitrary-indegree examples. These checks support the calculations but do not replace formal verification.
 
