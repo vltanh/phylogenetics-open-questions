@@ -26,8 +26,8 @@ def rectangle : P3 →ₗ[ℚ] ℚ :=
     lcoeff ℚ (Finsupp.single 0 a.val + Finsupp.single 1 b.val)
 
 private theorem rectangle_one : rectangle (1 : P3) = 1 := by
-  norm_num [rectangle, Fin.sum_univ_succ, lcoeff_apply, one_def,
-    coeff_monomial, Finsupp.ext_iff, Fin.forall_fin_succ]
+  norm_num [rectangle, Fin.sum_univ_succ, lcoeff_apply, coeff_one,
+    Finsupp.ext_iff, Fin.forall_fin_succ]
 
 private theorem rectangle_variable (i : Fin 12) :
     rectangle (monomials i) = badPoint i := by
@@ -153,7 +153,7 @@ theorem quadratic_map_of_affine {n k : ℕ}
 
 theorem linear_clades_affine (i : Fin 25) : linearClades i ∈ affineSpace 12 := by
   fin_cases i <;> simp only [linearClades, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val, Matrix.empty_val, Fin.reduceFinMk]
+    Matrix.cons_val, Fin.reduceFinMk]
   all_goals repeat' first
     | apply Submodule.add_mem
     | exact affine_one 12

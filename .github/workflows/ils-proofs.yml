@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   lean:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -68,3 +68,43 @@ jobs:
         run: |
           python3 -m pip install 'sympy==1.14.0'
           python3 checks/verify.py
+      - name: Palomar statement and kernel comparison
+        working-directory: ${{ matrix.project }}/lean
+        run: |
+          set -o pipefail
+          if ! command -v bwrap; then
+            sudo apt-get update
+            sudo apt-get install --no-install-recommends -y bubblewrap
+          fi
+          ILS_COMPARE_DIR=$(mktemp -d "$RUNNER_TEMP/ils-comparator.XXXXXX")
+          tar --exclude='./.lake' -cf - . | tar -xf - -C "$ILS_COMPARE_DIR"
+          mkdir "$ILS_COMPARE_DIR/.lake"
+          # Only pinned, trusted dependency packages are reused. Project modules
+          # and Lake configuration artifacts are rebuilt in the sandbox.
+          cp -al .lake/packages "$ILS_COMPARE_DIR/.lake/packages"
+          cd "$ILS_COMPARE_DIR"
+          ILS_LAKE=$(elan which lake)
+          ILS_LEAN_BIN=$(dirname "$ILS_LAKE")
+          for config in palomar/*/comparator.json; do
+            env PATH="$ILS_LEAN_BIN:$PATH" "$ILS_LAKE" comparator --config="$config" --json | tee comparator-report.json
+            python3 - <<'PY'
+          import json
+          with open('comparator-report.json') as f:
+              report = json.load(f)
+          assert report['sandboxed'] is True, report
+          assert report['judgement'] == 'accepted', report
+          steps = report['report']
+          assert steps['compare_statements']['judgement'] == 'success', steps
+          assert steps['check_axioms']['judgement'] == 'success', steps
+          assert len(steps['kernel_reports']) >= 2, steps
+          assert all(x['judgement'] == 'success' for x in steps['kernel_reports'].values()), steps
+          print('PASS: sandboxed comparison; trusted dependency cache; fresh project builds')
+          PY
+          done
+      - name: Preserve comparator report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ matrix.project }}-palomar
+          path: ${{ runner.temp }}/ils-comparator.*/comparator-report.json
+          if-no-files-found: ignore

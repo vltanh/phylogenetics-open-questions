@@ -73,7 +73,9 @@ theorem empirical_corrected_eventually_unique
   · intro hs
     by_contra hne
     exact (not_le_of_gt (hn s hne)) (hs truth)
-  · rintro rfl t
+  · intro hs
+    subst s
+    intro t
     by_cases ht : t = truth
     · rw [ht]
     · exact (hn t ht).le

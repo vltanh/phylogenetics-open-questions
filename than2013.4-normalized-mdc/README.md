@@ -13,12 +13,13 @@ positive internal branches, and correctly observed rooted gene topologies.
 1. **Gene-shape weights alone cannot restore consistency.** Every positive weighting
    of caterpillar and balanced gene trees fails on the same positive-length species tree.
    The two internal lengths can both be `log(10/9)` coalescent units.
-2. **The proposed diameter normalization strictly enlarges the quartet anomaly zone.**
+2. **The proposed diameter normalization strictly enlarges the quartet strict anomaly zone.**
    At both internal lengths `log(5/4)`, ordinary MDC uniquely favors the true caterpillar,
    while gene-diameter-normalized MDC uniquely favors an incorrect balanced tree.
 3. **A two-sided correction recovers every rooted quartet at the population level.**
-   Give caterpillar/balanced gene trees integer factors `2/3` and caterpillar/balanced
-   candidate species trees factors `4/5`. Multiply both factors by the extra-lineage
+   Give caterpillar and balanced gene trees integer factors `2` and `3`, respectively;
+   give caterpillar and balanced candidate species trees factors `4` and `5`, respectively.
+   Multiply both factors by the extra-lineage
    reconciliation cost. The true species topology uniquely minimizes expected loss
    for both quartet shapes and every pair of positive internal branch lengths.
 4. **The correction is unique within the multiplicative shape-weight class.**
@@ -48,8 +49,10 @@ A negative difference selects the true caterpillar; a positive difference select
 balanced tree. Zero gives exactly these two minimizers. This is proved against all 15
 rooted quartet candidates, using factored positive differences within each shape.
 
-Ordinary MDC fails where `4XY³ + 3XY + 18Y − 18 > 0`. Gene-diameter normalization fails
-where `7XY³ + 3XY + 42Y − 36 > 0`. The second region strictly contains the first.
+A strict anomaly means that an incorrect candidate has a strictly smaller expected score
+than the true tree. Ordinary MDC has a strict anomaly exactly where
+`4XY³ + 3XY + 18Y − 18 > 0`; gene-diameter normalization has one exactly where
+`7XY³ + 3XY + 42Y − 36 > 0`. The second region strictly contains the first.
 
 ## Files and model boundary
 
@@ -70,9 +73,16 @@ where `7XY³ + 3XY + 42Y − 36 > 0`. The second region strictly contains the fi
   categorical laws, expectation identities, and the almost-sure empirical conclusions.
 - [`lean/NormalizedMDC/Interpretation.lean`](lean/NormalizedMDC/Interpretation.lean): the
   exact expression as gene-diameter and candidate-mean normalization.
+- [`lean/NormalizedMDC/Relabeling.lean`](lean/NormalizedMDC/Relabeling.lean): invariance
+  of recursive costs, corrected losses, sample sums, and expectations under injective
+  taxon relabeling.
 - [`checks/verify.py`](checks/verify.py): independent exact rational enumeration of trees,
   coalescent pair choices, costs, witnesses, and the executable integer quartet estimator
   `infer_counts`.
+- [`checks/explore_five_taxa.py`](checks/explore_five_taxa.py) and
+  [`docs/five-taxon-obstruction.md`](docs/five-taxon-obstruction.md): an exact rational
+  counterexample to the direct five-taxon extension, preserved as an exploratory result
+  whose Lean proof remains open.
 - [`lean/palomar/NormalizedMDC/`](lean/palomar/NormalizedMDC/): independent Challenge,
   matching Solution, comparator configuration, and submission metadata.
 
@@ -113,7 +123,9 @@ universal consistency by that mechanism. Correcting candidate-species shape as w
 changes the outcome: it removes every rooted-quartet population anomaly under the stated
 MSC model.
 
-Consistency of a direct larger-taxon objective, finite-sequence effects, and empirical
+The direct five-taxon extension already fails in the accompanying exact computation;
+its finite coalescent law and normalization checks still require a Lean certificate.
+Finite-sequence effects, larger-taxon inference using quartet restrictions, and empirical
 accuracy against existing consistent inference methods remain separate questions. No
 human review or original-author endorsement has been recorded. The-Anh Vu-Le directed
 the work; OpenAI ChatGPT agents developed the derivations, code, and draft.

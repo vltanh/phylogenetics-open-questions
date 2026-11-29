@@ -19,6 +19,12 @@ public import NormalizedMDC.Interpretation
 #print axioms NormalizedMDC.corrected_cat_minimizer_iff
 #print axioms NormalizedMDC.corrected_bal_minimizer_iff
 #print axioms NormalizedMDC.two_sided_normalization
+#print axioms NormalizedMDC.dc_relabel
+#print axioms NormalizedMDC.shapeCorrectedLoss_relabel
+#print axioms NormalizedMDC.sample_loss_relabel
+#print axioms NormalizedMDC.expectation_loss_relabel
+#print axioms NormalizedMDC.cat_probability_event
+#print axioms NormalizedMDC.bal_probability_event
 #print axioms NormalizedMDC.shape_weight_classification
 #print axioms NormalizedMDC.corrected_caterpillar_iid
 #print axioms NormalizedMDC.corrected_balanced_iid

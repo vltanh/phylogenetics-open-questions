@@ -2,10 +2,14 @@ module
 
 public import NormalizedMDC.Main
 public import NormalizedMDC.Correction
+public import NormalizedMDC.Relabeling
 
 @[expose] public section
 
 namespace NormalizedMDC
+
+theorem shapeCorrectedLoss_quartet (g : Tree) (s : Fin 15) :
+    shapeCorrectedLoss g (quartet s) = correctedLoss g s := rfl
 
 /-- The repaired loss normalizes by both gene diameter and uniform candidate mean. -/
 theorem two_sided_normalization (g s : Fin 15) :
