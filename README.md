@@ -12,7 +12,9 @@ Each directory is named after the question it was written for, then its topic. [
 
 Each draft's README links its manuscript, Lean sources and reproduction commands. The paper identifies the parts of the result proved in Lean, the arguments supplied in the text and any independent computational evidence. Where the literature answered a question before the draft, the paper credits the published answer and describes the extension examined here.
 
-The [draft list](drafts.tsv) gives each draft's directory and title, the question it was written for, the questions it settles and those it advances, and its review. A draft is Verified when it answers its question in the scope recorded in the last column, and Partial when a case, range, bound or model is established and part of the question remains open. The list also names the Lean modules and representative declarations of each draft.
+The [draft list](drafts.tsv) gives each draft's directory and title, the question it was written for, the questions it settles and those it advances, and its review. A draft is Verified when it answers its question in the scope recorded in the last column, and Partial when a case, range, bound or model is established and part of the question remains open. Draft denotes source-reviewed work whose Lean proofs have not yet been compiled; the question status and scope distinguish a candidate full answer from partial progress. The list also names the Lean modules and representative declarations of each draft.
+
+[GDL research priorities and new results](GDL_ROUND2.md) records three parallel investigations of questions from 2008–2011, their precise models, reproducible checks and remaining work.
 
 ## License
 
