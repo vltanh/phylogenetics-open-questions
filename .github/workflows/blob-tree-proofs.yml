@@ -42,7 +42,11 @@ jobs:
           echo "$RUNNER_TEMP/nanoda/target/release" >> "$GITHUB_PATH"
       - name: Exact implementation checks
         working-directory: ${{ matrix.project }}
-        run: python3 checks/verify.py
+        run: |
+          python3 checks/verify.py
+          if test -f checks/stress.py; then
+            python3 checks/stress.py
+          fi
       - name: Axiom audit
         working-directory: ${{ matrix.project }}/lean
         run: |

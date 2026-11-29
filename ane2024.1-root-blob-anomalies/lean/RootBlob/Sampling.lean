@@ -125,7 +125,7 @@ theorem projective_finite_bound
   exact paired_sampling_bound (K m) (hlaws m hm) (hpsd m hm) _ _
     (firstPopulation_probability hmpos) (secondPopulation_probability hmpos)
 
-/-- No projectively consistent two-population genealogy law is anomalous. -/
+/-- Arbitrarily extendible mixed-pair marginals have matching score at least one third. -/
 theorem extendible_pair_bound
     (K : (m : ℕ) → Sample m → Sample m → Sample m → Sample m → ℝ)
     (q : ℝ) (hq : 0 ≤ q)

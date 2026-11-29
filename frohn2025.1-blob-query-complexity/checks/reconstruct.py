@@ -176,11 +176,16 @@ class Reconstructor:
         else:
             vertices = self.weak_component(tree, location, x)
             self.contractions += len(vertices) - 1
-            outside = set().union(*(tree[u] for u in vertices)) - vertices
+            # Inspect each stem incidence once. Each outside vertex has one
+            # neighbour in the connected stem because the graph is a tree.
+            # Avoid scanning the entire contracted set at every boundary.
+            boundary = [(u, v) for u in vertices for v in tree[u]
+                        if v not in vertices]
+            outside = {v for _, v in boundary}
             centre = location
-            for u in outside:
-                tree[u].difference_update(vertices)
-                tree[u].add(centre)
+            for u, v in boundary:
+                tree[v].remove(u)
+                tree[v].add(centre)
             for u in vertices:
                 del tree[u]
             tree[centre] = outside | {x}

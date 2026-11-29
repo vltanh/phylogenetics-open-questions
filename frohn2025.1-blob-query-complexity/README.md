@@ -34,7 +34,9 @@ The formalization nevertheless verifies the executable branch reduction and recu
 
 There are no proof placeholders or additional axioms in the library or Solution. Only the independent Challenge contains intentional `sorry` placeholders. The proofs use Lean's standard library; Mathlib is not required for the proofs. Lean is pinned to `v4.37.0-rc1`.
 
-On a fresh package copy, Comparator accepted all eight statements, checked the permitted-axiom list, and passed both Lean's kernel and the independent NanoDa kernel. The [local report](checks/comparator-local.json) records `sandboxed: false`: the workspace cannot create Bubblewrap's network namespace, so this diagnostic used Comparator's documented `--inadvisably-no-sandbox` mode. This result does not claim sandboxed execution.
+[CI on commit `9f08376`](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46269981448/job/141368487122) passed the build, axiom audit, and default **sandboxed Comparator with NanoDa**. Comparator accepted all eight independent Challenge/Solution statements and their permitted-axiom lists.
+
+A separate fresh-copy [local report](checks/comparator-local.json) also records acceptance by Lean's kernel and NanoDa. It records `sandboxed: false`: the workspace cannot create Bubblewrap's network namespace, so that diagnostic used Comparator's documented `--inadvisably-no-sandbox` mode. The linked CI run supplies the sandboxed verification.
 
 ## Reference implementation
 
@@ -50,6 +52,10 @@ print(solver.calls, solver.contractions)
 
 [`checks/verify.py`](checks/verify.py) compares the output with independently computed common splits on 206 exact tree-family oracles. This includes all single trees and pairs through five taxa and selected larger families. The largest observed query count is 21. These are implementation checks, not evidence replacing the unrestricted proof or a biological-data benchmark.
 
+[`checks/stress.py`](checks/stress.py) adds **27 targeted deterministic cases at 16, 32 and 64 taxa**, constructing balanced trees, caterpillars and two-tree relocation families directly, with three insertion orders each. Its oracle independently resolves quartets from graph distances; expected output is the intersection of the original trees' edge splits. The cases exercise **six search rounds in one insertion, 59 weak edges contracted in one insertion, and a vertex of degree 63**. Their largest query count is 2,792. The checks assert these coverage conditions as well as exact reconstruction and the query bound.
+
+The implementation's work accounting was checked alongside these cases. A search round traverses or copies only O(t) active vertices and incidences, and classifies at most two branches. During weak-stem expansion, the unvisited branch components at each vertex are disjoint, and an outside-anchor scan examines at most `|A|+1` taxa. Contraction updates each boundary incidence once. Thus the Python implementation has O(n²) ordinary work when integer-key dictionary and set operations have their usual expected constant cost; the independent oracle preparation and expected-output computations belong to the test harness.
+
 ## Reproduce
 
 ```sh
@@ -60,6 +66,7 @@ python3 scripts/check_package.py
 lake comparator --config=palomar/BlobQueries/comparator.json
 cd ..
 python3 checks/verify.py
+python3 checks/stress.py
 cd docs
 tectonic paper.tex
 ```
