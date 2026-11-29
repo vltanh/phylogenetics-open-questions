@@ -1,6 +1,6 @@
 module
 
-public import EditNormalization.Distances
+public import EditNormalization.BinaryClassification
 
 #print axioms EditNormalization.Basic.compose
 #print axioms EditNormalization.Basic.remove_swap
@@ -15,3 +15,20 @@ public import EditNormalization.Distances
 #print axioms EditNormalization.witness_restrictedDistance
 #print axioms EditNormalization.distances_eq_iff
 #print axioms EditNormalization.uniform_distances_eq_iff
+
+#print axioms EditNormalization.Restricted.insert_target
+#print axioms EditNormalization.Restricted.delete_target
+#print axioms EditNormalization.Restricted.sub_target
+#print axioms EditNormalization.Restricted.swap_after_keep
+#print axioms EditNormalization.Restricted.swap_target_head
+#print axioms EditNormalization.Restricted.swap_target
+#print axioms EditNormalization.Restricted.extend_step
+#print axioms EditNormalization.Restricted.extend_script
+#print axioms EditNormalization.binary_normalizes_of_threshold
+#print axioms EditNormalization.binary_separating_script
+#print axioms EditNormalization.binary_witness_lower
+#print axioms EditNormalization.binary_witness_attains
+#print axioms EditNormalization.binary_witness_restrictedDistance
+#print axioms EditNormalization.binary_normalizes_iff
+#print axioms EditNormalization.binary_distances_eq_iff
+#print axioms EditNormalization.binary_uniform_distances_eq_iff

@@ -1,4 +1,5 @@
 module
+public import F81Alignment.GTRDefinitions
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Finset.Dedup
@@ -142,3 +143,27 @@ theorem finite_weighted_mixture_bound {ι : Type} [Fintype ι]
   sorry
 
 end F81AlignmentChallenge
+
+
+namespace GTRAlignmentChallenge
+open GTRAlignment
+
+theorem raw_wrong_quartet_bound (G : Generator) (l : QuartetLengths)
+    (A : Alignment) (hf : Fits A) : G.pruningLikelihood l A ≤ 15 / 1024 := by
+  sorry
+
+theorem raw_witness_score_lower :
+    (253 / 2048 : ℝ) ^ 2 * (255 / 256) ^ 8 ≤
+      K2P.generator.pruningGoodLikelihood witnessLengths witnessAlignment := by
+  sorry
+
+theorem raw_optimization_bounds_differ :
+    (∀ (G : Generator) (l : QuartetLengths) (A : Alignment),
+      Fits A → G.pruningLikelihood l A ≤ 15 / 1024) ∧
+    Fits witnessAlignment ∧ NoAllGapColumns witnessAlignment ∧
+    witnessLengths.StrictlyPositive ∧
+    (∀ a b : State, a ≠ b → 0 < K2P.generator.rate a b) ∧
+    15 / 1024 < K2P.generator.pruningGoodLikelihood witnessLengths witnessAlignment := by
+  sorry
+
+end GTRAlignmentChallenge
