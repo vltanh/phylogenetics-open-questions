@@ -7,7 +7,7 @@ project:
     for finite-state equal-input models, including F81 with unequal frequencies.
     The proof derives the random-cluster expansion from actual tree pruning.
     Equal optimization upper-bound sets persist when frequencies are fitted.
-    Arbitrary GTR exchangeabilities remain open.
+    Entirely gapped columns are explicitly removed without changing rows or scores. Arbitrary GTR exchangeabilities remain open.
   authors: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
   responsible_maintainers: ["The-Anh Vu-Le"]
@@ -43,14 +43,14 @@ status:
     Draft proof of six numbered paper results: component bound, pruning/cluster
     equality, column bound, row-preserving universal domination, equality of
     topology upper-bound sets with fitted frequencies, and finite-weight mixtures.
-    Retentions lie in [0,1]. Compiler validation is pending at this checkpoint.
+    Exact trimming preservation yields a dominating alignment without entirely gapped columns and leaves optimization bounds unchanged. Retentions lie in [0,1]. Compiler validation is pending at this checkpoint.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
 automation:
   methods:
     - method: agent
-      models: ["GPT-6"]
+      models: ["GPT-6 Astra Pro"]
       framework: "OpenAI Codex"
       tool_setup: "One agent assigned to sate-ii.1 within a parallel alignment research task."
       cost:
@@ -65,7 +65,7 @@ fidelity:
 review:
   status: self-assessed
   reviewers: ["none"]
-  notes: "Compiler validation pending; this checkpoint is not submission-ready."
+  notes: "Independent agent review checked the mathematics and source-model fidelity. Its all-gap-column concern is addressed by exact trimming proofs. Compiler validation pending; this checkpoint is not submission-ready. No human review."
 alignment:
   namespace: "F81AlignmentChallenge"
   statements:
@@ -75,6 +75,10 @@ alignment:
       status: proved
     - source: "Theorem1: domination and row preservation"
       lean: "F81AlignmentChallenge.universal_domination"
+      module: "F81Alignment.Solution"
+      status: proved
+    - source: "Theorem1: domination with no entirely gapped target columns"
+      lean: "F81AlignmentChallenge.trimmed_universal_domination"
       module: "F81Alignment.Solution"
       status: proved
     - source: "Theorem5: equality of optimization upper-bound sets"

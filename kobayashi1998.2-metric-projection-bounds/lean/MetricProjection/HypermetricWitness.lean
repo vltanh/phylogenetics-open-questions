@@ -14,27 +14,27 @@ set_option maxHeartbeats 20000000
 
 theorem pair_tables_valid : ∀ p : Fin 10,
     ValidPotential unitScore (witnessSequences ∘ pairPatterns p) (pairPotential p) := by
-  decide
+  decide +kernel
 
 theorem triple_tables_valid : ∀ p : Fin 10,
     ValidPotential unitScore (witnessSequences ∘ triplePatterns p) (triplePotential p) := by
-  decide
+  decide +kernel
 
 theorem pair_initial : ∀ p : Fin 10,
-    pairPotential p (zeroState 2 2) = pairValues p := by decide
+    pairPotential p (zeroState 2 2) = pairValues p := by decide +kernel
 
 theorem triple_initial : ∀ p : Fin 10,
-    triplePotential p (zeroState 3 2) = tripleValues p := by decide
+    triplePotential p (zeroState 3 2) = tripleValues p := by decide +kernel
 
 theorem pair_attaining : ∀ p : Fin 10,
     follows (witnessSequences ∘ pairPatterns p) (zeroState 2 2) (pairPaths p) = true ∧
     pathCost unitScore (witnessSequences ∘ pairPatterns p) (zeroState 2 2)
-      (pairPaths p) = pairValues p := by decide
+      (pairPaths p) = pairValues p := by decide +kernel
 
 theorem triple_attaining : ∀ p : Fin 10,
     follows (witnessSequences ∘ triplePatterns p) (zeroState 3 2) (triplePaths p) = true ∧
     pathCost unitScore (witnessSequences ∘ triplePatterns p) (zeroState 3 2)
-      (triplePaths p) = tripleValues p := by decide
+      (triplePaths p) = tripleValues p := by decide +kernel
 
 /-- Every reported pair optimum is both a universal lower bound and attained. -/
 theorem pair_optimal (p : Fin 10) :
@@ -88,7 +88,7 @@ theorem triple_projection_lower (p : Fin 10) {ms : List (Move 5)}
 
 def hyperWeights : Fin 5 → ℤ := ![-1, 1, -1, 1, 1]
 
-theorem hyperWeights_sum : ∑ i, hyperWeights i = 1 := by decide
+theorem hyperWeights_sum : ∑ i, hyperWeights i = 1 := by decide +kernel
 
 /-- The five-point hypermetric inequality actually used by the certificate. -/
 theorem pentagon (A : Alignment (Fin 5) Bool) :
@@ -190,12 +190,12 @@ def metricVector : Fin 10 → ℚ := ![1, 2, 1, 1, 1, 1, 2, 1, 1, 2]
 
 theorem metric_feasible : ProjectionFeasible metricVector := by
   unfold ProjectionFeasible
-  decide
+  decide +kernel
 
 theorem metric_vector_metric : PairMetric (pairVector metricVector) := by
-  constructor <;> decide
+  constructor <;> decide +kernel
 
-theorem metric_total : ∑ p, metricVector p = 13 := by decide
+theorem metric_total : ∑ p, metricVector p = 13 := by decide +kernel
 
 theorem plain_lower {v : Fin 10 → ℚ} (h : ProjectionFeasible v) :
     13 ≤ ∑ p, v p := by
@@ -243,16 +243,16 @@ def HypermetricFeasible (v : Fin 10 → ℚ) : Prop :=
 
 theorem hyper_feasible : ProjectionFeasible hyperVector := by
   unfold ProjectionFeasible
-  decide
+  decide +kernel
 
 theorem hyper_vector_metric : PairMetric (pairVector hyperVector) := by
-  constructor <;> decide
+  constructor <;> decide +kernel
 
-theorem hyper_total : ∑ p, hyperVector p = 40/3 := by decide
+theorem hyper_total : ∑ p, hyperVector p = 40/3 := by decide +kernel
 
 theorem hyper_columns_scaled : ∀ i j : Fin 5,
     pairCost unitScore hyperColumns i j = 3 * pairVector hyperVector i j := by
-  decide
+  decide +kernel
 
 /-- This point satisfies every integer hypermetric inequality, not only the
 pentagonal inequality used by the lower certificate. -/

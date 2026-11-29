@@ -37,11 +37,60 @@ theorem site_allgap (π : Stationary σ) (t : Tree τ) :
     siteLikelihood π (fun _ => none) t = 1 := by
   simp [siteLikelihood, conditional_allgap, π.total]
 
+theorem trim_cons_of_pos (c : τ → Option σ) (A : Alignment τ σ)
+    (h : ObservedColumn c) : trim (c :: A) = c :: trim A := by
+  classical
+  simp [trim, h]
+
+theorem trim_cons_of_neg (c : τ → Option σ) (A : Alignment τ σ)
+    (h : ¬ ObservedColumn c) : trim (c :: A) = trim A := by
+  classical
+  simp [trim, h]
+
+theorem trim_has_no_allgap (A : Alignment τ σ) : HasNoAllGapColumns (trim A) := by
+  classical
+  intro c hc
+  have h : c ∈ A ∧ ObservedColumn c := by simpa [trim] using hc
+  exact h.2
+
+theorem trim_preserves_rows (A : Alignment τ σ) (i : τ) :
+    row (trim A) i = row A i := by
+  classical
+  unfold row trim
+  rw [List.filterMap_filter]
+  congr 1
+  funext c
+  by_cases hc : ObservedColumn c
+  · simp [hc]
+  · have hnone : c i = none := by
+      by_contra h
+      exact hc ⟨i, h⟩
+    simp [hc, hnone]
+
+/-- Removing entirely gapped columns preserves the exact likelihood, on every tree. -/
+theorem trim_preserves_likelihood (π : Stationary σ) (A : Alignment τ σ) (t : Tree τ) :
+    likelihood π (trim A) t = likelihood π A t := by
+  classical
+  induction A with
+  | nil => rfl
+  | cons c A ih =>
+      by_cases hc : ObservedColumn c
+      · rw [trim_cons_of_pos c A hc]
+        simp only [likelihood, List.map_cons, List.prod_cons] at ih ⊢
+        rw [ih]
+      · rw [trim_cons_of_neg c A hc, ih]
+        have hnone : c = fun _ => none := by
+          funext i
+          by_contra h
+          exact hc ⟨i, h⟩
+        change likelihood π A t = siteLikelihood π c t * likelihood π A t
+        rw [hnone, site_allgap, one_mul]
+
 theorem zero_conditional (π : Stationary σ) (c : τ → Option σ) (t : Tree τ) (a : σ) :
     conditional π c t.zero a = matchingWeight (seen c t) a := by
   induction t with
   | leaf i => cases h : c i <;>
-      simp [Tree.zero, conditional, seen_leaf, singletonObservation, matchingWeight, h, eq_comm]
+      simp [Tree.zero, conditional, seen_leaf, singletonObservation, matchingWeight, h]
   | fork l r il ir => simp [Tree.zero, conditional, il, ir, matches_union]
   | edge p t ih => simpa [Tree.zero, conditional] using ih
 
@@ -174,4 +223,19 @@ theorem universal_domination (π : Stationary σ) (alphabet : List σ)
   refine ⟨split_preserves_rows alphabet hn ha A, ?_⟩
   rw [← zero_score_independent π (split alphabet A) t u hct hcu]
   exact splitting_dominates π alphabet hn ha A t ht
+/-- The dominating target is a conventional alignment with no entirely gapped columns. -/
+theorem trimmed_universal_domination (π : Stationary σ) (alphabet : List σ)
+    (hn : alphabet.Nodup) (ha : ∀ a, a ∈ alphabet)
+    (A : Alignment τ σ) (t u : Tree τ) (ht : t.Valid)
+    (hct : Covers t) (hcu : Covers u) :
+    HasNoAllGapColumns (trim (split alphabet A)) ∧
+      (∀ i, row (trim (split alphabet A)) i = row A i) ∧
+      likelihood π A t ≤ likelihood π (trim (split alphabet A)) u.zero := by
+  have h := universal_domination π alphabet hn ha A t u ht hct hcu
+  refine ⟨trim_has_no_allgap _, ?_, ?_⟩
+  · intro i
+    exact (trim_preserves_rows _ i).trans (h.1 i)
+  · rw [trim_preserves_likelihood]
+    exact h.2
+
 end F81Alignment

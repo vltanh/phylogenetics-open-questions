@@ -19,6 +19,15 @@ theorem universal_domination (π : Stationary σ) (alphabet : List σ)
       likelihood π A t ≤ likelihood π (split alphabet A) u.zero := by
   exact F81Alignment.universal_domination π alphabet hn ha A t u ht hct hcu
 
+theorem trimmed_universal_domination (π : Stationary σ) (alphabet : List σ)
+    (hn : alphabet.Nodup) (ha : ∀ a, a ∈ alphabet)
+    (A : Alignment τ σ) (t u : Tree τ) (ht : t.Valid)
+    (hct : Covers t) (hcu : Covers u) :
+    HasNoAllGapColumns (trim (split alphabet A)) ∧
+      (∀ i, row (trim (split alphabet A)) i = row A i) ∧
+      likelihood π A t ≤ likelihood π (trim (split alphabet A)) u.zero := by
+  exact F81Alignment.trimmed_universal_domination π alphabet hn ha A t u ht hct hcu
+
 theorem topology_bounds_iff (π : Stationary σ) (alphabet : List σ)
     (hn : alphabet.Nodup) (ha : ∀ a, a ∈ alphabet)
     (data : τ → List σ) (t u : Tree τ) (ht : Covers t) (hu : Covers u) (M : ℝ) :

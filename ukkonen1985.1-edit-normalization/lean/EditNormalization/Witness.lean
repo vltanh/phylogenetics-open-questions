@@ -25,11 +25,11 @@ theorem witness_costs (a b c : α) (hab : a ≠ b) (hca : c ≠ a) (hcb : c ≠ 
     k = 3 * w.insertion + 2 * w.deletion := by
   casesm* Restricted _ _ _ _ _
   all_goals simp_all only [ne_eq, not_true_eq_false]
-  all_goals first
-    | exact Or.inl (by ring)
-    | exact Or.inr (Or.inl (by ring))
-    | exact Or.inr (Or.inr (Or.inl (by ring)))
-    | exact Or.inr (Or.inr (Or.inr (by ring)))
+  all_goals solve
+    | left; ring
+    | right; left; ring
+    | right; right; left; ring
+    | right; right; right; ring
 
 /-- All restricted alignments of the separating strings pay the ordinary-edit threshold. -/
 theorem witness_lower (hw : w.Nonnegative) (a b c : α)

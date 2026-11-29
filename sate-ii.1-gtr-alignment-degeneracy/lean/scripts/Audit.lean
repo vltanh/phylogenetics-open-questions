@@ -17,3 +17,8 @@ noncomputable section
 #print axioms F81Alignment.transition_nonneg
 #print axioms F81Alignment.transition_reversible
 #print axioms F81Alignment.finite_weighted_mixture_bound
+#print axioms F81Alignment.trim_has_no_allgap
+#print axioms F81Alignment.trim_preserves_rows
+#print axioms F81Alignment.trim_preserves_likelihood
+#print axioms F81Alignment.trimmed_universal_domination
+#print axioms F81Alignment.bounds_iff_no_allgap

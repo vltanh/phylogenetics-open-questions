@@ -34,6 +34,22 @@ theorem topology_bounds_iff (π : Stationary σ) (alphabet : List σ)
     · exact zero_idempotent t
   exact ⟨one t u ht hu, one u t hu ht⟩
 
+/-- Excluding entirely gapped columns does not change any optimization upper bound. -/
+theorem bounds_iff_no_allgap (π : Stationary σ) (data : τ → List σ)
+    (topology : Tree τ) (M : ℝ) :
+    IsLikelihoodBound π data topology M ↔
+      ∀ (A : Alignment τ σ) (t : Tree τ), Fits A data → HasNoAllGapColumns A →
+        t.Valid → t.zero = topology.zero → likelihood π A t ≤ M := by
+  constructor
+  · intro h A t hA _ ht heq
+    exact h A t hA ht heq
+  · intro h A t hA ht heq
+    have hfit : Fits (trim A) data := by
+      intro i
+      exact (trim_preserves_rows A i).trans (hA i)
+    have hb := h (trim A) t hfit (trim_has_no_allgap A) ht heq
+    simpa only [trim_preserves_likelihood] using hb
+
 /-- Frequencies may be jointly estimated in any common admissible family. -/
 theorem profiled_bounds_iff (frequencies : Set (Stationary σ)) (alphabet : List σ)
     (hn : alphabet.Nodup) (ha : ∀ a, a ∈ alphabet)

@@ -14,27 +14,27 @@ set_option maxHeartbeats 20000000
 /-- All table entries and Bellman inequalities are checked by Lean's kernel. -/
 theorem pair_tables_valid : ∀ p : Fin 10,
     ValidPotential unitScore (witnessSequences ∘ pairPatterns p) (pairPotential p) := by
-  decide
+  decide +kernel
 
 theorem triple_tables_valid : ∀ p : Fin 10,
     ValidPotential unitScore (witnessSequences ∘ triplePatterns p) (triplePotential p) := by
-  decide
+  decide +kernel
 
 theorem pair_initial : ∀ p : Fin 10,
-    pairPotential p (zeroState 2 3) = pairValues p := by decide
+    pairPotential p (zeroState 2 3) = pairValues p := by decide +kernel
 
 theorem triple_initial : ∀ p : Fin 10,
-    triplePotential p (zeroState 3 3) = tripleValues p := by decide
+    triplePotential p (zeroState 3 3) = tripleValues p := by decide +kernel
 
 theorem pair_attaining : ∀ p : Fin 10,
     follows (witnessSequences ∘ pairPatterns p) (zeroState 2 3) (pairPaths p) = true ∧
     pathCost unitScore (witnessSequences ∘ pairPatterns p) (zeroState 2 3)
-      (pairPaths p) = pairValues p := by decide
+      (pairPaths p) = pairValues p := by decide +kernel
 
 theorem triple_attaining : ∀ p : Fin 10,
     follows (witnessSequences ∘ triplePatterns p) (zeroState 3 3) (triplePaths p) = true ∧
     pathCost unitScore (witnessSequences ∘ triplePatterns p) (zeroState 3 3)
-      (triplePaths p) = tripleValues p := by decide
+      (triplePaths p) = tripleValues p := by decide +kernel
 
 /-- Every reported pair optimum is both a universal lower bound and attained. -/
 theorem pair_optimal (p : Fin 10) :
@@ -124,8 +124,8 @@ theorem witness_attaining :
     pathCost unitScore witnessSequences (zeroState 5 3) witnessPath = 18 := by
   constructor
   · apply (follows_iff _ _ _).mp
-    decide
-  · decide
+    decide +kernel
+  · decide +kernel
 
 /-- The ordinary projection LP has variables for unordered pairs. -/
 def pairVector (v : Fin 10 → ℚ) (i j : Fin 5) : ℚ :=
@@ -143,9 +143,9 @@ def plainVector : Fin 10 → ℚ := ![1, 1, 1, 3, 2, 2, 2, 2, 2, 1]
 
 theorem plain_feasible : ProjectionFeasible plainVector := by
   unfold ProjectionFeasible
-  decide
+  decide +kernel
 
-theorem plain_total : ∑ p, plainVector p = 17 := by decide
+theorem plain_total : ∑ p, plainVector p = 17 := by decide +kernel
 
 /-- Exact value 17 of the projection-only LP, certified without an LP solver. -/
 theorem plain_lower {v : Fin 10 → ℚ} (h : ProjectionFeasible v) :
@@ -170,10 +170,10 @@ def metricVector : Fin 10 → ℚ := ![1, 1, 1, 2, 2, 2, 3, 2, 3, 1]
 theorem metric_feasible : MetricFeasible metricVector := by
   constructor
   · unfold ProjectionFeasible
-    decide
-  · constructor <;> decide
+    decide +kernel
+  · constructor <;> decide +kernel
 
-theorem metric_total : ∑ p, metricVector p = 18 := by decide
+theorem metric_total : ∑ p, metricVector p = 18 := by decide +kernel
 
 /-- Every vector in the metric-strengthened LP has objective at least 18. -/
 theorem metric_lower {v : Fin 10 → ℚ} (h : MetricFeasible v) :

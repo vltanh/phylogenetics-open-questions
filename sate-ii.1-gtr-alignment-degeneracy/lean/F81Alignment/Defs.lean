@@ -66,6 +66,16 @@ def splitColumn (alphabet : List σ) (c : τ → Option σ) : Alignment τ σ :=
   alphabet.map (fun a i => if c i = some a then some a else none)
 def split (alphabet : List σ) (A : Alignment τ σ) : Alignment τ σ :=
   A.flatMap (splitColumn alphabet)
+/-- A conventional alignment column contains an observation in at least one taxon. -/
+def ObservedColumn (c : τ → Option σ) : Prop := ∃ i, c i ≠ none
+
+def HasNoAllGapColumns (A : Alignment τ σ) : Prop := ∀ c ∈ A, ObservedColumn c
+
+/-- Remove entirely gapped columns; the alphabet and taxon set need not be enumerated. -/
+def trim (A : Alignment τ σ) : Alignment τ σ := by
+  classical
+  exact A.filter (fun c => decide (ObservedColumn c))
+
 def Covers (t : Tree τ) : Prop := ∀ i, i ∈ t.leaves
 def Fits (A : Alignment τ σ) (data : τ → List σ) : Prop := ∀ i, row A i = data i
 

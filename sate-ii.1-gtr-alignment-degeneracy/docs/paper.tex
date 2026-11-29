@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,longtable,array}
 \usepackage[margin=1in]{geometry}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
 \newtheorem{theorem}{Theorem}
@@ -44,14 +44,15 @@ At a leaf labelled $i$, a column $c$ contributes $1$ if $c(i)$ is a gap or equal
 
 Every taxon must appear among the leaves. The formal theorem even permits repeated labels; ordinary phylogenetic trees with each taxon appearing once are a special case. There is no bound on the number of taxa, number of columns, or alphabet size.
 
-Fix an ordering of $\Sigma$. For each column $c$, replace it by one column $c_a$ per state $a$ in that ordering, where $c_a(i)=a$ when $c(i)=a$ and $c_a(i)$ is a gap otherwise. Write $\operatorname{split}(A)$ for the transformed alignment. Some new columns can be entirely gapped. They have likelihood $1$ and their ungapped rows are empty; their presence is harmless. Let $T^0$ denote $T$ with every retention parameter replaced by $1$.
+Fix an ordering of $\Sigma$. For each column $c$, replace it by one column $c_a$ per state $a$ in that ordering, where $c_a(i)=a$ when $c(i)=a$ and $c_a(i)$ is a gap otherwise. Write $\operatorname{split}(A)$ for the transformed alignment. Some new columns can be entirely gapped. Define $\operatorname{trim}$ to delete all such columns. We prove that this deletion preserves every ungapped row and the exact likelihood on every tree, so the result also uses the convention that an alignment has no entirely gapped columns. Let $T^0$ denote $T$ with every retention parameter replaced by $1$.
 
 \begin{theorem}[Universal domination]\label{thm:main}
-For every valid equal-input tree $T$, every other tree $U$ covering the same taxa, every stationary vector $\pi$, and every alignment $A$,
+For every valid equal-input tree $T$, every other tree $U$ covering the same taxa, every stationary vector $\pi$, and every alignment $A$, set $A^*=\operatorname{trim}(\operatorname{split}(A))$. Then
 \[
- \Lk_\pi(A,T)\leq \Lk_\pi(\operatorname{split}(A),U^0).
+ \Lk_\pi(A,T)\leq \Lk_\pi(A^*,U^0)
+   =\Lk_\pi(\operatorname{split}(A),U^0).
 \]
-The ungapped row of every taxon in $\operatorname{split}(A)$ equals its ungapped row in $A$.
+Every column of $A^*$ contains an observed state. The ungapped row of every taxon in both $A^*$ and $\operatorname{split}(A)$ equals its ungapped row in $A$.
 \end{theorem}
 
 The result does not require an optimum to exist or a solver to find one. It gives a concrete feasible improvement on each target topology for every candidate solution on any source topology.
@@ -105,16 +106,18 @@ Every copy-or-reset outcome satisfies the upper bound in Lemma~\ref{lem:componen
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 A taxon with letter $a$ in a column retains that letter exactly once among the new columns, and a taxon with a gap retains no letter. The alphabet list has no repetitions and contains every state, so concatenation over the original columns preserves each ungapped row exactly. Multiply Lemma~\ref{lem:column} over all columns; all factors are nonnegative. Finally, at zero edge lengths the likelihood is $q_\pi(S)$ and depends only on the observed states. Every topology covering the same taxa has the same $S$ for each column. Replace $T^0$ by $U^0$.
+
+For an entirely gapped column, the conditional likelihood is $1$ at every root state: a gap leaf gives $1$, joining gives $1\cdot1$, and an edge gives $p+(1-p)\sum_b\pi_b=1$. Its marginal likelihood is therefore $1$. Deleting every such column preserves the product likelihood and deletes no observed character from any row. The definition of $\operatorname{trim}$ retains exactly the columns that have an observation, proving the remaining assertions.
 \end{proof}
 
 \section{Optimization and mixtures}
 For fixed unaligned data $D$, call $M$ an upper bound for a topology if every alignment with rows $D$ and every valid choice of retention parameters on that topology has likelihood at most $M$.
 
 \begin{theorem}[Equality of optimization upper bounds]\label{thm:bounds}
-For every fixed $D$ and $\pi$, two topologies covering the taxa have exactly the same set of upper bounds. The same conclusion holds if $\pi$ is jointly optimized over any fixed admissible family of stationary distributions shared by the topologies.
+For every fixed $D$ and $\pi$, two topologies covering the taxa have exactly the same set of upper bounds. The same conclusion holds if $\pi$ is jointly optimized over any fixed admissible family of stationary distributions shared by the topologies. Allowing or forbidding entirely gapped columns gives the same upper-bound sets.
 \end{theorem}
 \begin{proof}
-Suppose $M$ bounds the scores on the first topology. Any candidate on the second topology is dominated by its state-split alignment on the zero-length first topology, by Theorem~\ref{thm:main}. The transformed alignment still fits $D$, so its score is at most $M$. Reverse the two topologies for the converse. This argument holds separately for every allowed $\pi$, so universal quantification over the admissible frequency family preserves the equivalence.
+Suppose $M$ bounds the scores on the first topology. Any candidate on the second topology is dominated by its state-split alignment on the zero-length first topology, by Theorem~\ref{thm:main}. The transformed alignment still fits $D$, so its score is at most $M$. Reverse the two topologies for the converse. This argument holds separately for every allowed $\pi$, so universal quantification over the admissible frequency family preserves the equivalence. Every alignment can be trimmed without changing its rows or score, so a bound on alignments without entirely gapped columns also bounds all alignments; the reverse implication is immediate.
 \end{proof}
 
 This upper-bound statement is the formal optimization result. It avoids assuming either finiteness of a search representation or existence of a maximum. The package does not include a formal continuity argument transferring this result to the model in which every branch length must be strictly positive. It also does not claim a weighted-common-supersequence algorithm or a complexity classification.
@@ -140,21 +143,21 @@ The remaining target is therefore the original question: compare the complete al
 The formalization uses Lean 4 and Mathlib pinned to \texttt{v4.37.0-rc1}. Trees and the pruning recursion are defined in \texttt{Defs.lean}. \texttt{Mixture.lean} provides finite binary experiments, \texttt{Clusters.lean} proves the component inequality, and \texttt{Expansion.lean} proves the exact link to pruning. \texttt{Splitting.lean} proves the alignment transformation and domination; \texttt{Main.lean} proves equality of upper bounds and the mixture extension.
 
 \begin{center}\small
-\begin{tabular}{@{}p{0.24\textwidth}p{0.68\textwidth}@{}}
+\begin{tabular}{@{}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.68\textwidth}@{}}
 \toprule
 Paper result & Lean declarations\\
 \midrule
-Theorem~\ref{thm:main} & \texttt{universal\_domination}, \texttt{split\_preserves\_rows}\\
+Theorem~\ref{thm:main} & \texttt{universal\_domination}, \texttt{trimmed\_universal\_domination}, \texttt{trim\_preserves\_rows}, \texttt{trim\_preserves\_likelihood}\\
 Lemma~\ref{lem:component} & \texttt{clusterProb\_le}, \texttt{Requirement.marginal\_le}\\
 Lemma~\ref{lem:expansion} & \texttt{expansion\_conditional}, \texttt{expansion\_marginal}, \texttt{expansion\_symbols}\\
 Lemma~\ref{lem:column} & \texttt{site\_split\_bound}, \texttt{site\_nonneg}, \texttt{splitColumn\_score}\\
-Theorem~\ref{thm:bounds} & \texttt{topology\_bounds\_iff}, \texttt{profiled\_bounds\_iff}\\
+Theorem~\ref{thm:bounds} & \texttt{topology\_bounds\_iff}, \texttt{profiled\_bounds\_iff}, \texttt{bounds\_iff\_no\_allgap}\\
 Theorem~\ref{thm:mixtures} & \texttt{finite\_weighted\_mixture\_bound}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Every displayed new theorem uses the proof given above; the random-cluster equivalence is proved rather than postulated. The only placeholders are the intentionally unproved statements in the Palomar Challenge. The proof source contains no \texttt{sorry}. The supplied audit reports transitive axiom dependencies; compiler validation must complete before the draft is described as verified. The code, source manuscript, audit command and Palomar metadata accompany this draft. The work is generated with AI assistance and has not received human mathematical review.
+Every displayed new theorem uses the proof given above; the random-cluster equivalence is proved rather than postulated. The only placeholders are the intentionally unproved statements in the Palomar Challenge. The proof source contains no \texttt{sorry}. The supplied audit reports transitive axiom dependencies; compiler validation must complete before the draft is described as verified. The code, source manuscript, audit command and Palomar metadata accompany this draft. OpenAI Codex (GPT-6 Astra Pro) generated the work. A second research agent independently reviewed the source-model correspondence and mathematical argument; its all-gap-column concern led to the explicit trimming proofs. No human mathematical review is claimed.
 
 \begin{thebibliography}{9}
 \bibitem{liu2012} K. Liu, T. J. Warnow, M. T. Holder, S. M. Nelesen, J. Yu, A. P. Stamatakis, and C. R. Linder. SAT\'e-II: Very fast and accurate simultaneous estimation of multiple sequence alignments and phylogenetic trees. \emph{Systematic Biology} 61(1), 90--106, 2012. \href{https://doi.org/10.1093/sysbio/syr095}{doi:10.1093/sysbio/syr095}.

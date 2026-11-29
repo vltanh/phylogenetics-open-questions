@@ -61,7 +61,7 @@ theorem expansion_conditional (π : Stationary σ) (c : τ → Option σ) (t : T
     (expansion c t).mean (fun u => u.eval π a) = conditional π c t a := by
   induction t generalizing a with
   | leaf i => cases h : c i <;> simp [expansion, Mix.mean, conditional,
-      Requirement.eval, Requirement.closedProb, singletonObservation, matchingWeight, h, eq_comm]
+      Requirement.eval, Requirement.closedProb, singletonObservation, matchingWeight, h]
   | fork l r il ir =>
       simp only [expansion, Mix.mean_bind, Mix.mean, Requirement.eval_join]
       simp only [Mix.mean_mul_left, Mix.mean_mul_right, il, ir, conditional]
