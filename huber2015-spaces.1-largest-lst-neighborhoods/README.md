@@ -18,7 +18,8 @@ proof. Besides the maximum and all equality cases, the paper proves:
 
 * A maximizing network has at most six four-cycles. All other cycles are pentagons.
 * If its neighborhood is within `h` of the maximum, then
-  `9 b₃ + b₄ + 13 E + 11 ℓ ≤ 7h + 6`, where `E` is the sum of
+  `9 b₃ + b₄ + 13 E + 11 ℓ ≤ 7h + rₙ ≤ 7h + 6`, where
+  `rₙ = 7 floor((n+1)/7)+5−n` and `E` is the sum of
   `cycle length − 5` over long cycles, and `ℓ` counts links between cycles.
 * An extremizer satisfies `b₄ + 3(2t + 1 − b) = 7t + 5 − n`, giving at
   most three possible numerical cycle-count profiles at each order.
@@ -45,10 +46,10 @@ These are explicit interpretation boundaries, not hidden Lean assumptions.
 | Paper result | Lean declarations |
 | --- | --- |
 | Leaf budget and link bound | `leaf_balance`, `cycle_bound_rooted`, `cycle_bound` |
-| Deficit identity and obstruction bound | `score_deficit`, `deficit_bound` |
+| Deficit identity and obstruction bound | `score_deficit`, `deficit_bound`, `deficit_gap_identity` |
 | Sharp upper bound and equality criterion | `score_le_maximum`, `score_eq_maximum_iff` |
 | All-order construction and maximum | `canonical_stats`, `maximum_attained`, `largest_lst_score` |
-| Stability and cycle-count classification | `near_maximum_obstructions`, `extremal_square_bound`, `extremal_residue` |
+| Stability and cycle-count classification | `near_maximum_obstructions_sharp`, `residue_le_six`, `extremal_square_bound`, `extremal_residue`, `extremal_cycle_profiles` |
 | Seven-leaf extension and seeds | `grow_stats`, `growTimes_stats`, `seed_stats` |
 
 ## Verification
@@ -66,7 +67,7 @@ cd ..
 python3 checks/verify.py
 ```
 
-The challenge has four intentional theorem holes; the library and solution
+The challenge has five intentional theorem holes; the library and solution
 have none. The axiom audit must show only the standard Lean axioms
 `propext`, `Quot.sound`, and `Classical.choice`.
 
@@ -82,7 +83,7 @@ canonical neighborhood sizes start `6, 10, 13, 17, 21, 25, 29, 33, 37, 40`.
 Project path: `huber2015-spaces.1-largest-lst-neighborhoods/lean`.
 The [Challenge](lean/palomar/LSTExtremum/Challenge.lean) imports only Mathlib
 modules and repeats the library definitions exactly.
-The [Solution](lean/palomar/LSTExtremum/Solution.lean) proves its four targets.
+The [Solution](lean/palomar/LSTExtremum/Solution.lean) proves its five targets.
 [Metadata](lean/palomar/LSTExtremum/formalization.yaml) records the scope and
 the interpretation boundaries, and
 [comparator.json](lean/palomar/LSTExtremum/comparator.json) enables kernel and

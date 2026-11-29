@@ -15,7 +15,10 @@ lemma cost_perturbation (v w : I → E → ℝ) (x : E → ℝ) :
   have h := Finset.sum_le_sum (fun i (_ : i ∈ (Finset.univ : Finset I)) =>
     dist_triangle x (w i) (v i))
   simp only [Finset.sum_add_distrib] at h
-  simpa only [cost, dist_symm (w _) (v _)] using h
+  have he : ∀ i, tropicalDist (w i) (v i) = tropicalDist (v i) (w i) :=
+    fun i => dist_symm _ _
+  simp_rw [he] at h
+  exact h
 
 /-- Approximate minimizers of a perturbed sample remain close to the prescribed center. -/
 theorem median_stability (u x : E → ℝ) (label : E → I)

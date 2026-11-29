@@ -18,9 +18,9 @@ lemma sample_distance (u : E → ℝ) (label : E → I) (hs : Function.Surjectiv
   apply le_antisymm
   · have h := dist_le (blockSample u label ε i) (blockSample u label ε j) (-ε) ε
         (by intro q; by_cases hi : label q = i <;> by_cases hj : label q = j <;>
-          simp [blockSample, hi, hj] <;> linarith)
+          simp [blockSample, hi, hj, hij, Ne.symm hij] <;> linarith)
         (by intro q; by_cases hi : label q = i <;> by_cases hj : label q = j <;>
-          simp [blockSample, hi, hj] <;> linarith)
+          simp [blockSample, hi, hj, hij, Ne.symm hij] <;> linarith)
     linarith
   · have h := pair_le_dist (blockSample u label ε i) (blockSample u label ε j) e f
     simp only [blockSample, he, hf, if_neg hij, if_neg (Ne.symm hij), ite_true] at h

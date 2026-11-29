@@ -59,8 +59,25 @@ theorem grow_stats (C : Cactus) :
     have s6 := sum_update_add c excess (grow (c 0)) 0 (by simpa using h6)
     have s8 := sum_update_add c (fun D => links D + rootGall D)
       (grow (c 0)) 0 (by simp [h7, h8])
-    simp only [grow, leaves, trees, cycles, triangles, squares, excess, rootGall, links]
-    omega
+    refine ⟨s1, s2, ?_, ?_, ?_, ?_, rfl, ?_⟩
+    · change (∑ i, cycles (Function.update c 0 (grow (c 0)) i)) + 1 =
+        (∑ i, cycles (c i)) + 1 + 2
+      omega
+    · change (∑ i, triangles (Function.update c 0 (grow (c 0)) i)) +
+        (if k = 0 then 1 else 0) =
+        (∑ i, triangles (c i)) + (if k = 0 then 1 else 0)
+      omega
+    · change (∑ i, squares (Function.update c 0 (grow (c 0)) i)) +
+        (if k = 1 then 1 else 0) =
+        (∑ i, squares (c i)) + (if k = 1 then 1 else 0)
+      omega
+    · change (∑ i, excess (Function.update c 0 (grow (c 0)) i)) + (k - 2) =
+        (∑ i, excess (c i)) + (k - 2)
+      omega
+    · change (∑ i, (links (Function.update c 0 (grow (c 0)) i) +
+        rootGall (Function.update c 0 (grow (c 0)) i))) =
+        ∑ i, (links (c i) + rootGall (c i))
+      simpa using s8
 
 def growTimes : ℕ → Cactus → Cactus
   | 0, C => C

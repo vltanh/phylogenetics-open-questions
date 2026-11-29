@@ -8,7 +8,6 @@ namespace SignedStar
 
 @[simp] theorem tripod_mass (t : ℝ) : mass (tripodWeights t) = 1 := by
   norm_num [mass, tripodWeights, Fin.sum_univ_succ]
-  ring
 
 theorem tripod_moment (t : ℝ) (a : Fin 3) :
     moment (tripodWeights t) tripodData a =
@@ -26,7 +25,7 @@ theorem tripod_positive_minimizer (t : ℝ) (ht : 0 < t) (x : Star (Fin 3)) :
   have hs : ∀ b : Fin 3, b ≠ 1 →
       moment (tripodWeights t) tripodData b < moment (tripodWeights t) tripodData 1 := by
     intro b hb
-    fin_cases b <;> norm_num [tripod_moment] at hb ⊢ <;> linarith
+    fin_cases b <;> simp_all [tripod_moment] <;> linarith
   rw [unique_ray_minimizer_iff _ _ hW 1 hp hs, tripod_moment, tripod_mass]
   norm_num
 
@@ -41,7 +40,7 @@ theorem tripod_negative_minimizer (t : ℝ) (ht : t < 0) (x : Star (Fin 3)) :
   have hs : ∀ b : Fin 3, b ≠ 2 →
       moment (tripodWeights t) tripodData b < moment (tripodWeights t) tripodData 2 := by
     intro b hb
-    fin_cases b <;> norm_num [tripod_moment] at hb ⊢ <;> linarith
+    fin_cases b <;> simp_all [tripod_moment] <;> linarith
   rw [unique_ray_minimizer_iff _ _ hW 2 hp hs, tripod_moment, tripod_mass]
   norm_num
 
@@ -49,21 +48,26 @@ theorem tripod_zero_minimizer (x : Star (Fin 3)) :
     IsMinimizer (tripodWeights 0) tripodData x ↔
       (x.ray = 1 ∨ x.ray = 2) ∧ x.radius = 1 := by
   have hW : 0 < mass (tripodWeights 0) := by rw [tripod_mass]; norm_num
+  have hall : ∀ a : Fin 3, positiveMoment (tripodWeights 0) tripodData a ≤ 1 := by
+    intro a
+    fin_cases a <;> norm_num [positiveMoment, tripod_moment]
   rw [minimizer_iff _ _ hW]
-  rcases x with ⟨a, r, hr⟩
-  fin_cases a
-  · norm_num [positiveMoment, tripod_moment, tripod_mass]
-    intro _ h
-    have hc := h 1
-    norm_num at hc
-  · simp only [positiveMoment, tripod_moment, tripod_mass]
-    norm_num
-    intro _ a
-    fin_cases a <;> norm_num
-  · simp only [positiveMoment, tripod_moment, tripod_mass]
-    norm_num
-    intro _ a
-    fin_cases a <;> norm_num
+  constructor
+  · rintro ⟨hr, hmax⟩
+    have hne : x.ray ≠ 0 := by
+      intro he
+      have hc := hmax 1
+      norm_num [positiveMoment, tripod_moment, he] at hc
+    have hj : x.ray = 1 ∨ x.ray = 2 := by
+      have hh := x.ray.isLt
+      omega
+    refine ⟨hj, ?_⟩
+    rcases hj with hj | hj <;>
+      simpa [positiveMoment, tripod_moment, tripod_mass, hj] using hr
+  · rintro ⟨hj, hr⟩
+    have hm : positiveMoment (tripodWeights 0) tripodData x.ray = 1 := by
+      rcases hj with hj | hj <;> norm_num [positiveMoment, tripod_moment, hj]
+    exact ⟨by simpa [hm, tripod_mass] using hr, by simpa only [hm] using hall⟩
 
 theorem no_continuous_selector (f : ℝ → Star (Fin 3))
     (hf : ∀ t, IsMinimizer (tripodWeights t) tripodData (f t)) :
@@ -91,5 +95,43 @@ theorem no_continuous_selector (f : ℝ → Star (Fin 3))
   simp only [dist_eq_starDist, starDist, hap, ham, hrp, hrm] at hab
   norm_num at hab
   linarith
+
+theorem negative_witness_moment {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (w : ι → ℝ) (j : ι) (a : Fin 3) :
+    moment w (negativeWitnessData j) a = if a = 0 then w j else -w j := by
+  by_cases ha : a = 0
+  · simp [moment, negativeWitnessData, ha, mul_ite]
+  · simp [moment, negativeWitnessData, ha, mul_ite, mul_neg]
+
+theorem any_negative_weight_nonunique {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (w : ι → ℝ) (hW : 0 < mass w) (j : ι) (hj : w j < 0) :
+    ∃ (v : ι → Star (Fin 3)) (x y : Star (Fin 3)),
+      IsMinimizer w v x ∧ IsMinimizer w v y ∧ 0 < starDist x y := by
+  let v := negativeWitnessData j
+  let r := -w j / mass w
+  have hp : 0 < -w j := neg_pos.mpr hj
+  have hr : 0 < r := div_pos hp hW
+  have hmax : ∀ a : Fin 3, positiveMoment w v a ≤ -w j := by
+    intro a
+    dsimp only [positiveMoment, v]
+    rw [negative_witness_moment]
+    by_cases ha : a = 0
+    · rw [if_pos ha, max_eq_left hj.le]
+      exact hp.le
+    · rw [if_neg ha, max_eq_right hp.le]
+  have hmin (a : Fin 3) (ha : a ≠ 0) :
+      IsMinimizer w v (⟨a, r, hr.le⟩ : Star (Fin 3)) := by
+    have hm : positiveMoment w v a = -w j := by
+      dsimp only [positiveMoment, v]
+      rw [negative_witness_moment, if_neg ha, max_eq_right hp.le]
+    rw [minimizer_iff _ _ hW]
+    change r = positiveMoment w v a / mass w ∧
+      ∀ b, positiveMoment w v b ≤ positiveMoment w v a
+    rw [hm]
+    exact ⟨rfl, hmax⟩
+  refine ⟨v, ⟨1, r, hr.le⟩, ⟨2, r, hr.le⟩,
+    hmin 1 (by decide), hmin 2 (by decide), ?_⟩
+  change 0 < r + r
+  exact add_pos hr hr
 
 end SignedStar

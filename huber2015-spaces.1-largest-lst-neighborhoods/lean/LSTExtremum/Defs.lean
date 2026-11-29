@@ -84,6 +84,9 @@ def lstScore (C : Cactus) : ℤ :=
 /-- For n ≥ 4 this equals max(0, ceil((n - 5) / 7)). -/
 def target (n : ℕ) : ℕ := (n + 1) / 7
 
+/-- The residue controlling the obstruction budget; it lies in 0, ..., 6. -/
+def residue (n : ℕ) : ℕ := 7 * target n + 5 - n
+
 def maximum (n : ℕ) : ℤ := 4 * (n : ℤ) - 10 - target n
 
 /-- No triangles and no cycles longer than five means every cycle has

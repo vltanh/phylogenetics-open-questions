@@ -39,7 +39,7 @@ theorem leaf_balance (C : Cactus) :
         ∑ i, (trees (c i) + 3 * cycles (c i) + excess (c i) + 1) :=
       Finset.sum_congr rfl (fun i _ => ih i)
     simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
-      Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one] at h
+      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one] at h
     simp only [leaves, triangles, squares, trees, cycles, excess]
     split_ifs <;> omega
 
@@ -71,6 +71,16 @@ than the largest possible residue of the ceiling bound. -/
 theorem deficit_bound (C : Cactus) :
     taxa C + 9 * triangles C + squares C + 13 * excess C + 11 * links C ≤
       7 * deficit C + 5 := by
+  have h := leaf_balance C
+  have hb := cycle_bound C
+  simp only [taxa, deficit]
+  omega
+
+/-- The obstruction inequality loses exactly three times the unused
+capacity in the cycle-link bound. -/
+theorem deficit_gap_identity (C : Cactus) :
+    taxa C + 9 * triangles C + squares C + 13 * excess C + 11 * links C +
+      3 * (2 * trees C + links C + 1 - cycles C) = 7 * deficit C + 5 := by
   have h := leaf_balance C
   have hb := cycle_bound C
   simp only [taxa, deficit]

@@ -117,6 +117,9 @@ def tripodData (i : Fin 3) : Star (Fin 3) := ⟨i, 1, by norm_num⟩
 def tripodWeights (t : ℝ) (i : Fin 3) : ℝ :=
   if i = 0 then -1 else if i = 1 then 1 + t else 1 - t
 
+def negativeWitnessData {ι : Type*} [DecidableEq ι] (j i : ι) : Star (Fin 3) :=
+  ⟨0, if i = j then 1 else 0, by split_ifs <;> norm_num⟩
+
 
 end SignedStar
 
@@ -180,6 +183,12 @@ theorem tripod_zero_minimizer (x : Star (Fin 3)) :
 theorem no_continuous_selector (f : ℝ → Star (Fin 3))
     (hf : ∀ t, IsMinimizer (tripodWeights t) tripodData (f t)) :
     ¬ ContinuousAt f 0 := by
+  sorry
+
+theorem any_negative_weight_nonunique {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (w : ι → ℝ) (hW : 0 < mass w) (j : ι) (hj : w j < 0) :
+    ∃ (v : ι → Star (Fin 3)) (x y : Star (Fin 3)),
+      IsMinimizer w v x ∧ IsMinimizer w v y ∧ 0 < starDist x y := by
   sorry
 
 end SignedStarChallenge

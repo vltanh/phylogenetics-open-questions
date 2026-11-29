@@ -117,5 +117,8 @@ def tripodData (i : Fin 3) : Star (Fin 3) := ⟨i, 1, by norm_num⟩
 def tripodWeights (t : ℝ) (i : Fin 3) : ℝ :=
   if i = 0 then -1 else if i = 1 then 1 + t else 1 - t
 
+def negativeWitnessData {ι : Type*} [DecidableEq ι] (j i : ι) : Star (Fin 3) :=
+  ⟨0, if i = j then 1 else 0, by split_ifs <;> norm_num⟩
+
 
 end SignedStar

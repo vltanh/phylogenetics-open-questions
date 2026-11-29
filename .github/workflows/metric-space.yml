@@ -41,19 +41,21 @@ jobs:
           build: 'false'
           test: 'false'
           lint: 'false'
-      - name: Build the mathematical library
+      - name: Build the library and submission modules
         working-directory: ${{ matrix.directory }}/lean
-        run: lake build ${{ matrix.target }}
+        run: lake build
       - name: Check the statements and axioms
         working-directory: ${{ matrix.directory }}/lean
         run: |
-          if test -f scripts/Audit.lean; then lake env lean scripts/Audit.lean; fi
-          if test -f scripts/sync_challenge_defs.py; then python3 scripts/sync_challenge_defs.py --check; fi
-          for config in palomar/*/comparator.json; do
-            test -f "$config" || continue
-            lake comparator --config="$config"
+          lake env lean scripts/Audit.lean
+          for script in scripts/sync_challenge*.py; do
+            python3 "$script" --check
           done
+          if test -f scripts/check_statements.py; then python3 scripts/check_statements.py; fi
+          configs=(palomar/*/comparator.json)
+          test "${#configs[@]}" -eq 1
+          test -f "${configs[0]}"
+          lake comparator --config="${configs[0]}"
       - name: Run independent finite checks
         working-directory: ${{ matrix.directory }}
-        run: |
-          if test -f checks/verify.py; then python3 checks/verify.py; fi
+        run: python3 checks/verify.py

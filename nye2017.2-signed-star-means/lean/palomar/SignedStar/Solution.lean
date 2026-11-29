@@ -66,4 +66,10 @@ theorem no_continuous_selector (f : ℝ → Star (Fin 3))
     ¬ ContinuousAt f 0 := by
   exact SignedStar.no_continuous_selector f hf
 
+theorem any_negative_weight_nonunique {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (w : ι → ℝ) (hW : 0 < mass w) (j : ι) (hj : w j < 0) :
+    ∃ (v : ι → Star (Fin 3)) (x y : Star (Fin 3)),
+      IsMinimizer w v x ∧ IsMinimizer w v y ∧ 0 < starDist x y := by
+  exact SignedStar.any_negative_weight_nonunique w hW j hj
+
 end SignedStarChallenge

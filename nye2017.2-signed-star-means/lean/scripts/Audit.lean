@@ -17,3 +17,5 @@ import SignedStar.Solution
 #print axioms SignedStar.tripod_zero_minimizer
 #print axioms SignedStar.no_continuous_selector
 #print axioms SignedStarChallenge.no_continuous_selector
+
+#print axioms SignedStar.any_negative_weight_nonunique

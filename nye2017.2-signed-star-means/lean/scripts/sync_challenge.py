@@ -16,6 +16,7 @@ items = [
  ('Selector', 'tripod_negative_minimizer', 't ht x'),
  ('Selector', 'tripod_zero_minimizer', 'x'),
  ('Selector', 'no_continuous_selector', 'f hf'),
+ ('Selector', 'any_negative_weight_nonunique', 'w hW j hj'),
 ]
 intro = '''\nnamespace SignedStarChallenge
 open SignedStar

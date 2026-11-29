@@ -15,7 +15,19 @@ lemma lower_level_strict {height : I → ℝ} {ε : ℝ} (hε : 0 ≤ ε)
     (i j k : I) (hjk : height j < height k) :
     height j - (if j = i then ε else 0) < height k - (if k = i then ε else 0) := by
   have hg := hgap j k hjk
-  by_cases hj : j = i <;> by_cases hk : k = i <;> simp [hj, hk] <;> linarith
+  by_cases hj : j = i
+  · subst j
+    by_cases hk : k = i
+    · subst k
+      exact False.elim ((lt_irrefl _) hjk)
+    · simp only [ite_true, if_neg hk]
+      linarith
+  · by_cases hk : k = i
+    · subst k
+      simp only [if_neg hj, ite_true]
+      linarith
+    · simp only [if_neg hj, if_neg hk, sub_zero]
+      exact hjk
 
 /-- Lowering one distance level by less than every gap preserves every comparison. -/
 theorem block_same_order (u : E → ℝ) (label : E → I) (height : I → ℝ)

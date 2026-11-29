@@ -6,6 +6,10 @@ public import LSTExtremum.Counts
 
 namespace LSTExtremum
 
+theorem residue_le_six (n : ℕ) : residue n ≤ 6 := by
+  simp only [residue, target]
+  omega
+
 theorem target_le_deficit (C : Cactus) : target (taxa C) ≤ deficit C := by
   have h := deficit_bound C
   simp only [target]
@@ -46,16 +50,26 @@ theorem extremal_square_bound (C : Cactus) (h : ExtremalStructure C) :
   simp only [deficit, ht, he, hl, htree, target] at hb
   omega
 
-/-- A stability estimate controlling every kind of non-extremal local feature. -/
-theorem near_maximum_obstructions (C : Cactus) (q : ℕ)
+/-- The residue-dependent stability estimate. -/
+theorem near_maximum_obstructions_sharp (C : Cactus) (q : ℕ)
     (h : maximum (taxa C) - q ≤ lstScore C) :
-    9 * triangles C + squares C + 13 * excess C + 11 * links C ≤ 7 * q + 6 := by
+    9 * triangles C + squares C + 13 * excess C + 11 * links C ≤
+      7 * q + residue (taxa C) := by
   have hs := score_deficit C
   have hb := deficit_bound C
   have hd : deficit C ≤ target (taxa C) + q := by
     simp only [maximum] at h
     omega
   simp only [target] at hd
+  simp only [residue, target]
+  omega
+
+/-- A uniform stability estimate independent of the number of taxa modulo seven. -/
+theorem near_maximum_obstructions (C : Cactus) (q : ℕ)
+    (h : maximum (taxa C) - q ≤ lstScore C) :
+    9 * triangles C + squares C + 13 * excess C + 11 * links C ≤ 7 * q + 6 := by
+  have hs := near_maximum_obstructions_sharp C q h
+  have hr := residue_le_six (taxa C)
   omega
 
 /-- The seven residue classes leave at most three possible square counts. -/
@@ -71,5 +85,19 @@ theorem extremal_residue (C : Cactus) (h : ExtremalStructure C) :
   simp only [ht, he, taxa] at hbal ⊢
   simp only [taxa] at htree
   omega
+
+/-- At most three numerical cycle-count profiles remain: the unused cycle
+capacity is 0, 1, or 2 and determines the square count uniquely. -/
+theorem extremal_cycle_profiles (C : Cactus) (h : ExtremalStructure C) :
+    ∃ d : Fin 3,
+      2 * trees C + 1 - cycles C = d.val ∧
+      squares C + 3 * d.val = residue (taxa C) := by
+  have he := extremal_residue C h
+  have hr := residue_le_six (taxa C)
+  have hd : 2 * trees C + 1 - cycles C < 3 := by
+    simp only [residue] at hr
+    omega
+  refine ⟨⟨2 * trees C + 1 - cycles C, hd⟩, rfl, ?_⟩
+  simpa only [residue] using he
 
 end LSTExtremum

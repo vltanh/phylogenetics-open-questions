@@ -33,12 +33,12 @@ theorem four_ultrametric : IsUltrametric fourCenter := by
       apply max_le
       · exact le_trans (le_max_left _ _) (le_max_left _ _)
       · exact le_trans (le_max_left _ _) (le_max_right _ _)
-    have hh : (max a.val b.val : ℝ) ≤ max (max a.val c.val : ℕ) (max b.val c.val : ℕ) := by
-      exact_mod_cast h
+    have hn : 2 * max a.val b.val ≤ max (2 * max a.val c.val) (2 * max b.val c.val) := by
+      rcases le_max_iff.mp h with hl | hr
+      · exact le_trans (Nat.mul_le_mul_left 2 hl) (le_max_left _ _)
+      · exact le_trans (Nat.mul_le_mul_left 2 hr) (le_max_right _ _)
     unfold fourCenter
-    rcases le_max_iff.mp hh with hl | hr
-    · exact le_trans (mul_le_mul_of_nonneg_left hl (by norm_num)) (le_max_left _ _)
-    · exact le_trans (mul_le_mul_of_nonneg_left hr (by norm_num)) (le_max_right _ _)
+    exact_mod_cast hn
 
 theorem four_label_surjective : Function.Surjective fourLabel := by
   intro i
@@ -73,7 +73,8 @@ theorem four_gap (i j : Fin 3) (h : fourHeight i < fourHeight j) :
 
 theorem four_small (p : TaxonPair (Fin 4)) : (1 : ℝ) < fourCenter p := by
   have hp := four_max_pos p
-  have hh : (1 : ℝ) ≤ (max p.val.1.val p.val.2.val : ℕ) := by exact_mod_cast hp
+  have hn : 1 ≤ max p.val.1.val p.val.2.val := hp
+  have hh : (1 : ℝ) ≤ (max p.val.1.val p.val.2.val : ℕ) := by exact_mod_cast hn
   unfold fourCenter
   linarith
 

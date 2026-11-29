@@ -98,9 +98,10 @@ of links, and put
 The next result controls departures from the extremal structure.
 
 \begin{theorem}[Stability and finite numerical classification]\label{thm:stability}
+Put $r_n=7q_n+5-n\in\{0,1,\ldots,6\}$.
 If $|\Ga(N)|\ge M_n-h$, where $h$ is a nonnegative integer, then
 \begin{equation}\label{eq:stability}
- 9b_3(N)+b_4(N)+13E(N)+11\ell(N)\le7h+6.
+ 9b_3(N)+b_4(N)+13E(N)+11\ell(N)\le7h+r_n\le7h+6.
 \end{equation}
 Consequently, a maximizing network has at most six four-cycles.
 If $b(N)$ denotes its total number of cycles and $t=t(N)=q_n$, then
@@ -108,7 +109,8 @@ If $b(N)$ denotes its total number of cycles and $t=t(N)=q_n$, then
  b_4(N)+3\bigl(2t+1-b(N)\bigr)=7t+5-n.
 \end{equation}
 The right side is in $\{0,1,\ldots,6\}$. Thus at most three numerical pairs
-$(b_4,2t+1-b)$ are possible for a fixed $n$.
+$(b_4,2t+1-b)$ are possible for a fixed $n$: their second coordinate
+is $0$, $1$, or $2$, and determines the first.
 \end{theorem}
 
 \section{Blob trees and the counting argument}
@@ -177,6 +179,10 @@ One has
  |\Ga(N)|&=4n-10-p,\label{eq:deficit}\\
  n+9b_3+b_4+13E+11\ell&\le7p+5.\label{eq:key}
 \end{align}
+More precisely, for $d=2t+\ell+1-b\ge0$,
+\begin{equation}\label{eq:gap}
+ n+9b_3+b_4+13E+11\ell+3d=7p+5.
+\end{equation}
 \end{lemma}
 \begin{proof}
 Substitute~\eqref{eq:budget} in~\eqref{eq:published} for the first identity.
@@ -185,6 +191,7 @@ For the second, combine~\eqref{eq:budget} and~\eqref{eq:link} to obtain
  n-2\le7t+3\ell+3-2b_3-b_4+E.
 \]
 Replace $t$ by $p-b_3-2E-2\ell$ and rearrange.
+Retaining the slack $3d$ in the same calculation gives~\eqref{eq:gap}.
 \end{proof}
 
 Since $n\le7p+5$, integrality implies $p\ge q_n$.
@@ -199,11 +206,13 @@ neighborhood count is exactly $M_n$. This proves the equality criterion.
 The existence required to call it a maximum is established in the next section.
 
 More generally, $|\Ga(N)|\ge M_n-h$ implies $p\le q_n+h$.
-Substitution into~\eqref{eq:key} proves~\eqref{eq:stability}.
+Substitution into~\eqref{eq:key} proves~\eqref{eq:stability}; the
+residue bound follows from $r_n=6-((n+1)\bmod7)$.
 For an extremizer,~\eqref{eq:budget} becomes $n-2=t+3b-b_4$;
 rearranging gives~\eqref{eq:residue}. Its second term is nonnegative by
 the link bound, so $0\le b_4\le7t+5-n\le6$. A number in this range
-has at most three representations as $b_4+3d$ with $b_4,d\ge0$.
+has at most three representations as $b_4+3d$ with $b_4,d\ge0$,
+because necessarily $d\in\{0,1,2\}$.
 This proves Theorem~\ref{thm:stability}.
 
 \section{Attainment for every number of taxa}
@@ -281,10 +290,11 @@ are proved by the arguments in this paper.
 Mathematical statement & Lean declaration\\
 \midrule
 Lemma~\ref{lem:counts} & \texttt{leaf\_balance}, \texttt{cycle\_bound\_rooted}, \texttt{cycle\_bound}\\
-Lemma~\ref{lem:deficit} & \texttt{score\_deficit}, \texttt{deficit\_bound}\\
+Lemma~\ref{lem:deficit} & \texttt{score\_deficit}, \texttt{deficit\_bound}, \texttt{deficit\_gap\_identity}\\
 Theorem~\ref{thm:main}, upper bound and equality & \texttt{score\_le\_maximum}, \texttt{score\_eq\_maximum\_iff}\\
 Theorem~\ref{thm:main}, all-order attainment & \texttt{canonical\_stats}, \texttt{maximum\_attained}, \texttt{largest\_lst\_score}\\
-Theorem~\ref{thm:stability} & \texttt{near\_maximum\_obstructions}, \texttt{extremal\_square\_bound}, \texttt{extremal\_residue}\\
+Theorem~\ref{thm:stability}, stability & \texttt{near\_maximum\_obstructions\_sharp}, \texttt{residue\_le\_six}, \texttt{extremal\_square\_bound}\\
+Theorem~\ref{thm:stability}, count profiles & \texttt{extremal\_residue}, \texttt{extremal\_cycle\_profiles}\\
 Lemma~\ref{lem:growth} & \texttt{grow\_stats}, \texttt{growTimes\_stats}\\
 Seven base networks & \texttt{seed\_stats}\\
 \bottomrule

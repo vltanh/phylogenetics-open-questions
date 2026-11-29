@@ -19,15 +19,23 @@ theorem score_eq_maximum_iff (C : Cactus) :
   exact LSTExtremum.score_eq_maximum_iff C
 
 /-- Quantitative control of non-extremal local features. -/
-theorem near_maximum_obstructions (C : Cactus) (q : ℕ)
+theorem near_maximum_obstructions_sharp (C : Cactus) (q : ℕ)
     (h : maximum (taxa C) - q ≤ lstScore C) :
-    9 * triangles C + squares C + 13 * excess C + 11 * links C ≤ 7 * q + 6 := by
-  exact LSTExtremum.near_maximum_obstructions C q h
+    9 * triangles C + squares C + 13 * excess C + 11 * links C ≤
+      7 * q + residue (taxa C) := by
+  exact LSTExtremum.near_maximum_obstructions_sharp C q h
 
 /-- Residue classification of the cycle counts of maximizers. -/
 theorem extremal_residue (C : Cactus) (h : ExtremalStructure C) :
     squares C + 3 * (2 * trees C + 1 - cycles C) =
       7 * target (taxa C) + 5 - taxa C := by
   exact LSTExtremum.extremal_residue C h
+
+/-- At most three count profiles, indexed by the unused cycle capacity. -/
+theorem extremal_cycle_profiles (C : Cactus) (h : ExtremalStructure C) :
+    ∃ d : Fin 3,
+      2 * trees C + 1 - cycles C = d.val ∧
+      squares C + 3 * d.val = residue (taxa C) := by
+  exact LSTExtremum.extremal_cycle_profiles C h
 
 end LSTExtremumChallenge
