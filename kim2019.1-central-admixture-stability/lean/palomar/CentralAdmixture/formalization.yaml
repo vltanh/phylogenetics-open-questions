@@ -1,0 +1,157 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Two-source central-leaf stability for neighbor joining and a three-source obstruction"
+  description: >-
+    Reviewed, uncompiled Lean proof drafts for catalogue question kim2019.1. For a fifth
+    taxon formed by a linear mixture of two of four original taxa, with positive parent
+    distance and an interior mixture weight, every neighbor-joining output with the fifth
+    taxon central restricts to an optimal source quartet. All five-taxon ties and an arbitrary
+    common pendant offset are permitted. An exact strict-metric three-parent counterexample,
+    and its positive-scaling/nonnegative-pendant family, establish failure beyond two parents.
+    Definitions use actual Q minimization and the neighbor-joining reduction.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+repository:
+  role: substantive-development
+
+classification:
+  arxiv: ["q-bio.PE", "math.CO"]
+  msc2020: ["92D15", "05C05"]
+
+sources:
+  - title: "Two-source central-leaf stability for neighbor joining and a three-source obstruction"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.tex in kim2019.1-central-admixture-stability"
+    relationship: formalizes
+    note: "The accompanying draft paper. Every numbered result has a matching Lean proof draft; no compilation or external review is claimed."
+    author_endorsement: participated
+  - title: "Mathematical and simulation-based analysis of the behavior of admixed taxa in the neighbor-joining algorithm"
+    authors: ["Jaehee Kim", "Filippo Disanto", "Naama M. Kopelman", "Noah A. Rosenberg"]
+    id: "doi:10.1007/s11538-018-0444-0"
+    type: article
+    location: "Bulletin of Mathematical Biology 81 (2019), 452-493, Section 4.1, p. 479"
+    relationship: background
+    note: "Poses the central-leaf forbidden-topology question under two-source linear admixture; catalogue kim2019.1."
+    author_endorsement: not-contacted
+  - title: "Admixed populations in the neighbor-joining algorithm: a geometric analysis with five taxa"
+    authors: ["Joy Z. Zhang", "Wai Tung Lo", "Michael Stillman", "Jaehee Kim"]
+    id: "doi:10.1101/2024.10.18.619141"
+    type: preprint
+    location: "bioRxiv (2024), final discussion"
+    relationship: background
+    note: "Develops the five-taxon admixture cones and cherry-order results; identifies source-tree stability as a future direction. No blanket claim that clustering-order results are new is made."
+    author_endorsement: not-contacted
+  - title: "Polyhedral geometry of phylogenetic rogue taxa"
+    authors: ["Maria Angelica Cueto", "Frederick A. Matsen"]
+    id: "doi:10.1007/s11538-010-9556-x"
+    type: article
+    location: "Bulletin of Mathematical Biology 73 (2011), 1202-1226, Theorem 3.5"
+    relationship: background
+    note: "The BME forbidden-topology result motivates the NJ question; it is not assumed in the Lean proof."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All numbered results of the paper are represented by 22 reviewed proof drafts, with exact
+    static equality of library/Challenge/Solution signatures. Compilation, elaborated axiom
+    auditing, Comparator, and NanoDa have not been run. Theorem 4 is set-valued when the source
+    quartet ties; Corollary 5 gives preservation of a unique source quartet. General taxon
+    counts, nonlinear admixture, zero parent distance, and endpoint weights are outside scope.
+    Theorem 7 gives an exact three-parent strict-metric obstruction; Theorem 8 supplies the
+    positive-scaling/nonnegative-pendant family. No Palomar submission or acceptance is claimed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "CentralAdmixture.central_preserves_quartet"
+      file: "CentralAdmixture/Main.lean"
+      sorry_count: 0
+      comparator_config: "palomar/CentralAdmixture/comparator.json"
+      literature_dependencies: []
+    - declaration: "CentralAdmixture.three_parent_rogue"
+      file: "CentralAdmixture/Main.lean"
+      sorry_count: 0
+      comparator_config: "palomar/CentralAdmixture/comparator.json"
+      literature_dependencies: []
+    - declaration: "CentralAdmixture.three_parent_family"
+      file: "CentralAdmixture/Main.lean"
+      sorry_count: 0
+      comparator_config: "palomar/CentralAdmixture/comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel agents selected a tractable question, searched primary literature, developed
+        polynomial certificates and an exact three-parent metric counterexample, wrote the
+        Lean proof draft and paper, and separately reviewed the actual NJ trace definitions
+        and algebra. Exact rational Python checks and static package checks were run.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared Linux workspace"
+      prompting_notes: >-
+        The maintainer requested substantive progress on gene-tree estimation open questions,
+        parallel work, a paper and matching Lean proof draft without compilation, and Palomar
+        packaging using fischer2025-perfect.3-fixing-taxon-extremum as the reference layout.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer directed the work. Agents wrote the mathematical argument, proof scripts,
+    paper, checks, and metadata. Independent human review and kernel verification are pending.
+    All 22 Challenge holes are deliberate and excluded from the reported sorry count.
+
+fidelity:
+  divergences: >-
+    The paper and Lean use the same finite matrix definitions and six actual NJ central-leaf
+    histories. The formalization uses zero-based indices and the paper uses one-based indices.
+    The paper's four comparison rows are separate Lean declarations. No unproved NJ consistency
+    or BME theorem is assumed. Mechanical acceptance of the draft scripts remains unverified.
+
+review:
+  status: agent-reviewed-uncompiled
+  reviewers: ["OpenAI Codex research agent", "OpenAI Codex integration agent"]
+  notes: >-
+    Reviewed the polynomial identities, all six central-leaf cases, the strict-metric
+    three-parent witness, and the paper/Lean scope. Static checks confirm identical shared
+    definitions and all 22 theorem signatures. Exact rational tests check 1000 two-parent
+    matrices plus the witness and nine family instances. These are supplementary checks,
+    not kernel verification. No independent human reviewer or author of the cited source
+    papers has endorsed the result. Historical priority remains subject to review.
+
+alignment:
+  namespace: "CentralAdmixtureChallenge"
+  status: "reviewed-proof-draft-uncompiled"
+  statements:
+    - {source: "Lemma 1: NJ quartet criterion", lean: "CentralAdmixtureChallenge.four_pair_iff", module: "CentralAdmixture.Solution"}
+    - {source: "Lemma 1: complementary pair", lean: "CentralAdmixtureChallenge.four_complement_iff", module: "CentralAdmixture.Solution"}
+    - {source: "Lemma 2: row 13 certificate", lean: "CentralAdmixtureChallenge.first13_certificate", module: "CentralAdmixture.Solution"}
+    - {source: "Lemma 2: row 13 optimality and strict gap", lean: "CentralAdmixtureChallenge.first13_optimal", module: "CentralAdmixture.Solution"}
+    - {source: "Lemma 2: row 24 certificate", lean: "CentralAdmixtureChallenge.first24_certificate", module: "CentralAdmixture.Solution"}
+    - {source: "Lemma 2: row 24 optimality and strict gap", lean: "CentralAdmixtureChallenge.first24_optimal", module: "CentralAdmixture.Solution"}
+    - {source: "Lemma 2: row 14 certificate", lean: "CentralAdmixtureChallenge.first14_certificate", module: "CentralAdmixture.Solution"}
+    - {source: "Lemma 2: row 14 optimality and strict gap", lean: "CentralAdmixtureChallenge.first14_optimal", module: "CentralAdmixture.Solution"}
+    - {source: "Lemma 2: row 23 certificate", lean: "CentralAdmixtureChallenge.first23_certificate", module: "CentralAdmixture.Solution"}
+    - {source: "Lemma 2: row 23 optimality and strict gap", lean: "CentralAdmixtureChallenge.first23_optimal", module: "CentralAdmixture.Solution"}
+    - {source: "Lemma 3(1)", lean: "CentralAdmixtureChallenge.sources_not_first", module: "CentralAdmixture.Solution"}
+    - {source: "Lemma 3(2)", lean: "CentralAdmixtureChallenge.sources_not_second", module: "CentralAdmixture.Solution"}
+    - {source: "Theorem 4(1)", lean: "CentralAdmixtureChallenge.sources_not_central", module: "CentralAdmixture.Solution"}
+    - {source: "Theorem 4(2)", lean: "CentralAdmixtureChallenge.central_preserves_quartet", module: "CentralAdmixture.Solution"}
+    - {source: "Corollary 5", lean: "CentralAdmixtureChallenge.unique_quartet_preserved", module: "CentralAdmixture.Solution"}
+    - {source: "Corollary 6", lean: "CentralAdmixtureChallenge.source_cherry_forces_noncentral", module: "CentralAdmixture.Solution"}
+    - {source: "Theorem 7(1)", lean: "CentralAdmixtureChallenge.three_parent_metric", module: "CentralAdmixture.Solution"}
+    - {source: "Theorem 7(2)", lean: "CentralAdmixtureChallenge.three_parent_source_unique", module: "CentralAdmixture.Solution"}
+    - {source: "Theorem 7(3)", lean: "CentralAdmixtureChallenge.three_parent_first_unique", module: "CentralAdmixture.Solution"}
+    - {source: "Theorem 7(4)", lean: "CentralAdmixtureChallenge.three_parent_second_strict", module: "CentralAdmixture.Solution"}
+    - {source: "Theorem 7(5)", lean: "CentralAdmixtureChallenge.three_parent_rogue", module: "CentralAdmixture.Solution"}
+    - {source: "Theorem 8", lean: "CentralAdmixtureChallenge.three_parent_family", module: "CentralAdmixture.Solution"}
+
+acknowledgements: "Lean 4, Mathlib, and the authors of the cited NJ and admixture studies."
