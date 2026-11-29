@@ -1,0 +1,184 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\restr}[2]{#1|_{#2}}
+\title{Exact amalgamation of Bayesian tree posteriors\\on a common taxon core}
+\author{The-Anh Vu-Le\\\small Research draft developed with OpenAI Codex}
+\date{Research draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let finitely many rooted binary tree distributions have taxon sets with the same nonempty pairwise intersection. We give an exact solution of the weighted forward-Kullback--Leibler supertree objective without imposing a subsplit-Bayesian-network family. Its minimum is the weighted Jensen--Shannon divergence of the induced distributions on the common core. Every optimal local marginal retains its original conditional tree law given a positive-mass core topology and replaces only the core marginal by the weighted arithmetic mean. Missing core support is filled explicitly. A constructive binary-tree amalgamation and a latent-core sampler attain this value for any number of taxa and local analyses. A gap identity quantifies every departure from optimality. This is an exact special-case characterization of a previously studied objective, not a claim to recover the posterior of a pooled sequence analysis.
+\end{abstract}
+
+\section{Problem, prior work, and scope}
+Huelsenbeck et al.\ \cite{huelsenbeck} proposed constructing large Bayesian trees from smaller overlapping analyses. That broad program has since been pursued, including the Bayesian supertree work reviewed and extended by Karcher, Zhang and Matsen\ \cite{karcher}. The catalogue entry \texttt{huelsenbeck2001.4} is therefore not a wholly untouched problem despite its open label. We address a precise unrestricted optimization question within that program.
+
+Karcher et al. define the weighted forward-KL objective
+\begin{equation}\label{eq:objective}
+ L(Q)=\sum_{i=1}^k w_i\KL(P_i\Vert Q_i),\qquad
+ Q_i=\restr{Q}{X_i},\quad w_i>0,\quad \sum_iw_i=1,
+\end{equation}
+and optimize tractable subsplit-network parameterizations. Here $Q$ ranges over all finite distributions on rooted binary trees on $X=\bigcup_iX_i$. We assume a \emph{sunflower taxon cover}:
+\[
+ X_i=C\mathbin{\dot\cup} A_i,\qquad C\ne\varnothing,
+ \qquad A_i\cap A_j=\varnothing\quad(i\ne j).
+\]
+Every pair of overlapping taxon sets is a sunflower; the result also permits arbitrarily many petals. No bound is imposed on $|C|$, $|A_i|$, or $k$. Only rooted binary topology is considered, not branch lengths or unresolved trees. A single analysis is permitted, with its entire taxon set as core.
+
+The information identities used below are standard finite-distribution identities. In particular, Abbas\ \cite{abbas} characterizes linear and log-linear pools by KL objectives, and Goudie et al.\ \cite{goudie} develop marginal replacement and conditional-product joining as Markov melding. This scoped characterization note supplies a simultaneous binary-tree lift, an explicit optimizer and full optimizer characterization for this cover class, treatment of absent core support, and an exact sampler. We did not find this combined characterization in the cited supertree paper; the literature check does not certify exhaustive novelty. Neither the general program nor the generic KL chain rule is claimed as new.
+
+\section{Concrete tree coordinates and amalgamation}
+A rooted binary tree is a leaf or an unordered pair of rooted binary trees, with distinct taxon labels. Plane representatives are used computationally; interchanging children does not change topology. Restriction deletes unselected leaves and suppresses vertices with one surviving child.
+
+Fix a plane representative $s$ of a nonempty binary core tree. An \emph{attachment decoration} of $s$ consists of a list of private rooted subtrees on each incoming backbone edge, including the stem above the core root. A leaf core also has this stem. To decode, attach the subtrees in their list order while traversing the edge. Private subtrees are disjoint and together contain the private taxa exactly once. At a core branching vertex its two decorated child trees are joined. All lists may be empty.
+
+\begin{lemma}[Attachment coordinates]\label{thm:coords}
+Every binary tree with a nonempty restriction to $C$ decomposes into its induced core and attachment lists, up to interchanging children. Decomposition computes the literal induced core. Pruning preserves the multiplicity of every retained taxon; interchanging children also preserves these multiplicities.
+\end{lemma}
+\begin{proof}
+Recursively classify a subtree as all-private or containing core taxa. Two all-private children combine into an all-private subtree. If exactly one child contains core taxa, put the other child at the front of that child's incoming attachment list, interchanging children when necessary. If both contain core taxa, join their core roots and leave the new root list empty. This recursive construction decodes to the original unordered tree, and the identical case distinction computes its core restriction. The multiplicity assertions follow by addition at binary vertices. Common core representatives can be oriented consistently before their lists are combined; no topology is altered by this coordinate choice.
+\end{proof}
+
+For a tuple of decorations on the same core $s$, tag each private subtree by its petal. At each backbone edge, concatenate the attachment lists in a fixed petal order. Decode the resulting decoration. Denote this deterministic construction by $G_s(t_1,\ldots,t_k)$.
+
+\begin{theorem}[Simultaneous binary-tree lift and sampler]\label{thm:lift}
+For any tuple with $\restr{t_i}{C}=s$, the construction yields a binary tree satisfying
+\[
+ \restr{G_s(t_1,\ldots,t_k)}{X_i}=t_i\quad\text{for every }i.
+\]
+Let $r$ be any distribution on core trees and $a_i(\cdot\mid s)$ any distribution on local extensions of $s$. The algorithm that draws $s\sim r$, independently draws $t_i\sim a_i(\cdot\mid s)$, and returns $G_s(t_1,\ldots,t_k)$ is normalized and has local marginal
+\begin{equation}\label{eq:marginal}
+ Q_i(t)=r(s)a_i(t\mid s),\qquad s=\restr{t}{C}.
+\end{equation}
+Repeated output trees are aggregated, so injectivity of $G_s$ is unnecessary.
+\end{theorem}
+\begin{proof}
+Deleting all other petals removes exactly their attachment-list entries. The original list remains on every core edge. Induction on the core proves literal pruning equality. Every retained label has its original multiplicity by Lemma~\ref{thm:coords}, so distinct labels and the required full leaf set are preserved. The list construction supplies some amalgamations, not an enumeration of every possible amalgamation.
+
+The probability of a core/tuple atom is $r(s)\prod_i a_i(t_i\mid s)$. Summing the product over all tuples gives $r(s)$, and then summing over $s$ gives one. Fixing coordinate $i$ gives $r(s)a_i(t_i\mid s)$ because every other conditional sums to one. The pruning identity transfers these coordinate marginals to the decoded tree distribution. Summing over repeated outputs does not change a marginal.
+\end{proof}
+
+This is an existence and sampling construction. We make no assertion that its coupling has maximum global entropy. The number of trees above different tuples can vary, and that multiplicity would enter such a separate entropy problem.
+
+\section{Exact optimum and all optimal local marginals}
+Write
+\[
+ p_i(s)=P_i(\restr{t}{C}=s),\quad
+ P_i(t)=p_i(s)a_i(t\mid s),\quad
+ \bar p(s)=\sum_iw_i p_i(s).
+\]
+When $p_i(s)=0$, choose any conditional extension distribution $a_i(\cdot\mid s)$. A deterministic choice attaches all missing private leaves along the root stem of $s$. Such choices affect the optimizer outside the input support but not the minimum objective.
+
+For an arbitrary candidate $Q$, write its common core marginal as $r$ and its conditional local marginals as $b_i(\cdot\mid s)$. We use the usual conventions $0\log(0/q)=0$ and $p\log(p/0)=+\infty$ for $p>0$. A finite-loss candidate therefore satisfies support domination whenever a numerator is positive. Define
+\[
+ J_w(p_1,\ldots,p_k)=\sum_iw_i\KL(p_i\Vert\bar p).
+\]
+
+\begin{theorem}[Exact gap identity]\label{thm:gap}
+For every finite-loss candidate,
+\begin{equation}\label{eq:gap}
+\boxed{\displaystyle
+ L(Q)=J_w(p_1,\ldots,p_k)+\KL(\bar p\Vert r)
+ +\sum_{i,s}w_i p_i(s)\KL\bigl(a_i(\cdot\mid s)\Vert b_i(\cdot\mid s)\bigr).}
+\end{equation}
+Terms multiplied by $p_i(s)=0$ are interpreted as zero, regardless of the arbitrary conditional choices there.
+\end{theorem}
+\begin{proof}
+For normalized probability vectors, the sum of
+\[
+ h(u,v)=\begin{cases}v,&u=0,\\u(\log u-\log v)-u+v,&u>0\end{cases}
+\]
+is the usual KL divergence. Under positive-numerator support domination, $h\ge0$ with equality precisely at $u=v$. For $u,v>0$ this is the strict inequality $\log(v/u)\le v/u-1$; the zero case is immediate.
+
+The finite chain rule gives
+\[
+ \KL(P_i\Vert Q_i)=\KL(p_i\Vert r)
+   +\sum_s p_i(s)\KL(a_i(\cdot\mid s)\Vert b_i(\cdot\mid s)).
+\]
+One direct verification uses
+\[
+ h(pa,rb)=a h(p,r)+p h(a,b)+(r-p)(b-a),
+\]
+then sums over normalized $a,b$. This remains valid when $p=0$ or $a=0$.
+Finally,
+\[
+ \sum_iw_i\KL(p_i\Vert r)=\sum_iw_i\KL(p_i\Vert\bar p)+\KL(\bar p\Vert r).
+\]
+At a positive-mass core this follows by adding
+$h(p,r)=h(p,m)+h(m,r)+(p-m)(\log m-\log r)$ with $m=\bar p$;
+its weighted last term vanishes. At a zero-mass core every $p_i$ vanishes, and the identity holds directly. Combining the two identities gives~\eqref{eq:gap}.
+\end{proof}
+
+\begin{corollary}[Optimum, characterization, and compatibility]\label{thm:optimum}
+The minimum of~\eqref{eq:objective} is $J_w$. A distribution $Q$ is optimal exactly when
+\begin{align*}
+ r&=\bar p,\\
+ b_i(\cdot\mid s)&=a_i(\cdot\mid s)
+       &&\text{whenever }p_i(s)>0.
+\end{align*}
+Thus its local marginals on every positive-input core are forced:
+\begin{equation}\label{eq:reweight}
+ Q_i(t)=\frac{\bar p(s)}{p_i(s)}P_i(t)\quad\text{when }p_i(s)>0.
+\end{equation}
+On a core with $p_i(s)=0<\bar p(s)$, any conditional extension law is optimal. On a core with $\bar p(s)=0$, an optimum has no mass. Choosing the original conditionals and arbitrary fillers and applying Theorem~\ref{thm:lift} attains the minimum. Zero discrepancy is possible exactly when every $p_i$ equals $\bar p$, equivalently when all induced core laws agree.
+\end{corollary}
+\begin{proof}
+All residual terms in~\eqref{eq:gap} are nonnegative. Their sum vanishes precisely when the core divergence is zero and every conditional divergence with $w_i p_i(s)>0$ is zero. Strictness of $h$ gives the stated equalities. The proposed conditionals with core marginal $\bar p$ are simultaneously realized by Theorem~\ref{thm:lift}; its sampler proves attainment on actual binary trees, not just on an abstract marginal table. The zero-discrepancy criterion follows by applying the same strictness argument to $J_w$.
+\end{proof}
+
+\section{Use, limitations, and reproducibility}
+The accompanying program \texttt{checks/amalgamate.py} accepts finite posterior samples with rational masses, checks the sunflower cover, groups atoms by their induced core tree, and constructs the exact latent-core sampler. It does not enumerate full supertrees or perform iterative optimization. Drawing an output requires a core draw, one conditional draw per analysis, and deterministic attachment-list gluing. Optional enumeration is provided only for small checks; its tuple support can grow exponentially in the number of analyses. Input posterior samples are treated as the distributions to optimize, not as exact representations of an unknown biological posterior.
+
+Missing support matters. If two equally weighted input posteriors concentrate on different core topologies, the minimum is $\log 2$. Every optimum allocates half its core mass to each topology, including local topologies absent from each original sample. A family or mutualized support that forbids those added local trees cannot attain the unrestricted optimum. Consequently the theorem supplies a lower-bound benchmark for restricted SBN optimization; it does not assert that a particular CCD or SCD parameterization contains an optimizer.
+
+This objective alone leaves conditional dependence among petals unidentified. Its exact minimizer need not equal a posterior obtained from jointly analyzing the original sequences. General taxon-overlap patterns, branch lengths, unresolved local trees, efficient representation of every optimizer, and entropy-optimal selection among amalgamations remain outside the result. No claim of statistical consistency for pooled-data inference follows from the optimization identity.
+
+The exact checker verifies 63,040 decomposition cases, all 375 compatible three-petal tuples with a three-taxon core and one private taxon per petal, 120 rational posterior examples, and 263 missing-core filler events. An independent implementation enumerates all 105 global five-taxon binary trees, their 75 compatible local-tree pairs, and 100 further rational posterior examples. These checks support the implementation; the identities above are symbolic proofs.
+
+\section{Lean correspondence and status}
+The Lean code is a source-reviewed, uncompiled draft. No kernel acceptance or Palomar acceptance is claimed. Its proof modules have no admissions or problem-specific axioms. The standalone Challenge contains intentional theorem placeholders; the Solution supplies proof terms through the library. Definitions are synchronized and statement signatures are checked by the packaging script.
+
+The mathematical objects in the formal statements are finite mass arrays and concrete rooted binary trees in attachment coordinates. The decomposition and literal pruning lemmas prove the coordinate construction, and \texttt{sampler\_tree\_marginal} composes the probability calculation with the actual tree retraction. Child permutations are represented by an explicit inductive relation. Choosing a consistent plane representative of an unordered core is a coordinate convention, not a distributional assumption. No claim about an arbitrary external Newick parser or MCMC program is formalized.
+
+\begin{center}\small
+\begin{tabular}{p{0.19\linewidth}p{0.74\linewidth}}
+\toprule
+Paper result & Lean declarations\\
+\midrule
+Lemma~\ref{thm:coords} & \texttt{decompose\_same}, \texttt{decompose\_core}, \texttt{Tree.prune\_count}, \texttt{Tree.Same.count\_eq}\\
+Theorem~\ref{thm:lift} & \texttt{Decor.project\_assemble}, \texttt{Decor.sunflower\_gluing}, \texttt{coupling\_total}, \texttt{coupling\_marginal}, \texttt{coupling\_pushforward}, \texttt{sampler\_tree\_marginal}\\
+Theorem~\ref{thm:gap} & \texttt{entropy\_eq\_KL}, \texttt{entropy\_chain}, \texttt{barycenter\_identity}, \texttt{loss\_decomposition}\\
+Corollary~\ref{thm:optimum} & \texttt{barycenter\_probability}, \texttt{loss\_lower\_bound}, \texttt{loss\_attained}, \texttt{loss\_eq\_iff}, \texttt{js\_zero\_iff}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{huelsenbeck} J. P. Huelsenbeck, F. Ronquist, R. Nielsen and J. P. Bollback.
+Bayesian inference of phylogeny and its impact on evolutionary biology.
+\emph{Science} 294 (2001), 2310--2314.
+\href{https://doi.org/10.1126/science.1065889}{doi:10.1126/science.1065889}.
+\bibitem{karcher} M. D. Karcher, C. Zhang and F. A. Matsen IV.
+Variational supertrees for Bayesian phylogenetics.
+\emph{Bulletin of Mathematical Biology} 86 (2024), 114.
+\href{https://doi.org/10.1007/s11538-024-01338-5}{doi:10.1007/s11538-024-01338-5}.
+\bibitem{abbas} A. E. Abbas.
+A Kullback--Leibler view of linear and log-linear pools.
+\emph{Decision Analysis} 6 (2009), 25--37.
+\href{https://doi.org/10.1287/deca.1080.0133}{doi:10.1287/deca.1080.0133}.
+\bibitem{goudie} R. J. B. Goudie, A. M. Presanis, D. Lunn, D. De Angelis and L. Wernisch.
+Joining and splitting models with Markov melding.
+\emph{Bayesian Analysis} 14 (2019), 81--109.
+\href{https://doi.org/10.1214/18-BA1104}{doi:10.1214/18-BA1104}.
+\bibitem{semple} C. Semple and M. Steel.
+\emph{Phylogenetics}. Oxford University Press, 2003.
+\bibitem{cover} T. M. Cover and J. A. Thomas.
+\emph{Elements of Information Theory}, second edition. Wiley, 2006.
+\end{thebibliography}
+\end{document}
