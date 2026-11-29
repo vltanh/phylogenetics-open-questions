@@ -1,0 +1,158 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\Q}{\operatorname{rQI}}
+\title{The quadratic fluctuation of the maximum rooted quartet index}
+\author{The-Anh Vu-Le}
+\date{November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The normalized rooted quartet index counts the four-leaf subsets inducing the balanced shape in a rooted binary tree. We give a compact formula for its maximum at every leaf count. After subtracting a quartic polynomial, the remainder is a sum over the odd-sized subtrees at each dyadic level. It takes logarithmically many integer operations to evaluate. The normalized quadratic loss has lower and upper limits zero and $1/35$ respectively. Powers of two give zero loss, and the orders with binary expansions $1,101,10101,\dots$ have loss exactly $n(n-1)/35$. A four-block rearrangement proves the maximizer characterization directly.
+\end{abstract}
+
+\section{Introduction}
+A rooted binary phylogenetic tree can be scored by the number of four-taxon samples whose restriction splits into two pairs. The resulting rooted quartet index measures a property of the branching shape that is visible on small samples. Its maximum, at a fixed number of taxa, sets the scale for comparing an observed tree with the most balanced shape available at that order. The maximum follows a leading quartic law, but the deviations from that law depend on the binary digits of the order. We determine the sharp size of the quadratic deviation.
+
+Coronado, Mir, Rossell\'o and Valiente introduced the rooted quartet index and studied its extremal properties and its distribution under phylogenetic models \cite{quartet}. On binary trees their index is a fixed positive weight times the number of balanced four-leaf restrictions. They proved that the recursively maximally balanced shape is the unique maximizer, and gave a recurrence and a formula for powers of two. The survey of Fischer, Herbst, Kersting, K\"uhn and Wicke lists a closed expression for arbitrary $n$ as an open problem in its chapter on the rooted quartet index \cite{survey}. An explicit binary-expansion formula had appeared in the more general treatment of polynomial divide-and-conquer recurrences by Coronado, Mir and Rossell\'o \cite{halving}. We give a separate derivation that isolates one parity-dependent quantity. This yields a sharp asymptotic statement about the variation of the maximum over orders, rather than only its leading growth.
+
+A rooted binary tree consists of a leaf or a root with two binary daughters. A restriction to four leaves suppresses vertices with only one retained daughter. It is balanced when it is a pair of cherries. Write $\Q(T)$ for its number of occurrences and $M(n)$ for the maximum over trees with $n\ge1$ leaves. A tree is \emph{recursively balanced} when at every internal vertex the daughter orders differ by at most one. This property determines one unlabelled shape at each order, because the daughter orders must be $\lfloor n/2\rfloor$ and $\lceil n/2\rceil$ and the same characterization applies to each daughter.
+
+Put
+\[
+ P(n)=3n^4-14n^3+21n^2-10n,\qquad
+ g(m)=\begin{cases}m^2-1,&m\text{ odd},\\0,&m\text{ even}.\end{cases}
+\]
+For $d\ge0$, let $w_d=2^d$, $q_d=\lfloor n/w_d\rfloor$, and $r_d=n\bmod w_d$. Define the scaled correction by
+\[
+ D(n)=3\sum_{d=0}^{\lfloor\log_2 n\rfloor-1}
+  \bigl[(w_d-r_d)g(q_d)+r_dg(q_d+1)\bigr].
+\]
+The empty sum equals zero.
+
+\begin{theorem}\label{thm:max}
+For every positive $n$ the maximum is
+\[
+                   M(n)=\frac{P(n)-D(n)}{168}.
+\]
+Equality holds precisely for the recursively balanced trees. The formula can be evaluated with $O(\log n)$ integer arithmetic operations on $O(\log n)$-bit numbers.
+\end{theorem}
+
+\begin{theorem}\label{thm:variation}
+The correction is nonnegative, and for every $n\ge1$,
+\[
+        5D(n)\le 24n^2+12n\bigl(1+\lfloor\log_2 n\rfloor\bigr).
+\]
+For $k\ge0$ let $a_0=1$, $a_{k+1}=4a_k+1$, so that $a_k$ has the binary expansion $101\cdots01$. Then
+\[
+ D(2^k)=0,\qquad 5D(a_k)=24a_k(a_k-1),\qquad
+ 5D(a_k+1)=12a_k(a_k-1).
+\]
+Consequently $\liminf_{n\to\infty} D(n)/n^2=0$ and
+$\limsup_{n\to\infty} D(n)/n^2=24/5$. Equivalently the normalized difference between $P(n)/168$ and $M(n)$ has upper limit $1/35$ on the quadratic scale.
+\end{theorem}
+
+\section{An exchange proof for the maximizer}
+At a root with daughter orders $a,b$, a balanced restriction either comes wholly from one daughter or chooses exactly two leaves in each. A subset splitting $1+3$ at the root gives the other binary quartet shape. Thus
+\begin{equation}\label{eq:root}
+  \Q(T)=\Q(T_L)+\Q(T_R)+\binom a2\binom b2.
+\end{equation}
+
+Write $t(a,b)=a(a-1)b(b-1)$. Let $F(n)$ be four times the score of the recursively balanced tree, with $F(0)=0$ adjoined. It has the recurrence
+\begin{equation}\label{eq:even}
+ F(n)=F\bigl(\lfloor n/2\rfloor\bigr)+F\bigl(\lceil n/2\rceil\bigr)
+     +t\bigl(\lfloor n/2\rfloor,\lceil n/2\rceil\bigr).
+\end{equation}
+It is convenient to use it also at $n=0,1$, where both sides agree.
+
+\begin{lemma}\label{lem:branch}
+For nonnegative integers $a,b$,
+\[
+                   F(a)+F(b)+t(a,b)\le F(a+b).
+\]
+There is equality if one side is zero or if $|a-b|\le1$. With both orders positive and $|a-b|>1$ the inequality is strict.
+\end{lemma}
+\begin{proof}
+Use strong induction on $a+b$. A zero order gives equality. The close case follows from~\eqref{eq:even}. By symmetry take $0<a<a+1<b$ in the remaining case. Set $A=\lfloor a/2\rfloor$, $B=\lceil a/2\rceil$, $C=\lfloor b/2\rfloor$, $E=\lceil b/2\rceil$. Expanding the daughter scores gives four terms $F(A),F(B),F(C),F(E)$ plus the three tolls for the grouping $(A,B)\mid(C,E)$. Regroup the four pieces as $(A,E)\mid(B,C)$. Both new group sizes are smaller than $a+b$, so induction bounds the two new daughter sums by $F(A+E)$ and $F(B+C)$. The two sizes differ by at most one. Equation~\eqref{eq:even} identifies the resulting root total as $F(a+b)$.
+
+For the strict gain it suffices to compare the three tolls. With $x=\lfloor a/2\rfloor$, $y=\lfloor b/2\rfloor$, and $s=y-x$, the gain from the regrouping is given below. Each entry follows by multiplying out the three tolls for the two pairings.
+\[
+\begin{array}{ccl}
+a\bmod2 & b\bmod2 & \text{new toll sum minus old toll sum}\\\toprule
+0&0&4xy s^2\\
+0&1&2x s(2y+1)(s+1)\\
+1&0&2y s(2x+1)(s-1)\\
+1&1&2s^2(2xy+x+y+1).
+\end{array}
+\]
+Here $s\ge1$, and $s\ge2$ in the third row. An even positive daughter gives a positive half-order. All four gains are positive under the stated hypotheses. This includes $a=1$, for which the adjoined zero order occurs only inside the comparison.
+\end{proof}
+
+Applying the lemma at each root proves $4\Q(T)\le F(n)$ by induction. Equality of the sum forces equality in the two daughter estimates and in the root comparison. This occurs precisely at recursively balanced trees, which exist by taking the two half-orders recursively. Thus $F=4M$.
+
+\section{Dyadic expansion of the maximum}
+For $u=\lfloor n/2\rfloor$ and $v=\lceil n/2\rceil$, direct expansion in the even and odd cases gives
+\begin{equation}\label{eq:polynomial}
+ P(n)-P(u)-P(v)=42t(u,v)+3g(n).
+\end{equation}
+Subtracting $42$ times~\eqref{eq:even} therefore gives the recurrence
+\begin{equation}\label{eq:loss}
+ D(n)=D(u)+D(v)+3g(n)
+\end{equation}
+for the difference $P(n)-42F(n)$, with zero values at orders zero and one. Unrolling by levels yields the formula in the introduction. More explicitly, the $2^d$ orders at depth $d$, including zero orders when extending beyond a completed branch, are distributed between $q_d$ and $q_d+1$ with the multiplicities $2^d-r_d$ and $r_d$. This follows from the same arithmetic for one split: if $n=2wq+r$ with $0\le r<2w$, its two half-orders are $wq+\lfloor r/2\rfloor$ and $wq+\lceil r/2\rceil$. At width $w$ their two counts of size $q+1$ sum to $r$. The rule still holds when $\lceil r/2\rceil=w$, in which case all orders in that daughter level are $q+1$. At depth $\lfloor\log_2 n\rfloor$ every remaining order is at most two, so its contribution and all subsequent contributions vanish. This proves $P(n)-42F(n)=D(n)$ and gives Theorem~\ref{thm:max}. Counting balanced four-leaf subsets makes the quotient integral. Only the binary quotient and remainder at each depth and a fixed number of integer products are needed.
+
+\section{The sharp quadratic scale}
+The summands in $D$ are nonnegative. Equation~\eqref{eq:loss} specializes to
+\begin{align*}
+ D(2m)&=2D(m),\\
+ D(2m+1)&=D(m)+D(m+1)+12m(m+1),\\
+ D(4m+1)&=3D(m)+D(m+1)+60m^2+36m,\\
+ D(4m+3)&=D(m)+3D(m+1)+60m^2+84m+24.
+\end{align*}
+The last two identities apply the first two once more. For every $h\ge0$ and $0\le n\le2^h$ we prove
+\begin{equation}\label{eq:budget}
+            5D(n)\le c(n)n^2+12nh,\qquad
+ c(n)=\begin{cases}12,&n\text{ even},\\24,&n\text{ odd}.\end{cases}
+\end{equation}
+At $h=0$ both orders have zero correction. Suppose $n\le2^{h+1}$. For $n=2m$, the induction bound with $c(m)\le24$ and the even identity give $5D(n)\le 48m^2+24mh$, which is bounded by the right-hand side at depth $h+1$. For $n=4m+1$ or $4m+3$, both $m,m+1$ are at most $2^h$, and one is even. Substituting the two induction bounds in the corresponding last identity leaves the following differences between the right-hand side of~\eqref{eq:budget} at depth $h+1$ and the resulting upper estimate.
+\[
+\begin{array}{ccl}
+n & m\bmod2 & \text{difference}\\\toprule
+4m+1&0&24m^2+12m+12\\
+4m+1&1&36m+24\\
+4m+3&0&60m+60\\
+4m+3&1&24m^2+132m+96 .
+\end{array}
+\]
+They are nonnegative. Taking $h=1+\lfloor\log_2 n\rfloor$ proves the stated bound.
+
+The even identity gives $D(2^k)=0$. Also
+\[
+ D(4m+2)=2D(m)+2D(m+1)+24m(m+1).
+\]
+Substitute the two expressions asserted at $m=a_k$ into this identity and the $4m+1$ identity. They give the asserted pair at $a_{k+1}$. The base pair $D(1)=D(2)=0$ proves both by induction. The upper bound divided by $5n^2$ tends to $24/5$, since $\log_2(n)/n$ tends to zero. The alternating orders tend to infinity and their normalized correction tends to $24/5$. Nonnegativity and the powers of two give the other limit. This proves Theorem~\ref{thm:variation}.
+
+\section{Formal verification and calculation}
+The Lean library counts occurrences by taking a disjoint union of those restricted to either daughter and the product of the two families of two-element leaf subsets. These choices are indexed by individual leaf positions, so repeated shapes retain their multiplicities. The type has cardinality~\eqref{eq:root}. The rearrangement proof uses the four displayed polynomial identities and induction on total order. The dyadic proof matches quotient and remainder at each width. The scaled integer correction remains integral throughout the estimates and the alternating-order induction. The analytic part proves the two limits over the natural orders. The Lean project and the manuscript use the same normalization of the index.
+
+An independent check enumerates all unlabelled rooted binary shapes through 12 leaves, counts literal four-leaf restrictions on each shape, and compares its maximum and the maximizing shapes against the formula. A second check compares the formula with the recurrence at every order through 20,000 and checks the alternating and dyadic identities at higher orders.
+
+\begin{thebibliography}{9}
+\bibitem{quartet} T.~M. Coronado, A. Mir, F. Rossell\'o and G. Valiente.
+A balance index for phylogenetic trees based on rooted quartets.
+\emph{Journal of Mathematical Biology} 79 (2019), 1105--1148.
+\href{https://doi.org/10.1007/s00285-019-01377-w}{doi:10.1007/s00285-019-01377-w}.
+\bibitem{survey} M. Fischer, L. Herbst, S. Kersting, L. K\"uhn and K. Wicke.
+\emph{Tree Balance Indices: A Comprehensive Survey}.
+Springer (2023), Chapter 20.
+\href{https://doi.org/10.1007/978-3-031-39800-1}{doi:10.1007/978-3-031-39800-1}.
+\bibitem{halving} T.~M. Coronado, A. Mir and F. Rossell\'o.
+Explicit solution of divide-and-conquer dividing by a half recurrences with polynomial independent term.
+\emph{PLOS ONE} 17 (2022), e0274448.
+\href{https://doi.org/10.1371/journal.pone.0274448}{doi:10.1371/journal.pone.0274448}.
+\end{thebibliography}
+\end{document}
