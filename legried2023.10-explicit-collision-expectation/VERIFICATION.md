@@ -41,23 +41,21 @@ A complete clean `lake build` was not rerun from downloaded dependencies. The
 reproduction commands in the README describe that standard clean-checkout path.
 The Python checks exercise the implementation and do not replace the Lean proof.
 
-## Comparator: fresh CI pending
+## Comparator: accepted, including both kernels
 
-A clean sandboxed CI build successfully compiled and exported the original
-Challenge and Solution, then reported a definition mismatch in `kernelClosed`.
-Independently copying source text had generated different elaborated auxiliary
-constants. The Challenge now imports `GDLCollision.Defs`, a canonical pure
-model module containing all 26 definitions and no result theorems. Its theorem
-statements remain independent placeholders, and the Solution provides the proofs.
+The clean sandboxed [GitHub Actions run 46281195449](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46281195449/job/141403523782)
+accepted all ten targets at commit `83b79c8f807d9a9c775f43b3245e1ac9e613b872`.
+The full [machine-readable report](docs/comparator-ci-report.json) records
+`sandboxed: true`, successful statement and axiom comparisons, and success
+from both the `Lean default` and `nanoda` kernels. Challenge and Solution were
+built and exported from a clean checkout without restored project proofs.
 
-The entire thirteen-module mathematical chain, umbrella, Challenge, Solution,
-and axiom audit was rebuilt successfully after this change, with
-`-DautoImplicit=false`. A fresh sandboxed Comparator/NanoDa CI check is pending.
-No sandbox protection is disabled, and no successful Comparator run is claimed
-until the accepted report is recorded here.
-
-The earlier local NETLINK_ROUTE failure remains in the historical report;
-GitHub Actions supplies a host with the required bubblewrap support.
+The Challenge imports the canonical pure `GDLCollision.Defs` module and no
+research-result proof. This resolved an earlier comparison failure caused by
+elaboration-generated auxiliary constants in independently copied definitions.
+The earlier local NETLINK_ROUTE failure is retained as historical evidence;
+the accepted CI run uses the required bubblewrap sandbox without disabling
+any protection.
 
 ## Scope and review
 

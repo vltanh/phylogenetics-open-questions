@@ -10,9 +10,18 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
-from collections import Counter, defaultdict, deque
+from collections import Counter, deque
+from dataclasses import dataclass
 
 from cell_model import Gene, Species, compatible, convolution, shift
+
+
+@dataclass(slots=True)
+class _EnumerationState:
+    """Compiled productive state; traversal follows references, not path keys."""
+    position: int
+    cell_id: int
+    choices: list[tuple[_EnumerationState, _EnumerationState]] | None
 
 
 def positions(gene):
@@ -92,8 +101,12 @@ class NMCBall:
         self.local = [{c: abs(rank[self.anchor[i]] - rank[c])
                        for c in species.cells} for i, rank in enumerate(self.ranks)]
         self.tables = [{} for _ in self.nodes]
-        self.options = [defaultdict(list) for _ in self.nodes]
+        self.states = [{} for _ in self.nodes]
         self._preprocess()
+        # Sorting and path-key lookups belong to preprocessing. Each later
+        # generator step uses only state references, integer indices, and lists.
+        self.root_states = tuple(self.states[0][self.anchor[0], k]
+                                 for k in sorted(self.tables[0][self.anchor[0]]))
 
     def distance(self, mapping):
         return sum(self.local[i][c] for i, c in enumerate(mapping))
@@ -102,13 +115,15 @@ class NMCBall:
         s, cap = self.species, self.cap
         for i in reversed(range(len(self.nodes))):
             g, table = self.nodes[i], self.tables[i]
-            for c in s.cells:
+            for cell_id, c in enumerate(s.cells):
                 if not s.allowed(g, c):
                     table[c] = Counter()
                     continue
                 cost = self.local[i][c]
                 if not self.children[i]:
                     table[c] = Counter({cost: 1}) if cost <= cap else Counter()
+                    if cost <= cap:
+                        self.states[i][c, cost] = _EnumerationState(i, cell_id, None)
                     continue
                 left, right = self.children[i]
                 lh, rh = Counter(), Counter()
@@ -116,6 +131,9 @@ class NMCBall:
                     lh.update(self.tables[left][d])
                     rh.update(self.tables[right][d])
                 table[c] = shift(convolution(lh, rh, cap), cost, cap)
+                for k, count in table[c].items():
+                    if count > 0:
+                        self.states[i][c, k] = _EnumerationState(i, cell_id, [])
                 # Store only productive choices; do not construct complete maps.
                 for d, _ in s.transitions[c]:
                     for e, _ in s.transitions[c]:
@@ -123,7 +141,8 @@ class NMCBall:
                             for q, nq in self.tables[right][e].items():
                                 k = cost + p + q
                                 if np > 0 and nq > 0 and k <= cap:
-                                    self.options[i][c, k].append((d, p, e, q))
+                                    self.states[i][c, k].choices.append(
+                                        (self.states[left][d, p], self.states[right][e, q]))
 
     @property
     def histogram(self):
@@ -135,23 +154,21 @@ class NMCBall:
 
     def mappings(self):
         """Stream maps in productive grammar order using one mutable assignment."""
-        current = [None] * len(self.nodes)
+        current = [0] * len(self.nodes)
 
-        def emit(i, c, k):
-            current[i] = c
-            if not self.children[i]:
-                assert self.tables[i][c].get(k, 0) == 1
+        def emit(state):
+            current[state.position] = state.cell_id
+            if state.choices is None:
                 yield None
                 return
-            left, right = self.children[i]
-            for d, p, e, q in self.options[i][c, k]:
-                for _ in emit(left, d, p):
-                    for _ in emit(right, e, q):
+            for left, right in state.choices:
+                for _ in emit(left):
+                    for _ in emit(right):
                         yield None
 
-        for k in self.histogram:
-            for _ in emit(0, self.anchor[0], k):
-                yield tuple(current)
+        for state in self.root_states:
+            for _ in emit(state):
+                yield tuple(self.species.cells[cell_id] for cell_id in current)
 
 
 def brute_maps(species, gene):

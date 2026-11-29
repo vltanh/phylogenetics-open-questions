@@ -12,21 +12,19 @@ The standalone Challenge and all 16 Solution wrappers compile. Only the Challeng
 
 `python3 lean/scripts/sync_challenge.py --check` confirms all 16 Challenge/Solution statements against the library, verifies the shared definition-module boundary, and checks absence of library/Solution proof holes. The shared modules are `ModelDefs`, `AlgebraDefs`, and `RateDefs`. They contain definitions and the normalization obligations of probability-law constructors, but no named research-result theorems.
 
-## Comparator status
+## Comparator: accepted, including both kernels
 
-The package-specific command was attempted with the official toolchain binaries, including `nanoda_bin`, on `PATH`:
+The clean sandboxed [GitHub Actions run 46281869933](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46281869933/job/141405650337)
+accepted all 16 targets at commit `03f0ec8d5c403a346c815b017405b0641d84f062`.
+The full [machine-readable report](docs/comparator-ci-report.json) records
+`sandboxed: true`, successful statement equality and permitted-axiom checks,
+and successful `Lean default` and `nanoda` kernel checks. Comparator built
+and exported both sides from a checkout without a restored project proof cache.
 
-```bash
-lake comparator --config=palomar/GDLPooled/comparator.json --json
-```
-
-Comparator reported `sandboxed: true`. Dependency resolution succeeded. Building the Challenge failed before theorem comparison with:
-
-```text
-bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted
-```
-
-Statement comparison, the Comparator axiom check, Lean-default kernel verification, and NanoDa verification were **skipped**. Native Lean compilation and the separate native axiom audit succeeded, but a successful sandboxed Comparator result is not claimed. No namespace or sandbox restriction was bypassed. A supported runner must rerun the command before treating this as a successful Comparator submission.
+An earlier local attempt stopped at the NETLINK_ROUTE sandbox restriction;
+its skipped stages were not counted as verification. The successful CI run
+uses the required bubblewrap sandbox without disabling any protection.
+The package is ready for submission; no Palomar submission or acceptance is claimed.
 
 ## Paper and provenance
 

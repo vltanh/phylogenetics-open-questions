@@ -35,6 +35,14 @@ The proof starts with normalized nonnegative count weights, explicit independent
 - [Verification record](VERIFICATION.md), [independent exact checks](checks/check_formula.py), and [illustrative evaluator](checks/evaluate.py).
 - [Scope and remaining problems](OPEN_PROBLEMS.md).
 
+## Submission verification
+
+All **16 targets passed clean sandboxed Comparator**, including exact statement
+comparison, permitted standard axioms, Lean and NanoDa kernels. The
+[accepted report](docs/comparator-ci-report.json) comes from
+[GitHub Actions run 46281869933](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46281869933/job/141405650337).
+No Palomar submission or acceptance is claimed.
+
 ## Reproduce
 
 The project pins Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.

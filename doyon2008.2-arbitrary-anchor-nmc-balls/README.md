@@ -35,9 +35,13 @@ statements compiled with Lean **v4.37.0-rc1** and matching Mathlib. A
 14-declaration axiom audit found only the standard `propext`, `Classical.choice`
 and `Quot.sound`. The proof modules and Solution contain no `sorry` or custom
 axiom. Challenge placeholders are deliberate submission scaffolding.
-The independent Comparator/Nanoda run is configured but has not yet run for
-this new package; the completed local checks are the native compiler and
-axiom audit above.
+The complete clean sandboxed Comparator check **passed** for all eight targets,
+including statement equality, permitted axioms, Lean and NanoDa kernels.
+The [accepted report](docs/comparator-ci-report.json) is from
+[run 46281195449](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46281195449/job/141403523664),
+commit `83b79c8f807d9a9c775f43b3245e1ac9e613b872`. The subsequent Python
+state-indexing correction leaves the Lean sources unchanged; the full BFS
+self-test was rerun successfully after that correction.
 
 The shortest-path characterization of the additive NMC distance is **prior
 work**, Theorem 2 of Doyon–Chauve–Hamel (2008/2009). It is cited, not newly

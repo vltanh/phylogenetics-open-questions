@@ -295,6 +295,10 @@ the child cells and their nonzero degree entries. Across all parent cells
 there are at most $O(mq^3(R+1)^2)$ choices and candidates. Each pair of
 child degrees determines the parent degree, so no additional factor of
 $R$ is needed. The resulting preprocessing and storage remain polynomial.
+During preprocessing, each positive cell/degree state is compiled into a
+record with an integer cell identifier, and each production stores direct
+references to its two child-state records. The order of productive root
+degrees is also computed at this stage.
 
 The lazy enumerator visits these stored choices recursively, traversing
 the Cartesian product of the two child enumerators. Every retained child
@@ -306,7 +310,9 @@ states. There are at most $m$ gene positions involved, so the delay is
 $O(m)$ word operations after preprocessing, including the copying of
 one full map. Termination after the last map has the same bound. Cell
 indices fit in $O(\log q)$ bits; printing path strings instead incurs
-their actual output length. A shared mutable assignment array avoids
+their actual output length. Traversal follows the compiled references and
+integer indices, with no path hashing or degree sorting between outputs.
+A shared mutable assignment array avoids
 repeated copying at every subtree. The recursion stack and array use
 $O(m)$ additional words, independent of the number of outputs. The
 complete bound is polynomial preprocessing plus $O(m|B(b,K)|)$ output
@@ -361,6 +367,7 @@ Solution proves its exact statements.
 No human review or novelty certification is asserted by kernel checking.
 
 \begin{thebibliography}{9}
+\raggedright
 \bibitem{doyon2008}
 J.-P. Doyon, C. Chauve and S. Hamel.
 Algorithms for exploring the space of gene tree/species tree reconciliations.
