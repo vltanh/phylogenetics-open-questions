@@ -1,14 +1,30 @@
-import Mathlib.Data.Finset.Sort
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Perm
-import Mathlib.Data.Nat.Choose.Basic
-import Lean.Elab.Tactic.Omega
+module
 
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Nat.Choose.Basic
+public import Lean.Elab.Tactic.Omega
 
-/-! Standalone statements for Palomar. Only the following target proofs are omitted. -/
+set_option autoImplicit false
+
+/-!
+# Compatible leaf-birth orderings
+
+Tips are distinguishable positions in a fixed rooted binary tree. A birth code
+specifies which side retains the old tip label, which later birth times belong to
+the left subtree, and the two child codes. `labeling` executes this description
+as a bijection from tips to their arrival ranks. `Compatible` is a property of
+these actual tip permutations, not of decorated histories. The injectivity
+theorem is what makes counting the birth codes legitimate.
+-/
 
 -- BEGIN SHARED DEFINITIONS
+@[expose] public section
 noncomputable section
 namespace CompatibleOrderings
 
@@ -41,7 +57,7 @@ instance tipDecidableEq : (t : Tree) → DecidableEq (Tip t)
 
 @[simp] theorem card_tips (t : Tree) : Fintype.card (Tip t) = t.internal + 1 := by
   induction t with
-  | tip => simp [Tip, Tree.internal]
+  | tip => exact Fintype.card_unit
   | fork l r hl hr =>
     change Fintype.card (Tip l ⊕ Tip r) = l.internal + r.internal + 1 + 1
     rw [Fintype.card_sum, hl, hr]
@@ -74,7 +90,7 @@ def tailEmbedding (a b : ℕ) : Fin (a + b) ↪ Fin (a + b + 2) where
     simpa using h'
 
 def firstRank (a b : ℕ) (leftFirst : Bool) : Fin (a + b + 2) :=
-  ⟨if leftFirst then 0 else 1, by cases leftFirst <;> simp <;> omega⟩
+  ⟨if leftFirst then 0 else 1, by cases leftFirst <;> simp⟩
 
 def leftRanks (a b : ℕ) (leftFirst : Bool) (s : Slots a b) :
     Finset (Fin (a + b + 2)) :=
@@ -85,7 +101,8 @@ theorem first_not_tail (a b : ℕ) (leftFirst : Bool) (s : Slots a b) :
   intro h
   obtain ⟨i, _, hi⟩ := Finset.mem_map.mp h
   have hv := congrArg Fin.val hi
-  cases leftFirst <;> simp [tailEmbedding, firstRank] at hv <;> omega
+  change i.val + 2 = (if leftFirst then 0 else 1) at hv
+  cases leftFirst <;> simp at hv <;> omega
 
 theorem leftRanks_card (a b : ℕ) (leftFirst : Bool) (s : Slots a b) :
     (leftRanks a b leftFirst s).card = a + 1 := by
@@ -119,7 +136,7 @@ def allocation (a b : ℕ) (leftFirst : Bool) (s : Slots a b) :
       ((leftRanks a b c s)ᶜ).orderEmbOfFin (rightRanks_card a b c s) i := rfl
 
 def labeling : (t : Tree) → Code t → (Tip t ≃ Fin (t.internal + 1))
-  | .tip, _ => Equiv.ofUnique _ _
+  | .tip, _ => Equiv.ofUnique Unit (Fin 1)
   | .fork l r, ⟨c, s, x, y⟩ =>
       (Equiv.sumCongr (labeling l x) (labeling r y)).trans
         (allocation l.internal r.internal c s)

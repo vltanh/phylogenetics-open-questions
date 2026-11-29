@@ -1,5 +1,9 @@
-import TropicalConsensus.Hull
-import TropicalConsensus.LinearProgram
+module
+
+public import TropicalConsensus.Hull
+public import TropicalConsensus.LinearProgram
+
+@[expose] public section
 
 namespace TropicalConsensus
 

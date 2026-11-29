@@ -1,9 +1,13 @@
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
-import Mathlib.Topology.Order.Compact
-import Mathlib.Topology.Order.Lattice
-import Mathlib.Topology.Instances.Real.Lemmas
+module
+
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Topology.Order.Compact
+public import Mathlib.Topology.Order.Lattice
+public import Mathlib.Topology.Instances.Real.Lemmas
+
+@[expose] public section
 
 /-! Self-contained definitions copied verbatim into the Palomar challenge. -/
 

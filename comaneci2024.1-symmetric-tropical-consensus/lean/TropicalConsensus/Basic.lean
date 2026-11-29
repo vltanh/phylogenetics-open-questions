@@ -1,4 +1,8 @@
-import TropicalConsensus.Defs
+module
+
+public import TropicalConsensus.Defs
+
+@[expose] public section
 
 /-! Elementary Hilbert (symmetric tropical) metric and the Fermat--Weber loss. -/
 
@@ -158,7 +162,7 @@ lemma IsFW.shift {v : σ → ι → ℝ} {x : ι → ℝ} (hx : IsFW v x) (c : �
 
 lemma isClosed_fw (v : σ → ι → ℝ) : IsClosed {x | IsFW v x} := by
   change IsClosed {x | ∀ y, loss v x ≤ loss v y}
-  simp only [Set.setOf_forall]
+  simp only [Set.ofPred_forall]
   exact isClosed_iInter (fun _ => isClosed_le (continuous_loss v) continuous_const)
 
 end TropicalConsensus

@@ -1,4 +1,8 @@
-import TropicalConsensus.Regularity
+module
+
+public import TropicalConsensus.Regularity
+
+@[expose] public section
 
 namespace TropicalConsensus
 
@@ -48,8 +52,8 @@ lemma InHull.shift {v : σ → ι → ℝ} {x : ι → ℝ} (hx : InHull v x) (c
     InHull v (shift x c) := by
   obtain ⟨a, ha⟩ := hx
   refine ⟨fun s => a s + c, fun i => ?_⟩
-  have he : (fun s => v s i + (a s + c)) = shift (fun s => v s i + a s) c := by
-    funext s; simp [shift, add_assoc]
+  have he : (fun s => v s i + (a s + c)) = TropicalConsensus.shift (fun s => v s i + a s) c := by
+    funext s; simp [TropicalConsensus.shift, add_assoc]
   rw [he, peak_shift, ← ha i]
   rfl
 
@@ -122,7 +126,7 @@ theorem hullConsensus_spec (v : σ → ι → ℝ) :
 
 theorem hullConsensus_peak (v : σ → ι → ℝ) : peak (hullConsensus v) = 0 := by
   have hc := hullConsensus_spec v
-  have hle := peak_le hc.1.2.2
+  have hle : peak (hullConsensus v) ≤ 0 := peak_le (fun i => hc.1.2.2 i)
   let z := shift (hullConsensus v) (-peak (hullConsensus v))
   have hz : InHull v z ∧ IsFW v z ∧ z ≤ 0 := by
     refine ⟨hc.1.1.shift _, hc.1.2.1.shift _, fun i => ?_⟩

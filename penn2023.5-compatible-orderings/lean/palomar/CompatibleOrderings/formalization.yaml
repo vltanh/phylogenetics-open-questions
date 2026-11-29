@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Counting compatible Phylo2Vec orderings by a hook-length formula
+  description: An exact count for compatible terminal-attachment permutations of every rooted binary tree with distinguishable tips, with explicit factorial-scale bounds for complete balanced trees and a proved injective correspondence from recursive birth descriptions to actual tip permutations.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 05A15
+  - 92D15
+sources:
+- title: Counting compatible Phylo2Vec orderings by a hook-length formula
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/geometry-verified-results-20261129/penn2023.5-compatible-orderings
+  relationship: other
+  note: Accompanying docs/paper.pdf. All numbered mathematical results follow the Lean proofs. This is an application of the classical history hook-length formula, not a new hook-length identity.
+- title: 'Leaping through Tree Space: Continuous Phylogenetic Inference for Rooted and Unrooted Trees'
+  authors:
+  - Matthew J. Penn et al.
+  id: doi:10.1093/gbe/evad213
+  type: article
+  location: Genome Biology and Evolution 15 (2023), evad213
+  relationship: background
+  note: The Methods subsection Orderings describes the terminal-birth labelling procedure and conjectures factorially many compatible orderings for flat, balanced trees.
+  author_endorsement: not-contacted
+- title: Shape parameters of evolutionary trees in theoretical computer science
+  authors:
+  - Michael Fuchs
+  id: doi:10.1098/rstb.2023.0304
+  type: article
+  location: Philosophical Transactions of the Royal Society B 380 (2025), 20230304
+  relationship: background
+  note: Equations (2.2) and (2.3) give the classical ancestor-respecting ranking recurrence and hook product. The present proof re-establishes the identity for actual compatible permutations rather than assuming it.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Every numbered theorem and lemma of the accompanying paper, for arbitrary rooted binary trees with distinct tip positions. Compatibility is the image of the explicitly implemented recursive terminal-birth map into actual permutations. The source-to-model correspondence is explained in the paper. General Phylo2Vec software, Python code, and the sampler probability model are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: One agent developed this result while three agents worked on other geometry questions; a second agent independently reviewed the source-model correspondence and injection argument.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+    prompting_notes: Choose theoretical geometry open questions, strengthen the author-intended result, provide Lean proofs, a matching draft, and Palomar packaging.
+  spend_usd: not tracked
+  notes: AI-generated proof and manuscript under maintainer direction. No human line-by-line review or source-author endorsement.
+fidelity:
+  divergences: No divergence for numbered results; the paper uses the same recursive terminal-birth definition, the same permutation injection, the same cardinality recurrence, and the same inductive balanced bound. The classical source-process interpretation and unnumbered sampling discussion are outside the kernel verification boundary.
+review:
+  status: self-assessed
+  reviewers:
+  - none
+  notes: Local kernel verification, strict transitive axiom audit, literal copied-definition and ten-statement alignment, and independent terminal-deletion checks. A second agent reviewed the semantic correspondence. Comparator execution is unavailable in the current container because bubblewrap cannot create NETLINK_ROUTE; no comparator pass or Palomar submission is claimed.
+alignment:
+  namespace: CompatibleOrderingsChallenge
+  statements:
+  - source: 'Theorem 2.1: no collisions between birth descriptions'
+    lean: CompatibleOrderingsChallenge.labeling_injective
+    module: CompatibleOrderings.Solution
+    status: proved
+  - source: 'Theorem 2.1: unique compatible description'
+    lean: CompatibleOrderingsChallenge.compatible_iff_unique_code
+    module: CompatibleOrderings.Solution
+    status: proved
+  - source: 'Theorem 3.1: one-tip count'
+    lean: CompatibleOrderingsChallenge.count_tip
+    module: CompatibleOrderings.Solution
+    status: proved
+  - source: 'Theorem 3.1: exact subtree recurrence'
+    lean: CompatibleOrderingsChallenge.count_fork
+    module: CompatibleOrderings.Solution
+    status: proved
+  - source: 'Theorem 3.1: multiplicative hook identity'
+    lean: CompatibleOrderingsChallenge.count_mul_hooks
+    module: CompatibleOrderings.Solution
+    status: proved
+  - source: 'Theorem 3.1: exact quotient formula'
+    lean: CompatibleOrderingsChallenge.count_formula
+    module: CompatibleOrderings.Solution
+    status: proved
+  - source: 'Section 4: complete balanced tip count'
+    lean: CompatibleOrderingsChallenge.perfect_tips
+    module: CompatibleOrderings.Solution
+    status: proved
+  - source: 'Lemma 4.1: balanced hook bound'
+    lean: CompatibleOrderingsChallenge.perfect_hook_bound
+    module: CompatibleOrderings.Solution
+    status: proved
+  - source: 'Theorem 4.2: factorial lower bound'
+    lean: CompatibleOrderingsChallenge.perfect_factorial_lower_bound
+    module: CompatibleOrderings.Solution
+    status: proved
+  - source: 'Theorem 4.2: permutation upper bound'
+    lean: CompatibleOrderingsChallenge.count_le_factorial
+    module: CompatibleOrderings.Solution
+    status: proved
+acknowledgements: Lean 4, Mathlib, the source authors, and the classical enumeration of ancestor-respecting tree histories.

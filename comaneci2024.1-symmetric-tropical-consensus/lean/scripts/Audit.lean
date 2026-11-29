@@ -1,3 +1,5 @@
+module
+
 import Lean
 import TropicalConsensus.Solution
 
@@ -62,6 +64,7 @@ run_cmd do
     `TropicalConsensus.LPCost_exact,
     `TropicalConsensus.lp_sublevel_exact,
     `TropicalConsensus.two_lp_selector,
+    `TropicalConsensus.two_lp_attainment,
     `TropicalConsensus.InHull.ultrametric,
     `TropicalConsensus.hullConsensus_ultrametric,
     `TropicalConsensus.hullConsensus_taxon_neutrality,
@@ -96,6 +99,7 @@ run_cmd do
     `TropicalConsensusChallenge.pareto_copareto,
     `TropicalConsensusChallenge.linear_program_sublevel,
     `TropicalConsensusChallenge.two_linear_programs,
+    `TropicalConsensusChallenge.linear_program_attainment,
     `TropicalConsensusChallenge.projective_well_defined,
     `TropicalConsensusChallenge.tree_output,
     `TropicalConsensusChallenge.taxon_neutrality]

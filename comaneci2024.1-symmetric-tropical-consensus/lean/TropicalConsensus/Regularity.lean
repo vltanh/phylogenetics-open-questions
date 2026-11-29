@@ -1,4 +1,8 @@
-import TropicalConsensus.Projection
+module
+
+public import TropicalConsensus.Projection
+
+@[expose] public section
 
 namespace TropicalConsensus
 
@@ -10,7 +14,7 @@ variable {σ : Type*} [Fintype σ] [Nonempty σ]
 lemma consensus_peak (U : MaxPlusSet ι) (v : σ → ι → ℝ)
     (hv : ∀ s, v s ∈ U.carrier) : peak (consensus U v) = 0 := by
   have hc := consensus_spec U v hv
-  have hle := peak_le hc.1.2.2
+  have hle : peak (consensus U v) ≤ 0 := peak_le (fun i => hc.1.2.2 i)
   let z := shift (consensus U v) (-peak (consensus U v))
   have hz : z ∈ U.carrier ∧ IsFW v z ∧ z ≤ 0 := by
     refine ⟨U.shift_mem hc.1.1 _, hc.1.2.1.shift _, fun i => ?_⟩
@@ -36,7 +40,10 @@ lemma eq_of_tropicalDist_zero_of_peak_eq {x y : ι → ℝ}
   have hA : A = 0 := by
     rw [he, peak_shift] at hp
     linarith
-  simpa [hA, shift] using he
+  funext i
+  have hi := congrFun he i
+  change x i = y i + A at hi
+  simpa only [hA, add_zero] using hi
 
 /-- Unanimity, with the canonical normalization `max xᵢ = 0`. -/
 theorem consensus_unanimity (U : MaxPlusSet ι) (u : ι → ℝ)

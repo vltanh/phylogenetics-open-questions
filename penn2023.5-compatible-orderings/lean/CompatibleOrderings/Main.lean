@@ -1,8 +1,11 @@
-import CompatibleOrderings.Defs
-import Mathlib.Tactic.Ring
+module
+
+public import CompatibleOrderings.Defs
+public import Mathlib.Tactic.Ring
 
 set_option autoImplicit false
 
+@[expose] public section
 noncomputable section
 namespace CompatibleOrderings
 
@@ -14,7 +17,9 @@ theorem zero_mem_leftRanks (a b : ℕ) (c : Bool) (s : Slots a b) :
     have hv := congrArg Fin.val hi
     simp [tailEmbedding] at hv
   rw [leftRanks, Finset.mem_insert]
-  cases c <;> simp [hn, firstRank, Fin.ext_iff]
+  simp only [hn, or_false, Fin.ext_iff]
+  change (0 = if c then 0 else 1) ↔ c = true
+  cases c <;> decide
 
 theorem tail_mem_leftRanks (a b : ℕ) (c : Bool) (s : Slots a b)
     (i : Fin (a + b)) :
@@ -22,7 +27,8 @@ theorem tail_mem_leftRanks (a b : ℕ) (c : Bool) (s : Slots a b)
   have hn : tailEmbedding a b i ≠ firstRank a b c := by
     intro hi
     have hv := congrArg Fin.val hi
-    cases c <;> simp [tailEmbedding, firstRank] at hv <;> omega
+    change i.val + 2 = (if c then 0 else 1) at hv
+    cases c <;> simp at hv
   simp [leftRanks, hn]
 
 theorem leftRanks_injective (a b : ℕ) :
@@ -42,12 +48,13 @@ theorem leftRanks_injective (a b : ℕ) :
 
 theorem range_labeling_left (l r : Tree) (c : Bool)
     (s : Slots l.internal r.internal) (x : Code l) (y : Code r) :
-    Set.range (fun u : Tip l => labeling (.fork l r) ⟨c, s, x, y⟩ (.inl u)) =
-      ↑(leftRanks l.internal r.internal c s) := by
+    Set.range (fun u : Tip l =>
+      (labeling (.fork l r) ⟨c, s, x, y⟩ (.inl u) : Fin (l.internal + r.internal + 2))) =
+      (leftRanks l.internal r.internal c s : Set (Fin (l.internal + r.internal + 2))) := by
   ext z
   constructor
   · rintro ⟨u, rfl⟩
-    exact Finset.orderEmbOfFin_mem _ _ _
+    exact Finset.orderEmbOfFin_mem _ (leftRanks_card l.internal r.internal c s) _
   · intro hz
     obtain ⟨i, hi⟩ := ((leftRanks l.internal r.internal c s).orderIsoOfFin
       (leftRanks_card l.internal r.internal c s)).surjective ⟨z, hz⟩
@@ -62,7 +69,10 @@ theorem range_labeling_left (l r : Tree) (c : Bool)
 count is not inflated by multiple histories producing the same ordering. -/
 theorem labeling_injective (t : Tree) : Function.Injective (labeling t) := by
   induction t with
-  | tip => intro x y _; exact Subsingleton.elim x y
+  | tip =>
+    intro x y _
+    change Unit at x y
+    exact Subsingleton.elim x y
   | fork l r ihl ihr =>
     rintro ⟨c, s, x, y⟩ ⟨d, u, z, w⟩ h
     have hrange : leftRanks l.internal r.internal c s =
@@ -70,7 +80,7 @@ theorem labeling_injective (t : Tree) : Function.Injective (labeling t) := by
       apply Finset.coe_injective
       rw [← range_labeling_left l r c s x y, ← range_labeling_left l r d u z w]
       exact congrArg (fun p => Set.range (fun a : Tip l => p (Sum.inl a))) h
-    have hparams := leftRanks_injective l.internal r.internal hrange
+    have hparams : (c, s) = (d, u) := leftRanks_injective l.internal r.internal hrange
     have hc := congrArg Prod.fst hparams
     have hs := congrArg Prod.snd hparams
     dsimp at hc hs
@@ -234,7 +244,5 @@ theorem balanced_table :
     count (perfect 3) = 10240 ∧ count (perfect 4) = 719742566400 := by
   simp only [count_formula]
   decide
-
-end CompatibleOrderings
 
 end CompatibleOrderings

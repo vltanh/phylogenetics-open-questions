@@ -2,8 +2,8 @@
 
 Research date: 29 November 2026. The input is the repository's current
 [`questions.tsv`](questions.tsv), which contains 367 theoretical geometry
-questions. The user's `random-notes/` path refers to the earlier layout; the
-question directories now live at the repository root.
+questions. The requested question list, reference layout and question
+directories are at the repository root in this checkout.
 
 ## Priority and parallel work
 

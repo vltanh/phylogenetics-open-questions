@@ -1,4 +1,8 @@
-import TropicalConsensus.Basic
+module
+
+public import TropicalConsensus.Basic
+
+@[expose] public section
 
 namespace TropicalConsensus
 
@@ -26,7 +30,7 @@ lemma exists_greatest_below (U : MaxPlusSet ι) (x : ι → ℝ) :
   intro y hy
   have hw : g ⊔ y ∈ K :=
     ⟨⟨le_trans hg.1.1 le_sup_left, sup_le hg.1.2 hy.2⟩, U.sup_mem hg.2 hy.1⟩
-  have hsum := hmax hw
+  have hsum : (∑ i, (g ⊔ y) i) ≤ ∑ i, g i := hmax hw
   intro i
   by_contra h
   have hi : g i < y i := lt_of_not_ge h

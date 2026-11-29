@@ -1,6 +1,10 @@
-import CompatibleOrderings.Main
+module
+
+public import CompatibleOrderings.Main
 
 /-! The Challenge statements, with proofs from the verified library. -/
+
+@[expose] public section
 
 namespace CompatibleOrderingsChallenge
 

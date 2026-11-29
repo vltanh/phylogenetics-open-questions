@@ -1,9 +1,13 @@
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
-import Mathlib.Topology.Order.Compact
-import Mathlib.Topology.Order.Lattice
-import Mathlib.Topology.Instances.Real.Lemmas
+module
+
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Topology.Order.Compact
+public import Mathlib.Topology.Order.Lattice
+public import Mathlib.Topology.Instances.Real.Lemmas
+
+@[expose] public section
 
 /-! Self-contained definitions copied verbatim into the Palomar challenge. -/
 
@@ -139,6 +143,17 @@ theorem two_linear_programs (v : σ → ι → ℝ) {z x : ι → ℝ} (hz : IsF
 /-- Theorem 1: independent changes of projective representatives do not affect the result. -/
 theorem projective_well_defined (v : σ → ι → ℝ) (c : σ → ℝ) :
     hullConsensus (fun s => shift (v s) (c s)) = hullConsensus v := by
+  sorry
+
+/-- Proposition 6: both LP stages have an optimal witness, without an attainment assumption. -/
+theorem linear_program_attainment (v : σ → ι → ℝ) :
+    ∃ (x : ι → ℝ) (hi lo : σ → ℝ), LPBounds v x hi lo ∧ x ≤ 0 ∧
+      LPCost hi lo = loss v x ∧
+      (∀ (y : ι → ℝ) (hi' lo' : σ → ℝ), LPBounds v y hi' lo' →
+        LPCost hi lo ≤ LPCost hi' lo') ∧
+      (∀ (y : ι → ℝ) (hi' lo' : σ → ℝ), LPBounds v y hi' lo' →
+        LPCost hi' lo' ≤ LPCost hi lo → y ≤ 0 → (∑ i, y i) ≤ ∑ i, x i) ∧
+      x = greatestFW v := by
   sorry
 
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]

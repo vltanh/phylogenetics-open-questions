@@ -1,4 +1,8 @@
-import TropicalConsensus.Main
+module
+
+public import TropicalConsensus.Main
+
+@[expose] public section
 
 namespace TropicalConsensusChallenge
 open TropicalConsensus Finset Set
@@ -52,6 +56,17 @@ theorem two_linear_programs (v : σ → ι → ℝ) {z x : ι → ℝ} (hz : IsF
 theorem projective_well_defined (v : σ → ι → ℝ) (c : σ → ℝ) :
     hullConsensus (fun s => shift (v s) (c s)) = hullConsensus v := by
   exact hullConsensus_shift_sample v c
+
+/-- Proposition 6: both LP stages have an optimal witness, without an attainment assumption. -/
+theorem linear_program_attainment (v : σ → ι → ℝ) :
+    ∃ (x : ι → ℝ) (hi lo : σ → ℝ), LPBounds v x hi lo ∧ x ≤ 0 ∧
+      LPCost hi lo = loss v x ∧
+      (∀ (y : ι → ℝ) (hi' lo' : σ → ℝ), LPBounds v y hi' lo' →
+        LPCost hi lo ≤ LPCost hi' lo') ∧
+      (∀ (y : ι → ℝ) (hi' lo' : σ → ℝ), LPBounds v y hi' lo' →
+        LPCost hi' lo' ≤ LPCost hi lo → y ≤ 0 → (∑ i, y i) ≤ ∑ i, x i) ∧
+      x = greatestFW v := by
+  exact two_lp_attainment v
 
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nontrivial α]
 

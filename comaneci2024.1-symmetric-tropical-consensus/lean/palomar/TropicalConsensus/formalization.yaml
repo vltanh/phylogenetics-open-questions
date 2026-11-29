@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Regular consensus from the symmetric tropical Fermat-Weber problem"
+  description: >-
+    For every finite nonempty sample of ultrametrics on an arbitrary finite taxon set,
+    select a global symmetric tropical Fermat-Weber optimum in the sample's tropical hull.
+    The selected normalized vector is the greatest hull optimum. The rule is unanimous,
+    anonymous, neutral, independent of projective representatives, and Pareto and co-Pareto
+    on rooted triplets. Two linear programs and an explicit max-min projection realize the rule.
+    This answers catalogue question comaneci2024.1, posed in Tropical medians by transportation.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["math.CO", "math.MG", "q-bio.PE"]
+  msc2020: ["05C05", "14T15", "90C05", "92D15"]
+
+sources:
+  - title: "Regular consensus from the symmetric tropical Fermat-Weber problem"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/geometry-verified-results-20261129/comaneci2024.1-symmetric-tropical-consensus"
+    relationship: other
+    note: "The accompanying manuscript docs/paper.pdf; the Lean proof follows its elementary argument."
+  - title: "Tropical medians by transportation"
+    authors: ["Andrei Comăneci", "Michael Joswig"]
+    id: "doi:10.1007/s10107-023-01996-8"
+    type: article
+    location: "Mathematical Programming 205 (2024), 813-839"
+    relationship: background
+    note: "Sections 5.2-5.3 and 6 ask for a regular symmetric tropical consensus rule. Proposition 22 establishes the rooted-triplet consequence of tropical convexity."
+    author_endorsement: not-contacted
+  - title: "Tropical Fermat-Weber points"
+    authors: ["Bo Lin", "Ruriko Yoshida"]
+    id: "doi:10.1137/16M1071122"
+    type: article
+    location: "SIAM Journal on Discrete Mathematics 32 (2018), 1229-1245"
+    relationship: background
+    note: "The symmetric tropical Fermat-Weber problem and its ordinary convex minimizer polytope."
+    author_endorsement: not-contacted
+  - title: "Tropical Fermat-Weber Polytropes"
+    authors: ["John Sabol", "David Barnhill", "Ruriko Yoshida", "Keiji Miura"]
+    id: "doi:10.1007/s00454-026-00864-4"
+    type: article
+    location: "Discrete and Computational Geometry (2026)"
+    relationship: background
+    note: "The polytrope and minimum-cost-flow structure of symmetric Fermat-Weber sets; the present proof needs only elementary lattice closure."
+    author_endorsement: not-contacted
+  - title: "Tropical Fermat-Weber Points over Spaces of M-Ultrametrics"
+    authors: ["Shelby Cox", "John Sabol", "Roan Talbut", "Ruriko Yoshida"]
+    id: "doi:10.1007/s10013-026-00799-6"
+    type: article
+    location: "Vietnam Journal of Mathematics (2026)"
+    relationship: background
+    note: "Theorem 12 applies nonexpansive projection to preserve Fermat-Weber optimality on matroid ultrametrics. We use the corresponding elementary argument for a sample tropical hull."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Every numbered mathematical statement in the manuscript: the regular consensus theorem,
+    lattice submodularity, existence and closedness of the Fermat-Weber set, greatest normalized
+    selection, tropical-hull projection and nonexpansivity, and the exact two-LP specification.
+    Tree vectors are symmetric ordered off-diagonal coordinates satisfying the ultrametric
+    inequalities, modulo common shifts via max-zero normalization. The independent Python
+    implementation and its rational certificate checker are not extracted from Lean; the
+    usual polynomial-time LP solver theorem and software performance are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: "A research agent selected the catalogue question, checked primary sources, developed the selector, wrote the Lean proof and draft, and implemented rationally certified LP examples; the coordinating agent reviewed the mathematical construction and integration."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared workspace"
+      prompting_notes: "Choose tractable geometry questions, strengthen the results, provide verified Lean, a matching paper, and a Palomar package."
+  spend_usd: "not tracked"
+  notes: "The maintainer directed the task. The AI agents wrote the proofs and artifacts. Human mathematical review is pending."
+
+fidelity:
+  divergences: >-
+    None for the numbered mathematical statements: the paper uses the same finite coordinate
+    definitions and arguments as Lean. Standard interpretations of ultrametric coordinates as
+    equidistant trees and general LP bit-complexity are explanatory background. Executable
+    numerical optimization is a separate, certificate-checking implementation.
+
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "Agent review only. The standalone challenge definitions and every target statement are checked against the source and solution by scripts/check_alignment.py."
+
+alignment:
+  namespace: "TropicalConsensusChallenge"
+  statements:
+    - source: "Theorem 1: greatest normalized hull optimum"
+      lean: "TropicalConsensusChallenge.canonical_selection"
+      module: "TropicalConsensus.Solution"
+      status: proved
+    - source: "Theorem 1: unanimity"
+      lean: "TropicalConsensusChallenge.regular_unanimity"
+      module: "TropicalConsensus.Solution"
+      status: proved
+    - source: "Theorem 1: anonymity"
+      lean: "TropicalConsensusChallenge.regular_anonymity"
+      module: "TropicalConsensus.Solution"
+      status: proved
+    - source: "Theorem 1: coordinate neutrality"
+      lean: "TropicalConsensusChallenge.regular_neutrality"
+      module: "TropicalConsensus.Solution"
+      status: proved
+    - source: "Theorem 1: Pareto and co-Pareto coordinate comparisons"
+      lean: "TropicalConsensusChallenge.pareto_copareto"
+      module: "TropicalConsensus.Solution"
+      status: proved
+    - source: "Theorem 1: well-defined projective inputs"
+      lean: "TropicalConsensusChallenge.projective_well_defined"
+      module: "TropicalConsensus.Solution"
+      status: proved
+    - source: "Theorem 1: ultrametric global optimum"
+      lean: "TropicalConsensusChallenge.tree_output"
+      module: "TropicalConsensus.Solution"
+      status: proved
+    - source: "Theorem 1: taxon neutrality"
+      lean: "TropicalConsensusChallenge.taxon_neutrality"
+      module: "TropicalConsensus.Solution"
+      status: proved
+    - source: "Proposition 6: exact loss sublevel formulation"
+      lean: "TropicalConsensusChallenge.linear_program_sublevel"
+      module: "TropicalConsensus.Solution"
+      status: proved
+    - source: "Proposition 6: unique two-LP selector"
+      lean: "TropicalConsensusChallenge.two_linear_programs"
+      module: "TropicalConsensus.Solution"
+      status: proved
+    - source: "Proposition 6: unconditional attainment of both LP stages"
+      lean: "TropicalConsensusChallenge.linear_program_attainment"
+      module: "TropicalConsensus.Solution"
+      status: proved
