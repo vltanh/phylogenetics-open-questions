@@ -10,6 +10,14 @@ import all RootBlob.Mixture
 import all RootBlob.Sampling
 import all RootBlob.GenealogyDefs
 import all RootBlob.GenealogyModel
+import all RootBlob.CoalescentDefs
+import all RootBlob.CoalescentRestriction
+import all RootBlob.CoalescentClockDefs
+import all RootBlob.CoalescentDynamics
+import all RootBlob.ClockMixtureDefs
+import all RootBlob.ClockMixture
+import all RootBlob.RoutingDefs
+import all RootBlob.ParentalRouting
 import all RootBlob.Solution
 
 /-! Check every project constant, with proof bodies exposed, against the standard axiom allowlist.
