@@ -14,6 +14,13 @@ Each draft's README links its manuscript, Lean sources and reproduction commands
 
 The [draft list](drafts.tsv) gives each draft's directory and title, the question it was written for, the questions it settles and those it advances, and its review. A draft is Verified when it answers its question in the scope recorded in the last column, and Partial when a case, range, bound or model is established and part of the question remains open. The list also names the Lean modules and representative declarations of each draft.
 
+The [third hardness batch](HARDNESS_ROUND3.md) adds three research drafts with
+review status **Source-reviewed (uncompiled)**. Their proof sources and
+paper correspondence were reviewed, but Lean compilation and kernel replay
+were not run. This status is distinct from a question's mathematical scope.
+The [verification receipt](VERIFICATION_ROUND3.md) records the checks performed;
+the [Palomar index](PALOMAR_ROUND3.md) links the three submission packages.
+
 ## License
 
 [Apache License 2.0](LICENSE).
