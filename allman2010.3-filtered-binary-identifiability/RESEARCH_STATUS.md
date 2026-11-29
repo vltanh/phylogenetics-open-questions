@@ -1,8 +1,8 @@
 # Research status
 
-## Complete mathematical route, current verification pending
+## Verified exceptional-union classification
 
-The extension now has proof sources for the entire positive exceptional union `a=b OR d=e` on the known five-leaf topology. Identifiability compares against every positive seven-edge parameter; equalities of competing cherries are derived from the observations. On the left-equal stratum the classification is
+The verified extension proves the classification of the entire positive exceptional union `a=b OR d=e` on the known five-leaf topology. Identifiability compares against every positive seven-edge parameter; equalities of competing cherries are derived from the observations. On the left-equal stratum the classification is
 
 \[
 \text{identifiable}\quad\Longleftrightarrow\quad
@@ -13,7 +13,7 @@ The reflected criterion covers the right-equal stratum. The determinant `k+delta
 
 The actual hidden-state formulas, positive realization, compatibility equation, determinant factor, local family and stochastic reflection have received an independent mathematical audit by another AI agent. The twelve-target independent Challenge includes both the earlier five results and the new probability, inverse, complete-fiber, singular-family, union-classification, exact affine-domain and interpolation statements.
 
-All nineteen reconstructed modules now compile locally, including the independent Challenge and Solution, and the 53-declaration selected axiom audit passes using only standard allowed axioms. Fresh CI namespace auditing and clean Comparator acceptance remain pending. The original double-equal snapshot passed Lean, both axiom audits, the clean Comparator and Nanoda. [VERIFICATION.md](checks/VERIFICATION.md) records the exact status.
+All nineteen modules compile. The **392-declaration namespace audit**, **53-declaration selected audit** and **twelve-target fresh-copy Comparator** pass in [CI job 141408100739](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46282649924/job/141408100739), including both Nanoda and Lean kernels. The permitted axioms are only `propext`, `Classical.choice` and `Quot.sound`. [VERIFICATION.md](checks/VERIFICATION.md) records the exact accepted source and retains the earlier double-equal acceptance separately.
 
 ## Practical exact inverse
 
@@ -23,7 +23,7 @@ All nineteen reconstructed modules now compile locally, including the independen
 
 ## Completed strengthening: affine feasibility and one global interval
 
-This strengthening is now formalized in `SingleDomain.lean`, included as Theorem 3.4 of the paper, and covered by two additional independent Palomar targets. The module and wrappers compile locally; the final CI acceptance remains pending.
+This strengthening is now formalized in `SingleDomain.lean`, included as Theorem 3.4 of the paper, and covered by two additional independent Palomar targets. The module and wrappers compile, and the two independent targets pass the final fresh-copy Comparator with both kernels.
 
 For fixed data `r,s,t,h,delta,k`, write `D=delta`, `K=k` and `w=(h+r*z)/s`. In addition to `z>1,w>1`, the exact affine tests for an already compatible chart point are
 

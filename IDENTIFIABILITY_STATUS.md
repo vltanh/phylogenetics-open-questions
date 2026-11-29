@@ -26,15 +26,15 @@ For each hybrid, observed covariance contrasts with external normal witnesses yi
 
 ## Verification
 
-All three Lean developments and their independent Challenge/Solution modules compile with the pinned toolchain. **The 11 six-taxon targets and eight network targets have clean sandboxed Palomar acceptance from both Lean and Nanoda.** The 12 filtered-model targets pass exact exported-declaration comparison, the axiom check, Nanoda and Lean locally; their corrected fresh-copy CI comparison is still running. Axiom audits permit only `propext`, `Classical.choice`, and `Quot.sound`.
+All three Lean developments and their independent Challenge/Solution modules compile with the pinned toolchain. **All 31 submitted theorem statements pass clean sandboxed Palomar comparison, Lean's default kernel, and the independent Nanoda kernel.** Axiom audits permit only `propext`, `Classical.choice`, and `Quot.sound`.
 
-| Package | Palomar targets | Source and CI job | Detailed record |
+| Package | Accepted Palomar targets | Verified source and CI job | Detailed record |
 | --- | ---: | --- | --- |
 | Six-taxon root | 11 | [935c653 / 141398249491](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46279509017/job/141398249491) | [Verification](allman2018-splits.3-six-taxon-root/checks/VERIFICATION.md) |
-| Filtered binary model | 12 | [df4f03c / 141408100739 — clean comparison running](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46282649924/job/141408100739) | [Verification](allman2010.3-filtered-binary-identifiability/checks/VERIFICATION.md) |
+| Filtered binary model | 12 | [df4f03c / 141408100739](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46282649924/job/141408100739) | [Verification](allman2010.3-filtered-binary-identifiability/checks/VERIFICATION.md) |
 | Arbitrary-degree network | 8 | [935c653 / 141398249448](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46279509017/job/141398249448) | [Verification](willson2012.1-hybrid-indegree/checks/VERIFICATION.md) |
 
-Each record separates accepted snapshots from the current continuation. Documentation and PDF edits preserve the mathematical sources, theorem types, comparator settings, and dependency pins of the cited proof snapshots. The workflow skips unchanged packages; those skipped jobs are not cited as fresh proof verification.
+Each record identifies its exact accepted source. Later documentation and PDF edits preserve the accepted mathematical sources, theorem types, comparator settings, and dependency pins. The workflow skips unchanged packages; those skipped jobs are not cited as fresh proof verification.
 
 Independent exact checks cover 25 six-taxon split polynomials via backward Kolmogorov equations; the filtered model's 243 double-equal examples and 192 unique inversions in both orientations, singular fibers and interval boundaries; and network recovery for indegrees 2 through 30 and interacting hybrids. These checks support the implementations without replacing the universal proofs.
 

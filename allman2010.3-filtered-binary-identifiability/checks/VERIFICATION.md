@@ -1,37 +1,54 @@
 # Verification record
 
-## Current exceptional-union extension — kernel preflight passed, clean CI pending
+## Accepted exceptional-union extension
 
-The corrected package is checkpointed at [source commit df4f03c8309d706257e64fb82ad25995c7be6745](https://github.com/vltanh/phylogenetics-open-questions/commit/df4f03c8309d706257e64fb82ad25995c7be6745). All nineteen project modules compile locally. The current [CI run 46282649924, job 141408100739](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46282649924/job/141408100739) has passed the Lean action, statement-generation check, selected axiom report and exact Python checks. Its fresh-copy Comparator is still running.
+All verification gates passed on **29 November 2026** for the corrected package:
 
-An exact-export preflight of this corrected package **passed all twelve targets** using the production `Lake.Check.compareAt` and `Lake.Check.checkAxioms` functions, followed by **Nanoda (exit 0)** and **Lean's default kernel (exit 0)**. This preflight used existing compiled exports; it is separate from the required fresh-copy sandboxed CI acceptance, which remains pending. The correction preserves independent definition-module boundaries so Lean generates the same numeral-proof auxiliaries in Challenge and Solution. Mathematical definitions, proof statements, permitted axioms and comparator checks were not changed.
+- **Source commit:** [`df4f03c8309d706257e64fb82ad25995c7be6745`](https://github.com/vltanh/phylogenetics-open-questions/commit/df4f03c8309d706257e64fb82ad25995c7be6745).
+- **Workflow run:** [46282649924](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46282649924).
+- **Passing job:** [141408100739](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46282649924/job/141408100739), `verify (allman2010.3-filtered-binary-identifiability, FilteredBinary, FilteredBinary)`.
+- **Lean:** `v4.37.0-rc1`.
+- **Mathlib:** tag `v4.37.0-rc1`, pinned by the manifest to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
 
-The intended current scope is the complete strictly positive exceptional union `a=b OR d=e` on the known topology, with all positive seven-edge competitors. It includes exact rational reconstruction at a nonzero observable determinant, a complete rational-coordinate fiber over an explicit open interval at zero determinant, exact strict bound rules, a nonconstant local family through every singular point, and both cherry orientations.
+The checkout log records the full source commit above. Subsequent documentation updates report this accepted snapshot without changing its mathematical definitions, proof statements or proofs.
 
-| Current check | Observed result |
+The accepted result covers the complete strictly positive exceptional union `a=b OR d=e` on the known five-leaf topology, comparing against every positive seven-edge competitor. It includes rational reconstruction when the observable determinant is nonzero, the complete rational-coordinate fiber over an explicit open interval when it is zero, exact strict bound rules, a nonconstant local family through every singular point, and both cherry orientations. The parameter domain is positive finite continuous-time branches; signed discrete-time parameters, separately imposed rooted clocks and unknown topology remain outside the classification.
+
+### Passing gates
+
+| Gate | Observed result |
 |---|---|
-| Reconstructed Lean library | All nineteen project modules compiled locally; the current CI Lean action passes. This includes the umbrella, fourteen mathematical modules, two independent definition modules, Challenge and twelve-target Solution. |
-| Independent definitions and statements | `python scripts/package.py --check` passes locally for all twelve targets. |
-| Exact inverse program | `python checks/test_inference.py` passes locally: 192 unique positive models in both orientations, eight singular single-equal fibers, a double-equal fiber, and rejection cases, with exact interval boundaries checked against the nonlinear domain. |
-| Full namespace axiom audit | The current CI Lean action passes its namespace audit; its complete count will be recorded from the terminal job log. |
-| Selected-result axiom report | All **53 declarations** pass; actual output is saved in [lean-axioms.txt](lean-axioms.txt). Every entry uses only `propext`, `Classical.choice` and `Quot.sound`. |
-| Exact-export preflight | Production recursive comparison and axiom checks pass all twelve targets. Nanoda and Lean each return exit 0. |
-| Fresh-copy Comparator and both kernels | Still running in job 141408100739; acceptance pending. |
-| Revised manuscript PDF | All ten pages of source `df4f03c` passed visual review. [Render run 46282649866 / job 141408100095](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46282649866/job/141408100095) reports zero warnings; PDF Git blob `db5e989f49169f77ecb7ac9eaf19ecfd5d2c330f`. |
+| Lean build | All **nineteen project modules** compile: the umbrella, fourteen mathematical modules, two independent definition modules, Challenge and Solution. |
+| Full namespace axiom audit | **392 declarations** under `FilteredBinary`; every dependency lies in the allowlist `propext`, `Classical.choice`, `Quot.sound`. |
+| Selected-result axiom report | **53 declarations** printed by `scripts/Audit.lean`; the CI output matches [lean-axioms.txt](lean-axioms.txt) byte for byte. This is a selected report, distinct from the namespace audit. |
+| Independent definitions and statements | `python scripts/package.py --check` passes for all **twelve targets**. Definition copies preserve the original module boundaries; Challenge and Solution statements are generated together. |
+| Retained exact checker | `python checks/verify.py` verifies **243 interior models**, all **20 informative patterns** at each, and a distinct positive alternative on every tested fiber. |
+| Exact inverse checker | `python checks/test_inference.py` recovers **192 positive models** in both orientations and checks **eight single-equal singular fibers**, exact open interval boundaries, the double-equal fiber and rejection cases. |
+| Fresh-copy Comparator | `bash scripts/compare_clean.sh` passes after rebuilding Challenge and Solution in a temporary project copy excluding `.lake`. The normal comparator sandbox remains enabled. |
+| Independent Nanoda kernel | Accepts the twelve-target solution at **16:41:33 UTC**. |
+| Lean default kernel | Accepts the twelve-target solution at **16:41:41 UTC**. The terminal result is `Your solution is okay!`. |
+| Manuscript PDF | All **ten pages** of source `df4f03c` pass visual review. [Render run 46282649866 / job 141408100095](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46282649866/job/141408100095) reports zero warnings. The PDF Git blob is `db5e989f49169f77ecb7ac9eaf19ecfd5d2c330f`. |
 
-Before the execution-environment interruption, the earlier local versions of `SingleDefs`, `SingleModel`, `SingleFiber`, `SingleInterval` and `SingleMain` completed direct Lean compilation. The recovered compiler session ended with exit code 0. Those earlier observations were not used to certify the reconstruction; the complete local rebuild described above checks the current source bytes.
+An earlier cached-export preflight also passed the production recursive comparison and axiom checks, Nanoda and Lean. That diagnostic check was separate from the fresh-copy acceptance recorded here. Preserving independent definition-module boundaries resolved a generated numeral-proof name mismatch; no mathematical statement, axiom restriction or comparator check was weakened.
 
-The extended project has nineteen modules, including the umbrella, fourteen mathematical library modules, two independent definition modules, Challenge and Solution. Its twelve Comparator targets are the five historical names below plus:
+### Compared theorem targets
 
-1. `FilteredBinaryChallenge.single_pairMass_formula`
-2. `FilteredBinaryChallenge.single_recover_X`
-3. `FilteredBinaryChallenge.single_generic_exact_fiber`
-4. `FilteredBinaryChallenge.single_positive_dimensional_fiber`
-5. `FilteredBinaryChallenge.cherry_exception_classification`
-6. `FilteredBinaryChallenge.single_fiber_admissible_iff_affine`
-7. `FilteredBinaryChallenge.single_fiber_domain_interpolation`
+1. `FilteredBinaryChallenge.pairMass_formula`
+2. `FilteredBinaryChallenge.exact_fiber`
+3. `FilteredBinaryChallenge.fiber_admissible_iff`
+4. `FilteredBinaryChallenge.positive_dimensional_fiber`
+5. `FilteredBinaryChallenge.generic_exact_fiber`
+6. `FilteredBinaryChallenge.single_pairMass_formula`
+7. `FilteredBinaryChallenge.single_recover_X`
+8. `FilteredBinaryChallenge.single_generic_exact_fiber`
+9. `FilteredBinaryChallenge.single_positive_dimensional_fiber`
+10. `FilteredBinaryChallenge.cherry_exception_classification`
+11. `FilteredBinaryChallenge.single_fiber_admissible_iff_affine`
+12. `FilteredBinaryChallenge.single_fiber_domain_interpolation`
 
-The ordinary clean-copy comparator remains `bash scripts/compare_clean.sh`. No sandbox or independent-definition check has been disabled.
+The twelve Challenge proof placeholders specify the requested proofs. The mathematical library and Solution contain no proof placeholders, custom axioms or `native_decide` proofs. Kernel checking and the exact arithmetic tests do not establish publication priority or constitute human peer review.
+
+The standard clean-copy reproduction command remains `bash scripts/compare_clean.sh` from `lean/`; the helper selects the pinned binary, uses the normal sandbox and removes only its own temporary copy. Complete build and checker commands are also listed in the README.
 
 ## Accepted double-equal predecessor
 
@@ -85,4 +102,4 @@ bash scripts/compare_clean.sh
 
 The comparator helper creates a fresh temporary copy without `.lake`, selects the pinned Lean binary, invokes the ordinary sandboxed comparator, and removes only its own temporary copy afterward. Running it after `lake build` therefore preserves the clean-build requirement.
 
-The verified result concerns strictly positive fidelities on the known five-leaf topology. It gives the complete positive fiber, against all seven-edge competitors, of data generated with both equal cherries. At this historical snapshot, the exactly-one-equal-cherry extension, a separately imposed rooted molecular clock, unknown topology and boundary fidelities were outside the claimed result. The current extension's scope and pending checks are recorded above. Kernel verification and statement comparison do not establish publication priority or constitute human peer review.
+The verified result concerns strictly positive fidelities on the known five-leaf topology. It gives the complete positive fiber, against all seven-edge competitors, of data generated with both equal cherries. At this historical snapshot, the exactly-one-equal-cherry extension, a separately imposed rooted molecular clock, unknown topology and boundary fidelities were outside the claimed result. The current extension's scope and accepted checks are recorded above. Kernel verification and statement comparison do not establish publication priority or constitute human peer review.
