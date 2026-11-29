@@ -33,6 +33,11 @@ The manuscripts, source definitions, and submission metadata expose the
 remaining graph/process formalization work. No human peer review, author
 endorsement, or Palomar registration is claimed.
 
+Both packages now pass Lean builds, axiom audits, sandboxed Comparator and
+independent NanoDa checking. The [submission index](PALOMAR_SUBMISSIONS.md)
+records separate public snapshots, exact commit hashes and the explicit project,
+configuration and metadata paths for each package.
+
 ## Paused distance route
 
 The established predecessor is A. Dress, K. T. Huber, J. Koolen, V. Moulton,
