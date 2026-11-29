@@ -20,13 +20,13 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-For three aligned sequences, replacing five equality-pattern counts by three pairwise difference totals discards a single integer coordinate. We characterize exactly when this reduction is statistically sufficient: for every positive family of category probabilities and every alignment length at least three, the odds $p_0p_4^2/(p_1p_2p_3)$ must be constant across the family. We give the full conditional distribution of the omitted count, an exact linear-size enumeration algorithm, and the sharp maximum fibre size $\lfloor n/3\rfloor+1$. An exact finite-sample covariance identity expresses the lost Fisher information as a scalar times one outer product. Symmetric substitution models with any alphabet size at least three fail the global sufficiency criterion. A concrete interior DNA point nevertheless preserves local score information. The result addresses the five-outcome experiment in Neyman's question; it does not claim sufficiency of these five categories for arbitrary nonexchangeable substitution models.
+For three aligned sequences, replacing five equality-pattern counts by three pairwise difference totals discards a single integer coordinate. We characterize sufficiency for every family of category probabilities, including arbitrary zero supports, at every sample length. For positive probabilities and length at least three, the odds $p_0p_4^2/(p_1p_2p_3)$ must be constant across the family. The only additional boundary exception is a pair of disjoint supports at a length not divisible by three. We give the full conditional distribution of the omitted count, exact fibre cardinalities and enumeration, and the sharp maximum size $\lfloor n/3\rfloor+1$. Exact finite-sample formulas quantify both the conditional relative entropy and the lost Fisher information; the latter is a scalar times one outer product. Symmetric substitution models with any alphabet size at least three fail the global sufficiency criterion. A concrete interior DNA point nevertheless preserves local score information. The result addresses the five-outcome experiment in Neyman's question; it does not claim sufficiency of those categories for arbitrary nonexchangeable substitution models.
 \end{abstract}
 
 \section{Question, scope, and related work}
-Pairwise distances are economical summaries of aligned molecular sequences. Their statistical cost is less transparent than their computational appeal. Neyman \cite{neyman} asked how much information is lost by replacing the five comparison-outcome counts for three species by the three pairwise numbers of differences, and under which substitution mechanisms those numbers are sufficient. This paper studies precisely that reduced experiment, for arbitrary sample length and arbitrary positive families of five-outcome probabilities.
+Pairwise distances are economical summaries of aligned molecular sequences. Their statistical cost is less transparent than their computational appeal. Neyman \cite{neyman} asked how much information is lost by replacing the five comparison-outcome counts for three species by the three pairwise numbers of differences, and under which substitution mechanisms those numbers are sufficient. This paper studies precisely that reduced experiment, for arbitrary sample length and arbitrary families of five-outcome probabilities, allowing parameter-dependent zero probabilities.
 
-The main answer is one-dimensional and exact. A pairwise summary leaves only the all-equal count undetermined. The model affects its conditional distribution through a single odds parameter. Consequently, sufficiency is a complete algebraic condition on a model family; the omitted conditional law is explicitly computable; and its contribution to the information matrix has rank at most one. Retaining any one of the five counts alongside the pairwise totals restores the entire five-count experiment. These statements hold at finite sample sizes, including the short alignments used in practice.
+The main answer is one-dimensional and exact. A pairwise summary leaves only the all-equal count undetermined. On the positive part of the probability simplex, the model affects its conditional distribution through a single odds parameter. We characterize the remaining boundary cases as well, including a divisibility exception for disjoint supports. Thus sufficiency is an explicit algebraic and support condition on a model family; the omitted conditional law and its relative entropy are computable; and its contribution to the information matrix has rank at most one. Retaining any one of the five counts alongside the pairwise totals restores the entire five-count experiment. These statements hold at finite sample sizes.
 
 There are two distinct reductions. First, an alignment can be reduced to counts of equality patterns, disregarding the identities of the states. Second, those five counts can be reduced to pairwise totals. We analyze the second reduction. Under the symmetric $k$-state model with a uniform ancestral state, global relabeling of the states leaves all probabilities unchanged and is transitive within each equality class. The five counts then retain the likelihood of the full alignment, up to a parameter-independent factor. With general unequal-frequency or nonexchangeable models, state identities can carry additional information; the present result does not remove that earlier loss.
 
@@ -36,7 +36,7 @@ The symmetric substitution models originate with Jukes and Cantor \cite{jukes} a
 Results on identifiability from pairwise pattern distributions answer a different question. Steel \cite{steel} shows that unknown rate variation can allow topologically different trees to have matching pairwise distributions. Identifiability concerns the infinite-data distribution; sufficiency concerns the information in a particular random sample. A parameter can be identifiable from pairwise summaries although those summaries are not sufficient. Our criterion and covariance formula make no identifiability assumption.
 
 \paragraph{Statistical ingredients and contribution.}
-The argument uses classical finite-sample sufficiency and exponential-family reasoning. Diaconis and Sturmfels \cite{diaconis} develop the general integer-kernel and conditional-distribution approach for discrete exponential families. The missing-information identity is classical; Louis \cite{louis} provides an influential treatment. We do not claim a new general sufficiency theorem or a new general missing-information principle. Nor is multistate nonsufficiency itself presented as a new phenomenon: the concrete examples supply explicit verified interior witnesses. The contribution here is the sharp specialization to Neyman's three-species experiment: the complete positive-model criterion and polynomial boundary extension, the full conditional law, the exact maximal fibre size, and the single scalar governing every entry of the information loss. The Lean development verifies the corresponding finite algebraic statements and their concrete symmetric-model applications.
+The argument uses classical finite-sample sufficiency and exponential-family reasoning. Diaconis and Sturmfels \cite{diaconis} develop the general integer-kernel and conditional-distribution approach for discrete exponential families. The missing-information identity is classical; Louis \cite{louis} provides an influential treatment. We do not claim a new general sufficiency theorem or a new general missing-information principle. Nor is multistate nonsufficiency itself presented as a new phenomenon: the concrete examples supply explicit verified interior witnesses. The contribution here is the sharp specialization to Neyman's three-species experiment: the complete fixed-length criterion with arbitrary zero supports, the full conditional law and relative entropy, the exact cardinality of each fibre, and the single scalar governing every entry of the information loss. The Lean development verifies the corresponding finite algebraic statements and their concrete symmetric-model applications.
 
 \section{The experiment and its exact fibres}
 Let $X=(A,B,C,D,E)$ count the five mutually exclusive equality types:
@@ -81,7 +81,56 @@ The theorem gives an executable reconstruction algorithm. For each $a=0,\ldots,n
 \left(a,n-\Delta_{23}-a,n-\Delta_{13}-a,n-\Delta_{12}-a,
 \Delta_{12}+\Delta_{13}+\Delta_{23}+2a-2n\right).
 \end{equation}
-Keep the nonnegative vectors having the requested summary. These are exactly $F_s$, with no repetitions. The Lean implementation uses truncated natural subtraction and then checks the summary, which yields the same valid vectors. It examines $n+1$ candidates; it does not enumerate all $\binom{n+4}{4}$ count vectors.
+Keep the nonnegative vectors having the requested summary. These are exactly $F_s$, with no repetitions. The initial Lean implementation, \texttt{fibre}, uses truncated natural subtraction and then checks the summary, which yields the same valid vectors. It examines $n+1$ candidates; it does not enumerate all $\binom{n+4}{4}$ count vectors.
+
+\begin{theorem}[Exact cardinality and interval]\label{thm:fibrecard}
+For any $x=(a,b,c,d,e)$, put $u=\min(b,c,d)$ and
+$\ell=\min(a,\lfloor e/2\rfloor)$. Then
+\[
+ F_{\st(x)}=\{x+jv:-\ell\le j\le u,\ j\in\mathbb Z\},
+ \qquad |F_{\st(x)}|=u+\ell+1.
+\]
+Equivalently, reconstruction~\eqref{eq:reconstruction} on the integer interval
+$[a-\ell,a+u]$ enumerates the fibre exactly. The fibre is a singleton if and only if
+\[
+ (b=0\text{ or }c=0\text{ or }d=0)
+ \quad\text{and}\quad (a=0\text{ or }e<2).
+\]
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:fibre} gives every possible element as $x+jv$.
+For $j\ge0$, nonnegativity is equivalent to $j\le b,c,d$.
+For $j\le0$, it is equivalent to $-j\le a$ and $-2j\le e$.
+These inequalities give precisely the stated integer interval. Its elements
+have distinct all-equal counts, so its cardinality is $u+\ell+1$.
+That number is one exactly when both nonnegative minima vanish.
+\end{proof}
+
+The interval can be computed directly from the observed distances, without first
+finding a count vector. For an arbitrary nonnegative integer summary $s$, let
+\[
+ d_{\max}=\max(\Delta_{12},\Delta_{13},\Delta_{23}),\quad
+ d_\Sigma=\Delta_{12}+\Delta_{13}+\Delta_{23},
+\]
+and set $L=\max(0,n-\lfloor d_\Sigma/2\rfloor)$ and
+$H=\max(0,n-d_{\max})$.
+\begin{theorem}[Feasibility and direct enumeration]\label{thm:algorithm}
+The summary is attainable if and only if $d_{\max}\le n$ and $L\le H$.
+When attainable, reconstruction~\eqref{eq:reconstruction} on $a=L,\ldots,H$
+gives every compatible vector exactly once, and $|F_s|=H-L+1$.
+Returning the empty set when $d_{\max}>n$ gives an exact algorithm for all
+summaries; an interval with $L>H$ is already empty.
+\end{theorem}
+\begin{proof}
+The three singleton counts in~\eqref{eq:reconstruction} are nonnegative exactly
+when $a\le n-d_{\max}$. The all-different count is nonnegative exactly when
+$a\ge\lceil(2n-d_\Sigma)/2\rceil$, which together with $a\ge0$ is $a\ge L$.
+Substitution recovers the requested summary at every integer satisfying these
+inequalities. Conversely, any compatible vector obeys them.
+\end{proof}
+The executable Lean function \texttt{directFibre} is proved equal to \texttt{fibre} for every input, including infeasible summaries. Thus the direct algorithm checks a fixed number of integer inequalities and
+examines exactly $|F_s|$ candidates. This statement counts candidates; it does
+not assume unit cost for arithmetic on arbitrarily large integers.
 
 \begin{theorem}[Sharp size bound]\label{thm:size}
 For every feasible summary of length $n$,
@@ -152,33 +201,127 @@ They share a summary, and $y_0-x_0=1$. For $n<3$, use Theorem~\ref{thm:fibre}.
 The quantifier over $\Theta$ includes discrete, continuous, constrained, and mixture families. The theorem is a classification of their probability images: a positive family is sufficient precisely when its image lies in one level set of $R$. No differentiability or identifiability is needed.
 
 
-\subsection{Boundary probabilities and an assumption-free polynomial criterion}
-The divisions in $R$ are unnecessary if some categories have probability zero. Let
-$U(p)=p_1p_2p_3$ and $V(p)=p_0p_4^2$.
-\begin{theorem}[Polynomial extension]\label{thm:boundary}
-For any family of category probabilities, including zero probabilities, the pairwise summary is sufficient at every sample length if and only if
+\subsection{All zero supports at each fixed length}
+The divisions in $R$ are unnecessary if some categories have probability zero.
+Put $U(p)=p_1p_2p_3$ and $V(p)=p_0p_4^2$, and call two models
+\emph{cubic-compatible} when
 \begin{equation}\label{eq:cubic}
- U(p_\theta)V(p_\eta)=U(p_\eta)V(p_\theta)
- \quad\text{for all }\theta,\eta.
+ U(p)V(q)=U(q)V(p).
 \end{equation}
-If $p_{\theta,0}>0$ for every parameter, the same equivalence holds at each individual fixed sample length $n\ge3$.
+Their positive supports are disjoint exactly when $p_iq_i=0$ for every category $i$.
+
+\begin{theorem}[Complete boundary classification]\label{thm:boundary}
+Let $\{p_\theta:\theta\in\Theta\}$ be any family of nonnegative category
+probabilities, and fix $n\ge3$. The pairwise summary is sufficient if and only if,
+for every pair $\theta,\eta$, at least one of the following holds:
+\begin{enumerate}
+\item $p_\theta,p_\eta$ are cubic-compatible;
+\item $3\nmid n$ and $p_\theta,p_\eta$ have disjoint positive supports.
+\end{enumerate}
+For $n<3$, every family is sufficient. In particular, at any positive multiple of
+three, sufficiency is equivalent to pairwise cubic compatibility. The same is
+true at every fixed $n\ge3$ whenever every two models share at least one positive
+category, even if there is no category positive throughout the whole family.
 \end{theorem}
 \begin{proof}
-Use the cross-product formulation \eqref{eq:cross}, which is meaningful also at zero probabilities. By Theorem~\ref{thm:fibre}, an ordered pair of points in a fibre can be written as
+For a finite nonnegative experiment, use the cross-product
+condition~\eqref{eq:cross}. It is equivalent to equality of the actual conditional
+distributions on every summary that has positive probability under both models;
+zero-probability fibres impose no further condition. The positive multinomial
+coefficients cancel in each cross-product.
+
+By Theorem~\ref{thm:fibre}, an ordered pair of points in a fibre can be written
 \[
- x=(z_0,z_1+j,z_2+j,z_3+j,z_4),\qquad
- y=(z_0+j,z_1,z_2,z_3,z_4+2j)
+ x=z+j(0,1,1,1,0),\qquad y=z+j(1,0,0,0,2),
+ \qquad z\in\N^5,\ j\in\N.
 \]
-for $z\in\N^5$, $j\in\N$. Their likelihoods are
-$\Lk_p(x)=\Lk_p(z)U(p)^j$ and
-$\Lk_p(y)=\Lk_p(z)V(p)^j$.
-Equation~\eqref{eq:cubic} therefore implies every within-fibre cross-product equality, at every length, without division or cancellation. Conversely, the length-three witness in Theorem~\ref{thm:sufficiency} gives \eqref{eq:cubic} directly. At a fixed longer length, pad that witness by $n-3$ all-equal sites and cancel the nonzero factor
-$p_{\theta,0}^{n-3}p_{\eta,0}^{n-3}$.
+Their cross-products are
+\begin{align*}
+ \Lk_p(x)\Lk_q(y)&=\Lk_p(z)\Lk_q(z)\bigl(U(p)V(q)\bigr)^j,\\
+ \Lk_q(x)\Lk_p(y)&=\Lk_p(z)\Lk_q(z)\bigl(U(q)V(p)\bigr)^j.
+\end{align*}
+Cubic compatibility therefore suffices at every length. If the supports are
+disjoint and $3\nmid n$, the common residual vector $z$ must have positive length,
+since $n=|z|+3j$. Some residual count is positive, and the corresponding product
+$p_iq_i$ is zero. Both cross-products consequently vanish.
+
+Conversely, suppose cross-product equality holds but cubic compatibility fails.
+For each category $i$, pad a single $j=1$ move by $n-3$ copies of that category.
+Cancellation shows that $(p_iq_i)^{n-3}$ must be zero; hence $p_iq_i=0$.
+Thus the supports are disjoint. If $3\mid n$, use $j=n/3>0$ and $z=0$.
+Cross-product equality then says $(U(p)V(q))^j=(U(q)V(p))^j$.
+Both bases are nonnegative, so they are equal, a contradiction.
+Finally, lengths below three have singleton fibres.
 \end{proof}
-This extension covers models with invariant or otherwise impossible categories. The condition on the all-equal category is only needed for the converse at a single prescribed length; it is absent from the characterization that quantifies over all lengths.
+
+\begin{corollary}[All lengths simultaneously]\label{cor:boundaryall}
+For any family of category probabilities, the summary is sufficient at every
+sample length if and only if every pair of models is cubic-compatible.
+\end{corollary}
+\begin{proof}
+Cubic compatibility suffices by Theorem~\ref{thm:boundary}; necessity follows
+already from length three.
+\end{proof}
+The polynomial implication itself is valid for arbitrary real weights; only
+nonnegativity is needed to exclude unequal bases with equal positive powers in
+the fixed-length converse.
+
+The support exception is real and depends on the sample length. Consider the
+normalized two-model family
+\[
+ p=(0,1/3,1/3,1/3,0),\qquad q=(1/2,0,0,0,1/2).
+\]
+Here $U(p)V(q)=1/216$ and $U(q)V(p)=0$, while the supports are disjoint.
+For $n\ge3$, the summary is therefore sufficient exactly when $3\nmid n$.
+At those lengths the summary itself distinguishes the two models whenever a
+sample is possible under either. At positive multiples of three, the competing
+count patterns with $j$ occurrences of each singleton category and with
+$j$ all-equal plus $2j$ all-different sites share a summary.
 
 \section{Exact information loss}
-We give an identity that is entirely finite algebra. This also specifies precisely the part formalized in Lean.
+\subsection{Conditional relative entropy}
+For positive models $p,q$ and an attained summary $s$, choose any anchor
+$r\in F_s$ and put
+\[
+ Z_p(s,r)=\sum_{x\in F_s}C_n(x)\exp((x_0-r_0)\gamma(p)).
+\]
+Write $K_s(p,q)$ for the relative entropy between the two conditional count laws
+on this fibre, and write $D(P\Vert Q)$ for ordinary relative entropy between
+positive finite probability distributions.
+
+\begin{theorem}[Exact relative-entropy loss]\label{thm:kl}
+The conditional relative entropy is
+\begin{align}\label{eq:conditionalkl}
+ K_s(p,q)
+ &=\sum_{x\in F_s}\Pr_p(x\mid s)
+        \log\frac{\Pr_p(x\mid s)}{\Pr_q(x\mid s)}\nonumber\\
+ &=(\gamma(p)-\gamma(q))\bigl(\E_p[A\mid s]-r_0\bigr)
+       +\log Z_q(s,r)-\log Z_p(s,r).
+\end{align}
+If $P_p,P_q$ are the multinomial count laws and $P_p^\st,P_q^\st$ their pairwise
+summary laws, then
+\begin{equation}\label{eq:klchain}
+ D(P_p\Vert P_q)-D(P_p^\st\Vert P_q^\st)
+    =\sum_s P_p^\st(s)K_s(p,q).
+\end{equation}
+\end{theorem}
+\begin{proof}
+The log ratio in~\eqref{eq:conditional} is
+$(x_0-r_0)(\gamma(p)-\gamma(q))+\log Z_q-\log Z_p$.
+Average it under the conditional $p$ law, whose masses sum to one.
+For~\eqref{eq:klchain}, partition the finite count space by its summary and
+split the log ratio of full masses into the log ratio of the two summary masses
+plus the log ratio of the conditional masses. Summing gives the identity.
+\end{proof}
+Thus evaluating the omitted conditional law on its exact integer interval also
+computes its entire relative-entropy contribution. The chain-rule argument is
+standard; the specific one-coordinate expression~\eqref{eq:conditionalkl} is the
+specialization used here. The formal chain-rule identity allows arbitrary
+positive finite weights, with normalization needed only for its interpretation
+as probability relative entropy.
+
+\subsection{Finite Fisher information}
+We next give an identity that is entirely finite algebra.
 Let $\Omega\subset\N^5$ be any finite support, and let $w_x>0$ be weights. For a strictly positive probability vector $p$ and a perturbation vector $h$, define
 \[
  U_h(x)=\sum_{i=0}^4x_i\frac{h_i}{p_i},\qquad
@@ -255,7 +398,7 @@ and $p_1=(1+(k-1)yz)/k-p_0$, with analogous formulas for $p_2,p_3$ and normaliza
 Substitution gives $\kappa_{\partial_xp}=0$. Theorem~\ref{thm:information} then shows that the first-edge score loses no information, or cross-information with any other score, under pairwise compression at this point and at any sample length. This is a local statement at a specific interior model, fully compatible with Proposition~\ref{prop:symmetric}.
 
 \section{Reproducibility and formal scope}
-The project uses Lean 4.37.0-rc1 and the matching Mathlib release. Proofs are symbolic and quantify over arbitrary sample lengths, count vectors, and positive model families. The main theorem statements are duplicated in the Palomar Challenge and Solution modules. The Challenge intentionally contains proof placeholders; the solution library contains no placeholders, additional axioms, or unchecked evaluation.
+The project uses Lean 4.37.0-rc1 and the matching Mathlib release. Proofs are symbolic and quantify over arbitrary sample lengths and count vectors. Sufficiency allows arbitrary nonnegative model families; finite logarithmic information formulas assume positive models. The main theorem statements are duplicated in the Palomar Challenge and Solution modules. The Challenge intentionally contains proof placeholders; the solution library contains no placeholders, additional axioms, or unchecked evaluation.
 
 \begin{center}
 \small
@@ -265,10 +408,16 @@ Paper statement & Lean declaration (namespace \texttt{PairwiseInformation})\\
 \midrule
 Theorem~\ref{thm:fibre} & \texttt{same\_summary\_iff}; \texttt{summary\_and\_one\_count\_injective}; \texttt{short\_summary\_injective}\\
 Exact reconstruction & \texttt{reconstruct\_summary}; \texttt{mem\_fibre}\\
+Theorem~\ref{thm:fibrecard} & \texttt{fibre\_eq\_interval}; \texttt{fibre\_card\_exact}; \texttt{fibre\_card\_eq\_one\_iff}\\
+Theorem~\ref{thm:algorithm} & \texttt{summary\_feasible\_iff}; \texttt{fibre\_eq\_summary\_interval}; \texttt{fibre\_card\_summary}; \texttt{directFibre\_eq\_fibre}\\
 Theorem~\ref{thm:size} & \texttt{fibre\_card\_le}; \texttt{maximum\_fibre\_size}\\
 Lemma~\ref{lem:likelihood} & \texttt{logLikelihood\_fibre}; \texttt{conditional\_tilt}\\
 Theorem~\ref{thm:sufficiency} & \texttt{sufficient\_iff\_constant\_odds}; \texttt{sufficient\_short}\\
-Theorem~\ref{thm:boundary} & \texttt{all\_lengths\_sufficient\_iff\_cubic}; \texttt{sufficient\_iff\_cubic}\\
+Theorem~\ref{thm:boundary} & \texttt{sufficient\_iff\_cubic\_or\_disjoint}; \texttt{sufficient\_all\_supports}\\
+Actual conditional-distribution bridge & \texttt{cross\_compatible\_iff\_conditional}\\
+Corollary~\ref{cor:boundaryall} & \texttt{all\_lengths\_sufficient\_iff\_cubic}\\
+Disjoint-support example & \texttt{disjoint\_boundary\_periodicity}\\
+Theorem~\ref{thm:kl} & \texttt{conditional\_kl}; \texttt{kl\_chain\_rule}\\
 Theorem~\ref{thm:information} & \texttt{information\_loss\_rank\_one}\\
 Proposition~\ref{prop:symmetric} & \texttt{symmetricStar\_odds\_differ}\\
 Interior DNA example & \texttt{dna\_local\_information\_preserved}\\
@@ -278,12 +427,12 @@ Nonnegative loss & \texttt{rawVariance\_eq\_centered}; \texttt{information\_loss
 \bottomrule
 \end{tabular}
 \end{center}
-The finite-experiment sufficiency condition is formalized as the cross-product identity \eqref{eq:cross}. Its standard equivalence to probabilistic sufficiency for finite experiments is explained in the proofs. The information theorem is formalized directly as \eqref{eq:info}, with actual finite sums and arbitrary positive weights. Lean proves that the displayed tripod derivative is the actual derivative of its probability vector, that the score differentiates the log likelihood, and that the derivative of each multinomial mass is its mass times its score. A further derivative theorem identifies the actual log-marginal score with the mass-weighted mean of the full scores, closing the link to the compressed information formula. The project does not formalize a general theory of CTMCs or claim that the five equality categories are sufficient for nonsymmetric models.
+The finite-experiment sufficiency condition is formalized as the cross-product identity \eqref{eq:cross}. Lean proves its equivalence to equality of the actual normalized conditional multinomial distributions on every summary with positive probability under both models, including arbitrary zero category probabilities. For a family, these pairwise equalities give the usual parameter-independent conditional law on every attainable summary. The information theorem is formalized directly as \eqref{eq:info}, with actual finite sums and arbitrary positive weights. Lean proves that the displayed tripod derivative is the actual derivative of its probability vector, that the score differentiates the log likelihood, and that the derivative of each multinomial mass is its mass times its score. A further derivative theorem identifies the actual log-marginal score with the mass-weighted mean of the full scores, closing the link to the compressed information formula. The project does not formalize a general theory of CTMCs or claim that the five equality categories are sufficient for nonsymmetric models.
 
-The independent Python check enumerates all 53,130 count vectors through $n=20$, verifies every fibre and its maximal size, computes category probabilities by direct rooted-state pruning for alphabet sizes 2 through 8, and checks exact rational conditional laws and finite-sample information identities. These computations are regression checks; the unrestricted conclusions come from the Lean proofs.
+The independent Python check enumerates all 53,130 count vectors through $n=20$, verifies every fibre, exact interval, individual cardinality and maximal size, computes category probabilities by direct rooted-state pruning for alphabet sizes 2 through 8, and checks exact rational conditional laws and finite-sample information identities. It also tests the complete zero-support criterion on 15,059 model-pair/length combinations through $n=10$, covering every pair of five-category supports and several nonuniform weight choices. These computations are regression checks; the unrestricted conclusions come from the Lean proofs.
 
 \paragraph{Remaining scope.}
-The polynomial theorem characterizes sufficiency uniformly over all sample lengths, including parameter-dependent zero probabilities. Our stated converse at one fixed sample length assumes nonzero all-equal probability; families violating that condition can have additional length-specific behavior. The present work does not address dependent sites, alignment error, arbitrary nonexchangeable state-label information, or a new algorithm for tree search over unrestricted numbers of taxa.
+The sufficiency classification covers every sample length and arbitrary parameter-dependent zero probabilities in the five-outcome experiment. The relative-entropy and Fisher formulas are stated for positive models, where all logarithms and ordinary scores are finite; extended relative entropy and boundary derivatives are outside those statements. The present work does not address dependent sites, alignment error, arbitrary nonexchangeable state-label information, or a new algorithm for tree search over unrestricted numbers of taxa.
 
 \paragraph{Acknowledgement and authorship.}
 The draft and formalization were developed with AI assistance at the maintainer's request. Lean checks the formal proof terms. Scientific novelty and the relationship between formal definitions and biological modeling still require human review; no author of the cited source papers has endorsed this draft.

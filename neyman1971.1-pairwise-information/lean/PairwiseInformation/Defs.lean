@@ -51,6 +51,15 @@ def summary (x : Counts) : Summary :=
 def Positive (p : Weights) : Prop :=
   0 < p.a ∧ 0 < p.b ∧ 0 < p.c ∧ 0 < p.d ∧ 0 < p.e
 
+/-- Nonnegative category weights, including parameter-dependent zero probabilities. -/
+def Nonnegative (p : Weights) : Prop :=
+  0 ≤ p.a ∧ 0 ≤ p.b ∧ 0 ≤ p.c ∧ 0 ≤ p.d ∧ 0 ≤ p.e
+
+/-- Disjoint nonzero supports; for nonnegative weights these are the positive supports. -/
+def DisjointSupport (p q : Weights) : Prop :=
+  p.a * q.a = 0 ∧ p.b * q.b = 0 ∧ p.c * q.c = 0 ∧
+    p.d * q.d = 0 ∧ p.e * q.e = 0
+
 def likelihood (p : Weights) (x : Counts) : ℝ :=
   p.a ^ x.a * p.b ^ x.b * p.c ^ x.c * p.d ^ x.d * p.e ^ x.e
 
@@ -70,6 +79,11 @@ def RatioSufficientAt {Θ : Type*} (p : Θ → Weights) (n : ℕ) : Prop :=
     likelihood (p θ) x * likelihood (p η) y =
       likelihood (p η) x * likelihood (p θ) y
 
+/-- The fixed-length cross-product condition for two parameter values. -/
+def CrossCompatibleAt (p q : Weights) (n : ℕ) : Prop :=
+  ∀ x y, (summary x).n = n → summary x = summary y →
+    likelihood p x * likelihood q y = likelihood q x * likelihood p y
+
 def multinomialCoefficient (x : Counts) : ℝ :=
   (Nat.factorial (summary x).n : ℝ) /
     (Nat.factorial x.a * Nat.factorial x.b * Nat.factorial x.c *
@@ -88,6 +102,13 @@ def reconstruct (s : Summary) (a : ℕ) : Counts :=
 /-- Exact fibre enumeration using only n+1 candidates. -/
 def fibre (s : Summary) : Finset Counts :=
   ((Finset.range (s.n + 1)).image (reconstruct s)).filter fun x => summary x = s
+
+/-- Direct enumeration from the observed summary, including rejection of infeasible data. -/
+def directFibre (s : Summary) : Finset Counts :=
+  if max s.d12 (max s.d13 s.d23) ≤ s.n then
+    (Finset.Icc (s.n - (s.d12 + s.d13 + s.d23) / 2)
+      (s.n - max s.d12 (max s.d13 s.d23))).image (reconstruct s)
+  else ∅
 
 def conditional (p : Weights) (s : Summary) (x : Counts) : ℝ :=
   mass p x / ∑ y ∈ fibre s, mass p y

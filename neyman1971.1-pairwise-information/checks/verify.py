@@ -3,7 +3,7 @@
 from collections import defaultdict
 from fractions import Fraction as F
 from itertools import product
-from math import factorial
+from math import factorial, prod
 
 
 def counts(n):
@@ -77,6 +77,39 @@ def star_by_pruning(k, t):
     return tuple(p)
 
 
+def verify_boundary_supports():
+    """Direct enumeration of cross-products, independent of the fibre normal form."""
+    models = list(product((0, 1), repeat=5)) + [
+        (1, 2, 1, 1, 1), (2, 1, 1, 1, 1), (1, 1, 2, 2, 2),
+        (0, 1, 2, 3, 0), (2, 0, 0, 0, 3),
+    ]
+    checked = 0
+    for n in range(11):
+        groups = defaultdict(list)
+        for x in counts(n):
+            groups[summary(x)].append(x)
+        groups = [xs for xs in groups.values() if len(xs) > 1]
+        values = {
+            p: [[prod(pi**xi for pi, xi in zip(p, x)) for x in xs] for xs in groups]
+            for p in models
+        }
+        for p, q in product(models, repeat=2):
+            a, b, c, d, e = p
+            A, B, C, D, E = q
+            expected = (
+                n < 3 or b*c*d*A*E**2 == B*C*D*a*e**2 or
+                (n % 3 != 0 and all(pi*qi == 0 for pi, qi in zip(p, q)))
+            )
+            actual = all(
+                all(u*t == v*s for u, v in zip(vp, vq))
+                for vp, vq in zip(values[p], values[q])
+                for s, t in zip(vp, vq)
+            )
+            assert actual == expected, (n, p, q)
+            checked += 1
+    return checked
+
+
 def verify():
     checked = 0
     for n in range(21):
@@ -88,6 +121,12 @@ def verify():
         for s, xs in groups.items():
             assert set(xs) == set(fibre(s))
             assert len({x[0] for x in xs}) == len(xs)
+            for a, b, c, d, e in xs:
+                down = min(a, e // 2)
+                up = min(b, c, d)
+                assert len(xs) == down + up + 1
+                assert {x[0] for x in xs} == set(range(a - down, a + up + 1))
+                assert (len(xs) == 1) == ((b == 0 or c == 0 or d == 0) and (a == 0 or e < 2))
             if n < 3:
                 assert len(xs) == 1
             binary = [x for x in xs if x[4] == 0]
@@ -125,9 +164,11 @@ def verify():
         assert (scalar_loss == 0) == (n < 3)
     assert odds(star_formula(4, F(1, 3))) == F(500, 343)
     assert odds(star_formula(4, F(1, 2))) == F(4, 3)
+    boundary_checked = verify_boundary_supports()
     print(f'PASS: {checked} exact count vectors; all fibres through n=20;')
     print('independent rooted-state pruning for 2..8 states; exact conditional law;')
     print('finite-sample Fisher loss identity through n=8; distinct JC odds.')
+    print(f'{boundary_checked} fixed-length boundary-model pairs, all supports, n=0..10.')
 
 
 if __name__ == '__main__':

@@ -13,8 +13,12 @@ import Lean.DocString
 import PairwiseInformation.Defs
 import PairwiseInformation.Main
 import PairwiseInformation.Conditional
+import PairwiseInformation.ConditionalBoundary
+import PairwiseInformation.FibreExact
+import PairwiseInformation.RelativeEntropy
 import PairwiseInformation.Size
 import PairwiseInformation.Boundary
+import PairwiseInformation.BoundaryFixed
 import PairwiseInformation.Concrete
 import PairwiseInformation.Information
 import PairwiseInformation.Fisher
@@ -65,10 +69,23 @@ meta def externalResults : List (String × Name) :=
 meta def paperResults : List (String × Name) :=
   [("same_summary_iff", ``PairwiseInformation.same_summary_iff),
    ("reconstruct_summary", ``PairwiseInformation.reconstruct_summary),
+   ("fibre_eq_interval", ``PairwiseInformation.fibre_eq_interval),
+   ("fibre_card_exact", ``PairwiseInformation.fibre_card_exact),
+   ("fibre_card_eq_one_iff", ``PairwiseInformation.fibre_card_eq_one_iff),
+   ("fibre_eq_summary_interval", ``PairwiseInformation.fibre_eq_summary_interval),
+   ("summary_feasible_iff", ``PairwiseInformation.summary_feasible_iff),
+   ("fibre_card_summary", ``PairwiseInformation.fibre_card_summary),
+   ("directFibre_eq_fibre", ``PairwiseInformation.directFibre_eq_fibre),
    ("sufficient_iff_constant_odds", ``PairwiseInformation.sufficient_iff_constant_odds),
    ("all_lengths_sufficient_iff_cubic", ``PairwiseInformation.all_lengths_sufficient_iff_cubic),
    ("sufficient_iff_cubic", ``PairwiseInformation.sufficient_iff_cubic),
+   ("sufficient_iff_cubic_or_disjoint", ``PairwiseInformation.sufficient_iff_cubic_or_disjoint),
+   ("sufficient_all_supports", ``PairwiseInformation.sufficient_all_supports),
+   ("disjoint_boundary_periodicity", ``PairwiseInformation.disjoint_boundary_periodicity),
+   ("cross_compatible_iff_conditional", ``PairwiseInformation.cross_compatible_iff_conditional),
    ("conditional_tilt", ``PairwiseInformation.conditional_tilt),
+   ("conditional_kl", ``PairwiseInformation.conditional_kl),
+   ("kl_chain_rule", ``PairwiseInformation.kl_chain_rule),
    ("fibre_card_le", ``PairwiseInformation.fibre_card_le),
    ("maximum_fibre_size", ``PairwiseInformation.maximum_fibre_size),
    ("symmetricStar_odds_differ", ``PairwiseInformation.symmetricStar_odds_differ),
@@ -80,10 +97,23 @@ meta def paperResults : List (String × Name) :=
 meta def solutionResults : List Name :=
   [``PairwiseInformationChallenge.same_summary_iff,
    ``PairwiseInformationChallenge.reconstruct_summary,
+   ``PairwiseInformationChallenge.fibre_eq_interval,
+   ``PairwiseInformationChallenge.fibre_card_exact,
+   ``PairwiseInformationChallenge.fibre_card_eq_one_iff,
+   ``PairwiseInformationChallenge.fibre_eq_summary_interval,
+   ``PairwiseInformationChallenge.summary_feasible_iff,
+   ``PairwiseInformationChallenge.fibre_card_summary,
+   ``PairwiseInformationChallenge.directFibre_eq_fibre,
    ``PairwiseInformationChallenge.sufficient_iff_constant_odds,
    ``PairwiseInformationChallenge.all_lengths_sufficient_iff_cubic,
    ``PairwiseInformationChallenge.sufficient_iff_cubic,
+   ``PairwiseInformationChallenge.sufficient_iff_cubic_or_disjoint,
+   ``PairwiseInformationChallenge.sufficient_all_supports,
+   ``PairwiseInformationChallenge.disjoint_boundary_periodicity,
+   ``PairwiseInformationChallenge.cross_compatible_iff_conditional,
    ``PairwiseInformationChallenge.conditional_tilt,
+   ``PairwiseInformationChallenge.conditional_kl,
+   ``PairwiseInformationChallenge.kl_chain_rule,
    ``PairwiseInformationChallenge.fibre_card_le,
    ``PairwiseInformationChallenge.maximum_fibre_size,
    ``PairwiseInformationChallenge.symmetricStar_odds_differ,
