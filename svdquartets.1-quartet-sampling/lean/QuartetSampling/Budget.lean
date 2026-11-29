@@ -17,7 +17,8 @@ theorem log_avoidance_le_twice {p : ℝ} (hp : 0 ≤ p) (hp2 : p ≤ 1/2) :
   have hq : 0 < 1-p := by linarith
   have hh := Real.one_sub_inv_le_log_of_pos hq
   have hi : (1-p)⁻¹ ≤ 1+2*p := by
-    apply (inv_le_iff₀ hq).mpr
+    rw [←one_div]
+    apply (div_le_iff₀ hq).mpr
     nlinarith [mul_nonneg hp (show 0 ≤ 1-2*p by linarith)]
   linarith
 
@@ -58,6 +59,6 @@ theorem necessary_logarithmic_budget {k m : ℕ} (hk : 2 ≤ k)
   have hm : (0:ℝ) ≤ (m:ℝ) := by positivity
   have hmulbound := mul_le_mul_of_nonneg_left htwice hm
   apply (div_le_iff₀ (by linarith : 0 < 2*p)).mpr
-  linarith
+  exact hmul.trans hmulbound
 
 end QuartetSampling

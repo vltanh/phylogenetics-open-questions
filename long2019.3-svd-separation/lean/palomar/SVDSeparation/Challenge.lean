@@ -11,7 +11,7 @@ import Mathlib.Tactic.SimpRw
 
 noncomputable section
 
-namespace SVDSeparationChallenge
+namespace SVDSeparation
 open scoped BigOperators
 
 abbrev State := Fin 4
@@ -79,6 +79,10 @@ def jcStar (b : ℝ) : Tensor := fun x =>
   ∑ r : State, (1/4:ℝ) * jc b r x.1 * jc b r x.2.1 *
     jc b r x.2.2.1 * jc b r x.2.2.2
 
+end SVDSeparation
+
+namespace SVDSeparationChallenge
+open SVDSeparation
 
 -- Statement-only obligations; Solution has no placeholders.
 theorem contrast_lipschitz (p q : Tensor) : |contrast p - contrast q| ≤ 2 * tv p q := by

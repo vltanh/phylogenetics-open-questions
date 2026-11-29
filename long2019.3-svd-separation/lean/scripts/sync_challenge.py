@@ -29,11 +29,10 @@ THEOREMS = {
 
 def expected():
     definitions = (ROOT/'SVDSeparation/Defs.lean').read_text()
-    definitions = definitions.replace('namespace SVDSeparation', 'namespace SVDSeparationChallenge')
-    definitions = definitions.removesuffix('end SVDSeparation\n')
     source = '\n'.join((ROOT/'SVDSeparation'/f).read_text()
                        for f in ['Main.lean', 'Recoding.lean', 'Models.lean'])
-    challenge = definitions + '\n-- Statement-only obligations; Solution has no placeholders.\n'
+    challenge = definitions + ('\nnamespace SVDSeparationChallenge\nopen SVDSeparation\n\n'
+                               '-- Statement-only obligations; Solution has no placeholders.\n')
     solution = 'import SVDSeparation.Models\n\nnamespace SVDSeparationChallenge\nopen SVDSeparation\n\n'
     for name, args in THEOREMS.items():
         match = re.search(r'^theorem '+re.escape(name)+r'\b[\s\S]*? :=', source, re.M)

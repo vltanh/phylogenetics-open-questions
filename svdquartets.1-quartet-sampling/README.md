@@ -28,6 +28,8 @@ This is an exact-recovery, uniform-sampling result for exact quartet-label obser
 - `lean/palomar/QuartetSampling/`: independent Challenge, Solution, comparator configuration and metadata.
 - `lean/scripts/Audit.lean`: permitted-axiom audit declarations.
 - `checks/verify.py`: independent exact finite checks.
+- `submission.zip`: standalone package, including the repository Apache-2.0 license.
+- `checks/build_submission.py`: deterministic archive builder and SHA-256 file manifest.
 
 ## Reproduce
 
@@ -41,6 +43,7 @@ cd ..
 python3 checks/verify.py
 pdflatex -interaction=nonstopmode -halt-on-error -output-directory=docs docs/paper.tex
 pdflatex -interaction=nonstopmode -halt-on-error -output-directory=docs docs/paper.tex
+python3 checks/build_submission.py
 ```
 
 Lean is pinned to `leanprover/lean4:v4.37.0-rc1`; Mathlib is pinned in the manifest. The Palomar Challenge intentionally has theorem proof placeholders. The Solution and main library must have none. Comparator is configured but an external Comparator/Nanoda run is not claimed unless its output is recorded.
