@@ -84,7 +84,7 @@ noncomputable def observationSystem : ObservationSystem G h where
 matrix of the exclusive fork vertices. -/
 theorem matrix_eq {A : ParentLaw G.toNetwork} {w : Vertex n → ℝ}
     {K : KernelMatrix n} (C : Covariance G.toNetwork A w K) (hw0 : w 0 = 0) :
-    F.observationSystem.matrix (distance K) = fun i j => K (F.fork i) (F.fork j) := by
+    F.observationSystem.matrix (distance K) = Matrix.of (fun i j => K (F.fork i) (F.fork j)) := by
   funext i j
   change observedCovariance (distance K) (F.side i) (G.witness j.val) = _
   rw [observedCovariance_eq C hw0]

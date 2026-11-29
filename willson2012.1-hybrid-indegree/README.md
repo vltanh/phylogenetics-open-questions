@@ -1,8 +1,8 @@
-# Known inheritance identifies lengths at arbitrary hybrid degree
+# Identifiability at arbitrary hybrid degree
 
-**Continuation candidate:** new source extends this package toward joint recovery of unknown inheritance and lengths using observable matrix certificates and exclusive private forks. The new Lean modules and three additional Palomar targets are **not yet kernel-verified**. See [the candidate argument](docs/unknown-inheritance-candidate.md) and [continuation status](checks/CONTINUATION.md). The accepted five-target baseline below remains verified at commit `0ab87c4`; its verification status does not apply to the new extension.
+**Continuation verification:** the extended Lean library and all eight Palomar targets compile. A complete audit checks 343 declarations and permits only `propext`, `Classical.choice`, and `Quot.sound`. The independent clean-copy comparator and Nanoda check for the extension remain pending. See [continuation status](checks/CONTINUATION.md); the accepted five-target baseline remains separately recorded at commit `0ab87c4`.
 
-**Catalogue question:** `willson2012.1`. **Scope:** the specified-inheritance part of Willson's arbitrary-indegree question, plus a complete unknown-inheritance fiber calculation for a star scaffold.
+**Catalogue question:** `willson2012.1`. **Scope:** all-degree length recovery with specified inheritance; joint recovery with unknown inheritance from an observable rank certificate; a structural sufficient condition using exclusive private forks; and complete unknown-inheritance fibers for a star scaffold.
 
 ## Result
 
@@ -10,9 +10,9 @@ On a supplied finite rooted normal network, **every arc length is identifiable f
 
 The graph hypotheses are explicit: every nonroot vertex has a parent, every unobserved vertex has a child of indegree one, and distinct parents of the same vertex are incomparable by ancestry. Normal descendant witnesses are constructed from these hypotheses in Lean; their existence is not an extra assumption.
 
-This extends the specified-inheritance portion of Willson's 2012 theorem beyond two-parent, one-child hybrids and permits nonuniform known probabilities. **It does not establish joint recovery of unknown inheritance probabilities and lengths on arbitrary networks.** The graph and root observation are supplied, and incoming hybrid lengths are fixed to zero.
+This extends the specified-inheritance portion of Willson's 2012 theorem beyond two-parent, one-child hybrids and permits nonuniform known probabilities. With unknown inheritance, the new theorems below give joint recovery under an explicit observed rank condition, and prove that condition for a class defined entirely by graph paths and positive private edge lengths. Universal joint identifiability on every normal network is not claimed. The graph and root observation are supplied, and incoming hybrid lengths are fixed to zero.
 
-[Draft paper](docs/paper.pdf) · [Paper source](docs/paper.tex) · [Main theorem](lean/HybridIndegree/Displayed.lean) · [Recovery algorithm](infer_lengths.py)
+[Draft paper](docs/paper.pdf) · [Paper source](docs/paper.tex) · [Known-inheritance theorem](lean/HybridIndegree/Displayed.lean) · [Unknown-inheritance theorems](lean/HybridIndegree/PrivateForks.lean) · [Joint recovery algorithm](infer_parameters.py)
 
 ## Proof and algorithm
 
@@ -40,6 +40,29 @@ python infer_lengths.py checks/example.json
 ```
 
 Input is JSON with topologically ordered `parents`, corresponding `probability`, an `observed` list containing vertex zero, and a `distances` matrix on that observation list. Rational numbers may be strings such as `"2/7"`. The included example demonstrates interacting hybrids and a hybrid with two children. The implementation is not extracted from Lean.
+
+## Recovering unknown inheritance
+
+Let a hybrid `h` have `k` parents. Choose normal observed witnesses `x_j` for its parents and `y` for the hybrid. An observed vertex `z` is external if none of these parents is its directed ancestor. Such a vertex gives the observed equation
+
+\[
+K(z,y)=\sum_j\alpha_{hj}K(z,x_j).
+\]
+
+Together with normalization, these equations form a linear system. If `k` selected rows give a nonsingular matrix `M`, the probabilities are `M⁻¹b`. Both the coefficients and the determinant certificate are calculated from observed distances. Once every hybrid's probabilities are recovered, the length inverse above applies. This is a sufficient certificate; failure of this rank test does not prove nonidentifiability by every method.
+
+The second theorem needs **no rank assumption**. For each parent `p_i`, suppose an ancestor `s_i` has two distinct normal children: one leads by a normal path to `p_i`, and the other leads by a normal path to an observed side vertex `z_i`. Require `s_i` not to be ancestral to any other parent, and its incoming edge to have positive length. Then the matrix `K(z_i,x_j)` equals the covariance Gram matrix `K(s_i,s_j)`. The fork vertices are pairwise incomparable. Removing their incoming weights leaves a positive semidefinite displayed-tree covariance, so restoring the positive private diagonal makes the matrix positive definite. All unknown inheritance probabilities and lengths are therefore identifiable, including against competitors whose fork weights may be zero.
+
+This structural theorem requires a fork on every parent branch. Willson's binary condition uses a side configuration on at least one branch. The general rank theorem can use normalization plus fewer side observations when they provide independent rows; the structural result is a sufficient class, not a characterization of all identifiable networks.
+
+`infer_parameters.py` uses only `parents`, `observed`, and `distances`; it does not take inheritance probabilities. It finds external observations, selects independent rows by exact Gaussian elimination, reports their determinants, recovers the probabilities and lengths, and checks the forward residual.
+
+```sh
+python checks/verify_unknown.py
+python infer_parameters.py checks/unknown-example.json
+```
+
+The included example has three interacting hybrids of indegrees 3, 4, and 2. Its exact determinant certificates are `28/121`, `-252/1331`, and `-4/165`; the recovered model has residual zero. Independent checks also cover indegrees 2–30 and correctly report the nonidentifiable star below as lacking this certificate. The Python implementation is not extracted from Lean.
 
 ## What unknown inheritance leaves unidentified
 
@@ -70,7 +93,7 @@ lake env lean scripts/Audit.lean
 bash scripts/compare_clean.sh
 ```
 
-The independent Challenge imports only Mathlib and reproduces the exact shared definition block. Its five `sorry` placeholders are deliberate problem statements. The Solution imports the proof library and does not import the Challenge. The library and Solution contain no proof placeholders. The audit rejects every axiom except `propext`, `Quot.sound`, and `Classical.choice`.
+The baseline Challenge imports only Mathlib and reproduces the original shared definitions. UnknownChallenge imports that independent Challenge and Mathlib, and copies the new shared definitions. Their eight `sorry` placeholders are deliberate problem statements. Neither Solution imports a Challenge. The library and Solutions contain no proof placeholders. The audit rejects every axiom except `propext`, `Quot.sound`, and `Classical.choice`.
 
 | Paper content | Lean declaration |
 | --- | --- |
@@ -78,6 +101,10 @@ The independent Challenge imports only Mathlib and reproduces the exact shared d
 | Normal witnesses exist | `NormalNetwork.exists_normal_witness` |
 | Hybrid witness identity and inverse | `NormalNetwork.hybrid_witness_identity`, `hybrid_parent_recovery` |
 | All-degree identifiability | `normal_network_tree_average_identifiable` |
+| Explicit unknown-inheritance inverse | `external_rows_recover_inheritance` |
+| Joint recovery from an observed determinant | `unknown_inheritance_from_observed_rank` |
+| Positive private covariance | `incomparable_kernel_posDef` |
+| Joint recovery from exclusive private forks | `unknown_inheritance_from_private_forks` |
 | Complete star fibers | `StarParameters.observe_eq_iff`, `fiber_reweight`, `observe_reweight` |
 | Exact positive domain of each fiber | `StarParameters.positive_reweight_iff` |
 
@@ -90,6 +117,6 @@ The independent Challenge imports only Mathlib and reproduces the exact shared d
 - [Xu and Ané (2023)](https://doi.org/10.1007/s00285-022-01847-8): average-distance identifiability with a different root and edge parameterization.
 - [Bordewich, Huber, Moulton and Semple (2018)](https://doi.org/10.1007/s00285-018-1218-x): shortest distances, a distinct observable.
 
-A literature search found no directly matching arbitrary-degree, specified-inheritance theorem; this is not a proof of priority. General recovery with unknown inheritance, unobserved roots, unknown graphs, or unrestricted hybrid incoming lengths is not claimed. Willson's side-witness setting for unknown inheritance remains a natural next target.
+A literature search found no directly matching arbitrary-degree theorem with these hypotheses; this is not a proof of priority. Joint recovery without the stated rank or private-fork conditions, recovery of unobserved roots or unknown graphs, and unrestricted hybrid incoming lengths are not claimed. A weaker structural guarantee using fewer private forks remains open in this package.
 
 The-Anh Vu-Le directed the task. OpenAI Codex developed the argument, source code, implementation, and research draft. Independent mathematical and biological review has not been obtained. No Palomar submission has been made.

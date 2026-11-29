@@ -267,12 +267,26 @@ theorem determinant_ne_zero_iff (p : GenericEdges) (hp : ValidGenericEdges p) :
            _ < 1 := by simpa using hd1
     linarith
   rw [determinant_factor p hp]
-  simp only [div_ne_zero_iff,mul_ne_zero_iff,
-    show (2 : ℝ) ≠ 0 by norm_num,ne_of_gt hv,hx,hy,true_and,and_true,sub_ne_zero]
   constructor
+  · intro hnonzero
+    have hn : 2*p.v*(p.d-p.e)*(p.c*(1+p.a^2)-p.a*p.u*(1+p.c^2)) ≠ 0 := by
+      intro heq
+      apply hnonzero
+      rw [heq,zero_div]
+    constructor
+    · intro hde
+      apply hn
+      rw [hde,sub_self,mul_zero,zero_mul]
+    · intro hcrit
+      apply hn
+      rw [hcrit,sub_self,mul_zero]
   · rintro ⟨hde,hcrit⟩
-    exact ⟨hde,Ne.symm hcrit⟩
-  · rintro ⟨hde,hcrit⟩
-    exact ⟨hde,Ne.symm hcrit⟩
+    have hc0 : p.c*(1+p.a^2)-p.a*p.u*(1+p.c^2) ≠ 0 := by
+      intro heq
+      apply hcrit
+      linarith
+    exact div_ne_zero
+      (mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) (ne_of_gt hv))
+        (sub_ne_zero.mpr hde)) hc0) (mul_ne_zero hx hy)
 
 end FilteredBinary.Single

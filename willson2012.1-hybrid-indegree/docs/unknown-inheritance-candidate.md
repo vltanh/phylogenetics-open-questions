@@ -1,6 +1,6 @@
 # Unknown-inheritance continuation
 
-**Status:** mathematical argument and Lean source prepared; new Lean compilation and comparator checks pending. The updated [paper source](paper.tex), Section 4, is the complete draft argument. The existing PDF is the accepted baseline until the new source is rendered and inspected.
+**Status:** the extended Lean library, both Solutions, and both Challenges compile; the complete 343-declaration axiom audit passes. Independent clean-copy comparator and Nanoda checks remain pending. The updated [paper source](paper.tex), Section 4, is the complete draft argument. The PDF is being refreshed from that source and visually inspected.
 
 The continuation adds two distinct results:
 

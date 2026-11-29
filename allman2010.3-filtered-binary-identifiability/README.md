@@ -1,57 +1,92 @@
-# Exact nonidentifiability fibers for filtered binary data
+# Identifiability in the equal-cherry exceptions for filtered binary data
 
-> **Continuation checkpoint — verification pending.** The previously accepted source is commit `45b6039e4aca54828fbd0bcd5f1a472f2f0f0be8`. New single-equal-cherry classification and unknown-inheritance network extensions are being checked. The verification records below describe the accepted baseline, not yet the reconstructed continuation source.
+**Question:** [allman2010.3](../questions.tsv), following Corollary 17 of [Allman, Holder and Rhodes (2010)](https://doi.org/10.1016/j.jtbi.2009.12.001): can numerical identifiability fail when either cherry has equal pendant transition matrices?
 
+**Result:** The extension classifies the **entire positive exceptional locus on the known five-leaf topology**, including both orientations and all positive seven-edge competitors. With pendant fidelities \(a,a,c,d,e\) and internal fidelities \(u,v\), a point is identifiable exactly when
 
-**Question:** [`allman2010.3`](../questions.tsv), from Allman, Holder and Rhodes (2010), following Corollary 17: can numerical identifiability of the five-taxon `M2pars-inf` model fail when a cherry has equal pendant transition matrices?
+\[
+d\ne e
+\quad\text{and}\quad
+au(1+c^2)\ne c(1+a^2).
+\]
 
-**Result:** Yes. At **every strictly interior point with equal pendant edges in both cherries**, a nonconstant interval of distinct strictly interior edge parameters gives exactly the same filtered distribution. Four observable ratios determine an explicit rational curve; five inequalities describe its feasible part. Positive square roots recover the original edge fidelities. Linear observable contrasts force every positive preimage on the known topology to retain both cherry equalities, so the description gives the complete positive fiber there.
+Exchanging the cherries gives the corresponding right-equal criterion. Every double-equal point is nonidentifiable. On each exactly-one-equal stratum, one explicit equation separates the identifiable and nonidentifiable points.
 
-All five free fidelities may be chosen independently in `(0,1)`. It is not a finite parameter search. The result answers the existence question and characterizes the double-equal locus. The exactly-one-equal locus, a separately imposed rooted molecular clock, unknown topology and boundary parameters remain outside this result.
+Six observable ratios give a practical exact inverse when identifiable, and a complete rational-coordinate fiber with explicit feasibility conditions otherwise. Every singular point has a nonconstant interval of positive parameters with the same observation. The previous double-equal result and its five-inequality feasibility test are retained.
 
 ## Verification status
 
-All nine Lean modules, including the root import module, independent Challenge and five-theorem Solution, compile in [the passing CI job](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46272691554/job/141376910190) with Lean `v4.37.0-rc1`. The full namespace audit checked **201 declarations**; the separate [18-declaration axiom report](checks/lean-axioms.txt) records the principal results. Both use only `propext`, `Classical.choice` and `Quot.sound`. The library and Solution contain no proof placeholders or custom axioms. The Challenge's five placeholders specify the requested proofs.
+**All sixteen current modules compile locally, and the 41-declaration selected axiom report passes.** The statement-generation check and exact inference tests also pass. Fresh CI namespace auditing and clean Comparator acceptance by Nanoda and Lean remain pending. The two simplification issues found during reconstruction have been repaired and checked in the complete local build.
 
-The statement-generation check and independent exact-rational checks pass. The Comparator ran from a fresh project copy excluding `.lake`; **Nanoda and Lean's default kernel both accepted all five submitted theorems**. The [verification record](checks/VERIFICATION.md) gives the exact source commit, run, job, targets and acceptance times.
+The earlier double-equal package passed all nine modules, a 201-declaration namespace audit, an 18-declaration selected audit, and the fresh-copy Comparator with both Nanoda and Lean kernels in [CI run 46272691554](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46272691554/job/141376910190). That acceptance applies to the documented predecessor snapshot, not automatically to this extension. [VERIFICATION.md](checks/VERIFICATION.md) separates the evidence.
 
-## Why this matters
+The extended import closure contains sixteen project modules, including the umbrella import, independent Challenge and Solution. Ten Comparator targets retain the original five and add the single-equal probability formula, exact reconstruction, full positive fiber, singular local interval and union classification. The library and Solution have no proof placeholders or custom axioms. The ten Challenge placeholders specify the requested proofs.
 
-These branch parameters cannot be distinguished even with exact conditional frequencies. The formulas allow an inference program to return the entire identified set instead of selecting one indistinguishable point. The package makes no claim of improved finite-sample accuracy.
+## Model and complete fiber
 
-## Model and result
+The known labeled topology has cherries `{1,2}` and `{4,5}` and central leaf `3`. Every fidelity lies in `(0,1)`. The binary symmetric transition probabilities are `(1+z)/2` for equal states and `(1-z)/2` for unequal states. Lean starts from the actual three-hidden-state Markov sum, then conditions on informative patterns. Complement pooling is proved lossless.
 
-The tree has cherries `{1,2}` and `{4,5}` and central leaf `3`. Its pendant fidelities are `a,a,c,d,d`, with internal fidelities `u,v`, all in `(0,1)`. The transition probability is `(1+z)/2` for equal states and `(1-z)/2` for different states. Lean defines the full three-hidden-state probability sum before conditioning on informative patterns.
+For the left-equal stratum, use
 
-In coordinates
+\[
+x=a^2,\quad y=de,\quad A=auc,\quad
+B=auvd,\quad E=auve,\quad C=cvd,\quad F=cve.
+\]
 
-`x=a², y=d², A=auc, B=auvd, C=cvd`,
+The exact domain is
 
-the valid domain is
+\[
+0<x,y<1,\quad A,B,E,C,F>0,\quad BF=EC,
+\]
+\[
+AC<B,\quad AB<xC,\quad BF<yA,\quad yC<F,\quad yF<C.
+\]
 
-`0<x,y<1; A,B,C>0; AC<B; AB<xC; BC<yA`.
+Positive square roots recover all seven fidelities, and both coordinate maps are proved inverse. The complete observed fiber consists exactly of the feasible points of an explicit rational curve. This characterization includes every positive seven-edge competitor: observable contrasts first force it into the correct equality stratum.
 
-Let `L,R` be the weights of pairs `12,45`, `P,Q` those of `13,34`, and `D` a cross-pair weight. The observable ratios are
+The chart is governed by two linear equations in the Möbius coordinates \(X=(1+x)/(1-x)\), \(Y=(1+y)/(1-y)\):
 
-`r=P/D, s=Q/D, t=(L+R)/(2D), h=(L-R)/(2D)`.
+\[
+h=sY-rX,\qquad \delta rX+kY=kr+\delta t.
+\]
 
-For any feasible scalar `z`, put `w=(h+r*z)/s`. Every point in the fiber is
+The observable determinant is \(\Delta=k+\delta s\). If it is nonzero,
 
-`((z-1)/(z+1), (w-1)/(w+1), (z-s)/(z+1), (z*w-t)/((z+1)*(w+1)), (w-r)/(w+1))`.
+\[
+X=\frac{s(kr+\delta t)-kh}{r\Delta},\qquad
+Y=\frac{h+rX}{s},
+\]
 
-The five inequalities in the paper determine precisely which values are feasible. Together with `z>1,w>1`, they describe the exact feasible set. Every original interior point has a feasible open neighborhood; the checker evaluates the bounds using exact arithmetic for rational input.
+and all coordinates follow. At zero determinant, compatibility holds along the curve and strict positivity persists on a local interval. The paper specifies the entire feasible set by the coordinate inequalities; it makes no additional global-interval claim for the single-equal case.
 
-## Files
+## Exact inverse program
 
-- [Paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
-- `lean/FilteredBinary/Defs.lean`: both stochastic models, coordinates and curve.
-- `lean/FilteredBinary/Model.lean`: probability expansion and coordinate realization.
-- `lean/FilteredBinary/Fiber.lean`: exact fiber and interval through every interior point.
-- `lean/FilteredBinary/Domain.lean`: explicit feasible-domain inequalities.
-- `lean/FilteredBinary/GenericSymmetry.lean`: unrestricted seven-edge symmetry detection and the complete positive fiber against all seven-edge competitors (`generic_exact_fiber`).
-- `lean/palomar/FilteredBinary/`: independent Challenge, Solution, Comparator configuration and registry metadata.
-- `checks/verify.py`: exact-rational independent probability checks and identified-interval computation.
-- [Unfinished extension](RESEARCH_STATUS.md): the unformalized exactly-one-equal-cherry route, separated from the verified paper claims.
+```sh
+python infer_parameters.py checks/single_equal_example.json
+python infer_parameters.py checks/singular_example.json --parameter 5003/3000
+```
+
+Input is JSON with ten positive rational pair weights, keyed by `12,13,14,15,23,24,25,34,35,45`. Normalization is automatic. The program detects the equality orientation and returns:
+
+- `unique`: exact rational fidelity squares and approximate positive square roots;
+- `one_parameter_fiber`: the complete rational-coordinate formulas and feasibility conditions, with optional evaluation at a proposed scalar;
+- `empty_fiber` or `outside_supported_strata` when the input fails the applicable conditions.
+
+For a returned parametric set, nonemptiness means that a scalar satisfies all listed feasibility conditions; the program does not infer nonemptiness from a zero determinant alone. This is an inverse for exact model frequencies, not an estimator for noisy data.
+
+The independent hidden-state checker recovers 192 interior models in both orientations, checks eight single-equal singular fibers, the double-equal fiber and rejection cases. The retained checker covers 243 double-equal interior models and all twenty informative patterns at each. These executable checks supplement the universal proofs.
+
+## Paper and source map
+
+- [Draft paper source](docs/paper.tex) and [PDF](docs/paper.pdf). The PDF is regenerated and visually checked for each accepted revision.
+- `lean/FilteredBinary/Defs.lean`, `Model.lean`, `Fiber.lean`, `Domain.lean`: retained double-equal model and proofs.
+- `GenericSymmetry.lean`: actual generic probabilities, complement pooling, observable contrasts and stratum preservation.
+- `GenericReflection.lean`: stochastic cherry exchange and observation equivariance.
+- `SingleDefs.lean`, `SingleModel.lean`: seven product coordinates, exact domain, positive inverse and actual probability formulas.
+- `SingleFiber.lean`: observable equations, complete coordinate fiber, rational recovery and determinant factorization.
+- `SingleInterval.lean`, `SingleMain.lean`, `SingleReflection.lean`: nonconstant singular families, unrestricted competitors and complete exceptional-union classification.
+- `lean/palomar/FilteredBinary/`: independent Challenge, matching Solution, Comparator configuration and registry metadata.
+- [Research status](RESEARCH_STATUS.md): completed scope and explicitly deferred strengthening.
 
 ## Reproduce
 
@@ -64,18 +99,17 @@ python scripts/package.py --check
 bash scripts/compare_clean.sh
 cd ..
 python checks/verify.py
+python checks/test_inference.py
 cd docs
 latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 ```
 
-The comparator helper copies the project into a fresh temporary directory excluding `.lake`, uses the pinned Lean binary and the normal comparator sandbox, and removes only that temporary copy afterward. It requires Bubblewrap and the network access needed to obtain pinned dependencies. This preserves the comparator's clean-build guarantee even after a local `lake build`.
+The comparator helper creates a fresh temporary copy excluding `.lake`, selects the pinned Lean binary, uses the normal comparator sandbox, and removes only its temporary copy. It requires Bubblewrap and access to pinned dependencies. Running it after `lake build` preserves the clean-build guarantee.
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`. The Challenge intentionally contains theorem placeholders; the Solution and mathematical modules contain none. The challenge includes the complete unrestricted-competitor fiber theorem. All definitions, including the generic seven-edge stochastic model, are copied verbatim from `Defs.lean`, and its theorem statements are generated together with the Solution statements. `scripts/Audit.lean` reports the axiom dependencies of the principal results.
+Lean and Mathlib are pinned to `v4.37.0-rc1`. Challenge definitions are copied independently from `Defs.lean` and `SingleDefs.lean`; theorem statements are generated together with the Solution. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
-The exact checker passed 243 interior rational edge points and all twenty informative patterns at each, with a distinct feasible alternative on every fiber. These checks supplement the universal symbolic proof.
+## Scope and literature
 
-## Literature and scope audit
+The new classification assumes the exceptional union \(a=b\) or \(d=e\). Corollary 17 of the original paper covers the both-unequal complement; that historical result is cited background and has not been re-formalized here. The extension settles the named positive exceptional locus, not a separately imposed rooted-clock submodel. Unknown topology, boundary or nonpositive fidelities, and sampling-error performance remain outside the claims.
 
-The original paper is [Allman, Holder and Rhodes, *Journal of Theoretical Biology* 263 (2010), 108-119](https://doi.org/10.1016/j.jtbi.2009.12.001); the question is in Appendix D, immediately after Corollary 17. A search of the authors' accessible paper and subsequent literature did not locate a resolution of this exception. This is a literature check, not a guarantee of priority. The paper cites the relevant ascertainment-model background and distinguishes its conclusions from the existing generic-identifiability theorem.
-
-The mathematical and formal drafts were produced with AI assistance and have not received external mathematical or peer review.
+A search of the accessible original paper and subsequent literature did not locate a resolution of the stated exception. This is a literature check, not a guarantee of publication priority. The mathematical draft, formalization and checks were produced with AI assistance and have not received external mathematical or peer review.

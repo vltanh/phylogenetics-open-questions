@@ -1,156 +1,68 @@
-# Research status and unfinished extension
+# Research status
 
-## Verified deliverable
+## Complete mathematical route, current verification pending
 
-The manuscript and Lean package establish the complete positive fiber on the known five-leaf topology for data generated with **both equal cherries**. The result allows every strictly interior choice of the five free fidelities and compares against all strictly interior seven-edge competitors. `symmetry_preserved` and `generic_exact_fiber` exclude competitors outside the double-equal locus.
-
-All nine modules, including the root import module, five-theorem Solution and independent Challenge, compile with Lean `v4.37.0-rc1`. CI passed the 201-declaration namespace audit, the separate 18-declaration principal-result audit, statement/definition checks, exact rational checks, and the fresh-copy Comparator with acceptance by both Nanoda and Lean's default kernel. Only `propext`, `Classical.choice` and `Quot.sound` occur in the audited dependencies. Challenge placeholders are intentional. The [verification record](checks/VERIFICATION.md) identifies the exact passing source and job. The rational checker supplements the proofs; it is not their basis.
-
-The exactly-one-equal-cherry classification below is **research work, not a theorem claimed by the manuscript or included in the Palomar submission**. Its algebraic derivation is recorded so work can resume without rediscovery. It still needs a full formal proof and an independent review of its scope.
-
-## Exactly one equal cherry: proposed route
-
-Keep the known topology with cherries `{1,2}` and `{4,5}`. Write the pendant fidelities as `a,a,c,d,e` and the internal fidelities as `u,v`, all in `(0,1)`, with `d ≠ e`. The reflected case exchanges the cherries.
-
-Use seven product coordinates with one relation:
+The extension now has proof sources for the entire positive exceptional union `a=b OR d=e` on the known five-leaf topology. Identifiability compares against every positive seven-edge parameter; equalities of competing cherries are derived from the observations. On the left-equal stratum the classification is
 
 \[
-x=a^2,\quad y=de,\quad A=auc,\quad
-B_d=auvd,\quad B_e=auve,\quad C_d=cvd,\quad C_e=cve,
-\qquad B_dC_e=B_eC_d.
+\text{identifiable}\quad\Longleftrightarrow\quad
+d\ne e\ \text{and}\ au(1+c^2)\ne c(1+a^2).
 \]
 
-Let `W_ij=32 p_ij` denote unconditioned minority-pair weights and put
+The reflected criterion covers the right-equal stratum. The determinant `k+delta*s` of two observable linear equations gives an exact rational inverse when nonzero. At zero determinant, the explicit coordinate chart describes the complete fiber, with a nonconstant local interval through every interior point.
+
+The actual hidden-state formulas, positive realization, compatibility equation, determinant factor, local family and stochastic reflection have received an independent mathematical audit by another AI agent. The ten-target independent Challenge includes both the earlier five results and the new probability, inverse, complete-fiber, singular-family and union-classification statements.
+
+All sixteen reconstructed modules now compile locally, including the independent Challenge and Solution, and the 41-declaration selected axiom audit passes using only standard allowed axioms. Fresh CI namespace auditing and clean Comparator acceptance remain pending. The original double-equal snapshot passed Lean, both axiom audits, the clean Comparator and Nanoda. [VERIFICATION.md](checks/VERIFICATION.md) records the exact status.
+
+## Practical exact inverse
+
+`infer_parameters.py` implements the complete coordinate inverse in either orientation using exact rational arithmetic. It returns exact squared fidelities in the unique case and the full rational-coordinate curve plus feasibility in the singular case. It can evaluate a proposed scalar. A singular algebraic curve is not asserted to contain a positive point until feasibility is established.
+
+`checks/test_inference.py` directly enumerates the three hidden states and passes 192 positive reconstruction cases, eight single-equal singular fibers, a double-equal fiber and rejection cases. The old 243-model checker is retained. This tests the Python program independently; it is not a formal proof of that implementation.
+
+## Deferred strengthening: affine feasibility and one global interval
+
+This algebra was independently audited but is **not included in the current theorem claims or Palomar targets**. The accepted target remains the complete semialgebraic domain plus a proved local interval.
+
+For fixed data `r,s,t,h,delta,k`, write `D=delta`, `K=k` and `w=(h+r*z)/s`. In addition to `z>1,w>1`, the proposed affine tests for an already compatible chart point are
 
 \[
-D_0=(1-x)(1-y)>0.
-\]
-
-This denominator is itself observable up to the common normalization, since
-
-\[
-D_0=(W_{14}+W_{15})/2=(W_{24}+W_{25})/2.
-\]
-
-Define six ratios:
-
-\[
-\rho=W_{13}/D_0,\qquad
-\sigma=(W_{34}+W_{35})/(2D_0),\qquad
-\tau=(W_{12}+W_{45})/(2D_0),
+z>s,\qquad w>r-D,\qquad w>r+D,
 \]
 \[
-\eta=(W_{12}-W_{45})/(2D_0),\qquad
-\delta=(W_{15}-W_{14})/(2D_0),\qquad
-\kappa=(W_{34}-W_{35})/(2D_0).
-\]
-
-All six are recoverable from filtered probabilities by the same ratios. Positivity gives `ρ,σ>0`, and `d ≠ e` gives `δ ≠ 0`.
-
-### Derived algebraic identities, not yet Lean-verified
-
-Set `X=(1+x)/(1-x)` and `Y=(1+y)/(1-y)`. Expanding the same hidden-state sum used in the verified package gives
-
-\[
-\begin{aligned}
-W_{12}&=(1+x)(1+y)-2A(1+y)+(C_d+C_e)(1+x)-2(B_d+B_e),\\
-W_{45}&=(1+x)(1+y)+2A(1+y)-(C_d+C_e)(1+x)-2(B_d+B_e),\\
-W_{13}=W_{23}&=(1-x)(1+y-C_d-C_e),\\
-W_{14}=W_{24}&=(1-x)(1-y-C_d+C_e),\\
-W_{15}=W_{25}&=(1-x)(1-y+C_d-C_e),\\
-W_{34}&=(1+x)(1-y)-2A(1-y)+(1+x)(C_d-C_e)-2(B_d-B_e),\\
-W_{35}&=(1+x)(1-y)-2A(1-y)-(1+x)(C_d-C_e)+2(B_d-B_e).
-\end{aligned}
-\]
-
-Solving the ratio definitions gives
-
-\[
-A=\frac{X-\sigma}{X+1},\qquad
-C_d=\frac{Y-\rho+\delta}{Y+1},\qquad
-C_e=\frac{Y-\rho-\delta}{Y+1},
+rz+sw>rs+t+K-sD,
 \]
 \[
-B_d=\frac{XY-\tau+\delta X-\kappa}{(X+1)(Y+1)},\qquad
-B_e=\frac{XY-\tau-\delta X+\kappa}{(X+1)(Y+1)}.
-\]
-
-The remaining equations are linear in `X,Y`:
-
-\[
-\eta=\sigma Y-\rho X,
-\qquad
-\delta\rho X+\kappa Y=\kappa\rho+\delta\tau.
-\]
-
-The second equation is exactly the product-coordinate relation `B_d C_e=B_e C_d` after clearing positive denominators. Their determinant, up to sign, is
-
-\[
-\rho(\kappa+\delta\sigma).
-\]
-
-At nonzero determinant the proposed reconstruction is
-
-\[
-X=\frac{\sigma(\kappa\rho+\delta\tau)-\kappa\eta}
-         {\rho(\kappa+\delta\sigma)},\qquad
-Y=\frac{\eta+\rho X}{\sigma}.
-\]
-
-At zero determinant, consistency at an original model point should make the second linear equation redundant. Substituting `Y=(η+ρX)/σ` then proposes a one-parameter fiber.
-
-The degeneracy can also be written directly in edge fidelities:
-
-\[
-\kappa+\delta\sigma
-=\frac{2\delta}{1-a^2}\left(1+a^2-au(c+c^{-1})\right).
-\]
-
-Because `δ ≠ 0`, zero determinant is equivalent to
-
-\[
-au=\frac{c(1+a^2)}{1+c^2}.
-\]
-
-For fixed `a,c∈(0,1)`, this value gives `u∈(0,1)` exactly when `c<a`. Thus the proposed exceptional locus is nonempty and lies strictly inside the positive model.
-
-### Proposed positive coordinate correspondence
-
-The candidate inverse is
-
-\[
-a=\sqrt{x},\quad c=\sqrt{AC_d/B_d},\quad
- d=\sqrt{yC_d/C_e},\quad e=\sqrt{yC_e/C_d},
+(t+h+K+sD)z>s(t+K)+w-r+D,
 \]
 \[
-u=\sqrt{AB_d/(xC_d)},\qquad
-v=\sqrt{B_dC_e/(yA)}.
-\]
-
-A proposed exact domain is
-
-\[
-0<x,y<1,\quad A,B_d,B_e,C_d,C_e>0,\quad B_dC_e=B_eC_d,
+(t+K-h)w+\bigl(D(r+D)-1\bigr)z+s>(r+D)(t+K),
 \]
 \[
-AC_d<B_d,\quad AB_d<xC_d,\quad B_dC_e<yA,
-\quad yC_d<C_e,\quad yC_e<C_d.
+(1-D)w>r,\qquad (1+D)w>r.
 \]
 
-These conditions make every displayed radicand lie in `(0,1)`. Conversely an original edge point satisfies them by substitution. Recovering all seven product coordinates uses positivity and `B_dC_e=B_eC_d`.
+These are the positivity tests for `A,C,F` and the numerators of `B-AC`, `xC-AB`, `yA-BF`, `F-yC` and `C-yF` after clearing positive denominators. The first branch inequality forces `B>0`; compatibility then gives `E>0`. The corresponding denominators for the c/u/v faces are
 
-## Candidate classification and remaining work
+\[
+(w+1)(z+1),\quad(w+1)(z+1)^2,\quad(w+1)^2(z+1).
+\]
 
-The derivation suggests that a strictly interior point with exactly one equal cherry is identifiable among positive seven-edge competitors **if and only if** `κ+δσ ≠ 0`. At zero determinant, continuity of the inverse formulas and strict inequalities should give a nonconstant interval through every such point. This is a candidate extension, not a verified result in this branch.
+At zero determinant, compatibility already holds along the entire chart wherever its denominators are nonzero. Substituting affine `w(z)` turns all ten strict conditions into affine inequalities in `z`. This suggests one global open interval and an exact rational-endpoint algorithm for rational observations. To promote this strengthening, formalize the exact equivalence, then order convexity/open-set or endpoint characterization, and update the CLI/paper/Challenge together. The current CLI deliberately returns the full semialgebraic conditions and makes no global-interval or endpoint claim for the general single-equal case.
 
-To promote it to a theorem:
+Another useful physical reformulation is that the critical value
+\[
+u=\frac{c(1+a^2)}{a(1+c^2)}
+\]
+lies in `(0,1)` exactly when `c<a`, using
+\[
+u-1=\frac{(a-c)(ac-1)}{a(1+c^2)}.
+\]
+This equivalence has been checked algebraically but is not a separate formal theorem in the current package.
 
-1. Formalize the seven-coordinate domain and prove both directions of the positive correspondence.
-2. Verify every single-equal weight formula against `genericMass` and prove that all six ratios are observable.
-3. Prove the two linear equations, the reconstruction at nonzero determinant, and complete fiber equivalence at zero determinant.
-4. Prove strict admissibility persists on that degenerate curve, including `d ≠ e`, and prove distinct scalar parameters produce distinct edge points.
-5. Apply the already verified `symmetry_preserved` theorem to exclude unrestricted competitors in other cherry-equality strata.
-6. Formalize the cherry-exchange relabeling to cover the right-only equality case.
-7. Update the paper, Challenge, Solution and Comparator together, then repeat kernel and statement-alignment checks.
+## Remaining scope
 
-The separately imposed rooted molecular-clock model, unknown topology and boundary fidelities remain outside both the verified deliverable and this proposed extension. No claim of priority for the unfinished extension has been established.
+The published Corollary 17 covers the both-unequal complement; our new formal classification explicitly assumes the exceptional union. Re-formalizing the published complement is optional and separate.
+
+A fixed rooted molecular-clock submodel, unknown topology, boundary or nonpositive fidelities, and finite-sample or numerical-conditioning guarantees remain outside the current result. The existing indistinguishable alternatives need not preserve an additional clock constraint. Publication priority and human mathematical review remain unestablished.
