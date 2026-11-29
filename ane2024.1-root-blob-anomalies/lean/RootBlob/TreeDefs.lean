@@ -27,6 +27,9 @@ instance leavesFintype : (T : BinaryTree) → Fintype (Leaves T)
     letI := leavesFintype r
     inferInstanceAs (Fintype (Leaves l ⊕ Leaves r))
 
+instance leafLeavesUnique : Unique (Leaves .leaf) :=
+  inferInstanceAs (Unique Unit)
+
 /-- The rooted triple weight for the cherry `ab` against `c`.
 Sampling the same leaf three times is resolved exchangeably. -/
 def triple : (T : BinaryTree) → Leaves T → Leaves T → Leaves T → ℝ

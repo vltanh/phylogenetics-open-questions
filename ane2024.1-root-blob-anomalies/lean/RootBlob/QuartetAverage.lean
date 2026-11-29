@@ -2,6 +2,8 @@ module
 
 public import RootBlob.Defs
 public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Linarith
 
@@ -63,23 +65,26 @@ private theorem triple_slice (K : α → α → α → α → ℝ)
         intro c _
         ring
   have hsum : S + S + S = (∑ a, μ a) ^ 3 := by
-    rw [← h₂, ← h₃]
-    dsimp [S]
-    simp only [← Finset.sum_add_distrib]
-    calc
-      _ = ∑ a, ∑ b, ∑ c, μ a * μ b * μ c := by
-        apply Finset.sum_congr rfl
-        intro a _
-        apply Finset.sum_congr rfl
-        intro b _
-        apply Finset.sum_congr rfl
-        intro c _
-        calc
-          _ = (μ a * μ b * μ c) * (K a b c d + K a c b d + K a d b c) := by ring
-          _ = _ := by rw [hK.resolution, mul_one]
-      _ = (∑ a, μ a) ^ 3 := by
-        simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
-        ring
+    have hraw : S + (∑ a, ∑ b, ∑ c, μ a * μ b * μ c * K a c b d) +
+        (∑ a, ∑ b, ∑ c, μ a * μ b * μ c * K a d b c) = (∑ a, μ a)^3 := by
+      dsimp [S]
+      simp only [← Finset.sum_add_distrib]
+      calc
+        _ = ∑ a, ∑ b, ∑ c, μ a * μ b * μ c := by
+          apply Finset.sum_congr rfl
+          intro a _
+          apply Finset.sum_congr rfl
+          intro b _
+          apply Finset.sum_congr rfl
+          intro c _
+          calc
+            _ = (μ a * μ b * μ c) * (K a b c d + K a c b d + K a d b c) := by ring
+            _ = _ := by rw [hK.resolution, mul_one]
+        _ = (∑ a, μ a) ^ 3 := by
+          simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
+          ring
+    rw [h₂, h₃] at hraw
+    exact hraw
   change S = _
   linarith
 

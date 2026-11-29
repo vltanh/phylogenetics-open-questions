@@ -35,7 +35,8 @@ theorem quartet_clone (T : BinaryTree) (a c d : Leaves T) (hc : a ≠ c) (hd : a
       cases c with
       | inl c =>
         cases d with
-        | inl d => exact il a c d (fun h => hc (congrArg Sum.inl h))
+        | inl d =>
+          exact il a c d (fun h => hc (congrArg Sum.inl h))
             (fun h => hd (congrArg Sum.inl h))
         | inr d => exact triple_clone l a c (fun h => hc (congrArg Sum.inl h))
       | inr c =>
@@ -51,7 +52,8 @@ theorem quartet_clone (T : BinaryTree) (a c d : Leaves T) (hc : a ≠ c) (hd : a
       | inr c =>
         cases d with
         | inl d => exact triple_clone r a c (fun h => hc (congrArg Sum.inr h))
-        | inr d => exact ir a c d (fun h => hc (congrArg Sum.inr h))
+        | inr d =>
+          exact ir a c d (fun h => hc (congrArg Sum.inr h))
             (fun h => hd (congrArg Sum.inr h))
 
 theorem triple_bounds (T : BinaryTree) (a b c : Leaves T) :
@@ -130,7 +132,6 @@ theorem quartet_resolution (T : BinaryTree) (a b c d : Leaves T) :
     all_goals first
       | exact il _ _ _ _
       | exact ir _ _ _ _
-      | ring
       | simpa only [add_comm, add_left_comm, add_assoc] using triple_resolution l a b c
       | simpa only [add_comm, add_left_comm, add_assoc] using triple_resolution l a b d
       | simpa only [add_comm, add_left_comm, add_assoc] using triple_resolution l a c d
@@ -139,6 +140,7 @@ theorem quartet_resolution (T : BinaryTree) (a b c d : Leaves T) :
       | simpa only [add_comm, add_left_comm, add_assoc] using triple_resolution r a b d
       | simpa only [add_comm, add_left_comm, add_assoc] using triple_resolution r a c d
       | simpa only [add_comm, add_left_comm, add_assoc] using triple_resolution r b c d
+      | ring
 
 /-- Every finite binary genealogy gives the required normalized quartet kernel. -/
 theorem quartet_laws (T : BinaryTree) : QuartetLaws (quartet T) where

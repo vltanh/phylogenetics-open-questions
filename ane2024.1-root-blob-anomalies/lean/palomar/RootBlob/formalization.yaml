@@ -1,0 +1,143 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A quartet positivity inequality and the absence of anomalies in root-trapping two-blobs"
+  description: >-
+    Concrete finite binary genealogies have positive semidefinite two-leaf quartet slices.
+    An exact energy identity implies that two independent samples from each of two leaf
+    distributions match their population pairing with probability at least one third.
+    Finite mixture closure and an exact repeated-index correction extend this bound to
+    every family of actual finite labelled binary genealogies whose mixed-pair marginals
+    are consistent across sample sizes. This supplies the probabilistic argument for
+    Ané et al.'s Conjecture 6 at arbitrary network level under independent, common and
+    Dirichlet-correlated inheritance. The standard sampling-consistency correspondence
+    for the network coalescent is documented in the paper; the Lean project does not
+    separately implement the continuous-time coalescent on a directed network.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.PR", "math.CO", "q-bio.PE"]
+  msc2020: ["60J90", "05C05", "92D15"]
+
+sources:
+  - title: "A quartet positivity inequality and the absence of anomalies in root-trapping two-blobs"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "The manuscript accompanying this project; its finite-tree and genealogy-family proofs are the proofs implemented in Lean."
+  - title: "Anomalous networks under the multispecies coalescent: theory and prevalence"
+    authors: ["Cécile Ané", "John Fogg", "Elizabeth S. Allman", "Hector Baños", "John A. Rhodes"]
+    id: "doi:10.1007/s00285-024-02050-7"
+    type: article
+    location: "Journal of Mathematical Biology 88 (2024), article 29"
+    relationship: independently-proves
+    note: >-
+      Conjecture 6 asks for the non-anomaly inequality for a root-trapping two-blob.
+      The general genealogy-family theorem supplies the matching probability bound.
+      Its application uses the standard sampling-consistency of the NMSC model;
+      the source's graph-theoretic replacement theorem and Conjecture 7 reduction
+      are not formalized in this package.
+    author_endorsement: not-contacted
+  - title: "PhyloCoalSimulations: A Simulator for Network Multispecies Coalescent Models, Including a New Extension for the Inheritance of Gene Flow"
+    authors: ["John Fogg", "Elizabeth S. Allman", "Cécile Ané"]
+    id: "doi:10.1093/sysbio/syad030"
+    type: article
+    location: "Systematic Biology 72 (2023), 1171-1179"
+    relationship: background
+    note: "Defines locus-specific Dirichlet inheritance probabilities, making conditional parental draws sampling-consistent."
+    author_endorsement: not-contacted
+  - title: "On the genealogy of large populations"
+    authors: ["J. F. C. Kingman"]
+    id: "doi:10.2307/3213548"
+    type: article
+    location: "Journal of Applied Probability 19(A) (1982), 27-43"
+    relationship: background
+    note: "The standard sampling-consistent within-population coalescent."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Concrete finite binary trees, recursive rooted-triple and unrooted-quartet kernels,
+    their symmetries and clone convention, positive semidefinite quartet slices,
+    the exact energy identity, the paired-sampling inequality, finite mixture closure,
+    repeated-index counting, the Archimedean extension theorem for concrete genealogy
+    distributions, and the stem-dependent bound. Compilation, axiom audit and comparator
+    verification are pending; see the README for the recorded outcome.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel agents audited distinct tree-of-blobs questions. One developed the
+        quartet-kernel energy argument and finite-sample extension; a second formalized
+        the concrete tree-kernel induction; the coordinating agent audited the network
+        sampling-consistency bridge, built the labelled genealogy model, and reviewed
+        the manuscript and packaging. GitHub CI provides an isolated verification runtime.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared workspace and GitHub Actions"
+      prompting_notes: "Choose theoretical tree-of-blobs questions from the catalogue, solve the strongest feasible result, and provide matching Lean proofs, a paper and a Palomar package."
+  spend_usd: "not tracked"
+  notes: "The maintainer directed the research. AI agents developed the proof and code. No human line-by-line review is claimed."
+
+fidelity:
+  divergences: >-
+    The finite-tree and sampling-consistent genealogy theorems have the statements and
+    proofs in the paper. Sampling consistency is an explicit model hypothesis, not the
+    desired quartet inequality. The NMSC-to-genealogy correspondence is explained using
+    the standard constituent kernels in the paper, rather than reimplemented as a
+    continuous-time DAG process. The graph-theoretic implications citing Ané et al.
+    remain external to this formalization.
+
+review:
+  status: pending-verification
+  reviewers: ["OpenAI Codex agents"]
+  notes: "Mathematical arguments received independent agent review. Lean compilation, axiom and comparator checks are pending; no successful verification is claimed until recorded in the README."
+
+alignment:
+  namespace: "RootBlobChallenge"
+  statements:
+    - source: "Theorem: Positive quartet slices"
+      lean: "RootBlobChallenge.quartet_slice_positive"
+      module: "RootBlob.Solution"
+      status: pending-verification
+    - source: "Exact energy identity"
+      lean: "RootBlobChallenge.quartet_energy"
+      module: "RootBlob.Solution"
+      status: pending-verification
+    - source: "Theorem: Paired-sampling inequality"
+      lean: "RootBlobChallenge.paired_sampling"
+      module: "RootBlob.Solution"
+      status: pending-verification
+    - source: "Theorem: Finite correction and extension"
+      lean: "RootBlobChallenge.two_population_matching_bound"
+      module: "RootBlob.Solution"
+      status: pending-verification
+    - source: "Stem-dependent lower bound"
+      lean: "RootBlobChallenge.genealogy_stem_bound"
+      module: "RootBlob.Solution"
+      status: pending-verification
+    - source: "Strict bound with positive pre-boundary coalescence probability"
+      lean: "RootBlobChallenge.genealogy_stem_strict"
+      module: "RootBlob.Solution"
+      status: pending-verification
+    - source: "Equal alternative concordance factors are no larger than the matching one"
+      lean: "RootBlobChallenge.matching_dominates_equal_alternatives"
+      module: "RootBlob.Solution"
+      status: pending-verification
+
+acknowledgements: "Lean 4 and Mathlib."

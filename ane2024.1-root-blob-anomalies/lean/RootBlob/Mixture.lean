@@ -12,10 +12,6 @@ open scoped BigOperators
 
 variable {α Ω : Type*} [Fintype α] [Fintype Ω]
 
-/-- Expected quartet kernel of a finite distribution on genealogies. -/
-def mixtureKernel (p : Ω → ℝ) (K : Ω → α → α → α → α → ℝ)
-    (a b c d : α) : ℝ := ∑ ω, p ω * K ω a b c d
-
 theorem mixture_laws (p : Ω → ℝ) (K : Ω → α → α → α → α → ℝ)
     (hp : ∑ ω, p ω = 1) (hK : ∀ ω, QuartetLaws (K ω)) :
     QuartetLaws (mixtureKernel p K) where
