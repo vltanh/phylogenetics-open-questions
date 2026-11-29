@@ -1,0 +1,151 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,tabularx}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\nj}{\(\mathrm{NJ}_{\mathrm{st}}\)}
+\newcommand{\decl}[1]{\texttt{\detokenize{#1}}}
+\title{Short internal branches and the number of loci required by neighbor joining on mean internode distances}
+\author{Formal Phylogenetics research notes}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many independent gene topologies does neighbor joining need to resolve a short species-tree branch? For a binary species tree with $n\ge4$ taxa and shortest unrooted internal branch $f>0$ in coalescent units, we prove that $2(n-3)^2(1-e^{-f})^{-2}\log(n(n-1)/\delta)$ complete, error-free gene trees suffice for recovery with probability at least $1-\delta$ under the multispecies coalescent. The bound covers every tie choice in ordinary neighbor joining. A quartet comparison in the full mean gene-tree metric transfers Sun's signed bridge estimate to an internal-edge safety radius. A second bound replaces the quadratic taxon factor on shallow species trees by the square of a sum of logarithms of sibling-clade sizes. On four species the neighbor-joining criterion is exactly a plurality comparison. A two-point test and a clade-grafting argument force order $f^{-2}\log(1/\delta)$ observations for every fixed taxon number. These findings establish the proposed short-branch exponent for fixed taxon number. The optimal simultaneous dependence on branch length and taxon number remains open.
+\end{abstract}
+
+\section{Problem and prior work}
+Incomplete lineage sorting can place different unrooted gene trees on the same set of species. An internode-distance method first measures the separation of each taxon pair in each gene tree and then averages over loci. Liu and Yu proposed applying neighbor joining to this matrix to estimate the unrooted species topology \cite{liu}. Statistical consistency ensures eventual recovery for each fixed species tree. It does not specify a sufficient number of loci as an internal branch shrinks. Shekhar, Roch and Mirarab obtained an $O(f^{-2}\log n)$ guarantee for exact ASTRAL and reported simulation evidence for the same inverse-square dependence on $f$ for \nj{} \cite{shekhar}. Their discussion motivates catalogue Q095. We give an explicit worst-case bound for the neighbor-joining decoder and distinguish the short-branch exponent from its dependence on $n$.
+
+Kreidl's treatment of expected internode distances and the USTAR theorem of Allman, Degnan and Rhodes establish additivity for the unrooted species topology \cite{kreidl,allman}. The weights in the resulting metric generally differ from the species branch lengths in coalescent units. The difference matters for sample complexity because recovery guarantees for neighbor joining use the smallest edge in the \emph{distance} metric. Roch constructed species trees on which the variance of a pairwise internode distance grows at least linearly with the species-tree graph distance \cite{roch}. His result concerns estimation of individual distances. A topology decoder compares correlated functions of those distances.
+
+Sun analyzed SEQUINED, which uses quartet neighborliness computed from the same mean internode matrix \cite[Ch.~4]{sun}. Her Theorem 4.3.1 gives a quadratic-in-$n$ upper bound for its locus requirement, and Theorem 4.5.1 improves the taxon dependence for that decoder by controlling bridge lengths. The full-tree exchangeability estimate in her Lemma 4.3.3 supplies the quantitative coalescent signal in this paper. It also explains why multiplying a marginal quartet probability by an unconditional mean bridge length would be unjustified. Her dissertation lists the sample complexity of \nj{} separately as unknown. We apply the estimate to the particular four-taxon contrasts that recover each edge weight and then analyze the actual successive joins. ASTRID allows additional distance-tree optimization methods and missing taxa \cite{astrid}. The theorem here concerns the neighbor-joining algorithm on complete gene trees, with no gene-tree estimation error.
+
+\section{Observation model and a finite-sample guarantee}
+Let $T$ be a rooted binary species tree under the standard multispecies coalescent (MSC). One lineage is sampled per species, and the ancestral population above the root continues until the gene genealogy coalesces \cite{kingman}. Suppress the root in the unrooted version of $T$, adding the lengths on the two incident edges. Let $f$ be a positive lower bound on the lengths of the internal edges of this unrooted species tree. A lower bound on all rooted internal lengths suffices. Pendant lengths play no role in the statement.
+
+At each of $m\ge1$ independent loci we observe the unrooted binary topology $G_i$ on all $n$ labels. Let $D_i(x,y)$ count the edges between leaves $x,y$ in $G_i$, and put $d=\E D_i$ and $\widehat d=m^{-1}\sum_i D_i$. Write $g=1-e^{-f}$. The original count of internal vertices equals $D_i(x,y)-1$ for distinct taxa. These two conventions give identical NJ decisions. In detail, a change $D'_{uv}=D_{uv}+z_u+z_v$ for distinct active clusters changes every $Q$ score by $-2\sum_v z_v$ while preserving the diagonal \cite{mlp}. After a join the new cluster has shift zero, the remaining shifts persist, and the formula holds for the reduced matrices. Taking $z_u=-1/2$ initially proves the equivalence at every step.
+
+\begin{theorem}\label{main}
+The probability that any complete neighbor-joining run on $\widehat d$ returns a split system different from that of the unrooted species tree is at most
+\[
+ n(n-1)\exp\!\left(-\frac{m(1-e^{-f})^2}{2(n-3)^2}\right).
+\]
+In particular, $m\ge 2(n-3)^2g^{-2}\log(n(n-1)/\delta)$ gives error at most $\delta$ for $0<\delta<1$. For fixed $n$ this is $O(f^{-2}\log(1/\delta))$ as $f\downarrow0$, for $\delta$ bounded away from one.
+\end{theorem}
+
+\begin{lemma}\label{edge}
+In the additive representation of $d$ on the species topology, each internal edge $e$ of coalescent length $\ell_e$ has length at least $1-e^{-\ell_e}$.
+\end{lemma}
+\begin{proof}
+Choose one leaf from each of the four subtrees incident with the two endpoints of $e$. Denote the species quartet by $ab|cd$ and set
+\[
+ C(D)=\tfrac12(D_{ac}+D_{bd}-D_{ab}-D_{cd}).
+\]
+The central path in the restricted species quartet is precisely $e$. In a full gene tree, let $B$ be the graph distance between the two branching vertices of its induced quartet. Degree-two vertices created by removing unmarked subtrees are counted along that path before suppression. Cancellation of the four pendant lengths shows that $C(D)$ equals $B$ for $ab|cd$, $-B$ for $ac|bd$, and zero for $ad|bc$.
+
+For clarity we recall the stronger identity in the proof of Sun's gap lemma \cite[Lemma 4.3.3, eqs.~(4.3.1), (4.3.3)--(4.3.4)]{sun}. Let $E$ be the event that two marked lineages coalesce on one of the population intervals exclusively shared by a sister pair of marked taxa before three marked lineages are exchangeable. In the balanced induced rooted quartet the two such sister-pair intervals have lengths summing to $\ell_e$. In the skewed case there is one interval of length $\ell_e$. Sampling consistency for the marked lineages gives $\Prob(E)=1-e^{-\ell_e}$, and $E$ enforces $ab|cd$. On its complement a swap of the relevant ancestral marked lineages exchanges the outcomes $ab|cd$ and $ac|bd$ with the same distribution of the full bridge $B$ and the same probability. Above their meeting population the Kingman pair choices are exchangeable. Below the meeting, the swapped histories are on limbs of the induced quartet. This is the weighted comparison in Sun's proof, with the difference of neighborliness scores multiplied by $2/3$. Consequently $C(d)=\E C(D_i)=\E[B\mathbf1_E]\ge\Prob(E)$, since a binary gene tree has $B\ge1$. Finally, additivity of $d$ on the species topology makes $C(d)$ exactly the weight of $e$ \cite{kreidl,allman}. The pendant weights are positive as well. For a leaf $x$, choose $y,z$ on opposite sides of its incident branching vertex. Its pendant weight is the mean of $(D_{xy}+D_{xz}-D_{yz})/2$, a leaf-to-median distance of at least one in every full gene tree.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+An unrooted binary $n$-leaf tree has $n-2$ internal vertices by the degree sum formula. A leaf-to-leaf path has at least two edges and at most $n-1$, since every vertex in its interior is internal. Thus each $D_i(x,y)$ for $x\ne y$ has range width at most $n-3$. Hoeffding's inequality gives
+\[
+ \Prob\{|\widehat d(x,y)-d(x,y)|\ge g/2\}
+ \le 2\exp[-m g^2/(2(n-3)^2)].
+\]
+On the event that all $\binom n2$ errors are strictly below $g/2$, the NJ safety radius and Lemma~\ref{edge} force recovery of every internal split for every minimizing tie choice \cite{atteson,mlp}. One can use the internal-edge version directly, or enlarge pendant lengths in both matrices by NJ-invariant row shifts before applying the usual radius. Taking a union bound proves the assertion. Independence is required across genes only.
+\end{proof}
+
+\section{A species-tree shape bound}
+For each taxon $x$ follow its ancestral path to the root. At each binary species-tree junction on this path, let $s_j(x)$ be the number of leaves in the sibling subtree. Let $h$ be the largest number of junctions on such a path, and put
+\[
+ A=2\max_x\sum_j\log(1+s_j(x)),\qquad K=8A .
+\]
+The positive sibling sizes along one path sum to $n-1$. In particular $A\ge 2\log 2>1$, and Jensen's inequality gives $A\le2h\log(1+(n-1)/h)$, since $t\log(1+(n-1)/t)$ increases for $t>0$.
+
+\begin{theorem}\label{shape}
+In the model of Theorem~\ref{main}, the failure probability is also at most
+\[
+ n(n-1)\exp[-mg^2/(64K^2)].
+\]
+One can take the smaller of the two sufficient locus bounds. If $h=O(\log n)$, the second bound is $O(g^{-2}\log^4 n\,\log(n/\delta))$.
+\end{theorem}
+
+\begin{proof}
+Condition on the counts of entering and exiting lineages in every species population. These counts can be generated from coalescence waiting times without observing which pairs merge. Even after conditioning, each within-population merger among $k$ lineages chooses a pair uniformly. Given all previous pair choices, the probability that the current ancestral lineage of $x$ participates is $(k-1)/\binom{k}{2}=2/k$. Along the path above $x$ the chronological list of merger sizes $k$ is fixed by the counts. Iterated conditioning therefore gives the product $\prod_k(1+(2/k)(e^t-1))$ as the conditional moment generating function of the number $L_x$ of mergers on the lineage ancestral to $x$, including its final merger if it participates.
+
+Track the logarithm of the lineage count in the current population along this path. A merger from $k$ to $k-1$ releases $\log k-\log(k-1)\ge1/k$ of this quantity. At a species junction, at most $s_j$ sibling lineages join an existing $a\ge1$ lineages, increasing its logarithm by at most $\log(1+s_j)$. The path starts and ends with one lineage. Telescoping bounds the sum of $2/k$ by $A$ for every count history. Using $1+z\le e^z$ in the product gives $\E e^{tL_x}\le\exp[A(e^t-1)]$ for $t\ge0$.
+
+The graph distance $X=D_i(x,y)$ is at most $L_x+L_y$: each edge on a leaf-to-gene-root path corresponds to a merger on that lineage, and suppressing the root can only shorten the undirected path. Cauchy--Schwarz gives $\E e^{tX}\le\exp[A(e^{2t}-1)]$. At $t=1/K$ the last expression is at most two. Indeed $u=1/(4A)\le1/4$, $e^u\le1/(1-u)\le1+2u$, and $e^{1/2}\le2$.
+
+We supply the concentration step to retain the logarithmic confidence dependence without truncation. For an independent copy $X'$, Jensen and symmetry give $\E e^{s(X-\E X)}\le\E\cosh(s(X-X'))$. For $|sK|\le1$, the nonnegative even-power series implies $\cosh(sy)-1\le(sK)^2(\cosh(y/K)-1)$. Since $X,X'\ge0$, $\cosh((X-X')/K)\le e^{X/K}+e^{X'/K}$. Thus
+\[
+ \E e^{s(X-\E X)}\le 1+4(sK)^2\le e^{4(sK)^2}.
+\]
+For either sign choose $|s|=\varepsilon/(8K^2)$ and apply exponential Markov to $m$ independent copies. The two-sided tail is at most $2\exp[-m\varepsilon^2/(16K^2)]$ for $0\le\varepsilon\le8K$. Take $\varepsilon=g/2$ and use the same NJ radius and union bound as before.
+\end{proof}
+
+\section{Four species and necessity of the exponent}
+On four species label the unrooted resolutions $0,1,2$. If $r_j$ is the empirical frequency of resolution $j$, a pair forming a cherry of resolution $j$ has mean edge distance $3-r_j$. Every taxon has row sum eight. Hence its NJ score is $-10-2r_j$. Each maximizing resolution supplies both of its cherries as minimizing pairs. After that join three clusters remain and the single split has been selected. This identifies the four-taxon NJ rule with the score maximizer analyzed by Chan, Li and Scornavacca, who derived its exact large-sample error exponent and finite bounds \cite{chan}. The next argument gives a two-hypothesis lower bound for any estimator.
+
+\begin{theorem}\label{lower}
+For $0<f\le1/4$, suppose a deterministic estimator from $m$ independent unrooted gene quartet topologies distinguishes two species quartet topologies with error at most $0<\delta<1/4$ on each, both species quartets having central length $f$. Then
+\[
+ m\ge\frac{\log(1/(4\delta))}{4f^2}.
+\]
+The conclusion applies to NJ with any fixed tie rule. In particular the short-branch and small-error orders in Theorem~\ref{main} are already necessary at $n=4$.
+\end{theorem}
+
+\begin{proof}
+The correct quartet has probability $p=1-2q$ and each competitor has probability $q=e^{-f}/3$ \cite{shekhar}. Two species hypotheses exchange $p$ and $q$ on two coordinates. Their one-gene Hellinger affinity is $Z=q+2\sqrt{pq}$. For an acceptance region with both errors at most $\delta$, Cauchy--Schwarz on the region and its complement bounds the product affinity by $2\sqrt{\delta}$. Independence gives $Z^{2m}\le4\delta$. To bound $Z$, use $1-Z=(\sqrt p-\sqrt q)^2$. For $f\le1/4$ one has $q\ge1/4$, $p\ge q$, and $p-q=1-e^{-f}\le f$. Hence $1-Z\le f^2$ and $Z\ge1/2$. It follows that $\log Z\ge1-1/Z\ge-2f^2$. Substitution yields the bound.
+\end{proof}
+
+\begin{theorem}\label{graft}
+Fix $n\ge4$, $0<f\le1/4$ and $0<\delta<1/4$. An estimator from $m$ independent, unrooted gene topologies that has error at most $\delta$ on every binary $n$-species tree of minimum unrooted internal length $f$ must satisfy the same lower bound as in Theorem~\ref{lower}.
+\end{theorem}
+\begin{proof}
+For $n>4$, replace one distinguished species in each quartet hypothesis by the same rooted clade of $n-3$ species, choosing its internal branch lengths at least $f$. Give the clade a stem of length $L\ge f$. The original middle edge still has length $f$ and the clade is attached on a pendant side. The two rooted quartet hypotheses can, for example, have two sister-pair intervals of length $f/2$, and their terminal times can be chosen to accommodate the stem.
+
+With $k$ entering lineages, the expected time for complete coalescence in a single population is $\sum_{j=2}^{k}2/[j(j-1)]=2-2/k\le2$. The probability that more than one lineage exits the stem is therefore at most $2/L$. Conditional on all clades coalescing on their stems in the $m$ loci, the observations can be generated by taking $m$ independent gene quartets and grafting on independent rooted clade genealogies. The conditional laws of these decorations are the same under both species hypotheses. This follows by independence of population coalescent processes and by the single surviving lineage entering the quartet phase. The full topology is a deterministic function of the decorated quartet. Classifying according to the quartet split induced by the output tree gives an acceptance region whose two errors are at most $\delta$ in the original experiment. Conditioning on the successful coalescences changes either error by at most $2m/L$, by the mixture decomposition and a union bound.
+
+A common independent decoration preserves affinity, since summing its probability over its possible values gives one. The argument in Theorem~\ref{lower} now yields $Z^{2m}\le 4(\delta+2m/L)$. For fixed $m$, let $L\to\infty$. This gives the stated lower bound at the prescribed $n$. The numerical constant concerns uniform accuracy over all allowable branch lengths.
+\end{proof}
+
+\section{Interpretation and formal correspondence}
+The results concern unlinked, complete, error-free gene topologies with one sampled lineage per species. They establish the exponent in the conjecture of Shekhar, Roch and Mirarab with $n$ fixed and quantify two sufficient bounds when $n$ varies. Closing the remaining gap to the $O(f^{-2}\log n)$ bound for exact ASTRAL would require sharper control of NJ comparisons across general species-tree shapes. The inference problem here also differs from estimation from finite alignments, where reconstruction of the input genealogies introduces a second source of error. Dasarathy, Nowak and Roch derived data requirements for a sequence-distance method in that setting \cite{metal}.
+
+The Lean development uses the public ATLAS formalization of the NJ criterion, every permitted agglomeration, and the internal-edge stability theorem \cite{atlas}. Its population interface states the two published MSC facts explicitly. The code includes no new axioms. The following correspondence identifies how the arguments enter the proof assistant.
+
+\smallskip\noindent
+\begin{tabularx}{\textwidth}{@{}p{.25\textwidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Mathematical statement & Checked declarations and inputs \\
+\midrule
+Full-tree quartet and isolation & \decl{signed_bridge_values}, \decl{bridge_contrast_gap}, \decl{Isolates.contrast_eq}, \decl{Population.internal_bound}. Late-history bin probabilities, the early mass, species-tree additivity and existence of the four incident leaves enter from the cited MSC and tree arguments.\\
+Empirical NJ recovery & \decl{GeneTree.distance_range}, \decl{bounded_mean}, \decl{fail_requires_error}, \decl{njst_failure_bound}. The last declaration assumes measurable graph distances, independence across loci for each pair, common means and \decl{Population}. Its prefactor counts strictly ordered taxon pairs. \decl{failure_internodes_iff} proves the exact equivalence of the two counting conventions.\\
+Depth-sensitive refinement & \decl{kingman_incidence}, \decl{merge_charge}, \decl{entrance_charge}, \decl{spine_budget}, \decl{marked_product}, \decl{scale_envelope}, \decl{centered_mgf}, \decl{finite_depth_tail}. The continuous-time clock construction, the conditional path product identification, and graph-path domination are connected in the paper. \decl{pair_moment} combines two marginal path bounds. \decl{finite_depth_nj} proves the finite-product NJ failure bound given the pair moment.\\
+Four-taxon comparison & \decl{four_qcriterion}, \decl{plurality_iff}, \decl{quartet_lower}, \decl{msc_affinity_lower}, \decl{four_taxon_testing_bound}. The tests use the published quartet laws. \decl{complete_time_sum}, \decl{decorated_lower} and \decl{graft_lower} prove the waiting-time sum, nuisance cancellation and limiting lower bound. The MSC long-stem construction supplies the approximation hypothesis in the paper.\\
+\bottomrule
+\end{tabularx}
+
+\small\begin{thebibliography}{99}
+\bibitem{liu} L. Liu and L. Yu. Estimating species trees from unrooted gene trees. \emph{Systematic Biology} 60 (2011), 661--667. \href{https://doi.org/10.1093/sysbio/syr027}{doi:10.1093/sysbio/syr027}.
+\bibitem{shekhar} S. Shekhar, S. Roch and S. Mirarab. Species tree estimation using ASTRAL: How many genes are enough? \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 15 (2018), 1738--1747. \href{https://arxiv.org/abs/1704.06831}{arXiv:1704.06831}.
+\bibitem{kreidl} M. Kreidl. Note on expected internode distances for gene trees in species trees (2011). \href{https://arxiv.org/abs/1108.5154}{arXiv:1108.5154}.
+\bibitem{allman} E. S. Allman, J. H. Degnan and J. A. Rhodes. Species tree inference from gene splits by unrooted STAR methods. \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 15 (2018), 337--342. \href{https://arxiv.org/abs/1604.05364}{arXiv:1604.05364}.
+\bibitem{roch} S. Roch. On the variance of internode distance under the multispecies coalescent. \emph{RECOMB Comparative Genomics} (2018). \href{https://arxiv.org/abs/1812.08357}{arXiv:1812.08357}.
+\bibitem{sun} Y. Sun. \emph{Theoretical Guarantees for Species Tree and Network Reconstruction from Internode Distance}. Ph.D. dissertation, University of Wisconsin--Madison, 2023. \href{https://asset.library.wisc.edu/1711.dl/SUSQZLSY7YLI58W/R/file-41637.pdf}{University repository}.
+\bibitem{astrid} P. Vachaspati and T. Warnow. ASTRID: Accurate Species TRees from Internode Distances. \emph{BMC Genomics} 16 (2015), S3. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC4602181/}{Article}.
+\bibitem{kingman} J. F. C. Kingman. The coalescent. \emph{Stochastic Processes and their Applications} 13 (1982), 235--248. \href{https://doi.org/10.1016/0304-4149(82)90011-4}{doi:10.1016/0304-4149(82)90011-4}.
+\bibitem{atteson} K. Atteson. The performance of neighbor-joining methods of phylogenetic reconstruction. \emph{Algorithmica} 25 (1999), 251--278.
+\bibitem{mlp} R. Mihaescu, D. Levy and L. Pachter. Why neighbor-joining works. \emph{Algorithmica} 54 (2009), 1--24. \href{https://arxiv.org/abs/cs/0602041}{arXiv:cs/0602041}.
+\bibitem{chan} Y.-b. Chan, Q. Li and C. Scornavacca. The large-sample asymptotic behaviour of quartet-based summary methods for species tree inference. \emph{Journal of Mathematical Biology} 85 (2022), 22. \href{https://doi.org/10.1007/s00285-022-01786-4}{doi:10.1007/s00285-022-01786-4}.
+\bibitem{metal} G. Dasarathy, R. Nowak and S. Roch. Data requirement for phylogenetic inference from multiple loci: A new distance method. \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 12 (2015), 422--432. \href{https://arxiv.org/abs/1404.7055}{arXiv:1404.7055}.
+\bibitem{atlas} ATLAS Lean contributors. \emph{Neighbor joining robustness}, module \decl{NeighborJoiningRobustness}. \href{https://github.com/Deicyde/atlas-lean/tree/035e1808ca0c8983682b74153a02628d616d77ce}{Pinned source}.
+\end{thebibliography}
+\end{document}
