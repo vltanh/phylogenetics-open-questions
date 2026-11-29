@@ -17,7 +17,7 @@ The Lean proof **derives** the hypergeometric count from the bijection
 
 The finite sum is classical probability specialized to the authors' statistic, not a new general probability law or a constant-length formula for fractional moments. It removes Monte Carlo sampling error in conditional rarefaction evaluation. A claim of publishable novelty requires independent review.
 
-The additional finite-population results derive unbiased sample averages, Jensen downward bias for concave scores, and monotonicity in sampling depth. They allow arbitrary fractional read values in `[0,1]`. The continuous balance power is concave for `0 ≤ θ ≤ 1`; at θ = 0 its ordinary real-power convention differs from the occupied-edge convention, as the paper explains.
+The additional finite-population results derive unbiased sample averages, Jensen downward bias for concave scores, and monotonicity in sampling depth. They allow arbitrary fixed fractional read values in `[0,1]`; rarefaction resamples the reads, without an additional random placement draw. The continuous balance power is concave for `0 ≤ θ ≤ 1`; at θ = 0 its ordinary real-power convention differs from the occupied-edge convention, as the paper explains.
 
 A balanced population of four reads, sampled to depth three, has zero θ = 0 bias but θ = 1 bias `1/3`. Therefore increasing θ does not universally reduce absolute rarefaction bias. This does not contradict the original empirical observations.
 
@@ -51,7 +51,7 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`. The comparator needs a host where its sandbox is supported. The only intended `sorry` declarations are the unanswered Challenge targets; the Solution imports the proved library rather than the Challenge. No submission to Palomar has been made.
 
-The Python checks cover `N ≤ 9`, every depth and split abundance, five exponents, and overlapping splits: 3,324 checks pass. Probabilities and θ = 0/1 values use exact rational arithmetic; other powers use floating point. For `N=8, m=4`, splits of sizes `3,4`, lengths `3/2,2/3`, and θ = 1, the exact mean is `1271/840`.
+The Python evaluator accepts nonnegative exponents. Its checks cover `N ≤ 9`, every depth and split abundance, five exponents, and overlapping splits: 3,324 checks pass. Probabilities and θ = 0/1 values use exact rational arithmetic; other powers use floating point. For `N=8, m=4`, splits of sizes `3,4`, lengths `3/2,2/3`, and θ = 1, the exact mean is `1271/840`.
 
 ## Limits and remaining work
 

@@ -71,6 +71,19 @@ jobs:
           fi
       - name: Install the comparator sandbox
         run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - name: Fetch the independent NanoDa checker
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: ammkrn/nanoda_lib
+          ref: e5438ac0a85a036b6dfe093aa457bc3448498014
+          path: .ci/nanoda
+          persist-credentials: false
+      - name: Build the independent checker
+        working-directory: .ci/nanoda
+        run: |
+          rustup toolchain install 1.90.0 --profile minimal
+          cargo +1.90.0 build --release --locked
+          echo "$PWD/target/release" >> "$GITHUB_PATH"
       - name: Compare challenge and solution
         working-directory: ${{ matrix.project }}/lean
         run: lake comparator --config palomar/${{ matrix.namespace }}/comparator.json

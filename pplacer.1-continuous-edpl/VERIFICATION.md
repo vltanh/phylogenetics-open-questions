@@ -7,15 +7,19 @@
 - `python3 lean/scripts/sync_challenge.py --check` passed. It compares the Challenge's copied definitions and every Challenge/Solution statement with the library source.
 - The five-page manuscript compiled twice with all references resolved. Every rendered page was inspected; no overfull boxes, clipping, or unresolved references remained.
 
-## Lean verification pending
+## Lean verification completed
 
-At this development snapshot the proof files have **not yet passed a Lean build**. The local shared execution environment could not complete dependency imports reliably under its resource pressure. A scoped CI build is being used to obtain isolated compiler diagnostics. This file must be updated with the successful build and axiom audit before the package is described as verified.
+At commit `64bb4aef7f5bebd900a2979712ad6298e391f6c7`, the isolated [CI job](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46269926394/job/141368315043) successfully built the complete proof library, Challenge, and Solution with Lean and Mathlib `v4.37.0-rc1`. The enforcing `Lean.collectAxioms` audit passed for **137 library/Solution declarations**, including every exported Palomar target. It rejects every axiom outside `propext`, `Classical.choice`, and `Quot.sound`.
 
-The library and Solution contain no intentional `sorry`, `admit`, or custom axiom. Challenge placeholders are deliberate, as required for a Palomar statement file. Absence of placeholders is not itself a successful verification claim.
+The same job passed the 510 exact rational checks and the Challenge/Solution statement-alignment check. The library and Solution have no `sorry`, `admit`, or custom axiom. Challenge placeholders are deliberate, as required for a Palomar statement file; the Challenge is excluded from the proof-dependency audit.
+
+These successful kernel and audit checks are distinct from the external comparator gate below. The overall CI job has not yet passed that final gate.
 
 ## Comparator environment
 
-The configured comparator requires its usual sandbox support. The local environment rejected a basic bubblewrap network-namespace check with `Failed to create NETLINK_ROUTE socket: Operation not permitted`; sandbox restrictions were not disabled. The Challenge, Solution, matching-definition/statement script, and comparator configuration are included for a supported runner. No Palomar submission has been made.
+The comparator remains pending. The CI job above installed bubblewrap, but its comparator step stopped before comparison because `nanoda_bin` was missing from the runner. Installing a pinned NanoDa binary is the next setup step; NanoDa and sandboxing remain enabled in the configuration.
+
+The local environment also rejected a basic bubblewrap network-namespace check with `Failed to create NETLINK_ROUTE socket: Operation not permitted`; sandbox restrictions were not disabled. The Challenge, Solution, matching-definition/statement script, and comparator configuration are included. No Palomar submission has been made.
 
 ## PDF environment
 

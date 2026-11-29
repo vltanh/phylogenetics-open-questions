@@ -2,6 +2,7 @@ import Lean.Elab.Command
 import UltrametricPAM.Defs
 import UltrametricPAM.Exchange
 import UltrametricPAM.Metric
+import UltrametricPAM.Placements
 import UltrametricPAM.Solution
 
 /-! Fail if any library or Solution declaration uses an axiom outside the standard
@@ -24,7 +25,20 @@ meta def mainResults : List Name :=
    ``UltrametricPAM.balanced_exchange,
    ``UltrametricPAM.local_global_gap,
    ``UltrametricPAM.perturbed_global_gap,
-   ``UltrametricPAM.leafDistance_ultra]
+   ``UltrametricPAM.leafDistance_ultra,
+   ``UltrametricPAM.clipHeights_bound,
+   ``UltrametricPAM.leafDistance_clip,
+   ``UltrametricPAM.placementDistance_eq_clip,
+   ``UltrametricPAM.placementDistance_nonnegative,
+   ``UltrametricPAM.placementDistance_anchor_invariant,
+   ``UltrametricPAM.placementNearest_spec,
+   ``UltrametricPAM.layerCost_eq_minima,
+   ``UltrametricPAM.placementWeights_nonnegative,
+   ``UltrametricPAM.placement_coverage_identity,
+   ``UltrametricPAM.placement_global_gap,
+   ``UltrametricPAM.placement_local_is_global,
+   ``UltrametricPAM.placement_global_gap_card,
+   ``UltrametricPAM.placement_perturbed_global_gap]
 
 meta def solutionResults : List Name :=
   [``UltrametricPAMChallenge.adcl_global_gap,
@@ -62,7 +76,7 @@ elab "#audit_pam" : command => do
     if axs.any (!standardAxioms.contains ·) then bad := bad.push n
   unless bad.isEmpty do
     throwError m!"Non-standard axioms used by: {bad}"
-  logInfo m!"Axiom audit passed for {library.size} library declarations and all 22 named targets."
+  logInfo m!"Axiom audit passed for {library.size} library declarations and all {mainResults.length + solutionResults.length} named targets."
 
 end UltrametricPAMAudit
 

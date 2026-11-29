@@ -1,27 +1,27 @@
 import Lean.Elab.Command
-import all Rarefaction.Defs
-import all Rarefaction.Main
-import all Rarefaction.Mean
-import all Rarefaction.Bias
-import all Rarefaction.Depth
-import all Rarefaction.BalanceOne
-import all Rarefaction.Solution
+import Rarefaction.Defs
+import Rarefaction.Main
+import Rarefaction.Mean
+import Rarefaction.Bias
+import Rarefaction.Depth
+import Rarefaction.BalanceOne
+import Rarefaction.Solution
 
 /-! Enforcing audit of every library and Solution declaration. The Challenge is not
 imported: its deliberate holes are target statements, never proof dependencies.
-`import all` makes proof bodies visible to `Lean.collectAxioms` under Lean's module system.
+Ordinary imports expose proof bodies for this legacy-module library.
 Run after `lake build Rarefaction Palomar`: any nonstandard axiom is a hard error. -/
 
 open Lean Elab Command
 
 namespace RarefactionAudit
 
-meta def permitted : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+def permitted : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
-meta def isProjectModule (m : Name) : Bool :=
+def isProjectModule (m : Name) : Bool :=
   (`Rarefaction).isPrefixOf m && m != `Rarefaction.Challenge
 
-meta def requiredResults : List Name :=
+def requiredResults : List Name :=
   [``Rarefaction.split_fiber_card,
    ``Rarefaction.sampleMean_count,
    ``Rarefaction.sampleMean_diversity,
