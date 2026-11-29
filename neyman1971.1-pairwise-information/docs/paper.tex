@@ -204,6 +204,7 @@ Theorem~\ref{thm:fibre} gives
 $U_h(y)-U_h(x)=(y_0-x_0)\kappa_h$ on a fibre. Hence
 $U_h(x)=\alpha_{s,h}+x_0\kappa_h$ there. Substitute this affine expression and the corresponding expression for $g$ into the weighted covariance. All terms containing either intercept cancel. The result for one fibre is its unnormalized variance of $x_0$, multiplied by $\kappa_h\kappa_g$. Sum over the fibres.
 \end{proof}
+Each contribution to $V$ is a weighted sum of squared deviations from the weighted mean of $x_0$. Thus $V\ge0$, and \eqref{eq:info} implies $I_{h,h}-J_{h,h}\ge0$. Both the centered-square identity and the resulting nonnegativity are formalized.
 For a differentiable probability family, take $h$ and $g$ to be genuine parameter derivatives, $\Omega$ to be all length-$n$ count vectors, and $w_x=\Pr_p\{X=x\}$. Then $U_h$ is the directional score, $I$ is the full Fisher information, and $J$ is the information of the summary. Differentiating a finite sum shows that the summary score is the conditional mean of the full score. Consequently,
 \[
  I_{\rm full}-I_{\rm pairwise}
@@ -272,10 +273,12 @@ Theorem~\ref{thm:information} & \texttt{information\_loss\_rank\_one}\\
 Proposition~\ref{prop:symmetric} & \texttt{symmetricStar\_odds\_differ}\\
 Interior DNA example & \texttt{dna\_local\_information\_preserved}\\
 Derivative bridges & \texttt{tripod\_first\_hasDerivAt}; \texttt{logLikelihood\_hasDerivAt}\\
+Full and marginal scores & \texttt{mass\_hasDerivAt}; \texttt{marginal\_logMass\_hasDerivAt}\\
+Nonnegative loss & \texttt{rawVariance\_eq\_centered}; \texttt{information\_loss\_nonneg}\\
 \bottomrule
 \end{tabular}
 \end{center}
-The finite-experiment sufficiency condition is formalized as the cross-product identity \eqref{eq:cross}. Its standard equivalence to probabilistic sufficiency for finite experiments is explained in the proofs. The information theorem is formalized directly as \eqref{eq:info}, with actual finite sums, arbitrary positive weights, and defined score vectors. Lean also proves that the displayed tripod derivative is the actual derivative of its probability vector and that the score is the actual derivative of the log likelihood. Identifying the compressed finite sum with the Fisher information of the marginal summary law uses the standard finite-sum differentiation argument given above. The project does not formalize a general theory of CTMCs or claim that the five equality categories are sufficient for nonsymmetric models.
+The finite-experiment sufficiency condition is formalized as the cross-product identity \eqref{eq:cross}. Its standard equivalence to probabilistic sufficiency for finite experiments is explained in the proofs. The information theorem is formalized directly as \eqref{eq:info}, with actual finite sums and arbitrary positive weights. Lean proves that the displayed tripod derivative is the actual derivative of its probability vector, that the score differentiates the log likelihood, and that the derivative of each multinomial mass is its mass times its score. A further derivative theorem identifies the actual log-marginal score with the mass-weighted mean of the full scores, closing the link to the compressed information formula. The project does not formalize a general theory of CTMCs or claim that the five equality categories are sufficient for nonsymmetric models.
 
 The independent Python check enumerates all 53,130 count vectors through $n=20$, verifies every fibre and its maximal size, computes category probabilities by direct rooted-state pruning for alphabet sizes 2 through 8, and checks exact rational conditional laws and finite-sample information identities. These computations are regression checks; the unrestricted conclusions come from the Lean proofs.
 

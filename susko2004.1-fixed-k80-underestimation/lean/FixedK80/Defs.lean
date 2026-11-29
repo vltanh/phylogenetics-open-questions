@@ -1,5 +1,17 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Convert
+import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Tactic.FinCases
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 
 set_option autoImplicit false
 noncomputable section

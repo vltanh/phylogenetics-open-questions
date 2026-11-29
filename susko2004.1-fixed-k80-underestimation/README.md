@@ -3,8 +3,8 @@
 **Question:** `susko2004.1`, Susko, Inagaki and Roger (2004), p. 1634,
 [DOI 10.1093/molbev/msh159](https://doi.org/10.1093/molbev/msh159).
 
-**Scope: partial answer.** The complete fixed-K80 case is proved for arbitrary finite
-mean-one mixtures of nonnegative site rates, including invariant sites. Unequal-frequency
+**Scope: partial answer.** The fixed-K80 case is proved for arbitrary probability distributions of nonnegative
+site rates with finite mean one, including continuous laws and invariant sites. Unequal-frequency
 HKY85 and empirical amino-acid rate matrices remain open here.
 
 ## Result
@@ -20,10 +20,11 @@ This is a computable interval for fixed-matrix pairwise likelihood optimization;
 unimodality assumption is used. These are scaled time units. Multiply both endpoints by
 `(κ+2)/4` to obtain expected substitutions per site.
 
-For any finite rate mixture of mean one generated at scaled distance `t>0`, both spectral
+For any nonnegative rate distribution of finite mean one generated at scaled distance `t>0`, both spectral
 distances are at most `t`, and the likelihood score is strictly negative at every `s>t`.
 Thus **no positive population-likelihood optimum overestimates the true distance**.
-There is no bound on the number of mixture classes. Zero weights and invariant sites are allowed.
+Finite, countable, continuous and mixed laws are covered; no finite support, density,
+boundedness, or second moment is required. Invariant sites are allowed.
 This does not assert that every finite-sample estimate is below its unknown true distance.
 
 The original paper's free-K2P result permits the rate matrix to change when fitting the data.
@@ -34,7 +35,8 @@ The manuscript includes motivation, prior work, exact model formulas, proofs and
 
 - [Manuscript](docs/paper.pdf), [LaTeX source](docs/paper.tex).
 - [Definitions](lean/FixedK80/Defs.lean), [main proof](lean/FixedK80/Main.lean),
-  [explicit stochastic model and mixture bridge](lean/FixedK80/Model.lean).
+  [explicit stochastic model and finite-mixture bridge](lean/FixedK80/Model.lean),
+  [arbitrary probability-law extension](lean/FixedK80/Probability.lean).
 - [Independent exact checks](checks/verify.py).
 - [Palomar challenge](lean/palomar/FixedK80/Challenge.lean),
   [solution](lean/palomar/FixedK80/Solution.lean),
@@ -58,13 +60,14 @@ python checks/verify.py
 [CI run 46270610394](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46270610394/job/141370448388)
 verified the complete project at commit `eca4c6a`: the Lean build, production and submission
 axiom audits, Palomar statement comparison, NanoDa kernel check, and Lean default kernel
-check all passed. The audited results depend only on `propext`, `Classical.choice`, and
+check all passed. The general probability-law extension is undergoing the same CI checks.
+The audited finite-mixture results depend only on `propext`, `Classical.choice`, and
 `Quot.sound`. The comparator command requires `bubblewrap`, installed by the CI workflow.
 
 The exact checker passes 108 rational cases, including the transition-free boundary,
 invariant sites and fractional rates. It verifies stochasticity, the semigroup identity,
 the score decomposition and sign conclusions. It supplements the general Lean proof.
-The Challenge contains four intentional `sorry` obligations; library and Solution have none.
+The Challenge contains seven intentional `sorry` obligations; library and Solution have none.
 The package is ready for submission review; no Palomar submission has been made.
 
 ## Coverage and limits
@@ -76,11 +79,12 @@ The package is ready for submission review; no Palomar submission has been made.
 | Score factorization and coefficient signs | `score_decomposition`, `coefficients_sign` |
 | Computable bracket | `local_max_log_bracket` |
 | Finite-mixture Jensen inequality | `finite_laplace_lower` |
-| Negative score beyond truth | `mixture_score_negative` |
-| Exclusion of overestimating optima | `local_max_no_overestimate`, `global_max_no_overestimate` |
+| Arbitrary probability-law Laplace bound and model bridge | `probability_laplace_integrable`, `probability_laplace_lower`, `probability_mixture_kernel` |
+| Negative score beyond truth | `mixture_score_negative`, `probability_score_negative` |
+| Exclusion of overestimating optima | `local_max_no_overestimate`, `global_max_no_overestimate`, `probability_local_max_no_overestimate`, `probability_global_max_no_overestimate` |
 
 The original question is not closed. General unequal-frequency HKY85, PAM and other empirical
-amino-acid models, and continuous rate laws are not included. The proof does not assert existence
+amino-acid models are not included. The proof does not assert existence
 or uniqueness of an optimum. No statistical finite-sample error bound is claimed.
 
 The proof, code and manuscript were developed with OpenAI Codex and await human review.

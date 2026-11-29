@@ -1,1 +1,1 @@
-import FixedK80.Model
+import FixedK80.Probability

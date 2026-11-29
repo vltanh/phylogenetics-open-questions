@@ -9,7 +9,7 @@
 \date{29 November 2026}
 \begin{document}\maketitle
 \begin{abstract}
-Susko, Inagaki and Roger (2004) asked whether ignoring rate variation across sites necessarily underestimates a pairwise evolutionary distance when the substitution matrix is fixed. Their proof for freely fitted substitution matrices does not answer this constrained optimization question. We prove a positive result for every fixed Kimura two-parameter matrix with a positive transversion rate and any nonnegative transition rate. More generally, two logarithms of the observed spectral coordinates bracket every positive local maximum of the likelihood. This gives a finite search interval computable directly from pairwise pattern frequencies. For every finite mixture of nonnegative site rates of mean one, both endpoints are at most the generating distance, so no population likelihood maximum can overestimate it. The number of mixture classes is unrestricted, and invariant sites are included. The proof uses an exact decomposition of the likelihood score, not an optimization over the rate matrix. The stochastic model, mixture formula, score, bracket and underestimation theorem are formalized in Lean. Unequal-frequency HKY85 matrices, empirical amino-acid matrices, and general continuous rate distributions remain outside the theorem.
+Susko, Inagaki and Roger (2004) asked whether ignoring rate variation across sites necessarily underestimates a pairwise evolutionary distance when the substitution matrix is fixed. Their proof for freely fitted substitution matrices does not answer this constrained optimization question. We prove a positive result for every fixed Kimura two-parameter matrix with a positive transversion rate and any nonnegative transition rate. More generally, two logarithms of the observed spectral coordinates bracket every positive local maximum of the likelihood. This gives a finite search interval computable directly from pairwise pattern frequencies. For every probability distribution of nonnegative site rates with finite mean one, both endpoints are at most the generating distance, so no population likelihood maximum can overestimate it. Discrete, continuous and mixed rate laws are included, with no bound on the rates and with invariant sites allowed. The proof uses an exact decomposition of the likelihood score, not an optimization over the rate matrix. The stochastic model, mixture formula, score, bracket and underestimation theorem are formalized in Lean. Unequal-frequency HKY85 and empirical amino-acid matrices remain outside the theorem.
 \end{abstract}
 
 \section{The question and its scope}
@@ -144,8 +144,33 @@ since $m>0$. Lemma~\ref{lem:score} then makes the score strictly negative. The d
 \end{proof}
 The homogeneous single-rate law is included. We do not require a positive variance to exclude overestimation, and we make no separate strict-bias assertion at $s=t$.
 
+\subsection{Arbitrary probability rate laws}
+The discreteness assumption can be removed. Let $(\Omega,\mathcal F,\mu)$ be any probability space, and let $R:\Omega\to\mathbb R$ be integrable, nonnegative almost everywhere, and satisfy $\int R\,d\mu=1$. Define
+\[
+ B=\int e^{-tR}\,d\mu,\qquad C=\int e^{-mtR}\,d\mu.
+\]
+\begin{theorem}[Arbitrary rate distributions]\label{thm:probability}
+For $a,t\geq0$, the Laplace integrand is integrable and
+\[
+ e^{-at}\leq\int e^{-atR}\,d\mu.
+\]
+For $m\geq\tfrac12$ and $t\geq0$, the entrywise averaged transition matrix is
+\[
+ \int P_m(tR)\,d\mu=K(B,C).
+\]
+For $t>0$, the score and no-overestimation conclusions of Theorem~\ref{thm:bias} hold for this probability law: the score is negative at every $s>t$, and every positive local or global population-likelihood maximum satisfies $s_*\leq t$.
+\end{theorem}
+\begin{proof}
+Almost everywhere $0<e^{-atR}\leq1$, so the exponential is integrable on the probability space. Integrate the tangent inequality
+\[
+ e^{-atR}\geq e^{-at}(1+at)-e^{-at}atR.
+\]
+The right-hand side is integrable because $R$ is integrable, and its integral is $e^{-at}$ because $\mu(\Omega)=1$ and $\int R\,d\mu=1$. Each entry of the matrix $P_m(tR)$ is an affine combination of $1,e^{-tR},e^{-mtR}$; integration gives the stated kernel identity. The expected likelihood is therefore \eqref{eq:lik}. Substituting the two Laplace bounds into the already proved score argument gives the final assertion.
+\end{proof}
+This theorem requires neither a finite support nor a density, and it requires no moment beyond the finite first moment. It includes atoms at zero and arbitrary combinations of discrete and continuous rates.
+
 \section{Formal coverage, checks, and remaining work}
-The Lean definitions specify the actual four-state semigroup and finite rate mixture. The proof does not assume that a fitted matrix equals the mixed matrix, and it does not optimize the transition/transversion ratio. The main correspondence is:
+The Lean definitions specify the actual four-state semigroup, finite rate mixtures, and arbitrary integrable rate variables on probability spaces. The proof does not assume that a fitted matrix equals the mixed matrix, and it does not optimize the transition/transversion ratio. The main correspondence is:
 \begin{center}\small
 \begin{tabular}{ll}\toprule
 Manuscript result & Lean declaration(s)\\\midrule
@@ -157,12 +182,15 @@ Lemma~\ref{lem:score} & \texttt{score\_decomposition}, \texttt{coefficients\_sig
 Theorem~\ref{thm:bracket} & \texttt{local\_max\_spectral\_bracket}, \texttt{local\_max\_log\_bracket}\\
 Lemma~\ref{lem:jensen} & \texttt{finite\_laplace\_lower}\\
 Theorem~\ref{thm:bias} & \texttt{mixture\_score\_negative},\\
- & \texttt{local\_max\_no\_overestimate}, \texttt{global\_max\_no\_overestimate}\\\bottomrule
+ & \texttt{local\_max\_no\_overestimate}, \texttt{global\_max\_no\_overestimate}\\
+Theorem~\ref{thm:probability} & \texttt{probability\_laplace\_lower},\\
+ & \texttt{probability\_mixture\_kernel},\\
+ & \texttt{probability\_global\_max\_no\_overestimate}\\\bottomrule
 \end{tabular}
 \end{center}
 A separate standard-library Python script checks the matrix multiplication, row sums, score decomposition and signs by exact rational arithmetic in 108 cases. It includes the boundary $m=1/2$, invariant sites, and nonintegral rates. These checks provide independent error detection; they are not used as proof premises.
 
-The full question recorded as \texttt{susko2004.1} remains open here. Our proof uses the two explicit spectral coordinates of K80 and its uniform stationary distribution. No underestimation theorem for unequal-frequency HKY85 or empirical amino-acid rate matrices is proved here. Continuous rate laws are also outside the formal theorem; extending the finite Laplace bound to an integral is a possible next step. This manuscript claims only the proved finite-mixture, fixed-K80 result.
+The full question recorded as \texttt{susko2004.1} remains open here. Our proof uses the two explicit spectral coordinates of K80 and its uniform stationary distribution. No underestimation theorem for unequal-frequency HKY85 or empirical amino-acid rate matrices is proved here. The arbitrary-rate theorem removes the finite-mixture restriction while retaining the fixed-K80 substitution matrix. The full fixed-matrix question beyond K80 remains unresolved by these results.
 
 \paragraph{Provenance.} The proof, code, exact checks and manuscript were developed with OpenAI Codex. This is an unreviewed research draft. The accompanying Palomar challenge states the concrete model and theorem obligations independently of the solution. No submission or author endorsement is implied.
 

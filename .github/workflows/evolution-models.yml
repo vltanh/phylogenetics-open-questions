@@ -45,6 +45,7 @@ jobs:
           lake-package-directory: ${{ matrix.directory }}/lean
           auto-config: 'false'
           build: 'true'
+          build-args: '--quiet'
           use-mathlib-cache: 'true'
           axiom-audit: 'true'
           axiom-audit-root: ${{ matrix.namespace }}
@@ -56,12 +57,36 @@ jobs:
           key: evolution-mathlib-${{ runner.os }}-${{ matrix.namespace }}-${{ hashFiles('**/lean-toolchain', '**/lake-manifest.json') }}
       - name: Audit submission declarations
         working-directory: ${{ matrix.directory }}/lean
-        run: lake env lean scripts/Audit.lean
+        run: lake --quiet env lean scripts/Audit.lean
       - name: Install comparator sandbox
         run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - name: Diagnose Palomar definition alignment
+        if: matrix.namespace == 'PairwiseInformation'
+        continue-on-error: true
+        working-directory: ${{ matrix.directory }}/lean
+        run: |
+          lake --quiet env lean scripts/DiagnosticChallenge.lean > diagnostic-challenge.txt 2>&1
+          lake --quiet env lean scripts/DiagnosticSolution.lean > diagnostic-solution.txt 2>&1
+          diff -u diagnostic-challenge.txt diagnostic-solution.txt || true
+      - name: Preserve definition diagnostics
+        if: always() && matrix.namespace == 'PairwiseInformation'
+        uses: actions/upload-artifact@v4
+        with:
+          name: definition-diagnostics-${{ matrix.namespace }}
+          path: ${{ matrix.directory }}/lean/diagnostic-*.txt
+          if-no-files-found: ignore
       - name: Compare Palomar statements and proofs
         working-directory: ${{ matrix.directory }}/lean
-        run: lake env lake comparator --config=palomar/${{ matrix.namespace }}/comparator.json
+        run: |
+          set -o pipefail
+          lake --quiet env lake --quiet comparator --config=palomar/${{ matrix.namespace }}/comparator.json 2>&1 | tee comparator.log
+      - name: Preserve comparator report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: comparator-${{ matrix.namespace }}
+          path: ${{ matrix.directory }}/lean/comparator.log
+          if-no-files-found: ignore
       - name: Independent exact checks
         working-directory: ${{ matrix.directory }}
         run: python3 checks/verify.py

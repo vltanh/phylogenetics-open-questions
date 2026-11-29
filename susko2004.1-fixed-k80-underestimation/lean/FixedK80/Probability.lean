@@ -59,8 +59,8 @@ theorem probability_laplace_lower {Ω : Type*} [MeasurableSpace Ω] {μ : Measur
   have he : (∫ ω, Real.exp (-a*t)*(1+a*t) -
       (Real.exp (-a*t)*(a*t))*M.rate ω ∂μ) = Real.exp (-a*t) := by
     rw [integral_sub (integrable_const _) (M.integrable.const_mul _),
-      integral_const_mul, M.mean_one]
-    simp only [integral_const, probReal_univ, one_smul]
+      integral_const, probReal_univ, one_smul,
+      integral_const_mul (Real.exp (-a*t)*(a*t)) M.rate, M.mean_one]
     ring
   rw [he] at h
   exact h
@@ -119,22 +119,24 @@ theorem probability_mixture_kernel {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
     (∫ ω, transition m (t*M.rate ω) i j ∂μ) =
       kernel (probabilityLaplace M 1 t) (probabilityLaplace M m t) i j := by
   have hb : Integrable (fun ω => slow (t*M.rate ω)) μ := by
-    simpa only [slow, neg_mul, neg_one_mul, mul_assoc] using
+    simpa only [slow, neg_mul, neg_one_mul, one_mul, mul_assoc] using
       probability_laplace_integrable M (a := 1) (by norm_num) ht
   have hc : Integrable (fun ω => fast m (t*M.rate ω)) μ := by
     simpa only [fast, neg_mul, mul_assoc] using
       probability_laplace_integrable M (a := m) (by linarith) ht
   have hbInt : (∫ ω, slow (t*M.rate ω) ∂μ) = probabilityLaplace M 1 t := by
-    simp only [probabilityLaplace, slow, neg_mul, neg_one_mul, mul_assoc]
+    simp only [probabilityLaplace, slow, neg_mul, neg_one_mul, one_mul, mul_assoc]
   have hcInt : (∫ ω, fast m (t*M.rate ω) ∂μ) = probabilityLaplace M m t := by
     simp only [probabilityLaplace, fast, neg_mul, mul_assoc]
   have hmix (a d e : ℝ) :
       (∫ ω, (a+d*slow (t*M.rate ω)+e*fast m (t*M.rate ω))/4 ∂μ) =
         (a+d*probabilityLaplace M 1 t+e*probabilityLaplace M m t)/4 := by
-    rw [integral_div,
-      integral_add ((integrable_const _).add (hb.const_mul _)) (hc.const_mul _),
-      integral_add (integrable_const _) (hb.const_mul _),
-      integral_const_mul, integral_const_mul, hbInt, hcInt]
+    have hab : Integrable (fun ω => a+d*slow (t*M.rate ω)) μ :=
+      (integrable_const a).add (hb.const_mul d)
+    rw [integral_div, integral_add hab (hc.const_mul e),
+      integral_add (integrable_const a) (hb.const_mul d),
+      integral_const_mul d (fun ω => slow (t*M.rate ω)),
+      integral_const_mul e (fun ω => fast m (t*M.rate ω)), hbInt, hcInt]
     simp only [integral_const, probReal_univ, one_smul]
   have ha := hmix 1 1 2
   have hd := hmix 1 1 (-2)

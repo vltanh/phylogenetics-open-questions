@@ -7,3 +7,7 @@ import FixedK80.Solution
 #print axioms FixedK80.mixture_kernel
 #print axioms FixedK80.pair_likelihood_eq
 #print axioms FixedK80.transition_semigroup
+
+#print axioms FixedK80Challenge.probability_laplace_lower
+#print axioms FixedK80Challenge.probability_global_max_no_overestimate
+#print axioms FixedK80Challenge.probability_mixture_kernel

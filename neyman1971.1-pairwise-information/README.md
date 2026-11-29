@@ -27,6 +27,7 @@ The general sufficiency and missing-information principles are classical. The dr
 - [Sharp fibre-size bound](lean/PairwiseInformation/Size.lean)
 - [Concrete substitution models](lean/PairwiseInformation/Concrete.lean)
 - [Information loss](lean/PairwiseInformation/Information.lean)
+- [Full and marginal score derivatives and nonnegativity](lean/PairwiseInformation/Fisher.lean)
 - [Independent exact checks](checks/verify.py)
 - [Palomar package](lean/palomar/PairwiseInformation/)
 
@@ -37,6 +38,7 @@ cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+lake env lake comparator --config=palomar/PairwiseInformation/comparator.json
 cd ..
 python checks/verify.py
 pdflatex -interaction=nonstopmode -halt-on-error -output-directory=docs docs/paper.tex
@@ -49,6 +51,6 @@ The independent script uses exact rational arithmetic. It checks all 53,130 coun
 
 ## Scope and review
 
-For a symmetric state model with a uniform root, the five equality categories represent the state-label orbits. For other models, reducing labeled patterns to those five categories can itself discard additional information; the results here analyze the subsequent pairwise reduction. Model formulas, symbolic derivatives, score definitions, and finite covariance identities are stated explicitly in the formalization.
+For a symmetric state model with a uniform root, the five equality categories represent the state-label orbits. For other models, reducing labeled patterns to those five categories can itself discard additional information; the results here analyze the subsequent pairwise reduction. Model formulas, actual probability and log-likelihood derivatives, full and marginal score identities, and nonnegative finite information loss are stated explicitly in the formalization.
 
 The Palomar metadata is self-assessed and records the AI-assisted provenance. No external author endorsement or human line-by-line review is claimed.

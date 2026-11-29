@@ -2,7 +2,7 @@ version: "v0.4"
 project:
   name: "Lie closure in boundary-mutation population models: a scalar-line obstruction"
   description: >-
-    For every finite allele alphabet and population size N at least 3, a real linear
+    For every finite allele alphabet and population size N at least 2, a real linear
     commutator-closed subspace of the boundary-mutation PoMo generator space with one
     common drift profile is contained in a scalar line whenever it contains a nonzero
     drift component. Endpoint drift rates must be nonzero. The full finite population
@@ -40,10 +40,11 @@ sources:
 related_formalizations: []
 status:
   scope: >-
-    Lemma 1 (two actual finite matrix-product entries), Theorem 2 (both forbidden
-    commutator entries and coefficient proportionality), Theorem 3 (scalar-line
+    Lemma 1 (actual finite matrix-product entries for both population regimes),
+    Theorem 2 (forbidden commutator entries and coefficient proportionality), Theorem 3 (scalar-line
     classification), Corollary 4 (changing mutation-to-drift ratios), and endpoint
-    positivity of Moran drift. Population size N=2 is outside the formal theorem.
+    positivity of Moran drift. The classification covers every N at least 2; the
+    weaker-support Corollary 4 concerns N at least 3.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -65,7 +66,7 @@ fidelity:
 review:
   status: self-assessed
   reviewers: ["none"]
-  notes: "Lean build, ten-declaration axiom audit, Palomar comparator, NanoDa kernel check, and 630 independent exact checks passed at commit e4f33783f5edecd95055d88dfba6f442df162852 in GitHub Actions run 46269681792, job 141367545388. The audit uses only propext, Classical.choice, and Quot.sound, with no sorryAx. The paper's numbered statements were compared with their Lean statements. Independent mathematical and novelty review still required."
+  notes: "The complete N>=2 Lean build, fifteen-declaration axiom audit, six-theorem Palomar comparator, NanoDa and Lean kernel checks, and 630 independent exact checks passed at commit c0963674b14825875352ca822648b215af6fffc4 in GitHub Actions run 46271805679, job 141374160455. The audit uses only propext, Classical.choice, and Quot.sound, with no sorryAx. The paper's numbered statements were compared with their Lean statements. Independent mathematical and novelty review still required."
 alignment:
   namespace: "PoMoLieChallenge"
   statements:
@@ -81,8 +82,16 @@ alignment:
       lean: "PoMoLieChallenge.no_lie_extension"
       module: "PoMoLie.Solution"
       status: proved
-    - source: "Theorem 3, scalar-line classification"
+    - source: "Theorem 3, scalar-line classification specialized to N>=3"
       lean: "PoMoLieChallenge.lie_model_is_scalar"
+      module: "PoMoLie.Solution"
+      status: proved
+    - source: "Theorem 2, fixed-to-fixed commutator for N=2"
+      lean: "PoMoLieChallenge.commutator_two_fixed"
+      module: "PoMoLie.Solution"
+      status: proved
+    - source: "Theorem 3, scalar-line classification for every N>=2"
+      lean: "PoMoLieChallenge.lie_model_is_scalar_all_sizes"
       module: "PoMoLie.Solution"
       status: proved
 acknowledgements: "Lean 4 and Mathlib."

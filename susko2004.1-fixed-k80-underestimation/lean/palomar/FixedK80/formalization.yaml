@@ -5,10 +5,10 @@ project:
     A partial answer to Susko, Inagaki and Roger (2004), question susko2004.1.
     For every fixed K80 transition/transversion ratio kappa >= 0, positive local
     likelihood maxima are bracketed by two logarithms of spectral pattern coordinates.
-    For every arbitrary finite mean-one nonnegative site-rate mixture, the score is
+    For every nonnegative site-rate distribution with finite mean one, the score is
     strictly negative beyond the true distance, excluding overestimating maxima.
-    Unequal-frequency HKY85, empirical amino-acid matrices and continuous rate laws
-    remain outside the scope.
+    Continuous, discrete and mixed rate laws are covered. Unequal-frequency HKY85 and
+    empirical amino-acid matrices remain outside the scope.
   authors: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
   responsible_maintainers: ["The-Anh Vu-Le"]
@@ -33,10 +33,11 @@ sources:
 related_formalizations: []
 status:
   scope: >-
-    Explicit four-state stochastic semigroup and rate-mixture kernel;
+    Explicit four-state stochastic semigroup and finite-mixture and probability-law kernels;
     equivalence of the sixteen-pair likelihood and the class-count expression;
     exact score factorization and sign; all-local-optimum spectral bracket;
-    finite-mixture Laplace bound; no-overestimation for local and global population optima.
+    finite-mixture and general probability-law Laplace bounds; no-overestimation for
+    local and global population optima under arbitrary nonnegative integrable mean-one rates.
     No existence, uniqueness, finite-sample error bound or general HKY85/PAM claim.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -55,7 +56,7 @@ automation:
   spend_usd: "not tracked"
   notes: "AI-assisted research draft; no human line-by-line review, submission or author endorsement."
 fidelity:
-  divergences: "The finite-mixture, fixed-K80 scope is identical in the manuscript and formal statements; continuous rate laws and unequal-frequency HKY85 are explicitly excluded."
+  divergences: "The arbitrary probability-law, fixed-K80 scope is identical in the manuscript and formal statements; unequal-frequency HKY85 and amino-acid models are explicitly excluded."
 review:
   status: self-assessed
   reviewers: ["none"]
@@ -64,7 +65,8 @@ review:
     production and submission axiom audits, Palomar statement comparison, NanoDa and
     Lean default kernel checks, and 108 independent exact rational cases. Only propext,
     Classical.choice and Quot.sound occur in the audited theorem dependencies.
-    A separate agent checked paper-to-statement scope; no human peer review has occurred.
+    A separate agent checked the finite paper-to-statement scope; no human peer review has occurred.
+    The general probability-law extension is undergoing the same CI verification.
 alignment:
   namespace: "FixedK80Challenge"
   statements:
@@ -82,6 +84,18 @@ alignment:
       status: proved
     - source: "Theorem 5: no overestimating global optimum"
       lean: "FixedK80Challenge.global_max_no_overestimate"
+      module: "FixedK80.Solution"
+      status: proved
+    - source: "Theorem 6: probability-law Laplace bound"
+      lean: "FixedK80Challenge.probability_laplace_lower"
+      module: "FixedK80.Solution"
+      status: proved
+    - source: "Theorem 6: probability-law no-overestimation"
+      lean: "FixedK80Challenge.probability_global_max_no_overestimate"
+      module: "FixedK80.Solution"
+      status: proved
+    - source: "Theorem 6: integrated stochastic kernel"
+      lean: "FixedK80Challenge.probability_mixture_kernel"
       module: "FixedK80.Solution"
       status: proved
 acknowledgements: "Lean 4 and Mathlib."
