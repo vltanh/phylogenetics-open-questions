@@ -1,5 +1,7 @@
 # Two endpoint tests for all single-character likelihood maximizers
 
+**Verification:** The full Lean build, six-target standard-axiom audit, sandboxed Palomar comparator (including Lean and NanoDa), exact statement/dependency comparison, specification synchronization, and all 1,138 independent exact checks passed in [CI](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46271987865/job/141374730658). Comparator judgement: `accepted`.
+
 **Question:** `tuffley1997.1` (Tuffley and Steel, 1997, Section 7, p. 606).
 
 **Result:** A complete characterization of every maximizing parameter vector for an arbitrary finite alphabet in the uniform random-cluster model, including all continua of maximizers. On trees, the published equivalence with the symmetric substitution model makes this a characterization in the original model. The new graph/model theorem is proved in Lean; the established model equivalence is cited background, with an explicit formalization boundary below.

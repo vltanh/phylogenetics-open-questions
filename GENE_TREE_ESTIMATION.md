@@ -2,9 +2,13 @@
 
 This batch develops four theoretical questions from `questions.tsv`, one directory per question. The manuscript statements are research drafts; no claim of independent human review or exhaustive novelty assessment is made.
 
-**Verification status: pending.** Independent exact checks pass, but the complete Lean builds have not yet passed. Local shared-memory pressure killed even import-only Mathlib checks, so the draft pull request includes isolated GitHub Actions jobs. Until those jobs pass and the axiom/statement audits are complete, the packages must not be called verified or submission-ready.
+**Verification status: complete.** All four Lean libraries and standalone submission packages pass the full build, standard-axiom audit, exact Challenge/Solution statement and dependency comparison, sandboxed Lean and NanoDa kernel checks, specification synchronization, and independent exact checks. Each comparator returns `accepted`. The checked proof-source commit is [`9c9bf8252d30978a4153171f11f34fdee4cbd1ce`](https://github.com/vltanh/phylogenetics-open-questions/commit/9c9bf8252d30978a4153171f11f34fdee4cbd1ce); see the [successful verification run](https://github.com/vltanh/phylogenetics-open-questions/actions/runs/46271987865). Later changes to this batch summary and catalogue do not change those proof sources.
 
-| Priority | Question | Result being checked | Scope |
+The 33 theorem targets are distributed as 6 Tuffley–Steel, 14 Neyman, 9 Huggins, and 4 Tria targets. Proof libraries and Solutions contain no `sorry`, `admit`, `native_decide`, or added axioms. Intentional proof holes occur only in the Challenge specifications. The permitted foundational axioms are `propext`, `Classical.choice`, and `Quot.sound`. All four `formalization.yaml` files validate against the official v0.4 schema.
+
+Every paper has been rendered and visually checked. Cross-agent mathematical review checked the paper–Lean correspondence and led to an explicit nonempty-observation qualification for the classical parsimony formula; the general graph theorem handles empty observations directly. This is AI-assisted research, without independent human review or an exhaustive novelty guarantee. The packages are prepared for Palomar submission.
+
+| Priority | Question | Result | Scope |
 |---|---|---|---|
 | 1 | [tuffley1997.1](tuffley1997.1-likelihood-maximizer-faces/) | Two endpoint deletion tests characterize every single-character likelihood maximizer; closed-face classification and deficit bounds | Arbitrary finite uniform random-cluster graphs; established equivalence to the classical symmetric tree model is cited background |
 | 2 | [neyman1971.1](neyman1971.1-pairwise-information/) | Exact fibres, sharp ambiguity bound, necessary and sufficient positive-family criterion, exact conditional law and divergence | All alignment lengths and all positive five-category families; labelled-pattern information outside those five classes is excluded |
@@ -20,4 +24,4 @@ The first target is prioritized for its uniform characterization and practical m
 - Fitch reconstruction monotonicity (Gascuel et al. 2010): retained as a separate analytic target, not mixed into the maximizer package.
 - Minimum taxon count for the Bayesian counterexample: numerical searches alone do not prove a lower bound, so no minimality claim is made.
 
-Each completed directory is intended to include the paper source and PDF, a pinned Lean project, an independent exact checker, a theorem-to-code map, and standalone Palomar Challenge/Solution files. Intentional `sorry` placeholders belong only to Challenge specifications.
+Each directory includes the paper source and PDF, a pinned Lean project, an independent exact checker, a theorem-to-code map, and standalone Palomar Challenge/Solution files with comparator configuration and metadata. The catalogue records the three general negative/classification answers as draft claims; Neyman remains partial because the positive five-category analysis does not address every labelled-pattern reduction or structural-zero family.
