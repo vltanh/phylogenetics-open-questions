@@ -19,6 +19,7 @@ The general sufficiency and missing-information principles are classical. The dr
 ## Files
 
 - [Manuscript source](docs/paper.tex)
+- [Rendered draft](docs/paper.pdf)
 - [Lean definitions](lean/PairwiseInformation/Defs.lean)
 - [Fibre and sufficiency proofs](lean/PairwiseInformation/Main.lean)
 - [Boundary-support extension](lean/PairwiseInformation/Boundary.lean)
@@ -38,7 +39,8 @@ lake build
 lake env lean scripts/Audit.lean
 cd ..
 python checks/verify.py
-tectonic -X compile docs/paper.tex --outdir docs
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory=docs docs/paper.tex
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory=docs docs/paper.tex
 ```
 
 The pinned toolchain is Lean 4.37.0-rc1 with the matching Mathlib release. The solution library contains no intentional proof placeholders. The separate Palomar Challenge contains intentional theorem holes; Solution supplies the same statements with proofs. `Audit.lean` checks every library declaration and rejects axioms beyond Lean's standard `propext`, `Classical.choice`, and `Quot.sound`.

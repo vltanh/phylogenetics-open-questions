@@ -1,5 +1,6 @@
 import FixedK80.Main
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.FinCases
 
 set_option autoImplicit false
@@ -49,7 +50,7 @@ theorem transition_semigroup (m s t : ℝ) :
     transition m (s+t) = transition m s * transition m t := by
   rw [transition, transition, transition, kernel_mul]
   congr 1
-  · simp [slow, Real.exp_add, neg_add]
+  · simp [slow, Real.exp_add, mul_comm]
   · simp [fast, mul_add, Real.exp_add]
 
 theorem transition_at_zero (m : ℝ) : transition m 0 = 1 := by
@@ -68,13 +69,21 @@ theorem transition_nonneg {m s : ℝ} (hm : 1/2 ≤ m) (hs : 0 ≤ s)
     split_ifs <;> norm_num
   · obtain ⟨hb,hb1,hc,hc2⟩ := coordinates hm h
     obtain ⟨h0,h1,h2,_⟩ := positive_denominators hb hb1 hc hc2
-    fin_cases i <;> fin_cases j <;> dsimp [transition, kernel] <;> positivity
+    fin_cases i <;> fin_cases j <;> dsimp [transition, kernel] <;>
+      first
+      | exact le_of_lt (div_pos h0 (by norm_num))
+      | exact le_of_lt (div_pos h1 (by norm_num))
+      | exact le_of_lt (div_pos h2 (by norm_num))
 
 theorem transition_pos {m s : ℝ} (hm : 1/2 ≤ m) (hs : 0 < s)
     (i j : Fin 4) : 0 < transition m s i j := by
   obtain ⟨hb,hb1,hc,hc2⟩ := coordinates hm hs
   obtain ⟨h0,h1,h2,_⟩ := positive_denominators hb hb1 hc hc2
-  fin_cases i <;> fin_cases j <;> dsimp [transition, kernel] <;> positivity
+  fin_cases i <;> fin_cases j <;> dsimp [transition, kernel] <;>
+    first
+    | exact div_pos h0 (by norm_num)
+    | exact div_pos h1 (by norm_num)
+    | exact div_pos h2 (by norm_num)
 
 /-- This is the actual stationary pair likelihood, summed over all sixteen state pairs. -/
 def pairLikelihood (m B C s : ℝ) : ℝ :=
@@ -94,8 +103,8 @@ theorem mixture_kernel {ι : Type*} [Fintype ι] (M : RateMixture ι) (m t : ℝ
       (∑ k, M.weight k * ((a+d*slow (t*M.rate k)+e*fast m (t*M.rate k))/4)) =
         (a+d*laplace M 1 t+e*laplace M m t)/4 := by
     calc
-      _ = (∑ k, a*M.weight k + d*(M.weight k*Real.exp (-1*t*M.rate k)) +
-          e*(M.weight k*Real.exp (-m*t*M.rate k)))/4 := by
+      _ = (∑ k, (a*M.weight k + d*(M.weight k*Real.exp (-1*t*M.rate k)) +
+          e*(M.weight k*Real.exp (-m*t*M.rate k))))/4 := by
         rw [Finset.sum_div]
         apply Finset.sum_congr rfl
         intro k _

@@ -2,6 +2,7 @@ import PairwiseInformation.Main
 import PairwiseInformation.Concrete
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Tactic.Convert
 
 /-! Exact finite-experiment information loss.  The weights can be the actual
 multinomial masses. No large-sample approximation is used. -/
@@ -24,11 +25,11 @@ theorem logLikelihood_hasDerivAt (p : ℝ → Weights) (dp : Weights) (t : ℝ)
     (he : HasDerivAt (fun u => (p u).e) dp.e t) :
     HasDerivAt (fun u => logLikelihood (p u) x) (score (p t) dp x) t := by
   rcases hp with ⟨hpa, hpb, hpc, hpd, hpe⟩
-  exact (((((ha.log hpa.ne').const_mul (x.a : ℝ)).add
+  convert (((((ha.log hpa.ne').const_mul (x.a : ℝ)).add
     ((hb.log hpb.ne').const_mul (x.b : ℝ))).add
     ((hc.log hpc.ne').const_mul (x.c : ℝ))).add
     ((hd.log hpd.ne').const_mul (x.d : ℝ))).add
-    ((he.log hpe.ne').const_mul (x.e : ℝ))
+    ((he.log hpe.ne').const_mul (x.e : ℝ)) using 1 <;> rfl
 
 theorem score_fibre (p dp : Weights) (x y : Counts) (h : summary x = summary y) :
     score p dp y - score p dp x =

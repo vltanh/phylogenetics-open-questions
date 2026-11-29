@@ -170,9 +170,9 @@ theorem tripod_first_hasDerivAt (k x y z : ℝ) :
     have hd : HasDerivAt
         (fun u => f (symmetricTripod k 0 y z) + u * f (tripodDerivativeFirst k y z))
         (f (tripodDerivativeFirst k y z)) x := by
-      simpa only [zero_add, one_mul] using
-        (hasDerivAt_const x (f (symmetricTripod k 0 y z))).add
-          ((hasDerivAt_id x).mul_const (f (tripodDerivativeFirst k y z)))
+      simpa only [id_eq, one_mul] using
+        (((hasDerivAt_id x).mul_const (f (tripodDerivativeFirst k y z))).const_add
+          (f (symmetricTripod k 0 y z)))
     exact hd.congr_of_eventuallyEq (Filter.Eventually.of_forall hf)
   refine ⟨h Weights.a ?_, h Weights.b ?_, h Weights.c ?_, h Weights.d ?_, h Weights.e ?_⟩
   all_goals
