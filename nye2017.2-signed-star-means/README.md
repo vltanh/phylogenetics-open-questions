@@ -69,3 +69,7 @@ The signed objective on a general BHV complex can change its geodesic support ac
 ## Credits
 
 The-Anh Vu-Le directed the work. OpenAI Codex wrote the mathematical development, code, checks, and manuscript. No human line-by-line review is claimed. Apache-2.0, as in the repository.
+
+## Verification evidence
+
+The complete Lean build, axiom audit, statement checks, sandboxed Comparator, NanoDa, and independent checks passed. See [VERIFICATION.md](VERIFICATION.md) for the exact commit, CI evidence, and scope.

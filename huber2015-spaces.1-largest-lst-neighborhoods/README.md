@@ -94,3 +94,7 @@ NanoDa comparison. No external submission has been made.
 The-Anh Vu-Le directed the work. OpenAI Codex developed the proof, formalization,
 manuscript and checks; a separate agent independently verified the extremal
 algebra. No human peer review is claimed. Licensed under Apache-2.0.
+
+## Verification evidence
+
+The complete Lean build, axiom audit, statement checks, sandboxed Comparator, NanoDa, and independent checks passed. See [VERIFICATION.md](VERIFICATION.md) for the exact commit, CI evidence, and scope.
