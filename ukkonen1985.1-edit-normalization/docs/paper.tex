@@ -1,0 +1,212 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,array}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{microtype}
+\hypersetup{pdftitle={When does restricted alignment compute the unrestricted edit distance?},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\DR}{D_{\mathrm{res}}}
+\newcommand{\DU}{D_{\mathrm{unres}}}
+\newcommand{\thres}{\theta}
+\title{When does restricted alignment compute\texorpdfstring{\\}{}the unrestricted edit distance?}
+\author{The-Anh Vu-Le\\\small Research draft with a Lean 4 formalization}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A prefix alignment that permits adjacent transpositions can disagree with the least cost of an unrestricted edit script. We give a sharp characterization for uniform nonnegative insertion, deletion, and substitution costs $I,D,S$, while allowing the cost $\tau(a,b)$ of a directed adjacent transposition to depend arbitrarily on its two letters. On an alphabet containing at least three letters, the two distances agree for every pair of finite strings if and only if
+\[
+  \tau(a,b)\geq\min\{2S,I+D\}\qquad(a\ne b).
+\]
+The same condition characterizes whether every unrestricted script admits a restricted representative of no larger cost. A violating pair gives a witness of lengths two and three: for any third letter $c$, the restricted cost of $ab\to bca$ is exactly $I+\min\{2S,I+D\}$, whereas an unrestricted script costs $\tau(a,b)+I$. Sufficiency is proved by explicitly composing ordinary alignments after eliminating swaps. The paper and accompanying Lean project prove these claims without bounds on string lengths or script lengths. This resolves the stated operation class, giving a partial answer to Ukkonen's question for general edit-operation sets; arbitrary block operations and letter-dependent ordinary costs remain outside the result.
+\end{abstract}
+
+\section{Question, scope, and prior work}
+
+An alignment algorithm must optimize the intended space of edit histories. In a prefix alignment, output already emitted cannot be changed later. An unrestricted history can instead edit the result of an earlier operation. Adding an adjacent-swap transition to a prefix recurrence therefore requires a justification if the intended objective is the unrestricted edit distance.
+
+Ukkonen introduced general operations replacing a substring $x$ by a substring $y$, distinguished restricted and unrestricted costs, and asked which operation sets and cost functions make them equal~\cite[Section 4, pp.~114--116]{ukkonen}. His restricted histories advance an active suffix past each operation. For the operations studied here, these are exactly the block alignments defined in Section~\ref{sec:model}. The present target is the adjacent-transposition extension with uniform ordinary costs. We do not claim a characterization for all finite substring-rewriting systems.
+
+Classical string correction with insertion, deletion, and substitution was treated by Wagner and Fischer~\cite{wagner}. Lowrance and Wagner extended the operation set to transpositions~\cite{lowrance}. The distinction between the full distance and optimal string alignment is established in subsequent literature: van der Loo gives the restricted recurrence and a three-letter failure of its triangle inequality~\cite[Section 3.1]{vanderloo}, while Zhao and Sahni explicitly give the unit-cost example $\texttt{CA}\to\texttt{ABC}$, with unrestricted cost two and restricted cost three~\cite[Background]{zhao}. The latter paper also discusses the condition $2T\geq I+D$ used in the Lowrance--Wagner algorithm. That condition concerns the full-distance algorithm; it does not imply equality with a one-pass restricted alignment.
+
+The known unit-cost example is not a new counterexample claimed here. Our formal target is the complete parameter condition, including directed pair-dependent swap costs, together with an explicit normalization theorem for arbitrary finite histories. We have not established priority for this exact formulation beyond the cited literature. In particular, this draft should not be read as claiming that the whole 1985 open question has been settled.
+
+There is also a source-audit consequence. Theorem 6 in the printed Ukkonen paper asserts equality under a cost monotonicity condition which includes unit costs. Read with that paper's active-suffix definition, the known three-letter example contradicts the assertion. The proofs below establish the necessary stronger threshold for the operation class considered here. They do not challenge the ordinary edit-distance algorithms elsewhere in that paper.
+
+\section{The model and the sharp condition}\label{sec:model}
+
+Let $\Sigma$ be an alphabet. Let $I,D,S\geq0$ be real numbers, and let
+$\tau(a,b)\geq0$ for distinct $a,b\in\Sigma$. No symmetry of $\tau$, nor equality of $I$ and $D$, is assumed. The permissible edits are single-letter insertion, deletion, substitution, and the adjacent transposition $ab\to ba$ for $a\ne b$. Their costs are respectively $I,D,S,\tau(a,b)$. All operations may occur in arbitrary left and right contexts. A script is a finite sequence of these operations and its cost is the sum of their costs.
+
+For uniform definitions, a substitution is allowed to preserve its letter while charging $S$; a free unchanged letter is always available. Such a paid identity can be omitted, so it cannot reduce an infimum when costs are nonnegative.
+
+A \emph{restricted alignment} partitions both strings into successive blocks and pairs them using the following columns:
+\[
+\begin{gathered}
+ (a,a)\text{ at cost }0,\quad
+ (a,b)\text{ at cost }S,\quad
+ (a,\eps)\text{ at cost }D,\\
+ (\eps,b)\text{ at cost }I,\quad
+ (ab,ba)\text{ at cost }\tau(a,b)\;(a\ne b).
+\end{gathered}
+\]
+Each source and target position is consumed once. An \emph{ordinary alignment} uses only the first four column types. All these notions are inductive relations on actual lists of letters in the formalization, with the total cost as an index.
+
+Write $\DR(x,y)$ for the infimum of restricted costs and $\DU(x,y)$ for the infimum of unrestricted script costs. Both cost sets are nonempty because deleting the source and inserting the target always succeeds, and both are bounded below by zero. Using infima allows zero costs and arbitrary alphabets without an unnecessary assumption that an unrestricted optimum is attained.
+
+Define
+\[
+ \thres=\min\{2S,I+D\}.
+\]
+The alphabet assumption used below is that every distinct pair has a third letter. Every alphabet of cardinality at least three has this property.
+
+\begin{theorem}[Sharp characterization]\label{thm:main}
+Assume every distinct pair of letters has a third letter. The following statements are equivalent:
+\begin{enumerate}
+\item $\DR(x,y)=\DU(x,y)$ for all finite strings $x,y$;
+\item every finite unrestricted script has a restricted alignment of no greater cost;
+\item $\tau(a,b)\geq\thres$ for every distinct pair $a,b$.
+\end{enumerate}
+In fact, under condition 3 the representative in condition 2 can be chosen to be an ordinary alignment, with no transpositions.
+\end{theorem}
+
+The statement covers strings and histories of every finite length. It does not fix a maximum number of taxa, characters, or edit steps.
+
+\begin{corollary}[Uniform transposition cost]\label{cor:uniform}
+On an alphabet containing at least three letters, a constant nonnegative transposition cost $T$ gives equality of the two distances on all strings if and only if
+\[
+ T\geq \min\{2S,I+D\}.
+\]
+\end{corollary}
+
+Thus the restricted recurrence is universally valid for the unrestricted objective precisely when every allowed swap is already dominated by ordinary edits. For a finite alphabet, checking the characterization requires inspecting each directed distinct pair once. Rational input costs allow exact comparison, without floating-point tolerances. This is a parameter validation rule, not a claim of a faster algorithm for the general unrestricted problem.
+
+\section{Constructive normalization}
+
+\begin{lemma}[Composition of ordinary alignments]\label{lem:compose}
+If an ordinary alignment from $x$ to $y$ has cost $p$ and one from $y$ to $z$ has cost $q$, then an ordinary alignment from $x$ to $z$ has cost at most $p+q$.
+\end{lemma}
+\begin{proof}
+Compose the two alignments by induction on $|x|+|y|+|z|$, examining their first columns. If the first alignment deletes a source letter, preserve that deletion and apply induction. If the second inserts a target letter, preserve that insertion and apply induction. Both steps reduce the induction measure.
+
+In the remaining cases both first columns consume the same first letter of $y$. An unchanged letter passes through. Two substitutions can be replaced by one substitution, with cost $S\leq2S$. An insertion followed by a substitution becomes one insertion, with cost $I\leq I+S$. A substitution followed by a deletion becomes one deletion, with cost $D\leq S+D$. An insertion followed by a deletion is discarded, with cost $0\leq I+D$. Combining each choice with the induction hypothesis proves the cost bound. The empty-middle case consists only of source deletions and target insertions and is included in the first two reductions.
+\end{proof}
+
+\begin{lemma}[Eliminating a dominated swap]\label{lem:swap}
+If $\tau(a,b)\geq\thres$, then the edit $ab\to ba$, in any context, has an ordinary alignment of cost at most $\tau(a,b)$.
+\end{lemma}
+\begin{proof}
+Two substitutions cost $2S$. Alternatively, delete the first letter $a$, retain $b$, and insert $a$ afterward, at cost $D+I$. The smaller of these costs is $\thres$. Identical letters in the left and right contexts are retained for free.
+\end{proof}
+
+\begin{theorem}[Script normalization]\label{thm:normalization}
+If $\tau(a,b)\geq\thres$ for every distinct pair, then every finite unrestricted script from $x$ to $y$ of cost $c$ admits an ordinary alignment from $x$ to $y$ of cost at most $c$.
+\end{theorem}
+\begin{proof}
+Induct on the number of script steps. The empty script gives the identity alignment. An ordinary first edit has its evident ordinary alignment, and a swap has one by Lemma~\ref{lem:swap}. Normalize the remaining script by induction and compose the resulting two ordinary alignments using Lemma~\ref{lem:compose}.
+\end{proof}
+
+\section{A bounded witness proves necessity}
+
+\begin{lemma}[The separating strings]\label{lem:witness}
+Let $a,b,c$ be pairwise distinct. Every restricted alignment from $ab$ to $bca$ has a cost in
+\[
+ \{I+2S,\;2I+D,\;2I+D+S,\;3I+2D\}.
+\]
+Consequently,
+\[
+ \DR(ab,bca)=I+\thres.
+\]
+There is an unrestricted script from $ab$ to $bca$ of cost $\tau(a,b)+I$.
+\end{lemma}
+\begin{proof}
+No swap column is possible: the reversal $ba$ of the source does not occur as an adjacent block of the target $bca$. Classify the ordinary columns by their number of source deletions. The complete table is
+\[
+\begin{array}{ccl}
+\toprule
+\text{Deletions} & \text{Other columns} & \text{Cost}\\
+\midrule
+0 & \text{two substitutions, one insertion} & I+2S\\
+1 & \text{one unchanged letter, two insertions} & 2I+D\\
+1 & \text{one substitution, two insertions} & 2I+D+S\\
+2 & \text{three insertions} & 3I+2D\\
+\bottomrule
+\end{array}
+\]
+For zero deletions, matching $a$ would leave no target position for the later source $b$, and matching $b$ would leave no target position for the earlier source $a$. Hence both source letters must be substituted. With one deletion there is one remaining source letter, and with two deletions there is none. The Lean proof obtains exactly this table by exhaustive elimination of the alignment constructors for these two fixed endpoint strings; the letters and real costs remain arbitrary.
+
+Nonnegativity makes every table entry at least $I+\min(2S,I+D)$. The first two entries are attainable: substitute $a\to b$ and $b\to c$, then insert $a$; or delete $a$, keep $b$, and insert $c,a$. This gives the exact restricted infimum. Finally,
+\[
+  ab\xrightarrow{\tau(a,b)}ba\xrightarrow{I}bca
+\]
+is an unrestricted script.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:uniform}]
+Condition 3 implies condition 2 by Theorem~\ref{thm:normalization}. Every restricted alignment is an unrestricted script. Conversely, under condition 2 each unrestricted cost is bounded below by some restricted cost. Taking infima in these two comparisons proves condition 1.
+
+If a distinct pair violates condition 3, choose a third letter $c$. Lemma~\ref{lem:witness} gives
+\[
+ \DU(ab,bca)\leq\tau(a,b)+I<I+\thres=\DR(ab,bca),
+\]
+contradicting condition 1. It also directly contradicts condition 2 for the displayed two-step script. This proves all equivalences. Specializing every $\tau(a,b)$ to $T$ gives the corollary.
+\end{proof}
+
+At unit costs, the proof gives restricted cost three and an unrestricted script of cost two. This is the familiar obstruction, now contained in a parameterized proof. The result explains why simply lowering or raising a swap penalty cannot provide a universally correct unrestricted objective unless the threshold is reached.
+
+\section{Formalization and reproducibility}
+
+The Lean files use Lean and Mathlib version \texttt{v4.37.0-rc1}. Definitions of strings, operations, alignments, and scripts are explicit; no normalization assumption or claimed distance formula is taken as an axiom. The manuscript results correspond to the following declarations in namespace \texttt{EditNormalization}.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Paper result & Lean declaration(s)\\
+\midrule
+Theorem~\ref{thm:main} & \texttt{distances\_eq\_iff}, \texttt{normalizes\_iff}, \texttt{script\_normalizes}\\
+Corollary~\ref{cor:uniform} & \texttt{uniform\_distances\_eq\_iff}\\
+Lemma~\ref{lem:compose} & \texttt{Basic.compose}\\
+Lemma~\ref{lem:swap} & \texttt{Basic.remove\_swap}, \texttt{step\_normalizes}\\
+Theorem~\ref{thm:normalization} & \texttt{script\_normalizes}\\
+Lemma~\ref{lem:witness} & \texttt{witness\_costs}, \texttt{witness\_lower}, \texttt{witness\_attains}, \texttt{witness\_restrictedDistance}, \texttt{separating\_script}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The accompanying Palomar Challenge duplicates the definitions and states the submission targets; the Solution proves the same statements from the proof library. The project also provides an axiom audit and a definitions-synchronization check. Challenge placeholders are isolated from the proof library. The computational check is a small independent rational-arithmetic validation of the witness formula; it is not used to prove any theorem.
+
+The original catalogue question \texttt{ukkonen1985.1} remains \emph{partial}: arbitrary substring-operation sets, letter-dependent insertion/deletion/substitution costs, and binary-alphabet necessity are not classified here. No performance or biological-accuracy claim is inferred from the normalization theorem.
+
+\paragraph{Research provenance.}
+The-Anh Vu-Le directed this task. OpenAI Codex generated the argument, Lean formalization, and this draft. No human line-by-line review or author endorsement is asserted. The classical example and algorithmic context are attributed above; novelty of the exact classification remains subject to further literature review.
+
+\begin{thebibliography}{9}
+\bibitem{wagner} R.~A. Wagner and M.~J. Fischer.
+The string-to-string correction problem.
+\emph{Journal of the ACM} 21(1) (1974), 168--173.
+\href{https://doi.org/10.1145/321796.321811}{doi:10.1145/321796.321811}.
+\bibitem{lowrance} R. Lowrance and R.~A. Wagner.
+An extension of the string-to-string correction problem.
+\emph{Journal of the ACM} 22(2) (1975), 177--183.
+\href{https://doi.org/10.1145/321879.321880}{doi:10.1145/321879.321880}.
+\bibitem{ukkonen} E. Ukkonen.
+Algorithms for approximate string matching.
+\emph{Information and Control} 64 (1985), 100--118.
+\href{https://doi.org/10.1016/S0019-9958(85)80046-2}{doi:10.1016/S0019-9958(85)80046-2}.
+Author's scan: \url{https://www.cs.helsinki.fi/u/ukkonen/InfCont85.PDF}.
+\bibitem{vanderloo} M.~P.~J. van der Loo.
+The \texttt{stringdist} package for approximate string matching.
+\emph{The R Journal} 6(1) (2014), 111--122.
+\href{https://doi.org/10.32614/RJ-2014-011}{doi:10.32614/RJ-2014-011}.
+\bibitem{zhao} C. Zhao and S. Sahni.
+String correction using the Damerau--Levenshtein distance.
+\emph{BMC Bioinformatics} 20(Suppl.~11) (2019), 277.
+\href{https://doi.org/10.1186/s12859-019-2819-0}{doi:10.1186/s12859-019-2819-0}.
+\end{thebibliography}
+\end{document}

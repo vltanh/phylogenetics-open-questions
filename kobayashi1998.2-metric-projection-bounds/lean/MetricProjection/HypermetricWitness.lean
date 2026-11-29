@@ -1,0 +1,193 @@
+module
+
+public import MetricProjection.Hypermetric
+public import MetricProjection.HypermetricData
+
+@[expose] public section
+
+namespace MetricProjection.HyperWitness
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 20000000
+
+theorem pair_tables_valid : ∀ p : Fin 10,
+    ValidPotential unitScore (witnessSequences ∘ pairPatterns p) (pairPotential p) := by
+  decide
+
+theorem triple_tables_valid : ∀ p : Fin 10,
+    ValidPotential unitScore (witnessSequences ∘ triplePatterns p) (triplePotential p) := by
+  decide
+
+theorem pair_initial : ∀ p : Fin 10,
+    pairPotential p (zeroState 2 2) = pairValues p := by decide
+
+theorem triple_initial : ∀ p : Fin 10,
+    triplePotential p (zeroState 3 2) = tripleValues p := by decide
+
+theorem pair_attaining : ∀ p : Fin 10,
+    follows (witnessSequences ∘ pairPatterns p) (zeroState 2 2) (pairPaths p) = true ∧
+    pathCost unitScore (witnessSequences ∘ pairPatterns p) (zeroState 2 2)
+      (pairPaths p) = pairValues p := by decide
+
+theorem triple_attaining : ∀ p : Fin 10,
+    follows (witnessSequences ∘ triplePatterns p) (zeroState 3 2) (triplePaths p) = true ∧
+    pathCost unitScore (witnessSequences ∘ triplePatterns p) (zeroState 3 2)
+      (triplePaths p) = tripleValues p := by decide
+
+theorem pair_projection_lower (p : Fin 10) {ms : List (Move 5)}
+    (h : GridAlignment witnessSequences (zeroState 5 2) ms) :
+    pairValues p ≤ spCost unitScore
+      (project (pairPatterns p) (columns witnessSequences (zeroState 5 2) ms)) := by
+  have hb := potential_bound (pair_tables_valid p) (project_grid (pairPatterns p) h)
+  rw [pair_initial] at hb
+  rw [pathCost_eq_spCost, project_columns] at hb
+  exact hb
+
+theorem triple_projection_lower (p : Fin 10) {ms : List (Move 5)}
+    (h : GridAlignment witnessSequences (zeroState 5 2) ms) :
+    tripleValues p ≤ spCost unitScore
+      (project (triplePatterns p) (columns witnessSequences (zeroState 5 2) ms)) := by
+  have hb := potential_bound (triple_tables_valid p) (project_grid (triplePatterns p) h)
+  rw [triple_initial] at hb
+  rw [pathCost_eq_spCost, project_columns] at hb
+  exact hb
+
+def hyperWeights : Fin 5 → ℤ := ![-1, 1, -1, 1, 1]
+
+theorem hyperWeights_sum : ∑ i, hyperWeights i = 1 := by decide
+
+/-- The five-point hypermetric inequality actually used by the certificate. -/
+theorem pentagon (A : Alignment (Fin 5) Bool) :
+    pairCost unitScore A 0 2 + pairCost unitScore A 1 3 +
+      pairCost unitScore A 1 4 + pairCost unitScore A 3 4 ≤
+    pairCost unitScore A 0 1 + pairCost unitScore A 0 3 +
+      pairCost unitScore A 0 4 + pairCost unitScore A 1 2 +
+      pairCost unitScore A 2 3 + pairCost unitScore A 2 4 := by
+  have hh := unit_pairCost_hypermetric hyperWeights hyperWeights_sum A
+  have hm := pairCost_metric unitScore_metric A
+  simp only [Fin.sum_univ_succ] at hh
+  norm_num [hyperWeights] at hh
+  simp only [hm.self 0, hm.self 1, hm.self 2, hm.self 3, hm.self 4,
+    hm.symm 1 0, hm.symm 2 0, hm.symm 3 0, hm.symm 4 0,
+    hm.symm 2 1, hm.symm 3 1, hm.symm 4 1,
+    hm.symm 3 2, hm.symm 4 2, hm.symm 4 3] at hh
+  linarith
+
+theorem five_hypermetric_certificate (x : Fin 5 → Fin 5 → ℚ)
+    (h01 : 1 ≤ x 0 1) (h02 : 2 ≤ x 0 2) (h12 : 1 ≤ x 1 2)
+    (h13 : 1 ≤ x 1 3) (h14 : 2 ≤ x 1 4)
+    (h034 : 4 ≤ x 0 3 + x 0 4 + x 3 4)
+    (h234 : 4 ≤ x 2 3 + x 2 4 + x 3 4)
+    (hp : x 0 2 + x 1 3 + x 1 4 + x 3 4 ≤
+      x 0 1 + x 0 3 + x 0 4 + x 1 2 + x 2 3 + x 2 4) :
+    40 ≤ 3 * (x 0 1 + x 0 2 + x 0 3 + x 0 4 + x 1 2 +
+      x 1 3 + x 1 4 + x 2 3 + x 2 4 + x 3 4) := by
+  linarith
+
+theorem witness_lower_scaled {ms : List (Move 5)}
+    (h : GridAlignment witnessSequences (zeroState 5 2) ms) :
+    40 ≤ 3 * pathCost unitScore witnessSequences (zeroState 5 2) ms := by
+  let A := columns witnessSequences (zeroState 5 2) ms
+  have h01 := pair_projection_lower 0 h
+  have h02 := pair_projection_lower 1 h
+  have h12 := pair_projection_lower 4 h
+  have h13 := pair_projection_lower 5 h
+  have h14 := pair_projection_lower 6 h
+  have h034 := triple_projection_lower 5 h
+  have h234 := triple_projection_lower 9 h
+  simp [spCost, Fin.sum_univ_succ, pairCost_project, pairValues, pairPatterns]
+    at h01 h02 h12 h13 h14
+  simp [spCost, Fin.sum_univ_succ, pairCost_project, tripleValues, triplePatterns]
+    at h034 h234
+  have H := five_hypermetric_certificate (pairCost unitScore A)
+    h01 h02 h12 h13 h14 h034 h234 (pentagon A)
+  rw [pathCost_eq_spCost]
+  simpa [spCost, Fin.sum_univ_succ, A, add_assoc] using H
+
+/-- Unit mismatch/gap scores are integral, so rational lower bounds may be rounded up. -/
+theorem unit_pathCost_integral {n L : ℕ} {α : Type} [DecidableEq α]
+    (S : Fin n → List α) (s : GridState n L) (ms : List (Move n)) :
+    ∃ N : ℕ, pathCost unitScore S s ms = (N : ℚ) := by
+  induction ms generalizing s with
+  | nil => exact ⟨0, rfl⟩
+  | cons m ms ih =>
+    obtain ⟨N, hN⟩ := ih (advance s m)
+    let M : ℕ := ∑ i, ∑ j, if i < j then
+      (if emitted S s m i = emitted S s m j then 0 else 1) else 0
+    have hM : (M : ℚ) = columnCost unitScore S s m := by
+      simp [M, columnCost, unitScore]
+    refine ⟨M + N, ?_⟩
+    rw [pathCost, hN, ← hM]
+    simp
+
+theorem witness_lower {ms : List (Move 5)}
+    (h : GridAlignment witnessSequences (zeroState 5 2) ms) :
+    14 ≤ pathCost unitScore witnessSequences (zeroState 5 2) ms := by
+  obtain ⟨N, hN⟩ := unit_pathCost_integral witnessSequences (zeroState 5 2) ms
+  have hs := witness_lower_scaled h
+  rw [hN] at hs ⊢
+  have hq : (13 : ℚ) < (N : ℚ) := by linarith
+  have hn : 13 < N := by exact_mod_cast hq
+  exact_mod_cast (show 14 ≤ N by omega)
+
+def witnessPath : List (Move 5) :=
+  [![true, true, true, true, true], ![true, true, true, false, false]]
+
+theorem witness_attaining :
+    GridAlignment witnessSequences (zeroState 5 2) witnessPath ∧
+    pathCost unitScore witnessSequences (zeroState 5 2) witnessPath = 14 := by
+  constructor
+  · apply (follows_iff _ _ _).mp
+    decide
+  · decide
+
+def pairVector (v : Fin 10 → ℚ) (i j : Fin 5) : ℚ :=
+  ∑ p : Fin 10, if (pairPatterns p 0 = i ∧ pairPatterns p 1 = j) ∨
+      (pairPatterns p 0 = j ∧ pairPatterns p 1 = i) then v p else 0
+
+def ProjectionFeasible (v : Fin 10 → ℚ) : Prop :=
+  (∀ p, pairValues p ≤ v p) ∧
+  (∀ p, tripleValues p ≤
+    pairVector v (triplePatterns p 0) (triplePatterns p 1) +
+    pairVector v (triplePatterns p 0) (triplePatterns p 2) +
+    pairVector v (triplePatterns p 1) (triplePatterns p 2))
+
+def metricVector : Fin 10 → ℚ := ![1, 2, 1, 1, 1, 1, 2, 1, 1, 2]
+
+theorem metric_feasible : ProjectionFeasible metricVector := by
+  unfold ProjectionFeasible
+  decide
+
+theorem metric_vector_metric : PairMetric (pairVector metricVector) := by
+  constructor <;> decide
+
+theorem metric_total : ∑ p, metricVector p = 13 := by decide
+
+theorem plain_lower {v : Fin 10 → ℚ} (h : ProjectionFeasible v) :
+    13 ≤ ∑ p, v p := by
+  have ht := h.2 5
+  have h0 := h.1 0
+  have h1 := h.1 1
+  have h4 := h.1 4
+  have h5 := h.1 5
+  have h6 := h.1 6
+  have h7 := h.1 7
+  have h8 := h.1 8
+  simp [pairVector, pairPatterns, triplePatterns, pairValues, tripleValues,
+    Fin.sum_univ_succ] at ht h0 h1 h4 h5 h6 h7 h8 ⊢
+  linarith
+
+/-- All pair and triple optima together with every triangle inequality have
+relaxation value 13, while a hypermetric certificate forces the true optimum 14. -/
+theorem strict_hypermetric_witness :
+    (ProjectionFeasible metricVector ∧ PairMetric (pairVector metricVector) ∧
+      (∑ p, metricVector p) = 13) ∧
+    (∀ v, ProjectionFeasible v → 13 ≤ ∑ p, v p) ∧
+    (∀ ms, GridAlignment witnessSequences (zeroState 5 2) ms →
+      14 ≤ pathCost unitScore witnessSequences (zeroState 5 2) ms) ∧
+    (GridAlignment witnessSequences (zeroState 5 2) witnessPath ∧
+      pathCost unitScore witnessSequences (zeroState 5 2) witnessPath = 14) := by
+  exact ⟨⟨metric_feasible, metric_vector_metric, metric_total⟩,
+    fun _ h => plain_lower h, fun _ h => witness_lower h, witness_attaining⟩
+
+end MetricProjection.HyperWitness

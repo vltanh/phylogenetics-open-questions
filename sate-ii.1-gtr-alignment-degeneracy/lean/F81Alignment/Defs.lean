@@ -1,0 +1,77 @@
+module
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Data.Finset.Dedup
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Algebra.BigOperators.Group.List.Defs
+
+@[expose] public section
+noncomputable section
+namespace F81Alignment
+inductive Tree (τ : Type) where
+  | leaf : τ → Tree τ
+  | fork : Tree τ → Tree τ → Tree τ
+  | edge : ℝ → Tree τ → Tree τ
+namespace Tree
+variable {τ : Type}
+def Valid : Tree τ → Prop
+  | .leaf _ => True
+  | .fork l r => l.Valid ∧ r.Valid
+  | .edge p t => 0 ≤ p ∧ p ≤ 1 ∧ t.Valid
+
+def leaves : Tree τ → List τ
+  | .leaf i => [i]
+  | .fork l r => l.leaves ++ r.leaves
+  | .edge _ t => t.leaves
+
+def zero : Tree τ → Tree τ
+  | .leaf i => .leaf i
+  | .fork l r => .fork l.zero r.zero
+  | .edge _ t => .edge 1 t.zero
+end Tree
+
+structure Stationary (σ : Type) [Fintype σ] where
+  prob : σ → ℝ
+  nonneg : ∀ a, 0 ≤ prob a
+  total : ∑ a, prob a = 1
+
+variable {τ σ : Type} [Fintype σ] [DecidableEq σ]
+
+/-- Equal-input transition: copy the parent or independently draw from π. -/
+def transition (π : Stationary σ) (p : ℝ) (a b : σ) : ℝ :=
+  p * (if a = b then 1 else 0) + (1 - p) * π.prob b
+
+/-- Standard pruning likelihood. A gap is missing data. -/
+def conditional (π : Stationary σ) (c : τ → Option σ) : Tree τ → σ → ℝ
+  | .leaf i, a => if c i = none ∨ c i = some a then 1 else 0
+  | .fork l r, a => conditional π c l a * conditional π c r a
+  | .edge p t, a => p * conditional π c t a +
+      (1 - p) * ∑ b, π.prob b * conditional π c t b
+
+def siteLikelihood (π : Stationary σ) (c : τ → Option σ) (t : Tree τ) : ℝ :=
+  ∑ a, π.prob a * conditional π c t a
+
+def seen (c : τ → Option σ) (t : Tree τ) : Finset σ :=
+  (t.leaves.filterMap c).toFinset
+
+def splitBound (π : Stationary σ) (c : τ → Option σ) (t : Tree τ) : ℝ :=
+  ∏ a ∈ seen c t, π.prob a
+
+abbrev Alignment (τ σ : Type) := List (τ → Option σ)
+def row (A : Alignment τ σ) (i : τ) : List σ := A.filterMap (fun c => c i)
+def likelihood (π : Stationary σ) (A : Alignment τ σ) (t : Tree τ) : ℝ :=
+  (A.map (fun c => siteLikelihood π c t)).prod
+
+def splitColumn (alphabet : List σ) (c : τ → Option σ) : Alignment τ σ :=
+  alphabet.map (fun a i => if c i = some a then some a else none)
+def split (alphabet : List σ) (A : Alignment τ σ) : Alignment τ σ :=
+  A.flatMap (splitColumn alphabet)
+def Covers (t : Tree τ) : Prop := ∀ i, i ∈ t.leaves
+def Fits (A : Alignment τ σ) (data : τ → List σ) : Prop := ∀ i, row A i = data i
+
+def IsLikelihoodBound (π : Stationary σ) (data : τ → List σ)
+    (topology : Tree τ) (M : ℝ) : Prop :=
+  ∀ (A : Alignment τ σ) (t : Tree τ), Fits A data → t.Valid →
+    t.zero = topology.zero → likelihood π A t ≤ M
+
+end F81Alignment

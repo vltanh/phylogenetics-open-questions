@@ -1,0 +1,52 @@
+name: Alignment formal proofs
+
+on:
+  push:
+    branches: [research/alignment-theory-20261129]
+    paths:
+      - 'ukkonen1985.1-edit-normalization/**'
+      - 'sate-ii.1-gtr-alignment-degeneracy/**'
+      - 'kobayashi1998.2-metric-projection-bounds/**'
+      - '.github/workflows/alignment-lean.yml'
+  pull_request:
+    paths:
+      - 'ukkonen1985.1-edit-normalization/**'
+      - 'sate-ii.1-gtr-alignment-degeneracy/**'
+      - 'kobayashi1998.2-metric-projection-bounds/**'
+      - '.github/workflows/alignment-lean.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alignment-proofs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - ukkonen1985.1-edit-normalization
+          - sate-ii.1-gtr-alignment-degeneracy
+          - kobayashi1998.2-metric-projection-bounds
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          lake-package-directory: ${{ matrix.package }}/lean
+          auto-config: false
+          build: true
+          test: false
+          lint: false
+          use-mathlib-cache: true
+      - name: Audit proof axioms
+        working-directory: ${{ matrix.package }}/lean
+        run: lake env lean scripts/Audit.lean
