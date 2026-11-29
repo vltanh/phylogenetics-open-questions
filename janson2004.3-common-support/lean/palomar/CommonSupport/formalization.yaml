@@ -1,0 +1,118 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A finite obstruction criterion for common boundary supports in tree broadcasting"
+  description: >-
+    A finite necessary and sufficient zero-pattern criterion for the question in
+    Janson and Mossel (2004), Remark 2.10: whether the root-conditioned boundary
+    laws have equal supports at some height. Pointed exclusion positions form a
+    descending sequence, stationary within the cardinality of its initial family
+    and hence within q times 2^q rounds. A persistent local blocking family is
+    equivalent to failure at all heights. The finite product-of-sums probability
+    formula is connected to the support recursion by a proved positivity theorem.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["math.PR", "cs.DM", "q-bio.PE"]
+  msc2020: ["60J80", "68Q45", "92D15"]
+
+sources:
+  - title: "A finite obstruction criterion for common boundary supports in tree broadcasting"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/janson2004.3-common-support"
+    relationship: other
+    note: "The accompanying docs/paper.tex and docs/paper.pdf; all numbered mathematical results have Lean counterparts."
+  - title: "Robust reconstruction on trees is determined by the second eigenvalue"
+    authors: ["Svante Janson", "Elchanan Mossel"]
+    id: "doi:10.1214/009117904000000153"
+    type: article
+    location: "Annals of Probability 32(3B) (2004), 2630-2649"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Remark 2.10 asks for the support characterization. The present proof does not formalize the original paper's analytic reconstruction threshold."
+  - title: "Tree Automata Techniques and Applications"
+    authors: ["Hubert Comon", "Max Dauchet", "Rémi Gilleron", "Florent Jacquemard", "Denis Lugiez", "Sophie Tison", "Marc Tommasi"]
+    type: book
+    location: "Online monograph, 2001 edition, Chapter 1"
+    relationship: background
+    note: "Classical finite-state tree-automata and subset-construction machinery; not claimed as a new contribution."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Every numbered mathematical result of the manuscript: positivity of the
+    actual finite boundary probability formula, exact exclusion recursion,
+    monotone stabilization and the q times 2^q upper bound, equivalence to
+    eventual common support, finite blocking-family characterization, the
+    one-step criterion, and monotonicity under replication of branches.
+    The original analytic erasure-robustness result is background only. The
+    independent Python implementation is tested against the recursion, not
+    extracted from Lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6.2"]
+      framework: "OpenAI Codex"
+      tool_setup: "Parallel catalogue research; one agent derived the exclusion criterion and wrote the proof, executable checks, manuscript and package; the coordinating agent reviews and integrates the result."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: "Choose long-standing theoretical questions, prove useful results, supply verified Lean matching a draft paper, and prepare a Palomar package."
+  spend_usd: "not tracked"
+  notes: "AI-generated research draft. No external submission or author endorsement has been requested."
+
+fidelity:
+  divergences: "The proof uses nonnegative weights without normalization, a strengthening that includes all stochastic matrices. The paper states this same convention."
+
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "Kernel verification and automated checks do not replace human review of source interpretation or novelty."
+
+alignment:
+  namespace: "CommonSupportChallenge"
+  statements:
+    - source: "Lemma 1: probability support"
+      lean: "CommonSupportChallenge.support_bridge"
+      module: "CommonSupport.Solution"
+      status: proved
+    - source: "Theorem 2: exact exclusion recursion"
+      lean: "CommonSupportChallenge.exact_recursion"
+      module: "CommonSupport.Solution"
+      status: proved
+    - source: "Theorem 3: stationarity"
+      lean: "CommonSupportChallenge.stationarity"
+      module: "CommonSupport.Solution"
+      status: proved
+    - source: "Theorem 3: finite height bound"
+      lean: "CommonSupportChallenge.height_bound"
+      module: "CommonSupport.Solution"
+      status: proved
+    - source: "Theorem 3: criterion for the actual boundary laws"
+      lean: "CommonSupportChallenge.finite_channel_criterion"
+      module: "CommonSupport.Solution"
+      status: proved
+    - source: "Theorem 4: finite obstruction"
+      lean: "CommonSupportChallenge.matrix_obstruction"
+      module: "CommonSupport.Solution"
+      status: proved
+    - source: "Corollary 5: the one-step criterion"
+      lean: "CommonSupportChallenge.one_step"
+      module: "CommonSupport.Solution"
+      status: proved
+    - source: "Corollary 5: branch replication"
+      lean: "CommonSupportChallenge.branch_replication"
+      module: "CommonSupport.Solution"
+      status: proved
+
+acknowledgements: "Lean 4, Mathlib, and the cited original authors."
