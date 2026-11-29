@@ -1,0 +1,84 @@
+# The complete spectra of two tree balance indices
+
+This directory answers **fischer2023-balance.11**: why Rogers' `J` index and the symmetry-nodes index have the same number of distinct values in computations through 20 leaves. The result holds for every finite rooted full binary tree size, and determines the complete spectra.
+
+Let `w(n)` count the ones in the binary expansion of `n`. For `n ≥ 2`, both spectra are
+
+\[
+\{k\in\mathbb N : w(n)\le k+1,\quad k+2\le n,\quad k=1\Longrightarrow w(n)\ne1\}.
+\]
+
+Equivalently, every value from `w(n) − 1` through `n − 2` occurs, with value `1` omitted when `n` is a power of two. At one leaf, both indices are zero. **Every permitted value has a simultaneous witness:** a single tree on which both indices equal that value. Consequently, every integer-valued tree statistic lying pointwise between these two indices has the same complete spectrum.
+
+[Paper](docs/paper.pdf) · [LaTeX source](docs/paper.tex) · [Main Lean theorems](lean/IndexSpectra/Main.lean) · [Independent checker and witness constructor](checks/verify.py)
+
+## What is new relative to the source
+
+Rogers introduced `J` in [1996](https://doi.org/10.1093/sysbio/45.1.99). [Kersting and Fischer (2021)](https://doi.org/10.1016/j.mbs.2021.108690) established the common extremal values and extremal trees of the two indices. The [2023 survey](https://doi.org/10.1007/978-3-031-39800-1), §26.3.3 p. 359, asks about the observed agreement in their numbers of distinct values.
+
+The contribution here is the complete spectrum, its only missing internal value, and simultaneous constructive attainment at every leaf count. The question is from 2023; it is not presented as a decades-old conjecture. The indices can still differ on an individual tree, and their distributions are not identified by this result.
+
+## Proof
+
+Both indices lie between `w(n) − 1` and `n − 2`. Either index can equal one only when `w(n) = 2`. To realize every remaining value, the proof uses two operations:
+
+- Replace each leaf by a cherry: the leaf count doubles and both indices stay unchanged.
+- Attach a new leaf above a tree of at least two leaves: the leaf count and both indices increase by one.
+
+A single exceptional odd-size step joins a zero-index tree of `m` leaves to its leaf extension of `m + 1` leaves. A strong induction proves simultaneous attainment for every admissible pair `(n,k)`.
+
+The formal objects are actual inductive binary trees. `ShapeEq` is rooted isomorphism allowing daughter swaps at every vertex; the symmetry index does not confuse unordered shape equality with equality of plane representatives. No unproved bridge, finite-size assumption, or optimization oracle occurs.
+
+## Paper and Lean correspondence
+
+| Result | Main declarations |
+|---|---|
+| Binary-weight identities and inequalities | `weight_even`, `weight_odd`, `weight_add_le`, `weight_lt`, `weight_two_powers` |
+| Bounds and zero-index structure | `weight_rogers`, `rogers_le_symmetry`, `symmetry_upper`, `zero_power`, `zeros_same_shape`, `zero_symmetry` |
+| Exact exclusion at value one | `one_weight_two`, `one_symmetry_weight_two` |
+| Tree operations | `shape_inflate`, `rogers_inflate`, `symmetry_inflate`, `realizes_double`, `realizes_extend`, `realizes_join` |
+| Simultaneous attainment | `admissible_realized` |
+| Complete spectra | `rogers_spectrum`, `symmetry_spectrum` |
+| All intermediate integer-valued tree statistics | `intermediate_spectrum` |
+| Original distinct-values question | `spectra_equal`, `spectrum_card_equal` |
+
+All declarations are in namespace `IndexSpectra`.
+
+## Reproduction
+
+Lean and Mathlib are pinned at `v4.37.0-rc1`.
+
+```sh
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/Audit.lean
+python3 scripts/sync_challenge_defs.py --check
+lake env lake comparator --config=palomar/IndexSpectra/comparator.json
+cd ..
+python3 checks/verify.py
+cd docs
+pdflatex -halt-on-error paper.tex
+pdflatex -halt-on-error paper.tex
+```
+
+The checker enumerates all 19,767 unordered rooted binary shapes through 16 leaves, checks all 7,802 simultaneous witnesses for admissible pairs through 128 leaves, and checks additional dyadic-boundary witnesses through 1,025 leaves. These are independent checks, not assumptions of the arbitrary-size Lean proof.
+
+The witness constructor rejects infeasible values:
+
+```python
+from checks.verify import witness, statistics
+
+assert statistics(witness(257, 2))[:3] == (257, 2, 2)
+# witness(256, 1) raises ValueError
+```
+
+## Palomar
+
+The project path is `fischer2023-balance.11-index-spectra/lean`. The submission files are in [`lean/palomar/IndexSpectra`](lean/palomar/IndexSpectra): `Challenge.lean`, `Solution.lean`, `comparator.json`, and `formalization.yaml`.
+
+The Challenge copies the semantic definitions independently; the synchronization script verifies exact agreement with the library. Its six theorem placeholders are intentional. The library and Solution have no placeholders. The package is prepared for submission; no claim is made that it has been accepted or published by Palomar.
+
+## Credits and license
+
+The-Anh Vu-Le directed the work. OpenAI Codex developed the proof, Lean sources, checker, and manuscript. Lean checks the formal proof; the source interpretation and novelty comparison remain subject to scholarly review. Apache-2.0, as in the repository's [license](../LICENSE).

@@ -1,0 +1,11 @@
+import OneComponentNormal.Main
+
+#print axioms OneComponentNormal.Core.normal_iff_no_comparable_equal_marks
+#print axioms OneComponentNormal.Core.canonical_iso_iff_eq
+#print axioms OneComponentNormal.Core.unique_canonical_representative
+#print axioms OneComponentNormal.Core.mem_objects_iff
+#print axioms OneComponentNormal.Core.exists_chain_of_one_leaf
+#print axioms OneComponentNormal.Core.two_leaves_le_of_reticulation
+#print axioms OneComponentNormal.Core.matches_two_leaves_iff
+#print axioms OneComponentNormal.Core.count_two_leaves
+#print axioms OneComponentNormal.Core.extremal_count_formula

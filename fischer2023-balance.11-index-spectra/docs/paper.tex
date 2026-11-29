@@ -1,0 +1,340 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\SNI}{\operatorname{SNI}}
+\newcommand{\BT}{\mathcal B}
+\title{The attainable values of Rogers' $J$ and the symmetry-nodes index}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Rogers' $J$ index counts internal vertices whose daughter subtrees have different
+numbers of leaves. The symmetry-nodes index instead counts internal vertices
+whose daughter subtrees have different rooted shapes. Their extremal values are
+known to coincide, and a survey asks why they attain the same number of distinct
+values in computations through twenty leaves. We determine both complete spectra
+at every leaf count. If $n\ge2$, their common spectrum consists of all integers
+between $\wt(n)-1$ and $n-2$, with the sole deletion of $1$ when $\wt(n)=1$;
+here $\wt(n)$ is the number of ones in the binary expansion of $n$.
+More strongly, every permitted value is attained by a single tree on which the
+two indices agree. A constructive induction uses only leaf attachment and
+replacement of every leaf by a cherry. The structural bounds, construction, and
+complete-spectrum theorems are formalized in Lean 4. Every integer-valued tree
+statistic lying pointwise between the two indices has this same spectrum.
+\end{abstract}
+
+\section{The question and the result}
+Tree balance statistics compress a tree into a small number of features.
+Their attainable values describe the resolution of this compression: an index
+with a short range necessarily assigns the same value to many different trees.
+Knowing just its minimum and maximum does not establish which intermediate
+values occur. This distinction matters here, because one value inside the
+extremal interval really is missing at every power-of-two leaf count greater
+than two.
+
+Rogers introduced the number $J$ of unbalanced internal vertices and investigated
+its distributions under two probabilistic tree models \cite{rogers}.
+Kersting and Fischer introduced the symmetry-nodes index and established its
+extremal values and trees \cite{kersting}. They also proved that the extremal
+values and extremal trees of $J$ coincide with those of the symmetry-nodes index.
+In particular, both have minimum $\wt(n)-1$ and maximum $n-2$ for $n\ge2$.
+Those extremal statements are prior results, not the contribution of this paper.
+
+Fischer, Herbst, Kersting, K\"uhn, and Wicke's survey asks why these two indices
+have the same number of distinct values in computations for up to twenty leaves
+\cite[Section 26.3.3, p.~359]{survey}. We answer this question by identifying the complete sets of values and providing
+a common witness for each value, extending the known agreement at the extremes
+to every attainable intermediate value.
+
+Write $\BT_n$ for the finite rooted full binary tree shapes with $n$ leaves.
+Children are unordered and leaves need not be labelled. Assigning distinct labels
+to the leaves does not change either index or the set of attainable values.
+For a tree $T$, let $|T|$ denote its number of leaves and write $(A,B)$ for the
+tree formed by putting a new root above $A$ and $B$. Its indices are
+\begin{align*}
+ J(\bullet)&=\SNI(\bullet)=0,\\
+ J((A,B))&=J(A)+J(B)+\mathbf1_{|A|\ne|B|},\\
+ \SNI((A,B))&=\SNI(A)+\SNI(B)+\mathbf1_{A\not\cong B}.
+\end{align*}
+Thus $\SNI$ counts non-symmetry vertices, as in the original definition
+$\SNI(T)=|T|-1-s(T)$ with $s(T)$ the number of symmetry vertices.
+
+\begin{theorem}[Complete spectra]\label{thm:main}
+For $n=1$, both spectra are $\{0\}$. For every $n\ge2$,
+\begin{align*}
+ \{J(T):T\in\BT_n\}&=\{\SNI(T):T\in\BT_n\}\\
+ &=\bigl\{k\in\mathbb N:\wt(n)\le k+1,\ k+2\le n,
+               \ k=1\Longrightarrow\wt(n)\ne1\bigr\}.
+\end{align*}
+Every value in this set is simultaneously attained: there is a tree $T$ with
+$J(T)=\SNI(T)=k$.
+\end{theorem}
+
+The formula contains all leaf counts, with no fixed upper bound. The condition
+$\wt(n)=1$ means precisely that $n$ is a power of two. For instance, the spectra
+at $n=4,7,8$ are respectively
+$\{0,2\}$, $\{2,3,4,5\}$, and $\{0,2,3,4,5,6\}$.
+The theorem proves equality of spectra. It does not assert equality of the two
+indices on each tree or equality of their probability distributions.
+
+\section{Necessary conditions}
+We include proofs of the bounds to keep the argument and its formalization
+self-contained. These bounds also make clear why the exceptional missing value
+cannot be ignored.
+
+\begin{lemma}[Binary weights]\label{lem:bits}
+For $a,b,m\in\mathbb N$,
+\[
+ \wt(2m)=\wt(m),\qquad \wt(2m+1)=\wt(m)+1,\qquad
+ \wt(a+b)\le\wt(a)+\wt(b).
+\]
+Moreover, $0<\wt(m)\le m$ for $m>0$, and $\wt(m)<m$ for $m\ge2$.
+For unequal nonnegative integers $i,j$, $\wt(2^i+2^j)=2$.
+\end{lemma}
+\begin{proof}
+The first two identities follow by deleting the last binary digit.
+Positivity and the two upper bounds follow by induction using those identities.
+The same identities give $\wt(m+1)\le\wt(m)+1$.
+To prove subadditivity, split $a$ and $b$ into their quotients and remainders
+modulo two. If the remainders sum to at most one, apply induction to the two
+quotients. If both remainders are one, apply that induction and then the
+successor inequality to their sum. This accounts for the carry.
+Finally, two distinct powers have two separate nonzero digits; equivalently,
+an induction on $i+j$ removes a common factor of two until one exponent is zero.
+\end{proof}
+
+\begin{lemma}[Structural bounds]\label{lem:bounds}
+Every tree $T$ satisfies $J(T)\le\SNI(T)$ and
+$\wt(|T|)\le J(T)+1$. If $|T|\ge2$, then
+$\SNI(T)\le |T|-2$. If $J(T)=0$, then $|T|$ is a power of two and
+$\SNI(T)=0$. Any two trees with zero $J$ and the same number of leaves are
+isomorphic.
+\end{lemma}
+\begin{proof}
+Isomorphic daughter trees have the same leaf count, giving $J\le\SNI$ vertex
+by vertex. For the weight bound, induct on $T=(A,B)$. If $|A|\ne|B|$,
+subadditivity and the bounds for the daughters give
+$\wt(|T|)\le J(A)+J(B)+2=J(T)+1$.
+If $|A|=|B|$, then $\wt(|T|)=\wt(|A|)\le J(A)+1\le J(T)+1$.
+
+For the upper bound, the cherry has index zero. If exactly one daughter is a
+leaf, the other has at least two leaves; its upper bound plus the possible root
+contribution of one gives $|T|-2$. If both daughters have at least two leaves,
+the two bounds plus one give at most $|T|-3$.
+
+When $J(T)=0$, both daughters have zero $J$ and equal leaf counts.
+Induction makes the leaf count a power of two. The same decomposition proves
+that two zero-$J$ trees of equal size are isomorphic: their daughter sizes agree,
+and one applies induction to corresponding daughter trees. Consequently every
+root split in a zero-$J$ tree has isomorphic daughters, so $\SNI(T)=0$.
+\end{proof}
+
+\begin{lemma}[The value one]\label{lem:one}
+If $J(T)=1$ or $\SNI(T)=1$, then $\wt(|T|)=2$.
+\end{lemma}
+\begin{proof}
+First suppose $J(T)=1$ and induct on the tree.
+If its root split has unequal daughter sizes, both daughters have zero $J$.
+By Lemma~\ref{lem:bounds}, their sizes are distinct powers of two, so their sum
+has binary weight two. If the daughter sizes agree, one daughter has $J=1$
+and the other has $J=0$. The inductive hypothesis gives weight two for the first
+daughter size; doubling this size preserves its weight.
+
+If $\SNI(T)=1$, then $J(T)\le1$. The case $J(T)=0$ is impossible by
+Lemma~\ref{lem:bounds}, so $J(T)=1$, and the result follows.
+\end{proof}
+
+Lemmas~\ref{lem:bounds} and~\ref{lem:one} prove all the necessary conditions in
+Theorem~\ref{thm:main}, including the deletion of one when the leaf count has
+binary weight one.
+
+\section{Constructing every value}
+Call $(n,k)$ \emph{admissible} if it satisfies the formula in
+Theorem~\ref{thm:main}, including $(1,0)$. Call it \emph{realized} if one tree
+has $n$ leaves and both indices equal to $k$.
+
+\begin{lemma}[Three constructions]\label{lem:moves}
+The pairs $(1,0)$ and $(2,0)$ are realized. The following operations preserve
+simultaneous realization.
+\begin{enumerate}
+\item If $(n,k)$ is realized, so is $(2n,k)$.
+\item If $(n,k)$ is realized and $n\ge2$, so is $(n+1,k+1)$.
+\item If $(n,k)$ and $(m,j)$ are realized and $n\ne m$, so is
+      $(n+m,k+j+1)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The first two witnesses are a leaf and a cherry. For operation 1, replace every
+leaf by a cherry. Each original daughter size doubles, preserving equality of
+sizes. The replacement also preserves and reflects rooted shape isomorphism,
+as follows directly by induction on the two shapes. Newly added cherry roots
+contribute zero to both indices. Thus both index values stay unchanged.
+Operation 3 puts a new root above the two witnesses. Their unequal leaf counts
+force both root indicators to be one. Operation 2 is its special case with
+one daughter a leaf.
+\end{proof}
+
+\begin{theorem}[Simultaneous attainment]\label{thm:attain}
+Every admissible pair is realized.
+\end{theorem}
+\begin{proof}
+Use strong induction on $n$. For $n\le4$, the complete list of admissible pairs is
+\[
+ (1,0),\quad(2,0),\quad(3,1),\quad(4,0),\quad(4,2).
+\]
+A leaf, a cherry, an extended cherry, a doubled cherry, and a twice-extended
+cherry give the respective witnesses. Hence assume $n\ge5$.
+
+\paragraph{Even leaf count.}
+Write $n=2m$, so $m\ge3$.
+If $k+2\le m$, then $(m,k)$ is admissible because $\wt(n)=\wt(m)$.
+Apply induction and operation 1.
+If $k+2>m$, then $k\ge m-1$. Since $m-1\ge2$,
+\[
+ 2\le\wt(n-1)=\wt(m-1)+1\le m-1\le k.
+\]
+Also $(k-1)+2\le n-1$ by admissibility and $k\ge2$.
+Thus $(n-1,k-1)$ is admissible; its leaf count has weight at least two,
+so it has no excluded value one. Apply induction and operation 2.
+
+\paragraph{Odd leaf count.}
+Write $n=2m+1$, so $m\ge2$. Then
+$\wt(n)=\wt(m)+1$, $\wt(n-1)=\wt(m)$, and $k\ge1$.
+The bounds for $(n-1,k-1)$ follow from those for $(n,k)$.
+The only possible failure of admissibility is
+\[
+             k=2\quad\text{and}\quad\wt(n-1)=1.
+\]
+Outside that case, use induction and operation 2.
+In that case $\wt(m)=1$, so $(m,0)$ is admissible.
+Let $A$ be its inductively constructed witness. Operation 2 gives
+$B=(\bullet,A)$ with $m+1$ leaves and both indices equal to one.
+Then $(A,B)$ has $2m+1=n$ leaves and both indices equal to two by operation 3.
+This covers every case.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The necessary conditions were proved in Section 2. Theorem~\ref{thm:attain}
+realizes every value satisfying them, simultaneously for both indices.
+The one-leaf case is immediate.
+\end{proof}
+
+\begin{corollary}\label{cor:equal}
+For every $n$, the two sets of attainable values are equal. In particular,
+they have the same number of distinct values.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:main} to each value $k$ and then take the cardinalities
+of the equal finite sets.
+\end{proof}
+
+\begin{corollary}[All intermediate integer statistics]\label{cor:intermediate}
+Let $I$ be any integer-valued tree statistic satisfying
+$J(T)\le I(T)\le\SNI(T)$ for every rooted full binary tree $T$.
+At every leaf count its complete spectrum is the set in Theorem~\ref{thm:main}.
+\end{corollary}
+\begin{proof}
+The bounds for $J$ and $\SNI$ imply the same lower and upper bounds for $I$.
+If $I(T)=1$, then $J(T)\le1$. The case $J(T)=0$ would give
+$\SNI(T)=0$ and hence $I(T)=0$, a contradiction. Therefore $J(T)=1$,
+which forces $\wt(|T|)=2$ by Lemma~\ref{lem:one}. This proves necessity.
+For each admissible value, Theorem~\ref{thm:attain} supplies a tree with
+$J(T)=\SNI(T)=k$, forcing $I(T)=k$ and proving sufficiency.
+\end{proof}
+
+The construction gives an explicit witness procedure. Repeatedly apply the
+case distinction in the proof until one of the five base pairs is reached, then
+undo the reductions using the recorded tree operations. Checking membership in
+the spectrum requires only the binary weight and the displayed inequalities;
+it does not require enumerating tree shapes.
+
+\section{Formal verification and reproducibility}
+The Lean project uses actual finite rooted full binary trees. An inductive type
+stores plane representatives; the recursive relation \texttt{ShapeEq} permits
+swapping daughters independently at every vertex. The symmetry index tests this
+relation, rather than equality of ordered syntax. Thus it measures rooted shape
+isomorphism even when representatives use different child orders.
+The formal construction quantifies over all natural leaf counts and all index
+values. There is no bounded enumeration assumption, optimization oracle,
+unproved bridge from another model, or additional axiom.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.29\linewidth}p{0.64\linewidth}}
+\toprule
+Paper result & Lean declarations in namespace \texttt{IndexSpectra}\\
+\midrule
+Lemma~\ref{lem:bits} & \texttt{weight\_even}, \texttt{weight\_odd}, \texttt{weight\_add\_le},
+ \texttt{weight\_pos}, \texttt{weight\_le}, \texttt{weight\_lt}, \texttt{weight\_two\_powers}\\
+Lemma~\ref{lem:bounds} & \texttt{rogers\_le\_symmetry}, \texttt{weight\_rogers},
+ \texttt{symmetry\_upper}, \texttt{zero\_power}, \texttt{zeros\_same\_shape}, \texttt{zero\_symmetry}\\
+Lemma~\ref{lem:one} & \texttt{one\_weight\_two}, \texttt{one\_symmetry\_weight\_two}\\
+Lemma~\ref{lem:moves} & \texttt{shape\_inflate}, \texttt{rogers\_inflate},
+ \texttt{symmetry\_inflate}, \texttt{realizes\_double}, \texttt{realizes\_extend}, \texttt{realizes\_join}\\
+Theorem~\ref{thm:attain} & \texttt{admissible\_realized}\\
+Theorem~\ref{thm:main} & \texttt{rogers\_spectrum}, \texttt{symmetry\_spectrum}, \texttt{admissible\_realized}\\
+Corollary~\ref{cor:equal} & \texttt{spectra\_equal}, \texttt{spectrum\_card\_equal}\\
+Corollary~\ref{cor:intermediate} & \texttt{intermediate\_spectrum}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The independent Python checker enumerates all 19,767 unordered tree shapes with
+one to sixteen leaves and compares both spectra with the theorem. It also checks
+constructive witnesses for all 7,802 admissible pairs through 128 leaves, with
+additional witnesses near powers of two through 1,025 leaves. These computations
+are checks of an independent implementation; the proof does not rely on them.
+The witness evaluator is in \texttt{checks/verify.py}. The accompanying README
+gives the build, axiom-audit, and Palomar-comparator commands.
+
+The Palomar package includes an independently stated challenge, the solution,
+a comparator configuration, and provenance metadata. The library and solution
+contain no unfinished proof. Challenge placeholders are confined to the challenge
+file, as required by that comparison workflow. No claim is made that Palomar
+has accepted or published the submission.
+
+\paragraph{Limitations and further directions.}
+The result settles the stated distinct-value question for all rooted binary tree
+shapes. It gives no new distributional formulas under Yule or uniform models,
+and it does not classify every tree attaining a prescribed intermediate value.
+These are different refinements of the same statistics. The present construction
+selects one representative witness at each attainable value.
+
+\paragraph{Acknowledgements and provenance.}
+The-Anh Vu-Le directed the project. OpenAI Codex developed the proof, formalization,
+independent checks, and manuscript draft. The mathematical statements and proofs
+have been checked by Lean's kernel; the literature comparison and correspondence
+between the informal definitions and their formal encodings remain subject to
+ordinary scholarly review.
+
+\begin{thebibliography}{9}
+\bibitem{rogers}
+J.~S.~Rogers.
+Central moments and probability distributions of three measures of phylogenetic
+tree imbalance.
+\emph{Systematic Biology} \textbf{45}(1), 99--110, 1996.
+\href{https://doi.org/10.1093/sysbio/45.1.99}{doi:10.1093/sysbio/45.1.99}.
+
+\bibitem{kersting}
+S.~J.~Kersting and M.~Fischer.
+Measuring tree balance using symmetry nodes---a new balance index and its extremal
+properties.
+\emph{Mathematical Biosciences} \textbf{341}, 108690, 2021.
+\href{https://doi.org/10.1016/j.mbs.2021.108690}{doi:10.1016/j.mbs.2021.108690};
+\href{https://arxiv.org/abs/2105.00719}{arXiv:2105.00719}.
+
+\bibitem{survey}
+M.~Fischer, L.~Herbst, S.~Kersting, L.~K\"uhn, and K.~Wicke.
+\emph{Tree Balance Indices: A Comprehensive Survey}.
+Springer, 2023. Section 26.3.3, p.~359.
+\href{https://doi.org/10.1007/978-3-031-39800-1}{doi:10.1007/978-3-031-39800-1}.
+\end{thebibliography}
+\end{document}

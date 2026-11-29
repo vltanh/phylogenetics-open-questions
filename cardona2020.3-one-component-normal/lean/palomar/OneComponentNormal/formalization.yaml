@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A two-permutation description of extremal one-component normal networks"
+  description: >-
+    Cardona and Zhang asked for exact counts of one-component normal phylogenetic networks
+    with n leaves and k reticulations. This project treats the whole extremal family k=n-2,
+    with arbitrary n. It proves that every canonical marked core with two ordinary leaves
+    consists of two independent permutations of its reticulation labels on two chains.
+    Its exact count on a taxon set X is choose(|X|,2) ((|X|-2)!)^2. The independent counting
+    specification enumerates all bounded core terms and filters by label multiplicities,
+    normality, and canonical order; it is not defined through permutation codes or the answer.
+    The general question for other k is not claimed solved.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["05A15", "05C05", "92D15"]
+
+sources:
+  - title: "A two-permutation description of extremal one-component normal networks"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/cardona2020.3-one-component-normal"
+    relationship: other
+    note: "The accompanying docs/paper.pdf; main results are stated and proved over marked cores."
+  - title: "Counting and enumerating tree-child networks and their subclasses"
+    authors: ["Gabriel Cardona", "Louxin Zhang"]
+    id: "doi:10.1016/j.jcss.2020.06.001"
+    type: article
+    location: "Journal of Computer and System Sciences 114 (2020), 84-104"
+    relationship: background
+    note: "The concluding discussion asks for one-component normal counts for n taxa and k reticulations; catalogue cardona2020.3. This formalization establishes the extremal k=n-2 family."
+    author_endorsement: not-contacted
+  - title: "Counting and enumerating galled networks"
+    authors: ["Andreas D. M. Gunawan", "Jeyaram Rathin", "Louxin Zhang"]
+    id: "arxiv:1812.08569"
+    type: article
+    location: "Discrete Applied Mathematics 283 (2020), 644-654"
+    relationship: background
+    note: >-
+      Theorem 2 (preprint p.5), with equations (1)-(2) on p.4, gives the folding/unfolding
+      bijection between binary twin-cherry-free DUP trees and one-component (1-galled)
+      networks. Deleting the duplicate leaf endpoints in its tree-child restriction yields
+      the marked cores used here. This graph-to-core representation is an explicitly
+      external mathematical bridge, not a Lean theorem or assumed Lean axiom. Lean proves
+      the core normality/incomparability equivalence and unique canonical representatives.
+    author_endorsement: not-contacted
+  - title: "Counting doubly labelled trees and one-component networks"
+    authors: ["Louxin Zhang"]
+    id: "arxiv:2611.16186"
+    type: preprint
+    location: "arXiv (2026)"
+    relationship: background
+    note: "Theorem 3.1 restates the DUP-tree representation. Counts unrestricted one-component networks; the normality restriction is additional."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All numbered mathematical statements of docs/paper.tex over the marked-core model:
+    global normality equivalence; existence and uniqueness of canonical representatives;
+    the independent finite universe specification; the one-leaf chain lemma and the
+    two-ordinary-leaf lower bound; complete two-chain/permutation classification; the
+    fixed-label factorial-squared count; and the sum over ordinary-leaf pairs. The external
+    graph-to-core representation is stated explicitly in the paper. Suggested enumeration
+    and uniform sampling are consequences of the bijection, with no formal machine-cost
+    or probability model. The exploratory general recurrence is outside this scope.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: "One research agent in a parallel task produced the mathematical argument, Lean development, independent checks, draft paper and Palomar package; the parent agent coordinated source and scope review."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: "Select and strengthen tractable theoretical combinatorics questions, supply verified Lean and paper, and record unresolved parts honestly."
+  spend_usd: "not tracked"
+  notes: "AI-generated research draft. No independent human review; no source-author endorsement. Intentional Challenge proof placeholders are excluded from the proof library and Solution."
+
+fidelity:
+  divergences: >-
+    The formal theorems count explicit canonical marked cores. Their interpretation as
+    phylogenetic network isomorphism classes uses the external published folding/unfolding
+    representation described in Section 2. No general directed-graph formalization is claimed.
+    The graph-to-core representation is not introduced as a Lean axiom. The arbitrary-k
+    recurrence in checks/verify.py is exploratory and is not a theorem of this manuscript.
+
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "Definitions and theorem statements in the Challenge are generated from the proof library. Source-author and human reviews have not been requested."
+
+alignment:
+  namespace: "OneComponentNormalChallenge"
+  statements:
+    - source: "Lemma 2.1"
+      lean: "OneComponentNormalChallenge.normal_iff_no_comparable_equal_marks"
+      module: "OneComponentNormal.Solution"
+      status: proved
+      note: "Local normality equals global absence of comparable equal marks."
+    - source: "Lemma 2.2, uniqueness"
+      lean: "OneComponentNormalChallenge.canonical_iso_iff_eq"
+      module: "OneComponentNormal.Solution"
+      status: proved
+    - source: "Lemma 2.2, existence and uniqueness"
+      lean: "OneComponentNormalChallenge.unique_canonical_representative"
+      module: "OneComponentNormal.Solution"
+      status: proved
+    - source: "Section 4, independent specification"
+      lean: "OneComponentNormalChallenge.mem_objects_iff"
+      module: "OneComponentNormal.Solution"
+      status: proved
+    - source: "Lemma 3.1, chain characterization"
+      lean: "OneComponentNormalChallenge.exists_chain_of_one_leaf"
+      module: "OneComponentNormal.Solution"
+      status: proved
+    - source: "Lemma 3.1, lower bound"
+      lean: "OneComponentNormalChallenge.two_leaves_le_of_reticulation"
+      module: "OneComponentNormal.Solution"
+      status: proved
+    - source: "Theorem 3.2"
+      lean: "OneComponentNormalChallenge.matches_two_leaves_iff"
+      module: "OneComponentNormal.Solution"
+      status: proved
+      note: "Both directions for every reticulation label set and every core; pair uniqueness follows from chain_injective in the library."
+    - source: "Corollary 3.3, fixed ordinary labels"
+      lean: "OneComponentNormalChallenge.count_two_leaves"
+      module: "OneComponentNormal.Solution"
+      status: proved
+    - source: "Corollary 3.3, all taxon labels"
+      lean: "OneComponentNormalChallenge.extremal_count_formula"
+      module: "OneComponentNormal.Solution"
+      status: proved
+
+acknowledgements: "Lean 4 and Mathlib."

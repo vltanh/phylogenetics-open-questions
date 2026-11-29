@@ -1,0 +1,56 @@
+name: Combinatorics proofs
+
+on:
+  pull_request:
+    paths:
+      - 'vaniersel2008.10-haplotype-cut-certificates/**'
+      - 'fischer2023-balance.11-index-spectra/**'
+      - 'cardona2020.3-one-component-normal/**'
+      - '.github/workflows/combinatorics.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: combinatorics-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: vaniersel2008.10-haplotype-cut-certificates
+            package_check: python3 scripts/check_package.py
+          - project: fischer2023-balance.11-index-spectra
+            package_check: python3 scripts/sync_challenge_defs.py --check
+          - project: cardona2020.3-one-component-normal
+            package_check: python3 scripts/sync_challenge.py --check
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: ${{ matrix.project }}/lean
+          auto-config: false
+          build: true
+          test: false
+          lint: false
+          use-mathlib-cache: auto
+      - name: Audit all proof dependencies
+        working-directory: ${{ matrix.project }}/lean
+        run: lake env lean scripts/Audit.lean
+      - name: Check Palomar statement alignment
+        working-directory: ${{ matrix.project }}/lean
+        run: ${{ matrix.package_check }}
+      - name: Independent combinatorial checks
+        working-directory: ${{ matrix.project }}
+        run: python3 checks/verify.py
