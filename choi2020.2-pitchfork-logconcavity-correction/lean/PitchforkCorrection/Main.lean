@@ -69,11 +69,9 @@ theorem mixture_not_logconcave (a : ℝ) (ha0 : 0 ≤ a) (ha1 : a ≤ 1) :
     funext k
     rw [mixtureLaw, yhk_six_law, pda_six_law]
     by_cases h0 : k = 0
-    · simp [twoPoint, h0]
-      ring
+    · simp [twoPoint, h0] <;> ring
     · by_cases h2 : k = 2
-      · simp [twoPoint, h0, h2]
-        ring
+      · simp [twoPoint, h0, h2] <;> ring
       · simp [twoPoint, h0, h2]
   rw [he]
   apply two_point_not_logconcave

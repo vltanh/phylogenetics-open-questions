@@ -34,12 +34,12 @@ def grow (i : Fin 7) : Graph :=
 def yhkChoices : Finset (Fin 7) := {0, 1, 2, 3, 4}
 def pdaChoices : Finset (Fin 7) := Finset.univ
 
-def growthLaw (choices : Finset (Fin 7)) (k : ℕ) : ℝ :=
+noncomputable def growthLaw (choices : Finset (Fin 7)) (k : ℕ) : ℝ :=
   ((choices.filter (fun i => pitchforkCount (grow i) = k)).card : ℝ) /
     (choices.card : ℝ)
 
-def yhkLaw : ℕ → ℝ := growthLaw yhkChoices
-def pdaLaw : ℕ → ℝ := growthLaw pdaChoices
+noncomputable def yhkLaw : ℕ → ℝ := growthLaw yhkChoices
+noncomputable def pdaLaw : ℕ → ℝ := growthLaw pdaChoices
 
 def twoPoint (r : ℝ) (k : ℕ) : ℝ :=
   if k = 0 then r else if k = 2 then 1 - r else 0
@@ -47,7 +47,7 @@ def twoPoint (r : ℝ) (k : ℕ) : ℝ :=
 def LogConcave (p : ℕ → ℝ) : Prop :=
   ∀ k : ℕ, p k * p (k + 2) ≤ p (k + 1) ^ 2
 
-def mixtureLaw (a : ℝ) (k : ℕ) : ℝ := a * yhkLaw k + (1 - a) * pdaLaw k
+noncomputable def mixtureLaw (a : ℝ) (k : ℕ) : ℝ := a * yhkLaw k + (1 - a) * pdaLaw k
 
 
 theorem seven_edge_counts (i : Fin 7) :

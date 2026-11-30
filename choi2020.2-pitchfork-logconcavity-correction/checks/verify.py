@@ -6,7 +6,6 @@ the local-neighbour pattern in Lean. No floating-point arithmetic is used.
 from fractions import Fraction as F
 from collections import Counter,defaultdict
 from pathlib import Path
-from math import prod
 import json
 
 def edge(u,v): return tuple(sorted((u,v)))
