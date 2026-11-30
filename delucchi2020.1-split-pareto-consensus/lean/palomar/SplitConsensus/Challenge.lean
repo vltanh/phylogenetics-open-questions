@@ -102,6 +102,84 @@ def firstFour : Fin 4 ↪ Fin 5 where
     apply Fin.ext
     exact congrArg Fin.val h
 
+/-- Restriction as an actual family, rather than merely the relational interface above. -/
+def restrictTree {β : Type*} [Fintype β] [DecidableEq β]
+    (e : α ↪ β) (H : Family β) : Family α :=
+  {A | A.Nonempty ∧ ∃ B ∈ H, pullCluster e B = A}
+
+/-- `none` is the additional outgroup, and the old taxa are the `some` labels. -/
+def someEmbedding : α ↪ Option α := ⟨some, Option.some_injective α⟩
+
+def liftCluster (A : Finset α) : Finset (Option α) := A.map someEmbedding
+
+/-- Add a new root with children the outgroup leaf and the old rooted tree. -/
+def addOutgroup (H : Family α) : Family (Option α) :=
+  {B | B = Finset.univ ∨ B = {none} ∨ ∃ A ∈ H, B = liftCluster A}
+
+/-- Orient every ordinary split away from the outgroup and then remove that leaf. -/
+def rootAtOutgroup (H : Family (Option α)) : Family α :=
+  {A | A.Nonempty ∧ CutSupport H (liftCluster A)}
+
+def optionEmbedding {β : Type*} (e : α ↪ β) : Option α ↪ Option β where
+  toFun
+    | none => none
+    | some a => some (e a)
+  inj' := by
+    intro a b h
+    cases a with
+    | none =>
+      cases b with
+      | none => rfl
+      | some b => cases h
+    | some a =>
+      cases b with
+      | none => cases h
+      | some b => exact congrArg some (e.injective (Option.some_injective _ h))
+
+def optionEquiv {β : Type*} (e : α ≃ β) : Option α ≃ Option β where
+  toFun := optionEmbedding e.toEmbedding
+  invFun := optionEmbedding e.symm.toEmbedding
+  left_inv := by intro a; cases a <;> simp [optionEmbedding]
+  right_inv := by intro a; cases a <;> simp [optionEmbedding]
+
+/-- A fixed-length method on every nonempty finite taxon type. Its naturality condition
+below is the usual taxon neutrality, written as transport by a bijective restriction. -/
+abbrev ProfileMethod (k : ℕ) :=
+  (α : Type) → [Fintype α] → [DecidableEq α] → [Nonempty α] →
+    (Fin k → Family α) → Family α
+
+structure IsRegularMethod {k : ℕ} (F : ProfileMethod k) : Prop where
+  tree : ∀ {α : Type} [Fintype α] [DecidableEq α] [Nonempty α]
+    (P : Fin k → Family α), (∀ i, IsTree (P i)) → IsTree (F α P)
+  unanimous : ∀ {α : Type} [Fintype α] [DecidableEq α] [Nonempty α]
+    (H : Family α), IsTree H → F α (fun _ => H) = H
+  anonymous : ∀ {α : Type} [Fintype α] [DecidableEq α] [Nonempty α]
+    (P : Fin k → Family α), (∀ i, IsTree (P i)) → ∀ s : Fin k ≃ Fin k,
+      F α (fun i => P (s i)) = F α P
+  neutral : ∀ {α β : Type} [Fintype α] [DecidableEq α] [Nonempty α]
+    [Fintype β] [DecidableEq β] [Nonempty β] (e : α ≃ β)
+    (P : Fin k → Family β), (∀ i, IsTree (P i)) →
+      F α (fun i => restrictTree e.toEmbedding (P i)) =
+        restrictTree e.toEmbedding (F β P)
+
+def RootExtensionStable {k : ℕ} (F : ProfileMethod k) : Prop :=
+  ∀ {α β : Type} [Fintype α] [DecidableEq α] [Nonempty α]
+    [Fintype β] [DecidableEq β] [Nonempty β] (e : α ↪ β)
+    (P : Fin k → Family β), (∀ i, IsTree (P i)) →
+      Refines (F α (fun i => restrictTree e (P i))) (restrictTree e (F β P))
+
+/-- Literal single-split adaptation of DHP Definition 2.1. -/
+def SplitExtensionStable {k : ℕ} (F : ProfileMethod k) : Prop :=
+  ∀ {α β : Type} [Fintype α] [DecidableEq α] [Nonempty α]
+    [Fintype β] [DecidableEq β] [Nonempty β] (e : α ↪ β)
+    (P : Fin k → Family β), (∀ i, IsTree (P i)) → ∀ A : Finset α,
+      HasSplit (F α (fun i => restrictTree e (P i))) A →
+        HasSplit (restrictTree e (F β P)) A
+
+/-- The derived rooted method adds an outgroup before consensus and removes it by rerooting. -/
+def outgroupMethod {k : ℕ} (F : ProfileMethod k) : ProfileMethod k :=
+  fun α _ _ _ P => rootAtOutgroup (F (Option α) (fun i => addOutgroup (P i)))
+
 end SplitConsensus
 -- END SHARED DEFINITIONS
 
@@ -189,6 +267,46 @@ theorem extension_boundary :
     RestrictsAlong firstFour (pair fiveLeft fiveRight) fourStar ∧
     HasSplit (pair fourLeft fourLeft) {0, 1} ∧
     ¬HasSplit fourStar {0, 1} := by
+  sorry
+
+theorem addOutgroup_is_tree {H : Family α} (hH : IsTree H) : IsTree (addOutgroup H) := by
+  sorry
+
+theorem rootAtOutgroup_is_tree [Nonempty α] {H : Family (Option α)}
+    (hH : IsTree H) : IsTree (rootAtOutgroup H) := by
+  sorry
+
+theorem rootAtOutgroup_addOutgroup {H : Family α} (hH : IsTree H) :
+    rootAtOutgroup (addOutgroup H) = H := by
+  sorry
+
+theorem addOutgroup_restrict {β : Type*} [Fintype β] [DecidableEq β]
+    (e : α ↪ β) (H : Family β) :
+    restrictTree (optionEmbedding e) (addOutgroup H) =
+      addOutgroup (restrictTree e H) := by
+  sorry
+
+theorem rootAtOutgroup_restrict {β : Type*} [Fintype β] [DecidableEq β]
+    (e : α ↪ β) (H : Family (Option β)) :
+    restrictTree e (rootAtOutgroup H) =
+      rootAtOutgroup (restrictTree (optionEmbedding e) H) := by
+  sorry
+
+theorem rootAtOutgroup_cluster_iff_split (H : Family (Option α)) (A : Finset α) :
+    A ∈ rootAtOutgroup H ↔ HasSplit H (liftCluster A) := by
+  sorry
+
+theorem outgroupMethod_regular {k : ℕ} (F : ProfileMethod k) (hF : IsRegularMethod F) :
+    IsRegularMethod (outgroupMethod F) := by
+  sorry
+
+theorem outgroupMethod_extension {k : ℕ} (F : ProfileMethod k)
+    (hF : SplitExtensionStable F) : RootExtensionStable (outgroupMethod F) := by
+  sorry
+
+theorem extension_obstruction_transfer {k : ℕ}
+    (hroot : ¬ ∃ F : ProfileMethod k, IsRegularMethod F ∧ RootExtensionStable F) :
+    ¬ ∃ F : ProfileMethod k, IsRegularMethod F ∧ SplitExtensionStable F := by
   sorry
 
 end SplitConsensusChallenge

@@ -16,3 +16,13 @@ import SplitConsensus.Solution
 #print axioms SplitConsensusChallenge.opposite_rootings_example
 #print axioms SplitConsensusChallenge.rooted_triple_boundary
 #print axioms SplitConsensusChallenge.extension_boundary
+
+#print axioms SplitConsensusChallenge.addOutgroup_is_tree
+#print axioms SplitConsensusChallenge.rootAtOutgroup_is_tree
+#print axioms SplitConsensusChallenge.rootAtOutgroup_addOutgroup
+#print axioms SplitConsensusChallenge.addOutgroup_restrict
+#print axioms SplitConsensusChallenge.rootAtOutgroup_restrict
+#print axioms SplitConsensusChallenge.rootAtOutgroup_cluster_iff_split
+#print axioms SplitConsensusChallenge.outgroupMethod_regular
+#print axioms SplitConsensusChallenge.outgroupMethod_extension
+#print axioms SplitConsensusChallenge.extension_obstruction_transfer

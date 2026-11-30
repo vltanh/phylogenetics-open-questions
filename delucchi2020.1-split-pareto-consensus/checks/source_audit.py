@@ -15,11 +15,11 @@ def signatures(text):
 challenge = (pal / "Challenge.lean").read_text()
 solution = (pal / "Solution.lean").read_text()
 c, s = signatures(challenge), signatures(solution)
-assert c == s and len(c) == 16, "Expected 16 matching Challenge/Solution signatures"
+assert c == s and len(c) == 25, "Expected 25 matching Challenge/Solution signatures"
 config = json.loads((pal / "comparator.json").read_text())
 assert set(config["theorem_names"]) == {"SplitConsensusChallenge." + n for n in c}
 assert re.findall(r"^import (.+)$", challenge, re.M) == ["Mathlib"]
-assert re.findall(r"^import (.+)$", solution, re.M) == ["SplitConsensus.Examples"]
+assert re.findall(r"^import (.+)$", solution, re.M) == ["SplitConsensus.Main"]
 context = "variable {α : Type*} [Fintype α] [DecidableEq α]"
 assert context in challenge and context in solution
 assert config["permitted_axioms"] == ["propext", "Quot.sound", "Classical.choice"]
@@ -30,12 +30,12 @@ for name in c:
 for path in lean.rglob("*.lean"):
     text = clean(path.read_text())
     if path == pal / "Challenge.lean":
-        assert len(re.findall(r"\bsorry\b", text)) == 16
+        assert len(re.findall(r"\bsorry\b", text)) == 25
     else:
         assert not re.search(r"\b(sorry|admit|axiom|unsafe|native_decide|sorryAx)\b", text), path
 for name in ("docs/paper.tex", "docs/paper.pdf", "checks/verification.json", "lean/lakefile.toml",
              "lean/lean-toolchain", "lean/lake-manifest.json", "lean/palomar/SplitConsensus/formalization.yaml"):
     path = root / name
     assert path.is_file() and path.stat().st_size, path
-print("PASS: 16 three-way signatures, genuine copied definitions, hole/axiom scan and package files")
+print("PASS: 25 three-way signatures, genuine copied definitions, hole/axiom scan and package files")
 print("Lean, kernel axiom audit, Comparator and NanoDa: NOT RUN")

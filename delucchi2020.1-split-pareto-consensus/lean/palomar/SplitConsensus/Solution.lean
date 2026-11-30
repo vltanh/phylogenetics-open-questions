@@ -1,4 +1,4 @@
-import SplitConsensus.Examples
+import SplitConsensus.Main
 
 set_option autoImplicit false
 
@@ -87,5 +87,45 @@ theorem extension_boundary :
     HasSplit (pair fourLeft fourLeft) {0, 1} ∧
     ¬HasSplit fourStar {0, 1} := by
   exact SplitConsensus.extension_boundary
+
+theorem addOutgroup_is_tree {H : Family α} (hH : IsTree H) : IsTree (addOutgroup H) := by
+  exact SplitConsensus.addOutgroup_is_tree hH
+
+theorem rootAtOutgroup_is_tree [Nonempty α] {H : Family (Option α)}
+    (hH : IsTree H) : IsTree (rootAtOutgroup H) := by
+  exact SplitConsensus.rootAtOutgroup_is_tree hH
+
+theorem rootAtOutgroup_addOutgroup {H : Family α} (hH : IsTree H) :
+    rootAtOutgroup (addOutgroup H) = H := by
+  exact SplitConsensus.rootAtOutgroup_addOutgroup hH
+
+theorem addOutgroup_restrict {β : Type*} [Fintype β] [DecidableEq β]
+    (e : α ↪ β) (H : Family β) :
+    restrictTree (optionEmbedding e) (addOutgroup H) =
+      addOutgroup (restrictTree e H) := by
+  exact SplitConsensus.addOutgroup_restrict e H
+
+theorem rootAtOutgroup_restrict {β : Type*} [Fintype β] [DecidableEq β]
+    (e : α ↪ β) (H : Family (Option β)) :
+    restrictTree e (rootAtOutgroup H) =
+      rootAtOutgroup (restrictTree (optionEmbedding e) H) := by
+  exact SplitConsensus.rootAtOutgroup_restrict e H
+
+theorem rootAtOutgroup_cluster_iff_split (H : Family (Option α)) (A : Finset α) :
+    A ∈ rootAtOutgroup H ↔ HasSplit H (liftCluster A) := by
+  exact SplitConsensus.rootAtOutgroup_cluster_iff_split H A
+
+theorem outgroupMethod_regular {k : ℕ} (F : ProfileMethod k) (hF : IsRegularMethod F) :
+    IsRegularMethod (outgroupMethod F) := by
+  exact SplitConsensus.outgroupMethod_regular F hF
+
+theorem outgroupMethod_extension {k : ℕ} (F : ProfileMethod k)
+    (hF : SplitExtensionStable F) : RootExtensionStable (outgroupMethod F) := by
+  exact SplitConsensus.outgroupMethod_extension F hF
+
+theorem extension_obstruction_transfer {k : ℕ}
+    (hroot : ¬ ∃ F : ProfileMethod k, IsRegularMethod F ∧ RootExtensionStable F) :
+    ¬ ∃ F : ProfileMethod k, IsRegularMethod F ∧ SplitExtensionStable F := by
+  exact SplitConsensus.extension_obstruction_transfer hroot
 
 end SplitConsensusChallenge
