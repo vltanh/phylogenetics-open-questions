@@ -106,12 +106,12 @@ theorem root_jet_moments {α : Type*} [DecidableEq α]
           unfold secondCount
           ring
 
-theorem family_backward_identity (λ μ ν β c d r z : ℝ)
+theorem family_backward_identity (birth μ ν β c d r z : ℝ)
     (hden : 1 - c * (r - 1) ≠ 0) :
-    familyDerivative λ μ ν β c d r z =
+    familyDerivative birth μ ν β c d r z =
       μ * (1 - familyPgf β c d r z) +
       ν * (meanFamilyPgf β c r - familyPgf β c d r z) +
-      λ * familyPgf β c d r z * (meanFamilyPgf β c r - 1) := by
+      birth * familyPgf β c d r z * (meanFamilyPgf β c r - 1) := by
   unfold familyDerivative familyPgf meanFamilyPgf h
   field_simp [hden]
   ring

@@ -127,11 +127,11 @@ def familyPgf (β c d r z : ℝ) : ℝ :=
 def meanFamilyPgf (β c r : ℝ) : ℝ :=
   (1 + h β c * (r - 1)) / (1 - c * (r - 1))
 
-/-- The quotient-rule derivative after β'=(λ-μ)β, c'=λβ,
+/-- The quotient-rule derivative after β'=(birth-μ)β, c'=birthβ,
 and d'=-(μ+ν)d. -/
-def familyDerivative (λ μ ν β c d r z : ℝ) : ℝ :=
+def familyDerivative (birth μ ν β c d r z : ℝ) : ℝ :=
   ((-μ * β * (r - 1) - (μ + ν) * d * (z - r)) * (1 - c * (r - 1)) +
-    (1 + h β c * (r - 1) + d * (z - r)) * λ * β * (r - 1)) /
+    (1 + h β c * (r - 1) + d * (z - r)) * birth * β * (r - 1)) /
     (1 - c * (r - 1)) ^ 2
 
 def pointMass {α : Type*} [DecidableEq α] (M : ℝ) (p a : α → ℝ) : Prop :=
@@ -145,12 +145,12 @@ namespace TkfCompositionChallenge
 
 open TkfComposition
 
-theorem family_backward_identity (λ μ ν β c d r z : ℝ)
+theorem family_backward_identity (birth μ ν β c d r z : ℝ)
     (hden : 1 - c * (r - 1) ≠ 0) :
-    familyDerivative λ μ ν β c d r z =
+    familyDerivative birth μ ν β c d r z =
       μ * (1 - familyPgf β c d r z) +
       ν * (meanFamilyPgf β c r - familyPgf β c d r z) +
-      λ * familyPgf β c d r z * (meanFamilyPgf β c r - 1) := by
+      birth * familyPgf β c d r z * (meanFamilyPgf β c r - 1) := by
   sorry
 
 theorem family_initial (r z : ℝ) : familyPgf 1 0 1 r z = z := by

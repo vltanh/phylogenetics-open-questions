@@ -6,13 +6,13 @@ namespace TkfCompositionChallenge
 
 open TkfComposition
 
-theorem family_backward_identity (λ μ ν β c d r z : ℝ)
+theorem family_backward_identity (birth μ ν β c d r z : ℝ)
     (hden : 1 - c * (r - 1) ≠ 0) :
-    familyDerivative λ μ ν β c d r z =
+    familyDerivative birth μ ν β c d r z =
       μ * (1 - familyPgf β c d r z) +
       ν * (meanFamilyPgf β c r - familyPgf β c d r z) +
-      λ * familyPgf β c d r z * (meanFamilyPgf β c r - 1) := by
-  exact TkfComposition.family_backward_identity λ μ ν β c d r z hden
+      birth * familyPgf β c d r z * (meanFamilyPgf β c r - 1) := by
+  exact TkfComposition.family_backward_identity birth μ ν β c d r z hden
 
 theorem family_initial (r z : ℝ) : familyPgf 1 0 1 r z = z := by
   exact TkfComposition.family_initial r z

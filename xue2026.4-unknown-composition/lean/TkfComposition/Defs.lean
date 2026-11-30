@@ -136,11 +136,11 @@ def familyPgf (β c d r z : ℝ) : ℝ :=
 def meanFamilyPgf (β c r : ℝ) : ℝ :=
   (1 + h β c * (r - 1)) / (1 - c * (r - 1))
 
-/-- The quotient-rule derivative after β'=(λ-μ)β, c'=λβ,
+/-- The quotient-rule derivative after β'=(birth-μ)β, c'=birthβ,
 and d'=-(μ+ν)d. -/
-def familyDerivative (λ μ ν β c d r z : ℝ) : ℝ :=
+def familyDerivative (birth μ ν β c d r z : ℝ) : ℝ :=
   ((-μ * β * (r - 1) - (μ + ν) * d * (z - r)) * (1 - c * (r - 1)) +
-    (1 + h β c * (r - 1) + d * (z - r)) * λ * β * (r - 1)) /
+    (1 + h β c * (r - 1) + d * (z - r)) * birth * β * (r - 1)) /
     (1 - c * (r - 1)) ^ 2
 
 def pointMass {α : Type*} [DecidableEq α] (M : ℝ) (p a : α → ℝ) : Prop :=

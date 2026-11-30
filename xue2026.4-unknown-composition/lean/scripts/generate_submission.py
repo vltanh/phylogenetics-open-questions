@@ -12,7 +12,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = [
-    ("Jet", "family_backward_identity", "λ μ ν β c d r z hden"),
+    ("Jet", "family_backward_identity", "birth μ ν β c d r z hden"),
     ("Jet", "family_initial", "r z"),
     ("Jet", "family_mean", "p z hp β c d hden"),
     ("Jet", "geometric_inverse_jet", "c p"),
