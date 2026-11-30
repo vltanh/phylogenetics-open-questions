@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 namespace BetaRooting
 
 /-- Labels are preserved by every root move. Planar order is only an encoding. -/

@@ -27,7 +27,31 @@ lemma score_congr_internal {p q : ℕ → ℝ}
   | fork l r il ir =>
       have hl := leaves_pos l
       have hr := leaves_pos r
-      simp only [score, il, ir, h _ (by omega)]
+      simp only [score, il, ir, h (l.leaves + r.leaves) (by omega)]
+
+/-- A rooted binary tree with n leaves has n-1 score factors. -/
+theorem score_constant (q : ℝ) (t : Tree α) :
+    score (fun _ => q) t = q ^ (t.leaves - 1) := by
+  induction t with
+  | leaf _ => simp [score, leaves]
+  | fork l r il ir =>
+      have hl := leaves_pos l
+      have hr := leaves_pos r
+      have he : l.leaves + r.leaves - 1 = (l.leaves - 1) + (r.leaves - 1) + 1 := by
+        omega
+      simp only [score, leaves, il, ir]
+      rw [he, pow_succ, pow_add]
+      ring
+
+theorem score_pda (t : Tree α) :
+    score (psi (1 / 2)) t = (1 / 2 : ℝ) ^ (t.leaves - 1) := by
+  have hp : ∀ n, 2 ≤ n → psi (1 / 2) n = (1 / 2 : ℝ) := by
+    intro n hn
+    simp only [psi, not_lt.mpr hn, if_false, psiIndex_pda]
+  calc
+    score (psi (1 / 2)) t = score (fun _ => (1 / 2 : ℝ)) t :=
+      score_congr_internal hp t
+    _ = (1 / 2 : ℝ) ^ (t.leaves - 1) := score_constant _ t
 
 /-- Telescoping exposes the full labelled-tree Gibbs likelihood. -/
 theorem mass_score (w z : ℕ → ℝ) (hw1 : w 1 = 1)
@@ -40,7 +64,8 @@ theorem mass_score (w z : ℕ → ℝ) (hw1 : w 1 = 1)
       have hl := leaves_pos l
       have hr := leaves_pos r
       simp only [mass, score, leaves, il, ir]
-      field_simp [hw _ hl, hw _ hr, hw _ (by omega), hz _ (by omega)]
+      field_simp [hw _ hl, hw _ hr, hw (l.leaves + r.leaves) (by omega),
+        hz (l.leaves + r.leaves) (by omega)]
       ring
 
 theorem beta_mass_score {b : ℝ} (hb : 0 < b) (t : Tree α) :
@@ -98,6 +123,8 @@ theorem branchScores_correct {p : ℕ → ℝ} (hp : ∀ n, 0 < p n)
       have hroot : current * score p (fork (fork l r) other) /
           score p (fork (fork l r) other) = current := by field_simp [h]
       rw [hroot]
+      simp only [List.singleton_append, List.cons_append, List.nil_append]
+      congr 1
       congr 1
       · apply List.map_congr_left
         intro t ht
@@ -109,6 +136,33 @@ theorem branchScores_correct {p : ℕ → ℝ} (hp : ∀ n, 0 < p n)
           simp only [score, leaves, Nat.add_comm]
           ring
         simpa only [Nat.add_comm, hswap] using child_scale hp r l other t current
+
+
+lemma branchRootings_leaves (side other t : Tree α)
+    (ht : t ∈ branchRootings side other) : t.leaves = side.leaves + other.leaves := by
+  induction side generalizing other t with
+  | leaf a =>
+      simp only [branchRootings, List.mem_cons, List.not_mem_nil, or_false] at ht
+      subst t
+      rfl
+  | fork l r il ir =>
+      simp only [branchRootings, List.mem_append, List.mem_cons,
+        List.not_mem_nil, or_false] at ht
+      rcases ht with (h | h) | h
+      · subst t; rfl
+      · have hi := il (fork r other) t h
+        simp only [leaves] at hi ⊢
+        omega
+      · have hi := ir (fork l other) t h
+        simp only [leaves] at hi ⊢
+        omega
+
+theorem allRootings_leaves (l r t : Tree α) (ht : t ∈ allRootings l r) :
+    t.leaves = l.leaves + r.leaves := by
+  rcases List.mem_append.mp ht with h | h
+  · exact branchRootings_leaves l r t h
+  · have hi := branchRootings_leaves r l t (List.mem_of_mem_tail h)
+    omega
 
 lemma branchRootings_length (side other : Tree α) :
     (branchRootings side other).length + 1 = 2 * side.leaves := by

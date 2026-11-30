@@ -27,7 +27,6 @@ theorem normalizerIndex_step (b : ℝ) (k : ℕ) :
     normalizerIndex b (k + 1) =
       (2 * b + k) * normalizerIndex b k + rising b (k + 1) := by
   rw [normalizerIndex_full]
-  rw [show k + 1 + 2 = (k + 1) + 2 by omega]
   rw [Nat.sum_choose_succ_mul (truncated b) (k + 1)]
   rw [← sum_add_distrib]
   rw [sum_range_succ]
