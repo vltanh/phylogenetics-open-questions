@@ -6,10 +6,8 @@ The original **`ane2011.4` (2011)** request is to build spatial correlation
 into BCA by modifying its Dirichlet-based tree prior. The hierarchical
 copy/refresh model supplies this prior, preserves the one-location
 marginals, and adds explicit distance-dependent covariance. Exact collapsed
-scoring makes it usable with uncertain gene-tree assignments. This claims
-completion of that theoretical construction, not a new recombination model,
-empirical benchmarking, or external verification. The Lean drafts remain
-source reviewed and uncompiled.
+scoring evaluates a proposed gene-tree assignment. All 24 Lean targets
+passed the pinned build and standard axiom audit.
 
 For a proposed assignment of trees to `m` ordered loci, the package computes
 the exact integrated prior in **O(m²) arithmetic operations** under a
@@ -77,7 +75,7 @@ the previous tree without drawing afresh. A refresh can repeat the same tree.
 - **725 exact scenarios pass**, including literal chronological mask enumeration,
   posterior means and second moments, sequence-probability normalization,
   persistence boundaries, unvisited masses and the semigroup law.
-- The Lean draft proves full chronological-mask compression from a factor-grouping
+- Lean proves full chronological-mask compression from a factor-grouping
   permutation certificate, explicit nonnegative normalized mixture coefficients,
   posterior moment formulas, BCA recovery, and dense-array length/operation bounds.
 - **Nine additional exact spatial covariance/stationarity scenarios pass** by
@@ -85,8 +83,8 @@ the previous tree without drawing afresh. A refresh can repeat the same tree.
 - **24 independent Palomar target headers and shared definitions match.**
 - No library/Solution admissions or custom axioms are intended. The Challenge's
   target holes are deliberate.
-- **Lean compilation and kernel verification have not run**, as requested.
-  Comparator, NanoDa, the runtime axiom audit, and Palomar submission have not run.
+- The pinned build and transitive axiom audit passed for all 24 Solution targets.
+  Comparator and NanoDa remain pending.
 
 The continuous Dirichlet/Beta density identities are cited background. The formal
 scope is the new finite algebra, with exact coefficient operations and a full

@@ -23,10 +23,11 @@ theorem histories_scale {ι : Type*} [DecidableEq ι]
   | nil => rfl
   | cons f fs ih =>
       funext c
-      simp only [histories, List.foldr_cons, historyStep] at ih ⊢
+      simp only [histories, List.foldr_cons, historyStep]
       change f.copyWeight * histories fs (fun d => a * h d) c +
           f.drawWeight * histories fs (fun d => a * h d) (inc c f.tag) = _
       rw [ih]
+      simp only [histories]
       ring
 
 theorem histories_shift (fs : List (TaggedFactor ℕ)) (h : (ℕ → ℕ) → ℝ)
@@ -96,7 +97,10 @@ theorem grouped_histories_bridge (bs : List Block) (f : ℕ → ℝ) :
           (fun d => rising b.alpha k * terminal bs (fun j => f (k + j)) d) := by
         funext d
         rfl
-      rw [ht, histories_scale, ih]
+      rw [ht, histories_scale]
+      change rising b.alpha k * histories (groupedTagged bs)
+        (terminal bs (fun j => f (k + j))) (fun _ => 0) = _
+      rw [ih]
 
 /-- Complete bridge from chronologically ordered actual tagged choices to the
 collapsed algorithm. hgroup certifies only a permutation of the input factors;

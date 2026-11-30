@@ -8,7 +8,7 @@ spatial covariance establish the requested dependence, and collapsed prior
 ratios supply its integration with uncertain assignments. This completes
 that theoretical construction. It does not claim the classical linkage
 kernel as new; benchmarking, biological calibration and species-tree
-consistency are additional questions. Lean remains uncompiled.
+consistency are additional questions. All 24 Lean targets passed the pinned build and axiom audit.
 
 ## Original question
 
@@ -59,8 +59,7 @@ outside the numbered algebraic targets.
   ancestral recombination processes or recombination-breakpoint uncertainty.
 - Robustness to misspecified/biased individual-gene likelihoods.
 - Species-tree consistency, and biological adequacy of the simple refresh model.
-- Kernel compilation, axiom audit, Comparator/NanoDa execution and specialist
-  review of originality.
+- Comparator and NanoDa execution and specialist review of originality.
 
 ## Numerical implementation
 

@@ -34,8 +34,7 @@ theorem weight_pmul (p q : List ℝ) (f : ℕ → ℝ) :
   induction p generalizing f with
   | nil => simp [pmul, weight]
   | cons a p ih =>
-      simp only [pmul, weight_padd, weight_scale, weight, zero_mul, zero_add, ih]
-      simp only [Nat.zero_add]
+      simp only [pmul, weight_padd, weight_scale, weight, zero_mul, zero_add, Nat.zero_add, ih]
       congr 1
       apply congrArg (weight p)
       funext i
@@ -105,7 +104,11 @@ theorem rising_add (a : ℝ) (n m : ℕ) :
     rising a (n + m) = rising a n * rising (a + n) m := by
   induction m with
   | zero => simp [rising]
-  | succ m ih => simp only [Nat.add_succ, rising, ih, Nat.cast_add]; ring
+  | succ m ih =>
+      change rising a (n + m) * (a + ((n + m : ℕ) : ℝ)) =
+        rising a n * (rising (a + n) m * (a + n + m))
+      rw [ih, Nat.cast_add]
+      ring
 
 theorem beta_zero_moment (a b : ℝ) : betaMoment a b 0 0 = 1 := by
   simp [betaMoment, rising]
@@ -159,7 +162,10 @@ theorem independent_histories (ns : List (ℝ × ℕ)) (f : ℕ → ℝ) :
   | cons b ns ih =>
       rcases b with ⟨a, n⟩
       simp only [List.map_cons, List.prod_cons, List.sum_cons, blockHistories,
-        forcedBlock, forced_choices, ih]
+        forcedBlock, forced_choices]
+      change rising a n * blockHistories (ns.map (fun b => forcedBlock b.1 b.2))
+        (fun j => f (n + j)) = _
+      rw [ih]
       ring
 
 /-- The zero-persistence limit is the original Dirichlet-multinomial BCA prior. -/
@@ -185,6 +191,7 @@ theorem average_refresh {ι : Type*} [Fintype ι] (π : ι → ℝ)
   have h₂ : (∑ i, π i * ((1 - r) * ∑ j, π j * f j)) =
       (∑ i, π i) * ((1 - r) * ∑ j, π j * f j) := by
     rw [Finset.sum_mul]
+  simp only [average]
   rw [h₁, h₂, hπ]
   ring
 
@@ -216,7 +223,7 @@ theorem budget_bound (ds : List ℕ) : budget ds ≤ ((ds.map (· + 1)).sum)^2 :
   | nil => simp [budget]
   | cons d ds ih =>
       simp only [budget, List.map_cons, List.sum_cons]
-      nlinarith
+      nlinarith [Nat.zero_le ((d + 1) * (ds.map (· + 1)).sum)]
 
 theorem occupied_count_bound (ds : List ℕ) (h : ∀ d ∈ ds, 1 ≤ d) :
     ds.length ≤ ds.sum := by

@@ -67,7 +67,7 @@ this package. The Python string-to-factor compiler, RAM/memory semantics, MCMC
 mixing and species-tree consistency are outside the Lean targets. Exact rational
 arithmetic can have growing bit complexity.
 
-Lean compilation, kernel checking, runtime axiom inventory, Comparator and
-NanoDa were not run. Intentional holes occur only in the independent Challenge.
-No Palomar submission or human specialist review has occurred. The formal scope
+The pinned build and transitive axiom audit subsequently passed for all 24
+Solution targets during integration. The independent Challenge contains the
+intended placeholders. Comparator and NanoDa remain pending. The formal scope
 and remaining scientific questions are recorded in `SCOPE.md` and the paper.

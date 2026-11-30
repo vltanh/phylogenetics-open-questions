@@ -43,8 +43,8 @@ theorem pmul_length (p q : List ℝ) (hp : p ≠ []) (hq : q ≠ []) :
           omega
       | cons b p =>
           have hi := ih (by simp)
-          simp only [pmul, padd_length, scale, List.length_map, List.length_cons,
-            hi]
+          rw [pmul, padd_length]
+          simp only [scale, List.length_map, List.length_cons, hi]
           omega
 
 theorem compiled_length (bs : List Block) :
@@ -94,10 +94,16 @@ theorem compiled_ops_bound (bs : List Block) :
       have hs : (degrees bs).sum ≤ (((degrees bs).map (· + 1)).sum) := by
         rw [size_identity]
         omega
-      simp only [compiledOps, choicePoly_length, degrees, List.map_cons,
-        List.sum_cons] at ⊢
-      change _ ≤ 8 * (b.factors.length + 1 + (((degrees bs).map (· + 1)).sum))^2
-      nlinarith
+      let n := b.factors.length
+      let S := ((degrees bs).map (· + 1)).sum
+      have hprod : 2 * (n + 1) * ((degrees bs).sum + 1) ≤ 2 * (n + 1) * (S + 1) := by
+        gcongr
+      have hm' := hm.trans hprod
+      simp only [compiledOps, choicePoly_length, degrees, List.map_cons, List.sum_cons]
+      change _ ≤ 8 * (n + 1 + S)^2
+      change choiceOps b.factors ≤ 3 * n * (n + 1) at hc
+      change compiledOps bs ≤ 8 * S^2 at ih
+      nlinarith [Nat.zero_le (n * S), Nat.zero_le (n^2), Nat.zero_le S]
 
 /-- Bound for actual dense-array arithmetic, not an unrelated free budget. -/
 theorem compiled_ops_quadratic (bs : List Block)

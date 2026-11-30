@@ -8,13 +8,10 @@ spatial covariance formula and collapsed scoring provide that construction.
 The linkage kernel is credited as prior art; the new scoring collapse and
 application are the research contribution. A full inference benchmark,
 rapid-mixing proof or species-tree consistency theorem is not part of that
-original prior-construction request. This status is a mathematical research
-claim, with uncompiled Lean drafts and external review still pending.
+original prior-construction request. The pinned build and standard axiom
+audit passed for all 24 Solution targets.
 
-This directory is a prepared, **uncompiled** research submission package.
-No submission, acceptance or human endorsement is claimed.
-
-- Project path: `ane2011.4-correlated-concordance/lean`
+- Project path: `drafts/ane2011.4-correlated-concordance/lean`
 - Challenge: `palomar/CorrelatedConcordance/Challenge.lean`
 - Solution: `palomar/CorrelatedConcordance/Solution.lean`
 - Configuration: `palomar/CorrelatedConcordance/comparator.json`
@@ -35,9 +32,8 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/CorrelatedConcordance/comparator.json
 ```
 
-Only the source synchronization and independent Python checks have run in this
-preparation. Compilation, kernel acceptance, runtime axiom checks and Comparator
-with NanoDa remain for the submission/verification environment.
+The source checks, independent Python checks, pinned build, and axiom audit
+passed. Comparator and NanoDa remain pending.
 
 The formal scope is the finite refresh-history/coefficient algebra and actual
 dense arithmetic-count recurrences. The standard Dirichlet/Beta density and
