@@ -1,0 +1,148 @@
+version: v0.4
+project:
+  name: 'Minimum spread: a literature resolution and an explicit shallow realization'
+  description: An order-preserving matrix-to-network reduction, literal temporal stack-free
+    height-three DAGs, run constraints, and a credited resolution of asano2012.6.
+    General NP-hardness was already reported by Jansson in 2012. The proof sources
+    are uncompiled drafts.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C20
+  - 68Q25
+  - 92D15
+sources:
+- title: 'Minimum spread of phylogenetic networks: a literature resolution and an
+    explicit shallow realization'
+  authors:
+  - The-Anh Vu-Le
+  type: research-note
+  location: docs/paper.pdf, Lemmas 1-2, Proposition 3, Theorem 4
+  relationship: formalizes
+  note: This accompanying note spells out a known reduction with explicit structural
+    restrictions; no new general-hardness priority claim.
+- title: Faster computation of the Robinson-Foulds distance between phylogenetic networks
+  authors:
+  - Tetsuo Asano
+  - Jesper Jansson
+  - Kunihiko Sadakane
+  - Ryuhei Uehara
+  - Gabriel Valiente
+  id: doi:10.1016/j.ins.2012.01.038
+  type: article
+  location: Information Sciences 197 (2012), 77-90
+  relationship: background
+  note: Original minimum-spread definition and question.
+  author_endorsement: not-contacted
+- title: An open question about computational complexity
+  authors:
+  - Jesper Jansson
+  type: web-post
+  id: https://phylonetworks.blogspot.com/2012/10/an-open-question-about-computational.html
+  location: October 11, 2012
+  relationship: adapts
+  note: Reports unrestricted NP-hardness and credits independent observations of Sylvain
+    Guillemot and Philippe Gambette.
+  author_endorsement: not-contacted
+- title: Four strikes against physical mapping of DNA
+  authors:
+  - Paul W. Goldberg
+  - Martin Charles Golumbic
+  - Haim Kaplan
+  - Ron Shamir
+  id: doi:10.1089/cmb.1995.2.139
+  type: article
+  location: Journal of Computational Biology 2(1) (1995), 139-152
+  relationship: background
+  note: Fixed-k consecutive-ones NP-completeness for every k>=2 is cited background,
+    outside the formal targets.
+  author_endorsement: not-contacted
+- title: Testing for the consecutive ones property, interval graphs, and graph planarity
+    using PQ-tree algorithms
+  authors:
+  - Kellogg S. Booth
+  - George S. Lueker
+  id: doi:10.1016/S0022-0000(76)80045-1
+  type: article
+  relationship: background
+  note: Threshold-one recognition; not re-formalized here.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: 'Source-reviewed uncompiled draft: all 38 library theorems, including literal
+    DAG/paths, structure, row normalization, run algebra and exact positive-threshold
+    reduction. No Lean kernel, runtime axiom audit or Comparator run. Published hardness,
+    PQ trees, complexity-machine semantics and Python refinement remain explicit external
+    boundaries.'
+  sorry_count: 0
+  sorry_in_definitions: 0
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI ChatGPT
+    tool_setup: Parallel question/literature audit, source construction and independent
+      parent-agent mathematical/source review; no Lean compilation requested.
+    prompting_notes: Avoid previous repository attempts; prioritize decisive results;
+      one question per PR with paper, matching Lean and Palomar package.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared Linux workspace
+  notes: AI-assisted manuscript and proofs. No person is claimed to have checked the
+    work. Generic hardness is credited to prior literature.
+fidelity:
+  divergences: The manuscript numbered mathematical results and proof routes are represented
+    exactly by the source draft. Literature NP-completeness and machine-complexity
+    consequences are explicitly external, not custom axioms or assumed target conclusions.
+    Matrix optima have a baseline-one floor when all rows are empty.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI ChatGPT author agent
+  - OpenAI ChatGPT independent parent agent
+  notes: Mathematical/source review and independent literal graph/order enumeration.
+    Lean elaboration, compilation, kernel replay, Comparator/NanoDa and external submission
+    were not run.
+alignment:
+  namespace: MinimumSpreadChallenge
+  statements:
+  - source: 'Lemma 1: run accounting and linear constraints'
+    lean:
+    - full_order_adjacency_identity
+    - runs_le_card
+    - runs_univ_eq_one
+    - start_bit_iff
+    - full_order_adjacency_budget_iff
+  - source: 'Lemma 2: normalization'
+    lean:
+    - normalized_feasible_iff
+    - normalized_rows_large
+    - normalized_rows_cover
+  - source: 'Proposition 3: literal temporal stack-free realization'
+    lean:
+    - walk_length_le_three
+    - no_positive_closed_walk
+    - temporal_arc
+    - stack_free
+    - root_reaches
+    - toLeaf_iff
+    - descendants_eq
+  - source: 'Theorem 4: order-preserving reduction'
+    lean:
+    - normalized_order_equivalence
+    - exact_decision_reduction
+    - same_feasible_thresholds
+  complete_target_inventory: comparator.json contains all 38 theorem names; Solution
+    replays canonical proof source independently.
+acknowledgements: Lean 4, Mathlib, Palomar Comparator; original source authors and
+  the credited 2012 observations.
