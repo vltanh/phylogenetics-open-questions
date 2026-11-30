@@ -1,0 +1,368 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\delta}
+\newcommand{\1}{\mathbf1}
+\title{A four-vertex contrast for strict affiliation-model recovery}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The binary affiliation model gives within-group and between-group edge probabilities
+$\alpha$ and $\beta$ to iid latent groups with arbitrary positive proportions.
+We give an explicit rational inverse for both probabilities from moments on four
+vertices, without knowing the number or proportions of the groups. The nonuniform
+case follows from a difference of a three-star and a three-edge path; the uniform
+case uses the established three-cycle/four-cycle calculation. After this calibration,
+centered stars give the power sums of the group proportions. A squared-annihilator
+argument then recovers all proportions and the unknown group count from at most
+$\max\{4,2r+1\}$ vertices, where $r$ is the number of distinct proportions. Competing
+models may have any finite number of positive groups. Repeated proportions and
+both signs of $\alpha-\beta$ are allowed. This is a partial answer to the broad
+catalogue question \texttt{allman2009-identifiability.3}; generic random-graph
+identifiability and several affiliation cases were answered in earlier literature.
+The accompanying Lean sources follow the finite-sum proofs and are reviewed,
+uncompiled drafts.
+\end{abstract}
+
+\section{Model, observables, and the inverse}
+Let $Q\ge2$ and $p_1,\dots,p_Q>0$ with $\sum_i p_i=1$. Distinct observed vertices
+have independent latent labels $Z_v$ with probabilities $p$. Given the labels,
+edges are independent Bernoulli variables with
+\[
+ \E[X_{uv}\mid Z_u=i,Z_v=j]=\beta+\dd\1_{i=j},\qquad
+ \dd=\alpha-\beta,\quad \alpha,\beta\in[0,1].
+\]
+The main result assumes $\dd\ne0$. The endpoint probabilities $0$ and $1$ are
+allowed; all group probabilities must be positive. Identifiability always means
+identifiability from the population distribution, rather than exact recovery from
+one observed finite graph.
+
+For concise and formally identical definitions, put
+\[
+ B_{ij}=\beta+\dd\1_{i=j},\qquad
+ d_i=\sum_j p_j B_{ij}=\beta+\dd p_i,\qquad
+ S_k=\sum_i p_i d_i^k,
+\]
+\[
+ P_3=\sum_{i,j}p_i p_j d_i d_j B_{ij}.
+\]
+Thus $S_k$ is the $k$-edge star moment, and $P_3$ is the three-edge path moment.
+For $c\in\R$, define
+\begin{align*}
+ W(c)&=\sum_{i,j,k}p_i p_j p_k(B_{ij}-c)(B_{ik}-c),\\
+ T(c)&=\sum_{i,j,k}p_i p_j p_k(B_{ij}-c)(B_{jk}-c)(B_{ki}-c),\\
+ C(c)&=\sum_{i,j,k,l}p_i p_j p_k p_l
+        (B_{ij}-c)(B_{jk}-c)(B_{kl}-c)(B_{li}-c).
+\end{align*}
+These are observable centered wedge, triangle, and four-cycle moments. They use
+at most four distinct observed vertices; the summed latent labels can coincide.
+Conditioning and summing independent leaf labels gives precisely the displayed
+finite sums. This ordinary conditional-independence interpretation is the model
+interface; the Lean proofs start with these explicit finite sums.
+
+Write $\mu=S_1$ and $V=S_2-S_1^2$. Define
+\begin{equation}\label{eq:inverse}
+ \widehat\beta=
+ \begin{cases}
+ (S_3-P_3)/V,&V\ne0,\\[2pt]
+ \mu-C(\mu)/T(\mu),&V=0,
+ \end{cases}
+ \qquad
+ \widehat\dd=\frac{T(\widehat\beta)}{W(\widehat\beta)},\qquad
+ \widehat\alpha=\widehat\beta+\widehat\dd.
+\end{equation}
+
+\begin{theorem}[Strict four-vertex inversion]\label{thm:inverse}
+For every positive finite group distribution with $Q\ge2$ and $\dd\ne0$, all
+denominators used in \eqref{eq:inverse} are nonzero, and
+$(\widehat\alpha,\widehat\beta)=(\alpha,\beta)$.
+The branch $V=0$ occurs exactly when the group proportions are uniform. Consequently,
+equality of all the displayed four-vertex observables for two such models, even
+with different unknown class counts, implies equality of both connectivity rates.
+\end{theorem}
+The inverse has no distinct-proportion condition. A vector such as
+$(1/6,1/6,1/3,1/3)$ is covered. The uniform branch is a compact expression of an
+already published result \cite{amr2011}; the nonuniform star/path contrast completes
+the explicit rate decoder on all positive affiliation models.
+
+\section{Proof of the four-vertex inverse}
+\begin{lemma}[The star/path contrast]\label{lem:contrast}
+For every normalized finite vector $p$, with arbitrary real $\beta,\dd$,
+\[
+ S_3-P_3=\beta V.
+\]
+For positive $p$ and $\dd\ne0$, $V>0$ whenever the proportions are nonuniform.
+\end{lemma}
+\begin{proof}
+The diagonal-plus-constant kernel gives
+\[
+ P_3=\beta S_1^2+\dd\sum_i p_i^2d_i^2.
+\]
+Since $d_i=\beta+\dd p_i$, also
+\[
+ S_3=\beta S_2+\dd\sum_i p_i^2d_i^2.
+\]
+Subtract. Normalization gives the variance identity
+$V=\sum_i p_i(d_i-\mu)^2$. Positive weights make this zero exactly when every
+$d_i=\mu$, which, for $\dd\ne0$, means that all $p_i$ coincide.
+\end{proof}
+
+\begin{lemma}[Centered connected moments]\label{lem:centered}
+For any real $\beta,\dd$ and finite $p$,
+\[
+ W(\beta)=\dd^2\sum_i p_i^3,\qquad
+ T(\beta)=\dd^3\sum_i p_i^3.
+\]
+More generally, the beta-centered $k$-edge star is
+\begin{equation}\label{eq:stars}
+ Z_k(\beta):=\sum_i p_i\left(\sum_jp_j(B_{ij}-\beta)\right)^k
+ =\dd^k\sum_i p_i^{k+1}.
+\end{equation}
+If $p$ is positive and nonempty and $\dd\ne0$, then $W(\beta)>0$ and
+$T(\beta)/W(\beta)=\dd$.
+\end{lemma}
+\begin{proof}
+Each centered kernel entry is $\dd\1_{i=j}$. The wedge and triangle therefore retain
+only terms in which their three latent labels all agree. For the star, each leaf
+sum is $\dd p_i$. Positivity of $\sum_i p_i^3$ proves the denominator assertion.
+\end{proof}
+
+\begin{lemma}[Uniform cycle inverse]\label{lem:uniform}
+If $p_i=1/Q$, put $u=\dd/Q$. Then
+\[
+ \mu=\beta+u,\quad T(\mu)=(Q-1)u^3,\quad C(\mu)=(Q-1)u^4.
+\]
+In particular,
+\[
+ \beta=\mu-\frac{C(\mu)}{T(\mu)},\qquad
+ Q=1+\frac{T(\mu)^4}{C(\mu)^3}.
+\]
+\end{lemma}
+\begin{proof}
+Let $K_{ij}=\1_{i=j}-1/Q$. Direct summation gives
+$\sum_jK_{ij}K_{jk}=K_{ik}$ and $\sum_iK_{ii}=Q-1$. Since
+$B_{ij}-\mu=\dd K_{ij}$, the cycle sums are
+$(\dd/Q)^3\operatorname{tr}(K^3)$ and
+$(\dd/Q)^4\operatorname{tr}(K^4)$. Idempotence gives both traces as $Q-1$.
+The ratios follow because $Q\ge2$ and $u\ne0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:inverse}]
+If the proportions are nonuniform, Lemma~\ref{lem:contrast} supplies a positive
+first denominator and recovers $\beta$. If they are uniform,
+Lemma~\ref{lem:uniform} recovers it. Lemma~\ref{lem:centered} then recovers
+$\dd$ and $\alpha$. All formulas use observable moments, so equal data give equal
+rates, irrespective of the two group counts.
+\end{proof}
+
+\begin{theorem}[Exact degeneracy diagnostic]\label{thm:degenerate}
+For $Q\ge2$ and positive normalized $p$,
+\[
+ V=0\ \text{and}\ T(\mu)=0\quad\Longleftrightarrow\quad\alpha=\beta.
+\]
+\end{theorem}
+\begin{proof}
+If $\dd\ne0$ and $p$ is nonuniform then $V>0$. If $\dd\ne0$ and $p$ is uniform,
+then $T(\mu)=(Q-1)(\dd/Q)^3\ne0$. Conversely, $\dd=0$ makes every conditional
+edge mean $\beta$, so both quantities vanish. In this degenerate model the
+latent proportions disappear from every observed graph law.
+\end{proof}
+A one-group model is also an Erd\H{o}s--R\'enyi model. The diagnostic thus separates
+every nondegenerate positive affiliation law from these collapsed models.
+
+\section{Full proportion recovery from finitely many stars}
+The next argument is a classical finite-moment uniqueness method, included to
+make the observation-size bound and the scope against larger competing models
+explicit. For a positive vector $p$ define the size-biased atomic distribution
+\[
+ \nu_p=\sum_i p_i\delta_{p_i}.
+\]
+Its $k$th moment is $\sum_i p_i^{k+1}=Z_k(\beta)/\dd^k$.
+
+\begin{theorem}[Finite atomic recovery]\label{thm:atomic}
+Let $\nu=\sum_i w_i\delta_{x_i}$ and
+$\nu'=\sum_j v_j\delta_{y_j}$ be finite atomic measures, with $v_j>0$.
+Suppose that all $x_i$ lie in a finite set $A$ of cardinality $r$ and that the two
+measures have equal moments of orders $0,\dots,2r$.
+Then all $y_j$ lie in $A$, and the two measures have the same mass at every point.
+Consequently, for strictly positive vectors $p,q$, equality of the moments of
+$\nu_p,\nu_q$ through order $2r$, where $r=|\{p_i\}|$, implies equality of the
+multiplicity of every proportion. No bound on the length of $q$ is assumed.
+\end{theorem}
+\begin{proof}
+Set $A_0(X)=\prod_{a\in A}(X-a)$. Moment agreement gives agreement on every
+polynomial of degree at most $2r$, by expanding it in monomials. Thus
+\[
+ 0=\int A_0(x)^2\,d\nu(x)=\sum_jv_jA_0(y_j)^2.
+\]
+Each summand is nonnegative and each $v_j>0$, so $A_0(y_j)=0$ and $y_j\in A$.
+For $a\in A$, use $L_a(X)=\prod_{z\in A\setminus\{a\}}(X-z)$.
+Its expectations agree, and each expectation is $L_a(a)$ times the atom mass at
+$a$. Since $L_a(a)\ne0$, those masses agree. Outside $A$ both masses vanish.
+For $\nu_p$, the mass at $a>0$ is $a$ times the number of groups of size $a$.
+Division by $a$ recovers the multiplicity; neither vector has a zero entry.
+\end{proof}
+
+\begin{corollary}[Finite strict affiliation identifiability]\label{cor:full}
+Let $p$ be any positive affiliation model with at least two groups and
+$\alpha\ne\beta$, and let $r$ be the number of distinct entries of $p$.
+The four-vertex observables together with beta-centered stars through order $2r$
+identify $\alpha,\beta$ and the complete multiset of group proportions, hence the
+unknown number of groups. All these observables are determined by the graph law
+on $n=\max\{4,2r+1\}$ vertices. Any competing finite positive affiliation model
+with the same data has the same parameters up to a permutation of group labels.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:inverse} first gives the same $\beta$ and $\dd$ in both models.
+Lemma~\ref{lem:centered} then converts the observed centered stars into the
+moments of $\nu_p,\nu_q$; Theorem~\ref{thm:atomic} gives their multiplicities.
+A $k$-edge star has $k+1$ distinct observed vertices, and every rate-decoding motif
+has at most four. Theorem~\ref{thm:degenerate} excludes a collapsed competing model.
+\end{proof}
+The bound depends on distinct group sizes, not on the possibly much larger group
+count. For example, the vector consisting of $m$ groups of one size and $k$ groups
+of a different size has $r=2$ and is determined by at most five-vertex data.
+If all proportions are equal, the known uniform four-vertex inverse already
+recovers the group count.
+
+\section{A reproducible exact decoder}
+The supplied command \texttt{checks/recover.py} accepts six raw moments:
+$S_1,S_2,T(0),S_3,P_3,C(0)$. It evaluates the centered quantities using
+\begin{align*}
+ W(c)&=S_2-2cS_1+c^2,\\
+ T(c)&=T(0)-3cS_2+3c^2S_1-c^3,\\
+ C(c)&=C(0)-4cP_3+c^2(4S_2+2S_1^2)-4c^3S_1+c^4.
+\end{align*}
+These identities follow by expanding the centered products: the proper subgraphs
+of a four-cycle are paths, wedges, single edges, or disjoint edge pairs. They
+explain why the functions $W,T,C$ in the formal data interface are finite
+observable data. They are independently checked against direct latent sums and a
+complete 64-pattern graph law. The Lean data interface uses the displayed finite
+sums directly; it does not formalize the Python implementation or a separate
+probability-space construction.
+
+If raw star moments through an even order are supplied, the program uses the
+binomial shift and \eqref{eq:stars} to obtain moments of $\nu_p$. It solves a
+Hankel system for a monic polynomial $A_0$ and reports the exact certificate
+$\int A_0^2\,d\nu_p=0$. Its roots are the candidate distinct proportions; the
+remaining atom masses solve a Vandermonde system and yield group multiplicities
+by division. The program returns the polynomial certificate together with the numerator
+$B$ in the rational representation
+$\int (z-x)^{-1}\,d\nu_p(x)=B(z)/A_0(z)$. Thus each root $a$ has atom mass
+$B(a)/A_0'(a)$ and group multiplicity $B(a)/(aA_0'(a))$, and the group count is
+$-B(0)/A_0(0)$. This is the selector calculation in Theorem~\ref{thm:atomic}
+written as a rational function. No numerical root solver is required to return
+this exact algebraic description. The code does not assert that arbitrary noisy
+moments give a valid affiliation model. Statistical efficiency and stable finite-sample branch
+selection near $V=0$ remain outside this result.
+
+For the repeated-mass example
+\[
+ p=(1/6,1/6,1/3,1/3),\qquad \alpha=4/5,\quad\beta=1/5,
+\]
+the independent finite-label calculation gives
+\[
+ V=1/450,\quad W(\beta)=3/100,\quad T(\beta)=9/500.
+\]
+The decoder recovers $\dd=3/5$ and the polynomial
+$A_0(X)=X^2-\tfrac12X+\tfrac1{18}=(X-1/6)(X-1/3)$.
+The corresponding atom masses are $1/3$ and $2/3$, so both root multiplicities are
+two. The exact checks include disassortative examples, deterministic edge
+probabilities, close connectivity rates, uniform vectors, and repeated unequal
+proportions.
+
+\section{Prior work, status, and remaining scope}
+Allman, Matias and Rhodes \cite{amr2009} asked for a more thorough treatment of
+random-graph mixture identifiability, especially affiliation models. Their 2011
+paper \cite{amr2011} already answered important parts: generic binary block models,
+strict two-group affiliation, known group proportions, and uniform affiliation
+with unknown group count. Its Table~1 gives all raw four-vertex moment formulas;
+our star/path identity can also be checked from that table. The uniform part of
+our inverse is credited to that work. Ambroise and Matias \cite{ambroise2012}
+studied moment and composite-likelihood estimators and explained the limitations
+of three-vertex information for general affiliation parameters.
+
+Broader graph-homomorphism identification results also preclude describing
+qualitative identification from all finite graph laws as a wholly new idea; see
+\cite{cai2020} and its cited predecessors. The contribution claimed here is the
+explicit four-vertex rate contrast, its complete positive-parameter coverage,
+and the constructive bound $\max\{4,2r+1\}$ against arbitrary finite competitors.
+The atom argument itself is standard moment algebra. A search of the source
+papers and targeted later literature found no statement of this exact decoder
+and bound; this is not an exhaustive publication-priority certification.
+
+The broad catalogue question is marked \textbf{Partial}. Within the precise
+binary affiliation class above, the paper claims the stated strict finite
+reconstruction theorem. General block matrices, mixed membership, zero-probability
+latent groups, sparse-network estimation, stable uncertainty bounds, and optimal
+minimal observation sizes are not addressed. The collapsed $\alpha=\beta$ case is
+characterized by Theorem~\ref{thm:degenerate}, rather than assigned unidentifiable
+group parameters by the decoder.
+
+\section{Formal correspondence and verification}
+All numbered results are supplied as source-reviewed Lean proofs. The definitions
+are the explicit finite sums in Section~1; no identifiability or injectivity
+conclusion is assumed in a model hypothesis. The atomic argument expands actual
+polynomial coefficients, proves support inclusion from positivity, and recovers
+multiplicities. The formal equivalence relation is equality of multiplicities of
+all positive proportion values, which is the exact finite multiset statement
+behind relabeling. The bookkeeping that a motif on $v$ vertices is a marginal of
+$K_n$ for $n\ge v$ is the standard observation interpretation.
+
+\small
+\begin{center}
+\begin{tabular}{@{}p{.25\textwidth}p{.68\textwidth}@{}}
+\toprule
+Paper result & Lean declarations in namespace \texttt{AffiliationMoments}\\
+\midrule
+Theorem~\ref{thm:inverse} & \texttt{four\_vertex\_recovery}, \texttt{connectivity\_identifiable}, \texttt{variance\_zero\_iff\_uniform}\\
+Lemma~\ref{lem:contrast} & \texttt{four\_vertex\_contrast}, \texttt{degreeVariance\_eq}, \texttt{variance\_pos\_of\_nonuniform}\\
+Lemma~\ref{lem:centered} & \texttt{centered\_wedge\_beta}, \texttt{centered\_triangle\_beta}, \texttt{centered\_star\_beta}, \texttt{centered\_wedge\_pos}, \texttt{delta\_inverse}\\
+Lemma~\ref{lem:uniform} & \texttt{uniform\_cycles}, \texttt{uniform\_inverse}\\
+Theorem~\ref{thm:degenerate} & \texttt{degenerate\_iff}, \texttt{nondegenerate\_detected}\\
+Theorem~\ref{thm:atomic} & \texttt{Atomic.support\_recovered}, \texttt{Atomic.mass\_recovered}, \texttt{Atomic.proportions\_recovered}\\
+Corollary~\ref{cor:full} & \texttt{full\_affiliation\_identifiable}, \texttt{centered\_star\_inverse}, \texttt{atomic\_moment\_probability}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\normalsize
+The checks passed 984 exact-rational assertions across 40 models and independently
+constructed a complete 64-pattern four-vertex law. Lean elaboration, compilation,
+kernel replay, runtime axiom inspection, Comparator, and NanoDa were not run.
+The library and Solution have no proof admissions or newly declared axioms;
+intentional proof holes are confined to the independent Challenge. No external
+submission, acceptance, original-author endorsement, or human peer review is
+claimed. The source review and computational checks are distinct from kernel
+verification.
+
+\begin{thebibliography}{9}
+\bibitem{amr2009}
+E.~S. Allman, C. Matias and J.~A. Rhodes.
+Identifiability of parameters in latent structure models with many observed variables.
+\emph{Annals of Statistics} 37 (2009), 3099--3132.
+\href{https://doi.org/10.1214/09-AOS689}{doi:10.1214/09-AOS689}.
+\bibitem{amr2011}
+E.~S. Allman, C. Matias and J.~A. Rhodes.
+Parameter identifiability in a class of random graph mixture models.
+\emph{Journal of Statistical Planning and Inference} 141 (2011), 1719--1736.
+\href{https://doi.org/10.1016/j.jspi.2010.11.022}{doi:10.1016/j.jspi.2010.11.022}.
+\bibitem{ambroise2012}
+C. Ambroise and C. Matias.
+New consistent and asymptotically normal parameter estimates for random-graph mixture models.
+\emph{JRSS B} 74 (2012), 3--35.
+\href{https://doi.org/10.1111/j.1467-9868.2011.01009.x}{doi:10.1111/j.1467-9868.2011.01009.x}.
+\bibitem{cai2020}
+J.-Y. Cai and A. Govorov.
+On a theorem of Lov\'asz that $\operatorname{hom}(\cdot,H)$ determines the isomorphism type of $H$.
+\emph{ITCS 2020}, LIPIcs 151, 17:1--17:15.
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2020.17}{doi:10.4230/LIPIcs.ITCS.2020.17}.
+\end{thebibliography}
+\end{document}
