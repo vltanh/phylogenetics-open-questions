@@ -1,0 +1,259 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\B}{\mathcal B_k}
+\newcommand{\F}{\mathcal F}
+\newcommand{\dd}{\mathsf D}
+\newcommand{\PC}{\operatorname{PC1}}
+\title{Exact free-endpoint principal geodesics in two-dimensional open books}
+\author{The-Anh Vu-Le\\AI-assisted research draft with OpenAI ChatGPT}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a finite exact algorithm for the unrestricted first principal geodesic of a finite weighted sample in $\mathcal B_k=\R\times\operatorname{Spider}_k$, for every finite $k\ge2$. Both segment endpoints are free. The data may occupy arbitrarily many pages, have zero heights or weights, and coincide. A crossing line is parameterized by an intercept and a positive slope. Its metric projection formula gives closed regimes in which the loss is quadratic in the intercept. Eliminating that variable leaves rational functions whose stationary polynomials have degree at most six. Guard roots, stationary roots, one feasible sample for constant branches, and explicit horizontal and vertical fits form a complete finite search. We prove attainment directly and recover finite endpoints. This settles the standard two-dimensional open-book model of the free-endpoint problem recorded as \texttt{feragen2013.2}; it does not solve unrestricted PCA in general BHV tree space. The package includes exact rational-input code and a source-reviewed, uncompiled Lean draft aligned with every numbered result.
+\end{abstract}
+
+\section{Problem, prior work, and scope}
+Feragen et al.~\cite{feragen} define first-component fitting by minimizing the sum of squared distances to a geodesic segment over its two endpoint trees (their Section~3.2, equation~(2)). Their computational approximation samples endpoint pairs from the data. Nye's later algorithm~\cite{nye} searches over unrestricted endpoints stochastically, with possible convergence to local optima. Feragen and Nye~\cite{chapter} explicitly study PCA on open books, including sticky components and examples in which the mean is not on the first component. Those phenomena and the open-book geometry are prior work. Our contribution is a globally complete finite algebraic search for arbitrary weighted samples in the entire class $\R\times\operatorname{Spider}_k$.
+
+Fix a finite page set $K$, $|K|=k\ge2$, and a finite index set $I$. An observation is $(x_i,y_i,k_i)$ with $x_i\in\R$, $y_i\ge0$, and $k_i\in K$; its weight is $w_i\ge0$. All page representatives with $y=0$ describe the same spine point. The squared product metric is
+\[
+ d((x,y,j),(x',y',j'))^2=(x-x')^2+
+ \begin{cases}(y-y')^2,&j=j',\\(y+y')^2,&j\ne j'.\end{cases}
+\]
+For a geodesic segment $\gamma$, the objective is $\sum_i w_i d((x_i,y_i,k_i),\gamma)^2$. Write $W=\sum_iw_i$. If $W=0$, every segment is optimal with value zero. Otherwise the task is to return one global minimizer and its exact value; uniqueness is not assumed.
+
+\paragraph{Tree-space applicability.}
+Open books are standard local branching models in stratified tree spaces~\cite{chapter}. This paper works in the full product with a real spine coordinate. Common-edge coordinates in BHV space are nonnegative, so an unrestricted book line can leave a prescribed BHV chart. When an isometric chart identification is available and the recovered segment is contained in that chart, the answer is optimal among segments constrained to the chart: the book optimum is a lower bound and is feasible there. For a rectangular coordinate chart, endpoint containment suffices. We prove neither that an ambient BHV optimum remains in a supported book nor that an arbitrary BHV sample reduces to this model. Higher-dimensional spines and unrestricted anatomical tree space remain open here.
+
+\section{Metric lines, projections, and attainment}
+Choose distinct pages $j,k$. Identify their union with a plane whose signed height is $Z$: $Z\ge0$ is page $j$, and $Z\le0$ is page $k$. The squared cost of observation $i$ to $(X,Z)$ is
+\begin{equation}\label{eq:cost}
+ q_i^{jk}(X,Z)=(X-x_i)^2+
+ \begin{cases}(Z-y_i)^2,&k_i=j,\\(Z+y_i)^2,&k_i=k,\\(|Z|+y_i)^2,&k_i\notin\{j,k\}.\end{cases}
+\end{equation}
+
+\begin{lemma}[Metric identification]\label{thm:metric}
+Formula~\eqref{eq:cost} is the actual squared book distance. The signed pair plane is isometric to $\R^2$. In particular, the path $(X,Z)=(x+tu,z+tv)$ has squared distance $(t-t')^2(u^2+v^2)$ between parameters $t,t'$. Every pair of book points belongs to such a plane, up to the identification of spine representatives.
+\end{lemma}
+\begin{proof}
+For positive and negative $Z$, substitute the corresponding page and height $|Z|$ into the product metric. This gives~\eqref{eq:cost}. For two points in the pair plane, the same-sign cases use height differences and the opposite-sign cases use height sums; all give $(X-X')^2+(Z-Z')^2$. Substitution proves the path formula. Two endpoints on different pages select those pages; two on the same page select it and any other page. The book is a product of a line and a metric tree, so its unique geodesic is this pair-plane straight segment.
+\end{proof}
+
+Every nonhorizontal, nonvertical line has, after possibly exchanging $j,k$, the form
+\[
+ (X,Z)=(b+t,st),\qquad b\in\R,\quad s>0,\quad t\in\R.
+\]
+Put $\delta_i=x_i-b$ and $\dd(s)=1+s^2$. The table gives its projection parameter $t_i$ and squared residual $r_i$:
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+Observation/condition & $t_i$ & $r_i$\\
+\midrule
+$k_i=j$ & $(\delta_i+s y_i)/\dd$ & $(s\delta_i-y_i)^2/\dd$\\
+$k_i=k$ & $(\delta_i-s y_i)/\dd$ & $(s\delta_i+y_i)^2/\dd$\\
+foreign, $\delta_i\ge s y_i$ & $(\delta_i-s y_i)/\dd$ & $(s\delta_i+y_i)^2/\dd$\\
+foreign, $\delta_i\le-s y_i$ & $(\delta_i+s y_i)/\dd$ & $(s\delta_i-y_i)^2/\dd$\\
+foreign, $|\delta_i|\le s y_i$ & $0$ & $\delta_i^2+y_i^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+On shared boundaries either listed formula gives the same parameter and residual. Let $F_{jk}(b,s)=\sum_iw_i r_i$.
+
+\begin{proposition}[Exact projections]\label{thm:projection}
+The table gives attained global minima of $t\mapsto q_i^{jk}(b+t,st)$, also for $s=0$. For a horizontal line $(X,Z)=(t,h)$, $h\ge0$, the projection has $t_i=x_i$. For a vertical line $(X,Z)=(b,t)$, its projected height is $y_i$ on page $j$, $-y_i$ on page $k$, and zero otherwise. Any finite interval containing all projected parameters has exactly the same weighted loss as the full line.
+\end{proposition}
+\begin{proof}
+For Euclidean projection, use the identity
+\[
+ (\delta-t)^2+(y-st)^2
+ =\frac{(s\delta-y)^2}{1+s^2}
+ +(1+s^2)\left(t-\frac{\delta+sy}{1+s^2}\right)^2.
+\]
+For a foreign observation the cost is $(\delta-t)^2+(y+s|t|)^2$. On $t\ge0$ and $t\le0$ apply the identity with the appropriate sign of $y$, retaining the minimizer if it is in that half-line; otherwise use $t=0$. This gives the three foreign rows and covers equality. Horizontal and vertical formulas follow directly from~\eqref{eq:cost}. An interval containing all the minimizers attains the same separate minimum for every observation. Such an interval is finite; for instance $[-R_t,R_t]$ with $R_t=\sum_i|t_i|$ suffices.
+\end{proof}
+
+Existence needs care because a sequence with $s\downarrow0$ and $b$ unbounded can converge to a horizontal line off the spine. We therefore prove compactness independently of the slope/intercept coordinates.
+
+\begin{theorem}[Attainment]\label{thm:attainment}
+If $W>0$, the weighted line objective attains a minimum over all affine lines in all distinct pair planes. Every minimizing line has a finite segment with the same value. No bound restricting its endpoints to the smallest origin-centered data ball is needed.
+\end{theorem}
+\begin{proof}
+Fix a pair. Parameterize a line by a unit normal $(a,c)$ and offset $r$, with points
+$(X,Z)=(ra-tc,rc+ta)$, where $a^2+c^2=1$. Give each observation its own parameter $t_i$ and minimize $\sum_iw_iq_i^{jk}(X_i,Z_i)$. The elementary bounds
+\begin{equation}\label{eq:bounds}
+ X^2+Z^2\le2q_i^{jk}(X,Z)+2(x_i^2+y_i^2),\qquad
+ q_i^{jk}(X,Z)\le2(X^2+Z^2)+2(x_i^2+y_i^2)
+\end{equation}
+hold by completing squares, including the absolute-value case. Also $X^2+Z^2=r^2+t^2$.
+
+Choose $R\ge0$ with $x_i^2+y_i^2\le R^2$, an index $i_0$ with $w_{i_0}>0$, and set $Y=\sum_iw_i y_i^2$. The spine has loss $Y$. Choose $M,T\ge0$ satisfying
+\[
+ 2Y+2w_{i_0}R^2\le w_{i_0}M^2,
+ \qquad 4M^2+6R^2\le T^2.
+\]
+Any frame with loss at most $Y$ has $|r|\le M$ by the first bound at $i_0$. If $|t_i|>T$, replacing $t_i$ by zero cannot increase its cost: the lower bound for the old point exceeds the upper bound $2M^2+2R^2$ for the new one. Consequently the search can be restricted to the closed subset
+\[
+ a^2+c^2=1,\quad |a|,|c|\le1,\quad |r|\le M,\quad |t_i|\le T
+\]
+of a finite product of compact intervals. The loss is continuous, so it attains its minimum. Explicit choices are $R=1+\sum_i(|x_i|+|y_i|)$,
+$M=1+2Y/w_{i_0}+2R^2$, and $T=1+4M^2+6R^2$.
+
+For completeness the affine-model conversion is explicit. A line $aX+cZ=r$ with nonzero normal is normalized by division by $\sqrt{a^2+c^2}$. A unit frame with $a=0$ is horizontal, and one with $c=0$ is vertical. Otherwise it is crossing with $b=r/a$ and slope $-a/c$, exchanging pages when this slope is negative. Projection only decreases the chosen independent-parameter fit, and every projected line fit is represented by a unit frame. Finally there are finitely many distinct page pairs, so their attained minima have an attained minimum. Proposition~\ref{thm:projection} recovers a finite segment.
+\end{proof}
+
+\section{Closed regimes and elimination of the intercept}
+Fix an ordered pair $j,k$ and a regime $g:I\to\{-1,0,1\}$. Put $g_i=-1$ on page $j$ and $g_i=1$ on page $k$. A foreign observation satisfies, respectively,
+\begin{equation}\label{eq:guards}
+ g_i=-1:\ x_i+s y_i\le b;\qquad
+ g_i=0:\ x_i-s y_i\le b\le x_i+s y_i;\qquad
+ g_i=1:\ b\le x_i-s y_i.
+\end{equation}
+These are closed inequalities. Let $L_g$ be the finite family of affine lower bounds and $U_g$ the affine upper bounds. Either family may be empty. Define
+\begin{align*}
+ W_0&=\sum_{g_i=0}w_i,& X&=\sum_iw_ix_i,&X_0&=\sum_{g_i=0}w_ix_i,\\
+ X_2&=\sum_iw_ix_i^2,&X_{20}&=\sum_{g_i=0}w_ix_i^2,&
+ Y_2&=\sum_iw_iy_i^2,\\
+ Y_{20}&=\sum_{g_i=0}w_iy_i^2,&V&=\sum_iw_i g_i y_i,&
+ U&=\sum_iw_i g_i x_i y_i.
+\end{align*}
+Set
+\begin{equation}\label{eq:ABC}
+\begin{split}
+ A(s)&=W_0+Ws^2,\\
+ B(s)&=X_0+Vs+Xs^2,\\
+ C(s)&=X_{20}+Y_2+2Us+(X_2+Y_{20})s^2.
+\end{split}
+\end{equation}
+
+\begin{lemma}[Closed-regime formula]\label{thm:regimes}
+Every crossing line has a valid regime. On any valid regime,
+\begin{equation}\label{eq:quad}
+ F_{jk}(b,s)=\frac{A(s)b^2-2B(s)b+C(s)}{1+s^2}.
+\end{equation}
+Validity is exactly page compatibility, each lower inequality $\ell(s)\le b$ for $\ell\in L_g$, and each upper inequality $b\le u(s)$ for $u\in U_g$. Boundary formulas agree, including $y_i=0$ and coincident bounds. If $W>0$ and $s>0$, then $A(s)>0$.
+\end{lemma}
+\begin{proof}
+Assign a foreign datum to a right, left, or middle row of the projection table. At $\delta_i=\pm sy_i$ the relevant fractions equal $\delta_i^2+y_i^2$, so either closed regime gives the metric value. Expansion and collection of coefficients of $b$ give~\eqref{eq:ABC}--\eqref{eq:quad}. The inequalities are precisely~\eqref{eq:guards}. Finally $W_0\ge0$ and $Ws^2>0$.
+\end{proof}
+
+\begin{theorem}[Finite intercept elimination]\label{thm:intercept}
+Assume $W>0$. Fix $s>0$ and a nonempty regime interval. Its minimum over $b$ occurs at $B(s)/A(s)$ if this is feasible, or at one of the affine bounds in $L_g\cup U_g$. This includes unbounded intervals and coincident boundaries.
+\end{theorem}
+\begin{proof}
+Completing the square gives
+\[
+ F_{jk}(b,s)=\frac{AC-B^2}{A(1+s^2)}+
+ \frac{A}{1+s^2}(b-B/A)^2.
+\]
+If $B/A$ is below a lower bound, take the largest lower bound; if it is above an upper bound, take the smallest upper bound. Finite families attain these extrema. Nonemptiness makes the selected bound feasible. Otherwise $B/A$ itself is feasible. The squared distance from $B/A$ is minimized in each case.
+\end{proof}
+
+\section{Univariate branches and exact candidate coverage}
+For each page-compatible regime consider its stationary-intercept branch and every tagged boundary branch. Including extra boundary branches is harmless. Their intercepts and objectives are
+\begin{equation}\label{eq:branches}
+\begin{array}{c|c|c}
+ & b(s)&f(s)=N(s)/D(s)\\ \hline
+\text{stationary intercept}&B/A&(AC-B^2)/(A(1+s^2))\\
+\text{boundary }\ell&\ell(s)&(A\ell^2-2B\ell+C)/(1+s^2).
+\end{array}
+\end{equation}
+For the first branch the guard polynomials are $B-A\ell$ for lower bounds and $Au-B$ for upper bounds. For a boundary branch $b=\ell_0$ they are $\ell_0-\ell$ and $u-\ell_0$. The feasible slope set is $s>0$ with every guard nonnegative.
+
+\begin{proposition}[Exact rational branches and degree bounds]\label{thm:branches}
+For $W>0$, all branch denominators are positive on $s>0$. Their guards describe exactly the valid metric regime, and their rational values equal its actual loss. Numerators and denominators have degree at most four; guards have degree at most three. The stationary polynomial
+\[
+ H=N'D-ND'
+\]
+has degree at most six, including cancellation in the stationary-intercept case; for a boundary branch the bound is five.
+\end{proposition}
+\begin{proof}
+Positivity follows from $A(s)>0$ and $1+s^2>0$. Multiplying the intercept inequalities by positive $A$ gives the stationary guards; the other guards need no division. The formulas and the first degree bounds follow by substitution.
+
+To see the only cancellation needed, write $N=\sum_{r=0}^4n_rs^r$ and $D=d_0+d_2s^2+d_4s^4$, where $d_0=W_0$, $d_2=W_0+W$, $d_4=W$. The coefficients of $H$ from degree zero to six are
+\[
+\begin{gathered}
+ n_1d_0,\quad 2n_2d_0-2n_0d_2,\quad 3n_3d_0-n_1d_2,\quad
+ 4n_4d_0-4n_0d_4,\\
+ n_3d_2-3n_1d_4,\quad 2n_4d_2-2n_2d_4,\quad -n_3d_4.
+\end{gathered}
+\]
+The degree-seven terms cancel. For a boundary denominator $1+s^2$, direct differentiation gives degree at most five.
+\end{proof}
+
+\begin{theorem}[Complete finite branch candidates]\label{thm:roots}
+Let $f=N/D$ be a branch with $D(s)>0$ for all $s>0$, and suppose it has an attained minimum at a feasible $s>0$. A finite set containing an equal-valued feasible point is obtained by taking:
+\begin{enumerate}
+\item all positive real roots of every nonzero guard;
+\item all positive real roots of $H$ when $H\ne0$;
+\item one feasible sample if $H=0$ and the feasible set is nonempty;
+\end{enumerate}
+and retaining only feasible points. Zero guard polynomials impose no restriction. Repeated roots, singleton feasible sets, and intersections of several boundaries are included.
+\end{theorem}
+\begin{proof}
+If a nonzero guard vanishes at the minimum, it is in the first group. Otherwise every nonzero guard is strictly positive there, so their finite intersection contains a neighborhood of $s$. Fermat's theorem gives $f'(s)=H(s)/D(s)^2=0$. If $H\ne0$, this is the second group. If $H=0$, $f$ is differentiable with zero derivative on the connected interval $(0,\infty)$, hence constant on that whole interval. One feasible sample therefore suffices, even for a disconnected feasible set. Nonzero polynomials have finitely many real roots.
+\end{proof}
+
+A feasible sample is found by isolating the positive guard roots, testing those roots, and testing one rational point in every intervening open interval, including the final unbounded interval. Signs are constant in each such interval. This also handles $H=0$ with an isolated feasible point: the point is already a guard root. There is no division by $A(0)$; only $s>0$ enters the branch search. When $W_0=0$, $A(s)=Ws^2$ is still strictly positive on that domain.
+
+\begin{proposition}[Horizontal and vertical candidates]\label{thm:exceptional}
+Let $W>0$. The best horizontal line on page $j$ has height
+\[
+ h_j=\max\!\left(0,\frac{\sum_{k_i=j}w_i y_i-\sum_{k_i\ne j}w_i y_i}{W}\right).
+\]
+For every distinct pair $j,k$, the best vertical line has intercept $\bar x=\sum_iw_ix_i/W$. Its value is
+\[
+ \sum_iw_i(x_i-\bar x)^2+\sum_{k_i\notin\{j,k\}}w_i y_i^2.
+\]
+\end{proposition}
+\begin{proof}
+The horizontal objective is $Wh^2-2H_jh+Y_2$ on $h\ge0$, where $H_j$ is the signed height sum in the display. The minimizer is the center $H_j/W$ clipped to the half-line. The vertical objective is a one-variable weighted squared-error expression in $b$, plus a constant foreign-page contribution, so its center is $\bar x$.
+\end{proof}
+
+\begin{theorem}[Global finite algorithm]\label{thm:main}
+Assume $W>0$. Form all horizontal candidates from Proposition~\ref{thm:exceptional}, all vertical candidates over distinct pairs, and all feasible candidates from Theorem~\ref{thm:roots} for every page-compatible regime, every intercept branch, and every distinct ordered pair. This finite set contains a global optimal line. Every retained candidate is a valid book line, and its comparison value is its actual metric loss. For $W=0$, every line has loss zero.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:attainment} supplies an optimal line. A horizontal or vertical optimizer can be replaced by the corresponding candidate without increasing loss. Otherwise write it as $(b+t,st)$, $s>0$, in an ordered pair plane. Choose any valid regime at $(b,s)$. Theorem~\ref{thm:intercept} replaces its intercept by a feasible branch value without increasing the objective. Global optimality forces equality. The resulting slope is a global minimum of that branch on its feasible domain: every feasible branch point is an actual competing book line. Theorem~\ref{thm:roots} supplies an equal-valued candidate. The candidate value is exact by Proposition~\ref{thm:branches}. Nonnegative weights with zero sum all vanish, proving the last assertion.
+\end{proof}
+
+\begin{corollary}[Finite free-endpoint optimizer]\label{thm:segment}
+The algorithm returns an optimal finite geodesic segment with unrestricted endpoints. Project every observation onto a selected optimal line and choose a finite interval containing the projection parameters. In particular, their minimum and maximum give such endpoints for a nonempty sample. A single point is allowed. This segment is optimal against every segment in the book, including those in other page pairs.
+\end{corollary}
+\begin{proof}
+Proposition~\ref{thm:projection} preserves the optimal line value on the recovered interval. Conversely any competing geodesic segment is contained in a pair-plane line by Lemma~\ref{thm:metric}; extending it to that line cannot increase its loss. Theorem~\ref{thm:main} therefore lower-bounds the competing segment's loss. The formal interval construction uses $[-\sum_i|t_i|,\sum_i|t_i|]$; the executable chooses the shorter interval between extrema. Both satisfy the same containing-interval condition.
+\end{proof}
+
+\section{Exact arithmetic, implementation, and boundaries of verification}
+\paragraph{Arithmetic model and output.}
+The executable accepts rational coordinates and weights, represented as integers, fractions, or exact decimal strings. It uses rational polynomial arithmetic, real-root isolation, gcd-based equality tests and rational isolating intervals; rational functions at roots are represented by resultants and isolated real roots~\cite{sympy}. No assumption of expressibility by radicals is made. Interval refinement has no fixed iteration cap; a user can interrupt a long run. A floating-root mode is explicitly uncertified.
+
+The formulas also give a useful arithmetic consequence: one can choose the exact optimum so that its objective and both endpoints lie in a single real algebraic extension of $\Q$ of degree at most six. Indeed a selected nonconstant branch slope is a root of a polynomial of degree at most six; an isolated feasible point on a constant branch is a guard root of degree at most three; otherwise a rational feasible sample can be chosen. All intercepts, projected parameters, and endpoint coordinates are rational functions of that one slope, with branches fixed by exact comparisons. Exceptional candidates are rational. This is an arithmetic consequence of the candidate formulas, not a claim that the Lean development implements number-field arithmetic.
+
+\paragraph{Arrangement enumeration.}
+The transparent formal search ranges over all maps $g:I\to\{-1,0,1\}$ with the required own-page signs. The implementation prunes it to closures of full-dimensional cells of the arrangement $b=x_i\pm sy_i$, $s>0$, for foreign observations. Here is the coverage argument. A point with $s>0$ is a limit of points avoiding the finitely many arrangement lines. Among finitely many cells, one occurs along a subsequence. Its closed inequalities contain the limit, and the boundary formulas agree there by Lemma~\ref{thm:regimes}. Thus an optimum may use a generated adjacent regime even if its canonical regime is lower dimensional. To enumerate the open cells, sort the positive pairwise intersection abscissae, sample one rational slope in each open slab, and sample the vertical intervals between the ordered affine thresholds. Every open cell meets such a slab; coincident lines are deduplicated. This finite implementation refinement is independently checked against exhaustive regimes; its enumeration code is not kernel formalized. We make no optimal bit-complexity claim.
+
+\paragraph{Limits and degeneracies.}
+The separate horizontal family is essential. Holding $b$ finite while $s\downarrow0$ gives the spine, but setting $b\sim-h/s$ gives a horizontal line at height $h$ on the positive page (and $b\sim h/s$ gives the opposite page). Vertical lines cover the other missing orientation. The compactness proof and complete line classification handle these limits without assuming that a crossing-branch infimum is attained. Zero heights, unused pages, arbitrary nonnegative weights, coincident boundaries, arrangement vertices and identically zero stationary polynomials are all permitted. Ties return one optimizer; a full description of every minimizing line is not asserted.
+
+\paragraph{Reproducible example.}
+With unit weights, take $(x,y,k)=(-2,1,0),(2,2,0),(-1,2,1),(1,1,2)$. The exact algorithm returns ordered pages $(0,1)$, slope $s=1$, intercept $b=0$, value $7$, and endpoints $(-3/2,3/2,1)$ and $(2,2,0)$. The repository records the input and exact output. The verification script checks raw metric projections independently, symbolic moment and stationary identities, exact weighted Euclidean PCA, degenerate cases, and equality of pruned and exhaustive search on representative samples. These tests validate the implementation on the recorded cases, not all inputs.
+
+\paragraph{Formal correspondence.}
+The Lean modules define the raw book metric and the concrete loss before proving projections, compactness, regime formulas, finite branch reduction, derivative-root coverage, distinct-pair global coverage and finite endpoint recovery. All ten numbered results are mapped in \texttt{proof-map.json}. The independent Palomar Challenge copies definitions and contains statement placeholders; the Solution replays all definitions and proofs under the same namespace and imports only Mathlib. Standard real-root isolation and the rational-input backend are trusted mathematical/software infrastructure outside that development, as is the elementary background identification of unique geodesics in a line--tree product. The formal metric isometry, endpoint coverage and affine path formula are explicit. No Lean compilation, elaboration, kernel axiom audit or comparator run was performed, as requested. The present status is source-reviewed, uncompiled proof draft. No endorsement by the cited authors or human line-by-line verification is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{feragen} A. Feragen, M. Owen, J. Petersen, M. M. W. Wille, L. H. Thomsen, A. Dirksen, and M. de Bruijne. Tree-space statistics and approximations for large-scale analysis of anatomical trees. In \emph{Information Processing in Medical Imaging}, LNCS 7917, pp.~74--85, 2013. \href{https://doi.org/10.1007/978-3-642-38868-2_7}{doi:10.1007/978-3-642-38868-2\_7}.
+\bibitem{nye} T. M. W. Nye. An algorithm for constructing principal geodesics in phylogenetic treespace. \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 11(2):304--315, 2014. \href{https://doi.org/10.1109/TCBB.2014.2309599}{doi:10.1109/TCBB.2014.2309599}; \href{https://arxiv.org/abs/1409.0761}{arXiv:1409.0761}.
+\bibitem{chapter} A. Feragen and T. Nye. Statistics on stratified spaces. In \emph{Riemannian Geometric Statistics in Medical Image Analysis}, 2020. Author preprint, 14 March 2019, Examples~1.1--1.2 and Sections~1.2, 1.3.2. \url{https://www2.compute.dtu.dk/~afhar/papers/strat_stat.pdf}.
+\bibitem{sympy} SymPy development team. \emph{Polynomial manipulation module reference}, version 1.14.0: real roots, root isolation, resultants and root representations. \url{https://docs.sympy.org/latest/modules/polys/reference.html}. Accessed 29 November 2026.
+\end{thebibliography}
+\end{document}
