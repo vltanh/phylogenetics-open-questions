@@ -13,7 +13,8 @@ open Tree History
   | zero => simp [comb, Tree.labels]
   | succ k ih =>
       simp only [comb, Tree.labels, ih]
-      rw [Finset.union_singleton, Finset.range_add_one]
+      rw [Finset.union_singleton]
+      exact (Finset.range_add_one (n := k + 1)).symm
 
 @[simp] theorem comb_unique (k : ℕ) : (comb k).unique := by
   induction k with
