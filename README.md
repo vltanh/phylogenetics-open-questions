@@ -1,115 +1,121 @@
-# Degree-five quartet optimization from weak hierarchies
+# Fixed-degree quartet optimization from weak hierarchies
 
 **Question:** `bryant2001.1` — Bryant and Steel (2001), extension of their
-`O(n^(d+2))` split-constrained quartet optimization bound beyond degree four.
+`O(n^(d+2))` split-constrained quartet optimization bound to larger fixed degrees.
 
-**Draft result:** degree **five** has an exact `O(n^7)` algorithm, including
-signed rational quartet weights and infeasible inputs. The input assumption
-can be weakened to a rooted weak hierarchy. For every fixed `d >= 5`, the
-new bound is
+**Draft resolution:** an exact **`O_d(n^(d+2))` algorithm for every fixed
+`d >= 4`**, including signed rational quartet weights and infeasible inputs,
+under the broader assumption of a rooted weak hierarchy. Combined with the
+published weakly-compatible degree-three case, this answers the original
+all-fixed-degree conjecture. This revision strengthens the earlier degree-five
+partial result in the same question directory.
 
-`O_d(n^7 sum_{j=0}^{d-5} binom(k,j)) <= O_d(n^(2d-3))`,
+The mathematical proof and exact prototype have independent cross-reviews.
+The Lean development is a complete, source-reviewed **uncompiled draft**.
+No kernel verification, external expert endorsement or Palomar acceptance is
+claimed. The appropriate status is a full **draft claim**, pending those checks.
 
-where `k` is the allowed split count. The original `O(n^(d+2))` conjecture
-for every fixed `d >= 6` remains open here. Catalogue status should therefore
-remain **partial**, with degree five identified as the answered case.
+## What establishes the bound
 
-## What changes
+Encode a partition into `r` children as an `(r+1)`-coloring, using color zero
+outside its parent. In a Natarajan-shattered set, each color occurs in at most
+two of the available label pairs. Three occurrences would give three input
+clusters with all three pairwise-only intersections nonempty. For color zero,
+use the parent complements. Double-counting bounds the dimension by `r+1`.
 
-The quartet dynamic program is Bryant–Steel's published algorithm. The new
-work makes its decomposition table smaller. After a four-taxon signature
-fixes a parent and two child clusters, the final two children belong to a
-residual list of size at most twice the number of residual taxa. For `r >= 4`
-children this gives at most `2(n-1)^5 binom(k,r-4)` candidates.
+A self-contained multiclass Sauer proof then bounds the complete table by
+`O_r(n^(r+1))`. A binary trie enumerates all valid prefix colorings, with
+constant work per fixed-degree fiber transition, and constructs the table in
+`O_d(n^(d+1))` time. Bryant–Steel's existing quartet recurrence supplies the
+claimed `O_d(n^(d+2))` optimizer. It retains arbitrary signed weights and exact
+infeasibility handling.
 
-The linear residual bound works even when the residual set is not an input
-cluster. Its proof uses a finite Boolean-cube classification followed by a
-laminar-family argument. The explicit input class is broader than weakly
-compatible split systems; the paper gives a five-taxon witness.
+The earlier residual-list method remains in the appendices and as an independent
+implementation. Its `2|U|^5 binom(k,r-4)` bound can be useful on sparse families.
+An explicit example shows that rooted weak hierarchies strictly extend the
+original weakly-compatible split input class.
 
 ## Deliverables
 
-- `docs/paper.tex`, `docs/paper.pdf`: six-page draft, with complete mathematics,
-  original-source credit, and the formalization boundary.
-- `checks/solver.py`: exact rational optimizer returning an attaining tree.
-- `checks/verify.py`, `checks/verification.json`: independently enumerated finite
-  checks and their recorded output.
-- `lean/DegreeFive/`: complete, source-reviewed **uncompiled** proof drafts.
-- `lean/palomar/DegreeFive/`: 13 independent Challenge/Solution targets,
+- `docs/paper.tex`, `docs/paper.pdf`: nine-page draft with full proofs, source
+  credit, and the formalization boundary.
+- `checks/solver.py`: exact rational optimizer with the new trie enumerator.
+- `checks/verify.py`, `checks/verification.json`: independent finite checks.
+- `lean/DegreeFive/`: complete uncompiled proof sources, including the generic
+  multiclass counting lemma and actual partition-labeling/decoding bridges.
+- `lean/palomar/DegreeFive/`: **24** independent Challenge/Solution targets,
   Comparator configuration and v0.4 metadata.
-- `RESEARCH.md`: source and novelty audit, attempted routes and remaining work.
-- `SUBMISSION.md`: pinned project, verification commands and submission handoff.
-- `palomar-submission.zip`, `PAYLOAD.sha256`: deterministic deliverable package.
+- `RESEARCH.md`, `REVIEW.md`: source audit, proof route, cross-review and limits.
+- `SUBMISSION.md`, `PALOMAR.json`: pinned submission handoff and source coordinates.
+- `palomar-submission.zip`, `PAYLOAD.sha256`: deterministic source payload.
 
 ## Verification status
 
-Passed 302 weak-hierarchy family checks, 4,997 exact decomposition comparisons,
-2,823 pair-generation checks and 4,555 residual-list checks. The finite residual
-audit checks all 32,906 candidate families through five taxa and all 256 cube
-masks. The optimizer matches direct tree scores across 48 signed-rational
-profiles, considering 27,188 literal trees and scoring 1,122 feasible trees.
+The new trie, previous residual enumerator and literal set partitions agree on
+302 weak-hierarchy families and 4,997 decompositions. The checks also cover
+1,033 recognition instances, 1,279 prefix families, 2,823 generating clusters,
+4,555 residual lists, all 32,906 candidate residual families through five taxa,
+and all 256 Boolean-cube masks. The optimizer matches direct tree scoring on
+64 signed-rational profiles, considering 39,256 literal trees and scoring
+1,744 feasible trees. Degree six is included.
 
-The source interfaces are synchronized, the metadata is checked against the
-official v0.4 schema, and the PDF is rendered for visual inspection. These
-checks do not establish Lean elaboration. No Lean compilation, kernel check,
-executed axiom audit, Comparator/NanoDa run, or external Palomar submission
-has occurred. Proof holes occur only in the intentionally incomplete Challenge.
+The proof interfaces and copied definitions are synchronized. Source checks,
+metadata validation and rendered-PDF review are recorded separately from Lean
+elaboration. No Lean compilation, kernel check, executed axiom audit,
+Comparator/NanoDa run or external Palomar submission has occurred. Proof holes
+occur only in the intentional Challenge.
 
-The new finite-set theorems follow the paper's proofs. The algorithmic corollary
-uses the cited published tree/decomposition-table correspondence and quartet
-DP. Those pre-existing results, RAM cost interpretation and Python-to-Lean
-program extraction are outside this formal layer. They are not hidden hypotheses
-of the new residual or enumeration theorems.
+The published tree/decomposition correspondence and quartet recurrence, RAM
+accounting, the standard interval example and Python-to-Lean extraction remain
+outside the formal targets. They are stated openly in the paper; the new
+multiclass count and exact table enumeration do not assume their conclusions.
 
-## Run the exact prototype
+## Run the prototype and checks
 
 ```sh
 python checks/solver.py checks/example.json
 python checks/verify.py
 python lean/scripts/check_interfaces.py
-python checks/package_submission.py
+python checks/check_submission.py
+python checks/package_submission.py --check
 ```
 
-Input taxa are integers `0,...,n-1`, with outgroup `0`. Every cluster excludes
-`0`; all non-root singleton clusters and the full non-root set are required.
-The `degree` is the maximum **unrooted vertex degree**, so each child partition
-has at most `degree-1` parts. Omitted quartet weights are zero. Integers and
-fraction strings such as `"7/2"` are accepted; negative weights are supported.
+Taxa are `0,...,n-1`, with outgroup `0`. Clusters exclude `0`; all non-root
+singletons and the full non-root set are required. `degree` is the maximum
+**unrooted vertex degree**, giving at most `degree-1` child clusters. Omitted
+quartet weights are zero; signed integers and fraction strings such as `"7/2"`
+are supported. The example is a rooted weak hierarchy outside weak split
+compatibility and returns score `7/2`.
 
-The example uses a rooted weak hierarchy that is not a weakly compatible split
-system. The implementation uses Python integers and dictionaries; the paper's
-deterministic time analysis can use an explicit bitset trie. No performance
-claim for large biological datasets is made.
+The implementation uses an actual binary prefix trie and exact Python rational
+arithmetic. Its purpose is a reproducible small-instance optimizer; no claim of
+large biological-dataset scalability is made.
 
 ## Main Lean map
 
-| Paper content | Source theorem |
+| Paper content | Source declarations |
 | --- | --- |
-| Pair closure generators and `k <= |U|^2` | `pair_generated`, `cluster_count` |
-| Crossing residual rigidity | `cube_classification`, `crossing_residual_classification` |
-| Linear residual lists | `residual_entries_count` |
-| Four-taxon signatures | `two_child_signature` |
-| Complete candidate enumeration | `decomposition_signature`, `enumeration_exact` |
-| Explicit table counts | `decomposition_count`, `degree_five_decompositions` |
-| Scalar runtime envelopes | `degree_five_budget`, `degree_exponent` |
-| Strictly broader input family | `strict_scope_example` |
+| Classical multiclass count, reproved | `multiclass_sauer` |
+| Per-label obstruction and dimension | `cube_label_degree`, `weak_hierarchy_ndim` |
+| All-degree complete-table bound | `coloring_count`, `all_degree_decomposition_count` |
+| Prefix trace closure and exact enumeration | `weak_trace`, `prefix_step_exact`, `prefix_enum_exact`, `colored_enumeration_exact`, `prefix_count` |
+| Fast recognition criterion | `weak_iff_pair_closure` |
+| Generating pairs and specialized residual method | Earlier 13 targets, retained in Appendices A–C |
 
-The code uses an explicit finite ambient set and concrete cluster partitions,
-not an abstract assumed optimization oracle. The original DP is cited as such.
+`partition_has_coloring` and `decoded_partition` provide explicit coverage and
+soundness for actual unordered cluster partitions. The source checker matches
+Challenge and Solution target headers to the library; it does not run Lean.
 
-## Credits and license
+## Credits and reproducible handoff
 
-The-Anh Vu-Le directed the research. ChatGPT agents drafted the new proof,
-formalization, software and paper, and independently reviewed key arguments.
-No person has endorsed the manuscript or checked every line. Bryant and Steel
-are credited for the original question, closure/signature background and DP.
-This package follows the repository's Apache-2.0 license.
+The-Anh Vu-Le directed the research. ChatGPT agents drafted and cross-reviewed
+the mathematics, Lean, software and paper. Bryant and Steel are credited for
+the question and quartet recurrence; Haussler and Long are credited for the
+classical multiclass counting framework. No person has endorsed the manuscript
+or certified every proof. The package follows the repository's Apache-2.0 license.
 
-## Reproducible handoff
-
-`PALOMAR.json` records the immutable scoped source revision and exact submission
-paths. `palomar-submission.zip` and `PAYLOAD.sha256` contain the source package;
-`palomar-submission.zip.sha256` records its hash. Run
-`python checks/check_submission.py` and
-`python checks/package_submission.py --check` for static/package checks.
-See `REVIEW.md` for independent checks and explicit verification limits.
+`PALOMAR.json` identifies the immutable scoped source revision and submission
+paths. The archive contains the full payload and `PAYLOAD.sha256`;
+`palomar-submission.zip.sha256` records its hash. Regenerate with
+`python checks/package_submission.py` only after deliberate source changes,
+then update the scoped source coordinates as described in `SUBMISSION.md`.

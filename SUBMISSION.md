@@ -1,6 +1,7 @@
 # Palomar submission handoff
 
-Prepared source package for question `bryant2001.1`; **not submitted**.
+Prepared source package for the full fixed-degree draft resolution of
+`bryant2001.1`; **not submitted**.
 Lean proofs are source-reviewed, complete drafts and deliberately **uncompiled**.
 
 ## Exact source and paths
@@ -18,7 +19,7 @@ and its catalogue entries.
 | Metadata | `lean/palomar/DegreeFive/formalization.yaml` |
 | Challenge module | `DegreeFive.Challenge` |
 | Solution module | `DegreeFive.Solution` |
-| Targets | 13 |
+| Targets | 24 |
 | Manuscript | `docs/paper.pdf` |
 | License | `LICENSE` (Apache-2.0) |
 | Toolchain | `leanprover/lean4:v4.37.0-rc1` |
@@ -59,7 +60,7 @@ or checksum. A source change requires a new scoped commit and updated coordinate
 
 ## Formal boundary and remaining validation
 
-The finite closure, residual-list, signature, exact candidate-enumeration and counting theorems are the formal contribution. The optimization corollary invokes the published Bryant–Steel tree/table correspondence and quartet dynamic program. RAM accounting and Python extraction remain outside the Lean development.
+The formal contribution includes the reproved multiclass Sauer bound, weak-hierarchy dimension bound, literal partition labeling and decoding, trace closure, exact prefix enumeration and all-degree complete-table count. The earlier closure, residual-list and signature targets remain as appendices. The optimization theorem invokes the published Bryant–Steel tree/table correspondence and quartet dynamic program. RAM accounting, the standard interval example and Python/trie extraction remain outside the Lean development.
 
 Proof admissions occur only in the intentionally incomplete Challenge. The
 Solution imports the proof library, not the Challenge. The permitted standard

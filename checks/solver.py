@@ -43,6 +43,16 @@ def closure_table(U, C):
     return H
 
 
+
+def weak_hierarchy_via_closures(U, C):
+    """O(n^3 k) recognition via the three-point pair-closure criterion."""
+    if len(C) > U.bit_count() ** 2:
+        return False
+    H = closure_table(U, C)
+    return all((H[a, b] & (1 << c)) or (H[a, c] & (1 << b)) or
+               (H[b, c] & (1 << a)) for a, b, c in combinations(bits(U), 3))
+
+
 def residual_index(C):
     """Store each unordered pair of disjoint input clusters by its union."""
     result = defaultdict(list)
@@ -61,7 +71,7 @@ def is_partition(parts, V, C):
     return seen == V
 
 
-def enumerate_decompositions(U, C, degree):
+def enumerate_decompositions_residual(U, C, degree):
     """Return all allowed partitions, plus transparent enumeration counters."""
     C = set(C)
     H = closure_table(U, C)
@@ -111,6 +121,60 @@ def enumerate_decompositions(U, C, degree):
     return dict(D), counters
 
 
+
+def enumerate_decompositions(U, C, degree):
+    """Prefix enumeration through a trie of input clusters and the empty set.
+
+    States contain trie nodes for the parent and each positive-color fiber.
+    Appending one label updates each node along one binary edge. Positive labels
+    appear in first-occurrence order, removing factorial duplicate labelings.
+    """
+    C = set(C)
+    taxa = bits(U)
+    children = [[None, None]]
+    terminal = {}
+    for A in C | {0}:
+        node = 0
+        for x in taxa:
+            bit = (A >> x) & 1
+            if children[node][bit] is None:
+                children[node][bit] = len(children)
+                children.append([None, None])
+            node = children[node][bit]
+        terminal[node] = A
+    # Parent node, positive-color nodes, and number of positive labels used.
+    states = [(0, (0,) * (degree - 1), 0)]
+    counters = {"enumerator": "prefix_trie_colorings", "trie_nodes": len(children),
+                "prefix_states": [], "extensions_examined": 0,
+                "largest_prefix_family": 1}
+    for _x in taxa:
+        next_states = []
+        for parent, child_nodes, used in states:
+            for label in range(min(used + 1, degree - 1) + 1):
+                counters["extensions_examined"] += 1
+                next_parent = children[parent][label != 0]
+                if next_parent is None:
+                    continue
+                next_children = tuple(children[node][label == color]
+                                      for color, node in enumerate(child_nodes, start=1))
+                if any(node is None for node in next_children):
+                    continue
+                next_states.append((next_parent, next_children, max(used, label)))
+        states = next_states
+        counters["prefix_states"].append(len(states))
+        counters["largest_prefix_family"] = max(counters["largest_prefix_family"],
+                                                len(states))
+    D = defaultdict(set)
+    for parent, child_nodes, used in states:
+        if 2 <= used < degree:
+            parts = tuple(sorted(terminal[node] for node in child_nodes[:used]))
+            V = terminal[parent]
+            if V in C:
+                D[V].add(parts)
+    counters["distinct_decompositions"] = sum(map(len, D.values()))
+    return dict(D), counters
+
+
 def qkey(a, b, c, d):
     return tuple(sorted((tuple(sorted((a, b))), tuple(sorted((c, d))))))
 
@@ -150,7 +214,7 @@ def optimize(n, C, degree, weights):
         raise ValueError("Clusters must be nonempty subsets excluding outgroup 0")
     if U not in C or any(1 << a not in C for a in range(1, n)):
         raise ValueError("All trivial clusters and the entire non-root taxon set are required")
-    if not weak_hierarchy(C):
+    if not weak_hierarchy_via_closures(U, C):
         raise ValueError("The input cluster family is not a weak hierarchy")
     D, counters = enumerate_decompositions(U, C, degree)
     W = pair_weight_table(n, C, weights)

@@ -1,10 +1,11 @@
 version: v0.4
 project:
-  name: Degree-five quartet optimization from weak hierarchies
-  description: New exact child-partition enumeration for rooted weak hierarchies, giving the d=5 case
-    of Bryant–Steel's question and O_d(n^(2d−3)) for all fixed d≥5. Formal scope is the finite closure,
-    residual-list, signature, exact enumeration and count proofs; the paper applies the published quartet
-    DP.
+  name: Fixed-degree quartet optimization from weak hierarchies
+  description: For every fixed d >= 4, rooted-weak-hierarchy quartet optimization takes O_d(n^(d+2)) arithmetic
+    operations. Together with the published degree-three case this answers Bryant–Steel’s original all-fixed-degree
+    question. The new finite proofs bound Natarajan dimension, count all r-child decompositions by O_r(n^(r+1)),
+    and enumerate the exact table through prefix traces. Signed rational weights and infeasibility are
+    supported by the cited published quartet dynamic program.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -20,7 +21,7 @@ classification:
   - 68R05
   - 92D15
 sources:
-- title: Degree-five quartet optimization from weak hierarchies
+- title: Fixed-degree quartet optimization from weak hierarchies
   authors:
   - The-Anh Vu-Le
   type: original-proof
@@ -39,6 +40,17 @@ sources:
   author_endorsement: not-contacted
   note: Original question after Theorem 3.1; published decomposition-table DP and tree correspondence.
     Pair generation and signature background are reproved. Author PDF inspected at https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/j_alg2.pdf.
+- title: A generalization of Sauer’s lemma
+  authors:
+  - David Haussler
+  - Philip M. Long
+  id: doi:10.1016/0097-3165(95)90001-2
+  type: paper
+  location: Journal of Combinatorial Theory, Series A 71 (1995), 219–240
+  relationship: background
+  author_endorsement: not-contacted
+  note: Classical multiclass counting background. The coarse bound used here is reproved in Sauer.lean,
+    without an added axiom.
 status:
   scope: Complete source-reviewed, UNCOMPILED Lean drafts for every new finite combinatorial ingredient.
     No kernel check, executed dependency audit, Comparator/NanoDa run, external submission or acceptance
@@ -57,9 +69,9 @@ automation:
     models:
     - GPT-6 Astra Pro (ChatGPT)
     framework: ChatGPT parallel agents
-    tool_setup: A research agent derived and drafted the result; the coordinating agent independently
-      checked the residual-cube and signature mathematics. Exact Python checks and PDF rendering were
-      used. Lean compilation was omitted at the user's request.
+    tool_setup: Parallel research and independent cross-review of the Natarajan dimension, multiclass
+      counting recurrence, exact prefix enumeration, pair-closure recognition and earlier residual route;
+      exact Python checks against literal partitions and trees; LaTeX rendering. No Lean compilation.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
@@ -70,10 +82,11 @@ automation:
     review or source-author endorsement is asserted. The named human directed this work; the mathematical
     draft, software and Lean source were produced by ChatGPT agents. Human expert endorsement is not claimed.
 fidelity:
-  divergences: The finite new theorems use the same definitions and proofs as the paper. Theorem 1.1 additionally
-    uses Bryant–Steel's published tree/decomposition-table correspondence and quartet DP, and standard
-    RAM accounting; these are explicitly outside the Lean source layer. Python is independently checked,
-    not extracted.
+  divergences: The new finite counting, dimension, prefix-enumeration and recognition statements follow
+    the paper exactly. Theorem 1.1 applies the published Bryant–Steel tree/table correspondence and quartet
+    recurrence; that background, RAM accounting, rational bit complexity and Python/trie extraction are
+    outside the formal layer. The unnumbered interval-count illustration is not a formal target. All proof
+    scripts remain uncompiled.
 review:
   status: agent-reviewed; uncompiled draft
   reviewers:
@@ -83,56 +96,100 @@ review:
 alignment:
   namespace: DegreeFiveChallenge
   statements:
-  - source: 'Lemma 2.1: pair generation'
+  - source: 'Lemma A.1: pair generation'
     lean: DegreeFiveChallenge.pair_generated
     module: DegreeFive.Solution
-    status: source-draft-uncompiled
-  - source: 'Lemma 2.1: cluster cardinality'
+    status: complete source proof; uncompiled
+  - source: 'Lemma A.1: cluster cardinality'
     lean: DegreeFiveChallenge.cluster_count
     module: DegreeFive.Solution
-    status: source-draft-uncompiled
-  - source: 'Lemma 3.1: finite Boolean-cube calculation'
+    status: complete source proof; uncompiled
+  - source: 'Lemma B.1: finite Boolean-cube classification'
     lean: DegreeFiveChallenge.cube_classification
     module: DegreeFive.Solution
-    status: source-draft-uncompiled
-  - source: 'Lemma 3.1: crossing rigidity'
+    status: complete source proof; uncompiled
+  - source: 'Lemma B.1: crossing rigidity'
     lean: DegreeFiveChallenge.crossing_residual_classification
     module: DegreeFive.Solution
-    status: source-draft-uncompiled
-  - source: 'Theorem 3.2: linear residual lists'
+    status: complete source proof; uncompiled
+  - source: 'Theorem B.2: linear residual lists'
     lean: DegreeFiveChallenge.residual_entries_count
     module: DegreeFive.Solution
-    status: source-draft-uncompiled
-  - source: 'Lemma 2.2: two-child signatures'
+    status: complete source proof; uncompiled
+  - source: 'Lemma A.2: two-child signatures'
     lean: DegreeFiveChallenge.two_child_signature
     module: DegreeFive.Solution
-    status: source-draft-uncompiled
-  - source: 'Theorem 4.1: completeness witness'
+    status: complete source proof; uncompiled
+  - source: 'Theorem C.1: completeness witness'
     lean: DegreeFiveChallenge.decomposition_signature
     module: DegreeFive.Solution
-    status: source-draft-uncompiled
-  - source: 'Theorem 4.1: exact filtered enumeration'
+    status: complete source proof; uncompiled
+  - source: 'Theorem C.1: exact residual enumeration'
     lean: DegreeFiveChallenge.enumeration_exact
     module: DegreeFive.Solution
-    status: source-draft-uncompiled
-  - source: 'Theorem 4.1: explicit count'
+    status: complete source proof; uncompiled
+  - source: 'Theorem C.1: residual candidate count'
     lean: DegreeFiveChallenge.decomposition_count
     module: DegreeFive.Solution
-    status: source-draft-uncompiled
-  - source: 'Theorem 1.1: new degree-five table bound'
+    status: complete source proof; uncompiled
+  - source: 'Appendix C: specialized degree-five residual bound'
     lean: DegreeFiveChallenge.degree_five_decompositions
     module: DegreeFive.Solution
-    status: source-draft-uncompiled
-  - source: 'Theorem 1.1: scalar operation envelope'
+    status: complete source proof; uncompiled
+  - source: 'Appendix C: degree-five arithmetic envelope'
     lean: DegreeFiveChallenge.degree_five_budget
     module: DegreeFive.Solution
-    status: source-draft-uncompiled
-  - source: 'Theorem 1.1: all fixed-degree exponent'
+    status: complete source proof; uncompiled
+  - source: 'Appendix C: earlier residual-method exponent'
     lean: DegreeFiveChallenge.degree_exponent
     module: DegreeFive.Solution
-    status: source-draft-uncompiled
-  - source: 'Proposition 4.2: strict scope witness'
+    status: complete source proof; uncompiled
+  - source: 'Proposition C.2: strict weak-hierarchy scope witness'
     lean: DegreeFiveChallenge.strict_scope_example
     module: DegreeFive.Solution
-    status: source-draft-uncompiled
+    status: complete source proof; uncompiled
+  - source: 'Lemma 2.1: coarse multiclass Sauer bound'
+    lean: DegreeFiveChallenge.multiclass_sauer
+    module: DegreeFive.Solution
+    status: complete source proof; uncompiled
+  - source: 'Lemma 2.2: at most two incidences per color'
+    lean: DegreeFiveChallenge.cube_label_degree
+    module: DegreeFive.Solution
+    status: complete source proof; uncompiled
+  - source: 'Theorem 2.3: dimension bound'
+    lean: DegreeFiveChallenge.weak_hierarchy_ndim
+    module: DegreeFive.Solution
+    status: complete source proof; uncompiled
+  - source: 'Theorem 2.3: valid coloring count'
+    lean: DegreeFiveChallenge.coloring_count
+    module: DegreeFive.Solution
+    status: complete source proof; uncompiled
+  - source: 'Theorem 2.3: all child-count decomposition bound'
+    lean: DegreeFiveChallenge.all_degree_decomposition_count
+    module: DegreeFive.Solution
+    status: complete source proof; uncompiled
+  - source: 'Section 3: weak hierarchy under restriction and empty adjunction'
+    lean: DegreeFiveChallenge.weak_trace
+    module: DegreeFive.Solution
+    status: complete source proof; uncompiled
+  - source: 'Theorem 3.1: exact extension step'
+    lean: DegreeFiveChallenge.prefix_step_exact
+    module: DegreeFive.Solution
+    status: complete source proof; uncompiled
+  - source: 'Theorem 3.1: exact prefix enumeration'
+    lean: DegreeFiveChallenge.prefix_enum_exact
+    module: DegreeFive.Solution
+    status: complete source proof; uncompiled
+  - source: 'Theorem 3.1: literal partition decoding'
+    lean: DegreeFiveChallenge.colored_enumeration_exact
+    module: DegreeFive.Solution
+    status: complete source proof; uncompiled
+  - source: 'Theorem 3.1: retained-prefix cardinality bound'
+    lean: DegreeFiveChallenge.prefix_count
+    module: DegreeFive.Solution
+    status: complete source proof; uncompiled
+  - source: 'Lemma A.3: pair-closure recognition'
+    lean: DegreeFiveChallenge.weak_iff_pair_closure
+    module: DegreeFive.Solution
+    status: complete source proof; uncompiled
 acknowledgements: Lean 4, Mathlib, and the original work of Bryant and Steel.
