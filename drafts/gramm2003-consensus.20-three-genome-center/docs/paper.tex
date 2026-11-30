@@ -1,0 +1,234 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Breakpoint Center is NP-complete for three signed genomes}
+\author{AI-generated research draft (human authorship unassigned)}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gramm (2003, Section 7.5, Question 3) asked whether Breakpoint Center
+is NP-hard already for three signed gene orderings. We establish
+NP-completeness even when all three inputs are positive and fixed
+endpoints are required. A cyclic arrangement of three disjoint copies
+of a tight breakpoint-median instance balances its three distances.
+Unlike a naive copying argument, saturation of the global adjacency
+lower bound forces every connecting adjacency, excludes unsupported
+adjacencies, and excludes sign changes. This gives a polynomial
+many-one reduction and a stronger promise on the radius.
+\end{abstract}
+
+\section{Model and earlier work}
+A linear signed genome on $n$ distinct genes is a signed permutation
+with fixed positive sentinels $s,t$. Its $n+1$ adjacencies are the
+consecutive ordered signed pairs, identifying $(g,h)$ with
+$(-h,-g)$ (equivalently the unordered pairs of physical extremities).
+Only the two sentinels at the ends are not genes. For genomes $X,Y$
+write $d(X,Y)=|A(X)\setminus A(Y)|$, which equals the reverse
+difference because the adjacency sets have equal cardinality.
+Breakpoint Center asks if some signed genome has distance at most $D$
+from each of three given signed genomes.
+
+This is the model in Gramm's thesis \cite{gramm}, pp.\ 111--112 and
+135. Bryant \cite{bryant}, Lemma 3 (crediting Sankoff and Blanchette)
+and Theorem 4, proves NP-hardness of deciding whether three positive
+circular signed genomes attain the adjacency lower bound. The
+cyclic role-balancing idea is related to median-to-closest reductions
+for other genome distances in Cunha, Sau and Souza \cite{cunha24}.
+The directed unsigned breakpoint problem studied by Bulteau et al.\
+\cite{bulteau} is a distinct model, so its hardness does not by itself
+answer the signed question. The closest-genome complexity literature
+\cite{cunha20,cunha24} motivates the fixed-three restriction.
+
+\section{Saturation}
+Let $I_0,I_1,I_2$ be input adjacency sets, each of size $m$.
+On a finite universe $U$ containing every possible adjacency,
+let $w(e)$ be the number of inputs containing $e$,
+$b(e)=\max(w(e)-1,0)$ and $B=\sum_{e\in U} b(e)$.
+For a candidate set $C$ define $x(e)=1$ if $e\in C$, and zero otherwise.
+Define $\ell(w,x)=x(3-w)$ and
+\[
+ q(w,x)=\begin{cases}
+  1 & x=1,\ w=0,\\
+  0 & x=1,\ w>0,\\
+  \max(w-1,0)& x=0.
+ \end{cases}
+\]
+\begin{lemma}[Pointwise and summed slack]
+For $0\le w\le3$ integer and $x\in\{0,1\}$,
+\[
+ \ell(w,x)=2x-\max(w-1,0)+q(w,x).
+\]
+Furthermore $q\ge0$, and $q=0$ iff $x=1$ implies $w>0$ and
+$w>1$ implies $x=1$. For any candidate with $|C|=m$,
+\[
+ \sum_{i=0}^2 d(C,I_i)
+ =2m-B+|\{e\in C:w(e)=0\}|+
+   \sum_{e\in U\setminus C} b(e).
+ \tag{1}
+\]
+In particular $\sum_i d(C,I_i)\le 2m-B$ iff every selected
+adjacency is supported and every multiply supported adjacency is selected.
+\end{lemma}
+\begin{proof}
+For $x=0$, the two bonus terms cancel; for $x=1$, distinguish
+$w=0$ and $w\ge1$. This proves all three pointwise assertions.
+Sum over $U$ and use equal cardinalities. A sum of nonnegative
+integers vanishes iff every summand does.
+\end{proof}
+Write $L=2m-B$. Since $\sum_e w(e)=3m$ and at most $m$ edges
+can appear in all three inputs in total weight units, more directly
+$B=3m-|\bigcup_i I_i|\le 2m$, so $L\ge0$.
+
+\begin{lemma}[Positive sign propagation]
+If the inputs are positive, every supported signed path with
+positive starting sentinel has only positive genes.
+\end{lemma}
+\begin{proof}
+An adjacency of a positive genome connects a tail to a head.
+Consecutive genes of opposite signs would connect two heads or
+two tails and hence would be unsupported, including at the
+initial sentinel. Thus signs are constant along the path.
+Equivalently, if a path has a natural-number rank increasing
+along its arcs and every nonsource vertex has a predecessor,
+induction on rank propagates equality of signs from the source.
+\end{proof}
+
+\section{The three-copy construction}
+For the circular positive instance of Bryant's tight-bound
+decision problem, choose any anchor gene $a$, rotate each ordering to
+start at $a$, and split $a$ into source $s$ and sink $t$. All input
+adjacencies correspond bijectively to directed arcs between these
+$m+1$ vertices, including $s$'s outgoing and $t$'s incoming arcs.
+Every positive path using the vertices once corresponds to a positive
+circular genome by identifying the endpoints back to $a$.
+Thus the split instance is tight iff the circular instance is tight.
+The same $m,B,L$ apply.
+
+For a support relation $R$ and mandatory relation $M$ on the
+vertex set $V$, define a saturated path as a spanning directed
+$s$--$t$ path using only arcs in $R$ and containing every arc in $M$.
+Let $\operatorname{glue}(R)$ be the relation on
+$\{0,1,2\}\times V$ consisting of copies of $R$ within blocks
+and the two bridges $(0,t)\to(1,s)$, $(1,t)\to(2,s)$.
+Define $\operatorname{glue}(M)$ in the same way.
+\begin{lemma}[Path gluing and restriction]
+There is a saturated path for $(R,M)$ iff there is a saturated path
+from $(0,s)$ to $(2,t)$ for
+$(\operatorname{glue}(R),\operatorname{glue}(M))$.
+\end{lemma}
+\begin{proof}
+In the forward direction concatenate the three copies of the witness
+and the bridges. In the reverse direction the bridges are mandatory.
+There are no other supported cross-block arcs. Starting at $(0,s)$,
+the path must exhaust block zero before taking its bridge, since
+it cannot return to block zero. Its first block gives the required
+path, and all mandatory arcs in that block are selected.
+
+For the rank-certificate formulation used in Lean, a path is a
+relation with no arc into $s$ or out of $t$, exactly one outgoing
+arc for each vertex except $t$, exactly one incoming arc for each
+vertex except $s$, and a natural-number rank strictly increasing
+along arcs and uniformly bounded by $b$. On a finite vertex set
+these conditions imply a spanning path: repeatedly taking
+predecessors strictly decreases rank until reaching $s$, and
+uniqueness of successor then places every vertex on the same path.
+The gluing construction preserves the degree conditions and uses
+rank $jb+r(v)$ in block $j$. Restriction to block zero preserves
+ranks and uniqueness. For an internal vertex other than $(0,t)$
+every successor is in block zero, and for a nonsource vertex every
+predecessor is in block zero. The mandatory outgoing bridge of
+$(0,t)$ rules out any internal outgoing arc there. Thus restriction
+preserves each path-certificate condition.
+\end{proof}
+
+For $i=0,1,2$, form input $J_i$ by concatenating the disjoint
+copies $j=0,1,2$ of $I_{i+j\bmod3}$ in that order. Outer endpoints
+$(0,s),(2,t)$ are the fixed sentinels; the four other copies of
+sentinels are ordinary positively oriented genes. All bridges
+are common to all three inputs. Therefore each $J_i$ has
+$m'=3m+2$ adjacencies and its bonus is $B'=3B+4$.
+Set $D=L$. The aggregate lower bound is
+\[
+ 2m'-B'=2(3m+2)-(3B+4)=3L. \tag{2}
+\]
+
+\begin{theorem}
+Breakpoint Center for exactly three signed fixed-end genomes is
+NP-complete even if all three inputs are positive and the radius is
+one third of the aggregate adjacency lower bound.
+\end{theorem}
+\begin{proof}
+If $P$ is a positive source witness of total distance $L$, concatenate
+three copies of $P$. The bridges agree with every $J_i$. If the
+three source distances are $a,b,c$ then the new distances are
+$a+b+c$, $b+c+a$, $c+a+b$, all equal to $L$.
+
+Conversely, any signed center within radius $L$ has aggregate
+distance at most $3L$. By (1) and (2) it must attain exactly $3L$
+and each of its three distances is exactly $L$.
+Consequently every adjacency is supported and every multiply
+supported one is selected, in particular both bridges.
+The preceding sign lemma makes the center positive.
+The support and mandatory relations of the new instance are
+precisely the glued relations of the source instance. The path
+lemma gives a supported, mandatory-containing source path.
+Equation (1) shows that it has total distance exactly $L$.
+Identifying its endpoints yields the desired positive circular
+median.
+
+The reduction uses only $3m+1$ ordinary genes, three input permutations
+and a radius computable by counting adjacency multiplicities.
+This takes polynomial time (deterministically $O(m\log m)$ comparisons
+by sorting). Bryant's tight-bound decision problem is NP-hard.
+A signed candidate and its three distances can be checked in
+polynomial time, proving NP membership. The same restriction
+implies para-NP-hardness when parameterized only by the number
+of input genomes.
+\end{proof}
+
+\section{Formalization and reproducibility}
+The Lean draft uses the same finite support weights, Boolean choices,
+ranked directed paths and bridges as the proofs. The Challenge and
+Solution have identical declarations: edge identity, slack
+nonnegativity, zero-slack condition, finite sum identity and saturation
+equivalence (Lemma 1); sign induction (Lemma 2); monotonicity,
+restriction, gluing and saturated path equivalence (Lemma 3);
+scaled bound, cyclic distance equality and forced equal radii
+(Theorem 4). The encoding of actual signed permutations as
+adjacency sets and finite ranked paths, the anchor split, the
+combinatorial counts of target edges and their weights, the
+polynomial-time construction and Bryant's external hardness theorem
+are given in ordinary mathematics above, not formalized as
+computational-complexity objects. Hence the Lean files certify a draft
+of the core reduction, not a kernel-checked NP-completeness theorem.
+Source scripts are manually reviewed but uncompiled; Comparator and
+NanoDa have not been executed.
+
+The companion standard-library Python script checks the source/target
+equivalence on 221 small source triples (189 yes, 32 no) and
+884 slack identities on arbitrary signed mixed-block candidates.
+The positive supported target paths are searched exactly; the
+mathematical saturation argument excludes other feasible paths.
+These tests supplement rather than replace the proof.
+
+\begin{thebibliography}{9}
+\bibitem{gramm} J. Gramm. \emph{Fixed-Parameter Algorithms for the
+Consensus Analysis of Genomic Data}. PhD thesis, 2003.
+\url{https://d-nb.info/973911271/34}.
+\bibitem{bryant} D. Bryant. The complexity of the breakpoint median
+problem. Technical report, 1998. Lemma 3 and Theorem 4.
+\url{https://gi.cebitec.uni-bielefeld.de/_media/teaching/2020winter/cg/b1998.pdf}.
+\bibitem{cunha20} L. F. I. Cunha et al. Closest genome problems.
+Discrete Applied Mathematics, 2020.
+\url{https://doi.org/10.1016/j.dam.2019.04.002}.
+\bibitem{bulteau} L. Bulteau et al. Sorting by Multi-Cut Rearrangements.
+Algorithms, 14(6), 169, 2021.
+\url{https://doi.org/10.3390/a14060169}.
+\bibitem{cunha24} L. F. I. Cunha, I. Sau, and U. S. Souza.
+On the complexity of the closest and median genome problems.
+2024, Section 4.1. Cited for role-balancing constructions,
+not as the source of the signed-three result.
+\end{thebibliography}
+\end{document}

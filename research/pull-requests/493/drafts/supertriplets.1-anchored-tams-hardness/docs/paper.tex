@@ -1,0 +1,203 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\title{Exact hardness of asymmetric triplet median supertrees with a common taxon}
+\author{Research draft}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+The asymmetric triplet median supertree problem (TAMS) of Ranwez, Criscuolo
+and Douzery (2010) permits polytomies in the output, charging one for
+an unresolved source resolution and two for a conflicting resolution.
+We prove the decision problem NP-complete even for resolved three-leaf
+source trees all containing a common taxon, with exactly one source per
+pair of other taxa. More generally, for a directed arc multiset the
+corresponding common-taxon instance has optimum exactly twice the
+minimum number of backward arcs in an ordering. Two deterministic
+opposite tie-breaks round every multifurcating candidate to an anchored
+caterpillar of no greater cost. This extends the common-taxon reduction
+of Bryant (1997), credited there to Tandy Warnow, for maximum compatible
+rooted triples to the distinct asymmetric loss.
+\end{abstract}
+
+\section{Question and prior work}
+Section 2.1 of SuperTriplets \cite{ranwez} asks whether TAMS is NP-hard
+(catalogue question \texttt{supertriplets.1}). On a resolved source
+triplet the original objective charges 0 for agreement, 1 for an
+unresolved restriction of the candidate, and 2 for a conflicting
+resolution; unresolved source triplets contribute 0. In particular
+unresolved candidates cannot simply be discarded by an arbitrary binary
+refinement. The maximum-compatible-triples hardness of Bryant
+\cite[Theorem 2.17, p.~40]{bryant}, and the binary triplet supertree
+problem of Lin et al.~\cite{lin}, concern a different loss. Bryant's
+common-taxon construction (attributed to Tandy Warnow) is our starting
+point, not a new reduction gadget. Byrka et al.~\cite{byrka} establish
+related approximation and hardness results for triplet consistency.
+The new ingredient in this draft is the exact two-order rounding for
+the asymmetric loss, valid even with unresolved outputs. We found no
+explicit earlier statement of this TAMS rounding in our literature
+search; this is not a claim of exhaustive priority.
+
+\section{The exact reduction}
+Let $V=\{0,\ldots,n-1\}$ be a finite label set and $x\notin V$.
+For each arc $(a,b)$, $a\ne b$, in a directed arc multiset $E$ form the
+resolved source triplet $xa\mid b$. Repeated arcs are repeated sources.
+Let $L(T)$ denote the TAMS cost of a rooted phylogenetic tree on
+$V\cup\{x\}$. When isolated labels are not present in the union of
+source trees they can be omitted without affecting either optimum.
+For an injective rank $r:V\to\mathbb{N}$ write
+$B(r)=|\{(a,b)\in E:r(a)>r(b)\}|$ with multiplicity.
+
+\paragraph{Spine representation.}
+For each leaf $a\ne x$, its attachment vertex on the root--$x$ path is
+$\operatorname{lca}(x,a)$. Assign ranks increasing away from $x$ along
+this path. Let $s(a)$ identify the first child off the path at its
+attachment vertex. The ranks and child labels constitute a view
+$v=(q,s)$. The exact contribution of an arc is
+\[
+\ell_v(a,b)=
+\begin{cases}
+0&q(a)<q(b),\\
+2&q(b)<q(a),\\
+2&q(a)=q(b),\ s(a)=s(b),\\
+1&q(a)=q(b),\ s(a)\ne s(b).
+\end{cases}
+\]
+Indeed, unequal attachment vertices give the two opposite
+$x$-containing resolutions. Equal attachment vertices give $ab\mid x$
+when the leaves lie in the same off-spine child, and the unresolved
+triplet when they occupy different off-spine children.
+Every such pair of maps $q,s:V\to\mathbb{N}$ is realizable as a rooted
+tree for these observations: sort the distinct occupied ranks and
+construct a spine with one attachment vertex per rank; at each vertex
+use a leaf or a star subtree for each nonempty side class. Attach $x$
+at the bottom. Empty ranks are immaterial. An injective rank is
+realized by a binary caterpillar with $x$ in its bottom cherry (for
+$n\ge 1$; the singleton case is trivial).
+Consequently $\sum_{e\in E}\ell_v(e)=L(T)$ exactly on the relevant
+observations, and no additional topological constraints on the view
+are needed.
+
+\begin{lemma}[Two-order rounding]
+For any view $v$, set
+\[
+r_+(a)=(n+1)q(a)+a,\qquad
+r_-(a)=(n+1)q(a)+(n-a).
+\]
+Both ranks are injective and preserve strict comparisons of $q$.
+If $b_r(a,b)$ is the indicator of a backward arc under an injective
+rank, then
+\[
+ b_{r_+}(a,b)+b_{r_-}(a,b)\le \ell_v(a,b).
+\]
+\end{lemma}
+\begin{proof}
+Both tie keys lie in $[0,n]$, so the factor $n+1$ separates distinct
+$q$ values. Within a tie class the keys are injective and reverse
+one another. For a strictly forward arc, both indicators are zero;
+for a strictly backward arc both are one. In a tie exactly one is
+one, and the original loss is either one or two. These cases exhaust
+distinct endpoints.
+\end{proof}
+
+\begin{theorem}[Exact correspondence]
+For every finite arc multiset $E$:
+\begin{enumerate}
+\item Every view has an injective rank $r$ with
+$2B(r)\le\sum_{e\in E}\ell_v(e)$.
+\item For every view with injective rank $r$, its loss is $2B(r)$.
+\item For every integer $k\ge0$, a view with loss at most $2k$
+exists if and only if an injective rank with at most $k$ backward
+arcs exists.
+\end{enumerate}
+Thus the optimum TAMS loss on the corresponding instance equals
+twice the minimum feedback arc set size.
+\end{theorem}
+\begin{proof}
+Sum the preceding lemma over $E$; choose whichever of $r_+$ and $r_-$
+has fewer backward arcs. This proves (1). When ranks are injective,
+ties never occur and the first two cases of the loss formula prove
+(2). For (3), apply (1) in one direction and realize an injective
+rank as a caterpillar in the other. Finally, the backward arcs of any
+ordering form a feedback arc set; conversely a topological order
+after deleting any feedback arc set has at most that many backward
+arcs. Taking minima yields the exact formula. Both tie-break scores
+and the corresponding caterpillar can be constructed in polynomial time.
+\end{proof}
+
+\begin{corollary}[NP-completeness]
+TAMS is NP-complete in its decision version even with a single common
+taxon and exactly one resolved three-taxon input tree for every
+unordered pair of other taxa. The unrestricted optimization problem
+is NP-hard, even if nonbinary solutions are allowed.
+\end{corollary}
+\begin{proof}
+Take the NP-hard minimum feedback arc set problem on tournaments
+(Charbit, Thomass\'e and Yeo \cite{charbit}). Make one source tree
+$xa\mid b$ for each tournament arc $a\to b$ and map the threshold
+$k$ to $2k$. The construction has quadratic size in the number
+of vertices and Theorem 1 gives both implications. The nonbinary
+case is explicitly covered by the spine formula and rounding, not
+by assuming an optimal candidate is binary. Membership in NP follows
+because a rooted tree with no unary internal vertices has at most
+$2|L|-1$ vertices, and its objective against the input forest can
+be evaluated by enumerating all triples in each source tree and
+testing their restrictions using lowest common ancestors.
+\end{proof}
+
+\paragraph{Algorithmic consequences.}
+For the anchored case, rounding followed by conversion to a feedback
+arc set and conversely ordering followed by conversion to a caterpillar
+preserves approximation factors for the minimization objective.
+An exact subset DP on the other taxa uses $F(\varnothing)=0$ and
+\[
+ F(S)=\min_{v\in S}\{F(S\setminus\{v\})+
+          |\{(v,u)\in E:u\in S\setminus\{v\}\}|\}.
+\]
+The recurrence considers the last vertex in an ordering, counts its
+new backward arcs, and covers all orders. Precomputing outgoing counts
+for every subset and vertex by stripping one element gives
+$O(n2^n+|E|+n^2)$ time and $O(n2^n)$ space with unit-cost integer
+arithmetic, and backtracking yields an optimum anchored caterpillar
+of loss $2F(V)$. This standard ordering DP is included as an
+algorithmic consequence, not claimed as a new ordering algorithm.
+No polynomial-time approximation claim is made for general TAMS.
+
+\paragraph{Verification boundary.}
+The Lean draft formalizes the displayed spine-loss definition,
+Lemma 1 (pair rounding), and all three parts of Theorem 1 on
+the finite view representation. The equivalence between tree
+restrictions and views, the classical feedback-arc-set theorem,
+the polynomial encoding and NP membership, and the DP complexity
+are proved or cited in prose, rather than formalized as complexity
+theory in Lean. The proof source and challenge are supplied for
+Palomar; neither Lean compilation nor Comparator execution has been
+performed. An independent exhaustive hierarchy enumeration tests
+all tournaments on two through four nonanchor labels. No human
+review or proof-kernel verification is asserted.
+
+\begin{thebibliography}{9}
+\bibitem{ranwez} V.~Ranwez, A.~Criscuolo, E.~J.~P.~Douzery.
+SuperTriplets: a triplet-based supertree approach to phylogenomics.
+Bioinformatics 26 (2010), i115--i123.
+\href{https://doi.org/10.1093/bioinformatics/btq196}{doi:10.1093/bioinformatics/btq196}.
+\bibitem{bryant} D.~Bryant. Building trees, hunting for trees, and
+comparing trees. PhD thesis, University of Canterbury, 1997.
+Theorem 2.17, p.~40.
+\href{https://ir.canterbury.ac.nz/server/api/core/bitstreams/9384ad0c-f1fd-4724-9266-4d93fcb4b95b/content}{Thesis}.
+\bibitem{lin} Lin et al. Triplet supertree heuristics for the tree of life.
+BMC Bioinformatics 10(Suppl 1) (2009), S8.
+\href{https://doi.org/10.1186/1471-2105-10-S1-S8}{DOI}.
+\bibitem{byrka} J.~Byrka, S.~Guillemot, J.~Jansson.
+New results on optimizing rooted triplets consistency.
+Discrete Applied Mathematics (2010).
+\href{https://doi.org/10.1016/j.dam.2010.03.004}{DOI}.
+\bibitem{charbit} P.~Charbit, S.~Thomass\'e, A.~Yeo.
+The minimum feedback arc set problem is NP-hard for tournaments.
+Combinatorics, Probability and Computing 16 (2007), 1--4.
+\href{https://doi.org/10.1017/S0963548306007887}{DOI}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,261 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\dist}{d}
+\newcommand{\rad}{R}
+\newcommand{\meetp}{P}
+\title{One-sided infinity-norm additive tree fitting is NP-complete}
+\author{Research draft directed by The-Anh Vu-Le\\AI-generated; not human-reviewed}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Farach, Kannan and Warnow asked in 1995 whether the minimum increment of a
+nonnegative dissimilarity matrix to an additive tree in the infinity norm
+is polynomially computable. We answer negatively unless P=NP, even for
+the fixed decision threshold four, and exclude approximation factors
+strictly below \(33/32\). The reduction adapts the literal and clause
+gadgets of Agarwala et al.'s two-sided fitting hardness proof. A
+nonnegative clipping transformation preserves all necessary constraints;
+a new rooted-product argument establishes the one-sided gap without
+subtracting potentially negative pendant lengths.
+\end{abstract}
+
+\section{Problem and previous work}
+For a symmetric rational matrix \(M\) with zero diagonal and nonnegative
+entries, let \(w(M)\) be the infimum of \(w\geq 0\) for which a tree with
+nonnegative real edge lengths has leaf distances \(d\) satisfying
+\[
+ M_{xy}\leq d(x,y)\leq M_{xy}+w \qquad(x\neq y).
+\]
+Zero pendant lengths are allowed. The input is a dissimilarity, not
+necessarily a metric. For a fixed topology feasibility is a rational
+linear program. There are finitely many binary labelled topologies,
+and polytomies can be refined using zero lengths. The infimum is
+attained: in a bounded sublevel set all useful edge lengths are bounded
+by the maximum allowed pair distance. A star always gives a finite
+upper bound.
+
+Section 10 of Farach, Kannan and Warnow \cite{farach} asks for a polynomial
+algorithm for this one-sided objective. Agarwala et al.\ \cite{agarwala}
+prove NP-completeness and a \(9/8\) approximation barrier for the
+two-sided infinity-norm objective. Their proof provides the gadget
+design used below, but the objectives differ. We do not assume that a
+uniform subtraction from a tree metric remains a tree metric.
+Two prior repository screening notes (linked in README) expressly
+left this bridge open. We found no direct resolution of the one-sided
+formulation in the literature searches recorded in RESEARCH.md.
+
+\begin{theorem}[Resolution and gap]\label{thm:main}
+Given a 3-CNF formula with three distinct variables per clause, a
+nonnegative integer dissimilarity \(M\) can be constructed in
+polynomial time such that
+\[
+ \text{SAT}\Rightarrow w(M)\leq4,\qquad
+ \text{UNSAT}\Rightarrow w(M)\geq 4+\tfrac18=\tfrac{33}{8}.
+\]
+The decision problem at threshold four is NP-complete. In particular,
+unless P=NP there is no polynomial-time exact algorithm and no
+polynomial-time approximation with ratio strictly below \(33/32\).
+\end{theorem}
+
+\section{Nonnegative clipping and the source witnesses}
+For a two-sided center matrix \(D\) put \(M_{xy}=\max(0,D_{xy}-2)\).
+If \(|d-D|\leq2\) entrywise and \(d\geq0\), then \(M\leq d\leq M+4\).
+Conversely, on any entry where \(D_{xy}\geq2\), a one-sided fit at
+\(4+\eta\) implies
+\[
+ D_{xy}-2\leq d(x,y)\leq D_{xy}+2+\eta. \tag{1}
+\]
+These are the two clipping lemmas (\texttt{clip\_complete},
+\texttt{guarded\_interval}).
+
+Use the literal and clause points of \cite[Section 5]{agarwala}, with
+their large constant set to \(r=10\). There is a point \(v\), one
+hub \(h_i\) and two literal points \(x_i^0,x_i^1\) for every variable,
+and three points \(c_{C,0},c_{C,1},c_{C,2}\) for every clause \(C\).
+Let \(y_{C,k}\) be its \(k\)-th literal. The following explicit
+completion of the source's interval matrix avoids negative centers.
+Give unordered distinct pairs the following \(M\) values; the diagonal
+is zero. Define \(D=M+2\) off the diagonal and \(D=0\) on it.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Pair & \(M\)\\
+\midrule
+\(v,h_i\), \(v,c_{C,j}\), \(h_i,c_{C,j}\) & 0\\
+\(v,x_i^b\) & 7\\
+\(h_i,h_j\), \(i\ne j\) & 2\\
+\(h_i,x_i^b\) & 6\\
+\(h_i,x_j^b\), \(i\ne j\) & 10\\
+\(x_i^0,x_i^1\) & 20\\
+\(x_i^b,x_j^{b'}\), \(i\ne j\) & 18\\
+\(c_{C,j},y_{C,k}\), \(j\ne k\) & 7\\
+\(c_{C,j}\), any other literal & 9\\
+\(c_{C,j},c_{C,k}\), \(j\ne k\) & 2\\
+\(c_{C,j},c_{C',k}\), \(C\ne C'\) & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Distinct variables in each clause make the two clause--literal rows
+unambiguous. The standard NP-complete restriction to clauses on
+distinct variables follows, for example, by removing tautological
+clauses and padding shorter clauses with fresh variables using
+\((a\lor b\lor z)\land(a\lor b\lor\neg z)\).
+
+For completeness, here is the source witness layout with the explicit
+table. Start with a star rooted at \(v\), with a distinct arm for
+each literal. Put the true literal at radius 9 and the false literal
+at radius 11, and \(h_i\) at radius 1 on the false arm of variable \(i\).
+For each satisfied clause choose a true index \(k\). Put \(c_{C,k}\)
+at the root; for each \(j\ne k\), put \(c_{C,j}\) at radius 2 on the
+arm of the remaining index in \(\{0,1,2\}\setminus\{j,k\}\).
+Distinct labels at coincident locations become leaves by zero edges.
+In a star, same-arm distances are absolute radius differences and
+different-arm distances are sums. Thus hub--own-literal distances
+equal 10, opposite literals are at distance 20, other literal pairs
+lie in \([18,22]\), and root--literal distances lie in \([9,11]\).
+A hub is at distance 1 or 3 from clause points. A constrained
+clause--literal distance is in \([7,11]\): the root case has
+radius 9 or 11, and in the other case one literal is the chosen
+true one on a different arm, while the other is on the clause point's
+arm. An unconstrained clause--literal distance is in \([9,13]\),
+since the clause point cannot lie on that literal's arm except at
+the root. Within one clause the clause distances are 2 or 4; across
+clauses they are between 0 and 4. The other table entries follow from
+the same radius sums. Hence every distance is in \([M,M+4]\), or
+equivalently within 2 of \(D\) off-diagonal. This supplies the
+satisfiable-instance witness of the source construction, with all
+centers explicit. This known gadget-completeness direction is the
+parameter \texttt{source\_complete} in the Lean transfer theorem;
+the manuscript does not claim it as a new theorem of the source.
+
+\section{New one-sided soundness}
+Root any feasible tree at \(v\). Write \(R_x=d(v,x)\) and let \(P_{xy}\)
+be the length of the shared portion of the paths from \(v\) to \(x,y\).
+Then
+\[
+ d(x,y)=R_x+R_y-2P_{xy},\quad 0\leq P_{xy}\leq R_x,\quad
+ P_{xy}=P_{yx},\quad P_{xz}\geq\min(P_{xy},P_{yz}). \tag{2}
+\]
+The last inequality follows because any initial segment shared with
+the path to \(y\) by both paths is shared by those paths. This holds
+also with zero edges. The formal model \texttt{Rooted} records these
+identities and inequalities. We need only the direction from actual
+tree metrics to this model.
+
+Suppose \(d\) is a one-sided fit with \(w=4+\eta\), \(\eta<1/8\).
+From the protected entries of the table, or from (1), we obtain
+\begin{align*}
+d(x_i^0,x_i^1)&\geq20,&d(h_i,x_i^b)&\leq10+\eta,&R_{x_i^b}&\leq11+\eta,\\
+d(h_i,h_j)&\geq2 &&(i\ne j),\\
+d(c_{C,j},y_{C,k})&\leq11+\eta &&(j\ne k),&
+d(c_{C,j},c_{C,k})&\geq2\quad(j\ne k).
+\end{align*}
+These are exactly the fields of \texttt{Relaxed}. In particular we
+never require a protected upper bound on \(d(v,h_i)\), an entry
+that would have a negative two-sided center if forced to be 1.
+
+\begin{lemma}[False literal selection]\label{lem:false}
+For every \(i\) there is a literal \(f_i\) of variable \(i\) such that
+\[
+ R_{f_i}\geq10+R_{h_i}-\eta,\qquad
+ P_{h_i f_i}\geq R_{h_i}-\eta,\qquad
+ R_{h_i}\leq1+2\eta.
+\]
+\end{lemma}
+\begin{proof}
+Let \(x,y\) be the opposite literals and choose \(f_i=y\) if
+\(P_{h_i x}\leq P_{h_i y}\), and \(x\) otherwise.
+In the first case \(P_{xy}\geq P_{h_i x}\) by (2). Subtract
+\(d(h_i,x)\leq10+\eta\) from \(d(x,y)\geq20\), using this
+product bound, to obtain \(R_y\geq10+R_{h_i}-\eta\).
+The inequality on \(d(h_i,y)\) then gives \(P_{h_i y}\geq R_{h_i}-\eta\).
+The other case is symmetric. Finally \(R_{f_i}\leq11+\eta\)
+yields the hub upper bound.
+\end{proof}
+
+\begin{lemma}[Distinct false literals]\label{lem:pair}
+For \(i\ne j\), \(R_{f_i},R_{f_j}\geq11-3\eta\) and
+\(P_{f_i f_j}\leq2\eta\).
+\end{lemma}
+\begin{proof}
+The distance between hubs is at least 2, so using their upper
+bounds and \(P\geq0\) we obtain \(R_{h_i},R_{h_j}\geq1-2\eta\)
+and \(P_{h_i h_j}\leq2\eta\). Lemma~\ref{lem:false} now gives
+the radius bounds and \(P_{h_i f_i},P_{h_j f_j}\geq1-3\eta>2\eta\).
+If \(P_{ab}\leq s<P_{ac}\), (2) implies \(P_{cb}\leq s\):
+otherwise both terms of the minimum are greater than \(s\).
+Apply this implication first from \(h_i,h_j,f_i\), then from
+\(h_j,f_i,f_j\), with \(s=2\eta\) and symmetry of \(P\).
+This proves the product bound.
+\end{proof}
+
+\begin{lemma}[Clause point radius]\label{lem:clause}
+If a point \(c\) lies within \(11+\eta\) of two selected false
+literals from distinct variables, then \(R_c\leq8\eta\).
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:pair} and (2) at least one of \(P_{cx},P_{cy}\)
+is at most \(2\eta\). For that literal \(x\),
+\[
+ R_c+(11-3\eta)-4\eta\leq d(c,x)\leq11+\eta,
+\]
+which gives the claim.
+\end{proof}
+
+Assign each variable so that its selected literal is false and
+its opposite true. If a clause were false, all its literals would
+be the selected false literals from three distinct variables.
+Each clause point is close to two of them, so each has radius at
+most \(8\eta\). In particular \(d(c_{C,0},c_{C,1})\leq16\eta<2\),
+contradicting the protected lower bound. Thus the decoded assignment
+satisfies every clause. This completes the new soundness proof
+(\texttt{false\_choice}, \texttt{propagate\_small},
+\texttt{small\_radius}, \texttt{relaxed\_sound},
+\texttt{clipped\_sound}).
+
+\section{Consequences and scope}
+The matrix has \(1+3n+3m\) labels, constant integer entries and
+quadratic construction time. The witness and soundness imply the
+gap in Theorem~\ref{thm:main}; its reduction component is exactly
+\texttt{gap\_transfer}, with the explicitly described published
+completeness layout supplied as a hypothesis.
+
+Membership in NP follows by guessing a binary topology and a
+rational solution to its linear inequalities. A nonempty rational
+polyhedron with polynomially many variables and inequalities of
+polynomial encoding size has a rational feasible point of polynomial
+encoding size; this standard linear-programming fact applies to
+the nonnegative edge lengths and path inequalities. The verification
+computes all pair distances and tests the interval constraints.
+A ratio strictly below \(33/32\) would distinguish the gap by testing
+whether the returned fit has width below \(33/8\).
+The hardness concerns arbitrary nonnegative dissimilarities; it
+does not assert the same result for metric inputs or ultrametrics.
+It also does not claim the \(9/8\) two-sided gap for this different
+problem. The new gap is sufficient for a constant approximation
+barrier.
+
+Lean formalizes the new reduction and every algebraic soundness
+step with the same variables and bounds. The graph-to-rooted-product
+representation, source witness construction, classical 3-SAT
+hardness and rational LP certificate are mathematical/external
+dependencies, not separately formalized. The source has been
+reviewed for statement and argument agreement but not compiled.
+The Palomar files are a submission draft, not a successful replay.
+
+\begin{thebibliography}{9}
+\bibitem{farach} M. Farach, S. Kannan, and T. Warnow.
+A robust model for finding optimal evolutionary trees.
+\emph{Algorithmica} 13 (1995), 155--179.
+\href{https://doi.org/10.1007/BF01188585}{doi:10.1007/BF01188585}.
+\bibitem{agarwala} R. Agarwala, V. Bafna, M. Farach, M. Paterson, and M. Thorup.
+On the approximability of numerical taxonomy (fitting distances by tree metrics).
+\emph{SIAM Journal on Computing} 28 (1999), 1073--1085.
+\href{https://doi.org/10.1137/S0097539795296334}{doi:10.1137/S0097539795296334}.
+\href{https://www.dcs.warwick.ac.uk/reports/cs-rr-330.pdf}{Open technical report (1997)}.
+\end{thebibliography}
+\end{document}

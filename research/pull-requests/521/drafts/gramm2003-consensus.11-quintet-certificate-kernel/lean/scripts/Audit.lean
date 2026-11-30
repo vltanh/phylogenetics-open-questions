@@ -1,0 +1,8 @@
+import QuintetKernel.Main
+#print axioms QuintetKernelChallenge.local_distance
+#print axioms QuintetKernelChallenge.clean_vote_unique
+#print axioms QuintetKernelChallenge.contaminating_taxon
+#print axioms QuintetKernelChallenge.contamination_bound
+#print axioms QuintetKernelChallenge.wrong_votes_le
+#print axioms QuintetKernelChallenge.necessary_vote_bound
+#print axioms QuintetKernelChallenge.unique_domain

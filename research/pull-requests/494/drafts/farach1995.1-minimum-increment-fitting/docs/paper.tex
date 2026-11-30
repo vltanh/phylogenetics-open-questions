@@ -1,0 +1,81 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Minimum-increment additive tree fitting: exact centering and sharp transfer bounds}
+\author{Research draft}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Farach, Kannan and Warnow (1995, Section 10) asked whether minimum-increment additive tree fitting in the supremum norm is polynomial-time solvable. The negative complexity answer was already reported in the literature by Ma, Wang and Zhang (1999), who credit Wu, Chao and Tang (1998) and give a quadratic-time factor-three approximation. We record that attribution, and prove exact budget equivalences and a repair lemma transferring centered two-sided fits to feasible one-sided fits. In particular a factor-$\rho$ fit of the centered budget instance yields a factor-$\rho$ one-sided budget certificate. The factor two relating the unshifted optimal objectives is sharp even for a metric on four taxa. All new numbered mathematical statements have corresponding Lean draft proofs; computational complexity results are cited, not independently formalized.
+\end{abstract}
+\section{Problem and literature}
+Let $X$ be a finite taxon set, $|X|\geq 3$, and $D$ a nonnegative symmetric dissimilarity with zero diagonal. We fit nonnegative edge-weighted unrooted leaf-labelled trees, allowing zero weights. Write $t$ for a candidate's off-diagonal distances. The original question asks to minimize $\max_{i\ne j}(t_{ij}-D_{ij})$ under $t_{ij}\geq D_{ij}$. The best two-sided fit minimizes $\max_{i\ne j}|t_{ij}-D_{ij}|$.
+The complexity answer is prior work, not a claimed new NP-hardness proof. Ma, Wang and Zhang~\cite{ma} explicitly report NP-completeness in Section 3, crediting their reference 13, the COCOON paper of Wu, Chao and Tang~\cite{wu}. They establish the $O(n^2)$ factor-three approximation. We inspected the former paper and the bibliographic record of the latter; the full primary Wu paper was not accessible for independent proof verification. Agarwala et al.~\cite{agarwala} prove the related two-sided hardness and three-approximation. We do not conflate the two objectives or assert that a uniform negative translation preserves nonnegative edge lengths. The following results explain the exact relation at the level of thresholds and certificates.
+\section{Exact centering}
+For a coordinate set $I$, write $d,t\in\mathbb R^I$, $d+c$ for the coordinatewise translation, $S(d,t,r)$ for $|t_i-d_i|\le r$ for all $i$, and $J(d,t,b)$ for $d_i\le t_i\le d_i+b$ for all $i$.
+\begin{theorem}[Exact budget equivalences]\label{thm:center}
+For any real budget $b$, $J(d,t,b)$ holds if and only if $S(d+b/2,t,b/2)$ holds. For any set $A$ of admissible vectors, existence of a witness $t\in A$ on either side is equivalent. Conversely for any $e$, $J(d-e,t,2e)$ holds if and only if $S(d,t,e)$ holds.
+\end{theorem}
+\begin{proof}
+The first identity follows by subtracting $d_i+b/2$ from the two inequalities: the resulting interval is $[-b/2,b/2]$. Quantifying over the same admissible set preserves the equivalence. For the reverse identity, the interval $[d_i-e,d_i-e+2e]$ is precisely $[d_i-e,d_i+e]$.
+\end{proof}
+For rational inputs, the first identity is a polynomial-time many-one reduction between budget decisions, preserving the witnessing tree and nonnegative input if $b\ge0$. The reverse is valid for signed lower bounds, or for nonnegative inputs if every off-diagonal $d_i\ge e$. No claim is made that this reverse reduction alone transfers NP-hardness on unrestricted nonnegative inputs.
+
+\section{Feasible repair and approximation transfer}
+Call $A$ upward-translation closed when $t\in A$, $c\ge0$ imply $t+c\in A$. For leaf distances use ordered distinct pairs as coordinates (the diagonal is fixed at zero). A tree metric can be written as its internal path contribution $q_{ij}$ plus pendant lengths $p_i+p_j$; let $Q$ be any permitted family of internal contributions, and allow every nonnegative pendant vector.
+\begin{lemma}[Pendant closure]\label{lem:pendant}
+For any $Q$, the family of all vectors $q_{ij}+p_i+p_j$ with $q\in Q$ and $p_i\ge0$ is upward-translation closed.
+\end{lemma}
+\begin{proof}
+Keep $q$ and replace every $p_i$ by $p_i+c/2$. The new vector is $t+c$ and the new pendant lengths are nonnegative.
+\end{proof}
+This covers unrestricted tree metrics, any fixed topology, or any restricted topology collection with free nonnegative pendant lengths.
+\begin{lemma}[Repair]\label{lem:repair}
+If $S(d+c,t,r)$ holds, then
+\[
+ J\bigl(d,t+\max(0,r-c),\max(c+r,2r)\bigr)
+\]
+holds.
+\end{lemma}
+\begin{proof}
+Every residual $t_i-d_i$ lies in $[c-r,c+r]$. The added amount is at least $r-c$, so the repaired residual is nonnegative. If $r\le c$ we add zero and the upper bound is $c+r$; otherwise we add $r-c$ and the upper bound is $2r$. Both are bounded by the stated maximum.
+\end{proof}
+\begin{theorem}[Budget certificate transfer]\label{thm:transfer}
+Let $A$ be upward-translation closed, $b\ge0$, $\rho\ge1$, and $t\in A$. If $S(d+b/2,t,\rho b/2)$ holds, then
+\[
+ t'=t+\max(0,\rho b/2-b/2)\in A,\qquad J(d,t',\rho b).
+\]
+\end{theorem}
+\begin{proof}
+Closure gives membership. Apply Lemma~\ref{lem:repair} with $c=b/2$, $r=\rho b/2$; then both $c+r\le\rho b$ and $2r=\rho b$.
+\end{proof}
+If the one-sided optimum is at most a supplied budget $b$, a $\rho$-approximation for the centered two-sided instance provides the hypothesis of this theorem. This yields a concrete polynomial-time certificate conversion; the budget is an input, not assumed known to be the optimum. This assertion does not claim an improvement on the published direct factor-three algorithm.
+
+\begin{theorem}[Unshifted comparison]\label{thm:comparison}
+For an upward-translation closed $A$, if $t\in A$, $e\ge0$ and $S(d,t,e)$, then $t+e\in A$ and $J(d,t+e,2e)$. For any $t$, $J(d,t,b)$ implies $S(d,t,b)$.
+\end{theorem}
+\begin{proof}
+Adding $e$ to a residual in $[-e,e]$ places it in $[0,2e]$. Closure gives membership. In the other direction, $0\le t_i-d_i\le b$ implies $|t_i-d_i|\le b$.
+\end{proof}
+Consequently the optimal values satisfy $E(D)\le B(D)\le 2E(D)$ whenever the admissible family has free pendant lengths. Equivalently these bounds hold at the level of feasible thresholds without invoking attainment.
+
+\section{Sharpness on a metric quartet}
+Order the six unordered pairs as $12,34,13,24,14,23$. Set $d=(2,2,2,2,3,3)$; it is a metric since all entries lie between 2 and 3. Let $t(k)=(2+k,2+k,2,2,2+k,2+k)$, realized by the split $13|24$ with pendant lengths 1 and internal length $k\ge0$. For a tree metric the three pair sums obey the four-point condition: each is at most the maximum of the other two.
+\begin{theorem}[Sharp quartet]\label{thm:sharp}
+The vector $t(1/2)$ is a four-point vector and satisfies $S(d,t(1/2),1/2)$; $t(1)$ is a four-point vector satisfying $J(d,t(1),1)$. Every four-point vector $t$ satisfying $S(d,t,e)$ has $e\ge1/2$, and every four-point vector satisfying $J(d,t,b)$ has $b\ge1$.
+\end{theorem}
+\begin{proof}
+The two upper witnesses follow by substitution. For a two-sided fit, the third pair sum is at least $6-2e$, while the first two are at most $4+2e$. Four-point gives $6-2e\le4+2e$. For an increment fit the third pair sum is at least 6 and the first two are at most $4+2b$, giving $6\le4+2b$. Thus $E=1/2$ and $B=1$, with explicit nonnegative edge witnesses.
+\end{proof}
+
+\section{Formal correspondence and limitations}
+Theorem~\ref{thm:center} corresponds to \texttt{centered}, \texttt{exact\_feasibility}, and \texttt{reverse\_threshold}; Lemma~\ref{lem:pendant} to \texttt{pendant\_closed}; Lemma~\ref{lem:repair} to \texttt{repair}; Theorem~\ref{thm:transfer} to \texttt{budget\_transfer}; Theorem~\ref{thm:comparison} to \texttt{symmetric\_to\_increment}, \texttt{increment\_to\_symmetric}; and Theorem~\ref{thm:sharp} to \texttt{sharp\_quartet}. The Lean domain is an abstract coordinate set for the threshold results, the ordered off-diagonal pairs for pendant closure, and six coordinates for the quartet. Realization of the explicit quartet witnesses is the elementary tree construction described above; the four-point necessary condition and the published computational-complexity theorem are background mathematical facts, not Lean results here. No claim of novelty for the centering identities is made without further historical review. No Lean compiler or Comparator run was performed; the supplied proofs are an uncompiled draft.
+\begin{thebibliography}{9}
+\bibitem{farach} M. Farach, S. Kannan and T. Warnow. A Robust Model for Finding Optimal Evolutionary Trees. \emph{Algorithmica} 13 (1995), 155--179. \href{https://doi.org/10.1007/BF01188585}{DOI}.
+\bibitem{wu} B. Y. Wu, K.-M. Chao and C. Y. Tang. Approximation and Exact Algorithms for Constructing Minimum Ultrametric Trees from Distance Matrices. COCOON 1998, 299--308. \href{https://doi.org/10.1007/3-540-68535-9_34}{DOI}. Attribution via \cite{ma}; original full text not inspected.
+\bibitem{ma} B. Ma, L. Wang and L. Zhang. Fitting Distances by Tree Metrics with Increment Error. \emph{J. Combin. Optim.} 3 (1999), 213--225. \href{https://doi.org/10.1023/A:1009837726913}{DOI}.
+\bibitem{agarwala} R. Agarwala, V. Bafna, M. Farach, M. Paterson and M. Thorup. On the Approximability of Numerical Taxonomy (Fitting Distances by Tree Metrics). \emph{SIAM J. Comput.} 28 (1999), 1073--1085. \href{https://doi.org/10.1137/S0097539795296334}{DOI}.
+\end{thebibliography}
+\end{document}

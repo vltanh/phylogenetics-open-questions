@@ -1,0 +1,1 @@
+Exact independent JS enumeration checked all 512 assignments of the six-leaf network: H=2, S=1, A=2; every extension with s=1 has h=3. The Python reproduction script is supplied but was not executed here. Lean and metadata are uncompiled/unvalidated; no external submission. No PDF generated.

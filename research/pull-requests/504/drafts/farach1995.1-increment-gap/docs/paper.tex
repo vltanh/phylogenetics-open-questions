@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs,geometry,hyperref}
+\geometry{margin=1in}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Fixed-budget hardness of minimum-increment additive-tree fitting}
+\author{Research draft}
+\date{November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Farach, Kannan and Warnow asked whether minimum-increment additive tree fitting under the sup norm admits an exact polynomial-time algorithm. The negative answer was reported in the subsequent literature. We give an independent, fully specified gap reduction from 3SAT on nonnegative symmetric matrices: the budget is fixed at four, the eight possible off-diagonal entries are fixed integers, and unsatisfiable instances have optimum at least \(33/8\). The proof uses rooted tree overlaps rather than case distinctions between branch topologies. The associated Lean draft formalizes the gap soundness and explicit star construction; it has not been compiled.
+\end{abstract}
+
+\section{Problem and prior work}
+Let \(D\) be a symmetric nonnegative rational dissimilarity on a finite taxon set, zero on the diagonal. Seek a nonnegatively weighted tree, with taxa at labeled leaves (zero-length pendant edges allowed), whose induced distances \(d\) satisfy \(D\le d\), minimizing \(\max_{i,j}(d(i,j)-D(i,j))\). Call this value \(\operatorname{inc}(D)\). The input need not satisfy the triangle inequality. Coincident labeled points can be realized by attaching zero-length leaves; multifurcations can be resolved with zero-length edges.
+Farach, Kannan and Warnow~\cite{fkw} pose polynomial solvability in Section 10. Ma, Wang and Zhang~\cite{mwz}, Section 3, explicitly report NP-completeness, attributing it to Wu, Chao and Tang~\cite{wct}; the latter's conference full text was not accessible in our search. Ma et al.\ also give a quadratic-time factor-three approximation. Agarwala et al.~\cite{abfpt} give a gap reduction for the related two-sided fitting problem. We adapt their variable and clause geometry, specify every matrix entry, and give a rooted-overlap proof with a fixed positive gap. We claim neither priority for the original complexity answer nor a better known approximation factor.
+
+\begin{theorem}\label{thm:main}
+For 3CNF formulas with three distinct variables per clause and at least two variables, a polynomial-time construction produces \(D\) with off-diagonal entries in
+\(\{0,2,6,7,9,10,18,20\}\) such that
+\[
+F\text{ satisfiable}\Rightarrow\operatorname{inc}(D)\le4,
+\qquad
+F\text{ unsatisfiable}\Rightarrow\operatorname{inc}(D)\ge 33/8.
+\]
+Hence budget-four feasibility is NP-complete and a polynomial-time approximation with any fixed ratio strictly below \(33/32\) would imply P=NP.
+\end{theorem}
+
+\section{Explicit construction}
+Write \(r=10\). Labels are a central label \(v\), hubs \(h_i\), literal labels \(x_{i,b}\) for Boolean values \(b\), and three clause labels \(a_{c,k}\), \(k=0,1,2\), for each ordered triple of literals \(c=(\ell_0,\ell_1,\ell_2)\). Define the symmetric off-diagonal lower-bound matrix by Table~\ref{tab:entries}. All unlisted entries and the diagonal are zero. A clause label \(a_{c,k}\) constrains exactly the two literals \(\ell_j\) with \(j\ne k\).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llr}
+\toprule
+Pair & Condition & \(D\)\\\midrule
+\(v,x_{i,b}\) & any & 7\\
+\(h_i,h_j\) & \(i\ne j\) & 2\\
+\(h_i,x_{j,b}\) & \(i=j\) & 6\\
+\(h_i,x_{j,b}\) & \(i\ne j\) & 10\\
+\(x_{i,b},x_{j,b'}\) & \(i=j,\ b\ne b'\) & 20\\
+\(x_{i,b},x_{j,b'}\) & \(i\ne j\) & 18\\
+\(a_{c,k},x_{i,b}\) & literal constrained by \(a_{c,k}\) & 7\\
+\(a_{c,k},x_{i,b}\) & otherwise & 9\\
+\(a_{c,k},a_{c,l}\) & \(k\ne l\) & 2\\
+all other pairs & & 0\\\bottomrule
+\end{tabular}
+\caption{The entire input matrix (one row per unordered pair class).}\label{tab:entries}
+\end{table}
+
+\section{Completeness: a star realization}
+Let \(f(i)\) be the false literal value for variable \(i\), so a literal \((i,b)\) is true exactly when \(b\ne f(i)\). Take separate rays from \(v\) for all literal labels. Put each false literal at height \(11\), its opposite at height \(9\), and \(h_i\) at height \(1\) on the false ray of \(i\). For each satisfied clause choose a true index \(p\). Put \(a_{c,p}\) at \(v\). For \(k\ne p\), put \(a_{c,k}\) at height \(2\) on the ray of the unique third index \(j\notin\{p,k\}\).
+
+Distances between points on distinct rays are sums of heights, and on one ray are absolute height differences. We check all pair classes:
+\begin{itemize}
+\item Root--literal distances are \(9\) or \(11\); root--hub and root--clause distances lie in \([0,2]\).
+\item Different hubs are distance \(2\). The own hub--literal distances are exactly \(10\) for both literals, and other hub--literal distances are \(10\) or \(12\). Hub--clause distances lie in \([0,3]\).
+\item Opposite literals are distance \(20\); literals from different variables are at distance \(18,20,\) or \(22\).
+\item If \(a_{c,k}\) is at \(v\), its literal distances are \(9\) or \(11\). Otherwise its constrained literals consist of the chosen true literal and its own ray literal. Its distance to the chosen true literal is \(11\) and to the latter is \(7\) or \(9\). Every unconstrained literal is on a different ray, giving \(11\) or \(13\) when \(a_{c,k}\) has height \(2\), and \(9\) or \(11\) when at \(v\).
+\item Within a clause, the three positions are on two distinct rays and at the center, so pair distances are \(2,2,4\). Across clauses all pair distances lie in \([0,4]\).
+\end{itemize}
+Each entry lies between the corresponding \(D\) and \(D+4\); identical labels have zero distance. This proves completeness without assuming that arbitrary pairs left unspecified by the source reduction can be filled consistently.
+
+\section{Soundness: overlaps}
+Root a proposed fit at the point labeled \(v\). For a point \(x\) let \(H(x)=d(v,x)\), and let \(g(x,y)\) be the shared length of their root paths. Then \(g\) is symmetric, nonnegative, bounded by both heights, and
+\[
+d(x,y)=H(x)+H(y)-2g(x,y),\qquad
+g(x,z)\ge\min(g(x,y),g(y,z)).
+\]
+The latter follows because the common root path of each pair is an initial segment of the path to \(y\). We prove soundness for any abstract geometry with these axioms, so no topology enumeration is required.
+
+Suppose the budget is \(4+\delta\), \(0\le\delta<1/8\). The matrix forces
+\[
+d(x_{i,0},x_{i,1})\ge2r,\quad
+d(h_i,x_{i,b})\le r+\delta,\quad H(x_{i,b})\le r+1+\delta,\quad
+d(h_i,h_j)\ge2\ (i\ne j).
+\]
+It also forces \(d(a_{c,k},\ell_l)\le r+1+\delta\) for \(l\ne k\), and \(d(a_{c,k},a_{c,l})\ge2\) for \(k\ne l\).
+
+\begin{lemma}[Maximum height]\label{lem:height}
+If \(d(x,y)\ge2r\), \(d(x,h),d(y,h)\le r+\delta\), then
+\[
+\max(H(x),H(y))\ge r+H(h)-\delta.
+\]
+\end{lemma}
+\begin{proof}
+If \(g(x,h)\le g(y,h)\), the overlap inequality gives \(g(x,y)\ge g(x,h)\). Subtracting the two distance formulas gives \(d(x,y)-d(x,h)\le H(y)-H(h)\). Therefore \(H(y)\ge r+H(h)-\delta\). The other ordering is symmetric.
+\end{proof}
+
+For each variable designate the higher literal \(z_i\) as false (ties arbitrary). The lemma and upper height bound give \(H(h_i)\le1+2\delta\). Since there is another hub \(h_j\), \(2\le d(h_i,h_j)\le H(h_i)+H(h_j)\) yields \(H(h_i)\ge1-2\delta\). Thus for \(i\ne j\),
+\[
+g(h_i,h_j)\le2\delta,\qquad H(z_i)\ge r+1-3\delta,\qquad
+g(z_i,h_i)\ge1-3\delta>2\delta.
+\]
+If \(g(z_i,z_j)>2\delta\), transitivity of the threshold relation \(g>2\delta\) along \(h_i,z_i,z_j,h_j\) contradicts \(g(h_i,h_j)\le2\delta\). Consequently \(g(z_i,z_j)\le2\delta\).
+
+If a clause is all false, a clause point \(a\) constrained to two of its literals \(z_i,z_j\) has
+\[
+g(a,z_i),g(a,z_j)\ \ge\ (H(a)-4\delta)/2.
+\]
+The two variables are distinct. The overlap inequality then yields \(H(a)\le8\delta\). This holds for all three clause points. Two of them have distance at most \(16\delta<2\), contradicting the clause lower bound. Thus every clause contains a true literal under the designated assignment, establishing the no-instance gap. If the budget is less than four, it is also feasible at four, which has already been excluded.
+
+\section{Complexity and consequences}
+The construction uses \(1+3n+3m\) labels and a quadratic-size matrix. Standard 3SAT with three distinct variables per clause remains NP-complete (shorter clauses can be padded using fresh variables and all sign choices; tautologies can be removed), and an unused variable ensures two variables. A tree certificate may be chosen with \(O(N)\) edges by resolving vertices and suppressing unlabeled degree-two vertices. On a guessed topology, nonnegative rational edge weights and all pairwise interval constraints form a rational linear feasibility problem, so rational polynomial-bit-size certificates exist. This proves membership in NP. The fixed gap excludes every ratio strictly below \(33/32\), since a yes-instance algorithmic cost would be less than \(33/8\). The reduction does not assert a tight approximation threshold.
+
+For a strictly positive input take any rational \(0<s<1/8\) and replace every off-diagonal \(D_{ij}\) by \(D_{ij}+s\). In a yes-instance add pendant edges of length \(s/2\), preserving cost. A fit of the shifted matrix at budget \(t\) also fits the original at budget \(t+s\), so a no-instance has cost at least \(33/8-s\). For instance \(s=1/32\), scaling by \(32\) gives positive integer entries from a fixed set and fixed budget \(128\), with no-instance cost at least \(131\). This does not imply hardness restricted to metric input matrices.
+
+Finally, for any threshold \(t\), one-sided feasibility is exactly two-sided feasibility about the shifted center \(D+t/2\) at radius \(t/2\) (off-diagonal entries only), by elementary interval arithmetic. This provides an immediate exact threshold-search formulation but does not establish a reverse reduction on arbitrary nonnegative centers.
+
+\section{Formalization boundary}
+The Lean draft uses the rooted-overlap axioms explicitly, and proves \texttt{gap\_soundness} on the exact input table, \texttt{witness\_table} (the general star realization given both pairwise interval checks), \texttt{centered\_interval}, and \texttt{shift\_gap}. The draft also includes \texttt{witness\_complete} (all concrete pair classes in Section 3) and \texttt{gap\_characterization} (the equivalence of satisfiability and feasibility at budget $4+\delta$ for $0\le\delta<1/8$). The interpretation of tree paths as overlaps and complexity bookkeeping are supplied in this manuscript; an independent finite check passed 6,365,368 pair intervals, but it is not a proof of the unbounded statement. The Challenge/Solution pair is prepared for Palomar replay; Lean elaboration, axiom audit, comparator run, and final schema validation remain pending. No claim of mechanical verification or novelty of the original NP-hardness answer is made.
+
+\begin{thebibliography}{9}
+\bibitem{fkw} M. Farach, S. Kannan, T. Warnow. A Robust Model for Finding Optimal Evolutionary Trees. \emph{Algorithmica} 13, 155--179 (1995). \href{https://doi.org/10.1007/BF01188585}{doi:10.1007/BF01188585}.
+\bibitem{abfpt} R. Agarwala, V. Bafna, M. Farach, M. Paterson, M. Thorup. On the Approximability of Numerical Taxonomy (Fitting Distances by Tree Metrics). \emph{SIAM J. Comput.} 28, 1073--1085 (1999). \href{https://doi.org/10.1137/S0097539795296334}{doi:10.1137/S0097539795296334}. See the variable and clause construction in Theorem 5.1; \href{https://www.dcs.warwick.ac.uk/reports/cs-rr-330.pdf}{1997 technical report}.
+\bibitem{mwz} B. Ma, L. Wang, L. Zhang. Fitting Distances by Tree Metrics with Increment Error. \emph{J. Comb. Optim.} 3, 213--225 (1999). \href{https://doi.org/10.1023/A:1009837726913}{doi:10.1023/A:1009837726913}. Section 3 reports NP-completeness and proves factor-three approximation.
+\bibitem{wct} B. Y. Wu, K.-M. Chao, C. Y. Tang. Approximation and Exact Algorithms for Constructing Minimum Ultrametric Trees from Distance Matrices. COCOON 1998, 299--308. \href{https://doi.org/10.1007/3-540-68535-9_34}{doi:10.1007/3-540-68535-9\_34}. Cited through Ma et al.; exact theorem number not verified.
+\end{thebibliography}
+\end{document}

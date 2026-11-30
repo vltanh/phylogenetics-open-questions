@@ -1,0 +1,96 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\title{Nonnegative ordinary least squares on phylogenetic trees: a global refinement theorem}
+\author{Research draft (AI-assisted; authorship pending)}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Cavalli-Sforza and Edwards (1967, p.~564) asked whether an additive least-squares tree without negative lengths can always be found. For every finite metric or pseudometric, we prove that every globally optimal nonnegative ordinary least-squares tree, after contracting its zero internal edges, has an ordinary unconstrained least-squares fit on every binary refinement. Consequently exhaustive topology search using ordinary least squares and discarding negative fits is exact for the nonnegative optimization problem. Strict triangle inequalities force all optimal pendant lengths to be positive. Without the triangle inequality the existence statement fails; even Euclidean metrics can have a strictly better globally optimal signed fit.
+\end{abstract}
+\section{Statement and context}
+Let $X$ be a finite taxon set of size $n\ge3$. A tree is unrooted, has leaf set $X$, and has internal degrees at least three. Zero lengths are permitted, with labelled leaves retained. For each edge $e$, let $c_e$ be the indicator of pairs separated by its split, indexed by unordered distinct taxon pairs. For real branch weights $w$, write $t=\sum_e w_ec_e$ and $L(t)=\sum_{x<y}(d_{xy}-t_{xy})^2$. The nonnegative problem minimizes $L$ over all trees with $w_e\ge0$. Ordinary least squares (OLS) on a fixed tree minimizes over all real weights. We assume $d$ is symmetric, nonnegative and zero on the diagonal.
+
+The original question appears in \cite{ce}, p.~564, in a discussion of rejecting trees with negative ordinary least-squares lengths. Nonnegative least squares on a fixed topology and fast ordinary least-squares calculations are well studied \cite{felsenstein,bw}. Hosseini et al.\ \cite{hosseini} (2022, sections 2.3 and 3.2) establish local NNI sign properties and propose heuristics for nonnegativity; their discussion does not establish the global refinement conclusion below. We distinguish the existence of a nonnegative OLS solution on some topology, the global nonnegative optimum, and the global signed optimum. A targeted literature search did not locate the refinement theorem; novelty remains subject to review.
+
+\begin{theorem}[Global refinement]
+If $d$ satisfies the triangle inequality, a global nonnegative optimum exists. Contract every zero internal edge of any such optimum, obtaining $T$. Every binary refinement of $T$, with new edges of weight zero, is an unconstrained OLS optimum on that refinement. In particular,
+\[
+\min_{T,w\ge0} L(t)=\min_{\substack{U\ {\rm binary},\ w\ge0\\w\ {\rm OLS\ on}\ U}}L(t).
+\]
+If all triangle inequalities on distinct taxa are strict, every pendant length of every global nonnegative optimum is positive.
+\end{theorem}
+
+\section{A local algebraic lemma}
+\begin{lemma}[Residual blocks]\label{lem:block}
+Let $P,Z$ be disjoint finite sets of indices, let $R$ be a real symmetric matrix with zero diagonal on $P\cup Z$, and set
+$g_i=\sum_{j\in P}R_{ij}+\sum_{j\in Z}R_{ij}$.
+Suppose $g_i\le0$ for every index, $g_p=0$ for $p\in P$, and
+$g_i+g_j\le2R_{ij}$ for distinct indices. Suppose $R_{zz'}\ge0$ for $z,z'\in Z$.
+Let $m_p\ge0$ for $p\in P$ and assume
+\[
+ R_{pq}\le m_qR_{zp}+m_pR_{zq}\qquad
+ (z\in Z,\ p,q\in P,\ p\ne q).
+\]
+Then every entry of $R$ is zero.
+\end{lemma}
+\begin{proof}
+For $p,q\in P$ the pair inequality gives $R_{pq}\ge0$, including the diagonal. Therefore $s_p=\sum_{z\in Z}R_{pz}=-\sum_{q\in P}R_{pq}\le0$. If $Z$ is nonempty, summing the last hypothesis over $z$ gives
+$|Z|R_{pq}\le m_qs_p+m_ps_q\le0$ for distinct $p,q$, using symmetry. Hence all $P$-block entries and all $s_p$ vanish. Summing $g_z$ over $Z$, the cross terms vanish by symmetry, and
+$\sum_z g_z=\sum_{z,z'}R_{zz'}\ge0$. Since each $g_z\le0$, all rows vanish. If $Z$ is empty, all rows already vanish. In either case the pair inequality now gives nonnegative entries everywhere, and their zero row sums force every entry to vanish.
+\end{proof}
+
+\begin{lemma}[Normal equations and one-sided variation]\label{lem:normal}
+For any finite real design $c_e$, residual $r=d-t$, and direction $c$,
+\[
+ L(t+sc)-L(t)=s^2\langle c,c\rangle-2s\langle r,c\rangle.
+\]
+If this difference is nonnegative for all sufficiently small $s\ge0$, then $\langle r,c\rangle\le0$. If both signs are feasible, equality holds. If every column $c_e$ is orthogonal to $r$, then $w$ is an unconstrained OLS optimum: for any real $v$,
+\[
+ L\left(\sum_e v_ec_e\right)-L(t)=\left\|\sum_e(v_e-w_e)c_e\right\|^2.
+\]
+\end{lemma}
+\begin{proof}
+Expand squares. If $a=\langle r,c\rangle>0$ and $b=\langle c,c\rangle\ge0$, choose $0<s\le \min(\epsilon,a/(b+1))$, where $\epsilon>0$ is a feasible radius. Then $sb<2a$, a contradiction. For two-sided variation apply the argument also to $-c$. For the last statement the cross term vanishes by linearity.
+\end{proof}
+
+\section{Proof of Theorem 1}
+There are finitely many binary topologies, and every unresolved tree can be represented on a binary refinement with zero new edges. For any nonnegative fit in the sublevel $L(t)\le L(0)$, every edge belongs to a path between two leaves, so $0\le w_e\le \max_{x,y}d_{xy}+\sqrt{L(0)}$. Compactness and continuity give a minimum on each topology; take the smallest. Contract zero internal edges without changing the distances or optimum.
+
+At an internal vertex $v$, removing $v$ partitions $X$ into nonempty blocks $B_i$, one for each incident edge. Let $P$ index positive incident edges and $Z$ zero incident edges. Every zero incident edge is pendant by contraction; thus $B_z=\{z\}$ and its taxon is at zero distance from $v$. Put $m_i=|B_i|$, $R_{ii}=0$ and $R_{ij}=\sum_{x\in B_i,y\in B_j}(d_{xy}-t_{xy})$ for $i\ne j$. The aggregate gradient for the incident edge is exactly $g_i$. Increasing any edge is feasible and decreasing a positive edge is feasible locally. By Lemma~\ref{lem:normal}, $g_i\le0$ and $g_p=0$.
+
+For distinct $i,j$, the split separating $B_i\cup B_j$ from all other blocks is a feasible one-sided direction, obtained by resolving the vertex (at degree three, simply increasing the third incident edge). Its gradient is $g_i+g_j-2R_{ij}$, hence nonpositive. For $z,z'\in Z$, $R_{zz'}\ge0$ because the fitted distance between their taxa is zero. Finally for $z\in Z$, $x\in B_p,y\in B_q$ with $p\ne q$ in $P$, the fitted lengths satisfy $t_{xy}=t_{xz}+t_{zy}$. The triangle inequality for $d$ gives $r_{xy}\le r_{xz}+r_{zy}$. Summing yields $R_{pq}\le m_qR_{zp}+m_pR_{zq}$. Lemma~\ref{lem:block} applies. Thus at every internal vertex every cross-block residual sum vanishes.
+
+Any original edge is incident to an internal vertex and has zero gradient. Every new edge in a binary refinement separates two unions of incident blocks at one original vertex. Its gradient is the sum of the corresponding cross-block residuals and is therefore zero. Lemma~\ref{lem:normal} proves the OLS assertion. This argument also supplies a local certificate: a nonnegative tree that is stationary under incident edge variation and pair-block resolutions after contracting zero internal edges has an unconstrained OLS solution on every refinement. This is not a certificate of global optimality across topologies.
+
+Under strict triangle inequalities, a zero pendant $z$ would have two other nonempty blocks $B_i,B_j$ at its incident vertex. Summing the strict residual triangle inequality gives $R_{ij}<m_jR_{zi}+m_iR_{zj}=0$, contradicting the vanishing entries. This proves the final assertion.
+
+\section{Limits and sharp examples}
+\begin{proposition}[Nonmetric obstruction]
+For three taxa take $d_{12}=d_{13}=1,d_{23}=3$. The unique signed OLS fit has pendant lengths $(-1/2,3/2,3/2)$. Thus no topology has a nonnegative unconstrained OLS fit.
+\end{proposition}
+\begin{proof}
+The three pair sums determine the three lengths, with residual zero at the displayed fit. Nonnegativity of squared residuals forces every minimizer to have the same three pair sums.
+\end{proof}
+\begin{proposition}[Euclidean separation]
+For four taxa take $d_{12}=d_{34}=2$, all four cross distances $3/2$. The globally signed loss is zero, while the globally nonnegative loss is exactly $1/4$.
+\end{proposition}
+\begin{proof}
+The points $(1,0,0),(-1,0,0),(0,1,1/2),(0,-1,1/2)$ realize these Euclidean distances. The split $12|34$ with pendant lengths $1$ and internal length $-1/2$ realizes the data exactly. For every nonnegative tree the four-point inequality gives $t_{12}+t_{34}\le \max(t_{13}+t_{24},t_{14}+t_{23})$. Select one cross pair of sums attaining the maximum. The four errors $2-t_{12},2-t_{34},t_{ij}-3/2,t_{kl}-3/2$ have sum at least $1$. Applying $e^2\ge e/2-1/16$ to each gives total squared error at least $1/4$. The split $13|24$ with pendants $3/4$ and internal length $1/4$ attains equality: the two within-split distances equal $3/2$ and the remaining four equal $7/4$.
+\end{proof}
+
+\section{Algorithmic implication}
+Enumerate binary labelled topologies, compute the ordinary OLS solution, and retain only nonnegative solutions; choose the retained solution of smallest loss. Theorem 1 proves this yields the exact constrained global optimum for pseudometrics. The number of topologies is $(2n-5)!!$; no polynomial global algorithm is asserted. The design of a binary tree has independent columns: each internal length is extracted from a suitable quartet contrast, and each pendant from a suitable triple contrast. Thus the OLS fit is unique on each topology. Fast fixed-topology OLS methods \cite{bw} are applicable without a constrained solver. For a particular preselected topology, rejection is not equivalent to constrained fitting.
+
+\section{Formalization scope}
+The companion Lean draft encodes the residual-block lemma, variation argument, normal-equation consequence and numerical counterexamples as finite algebra. The graph-to-block reduction, compactness/existence, strict-vertex argument and four-point property are proved in the manuscript; they are not independently formalized as graph theory. The file-level correspondence is documented in the README. No kernel compilation, external review, or Comparator run is claimed.
+\begin{thebibliography}{9}
+\bibitem{ce} L. L. Cavalli-Sforza and A. W. F. Edwards. Phylogenetic analysis: models and estimation procedures. Evolution 21 (1967), 550--570. \url{https://doi.org/10.1111/j.1558-5646.1967.tb03411.x}.
+\bibitem{felsenstein} J. Felsenstein. An alternating least squares approach to inferring phylogenies from pairwise distances. Systematic Biology 46 (1997), 101--111. \url{https://doi.org/10.1093/sysbio/46.1.101}.
+\bibitem{bw} D. Bryant and P. Waddell. Rapid evaluation of least squares and minimum evolution criteria on phylogenetic trees. Molecular Biology and Evolution 15 (1998), 1346--1359. \url{https://doi.org/10.1093/oxfordjournals.molbev.a025863}.
+\bibitem{hosseini} Hosseini et al. Semi-labeled unrooted binary tree optimization subject to nonnegativity. Networks (2022). \url{https://doi.org/10.1002/net.22090}.
+\end{thebibliography}
+\end{document}

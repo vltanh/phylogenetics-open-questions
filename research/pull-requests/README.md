@@ -1,6 +1,6 @@
 # Pull request archive
 
-The [pull request index](pull-requests.tsv) records the original GitHub states and source revisions of PRs 1–480 as of November 30, 2026. The [question map](question-paths.tsv) gives the current package path for each PR contribution. Alternative versions of a package live together under the same question.
+The [pull request index](pull-requests.tsv) records the original GitHub states and source revisions of PRs 1–523 as of November 30, 2026. The [question map](question-paths.tsv) gives the current package path for each PR contribution. Alternative versions of a package live together under the same question.
 
 Each numbered snapshot contains the files added or modified between that PR's merge base and head. It preserves the original layout and file bytes, including manuscripts, proof sources and any artifacts checked into the PR. A snapshot can depend on unchanged files from its merge base. For the complete source tree, use the head revision linked by the corresponding GitHub PR.
 

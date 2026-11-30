@@ -1,0 +1,97 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Character capacity and robustness of parsimony identification\\
+\large A literature resolution and finite-size refinement of Steel--Penny's question}
+\author{Research draft; not peer reviewed}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For fixed alphabet size $q\ge2$, the minimum numbers of characters identifying an unrooted binary phylogeny by maximum parsimony and by homoplasy-free compatibility grow respectively as $\Theta(\log n)$ and $\Theta(n)$, uniformly over the target topology. These orders follow from published theorems of Chai--Housworth and Semple--Steel/Bordewich--Semple. We record an elementary topology-sensitive obstruction: if the target has $c$ cherries and a $q$-state alignment of length $m$ identifies it with integer score gap $g$, then $n-c\le q^{m-t}$ for every $0\le t\le m$ with $2t<g$. The same bound holds when identification survives all deletions of $t$ columns, without assuming a numerical score gap. The finite counting argument is supplied as a draft Lean formalization; its phylogenetic interpretation and the cited upper bounds are separate manuscript arguments.
+\end{abstract}
+\section{Question and literature}
+Question \texttt{steel2006.3} in the repository catalogues Steel and Penny's question in Section 9.4, p.\ 168, about the growth of the smallest number $n_1(T)$ of bounded-state characters for which $T$ is the unique maximum-parsimony tree, and the smallest number $n_2(T)$ for which $T$ is the unique homoplasy-free tree \cite{SP}. We make the alphabet bound $q\ge 2$ explicit and write $n_i(T;q)$. The adjacent conjecture \texttt{steel2006.2} concerns a logarithmic binary maximum-parsimony upper bound, not a stochastic sequence-length guarantee.
+
+Chai and Housworth \cite{CH} proved that every binary phylogeny on $n$ leaves can be recovered uniquely by maximum parsimony from $O(\log n)$ binary characters. The author's challenge page credits their solution in November 2009; the article appeared online in 2010 and in print in 2011. The homoplasy-free lower bound $\lceil(n-3)/(q-1)\rceil$ is due to Semple and Steel \cite{SS}. Bordewich and Semple \cite{BS} showed equality for every fixed $q$ and all sufficiently large $n$, uniformly over the binary target tree. For $q=4$ their threshold is $13$, and their twelve-leaf obstruction shows it cannot be lowered. Long and Wang's 2025 preprint \cite{LW} reports the thresholds $8$ and $16$ for $q=3,5$; Li and Long's 2026 preprint \cite{LL} gives a general explicit threshold bound. We credit these results rather than claiming a new resolution of a still-open conjecture.
+
+\section{Definitions and swap lemma}
+Let $T$ be a finite unrooted tree with $n\ge4$ labelled leaves and all internal degrees three. An alignment $D$ consists of $m$ functions from the leaf set to $\{1,\ldots,q\}$. Its parsimony score $s_D(T)$ is the sum, over sites, of the minimum number of edges with unequal endpoint states among extensions of that site's leaf states to all vertices. Every minimum is attained because the state space is finite. The score gap of a uniquely optimal $T$ is
+\[
+g=\min_{U\ne T}\big(s_D(U)-s_D(T)\big)\ge 1,
+\]
+where the competing $U$ range over unrooted binary labelled trees, taken up to label-preserving isomorphism. Restricting to binary competitors suffices for the usual minimum over trees, because a refinement cannot increase the score.
+
+A cherry is a pair of leaves adjacent to the same internal vertex. For $n\ge4$ no vertex has three leaf neighbors, so the cherry pairs are disjoint. Choose one representative of each cherry and each remaining single leaf; the representative count is $r=n-c(T)$.
+
+For distinct representatives $i,j$, interchange their leaf labels to get $T^{ij}$. This is a different topology: the path between their two distinct attachment vertices has an off-path branch at each endpoint. Choose one leaf from each such branch, say $a,b$. The quartet $ia\mid jb$ in $T$ becomes $ja\mid ib$ after swapping. In contrast, swapping two leaves in the same cherry preserves the topology.
+
+For one character $\chi$, swapping the states on leaves $i,j$ changes the score by at most $2\,1_{\chi(i)\ne\chi(j)}$. Indeed, take an optimal extension on $T$ and change only the two pendant leaf states. Only the two pendant edge contributions can change, each by at most one. Interchanging back gives the reverse inequality. Relabelling the leaves identifies the swapped-data score on $T$ with the original-data score on $T^{ij}$. Consequently, if $d_H$ denotes Hamming distance,
+\[
+|s_D(T^{ij})-s_D(T)|\le 2 d_H(D(i),D(j)).\tag{1}
+\]
+
+\section{A finite counting theorem}
+\begin{theorem}[Margin capacity]\label{thm:finite}
+Let $r,q,m,t,g,b$ be nonnegative integers, $2t<g$, let $R_i\in[q]^{m-t}$ be $r$ rows (where natural subtraction truncates), and let $a_{ij}$ be nonnegative competitor scores. Suppose $i\ne j$ implies $b+g\le a_{ij}$, and $R_i=R_j$ implies $a_{ij}\le b+2t$. Then $r\le q^{m-t}$.
+\end{theorem}
+\begin{proof}
+Equal rows of distinct indices contradict the two inequalities since $2t<g$. Hence the row map is injective into the $q^{m-t}$ possible words. This is exactly the argument in \texttt{margin\_bound}.
+\end{proof}
+
+\begin{corollary}[Unique optimum capacity]\label{cor:unique}
+If $i\ne j$ implies $b<a_{ij}$ and equal rows of length $m$ imply $a_{ij}\le b$, then $r\le q^m$. If $r=n-c$ and $2c\le n$, also $n\le2q^m$.
+\end{corollary}
+\begin{proof}
+The row map is injective by the same contradiction. For the second claim, $n\le2(n-c)$ by $2c\le n$. These are \texttt{unique\_bound} and \texttt{leaf\_count\_bound}.
+\end{proof}
+
+\begin{corollary}[Erasure capacity]\label{cor:erase}
+If the hypotheses of Corollary~\ref{cor:unique} hold for rows of length $m-t$, then $r\le q^{m-t}$.
+\end{corollary}
+\begin{proof}
+Apply Corollary~\ref{cor:unique} at the surviving length, as in \texttt{erasure\_bound}.
+\end{proof}
+
+\section{Application to phylogenies}
+Take $b=s_D(T)$, $a_{ij}=s_D(T^{ij})$, and $R_i$ the representative rows after deleting any $t$ columns ($0\le t\le m$). Equality of surviving rows implies original Hamming distance at most $t$, so (1) supplies the second hypothesis of Theorem~\ref{thm:finite}; the gap supplies the first. Thus
+\[
+ n-c(T)\le q^{m-t}\quad(2t<g).
+\]
+In particular $q^m\ge n-c(T)\ge\lceil n/2\rceil$. The proof also yields the necessary minimum Hamming distance $\lceil g/2\rceil$ between representative profiles. The Singleton-type bound follows by taking $t=\min(m,\lfloor(g-1)/2\rfloor)$. For $n\ge4$ there are at least two representatives, so this choice cannot be $m$ for a feasible alignment. Equivalently,
+\[
+m\ge \left\lceil\log_q(n-c(T))\right\rceil+
+       \left\lfloor(g-1)/2\right\rfloor.
+\]
+If identification survives every deletion of $t$ sites, apply Corollary~\ref{cor:unique} to any surviving alignment instead; then
+$m\ge t+\lceil\log_q(n-c(T))\rceil$. This is a necessary condition, not a sufficient code construction. A pair of equal non-cherry rows gives an explicit tied competitor and hence a cheap certificate of non-uniqueness. Computing attachment classes and hashing the rows uses $O(nm)$ expected time with a conventional hash table (or deterministic sorting of rows). The same condition is necessary for unique homoplasy-free identification, since every convex character attains its theoretical minimum number of changes.
+
+\section{Resolving the original growth question}
+For every fixed $q\ge2$, the preceding result and the binary construction of \cite{CH} give, uniformly in $T$,
+\[
+ \lceil\log_q(n-c(T))\rceil\le n_1(T;q)\le C\log_2 n
+\]
+for some absolute constant $C$ independent of $T,n,q$. The upper bound uses binary characters, allowed in an alphabet of size at least two; unused extra states do not lower the binary score, since mapping all unused states to one used state cannot increase the extension score. Thus $n_1(T;q)=\Theta(\log n)$ for fixed $q$.
+
+For homoplasy-free identification, the Semple--Steel bound gives
+$\lceil(n-3)/(q-1)\rceil\le n_2(T;q)$. For the elementary upper bound, take the $n-3$ binary split characters of the internal edges of $T$. Any tree convex for all of them displays all the internal splits, and is therefore the same tree. Hence
+\[
+ \left\lceil\frac{n-3}{q-1}\right\rceil\le n_2(T;q)\le n-3.
+\]
+This proves $n_2(T;q)=\Theta(n)$ for fixed $q$. By \cite{BS}, for each fixed $q$ the left bound is attained for every target once $n$ is sufficiently large. This also gives exact values for $q=2$ for every $n\ge4$ and for $q=4$ when $n\ge13$. At $n=3$ there is a unique unrooted binary topology and zero characters suffice for both criteria.
+
+The growth-rate question is completely answered by the published results and the finite lower-bound argument above. This does not determine the exact optimal $n_1$ for every tree or the best coefficient of the logarithm; those are stronger questions not asserted to be solved here. The finite refinement is not claimed to be unprecedented.
+
+\section{Formalization boundary}
+The draft Lean solution proves precisely the abstract counting statements of Theorem~\ref{thm:finite} and Corollaries~\ref{cor:unique}--\ref{cor:erase}, including the disjoint-cherry arithmetic implication. The graph interpretation, Fitch-score inequality (1), existence of the cited logarithmic construction, split reconstruction, and published exact convex-character theorem are justified in the text or cited literature, not proved from graph primitives in Lean. These hypotheses are explicit in the theorem statements, not axioms. Lean and Comparator have not been run; the solution is a manually reviewed draft, not a kernel verification receipt. The Palomar challenge is restricted to the displayed finite statements and is not a formalization of the original publications.
+
+\begin{thebibliography}{9}
+\bibitem{SP} M. Steel and D. Penny, Maximum parsimony and the phylogenetic information in multistate characters, in \emph{Parsimony, Phylogeny, and Genomics}, pp. 163--178, 2006. \href{https://doi.org/10.1093/acprof:oso/9780199297306.003.0009}{DOI}.
+\bibitem{CH} J. Chai and E. A. Housworth, On the number of binary characters needed to recover a phylogeny using maximum parsimony, \emph{Bull. Math. Biol.} 73 (2011), 1398--1411. \href{https://doi.org/10.1007/s11538-010-9579-3}{DOI}.
+\bibitem{SS} C. Semple and M. Steel, Tree reconstruction from multi-state characters, \emph{Adv. Appl. Math.} 28 (2002), 169--184. \href{https://doi.org/10.1006/aama.2001.0772}{DOI}.
+\bibitem{BS} M. Bordewich and C. Semple, Defining a phylogenetic tree with the minimum number of $r$-state characters, \emph{SIAM J. Discrete Math.} 29 (2015), 835--853. \href{https://doi.org/10.1137/130924469}{DOI}.
+\bibitem{LW} Y. Long and T. Wang, Defining a phylogenetic tree with the minimum number of small-state characters, 2025 preprint. \href{https://arxiv.org/abs/2508.15533}{arXiv:2508.15533}.
+\bibitem{LL} P. Li and Y. Long, An explicit $O(r\log r)$ threshold for attaining the Semple--Steel bound with $r$-state characters, 2026 preprint. \href{https://arxiv.org/abs/2606.06905}{arXiv:2606.06905}.
+\end{thebibliography}
+\end{document}
