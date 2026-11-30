@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy definitions literally and preserve every exported theorem signature."""
+"""Copy challenge signatures and replay complete, standalone solution proofs."""
 import argparse, json, re
 from pathlib import Path
 R = Path(__file__).resolve().parents[1]
@@ -57,12 +57,18 @@ def expected():
     preamble = "\nnamespace SparseCladesChallenge\n\n" + body + "\n\n"
     declarations_ = declarations()
     challenge = "import Mathlib\n" + preamble
-    solution = "import SparseClades.Main\n" + preamble
     for module, name, header, names in declarations_:
         challenge += header + " := by\n  sorry\n\n"
-        solution += header + " := by\n  exact SparseClades." + name + " " + " ".join(names) + "\n\n"
     challenge += "end SparseCladesChallenge\n"
-    solution += "end SparseCladesChallenge\n"
+    # Replay the actual proofs against the standalone definitions. In particular,
+    # no theorem imported from the original nominal CladeTree structure is used.
+    solution = "import Mathlib\n"
+    for module in ["Defs"] + MODULES:
+        source = (R / "SparseClades" / (module + ".lean")).read_text()
+        source = re.sub(r"(?m)^import[^\n]*\n", "", source)
+        source = re.sub(r"\bSparseClades\b", "SparseCladesChallenge", source)
+        solution += "\n-- Replayed from SparseClades/" + module + ".lean.\n"
+        solution += source.strip() + "\n"
     comparator = {"challenge_module": "SparseClades.Challenge", "solution_module": "SparseClades.Solution",
                   "theorem_names": ["SparseCladesChallenge." + d[1] for d in declarations_],
                   "definition_names": ["SparseCladesChallenge." + name for name in
@@ -85,6 +91,6 @@ def main():
             (dest / name).write_text(text)
     inventory = definition_inventory()
     count = len(inventory["explicit_definitions"]) + len(inventory["structure_projections"])
-    print(f"{len(declarations())} theorem headers and {count} compared definitions/projections synchronized")
+    print(f"{len(declarations())} theorem headers and {count} compared definitions/projections synchronized; standalone proof bodies replayed")
 
 if __name__ == "__main__": main()

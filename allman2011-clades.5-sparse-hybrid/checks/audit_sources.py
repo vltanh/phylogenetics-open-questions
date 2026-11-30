@@ -14,6 +14,24 @@ for p in source:
 challenge = (R / 'lean/palomar/SparseClades/Challenge.lean').read_text()
 assert challenge.splitlines()[0] == 'import Mathlib'
 assert len(re.findall(r'\bsorry\b', challenge)) == 33
+solution = (R / 'lean/palomar/SparseClades/Solution.lean').read_text()
+assert re.findall(r'(?m)^import\s+(.+)$', solution) == ['Mathlib']
+assert re.findall(r'(?m)^import\s+(.+)$', challenge) == ['Mathlib']
+# Independently reconstruct every complete source module, preserving proof
+# bodies and their local declarations. Only imports and namespace are changed.
+replayed = []
+for module in ['Defs', 'Sparse', 'Recovery', 'Moments']:
+    original = (R / f'lean/SparseClades/{module}.lean').read_text()
+    lines = [line for line in original.splitlines() if not line.startswith('import ')]
+    body = '\n'.join(lines).strip()
+    body = re.sub(r'\bSparseClades\b', 'SparseCladesChallenge', body)
+    replayed.append(f'\n-- Replayed from SparseClades/{module}.lean.\n{body}\n')
+assert solution == 'import Mathlib\n' + ''.join(replayed)
+solution_code = re.sub(r'/\-.*?\-/', '', solution, flags=re.S)
+solution_code = re.sub(r'--[^\n]*', '', solution_code)
+assert not re.search(r'\bSparseClades\.', solution_code)
+assert re.findall(r'(?m)^theorem\s+(\w+)\b', solution) == \
+       re.findall(r'(?m)^theorem\s+(\w+)\b', challenge)
 defs = (R / 'lean/SparseClades/Defs.lean').read_text()
 explicit = re.findall(r'(?m)^(?:noncomputable\s+)?def\s+(\w+)\b', defs)
 assert len(explicit) == 22
@@ -33,6 +51,9 @@ assert all(re.fullmatch(r'[0-9a-f]{40}', p['rev']) for p in manifest['packages']
 assert (R / 'lean/lean-toolchain').read_text().strip() == 'leanprover/lean4:v4.37.0-rc1'
 receipt = {'status': 'source-reviewed, uncompiled', 'targets': 33,
            'literal_definition_and_header_sync': True,
+           'standalone_solution_imports': ['Mathlib'],
+           'complete_literal_proof_replay': True,
+           'replayed_modules': ['Defs', 'Sparse', 'Recovery', 'Moments'],
            'comparator_explicit_definitions': len(explicit),
            'comparator_structure_projections': len(projections),
            'comparator_definition_inventory': expected_definitions,

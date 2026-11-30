@@ -10,9 +10,11 @@ submission review; it has not been sent to Palomar.
 - Targets: 33
 - Toolchain: pinned Lean/Mathlib `v4.37.0-rc1`, with copied exact dependency pins.
 
-The Challenge imports Mathlib and contains literal standalone definitions and
-33 intentional theorem placeholders. The Solution contains identical headers
-and completed source proofs replaying the library. It contains no admissions.
+The Challenge and Solution each import only Mathlib. The Challenge contains
+literal standalone definitions and 33 intentional theorem placeholders. The
+Solution replays the complete proof bodies of all four canonical modules
+against its own identical definitions, with only imports and namespace changed.
+It contains no admissions or references to the original project namespace.
 
 Before claiming formal validation:
 

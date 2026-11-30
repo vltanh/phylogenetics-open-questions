@@ -5,6 +5,9 @@ All are uncompiled proof drafts. Comparator also checks all 22 explicit
 definitions and all three `CladeTree` projections; the structure declaration
 is copied literally and checked by the source audit. Names below are in namespace `SparseClades`;
 the independent exported copies use namespace `SparseCladesChallenge`.
+Challenge and Solution both import only Mathlib. The Solution contains the
+complete canonical proof bodies with their local declarations; the source audit
+checks this literal replay after removing imports and renaming the namespace.
 
 | Paper result | Declarations / model |
 | --- | --- |
