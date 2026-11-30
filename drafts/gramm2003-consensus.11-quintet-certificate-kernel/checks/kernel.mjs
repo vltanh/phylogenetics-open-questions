@@ -2,6 +2,10 @@
 // order of sorted four-subsets, with resolutions 0=ab|cd, 1=ac|bd, 2=ad|bc.
 export const combinations = (a,k) => k===0 ? [[]] :
   a.flatMap((x,i) => combinations(a.slice(i+1),k-1).map(y=>[x,...y]));
+function* choose(a,k,start=0,prefix=[]) {
+  if(k===0){yield prefix;return;}
+  for(let i=start;i<=a.length-k;i++)yield* choose(a,k-1,i+1,[...prefix,a[i]]);
+}
 const range=n=>Array.from({length:n},(_,i)=>i);
 const key=a=>a.join(",");
 function resolution(s,p) {
@@ -42,7 +46,7 @@ export function kernel(n,Q,k) {
   const idx=new Map(quartets.map((q,i)=>[key(q),i]));
   const ids=s=>range(5).map(j=>idx.get(key(s.filter((_,i)=>i!==j))));
   const votes=quartets.map(()=>[0,0,0]);
-  for(const s of combinations(range(n),5)){
+  for(const s of choose(range(n),5)){
     const is=ids(s), w=is.map(i=>Q[i]);
     for(let j=0;j<5;j++){
       const a=completion[j].get(key(w.filter((_,i)=>i!==j)));
@@ -55,7 +59,10 @@ export function kernel(n,Q,k) {
   if(n===4)return {status:"YES",assignment:Q.slice(),domains,votes};
   if(domains.every(d=>d.length===1)){
     const assignment=domains.map(d=>d[0]), distance=assignment.filter((a,i)=>a!==Q[i]).length;
-    const valid=distance<=k&&combinations(range(n),5).every(s=>good.has(key(ids(s).map(i=>assignment[i]))));
+    let valid=distance<=k;
+    if(valid)for(const s of choose(range(n),5)) {
+      if(!good.has(key(ids(s).map(i=>assignment[i])))){valid=false;break;}
+    }
     return valid?{status:"YES",assignment,distance,domains,votes}:{status:"NO",domains,votes};
   }
   if(n>=2*k+4)return {status:"NO",domains,votes};
@@ -100,14 +107,15 @@ export function selfTest(){
     }
   }
   // All 243 inputs on five taxa, budgets 0..2, including abstentions.
+  const lexWords=words.map(w=>w.slice().reverse()); // omit-index to lexicographic quartet order
   let small=0;
   for(let m=0;m<243;m++){
     let v=m;const q=range(5).map(()=>{let r=v%3;v=Math.floor(v/3);return r;});
     for(let k=0;k<=2;k++){
-      const feasible=words.some(w=>w.filter((a,i)=>a!==q[i]).length<=k);
+      const feasible=lexWords.some(w=>w.filter((a,i)=>a!==q[i]).length<=k);
       const got=kernel(5,q,k);
       if((got.status==="NO"&&feasible)||(got.status==="YES"&&!feasible))throw Error("unsafe decision");
-      for(const w of words.filter(w=>w.filter((a,i)=>a!==q[i]).length<=k))
+      for(const w of lexWords.filter(w=>w.filter((a,i)=>a!==q[i]).length<=k))
         if(w.some((a,i)=>!got.domains[i].includes(a)))throw Error("unsafe domain");
       small++;
     }
