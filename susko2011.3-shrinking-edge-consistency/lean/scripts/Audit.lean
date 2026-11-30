@@ -1,0 +1,35 @@
+import ShrinkingEdge.Main
+
+#print axioms ShrinkingEdge.likelihood_support
+#print axioms ShrinkingEdge.likelihood_log_score
+#print axioms ShrinkingEdge.likelihood_affinity
+#print axioms ShrinkingEdge.likelihood_hellinger_bound
+#print axioms ShrinkingEdge.likelihood_l1_bound
+#print axioms ShrinkingEdge.expected_count
+#print axioms ShrinkingEdge.expected_count_square
+#print axioms ShrinkingEdge.expected_pearson
+#print axioms ShrinkingEdge.bad_fit_risk
+#print axioms ShrinkingEdge.kernel_comp
+#print axioms ShrinkingEdge.quartetLaw_isLaw
+#print axioms ShrinkingEdge.quartetLaw_pos
+#print axioms ShrinkingEdge.quartet_correlations
+#print axioms ShrinkingEdge.gap2_true
+#print axioms ShrinkingEdge.gap3_true
+#print axioms ShrinkingEdge.gap2_wrong
+#print axioms ShrinkingEdge.gap3_wrong
+#print axioms ShrinkingEdge.corr_abs_le_one
+#print axioms ShrinkingEdge.corr_lipschitz
+#print axioms ShrinkingEdge.gap2_lipschitz
+#print axioms ShrinkingEdge.gap3_lipschitz
+#print axioms ShrinkingEdge.wrong_quartet_separation
+#print axioms ShrinkingEdge.ml_quartet_exists
+#print axioms ShrinkingEdge.quartet_risk_bound
+#print axioms ShrinkingEdge.wrong_maximum_implies_bad
+#print axioms ShrinkingEdge.ml_wrong_probability_le_risk
+#print axioms ShrinkingEdge.ml_topology_risk_bound
+#print axioms ShrinkingEdge.shrinking_signal_consistency
+#print axioms ShrinkingEdge.root_n_edge_consistency
+#print axioms ShrinkingEdge.exp_edge_comparison
+#print axioms ShrinkingEdge.length_scale_to_fidelity
+#print axioms ShrinkingEdge.ml_success_tends_one
+#print axioms ShrinkingEdge.shrinking_length_ml_consistency
