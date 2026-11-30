@@ -1,0 +1,86 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,algorithmic,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Certifying quintet votes and a linear-taxon kernel for minimum quartet inconsistency}
+\author{AI-assisted research draft; maintainer review pending}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We address Question 3 of Section 6.7 in Gramm's 2003 dissertation, concerning practical kernelization for minimum quartet inconsistency (MQI). The previously known polynomial-time low-error regime already implies a kernel with at most $2k+3$ taxa. We give an independent, local, certifying proof of this reduction and a resolution-specific domain test valid for all $k$. The test needs only one pass through the quintets and never discards a feasible solution. The kernel has $O(k^4)$ implicitly indexed quartet entries. The low-error threshold is sharp for unique decoding. We do not claim a new best exact running time or empirical superiority.
+\end{abstract}
+\section{Problem and prior work}
+An instance of MQI is a complete quartet assignment $Q$ on an ordered set $X$ of $n$ taxa and a nonnegative budget $k$. Every four-set $q$ has one of the three binary quartet resolutions, encoded $0,1,2$ in lexicographic order of the partner of its least taxon. We ask whether an unrooted binary phylogenetic tree $T$ has at most $k$ disagreements with $Q$.
+Gramm's dissertation \cite{gramm}, p.~106, explicitly asks for a practically useful problem kernel. A mathematical kernel is a polynomial-time reduction to an equivalent instance of size bounded by the parameter. The original low-error cleaning literature \cite{berry} already solves the instance when $k<(n-3)/2$; Wu, You and Lin \cite{wu} subsequently handle $k=O(n)$ for any fixed constant in the big-O bound (the polynomial degree depends on that constant). Thus the linear-taxon kernel follows directly from prior work and is not claimed as a new size bound. We seek a particularly simple certificate and safe preprocessing beyond that regime. Our rules do not address the separate constant-factor approximation question.
+\section{Local code}
+A five-taxon binary tree has two disjoint cherries and one remaining taxon. Its five restrictions, indexed by the omitted taxon in increasing order, give one of these fifteen words:
+\[
+\begin{array}{rrrrr}
+0&0&0&2&2\\
+1&1&2&0&1\\
+2&2&1&1&0\\
+0&0&0&1&1\\
+1&1&1&0&2\\
+2&2&2&2&0\\
+0&0&0&0&0\\
+2&1&1&1&2\\
+1&2&2&2&1\\
+1&1&0&0&0\\
+2&0&1&1&1\\
+0&2&2&2&2\\
+2&2&0&0&0\\
+1&0&2&1&1\\
+0&1&1&2&2
+\end{array}
+\]
+For each choice of singleton and pairing of the other four taxa the word is obtained by taking the intact cherry in each restriction. The table is exhaustive, and direct comparison of every pair of distinct rows shows they differ in at least two coordinates (indeed the minimum is two). This is checked by finite enumeration in the accompanying code and stated in Lean as \texttt{local\_distance}.
+\begin{lemma}[Unique completion]\label{lem:local}
+Given the four coordinates other than $i$ of a valid quintet word, its missing coordinate is uniquely determined. If these four coordinates have no completion in the table, the test abstains.
+\end{lemma}
+\begin{proof}
+Existence holds when the observed four coordinates arise from a tree. Two completions would disagree in at most one coordinate, contradicting the table's minimum distance. This proves \texttt{clean\_vote\_unique}.
+\end{proof}
+\section{Certificates and safe domains}
+Fix a quartet support $q$. For each $x\in X\setminus q$, take the five-set $q\cup\{x\}$, erase the coordinate corresponding to $q$, and consult the table. If the other four coordinates extend to a word, vote for the missing resolution. Otherwise abstain. Let $V_q(a)$ be the number of votes for $a$, and let $N=n-4$. The algorithm does not use a candidate tree in computing votes.
+For analysis only, suppose a feasible tree $T$ exists. Write $E$ for the set of erroneous four-sets, $|E|\le k$, and $a_*$ for the true resolution of $q$. Define
+\[
+C_q=\{x\notin q:\exists e\in E\setminus\{q\},\ e\subseteq q\cup\{x\}\}.
+\]
+\begin{lemma}[Contamination bound]\label{lem:contam}
+$|C_q|\le |E\setminus\{q\}|$.
+\end{lemma}
+\begin{proof}
+For each $x\in C_q$, choose a witnessing $e_x$. Since $|e_x|=|q|=4$ and $e_x\ne q$, it contains $x$. Therefore $e_x$ cannot witness a different fifth taxon $y\notin q$: it is contained in $q\cup\{y\}$ and contains $x$ only if $x=y$. This is an injection. The two claims are \texttt{contaminating\_taxon} and \texttt{contamination\_bound} in Lean.
+\end{proof}
+If $x\notin C_q$, the four retained coordinates agree with $T$, so Lemma~\ref{lem:local} makes its vote $a_*$. Consequently every wrong vote comes from $C_q$ (Lean \texttt{wrong\_votes\_le}). The complement of $C_q$ in the outside taxa votes for $a_*$.
+\begin{theorem}[Resolution-specific domain]\label{thm:domain}
+Every feasible solution uses a resolution in the computable domain
+\[
+D_q(k)=\{a\in\{0,1,2\}: N+\mathbf1[a\ne Q(q)]\le V_q(a)+k\}.
+\]
+For any $k$, an empty domain or more than $k$ domains excluding their observed resolution certifies NO.
+\end{theorem}
+\begin{proof}
+We have $N\le V_q(a_*)+|C_q|$. If $a_*=Q(q)$ then $|C_q|\le k$. Otherwise $q\in E$ and $|C_q|\le k-1$. Combining gives the stated inequality (Lean \texttt{necessary\_vote\_bound}). An empty domain contradicts feasibility; every domain excluding $Q(q)$ forces one distinct error. These rules are safe irrespective of whether $n$ is large relative to $k$.
+\end{proof}
+\begin{theorem}[Unique domains in the decoding regime]\label{thm:unique}
+If $N\ge 2k$ and a feasible tree exists, then $D_q(k)=\{a_*\}$ for every $q$.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:domain} includes $a_*$. If $a\ne a_*$ then $V_q(a)\le |C_q|$. If $a_*=Q(q)$, then $a\ne Q(q)$ and $V_q(a)+k\le 2k<N+1$, excluding $a$. If $a_*\ne Q(q)$, then $V_q(a)+k\le2k-1<N$ regardless of whether $a$ is observed. This excludes the other two resolutions (Lean \texttt{unique\_domain}).
+\end{proof}
+\section{Algorithm and kernel}
+For every five-set, consult the table for each omitted coordinate and tally votes for the corresponding four-set. This costs $O(\binom n5)$ constant-size table operations and $O(\binom n4)$ counters. Construct the three-element domains. If some is empty or too many exclude the original resolution, reject. If all are singletons, form the candidate complete assignment, check Hamming distance to $Q$ and verify every five-set against the table. We use the classical complete quartet consistency characterization (equivalently, the thin, transitive and saturated quartet axioms), used by Gramm and Niedermeier \cite{gn}: a complete quartet assignment is tree-realizable iff every five-set is realizable. For $n\le4$ the input is automatically compatible. When the check succeeds the decoded assignment determines the unique tree; if a tree is needed rather than a decision, root at an arbitrary leaf, convert anchored quartets to a complete rooted-triplet system, and apply the standard BUILD algorithm.
+If not all domains are singletons and $n\ge 2k+4$, reject by Theorem~\ref{thm:unique}; otherwise return the original instance, with the domains as optional exact pruning information. Thus any instance is solved or left with at most $2k+3$ taxa. Replace solved instances by fixed constant-size yes/no instances with parameter zero (e.g., a four-taxon quartet and an incompatible five-taxon word respectively). This is a polynomial kernel in the original problem, using $O((k+1)^4)$ quartet entries under canonical renumbering; the extra domain bits are optional, not a change of problem. The algorithm is constructive and uses no search over trees in its preprocessing. In the unsolved regime, safe domains can constrain the usual conflicting-quintet branching algorithm without loss of a feasible solution. Recomputing votes after edits is not necessary for this claim: the domains refer to the original instance and budget.
+The bound $n-4\ge2k$ is sharp as a worst-case unique-decoding guarantee: an NNI with incident subtree sizes $1,1,1,n-3$ changes exactly $n-3$ quartets, one for each choice from the fourth subtree. If $2k\ge n-3$, choose on these supports resolutions from the two trees so that both are within $k$ edits; all other supports agree. No algorithm can uniquely identify the original feasible tree in this case.
+\section{Verification boundary}
+The Lean draft gives the finite table comparison, unique missing-coordinate completion, injection bound, wrong-vote bound, domain necessity, and unique-domain theorem in precisely the notation above. The graph realization of the 15 shapes, standard five-local compatibility criterion, BUILD, the kernel packaging and runtime analysis are mathematical/executable arguments in the manuscript, not a Lean graph library formalization. The code has no proof placeholders in Solution/Main. It has not been compiled or checked by the Lean kernel or Comparator. The included independent executable generates the table from cherry pairs, tests it, and exhaustively checks the one-error decoder on all 105 binary trees on six leaves. These are regression checks, not a proof of asymptotic correctness.
+\begin{thebibliography}{9}
+\bibitem{gramm} J. Gramm. \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}. Dissertation, T\"ubingen, 2003, Section 6.7, p.~106. \url{https://d-nb.info/973911271/34}.
+\bibitem{berry} V. Berry et al. Quartet Cleaning: Improved Algorithms and Simulations. ESA 1999, LNCS 1643, pp.~313--324.
+\bibitem{gn} J. Gramm and R. Niedermeier. A fixed-parameter algorithm for minimum quartet inconsistency. JCSS 67 (2003), 723--741. \url{https://doi.org/10.1016/S0022-0000(03)00077-1}.
+\bibitem{wu} G. Wu, J.-H. You and G. Lin. A polynomial time algorithm for the minimum quartet inconsistency problem with $O(n)$ quartet errors. IPL 100 (2006), 167--171. \url{https://doi.org/10.1016/j.ipl.2006.05.013}.
+\end{thebibliography}
+\end{document}
