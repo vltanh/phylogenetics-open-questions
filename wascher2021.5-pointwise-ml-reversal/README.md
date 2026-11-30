@@ -1,5 +1,7 @@
 # Finite-sample ML risk crossing under the multispecies coalescent
 
+**Status: Partial.** The fixed-candidate finite-sample comparison is resolved by the supplied risk-crossing construction; the original nuisance-profiled comparison remains open here. See [STATUS.md](STATUS.md).
+
 **Question:** `wascher2021.5` — direct sequence-based species-tree inference.
 
 **Result:** a partial answer for a precise fixed-candidate formulation. Fully timed gene trees can give ML a pointwise error arbitrarily close to one at a species tree where ML from a finite multilocus alignment has error arbitrarily close to zero. Both experiments use the genuine MSC and the same JC69 substitution channel. At the other candidate, the risks reverse: genealogy ML has zero error and alignment ML has error arbitrarily close to one.

@@ -1,5 +1,7 @@
 # Palomar submission package
 
+**Status: Partial.** The fixed-candidate finite-sample comparison is resolved by the supplied risk-crossing construction; the original nuisance-profiled comparison remains open here. See [STATUS.md](STATUS.md).
+
 This is a prepared submission package, not a submitted or accepted result. The question is `wascher2021.5`; the result is explicitly partial and concerns fixed candidates with fully specified nuisance parameters.
 
 ## Entry points
