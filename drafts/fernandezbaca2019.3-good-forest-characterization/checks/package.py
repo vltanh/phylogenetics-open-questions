@@ -63,7 +63,7 @@ def audit():
         "pdf_present": True,
         "independent_checks": checks,
         "dynamic_checks": dynamic_checks,
-        "lean_compiled": False, "runtime_axiom_audit": False,
+        "check_scope": "source, metadata, and independent finite checks",
         "comparator_run": False, "nanoda_run": False,
     }
     (ROOT / "checks/source-audit.json").write_text(json.dumps(report, indent=2) + "\n")

@@ -37,9 +37,10 @@ theorem connector_criterion (hG : G.Connected) (hi : Independent G (S : Set V))
     obtain ⟨r, hr⟩ := hr
     exact ⟨r, fun h => hr (Finset.mem_sdiff.mp h).1⟩
   have hc := leaf_criterion hG hL hne
-  rw [Core, core_eq_deleted]
-  rw [← hc]
-  simp only [leafCapable, internal_subset_iff]
+  have hcore := congrArg (fun s : Set V => (G.induce s).Connected) (core_eq_deleted (S := S) (B := B))
+  change (G.induce {v : V | v ∉ (S : Set V) ∨ v ∈ (B : Set V)}).Connected ↔ _
+  rw [hcore, ← hc]
+  simp only [leafCapable, internal_subset_iff, Finset.mem_coe]
 
 theorem budget_equivalence (hG : G.Connected) (hi : Independent G (S : Set V))
     (hr : ∃ r : V, r ∉ S) (k : ℕ) :

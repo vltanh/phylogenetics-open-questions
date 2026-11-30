@@ -13,10 +13,10 @@ theorem roots_independent (C : I → Finset X) : Independent (starProfile C) roo
 theorem star_core_iff_cover (C : I → Finset X) (B : Finset I) :
     ((starProfile C).induce (selectedCore B)).Connected ↔ Covers C B := by
   classical
-  let r : selectedCore B := ⟨Sum.inr none, by trivial⟩
+  let r : selectedCore (X := X) B := ⟨Sum.inr none, by trivial⟩
   constructor
   · intro hc x
-    let v : selectedCore B := ⟨Sum.inr (some x), by trivial⟩
+    let v : selectedCore (X := X) B := ⟨Sum.inr (some x), by trivial⟩
     have hvr : v ≠ r := by intro h; have := congrArg Subtype.val h; simp [v, r] at this
     obtain ⟨y, hy⟩ := (hc v r).nonempty_neighborSet_left hvr
     rcases y with ⟨y, hys⟩
@@ -24,7 +24,7 @@ theorem star_core_iff_cover (C : I → Finset X) (B : Finset I) :
     | inl i => exact ⟨i, hys, hy⟩
     | inr o => cases o <;> simp [starProfile, v] at hy
   · intro hcov
-    have reach : ∀ v : selectedCore B,
+    have reach : ∀ v : selectedCore (X := X) B,
         ((starProfile C).induce (selectedCore B)).Reachable v r := by
       rintro ⟨v, hv⟩
       cases v with
@@ -36,12 +36,12 @@ theorem star_core_iff_cover (C : I → Finset X) (B : Finset I) :
         | none => exact SimpleGraph.Reachable.rfl
         | some x =>
           obtain ⟨i, hi, hxi⟩ := hcov x
-          let u : selectedCore B := ⟨Sum.inl i, hi⟩
+          let u : selectedCore (X := X) B := ⟨Sum.inl i, hi⟩
           have hxu : ((starProfile C).induce (selectedCore B)).Adj
               ⟨Sum.inr (some x), hv⟩ u := hxi
           have hur : ((starProfile C).induce (selectedCore B)).Adj u r := by trivial
           exact hxu.reachable.trans hur.reachable
-    exact ⟨fun u v => (reach u).trans (reach v).symm, ⟨r⟩⟩
+    exact { preconnected := fun u v => (reach u).trans (reach v).symm, nonempty := ⟨r⟩ }
 
 theorem star_connected [Fintype I] (C : I → Finset X)
     (hc : ∀ x, ∃ i, x ∈ C i) : (starProfile C).Connected := by
@@ -57,7 +57,7 @@ theorem star_connected [Fintype I] (C : I → Finset X)
         obtain ⟨i, hxi⟩ := hc x
         exact (show (starProfile C).Adj (Sum.inr (some x)) (Sum.inl i) from hxi).reachable.trans
           (show (starProfile C).Adj (Sum.inl i) r by trivial).reachable
-  exact ⟨fun u v => (reach u).trans (reach v).symm, ⟨r⟩⟩
+  exact { preconnected := fun u v => (reach u).trans (reach v).symm, nonempty := ⟨r⟩ }
 
 /-- Exact reduction in both directions, before making any complexity assumption. -/
 theorem star_leaf_budget_iff_cover (C : I → Finset X) (B : Finset I)
@@ -83,7 +83,7 @@ theorem star_leaf_budget_iff_cover (C : I → Finset X) (B : Finset I)
           obtain ⟨i, hxi⟩ := hc x
           exact (show (starProfile C).Adj (Sum.inr (some x)) (Sum.inl i) from hxi).reachable.trans
             (show (starProfile C).Adj (Sum.inl i) r by trivial).reachable
-    exact ⟨fun u v => (reach u).trans (reach v).symm, ⟨r⟩⟩
+    exact { preconnected := fun u v => (reach u).trans (reach v).symm, nonempty := ⟨r⟩ }
   have hset : Lᶜ = selectedCore B := by
     ext v
     cases v <;> simp [L, selectedCore]

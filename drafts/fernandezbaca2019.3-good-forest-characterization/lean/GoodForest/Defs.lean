@@ -24,7 +24,7 @@ def leafCapable (G : SimpleGraph V) (L : Set V) : Prop :=
 /-- Restrict each marked vertex to one chosen attachment; retain all core edges. -/
 def attached (G : SimpleGraph V) (L : Set V) (a : V → V) : SimpleGraph V where
   Adj x y := G.Adj x y ∧ (x ∈ L → y = a x) ∧ (y ∈ L → x = a y)
-  symm := by intro x y h; exact ⟨h.1.symm, h.2.2, h.2.1⟩
-  loopless := by intro x h; exact G.loopless x h.1
+  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.2, h.2.1⟩⟩
+  loopless := ⟨fun x h => G.loopless.irrefl x h.1⟩
 
 end GoodForest

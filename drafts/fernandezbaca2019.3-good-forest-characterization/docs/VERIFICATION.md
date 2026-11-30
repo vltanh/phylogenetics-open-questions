@@ -1,6 +1,6 @@
 # Verification of the revised package
 
-Status: **Claimed**, with reviewed but uncompiled Lean proof scripts.
+Status **Claimed**. All 26 Solution targets passed the pinned Lean build and axiom audit.
 
 The existing static checks passed 8,273 unweighted graph/marking cases,
 8,273 weighted cases, and 86 set-cover systems. The online-reduction checker
@@ -29,7 +29,7 @@ The simple-gadget cut/contraction proof is also in the paper. The complete
 BuildNT program, the published MSF data structure, and computational-complexity
 machine models are outside the formal program-refinement scope.
 
-Lean elaboration, kernel checking, the runtime axiom audit, Comparator, and
-NanoDa were **not run**. A source audit does not certify kernel correctness.
+The compiled library and Solution use only `propext`, `Quot.sound`, and `Classical.choice`
+for the audited targets. Comparator and NanoDa remain unrun.
 The seven-page manuscript was rendered twice; all pages were inspected and
 the final rendering has no undefined references or overfull boxes.

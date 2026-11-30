@@ -7,9 +7,8 @@ There are **26 targets**, listed in the Comparator configuration and v0.4
 metadata. `checks/theorem-map.json` maps every target to one of the manuscript's
 eight numbered finite results and the explicit parent-edge bridge.
 
-This package is prepared for submission. No external submission or acceptance
-has occurred. The proofs were reviewed as source drafts; they have not been
-compiled or kernel-verified.
+The pinned Lean build and standard axiom audit passed for all 26 Solution targets.
+External Palomar submission remains pending.
 
 ## Reproduce and package
 
@@ -32,7 +31,7 @@ It creates a deterministic archive with fixed ZIP timestamps, a per-file
 SHA-256 manifest, an archive checksum and `checks/source-audit.json`.
 Static audits do not establish Lean elaboration or proof correctness.
 
-## Later kernel and Comparator verification
+## Lean and Comparator commands
 
 ```sh
 cd lean

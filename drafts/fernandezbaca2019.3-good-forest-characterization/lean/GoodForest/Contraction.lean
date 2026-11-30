@@ -23,11 +23,10 @@ theorem core_contraction_iff (H : SimpleGraph V) (a b : I → V) (B : Finset I) 
   have projectStep : ∀ ⦃x y⦄, K.Adj x y → Q.Reachable (q x) (q y) := by
     intro x y hxy
     rcases hxy with hxy | ⟨_, i, hi, hxy⟩
-    · have he := ConnectedComponent.sound hxy.reachable
+    · have he : q x = q y := ConnectedComponent.sound hxy.reachable
       rw [he]
-      exact Reachable.rfl
     · by_cases he : q x = q y
-      · rw [he]; exact Reachable.rfl
+      · rw [he]
       · apply SimpleGraph.Adj.reachable
         refine Or.inr ⟨he, i, hi, ?_⟩
         rcases hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -36,7 +35,7 @@ theorem core_contraction_iff (H : SimpleGraph V) (a b : I → V) (B : Finset I) 
   have linkReach : ∀ i ∈ B, K.Reachable (a i) (b i) := by
     intro i hi
     by_cases he : a i = b i
-    · rw [he]; exact Reachable.rfl
+    · rw [he]
     · exact (show K.Adj (a i) (b i) from Or.inr ⟨he, i, hi, Or.inl ⟨rfl, rfl⟩⟩).reachable
   have liftStep : ∀ ⦃c d⦄, Q.Adj c d → K.Reachable (rep c) (rep d) := by
     intro c d hcd

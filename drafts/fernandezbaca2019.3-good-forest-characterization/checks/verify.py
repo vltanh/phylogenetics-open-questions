@@ -61,6 +61,6 @@ for n in range(1, 4):
         assert int(answer["internal_cost"]) == optimum
         counts["set_cover_cases"] += 1
 
-report = {"status": "passed", **counts, "lean_compiled": False}
+report = {"status": "passed", **counts, "check_scope": "independent finite graph checks"}
 Path(__file__).with_name("verification.json").write_text(json.dumps(report, indent=2) + "\n")
 print(json.dumps(report, indent=2))

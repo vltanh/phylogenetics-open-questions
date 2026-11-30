@@ -125,7 +125,8 @@ theorem parent_forest_cost (parent : Sym2 V → V) (w : V → ℕ)
   unfold currentCost forestCost
   apply Finset.sum_congr rfl
   intro e he
-  exact (parent_edge_cost parent w hf e (SimpleGraph.edgeFinset_mono hFG he)).symm
+  have hcost := (parent_edge_cost parent w hf e (SimpleGraph.edgeFinset_mono hFG he)).symm
+  by_cases hmarked : parent e ∈ S <;> simpa [hmarked] using hcost
 
 /-- The parent-copy optimization is the binary marked-leaf optimization itself. -/
 theorem parent_copy_binary_minimizers (parent : Sym2 V → V) (w : V → ℕ)

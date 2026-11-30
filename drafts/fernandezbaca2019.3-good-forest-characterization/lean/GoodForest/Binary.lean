@@ -26,7 +26,7 @@ theorem binary_connectivity_iff (H : SimpleGraph V) (a b : I → V) (B : Finset 
   have markLink : ∀ i ∈ B, K.Reachable (a i) (b i) := by
     intro i hi
     by_cases he : a i = b i
-    · rw [he]; exact Reachable.rfl
+    · rw [he]
     · exact (show K.Adj (a i) (b i) from Or.inr ⟨he, i, hi, Or.inl ⟨rfl, rfl⟩⟩).reachable
   have projectStep : ∀ ⦃u v⦄, D.Adj u v → K.Reachable (proj u) (proj v) := by
     rintro ⟨u, hu⟩ ⟨v, hv⟩ huv

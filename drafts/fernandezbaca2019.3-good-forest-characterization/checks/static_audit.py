@@ -32,8 +32,7 @@ assert set(re.findall(r"^import (.+)$", (pal / "Challenge.lean").read_text(), re
     "GoodForest.Defs", "GoodForest.Models", "GoodForest.DynamicDefs"}
 report = {
     "status": "passed", "matched_targets": len(challenge),
-    "proof_placeholders": 0, "lean_compilation": "not run",
-    "comparator": "not run",
+    "proof_placeholders": 0, "check_scope": "source signatures and metadata",
     "paper_scope": "numbered graph results; standard greedy implementation and machine complexity are excluded",
 }
 (root / "checks/static_audit.json").write_text(json.dumps(report, indent=2) + "\n")

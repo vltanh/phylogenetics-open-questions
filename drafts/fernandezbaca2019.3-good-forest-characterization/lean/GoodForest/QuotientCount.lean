@@ -34,7 +34,7 @@ theorem tree_label_representatives [Fintype V] (a b : I → V) (B : Finset I)
   have labels : ∀ e : T.edgeFinset, ∃ i ∈ B, e.val = s(a i, b i) := by
     intro e
     apply label_for_edge a b B
-    exact (SimpleGraph.edgeSet_mono hTB) (by simpa using e.property)
+    exact (SimpleGraph.edgeSet_mono hTB) (SimpleGraph.mem_edgeFinset.mp e.property)
   choose f hf hfe using labels
   have hfi : Function.Injective f := by
     intro e d hed
@@ -52,7 +52,7 @@ theorem tree_label_representatives [Fintype V] (a b : I → V) (B : Finset I)
     · intro he
       obtain ⟨i, hi, hei⟩ := label_for_edge a b A he
       obtain ⟨d, _, hdi⟩ := Finset.mem_image.mp hi
-      have hd : d.val ∈ T.edgeSet := by simpa using d.property
+      have hd : d.val ∈ T.edgeSet := SimpleGraph.mem_edgeFinset.mp d.property
       have hed : e = d.val := by
         rw [hei, hfe d, hdi]
       exact hed.symm ▸ hd
@@ -66,7 +66,7 @@ theorem tree_label_representatives [Fintype V] (a b : I → V) (B : Finset I)
       have hne : a (f d) ≠ b (f d) := by
         intro heq'
         rw [heq'] at hab
-        exact T.loopless _ hab
+        exact T.loopless.irrefl _ hab
       rw [heq]
       exact Or.inr ⟨hne, f d, hmem, Or.inl ⟨rfl, rfl⟩⟩
   refine ⟨A, hAB, hAT, ?_⟩

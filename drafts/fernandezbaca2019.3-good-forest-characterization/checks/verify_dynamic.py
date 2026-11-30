@@ -126,7 +126,7 @@ def main():
               'weighted_monotone_snapshots': snapshots,
               'rooted_triple_families': 100,
               'comparison': 'exhaustive original spanning forests',
-              'decremental_msf_implemented': False, 'lean_compiled': False}
+              'decremental_msf_implemented': False, 'check_scope': 'independent forest-maintenance and rooted-triple checks'}
     Path(__file__).with_name('dynamic-verification.json').write_text(
         json.dumps(report, indent=2)+'\n')
     print(report)

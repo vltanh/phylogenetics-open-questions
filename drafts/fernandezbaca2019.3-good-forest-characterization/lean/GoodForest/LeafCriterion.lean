@@ -13,7 +13,7 @@ theorem leaf_neighbor_subsingleton {v : V} (hv : Leaf T v) :
 
 theorem leaves_removed_connected (hT : T.Connected) (hL : ∀ v ∈ L, Leaf T v)
     (hne : Lᶜ.Nonempty) : (T.induce Lᶜ).Connected := by
-  letI : Nonempty Lᶜ := hne.to_subtype
+  letI : Nonempty ↑Lᶜ := hne.to_subtype
   refine ⟨hT.preconnected.induce_of_degree_eq_one ?_⟩
   intro v hv
   exact leaf_neighbor_subsingleton (hL v (by simpa using hv))
@@ -44,7 +44,8 @@ theorem attached_connected (a : V → V)
         ⟨(ha x hx).1, fun _ => rfl, fun hy => False.elim ((ha x hx).2 hy)⟩
       exact he.reachable.trans ((hcore ⟨a x, (ha x hx).2⟩ ⟨r, hr⟩).map f)
     · exact (hcore ⟨x, hx⟩ ⟨r, hr⟩).map f
-  exact ⟨fun x y => (reach x).trans (reach y).symm, ⟨r⟩⟩
+  letI : Nonempty V := ⟨r⟩
+  exact ⟨fun x y => (reach x).trans (reach y).symm⟩
 
 theorem chosen_attachments_give_leaf_tree (a : V → V)
     (hcore : (G.induce Lᶜ).Connected)

@@ -30,9 +30,9 @@ theorem triple_roots_no_good {T : SimpleGraph (TripleVertex I)}
   have hn : Lᶜ.Nonempty := ⟨.anchor, by simp [L]⟩
   have hc := leaves_removed_connected hT.2.connected
     (L := L) (by intro v hv; have he : v = .root i := hv; simpa [he] using hl) hn
-  let q : Lᶜ := ⟨.cherry i, by simp [L]⟩
-  let z : Lᶜ := ⟨.anchor, by simp [L]⟩
-  have hclosed : ∀ x y : Lᶜ, tripleBranch i x.val →
+  let q : ↥(Lᶜ) := ⟨.cherry i, by simp [L]⟩
+  let z : ↥(Lᶜ) := ⟨.anchor, by simp [L]⟩
+  have hclosed : ∀ x y : ↥(Lᶜ), tripleBranch i x.val →
       (T.induce Lᶜ).Adj x y → tripleBranch i y.val := by
     intro x y hx hxy
     apply triple_branch_closed i hx
