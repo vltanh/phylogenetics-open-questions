@@ -1,6 +1,6 @@
 # Pull request archive
 
-The [pull request index](pull-requests.tsv) records the original GitHub states and source revisions of PRs 1–523 as of November 30, 2026. The [question map](question-paths.tsv) gives the current package path for each PR contribution. Alternative versions of a package live together under the same question.
+The [pull request index](pull-requests.tsv) records the original GitHub states and source revisions of PRs 1–523 as of November 30, 2026, and records the later merge of [consolidation PR #524](https://github.com/vltanh/phylogenetics-open-questions/pull/524). The [question map](question-paths.tsv) gives the current package path for each PR contribution. Alternative versions of a package live together under the same question.
 
 Live GitHub labels identify [duplicate contributions](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr+label%3ADuplicated) and [published resolutions](https://github.com/vltanh/phylogenetics-open-questions/pulls?q=is%3Apr+label%3ALiterature). A literature-backed resolution also carries `Claimed`. Distinct proofs and executable checks can share a question directory.
 
@@ -8,6 +8,6 @@ Each numbered snapshot contains the files added or modified between that PR's me
 
 The [draft list](../../drafts.tsv) records the current draft packages and their verification scopes. An archived PR may contain an earlier version of a package or an alternative proposal. The archive records the proposal as submitted, with its original review status.
 
-The [Lean build inventory](lean-build-audit.tsv) records the initial and follow-up checks across 711 Lake projects through source snapshot `8e720197`. A follow-up entry takes precedence over the initial result. Axiom-audit counts refer to the configured Solution targets. A successful build by itself records compilation. The separate MSC [`Boundary.lean`](../../drafts/allman2011-clades.4-branch-length-recovery/variants/allman2011-clades.4-branch-lengths/research/Boundary.lean) checkpoint compiled against its documented dependency.
+The [Lean build inventory](lean-build-audit.tsv) records the initial and follow-up checks across 711 Lake projects through source snapshot `9f66e922`. A follow-up entry takes precedence over the initial result. Axiom-audit counts refer to the configured Solution targets. A successful build by itself records compilation. The separate MSC [`Boundary.lean`](../../drafts/allman2011-clades.4-branch-length-recovery/variants/allman2011-clades.4-branch-lengths/research/Boundary.lean) checkpoint compiled against its documented dependency.
 
 The reviewed Gambette result is in its [question directory](../../drafts/gambette2017-challenge.2-saturation-counterexample/). The [NANUQ partial result](../../drafts/nanuq.2-frontier-minimality/) is in the draft collection with its Lean sources and checkers. Its [PR #480](https://github.com/vltanh/phylogenetics-open-questions/pull/480) remains open.
