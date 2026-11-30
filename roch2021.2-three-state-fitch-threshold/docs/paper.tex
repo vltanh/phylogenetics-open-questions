@@ -1,0 +1,425 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\RA}{\operatorname{RA}}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Om}{\Omega}
+\title{Uniform three-state Fitch reconstruction\protect\\above an algebraic threshold}
+\author{Research draft prepared at the direction of The-Anh Vu-Le}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{center}\textbf{Catalogue question \texttt{roch2021.2}: Partial.}\\
+Mathematical result: claimed draft theorem. Lean: source-reviewed, uncompiled proof draft.
+\end{center}
+\begin{abstract}
+Roch and Wang proposed extending their fixed-point instability method for
+parsimony reconstruction beyond two states, even on complete trees with constant
+edge weights. We give a three-state extension. Let $\theta$ be the nontrivial
+channel eigenvalue and let $\kappa=1.311646940170\ldots$ be the algebraic
+constant defined below. On every complete binary tree with the same channel
+on every edge, exact-leaf Fitch reconstruction with uniform tie-breaking has
+accuracy uniformly above $1/3$ whenever $\theta\kappa>1$.
+The proof combines an exact seven-set stochastic recurrence, an invariant
+cone, uniform attraction of the uninformative subsystem, and an elementary
+finite-time persistence argument. The number $\theta_*=1/\kappa=
+0.762400284233\ldots$ is a sufficient reconstruction boundary and the
+linear instability value. We do not prove that exact-leaf accuracy tends to
+$1/3$ at or below it. General edge weights, arbitrary cutsets and other
+alphabet sizes remain outside this result.
+\end{abstract}
+
+\section{Question, model and result}
+Roch and Wang \cite{RW} obtain a branching-rate sufficient condition for
+binary-state parsimony reconstruction. Their discussion proposes using
+fixed-point instability to handle larger alphabets, where deriving a complete
+limit is difficult. This is question \texttt{roch2021.2} of the supplied
+catalogue. Yang et al. \cite{YLDG} already give the general multistate
+recurrences, and estimate complete-tree thresholds numerically. Their
+recurrences and their numerical observations are prior work. Our claim is
+the algebraic three-state value and a proof of uniform reconstruction above
+it, including the steps that turn a linear instability into a theorem about
+exact leaves.
+
+Let $T_n$ be the rooted complete binary tree of height $n$. Its leaves are at
+level $n$, so $T_0$ is one observed vertex. The root state belongs to
+$\{0,1,2\}$. Independently on each edge, conditional on the parent state,
+the child copies that state with probability $\theta$ and otherwise draws a
+uniform state. Thus the channel is
+\[
+ P_\theta(i,j)=\theta\mathbf1_{i=j}+(1-\theta)/3,
+ \qquad 0\leq\theta\leq1.
+\]
+The conservation probability is $q=(1+2\theta)/3$.
+At every internal vertex, Fitch merges nonempty sets $A,B$ by
+\[
+ \F(A,B)=\begin{cases}A\cap B,&A\cap B\ne\varnothing,\\
+ A\cup B,&A\cap B=\varnothing.\end{cases}
+\]
+At a leaf its set is its observed state. A uniformly selected element of the
+root set is the estimate. Write $\RA_n(\theta)$ for its probability of
+recovering the true root state. Symmetry makes this independent of the root
+prior. This is the classical Fitch estimator \cite{Fitch}; its optimization
+interpretation is background, while the finite random experiment just given
+is the model used here and in the Lean draft.
+
+Let $r$ be the unique nonnegative root of
+\begin{equation}\label{eq:cubic}
+ 2r^3+3r^2+r-2=0,
+ \qquad 29/50<r<7/12,
+\end{equation}
+and let $w\in(1/2,1)$ solve
+\begin{equation}\label{eq:weight}
+ w^2+(1+r)w-(1+r)=0.
+\end{equation}
+Put
+\begin{equation}\label{eq:constants}
+ D=5+2r-2r^2,\qquad
+ x_*={1\over D},\quad y_*={r\over D},\quad
+ z_*={2-r-2r^2\over D},\qquad
+ \kappa=2(x_*+2y_*+z_*+x_*w).
+\end{equation}
+Existence follows by the intermediate value theorem; the two polynomials are
+strictly increasing on the indicated intervals. In particular $D>0$ and
+$1<\kappa\leq2$.
+
+\begin{theorem}[Uniform reconstruction]\label{thm:main}
+For every $0<\theta\leq1$ with $\theta\kappa>1$, there exists
+$\eta(\theta)>0$ such that
+\[
+ \RA_n(\theta)\geq {1\over3}+\eta(\theta)
+ \quad\hbox{for every integer }n\geq0.
+\]
+Equivalently, this holds whenever $q>(1+2/\kappa)/3$.
+\end{theorem}
+Exact rational interval arithmetic gives
+\[
+ 0.762400284233<\theta_*<0.762400284234,\qquad
+ 0.841600189488<q_*<0.841600189489.
+\]
+These displayed enclosures are reproducible checks, not the definition of the
+constants. The theorem makes no claim of a global sharp phase transition,
+of convergence of $\RA_n$, or of a threshold for irregular cutsets.
+
+\section{The actual stochastic recurrence}
+Conditional on true state $0$, let $a,b,c,f,z$ denote the probabilities of
+$\{0\}$, each of $\{1\},\{2\}$, each of $\{0,1\},\{0,2\}$,
+$\{1,2\}$, and $\{0,1,2\}$ respectively. Use coordinates
+\[
+ x=(a+2b)/3,\quad y=(2c+f)/3,\quad d=a-b,\quad e=c-f.
+\]
+Then the seven probabilities are
+\begin{equation}\label{eq:law}
+ a=x+2d/3,\quad b=x-d/3,\quad c=y+e/3,\quad f=y-2e/3,\quad z,
+ \qquad 3x+3y+z=1.
+\end{equation}
+A message is \emph{physical} when all five displayed probabilities are
+nonnegative and the normalization holds. The initial exact-leaf message is
+$m_0=(1/3,0,0,1,0)$.
+
+\begin{proposition}[Exact recurrence]\label{prop:rec}
+Let $m=(x,y,z,d,e)$. Transport its conditional law through an edge with
+channel $P_\theta$, draw the two child messages independently conditional
+on the parent, and apply the literal Fitch merge. The resulting message
+$T_\theta m=(X,Y,Z,d',e')$ is
+\begin{align}
+ X&=x^2+4xy+2xz+2y^2+{2\theta^2\over9}(d^2+2de-e^2),\nonumber\\
+ Y&=2x^2+y^2+2yz+{2\theta^2\over9}(e^2-d^2),\nonumber\\
+ Z&=6xy+z^2-{4\theta^2\over3}de,\label{eq:rec}\\
+ d'&=2\theta\bigl((x+2y+z)d+(x+y)e\bigr)
+       +{\theta^2\over3}(d^2+2de+2e^2),\nonumber\\
+ e'&=2\theta\bigl(xd+(y+z)e\bigr)
+       -{\theta^2\over3}(2d^2+e^2).\nonumber
+\end{align}
+Thus $m_n=T_\theta^n m_0$ is the actual height-$n$ experiment, and
+\begin{equation}\label{eq:accuracy}
+ \RA_n(\theta)={1\over3}+{2d_n+e_n\over3}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Edge transport leaves $x,y,z$ fixed and replaces $(d,e)$ by
+$(\theta d,\theta e)$. There are seven nonempty subsets. Summing over their
+$49$ ordered pairs, outputting an intersection when nonempty and a union
+otherwise, gives \eqref{eq:rec}. This is also a direct specialization of the
+known multistate recurrence \cite[Additional Files 1--2]{YLDG}. The calculation
+is included to fix the probability semantics and all coefficients, rather
+than assumed as a heuristic dynamical model. Independence of child subtrees
+gives induction on $n$. Finally, uniform ties give $a+c+z/3$, which is
+\eqref{eq:accuracy} after normalization.
+\end{proof}
+
+\section{An invariant region}
+Let $\Om$ be the set of physical messages satisfying
+\begin{equation}\label{eq:cone}
+ 0\leq e\leq d,\qquad y\leq2x,\qquad 1/4\leq U:=x+y.
+\end{equation}
+Every message in $\Om$ has
+\begin{equation}\label{eq:bounds}
+ 1/12\leq x,\quad y\geq0,\quad 0\leq z\leq1/4,
+ \quad 1/4\leq U\leq1/3,\quad 0\leq v:=y/x\leq2.
+\end{equation}
+All five coordinates lie in $[0,1]$.
+
+\begin{lemma}[Invariance and positive signal]\label{lem:cone}
+For $0\leq\theta\leq1$, $m_0\in\Om$ and $T_\theta\Om\subseteq\Om$.
+For $L(m)=d+we$ with $0\leq w\leq1$,
+\begin{equation}\label{eq:lower}
+ L(T_\theta m)\geq {\theta\over12}L(m)\qquad(m\in\Om).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Physicality is preserved because the map is a finite sum of probabilities.
+It gives $d\leq3x$ and $e\leq3y/2$. The following identities prove the signal
+cone and the ratio bound:
+\begin{align*}
+ e'&={2\over3}\theta d(3x-\theta d)
+    +{1\over3}\theta e(6y+6z-\theta e),\\
+ d'-e'&=2\theta\bigl(2yd+xe+z(d-e)\bigr)
+       +\theta^2(d^2+2de/3+e^2),\\
+ 2X-Y&=8xy+3y^2+2z(2x-y)
+       +{\theta^2\over9}(6d^2+8de-6e^2).
+\end{align*}
+All right-hand sides are nonnegative under the stated hypotheses.
+Normalization and \eqref{eq:rec} give
+\[
+ U'=2U-3U^2-2xy+{4\theta^2\over9}de
+       \geq2U-\tfrac72U^2\geq1/4
+       \quad(1/4\leq U\leq1/3).
+\]
+The other bounds in \eqref{eq:bounds} follow from normalization and
+$y\leq2x$. The formula for $d'$ gives $d'\geq2\theta xd\geq\theta d/6$.
+Since $d\leq L\leq2d$ and $e'\geq0$, inequality \eqref{eq:lower} follows.
+\end{proof}
+
+\section{Uniform attraction when the signal is zero}
+Call a message \emph{blind} if $d=e=0$. The blind map is independent of
+$\theta$. Write $B(m)=(x,y,z,0,0)$; it sends $\Om$ into $\Om$.
+
+\begin{proposition}[Equilibrium and positive signal multiplier]\label{prop:eq}
+The message $m_*=(x_*,y_*,z_*,0,0)$ from \eqref{eq:constants} belongs to
+$\Om$ and is fixed by $T_\theta$ for every $\theta$. The linearization in
+$(d,e)$ at $m_*$ is $\theta M$, where
+\[
+ M=\begin{pmatrix}
+ 2(x_*+2y_*+z_*)&2(x_*+y_*)\\
+ 2x_*&2(y_*+z_*)
+ \end{pmatrix},\qquad (1,w)M=\kappa(1,w).
+\]
+\end{proposition}
+\begin{proof}
+Substitution gives $X-x_*=0$, $Y-y_*=-p(r)/D^2$ and
+$Z-z_*=3p(r)/D^2$, where $p$ is the cubic in \eqref{eq:cubic}. The bounds
+$29/50\leq r\leq7/12$ establish physicality and \eqref{eq:cone}.
+The Jacobian follows from \eqref{eq:rec}. Its first weighted column is the
+definition of $\kappa$; the second is equivalent to \eqref{eq:weight}.
+The same elementary bounds give $1<\kappa\leq2$.
+\end{proof}
+
+\begin{lemma}[Uniform blind contraction]\label{lem:blind}
+For every $m\in\Om$, $0\leq\theta\leq1$, and $n\geq0$,
+\begin{equation}\label{eq:blindbound}
+ \max\{|x(T_\theta^{n+1}B(m))-x_*|,
+ |y(T_\theta^{n+1}B(m))-y_*|,
+ |z(T_\theta^{n+1}B(m))-z_*|\}
+ \leq200(99/100)^n.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a blind message use $v=y/x$ and $U=x+y$. Direct algebra gives
+\begin{equation}\label{eq:neutral}
+ v'={x(2+v^2)+2zv\over x(1+4v+2v^2)+2z},\qquad
+ U'=2U-c(v)U^2,\qquad c(v)=3+{2v\over(1+v)^2}.
+\end{equation}
+After one step $1/3\leq v'\leq2$. For the lower bound use
+\[
+ 3Y-X=5x^2-4xy+y^2+6yz-2xz.
+\]
+If $x\leq3y$, this is $(y-2x)^2+x^2+2z(3y-x)\geq0$.
+If $3y\leq x$, then $x\geq3/16$ by $U\geq1/4$, and a nonnegative
+certificate is
+\[
+ 4x(x/3-y)+\tfrac{11}3x(x-3/16)+\tfrac3{16}x
+       +y^2+6yz+2x(1/4-z).
+\]
+The upper bound is already part of invariance.
+
+Put $A(v)=1+4v+2v^2$ and $H(r,v)=(1-2r)(v+r)-4r$.
+The cubic yields the exact factorization
+\[
+ v'-r=(v-r){2z+xH(r,v)\over2z+xA(v)}.
+\]
+On $1/3\leq v\leq2$ the absolute value of its last factor is at most
+$49/50$. The lower inequality follows from
+\begin{align*}
+ H(r,v)+\tfrac{49}{50}A(v)
+ &= (v-\tfrac13)\left(\tfrac{49}{25}(v+\tfrac13)+\tfrac{563}{150}\right)\\
+ &\quad +(\tfrac7{12}-r)\left(2v+3+2(r+\tfrac7{12})\right)
+       +\tfrac{11}{600}\geq0.
+\end{align*}
+For the upper inequality use $H\leq0$, $A\geq1$, $x\geq1/12$ and
+$z\leq1/4$. Therefore
+\[
+ |v'-r|\leq\tfrac{49}{50}|v-r|.
+\]
+Furthermore $3\leq c(v)\leq7/2$, $|c(v)-c(r)|\leq2|v-r|$ and
+$c(r)U_*=1$, where $U_*=x_*+y_*$. On $U\in[1/4,1/3]$,
+$|1-c(r)U|\leq1/2$, so
+\[
+ |U'-U_*|\leq\tfrac12|U-U_*|+\tfrac29|v-r|.
+\]
+Consequently $W=|U-U_*|+25|v-r|$ contracts by $99/100$ after the first
+step. Initially there, $W\leq51$. Since $x=U/(1+v)$, $y=U-x$ and
+$z=1-3U$, each of the three coordinate errors is at most $3W$.
+This proves \eqref{eq:blindbound}, with the convenient coarse constant 200.
+\end{proof}
+
+\section{From instability to exact-leaf reconstruction}
+The remaining argument ensures that local instability really controls the
+orbit starting from exact observations.
+
+\begin{lemma}[Finite perturbation bound]\label{lem:lip}
+For $m,\widetilde m\in\Om$ and $0\leq\theta\leq1$,
+\[
+ \|T_\theta m-T_\theta\widetilde m\|_\infty
+ \leq32\|m-\widetilde m\|_\infty.
+\]
+Thus the $K$-step bound is $32^K$ times the initial error. Also
+$\|m-B(m)\|_\infty\leq L(m)$ when $w\geq0$.
+\end{lemma}
+\begin{proof}
+Each coordinate of a good message lies in $[0,1]$, and
+$|ab-cf|\leq|a-c|+|b-f|$ in that interval. Expand \eqref{eq:rec}
+into quadratic monomials. The sum of absolute coefficients in each
+coordinate is at most 16 for $0\leq\theta\leq1$. This gives the claimed
+32. Induction gives the iterate bound. The last inequality uses
+$0\leq e\leq d\leq L$.
+\end{proof}
+
+\begin{lemma}[Local signal growth]\label{lem:local}
+Suppose $m\in\Om$, the three base coordinates differ from $m_*$ by at most
+$\epsilon\geq0$, and $L(m)\leq\epsilon$. Then
+\[
+ L(T_\theta m)\geq(\theta\kappa-20\epsilon)L(m).
+\]
+In particular $L(T_\theta m)\geq L(m)$ if
+$100\epsilon\leq\theta\kappa-1$.
+\end{lemma}
+\begin{proof}
+Use the weighted-column identities of Proposition~\ref{prop:eq}. Moving the
+base point by at most $\epsilon$ changes the two weighted linear
+coefficients, before multiplying by $2\theta$, by at most $5\epsilon$
+and $4\epsilon$. Since $d,e\leq L$, the linear loss is at most
+$18\epsilon L$. The remaining quadratic term is
+\[
+ {\theta^2\over3}\bigl((1-2w)d^2+2de+(2-w)e^2\bigr)
+ \geq-L^2/3\geq-\epsilon L/3.
+\]
+The coarser loss $20\epsilon L$ suffices.
+\end{proof}
+
+\begin{lemma}[Elementary persistence]\label{lem:persist}
+Let $L_n\geq0$, $L_0>0$, $0<M\leq1$ and $\delta>0$. Suppose
+$L_{n+1}\geq ML_n$ for all $n$ and, for some $K$, every $n\geq K$
+with $L_n\leq\delta$ satisfies $L_{n+1}\geq L_n$. Then
+\[
+ L_n\geq\min\{M^K L_0,M\delta\}>0\quad\hbox{for every }n.
+\]
+\end{lemma}
+\begin{proof}
+For $n\leq K$, induction gives $L_n\geq M^nL_0\geq M^KL_0$.
+Afterwards, if $L_n\leq\delta$ it cannot decrease; if $L_n>\delta$,
+its next value is at least $M\delta$. Induction proves the displayed bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Set $\epsilon=(\theta\kappa-1)/100>0$ and choose $N$ with
+$200(99/100)^N<\epsilon/2$. Put
+\[
+ K=N+1,\qquad M=\theta/12,\qquad
+ \sigma={\epsilon\over2\cdot32^K},\qquad \delta=M^K\sigma.
+\]
+Let $L_n=L(m_n)$. Lemma~\ref{lem:cone} gives $L_{n+1}\geq ML_n$ and
+$L_0=1$. If $n\geq K$ and $L_n\leq\delta$, the same multiplicative
+bound over the preceding $K$ steps gives $L_{n-K}\leq\sigma$.
+Compare the true orbit starting at $m_{n-K}$ to the blind orbit starting
+at $B(m_{n-K})$. By Lemma~\ref{lem:lip}, their base coordinates after
+$K$ steps differ by at most $32^K\sigma=\epsilon/2$.
+Lemma~\ref{lem:blind} places the latter orbit within $\epsilon/2$ of
+$m_*$. Thus the actual message $m_n$ lies in the base neighborhood of
+Lemma~\ref{lem:local}. Since $L_n\leq\delta\leq\sigma\leq\epsilon$,
+that lemma gives $L_{n+1}\geq L_n$.
+Lemma~\ref{lem:persist} now gives a uniform positive lower bound
+$c=\min\{M^K,M\delta\}$. Finally $2d_n+e_n\geq L_n$, so
+\eqref{eq:accuracy} proves the theorem with $\eta=c/3$.
+\end{proof}
+
+\section{Scope, verification and open directions}
+This is a partial response to \texttt{roch2021.2}: it handles three states,
+complete level cutsets and equal edges. It proves a positive infimum over
+all depths, without proving convergence of the informative orbit.
+Nonreconstruction at or below $\theta_*$, the critical equality case, other
+alphabets, unequal edge weights and arbitrary cutsets remain open here.
+The claimed result does not repurpose the repository's earlier
+\texttt{roch2021.1} critical two-state family or its separate short-edge
+multistate bound.
+
+The Lean project formalizes the same finite-law model and every numbered
+statement above. Its independent Challenge copies only definitions and
+states the targets; the Solution imports the proof library. Implementation
+files have no admitted proofs or added axioms. \textbf{Lean compilation,
+kernel replay, Comparator and NanoDa were not run.} Accordingly these are
+reviewed proof drafts, and elaboration errors may remain. No human peer
+review, author endorsement, publication priority certificate, Palomar
+submission or acceptance is asserted.
+
+\begin{center}\small
+\begin{tabular}{p{0.35\textwidth}p{0.57\textwidth}}
+\toprule
+Paper statement & Lean declarations\\
+\midrule
+Theorem~\ref{thm:main} & \texttt{three\_state\_reconstruction}, \texttt{uniform\_signal}\\
+Proposition~\ref{prop:rec} & \texttt{fitch\_is\_literal}, \texttt{merge\_reduction}, \texttt{treeLaw\_eq}, \texttt{accuracy\_formula}\\
+Lemma~\ref{lem:cone} & \texttt{good\_next}, \texttt{trajectory\_good}, \texttt{signal\_next\_lower}\\
+Proposition~\ref{prop:eq} & \texttt{equilibriumData\_exists}, \texttt{equilibrium\_fixed}, \texttt{perron\_identities}\\
+Lemma~\ref{lem:blind} & \texttt{neutral\_entry}, \texttt{ratio\_contraction}, \texttt{blind\_uniform\_bound}\\
+Lemma~\ref{lem:lip} & \texttt{next\_close}, \texttt{iterate\_close}, \texttt{blind\_close}\\
+Lemma~\ref{lem:local} & \texttt{local\_signal\_growth}, \texttt{local\_signal\_nondecrease}\\
+Lemma~\ref{lem:persist} & \texttt{scalar\_persistence\_explicit}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The independent check program expands the literal 49-pair merge, compares
+it to the coordinate recurrence, verifies the polynomial certificates,
+checks rational physical messages, and separately enumerates full hidden
+state histories on small trees before applying Fitch only to their leaves.
+Its rational interval calculations enclose the algebraic constants.
+These checks support the proof and detect implementation errors; they do
+not replace the unrestricted argument or kernel verification.
+
+\paragraph{Authorship and review.}
+The-Anh Vu-Le directed this research task. OpenAI agents developed the
+argument, Lean draft and checks, with separate mathematical and source
+review during the task. The date is the user's reporting date. Detailed
+selection, source and verification records accompany the package.
+
+\begin{thebibliography}{9}
+\bibitem{Fitch} W. M. Fitch. Toward defining the course of evolution:
+minimum change for a specific tree topology. \emph{Systematic Zoology}
+20 (1971), 406--416. \href{https://doi.org/10.2307/2412116}{doi:10.2307/2412116}.
+\bibitem{YLDG} J. Yang, J. Li, L. Dong and S. Gr\"unewald.
+Analysis on the reconstruction accuracy of the Fitch method for inferring
+ancestral states. \emph{BMC Bioinformatics} 12 (2011), 18.
+\href{https://doi.org/10.1186/1471-2105-12-18}{doi:10.1186/1471-2105-12-18}.
+The main text and Additional Files 1--2 were inspected.
+\bibitem{RW} S. Roch and K.-C. Wang. Sufficient condition for root
+reconstruction by parsimony on binary trees with general weights.
+\emph{Electronic Communications in Probability} 26 (2021), paper 55,
+1--13. \href{https://doi.org/10.1214/21-ECP423}{doi:10.1214/21-ECP423}.
+Author preprint: \href{https://arxiv.org/abs/1708.02524}{arXiv:1708.02524}.
+\end{thebibliography}
+\end{document}

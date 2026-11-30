@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Regenerate or check the independent statement interface, without Lean compilation."""
+from pathlib import Path
+import argparse
+import json
+import re
+
+ROOT=Path(__file__).resolve().parents[1]
+TARGETS=[
+ ('fitch_is_literal','Model','a b','Proposition 2: literal set operation'),
+ ('merge_reduction','Model','θ m','Proposition 2: exact finite-law recurrence'),
+ ('treeLaw_eq','Model','θ n','Proposition 2: complete exact-leaf experiment'),
+ ('accuracy_formula','Model','hn','Proposition 2: uniform-tie accuracy'),
+ ('initial_good','Cone','','Lemma 3: exact-leaf initial region'),
+ ('good_next','Cone','hθ hθ\' hm','Lemma 3: invariant region'),
+ ('trajectory_good','Cone','hθ hθ\' n','Lemma 3: all complete-tree depths'),
+ ('signal_next_lower','Cone','hθ hθ\' hw hw\' hm','Lemma 3: global signal lower bound'),
+ ('equilibriumData_exists','Algebra','','Definition of constants and Proposition 4'),
+ ('equilibrium_fixed','Algebra','hr hr\' hroot θ','Proposition 4: algebraic blind equilibrium'),
+ ('perron_identities','Algebra','h','Proposition 4: positive weighted multiplier'),
+ ('neutral_entry','Neutral','hθ hθ\' hm hd he','Lemma 5: neutral entry after one step'),
+ ('blind_uniform_bound','Neutral','hr hr\' hroot hθ hθ\' hm n','Lemma 5: uniform blind attraction'),
+ ('next_close','Lipschitz','hθ hθ\' hε hm hn hclose','Lemma 6: one-step Lipschitz bound'),
+ ('iterate_close','Lipschitz','hθ hθ\' hε hm hn hclose k','Lemma 6: finite-step perturbation bound'),
+ ('blind_close','Lipschitz','hw hm','Lemma 6: initial shadow error'),
+ ('local_signal_growth','Main','hs hθ hθ\' hε hm hbase hsmall','Lemma 7: local signal growth'),
+ ('local_signal_nondecrease','Main','hs hθ hθ\' hε hm hbase hsmall hgap','Lemma 7: local barrier'),
+ ('scalar_persistence_explicit','Persistence','L K m δ hm hm1 hδ hzero hstep hsmall','Lemma 8: scalar persistence'),
+ ('uniform_signal','Main','hs hθ hθ\' hcritical','Theorem 1 proof: uniform signal'),
+ ('three_state_reconstruction','Main','hs hθ hθ\' hcritical','Theorem 1: actual exact-leaf reconstruction'),
+]
+
+
+def header(name,module):
+    src=(ROOT/f'ThreeStateFitch/{module}.lean').read_text()
+    match=re.search(r'(?ms)^(?:lemma|theorem)\s+'+re.escape(name)+r'\b(.*?):= by',src)
+    if not match:raise RuntimeError((name,module))
+    return 'theorem '+name+match.group(1).rstrip()
+
+
+def outputs():
+    defs=(ROOT/'ThreeStateFitch/Defs.lean').read_text().rstrip()
+    block='\n\nnamespace ThreeStateFitchChallenge\nopen ThreeStateFitch\nnoncomputable section\n\n'
+    challenge=defs+block
+    solution='import ThreeStateFitch.Main\n'+block
+    align=[]
+    for name,module,args,paper in TARGETS:
+        h=header(name,module)
+        challenge+=f'/-- {paper}. Intentional standalone challenge placeholder. -/\n{h} := by\n  sorry\n\n'
+        solution+=f'/-- {paper}. -/\n{h} := by\n  exact ThreeStateFitch.{name}'+(' '+args if args else '')+'\n\n'
+        align.append({'paper':paper,'target':name,'module':module})
+    challenge+='end\nend ThreeStateFitchChallenge\n'
+    solution+='end\nend ThreeStateFitchChallenge\n'
+    config={'challenge_module':'ThreeStateFitch.Challenge','solution_module':'ThreeStateFitch.Solution',
+            'theorem_names':['ThreeStateFitchChallenge.'+x[0] for x in TARGETS],
+            'definition_names':[],'permitted_axioms':['propext','Quot.sound','Classical.choice'],
+            'enable_nanoda':True}
+    audit='import ThreeStateFitch.Main\n\n'+''.join('#print axioms ThreeStateFitch.'+x[0]+'\n' for x in TARGETS)
+    return {'palomar/ThreeStateFitch/Challenge.lean':challenge,
+            'palomar/ThreeStateFitch/Solution.lean':solution,
+            'palomar/ThreeStateFitch/comparator.json':json.dumps(config,indent=2)+'\n',
+            'scripts/Audit.lean':audit,
+            'scripts/target-map.json':json.dumps(align,indent=2)+'\n'}
+
+
+def main():
+    ap=argparse.ArgumentParser();ap.add_argument('--check',action='store_true');a=ap.parse_args()
+    for p,body in outputs().items():
+        dest=ROOT/p
+        if a.check:
+            if not dest.exists() or dest.read_text()!=body:raise SystemExit('stale '+p)
+        else:
+            dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(body)
+    # Only an intentional Challenge may contain admitted proof tokens.
+    for src in (ROOT/'ThreeStateFitch').glob('*.lean'):
+        text=re.sub(r'/\-.*?\-/','',src.read_text(),flags=re.S)
+        text=re.sub(r'--[^\n]*','',text)
+        if re.search(r'\b(sorry|admit|axiom|native_decide)\b',text):raise SystemExit('admission '+str(src))
+    solution=(ROOT/'palomar/ThreeStateFitch/Solution.lean').read_text()
+    if re.search(r'\b(sorry|admit|axiom|native_decide)\b',solution):raise SystemExit('solution admission')
+    print(f'{len(TARGETS)} synchronized definitions/signatures; no implementation admissions; Lean not compiled.')
+
+if __name__=='__main__':main()
