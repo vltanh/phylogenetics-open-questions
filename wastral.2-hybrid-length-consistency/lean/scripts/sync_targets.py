@@ -11,7 +11,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = 'HybridConsistency'
-MODULES = ['Histories', 'Tilt', 'Channel', 'Examples', 'Global']
+MODULES = ['Histories', 'Tilt', 'Channel', 'Examples', 'Global', 'Density', 'Weighting', 'WeightRegion']
 
 def declarations():
     result = []
@@ -52,7 +52,7 @@ def parameters(header):
 def contents():
     defs = (ROOT / NAME / 'Defs.lean').read_text()
     shared = defs.split('-- BEGIN SHARED DEFINITIONS\n', 1)[1].split('-- END SHARED DEFINITIONS', 1)[0]
-    common = '\nnamespace HybridConsistencyChallenge\n\nopen HybridConsistency\nopen scoped BigOperators\n\n'
+    common = '\nnamespace HybridConsistencyChallenge\n\nopen HybridConsistency\nopen MeasureTheory\nopen scoped BigOperators\n\n'
     ch = 'module\n\npublic import Mathlib\n\n@[expose] public section\n\n' + shared + common
     sol = 'module\n\npublic import HybridConsistency.Main\n\n@[expose] public section\n' + common
     rows = declarations()

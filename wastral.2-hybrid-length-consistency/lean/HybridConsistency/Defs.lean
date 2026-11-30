@@ -2,8 +2,8 @@ module
 
 public import Mathlib
 
-/-! Pure definitions for the integrated four-lineage Kingman model and the
-calibrated, pendant-length-retaining quartet error model. -/
+/-! Definitions for integrated four-lineage Kingman histories, the explicit
+topology/length density, probability-integral weights, and calibrated quartet errors. -/
 
 @[expose] public section
 
@@ -91,6 +91,37 @@ def correlatedSupport (i : Fin 3) : ℝ :=
 def correlatedHybrid (i : Fin 3) : ℝ :=
   (2 / 3) * calibratedScore (masses 5 (1 / 32) (1 / 4)) 1 biasVector i +
   (1 / 3) * calibratedScore (masses 3 (1 / 8) (1 / 2)) 0 biasVector i
+
+/-- The excess pendant length is `t = (ell - L) / 2`. These density formulas
+are used on `t ≥ 0`; the contrast is extended constantly to the left of `f`. -/
+def pendantTail (f t : ℝ) : ℝ := 1 - Real.exp (-2 * max (t - f) 0)
+
+def densitySignal (f t : ℝ) : ℝ := Real.exp (-t) * min t f
+def densityDiscordant (f t : ℝ) : ℝ := Real.exp (-t) * pendantTail f t / 2
+def densityTotal (f t : ℝ) : ℝ := densitySignal f t + 3 * densityDiscordant f t
+
+def densityMasses (f t : ℝ) : Fin 3 → ℝ :=
+  ![densitySignal f t + densityDiscordant f t,
+    densityDiscordant f t, densityDiscordant f t]
+
+def conditionalContrast (f t : ℝ) : ℝ :=
+  f / (f + (3 / 2) * pendantTail f t)
+
+noncomputable def weightedContrast (μ : MeasureTheory.Measure ℝ)
+    (w h : ℝ → ℝ) : ℝ := (∫ t, w t * h t ∂μ) / (∫ t, w t ∂μ)
+
+/-- Exact quality realizing a prescribed strict-consistency threshold for bias `(0,1,0)`. -/
+def thresholdQuality (tau : ℝ) : ℝ :=
+  3 / (2 + tau + Real.sqrt (1 + 7 * tau + tau ^ 2))
+
+/-- Universal preservation across the literal calibrated reset channels.
+The two gap hypotheses/conclusions are exactly the two score comparisons. -/
+def ResetPreservation (theta eta : ℝ) : Prop :=
+  ∀ (a : ℝ) (p : Fin 3 → ℝ), 0 ≤ a → a ≤ 1 →
+    (∀ i, 0 ≤ p i) → (∑ i, p i = 1) →
+    0 < channelGap a (p 0) (p 1) theta →
+    0 < channelGap a (p 0) (p 2) theta →
+    0 < channelGap a (p 0) (p 1) eta ∧ 0 < channelGap a (p 0) (p 2) eta
 
 /-- The literal full-quartet objective on a finite coordinate set. Tree
 families enter through their injective map to displayed-quartet assignments. -/

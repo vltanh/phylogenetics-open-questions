@@ -88,6 +88,37 @@ def correlatedHybrid (i : Fin 3) : ℝ :=
   (2 / 3) * calibratedScore (masses 5 (1 / 32) (1 / 4)) 1 biasVector i +
   (1 / 3) * calibratedScore (masses 3 (1 / 8) (1 / 2)) 0 biasVector i
 
+/-- The excess pendant length is `t = (ell - L) / 2`. These density formulas
+are used on `t ≥ 0`; the contrast is extended constantly to the left of `f`. -/
+def pendantTail (f t : ℝ) : ℝ := 1 - Real.exp (-2 * max (t - f) 0)
+
+def densitySignal (f t : ℝ) : ℝ := Real.exp (-t) * min t f
+def densityDiscordant (f t : ℝ) : ℝ := Real.exp (-t) * pendantTail f t / 2
+def densityTotal (f t : ℝ) : ℝ := densitySignal f t + 3 * densityDiscordant f t
+
+def densityMasses (f t : ℝ) : Fin 3 → ℝ :=
+  ![densitySignal f t + densityDiscordant f t,
+    densityDiscordant f t, densityDiscordant f t]
+
+def conditionalContrast (f t : ℝ) : ℝ :=
+  f / (f + (3 / 2) * pendantTail f t)
+
+noncomputable def weightedContrast (μ : MeasureTheory.Measure ℝ)
+    (w h : ℝ → ℝ) : ℝ := (∫ t, w t * h t ∂μ) / (∫ t, w t ∂μ)
+
+/-- Exact quality realizing a prescribed strict-consistency threshold for bias `(0,1,0)`. -/
+def thresholdQuality (tau : ℝ) : ℝ :=
+  3 / (2 + tau + Real.sqrt (1 + 7 * tau + tau ^ 2))
+
+/-- Universal preservation across the literal calibrated reset channels.
+The two gap hypotheses/conclusions are exactly the two score comparisons. -/
+def ResetPreservation (theta eta : ℝ) : Prop :=
+  ∀ (a : ℝ) (p : Fin 3 → ℝ), 0 ≤ a → a ≤ 1 →
+    (∀ i, 0 ≤ p i) → (∑ i, p i = 1) →
+    0 < channelGap a (p 0) (p 1) theta →
+    0 < channelGap a (p 0) (p 2) theta →
+    0 < channelGap a (p 0) (p 1) eta ∧ 0 < channelGap a (p 0) (p 2) eta
+
 /-- The literal full-quartet objective on a finite coordinate set. Tree
 families enter through their injective map to displayed-quartet assignments. -/
 def totalScore {Q : Type*} [Fintype Q] (scores : Q → Fin 3 → ℝ)
@@ -98,6 +129,7 @@ end HybridConsistency
 namespace HybridConsistencyChallenge
 
 open HybridConsistency
+open MeasureTheory
 open scoped BigOperators
 
 theorem three_lineage_laplace (k : ℝ) (hk : 0 < k) :
@@ -304,6 +336,127 @@ theorem finite_tree_family_optimal {Q T : Type*} [Fintype Q]
 theorem margin_stability (s0 s1 e0 e1 margin eps : ℝ)
     (hmargin : margin ≤ s0 - s1) (he0 : |e0 - s0| ≤ eps)
     (he1 : |e1 - s1| ≤ eps) (hsmall : 2 * eps < margin) : e1 < e0 := by
+  sorry
+
+theorem conditional_contrast_bounds (f t : ℝ) (hf : 0 < f) :
+    0 < conditionalContrast f t ∧ conditionalContrast f t ≤ 1 ∧
+      f / (f + 3 / 2) ≤ conditionalContrast f t := by
+  sorry
+
+theorem conditional_contrast_antitone (f : ℝ) (hf : 0 < f) :
+    Antitone (conditionalContrast f) := by
+  sorry
+
+theorem short_length_contrast (f t : ℝ) (hf : 0 < f) (ht : t ≤ f) :
+    conditionalContrast f t = 1 := by
+  sorry
+
+theorem density_positive (f t : ℝ) (hf : 0 < f) (ht : 0 < t) :
+    0 < densitySignal f t ∧ 0 ≤ densityDiscordant f t ∧ 0 < densityTotal f t := by
+  sorry
+
+theorem density_normalization (f t : ℝ) (hf : 0 < f) :
+    densityMasses f t = fun i => densityTotal f t * mscMasses (conditionalContrast f t) i := by
+  sorry
+
+theorem density_calibrated_gap (f t a : ℝ) (p : Fin 3 → ℝ) (hf : 0 < f) :
+    (calibratedScore (densityMasses f t) a p 0 - calibratedScore (densityMasses f t) a p 1 =
+      densityTotal f t * channelGap a (p 0) (p 1) (conditionalContrast f t)) ∧
+    (calibratedScore (densityMasses f t) a p 0 - calibratedScore (densityMasses f t) a p 2 =
+      densityTotal f t * channelGap a (p 0) (p 2) (conditionalContrast f t)) := by
+  sorry
+
+theorem associated_integral_bound (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (w d : ℝ → ℝ) (hw : Integrable w μ) (hd : Integrable d μ)
+    (hwd : Integrable (fun t => w t * d t) μ)
+    (horder : ∀ s t, 0 ≤ (w s - w t) * (d s - d t)) :
+    (∫ t, w t ∂μ) * (∫ t, d t ∂μ) ≤ ∫ t, w t * d t ∂μ := by
+  sorry
+
+theorem antitone_integral_bound (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (w d : ℝ → ℝ) (hw : Integrable w μ) (hd : Integrable d μ)
+    (hwd : Integrable (fun t => w t * d t) μ)
+    (hwmono : Antitone w) (hdmono : Antitone d) :
+    (∫ t, w t ∂μ) * (∫ t, d t ∂μ) ≤ ∫ t, w t * d t ∂μ := by
+  sorry
+
+theorem antitone_margin_preservation (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (w d : ℝ → ℝ) (hw : Integrable w μ) (hd : Integrable d μ)
+    (hwd : Integrable (fun t => w t * d t) μ)
+    (hwmono : Antitone w) (hdmono : Antitone d)
+    (hZ : 0 < ∫ t, w t ∂μ) (hgood : 0 < ∫ t, d t ∂μ) :
+    0 < ∫ t, w t * d t ∂μ := by
+  sorry
+
+theorem monotone_weight_contrast (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (f : ℝ) (hf : 0 < f) (w : ℝ → ℝ) (hw : Integrable w μ)
+    (hh : Integrable (conditionalContrast f) μ)
+    (hwh : Integrable (fun t => w t * conditionalContrast f t) μ)
+    (hwmono : Antitone w) (hZ : 0 < ∫ t, w t ∂μ) :
+    (∫ t, conditionalContrast f t ∂μ) ≤ weightedContrast μ w (conditionalContrast f) := by
+  sorry
+
+theorem arbitrary_weight_contrast_floor (μ : Measure ℝ)
+    (f : ℝ) (hf : 0 < f) (w : ℝ → ℝ) (hw : Integrable w μ)
+    (hwh : Integrable (fun t => w t * conditionalContrast f t) μ)
+    (hw0 : ∀ t, 0 ≤ w t) (hZ : 0 < ∫ t, w t ∂μ) :
+    f / (f + 3 / 2) ≤ weightedContrast μ w (conditionalContrast f) := by
+  sorry
+
+theorem short_cutoff_contrast_one (μ : Measure ℝ) (f : ℝ) (hf : 0 < f)
+    (w : ℝ → ℝ) (hZ : (∫ t, w t ∂μ) ≠ 0)
+    (hsupport : ∀ t, w t ≠ 0 → t ≤ f) :
+    weightedContrast μ w (conditionalContrast f) = 1 := by
+  sorry
+
+theorem affine_weighted_integral (μ : Measure ℝ) (w h : ℝ → ℝ)
+    (hw : Integrable w μ) (hwh : Integrable (fun t => w t * h t) μ)
+    (C D : ℝ) (hZ : (∫ t, w t ∂μ) ≠ 0) :
+    (∫ t, w t * (C * h t + D) ∂μ) =
+      (∫ t, w t ∂μ) * (C * weightedContrast μ w h + D) := by
+  sorry
+
+theorem monotone_length_preserves_support (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (f a p q : ℝ) (hf : 0 < f) (ha : 0 ≤ a) (ha1 : a ≤ 1)
+    (hp : 0 ≤ p) (hq : 0 ≤ q) (w : ℝ → ℝ)
+    (hw : Integrable w μ) (hh : Integrable (conditionalContrast f) μ)
+    (hwh : Integrable (fun t => w t * conditionalContrast f t) μ)
+    (hwmono : Antitone w) (hZ : 0 < ∫ t, w t ∂μ)
+    (hmean : (∫ t, conditionalContrast f t ∂μ) = mscContrast f)
+    (hgood : 0 < channelGap a p q (mscContrast f)) :
+    0 < ∫ t, w t * channelGap a p q (conditionalContrast f t) ∂μ := by
+  sorry
+
+theorem estimated_length_kernel_antitone {Ω : Type*} [MeasurableSpace Ω]
+    (ν : Measure Ω) (length : ℝ → Ω → ℝ)
+    (hmono : ∀ z, Monotone (fun t => length t z))
+    (hint : ∀ t, Integrable (fun z => Real.exp (-length t z)) ν) :
+    Antitone (fun t => ∫ z, Real.exp (-length t z) ∂ν) := by
+  sorry
+
+theorem threshold_quality_realizes (tau : ℝ) (ht0 : 0 < tau) (ht1 : tau < 1) :
+    1 / 2 < thresholdQuality tau ∧ thresholdQuality tau < 1 ∧
+    0 < channelSlope (thresholdQuality tau) 0 1 ∧
+    channelGap (thresholdQuality tau) 0 1 tau = 0 := by
+  sorry
+
+theorem lower_contrast_reset_reversal (theta eta : ℝ)
+    (he0 : 0 ≤ eta) (het : eta < theta) (ht1 : theta < 1) :
+    ∃ a : ℝ, 0 ≤ a ∧ a ≤ 1 ∧ 0 < channelGap a 0 1 theta ∧
+      0 < channelGap a 0 0 theta ∧ channelGap a 0 1 eta < 0 := by
+  sorry
+
+theorem reset_preservation_iff (theta eta : ℝ) (ht0 : 0 < theta)
+    (ht1 : theta < 1) (he0 : 0 ≤ eta) :
+    ResetPreservation theta eta ↔ theta ≤ eta := by
+  sorry
+
+theorem general_contrast_mixture_preservation {ι : Type*} [Fintype ι]
+    (w a p q : ι → ℝ) (theta eta : ℝ) (ht : theta ≤ eta)
+    (hw : ∀ i, 0 ≤ w i) (ha : ∀ i, 0 ≤ a i) (ha1 : ∀ i, a i ≤ 1)
+    (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 ≤ q i)
+    (hgood : 0 < mixtureGap w a p q theta) :
+    0 < mixtureGap w a p q eta := by
   sorry
 
 end HybridConsistencyChallenge
