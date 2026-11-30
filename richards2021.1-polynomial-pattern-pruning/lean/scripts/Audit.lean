@@ -1,0 +1,35 @@
+import PatternPruning.Main
+
+#print axioms PatternPruning.state_card_le
+#print axioms PatternPruning.move_lowers
+#print axioms PatternPruning.sum_move_weights
+#print axioms PatternPruning.lambda_strictMono
+#print axioms PatternPruning.generator_diagonal
+#print axioms PatternPruning.sum_generator_row
+#print axioms PatternPruning.generator_annihilator
+#print axioms PatternPruning.spectralPolynomial_natDegree_le
+#print axioms PatternPruning.actual_generator_spectral
+#print axioms PatternPruning.actual_edge_spectral
+#print axioms PatternPruning.rootMoment_succ_stable
+#print axioms PatternPruning.rootMoment_recurrence
+#print axioms PatternPruning.rootMoment_bounds
+#print axioms PatternPruning.prune_eq_expansion
+#print axioms PatternPruning.site_probability_eq_expansion
+#print axioms PatternPruning.expansion_length
+#print axioms PatternPruning.evolve_preserves_support
+#print axioms PatternPruning.prune_support
+#print axioms PatternPruning.convolution_has_no_truncation
+#print axioms PatternPruning.CostShape.forkWork_bound
+#print axioms PatternPruning.CostShape.normalized_work_bound
+#print axioms PatternPruning.retained_subtree_capacity
+#print axioms PatternPruning.waitKernel_integral
+#print axioms PatternPruning.productKernel_integral
+#print axioms PatternPruning.priorDensity_integral
+#print axioms PatternPruning.finite_exponential_prior_integral
+#print axioms PatternPruning.exponentialMonomial_mul
+#print axioms PatternPruning.priorExpansion_correct
+#print axioms PatternPruning.prior_site_probability_expansion
+#print axioms PatternPruning.actual_prior_integral
+#print axioms PatternPruning.exponentialMonomial_finite_product
+#print axioms PatternPruning.actual_alignment_expansion
+#print axioms PatternPruning.actual_alignment_prior_integral
