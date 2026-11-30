@@ -9,14 +9,21 @@ import yaml
 import jsonschema
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ['Defs', 'Geometry', 'Envelope', 'Scores', 'Witness']
+MODULES = ['Defs', 'Geometry', 'Envelope', 'Scores', 'Witness', 'Locus', 'Confidence']
 TARGETS = [
  'cross_projection', 'score_decomposition', 'within_lower_bound', 'capped_loss',
  'loss_equality_iff', 'canonical_cap_iff', 'top_pair_iff', 'top_pair_exists',
  'global_fit', 'crossing_optimal_iff', 'no_single_ray_optimum',
  'robust_pair_iff', 'gap_stability', 'resampling_envelope',
  'endpoint_band_misses', 'zero_endpoint_coverage', 'calibrated_maximum_bound',
- 'witness_minimum', 'witness_equality']
+ 'witness_minimum', 'witness_equality',
+ 'locus_residual_comparison', 'locus_hausdorff_bound', 'locus_loss_stability',
+ 'weighted_objective_lipschitz', 'barycenter_net_certificate', 'approximate_locus_matching',
+ 'trimming_preserves_loss', 'projection_three_radius_bound', 'compact_reduction_attains',
+ 'net_uniform_deviation', 'argmin_risk_confidence', 'confidence_cells_cover',
+ 'confidence_cells_excess', 'confidence_cells_margin', 'subgaussian_absolute_tail',
+ 'bounded_average_tail', 'centered_average_common_mean', 'finite_grid_tail',
+ 'confidence_cells_coverage_probability', 'bounded_loss_confidence_coverage']
 
 
 def module_body(name):
@@ -40,7 +47,7 @@ def outputs():
                 headers[match.group(1)] = match.group(0).removesuffix('by\n')
     assert set(headers) == set(TARGETS), set(TARGETS) - set(headers)
     challenge = prefix + '\nsection Definitions\n' + module_body('Defs') + '\nend Definitions\n'
-    challenge += '\nvariable {α : Type*} [DecidableEq α]\nopen MeasureTheory\n\n'
+    challenge += '\nvariable {α : Type*} [DecidableEq α]\nopen MeasureTheory ProbabilityTheory\n\n'
     challenge += '\n\n'.join(headers[n] + 'by\n  sorry' for n in TARGETS)
     challenge += '\n\nend SpiderPCAChallenge\n'
     config = {'challenge_module': 'SpiderPCA.Challenge', 'solution_module': 'SpiderPCA.Solution',

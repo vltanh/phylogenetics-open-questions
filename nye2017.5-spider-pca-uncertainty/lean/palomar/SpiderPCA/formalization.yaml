@@ -1,9 +1,9 @@
 version: v0.4
 project:
-  name: Principal-geodesic endpoints and finite-sample uncertainty on metric spiders
-  description: 'Partial progress on nye2017.5: exact arbitrary finite-spider PC1 optimization,
-    robust topology certificates, and finite-sample zero coverage of endpoint bands
-    trapped in empirical-bootstrap support. Source-reviewed, uncompiled Lean drafts.'
+  name: Finite-sample confidence sets for principal loci in BHV tree space
+  description: 'Partial progress on nye2017.5: full-BHV bounded principal-locus confidence sets,
+    certified finite cell elimination, derived 3R localization of canonical unrestricted PC1, and
+    exact spider/bootstrap supporting results. Source-reviewed, uncompiled Lean drafts.'
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -18,15 +18,15 @@ classification:
   - 62G09
   - 92D15
 sources:
-- title: Principal-geodesic endpoints and finite-sample uncertainty on metric spiders
+- title: Finite-sample confidence sets for principal loci in BHV tree space
   authors:
   - The-Anh Vu-Le
   type: original-proof
   location: docs/paper.tex in this question directory
   relationship: other
   note: Research draft; no human review or priority certification.
-- title: Principal component analysis and the locus of the Frechet mean in the space
-    of phylogenetic trees
+- title: Principal component analysis and the locus of the Frechet mean in the space of phylogenetic
+    trees
   authors:
   - Tom M. W. Nye
   - Xiaoxian Tang
@@ -36,8 +36,8 @@ sources:
   type: article
   location: Biometrika 104 (2017), 901–922
   relationship: background
-  note: Section 6 asks for analytical uncertainty results. Only the metric-spider
-    PC1 class is treated.
+  note: Section 6 asks for analytical uncertainty results. Bounded principal loci of arbitrary order
+    and taxa are treated; PC1 gets a derived vertex cap under bounded support.
   author_endorsement: not-contacted
 - title: Some Asymptotic Theory for the Bootstrap
   authors:
@@ -47,15 +47,35 @@ sources:
   type: article
   location: Annals of Statistics 9 (1981), 1196–1217
   relationship: background
-  note: Classical extrema-bootstrap obstruction, explicitly credited; not claimed
-    as a new mechanism.
+  note: Classical extrema-bootstrap obstruction, explicitly credited; not claimed as a new mechanism.
+  author_endorsement: not-contacted
+- title: Universal Confidence Sets for Solutions of Optimization Problems
+  authors:
+  - Silvia Vogel
+  id: doi:10.1137/070680023
+  type: article
+  location: SIAM Journal on Optimization 19 (2008), 1467–1488
+  relationship: background
+  note: General concentration-based risk inversion and nonunique solution-set confidence are existing
+    results, explicitly credited.
+  author_endorsement: not-contacted
+- title: Probability Measures on Metric Spaces of Nonpositive Curvature
+  authors:
+  - Karl-Theodor Sturm
+  id: doi:10.1090/conm/338/06080
+  type: article
+  location: Contemporary Mathematics 338 (2003), 357–390
+  relationship: background
+  note: CAT(0) barycenter contraction, variance inequality, and nonexpansive convex projection are
+    cited geometric bridges, not newly proved BHV infrastructure.
   author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: All listed algebraic optimization and measure declarations have complete
-    source proof bodies. Standard spider segment taxonomy, the explicit Uniform integral
-    interpretation, conditional iid maximum-CDF derivation, and Python refinement/cost
-    are outside the formal model. No compilation or executable axiom audit was run.
+  scope: All 39 listed algebraic, metric, optimization, and measure declarations have complete source
+    proof bodies. The bounded-loss concentration theorem uses Mathlib Hoeffding and independent sub-Gaussian
+    summation. BHV construction, Sturm CAT(0) facts, explicit orthant/simplex nets, projected-support
+    extrema, the Uniform integral/CDF bridges, and Python refinement remain outside the mechanized
+    interfaces. No compilation or executable axiom audit was run.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -65,123 +85,225 @@ automation:
     models:
     - GPT-6 Astra Pro
     framework: OpenAI Codex
-    tool_setup: Parallel research and source review; exact rational Python checks.
-      Lean compilation was deliberately not run.
+    tool_setup: Parallel research and source review; exact rational Python checks for spider optimization,
+      full-locus numerical certificates, and finite confidence cells. Lean compilation was deliberately
+      not run.
     cost:
       wall_time: not tracked
       spend_usd: not tracked
       hardware: local machine
-    prompting_notes: Investigate untouched theoretical PCA questions, produce one
-      question per PR with paper, matching uncompiled proof draft and Palomar package.
-  notes: Prepared with AI assistance; no external submission, acceptance, human endorsement,
-    or kernel verification.
+    prompting_notes: Investigate untouched theoretical PCA questions, produce one question per PR
+      with paper, matching uncompiled proof draft and Palomar package.
+  notes: Prepared with AI assistance; no external submission, acceptance, human endorsement, or kernel
+    verification.
 fidelity:
-  divergences: The source explicitly represents spider radii without a quotient metric
-    instance. The evaluated continuous witness objective is formalized, while its
-    elementary Uniform integration interpretation is stated separately in the paper.
-    The maximum-CDF calibration theorem assumes that CDF explicitly. The exact zero-coverage
-    theorem is a measure statement.
+  divergences: General results use ordinary pseudometric and measure spaces with explicit point-matching,
+    variance-gap, nonexpansiveness, compact-reduction, and finite-cover hypotheses. CAT(0)/BHV instances
+    and net constructions are cited mathematical bridges, not hidden custom axioms. The end-to-end
+    statistical theorem derives simultaneous coverage from independent bounded loss coordinates with
+    the stated means and literal empirical averages. Spider geometry uses radius representatives,
+    and the Uniform witness integral and iid maximum-CDF derivation remain explicit background boundaries.
 review:
   status: self-assessed
   reviewers:
   - OpenAI Codex agents
-  notes: Mathematical and Lean source review only; statements synchronized literally.
-    Compilation, Comparator and NanoDa are pending.
+  notes: Mathematical and Lean source review only; statements synchronized literally. Compilation,
+    Comparator and NanoDa are pending.
 alignment:
   namespace: SpiderPCAChallenge
   statements:
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.cross_projection
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.score_decomposition
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.within_lower_bound
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.capped_loss
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.loss_equality_iff
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.canonical_cap_iff
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.top_pair_iff
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.top_pair_exists
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.global_fit
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.crossing_optimal_iff
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.no_single_ray_optimum
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.robust_pair_iff
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.gap_stability
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.resampling_envelope
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.endpoint_band_misses
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.zero_endpoint_coverage
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.calibrated_maximum_bound
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.witness_minimum
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.
-  - source: docs/paper.tex formal correspondence table
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
     lean: SpiderPCAChallenge.witness_equality
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.locus_residual_comparison
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.locus_hausdorff_bound
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.locus_loss_stability
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.weighted_objective_lipschitz
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.barycenter_net_certificate
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.approximate_locus_matching
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.trimming_preserves_loss
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.projection_three_radius_bound
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.compact_reduction_attains
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.net_uniform_deviation
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.argmin_risk_confidence
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.confidence_cells_cover
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.confidence_cells_excess
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.confidence_cells_margin
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.subgaussian_absolute_tail
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.bounded_average_tail
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.centered_average_common_mean
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.finite_grid_tail
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.confidence_cells_coverage_probability
+    module: SpiderPCA.Solution
+    status: proved
+    note: Complete source draft; uncompiled and not kernel verified.
+  - source: docs/paper.tex and docs/full_geometry.tex formal correspondence table
+    lean: SpiderPCAChallenge.bounded_loss_confidence_coverage
     module: SpiderPCA.Solution
     status: proved
     note: Complete source draft; uncompiled and not kernel verified.

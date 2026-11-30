@@ -78,4 +78,24 @@ def witnessRisk (i j : Fin 3) (a b : ℝ) : ℝ :=
     (if k = i then (max (1-a) 0)^3 / 3
      else if k = j then (max (1-b) 0)^3 / 3 else 1/3)
 
+/-- Squared projection distance to the image of a parametrized locus.
+The parameter type is nonempty in every theorem using this definition. -/
+def locusLoss {X W : Type*} [PseudoMetricSpace X] (b : W → X) (x : X) : ℝ :=
+  (Metric.infDist x (Set.range b)) ^ 2
+
+/-- A cell is retained when its empirical lower bound cannot be separated
+from any competing empirical upper bound at the stated statistical/geometric errors. -/
+def RetainedCell {G : Type*} (lo hi : G → ℝ) (t a : ℝ) (g : G) : Prop :=
+  ∀ h, lo g ≤ hi h + 2 * t + a
+
+/-- The finite union of retained parameter cells. No representative is selected. -/
+def confidenceCells {Θ G : Type*} (near : Θ → G → Prop)
+    (lo hi : G → ℝ) (t a : ℝ) : Set Θ :=
+  {θ | ∃ g, near θ g ∧ RetainedCell lo hi t a g}
+
+/-- The centered empirical mean. Samples need not have a common mean. -/
+def centeredAverage {Ω : Type*} [MeasurableSpace Ω]
+    (μ : MeasureTheory.Measure Ω) {n : ℕ} (Y : Fin n → Ω → ℝ) (ω : Ω) : ℝ :=
+  (∑ i, (Y i ω - ∫ z, Y i z ∂μ)) / n
+
 end SpiderPCA
