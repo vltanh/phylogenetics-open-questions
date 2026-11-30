@@ -30,3 +30,10 @@ There are 116 library theorems in thirteen modules and eleven exact standalone t
 The actual input-forest semantics, cost formula, construction and extraction are developed in source. Standard binary-tree triplet determination, balanced-tree asymptotics, polynomial-time accounting and Zuckerman's hardness theorem remain explicitly external to the formal draft. Lean elaboration, compilation, kernel checking, Comparator and NanoDa have not been performed.
 
 The six-page PDF was built with pdfLaTeX and every page was visually inspected. The final build has no overfull boxes or undefined references. The deterministic archive is checked byte for byte against the source and includes integrity manifests. No external submission or acceptance is claimed. Human review and final specialist priority confirmation remain pending.
+
+
+## Explicit result status
+
+The result is marked **Claimed** in the README, question record and paper. This denotes a proposed resolution of the stated catalogue question, with the existing source-review and formalization boundaries unchanged. No compilation or external acceptance is claimed.
+
+Status-label update: the rebuilt six-page PDF was compared page by page with the preceding reviewed PDF. Only page 1 changed; its explicit Claimed label was visually checked. No mathematical statement or Lean source changed.

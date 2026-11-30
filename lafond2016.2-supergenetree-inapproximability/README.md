@@ -1,5 +1,7 @@
 # Almost-linear inapproximability of duplication–loss supergene trees
 
+**Status: Claimed.** Proposed resolution of the stated approximation-hardness question. Source-reviewed, uncompiled research draft; independent human review is pending.
+
 Question **lafond2016.2** asks whether the reconciliation-cost supergene-tree problem has the strong inapproximability known for duplication cost. This directory gives a reduction ruling out an **N^(1−ε)** approximation, for every fixed 0 < ε < 1, unless P = NP, where N is the number of distinct genes.
 
 The result uses the ordinary unit duplication-plus-loss objective. It holds with a bijective gene–species map and full species sampling. The input trees can all be rooted triples.

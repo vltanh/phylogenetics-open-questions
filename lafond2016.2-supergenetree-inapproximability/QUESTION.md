@@ -1,5 +1,7 @@
 # Question selection and priority audit
 
+**Result status: Claimed.**
+
 ## Catalog entry
 
 - ID: lafond2016.2
