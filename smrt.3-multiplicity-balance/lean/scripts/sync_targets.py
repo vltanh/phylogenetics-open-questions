@@ -32,6 +32,26 @@ TARGETS = [
     ("Pooling", "cfn_likelihood_dominance", "a b c d A B C hbc hC hBC", "Clock-CFN likelihood dominance"),
     ("Concentration", "repaired_triple_error_bound", "X w hi hm hb hG hmean", "Independent-locus finite-sample bound"),
     ("Concentration", "simultaneous_repaired_error_bound", "X w G hi hm hb hG hmean", "Simultaneous finite-sample bound"),
+    ("Likelihood", "correlation_orbit_order", "hy hyx hx", "Strict expected clock-CFN orbit order"),
+    ("Likelihood", "orbit_recovery_from_correlations", "ht hAB hAC hBC", "Recovery of all orbit probabilities from correlations"),
+    ("Likelihood", "coalescent_correlation_domain", "hh ht hf", "Physical coalescent correlations lie in the strict clock domain"),
+    ("Likelihood", "ordered_orbit_coordinates", "hC hBC hAB ht", "Complete closed clock-CFN orbit coordinates"),
+    ("Likelihood", "clock_pattern_orbits", "a b", "Literal clock-CFN pruning realizes the orbit model"),
+    ("Likelihood", "clock_cfn_realization", "hy hyx hx", "Positive clock-CFN realization of every strict correlation pair"),
+    ("Likelihood", "correlation_orbit_mixture", "p x y", "Finite mixture closure of the clock-CFN model"),
+    ("Likelihood", "mixture_is_strict_clock", "p x y hy hyx hx", "Strictness survives arbitrary common finite mixtures"),
+    ("Likelihood", "finite_gibbs", "p q hp hq hpt hqt", "Finite Gibbs inequality for population ML"),
+    ("Likelihood", "finite_gibbs_equality", "p q hp hq hpt hqt", "Exact KL equality criterion"),
+    ("Likelihood", "clock_fit_feasible", "ha hb hc hd ht", "The positive-data isotonic fit is feasible"),
+    ("Likelihood", "clock_fit_optimal", "ha hb hc hd ht hA hB hC hBA hCB hQt", "Exact global profile ML for positive empirical orbits"),
+    ("Likelihood", "maximal_orbit_is_global_ml", "ha hb hc hd ht hbc hA hB hC hBA hCB hQt", "A maximal mixed orbit is a certified global profile ML maximizer"),
+    ("Likelihood", "wrong_topology_strictly_worse", "ha hb hc hd ht hbc hbd hA hB hC hBC hQt", "Every fitted wrong topology loses on the good neighborhood"),
+    ("Likelihood", "positive_ml_neighborhood", "hab hbc hbd hc hd", "Explicit finite-data neighborhood of unique ML topology"),
+    ("Likelihood", "orbit_tests_positive_iff", "a b c d", "Five tests characterize the ML neighborhood"),
+    ("Likelihood", "orbit_test_weighted_sum", "w a b c d j", "The five tests commute with locus weighting"),
+    ("Likelihood", "simultaneous_ml_error_bound", "μ a b c d w gamma hi hm hb hg hmean", "Actual probability bound for failure of any triple ML neighborhood"),
+    ("Likelihood", "equal_locus_squared_weights", "hm", "Equal-locus effective sample size"),
+    ("Likelihood", "equal_locus_exponent", "hm gamma", "Explicit exponential species-triple error rate"),
 ]
 CONTEXT = {
     "Weights": "variable {L : Type*} [Fintype L]\n",
@@ -47,7 +67,7 @@ def generated():
               "open MultiplicityBalance MeasureTheory ProbabilityTheory Set\n"
               "open scoped BigOperators\n\n")
     challenge = defs + common
-    solution = ("import MultiplicityBalance.Concentration\n\n"
+    solution = ("import MultiplicityBalance.Likelihood\n\n"
                 "set_option autoImplicit false\n\nnoncomputable section\n" + common)
     for module, name, args, _ in TARGETS:
         src = (ROOT / f"MultiplicityBalance/{module}.lean").read_text()
@@ -69,7 +89,7 @@ def generated():
         "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
         "enable_nanoda": True,
     }
-    audit = "import MultiplicityBalance.Concentration\n\n" + "\n".join(
+    audit = "import MultiplicityBalance.Likelihood\n\n" + "\n".join(
         "#print axioms MultiplicityBalance." + n for _, n, _, _ in TARGETS) + "\n"
     return {
         ROOT / "palomar/MultiplicityBalance/Challenge.lean": challenge,

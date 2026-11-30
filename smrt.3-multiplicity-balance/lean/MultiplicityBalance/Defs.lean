@@ -100,4 +100,46 @@ def contractedScore {I J K A : Type*} [Fintype I] [Fintype J] [Fintype K]
     (score : A → A → A → ℝ) : ℝ :=
   ∑ a, ∑ b, ∑ c, tensorCount x y z a b c * score a b c
 
+/-- The four complementary-pattern orbit probabilities of a clock-CFN triple. -/
+def clockOrbit (A B C : ℝ) : Fin 4 → ℝ :=
+  fun i => if i = 0 then A else if i = 1 then B else C
+
+def correlationOrbit (x y : ℝ) : Fin 4 → ℝ :=
+  clockOrbit ((1 + x + 2 * y) / 4) ((1 + x - 2 * y) / 4) ((1 - x) / 4)
+
+def finiteLogScore {I : Type*} [Fintype I] (p q : I → ℝ) : ℝ :=
+  ∑ i, p i * Real.log (q i)
+
+def orbitLogScore (a b c d A B C : ℝ) : ℝ :=
+  a * Real.log A + b * Real.log B + (c + d) * Real.log C
+
+def cfnTransition (r : ℝ) (a b : Bool) : ℝ :=
+  if a = b then (1 + r) / 2 else (1 - r) / 2
+
+/-- Literal rooted pruning with edge fidelities b,a,a,a*b. The last product
+is precisely the clock condition on root-to-tip fidelities. -/
+def clockPattern (a b : ℝ) (x y z : Bool) : ℝ :=
+  (1 / 2 : ℝ) * ∑ r : Bool, ∑ v : Bool,
+    cfnTransition b r v * cfnTransition a v x * cfnTransition a v y *
+      cfnTransition (a * b) r z
+
+/-- Exact three-bin pool-adjacent-violators fit; orbit counts sum to one.
+Each output is A,B,C,C, with multiplicities 1,1,2. -/
+def clockFit (a b c d : ℝ) : Fin 4 → ℝ :=
+  if b ≤ a then
+    if (c + d) / 2 ≤ b then clockOrbit a b ((c + d) / 2)
+    else if (b + c + d) / 3 ≤ a then
+      clockOrbit a ((b + c + d) / 3) ((b + c + d) / 3)
+    else clockOrbit (1 / 4) (1 / 4) (1 / 4)
+  else if (c + d) / 2 ≤ (a + b) / 2 then
+    clockOrbit ((a + b) / 2) ((a + b) / 2) ((c + d) / 2)
+  else clockOrbit (1 / 4) (1 / 4) (1 / 4)
+
+def MLGood (a b c d : ℝ) : Prop :=
+  b < a ∧ c < b ∧ d < b ∧ 0 < c ∧ 0 < d
+
+def orbitTest (a b c d : ℝ) (j : Fin 5) : ℝ :=
+  if j = 0 then a - b else if j = 1 then b - c else if j = 2 then b - d
+  else if j = 3 then c else d
+
 end MultiplicityBalance

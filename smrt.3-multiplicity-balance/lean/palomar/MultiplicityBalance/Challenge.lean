@@ -100,6 +100,48 @@ def contractedScore {I J K A : Type*} [Fintype I] [Fintype J] [Fintype K]
     (score : A → A → A → ℝ) : ℝ :=
   ∑ a, ∑ b, ∑ c, tensorCount x y z a b c * score a b c
 
+/-- The four complementary-pattern orbit probabilities of a clock-CFN triple. -/
+def clockOrbit (A B C : ℝ) : Fin 4 → ℝ :=
+  fun i => if i = 0 then A else if i = 1 then B else C
+
+def correlationOrbit (x y : ℝ) : Fin 4 → ℝ :=
+  clockOrbit ((1 + x + 2 * y) / 4) ((1 + x - 2 * y) / 4) ((1 - x) / 4)
+
+def finiteLogScore {I : Type*} [Fintype I] (p q : I → ℝ) : ℝ :=
+  ∑ i, p i * Real.log (q i)
+
+def orbitLogScore (a b c d A B C : ℝ) : ℝ :=
+  a * Real.log A + b * Real.log B + (c + d) * Real.log C
+
+def cfnTransition (r : ℝ) (a b : Bool) : ℝ :=
+  if a = b then (1 + r) / 2 else (1 - r) / 2
+
+/-- Literal rooted pruning with edge fidelities b,a,a,a*b. The last product
+is precisely the clock condition on root-to-tip fidelities. -/
+def clockPattern (a b : ℝ) (x y z : Bool) : ℝ :=
+  (1 / 2 : ℝ) * ∑ r : Bool, ∑ v : Bool,
+    cfnTransition b r v * cfnTransition a v x * cfnTransition a v y *
+      cfnTransition (a * b) r z
+
+/-- Exact three-bin pool-adjacent-violators fit; orbit counts sum to one.
+Each output is A,B,C,C, with multiplicities 1,1,2. -/
+def clockFit (a b c d : ℝ) : Fin 4 → ℝ :=
+  if b ≤ a then
+    if (c + d) / 2 ≤ b then clockOrbit a b ((c + d) / 2)
+    else if (b + c + d) / 3 ≤ a then
+      clockOrbit a ((b + c + d) / 3) ((b + c + d) / 3)
+    else clockOrbit (1 / 4) (1 / 4) (1 / 4)
+  else if (c + d) / 2 ≤ (a + b) / 2 then
+    clockOrbit ((a + b) / 2) ((a + b) / 2) ((c + d) / 2)
+  else clockOrbit (1 / 4) (1 / 4) (1 / 4)
+
+def MLGood (a b c d : ℝ) : Prop :=
+  b < a ∧ c < b ∧ d < b ∧ 0 < c ∧ 0 < d
+
+def orbitTest (a b c d : ℝ) (j : Fin 5) : ℝ :=
+  if j = 0 then a - b else if j = 1 then b - c else if j = 2 then b - d
+  else if j = 3 then c else d
+
 end MultiplicityBalance
 
 namespace MultiplicityBalanceChallenge
@@ -363,6 +405,248 @@ theorem simultaneous_repaired_error_bound {J : Type*} [Fintype J]
     (hG : ∀ j, 0 ≤ G j) (hmean : ∀ j, G j ≤ ∑ l, w j l * (∫ x, X j l x ∂μ)) :
     μ.real {ω | ∃ j, (∑ l, w j l * X j l ω) ≤ 0} ≤
       ∑ j, Real.exp (-(G j)^2 / (2 * ∑ l, (w j l)^2)) := by
+  sorry
+
+end
+
+section
+
+
+theorem correlation_orbit_order {x y : ℝ} (hy : 0 < y) (hyx : y < x) (hx : x < 1) :
+    0 < (1 - x) / 4 ∧ (1 - x) / 4 < (1 + x - 2 * y) / 4 ∧
+      (1 + x - 2 * y) / 4 < (1 + x + 2 * y) / 4 ∧
+      ∑ i, correlationOrbit x y i = 1 := by
+  sorry
+
+end
+
+section
+
+
+theorem orbit_recovery_from_correlations {A B C D x y : ℝ}
+    (ht : A + B + C + D = 1)
+    (hAB : A + B - C - D = x)
+    (hAC : A - B + C - D = y)
+    (hBC : A - B - C + D = y) :
+    A = (1 + x + 2 * y) / 4 ∧ B = (1 + x - 2 * y) / 4 ∧
+      C = (1 - x) / 4 ∧ D = (1 - x) / 4 := by
+  sorry
+
+end
+
+section
+
+
+theorem coalescent_correlation_domain {h t f : ℝ}
+    (hh : 0 < h) (ht : 0 ≤ t) (hf : 0 < f) :
+    0 < Real.exp (-h * (t + f)) / (1 + h) ∧
+      Real.exp (-h * (t + f)) / (1 + h) < Real.exp (-h * t) / (1 + h) ∧
+      Real.exp (-h * t) / (1 + h) < 1 := by
+  sorry
+
+end
+
+section
+
+
+theorem ordered_orbit_coordinates {A B C : ℝ}
+    (hC : 0 ≤ C) (hBC : C ≤ B) (hAB : B ≤ A) (ht : A + B + 2 * C = 1) :
+    0 ≤ A - B ∧ A - B ≤ 1 - 4 * C ∧ 1 - 4 * C ≤ 1 ∧
+      correlationOrbit (1 - 4 * C) (A - B) = clockOrbit A B C := by
+  sorry
+
+end
+
+section
+
+
+theorem clock_pattern_orbits (a b : ℝ) :
+    clockPattern a b false false false + clockPattern a b true true true =
+      (1 + a ^ 2 + 2 * (a * b) ^ 2) / 4 ∧
+    clockPattern a b false false true + clockPattern a b true true false =
+      (1 + a ^ 2 - 2 * (a * b) ^ 2) / 4 ∧
+    clockPattern a b false true false + clockPattern a b true false true =
+      (1 - a ^ 2) / 4 ∧
+    clockPattern a b false true true + clockPattern a b true false false =
+      (1 - a ^ 2) / 4 := by
+  sorry
+
+end
+
+section
+
+
+theorem clock_cfn_realization {x y : ℝ} (hy : 0 < y) (hyx : y < x) (hx : x < 1) :
+    ∃ a b : ℝ, 0 < a ∧ a < 1 ∧ 0 < b ∧ b < 1 ∧ a ^ 2 = x ∧ (a * b) ^ 2 = y := by
+  sorry
+
+end
+
+section
+
+
+theorem correlation_orbit_mixture {L : Type*} [Fintype L]
+    (p : Weights L) (x y : L → ℝ) :
+    (fun i => mean p (fun l => correlationOrbit (x l) (y l) i)) =
+      correlationOrbit (mean p x) (mean p y) := by
+  sorry
+
+end
+
+section
+
+
+theorem mixture_is_strict_clock {L : Type*} [Fintype L]
+    (p : Weights L) (x y : L → ℝ)
+    (hy : ∀ l, 0 < y l) (hyx : ∀ l, y l < x l) (hx : ∀ l, x l < 1) :
+    0 < mean p y ∧ mean p y < mean p x ∧ mean p x < 1 := by
+  sorry
+
+end
+
+section
+
+
+theorem finite_gibbs {I : Type*} [Fintype I] (p q : I → ℝ)
+    (hp : ∀ i, 0 < p i) (hq : ∀ i, 0 < q i)
+    (hpt : ∑ i, p i = 1) (hqt : ∑ i, q i = 1) :
+    finiteLogScore p q ≤ finiteLogScore p p := by
+  sorry
+
+end
+
+section
+
+
+theorem finite_gibbs_equality {I : Type*} [Fintype I] (p q : I → ℝ)
+    (hp : ∀ i, 0 < p i) (hq : ∀ i, 0 < q i)
+    (hpt : ∑ i, p i = 1) (hqt : ∑ i, q i = 1) :
+    finiteLogScore p q = finiteLogScore p p ↔ p = q := by
+  sorry
+
+end
+
+section
+
+
+theorem clock_fit_feasible {a b c d : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (ht : a + b + c + d = 1) :
+    (∀ i, 0 < clockFit a b c d i) ∧
+    clockFit a b c d 2 ≤ clockFit a b c d 1 ∧
+    clockFit a b c d 1 ≤ clockFit a b c d 0 ∧
+    clockFit a b c d 0 + clockFit a b c d 1 + 2 * clockFit a b c d 2 = 1 := by
+  sorry
+
+end
+
+section
+
+
+theorem clock_fit_optimal {a b c d A B C : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (ht : a + b + c + d = 1)
+    (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
+    (hBA : B ≤ A) (hCB : C ≤ B) (hQt : A + B + 2 * C = 1) :
+    orbitLogScore a b c d A B C ≤ orbitLogScore a b c d
+      (clockFit a b c d 0) (clockFit a b c d 1) (clockFit a b c d 2) := by
+  sorry
+
+end
+
+section
+
+
+theorem maximal_orbit_is_global_ml {a b c d A B C : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (ht : a + b + c + d = 1) (hbc : c ≤ b)
+    (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
+    (hBA : B ≤ A) (hCB : C ≤ B) (hQt : A + B + 2 * C = 1) :
+    orbitLogScore a c b d A B C ≤ orbitLogScore a b c d
+      (clockFit a b c d 0) (clockFit a b c d 1) (clockFit a b c d 2) := by
+  sorry
+
+end
+
+section
+
+
+theorem wrong_topology_strictly_worse {a b c d A B C : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (ht : a + b + c + d = 1) (hbc : c < b) (hbd : d < b)
+    (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
+    (hBC : C ≤ B) (hQt : A + B + 2 * C = 1) :
+    orbitLogScore a c b d A B C < orbitLogScore a b c d a b ((c + d) / 2) := by
+  sorry
+
+end
+
+section
+
+
+theorem positive_ml_neighborhood {a b c d : ℝ}
+    (hab : b < a) (hbc : c < b) (hbd : d < b) (hc : 0 < c) (hd : 0 < d) :
+    0 < a ∧ 0 < b ∧ 0 < (c + d) / 2 ∧
+      (c + d) / 2 < b ∧ b < a ∧ clockFit a b c d = clockOrbit a b ((c + d) / 2) := by
+  sorry
+
+end
+
+section
+
+
+theorem orbit_tests_positive_iff (a b c d : ℝ) :
+    (∀ j, 0 < orbitTest a b c d j) ↔ MLGood a b c d := by
+  sorry
+
+end
+
+section
+
+
+theorem orbit_test_weighted_sum {L : Type*} [Fintype L]
+    (w a b c d : L → ℝ) (j : Fin 5) :
+    orbitTest (∑ l, w l * a l) (∑ l, w l * b l)
+      (∑ l, w l * c l) (∑ l, w l * d l) j =
+        ∑ l, w l * orbitTest (a l) (b l) (c l) (d l) j := by
+  sorry
+
+end
+
+section
+
+
+theorem simultaneous_ml_error_bound {Ω L J : Type*}
+    [MeasurableSpace Ω] [Fintype L] [Fintype J]
+    (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (a b c d : J → L → Ω → ℝ) (w : L → ℝ) (gamma : ℝ)
+    (hi : ∀ j k, iIndepFun (fun l ω => orbitTest (a j l ω) (b j l ω) (c j l ω) (d j l ω) k) μ)
+    (hm : ∀ j k l, AEMeasurable (fun ω => orbitTest (a j l ω) (b j l ω) (c j l ω) (d j l ω) k) μ)
+    (hb : ∀ j k l, ∀ᵐ ω ∂μ, orbitTest (a j l ω) (b j l ω) (c j l ω) (d j l ω) k ∈ Set.Icc (-1 : ℝ) 1)
+    (hg : 0 ≤ gamma)
+    (hmean : ∀ j k, gamma ≤ ∑ l, w l * (∫ ω, orbitTest (a j l ω) (b j l ω) (c j l ω) (d j l ω) k ∂μ)) :
+    μ.real {ω | ∃ j, ¬ MLGood (∑ l, w l * a j l ω) (∑ l, w l * b j l ω)
+      (∑ l, w l * c j l ω) (∑ l, w l * d j l ω)} ≤
+        (5 * Fintype.card J : ℝ) * Real.exp (-gamma ^ 2 / (2 * ∑ l, w l ^ 2)) := by
+  sorry
+
+end
+
+section
+
+
+theorem equal_locus_squared_weights {m : ℕ} (hm : 0 < m) :
+    (∑ _l : Fin m, ((1 : ℝ) / m) ^ 2) = 1 / m := by
+  sorry
+
+end
+
+section
+
+
+theorem equal_locus_exponent {m : ℕ} (hm : 0 < m) (gamma : ℝ) :
+    -gamma ^ 2 / (2 * ∑ _l : Fin m, ((1 : ℝ) / m) ^ 2) =
+      -(m : ℝ) * gamma ^ 2 / 2 := by
   sorry
 
 end

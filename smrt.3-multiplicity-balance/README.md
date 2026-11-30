@@ -1,6 +1,16 @@
-# Exact balance and an efficient multiple-individual repair for SMRT
+# Multiple-individual SMRT-ML with an exact global fit
 
-Partial response to catalogue question **`smrt.3`** (DeGiorgio–Degnan, 2010).
+## Status: Claimed
+
+The original **`smrt.3`** question asks for a multiple-individual SMRT-ML
+extension; a specialized conflicting-triplet method is optional. This
+package now supplies the all-individual composite objective, an actual
+global clock-CFN likelihood fit, and a species-tree consistency theorem
+for arbitrary positive, observation-independent counts and locus lengths.
+The claim uses the original paper's theoretical clock-CFN and constant
+coalescence-rate setting. It is a research claim, with source-reviewed,
+uncompiled Lean drafts; external verification and specialist review remain
+pending.
 
 Raw pooling of every individual pair can make different species pairs use
 different mixtures of loci. This package characterizes exactly when that
@@ -51,23 +61,62 @@ An independent-locus tail bound permits arbitrary dependence among all
 individuals and sites within each locus. It does not count reused
 individuals as independent genealogies.
 
+## The completed ML extension
+
+The expected three-taxon tensor has correlations `(x,y,y)` with
+`0 < y < x < 1`, so it is a genuine clock-CFN model on the correct rooted
+topology. Its four complementary-pattern orbit masses are
+`(A,B,C,C)`, with `A > B > C > 0`.
+
+For each candidate topology, global branch-parameter fitting is an exact
+three-bin decreasing isotonic fit. The bins have observed masses
+`a, b, c+d` and multiplicities `1, 1, 2`; at most two adjacent merges are
+needed. A largest mixed-orbit mass selects a genuine global profile-ML
+maximizer: pointwise likelihood dominance survives parameter fitting.
+Selection therefore uses only exact rational comparisons; PAV supplies
+the fitted parameters. Zero-count data use the closed model, and detected
+topology ties remain unresolved. Optional `--audit-ml` checks use exact
+rational powered likelihoods, whose integer bit lengths can be large.
+
+With equal-locus normalization, fixed positive counts and lengths may vary
+arbitrarily. Under independent loci with the common positive CFN rate of
+the original model, the fitted species-tree error is at most
+
+\[
+5\binom{s}{3}\exp(-m\gamma^2/2),\qquad
+\gamma=\min_j\{A_j-B_j,\ B_j-C_j,\ C_j\}>0.
+\]
+
+The same result covers a fixed finite iid mixture of positive rates.
+Independence is required between loci, while the distributions of their
+histograms may differ because counts differ. For other locus laws or
+nonuniform weights, the stated weighted mean margin and effective-locus
+condition must hold; positivity of each separate locus signal alone is
+insufficient.
+
+Classical compatible-triple assembly then establishes consistency. This
+closes the actual fitted-ML gap in the earlier partial package; the new
+claim does not follow merely from changing its status label.
+
 ## Practical program
 
 Python's standard library is sufficient:
 
 ```sh
 python3 pool.py examples/alignment.json
-python3 pool.py examples/alignment.json --mode equal_locus
+python3 pool.py examples/alignment.json --mode all_individuals
 python3 checks/verify.py
+python3 checks/verify_ml.py
 python3 lean/scripts/sync_targets.py --check
 ```
 
 `pool.py` accepts complete binary alignments with positive individual counts
 at each locus. It reports the count-balance diagnostic, raw pair profiles,
-exact repaired pattern tables and pair mismatches, and closest-pair rooted
-triples. Classical BUILD combines compatible triples and reports
-incompatibility otherwise. The program does not optimize a general ML
-model or implement a new conflicting-triplet supertree method.
+exact repaired pattern tables and pair mismatches, all three globally
+fitted clock-CFN models, and ML rooted triples. Equal-locus weighting is
+the default. Classical BUILD combines compatible triples and reports
+incompatibility otherwise. The program does not fit a general GTR model
+or implement a new conflicting-triplet supertree method.
 
 `examples/reversal.json` records an exact **population expectation**
 counterexample. Its true triple is `((A,B),C)`, but raw pooling gives
@@ -97,13 +146,17 @@ multiple-individual SMRT, and its equation (1) is the pair-pooling target
 here. Sampling more individuals, generic locus weighting, and NTS are
 established ideas. The new claim is the full count-profile characterization
 with constructive MSC necessity, its sharp robustness certificate, and the
-explicit contraction-based repair. See [selection notes](docs/SELECTION.md)
+explicit contraction-based repair with globally fitted composite ML and a
+species-tree consistency proof. PAV, Gibbs inequality and compatible-triple
+assembly remain credited background. See [selection notes](docs/SELECTION.md)
 for the novelty screen and [formal scope](docs/SCOPE.md) for exact boundaries.
 
 The shared-parameter composite score differs from independently fitting
-every individual triple and then amalgamating those estimates. This result
-addresses weighting and computation; it does not close all aspects of the
-original question.
+every individual triple and then amalgamating those estimates. It supplies
+a complete theoretical extension in the original proven model. The
+optional suggestion to use NTS does not require a new robust supertree
+algorithm; broader substitution models and data-adaptive sampling remain
+further extensions.
 
 ## Evidence and files
 
@@ -116,11 +169,14 @@ original question.
 | Histogram contraction | 300 exact tensor-vs-enumeration scenarios |
 | Full alignment pooling | 200 exact cases |
 | Independent-locus tail | 100 numerical finite-distribution checks |
+| Literal clock-CFN pruning | 25 exact rational cases |
+| Global ML fit, including empirical zeros | 858 count/topology cases; 30,888 exact comparisons against an independent feasible grid |
+| Population and positive-neighborhood ML recovery | 237 exact cases |
 | Lean proof library | Source reviewed, no admissions or custom axioms in library source |
-| Independent Palomar specifications | 22 targets, definitions and headers synchronized |
+| Independent Palomar specifications | 42 targets, definitions and headers synchronized |
 | Lean compilation, kernel acceptance, runtime axiom audit, Comparator, NanoDa | **Not run** |
 
-The Challenge's 22 intentional proof holes specify the tasks independently;
+The Challenge's 42 intentional proof holes specify the tasks independently;
 the proof library and Solution contain none. Source-level checking and
 finite examples do not establish Lean kernel acceptance or specialist
 review. [SUBMISSION.md](SUBMISSION.md) provides the handoff instructions.

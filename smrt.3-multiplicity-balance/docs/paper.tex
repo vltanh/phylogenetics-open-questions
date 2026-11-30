@@ -17,13 +17,18 @@
 \newcommand{\R}{\mathbb R}
 \newcommand{\avg}[2]{\langle #1,#2\rangle}
 \newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
-\title{When multiple individuals change the target tree:\\
-exact balance, sharp robustness, and an efficient repair for rooted triples}
+\title{Multiple-individual SMRT-ML:\\
+exact balance, global composite fitting, and species-tree consistency}
 \author{The-Anh Vu-Le\\\small AI-assisted research draft; specialist review pending}
 \date{29 November 2026}
 \begin{document}
 \maketitle
-\enlargethispage{\baselineskip}
+\noindent\textbf{Status: Claimed.} We claim the multiple-individual extension
+requested by \texttt{smrt.3} in the original paper's theoretical clock-CFN
+setting. The result now includes fitted composite ML and species-tree
+consistency for arbitrary positive, fixed sampling counts. A specialized
+high-conflict supertree method is optional in the question. This is a
+research claim with uncompiled Lean drafts, not external verification.
 \begin{abstract}
 The multiple-individual extension of supermatrix rooted triples raises a
 weighting problem: pooling every individual pair can give different species
@@ -38,10 +43,14 @@ the exact worst-case margin in terms of total variation between pair
 weight profiles. A finite-alphabet histogram contraction evaluates the
 shared-parameter all-individual composite score without enumerating
 individual triples; its three pair marginals use common locus weights.
-An independent-locus error bound permits arbitrary dependence among sites
-and individuals within loci. These results address the weighting and
-computation component of catalogue question \texttt{smrt.3}; they do not
-replace methods for combining incompatible estimated triples. The package
+We complete the likelihood extension by showing that the expected
+three-taxon tensor is a clock-CFN model, deriving its global three-bin
+isotonic ML fit, and proving species-tree consistency after classical
+rooted-triple assembly. Equal-locus normalization permits arbitrary
+positive, observation-independent counts and locus lengths. The error
+bound permits arbitrary dependence among sites and individuals within
+loci. These results answer catalogue question \texttt{smrt.3} under the
+original theoretical assumptions. The package
 contains exact independent checks and matching, source-reviewed Lean proof
 drafts. Lean compilation and kernel acceptance have not been performed.
 \end{abstract}
@@ -53,8 +62,8 @@ its clock-CFN consistency with one sampled sequence per species
 the many individual triples and combining them with a method for highly
 conflicting triples, including normalized triplet supertree (NTS)
 \cite{willson2009}. Catalogue question \texttt{smrt.3} asks for this extension.
-The present paper addresses a prerequisite for efficient direct use of all
-individuals: which pooled comparisons still target the species triple?
+We give an all-individual composite-ML extension and first resolve a
+prerequisite: which pooled comparisons still target the species triple?
 
 Multiple-individual SMRT was already implemented in the pine analysis of
 DeGiorgio et al.\ \cite{degiorgio2014}. Their equation (1) pools differences
@@ -72,7 +81,8 @@ genealogies, and the saturation of information from a fixed number of loci
 is prior work~\cite{mossel2010}. Our contribution is the complete
 sample-count characterization, a physical counterexample for every
 imbalance, the sharp quantitative robustness threshold, and an exact
-contraction that supplies a practical repair. A targeted literature and
+contraction with globally fitted composite ML and a consistency proof.
+A targeted literature and
 repository screen found no earlier result with this combination; this is
 not an exhaustive novelty certification.
 
@@ -416,20 +426,20 @@ arguments.
 \end{proof}
 
 The largest mixed-orbit count is the pair with the smallest mismatch.
-The proposition therefore compares topologies at corresponding clock
-parameters. It does not assert a unique finite-data ML optimizer, prove a
-general GTR extension, or supply a numerical likelihood optimizer. The
-reference implementation returns exact pattern tables and uses the
-closest-pair CFN decoder; the tensors can instead be supplied to an
-existing likelihood implementation.
+This proposition compares topologies at corresponding clock parameters.
+Section~\ref{sec:ml} combines it with an exact global profile fit, proves
+strict separation of fitted topologies on an explicit neighborhood, and
+establishes consistency. General GTR consistency is outside the original
+theoretical scope used here.
 
 \subsection{Implementation and arithmetic work}
 The reference program \texttt{pool.py} accepts complete binary alignments
 with variable positive counts, diagnoses separability, reports the raw
-pair profiles, constructs repaired triple tensors, and returns rooted
-triples. It uses exact rational arithmetic and either
-\texttt{all\_individuals} weights \eqref{eq:repairweight} or
-\texttt{equal\_locus} weights. Its compatible-triple amalgamation is the
+pair profiles, constructs repaired triple tensors, fits all clock-CFN
+topologies globally, and returns ML rooted triples. It uses exact
+rational arithmetic and defaults to \texttt{equal\_locus} weights;
+\texttt{all\_individuals} weights \eqref{eq:repairweight} remain available.
+Its compatible-triple amalgamation is the
 classical BUILD algorithm \cite{aho1981}. Incompatible finite-data
 triples are reported; no new robust conflict-resolution guarantee is
 claimed. NTS remains an available external option \cite{willson2009}.
@@ -445,8 +455,13 @@ the construction uses arithmetic work
 This is an arithmetic-operation description of the explicit loops;
 rational bit complexity and BUILD's implementation are outside the Lean
 cost target. The formal count is the exact $2|\mathcal A|^3$
-multiplications per supplied-count tensor. No claim of a new asymptotic
-matrix-product algorithm is involved.
+multiplications per supplied-count tensor. The binary ML profile step
+has three bins and at most two merges per topology. A largest mixed-orbit
+mass selects a global profile-ML topology by pointwise dominance, as proved
+below. Thus the normal selector needs only exact rational comparisons,
+with no logarithm or powered-likelihood calculation. An optional audit
+compares rational powered likelihoods after clearing empirical-count
+denominators; its integer bit lengths can be large.
 
 \section{Finite data: independent loci, dependent individuals}
 Let $X_l$ be a repaired locus's cross-minus-sister mismatch contrast,
@@ -496,19 +511,21 @@ number of loci by the number of correlated individual combinations.
 It is a direct application of a classical concentration inequality to
 the repaired statistic, not a new concentration theorem.
 
+\input{ml_completion.tex}
+
 \section{Formal correspondence, checks, and remaining work}
 The accompanying Lean project pins Lean \texttt{v4.37.0-rc1} and Mathlib
 commit\newline\texttt{31ce06eaadf4a200c0e1407c5f10953cf606b8f8}.
 The proof library has no source-level admissions or custom axioms. Its
-independent Challenge copies the exact definitions and has 22 deliberate
+independent Challenge copies the exact definitions and has 42 deliberate
 specification placeholders. The Solution restates the same target headers
 and supplies the proof-library theorems. A generator checks equality of
 the definitions, statements, and variable contexts. Compilation, kernel
 acceptance, runtime axiom audit, Comparator, and NanoDa have not run.
 Source review is not a substitute for those checks.
 
-\begin{center}\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.54\linewidth}}
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.54\linewidth}}
 \toprule
 Manuscript result & Lean module and principal declarations\\
 \midrule
@@ -527,10 +544,21 @@ Corollary~\ref{cor:repair} & MSC: \lean{common_weight_repair}\\[3pt]
 Proposition~\ref{prop:likelihood} & Pooling: \lean{cfn_likelihood_contrast},
 \lean{cfn_likelihood_dominance}\\[3pt]
 Theorem~\ref{thm:tail} & Concentration: \lean{repaired_triple_error_bound},
-\lean{simultaneous_repaired_error_bound}\\
+\lean{simultaneous_repaired_error_bound}\\[3pt]
+Theorem~\ref{thm:closure} & Likelihood: \lean{clock_pattern_orbits},
+\lean{clock_cfn_realization}, \lean{correlation_orbit_mixture},
+\lean{mixture_is_strict_clock}\\[3pt]
+Theorem~\ref{thm:fit}, positive data & Likelihood: \lean{ordered_orbit_coordinates},
+\lean{clock_fit_feasible}, \lean{clock_fit_optimal},
+\lean{maximal_orbit_is_global_ml}\\[3pt]
+Theorem~\ref{thm:mlunique} & Likelihood: \lean{finite_gibbs_equality},
+\lean{wrong_topology_strictly_worse}, \lean{positive_ml_neighborhood}\\[3pt]
+Theorem~\ref{thm:complete}, probability bound & Likelihood:
+\lean{simultaneous_ml_error_bound}, \lean{equal_locus_exponent};
+classical compatible-triple assembly is external\\
 \bottomrule
-\end{tabular}
-\end{center}
+\end{longtable}
+}
 
 The formal definitions use actual normalized finite weights, the actual
 exponential mismatch function, literal finite individual sums, and actual
@@ -540,24 +568,35 @@ is evaluated instead of assumed. External model semantics are the MSC
 sampling-consistency construction, the CFN conditional emission model,
 and their linkage to a full sequence-generating process. Classical BUILD
 correctness, the Python implementation, and the broader biological model
-are not Lean targets. The scope record makes these boundaries explicit.
+are not Lean targets. The ML optimization targets require positive
+empirical masses and candidate probabilities. The zero-count limiting
+extension is external and never relies on Lean's convention for
+\texttt{Real.log 0}. The consistency theorem uses the proved positive
+neighborhood. The finite rate-mixture hypothesis matches the finite
+formal weight type. The scope record makes these boundaries explicit.
 
 The independent checker uses exact rational arithmetic for 1,000 sharp
 TV scenarios, 729 count designs, the displayed reversal, 300 comparisons
 of histogram tensors with literal individual enumeration, and 200
 full-alignment pooling cases. It additionally checks 299 numerical MSC
 rate assignments and 100 numerically evaluated finite independent-locus
-tail scenarios. These computations corroborate the mathematics and
+tail scenarios. The completion adds 25 exact literal-pruning cases, 858
+profile-fit cases checked against 30,888 independent feasible-grid
+likelihoods, and 237 exact model/neighborhood recovery cases. Zero-count
+boundary fits are included. These computations corroborate the mathematics and
 implementation but do not establish all quantified statements or kernel
 acceptance.
 
-Remaining work includes dependent or data-adaptive ascertainment, absent
+Extensions beyond the original theoretical setting include dependent or
+data-adaptive ascertainment, absent
 species and pair-specific site masks, substitution models beyond the
 stated clock-CFN interpretation, and finite-data integration with robust
-conflicting-triplet procedures. The present result settles the positive
-complete-sampling weight obstruction and supplies its exact common-weight
-repair. It is a partial, substantive response to \texttt{smrt.3}, rather
-than a claim that every aspect of the original extension is closed.
+conflicting-triplet procedures. The fitted multiple-individual ML
+procedure and Theorem~\ref{thm:complete} close the requested theoretical
+extension in the original clock-CFN setting. The optional NTS engineering
+and broader model extensions do not qualify that stated claim, but the
+remaining verification gates do: the Lean draft is uncompiled and
+specialist novelty review remains pending.
 
 \begin{thebibliography}{9}
 \bibitem{degiorgio2010}

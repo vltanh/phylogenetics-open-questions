@@ -1,5 +1,14 @@
 # Formal scope and source review
 
+## Status: Claimed
+
+The package now provides the requested multiple-individual SMRT-ML
+extension in the original theoretical clock-CFN model. The earlier
+closest-pair-only gap is closed by a global composite likelihood fit,
+strict KL/ML arguments, and an explicit species-triple error bound.
+Classical compatible-triple assembly completes the consistency proof;
+specialized conflict handling was optional in the original wording.
+
 Review date: 29 November 2026. Lean compilation is intentionally unrun.
 
 ## Exact correspondence
@@ -26,6 +35,15 @@ the proof library; it does not elaborate Lean.
 | Exact tensor normalization and two products per entry | `Pooling.tensor_count_total`, `tensor_multiplication_count` |
 | Pointwise clock-CFN likelihood contrast and ordering | `Pooling.cfn_likelihood_contrast`, `cfn_likelihood_dominance` |
 | Independent-locus tail and finite union | `Concentration.repaired_triple_error_bound`, `simultaneous_repaired_error_bound` |
+| Literal rooted CFN pruning and strict-model realization | `Likelihood.clock_pattern_orbits`, `clock_cfn_realization` |
+| Physical correlations, orbit recovery and finite mixture closure | `Likelihood.coalescent_correlation_domain`, `orbit_recovery_from_correlations`, `correlation_orbit_mixture`, `mixture_is_strict_clock` |
+| Complete ordered closed-model coordinates | `Likelihood.ordered_orbit_coordinates` |
+| Population KL inequality and equality criterion | `Likelihood.finite_gibbs`, `finite_gibbs_equality` |
+| Actual global positive-data ML fit | `Likelihood.clock_fit_feasible`, `clock_fit_optimal` and its four pooling certificates |
+| Exact maximal-orbit global ML selection | `Likelihood.maximal_orbit_is_global_ml` |
+| Strict exclusion of every wrong-topology parameter | `Likelihood.wrong_topology_strictly_worse`, `positive_ml_neighborhood` |
+| Five-test probability bridge over all triples | `Likelihood.orbit_tests_positive_iff`, `orbit_test_weighted_sum`, `simultaneous_ml_error_bound` |
+| Equal-locus sample rate | `Likelihood.equal_locus_squared_weights`, `equal_locus_exponent` |
 
 The arbitrary-rate equivalence in the manuscript combines the two-rate
 necessity target with `common_weight_repair`. The common profile formula
@@ -71,16 +89,40 @@ complexity, Python execution semantics and BUILD correctness are not Lean
 targets. The Python implementation is checked against independent literal
 enumeration, and BUILD is explicitly credited as prior work.
 
-Pointwise likelihood dominance is exactly a log-likelihood contrast at
-corresponding clock parameters. It is not a unique-optimizer theorem or a
-general substitution-model ML consistency theorem. The reference decoder
-is the binary closest-pair rule; the finite-alphabet tensors may be reused
-by other score functions.
+Pointwise likelihood dominance is now combined with actual global fitting
+and strict finite Gibbs inequality. A maximal mixed-orbit count selects a
+global profile-ML topology using exact rational comparisons; PAV supplies
+fitted branch probabilities. Exact powered likelihoods are an optional
+audit, not the normal topology selector. Closest-pair output is only an
+additional diagnostic. The four positive-data PAV certificates
+and global optimizer are proved in source. Formal score comparisons assume
+strictly positive candidate probabilities. Real.log at zero is never used
+to encode a positive observation's likelihood.
+
+The implementation also supports zero empirical orbit counts through the
+closed model. The paper supplies the ordinary zero-pseudocount limit,
+including the `t log t` boundary term. That limiting argument is not a Lean
+optimization target; the actual consistency proof only uses the explicitly
+formalized positive empirical neighborhood. Independent exact tests include
+all zero-count boundary patterns at the chosen finite denominator.
+
+The completed consistency theorem uses a common fixed positive CFN rate,
+or a fixed finite iid distribution of positive rates. This finite mixture
+matches the formal `Weights` construction. The whole-locus histogram laws
+may differ as sample counts vary, but their three-lineage expectations
+are common and they are independent across loci. Arbitrarily varying
+positive rate laws are covered only under the stated nonvanishing weighted
+mean margin condition; no unconditional uniform-signal claim is made.
+
+The final species-tree implication uses the classical fact that all true
+rooted triples identify the binary tree and the stipulated compatible-input
+behavior of BUILD. That established combinatorial theorem is external;
+the new 5-tests union bound is an actual probability-measure statement.
 
 ## Verification status
 
 The pinned Mathlib API and binder use were independently reviewed by the
-coordinating agent. The deterministic source synchronizer verifies 22
+coordinating agent. The deterministic source synchronizer verifies 42
 targets. Independent exact and numerical checks run successfully. No Lean
 compiler, kernel check, runtime axiom printout, Comparator or NanoDa was
 run. Standard permitted axioms are configured as `propext`, `Quot.sound`,
