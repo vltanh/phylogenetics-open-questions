@@ -1,5 +1,7 @@
 # Enumerating time-consistent species trees
 
+**Status: Claimed.** Proposed resolution of the stated topology-enumeration question. Source-reviewed, uncompiled research draft; independent human review is pending.
+
 **Question:** `lafond2020.1`, Lafond–Hellmuth (2020): efficiently list all species trees admitting a time-consistent reconciliation with a given event-labelled gene tree.
 
 ## Result and scope

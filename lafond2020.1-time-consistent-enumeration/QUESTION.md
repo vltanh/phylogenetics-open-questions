@@ -1,5 +1,7 @@
 # Selection, provenance and remaining directions
 
+**Result status: Claimed.**
+
 ## Catalogue target
 
 `lafond2020.1` asks whether the 2020 reconstruction approach can efficiently list all, possibly exponentially many, time-consistent species trees. The source is Manuel Lafond and Marc Hellmuth, *Reconstruction of time-consistent species trees*, Algorithms for Molecular Biology 15, 16 (2020), DOI [10.1186/s13015-020-00175-0](https://doi.org/10.1186/s13015-020-00175-0).

@@ -43,3 +43,10 @@ The submission archive contains exact Challenge/Solution signatures, pinned depe
 The final ten-page PDF was built twice with pdfLaTeX and every page was rendered and visually inspected. The final build has no undefined references or overfull boxes. The manuscript is dated November 29, 2026. All seven numbered statements have the target correspondence recorded in `PROOF_CORRESPONDENCE.md`; the eighth submission target is a supporting code-to-oracle bridge.
 
 `checks/static-report.json` records the final source and metadata audit. `checks/results.json` and `checks/triple-code-report.json` record the independent computational checks. Archive integrity is checked against the actual packaged bytes by `checks/package.py`.
+
+
+## Explicit result status
+
+The result is marked **Claimed** in the README, question record and paper. This denotes a proposed resolution of the stated catalogue question, with the existing source-review and formalization boundaries unchanged. No compilation or external acceptance is claimed.
+
+Status-label update: the rebuilt ten-page PDF was compared page by page with the preceding reviewed PDF. Only page 1 changed; its explicit Claimed label was visually checked. No mathematical statement or Lean source changed.
