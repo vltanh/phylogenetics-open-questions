@@ -1,0 +1,194 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Ind}[1]{\mathbf1\{#1\}}
+\newcommand{\Sig}{\mathcal S}
+\title{An open score interval in which exact profile-alignment pruning removes no states}
+\author{Research draft for the phylogenetics open-questions repository}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gotoh's 1993 exact algorithm for aligning two groups of sequences retains several gap-history candidates at a dynamic-programming cell and applies four extremal pruning tests. We give an analytic family on which every distinct comparison state survives every test, including arbitrary tied references, repeated passes, and pruning inside arbitrary candidate subsets. The construction uses the diagonal one-letter profiles previously used by Kececioglu and Starrett to count unpruned shapes and by Starrett to demonstrate empirical growth with pruning. Our contribution is a uniform proof of pruning resistance for the open interval $0<\delta<v$, where a gap of length $\ell$ costs $u\ell+v$ and a cross-profile substitution costs $2(u+v)-\delta$. The same interval defeats their stronger pairwise dominance test. A ternary family of legal source paths gives at least $3^k$ retained states at cell $(3k,3k)$, already with alphabet $\{A,C\}$ and fixed costs $u=1$, $v=2$, $d(A,C)=5$. This is exponential in the number of rows and the profile width; the dense input has quadratic size. We supply source-reviewed Lean proof drafts and an independent literal-recurrence checker. Lean compilation and Palomar validation have not been run.
+\end{abstract}
+
+\section{Question and scope}
+The catalogue question \texttt{gotoh1993.1} asks for bad-case performance of the exact algorithm D of Gotoh~\cite{gotoh1993}. The relevant feature is the survival of many candidates \emph{after} its four pruning tests. A count of all possible histories, by itself, does not establish such a lower bound.
+
+This distinction matters for attribution. Kececioglu and Starrett~\cite{ks2004} determined exact worst-case unpruned shape counts and proved that aligning alignments with affine gap costs is NP-complete. They also introduced dominance pruning and proved it stronger than Gotoh's extremal pruning. Starrett's dissertation~\cite{starrett2008}, Sections 5.3 and 9.1, gives the diagonal one-letter construction used below and reports exponential-looking growth with pruning over the tested range (Figures 9.16--9.17). Section 6.1.3 leaves a sharper analysis in the presence of dominance pruning open. We do not claim the diagonal construction, unpruned exponential growth, or general hardness as new results. The result here is an exact no-pruning theorem, its open score interval, and a uniform exponential lower bound for the source tests.
+
+We use ordinary global affine sum-of-pairs scoring. Leading and trailing gaps are charged; gap-gap columns are removed in each induced pairwise alignment. The supplied input profiles are preserved column by column. We consider Gotoh's exact algorithm D and the four tests on pages 365--366, equations (8)--(11). We also treat the published pairwise dominance test~\cite[Section 5.1]{ks2004}. No assertion is made about additional branch-and-bound tests, free terminal gaps, preprocessing that changes the input representation, or typical biological running time.
+
+\section{Literal one-letter profiles and scores}
+For positive integers $M,N$, profile $A$ has $M$ rows and $M$ columns, and its row $m$ contains the letter $A$ only in column $m$. Profile $B$ has $N$ rows and $N$ columns, and its row $n$ contains $C$ only in column $n$. Every other entry is a gap. Every row is nonempty and every column contains a letter. Rows within a profile have identical ungapped sequences, but distinct placements; this is a valid input to the stated group-alignment problem.
+
+A move $H$ consumes the next column of $A$, a move $V$ the next column of $B$, and a move $D$ one of each. Every move advances the output-column clock by one. We impose the source restriction forbidding adjacent $HV$ and $VH$. Thus the lower bound remains valid even with the restricted candidate generation described for algorithms C and D. Allowing these additional paths cannot remove the constructed candidates, because the no-pruning argument works against every possible reference in the larger set.
+
+At a cell $(i,j)$, let $a_m$ and $b_n$ be the output-column times of consumed letters; the time is zero if a row's letter has not yet been consumed. If $t$ output columns have been written, the trailing gap ages are $Q_m=t-a_m$ and $R_n=t-b_n$. Consequently the source comparison bits are
+\[
+ L_{mn}=\Ind{Q_m\le R_n}=\Ind{b_n\le a_m},\qquad
+ R_{mn}=\Ind{Q_m\ge R_n}=\Ind{a_m\le b_n}.
+\]
+At least one bit is one at every pair. Write $\ell(s)=\sum L_{mn}$, $r(s)=\sum R_{mn}$, and $c(s)=\ell(s)+r(s)$ for a signature $s=(L,R)$.
+
+Let $u,v,\delta\in\mathbb Q$. Set the gap cost to $u\ell+v$, with $u\ge0$, and the cross-profile substitution cost to
+\[
+ \sigma=2(u+v)-\delta,\qquad 0<\delta<v.
+\]
+Self-substitutions have cost zero. The exact cost of a pair of one-letter rows at a prefix is
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Consumed letters & Induced pairwise cost\\
+\midrule
+neither & $0$\\
+exactly one & $u+v$\\
+both in the same output column & $2(u+v)-\delta$\\
+both in distinct output columns & $2(u+v)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are literal affine costs, including boundary prefixes. Distinct output columns produce two single-letter gaps after deleting gap-gap columns. No score oracle or unproved assumption about the algorithm is used.
+
+\begin{lemma}[One-letter score identity]\label{lem:score}
+For arbitrary timestamps, let
+\[
+ K(a,b)=\sum_{m,n}\left[(u+v)\bigl(\Ind{a_m\ne0}+\Ind{b_n\ne0}\bigr)
+ +\delta\bigl(1+\Ind{a_m=b_n=0}\bigr)\right].
+\]
+The exact cross-profile sum-of-pairs score satisfies
+\begin{equation}\label{eq:affine}
+ D(s)=K(a,b)-\delta c(s).
+\end{equation}
+The value of $K$ is identical for timestamp arrays with the same zero patterns,
+so it is independent of the path to a fixed cell. At a complete cell, all timestamps
+are positive and $K=(2(u+v)+\delta)MN$.
+\end{lemma}
+\begin{proof}
+Define $\operatorname{active}(a)=\Ind{a\ne0}$ and
+$\operatorname{dormant}(a,b)=\Ind{a=b=0}$. For a single row pair, the literal
+cost table gives
+\[
+ \operatorname{cost}(a,b)=(u+v)(\operatorname{active}(a)+\operatorname{active}(b))
+ +\delta(1+\operatorname{dormant}(a,b))
+ -\delta\bigl(\Ind{b\le a}+\Ind{a\le b}\bigr).
+\]
+Summing proves~\eqref{eq:affine}, including boundary prefixes. The displayed
+formula for $K$ depends only on which timestamps are zero. At a complete cell,
+each of the $MN$ summands is $2(u+v)+\delta$, proving the last assertion.
+\end{proof}
+
+\section{All four source tests are ineffective}
+For signatures in a finite candidate set, Gotoh's reference objectives are
+\[
+ D=K-\delta(\ell+r),\quad E=D+v\ell,\quad F=D+vr,\quad G=D+v(\ell+r).
+\]
+Choose arbitrary minimizers $s_D,s_E,s_F,s_G$ of these four objectives. In particular, $s_G$ minimizes $G$; the direction is essential. A chosen reference is retained. A distinct candidate $s$ passes the four tests respectively when
+\begin{align*}
+ &L_s<L_{s_D}\text{ somewhere, or }R_s<R_{s_D}\text{ somewhere};\\
+ &L_s>L_{s_E}\text{ somewhere, or }R_s<R_{s_E}\text{ somewhere};\\
+ &L_s<L_{s_F}\text{ somewhere, or }R_s>R_{s_F}\text{ somewhere};\\
+ &D(s)<G(s_G).
+\end{align*}
+The inequalities on matrices mean an entrywise strict inequality at at least one coordinate. These are equations (8)--(11) of~\cite{gotoh1993}, expressed with the comparison matrices just defined.
+
+\begin{theorem}[No extremal pruning]\label{thm:extremal}
+For $0<\delta<v$ and a nonempty universe of row pairs, every distinct one-letter signature survives all four tests. This holds for any finite subset of candidates, every choice among tied minima, and any repetition or order of pruning passes.
+\end{theorem}
+\begin{proof}
+If a distinct $s$ fails the first test, then both comparison matrices of $s$ contain those of $s_D$ entrywise. At least one containment is strict, so $c(s)>c(s_D)$ and $D(s)<D(s_D)$, contradicting minimality.
+
+If $s$ fails the second test, then $\ell(s)\le\ell(s_E)$ and $r(s)\ge r(s_E)$. Since
+\[
+ E(s)=K+(v-\delta)\ell(s)-\delta r(s),
+\]
+equality or improvement in these directions, with at least one strict containment, gives $E(s)<E(s_E)$; both coefficients have the required strict sign. The third test is symmetric. More explicitly, equality of both cardinalities under the stated containments implies equality of both finite sets, so the argument also covers all ties.
+
+Finally $D(s)\le K$ for every signature, whereas
+\[
+ G(s_G)=K+(v-\delta)c(s_G)>K,
+\]
+because every row pair contributes at least one bit. Hence the fourth test never removes a candidate, even if its reference is not a minimizer. The argument applies separately to every candidate subset. Iterating identity operations in any order remains the identity.
+\end{proof}
+
+\begin{theorem}[Source execution and merging]\label{thm:execution}
+For these one-letter inputs, a finite execution of the source candidate recurrence with extremal pruning has exactly the same comparison-state sets as that recurrence without extremal pruning. Equal signatures at a cell have equal scores and evolve to equal signatures under any common next move.
+\end{theorem}
+\begin{proof}
+At each cell, Lemma~\ref{lem:score} gives its own constant $K$ and the same score model for every candidate. Theorem~\ref{thm:extremal} makes each pruning operation the identity, including on a subset generated from one predecessor. Induct over any topological order of the cells: the already retained predecessor sets agree with the unpruned sets, so the next generated set agrees, and its pruning leaves it unchanged. This establishes actual generation and retention, rather than assuming that the desired terminal candidates are available.
+
+For the second assertion, an unchanged row keeps its previous timestamp, while a newly consumed row receives time $t+1$, strictly larger than every old timestamp. Thus an old-old comparison is unchanged; new-old has bits $(1,0)$; old-new has bits $(0,1)$; and new-new has bits $(1,1)$. This update depends only on the previous signature and on the known newly consumed rows. Equation~\eqref{eq:affine} gives score equality for merged equal signatures. The restriction on adjacent moves is also preserved: at an interior cell, compare the latest consumed row of each profile. A final $H$ gives bits $(1,0)$ there, a final $V$ gives $(0,1)$, and a final $D$ gives $(1,1)$. Thus equal signatures at that cell recover the same preceding move and have the same allowed next moves. On an axis the last move is uniquely determined. Keeping one representative of an equal signature therefore cannot invalidate generation.
+\end{proof}
+
+\section{A literal exponential family}
+Three blocks suffice:
+\[
+ B_0=DDD,\qquad B_1=HDVD,\qquad B_2=VDHD.
+\]
+Each consumes three columns from each profile and ends with $D$. Its local letter times are
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+choice & block & $A$ times & $B$ times\\
+\midrule
+$0$ & $DDD$ & $(1,2,3)$ & $(1,2,3)$\\
+$1$ & $HDVD$ & $(1,2,4)$ & $(2,3,4)$\\
+$2$ & $VDHD$ & $(2,3,4)$ & $(1,2,4)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+There is no forbidden adjacent pair inside a block or across block boundaries. For $x\in\{0,1,2\}^k$, concatenate the blocks $B_{x_1},\ldots,B_{x_k}$. Add to each block's local times the total widths of the preceding blocks. These shifted times are exactly the times obtained by parsing the concatenated move sequence. The proof is induction using the elementary fact that parsing a concatenation shifts the second part's timestamps by the first part's length.
+
+\begin{theorem}[Exponential retained-state lower bound]\label{thm:exponential}
+For every integer $k\ge1$, the two one-letter profiles with $M=N=3k$ and fixed costs $u=1$, $v=2$, $d(A,C)=5$ cause the source algorithm D to retain at least $3^k$ distinct signatures at cell $(3k,3k)$. More generally the same family survives for every $u\ge0$, $0<\delta<v$, $d(A,C)=2(u+v)-\delta$.
+\end{theorem}
+\begin{proof}
+The $3^k$ block-choice strings produce actual allowed paths to the specified cell. For each block, compare the timestamps of its first $A$ and its first $C$. They are equal for choice $0$, strictly increasing from $A$ to $C$ for choice $1$, and strictly decreasing for choice $2$. A common offset does not change these comparisons. The pair of comparison bits at this row pair therefore recovers that block's choice. Distinct choice strings yield distinct signatures, so there are $3^k$ reachable states. Theorems~\ref{thm:extremal} and~\ref{thm:execution} retain them. The fixed costs are the instance $\delta=1$.
+\end{proof}
+
+The bound is exponential in $k$, hence in the number $6k$ of input rows and the profile width $3k$. The two explicitly stored profiles have $18k^2$ entries. Thus this construction yields $\exp(\Omega(\sqrt{L}))$ as a function of dense input length $L$; it is not a proof of an exponential-in-$L$ lower bound. An explicit-list implementation must allocate and process at least $3^k$ candidate records at this cell. We make no lower bound for all possible algorithms or for a compressed representation of this state family.
+
+\section{The stronger dominance test also fails}
+For two signatures $r,s$, put
+\[
+ q(r,s)=|L_r\setminus L_s|+|R_r\setminus R_s|.
+\]
+The two difference sets are disjoint: simultaneous membership would require both bits of $s$ to be zero at one pair. Consequently this is exactly the Boolean-union count in the Kececioglu--Starrett dominance inequality, whose condition for $r$ to remove $s$ is
+\begin{equation}\label{eq:dominance}
+ D(s)\ge D(r)+v q(r,s).
+\end{equation}
+See~\cite[Section 5.1]{ks2004} and~\cite[Section 6.1.4, equation (6.20)]{starrett2008}.
+
+\begin{theorem}[No dominance between distinct states]\label{thm:dominance}
+Under the same score identity and $0<\delta<v$, condition~\eqref{eq:dominance} implies $s=r$. Hence replacing the four extremal tests by the published pairwise dominance test cannot remove the $3^k$ distinct states in Theorem~\ref{thm:exponential}.
+\end{theorem}
+\begin{proof}
+Finite-set cardinalities give $c(r)-c(s)\le q(r,s)$. Substituting the score identity into~\eqref{eq:dominance} gives
+\[
+ v q(r,s)\le\delta\bigl(c(r)-c(s)\bigr)\le\delta q(r,s).
+\]
+Since $v>\delta$ and $q\ge0$, necessarily $q=0$. Then both matrices of $r$ are contained in those of $s$. The same inequality gives $c(r)\ge c(s)$, so both containments are equalities. This proves $s=r$.
+\end{proof}
+
+This analytic result strengthens the older empirical evidence specifically for dominance-only pruning. A bound-pruning test can exploit an incumbent complete alignment and future costs; it is not represented by~\eqref{eq:dominance}. The argument does not establish an exponential lower bound for the combination of dominance and bound pruning.
+
+\section{Proof artifacts and reproducibility}
+The Lean project uses rational scoring constants and finite sets of comparison coordinates. It gives direct proofs of the pairwise affine identity, all four pruning inequalities, dominance resistance, literal block legality, literal parsed timestamps, signature injectivity, and the $3^k$ cardinality. It also defines actual minimum-reference pruning and proves equality of pruned and unpruned finite executions. Transition congruence connects signature merging with the literal timestamp interpretation. The finite-DAG execution interface abstracts the order in which the source grid is visited; it does not assume that any desired candidate survives. Detailed theorem names and the source-to-formal translation are in \texttt{CLAIM\_MAP.md}.
+
+The supplied proof drafts have been checked mathematically and against the cited source formulas, but have not been compiled. Neither a successful Lean kernel check nor successful Comparator or NanoDa validation is claimed. The Palomar Challenge imports only Mathlib and repeats the model definitions independently. Its theorem placeholders are intentional; the Solution and proof library contain no placeholders or custom axioms. The package includes pinned toolchain/dependency metadata and submission commands.
+
+The independent Python checker updates $Q,R$ and the score directly from Gotoh's Figure 1, rather than evaluating only the closed-form identities. It checks 2,726 paths through several rectangular grids, including boundary cells, 98,240 comparisons against every tied extremal reference, 314,960 ordered distinct-state dominance comparisons, and all ternary block families for $1\le k\le5$. These finite checks support the translation and arithmetic; the uniform result is proved symbolically above.
+
+\section{Remaining scope}
+The score interval is a sufficient region, not a claimed necessary classification of all substitution and gap parameters. A sharp maximum number of retained states under every variant of the source transition restrictions, stronger combined bound pruning, low gap-density inputs, and restrictions to distinct ungapped rows remain outside the proved result. The present theorem resolves the existence of exponential bad cases for the stated explicit candidate-list pruning rules. Its practical implication is that successful pruning on biological benchmarks cannot supply a worst-case polynomial guarantee for those rules.
+
+\begin{thebibliography}{9}
+\bibitem{gotoh1993} O. Gotoh. Optimal alignment between groups of sequences and its application to multiple sequence alignment. \emph{Computer Applications in the Biosciences} 9(3), 361--370, 1993. \href{https://doi.org/10.1093/bioinformatics/9.3.361}{doi:10.1093/bioinformatics/9.3.361}. Author-paper mirror: \url{https://ai.vub.ac.be/sites/default/files/CABIOS\%201993\%20Gotoh.pdf}.
+\bibitem{ks2004} J. Kececioglu and D. Starrett. Aligning alignments exactly. \emph{RECOMB 2004}, 85--96. \href{https://doi.org/10.1145/974614.974626}{doi:10.1145/974614.974626}. \url{https://www2.cs.arizona.edu/~kece/Research/papers/KS04.pdf}.
+\bibitem{starrett2008} D. M. Starrett. \emph{Optimal Alignment of Multiple Sequence Alignments}. Ph.D. dissertation, University of Arizona, 2008. Chapters 5--6 and Section 9.1. Retrieved from \url{https://www2.cs.arizona.edu/~kece/Research/papers/KS03.pdf}. Despite its historical filename, the retrieved document identifies itself as the 2008 dissertation.
+\end{thebibliography}
+\end{document}
