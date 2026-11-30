@@ -107,3 +107,29 @@ not settled. No claim is made for transformations depending jointly on several
 coordinates or for output in an unrestricted union of circular-order cones.
 
 No authors were contacted, and no external Palomar submission was made.
+
+## Continuation checkpoint: November 29, 2026
+
+The continuation audit checked 402 remote references and looked specifically
+for a practical noisy-data extension. Queries included `QNet quartet "safety
+radius" robustness`, `QNet "error" "consistency" circular quartet weights
+robustness`, and `"QNet" "radius" quartet robustness consistency`. The
+classification alone does not produce a sequence-to-quartet-weight estimator.
+Generic least-squares projection bounds, private-row inversion bounds and
+reweighting the residual are established linear-algebra tools; packaging those
+as a new weighting method would overstate this result. A substantive next step
+needs a specified sequence observation model and a weight estimator with a
+uniform statistical or reconstruction guarantee, including order selection
+where applicable. No such extension is claimed here, so the paper and its
+formal targets are unchanged and the full question remains Partial.
+
+Two alternative questions were screened and excluded. `nanuq.1` is explicitly
+answered by [NANUQ+ (2025)](https://doi.org/10.1186/s13015-025-00274-w), already
+recorded in PR #49. Deep cross-question text search also found a previous
+original attempt on `banos2019.2`: bounded-obstruction editing was tried and
+parked in `nanuq-plus.3-sharp-error-regions/RESEARCH_NOTES.md` and
+`yang2014-quartetbased.3-rate-uniform-threshold/RESEARCH_SELECTION.md` on the
+corresponding November 29 research branches. The missing bridge was a complete
+bounded local characterization for the observable quartet types in Baños's
+model. That question is therefore not an untouched alternative, even though
+it has no directory named after its own catalogue ID.
