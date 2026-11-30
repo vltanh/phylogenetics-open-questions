@@ -52,8 +52,9 @@ theorem thin_growth (p x y z : ℝ) (hp : 0 ≤ p) (hp1 : p ≤ 1)
       weight p x * geom (advance p x y) z := by
   have hr := geom_range y z hy hz0 hz1
   rw [thin_geom p x (geom y z) hp hp1 hx hr.1 hr.2]
-  rw [compose_geom (p * x) y z (mul_nonneg hp hx) hy hz0 hz1]
-  rfl
+  simpa only [advance] using
+    congrArg (fun v : ℝ => weight p x * v)
+      (compose_geom (p * x) y z (mul_nonneg hp hx) hy hz0 hz1)
 
 /-- Theorem 2 (all-cohort PGF). -/
 theorem recovery_pgf (L B : (Odds → ℝ) → ℝ) (p y z : ℝ)
