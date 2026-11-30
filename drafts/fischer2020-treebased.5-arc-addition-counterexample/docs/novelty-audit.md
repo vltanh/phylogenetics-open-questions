@@ -40,10 +40,11 @@ existence assertion and lower inequality receive handwritten proofs in the exten
 notes, with their formalization limitations stated.
 
 The operation subdivides two distinct current arcs by fresh tail/head vertices, inserts
-a directed linking arc, and requires acyclicity. The lower-bound proof permits later
-subdivision of earlier linking arcs. The source Figure 14 explicitly contains a one-leaf
-binary example, so the primary counterexample does not depend on changing its taxon-set
-convention.
+a directed linking arc, and requires acyclicity. The source counts ordered pairs
+of distinct arcs within each addition. Figure 14’s alternative subdivides the same
+underlying arc on different steps. The lower-bound proof permits each step to use
+any current arc, including a segment of an earlier subdivision or a previously added
+linking arc. Figure 14 also confirms that one-leaf binary networks are in scope.
 
 ## Literature searches
 
@@ -81,4 +82,4 @@ The proof was developed in this session. A separate agent reviewed the ordered-a
 argument, all family degree and reachability conditions, the optimal augmentations,
 the path-cover argument and the general construction. It found no mathematical gap.
 The concrete Lean definitions were separately checked to model graph-level arborescences
-and arbitrary legal operation sequences. No compiler, kernel or human review is claimed.
+and arbitrary legal operation sequences. The pinned build and runtime axiom audit cover the primary Lean proofs. The extension notes describe the remaining formal work.

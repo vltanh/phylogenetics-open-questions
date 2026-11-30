@@ -42,11 +42,16 @@ for name in ["paper", "extensions"]:
     assert (root / "docs" / (name + ".tex")).exists()
 manifest = json.loads((root / "submission/bundle-manifest.json").read_text())
 with zipfile.ZipFile(root / "submission/palomar-source.zip") as archive:
+    names = archive.namelist()
+    packaged = manifest.keys() | {"submission/bundle-manifest.json"}
+    assert len(names) == len(packaged)
+    assert set(names) == {root.name + "/" + rel for rel in packaged}
+    assert archive.testzip() is None
     for rel, expected in manifest.items():
         content = (root / rel).read_bytes()
+        assert len(content) == expected["bytes"], rel
         assert hashlib.sha256(content).hexdigest() == expected["sha256"], rel
         assert archive.read(root.name + "/" + rel) == content, rel
     assert archive.read(root.name + "/submission/bundle-manifest.json") == (root / "submission/bundle-manifest.json").read_bytes()
 print("PASS: submission ZIP and manifest match all packaged files")
 print(f"PASS: 3 identical Challenge/Solution statements; {len(files)} library/Solution files without proof holes or added axioms")
-print("NOT RUN: Lean compilation, kernel verification, axiom report, Comparator, Nanoda")

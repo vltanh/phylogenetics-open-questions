@@ -57,8 +57,8 @@ theorem Support.exists_leaf_assignment {E : ℕ → ℕ → Prop} {count n : ℕ
     simpa only [leaf, dif_pos hv] using Classical.choose_spec (T.reaches_leaf v hv)
   rw [heq] at huleaf
   rcases comparable_of_common_descendant T.edge T.uniqueParent huleaf hvleaf with h | h
-  · exact Or.inl (reach_mono T.subset h)
-  · exact Or.inr (reach_mono T.subset h)
+  · exact Or.inl (reach_mono (fun {_ _} e => T.subset e) h)
+  · exact Or.inr (reach_mono (fun {_ _} e => T.subset e) h)
 
 /-- A completely graph-level ordered-antichain lower bound: every legal sequence
 ending in a support arborescence uses at least as many additions as certificate layers. -/

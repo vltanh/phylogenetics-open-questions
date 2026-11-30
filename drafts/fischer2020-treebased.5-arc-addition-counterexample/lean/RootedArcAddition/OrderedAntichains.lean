@@ -1,7 +1,6 @@
 import RootedArcAddition.Defs
 
 /-!
-Source-reviewed draft. No Lean compiler or kernel audit has been run.
 Theorem 2's universal ordered-antichain obstruction, including the actual
 reachability formula for insertion of one directed edge. Subdivision is
 represented by equality of reachability on the original certificate vertices.
@@ -35,9 +34,12 @@ theorem reach_add_arc_iff {V : Type*} (E : V → V → Prop) (s t u v : V) :
         · exact Or.inr ⟨hus, .refl⟩
   · intro p
     rcases p with h | ⟨hus, htv⟩
-    · exact reach_mono (fun h => Or.inl h) h
-    · exact ((reach_mono (fun h => Or.inl h) hus).tail
-        (Or.inr ⟨rfl, rfl⟩)).trans (reach_mono (fun h => Or.inl h) htv)
+    · exact reach_mono (F := AddArc E s t) (fun {_ _} h => Or.inl h) h
+    · have hprefix : Reach (AddArc E s t) u s :=
+        reach_mono (fun {_ _} h => Or.inl h) hus
+      have suffix : Reach (AddArc E s t) t v :=
+        reach_mono (fun {_ _} h => Or.inl h) htv
+      exact (hprefix.tail (Or.inr ⟨rfl, rfl⟩)).trans suffix
 
 /-- Legality of an insertion forbids a reverse pre-insertion path. -/
 theorem no_reverse_of_antisymmetric {V : Type*} (E : V → V → Prop) (s t : V)
@@ -47,7 +49,7 @@ theorem no_reverse_of_antisymmetric {V : Type*} (E : V → V → Prop) (s t : V)
   intro hts
   have hst : Reach (AddArc E s t) s t :=
     Relation.ReflTransGen.single (Or.inr ⟨rfl, rfl⟩)
-  exact hne (hanti hst (reach_mono (fun h => Or.inl h) hts))
+  exact hne (hanti hst (reach_mono (F := AddArc E s t) (fun {_ _} h => Or.inl h) hts))
 
 /-- One legal insertion cannot destroy two antichains in strict temporal order. -/
 theorem one_insertion_cannot_affect_two_ordered_sets
@@ -79,7 +81,7 @@ theorem card_le_add_one_of_unique_new {I : Type*} [DecidableEq I]
   by_cases hsub : T ⊆ S
   · exact le_trans (Finset.card_le_card hsub) (Nat.le_add_right _ _)
   · have hex : ∃ a, a ∈ T ∧ a ∉ S := by
-      simpa only [Finset.subset_iff, not_forall, not_imp] using hsub
+      exact Finset.not_subset.mp hsub
     obtain ⟨a, haT, haS⟩ := hex
     have hsub' : T ⊆ insert a S := by
       intro b hb
@@ -135,12 +137,11 @@ theorem certified_step_unique_destroyed {V I : Type*} [LinearOrder I]
   have no_lt (a b : I) (hab : a < b)
       (ha : Antichain before (sets a)) (hb : Antichain before (sets b))
       (ha' : ¬Antichain after (sets a)) (hb' : ¬Antichain after (sets b)) : False := by
-    apply one_insertion_cannot_affect_two_ordered_sets step.trans step.legal
-      (A := sets a) (B := sets b)
-    · intro u hu v hv
+    have middleOrder : Ordered step.middle (sets a) (sets b) := by
+      intro u hu v hv
       exact (step.subdivision a b hu hv).mpr (ordered a b hab hu hv)
-    · exact newComp a ha ha'
-    · exact newComp b hb hb'
+    exact @one_insertion_cannot_affect_two_ordered_sets V step.middle step.tail step.head
+      (sets a) (sets b) step.trans step.legal middleOrder (newComp a ha ha') (newComp b hb hb')
   rcases lt_trichotomy i j with h | h | h
   · exact False.elim (no_lt i j h hi hj hi' hj')
   · exact h

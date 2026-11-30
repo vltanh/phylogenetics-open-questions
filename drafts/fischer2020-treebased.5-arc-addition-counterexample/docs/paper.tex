@@ -14,10 +14,10 @@
 \date{30 November 2026}
 \begin{document}
 \maketitle
-\begin{center}\small\textbf{Status: Claimed.} Source-reviewed Lean draft; no compilation, kernel verification or peer review claimed.\end{center}
+\begin{center}\small\textbf{Counterexample verified in Lean.}\end{center}
 
 \begin{abstract}
-Fischer and Francis conjectured that a rooted phylogenetic network can be made tree-based on the same leaf set by adding arcs, with the minimum number of additions between its leaf surplus and twice its leaf surplus. We disprove the upper inequality. An explicit binary network with eleven vertices and one labelled leaf has leaf surplus one and requires exactly three arc additions. The lower bound comes from a general obstruction: one acyclic arc addition can destroy at most one antichain in a sequence of temporally ordered antichains. Consequently, a sequence of $q$ ordered antichains, each larger than the original leaf set, forces at least $q$ additions. The lower bound permits additions on previously added arcs. We give the complete optimal augmentation and a Lean source draft following the same argument. Stronger uniform families and a general augmentation algorithm are recorded separately as research notes with a stated formalization gap.
+Fischer and Francis conjectured that a rooted phylogenetic network can be made tree-based on the same leaf set by adding arcs, with the minimum number of additions between its leaf surplus and twice its leaf surplus. We disprove the upper inequality. An explicit binary network with eleven vertices and one labelled leaf has leaf surplus one and requires exactly three arc additions. The lower bound comes from a general obstruction: one acyclic arc addition can destroy at most one antichain in a sequence of temporally ordered antichains. Consequently, a sequence of $q$ ordered antichains, each larger than the original leaf set, forces at least $q$ additions. The lower bound permits additions on previously added arcs. We give the complete optimal augmentation and verify the argument in Lean. Stronger uniform families and a general augmentation algorithm are recorded separately as research notes with a stated formalization gap.
 \end{abstract}
 
 \section{Question and result}
@@ -137,13 +137,13 @@ It also orders every intermediate graph after deleting unused fresh vertices, so
 Propositions~\ref{prop:surplus}--\ref{prop:upper} prove Theorem~\ref{thm:counterexample}.
 
 \section{Formal alignment and independent checks}
-The Lean draft models a raw addition by replacing two distinct current arcs with subdivisions at the two next unused natural-number vertex identifiers and inserting the linking arc. The resulting graph must be loopless and its reachability antisymmetric. The arbitrary numbering of fresh vertices causes no restriction, since any legal sequence can be renamed in creation order.
+Lean models an addition by replacing two distinct current arcs with subdivisions at the two next unused natural-number vertex identifiers and inserting the linking arc. The resulting graph must be loopless and its reachability antisymmetric. The arbitrary numbering of fresh vertices causes no restriction, since any legal sequence can be renamed in creation order.
 
-The draft proves preservation of old reachability under subdivision, the exact insertion formula, the one-antichain-per-addition lemma, the event-counting bound, and the sink assignment from a finite support forest. Its graph-level theorem \texttt{raw\_sequence\_support\_lower\_bound} is Theorem~\ref{thm:obstruction}, in the stronger directed-forest form.
+The library proves preservation of old reachability under subdivision, the exact insertion formula, the one-antichain-per-addition lemma, the event-counting bound, and the sink assignment from a finite support forest. Its graph-level theorem \texttt{raw\_sequence\_support\_lower\_bound} is Theorem~\ref{thm:obstruction}, in the stronger directed-forest form.
 
-The concrete file gives all four arc tables before and after the three additions. Finite predicates verify the exact operations, their acyclicity, the degree conditions, the antichains, and the two spanning-tree witnesses. The theorem \texttt{fischer\_francis\_counterexample} states that the explicit graph has leaf surplus one and arc-addition distance exactly three. Its lower bound quantifies over all legal sequences, not only the three displayed operations. Finite checks use Lean's \texttt{decide}; the draft does not use \texttt{native\_decide} or additional axioms. Arborescence connectivity is derived from unique parents and a strictly increasing rank.
+The concrete file gives all four arc tables before and after the three additions. Finite predicates verify the exact operations, their acyclicity, the degree conditions, the antichains, and the two spanning-tree witnesses. The theorem \texttt{fischer\_francis\_counterexample} states that the explicit graph has leaf surplus one and arc-addition distance exactly three. Its lower bound quantifies over all legal sequences. The finite certificates use kernel reduction. Arborescence connectivity is derived from unique parents and a strictly increasing rank.
 
-\textbf{Verification status.} The draft has been reviewed at the source level. Compilation, Lean kernel verification, an axiom report, Comparator and Nanoda have not been run. The package contains the challenge, solution, metadata, comparator configuration and audit commands for those later checks. No successful formal verification is claimed.
+The pinned build and axiom audit passed for the 43 library theorems and all three configured targets. Comparator passed with Lean's default kernel. NanoDa was unavailable locally.
 
 An independent Python enumerator checks all $144$ legal single additions and all $30{,}116$ legal two-addition sequences from the displayed network. The second operation may use any current arc. None yields a Hamiltonian path; the explicit three-addition construction does. These computations corroborate the proof and do not replace the uniform ordered-antichain argument.
 
@@ -152,7 +152,7 @@ The question is \texttt{fischer2020-treebased.5} in the Formal Phylogenetics cat
 
 Francis, Semple and Steel~\cite{FSS2018} and Pons, Semple and Steel~\cite{PSS2019} study established tree-based proximity measures, including leaf surplus and path covers. Hayamizu~\cite{H2021} gives structural and algorithmic results on tree-basedness. These results are background; none is presented here as new.
 
-The current paper settles the proposed upper inequality negatively. It does not claim to determine the complexity of computing $e(N)$ on general input. Separate extension notes give a claimed unbounded separation at fixed leaf surplus, a constructive finite augmentation bound, and a proof of the lower inequality; their missing formal instantiations are explicitly listed there.
+The counterexample disproves the upper inequality. The extension notes contain mathematical arguments for unbounded separation at fixed leaf surplus, a constructive finite augmentation bound and the lower inequality. Those extensions are only partially formalized.
 
 \begin{thebibliography}{9}
 \bibitem{FF2020} M. Fischer and A. Francis.

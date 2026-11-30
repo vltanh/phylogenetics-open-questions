@@ -5,9 +5,7 @@ set_option maxHeartbeats 0
 
 /-!
 An eleven-vertex binary counterexample to the upper inequality in
-Fischer--Francis Conjecture 6.6. Every numerical certificate below uses `decide`,
-not `native_decide`. This is source-reviewed Lean draft code; no compilation
-or kernel check has been run in this work session.
+Fischer--Francis Conjecture 6.6. Finite graph certificates use kernel reduction.
 -/
 
 namespace RootedArcAddition.Counterexample
@@ -114,11 +112,14 @@ theorem antichains_initial (i : Fin 3) :
   · have := same i u hu v hv; omega
 
 theorem two_edges {u w v : ℕ} (h : graph 0 u w) (h' : graph 0 w v) :
-    Reach (graph 0) u v := (.single h).trans (.single h')
+    Reach (graph 0) u v :=
+  (Relation.ReflTransGen.single h).trans (Relation.ReflTransGen.single h')
 
 theorem three_edges {u w x v : ℕ}
     (h : graph 0 u w) (h' : graph 0 w x) (h'' : graph 0 x v) :
-    Reach (graph 0) u v := (.single h).trans ((.single h').trans (.single h''))
+    Reach (graph 0) u v :=
+  (Relation.ReflTransGen.single h).trans
+    ((Relation.ReflTransGen.single h').trans (Relation.ReflTransGen.single h''))
 
 theorem antichains_ordered (i j : Fin 3) (hij : i < j) :
     Ordered (Reach (graph 0)) (antichains i : Set ℕ) (antichains j : Set ℕ) := by
@@ -210,7 +211,7 @@ theorem all_stage_degrees : ∀ i : Fin 4,
       (indegree i.val v.val = 2 ∧ outdegree i.val v.val = 1) := by decide
 
 theorem base_root_reaches (v : ℕ) (hv : v < 11) : Reach (graph 0) 0 v :=
-  reach_mono surplusSupport.subset (surplusSupport.root_reaches v hv)
+  reach_mono (fun {_ _} e => surplusSupport.subset e) (surplusSupport.root_reaches v hv)
 
 theorem all_stage_root_reaches (i : ℕ) (hi : i < 4) (v : ℕ)
     (hv : v < 11+2*i) : Reach (graph i) 0 v := by
@@ -219,7 +220,7 @@ theorem all_stage_root_reaches (i : ℕ) (hi : i < 4) (v : ℕ)
   have aux : ∀ r, ∀ x < 11+2*i, topRank x = r → Reach (graph i) 0 x := by
     intro r
     induction r using Nat.strong_induction_on with
-    | h r ih =>
+    | ind r ih =>
       intro x hx hr
       by_cases hzero : x = 0
       · subst x; exact .refl

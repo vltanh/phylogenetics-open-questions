@@ -1,10 +1,10 @@
 # An ordered-antichain obstruction to tree-based arc augmentation
 
-**Status: Claimed.** This directory addresses catalogue question
+**Counterexample verified in Lean.** This directory addresses catalogue question
 [`fischer2020-treebased.5`](../../questions.tsv), Conjecture 6.6 of
 [Fischer and Francis (2020)](https://doi.org/10.1016/j.dam.2019.12.019).
-The mathematical proof and Lean draft have received source review. **Lean compilation,
-kernel verification, the axiom audit, Comparator and Nanoda have not been run.**
+All three configured targets passed the pinned Lean build, axiom audit and Comparator
+with Lean’s default kernel. NanoDa was unavailable locally.
 
 The conjecture proposed that every rooted phylogenetic network can become tree-based by
 adding directed arcs on the same leaf set, with minimum addition count satisfying
@@ -42,9 +42,7 @@ No claim of global vertex-minimality is made.
 ## Paper and precise Lean alignment
 
 The primary draft is [docs/paper.pdf](docs/paper.pdf), with source
-[docs/paper.tex](docs/paper.tex). Every mathematical result of that paper has a matching
-proof body in the Lean draft. This statement concerns the source-level correspondence,
-not a successful compiler or kernel run.
+[docs/paper.tex](docs/paper.tex). The Lean library verifies the obstruction and exact eleven-vertex counterexample.
 
 | Paper result | Lean declaration | Module |
 | --- | --- | --- |
@@ -105,13 +103,13 @@ audit. This is a search report, not a guarantee of novelty.
 - The family checker verified 120 instances, `1≤m≤20`, `1≤n≤6`.
 - The arbitrary-network construction was replayed on 50 family instances and the source
   paper's Figure 14 network.
-- Package checks compare Challenge definitions byte for byte with the library and
-  compare Challenge/Solution theorem statements. They also check for proof holes in
-  the library and Solution. These checks do not execute Lean.
+- Package checks compare Challenge definitions byte for byte with the library and check
+  all three Challenge/Solution theorem signatures. The build and axiom audit also passed
+  for the 43 library theorems.
 
-The finite Lean certificates use `decide`, not `native_decide`. No additional axioms
-or proof holes appear in the library or Solution source. The Challenge has three
-intentional `sorry` placeholders, as in the reference layout.
+The finite certificates use kernel reduction. The axiom audit allowed only
+`propext`, `Quot.sound` and `Classical.choice`. The Challenge has three intentional
+proof placeholders.
 
 ## Reproduction and Palomar package
 
@@ -126,18 +124,16 @@ python3 checks/augment_any.py
 
 cd lean
 python3 scripts/sync_challenge_defs.py --check
-# The following are prepared for a later verification run; not run here:
-lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/RootedArcAddition/comparator.json
+lake comparator --config=palomar/RootedArcAddition/comparator.json
 ```
 
 The Palomar directory contains the standalone `Challenge.lean`, `Solution.lean`,
 `formalization.yaml` and `comparator.json`. A submission should name
 `fischer2020-treebased.5-arc-addition-counterexample/lean` as its project path.
-The source package is prepared for submission review; no Palomar acceptance or formal
-verification result is claimed. `submission/PR_BODY.md` supplies the proposed PR text.
+Local Comparator used a copy of the shipped configuration with NanoDa disabled.
+`submission/PR_BODY.md` supplies the proposed PR text.
 
 Rebuild the PDFs by running `pdflatex` twice on each `.tex` file in `docs/`.
 

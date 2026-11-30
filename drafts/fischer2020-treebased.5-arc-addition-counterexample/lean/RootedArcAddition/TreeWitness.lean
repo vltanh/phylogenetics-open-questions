@@ -10,7 +10,7 @@ theorem Arborescence.root_reaches {E : ℕ → ℕ → Prop} {count root : ℕ}
   have aux : ∀ r, ∀ v < count, T.rank v = r → Reach T.edge root v := by
     intro r
     induction r using Nat.strong_induction_on with
-    | h r ih =>
+    | ind r ih =>
       intro v hv hr
       by_cases hroot : v = root
       · subst v; exact .refl

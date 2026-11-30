@@ -4,12 +4,12 @@ version: "v0.4"
 project:
   name: "An ordered-antichain obstruction to tree-based arc augmentation"
   description: >-
-    Source-reviewed, uncompiled Lean draft of a general ordered-antichain obstruction
+    A kernel-checked proof of a general ordered-antichain obstruction
     and an eleven-vertex binary counterexample to the upper inequality in
     Fischer-Francis Conjecture 6.6. The counterexample has leaf surplus one and
     requires exactly three legal arc additions. The bound quantifies over arbitrary
-    legal sequences, including subdivisions of previously added arcs. No compiler,
-    kernel, Comparator or Nanoda verification is claimed.
+    legal sequences, including subdivisions of previously added arcs. All three
+    configured targets passed the pinned build and axiom audit.
   authors: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
   responsible_maintainers: ["The-Anh Vu-Le"]
@@ -22,7 +22,7 @@ sources:
   - title: "An ordered-antichain obstruction to tree-based arc augmentation"
     authors: ["The-Anh Vu-Le"]
     type: original-proof
-    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/fischer2020-treebased.5-arc-addition-counterexample"
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/main/drafts/fischer2020-treebased.5-arc-addition-counterexample"
     relationship: other
     note: >-
       The primary paper docs/paper.pdf. The separate extensions.pdf contains stronger
@@ -54,10 +54,9 @@ status:
     All mathematical statements of docs/paper.pdf: Theorem 1.1 (explicit binary
     counterexample with ell=1,e=3), Lemmas 2.1 and 2.2, Theorem 2.3 (ordered-antichain
     obstruction), and Propositions 3.1-3.3 (surplus and exact distance), with explicit
-    graph-level definitions of raw additions and spanning arborescences. Proof bodies
-    are complete in source, but have not been compiled or kernel checked. The counts
-    below apply to library and Solution source; the standalone Challenge has three
-    intentional theorem placeholders. The extension notes are not in this scope.
+    graph-level definitions of raw additions and spanning arborescences. The pinned
+    build passes for the library and Solution. The standalone Challenge has three
+    intentional theorem placeholders. The extension notes document remaining formal work.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -72,8 +71,7 @@ automation:
         checked original and later literature, developed the ordered-antichain proof
         and counterexample, wrote the Lean draft and paper, and ran independent Python
         enumeration. A separate agent reviewed the mathematics and graph-level Lean
-        definitions. Lean compilation was not run, in accordance with the requested
-        draft workflow.
+        definitions. The pinned Lean build, axiom audit and local Comparator were run.
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
@@ -85,13 +83,12 @@ automation:
   spend_usd: "not tracked"
   notes: >-
     The maintainer directed the work. AI agents wrote and source-reviewed the proof and
-    artifacts. No human review, compiler check, kernel audit, Comparator or Nanoda run
-    is claimed. Finite Lean certificates use decide, not native_decide.
+    artifacts. The finite graph certificates use kernel reduction. Local Comparator
+    passed with Lean’s default kernel. NanoDa was unavailable.
 
 fidelity:
   divergences: >-
-    None for the mathematical scope of docs/paper.pdf at the source level. The formal
-    obstruction is slightly stronger: a final spanning directed forest with at most n
+    The verified obstruction allows a final spanning directed forest with at most n
     sinks suffices, as stated in the paper. Fresh vertices are numbered in creation
     order; this is just a relabelling of arbitrary legal additions. The separate
     extension notes contain stronger unformalized claims and are explicitly excluded.
@@ -103,7 +100,7 @@ review:
     The ordered-antichain proof, concrete steps, arborescence definitions, and all-sequence
     lower bound were independently source-reviewed. Challenge definitions are mirrored
     byte for byte and Challenge/Solution statements are compared by a static script.
-    No successful formal verification is claimed.
+    All 43 library theorems and all three configured targets passed the axiom audit.
 
 alignment:
   namespace: "RootedArcAdditionChallenge"
@@ -112,16 +109,16 @@ alignment:
       lean: "RootedArcAdditionChallenge.ordered_antichain_lower_bound"
       module: "RootedArcAddition.Solution"
       status: proved
-      note: "Complete source proof; uncompiled and not kernel verified."
+      note: "Kernel checked."
     - source: "Theorem 1.1 and Propositions 3.1-3.3: ell=1 and e=3"
       lean: "RootedArcAdditionChallenge.fischer_francis_counterexample"
       module: "RootedArcAddition.Solution"
       status: proved
-      note: "Exact graph-level minimum over all legal sequences; complete source proof, uncompiled."
+      note: "Kernel-checked graph-level minimum over all legal sequences."
     - source: "Section 3: validity of the explicit rooted binary network"
       lean: "RootedArcAdditionChallenge.counterexample_is_binary"
       module: "RootedArcAddition.Solution"
       status: proved
-      note: "Degree, root-reachability and acyclicity statements; complete source proof, uncompiled."
+      note: "Kernel-checked degrees, root reachability and acyclicity."
 
 acknowledgements: "Lean 4 and Mathlib."

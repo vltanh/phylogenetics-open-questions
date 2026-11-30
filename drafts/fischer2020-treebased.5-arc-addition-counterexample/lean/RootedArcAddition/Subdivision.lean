@@ -16,9 +16,12 @@ theorem reach_subdivide_lift {V : Type*} (E : V → V → Prop) (a b s : V)
   apply reach_map id (E := E) (F := Subdivided E a b s) ?_ p
   intro x y hxy
   by_cases hpair : x = a ∧ y = b
-  · rcases hpair with ⟨rfl, rfl⟩
-    exact (Relation.ReflTransGen.single (Or.inr (Or.inl ⟨rfl, rfl⟩))).trans
-      (Relation.ReflTransGen.single (Or.inr (Or.inr ⟨rfl, rfl⟩)))
+  · rcases hpair with ⟨hxa, hyb⟩
+    subst x
+    subst y
+    have before : Subdivided E a b s a s := Or.inr (Or.inl ⟨rfl, rfl⟩)
+    have after : Subdivided E a b s s b := Or.inr (Or.inr ⟨rfl, rfl⟩)
+    exact (Relation.ReflTransGen.single before).trans (Relation.ReflTransGen.single after)
   · exact Relation.ReflTransGen.single (Or.inl ⟨hxy, hpair⟩)
 
 /-- Subdivision preserves reachability between vertices other than the fresh one. -/
@@ -89,8 +92,8 @@ def RawStep.certified {I : Type*} {E F : ℕ → ℕ → Prop} {count : ℕ}
           step.source old_fresh (by omega) (by omega)
   have final_iff {u v} : Reach F u v ↔ Reach (AddArc E₂ count (count+1)) u v := by
     constructor
-    · exact reach_mono (fun h => (step.result _ _).mp h)
-    · exact reach_mono (fun h => (step.result _ _).mpr h)
+    · exact reach_mono (fun {_ _} h => (step.result _ _).mp h)
+    · exact reach_mono (fun {_ _} h => (step.result _ _).mpr h)
   have no_reverse : ¬Reach E₂ (count+1) count := by
     apply no_reverse_of_antisymmetric E₂ count (count+1) (by omega)
     intro u v huv hvu
@@ -112,8 +115,8 @@ theorem RawStep.reach_lift {E F : ℕ → ℕ → Prop} {count : ℕ}
   have h₂ : Reach E₂ u v :=
     reach_subdivide_lift E₁ step.targetTail step.targetHead (count+1) h₁
   have h₃ : Reach (AddArc E₂ count (count+1)) u v :=
-    reach_mono (fun h => Or.inl h) h₂
-  exact reach_mono (fun h => (step.result _ _).mpr h) h₃
+    reach_mono (fun {_ _} h => Or.inl h) h₂
+  exact reach_mono (fun {_ _} h => (step.result _ _).mpr h) h₃
 
 /-- The universal lower bound stated directly for sequential raw graph operations.
 The final leaf assignment is obtained by choosing descendant leaves in a support

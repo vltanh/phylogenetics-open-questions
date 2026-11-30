@@ -1,4 +1,4 @@
-## Result — Claimed
+## Verified counterexample
 
 Addresses **fischer2020-treebased.5**, Fischer–Francis Conjecture 6.6 (2020).
 
@@ -24,7 +24,7 @@ results are credited; none is presented as new.
 ## Deliverables
 
 - A self-contained paper in `docs/paper.tex` and `docs/paper.pdf`.
-- A matching Lean source draft proving the graph-level obstruction and concrete
+- A Lean development proving the graph-level obstruction and concrete
   counterexample, with genuine arborescence and raw-operation definitions.
 - The reference Palomar layout: shared definitions, standalone Challenge, Solution,
   metadata, comparator configuration, pinned toolchain and audit commands.
@@ -35,15 +35,11 @@ results are credited; none is presented as new.
 
 ## Verification and scope
 
-**Claimed; source-reviewed, uncompiled.** No Lean compilation, kernel axiom audit,
-Comparator or Nanoda run is claimed. Library and Solution source contain no proof
-holes or added axioms. The Challenge has the three intentional theorem placeholders
-used by the reference layout.
+All three configured targets passed the pinned Lean build and axiom audit.
+Comparator passed with Lean’s default kernel. NanoDa was unavailable locally.
+The Challenge contains three intentional theorem placeholders.
 
 The **primary paper and Palomar scope match**: general obstruction and exact concrete
 counterexample. The stronger extension results have complete handwritten arguments
 and independent computational checks, but **partial Lean formalization**, explicitly
 listed in their notes. General optimal-distance complexity remains unclaimed.
-
-This PR adds exactly one question directory. The catalogue and other question
-directories are unchanged.
