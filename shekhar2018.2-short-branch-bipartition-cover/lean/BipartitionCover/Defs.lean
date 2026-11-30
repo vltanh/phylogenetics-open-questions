@@ -71,5 +71,29 @@ noncomputable def collisionMass {α : Type*} [DecidableEq α]
     (μ : FiniteLaw Ω) (E : Ω → Prop) (F : Ω → Finset (Finset α)) (A : Finset α) : ℝ :=
   eventMass μ (fun x => E x ∧ A ∈ F x)
 
+/-- Exact expectation of a payoff on `k` independent Bernoulli(`q`) bits.
+`true` records a local event that excludes a particular species split. -/
+def coinRun (q : ℝ) : ℕ → (List Bool → ℝ) → ℝ
+  | 0, payoff => payoff []
+  | k+1, payoff =>
+      q * coinRun q k (fun xs => payoff (true :: xs)) +
+      (1-q) * coinRun q k (fun xs => payoff (false :: xs))
+
+/-- Probability that none of `M` independent rows consists entirely of bad bits.
+Each row is sampled by the explicit `coinRun` experiment, with `k` loci per row. -/
+def blockerSurvival (q : ℝ) (k : ℕ) : ℕ → ℝ
+  | 0 => 1
+  | M+1 => coinRun q k (fun xs => if false ∈ xs then blockerSurvival q k M else 0)
+
+/-- The disjoint-three-taxon MSC obstruction: no cherry merger on `f`, then
+an incompatible first merger on a protected population segment of length `h`. -/
+def tripleBlocker (f h : ℝ) : ℝ :=
+  (2/3) * Real.exp (-f) * (1-Real.exp (-3*h))
+
+/-- Compatibility of unoriented splits, represented by one side inside `U`. -/
+def CompatibleSplitSides {α : Type*} [DecidableEq α]
+    (U A B : Finset α) : Prop :=
+  Disjoint A B ∨ A ⊆ B ∨ B ⊆ A ∨ A ∪ B = U
+
 end BipartitionCover
 -- END SHARED DEFINITIONS

@@ -71,6 +71,30 @@ noncomputable def collisionMass {α : Type*} [DecidableEq α]
     (μ : FiniteLaw Ω) (E : Ω → Prop) (F : Ω → Finset (Finset α)) (A : Finset α) : ℝ :=
   eventMass μ (fun x => E x ∧ A ∈ F x)
 
+/-- Exact expectation of a payoff on `k` independent Bernoulli(`q`) bits.
+`true` records a local event that excludes a particular species split. -/
+def coinRun (q : ℝ) : ℕ → (List Bool → ℝ) → ℝ
+  | 0, payoff => payoff []
+  | k+1, payoff =>
+      q * coinRun q k (fun xs => payoff (true :: xs)) +
+      (1-q) * coinRun q k (fun xs => payoff (false :: xs))
+
+/-- Probability that none of `M` independent rows consists entirely of bad bits.
+Each row is sampled by the explicit `coinRun` experiment, with `k` loci per row. -/
+def blockerSurvival (q : ℝ) (k : ℕ) : ℕ → ℝ
+  | 0 => 1
+  | M+1 => coinRun q k (fun xs => if false ∈ xs then blockerSurvival q k M else 0)
+
+/-- The disjoint-three-taxon MSC obstruction: no cherry merger on `f`, then
+an incompatible first merger on a protected population segment of length `h`. -/
+def tripleBlocker (f h : ℝ) : ℝ :=
+  (2/3) * Real.exp (-f) * (1-Real.exp (-3*h))
+
+/-- Compatibility of unoriented splits, represented by one side inside `U`. -/
+def CompatibleSplitSides {α : Type*} [DecidableEq α]
+    (U A B : Finset α) : Prop :=
+  Disjoint A B ∨ A ⊆ B ∨ B ⊆ A ∨ A ∪ B = U
+
 end BipartitionCover
 -- END SHARED DEFINITIONS
 
@@ -277,6 +301,67 @@ theorem central_window_obstruction {Ω : Type*} [Fintype Ω]
         2*windowUpper m/(m:ℝ))
     (hk : (k:ℝ)*windowUpper m ≤ Real.log (Nat.sqrt m/4+1:ℕ)/4) :
     2/3 ≤ failure μ hits k := by
+  sorry
+
+/-- Theorem 7 wrong-pair split incompatibility. Supplied proof-script target. -/
+theorem crossing_cherry_pairs {α : Type*} [DecidableEq α]
+    (U : Finset α) (a b c d : α) (hab : a ≠ b) (hac : a ≠ c)
+    (hbc : b ≠ c) (hda : d ≠ a) (hdb : d ≠ b) (hdc : d ≠ c) (hd : d ∈ U) :
+    ¬CompatibleSplitSides U {a,b} {a,c} := by
+  sorry
+
+/-- Theorem 7 exact independent-locus row. Supplied proof-script target. -/
+theorem coin_row_survival (q c : ℝ) (k : ℕ) :
+    coinRun q k (fun xs => if false ∈ xs then c else 0) = (1-q^k)*c := by
+  sorry
+
+/-- Theorem 7 exact independent-block product. Supplied proof-script target. -/
+theorem independent_blocker_failure (q : ℝ) (k M : ℕ) :
+    1-blockerSurvival q k M = 1-(1-q^k)^M := by
+  sorry
+
+/-- Theorem 7 exact logarithmic inversion. Supplied proof-script target. -/
+theorem blocker_logarithmic_obstruction (k M : ℕ) {q δ : ℝ}
+    (hM : 0 < M) (hq0 : 0 < q) (hq1 : q < 1)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    (hfailure : 1-(1-q^k)^M ≤ δ) :
+    Real.log ((M:ℝ)/(-Real.log (1-δ))) ≤ (k:ℝ)*(-Real.log q) := by
+  sorry
+
+/-- Theorem 7 lower probability floor. Supplied proof-script target. -/
+theorem blocker_exponential_scale (k M : ℕ) {q δ d : ℝ}
+    (hM : 0 < M) (hq0 : 0 < q) (hq1 : q < 1)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1) (hfloor : Real.exp (-d) ≤ q)
+    (hfailure : 1-(1-q^k)^M ≤ δ) :
+    Real.log ((M:ℝ)/(-Real.log (1-δ))) ≤ (k:ℝ)*d := by
+  sorry
+
+/-- Theorem 7 finite protected-stem probability. Supplied proof-script target. -/
+theorem triple_blocker_bounds {f h : ℝ} (hf : 0 < f)
+    (hh : Real.log 2 ≤ 3*h) :
+    Real.exp (-(f+Real.log 3)) ≤ tripleBlocker f h ∧
+      0 < tripleBlocker f h ∧ tripleBlocker f h < 1 := by
+  sorry
+
+/-- Theorem 7 explicit finite-tree sample obstruction. Supplied proof-script target. -/
+theorem finite_triple_obstruction (k M : ℕ) {f h δ : ℝ}
+    (hM : 0 < M) (hf : 0 < f) (hh : Real.log 2 ≤ 3*h)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    (hfailure : 1-(1-(tripleBlocker f h)^k)^M ≤ δ) :
+    Real.log ((M:ℝ)/(-Real.log (1-δ))) ≤ (k:ℝ)*(f+Real.log 3) := by
+  sorry
+
+/-- Corollary 8 prescribed positive-length transfer. Supplied proof-script target. -/
+theorem fixed_length_transfer (k : ℕ) {H f F₀ Ff : ℝ}
+    (hstar : 2/3 ≤ F₀) (hgap : |Ff-F₀| ≤ (k:ℝ)*H*f)
+    (hsmall : (k:ℝ)*H*f ≤ 1/6) : 1/2 ≤ Ff := by
+  sorry
+
+/-- Corollary 8 perturbed confidence obstruction. Supplied proof-script target. -/
+theorem perturbed_confidence_obstruction (k : ℕ) {p q β δ : ℝ}
+    (hp0 : 0 ≤ p) (hperturb : p ≤ q+β) (hsmall : q+β ≤ 1/2)
+    (hδ : 0 < δ) (hprob : (1-p)^k ≤ δ) :
+    Real.log (1/δ) ≤ (k:ℝ)*(2*q+2*β) := by
   sorry
 
 end BipartitionCoverChallenge
