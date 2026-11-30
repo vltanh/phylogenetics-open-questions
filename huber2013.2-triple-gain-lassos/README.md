@@ -139,3 +139,8 @@ is `huber2013.2-triple-gain-lassos/lean`. No external Palomar submission was mad
 
 The result is an AI-assisted research draft. Independent agent review checked the
 mathematics and source scope; no human review or proof elaboration is asserted.
+
+
+## All-order fixed-topology rank theorem (November 30, 2026)
+
+The new [rank addendum](docs/all_orders_rank_addendum.md) proves a uniform criterion for **arbitrary sparse k-subtree-weight families** on an arbitrary *fixed* unrooted or rooted equidistant topology. A concrete integer cut/height matrix has full column rank exactly when proper edge/height weights are determined. Gaussian elimination yields an exact polynomial fixed-tree recognition/reconstruction algorithm; its nullspace yields strictly positive rational ambiguity certificates. Minimum-cost maximum-rank acquisition is classical representable-matroid greedy. The five-target [Lean draft](lean/TripleGain/AllOrders.lean) and [Palomar supplement](lean/palomar/AllOrders/) cover the general linear-observation core. Topological and weak higher-order lassos remain open, so status stays **Partial**. Lean is source-reviewed, uncompiled.
