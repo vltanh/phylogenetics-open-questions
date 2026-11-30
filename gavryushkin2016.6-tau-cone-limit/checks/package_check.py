@@ -8,7 +8,7 @@ def sha(data): return hashlib.sha256(data).hexdigest()
 def main():
     subprocess.run([sys.executable, str(ROOT / "lean/scripts/sync_submission.py"), "--check"], check=True)
     cfg = json.loads((ROOT / "lean/palomar/TauCone/comparator.json").read_text())
-    assert len(cfg["theorem_names"]) == 24
+    assert len(cfg["theorem_names"]) == 35
     assert cfg["permitted_axioms"] == ["propext", "Quot.sound", "Classical.choice"]
     canonical = list((ROOT / "lean/TauCone").glob("*.lean"))
     solution = ROOT / "lean/palomar/TauCone/Solution.lean"
@@ -17,7 +17,7 @@ def main():
         assert not re.search(r"\b(sorry|admit)\b", source), f
         assert not re.search(r"^\s*(axiom|unsafe)\b", source, re.M), f
     challenge = (ROOT / "lean/palomar/TauCone/Challenge.lean").read_text()
-    assert len(re.findall(r"^  sorry$", challenge, re.M)) == 24
+    assert len(re.findall(r"^  sorry$", challenge, re.M)) == 35
     assert re.findall(r"^import (.*)$", solution.read_text(), re.M) == ["Mathlib"]
     metadata = yaml.safe_load((ROOT / "lean/palomar/TauCone/formalization.yaml").read_text())
     schema = json.loads((ROOT / "verification/formalization-v0.4.schema.json").read_text())
@@ -26,7 +26,7 @@ def main():
     mathlib = next(p for p in manifest["packages"] if p["name"] == "mathlib")
     assert mathlib["rev"] == "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
     assert (ROOT / "docs/paper.pdf").read_bytes().startswith(b"%PDF-")
-    print("24 targets; zero source holes/custom axioms; official v0.4 metadata; pins: PASS")
+    print("35 targets; zero source holes/custom axioms; official v0.4 metadata; pins: PASS")
     mf = ROOT / "MANIFEST.sha256"
     if mf.exists():
         records = {}

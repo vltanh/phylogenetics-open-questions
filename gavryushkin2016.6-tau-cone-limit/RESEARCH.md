@@ -33,3 +33,13 @@ Established in this draft: a sharp uniform bound for any fixed partition to refi
 Open here: BHV and t-space limits under the original volume conventions; exact finite-n τ values beyond the small-case observation; optimal rate and leading constant; a useful description under biologically motivated rank-dependent length laws; full formal construction of the stochastic genealogy and geometric cone correspondence.
 
 We deliberately stopped before a transport-polytope/volume extension, since the τ limit directly answers a named original subquestion and yields a more consequential standalone result. No transport characterization is claimed in the paper or Lean package.
+
+## Follow-up on the original remaining cases
+
+The uniform τ-cube result is strengthened here to `1−μ_n=O(1/n)`, using the original iid cube coordinates and their exact squared-length second moments. The balanced-moment theorem continues to cover more general dependent length laws at its earlier rate. Neither rate is claimed sharp.
+
+For **BHV equal-cube volume**, common positive splits forbid a star-crossing geodesic. Bryant–Steel, *Computing the distribution of a tree metric*, Theorem 4 and its following remark ([primary preprint](https://arxiv.org/abs/0810.0868)), recover the classical Poisson limit with mean `1/8` for shared nontrivial splits of two independent uniform binary topologies. Rooted `n`-taxon topologies correspond to unrooted `(n+1)`-taxon topologies with a distinguished outgroup. Consequently the known results imply `limsup μ_n ≤ exp(−1/8) < 1` for positive edge lengths. This is an elementary corollary of established literature, **not a new theorem of this package**. It rules out transferring our τ limit of one to BHV; it does not identify the BHV limit or prove its existence.
+
+For **t-space equal-simplex volume**, the final Gavryushkin–Drummond paper already gives positive cone volume (Example 12, with cone status equivalent to `y ≥ (x+z)/2`) and positive noncone volume for every topology pair (Theorem 13). Thus a universal zero-cone assertion is false. The ordered-time simplex law is different from iid interval-cube sampling, and the t-space metric permits intermediate partitions absent from both endpoints. Our partition-axis weighted orthant criterion therefore does not directly apply. No t-space asymptotic is established here.
+
+A possible further τ refinement uses bounded-variable concentration in place of Chebyshev. This was not needed for the unrestricted `O(1/n)` theorem and is not included among the current manuscript/Lean claims. Exact constants and matching lower bounds remain open in this package.

@@ -17,6 +17,7 @@ import all TauCone.Chains
 import all TauCone.RootCut
 import all TauCone.Survival
 import all TauCone.Expectation
+import all TauCone.Cube
 import all TauCone.Main
 import all TauCone.Solution
 
@@ -86,7 +87,18 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 1 rate", ``TauCone.finite_bound_rate),
    ("Theorem 1 rank choice", ``TauCone.rate_choice_valid),
    ("Theorem 1 modulus", ``TauCone.cone_probability_modulus),
-   ("Theorem 1 limit", ``TauCone.cone_probability_tendsto_one)]
+   ("Theorem 1 limit", ``TauCone.cone_probability_tendsto_one),
+   ("Theorem 7", ``TauCone.uniform_square_mean),
+   ("Theorem 7", ``TauCone.uniform_square_variance),
+   ("Theorem 7", ``TauCone.centered_linear_variance),
+   ("Theorem 7", ``TauCone.normalized_raw),
+   ("Theorem 7", ``TauCone.normalized_half_of_signed_nonneg),
+   ("Theorem 7", ``TauCone.square_one_of_negative),
+   ("Theorem 7", ``TauCone.cube_failure_domination),
+   ("Theorem 7", ``TauCone.expected_cube_failure),
+   ("Theorem 7", ``TauCone.cube_choice_valid),
+   ("Theorem 7", ``TauCone.cube_bound_linear_rate),
+   ("Theorem 7", ``TauCone.cube_probability_linear_rate)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/PaperName/comparator.json`), as the Solution restates them. -/
@@ -114,7 +126,18 @@ meta def solutionResults : List Name :=
    ``TauConeChallenge.finite_bound_rate,
    ``TauConeChallenge.rate_choice_valid,
    ``TauConeChallenge.cone_probability_modulus,
-   ``TauConeChallenge.cone_probability_tendsto_one]
+   ``TauConeChallenge.cone_probability_tendsto_one,
+   ``TauConeChallenge.uniform_square_mean,
+   ``TauConeChallenge.uniform_square_variance,
+   ``TauConeChallenge.centered_linear_variance,
+   ``TauConeChallenge.normalized_raw,
+   ``TauConeChallenge.normalized_half_of_signed_nonneg,
+   ``TauConeChallenge.square_one_of_negative,
+   ``TauConeChallenge.cube_failure_domination,
+   ``TauConeChallenge.expected_cube_failure,
+   ``TauConeChallenge.cube_choice_valid,
+   ``TauConeChallenge.cube_bound_linear_rate,
+   ``TauConeChallenge.cube_probability_linear_rate]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

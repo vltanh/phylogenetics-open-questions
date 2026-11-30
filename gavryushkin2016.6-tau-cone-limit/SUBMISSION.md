@@ -1,6 +1,6 @@
 # Palomar submission package
 
-**Question:** `gavryushkin2016.6`. **Catalogue status:** Partial. **New result:** Claimed τ-space limit theorem, with finite-size bound. **Current proof status:** mathematical and source review only; Lean compilation is deliberately pending.
+**Question:** `gavryushkin2016.6`. **Catalogue status:** Partial. **New result:** Claimed τ-space limit theorem, with an O(1/n) failure bound for the original uniform cubes. **Current proof status:** mathematical and source review only; Lean compilation is deliberately pending.
 
 The directory follows the reference `fischer2025-perfect.3-fixing-taxon-extremum` layout. `submission.zip` contains the paper, source, exact checks, review notes and a complete pinned Lean project. `MANIFEST.sha256` lists every payload file; the archive and its checksum sidecar are excluded from that payload list.
 
@@ -8,9 +8,9 @@ The directory follows the reference `fischer2025-perfect.3-fixing-taxon-extremum
 
 - `docs/paper.pdf`, `docs/paper.tex`: draft paper.
 - `lean/TauCone/`: canonical definitions and proofs.
-- `lean/palomar/TauCone/Challenge.lean`: independent definitions and 24 target placeholders.
+- `lean/palomar/TauCone/Challenge.lean`: independent definitions and 35 target placeholders.
 - `lean/palomar/TauCone/Solution.lean`: full independent proof replay.
-- `lean/palomar/TauCone/comparator.json`: 24 target statements, standard permitted axioms and NanoDa enabled.
+- `lean/palomar/TauCone/comparator.json`: 35 target statements, standard permitted axioms and NanoDa enabled.
 - `lean/palomar/TauCone/formalization.yaml`: official v0.4 metadata with honest source-only status.
 - `lean/scripts/Audit.lean`: prepared dependency and axiom audit.
 - `lean/scripts/sync_submission.py`: generation and literal synchronization check.

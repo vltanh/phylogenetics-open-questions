@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse, json, re
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ['Defs', 'Chains', 'RootCut', 'Survival', 'Expectation', 'Main']
+MODULES = ['Defs', 'Chains', 'RootCut', 'Survival', 'Expectation', 'Cube', 'Main']
 
 def expected():
     cfg = json.loads((ROOT / "palomar/TauCone/comparator.json").read_text())

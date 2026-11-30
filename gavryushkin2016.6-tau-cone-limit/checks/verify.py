@@ -92,6 +92,14 @@ def failure_bound(n, k):
             + Q(4*k-6, n-2))
 
 
+def cube_failure_bound(n, k):
+    d = n+4-4*k
+    if not 2 <= k <= n//2 or d <= 0:
+        raise ValueError('require 2 <= k <= n/2 and n+4-4k > 0')
+    return (Q(4*(n-k), (k+1)*(n-1)) + Q(4*(n-k-1), (k+2)*(n-1))
+            + Q(8*(n-2), 5*d*d))
+
+
 def run():
     counts = Counter()
     for n in range(3, 7):
@@ -159,6 +167,15 @@ def run():
                     if G and Z <= 1:
                         assert criterion
                     counts['pointwise_certificates'] += 1
+                    d = n+4-4*k
+                    if d > 0:
+                        mean = Q(d,3)
+                        Du = sum(x*x for x in rawp)-2*sum(rawp[i-1]**2 for i in I)
+                        Dv = sum(x*x for x in rawq)-2*sum(rawq[i-1]**2 for i in I)
+                        square_certificate = ((Du-mean)**2+(Dv-mean)**2)/mean**2
+                        assert int(not criterion) <= bads+square_certificate
+                        assert (sum((p[i-1] for i in I),Q(0)) <= Q(1,2)) == (Du >= 0)
+                        counts['cube_pointwise_certificates'] += 1
                 counts['independent_cone_tests'] += 1
         if n == 3:
             one = [Q(1)]
@@ -171,6 +188,30 @@ def run():
             assert 2*r <= n
             assert failure_bound(n, r) <= Q(12, r)
             counts['modulus_checks'] += 1
+    # Actual polynomial integrals for the squared continuous-uniform variable.
+    assert Q(1,3) == Q(1,2+1)
+    assert Q(1,5)-Q(2,3)*Q(1,3)+Q(1,9) == Q(4,45)
+    counts['cube_uniform_moments'] += 1
+
+    # Generic signed-sum variance checked on independent finite product laws.
+    values = [Q(0),Q(1,4),Q(1)]
+    mean, variance = Q(5,12), Q(13,72)
+    for m in range(1,7):
+        outcomes = tuple(product(values, repeat=m))
+        for inside in range(m+1):
+            delta = (m-2*inside)*mean
+            Ds = [sum(xs)-2*sum(xs[:inside]) for xs in outcomes]
+            assert sum(Ds)/len(Ds) == delta
+            assert sum((D-delta)**2 for D in Ds)/len(Ds) == m*variance
+            counts['cube_tensor_moments'] += 1
+
+    for n in range(6,10001):
+        k = n//6+1
+        assert 2 <= k and 2*k <= n
+        assert Q(n,6) <= k <= Q(n,6)+1
+        assert n+4-4*k >= Q(n,3)
+        assert cube_failure_bound(n,k) <= Q(272,5*(n-1))
+        counts['cube_linear_rate_checks'] += 1
     return dict(counts)
 
 

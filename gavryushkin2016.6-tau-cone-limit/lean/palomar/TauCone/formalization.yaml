@@ -3,8 +3,9 @@ version: v0.4
 project:
   name: Cone geodesics are asymptotically certain in uniformly sampled tau-space
   description: 'Partial answer to gavryushkin2016.6: the original uniform-cube tau-space cone probability
-    tends to one, with a quantitative finite-n bound and balanced-moment extension. Source-reviewed uncompiled
-    Lean draft with explicit geometric and probability-model boundary.'
+    tends to one, with a quantitative finite-n bound and O(1/n) failure probability for the original uniform
+    cubes and balanced-moment extension. Source-reviewed uncompiled Lean draft with explicit geometric
+    and probability-model boundary.'
   authors:
   - The-Anh Vu-Le (research direction; AI-assisted draft)
   license: Apache-2.0
@@ -80,7 +81,8 @@ status:
     Canonical proofs formalize the deterministic certificate, exact integral and survival identities,
     expectation domination, finite bound, and limiting arithmetic. Geometry and identification of uniform-history
     probabilities are explicit inputs; no end-to-end stochastic genealogy or CAT(0) metric formalization
-    is asserted.
+    is asserted. The strengthened uniform-cube theorem uses exact squared-uniform integrals, a general
+    finite variance identity, an elementary pointwise Chebyshev certificate, and exact linear-rate arithmetic.
   sorry_count: 0
   sorry_in_definitions: 0
   compilation: not run
@@ -107,6 +109,14 @@ status:
     file: palomar/TauCone/Solution.lean
     sorry_count: 0
     comparator_config: palomar/TauCone/comparator.json
+  - declaration: TauConeChallenge.expected_cube_failure
+    file: palomar/TauCone/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TauCone/comparator.json
+  - declaration: TauConeChallenge.cube_probability_linear_rate
+    file: palomar/TauCone/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/TauCone/comparator.json
 automation:
   methods:
   - method: agent
@@ -130,7 +140,10 @@ fidelity:
     ranked histories. Lean proves the corresponding algebra, integration and order certificate; its expectation
     theorems take the stated event-probability and integrability inputs. Uniform-cube exchangeability
     and conditional-sampling interpretation are mathematical corollaries explained on paper, not a formalized
-    random-sampling implementation. See THEOREMS.md.'
+    random-sampling implementation. See THEOREMS.md. The uniform-cube second-moment theorem explicitly
+    receives the centered moment identities of its signed raw squared sums. One-coordinate integrals and
+    finite variance algebra are proved; independent-product factorization is the standard model input.
+    Null cube boundary outcomes are discarded without changing the law.'
 review:
   status: agent-reviewed; source-only; uncompiled
   reviewers:
@@ -141,7 +154,7 @@ review:
     and priority review remain pending.
 alignment:
   namespace: TauConeChallenge
-  target_count: 24
+  target_count: 35
   statement_map: THEOREMS.md
   proof_status: source-reviewed-uncompiled
 acknowledgements: Lean 4, Mathlib, and the published geometry and probability sources explicitly credited

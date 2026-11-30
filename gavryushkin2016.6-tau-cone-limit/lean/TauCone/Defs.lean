@@ -77,4 +77,18 @@ noncomputable def finiteBound (n k : ℕ) : ℝ :=
   2 * cherryBound n k + 2 * cutBound n k +
     (4*(k:ℝ)-6)/((n:ℝ)-2)
 
+/-- Normalized squared lengths when `u i` denotes the squared raw length. -/
+noncomputable def normalizedMasses (n : ℕ) (u : ℕ → ℝ) (i : ℕ) : ℝ :=
+  u i / mass u (axes n)
+
+/-- Outside-minus-inside squared mass, written without a complementary sum. -/
+noncomputable def signedMass (n k : ℕ) (u : ℕ → ℝ) : ℝ :=
+  mass u (axes n) - 2 * mass u (peripheral n k)
+
+noncomputable def cubeMean (n k : ℕ) : ℝ := ((n:ℝ)+4-4*(k:ℝ))/3
+noncomputable def cubeVariance (n : ℕ) : ℝ := 4*((n:ℝ)-2)/45
+noncomputable def cubeBound (n k : ℕ) : ℝ :=
+  2*cherryBound n k + 2*cutBound n k +
+    8*((n:ℝ)-2)/(5*((n:ℝ)+4-4*(k:ℝ))^2)
+
 end TauCone

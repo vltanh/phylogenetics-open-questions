@@ -15,7 +15,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Gavryushkin and Drummond ask for the probability that a geodesic between two uniformly sampled trees traverses a star tree, and for its limit as the taxon count grows. We prove that the probability tends to one in their $\tau$-space with uniform volume on equal bounded cubes. An explicit finite-$n$ bound applies more generally whenever the two ranked topologies are independent and uniform and each normalized squared interval coordinate has expected mass $1/(n-2)$. Interval lengths may be dependent. A sharp root-cut refinement bound and a four-event certificate confine all cross-compatible partition axes to peripheral ranks. A weighted cone criterion then proves the result. The corresponding questions for BHV space and $t$-space, exact probabilities at general finite $n$, and sharp convergence rates remain open here. Thus the catalogue result is \textbf{Partial}.
+Gavryushkin and Drummond ask for the probability that a geodesic between two uniformly sampled trees traverses a star tree, and for its limit as the taxon count grows. We prove that the probability tends to one in their $\tau$-space with uniform volume on equal bounded cubes, with failure probability $O(1/n)$. An explicit finite-$n$ bound applies more generally whenever the two ranked topologies are independent and uniform and each normalized squared interval coordinate has expected mass $1/(n-2)$. Interval lengths may be dependent. A sharp root-cut refinement bound and a four-event certificate confine all cross-compatible partition axes to peripheral ranks. A weighted cone criterion then proves the result. The corresponding questions for BHV space and $t$-space, exact probabilities at general finite $n$, and sharp convergence rates remain open here. Thus the catalogue result is \textbf{Partial}.
 \end{abstract}
 
 \section{Statement, sampling convention, and scope}
@@ -35,7 +35,7 @@ Give the two chains positive interval lengths $x_1,\ldots,x_m$ and $y_1,\ldots,y
 \]
 Let $\mu_n$ denote the probability that their geodesic traverses the star stratum. Throughout, ``cone'' refers to this reduced-space origin crossing, not contraction of the common youngest-time coordinate.
 
-\begin{theorem}[Uniform-cube limit and finite bound]\label{thm:main}
+\begin{theorem}[Balanced-moment limit and finite bound]\label{thm:main}
 Let $n\ge4$ and let $2\le k$ and $2k\le n$. If
 \begin{equation}\label{eq:balance}
  \E p_i=\E q_i=\frac1{n-2}\quad(1\le i\le n-2),
@@ -55,7 +55,7 @@ Consequently $\lim_{n\to\infty}\mu_n=1$. This applies to uniform volume on the e
 
 Coordinate exchangeability implies \eqref{eq:balance}; it is sufficient but not necessary. Neither independence between the two length vectors nor independence between lengths and topologies is needed once \eqref{eq:balance} holds and the marginal pair of histories is independent and uniform. A topology-dependent length law with unequal expected rank masses is outside this balanced-moment corollary. In particular, the usual rank-dependent Kingman exponential waiting times are not asserted to satisfy \eqref{eq:balance}.
 
-The source explicitly bounds all $\tau$-coordinates by a common constant in its Section~4.1, and asks for normalized equal-cell volume in Problem~17, footnote~18 \cite{GD}. The uniform-cube law used here therefore implements the stated volume convention; it is not a replacement by a squared-length Dirichlet law. The proof covers every fixed side length because cone status is separately scale invariant in the two reduced trees. Uniform draws avoid all boundary faces almost surely.
+The source explicitly bounds all $\tau$-coordinates by a common constant in its Section~4.1, and asks for normalized equal-cell volume in Problem~17, footnote~18 \cite{GD}. The uniform-cube law used here therefore implements the stated volume convention; it is not a replacement by a squared-length Dirichlet law. The proof covers every fixed side length because cone status is separately scale invariant in the two reduced trees. Uniform draws avoid all boundary faces almost surely. We discard this null boundary and work on the full-measure sample space of positive intervals; every retained outcome then has a strictly positive normalization denominator. This removal changes none of the probabilities or moments.
 
 The source also gives $\mu_3=1$. Under unconditional independent uniform draws, the three reduced rays have equal mass and the answer is $2/3$: two positive points on the same ray do not cross the origin. Conditioning on different ranked topologies gives $1$, agreeing with that small-case value. Our large-$n$ conclusion holds under either interpretation. Indeed cone paths require distinct topologies and
 \begin{equation}\label{eq:conditional}
@@ -163,12 +163,50 @@ Pointwise, the indicator of a noncone geodesic is bounded by the sum of the four
 Under \eqref{eq:balance}, linearity gives $\E Z=2|I_{n,k}|/(n-2)=(4k-6)/(n-2)$, proving \eqref{eq:bound}. For $r\ge2$ and $n\ge r^2+2$ choose $k=r$; then $2r\le n$. Each history term is at most $4/(r+1)$, while the mass term is at most $4r/(n-2)\le4/r$. Their sum is at most $12/r$. Given $\varepsilon>0$, choose an integer $r>12/\varepsilon$ to obtain an explicit convergence modulus. Uniform cube lengths are exchangeable and normalized masses sum to one, so they satisfy \eqref{eq:balance}.
 \end{proof}
 
-The theorem says that a uniformly distributed pair increasingly loses every nontrivial ranked partition at an interior point of the geodesic passage through the star stratum. This is a property of the specified geometric sampling model, not an assertion that biologically related posterior trees have this behavior. The finite bound is deliberately conservative. For any concrete $n$, its best certified lower bound is $\max(0,1-\min_k B(n,k))$, computable by a linear scan of integer $k$. The supplied rational implementation prints this certificate. No estimate of the sharp rate or all finite values is claimed.
+\begin{theorem}[Stronger rate for the original uniform cubes]\label{thm:cube}
+Under independent uniform lengths in each equal bounded cube, put
+\(d=n+4-4k\). If $2\le k$, $2k\le n$ and $d>0$, then
+\begin{equation}\label{eq:cubebound}
+ 1-\mu_n\le C(n,k):=2a_{n,k}+2b_{n,k}
+       +\frac{8(n-2)}{5(n+4-4k)^2}.
+\end{equation}
+In particular, for every integer $n\ge6$,
+\begin{equation}\label{eq:cuberate}
+ 1-\mu_n\le\frac{272}{5(n-1)}.
+\end{equation}
+Thus the failure probability for the original sampling law is $O(1/n)$. No optimality of this rate or constant is claimed.
+\end{theorem}
+\begin{proof}
+Scale the common side length to one. Let $m=n-2$ and $s=|I_{n,k}|=2k-3$, and for the first raw length vector define
+\[
+ D=\sum_{i\notin I_{n,k}}x_i^2-\sum_{i\in I_{n,k}}x_i^2
+   =\sum_{i=1}^{m}x_i^2-2\sum_{i\in I_{n,k}}x_i^2.
+\]
+For $X$ uniform on $[0,1]$, direct integration gives $\E X^2=1/3$ and $\operatorname{Var}(X^2)=1/5-1/9=4/45$. Independence within the vector makes its centered cross moments vanish. Hence
+\[
+ \delta:=\E D=\frac{m-2s}{3}=\frac d3>0,
+ \qquad \E(D-\delta)^2=\frac{4m}{45}.
+\]
+The finite variance identity used here is simply the expansion of a squared signed sum; every coefficient is $1$ or $-1$. Moreover $p(I_{n,k})>1/2$ is equivalent to $D<0$. The elementary pointwise Chebyshev inequality
+\[
+ \mathbf1_{\{D<0\}}\le\frac{(D-\delta)^2}{\delta^2}
+\]
+therefore bounds its probability by $4m/(5d^2)$. The same argument applies to $q$. If their total peripheral mass exceeds one, one of the two masses exceeds $1/2$. Combining this union bound with Lemma~\ref{lem:certificate} and \eqref{eq:goodprob} gives \eqref{eq:cubebound}.
+
+For \eqref{eq:cuberate}, choose $k=\lfloor n/6\rfloor+1$. Then $2\le k$, $2k\le n$, $n/6\le k\le n/6+1$ and $d\ge n/3$. Each of $2a_{n,k}$ and $2b_{n,k}$ is at most $20/(n-1)$, while the last term in \eqref{eq:cubebound} is at most $72/(5n)$. Thus
+\[
+ 1-\mu_n\le\frac{40}{n-1}+\frac{72}{5n}
+ \le\frac{272}{5(n-1)}.
+\]
+The proof needs no independence between the two endpoint length vectors. It also works for any raw squared-coordinate laws with the same means, variances and vanishing centered cross moments.
+\end{proof}
+
+The theorem says that a uniformly distributed pair increasingly loses every nontrivial ranked partition at an interior point of the geodesic passage through the star stratum. This is a property of the specified geometric sampling model, not an assertion that biologically related posterior trees have this behavior. The finite bound is deliberately conservative. For any concrete $n$, the balanced-moment lower certificate is $\max(0,1-\min_k B(n,k))$. Under uniform cube lengths one can also minimize $C(n,k)$ over its admissible integers, and take the stronger certificate. Both are computable by a linear scan. The supplied rational implementation prints this certificate. No estimate of the sharp rate or all finite values is claimed.
 
 \section{Prior work and verification boundary}
 Gavryushkin--Drummond \cite{GD} establish the $\tau$-space geometry, efficient geodesics, positive cone volume, and pose the three-space probability and limit question. Owen--Provan \cite{OP} supply the geodesic extension criterion. Kingman's uniform pair-merger genealogy \cite{Kingman} supplies the standard interpretation of uniformly ranked histories. The elementary history counts, root-colouring calculation, and telescoping survival argument above explicitly explain the probability identities used here. Lin--Sturmfels--Tang--Yoshida \cite{Lin} report BHV cone-path frequencies under a different, normalized-tree sampling algorithm; those data neither imply nor contradict our $\tau$ limit. The recent nested-space generalization \cite{GH} concerns CAT(0) geometry and does not establish a cone-probability asymptotic. A targeted search found no published statement of the limit proved here; this is a provisional research claim pending specialist and priority review.
 
-The Lean project follows the manuscript's proof: finite partition-chain order arguments, the weighted certificate, polynomial contraction, the integrated root bound, the survival recurrence, expectation domination, and the finite-$n$ arithmetic. The source-reviewed theorem interfaces state all assumptions. The published geodesic criterion, standard identification of the pair-merger/root law with uniform ranked topologies, and the conventional measurability/conditioning interpretation are explicit mathematical background; the project does not claim a new implementation of a stochastic genealogy or a complete CAT(0) metric library. In particular no structure field asserts the desired cone limit or its finite probability bound.
+The Lean project follows the manuscript's proof: finite partition-chain order arguments, the weighted certificate, polynomial contraction, the integrated root bound, the survival recurrence, expectation domination, the squared-uniform moments and finite variance identity, the pointwise Chebyshev certificate, and the finite-$n$ arithmetic. The source-reviewed theorem interfaces state all assumptions. The published geodesic criterion, standard identification of the pair-merger/root law with uniform ranked topologies, the independent-product interpretation of the explicit squared-coordinate moments, and the conventional measurability/conditioning interpretation are explicit mathematical background; the project does not claim a new implementation of a stochastic genealogy or a complete CAT(0) metric library. In particular no structure field asserts the desired cone limit or its finite probability bound.
 
 The supplied proof scripts have \textbf{not been compiled, elaborated, or kernel checked}. Independent Challenge files contain intentional theorem placeholders; canonical proofs and Solution have no such placeholders or added axioms. Axiom audits, Comparator/NanoDa runs, independent human review, and external Palomar submission remain pending. The exact checks independently enumerate small ranked histories and partitions; they check the formulas and certificate, and do not replace the unrestricted proof.
 

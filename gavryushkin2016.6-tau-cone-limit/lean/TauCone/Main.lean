@@ -1,6 +1,7 @@
 import TauCone.Expectation
 import TauCone.RootCut
 import TauCone.Survival
+import TauCone.Cube
 
 set_option autoImplicit false
 

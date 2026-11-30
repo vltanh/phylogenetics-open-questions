@@ -78,6 +78,20 @@ noncomputable def finiteBound (n k : ℕ) : ℝ :=
   2 * cherryBound n k + 2 * cutBound n k +
     (4*(k:ℝ)-6)/((n:ℝ)-2)
 
+/-- Normalized squared lengths when `u i` denotes the squared raw length. -/
+noncomputable def normalizedMasses (n : ℕ) (u : ℕ → ℝ) (i : ℕ) : ℝ :=
+  u i / mass u (axes n)
+
+/-- Outside-minus-inside squared mass, written without a complementary sum. -/
+noncomputable def signedMass (n k : ℕ) (u : ℕ → ℝ) : ℝ :=
+  mass u (axes n) - 2 * mass u (peripheral n k)
+
+noncomputable def cubeMean (n k : ℕ) : ℝ := ((n:ℝ)+4-4*(k:ℝ))/3
+noncomputable def cubeVariance (n : ℕ) : ℝ := 4*((n:ℝ)-2)/45
+noncomputable def cubeBound (n k : ℕ) : ℝ :=
+  2*cherryBound n k + 2*cutBound n k +
+    8*((n:ℝ)-2)/(5*((n:ℝ)+4-4*(k:ℝ))^2)
+
 end TauConeChallenge
 
 open MeasureTheory Filter
@@ -232,6 +246,79 @@ theorem cone_probability_tendsto_one {μ : ℕ → ℝ}
     (hprob : ∀ n, μ n ≤ 1)
     (hfinite : ∀ n k, 2 ≤ k → 2*k ≤ n → 1-μ n ≤ finiteBound n k) :
     Tendsto μ atTop (nhds 1) := by
+  sorry
+
+theorem uniform_square_mean : (∫ x in (0:ℝ)..1, x^2) = 1/3 := by
+  sorry
+
+theorem uniform_square_variance :
+    (∫ x in (0:ℝ)..1, (x^2-1/3)^2) = 4/45 := by
+  sorry
+
+theorem centered_linear_variance {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    (I : Finset ℕ) (X : ℕ → Ω → ℝ) (c v : ℕ → ℝ)
+    (hij : ∀ i ∈ I, ∀ j ∈ I, Integrable (fun ω => X i ω * X j ω) μ)
+    (hcross : ∀ i ∈ I, ∀ j ∈ I,
+      (∫ ω, X i ω * X j ω ∂μ) = if i=j then v i else 0) :
+    (∫ ω, (∑ i ∈ I, c i * X i ω)^2 ∂μ) = ∑ i ∈ I, (c i)^2 * v i := by
+  sorry
+
+theorem normalized_raw {n : ℕ} {u : ℕ → ℝ}
+    (hu : ∀ i, 0 ≤ u i) (ht : 0 < mass u (axes n)) :
+    Normalized n (normalizedMasses n u) := by
+  sorry
+
+theorem normalized_half_of_signed_nonneg {n k : ℕ} {u : ℕ → ℝ}
+    (ht : 0 < mass u (axes n)) (hd : 0 ≤ signedMass n k u) :
+    mass (normalizedMasses n u) (peripheral n k) ≤ 1/2 := by
+  sorry
+
+theorem square_one_of_negative {x a : ℝ} (ha : 0 < a) (hx : x < 0) :
+    1 ≤ (x-a)^2/a^2 := by
+  sorry
+
+theorem cube_failure_domination {α : Type*} {n k : ℕ}
+    {A B : ℕ → Setoid α} {u v : ℕ → ℝ} {a : ℝ}
+    (hk : 2 ≤ k) (hkn : 2*k ≤ n)
+    (hA : ChainMonotone A) (hB : ChainMonotone B)
+    (hu : ∀ i, 0 ≤ u i) (hv : ∀ i, 0 ≤ v i)
+    (hut : 0 < mass u (axes n)) (hvt : 0 < mass v (axes n)) (ha : 0 < a) :
+    failure n A B (normalizedMasses n u) (normalizedMasses n v) ≤
+      badCount n k A B +
+      ((signedMass n k u-a)^2/a^2 + (signedMass n k v-a)^2/a^2) := by
+  sorry
+
+theorem expected_cube_failure {Ω α : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    {n k : ℕ} (A B : Ω → ℕ → Setoid α) (u v : Ω → ℕ → ℝ)
+    (hk : 2 ≤ k) (hkn : 2*k ≤ n) (hd : 0 < (n:ℝ)+4-4*(k:ℝ))
+    (hA : ∀ ω, ChainMonotone (A ω)) (hB : ∀ ω, ChainMonotone (B ω))
+    (hu : ∀ ω i, 0 ≤ u ω i) (hv : ∀ ω i, 0 ≤ v ω i)
+    (hut : ∀ ω, 0 < mass (u ω) (axes n)) (hvt : ∀ ω, 0 < mass (v ω) (axes n))
+    (hfi : Integrable (fun ω => failure n (A ω) (B ω)
+      (normalizedMasses n (u ω)) (normalizedMasses n (v ω))) μ)
+    (hbi : Integrable (fun ω => badCount n k (A ω) (B ω)) μ)
+    (hsi₁ : Integrable (fun ω => (signedMass n k (u ω)-cubeMean n k)^2) μ)
+    (hsi₂ : Integrable (fun ω => (signedMass n k (v ω)-cubeMean n k)^2) μ)
+    (hb : (∫ ω, badCount n k (A ω) (B ω) ∂μ) ≤
+      2*cherryBound n k + 2*cutBound n k)
+    (hm₁ : (∫ ω, (signedMass n k (u ω)-cubeMean n k)^2 ∂μ) = cubeVariance n)
+    (hm₂ : (∫ ω, (signedMass n k (v ω)-cubeMean n k)^2 ∂μ) = cubeVariance n) :
+    (∫ ω, failure n (A ω) (B ω)
+      (normalizedMasses n (u ω)) (normalizedMasses n (v ω)) ∂μ) ≤ cubeBound n k := by
+  sorry
+
+theorem cube_choice_valid {n : ℕ} (hn : 6 ≤ n) :
+    2 ≤ n/6+1 ∧ 2*(n/6+1) ≤ n := by
+  sorry
+
+theorem cube_bound_linear_rate {n : ℕ} (hn : 6 ≤ n) :
+    cubeBound n (n/6+1) ≤ 272/(5*((n:ℝ)-1)) := by
+  sorry
+
+theorem cube_probability_linear_rate {μ : ℕ → ℝ}
+    (hfinite : ∀ n k, 2 ≤ k → 2*k ≤ n → 0 < (n:ℝ)+4-4*(k:ℝ) →
+      1-μ n ≤ cubeBound n k) {n : ℕ} (hn : 6 ≤ n) :
+    1-μ n ≤ 272/(5*((n:ℝ)-1)) := by
   sorry
 
 end TauConeChallenge
