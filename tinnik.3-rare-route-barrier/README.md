@@ -1,7 +1,9 @@
 # Exponential sampling barriers inside a single blob
 
-Partial progress on **`tinnik.3`**: when can the internal structure of a complex
+**Status: Partial.** Progress on **`tinnik.3`**: when can the internal structure of a complex
 phylogenetic blob be inferred despite noise?
+
+The explicit rare-route lower bounds and promised-pair testing results are **Claimed** within the stated models. A general practical-identifiability characterization remains open; see [STATUS.md](STATUS.md).
 
 ## Result
 
