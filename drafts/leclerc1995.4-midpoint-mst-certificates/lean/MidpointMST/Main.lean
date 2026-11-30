@@ -158,4 +158,12 @@ theorem cross_direction_eq {α : Type*} (D : TreeDistances α) {p a b : α} {r :
   have hlo := le_of_not_gt hnot
   linarith
 
+theorem interior_contact_location (ell a b t : ℝ) :
+    a + t = b + (ell - t) ↔ 2*t = ell + b - a := by
+  constructor <;> intro h <;> linarith
+
+theorem interior_contact_weight (ell a b t : ℝ) (h : a + t = b + (ell - t)) :
+    2*(a + t) = ell + a + b := by
+  linarith
+
 end MidpointMST

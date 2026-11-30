@@ -45,4 +45,12 @@ theorem cross_direction_eq {α : Type*} (D : TreeDistances α) {p a b : α} {r :
     D.d a b = 2*r := by
   exact MidpointMST.cross_direction_eq D ha hb hnot
 
+theorem interior_contact_location (ell a b t : ℝ) :
+    a + t = b + (ell - t) ↔ 2*t = ell + b - a := by
+  exact MidpointMST.interior_contact_location ell a b t
+
+theorem interior_contact_weight (ell a b t : ℝ) (h : a + t = b + (ell - t)) :
+    2*(a + t) = ell + a + b := by
+  exact MidpointMST.interior_contact_weight ell a b t h
+
 end MidpointMSTChallenge

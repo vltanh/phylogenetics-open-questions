@@ -9,7 +9,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Leclerc (1995) asked for a simple relation between a minimum spanning tree of a tree metric and its realizing $X$-tree. We identify possible and compulsory minimum-spanning-tree edges with weak and strict empty-midpoint conditions, respectively. We prove the numerical certificates from the four-point inequality, without assuming binary trees or distinct distances. The companion note strengthens this characterization to a product decomposition of all minimum spanning trees, with an exact count and sampler.
+Leclerc (1995) asked for a simple relation between a minimum spanning tree of a tree metric and its realizing $X$-tree. We identify possible and compulsory minimum-spanning-tree edges with weak and strict empty-midpoint conditions, respectively. We prove the numerical certificates from the four-point inequality, without assuming binary trees or distinct distances. The companion note also explains this characterization to a product decomposition of all minimum spanning trees, with an exact count and sampler.
 \end{abstract}
 
 \section{Problem and scope}
@@ -82,6 +82,42 @@ d(a,c)+r\le\max\{d(a,b)+r,r+d(b,c)\}<3r.
 \]
 If $a\not\sim b$, the triangle inequality bounds $d(a,b)$ above by $2r$, and non-membership bounds it below by $2r$. In a geometric tree, the equivalence classes are precisely the components of the tree minus $p$ that meet the sphere: two paths from $p$ share a positive initial segment exactly when their endpoints lie in the same component.
 \end{proof}
+
+\section{All MSTs and a linear-arithmetic algorithm}
+A contact is a point $p$ whose nearest taxa lie in $k_p\ge2$ different directions, with positive nearest distance $r_p$. Let $a_{pi}$ be the number of nearest taxa in direction $i$.
+
+\begin{theorem}[Contact factorization]
+Every MST is obtained uniquely by independently choosing at each contact a labelled spanning tree on its $k_p$ directions and, for each local edge, independently choosing an endpoint taxon in each of the two incident directions. In particular
+\[
+\sum_p(k_p-1)=n-1,\qquad
+W=\sum_p2r_p(k_p-1),\qquad
+C=\prod_p\left[\left(\prod_i a_{pi}\right)
+\left(\sum_i a_{pi}\right)^{k_p-2}\right].
+\]
+Here $W$ is the MST weight and $C$ its multiplicity. Empty sums and products cover $n=1$.
+\end{theorem}
+\begin{proof}
+The midpoint characterization partitions all eligible edges by their unique midpoint. At $p$, precisely the pairs of nearest taxa in different directions are eligible. Within a direction the distance is strictly less than $2r_p$. For any MST $M$, the path between two vertices uses edges of weight at most their mutual distance: otherwise exchanging the heavier edge improves $M$. Thus the nearest taxa within one direction are connected by paths of weights strictly less than $2r_p$, none crossing $p$. An $M$-path between different directions uses edges of weight at most $2r_p$, and every crossing of $p$ must be an edge between nearest taxa, of weight exactly $2r_p$. The local edges of $M$ therefore connect the directions. They cannot contain a cycle, including a pair of parallel edges, since the paths within the respective directions would lift it to a cycle in $M$. Hence they form a local tree.
+
+For the converse, choose an arbitrary local tree and endpoints at every contact. Fix a reference MST $M$. Induct on its distinct edge weights in increasing order. The endpoints of an $M$-edge at $p$ are joined by the chosen local tree, using strictly lighter $M$-paths inside each successive direction; by induction these lighter paths can already be replaced by walks of chosen edges. The union is thus connected, and has the same $n-1$ edges and weight as $M$, proving it is an MST. The midpoint of each edge identifies its local choice uniquely.
+
+For a local tree with degrees $d_i$, the number of endpoint choices is $\prod_i a_{pi}^{d_i}$. Its Pruefer word contains direction $i$ exactly $d_i-1$ times. Summing the word weights gives $(\sum_i a_{pi})^{k_p-2}$, and multiplying by $\prod_i a_{pi}$ and then over contacts yields the formula. A uniform local realization can be sampled by drawing each Pruefer symbol with probability $a_{pi}/\sum_j a_{pj}$ and then drawing each required endpoint uniformly in its group. The probability of every realization equals the reciprocal local count, giving an exactly uniform global MST.
+\end{proof}
+
+\begin{theorem}[Linear arithmetic from the realizing tree]
+Given a finite positive weighted tree with $N$ vertices and $n\ge1$ distinct labelled taxa at its vertices, the MST weight, exact count and one MST witness are computable using $O(N+n)$ arithmetic operations and $O(N+n)$ storage. Integer arithmetic, including the exact count, is measured at unit arithmetic cost, not bit cost.
+\end{theorem}
+\begin{proof}
+For each directed edge, maintain the summary of taxa in the component on its far side: the minimum distance from its near endpoint, the number achieving that distance, and one representative. The empty component has an empty summary. For disjoint sets, combine summaries by keeping the one with smaller distance, or adding their multiplicities and keeping either representative when distances tie. This combination is associative for distance and count; fixing the first representative also makes it associative as a summary. Shifting the reference point across an edge adds its length to the distance. Root the tree arbitrarily. A postorder pass computes summaries toward the children. A preorder pass computes the parent-side summaries by excluding each child in turn from the combined incident summaries and the optional local label (distance zero and multiplicity one). Prefix and suffix combinations compute all exclusions at a degree-$d$ vertex in $O(d+1)$ operations, so both passes cost $O(N)$.
+
+At a vertex, a positive minimum shared by at least two incident summaries identifies a contact, whose groups and their sizes are those tied summaries. On an edge of length $\ell$ let $a,b$ be the nearest distances from the respective endpoints to taxa on their own sides; omit the edge if either side is empty. A point at offset $t$ from the first endpoint has nearest distances $a+t$ and $b+\ell-t$ in the two directions. The following two identities are also stated in the Lean draft:
+\[
+ a+t=b+(\ell-t)\iff 2t=\ell+b-a,\qquad
+ a+t=b+(\ell-t)\implies 2(a+t)=\ell+a+b.
+\]
+Hence there is exactly one interior contact if $0<\ell+b-a<2\ell$, with twice-radius $\ell+a+b$ and the two side multiplicities. Equality at an endpoint is handled by the vertex rule, so contacts are neither missed nor duplicated. Every contact has at least two groups, and the factorization gives $\sum_p(k_p-1)=n-1$, so the total number of group summaries emitted is at most $2(n-1)$. Compute the weight and count with the product formula (even repeated multiplication for each power uses a total of $O(n)$ arithmetic operations). For a witness use a star on each contact's directions and the stored representatives. Its union is an MST by the factorization. This proves the stated bounds, even with internal taxon labels, ties and unlabelled dead branches.
+\end{proof}
+The implementation in \texttt{checks/linear\_contacts.py} works with exact integer or rational edge lengths; \texttt{checks/verify\_reroot.py} compares its contacts, counts, weights and witnesses against pairwise midpoint certificates and exhaustive Pruefer enumeration on 205 weighted trees of two through six taxa, including tied stars, random internal labels and binary leaf trees. All checks passed, as did separate singleton and dead-branch cases.
 
 \section{Consequences and comparison}
 Theorem 1 directly recognizes all allowable and forced edges from the distance matrix in $O(|S|^3)$ arithmetic comparisons. It identifies where a tie matters rather than fixing a tie order. Corollary 3 gives a geometric description on the original $X$-tree, including internal labelled vertices, and Lemma 4 identifies the local classes. The separate note \texttt{contact-factorization.md} shows how all choices fit together globally.
