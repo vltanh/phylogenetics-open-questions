@@ -109,4 +109,108 @@ theorem unequal_length_certificate :
       -Real.log (1/2) := by
   sorry
 
+theorem balanced_true_formula (x z y : ℝ) :
+    (∑ a : Base, ∑ b : Base, if a = b then 0 else joint x x z z y a a b b) =
+      balancedTrue x z y := by
+  sorry
+
+theorem balanced_false_formulas (x z y : ℝ) :
+    (∑ a : Base, ∑ b : Base, if a = b then 0 else joint x x z z y a b a b) =
+      balancedFalse x z y ∧
+    (∑ a : Base, ∑ b : Base, if a = b then 0 else joint x x z z y a b b a) =
+      balancedFalse x z y := by
+  sorry
+
+theorem balanced_actual_pendant_formula (i : Fin 4) (x z y : ℝ) :
+    balancedActualPendant i x z y =
+      ![balancedPendant x z y, balancedPendant x z y,
+        balancedPendant z x y, balancedPendant z x y] i := by
+  sorry
+
+theorem balanced_actual_mean_formula (x z y : ℝ) :
+    balancedActualMean x z y = balancedMean x z y := by
+  sorry
+
+theorem balanced_cross_mean_formula (x z y : ℝ) :
+    balancedCrossMean x z y =
+      3*(3-x^2-z^2-x^2*z^2+4*x*z*y*(1-x*z))/64 := by
+  sorry
+
+theorem balanced_separation {u v y : ℝ}
+    (hu : 0 < u) (hu' : u < 1) (hv : 0 < v) (hv' : v < 1)
+    (hy : 0 ≤ y) (hy' : y ≤ u*v) :
+    balancedFalse (u^6) (v^6) y < balancedMean (u^6) (v^6) y / 3 ∧
+      balancedMean (u^6) (v^6) y / 3 < balancedTrue (u^6) (v^6) y := by
+  sorry
+
+theorem balanced_rate_strict {a b s r : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hr : 0 < r) (hs : (a+b)/6 ≤ s) :
+    balancedFalse (fidelity r a) (fidelity r b) (fidelity r s) <
+        balancedMean (fidelity r a) (fidelity r b) (fidelity r s)/3 ∧
+      balancedMean (fidelity r a) (fidelity r b) (fidelity r s)/3 <
+        balancedTrue (fidelity r a) (fidelity r b) (fidelity r s) := by
+  sorry
+
+theorem balanced_rate_uniform_iff {a b s θ : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hs : 0 < s) :
+    BalancedRateUniform a b s θ ↔ θ = 1/3 ∧ (a+b)/6 ≤ s := by
+  sorry
+
+theorem balanced_percentage_iff {a b s c : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hs : 0 < s) :
+    BalancedRateUniform a b s (c/100) ↔ c = 100/3 ∧ (a+b)/6 ≤ s := by
+  sorry
+
+theorem balanced_saturation_limits {a b s : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hs : 0 < s) :
+    Tendsto (fun r : ℝ => balancedTrue (fidelity r a) (fidelity r b) (fidelity r s))
+      atTop (𝓝 (3/64)) ∧
+    Tendsto (fun r : ℝ => balancedFalse (fidelity r a) (fidelity r b) (fidelity r s))
+      atTop (𝓝 (3/64)) ∧
+    Tendsto (fun r : ℝ => balancedMean (fidelity r a) (fidelity r b) (fidelity r s))
+      atTop (𝓝 (9/64)) := by
+  sorry
+
+theorem balanced_true_derivative (a b s : ℝ) :
+    HasDerivAt (fun r => balancedTrue (fidelity r a) (fidelity r b) (fidelity r s))
+      (3*s/4) 0 := by
+  sorry
+
+theorem balanced_cross_derivative (a b s : ℝ) :
+    HasDerivAt (fun r => balancedCross (fidelity r a) (fidelity r b) (fidelity r s))
+      (3*a/4) 0 := by
+  sorry
+
+theorem balanced_same_derivative (a b s : ℝ) :
+    HasDerivAt (fun r => balancedSame (fidelity r a) (fidelity r b) (fidelity r s))
+      (3*a/4) 0 := by
+  sorry
+
+theorem balanced_mean_right_slope (a b s : ℝ) :
+    Tendsto (fun r : ℝ => r⁻¹ * balancedMean
+      (fidelity r a) (fidelity r b) (fidelity r s))
+      (𝓝[>] 0) (𝓝 (3*(a+b)/8)) := by
+  sorry
+
+theorem balanced_mixture_bounds {ι : Type*} (I : Finset ι) (w x z y : ι → ℝ)
+    (hw : ∀ i ∈ I, 0 ≤ w i) :
+    (∑ i ∈ I, w i * balancedMean (x i) (z i) (y i)) ≤
+      balancedMixtureMean I w x z y ∧
+    balancedMixtureMean I w x z y ≤
+      ∑ i ∈ I, w i * balancedCrossMean (x i) (z i) (y i) := by
+  sorry
+
+theorem balanced_finite_mixture_separation {ι : Type*}
+    (I : Finset ι) (w u v y : ι → ℝ)
+    (hw : ∀ i ∈ I, 0 ≤ w i)
+    (hu : ∀ i ∈ I, 0 < u i ∧ u i < 1)
+    (hv : ∀ i ∈ I, 0 < v i ∧ v i < 1)
+    (hy : ∀ i ∈ I, 0 ≤ y i ∧ y i ≤ u i * v i)
+    (hpos : ∃ i ∈ I, 0 < w i) :
+    (∑ i ∈ I, w i * balancedFalse ((u i)^6) ((v i)^6) (y i)) <
+      balancedMixtureMean I w (fun i => (u i)^6) (fun i => (v i)^6) y / 3 ∧
+    balancedMixtureMean I w (fun i => (u i)^6) (fun i => (v i)^6) y / 3 <
+      ∑ i ∈ I, w i * balancedTrue ((u i)^6) ((v i)^6) (y i) := by
+  sorry
+
 end RateThresholdChallenge

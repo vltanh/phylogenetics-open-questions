@@ -79,4 +79,63 @@ def RateUniform (t s θ : ℝ) : Prop :=
       (falseWeight (fidelity r t) (fidelity r s))
       (pendantWeight (fidelity r t) (fidelity r s)) θ
 
+
+
+/-- Literal JC quartet with two equal pendants in each true cherry. -/
+def balancedTrue (x z y : ℝ) : ℝ :=
+  3*(1+3*x^2+3*z^2+9*x^2*z^2-4*x*z*y*(x+1)*(z+1))/64
+
+def balancedFalse (x z y : ℝ) : ℝ :=
+  3*(1-x)*(1-z)*(4*x*z*y+(x+1)*(z+1))/64
+
+/-- A cross-pair trivial-weight candidate at a leaf of the x cherry. -/
+def balancedCross (x z y : ℝ) : ℝ :=
+  3*(1-x)*(4*x*z*y*(z+1)+(x+1)*(z^2+3))/64
+
+/-- Its same-cherry competitor, before taking the actual minimum. -/
+def balancedSame (x z y : ℝ) : ℝ :=
+  balancedCross x z y + 3*z*(1-x)*(z*(x+1)-x*y*(z+1))/8
+
+def balancedPendant (x z y : ℝ) : ℝ :=
+  min (balancedCross x z y) (balancedSame x z y)
+
+def balancedMean (x z y : ℝ) : ℝ :=
+  (balancedPendant x z y + balancedPendant z x y)/2
+
+def balancedCrossMean (x z y : ℝ) : ℝ :=
+  (balancedCross x z y + balancedCross z x y)/2
+
+def balancedRelabeledJoint (i : Fin 4) (x z y : ℝ) (a b c d : Base) : ℝ :=
+  ![joint x x z z y a b c d, joint x x z z y b a c d,
+    joint x x z z y c d a b, joint x x z z y c d b a] i
+
+def balancedActualPendant (i : Fin 4) (x z y : ℝ) : ℝ :=
+  let same := ∑ a : Base, ∑ b : Base, if a = b then 0 else
+    (∑ d : Base, balancedRelabeledJoint i x z y a d b b) -
+      balancedRelabeledJoint i x z y a a b b
+  let cross₁ := ∑ a : Base, ∑ b : Base, if a = b then 0 else
+    (∑ d : Base, balancedRelabeledJoint i x z y a b b d) -
+      balancedRelabeledJoint i x z y a b b a
+  let cross₂ := ∑ a : Base, ∑ b : Base, if a = b then 0 else
+    (∑ d : Base, balancedRelabeledJoint i x z y a b d b) -
+      balancedRelabeledJoint i x z y a b a b
+  min same (min cross₁ cross₂)
+
+def balancedActualMean (x z y : ℝ) : ℝ :=
+  (∑ i : Fin 4, balancedActualPendant i x z y)/4
+
+def BalancedRateUniform (a b s θ : ℝ) : Prop :=
+  ∀ r : ℝ, 0 < r →
+    Correct (balancedTrue (fidelity r a) (fidelity r b) (fidelity r s))
+      (balancedFalse (fidelity r a) (fidelity r b) (fidelity r s))
+      (balancedMean (fidelity r a) (fidelity r b) (fidelity r s)) θ
+
+
+/-- The source normalizer after mixing the candidate weights, before taking minima. -/
+def balancedMixtureMean {ι : Type*} (I : Finset ι) (w x z y : ι → ℝ) : ℝ :=
+  (min (∑ i ∈ I, w i * balancedCross (x i) (z i) (y i))
+      (∑ i ∈ I, w i * balancedSame (x i) (z i) (y i)) +
+    min (∑ i ∈ I, w i * balancedCross (z i) (x i) (y i))
+      (∑ i ∈ I, w i * balancedSame (z i) (x i) (y i)))/2
+
 end RateThreshold

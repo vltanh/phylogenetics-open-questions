@@ -47,6 +47,20 @@ def equal_formulas(x,y):
     return p,f,d
 
 
+
+def balanced_formulas(x,z,y):
+    """Exact paired-cherry source weights; the normalizer includes both minima."""
+    p=3*(1+3*x*x+3*z*z+9*x*x*z*z-4*x*z*y*(x+1)*(z+1))/64
+    f=3*(1-x)*(1-z)*(4*x*z*y+(x+1)*(z+1))/64
+    def candidates(x,z):
+        cross=3*(1-x)*(4*x*z*y*(z+1)+(x+1)*(z*z+3))/64
+        same=cross+3*z*(1-x)*(z*(x+1)-x*y*(z+1))/8
+        return cross,same
+    left,right=candidates(x,z),candidates(z,x)
+    mean=(min(left)+min(right))/2
+    return p,f,mean,left,right
+
+
 def report(law):
     q,d,mean,_=summarize(law)
     result={'quartet_weights':list(map(str,q)), 'pendant_weights':list(map(str,d)),
@@ -84,8 +98,12 @@ def main():
     group=parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--fasta')
     group.add_argument('--jc',nargs=2,metavar=('PENDANT_FIDELITY','INTERNAL_FIDELITY'))
+    group.add_argument('--jc-cherries',nargs=3,metavar=('LEFT_FIDELITY','RIGHT_FIDELITY','INTERNAL_FIDELITY'))
     args=parser.parse_args()
     if args.fasta: law=fasta_law(args.fasta)
+    elif args.jc_cherries:
+        x,z,y=map(F,args.jc_cherries)
+        law=jc_law([x,x,z,z],y)
     else:
         x,y=map(F,args.jc)
         law=jc_law([x]*4,y)

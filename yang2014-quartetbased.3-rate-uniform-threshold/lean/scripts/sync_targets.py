@@ -24,6 +24,22 @@ TARGETS={
  'unequal_pendant_obstruction':'',
  'unequal_geometry_certificate':'',
  'unequal_length_certificate':'',
+ 'balanced_true_formula':'x z y',
+ 'balanced_false_formulas':'x z y',
+ 'balanced_actual_pendant_formula':'i x z y',
+ 'balanced_actual_mean_formula':'x z y',
+ 'balanced_cross_mean_formula':'x z y',
+ 'balanced_separation':"hu hu' hv hv' hy hy'",
+ 'balanced_rate_strict':'ha hb hr hs',
+ 'balanced_rate_uniform_iff':'ha hb hs',
+ 'balanced_percentage_iff':'ha hb hs',
+ 'balanced_saturation_limits':'ha hb hs',
+ 'balanced_true_derivative':'a b s',
+ 'balanced_cross_derivative':'a b s',
+ 'balanced_same_derivative':'a b s',
+ 'balanced_mean_right_slope':'a b s',
+ 'balanced_mixture_bounds':'I w x z y hw',
+ 'balanced_finite_mixture_separation':'I w u v y hw hu hv hy hpos',
 }
 SOURCES='\n'.join(p.read_text() for p in sorted((ROOT/'RateThreshold').glob('*.lean')))
 heads={}

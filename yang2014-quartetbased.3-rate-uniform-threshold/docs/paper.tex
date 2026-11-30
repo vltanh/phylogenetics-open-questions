@@ -11,7 +11,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Yang et al. (2014) proposed filtering nontrivial split weights below a chosen percentage of the mean trivial full-split weight, and asked how that percentage depends on mutation rate and branch lengths. We answer the rate-uniform question completely for a Jukes--Cantor quartet with equal pendant lengths. Let every pendant have length $t>0$ and the internal edge have length $s>0$. A single percentage succeeds at every positive mutation rate if and only if $s\ge t/3$; the percentage is necessarily $100/3$. The sufficiency includes finite mixtures of rates and, more generally, mixtures of equal-pendant quartet laws satisfying the same geometric inequality. We derive the actual quartet and trivial weights from the four-state site law, give the exact feasible percentage interval at every parameter point, and provide a rational calculator. An asymmetric positive-edge example shows that the analogous mean-pendant inequality does not suffice without equal pendants. This is a partial answer to catalogue question \texttt{yang2014-quartetbased.3}; larger networks, unequal-pendant classification and other substitution models remain open. The accompanying Lean proofs are source-reviewed drafts; they have not been compiled or kernel checked.
+Yang et al. (2014) proposed filtering nontrivial split weights below a chosen percentage of the mean trivial full-split weight, and asked how that percentage depends on mutation rate and branch lengths. We answer the rate-uniform question completely for Jukes--Cantor quartets whose two pendants within each true cherry agree. For pendant lengths $(a,a,b,b)$ and internal length $s$, with $a,b,s>0$, a single percentage succeeds at every positive mutation rate if and only if $s\ge(a+b)/6$; the percentage is necessarily $100/3$. The equal-pendant case is $s\ge t/3$. The sufficiency includes finite mixtures of rates and, more generally, mixtures of admissible paired-cherry laws, even when their trivial-weight minimizing candidates differ. We derive the actual quartet and trivial weights from the four-state site law, give the exact feasible percentage interval at every parameter point, and provide a rational calculator. An asymmetric positive-edge example shows that the analogous mean-pendant inequality does not suffice without equal pendants. This is a partial answer to catalogue question \texttt{yang2014-quartetbased.3}; larger networks, arbitrary unequal-pendant classification and other substitution models remain open. The accompanying Lean proofs are source-reviewed drafts; they have not been compiled or kernel checked.
 \end{abstract}
 
 \section{The source question and the precise experiment}
@@ -106,6 +106,96 @@ Every value between $y=0$ and $y=z$ is a convex combination of positive endpoint
 
 The fixed percentage is unique because both ends of the admissible interval approach $100/3$ at high rates. For shorter internal edges, low rates and high rates require incompatible percentages. Thus the source's empirical choice $c=10$ is not rate-uniform even on this symmetric tree family. This does not contradict its reported performance at particular simulation parameters.
 
+
+\section{Complete extension to equal pendants within each cherry}
+The equal-pendant condition can be relaxed substantially: the two true cherries may have arbitrary different pendant lengths. The actual trivial normalizer now involves a genuine change of minimizing candidate.
+
+\begin{lemma}\label{lem:balanced-weights}
+For pendant fidelities $(x,x,z,z)$ and internal fidelity $y$, the true quartet and the two equal false quartet weights are
+\begin{align*}
+ P_b(x,z,y)&=\frac3{64}\{1+3x^2+3z^2+9x^2z^2-4xyz(x+1)(z+1)\},\\
+ F_b(x,z,y)&=\frac3{64}(1-x)(1-z)\{4xyz+(x+1)(z+1)\}.
+\end{align*}
+The two distinct trivial-weight candidates at a leaf in the first cherry are
+\begin{align*}
+ C_x&=\frac3{64}(1-x)\{4xyz(z+1)+(x+1)(z^2+3)\},\\
+ S_x&=C_x+\frac38z(1-x)\{z(x+1)-xy(z+1)\}.
+\end{align*}
+The two cross-pair choices both give $C_x$; the same-cherry choice gives $S_x$. Define $C_z,S_z$ by interchanging $x,z$. The actual mean trivial weight is
+\[
+ D_b=\frac{\min(C_x,S_x)+\min(C_z,S_z)}2.
+\]
+In general it cannot be replaced by the mean cross candidate
+\[
+ D_c=\frac{C_x+C_z}2
+ =\frac3{64}\{3-x^2-z^2-x^2z^2+4xyz(1-xz)\}.
+\]
+\end{lemma}
+\begin{proof}
+Replace the last two pendant kernels in \eqref{eq:law} by $K_z$. The two quartet event sums give $P_b,F_b$. For each prescribed leaf, marginalize each of the three possible unused leaves and subtract the corresponding quartet event. The twelve literal sums give the displayed candidates, with two equal cross choices per leaf. The definition \eqref{eq:pendant} then gives the stated minimum and average. These finite identities hold as polynomial identities, without a positivity assumption.
+\end{proof}
+
+\begin{theorem}\label{thm:balanced}
+Let the true quartet have positive pendant lengths $(a,a,b,b)$ and positive internal length $s$. A single percentage gives correct population output at every positive common mutation rate if and only if
+\[
+ \boxed{\quad c=100/3\quad\hbox{and}\quad s\ge(a+b)/6.\quad}
+\]
+At these parameters both separating comparisons are strict at every finite positive rate, including the boundary $s=(a+b)/6$.
+\end{theorem}
+\begin{proof}
+For necessity, saturation again gives $P_b,F_b\to3/64$ and $D_b\to9/64$, so $c=100/3$. At zero rate every candidate vanishes. Direct differentiation of Lemma~\ref{lem:balanced-weights} gives
+\[
+ P_b'(0)=3s/4,\qquad C_x'(0)=S_x'(0)=3a/4,
+ \qquad C_z'(0)=S_z'(0)=3b/4.
+\]
+The minimum of two functions that vanish and have the same right slope has that right slope: divide by the positive rate, take the minimum, and pass to the limit. Thus $D_b(\rho)/\rho\to3(a+b)/8$ as $\rho\downarrow0$. The nonnegative gap $P_b-D_b/3$ forces $s\ge(a+b)/6$.
+
+For sufficiency we prove the algebraic statement
+\begin{equation}\label{eq:balanced-separation}
+ F_b(u^6,v^6,y)<D_b(u^6,v^6,y)/3<P_b(u^6,v^6,y)
+ \quad(0<u,v<1,\ 0\le y\le uv).
+\end{equation}
+The rate substitution is $u=e^{-\rho a/6}$, $v=e^{-\rho b/6}$ and $y=e^{-\rho s}$. Put $w=(uv)^3$ and $d=(u^3-v^3)^2$. Comparing the cross-candidate mean to the equal-pendant formulas gives the exact identities
+\begin{align*}
+ P_b-D_c/3
+ &=P(w,y)-D(w,y)/3\\
+ &\quad+\frac d{32}\{14w+6w(1-w)+6w^2(1-y)+5d\},\\
+ D_c/3-F_b
+ &=D(w,y)/3-F(w,y)+\frac d{32}\{4w+d+6w^2y\}.
+\end{align*}
+Both correction terms are nonnegative. The equal-pendant separation \eqref{eq:cubic}, applied with parameter $uv$, makes both cross-candidate comparisons strict. Since $D_b\le D_c$, the true-split comparison is settled.
+
+For the false-split comparison, suppose first that $v\le u$, so $z=v^6\le x=u^6$. The formula for $S_z-C_z$ shows $S_z\ge C_z$, because
+\[x(z+1)-zy(x+1)=(x-z)+z(1-y)(x+1)\ge0.\]
+Only the first cherry's minimum can switch. Besides the cross-candidate comparison already proved, it therefore suffices to show
+\[
+ G(y):=(S_x+C_z)/6-F_b(x,z,y)>0.
+\]
+This is affine in $y$. Its first endpoint is
+\[
+ 32G(0)=x^2(1-z^2)+3z^2(1-x^2)>0.
+\]
+At the other endpoint $y=uv$, direct expansion gives
+\begin{align*}
+ 32G(uv)=H(u,v)
+ &=-6u^{13}v^{13}+8u^{13}v^7-4u^{12}v^{12}+u^{12}\\
+ &\quad+4u^7v^{13}-6u^7v^7+3v^{12}.
+\end{align*}
+An exact homogeneous positive-coefficient certificate proves $H>0$ on $0<v\le u<1$. For completeness, the certificate is specified by the seven coefficient/exponent triples
+\[
+ \mathcal E=\{(-6,13,13),(8,13,7),(-4,12,12),(1,12,0),
+ (4,7,13),(-6,7,7),(3,0,12)\}.
+\]
+Expand
+\begin{equation}\label{eq:certificate}
+ \mathcal C(v,h,k)=\sum_{(q,A,B)\in\mathcal E}
+ q(v+h)^A v^B(v+h+k)^{26-A-B}.
+\end{equation}
+Integer binomial expansion has exactly 299 nonzero coefficients; all are positive. In particular the coefficient of $v^{25}k$ is $48$. The complete expanded polynomial, with that term separated, is supplied in \texttt{BalancedCertificate.lean}; \texttt{checks/balanced\_certificate.py} independently reconstructs every coefficient using integer binomial arithmetic. Substituting $h=u-v$ and $k=1-u$ in \eqref{eq:certificate} gives $H(u,v)$, since $v+h+k=1$. All terms are nonnegative, and the distinguished term $48v^{25}(1-u)$ is strictly positive. This is an exact finite algebraic certificate, with a polynomial identity and positivity proof in the Lean draft; no numerical sampling is needed for the inference.
+
+Affine interpolation between $G(0)>0$ and $G(uv)>0$ proves the required inequality for all $0\le y\le uv$, including either candidate-minimizing regime and its tie. Interchanging the cherries handles $u\le v$. This proves \eqref{eq:balanced-separation} and the theorem.
+\end{proof}
+
 \section{Mixtures, robustness, and the unequal-pendant boundary}
 \begin{theorem}\label{thm:mixture}
 Take any nonzero finite nonnegative mixture of JC quartet laws on the same true split. In component $i$, the four pendant fidelities are equal to $x_i=z_i^3$ with $0<z_i<1$, and $0\le y_i\le z_i$. Then the actual source-rule weights of the mixture satisfy
@@ -116,6 +206,28 @@ In particular, every finite mixture of positive rates on a fixed equal-pendant q
 Quartet and triplet event probabilities are linear in the mixing weights. In every component, each cross-pair candidate for the trivial weight is minimizing; its same-cherry competitor is larger by the nonnegative quantity in Lemma~\ref{lem:weights}. Therefore the minimum defining each trivial weight also equals the mixture of the individual $D_i$. Apply \eqref{eq:cubic} componentwise and sum. At least one coefficient is positive, so both inequalities remain strict. Normalized coefficients give a probability law; normalization is not needed for the separating inequalities.
 \end{proof}
 This theorem is stated for finite mixtures, which is also the scope of the formal draft. The components may have different pendant lengths and different internal lengths, provided each component satisfies the displayed fidelity inequality.
+
+
+\begin{theorem}\label{thm:balanced-mixture}
+Take a nonzero finite nonnegative mixture of JC quartet laws on the same true split. In component $i$, let the pendant fidelities be $(u_i^6,u_i^6,v_i^6,v_i^6)$, where $0<u_i,v_i<1$, and let $0\le y_i\le u_iv_i$. At $c=100/3$, the actual source-rule weights after mixing satisfy
+\[
+ F_{\rm mix}<D_{\rm mix}/3<P_{\rm mix}.
+\]
+The minimizing trivial-weight candidate may differ between components. In particular, this includes every finite positive-rate mixture on a fixed quartet with pendant lengths $(a,a,b,b)$ and $s\ge(a+b)/6$.
+\end{theorem}
+\begin{proof}
+Let $\lambda_i\ge0$ be the mixing weights, at least one positive. The literal quartet and triplet events are linear in the site law. Hence the source's actual normalizer after mixing is
+\[
+ D_{\rm mix}=\frac12\left\{
+ \min\left(\sum_i\lambda_i C_{x,i},\sum_i\lambda_i S_{x,i}\right)+
+ \min\left(\sum_i\lambda_i C_{z,i},\sum_i\lambda_i S_{z,i}\right)\right\}.
+\]
+For any two families of real numbers and nonnegative coefficients, the minimum of their two weighted sums is at least the weighted sum of their componentwise minima. The same minimum is at most the first weighted sum. Therefore
+\[
+ \sum_i\lambda_i D_{b,i}\le D_{\rm mix}\le\sum_i\lambda_i D_{c,i}.
+\]
+The proof of Theorem~\ref{thm:balanced} established both $F_{b,i}<D_{b,i}/3$ and $D_{c,i}/3<P_{b,i}$. Summing and applying these bounds proves the strict comparisons. This proof allows candidate switches across components; commuting the minimum with mixing would in general be incorrect. Coefficients summing to one give a probability law, but normalization is unnecessary for the homogeneous inequalities.
+\end{proof}
 
 \begin{proposition}\label{prop:robust}
 Let $\delta\le\min\{D/3-F,P-D/3\}$ and suppose empirical or approximate summaries obey
@@ -146,7 +258,7 @@ which here is $2^{-12}<81/10000$. This is the familiar possibility of parsimony 
 \section{Implementation, scope, and formal correspondence}
 \texttt{checks/calculator.py} computes the actual quartet counts, all twelve trivial-weight candidates, their four minima, and the successful percentage interval for each quartet. It accepts four fully observed aligned DNA sequences, or exact rational JC fidelities. Reading an alignment takes linear time in its length; the probability-law evaluator is a fixed finite sum. These operational cost observations and the Python implementation are not Lean theorem targets.
 
-The result answers the source question for an infinite parameter family and all positive mutation rates. It does not establish a universal network-wide threshold. For unequal pendants, the exact site-law evaluator still gives each pointwise interval, but a complete length-space classification remains open. Arbitrary reticulate mixtures, other substitution models, statistical calibration without a model margin, and the behavior of larger-taxon split-extension algorithms also remain open.
+The result answers the source question for an infinite parameter family and all positive mutation rates. It does not establish a universal network-wide threshold. For arbitrary unequal pendants beyond equal pairs within the true cherries, the exact site-law evaluator still gives each pointwise interval, but a complete length-space classification remains open. Arbitrary reticulate mixtures, other substitution models, statistical calibration without a model margin, and the behavior of larger-taxon split-extension algorithms also remain open.
 
 The manuscript and draft proofs were generated and reviewed by AI agents. No original-author endorsement or exhaustive novelty certification is claimed. The original paper was checked directly, along with repository PRs and public literature searches for QuartetSuite threshold analysis; a prior solution of the stated rate-uniform classification was not located. The generic ancestral-state block-DP route in the neighboring question \texttt{yang2014-quartetbased.2} was parked because published network-parsimony algorithms already cover that approach.
 
@@ -158,7 +270,10 @@ Paper statement & Lean declarations in \texttt{RateThreshold}\\
 Lemma~\ref{lem:weights} & \texttt{raw\_true\_formula}, \texttt{raw\_false\_formula}, \texttt{raw\_other\_false\_formula}, \texttt{actual\_pendant\_formula}, \texttt{actual\_mean\_pendant\_formula}, \texttt{quartet\_gap}, \texttt{pendant\_positive}\\
 Proposition~\ref{prop:interval} & \texttt{exact\_threshold\_interval}; positivity and the strict gap are in Lemma~\ref{lem:weights}\\
 Theorem~\ref{thm:uniform} & \texttt{separation}, \texttt{rate\_uniform\_iff}, \texttt{no\_other\_percentage}; \texttt{saturation\_limits}, \texttt{true\_derivative}, \texttt{pendant\_derivative} supply its analytic steps\\
+Lemma~\ref{lem:balanced-weights} & \texttt{balanced\_true\_formula}, \texttt{balanced\_false\_formulas}, \texttt{balanced\_actual\_pendant\_formula}, \texttt{balanced\_actual\_mean\_formula}, \texttt{balanced\_cross\_mean\_formula}\\
+Theorem~\ref{thm:balanced} & \texttt{balanced\_separation}, \texttt{balanced\_rate\_uniform\_iff}; \texttt{balanced\_certificate\_identity} and \texttt{balanced\_certificate\_nonneg} supply the finite certificate\\
 Theorem~\ref{thm:mixture} & \texttt{finite\_mixture\_separation}, \texttt{finite\_mixture\_pendant}\\
+Theorem~\ref{thm:balanced-mixture} & \texttt{balanced\_mixture\_bounds}, \texttt{balanced\_finite\_mixture\_separation}; the definition takes minima after summing component candidates\\
 Proposition~\ref{prop:robust} & \texttt{robust\_threshold} (the three stated summary-error hypotheses)\\
 Proposition~\ref{prop:asymmetric} & \texttt{unequal\_pendant\_obstruction}, \texttt{unequal\_geometry\_certificate}, \texttt{unequal\_length\_certificate}\\
 \bottomrule

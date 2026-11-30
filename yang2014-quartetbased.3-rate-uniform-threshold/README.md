@@ -1,20 +1,23 @@
 # A sharp rate-uniform threshold for QuartetSuite
 
 **Question:** `yang2014-quartetbased.3` (Yang et al., 2014).
-**Status:** partial answer; mathematically reviewed, uncompiled Lean proof drafts.
+**Status:** **Partial** answer; mathematically reviewed, uncompiled Lean proof drafts.
 
-The source filters nontrivial splits whose weight is smaller than **c percent of the average trivial full-split weight**. For a JC quartet with all four pendant lengths `t > 0` and internal length `s > 0`, this package proves:
+The source filters nontrivial splits whose weight is smaller than **c percent of the average trivial full-split weight**. For a JC quartet whose pendant lengths are `(a,a,b,b)` within its two true cherries, with `a,b,s > 0`, this package proves the complete family classification:
 
-> A single percentage works at every positive mutation rate if and only if `s ≥ t/3`. The only possible percentage is **100/3**.
+> A single percentage works at every positive mutation rate if and only if `s ≥ (a+b)/6`. The only possible percentage is **100/3**.
 
-Both comparisons are strict at every finite positive rate, including the boundary `s=t/3`. Sufficiency survives arbitrary finite nonnegative mixtures of admissible equal-pendant quartet laws on the same true split. The actual source-rule normalizer is derived from the four-state law and all twelve triplet-minus-quartet candidates.
+The equal-pendant result `s ≥ t/3` is the special case `a=b=t`. Both comparisons are strict at every finite positive rate, including the boundary. The normalizer uses the actual minimum of all three candidates at each leaf; its minimizing candidate may switch as the two cherry lengths differ. A degree-26 polynomial certificate with 299 positive coefficients handles that switch.
 
-The package also supplies the exact pointwise threshold interval, deterministic perturbation bounds, and an asymmetric positive-edge example where the analogous mean-pendant condition holds but **no threshold can isolate the true split**. These results do not classify larger networks, general unequal pendants, or non-JC models.
+Sufficiency survives arbitrary finite nonnegative mixtures of admissible paired-cherry laws on the same true split, even when different components have different minimizing trivial-weight candidates. The proof takes those minima **after** mixing.
+
+The package also supplies the exact pointwise threshold interval, deterministic perturbation bounds, and an arbitrary unequal-pendant example where the analogous mean-pendant condition holds but no threshold isolates the true split. The overall source question remains **Partial**: larger networks, arbitrary pendant lengths beyond equal pairs within the cherries, and non-JC models are unclassified.
 
 ## Deliverables
 
 - [Paper source](docs/paper.tex) and [PDF](docs/paper.pdf).
 - [Definitions](lean/RateThreshold/Defs.lean), [literal JC calculations](lean/RateThreshold/Model.lean), [polynomial separation](lean/RateThreshold/Separation.lean), [sharp rate classification](lean/RateThreshold/Rates.lean), and [mixtures and robustness](lean/RateThreshold/Mixtures.lean).
+- Paired-cherry extension: [literal model](lean/RateThreshold/BalancedModel.lean), [positive certificate](lean/RateThreshold/BalancedCertificate.lean), [separation](lean/RateThreshold/BalancedSeparation.lean), [all-rate iff](lean/RateThreshold/BalancedRates.lean), and [mixtures with post-mixture minima](lean/RateThreshold/BalancedMixtures.lean).
 - [Exact calculator](checks/calculator.py), [independent checks](checks/verify.py), [research record](RESEARCH.md), [verification record](VERIFICATION.md).
 - Independent Palomar Challenge/Solution targets, pinned Lean project, v0.4 metadata and [submission instructions](SUBMISSION.md).
 
@@ -22,7 +25,10 @@ The package also supplies the exact pointwise threshold interval, deterministic 
 
 ```sh
 python checks/verify.py
+python checks/verify_balanced.py
+python checks/balanced_certificate.py
 python checks/calculator.py --jc 1/8 1/2
+python checks/calculator.py --jc-cherries 1/2 1/4 3/5
 python checks/calculator.py --fasta four_sequences.fasta
 cd docs
 pdflatex -interaction=nonstopmode -halt-on-error paper.tex

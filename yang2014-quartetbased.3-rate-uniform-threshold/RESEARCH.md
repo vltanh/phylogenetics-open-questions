@@ -23,7 +23,7 @@ The proof of the false-weight inequality uses both endpoints in the affine inter
 
 ## Open
 
-- Complete all-rate characterization with unequal pendant lengths.
+- Complete all-rate characterization with arbitrary unequal pendant lengths beyond equal pairs within the true cherries.
 - A single global rule for larger trees/networks, whose trivial weights and reconstructed internal splits need not have these formulas.
 - Other substitution models, reticulate mixtures on different topologies, and unrestricted rate-law inference.
 - Statistical confidence calibration without an externally justified population margin.
@@ -35,3 +35,15 @@ The broad source question remains partial. No modifications to shared catalogue 
 https://link.springer.com/article/10.1186/1752-0509-8-21
 
 The source was read directly, including its PDF Algorithm QuartetA on p.9. Mathematical formulas are independently derived here; no figure or long passage was copied.
+
+## Extension round: 29 November 2026 — overall Partial
+
+The follow-up closes the full paired-cherry family `(a,a,b,b)`: the exact all-rate criterion is `c=100/3` and `s≥(a+b)/6`. No ratio restriction on `a/b` is imposed. The original broad question remains **Partial**.
+
+The literal site-law calculation revealed that the average of cross-pair trivial candidates is not always the source normalizer. One cherry's candidate can switch. Ignoring that minimum would prove the wrong model. The true-split comparison improves relative to the equal-pendant law at fixed geometric-mean fidelity. The cross-candidate false comparison improves too; the switched candidate needs an additional inequality.
+
+For the latter, the exact polynomial after sixth-root substitution has degree 26. Homogenizing in `v`, `u−v`, `1−u` yields 299 positive coefficients; the term `48v^25(1−u)` supplies strictness. The integer generator and Lean polynomial identity record the complete certificate. This turns the exploratory conjecture into a complete algebraic proof for the family. Necessity follows from saturation and a common right-slope lemma for the minimum of candidates.
+
+The mixture extension uses actual post-mixture minima. Its lower bound is the sum of component minima; its upper bound is the sum of cross-candidate means. Exact tests include mixtures for which the actual normalizer is strictly larger than the sum of component normalizers, so no common-minimizer assumption is hidden.
+
+The discovery stopped at this closed family theorem. Arbitrary pendant classification, larger networks, non-JC models, and general reticulate topology mixtures remain open. No claim that the broad source question is solved is made.
