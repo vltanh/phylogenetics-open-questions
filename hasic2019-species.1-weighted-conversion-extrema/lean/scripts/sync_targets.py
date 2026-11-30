@@ -36,10 +36,37 @@ TARGETS=[
  ('ConeFamily','positive_unbounded_gap_unordered','k'),
  ('ConeFamily','zero_conversion_optimum_unordered','S hS l hl'),
  ('ConeFamily','uniform_lca_unordered_iff','d l c hd hl hc'),
+ ('GeneralMarks','reduced_duplication_bound','R hl hr hp'),
+ ('GeneralBound','bounded_capped_history','hS R P hLive d l c hd hl hc'),
+ ('GeneralFinite','bounded_costs_finite','S G d l c'),
+ ('GeneralFinite','optimal_exists','S G hS hG d l c hd hl hc'),
+ ('GeneralCost','cellCost_le','d l c D L C hD hL'),
+ ('GeneralCost','cellCost_attained','d l c D L'),
+ ('GeneralCost','cellCost_add_both','d l c D L a'),
+ ('GeneralCost','transitionCost_le','d l c hd hl hc q k r h t hbal'),
+ ('GeneralCost','transitionCost_formula','d l c q k r'),
+ ('FrontierCost','price_le_pairing','Rs P d l c'),
+ ('FrontierCost','price_attained','Rs d l c'),
+ ('FrontierTerminal','terminal_lower_bound','Rs F k hr d l c hd hl hc'),
+ ('FrontierTerminal','terminal_realization','a F k hF d l c'),
+ ('Frontier','transition_realization','hcut Ps Qs hroutes Ls Rs k r hL hR hseed'),
+ ('Frontier','transition_decomposition','Fs hF hc'),
+ ('FrontierDP','dp_sound','hS h'),
+ ('FrontierDP','root_sound','hS h'),
+ ('FrontierDP','dp_complete','d l c hd hl hc S'),
+ ('FrontierDP','root_complete','hS R P hp d l c hd hl hc'),
+ ('FrontierDP','exact_frontier_optimum','S G hS hG d l c hd hl hc'),
 ]
 
+def namespace(module):
+    if module.startswith('Cone'):return 'Cone.'
+    if module=='GeneralMarks':return 'General.Marked.'
+    if module.startswith('General'):return 'General.'
+    if module.startswith('Frontier'):return 'Frontier.'
+    return ''
+
 def build(solution):
-    header='import WeightedConversion.'+('Main' if solution else 'ConeDefs')+'\n\n'
+    header='import WeightedConversion.'+('Main' if solution else 'FrontierDPDefs')+'\n\n'
     header+='namespace WeightedConversionChallenge\nopen WeightedConversion Tree History Cone\n'
     header+='variable {α : Type*} [DecidableEq α]\n\n'
     bodies=[]
@@ -48,9 +75,14 @@ def build(solution):
         start=text.index('theorem '+name+' ')
         end=text.index(':= by',start)
         signature=text[start:end]
-        prefix='WeightedConversion.'+('Cone.' if module.startswith('Cone') else '')
+        prefix='WeightedConversion.'+namespace(module)
         body='exact '+prefix+name+' '+args if solution else 'sorry'
-        bodies.append(signature+':= by\n  '+body+'\n')
+        scope=''
+        if module.startswith('General'):
+            scope='open WeightedConversion.General'+(' WeightedConversion.General.Marked' if module=='GeneralMarks' else '')+' in\n'
+        elif module.startswith('Frontier'):
+            scope='open WeightedConversion.Frontier in\n'
+        bodies.append(scope+signature+':= by\n  '+body+'\n')
     return header+'\n'.join(bodies)+'\nend WeightedConversionChallenge\n'
 
 
@@ -74,6 +106,11 @@ def main():
     text=json.dumps(cfg,indent=2)+'\n'
     if args.check:assert path.read_text()==text
     else:path.write_text(text)
+    audit='import WeightedConversion.Main\n\n'+''.join(
+        '#print axioms WeightedConversion.'+namespace(m)+n+'\n' for m,n,_ in TARGETS)
+    audit_path=ROOT/'scripts/Audit.lean'
+    if args.check:assert audit_path.read_text()==audit,'Axiom-audit source has drifted'
+    else:audit_path.write_text(audit)
     print(f'{len(TARGETS)} exact Challenge/Solution targets: '+('checked' if args.check else 'generated'))
 
 if __name__=='__main__':main()

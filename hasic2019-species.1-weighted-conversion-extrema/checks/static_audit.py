@@ -33,14 +33,17 @@ def main():
         hits=re.findall(r'\b(?:sorry|admit|axiom|unsafe)\b',strip_comments(p.read_text()))
         if hits:forbidden.append(str(p))
     assert not forbidden,forbidden
-    for name in ('Defs','ConeDefs'):
+    pure_names=('Defs','ConeDefs','GeneralDefs','FrontierDefs','FrontierDPDefs')
+    for name in pure_names:
         defs=(ROOT/'lean/WeightedConversion'/f'{name}.lean').read_text()
         assert not re.search(r'\b(?:theorem|lemma)\s',strip_comments(defs))
+        local_imports=re.findall(r'^import WeightedConversion\.(\w+)$',defs,re.M)
+        assert set(local_imports)<=set(pure_names),(name,local_imports)
     challenge=(ROOT/'lean/palomar/WeightedConversion/Challenge.lean').read_text()
-    assert challenge.splitlines()[0]=='import WeightedConversion.ConeDefs'
-    assert len(re.findall(r'\bsorry\b',strip_comments(challenge)))==30
+    assert challenge.splitlines()[0]=='import WeightedConversion.FrontierDPDefs'
+    assert len(re.findall(r'\bsorry\b',strip_comments(challenge)))==50
     cfg=json.loads((ROOT/'lean/palomar/WeightedConversion/comparator.json').read_text())
-    assert len(cfg['theorem_names'])==30
+    assert len(cfg['theorem_names'])==50
     assert cfg['enable_nanoda'] is True
     metadata=yaml.safe_load((ROOT/'lean/palomar/WeightedConversion/formalization.yaml').read_text())
     schema=json.loads((ROOT/'lean/palomar/WeightedConversion/v0.4.schema.json').read_text())
@@ -58,16 +61,21 @@ def main():
     assert results['status']=='passed'
     cone_results=json.loads((ROOT/'checks/cone-results.json').read_text())
     assert cone_results['status']=='passed'
+    frontier_results=json.loads((ROOT/'checks/frontier-results.json').read_text())
+    assert frontier_results['status']=='passed'
+    tex=(ROOT/'docs/paper.tex').read_text()
+    assert len(re.findall(r'\\begin\{(?:theorem|lemma|corollary)\}',tex))==13
     # A PDF text check accompanies the separately recorded visual review.
     import pymupdf
     doc=pymupdf.open(ROOT/'docs/paper.pdf')
-    assert len(doc)==9
+    assert len(doc)>0
     assert '??' not in ''.join(p.get_text() for p in doc)
     ntheorems=sum(len(re.findall(r'\btheorem\s+\w+',strip_comments(p.read_text()))) for p in proofs)
-    record={'status':'passed','proof_source_theorems':ntheorems,'palomar_targets':30,
-            'metadata_schema':'official v0.4','paper_pages':9,
+    record={'status':'passed','proof_source_modules':len(proofs),
+            'proof_source_theorems':ntheorems,'palomar_targets':50,
+            'metadata_schema':'official v0.4','paper_pages':len(doc),'numbered_paper_results':13,
             'proof_admissions':0,'definition_admissions':0,
-            'challenge_intentional_holes':30,
+            'challenge_intentional_holes':50,
             'lean_compilation':'not run','kernel_or_comparator':'not run',
             'pdf_visual_review':'separate record in AUDIT.md'}
     print(json.dumps(record,indent=2))

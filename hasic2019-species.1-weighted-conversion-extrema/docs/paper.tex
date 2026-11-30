@@ -10,8 +10,8 @@
 \newcommand{\OPT}{\operatorname{OPT}}
 \newcommand{\D}{\mathsf D}
 \newcommand{\Lss}{\mathsf L}
-\title{The sharp weight cone for LCA reconciliation\\
-\large Constructive normalization with gene conversion and exact discounted families}
+\title{Exact weighted reconciliation with gene conversion\\
+\large Finite history bounds, frontier optimization and the sharp LCA cone}
 \author{The-Anh Vu-Le}
 \date{Research draft --- November 29, 2026}
 \begin{document}
@@ -19,29 +19,43 @@
 \begin{abstract}
 Hasi\'c and Tannier left weighted duplication--loss--conversion reconciliation
 open after giving an equal-cost algorithm and a weighted counterexample to
-LCA completion. We characterize the entire weight region in which an optimal
-LCA loss extension exists for every input: for nonnegative duplication, loss
-and conversion costs $d,\ell,c$, it is exactly $c\geq d$, independently of
-$\ell$. The sufficiency proof edits actual extended histories, including
-arbitrary hidden duplications. It simultaneously decreases the number of
-duplications, unpaired losses and conversions, and terminates by a strictly
-decreasing duplication-location potential. A finite normal-cost argument
-establishes attainment even for zero or irrational weights. For every binary
-species tree with $m$ taxa, its doubled-leaf gene tree has unrestricted optimum
-$\min\{md,d+mc\}$, attained by a linear-size construction. This proves the
-sharp converse, defeats LCA for every discount $c<d$, and gives unbounded
-approximation gaps across positive weight triples. Every numbered result has
-a matching concrete Lean source proof; the draft is source-reviewed and
-uncompiled. General optimization outside the cone remains unresolved here.
+LCA completion. We give an exact frontier algorithm for arbitrary observed
+gene topology and all nonnegative event weights, including zero weights.
+Every competitor admits a history of no greater cost with at most $2(n-1)$
+duplications, where $n$ is the number of observed genes. This yields an
+anonymous-lineage cap $2n-1$ and a finite dynamic program over the original
+unrestricted history model. Its canonical implementation uses
+$O(mn^2 2^n)$ arithmetic operations, where $m$ is the number of species.
+We also characterize the entire region admitting an optimal LCA loss
+extension for every input: exactly $c\geq d$, independently of the loss
+cost. There the algorithm specializes to $O(mn^2)$ operations. Concrete
+history edits and a finite-cost argument establish attainment for real
+weights, including irrational values. For every binary species tree on
+$m$ taxa, its doubled-leaf gene tree has exact optimum
+$\min\{md,d+mc\}$, giving sharpness at every discount $c<d$.
+The formal draft proves concrete history, local-price and recurrence
+statements; operation counts and the executable implementation are analyzed
+separately. It is source-reviewed and uncompiled. Polynomial-time
+optimization or hardness outside the LCA cone remains open.
 \end{abstract}
+
+\paragraph{Research status: Claimed.}
+The claim is exact all-weight computation, with exponential dependence on
+the observed gene size, together with the sharp polynomial LCA region.
+General polynomial-time optimization or hardness for $c<d$ remains open.
+The Lean work is a source-reviewed, uncompiled draft; no kernel verification
+or submission is claimed.
 
 \section{Question and exact scope}
 Hasi\'c and Tannier pair a duplication and a loss in the same species into a
 gene conversion \cite{hasic}. Their polynomial algorithm treats equal event
 weights, while their conclusion asks about unequal weights. We address
-catalogue entry \texttt{hasic2019-species.1} by giving a sharp uniform
-characterization for arbitrary observed gene topologies, then an exact
-weighted solution on an infinite family outside that region.
+catalogue entry \texttt{hasic2019-species.1} by giving an exact algorithm at
+all nonnegative weights, a polynomial specialization in a sharp uniform
+weight region, and exact extremal families. The general algorithm is
+exponential in the number of observed genes. The structural witness bound
+and full recurrence are in Section~\ref{sec:frontier}; we first develop the
+LCA cone and retain the earlier theorem numbering.
 
 Throughout, an \emph{LCA loss extension} keeps the native branching events of
 the standard minimum-loss LCA reconciliation and permits its lost leaves to
@@ -72,9 +86,9 @@ attainment, with no positivity or rationality assumption on the weights.
 The proof reduces every competitor to an LCA loss extension inside the cone.
 It does not rely on the source's unit-cost theorem as an oracle. The necessity
 uses the exact doubled-tree formula in Section~\ref{sec:family}. This settles
-the uniform LCA-completion region; it does not classify the complexity of
-weighted optimization outside that region or formalize a general efficient
-completion algorithm.
+the uniform LCA-completion region. The all-weight frontier algorithm below
+handles the complementary region with an exponential state space; a
+polynomial algorithm or hardness classification there remains open.
 
 \section{Concrete source model}
 Let $S$ be a rooted binary species tree. A \emph{species cell} is the subtree
@@ -92,7 +106,11 @@ The source's degree-one stem root is omitted; its initial lineage and any
 ancestral duplications remain, assigned to the crown species cell. The source
 assumes without loss of generality that the observed taxa span the species
 crown. Our statements also allow a proper observed subset and the necessary
-initial speciation path. Genes are distinct leaf occurrences carrying
+initial speciation path, always starting at the supplied species root.
+To reproduce the source convention for a non-spanning input, first restrict
+$S$ to the subtree rooted at the LCA of the observed taxa. This removes
+ancestors above that LCA, not missing-species branches inside the subtree.
+Genes are distinct leaf occurrences carrying
 species labels. The recursive representation omits independent gene names:
 a label-preserving tree isomorphism gives a bijection of leaf occurrences,
 along which any given distinct gene names can be transported.
@@ -401,7 +419,7 @@ $(D,L,C)=(m,0,0)$ and cost $md$. Since it has no losses, extending its losses
 does nothing: every LCA completion is this history as far as the event counts
 are concerned.
 
-For the second history, duplicate once in the ancestral stem. Let the first
+For the second history, duplicate once in the crown species cell. Let the first
 child be the ordinary LCA history. Let the second child follow a copy of the
 whole species tree and lose its gene at every terminal species. Pair each
 terminal loss with that species' observed cherry duplication. These are
@@ -457,21 +475,356 @@ say that a fixed positive weight triple has an unbounded ratio; the exact
 formula quantifies the ratio for every triple. Nor does it disprove the
 published equal-cost theorem.
 
-\section{Formalization and reproducible checks}
-The Lean library uses the literal tree and history constructors above.
-The context edits, same-cell pairing operations, projection isomorphisms
-and decreasing potential are proved from those constructors. No rewrite
-reachability hypothesis, normalization oracle, source unit-cost theorem,
-event bound, or optimizer is assumed. The declaration
-\texttt{general\_optimal\_lca\_iff} quantifies every valid species/gene input
-and an actual \texttt{IsLeast} cost witness. The equivalence between normal
-form and the explicit LCA predicate is proved in both directions.
+\section{All-weight finite witnesses and exact frontiers}\label{sec:frontier}
+In this section $S$ has $m$ distinct species leaves, the nonempty observed
+gene tree $G$ has $n$ leaf occurrences labelled in $S$, and $d,\ell,c\geq0$.
+Every finite extended history is a competitor. In particular, the argument
+does not bound hidden duplications as an input assumption.
 
-\begin{center}\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}}
+\subsection{A finite witness at every nonnegative weight}
+Call a duplication \emph{native} when both children have nonempty observed
+projection, and \emph{hidden} otherwise. Mark exactly the loss occurrences
+used as conversion recipients. A marked history is \emph{protected} if
+every extinct child of a duplication contains a marked loss. It is
+\emph{reduced} if it is protected and no species cell containing a hidden
+duplication contains a marked loss anywhere in the history.
+
+\begin{theorem}[All-weight bounded witnesses and attainment]\label{thm:bounded}
+Every history and pairing for $G$ has a history and pairing of no greater
+cost, with the same observed projection, satisfying
+\[
+ D\leq 2(n-1),\qquad
+ \text{anonymous entries into each species cell}\leq 2n-1,
+ \qquad |V(H)|\leq 2m(2n-1)-1.
+\]
+An anonymous entry is an incoming history root whose observed projection
+is empty. The unrestricted weighted problem has an attained global optimum,
+including at zero and irrational weights; an optimum can be chosen with
+these bounds.
+\end{theorem}
+\begin{proof}
+Mark the recipients of the given pairing. Suppose a hidden duplication in
+cell $U$ has an extinct child $E$ and other child $B$, and some recipient at
+$U$ is marked. Reassign same-cell donor identities so that this duplication
+uses that recipient. Cancel it by one of three literal grafts. If the
+recipient is in the surrounding context, graft $E$ there and replace the
+duplication by $B$. If the recipient lies in $B$, graft $E$ at that recipient
+and keep the resulting $B$. If the recipient lies in $E$, graft $B$ at that
+recipient and keep the resulting $E$. In the last case the formerly extinct
+tree acquires exactly $B$'s projection. These are acyclic subtree
+replacements, including when either child is a single loss. Each removes
+one duplication, one loss and one conversion at the same cell. The
+remaining pairing is legal, the observed projection is unchanged, and the
+cost decreases by exactly $c$.
+
+If no hidden cell has a marked recipient, but a duplication has an extinct
+child with no marked losses, prune that child and suppress the duplication.
+All duplications in the extinct child are hidden. Therefore neither the
+suppressed duplication nor any removed duplication has a converted donor
+at its cell. All removed losses are unpaired by construction. The cost
+decreases by a nonnegative sum of duplication and loss costs. Each edit
+strictly reduces the actual duplication count, so strong induction reaches
+a reduced marked history at no greater cost.
+
+Write $N,H,C$ for its native duplications, hidden duplications and marked
+losses. Every native duplication survives as a distinct branching vertex
+of $G$, giving $N\leq n-1$. Because hidden cells have no marked recipients,
+the matching capacity at every marked cell comes entirely from native
+duplications; hence $C\leq N$. The following slightly stronger charging
+inequality is proved by induction on any protected subtree $T$:
+\[
+ H(T)+\mathbf1\{T\text{ is extinct}\}\min\{1,C(T)\}\leq C(T).
+\]
+An extinct child of a duplication reserves one of its marked leaves; the
+other marks pay for its hidden duplications. At a hidden duplication, use
+one child reservation to pay for that duplication. If both children are
+extinct, the second reservation remains for the parent. Native duplications
+and speciations simply combine the child budgets. Distinct child subtrees
+use disjoint marks. At the live root this gives $H\leq C$, and consequently
+$D=N+H\leq2N\leq2(n-1)$.
+
+For any history in a species tree with distinct labels, at most $D+1$
+lineage roots enter any fixed species cell. Induction adds entries across a
+duplication; a proper species cell can lie below only one daughter of a
+speciation, since the daughter taxon sets are disjoint. Anonymous entries
+are a subset. Thus their number is at most $2n-1$. The constructor bound
+$L+n\leq m(D+1)$ from Lemma~\ref{lem:finite}, and the full binary-tree
+identity $|V(H)|=2(L+n)-1$, prove the node bound.
+
+These bounds leave only finitely many event triples $(D,L,C)$ and therefore
+finitely many real cost values, for any fixed real weights. A raw history
+exists by routing each observed leaf through $S$. Reducing it makes the
+bounded cost set nonempty. Its least element dominates every unrestricted
+competitor by the reduction above, so is a global optimum. Applying the
+same reduction and entry bound to a minimizing witness gives all the stated
+bounds simultaneously.
+\end{proof}
+
+The bound is uniform in the weights and in the original history size.
+It gives a finite search space even when zero-cost events allow infinitely
+many tied raw histories. It does not assert that every optimum has a small
+history, nor that every output of the recurrence must attain the smallest
+possible duplication count.
+
+\paragraph{Rational decision certificates.}
+For binary-encoded nonnegative rational weights and a rational threshold,
+the corresponding weighted-DLC decision problem belongs to NP.
+Theorem~\ref{thm:bounded} supplies an $O(mn)$-vertex history whenever any
+history meets the threshold. A certificate lists its species-cell indices,
+observed gene-occurrence labels and distinct same-cell donor/recipient pairs.
+Species consistency, the projected observed tree, injectivity and the exact
+rational cost can all be checked in polynomial bit time. The argument uses
+the fixed finite input encodings and the bounded witness theorem; this is
+a paper-level complexity interpretation, not a formal Lean complexity-class
+declaration.
+
+\subsection{Local pairing and lineage balance}
+Put $\beta=\max\{0,d+\ell-c\}$. For $D$ duplications and $L$ losses in one
+species cell define
+\[
+ \Phi(D,L)=dD+\ell L-\beta\min\{D,L\}.
+\]
+For a forest of history roots, its optimized price is the sum of $\Phi$
+over species cells. This price is attained by explicit injective pairings:
+use a largest same-cell matching when $d+\ell-c>0$, and no matches otherwise.
+
+\begin{lemma}[Exact local price and canonical balance]\label{lem:local}
+The smallest cost over pairings in a fixed history forest is its optimized
+price. For natural numbers $q,k,r,h,t$ with $k+h=t+r$, define
+$h_0=(r-k)_+$ and $t_0=(k-r)_+$. Then
+\[
+ \Phi(q+h_0,t_0)\leq\Phi(q+h,t),
+\]
+and the canonical local cost equals
+\begin{equation}\label{eq:transition}
+ T(q,k,r)=d\bigl(q+(r-k)_+\bigr)+\ell(k-r)_+
+                       -\beta\min\{q,(k-r)_+\}.
+\end{equation}
+Here $q$ counts native duplications, $k$ anonymous incoming lineages,
+$r$ anonymous lineages passing through a speciation, $h$ hidden
+duplications and $t$ local lost lineages.
+\end{lemma}
+\begin{proof}
+At one cell a pairing of size $C$ has cost
+$dD+\ell L-(d+\ell-c)C$, where $0\leq C\leq\min(D,L)$.
+Choosing the endpoint with lower price proves the first statement.
+Same-cell pairing choices at different cells are independent. In particular,
+the root cell and its two daughter subtrees have disjoint species-cell sets,
+so their optimized prices add exactly.
+
+Let $a=\min(h,t)$. The balance equation gives
+$h=h_0+a$ and $t=t_0+a$. Direct calculation yields
+\[
+       \Phi(D+a,L+a)=\Phi(D,L)+a\min\{d+\ell,c\}.
+\]
+The last term is nonnegative, proving domination. Since at most one of
+$h_0,t_0$ is positive, $\min(q+h_0,t_0)=\min(q,t_0)$, which gives
+\eqref{eq:transition}.
+\end{proof}
+
+\subsection{The concrete recurrence}
+A \emph{frontier} is a collection of disjoint rooted observed subtrees,
+identified by their actual occurrences in $G$. At species cell $s$ write
+$A_s(F,k)$ for the recurrence value with live frontier $F$ and $k$ anonymous
+incoming lineages. Use the cap $B=2n-1$. A state with $k>B$ is inadmissible.
+All leaves of every subtree in $F$ must belong to $s$. For states reachable
+from $(S,\{G\},0)$, $F$ covers exactly the observed leaf occurrences whose
+species belong to $s$: routing preserves each occurrence and sends it into
+its unique species daughter.
+
+At a terminal species, let
+$q=\sum_{g\in F}(|L(g)|-1)$. The recurrence is
+\begin{equation}\label{eq:terminal}
+                  A_s(F,k)=\Phi(q,k).
+\end{equation}
+Every live subtree is expanded by its native duplication topology; all $k$
+anonymous roots are losses. Any additional hidden terminal duplication
+adds one duplication and one loss, which cannot improve the price by
+Lemma~\ref{lem:local}.
+
+At an internal cell $s=(a,b)$, refine each member of $F$ by replacing
+observed branching vertices with their two children, obtaining a frontier
+$J$. This uses $q=|J|-|F|$ native duplications at $s$. Each member $g\in J$
+must admit one of the following exits:
+\begin{itemize}
+\item all its labels lie in $a$: send $g$ unchanged to $a$ and one anonymous
+lineage to $b$;
+\item all its labels lie in $b$: send $g$ unchanged to $b$ and one anonymous
+lineage to $a$;
+\item the two observed root children of $g$ lie in opposite species
+daughters: send one child to each daughter.
+\end{itemize}
+These cases and their orientations are forced by disjoint species labels.
+A refinement with any unrouteable member is rejected. Let $F_a,F_b$ be the
+resulting live frontiers and $e_a,e_b$ the complementary anonymous entries.
+For every $r\geq0$ with $r+e_a,r+e_b\leq B$, take the candidate
+\begin{equation}\label{eq:recurrence}
+ T(q,k,r)+A_a(F_a,r+e_a)+A_b(F_b,r+e_b).
+\end{equation}
+If $F$ is empty and $k=0$, require $r=0$: a forest with no incoming root
+cannot create a lineage. Minimize over all legal refinements and $r$.
+The answer at the species root is $A_S(\{G\},0)$.
+
+\begin{theorem}[Exact frontier recurrence]\label{thm:frontier}
+Every finite schedule of \eqref{eq:terminal}--\eqref{eq:recurrence} is realized
+by a literal history forest with the specified live projections and
+anonymous-root count, whose optimized pairing cost is exactly the schedule
+value. Conversely, every history forest satisfying the anonymous-entry cap
+admits a recurrence schedule of no greater value. Consequently the root
+recurrence has an attained least value equal to the unrestricted weighted
+optimum for $S,G$. This holds for every nonnegative real weight triple.
+\end{theorem}
+\begin{proof}
+For completeness, flatten the duplications at the current species cell in
+an arbitrary history forest. The remaining literal exits are losses or
+speciations. Its native duplication forest gives a refinement $F\to J$;
+the live speciation exits give exactly the legal routing described above.
+The other speciation exits have two extinct children and contribute $r$
+anonymous lineages to each daughter. If $h$ is the number of hidden
+duplications and $t$ the number of local lost leaves, counting extinct
+lineages in this actual forest gives $k+h=t+r$. Thus
+Lemma~\ref{lem:local} bounds its local price from below by $T(q,k,r)$.
+The actual daughter forests contain exactly $r+e_a$ and $r+e_b$ anonymous
+roots. They inherit the cap. Induction on the species tree supplies their
+schedules; species-cell disjointness makes their optimized prices add.
+The terminal case is \eqref{eq:terminal}. No abstract decomposition or
+pruning oracle is assumed: the cuts, routes and counts are obtained by
+recursion over the given history constructors.
+
+For soundness, realize the two daughter schedules inductively. Match their
+live roots to the routing tasks and use $e_a,e_b$ of their anonymous roots
+as the complementary children of one-sided exits. Pair the remaining $r$
+anonymous roots from each daughter into $r$ extinct speciation histories.
+Graft the live exit histories through the native cut, using exactly $q$
+duplications and recovering each prescribed incoming observed tree.
+If $r\leq k$, add $k-r$ local losses. If $r>k$, attach the surplus extinct
+histories to a live incoming root, or to an anonymous incoming root when
+the live frontier is empty. Exactly $r-k$ hidden duplications suffice; the
+empty-state guard guarantees an available root. The result has precisely
+the required incoming roots and local counts, so its price is exactly
+\eqref{eq:recurrence}. Selecting the beneficial same-cell matches attains
+that price with a legal pairing.
+
+Finally, Theorem~\ref{thm:bounded} provides a capped global minimizer. Its
+complete schedule cannot cost more than this minimum. Soundness turns that
+schedule into an unrestricted competitor, so equality holds. Every other
+schedule also realizes an unrestricted competitor and hence has no smaller
+value. This proves both attainment and exactness of the root recurrence.
+\end{proof}
+
+\subsection{Canonical implementation and operation counts}
+The recurrence uses observed occurrences, not merely species-labelled tree
+shapes. Two equal-shaped subtrees at different gene vertices remain distinct.
+The executable assigns integer identifiers to those vertices, represents
+frontiers canonically, and caches each species/frontier boundary calculation
+independently of $k,r$. The Lean semantics permits unordered cut
+orientations and isomorphic observed representatives. Canonical occurrence
+frontiers remove these representation duplicates; the following count
+concerns that canonical implementation, not all syntactic Lean witnesses.
+
+For a binary occurrence tree $T$, let $f(T)$ count its full frontiers and
+$p(T)$ its pairs consisting of a frontier and a refinement. For a leaf both
+counts are one. At an internal node with daughters $A,B$,
+\[
+ f(T)=1+f(A)f(B),\qquad p(T)=f(T)+p(A)p(B).
+\]
+The first term in $p(T)$ chooses the root as the first frontier; its
+refinement is arbitrary. All other pairs split into daughter pairs.
+In fact, for $n=|L(T)|$,
+\begin{equation}\label{eq:paircount}
+                         p(T)\leq\tfrac78\,2^n.
+\end{equation}
+First $f(T)\leq2^{n-1}$ by induction. For $n\geq4$ the recurrence improves
+this to $f(T)\leq1+2^{n-2}\leq\tfrac5{16}2^n$.
+Prove \eqref{eq:paircount} by strong induction. It holds for a leaf.
+If both daughter sizes are at least four, then $n\geq8$ and
+\[
+ p(T)=1+f(A)f(B)+p(A)p(B)
+ \leq1+\tfrac{221}{256}2^n
+ \leq\tfrac{224}{256}2^n=\tfrac78 2^n.
+\]
+For a daughter of size $a=1,2,3$, respectively,
+$(f,p)=(1,1),(2,3),(3,6)$. If the other daughter has $b\geq4$ leaves,
+the same recurrence gives $p(T)\leq1+K_a2^b$, with
+$K_a=19/16,52/16,99/16$. These are bounded by
+$(7/8)2^{a+b}$, respectively, because $2^b\geq16$.
+When both daughter sizes are at most three, the six unordered cases are
+\[
+\begin{array}{c|rrrrrr}
+ (a,b)&(1,1)&(1,2)&(1,3)&(2,2)&(2,3)&(3,3)\\
+ p(T)&3&6&10&14&25&46
+\end{array}
+\]
+and each satisfies \eqref{eq:paircount}. This completes the induction.
+For a fixed species clade, a reachable frontier covers all and only its
+observed leaves. Such a frontier and a
+refinement inject into full-tree frontier pairs by adding all excluded
+observed leaves as singleton occurrences to both frontiers. Hence the same
+bound applies. Disjoint species daughter labels force every route, with no
+additional orientation factor.
+
+Precomputing and indexing a boundary can be done in $O(n^2)$ work per
+nested frontier pair, after precomputing gene-clade containment in each
+species clade.
+For each such pair, the cap leaves $O(n^2)$ choices of $k,r$, each using a
+constant number of arithmetic operations and table lookups with integer
+state identifiers. There are
+$O(m)$ species cells. Thus the recurrence can be evaluated in
+$O(mn^2 2^n)$ exact weight arithmetic/comparison operations in this indexed
+table model. Reconstruction follows the stored
+choices and returns an explicit history and distinct donor/recipient pairs.
+This assumes exact operations on the given weights, not effective input
+access to arbitrary uncomputable real constants. Rational weights are
+supported by exact fraction arithmetic; bit complexity also depends on
+their encoding. The Python reference uses tuple and frozen-set keys and
+therefore has additional structural hashing and object-management overhead;
+the displayed count is not a full Python RAM-time bound. This is an
+exponential exact algorithm, not a large-instance scalability claim.
+
+\paragraph{Polynomial specialization in the LCA cone.}
+For $c\geq d$, Theorem~\ref{thm:cone} allows restriction to normal histories.
+Their native frontier is forced at every species cell. If a gene clade lies
+entirely in one daughter, it exits there unchanged. If its two observed
+children lie in opposite daughters, it exits by native speciation. Otherwise
+at least one child spans the cell, so its root is a native duplication and
+the rule recurses on both children. These alternatives are precisely the
+normal/LCA criterion of Lemma~\ref{lem:lca}. They give one native boundary
+per species cell, independent of the number of extinct entries.
+There are no hidden duplications, so restrict to $r\leq k$. A normal
+history has $D\leq n-1$, hence anonymous cap $n$ suffices. The same terminal
+rule, price formula, decomposition and reconstruction therefore solve the
+normal loss-extension problem with $O(n^2)$ transitions per species cell,
+for $O(mn^2)$ arithmetic operations. This optimizes extinct loss extensions;
+it does not simply score the fixed minimum-loss LCA history. These operation
+counts and the canonical specialization are paper-level algorithm analysis;
+no Lean runtime theorem or Python-to-Lean refinement is claimed.
+
+\paragraph{A hidden-duplication output.}
+For $S=(a,b)$, $G=((a,a),(b,b))$ and weights $(d,\ell,c)=(4,1,0)$,
+the solver returns optimum $4$ with $(D,L,C)=(3,2,2)$, using one hidden
+ancestral duplication and two terminal conversions. The fixed LCA history
+costs $8$. This is the smallest doubled-tree instance illustrating why the
+all-weight recurrence must allow $r>k$.
+
+\section{Formalization and reproducible checks}
+The library uses literal tree and history constructors. Concrete proofs
+establish context edits, recipient pairing, projection isomorphisms, event
+bounds and frontier transitions. They assume no rewrite, normalization,
+decomposition or optimization oracle. The universal cone theorem quantifies
+every valid species/gene input and an actual \texttt{IsLeast} witness, using
+the two-way normal/LCA equivalence.
+
+The general \texttt{exact\_frontier\_optimum} declaration gives a common
+attained least value of the literal schedule relation and the unrestricted
+history-cost set, with an actual history and pairing witness. The entry cap,
+decomposition and reconstruction are conclusions of concrete proofs.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}}
 \toprule
 Paper result & Lean declarations\\
 \midrule
+\endhead
 Theorem~\ref{thm:cone} & \texttt{Cone.general\_optimal\_lca\_iff},
 \texttt{Cone.general\_lca\_weight\_iff},
 \texttt{Cone.normal\_doubled\_no\_losses}\\
@@ -491,13 +844,26 @@ Corollary~\ref{cor:threshold} & \texttt{strict\_improvement\_iff},
 \texttt{Cone.uniform\_lca\_unordered\_iff}\\
 Corollary~\ref{cor:ratio} & \texttt{Cone.positive\_unbounded\_gap\_unordered},
 \texttt{Cone.zero\_conversion\_optimum\_unordered}\\
+Theorem~\ref{thm:bounded} & \texttt{General.bounded\_capped\_history},
+\texttt{General.optimal\_exists},
+\texttt{General.Marked.reduced\_duplication\_bound}\\
+Lemma~\ref{lem:local} & \texttt{General.cellCost\_attained},
+\texttt{General.cellCost\_add\_both},
+\texttt{General.transitionCost\_le},
+\texttt{General.transitionCost\_formula},
+\texttt{Frontier.price\_attained}\\
+Theorem~\ref{thm:frontier} & \texttt{Frontier.transition\_decomposition},
+\texttt{Frontier.transition\_realization},
+\texttt{Frontier.dp\_sound}, \texttt{Frontier.dp\_complete},
+\texttt{Frontier.exact\_frontier\_optimum}\\
 \bottomrule
-\end{tabular}
-\end{center}
+\end{longtable}}
 All declarations are in namespace \texttt{WeightedConversion}; the
-\texttt{Cone} prefix denotes its subnamespace. The 30 standalone
+\texttt{Cone}, \texttt{General} and \texttt{Frontier} prefixes denote subnamespaces.
+The 50 standalone
 Challenge/Solution targets copy their source signatures exactly. Challenge
-imports only the two pure definition modules. Solution applies the source
+imports only the pure definition-module chain through \texttt{FrontierDPDefs}.
+Solution applies the source
 proofs. The doubled-family theorem and all its cost corollaries use the same
 unordered \texttt{GeneralCosts} domain as the general cone. The earlier
 canonical-order declarations remain as explicit specializations. The library and Solution have no intentional proof holes or custom
@@ -514,28 +880,45 @@ strict potential descent and coordinatewise domination. It also checks
 costs. A separate bounded raw-history enumeration covers 6,361 root states,
 40 matching signatures and 240 exact optimum comparisons for the doubled
 family, together with 788 direct construction witnesses. A 10,001-taxon
-caterpillar exercises the iterative linear-size solver. These finite checks
+caterpillar exercises the iterative linear-size solver.
+
+The new frontier checker enumerates 12,063 raw history states independently
+of frontier transitions, performs 152 exact bounded-history optimum
+comparisons and validates 292 reconstructed histories and pairings.
+It also performs 76 cone comparisons, 32 additional random general/cone
+comparisons and 32 comparisons beyond the duplication cutoff, and includes
+the hidden-duplication example above. The reconstruction checker re-erases
+the literal history, checks each same-cell occurrence pair and recomputes
+its rational cost independently of the recurrence. An independent agent
+reviewed the executable recurrence and witness construction, the all-weight
+bound, finite attainment, local price, and final concrete boundary bridge.
+These finite checks
 corroborate the universal proofs; they are not formalized Python refinements
 or replacements for the proofs.
 
-\section{Remaining optimization questions}
-The general weighted question is only partially settled. Inside $c\geq d$,
-the theorem reduces optimization to loss extensions of a fixed LCA
-reconciliation, without asserting that its minimum-loss representative is
-already optimal. A weighted lost-lineage dynamic program is recorded in
-\texttt{CHECKPOINT.md}; its recurrence-to-history proof and efficient
-implementation are outside the numbered results and formal targets.
-Outside the cone, the doubled-tree formula gives exact values and
-counterexamples, but arbitrary gene topology, a general efficient algorithm,
-and hardness remain unresolved in this work. No catalogue-wide solved status
-is claimed.
+\section{Remaining complexity questions}
+Exact optimization at arbitrary nonnegative weights is now supplied by a
+finite recurrence in the original history model. The state bound is
+exponential in $n$; it does not settle whether the weighted problem has a
+polynomial algorithm for $c<d$, or whether that region is hard. The sharp
+LCA cone determines exactly when canonical native events suffice uniformly,
+but failure of that restricted representation is not itself a hardness
+proof. A more economical representation of live occurrence frontiers, a
+faster parameterized algorithm, or a source-model hardness reduction would
+strengthen the result in the direction of the original question.
+
+The cone specialization also leaves room for faster evaluation of its
+anonymous-lineage recurrence. Any such speedup must retain arbitrary
+extinct loss extensions and prove the required structural property of the
+value functions; the fixed minimum-loss LCA history does not suffice.
 
 \paragraph{Provenance and review.}
 The-Anh Vu-Le directed this investigation. OpenAI Codex agents developed the
 argument, wrote the manuscript and Lean draft, and conducted mathematical
 and source reviews, including an independent review of the general LCA
-bridge and finite-attainment proof. Searches of the original title and
-weighted conversion literature found no later result establishing the sharp
+bridge, finite-attainment proof and all-weight frontier construction.
+Refreshed searches of the original title and weighted conversion literature
+found no later primary result establishing the weighted algorithm, sharp
 cone or exact family. This bounded search is not a priority certification
 or source-author endorsement.
 
