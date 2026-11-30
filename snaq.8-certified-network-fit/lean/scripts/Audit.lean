@@ -1,0 +1,30 @@
+import NetworkFit.Main
+
+#print axioms NetworkFit.evidence_nonneg
+#print axioms NetworkFit.evidence_mean
+#print axioms NetworkFit.finite_markov
+#print axioms NetworkFit.profile_lower
+#print axioms NetworkFit.profile_valid
+#print axioms NetworkFit.certificate_valid
+#print axioms NetworkFit.profile_antitone
+#print axioms NetworkFit.fitted_point_upper
+#print axioms NetworkFit.training_valid
+#print axioms NetworkFit.predictive_positive
+#print axioms NetworkFit.predictive_normalized
+#print axioms NetworkFit.polya_positive
+#print axioms NetworkFit.polya_normalized
+#print axioms NetworkFit.polya_closed
+#print axioms NetworkFit.universal_mass
+#print axioms NetworkFit.iid_count_likelihood
+#print axioms NetworkFit.iid_projection
+#print axioms NetworkFit.rayFit_bounds
+#print axioms NetworkFit.ray_maximum
+#print axioms NetworkFit.rayEnvelope_positive
+#print axioms NetworkFit.tree_ray_envelope
+#print axioms NetworkFit.envelope_certificate
+#print axioms NetworkFit.lower_le_profile
+#print axioms NetworkFit.nested_size_valid
+#print axioms NetworkFit.product_invalid
+#print axioms NetworkFit.relaxation_gap
+#print axioms NetworkFit.saturated_no_power
+#print axioms NetworkFit.mixture_dominated
