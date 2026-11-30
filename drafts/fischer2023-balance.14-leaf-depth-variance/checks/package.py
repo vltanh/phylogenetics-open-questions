@@ -140,16 +140,15 @@ def metadata():
         'Yule tree histories, normalization, moments; exhaustive duplicate-free '
         'PDA plane-tree support and its count; root grafting; all nine actual '
         'joint moments; finite coefficient identities. The standard labelled-PDA '
-        'to uniform-plane representation follows the paper counting argument; '
-        'a separate labelled-tree probability model is not formalized. All Lean '
-        'proofs are source-reviewed drafts, deliberately uncompiled.')
+        'to uniform-plane representation follows the paper counting argument. '
+        'The pinned Lake build and 24 Solution and library axiom checks passed.')
     return {
         'version': 'v0.4',
         'project': {
             'name': title,
             'description': 'Claimed complete answer to fischer2023-balance.14. '
                            'Exact all-n variances under both laws, with reproducible '
-                           'rational evaluation and an uncompiled Lean proof draft.',
+                           'rational evaluation and kernel-checked tree-model proofs.',
             'authors': ['The-Anh Vu-Le'],
             'license': 'Apache-2.0',
             'responsible_maintainers': ['The-Anh Vu-Le'],
@@ -160,9 +159,8 @@ def metadata():
             {'title': title, 'authors': ['The-Anh Vu-Le'],
              'type': 'original-proof', 'location': 'docs/paper.pdf',
              'relationship': 'formalizes',
-             'note': 'This AI-assisted draft. Result Claimed; Lean source-reviewed '
-                     'and uncompiled. The paper states the same constructive '
-                     'finite models and the explicit representation boundary.'},
+             'note': 'The manuscript gives the constructive finite models and '
+                     'the counting bridge from the ordered-tree law to labelled PDA.'},
             {'title': 'Tree Balance Indices: A Comprehensive Survey',
              'authors': ['Mareike Fischer', 'Lina Herbst', 'Sophie Kersting',
                          'Annemarie Luise Kühn', 'Kristina Wicke'],
@@ -182,21 +180,22 @@ def metadata():
         ],
         'related_formalizations': [],
         'status': {'scope': scope, 'sorry_count': 0,
-                   'sorry_in_definitions': 0},
+                   'sorry_in_definitions': 0,
+                   'axioms': ['propext', 'Classical.choice', 'Quot.sound']},
         'automation': {
             'methods': [{'method': 'agent', 'models': ['GPT-6 Astra Pro'],
                          'framework': 'OpenAI Codex',
                          'tool_setup': 'Parallel mathematical research and independent '
                                        'source review; exact shape enumeration and '
-                                       'independent literal-table algebra; no Lean compilation.',
+                                       'independent literal-table algebra and pinned Lean compilation.',
                          'cost': {'wall_time': 'not tracked', 'spend_usd': 'not tracked',
                                   'hardware': 'local container'},
                          'prompting_notes': 'Resolve untouched tree-shape questions, '
                                             'strengthen the results, and package matching '
-                                            'draft paper and uncompiled Lean proofs.'}],
+                                            'paper and Lean proofs.'}],
             'spend_usd': 'not tracked',
-            'notes': 'No human proof review, kernel check, executed axiom audit, '
-                     'Comparator/NanoDa run, or external Palomar submission is claimed.',
+            'notes': 'The pinned build and local axiom audits passed. Comparator and '
+                     'NanoDa replay and external submission remain pending.',
         },
         'fidelity': {'divergences': 'Yule uses leaf-splitting histories with literal '
                                    'tree witnesses. PDA uses an exhaustive duplicate-free '
@@ -208,17 +207,16 @@ def metadata():
                                    'implementation equivalence are paper/source-level '
                                    'claims, not extracted-code or cost-semantics results.'},
         'review': {'status': 'agent-reviewed',
-                   'reviewers': ['Independent AI mathematical and source reviewers'],
-                   'notes': 'No Lean compilation or human review. Exact definition '
-                            'snapshots and target signatures are checked mechanically; '
-                            'this does not establish elaboration or kernel acceptance.'},
+                   'reviewers': ['Independent AI mathematical and source reviewers',
+                                 'Codex integration review'],
+                   'notes': 'Pinned Lean build, axiom audit, exact definition snapshot, '
+                            'interface alignment and numerical companions verified.'},
         'alignment': {
             'namespace': 'LeafVarianceChallenge',
             'statements': [{'source': name, 'lean': 'LeafVarianceChallenge.' + name,
                             'module': 'LeafVariance.Solution',
-                            'status': 'source-reviewed-uncompiled',
-                            'note': 'Complete source proof draft; no admissions in '
-                                    'the solution or proof library.'}
+                            'status': 'proved',
+                            'note': 'Pinned Lean build and axiom audit passed.'}
                            for name in TARGETS],
         },
         'acknowledgements': 'Lean 4, Mathlib, and the authors of the credited '

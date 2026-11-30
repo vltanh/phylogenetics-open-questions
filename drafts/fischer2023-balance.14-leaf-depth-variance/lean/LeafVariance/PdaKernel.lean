@@ -5,7 +5,7 @@ namespace LeafVariance
 abbrev Sequence := ℕ → ℚ
 
 def convolution (f g : Sequence) (n : ℕ) : ℚ :=
-  ∑ ij ∈ Finset.antidiagonal n, f ij.1 * g ij.2
+  ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, f ij.1 * g ij.2
 
 def euler (f : Sequence) (n : ℕ) : ℚ := (n : ℚ) * f n
 
@@ -30,7 +30,8 @@ theorem kernel_choose (r : ℤ) (n : ℕ) :
       rw [pda_kernel_succ, ih, pow_succ]
       have h := choose_step (-(r : ℚ) / 2) n
       field_simp [hn]
-      linear_combination 4 * (-4 : ℚ) ^ n * h
+      simp only [neg_div] at h ⊢
+      linear_combination 4 * h
 
 /-- Generalized Vandermonde, proved from the rational binomial theorem. -/
 theorem kernel_convolution (r s : ℤ) (n : ℕ) :
@@ -38,16 +39,16 @@ theorem kernel_convolution (r s : ℤ) (n : ℕ) :
   unfold convolution
   simp_rw [kernel_choose]
   have hsum :
-      (∑ ij ∈ Finset.antidiagonal n,
+      (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
         ((-4 : ℚ) ^ ij.1 * Ring.choose (-(r : ℚ) / 2) ij.1) *
         ((-4 : ℚ) ^ ij.2 * Ring.choose (-(s : ℚ) / 2) ij.2)) =
       (-4 : ℚ) ^ n *
-        ∑ ij ∈ Finset.antidiagonal n,
+        ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
           Ring.choose (-(r : ℚ) / 2) ij.1 * Ring.choose (-(s : ℚ) / 2) ij.2 := by
     rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro ij hij
-    have h := Finset.mem_antidiagonal.mp hij
+    have h := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
     rw [← h, pow_add]
     ring
   rw [hsum, ← Ring.add_choose_eq n (Commute.all _ _)]
@@ -71,7 +72,7 @@ theorem euler_kernel (r : ℤ) (n : ℕ) :
     euler (coeffKernel r) n =
       ((r : ℚ) / 2) * (coeffKernel (r + 2) n - coeffKernel r n) := by
   unfold euler
-  linear_combination (kernel_raise r n) / 2
+  linear_combination -(kernel_raise r n) / 2
 
 theorem convolution_add_left (f g h : Sequence) (n : ℕ) :
     convolution (fun k => f k + g k) h n = convolution f h n + convolution g h n := by

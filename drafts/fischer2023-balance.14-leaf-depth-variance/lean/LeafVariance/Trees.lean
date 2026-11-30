@@ -64,8 +64,8 @@ theorem splitDepths_shift (xs : List ℚ) (c : ℚ) :
   induction xs with
   | nil => rfl
   | cons d ds ih =>
-      simp [splitDepths, ih, List.map_map, Function.comp_def,
-        add_assoc, add_comm, add_left_comm]
+      simp only [List.map_cons, splitDepths, ih, List.map_map, Function.comp_def]
+      rw [show d + c + 1 = d + 1 + c by ring]
 
 theorem Tree.grow_depths (t : Tree) :
     t.grow.map Tree.depths = splitDepths t.depths := by
@@ -78,7 +78,7 @@ theorem Tree.grow_depths (t : Tree) :
         (fun d => d + 1))) hl
       have hright := congrArg (List.map (fun zs => (l.depths ++ zs).map
         (fun d => d + 1))) hr
-      simpa only [List.map_map, Function.comp_def] using congrArg₂ List.append hleft hright
+      simpa only [List.map_map, List.map_append, Function.comp_def] using congrArg₂ (fun xs ys : List (List ℚ) => xs ++ ys) hleft hright
 
 /-- The list of all leaf-splitting histories, retaining multiplicities of outcomes. -/
 def depthHistories : ℕ → List (List ℚ)
@@ -181,8 +181,11 @@ theorem statistics_splitDepths (xs : List ℚ) :
           _ = (ds.map (updateStats (statistics ds))).map
                 (fun x i => d ^ i.val + x i) := by rw [ih]
           _ = ds.map (updateStats (statistics (d :: ds))) := by
-                simp only [List.map_map, Function.comp_def, statistics_cons,
-                  updateStats_add]
+                simp only [List.map_map, Function.comp_def]
+                apply List.map_congr_left
+                intro e _
+                rw [statistics_cons]
+                exact (updateStats_add d e (statistics ds)).symm
 
 theorem sum_map_add {α : Type*} (xs : List α) (f g : α → ℚ) :
     (xs.map (fun x => f x + g x)).sum = (xs.map f).sum + (xs.map g).sum := by

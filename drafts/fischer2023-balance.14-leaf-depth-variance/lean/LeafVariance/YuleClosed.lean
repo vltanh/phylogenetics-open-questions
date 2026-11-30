@@ -64,8 +64,9 @@ theorem yule_W_closed (k : ℕ) :
   unfold jet1 yuleMean
   rw [jet0_small 1 k (by omega) (by omega),
     jet0_small 2 k (by omega) (by omega), jetH_harmonic]
-  norm_num [risingFactor, harmonic_succ, harmonic] <;>
-    field_simp [h1, h2] <;> ring
+  simp only [harmonic_succ (k+1)]
+  norm_num [risingFactor, harmonic, Finset.sum_range_succ] <;>
+    push_cast <;> field_simp [h1, h2] <;> ring
 
 theorem yule_W2_closed (k : ℕ) :
     yuleMoment k (fun x => varianceNumerator x ^ 2) =
@@ -80,14 +81,16 @@ theorem yule_W2_closed (k : ℕ) :
     jet0_small 2 k (by omega) (by omega),
     jet0_small 3 k (by omega) (by omega),
     jet0_small 4 k (by omega) (by omega), jetH_harmonic, jetH2_harmonic]
-  norm_num [risingFactor, harmonic_succ, harmonic2_succ, harmonic, harmonic2] <;>
-    field_simp [h1, h2, h3, h4] <;> ring
+  simp only [harmonic_succ (k+3), harmonic_succ (k+2), harmonic_succ (k+1),
+    harmonic2_succ (k+3), harmonic2_succ (k+2), harmonic2_succ (k+1)]
+  norm_num [risingFactor, harmonic, harmonic2, Finset.sum_range_succ] <;>
+    push_cast <;> field_simp [h1, h2, h3, h4] <;> ring
 
 theorem leafVariance_numerator (xs : List ℚ) (h : xs.length ≠ 0) :
     leafVariance xs = varianceNumerator (statistics xs) / (xs.length : ℚ) ^ 2 := by
   have hq : (xs.length : ℚ) ≠ 0 := by exact_mod_cast h
   simp only [leafVariance, varianceNumerator, statistics_zero, statistics_one]
-  simp only [statistics]
+  norm_num [statistics]
   field_simp [hq] <;> ring
 
 theorem yule_expectation_statistic (k : ℕ) (a : ℚ) (f : List ℚ → ℚ) (g : Stats → ℚ)

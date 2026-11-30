@@ -199,15 +199,19 @@ theorem rootPolynomial_expanded (j : Fin 9) (n : ℚ) (l r : Tree) :
 
 theorem splitSum_rootExpanded (j : Fin 9) (n : ℕ) :
     splitSum n (rootExpanded j (n : ℚ)) = rootUpdate rawMoment j n := by
+  change splitSum n (fun l r => rootExpanded j (n : ℚ) l r) = _
   fin_cases j <;> dsimp only [rootExpanded, rootUpdate] <;>
     simp only [splitSum_add, splitSum_scale, splitSum_product,
-      Function.iterate_succ_apply', Function.iterate_zero, id_eq, euler, rawMoment] <;> ring
+      Function.iterate_succ_apply', Function.iterate_zero, id_eq, euler] <;>
+    delta rawMoment <;> ring
 
 theorem rawMoment_recurrence (j : Fin 9) (n : ℕ) :
     rawMoment j n = (if j = 0 then leafSequence n else 0) + rootUpdate rawMoment j n := by
   rw [rawMoment_split]
-  simp_rw [rootPolynomial_expanded]
-  rw [splitSum_rootExpanded]
+  have hExpanded : rootPolynomial j (n : ℚ) = rootExpanded j (n : ℚ) := by
+    funext l r
+    exact rootPolynomial_expanded j n l r
+  rw [hExpanded, splitSum_rootExpanded]
 
 theorem candidate_zero (j : Fin 9) : candidate j 0 = 0 := by
   fin_cases j <;> norm_num [candidate, series00, series01, series02, series10,
@@ -216,14 +220,18 @@ theorem candidate_zero (j : Fin 9) : candidate j 0 = 0 := by
 /-- The complete table is checked by Vandermonde and the coefficient shift. -/
 theorem candidate_recurrence (j : Fin 9) (n : ℕ) :
     candidate j n = (if j = 0 then leafSequence n else 0) + rootUpdate candidate j n := by
-  fin_cases j <;>
-    dsimp only [candidate, rootUpdate, series00, series01, series02, series10,
-      series11, series20, series21, series30, series40] <;>
-    simp only [Function.iterate_succ_apply', Function.iterate_zero, id_eq] <;>
-    simp_rw [leafSequence_kernel, convolution_add_left_seq, convolution_add_right_seq,
-      convolution_sub_left_seq, convolution_sub_right_seq,
-      convolution_scale_left_seq, convolution_scale_right_seq,
-      kernel_convolution_seq, euler_add_seq, euler_sub_seq, euler_scale_seq, euler_kernel_seq] <;>
+  fin_cases j <;> dsimp only [candidate, rootUpdate]
+  all_goals
+    delta series00 series01 series02 series10 series11 series20 series21 series30 series40
+    norm_num
+    simp only [Function.iterate_succ_apply', Function.iterate_zero, id_eq,
+      ← neg_mul,
+      leafSequence_kernel, convolution_add_left, convolution_add_right,
+      convolution_sub_left, convolution_sub_right, convolution_scale_left, convolution_scale_right,
+      convolution_add_left_seq, convolution_add_right_seq, convolution_sub_left_seq,
+      convolution_sub_right_seq, convolution_scale_left_seq, convolution_scale_right_seq,
+      kernel_convolution, kernel_convolution_seq, euler_add, euler_sub, euler_scale, euler_kernel,
+      euler_add_seq, euler_sub_seq, euler_scale_seq, euler_kernel_seq]
     norm_num <;> ring
 
 theorem rootUpdate_congr (A B : Fin 9 → Sequence) (j : Fin 9) (n : ℕ)
@@ -235,14 +243,14 @@ theorem rootUpdate_congr (A B : Fin 9 → Sequence) (j : Fin 9) (n : ℕ)
 /-- Uniqueness is by leaf number. Endpoints vanish because there is no zero-leaf tree. -/
 theorem rawMoment_candidate (n : ℕ) (j : Fin 9) : rawMoment j n = candidate j n := by
   induction n using Nat.strong_induction_on generalizing j with
-  | h n ih =>
+  | ind n ih =>
       have hc (i k : Fin 9) :
           convolution (rawMoment i) (rawMoment k) n =
             convolution (candidate i) (candidate k) n := by
         unfold convolution
         apply Finset.sum_congr rfl
         intro pq hpq
-        have hp := Finset.mem_antidiagonal.mp hpq
+        have hp := Finset.HasAntidiagonal.mem_antidiagonal.mp hpq
         by_cases h0 : pq.1 = 0
         · simp [h0, rawMoment_zero, candidate_zero]
         by_cases h1 : pq.2 = 0

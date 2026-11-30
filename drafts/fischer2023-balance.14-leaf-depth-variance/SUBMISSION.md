@@ -1,6 +1,6 @@
 # Palomar preparation
 
-**Claimed mathematical result; source-reviewed, uncompiled Lean draft.** The package is prepared for submission review. It has not been submitted to or accepted by Palomar.
+**Claimed mathematical result with kernel-checked Yule and ordered-tree variance theorems.** The package is prepared for submission review. It has not been submitted to or accepted by Palomar.
 
 This directory follows `fischer2025-perfect.3-fixing-taxon-extremum`: paper under `docs/`, proof library under `lean/LeafVariance/`, independent Challenge and matching Solution under `lean/palomar/LeafVariance/`, pinned dependencies, strict Comparator configuration, official-schema metadata, and a deterministic archive.
 
@@ -37,7 +37,7 @@ The script synchronizes the independent interfaces, compares all target signatur
 
 ## Downstream Lean validation
 
-These steps are provided for the recipient and **were not executed during preparation**:
+The pinned build and the library axiom audit can be reproduced with the following commands.
 
 ```sh
 cd lean
@@ -55,6 +55,6 @@ cd lean
 lake comparator --config=palomar/LeafVariance/comparator.json --json
 ```
 
-The configuration enables NanoDa and fixes every definition (`definition_names: []`). Resolve any elaboration/API mismatch before claiming kernel verification. Retain the downstream build, axiom, and Comparator reports with any actual submission.
+The configuration enables NanoDa and fixes every definition (`definition_names: []`). Comparator and NanoDa replay remain pending.
 
 Lean is pinned to `leanprover/lean4:v4.37.0-rc1`. Mathlib is pinned by `lake-manifest.json` to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, with the dependency commits preserved from the reference layout. The official v0.4 metadata schema is bundled at `lean/palomar/formalization.schema.json`. The exact Python versions used for optional symbolic/schema validation are recorded in `checks/requirements-validation.txt`.

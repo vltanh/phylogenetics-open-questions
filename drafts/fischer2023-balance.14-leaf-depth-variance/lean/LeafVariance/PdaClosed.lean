@@ -9,7 +9,7 @@ def pdaCentralRatio (n : ℕ) : ℚ :=
 theorem pda_kernel_succ (r : ℤ) (n : ℕ) :
     coeffKernel r (n+1) = coeffKernel r n *
       ((4*(n : ℚ)+2*(r : ℚ))/((n : ℚ)+1)) := by
-  simp [coeffKernel, Finset.prod_range_succ]
+  simp [coeffKernel, Finset.prod_range_succ, div_mul_div_comm]
 
 theorem pda_catalan_succ (n : ℕ) :
     catalanWeight (n+1) = catalanWeight n *
@@ -93,8 +93,12 @@ theorem pda_kernel_factor (r n : ℕ) (hr : 1 ≤ r) (hr' : r ≤ 11) (hn : 1 �
     have haQ : (1 : ℚ) ≤ (a : ℚ) := by exact_mod_cast ha
     have den : (a : ℚ)+1 ≠ 0 := by linarith
     have odd : 2*(a : ℚ)-1 ≠ 0 := by linarith
-    interval_cases r <;> norm_num [pdaFactor] <;> push_cast <;>
-      field_simp [den, odd] <;> ring
+    interval_cases r <;> norm_num [pdaFactor] <;> push_cast
+    all_goals
+      generalize hodd : 2*(a : ℚ)-1 = q at odd ⊢
+      field_simp [den, odd]
+      subst q
+      ring
   have all : ∀ m : ℕ, coeffKernel (r : ℤ) (m+1) =
       catalanWeight (m+1) * pdaFactor r ((m+1 : ℕ) : ℚ)
         (pdaCentralRatio (m+1)) := by
@@ -131,6 +135,7 @@ theorem pda_mean_closed (n : ℕ) (hn : 1 ≤ n) : pdaMean n=pdaMeanClosed n := 
   have hc : catalanWeight n ≠ 0 := ne_of_gt (pda_catalan_pos n hn)
   have hnQ : (n : ℚ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
   unfold pdaMean pdaMeanNumerator series01 series20 pdaMeanClosed
+  norm_num at h1 h2 h3 h4 h5
   rw [h0, hm, h1, h2, h3, h4, h5]
   norm_num [pdaFactor] <;> field_simp [hc, hnQ] <;> ring
 
@@ -154,6 +159,7 @@ theorem pda_variance_closed (n : ℕ) (hn : 1 ≤ n) :
   unfold pdaVariance
   rw [pda_mean_closed n hn]
   unfold pdaSecond pdaSecondNumerator series02 series21 series40
+  norm_num at h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11
   rw [h0, hm, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11]
   norm_num [pdaFactor, pdaMeanClosed, pdaVarianceClosed] <;>
     field_simp [hc, hnQ] <;> ring

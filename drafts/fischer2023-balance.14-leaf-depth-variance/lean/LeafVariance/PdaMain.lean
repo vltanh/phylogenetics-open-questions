@@ -9,7 +9,10 @@ theorem pdaSum_congr (n : ℕ) (f g : Tree → ℚ)
 
 theorem rawMoment_count (n : ℕ) :
     rawMoment 0 n = ((planeTrees n).length : ℚ) := by
-  simp [rawMoment, pdaSum, treeMonomial, degrees, sum_map_constant]
+  have hConstant : treeMonomial 0 = (fun _ => (1 : ℚ)) := by
+    funext t
+    norm_num [treeMonomial, degrees]
+  rw [rawMoment, pdaSum, hConstant, sum_map_constant, mul_one]
 
 /-- Normalizing constant of the finite uniform experiment. -/
 theorem planeTrees_count (n : ℕ) (hn : 1 ≤ n) :

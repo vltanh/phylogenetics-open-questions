@@ -2,7 +2,7 @@
 
 **Question:** `fischer2023-balance.14` — Tree shape and balance, theoretical.  
 **Result:** **Claimed**, complete for both requested models and every positive leaf count.  
-**Formal status:** source-reviewed Lean proof draft, **not compiled or kernel-checked**.
+**Formal status:** pinned Lean build and all 24 Solution and library axiom checks passed.
 
 For leaf depths $d_1,\ldots,d_n$, write
 
@@ -69,4 +69,4 @@ python3 checks/verify_yule_certificates.py
 python3 checks/package.py
 ```
 
-The Palomar interface contains 24 target holes in the independent Challenge, and 91 literal primitive definitions. The proof library and Solution contain no admissions or added axioms. These are source checks; no Lean compilation, kernel verification, Comparator/NanoDa execution, human review, or external Palomar submission has occurred.
+The Palomar interface fixes 91 literal primitive definitions and contains 24 intended theorem placeholders in the independent Challenge. Each Solution and library target depends only on `propext`, `Classical.choice`, and `Quot.sound`. The standard identification of the PDA shape law with the uniform ordered-tree experiment is proved in the manuscript. Comparator and NanoDa replay remain pending.

@@ -9,7 +9,7 @@ The empty list at n=0 removes both endpoints of each antidiagonal. -/
 noncomputable def planeTrees : ℕ → List Tree
   | 0 => []
   | 1 => [.leaf]
-  | n + 2 => (Finset.antidiagonal (n + 2)).attach.toList.flatMap fun p =>
+  | n + 2 => (Finset.HasAntidiagonal.antidiagonal (n + 2)).attach.toList.flatMap fun p =>
       if hp : 0 < p.val.1 ∧ 0 < p.val.2 then
         (planeTrees p.val.1).flatMap fun l =>
           (planeTrees p.val.2).map (fun r => .fork l r)
@@ -17,21 +17,23 @@ noncomputable def planeTrees : ℕ → List Tree
 termination_by n => n
 decreasing_by
   all_goals
-    have hsum := Finset.mem_antidiagonal.mp p.property
+    have hsum := Finset.HasAntidiagonal.mem_antidiagonal.mp p.property
     omega
 
 theorem planeTrees_leaves (n : ℕ) (t : Tree) (ht : t ∈ planeTrees n) :
     t.leaves = n := by
   induction n using Nat.strong_induction_on generalizing t with
-  | h n ih =>
+  | ind n ih =>
       rcases n with _ | (_ | n)
       · simp [planeTrees] at ht
-      · simp only [planeTrees, List.mem_singleton] at ht
+      · change t ∈ planeTrees 1 at ht
+        simp only [planeTrees, List.mem_singleton] at ht
         subst t
         rfl
-      · rw [planeTrees] at ht
+      · change t ∈ planeTrees (n+2) at ht
+        rw [planeTrees] at ht
         obtain ⟨p, hp, ht⟩ := List.mem_flatMap.mp ht
-        have hsum := Finset.mem_antidiagonal.mp p.property
+        have hsum := Finset.HasAntidiagonal.mem_antidiagonal.mp p.property
         split_ifs at ht with hpos
         · obtain ⟨l, hl, ht⟩ := List.mem_flatMap.mp ht
           obtain ⟨r, hr, rfl⟩ := List.mem_map.mp ht
@@ -44,7 +46,7 @@ noncomputable def pdaSum (n : ℕ) (f : Tree → ℚ) : ℚ :=
   ((planeTrees n).map f).sum
 
 noncomputable def splitSum (n : ℕ) (f : Tree → Tree → ℚ) : ℚ :=
-  ∑ ij ∈ Finset.antidiagonal n,
+  ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
     ((planeTrees ij.1).map fun l =>
       ((planeTrees ij.2).map fun r => f l r).sum).sum
 
@@ -91,7 +93,7 @@ theorem pdaSum_graft (n : ℕ) (f : Tree → ℚ) :
       splitSum n (fun l r => f (.fork l r)) := by
   rcases n with _ | (_ | n)
   · norm_num [pdaSum, planeTrees, splitSum, leafSequence]
-  · norm_num [pdaSum, planeTrees, splitSum, leafSequence, Finset.antidiagonal]
+  · norm_num [pdaSum, planeTrees, splitSum, leafSequence, Finset.HasAntidiagonal.antidiagonal]
   · have hn : n + 2 ≠ 1 := by omega
     simp only [pdaSum, planeTrees, sum_flatMap, Finset.sum_map_toList,
       leafSequence, if_neg hn, zero_mul, zero_add]
@@ -125,7 +127,8 @@ theorem sum_square_shift (xs : List ℚ) :
 
 theorem treeS_fork (l r : Tree) :
     treeS (.fork l r) = treeS l + treeS r + ((l.leaves + r.leaves : ℕ) : ℚ) := by
-  simp [treeS, Tree.depths, sum_shift, List.sum_append]
+  simp [treeS, Tree.depths, List.sum_append]
+  ring
 
 theorem treeQ_fork (l r : Tree) :
     treeQ (.fork l r) = treeQ l + treeQ r +
@@ -164,7 +167,7 @@ theorem rawMoment_split (j : Fin 9) (n : ℕ) :
   unfold splitSum
   apply Finset.sum_congr rfl
   intro ij hij
-  have hsum := Finset.mem_antidiagonal.mp hij
+  have hsum := Finset.HasAntidiagonal.mem_antidiagonal.mp hij
   congr 1
   apply List.map_congr_left
   intro l hl

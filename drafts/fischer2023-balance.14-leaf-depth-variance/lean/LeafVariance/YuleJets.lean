@@ -192,7 +192,8 @@ theorem yule_W (k : ℕ) :
     expansion52 expansion53 hzero k).1
   simp only [initial51] at h1
   simp only [initial52, initial53, zero_mul, add_zero] at h2
-  simp_rw [first_decomposition]
+  rw [show varianceNumerator = (fun x => cert51 x + cert52 x) from
+    funext first_decomposition]
   rw [yuleMoment_add, h1, h2]
   ring
 

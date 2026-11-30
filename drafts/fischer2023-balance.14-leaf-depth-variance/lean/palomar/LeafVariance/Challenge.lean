@@ -371,7 +371,7 @@ def pdaVarianceClosed (n : ℕ) : ℚ :=
 abbrev Sequence := ℕ → ℚ
 
 def convolution (f g : Sequence) (n : ℕ) : ℚ :=
-  ∑ ij ∈ Finset.antidiagonal n, f ij.1 * g ij.2
+  ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, f ij.1 * g ij.2
 
 def euler (f : Sequence) (n : ℕ) : ℚ := (n : ℚ) * f n
 
@@ -383,7 +383,7 @@ def series00 (n : ℕ) : ℚ :=
 noncomputable def planeTrees : ℕ → List Tree
   | 0 => []
   | 1 => [.leaf]
-  | n + 2 => (Finset.antidiagonal (n + 2)).attach.toList.flatMap fun p =>
+  | n + 2 => (Finset.HasAntidiagonal.antidiagonal (n + 2)).attach.toList.flatMap fun p =>
       if hp : 0 < p.val.1 ∧ 0 < p.val.2 then
         (planeTrees p.val.1).flatMap fun l =>
           (planeTrees p.val.2).map (fun r => .fork l r)
@@ -391,14 +391,14 @@ noncomputable def planeTrees : ℕ → List Tree
 termination_by n => n
 decreasing_by
   all_goals
-    have hsum := Finset.mem_antidiagonal.mp p.property
+    have hsum := Finset.HasAntidiagonal.mem_antidiagonal.mp p.property
     omega
 
 noncomputable def pdaSum (n : ℕ) (f : Tree → ℚ) : ℚ :=
   ((planeTrees n).map f).sum
 
 noncomputable def splitSum (n : ℕ) (f : Tree → Tree → ℚ) : ℚ :=
-  ∑ ij ∈ Finset.antidiagonal n,
+  ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
     ((planeTrees ij.1).map fun l =>
       ((planeTrees ij.2).map fun r => f l r).sum).sum
 

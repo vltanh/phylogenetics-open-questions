@@ -32,5 +32,5 @@ The main contribution is the pair of variance formulas, not the previously known
 - PDA coefficients were derived independently twice, using root grafting and Laurent-polynomial generating functions.
 - `checks/verify.py` enumerates all 19,767 unordered rooted binary shapes with 1–16 leaves. It constructs Yule probabilities recursively and PDA probabilities from shape symmetries, independently of the moment recurrences. All 32 exact rational variance comparisons and all probability normalizations pass.
 - The Lean source contains actual leaf-splitting histories and actual ordered-tree sums. Their moment recurrences are proved from these objects; the final moment equations are not hypotheses.
-- The Lean files were inspected against the pinned Mathlib source and independently reviewed by other agents. **Lean was not compiled or kernel-checked.** The draft contains no proof admissions or added axioms; this is not a claim of completed machine verification.
+- The integration review repaired the Lean proof scripts on pinned Mathlib. All 24 Solution targets and their library counterparts passed the axiom audit with only the three permitted standard axioms.
 - The package is prepared for Palomar review. It has not been submitted to or accepted by Palomar.

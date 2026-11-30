@@ -1,6 +1,6 @@
 # Verification record
 
-**Mathematical status: Claimed. Formal status: source-reviewed, uncompiled.**
+**Mathematical status: Claimed. Formal status: the pinned Lean build and all 24 Solution and library axiom checks passed.**
 
 The paper's claims cover every positive leaf count under both Yule and PDA laws. Finite checks complement the stated proofs; they do not establish the results for arbitrary leaf counts.
 
@@ -26,16 +26,18 @@ The Python evaluator uses the same displayed rational formulas. Its equivalence 
 | Definition dependency screen | No reference to any proof-library theorem, including helper theorems, occurs in the independent snapshot |
 | Admission/source scan | Zero `sorry`, `admit`, custom `axiom`, `unsafe`, or `native_decide` tokens in uncommented proof-library/Solution source |
 | Metadata | Validated against the bundled official Palomar v0.4 JSON schema |
+| Lean and Mathlib | Pinned Lake build passed for the library and Palomar targets |
+| Compiled axiom audit | All 24 Solution targets and their 24 library counterparts use only `propext`, `Classical.choice`, and `Quot.sound` |
 
 Results from the arithmetic checks are recorded in `checks/verification-results.json`, `checks/pda-table-results.json`, and `checks/yule-certificate-results.json`. The PDA checker was written by an independent review agent and uses exact standard-library rational polynomial arithmetic. The Yule checker uses Sympy only for the finite polynomial comparisons; the evaluator and enumeration need no external Python dependency.
 
 Source review also checked the root graft identities, simultaneous strong-induction argument, relevant pinned Mathlib APIs, and consistency of the independent target definitions. The snapshot scanner is a source-level dependency check, not an elaborated dependency or axiom audit.
 
-## Checks not executed
+## External verification
 
-No Lean compilation or kernel checking was requested or performed. The supplied proofs may still contain elaboration, tactic, or API issues. No compiled `#print axioms` audit, Comparator/NanoDa run, human proof review, or Palomar submission/acceptance has occurred.
+Comparator and NanoDa replay, peer review, and Palomar submission remain pending.
 
-The independent Challenge intentionally contains exactly 24 target `sorry` holes. The Solution and proof library contain none. Comparator's `definition_names` is empty: every definition is fixed, with no definition-hole exceptions. Its permitted axioms are the standard `propext`, `Quot.sound`, and `Classical.choice`; `checks/audit_axioms.py` is supplied to enforce this set after a future build.
+The independent Challenge intentionally contains exactly 24 target `sorry` holes. The Solution and proof library contain none. Comparator's `definition_names` is empty: every definition is fixed, with no definition-hole exceptions. Its permitted axioms are the standard `propext`, `Quot.sound`, and `Classical.choice`; `checks/audit_axioms.py` checks this set against the compiled library.
 
 ## Reproduction
 

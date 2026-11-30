@@ -17,8 +17,8 @@ theorem planeTrees_complete (t : Tree) : t ∈ planeTrees t.leaves := by
       have pr := Tree.leaves_pos r
       let m := l.leaves + r.leaves - 2
       have total : l.leaves + r.leaves = m + 2 := by dsimp [m]; omega
-      have member : (l.leaves, r.leaves) ∈ Finset.antidiagonal (m + 2) :=
-        Finset.mem_antidiagonal.mpr total
+      have member : (l.leaves, r.leaves) ∈ Finset.HasAntidiagonal.antidiagonal (m + 2) :=
+        Finset.HasAntidiagonal.mem_antidiagonal.mpr total
       rw [Tree.leaves, total, planeTrees]
       apply List.mem_flatMap.mpr
       refine ⟨⟨(l.leaves, r.leaves), member⟩, by simp, ?_⟩
@@ -60,7 +60,7 @@ ordered children. Thus averaging over planeTrees is uniform on actual trees. -/
 theorem planeTrees_nodup (n : ℕ) : (planeTrees n).Nodup := by
   classical
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       rcases n with _ | (_ | n)
       · simp [planeTrees]
       · simp [planeTrees]
@@ -68,14 +68,15 @@ theorem planeTrees_nodup (n : ℕ) : (planeTrees n).Nodup := by
         apply List.nodup_flatMap.mpr
         constructor
         · intro p _
-          have total := Finset.mem_antidiagonal.mp p.property
+          have total := Finset.HasAntidiagonal.mem_antidiagonal.mp p.property
           split_ifs with positive
           · exact forkLists_nodup _ _
               (ih p.val.1 (by omega)) (ih p.val.2 (by omega))
           · exact List.nodup_nil
-        · apply ((Finset.antidiagonal (n+2)).attach.nodup_toList).pairwise_of_forall_ne
+        · apply ((Finset.HasAntidiagonal.antidiagonal (n+2)).attach.nodup_toList).pairwise_of_forall_ne
           intro p _ q _ different
           intro t ht hu
+          dsimp only at ht hu
           split_ifs at ht with positiveP
           · split_ifs at hu with positiveQ
             · obtain ⟨l, hl, ht⟩ := List.mem_flatMap.mp ht

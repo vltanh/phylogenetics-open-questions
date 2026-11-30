@@ -1,8 +1,4 @@
-"""Enforce the permitted axiom set after a successful Lean build.
-
-This future validation command is provided but was not executed while
-preparing the source-reviewed, uncompiled draft.
-"""
+"""Check the compiled library targets against the permitted axiom set."""
 from pathlib import Path
 import json
 import re
