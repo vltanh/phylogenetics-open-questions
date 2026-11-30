@@ -1,0 +1,289 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Midpoint contacts characterize every minimum spanning tree of a tree metric}
+\author{Research draft for catalogue question leclerc1995.4}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Leclerc (1995), Section 7, asks for a simple relation between a tree
+metric's minimum spanning trees and its valued $X$-tree representation,
+beyond the chain case. We give a complete characterization, including
+all ties, by independent local choices at finitely many nearest-taxon
+midpoint contacts. The characterization yields a product formula for
+the number of minimum spanning trees and linear arithmetic algorithms
+for their weight, count and one witness from the weighted $X$-tree.
+A four-point argument recognizes edges belonging to some MST
+without reconstructing the tree. The result is a mathematical claim
+pending review; the Lean draft covers the identified algebraic and
+reachability statements.
+\end{abstract}
+
+\section{Question and previous work}
+Let $(X,d)$ be a finite tree metric with distinct taxa, $n=|X|\ge2$,
+represented by a finite geometric tree $G$ whose edges have positive
+lengths, with labelled points at vertices (subdivide to make this true).
+Contract zero edges and remove unlabelled dangling branches if needed;
+the metric assumption means different labels never coincide. The
+complete graph on $X$ has edge weights $d(x,y)$.
+Leclerc's first specific research question in Section 7, p.~234,
+as recorded in the catalogue, asks for the relationship of a minimum
+spanning tree (MST) of $d$ to the $X$-tree itself.
+Leclerc's earlier work \cite{leclerc94} and Leclerc--Makarenkov
+\cite{lm98}, Section 4.2, use MSTs to abridge a tree metric with
+$2n-3$ entries, subject to a tie rule in one construction.
+This addresses representation and reconstruction, not necessarily
+the structure and enumeration of all MSTs.
+We use standard Kruskal/cut facts and the classical Pr\"ufer bijection,
+not new general graph algorithms. Targeted searches for tree metric
+MST midpoint and Voronoi descriptions and Leclerc's follow-ups
+identified these related works but not the contact product theorem.
+The full 1995 paper was not retrievable in this audit; its question is
+taken in scope from the repository catalogue. We therefore do not
+claim publication priority or an exhaustive literature review.
+
+\section{An exact pair criterion}
+For $x\ne y$, put $\lambda=d(x,y)>0$ and let $p$ be their midpoint.
+Call $z$ a blocker if both $d(x,z)$ and $d(y,z)$ are strictly less than
+$\lambda$.
+\begin{lemma}[Midpoint identity]\label{lem:mid}
+If the projection of $z$ onto $[x,y]$ is at distance $t$ from $x$
+and the perpendicular branch length is $h$, then, with $r=\lambda/2$,
+\[
+\max(h+t,h+2r-t)=h+r+|t-r|=r+d(p,z).
+\]
+Consequently there is no blocker exactly when $x,y$ are both nearest
+taxa to $p$.
+\end{lemma}
+\begin{proof}
+Split into $t\le r$ and $t\ge r$. The two expressions are the distances
+to the endpoints and the midpoint distance is $h+|t-r|$.
+\end{proof}
+
+A cut separating $x$ and $y$ is light for $xy$ if all crossing edges
+have weight at least $\lambda$. A short walk uses only edges of
+weight strictly less than $\lambda$, with a zero-step walk permitted.
+\begin{theorem}[Pair criterion]\label{thm:pair}
+For any symmetric real function $d$ with zero diagonal, $d(x,y)>0$,
+and the four-point inequality
+\[
+d(a,b)+d(c,e)\le
+\max(d(a,c)+d(b,e),d(a,e)+d(b,c)),
+\]
+the following are equivalent: no blocker for $xy$; a light cut for
+$xy$ exists; there is no short walk from $x$ to $y$.
+For a tree metric these conditions are equivalent to $xy$ belonging
+to at least one MST, and to $x,y$ being nearest labels at their midpoint.
+\end{theorem}
+\begin{proof}
+A light cut prevents a short walk. Conversely take the set of points
+reachable from $x$ by short walks; if $y$ is not in it, every crossing
+edge is at least $\lambda$. A light cut rules out a blocker, since
+$z$ on either side has one of its two edges crossing.
+For the remaining implication, assume there is no blocker and set
+$A=\{u:d(x,u)\le d(y,u)\}$. Symmetry, the zero diagonal and positivity
+put $x$ in $A$ and $y$ outside. For $u\in A$ and $v\notin A$,
+the no-blocker condition gives $d(y,u)\ge\lambda$ and
+$d(x,v)\ge\lambda$. Furthermore
+$d(x,u)+d(v,y)<d(x,v)+d(y,u)$.
+The four-point inequality on $(x,v,y,u)$ forces
+$d(x,v)+d(y,u)\le d(x,y)+d(v,u)$, and hence $d(u,v)\ge\lambda$.
+So $A$ is light. Tree metrics satisfy the four-point condition;
+Lemma~\ref{lem:mid} supplies the midpoint equivalence.
+Finally, if a light cut exists, add $xy$ to any MST not containing it:
+the resulting cycle has an edge crossing the cut distinct from $xy$,
+of weight at least $\lambda$; exchange preserves optimality.
+If a short walk exists, an MST containing $xy$ can delete it and
+replace it by a short-walk edge crossing the resulting cut,
+strictly reducing cost. This proves the assertion including ties.
+\end{proof}
+
+\section{The local product decomposition}
+A contact is a point $p$ in $G$ with nearest-label distance $r(p)>0$
+at which the set of nearest labels meets at least two components of
+$G\setminus\{p\}$. Call the nonempty nearest-label groups in these
+components $N_1(p),\ldots,N_{k(p)}(p)$ and set $a_i(p)=|N_i(p)|$.
+Every such $p$ is the midpoint of any pair chosen from distinct
+groups, so there are finitely many contacts. Two nearest labels
+in the same group have distance strictly less than $2r(p)$,
+since their paths to $p$ share a segment of positive length.
+Two nearest labels in different groups have distance $2r(p)$.
+
+\begin{theorem}[All MSTs, with ties]\label{thm:all}
+For every contact $p$ independently, choose any ordinary labelled
+spanning tree on the $k(p)$ group indices. For each edge $ij$ of this
+local tree choose one label in $N_i(p)$ and one in $N_j(p)$, independently,
+and add their pair to a graph on $X$. The union over all contacts is
+an MST of $d$. Every MST arises uniquely from these choices.
+Consequently
+\[
+\begin{split}
+ \sum_p(k(p)-1)&=n-1,\\
+ w_{\mathrm{MST}}&=\sum_p2r(p)(k(p)-1),\\
+ \#\mathrm{MST}&=\prod_p\left[
+ \left(\prod_{i=1}^{k(p)}a_i(p)\right)
+ \left(\sum_{i=1}^{k(p)}a_i(p)\right)^{k(p)-2}\right].
+\end{split}
+\]
+\end{theorem}
+\begin{proof}
+Fix one distinct weight $\lambda>0$ and put $r=\lambda/2$.
+The connected components of the graph of edges strictly below
+$\lambda$ correspond to the components of the union of open
+radius-$r$ balls about the labels in $G$. Indeed two such balls meet
+if and only if the distance of their centers is strictly less than
+$2r$ (use the midpoint for sufficiency). A finite union of open
+connected sets has connected components exactly the unions along
+the intersection graph. Each resulting component $U$ is open and
+convex in the tree: any connected subset of a tree contains the
+unique segment between any two of its points.
+
+At a contact of radius $r$ the point itself is outside all open
+balls. Each nearest group belongs to one distinct component $U$;
+same-group labels have pair distance less than $\lambda$ and different
+groups cannot be joined by a chain of short edges, by the pair
+criterion. Conversely, if $\overline U$ contains this contact $p$,
+a ball in the finite union defining $U$ has $p$ in its closure.
+Its center is at distance $r$ (not less because $p$ is outside the
+union). Thus the components incident to $p$ are exactly the groups.
+Every edge of weight $\lambda$ between two different components
+is eligible by the no-short-walk condition of Theorem~\ref{thm:pair}
+and so has exactly one contact midpoint. It joins labels in different
+groups there. Conversely all such pairs at that contact give exactly
+these parallel edges between the two components.
+
+Construct the bipartite incidence graph whose vertices are the
+strict components $U$ and contacts $p$ of radius $r$, with incidence
+when $p\in\overline U$. This graph is a forest. Otherwise take a
+simple alternating cycle; between consecutive contacts on it the
+unique segment is in the closure of the intervening $U$ and its
+relative interior is in $U$. To see the latter, approximate each
+endpoint by points of $U$; each interior point separates the two
+ends into distinct branches and is on the segment between sufficiently
+close approximants, hence is in $U$. The interiors of the segments
+for different components are disjoint, and no interior contains any
+contact of radius $r$. The concatenation would therefore be an
+embedded cycle in the tree $G$, a contradiction.
+
+After contracting the strictly shorter components, the weight
+$\lambda$ graph thus consists of cliques with parallel edges at the
+contacts, glued along single vertices in a forest pattern. More
+explicitly, replacing each contact node of its incidence forest by
+a connected tree on the adjacent component vertices preserves
+connectivity and acyclicity: a connected incidence component with
+$u$ ordinary nodes and $c$ contact nodes has $u+c-1$ incidence
+edges, so the replacement has $\sum_p(k(p)-1)=u-1$ edges.
+Conversely any spanning forest of the contracted multigraph
+must span each contact clique internally. A path outside that
+clique between two of its component vertices would give a second
+route between them in the incidence forest, which is impossible.
+Its restriction to a clique is therefore a tree, with one choice
+of original edge for each group-pair used. This proves precisely
+the local choices at level $\lambda$.
+
+Kruskal's algorithm characterizes all MSTs as arbitrary maximal
+forests at each distinct level after contracting the components
+of the preceding levels. For completeness, every MST has the maximal
+possible number of edges of weight at most each threshold:
+if not, adding an edge of weight at most the threshold joining
+distinct components of its threshold forest gives a cycle with
+an edge of higher weight to remove. Conversely saturation at all
+thresholds gives the weight of Kruskal's MST (the counts determine
+the multiset of edge weights). Thus choices at each level are
+independent of lower-level choices, because the contracted
+components themselves depend only on the input graph and threshold.
+Together with the forest argument this proves the bijection.
+The first two formulas count and weigh its edges.
+
+At a single contact the number of choices for a group-index tree
+$\tau$ is $\prod_{ij\in E(\tau)}a_i a_j=\prod_i a_i^{\deg_\tau i}$.
+By the Pr\"ufer bijection, the degree of group $i$ is one plus its
+multiplicity in a word of length $k-2$. Summing gives
+$(\prod_i a_i)(\sum_i a_i)^{k-2}$, including $k=2$ and repeated
+weights. Independence gives the product over contacts.
+\end{proof}
+
+\section{Algorithms directly on the valued tree}
+\begin{corollary}
+Given the weighted $X$-tree with $N$ vertices, its MST weight, exact
+MST count, and one MST are computable in $O(N+n)$ arithmetic operations
+and $O(N+n)$ storage (not bit complexity). The complete family is
+described by $O(n)$ nearest-group references.
+\end{corollary}
+\begin{proof}
+A two-pass rerooting traversal computes, for every oriented edge
+$uv$, the minimum distance from $u$ to any label on the $v$ side,
+the number of tied minimizers, and one representative. Use the
+associative summary operation that retains the smaller distance
+or adds counts on equality and keeps one representative. Add the
+edge length on transfer; the summary for a labelled vertex includes
+distance zero and count one. The bottom-up and top-down passes
+compute all exclusions of one incident branch in linear total
+degree using prefix/suffix summaries. All relevant sides contain
+labels after pruning. At a vertex, retain the branches whose minimum
+equals the overall nearest distance and require at least two and
+positive distance. These are exactly its contact groups.
+For an edge of length $\ell$ with endpoints $u,v$, let $a,b$ be the
+minimum distances from $u,v$ to labels in their own sides, respectively.
+The only possible interior contact is at distance
+$(\ell+b-a)/2$ from $u$; retain it if this is strictly between $0$
+and $\ell$. Its two groups are exactly the nearest labels in the
+two sides, with the stored counts and representatives. This
+lists every contact once, including vertex ties.
+Compute the weight and count using Theorem~\ref{thm:all}. For a witness,
+choose a star on group indices and use the representatives. Since
+$\sum_p(k(p)-1)=n-1$ and $k(p)\ge2$, the total group references
+$\sum_p k(p)\le2(n-1)$; repeated multiplication for each nonnegative
+integer exponent uses $O(n)$ operations overall. The references
+are vertex/directed-edge nearest sets, not explicit repeated label
+lists. Exact integer multiplication cost and arithmetic on real
+edge lengths are not included in the unit-cost arithmetic bound.
+\end{proof}
+An equal-length star gives one contact with $k=n$ and $a_i=1$,
+hence $n^{n-2}$ MSTs. If all complete-graph weights are distinct, every
+contact has two singleton groups, hence one MST. No chain restriction,
+binary-tree assumption, or genericity is used. For $n=1$ the empty
+product is one and the weight and edge count are zero.
+
+\section{Draft formalization and reproduction}
+The Lean declarations \texttt{midpoint\_distance},
+\texttt{noBlocker\_iff\_lightCut}, \texttt{lightCut\_iff\_no\_short\_walk}
+and \texttt{noBlocker\_iff\_no\_short\_walk} are exactly the algebraic
+identity and abstract four-point/cut/reachability assertions of
+Lemma~\ref{lem:mid} and Theorem~\ref{thm:pair}.
+For the counting calculation define $F_a(0)=1$ and
+$F_a(j+1)=\sum_i a_i F_a(j)$. Induction gives
+$F_a(j)=(\sum_i a_i)^j$. These two equalities (power and local
+product factor) are \texttt{wordMass\_eq\_pow} and
+\texttt{local\_count\_formula}. The geometric tree realization,
+MST exchange proof, forest-of-contacts bijection, Pr\"ufer
+bijection and algorithmic complexity are paper proofs, not
+mechanized in this version. The draft library and Solution
+contain no intentional omitted proofs; Challenge contains intentional
+statement placeholders. Neither Lean nor Comparator has been run,
+so kernel verification and Palomar acceptance are not asserted.
+The independent Python checker enumerates every labelled spanning
+tree for a range of small integer-weighted $X$-trees using
+Pr\"ufer words, independently checking the full edge support, weights,
+counts and local spanning-tree conditions. Tests are not a substitute
+for the unbounded proofs.
+
+\begin{thebibliography}{9}
+\bibitem{leclerc95} B. Leclerc. Minimum spanning trees for tree
+metrics: abridgements and adjustments. \emph{Journal of Classification}
+12 (1995), 207--241. \href{https://doi.org/10.1007/BF03040856}{doi:10.1007/BF03040856}.
+\bibitem{leclerc94} B. Leclerc. Adjustments of tree metrics based
+on minimum spanning trees. In \emph{New Approaches in Classification
+and Data Analysis}, 1994, 128--135.
+\href{https://doi.org/10.1007/978-3-642-51175-2_13}{doi:10.1007/978-3-642-51175-2\_13}.
+\bibitem{lm98} B. Leclerc and V. Makarenkov. On some relations between
+2-trees and tree metrics. \emph{Discrete Mathematics} 192 (1998),
+223--249. \href{https://doi.org/10.1016/S0012-365X(98)00073-9}{doi:10.1016/S0012-365X(98)00073-9}.
+\bibitem{kruskal} J. B. Kruskal. On the shortest spanning subtree of a
+graph and the traveling salesman problem. \emph{Proc. Amer. Math.
+Soc.} 7 (1956), 48--50.
+\end{thebibliography}
+\end{document}
