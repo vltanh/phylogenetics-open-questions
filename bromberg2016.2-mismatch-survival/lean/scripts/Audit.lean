@@ -1,0 +1,34 @@
+import MismatchSurvival.Solution
+
+#print axioms MismatchSurvivalChallenge.foreign_balanced
+#print axioms MismatchSurvivalChallenge.paired_balanced
+#print axioms MismatchSurvivalChallenge.plain_balanced
+#print axioms MismatchSurvivalChallenge.run_product
+#print axioms MismatchSurvivalChallenge.run_expansion
+#print axioms MismatchSurvivalChallenge.coordinate_suffix_cons
+#print axioms MismatchSurvivalChallenge.offset_target_coordinate
+#print axioms MismatchSurvivalChallenge.offset_sequence_sum
+#print axioms MismatchSurvivalChallenge.pattern_program_law
+#print axioms MismatchSurvivalChallenge.foreign_prefix_event
+#print axioms MismatchSurvivalChallenge.paired_prefix_event
+#print axioms MismatchSurvivalChallenge.word_survival_exit
+#print axioms MismatchSurvivalChallenge.stopping_pattern_partition
+#print axioms MismatchSurvivalChallenge.survival_difference
+#print axioms MismatchSurvivalChallenge.expected_survival_difference
+#print axioms MismatchSurvivalChallenge.group_candidate_rates
+#print axioms MismatchSurvivalChallenge.prefix_mass_formula
+#print axioms MismatchSurvivalChallenge.normalizer_pos
+#print axioms MismatchSurvivalChallenge.expected_exit_factor
+#print axioms MismatchSurvivalChallenge.observation_transform
+#print axioms MismatchSurvivalChallenge.transform_is_moment
+#print axioms MismatchSurvivalChallenge.finite_mixture_identifiability
+#print axioms MismatchSurvivalChallenge.survival_mixture_identifiability
+#print axioms MismatchSurvivalChallenge.filtered_endpoints
+#print axioms MismatchSurvivalChallenge.endpoint_recovery
+#print axioms MismatchSurvivalChallenge.dispersion_identity
+#print axioms MismatchSurvivalChallenge.dispersion_zero_iff
+#print axioms MismatchSurvivalChallenge.moment_logconvex
+#print axioms MismatchSurvivalChallenge.ratio_increasing
+#print axioms MismatchSurvivalChallenge.single_rate_recovery
+#print axioms MismatchSurvivalChallenge.single_amplitude_recovery
+#print axioms MismatchSurvivalChallenge.ratio_error_bound

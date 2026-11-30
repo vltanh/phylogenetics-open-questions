@@ -1,0 +1,160 @@
+# Mismatch survival with heterogeneous local homology
+
+**Question:** `bromberg2016.2` (SlopeTree with mismatches, 2016).
+
+This package develops an exact conditional population-level extension.  Given the stated
+fixed-start expected exit law, a normalized first difference of mismatch-survival counts
+followed by a known-background filter produces power moments
+of the homologous match probabilities.  The main result identifies any mixture
+of at most `s` distinct probabilities from `2s` transformed moments.  A three-moment
+dispersion certificate distinguishes a single rate from genuine heterogeneity.
+
+The observable statistic uses one fixed set of candidate starts for all lengths, including
+all pairs of starts with room for a chosen maximum window inside each input protein.
+The sequence model has independent sites and uniform marginals.  Off-diagonal comparisons
+are handled by a backwards finite-kernel argument, including overlapping windows.  The
+collection may have arbitrary permutations, gains and losses of whole homologous blocks.
+Within-block indels, nonuniform composition, SlopeTree's nit scores and its filtering pipeline
+are outside this result.
+
+**Status:** reviewed research draft; the original practical question remains partial.
+Lean was reviewed as source, without compilation.  No kernel verification or Palomar
+submission is claimed.  The negative-binomial law and finite moment inversion are classical;
+the candidate contribution is their exact combination for mismatch-survival
+counts with unknown background amplitude and heterogeneous local homology.
+
+## Layout
+
+[Paper PDF](docs/paper.pdf) and [LaTeX source](docs/paper.tex) contain the manuscript;
+`lean/MismatchSurvival/` contains the proof draft;
+`lean/palomar/MismatchSurvival/` the independent challenge and solution; `checks/` the exact
+arithmetic checks and prototype.  The layout follows
+`fischer2025-perfect.3-fixing-taxon-extremum`.
+
+## Results
+
+For mismatch budget `r`, background match probability `q`, background amplitude `B`,
+and homologous components `(p_j,H_j)`, let `S(k)` be the expected count of starts
+surviving `k` comparisons with at most `r` mismatches.  Define
+
+\[
+U_n=\frac{S(n+r)-S(n+r+1)}{\binom{n+r}{r}},\qquad V_n=U_{n+1}-qU_n.
+\]
+
+Then
+
+\[
+V_n=\sum_j H_j(1-p_j)^{r+1}(p_j-q)p_j^n.
+\]
+
+- **Arbitrary finite mixtures:** `2s` transformed moments identify any mixture of at
+  most `s` distinct probabilities in `q < p < 1`.  This uses `2s+2` consecutive
+  expected survival counts; there is no fixed bound on `s` in the theorem.
+- **An exact heterogeneity certificate:** `V_0 V_2 - V_1²` is nonnegative, and is zero
+  exactly when the positive interior support has at most one element.
+- **Endpoint recovery:** perfectly identical mass (`p=1`) is recovered using the total
+  candidate count after the interior mixture is identified.  Homology with `p=q`
+  remains indistinguishable from background.
+- **Calibration:** one component has `p=V_1/V_0`; under heterogeneous nonnegative
+  mixtures successive calibrated ratios are nondecreasing.  A deterministic error
+  bound quantifies the one-component ratio's sensitivity.
+
+The paper derives the exit law for independent site-pairs with uniform marginals,
+including overlapping candidates.  The Lean source proves its component identities:
+backwards finite-program elimination, actual suffix-coordinate reads with no fallback,
+mismatch-count stopping and pattern partitions, finite expectation interchange and
+rate grouping.  **The final assembly identifying the actual raw-string assignment
+indicator with the program event product remains unformalized.**  Accordingly the
+Lean observation theorem explicitly assumes the required exit-law identities.  This
+formal gap is recorded in the paper and is not hidden behind a claimed complete
+sequence-to-count proof.
+
+## Reproduce
+
+From this directory:
+
+```bash
+python checks/verify.py
+python lean/scripts/sync_challenge.py
+python lean/scripts/static_audit.py
+```
+
+The counter and transform use Python's standard library.  Exact rational Prony checks
+also require SymPy.  A reference command on two FASTA collections is:
+
+```bash
+python checks/mismatch_survival.py left.fasta right.fasta --maximum 12 --budget 2 --alphabet-size 4
+```
+
+The CLI reports empirical counts and candidate ratios.  It does not label an empirical
+zero determinant a proof of homogeneity or report confidence intervals.  It scans all
+symbol pairs and is intended as a transparent quadratic reference implementation.
+
+Verification passed with exact arithmetic: 6,648 counter comparisons, 381 complete
+sequence assignments checking 158 pattern probabilities, 12 directly enumerated
+survival-expectation bins, 200 terminating-prefix identities, 360 finite-mixture cases,
+30 rational Prony recoveries, and 216 error-bound cases.  The static audit checks all
+32 independent challenge signatures, copied definitions, and admission-free library
+and solution sources.  Logs are in `checks/verification.json` and
+`checks/static-audit.json`.
+The [verification checkpoint](docs/VERIFICATION.md) records the independent review,
+timeboxed assembly attempt, and the exact remaining formalization gate.
+
+## Formalization and submission status
+
+The Lean and Mathlib versions are pinned to `v4.37.0-rc1`.  `Challenge.lean` copies the
+definitions and contains the 32 intentional theorem placeholders; it imports neither
+the proof library nor the solution.  `Solution.lean` supplies the corresponding library
+proofs.  The v0.4 `formalization.yaml` passes the official schema, and `comparator.json`
+lists all targets.  `lean/scripts/Audit.lean` is supplied for a later kernel axiom audit.
+
+The [prepared Palomar archive](submission/palomar-submission.tar.gz) contains the
+complete source project and paper. Rebuild it with
+`python3 checks/package_submission.py`; its checksum is in `submission/SHA256SUMS`.
+After extraction the project path is `bromberg2016.2-mismatch-survival/lean`.
+
+The later mechanical verification commands are:
+
+```bash
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/Audit.lean
+lake env lake comparator --config=palomar/MismatchSurvival/comparator.json
+```
+
+**Lean compilation, kernel auditing, Comparator and NanoDa were not run.**  The files
+are source-reviewed proof drafts, and elaboration errors may remain.  No submission or
+acceptance is claimed.  The paper's numbered finite-program and conditional algebraic
+results are mapped to Lean declarations.  The raw-sequence application is a separately
+labelled hand proof; its final composed identity, Python implementation refinement and
+empirical statistical accuracy are outside the formal claims.
+
+## What remains open
+
+The raw-sequence-to-program assembly remains a formalization task.  The conditional
+finite population result does not prove consistency from one growing dependent
+sequence, nor does it implement SlopeTree's nit scores or filtering.  Extending to
+nonuniform composition, within-block indels, arbitrary site-rate variation, indexed
+large-scale matching, and demonstrating better phylogenetic accuracy remain open.
+The exact finite-mixture inversion can also be poorly conditioned when components
+are close or near the excluded endpoints.  No broad novelty certification is claimed.
+
+## Sources
+
+- Bromberg, Grishin and Otwinowski (2016),
+  [doi:10.1371/journal.pcbi.1004985](https://doi.org/10.1371/journal.pcbi.1004985).
+- Morgenstern, Schöbel and Leimeister (2017),
+  [doi:10.1186/s13015-017-0118-8](https://doi.org/10.1186/s13015-017-0118-8).
+- Röhling and colleagues (2020),
+  [doi:10.1371/journal.pone.0228070](https://doi.org/10.1371/journal.pone.0228070).
+
+The 2017 work already gives a negative-binomial description and a mode-based estimate.
+The 2020 work already gives Slope-SpaM and its single-rate slope correction.  Neither is
+claimed here as new.
+
+## Credits and license
+
+The-Anh Vu-Le directed the work.  OpenAI ChatGPT agents developed the proof, code and
+manuscript and performed mathematical and source review.  No human line-by-line review
+is claimed.  The repository's Apache-2.0 license applies.
