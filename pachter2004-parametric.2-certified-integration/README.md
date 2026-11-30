@@ -1,5 +1,7 @@
 # Exact MAP-cone integration contains counting linear extensions
 
+**Result status: Partial.** The restricted single-global-MAP model is addressed; soft posterior integration and the wider Bayesian integration programme remain open.
+
 This package addresses catalogue question **pachter2004-parametric.2** with an exact-computation barrier and a distribution-free rank formula for a concrete normalized graphical-model family.
 
 **Status:** source-reviewed, uncompiled Lean draft. No Lean compilation, kernel verification, Comparator/NanoDa run, human review, or Palomar submission is claimed.

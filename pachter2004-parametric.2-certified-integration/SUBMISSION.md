@@ -1,5 +1,7 @@
 # Palomar submission package: pachter2004-parametric.2
 
+**Result status: Partial.** The restricted single-global-MAP model is addressed; soft posterior integration and the wider Bayesian integration programme remain open.
+
 This directory follows `fischer2025-perfect.3-fixing-taxon-extremum`. The archive contains the complete question directory, including the paper, pinned Lean project, independent Challenge, Solution, metadata, checks, and license.
 
 | Field | Value |
