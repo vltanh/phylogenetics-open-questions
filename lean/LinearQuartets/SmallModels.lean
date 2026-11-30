@@ -130,7 +130,7 @@ private theorem three_fits5 (P : PartialSystem 5) (hP : ThreeCompatible P)
   obtain ⟨r,hr⟩ := treeLike5_classification Q hQ
   exact ⟨r,(hr a).symm.trans hqa,(hr b).symm.trans hqb,(hr c).symm.trans hqc⟩
 
-private theorem three_fits6 (P : PartialSystem 6) (hP : ThreeCompatible P)
+theorem three_fits6 (P : PartialSystem 6) (hP : ThreeCompatible P)
     (D : Finset (Fin 15)) (hd : ∀ i ∈ D, P (cell6 i) ≠ none) :
     LocalFits sixRows (triples D) (fun i => (P (cell6 i)).getD 0) := by
   apply localFits_of_three

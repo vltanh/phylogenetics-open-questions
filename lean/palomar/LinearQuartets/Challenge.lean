@@ -53,6 +53,30 @@ def ThreeCompatible {n : ℕ} (P : PartialSystem n) : Prop :=
 def LinearHoles {n : ℕ} (P : PartialSystem n) : Prop :=
   ∀ a b, P a = none → P b = none → a ≠ b → (taxa a ∩ taxa b).card ≤ 1
 
+/-- A taxon outside every missing support meeting the chosen support twice.
+This is a condition only on missing supports, not on their topology values. -/
+def FreeWitness {n : ℕ} (P : PartialSystem n) (c : Cell n) (x : Fin n) : Prop :=
+  x ∉ taxa c ∧ ∀ d : Cell n, P d = none → 2 ≤ (taxa c ∩ taxa d).card → x ∉ taxa d
+
+/-- Every hole has a taxon absent from its overlap-at-least-two neighbourhood. -/
+def WitnessHoles {n : ℕ} (P : PartialSystem n) : Prop :=
+  ∀ c : Cell n, P c = none → ∃ x : Fin n, FreeWitness P c x
+
+/-- All specified values in a five-scope are present except possibly one. -/
+def CleanScope {n : ℕ} (P : PartialSystem n) (e : Scope 5 n) : Prop :=
+  ∀ a b : Cell 5, partialPull P e a = none → partialPull P e b = none → a = b
+
+/-- A full extension agreeing with every compatible clean five-scope. -/
+def CleanFill {n : ℕ} (P : PartialSystem n) (Q : System n) : Prop :=
+  Extends Q P ∧ ∀ e : Scope 5 n, CleanScope P e → ∀ W : System 5,
+    TreeLike W → Extends W (partialPull P e) → pull Q e = W
+
+/-- The actual algorithm only fills a hole from a clean five-scope. -/
+def CleanForcedFill {n : ℕ} (P : PartialSystem n) (Q : System n) : Prop :=
+  Extends Q P ∧ ∀ c, P c = none → ∃ e : Scope 5 n, ∃ d : Cell 5, ∃ W : System 5,
+    CleanScope P e ∧ d.trans e = c ∧ TreeLike W ∧
+    Extends W (partialPull P e) ∧ Q c = W d
+
 def LocalThree {n : ℕ} (P : PartialSystem n) : Prop :=
   (∀ e : Scope 5 n, ThreeCompatible (partialPull P e)) ∧
   (∀ e : Scope 6 n, ThreeCompatible (partialPull P e))
@@ -76,6 +100,10 @@ def supports6 : Fin 15 → Finset (Fin 6) :=
     {1,2,4,5},
     {1,3,4,5},
     {2,3,4,5}]
+
+/-- The ten quartet supports on six taxa containing an anchor. -/
+def anchorDomain (a : Fin 6) : Finset (Fin 15) :=
+  univ.filter fun i => a ∈ supports6 i
 
 def cell6 (i : Fin 15) : Cell 6 := (supports6 i).orderEmbOfFin (by fin_cases i <;> decide)
 
@@ -268,6 +296,13 @@ def affineGround (m : ℕ) : Finset TaggedTaxon :=
 def affineHoles (m : ℕ) : Finset (Finset TaggedTaxon) :=
   ((range m) ×ˢ (range m)).image fun p => affineHole p.1 p.2
 
+/-- A witness-pattern example with nonlinear holes and no global anchor. -/
+def doubleBlockHoles : Finset (Finset (Fin 10)) :=
+  {{0,1,2,3},{0,1,2,4},{5,6,7,8},{5,6,7,9}}
+
+def doubleBlockPartial : PartialSystem 10 :=
+  fun c => if taxa c ∈ doubleBlockHoles then none else some 0
+
 end LinearQuartets
 -- END SHARED DEFINITIONS
 
@@ -345,6 +380,49 @@ theorem quadratic_linear_design (m : ℕ) :
     (affineGround m).card = 7*m ∧ (affineHoles m).card = m*m ∧
     (∀ H ∈ affineHoles m, H.card = 4 ∧ H ⊆ affineGround m) ∧
     (∀ A ∈ affineHoles m, ∀ B ∈ affineHoles m, A ≠ B → (A ∩ B).card ≤ 1) := by
+  sorry
+
+theorem local_six_anchor_exists (P : PartialSystem 6) (hP : ThreeCompatible P)
+    (a : Fin 6) (ha : ∀ c, P c = none → a ∉ taxa c) :
+    ∃ Q : System 6, TreeLike Q ∧ Extends Q P := by
+  sorry
+
+theorem witness_chart_coherent {n : ℕ} (P : PartialSystem n) (hl : LocalThree P)
+    (c : Cell n) (hp : P c = none) (x : Fin n) (hw : FreeWitness P c x)
+    (e : Scope 5 n) (he : taxa e = insert x (taxa c))
+    (f : Scope 5 n) (hf : CleanScope P f) (hcf : taxa c ⊆ taxa f)
+    (A B : System 5) (hA : TreeLike A ∧ Extends A (partialPull P e))
+    (hB : TreeLike B ∧ Extends B (partialPull P f))
+    (ca cb : Cell 5) (hca : ca.trans e = c) (hcb : cb.trans f = c) :
+    A ca = B cb := by
+  sorry
+
+theorem witness_completion_iff_local_three {n : ℕ} (hn : 5 ≤ n) (P : PartialSystem n)
+    (hP : WitnessHoles P) :
+    (∃! Q : System n, TreeLike Q ∧ Extends Q P) ↔ LocalThree P := by
+  sorry
+
+theorem witness_completion_iff_three {n : ℕ} (hn : 5 ≤ n) (P : PartialSystem n)
+    (hP : WitnessHoles P) :
+    (∃! Q : System n, TreeLike Q ∧ Extends Q P) ↔ ThreeCompatible P := by
+  sorry
+
+theorem clean_forced_fill_correct {n : ℕ} (P : PartialSystem n) (Q : System n)
+    (hf : CleanForcedFill P Q) :
+    (∃ R : System n, TreeLike R ∧ Extends R P) ↔ TreeLike Q := by
+  sorry
+
+theorem linear_implies_witness {n : ℕ} (hn : 5 ≤ n) (P : PartialSystem n)
+    (hP : LinearHoles P) : WitnessHoles P := by
+  sorry
+
+theorem common_anchor_implies_witness {n : ℕ} (P : PartialSystem n)
+    (x : Fin n) (hx : ∀ c, P c = none → x ∉ taxa c) : WitnessHoles P := by
+  sorry
+
+theorem witness_class_strict :
+    WitnessHoles doubleBlockPartial ∧ ¬ LinearHoles doubleBlockPartial ∧
+    (∀ x : Fin 10, ∃ c : Cell 10, doubleBlockPartial c = none ∧ x ∈ taxa c) := by
   sorry
 
 end LinearQuartetsChallenge

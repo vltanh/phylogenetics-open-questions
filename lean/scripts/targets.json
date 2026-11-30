@@ -45,21 +45,21 @@
     "name": "linear_completion_iff_local_three",
     "module": "Main",
     "args": "hn P hP",
-    "paper": "Theorem 1.1, local condition",
+    "paper": "Corollary 1.2, local condition",
     "header": "theorem linear_completion_iff_local_three {n : ℕ} (hn : 5 ≤ n)\n    (P : PartialSystem n) (hP : LinearHoles P) :\n    (∃! Q : System n, TreeLike Q ∧ Extends Q P) ↔ LocalThree P"
   },
   {
     "name": "linear_completion_iff_three",
     "module": "Main",
     "args": "hn P hP",
-    "paper": "Theorem 1.1, triplewise condition",
+    "paper": "Corollary 1.2, triplewise condition",
     "header": "theorem linear_completion_iff_three {n : ℕ} (hn : 5 ≤ n)\n    (P : PartialSystem n) (hP : LinearHoles P) :\n    (∃! Q : System n, TreeLike Q ∧ Extends Q P) ↔ ThreeCompatible P"
   },
   {
     "name": "forced_fill_correct",
     "module": "Algorithm",
     "args": "P hP Q hf",
-    "paper": "Proposition 4.1, forced-fill correctness",
+    "paper": "Proposition 4.1, linear-hole specialization",
     "header": "theorem forced_fill_correct {n : ℕ} (P : PartialSystem n) (hP : LinearHoles P)\n    (Q : System n) (hf : ForcedFill P Q) :\n    (∃ R : System n, TreeLike R ∧ Extends R P) ↔ TreeLike Q"
   },
   {
@@ -82,5 +82,61 @@
     "args": "m",
     "paper": "Proposition 5.2",
     "header": "theorem quadratic_linear_design (m : ℕ) :\n    (affineGround m).card = 7*m ∧ (affineHoles m).card = m*m ∧\n    (∀ H ∈ affineHoles m, H.card = 4 ∧ H ⊆ affineGround m) ∧\n    (∀ A ∈ affineHoles m, ∀ B ∈ affineHoles m, A ≠ B → (A ∩ B).card ≤ 1)"
+  },
+  {
+    "name": "local_six_anchor_exists",
+    "module": "AnchorModels",
+    "args": "P hP a ha",
+    "paper": "Lemma 2.3",
+    "header": "theorem local_six_anchor_exists (P : PartialSystem 6) (hP : ThreeCompatible P)\n    (a : Fin 6) (ha : ∀ c, P c = none → a ∉ taxa c) :\n    ∃ Q : System 6, TreeLike Q ∧ Extends Q P"
+  },
+  {
+    "name": "witness_chart_coherent",
+    "module": "WitnessMain",
+    "args": "P hl c hp x hw e he f hf hcf A B hA hB ca cb hca hcb",
+    "paper": "Lemma 3.3",
+    "header": "theorem witness_chart_coherent {n : ℕ} (P : PartialSystem n) (hl : LocalThree P)\n    (c : Cell n) (hp : P c = none) (x : Fin n) (hw : FreeWitness P c x)\n    (e : Scope 5 n) (he : taxa e = insert x (taxa c))\n    (f : Scope 5 n) (hf : CleanScope P f) (hcf : taxa c ⊆ taxa f)\n    (A B : System 5) (hA : TreeLike A ∧ Extends A (partialPull P e))\n    (hB : TreeLike B ∧ Extends B (partialPull P f))\n    (ca cb : Cell 5) (hca : ca.trans e = c) (hcb : cb.trans f = c) :\n    A ca = B cb"
+  },
+  {
+    "name": "witness_completion_iff_local_three",
+    "module": "WitnessMain",
+    "args": "hn P hP",
+    "paper": "Theorem 1.1, local condition",
+    "header": "theorem witness_completion_iff_local_three {n : ℕ} (hn : 5 ≤ n) (P : PartialSystem n)\n    (hP : WitnessHoles P) :\n    (∃! Q : System n, TreeLike Q ∧ Extends Q P) ↔ LocalThree P"
+  },
+  {
+    "name": "witness_completion_iff_three",
+    "module": "WitnessMain",
+    "args": "hn P hP",
+    "paper": "Theorem 1.1, triplewise condition",
+    "header": "theorem witness_completion_iff_three {n : ℕ} (hn : 5 ≤ n) (P : PartialSystem n)\n    (hP : WitnessHoles P) :\n    (∃! Q : System n, TreeLike Q ∧ Extends Q P) ↔ ThreeCompatible P"
+  },
+  {
+    "name": "clean_forced_fill_correct",
+    "module": "WitnessAlgorithm",
+    "args": "P Q hf",
+    "paper": "Proposition 4.1, clean-fill correctness",
+    "header": "theorem clean_forced_fill_correct {n : ℕ} (P : PartialSystem n) (Q : System n)\n    (hf : CleanForcedFill P Q) :\n    (∃ R : System n, TreeLike R ∧ Extends R P) ↔ TreeLike Q"
+  },
+  {
+    "name": "linear_implies_witness",
+    "module": "WitnessEmbeddings",
+    "args": "hn P hP",
+    "paper": "Corollary 1.2 and Proposition 5.3, inclusion",
+    "header": "theorem linear_implies_witness {n : ℕ} (hn : 5 ≤ n) (P : PartialSystem n)\n    (hP : LinearHoles P) : WitnessHoles P"
+  },
+  {
+    "name": "common_anchor_implies_witness",
+    "module": "WitnessEmbeddings",
+    "args": "P x hx",
+    "paper": "Common-anchor specialization following Theorem 1.1",
+    "header": "theorem common_anchor_implies_witness {n : ℕ} (P : PartialSystem n)\n    (x : Fin n) (hx : ∀ c, P c = none → x ∉ taxa c) : WitnessHoles P"
+  },
+  {
+    "name": "witness_class_strict",
+    "module": "WitnessExamples",
+    "args": "",
+    "paper": "Proposition 5.3, strictness and no common anchor",
+    "header": "theorem witness_class_strict :\n    WitnessHoles doubleBlockPartial ∧ ¬ LinearHoles doubleBlockPartial ∧\n    (∀ x : Fin 10, ∃ c : Cell 10, doubleBlockPartial c = none ∧ x ∈ taxa c)"
   }
 ]

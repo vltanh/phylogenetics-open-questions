@@ -1,17 +1,24 @@
 module
-import LinearQuartets.Algorithm
-import LinearQuartets.Counterexample
-import LinearQuartets.Design
+public import LinearQuartets.Solution
 
-#print axioms LinearQuartets.certificate_sound
-#print axioms LinearQuartets.local_five_exists
-#print axioms LinearQuartets.local_five_unique
-#print axioms LinearQuartets.local_six_exists
-#print axioms LinearQuartets.holes_unique_in_scope
-#print axioms LinearQuartets.five_patches_coherent
-#print axioms LinearQuartets.linear_completion_iff_local_three
-#print axioms LinearQuartets.linear_completion_iff_three
-#print axioms LinearQuartets.forced_fill_correct
-#print axioms LinearQuartets.no_local_extension
-#print axioms LinearQuartets.overlap_two_counterexample
-#print axioms LinearQuartets.quadratic_linear_design
+-- Source-prepared dependency audit; not executed in this research run.
+#print axioms LinearQuartetsChallenge.certificate_sound
+#print axioms LinearQuartetsChallenge.local_five_exists
+#print axioms LinearQuartetsChallenge.local_five_unique
+#print axioms LinearQuartetsChallenge.local_six_exists
+#print axioms LinearQuartetsChallenge.holes_unique_in_scope
+#print axioms LinearQuartetsChallenge.five_patches_coherent
+#print axioms LinearQuartetsChallenge.linear_completion_iff_local_three
+#print axioms LinearQuartetsChallenge.linear_completion_iff_three
+#print axioms LinearQuartetsChallenge.forced_fill_correct
+#print axioms LinearQuartetsChallenge.no_local_extension
+#print axioms LinearQuartetsChallenge.overlap_two_counterexample
+#print axioms LinearQuartetsChallenge.quadratic_linear_design
+#print axioms LinearQuartetsChallenge.local_six_anchor_exists
+#print axioms LinearQuartetsChallenge.witness_chart_coherent
+#print axioms LinearQuartetsChallenge.witness_completion_iff_local_three
+#print axioms LinearQuartetsChallenge.witness_completion_iff_three
+#print axioms LinearQuartetsChallenge.clean_forced_fill_correct
+#print axioms LinearQuartetsChallenge.linear_implies_witness
+#print axioms LinearQuartetsChallenge.common_anchor_implies_witness
+#print axioms LinearQuartetsChallenge.witness_class_strict

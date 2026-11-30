@@ -1,10 +1,12 @@
 version: v0.4
 project:
-  name: Local compatibility with a linear family of missing quartets
-  description: For every n >= 5, a thin partial quartet system with pairwise intersection at most one
-    between distinct missing supports has a unique compatible completion exactly when every three observed
-    quartets are compatible. Includes finite certificate soundness, five/six representation bridges, forced-fill
-    correctness, a sharp overlap-two counterexample, and a quadratic missing-support construction.
+  name: Quartet completion from local witnesses for missing supports
+  description: For n >= 5, suppose that for every missing support H, the union of missing supports intersecting
+    H in at least two taxa omits a taxon. Triplewise compatibility is then equivalent to compatibility
+    with a unique binary tree. This strictly includes linear holes and allows Theta(n^4) holes and nonlinear
+    patterns with no common anchor. Includes general chart coherence, anchored-six finite certificates,
+    forced filling, and an O(n^5) recognition/reconstruction algorithm with at most three observed quartets
+    in each rejection certificate.
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -13,7 +15,7 @@ project:
 repository:
   role: substantive-development
 sources:
-- title: Local compatibility with a linear family of missing quartets
+- title: Quartet completion from local witnesses for missing supports
   authors:
   - The-Anh Vu-Le
   id: docs/paper.pdf
@@ -71,6 +73,18 @@ sources:
   author_endorsement: not-contacted
   note: Known five-taxon incompatibility bound; five-taxon existence is background, also checked directly
     in this package.
+- title: 'Perfect taxon sampling and fixing taxon traceability: Introducing a class of phylogenetically
+    decisive collections of taxon sets'
+  authors:
+  - Mareike Fischer
+  - Janne Pott
+  id: doi:10.1007/s11538-025-01457-7
+  type: paper
+  location: Bulletin of Mathematical Biology 87 (2025), 94, Definition 3.2
+  relationship: background
+  author_endorsement: not-contacted
+  note: Ordinary fixing taxa force a missing value conditional on a displaying tree. The paper distinguishes
+    the stronger free-witness condition needed for existence.
 related_formalizations:
 - id: https://github.com/vltanh/phylogenetics-open-questions/tree/main/lin2026-strong.3-quartet-test-soundness
   relationship: other
@@ -101,8 +115,9 @@ automation:
       impact; avoid previously worked questions; create paper and matching uncompiled Lean/Palomar package.
   spend_usd: not tracked
   notes: AI agents drafted mathematics, manuscript, implementation and proof scripts. Independent agents
-    reviewed the patching and finite bridge and tested row sets with literal graphs. No human mathematical
-    endorsement is claimed. No Lean or Comparator execution and no external submission occurred.
+    reviewed free-witness chart coherence, anchored-six completion, the two-stage rejection proof and
+    literal graph profiles. Source/finite review does not establish Lean elaboration. No human mathematical
+    endorsement, Lean/Comparator execution or external submission is claimed.
 status:
   scope: All numbered mathematical statements in the paper have matching substantive declarations and
     independent Challenge targets. Exact table representation; standard graph/full-table equivalence is
@@ -110,60 +125,70 @@ status:
     prose/implementation consequences, not formal machine-cost claims.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: &id001
+  axioms:
   - propext
   - Quot.sound
   - Classical.choice
   main_results:
-  - declaration: LinearQuartets.linear_completion_iff_local_three
-    file: LinearQuartets/Main.lean
+  - declaration: LinearQuartets.witness_completion_iff_local_three
+    file: LinearQuartets/WitnessMain.lean
     sorry_count: 0
-    axioms: *id001
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
     comparator_config: palomar/LinearQuartets/comparator.json
-    literature_dependencies:
+    literature_dependencies: &id001
     - statement: A full binary quartet table is realized by a unique binary phylogenetic tree iff each
         five-taxon restriction is a binary five-tree table. This is the semantic bridge from the formally
         proved table result to graph trees; it is not a Lean axiom.
       source: Tree structures for proximity data; also Quarnet inference rules for level-1 networks, Theorem
         1
-  - declaration: LinearQuartets.linear_completion_iff_three
-    file: LinearQuartets/Main.lean
+  - declaration: LinearQuartets.witness_completion_iff_three
+    file: LinearQuartets/WitnessMain.lean
     sorry_count: 0
-    axioms: *id001
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
     comparator_config: palomar/LinearQuartets/comparator.json
-    literature_dependencies:
-    - statement: A full binary quartet table is realized by a unique binary phylogenetic tree iff each
-        five-taxon restriction is a binary five-tree table. This is the semantic bridge from the formally
-        proved table result to graph trees; it is not a Lean axiom.
-      source: Tree structures for proximity data; also Quarnet inference rules for level-1 networks, Theorem
-        1
+    literature_dependencies: *id001
+  - declaration: LinearQuartets.clean_forced_fill_correct
+    file: LinearQuartets/WitnessAlgorithm.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/LinearQuartets/comparator.json
+    literature_dependencies: *id001
+  - declaration: LinearQuartets.local_six_anchor_exists
+    file: LinearQuartets/AnchorModels.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/LinearQuartets/comparator.json
+    literature_dependencies: *id001
   - declaration: LinearQuartets.overlap_two_counterexample
     file: LinearQuartets/Counterexample.lean
     sorry_count: 0
-    axioms: *id001
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
     comparator_config: palomar/LinearQuartets/comparator.json
-    literature_dependencies:
-    - statement: A full binary quartet table is realized by a unique binary phylogenetic tree iff each
-        five-taxon restriction is a binary five-tree table. This is the semantic bridge from the formally
-        proved table result to graph trees; it is not a Lean axiom.
-      source: Tree structures for proximity data; also Quarnet inference rules for level-1 networks, Theorem
-        1
-  - declaration: LinearQuartets.forced_fill_correct
-    file: LinearQuartets/Algorithm.lean
+    literature_dependencies: *id001
+  - declaration: LinearQuartets.witness_class_strict
+    file: LinearQuartets/WitnessExamples.lean
     sorry_count: 0
-    axioms: *id001
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
     comparator_config: palomar/LinearQuartets/comparator.json
-    literature_dependencies:
-    - statement: A full binary quartet table is realized by a unique binary phylogenetic tree iff each
-        five-taxon restriction is a binary five-tree table. This is the semantic bridge from the formally
-        proved table result to graph trees; it is not a Lean axiom.
-      source: Tree structures for proximity data; also Quarnet inference rules for level-1 networks, Theorem
-        1
-  - declaration: LinearQuartets.quadratic_linear_design
-    file: LinearQuartets/Design.lean
-    sorry_count: 0
-    axioms: *id001
-    comparator_config: palomar/LinearQuartets/comparator.json
+    literature_dependencies: *id001
 fidelity:
   divergences: Original proof rather than a formalization of a prior source theorem. The full-table representation
     is explicit and tied to the cited classical characterization. All numbered claims match the declarations
@@ -181,52 +206,84 @@ review:
 alignment:
   namespace: LinearQuartetsChallenge
   statements:
-  - source: Lemma 2.2, finite-certificate soundness
+  - source: 'Lemma 2.2: generic finite-certificate soundness'
     lean: LinearQuartetsChallenge.certificate_sound
     module: LinearQuartets.Solution
     status: complete source proof; uncompiled
-  - source: Lemma 2.1, existence
+  - source: 'Lemma 2.1: five-taxon existence'
     lean: LinearQuartetsChallenge.local_five_exists
     module: LinearQuartets.Solution
     status: complete source proof; uncompiled
-  - source: Lemma 2.1, uniqueness
+  - source: 'Lemma 2.1: five-taxon uniqueness'
     lean: LinearQuartetsChallenge.local_five_unique
     module: LinearQuartets.Solution
     status: complete source proof; uncompiled
-  - source: Lemma 2.2
+  - source: 'Lemma 2.2: single-hole six-taxon completion'
     lean: LinearQuartetsChallenge.local_six_exists
     module: LinearQuartets.Solution
     status: complete source proof; uncompiled
-  - source: Lemma 3.1
+  - source: 'Lemma 3.1: at most one linear hole on six taxa'
     lean: LinearQuartetsChallenge.holes_unique_in_scope
     module: LinearQuartets.Solution
     status: complete source proof; uncompiled
-  - source: Lemma 3.2
+  - source: 'Lemma 3.2: linear-hole patch coherence'
     lean: LinearQuartetsChallenge.five_patches_coherent
     module: LinearQuartets.Solution
     status: complete source proof; uncompiled
-  - source: Theorem 1.1, local condition
+  - source: 'Corollary 1.2: local triple equivalence'
     lean: LinearQuartetsChallenge.linear_completion_iff_local_three
     module: LinearQuartets.Solution
     status: complete source proof; uncompiled
-  - source: Theorem 1.1, triplewise condition
+  - source: 'Corollary 1.2: triplewise equivalence'
     lean: LinearQuartetsChallenge.linear_completion_iff_three
     module: LinearQuartets.Solution
     status: complete source proof; uncompiled
-  - source: Proposition 4.1, forced-fill correctness
+  - source: 'Proposition 4.1: earlier linear-hole specialization'
     lean: LinearQuartetsChallenge.forced_fill_correct
     module: LinearQuartets.Solution
     status: complete source proof; uncompiled
-  - source: Proposition 4.1, valid local rejection
+  - source: 'Proposition 4.1: valid local rejection'
     lean: LinearQuartetsChallenge.no_local_extension
     module: LinearQuartets.Solution
     status: complete source proof; uncompiled
-  - source: Theorem 5.1
+  - source: 'Theorem 5.1: sharp overlap-two counterexample'
     lean: LinearQuartetsChallenge.overlap_two_counterexample
     module: LinearQuartets.Solution
     status: complete source proof; uncompiled
-  - source: Proposition 5.2
+  - source: 'Proposition 5.2: quadratic linear design'
     lean: LinearQuartetsChallenge.quadratic_linear_design
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: 'Lemma 2.3: anchored six-taxon completion'
+    lean: LinearQuartetsChallenge.local_six_anchor_exists
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: 'Lemma 3.3: free-witness chart coherence'
+    lean: LinearQuartetsChallenge.witness_chart_coherent
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: 'Theorem 1.1: local triple equivalence and uniqueness'
+    lean: LinearQuartetsChallenge.witness_completion_iff_local_three
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: 'Theorem 1.1: triplewise equivalence and uniqueness'
+    lean: LinearQuartetsChallenge.witness_completion_iff_three
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: 'Proposition 4.1: clean-chart forced filling'
+    lean: LinearQuartetsChallenge.clean_forced_fill_correct
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: 'Corollary 1.2 and Proposition 5.3: linear inclusion'
+    lean: LinearQuartetsChallenge.linear_implies_witness
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: 'Section 1: common-anchor inclusion'
+    lean: LinearQuartetsChallenge.common_anchor_implies_witness
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: 'Proposition 5.3: nonlinear class with no common anchor'
+    lean: LinearQuartetsChallenge.witness_class_strict
     module: LinearQuartets.Solution
     status: complete source proof; uncompiled
 acknowledgements: Lean 4 and Mathlib; the cited quartet compatibility literature; repository reference
