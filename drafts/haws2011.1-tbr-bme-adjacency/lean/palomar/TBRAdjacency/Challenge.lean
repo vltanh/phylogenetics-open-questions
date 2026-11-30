@@ -53,7 +53,7 @@ inductive RTree (A : Type*) where
   | fork : RTree A → RTree A → RTree A
 deriving DecidableEq
 
-def rootProfile {A : Type*} [DecidableEq A] : RTree A → A → ℝ
+noncomputable def rootProfile {A : Type*} [DecidableEq A] : RTree A → A → ℝ
   | .leaf b, a => if a = b then 1 else 0
   | .fork l r, a => (rootProfile l a + rootProfile r a) / 2
 
@@ -61,12 +61,12 @@ def leafset {A : Type*} [DecidableEq A] : RTree A → Finset A
   | .leaf a => {a}
   | .fork l r => leafset l ∪ leafset r
 
-def insideWeight {A : Type*} [DecidableEq A] : RTree A → A → A → ℝ
+noncomputable def insideWeight {A : Type*} [DecidableEq A] : RTree A → A → A → ℝ
   | .leaf _, _, _ => 0
   | .fork l r, a, b => insideWeight l a b + insideWeight r a b +
       (rootProfile l a * rootProfile r b + rootProfile r a * rootProfile l b) / 2
 
-def encode {A : Type*} [DecidableEq A] (t : RTree A) : Component A
+noncomputable def encode {A : Type*} [DecidableEq A] (t : RTree A) : Component A
   | .inl (a, b) => insideWeight t a b
   | .inr a => rootProfile t a
 

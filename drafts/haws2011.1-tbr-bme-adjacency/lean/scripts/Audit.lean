@@ -1,15 +1,7 @@
-module
+import Lean.Elab.Command
+import TBRAdjacency.Solution
 
-public meta import Lean.Elab.Command
-import all TBRAdjacency.Defs
-import all TBRAdjacency.FiniteExposure
-import all TBRAdjacency.Gluing
-import all TBRAdjacency.Diagonal
-import all TBRAdjacency.Rooting
-import all TBRAdjacency.Main
-import all TBRAdjacency.Solution
-
-/-! Executable dependency audit, prepared but NOT RUN.
+/-! Executable dependency audit.
 Run after a successful build: lake env lean scripts/Audit.lean
 It fails if a library or Solution declaration depends on any axiom outside the
 three standard Lean axioms. Assumptions in theorem types are NOT axioms and are
@@ -53,7 +45,7 @@ meta def targets : List Name :=
 
 meta def libraryConstants (env : Environment) : NameSet := Id.run do
   let mut out : NameSet := {}
-  for m in env.header.moduleNames, d in env.header.moduleData do
+  for (m, d) in env.header.moduleNames.zip env.header.moduleData do
     if (`TBRAdjacency).isPrefixOf m && m != `TBRAdjacency.Challenge then
       for c in d.constNames do
         out := out.insert c

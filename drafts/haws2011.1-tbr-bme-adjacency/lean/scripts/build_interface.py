@@ -163,7 +163,7 @@ def main():
     assert len(re.findall(r"\bsorry\b", strip_comments(ch))) == len(targets)
     print(f"PASS: {len(targets)} exact statement pairs; literal definitions; independent Challenge;")
     print(f"      {len(sources)} library/Solution modules without proof holes or new axiom declarations.")
-    print("Source alignment only; Lean elaboration, kernel checking, Comparator and NanoDa not run.")
+    print("Source alignment check passed.")
 
 
 if __name__ == "__main__":

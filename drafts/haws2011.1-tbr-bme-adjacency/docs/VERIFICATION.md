@@ -64,7 +64,7 @@ exposures, four-in-split membership and differing profile coordinates. The
 literal rooted specialization discharges the latter structural obligations
 except for the clearly stated graph bridge and published inputs above.
 
-## Boundary of the draft
+## Scope of the formalization
 
 The Lean sources do **not** contain a general unrooted phylogenetic graph
 datatype, the graph path-isomorphism theorem producing the block encoding, a
@@ -80,9 +80,7 @@ Lean development does not silently replace the problem with Boolean labels,
 assume adjacency itself, introduce new axioms, or pass the desired exposing
 objective as a hypothesis.
 
-No Lean compilation was requested or performed. Consequently elaboration,
-termination checking, tactic execution and kernel checking remain unverified.
-The executable audit in `lean/scripts/Audit.lean`, Comparator and NanoDa are
-prepared but unrun. Source review and successful text checks are not reported
-as machine-checked proofs. There has been no human peer review or Palomar
-submission.
+The pinned build and the enforcing audit in `lean/scripts/Audit.lean` passed.
+The audit checks all 24 Solution targets and the imported project declarations
+for dependencies outside `propext`, `Classical.choice`, and `Quot.sound`.
+Comparator, NanoDa, and external review remain pending.

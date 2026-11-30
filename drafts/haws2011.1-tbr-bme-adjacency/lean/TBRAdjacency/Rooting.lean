@@ -13,7 +13,7 @@ theorem rootProfile_nonneg (t : RTree A) (a : A) : 0 ≤ rootProfile t a := by
 theorem rootProfile_pos_iff (t : RTree A) (a : A) :
     0 < rootProfile t a ↔ a ∈ leafset t := by
   induction t with
-  | leaf b => simp [rootProfile, leafset]
+  | leaf b => by_cases hab : a = b <;> simp [rootProfile, leafset, hab]
   | fork l r hl hr =>
     have hln := rootProfile_nonneg l a
     have hrn := rootProfile_nonneg r a
@@ -48,7 +48,7 @@ theorem rootProfile_sum [Fintype A] (t : RTree A) : ∑ a, rootProfile t a = 1 :
   induction t with
   | leaf b => simp [rootProfile]
   | fork l r hl hr =>
-    simp only [rootProfile, Finset.sum_div, Finset.sum_add_distrib, hl, hr]
+    simp only [rootProfile, div_eq_mul_inv, ← Finset.sum_mul, Finset.sum_add_distrib, hl, hr]
     norm_num
 
 theorem encode_normalized [Fintype A] (t : RTree A) : Normalized (encode t) := by
@@ -102,7 +102,7 @@ theorem reroot_profile_strict (l r : RTree A) (ss : List (RTree A)) (a : A)
     (hr : rootProfile r a = 0) (hs : ∀ s ∈ ss, rootProfile s a = 0) :
     rootProfile (newRoot l ss r) a < rootProfile (oldRoot l ss r) a := by
   obtain ⟨ho,hn⟩ := reroot_profile_formula l r ss a hr hs
-  have hlen : 0 < ss.length := List.length_pos.mpr hss
+  have hlen : 0 < ss.length := List.length_pos_iff_ne_nil.mpr hss
   have hp := half_pow_lt_one ss.length hlen
   rw [ho,hn]
   nlinarith

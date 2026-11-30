@@ -1,9 +1,8 @@
 # Palomar submission package
 
-**Status: Claimed result; source-reviewed, uncompiled conditional Lean draft.**
-No submission has been sent. The archive is a review-ready handoff containing
-the manuscript, independent problem interface, proposed proofs, pinned
-dependencies, executable audit and exact checker.
+The conditional formalization passed the pinned Lean build and standard
+axiom audit. The archive contains the manuscript, independent Challenge,
+Solution proofs, pinned dependencies, executable audit, and exact checker.
 
 ## Files and entry points
 
@@ -18,7 +17,7 @@ dependencies, executable audit and exact checker.
   manuscript-to-Lean map, source credit, formal boundary and review status.
 - `lean/lakefile.toml`, `lean/lean-toolchain`, `lean/lake-manifest.json`: pinned
   Lean/Mathlib project matching the repository reference layout.
-- `lean/scripts/Audit.lean`: executable dependency/axiom audit, currently unrun.
+- `lean/scripts/Audit.lean`: executable dependency and axiom audit.
 
 The main target is
 `TBRAdjacencyChallenge.rooted_tbr_adjacency` (paper Theorem 6.2). It includes
@@ -29,11 +28,11 @@ That conditional scope must be preserved in the submission description.
 ## Completed checks
 
 The rational checker, interface synchronization/static audit, v0.4 schema
-validation and PDF build/visual review have passed. See
+validation, PDF build, pinned Lean build, and audit of 24 Solution targets passed. See
 `../docs/VERIFICATION.md` for counts and scope. The archive's content manifest
 lists SHA-256 digests of its source and manuscript payload.
 
-## Executable checks remaining
+## Reproduce the build
 
 From `lean/`, a reviewer with the pinned toolchain can run:
 
@@ -46,9 +45,7 @@ lake env lean scripts/Audit.lean
 Then run the current Palomar Comparator with the included `comparator.json`
 and its NanoDa setting. The package intentionally gives the configuration
 instead of inventing an unverified service-specific submission command.
-Compiler or dependency changes must be resolved before claiming executable
-verification. The user explicitly requested a draft without requiring
-compilation; these steps have therefore not been run in this delivery.
+Comparator and NanoDa remain pending.
 
 ## Attribution
 

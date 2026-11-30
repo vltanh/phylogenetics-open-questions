@@ -10,13 +10,12 @@ component edges: a tetrahedron when both attachment profiles change, and a
 nondegenerate parallelogram otherwise. The latter case proves that the profile
 condition in the broader result is sharp.
 
-The Lean deliverable is a **source-reviewed, uncompiled draft** of the new
-algebra and literal rooted-tree argument. Its final theorem is conditional on
-the explicitly supplied published SPR/split certificates and the rank-one
-graph-to-block bridge. It includes endpoint occurrence and distinctness and
-concludes an actual `ExposedEdge`. No standalone kernel verification of the
-ordinary unrooted-graph theorem, human peer review, or external submission is
-claimed.
+The pinned Lean build and axiom audit passed for all 24 targets covering the
+new algebra and rooted-tree argument. The final theorem takes the published
+SPR and split certificates and the graph-to-block rank-one identity as
+hypotheses. It proves that both distinct endpoints occur and yields an
+`ExposedEdge` certificate. The manuscript proves the bridge for ordinary
+unrooted graphs.
 
 ## Why the proof works
 
@@ -48,7 +47,7 @@ SPR moves, covering the degenerate cases as well.
 | --- | --- |
 | [docs/paper.pdf](docs/paper.pdf), [docs/paper.tex](docs/paper.tex) | Seven-page manuscript, complete mathematical proof, theorem map and formal boundaries |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | Repository/literature novelty audit, published inputs and primary sources |
-| [docs/VERIFICATION.md](docs/VERIFICATION.md) | Proof review, exact computations, assumption ledger and checks not run |
+| [docs/VERIFICATION.md](docs/VERIFICATION.md) | Proof review, exact computations, assumption ledger and build verification |
 | [lean/TBRAdjacency/](lean/TBRAdjacency/) | Six Lean modules with explicit proofs and no source holes or added axiom declarations |
 | [lean/palomar/TBRAdjacency/](lean/palomar/TBRAdjacency/) | Independent Challenge, Solution, Comparator configuration and v0.4 metadata |
 | [checks/verify.py](checks/verify.py) | Exact rational checks on actual adjacency-list trees |
@@ -62,6 +61,7 @@ Run from this question directory:
 ```sh
 python3 checks/verify.py
 python3 lean/scripts/build_interface.py --check
+(cd lean && lake build && lake env lean scripts/Audit.lean)
 ```
 
 The independent exact-arithmetic checker passed **33,303 split checks, 594
@@ -77,9 +77,9 @@ definitions, independent Challenge imports, and a source-hole/axiom-declaration
 scan of all seven library/Solution modules. The v0.4 metadata passed its schema.
 The PDF was built and all seven pages were visually inspected.
 
-**Not run:** Lean compilation, executable axiom/dependency audit, Comparator,
-NanoDa or Palomar submission. The Challenge's 24 `sorry` placeholders are
-intentional submission targets; none occur in the library or Solution.
+The independent Challenge contains 24 intended placeholders. All library and
+Solution declarations passed the standard axiom audit. Comparator, NanoDa,
+and external review remain pending.
 
 ## Published inputs and novelty
 

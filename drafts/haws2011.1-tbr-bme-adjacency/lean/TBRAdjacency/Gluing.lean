@@ -36,7 +36,7 @@ theorem crossSum_glue (u : Component A) (v : Component B)
           rw [Finset.mul_sum]
     _ = 1 := by
       rw [hv]
-      simpa only [mul_one] using hu
+      simpa only [mul_one] using (show ∑ a, profile u a = 1 from hu)
 
 /-- The split-membership premise for the four glued trees follows from the
 actual split objective, rather than being an additional assumption. -/

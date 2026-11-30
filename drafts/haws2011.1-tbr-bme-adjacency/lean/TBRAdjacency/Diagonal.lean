@@ -9,7 +9,7 @@ theorem correlation_glue (u : Component A) (v : Component B)
     correlation a b c d i j (glue u v) =
       scalarScore a b c d (profile u i) (profile v j) := by
   simp [correlation, LinearMap.comp_apply, leftProj_glue u v hv,
-    rightProj_glue u v hu, glue, scalarScore, profile]
+    rightProj_glue u v hu, glue, scalarScore, profile, mul_assoc]
 
 /-- Lemma 4.1(a): the chosen diagonal has equal scores. -/
 theorem scalar_diagonal (a b c d : ℝ) :
@@ -136,7 +136,6 @@ theorem flat_parallelogram (u₀ u₁ : Component A) (v₀ v₁ : Component B)
     · rw [h a]
       ring
     · rw [h b]
-      ring
 
 /-- Lemma 4.5: if opposite vertices satisfy a parallelogram identity, a
 supporting objective tying one diagonal must tie the other two vertices. -/
