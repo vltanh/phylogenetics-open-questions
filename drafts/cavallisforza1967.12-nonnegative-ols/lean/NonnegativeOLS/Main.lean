@@ -64,7 +64,7 @@ theorem block_residuals_zero {I : Type*} [Fintype I]
     intro i j
     by_cases hij : i = j
     · subst j
-      rw [hd i]
+      simp [hd]
     · have h := hp i j hij
       rw [hr i, hr j] at h
       linarith
@@ -199,7 +199,8 @@ theorem pendant_nonnegative {A B : Type*} [Fintype A] [Fintype B]
         apply Finset.sum_congr rfl
         intro b _
         ring
-      _ = _ := by rw [Finset.sum_mul, Finset.mul_sum]
+      _ = (∑ a, 2*ell*u a) * (∑ b, v b) := by rw [Finset.sum_mul]
+      _ = _ := by rw [← Finset.mul_sum]
   have hid : (∑ a, ∑ b, u a * v b * (2*ell)) =
       (∑ a, ∑ b, u a * v b * tri a b) +
       (∑ a, ∑ b, u a * v b * (ra a + rb b - rab a b)) := by
@@ -211,7 +212,9 @@ theorem pendant_nonnegative {A B : Type*} [Fintype A] [Fintype B]
     rw [hpath a b]
     ring
   rw [hsum, hz, add_zero] at hid
-  have hprod : 0 ≤ 2*ell*(∑ a, u a)*(∑ b, v b) := hid.symm ▸ hn
+  have hprod : 0 ≤ 2*ell*(∑ a, u a)*(∑ b, v b) := by
+    rw [hid]
+    exact hn
   by_contra! hneg
   have hneg2 : 2*ell < 0 := by linarith
   have hbad := mul_neg_of_neg_of_pos
