@@ -1,0 +1,297 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\deltaa}{\delta}
+\title{Stochastic associativity forces deterministic semilattices:\\
+an exact boundary for probabilistic phylogenetic consensus}
+\author{Research draft for catalogue question \texttt{delucchi2020.3}}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{center}
+\textbf{Catalogue status: Partial. Main algebraic theorem: Claimed.}\\
+Lean source reviewed; compilation and kernel verification not performed.
+\end{center}
+\begin{abstract}
+We consider randomized pairwise aggregation on an arbitrary finite state set.
+The output is a probability law, repeated calls use independent randomness,
+and unanimity returns the common input with probability one.
+We prove that commutativity and exact associativity in distribution force every
+output law to be a point mass. Thus these operations are precisely deterministic
+semilattice operations. The proof splits vectors successively along commuting
+idempotent linear maps and uses extremality of zero and one under convex averaging;
+it requires neither tree enumeration nor a diagonalization assumption.
+With the deterministic rooted-triple obstruction of Delucchi, Hoessly and Paolini
+as an explicit external input, this rules out anonymous, neutral, unanimous,
+associatively stable stochastic consensus that preserves all unanimous rooted
+triples on five or more taxa. In contrast, the familiar empirical random-input
+law preserves every unanimous feature and commutes exactly with taxon restriction.
+Retaining the sample count permits associative pooling by ordinary reservoir
+sampling. This distinguishes exact independent-call stability from broader
+probabilistic formulations left unspecified by the original question.
+\end{abstract}
+
+\section{The question and the scope of the answer}
+Delucchi, Hoessly and Paolini's concluding discussion proposes probabilistic
+analogues of Pareto and stability properties after establishing deterministic
+impossibility results \cite{DHP}. Their question does not prescribe one
+probabilistic definition. We use equality of output laws for stability,
+probability-one preservation for Pareto properties, and independent randomness
+at successive calls. These choices are explicit restrictions on the question.
+
+The contribution claimed here is the finite-state rigidity theorem and its
+application to the independent-call interpretation. Random selection of an
+input and reservoir sampling are classical constructions; they are included
+to identify a feasible alternative, without a novelty claim for those algorithms.
+The deterministic five-taxon obstruction is the published result of
+\cite[Lemma 2.9]{DHP}, not a result reproved by this package.
+
+The same probability-table model occurs in probabilistic groupoids
+\cite{MG}. Convex semilattices \cite{SW} concern a different compatibility
+between convex choice and a semilattice operation: here the stochastic product
+is extended bilinearly and idempotence is imposed only on individual states,
+not on every probability law. The source and repository search is recorded in
+\texttt{SOURCES.md}; it did not locate a previous answer to the precise
+phylogenetic question. This search is not a proof of publication priority.
+
+\section{Two elementary linear lemmas}
+Let $V$ be a real vector space. A map $P:V\to V$ is a projection here if it is
+linear and $P^2=P$; no inner product or orthogonality is assumed.
+
+\begin{lemma}[Joint eigenvectors span]\label{lem:span}
+Let $(P_i)_{i\in I}$ be a finite commuting family of projections.
+If a linear map $A:V\to V$ vanishes on every vector $v$ for which
+$P_i v\in\{0,v\}$ for all $i\in I$, then $A=0$.
+\end{lemma}
+\begin{proof}
+Induct on the number of imposed projection conditions. The empty family is
+immediate. For the induction step, suppose $v$ satisfies the conditions for
+all projections except $P_a$. Write
+\[
+v=P_a v+(v-P_a v).
+\]
+The first summand is fixed by $P_a$ and the second is killed by it.
+Commutativity implies that each summand retains every previously imposed
+zero-or-fixed condition. The hypothesis therefore makes $A$ vanish on both
+summands, hence on $v$. The induction hypothesis finishes the proof.
+\end{proof}
+
+\begin{lemma}[Convex mixtures of commuting projections]\label{lem:projection}
+Suppose $p_i\geq0$, $\sum_i p_i=1$, and
+\[
+P_xP_y=\sum_{i\in I}p_iP_i
+\]
+for a finite commuting family of projections. If $p_z>0$, then
+$P_z=P_xP_y$.
+\end{lemma}
+\begin{proof}
+Take a nonzero common zero-or-fixed vector $v$ and write
+$P_i v=b_i v$, where $b_i\in\{0,1\}$. Evaluating the displayed identity gives
+\[
+\sum_i p_i b_i=b_xb_y\in\{0,1\}.
+\]
+If this value is zero, nonnegativity gives $p_zb_z=0$, hence $b_z=0$.
+If it is one, apply the same argument to
+$\sum_i p_i(1-b_i)=0$ to obtain $b_z=1$.
+Thus $(P_z-P_xP_y)v=0$. The zero vector presents no issue, and
+Lemma~\ref{lem:span} now gives the claimed equality of maps.
+\end{proof}
+
+\section{The rigidity theorem}
+Let $S$ be a finite set. A stochastic binary operation consists of numbers
+$K(x,y;z)$ satisfying
+\[
+K(x,y;z)\geq0,\qquad \sum_{z\in S}K(x,y;z)=1.
+\]
+We impose commutativity, unanimity and independent-call associativity:
+\begin{align}
+K(x,y;z)&=K(y,x;z),\label{eq:comm}\\
+K(x,x;z)&=\mathbf1_{z=x},\label{eq:idem}\\
+\sum_u K(x,y;u)K(u,z;w)&=
+\sum_u K(y,z;u)K(x,u;w).\label{eq:assoc}
+\end{align}
+Equation~\eqref{eq:assoc} compares the distributions obtained by the two
+parenthesizations. It is not a statement about shared hidden randomness.
+
+\begin{theorem}[Finite stochastic semilattice rigidity]\label{thm:rigidity}
+Every stochastic binary operation on a finite set satisfying
+\eqref{eq:comm}--\eqref{eq:assoc} is deterministic: for every $x,y$ there is
+a unique $m(x,y)\in S$ such that $K(x,y;\cdot)=\delta_{m(x,y)}$.
+The operation $m$ is commutative, idempotent and associative.
+\end{theorem}
+\begin{proof}
+On $\R^S$, define the linear maps
+\[
+(L_xv)(w)=\sum_{u\in S}K(x,u;w)v(u).
+\]
+For the coordinate vector $e_y$, we have $L_xe_y=K(x,y;\cdot)$.
+Expanding both sides and using \eqref{eq:assoc} proves
+\begin{equation}\label{eq:left}
+L_xL_y=\sum_z K(x,y;z)L_z.
+\end{equation}
+Unanimity makes $L_x^2=L_x$, and commutativity makes $L_xL_y=L_yL_x$.
+
+The map $x\mapsto L_x$ is injective. Indeed, if $L_x=L_y$, then
+\[
+e_x=L_xe_x=L_ye_x=L_xe_y=L_ye_y=e_y;
+\]
+the middle equality uses commutativity of $K$.
+
+Fix $x,y$. Lemma~\ref{lem:projection} applied to \eqref{eq:left} shows
+that every $z$ of positive output probability has $L_z=L_xL_y$.
+Injectivity permits at most one such $z$. Normalization ensures at least one,
+and its probability is one. This proves determinism and uniqueness.
+Substituting point masses in \eqref{eq:comm}--\eqref{eq:assoc} gives the three
+identities for $m$.
+\end{proof}
+
+Conversely, every deterministic commutative, idempotent, associative operation
+gives such a kernel. Hence the theorem is a classification, not just an
+obstruction for one prescribed construction. The associated order can be
+written $x\preceq y$ when $m(x,y)=x$, with $m$ as the meet operation.
+
+\begin{corollary}[Transfer of symmetry and unanimous features]\label{cor:transfer}
+Let a collection of permutations of $S$ represent relabelings, and let
+$F(s)$ be the set of features carried by $s$. If $K$ is equivariant under these
+permutations and every positive-probability output from $(x,y)$ contains
+$F(x)\cap F(y)$, then the operation $m$ of Theorem~\ref{thm:rigidity}
+has both properties. In particular, any impossibility theorem for such a
+deterministic semilattice operation is also an impossibility theorem for $K$.
+\end{corollary}
+\begin{proof}
+The unique positive-probability output must be sent to the unique
+positive-probability output by every relabeling. The feature condition applies
+to that output because its probability is one. Apply the assumed deterministic
+impossibility theorem to $m$.
+\end{proof}
+
+\paragraph{Application to rooted phylogenetic trees.}
+Take $S$ to be all rooted phylogenetic trees on a fixed finite taxon set $X$,
+including unresolved trees, with relabelings induced by permutations of $X$,
+and $F(T)$ the resolved rooted triples displayed by $T$.
+The published deterministic obstruction \cite[Lemma 2.9]{DHP} states that
+the required semilattice operation does not exist when $|X|\geq5$.
+Corollary~\ref{cor:transfer} therefore excludes the corresponding stochastic
+kernel on every such $X$.
+
+For a regular probabilistic consensus family, requiring that adding a tree is
+implemented by applying the same binary stochastic kernel to the previous
+sampled consensus and the new tree gives \eqref{eq:assoc}: at profile size
+three, anonymity equates the two bracketings. Unanimity and anonymity at
+profile size two give \eqref{eq:idem} and \eqref{eq:comm}. Thus randomization
+does not remove this exact memoryless obstruction. The cited deterministic
+tree theorem and the standard tree interpretation remain external to the
+Lean targets; the formal transfer theorem states the deterministic obstruction
+as an explicit hypothesis.
+
+\section{A positive construction and the role of retained mass}
+For a finite profile $(T_i)_{i\in I}$ and nonnegative weights $w_i$ summing to
+one, write
+\[
+E_w(T_\bullet)=\sum_{i\in I}w_i\delta_{T_i}.
+\]
+This is the law of selecting an input index with probabilities $w_i$.
+
+\begin{theorem}[Empirical restriction stability]\label{thm:empirical}
+The law $E_w$ is a probability law, is unchanged by simultaneously permuting
+the profile and its weights, and is unanimous. For every function $r:S\to S'$
+between finite state sets,
+\[
+r_* E_w(T_\bullet)=E_w(r(T_\bullet)).
+\]
+Every feature shared by all inputs is present in every positive-probability
+output. In particular, equal weights give anonymous, neutral phylogenetic
+consensus that preserves unanimous rooted triples and commutes exactly with
+every taxon restriction.
+\end{theorem}
+\begin{proof}
+Nonnegativity is immediate, and summing over output states leaves
+$\sum_iw_i=1$. Reindexing a finite sum changes nothing. If all inputs are $T$,
+the sum is $\delta_T$. For any state $s'$, both sides of the pushforward
+identity have mass $\sum_{i:r(T_i)=s'}w_i$. A positive-probability output
+must equal at least one input, proving the feature claim.
+\end{proof}
+
+This well-known rule is not an inferential consistency guarantee: selecting one
+gene tree need not recover the species tree as the number of genes increases.
+The assertion is solely about axiomatic compatibility.
+
+\begin{theorem}[Associative pooling with retained mass]\label{thm:pool}
+For positive masses $a,b,c$ and probability laws $p,q,r$, define
+$M_{a,b}(p,q)=(ap+bq)/(a+b)$. Then
+\[
+M_{a+b,c}(M_{a,b}(p,q),r)
+=M_{a,b+c}(p,M_{b,c}(q,r)).
+\]
+Both sides equal $(ap+bq+cr)/(a+b+c)$.
+\end{theorem}
+\begin{proof}
+Expand the two fractions and cancel the positive intermediate denominators.
+\end{proof}
+
+The operational implementation retains one sampled tree and its positive
+integer count. To merge samples $(U,a)$ and $(V,b)$, choose $U$ with
+probability $a/(a+b)$ and $V$ otherwise, then retain count $a+b$.
+With independent choices, the theorem gives the same law for every grouping
+of disjoint input blocks. This is ordinary reservoir sampling, for which
+\cite{Vitter} provides classical context. The retained count changes the
+state and the unanimity identity: merging $(U,a)$ with itself yields
+$(U,2a)$, not $(U,a)$. There is consequently no conflict with
+Theorem~\ref{thm:rigidity}.
+
+Discarding counts and always using equal binary weights fails already for two
+distinct states $a,b$: $(a*a)*b$ has law $(\delta_a+\delta_b)/2$, whereas
+$a*(a*b)$ has law $3\delta_a/4+\delta_b/4$.
+
+\section{Formal correspondence and remaining questions}
+The Lean definitions are literal finite real probability tables. The linear
+splitting argument, coefficient extremality, kernel-to-operator identities,
+singleton-support proof, inherited symmetry/features, empirical pushforward,
+and pooling identity follow the arguments above. The principal correspondence is:
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.26\linewidth}>{\raggedright\arraybackslash}p{.66\linewidth}}
+\toprule
+Paper statement & Lean declarations \\
+\midrule
+Lemma~\ref{lem:span} & \texttt{joint\_eigenvectors\_complete} \\
+Lemma~\ref{lem:projection} & \texttt{convex\_boolean\_extreme}, \texttt{projection\_mixture\_support} \\
+Theorem~\ref{thm:rigidity} & \texttt{kernel\_is\_deterministic}, \texttt{meet\_comm}, \texttt{meet\_idem}, \texttt{meet\_assoc}, \texttt{semilattice\_kernel\_exists} \\
+Corollary~\ref{cor:transfer} & \texttt{meet\_neutral}, \texttt{meet\_pareto}, \texttt{stochastic\_obstruction\_transfer} \\
+Theorem~\ref{thm:empirical} & \texttt{empirical\_nonneg}, \texttt{empirical\_total}, \texttt{empirical\_unanimous}, \texttt{empirical\_reindex}, \texttt{empirical\_push}, \texttt{empirical\_pareto} \\
+Theorem~\ref{thm:pool} & \texttt{mass\_aware\_assoc} \\
+\bottomrule
+\end{tabular}
+\end{center}
+The proof source has not been compiled; no Lean kernel acceptance, executed
+axiom audit, external Comparator run, or Palomar acceptance is claimed.
+Exact rational finite checks supplement source review and do not replace
+the unrestricted mathematical proof.
+
+The catalogue question is marked \emph{Partial} because approximate stability,
+shared randomness across calls, history-dependent rules, distribution-valued
+summaries with different composition laws, and useful statistical aggregation
+beyond input resampling are not classified. The exact independent-call
+finite-state model is fully classified by Theorem~\ref{thm:rigidity}.
+
+\begin{thebibliography}{9}
+\bibitem{DHP} E. Delucchi, L. Hoessly and G. Paolini.
+Impossibility Results on Stability of Phylogenetic Consensus Methods.
+\emph{Systematic Biology} 69(3):557--565, 2020.
+\href{https://doi.org/10.1093/sysbio/syz071}{doi:10.1093/sysbio/syz071}.
+\bibitem{MG} S. Markovski and L. Gora\v cinova-Ilieva.
+Probabilistic groupoids. \emph{Quasigroups and Related Systems} 32:69--94, 2024.
+\href{https://doi.org/10.56415/qrs.v32.07}{doi:10.56415/qrs.v32.07}.
+\bibitem{SW} A. Sokolova and H. Woracek.
+Cancellative Convex Semilattices. \emph{CALCO 2025}, LIPIcs 342, 12:1--12:15.
+\href{https://doi.org/10.4230/LIPIcs.CALCO.2025.12}{doi:10.4230/LIPIcs.CALCO.2025.12}.
+\bibitem{Vitter} J. S. Vitter. Random sampling with a reservoir.
+\emph{ACM Transactions on Mathematical Software} 11(1):37--57, 1985.
+\href{https://doi.org/10.1145/3147.3165}{doi:10.1145/3147.3165}.
+\end{thebibliography}
+\end{document}

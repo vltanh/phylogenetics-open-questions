@@ -1,0 +1,209 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: v0.4
+project:
+  name: Stochastic associativity forces deterministic semilattices
+  description: A finite real stochastic binary kernel that is commutative, unanimous and associative
+    under independent composition is deterministic. The unique output is a semilattice operation.
+    Symmetries and unanimous features transfer; a published deterministic tree obstruction therefore
+    transfers through an explicit hypothesis. Empirical input sampling and mass-aware pooling describe
+    familiar positive alternatives.
+  authors:
+  - OpenAI GPT-6 Astra Pro (AI-generated research draft)
+  license: Apache-2.0
+  responsible_maintainers: []
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.CO
+  - math.PR
+  - q-bio.PE
+  msc2020:
+  - 20M14
+  - 60B99
+  - 92D15
+sources:
+- title: 'Stochastic associativity forces deterministic semilattices: an exact boundary for probabilistic
+    phylogenetic consensus'
+  type: original-proof
+  location: docs/paper.tex; Lemmas 2.1–2.2, Theorem 3.1, Corollary 3.2, Theorems 4.1–4.2
+  relationship: formalizes
+  note: Claimed algebraic result; catalogue delucchi2020.3 is Partial. Novelty search found no exact
+    earlier result but does not establish priority. Positive sampling constructions are credited
+    prior art.
+  author_endorsement: n/a
+- title: Impossibility Results on Stability of Phylogenetic Consensus Methods
+  authors:
+  - Emanuele Delucchi
+  - Lukas Hoessly
+  - Giovanni Paolini
+  id: doi:10.1093/sysbio/syz071
+  type: article
+  location: Systematic Biology 69 (2020), 557–565; Lemma 2.9 and concluding discussion direction
+    3
+  relationship: background
+  note: States the probabilistic research direction and proves the deterministic rooted-triple obstruction
+    at five or more taxa. That obstruction is an explicit hypothesis of the formal transfer theorem;
+    it is not reproved here.
+  author_endorsement: not-contacted
+- title: Probabilistic groupoids
+  authors:
+  - S. Markovski
+  - L. Goračinova-Ilieva
+  id: doi:10.56415/qrs.v32.07
+  type: article
+  location: Quasigroups and Related Systems 32 (2024), 69–94
+  relationship: background
+  note: Related finite probability-table framework. Indexed primary sections were consulted; full-PDF
+    retrieval failed. No complete audit of its theorems or priority claim is made.
+  author_endorsement: not-contacted
+- title: Random sampling with a reservoir
+  authors:
+  - Jeffrey S. Vitter
+  id: doi:10.1145/3147.3165
+  type: article
+  location: ACM Transactions on Mathematical Software 11 (1985), 37–57
+  relationship: background
+  note: Classical sampling context. Random input selection and reservoir pooling are not claimed
+    new.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Complete proof drafts for the finite stochastic algebraic theorem and its supporting lemmas;
+    explicit conditional transfer of deterministic obstructions; empirical law and positive-mass
+    associativity. Catalogue status Partial; main theorem Claimed. Source-reviewed, uncompiled. Actual
+    rooted-tree encoding and DHP Lemma 2.9 remain external.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  axiom_audit_status: These are the allowed standard axioms, not an executed dependency report. scripts/Audit.lean
+    is supplied but unexecuted.
+  main_results:
+  - declaration: StochasticConsensusChallenge.kernel_is_deterministic
+    file: lean/palomar/StochasticConsensus/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/StochasticConsensus/comparator.json
+    literature_dependencies: []
+  - declaration: StochasticConsensusChallenge.stochastic_obstruction_transfer
+    file: lean/palomar/StochasticConsensus/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/StochasticConsensus/comparator.json
+    literature_dependencies:
+    - statement: For the phylogenetic application, no regular associative rooted-tree operation preserving
+        unanimous rooted triples exists on five or more taxa. This is an explicit no_deterministic
+        hypothesis.
+      source: Delucchi–Hoessly–Paolini (2020), Lemma 2.9
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI multi-agent workspace
+    tool_setup: Primary-source research, parallel mathematical development, independent agent review,
+      exact rational enumeration, Lean source drafting, textual source and submission-schema checks.
+      No Lean compilation.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+    prompting_notes: Select untouched catalogue questions; strengthen partial results; write a matching
+      paper, source-reviewed Lean draft and Palomar-ready package; no compilation required.
+  notes: A parent agent independently reviewed the projection-splitting proof and external deterministic
+    source. No human peer review, kernel acceptance, Comparator execution or Palomar submission is
+    claimed.
+fidelity:
+  divergences: The algebraic statements follow the paper proof directly. The paper phylogenetic application
+    invokes a published deterministic theorem; Lean states this dependency as a literal hypothesis
+    and does not encode all phylogenetic trees. The positive constructions are formalized for arbitrary
+    finite state sets and real weights; positive mass pooling holds for arbitrary real-valued functions,
+    a stronger algebraic identity than the probability-law instance.
+review:
+  status: agent-reviewed; uncompiled
+  reviewers:
+  - Research agent and independent coordinating agent
+  notes: Mathematical proof and source-to-paper alignment reviewed. Standard library signatures checked
+    from pinned Mathlib source. No Lean elaboration, executed axiom audit, Comparator, or human review.
+alignment:
+  namespace: StochasticConsensusChallenge
+  statements:
+  - source: Lemma 2.1
+    lean: StochasticConsensusChallenge.joint_eigenvectors_complete
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Lemma 2.2 scalar step
+    lean: StochasticConsensusChallenge.convex_boolean_extreme
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Lemma 2.2
+    lean: StochasticConsensusChallenge.projection_mixture_support
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Theorem 3.1
+    lean: StochasticConsensusChallenge.kernel_is_deterministic
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Theorem 3.1 uniqueness
+    lean: StochasticConsensusChallenge.kernel_unique_output
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Theorem 3.1 commutativity
+    lean: StochasticConsensusChallenge.meet_comm
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Theorem 3.1 idempotence
+    lean: StochasticConsensusChallenge.meet_idem
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Theorem 3.1 associativity
+    lean: StochasticConsensusChallenge.meet_assoc
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Converse after Theorem 3.1
+    lean: StochasticConsensusChallenge.semilattice_kernel_exists
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Corollary 3.2 equivariance
+    lean: StochasticConsensusChallenge.meet_neutral
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Corollary 3.2 feature preservation
+    lean: StochasticConsensusChallenge.meet_pareto
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Corollary 3.2 obstruction transfer
+    lean: StochasticConsensusChallenge.stochastic_obstruction_transfer
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Theorem 4.1 nonnegativity
+    lean: StochasticConsensusChallenge.empirical_nonneg
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Theorem 4.1 normalization
+    lean: StochasticConsensusChallenge.empirical_total
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Theorem 4.1 unanimity
+    lean: StochasticConsensusChallenge.empirical_unanimous
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Theorem 4.1 reindexing
+    lean: StochasticConsensusChallenge.empirical_reindex
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Theorem 4.1 pushforward
+    lean: StochasticConsensusChallenge.empirical_push
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Theorem 4.1 feature preservation
+    lean: StochasticConsensusChallenge.empirical_pareto
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+  - source: Theorem 4.2
+    lean: StochasticConsensusChallenge.mass_aware_assoc
+    module: StochasticConsensus.Solution
+    status: draft-uncompiled
+acknowledgements: Lean 4 and Mathlib; Delucchi, Hoessly and Paolini for the original question and
+  deterministic obstruction; Vitter for classical reservoir sampling context.
