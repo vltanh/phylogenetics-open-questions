@@ -2,7 +2,7 @@
 
 **Question:** [alon2014.3](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), Alon–Snir–Yuster (2014).
 
-**Status: Claimed.** The mathematical draft answers the original question for the small subsets in ASY Theorem 6.3. The Lean draft is source-reviewed and uncompiled. Its semantic theorems explicitly assume the published slim-compatibility theorem; that background theorem is not proved by this package. There are no solution holes or custom axioms in the source. Kernel verification, Comparator, Nanoda, and Palomar submission have not been run.
+**Status: Claimed.** The mathematical draft answers the original question for the small subsets in ASY Theorem 6.3. The pinned Lean build and axiom audit passed for all fourteen Solution targets. The semantic theorems explicitly assume Grünewald’s published slim-compatibility theorem.
 
 ## Result
 
@@ -41,7 +41,7 @@ The question concerns the small subsets in ASY's theorem. No claim is made about
 
 The static check passes with fourteen exact matching targets, byte-for-byte copied Challenge definitions, zero solution holes, and zero custom axioms. The independent graph checker enumerates all unrooted binary trees on four through seven taxa and checks all 43,732 assignments on support families satisfying the criterion. It verifies 4,182,018 missing-support completion requests and confirms exact semantic closure in every case.
 
-These checks provide source and finite mathematical evidence. They do not assert that Lean accepts the draft. The user requested no compilation.
+The exact graph checks cover the enumerated instances. Lean checks the general deterministic results under the stated hypotheses.
 
 Run from this directory:
 

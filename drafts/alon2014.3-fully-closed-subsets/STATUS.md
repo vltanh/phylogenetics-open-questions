@@ -27,17 +27,16 @@ The companion threshold note gives a complete mathematical probability argument 
 - Static scan for solution holes, custom axioms, unsafe declarations, and native evaluation escapes.
 - Exhaustive literal-tree closure and missing-support checks through seven taxa.
 - Exact finite enumeration of the companion's support union bound.
+- Pinned Lean build and standard-axiom audit of all fourteen Solution targets.
 - Main-tree, PR, branch, and primary literature audit.
 
 ## Not performed
 
-- Lean elaboration, compilation, or kernel replay.
-- Executed axiom audit.
 - Comparator or Nanoda.
 - Palomar submission, editorial review, or registration.
 - Human expert review.
 
-The source is a complete proof draft for the stated conditional deterministic theorems. “Claimed” records the mathematical research status; it does not mean kernel verified.
+The source is a complete proof draft for the stated conditional deterministic theorems. “Claimed” records the mathematical research status.
 
 ## Further work
 

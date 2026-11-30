@@ -1,6 +1,6 @@
 # Prepared Palomar submission package
 
-**State:** Prepared layout and metadata; source-reviewed proof draft. Not submitted, compiled, compared, or registered. The current claim is conditional on an explicit published slim-compatibility theorem and covers the main paper's deterministic results only.
+**State.** The integrated package builds in Lean and all fourteen Solution targets passed the axiom audit. The current claim is conditional on an explicit published slim-compatibility theorem and covers the main paper's deterministic results only.
 
 The layout follows fischer2025-perfect.3-fixing-taxon-extremum and the Palomar submission instructions inspected on 29 November 2026. Before any actual submission, read the current [submission service instructions](https://submit.palomar-registry.org/llms.txt) and [Palomar contributing guide](https://github.com/PalomarRegistry/PalomarPolicy/blob/main/CONTRIBUTING.md). Server verification and registration are separate stages.
 
@@ -31,21 +31,21 @@ Every Lean source in this question directory has a module header. Definitions ne
 
 Palomar's current checks apply to all regular Lean source files in a submitted repository, including other contained projects. A standalone export of this question avoids inheriting unrelated source from the monorepo. Do not claim a whole-repository source-header audit from this package's local check.
 
-## Mechanical checks to run later
+## Mechanical checks
 
 From the question directory, static and mathematical checks are:
 
     python checks/static.py
     python checks/verify.py --output checks/results.json
 
-From lean, the future build and axiom audit are:
+From `lean/`, reproduce the build and axiom audit.
 
     lake build
     lake env lean scripts/Audit.lean
 
 Then run the service's pinned Comparator and independent Nanoda verification using the selected configuration. Preserve their actual reports and exact source revision. Do not replace them with the existing static report.
 
-The Challenge's fourteen holes are deliberate. The Solution and proof files have no holes in the draft. The permitted-axiom list is limited to propext, Quot.sound, and Classical.choice; a future audit must establish the actual dependency set.
+The Challenge's fourteen holes are deliberate. The Solution and proof files have no holes in the draft. The permitted-axiom list is limited to propext, Quot.sound, and Classical.choice; the executed audit found only those standard dependencies.
 
 ## Scope that must remain visible
 
@@ -53,10 +53,10 @@ The semantic statement has a hypothesis named SlimCompatibilityTheorem. It is th
 
 The supplementary n/√log n proof note is outside the submission claim. Its probability proof is not among the compared declarations.
 
-The formalization metadata and main paper must retain the uncompiled status until a successful report exists. No human expert review, author endorsement by the cited authors, mechanical success, editorial outcome, or registry identifier has been asserted.
+The build used the pinned toolchain in the integrated question directory.
 
 ## Scoped snapshot and archive
 
-Use the immutable commit recorded in `PALOMAR_SUBMISSION.json` on the separate `palomar/quartet-full-closure-20261129` branch. Its tree contains only this question directory and the root Apache-2.0 license. The review branch adds the question directory to main; it is not the Palomar source selection.
+Use the immutable commit recorded in `PALOMAR_SUBMISSION.json` on the separate `palomar/quartet-full-closure-20261129` branch. Its tree contains only this question directory and the root Apache-2.0 license. The immutable snapshot preserves the original PR handoff. The integrated sources under `drafts/` include the Lean repairs verified during the merge.
 
 `submission/source.zip` reproduces the scoped source tree. `submission/manifest.sha256` records every uncompressed source file; `source.zip.sha256` records the archive. The descriptor and submission-output directory are excluded from the snapshot to avoid self-referential hashes. The companion threshold note is included for review but is outside the compared mathematical claim. This package has not been externally submitted.

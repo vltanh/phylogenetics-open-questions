@@ -64,7 +64,11 @@ Additional exact checks:
 
 The saved report is checks/results.json. These checks establish finite evidence only. They do not prove the general theorem.
 
-## Reproduce without Lean compilation
+## Pinned Lean build
+
+The integrated project built with Lean/Mathlib `v4.37.0-rc1`. All fourteen Solution targets passed `lake env lean scripts/Audit.lean` with only `propext`, `Classical.choice` and `Quot.sound`.
+
+## Reproduce the source and finite checks
 
 From the question directory:
 

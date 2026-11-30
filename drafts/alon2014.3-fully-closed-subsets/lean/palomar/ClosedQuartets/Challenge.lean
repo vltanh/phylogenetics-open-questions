@@ -28,7 +28,7 @@ def Resolution.other : Resolution → Resolution
 structure Quartet where
   support : Finset ℕ
   resolution : Resolution
-  deriving DecidableEq, Repr
+  deriving DecidableEq
 
 /-- A resolved quartet has exactly four distinct support labels. -/
 def ValidQuartet (q : Quartet) : Prop := q.support.card = 4

@@ -87,7 +87,7 @@ theorem insert_slim {X : Finset ℕ} {Q : Finset Quartet} {q : Quartet}
       rcases Finset.mem_insert.mp (hS hrS) with heq | hrQ
       · exact False.elim (hrne heq)
       · exact hrQ
-    have hqR : q ∉ R := Finset.not_mem_erase q S
+    have hqR : q ∉ R := Finset.notMem_erase q S
     have hdecomp : S = insert q R := (Finset.insert_erase hqS).symm
     have hcard : S.card = R.card + 1 := by rw [hdecomp, Finset.card_insert_of_notMem hqR]
     have hcover : cover S = q.support ∪ cover R := by rw [hdecomp, cover_insert]
