@@ -145,3 +145,4 @@ theorem pageCertificate_iff_scalar (D : Sample E V I K) (hw : NonnegativeWeights
     constructor <;> intro h <;> nlinarith
 
 end BookMedian
+end

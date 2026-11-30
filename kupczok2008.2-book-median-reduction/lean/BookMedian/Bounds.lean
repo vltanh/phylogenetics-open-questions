@@ -133,3 +133,4 @@ theorem loss_upper (D : Sample E V I K) (hw : NonnegativeWeights D)
     ← spineLoss, ← atomMass, ← curvatureCharge, ← loss, add_assoc, sub_eq_add_neg] using h
 
 end BookMedian
+end

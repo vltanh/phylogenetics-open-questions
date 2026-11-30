@@ -79,3 +79,4 @@ theorem orthant_median_transfer
   exact (orthant_loss_clipping D hw hx hy j x y).trans (hm k u v)
 
 end BookMedian
+end

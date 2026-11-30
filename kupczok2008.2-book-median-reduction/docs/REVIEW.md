@@ -1,38 +1,35 @@
-# Source review and fidelity record
+# Mathematical and source review record
 
-## Verification level
+**Status: Claimed; source-reviewed and uncompiled.**
 
-The seven Lean modules and the manuscript were reviewed as a proof draft. **No Lean compiler, Lake build, kernel axiom audit, or comparator was run.** Static checks establish source alignment and absence of proof placeholders, not successful elaboration. The coordinating agent independently reviewed the algebra and the pinned Mathlib APIs most likely to cause type or metric errors.
+## Scope reviewed
 
-## Corrections made during review
+The final manuscript has 15 numbered results and 45 aligned public Lean targets across 14 modules. The original seven book modules are retained, with explicit closing section delimiters added for standalone replay; their mathematical statements and proofs are unchanged. Seven global modules prove actual-walk clipping, conic model soundness/completeness, bounded compact attainment, global median and threshold equivalences, zero-column compression, and balanced-axis lower certificates.
 
-- Used `WithLp 2 (E × V)` throughout; the ordinary product has the wrong norm for this metric.
-- Kept the foreign-page term `sqrt(||x−xi||² + (||y||+||yi||)²)` rather than treating it as an affine signed normal coordinate when normal pages have dimension greater than one.
-- Separated zero-radius observations exactly; real division by zero is zero in Lean and atom mass supplies their full norm contribution.
-- Used a global second-order upper bound and an explicit descent scale. Necessity is proved from actual data, not assumed from a derivative oracle.
-- Added explicit `Real.inner_apply` simplification for scalar factors inside L² products; the pinned real-inner implementation can reverse multiplication definitionally.
-- Added the missing full-space spine-optimality hypothesis to Proposition 10, matching `restricted_one_page_reduction`.
-- Proved positive-part distance contraction in actual `EuclideanSpace` coordinates. The common-face boundary is included.
-- Distinguished zero-padding from positive-part clipping. Different normal dimensions use the restricted-domain theorem and retain linear coordinate constraints in the selected page SOCP.
-- Replayed every definition and proof under the Challenge namespace. A copied `Sample` structure creates a new type, so aliases to library theorems would not suffice.
-- Checked the original source and Botte's thesis rather than attributing prior two-orthant and origin-gate results to this draft.
+The coordinating agent independently read the general manuscript Sections1–5 and all global mathematical modules, including GlobalDual.lean. It found no mathematical gap in the claimed reduction. It independently replayed the nonbook rational primal and dual files using the standard library, obtaining lower=upper=10 over eight compatible axis sets. Earlier coordinating review covered the book mathematics, atoms, normal orthant clipping, restricted domains, scalar-inner conventions, and the pinned Mathlib APIs.
 
-## Paper-to-Lean scope
+## Source inspection and concrete issues addressed
 
-`proof-map.json` lists all 10 numbered paper results and 21 public declarations. Lemma 2's quadratic term is `C*(||u||²+||v||²)` in Lean and `C*||(u,v)||²` on paper; `pairNorm_sq` proves their identity. The paper's scalar page threshold is the proved `pageCertificate_iff_scalar`, not a separate unproved derivative claim. The paper's atoms and zero weights are included by `NonnegativeWeights` and the exact `radius = 0` split.
+- The intrinsic distance is defined as an infimum over actual finite compatible-orthant walks; a distance inequality is not hidden in a certificate field.
+- Coordinate clipping maps path vertices and rejoins them, so no unproved assertion that a clipped affine trajectory remains affine is used.
+- `ShortGeodesics` is exactly the cited classical support-completeness input, independent of median or conic claims.
+- Epigraph coordinates have a rational upper cap, preserving compactness even when weights vanish.
+- Empty/all-zero-weight samples use `zero_weights_origin`; the main nonempty-sample theorem does not silently cover an empty index type.
+- Off-input coordinates are forced to zero, masks can be trimmed, and the norm identity for deleting zero columns is explicit.
+- The exact polynomial threshold backend's local mask elimination is the statement of `segment_mask_iff`.
+- The axis certificate uses finite compatible-support norm bounds, Cauchy–Schwarz on each genuine segment, telescoping, and an infimum argument that handles zero weights separately.
+- `IsMinOn` takes an explicit point argument in the pinned source; the minimum extraction uses `hmin s' membership`.
+- Mathlib31ce06eaadf4a200c0e1407c5f10953cf606b8f8 source was inspected for `isCompact_iUnion`, `isCompact_univ_pi`, `IsCompact.exists_isMinOn`, `Finset.sum_mul_sq_le_sq_mul_sq`, `Fin.sum_univ_succ`, `Fin.sum_univ_castSucc`, `Fintype.sum_subtype_add_sum_subtype`, and `le_of_sq_le_sq`.
+- Every module and both independent Palomar files have balanced namespace/section nesting. Solution replays complete source modules; it does not alias library proofs against newly copied structures.
 
-Theorem 5 is in the full explicit book. Proposition 10 transfers the reduction to prescribed spine/normal domains containing the chosen spine point. Proposition 9 proves actual orthant clipping. The unnumbered finite-dimensional existence observation uses standard continuity/coercivity, while the formal reduction is conditional on the chosen convex-program minima. The package does not claim a Lean proof of an SOCP solver's termination or of existence in infinite-dimensional inner-product spaces.
+## Executed checks
 
-The geometric BHV application cites Botte's Lemma 3.2/Theorem 3.4 and standard product/cone-path geometry. The formalization does not encode tree splits or construct the BHV quotient. `retraction_transfer` explicitly takes the published contraction premise; no new BHV containment axiom is introduced into the Lean development.
+`checks/verify_general.py` verifies the nonbook exact optimum10, rejects five altered certificates, checks degenerate and invalid inputs, verifies 300 exact clipping/cap instances, and checks strict/weak tripod thresholds using polynomial NRA. Its report is `checks/global-verification.json`. The nonbook NRA timeout is retained separately as an observed runtime limitation; it is not used as a certificate or repeatedly rerun.
 
-## Pinned API checks
+The retained independent symbolic book checker was rerun successfully, including exact optima54/5 and295/4, atom thresholds, zero weights, and altered-dual rejection. The earlier numerical book verification report is retained; broad numerical benchmarks were not repeated without a new concrete risk.
 
-Against Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` and the reference Lean version:
+Static audit checks exact Challenge/Solution replay, signature equality, complete target mapping, metadata schema, forbidden proof placeholders, pinned dependencies, whitespace, and namespace/section balance. The PDF is rebuilt from the final source and visually reviewed separately.
 
-- `WithLp.prod_norm_sq_eq_of_L2`, in `Analysis/Normed/Lp/ProdLp.lean`.
-- `WithLp.prod_inner_apply` and the L² product inner-product instance, in `Analysis/InnerProductSpace/ProdL2.lean`.
-- `EuclideanSpace.real_norm_sq_eq`, in `Analysis/InnerProductSpace/PiL2.lean`.
-- `Real.inner_apply`, `real_inner_le_norm`, `abs_real_inner_le_norm`, and real scalar-inner identities.
-- Nonnegative square comparison lemmas `sq_eq_sq₀` and `sq_le_sq₀`.
+## Pending external validation
 
-This source review can still miss elaboration details. The honest completion state is a source-reviewed uncompiled proof draft, with executable mathematical checks and a reproducible submission bundle.
+No Lean or Lake command was run. These drafts may still have elaboration or tactic issues despite source review. Kernel checking, an actual axiom audit, Palomar comparator execution, and external mathematical/novelty review remain necessary. The listed standard permitted axioms are expectations, not a completed kernel audit.

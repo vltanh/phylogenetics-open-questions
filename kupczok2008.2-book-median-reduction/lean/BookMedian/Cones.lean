@@ -107,3 +107,4 @@ theorem exact_dual_optimum (D : Sample E V I K) (j : K)
   exact weak_duality D j α β γ hf u v
 
 end BookMedian
+end

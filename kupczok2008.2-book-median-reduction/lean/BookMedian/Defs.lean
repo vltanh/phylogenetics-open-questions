@@ -109,4 +109,5 @@ def dualValue [Fintype I] [DecidableEq K] (D : Sample E V I K)
     (if D.page i = j then -⟪β i, D.normal i⟫_ℝ else γ i * ‖D.normal i‖)
 
 end BookMedian
+end
 -- END SHARED DEFINITIONS

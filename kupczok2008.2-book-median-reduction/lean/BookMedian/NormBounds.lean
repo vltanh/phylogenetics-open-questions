@@ -86,3 +86,4 @@ theorem pairNorm_smul (x : E) (y : V) {t : ℝ} (ht : 0 ≤ t) :
   rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg ht]
 
 end BookMedian
+end

@@ -187,3 +187,4 @@ theorem retraction_transfer {T : Type*} (f : T → ℝ) (π : T → T) (s : Set 
   exact (hmin (π t) (hπ t)).trans (hcontract t)
 
 end BookMedian
+end

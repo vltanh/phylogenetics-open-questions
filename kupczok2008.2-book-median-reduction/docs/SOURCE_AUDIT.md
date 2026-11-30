@@ -1,46 +1,47 @@
 # Source and novelty audit
 
-Audit completed 29 November 2026 (client date; UTC work crossed into 30 November).
+Audit date: 29 November 2026 (client date; UTC work crossed into 30 November). **Current result classification: Claimed.** The earlier book-only version was Partial; the current draft includes the general global formulation.
 
-## Original question and priority
+## Original problem and full-scope target
 
-The catalogue row `kupczok2008.2` is theoretical, from 2008, and already marked partial. It asks for a closed formula **or a method avoiding a search over the whole tree space** for a median under the geodesic distance. Its source locator is Section 5, page 589, of Kupczok, von Haeseler and Klaere, *An Exact Algorithm for the Geodesic Distance Between Phylogenetic Trees*, DOI [10.1089/cmb.2008.0068](https://doi.org/10.1089/cmb.2008.0068).
+Catalogue `kupczok2008.2` asks for a closed formula **or a method avoiding a search over the whole tree space** for the median under geodesic distance. The source is Kupczok, von Haeseler and Klaere, *An Exact Algorithm for the Geodesic Distance Between Phylogenetic Trees*, Section 5, page 589, [DOI10.1089/cmb.2008.0068](https://doi.org/10.1089/cmb.2008.0068). The discussion was read in the author's thesis reproduction, Chapter2, through the [University of Vienna repository](https://utheses.univie.ac.at/detail/8903/).
 
-The article's discussion was read in the author's thesis reproduction, Chapter 2, available through the [University of Vienna repository](https://utheses.univie.ac.at/detail/8903/). The paragraph defines minimization of total geodesic distance, says a closed formula is unknown, and discusses selecting an observed tree as a simpler alternative. This package targets the search-avoidance direction with an exact convex reduction, rather than claiming a radical formula.
+The current claim answers the exact-method branch for arbitrary finite fixed-leaf-set BHV samples. It gives a polynomial-size global mixed-integer SOCP, without enumerating ambient orthants, and a finite exact real-algebraic solution procedure for rational input. This does not assert a radical formula or absence of combinatorial search inside the optimizer. The theoretical exact backend is distinguished from the implemented numerical candidate and exact threshold routines.
 
-Priority rationale: the question is longstanding; a multi-page median is a practically useful point estimate; the proof can remove an arbitrary-page search; weights and atoms matter for posterior samples and unresolved trees. The attempted PCA alternatives were not pursued after this target produced a concrete stronger theorem.
+## Primary-source novelty triage
 
-## Closest primary predecessors
-
-| Source examined | Established scope | Distinction from this draft |
+| Primary source examined | Established result | Boundary of the present claim |
 |---|---|---|
-| [Bačák (2014), *Computing Medians and Means in Hadamard Spaces*](https://doi.org/10.1137/140953393), [arXiv:1210.2145](https://arxiv.org/abs/1210.2145) | Convergent general median/mean iterations in Hadamard spaces | General iterative computation is prior. The new target is exact spine certification and reduction to at most one page program. |
-| [Benner, Bačák and Bourguignon (2014), *Point estimates in phylogenetic reconstructions*](https://doi.org/10.1093/bioinformatics/btu461), [author manuscript](https://arxiv.org/abs/1305.3692) | Applied BHV posterior mean and median estimation | Numerical median estimation is prior, and is not claimed here. |
-| [Botte (2019), *Facility Location in the Phylogenetic Tree Space*](https://d-nb.info/1182033555/34), Theorem 4.4, pp. 51–53 | Two adjacent orthants unfold to a Euclidean problem | The present theorem handles arbitrarily many pages with a shared positive-dimensional face. |
-| Same thesis, Definition 4.5, Lemma 4.6, Theorem 4.7, pp. 54–55 | Completely incompatible orthants meet at the origin; a majority page contains every median, otherwise the origin is a median | This is an important predecessor, not a new discovery. The present exact vector test refines the origin-only condition and includes varying common-face coordinates and atoms. |
-| Same thesis, Sections 4.3–4.4; [Botte (2021), *Fixed gate point location problems*](https://doi.org/10.1007/s11750-020-00551-4) | Fixed origin gate and related Euclidean location transformations | The shared face here can have positive dimension; cross-page distances couple the common coordinates with radial sums. |
-| Same thesis, Lemma 3.2 and Theorem 3.4, pp. 42–47 | Deleting a split absent from an observation decreases its distance; medians have no unused split | Used as published background for global BHV containment. The weighted extension is immediate from the pointwise inequalities. It is not reclassified as a new result. |
-| [Hotz et al. (2013), *Sticky central limit theorems on open books*](https://doi.org/10.1214/12-AAP899), [arXiv:1202.4267](https://arxiv.org/abs/1202.4267) | Open-book geometry, folding, and squared-distance means | The geometry is prior; the nonsquared weighted median certificate and conic reduction are the target here. |
-| [Comăneci (2024), *Tropical convexity in location problems*](https://doi.org/10.1007/s00186-024-00869-w), Section 7.1 | Points to Botte for BHV Fermat–Weber Pareto/co-Pareto and consensus properties | This citation prompted direct examination of Botte; those general properties are not novelty claims. |
+| [Bačák2014](https://doi.org/10.1137/140953393), [author preprint](https://arxiv.org/abs/1210.2145) | Convergent general mean/median iterations in Hadamard spaces | General median algorithms are prior. We claim an explicit finite mixed-integer conic encoding and exact algebraic reduction. |
+| [Benner, Bačák and Bourguignon2014](https://doi.org/10.1093/bioinformatics/btu461) | Implemented BHV posterior means and medians | Applied median estimation and iterative geodesic updates are prior. |
+| [Botte2019 thesis](https://d-nb.info/1182033555/34), Chapters3–5 | No-unused-splits theorem; adjacent-orthant unfolding; origin-gate medians; orthant-based lower bounds and Weiszfeld-based heuristic | These facts and methods are credited. Direct examination of Chapter5, including Theorem5.3 and Section5.2.3, found an orthant heuristic, not the global split-mask MISOCP here. |
+| [Goodwin, Lewis, López-Acedo and Nicolae2026](https://doi.org/10.1007/s10107-026-02334-4), [author full text](https://arxiv.org/html/2412.06730v4) | Stochastic and incremental Busemann-subgradient methods, approximation complexity, BHV median experiments | Approximation methods remain prior. This source does not supply the finite conic or exact algebraic formulation claimed here. |
+| [Marcucci, Umenberger, Parrilo and Tedrake2024](https://doi.org/10.1137/22M1523790), [author PDF](https://groups.csail.mit.edu/robotics-center/public_papers/Marcucci21.pdf) | Mixed-integer convex shortest paths in graphs of convex sets | Mixed-integer convex path modeling is prior. Listing all BHV orthants as graph vertices can be exponential; our contribution is polynomial split-mask encoding after clipping and the short-path bound. No claim that general MICP path modeling is new. |
+| [Owen–Provan2011](https://doi.org/10.1109/TCBB.2010.3), [author PDF](https://arxiv.org/pdf/0907.3942) | Support completeness and explicit affine geodesic legs | This is the essential cited background, not a new result. Theorems2.3–2.4 and Section4 yield at most d interior retirement events and d+1 legs, with common/pendant coordinates affine and zero legs padded. |
+| [Basu–Pollack–Roy, second edition2006](https://doi.org/10.1007/3-540-33099-2) | Effective real quantifier elimination, real-root isolation, and semialgebraic sampling/global optimization | These standard algorithms supply the finite exact algebraic backend once the compact polynomial model is proved. No new general QE algorithm or Lean implementation of QE is claimed. |
+| [Z3 primary guide](https://microsoft.github.io/z3guide/docs/theories/Arithmetic/) and [tactic documentation](https://microsoft.github.io/z3guide/docs/strategies/summary/) | Polynomial NRA engines and exact algebraic representations, with resource-limited unknown outcomes | The prototype uses only rational polynomial QF_NRA, no transcendental arithmetic. A definite threshold result can be used; timeout/unknown is explicitly no bound. No kernel proof is produced by these calls. |
 
-The Botte dissertation was read directly, including a text search for median, open-book, adjacent-orthant, gate, and Fermat–Weber passages. Its open-book mentions concern means and a BPA counterexample. No exact multi-page common-face median certificate of the present form was located. The thesis title page identifies Georg-August-Universität Göttingen; the 2021 article is TOP 29, 547–582. Bibliographic coauthors and page ranges were checked against primary author/publisher records.
+Search families included `BHV median integer optimization`, `tree space median second-order cone`, `tree space median mixed-integer`, `phylogenetic median second-order cone`, and the primary source titles. Both search engines were used. No earlier global split-mask MISOCP for BHV medians was found. This is a bounded audit; independent publication-priority review remains necessary.
 
-Search families included `BHV median open book exact`, `Fermat Weber tree space`, `geometric median open books`, `Botte median common face`, and the original title/DOI. The audit consulted both web search engines and primary full text. No universal novelty claim is made: a literature expert may identify a more distant location-theory analogue.
+## Repository overlap and the important PR44 check
 
-## Repository avoidance audit
+The original attempt was checked across all fetched branches and PRs1–105, with no earlier `kupczok2008.2` directory or Markdown mention. Baseline main was `0960bcc7ac47dc7e28b8be676aaefecac5665507`. The continuation used the refreshed inventory through PR251; only our PR200 median and PR246 PCA attempts overlap those catalogue questions.
 
-The coordinating agent scanned top-level question directories across every fetched `origin` branch and PRs 1–105, then searched all branch Markdown for `kupczok2008.2`. No earlier directory or Markdown mention was found. Baseline main:
+The closest prior project work was read directly from commit `7ac57436ee143180f97385fc15ae7ea4fd09d895`, directory `owen2011-fast.1-orthant-socp-centroids`, [PR44](https://github.com/vltanh/phylogenetics-open-questions/pull/44). It proves a sparse conic **squared-distance** epigraph on a fixed orthant and a vertex-cover bound for comparing orthants. Its objective is a Fréchet mean. Taking square roots of its epigraph objective is not an immediate convex median model. The present construction instead represents actual finite paths and chooses all median/path topologies jointly with polynomially many binary split masks. The PR44 formulation and general mean algorithms are explicitly credited, not presented as new median discoveries.
 
-`0960bcc7ac47dc7e28b8be676aaefecac5665507`.
+The current full result strengthens the existing PR200 question directory, as authorized by the instruction to continue until the original problem is solved. The intermediate Partial-status revision is commit `40069786db6fc1e9a20ef17c549cc720a80dc8c0`. No new directory or independent duplicate question is created.
 
-Previously attempted `owen2011-fast.1` orthant SOCP centroids and `nye2017.2` signed-star means were explicitly excluded. This result does use conic optimization, but its new mathematical content is the nonsquared objective, nonsmooth atom balance, and unique improving page theorem; it does not repackage a mean theorem as a new question.
+## Retained book acceleration and its predecessors
 
-## Claims deliberately not made
+Botte's Theorem4.4 (pp.51–53) unfolds two adjacent orthants; Definition4.5, Lemma4.6 and Theorem4.7 (pp.54–55) cover completely incompatible orthants meeting at the origin and the majority-page rule. Lemma3.2 and Theorem3.4 (pp.42–47) establish deletion/no-unused-splits facts. The fixed-gate work is also prior: [Botte2021, TOP29,547–582](https://doi.org/10.1007/s11750-020-00551-4). [Hotz et al.2013](https://doi.org/10.1214/12-AAP899) supplies established open-book folding and mean geometry. [Comăneci2024, Section7.1](https://doi.org/10.1007/s00186-024-00869-w) led to the direct Botte audit by crediting BHV Fermat–Weber consensus properties to that thesis.
 
-- No complete solution of the median problem for arbitrary BHV supports.
-- No formula in radicals, generic rational-output guarantee, or finite-bit exact solver guarantee.
-- No novel claim for general convergent median iteration, open-book geometry, or unused-split deletion.
-- No complete classification of every nonunique median configuration.
-- No Lean kernel verification, comparator acceptance, or author endorsement.
+The retained two-program result adds a positive-dimensional common face, vector normal coordinates, exact atom balance, and a unique possible improving page. It remains a special-case acceleration. Its support condition no longer limits the scope of the general formulation.
 
-The global BHV application requires the explicitly stated split decomposition. The actual new proofs begin with the displayed raw-data metric formula; the published BHV-to-book identification and support theorem remain cited geometric inputs.
+## Claims and explicit limitations
+
+- **Claimed:** the general polynomial-size mixed-integer conic reduction, exact global equivalence and attainment, finite rational-input algebraic algorithm using standard primitives, and exact certificates.
+- Not claimed: polynomial optimization time, a radical formula, fixed algebraic output degree, or exact optimality from a floating-point solver status.
+- Not claimed: novelty of iterative median estimation, open-book geometry, unused-split deletion, general mixed-integer path modeling, or real quantifier elimination.
+- Not claimed: an efficient complete dual certificate for every instance. Balanced-axis certificates are sufficient; their subset replay can be exponential.
+- The actual intrinsic finite-path construction is formalized. Classical BHV support completeness and standard split-orthant identification are explicitly cited geometric inputs; real algebraic backend algorithms are external background.
+- No Lean compilation, kernel verification, comparator acceptance, independent publication review, or human endorsement is claimed.

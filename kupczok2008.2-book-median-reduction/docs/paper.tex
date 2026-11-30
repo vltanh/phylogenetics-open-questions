@@ -10,51 +10,335 @@
 \newcommand{\ip}[2]{\langle #1,#2\rangle}
 \newcommand{\pn}[2]{\left\|(#1,#2)\right\|_2}
 \newcommand{\F}{\mathcal F}
-\title{Weighted medians in orthant books:\\an exact two-conic-program reduction}
+\title{An exact polynomial-size conic formulation for BHV medians\\with a two-program book acceleration}
 \author{The-Anh Vu-Le\\AI-assisted research draft with OpenAI ChatGPT}
 \date{29 November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-\textbf{Status: Partial.} The original general tree-space question is not solved.
-The 2008 question of Kupczok, Haeseler and Klaere asks how to compute a median
-under the Billera--Holmes--Vogtmann tree metric. We give a finite convex-program
-reduction for a structured, globally valid class of BHV data: compatible common
-coordinates together with any number of pairwise completely incompatible
-normal orthants. One second-order cone program finds a median restricted to the
-common face. An exact nonsmooth certificate then either proves global optimality
-or identifies the only page that can improve it; only that page requires a second
-conic program. Normal pages can have dimension greater than one. The result
-allows arbitrary positive weights, zero weights, observations on the common
-face, and atoms at the candidate median. We prove exact primal and dual
-certificates and a quantitative uniqueness condition. The general BHV median
-problem remains open; this is not a formula in radicals. The accompanying Lean
-proof draft has been reviewed against the source statements but deliberately
-has not been compiled or kernel-checked.
+\textbf{Status: Claimed.} We claim a full-scope exact-method answer to the
+2008 BHV geodesic-median question, with independent verification still pending.
+For arbitrary finite samples on a fixed leaf set and arbitrary nonnegative
+weights, we construct one mixed-integer second-order cone program of polynomial
+size in the input. Coordinate clipping restricts both the median and its path
+witnesses to a compact input box. Classical geodesic supports bound each path
+by $d+1$ affine legs; compatible split masks encode these legs without listing
+ambient tree topologies. The program attains the exact global median objective.
+For rational input, a stated real algebraic elimination and sampling algorithm
+returns an exact algebraic optimizer. No polynomial runtime, radical formula,
+or exact floating-point solver is claimed. We prove exact threshold equivalences
+and global primal--dual certificates, including a rational optimum outside the
+previously treated book support class. A retained two-program reduction accelerates
+orthant-book samples. The package supplies executable model construction,
+rational certificate replay, polynomial NRA threshold checks, and an aligned
+source-reviewed Lean draft. Lean compilation and kernel checking were deliberately
+not performed; classical support completeness and real quantifier elimination
+remain explicit background results.
 \end{abstract}
 
-\section{Question, predecessors, and scope}
-Kupczok, Haeseler and Klaere proposed the geodesic median and noted the absence
-of a closed formula and the difficulty of searching all tree space
-\cite{kupczok}. Their catalogue question is \texttt{kupczok2008.2}.
-General convergent median algorithms in Hadamard spaces are already available
-\cite{bacak}, and BHV median estimation has been implemented \cite{benner}.
-Botte's dissertation is a particularly close predecessor: Theorem~4.4 unfolds
-two adjacent orthants into a Euclidean location problem, while Theorem~4.7
-locates medians of completely incompatible orthants meeting only at the origin
-by a majority condition \cite{botte}. Its fixed-gate treatment also belongs to
-the background \cite{gate}. Open-book folding is established geometry, used
-notably for squared-distance means \cite{hotz}.
+\section{The general question and the claimed answer}
+Kupczok, von Haeseler and Klaere asked for a formula or a method avoiding a
+search through the whole tree space for the geodesic median
+\cite[Section 5]{kupczok}; the catalogue identifier is \texttt{kupczok2008.2}.
+For observations \(T_1,\ldots,T_N\) on a fixed leaf set, and weights
+\(w_i\ge0\), the objective is
+\[
+ F(X)=\sum_{i=1}^N w_i d_{\mathrm{BHV}}(X,T_i).
+\]
+We claim a polynomial-size mixed-integer second-order cone formulation for
+this \emph{general} problem, and a finite exact algebraic algorithm for rational
+input obtained from that formulation. Construction does not enumerate tree
+topologies, multivistal cells, or geodesic support sequences. Solving the integer
+program can still require exponential work; no polynomial-time or large-data
+performance claim is made. The second part retains a faster two-program
+algorithm for a structured book class.
 
-The contribution here is the exact page certificate in the presence of a
-positive-dimensional common face, together with vector-valued normal
-coordinates, weights, and nonsmooth atoms. It reduces an arbitrary number of
-pages to at most two convex programs. Neither general iterative median
-optimization, nor two-page unfolding, nor the origin-only majority condition
-is claimed as new. The literature audit identifies no earlier statement of
-this precise reduction; it is a bounded audit, not a guarantee of universal
-novelty. The repository's existing branches and PRs were separately checked
-for previous attempts at this catalogue question.
+Convergent median algorithms and implementations are established
+\cite{bacak,benner}; Botte develops exact special cases and orthant-based
+bounding heuristics \cite[Chapters 4--5]{botte}. Recent subgradient methods
+give approximation guarantees \cite{goodwin}. These predecessors are not
+being displaced by a claim of the first median algorithm. A separate project
+draft gives a per-orthant conic formulation for \emph{squared}-distance means
+\cite{centroid}; taking square roots of its objective does not give a convex
+median formulation. Mixed-integer convex shortest-path models on graphs of
+convex sets are also prior \cite{gcs}. Our contribution is the explicit
+polynomial encoding by \emph{split masks}, using a uniform short-path bound
+and a bounded input box instead of an explicit graph of all orthants. The
+literature and repository audit is recorded in \texttt{docs/SOURCE\_AUDIT.md};
+it is a bounded novelty audit, not proof of publication priority.
+
+\paragraph{Conventions.}
+For unrooted trees on \(n\ge3\) leaves, put \(d=n-3\); for rooted trees on
+\(n\ge2\) leaves with the root stem omitted, put \(d=n-2\). These are the
+maximum numbers of internal edges. Nonbinary trees and zero lengths are allowed.
+Pendant edges may be included as universally compatible Euclidean factors;
+they do not increase the number of geodesic breakpoints. Let \(A\) be the
+finite ambient set of possible split axes, \(U\subseteq A\) the union of
+positive input splits, and \(m=|U|\). Set
+\[
+ M_e=\max(0,\max_i (T_i)_e),\qquad L=d+1,\qquad
+ H=1+\sum_{e\in U}M_e^2.
+\]
+In particular \(M_e=0\) off \(U\). The bound \(H\) is rational when the
+input is rational. An empty sample or all-zero weights is handled by returning
+the star tree, with objective zero. The main formulation below assumes
+\(N\ge1\), and also includes zero individual weights and all-zero edge lengths.
+
+\section{Genuine tree paths and the input box}
+A nonnegative axis vector is admissible when its positive splits are pairwise
+compatible. A polygonal orthant path is a finite vertex sequence such that the
+union of the supports at either end of each segment is compatible. Its length
+is the sum of the ordinary Euclidean segment lengths. The intrinsic distance
+is the infimum of these lengths, which is the standard BHV metric
+\cite{bhv,op}. Our Lean definition uses this infimum of actual finite paths;
+it does not assume a desired distance bound in a certificate record.
+
+\paragraph{Published short-path input.}
+Owen--Provan's support-path theorem and leg formula
+\cite[Theorems 2.3--2.4 and Section 4]{op} imply that every pair of trees has
+a distance-realizing orthant path with at most \(d+1\) affine legs. Every
+interior breakpoint retires a nonempty block of initially positive internal
+edges; those blocks are disjoint, so there are at most \(d\) such breakpoints.
+Common edges and leaf edges vary affinely and add none. Zero lengths and empty
+positive blocks create no interior event. Repeating an endpoint pads a shorter
+path to exactly \(L\) legs. Lean states this classical geometric input as
+\texttt{ShortGeodesics bad L}: for every admissible pair there exists an
+\(L\)-leg compatible-orthant walk whose length is the intrinsic distance.
+It contains no assertion about medians or conic programs. We do not reprove
+the classical support-completeness theorem in Lean.
+
+\begin{theorem}[Coordinate clipping]\label{thm:globalclip}
+For nonnegative bounds \(M\), let \(P_M(x)_e=\min(x_e,M_e)\).
+This map preserves admissibility, contracts every Euclidean orthant segment,
+and is nonexpansive for the intrinsic distance. If it fixes all observations,
+then \(F(P_MX)\le F(X)\) for nonnegative weights.
+Under the \(L\)-leg property above, any two admissible points of
+\(B=\prod_e[0,M_e]\) have an attaining \(L\)-leg path with every vertex in
+\(B\).
+\end{theorem}
+\begin{proof}
+For scalars, \(|\min(a,c)-\min(b,c)|\le|a-b|\). Summing squares gives
+the Euclidean contraction. Clipping preserves zeros, hence compatible supports.
+Apply clipping to the vertices of any finite path and join successive clipped
+vertices by straight segments. This remains an admissible path and has no
+greater length. Taking infima proves intrinsic contraction, and the weighted
+sum proves the objective inequality. For box endpoints, clip an attaining
+\(L\)-leg path. Its length is at most the distance, whereas every genuine path
+between the same endpoints has length at least the distance. Equality follows.
+The argument clips vertices and rejoins them; it does not assume that clipping
+a continuously parametrized affine leg remains affine.
+\end{proof}
+
+Thus optimization and its path witnesses can be restricted simultaneously to
+the finite input box. This is the no-new-splits step for the \emph{ambient}
+problem: every competitor anywhere in BHV has a no-worse clipped competitor
+using only \(U\). No hypothesis that a median already has a chosen topology
+is used.
+
+\begin{lemma}[Bounds, cones, and masks]\label{thm:globalmask}
+For \(a,b\in B\), \(\|b-a\|_2\le H\). A Lorentz constraint
+\(\|h\|_2\le\tau\) is equivalent to
+\(\tau\ge0\) and \(\sum_eh_e^2\le\tau^2\).
+For two box points \(a,b\), their support union is compatible if and only if
+there is a binary vector \(z\) such that
+\[
+ a_e,b_e\le M_ez_e,\qquad
+ z_e+z_f\le1\quad\text{for every incompatible pair }e,f.
+\]
+\end{lemma}
+\begin{proof}
+The squared segment length is at most \(\sum_eM_e^2=H-1\le H^2\).
+Squaring nonnegative sides gives the cone equivalence. A feasible mask contains
+both endpoint supports and selects no incompatible pair. Conversely, select
+exactly the union of the endpoint supports. In the polynomial threshold
+backend this existential mask is eliminated locally: each incompatible pair
+requires \((a_e=b_e=0)\) or \((a_f=b_f=0)\).
+\end{proof}
+
+\section{One global mixed-integer conic program}
+Use a shared median vector \(x\), path vertices \(v_{it}\) for
+\(0\le t\le L\), leg epigraphs \(\tau_{it}\), and binary split masks
+\(z_{ite}\) for \(0\le t<L\), all indexed only by \(e\in U\).
+The model is
+\begin{align}
+ \min\quad& Q=\sum_iw_i\sum_{t=0}^{L-1}\tau_{it},\label{eq:globalmodel}\\
+ &0\le x_e\le M_e,\quad 0\le(v_{it})_e\le M_e,
+       \quad0\le\tau_{it}\le H,\nonumber\\
+ &v_{i0}=x,\qquad v_{iL}=T_i,\nonumber\\
+ &(v_{it})_e,(v_{i,t+1})_e\le M_ez_{ite},\qquad z_{ite}\in\{0,1\},\nonumber\\
+ &z_{ite}+z_{itf}\le1\quad(e,f\text{ incompatible}),\nonumber\\
+ &\|v_{i,t+1}-v_{it}\|_2\le\tau_{it}.\nonumber
+\end{align}
+Each fixed mask choice gives an SOCP. Masks are not required to be maximal;
+zero-length edges, boundary solutions, repeated vertices, and zero legs are
+retained.
+
+\begin{theorem}[Exact global formulation]\label{thm:globalmodel}
+Every feasible solution of \eqref{eq:globalmodel} represents an admissible
+tree \(x\) with \(F(x)\le Q\). Every admissible \(x\in B\) has a feasible
+lift with \(Q=F(x)\). The feasible set is nonempty and compact, and the
+objective attains a minimum. Every minimizing model solution projects to a
+global BHV median, and its objective equals the median objective.
+Zero-cap coordinates and their binary masks can be deleted without changing
+the problem. The same conclusion holds for any finite compatible-orthant
+complex satisfying the stated \(L\)-leg property.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{thm:globalmask} makes every represented segment genuine. Its length
+is bounded by \(\tau_{it}\), hence \(d(x,T_i)\le\sum_t\tau_{it}\).
+Multiplication by nonnegative weights and summation proves soundness.
+For completeness, use Theorem~\ref{thm:globalclip} to choose attaining box
+paths from \(x\) to every datum, pad them to \(L\) legs, choose their support
+union masks, and set each epigraph to its actual leg length. The cap \(H\)
+is valid by Lemma~\ref{thm:globalmask}. This constructs an exact lift; it does
+not require that \(x\) is a median.
+
+The origin has such a lift, proving nonemptiness. For each of finitely many
+binary masks, the continuous feasible set is closed inside the stated bounded
+box. Their finite union is compact. Bounded \(\tau\) is necessary for this
+argument even when a weight is zero. A continuous linear objective therefore
+attains a minimum. At a model minimizer, lifting its own center shows that
+soundness is an equality. Any ambient tree can first be clipped without
+increasing \(F\) and then lifted exactly, proving global optimality.
+
+For the compression, first regard all variables as indexed by the ambient
+axis set \(A\). When \(M_e=0\), every central and path coordinate at \(e\)
+is zero, and setting its masks to zero preserves feasibility. Those coordinates
+contribute zero to every squared segment norm. Delete them; conversely insert
+zeros to lift any reduced model solution. This proves both equivalence and
+the legitimacy of counting only the \(m\) input axes. The formal source proves
+the zero-coordinate and mask claims and the exact norm identity for deleting
+zero columns. No step uses a topology enumeration. Empty samples or all-zero
+weights instead use the immediate zero-weight star-tree statement.
+\end{proof}
+
+\paragraph{Size and computational meaning.}
+There are \(NLm\) binaries, \(m+N(L+1)m+NL\) continuous variables, and
+\(NL\) Lorentz cones of dimension \(m+1\). There are at most
+\(NL\binom m2\) incompatibility inequalities and \(O(NLm)\) other linear
+constraints. Pairwise split compatibility is directly computable from the
+taxon subsets, so construction is polynomial in the input length. Rational
+\(M,H\) and all other coefficients have polynomial bit size. An explicit
+orthant graph can have exponentially many vertices; it is not constructed.
+Branch-and-bound may nevertheless inspect exponentially many masks. The claim
+is a polynomial-size formulation, not polynomial optimization complexity.
+
+\section{Exact arithmetic and global certificates}
+\begin{theorem}[Threshold and gap equivalence]\label{thm:globalthreshold}
+For every real \(q\), an admissible tree with \(F(x)\le q\), respectively
+\(F(x)<q\), exists if and only if a feasible solution of
+\eqref{eq:globalmodel} with \(Q\le q\), respectively \(Q<q\), exists.
+Consequently a feasible path certificate of value \(u\), together with
+infeasibility of the strict model threshold \(Q<\ell\), certifies a global
+optimality gap at most \(u-\ell\). If \(u=\ell\), its center is a global
+median with objective exactly \(u\).
+\end{theorem}
+\begin{proof}
+Soundness proves one direction; clipping and an exact lift prove the other,
+including strict inequalities. Absence of a strict-threshold model witness
+therefore means \(F(x)\ge\ell\) for every ambient tree. Combine this with the
+candidate upper bound. Equality proves optimality without any uniqueness
+assumption.
+\end{proof}
+
+\paragraph{A finite exact algorithm for rational input.}
+Replace each binary condition by \(z(z-1)=0\), retain the linear bounds, and
+replace each SOC by the two polynomial inequalities in
+Lemma~\ref{thm:globalmask}. The result is a rational semialgebraic formula
+\(\Phi(z,x,v,\tau)\) of degree at most two. Apply effective real quantifier
+elimination to
+\[
+ \Psi(r)\ \equiv\ \exists z,x,v,\tau:
+     \Phi(z,x,v,\tau)\ \wedge\ r=\sum_{i,t}w_i\tau_{it}.
+\]
+The image is nonempty and compact by Theorem~\ref{thm:globalmodel}.
+Univariate real-root isolation selects its least feasible endpoint \(r_*\).
+Real algebraic sampling in the fiber \(\Phi\wedge(Q=r_*)\) then returns an
+optimal center and paths. Quantifier elimination, real-root isolation, and
+semialgebraic sampling are standard finite algorithms \cite{bpr}; they are
+explicit background computational primitives, not new Lean implementations.
+Output can be represented by defining polynomials and isolating data for real
+algebraic numbers. Nonunique optima and zero-dimensional or singular feasible
+sets are allowed. No expression in radicals, fixed algebraic degree, or
+polynomial running time is asserted. This algorithm avoids an enumeration of
+the ambient tree space; its real algebraic backend can still be expensive.
+
+\paragraph{Executable boundary.}
+\texttt{checks/median\_misocp.py} constructs the MISOCP for a numerical solver.
+Returned masks and vertices are rounded and repaired, and a separate checker
+replays every bound, endpoint equality, incompatibility, squared cone
+inequality, and objective using rational arithmetic. This certifies an upper
+bound, not a solver's numerical optimality message. The script also emits and
+solves exact polynomial \texttt{QF\_NRA} threshold instances using Z3/NLSAT;
+it uses the local mask elimination above and contains no transcendental or
+floating-point constraints \cite{z3}. A timeout or \texttt{unknown} yields
+no lower bound. The prototype implements exact rational thresholds, not the
+general quantifier-elimination optimizer just described. NRA solver results
+are not accompanied by a Lean kernel proof.
+
+The following alternative lower certificate is small on useful instances and
+can be replayed with rational arithmetic alone. A set of axes is compatible
+when all its pairs are compatible.
+\begin{theorem}[Balanced axis certificate]\label{thm:globaldual}
+Suppose vectors \(g_i\in\R^m\) satisfy
+\[
+ \sum_i g_i=0,\qquad
+ \sum_{e\in S}g_{ie}^2\le w_i^2
+       \quad\text{for every compatible axis set }S\text{ and every }i.
+\]
+Then every ambient BHV tree satisfies
+\[
+ F(x)\ \ge\ -\sum_i g_i\cdot T_i=:D_g.
+\]
+If a feasible path certificate has objective \(D_g\), its center is a global
+median with exactly that objective.
+\end{theorem}
+\begin{proof}
+On a segment supported on a compatible set \(S\), Cauchy--Schwarz gives
+\(g_i\cdot(a-b)\le w_i\|a-b\|_2\). Summing along a genuine finite path
+telescopes. Taking the infimum of path lengths gives
+\(g_i\cdot(x-T_i)\le w_i d(x,T_i)\); the zero-weight case follows directly
+from any path and needs no division. Sum over observations and use
+\(\sum_i g_i=0\). Extend coefficients by zero off \(U\); on any ambient
+compatible support, only its compatible intersection with \(U\) contributes,
+so this is an ambient lower bound. Equality with a sound primal upper bound
+proves the last assertion. The finite checker may enumerate compatible subsets
+of \(U\); this optional certificate check can be exponential and is separate
+from polynomial model construction.
+\end{proof}
+
+\paragraph{An exact instance outside the book support class.}
+Use five leaves \(a,b,c,d,e\), unit weights, and the split-axis order
+\((ab,ac,bd,de)\). Take
+\[
+ T_1=(3,0,0,4),\quad T_2=(0,1,0,1),\quad T_3=(0,4,3,0).
+\]
+The incompatibility pairs are \(ab\!:\!ac\), \(ab\!:\!bd\), and
+\(bd\!:\!de\): their graph is a four-vertex path. It has no isolated common
+axes and is not complete multipartite, so the two-program book support
+condition below does not hold. Choose the center \(T_2\). Paths to \(T_1\)
+and \(T_3\) pass through \((0,0,0,7/4)\) and \((0,7/4,0,0)\), respectively.
+Each has segment lengths \(5/4\) and \(15/4\), with a repeated endpoint
+padding to three legs. The path to \(T_2\) is constant, so the upper value
+is \(10\). The rows
+\[
+ g_1=\tfrac15(-4,4,3,-3),\qquad
+ g_2=\tfrac15(1,-1,1,-1),\qquad
+ g_3=\tfrac15(3,-3,-4,4)
+\]
+sum to zero, meet every compatible-support bound, and give \(D_g=10\).
+The supplied checker verifies all eight compatible axis sets and both rational
+witnesses, certifying the exact global optimum and excluding every objective
+strictly below \(10\). No floating-point solver is needed for this validation.
+
+\section{A faster special case: orthant books}
+Botte's Theorem~4.4 unfolds two adjacent orthants into a Euclidean location
+problem, while Theorem~4.7 locates medians of completely incompatible orthants
+meeting only at the origin by a majority condition \cite{botte}. Its fixed-gate
+treatment is also prior \cite{gate}. Open-book folding is established geometry
+\cite{hotz}. The following retained special-case result handles a positive-
+dimensional common face, vector-valued normal coordinates, weights, and atoms.
+It replaces the global integer program by at most two ordinary convex programs.
 
 Throughout, \(E=\R^d\) is the common-face coordinate space and \(V=\R^m\) is
 the normal coordinate space. The formal argument works in real inner-product
@@ -386,16 +670,38 @@ These standard BHV support and metric facts are cited inputs to the geometric
 application. Lean proves the explicit-distance book results, the actual
 positive-part inequalities, the restricted-domain theorem, and the abstract
 retraction transfer. It does not formalize split compatibility, construct BHV,
-or reprove Botte's ambient deletion theorem. This boundary is part of the
+or reprove Botte's strict support-containment theorem. The general walk
+library above does prove the nonexpansive coordinate contraction needed by
+the unrestricted model directly. This boundary is part of the
 statement of the formalization, not an omitted optimality hypothesis.
 For arbitrary support patterns, paths can move through several intermediate
-orthants and \eqref{eq:distance} need not hold; the present theorem does not
-solve that case. It also does not promise a practical recognition algorithm
+orthants and \eqref{eq:distance} need not hold. The two-program shortcut then
+does not apply; Theorem~\ref{thm:globalmodel} supplies the unrestricted formulation. It also does not promise a practical recognition algorithm
 for the best such decomposition, though a supplied decomposition can be
 checked by pairwise split compatibility tests.
 
 \section{Checks and formal correspondence}
-The runnable implementation constructs the cone matrices directly for Clarabel
+The general formulation has a separate exact replay suite. Its principal
+validation is the nonbook optimum $10$ above: both the primal paths and global
+axis certificate are checked with rational arithmetic. Altered endpoint, mask,
+cone, balance, and lower-value certificates are rejected. A strict tripod
+threshold is independently ruled out by exact polynomial NRA. An additional
+nonbook numerical run returned $10.3067683305$ with a repaired rational upper
+bound $10.30676838$; it is only an upper certificate. A 30-second NRA attempt
+on the exact nonbook instance returned \texttt{unknown} due to timeout. The
+independent rational dual resolves that instance; the timeout documents a
+backend limitation, not a failed or proved mathematical assertion.
+
+The general library defines the intrinsic metric using genuine finite walks.
+Its only BHV geometric witness boundary is the published
+\texttt{ShortGeodesics} property. Standard real quantifier elimination and
+sampling are background algorithms and are not implemented or kernel-verified
+by the Lean source. All new numbered results have matching explicit Lean
+targets; the complete map is \texttt{docs/proof-map.json}. The independent
+Challenge repeats definitions; Solution replays every proof with only Mathlib
+imported. Both the old book targets and new global targets are retained.
+
+The book-specific runnable implementation constructs the cone matrices directly for Clarabel
 and performs the balance test. A deterministic check suite used 1,200 raw-data
 bound trials and 120 random book samples with one to three spine and normal
 coordinates, varying pages, zero weights, atoms, and signed or positive normal
@@ -407,7 +713,7 @@ not an asymptotic benchmark or timing claim.
 An independent symbolic checker verifies weighted exact optima \(54/5\) and
 \(295/4\), including noncollinear normal vectors, together with atom threshold
 cases, strict uniqueness, all-zero weights, and rejection of altered dual
-witnesses. The numerical solver does not certify boundary decisions. The Lean
+witnesses. The numerical book solver does not certify boundary decisions. The Lean
 source is pinned to the reference project's Lean/Mathlib version and contains
 no proof placeholders outside the intentional Challenge statements. It was
 source-reviewed and checked for exact Challenge/Solution replay; it was not
@@ -416,24 +722,33 @@ review is claimed. Kernel and comparator validation remain necessary before clai
 a verified formal theorem or submitting a final checked proof.
 
 \begin{center}\small
-\begin{tabular}{@{}ll@{}}\toprule
+\begin{tabular}{@{}p{24mm}p{122mm}@{}}\toprule
 Paper result & Principal Lean declarations\\\midrule
-Lemma~\ref{thm:norm} & \texttt{norm\_support}, \texttt{norm\_quadratic\_upper}\\
-Lemma~\ref{thm:bounds} & \texttt{loss\_lower}, \texttt{loss\_upper}\\
-Theorem~\ref{thm:spine} & \texttt{spine\_optimality\_iff}\\
-Theorem~\ref{thm:test} & \texttt{page\_improvement\_iff}, \texttt{pageCertificate\_iff\_scalar},\\
- & \texttt{certificate\_failure\_unique}\\
-Theorem~\ref{thm:reduction} & \texttt{all\_certified\_spine\_median}, \texttt{one\_page\_reduction},\\
- & \texttt{global\_median\_in\_failed\_page}\\
-Theorem~\ref{thm:cone} & \texttt{exact\_cone\_lift}, \texttt{cone\_program\_equivalence}\\
-Theorem~\ref{thm:dual} & \texttt{weak\_duality}, \texttt{exact\_dual\_optimum}\\
+Theorem~\ref{thm:globalclip} & \texttt{Global.clip\_intrinsic}, \texttt{Global.clip\_loss},
+\texttt{Global.bounded\_geodesic}\\
+Lemma~\ref{thm:globalmask} & \texttt{Global.eNorm\_box\_bound}, \texttt{Global.soc\_squared\_iff},
+\texttt{Global.segment\_mask\_iff}\\
+Theorem~\ref{thm:globalmodel} & \texttt{Global.program\_sound}, \texttt{Global.program\_complete},
+\texttt{Global.program\_isCompact}, \texttt{Global.global\_median\_exists},
+\texttt{Global.zero\_cap\_coordinates}, \texttt{Global.trim\_zero\_masks}\\
+Theorem~\ref{thm:globalthreshold} & \texttt{Global.exact\_threshold\_iff},
+\texttt{Global.exact\_strict\_threshold\_iff},
+\texttt{Global.exact\_gap\_certificate}, \texttt{Global.exact\_optimum\_certificate}\\
+Theorem~\ref{thm:globaldual} & \texttt{Global.axis\_dual\_lower}, \texttt{Global.axis\_dual\_optimum}\\
+Lemmas~\ref{thm:norm}--\ref{thm:bounds} & \texttt{norm\_support}, \texttt{norm\_quadratic\_upper},
+\texttt{loss\_lower}, \texttt{loss\_upper}\\
+Theorems~\ref{thm:spine}--\ref{thm:reduction} & \texttt{spine\_optimality\_iff},
+\texttt{page\_improvement\_iff}, \texttt{one\_page\_reduction} and certificate variants\\
+Theorems~\ref{thm:cone}--\ref{thm:dual} & \texttt{exact\_cone\_lift}, \texttt{cone\_program\_equivalence},
+\texttt{weak\_duality}, \texttt{exact\_dual\_optimum}\\
 Corollary~\ref{thm:gap} & \texttt{page\_gap}, \texttt{strict\_certificate\_unique}\\
-Proposition~\ref{thm:orthant} & \texttt{orthant\_loss\_clipping}, \texttt{orthant\_median\_transfer}\\
-Proposition~\ref{thm:transfer} & \texttt{restricted\_one\_page\_reduction}, \texttt{retraction\_transfer}\\\bottomrule
+Propositions~\ref{thm:orthant}--\ref{thm:transfer} & \texttt{orthant\_loss\_clipping},
+\texttt{orthant\_median\_transfer}, \texttt{restricted\_one\_page\_reduction},
+\texttt{retraction\_transfer}\\\bottomrule
 \end{tabular}
 \end{center}
 
-\begin{thebibliography}{10}
+\begin{thebibliography}{99}
 \bibitem{kupczok} A. Kupczok, A. von Haeseler and S. Klaere.
 An exact algorithm for the geodesic distance between phylogenetic trees.
 \emph{Journal of Computational Biology} 15(6), 577--591, 2008.
@@ -462,5 +777,28 @@ Sticky central limit theorems on open books.
 Geometry of the space of phylogenetic trees.
 \emph{Advances in Applied Mathematics} 27(4), 733--767, 2001.
 \href{https://doi.org/10.1006/aama.2001.0759}{doi:10.1006/aama.2001.0759}.
+\bibitem{op} M. Owen and J. S. Provan. A fast algorithm for computing geodesic
+distances in tree space. \emph{IEEE/ACM Transactions on Computational Biology
+and Bioinformatics} 8(1), 2--13, 2011.
+\href{https://doi.org/10.1109/TCBB.2010.3}{doi:10.1109/TCBB.2010.3}.
+Author version: \url{https://arxiv.org/abs/0907.3942}.
+\bibitem{goodwin} A. Goodwin, A. S. Lewis, G. L\'opez-Acedo and A. Nicolae.
+Stochastic and incremental subgradient methods for convex optimization on
+Hadamard spaces. \emph{Mathematical Programming}, 2026.
+\href{https://doi.org/10.1007/s10107-026-02334-4}{doi:10.1007/s10107-026-02334-4}.
+\bibitem{gcs} T. Marcucci, J. Umenberger, P. A. Parrilo and R. Tedrake.
+Shortest paths in graphs of convex sets. \emph{SIAM Journal on Optimization}, 2024.
+\href{https://doi.org/10.1137/22M1523790}{doi:10.1137/22M1523790}.
+\bibitem{bpr} S. Basu, R. Pollack and M.-F. Roy.
+\emph{Algorithms in Real Algebraic Geometry}, second edition. Springer, 2006.
+\href{https://doi.org/10.1007/3-540-33099-2}{doi:10.1007/3-540-33099-2}.
+\bibitem{z3} Z3 Project. \emph{Online Z3 Guide: Arithmetic and Tactics Summary}.
+\url{https://microsoft.github.io/z3guide/docs/theories/Arithmetic/} and
+\url{https://microsoft.github.io/z3guide/docs/strategies/summary/}.
+Accessed 29 November 2026; executable checks use Z3 5.4.1.
+\bibitem{centroid} T.-A. Vu-Le, with OpenAI agents.
+A conic formulation and vertex-cover reduction for BHV Fr\'echet means.
+Research draft, 2026, \texttt{owen2011-fast.1-orthant-socp-centroids}.
+\url{https://github.com/vltanh/phylogenetics-open-questions/pull/44}.
 \end{thebibliography}
 \end{document}

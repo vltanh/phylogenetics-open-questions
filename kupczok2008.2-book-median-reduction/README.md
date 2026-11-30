@@ -1,68 +1,69 @@
-# Weighted medians in orthant books
+# An exact global conic formulation for BHV medians
 
-**Result classification: Partial.** The original general question `kupczok2008.2` is not solved. See [STATUS.md](STATUS.md) for the exact question, established scope and remaining gap.
+**Result classification: Claimed.** This draft claims a full-scope exact-method answer to `kupczok2008.2`. Independent novelty review and Lean kernel verification remain pending. [STATUS.md](STATUS.md) states the original question and the exact limits of the claim.
 
-**Question:** `kupczok2008.2` — find a closed formula, or a method avoiding a search over the whole BHV tree space, for a geodesic median.
+For arbitrary finite BHV samples on one leaf set and nonnegative weights, the paper constructs one polynomial-size mixed-integer second-order cone program. It simultaneously chooses the median and compatible orthant paths to every observation. Coordinate clipping restricts all variables to the finite input box; the classical support-geodesic theorem bounds each path by `d + 1` legs. Binary split masks replace explicit enumeration of the ambient tree topologies. The program attains exactly the global median objective.
 
-**Result:** an exact reduction to **one spine SOCP and at most one page SOCP**, for a Euclidean common face with any number of pairwise incompatible normal orthants. Normal dimensions may exceed one. The proof includes arbitrary positive weights, zero weights, observations on the common face, atoms at the spine optimizer, exact conic dual witnesses, and a strict-gap uniqueness certificate.
+For rational input, the paper gives a finite exact algebraic algorithm using real quantifier elimination, root isolation, and algebraic sampling. This is a theoretical exact backend, not a claim that a floating-point optimizer returns an exact answer. Polynomial formulation size does not imply polynomial running time.
 
-**Formal verification:** the Lean draft has been source-reviewed but **not compiled, elaborated, kernel-checked, or run through the comparator**, as requested. “Exact” describes the mathematical conic reduction and symbolic certificates, not floating-point solver output. The archive is prepared for submission as an uncompiled draft; it is not a claim of completed Palomar verification.
+The earlier orthant-book result is retained as a special-case acceleration: one spine SOCP and at most one further page SOCP, with arbitrary normal dimension, weights, atoms, and exact certificates.
 
-## Main theorem
+## Deliverables
 
-At a spine optimizer `x0`, let `r_i = sqrt(||x0 − x_i||² + ||y_i||²)`, with terms involving `1/r_i` omitted when `r_i = 0`. Define:
+- [Draft paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
+- [Lean sources](lean/BookMedian) with **45 aligned targets and 15 numbered results**, including the original book results.
+- [Independent Palomar Challenge](lean/palomar/BookMedian/Challenge.lean), [complete Solution replay](lean/palomar/BookMedian/Solution.lean), comparator, and v0.4 metadata.
+- [Global model and certificate code](checks/median_misocp.py), [exact nonbook primal witness](checks/nonbook-upper.json), and [exact global dual witness](checks/nonbook-dual.json).
+- [Source and novelty audit](docs/SOURCE_AUDIT.md), [review record](docs/REVIEW.md), [statement map](docs/proof-map.json), and [submission instructions](SUBMISSION.md).
+- [Deterministic submission archive](submission/book-median-palomar.zip), with a full source manifest and SHA-256 checksum.
 
-- `a`: total weight of observations exactly at `(x0,0)`;
-- `g = Σ (w_i/r_i)(x0 − x_i)`;
-- `P_j = Σ_{k_i=j}(w_i/r_i)y_i`;
-- `A_j = Σ_{k_i=j}(w_i/r_i)||y_i||`, `A = Σ A_j`;
-- `b_j = A − A_j − ||P_j||` and `η = sqrt(a² − ||g||²)`.
+## What is verified
 
-Spine optimality is exactly `||g|| ≤ a`. Page `j` improves the spine objective exactly when `b_j < −η`. At most one page does so, since `||P_j|| ≤ A_j` and any improving page must have `A_j > A/2`. If no page improves, the spine point is a global median. Otherwise solving the one selected page gives a global median, and all full-book medians lie there.
+The main targeted check is a five-leaf instance whose input incompatibility graph is a four-vertex path, outside the old book support condition. Rational paths give objective **10**. A balanced axis dual has the same value and passes all eight compatible-support checks. Together they certify the exact global optimum and rule out every objective below 10 without a floating-point solver.
 
-The actual distance formula is proved through raw-data norm bounds, without a hidden directional-derivative or global-optimality premise. The page problem has `d + m + 1 + N` real variables and `N + 1` Lorentz-cone constraints. Explicit primal/dual equality is an exact optimality certificate. All-zero weights give the constant-zero objective and need no optimization.
+The numerical MISOCP implementation produces candidates; a separate rational replay certifies their path feasibility and upper objective bound. Exact polynomial NRA threshold queries can provide a global lower bound when the backend returns a definite result. A recorded nonbook NRA query timed out; that is a runtime limitation, and its exact optimum is instead certified by the rational dual. The independent book checks are retained.
 
-## Global BHV class
+Lean has **not been compiled**, elaborated, or kernel-checked, as requested. The drafts were checked mathematically, against pinned Mathlib source APIs, and for literal statement/replay alignment. No Palomar submission or comparator pass is claimed.
 
-The observed split union must decompose into a compatible common block `S` and branch blocks `E_j`, each internally compatible, with complete incompatibility between different branch blocks. The induced coordinate complex is `R_+^|S| × wedge_j R_+^|E_j|`. Botte's published no-unused-split result places every positive-total-weight BHV median in that complex. This is a global support class, not merely a tangent or local approximation.
+## Formal boundary
 
-The geometric application cites BHV's metric facts and Botte's deletion theorem. Lean proves the explicit-distance model, positive-part clipping, arbitrary domain restrictions, and an abstract contraction transfer; it does not construct BHV or formalize the split-compatibility identification. Differing page dimensions use zero-padding **and coordinate restrictions in the selected page program**; positive-part clipping alone is not used to remove padded coordinates.
+The global library defines the intrinsic distance as the infimum of lengths of actual compatible-orthant polygonal walks. It proves clipping, exact conic lifting, compact attainment, global median and threshold equivalences, and primal–dual certificates. The classical Owen–Provan support-completeness theorem is the explicit `ShortGeodesics` hypothesis; its BHV specialization supplies `L = d + 1`. Real quantifier elimination and algebraic sampling are cited standard algorithms, not implemented in Lean. The book-specific metric quotient and standard BHV identification remain cited background.
 
-## Files
+## Run
 
-| Path | Purpose |
-|---|---|
-| [docs/paper.pdf](docs/paper.pdf), [docs/paper.tex](docs/paper.tex) | Seven-page manuscript, proofs, scope, and literature |
-| [docs/proof-map.json](docs/proof-map.json) | All ten numbered results mapped to 21 public Lean declarations |
-| [docs/SOURCE_AUDIT.md](docs/SOURCE_AUDIT.md) | Original source, close predecessors, duplicate audit, novelty limits |
-| [docs/REVIEW.md](docs/REVIEW.md) | Source-review findings and formalization boundary |
-| [lean/BookMedian](lean/BookMedian) | Seven proof modules, no proof placeholders |
-| [lean/palomar/BookMedian](lean/palomar/BookMedian) | Independent Challenge, full proof replay Solution, comparator and v0.4 metadata |
-| [checks/book_median.py](checks/book_median.py) | Practical Clarabel cone construction and numerical reduction |
-| [checks/exact_verify.py](checks/exact_verify.py) | Independent exact rational/radical certificate checker |
-| [checks/verification.json](checks/verification.json) | Deterministic numerical and symbolic results |
-| [SUBMISSION.md](SUBMISSION.md) | Package contents and remaining formal validation steps |
-
-## Reproduce the executable checks
+From this directory, install `checks/requirements.txt` into an appropriate Python environment, then run:
 
 ```bash
-python -m pip install -r checks/requirements.txt
+python checks/verify_general.py
 python checks/exact_verify.py
-python checks/verify.py
-python checks/book_median.py checks/example.json
-python lean/scripts/sync_palomar.py --check
 python checks/static_audit.py
 python checks/package.py --check
 ```
 
-The numerical suite checked 1,200 raw loss bounds and 120 random books, including atoms, zero weights, signed normals, and unobserved pages. The largest objective discrepancy against solving every page was `6.5191e-10`; the reduction used 164 SOCP calls against 633 reference calls. This is a correctness experiment, not a timing benchmark.
+Replay the exact nonbook optimum using only the standard library:
 
-Exact certificates include optima `54/5` and `295/4`, the latter with two-dimensional noncollinear normal data; a nonsmooth threshold with nonzero tangential gradient; strict-atom uniqueness; a continuum of medians at equality; all-zero weights; and two rejected tampered dual witnesses. Floating-point results remain explicitly marked uncertified.
+```bash
+python checks/median_misocp.py dual checks/example-nonbook-exact.json \
+  --certificate checks/nonbook-upper.json \
+  --dual-certificate checks/nonbook-dual.json
+```
 
-## Lean and packaging
+Construct and solve a numerical global model:
 
-The layout and dependencies follow `fischer2025-perfect.3-fixing-taxon-extremum`: Lean `v4.37.0-rc1`, Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. `scripts/sync_palomar.py` generates an independent Challenge and a complete Mathlib-only Solution replay in its namespace. It does not alias library proofs across a separately declared `Sample` type. The static audit checks byte-for-byte replay, theorem signatures, intentional Challenge holes, imports, and metadata.
+```bash
+python checks/median_misocp.py solve checks/example-general.json \
+  --certificate /tmp/bhv-median-upper.json
+```
 
-A later checker can run `lake build` and `lake env lean scripts/Audit.lean` from `lean/`, then the configured comparator. These steps were deliberately not run here. Source review and executable examples do not establish that Lean elaboration succeeds.
+The default numerical backend is ECOS_BB, with an explicit node budget. Other installed MISOCP backends can be selected with `--solver`. Numerical solver status is never treated as an exact global certificate.
 
-The manuscript and formalization were written by OpenAI ChatGPT at the user's direction, with an independent coordinating-agent review. No human line-by-line review, source-author endorsement, or formal service acceptance is claimed.
+Run an exact rational threshold query:
+
+```bash
+python checks/median_misocp.py threshold checks/example-tripod.json \
+  --q 3 --strict --timeout-ms 15000 --smt2 /tmp/bhv-median-threshold.smt2
+```
+
+Without `--timeout-ms`, the threshold backend has no user-imposed time limit. `unknown` supplies no lower bound. The optional balanced-axis certificate replay may enumerate compatible input-axis subsets; this can be exponential and is separate from constructing the polynomial-size global model.
+
+The author attribution follows the project reference layout. The proof, code, and manuscript were prepared by OpenAI ChatGPT at the maintainer’s direction; no human line-by-line review or endorsement is implied.

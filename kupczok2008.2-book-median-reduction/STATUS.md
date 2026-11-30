@@ -1,23 +1,21 @@
-# Status: Partial
+# Status: Claimed
 
-**Original question — `kupczok2008.2` (2008).**
+**Question:** `kupczok2008.2`, Kupczok, von Haeseler and Klaere (2008), Section 5, page 589.
 
 > Find a closed formula, or a method avoiding a search over the whole tree space, for the median tree of a set of trees under the geodesic distance.
 
-Source: Kupczok, von Haeseler and Klaere, *An Exact Algorithm for the Geodesic Distance Between Phylogenetic Trees*, Section 5, p. 589, [DOI](https://doi.org/10.1089/cmb.2008.0068). The intended domain is general BHV tree space; no book restriction is part of the original question.
+## Claimed scope
 
-## Established scope
+The result now covers arbitrary finite BHV samples on a fixed leaf set, rooted or unrooted, including nonbinary trees, zero lengths, optional pendant lengths, arbitrary nonnegative weights, and zero-weight or empty samples. It gives a polynomial-size global mixed-integer second-order cone formulation, plus a finite exact real-algebraic solution procedure for rational input. Model construction does not enumerate tree topologies, multivistal cells, or support sequences.
 
-For samples whose observed split union decomposes into a compatible common block and internally compatible branch blocks that are completely incompatible across blocks, the median problem reduces exactly to one spine SOCP and at most one page SOCP. The result permits arbitrary nonnegative weights, common-face observations and atoms, multidimensional normal orthants, exact conic certificates, and a strict-gap uniqueness condition. Published BHV support results make this a globally valid data class, not merely a local approximation.
+The claim answers the exact-method branch of the original question. It does not claim a radical formula, polynomial optimization time, or that solving a mixed-integer model involves no combinatorial search. The theoretical exact backend uses standard real quantifier elimination and algebraic sampling; the executable prototype implements conic candidate generation, exact rational replay, and exact rational threshold queries.
 
-The paper has ten numbered results, with 21 matching source-reviewed Lean targets. Lean has **not** been compiled or kernel-checked. The conic reduction is exact; floating-point solver output is not an exact symbolic median certificate by itself.
+## Evidence and remaining validation
 
-## Remaining gap
+A five-leaf instance outside the old orthant-book support class has independently replayed rational primal and global dual certificates with common objective 10. The general proof constructs a compact nonempty model and proves soundness and exact lifting for every admissible competitor. Its classical geometric input is the published support-geodesic bound of at most `d + 1` affine legs.
 
-Arbitrary observed split systems do not have the required block structure. Their orthants can meet along several different faces, and several changes of topology can be needed along a geodesic. The one-spine/one-page argument does not cover them. There is no general median formula or general finite optimization reduction established by this package. The original question therefore remains open here.
+All 15 numbered results are matched by 45 source-reviewed Lean targets. Lean compilation, kernel checking, comparator execution, external mathematical review, and independent publication-priority review remain pending. The label **Claimed** is deliberate; this is a research claim, not an accepted solution.
 
-## Closure route and decision
+## Development history and next action
 
-A credible route worth a time-limited novelty and feasibility audit is a general mixed-integer SOCP: restrict to observed splits using the published support theorem, bound path coordinates, encode a bounded number of straight orthant segments per data-to-median path, and enforce split compatibility with binary variables. Such a construction must prove a uniform segment bound, exact path/metric equivalence, finite optimization guarantees, and an advance over existing formulations. None of those general conclusions is claimed in this package.
-
-The next step is that audit or a pivot to a new question, not another narrowly enlarged book class. Until a full general argument survives review, this result remains **Partial**.
+The earlier PR200 version was **Partial**: it covered a global orthant-book support class and left arbitrary split patterns open. That restriction no longer limits the new global formulation; the two-program book theorem remains as an acceleration. The exact general formulation is the closure route pursued here. Further work should independently verify this full claim and assess scalable implementations, rather than presenting more restricted book cases as closure of the original question.

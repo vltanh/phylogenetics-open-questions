@@ -7,6 +7,9 @@ import json
 import re
 import yaml
 import jsonschema
+import sys
+
+sys.dont_write_bytecode=True
 
 ROOT=Path(__file__).resolve().parents[1]
 LEAN=ROOT/'lean'
@@ -29,6 +32,23 @@ def strip_comments(text):
     return ''.join(out)
 
 
+def check_nesting(path):
+    stack=[]
+    for line_number,line in enumerate(strip_comments(path.read_text()).splitlines(),1):
+        match=re.fullmatch(r'\s*(?:(?:noncomputable\s+)?section(?:\s+(\S+))?|namespace\s+(\S+)|end(?:\s+(\S+))?)\s*',line)
+        if not match:continue
+        section_name,namespace_name,end_name=match.groups()
+        if re.match(r'\s*(?:noncomputable\s+)?section\b',line):
+            stack.append(('section',section_name or '',line_number))
+        elif namespace_name:
+            stack.append(('namespace',namespace_name,line_number))
+        else:
+            assert stack,(path,line_number,'unmatched end')
+            kind,name,opened=stack.pop()
+            assert not end_name or end_name==name,(path,line_number,end_name,kind,name,opened)
+    assert not stack,(path,'unclosed sections/namespaces',stack)
+
+
 def run():
     spec=importlib.util.spec_from_file_location('sync_palomar',LEAN/'scripts/sync_palomar.py')
     sync=importlib.util.module_from_spec(spec);spec.loader.exec_module(sync)
@@ -40,9 +60,13 @@ def run():
         code=strip_comments(p.read_text())
         for token in ['sorry','admit','axiom','unsafe']:
             assert not re.search(r'\b'+token+r'\b',code),(p,token)
+    for p in library+[solution,challenge]:
+        check_nesting(p)
+        assert p.read_text().endswith('\n') and not p.read_text().endswith('\n\n'),p
+        assert all(line==line.rstrip() for line in p.read_text().splitlines()),p
     names=json.loads((LEAN/'palomar/BookMedian/comparator.json').read_text())['theorem_names']
     ccode=strip_comments(challenge.read_text())
-    assert len(re.findall(r'\bsorry\b',ccode))==len(names)==21
+    assert len(re.findall(r'\bsorry\b',ccode))==len(names)==45
     for p in [challenge,solution]:
         assert re.findall(r'^import\s+(.+)$',p.read_text(),re.M)==['Mathlib']
     mapping=json.loads((ROOT/'docs/proof-map.json').read_text())
@@ -53,7 +77,9 @@ def run():
         assert h==sync.theorem_header(challenge.read_text(),name)
         assert h==sync.theorem_header(solution.read_text(),name)
     paper=(ROOT/'docs/paper.tex').read_text()
-    assert len(re.findall(r'\\begin\{(?:lemma|theorem|corollary|proposition)\}',paper))==10
+    assert len(re.findall(r'\\begin\{(?:lemma|theorem|corollary|proposition)\}',paper))==15
+    assert '\\textbf{Status: Claimed.}' in paper
+    assert '**Result classification: Claimed.**' in (ROOT/'README.md').read_text()
     metadata=yaml.safe_load((LEAN/'palomar/BookMedian/formalization.yaml').read_text())
     schema=json.loads((ROOT/'checks/formalization-v0.4.schema.json').read_text())
     jsonschema.validate(metadata,schema)
@@ -66,10 +92,11 @@ def run():
     source_files=sorted(library+[solution,challenge,ROOT/'docs/paper.tex',
         LEAN/'palomar/BookMedian/formalization.yaml'])
     return {'status':'passed','lean_compiled':False,'kernel_audit_run':False,'comparator_run':False,
-        'proof_modules':len(library),'paper_numbered_results':10,'aligned_theorems':len(mapping),
+        'proof_modules':len(library),'paper_numbered_results':15,'aligned_theorems':len(mapping),
         'solution_proof_placeholders':0,'intentional_challenge_placeholders':len(names),
         'mathlib_commit':mathlib['rev'],'schema_version':metadata['version'],
         'full_independent_replay':'byte-for-byte match','signature_alignment':'exact source match',
+        'namespace_section_nesting':'balanced in every module and standalone file',
         'sha256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in source_files},
         'limitation':'Static source checks do not establish Lean elaboration or kernel validity.'}
 
