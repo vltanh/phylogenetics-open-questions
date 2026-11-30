@@ -1,5 +1,9 @@
 # Decisiveness in single-exponential time in the number of loci
 
+**Result status: Claimed.** The draft gives a deterministic O*(4^k) decision algorithm, answering the requested improvement over the doubly exponential locus-parameter bound. The inaccessible full 2022 journal version remains a disclosed priority-check limitation.
+
+This label records coverage of the catalogue question. The Lean source is reviewed and uncompiled; kernel acceptance, external expert review and Palomar submission remain pending.
+
 **Question:** [`parvini2020.4`](https://doi.org/10.1007/978-3-030-57821-3_17).
 Parvini, Braught and Fernández-Baca asked whether their
 `O*(2.8^(2^k))` algorithm for `k` loci could be improved.
