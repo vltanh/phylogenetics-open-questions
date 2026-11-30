@@ -51,7 +51,7 @@ theorem height_le_of_near_center (T : RootedTree V) {C : Finset V}
 
 theorem score_eq (T : RootedTree V) (s x : V) :
     score T s x = T.depth s - T.depth (s ⊓ x) := by
-  simp only [score, T.dist_to_bot, T.dist_bot, RootedTree.dist]
+  simp only [score, RootedTree.dist, inf_bot_eq, bot_inf_eq, T.depth_bot]
   ring
 
 theorem score_lower (T : RootedTree V) {C : Finset V} {s p x : V}

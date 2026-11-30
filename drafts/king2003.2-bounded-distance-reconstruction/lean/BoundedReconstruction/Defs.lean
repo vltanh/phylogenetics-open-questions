@@ -45,7 +45,7 @@ def Projection (C : Finset V) (s p : V) : Prop :=
 def height (T : RootedTree V) (s p : V) : ℝ := T.depth s - T.depth p
 
 /-- Three-point score with the root as the assigned covering center. -/
-def score (T : RootedTree V) (s x : V) : ℝ :=
+noncomputable def score (T : RootedTree V) (s x : V) : ℝ :=
   (T.dist s ⊥ + T.dist s x - T.dist ⊥ x) / 2
 
 noncomputable def boundedOracle (T : RootedTree V) (τ : ℝ) (s t : V) : Option ℝ :=
@@ -57,7 +57,7 @@ noncomputable def reassembledDistance (T : RootedTree V) (P : V → V)
   exact if P s = P t then inside s t
     else height T s (P s) + T.dist (P s) (P t) + height T t (P t)
 
-def radius (ε τ : ℝ) : ℝ := ε * τ / (4 * (2 + ε))
+noncomputable def radius (ε τ : ℝ) : ℝ := ε * τ / (4 * (2 + ε))
 
 end BoundedReconstruction
 -- END SHARED DEFINITIONS

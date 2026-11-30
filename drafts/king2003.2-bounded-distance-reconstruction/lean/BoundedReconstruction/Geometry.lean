@@ -59,7 +59,7 @@ theorem ancestor_of_depth_le {x y z : V} (hx : x ≤ z) (hy : y ≤ z)
   rcases T.ancestors_linear hx hy with hxy | hyx
   · exact hxy
   · by_contra hn
-    have hlt : y < x := lt_of_le_of_not_le hyx hn
+    have hlt : y < x := lt_of_le_not_ge hyx hn
     exact (not_lt_of_ge h) (T.depth_strict hlt)
 
 theorem eq_of_le_of_depth_eq {x y : V} (hxy : x ≤ y)
@@ -67,20 +67,22 @@ theorem eq_of_le_of_depth_eq {x y : V} (hxy : x ≤ y)
   apply le_antisymm hxy
   exact T.ancestor_of_depth_le le_rfl hxy h.ge
 
+include T in
 theorem child_le {u b v c : V} (he : Edge u b) (hb : b ≤ c)
     (hv : v ≤ c) (huv : u < v) : b ≤ v := by
   rcases T.ancestors_linear hb hv with h | h
   · exact h
   · by_contra hn
-    exact he.2 v huv (lt_of_le_of_not_le h hn)
+    exact he.2 v huv (lt_of_le_not_ge h hn)
 
+include T in
 theorem meet_outside_le {u b a z : V} (he : Edge u b) (ha : b ≤ a)
     (hz : ¬ b ≤ z) : a ⊓ z ≤ u := by
   rcases T.ancestors_linear (inf_le_left : a ⊓ z ≤ a)
       (le_trans he.1.le ha) with h | h
   · exact h
   · by_contra hn
-    have hlt : u < a ⊓ z := lt_of_le_of_not_le h hn
+    have hlt : u < a ⊓ z := lt_of_le_not_ge h hn
     have hb := T.child_le he ha inf_le_left hlt
     exact hz (le_trans hb inf_le_right)
 

@@ -32,9 +32,11 @@ assert c == s == core and len(c) == 12, "Expected twelve exact public signatures
 config = json.loads((pal / "comparator.json").read_text())
 assert config["theorem_names"] == ["BoundedReconstructionChallenge." + name for name in c]
 assert config["permitted_axioms"] == ["propext", "Quot.sound", "Classical.choice"]
-assert re.findall(r"^public import (.+)$", challenge, flags=re.M) == ["Mathlib"]
+assert re.findall(r"^import (.+)$", challenge, flags=re.M) == ["Mathlib"]
 assert "BoundedReconstruction.Challenge" not in solution
 for path in lean.rglob("*.lean"):
+    if ".lake" in path.relative_to(lean).parts:
+        continue
     text = uncomment(path.read_text())
     if path == pal / "Challenge.lean":
         assert len(re.findall(r"\bsorry\b", text)) == 12
@@ -53,4 +55,4 @@ for name in (
     path = root / name
     assert path.is_file() and path.stat().st_size, name
 print("PASS: twelve exact Public/Challenge/Solution signatures, definition copies, pins and proof-hole scan")
-print("Lean, kernel axiom audit, Comparator and NanoDa: NOT RUN")
+print("This check only inspects source files.")

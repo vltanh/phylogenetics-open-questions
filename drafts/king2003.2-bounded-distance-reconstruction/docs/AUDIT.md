@@ -89,7 +89,7 @@ division-inequality orientation for the packing estimate, and a transparent
 type abbreviation for blob leaves.  The `exists_nat_gt`, `div_lt_iff₀`,
 finite-extremum and finite-cardinality APIs were checked against Mathlib
 source without running Lean.  No remaining mathematical or API defect was
-identified in the inspected source; uncompiled elaboration remains a limit.
+identified in that source review. The subsequent pinned build passed.
 
 ## Exact computational checks
 
@@ -124,5 +124,5 @@ signatures, their proof applications and instance arguments.  The Challenge
 imports only Mathlib; the Solution imports the Public module.  No remaining
 interface mismatch was identified.  The v0.4 metadata passed JSON Schema
 validation, and its twelve alignment entries exactly match the comparator
-target list and order.  Every entry explicitly says `proof-written-uncompiled`.
-These are source and metadata checks, not executions of a formal proof checker.
+target list and order. All twelve Solution targets also passed the local Lean
+axiom audit. Comparator and NanoDa validation are pending.

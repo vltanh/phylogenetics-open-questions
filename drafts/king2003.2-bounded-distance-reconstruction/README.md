@@ -68,10 +68,9 @@ not advertised as an optimized implementation or performance benchmark.
 
 ## Formal scope and handoff
 
-Lean is **source-reviewed and uncompiled**. No Lean, Lake, kernel axiom audit,
-Comparator or NanoDa invocation is claimed. Proof admissions occur only in
-the intentional standalone Challenge. The solution library contains no
-custom axioms, `sorry`, `admit`, `unsafe`, or `native_decide`.
+The pinned Lean build passed, and the local axiom audit passed for all 12
+configured Solution targets. The independent Challenge has intentional target
+holes. Comparator and NanoDa validation are pending.
 
 The upper proof uses the standard finite rooted ancestor meet-order and
 strictly increasing real depths; distance is derived from lowest common
@@ -89,12 +88,13 @@ height; its elementary graph realization and `g=h+2` table are proved in
 `docs/LOWER_BOUND.md`. No general graph-library realization or executable
 program refinement is claimed.
 
-Run the non-Lean checks from this directory:
+Run the checks from this directory.
 
 ```bash
 python checks/verify.py
 python checks/source_audit.py
 python lean/scripts/sync_challenge_defs.py --check
+(cd lean && lake build)
 ```
 
 The project pins Lean `v4.37.0-rc1` and Mathlib commit

@@ -20,7 +20,7 @@ are further extensions, not missing parts of the stated catalogue answer.
 
 “Claimed” records the complete draft result and proof.  It does not assert
 external peer review or Lean kernel acceptance.  The proof source is
-source-reviewed and uncompiled.
+locally compiled and axiom-audited.
 
 ## Earlier-work screen
 

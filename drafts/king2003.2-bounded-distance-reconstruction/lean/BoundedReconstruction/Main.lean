@@ -16,7 +16,8 @@ theorem threshold_bounds {ε τ g : ℝ} (hε : 0 < ε) (hτ : 0 < τ)
     field_simp [ne_of_gt hD]
     <;> ring
   have hmain : 2 * (g + 2 * radius ε τ) ≤ τ := by
-    apply (mul_le_mul_left hD).mp
+    by_contra! hbad
+    have hmul := mul_lt_mul_of_pos_left hbad hD
     nlinarith
   refine ⟨hr, ?_, hmain, ?_, ?_⟩ <;> nlinarith
 
@@ -45,7 +46,12 @@ theorem resource_arithmetic {n m W r L : ℝ} (hn : 0 ≤ n) (hm : 0 ≤ m)
       6 * n + 6 * n * W / r + 2 * n * L := by
   have hsquare := mul_le_mul_of_nonneg_right hmn hm
   have hscaled := mul_le_mul_of_nonneg_left hcount hn
-  nlinarith
+  calc
+    2 * n * m + m * m + 2 * n * L ≤ 3 * (n * m) + 2 * n * L := by
+      linarith only [hsquare]
+    _ ≤ 3 * (n * (2 + 2 * W / r)) + 2 * n * L := by
+      linarith only [hscaled]
+    _ = 6 * n + 6 * n * W / r + 2 * n * L := by ring
 
 theorem explicit_resource_bound {ε τ n W L : ℝ} (hε : 0 < ε)
     (hτ : 0 < τ) :

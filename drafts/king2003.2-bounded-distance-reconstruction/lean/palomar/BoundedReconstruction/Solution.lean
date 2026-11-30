@@ -1,8 +1,4 @@
-module
-
-public import BoundedReconstruction.Public
-
-@[expose] public section
+import BoundedReconstruction.Public
 
 namespace BoundedReconstructionChallenge
 
