@@ -325,4 +325,33 @@ theorem completeness_table {V C : Type*} (L : C → Fin 3 → V × Bool)
     exact ⟨H.1, by linarith [H.2, (cHeight j k).2, (cHeight j' l).2]⟩
 
 
+
+theorem centered_interval_shift (m t K e : ℝ)
+    (hK : 0 ≤ K) (he : 0 ≤ e)
+    (hl : m + K/2 - e ≤ t) (hu : t ≤ m + K/2 + e)
+    (h3 : e ≤ 3*K/2) :
+    m ≤ t + max 0 (e-K/2) ∧ t + max 0 (e-K/2) ≤ m+3*K := by
+  by_cases h : e-K/2 ≤ 0
+  · rw [max_eq_left h]
+    constructor <;> linarith
+  · have h' : 0 ≤ e-K/2 := le_of_lt (lt_of_not_ge h)
+    rw [max_eq_right h']
+    constructor <;> linarith
+
+theorem triangle_violation_lower (a b c x y z K : ℝ)
+    (ha : a ≤ x) (hb : y ≤ b+K) (hc : z ≤ c+K)
+    (ht : x ≤ y+z) : (a-b-c)/2 ≤ K := by linarith
+
+theorem fourpoint_violation_lower (a b c d e f p q r s t u K : ℝ)
+    (ha : a ≤ p) (hb : b ≤ q)
+    (hc : r ≤ c+K) (hd : s ≤ d+K)
+    (he : t ≤ e+K) (hf : u ≤ f+K)
+    (hfour : p+q ≤ max (r+s) (t+u)) :
+    (a+b-max (c+d) (e+f))/2 ≤ K := by
+  rcases le_max_iff.mp hfour with h | h
+  · have hmax := le_max_left (c+d) (e+f)
+    linarith
+  · have hmax := le_max_right (c+d) (e+f)
+    linarith
+
 end OneSidedChallenge
