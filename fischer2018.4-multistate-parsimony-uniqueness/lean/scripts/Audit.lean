@@ -1,0 +1,27 @@
+import MultistateParsimony.Main
+
+/- Prepared axiom audit; not executed for this draft. -/
+#print axioms MultistateParsimony.repaired_iff
+#print axioms MultistateParsimony.at_most_three_repairs
+#print axioms MultistateParsimony.singleton_partition_fiber_le_two
+#print axioms MultistateParsimony.split_deck_lower_bound
+#print axioms MultistateParsimony.witness_card_symmetry
+#print axioms MultistateParsimony.binary_loss_bound
+#print axioms MultistateParsimony.ternary_gain_bound
+#print axioms MultistateParsimony.score_gap_bound
+#print axioms MultistateParsimony.multistate_unique_six
+#print axioms MultistateParsimony.multistate_unique_four_states
+#print axioms MultistateParsimony.five_tree_count
+#print axioms MultistateParsimony.five_witness_certificate
+#print axioms MultistateParsimony.five_split_and_deck_counts
+#print axioms MultistateParsimony.multistate_unique_five
+#print axioms MultistateParsimony.quartet_pattern_certificate
+#print axioms MultistateParsimony.quartet_exact_gap
+#print axioms MultistateParsimony.quartet_strict_failure
+#print axioms MultistateParsimony.quartet_low_score_certificate
+#print axioms MultistateParsimony.quartet_at_most_two_tie
+#print axioms MultistateParsimony.canonical_interface_exists
+#print axioms MultistateParsimony.multistate_unique_all
+#print axioms MultistateParsimony.multistate_recovery_local
+#print axioms MultistateParsimony.low_score_additions_nonnegative
+#print axioms MultistateParsimony.multistate_unique_with_additions
