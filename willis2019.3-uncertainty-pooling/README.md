@@ -1,5 +1,7 @@
 # Sharp uncertainty bounds for pooling phylogenetic trees near polytomies
 
+**Result status: Partial.** This package does not settle the full original question. General BHV meta-analysis and statistical calibration remain open. See [STATUS.md](STATUS.md).
+
 A partial answer to **`willis2019.3`**, the 2019 proposal to incorporate differing uncertainty in estimated input trees through meta-analysis.
 
 ## Result
