@@ -50,7 +50,11 @@ continuation lead only: no arbitrary-height counterexample theorem is claimed
 in the paper or package. It would still not resolve an infinite-height limit at
 fixed alphabet and fixed parameter.
 
-The unambiguous-accuracy half of the source question was not attacked further;
-its formulation also has an asymptotic context. It is recorded as remaining open.
-This avoids attributing a universal finite-height statement to the authors when
-their numerical discussion is about large trees.
+The subsequent exploratory pass considered the unambiguous-accuracy crossover,
+fixed-alphabet eventual dominance, and the large-alphabet threshold question.
+It found no credible short route to their full resolution. The weak limiting
+baseline inequality is already established by Herbst, Li and Steel (2019),
+Corollary 3. The infinite-alphabet-first recurrence has a different order of
+limits from the source question, and no interchange argument was established.
+See [the continuation audit](docs/continuation-audit.md) for precise citations
+and the stopping decision. These observations add no new theorem or Lean target.

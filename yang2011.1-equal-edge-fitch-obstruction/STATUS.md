@@ -14,8 +14,9 @@ sharp, and the fixed-retention large-alphabet deficit has a quantitative bound.
 
 ## Still open in this work
 
-1. The source paper's fixed-alphabet, fixed-edge-probability infinite-height
-   interpretation of the all-state comparison.
+1. Eventual finite-height single-leaf dominance at a fixed alphabet and fixed
+   edge probability. The weaker limiting baseline comparison is already known
+   from Herbst, Li and Steel (2019), Corollary 3; see the continuation audit.
 2. Its separate unambiguous-accuracy crossover conjecture.
 3. The smallest alphabet that permits a counterexample at any complete-tree
    height, as opposed to height two.
@@ -24,3 +25,7 @@ sharp, and the fixed-retention large-alphabet deficit has a quantitative bound.
 The canonical-history representation is explicit in the Lean statements. The
 paper's relabeling/counting interpretation and convergence interpretation of the
 quantitative bound have the precise boundaries listed in COVERAGE.md.
+
+The [continuation audit](docs/continuation-audit.md) records the prior limiting
+bound and why the infinite-alphabet-first calculation does not settle the
+source's order of limits. No additional theorem is claimed by that audit.
