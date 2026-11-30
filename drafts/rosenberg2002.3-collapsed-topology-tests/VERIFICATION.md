@@ -20,6 +20,6 @@ See `checks/results.json`:147 exact labelled CTMC laws,16 true open-zone points,
 
 `sync_targets.py --check` audits independent import boundaries, identical statement headers, forbidden proof placeholders, and the permitted-axiom configuration. `package.py --check` validates formalization metadata against bundled schema v0.4 and verifies every archive byte and manifest hash. PDF compilation and page rendering are layout checks only.
 
-## Not executed
+## Lean build and audit
 
-Lean compilation, elaboration, kernel verification, runtime axiom audit, Comparator, NanoDa, Palomar submission, acceptance, and human proof review. The `sorry` tokens occur only in the deliberately unsolved public Challenge. All library and Solution proofs are complete drafts with no `sorry`, `admit`, custom axiom, or `native_decide`.
+All 70 configured Solution targets passed the pinned build and local axiom audit. Comparator, NanoDa, external submission and independent human review are pending. The `sorry` tokens occur only in the deliberately unsolved public Challenge. All library and Solution proofs are complete drafts with no `sorry`, `admit`, custom axiom, or `native_decide`.

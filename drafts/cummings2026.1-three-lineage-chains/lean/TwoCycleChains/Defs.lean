@@ -210,7 +210,7 @@ def hasOutsideCherry : RTree → Bool
       hasOutsideCherry l || hasOutsideCherry r
 
 def mergeForest (F : List RTree) (i j : ℕ) : List RTree :=
-  ((F.enum.filter (fun p => p.1 != i && p.1 != j)).map Prod.snd) ++
+  ((F.zipIdx.filter (fun p => p.2 != i && p.2 != j)).map Prod.fst) ++
     [.join (F.getD i (.tip 0)) (F.getD j (.tip 0))]
 
 /-- Complete the forest by uniform binary mergers in one ancestral population.
@@ -220,8 +220,9 @@ def rootCompletion : ℕ → List RTree → ℚ
       (if hasOutsideCherry (F.getD 0 (.tip 0)) then 0 else 1) else 0
   | fuel+1, F => if F.length=1 then
       (if hasOutsideCherry (F.getD 0 (.tip 0)) then 0 else 1) else
-      (∑ i ∈ Finset.range F.length, ∑ j ∈ Finset.range F.length,
-        if i<j then rootCompletion fuel (mergeForest F i j) else 0) /
+      ((List.range F.length).map fun i =>
+        ((List.range F.length).map fun j =>
+          if i < j then rootCompletion fuel (mergeForest F i j) else 0).sum).sum /
         (F.length.choose 2 : ℚ)
 
 def shapeForest (i : Fin 6) : List RTree :=

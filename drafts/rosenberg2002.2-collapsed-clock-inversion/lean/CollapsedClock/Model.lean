@@ -27,17 +27,27 @@ theorem internal_semigroup (a b : ℝ) :
 theorem internal_initial : stayTwo 1 = 1 ∧ reachOne 1 = 0 ∧ hitAB 1 = 0 := by
   norm_num [stayTwo, reachOne, hitAB]
 
+lemma exp_neg_derivative (t : ℝ) :
+    HasDerivAt (fun s : ℝ => Real.exp (-s)) (-Real.exp (-t)) t := by
+  simpa using ((hasDerivAt_id t).neg).exp
+
 theorem stayTwo_derivative (t : ℝ) :
     HasDerivAt (fun s : ℝ => stayTwo (Real.exp (-s)))
       (-3 * stayTwo (Real.exp (-t))) t := by
-  convert (((hasDerivAt_id t).neg).exp).pow 3 using 1 <;>
-    simp only [stayTwo] <;> ring
+  convert (exp_neg_derivative t).pow 3 using 1
+  · funext s
+    rfl
+  · simp [stayTwo] <;> ring
 
 theorem reachOne_derivative (t : ℝ) :
     HasDerivAt (fun s : ℝ => reachOne (Real.exp (-s)))
       (stayTwo (Real.exp (-t)) - reachOne (Real.exp (-t))) t := by
-  have h := ((((hasDerivAt_id t).neg).exp).sub (stayTwo_derivative t)).div_const 2
-  convert h using 1 <;> simp only [reachOne, stayTwo] <;> ring
+  have h := ((exp_neg_derivative t).sub (stayTwo_derivative t)).div_const 2
+  convert h using 1
+  · funext s
+    simp [reachOne, stayTwo]
+  · dsimp [reachOne, stayTwo]
+    ring
 
 theorem root_weights_sum (x y : ℝ) :
     earlyWeight x y + oneRootWeight x y + twoRootWeight x y = 1 := by

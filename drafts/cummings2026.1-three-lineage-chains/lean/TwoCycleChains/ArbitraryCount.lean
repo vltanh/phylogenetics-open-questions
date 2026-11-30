@@ -52,7 +52,7 @@ open scoped BigOperators
 theorem many_kernel_coordinates {k : ℕ} (p : ManyInput k) :
     manyKernel p = kernel3 (manyA p) (manyB p) := by
   simp [manyKernel, chain_formula, manyPairs, totalA, totalB,
-    List.map_ofFn, Fin.prod_ofFn, Finset.prod_pow, manyA, manyB]
+    List.map_ofFn, Fin.prod_ofFn, Finset.prod_pow, manyA, manyB, Fin.prod_univ_succ, mul_assoc]
 
 theorem many_A_continuous (k : ℕ) : Continuous (manyA : ManyInput k → ℝ) := by
   unfold manyA survive2
@@ -97,7 +97,7 @@ theorem many_region_open (k : ℕ) : IsOpen (manyRegion k) := by
   exact (hc.inter he).inter (many_interior_open k)
 
 theorem padded_many_continuous (k : ℕ) : Continuous (paddedMany k) := by
-  apply Continuous.prod_mk
+  apply Continuous.prodMk
   · apply continuous_pi
     intro i
     apply continuous_pi
@@ -107,7 +107,7 @@ theorem padded_many_continuous (k : ℕ) : Continuous (paddedMany k) := by
     · fin_cases j <;> dsimp [paddedMany] <;> fun_prop
   · apply continuous_pi
     intro i
-    dsimp [paddedMany]
+    change Continuous (fun ε : ℝ => 1 - ε)
     fun_prop
 
 theorem padded_many_positive (k : ℕ) {epsilon : ℝ}

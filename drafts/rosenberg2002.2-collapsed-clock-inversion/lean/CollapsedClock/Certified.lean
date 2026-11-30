@@ -16,8 +16,10 @@ theorem residual_certificate {u v y z : ℝ} (hu : 0 ≤ u)
 
 theorem bracket_step_width (u v l r : ℝ) :
     (bracketStep u v (l, r)).2 - (bracketStep u v (l, r)).1 = (r - l) / 2 := by
-  unfold bracketStep
-  split_ifs <;> dsimp [midpoint] <;> ring
+  have hstep : bracketStep u v (l, r) =
+      if cubic u v (midpoint l r) ≤ 0 then (midpoint l r, r) else (l, midpoint l r) := rfl
+  rw [hstep]
+  split_ifs <;> simp [midpoint] <;> ring
 
 theorem bracket_step_sound {u v l r y : ℝ} (hu : 0 < u)
     (hl : u / 2 ≤ l) (hly : l ≤ y) (hyr : y ≤ r) (hfy : cubic u v y = 0) :
@@ -31,13 +33,13 @@ theorem bracket_step_sound {u v l r y : ℝ} (hu : 0 < u)
   by_cases hs : cubic u v (midpoint l r) ≤ 0
   · have hmy : midpoint l r ≤ y := by
       by_contra hn
-      have hm := cubic_strict_mono hu hylo hmlo (lt_of_not_ge hn)
+      have hm := cubic_strict_mono (v := v) hu hylo hmlo (lt_of_not_ge hn)
       linarith
     simpa only [bracketStep, hs, if_pos, Prod.fst, Prod.snd] using
       (show midpoint l r ≤ y ∧ y ≤ r ∧ u / 2 ≤ midpoint l r from ⟨hmy, hyr, hmlo⟩)
   · have hym : y ≤ midpoint l r := by
       by_contra hn
-      have hm := cubic_strict_mono hu hmlo hylo (lt_of_not_ge hn)
+      have hm := cubic_strict_mono (v := v) hu hmlo hylo (lt_of_not_ge hn)
       linarith
     simpa only [bracketStep, hs, if_false, Prod.fst, Prod.snd] using
       (show l ≤ y ∧ y ≤ midpoint l r ∧ u / 2 ≤ l from ⟨hly, hym, hl⟩)
@@ -76,55 +78,59 @@ theorem ac_derivative_x (x y : ℝ) :
     HasDerivAt (fun z : ℝ => (sister z y).ac) (-y / 6 + 2 * y ^ 3 / 9) x := by
   have h1 := (((hasDerivAt_const x (2 : ℝ)).sub (hasDerivAt_id x)).const_mul y).div_const 6
   have h2 := (((hasDerivAt_id x).const_mul 2).mul_const (y ^ 3)).div_const 9
-  convert h1.add h2 using 1 <;> dsimp [sister] <;> ring
+  convert h1.add h2 using 1 <;>
+    (try funext z) <;> simp [sister] <;> ring
 
 theorem bc_derivative_x (x y : ℝ) :
     HasDerivAt (fun z : ℝ => (sister z y).bc) (-y / 6 + y ^ 3 / 18) x := by
   have h1 := (((hasDerivAt_const x (2 : ℝ)).sub (hasDerivAt_id x)).const_mul y).div_const 6
   have h2 := ((hasDerivAt_id x).mul_const (y ^ 3)).div_const 18
-  convert h1.add h2 using 1 <;> dsimp [sister] <;> ring
+  convert h1.add h2 using 1 <;>
+    (try funext z) <;> simp [sister] <;> ring
 
 theorem ac_derivative_y (x y : ℝ) :
     HasDerivAt (fun z : ℝ => (sister x z).ac) ((2 - x) / 6 + 2 * x * y ^ 2 / 3) y := by
   have h1 := ((hasDerivAt_id y).mul_const (2 - x)).div_const 6
   have h2 := (((hasDerivAt_id y).pow 3).const_mul (2 * x)).div_const 9
-  convert h1.add h2 using 1 <;> dsimp [sister] <;> ring
+  convert h1.add h2 using 1 <;>
+    (try funext z) <;> simp [sister] <;> ring
 
 theorem bc_derivative_y (x y : ℝ) :
     HasDerivAt (fun z : ℝ => (sister x z).bc) ((2 - x) / 6 + x * y ^ 2 / 6) y := by
   have h1 := ((hasDerivAt_id y).mul_const (2 - x)).div_const 6
   have h2 := (((hasDerivAt_id y).pow 3).const_mul x).div_const 18
-  convert h1.add h2 using 1 <;> dsimp [sister] <;> ring
+  convert h1.add h2 using 1 <;>
+    (try funext z) <;> simp [sister] <;> ring
 
 theorem time_ac_derivative_t3 (t3 t2 : ℝ) :
     HasDerivAt (fun s : ℝ => (sister (Real.exp (-s)) (Real.exp (-t2))).ac)
       ((-Real.exp (-t3)) * (-Real.exp (-t2) / 6 + 2 * Real.exp (-t2) ^ 3 / 9)) t3 := by
   have h := (ac_derivative_x (Real.exp (-t3)) (Real.exp (-t2))).comp t3
-    (((hasDerivAt_id t3).neg).exp)
-  convert h using 1 <;> ring
+    (exp_neg_derivative t3)
+  simpa [Function.comp_def, mul_comm] using h
 
 theorem time_bc_derivative_t3 (t3 t2 : ℝ) :
     HasDerivAt (fun s : ℝ => (sister (Real.exp (-s)) (Real.exp (-t2))).bc)
       ((-Real.exp (-t3)) * (-Real.exp (-t2) / 6 + Real.exp (-t2) ^ 3 / 18)) t3 := by
   have h := (bc_derivative_x (Real.exp (-t3)) (Real.exp (-t2))).comp t3
-    (((hasDerivAt_id t3).neg).exp)
-  convert h using 1 <;> ring
+    (exp_neg_derivative t3)
+  simpa [Function.comp_def, mul_comm] using h
 
 theorem time_ac_derivative_t2 (t3 t2 : ℝ) :
     HasDerivAt (fun s : ℝ => (sister (Real.exp (-t3)) (Real.exp (-s))).ac)
       ((-Real.exp (-t2)) * ((2 - Real.exp (-t3)) / 6 +
         2 * Real.exp (-t3) * Real.exp (-t2) ^ 2 / 3)) t2 := by
   have h := (ac_derivative_y (Real.exp (-t3)) (Real.exp (-t2))).comp t2
-    (((hasDerivAt_id t2).neg).exp)
-  convert h using 1 <;> ring
+    (exp_neg_derivative t2)
+  simpa [Function.comp_def, mul_comm] using h
 
 theorem time_bc_derivative_t2 (t3 t2 : ℝ) :
     HasDerivAt (fun s : ℝ => (sister (Real.exp (-t3)) (Real.exp (-s))).bc)
       ((-Real.exp (-t2)) * ((2 - Real.exp (-t3)) / 6 +
         Real.exp (-t3) * Real.exp (-t2) ^ 2 / 6)) t2 := by
   have h := (bc_derivative_y (Real.exp (-t3)) (Real.exp (-t2))).comp t2
-    (((hasDerivAt_id t2).neg).exp)
-  convert h using 1 <;> ring
+    (exp_neg_derivative t2)
+  simpa [Function.comp_def, mul_comm] using h
 
 theorem jacobian_formula (x y : ℝ) :
     probabilityJacobian x y = (1 + x) * y ^ 3 / 18 ∧

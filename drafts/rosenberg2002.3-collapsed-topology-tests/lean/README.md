@@ -1,6 +1,6 @@
 # Lean and Palomar preparation
 
-Source-reviewed uncompiled drafts, Lean4/Mathlib v4.37.0-rc1. Dependency revisions are pinned in `lake-manifest.json`.
+Locally verified proofs for Lean and Mathlib v4.37.0-rc1. Dependency revisions are pinned in `lake-manifest.json`.
 
 ```bash
 python scripts/sync_targets.py --check

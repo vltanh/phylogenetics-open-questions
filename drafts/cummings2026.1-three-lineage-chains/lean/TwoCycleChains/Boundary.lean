@@ -20,10 +20,12 @@ theorem cycle4_row_sum (g x y : ℝ) (i : Fin 6) :
       survive2, survive3, Fin.sum_univ_succ] <;> ring
 
 
+set_option maxRecDepth 5000 in
+set_option maxHeartbeats 1500000 in
 /-- Lemma 7, observation bridge: exact enumeration of the actual rooted
 completions, with the root-suppressed quintet statistic defined on gene clades. -/
 theorem root_middle_values (i : Fin 6) : rootMiddleRat i = middleWeightRat i := by
-  fin_cases i <;> decide
+  fin_cases i <;> decide +kernel
 
 theorem root_middle_real (i : Fin 6) : (rootMiddleRat i : ℝ) = middleWeight i := by
   rw [root_middle_values]

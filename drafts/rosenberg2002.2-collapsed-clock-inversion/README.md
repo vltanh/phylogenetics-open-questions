@@ -74,18 +74,17 @@ The independent labelled-block CTMC checker passes 144 complete-law comparisons,
 
 The [Lean library](lean/CollapsedClock/Main.lean) follows the paper's arguments. The finite model explicitly records terminal survival, the internal transient states, all root pair races and early absorption. It proves kernel differential equations, semigroup composition and the complete law, followed by the inverse and design classification. The arbitrary-outgroup module verifies root races, pure-death eigenfunctions and backward equations before deriving the full law, positive secant certificates, global identification and the degree-11 image/inversion certificate.
 
-**The Lean sources are source-reviewed, uncompiled proof drafts.** There are no admitted proofs or custom axioms in the library or Solution. The independent [Challenge](lean/palomar/CollapsedClock/Challenge.lean) imports only theorem-free canonical definitions; its deliberate target holes are separate. The [Solution](lean/palomar/CollapsedClock/Solution.lean) repeats exactly the same theorem statements. The pinned project follows `fischer2025-perfect.3-fixing-taxon-extremum`.
+**The pinned Lean build and local axiom audit passed for 103 targets.** There are no admitted proofs or custom axioms in the library or Solution. The independent [Challenge](lean/palomar/CollapsedClock/Challenge.lean) imports only theorem-free canonical definitions; its deliberate target holes are separate. The [Solution](lean/palomar/CollapsedClock/Solution.lean) repeats exactly the same theorem statements. The pinned project follows `fischer2025-perfect.3-fixing-taxon-extremum`.
 
-The package includes all proof targets, Comparator configuration, v0.4 metadata, pinned dependencies, an executable source/statement check, a future axiom audit, a deterministic [submission archive](submission.zip), and file hashes. No elaboration, compilation, kernel check, executed axiom audit, Comparator, NanoDa, external submission or acceptance is claimed. [VERIFICATION.md](VERIFICATION.md) states the exact checks and boundaries.
+The package includes all proof targets, Comparator configuration, v0.4 metadata, pinned dependencies, an executable source/statement check, a local axiom audit, a deterministic [submission archive](submission.zip), and file hashes. Comparator, NanoDa and external submission are pending. [VERIFICATION.md](VERIFICATION.md) states the exact checks and boundaries.
 
-Future formal checks, not run here:
+Reproduce the local Lean build and audit.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/CollapsedClock/comparator.json
 ```
 
 The process interpretation uses the standard exponential-race definition of the coalescent. A general stochastic-process construction, statistical estimation of genealogical rankings, the usual multinomial maximization fact, and formal refinement of the Python implementation are outside this proof library.
@@ -99,7 +98,7 @@ The [research audit](RESEARCH.md) records searches of 308 repository branches, t
 - `docs/`: manuscript and TeX source.
 - `lean/CollapsedClock/`: theorem-free definitions and proof modules.
 - `lean/palomar/CollapsedClock/`: independent Challenge, Solution, Comparator and metadata.
-- `lean/scripts/`: exact target synchronization and future axiom audit.
+- `lean/scripts/`: exact target synchronization and local axiom audit.
 - `checks/`: practical cubic and arbitrary-outgroup inverses, independent labelled and count-state coalescent oracles, package builder and recorded check totals.
 
 The-Anh Vu-Le directed the work. OpenAI Codex developed the mathematics, code and manuscript; a second agent reviewed the mathematical statements and source. No independent human review or original-author endorsement is claimed. License: Apache-2.0.

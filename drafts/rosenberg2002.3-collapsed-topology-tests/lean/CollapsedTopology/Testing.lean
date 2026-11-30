@@ -66,7 +66,8 @@ theorem rejection_continuous_ab (L : ℕ) (phi : (Fin L → Fin 3) → ℝ) (x :
   apply continuous_finsetSum
   intro sample hsample
   apply continuous_const.mul
-  apply continuous_finsetProd
+  change Continuous (fun y : ℝ => ∏ i : Fin L, categoryWeight (sister x y) (sample i))
+  apply continuous_finsetProd Finset.univ
   intro i hi
   unfold categoryWeight
   split_ifs <;> dsimp [sister] <;> fun_prop
@@ -77,7 +78,8 @@ theorem rejection_continuous_ac (L : ℕ) (phi : (Fin L → Fin 3) → ℝ) (x :
   apply continuous_finsetSum
   intro sample hsample
   apply continuous_const.mul
-  apply continuous_finsetProd
+  change Continuous (fun y : ℝ => ∏ i : Fin L, categoryWeight (exchangeBC (sister x y)) (sample i))
+  apply continuous_finsetProd Finset.univ
   intro i hi
   unfold categoryWeight
   split_ifs <;> dsimp [exchangeBC, sister] <;> fun_prop

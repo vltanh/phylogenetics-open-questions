@@ -55,11 +55,11 @@ theorem many_mode_derivative (c0 c1 c3 k t : ℝ) :
     HasDerivAt (fun s : ℝ => modeMean c0 c1 c3 k (Real.exp (-s)))
       (-c1 * modeOne k * Real.exp (-t) -
         3 * c3 * modeThree k * Real.exp (-t) ^ 3) t := by
-  have he := ((hasDerivAt_id t).neg).exp
+  have he := exp_neg_derivative t
   have h1 := he.const_mul (c1 * modeOne k)
   have h3 := (he.pow 3).const_mul (c3 * modeThree k)
   convert ((hasDerivAt_const t c0).add h1).add h3 using 1 <;>
-    simp only [modeMean] <;> ring
+    (try funext s) <;> simp [modeMean] <;> ring
 
 theorem many_mode_backward_equation {k : ℝ} (hk : 1 < k) (c0 c1 c3 t : ℝ) :
     HasDerivAt (fun s : ℝ => modeMean c0 c1 c3 k (Real.exp (-s)))
@@ -273,7 +273,7 @@ theorem many_inverse_recovers {a b d bc z : ℝ}
   have hy : 0 < manyInverseY a b d bc z := by
     dsimp [manyInverseY]
     positivity
-  have hnumeq := many_inverse_y_equation (ne_of_gt hh) (ne_of_gt hf)
+  have hnumeq := many_inverse_y_equation (d := d) (bc := bc) (ne_of_gt hh) (ne_of_gt hf)
   have hprod : (manyD a b z (manyInverseY a b d bc z) - d) *
       (manyH a b z * manyF a z ^ 2) = 0 := by
     calc
@@ -328,11 +328,11 @@ theorem many_certificate_inverse {a b d bc z : ℝ}
   have hh := (many_positive ha hb hz).2
   have hzh : 0 < z * manyH a b z := mul_pos hz hh
   have hy2 : manyInverseY a b d bc z ^ 2 ≤ 1 := by
-    apply (mul_le_mul_left hzh).mp
+    apply (mul_le_mul_iff_left₀ hzh).mp
     rw [← hd] at htop
     simpa only [manyD, mul_one, mul_comm, mul_left_comm, mul_assoc] using htop
   have hzy2 : z ^ 2 ≤ manyInverseY a b d bc z ^ 2 := by
-    apply (mul_le_mul_left hzh).mp
+    apply (mul_le_mul_iff_left₀ hzh).mp
     rw [← hd] at hbot
     dsimp [manyD] at hbot
     nlinarith [hbot]

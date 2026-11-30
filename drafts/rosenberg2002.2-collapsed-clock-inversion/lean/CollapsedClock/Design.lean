@@ -14,8 +14,7 @@ theorem outgroup_fibre_iff {w y : ℝ} (hy0 : 0 < y) (hy1 : y < 1) :
   · rintro ⟨hx0, hx1, _, _⟩
     have h0 := (lt_div_iff₀ hy2).mp hx0
     have h1 := (div_lt_iff₀ hy2).mp hx1
-    exact ⟨hy0, hy1, by dsimp [outgroupX] at h0; linarith,
-      by dsimp [outgroupX] at h1; linarith⟩
+    exact ⟨hy0, hy1, by linarith, by linarith⟩
   · rintro ⟨_, _, hw0, hw1⟩
     refine ⟨?_, ?_, hy0, hy1⟩
     · exact div_pos (sub_pos.mpr hw0) hy2
@@ -116,17 +115,16 @@ theorem minimum_sampling_classification {r s q : ℕ} (hr : 1 ≤ r) (hs : 1 ≤
     IdentifiesTwo (allocationLaw r s q) ↔ r ≠ s := by
   rcases small_allocations hr hs hq hn with h | h | h | h
   · rcases h with ⟨rfl, rfl, rfl⟩
-    simp only [allocationLaw, show ¬(1 : ℕ) = 2 by omega, if_false]
-    simp only [ne_eq, not_true_eq_false, iff_false]
-    exact single_not_identifies
+    change IdentifiesTwo (fun _ y => single y) ↔ (1 : ℕ) ≠ 1
+    simp [single_not_identifies]
   · rcases h with ⟨rfl, rfl, rfl⟩
-    simpa [allocationLaw] using sister_identifies
+    change IdentifiesTwo sister ↔ (2 : ℕ) ≠ 1
+    simp [sister_identifies]
   · rcases h with ⟨rfl, rfl, rfl⟩
-    simpa [allocationLaw] using other_sister_identifies
+    change IdentifiesTwo (fun x y => swapSisters (sister x y)) ↔ (1 : ℕ) ≠ 2
+    simp [other_sister_identifies]
   · rcases h with ⟨rfl, rfl, rfl⟩
-    simp only [allocationLaw, show ¬(1 : ℕ) = 2 by omega, if_false,
-      show (2 : ℕ) = 2 by rfl, if_true]
-    simp only [ne_eq, not_true_eq_false, iff_false]
-    exact outgroup_not_identifies
+    change IdentifiesTwo outgroup ↔ (1 : ℕ) ≠ 1
+    simp [outgroup_not_identifies]
 
 end CollapsedClock

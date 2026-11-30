@@ -7,7 +7,7 @@ theorem log_tangent_le {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   have h := mul_le_mul_of_nonneg_left
     (Real.log_le_sub_one_of_pos (div_pos hb ha)) (le_of_lt ha)
   rw [Real.log_div (ne_of_gt hb) (ne_of_gt ha)] at h
-  have he : a * (b / a - 1) = b - a := by field_simp [ne_of_gt ha]; ring
+  have he : a * (b / a - 1) = b - a := by field_simp [ne_of_gt ha] <;> ring
   rwa [he] at h
 
 theorem log_tangent_lt {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hne : a ≠ b) :
@@ -19,7 +19,7 @@ theorem log_tangent_lt {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hne : a ≠ b) :
   have h := mul_lt_mul_of_pos_left
     (Real.log_lt_sub_one_of_pos (div_pos hb ha) hr) ha
   rw [Real.log_div (ne_of_gt hb) (ne_of_gt ha)] at h
-  have he : a * (b / a - 1) = b - a := by field_simp [ne_of_gt ha]; ring
+  have he : a * (b / a - 1) = b - a := by field_simp [ne_of_gt ha] <;> ring
   rwa [he] at h
 
 theorem saturated_score_max {q p : Law} (hq : PositiveLaw q) (hp : PositiveLaw p) :

@@ -185,7 +185,7 @@ theorem cancellation_identity :
   constructor
   · rw [kernel_multiplication]
     norm_num [edge3]
-  constructor <;> rw [edge3, kernel_coordinates] <;> norm_num
+  constructor <;> simp only [ne_eq, edge3, kernel_coordinates] <;> norm_num
 
 /-- Any number of edge-like cycles, with arbitrary ordinary spacers. -/
 theorem edge_like_chain (as : List ℝ) :

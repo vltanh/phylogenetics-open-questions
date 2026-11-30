@@ -38,10 +38,10 @@ theorem cubic_unique {u v y z : ℝ} (hu : 0 < u)
     (hy : u / 2 ≤ y) (hz : u / 2 ≤ z)
     (hfy : cubic u v y = 0) (hfz : cubic u v z = 0) : y = z := by
   rcases lt_trichotomy y z with h | h | h
-  · have := cubic_strict_mono hu hy hz h
+  · have := cubic_strict_mono (v := v) hu hy hz h
     linarith
   · exact h
-  · have := cubic_strict_mono hu hz hy h
+  · have := cubic_strict_mono (v := v) hu hz hy h
     linarith
 
 theorem image_bounds {x y : ℝ} (h : FiniteDomain x y) :
@@ -173,7 +173,7 @@ theorem strict_feasible_iff {u v : ℝ} :
       have hx : x = 1 := le_antisymm hd.2.1 (le_of_not_gt hn)
       have heq : v = u ^ 3 := by
         rw [← hu, ← hv, hx]
-        simp [uParam, vParam]
+        simp [uParam, vParam] <;> ring
       linarith [h.2.2.1]
     have hy1 : y < 1 := by
       by_contra hn
@@ -246,8 +246,8 @@ theorem logarithmic_recovery {x y : ℝ} (h : FiniteDomain x y) :
 
 theorem strict_modal_order {x y : ℝ} (h : Interior x y) :
     (sister x y).bc < (sister x y).ac ∧ (sister x y).ac < (sister x y).ab := by
-  have hb := interior_image_bounds h
-  have hm := modal_gaps x y
+  obtain ⟨_, hv, _, hsum⟩ := interior_image_bounds h
+  obtain ⟨hab, hac⟩ := modal_gaps x y
   constructor <;> linarith
 
 end CollapsedClock

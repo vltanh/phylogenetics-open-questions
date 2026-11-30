@@ -14,9 +14,9 @@
 - PDF rebuilt, rendered and visually inspected page by page.
 - Deterministic archive and member hashes checked against the source files.
 
-## Not run
+## Lean build and audit
 
-Lean elaboration, compilation, kernel checking, the executable axiom audit, Comparator and NanoDa were not run. The proof files are complete **source-reviewed drafts**, not kernel-verified results. No external Palomar submission, acceptance, peer review or original-author endorsement is claimed.
+The pinned build passed. The local audit checked all 103 Solution targets and their 103 library counterparts. Comparator, NanoDa, external Palomar submission and independent peer review are pending.
 
 ## Formal model and exact paper correspondence
 

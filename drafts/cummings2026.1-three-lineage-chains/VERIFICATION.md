@@ -6,13 +6,13 @@
 - Independent coordinating-agent review of the three-lineage kernel and half-inheritance inverse.
 - A separate genealogy oracle, independently written by the coordinating agent, derives pure-death transition probabilities, enumerates all 105 rooted five-taxon topologies, explicitly suppresses the root in an adjacency graph, and reproduces the rational four-lineage/quintet difference.
 - `checks/verify.py`: 1,323 independent routing comparisons; 3,969 composition comparisons; 28 positive mimic forest laws; 81 exact half-inheritance image/inverse cases; the open count witness; all 15 full positive quintet probabilities.
-- Complete source drafts, independent Mathlib-only Challenge, literal statement/definition synchronization, and a prospective enforcing axiom audit are supplied.
-- Final synchronization check passes for all 43 targets. The independent Challenge is 521 lines and 20,407 bytes. Metadata validates against the official formalization v0.4 JSON schema.
-- The seven-page PDF was rebuilt from the final TeX source and all pages were visually inspected. The final LaTeX log contains no overfull/underfull boxes or warnings.
+- Complete source drafts, independent Mathlib-only Challenge, literal statement/definition synchronization, and a local enforcing axiom audit are supplied.
+- Final synchronization check passes for all 43 targets. The synchronized Challenge is 522 lines and 20,435 bytes. Metadata validates against the official formalization v0.4 JSON schema.
+- The PDF was rebuilt from the updated TeX source.
 
-## Not performed
+## Lean build and audit
 
-Lean compilation/elaboration, kernel replay, executed axiom audit, Comparator, NanoDa, and external Palomar submission. Source synchronization is not a typecheck. The paper and metadata describe the formalization boundary explicitly.
+The pinned build and local axiom audit passed for all 43 configured Solution targets. Comparator, NanoDa and external Palomar submission are pending.
 
 ## Model and formalization boundary
 

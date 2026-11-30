@@ -11,7 +11,7 @@ The [draft paper](docs/paper.pdf) proves the finite likelihood certificate, a fi
 ## Deliverables
 
 - `docs/paper.tex` and `docs/paper.pdf`: six-page paper with complete mathematical proofs and an explicit formalization map.
-- `lean/CollapsedTopology/`: complete, source-reviewed **uncompiled** proof drafts. No admitted solution proofs or custom axioms.
+- `lean/CollapsedTopology/`: locally verified Lean proofs. No admitted solution proofs or custom axioms.
 - `lean/palomar/CollapsedTopology/`: independent definitions-only challenge, solved wrapper, comparator configuration, target hashes, and schema-valid metadata.
 - `checks/infer.py`: exact conditional p-values, topology confidence set, threshold estimator, and exact finite likelihood-failure certificate.
 - `checks/oracle.py` and `checks/verify.py`: independent labelled-lineage CTMC and exact test-size/region checks.
@@ -32,4 +32,4 @@ The exact example has true outgroup law `(13/36,13/36,5/18)` at `(x,y)=(320/361,
 
 The coalescent model comes from Rosenberg (2002). The four-copy forward law and known-topology cubic inverse are reproduced with credit from [PR305](https://github.com/vltanh/phylogenetics-open-questions/pull/305), question `rosenberg2002.2`; this separate question concerns topology testing and selection. Generic binomial tests, likelihood inequalities, concentration, and boundary-continuity principles are established tools, not novelty claims. See [RESEARCH.md](RESEARCH.md).
 
-Lean targets cover every numbered finite assertion, including the literal finite product-experiment testing obstruction. The iid probability-limit consequences, binomial-tail validity, and Python refinement are expressly outside the Lean development. Lean elaboration, compilation, kernel checking, runtime axiom audit, Comparator, NanoDa, and human review remain pending. The package is prepared for Palomar submission; it has not been submitted or accepted.
+Lean targets cover every numbered finite assertion, including the literal finite product-experiment testing obstruction. The iid probability-limit consequences, binomial-tail validity, and Python refinement are expressly outside the Lean development. The pinned build and local axiom audit passed for 70 Solution targets. Comparator, NanoDa, and independent human review are pending. The package is prepared for Palomar submission; it has not been submitted or accepted.

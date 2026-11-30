@@ -34,7 +34,7 @@ The genealogy checks independently enumerate parental choices, merger histories,
 
 [Definitions](lean/TwoCycleChains/Defs.lean), [composition and mimicry](lean/TwoCycleChains/Main.lean), [stochastic image](lean/TwoCycleChains/Image.lean), and [sharp boundary](lean/TwoCycleChains/Boundary.lean), and [arbitrary cycle counts](lean/TwoCycleChains/ArbitraryCount.lean) contain complete proof source drafts. [Challenge](lean/palomar/TwoCycleChains/Challenge.lean) imports only Mathlib and copies the definitions literally; [Solution](lean/palomar/TwoCycleChains/Solution.lean) repeats every target signature literally. The target list and sync script generate both interfaces and the Comparator configuration.
 
-**Source-reviewed and uncompiled.** No Lean elaboration, kernel verification, executed axiom audit, Comparator/NanoDa success, human endorsement, or external Palomar submission is claimed. Only the independent Challenge has intentional admissions. Continuous-time NMSC semantics and the graph application are explained in the paper; the Lean model proves the concrete finite routing and continuation identities, including an executable finite rooted-gene completion that derives the quintet observation weights.
+**The pinned Lean build and axiom audit passed for all 43 Solution targets.** Comparator, NanoDa, and external Palomar submission are pending. Only the independent Challenge has intentional admissions. Continuous-time NMSC semantics and the graph application are explained in the paper; the Lean model proves the concrete finite routing and continuation identities, including an executable finite rooted-gene completion that derives the quintet observation weights.
 
 ```sh
 cd lean
