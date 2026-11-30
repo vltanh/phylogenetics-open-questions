@@ -106,7 +106,8 @@ theorem contamination_bound (E : Finset (Finset X)) (q : Finset X)
       have hn : x.val ∉ q := (Finset.mem_sdiff.mp ho).2
       exact False.elim (hn h)
   have hc := Fintype.card_le_of_injective g hi
-  simpa [C] using hc
+  rw [Fintype.card_coe, Fintype.card_coe] at hc
+  exact hc
 
 theorem wrong_votes_le (E : Finset (Finset X)) (q : Finset X)
     (vote : X → Option (Fin 3)) (truth a : Fin 3) (hne : a ≠ truth)
@@ -136,12 +137,12 @@ theorem necessary_vote_bound (E : Finset (Finset X)) (q : Finset X)
   have herase : (E.erase q).card ≤ E.card :=
     Finset.card_le_card (Finset.erase_subset _ _)
   by_cases h : truth = observed
-  · simp only [Allowed, h, if_true, Nat.add_zero]
+  · simp only [Allowed, if_pos h, Nat.add_zero]
     omega
   · have hq : q ∈ E := hm.mpr h
     have hp : 0 < E.card := Finset.card_pos.mpr ⟨q, hq⟩
     have hr := Finset.card_erase_of_mem hq
-    simp only [Allowed, h, if_false]
+    simp only [Allowed, if_neg h]
     omega
 
 theorem unique_domain (E : Finset (Finset X)) (q : Finset X)
@@ -162,15 +163,15 @@ theorem unique_domain (E : Finset (Finset X)) (q : Finset X)
       Finset.card_le_card (Finset.erase_subset _ _)
     by_cases ht : truth = observed
     · have hao : a ≠ observed := fun h => hne (h.trans ht.symm)
-      simp only [Allowed, hao, if_false] at ha
+      simp only [Allowed, if_neg hao] at ha
       omega
     · have hq : q ∈ E := hm.mpr ht
       have hp : 0 < E.card := Finset.card_pos.mpr ⟨q, hq⟩
       have hr := Finset.card_erase_of_mem hq
       by_cases hao : a = observed
-      · simp only [Allowed, hao, if_true, Nat.add_zero] at ha
+      · simp only [Allowed, if_pos hao, Nat.add_zero] at ha
         omega
-      · simp only [Allowed, hao, if_false] at ha
+      · simp only [Allowed, if_neg hao] at ha
         omega
   · intro h
     subst a

@@ -1,7 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: "v0.4"
 project:
   name: "Certifying quintet votes for minimum quartet inconsistency"
-  description: "A resolution-specific necessary domain test and unique decoding in the regime n >= 2k+4; known kernel size credited."
+  description: "Resolution-specific necessary domains and unique decoding in the regime n ≥ 2k+4."
+  authors: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
 classification:
   arxiv: ["cs.DS", "q-bio.PE"]
@@ -10,11 +12,57 @@ sources:
   - title: "Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data"
     authors: ["Jens Gramm"]
     type: thesis
-    location: "https://d-nb.info/973911271/34"
+    location: "https://d-nb.info/973911271/34#page=120"
     relationship: background
     note: "Section 6.7, question 3"
+  - title: "Quartet Cleaning: Improved Algorithms and Simulations"
+    authors: ["Vincent Berry", "Tao Jiang", "Paul Kearney", "Ming Li", "Todd Wareham"]
+    type: article
+    id: "doi:10.1007/3-540-48481-7_28"
+    relationship: background
 status:
-  scope: "Uncompiled source-reviewed draft. Local code comparison, unique completion, counting bounds, domain necessity and uniqueness. Classical tree realizability is cited in the paper. Comparator and kernel verification pending."
+  scope: "All seven targets passed the pinned build and axiom audit. Lean checks the quintet table, local recovery and the domain bounds."
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+    - method: agent
+      tool_setup: "Pinned Lean build, axiom audit and default-kernel Comparator."
+  notes: "The default Lean kernel accepted all seven targets. The distributed Comparator configuration also enables NanoDa."
+fidelity:
+  divergences: "The graph realization and the assumed clean-vote property are explained in the manuscript, which also cites five-local compatibility and gives the kernel packaging and runtime."
+review:
+  status: self-assessed
+  notes: "Checked the original question, earlier size bound and paper statements, and ran the pinned build, axiom audit and default-kernel Comparator."
+alignment:
+  namespace: "QuintetKernelChallenge"
+  statements:
+    - source: "Local table distance"
+      lean: "QuintetKernelChallenge.local_distance"
+      module: "QuintetKernel.Solution"
+      status: proved
+    - source: "Unique completion lemma"
+      lean: "QuintetKernelChallenge.clean_vote_unique"
+      module: "QuintetKernel.Solution"
+      status: proved
+    - source: "Contamination lemma, witness contains the fifth taxon"
+      lean: "QuintetKernelChallenge.contaminating_taxon"
+      module: "QuintetKernel.Solution"
+      status: proved
+    - source: "Contamination bound"
+      lean: "QuintetKernelChallenge.contamination_bound"
+      module: "QuintetKernel.Solution"
+      status: proved
+    - source: "Wrong-vote bound"
+      lean: "QuintetKernelChallenge.wrong_votes_le"
+      module: "QuintetKernel.Solution"
+      status: proved
+    - source: "Resolution-specific domain theorem"
+      lean: "QuintetKernelChallenge.necessary_vote_bound"
+      module: "QuintetKernel.Solution"
+      status: proved
+    - source: "Unique domains in the decoding regime"
+      lean: "QuintetKernelChallenge.unique_domain"
+      module: "QuintetKernel.Solution"
+      status: proved
