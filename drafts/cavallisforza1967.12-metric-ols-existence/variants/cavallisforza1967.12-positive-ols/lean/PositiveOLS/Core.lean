@@ -25,7 +25,8 @@ theorem nearest_exists {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ
     · have hnot : ¬ dist y d ≤ dist x₀ d := by
         intro h
         exact hyK ⟨hy,Metric.mem_closedBall.mpr h⟩
-      rw [dist_comm d x₀,dist_comm d y] at hxd' ⊢
+      rw [dist_comm d x₀] at hxd'
+      rw [dist_comm d y]
       exact hxd'.trans (le_of_lt (lt_of_not_ge hnot))
   simpa [dist_eq_norm] using hdy
 
@@ -49,7 +50,7 @@ theorem ray_nonpos {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   have hs : ‖d-x‖^2 ≤ ‖d-(x+t • v)‖^2 :=
     pow_le_pow_left₀ (norm_nonneg _) hmin 2
   rw [show d-(x+t • v) = (d-x)-t • v by abel,
-      norm_sub_sq_real,real_inner_smul_right,norm_smul,
+      norm_sub_sq_real (d-x) (t • v),real_inner_smul_right,norm_smul,
       Real.norm_eq_abs,abs_of_nonneg ht.le] at hs
   dsimp [q] at hmul
   nlinarith [hmul,hpos]

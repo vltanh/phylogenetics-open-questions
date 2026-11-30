@@ -141,7 +141,8 @@ theorem refinement_least_squares {P E F : Type*}
   have he := rss_shift d x v 1
   rw [hv] at he
   have hh : rss d x ≤ rss d (shift x v 1) := by linarith
-  simpa [shift, v] using hh
+  change rss d x ≤ rss d (fun p => x p + 1 * v p) at hh
+  simpa only [one_mul, v] using hh
 
 theorem pendant_nonnegative (l a b u v w : ℝ)
     (h1 : l+a = u) (h2 : l+b = v) (h3 : a+b = w)
