@@ -103,4 +103,54 @@ def IndicatorRegression (x : I → C → ℝ) (q : ℝ) : Prop :=
     (∀ i, IndicatorCertificate (shifted A (y i))) ∧
       (∀ i, LossBound (x i) (y i) (t i)) ∧ (∑ i, t i) ≤ q
 
+/-- A sparse presentation stores finite entries in `A`; entries outside
+`support` represent minus infinity, regardless of their stored placeholder. -/
+def Supported (support : R → C → Prop) (f : Matching R C) : Prop :=
+  ∀ i, support i (f i)
+
+def SparseMaximum (support : R → C → Prop) (w : R → C → ℝ)
+    (f : Matching R C) : Prop :=
+  ∀ g, Supported support g → weight w g ≤ weight w f
+
+def SparseLocalMaximum (support : R → C → Prop) (w : R → C → ℝ)
+    (f : Matching R C) (j : C) : Prop :=
+  ∀ g, Supported support g → Within f g j → weight w g ≤ weight w f
+
+/-- Expanded maximal-minor circuits with unsupported assignments omitted.
+Circuits with no supported assignment impose no condition, exactly as an
+all-minus-infinity circuit does. Rank validity is supplied separately by
+the existence of a supported row-complete matching. -/
+def SparseCircuitCondition (support : R → C → Prop) (w : R → C → ℝ) : Prop :=
+  ∀ f, Supported support f → ∀ j, ¬ Uses f j →
+    SparseLocalMaximum support w f j →
+      ∃ g, Supported support g ∧ Within f g j ∧ Uses g j ∧
+        weight w f ≤ weight w g
+
+def SparseLoopFree (support : R → C → Prop) (w : R → C → ℝ) : Prop :=
+  ∀ j, ∃ f, Supported support f ∧ Uses f j ∧ SparseMaximum support w f
+
+def SparseInStiefel (support : R → C → Prop) (A : R → C → ℝ)
+    (y : C → ℝ) : Prop :=
+  SparseCircuitCondition support (shifted A y)
+
+noncomputable def completePresentation (support : R → C → Prop)
+    (A : R → C → ℝ) (T : ℝ) : R → C → ℝ := by
+  classical
+  exact fun i j => if support i j then A i j else T
+
+def truncationLevel (R : Type*) [Fintype R] (K B : ℝ) : ℝ :=
+  -2 * (Fintype.card R : ℝ) * (K + B) - 1
+
+def matrixBound (A : R → C → ℝ) : ℝ := ∑ i, ∑ j, |A i j|
+
+def pointsBound (y : I → C → ℝ) : ℝ := ∑ i, ∑ j, |y i j|
+
+/-- The full rank-valid extended-presentation problem, with genuine finite
+fitted points and the original sum of tropical distances. -/
+def SparseDistanceRegression [Nonempty C] (x : I → C → ℝ) (q : ℝ) : Prop :=
+  ∃ (support : R → C → Prop) (A : R → C → ℝ) (f₀ : Matching R C)
+      (y : I → C → ℝ),
+    Supported support f₀ ∧ (∀ i, SparseInStiefel support A (y i)) ∧
+      (∑ i, tropicalDistance (x i) (y i)) ≤ q
+
 end StiefelRegression

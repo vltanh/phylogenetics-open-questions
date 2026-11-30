@@ -1,12 +1,12 @@
-# Exact finite Stiefel regression through assignment certificates
+# Exact Stiefel regression through assignment certificates
 
 **Question:** `yoshida2019.4` — Yoshida, Zhang, and Zhang (2019), best-fit Stiefel tropical linear spaces of arbitrary prescribed dimension under the **sum of tropical distances**.
 
-**Status:** substantive research draft; source-reviewed Lean proof scripts, **uncompiled**. The exact finite-presentation formulation is established mathematically with explicit classical assignment/LP background. Efficient general solution, scalability, independent novelty review, and kernel verification remain open.
+**Result status: Claimed.** The package gives an exact global construction for finite data and every prescribed rank, including presentations with `−∞` entries. The optimum is attained by a finite presentation, rational when the data are rational. The mathematical proof uses explicitly credited assignment and rational-LP background. The Lean scripts are **source-reviewed and uncompiled**; kernel verification and practical scalability remain open.
 
 ## Result
 
-For `m` observations in `R^e / R1` and any finite `r × e` presentation, `1 ≤ r ≤ e`, the original regression objective has an exact native-indicator formulation with:
+For `m` finite observations in `R^e / R1` and rank `1 ≤ r ≤ e` (projective dimension `r−1`), the original regression objective over **all rank-valid finite or extended `r × e` presentations** has an exact native-indicator formulation with:
 
 - **`m r e²` Boolean variables**;
 - `r e + m(r e + r + 2e + 1)` real variables;
@@ -18,7 +18,23 @@ The model introduces fitted points, certifies each through maximum-weight rectan
 
 Fixing the matching choices gives a rational LP. Exhaustive enumeration uses at most `(e! / (e-r)!)^(m e) ≤ e^(m e r)` branches, with a polynomial-size LP per branch. Standard LP theory then gives rational attainment and membership of the rational-budget decision problem in NP. **The polynomial model size is not a polynomial running-time bound.**
 
-The formulation addresses the original finite Stiefel sum-distance problem. It does not change to tropical-polytope fitting, worst-case distance, or rows restricted to observed data.
+Combined with the [companion Hitting Set reduction](https://github.com/vltanh/phylogenetics-open-questions/pull/180), NP membership yields **NP-completeness when rank is part of the input**, already for rank `r=e−1`. This cross-paper consequence depends on that separately reviewed, uncompiled reduction; fixed constant-rank complexity remains open.
+
+The formulation addresses the original Stiefel sum-distance problem. An exact completion theorem proves that allowing sparse extended presentations cannot improve the optimum. Fitted generators are not restricted to observations.
+
+### Completion of the original domain
+
+The source defines tropical matrices over `R ∪ {−∞}`. Represent missing entries by a support set and assume it admits a row-complete matching, as required for rank `r`. Let `K ≥ 0` bound the absolute values of all finite matrix entries, with zero placeholders at missing entries, and let `B ≥ 0` bound the coordinates of interest. Replace every missing entry by
+
+\[
+T=-2r(K+B)-1.
+\]
+
+On the **entire box** `[-B,B]^e`, supported assignments retain their weights. Every new assignment using a replaced entry has shifted weight strictly below every supported assignment. Therefore all optimal-assignment families, and consequently the sparse and completed Stiefel loci, agree exactly on the box.
+
+One completion preserves any finite collection of fitted points and its loss. Finite and sparse regression have identical feasible loss sublevels. The original nested-infimum objective has the same global optimum: arbitrarily close finite fitted points of a sparse candidate are retained exactly, and the finite LP minimum is attained. This argument needs no assumption of nearest-point attainment for a sparse presentation.
+
+The initial finite-only package left a domain restriction. This completion removes it. Polynomial-time optimization, approximation guarantees and scalability are separate questions, rather than missing cases of the exact construction. No priority claim is made for the elementary finite-truncation principle itself.
 
 ## Why this question, and what is new
 
@@ -50,10 +66,13 @@ The indicator formulation uses shared row prices and nonnegative column prices, 
 | Finite matching-branch reduction | Unconditional theorem with actual expanded circuit constraints and true tropical loss. |
 | Dual/indicator soundness | Unconditional Lean theorems. |
 | Dual/indicator completeness | Explicitly assumes Background D in both paper and Lean. |
+| Sparse circuits and bounded-box completion | Unconditional supported-switch, strict weight-bound, maximum-family and exact locus-equivalence theorems. |
+| Sparse/finite fitted-point loss sublevels | Unconditional exact equivalence with explicit rank-valid support and unchanged finite fitted points. |
+| Original nested infimum over all sparse spaces | The paper gives the explicit epsilon argument from preserved fitted-point tuples; this order/infimum step is not a separate Lean target. |
 | Rational LP attainment, small witnesses, NP membership, runtime accounting | Standard consequences cited to Schrijver; not separately formalized or claimed kernel-verified. |
 | Python and the external optimizer | Outside Lean. Results are accepted only after exact rational primal/dual replay. |
 
-Scope is finite presentations and finite coordinate data. Sparse extended-real presentations, arbitrary non-Stiefel spaces, and requiring the entire fitted space to remain in ultrametric tree space are outside this result.
+Scope includes all finite-data, rank-valid presentations over `R ∪ {−∞}`. The algorithm returns a finite matrix. A presentation with no finite torus points cannot beat a finite-cost fit. Arbitrary non-Stiefel spaces and requiring the entire fitted space to remain in ultrametric tree space are different problems.
 
 ## Paper-to-Lean map
 
@@ -70,6 +89,9 @@ Scope is finite presentations and finite coordinate data. Sparse extended-real p
 | Theorem 5: exact regression model | `regression_iff_indicator`, `indicatorRegression_sound` |
 | Section 4: nonnegative finite feasible cost | `distance_nonneg`, `row_mem_stiefel`, `regression_has_finite_bound` |
 | Theorem 5: Boolean assignment count | `selector_assignment_count` |
+| Section 5: supported circuits and switching | `alternating_switch_supported`, `sparse_circuit_iff_loopFree` |
+| Theorem 6: exact bounded-box completion | `completion_supported_weight`, `completion_new_assignment_loses`, `completion_maximum_iff`, `completion_locus_iff` |
+| Theorem 7: simultaneous preservation and full-domain equivalence | `finite_sample_completion`, `sparse_regression_iff_finite`, `sparse_regression_iff_indicator` |
 
 ## Deliverables
 
@@ -79,6 +101,8 @@ Scope is finite presentations and finite coordinate data. Sparse extended-real p
 - `lean/scripts/Audit.lean`: prepared axiom-audit commands.
 - `lean/scripts/prepare_package.py`: deterministic source/metadata synchronization.
 - `checks/model.py`: general native-indicator exporter and small-instance exact-certificate solver.
+- `checks/complete.py`: uncapped, terminating exact rational reference algorithm, with no numerical optimizer or guessed presentation bound.
+- `checks/verify_completion.py`: independent sparse-minor, maximum-family, locus and complete-algorithm checks.
 - `checks/verify.py`: independent original-minor, switching, and global regression checks.
 - `checks/audit_source.py`: read-only definition/signature correspondence and source-hole audit.
 - `checks/results.json`: exact-check summary; `checks/fixture.lp`: exported 54-indicator fixture.
@@ -91,7 +115,10 @@ Scope is finite presentations and finite coordinate data. Sparse extended-real p
 - **606** exact rational alternating switches.
 - The mandatory-column dual fixture above.
 - **1,728** regression LP branches, each with exact rational primal feasibility, dual signs, stationarity, and zero gap.
-- All **18** library/Challenge/Solution target signatures and copied definitions agree.
+- **32,481** exact sparse/completed optimal-assignment-family comparisons on **601** rank-valid supports, including **833** missing maximal minors.
+- **64,962** independent sparse and completed original-minor circuit comparisons.
+- The uncapped rational algorithm returns optimum **3/2** on a rational rank-one fixture after examining **924** LP bases, and zero on a full-rank fixture.
+- All **27** library/Challenge/Solution target signatures and copied definitions agree.
 - No proof holes or added axioms in library/Solution; intentional Challenge placeholders only.
 - Metadata validates against the official v0.4 schema.
 
@@ -107,11 +134,15 @@ From this directory:
 python -m pip install -r checks/requirements.txt
 python checks/audit_source.py
 python checks/verify.py
+python checks/verify_completion.py
 python checks/model.py checks/fixture.json --rank 2 --lp checks/fixture.lp
 python checks/model.py checks/fixture.json --rank 2 --solve-small
+python checks/complete.py checks/complete-fixture.json --rank 1
 ```
 
 `--lp` exports a general-rank model and does not invoke a solver. Its native indicator syntax requires a supporting optimizer; no commercial indicator solver was run here. `--solve-small` is an exhaustive validation implementation with a branch cap. It fails instead of accepting an uncertified rational reconstruction. Recorded NumPy/SciPy versions are pinned in `checks/requirements.txt`; exact certificate acceptance does not use floating-point tolerances.
+
+`checks/complete.py` provides the complete termination path. It enumerates minimal matching covers and, within each branch, every rational basic feasible solution after exact equality reduction and conversion to nonnegative variables with slack variables. All regression branches are feasible and their objectives are bounded below, so standard LP theory guarantees a basic feasible minimizer. The implementation has no branch cap or floating-point reconstruction. It is deliberately expensive and intended as a transparent reference algorithm. The paper's polynomial-work-per-branch bound instead uses a standard polynomial-time rational LP solver on the compact indicator branches.
 
 Prepared verification commands, **not run**:
 
@@ -131,7 +162,7 @@ The comparator must be installed in the verification environment. Only `propext`
 2. Obtain independent mathematical and novelty review of the encoding.
 3. Benchmark native indicators on general-rank data; no scalability claim is made here.
 4. Develop assignment-based branch-and-cut, smaller cover families, parameterized algorithms, or approximation guarantees.
-5. Extend to sparse presentations only after checking support and finite-coordinate feasibility.
+5. The mathematical domain is complete; independently review the bounded-box completion and its correspondence to literal sparse maximal minors.
 
 ## Sources
 

@@ -1,5 +1,7 @@
 # Palomar submission package: yoshida2019.4
 
+**Result status: Claimed.** Exact global optimization is established for finite observations and every prescribed rank, including rank-valid presentations with missing (`−∞`) entries. The optimum has a finite presentation and is rational for rational data. This is a mathematical completion claim with exponential worst-case running time; Lean kernel verification and independent human review remain pending.
+
 This directory follows `fischer2025-perfect.3-fixing-taxon-extremum`. The archive contains the complete question directory, including the paper, pinned Lean project, independent Challenge, Solution, metadata, checks, and license.
 
 | Field | Value |
@@ -9,6 +11,7 @@ This directory follows `fischer2025-perfect.3-fixing-taxon-extremum`. The archiv
 | Project path in repository or extracted archive | `yoshida2019.4-assignment-regression/lean` |
 | Challenge module | `StiefelRegression.Challenge` |
 | Solution module | `StiefelRegression.Solution` |
+| Independent targets | 27 |
 | Comparator configuration, relative to project | `palomar/StiefelRegression/comparator.json` |
 | Registry metadata, relative to project | `palomar/StiefelRegression/formalization.yaml` |
 | Lean and Mathlib release | `v4.37.0-rc1` |
@@ -17,7 +20,7 @@ This directory follows `fischer2025-perfect.3-fixing-taxon-extremum`. The archiv
 
 ## Review status
 
-The mathematical arguments and Lean source were reviewed by the research agent, the coordinating agent, and an agent assigned to a different question. Exact computational checks passed. Static checks confirmed the independent target signatures, permitted source declarations, and v0.4 metadata schema. The paper was built and every page visually inspected.
+The original mathematical arguments and Lean source were cross-reviewed by the research team. The new supported-switching, bounded-box completion, sparse/finite equivalence, and exact rational solver were reviewed by the authoring and coordinating agents. The paper explicitly distinguishes these formal targets from the standard LP/bit-complexity consequences and the elementary nested-infimum argument. Exact computational checks passed. Static checks confirmed the independent target signatures, permitted source declarations, and v0.4 metadata schema. The paper was built and every page visually inspected.
 
 The proof draft is **uncompiled**. Lean elaboration, kernel verification, executable axiom auditing, Comparator/NanoDa verification, and independent human review are pending. The intended `sorry` placeholders are confined to Challenge; the library and Solution have no source proof holes or added axioms. The manuscript and README identify every classical-background interface and the exact formal coverage. This is a prepared submission draft; nothing has been submitted to Palomar.
 

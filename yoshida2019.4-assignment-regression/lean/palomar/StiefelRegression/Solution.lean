@@ -1,4 +1,4 @@
-import StiefelRegression.Main
+import StiefelRegression.Sparse
 
 namespace StiefelRegressionChallenge
 open StiefelRegression
@@ -105,5 +105,83 @@ theorem regression_has_finite_bound [Nonempty R] [Nonempty C]
 theorem selector_assignment_count (m r e : ℕ) :
     Fintype.card (Fin m → Fin e → Fin r → Fin e → Bool) = 2 ^ (m * e * r * e) := by
   exact StiefelRegression.selector_assignment_count m r e
+
+/-- Section 5: alternating switching preserves sparse support. Source-reviewed uncompiled draft. -/
+theorem alternating_switch_supported (support : R → C → Prop)
+    (w : R → C → ℝ) (f g : Matching R C)
+    (hf : Supported support f) (hg : Supported support g)
+    (i₀ : R) (hnot : ¬ Uses f (g i₀)) :
+    ∃ f' g' : Matching R C,
+      Supported support f' ∧ Supported support g' ∧
+      Within f f' (g i₀) ∧ Uses f' (g i₀) ∧
+        weight w f' + weight w g' = weight w f + weight w g := by
+  exact StiefelRegression.alternating_switch_supported support w f g hf hg i₀ hnot
+
+/-- Section 5: sparse expanded circuits iff covering supported maximum assignments. Source-reviewed uncompiled draft. -/
+theorem sparse_circuit_iff_loopFree (support : R → C → Prop)
+    (w : R → C → ℝ) (f₀ : Matching R C) (hf₀ : Supported support f₀) :
+    SparseCircuitCondition support w ↔ SparseLoopFree support w := by
+  exact StiefelRegression.sparse_circuit_iff_loopFree support w f₀ hf₀
+
+/-- Theorem 6: supported assignment weights are unchanged. Source-reviewed uncompiled draft. -/
+theorem completion_supported_weight (support : R → C → Prop)
+    (A : R → C → ℝ) (y : C → ℝ) (T : ℝ)
+    (f : Matching R C) (hf : Supported support f) :
+    weight (shifted (completePresentation support A T) y) f =
+      weight (shifted A y) f := by
+  exact StiefelRegression.completion_supported_weight support A y T f hf
+
+/-- Theorem 6: every new assignment loses strictly on the entire box. Source-reviewed uncompiled draft. -/
+theorem completion_new_assignment_loses (support : R → C → Prop)
+    (A : R → C → ℝ) (y : C → ℝ) (K B : ℝ)
+    (hK : 0 ≤ K) (hB : 0 ≤ B)
+    (hA : ∀ i j, |A i j| ≤ K) (hy : ∀ j, |y j| ≤ B)
+    (f₀ g : Matching R C) (hf₀ : Supported support f₀)
+    (hg : ¬ Supported support g) :
+    weight (shifted (completePresentation support A (truncationLevel R K B)) y) g <
+      weight (shifted (completePresentation support A (truncationLevel R K B)) y) f₀ := by
+  exact StiefelRegression.completion_new_assignment_loses support A y K B hK hB hA hy f₀ g hf₀ hg
+
+/-- Theorem 6: exact equality of maximum-assignment families on the box. Source-reviewed uncompiled draft. -/
+theorem completion_maximum_iff (support : R → C → Prop)
+    (A : R → C → ℝ) (y : C → ℝ) (K B : ℝ)
+    (hK : 0 ≤ K) (hB : 0 ≤ B)
+    (hA : ∀ i j, |A i j| ≤ K) (hy : ∀ j, |y j| ≤ B)
+    (f₀ : Matching R C) (hf₀ : Supported support f₀) (f : Matching R C) :
+    IsMaximum (shifted (completePresentation support A (truncationLevel R K B)) y) f ↔
+      Supported support f ∧ SparseMaximum support (shifted A y) f := by
+  exact StiefelRegression.completion_maximum_iff support A y K B hK hB hA hy f₀ hf₀ f
+
+/-- Theorem 6: exact equality of sparse and completed loci on the box. Source-reviewed uncompiled draft. -/
+theorem completion_locus_iff (support : R → C → Prop)
+    (A : R → C → ℝ) (y : C → ℝ) (K B : ℝ)
+    (hK : 0 ≤ K) (hB : 0 ≤ B)
+    (hA : ∀ i j, |A i j| ≤ K) (hy : ∀ j, |y j| ≤ B)
+    (f₀ : Matching R C) (hf₀ : Supported support f₀) :
+    InStiefel (completePresentation support A (truncationLevel R K B)) y ↔
+      SparseInStiefel support A y := by
+  exact StiefelRegression.completion_locus_iff support A y K B hK hB hA hy f₀ hf₀
+
+/-- Theorem 7: one explicit completion preserves all fitted points. Source-reviewed uncompiled draft. -/
+theorem finite_sample_completion (support : R → C → Prop)
+    (A : R → C → ℝ) (f₀ : Matching R C) (hf₀ : Supported support f₀)
+    (y : I → C → ℝ) (hy : ∀ i, SparseInStiefel support A (y i)) :
+    ∀ i, InStiefel
+      (completePresentation support A (truncationLevel R (matrixBound A) (pointsBound y)))
+      (y i) := by
+  exact StiefelRegression.finite_sample_completion support A f₀ hf₀ y hy
+
+/-- Theorem 7: sparse and finite loss sublevels coincide. Source-reviewed uncompiled draft. -/
+theorem sparse_regression_iff_finite [Nonempty C] [Nonempty (Matching R C)]
+    (x : I → C → ℝ) (q : ℝ) :
+    SparseDistanceRegression (R := by
+  exact StiefelRegression.sparse_regression_iff_finite (R := R) x q
+
+/-- Theorem 7: full extended-entry problem equals indicator model under D. Source-reviewed uncompiled draft. -/
+theorem sparse_regression_iff_indicator [Nonempty C] [Nonempty (Matching R C)]
+    (hduality : ∀ w : R → C → ℝ, AssignmentDuality w)
+    (x : I → C → ℝ) (q : ℝ) :
+    SparseDistanceRegression (R := by
+  exact StiefelRegression.sparse_regression_iff_indicator (R := R) hduality x q
 
 end StiefelRegressionChallenge

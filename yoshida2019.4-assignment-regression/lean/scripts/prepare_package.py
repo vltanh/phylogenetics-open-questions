@@ -30,12 +30,22 @@ TARGETS = [
     ("row_mem_stiefel", "Section 4: row containment and nonempty finite presentation", "A i₀"),
     ("regression_has_finite_bound", "Section 4: constructive nonempty finite-cost feasible set", "(R := R) x"),
     ("selector_assignment_count", "Theorem 5: exact Boolean index-set count", "m r e"),
+    ("alternating_switch_supported", "Section 5: alternating switching preserves sparse support", "support w f g hf hg i₀ hnot"),
+    ("sparse_circuit_iff_loopFree", "Section 5: sparse expanded circuits iff covering supported maximum assignments", "support w f₀ hf₀"),
+    ("completion_supported_weight", "Theorem 6: supported assignment weights are unchanged", "support A y T f hf"),
+    ("completion_new_assignment_loses", "Theorem 6: every new assignment loses strictly on the entire box", "support A y K B hK hB hA hy f₀ g hf₀ hg"),
+    ("completion_maximum_iff", "Theorem 6: exact equality of maximum-assignment families on the box", "support A y K B hK hB hA hy f₀ hf₀ f"),
+    ("completion_locus_iff", "Theorem 6: exact equality of sparse and completed loci on the box", "support A y K B hK hB hA hy f₀ hf₀"),
+    ("finite_sample_completion", "Theorem 7: one explicit completion preserves all fitted points", "support A f₀ hf₀ y hy"),
+    ("sparse_regression_iff_finite", "Theorem 7: sparse and finite loss sublevels coincide", "(R := R) x q"),
+    ("sparse_regression_iff_indicator", "Theorem 7: full extended-entry problem equals indicator model under D", "(R := R) hduality x q"),
 ]
 
 
 def main():
     source = (LEAN / "StiefelRegression/Exchange.lean").read_text() + "\n"
     source += (LEAN / "StiefelRegression/Main.lean").read_text()
+    source += "\n" + (LEAN / "StiefelRegression/Sparse.lean").read_text()
     signatures = {}
     for name, _, _ in TARGETS:
         match = re.search(r"^theorem " + name + r"\b", source, re.M)
@@ -44,7 +54,7 @@ def main():
         signatures[name] = source[match.start():end].rstrip()
     definitions = (LEAN / "StiefelRegression/Defs.lean").read_text()
     challenge = definitions + "\nnamespace StiefelRegressionChallenge\nopen StiefelRegression\n"
-    solution = "import StiefelRegression.Main\n\nnamespace StiefelRegressionChallenge\nopen StiefelRegression\n"
+    solution = "import StiefelRegression.Sparse\n\nnamespace StiefelRegressionChallenge\nopen StiefelRegression\n"
     context = "\nvariable {R C I : Type*} [Fintype R] [Fintype C] [Fintype I]\n\n"
     challenge += context
     solution += context
@@ -102,24 +112,24 @@ roots = ["StiefelRegression.Challenge", "StiefelRegression.Solution"]
     metadata = {
         "version": "v0.4",
         "project": {
-            "name": "Assignment certificates for exact finite Stiefel tropical regression",
-            "description": "Polynomial-size native-indicator formulation of arbitrary-rank finite Stiefel sum-distance regression, with concrete assignment-circuit equivalence, exact finite LP branches, and explicit standard assignment-duality background.",
+            "name": "Assignment certificates for exact Stiefel tropical regression",
+            "description": "Result status: Claimed. Exact arbitrary-rank Stiefel sum-distance optimization for finite data, including extended presentations. Explicit completion preserves the entire bounded-box locus, reducing the full domain to the polynomial-size assignment-indicator model and finite rational LP optimization.",
             "authors": ["The-Anh Vu-Le"], "license": "Apache-2.0",
             "responsible_maintainers": ["The-Anh Vu-Le"],
         },
         "repository": {"role": "substantive-development"},
         "classification": {"arxiv": ["math.CO", "math.OC", "q-bio.PE"], "msc2020": ["14T15", "90C11", "92D15"]},
         "sources": [
-            {"title": "Assignment certificates for exact finite Stiefel tropical regression",
+            {"title": "Assignment certificates for exact Stiefel tropical regression",
              "authors": ["The-Anh Vu-Le"], "type": "original-proof",
              "location": "https://github.com/vltanh/phylogenetics-open-questions/tree/research/yoshida2019-4-assignment-regression-20261129/yoshida2019.4-assignment-regression",
-             "relationship": "other", "note": "Accompanying docs/paper.tex and paper.pdf. Uncompiled proof draft; classical LP consequences have explicitly separate scope."},
+             "relationship": "other", "note": "Accompanying docs/paper.tex and paper.pdf. Result status: Claimed for the complete finite-data extended-presentation domain. Uncompiled proof draft; classical LP consequences and the nested-infimum argument have explicitly separate scope."},
             {"title": "Tropical Principal Component Analysis and Its Application to Phylogenetics",
              "authors": ["Ruriko Yoshida", "Leon Zhang", "Xu Zhang"], "type": "article",
              "id": "doi:10.1007/s11538-018-0493-4",
-             "location": "Section 7, p. 596; arXiv:1710.02682v2 Theorem 2.7 and Remark 4.3",
+             "location": "Section 7, p. 596; arXiv:1710.02682v2 Definition 2.5, Theorem 2.7 and Remark 4.3",
              "relationship": "background", "author_endorsement": "not-contacted",
-             "note": "Original question yoshida2019.4 and sum-distance objective. Blue Rule nearest-point attainment is cited background, not separately formalized."},
+             "note": "Original question and sum-distance objective; tropical matrices allow minus-infinity entries. Finite Blue Rule nearest-point attainment is background. The sparse-domain equality preserves finite fitted-point tuples exactly and needs no sparse projection assumption."},
             {"title": "Stiefel tropical linear spaces", "authors": ["Alex Fink", "Felipe Rincón"],
              "type": "article", "id": "doi:10.1016/j.jcta.2015.06.001", "location": "arXiv:1305.6329v3, Sections 3 and 5",
              "relationship": "background", "author_endorsement": "not-contacted",
@@ -134,12 +144,20 @@ roots = ["StiefelRegression.Challenge", "StiefelRegression.Solution"]
         ],
         "related_formalizations": [],
         "status": {
-            "scope": "Source-reviewed, uncompiled Lean draft. Concrete alternating switches, expanded circuit iff loop-free assignments, loss epigraph and exact branch reduction are unconditional. Indicator completeness has the identical explicit AssignmentDuality hypothesis in paper and Lean. Ordinary-minor grouping and Blue Rule are documented background interfaces. Rational attainment, NP membership and Turing operation counts use cited standard LP facts and are not formal targets.",
+            "scope": "Result status: Claimed for exact global prescribed-rank optimization over rank-valid finite or minus-infinity-entry presentations and finite observations. Source-reviewed, uncompiled Lean draft. Sparse and finite switching, expanded circuits, explicit completion preserving the entire bounded-box locus, and equality of sparse/finite fitted-point sublevels are unconditional. Indicator completeness has the identical AssignmentDuality hypothesis in paper and Lean. Literal-minor grouping, the nested-infimum comparison and finite Blue Rule are documented boundaries. Rational LP attainment, NP membership, basis-enumeration termination and bit complexity use cited standard LP facts and are not formal targets. Polynomial running time and scalability are not claimed.",
             "sorry_count": 0, "sorry_in_definitions": 0,
             "axioms": ["propext", "Quot.sound", "Classical.choice"],
             "main_results": [
                 {"declaration": "StiefelRegression.regression_iff_branch", "file": "StiefelRegression/Main.lean",
                  "sorry_count": 0, "comparator_config": "palomar/StiefelRegression/comparator.json"},
+                {"declaration": "StiefelRegression.completion_locus_iff", "file": "StiefelRegression/Sparse.lean",
+                 "sorry_count": 0, "comparator_config": "palomar/StiefelRegression/comparator.json"},
+                {"declaration": "StiefelRegression.sparse_regression_iff_finite", "file": "StiefelRegression/Sparse.lean",
+                 "sorry_count": 0, "comparator_config": "palomar/StiefelRegression/comparator.json"},
+                {"declaration": "StiefelRegression.sparse_regression_iff_indicator", "file": "StiefelRegression/Sparse.lean",
+                 "sorry_count": 0, "comparator_config": "palomar/StiefelRegression/comparator.json",
+                 "literature_dependencies": [
+                     {"statement": "Finite rectangular-assignment strong duality, present as the explicit hduality hypothesis exactly as in the paper.", "source": "Kuhn; Schrijver"}]},
                 {"declaration": "StiefelRegression.regression_iff_indicator", "file": "StiefelRegression/Main.lean",
                  "sorry_count": 0, "comparator_config": "palomar/StiefelRegression/comparator.json",
                  "literature_dependencies": [
@@ -154,11 +172,11 @@ roots = ["StiefelRegression.Challenge", "StiefelRegression.Solution"]
             "notes": "No human line-by-line proof review; no Lean compilation, kernel audit, Comparator/NanoDa execution or Palomar submission. Standard-axiom list is a permitted/expected list pending executable audit.",
         },
         "fidelity": {
-            "divergences": "Finite presentations only. InStiefel uses the exact assignment expansion of maximal-minor circuits, with both grouping directions written in the paper. Assignment strong duality is explicit in the conditional formal statements; the generic theorem itself is not reconstructed. LP attainment, bit bounds, NP membership and solver correctness are separately identified mathematical/background consequences rather than claimed kernel-verified results.",
+            "divergences": "No finite-presentation restriction remains: missing entries are explicit support data and one supported row-complete matching certifies rank validity. Finite and sparse InStiefel use exact assignment expansions of maximal-minor circuits, with grouping explained in the paper. Assignment duality remains explicit in conditional targets. The original nested-infimum comparison, LP attainment, bit bounds, NP membership and executable solver correctness are identified mathematical/background consequences rather than kernel-verified claims.",
         },
         "review": {
             "status": "agent-reviewed-uncompiled", "reviewers": ["research agent", "coordinating agent"],
-            "notes": "Core algebraic/combinatorial proof and source conventions reviewed. Independent exact checks: 7,329 exhaustive circuit comparisons, 300 shifted higher-rank comparisons, 606 switches, and all 1,728 branches of a positive-loss regression fixture with exact rational primal/dual replay. No human or kernel review claimed.",
+            "notes": "Core proof and source conventions reviewed. Prior checks: 7,329 circuit comparisons, 300 shifted comparisons, 606 switches, 1,728 exactly replayed regression LP branches. Completion checks: 32,481 exact optimal-family comparisons, 64,962 independent sparse/finite circuit comparisons over 601 rank-valid supports. Uncapped pure-rational reference algorithm checked on rational rank-one and full-rank fixtures. No human or kernel review claimed.",
         },
         "alignment": {
             "namespace": "StiefelRegressionChallenge",
@@ -169,6 +187,8 @@ roots = ["StiefelRegression.Challenge", "StiefelRegression.Solution"]
                                     "published Blue Rule nearest-point attainment",
                                     "generic rectangular-assignment strong duality (explicit hypothesis)",
                                     "generic rational LP attainment, polynomial-size witnesses and bit complexity",
+                                    "explicit epsilon comparison with the original nested infimum",
+                                    "standard-form LP basis-enumeration theorem and executable refinement",
                                     "Python or external optimizer correctness"],
         },
         "acknowledgements": "Lean 4, Mathlib, SciPy, and the authors of the cited classical results.",

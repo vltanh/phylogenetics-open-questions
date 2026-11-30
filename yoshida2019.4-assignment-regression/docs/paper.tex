@@ -11,14 +11,15 @@
 \newcommand{\wt}{\operatorname{wt}}
 \newcommand{\im}{\operatorname{im}}
 \newcommand{\dist}{d_{\rm tr}}
-\title{Assignment certificates for exact finite Stiefel tropical regression}
+\title{Assignment certificates for exact Stiefel tropical regression}
 \author{The-Anh Vu-Le}
 \date{Research draft, 29 November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-We give an exact indicator formulation of sum-of-distances regression over
-finite Stiefel tropical linear spaces of any prescribed rank.  For $m$
+We give an exact global construction for sum-of-distances regression over
+Stiefel tropical linear spaces of any prescribed rank, including presentations
+with missing entries. For $m$
 observations in $\R^e/\R\mathbf1$ and rank $1\le r\le e$, the formulation
 uses $mre^2$ Boolean variables and a polynomial number of affine constraints.
 It uses maximum-weight rectangular assignments and their shared dual prices;
@@ -26,7 +27,10 @@ it neither forms all Pl\"ucker coordinates nor expands the projection rule.
 An elementary alternating-switch argument proves the classical assignment
 membership characterization directly.  We then prove exactness of the
 regression formulation, with the standard assignment strong-duality theorem
-stated explicitly as background.  Finite branch enumeration and standard
+stated explicitly as background. Replacing missing entries by an explicit
+finite level preserves the entire tropical linear space on any prescribed
+bounded coordinate box. Finite and extended presentations therefore have
+the same regression optimum. Finite branch enumeration and standard
 rational linear-programming facts give an exact global algorithm, rational
 attainment, and polynomial-size yes-certificates for rational inputs.  These
 are size and exactness statements, not polynomial running-time claims.  The
@@ -49,10 +53,14 @@ matroids, and its matching interpretation for Stiefel spaces, are established
 background \cite{FR}.  They are not claimed as new.  Our contribution is the
 explicit polynomial-size regression encoding, its exact correspondence with
 the original sum-distance objective, and the associated certificate and
-branch formulations.  All presentation entries and observations are finite
-real numbers.  Sparse presentations with infinite entries, arbitrary
-non-Stiefel tropical linear spaces, and the requirement that every point of
-the fitted space be an ultrametric are outside this statement.
+branch formulations. Observations are finite real points. Initially the
+presentation is finite; Section~\ref{sec:completion} proves that this causes
+no loss even when its entries may equal $-\infty$. Arbitrary non-Stiefel
+tropical linear spaces and the requirement that every point of the fitted
+space be an ultrametric are different problems. Our result status is
+\textbf{Claimed}: the general exact construction is proved subject to the
+stated classical background; the formal scripts remain source-reviewed and
+uncompiled. A polynomial-time or scalable general solver is not asserted.
 
 Put $R=[r]$, $E=[e]$, and let $\M$ be the injections $f:R\hookrightarrow E$.
 For a real weight matrix $w$, write
@@ -72,7 +80,11 @@ For $r=e$ there are no such constraints and $L(A)$ is the whole projective
 torus.  Repeated rows of $A$ are allowed; finiteness of all maximal minors
 still gives rank $r$ in the valuated-matroid convention.
 
-For observations $x^1,\ldots,x^m$, the problem is
+The original source defines tropical matrices over $\R\cup\{-\infty\}$
+\cite[Section~2 and Definition~2.5]{YZZ}. A rank-$r$ presentation must have
+at least one finite maximal minor, equivalently a supported row-complete
+matching. Its projective dimension is $r-1$. For observations
+$x^1,\ldots,x^m$, first consider the finite-presentation problem
 \begin{equation}\label{eq:problem}
  \inf_{A\in\R^{r\times e}}\sum_{k=1}^m\inf_{y\in L(A)}\dist(x^k,y),
  \qquad
@@ -283,6 +295,116 @@ attainment theorem, or bit-length theorem.  These standard consequences
 are separated from the formal targets instead of being hidden in their
 assumptions.
 
+\section{Extended presentations and a complete construction}\label{sec:completion}
+
+A sparse presentation consists of a support $\Sigma\subseteq R\times E$
+and a real matrix $A$ on that support; other entries mean $-\infty$. Store
+zero, or any finite placeholder, outside $\Sigma$ when applying the bounds
+below. A matching is \emph{supported} if $(i,f(i))\in\Sigma$ for every row.
+Assume there is at least one such matching, which is precisely rank validity.
+Only supported matchings contribute finite maximal-minor terms.
+
+The expanded circuit condition from Section~2 now quantifies only over
+supported matchings. A circuit without any supported matching has all
+terms $-\infty$ and imposes no constraint. The same two grouping directions
+give exactly the original sparse maximal-minor condition. Proposition
+\ref{prop:membership} also remains true with ``maximum'' meaning maximum
+among supported matchings. Indeed, every edge of each switched matching
+in Lemma~\ref{lem:switch} was already an edge of one of the original two
+matchings, so both switched matchings retain support. A finite maximum
+exists over the nonempty supported family, and the two implications in
+Proposition~\ref{prop:membership} follow unchanged. The Lean draft proves
+this supported switching and circuit equivalence explicitly.
+
+\begin{theorem}[Exact completion on a bounded box]\label{thm:completion}
+Let $K,B\ge0$, with $|A_{ij}|\le K$ for every stored matrix entry. Set
+\[
+ T=-2r(K+B)-1,\qquad
+ \widehat A_{ij}=\begin{cases}A_{ij}&(i,j)\in\Sigma,\\T&\text{otherwise}.
+ \end{cases}
+\]
+For every $y\in[-B,B]^e$, the maximum-weight assignments of
+$\widehat A-y$ are exactly the supported maximum-weight assignments of
+$A-y$. Consequently
+\[
+ L(\widehat A)\cap[-B,B]^e=L(A,\Sigma)\cap[-B,B]^e.
+\]
+\end{theorem}
+\begin{proof}
+Every supported assignment has shifted weight at least $-r(K+B)$.
+Because $T\le K$, an assignment using a replaced edge has that edge's
+shifted weight at most $T+B$, while every other shifted edge has weight
+at most $K+B$. Its total is therefore at most
+\[
+ T+B+(r-1)(K+B)=-r(K+B)-K-1<-r(K+B).
+\]
+It cannot be maximum. On supported assignments all weights are unchanged,
+which proves equality of the maximum families. The finite and supported
+versions of Proposition~\ref{prop:membership} prove equality of the loci.
+\end{proof}
+
+\begin{theorem}[Sparse and finite regression coincide]\label{thm:complete-regression}
+For every finite sample and every real budget $q$, a rank-valid sparse
+presentation with finite fitted points of total loss at most $q$ exists
+if and only if a finite presentation with such fitted points exists.
+The polynomial indicator formulation of Theorem~\ref{thm:model}, under
+the same Background D, therefore represents this full extended-entry
+domain exactly.
+\end{theorem}
+\begin{proof}
+One direction includes finite presentations as full support. Conversely,
+take a sparse presentation and its finitely many fitted points. Set
+$K=\sum_{ij}|A_{ij}|$ and $B=\sum_{kj}|y^k_j|$.
+Theorem~\ref{thm:completion} gives one finite matrix containing every
+$y^k$ in its Stiefel space, with no change in fitted coordinates or loss.
+Theorem~\ref{thm:model} then gives the indicator equivalence.
+\end{proof}
+
+\paragraph{Attainment for the original objective.}
+The finite global minimum $v$ exists by the LP argument above. For any
+sparse presentation whose sum of infimum distances is finite, and every
+$\varepsilon>0$, choose finite fitted points with summed distance less
+than that loss plus $\varepsilon$. Theorem~\ref{thm:complete-regression}
+implies $v$ is at most that sum. Letting $\varepsilon$ decrease to zero
+shows $v$ is no larger than the sparse presentation's original loss.
+Presentations with no finite points have infinite loss and cannot improve
+the minimum. Since finite presentations are included in the sparse domain,
+the two global infima are equal, and the finite minimizer attains both.
+This argument does not assume nearest-point attainment for an arbitrary
+sparse presentation. Rational data admit a rational finite minimizer by
+the same rational-LP result already cited. Empty samples have value zero.
+
+\paragraph{Complete finite algorithm.}
+For rational data and $1\le r\le e$, enumerate each tuple of matchings
+$f^{kq}$ covering its prescribed column. Substitute that tuple in
+\eqref{eq:modeldual}--\eqref{eq:modelvalue}; all remaining constraints
+are rational linear constraints. Solve each resulting LP exactly and
+retain a smallest objective value and its presentation $A$. There are
+at most $(e!/(e-r)!)^{me}$ tuples. Each LP has polynomial encoding length
+in $m,r,e$ and the input bit length, has a nonnegative objective, and is
+feasible at $A=0,y^k=0,a^k=0,b^k=0$ with suitable loss variables.
+Standard polynomial-time rational LP optimization thus gives an explicit
+finite algorithm with polynomial work per tuple. Theorems
+\ref{thm:model} and~\ref{thm:complete-regression}, followed by the
+attainment argument, prove that its returned finite matrix is a global
+best fit among \emph{all} rank-$r$ extended Stiefel presentations.
+Polynomial-size rational certificates also place the extended-domain
+rational-budget decision problem in NP. These LP and bit-complexity
+consequences are cited background applications, not additional Lean claims.
+
+\paragraph{Complexity classification using the companion reduction.}
+The Hitting Set reduction in the companion draft\cite{hardness} proves
+NP-hardness already for finite tropical hyperplanes, with finite Stiefel
+presentations of rank $r=e-1$. At that rank every finite Stiefel space is
+a tropical hyperplane. Theorem~\ref{thm:complete-regression} prevents sparse
+presentations from improving the optimum. Together with the NP-membership
+above, this gives NP-completeness of rational-budget Stiefel sum-distance
+regression when rank is part of the input, already for $r=e-1$.
+This cross-paper consequence uses the companion reduction as an explicit
+external result; that draft has the same source-reviewed, uncompiled
+verification status. No NP-completeness theorem is claimed as a separate
+Lean target here. Fixed constant-rank complexity is not settled.
+
 \section{Implementation and verification}
 
 The implementation exports the all-rank indicator model in LP syntax
@@ -295,6 +417,27 @@ subfamily preserves its certificate.  The solver then writes the explicit
 branch LP \eqref{eq:branch}.  Numerical LP output is accepted only after
 exact rational arithmetic checks a feasible primal point, a sign-correct
 dual point, stationarity, and equality of objectives.
+
+The additional \texttt{checks/complete.py} supplies an uncapped terminating
+reference algorithm without a numerical optimizer. It enumerates minimal
+assignment covers, reduces exact rational equalities, splits remaining
+free variables into nonnegative parts, adds slack variables, and enumerates
+all bases of the resulting standard-form LP. A feasible standard-form LP
+with bounded objective has a basic feasible minimizer, so this exhausts
+each branch. Row translations and projective translations of fitted points
+are fixed at their first coordinates to remove irrelevant directions.
+This implementation is deliberately costly: unlike the theoretical
+algorithm with a polynomial-time rational LP solver, it also enumerates
+LP bases. It proves termination operationally without a guessed big-$M$
+bound, branch cap, or potentially unsuccessful rational reconstruction.
+
+Completion checks compare entire optimal-assignment families at $32{,}481$
+box points across $601$ rank-valid support patterns, including $833$ missing
+maximal minors. Another $64{,}962$ comparisons use independently evaluated
+sparse and finite maximal-minor circuits. The uncapped rational reference
+algorithm returns optimum $3/2$ for rank-one fitting of $(0,0),(0,3/2)$,
+examining $924$ rational LP bases, and zero for a full-rank fixture. These
+are correctness checks, not scalability measurements.
 
 For the three observations $(0,0,0),(0,4,0),(0,0,4)$ at rank two, the
 reference solver certifies all $1{,}728$ branches.  There are $448$ branches
@@ -311,26 +454,27 @@ The Lean library and independent Palomar Challenge/Solution give complete
 proof scripts for the stated algebraic and combinatorial targets.  They
 have been reviewed as source but have not been compiled.  No successful
 kernel check, axiom audit execution, comparator run, or Palomar submission
-is claimed.  The two main definitions use finite coordinate arrays and
-the expanded assignment circuit condition; the elementary grouping
+is claimed. The definitions use finite coordinate arrays, an explicit
+support predicate for missing entries, and expanded assignment circuit
+conditions; the elementary grouping
 argument at the start of Section~2 relates that condition to the source
 paper's literal minors.  The Blue Rule and D are explicit classical
 background boundaries.  The package's README maps each target to its
-paper statement and records these boundaries.
+paper statement and records these boundaries. The new completion and
+sparse/finite sublevel theorems are unconditional Lean targets. The
+passage from finite fitted-point sublevels to the original nested infimum
+is the explicit epsilon argument above, not a hidden projection hypothesis.
 
 \section{What remains}
 
-The model resolves the obstacle of having to encode every Pl\"ucker
-coordinate or every fixed-size subset in the projection rule.  It supplies
-an exact general finite-presentation construction with certificates.
-It does not establish a polynomial-time regression algorithm, a useful
-worst-case approximation ratio, or practical scalability.  The next
-algorithmic questions are how to exploit the assignment structure in
-branch-and-cut, when a smaller covering family can be enforced without
-losing exactness, and whether parameterized or approximation guarantees
-can improve the explicit exponential bound.  Independent mathematical and
-novelty review, followed by Lean compilation and Palomar checks, remains
-necessary before treating this research draft as verified.
+The construction gives an exact global solution, with a finite rational
+minimizer for rational data, even when extended presentations are admitted.
+It avoids expanding Pl\"ucker coordinates and the projection rule.
+Practical scalability, fixed-rank complexity, and useful approximation
+guarantees remain open. Assignment-based branch-and-cut and smaller
+covering families are natural next directions. Independent mathematical
+and novelty review, Lean compilation, and Palomar checks remain necessary
+before treating this research draft as verified.
 
 \clearpage
 \begin{thebibliography}{9}
@@ -353,5 +497,10 @@ H. W. Kuhn. The Hungarian method for the assignment problem.
 \bibitem{Schrijver}
 A. Schrijver. \emph{Theory of Linear and Integer Programming}.
 Wiley, 1986. Chapters 7, 10, 13, and 19.
+\bibitem{hardness}
+T.-A. Vu-Le. Hitting Set inside sum-distance tropical hyperplane regression.
+Research draft (2026), catalogue question \texttt{lin2017.5}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/180}{Companion draft, PR 180}.
+Source-reviewed, uncompiled proof draft.
 \end{thebibliography}
 \end{document}

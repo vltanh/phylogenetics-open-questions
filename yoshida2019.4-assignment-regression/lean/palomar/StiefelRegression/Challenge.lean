@@ -103,6 +103,56 @@ def IndicatorRegression (x : I → C → ℝ) (q : ℝ) : Prop :=
     (∀ i, IndicatorCertificate (shifted A (y i))) ∧
       (∀ i, LossBound (x i) (y i) (t i)) ∧ (∑ i, t i) ≤ q
 
+/-- A sparse presentation stores finite entries in `A`; entries outside
+`support` represent minus infinity, regardless of their stored placeholder. -/
+def Supported (support : R → C → Prop) (f : Matching R C) : Prop :=
+  ∀ i, support i (f i)
+
+def SparseMaximum (support : R → C → Prop) (w : R → C → ℝ)
+    (f : Matching R C) : Prop :=
+  ∀ g, Supported support g → weight w g ≤ weight w f
+
+def SparseLocalMaximum (support : R → C → Prop) (w : R → C → ℝ)
+    (f : Matching R C) (j : C) : Prop :=
+  ∀ g, Supported support g → Within f g j → weight w g ≤ weight w f
+
+/-- Expanded maximal-minor circuits with unsupported assignments omitted.
+Circuits with no supported assignment impose no condition, exactly as an
+all-minus-infinity circuit does. Rank validity is supplied separately by
+the existence of a supported row-complete matching. -/
+def SparseCircuitCondition (support : R → C → Prop) (w : R → C → ℝ) : Prop :=
+  ∀ f, Supported support f → ∀ j, ¬ Uses f j →
+    SparseLocalMaximum support w f j →
+      ∃ g, Supported support g ∧ Within f g j ∧ Uses g j ∧
+        weight w f ≤ weight w g
+
+def SparseLoopFree (support : R → C → Prop) (w : R → C → ℝ) : Prop :=
+  ∀ j, ∃ f, Supported support f ∧ Uses f j ∧ SparseMaximum support w f
+
+def SparseInStiefel (support : R → C → Prop) (A : R → C → ℝ)
+    (y : C → ℝ) : Prop :=
+  SparseCircuitCondition support (shifted A y)
+
+noncomputable def completePresentation (support : R → C → Prop)
+    (A : R → C → ℝ) (T : ℝ) : R → C → ℝ := by
+  classical
+  exact fun i j => if support i j then A i j else T
+
+def truncationLevel (R : Type*) [Fintype R] (K B : ℝ) : ℝ :=
+  -2 * (Fintype.card R : ℝ) * (K + B) - 1
+
+def matrixBound (A : R → C → ℝ) : ℝ := ∑ i, ∑ j, |A i j|
+
+def pointsBound (y : I → C → ℝ) : ℝ := ∑ i, ∑ j, |y i j|
+
+/-- The full rank-valid extended-presentation problem, with genuine finite
+fitted points and the original sum of tropical distances. -/
+def SparseDistanceRegression [Nonempty C] (x : I → C → ℝ) (q : ℝ) : Prop :=
+  ∃ (support : R → C → Prop) (A : R → C → ℝ) (f₀ : Matching R C)
+      (y : I → C → ℝ),
+    Supported support f₀ ∧ (∀ i, SparseInStiefel support A (y i)) ∧
+      (∑ i, tropicalDistance (x i) (y i)) ≤ q
+
 end StiefelRegression
 
 namespace StiefelRegressionChallenge
@@ -209,6 +259,84 @@ theorem regression_has_finite_bound [Nonempty R] [Nonempty C]
 /-- Theorem 5: exact Boolean index-set count. Source-reviewed uncompiled draft. -/
 theorem selector_assignment_count (m r e : ℕ) :
     Fintype.card (Fin m → Fin e → Fin r → Fin e → Bool) = 2 ^ (m * e * r * e) := by
+  sorry
+
+/-- Section 5: alternating switching preserves sparse support. Source-reviewed uncompiled draft. -/
+theorem alternating_switch_supported (support : R → C → Prop)
+    (w : R → C → ℝ) (f g : Matching R C)
+    (hf : Supported support f) (hg : Supported support g)
+    (i₀ : R) (hnot : ¬ Uses f (g i₀)) :
+    ∃ f' g' : Matching R C,
+      Supported support f' ∧ Supported support g' ∧
+      Within f f' (g i₀) ∧ Uses f' (g i₀) ∧
+        weight w f' + weight w g' = weight w f + weight w g := by
+  sorry
+
+/-- Section 5: sparse expanded circuits iff covering supported maximum assignments. Source-reviewed uncompiled draft. -/
+theorem sparse_circuit_iff_loopFree (support : R → C → Prop)
+    (w : R → C → ℝ) (f₀ : Matching R C) (hf₀ : Supported support f₀) :
+    SparseCircuitCondition support w ↔ SparseLoopFree support w := by
+  sorry
+
+/-- Theorem 6: supported assignment weights are unchanged. Source-reviewed uncompiled draft. -/
+theorem completion_supported_weight (support : R → C → Prop)
+    (A : R → C → ℝ) (y : C → ℝ) (T : ℝ)
+    (f : Matching R C) (hf : Supported support f) :
+    weight (shifted (completePresentation support A T) y) f =
+      weight (shifted A y) f := by
+  sorry
+
+/-- Theorem 6: every new assignment loses strictly on the entire box. Source-reviewed uncompiled draft. -/
+theorem completion_new_assignment_loses (support : R → C → Prop)
+    (A : R → C → ℝ) (y : C → ℝ) (K B : ℝ)
+    (hK : 0 ≤ K) (hB : 0 ≤ B)
+    (hA : ∀ i j, |A i j| ≤ K) (hy : ∀ j, |y j| ≤ B)
+    (f₀ g : Matching R C) (hf₀ : Supported support f₀)
+    (hg : ¬ Supported support g) :
+    weight (shifted (completePresentation support A (truncationLevel R K B)) y) g <
+      weight (shifted (completePresentation support A (truncationLevel R K B)) y) f₀ := by
+  sorry
+
+/-- Theorem 6: exact equality of maximum-assignment families on the box. Source-reviewed uncompiled draft. -/
+theorem completion_maximum_iff (support : R → C → Prop)
+    (A : R → C → ℝ) (y : C → ℝ) (K B : ℝ)
+    (hK : 0 ≤ K) (hB : 0 ≤ B)
+    (hA : ∀ i j, |A i j| ≤ K) (hy : ∀ j, |y j| ≤ B)
+    (f₀ : Matching R C) (hf₀ : Supported support f₀) (f : Matching R C) :
+    IsMaximum (shifted (completePresentation support A (truncationLevel R K B)) y) f ↔
+      Supported support f ∧ SparseMaximum support (shifted A y) f := by
+  sorry
+
+/-- Theorem 6: exact equality of sparse and completed loci on the box. Source-reviewed uncompiled draft. -/
+theorem completion_locus_iff (support : R → C → Prop)
+    (A : R → C → ℝ) (y : C → ℝ) (K B : ℝ)
+    (hK : 0 ≤ K) (hB : 0 ≤ B)
+    (hA : ∀ i j, |A i j| ≤ K) (hy : ∀ j, |y j| ≤ B)
+    (f₀ : Matching R C) (hf₀ : Supported support f₀) :
+    InStiefel (completePresentation support A (truncationLevel R K B)) y ↔
+      SparseInStiefel support A y := by
+  sorry
+
+/-- Theorem 7: one explicit completion preserves all fitted points. Source-reviewed uncompiled draft. -/
+theorem finite_sample_completion (support : R → C → Prop)
+    (A : R → C → ℝ) (f₀ : Matching R C) (hf₀ : Supported support f₀)
+    (y : I → C → ℝ) (hy : ∀ i, SparseInStiefel support A (y i)) :
+    ∀ i, InStiefel
+      (completePresentation support A (truncationLevel R (matrixBound A) (pointsBound y)))
+      (y i) := by
+  sorry
+
+/-- Theorem 7: sparse and finite loss sublevels coincide. Source-reviewed uncompiled draft. -/
+theorem sparse_regression_iff_finite [Nonempty C] [Nonempty (Matching R C)]
+    (x : I → C → ℝ) (q : ℝ) :
+    SparseDistanceRegression (R := by
+  sorry
+
+/-- Theorem 7: full extended-entry problem equals indicator model under D. Source-reviewed uncompiled draft. -/
+theorem sparse_regression_iff_indicator [Nonempty C] [Nonempty (Matching R C)]
+    (hduality : ∀ w : R → C → ℝ, AssignmentDuality w)
+    (x : I → C → ℝ) (q : ℝ) :
+    SparseDistanceRegression (R := by
   sorry
 
 end StiefelRegressionChallenge
