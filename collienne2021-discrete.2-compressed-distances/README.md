@@ -1,5 +1,7 @@
 # Exact discrete coalescent distances without iterating over time
 
+**Result status: Claimed.** The general distance-computation question is answered by removing the linear dependence on the height bound. This is a research claim with source-reviewed, uncompiled Lean proofs. See [STATUS.md](STATUS.md).
+
 Question **`collienne2021-discrete.2`**, from Collienne et al. (2021), asks whether
 `DCT_m` distances can be computed faster than the `O(m n)` FindPath+ algorithm.
 
