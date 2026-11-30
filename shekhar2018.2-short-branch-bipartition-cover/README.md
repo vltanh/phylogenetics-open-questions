@@ -1,0 +1,57 @@
+# Bipartition covers in the short-branch regime
+
+Question **shekhar2018.2** asks for sharper guarantees that every species-tree split appears in at least one sampled gene tree. This draft establishes the sharp worst-case taxon scale when internal branch lengths may be arbitrarily small and positive:
+
+\[
+K_n(\delta)=\Theta\!\left(2^n\sqrt n\,\log(n/\delta)\right),\qquad 0<\delta<1/2.
+\]
+
+Here `K_n(δ)` is the number of independent, exact MSC gene-tree topologies sufficient **uniformly over all positive-length binary species trees**. The bound controls bipartition cover, which makes the true tree available to a gene-split-constrained search space. It does not itself guarantee the output of every ASTRAL heuristic.
+
+## Explicit results
+
+For `m=floor(n/2)` and `C=C(2m,m)`, set
+
+- `rho(2m)=4/((m+2)C)`;
+- `rho(2m+1)=2/((m+2)C)`.
+
+After `k` independent genes, cover fails with probability at most `(n-3)(1-rho(n))^k`, so `ceil(log((n-3)/δ)/rho(n))` genes suffice. This cap remains finite as the shortest branch tends to zero at fixed `n`.
+
+Conversely, for `n=2m`, `m≥4096`, a near-star caterpillar gives the lower bound
+
+`K_(2m)(δ) ≥ m C(2m,m) [log(m)+log(1/δ)] / 512`.
+
+The construction has finite, strictly positive internal branches. Adding a species transfers the lower bound to odd sizes by MSC sampling consistency.
+
+The upper bound applies the established monophyly comparison of Mehta–Bryant–Rosenberg (2016). The new lower argument bounds collisions of exchangeable compatible splits and applies an exact second-moment calculation to a square-root-sized central window of caterpillar splits. Published clade/split formulas and the standard MSC waiting laws are credited model inputs.
+
+## Deliverables
+
+- `docs/paper.tex`, `docs/paper.pdf`: manuscript, complete mathematical arguments, and correspondence table.
+- `lean/BipartitionCover/`: proof-script drafts for finite weighted laws, the actual iid missing-target experiment, arithmetic, split collisions, and coupling bounds.
+- `lean/palomar/BipartitionCover/`: independent Challenge and Solution, 30 exactly synchronized targets, Comparator configuration and v0.4 metadata.
+- `bound.py`: conservative sample-cap calculator with exact rational probabilities and outward decimal rounding.
+- `checks/verify.py`: independent exact tree enumeration and arithmetic checks.
+- `checks/audit.py`: source/interface audit; it does not run Lean.
+- `RESEARCH.md`, `VERIFICATION.md`, `SUBMISSION.md`: source history, checked scope, and handoff.
+
+```sh
+python3 bound.py 10 --delta 1/20
+python3 checks/verify.py
+python3 checks/audit.py
+python3 lean/scripts/sync_challenge_defs.py --check
+```
+
+For ten taxa and failure tolerance `1/20`, the floor is `1/441`, and the conservative cap is **2,180 loci**. This example illustrates the uniform cap; topology-specific or positive-minimum-length bounds can be smaller.
+
+## Verification boundary
+
+The mathematical proof and Lean sources have AI source review. **Lean compilation, elaboration, kernel verification, runtime axiom audits, Comparator and NanoDa were not run.** The library and Solution have no admitted proofs or added axioms; intentional holes occur only in the Challenge. A complete proof script is not a kernel-verified proof until replay succeeds.
+
+Formal targets prove the same finite probability and combinatorial statements used in the paper. Standard Kingman/MSC formulas, the previously published species-clade comparison, continuous-time realization, sampling consistency, and the central-binomial asymptotic are explicitly cited inputs. No human review, source-author endorsement, Palomar submission, or acceptance is claimed.
+
+The original question remains **partial**: this settles the branch-uniform regime, while sharp joint dependence on `n` and a fixed lower branch-length bound remains open. Gene-tree estimation error and expanded ASTRAL search spaces are also outside this result.
+
+## Credits and license
+
+The-Anh Vu-Le directed the project. OpenAI ChatGPT agents developed the mathematical argument, proof scripts, checks, and manuscript and performed internal review. Apache-2.0, following the repository license.
