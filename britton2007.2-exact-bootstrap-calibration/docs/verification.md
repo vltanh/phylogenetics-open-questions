@@ -1,5 +1,7 @@
 # Verification record
 
+**Status: Partial.** The exact calibration and discrepancy results concern a constrained CFN quartet with known equal pendant fidelities. Unrestricted branch fitting and the authors' typical-data asymptotic approximation remain open.
+
 ## Completed
 
 - Mathematical derivation checked against the concrete CFN pruning formula.
@@ -50,3 +52,10 @@ python lean/scripts/check_sources.py
 The test programs use only Python's standard library. The Lean project is
 pinned to `leanprover/lean4:v4.37.0-rc1`; Mathlib commit is
 `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
+
+## Explicit status revision
+
+The continuation marks this question **Partial** in the README, manuscript and PR.
+The mathematical statements and Lean source are unchanged. The PDF was rebuilt
+and all rendered pages were inspected after adding the visible status label.
+The archive was regenerated and checked byte-for-byte before publication.

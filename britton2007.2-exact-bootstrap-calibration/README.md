@@ -1,5 +1,7 @@
 # Exact bootstrap calibration for a constrained CFN quartet model
 
+**Status: Partial.** The exact calibration and discrepancy results concern a constrained CFN quartet with known equal pendant fidelities. Unrestricted branch fitting and the authors' typical-data asymptotic approximation remain open.
+
 Partial progress on **`britton2007.2`**: the 2007 proposal to approximate
 theoretical maximum-likelihood bootstrap support by normalized profile
 likelihood.
