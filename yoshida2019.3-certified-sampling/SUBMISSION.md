@@ -1,5 +1,7 @@
 # Palomar submission package: yoshida2019.3
 
+**Result status: Partial.** The moment-curve row-selection algorithm, sampling obstruction and strict four-leaf construction are established; general improved full-space sampling remains open.
+
 This directory follows `fischer2025-perfect.3-fixing-taxon-extremum`. The archive contains the complete question directory, including the paper, pinned Lean project, independent Challenge, Solution, metadata, checks, and license.
 
 | Field | Value |

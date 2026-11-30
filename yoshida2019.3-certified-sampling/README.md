@@ -1,5 +1,7 @@
 # Sampling-domain barriers and certified fitting for tropical principal polytopes
 
+**Result status: Partial.** The moment-curve row-selection algorithm, sampling obstruction and strict four-leaf construction are established; general improved full-space sampling remains open.
+
 **Question:** `yoshida2019.3`, from Yoshida–Zhang–Zhang (2019), on improving uniform sampling for second-order tropical PCA. **Status: partial result.**
 
 This package proves a limitation of selecting principal generators only from observed rows and supplies exact alternatives on structured tree data. It does not introduce another generic Metropolis–Hastings algorithm. That suggestion already has direct published implementations.
