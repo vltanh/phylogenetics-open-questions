@@ -38,6 +38,8 @@ Independent checks record 192 kernel comparisons against a separately uniformize
 
 **Question status: Partial. Claimed result:** no absolute positive adverse-probability threshold suffices, even on the fixed seven-taxon tree specified in the paper. The genuine parameter construction starts with one root gene, uses an ordinary ingroup ancestral branch rather than an unstated stem, and allows branch-dependent rates as in the original source. The adverse probability tends to zero both before and after empty-family filtering. Globally homogeneous rates, and a vanishing adverse probability after complete-coverage filtering, are outside this claim.
 
+The author's [preprocessing script](https://github.com/ekmolloy/fastmulrfs/blob/master/python-tools/preprocess_multrees_v3.py), inspected at blob `4c4078a526d8a9dd4f0bdb752f2b6db143454aca`, also discards compressed families with fewer than four species. Such families have zero score difference and cannot be complete seven-species witnesses, so this filtering does not restore consistency. Our vanishing adverse-probability bound uses the raw or nonempty-family denominator; it is not a bound conditional on this additional four-species filter.
+
 Classical topology source: Zhu, Degnan and Steel (2011), [DOI 10.1016/j.tpb.2011.03.002](https://doi.org/10.1016/j.tpb.2011.03.002), [author PDF](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/clans.pdf). Section 3 gives YHK topology equivalence, exchangeability and sampling consistency. Sections 4 and 6 give clade and clan formulas, independently confirming the six-tip enumeration.
 
 The source audit checks the following substantive boundaries:

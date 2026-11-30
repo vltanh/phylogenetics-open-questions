@@ -12,7 +12,7 @@ The rival `B=(g,(a,(b,((c,d),(e,f)))))` has strictly greater expected compressed
 
 The mechanism is a thinned ancestral Yule genealogy. Exact enumeration of 2,700 ranked histories gives split probabilities `11/75` for a prescribed 2|4 split and `2/25` for a prescribed 3|3 split. The six-distinct-species contribution favors `B`; smaller species sets cancel by exchangeability. A coupling bounds all finite-parameter defects by `16/C⁷`, leaving a strictly positive score gap. A complete rival witness has explicit positive probability, so the constrained search space does not rescue `S` asymptotically.
 
-This refutes a bound on adverse probability alone, even for a fixed topology. A threshold relative to informative signal, and general consistency under globally homogeneous rates, remain open. No vanishing adverse bound is claimed after complete-coverage filtering.
+This refutes a bound on adverse probability alone, even for a fixed topology. A threshold relative to informative signal, and general consistency under globally homogeneous rates, remain open. No vanishing adverse bound is claimed after filtering for complete coverage or at least four represented species; the bound uses the raw or nonempty-family law.
 
 ```sh
 python3 checks/counterexample.py

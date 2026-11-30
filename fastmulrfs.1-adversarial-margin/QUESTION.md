@@ -18,7 +18,7 @@ The mechanism is exact YHK six-tip split bias after singleton-copy thinning. The
 
 ## Remaining open
 
-General globally homogeneous birth–death consistency outside the explicit sufficient rate region; sharper signal-relative thresholds under the source's unquantified wording; sharp parameter-space boundaries; and useful positive certificates from incomplete families. The low-adverse counterexample uses edge-dependent rates and ordinary empty-family filtering. No vanishing adverse bound is claimed under complete-coverage conditioning. No claim is made about ILS, transfer, or biased gene-tree estimation as biological generative models.
+General globally homogeneous birth–death consistency outside the explicit sufficient rate region; sharper signal-relative thresholds under the source's unquantified wording; sharp parameter-space boundaries; and useful positive certificates from incomplete families. The low-adverse counterexample uses edge-dependent rates and ordinary empty-family filtering. No vanishing adverse bound is claimed after conditioning on complete coverage or at least four represented species. No claim is made about ILS, transfer, or biased gene-tree estimation as biological generative models.
 
 ## Current status
 
