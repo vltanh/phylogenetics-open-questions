@@ -1,5 +1,7 @@
 # Mismatch survival with heterogeneous local homology
 
+**Status: Partial** for the original catalogue question. The exact calibration, mixture-identification and counting theorems are claimed; the full practical SlopeTree extension remains open.
+
 **Question:** `bromberg2016.2` (SlopeTree with mismatches, 2016).
 
 This package develops an exact conditional population-level extension.  Given the stated
