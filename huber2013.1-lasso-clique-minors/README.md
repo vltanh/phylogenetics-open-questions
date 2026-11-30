@@ -1,5 +1,9 @@
 # Lasso branching is exactly clique-minor order
 
+**Result status: Partial.** The draft characterizes realizable root degrees from the cord graph through clique minors. It does not characterize every lasso for a specified or unknown rooted tree.
+
+This label records coverage of the catalogue question. The Lean source is reviewed and uncompiled; kernel acceptance, external expert review and Palomar submission remain pending.
+
 **Question:** `huber2013.1` (Huber–Popescu, 2013): understand rooted-tree lassos directly from the cord graph, without the unknown tree's child-edge graphs.
 
 **Result.** For every connected graph `G` of available taxon pairs and every `k ≥ 2`, the graph supports a topologically lassoed rooted tree with root degree exactly `k` if and only if `G` has a `K_k` minor. The largest possible degree is therefore the Hadwiger number, and every degree from 2 up to that maximum occurs. Any branching supported in a taxon subset can be realized at the root on the entire connected taxon set. The same conclusions hold for strong lassos in the proper equidistant setting.
