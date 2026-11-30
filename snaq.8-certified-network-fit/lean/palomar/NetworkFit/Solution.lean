@@ -164,6 +164,54 @@ theorem lower_le_profile {Ω Θ : Type} (H : Set Θ) (hH : H.Nonempty)
     (x : Ω) : C x ≤ profile H E x := by
   exact NetworkFit.lower_le_profile H hH E C hC x
 
+/-- Theorem 3.4: published two-tree mixture equals the contrast chart. -/
+theorem cycle_formula (g x y : ℝ) :
+    cycleCF g x y =
+      ![((1-g)*x+g*y)/3,
+        (1-g)*(1-2*x/3)+g*y/3,
+        (1-g)*x/3+g*(1-2*y/3)] := by
+  exact NetworkFit.cycle_formula g x y
+
+/-- Theorem 3.4: complete positive four-cycle stochastic image. -/
+theorem cycle_image (p : Fin 3 → ℝ) :
+    CycleInterior p ↔ ∃ g x y, StochasticCycle g x y ∧ cycleCF g x y = p := by
+  exact NetworkFit.cycle_image p
+
+/-- Theorem 3.4: complete inheritance fibre and finite parameter recovery. -/
+theorem cycle_fibre (p : Fin 3 → ℝ) (hp : CycleInterior p) (g x y : ℝ) :
+    (StochasticCycle g x y ∧ cycleCF g x y = p) ↔
+      (p 2-p 0 < g ∧ g < 1-(p 1-p 0) ∧
+        x = 1-(p 1-p 0)/(1-g) ∧ y = 1-(p 2-p 0)/g) := by
+  exact NetworkFit.cycle_fibre p hp g x y
+
+/-- Theorem 3.5: each pooling branch is feasible in the closed wedge. -/
+theorem cycle_fit_feasible (a b c : ℕ) (hbc : b ≤ c) :
+    CycleWedge (cycleFit a b c) := by
+  exact NetworkFit.cycle_fit_feasible a b c hbc
+
+/-- Theorem 3.5: global likelihood maximum for every count triple. -/
+theorem cycle_fit_maximum (a b c : ℕ) (hbc : b ≤ c)
+    (p : Fin 3 → ℝ) (hp : CycleWedge p) :
+    quartetLikelihood (a,b,c) p ≤ cycleEnvelope a b c := by
+  exact NetworkFit.cycle_fit_maximum a b c hbc p hp
+
+/-- Theorem 3.5: positive continuous-model likelihood envelope. -/
+theorem cycleEnvelope_positive (a b c : ℕ) (hbc : b ≤ c) :
+    0 < cycleEnvelope a b c := by
+  exact NetworkFit.cycleEnvelope_positive a b c hbc
+
+/-- Theorem 3.5: exact supremum over all finite positive cycle parameters. -/
+theorem cycle_supremum (a b c : ℕ) (hbc : b ≤ c) :
+    IsLUB {v : ℝ | ∃ g x y, StochasticCycle g x y ∧
+      v = quartetLikelihood (a,b,c) (cycleCF g x y)} (cycleEnvelope a b c) := by
+  exact NetworkFit.cycle_supremum a b c hbc
+
+/-- Proposition 3.6: freely varying cycle order saturates the quartet simplex. -/
+theorem cycle_order_union (p : Fin 3 → ℝ) :
+    (p 0 ≤ p 1 ∧ p 0 ≤ p 2) ∨ (p 1 ≤ p 0 ∧ p 1 ≤ p 2) ∨
+      (p 2 ≤ p 0 ∧ p 2 ≤ p 1) := by
+  exact NetworkFit.cycle_order_union p
+
 /-- Proposition 4.1: model-size lower confidence bound. -/
 theorem nested_size_valid {Ω : Type} [Fintype Ω] (μ : Law Ω)
     (C : ℕ → Ω → ℝ) (h0 : ℕ) (α : ℝ)

@@ -10,7 +10,7 @@
 - Solution: `palomar/NetworkFit/Solution.lean`
 - Comparator configuration: `palomar/NetworkFit/comparator.json`
 - Registry metadata: `palomar/NetworkFit/formalization.yaml`
-- Target namespace: `NetworkFitChallenge`; **28 target declarations**.
+- Target namespace: `NetworkFitChallenge`; **36 target declarations**.
 
 The Challenge imports only Mathlib and copies the definitions. The Solution imports the proof
 library and repeats every target header literally. The root namespace contains the same definitions
@@ -20,6 +20,7 @@ in both isolated builds. Deliberate placeholders occur only in the Challenge's t
 
 ```sh
 python checks/verify.py
+python checks/verify_cycles.py
 python checks/audit_source.py
 python lean/scripts/sync_palomar.py --check
 ```
@@ -48,11 +49,13 @@ runtime audit must confirm the actual dependencies before a machine-verification
 
 The mathematics is finite probability and positive CF-table likelihoods. It includes the iid
 whole-locus projection, normalized three-category predictive mass, exact scalar tree-ray profile,
-global infimum certificate, and nested model-size error bound. General coalescent graph construction,
-continuous network optimization, gene-tree estimation error, and a historical reticulation-count
+full specified-order four-cycle image/fibre and continuous likelihood supremum, global infimum
+certificate, and nested model-size error bound. General coalescent graph construction, coupled
+multi-quartet network optimization, gene-tree estimation error, and a historical reticulation-count
 identifiability result are outside scope.
 
 Cai–Ané's published solution to the original 2016 request and established universal/composite
-inference are credited. Submission of this package should describe it as a concrete application and
-formal proof draft with a partial computational scope, not as a first solution of network goodness
-of fit or a new general statistical principle.
+inference are credited, as are Baños's four-cycle image and classical order-restricted multinomial
+likelihood methods. Submission should describe a concrete application and formal proof draft with
+complete local four-cycle profiling and a partial global computational scope, not a first solution
+of network goodness of fit or a new general statistical principle.

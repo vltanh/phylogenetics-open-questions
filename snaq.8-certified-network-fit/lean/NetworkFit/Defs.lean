@@ -118,6 +118,38 @@ def treeEnvelope (c : Counts) : ℝ :=
 
 def productFailure (r : ℝ) : ℝ := 1 / r
 
+/-- The first category is the nondisplayed quartet of a prescribed four-cycle. -/
+def CycleWedge (p : Fin 3 → ℝ) : Prop :=
+  (∀ i, 0 ≤ p i) ∧ p 0 + p 1 + p 2 = 1 ∧ p 0 ≤ p 1 ∧ p 0 ≤ p 2
+
+def CycleInterior (p : Fin 3 → ℝ) : Prop :=
+  0 < p 0 ∧ p 0 < p 1 ∧ p 0 < p 2 ∧ p 0 + p 1 + p 2 = 1
+
+def StochasticCycle (g x y : ℝ) : Prop :=
+  0 < g ∧ g < 1 ∧ 0 < x ∧ x < 1 ∧ 0 < y ∧ y < 1
+
+/-- Published four-cycle CF map, written using its two positive contrasts. -/
+def cycleCF (g x y : ℝ) : Fin 3 → ℝ :=
+  let a := (1-g)*(1-x)
+  let b := g*(1-y)
+  let q := (1-a-b)/3
+  ![q, q+a, q+b]
+
+/-- Counts are ordered with b ≤ c only for the formula; category 0 stays fixed. -/
+def cycleFit (a b c : ℕ) : Fin 3 → ℝ :=
+  let n : ℝ := (a : ℝ)+(b : ℝ)+(c : ℝ)
+  if a+b+c=0 then ![1/3, 1/3, 1/3]
+  else if a ≤ b then ![(a : ℝ)/n, (b : ℝ)/n, (c : ℝ)/n]
+  else if a+b ≤ 2*c then
+    ![((a : ℝ)+(b : ℝ))/(2*n), ((a : ℝ)+(b : ℝ))/(2*n), (c : ℝ)/n]
+  else ![1/3, 1/3, 1/3]
+
+def cycleEnvelope (a b c : ℕ) : ℝ :=
+  quartetLikelihood (a,b,c) (cycleFit a b c)
+
+def cyclePerturb (p : Fin 3 → ℝ) (t : ℝ) : Fin 3 → ℝ :=
+  fun i => (1-t)*p i + t*(![(1/6 : ℝ), 5/12, 5/12] i)
+
 end NetworkFit
 
 end

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Exact fixed-horizon quartet-CF evidence. No independence between rows is assumed.
 
-The CLI tests either a fixed finite list of *fully specified* CF tables, or the
-rowwise tree-ray relaxation. It is not a continuous network-parameter optimizer.
+The CLI exactly profiles fixed four-cycle orders, tree rays, or a finite list of
+fully specified CF tables. Row envelopes relax shared larger-network parameters.
 """
 from __future__ import annotations
 
@@ -65,6 +65,51 @@ def saturated_envelope(c):
     return max(likelihood(c, fitted), universal(c))
 
 
+def cycle_envelope(c, nondisplayed):
+    """Exact supremum over the full positive four-cycle model of a fixed order.
+
+    The returned maximum is in the closed wedge p[j] <= p[k] for k != j.
+    It need not be attained at finite positive network parameters.
+    """
+    if type(nondisplayed) is not int or nondisplayed not in (0, 1, 2):
+        raise ValueError("The prespecified nondisplayed category must be 0, 1, or 2.")
+    j = nondisplayed
+    k, ell = sorted((i for i in range(3) if i != j), key=lambda i: (c[i], i))
+    a, b, d = c[j], c[k], c[ell]
+    n = a + b + d
+    if n == 0:
+        p, case = [Fraction(1, 3)] * 3, "empty"
+    elif a <= b:
+        p, case = [Fraction(x, n) for x in c], "empirical"
+    elif a + b <= 2 * d:
+        p = [Fraction(0)] * 3
+        p[j] = p[k] = Fraction(a + b, 2 * n)
+        p[ell] = Fraction(d, n)
+        case = "pair_pool"
+    else:
+        p, case = [Fraction(1, 3)] * 3, "all_pool"
+    return likelihood(c, p), tuple(p), case
+
+
+def cycle_recover(p, nondisplayed, inheritance=None):
+    """One or every prescribed-inheritance realization of a strict cycle wedge.
+
+    Internal edge exponentials x,y lie in (0,1). Pendant and hybrid-edge lengths
+    that do not enter this four-taxon CF map are outside this numerical chart.
+    """
+    p = probability_vector(p)
+    if type(nondisplayed) is not int or nondisplayed not in (0, 1, 2):
+        raise ValueError("The nondisplayed category must be 0, 1, or 2.")
+    k, ell = (i for i in range(3) if i != nondisplayed)
+    a, b = p[k] - p[nondisplayed], p[ell] - p[nondisplayed]
+    if not a > 0 or not b > 0:
+        raise ValueError("Finite positive four-cycle parameters require both strict CF contrasts.")
+    g = (b + 1 - a) / 2 if inheritance is None else rational(inheritance)
+    if not b < g < 1 - a:
+        raise ValueError("Inheritance must lie in the complete open fibre interval (B, 1-A).")
+    return g, 1 - a / (1 - g), 1 - b / g
+
+
 def evaluate(payload):
     rows = payload.get("rows", [])
     if not rows:
@@ -86,7 +131,7 @@ def evaluate(payload):
         "alpha": str(alpha),
         "threshold": str(1 / alpha),
         "fixed_horizon_only": True,
-        "assumptions": "Correct CFs; independent identically distributed whole loci; rows, weights, supplied major categories and finite candidate tables fixed before test loci or chosen on independent training loci.",
+        "assumptions": "Correct CFs; independent identically distributed whole loci; rows, weights, supplied major/nondisplayed categories and finite candidate tables fixed before test loci or chosen on independent training loci.",
     }
     if mode == "finite_models":
         models = payload.get("models", [])
@@ -103,13 +148,22 @@ def evaluate(payload):
         e = min(v for _, v in scores)
         output["model_evidence"] = {name: str(v) for name, v in scores}
         output["null_scope"] = "Exactly the supplied fixed numerical CF tables; not the associated continuous topology classes."
-    elif mode in {"tree_rays", "saturated"}:
+    elif mode in {"tree_rays", "four_cycles", "saturated"}:
         details = []
         e = Fraction(0)
         for row, c, w, a in zip(rows, counts, weights, numerators):
             if mode == "saturated":
                 u = saturated_envelope(c)
                 detail = {"name": row["name"], "no_power": True}
+            elif mode == "four_cycles":
+                if "nondisplayed" not in row:
+                    raise ValueError("four_cycles requires a prespecified nondisplayed category in every row.")
+                u, fitted, case = cycle_envelope(c, row["nondisplayed"])
+                detail = {"name": row["name"], "nondisplayed": row["nondisplayed"],
+                          "fitted_cfs_in_closure": [str(x) for x in fitted],
+                          "pooling_case": case,
+                          "positive_parameter_attainment": all(fitted[row["nondisplayed"]] < fitted[i]
+                              for i in range(3) if i != row["nondisplayed"]) and fitted[row["nondisplayed"]] > 0}
             elif "major" in row:
                 u, s = ray_envelope(c, row["major"])
                 detail = {"name": row["name"], "major": row["major"], "fitted_major_cf": str(s)}
@@ -121,10 +175,13 @@ def evaluate(payload):
             detail.update(numerator=str(a), likelihood_envelope=str(u), evidence=str(component))
             details.append(detail)
         output["rows"] = details
-        output["null_scope"] = ("Independent rowwise tree rays; contains the shared-branch-length tree model, and may be larger."
-                                if mode == "tree_rays" else "Full-simplex row relaxation: evidence is at most one and cannot reject.")
+        output["null_scope"] = {
+            "tree_rays": "Independent rowwise tree rays; contains the shared-branch-length tree model, and may be larger.",
+            "four_cycles": "Complete continuous four-taxon four-cycle CF models with prespecified cyclic orders. Multiple rows use a conservative relaxation of shared network parameters.",
+            "saturated": "Full-simplex row relaxation: evidence is at most one and cannot reject.",
+        }[mode]
     else:
-        raise ValueError("mode must be finite_models, tree_rays, or saturated.")
+        raise ValueError("mode must be finite_models, tree_rays, four_cycles, or saturated.")
     output["evidence"] = str(e)
     output["conservative_p_bound"] = str(min(Fraction(1), 1 / e)) if e else "1"
     output["reject"] = e >= 1 / alpha

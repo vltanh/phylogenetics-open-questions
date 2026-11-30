@@ -115,6 +115,38 @@ def treeEnvelope (c : Counts) : ℝ :=
 
 def productFailure (r : ℝ) : ℝ := 1 / r
 
+/-- The first category is the nondisplayed quartet of a prescribed four-cycle. -/
+def CycleWedge (p : Fin 3 → ℝ) : Prop :=
+  (∀ i, 0 ≤ p i) ∧ p 0 + p 1 + p 2 = 1 ∧ p 0 ≤ p 1 ∧ p 0 ≤ p 2
+
+def CycleInterior (p : Fin 3 → ℝ) : Prop :=
+  0 < p 0 ∧ p 0 < p 1 ∧ p 0 < p 2 ∧ p 0 + p 1 + p 2 = 1
+
+def StochasticCycle (g x y : ℝ) : Prop :=
+  0 < g ∧ g < 1 ∧ 0 < x ∧ x < 1 ∧ 0 < y ∧ y < 1
+
+/-- Published four-cycle CF map, written using its two positive contrasts. -/
+def cycleCF (g x y : ℝ) : Fin 3 → ℝ :=
+  let a := (1-g)*(1-x)
+  let b := g*(1-y)
+  let q := (1-a-b)/3
+  ![q, q+a, q+b]
+
+/-- Counts are ordered with b ≤ c only for the formula; category 0 stays fixed. -/
+def cycleFit (a b c : ℕ) : Fin 3 → ℝ :=
+  let n : ℝ := (a : ℝ)+(b : ℝ)+(c : ℝ)
+  if a+b+c=0 then ![1/3, 1/3, 1/3]
+  else if a ≤ b then ![(a : ℝ)/n, (b : ℝ)/n, (c : ℝ)/n]
+  else if a+b ≤ 2*c then
+    ![((a : ℝ)+(b : ℝ))/(2*n), ((a : ℝ)+(b : ℝ))/(2*n), (c : ℝ)/n]
+  else ![1/3, 1/3, 1/3]
+
+def cycleEnvelope (a b c : ℕ) : ℝ :=
+  quartetLikelihood (a,b,c) (cycleFit a b c)
+
+def cyclePerturb (p : Fin 3 → ℝ) (t : ℝ) : Fin 3 → ℝ :=
+  fun i => (1-t)*p i + t*(![(1/6 : ℝ), 5/12, 5/12] i)
+
 end NetworkFit
 
 end
@@ -281,6 +313,54 @@ theorem envelope_certificate {Ω Q Θ : Type} [Fintype Q]
 theorem lower_le_profile {Ω Θ : Type} (H : Set Θ) (hH : H.Nonempty)
     (E : Θ → Ω → ℝ) (C : Ω → ℝ) (hC : LowerCertificate H E C)
     (x : Ω) : C x ≤ profile H E x := by
+  sorry
+
+/-- Theorem 3.4: published two-tree mixture equals the contrast chart. -/
+theorem cycle_formula (g x y : ℝ) :
+    cycleCF g x y =
+      ![((1-g)*x+g*y)/3,
+        (1-g)*(1-2*x/3)+g*y/3,
+        (1-g)*x/3+g*(1-2*y/3)] := by
+  sorry
+
+/-- Theorem 3.4: complete positive four-cycle stochastic image. -/
+theorem cycle_image (p : Fin 3 → ℝ) :
+    CycleInterior p ↔ ∃ g x y, StochasticCycle g x y ∧ cycleCF g x y = p := by
+  sorry
+
+/-- Theorem 3.4: complete inheritance fibre and finite parameter recovery. -/
+theorem cycle_fibre (p : Fin 3 → ℝ) (hp : CycleInterior p) (g x y : ℝ) :
+    (StochasticCycle g x y ∧ cycleCF g x y = p) ↔
+      (p 2-p 0 < g ∧ g < 1-(p 1-p 0) ∧
+        x = 1-(p 1-p 0)/(1-g) ∧ y = 1-(p 2-p 0)/g) := by
+  sorry
+
+/-- Theorem 3.5: each pooling branch is feasible in the closed wedge. -/
+theorem cycle_fit_feasible (a b c : ℕ) (hbc : b ≤ c) :
+    CycleWedge (cycleFit a b c) := by
+  sorry
+
+/-- Theorem 3.5: global likelihood maximum for every count triple. -/
+theorem cycle_fit_maximum (a b c : ℕ) (hbc : b ≤ c)
+    (p : Fin 3 → ℝ) (hp : CycleWedge p) :
+    quartetLikelihood (a,b,c) p ≤ cycleEnvelope a b c := by
+  sorry
+
+/-- Theorem 3.5: positive continuous-model likelihood envelope. -/
+theorem cycleEnvelope_positive (a b c : ℕ) (hbc : b ≤ c) :
+    0 < cycleEnvelope a b c := by
+  sorry
+
+/-- Theorem 3.5: exact supremum over all finite positive cycle parameters. -/
+theorem cycle_supremum (a b c : ℕ) (hbc : b ≤ c) :
+    IsLUB {v : ℝ | ∃ g x y, StochasticCycle g x y ∧
+      v = quartetLikelihood (a,b,c) (cycleCF g x y)} (cycleEnvelope a b c) := by
+  sorry
+
+/-- Proposition 3.6: freely varying cycle order saturates the quartet simplex. -/
+theorem cycle_order_union (p : Fin 3 → ℝ) :
+    (p 0 ≤ p 1 ∧ p 0 ≤ p 2) ∨ (p 1 ≤ p 0 ∧ p 1 ≤ p 2) ∨
+      (p 2 ≤ p 0 ∧ p 2 ≤ p 1) := by
   sorry
 
 /-- Proposition 4.1: model-size lower confidence bound. -/

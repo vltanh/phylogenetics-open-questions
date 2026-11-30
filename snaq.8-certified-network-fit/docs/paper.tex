@@ -29,13 +29,15 @@ and numerical network parameters are fitted. Using established universal-inferen
 and e-value methods, we average marginal likelihood ratios and minimize over the
 complete null model. A certified lower bound on this minimum suffices for rejection;
 the score at an ordinary fitted point has the opposite inequality. We give exact
-rational implementations for finite numerical model lists and rowwise tree-ray
-relaxations, including a closed-form likelihood envelope for each ray. A nested
+rational implementations for finite numerical model lists, tree-ray relaxations,
+and the complete continuous four-taxon four-cycle model with a specified cyclic
+order. The latter reduces to three explicit pooling cases over a known stochastic
+CF image; its boundary optimum is the exact positive-parameter supremum. A nested
 model interpretation yields a lower confidence bound on model size, while an
 explicit no-power certificate identifies overly broad marginal relaxations.
 The contribution is a concrete application, formal proof draft, and executable
-certificate interface, not a new general universal-inference theorem or a solved
-continuous network-optimization problem.
+certificate interface, not a new general universal-inference theorem, a new
+four-cycle image theorem, or arbitrary-network optimization.
 \end{abstract}
 \maketitle
 
@@ -63,10 +65,13 @@ individual cut-quartet nulls with pairwise betting and simultaneous error contro
 We do not claim a new treatment of dependence as such, nor repeat its sequential
 or false-discovery-rate claims. Our guarantees concern one fixed analysis horizon.
 
-The result is marked \textbf{Partial}. Continuous optimization over arbitrary
-network topologies and numerical parameters is not solved here. The implementation
-tests fully specified finite CF tables or a conservative tree-model relaxation;
-it does not turn a numerical SNaQ local optimum into a valid model-class test.
+The result is marked \textbf{Partial}. Continuous optimization is complete for
+the specified-order four-taxon four-cycle model, whose stochastic image was already
+described by Ba\~nos \cite[Figures 20 and 22]{Banos}. Order-restricted multinomial
+likelihood methods are classical \cite{Robertson}; the pooling calculation below
+is an explicit small-dimensional specialization. Continuous optimization over
+arbitrary networks, including shared parameters between quartet rows, remains
+open here. A numerical SNaQ local optimum does not certify a model-class rejection.
 
 \section{A finite statistical model}
 
@@ -163,7 +168,7 @@ test-data marginals. The theorem does not justify selection using the same test
 loci without an additional argument.
 \end{proof}
 
-\section{An exact numerator and a computable tree envelope}
+\section{Exact word probabilities and continuous local profiles}
 
 For a three-category word with counts $c=(c_0,c_1,c_2)$ and $n=\sum_jc_j$, use
 the established uniform-Dirichlet predictive mass
@@ -249,6 +254,123 @@ It is safe but may be much weaker than the exact profile. The tree-CF ray formul
 is the usual coalescent quartet model, supplied as background; we formalize its
 probability-vector form, not the continuous-time coalescent derivation.
 
+\subsection{A complete specified-order four-cycle profile}
+
+Fix a four-taxon cycle order before the test loci, and label its nondisplayed
+quartet category $0$. The other two categories are $1,2$. The published
+four-cycle NMSC formula \cite{Banos} is a mixture of two tree rays. With
+$0<\gamma,x,y<1$, where $x,y$ are exponentiated negative internal lengths, set
+\[
+ A=(1-\gamma)(1-x),\qquad B=\gamma(1-y),\qquad q=(1-A-B)/3.
+\]
+Then $p=(q,q+A,q+B)$. Equivalently,
+\[
+ p=\bigl(((1-\gamma)x+\gamma y)/3,\quad
+ (1-\gamma)(1-2x/3)+\gamma y/3,\quad
+ (1-\gamma)x/3+\gamma(1-2y/3)\bigr).
+\]
+The stochastic image geometry below is known from Ba\~nos; we reconstruct it
+with its full inverse fibre to justify optimization over probabilities.
+
+\begin{theorem}[Known four-cycle image and explicit fibre]\label{thm:cycleimage}
+The image is exactly
+\[
+ W^\circ=\{p:\ p_0>0,\ p_1>p_0,\ p_2>p_0,\ p_0+p_1+p_2=1\}.
+\]
+For $p\in W^\circ$, put $A=p_1-p_0$ and $B=p_2-p_0$. Every positive finite
+parameter realization, and only such a realization, has
+\[
+ B<\gamma<1-A,\qquad x=1-A/(1-\gamma),\qquad y=1-B/\gamma.
+\]
+In particular, the midpoint of the inheritance interval supplies a realization.
+\end{theorem}
+\begin{proof}
+Both contrasts are positive and $A+B<1$, since
+$1-A-B=(1-\gamma)x+\gamma y>0$. Conversely, normalization and $p_0>0$ give
+$A+B=1-3p_0<1$, so $(B,1-A)$ is nonempty. For every inheritance value in
+that interval the displayed inverse formulas lie strictly between zero and one,
+and substitution recovers $p$. Conversely, any original realization satisfies
+$\gamma-B=\gamma y>0$ and $1-A-\gamma=(1-\gamma)x>0$; rearranging its two
+contrast identities gives the stated inverse. These equations describe the CF
+parameters, not pendant or hybrid-edge lengths absent from this local map.
+\end{proof}
+
+Write $W=\{p\ge0:\sum_jp_j=1,\ p_0\le p_1,p_2\}$ for the closed wedge.
+For the calculation only, permute categories $1,2$ so their counts satisfy
+$b\le c$, while $a$ is the count in the prespecified nondisplayed category.
+Sorting the two displayed counts does not select or change the cycle order.
+
+\begin{theorem}[Complete continuous four-cycle profile]\label{thm:cycleprofile}
+For $N=a+b+c>0$ and $b\le c$, define
+\[
+ p_*=
+ \begin{cases}
+ (a,b,c)/N, & a\le b,\\
+ ((a+b)/(2N),(a+b)/(2N),c/N), & a>b,\ a+b\le2c,\\
+ (1/3,1/3,1/3), & a>b,\ a+b>2c.
+ \end{cases}
+\]
+For $N=0$ use the uniform vector. This vector belongs to $W$, and
+\[
+ U_{\rm cycle}(a,b,c)=p_{*0}^{a}p_{*1}^{b}p_{*2}^{c}
+ =\max_{p\in W}p_0^ap_1^bp_2^c
+ =\sup_{0<\gamma,x,y<1}L(\gamma,x,y)>0.
+\]
+Thus it is an exact likelihood envelope over all continuous numerical parameters
+of the specified-order four-taxon cycle. If several rows use these envelopes,
+Theorem~\ref{thm:envelope} gives a conservative test for any shared model whose
+quartet marginals satisfy those prescribed orders.
+\end{theorem}
+\begin{proof}
+Feasibility follows directly from the branch inequalities. A zero probability
+in a positive-count cell makes its likelihood zero. Otherwise, for any candidate
+$v$ positive in its positive-count cells, $\log u\le u-1$ gives
+\[
+ \log\frac{p_0^ap_1^bp_2^c}{v_0^av_1^bv_2^c}
+ \le D_v(p):=\sum_{i=0}^2 n_i(p_i/v_i-1),
+\]
+where every zero-count term is zero. In the empirical case each positive-count
+term $n_ip_i/v_i=Np_i$, so $D_v(p)\le0$. In the pair-pooling case algebra and
+$\sum p_i=1$ give
+\[
+ D_v(p)=\frac{N(a-b)(p_0-p_1)}{a+b}\le0.
+\]
+In the final case $N\ge3c\ge3b$ and
+\[
+ D_v(p)=(3b-N)(p_1-p_0)+(3c-N)(p_2-p_0)\le0.
+\]
+This proves global optimality, including zero-count cells. The uniform feasible
+point has positive likelihood, so the maximum is positive.
+
+For every $p\in W$ and $0<t\le1$, the perturbation
+\[
+ p^{(t)}=(1-t)p+t(1/6,5/12,5/12)
+\]
+lies in $W^\circ$ and has a positive finite realization by
+Theorem~\ref{thm:cycleimage}. Its polynomial likelihood converges to $L(p)$ as
+$t\downarrow0$. Hence every upper bound on the positive-parameter image also
+bounds the entire closed wedge. Apply this at $p_*$ to obtain the exact supremum.
+The maximum need not itself be attained at strictly positive finite parameters.
+\end{proof}
+
+\begin{proposition}[Free order saturates the quartet relaxation]\label{prop:cycleunion}
+The union of the three closed wedges, one for each choice of nondisplayed
+category, is the full CF simplex. Therefore leaving each quartet cycle order free
+independently gives the saturated row relaxation. With the implementation's
+envelope $U=\max\{L_{\rm unrestricted\ MLE},A\}$, its evidence is at most one.
+\end{proposition}
+\begin{proof}
+Every three-vector has a smallest coordinate, so every simplex point belongs to
+at least one closed wedge. The reverse inclusion is part of their definition.
+The last assertion follows from $A/U\le1$ and the normalized row weights.
+\end{proof}
+
+This is a boundary of the marginal relaxation, not an impossibility theorem for
+all network adequacy tests. Shared constraints across different quartets can
+still carry information. The scoped continuous optimization problem in
+Theorem~\ref{thm:cycleprofile} is complete; general coupled-network optimization
+and power comparisons with QGoF remain outside this package.
+
 \section{Nested model sizes and exact limitations}
 
 Let $H_h$ be a nested family of CF models, such as models allowing at most $h$
@@ -307,11 +429,16 @@ every shared network model.
 \texttt{checks/network\_fit.py} uses exact rational arithmetic. Its modes are:
 \begin{itemize}
 \item \texttt{tree\_rays}: three scalar profiles per row, or one fixed major category;
+\item \texttt{four\_cycles}: the complete continuous profile for each prescribed
+cycle order, by the three pooling cases above;
 \item \texttt{finite\_models}: an exact minimum over the explicitly supplied numerical CF tables;
 \item \texttt{saturated}: a conservative no-power diagnostic.
 \end{itemize}
 These modes require no covariance estimates and are computable from integer row
-counts. The engine does not infer CFs from a graph, optimize arbitrary continuous
+counts. The \texttt{four\_cycles} mode requires a \texttt{nondisplayed} category
+in every row, fixed before the test loci or chosen through valid independent
+training. Choosing this null constraint from the same counts is not justified.
+The engine does not infer CFs from a graph, optimize arbitrary coupled continuous
 network models, or certify the coverage of a parameter grid. Rational bit sizes
 grow with the number of loci. The supplied signal fixtures are deterministic
 illustrations, not biological simulations or power comparisons with QGoF.
@@ -319,12 +446,16 @@ illustrations, not biological simulations or power comparisons with QGoF.
 Independent checks cover 3,280 ordered words, 51,408 tree-ray domination cases,
 8,400 dependent-locus paths, 48 exact size calculations (27 with nonzero rejection
 probability), three deeper positive-rejection calculations through 60 loci, and
-486 finite composite-null paths. These checks support the arguments but do not
-replace their proofs.
+486 finite composite-null paths. Four-cycle checks additionally cover 375
+parameter round trips, 381 boundary perturbations, 5,313 independent closed-face
+profiles, 45,720 rational-grid comparisons, 1,771 free-order saturation cases,
+and 24 exact null-size calculations, each with nonzero rejection probability.
+These checks support the arguments but do not replace their proofs.
 
 Every numbered assertion has a corresponding Lean source proof draft. The finite
 probability law, marginal fibre sums, iid word projection, normalized numerator,
-profile infimum, and scalar likelihood bound are explicit. The null-marginal
+profile infimum, scalar likelihood bound, four-cycle image and fibre, closed-wedge
+maximum, and positive-parameter likelihood supremum are explicit. The null-marginal
 condition is a distributional assumption, not an assumed e-value or type-I bound.
 Phylogenetic interpretation of the supplied CF table, construction of the
 coalescent model, and external solver certificates are outside the formal scope.
@@ -342,6 +473,9 @@ Proposition~\ref{prop:training} & \lean{training_valid} \\
 Proposition~\ref{prop:polya} & \lean{predictive_positive}, \lean{predictive_normalized}, \lean{polya_positive}, \lean{polya_normalized}, \lean{polya_closed}, \lean{universal_mass}, \lean{iid_count_likelihood}, \lean{iid_projection} \\
 Theorem~\ref{thm:ray} & \lean{rayFit_bounds}, \lean{ray_maximum}, \lean{rayEnvelope_positive}, \lean{tree_ray_envelope} \\
 Theorem~\ref{thm:envelope} & \lean{envelope_certificate}, \lean{lower_le_profile}, \lean{certificate_valid} \\
+Theorem~\ref{thm:cycleimage} & \lean{cycle_formula}, \lean{cycle_image}, \lean{cycle_fibre} \\
+Theorem~\ref{thm:cycleprofile} & \lean{cycle_fit_feasible}, \lean{cycle_fit_maximum}, \lean{cycleEnvelope_positive}, \lean{cycle_supremum} \\
+Proposition~\ref{prop:cycleunion} & \lean{cycle_order_union}, \lean{saturated_no_power} \\
 Proposition~\ref{prop:size} & \lean{nested_size_valid}, \lean{profile_antitone} \\
 Proposition~\ref{prop:limits} & \lean{product_invalid}, \lean{relaxation_gap}, \lean{saturated_no_power}, \lean{mixture_dominated} \\
 \bottomrule
@@ -355,7 +489,7 @@ axiom audit, Comparator, NanoDa, external review, and Palomar submission have no
 been performed. The paper and code were AI-assisted; publication priority and
 practical power assessment remain open review tasks.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{10}
 \bibitem{SNaQ} C.~Sol\'is-Lemus and C.~An\'e,
 Inferring phylogenetic networks with maximum pseudolikelihood under incomplete
 lineage sorting, \emph{PLoS Genetics} \textbf{12} (2016), e1005896.
@@ -364,6 +498,14 @@ lineage sorting, \emph{PLoS Genetics} \textbf{12} (2016), e1005896.
 Assessing the fit of the multi-species network coalescent to multi-locus data,
 \emph{Bioinformatics} \textbf{37} (2021), 634--641.
 \url{https://doi.org/10.1093/bioinformatics/btaa863}.
+\bibitem{Banos} H.~Ba\~nos,
+Identifying species network features from gene tree quartets under the coalescent
+model, \emph{Bulletin of Mathematical Biology} \textbf{81} (2019), 494--534.
+\url{https://doi.org/10.1007/s11538-018-0485-4}.
+\bibitem{Robertson} T.~Robertson,
+Testing for and against an order restriction on multinomial parameters,
+\emph{Journal of the American Statistical Association} \textbf{73} (1978).
+\url{https://doi.org/10.1080/01621459.1978.10480028}.
 \bibitem{WRB} L.~Wasserman, A.~Ramdas, and S.~Balakrishnan,
 Universal inference, \emph{PNAS} \textbf{117} (2020), 16880--16890.
 \url{https://arxiv.org/abs/1912.11436}.

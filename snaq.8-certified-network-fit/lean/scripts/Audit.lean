@@ -23,6 +23,14 @@ import NetworkFit.Main
 #print axioms NetworkFit.tree_ray_envelope
 #print axioms NetworkFit.envelope_certificate
 #print axioms NetworkFit.lower_le_profile
+#print axioms NetworkFit.cycle_formula
+#print axioms NetworkFit.cycle_image
+#print axioms NetworkFit.cycle_fibre
+#print axioms NetworkFit.cycle_fit_feasible
+#print axioms NetworkFit.cycle_fit_maximum
+#print axioms NetworkFit.cycleEnvelope_positive
+#print axioms NetworkFit.cycle_supremum
+#print axioms NetworkFit.cycle_order_union
 #print axioms NetworkFit.nested_size_valid
 #print axioms NetworkFit.product_invalid
 #print axioms NetworkFit.relaxation_gap
