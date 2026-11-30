@@ -1,0 +1,210 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Assignment certificates for exact finite Stiefel tropical regression
+  description: Polynomial-size native-indicator formulation of arbitrary-rank finite Stiefel sum-distance regression,
+    with concrete assignment-circuit equivalence, exact finite LP branches, and explicit standard assignment-duality
+    background.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.CO
+  - math.OC
+  - q-bio.PE
+  msc2020:
+  - 14T15
+  - 90C11
+  - 92D15
+sources:
+- title: Assignment certificates for exact finite Stiefel tropical regression
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/research/yoshida2019-4-assignment-regression-20261129/yoshida2019.4-assignment-regression
+  relationship: other
+  note: Accompanying docs/paper.tex and paper.pdf. Uncompiled proof draft; classical LP consequences have explicitly
+    separate scope.
+- title: Tropical Principal Component Analysis and Its Application to Phylogenetics
+  authors:
+  - Ruriko Yoshida
+  - Leon Zhang
+  - Xu Zhang
+  type: article
+  id: doi:10.1007/s11538-018-0493-4
+  location: Section 7, p. 596; arXiv:1710.02682v2 Theorem 2.7 and Remark 4.3
+  relationship: background
+  author_endorsement: not-contacted
+  note: Original question yoshida2019.4 and sum-distance objective. Blue Rule nearest-point attainment is cited
+    background, not separately formalized.
+- title: Stiefel tropical linear spaces
+  authors:
+  - Alex Fink
+  - Felipe Rincón
+  type: article
+  id: doi:10.1016/j.jcta.2015.06.001
+  location: arXiv:1305.6329v3, Sections 3 and 5
+  relationship: background
+  author_endorsement: not-contacted
+  note: Loop-free initial-matroid and assignment characterization is existing theory, reproved by alternating switching;
+    no novelty claimed for that characterization.
+- title: The Hungarian method for the assignment problem
+  authors:
+  - Harold W. Kuhn
+  type: article
+  id: doi:10.1002/nav.3800020109
+  relationship: background
+  note: Classical assignment optimality and duality. AssignmentDuality is an explicit hypothesis of the conditional
+    formal targets, not a new axiom declaration.
+- title: Theory of Linear and Integer Programming
+  authors:
+  - Alexander Schrijver
+  type: book
+  id: ISBN:9780471982326
+  location: Chapters 7, 10, 13, and 19
+  relationship: background
+  note: Finite rational LP optimization, attainment, polynomial-size rational witnesses and integral assignment
+    duality. Generic LP algorithms and bit complexity are not formalized.
+related_formalizations: []
+status:
+  scope: Source-reviewed, uncompiled Lean draft. Concrete alternating switches, expanded circuit iff loop-free assignments,
+    loss epigraph and exact branch reduction are unconditional. Indicator completeness has the identical explicit
+    AssignmentDuality hypothesis in paper and Lean. Ordinary-minor grouping and Blue Rule are documented background
+    interfaces. Rational attainment, NP membership and Turing operation counts use cited standard LP facts and are
+    not formal targets.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: StiefelRegression.regression_iff_branch
+    file: StiefelRegression/Main.lean
+    sorry_count: 0
+    comparator_config: palomar/StiefelRegression/comparator.json
+  - declaration: StiefelRegression.regression_iff_indicator
+    file: StiefelRegression/Main.lean
+    sorry_count: 0
+    comparator_config: palomar/StiefelRegression/comparator.json
+    literature_dependencies:
+    - statement: For every finite rectangular weight matrix, an integral optimum has a feasible row/column dual
+        with the same value; this is an explicit theorem hypothesis.
+      source: Kuhn; Schrijver
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel research agent wrote mathematical argument, Lean source draft, exact Python checker, native-indicator
+      exporter, and paper. Coordinating agent reviewed source fidelity and core proofs.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared Linux environment
+    prompting_notes: Prioritize unworked tropical geometry questions; one question per PR; draft paper, matching
+      uncompiled Lean source, and Palomar package.
+  notes: No human line-by-line proof review; no Lean compilation, kernel audit, Comparator/NanoDa execution or Palomar
+    submission. Standard-axiom list is a permitted/expected list pending executable audit.
+fidelity:
+  divergences: Finite presentations only. InStiefel uses the exact assignment expansion of maximal-minor circuits,
+    with both grouping directions written in the paper. Assignment strong duality is explicit in the conditional
+    formal statements; the generic theorem itself is not reconstructed. LP attainment, bit bounds, NP membership
+    and solver correctness are separately identified mathematical/background consequences rather than claimed kernel-verified
+    results.
+review:
+  status: agent-reviewed-uncompiled
+  reviewers:
+  - research agent
+  - coordinating agent
+  notes: 'Core algebraic/combinatorial proof and source conventions reviewed. Independent exact checks: 7,329 exhaustive
+    circuit comparisons, 300 shifted higher-rank comparisons, 606 switches, and all 1,728 branches of a positive-loss
+    regression fixture with exact rational primal/dual replay. No human or kernel review claimed.'
+alignment:
+  namespace: StiefelRegressionChallenge
+  statements:
+  - source: 'Lemma 1: concrete alternating reachable-row switch'
+    lean: StiefelRegressionChallenge.alternating_switch
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  - source: 'Proposition 2: expanded Stiefel circuits iff covering maximum assignments'
+    lean: StiefelRegressionChallenge.circuit_iff_loopFree
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  - source: 'Section 2: assignment weight after subtracting fitted coordinates'
+    lean: StiefelRegressionChallenge.shifted_weight
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  - source: 'Equation (2): common offset for expanded maximal-minor terms'
+    lean: StiefelRegressionChallenge.circuit_term_shift
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 3: exact tropical-distance epigraph'
+    lean: StiefelRegressionChallenge.lossBound_iff_distance_le
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 3: total-distance sublevel equals epigraph sublevel'
+    lean: StiefelRegressionChallenge.regression_iff_distance
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 3: exact finite matching-branch reduction'
+    lean: StiefelRegressionChallenge.regression_iff_branch
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  - source: 'Section 4, eq:weak: rectangular assignment weak duality'
+    lean: StiefelRegressionChallenge.weak_duality
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 4: certificate soundness, without strong-duality hypothesis'
+    lean: StiefelRegressionChallenge.dualCertificate_sound
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 4: shared-price certificates, assuming Background D explicitly'
+    lean: StiefelRegressionChallenge.dualCertificate_iff
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 5: Boolean selector model iff embedding certificate'
+    lean: StiefelRegressionChallenge.indicator_iff_dualCertificate
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 5: indicator model iff actual expanded Stiefel circuits, under D'
+    lean: StiefelRegressionChallenge.indicator_iff_circuit
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 5: exact full indicator regression formulation, under D'
+    lean: StiefelRegressionChallenge.regression_iff_indicator
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 5: feasible model is a valid regression upper certificate without D'
+    lean: StiefelRegressionChallenge.indicatorRegression_sound
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  - source: 'Section 4: nonnegative objective'
+    lean: StiefelRegressionChallenge.distance_nonneg
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  - source: 'Section 4: row containment and nonempty finite presentation'
+    lean: StiefelRegressionChallenge.row_mem_stiefel
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  - source: 'Section 4: constructive nonempty finite-cost feasible set'
+    lean: StiefelRegressionChallenge.regression_has_finite_bound
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  - source: 'Theorem 5: exact Boolean index-set count'
+    lean: StiefelRegressionChallenge.selector_assignment_count
+    module: StiefelRegression.Solution
+    status: draft-uncompiled
+  excluded_background:
+  - literal maximal-minor grouping as explained in paper Section 2
+  - published Blue Rule nearest-point attainment
+  - generic rectangular-assignment strong duality (explicit hypothesis)
+  - generic rational LP attainment, polynomial-size witnesses and bit complexity
+  - Python or external optimizer correctness
+acknowledgements: Lean 4, Mathlib, SciPy, and the authors of the cited classical results.
