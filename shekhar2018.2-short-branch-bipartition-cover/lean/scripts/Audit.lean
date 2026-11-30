@@ -39,3 +39,19 @@ import BipartitionCover.Main
 #print axioms BipartitionCover.finite_triple_obstruction
 #print axioms BipartitionCover.fixed_length_transfer
 #print axioms BipartitionCover.perturbed_confidence_obstruction
+
+#print axioms BipartitionCover.balanced_budget_formula
+#print axioms BipartitionCover.balanced_budget_bound
+#print axioms BipartitionCover.balanced_hazard_small
+#print axioms BipartitionCover.finite_merger_tail
+#print axioms BipartitionCover.crossing_clade_witness
+#print axioms BipartitionCover.balanced_binomial_embedding
+#print axioms BipartitionCover.balanced_monophyly_bound
+#print axioms BipartitionCover.balanced_escape_bounds
+#print axioms BipartitionCover.blocker_probability_monotone
+#print axioms BipartitionCover.balanced_block_sample_bound
+#print axioms BipartitionCover.absorption_waiting_factor
+#print axioms BipartitionCover.factorial_third_lower
+#print axioms BipartitionCover.packing_log_absorption
+#print axioms BipartitionCover.joint_scale_lower
+#print axioms BipartitionCover.joint_scale_upper

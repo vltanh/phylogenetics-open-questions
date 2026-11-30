@@ -90,6 +90,17 @@ an incompatible first merger on a protected population segment of length `h`. -/
 def tripleBlocker (f h : ℝ) : ℝ :=
   (2/3) * Real.exp (-f) * (1-Real.exp (-3*h))
 
+/-- Sum of the maximal pair rates in a balanced `2^r`-taxon subtree,
+including its stem population. -/
+def balancedBudget : ℕ → ℝ
+  | 0 => 0
+  | r+1 => 2*balancedBudget r + (2:ℝ)^(r+1)*((2:ℝ)^(r+1)-1)/2
+
+/-- Three escape events for one protected balanced block: excess early mergers,
+monophyly of its designated half, or incomplete stem absorption. -/
+def balancedEscape (m : ℝ) : ℝ :=
+  Real.exp (-m/4) + 32*Real.exp (-m*Real.log 2) + (2*m-1)*Real.exp (-m)
+
 /-- Compatibility of unoriented splits, represented by one side inside `U`. -/
 def CompatibleSplitSides {α : Type*} [DecidableEq α]
     (U A B : Finset α) : Prop :=

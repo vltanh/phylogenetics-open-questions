@@ -1,4 +1,6 @@
-# Bipartition covers in the short-branch regime
+# The bipartition-cover bottleneck
+
+**Result status: Claimed.** This draft answers the original request for tighter cover bounds and identifies an exponential candidate-space bottleneck. The optimal constants within the joint exponential rate remain open. Lean verification status is separately **source-reviewed, uncompiled**.
 
 Question **shekhar2018.2** asks for sharper guarantees that every species-tree split appears in at least one sampled gene tree. This draft establishes the sharp worst-case taxon scale when internal branch lengths may be arbitrarily small and positive:
 
@@ -47,16 +49,31 @@ and when `u/2+H f≤1/2`,
 
 `K_(2m,f)(δ) ≥ log(1/δ)/(u+2 H f)`.
 
-These bounds connect the regimes without claiming sharp joint dependence on `n` and `f`.
+These interpolation bounds are strengthened by the joint classification below.
+
+## Joint taxon/branch-length scale
+
+For every `n≥128`, `0<f≤1/1024`, and `0<δ<1/2`, let `x=min(n,1/f)`. The strengthened result is
+
+`(1/8) exp(x/512) log(n/δ) ≤ K_(n,f)(δ) ≤ 3 exp(40x) log(n/δ)`.
+
+Thus the actual cover complexity is `exp(Θ(min(n,1/f))) log(n/δ)`, with universal constants in the exponent. This settles the exponential scale, not its optimal constants or prefactors.
+
+The new lower construction packs protected blocks with two balanced halves of `m` taxa. The total finite-population merger intensity is at most `2fm²`; a Poisson-moment bound leaves many lineages with exponentially high probability. The designated half then has exponentially small rooted monophyly probability. A first premature mixed clade permanently excludes its required species split. The blocks are independent, while complete split indicators need not be. A finite stem and explicit outside taxon make the obstruction realizable on ordinary finite binary species trees.
+
+Along `n=4m`, `f=1/(32m)`, with dyadic `m→∞`, cover requires `exp(Ω(m))` loci at fixed confidence, whereas the established unrestricted ASTRAL* bound is `O(m² log m)`. This demonstrates an exponential bottleneck for searches restricted to observed gene-tree splits. Expanded candidate sets are outside that comparison.
+
+The upper absorption scale is credited to prior coalescent analysis; the paper supplies a simple nonsharp constant. The independent balanced-block **lower** bound and its joint implication are the new result.
 
 ## Deliverables
 
 - `docs/paper.tex`, `docs/paper.pdf`: manuscript, complete mathematical arguments, and correspondence table.
 - `lean/BipartitionCover/`: proof-script drafts for finite weighted laws, the actual iid missing-target experiment, arithmetic, split collisions, and coupling bounds.
-- `lean/palomar/BipartitionCover/`: independent Challenge and Solution, 39 exactly synchronized targets, Comparator configuration and v0.4 metadata.
+- `lean/palomar/BipartitionCover/`: independent Challenge and Solution, 54 exactly synchronized targets, Comparator configuration and v0.4 metadata.
 - `bound.py`: conservative sample-cap calculator with exact rational probabilities and outward decimal rounding.
 - `checks/verify.py`: independent exact tree enumeration and arithmetic checks.
 - `checks/blocker_checks.py`: exact independent-bit arrays, local event laws, and wrong-pair exclusions on literal genealogies.
+- `checks/joint_scale_checks.py`: exact finite MSC transition/moment checks, mixed-clade exclusions, and scalar cross-checks.
 - `checks/audit.py`: source/interface audit; it does not run Lean.
 - `RESEARCH.md`, `VERIFICATION.md`, `SUBMISSION.md`: source history, checked scope, and handoff.
 
@@ -64,6 +81,7 @@ These bounds connect the regimes without claiming sharp joint dependence on `n` 
 python3 bound.py 10 --delta 1/20
 python3 checks/verify.py
 python3 checks/blocker_checks.py
+python3 checks/joint_scale_checks.py
 python3 checks/audit.py
 python3 lean/scripts/sync_challenge_defs.py --check
 ```
@@ -76,7 +94,7 @@ The mathematical proof and Lean sources have AI source review. **Lean compilatio
 
 Formal targets prove the same finite probability and combinatorial statements used in the paper. Standard Kingman/MSC formulas, the previously published species-clade comparison, continuous-time realization, sampling consistency, and the central-binomial asymptotic are explicitly cited inputs. No human review, source-author endorsement, Palomar submission, or acceptance is claimed.
 
-The original question remains **partial**: the branch-uniform and fixed-positive-length taxon orders are settled here, while sharp joint dependence on `n` and `f` remains open. Gene-tree estimation error and expanded ASTRAL search spaces are also outside this result.
+The original tighter-bounds question is marked **Claimed**. The branch-uniform and fixed-positive-length taxon orders, the joint exponential scale, and an exponential separation from unrestricted quartet optimization are established by the draft arguments. Optimal exponential constants, exact multiplicative prefactors, gene-tree estimation error, and expanded candidate spaces remain outside the claim. The new finite-law tail proof explicitly receives the Poisson moment bound; continuous uniformization, MSC realization, and waiting-time identification remain disclosed analytical bridges.
 
 ## Credits and license
 

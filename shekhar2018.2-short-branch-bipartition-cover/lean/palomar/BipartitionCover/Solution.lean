@@ -267,4 +267,95 @@ theorem perturbed_confidence_obstruction (k : ℕ) {p q β δ : ℝ}
     Real.log (1/δ) ≤ (k:ℝ)*(2*q+2*β) := by
   exact BipartitionCover.perturbed_confidence_obstruction k hp0 hperturb hsmall hδ hprob
 
+/-- Lemma 9 exact population-rate sum. Supplied source proof; compilation pending. -/
+theorem balanced_budget_formula (r : ℕ) :
+    2*balancedBudget r = 2*((2:ℝ)^r)^2-((r:ℝ)+2)*(2:ℝ)^r := by
+  exact BipartitionCover.balanced_budget_formula r
+
+/-- Lemma 9 quadratic balanced budget. Supplied source proof; compilation pending. -/
+theorem balanced_budget_bound (r : ℕ) : balancedBudget r ≤ ((2:ℝ)^r)^2 := by
+  exact BipartitionCover.balanced_budget_bound r
+
+/-- Lemma 9 total Poisson intensity. Supplied source proof; compilation pending. -/
+theorem balanced_hazard_small (r : ℕ) {f : ℝ} (hf : 0 ≤ f)
+    (hfm : f*(2:ℝ)^r ≤ 1/32) :
+    2*f*balancedBudget r ≤ (2:ℝ)^r/16 := by
+  exact BipartitionCover.balanced_hazard_small r hf hfm
+
+/-- Lemma 9 finite exponential-moment tail. Supplied source proof; compilation pending. -/
+theorem finite_merger_tail {Ω : Type*} [Fintype Ω] (μ : FiniteLaw Ω)
+    (J : Ω → ℕ) {m : ℝ} (hm : 0 ≤ m)
+    (hmgf : (∑ x, μ.weight x * Real.exp ((J x:ℝ)*Real.log 2)) ≤ Real.exp (m/16)) :
+    eventMass μ (fun x => m/2 ≤ (J x:ℝ)) ≤ Real.exp (-m/4) := by
+  exact BipartitionCover.finite_merger_tail μ J hm hmgf
+
+/-- Theorem 10 persistent incompatible clade. Supplied source proof; compilation pending. -/
+theorem crossing_clade_witness {α : Type*} [DecidableEq α]
+    (U A C : Finset α) (a b c d : α)
+    (haA : a ∈ A) (haC : a ∈ C) (hbA : b ∈ A) (hbC : b ∉ C)
+    (hcA : c ∉ A) (hcC : c ∈ C) (hdU : d ∈ U) (hdA : d ∉ A) (hdC : d ∉ C) :
+    ¬CompatibleSplitSides U A C := by
+  exact BipartitionCover.crossing_clade_witness U A C a b c d haA haC hbA hbC hcA hcC hdU hdA hdC
+
+/-- Theorem 10 lineage-count binomial denominator. Supplied source proof; compilation pending. -/
+theorem balanced_binomial_embedding (a r s : ℕ) (har : a ≤ r) (has : a ≤ s) :
+    (2*a).choose a ≤ (r+s).choose r := by
+  exact BipartitionCover.balanced_binomial_embedding a r s har has
+
+/-- Theorem 10 rooted designated-half monophyly. Supplied source proof; compilation pending. -/
+theorem balanced_monophyly_bound (a r s : ℕ) (ha : 1 ≤ a)
+    (har : a ≤ r) (has : a ≤ s) (hr : r ≤ 2*a) (hs : s ≤ 2*a) :
+    cladeFloor (r+s) r ≤ 32/(2:ℝ)^(2*a) := by
+  exact BipartitionCover.balanced_monophyly_bound a r s ha har has hr hs
+
+/-- Theorem 10 three-event escape envelope. Supplied source proof; compilation pending. -/
+theorem balanced_escape_bounds {m : ℝ} (hm : 32 ≤ m) :
+    0 < balancedEscape m ∧ balancedEscape m ≤ 2*Real.exp (-m/4) ∧
+      2*Real.exp (-m/4) < 1/2 := by
+  exact BipartitionCover.balanced_escape_bounds hm
+
+/-- Theorem 10 independent-block event monotonicity. Supplied source proof; compilation pending. -/
+theorem blocker_probability_monotone (k M : ℕ) {p q : ℝ}
+    (hq : 0 ≤ q) (hqp : q ≤ p) (hp : p ≤ 1) :
+    1-(1-q^k)^M ≤ 1-(1-p^k)^M := by
+  exact BipartitionCover.blocker_probability_monotone k M hq hqp hp
+
+/-- Theorem 10 exponential sample obstruction. Supplied source proof; compilation pending. -/
+theorem balanced_block_sample_bound (k M : ℕ) {m δ : ℝ}
+    (hm : 32 ≤ m) (hM : 0 < M) (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    (hfailure : 1-(1-(1-balancedEscape m)^k)^M ≤ δ) :
+    Real.exp (m/4)/4 * Real.log ((M:ℝ)/(-Real.log (1-δ))) ≤ (k:ℝ) := by
+  exact BipartitionCover.balanced_block_sample_bound k M hm hM hδ0 hδ1 hfailure
+
+/-- Lemma 11 elementary exponential waiting factor. Supplied source proof; compilation pending. -/
+theorem absorption_waiting_factor {x : ℝ} (hx0 : 0 ≤ x) (hx : x ≤ 9/4) :
+    x/4 ≤ 1-Real.exp (-x) := by
+  exact BipartitionCover.absorption_waiting_factor hx0 hx
+
+/-- Lemma 11 standard factorial lower bound. Supplied source proof; compilation pending. -/
+theorem factorial_third_lower (q : ℕ) : ((q:ℝ)/3)^q ≤ (q.factorial:ℝ) := by
+  exact BipartitionCover.factorial_third_lower q
+
+/-- Theorem 12 confidence logarithm with finite block packing. Supplied source proof; compilation pending. -/
+theorem packing_log_absorption (M : ℕ) {n m δ : ℝ}
+    (hm : 32 ≤ m) (hM : 2 ≤ M) (hn : 0 < n)
+    (hpack : n ≤ 3*m*(M:ℝ)) (hδ0 : 0 < δ) (hδ1 : δ < 1/2) :
+    Real.log (n/δ) ≤ 2*Real.exp (m/8) * Real.log ((M:ℝ)/(-Real.log (1-δ))) := by
+  exact BipartitionCover.packing_log_absorption M hm hM hn hpack hδ0 hδ1
+
+/-- Theorem 12 joint exponential lower scale. Supplied source proof; compilation pending. -/
+theorem joint_scale_lower (k M : ℕ) {n m x δ : ℝ}
+    (hm : 32 ≤ m) (hM : 2 ≤ M) (hn : 4*m ≤ n)
+    (hpack : n ≤ 3*m*(M:ℝ)) (hx : x ≤ 64*m)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1/2)
+    (hfailure : 1-(1-(1-balancedEscape m)^k)^M ≤ δ) :
+    Real.exp (x/512)/8 * Real.log (n/δ) ≤ (k:ℝ) := by
+  exact BipartitionCover.joint_scale_lower k M hm hM hn hpack hx hδ0 hδ1 hfailure
+
+/-- Theorem 12 minimum of the two exponential caps. Supplied source proof; compilation pending. -/
+theorem joint_scale_upper {k n f L : ℝ} (hL : 0 ≤ L)
+    (hn : k ≤ 2*Real.exp (2*n)*L) (hf : k ≤ 3*Real.exp (40/f)*L) (hn0 : 0 ≤ n) :
+    k ≤ 3*Real.exp (40*min n (1/f))*L := by
+  exact BipartitionCover.joint_scale_upper hL hn hf hn0
+
 end BipartitionCoverChallenge

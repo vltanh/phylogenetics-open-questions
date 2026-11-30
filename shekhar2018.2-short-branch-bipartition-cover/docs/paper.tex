@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,microtype}
 \usepackage[hidelinks]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -8,7 +8,7 @@
 \newcommand{\Prb}{\mathbb P}
 \newcommand{\E}{\mathbb E}
 \newcommand{\bin}[2]{\binom{#1}{#2}}
-\title{Bipartition covers in the short-branch regime:\\a uniform cap and a sharp taxon-scale obstruction}
+\title{The bipartition-cover bottleneck:\\sharp taxon order and joint exponential scale}
 \author{The-Anh Vu-Le\\\small AI-assisted research draft; independent expert review pending}
 \date{November 29, 2026}
 \begin{document}\maketitle
@@ -27,10 +27,15 @@ lengths, not just an unresolved limiting tree. For every fixed minimum internal 
 $f>0$, a second construction using disjoint three-species populations proves that the
 actual worst-case cover complexity is $\Theta_f(\log(n/\delta))$, matching the taxon
 order of established sufficient bounds. Explicit finite inequalities connect this
-regime with the short-branch obstruction. Sharp joint dependence on $n$ and $f$ remains
-open. The accompanying Lean files are
+regime with the short-branch obstruction. A balanced-block construction further gives the joint scale
+$e^{\Theta(\min\{n,1/f\})}\log(n/\delta)$, with explicit universal constants,
+and an exponential separation from unrestricted quartet-score optimization. The accompanying Lean files are
 source-reviewed drafts, not kernel-checked proofs.
 \end{abstract}
+
+\paragraph{Status: Claimed.} The draft claims an answer to the catalogue's request
+for tighter bipartition-cover bounds, including its candidate-space bottleneck.
+Optimal constants inside the joint exponential rate remain open.
 
 \section{Question, model, and contribution}
 Shekhar, Roch, and Mirarab ask for sharper bipartition-cover bounds because a search
@@ -373,17 +378,209 @@ $-\log(1-p_f)\le2p_f$ yields \eqref{eq:interpolate-confidence}.
 \end{proof}
 Thus the exponential taxon obstruction survives at prescribed lengths
 $f\le64/(6H_n mC_m\log L)$, while the independent-triple bound remains effective
-for every $f>0$. These are explicit bounds across regimes, not a sharp joint
-characterization in $n$ and $f$.
+for every $f>0$. The next section strengthens this interpolation to a joint characterization at
+the exponential scale.
+
+\section{Joint dependence on taxon count and minimum length}\label{sec:joint}
+The preceding caterpillar coupling is not the right construction when $f$ decreases
+only polynomially with $n$. Balanced descendant populations preserve many lineages
+without requiring every below-root population to have no merger. Packing such
+populations into independent protected blocks gives a different obstruction.
+
+\begin{lemma}[Balanced population budget]\label{lem:budget}
+Let $m=2^r$. In a complete balanced $m$-taxon subtree, give every internal population,
+including its stem, length $f$. The sum of the maximal pair-merger rates over these
+populations is
+\[
+ B_r=\sum_{i=1}^r\frac{m}{2^i}\bin{2^i}{2}
+     =m(m-1)-\frac{mr}{2}<m^2.
+\]
+For two such subtrees, the total number $J$ of mergers before their common ancestral
+stem is stochastically bounded above by a Poisson variable with mean
+$\Lambda=2fB_r\le2fm^2$. If $fm\le1/32$, then
+\begin{equation}\label{eq:merger-tail}
+ \Prb(J\ge m/2)\le e^{-m/4}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+At level $i$ there are $m/2^i$ populations, each with at most $2^i$ lineages.
+The displayed sum follows by a geometric sum, or from
+$B_0=0$ and $B_{r+1}=2B_r+\bin{2^{r+1}}2$.
+Uniformize each population's coalescent by an independent Poisson clock at its
+maximal rate and thin the proposed events to the current pair-merger rate.
+Every actual merger is a clock event. Summing these independent clocks over the
+finite population schedule gives the asserted Poisson domination; the random
+incoming lineage counts do not change the deterministic rate caps.
+Thus $\E 2^J\le e^\Lambda\le e^{m/16}$. Markov's inequality and
+$\log2\ge5/8$ give
+$\Prb(J\ge m/2)\le e^{m/16-(m/2)\log2}\le e^{-m/4}$.
+\end{proof}
+
+\begin{theorem}[Independent balanced-block obstruction]\label{thm:balanced}
+Let $m\ge32$ be a power of two, $n\ge4m$, and $0<f\le1/(32m)$.
+Put $M=\lfloor n/(2m)\rfloor$ and
+\[
+ \epsilon_m=e^{-m/4}+32\,2^{-m}+(2m-1)e^{-m},
+ \qquad q_m=1-\epsilon_m.
+\]
+There is a finite positive-length binary species tree, with every rooted internal
+population-edge length at least $f$, for which cover failure after $k$ loci has
+probability at least $1-(1-q_m^k)^M$. Moreover,
+$0<\epsilon_m\le2e^{-m/4}<1/2$. Consequently,
+\begin{equation}\label{eq:balanced-lower}
+ K_{n,f}(\delta)\ge
+ \frac{e^{m/4}}4\log\!\left(\frac{M}{-\log(1-\delta)}\right),
+ \qquad 0<\delta<1/2.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Each of $M$ blocks consists of two complete balanced $m$-taxon subtrees $A,B$.
+Give their internal populations and their two stems length $f$. Above the common
+ancestor use a further stem of length at least $h=(2m-1)m$, and define the protected
+experiment using only its first $h$ time units. Connect the blocks and any remaining
+taxa by a binary tree with internal lengths at least $f$. The equal-depth blocks
+can be placed at the same height; allowing longer stems permits positive ultrametric
+connector lengths even for an unbalanced connector tree. Since $M\ge2$, every
+block has an outside taxon.
+The target split is $A\mid([n]\setminus A)$, for one designated half of each block.
+
+Outside the exceptional event $J\ge m/2$ in Lemma~\ref{lem:budget}, each half
+enters the protected stem with at least $m/2$ surviving lineages. Conditional on
+these counts $a,b$, the stem genealogy is an ordinary Kingman genealogy on
+$N=a+b$ lineages. The probability that the designated $A$-lineages form a rooted
+clade in its infinite continuation is the established $h_N(a)$ of
+\eqref{eq:clade}. This is a \emph{rooted monophyly event}, not the event that
+$A\mid B$ occurs as an unrooted split of the isolated block. For
+$m/2\le a,b\le m$, monotonicity of binomial coefficients in the two group sizes and
+the central-binomial maximum imply
+\[
+ \bin{a+b}{a}\ge\binom m{m/2}\ge\frac{2^m}{m+1},
+ \qquad h_N(a)\le32\,2^{-m}.
+\]
+For example, substitute $N\le2m$, $a\ge m/2$, and the first inequality into
+$h_N(a)=2N/[a(a+1)\bin Na]$.
+
+There are at most $2m-1$ waiting times to full absorption on the protected stem,
+and each has rate at least one. If their sum exceeds $h=(2m-1)m$, at least one
+exceeds $m$. A union bound gives probability at most $(2m-1)e^{-m}$; independence
+of these waiting times is not needed for this bound.
+Except on the union of the three escape events just bounded, the stem completes
+its genealogy and $A$ is not monophyletic. The first mixed $A/B$ merger occurring
+before all $A$-lineages unite then creates a persistent gene clade $C$ containing
+some but not all $A$ taxa and at least one $B$ taxon. An outside taxon lies outside
+both $A$ and $C$. These four witnesses prove that the split of $C$ is incompatible
+with the required split of $A$, irrespective of later evolution above the block.
+
+The resulting local obstruction has probability at least $q_m$. Its events are
+independent across disjoint protected blocks and across loci. The finite Bernoulli
+product argument of Theorem~\ref{thm:triples}, and monotonicity in the bad-event
+probability, give the stated cover-failure bound.
+For $m\ge32$, both $32\,2^{-m}$ and $(2m-1)e^{-m}$ are at most
+$e^{-m/4}/2$, so $\epsilon_m\le2e^{-m/4}<1/2$.
+Applying the exact logarithmic obstruction and
+$-\log(1-\epsilon_m)\le2\epsilon_m\le4e^{-m/4}$ gives
+\eqref{eq:balanced-lower}.
+\end{proof}
+
+For the upper comparison, the absorption scale is established prior work: in fact
+McNulty gives $\log s(f)\sim-\pi^2/(2f)$ as $f\downarrow0$ \cite{mcnulty}.
+The following elementary nonsharp version supplies explicit constants.
+\begin{lemma}[An explicit credited absorption scale]\label{lem:absorption}
+For $0<f\le1$, the Kingman absorption floor satisfies
+\begin{equation}\label{eq:absorption-explicit}
+ s(f)\ge\tfrac12 e^{-40/f}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Set $r=\lceil8/f\rceil$. The sum of the waiting times above $r$ lineages has
+expectation $2/r\le f/4$, so it is at most $f/2$ with probability at least $1/2$.
+Independently, require each of the $r-1$ remaining waiting times to be at most
+$f/[2(r-1)]$. For its rate $\bin j2$, put
+$x_j=fj(j-1)/[4(r-1)]\le rf/4\le9/4$. Since
+$1-e^{-x}\ge x/(1+x)\ge x/4$ on this interval, the probability of all these
+requirements is at least
+\[
+ \left(\frac{f}{16(r-1)}\right)^{r-1}r!(r-1)!
+ \ge\left(\frac{f(r-1)}{16e^2}\right)^{r-1}
+ \ge32^{-(r-1)}\ge e^{-40/f}.
+\]
+Here the standard elementary factorial bound $q!\ge(q/e)^q$ follows by
+integrating $\log x$, and $f(r-1)\ge7$, $e<3$, $r-1\le8/f$, and $\log32<5$
+give the final two inequalities. Multiply the two independent probabilities.
+This calculation bounds an already known absorption floor; the new lower result
+is Theorem~\ref{thm:balanced}, not the absorption scale.
+\end{proof}
+
+\begin{theorem}[Joint exponential-scale classification]\label{thm:joint}
+For every integer $n\ge128$, every $0<f\le1/1024$, and every
+$0<\delta<1/2$, write $x=\min\{n,1/f\}$. Then
+\begin{equation}\label{eq:joint}
+ \boxed{\quad
+ \frac18 e^{x/512}\log(n/\delta)
+ \ \le\ K_{n,f}(\delta)\ \le\
+ 3e^{40x}\log(n/\delta).\quad}
+\end{equation}
+Thus the actual worst-case bipartition-cover requirement has joint scale
+$e^{\Theta(\min\{n,1/f\})}\log(n/\delta)$, with universal constants in the
+exponent. This does not identify the optimal exponential constants or multiplicative
+prefactors. The earlier finite bounds continue to apply outside the displayed range.
+\end{theorem}
+\begin{proof}
+Choose $m$ as the largest power of two at most $\min\{n/4,1/(32f)\}$.
+Then $m\ge32$, $n\ge4m$, $fm\le1/32$, and $64m\ge x$.
+Set $M=\lfloor n/(2m)\rfloor\ge2$ and
+$R=\log(M/[-\log(1-\delta)])$. Since
+$-\log(1-\delta)\le2\delta$ and $n<2m(M+1)\le3mM$,
+\[
+ R\ge\log(M/(2\delta))\ge\log2,\qquad
+ \log(n/\delta)\le R+\log(6m).
+\]
+For $m\ge32$, $\log(6m)\le m/4$, $\log2\ge1/2$, and
+$1+m/2\le2e^{m/8}$. Hence
+$\log(n/\delta)\le2e^{m/8}R$.
+Combining with \eqref{eq:balanced-lower} gives
+$K_{n,f}(\delta)\ge e^{m/8}\log(n/\delta)/8
+\ge e^{x/512}\log(n/\delta)/8$.
+This step accounts explicitly for the few-block regime $m\asymp n$; a logarithm
+in $n$ is not inferred from having only two independent blocks.
+For completeness, $\log(6m)\le m/4$ follows from
+$\log(6m)=\log192+\log(m/32)\le8+m/32-1$.
+The inequality $1+m/2\le2e^{m/8}$ follows by squaring
+$1+m/16\le e^{m/16}$ and using $m\ge32$.
+
+For the upper bound, \eqref{eq:absorption-explicit} and the union bound give
+\[K_{n,f}(\delta)\le2e^{40/f}\log(n/\delta)+1
+\le3e^{40/f}\log(n/\delta).\]
+Also $\rho_n^{-1}\le n2^n$ in \eqref{eq:rho}, so the uniform cap gives
+$K_{n,f}(\delta)\le2e^{2n}\log(n/\delta)$.
+Taking the better of these two bounds proves the right side of \eqref{eq:joint}.
+\end{proof}
+
+\begin{corollary}[Exponential candidate-space bottleneck]\label{cor:separation}
+There are finite positive species trees for which bipartition cover needs
+exponentially more loci than exact unrestricted quartet-score optimization.
+In particular, along $m=2^r\to\infty$, $n=4m$, and $f=1/(32m)$, fixed-confidence
+cover needs $e^{\Omega(m)}$ loci, while the established ASTRAL* sufficient bound is
+$O(m^2\log m)$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:balanced} with two blocks. The unrestricted ASTRAL* bound
+is the published $O(f^{-2}\log(n/\delta))$ quartet concentration guarantee
+\cite{shekhar}, applied to the same trees; their unrooted internal lengths are
+at least $f$. A search restricted to observed gene-tree splits cannot output the
+species tree until cover occurs. This comparison concerns that restriction. It
+does not apply automatically to implementations that add unobserved candidate splits.
+\end{proof}
 
 \section{Formal and computational scope}
 The Lean project uses the same finite weighted laws and independent-locus
 missing-target recursion as Theorems~\ref{thm:upper} and~\ref{thm:moment}.
 The correspondence is as follows; the full target list is in the package metadata.
-\begin{center}\small
-\begin{tabular}{p{0.19\textwidth}p{0.72\textwidth}}
+\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.72\textwidth}}
 \toprule
 Paper & Lean declarations and exact scope\\\midrule
+\endhead
 Lemma 1 & \texttt{clade\_floor\_minimum}, \texttt{universal\_floor\_even},
 \texttt{universal\_floor\_odd}: the exact rational minimum.\\
 Theorem 2 & \texttt{cover\_union\_bound}, \texttt{cover\_uniform\_bound},
@@ -409,9 +606,23 @@ Theorem~\ref{thm:triples} & \texttt{crossing\_cherry\_pairs},
 split incompatibility, and finite exponential/logarithmic inequalities.\\
 Corollary~\ref{cor:interpolation} & \texttt{fixed\_length\_transfer},
 \texttt{perturbed\_confidence\_obstruction}, using Lemma~\ref{lem:transfer}'s
-finite coupled-law inequality.\\\bottomrule
-\end{tabular}
-\end{center}
+finite coupled-law inequality.\\
+Lemma~\ref{lem:budget} & \texttt{balanced\_budget\_formula}, \texttt{balanced\_budget\_bound},
+\texttt{balanced\_hazard\_small}, \texttt{finite\_merger\_tail}: deterministic rate sum and
+finite Markov bound from the stated Poisson exponential-moment input.\\
+Theorem~\ref{thm:balanced} & \texttt{crossing\_clade\_witness},
+\texttt{balanced\_binomial\_embedding}, \texttt{balanced\_monophyly\_bound},
+\texttt{balanced\_escape\_bounds}, \texttt{blocker\_probability\_monotone},
+\texttt{balanced\_block\_sample\_bound}: literal incompatibility, rooted clade formula,
+escape envelope, and finite Bernoulli-product obstruction.\\
+Lemma~\ref{lem:absorption} & \texttt{absorption\_waiting\_factor},
+\texttt{factorial\_third\_lower}: elementary scalar inputs. The infinite-waiting-time
+probability representation remains credited background.\\
+Theorem~\ref{thm:joint} & \texttt{packing\_log\_absorption}, \texttt{joint\_scale\_lower},
+\texttt{joint\_scale\_upper}: confidence logarithm and exponential-scale assembly
+under the displayed deterministic packing inequalities.\\\bottomrule
+\end{longtable}
+\normalsize
 The standard MSC monophyly formula and species-clade comparison, Kingman split
 formula, label exchangeability, continuous exponential waiting law, sampling
 consistency, and central-binomial asymptotic are cited model inputs. They are not new
@@ -428,13 +639,34 @@ realization are given explicitly in the proof, outside the finite-law Lean model
 The fixed-$f$ absorption floor and its positivity in \eqref{eq:fixed-upper} are
 credited prior inputs, not new formal targets.
 
+The balanced-block extension has 15 additional targets (54 in total). The first
+mixed-clade incompatibility is formalized through four explicit finite-set witnesses.
+The deterministic balanced population-rate sum, finite-count exponential Markov bound,
+actual Kingman clade formula bound, escape envelope, independent-block monotonicity,
+and packing/logarithmic scale inequalities are proved in the sources. The finite-law
+merger-tail theorem takes its exponential-moment bound as an explicit input; Poisson
+uniformization and the Poisson moment identity justify this input in the manuscript.
+The continuous process coupling, its first-mixed-merger interpretation, independence
+across disjoint population schedules, waiting-time/absorption probability representation,
+and the finite ultrametric tree realization are analytical model bridges, not admitted
+Lean results or new axioms. Selecting the largest admissible dyadic block size and
+interpreting asymptotic notation are elementary manuscript bookkeeping. The joint
+formal lower bound takes the resulting explicit packing inequalities as hypotheses.
+The ASTRAL* comparison uses the published concentration theorem, not a new Lean
+formalization of the ASTRAL estimator.
+
 The independent checker generates all rooted labelled Kingman trees through seven
 taxa from the root-split recursion, derives clades and unrooted splits from the actual
 trees, and checks the formulas and collision inequality. It also checks arbitrary
 dependent hit-set laws, the exact moment identities, and rational coefficient bounds.
 A separate exact checker enumerates Bernoulli bit arrays for the independent-block
 formula and verifies the wrong-pair exclusion on literal genealogical trees.
-These finite checks support the general proofs and do not replace them.
+The joint-scale checker adds exact rational Kingman pure-death transition laws at
+rational $e^{-f}$, checks the actual balanced merger-count moments, enumerates persistent
+mixed clades on literal genealogies, and verifies finite absorption products. It passes
+65,736 exact checks and 96 numerical scalar cross-checks at 100-digit precision.
+The numerical checks are not certified interval proofs. These finite checks support
+the general proofs and do not replace them.
 The CLI computes a conservative integer sample cap using exact rational floors and
 outward decimal rounding. Lean compilation, kernel checking, Comparator and NanoDa
 have not been run. A source draft cannot establish successful elaboration.
