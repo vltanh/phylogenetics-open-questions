@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Exact sanity checks; they do not substitute for the unrestricted proof."""
 from fractions import Fraction as Q
-from itertools import combinations, product
+from itertools import combinations, permutations, product
+from collections import Counter
 from pathlib import Path
 import json
 
@@ -112,6 +113,106 @@ def pooling_check():
             "equal_weight_nonassociativity_total_variation": "1/4"}
 
 
+
+def priority_check():
+    """Check all seeds, subsets and symmetries on four abstract states."""
+    states = tuple(range(4))
+    seeds = list(permutations(states))
+    profiles = [frozenset(i for i in states if mask & (1 << i)) for mask in range(1, 16)]
+    choose = lambda seed, profile: min(profile, key=lambda i: seed[i])
+    laws = {}
+    for profile in profiles:
+        counts = Counter(choose(seed, profile) for seed in seeds)
+        law = tuple(Q(counts[i], len(seeds)) for i in states)
+        assert all(law[i] == (Q(1, len(profile)) if i in profile else 0) for i in states)
+        laws[profile] = law
+    grouping = assoc = neutral = 0
+    for seed in seeds:
+        op = lambda x, y: choose(seed, {x, y})
+        for x, y, z in product(states, repeat=3):
+            assert op(op(x, y), z) == op(x, op(y, z))
+            assert op(x, y) == op(y, x) and op(x, x) == x
+            assert op(x, y) in (x, y)
+            assoc += 1
+        for p, q in product(profiles, repeat=2):
+            assert choose(seed, p | q) == op(choose(seed, p), choose(seed, q))
+            grouping += 1
+    for relabel in seeds:
+        for profile in profiles:
+            mapped = frozenset(relabel[i] for i in profile)
+            assert laws[mapped] == push(laws[profile], relabel, 4)
+            neutral += 1
+    return {"states": 4, "persistent_seeds": len(seeds),
+            "nonempty_profiles": len(profiles), "associativity_checks": assoc,
+            "grouping_checks": grouping, "neutrality_checks": neutral,
+            "uniform_distinct_input_laws": len(laws)}
+
+
+def four_taxon_check():
+    """Literal hierarchy certificates for the analytic 5/6 and 1/12 proof."""
+    n, full = 4, 15
+    mandatory = {0, full, *(1 << i for i in range(n))}
+    optional = [c for c in range(1, full) if c.bit_count() >= 2]
+    laminar = lambda h: all(not (c & d) or c & d in (c, d) for c in h for d in h)
+    trees = []
+    for bits in product((False, True), repeat=len(optional)):
+        h = frozenset(mandatory | {c for c, keep in zip(optional, bits) if keep})
+        if laminar(h):
+            trees.append(h)
+    assert len(trees) == 26
+    splits = lambda h: all(any(a and b and not (a & b) and (a | b) == c
+                                for a in h for b in h)
+                           for c in h if c.bit_count() > 1)
+    binary = [h for h in trees if splits(h)]
+    assert len(binary) == 15
+    assert all((h in binary) == (len(h) == 2 * n) for h in trees)
+    display = lambda h, a, b, c: any(
+        cluster & (1 << a) and cluster & (1 << b) and not cluster & (1 << c)
+        for cluster in h)
+    restrict = lambda h, support: frozenset(c & support for c in h)
+    rename = lambda h, perm: frozenset(
+        sum(1 << perm[i] for i in range(n) if cluster & (1 << i)) for cluster in h)
+    first = frozenset((0, 1, 2, 4, 8, 3, 7, 15))
+    second = frozenset((0, 1, 2, 4, 8, 5, 7, 15))
+    third = frozenset((0, 1, 2, 4, 8, 6, 14, 15))
+    profile = (first, second, third)
+    assert all(h in binary and display(h, 1, 2, 3) for h in profile)
+    abc = tuple(restrict(h, 7) for h in profile)
+    abd = tuple(restrict(h, 11) for h in profile)
+    assert display(abc[0], 0, 1, 2) and display(abc[1], 0, 2, 1)
+    assert display(abc[2], 1, 2, 0)
+    assert abd[0] == abd[1] and display(abd[0], 0, 1, 3) and display(abd[2], 1, 3, 0)
+    pair = (abd[0], abd[2])
+    assert Counter(rename(h, (1, 0, 2, 3)) for h in abc) == Counter(abc)
+    assert Counter(rename(h, (2, 1, 0, 3)) for h in abc) == Counter(abc)
+    assert Counter(rename(h, (3, 1, 2, 0)) for h in pair) == Counter(pair)
+    restriction_checks = 0
+    for h in trees:
+        assert not display(h, 1, 2, 3) or display(h, 1, 2, 0) or display(h, 0, 1, 3)
+        for a, b, c in permutations(range(n), 3):
+            assert sum((display(h, a, b, c), display(h, a, c, b), display(h, b, c, a))) <= 1
+            for support in (7, 11):
+                if all(support & (1 << i) for i in (a, b, c)):
+                    assert display(restrict(h, support), a, b, c) == display(h, a, b, c)
+                    restriction_checks += 1
+    assert Q(1, 3) + Q(1, 2) == Q(5, 6)
+    assert (1 - Q(5, 6)) / 2 == Q(1, 12)
+    # The classical persistent-priority law is uniform over distinct inputs.
+    # Its full profile has three states, whose ABD restrictions have multiplicities 2:1.
+    priority_push = Counter(abd)
+    projected = {h: Q(count, 3) for h, count in priority_push.items()}
+    restricted = {h: Q(1, 2) for h in pair}
+    tv = sum(abs(projected[h] - restricted[h]) for h in pair) / 2
+    assert tv == Q(1, 6)
+    return {"rooted_four_taxon_hierarchies": len(trees), "binary_hierarchies": len(binary),
+            "witness_inputs": [sorted(h) for h in profile],
+            "profile_symmetries": 3, "cover_checks": len(trees),
+            "restriction_triple_checks": restriction_checks,
+            "analytic_upper_bound": "5/6", "worst_restriction_error_lower_bound": "1/12",
+            "priority_witness_restriction_tv": str(tv),
+            "linear_programming_needed_for_proof": False}
+
+
 def main():
     grids = [grid_check(2, d) for d in (1, 2, 3, 4)]
     grids += [grid_check(3, d) for d in (1, 2, 3, 4)]
@@ -119,6 +220,7 @@ def main():
     assert all(r["associative"] == {2: 2, 3: 9, 4: 76}[r["states"]] for r in grids)
     report = {"arithmetic": "exact integers and fractions", "kernel_grids": grids,
               "empirical": empirical_check(), "pooling": pooling_check(),
+              "persistent_priority": priority_check(), "four_taxon": four_taxon_check(),
               "lean_compiled": False,
               "scope": "finite checks support, but do not prove, the unrestricted theorem"}
     out = Path(__file__).with_name("verification.json")

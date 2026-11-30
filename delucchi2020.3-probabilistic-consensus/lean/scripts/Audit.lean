@@ -6,6 +6,9 @@ import all StochasticConsensus.Projections
 import all StochasticConsensus.Rigidity
 import all StochasticConsensus.Transfer
 import all StochasticConsensus.Empirical
+import all StochasticConsensus.FiniteLaw
+import all StochasticConsensus.Coupled
+import all StochasticConsensus.TreeObstruction
 import all StochasticConsensus.Solution
 
 /-! Optional kernel axiom audit, prepared but not executed.

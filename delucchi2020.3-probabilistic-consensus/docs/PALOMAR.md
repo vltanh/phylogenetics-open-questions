@@ -1,6 +1,6 @@
 # Palomar submission package
 
-**Prepared draft. Catalogue status Partial; main theorem Claimed. Lean uncompiled.**
+**Prepared draft. Catalogue status Partial; new obstruction theorems Claimed. Lean uncompiled.**
 
 The package follows the repository's
 `fischer2025-perfect.3-fixing-taxon-extremum` layout. Its mathematical proof is
@@ -27,14 +27,16 @@ project is in `lean/`, with the reference Lean/Mathlib toolchain pinned to
 Challenge and Solution independently import only `Mathlib`. Both use namespace
 `StochasticConsensusChallenge` and identical literal definitions. The Solution
 is generated directly from the proof library; it does not import the Challenge
-or replace copied structures with aliases. The Comparator has 19 theorem targets.
-The Challenge's 19 placeholders are intentional; the Solution and proof library
+or replace copied structures with aliases. The Comparator has 36 theorem targets.
+The Challenge's 36 placeholders are intentional; the Solution and proof library
 have none. Only Lean's standard `propext`, `Classical.choice` and `Quot.sound`
 are permitted by the configuration.
 
-The rooted-tree application retains the published deterministic obstruction as
-an explicit `no_deterministic` hypothesis. No tree-encoding theorem or external
-five-taxon certificate is silently assumed as a new axiom.
+The separate five-taxon application retains the published deterministic
+obstruction as an explicit `no_deterministic` hypothesis. The new four-taxon
+obstruction instead encodes binary input hierarchies, restrictions, relabelings,
+profile symmetries and the cluster cover literally, with no external
+impossibility hypothesis. No external result is silently declared as an axiom.
 
 ## Reproduce the prepared package
 

@@ -506,3 +506,687 @@ theorem mass_aware_assoc (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
 
 end
 end StochasticConsensusChallenge
+
+/-! Source module: StochasticConsensus/FiniteLaw.lean -/
+namespace StochasticConsensusChallenge
+open scoped BigOperators
+noncomputable section
+
+variable {S T V : Type*} [Fintype S] [Fintype T] [Fintype V]
+  [DecidableEq S] [DecidableEq T] [DecidableEq V]
+
+/-- A literal finite probability law. -/
+structure Law (S : Type*) [Fintype S] where
+  mass : S → ℝ
+  nonneg : ∀ x, 0 ≤ mass x
+  total : ∑ x, mass x = 1
+
+@[ext] theorem Law.ext_mass {p q : Law S} (h : ∀ x, p.mass x = q.mass x) : p = q := by
+  cases p with
+  | mk pm pn pt =>
+    cases q with
+    | mk qm qn qt =>
+      have he : pm = qm := funext h
+      cases he
+      rfl
+
+def Law.map (p : Law S) (f : S → T) : Law T where
+  mass := push f p.mass
+  nonneg := by
+    intro t
+    unfold push
+    apply Finset.sum_nonneg
+    intro s hs
+    split_ifs
+    · exact p.nonneg s
+    · exact le_rfl
+  total := by
+    unfold push
+    rw [Finset.sum_comm]
+    simpa [eq_comm] using p.total
+
+def Law.event (p : Law S) (A : S → Prop) : ℝ := by
+  classical
+  exact ∑ x, if A x then p.mass x else 0
+
+theorem Law.event_congr (p : Law S) {A B : S → Prop}
+    (h : ∀ x, A x ↔ B x) : p.event A = p.event B := by
+  classical
+  unfold Law.event
+  apply Finset.sum_congr rfl
+  intro x hx
+  simp only [h x]
+
+theorem Law.event_nonneg (p : Law S) (A : S → Prop) : 0 ≤ p.event A := by
+  classical
+  unfold Law.event
+  apply Finset.sum_nonneg
+  intro x hx
+  split_ifs
+  · exact p.nonneg x
+  · exact le_rfl
+
+theorem Law.event_le_one (p : Law S) (A : S → Prop) : p.event A ≤ 1 := by
+  classical
+  rw [← p.total]
+  unfold Law.event
+  apply Finset.sum_le_sum
+  intro x hx
+  split_ifs
+  · exact le_rfl
+  · exact p.nonneg x
+
+theorem Law.event_eq_one_of_forall (p : Law S) {A : S → Prop} (h : ∀ x, A x) :
+    p.event A = 1 := by
+  classical
+  simpa [Law.event, h] using p.total
+
+theorem Law.event_mono (p : Law S) {A B : S → Prop} (h : ∀ x, A x → B x) :
+    p.event A ≤ p.event B := by
+  classical
+  unfold Law.event
+  apply Finset.sum_le_sum
+  intro x hx
+  by_cases ha : A x
+  · simp [ha, h x ha]
+  · by_cases hb : B x
+    · simpa [ha, hb] using p.nonneg x
+    · simp [ha, hb]
+
+theorem Law.event_union_le (p : Law S) (A B : S → Prop) :
+    p.event (fun x => A x ∨ B x) ≤ p.event A + p.event B := by
+  classical
+  unfold Law.event
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_le_sum
+  intro x hx
+  by_cases ha : A x <;> by_cases hb : B x <;>
+    simp [ha, hb] <;> linarith [p.nonneg x]
+
+theorem Law.event_union_eq_add (p : Law S) (A B : S → Prop)
+    (hd : ∀ x, 0 < p.mass x → ¬ (A x ∧ B x)) :
+    p.event (fun x => A x ∨ B x) = p.event A + p.event B := by
+  classical
+  unfold Law.event
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro x hx
+  by_cases ha : A x
+  · by_cases hb : B x
+    · have hz : p.mass x = 0 := le_antisymm
+        (le_of_not_gt (fun hp => hd x hp ⟨ha, hb⟩)) (p.nonneg x)
+      simp [ha, hb, hz]
+    · simp [ha, hb]
+  · simp [ha]
+
+theorem Law.event_two_le_one (p : Law S) (A B : S → Prop)
+    (hd : ∀ x, 0 < p.mass x → ¬ (A x ∧ B x)) :
+    p.event A + p.event B ≤ 1 := by
+  rw [← p.event_union_eq_add A B hd]
+  exact p.event_le_one _
+
+theorem Law.event_three_le_one (p : Law S) (A B C : S → Prop)
+    (hab : ∀ x, 0 < p.mass x → ¬ (A x ∧ B x))
+    (hac : ∀ x, 0 < p.mass x → ¬ (A x ∧ C x))
+    (hbc : ∀ x, 0 < p.mass x → ¬ (B x ∧ C x)) :
+    p.event A + p.event B + p.event C ≤ 1 := by
+  rw [← p.event_union_eq_add A B hab]
+  apply p.event_two_le_one
+  intro x hp h
+  rcases h.1 with ha | hb
+  · exact hac x hp ⟨ha, h.2⟩
+  · exact hbc x hp ⟨hb, h.2⟩
+
+theorem Law.event_map (p : Law S) (f : S → T) (A : T → Prop) :
+    (p.map f).event A = p.event (fun x => A (f x)) := by
+  classical
+  change (∑ t, if A t then (∑ s, if f s = t then p.mass s else 0) else 0) =
+    ∑ s, if A (f s) then p.mass s else 0
+  calc
+    (∑ t, if A t then (∑ s, if f s = t then p.mass s else 0) else 0) =
+        ∑ t, ∑ s, if A t then (if f s = t then p.mass s else 0) else 0 := by
+      apply Finset.sum_congr rfl
+      intro t ht
+      by_cases h : A t <;> simp [h]
+    _ = ∑ s, ∑ t, if A t then (if f s = t then p.mass s else 0) else 0 :=
+      Finset.sum_comm
+    _ = ∑ s, if A (f s) then p.mass s else 0 := by
+      apply Finset.sum_congr rfl
+      intro s hs
+      rw [Finset.sum_eq_single (f s)]
+      · simp
+      · intro t ht hne
+        simp [Ne.symm hne]
+      · simp
+
+theorem Law.mass_eq_event (p : Law S) (s : S) :
+    p.mass s = p.event (fun x => x = s) := by
+  classical
+  simp [Law.event]
+
+theorem Law.map_map (p : Law S) (f : S → T) (g : T → V) :
+    (p.map f).map g = p.map (g ∘ f) := by
+  apply Law.ext_mass
+  intro v
+  rw [((p.map f).map g).mass_eq_event v, (p.map (g ∘ f)).mass_eq_event v]
+  rw [Law.event_map, Law.event_map, Law.event_map]
+  rfl
+
+def Law.uniform (S : Type*) [Fintype S] [Nonempty S] : Law S where
+  mass _ := (Fintype.card S : ℝ)⁻¹
+  nonneg _ := inv_nonneg.mpr (Nat.cast_nonneg _)
+  total := by
+    have hn : (Fintype.card S : ℝ) ≠ 0 := by
+      exact_mod_cast (Fintype.card_ne_zero : Fintype.card S ≠ 0)
+    simp [Finset.sum_const, nsmul_eq_mul, hn]
+
+theorem Law.uniform_reindex [Nonempty S] (f : S → T) (e : Equiv.Perm S) :
+    (Law.uniform S).map (f ∘ e) = (Law.uniform S).map f := by
+  apply Law.ext_mass
+  intro t
+  exact e.sum_comp (fun s => if f s = t then (Fintype.card S : ℝ)⁻¹ else 0)
+
+theorem Law.map_const_mass (p : Law S) (t : T) :
+    (p.map (fun _ => t)).mass = point t := by
+  classical
+  ext z
+  by_cases h : t = z
+  · subst z
+    simpa [Law.map, push, point] using p.total
+  · simp [Law.map, push, point, h, Ne.symm h]
+
+/-- The four-taxon argument only needs these three event inequalities. -/
+theorem event_five_sixths (p : Law S) (A B C : S → Prop)
+    (hcover : ∀ x, C x → A x ∨ B x)
+    (hA : p.event A ≤ (1 : ℝ) / 3) (hB : p.event B ≤ (1 : ℝ) / 2) :
+    p.event C ≤ (5 : ℝ) / 6 := by
+  have hm := p.event_mono hcover
+  have hu := p.event_union_le A B
+  linarith
+
+theorem event_five_sixths_robust (p : Law S) (A B C : S → Prop)
+    (hcover : ∀ x, C x → A x ∨ B x) (ε₁ ε₂ : ℝ)
+    (hA : p.event A ≤ (1 : ℝ) / 3 + ε₁)
+    (hB : p.event B ≤ (1 : ℝ) / 2 + ε₂) :
+    p.event C ≤ (5 : ℝ) / 6 + ε₁ + ε₂ := by
+  have hm := p.event_mono hcover
+  have hu := p.event_union_le A B
+  linarith
+
+theorem one_twelfth_error (ε₁ ε₂ : ℝ) (h : 1 ≤ (5 : ℝ) / 6 + ε₁ + ε₂) :
+    (1 : ℝ) / 12 ≤ max ε₁ ε₂ := by
+  have h₁ := le_max_left ε₁ ε₂
+  have h₂ := le_max_right ε₁ ε₂
+  linarith
+
+end
+end StochasticConsensusChallenge
+
+/-! Source module: StochasticConsensus/Coupled.lean -/
+namespace StochasticConsensusChallenge
+open scoped BigOperators
+noncomputable section
+
+variable {S : Type*} [Fintype S] [LinearOrder S]
+
+/-- The auxiliary order is transported by a single, persistent random permutation. -/
+def priorityOp (e : Equiv.Perm S) (x y : S) : S := e.symm (min (e x) (e y))
+
+theorem priorityOp_comm (e : Equiv.Perm S) (x y : S) :
+    priorityOp e x y = priorityOp e y x := by simp [priorityOp, min_comm]
+
+theorem priorityOp_idem (e : Equiv.Perm S) (x : S) : priorityOp e x x = x := by
+  simp [priorityOp]
+
+theorem priorityOp_assoc (e : Equiv.Perm S) (x y z : S) :
+    priorityOp e (priorityOp e x y) z = priorityOp e x (priorityOp e y z) := by
+  simp [priorityOp, min_assoc]
+
+theorem priorityOp_conservative (e : Equiv.Perm S) (x y : S) :
+    priorityOp e x y = x ∨ priorityOp e x y = y := by
+  by_cases h : e x ≤ e y
+  · left; simp [priorityOp, min_eq_left h]
+  · right; simp [priorityOp, min_eq_right (le_of_not_ge h)]
+
+/-- A nonempty profile is represented by its set of distinct input states. -/
+def priorityChoice (e : Equiv.Perm S) (P : Finset S) (hP : P.Nonempty) : S :=
+  e.symm ((P.image e).min' (hP.image e))
+
+theorem priorityChoice_mem (e : Equiv.Perm S) (P : Finset S) (hP : P.Nonempty) :
+    priorityChoice e P hP ∈ P := by
+  obtain ⟨x, hx, he⟩ := Finset.mem_image.mp (Finset.min'_mem (P.image e) (hP.image e))
+  unfold priorityChoice
+  rw [← he, Equiv.symm_apply_apply]
+  exact hx
+
+theorem priorityChoice_le (e : Equiv.Perm S) (P : Finset S) (hP : P.Nonempty)
+    {x : S} (hx : x ∈ P) : e (priorityChoice e P hP) ≤ e x := by
+  unfold priorityChoice
+  rw [Equiv.apply_symm_apply]
+  exact Finset.min'_le _ _ (Finset.mem_image.mpr ⟨x, hx, rfl⟩)
+
+theorem priorityChoice_unique (e : Equiv.Perm S) (P : Finset S) (hP : P.Nonempty)
+    (x : S) (hx : x ∈ P) (hle : ∀ y ∈ P, e x ≤ e y) :
+    priorityChoice e P hP = x := by
+  apply e.injective
+  exact le_antisymm (priorityChoice_le e P hP hx)
+    (hle _ (priorityChoice_mem e P hP))
+
+@[simp] theorem priorityChoice_singleton (e : Equiv.Perm S) (x : S) :
+    priorityChoice e {x} (Finset.singleton_nonempty x) = x := by
+  simp [priorityChoice]
+
+/-- All binary merge trees give the same output with the same random seed. -/
+theorem priorityChoice_union (e : Equiv.Perm S) (P Q : Finset S)
+    (hP : P.Nonempty) (hQ : Q.Nonempty) :
+    priorityChoice e (P ∪ Q) (hP.mono Finset.subset_union_left) =
+      priorityOp e (priorityChoice e P hP) (priorityChoice e Q hQ) := by
+  apply priorityChoice_unique
+  · rcases priorityOp_conservative e (priorityChoice e P hP) (priorityChoice e Q hQ)
+      with h | h
+    · rw [h]
+      exact Finset.mem_union_left _ (priorityChoice_mem e P hP)
+    · rw [h]
+      exact Finset.mem_union_right _ (priorityChoice_mem e Q hQ)
+  · intro x hx
+    rcases Finset.mem_union.mp hx with hx | hx
+    · calc
+        e (priorityOp e (priorityChoice e P hP) (priorityChoice e Q hQ)) =
+            min (e (priorityChoice e P hP)) (e (priorityChoice e Q hQ)) := by
+              simp [priorityOp]
+        _ ≤ e (priorityChoice e P hP) := min_le_left _ _
+        _ ≤ e x := priorityChoice_le e P hP hx
+    · calc
+        e (priorityOp e (priorityChoice e P hP) (priorityChoice e Q hQ)) =
+            min (e (priorityChoice e P hP)) (e (priorityChoice e Q hQ)) := by
+              simp [priorityOp]
+        _ ≤ e (priorityChoice e Q hQ) := min_le_right _ _
+        _ ≤ e x := priorityChoice_le e Q hQ hx
+
+/-- Relabeling is absorbed by a bijection of the finite seed space. -/
+def prioritySeedChange (g : Equiv.Perm S) : Equiv.Perm (Equiv.Perm S) where
+  toFun e := g.symm.trans e
+  invFun e := g.trans e
+  left_inv e := by ext x; simp
+  right_inv e := by ext x; simp
+
+theorem priorityChoice_equivariant (g e : Equiv.Perm S)
+    (P : Finset S) (hP : P.Nonempty) :
+    priorityChoice (prioritySeedChange g e) (P.image g) (hP.image g) =
+      g (priorityChoice e P hP) := by
+  apply priorityChoice_unique
+  · exact Finset.mem_image.mpr ⟨priorityChoice e P hP, priorityChoice_mem e P hP, rfl⟩
+  · intro y hy
+    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
+    simpa [prioritySeedChange] using priorityChoice_le e P hP hx
+
+def priorityLaw (P : Finset S) (hP : P.Nonempty) : Law S :=
+  (Law.uniform (Equiv.Perm S)).map (fun e => priorityChoice e P hP)
+
+theorem priorityLaw_unanimous (x : S) :
+    (priorityLaw {x} (Finset.singleton_nonempty x)).mass = point x := by
+  simpa only [priorityLaw, priorityChoice_singleton] using
+    (Law.uniform (Equiv.Perm S)).map_const_mass x
+
+/-- Every unanimous predicate holds with probability one, not only tree triples. -/
+theorem priorityLaw_pareto (P : Finset S) (hP : P.Nonempty) (A : S → Prop)
+    (hA : ∀ x ∈ P, A x) : (priorityLaw P hP).event A = 1 := by
+  rw [priorityLaw, Law.event_map]
+  apply Law.event_eq_one_of_forall
+  intro e
+  exact hA _ (priorityChoice_mem e P hP)
+
+/-- Neutrality holds in distribution, even though a fixed seed need not be neutral. -/
+theorem priorityLaw_neutral (g : Equiv.Perm S) (P : Finset S) (hP : P.Nonempty) :
+    priorityLaw (P.image g) (hP.image g) = (priorityLaw P hP).map g := by
+  unfold priorityLaw
+  calc
+    (Law.uniform (Equiv.Perm S)).map (fun e => priorityChoice e (P.image g) (hP.image g)) =
+        (Law.uniform (Equiv.Perm S)).map
+          ((fun e => priorityChoice e (P.image g) (hP.image g)) ∘ prioritySeedChange g) :=
+      (Law.uniform_reindex _ (prioritySeedChange g)).symm
+    _ = (Law.uniform (Equiv.Perm S)).map (fun e => g (priorityChoice e P hP)) := by
+      congr 1
+      funext e
+      exact priorityChoice_equivariant g e P hP
+    _ = ((Law.uniform (Equiv.Perm S)).map (fun e => priorityChoice e P hP)).map g :=
+      (Law.map_map _ _ _).symm
+
+/-- Repeating an input cannot change a persistent idempotent fold. -/
+theorem shared_fold_repeat (m : S → S → S) (hi : ∀ x, m x x = x) (x y : S) :
+    m (m x x) y = m x y := by rw [hi x]
+
+end
+end StochasticConsensusChallenge
+
+/-! Source module: StochasticConsensus/TreeObstruction.lean -/
+namespace StochasticConsensusChallenge
+namespace FourTaxon
+noncomputable section
+open scoped BigOperators
+
+abbrev Taxon := Fin 4
+abbrev Cluster := Finset Taxon
+abbrev TreeState := Finset Cluster
+
+/-- A rooted hierarchy, with an empty-set sentinel that makes restriction literal. -/
+def HierarchyOn (U : Cluster) (H : TreeState) : Prop :=
+  (∀ C ∈ H, C ⊆ U) ∧ ∅ ∈ H ∧ U ∈ H ∧
+    (∀ x ∈ U, {x} ∈ H) ∧
+      ∀ C ∈ H, ∀ D ∈ H, Disjoint C D ∨ C ⊆ D ∨ D ⊆ C
+
+/-- Every nonsingleton cluster splits into two nonempty child clusters. -/
+def BinaryOn (U : Cluster) (H : TreeState) : Prop :=
+  HierarchyOn U H ∧ ∀ C ∈ H, 1 < C.card →
+    ∃ A ∈ H, ∃ B ∈ H, A.Nonempty ∧ B.Nonempty ∧ Disjoint A B ∧ A ∪ B = C
+
+def Displays (H : TreeState) (a b c : Taxon) : Prop :=
+  ∃ C ∈ H, a ∈ C ∧ b ∈ C ∧ c ∉ C
+
+def restrictTree (V : Cluster) (H : TreeState) : TreeState :=
+  H.image (fun C => C ∩ V)
+
+def relabelTree (e : Equiv.Perm Taxon) (H : TreeState) : TreeState :=
+  H.image (fun C => C.image e)
+
+theorem displays_symm (H : TreeState) (a b c : Taxon) :
+    Displays H a b c ↔ Displays H b a c := by
+  constructor <;> rintro ⟨C, hC, ha, hb, hc⟩ <;> exact ⟨C, hC, hb, ha, hc⟩
+
+theorem displays_exclusive {U : Cluster} {H : TreeState}
+    (hH : HierarchyOn U H) (a b c : Taxon) :
+    ¬ (Displays H a b c ∧ Displays H a c b) := by
+  rintro ⟨⟨C, hC, haC, hbC, hcC⟩, ⟨D, hD, haD, hcD, hbD⟩⟩
+  rcases hH.2.2.2.2 C hC D hD with hd | hCD | hDC
+  · exact Finset.disjoint_left.mp hd haC haD
+  · exact hbD (hCD hbC)
+  · exact hcC (hDC hcD)
+
+/-- The cover underlying the obstruction needs no laminarity assumption. -/
+theorem displays_cover (H : TreeState) (a b c d : Taxon) :
+    Displays H b c d → Displays H b c a ∨ Displays H a b d := by
+  rintro ⟨C, hC, hb, hc, hd⟩
+  by_cases ha : a ∈ C
+  · exact Or.inr ⟨C, hC, ha, hb, hd⟩
+  · exact Or.inl ⟨C, hC, hb, hc, ha⟩
+
+theorem displays_restrict (V : Cluster) (H : TreeState) (a b c : Taxon)
+    (ha : a ∈ V) (hb : b ∈ V) (hc : c ∈ V) :
+    Displays (restrictTree V H) a b c ↔ Displays H a b c := by
+  constructor
+  · rintro ⟨D, hD, haD, hbD, hcD⟩
+    obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hD
+    exact ⟨C, hC, (Finset.mem_inter.mp haD).1, (Finset.mem_inter.mp hbD).1,
+      fun h => hcD (Finset.mem_inter.mpr ⟨h, hc⟩)⟩
+  · rintro ⟨C, hC, haC, hbC, hcC⟩
+    exact ⟨C ∩ V, Finset.mem_image.mpr ⟨C, hC, rfl⟩,
+      Finset.mem_inter.mpr ⟨haC, ha⟩, Finset.mem_inter.mpr ⟨hbC, hb⟩,
+      fun h => hcC (Finset.mem_inter.mp h).1⟩
+
+theorem mem_image_perm (e : Equiv.Perm Taxon) (C : Cluster) (x : Taxon) :
+    e x ∈ C.image e ↔ x ∈ C := by
+  constructor
+  · intro h
+    obtain ⟨y, hy, he⟩ := Finset.mem_image.mp h
+    have hyx : y = x := e.injective he
+    simpa only [hyx] using hy
+  · intro h
+    exact Finset.mem_image.mpr ⟨x, h, rfl⟩
+
+theorem displays_relabel (e : Equiv.Perm Taxon) (H : TreeState) (a b c : Taxon) :
+    Displays (relabelTree e H) (e a) (e b) (e c) ↔ Displays H a b c := by
+  constructor
+  · rintro ⟨D, hD, haD, hbD, hcD⟩
+    obtain ⟨C, hC, rfl⟩ := Finset.mem_image.mp hD
+    exact ⟨C, hC, (mem_image_perm e C a).mp haD,
+      (mem_image_perm e C b).mp hbD,
+      fun h => hcD ((mem_image_perm e C c).mpr h)⟩
+  · rintro ⟨C, hC, haC, hbC, hcC⟩
+    exact ⟨C.image e, Finset.mem_image.mpr ⟨C, hC, rfl⟩,
+      (mem_image_perm e C a).mpr haC, (mem_image_perm e C b).mpr hbC,
+      fun h => hcC ((mem_image_perm e C c).mp h)⟩
+
+def tripleProbability (p : Law TreeState) (a b c : Taxon) : ℝ :=
+  p.event (fun H => Displays H a b c)
+
+theorem tripleProbability_symm (p : Law TreeState) (a b c : Taxon) :
+    tripleProbability p a b c = tripleProbability p b a c :=
+  p.event_congr (fun H => displays_symm H a b c)
+
+theorem tripleProbability_restrict (p : Law TreeState) (V : Cluster)
+    (a b c : Taxon) (ha : a ∈ V) (hb : b ∈ V) (hc : c ∈ V) :
+    tripleProbability (p.map (restrictTree V)) a b c = tripleProbability p a b c := by
+  unfold tripleProbability
+  rw [Law.event_map]
+  exact p.event_congr (fun H => displays_restrict V H a b c ha hb hc)
+
+theorem tripleProbability_invariant (p : Law TreeState) (e : Equiv.Perm Taxon)
+    (he : p.map (relabelTree e) = p) (a b c : Taxon) :
+    tripleProbability p (e a) (e b) (e c) = tripleProbability p a b c := by
+  unfold tripleProbability
+  calc
+    p.event (fun H => Displays H (e a) (e b) (e c)) =
+        (p.map (relabelTree e)).event (fun H => Displays H (e a) (e b) (e c)) :=
+      congrArg (fun q : Law TreeState => q.event
+        (fun H => Displays H (e a) (e b) (e c))) he.symm
+    _ = p.event (fun H => Displays (relabelTree e H) (e a) (e b) (e c)) :=
+      Law.event_map _ _ _
+    _ = p.event (fun H => Displays H a b c) :=
+      p.event_congr (fun H => displays_relabel e H a b c)
+
+theorem tripleProbability_sum_le_one (p : Law TreeState) (U : Cluster)
+    (hs : ∀ H, 0 < p.mass H → HierarchyOn U H) (a b c : Taxon) :
+    tripleProbability p a b c + tripleProbability p a c b +
+      tripleProbability p b c a ≤ 1 := by
+  apply p.event_three_le_one
+  · intro H hp
+    exact displays_exclusive (hs H hp) a b c
+  · intro H hp h
+    exact displays_exclusive (hs H hp) b a c
+      ⟨(displays_symm H a b c).mp h.1, h.2⟩
+  · intro H hp h
+    exact displays_exclusive (hs H hp) c a b
+      ⟨(displays_symm H a c b).mp h.1, (displays_symm H b c a).mp h.2⟩
+
+def BinaryProfile (U : Cluster) (P : List TreeState) : Prop :=
+  P ≠ [] ∧ ∀ H ∈ P, BinaryOn U H
+
+/-- The axioms are imposed on literal tree laws; repetition invariance is explicit. -/
+structure Method where
+  law : Cluster → List TreeState → Law TreeState
+  supported : ∀ U P, BinaryProfile U P →
+    ∀ H, 0 < (law U P).mass H → HierarchyOn U H
+  anonymous : ∀ U P Q, BinaryProfile U P → P.Perm Q → law U P = law U Q
+  neutral : ∀ (e : Equiv.Perm Taxon) U P, BinaryProfile U P →
+    (law U P).map (relabelTree e) = law (U.image e) (P.map (relabelTree e))
+  repeat_eq : ∀ U A B, BinaryOn U A → BinaryOn U B →
+    law U [A, A, B] = law U [A, B]
+
+def ExactRestrictions (M : Method) : Prop :=
+  ∀ U V P, BinaryProfile U P → V ⊆ U → V.Nonempty →
+    (M.law U P).map (restrictTree V) = M.law V (P.map (restrictTree V))
+
+def ParetoTriples (M : Method) : Prop :=
+  ∀ U P, BinaryProfile U P → ∀ a b c, a ≠ b → a ≠ c → b ≠ c →
+    (∀ H ∈ P, Displays H a b c) → tripleProbability (M.law U P) a b c = 1
+
+theorem law_invariant (M : Method) (U : Cluster) (P : List TreeState)
+    (hP : BinaryProfile U P) (e : Equiv.Perm Taxon)
+    (hU : U.image e = U) (hperm : (P.map (relabelTree e)).Perm P) :
+    (M.law U P).map (relabelTree e) = M.law U P := by
+  rw [M.neutral e U P hP, hU]
+  exact (M.anonymous U P _ hP hperm.symm).symm
+
+abbrev a : Taxon := 0
+abbrev b : Taxon := 1
+abbrev c : Taxon := 2
+abbrev d : Taxon := 3
+
+def allTaxa : Cluster := Finset.univ
+def abcTaxa : Cluster := {a, b, c}
+def abdTaxa : Cluster := {a, b, d}
+
+def firstTree : TreeState :=
+  {∅, {a}, {b}, {c}, {d}, {a, b}, {a, b, c}, allTaxa}
+def secondTree : TreeState :=
+  {∅, {a}, {b}, {c}, {d}, {a, c}, {a, b, c}, allTaxa}
+def thirdTree : TreeState :=
+  {∅, {a}, {b}, {c}, {d}, {b, c}, {b, c, d}, allTaxa}
+def fullProfile : List TreeState := [firstTree, secondTree, thirdTree]
+def abcProfile : List TreeState := fullProfile.map (restrictTree abcTaxa)
+def abdProfile : List TreeState := fullProfile.map (restrictTree abdTaxa)
+def abdPair : List TreeState := [restrictTree abdTaxa firstTree, restrictTree abdTaxa thirdTree]
+
+theorem full_valid : BinaryProfile allTaxa fullProfile := by
+  constructor
+  · simp [fullProfile]
+  · intro H hH
+    simp only [fullProfile, List.mem_cons, List.mem_singleton] at hH
+    rcases hH with rfl | rfl | rfl <;> decide
+
+theorem abc_valid : BinaryProfile abcTaxa abcProfile := by
+  constructor
+  · simp [abcProfile, fullProfile]
+  · intro H hH
+    simp only [abcProfile, fullProfile, List.map_cons, List.map_nil,
+      List.mem_cons, List.mem_singleton] at hH
+    rcases hH with rfl | rfl | rfl <;> decide
+
+theorem abdPair_valid : BinaryProfile abdTaxa abdPair := by
+  constructor
+  · simp [abdPair]
+  · intro H hH
+    simp only [abdPair, List.mem_cons, List.mem_singleton] at hH
+    rcases hH with rfl | rfl <;> decide
+
+theorem full_common_triple : ∀ H ∈ fullProfile, Displays H b c d := by
+  intro H hH
+  simp only [fullProfile, List.mem_cons, List.mem_singleton] at hH
+  rcases hH with rfl | rfl | rfl <;> decide
+
+def swapAB : Equiv.Perm Taxon := Equiv.swap a b
+def swapAC : Equiv.Perm Taxon := Equiv.swap a c
+def swapAD : Equiv.Perm Taxon := Equiv.swap a d
+
+/-- All three resolutions occur, so symmetry bounds each by one third. -/
+theorem abc_bound (M : Method) :
+    tripleProbability (M.law abcTaxa abcProfile) b c a ≤ (1 : ℝ) / 3 := by
+  let p := M.law abcTaxa abcProfile
+  have hinvAB : p.map (relabelTree swapAB) = p :=
+    law_invariant M abcTaxa abcProfile abc_valid swapAB (by decide) (by decide)
+  have hinvAC : p.map (relabelTree swapAC) = p :=
+    law_invariant M abcTaxa abcProfile abc_valid swapAC (by decide) (by decide)
+  have h₁ : tripleProbability p a c b = tripleProbability p b c a := by
+    simpa only [show swapAB b = a by decide, show swapAB c = c by decide,
+      show swapAB a = b by decide] using tripleProbability_invariant p swapAB hinvAB b c a
+  have h₂ : tripleProbability p a b c = tripleProbability p b c a := by
+    have h := tripleProbability_invariant p swapAC hinvAC b c a
+    simp only [show swapAC b = b by decide, show swapAC c = a by decide,
+      show swapAC a = c by decide] at h
+    rw [tripleProbability_symm p b a c] at h
+    exact h
+  have hsum := tripleProbability_sum_le_one p abcTaxa
+    (M.supported abcTaxa abcProfile abc_valid) a b c
+  change tripleProbability p b c a ≤ (1 : ℝ) / 3
+  linarith
+
+/-- Collapsing the duplicate leaves a symmetric pair. -/
+theorem abd_bound (M : Method) :
+    tripleProbability (M.law abdTaxa abdProfile) a b d ≤ (1 : ℝ) / 2 := by
+  have hcollapse : M.law abdTaxa abdProfile = M.law abdTaxa abdPair := by
+    have he : abdProfile = [restrictTree abdTaxa firstTree,
+        restrictTree abdTaxa firstTree, restrictTree abdTaxa thirdTree] := by decide
+    rw [he]
+    exact M.repeat_eq abdTaxa _ _ (by decide) (by decide)
+  rw [hcollapse]
+  let p := M.law abdTaxa abdPair
+  have hinv : p.map (relabelTree swapAD) = p :=
+    law_invariant M abdTaxa abdPair abdPair_valid swapAD (by decide) (by decide)
+  have heq : tripleProbability p b d a = tripleProbability p a b d := by
+    have h := tripleProbability_invariant p swapAD hinv a b d
+    simp only [show swapAD a = d by decide, show swapAD b = b by decide,
+      show swapAD d = a by decide] at h
+    rw [tripleProbability_symm p d b a] at h
+    exact h
+  have hsum : tripleProbability p a b d + tripleProbability p b d a ≤ 1 := by
+    apply p.event_two_le_one
+    intro H hp h
+    exact displays_exclusive (M.supported abdTaxa abdPair abdPair_valid H hp) b a d
+      ⟨(displays_symm H a b d).mp h.1, h.2⟩
+  change tripleProbability p a b d ≤ (1 : ℝ) / 2
+  linarith
+
+/-- Eventwise definition of a total-variation upper bound on finite laws. -/
+def Within (p q : Law TreeState) (ε : ℝ) : Prop :=
+  ∀ A : TreeState → Prop, |p.event A - q.event A| ≤ ε
+
+theorem event_le_of_within {p q : Law TreeState} {ε : ℝ} (h : Within p q ε)
+    (A : TreeState → Prop) : p.event A ≤ q.event A + ε := by
+  have h₁ := le_trans (le_abs_self (p.event A - q.event A)) (h A)
+  linarith
+
+def WitnessRestrictionBounds (M : Method) (ε₁ ε₂ : ℝ) : Prop :=
+  Within ((M.law allTaxa fullProfile).map (restrictTree abcTaxa))
+    (M.law abcTaxa abcProfile) ε₁ ∧
+  Within ((M.law allTaxa fullProfile).map (restrictTree abdTaxa))
+    (M.law abdTaxa abdProfile) ε₂
+
+/-- A quantitative four-taxon bound, with no Pareto assumption. -/
+theorem four_taxon_robust (M : Method) (ε₁ ε₂ : ℝ)
+    (herr : WitnessRestrictionBounds M ε₁ ε₂) :
+    tripleProbability (M.law allTaxa fullProfile) b c d ≤ (5 : ℝ) / 6 + ε₁ + ε₂ := by
+  let p := M.law allTaxa fullProfile
+  have hA : tripleProbability p b c a ≤ (1 : ℝ) / 3 + ε₁ := by
+    have h := event_le_of_within herr.1 (fun H => Displays H b c a)
+    change tripleProbability (p.map (restrictTree abcTaxa)) b c a ≤
+      tripleProbability (M.law abcTaxa abcProfile) b c a + ε₁ at h
+    rw [tripleProbability_restrict p abcTaxa b c a (by decide) (by decide) (by decide)] at h
+    linarith [abc_bound M]
+  have hB : tripleProbability p a b d ≤ (1 : ℝ) / 2 + ε₂ := by
+    have h := event_le_of_within herr.2 (fun H => Displays H a b d)
+    change tripleProbability (p.map (restrictTree abdTaxa)) a b d ≤
+      tripleProbability (M.law abdTaxa abdProfile) a b d + ε₂ at h
+    rw [tripleProbability_restrict p abdTaxa a b d (by decide) (by decide) (by decide)] at h
+    linarith [abd_bound M]
+  exact event_five_sixths_robust p (fun H => Displays H b c a)
+    (fun H => Displays H a b d) (fun H => Displays H b c d)
+    (fun H => displays_cover H a b c d) ε₁ ε₂ hA hB
+
+theorem exact_witness_bounds (M : Method) (hR : ExactRestrictions M) :
+    WitnessRestrictionBounds M 0 0 := by
+  have h₁ := hR allTaxa abcTaxa fullProfile full_valid
+    (by intro x hx; exact Finset.mem_univ x) (by decide)
+  have h₂ := hR allTaxa abdTaxa fullProfile full_valid
+    (by intro x hx; exact Finset.mem_univ x) (by decide)
+  constructor
+  · intro A
+    rw [h₁]
+    change |(M.law abcTaxa abcProfile).event A - (M.law abcTaxa abcProfile).event A| ≤ 0
+    simp
+  · intro A
+    rw [h₂]
+    change |(M.law abdTaxa abdProfile).event A - (M.law abdTaxa abdProfile).event A| ≤ 0
+    simp
+
+theorem four_taxon_five_sixths (M : Method) (hR : ExactRestrictions M) :
+    tripleProbability (M.law allTaxa fullProfile) b c d ≤ (5 : ℝ) / 6 := by
+  simpa using four_taxon_robust M 0 0 (exact_witness_bounds M hR)
+
+theorem four_taxon_obstruction (M : Method) (hR : ExactRestrictions M)
+    (hP : ParetoTriples M) : False := by
+  have h := four_taxon_five_sixths M hR
+  have hp := hP allTaxa fullProfile full_valid b c d (by decide) (by decide)
+    (by decide) full_common_triple
+  linarith
+
+theorem four_taxon_one_twelfth (M : Method) (hP : ParetoTriples M) (ε₁ ε₂ : ℝ)
+    (herr : WitnessRestrictionBounds M ε₁ ε₂) : (1 : ℝ) / 12 ≤ max ε₁ ε₂ := by
+  have h := four_taxon_robust M ε₁ ε₂ herr
+  have hp := hP allTaxa fullProfile full_valid b c d (by decide) (by decide)
+    (by decide) full_common_triple
+  apply one_twelfth_error
+  linarith
+
+end
+end FourTaxon
+end StochasticConsensusChallenge

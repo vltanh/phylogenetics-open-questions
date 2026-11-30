@@ -29,7 +29,7 @@ It also checks 1,920 empirical pushforward cases, 444 unanimous-feature cases,
 total variation distance 1/4. These finite computations are not a proof of the
 unrestricted theorem.
 
-`checks/source_audit.py` checks all 19 Challenge/Solution theorem headers,
+`checks/source_audit.py` checks all 36 Challenge/Solution theorem headers,
 literal generation from the library, absence of source admissions outside the
 Challenge, Mathlib-only standalone imports, exact dependency pins and v0.4
 metadata. Its report is `checks/source_audit.json`. It is a textual audit,
@@ -44,3 +44,25 @@ was only available through indexed excerpts after full-PDF retrieval failed,
 so publication-priority review remains incomplete. These limitations accompany
 the **Claimed** theorem and **Partial** catalogue classification throughout the
 package.
+
+
+## Continuation review and checks
+
+The coordinating agent independently reviewed the persistent-priority
+construction, the literal four-taxon restrictions, both symmetry bounds,
+the cluster cover and the total-variation argument. Source review found no
+mathematical defect; no compilation was performed. Binary input validity is
+explicitly encoded through two-child cluster splits, while outputs may be
+unresolved. The proof needs only duplicate deletion for `[A,A,B]`.
+
+New exact checks enumerate all 24 permutations and all 15 nonempty subsets of
+four abstract states: 1,536 associativity identities, 5,400 grouping identities
+and 360 neutral-law comparisons. The tree checks enumerate all 26 rooted
+four-taxon hierarchies, including 15 binary hierarchies. They verify the three
+binary inputs, three profile symmetries, all 26 cover instances and 312
+restriction/triple identities. The random-priority witness has restriction
+error `1/6`, consistent with the general lower bound `1/12`.
+
+The quantitative proof is analytic. Exploratory LP discovery is not included
+as a proof dependency, and no optimality claim is made for the constants.
+The original weaker refinement-stability coupling remains outside the no-go.

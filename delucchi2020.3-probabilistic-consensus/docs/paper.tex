@@ -8,57 +8,76 @@
 \newcommand{\R}{\mathbb R}
 \newcommand{\Pp}{\mathcal P}
 \newcommand{\deltaa}{\delta}
-\title{Stochastic associativity forces deterministic semilattices:\\
-an exact boundary for probabilistic phylogenetic consensus}
+\title{Probabilistic phylogenetic consensus:\\
+independence, shared randomness and a four-taxon obstruction}
 \author{Research draft for catalogue question \texttt{delucchi2020.3}}
-\date{November 29, 2026}
+\date{November 30, 2026}
 \begin{document}
 \maketitle
 \begin{center}
-\textbf{Catalogue status: Partial. Main algebraic theorem: Claimed.}\\
+\textbf{Catalogue status: Partial. New obstruction theorems: Claimed.}\\
 Lean source reviewed; compilation and kernel verification not performed.
 \end{center}
 \begin{abstract}
-We consider randomized pairwise aggregation on an arbitrary finite state set.
-The output is a probability law, repeated calls use independent randomness,
-and unanimity returns the common input with probability one.
-We prove that commutativity and exact associativity in distribution force every
-output law to be a point mass. Thus these operations are precisely deterministic
-semilattice operations. The proof splits vectors successively along commuting
-idempotent linear maps and uses extremality of zero and one under convex averaging;
-it requires neither tree enumeration nor a diagonalization assumption.
-With the deterministic rooted-triple obstruction of Delucchi, Hoessly and Paolini
-as an explicit external input, this rules out anonymous, neutral, unanimous,
-associatively stable stochastic consensus that preserves all unanimous rooted
-triples on five or more taxa. In contrast, the familiar empirical random-input
-law preserves every unanimous feature and commutes exactly with taxon restriction.
-Retaining the sample count permits associative pooling by ordinary reservoir
-sampling. This distinguishes exact independent-call stability from broader
-probabilistic formulations left unspecified by the original question.
+Probabilistic consensus permits different meanings of stability. We separate
+three of them. First, a finite stochastic binary operation that is commutative,
+unanimous and associative under independent composition must be deterministic;
+its outputs form a semilattice. This transfers the published five-taxon
+rooted-triple obstruction of Delucchi, Hoessly and Paolini to independent calls.
+Second, a classical random-priority construction gives a positive result with
+shared randomness: reuse one uniformly random total order and select the minimum
+input. Every seed gives a conservative semilattice, all groupings agree pathwise,
+and the laws are neutral and preserve every unanimous feature.
+Third, repetition-invariant consensus cannot combine probability-one rooted-triple
+Pareto with exact marginal restriction stability, already on four taxa. Three
+explicit binary input trees yield a short proof: restriction symmetries bound
+two events by $1/3$ and $1/2$, whereas every output preserving a unanimous triple
+belongs to their union. Consequently, the Pareto probability is at most $5/6$
+under exact restriction, and at least one of two restriction errors is at least
+$1/12$ in total variation under probability-one Pareto. The latter obstruction
+covers arbitrary random laws, including shared-seed folds. Exact marginal
+restriction is stronger than the original refinement stability; that broader
+question remains open in this package. Matching Lean proof drafts use literal
+finite probability laws and four-taxon hierarchies, without compilation.
 \end{abstract}
 
 \section{The question and the scope of the answer}
 Delucchi, Hoessly and Paolini's concluding discussion proposes probabilistic
-analogues of Pareto and stability properties after establishing deterministic
-impossibility results \cite{DHP}. Their question does not prescribe one
-probabilistic definition. We use equality of output laws for stability,
-probability-one preservation for Pareto properties, and independent randomness
-at successive calls. These choices are explicit restrictions on the question.
+analogues of Pareto and stability after establishing deterministic impossibility
+results \cite{DHP}. The question does not prescribe probabilistic axioms. We
+therefore distinguish independent composition of output laws, pathwise composition
+with a persistent random seed, and exact marginal compatibility with taxon
+restriction. These have different answers.
 
-The contribution claimed here is the finite-state rigidity theorem and its
-application to the independent-call interpretation. Random selection of an
-input and reservoir sampling are classical constructions; they are included
-to identify a feasible alternative, without a novelty claim for those algorithms.
-The deterministic five-taxon obstruction is the published result of
-\cite[Lemma 2.9]{DHP}, not a result reproved by this package.
+The contributions claimed here are finite-state independent-call rigidity and
+the four-taxon restriction obstruction, including its quantitative bound.
+The positive shared-seed construction uses classical random priorities; choosing
+a uniform permutation and its minimum on a subset is the standard minwise
+construction \cite{BCFM}. Random input selection and reservoir sampling are also
+classical \cite{Vitter}. We claim their precise compatibility statements here,
+not novelty of these sampling algorithms. The deterministic five-taxon
+obstruction is the published result of \cite[Lemma 2.9]{DHP}.
 
-The same probability-table model occurs in probabilistic groupoids
-\cite{MG}. Convex semilattices \cite{SW} concern a different compatibility
-between convex choice and a semilattice operation: here the stochastic product
-is extended bilinearly and idempotence is imposed only on individual states,
-not on every probability law. The source and repository search is recorded in
-\texttt{SOURCES.md}; it did not locate a previous answer to the precise
-phylogenetic question. This search is not a proof of publication priority.
+The distinction from the original extension-stability axiom is essential.
+Writing $T\preceq T'$ when $T'$ refines $T$, that axiom is
+\[
+\varphi_Y(P|Y)\preceq\varphi_X(P)|Y
+\qquad\text{\cite[Definition 2.1]{DHP}}.
+\]
+Exact equality of the corresponding probability laws is stronger than a
+probabilistic coupling supported on this refinement relation. Our four-taxon
+proof concerns exact marginal restriction and does not rule out such weaker
+refinement couplings. Repetition invariance is a separate assumption in that
+proof; it follows from a shared, idempotent associative fold but not from
+ordinary random input sampling with multiplicities.
+
+The probability-table model also occurs in probabilistic groupoids \cite{MG}.
+Convex semilattices \cite{SW} use a different compatibility between convex choice
+and a semilattice operation: here independent products extend bilinearly and
+idempotence is imposed on individual states. The repository and primary-source
+search is recorded in \texttt{SOURCES.md}. No exact earlier answer was located;
+full retrieval of \cite{MG} failed, so publication-priority review is incomplete.
+The catalogue status remains \emph{Partial}.
 
 \section{Two elementary linear lemmas}
 Let $V$ be a real vector space. A map $P:V\to V$ is a projection here if it is
@@ -249,35 +268,224 @@ Discarding counts and always using equal binary weights fails already for two
 distinct states $a,b$: $(a*a)*b$ has law $(\delta_a+\delta_b)/2$, whereas
 $a*(a*b)$ has law $3\delta_a/4+\delta_b/4$.
 
-\section{Formal correspondence and remaining questions}
-The Lean definitions are literal finite real probability tables. The linear
-splitting argument, coefficient extremality, kernel-to-operator identities,
-singleton-support proof, inherited symmetry/features, empirical pushforward,
-and pooling identity follow the arguments above. The principal correspondence is:
-\begin{center}\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{.26\linewidth}>{\raggedright\arraybackslash}p{.66\linewidth}}
+\section{Persistent priorities give shared-randomness stability}
+Fix a linear order on a finite set $S$. Choose a uniform random permutation
+$e$ of $S$ once, and retain it throughout all calls. For a nonempty finite input
+set $P\subseteq S$, define
+\[
+C_e(P)=e^{-1}\bigl(\min e(P)\bigr),\qquad
+m_e(x,y)=e^{-1}\bigl(\min\{e(x),e(y)\}\bigr).
+\]
+A list profile is evaluated on its set of distinct inputs. Every finite state
+set admits such an auxiliary order; the distribution does not prefer that order.
+
+\begin{theorem}[Shared-priority existence]\label{thm:priority}
+For every seed $e$, the operation $m_e$ is commutative, idempotent, associative
+and conservative: $m_e(x,y)\in\{x,y\}$. For all nonempty $P,Q$,
+\[
+C_e(P\cup Q)=m_e(C_e(P),C_e(Q)).
+\]
+Thus the profile rule is anonymous, repetition-invariant and coherent under every
+grouping, pathwise using the same seed. It is unanimous and preserves every
+predicate shared by all inputs with probability one. Its probability laws are
+neutral under every permutation of the state set $S$.
+\end{theorem}
+\begin{proof}
+Transport the minimum operation through $e$. Its three semilattice identities
+and conservativity follow directly from minimum. The minimum of a union is the
+minimum of the two minima, proving the grouping identity. The selected state
+belongs to $P$, so it has every unanimous predicate; a singleton is selected
+with probability one.
+
+For a state relabeling $g$, replace the seed $e$ by $e\circ g^{-1}$. This is a
+bijection of the permutation seed space and
+\[
+C_{e\circ g^{-1}}(gP)=gC_e(P).
+\]
+Uniform seed probabilities are unchanged by this bijection, proving neutrality
+in law. The same identity applies simultaneously to all profiles, with one
+shared seed. No fixed seed is required to be neutral.
+\end{proof}
+
+Apply the theorem with $S$ the finite set of rooted trees on a fixed taxon set.
+Selecting an input preserves all unanimous rooted triples, and leaf relabelings
+act as permutations of $S$. This answers the existence branch of the question
+for pathwise shared-seed associative stability and neutrality in law. The
+construction is a coupling of all calls, not an independently reusable kernel.
+Its one-profile law is the familiar uniform distribution on the distinct inputs
+\cite{BCFM}. On two distinct states this is the same marginal as a fair random
+input selector, although its repeated-call law differs because the seed is retained.
+It is an axiomatic existence construction; no statistical consistency guarantee
+or efficient enumeration of all tree states is asserted.
+
+\section{A four-taxon obstruction to exact restriction}
+A tree law is supported on rooted phylogenetic trees, with unresolved outputs
+allowed. Let $C_U(P)$ be such a law for every nonempty list profile $P$ on $U$.
+The input domain may consist only of binary trees. Assume anonymity, neutrality
+in law, and repetition invariance on those inputs. The last
+assumption need only give
+\[
+C_U(A,A,B)=C_U(A,B).
+\]
+Every pathwise idempotent associative fold with one common seed has this property.
+For a taxon subset $V$, let $r_V$ denote literal tree restriction. Define total
+variation by
+\[
+d_{\rm TV}(p,q)=\sup_A |p(A)-q(A)|,
+\]
+where $A$ ranges over all events in the finite output state space.
+
+\begin{lemma}[A cluster cover]\label{lem:cover}
+Every rooted tree $T$ displaying $bc|d$ displays $bc|a$ or $ab|d$.
+\end{lemma}
+\begin{proof}
+Choose a cluster containing $b,c$ and excluding $d$. If it excludes $a$, it
+witnesses $bc|a$; if it contains $a$, it witnesses $ab|d$. This argument needs
+no laminarity assumption beyond the existence of the witnessing cluster.
+\end{proof}
+
+Take $U=\{a,b,c,d\}$ and the three binary trees
+\[
+T_1=(((a,b),c),d),\qquad T_2=(((a,c),b),d),\qquad
+T_3=(a,((b,c),d)).
+\]
+Put $P=(T_1,T_2,T_3)$, $V_1=\{a,b,c\}$ and $V_2=\{a,b,d\}$.
+Their restrictions are explicit:
+\begin{center}
+\begin{tabular}{cccc}
 \toprule
-Paper statement & Lean declarations \\
+Input & $V_1$ & $V_2$ & $\{b,c,d\}$ \\
 \midrule
-Lemma~\ref{lem:span} & \texttt{joint\_eigenvectors\_complete} \\
-Lemma~\ref{lem:projection} & \texttt{convex\_boolean\_extreme}, \texttt{projection\_mixture\_support} \\
-Theorem~\ref{thm:rigidity} & \texttt{kernel\_is\_deterministic}, \texttt{meet\_comm}, \texttt{meet\_idem}, \texttt{meet\_assoc}, \texttt{semilattice\_kernel\_exists} \\
-Corollary~\ref{cor:transfer} & \texttt{meet\_neutral}, \texttt{meet\_pareto}, \texttt{stochastic\_obstruction\_transfer} \\
-Theorem~\ref{thm:empirical} & \texttt{empirical\_nonneg}, \texttt{empirical\_total}, \texttt{empirical\_unanimous}, \texttt{empirical\_reindex}, \texttt{empirical\_push}, \texttt{empirical\_pareto} \\
-Theorem~\ref{thm:pool} & \texttt{mass\_aware\_assoc} \\
+$T_1$ & $ab|c$ & $ab|d$ & $bc|d$ \\
+$T_2$ & $ac|b$ & $ab|d$ & $bc|d$ \\
+$T_3$ & $bc|a$ & $bd|a$ & $bc|d$ \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\begin{lemma}[Restriction symmetry bounds]\label{lem:symmetry}
+The restricted profile laws satisfy
+\[
+\Pr_{C_{V_1}(P|V_1)}(bc|a)\leq\frac13,
+\qquad
+\Pr_{C_{V_2}(P|V_2)}(ab|d)\leq\frac12.
+\]
+\end{lemma}
+\begin{proof}
+The first profile contains the three resolutions of a rooted triple. Swapping
+$a,b$, or swapping $a,c$, permutes that profile. Neutrality and anonymity make
+the three resolution probabilities equal. The events are mutually exclusive
+for a rooted hierarchy, so their sum is at most one; an unresolved output is
+allowed. Each probability is therefore at most $1/3$.
+
+In the second profile, repetition invariance deletes one copy of $ab|d$.
+Swapping $a,d$ interchanges the remaining two inputs $ab|d$ and $bd|a$.
+Anonymity and neutrality make their output probabilities equal. These two
+resolutions are mutually exclusive, so each has probability at most $1/2$.
+\end{proof}
+
+\begin{theorem}[Quantitative restriction obstruction]\label{thm:robust}
+Let $p=C_U(P)$ for the displayed three-tree profile. If
+\[
+d_{\rm TV}((r_{V_i})_*p,C_{V_i}(P|V_i))\leq\varepsilon_i
+\qquad(i=1,2),
+\]
+then
+\[
+\Pr_p(bc|d)\leq \frac56+\varepsilon_1+\varepsilon_2.
+\]
+\end{theorem}
+\begin{proof}
+Restriction preserves each triple whose taxa are retained. The total-variation
+bounds and Lemma~\ref{lem:symmetry} give
+\[
+\Pr_p(bc|a)\leq\frac13+\varepsilon_1,
+\qquad
+\Pr_p(ab|d)\leq\frac12+\varepsilon_2.
+\]
+Lemma~\ref{lem:cover} and the union bound now give the result.
+\end{proof}
+
+\begin{corollary}[Exact marginal impossibility]\label{cor:four}
+An anonymous, neutral-in-law, repetition-invariant consensus method on all
+subsets of a four-taxon set cannot be both probability-one Pareto on rooted
+triples and exactly marginally restriction-natural. Under exact restriction,
+the displayed unanimous triple $bc|d$ has probability at most $5/6$.
+\end{corollary}
+\begin{proof}
+Exact restriction sets both errors in Theorem~\ref{thm:robust} to zero. Every
+input displays $bc|d$, so probability-one Pareto would require probability one.
+\end{proof}
+
+\begin{corollary}[A uniform error lower bound]\label{cor:error}
+Under probability-one rooted-triple Pareto, at least one of the two restriction
+discrepancies in Theorem~\ref{thm:robust} is at least $1/12$ in total variation.
+More generally, any valid bounds satisfy $\max(\varepsilon_1,\varepsilon_2)\geq1/12$.
+\end{corollary}
+\begin{proof}
+The theorem gives $1\leq5/6+\varepsilon_1+\varepsilon_2
+\leq5/6+2\max(\varepsilon_1,\varepsilon_2)$.
+\end{proof}
+
+This proof uses only the explicit four-taxon hierarchies and event inequalities;
+no previous deterministic impossibility theorem or optimization certificate is
+needed. It excludes every law family with the stated axioms, not only the
+priority construction. The $1/12$ bound is a proved lower bound; no optimality
+claim is made. For the classical priority rule on this witness, the first
+restriction is exact and the second has discrepancy $1/6$: pushing forward
+three equally likely distinct trees gives multiplicities $2:1$, whereas
+resampling a priority on the two distinct restricted trees gives probabilities
+$1/2:1/2$. Empirical sampling retains those multiplicities and is exactly
+restriction-natural, but fails repetition invariance.
+
+\section{Formal correspondence and remaining questions}
+The Lean definitions use finite real probability tables, then literal finite
+probability laws and four-taxon cluster families. A hierarchy contains all
+singletons and the full leaf set and is laminar. Binary inputs require every
+nonsingleton cluster to split into two disjoint nonempty clusters. An empty-cluster sentinel,
+present in every encoding, makes restriction the image $C\mapsto C\cap V$;
+it adds no rooted triple. Invalid cluster families have zero probability under
+the support axiom. The three binary inputs, their restrictions, and profile
+permutations are explicit finite objects. Their displayed triple cover and
+mutual exclusivity are proved from cluster membership and laminarity.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.25\linewidth}>{\raggedright\arraybackslash}p{.68\linewidth}}
+\toprule
+Paper statement & Lean declarations \\
+\midrule
+Lemmas~\ref{lem:span}--\ref{lem:projection} & \texttt{joint\_eigenvectors\_complete}, \texttt{convex\_boolean\_extreme}, \texttt{projection\_mixture\_support} \\
+Theorem~\ref{thm:rigidity} and converse & \texttt{kernel\_is\_deterministic}, \texttt{meet\_comm}, \texttt{meet\_idem}, \texttt{meet\_assoc}, \texttt{semilattice\_kernel\_exists} \\
+Corollary~\ref{cor:transfer} & \texttt{meet\_neutral}, \texttt{meet\_pareto}, \texttt{stochastic\_obstruction\_transfer} \\
+Theorems~\ref{thm:empirical}--\ref{thm:pool} & \texttt{empirical\_*}, \texttt{mass\_aware\_assoc} \\
+Theorem~\ref{thm:priority} & \texttt{priorityOp\_*}, \texttt{priorityChoice\_mem}, \texttt{priorityChoice\_union}, \texttt{priorityLaw\_*} \\
+Lemmas~\ref{lem:cover}--\ref{lem:symmetry} & \texttt{FourTaxon.displays\_cover}, \texttt{full\_valid}, \texttt{abc\_bound}, \texttt{abd\_bound} \\
+Theorem~\ref{thm:robust} & \texttt{FourTaxon.four\_taxon\_robust} \\
+Corollary~\ref{cor:four} & \texttt{four\_taxon\_five\_sixths}, \texttt{four\_taxon\_obstruction} \\
+Corollary~\ref{cor:error} & \texttt{four\_taxon\_one\_twelfth} \\
+\bottomrule
+\end{tabular}
+\end{center}
+The full declaration mapping is in \texttt{CORRESPONDENCE.md}. The four-taxon
+results use the \texttt{FourTaxon} subnamespace. The standard hierarchy/tree
+interpretation is background; the finite hierarchy operations used in the
+new obstruction are literal and proved. The separate five-taxon transfer still
+has the published deterministic theorem as an explicit hypothesis.
+
 The proof source has not been compiled; no Lean kernel acceptance, executed
 axiom audit, external Comparator run, or Palomar acceptance is claimed.
-Exact rational finite checks supplement source review and do not replace
-the unrestricted mathematical proof.
+Exact rational finite checks supplement source review. They check every
+four-taxon hierarchy and the explicit profile symmetries, as well as all seeds
+and nonempty subsets of a four-state priority construction; neither an LP solver
+nor finite enumeration is the main proof.
 
-The catalogue question is marked \emph{Partial} because approximate stability,
-shared randomness across calls, history-dependent rules, distribution-valued
-summaries with different composition laws, and useful statistical aggregation
-beyond input resampling are not classified. The exact independent-call
-finite-state model is fully classified by Theorem~\ref{thm:rigidity}.
+The exact independent-call model is fully classified. Shared randomness gives
+a faithful positive associative-existence interpretation. Exact restriction
+cannot be combined with repetition invariance and probability-one Pareto, even
+allowing arbitrary coupled laws. The original weaker refinement stability,
+its stochastic coupling analogues, approximate composition, and useful
+statistical aggregation beyond input resampling remain unclassified here.
+These boundaries justify the catalogue status \emph{Partial}.
 
 \begin{thebibliography}{9}
 \bibitem{DHP} E. Delucchi, L. Hoessly and G. Paolini.
@@ -293,5 +501,9 @@ Cancellative Convex Semilattices. \emph{CALCO 2025}, LIPIcs 342, 12:1--12:15.
 \bibitem{Vitter} J. S. Vitter. Random sampling with a reservoir.
 \emph{ACM Transactions on Mathematical Software} 11(1):37--57, 1985.
 \href{https://doi.org/10.1145/3147.3165}{doi:10.1145/3147.3165}.
+\bibitem{BCFM} A. Z. Broder, M. Charikar, A. M. Frieze and M. Mitzenmacher.
+Min-Wise Independent Permutations. \emph{Journal of Computer and System Sciences}
+60(3):630--659, 2000.
+\href{https://doi.org/10.1006/jcss.1999.1690}{doi:10.1006/jcss.1999.1690}.
 \end{thebibliography}
 \end{document}

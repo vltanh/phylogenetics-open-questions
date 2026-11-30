@@ -1,6 +1,6 @@
 # Source and prior-work audit
 
-Audit date: November 29, 2026 (client date).
+Initial audit: November 29, 2026. Substantive continuation: November 30, 2026.
 
 ## Original question and existing repository work
 
@@ -66,3 +66,44 @@ canonical probabilistic interpretation or that every such interpretation is
 settled. Its catalogue status is Partial.
 
 Final remote-name recheck: 331 branch heads were listed before publication. No branch name identified this exact question; the Pachter parametric-reconstruction branch and Delucchi split-consensus branch address different catalogue questions. Exact question-ID PR searches were repeated before publishing. This final name check supplements the earlier content/PR audit; it is not a claim that all 331 branch trees were re-read.
+
+
+## Continuation audit: shared randomness and exact restriction
+
+This is an extension of the same question directory and PR #333, not a second
+attempt on a new branch or a duplicate question. The independent-call theorem
+is retained. The continuation adds a faithful positive shared-seed interpretation
+and a separate four-taxon restriction obstruction.
+
+- Re-read the primary DHP manuscript, especially the refinement order in
+  Section 1.1, Definition 2.1, Definition 2.6 and concluding direction 3.
+  Extension stability is the inequality that the full consensus, restricted
+  to old taxa, refines the smaller-profile consensus. The new obstruction
+  explicitly uses the stronger equality of probability marginals. Its direction
+  must not be reversed to claim an obstruction for the weaker axiom.
+- A. Z. Broder, M. Charikar, A. M. Frieze and M. Mitzenmacher (2000),
+  *Min-Wise Independent Permutations*, JCSS 60(3):630–659.
+  DOI: https://doi.org/10.1006/jcss.1999.1690
+  Primary author PDF: https://www.math.cmu.edu/~af1p/Texfiles/mw0.pdf
+  Primary publisher: https://www.sciencedirect.com/science/article/pii/S0022000099916902
+  This is the classical minwise-permutation context. Uniform random priority
+  and uniform selection from a distinct-input set are not claimed as new.
+- Repeated full-PDF retrieval attempts for *Probabilistic groupoids*, including
+  the alternate `mfoi2017.math.md` host, again timed out. Primary indexed sections
+  6.2–6.5 were consulted, including the stochastic composite-law setup. This does
+  not close the previously disclosed full-text priority-audit gap.
+- Targeted searches combined probabilistic/phylogenetic consensus with
+  shared randomness, random priorities, random dictatorship, repetition or
+  replication invariance, restriction naturality and stochastic semilattices.
+  No exact earlier four-taxon `5/6` obstruction or corresponding `1/12`
+  restriction-error theorem was located. A negative search is not proof of
+  novelty; the theorems remain Claimed.
+
+An exploratory finite LP led to the three-tree witness, but neither LP output
+nor numerical infeasibility is used as a mathematical hypothesis. The finished
+proof uses explicit restrictions, profile permutations, incompatibility of
+rooted triples and one cluster-cover implication. The Lean development derives
+all of these from literal finite objects.
+
+Author metadata was corrected to **Linard Hoessly**, as stated on the primary
+paper, replacing an erroneous expansion of the initial in the earlier metadata.
