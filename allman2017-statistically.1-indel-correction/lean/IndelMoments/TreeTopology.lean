@@ -2,7 +2,8 @@ import Mathlib
 
 /-!
 Exact recovery of an arbitrary finite rooted hierarchy from its cophenetic
-matrix. A hierarchy is a concrete laminar family of nonempty leaf subsets,
+matrix over any linearly ordered label type with a diagonal zero.
+This includes lexicographic variance/mean labels. A hierarchy is a concrete laminar family of nonempty leaf subsets,
 containing every singleton and the whole leaf set. Its vertices are these
 subsets, so unary vertices are absent. No bound on the number of leaves is used.
 
@@ -21,6 +22,7 @@ namespace IndelMoments.TreeTopology
 noncomputable section
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {β : Type*} [LinearOrder β] [Zero β]
 
 /-- The leaf-cluster representation of a finite rooted tree without unary
 vertices. Distinct intersecting clusters are nested. -/
@@ -145,14 +147,14 @@ theorem cluster_pair_witness (H : Hierarchy α) {C : Finset α}
 
 /-- Internal heights increase strictly toward descendants. No condition is
 placed on singleton heights, so zero-variance pendant edges are allowed. -/
-def InternalHeights (H : Hierarchy α) (height : Finset α → ℝ) : Prop :=
+def InternalHeights (H : Hierarchy α) (height : Finset α → β) : Prop :=
   ∀ A ∈ H.clusters, ∀ B ∈ H.clusters,
     2 ≤ A.card → A ⊆ B → A ≠ B → height B < height A
 
-def cophenetic (H : Hierarchy α) (height : Finset α → ℝ) (a b : α) : ℝ :=
+def cophenetic (H : Hierarchy α) (height : Finset α → β) (a b : α) : β :=
   if a = b then 0 else height (H.pairAncestor a b)
 
-theorem height_le_of_subset (H : Hierarchy α) {height : Finset α → ℝ}
+theorem height_le_of_subset (H : Hierarchy α) {height : Finset α → β}
     (hh : H.InternalHeights height) {A B : Finset α}
     (hA : A ∈ H.clusters) (hB : B ∈ H.clusters)
     (hcard : 2 ≤ A.card) (hAB : A ⊆ B) : height B ≤ height A := by
@@ -164,10 +166,10 @@ end Hierarchy
 
 /-- A cluster computed solely from an observed off-diagonal matrix and a
 threshold. The pivot is included without reading a diagonal entry. -/
-def thresholdCluster (R : α → α → ℝ) (a : α) (t : ℝ) : Finset α :=
+def thresholdCluster (R : α → α → β) (a : α) (t : β) : Finset α :=
   Finset.univ.filter (fun b => b = a ∨ t ≤ R a b)
 
-theorem thresholdCluster_eq (H : Hierarchy α) {height : Finset α → ℝ}
+theorem thresholdCluster_eq (H : Hierarchy α) {height : Finset α → β}
     (hh : H.InternalHeights height) {C : Finset α}
     (hC : C ∈ H.clusters) (hcard : 2 ≤ C.card) {a : α} (ha : a ∈ C) :
     thresholdCluster (H.cophenetic height) a (height C) = C := by
@@ -203,14 +205,14 @@ theorem thresholdCluster_eq (H : Hierarchy α) {height : Finset α → ℝ}
 
 /-- Explicit reconstruction: singleton clades, together with every cluster
 thresholded at the observed value of a distinct leaf pair. -/
-def recoverHierarchy (R : α → α → ℝ) : Finset (Finset α) :=
+def recoverHierarchy (R : α → α → β) : Finset (Finset α) :=
   (Finset.univ.image (fun a : α => ({a} : Finset α))) ∪
     ((Finset.univ.filter (fun p : α × α => p.1 ≠ p.2)).image
       (fun p => thresholdCluster R p.1 (R p.1 p.2)))
 
 /-- The complete rooted hierarchy is identified for an arbitrary finite
 number of leaves. There is no supplied clade list in the reconstruction. -/
-theorem recoverHierarchy_exact (H : Hierarchy α) {height : Finset α → ℝ}
+theorem recoverHierarchy_exact (H : Hierarchy α) {height : Finset α → β}
     (hh : H.InternalHeights height) :
     recoverHierarchy (H.cophenetic height) = H.clusters := by
   classical
@@ -255,7 +257,7 @@ theorem recoverHierarchy_exact (H : Hierarchy α) {height : Finset α → ℝ}
 /-- Equality of off-diagonal observations forces equality of the whole
 leaf-cluster topology; arbitrary diagonal conventions are immaterial. -/
 theorem hierarchy_identified (H K : Hierarchy α)
-    {h k : Finset α → ℝ} (hH : H.InternalHeights h) (hK : K.InternalHeights k)
+    {h k : Finset α → β} (hH : H.InternalHeights h) (hK : K.InternalHeights k)
     (hR : ∀ a b : α, a ≠ b → H.cophenetic h a b = K.cophenetic k a b) :
     H.clusters = K.clusters := by
   have heq : H.cophenetic h = K.cophenetic k := by
@@ -267,7 +269,7 @@ theorem hierarchy_identified (H K : Hierarchy α)
 
 /-- The root height is exactly the minimum observed off-diagonal value: it
 is a lower bound and is attained by a distinct pair. -/
-theorem root_height_is_min (H : Hierarchy α) {height : Finset α → ℝ}
+theorem root_height_is_min (H : Hierarchy α) {height : Finset α → β}
     (hh : H.InternalHeights height) (hsize : 2 ≤ Fintype.card α) :
     (∀ a b : α, a ≠ b → height Finset.univ ≤ H.cophenetic height a b) ∧
       ∃ a b : α, a ≠ b ∧ H.cophenetic height a b = height Finset.univ := by
@@ -281,7 +283,7 @@ theorem root_height_is_min (H : Hierarchy α) {height : Finset α → ℝ}
 
 /-- Two leaves lie in a common proper root clade exactly when their
 off-diagonal cophenetic value exceeds the observed root minimum. -/
-theorem same_root_branch_iff (H : Hierarchy α) {height : Finset α → ℝ}
+theorem same_root_branch_iff (H : Hierarchy α) {height : Finset α → β}
     (hh : H.InternalHeights height) (hsize : 2 ≤ Fintype.card α) (a b : α) :
     (a = b ∨ height Finset.univ < H.cophenetic height a b) ↔
       ∃ C ∈ H.clusters, C ≠ Finset.univ ∧ a ∈ C ∧ b ∈ C := by
@@ -319,7 +321,7 @@ theorem same_root_branch_iff (H : Hierarchy α) {height : Finset α → ℝ}
 
 /-- The minimum-height split is an actual partition, including multifurcating
 roots. Its classes can therefore be used in recursive reconstruction. -/
-theorem root_branch_equivalence (H : Hierarchy α) {height : Finset α → ℝ}
+theorem root_branch_equivalence (H : Hierarchy α) {height : Finset α → β}
     (hh : H.InternalHeights height) (hsize : 2 ≤ Fintype.card α) :
     Equivalence (fun a b : α => a = b ∨
       height Finset.univ < H.cophenetic height a b) := by

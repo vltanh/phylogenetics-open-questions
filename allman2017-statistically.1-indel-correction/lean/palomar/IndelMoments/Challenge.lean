@@ -479,6 +479,8 @@ noncomputable section
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
+variable {β : Type*} [LinearOrder β] [Zero β]
+
 structure Hierarchy (α : Type*) [Fintype α] [DecidableEq α] where
   clusters : Finset (Finset α)
   nonempty : ∀ C ∈ clusters, C.Nonempty
@@ -497,19 +499,19 @@ def pairAncestor (H : Hierarchy α) (a b : α) : Finset α := by
   classical
   exact Finset.univ.filter (fun x => ∀ C ∈ H.clusters, a ∈ C → b ∈ C → x ∈ C)
 
-def InternalHeights (H : Hierarchy α) (height : Finset α → ℝ) : Prop :=
+def InternalHeights (H : Hierarchy α) (height : Finset α → β) : Prop :=
   ∀ A ∈ H.clusters, ∀ B ∈ H.clusters,
     2 ≤ A.card → A ⊆ B → A ≠ B → height B < height A
 
-def cophenetic (H : Hierarchy α) (height : Finset α → ℝ) (a b : α) : ℝ :=
+def cophenetic (H : Hierarchy α) (height : Finset α → β) (a b : α) : β :=
   if a = b then 0 else height (H.pairAncestor a b)
 
 end Hierarchy
 
-def thresholdCluster (R : α → α → ℝ) (a : α) (t : ℝ) : Finset α :=
+def thresholdCluster (R : α → α → β) (a : α) (t : β) : Finset α :=
   Finset.univ.filter (fun b => b = a ∨ t ≤ R a b)
 
-def recoverHierarchy (R : α → α → ℝ) : Finset (Finset α) :=
+def recoverHierarchy (R : α → α → β) : Finset (Finset α) :=
   (Finset.univ.image (fun a : α => ({a} : Finset α))) ∪
     ((Finset.univ.filter (fun p : α × α => p.1 ≠ p.2)).image
       (fun p => thresholdCluster R p.1 (R p.1 p.2)))
@@ -647,6 +649,106 @@ end
 
 end IndelMoments.Tree
 -- END SHARED DEFINITIONS TreeTopologyObserved
+
+-- BEGIN SHARED DEFINITIONS TreeIndelQuotient
+namespace IndelMoments.Tree
+
+noncomputable section
+
+def PureIndel (θ : Parameters) : Prop := θ.survival = 1 ∧ θ.insertion = 0
+
+def PurePath (path : List Parameters) : Prop := ∀ θ ∈ path, PureIndel θ
+
+def erasePure (path : List Parameters) : List Parameters := by
+  classical
+  exact path.filter (fun θ => decide (¬ PureIndel θ))
+
+def nodeLabel (trunk : List Parameters) (m : ℕ) : ℝ ×ₗ ℝ :=
+  toLex (nodeVariance trunk m / nodeMean trunk m ^ 2, nodeMean trunk m)
+
+def quotientPureCorrelation (trunk left right : List Parameters) (m : ℕ) : ℝ :=
+  substitutionProductFromMoments (forkAncestorMean trunk left right m)
+    (forkMoment trunk left right m signStat signStat)
+    (pathSurvival (erasePure left) * pathSurvival (erasePure right))
+
+end
+
+end IndelMoments.Tree
+-- END SHARED DEFINITIONS TreeIndelQuotient
+
+-- BEGIN SHARED DEFINITIONS TreeLexTopologyObserved
+namespace IndelMoments.Tree
+
+noncomputable section
+
+open IndelMoments.TreeTopology
+
+def routeAncestorMean {t : Evolution} (first second : TipRoute t) (m : ℕ) : ℝ :=
+  ancestralMeanFromMoments
+    (routeMoment first second m lengthStat (fun _ => 1))
+    (routeMoment first second m (fun _ => 1) lengthStat)
+    (routeMoment first second m lengthStat lengthStat)
+    (routeMoment first second m signStat signStat)
+    (routeMoment first second m pairStat pairStat)
+
+def routeLexLabel {t : Evolution} (first second : TipRoute t) (m : ℕ) : ℝ ×ₗ ℝ :=
+  toLex (routeRelativeVariance first second m, routeAncestorMean first second m)
+
+def treeLexMatrix {α : Type*} [DecidableEq α] {t : Evolution}
+    (leaf : α → TipRoute t) (m : ℕ) (a b : α) : ℝ ×ₗ ℝ :=
+  if a = b then 0 else routeLexLabel (leaf a) (leaf b) m
+
+structure QuotientPairPlacement (t : Evolution) (first second : TipRoute t)
+    (representative : List Parameters) where
+  pureTail : List Parameters
+  tail_positive : PathPositive pureTail
+  tail_pure : PurePath pureTail
+  original : PairPlacement t first second (representative ++ pureTail)
+
+structure LexTopologyPlacement {α : Type*} [Fintype α] [DecidableEq α]
+    (H : Hierarchy α) (t : Evolution) (leaf : α → TipRoute t) where
+  nodePath : Finset α → List Parameters
+  root_path : nodePath Finset.univ = []
+  node_positive : ∀ C ∈ H.clusters, PathPositive (nodePath C)
+  pairs : ∀ a b : α, a ≠ b →
+    QuotientPairPlacement t (leaf a) (leaf b) (nodePath (H.pairAncestor a b)) ⊕
+      QuotientPairPlacement t (leaf b) (leaf a) (nodePath (H.pairAncestor a b))
+  nested_paths : ∀ A ∈ H.clusters, ∀ B ∈ H.clusters,
+    2 ≤ A.card → A ⊆ B → A ≠ B →
+    ∃ extension : List Parameters,
+      nodePath A = nodePath B ++ extension ∧ PathPositive extension ∧
+      ∃ θ ∈ extension, ¬ PureIndel θ
+
+def placedLexHeight {α : Type*} [Fintype α] [DecidableEq α]
+    {H : Hierarchy α} {t : Evolution} {leaf : α → TipRoute t}
+    (placement : LexTopologyPlacement H t leaf) (m : ℕ) (C : Finset α) : ℝ ×ₗ ℝ :=
+  nodeLabel (placement.nodePath C) m
+
+end
+
+end IndelMoments.Tree
+-- END SHARED DEFINITIONS TreeLexTopologyObserved
+
+-- BEGIN SHARED DEFINITIONS TreeNormalizedMetric
+namespace IndelMoments.Tree
+
+noncomputable section
+
+def edgeNormalizedCorrelation (θ : Parameters) : ℝ := attenuation θ ^ 2 / growth θ
+
+def pathNormalizedCorrelation : List Parameters → ℝ
+  | [] => 1
+  | θ :: rest => edgeNormalizedCorrelation θ * pathNormalizedCorrelation rest
+
+def normalizedSignMoment (trunk left right : List Parameters) (m : ℕ) : ℝ :=
+  (forkMoment trunk left right m signStat signStat) ^ 2 /
+    (forkMoment trunk left right m lengthStat (fun _ => 1) *
+      forkMoment trunk left right m (fun _ => 1) lengthStat)
+
+end
+
+end IndelMoments.Tree
+-- END SHARED DEFINITIONS TreeNormalizedMetric
 
 namespace IndelMomentsChallenge
 
@@ -1719,6 +1821,7 @@ section
 open IndelMoments.TreeTopology IndelMoments.TreeTopology.Hierarchy
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {β : Type*} [LinearOrder β] [Zero β]
 
 /-- Arbitrary finite rooted hierarchy reconstruction from cophenetic heights: exists_pairAncestor. -/
 theorem exists_pairAncestor (H : Hierarchy α) (a b : α) :
@@ -1732,6 +1835,7 @@ section
 open IndelMoments.TreeTopology IndelMoments.TreeTopology.Hierarchy
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {β : Type*} [LinearOrder β] [Zero β]
 
 /-- Arbitrary finite rooted hierarchy reconstruction from cophenetic heights: pairAncestor_spec. -/
 theorem pairAncestor_spec (H : Hierarchy α) (a b : α) :
@@ -1745,6 +1849,7 @@ section
 open IndelMoments.TreeTopology IndelMoments.TreeTopology.Hierarchy
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {β : Type*} [LinearOrder β] [Zero β]
 
 /-- Arbitrary finite rooted hierarchy reconstruction from cophenetic heights: cluster_pair_witness. -/
 theorem cluster_pair_witness (H : Hierarchy α) {C : Finset α}
@@ -1759,9 +1864,10 @@ section
 open IndelMoments.TreeTopology
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {β : Type*} [LinearOrder β] [Zero β]
 
 /-- Arbitrary finite rooted hierarchy reconstruction from cophenetic heights: thresholdCluster_eq. -/
-theorem thresholdCluster_eq (H : Hierarchy α) {height : Finset α → ℝ}
+theorem thresholdCluster_eq (H : Hierarchy α) {height : Finset α → β}
     (hh : H.InternalHeights height) {C : Finset α}
     (hC : C ∈ H.clusters) (hcard : 2 ≤ C.card) {a : α} (ha : a ∈ C) :
     thresholdCluster (H.cophenetic height) a (height C) = C := by
@@ -1774,9 +1880,10 @@ section
 open IndelMoments.TreeTopology
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {β : Type*} [LinearOrder β] [Zero β]
 
 /-- Arbitrary finite rooted hierarchy reconstruction from cophenetic heights: recoverHierarchy_exact. -/
-theorem recoverHierarchy_exact (H : Hierarchy α) {height : Finset α → ℝ}
+theorem recoverHierarchy_exact (H : Hierarchy α) {height : Finset α → β}
     (hh : H.InternalHeights height) :
     recoverHierarchy (H.cophenetic height) = H.clusters := by
   sorry
@@ -1788,10 +1895,11 @@ section
 open IndelMoments.TreeTopology
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {β : Type*} [LinearOrder β] [Zero β]
 
 /-- Arbitrary finite rooted hierarchy reconstruction from cophenetic heights: hierarchy_identified. -/
 theorem hierarchy_identified (H K : Hierarchy α)
-    {h k : Finset α → ℝ} (hH : H.InternalHeights h) (hK : K.InternalHeights k)
+    {h k : Finset α → β} (hH : H.InternalHeights h) (hK : K.InternalHeights k)
     (hR : ∀ a b : α, a ≠ b → H.cophenetic h a b = K.cophenetic k a b) :
     H.clusters = K.clusters := by
   sorry
@@ -1803,9 +1911,10 @@ section
 open IndelMoments.TreeTopology
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {β : Type*} [LinearOrder β] [Zero β]
 
 /-- Arbitrary finite rooted hierarchy reconstruction from cophenetic heights: root_height_is_min. -/
-theorem root_height_is_min (H : Hierarchy α) {height : Finset α → ℝ}
+theorem root_height_is_min (H : Hierarchy α) {height : Finset α → β}
     (hh : H.InternalHeights height) (hsize : 2 ≤ Fintype.card α) :
     (∀ a b : α, a ≠ b → height Finset.univ ≤ H.cophenetic height a b) ∧
       ∃ a b : α, a ≠ b ∧ H.cophenetic height a b = height Finset.univ := by
@@ -1818,9 +1927,10 @@ section
 open IndelMoments.TreeTopology
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {β : Type*} [LinearOrder β] [Zero β]
 
 /-- Arbitrary finite rooted hierarchy reconstruction from cophenetic heights: same_root_branch_iff. -/
-theorem same_root_branch_iff (H : Hierarchy α) {height : Finset α → ℝ}
+theorem same_root_branch_iff (H : Hierarchy α) {height : Finset α → β}
     (hh : H.InternalHeights height) (hsize : 2 ≤ Fintype.card α) (a b : α) :
     (a = b ∨ height Finset.univ < H.cophenetic height a b) ↔
       ∃ C ∈ H.clusters, C ≠ Finset.univ ∧ a ∈ C ∧ b ∈ C := by
@@ -1833,9 +1943,10 @@ section
 open IndelMoments.TreeTopology
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
+variable {β : Type*} [LinearOrder β] [Zero β]
 
 /-- Arbitrary finite rooted hierarchy reconstruction from cophenetic heights: root_branch_equivalence. -/
-theorem root_branch_equivalence (H : Hierarchy α) {height : Finset α → ℝ}
+theorem root_branch_equivalence (H : Hierarchy α) {height : Finset α → β}
     (hh : H.InternalHeights height) (hsize : 2 ≤ Fintype.card α) :
     Equivalence (fun a b : α => a = b ∨
       height Finset.univ < H.cophenetic height a b) := by
@@ -2459,6 +2570,616 @@ theorem recoverHierarchy_from_actual_tree {α : Type*} [Fintype α] [DecidableEq
     {H : Hierarchy α} {t : Evolution} {leaf : α → TipRoute t}
     (placement : TopologyPlacement H t leaf) (ht : t.Valid) (m : ℕ) (hm : 0 < m) :
     recoverHierarchy (treeCovarianceMatrix leaf m) = H.clusters := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem offspringVariance_nonneg (θ : Parameters) (hθ : θ.Valid) :
+    0 ≤ offspringVariance θ := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem zero_offspringVariance_iff (θ : Parameters) (hθ : θ.Positive) :
+    offspringVariance θ = 0 ↔
+      θ.survival = 1 ∧ (θ.insertion = 0 ∨ θ.insertion = 1) := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem pure_coefficients (θ : Parameters) (hθ : PureIndel θ) :
+    growth θ = 1 ∧ offspringVariance θ = 0 := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem pure_path_coefficients (path : List Parameters) (hp : PurePath path) :
+    pathGrowth path = 1 ∧ pathIntercept path = 0 ∧ pathSurvival path = 1 := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem node_pure_step (trunk : List Parameters) (θ : Parameters) (m : ℕ)
+    (hθ : PureIndel θ) :
+    nodeMean (trunk ++ [θ]) m = nodeMean trunk m ∧
+      nodeVariance (trunk ++ [θ]) m = nodeVariance trunk m := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem node_pure_extension (trunk extension : List Parameters) (m : ℕ)
+    (he : PurePath extension) :
+    nodeMean (trunk ++ extension) m = nodeMean trunk m ∧
+      nodeVariance (trunk ++ extension) m = nodeVariance trunk m := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem nodeLabel_pure_step (trunk : List Parameters) (θ : Parameters) (m : ℕ)
+    (hθ : PureIndel θ) : nodeLabel (trunk ++ [θ]) m = nodeLabel trunk m := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem nodeLabel_step_lt_of_not_pure (trunk : List Parameters) (θ : Parameters) (m : ℕ)
+    (hm : 0 < m) (ht : PathPositive trunk) (hθ : θ.Positive)
+    (hpure : ¬ PureIndel θ) : nodeLabel trunk m < nodeLabel (trunk ++ [θ]) m := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem nodeLabel_step_le (trunk : List Parameters) (θ : Parameters) (m : ℕ)
+    (hm : 0 < m) (ht : PathPositive trunk) (hθ : θ.Positive) :
+    nodeLabel trunk m ≤ nodeLabel (trunk ++ [θ]) m := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem nodeLabel_step_eq_iff (trunk : List Parameters) (θ : Parameters) (m : ℕ)
+    (hm : 0 < m) (ht : PathPositive trunk) (hθ : θ.Positive) :
+    nodeLabel (trunk ++ [θ]) m = nodeLabel trunk m ↔ PureIndel θ := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem nodeLabel_step_lt_iff (trunk : List Parameters) (θ : Parameters) (m : ℕ)
+    (hm : 0 < m) (ht : PathPositive trunk) (hθ : θ.Positive) :
+    nodeLabel trunk m < nodeLabel (trunk ++ [θ]) m ↔ ¬ PureIndel θ := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem nodeLabel_extension_le (trunk extension : List Parameters) (m : ℕ)
+    (hm : 0 < m) (ht : PathPositive trunk) (he : PathPositive extension) :
+    nodeLabel trunk m ≤ nodeLabel (trunk ++ extension) m := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem nodeLabel_extension_lt (trunk extension : List Parameters) (m : ℕ)
+    (hm : 0 < m) (ht : PathPositive trunk) (he : PathPositive extension)
+    (hactive : ∃ θ ∈ extension, ¬ PureIndel θ) :
+    nodeLabel trunk m < nodeLabel (trunk ++ extension) m := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem nodeLabel_extension_eq_iff (trunk extension : List Parameters) (m : ℕ)
+    (hm : 0 < m) (ht : PathPositive trunk) (he : PathPositive extension) :
+    nodeLabel (trunk ++ extension) m = nodeLabel trunk m ↔ PurePath extension := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem pathSurvival_append (first second : List Parameters) :
+    pathSurvival (first ++ second) = pathSurvival first * pathSurvival second := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem pure_prefix_intercept (pure down : List Parameters) (hp : PurePath pure) :
+    pathIntercept (pure ++ down) = pathIntercept down := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem pure_suffix_intercept (up pure : List Parameters) (hp : PurePath pure) :
+    pathIntercept (up ++ pure) = pathIntercept up := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem pure_component_observed_label (trunk pure left right : List Parameters) (m : ℕ)
+    (hm : 0 < m) (ht : PathPositive trunk) (hp : PathPositive pure)
+    (hl : PathPositive left) (hr : PathPositive right) (hpure : PurePath pure) :
+    toLex (forkRelativeVariance (trunk ++ pure) left right m,
+      forkAncestorMean (trunk ++ pure) left right m) = nodeLabel trunk m := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem pure_component_observed_intercept (trunk pure left right : List Parameters) (m : ℕ)
+    (hm : 0 < m) (ht : PathPositive trunk) (hp : PathPositive pure)
+    (hl : PathPositive left) (hr : PathPositive right) (hpure : PurePath pure) :
+    forkIntercept (trunk ++ pure) left right m = pathIntercept (pure ++ left) := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem single_active_profiles (before after : List Parameters) (θ : Parameters)
+    (hb : PurePath before) (ha : PurePath after) :
+    pathGrowth (before ++ θ :: after) = growth θ ∧
+      pathIntercept (before ++ θ :: after) = 1 - θ.survival ∧
+      pathSurvival (before ++ θ :: after) = θ.survival := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem node_mean_append_path (trunk path : List Parameters) (m : ℕ) :
+    nodeMean (trunk ++ path) m = pathGrowth path * nodeMean trunk m := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem observed_quotient_edge_survival
+    (trunk before after down inside outside : List Parameters) (θ : Parameters) (m : ℕ)
+    (hm : 0 < m) (ht : PathPositive trunk) (hb : PathPositive before)
+    (ha : PathPositive after) (hd : PathPositive down) (hi : PathPositive inside)
+    (ho : PathPositive outside) (hθ : θ.Positive)
+    (hbPure : PurePath before) (haPure : PurePath after) :
+    let bridge := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem observed_quotient_edge_insertion
+    (trunk before after down inside outside : List Parameters) (θ : Parameters) (m : ℕ)
+    (hm : 0 < m) (ht : PathPositive trunk) (hb : PathPositive before)
+    (ha : PathPositive after) (hd : PathPositive down) (hi : PathPositive inside)
+    (ho : PathPositive outside) (hθ : θ.Positive)
+    (hbPure : PurePath before) (haPure : PurePath after) :
+    let bridge := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem erasePure_cons (θ : Parameters) (rest : List Parameters) :
+    erasePure (θ :: rest) =
+      if PureIndel θ then erasePure rest else θ :: erasePure rest := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem erasePure_profiles (path : List Parameters) :
+    pathGrowth (erasePure path) = pathGrowth path ∧
+      pathIntercept (erasePure path) = pathIntercept path ∧
+      pathSurvival (erasePure path) = pathSurvival path := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem quotient_pure_correlation_recovered (trunk left right : List Parameters) (m : ℕ)
+    (hm : 0 < m) (ht : PathPositive trunk)
+    (hl : PathPositive left) (hr : PathPositive right) :
+    quotientPureCorrelation trunk left right m =
+      pathCorrelation left * pathCorrelation right := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem quotient_substitution_distance_recovered (trunk left right : List Parameters) (m : ℕ)
+    (hm : 0 < m) (ht : PathPositive trunk)
+    (hl : PathPositive left) (hr : PathPositive right) :
+    attenuationDistance (quotientPureCorrelation trunk left right m) =
+      pathSubstitutionDistance left + pathSubstitutionDistance right := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Lemma 5 and Propositions 7-8: pure-edge classification, quotient indel inverses and original substitution correction. -/
+theorem actual_tree_quotient_substitution_distance (context : TreeContext) {t u : Evolution}
+    (left : TipRoute t) (right : TipRoute u)
+    (htree : (plug context (.fork t u)).Valid) (m : ℕ) (hm : 0 < m)
+    (ht : PathPositive (contextPath context))
+    (hl : PathPositive (tipPath left)) (hr : PathPositive (tipPath right)) :
+    attenuationDistance
+      (substitutionProductFromMoments
+        (ancestralMeanFromMoments
+          (observedTreeMoment context left right m lengthStat (fun _ => 1))
+          (observedTreeMoment context left right m (fun _ => 1) lengthStat)
+          (observedTreeMoment context left right m lengthStat lengthStat)
+          (observedTreeMoment context left right m signStat signStat)
+          (observedTreeMoment context left right m pairStat pairStat))
+        (observedTreeMoment context left right m signStat signStat)
+        (pathSurvival (erasePure (tipPath left)) *
+          pathSurvival (erasePure (tipPath right)))) =
+      pathSubstitutionDistance (tipPath left) + pathSubstitutionDistance (tipPath right) := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+open IndelMoments.TreeTopology
+
+/-- Theorem 6: actual-joint-law lexicographic quotient hierarchy. -/
+theorem placed_ancestor_mean {t : Evolution} {first second : TipRoute t}
+    {trunk : List Parameters} (placement : PairPlacement t first second trunk)
+    (ht : t.Valid) (m : ℕ) (hm : 0 < m) (hp : PathPositive trunk) :
+    routeAncestorMean first second m = nodeMean trunk m := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+open IndelMoments.TreeTopology
+
+/-- Theorem 6: actual-joint-law lexicographic quotient hierarchy. -/
+theorem placed_lex_label {t : Evolution} {first second : TipRoute t}
+    {trunk : List Parameters} (placement : PairPlacement t first second trunk)
+    (ht : t.Valid) (m : ℕ) (hm : 0 < m) (hp : PathPositive trunk) :
+    routeLexLabel first second m = nodeLabel trunk m := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+open IndelMoments.TreeTopology
+
+/-- Theorem 6: actual-joint-law lexicographic quotient hierarchy. -/
+theorem routeAncestorMean_symmetric {t : Evolution}
+    (first second : TipRoute t) (m : ℕ) :
+    routeAncestorMean first second m = routeAncestorMean second first m := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+open IndelMoments.TreeTopology
+
+/-- Theorem 6: actual-joint-law lexicographic quotient hierarchy. -/
+theorem routeLexLabel_symmetric {t : Evolution}
+    (first second : TipRoute t) (m : ℕ) :
+    routeLexLabel first second m = routeLexLabel second first m := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+open IndelMoments.TreeTopology
+
+/-- Theorem 6: actual-joint-law lexicographic quotient hierarchy. -/
+theorem quotient_placed_lex_label {t : Evolution} {first second : TipRoute t}
+    {representative : List Parameters}
+    (placement : QuotientPairPlacement t first second representative)
+    (ht : t.Valid) (m : ℕ) (hm : 0 < m) (hp : PathPositive representative) :
+    routeLexLabel first second m = nodeLabel representative m := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+open IndelMoments.TreeTopology
+
+/-- Theorem 6: actual-joint-law lexicographic quotient hierarchy. -/
+theorem placed_lex_heights_strict {α : Type*} [Fintype α] [DecidableEq α]
+    {H : Hierarchy α} {t : Evolution} {leaf : α → TipRoute t}
+    (placement : LexTopologyPlacement H t leaf) (m : ℕ) (hm : 0 < m) :
+    H.InternalHeights (placedLexHeight placement m) := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+open IndelMoments.TreeTopology
+
+/-- Theorem 6: actual-joint-law lexicographic quotient hierarchy. -/
+theorem observed_lex_is_cophenetic {α : Type*} [Fintype α] [DecidableEq α]
+    {H : Hierarchy α} {t : Evolution} {leaf : α → TipRoute t}
+    (placement : LexTopologyPlacement H t leaf) (ht : t.Valid) (m : ℕ) (hm : 0 < m) :
+    treeLexMatrix leaf m = H.cophenetic (placedLexHeight placement m) := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+open IndelMoments.TreeTopology
+
+/-- Theorem 6: actual-joint-law lexicographic quotient hierarchy. -/
+theorem recover_quotient_from_actual_tree {α : Type*} [Fintype α] [DecidableEq α]
+    {H : Hierarchy α} {t : Evolution} {leaf : α → TipRoute t}
+    (placement : LexTopologyPlacement H t leaf) (ht : t.Valid) (m : ℕ) (hm : 0 < m) :
+    recoverHierarchy (treeLexMatrix leaf m) = H.clusters := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+open IndelMoments.TreeTopology
+
+/-- Theorem 6: actual-joint-law lexicographic quotient hierarchy. -/
+theorem nodeLabel_root (m : ℕ) : nodeLabel [] m = toLex (0, (m : ℝ)) := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+open IndelMoments.TreeTopology
+
+/-- Theorem 6: actual-joint-law lexicographic quotient hierarchy. -/
+theorem quotient_root_label_is_min {α : Type*} [Fintype α] [DecidableEq α]
+    {H : Hierarchy α} {t : Evolution} {leaf : α → TipRoute t}
+    (placement : LexTopologyPlacement H t leaf) (ht : t.Valid) (m : ℕ) (hm : 0 < m)
+    (hsize : 2 ≤ Fintype.card α) :
+    (∀ a b : α, a ≠ b → toLex (0, (m : ℝ)) ≤ treeLexMatrix leaf m a b) ∧
+      ∃ a b : α, a ≠ b ∧ treeLexMatrix leaf m a b = toLex (0, (m : ℝ)) := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Proposition 9: actual normalized sign metric and identity-edge boundary. -/
+theorem edgeNormalizedCorrelation_pos (θ : Parameters) (hθ : θ.Positive) :
+    0 < edgeNormalizedCorrelation θ := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Proposition 9: actual normalized sign metric and identity-edge boundary. -/
+theorem edgeNormalizedCorrelation_le_one (θ : Parameters) (hθ : θ.Positive) :
+    edgeNormalizedCorrelation θ ≤ 1 := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Proposition 9: actual normalized sign metric and identity-edge boundary. -/
+theorem edgeNormalizedCorrelation_eq_one_iff (θ : Parameters) (hθ : θ.Positive) :
+    edgeNormalizedCorrelation θ = 1 ↔
+      θ.survival = 1 ∧ θ.insertion = 0 ∧ θ.correlation = 1 := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Proposition 9: actual normalized sign metric and identity-edge boundary. -/
+theorem pathNormalizedCorrelation_formula (path : List Parameters) :
+    pathNormalizedCorrelation path = pathAttenuation path ^ 2 / pathGrowth path := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Proposition 9: actual normalized sign metric and identity-edge boundary. -/
+theorem pathNormalizedCorrelation_pos (path : List Parameters) (hp : PathPositive path) :
+    0 < pathNormalizedCorrelation path := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Proposition 9: actual normalized sign metric and identity-edge boundary. -/
+theorem pathNormalizedCorrelation_le_one (path : List Parameters) (hp : PathPositive path) :
+    pathNormalizedCorrelation path ≤ 1 := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Proposition 9: actual normalized sign metric and identity-edge boundary. -/
+theorem normalized_sign_factorization (trunk left right : List Parameters) (m : ℕ)
+    (hm : 0 < m) (ht : PathPositive trunk)
+    (hl : PathPositive left) (hr : PathPositive right) :
+    normalizedSignMoment trunk left right m =
+      pathNormalizedCorrelation left * pathNormalizedCorrelation right := by
+  sorry
+
+end
+
+section
+
+open IndelMoments.Tree
+
+/-- Proposition 9: actual normalized sign metric and identity-edge boundary. -/
+theorem actual_tree_normalized_sign_factorization (context : TreeContext) {t u : Evolution}
+    (left : TipRoute t) (right : TipRoute u)
+    (htree : (plug context (.fork t u)).Valid) (m : ℕ) (hm : 0 < m)
+    (ht : PathPositive (contextPath context))
+    (hl : PathPositive (tipPath left)) (hr : PathPositive (tipPath right)) :
+    (observedTreeMoment context left right m signStat signStat) ^ 2 /
+      (observedTreeMoment context left right m lengthStat (fun _ => 1) *
+        observedTreeMoment context left right m (fun _ => 1) lengthStat) =
+      pathNormalizedCorrelation (tipPath left) * pathNormalizedCorrelation (tipPath right) := by
   sorry
 
 end

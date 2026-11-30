@@ -14,7 +14,8 @@ LEAN = Path(__file__).resolve().parents[1]
 PAL = LEAN / 'palomar/IndelMoments'
 TREE_MODULES = ['TreeLaw', 'TreeChannel', 'TreeUniform', 'TreeMarginal',
                 'TreeFork', 'TreeRecovery', 'TreeTopology', 'TreeObservedRecovery',
-                'TreeTopologyObserved']
+                'TreeTopologyObserved', 'TreeIndelQuotient', 'TreeLexTopologyObserved',
+                'TreeNormalizedMetric']
 COMMAND = re.compile(r'^(?P<kind>import|namespace|noncomputable section|section|end|open|variable|noncomputable def|def|abbrev|structure|inductive|theorem|lemma)\b', re.M)
 DEFINITION_KINDS = {'def', 'noncomputable def', 'abbrev', 'structure', 'inductive'}
 CONTEXT_KINDS = {'namespace', 'noncomputable section', 'section', 'end', 'open', 'variable'}

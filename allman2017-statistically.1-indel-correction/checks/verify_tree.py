@@ -139,14 +139,29 @@ def check_case(name, children, edge, root_length):
             return frozenset((v,))
         return frozenset().union(*(clades(tree, c) for c in tree[v]))
 
-    true_by_clade = {clades(children, v): v for v in children}
+    quotient, quotient_edge = deepcopy(children), dict(edge)
+    while True:
+        pure = next(((v, c) for v, cs in quotient.items() for c in cs
+                     if quotient[c] and quotient_edge[v, c][0] == 1 and
+                     quotient_edge[v, c][2] == 0), None)
+        if pure is None:
+            break
+        v, c = pure
+        quotient[v].remove(c)
+        for grandchild in quotient[c]:
+            quotient[v].append(grandchild)
+            quotient_edge[v, grandchild] = quotient_edge.pop((c, grandchild))
+        quotient_edge.pop((v, c))
+        del quotient[c]
+        COUNTERS["contracted_pure_internal_edges"] += 1
+    true_by_clade = {clades(quotient, v): v for v in quotient}
     mapping = {v: true_by_clade[clades(recovered["children"], v)]
                for v in recovered["children"]}
-    assert len(mapping) == len(children)
+    assert len(mapping) == len(quotient)
     for recovered_edge in recovered["indel_edges"]:
         e = (mapping[recovered_edge["parent"]], mapping[recovered_edge["child"]])
-        assert F(recovered_edge["survival"]) == edge[e][0]
-        assert F(recovered_edge["insertion"]) == edge[e][2]
+        assert F(recovered_edge["survival"]) == quotient_edge[e][0]
+        assert F(recovered_edge["insertion"]) == quotient_edge[e][2]
         COUNTERS["recovered_indel_parameters"] += 2
     for row in recovered["substitution_paths"]:
         i, j = row["leaves"]
@@ -158,14 +173,61 @@ def check_case(name, children, edge, root_length):
                 leaf = parent[leaf]
         assert F(row["rho_product"]) == actual
         COUNTERS["recovered_substitution_paths"] += 1
+    # Compare unrooted split/weight maps, independently of algorithmic node IDs.
+    graph = {v: set(cs) | ({parent[v]} if v in parent else set())
+             for v, cs in children.items()}
+    weights = {frozenset((a, b)): (rho**2, p**2*rho**2/(p+u))
+               for (a, b), (p, rho, u) in edge.items()}
+    if len(children[root]) == 2:
+        a, b = children[root]
+        wa, wb = weights.pop(frozenset((root, a))), weights.pop(frozenset((root, b)))
+        graph[a].remove(root)
+        graph[b].remove(root)
+        graph[a].add(b)
+        graph[b].add(a)
+        del graph[root]
+        weights[frozenset((a, b))] = (wa[0]*wb[0], wa[1]*wb[1])
+    while True:
+        identity = next(((a, b) for a in graph for b in graph[a]
+                         if a not in leaves and b not in leaves and
+                         weights[frozenset((a, b))][1] == 1), None)
+        if identity is None:
+            break
+        a, b = identity
+        graph[a].remove(b)
+        graph[b].remove(a)
+        weights.pop(frozenset((a, b)))
+        for neighbor in tuple(graph[b]):
+            graph[neighbor].remove(b)
+            graph[neighbor].add(a)
+            graph[a].add(neighbor)
+            weights[frozenset((a, neighbor))] = weights.pop(frozenset((b, neighbor)))
+        del graph[b]
+        COUNTERS["contracted_identity_internal_edges"] += 1
+
+    def split_key(tree, a, b):
+        side, stack = set(), [(a, b)]
+        while stack:
+            at, previous = stack.pop()
+            if at in leaves:
+                side.add(at)
+            stack.extend((nxt, at) for nxt in tree[at] - {previous})
+        return min(tuple(sorted(side)), tuple(sorted(set(leaves) - side)))
+
+    true_weights = {split_key(graph, a, b): value for pair, value in weights.items()
+                    for a, b in [tuple(pair)]}
+    inferred_graph = defaultdict(set)
     for row in recovered["substitution_edges"]:
-        a, b = [mapping[v] for v in row["vertices"]]
-        if row["merges_root_edges"]:
-            actual = edge[root, a][1] * edge[root, b][1]
-        else:
-            actual = edge[(a, b) if (a, b) in edge else (b, a)][1]
-        assert F(row["rho_squared"]) == actual**2
+        a, b = row["vertices"]
+        inferred_graph[a].add(b)
+        inferred_graph[b].add(a)
+    inferred_weights = {}
+    for row in recovered["substitution_edges"]:
+        a, b = row["vertices"]
+        inferred_weights[split_key(inferred_graph, a, b)] = (
+            F(row["rho_squared"]), F(row["normalized_sign_weight"]))
         COUNTERS["recovered_substitution_edges"] += 1
+    assert inferred_weights == true_weights, (name, inferred_weights, true_weights)
     COUNTERS["tree_reconstructions"] += 1
     return dict(name=name, leaves=len(leaves), edges=len(edge), root_length=root_length,
                 root_degree=len(children[root]), moment_data=data, reconstruction=recovered)
@@ -199,9 +261,7 @@ def main():
         results.append(check_case(name, tree, edge, m))
         print(f"PASS {name}", flush=True)
 
-    # Insertion probability one is allowed by the count-moment inverse. An
-    # internal edge still needs positive offspring variance; a pendant edge
-    # may be deterministic (p=u=1) and double every incoming sequence.
+    # Insertion probability one is allowed, including deterministic doubling.
     boundary_edge = {
         ("root", "v"): (F(3, 4), F(2, 3), F(1)),
         ("root", "w"): (F(1), F(3, 4), F(1, 4)),
@@ -220,6 +280,36 @@ def main():
     results.append(check_case("deterministic-pendant-doubling", star, deterministic_edge, 2))
     print("PASS deterministic-pendant-doubling", flush=True)
     COUNTERS["unit_insertion_boundary_cases"] += 2
+
+    # Zero-variance internal edges: pure substitution is contracted only for the
+    # indel inverse, while deterministic doubling is distinguished by node mean.
+    pure_edges = {(v, c): (F(1), F((number % 3)+1, (number % 3)+2), F(0))
+                  for number, (v, c) in enumerate((v, c) for v, cs in balanced.items() for c in cs)}
+    mixed_edges = dict(pure_edges)
+    mixed_edges["root", "w"] = (F(3, 4), F(2, 3), F(1, 4))
+    mixed_edges["v", "a"] = (F(1, 2), F(3, 4), F(1, 3))
+    doubling_edges = dict(pure_edges)
+    doubling_edges["root", "v"] = (F(1), F(1, 2), F(1))
+    identity_edges = dict(pure_edges)
+    identity_edges["root", "v"] = identity_edges["root", "w"] = (F(1), F(1), F(0))
+    pure_chain = {(v, c): (F(1), F(3, 4), F(0))
+                  for v, cs in caterpillar.items() for c in cs}
+    double_chain = dict(pure_chain)
+    double_chain["root", "v"] = double_chain["v", "w"] = (F(1), F(2, 3), F(1))
+    identity_star = {(v, c): (F(1), F(1), F(0)) for v, cs in star.items() for c in cs}
+    degenerate_cases = [
+        ("all-pure-substitution-balanced", balanced, pure_edges, 2),
+        ("mixed-pure-and-active-internal", balanced, mixed_edges, 1),
+        ("deterministic-internal-doubling", balanced, doubling_edges, 1),
+        ("full-identity-internal-contraction", balanced, identity_edges, 1),
+        ("pure-substitution-internal-chain", caterpillar, pure_chain, 1),
+        ("deterministic-internal-doubling-chain", caterpillar, double_chain, 1),
+        ("all-identity-zero-metric", star, identity_star, 1),
+    ]
+    for name, tree, params, m in degenerate_cases:
+        results.append(check_case(name, tree, params, m))
+        print(f"PASS {name}", flush=True)
+    COUNTERS["zero_variance_internal_or_zero_metric_cases"] += len(degenerate_cases)
 
     # Changing the two binary-root correlations while preserving their product
     # gives identical selected moments; all individual indel parameters persist.
@@ -278,6 +368,9 @@ def main():
     (here / "tree_results.json").write_text(json.dumps(summary, indent=2)+"\n")
     (here / "tree_example_moments.json").write_text(json.dumps(results[3]["moment_data"], indent=2)+"\n")
     (here / "tree_example_reconstruction.json").write_text(json.dumps(results[3]["reconstruction"], indent=2)+"\n")
+    quotient_example = next(row for row in results if row["name"] == "mixed-pure-and-active-internal")
+    (here / "tree_quotient_example_moments.json").write_text(json.dumps(quotient_example["moment_data"], indent=2)+"\n")
+    (here / "tree_quotient_example_reconstruction.json").write_text(json.dumps(quotient_example["reconstruction"], indent=2)+"\n")
     print(json.dumps(summary, indent=2))
 
 

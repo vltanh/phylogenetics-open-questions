@@ -17,12 +17,13 @@ string channels compose along edges; their composition need not be a single
 channel of the same three-parameter form.
 
 Put $s_e=p_e+u_e$, $a_e=p_e\rho_e$, and
-$v_e=p_e(1-p_e)+u_e(1-u_e)$. Our nondegeneracy assumption is
-\begin{equation}\label{eq:strict-indel}
- v_e>0\quad\text{for every edge whose child is internal}.
-\end{equation}
-Pendant edges may have zero variance, including $p_e=u_e=1$.
-An internal edge with $u_e=1$ is permitted when $p_e<1$.
+$v_e=p_e(1-p_e)+u_e(1-u_e)$. No positive-variance assumption is imposed.
+Call an edge \emph{pure substitution} when $p_e=1,u_e=0$, with arbitrary
+$\rho_e>0$. Contract precisely those edges whose child is internal, retaining
+all labeled leaves and pendant edges. The resulting rooted tree is the
+\emph{indel quotient} $\mathcal T_I$. This contraction concerns indel
+coefficients and length moments only: it does not assert independent sign
+channels from the contracted vertex.
 
 For an observed string $y$, use only its length and composition:
 \[
@@ -42,32 +43,34 @@ There are $n+5\binom n2$ scalar statistics of degree at most four in observed
 lengths and one-mer counts. Independent replicated loci must share the same
 root length, tree, and edge parameters. No positional homology is observed.
 
-\begin{theorem}[Arbitrary-tree reconstruction]\label{thm:tree}
+\begin{theorem}[Unrestricted finite-channel correction]\label{thm:tree}
 In the model above, the moments~\eqref{eq:tree-observations} uniquely determine
-the rooted leaf-labeled topology, the unknown root length $m$, and every
-edge's survival and insertion probabilities $(p_e,u_e)$. They also determine
-every pure substitution path product
+the indel quotient $\mathcal T_I$, the unknown root length $m$, every retained
+edge's survival and insertion probabilities, and every original substitution
+path product
 \[
- R^{\rm sub}_{ij}=\prod_{e\in\operatorname{path}(i,j)}\rho_e
+ R^{\rm sub}_{ij}=\prod_{e\in\operatorname{path}_{\mathcal T}(i,j)}\rho_e.
 \]
-and hence the additive attenuation distance
-$d_{ij}=-\log R^{\rm sub}_{ij}$.
-If the root has at least three children, all individual $\rho_e$ are determined.
-If the root has two children, all individual correlations away from those two
-edges and the product of their correlations are determined. The selected
-moments depend on the two root-edge correlations only through their product.
+Consequently they determine the pure substitution distance
+$d_{ij}=-\log R^{\rm sub}_{ij}$, including attenuation on contracted pure
+substitution edges. They also determine the original unrooted topology after
+suppressing a degree-two root and contracting full-identity internal edges
+$(p_e,u_e,\rho_e)=(1,0,1)$, together with the substitution correlation on each
+edge of that reduced tree.
 
-The reconstruction is explicit and uses polynomially many arithmetic operations
-and comparisons in $n$. The formulas remain valid at $m=1$ and at $u_e=1$
-subject to~\eqref{eq:strict-indel}. Zero substitution lengths are permitted;
-topology is recovered from the indel moments.
+The inverse uses polynomially many arithmetic operations and comparisons.
+It permits $m=1$, $u_e=1$, zero offspring variance on any edge, multifurcations,
+and zero substitution lengths. If no internal edge is pure substitution,
+$\mathcal T_I=\mathcal T$ and the entire rooted indel topology is recovered.
+The theorem does not identify a root location inside a pure substitution
+component, invisible full-identity branching, or the individual factors of
+a degree-two root correlation product.
 \end{theorem}
 
-The proof is divided into literal-string probability identities, an ancestral
-mean inverse, a rooted hierarchy reconstruction, and local edge inverses.
-This decomposition is also the organization of the Lean draft. The polynomial
-operation count concerns the population inverse, not the statistical cost of
-estimating its inputs.
+The proof combines literal-string identities, an ancestral-mean inverse,
+a lexicographically ordered hierarchy, local indel inverses, and the classical
+additive-tree reconstruction principle. The operation count concerns exact
+population inputs, not their statistical estimation.
 
 \section{Literal-string moment identities}\label{sec:tree-moments}
 
@@ -173,93 +176,150 @@ $M_v=s_eM_w$ and $V_v=s_e^2V_w+v_eM_w$, proving
 \eqref{eq:height-increment}.
 \end{proof}
 
-\begin{theorem}[Recovering the rooted hierarchy]\label{thm:tree-topology}
-The matrix $r_{ij}$ determines all clades of $\mathcal T$, including
-multifurcations. The root height is zero. Every internal clade $A$ of height
-$h_A=V_A/M_A^2$ is, for any pivot $i\in A$,
-\[
- A=\{i\}\cup\{j\ne i:r_{ij}\ge h_A\}.
-\]
-Its height occurs among the pairwise entries inside $A$. The matrix thus
-determines the rooted topology, and every internal mean $M_A$ is obtained
-from any pair with last common ancestor $A$ using~\eqref{eq:M}.
-\end{theorem}
+\begin{lemma}[Complete zero-variance classification]\label{lem:tree-lex}
+Write $r_w=V_w/M_w^2$ and give vertices the lexicographic label
+$\ell_w=(r_w,M_w)$. On every edge $w\to v$, $\ell_w\le_{\rm lex}\ell_v$,
+with equality if and only if $p_e=1,u_e=0$.
+\end{lemma}
 \begin{proof}
-Internal heights strictly increase along proper ancestral descent by
-\eqref{eq:height-increment} and~\eqref{eq:strict-indel}. For $i,j\in A$,
-their last common ancestor is in $A$, so $r_{ij}\ge h_A$. For $i\in A$
-and $j\notin A$ it is a proper ancestor of $A$, so $r_{ij}<h_A$.
-Every internal vertex has two distinct child subtrees, and choosing one leaf
-from each witnesses its height. The clade family, together with all singletons,
-uniquely specifies the rooted tree. Equivalently, at any clade its children
-are the equivalence classes of $i=j$ or $r_{ij}>h_A$.
-The root length is fixed, so its variance and height are zero. These arguments
-also cover distinct incomparable clades with equal heights.
+Equation~\eqref{eq:height-increment} gives strict increase in the first
+coordinate when $v_e>0$. If $v_e=0$, both nonnegative Bernoulli variances
+vanish. Since $p_e>0$, one has $p_e=1$ and $u_e\in\{0,1\}$. For $u_e=0$,
+$M_v=M_w$ and $V_v=V_w$. For $u_e=1$, $M_v=2M_w>M_w$ while $r_v=r_w$.
+Thus deterministic doubling is distinguished by the second coordinate.
+Repeated application proves equality along a path exactly when every edge
+on it is pure substitution.
 \end{proof}
 
-\begin{proposition}[Every insertion and survival parameter]\label{prop:tree-edges}
-For an edge $w\to v$, choose a leaf $i$ below $v$. Obtain $B_{wi}$ from a
-pair whose last common ancestor is $w$. If $v$ is internal, obtain $B_{vi}$
-from a pair whose last common ancestor is $v$; if $v=i$ is a leaf, put
-$B_{vi}=0$. Then
+\begin{theorem}[Recovering the indel quotient]\label{thm:tree-topology}
+The observable matrix $\ell_{ij}=(r_{ij},\widehat M_{ij})$ determines all
+clades of $\mathcal T_I$. Its least off-diagonal label is $(0,m)$.
+For an internal quotient clade $A$ with label $\ell_A$ and any $i\in A$,
+\[
+ A=\{i\}\cup\{j\ne i:\ell_{ij}\ge_{\rm lex}\ell_A\}.
+\]
+Every internal label occurs as a pair entry. The children of $A$ are the
+equivalence classes of $i=j$ or $\ell_{ij}>_{\rm lex}\ell_A$.
+\end{theorem}
+\begin{proof}
+Means and variances are constant within each contracted component by
+Lemma~\ref{lem:tree-lex}. Hence an original pair LCA anywhere in that component
+has the component's label. All remaining internal quotient edges strictly
+increase this label. For two leaves in $A$ their LCA is in $A$, so its label
+is at least $\ell_A$; for a leaf in $A$ and one outside, its label is strictly
+smaller. Two different child subtrees witness each internal label. The
+threshold sets together with the singletons give precisely the laminar clade
+family, including multifurcations and equal labels on incomparable vertices.
+The fixed root length has variance zero and mean $m$, and its component's
+label is attained by a pair in different quotient root children.
+\end{proof}
+
+\begin{proposition}[Every retained indel parameter]\label{prop:tree-edges}
+For an edge $w\to v$ of $\mathcal T_I$, choose a descendant leaf $i$.
+Obtain $B_{wi}$ from any original pair whose quotient LCA is $w$.
+For internal $v$, obtain $B_{vi}$ in the same way; for $v=i$ put $B_{vi}=0$.
+Then the retained biological edge has parameters
 \begin{equation}\label{eq:edge-inverse}
  p_e=1-(B_{wi}-B_{vi})\frac{M_v}{M_i},\qquad
  u_e=\frac{M_v}{M_w}-p_e.
 \end{equation}
 \end{proposition}
 \begin{proof}
-The path recurrence gives
-$b_{wi}=g_{vi}(1-p_e)+b_{vi}$, and $g_{vi}=M_i/M_v>0$.
-Equation~\eqref{eq:edge-inverse} follows by subtraction and division.
-For a pendant edge this reduces to $p_e=1-B_{wi}$.
-The growth ratio gives $p_e+u_e=M_v/M_w$. These formulas use no positive
-insertion-free probability, so $u_e=1$ causes no singularity.
+A pure substitution edge has growth one and intercept zero. Appending or
+prepending a path of such edges leaves the growth and intercept unchanged.
+The original path joining the chosen representatives of adjacent components
+consists of pure segments surrounding one retained edge. It therefore has
+growth $s_e$ and intercept $1-p_e$. An original branching point deeper in a
+component has the same mean and path intercept as its representative.
+Consequently the original fork formulas still give
+$b_{wi}=g_{vi}(1-p_e)+b_{vi}$ and $g_{vi}=M_i/M_v>0$.
+Subtraction gives~\eqref{eq:edge-inverse}. Pendant edges, including pure ones,
+use $b_{ii}=0$. No independence of substituted descendants of a contracted
+component is used.
 \end{proof}
 
-\begin{proposition}[Pure substitution correction and root ambiguity]\label{prop:tree-metric}
-With $w=\operatorname{lca}(i,j)$ and the recovered $p_e$,
+\begin{proposition}[Correction preserves hidden substitution branches]\label{prop:tree-metric}
+Let $w_I$ be the quotient LCA of $i,j$. Using the recovered quotient survival
+parameters, one has
 \begin{equation}\label{eq:rho-path}
- \frac{C_{ij}}{M_w\prod_{e\in\operatorname{path}(i,j)}p_e}
-       =\prod_{e\in\operatorname{path}(i,j)}\rho_e.
+ \frac{C_{ij}}{M_{w_I}\prod_{e\in\operatorname{path}_{\mathcal T_I}(i,j)}p_e}
+       =\prod_{e\in\operatorname{path}_{\mathcal T}(i,j)}\rho_e.
 \end{equation}
-The negative logarithm is additive. Every individual edge correlation of the
-unrooted tree obtained by suppressing a degree-two root is determined, even
-when some correlations equal one. At a degree-two root the selected moments
-identify only the product of its two correlations; all feasible factorizations
-of that product give the same selected moments when other parameters are fixed.
+The negative logarithm is the original additive substitution distance.
 \end{proposition}
 \begin{proof}
-Cancel the survival products from the formula for $C_{ij}$. The logarithm of
-a positive product is the sum of logarithms. At a pendant edge choose two
-other leaves in different branches at its internal endpoint. If its correlation
-is $a$ and the other two branch products are $b,c$, the observed products give
-$a^2=(ab)(ac)/(bc)$. At an internal edge choose two leaves in different incident
-branches on each side. If its correlation is $r$ and those branch products
-are $a,b,c,d$, then
-$r^2=(arc)(brd)/((ab)(cd))$. Positive square roots give unique correlations.
-All these divisions are legal, including when the answer is one.
+The original LCA belongs to the component $w_I$, so it has mean $M_{w_I}$.
+Every contracted edge has $p_e=1$, leaving the original survival product
+unchanged. Cancel those factors in the original-tree formula
+$C_{ij}=M_{\operatorname{lca}(i,j)}\prod_{e\in\operatorname{path}_{\mathcal T}(i,j)}p_e\rho_e$.
+The numerator remains an original-tree expectation and retains every pure
+substitution factor. Finally $-\log$ converts the positive path product to a sum.
+\end{proof}
 
-If the root has two children, a leaf-to-leaf path uses both root edges or
-neither. For a pair in different root children, the formulas of
-Proposition~\ref{prop:tree-fork} therefore depend only on their correlation
-product. For a pair in the same child, their common ancestor's conditional
-uniform string law and length moments do not depend on any ancestral
-substitution correlation. Thus no statistic in~\eqref{eq:tree-observations}
-separates the two root correlations beyond their product. When that product is
-one its only feasible factorization is $(1,1)$; otherwise a continuum is
-possible. We do not assert equality of complete leaf-sequence laws from this
-selected-moment argument.
+\begin{proposition}[The separate unrooted topology]\label{prop:tree-normalized}
+The directly observable matrix
+\begin{equation}\label{eq:raw-tree}
+ A_{ij}=\frac{C_{ij}^2}{M_iM_j}
+   =\prod_{e\in\operatorname{path}_{\mathcal T}(i,j)}\lambda_e,
+ \qquad \lambda_e=\frac{(p_e\rho_e)^2}{p_e+u_e},
+\end{equation}
+has $0<\lambda_e\le1$, with equality exactly for full-identity edges.
+It determines the original unrooted tree up to degree-two suppression and
+contraction of full-identity internal edges. Corrected path products then
+identify each reduced edge's substitution correlation, including value one.
+\end{proposition}
+\begin{proof}
+Substitute the fork formulas and cancel $M_w^2$ from numerator and denominator.
+The inequalities follow from $p_e^2\rho_e^2\le p_e^2\le p_e\le p_e+u_e$;
+equality requires $\rho_e=p_e=1,u_e=0$. The additive distance
+$-\tfrac12\log A_{ij}$ thus has positive lengths on precisely the nonidentity
+edges. Classical additive-tree uniqueness and reconstruction~\cite{Buneman}
+recover its reduced unrooted topology. Zero pendant edges retain their leaf
+labels. This centered-correlation principle is prior work~\cite{DR}; its role
+here is to retain pure substitution branches absent from the indel quotient.
+
+On the recovered topology, a pendant edge with correlation $a$ and two other
+incident branch products $b,c$ satisfies $a^2=(ab)(ac)/(bc)$.
+An internal edge with correlation $r$ and two branch products $a,b$ on one
+side and $c,d$ on the other satisfies
+$r^2=(arc)(brd)/((ab)(cd))$. All divisions are positive. These identities assign
+the corrected correlation to each edge, even if it is one. If a degree-two
+root was suppressed, this is the product on its two original edges. For fixed
+indel parameters the selected moments depend on those two correlations only
+through that product: a cross-root pair traverses both edges, while a pair
+inside one root child has a conditionally uniform ancestral law unaffected
+by substitutions above it. This concerns selected moments, not equality of
+complete sequence laws.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:tree}]
-Compute~\eqref{eq:r}--\eqref{eq:B}, reconstruct the clades, recover all internal
-means and hence $m=M_{\rm root}$, apply~\eqref{eq:edge-inverse} on every edge,
-and finally apply~\eqref{eq:rho-path}. Each step is uniquely specified by the
-observed moments, and the preceding results establish its validity. Enumerating
-pair witnesses, threshold clades, and paths involves only polynomially many
-operations. The explicit rational implementation additionally checks all supplied
-pair intercepts and all substitution path factorizations against the recovered
-parameters. Its correctness is supported by exact checks; Python refinement
-and runtime are not Lean theorems.
-\end{proof}
+Compute~\eqref{eq:r}--\eqref{eq:B}, use the lexicographic pair labels to recover
+the indel quotient and $m$, and apply~\eqref{eq:edge-inverse} to its edges.
+Equation~\eqref{eq:rho-path} recovers the full original substitution metric.
+Equation~\eqref{eq:raw-tree} and the cross ratios recover the separate reduced
+unrooted topology and its corrected substitution correlations.
 
+For completeness the rational implementation uses multiplicative additive
+phylogeny. If $j$ is the leaf removed in one recursive step, its pendant
+normalized weight is
+\[
+ t_j=\max_{i,k\ne j}\sqrt{A_{ij}A_{jk}/A_{ik}}
+     =\max_{i,k\ne j}\frac{C_{ij}C_{jk}}{M_jC_{ik}}.
+\]
+For an attaining pair $i,k$, the attachment point along $i$--$k$ has path
+weight $A_{ij}/t_j$. Remove $j$, recurse, split that path at this weight,
+and attach $j$ with weight $t_j$. The limb identity follows by cancelling
+the paths in the three-leaf subtree; the maximum chooses the attachment
+point itself instead of a longer path to a remote branching point. Products
+of rational weights locate and split an edge without evaluating logarithms.
+The two-leaf case is one edge of weight $A_{ik}$. Internal edges of weight one
+are contracted, while zero-length pendant edges preserve leaf labels.
+
+The clade and path operations and the recursion take polynomially many
+arithmetic operations. The code validates all supplied intercepts, normalized
+path products and corrected substitution products; these are necessary
+compatibility checks, not a claimed full characterization of arbitrary input
+moment arrays. Python refinement and the classical additive-tree theorem are
+outside the Lean targets. All new stochastic identities and the quotient
+hierarchy theorem have corresponding proof-source targets.
+\end{proof}

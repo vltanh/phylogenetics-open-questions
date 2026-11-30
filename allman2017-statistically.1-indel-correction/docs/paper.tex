@@ -13,25 +13,29 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We give an explicit alignment-free inverse for an arbitrary rooted tree under
-independently parameterized finite Bernoulli insertion, deletion and symmetric
-substitution channels. The ancestral string is hidden, iid uniform, and of
-unknown fixed length. A collection of $n+5\binom n2$ population moments of leaf
-lengths and one-mer counts, of degree at most four, identifies the rooted
-topology, the ancestral length, every insertion and survival probability, and
-a pure-substitution additive tree distance. Individual substitution correlations
-are recovered except for the product ambiguity at a degree-two root. The
-condition is positive offspring variance on internal edges, with positive
-survival and substitution correlations; root length one, insertion probability
-one, multifurcations, and zero substitution lengths are allowed. The key inverse
-recovers the expected length at each last common ancestor and a mixed-moment
-path intercept. We derive the moments from an actual finite joint law of emitted
-leaf strings. Supporting results give the exact shared-deletion correction for
-overlapping two-mers and its complete two-leaf labeling ambiguity. A rational
-population reconstruction, exact literal-string checks, source-reviewed Lean
-drafts, and independent Palomar challenges accompany the paper. No Lean
-compilation or single-long-sequence consistency claim is made.
+We give an explicit alignment-free indel correction on arbitrary rooted trees
+under independently parameterized finite Bernoulli insertion, deletion and
+symmetric substitution channels. The hidden ancestor is iid uniform with
+unknown fixed positive length. A collection of $n+5\binom n2$ population
+moments of lengths and one-mer counts, of degree at most four, identifies the
+rooted indel quotient, its insertion/survival parameters, and the full original
+pure-substitution tree distance. No internal-variance restriction is required.
+The key is a recovered ancestral mean and mixed-moment intercept: the
+lexicographic pair of normalized length variance and mean increases exactly
+on edges with nontrivial indel action. Contracting the other internal edges
+preserves the survival correction without discarding their substitution
+signal. A separate normalized sign metric recovers the original reduced
+unrooted topology, including those hidden substitution branches. Root length
+one, deterministic doubling, multifurcations and zero substitution lengths
+are allowed. Supporting results give the exact shared-deletion correction for
+overlapping two-mers and its two-leaf ambiguity. Literal finite joint laws,
+exact rational checks, source-reviewed Lean drafts and Palomar challenges
+accompany the paper. No compilation or single-sequence consistency is claimed.
 \end{abstract}
+
+\noindent\textbf{Status: Partial.} This draft claims only the explicitly stated theorems; it does not claim a complete solution of the original catalogue question.
+
+
 
 \section{Question and relation to previous work}
 
@@ -48,20 +52,25 @@ and useful finite-sample phylogenetic estimators remain separate questions.
 Daskalakis and Roch~\cite{DR} already derive centered-sign regressions, ancestral
 fork correlations and alignment-free reconstruction under indels. We do not
 claim those principles or a general centered-correlation tree metric as new.
-Xue, Legried, and Fan~\cite{XLF} already prove joint identifiability of ancestral
-sequence, phylogeny and mutation rates under binary TKF91. Their Theorems 2--3
-use length and one-mer moments, and their tree result uses length covariance.
-Thus neither joint indel identifiability nor recovering phylogeny from length
-moments is new in general. Their fixed unknown ancestor and common-rate
-continuous-time setting differ from our hidden iid root and independently
-parameterized finite branches. Averaging a fixed-root inverse over uniform
-ancestral letters does not preserve its substitution information.
+Ganesh and Zhang~\cite{GZ} also allow asymmetric, edge-specific indel
+probabilities in their reconstruction theorem, subject to diameter and branch
+length restrictions. Heterogeneous indel reconstruction itself is not new.
+Xue, Legried, and Fan~\cite{XLF,XLF26} establish joint ancestral/tree/rate
+identifiability under an indel model. Their accessible 2024 manuscript uses
+length and one-mer moments under binary TKF91, including length covariance
+for topology. Its fixed unknown ancestor and common-rate continuous-time
+setting differ from our hidden iid root and independently parameterized
+finite branches. Their November 2026 journal version has a broader title and
+an abstract describing a model similar to TKF91. Its full text was unavailable
+in this audit; our detailed comparison is to the accessible manuscript, not
+a certification that the final model is unchanged. Neither joint indel
+identifiability nor length-based tree recovery is claimed as new.
 
 The proposed addition is the explicit degree-four inverse
 \eqref{eq:M} for each ancestral mean, combined with the degree-three intercept
-\eqref{eq:B}. Together these identify individual finite-channel indel parameters
-on arbitrary trees and remove indels from the observed substitution path
-products. The root length is not supplied. The exact overlapping two-mer
+\eqref{eq:B}. Together these identify retained finite-channel indel parameters
+on the rooted quotient and remove indels from the full original substitution
+path products, including zero-variance internal edges. The root length is not supplied. The exact overlapping two-mer
 shared-gap formula, two-leaf ambiguity, and known-length three-leaf resolution
 are retained as supporting results in the appendices.
 
@@ -78,43 +87,49 @@ does not imply reconstruction from one growing sequence~\cite{Fan}.
 
 \section{Computation, formal correspondence, and limits}\label{sec:verification}
 
-The command \texttt{checks/tree\_reconstruct.py} accepts exact rational population
-moments and returns the rooted hierarchy, unknown ancestral length, every indel
-parameter, all substitution path products, and squared edge correlations on the
-root-suppressed tree. It checks all inferred path intercepts and substitution
-products against every supplied pair. Floating logarithms are presentation
-values; the moment inverse and parameter comparisons are exact rational
-operations. No estimator that projects noisy empirical moments onto this model
-is supplied. The simpler observed-ancestor and two-leaf diagnostic prototypes
-remain in the package.
+The command \texttt{checks/tree\_reconstruct.py} accepts exact rational
+population moments and returns the rooted indel quotient, unknown ancestral
+length, retained indel parameters, all original substitution path products,
+and corrected edge correlations on a separately reconstructed unrooted tree.
+All normalized and corrected path products and mixed intercepts are checked.
+These necessary checks are not a full input-moment feasibility characterization.
+Floating logarithms are display values; all inverses and comparisons are exact.
+No projection of noisy empirical moments onto the model is supplied.
 
 Independent enumeration constructs literal strings and integrates their finite
-probability laws before computing moments. Ten cases cover stars, balanced
-trees, a caterpillar, a multifurcating tree, root lengths one and two, and
-insertion-probability-one boundaries. They check 19,490 weighted emitted strings,
-331 one-edge regressions, 55 pair-moment records, 102 recovered indel parameters,
-55 recovered substitution paths, and 45 recovered substitution edges. A binary
-root-factorization example preserves the selected moments. Deliberately
-incompatible substitution products and mixed intercepts are rejected.
+probability laws before computing moments. Seventeen cases include stars,
+balanced trees, caterpillars, multifurcations, root lengths one and two,
+insertion probability one, pure internal chains, deterministic internal
+doubling, full-identity contraction, and the all-zero metric. They check
+19,908 weighted emitted strings, 467 edge regressions, 94 pair records,
+164 recovered indel parameters, 94 substitution paths, and 77 substitution
+edges. A binary-root factorization preserves the selected moments. Incompatible
+path products and mixed intercepts are rejected.
 The older overlapping-window suite checks 66 two-leaf cases, 169,752 conditional
 string records, 768 label cases, and nine known-length three-leaf inversions.
 
 The new formal probability model uses actual \texttt{List Bool} outputs, finite
 weighted distributions, recursive edge channels, and their entire joint leaf
 law. Its pair marginal theorem integrates unused branches for every test
-function. The topology module represents a rooted tree by its laminar family of leaf
-clades. A further composition theorem, \texttt{recoverHierarchy\_from\_actual\_tree},
-feeds the length moments of one common joint leaf law into this reconstruction.
-It takes a structural certificate identifying leaf routes, branching contexts,
-and ancestral paths with clades; strict heights are derived from positive
-edge variances, and no covariance identity is a certificate field. The
-reconstruction itself reads only the observed moment matrix.
-Automatic construction of this certificate from an arbitrary tree, global
-selection of all edge-inverse witnesses, and refinement of the Python program
-are not supplied. Thus the draft has a genuine stochastic-to-topology composition
-but does not claim one kernel-verified all-parameter executable.
-All analytic moment laws used by the inverse are derived from the literal
-probability model rather than postulated.
+function. The topology module represents a rooted tree by its laminar family of
+leaf clades and now permits any linearly ordered height type. The final
+\texttt{recover\_quotient\_from\_actual\_tree} theorem feeds recovered
+lexicographic labels from one original joint leaf law into this reconstruction.
+Its structural certificate identifies routes, contexts, and pure tails joining
+actual pair LCAs to quotient representatives. Properly nested quotient clades
+are separated by a path containing a nonpure edge. Strict labels and observed
+moment identities are proved; neither is a certificate field. The algorithm
+reads only observed moments.
+
+Automatic construction of the structural certificate from an arbitrary tree,
+global selection of all edge witnesses, classical additive-tree uniqueness,
+and refinement of the Python implementation remain outside the Lean source.
+The new probability, lexicographic quotient, local parameter, and corrected
+path identities are explicit formal targets. Thus the proof-source coverage
+matches these stated modular claims; no kernel-verified complete executable
+is claimed. The normalized sign metric and its full-identity equality case
+also have actual-joint-law targets, while the classical reconstruction theorem
+is cited rather than re-formalized.
 The following correspondence records the proof's modular scope explicitly.
 
 \begin{center}\small
@@ -140,21 +155,16 @@ Theorem~\ref{thm:tree-inverse} &
 \texttt{observed\_\allowbreak{}tree\_\allowbreak{}path\_\allowbreak{}intercept},
 \texttt{observed\_\allowbreak{}tree\_\allowbreak{}relative\_\allowbreak{}variance}, \texttt{node\_\allowbreak{}variance\_\allowbreak{}step},
 \texttt{normalized\_\allowbreak{}variance\_\allowbreak{}increment}\\
+Lemma~\ref{lem:tree-lex} &
+\texttt{zero\_\allowbreak{}offspringVariance\_\allowbreak{}iff}, \texttt{nodeLabel\_\allowbreak{}step\_\allowbreak{}eq\_\allowbreak{}iff}, \texttt{nodeLabel\_\allowbreak{}step\_\allowbreak{}lt\_\allowbreak{}iff}, \texttt{nodeLabel\_\allowbreak{}extension\_\allowbreak{}eq\_\allowbreak{}iff}\\
 Theorem~\ref{thm:tree-topology} &
-\texttt{node\_\allowbreak{}relative\_\allowbreak{}variance\_\allowbreak{}strict},
-\texttt{recoverHierarchy\_\allowbreak{}exact}, \texttt{hierarchy\_\allowbreak{}identified},
-\texttt{root\_\allowbreak{}height\_\allowbreak{}is\_\allowbreak{}min}, \texttt{root\_\allowbreak{}branch\_\allowbreak{}equivalence},
-\texttt{recoverHierarchy\_\allowbreak{}from\_\allowbreak{}actual\_\allowbreak{}tree}\\
+\texttt{recoverHierarchy\_\allowbreak{}exact}, \texttt{pure\_\allowbreak{}component\_\allowbreak{}observed\_\allowbreak{}label}, \texttt{observed\_\allowbreak{}lex\_\allowbreak{}is\_\allowbreak{}cophenetic}, \texttt{recover\_\allowbreak{}quotient\_\allowbreak{}from\_\allowbreak{}actual\_\allowbreak{}tree}, \texttt{quotient\_\allowbreak{}root\_\allowbreak{}label\_\allowbreak{}is\_\allowbreak{}min}\\
 Proposition~\ref{prop:tree-edges} &
-\texttt{observed\_\allowbreak{}pendant\_\allowbreak{}survival}, \texttt{observed\_\allowbreak{}internal\_\allowbreak{}survival},
-\texttt{observed\_\allowbreak{}pendant\_\allowbreak{}insertion},
-\texttt{observed\_\allowbreak{}internal\_\allowbreak{}insertion\_\allowbreak{}from\_\allowbreak{}recovered\_\allowbreak{}survival}\\
+\texttt{observed\_\allowbreak{}quotient\_\allowbreak{}edge\_\allowbreak{}survival}, \texttt{observed\_\allowbreak{}quotient\_\allowbreak{}edge\_\allowbreak{}insertion}, \texttt{observed\_\allowbreak{}pendant\_\allowbreak{}survival}, \texttt{observed\_\allowbreak{}pendant\_\allowbreak{}insertion}\\
 Proposition~\ref{prop:tree-metric} &
-\texttt{observed\_\allowbreak{}pure\_\allowbreak{}correlation},
-\texttt{observed\_\allowbreak{}tree\_\allowbreak{}substitution\_\allowbreak{}distance},
-\texttt{pendant\_\allowbreak{}correlation\_\allowbreak{}square}, \texttt{internal\_\allowbreak{}correlation\_\allowbreak{}square},
-\texttt{positive\_\allowbreak{}correlation\_\allowbreak{}square\_\allowbreak{}injective},
-\texttt{binary\_\allowbreak{}root\_\allowbreak{}product\_\allowbreak{}gauge} (path-product algebra)\\
+\texttt{erasePure\_\allowbreak{}profiles}, \texttt{actual\_\allowbreak{}tree\_\allowbreak{}quotient\_\allowbreak{}substitution\_\allowbreak{}distance}\\
+Proposition~\ref{prop:tree-normalized} &
+\texttt{actual\_\allowbreak{}tree\_\allowbreak{}normalized\_\allowbreak{}sign\_\allowbreak{}factorization}, \texttt{edgeNormalizedCorrelation\_\allowbreak{}eq\_\allowbreak{}one\_\allowbreak{}iff}, \texttt{pendant\_\allowbreak{}correlation\_\allowbreak{}square}, \texttt{internal\_\allowbreak{}correlation\_\allowbreak{}square}, \texttt{binary\_\allowbreak{}root\_\allowbreak{}product\_\allowbreak{}gauge}\\
 Theorem~\ref{thm:tree} & Composition of the preceding results at the stated
 representation boundary; the rational implementation is checked separately.\\
 Theorem~\ref{thm:star} & \texttt{three\_\allowbreak{}leaf\_\allowbreak{}star\_\allowbreak{}identifiable}\\
@@ -182,9 +192,9 @@ Theorem~\ref{thm:ancestor} &
 Proof drafts are reviewed as source, with no proof admissions outside the
 independent Challenge placeholders. Lean compilation, kernel dependency
 auditing, Comparator, and NanoDa have not run; elaboration errors may remain.
-The mathematical theorem is restricted to the finite channel and strict
-internal variance condition stated above. It does not address general TKF91,
-geometric insertions, zero-variance internal edges, nonuniform composition,
+The mathematical theorem is restricted to the finite channel stated above,
+with positive survival and substitution correlations. It does not address
+general TKF91, geometric insertions, nonuniform composition,
 within-locus rate mixtures, single-long-sequence consistency, or finite-sample
 accuracy. The binary model also applies to the balanced DNA sign projection
 $A,C\mapsto1$, $G,T\mapsto-1$ under a uniform four-state symmetric substitution
@@ -460,5 +470,18 @@ process analysis. \emph{Annals of Applied Probability} 23 (2013), 693--721.
 Joint identifiability of ancestral sequence, phylogeny and mutation rates under
 the TKF91 model. arXiv:2410.09620v2 (2024).
 \href{https://arxiv.org/abs/2410.09620}{arXiv:2410.09620}.
+\bibitem{XLF26} A. Xue, B. Legried, and L. W.-T. Fan.
+Joint Identifiability of Ancestral Sequence, Phylogeny, and Mutation Rates
+Under an Indel Model. \emph{Journal of Computational Biology}, online
+November 17, 2026.
+\href{https://doi.org/10.1177/15578666261504447}{doi:10.1177/15578666261504447}.
+\bibitem{GZ} A. Ganesh and Q. Zhang.
+Optimal Sequence Length Requirements for Phylogenetic Tree Reconstruction
+with Indels. \emph{STOC 2019}; accessible version arXiv:1811.01121v3.
+\href{https://arxiv.org/abs/1811.01121}{arXiv:1811.01121}.
+\bibitem{Buneman} P. Buneman.
+The Recovery of Trees from Measures of Dissimilarity.
+In \emph{Mathematics in the Archaeological and Historical Sciences},
+Edinburgh University Press (1971), 387--395.
 \end{thebibliography}
 \end{document}

@@ -29,7 +29,7 @@ PR for a neighboring formulation of the same question.
   length and one-mer moments, and their tree result uses length covariance.
   The present work cannot claim the first moment-based indel inverse or the
   first length-based tree identification theorem.
-- Their fixed unknown ancestor and common-rate continuous-time setting differ
+- In the accessible 2024 manuscript, their fixed unknown ancestor and common-rate continuous-time setting differ
   from our hidden iid uniform ancestor and branch-specific finite channels.
   The new formulas use the fourth-degree `Q_i Q_j` moment to recover each
   internal mean, then third-degree `L_i S_i S_j` to label individual survival
@@ -66,8 +66,7 @@ this is not exhaustive novelty certification or human peer review.
    expected length at every LCA. The mixed statistic `T=L*S` yields a path
    intercept whose difference isolates every survival probability. This closes
    the previous unknown-root-length and general-tree population gaps for the
-   stated channel. Internal normalized length variance supplies the hierarchy;
-   the corrected sign covariance supplies the pure substitution distance.
+   stated channel. The lexicographic pair of normalized length variance and ancestral mean now supplies the quotient hierarchy; the corrected sign covariance supplies the full original substitution distance.
 5. Independent review extended the new inverse to insertion probability one.
    Exact checks cover both a positive-variance internal edge with `u=1` and
    deterministic pendant doubling. The older adjacency inverse retains its
@@ -75,27 +74,54 @@ this is not exhaustive novelty certification or human peer review.
 
 ## Established scope
 
+**Original question: Partial. Scoped finite-channel result: Claimed.**
 For any finite rooted tree with at least three leaves and no unary internal
-vertices, positive survival and substitution correlation, and positive offspring
-variance on internal edges, the mathematical inverse determines the rooted
-hierarchy, unknown fixed positive integer root length, all insertion/survival
-parameters, and the pure substitution path metric. Multifurcations and zero
-substitution lengths are allowed. The two root-edge correlations at a binary
-root are determined only through their product by the selected moments; no
-claim about equality of complete leaf-sequence laws is made.
+vertices, positive survival/substitution correlations and insertion probabilities
+in [0,1], the inverse determines the rooted indel quotient, unknown fixed positive
+root length, retained insertion/survival parameters and original pure-substitution
+metric. No positive internal-variance assumption is needed. A zero-variance edge
+has p=1,u=0 or p=u=1; the latter doubles mean length and remains distinguishable.
+The former is contracted only in the indel reconstruction. A separate normalized
+sign metric recovers the unrooted tree up to degree-two root suppression and
+full-identity internal edges, including hidden pure-substitution branches.
 
-The formal probability bridge constructs literal emitted strings and the entire
-joint leaf law. All selected-fork moment identities and their inverse formulas
-are derived. Hierarchy reconstruction is proved for an arbitrary finite laminar family,
-and a final theorem composes it with moments of one common generated tree.
-The structural certificate gives route/context/path relations; strict heights
-and moment identities are derived. Automatic certificate construction and
-global edge-witness selection remain explicitly unformalized.
+Actual literal-string tree laws imply every inverse identity. The final quotient
+hierarchy theorem composes these observed moments with a generic ordered-height
+reconstruction under explicit structural path/route certificates. Automatic
+certificate construction, global witness selection, classical additive-tree
+uniqueness and Python refinement are explicitly outside the Lean source.
+
+### Additional primary-source audit
+
+- Xue–Legried–Fan's final article appeared November 17, 2026, as *Joint
+  Identifiability of Ancestral Sequence, Phylogeny, and Mutation Rates Under an
+  Indel Model*, https://doi.org/10.1177/15578666261504447,
+  https://pubmed.ncbi.nlm.nih.gov/43042546/. The final abstract describes a model
+  similar to TKF91. The full text was unavailable; detailed model comparisons
+  above concern accessible arXiv:2410.09620v2, not a certified unchanged final
+  version. This limits the priority audit and is disclosed in the manuscript.
+- Ganesh–Zhang, *Optimal Sequence Length Requirements for Phylogenetic Tree
+  Reconstruction with Indels*, STOC 2019, https://arxiv.org/abs/1811.01121v3,
+  already allow asymmetric and edge-specific indel probabilities under other
+  diameter/branch-length conditions. Heterogeneous-indel topology reconstruction
+  is not a novelty claim here.
+- Buneman (1971), *The Recovery of Trees from Measures of Dissimilarity*,
+  Mathematics in the Archaeological and Historical Sciences, pp387–395,
+  supplies the classical additive-tree reconstruction ingredient. Bibliographic
+  record: https://www.research.ed.ac.uk/en/publications/the-recovery-of-trees-from-measures-of-dissimilarity/.
+  The normalized centered-sign metric itself is also credited to the earlier
+  alignment-free indel literature.
+
+The proposed new combination is the ancestral-mean/mixed-intercept inverse with
+the complete lexicographic equality classification and survival-only contraction,
+which removes the earlier internal-variance restriction for the intended pure
+substitution metric. This is not a claim to be first in the general research area.
 
 ## Remaining work
 
-- Extend the result to zero-variance internal edges, other insertion-count laws,
-  nonuniform letter composition, and useful non-Bernoulli indel models.
+- Extend the result to other insertion-count laws, nonuniform letter composition,
+  and useful non-Bernoulli indel models. Zero-variance internal edges are handled
+  by the current quotient result.
 - Establish and implement finite-sample estimation from replicated loci,
   including topology separation, stability, and uncertainty.
 - Complete automatic construction of the structural placement certificate

@@ -1,3 +1,3 @@
 import IndelMoments.LeafRecovery
 import IndelMoments.StarRecovery
-import IndelMoments.TreeTopologyObserved
+import IndelMoments.TreeNormalizedMetric
