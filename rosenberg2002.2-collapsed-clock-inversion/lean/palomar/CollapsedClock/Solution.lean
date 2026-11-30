@@ -296,5 +296,208 @@ theorem jacobian_positive {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     0 < probabilityJacobian x y ∧ 0 < timeJacobian x y := by
   exact @CollapsedClock.jacobian_positive x y hx hy
 
+theorem many_root_initial : rootOneMany 1 = rootThree ∧ rootTwoMany 1 = rootFourA := by
+  exact @CollapsedClock.many_root_initial
+
+theorem many_root_one_recurrence {k : ℝ} (hk : 1 < k) :
+    pairRate (k + 2) * (rootOneMany k).ab =
+      1 + pairRate k * (rootOneMany (k - 1)).ab ∧
+    pairRate (k + 2) * (rootOneMany k).ac =
+      k + pairRate k * (rootOneMany (k - 1)).ac := by
+  exact @CollapsedClock.many_root_one_recurrence k hk
+
+theorem many_root_two_recurrence {k : ℝ} (hk : 1 < k) :
+    pairRate (k + 3) * (rootTwoMany k).ab =
+      2 + (rootOneMany k).ab + pairRate k * (rootTwoMany (k - 1)).ab ∧
+    pairRate (k + 3) * (rootTwoMany k).ac =
+      2 * k + (rootOneMany k).ac + pairRate k * (rootTwoMany (k - 1)).ac ∧
+    pairRate (k + 3) * (rootTwoMany k).bc =
+      k + (rootOneMany k).bc + pairRate k * (rootTwoMany (k - 1)).bc := by
+  exact @CollapsedClock.many_root_two_recurrence k hk
+
+theorem many_modes_eigenfunctions {k : ℝ} (hk : 1 < k) :
+    pairRate k * (modeOne (k - 1) - modeOne k) = -modeOne k ∧
+    pairRate k * (modeThree (k - 1) - modeThree k) = -3 * modeThree k := by
+  exact @CollapsedClock.many_modes_eigenfunctions k hk
+
+theorem many_mode_generator {k : ℝ} (hk : 1 < k) (c0 c1 c3 z : ℝ) :
+    pairRate k * (modeMean c0 c1 c3 (k - 1) z - modeMean c0 c1 c3 k z) =
+      -c1 * modeOne k * z - 3 * c3 * modeThree k * z ^ 3 := by
+  exact @CollapsedClock.many_mode_generator k hk c0 c1 c3 z
+
+theorem many_mode_derivative (c0 c1 c3 k t : ℝ) :
+    HasDerivAt (fun s : ℝ => modeMean c0 c1 c3 k (Real.exp (-s)))
+      (-c1 * modeOne k * Real.exp (-t) -
+        3 * c3 * modeThree k * Real.exp (-t) ^ 3) t := by
+  exact @CollapsedClock.many_mode_derivative c0 c1 c3 k t
+
+theorem many_mode_backward_equation {k : ℝ} (hk : 1 < k) (c0 c1 c3 t : ℝ) :
+    HasDerivAt (fun s : ℝ => modeMean c0 c1 c3 k (Real.exp (-s)))
+      (pairRate k * (modeMean c0 c1 c3 (k - 1) (Real.exp (-t)) -
+        modeMean c0 c1 c3 k (Real.exp (-t)))) t := by
+  exact @CollapsedClock.many_mode_backward_equation k hk c0 c1 c3 t
+
+theorem many_mean_initial {k : ℝ} (hk : 0 < k) :
+    manyF (modeOne k) 1 = (rootOneMany k).ac ∧
+    manyMeanAC (modeOne k) (modeThree k) 1 = (rootTwoMany k).ac ∧
+    manyMeanBC (modeOne k) (modeThree k) 1 = (rootTwoMany k).bc := by
+  exact @CollapsedClock.many_mean_initial k hk
+
+theorem many_means_as_modes (k z : ℝ) :
+    manyF (modeOne k) z = modeMean (1 / 3) (1 / 6) 0 k z ∧
+    manyMeanAC (modeOne k) (modeThree k) z = modeMean (7 / 18) (4 / 15) (1 / 90) k z ∧
+    manyMeanBC (modeOne k) (modeThree k) z = modeMean (2 / 9) (7 / 60) (-1 / 180) k z := by
+  exact @CollapsedClock.many_means_as_modes k z
+
+theorem many_modes_at_one (z : ℝ) :
+    manyF (modeOne 1) z = 1 / 3 ∧
+    manyMeanAC (modeOne 1) (modeThree 1) z = 7 / 18 ∧
+    manyMeanBC (modeOne 1) (modeThree 1) z = 2 / 9 := by
+  exact @CollapsedClock.many_modes_at_one z
+
+theorem many_first_event_law (a b x y : ℝ) : manyRaw a b x y = manyLaw a b x y := by
+  exact @CollapsedClock.many_first_event_law a b x y
+
+theorem many_one_specialization (x y : ℝ) : manyOutgroup 1 x y = sister x y := by
+  exact @CollapsedClock.many_one_specialization x y
+
+theorem many_parameters_nonnegative {q : ℕ} (hq : 1 ≤ q) :
+    0 ≤ modeOne q ∧ 0 ≤ modeThree q := by
+  exact @CollapsedClock.many_parameters_nonnegative q hq
+
+theorem many_positive {a b z : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hz : 0 < z) :
+    0 < manyF a z ∧ 0 < manyH a b z := by
+  exact @CollapsedClock.many_positive a b z ha hb hz
+
+theorem many_f_secant_identity (a b z w : ℝ) :
+    manyF a z ^ 2 * (w * manyH a b w) -
+      manyF a w ^ 2 * (z * manyH a b z) =
+        (w - z) * manyFSecant a b z w := by
+  exact @CollapsedClock.many_f_secant_identity a b z w
+
+theorem many_g_secant_identity (a b z w : ℝ) :
+    manyG a b z * manyH a b w - manyG a b w * manyH a b z =
+      (w - z) * manyGSecant a b z w := by
+  exact @CollapsedClock.many_g_secant_identity a b z w
+
+theorem many_zf_secant_identity (a z w : ℝ) :
+    w * manyF a w - z * manyF a z = (w - z) * (a * w + a * z + 2) / 6 := by
+  exact @CollapsedClock.many_zf_secant_identity a z w
+
+theorem many_secants_positive {a b z w : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hz : 0 < z) (hw : 0 < w) :
+    0 < manyFSecant a b z w ∧ 0 ≤ manyGSecant a b z w := by
+  exact @CollapsedClock.many_secants_positive a b z w ha hb hz hw
+
+theorem positive_weighted_square_comparison {u v f g c d : ℝ}
+    (hu : 0 < u) (hv : 0 < v) (hf : 0 < f) (hg : 0 < g)
+    (hc : 0 < c) (hd : 0 < d) (heq : u ^ 2 * c = v ^ 2 * d)
+    (hsec : g ^ 2 * c < f ^ 2 * d) : v * g < u * f := by
+  exact @CollapsedClock.positive_weighted_square_comparison u v f g c d hu hv hf hg hc hd heq hsec
+
+theorem many_contour_form {a b z y : ℝ} (hh : manyH a b z ≠ 0) :
+    manyB a b z y = y * manyF a z - z * manyF a z / 2 +
+      manyD a b z y * (manyG a b z / manyH a b z) := by
+  exact @CollapsedClock.many_contour_form a b z y hh
+
+theorem many_contour_strict {a b z w y v : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hz : 0 < z) (hw : 0 < w)
+    (hy : 0 < y) (hv : 0 < v) (hzw : z < w)
+    (hd : manyD a b z y = manyD a b w v) :
+    manyB a b w v < manyB a b z y := by
+  exact @CollapsedClock.many_contour_strict a b z w y v ha hb hz hw hy hv hzw hd
+
+theorem many_contour_injective {a b z w y v : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hz : 0 < z) (hw : 0 < w)
+    (hy : 0 < y) (hv : 0 < v)
+    (hd : manyD a b z y = manyD a b w v)
+    (hp : manyB a b z y = manyB a b w v) : z = w ∧ y = v := by
+  exact @CollapsedClock.many_contour_injective a b z w y v ha hb hz hw hy hv hd hp
+
+theorem many_law_injective {a b x y x' y' : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hx : 0 < x) (hy : 0 < y)
+    (hx' : 0 < x') (hy' : 0 < y') (hp : manyLaw a b x y = manyLaw a b x' y') :
+    x = x' ∧ y = y' := by
+  exact @CollapsedClock.many_law_injective a b x y x' y' ha hb hx hy hx' hy' hp
+
+theorem many_outgroup_identifies {q : ℕ} (hq : 1 ≤ q) : IdentifiesTwo (manyOutgroup q) := by
+  exact @CollapsedClock.many_outgroup_identifies q hq
+
+theorem many_polynomial_eval (a b d bc z : ℝ) :
+    (manyInversePoly a b d bc).eval z = manyPolynomial a b d bc z := by
+  exact @CollapsedClock.many_polynomial_eval a b d bc z
+
+theorem many_polynomial_degree (a b d bc : ℝ) :
+    (manyInversePoly a b d bc).natDegree ≤ 11 := by
+  exact @CollapsedClock.many_polynomial_degree a b d bc
+
+theorem many_numerator_identity (a b z y : ℝ) :
+    manyNumerator a b (manyD a b z y) (manyB a b z y) z =
+      y * manyH a b z * manyF a z := by
+  exact @CollapsedClock.many_numerator_identity a b z y
+
+theorem many_inverse_polynomial_identity (a b z y : ℝ) :
+    manyPolynomial a b (manyD a b z y) (manyB a b z y) z = 0 := by
+  exact @CollapsedClock.many_inverse_polynomial_identity a b z y
+
+theorem many_inverse_y_equation {a b d bc z : ℝ}
+    (hh : manyH a b z ≠ 0) (hf : manyF a z ≠ 0) :
+    manyInverseY a b d bc z * manyH a b z * manyF a z = manyNumerator a b d bc z := by
+  exact @CollapsedClock.many_inverse_y_equation a b d bc z hh hf
+
+theorem many_inverse_recovers {a b d bc z : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hz : 0 < z)
+    (hn : 0 < manyNumerator a b d bc z)
+    (hp : manyPolynomial a b d bc z = 0) :
+    0 < manyInverseY a b d bc z ∧
+    manyD a b z (manyInverseY a b d bc z) = d ∧
+    manyB a b z (manyInverseY a b d bc z) = bc := by
+  exact @CollapsedClock.many_inverse_recovers a b d bc z ha hb hz hn hp
+
+theorem many_forward_certificate {a b x y : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (h : FiniteDomain x y) :
+    ManyCertificate a b (manyD a b (x * y) y) (manyB a b (x * y) y) (x * y) := by
+  exact @CollapsedClock.many_forward_certificate a b x y ha hb h
+
+theorem many_certificate_inverse {a b d bc z : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : ManyCertificate a b d bc z) :
+    FiniteDomain (z / manyInverseY a b d bc z) (manyInverseY a b d bc z) ∧
+    manyD a b z (manyInverseY a b d bc z) = d ∧
+    manyB a b z (manyInverseY a b d bc z) = bc := by
+  exact @CollapsedClock.many_certificate_inverse a b d bc z ha hb hc
+
+theorem many_certificate_iff {a b d bc : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    (∃ z : ℝ, ManyCertificate a b d bc z) ↔
+    ∃ x y : ℝ, FiniteDomain x y ∧
+      (manyLaw a b x y).ac - (manyLaw a b x y).bc = d ∧ (manyLaw a b x y).bc = bc := by
+  exact @CollapsedClock.many_certificate_iff a b d bc ha hb
+
+theorem many_certificate_unique {a b d bc z w : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hz : ManyCertificate a b d bc z) (hw : ManyCertificate a b d bc w) : z = w := by
+  exact @CollapsedClock.many_certificate_unique a b d bc z w ha hb hz hw
+
+theorem many_outgroup_time_injective {q : ℕ} (hq : 1 ≤ q)
+    {t3 t2 s3 s2 : ℝ}
+    (hp : manyOutgroup q (Real.exp (-t3)) (Real.exp (-t2)) =
+      manyOutgroup q (Real.exp (-s3)) (Real.exp (-s2))) : t3 = s3 ∧ t2 = s2 := by
+  exact @CollapsedClock.many_outgroup_time_injective q hq t3 t2 s3 s2 hp
+
+theorem many_swapped_identifies {q : ℕ} (hq : 1 ≤ q) :
+    IdentifiesTwo (fun x y => swapSisters (manyOutgroup q x y)) := by
+  exact @CollapsedClock.many_swapped_identifies q hq
+
+theorem many_certificate_z_le_one {a b d bc z : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : ManyCertificate a b d bc z) : z ≤ 1 := by
+  exact @CollapsedClock.many_certificate_z_le_one a b d bc z ha hb hc
+
+theorem many_polynomial_one_degree (d bc : ℝ) :
+    (manyInversePoly (modeOne 1) (modeThree 1) d bc).natDegree ≤ 3 := by
+  exact @CollapsedClock.many_polynomial_one_degree d bc
+
+theorem many_polynomial_two_degree (d bc : ℝ) :
+    (manyInversePoly (modeOne 2) (modeThree 2) d bc).natDegree ≤ 7 := by
+  exact @CollapsedClock.many_polynomial_two_degree d bc
+
 
 end CollapsedClockChallenge

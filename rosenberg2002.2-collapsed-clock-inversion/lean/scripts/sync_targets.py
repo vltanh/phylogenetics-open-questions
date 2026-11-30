@@ -14,7 +14,7 @@ from pathlib import Path
 import re
 
 LEAN = Path(__file__).resolve().parents[1]
-MODULES = ["Model", "Inverse", "Design", "Certified"]
+MODULES = ["Model", "Inverse", "Design", "Certified", "ManyOutgroup"]
 
 
 def arguments(header, name):

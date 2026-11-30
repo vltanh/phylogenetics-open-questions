@@ -6,6 +6,8 @@ Theorem-free definitions shared with the independent Palomar challenge.
 the first interspecific coalescence, not a random one-copy restriction.
 -/
 
+noncomputable section
+
 namespace CollapsedClock
 
 @[ext] structure Law where
@@ -118,5 +120,89 @@ def probabilityJacobian (x y : ℝ) : ℝ :=
   ((2 - x) / 6 + 2 * x * y ^ 2 / 3) * (-y / 6 + y ^ 3 / 18)
 
 def timeJacobian (x y : ℝ) : ℝ := x * y * probabilityJacobian x y
+
+-- Arbitrarily many copies of C with two copies of A and one of B.
+def pairRate (k : ℝ) : ℝ := k * (k - 1) / 2
+def modeOne (k : ℝ) : ℝ := (k - 1) / (k + 1)
+def modeThree (k : ℝ) : ℝ := (k - 1) * (k - 2) / ((k + 1) * (k + 2))
+
+def rootOneMany (k : ℝ) : Law :=
+  ⟨2 / (3 * (k + 1)), (3 * k + 1) / (6 * (k + 1)),
+    (3 * k + 1) / (6 * (k + 1))⟩
+
+def rootTwoMany (k : ℝ) : Law :=
+  ⟨(12 * k + 23) / (15 * (k + 1) * (k + 2)),
+    (10 * k ^ 2 + 21 * k + 4) / (15 * (k + 1) * (k + 2)),
+    (5 * k ^ 2 + 12 * k + 3) / (15 * (k + 1) * (k + 2))⟩
+
+def modeMean (c0 c1 c3 k z : ℝ) : ℝ :=
+  c0 + c1 * modeOne k * z + c3 * modeThree k * z ^ 3
+
+def manyF (a z : ℝ) : ℝ := 1 / 3 + a * z / 6
+def manyH (a b z : ℝ) : ℝ := 1 / 6 + 3 * a * z / 20 + b * z ^ 3 / 60
+def manyG (a b z : ℝ) : ℝ := 1 / 18 + a * z / 30 - b * z ^ 3 / 180
+
+def manyMeanAC (a b z : ℝ) : ℝ := 7 / 18 + 4 * a * z / 15 + b * z ^ 3 / 90
+def manyMeanBC (a b z : ℝ) : ℝ := 2 / 9 + 7 * a * z / 60 - b * z ^ 3 / 180
+
+def manyD (a b z y : ℝ) : ℝ := z * y ^ 2 * manyH a b z
+def manyB (a b z y : ℝ) : ℝ := (y - z / 2) * manyF a z + z * y ^ 2 * manyG a b z
+
+def manyLaw (a b x y : ℝ) : Law :=
+  let bc := manyB a b (x * y) y
+  let d := manyD a b (x * y) y
+  ⟨1 - 2 * bc - d, bc + d, bc⟩
+
+def manyRaw (a b x y : ℝ) : Law :=
+  let f := manyF a (x * y)
+  let ac := manyMeanAC a b (x * y)
+  let bc := manyMeanBC a b (x * y)
+  ⟨earlyWeight x y + oneRootWeight x y * (1 - 2 * f) +
+       twoRootWeight x y * (1 - ac - bc),
+    oneRootWeight x y * f + twoRootWeight x y * ac,
+    oneRootWeight x y * f + twoRootWeight x y * bc⟩
+
+def manyOutgroup (q : ℕ) (x y : ℝ) : Law := manyLaw (modeOne q) (modeThree q) x y
+
+def manyFSecant (a b z w : ℝ) : ℝ :=
+  (a ^ 2 * b * w ^ 3 * z ^ 2 + a ^ 2 * b * w ^ 2 * z ^ 3 +
+   26 * a ^ 2 * w * z + 4 * a * b * w ^ 3 * z +
+   4 * a * b * w ^ 2 * z ^ 2 + 4 * a * b * w * z ^ 3 +
+   36 * a * w + 36 * a * z + 4 * b * w ^ 3 +
+   4 * b * w ^ 2 * z + 4 * b * w * z ^ 2 + 4 * b * z ^ 3 + 40) / 2160
+
+def manyGSecant (a b z w : ℝ) : ℝ :=
+  (3 * a * b * w ^ 2 * z + 3 * a * b * w * z ^ 2 + 6 * a +
+    4 * b * w ^ 2 + 4 * b * w * z + 4 * b * z ^ 2) / 2160
+
+def manyNumerator (a b d bc z : ℝ) : ℝ :=
+  manyH a b z * bc + z * manyH a b z * manyF a z / 2 - d * manyG a b z
+
+def manyPolynomial (a b d bc z : ℝ) : ℝ :=
+  z * manyNumerator a b d bc z ^ 2 - d * manyH a b z * manyF a z ^ 2
+
+def manyInverseY (a b d bc z : ℝ) : ℝ :=
+  manyNumerator a b d bc z / (manyH a b z * manyF a z)
+
+def ManyCertificate (a b d bc z : ℝ) : Prop :=
+  0 < z ∧ 0 < manyNumerator a b d bc z ∧ manyPolynomial a b d bc z = 0 ∧
+  d ≤ z * manyH a b z ∧ z ^ 3 * manyH a b z ≤ d
+
+def manyFPoly (a : ℝ) : Polynomial ℝ :=
+  Polynomial.C (1 / 3) + Polynomial.C (a / 6) * Polynomial.X
+
+def manyHPoly (a b : ℝ) : Polynomial ℝ :=
+  Polynomial.C (1 / 6) + Polynomial.C (3 * a / 20) * Polynomial.X +
+    Polynomial.C (b / 60) * Polynomial.X ^ 3
+
+def manyGPoly (a b : ℝ) : Polynomial ℝ :=
+  Polynomial.C (1 / 18) + Polynomial.C (a / 30) * Polynomial.X -
+    Polynomial.C (b / 180) * Polynomial.X ^ 3
+
+def manyInversePoly (a b d bc : ℝ) : Polynomial ℝ :=
+  Polynomial.X * (manyHPoly a b * Polynomial.C bc +
+    Polynomial.C (1 / 2) * Polynomial.X * manyHPoly a b * manyFPoly a -
+    Polynomial.C d * manyGPoly a b) ^ 2 -
+    Polynomial.C d * manyHPoly a b * manyFPoly a ^ 2
 
 end CollapsedClock

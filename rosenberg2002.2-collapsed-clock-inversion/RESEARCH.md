@@ -6,7 +6,7 @@ Selected `rosenberg2002.2`, posed in Rosenberg (2002), Section 5.3, pp. 242–24
 
 This is a longstanding, sharply specified inference question. We selected it because a complete inverse of an actual observation law gives an algorithm and an identifiable/nonidentifiable sampling-design boundary. We did not replace the observations by full gene trees or assume an arbitrary error channel.
 
-**Status:** Partial for unrestricted prescribed sample sizes; Claimed for the complete four-copy classification, exact image/inverse, outgroup fibres and certified inversion.
+**Status:** Partial for unrestricted prescribed sample sizes; Claimed for the complete four-copy classification, exact image/inverse, outgroup fibres, certified inversion, and the full `(2,1,q)`/`(1,2,q)` infinite family with a uniform degree-11 inverse.
 
 ## Repository audit before development
 
@@ -14,7 +14,7 @@ This is a longstanding, sharply specified inference question. We selected it bec
 - Audited the question row, `drafts.tsv`, root documents, all 308 fetched remote branch trees, and all-history paths matching `rosenberg2002*`.
 - The all-state PR inventory available at selection contained 286 PRs. No PR targeted `rosenberg2002.2` or `.3`.
 - The root agent independently searched tracked Markdown, TeX and Lean content across all 308 remote refs for the selected question IDs; no earlier approach to `.2` was found.
-- No existing question directory was modified. This directory addresses one question and is intended for one separate PR.
+- No pre-existing question directory was modified at selection. This directory addresses one question in PR #305; the November 30 continuation strengthens that same PR rather than creating a duplicate.
 
 These are concrete repository checks at selection, not a claim that later concurrent branches cannot overlap.
 
@@ -35,6 +35,16 @@ Primary-source searches included the literal combinations `collapsed gene tree i
 - Strengthened the initial inverse to an exact image, a complete classification of all positive allocations with at most four copies, actual-time injectivity, strict modal ordering, nonzero Jacobians, and rational bisection/residual certificates.
 - Considered arbitrary `(m,1,1)` sampling. A root race recursion is available, but no global two-parameter inverse for all `m` was established. We stopped that extension rather than relabel a conditional monotonicity conjecture as a solution.
 
+## November 30 continuation: an infinite family
+
+The user asked to continue until closure or move to other questions. We resumed the same question and PR. Exact count-state coalescent laws were computed for several asymmetric allocations. Small asymmetric Jacobians suggested global identification, but we did not infer a general theorem from positive grid samples.
+
+For `(2,1,q)`, the root expectations close under just three pure-death eigenmodes, with rates 0, 1 and 3. This yields a uniform seven-term law, depending on `q` through two nonnegative rational coefficients. Three exact positive-coefficient secant identities prove global injectivity for every `q≥1`. Eliminating the remaining parameter gives a degree-at-most-11 polynomial; explicit sign and domain inequalities discard spurious squared roots and characterize the exact image. The implementation uses only standard-library rational arithmetic and exact Sturm isolation, including boundary equalities. This settles the whole infinite family from its original collapsed counts.
+
+A further search in both web engines used `Rosenberg collapsed gene trees identifiability two divergence times multiple outgroup samples first interspecific coalescence`, `"collapsed" "gene trees" "identifiability" Rosenberg`, `"Rosenberg" "collapsed gene" "likelihood" "identifiability"`, and `"collapsed gene tree" "divergence times"`. The returned primary sources again led to the original likelihood discussion and richer-data methods; no matching global inverse for this compressed family was located. The original probability framework and the pure-death process remain credited background. Search absence is not a novelty guarantee.
+
+The discovery phase was timeboxed. The remaining global claim for every asymmetric sister allocation `r≠s` is not asserted. A general count-state polynomial oracle and small positive Jacobian checks are useful starting points; proving a uniform sign/contour theorem or finding a counterexample is the next concrete gate. This package records the completed infinite-family theorem rather than a conditional general reduction.
+
 ## Remaining work
 
-The original larger-allocation question is open here. In particular, deliberate downsampling of full genealogies to `(2,1,1)` is a different operation from inverting the three counts produced by collapsing all sampled copies. Further work should classify those original compressed laws, quantify statistical precision near very long branches, handle ranking errors, and give a constrained likelihood algorithm for empirical laws outside the exact image.
+The original arbitrary-allocation classification beyond `(2,1,q)` and `(1,2,q)` is open here. In particular, deliberate downsampling of full genealogies to `(2,1,1)` is a different operation from inverting the three counts produced by collapsing all sampled copies. Further work should classify those original compressed laws, quantify statistical precision near very long branches, handle ranking errors, and give a constrained likelihood algorithm for empirical laws outside the exact image.
