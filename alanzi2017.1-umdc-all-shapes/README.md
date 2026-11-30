@@ -1,4 +1,5 @@
 # Unrooted MDC fails on every binary species-tree shape with at least six taxa
+**Question status:** **Partial** — `alanzi2017.1` (the broad behavior question). **Claimed (solved)** — `alanzi2021.1` (existence of misleading lengths for every six-to-eight-taxon shape, proved here for every shape with at least six tips). These labels do not assert an all-parameter classification. Lean remains source-reviewed and uncompiled.
 
 For **every rooted binary species-tree shape with at least six taxa**, this research draft constructs finite positive multispecies-coalescent branch lengths for which unrooted minimize-deep-coalescence (UMDC) strictly prefers a wrong root eventually almost surely. The competing root preserves the **entire correct unrooted species topology**. Thus supplying that topology does not remove the inconsistency.
 
@@ -47,6 +48,43 @@ retains expected score advantage at least `δ_K/2`. The finite-sample probabilit
 
 The strong law then excludes truth eventually almost surely, independently of tie-breaking. This is an existence result for lengths on every shape; it does not assert inconsistency at every length assignment on larger trees.
 
+## Complete five-taxon behavior
+
+The follow-up proves an exact rule for **all 105 rooted five-taxon candidates**, with no assumption that the optimum has a selected shape. For arbitrary nonnegative gene weights, let `q(A)` be the weight of split/cherry `A`. The optimum UMDC value is
+
+\[
+2\sum_j w_j-\max_{A\cap B=\varnothing,\ |A|=|B|=2}\{q(A)+q(B)\}.
+\]
+
+Root the maximizing two-cherry tree at its remaining central leaf to obtain a minimizer. Every other candidate minimizes exactly when its underlying pair is also maximal and its proved nonnegative penalty has total weight zero. This condition retains **every finite-data tie**, including zero-weight observations. Under full support, only the maximizing pseudocaterpillars minimize.
+
+Write `P0 = (((a,b),(d,e)),c)` and `P1 = (((a,b),(c,d)),e)`. For the true caterpillar `((((a,b):x,c):y,d):z,e)`, set `X=exp(-x)`, `Y=exp(-y)`, `Z=exp(-z)` and
+
+\[
+F=18(1-Y)-3XY+XY^3(2+Z^6).
+\]
+
+| True five-taxon law | Complete expected global minimizers |
+| --- | --- |
+| Pseudocaterpillar `P0`, any positive finite lengths | `P0` uniquely |
+| Balanced `(((a,b),c),(d,e))`, any positive finite lengths | `P0` uniquely |
+| Caterpillar with `F > 0` | `P0` uniquely |
+| Caterpillar with `F < 0` | `P1` uniquely; its unrooted topology is wrong |
+| Caterpillar with `F = 0` | Exactly `P0` and `P1` |
+
+The split orderings and polynomial `F` were published for greedy split consensus by [Allman, Degnan and Rhodes (2018)](https://doi.org/10.1007/s11538-017-0363-5). The new result proves the exact UMDC matching/penalty identity and transfers that boundary to the unrestricted rooted UMDC minimizers. The source proof independently checks 86 positive polynomial certificates instead of assuming the desired score ordering.
+
+Consequently, a true five-tip pseudocaterpillar is consistent at every positive finite length assignment. Combined with the all-shape construction above, six is the sharp universal threshold for every shape at every larger taxon count to admit strongly misleading lengths. The **broad all-taxon parameter-classification question remains Partial**.
+
+The exact optimizer returns all minimizers:
+
+```sh
+python3 tools/five_minimizers.py --law caterpillar --exponentials 9/10,24/25,1/2
+python3 tools/five_minimizers.py --weights 1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+```
+
+The first command uses a point in the published split-greedy region and returns `P1`; its [certificate](examples/five_taxon_wrong_unrooted.json) contains exact rational scores. The second returns all seven zero-cost rootings of the single observed gene tree. Labels `0,1,2,3,4` mean `a,b,c,d,e`, and weights follow the paper's fifteen-gene order.
+
 ## Construct a witness
 
 The standard-library command accepts a rooted binary Newick topology with unique leaf labels:
@@ -73,8 +111,11 @@ The numbered paper statements expose the same tree, finite-law, recurrence and i
 | Corollary 8 | `isolation_threshold` | `Probability` |
 | Theorem 9 | `sample_umdc_truth_probability_bound` | `Statistics` |
 | Theorem 10 | `iid_umdc_eventually_wrong`, `strict_witness_excludes_minimizer` | `Statistics` |
+| Lemma 11 | `five_species_complete`, actual all-candidate costs, root placements and split identities | `FiveCompleteness`, `FiveMatching` |
+| Theorem 12 | `five_score_decomposition`, `five_minimizer_iff_matching`, `five_full_support_minimizers`, `five_matching_attains_minimum` | `FiveMatching` |
+| Theorem 13 | `five_pseudocaterpillar_minimizer`, `five_balanced_minimizer`, `five_caterpillar_minimizers`, `five_boundary_identity` | `FiveParameters`, `FiveClassification` |
 
-All declaration names have namespace `UMDCBias`. There are 26 public comparison targets, listed individually in [targets.json](lean/scripts/targets.json). The independent [Challenge](lean/palomar/UMDCBias/Challenge.lean) imports only Mathlib and copies the canonical definitions verbatim. The [Solution](lean/palomar/UMDCBias/Solution.lean) repeats the target statement types and proves them from the library. Only the Challenge contains intentional `sorry` holes.
+All declaration names have namespace `UMDCBias`. There are 44 public comparison targets, listed individually in [targets.json](lean/scripts/targets.json). The independent [Challenge](lean/palomar/UMDCBias/Challenge.lean) imports only Mathlib and copies the canonical definitions verbatim. The [Solution](lean/palomar/UMDCBias/Solution.lean) repeats the target statement types and proves them from the library. Only the Challenge contains intentional `sorry` holes.
 
 ## Reproduce the completed checks
 
@@ -82,11 +123,12 @@ From this directory:
 
 ```sh
 python3 checks/verify.py
+python3 checks/five_classification.py
 python3 lean/scripts/sync_interfaces.py --check
 python3 checks/package.py --check
 ```
 
-The exact checker uses rational arithmetic and labeled Kingman-history enumeration, not simulation. Its [results](checks/results.json) include all 45 quintet costs, 54 exact quintet MSC laws, 11,700 graft identities with discordant block trees, 19,759 shapes on 6–16 tips, 630 six-taxon gene/shape score budgets, and complete finite-length MSC examples for all six six-taxon shapes. It also records witnesses for all forty shapes on six to eight taxa. Two independent rooting constructions and an LCA-path score calculation check the lineage-count implementation.
+The exact checker uses rational arithmetic and labeled Kingman-history enumeration, not simulation. Its [results](checks/results.json) include all 45 quintet costs, 54 exact quintet MSC laws, 11,700 graft identities with discordant block trees, 19,759 shapes on 6–16 tips, 630 six-taxon gene/shape score budgets, and complete finite-length MSC examples for all six six-taxon shapes. It also records witnesses for all forty shapes on six to eight taxa. Two independent rooting constructions and an LCA-path score calculation check the lineage-count implementation. The follow-up [results](checks/five_classification_results.json) add all 1,680 ordered representatives, all 1,575 rooted-candidate/gene cost cells, 225 split identities, 86 exact positive polynomial identities, 195 full-law optimizer comparisons including the exact boundary, and 65 independent pseudocaterpillar MSC laws.
 
 The [submission archive](submission.zip) has a [SHA-256 digest](submission.zip.sha256) and [file manifest](MANIFEST.sha256). Rebuild with `python3 checks/package.py`. Metadata follows the official v0.4 schema. The project uses the Fischer reference layout, pinned Lean/Mathlib `v4.37.0-rc1`, and its dependency manifest.
 

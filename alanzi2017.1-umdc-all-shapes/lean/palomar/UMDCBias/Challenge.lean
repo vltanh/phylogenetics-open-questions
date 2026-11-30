@@ -222,6 +222,241 @@ def scoreGap {α : Type*} [DecidableEq α] (kind : CoreKind)
     (S : Fin 5 → Tree α) (g : Tree α) : ℝ :=
   (Tree.umdc g (Tree.graft S (trueCore kind)):ℝ) - Tree.umdc g (Tree.graft S fiveP)
 
+
+/-- All ordered rooted trees of bounded height with exactly the specified taxa. -/
+def enumerateTrees : ℕ → Finset (Fin 5) → Finset (Tree (Fin 5))
+  | 0, _ => ∅
+  | n+1, U =>
+      (if U.card = 1 then U.image Tree.leaf else ∅) ∪
+      U.powerset.biUnion (fun A =>
+        if A.Nonempty ∧ (U \ A).Nonempty then
+          ((enumerateTrees n A).product (enumerateTrees n (U \ A))).image
+            (fun p => Tree.node p.1 p.2)
+        else ∅)
+
+namespace Tree
+
+def firstLabel : Tree (Fin 5) → ℕ
+  | .leaf a => a.val
+  | .node l r => min (firstLabel l) (firstLabel r)
+
+/-- Forget only child order, choosing the child with the smallest label first. -/
+def canonical : Tree (Fin 5) → Tree (Fin 5)
+  | .leaf a => .leaf a
+  | .node l r => if firstLabel l ≤ firstLabel r
+      then .node (canonical l) (canonical r)
+      else .node (canonical r) (canonical l)
+
+end Tree
+
+/-- Explicit canonical representatives of all 105 rooted five-taxon topologies. -/
+def fiveSpecies (k : Fin 105) : Tree (Fin 5) :=
+  ![(.node (.node (.node (.node (.leaf 0) (.leaf 1)) (.leaf 2)) (.leaf 3)) (.leaf 4)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 1)) (.leaf 2)) (.leaf 4)) (.leaf 3)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 1)) (.leaf 3)) (.leaf 2)) (.leaf 4)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 1)) (.leaf 3)) (.leaf 4)) (.leaf 2)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 1)) (.leaf 4)) (.leaf 2)) (.leaf 3)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 1)) (.leaf 4)) (.leaf 3)) (.leaf 2)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 2)) (.leaf 1)) (.leaf 3)) (.leaf 4)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 2)) (.leaf 1)) (.leaf 4)) (.leaf 3)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 2)) (.leaf 3)) (.leaf 1)) (.leaf 4)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 2)) (.leaf 3)) (.leaf 4)) (.leaf 1)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 2)) (.leaf 4)) (.leaf 1)) (.leaf 3)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 2)) (.leaf 4)) (.leaf 3)) (.leaf 1)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 3)) (.leaf 1)) (.leaf 2)) (.leaf 4)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 3)) (.leaf 1)) (.leaf 4)) (.leaf 2)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 3)) (.leaf 2)) (.leaf 1)) (.leaf 4)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 3)) (.leaf 2)) (.leaf 4)) (.leaf 1)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 3)) (.leaf 4)) (.leaf 1)) (.leaf 2)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 3)) (.leaf 4)) (.leaf 2)) (.leaf 1)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 4)) (.leaf 1)) (.leaf 2)) (.leaf 3)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 4)) (.leaf 1)) (.leaf 3)) (.leaf 2)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 4)) (.leaf 2)) (.leaf 1)) (.leaf 3)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 4)) (.leaf 2)) (.leaf 3)) (.leaf 1)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 4)) (.leaf 3)) (.leaf 1)) (.leaf 2)),
+    (.node (.node (.node (.node (.leaf 0) (.leaf 4)) (.leaf 3)) (.leaf 2)) (.leaf 1)),
+    (.node (.node (.node (.leaf 0) (.node (.leaf 1) (.leaf 2))) (.leaf 3)) (.leaf 4)),
+    (.node (.node (.node (.leaf 0) (.node (.leaf 1) (.leaf 2))) (.leaf 4)) (.leaf 3)),
+    (.node (.node (.node (.leaf 0) (.node (.leaf 1) (.leaf 3))) (.leaf 2)) (.leaf 4)),
+    (.node (.node (.node (.leaf 0) (.node (.leaf 1) (.leaf 3))) (.leaf 4)) (.leaf 2)),
+    (.node (.node (.node (.leaf 0) (.node (.leaf 1) (.leaf 4))) (.leaf 2)) (.leaf 3)),
+    (.node (.node (.node (.leaf 0) (.node (.leaf 1) (.leaf 4))) (.leaf 3)) (.leaf 2)),
+    (.node (.node (.node (.leaf 0) (.node (.leaf 2) (.leaf 3))) (.leaf 1)) (.leaf 4)),
+    (.node (.node (.node (.leaf 0) (.node (.leaf 2) (.leaf 3))) (.leaf 4)) (.leaf 1)),
+    (.node (.node (.node (.leaf 0) (.node (.leaf 2) (.leaf 4))) (.leaf 1)) (.leaf 3)),
+    (.node (.node (.node (.leaf 0) (.node (.leaf 2) (.leaf 4))) (.leaf 3)) (.leaf 1)),
+    (.node (.node (.node (.leaf 0) (.node (.leaf 3) (.leaf 4))) (.leaf 1)) (.leaf 2)),
+    (.node (.node (.node (.leaf 0) (.node (.leaf 3) (.leaf 4))) (.leaf 2)) (.leaf 1)),
+    (.node (.node (.node (.leaf 0) (.leaf 1)) (.node (.leaf 2) (.leaf 3))) (.leaf 4)),
+    (.node (.node (.node (.leaf 0) (.leaf 1)) (.node (.leaf 2) (.leaf 4))) (.leaf 3)),
+    (.node (.node (.node (.leaf 0) (.leaf 1)) (.node (.leaf 3) (.leaf 4))) (.leaf 2)),
+    (.node (.node (.node (.leaf 0) (.leaf 1)) (.leaf 2)) (.node (.leaf 3) (.leaf 4))),
+    (.node (.node (.node (.leaf 0) (.leaf 1)) (.leaf 3)) (.node (.leaf 2) (.leaf 4))),
+    (.node (.node (.node (.leaf 0) (.leaf 1)) (.leaf 4)) (.node (.leaf 2) (.leaf 3))),
+    (.node (.node (.node (.leaf 0) (.leaf 2)) (.node (.leaf 1) (.leaf 3))) (.leaf 4)),
+    (.node (.node (.node (.leaf 0) (.leaf 2)) (.node (.leaf 1) (.leaf 4))) (.leaf 3)),
+    (.node (.node (.node (.leaf 0) (.leaf 2)) (.node (.leaf 3) (.leaf 4))) (.leaf 1)),
+    (.node (.node (.node (.leaf 0) (.leaf 2)) (.leaf 1)) (.node (.leaf 3) (.leaf 4))),
+    (.node (.node (.node (.leaf 0) (.leaf 2)) (.leaf 3)) (.node (.leaf 1) (.leaf 4))),
+    (.node (.node (.node (.leaf 0) (.leaf 2)) (.leaf 4)) (.node (.leaf 1) (.leaf 3))),
+    (.node (.node (.node (.leaf 0) (.leaf 3)) (.node (.leaf 1) (.leaf 2))) (.leaf 4)),
+    (.node (.node (.node (.leaf 0) (.leaf 3)) (.node (.leaf 1) (.leaf 4))) (.leaf 2)),
+    (.node (.node (.node (.leaf 0) (.leaf 3)) (.node (.leaf 2) (.leaf 4))) (.leaf 1)),
+    (.node (.node (.node (.leaf 0) (.leaf 3)) (.leaf 1)) (.node (.leaf 2) (.leaf 4))),
+    (.node (.node (.node (.leaf 0) (.leaf 3)) (.leaf 2)) (.node (.leaf 1) (.leaf 4))),
+    (.node (.node (.node (.leaf 0) (.leaf 3)) (.leaf 4)) (.node (.leaf 1) (.leaf 2))),
+    (.node (.node (.node (.leaf 0) (.leaf 4)) (.node (.leaf 1) (.leaf 2))) (.leaf 3)),
+    (.node (.node (.node (.leaf 0) (.leaf 4)) (.node (.leaf 1) (.leaf 3))) (.leaf 2)),
+    (.node (.node (.node (.leaf 0) (.leaf 4)) (.node (.leaf 2) (.leaf 3))) (.leaf 1)),
+    (.node (.node (.node (.leaf 0) (.leaf 4)) (.leaf 1)) (.node (.leaf 2) (.leaf 3))),
+    (.node (.node (.node (.leaf 0) (.leaf 4)) (.leaf 2)) (.node (.leaf 1) (.leaf 3))),
+    (.node (.node (.node (.leaf 0) (.leaf 4)) (.leaf 3)) (.node (.leaf 1) (.leaf 2))),
+    (.node (.node (.leaf 0) (.node (.node (.leaf 1) (.leaf 2)) (.leaf 3))) (.leaf 4)),
+    (.node (.node (.leaf 0) (.node (.node (.leaf 1) (.leaf 2)) (.leaf 4))) (.leaf 3)),
+    (.node (.node (.leaf 0) (.node (.node (.leaf 1) (.leaf 3)) (.leaf 2))) (.leaf 4)),
+    (.node (.node (.leaf 0) (.node (.node (.leaf 1) (.leaf 3)) (.leaf 4))) (.leaf 2)),
+    (.node (.node (.leaf 0) (.node (.node (.leaf 1) (.leaf 4)) (.leaf 2))) (.leaf 3)),
+    (.node (.node (.leaf 0) (.node (.node (.leaf 1) (.leaf 4)) (.leaf 3))) (.leaf 2)),
+    (.node (.node (.leaf 0) (.node (.node (.leaf 2) (.leaf 3)) (.leaf 4))) (.leaf 1)),
+    (.node (.node (.leaf 0) (.node (.node (.leaf 2) (.leaf 4)) (.leaf 3))) (.leaf 1)),
+    (.node (.node (.leaf 0) (.node (.leaf 1) (.node (.leaf 2) (.leaf 3)))) (.leaf 4)),
+    (.node (.node (.leaf 0) (.node (.leaf 1) (.node (.leaf 2) (.leaf 4)))) (.leaf 3)),
+    (.node (.node (.leaf 0) (.node (.leaf 1) (.node (.leaf 3) (.leaf 4)))) (.leaf 2)),
+    (.node (.node (.leaf 0) (.node (.leaf 1) (.leaf 2))) (.node (.leaf 3) (.leaf 4))),
+    (.node (.node (.leaf 0) (.node (.leaf 1) (.leaf 3))) (.node (.leaf 2) (.leaf 4))),
+    (.node (.node (.leaf 0) (.node (.leaf 1) (.leaf 4))) (.node (.leaf 2) (.leaf 3))),
+    (.node (.node (.leaf 0) (.node (.leaf 2) (.node (.leaf 3) (.leaf 4)))) (.leaf 1)),
+    (.node (.node (.leaf 0) (.node (.leaf 2) (.leaf 3))) (.node (.leaf 1) (.leaf 4))),
+    (.node (.node (.leaf 0) (.node (.leaf 2) (.leaf 4))) (.node (.leaf 1) (.leaf 3))),
+    (.node (.node (.leaf 0) (.node (.leaf 3) (.leaf 4))) (.node (.leaf 1) (.leaf 2))),
+    (.node (.node (.leaf 0) (.leaf 1)) (.node (.node (.leaf 2) (.leaf 3)) (.leaf 4))),
+    (.node (.node (.leaf 0) (.leaf 1)) (.node (.node (.leaf 2) (.leaf 4)) (.leaf 3))),
+    (.node (.node (.leaf 0) (.leaf 1)) (.node (.leaf 2) (.node (.leaf 3) (.leaf 4)))),
+    (.node (.node (.leaf 0) (.leaf 2)) (.node (.node (.leaf 1) (.leaf 3)) (.leaf 4))),
+    (.node (.node (.leaf 0) (.leaf 2)) (.node (.node (.leaf 1) (.leaf 4)) (.leaf 3))),
+    (.node (.node (.leaf 0) (.leaf 2)) (.node (.leaf 1) (.node (.leaf 3) (.leaf 4)))),
+    (.node (.node (.leaf 0) (.leaf 3)) (.node (.node (.leaf 1) (.leaf 2)) (.leaf 4))),
+    (.node (.node (.leaf 0) (.leaf 3)) (.node (.node (.leaf 1) (.leaf 4)) (.leaf 2))),
+    (.node (.node (.leaf 0) (.leaf 3)) (.node (.leaf 1) (.node (.leaf 2) (.leaf 4)))),
+    (.node (.node (.leaf 0) (.leaf 4)) (.node (.node (.leaf 1) (.leaf 2)) (.leaf 3))),
+    (.node (.node (.leaf 0) (.leaf 4)) (.node (.node (.leaf 1) (.leaf 3)) (.leaf 2))),
+    (.node (.node (.leaf 0) (.leaf 4)) (.node (.leaf 1) (.node (.leaf 2) (.leaf 3)))),
+    (.node (.leaf 0) (.node (.node (.node (.leaf 1) (.leaf 2)) (.leaf 3)) (.leaf 4))),
+    (.node (.leaf 0) (.node (.node (.node (.leaf 1) (.leaf 2)) (.leaf 4)) (.leaf 3))),
+    (.node (.leaf 0) (.node (.node (.node (.leaf 1) (.leaf 3)) (.leaf 2)) (.leaf 4))),
+    (.node (.leaf 0) (.node (.node (.node (.leaf 1) (.leaf 3)) (.leaf 4)) (.leaf 2))),
+    (.node (.leaf 0) (.node (.node (.node (.leaf 1) (.leaf 4)) (.leaf 2)) (.leaf 3))),
+    (.node (.leaf 0) (.node (.node (.node (.leaf 1) (.leaf 4)) (.leaf 3)) (.leaf 2))),
+    (.node (.leaf 0) (.node (.node (.leaf 1) (.node (.leaf 2) (.leaf 3))) (.leaf 4))),
+    (.node (.leaf 0) (.node (.node (.leaf 1) (.node (.leaf 2) (.leaf 4))) (.leaf 3))),
+    (.node (.leaf 0) (.node (.node (.leaf 1) (.node (.leaf 3) (.leaf 4))) (.leaf 2))),
+    (.node (.leaf 0) (.node (.node (.leaf 1) (.leaf 2)) (.node (.leaf 3) (.leaf 4)))),
+    (.node (.leaf 0) (.node (.node (.leaf 1) (.leaf 3)) (.node (.leaf 2) (.leaf 4)))),
+    (.node (.leaf 0) (.node (.node (.leaf 1) (.leaf 4)) (.node (.leaf 2) (.leaf 3)))),
+    (.node (.leaf 0) (.node (.leaf 1) (.node (.node (.leaf 2) (.leaf 3)) (.leaf 4)))),
+    (.node (.leaf 0) (.node (.leaf 1) (.node (.node (.leaf 2) (.leaf 4)) (.leaf 3)))),
+    (.node (.leaf 0) (.node (.leaf 1) (.node (.leaf 2) (.node (.leaf 3) (.leaf 4)))))][k]
+
+/-- The two nontrivial splits of each unrooted quintet, represented by its cherries. -/
+def fiveCherries (j : Fin 15) : Finset (Finset (Fin 5)) :=
+  ![{{0, 1}, {3, 4}},
+    {{0, 1}, {2, 4}},
+    {{0, 1}, {2, 3}},
+    {{0, 2}, {3, 4}},
+    {{0, 2}, {1, 4}},
+    {{0, 2}, {1, 3}},
+    {{0, 3}, {2, 4}},
+    {{0, 3}, {1, 4}},
+    {{0, 3}, {1, 2}},
+    {{0, 4}, {2, 3}},
+    {{0, 4}, {1, 3}},
+    {{0, 4}, {1, 2}},
+    {{1, 2}, {3, 4}},
+    {{1, 3}, {2, 4}},
+    {{1, 4}, {2, 3}}][j]
+
+/-- Root each unrooted quintet at its central pendant edge. -/
+def fivePseudo (j : Fin 15) : Tree (Fin 5) :=
+  ![(.node (.node (.node (.leaf 0) (.leaf 1)) (.node (.leaf 3) (.leaf 4))) (.leaf 2)),
+    (.node (.node (.node (.leaf 0) (.leaf 1)) (.node (.leaf 2) (.leaf 4))) (.leaf 3)),
+    (.node (.node (.node (.leaf 0) (.leaf 1)) (.node (.leaf 2) (.leaf 3))) (.leaf 4)),
+    (.node (.node (.node (.leaf 0) (.leaf 2)) (.node (.leaf 3) (.leaf 4))) (.leaf 1)),
+    (.node (.node (.node (.leaf 0) (.leaf 2)) (.node (.leaf 1) (.leaf 4))) (.leaf 3)),
+    (.node (.node (.node (.leaf 0) (.leaf 2)) (.node (.leaf 1) (.leaf 3))) (.leaf 4)),
+    (.node (.node (.node (.leaf 0) (.leaf 3)) (.node (.leaf 2) (.leaf 4))) (.leaf 1)),
+    (.node (.node (.node (.leaf 0) (.leaf 3)) (.node (.leaf 1) (.leaf 4))) (.leaf 2)),
+    (.node (.node (.node (.leaf 0) (.leaf 3)) (.node (.leaf 1) (.leaf 2))) (.leaf 4)),
+    (.node (.node (.node (.leaf 0) (.leaf 4)) (.node (.leaf 2) (.leaf 3))) (.leaf 1)),
+    (.node (.node (.node (.leaf 0) (.leaf 4)) (.node (.leaf 1) (.leaf 3))) (.leaf 2)),
+    (.node (.node (.node (.leaf 0) (.leaf 4)) (.node (.leaf 1) (.leaf 2))) (.leaf 3)),
+    (.node (.leaf 0) (.node (.node (.leaf 1) (.leaf 2)) (.node (.leaf 3) (.leaf 4)))),
+    (.node (.leaf 0) (.node (.node (.leaf 1) (.leaf 3)) (.node (.leaf 2) (.leaf 4)))),
+    (.node (.leaf 0) (.node (.node (.leaf 1) (.leaf 4)) (.node (.leaf 2) (.leaf 3))))][j]
+
+def fiveUnderlying (k : Fin 105) : Fin 15 := ![0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,14,14,14,14,13,13,12,12,2,1,0,0,1,2,5,4,3,3,4,5,8,7,6,6,7,8,11,10,9,9,10,11,11,8,10,5,7,4,2,1,9,6,3,12,13,14,0,14,13,12,2,1,0,5,4,3,8,7,6,11,10,9,11,8,10,5,7,4,9,6,3,12,13,14,2,1,0][k]
+
+def fiveShared (i j : Fin 15) : ℕ := (fiveCherries i ∩ fiveCherries j).card
+
+def fivePenalty (k : Fin 105) (j : Fin 15) : ℕ :=
+  Tree.umdc (fiveGene j) (fiveSpecies k) -
+    Tree.umdc (fiveGene j) (fivePseudo (fiveUnderlying k))
+
+def fiveExpected (w : Fin 15 → ℝ) (s : Tree (Fin 5)) : ℝ :=
+  ∑ j, w j * (Tree.umdc (fiveGene j) s : ℝ)
+
+def fivePairWeight (w : Fin 15 → ℝ) (i : Fin 15) : ℝ :=
+  ∑ j, w j * (fiveShared i j : ℝ)
+
+def fivePenaltyWeight (w : Fin 15 → ℝ) (k : Fin 105) : ℝ :=
+  ∑ j, w j * (fivePenalty k j : ℝ)
+
+def FiveMinimizer (w : Fin 15 → ℝ) (s : Tree (Fin 5)) : Prop :=
+  s.Valid ∧ s.taxa = Finset.univ ∧
+    ∀ t : Tree (Fin 5), t.Valid → t.taxa = Finset.univ →
+      fiveExpected w s ≤ fiveExpected w t
+
+/-- The known split-greedy boundary, here used for the UMDC classification. -/
+def fiveBoundary (X Y Z : ℝ) : ℝ :=
+  18*(1-Y)-3*X*Y+X*Y^3*(2+Z^6)
+
+/-- The published pseudocaterpillar MSC law, ordered as `fiveGene`. -/
+def lawP (X Y Z : ℝ) : Fin 15 → ℝ :=
+  let a := 1-2*X/3-2*Y/3+4*X*Y/9-2*X*Y*Z^6/45
+  let b := Y*(X*Z^6-25*X+30)/90
+  let c := X*(Y*Z^6-25*Y+30)/90
+  let d := X*Y*(Z^6+5)/90
+  let e := X*Y*(5-2*Z^6)/45
+  ![a,b,b,c,d,d,d,e,d,d,e,d,c,d,d]
+
+
+/-- Integer shared-cherry certificate, checked against the literal sets. -/
+def fiveSharedValues (i j : Fin 15) : ℕ :=
+  ![![2,1,1,1,0,0,0,0,0,0,0,0,1,0,0],
+    ![1,2,1,0,0,0,1,0,0,0,0,0,0,1,0],
+    ![1,1,2,0,0,0,0,0,0,1,0,0,0,0,1],
+    ![1,0,0,2,1,1,0,0,0,0,0,0,1,0,0],
+    ![0,0,0,1,2,1,0,1,0,0,0,0,0,0,1],
+    ![0,0,0,1,1,2,0,0,0,0,1,0,0,1,0],
+    ![0,1,0,0,0,0,2,1,1,0,0,0,0,1,0],
+    ![0,0,0,0,1,0,1,2,1,0,0,0,0,0,1],
+    ![0,0,0,0,0,0,1,1,2,0,0,1,1,0,0],
+    ![0,0,1,0,0,0,0,0,0,2,1,1,0,0,1],
+    ![0,0,0,0,0,1,0,0,0,1,2,1,0,1,0],
+    ![0,0,0,0,0,0,0,0,1,1,1,2,1,0,0],
+    ![1,0,0,1,0,0,0,0,1,0,0,1,2,0,0],
+    ![0,1,0,0,0,1,1,0,0,0,1,0,0,2,0],
+    ![0,0,1,0,1,0,0,1,0,1,0,0,0,0,2]][i][j]
+
+
+/-- Literal unrooted cherry splits extracted from a rooted representative. -/
+def Tree.unrootedCherries (s : Tree (Fin 5)) : Finset (Finset (Fin 5)) :=
+  (s.clades.filter (fun A => A.card = 2)) ∪
+    (s.clades.filter (fun A => (Finset.univ \ A).card = 2)).image
+      (fun A => Finset.univ \ A)
+
+def fiveSplitWeight (w : Fin 15 → ℝ) (A : Finset (Fin 5)) : ℝ :=
+  ∑ j, if A ∈ fiveCherries j then w j else 0
+
 end UMDCBias
 -- END SHARED DEFINITIONS
 
@@ -421,6 +656,98 @@ theorem iid_umdc_eventually_wrong {Ω α : Type*} [MeasurableSpace Ω] [Decidabl
 theorem strict_witness_excludes_minimizer {ι : Type*} (score : ι → ℝ)
     (truth witness chosen : ι) (hw : score witness < score truth)
     (hm : ∀ r, score chosen ≤ score r) : chosen ≠ truth := by
+  sorry
+
+theorem five_species_complete (s : Tree (Fin 5)) (hs : s.Valid)
+    (full : s.taxa = Finset.univ) :
+    ∃ k : Fin 105, s.canonical = fiveSpecies k := by
+  sorry
+
+theorem five_species_table_distinct : Function.Injective fiveSpecies := by
+  sorry
+
+theorem five_pseudo_cost (i j : Fin 15) :
+    Tree.umdc (fiveGene j) (fivePseudo i) + fiveShared i j = 2 := by
+  sorry
+
+theorem five_cherries_complete (A B : Finset (Fin 5))
+    (hA : A.card = 2) (hB : B.card = 2) (hd : Disjoint A B) :
+    ∃ i : Fin 15, fiveCherries i = {A,B} := by
+  sorry
+
+theorem five_cherries_sound (j : Fin 15) :
+    fiveCherries j = (fiveGene j).unrootedCherries := by
+  sorry
+
+theorem five_dominating_root_same_unrooted (k : Fin 105) :
+    ∃ r ∈ Tree.rootings (fiveSpecies k),
+      r.canonical = fivePseudo (fiveUnderlying k) := by
+  sorry
+
+theorem five_pair_weight_is_split_sum (w : Fin 15 → ℝ) (i : Fin 15) :
+    fivePairWeight w i = ∑ A ∈ fiveCherries i, fiveSplitWeight w A := by
+  sorry
+
+theorem five_candidate_dominance (k : Fin 105) (j : Fin 15) :
+    Tree.umdc (fiveGene j) (fivePseudo (fiveUnderlying k)) ≤
+      Tree.umdc (fiveGene j) (fiveSpecies k) := by
+  sorry
+
+theorem five_nonpseudo_strict_cell (k : Fin 105)
+    (hne : fiveSpecies k ≠ fivePseudo (fiveUnderlying k)) :
+    ∃ j : Fin 15, 0 < fivePenalty k j := by
+  sorry
+
+theorem five_score_decomposition (w : Fin 15 → ℝ) (k : Fin 105) :
+    fiveExpected w (fiveSpecies k) = 2*(∑ j, w j) -
+      fivePairWeight w (fiveUnderlying k) + fivePenaltyWeight w k := by
+  sorry
+
+theorem five_matching_attains_minimum (w : Fin 15 → ℝ) (hw : ∀ j, 0 ≤ w j)
+    (i : Fin 15) (hmax : ∀ j, fivePairWeight w j ≤ fivePairWeight w i) :
+    FiveMinimizer w (fivePseudo i) ∧
+      fiveExpected w (fivePseudo i) = 2*(∑ j, w j) - fivePairWeight w i := by
+  sorry
+
+theorem five_minimizer_iff_matching (w : Fin 15 → ℝ) (hw : ∀ j, 0 ≤ w j)
+    (k : Fin 105) :
+    FiveMinimizer w (fiveSpecies k) ↔
+      (∀ i : Fin 15, fivePairWeight w i ≤ fivePairWeight w (fiveUnderlying k)) ∧
+        fivePenaltyWeight w k = 0 := by
+  sorry
+
+theorem five_full_support_minimizers (w : Fin 15 → ℝ) (hw : ∀ j, 0 < w j)
+    (s : Tree (Fin 5)) (hs : s.Valid) (full : s.taxa = Finset.univ) :
+    FiveMinimizer w s ↔ ∃ i : Fin 15, s.canonical = fivePseudo i ∧
+      ∀ j : Fin 15, fivePairWeight w j ≤ fivePairWeight w i := by
+  sorry
+
+theorem five_boundary_identity (X Y Z : ℝ) :
+    fiveExpected (lawC X Y Z) (fivePseudo 2) -
+      fiveExpected (lawC X Y Z) (fivePseudo 0) = fiveBoundary X Y Z / 18 := by
+  sorry
+
+theorem lawP_normalize (X Y Z : ℝ) : (∑ j, lawP X Y Z j) = 1 := by
+  sorry
+
+theorem five_pseudocaterpillar_minimizer {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
+    (hY : 0 < Y) (hY1 : Y < 1) (hZ : 0 < Z) (hZ1 : Z < 1)
+    (s : Tree (Fin 5)) (hs : s.Valid) (full : s.taxa = Finset.univ) :
+    FiveMinimizer (lawP X Y Z) s ↔ s.canonical = fivePseudo 0 := by
+  sorry
+
+theorem five_balanced_minimizer {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
+    (hY : 0 < Y) (hY1 : Y < 1) (hZ : 0 < Z) (hZ1 : Z < 1)
+    (s : Tree (Fin 5)) (hs : s.Valid) (full : s.taxa = Finset.univ) :
+    FiveMinimizer (lawB X Y Z) s ↔ s.canonical = fivePseudo 0 := by
+  sorry
+
+theorem five_caterpillar_minimizers {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
+    (hY : 0 < Y) (hY1 : Y < 1) (hZ : 0 < Z) (hZ1 : Z < 1)
+    (s : Tree (Fin 5)) (hs : s.Valid) (full : s.taxa = Finset.univ) :
+    FiveMinimizer (lawC X Y Z) s ↔
+      (s.canonical = fivePseudo 0 ∧ 0 ≤ fiveBoundary X Y Z) ∨
+      (s.canonical = fivePseudo 2 ∧ fiveBoundary X Y Z ≤ 0) := by
   sorry
 
 end UMDCBiasChallenge

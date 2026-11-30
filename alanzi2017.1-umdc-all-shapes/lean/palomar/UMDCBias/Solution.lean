@@ -1,5 +1,6 @@
 import UMDCBias.Statistics
 import UMDCBias.Shapes
+import UMDCBias.FiveClassification
 
 open scoped BigOperators Topology ProbabilityTheory
 open MeasureTheory ProbabilityTheory Filter
@@ -198,5 +199,97 @@ theorem strict_witness_excludes_minimizer {ι : Type*} (score : ι → ℝ)
     (truth witness chosen : ι) (hw : score witness < score truth)
     (hm : ∀ r, score chosen ≤ score r) : chosen ≠ truth := by
   exact UMDCBias.strict_witness_excludes_minimizer score truth witness chosen hw hm
+
+theorem five_species_complete (s : Tree (Fin 5)) (hs : s.Valid)
+    (full : s.taxa = Finset.univ) :
+    ∃ k : Fin 105, s.canonical = fiveSpecies k := by
+  exact UMDCBias.five_species_complete s hs full
+
+theorem five_species_table_distinct : Function.Injective fiveSpecies := by
+  exact UMDCBias.five_species_table_distinct
+
+theorem five_pseudo_cost (i j : Fin 15) :
+    Tree.umdc (fiveGene j) (fivePseudo i) + fiveShared i j = 2 := by
+  exact UMDCBias.five_pseudo_cost i j
+
+theorem five_cherries_complete (A B : Finset (Fin 5))
+    (hA : A.card = 2) (hB : B.card = 2) (hd : Disjoint A B) :
+    ∃ i : Fin 15, fiveCherries i = {A,B} := by
+  exact UMDCBias.five_cherries_complete A B hA hB hd
+
+theorem five_cherries_sound (j : Fin 15) :
+    fiveCherries j = (fiveGene j).unrootedCherries := by
+  exact UMDCBias.five_cherries_sound j
+
+theorem five_dominating_root_same_unrooted (k : Fin 105) :
+    ∃ r ∈ Tree.rootings (fiveSpecies k),
+      r.canonical = fivePseudo (fiveUnderlying k) := by
+  exact UMDCBias.five_dominating_root_same_unrooted k
+
+theorem five_pair_weight_is_split_sum (w : Fin 15 → ℝ) (i : Fin 15) :
+    fivePairWeight w i = ∑ A ∈ fiveCherries i, fiveSplitWeight w A := by
+  exact UMDCBias.five_pair_weight_is_split_sum w i
+
+theorem five_candidate_dominance (k : Fin 105) (j : Fin 15) :
+    Tree.umdc (fiveGene j) (fivePseudo (fiveUnderlying k)) ≤
+      Tree.umdc (fiveGene j) (fiveSpecies k) := by
+  exact UMDCBias.five_candidate_dominance k j
+
+theorem five_nonpseudo_strict_cell (k : Fin 105)
+    (hne : fiveSpecies k ≠ fivePseudo (fiveUnderlying k)) :
+    ∃ j : Fin 15, 0 < fivePenalty k j := by
+  exact UMDCBias.five_nonpseudo_strict_cell k hne
+
+theorem five_score_decomposition (w : Fin 15 → ℝ) (k : Fin 105) :
+    fiveExpected w (fiveSpecies k) = 2*(∑ j, w j) -
+      fivePairWeight w (fiveUnderlying k) + fivePenaltyWeight w k := by
+  exact UMDCBias.five_score_decomposition w k
+
+theorem five_matching_attains_minimum (w : Fin 15 → ℝ) (hw : ∀ j, 0 ≤ w j)
+    (i : Fin 15) (hmax : ∀ j, fivePairWeight w j ≤ fivePairWeight w i) :
+    FiveMinimizer w (fivePseudo i) ∧
+      fiveExpected w (fivePseudo i) = 2*(∑ j, w j) - fivePairWeight w i := by
+  exact UMDCBias.five_matching_attains_minimum w hw i hmax
+
+theorem five_minimizer_iff_matching (w : Fin 15 → ℝ) (hw : ∀ j, 0 ≤ w j)
+    (k : Fin 105) :
+    FiveMinimizer w (fiveSpecies k) ↔
+      (∀ i : Fin 15, fivePairWeight w i ≤ fivePairWeight w (fiveUnderlying k)) ∧
+        fivePenaltyWeight w k = 0 := by
+  exact UMDCBias.five_minimizer_iff_matching w hw k
+
+theorem five_full_support_minimizers (w : Fin 15 → ℝ) (hw : ∀ j, 0 < w j)
+    (s : Tree (Fin 5)) (hs : s.Valid) (full : s.taxa = Finset.univ) :
+    FiveMinimizer w s ↔ ∃ i : Fin 15, s.canonical = fivePseudo i ∧
+      ∀ j : Fin 15, fivePairWeight w j ≤ fivePairWeight w i := by
+  exact UMDCBias.five_full_support_minimizers w hw s hs full
+
+theorem five_boundary_identity (X Y Z : ℝ) :
+    fiveExpected (lawC X Y Z) (fivePseudo 2) -
+      fiveExpected (lawC X Y Z) (fivePseudo 0) = fiveBoundary X Y Z / 18 := by
+  exact UMDCBias.five_boundary_identity X Y Z
+
+theorem lawP_normalize (X Y Z : ℝ) : (∑ j, lawP X Y Z j) = 1 := by
+  exact UMDCBias.lawP_normalize X Y Z
+
+theorem five_pseudocaterpillar_minimizer {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
+    (hY : 0 < Y) (hY1 : Y < 1) (hZ : 0 < Z) (hZ1 : Z < 1)
+    (s : Tree (Fin 5)) (hs : s.Valid) (full : s.taxa = Finset.univ) :
+    FiveMinimizer (lawP X Y Z) s ↔ s.canonical = fivePseudo 0 := by
+  exact UMDCBias.five_pseudocaterpillar_minimizer hX hX1 hY hY1 hZ hZ1 s hs full
+
+theorem five_balanced_minimizer {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
+    (hY : 0 < Y) (hY1 : Y < 1) (hZ : 0 < Z) (hZ1 : Z < 1)
+    (s : Tree (Fin 5)) (hs : s.Valid) (full : s.taxa = Finset.univ) :
+    FiveMinimizer (lawB X Y Z) s ↔ s.canonical = fivePseudo 0 := by
+  exact UMDCBias.five_balanced_minimizer hX hX1 hY hY1 hZ hZ1 s hs full
+
+theorem five_caterpillar_minimizers {X Y Z : ℝ} (hX : 0 < X) (hX1 : X < 1)
+    (hY : 0 < Y) (hY1 : Y < 1) (hZ : 0 < Z) (hZ1 : Z < 1)
+    (s : Tree (Fin 5)) (hs : s.Valid) (full : s.taxa = Finset.univ) :
+    FiveMinimizer (lawC X Y Z) s ↔
+      (s.canonical = fivePseudo 0 ∧ 0 ≤ fiveBoundary X Y Z) ∨
+      (s.canonical = fivePseudo 2 ∧ fiveBoundary X Y Z ≤ 0) := by
+  exact UMDCBias.five_caterpillar_minimizers hX hX1 hY hY1 hZ hZ1 s hs full
 
 end UMDCBiasChallenge

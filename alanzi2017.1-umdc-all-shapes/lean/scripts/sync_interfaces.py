@@ -99,7 +99,7 @@ variable {α β : Type*} [DecidableEq α] [DecidableEq β]
 
 '''
     challenge = 'import Mathlib\n\n' + BEGIN + '\n' + shared + END + '\n\n' + prefix
-    solution = 'import UMDCBias.Statistics\nimport UMDCBias.Shapes\n\n' + prefix
+    solution = 'import UMDCBias.Statistics\nimport UMDCBias.Shapes\nimport UMDCBias.FiveClassification\n\n' + prefix
     for target in TARGETS:
         header = statement(target)
         assert target['args'].split() == explicit_binders(header), (
@@ -111,7 +111,7 @@ variable {α β : Type*} [DecidableEq α] [DecidableEq β]
         solution += '\n\n'
     challenge += 'end UMDCBiasChallenge\n'
     solution += 'end UMDCBiasChallenge\n'
-    audit = 'import UMDCBias.Statistics\nimport UMDCBias.Shapes\n\n'
+    audit = 'import UMDCBias.Statistics\nimport UMDCBias.Shapes\nimport UMDCBias.FiveClassification\n\n'
     audit += ''.join('#print axioms UMDCBias.' + t['name'] + '\n' for t in TARGETS)
     comparator = {
         'challenge_module': 'UMDCBias.Challenge',

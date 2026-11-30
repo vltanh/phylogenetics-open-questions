@@ -1,5 +1,6 @@
 import UMDCBias.Statistics
 import UMDCBias.Shapes
+import UMDCBias.FiveClassification
 
 #print axioms UMDCBias.Tree.root_rotation_nondecreasing
 #print axioms UMDCBias.Tree.common_clade_root_clamp
@@ -27,3 +28,21 @@ import UMDCBias.Shapes
 #print axioms UMDCBias.sample_umdc_truth_probability_bound
 #print axioms UMDCBias.iid_umdc_eventually_wrong
 #print axioms UMDCBias.strict_witness_excludes_minimizer
+#print axioms UMDCBias.five_species_complete
+#print axioms UMDCBias.five_species_table_distinct
+#print axioms UMDCBias.five_pseudo_cost
+#print axioms UMDCBias.five_cherries_complete
+#print axioms UMDCBias.five_cherries_sound
+#print axioms UMDCBias.five_dominating_root_same_unrooted
+#print axioms UMDCBias.five_pair_weight_is_split_sum
+#print axioms UMDCBias.five_candidate_dominance
+#print axioms UMDCBias.five_nonpseudo_strict_cell
+#print axioms UMDCBias.five_score_decomposition
+#print axioms UMDCBias.five_matching_attains_minimum
+#print axioms UMDCBias.five_minimizer_iff_matching
+#print axioms UMDCBias.five_full_support_minimizers
+#print axioms UMDCBias.five_boundary_identity
+#print axioms UMDCBias.lawP_normalize
+#print axioms UMDCBias.five_pseudocaterpillar_minimizer
+#print axioms UMDCBias.five_balanced_minimizer
+#print axioms UMDCBias.five_caterpillar_minimizers

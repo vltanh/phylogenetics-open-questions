@@ -4,7 +4,7 @@
 
 **Source-reviewed, uncompiled Lean draft.** No `lake build`, Lean elaboration, kernel verification, executed axiom audit, Comparator, NanoDa or registry submission was performed. The requested deliverable is a reviewed proof draft. Independent computation and source comparison do not replace kernel verification.
 
-The project is pinned to Lean/Mathlib `v4.37.0-rc1`; `lake-manifest.json` follows the Fischer reference. The proof library and Solution contain no `sorry`, `admit` or custom `axiom` declarations. The independent Challenge has 26 intentional proof holes. `scripts/Audit.lean` contains commands for a future axiom audit; the permitted/expected set in metadata is not a computed result.
+The project is pinned to Lean/Mathlib `v4.37.0-rc1`; `lake-manifest.json` follows the Fischer reference. The proof library and Solution contain no `sorry`, `admit` or custom `axiom` declarations. The independent Challenge has 44 intentional proof holes. `scripts/Audit.lean` contains commands for a future axiom audit; the permitted/expected set in metadata is not a computed result.
 
 ## Numbered paper results
 
@@ -24,7 +24,7 @@ All names below are in namespace `UMDCBias`; Challenge/Solution restatements use
 | Theorem 9 | `sample_umdc_truth_probability_bound` | `Statistics.lean` |
 | Theorem 10 | `iid_umdc_eventually_wrong`; `strict_witness_excludes_minimizer` | `Statistics.lean` |
 
-The exact target types and explicit binder order are recorded in the independent interfaces. `python3 lean/scripts/sync_interfaces.py --check` compares canonical definitions and all 26 complete statement headers. `checks/package.py` also checks agreement with the comparator list and metadata.
+The exact target types and explicit binder order are recorded in the independent interfaces. `python3 lean/scripts/sync_interfaces.py --check` compares canonical definitions and all 44 complete statement headers. `checks/package.py` also checks agreement with the comparator list and metadata.
 
 ## Substantive definitions and hypotheses
 
@@ -70,12 +70,13 @@ The witness command was also exercised on the saved six-tip example. It checks i
 
 Independent agents checked root-clamp case coverage, actual-minimum graft contraction, the shape threshold and its limited sharpness claim, exact quintet gap algebra, linear common-clade cancellation, finite good-event factorization and the direction of the statistical event. Pinned Mathlib signatures for finite minima, bounded variance, variance of independent sums, Chebyshev and the strong law were inspected. Source hardening made the source species tree explicit in a clade inference and reversed the `Finset.sum_apply` rewrite to match a pointwise variance sum.
 
-The paper was built with `latexmk` and every page was rendered with Poppler for visual inspection. The final PDF has no overfull boxes, clipped equations or duplicate equation numbers. The reproducible archive includes the paper, all sources, the witness command, exact check output, pinned dependency files, official v0.4 metadata and a SHA-256 manifest. Its deterministic integrity checker verifies file contents and the complete 26-target alignment.
+The paper was built with `latexmk` and every page was rendered with Poppler for visual inspection. The final PDF has no overfull boxes, clipped equations or duplicate equation numbers. The reproducible archive includes the paper, all sources, the witness command, exact check output, pinned dependency files, official v0.4 metadata and a SHA-256 manifest. Its deterministic integrity checker verifies file contents and the complete 44-target alignment.
 
 ## Reproduction commands
 
 ```sh
 python3 checks/verify.py
+python3 checks/five_classification.py
 python3 lean/scripts/sync_interfaces.py --check
 python3 checks/package.py --check
 cd docs
@@ -83,3 +84,25 @@ latexmk -pdf paper.tex
 ```
 
 To rebuild the archive after intentional edits, use `python3 checks/package.py`. Future formal validation commands appear in the README and are explicitly unexecuted.
+
+## Five-taxon follow-up: exact completeness and classification
+
+The status labels are **Partial** for the broad `alanzi2017.1` question and **Claimed (solved)** for the precise `alanzi2021.1` existence question. The new five-taxon results are complete for arbitrary empirical weights and for the expected minimizers at every positive finite parameter assignment. They do not classify prescribed lengths for arbitrary taxon counts.
+
+| Paper | Additional exact targets | Source |
+| --- | --- | --- |
+| Lemma 11 | `five_species_complete`, `five_species_table_distinct` | `FiveCompleteness.lean` |
+| Lemma 11 | `five_pseudo_cost`, `five_cherries_sound`, `five_cherries_complete`, `five_candidate_dominance`, `five_nonpseudo_strict_cell`, `five_dominating_root_same_unrooted` | `FiveMatching.lean` |
+| Theorem 12 | `five_pair_weight_is_split_sum`, `five_score_decomposition`, `five_matching_attains_minimum`, `five_minimizer_iff_matching`, `five_full_support_minimizers` | `FiveMatching.lean` |
+| Theorem 13 / appendix | `five_boundary_identity`, `lawP_normalize` | `FiveParameters.lean` |
+| Theorem 13 | `five_pseudocaterpillar_minimizer`, `five_balanced_minimizer`, `five_caterpillar_minimizers` | `FiveClassification.lean` |
+
+The canonicalization proof preserves the literal UMDC score while changing only child order. Validity gives five distinct tips, height is less than five, and a generic recursion covers every ordered taxon partition. A closed finite equality then identifies its canonical image with the actual 105-tree table. This establishes completeness before applying finite score certificates.
+
+The weighted optimizer assumes only nonnegative weights. A full-support specialization excludes every non-pseudocaterpillar through a proved strict cost cell. All three parameter classifications quantify arbitrary valid fully labeled rooted trees and assume only `0 < X,Y,Z < 1`. Their proofs establish positivity of all law entries and all required residual score gaps using 86 explicit positive polynomial decompositions. The classification does not assume candidate restriction, score ordering, or the optimizer conclusion. The known split-greedy polynomial and orderings are credited to Allman–Degnan–Rhodes (2018).
+
+The independent `checks/five_classification.py` uses a separate sparse rational polynomial implementation to expand every Bernstein-type certificate exactly. It checks all 1,680 ordered trees, 105 canonical rooted trees, 1,575 actual score cells against graph-root/LCA costs, 225 shared-split identities, 86 polynomial certificates, all three normalizations, 195 complete candidate comparisons, and 65 independently integrated pseudocaterpillar MSC laws. It also compares the literal Lean tree tables, underlying-tree map and shared-split matrix with these independently computed inputs. The exact boundary point `X=1280000/7212381`, `Y=99/100`, `Z=1/2` gives exactly two minimizers.
+
+An independent agent reviewed the generic enumeration/completeness proof, actual-score canonicalization, weighted minimizer equivalence, all three parameter classifications and the positive-certificate proof structure. The relevant pinned finite-set and positivity interfaces were checked by source inspection; no definite mathematical or elaboration defect was identified. This remains an uncompiled source review. The revised 12-page PDF was rendered and inspected on every page, with no LaTeX box warnings or clipped content.
+
+The practical optimizer was checked on the 105-way zero-data tie, seven rootings of one observed gene, the unique pseudocaterpillar optimum, and the exact two-way parameter boundary. All scores and parameters use rational arithmetic. The 2018 split-greedy parameter region is reused with attribution. As before, continuous-time MSC interpretation and the ordinary finite-candidate strong-law consequence are explicit unnumbered applications. No compilation or kernel verification was added.

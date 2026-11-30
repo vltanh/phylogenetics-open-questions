@@ -2,6 +2,8 @@
 
 Research date: November 29, 2026.
 
+**Partial:** `alanzi2017.1`. **Claimed (solved):** `alanzi2021.1`. The broad behavior question is not closed by the existence construction.
+
 ## Selected catalogue questions
 
 The primary directory is for `alanzi2017.1`, from [Alanzi and Degnan (2017)](https://doi.org/10.1016/j.ympev.2017.07.017): explain the strong pseudocaterpillar bias of unrooted MDC observed in their rooting experiments. The catalogue already marked this broad question partial because [their 2021 paper](https://doi.org/10.1371/journal.pone.0251107) proved the five-taxon mechanism but only argued the extension to larger trees informally.
@@ -47,3 +49,13 @@ The sharp five-tip obstruction concerns extraction of the selected C/B cores onl
 Three AI agents developed and cross-reviewed the combinatorics, stochastic transfer, source proofs and metadata. Review checked raw root movement, all-root coverage, conflicting internal blocks, the full-data bad-event budget, conditional law hypotheses, same-unrooted root membership, the finite-sample event direction and pinned Mathlib APIs. Independent exact checks cover the finite examples and compare separate score/rooting implementations.
 
 The requested Lean compilation was omitted. Elaboration, kernel validity and an executed axiom/comparator audit remain unverified. No human line-by-line review, author endorsement, or Palomar registry submission is claimed. The broader `alanzi2017.1` request remains open beyond the quantified all-shape inconsistency mechanism: a complete account of all optimal shapes and all misleading parameter regions would require further work.
+
+## Follow-up: complete five-taxon optimization
+
+The requested continuation revisited the remaining five-taxon behavior. The primary-source audit found that the 2021 paper already discusses all within-caterpillar comparisons, while Allman, Degnan and Rhodes's [2018 split-probability paper](https://doi.org/10.1007/s11538-017-0363-5), Section 3, already proves the split orderings and exact polynomial boundary for greedy split consensus. Those published facts are explicitly credited and are not claimed as new discoveries.
+
+The new contribution is an exact reduction of the **unrestricted rooted UMDC search** to a maximum-weight pair of disjoint cherry splits, with a nonnegative penalty that completely characterizes additional empirical ties. Generic tree enumeration and child-order cost invariance prove that the actual 105-candidate calculation covers every valid rooted five-taxon species tree. The result holds for arbitrary nonnegative data, including zero support; no favorable candidate restriction is assumed.
+
+This reduction yields the complete expected global minimizers at every positive finite five-taxon MSC parameter assignment. A pseudocaterpillar uniquely selects truth. A balanced tree uniquely selects the pseudocaterpillar rooting of its own unrooted topology. A caterpillar selects one of two explicitly named pseudocaterpillars according to the sign of the credited split-greedy polynomial, with exactly both minimizing on its zero set. The negative region entails a wrong unrooted topology as well as a wrong root. Eighty-six positive polynomial certificates prove the law support and all residual comparisons directly in the source draft, and an independent rational polynomial checker verifies the identities.
+
+A targeted primary-source search did not locate this complete UMDC matching/penalty characterization. Novelty is claimed for that full UMDC reduction and its rooted minimizer consequences, not for the previously published split-order boundary. The complete five-taxon analysis strengthens the broader question, whose all-n prescribed-length behavior remains **Partial**. The precise six-to-eight existence question remains **Claimed (solved)**.
