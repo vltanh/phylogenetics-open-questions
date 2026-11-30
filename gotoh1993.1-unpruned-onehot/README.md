@@ -1,5 +1,7 @@
 # Exponential bad cases for Gotoh's exact profile-alignment pruning
 
+**Result status: Partial.** See [STATUS.md](STATUS.md) for the established result, unresolved part of the original question, and decision to move on.
+
 **Question:** `gotoh1993.1`, heuristic alignment, theoretical, 1993. The catalogue asks for bad-case performance of algorithm D after its candidate-pruning tests.
 
 **Result:** Two diagonal one-letter profiles of size `3k × 3k`, with alphabet `{A,C}`, gap cost `length + 2`, and substitution cost `d(A,C)=5`, retain at least **`3^k` distinct comparison states** at cell `(3k,3k)`. Every distinct state survives all four of Gotoh's published extremal tests, for any tied references, repeated passes, and arbitrary candidate subsets. The result extends to rational scores `u≥0`, `0<δ<v`, and `d(A,C)=2(u+v)−δ`. The stronger Kececioglu–Starrett pairwise dominance test also removes no distinct states in this interval.
