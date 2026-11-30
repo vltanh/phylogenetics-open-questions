@@ -92,9 +92,11 @@ theorem rootAlloc_eq_cross {n : ℕ} (a : Fin n → ℕ) :
 private lemma square_sum {α : Type*} (s : Finset α) (x : α → ℝ)
     (hx : ∀i∈s,0≤x i) : ∑ i in s, x i^2 ≤ (∑ i in s, x i)^2 := by
   classical
+  revert hx
   induction s using Finset.induction_on with
-  | empty => simp
+  | empty => intro hx; simp
   | @insert a s ha ih =>
+    intro hx
     have hxa := hx a (Finset.mem_insert_self _ _)
     have hxs : ∀i∈s,0≤x i := fun i hi => hx i (Finset.mem_insert_of_mem hi)
     have hsum : 0≤∑ i in s,x i := Finset.sum_nonneg hxs
@@ -125,6 +127,18 @@ theorem rootAlloc_bound {n : ℕ} (a : Fin n → ℕ) (c : ℝ)
   have hcube := cubic_nonnegative (fun i => (a i : ℝ)) (fun i => Nat.cast_nonneg _)
   simp only [form,cross,moment,pow_one] at *
   nlinarith
+
+/-- Exact additive accounting of the finite bound's deficit. -/
+theorem deficit_node (c : ℝ) (n : ℕ) (child : Fin n → Tree) :
+    deficit c (.node n child) = (∑i,deficit c (child i)) +
+      form c (fun i => (leaves (child i) : ℝ)) +
+      6*(moment (fun i => (leaves (child i) : ℝ)) 1^3-
+        3*moment (fun i => (leaves (child i) : ℝ)) 1*
+          moment (fun i => (leaves (child i) : ℝ)) 2+
+        2*moment (fun i => (leaves (child i) : ℝ)) 3) := by
+  simp only [deficit,copies,leaves,Nat.cast_sum,rootAlloc_eq_cross,form,cross,moment,pow_one]
+  simp only [mul_sub,Finset.sum_sub_distrib,← Finset.mul_sum]
+  ring
 
 /-- Proper trees have a nonempty leaf set. -/
 theorem leaves_pos {d : ℕ} (T : Tree) (hT : Valid d T) : 0<leaves T := by

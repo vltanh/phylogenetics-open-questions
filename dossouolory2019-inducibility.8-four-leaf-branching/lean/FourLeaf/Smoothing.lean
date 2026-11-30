@@ -22,8 +22,7 @@ private lemma moment_replace {n : ℕ} (x : Fin n → ℝ) (i j : Fin n)
       · subst k; simp [replace, hi]
       · simp [replace, hi, hj]
   simp only [moment, hp, Finset.sum_add_distrib]
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true]
-  ring
+  simp <;> ring
 
 /-- Exact two-coordinate concavity identity; no optimization hypothesis. -/
 theorem smoothing_identity {n : ℕ} (c : ℝ) (x : Fin n → ℝ)
@@ -92,7 +91,7 @@ private lemma minimizer_equal {n : ℕ} {s c : ℝ} (hc : 0<c)
 
 private lemma uniform_moments {n : ℕ} {s c : ℝ} (hc : 0<c) (hs : 0<s)
     {x : Fin n → ℝ} (hx : x ∈ simplex n s) (hm : IsMinOn (form c) (simplex n s) x) :
-    ∃ r : ℕ, ∃ a : ℝ, 1≤r ∧ r≤n ∧ 0<a ∧
+    ∃ r : ℕ, ∃ a : ℝ, r=(Finset.univ.filter (fun i => x i≠0)).card ∧ 1≤r ∧ r≤n ∧ 0<a ∧
       ∀ k : ℕ, 0<k → moment x k = (r:ℝ)*a^k := by
   classical
   let u : Finset (Fin n) := Finset.univ.filter (fun i => x i≠0)
@@ -105,7 +104,7 @@ private lemma uniform_moments {n : ℕ} {s c : ℝ} (hc : 0<c) (hs : 0<s)
     linarith
   obtain ⟨i,hi⟩ := hu
   have hxi : 0<x i := lt_of_le_of_ne (hx.1 i) (Ne.symm (by simpa [u] using hi))
-  refine ⟨u.card,x i,Finset.card_pos.mpr hu,?_,hxi,?_⟩
+  refine ⟨u.card,x i,rfl,Finset.card_pos.mpr hu,?_,hxi,?_⟩
   · simpa using (Finset.card_le_card (Finset.filter_subset (fun j => x j≠0) Finset.univ))
   · intro k hk
     have hsums : (∑ j in u, x j^k) = moment x k := by
@@ -140,7 +139,7 @@ theorem nonnegative_of_uniform {n : ℕ} (c : ℝ) (hc : 0<c)
   · have hsp : 0<s := lt_of_le_of_ne hs (Ne.symm hz)
     have hxc : x∈simplex n s := ⟨hx,rfl⟩
     obtain ⟨y,hy,hmin⟩ := (simplex_compact hs).exists_isMinOn ⟨x,hxc⟩ (by unfold form moment; fun_prop)
-    obtain ⟨r,a,hr₁,hrn,ha,hm⟩ := uniform_moments hc hsp hy hmin
+    obtain ⟨r,a,_,hr₁,hrn,ha,hm⟩ := uniform_moments hc hsp hy hmin
     have heq : form c y = a^4*(c*(r:ℝ)^4-6*(r:ℝ)^3+18*(r:ℝ)^2-(12+c)*(r:ℝ)) := by
       unfold form
       rw [hm 1 (by norm_num), hm 2 (by norm_num), hm 3 (by norm_num), hm 4 (by norm_num)]
@@ -173,5 +172,65 @@ theorem four_quartic {n : ℕ} (hn : n≤4) (x : Fin n → ℝ) (hx : ∀i,0≤x
   intro r hr hrn
   have hr4 : r≤4 := hrn.trans hn
   interval_cases r <;> norm_num at *
+
+/-- Every nonzero equality vector for the universal quartic has uniform positive
+coordinates, on either one branch or exactly five branches. -/
+theorem universal_zero_support {n : ℕ} (x : Fin n → ℝ) (hx : ∀i,0≤x i)
+    (hs : 0<∑i,x i) (hz : form (18/31) x=0) :
+    ((Finset.univ.filter (fun i => x i≠0)).card=1 ∨
+      (Finset.univ.filter (fun i => x i≠0)).card=5) ∧
+    (∀i j,0<x i → 0<x j → x i=x j) := by
+  classical
+  have hxc : x∈simplex n (∑i,x i) := ⟨hx,rfl⟩
+  have hmin : IsMinOn (form (18/31)) (simplex n (∑i,x i)) x := by
+    intro y hy; rw [hz]; exact universal_quartic y hy.1
+  obtain ⟨r,a,hrcard,hr₁,hrn,ha,hm⟩ := uniform_moments (by norm_num) hs hxc hmin
+  have hprod : a^4*((6/31:ℝ)*(r:ℝ)*((r:ℝ)-1)*((r:ℝ)-5)*(3*(r:ℝ)-13))=0 := by
+    calc _ = form (18/31) x := by
+           unfold form
+           rw [hm 1 (by norm_num),hm 2 (by norm_num),hm 3 (by norm_num),hm 4 (by norm_num)]
+           ring
+         _ = 0 := hz
+  have hp : (6/31:ℝ)*(r:ℝ)*((r:ℝ)-1)*((r:ℝ)-5)*(3*(r:ℝ)-13)=0 :=
+    (mul_eq_zero.mp hprod).resolve_left (ne_of_gt (pow_pos ha 4))
+  have hr : r=1 ∨ r=5 := by
+    by_cases hsmall : r≤5
+    · interval_cases r <;> norm_num at hp hr₁ ⊢
+    · have hlarge : (6:ℝ)≤r := by exact_mod_cast (show 6≤r by omega)
+      have h₀ : (0:ℝ)<r := by linarith
+      have h₁ : 0<(r:ℝ)-1 := by linarith
+      have h₂ : 0<(r:ℝ)-5 := by linarith
+      have h₃ : 0<3*(r:ℝ)-13 := by linarith
+      have : 0<(6/31:ℝ)*(r:ℝ)*((r:ℝ)-1)*((r:ℝ)-5)*(3*(r:ℝ)-13) := by positivity
+      linarith
+  constructor
+  · simpa only [hrcard] using hr
+  · intro i j hi hj; exact minimizer_equal (by norm_num) hxc hmin hi hj
+
+/-- Every nonzero equality vector with at most four coordinates is uniform on
+one branch or exactly four branches. -/
+theorem four_zero_support {n : ℕ} (hn : n≤4) (x : Fin n → ℝ) (hx : ∀i,0≤x i)
+    (hs : 0<∑i,x i) (hz : form (4/7) x=0) :
+    ((Finset.univ.filter (fun i => x i≠0)).card=1 ∨
+      (Finset.univ.filter (fun i => x i≠0)).card=4) ∧
+    (∀i j,0<x i → 0<x j → x i=x j) := by
+  classical
+  have hxc : x∈simplex n (∑i,x i) := ⟨hx,rfl⟩
+  have hmin : IsMinOn (form (4/7)) (simplex n (∑i,x i)) x := by
+    intro y hy; rw [hz]; exact four_quartic hn y hy.1
+  obtain ⟨r,a,hrcard,hr₁,hrn,ha,hm⟩ := uniform_moments (by norm_num) hs hxc hmin
+  have hprod : a^4*((2/7:ℝ)*(r:ℝ)*((r:ℝ)-1)*((r:ℝ)-4)*(2*(r:ℝ)-11))=0 := by
+    calc _ = form (4/7) x := by
+           unfold form
+           rw [hm 1 (by norm_num),hm 2 (by norm_num),hm 3 (by norm_num),hm 4 (by norm_num)]
+           ring
+         _ = 0 := hz
+  have hp : (2/7:ℝ)*(r:ℝ)*((r:ℝ)-1)*((r:ℝ)-4)*(2*(r:ℝ)-11)=0 :=
+    (mul_eq_zero.mp hprod).resolve_left (ne_of_gt (pow_pos ha 4))
+  have hr4 : r≤4 := hrn.trans hn
+  have hr : r=1 ∨ r=4 := by interval_cases r <;> norm_num at hp hr₁ ⊢
+  constructor
+  · simpa only [hrcard] using hr
+  · intro i j hi hj; exact minimizer_equal (by norm_num) hxc hmin hi hj
 
 end FourLeaf

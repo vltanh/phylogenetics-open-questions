@@ -46,6 +46,10 @@ noncomputable def copies : Tree → ℝ
   | .leaf => 0
   | .node _ child => (∑ i, copies (child i)) + rootAlloc (fun i => leaves (child i))
 
+/-- Quartic potential deficit, additive up to explicit local penalties. -/
+noncomputable def deficit (c : ℝ) (T : Tree) : ℝ :=
+  c*((leaves T : ℝ)^4-(leaves T : ℝ))-24*copies T
+
 noncomputable def normalized (T : Tree) : ℝ :=
   24 * copies T / (leaves T : ℝ)^4
 
@@ -58,9 +62,13 @@ noncomputable def density (T : Tree) : ℝ :=
   | h+1 => .node r (fun _ => complete r h)
 
 /-- Limits of ordinary leaf-subset densities along growing valid trees. -/
-def limitDensities (d : ℕ) : Set ℝ :=
-  {a | ∃ T : ℕ → Tree, (∀ h, Valid d (T h)) ∧
+def limitDensitiesOf (P : Tree → Prop) : Set ℝ :=
+  {a | ∃ T : ℕ → Tree, (∀ h, P (T h)) ∧
     Filter.Tendsto (fun h => leaves (T h)) Filter.atTop Filter.atTop ∧
     Filter.Tendsto (fun h => density (T h)) Filter.atTop (nhds a)}
+
+def limitDensities (d : ℕ) : Set ℝ := limitDensitiesOf (Valid d)
+
+def allLimitDensities : Set ℝ := limitDensitiesOf (fun T => ∃d, Valid d T)
 
 end FourLeaf
