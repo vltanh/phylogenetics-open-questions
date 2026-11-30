@@ -1,5 +1,7 @@
 # Exact per-order scoring for reticulate cophylogeny
 
+**Result status: Partial.** The exact per-host-timing scorer, association witnesses, constructive scope bound and bounded host-date heuristic are supplied. Broader host-timing search guarantees and practical performance remain open.
+
 Question: **libeskindhadas2009.3** (2009, Section 5, p. 115).
 
 This research draft supplies the exact fixed-host-time scoring step needed to
