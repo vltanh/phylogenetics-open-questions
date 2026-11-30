@@ -17,7 +17,7 @@ The split representation is exact for the RF objective. Candidate binary trees h
 3. **No assumed concentration.** `expectation` defines exact finite categorical product probabilities; `tail_le_moment` proves their tilt bound recursively. `familyExpectation` constructs actual observation product laws, and `category_pushforward` derives the categories. `estimator_iid_consistent` is convergence of actual selected-split-system error probabilities.
 4. **Literal GDL examples.** The multrees are explicit. `complementary_losses_realize_alternative` prunes an actual copy-indexed duplicated tree and erases copy tags, rather than simply defining the wrong quartet as the output.
 5. **Actual decision-theoretic obstruction.** `worldLaw` is a normalized product law on compressed observations; `worldLaw_star_mass` computes its common atom. `common_atom_error_bound` proves the lower bound for randomized decisions, and `nonidentical_selector_obstruction` proves impossibility for actual selectors under the two laws.
-6. **No hidden proof imports.** The Challenge imports only `FastMulRFS.Defs`. Its inline structure-validity proofs establish normalization/nonnegativity of model definitions; no research-result proof module is imported.
+6. **No hidden proof imports.** The Challenge imports only `FastMulRFS.CounterexampleDefs`, which imports the original pure `FastMulRFS.Defs`. Its inline structure-validity proofs establish normalization/nonnegativity of model definitions; neither definitions module imports a research-result proof module.
 7. **Sharpness scope.** The `p-q` threshold is sharp over arbitrary mixtures of valid histories with given clean/adversarial masses. Homogeneous birth–death parameter-space sharpness is unproved.
 
 ## Birth–death extension (November 29, 2026)
@@ -34,9 +34,31 @@ The arithmetic O(n) traversal bound and critical-rate continuity are mathematica
 
 Independent checks record 192 kernel comparisons against a separately uniformized killed Markov generator, six whole-tree comparisons, and 15,000 continuous-time genealogies, including three adverse cases. All history-event/compression implications passed separate graph-cut checks. The parent independently reviewed the boundary-history and birth–death source, the complete-tree recursion, and the manuscript.
 
+## Concrete IID counterexample continuation
+
+**Question status: Partial. Claimed result:** no absolute positive adverse-probability threshold suffices, even on the fixed seven-taxon tree specified in the paper. The genuine parameter construction starts with one root gene, uses an ordinary ingroup ancestral branch rather than an unstated stem, and allows branch-dependent rates as in the original source. The adverse probability tends to zero both before and after empty-family filtering. Globally homogeneous rates, and a vanishing adverse probability after complete-coverage filtering, are outside this claim.
+
+Classical topology source: Zhu, Degnan and Steel (2011), [DOI 10.1016/j.tpb.2011.03.002](https://doi.org/10.1016/j.tpb.2011.03.002), [author PDF](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/clans.pdf). Section 3 gives YHK topology equivalence, exchangeability and sampling consistency. Sections 4 and 6 give clade and clan formulas, independently confirming the six-tip enumeration.
+
+The source audit checks the following substantive boundaries:
+
+1. The two actual candidate split sets differ in exactly one split. The resulting `[-1,1]` bound holds even when the coupling changes the observed taxon set.
+2. `partial_exchangeable_cancellation` derives cancellation from the actual restricted candidate split sets and common pair-split marginals, partitioned by the retained species set. It does not assume a zero total partial-family mean.
+3. `full_six_expectation` derives the sixth-count contribution from two literal split indicators, the 2,700-history counts, and the distinct-mark factor. It does not assume a positive drift.
+4. `defect_bound` starts from the exact geometric PGF of the event that any ancestral copy retains multiple species or the outgroup survives. It derives the `16/C⁷` bound. `adverse_event_cover` derives the adverse-probability bound from the four-copy tail and empty ideal split sets.
+5. `rivalCount=2` is computed over actual rooted genealogies. The complete-rival witness has an explicit positive valid-history lower bound, so the default split search space includes the rival with probability tending to one.
+6. `estimator_true_probability_bound` uses the actual integer score-difference categories and an independent family product law. The two geometric terms represent nonpositive empirical drift and absence of a complete rival witness. `seven_taxon_inconsistent` proves the actual selector's true-tree probability tends to zero.
+7. `retained_seven_taxon_inconsistent` handles normalization after discarded zero-score observations. The final quantifier theorem permits arbitrarily small adverse probability while holding the two candidate trees fixed.
+
+The numbered finite-law statements explicitly assume `SingletonYHKContract`. That contract lists actual split/event marginals, exchangeability-derived common split masses, the defect PGF and the complete-rival history lower bound. The paper separately derives it for the continuous-time process from standard pure-birth transitions, independent terminal survival and the cited sampling theorem. Lean does **not** construct the process or prove its pushforward realizes the contract. This is an explicit formalization boundary, not an axiom or an implicit claim of full continuous-time verification.
+
+The independent graph-cut checker confirms all 2,700 histories, all 128 taxon restrictions, 63 partial-species histograms, four binomial models, 36 exact rational PGF identities, and three rational parameter cases. At `C=10000` it confirms the conservative gap `3919/75937500000000000000000000000 > 0`. No large-population simulation or copy-count truncation is used for this certificate.
+
 ## Literature and novelty check
 
 Primary searches on 2026-11-29 included exact `FastMulRFS Conjecture 7`, adversarial consistency, and later 2025/2026 mentions. The 2022 DISCO and SpeciesRax papers still describe the no-adversarial guarantee. No later primary proof of Conjecture 7 or explicit FastMulRFS birth–death rate region was located. This is a bounded literature search, not a certification of novelty. The RF optimization and compression principles are explicitly attributed to prior work.
+
+The continuation also searched for FastMulRFS inconsistency and birth–death counterexamples and reopened the original model and the YHK primary source. No prior primary proof of this small-adverse parametric counterexample was located. Specialist novelty review remains necessary.
 
 - Vachaspati and Warnow (2017), [FastRFS, DOI 10.1093/bioinformatics/btw600](https://doi.org/10.1093/bioinformatics/btw600).
 - Willson et al. (2022), [DISCO, DOI 10.1093/sysbio/syab070](https://doi.org/10.1093/sysbio/syab070).
@@ -44,6 +66,6 @@ Primary searches on 2026-11-29 included exact `FastMulRFS Conjecture 7`, adversa
 
 ## Review and execution record
 
-The research agent reviewed the proof and source, the parent agent independently reviewed the mathematics and pinned Mathlib APIs, and a separate GDL research agent reread the original model and audited the manuscript and principal modules. No mathematical gap was reported. The expanded nine-page PDF was rendered and every page was independently inspected by the parent. Exact finite checks and static admission/signature/metadata checks pass.
+The research agent reviewed the proof and source, the parent agent independently reviewed the mathematics and pinned Mathlib APIs, and a separate GDL research agent reread the original model and audited the earlier manuscript and principal modules. No mathematical gap was reported. The previous nine-page PDF was rendered and every page was independently inspected by the parent. The expanded thirteen-page PDF was rendered and every page was inspected by the research agent; the parent independently inspected its opening page and new counterexample/correspondence pages 8–13. The parent reviewed all seven new counterexample modules, the split/marginal and estimator bridges, and the cited YHK sampling-consistency statement. Exact finite checks and static admission/signature/metadata checks pass with 82 matched targets and no development admissions.
 
 Lean source is **uncompiled**. `sorry_count: 0` records the absence of admitted development proofs, excluding the intentional Challenge holes; it is not a kernel-verification claim. The metadata's `proved` statement status means a completed source proof is supplied. No executed kernel axiom report, Comparator report, or NanoDa report exists. No Palomar submission was made.

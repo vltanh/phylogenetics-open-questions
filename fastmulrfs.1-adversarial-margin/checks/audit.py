@@ -37,10 +37,13 @@ def main():
         assert not re.search(r'\b(sorry|admit|axiom|native_decide)\b',code),p
     challenge_code=strip_comments((folder/'Challenge.lean').read_text())
     assert len(re.findall(r'\bsorry\b',challenge_code))==len(names)
-    assert re.findall(r'^import (.*)$',challenge_code,re.M)==['FastMulRFS.Defs']
+    assert re.findall(r'^import (.*)$',challenge_code,re.M)==['FastMulRFS.CounterexampleDefs']
     defs=strip_comments((ROOT/'lean/FastMulRFS/Defs.lean').read_text())
     assert not re.search(r'^import FastMulRFS\.',defs,re.M)
     assert not re.search(r'\btheorem\b',defs),'Defs unexpectedly exports research theorem'
+    extra=strip_comments((ROOT/'lean/FastMulRFS/CounterexampleDefs.lean').read_text())
+    assert re.findall(r'^import (.*)$',extra,re.M)==['FastMulRFS.Defs']
+    assert not re.search(r'\btheorem\b',extra),'CounterexampleDefs unexpectedly exports research theorem'
     config=json.loads((folder/'comparator.json').read_text())
     assert config['theorem_names']==['FastMulRFSChallenge.'+n for n in names]
     assert set(config['permitted_axioms'])=={'propext','Quot.sound','Classical.choice'}

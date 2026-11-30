@@ -1,10 +1,11 @@
-import FastMulRFS.Defs
+import FastMulRFS.CounterexampleDefs
 
 /-! Standalone target statements. The only intentional proof placeholders are here. -/
 
 open scoped BigOperators
 open Filter Topology
 open FastMulRFS
+open FastMulRFS.Counterexample
 
 namespace FastMulRFSChallenge
 variable {α γ Ω : Type*} [DecidableEq α] [DecidableEq γ] [Fintype Ω]
@@ -375,6 +376,296 @@ theorem conditioned_parameter_consistency (obs : Ω → Observation β)
     (hmargin : Q < eventMass μ W) :
     Tendsto (fun m => familyExpectation (List.replicate m (conditionedLaw μ accept ha))
       (fun xs => indicator (select xs ≠ A))) atTop (𝓝 0) := by
+  sorry
+
+/-- Lemma 11: concrete split geometry and six-tip YHK counts. -/
+theorem candidate_split_sets :
+    trueSplits = {{{0,6},{1,2,3,4,5}},{{0,1,6},{2,3,4,5}},
+      {{0,1,2,6},{3,4,5}},{{0,1,2,3,6},{4,5}}} ∧
+    rivalSplits = {{{0,6},{1,2,3,4,5}},{{0,1,6},{2,3,4,5}},
+      {{0,1,4,5,6},{2,3}},{{0,1,2,3,6},{4,5}}} := by
+  sorry
+
+/-- Lemma 11: concrete split geometry and six-tip YHK counts. -/
+theorem candidate_one_split :
+    (trueSplits \ rivalSplits).card = 1 ∧
+    (rivalSplits \ trueSplits).card = 1 := by
+  sorry
+
+/-- Lemma 11: concrete split geometry and six-tip YHK counts. -/
+theorem score_difference_bounds (o : Observation Split) :
+    -1 ≤ scoreDifference o ∧ scoreDifference o ≤ 1 := by
+  sorry
+
+/-- Lemma 11: concrete split geometry and six-tip YHK counts. -/
+theorem partial_split_histograms :
+    ∀ R : Finset Taxon, R ⊆ ingroup → R.card ≤ 5 →
+      (restricted trueSplits R).card = (restricted rivalSplits R).card ∧
+      (∀ s ∈ restricted trueSplits R, hasPair s) ∧
+      (∀ s ∈ restricted rivalSplits R, hasPair s) := by
+  sorry
+
+/-- Lemma 11: concrete split geometry and six-tip YHK counts. -/
+theorem yule_six_counts :
+    yuleSix.length = 2700 ∧ sixCount splitTwo false = 396 ∧
+    sixCount splitThree false = 216 ∧ sixCount cladeTwo true = 360 ∧
+    sixCount cladeThree true = 135 := by
+  sorry
+
+/-- Lemma 11: concrete split geometry and six-tip YHK counts. -/
+theorem rival_complete_count : rivalCount = 2 := by
+  sorry
+
+/-- Lemma 11: concrete split geometry and six-tip YHK counts. -/
+theorem yule_six_probabilities :
+    (sixCount splitTwo false : ℚ) / yuleSix.length = 11/75 ∧
+    (sixCount splitThree false : ℚ) / yuleSix.length = 2/25 ∧
+    (sixCount cladeTwo true : ℚ) / yuleSix.length = 2/15 ∧
+    (sixCount cladeThree true : ℚ) / yuleSix.length = 1/20 := by
+  sorry
+
+/-- Lemma 11: concrete split geometry and six-tip YHK counts. -/
+theorem six_distinct_signal :
+    (Nat.factorial 6 : ℝ)/6^6*((11/75 : ℝ)-2/25) = 1/972 ∧
+    (Nat.factorial 6 : ℝ)/6^6*((2/15 : ℝ)-1/20) = 5/3888 ∧
+    (1/972 : ℝ) < 5/3888 := by
+  sorry
+
+/-- Lemma 11: concrete split geometry and six-tip YHK counts. -/
+theorem partial_exchangeable_cancellation (μ : FamilyLaw Ω) (P : Ω → Prop)
+    (obs : Ω → Observation Split) (present : Ω → Finset Taxon)
+    (hsmall : ∀ x, P x → present x ⊆ ingroup ∧ (present x).card ≤ 5)
+    (hvalid : ∀ x, P x → ValidAt (obs x) (present x))
+    (hmarg : ∀ R : Finset Taxon, R ⊆ ingroup → R.card ≤ 5 → ∃ κ : ℝ,
+      ∀ s, s ∈ restricted trueSplits R ∪ restricted rivalSplits R →
+        sliceMarginal μ (fun x => P x ∧ present x = R) obs s = κ) :
+    (∑ x, μ.mass x*(if P x then (scoreDifference (obs x) : ℝ) else 0)) = 0 := by
+  sorry
+
+/-- Lemma 11: concrete split geometry and six-tip YHK counts. -/
+theorem full_six_score_difference (o : Observation Split) (h : ValidAt o ingroup) :
+    (scoreDifference o : ℝ) = indicator (splitTwo ∈ o.splits) -
+      indicator (splitThree ∈ o.splits) := by
+  sorry
+
+/-- Lemma 11: concrete split geometry and six-tip YHK counts. -/
+theorem full_six_expectation (μ : FamilyLaw Ω) (P : Ω → Prop)
+    (obs : Ω → Observation Split) (t r : ℝ)
+    (hvalid : ∀ x, P x → ValidAt (obs x) ingroup)
+    (hTwo : sliceMarginal μ P obs splitTwo =
+      t*(1-r)*r^5*((Nat.factorial 6 : ℝ)/6^6)*((sixCount splitTwo false : ℝ)/yuleSix.length))
+    (hThree : sliceMarginal μ P obs splitThree =
+      t*(1-r)*r^5*((Nat.factorial 6 : ℝ)/6^6)*((sixCount splitThree false : ℝ)/yuleSix.length)) :
+    (∑ x, μ.mass x*(if P x then (scoreDifference (obs x) : ℝ) else 0)) =
+      t*(1-r)*r^5/972 := by
+  sorry
+
+/-- Lemma 12: exact geometric thinning and defect bounds. -/
+theorem multiple_species_bound (s : ℝ) (hs : 0 ≤ s) (hs1 : s ≤ 1) :
+    multipleSpecies s ≤ 15*s^2 := by
+  sorry
+
+/-- Lemma 12: exact geometric thinning and defect bounds. -/
+theorem defect_bound (a s g : ℝ) (ha : 0 < a) (ha1 : a ≤ 1)
+    (hs : 0 ≤ s) (hs1 : s ≤ 1) (hg : 0 ≤ g) (hg1 : g ≤ 1) :
+    defectProbability a s g ≤ 15*s^2/a+g := by
+  sorry
+
+/-- Lemma 12: exact geometric thinning and defect bounds. -/
+theorem thinning_pgf_decomposition (a u z : ℝ)
+    (hD : thinningDen a u ≠ 0) (hz : 1-thinningRatio a u*z ≠ 0) :
+    geometricPGF a (1-u+u*z) = thinningZero a u +
+      thinningPositive a u*(1-thinningRatio a u)*z/(1-thinningRatio a u*z) := by
+  sorry
+
+/-- Lemma 12: exact geometric thinning and defect bounds. -/
+theorem thinning_tail (a u : ℝ) (ha : 0 < a) (ha1 : a ≤ 1)
+    (hu : 0 < u) (hu1 : u ≤ 1) (k : ℕ) :
+    (∑' j : ℕ, thinningMass a u (j+k)) =
+      thinningPositive a u*thinningRatio a u^k := by
+  sorry
+
+/-- Lemma 12: exact geometric thinning and defect bounds. -/
+theorem thinning_normalized (a u : ℝ) (ha : 0 < a) (ha1 : a ≤ 1)
+    (hu : 0 < u) (hu1 : u ≤ 1) :
+    thinningZero a u + ∑' j : ℕ, thinningMass a u j = 1 := by
+  sorry
+
+/-- Lemma 12: exact geometric thinning and defect bounds. -/
+theorem parameter_thinning_bounds (C : ℝ) (hC : 10000 ≤ C) :
+    4/C ≤ thinningPositive (birthParameter C) (exactlyOne (leafSurvival C)) ∧
+    thinningPositive (birthParameter C) (exactlyOne (leafSurvival C)) ≤ 6/C ∧
+    2/C ≤ thinningRatio (birthParameter C) (exactlyOne (leafSurvival C)) ∧
+    thinningRatio (birthParameter C) (exactlyOne (leafSurvival C)) ≤ 6/C := by
+  sorry
+
+/-- Lemma 12: exact geometric thinning and defect bounds. -/
+theorem coupling_parameter_identity (C : ℝ) (hC : 0 < C) :
+    15*(leafSurvival C)^2/birthParameter C+outgroupSurvival C = 16/C^7 := by
+  sorry
+
+/-- Lemma 12: exact geometric thinning and defect bounds. -/
+theorem parameter_defect_bound (C : ℝ) (hC : 10000 ≤ C) :
+    defectProbability (birthParameter C) (leafSurvival C) (outgroupSurvival C) ≤ 16/C^7 := by
+  sorry
+
+/-- Theorem 13: finite-law counterexample transfer under the explicit classical pushforward contract. -/
+theorem rival_witness_positive (C : ℝ) (hC : 10000 ≤ C) :
+    0 < rivalWitnessLower C := by
+  sorry
+
+/-- Theorem 13: finite-law counterexample transfer under the explicit classical pushforward contract. -/
+theorem coupling_score_bound (μ : FamilyLaw Ω)
+    (actual ideal : Ω → Observation Split) (bad : Ω → Prop)
+    (heq : ∀ x, ¬ bad x → actual x = ideal x) :
+    (∑ x, μ.mass x*(scoreDifference (ideal x) : ℝ))-2*eventMass μ bad ≤
+      ∑ x, μ.mass x*(scoreDifference (actual x) : ℝ) := by
+  sorry
+
+/-- Theorem 13: finite-law counterexample transfer under the explicit classical pushforward contract. -/
+theorem ideal_score_assembly (μ : FamilyLaw Ω) (obs : Ω → Observation Split)
+    (bucket : Ω → Fin 3) (t r : ℝ)
+    (hpartial : (∑ x, μ.mass x*(if bucket x = 0 then
+      (scoreDifference (obs x) : ℝ) else 0)) = 0)
+    (hsix : (∑ x, μ.mass x*(if bucket x = 1 then
+      (scoreDifference (obs x) : ℝ) else 0)) = t*(1-r)*r^5/972)
+    (htail : eventMass μ (fun x => bucket x = 2) = t*r^6) :
+    idealLower t r ≤ ∑ x, μ.mass x*(scoreDifference (obs x) : ℝ) := by
+  sorry
+
+/-- Theorem 13: finite-law counterexample transfer under the explicit classical pushforward contract. -/
+theorem counterexample_gap_bound (C t r e actual ideal : ℝ) (hC : 10000 ≤ C)
+    (ht : 4/C ≤ t) (hr : 2/C ≤ r) (hrhi : r ≤ 6/C)
+    (he : e ≤ 16/C^7) (hideal : idealLower t r ≤ ideal)
+    (hcouple : ideal-2*e ≤ actual) :
+    explicitGap C ≤ actual ∧ 0 < actual := by
+  sorry
+
+/-- Theorem 13: finite-law counterexample transfer under the explicit classical pushforward contract. -/
+theorem explicit_10000_gap :
+    explicitGap 10000 = (3919 : ℝ)/75937500000000000000000000000 ∧
+    0 < explicitGap 10000 := by
+  sorry
+
+/-- Theorem 13: finite-law counterexample transfer under the explicit classical pushforward contract. -/
+theorem adverse_event_cover (μ : FamilyLaw Ω)
+    (actual ideal : Ω → Observation Split) (bad large : Ω → Prop)
+    (heq : ∀ x, ¬ bad x → actual x = ideal x)
+    (hsmall : ∀ x, ¬ large x → (ideal x).splits = ∅) :
+    eventMass μ (fun x => ¬ Compatible trueSplits (actual x)) ≤
+      eventMass μ large+eventMass μ bad := by
+  sorry
+
+/-- Theorem 13: finite-law counterexample transfer under the explicit classical pushforward contract. -/
+theorem estimator_true_probability_bound (μ : FamilyLaw Ω)
+    (obs : Ω → Observation Split) (select : List Ω → Finset Split)
+    (hopt : ∀ xs, (∃ x ∈ xs, FullWitness rivalSplits (obs x)) →
+      listScore obs rivalSplits xs ≤ listScore obs (select xs) xs)
+    (hmean : 0 < ∑ x, μ.mass x*(scoreDifference (obs x) : ℝ)) (m : ℕ) :
+    familyExpectation (List.replicate m μ) (fun xs => indicator (select xs = trueSplits)) ≤
+      (rationalFactor (categoricalRates μ (fun x => scoreCategory (obs x))).p
+        (categoricalRates μ (fun x => scoreCategory (obs x))).q)^m +
+      (1-eventMass μ (fun x => FullWitness rivalSplits (obs x)))^m := by
+  sorry
+
+/-- Theorem 13: finite-law counterexample transfer under the explicit classical pushforward contract. -/
+theorem estimator_iid_inconsistent (μ : FamilyLaw Ω)
+    (obs : Ω → Observation Split) (select : List Ω → Finset Split)
+    (hopt : ∀ xs, (∃ x ∈ xs, FullWitness rivalSplits (obs x)) →
+      listScore obs rivalSplits xs ≤ listScore obs (select xs) xs)
+    (hmean : 0 < ∑ x, μ.mass x*(scoreDifference (obs x) : ℝ))
+    (hw : 0 < eventMass μ (fun x => FullWitness rivalSplits (obs x))) :
+    Tendsto (fun m => familyExpectation (List.replicate m μ)
+      (fun xs => indicator (select xs = trueSplits))) atTop (𝓝 0) := by
+  sorry
+
+/-- Theorem 13: finite-law counterexample transfer under the explicit classical pushforward contract. -/
+theorem seven_taxon_positive_drift (μ : FamilyLaw Ω)
+    (actual ideal : Ω → Observation Split) (present : Ω → Finset Taxon)
+    (bucket : Ω → Fin 3) (bad : Ω → Prop) (C : ℝ) (hC : 10000 ≤ C)
+    (hmodel : SingletonYHKContract μ actual ideal present bucket bad C) :
+    explicitGap C ≤ ∑ x, μ.mass x*(scoreDifference (actual x) : ℝ) ∧
+      0 < ∑ x, μ.mass x*(scoreDifference (actual x) : ℝ) := by
+  sorry
+
+/-- Theorem 13: finite-law counterexample transfer under the explicit classical pushforward contract. -/
+theorem seven_taxon_small_adverse (μ : FamilyLaw Ω)
+    (actual ideal : Ω → Observation Split) (present : Ω → Finset Taxon)
+    (bucket : Ω → Fin 3) (bad : Ω → Prop) (C : ℝ) (hC : 10000 ≤ C)
+    (hmodel : SingletonYHKContract μ actual ideal present bucket bad C) :
+    eventMass μ (fun x => ¬ Compatible trueSplits (actual x)) ≤ adverseUpper C := by
+  sorry
+
+/-- Theorem 13: finite-law counterexample transfer under the explicit classical pushforward contract. -/
+theorem seven_taxon_inconsistent (μ : FamilyLaw Ω)
+    (actual ideal : Ω → Observation Split) (present : Ω → Finset Taxon)
+    (bucket : Ω → Fin 3) (bad : Ω → Prop) (C : ℝ) (hC : 10000 ≤ C)
+    (hmodel : SingletonYHKContract μ actual ideal present bucket bad C)
+    (select : List Ω → Finset Split)
+    (hopt : ∀ xs, (∃ x ∈ xs, FullWitness rivalSplits (actual x)) →
+      listScore actual rivalSplits xs ≤ listScore actual (select xs) xs) :
+    Tendsto (fun m => familyExpectation (List.replicate m μ)
+      (fun xs => indicator (select xs = trueSplits))) atTop (𝓝 0) := by
+  sorry
+
+/-- Theorem 14: no absolute adverse-probability threshold under the explicit model-family contract. -/
+theorem retained_adverse_bound (C q accept : ℝ) (hC : 10000 ≤ C)
+    (hq0 : 0 ≤ q) (hq : q ≤ adverseUpper C) (ha : 4/C ≤ accept) :
+    q/accept ≤ retainedAdverseUpper C := by
+  sorry
+
+/-- Theorem 14: no absolute adverse-probability threshold under the explicit model-family contract. -/
+theorem retained_adverse_vanishes :
+    ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 10000 ≤ C ∧ retainedAdverseUpper C < ε := by
+  sorry
+
+/-- Theorem 14: no absolute adverse-probability threshold under the explicit model-family contract. -/
+theorem conditioned_score_difference (μ : FamilyLaw Ω)
+    (obs : Ω → Observation Split) (accept : Ω → Prop)
+    (ha : 0 < eventMass μ accept)
+    (hz : ∀ x, ¬ accept x → scoreDifference (obs x) = 0) :
+    (∑ x, (conditionedLaw μ accept ha).mass x*(scoreDifference (obs x) : ℝ)) =
+      (∑ x, μ.mass x*(scoreDifference (obs x) : ℝ))/eventMass μ accept := by
+  sorry
+
+/-- Theorem 14: no absolute adverse-probability threshold under the explicit model-family contract. -/
+theorem retained_seven_taxon_inconsistent (μ : FamilyLaw Ω)
+    (actual ideal : Ω → Observation Split) (present : Ω → Finset Taxon)
+    (bucket : Ω → Fin 3) (bad : Ω → Prop) (C : ℝ) (hC : 10000 ≤ C)
+    (hmodel : SingletonYHKContract μ actual ideal present bucket bad C)
+    (accept : Ω → Prop) (ha : 0 < eventMass μ accept)
+    (haccept : 4/C ≤ eventMass μ accept)
+    (hzero : ∀ x, ¬ accept x → scoreDifference (actual x) = 0)
+    (hW : ∀ x, FullWitness rivalSplits (actual x) → accept x)
+    (select : List Ω → Finset Split)
+    (hopt : ∀ xs, (∃ x ∈ xs, FullWitness rivalSplits (actual x)) →
+      listScore actual rivalSplits xs ≤ listScore actual (select xs) xs) :
+    eventMass (conditionedLaw μ accept ha) (fun x => ¬ Compatible trueSplits (actual x)) ≤
+        retainedAdverseUpper C ∧
+      Tendsto (fun m => familyExpectation (List.replicate m (conditionedLaw μ accept ha))
+        (fun xs => indicator (select xs = trueSplits))) atTop (𝓝 0) := by
+  sorry
+
+/-- Theorem 14: no absolute adverse-probability threshold under the explicit model-family contract. -/
+theorem no_absolute_adverse_threshold
+    (μ : ℝ → FamilyLaw Ω) (actual ideal : ℝ → Ω → Observation Split)
+    (present : ℝ → Ω → Finset Taxon) (bucket : ℝ → Ω → Fin 3)
+    (bad accept : ℝ → Ω → Prop)
+    (hmodel : ∀ C, 10000 ≤ C →
+      SingletonYHKContract (μ C) (actual C) (ideal C) (present C) (bucket C) (bad C) C)
+    (ha : ∀ C, 0 < eventMass (μ C) (accept C))
+    (haccept : ∀ C, 10000 ≤ C → 4/C ≤ eventMass (μ C) (accept C))
+    (hzero : ∀ C x, ¬ accept C x → scoreDifference (actual C x) = 0)
+    (hW : ∀ C x, FullWitness rivalSplits (actual C x) → accept C x)
+    (select : ℝ → List Ω → Finset Split)
+    (hopt : ∀ C xs, (∃ x ∈ xs, FullWitness rivalSplits (actual C x)) →
+      listScore (actual C) rivalSplits xs ≤ listScore (actual C) (select C xs) xs) :
+    ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 10000 ≤ C ∧
+      eventMass (conditionedLaw (μ C) (accept C) (ha C))
+        (fun x => ¬ Compatible trueSplits (actual C x)) < ε ∧
+      Tendsto (fun m => familyExpectation
+        (List.replicate m (conditionedLaw (μ C) (accept C) (ha C)))
+        (fun xs => indicator (select C xs = trueSplits))) atTop (𝓝 0) := by
   sorry
 
 end FastMulRFSChallenge

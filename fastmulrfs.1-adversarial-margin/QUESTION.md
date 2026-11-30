@@ -12,10 +12,14 @@ A dimension-free adversarial score bound; full-family and splitwise deterministi
 
 The continuation adds the explicit branch-specific birth–death region `U+V+J−I>1`, computed by a linear arithmetic traversal. It allows hidden edge events, unrestricted terminal copies, and usual family ascertainment, and contains neighborhoods of both rate axes.
 
+The further continuation gives a **Claimed** parametric counterexample to any absolute positive adverse-probability threshold. On one fixed seven-taxon tree, a family of IID edge-dependent birth–death models has a strictly larger expected RF score for a concrete rival, positive complete-rival witness probability, and adverse probability at most `324/C³+4/C⁶` after empty-family filtering. The latter tends to zero. The probability of selecting the true tree tends to zero for every `C≥10000`.
+
+The mechanism is exact YHK six-tip split bias after singleton-copy thinning. The finite-law proof derives the score gap from literal split counts and exchangeable marginal cancellation, then controls defects by an exact geometric PGF. The paper separately establishes the continuous-time realization from classical branching and YHK sampling results; the Lean statements expose those pushforward identities as the explicit `SingletonYHKContract`.
+
 ## Remaining open
 
-General homogeneous birth–death consistency outside the explicit sufficient rate region, sharp parameter-space boundaries, and tighter bounds using incomplete families as informative witnesses. No claim is made about ILS, transfer, or biased gene-tree estimation as biological generative models. Their compressed data would still obey the algebraic score bound, but statistical claims require the stated probability assumptions.
+General globally homogeneous birth–death consistency outside the explicit sufficient rate region; sharper signal-relative thresholds under the source's unquantified wording; sharp parameter-space boundaries; and useful positive certificates from incomplete families. The low-adverse counterexample uses edge-dependent rates and ordinary empty-family filtering. No vanishing adverse bound is claimed under complete-coverage conditioning. No claim is made about ILS, transfer, or biased gene-tree estimation as biological generative models.
 
 ## Current status
 
-Partial answer to the broad intended conjecture with a corrected generic-model boundary. Source-reviewed paper/Lean draft, one directory, standalone Palomar package, pending compilation and specialist review. No catalogue entry is marked published-solved or kernel-verified.
+**Partial** answer to the catalog conjecture. **Claimed** refutation of an absolute adverse-probability threshold, with an explicit finite-law formal transfer and separately identified continuous-time specialization. Source-reviewed paper/Lean draft, one directory, standalone Palomar package, pending compilation and specialist review. No catalogue entry is marked published-solved or kernel-verified.
