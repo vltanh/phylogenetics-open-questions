@@ -1,9 +1,8 @@
 # Q4 continuation checkpoint
 
 Question: dossouolory2019-inducibility.2.
-Date: 2026-11-30 UTC.
-Status: significant proof route; final quartic certificate pending independent root-agent work.
-No Lean package yet. Do not confuse with previously completed .8 four-leaf branching package.
+Audit date: 2026-11-29 America/Chicago (2026-11-30 UTC).
+Status: Claimed exact result. The quartic certificate, constructive centroid, finite equality characterization and density limits are now in the accompanying source-reviewed, uncompiled Lean draft. Do not confuse with previously completed .8 four-leaf branching package.
 
 ## Novelty audit
 
@@ -61,6 +60,14 @@ No Lean package yet. Do not confuse with previously completed .8 four-leaf branc
    give the degree-four host extremal theorem.
 6. A recent author-paper search located arXiv:2604.11813, on nearly independent
    vertex subsets and the Merrifield-Simmons index; checked and unrelated.
+7. Chan, Kral', Mohar and Wood, Inducibility and universality for trees,
+   Combinatorial Theory 2(3) (2022), article 2.
+   https://doi.org/10.5070/C62359150
+   Full text https://arxiv.org/pdf/2102.02010
+   The introduction (page 2) defines densities among k-vertex connected
+   subtrees and explicitly distinguishes its definition from leaf-induced
+   topological-tree inducibility. This cited-by paper therefore does not
+   answer the present Q4 question.
 
 Searches used both engines, with primary-source checking, for exact Q4 names,
 59/416, ternary inducibility, maximum unresolved quartets, star quartets,
@@ -137,7 +144,7 @@ The old heavy branch was the largest. Strong induction on largest branch
 size therefore yields a centre with every branch size <=N/2.
 This is a proof from actual trees, not a centroid assumption.
 
-## Remaining quartic
+## Closed centroid quartic
 
 At the centroid every branch has n_i<=N/2<13N/16, so apply branch domination.
 For fewer than four branches pad with zero masses. It remains to prove
@@ -147,9 +154,9 @@ for sum a_i=N, a_i>=0, 2a_i<=N.
 Equivalently at N=1:
   13 sum a_i^3 -12 sum a_i^4 +312 a1*a2*a3*a4 <=59/32.
 Numerical optimizations on the capped simplex find the unique maximum
-at a_i=1/4. Root agent is deriving a rigorous certificate.
+at a_i=1/4. The root agent independently supplied a homogeneous nonnegative certificate, reproduced below and proved in lean/QFour/Quartic.lean.
 
-If this holds, the complete finite conclusion is
+The resulting complete finite conclusion is
   q(T) <= 59N^4/9984 - N^2/24 + N/26.
 Equality is attained when N=4*3^h by an unrooted degree-four centre
 with four complete ternary branches. Its rooted representative is
@@ -164,3 +171,25 @@ fails at nonroot masses, e.g. x about0.9093 with branches
 0.08137,0.74657,0.08137 for N=1. The centroid proof bypasses this false
 global potential. Do not use that potential as a theorem.
 
+
+## Completed certificate and equality
+
+With x=a+b-c-d, y=a+c-b-d, z=a+d-b-c, the centroid domain implies
+|x|+|y|+|z|<=N. Multiplying the quartic deficit by 9984 gives
+D=36N^2 sum(x^2)-324Nxyz-33sum(x^4)+114sum(x^2 y^2).
+Replacing x,y,z by absolute values does not increase D. For nonnegative
+x,y,z, let t=x+y+z, s=sum(x^2), q=xy+xz+yz, r=xyz. Then
+D=36N(N-t)s+36(N-t)(ts-9r)+3t^4+60t(tq-9r)+48(q^2-3tr).
+Every term other than 3t^4 is nonnegative by elementary weighted-square
+identities. Thus D>=3t^4, with equality in the original bound exactly
+at a=b=c=d=N/4. These identities were independently checked symbolically.
+
+At a balanced centre, each branch deficit is nonnegative. A binary split
+has strictly positive deficit; a ternary split has zero deficit exactly
+when its three masses agree and all child deficits vanish. Induction
+therefore gives complete ternary branches, all of the same height. This
+proves the finite equality characterization, not merely the limit constant.
+
+The paper states the literal recursive centre-move endpoint matched by
+Lean. Its ordinary graph-isomorphism interpretation is explained in prose;
+no independent graph quotient API has been formalized.
