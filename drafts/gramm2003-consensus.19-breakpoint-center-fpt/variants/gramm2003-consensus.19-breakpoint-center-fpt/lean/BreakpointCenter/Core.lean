@@ -22,7 +22,7 @@ theorem diff_triangle {E : Type*} [DecidableEq E] (A B C : Finset E) :
     · exact Finset.mem_union.mpr (Or.inl (Finset.mem_sdiff.mpr ⟨ha, hb⟩))
   calc
     (A \ C).card ≤ ((A \ B) ∪ (B \ C)).card := Finset.card_le_card h
-    _ ≤ (A \ B).card + (B \ C).card := Finset.card_union_le
+    _ ≤ (A \ B).card + (B \ C).card := Finset.card_union_le _ _
 
 theorem branch_count {E : Type*} [DecidableEq E] (R Q A B : Finset E) (d : ℕ)
     (heq : R.card = Q.card) (hQR : (Q \ R).card ≤ 2 * d)
