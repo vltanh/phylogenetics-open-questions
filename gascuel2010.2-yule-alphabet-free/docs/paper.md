@@ -4,7 +4,7 @@
 
 ## Abstract
 
-Gascuel and Steel (2010) determined a sharp Yule-tree reconstruction phase transition for two-state maximum parsimony and asked for results with more states. We give a simple quantitative sufficient condition independent of alphabet size. Let a pure-birth Yule tree grow from a single ancestor for arbitrary time `t>=0` at speciation rate `lambda>0`. A finite-state continuous-time Markov chain with a state-independent upper bound `mu` on its total instantaneous *exit rate* evolves along each lineage; children independently inherit the parental state at a split. No symmetry, stationarity, reversibility, or molecular-clock conditioning is assumed. If `mu/lambda<=1/36`, the ordinary Fitch estimate contains the true root state as a *unique singleton* with probability at least
+Gascuel and Steel (2010) determined a sharp Yule-tree reconstruction phase transition for two-state maximum parsimony and asked for results with more states. We give a simple quantitative sufficient condition independent of alphabet size. Let a pure-birth Yule tree grow from a single ancestor for arbitrary time `t>=0` at speciation rate `lambda>0`. A finite-state continuous-time Markov chain with a state-independent upper bound `mu` on its total instantaneous *exit rate* evolves along each lineage; children independently inherit the parental state at a split. No symmetry, stationarity, reversibility, or conditioning on the realized number of leaves is assumed. If `mu/lambda<=1/36`, the ordinary Fitch estimate contains the true root state as a *unique singleton* with probability at least
 
 `1-(1-sqrt(1-36 mu/lambda))/6 >= 5/6`
 
@@ -18,7 +18,7 @@ Let `A` be any finite state set with `|A|>=2`, and fix initial root state `s`. T
 
 Both start at zero. The probability of unambiguous correct reconstruction is `1-y_s(t)`; ordinary Fitch tie-breaking accuracy is at least that. For a general generator we do **not** identify x or y with a single scalar insensitive to the initial state. The comparison uses only `mu`, so it works simultaneously for every s.
 
-The 2010 Gascuel-Steel Theorem 2.3 solves the symmetric *binary* case exactly; `gascuel2010.2` asks for extensions to larger state spaces. The 2020 Gascuel-Steel paper proves fixed-height consistency as speciation rate tends to infinity under a positive rate matrix (including HKY), using a different limit. Neither the binary transition nor that fixed-height limiting statement is claimed new. A separate repository PR #271 bounds Fitch error uniformly over deterministic binary trees whose individual edge change probabilities are all small; a Yule tree may have long edges, and this theorem does not assume small individual edge probabilities. Prior publication priority for the present explicit bound requires specialist review.
+The 2010 Gascuel-Steel Theorem 2.3 solves the symmetric *binary* case exactly; `gascuel2010.2` asks for extensions to larger state spaces. Heyang Li (2011, Section 5.2) already derives multistate Yule Fitch differential recurrences in the symmetric model. Thus the multistate ODE framework itself is **prior work**; the claim here is the two-event scalar comparison and its finite-rate, all-time guarantee even for arbitrary nonsymmetric generators. The 2020 Gascuel-Steel paper proves fixed-height consistency as speciation rate tends to infinity under a positive rate matrix (including HKY), using a different limit. Neither the binary transition nor that fixed-height limiting statement is claimed new. A separate repository PR #271 bounds Fitch error uniformly over deterministic binary trees whose individual edge change probabilities are all small; a Yule tree may have long edges, and this theorem does not assume small individual edge probabilities. Prior publication priority for the present explicit bound requires specialist review.
 
 ## 2. Two universal subset-event inequalities
 
@@ -81,7 +81,7 @@ It is quasimonotone increasing: its first component is nondecreasing in v for v>
 - The bound uses `mu` as **total state exit rate**. In an r-state symmetric model with off-diagonal rate c, `mu=(r-1)c`; our condition reads `lambda>=36(r-1)c`. If the model parameter convention already denotes total exit rate, the factor `(r-1)` is absent.
 - Ordinary Fitch tie-breaking is at least as accurate as the uniquely correct event, but no tight root accuracy, converse threshold, monotonicity in t, or critical-state asymptotic is asserted.
 - Nonreversible, nonstationary rate matrices are covered because mutation only enters through a total-exit bound. A clock along each lineage arises from the Yule time construction, but branch lengths are random and unbounded; we do not impose an equal-edge or deterministic molecular clock.
-- The theorem concerns a single homologous character and known extant tree topology for the decoder. It does not claim inference of topology, ancestral event counts, or finite-sample guarantees from sequences.
+- The probabilities are averaged over the unconditioned Yule random tree at fixed elapsed time. **No assertion is made conditional on the realized number of leaves or on any fixed tree topology.** The theorem concerns a single homologous character and known extant tree topology for the decoder. It does not claim inference of topology, ancestral event counts, or finite-sample guarantees from sequences.
 - The full branching-process law and cooperative comparison theorem are classical analytic inputs. The bundled Lean drafts match the finite set inequalities and the polynomial barrier; a full construction of the Yule probability law and its differentiability is not yet kernel formalized.
 
 ## 6. Independent checks and reproduction
@@ -94,6 +94,6 @@ Gascuel & Steel (2010), *Inferring ancestral sequences in taxon-rich phylogenies
 
 Gascuel & Steel (2020), *A Darwinian Uncertainty Principle*, Syst. Biol. 69:521-529, doi:10.1093/sysbio/syz054. Their Theorem 2 is fixed-height large-speciation-rate consistency with general positive rate matrices, not the present uniform-time finite-rate bound.
 
-Li (2011), *Ancestral Reconstruction: Comparing Majority Rule with Parsimony*, University of Canterbury report, https://www.canterbury.ac.nz/content/dam/uoc-main-site/documents/pdfs/d-other/Ancestral%20state%20reconstruction.pdf; contains the already-established binary Yule monotonicity theorem for `gascuel2010.1`.
+Li (2011), *Ancestral Reconstruction: Comparing Majority Rule with Parsimony*, University of Canterbury report, https://www.canterbury.ac.nz/content/dam/uoc-main-site/documents/pdfs/d-other/Ancestral%20state%20reconstruction.pdf; Section 2 establishes binary Yule monotonicity (`gascuel2010.1`) and Section 5.2 derives symmetric multistate Yule Fitch differential equations. Both are credited prior results.
 
 See the source/priority audit and the adjacent catalogue PR #271 for the deterministic short-edge result and its different hypotheses.

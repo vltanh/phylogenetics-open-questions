@@ -19,3 +19,5 @@ Theorem 3 (all-time Fitch accuracy) has a complete *handwritten* mathematical pr
 | Theorem 3, all-time ODE supersolution and accuracy bridge | No kernel target | Classical comparison principle used in paper |
 
 All 10 Challenge/Solution headers are generated from the same `Finite.lean` source by `lean/sync_targets.py`, and the challenge imports only Mathlib. The Palomar metadata and comparator are *preparatory*; a successful compilation/Comparator run is not claimed. The manuscript's central Yule theorem must not be represented as fully Lean-verified until the missing differential-probability bridges are implemented.
+
+Historical note: the multistate Yule Kolmogorov recurrences were developed for symmetric models by Li (2011, Section 5.2). This package claims neither that prior result nor a full CTMC/ODE Lean formalization. All-time accuracy is unconditioned on fixed leaf count.

@@ -8,7 +8,7 @@ For a Yule tree of arbitrary time horizon with speciation rate `lambda`, let a s
 
     1 - (1 - sqrt(1 - 36 mu/lambda))/6  >=  5/6.
 
-This bound is **uniform in elapsed time, tree size, alphabet size, and the choice of Q**. It applies to the symmetric JC/HKY/GTR classes after translating their generators to the maximum total exit rate. It does not assert a sharp threshold or a converse. The numerical constant is optimal for the particular two-event rectangular comparison argument, not for the reconstruction problem.
+This bound is **uniform in elapsed time, alphabet size, and the choice of Q**, for accuracy averaged over the *unconditioned* Yule tree distribution. It is **not** a bound conditional on a fixed number of tips or a particular tree. It applies to the symmetric JC/HKY/GTR classes after translating their generators to the maximum total exit rate. It does not assert a sharp threshold or a converse. The numerical constant is optimal for the particular two-event rectangular comparison argument, not for the reconstruction problem.
 
 ## Contents
 
@@ -24,6 +24,6 @@ This bound is **uniform in elapsed time, tree size, alphabet size, and the choic
 
 ## Prior work
 
-The original Gascuel–Steel (2010) Yule theorem exactly characterizes the symmetric binary case. The later Gascuel–Steel (2020) general positive-rate-matrix result concerns a fixed time horizon as speciation rate tends to infinity. The present sufficient bound keeps the rate ratio finite and is uniform over **all** elapsed times. Existing PR #271 concerns deterministic trees with uniformly short individual branches; it does not subsume this Yule result. Publication novelty is provisional.
+The original Gascuel–Steel (2010) Yule theorem exactly characterizes the symmetric binary case; Heyang Li (2011, Section 5.2) already derived symmetric multistate Yule differential recurrences. The later Gascuel–Steel (2020) general positive-rate-matrix result concerns a fixed time horizon as speciation rate tends to infinity. The present sufficient bound keeps the rate ratio finite and is uniform over **all** elapsed times. Existing PR #271 concerns deterministic trees with uniformly short individual branches; it does not subsume this Yule result. Publication novelty is provisional.
 
 **Formalization limit:** the existing ten Challenge/Solution targets capture finite set inequalities and barrier algebra only; no end-to-end Lean theorem of the all-time Yule result is claimed. The complete manuscript and executable checker are in the submission source package.
