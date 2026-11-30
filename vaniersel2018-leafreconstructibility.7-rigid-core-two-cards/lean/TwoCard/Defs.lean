@@ -84,6 +84,13 @@ structure LeafDeletion (G : Graph) (x : ℕ) (C : Graph) where
 def mark {G C : Graph} {x : ℕ} (d : LeafDeletion G x C) : Finset ℕ :=
   {d.left, d.right}
 
+/-- Both raw leaf-card rules. Retention is permitted precisely when the
+parent has degree at least four; no edge simplification is performed. -/
+inductive LeafCard (G : Graph) (x : ℕ) (C : Graph)
+  | suppressed (deletion : LeafDeletion G x C)
+  | retained (parent : ℕ) (leaf : Leaf G x parent)
+      (high_degree : 4 ≤ degree G parent) (card : C = erase G {x})
+
 /-- Explicit finite-vertex graph isomorphism; unused natural names do not matter. -/
 structure Iso (X : Finset ℕ) (G H : Graph) where
   toFun : ℕ → ℕ

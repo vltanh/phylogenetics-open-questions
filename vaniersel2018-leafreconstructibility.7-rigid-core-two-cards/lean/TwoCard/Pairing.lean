@@ -44,6 +44,11 @@ structure MarkedPairing (Core Label : Type*) where
 theorem Pairing.injective {S : Type*} (P : Pairing S) :
     Function.Injective P.mate := P.involutive.injective
 
+instance {S : Type*} [Finite S] : Finite (Pairing S) :=
+  Finite.of_injective Pairing.mate (by
+    intro P Q h
+    exact Pairing.ext (fun s => congrFun h s))
+
 def Pairing.transport {S T : Type*} (P : Pairing S) (e : S≃T) : Pairing T where
   mate t := e (P.mate (e.symm t))
   involutive t := by simp only [Equiv.symm_apply_apply,P.involutive,Equiv.apply_symm_apply]
@@ -52,6 +57,22 @@ def Pairing.transport {S T : Type*} (P : Pairing S) (e : S≃T) : Pairing T wher
     apply P.noFixed (e.symm t)
     apply e.injective
     simpa only [Equiv.apply_symm_apply] using h
+
+@[simp] theorem Pairing.transport_symm {S T : Type*}
+    (P : Pairing S) (e : S≃T) : (P.transport e).transport e.symm=P := by
+  apply Pairing.ext
+  intro s
+  simp only [Pairing.transport,Equiv.symm_symm,Equiv.symm_apply_apply]
+
+@[simp] theorem Pairing.transport_symm_first {S T : Type*}
+    (P : Pairing T) (e : S≃T) : (P.transport e.symm).transport e=P := by
+  simpa only [Equiv.symm_symm] using P.transport_symm e.symm
+
+def pairingCongr {S T : Type*} (e : S≃T) : Pairing S ≃ Pairing T where
+  toFun P := P.transport e
+  invFun P := P.transport e.symm
+  left_inv P := P.transport_symm e
+  right_inv P := P.transport_symm_first e
 
 @[simp] theorem flip_flip {Label : Type*} (t : Label×Bool) : flip (flip t)=t := by
   rcases t with ⟨i,b⟩
@@ -82,6 +103,18 @@ theorem outer_injective {Core Label : Type*} :
   cases hQ
   cases he
   rfl
+
+instance {Core Label : Type*} [Finite Core] [Finite Label] :
+    Finite (RegularSplice Core Label) :=
+  Finite.of_injective RegularSplice.pairing (fun _ _ h => RegularSplice.ext h)
+
+instance {Core Label : Type*} [Finite Core] [Finite Label] :
+    Finite (MarkedPairing Core Label) :=
+  Finite.of_injective (fun M : MarkedPairing Core Label => (M.pairing,M.ends)) (by
+    intro M N h
+    apply MarkedPairing.ext (congrArg Prod.fst h)
+    intro t
+    exact congrArg (fun E : (Label×Bool)↪Core => E t) (congrArg Prod.snd h))
 
 namespace RegularSplice
 
@@ -126,7 +159,7 @@ theorem mate_outer_iff (c : Core) (t : Label×Bool) :
 theorem core_partner (c : Core) (hn : ¬∃ t, R.endpoint t=c) :
     ∃ d, R.pairing.mate (.inl c)=.inl d := by
   cases hm : R.pairing.mate (.inl c) with
-  | inl d => exact ⟨d,hm⟩
+  | inl d => exact ⟨d,by simpa only [hm] using hm⟩
   | inr p =>
     rcases p with ⟨i,k⟩
     fin_cases k
@@ -301,8 +334,12 @@ theorem reduce_splice : M.splice.reduce=M := by
     change M.splice.reduceMate c=M.pairing.mate c
     by_cases h : ∃ t, M.ends t=c
     · obtain ⟨t,rfl⟩ := h
-      rw [← M.splice_endpoint t,M.splice.reduceMate_endpoint,M.splice_endpoint]
-      exact (M.mate_endpoint t).symm
+      calc
+        M.splice.reduceMate (M.ends t)=M.splice.reduceMate (M.splice.endpoint t) :=
+          congrArg M.splice.reduceMate (M.splice_endpoint t).symm
+        _ = M.splice.endpoint (flip t) := M.splice.reduceMate_endpoint t
+        _ = M.ends (flip t) := M.splice_endpoint (flip t)
+        _ = M.pairing.mate (M.ends t) := (M.mate_endpoint t).symm
     · have hn : ¬∃ t, M.splice.endpoint t=c := by
         simpa only [M.splice_endpoint] using h
       exact M.splice.reduceMate_unmarked hn (M.spliceMate_core_unmarked h)
@@ -349,5 +386,33 @@ noncomputable def regularSpliceEquiv (Core Label : Type*) :
   invFun := MarkedPairing.splice
   left_inv := RegularSplice.splice_reduce
   right_inv := MarkedPairing.reduce_splice
+
+theorem regular_splice_bijection (Core Label : Type*) :
+    Nonempty (RegularSplice Core Label ≃ MarkedPairing Core Label) :=
+  ⟨regularSpliceEquiv Core Label⟩
+
+/-- Relabelling core stubs preserves the full marking data. -/
+def MarkedPairing.transport {Core Other Label : Type*}
+    (M : MarkedPairing Core Label) (e : Core≃Other) : MarkedPairing Other Label where
+  pairing := M.pairing.transport e
+  ends := M.ends.trans e.toEmbedding
+  paired i := by
+    change e (M.pairing.mate (e.symm (e (M.ends (i,false)))))=e (M.ends (i,true))
+    rw [Equiv.symm_apply_apply,M.paired]
+
+def markedPairingCongr {Core Other Label : Type*} (e : Core≃Other) :
+    MarkedPairing Core Label ≃ MarkedPairing Other Label where
+  toFun M := M.transport e
+  invFun M := M.transport e.symm
+  left_inv M := by
+    apply MarkedPairing.ext
+    · exact M.pairing.transport_symm e
+    · intro t
+      exact e.symm_apply_apply (M.ends t)
+  right_inv M := by
+    apply MarkedPairing.ext
+    · exact M.pairing.transport_symm_first e
+    · intro t
+      exact e.apply_symm_apply (M.ends t)
 
 end TwoCard

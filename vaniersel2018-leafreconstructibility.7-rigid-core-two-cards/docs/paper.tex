@@ -8,216 +8,282 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\Aut}{\operatorname{Aut}}
 \newcommand{\fall}[2]{(#1)_{#2}}
-\title{Almost every binary network on a fixed leaf set\\has leaf-reconstruction number two}
+\title{A rigid-core test for reconstruction\\from two leaf cards}
 \author{The-Anh Vu-Le\thanks{Research and manuscript prepared with OpenAI Codex agents. Independent mathematical review is pending.}}
-\date{November 30, 2026\quad\textbf{Claimed result; uncompiled Lean draft}}
+\date{November 30, 2026\quad\textbf{Partial result; uncompiled Lean draft}}
 \begin{document}\maketitle
 \begin{abstract}
 Van Iersel and Moulton asked whether almost all binary phylogenetic networks
-have leaf-reconstruction number at most two. We give an affirmative answer
-when the leaf set is fixed and the reticulation number tends to infinity,
-using the uniform distribution on leaf-labelled isomorphism classes.
-With probability tending to one, every pair of leaf cards reconstructs
-the network and no single card does. The finite criterion aligns the cards
-through a rigid common core and checks that the missing leaves have distinct
-insertion edges. An exact configuration-model bijection connects this
-criterion to asymmetric cubic graphs. An expected automorphism bound
-transfers the conclusion to uniform isomorphism classes. Classical
-random-graph inputs are identified explicitly. The Lean source is a draft,
-without a claim of compilation or kernel verification.
+have leaf-reconstruction number at most two. We give a finite sufficient
+criterion: two simple leaf cards with a rigid common core and distinct
+missing-leaf insertion edges have a unique common reconstruction, even among
+simple nonbinary competitors with a different vertex count. Every pair of
+leaves in a distinct-edge decoration of a simple asymmetric graph satisfies
+this criterion. If the base graph has more edges than selected leaves, no
+single card determines the decorated graph among simple graphs of the same
+order. We also construct exact pairing-model bijections and prove a finite
+orbit-transfer identity. These results support a candidate asymptotic
+argument, but this paper does not settle the almost-all question. The Lean
+source matches the finite claims and is manually reviewed, without a claim
+of compilation or kernel verification.
 \end{abstract}
 
-\section{Statement and conventions}
-We use the undirected phylogenetic networks of \cite{IM18}: finite simple
-connected graphs whose blobs contract to a phylogenetic tree on the labelled
-leaf set \(X\). Binary networks have degree three at every internal vertex.
-A leaf card \(N_x\) deletes \(x\) and suppresses its resulting degree-two
-parent. Suppression retains parallel edges. Isomorphisms fix all surviving
-leaf labels. Write \(\ell=|X|\) and \(r=|E(N)|-|V(N)|+1\).
+\section{Scope and graph conventions}
+The catalogue question is the fixed-leaf-set question of
+\cite[Section~10]{IM18}. Binary phylogenetic networks there are finite
+simple connected graphs with degree-three internal vertices and a specified
+blob-contraction property. Their leaf cards delete a labelled leaf and
+suppress its degree-two parent, retaining any parallel edges. The original
+reconstruction definition fixes the vertex set. The general negative
+examples in \cite{EIJ19} do not decide the almost-all question.
 
-Let \(\mathcal N_{X,r}\) be the finite set of binary network isomorphism
-classes on \(X\) with reticulation number \(r\). Such networks have
-\(q=\ell+2r-2\) internal vertices. Our distribution is uniform on this
-finite set; it is not a uniform distribution on the infinite collection of
-all networks on \(X\).
+Our principal results are stated for finite simple graphs and actual raw
+leaf cards, a class broad enough to include the relevant network instances.
+We do not require a graph called a common core to be a phylogenetic network.
+In particular, a two-fold deletion may leave only one labelled leaf.
+Isomorphisms fix every specified surviving label.
 
-\begin{theorem}\label{thm:main}
-Fix \(X\) with \(|X|\ge3\). As \(r\to\infty\), a uniform network in
-\(\mathcal N_{X,r}\) has, with probability tending to one, both properties:
-every pair \(N_x,N_y\), \(x\ne y\), determines \(N\), and no single card
-\(N_x\) determines \(N\). Its leaf-reconstruction number is therefore
-exactly two with probability tending to one.
-\end{theorem}
+Write \(I_x(C,ab;p)\) for the graph obtained by replacing the edge \(ab\)
+of \(C\) by \(ap,pb\), and adding the pendant edge \(px\). The parent
+\(p\) and leaf \(x\) are distinct fresh vertices. A labelled graph is
+\emph{rigid} if all its label-preserving automorphisms fix every vertex.
+For a simple graph with leaf \(x\), the raw-card operation has two cases:
+a degree-three parent is suppressed; a parent of degree at least four is
+retained. These are precisely the two constructors of the formal predicate
+\texttt{LeafCard}. The competitor class below uses these raw cards; it does
+not admit a parent of degree one or two.
 
-Section~3 of \cite{IM18} fixes the host vertex set in its definition of a
-reconstruction. Our upper-bound argument also excludes nonbinary competitors
-with a different vertex count. The lower-bound witnesses are binary and
-have the same vertex count, so the theorem holds under the original
-definition. This is the fixed-leaf-set version of the question in
-Section~10 of \cite{IM18}, distinct from their fixed-level, growing-leaf
-result. The counterexamples of \cite{EIJ19} do not contradict a conclusion
-whose exceptional proportion tends to zero.
+The formal coordinates are a finite set of natural-number vertex names
+and an integer arc-multiplicity function. An ordinary edge contributes one
+in each direction; a loop contributes two to the diagonal. Simplicity
+asserts symmetry, support on the vertex set, off-diagonal multiplicity at
+most one, and zero diagonal. Intermediate subtraction is ordinary integer
+subtraction. Suppression adds an edge without merging parallel copies.
 
-\section{The rigid-core criterion}
-Write \(I_x(C,e)\) for subdivision of edge \(e\) by a fresh vertex and
-attachment of a fresh leaf \(x\) to that vertex. A labelled graph is rigid
-if its only label-preserving automorphism is the identity.
-
-\begin{lemma}[Inverse leaf insertion]\label{lem:inverse}
-If a simple graph \(H\), with no degree-two vertices, has a binary simple
-leaf card \(A=H_x\), then \(H\) is obtained either by subdividing an edge
-of \(A\) and attaching \(x\), or by attaching \(x\) directly to an existing
-degree-three vertex of \(A\). The latter operation produces one
-degree-four vertex.
+\section{Finite reconstruction}
+\begin{lemma}[Inverse raw leaf deletion]\label{lem:inverse}
+Suppose \(G\) is simple and \(x\) has parent \(p\). If the parent has
+three distinct neighbours \(x,a,b\), and its raw card \(A\) is simple,
+then \(G=I_x(A,ab;p)\), with \(ab\) a simple edge of \(A\). If the
+parent is retained, then \(G\) is obtained by adding the pendant edge
+\(px\) to \(A\).
 \end{lemma}
 \begin{proof}
-Only the neighbour \(p\) of \(x\) changes degree. If \(\deg_H(p)=3\),
-suppression gives the first inverse operation. Its other neighbours are
-distinct. They were not already adjacent, since otherwise the raw card
-would contain parallel edges. If \(\deg_H(p)\ge4\), no suppression occurs
-and binary \(A\) forces \(\deg_H(p)=4\). All other degrees are unchanged.
+Deleting the row and column of \(x\), and, in the first case, those of
+\(p\), removes exactly the edges specified by their neighbourhoods.
+Suppression adds \(ab\), and reversing these operations restores every
+arc multiplicity. If \(a,b\) had already been adjacent, the raw card
+would have multiplicity two on \(ab\), contradicting its simplicity.
+For a retained parent only the pendant edge is removed.
 \end{proof}
 
 \begin{theorem}[Rigid-core criterion]\label{thm:finite}
-Suppose binary simple cards \(A=N_x\) and \(B=N_y\), \(x\ne y\), give
-isomorphic simple graphs after deleting \(y\) from \(A\) and \(x\) from
-\(B\). Suppose the common core \(C\) is rigid relative to the remaining
-labels. Record the edges \(e_y,e_x\) created by these two deletions, using
-the unique core isomorphism to identify them. If \(e_x\ne e_y\), there is
-exactly one common reconstruction, even without fixing its vertex count:
-insert \(x\) and \(\!y\) separately on these two edges of \(C\).
+Let \(C\) be a simple graph rigid relative to a set \(Y\subseteq V(C)\)
+of labels. Let \(e_x,e_y\) be distinct edges of \(C\), and choose four
+distinct fresh vertices \(p_x,p_y,x,y\). Put
+\[
+ A_0=I_y(C,e_y;p_y),\qquad B_0=I_x(C,e_x;p_x).
+\]
+Let a simple graph \(G\) have raw cards \(A\) at \(x\) and \(B\) at
+\(y\), with label-preserving isomorphisms
+\(A\cong_{Y\cup\{y\}}A_0\) and
+\(B\cong_{Y\cup\{x\}}B_0\). Assume these two cards are simple.
+Then
+\[
+ G\cong_{Y\cup\{x,y\}} I_x(I_y(C,e_y;p_y),e_x;p_x).
+\]
+No degree, vertex-count, or attachment-chart assumption is imposed on the
+competitor beyond simplicity and its two actual raw cards.
 \end{theorem}
 \begin{proof}
-Normalize a competitor using its isomorphism with
-\(A=I_y(C,e_y)\). If it is an edge insertion, its chosen edge is either
-an unchanged edge \(e\) of \(C\), one of the two halves of \(e_y\), or the
-pendant edge at \(y\). Deleting \(y\) gives \(I_x(C,e)\) in the first
-case and \(I_x(C,e_y)\) in each other case. These are literal local
-suppression identities, with multiplicity retained.
+Both target cards have \(|V(C)|+2\) vertices. A suppressed card removes
+two vertices; a retained-parent card removes one. Thus the two competitor
+cards cannot use different cases of the raw-card operation.
 
-An isomorphism between two inserted-leaf graphs fixing \(x\) maps the
-neighbour of \(x\) to its counterpart. Removing those vertices induces an
-automorphism of \(C\) carrying one insertion edge to the other. Rigidity
-therefore forces equality of those edges. Compatibility with
-\(B=I_x(C,e_x)\), and \(e_x\ne e_y\), leaves only the unchanged edge
-\(e=e_x\).
+Suppose both parents are suppressed. Use Lemma~\ref{lem:inverse} and the
+first card isomorphism to normalize \(G\) to an insertion of \(x\)
+into \(A_0\). An edge of \(A_0\) is either an unchanged edge \(e\) of
+\(C\), a half of the subdivided edge \(e_y\), or the pendant edge at
+\(y\). Deleting \(y\) gives \(I_x(C,e)\) in the first case and
+\(I_x(C,e_y)\) in each of the other cases. These are literal local
+identities of arc multiplicities, also when the original edges share an
+endpoint.
 
-Finally, direct attachment as in Lemma~\ref{lem:inverse} creates a
-degree-four vertex. To obtain a binary \(y\)-card, this vertex must be
-the neighbour of \(y\). That card is again \(I_x(C,e_y)\), a contradiction.
+An isomorphism of two inserted-leaf graphs fixing \(x\) maps the unique
+neighbour of \(x\) to its counterpart. Removing these two named vertices
+and restoring the subdivided edge gives an isomorphism of the actual core
+graphs, carrying one insertion edge to the other. Applied to two copies of
+\(C\), rigidity forces equality of the marked edges. Since
+\(e_x\ne e_y\), compatibility with \(B_0\) leaves only insertion on
+the unchanged edge \(e=e_x\). Extending the core isomorphism by the two
+inserted vertices gives the required isomorphism of full graphs.
+
+Suppose instead that both parents are retained. Normalize \(G\) to
+\(A_0\) with a new pendant \(x\) attached at an existing vertex \(v\).
+In \(A_0\), the unique parent \(p_y\) of \(y\) has degree three.
+For the \(y\)-card to retain a parent of degree at least four, one must
+have \(v=p_y\). Deleting \(y\) then gives \(I_x(C,e_y;p_y)\).
+The same rigidity argument contradicts \(e_x\ne e_y\).
 \end{proof}
 
-This is an effective test. Form the common cores, test labelled isomorphism
-and rigidity, and compare the recorded edges. The graphs have degree at
-most three, so these tests have polynomial-time implementations by
-\cite{L82}. A successful test returns the unique reconstruction; failure
-does not imply nonreconstructibility.
+For input cards arising from binary networks, the criterion is effective:
+delete the other leaf from each card, find a labelled isomorphism of the
+cores, test rigidity, and compare the two suppression edges. Rigidity makes
+the core identification unique. A successful test outputs the two
+independent insertions. Since these graphs have maximum degree three,
+labelled isomorphism and the required individualization tests have
+polynomial-time implementations by \cite{L82}. This complexity consequence
+uses that external algorithm; the provided checker is an exact finite
+diagnostic, not an optimized implementation of Luks's algorithm.
 
-The excluded collision is sharp. If \(C\) itself is a rigid binary
-phylogenetic network with at least three leaves and \(e_x=e_y=e\), the
-edge-location classification gives exactly three binary completions: the
-two orders of \(x,y\) along \(e\), and a cherry attached to a subdivision
-vertex of \(e\). There is a fourth size-free completion with both leaves
-at the same degree-four subdivision vertex. All four are phylogenetic
-networks. The fourth has one fewer vertex, and is therefore excluded under
-the original fixed-vertex-count definition. Rigidity separates the two
-linear orders, leaf distance distinguishes the cherry, and degree four
-distinguishes the last graph.
-
-\begin{corollary}\label{cor:generator}
-Let \(G\) be a simple asymmetric three-connected cubic graph. Insert the
-leaves of \(X\) on distinct edges of \(G\). Every leaf pair reconstructs
-the resulting network. If \(|E(G)|>|X|\), no single leaf card does.
-\end{corollary}
-\begin{proof}
-After deleting two leaves, an automorphism maps surviving leaf neighbours
-to leaf neighbours. Suppressing them induces an automorphism of \(G\),
-which is trivial. All subdivision vertices are then fixed as well. The
-missing leaves have distinct insertion edges, so Theorem~\ref{thm:finite}
-applies. This includes \(|X|=3\): its one-label common decorated core need
-not itself be a phylogenetic network in the catalogue's sense.
-
-After deleting any one leaf, at least two generator edges remain available
-for reinsertion. Different choices give nonisomorphic networks, since an
-isomorphism would induce the identity on \(G\). They have the same vertex
-count. Three-connectivity of \(G\) ensures the blob-contraction condition
-for all these networks.
-\end{proof}
-
-\section{Exact configuration representation}
-Give each of \(q\) labelled internal vertices three distinguishable stubs
-and each of the \(\ell\) fixed labelled leaves one stub. Pair all
-\(3q+\ell\) stubs uniformly. Conditional on simplicity, this gives the
-uniform simple graph with that degree sequence: every such graph is
-represented by exactly \(6^q\) pairings.
-
-Let \(E\) mean that all leaves meet distinct internal parents and no edge
-joins two parents, including a loop at a parent. Put \(m=q-\ell\) and
-\(M=3m/2\), and write \(\fall a\ell=a(a-1)\cdots(a-\ell+1)\).
-
-\begin{lemma}[Pairing decomposition]\label{lem:pairing}
-Pairings in \(E\) are in bijection with an ordered choice of \(\ell\)
-distinct parents, one of three pendant stubs at each parent, a cubic
-pairing on the remaining \(m\) vertices, and an ordered choice of
-\(\ell\) distinct oriented edges of that pairing. Consequently,
+\section{A broad decoration class}
+Let \(S\) be a finite set of fresh leaf names. For every \(z\in S\),
+choose a base edge \(a_zb_z\) and a fresh parent \(p_z\), with distinct
+parents, no parent equal to any leaf name, and distinct unordered base
+edges. Denote the resulting simultaneous decoration by \(D_S(C)\).
+These conditions are the primitive predicate \texttt{DecorationGeometry};
+they do not assert any reconstruction or rigidity conclusion. In coordinates,
 \[
- |E|=\fall q\ell\,3^\ell\,2^\ell\,\fall M\ell\,(3m-1)!!,
- \qquad \Pr(E)=\frac{|E|}{(3q+\ell-1)!!}=1-O_\ell(q^{-1}).
+ \operatorname{arc}_{D_S(C)}=\operatorname{arc}_C+
+ \sum_{z\in S}(-[a_zb_z]+[a_zp_z]+[p_zb_z]+[p_zz]),
 \]
-Conditional on \(E\), the reduced pairing and its ordered distinct marks
-are uniform.
+where \([uv]\) denotes the two directed contributions of an undirected
+edge. The vertex set is \(V(C)\cup S\cup\{p_z:z\in S\}\).
+
+\begin{lemma}[Rigidity of subdecorations]\label{lem:decorated}
+If \(C\) is simple and asymmetric, then for every \(T\subseteq S\),
+\(D_T(C)\) is simple and rigid relative to \(T\). Its raw card at any
+\(z\in T\) is literally \(D_{T\setminus\{z\}}(C)\).
 \end{lemma}
 \begin{proof}
-Delete each leaf and suppress its parent. The two other parent stubs have
-partners outside the parent set; join those partners into a marked edge.
-Different leaves yield distinct edges because pairing stubs are disjoint.
-Conversely break each marked edge, insert its prescribed parent, use the
-chosen pendant stub, and join the other two parent stubs to the oriented
-endpoints. The maps are inverse on actual pairings.
+The finite-sum formula gives
+\(D_{T\cup\{z\}}(C)=I_z(D_T(C),a_zb_z;p_z)\) when \(z\notin T\).
+Distinct marks leave the new insertion edge present, and the primitive
+name conditions keep its parent and leaf fresh. Insertion preserves
+simplicity and deletion reverses it exactly.
 
-The displayed factors count the independent choices and do not depend on
-the reduced pairing. For fixed \(\ell\), the double-factorial ratio is
-the reciprocal of \(2\ell\) factors asymptotic to \(3q\); all other
-factors multiply to \((3q)^{2\ell}(1+O_\ell(q^{-1}))\). Their ratio
-is thus \(1+O_\ell(q^{-1})\), and it is a probability.
+For rigidity, descend a label-preserving automorphism through the newly
+inserted leaf. Inductively the old core vertices are fixed. The leaf is
+fixed by its label and its parent by unique adjacency. Thus every vertex
+of the larger decoration is fixed. Start the induction with the assumed
+asymmetry of \(C\).
 \end{proof}
 
-Write \(S\) for simplicity of the original graph and \(S_0\) for
-simplicity of the cubic reduction. On \(E\), \(S_0\) implies \(S\).
-If \(S\) holds but \(S_0\) fails, at least one mark lies on a loop or
-parallel-edge defect. The expected number of edges in such defects is
-bounded: a specified stub pair occurs with probability \((3m-1)^{-1}\),
-and two specified pairs with probability
-\(((3m-1)(3m-3))^{-1}\). There are \(O(m)\) loop choices and
-\(O(m^2)\) parallel-pair choices. Uniform marking therefore gives
+\begin{theorem}[Every pair determines the decoration]\label{thm:generator}
+Under the hypotheses of Lemma~\ref{lem:decorated}, for every pair of
+distinct \(x,y\in S\), the two raw cards of \(D_S(C)\) determine it
+up to an isomorphism fixing \(S\), among all simple competitors having
+these raw cards.
+\end{theorem}
+\begin{proof}
+Use the actual common core \(D_{S\setminus\{x,y\}}(C)\). Its simplicity
+and rigidity follow from Lemma~\ref{lem:decorated}. Its two missing-leaf
+insertion edges remain the distinct original marks. The finite-sum
+identities supply the two insertion representations and their actual
+raw-card witnesses. Apply Theorem~\ref{thm:finite}.
+\end{proof}
+
+\begin{theorem}[No determining single card when an edge is spare]\label{thm:single}
+Under the same hypotheses, suppose \(|E(C)|>|S|\). For every \(x\in S\)
+there is a simple graph \(H\) on exactly the same vertex set as
+\(D_S(C)\), with the same raw \(x\)-card, but
+\(H\not\cong_S D_S(C)\).
+\end{theorem}
+\begin{proof}
+At most \(|S|\) base edges are marked, so choose an unmarked edge \(e\).
+In \(D_{S\setminus\{x\}}(C)\), reinsert \(x\) on \(e\), reusing
+its old parent name \(p_x\). Simplicity, the equal vertex set and the
+raw-card identity follow from insertion. An isomorphism to the original
+decoration would descend to an automorphism of the rigid card carrying
+\(e\) to the old mark of \(x\). This is impossible because these edges
+are distinct.
+\end{proof}
+
+A three-connected simple cubic base gives phylogenetic-network examples:
+subdividing its edges preserves its bridgeless blob, and the attached leaves
+are the labelled leaves of the contracted star. The alternative in
+Theorem~\ref{thm:single} has the same property. Thus the finite graph results
+apply in the original intended direction. The submitted formal model does
+not define the connectivity or blob-contraction network predicate; that
+interpretation is explicitly outside its endpoints.
+
+\section{Exact finite counting progress}
+Let \(L\) be a finite set of leaf stubs and \(V\) a finite set of internal
+vertices, each having three distinguishable stubs. A pairing is a
+fixed-point-free involution on \(L\sqcup(V\times\{0,1,2\})\).
+Let \(E\) be the event that leaves meet distinct internal parents and
+no parent stub is paired to another parent stub, including at the same
+parent. Put \(q=|V|\), \(\ell=|L|\), and \(m=q-\ell\).
+
+\begin{theorem}[Actual pairing decomposition]\label{thm:pairing}
+Pairings in \(E\) are in bijection with a parent injection \(L\hookrightarrow V\),
+a choice of pendant stub at each parent, and a cubic pairing on the
+remaining \(m\) vertices with \(\ell\) distinct oriented marked edges.
+After canonically relabelling the remaining whole vertices, every cubic
+pairing has exactly
 \[
- \Pr(E\cap S\cap S_0^c)=O_\ell(m^{-1}).
+ (q)_\ell\,3^\ell\,(\lfloor3m/2\rfloor)_\ell\,2^\ell
 \]
-The cubic simplicity limit \(\Pr(S_0)\to e^{-2}\) from \cite{B80} implies
-\(\Pr(S)\to e^{-2}\) and \(\Pr(E\cap S_0\mid S)\to1\).
-
-Conditional on \(E\cap S_0\), the reduction is a uniform simple labelled
-cubic graph. It is three-connected with probability tending to one
-\cite{W81}, and asymmetric with probability tending to one \cite{MW84}.
-Thus almost every labelled simple graph with our degree sequence has
-an asymmetric three-connected cubic generator with distinct leaf
-attachments. These are phylogenetic networks: their blob contracts to
-the star on \(X\). Conditioning on the original network class preserves
-this probability-one conclusion.
-
-\section{Uniform isomorphism classes}
-Asymmetry probability alone does not justify transferring a labelled result
-to uniform isomorphism classes. The stronger
-\cite[Corollary~3.7]{MW84} applies to our bounded degree sequence with
-fixed many degree-one vertices and no degree-two vertices, giving
+preimages. Consequently,
 \[
- \mathbb E(|\Aut(H)|-1)=o(1).
+ |E|=(q)_\ell\,3^\ell\,|\mathcal P_{3m}|\,
+             (\lfloor3m/2\rfloor)_\ell\,2^\ell,
 \]
-The subgroup fixing every leaf label has no greater excess. Conditioning
-on networks preserves this bound because that event has probability
-tending to one.
+where \(\mathcal P_{3m}\) is the set of pairings on the actual reduced
+stub set. If the event is nonempty, its reduced pairing is uniform.
+\end{theorem}
+\begin{proof}
+Delete each leaf and its parent. The two remaining parent stubs have
+partners outside the parent set. Pair these two partners to obtain its
+oriented marked edge. The two parent ports are ordered by their stub
+indices. Distinct parents produce disjoint marked stub pairs.
 
-\begin{lemma}[Orbit transfer]\label{lem:orbit}
+Conversely, break each chosen oriented edge, insert its prescribed parent,
+and connect the pendant stub to its leaf and the remaining two parent
+stubs to the chosen endpoints. The two maps are inverse on every stub;
+parent and pendant choices are recovered from the original leaf mates.
+Canonical relabelling acts on whole remaining vertices, preserving their
+three-stub grouping.
+
+A pairing on \(3m\) stubs has \(3m/2\) edges, each with a canonical
+representative and one orientation bit. Injective choices of \(\ell\)
+edges and independent bits give \((\lfloor3m/2\rfloor)_\ell2^\ell\) markings.
+The parent/stub choices give \((q)_\ell3^\ell\), independently of the
+reduced pairing. This proves the asserted fibre and total counts.
+\end{proof}
+
+The usual substitution \(|\mathcal P_{3m}|=(3m-1)!!\), and the associated
+fixed-\(\ell\) limit \(\Pr(E)=1-O_\ell(q^{-1})\), are discussed in the
+research note. The submitted count keeps the pairing cardinality explicit;
+it does not assume or claim a separately proved double-factorial theorem.
+The graph-surgery source also relates the grouped stub incidences to the
+literal edge-decoration formula; it does not define an abstract
+reconstruction-preserving map as a premise.
+
+\begin{lemma}[Uniform marking bound]\label{lem:marking}
+Fix a pairing \(Q\) on \(2M\) stubs and a set \(D_Q\) of its unoriented
+edges. Choose \(\ell\) distinct oriented marks uniformly. The probability
+that some marked edge belongs to \(D_Q\) is at most
+\(\ell|D_Q|/M\). If \(Q\) and its marking are chosen jointly and
+uniformly among all marked pairings on a fixed stub set, the probability
+is at most
+\[
+ \frac{\ell}{M}\,\mathbb E_Q |D_Q|,
+\]
+where \(Q\) is uniform on the actual pairing type. Empty finite spaces
+use the explicit zero-over-zero convention \(0/0=0\).
+\end{lemma}
+\begin{proof}
+Canonical edge representatives identify actual markings with an injection
+of the label set into the edge set, together with independent orientation
+bits. Permuting the edge set shows that each coordinate is uniform.
+Summing the coordinate hit probabilities gives the union bound. The exact
+constant marking fibres from Theorem~\ref{thm:pairing} identify the joint
+law with the uniform average over \(Q\). Average the fixed-pairing bound.
+The source treats empty finite spaces separately.
+\end{proof}
+
+\begin{lemma}[Finite orbit transfer]\label{lem:orbit}
 Let a finite group \(\Gamma\) act on a nonempty finite set \(\Omega\),
 and let \(B\) be invariant. With \(a(\omega)=|\Gamma_\omega|\),
 \[
@@ -225,38 +291,66 @@ and let \(B\) be invariant. With \(a(\omega)=|\Gamma_\omega|\),
  =\frac{\mathbb E_\Omega[a\mathbf1_B]}{\mathbb E_\Omega[a]}
  \le \Pr_\Omega(B)+\mathbb E_\Omega[a-1].
 \]
+In a sequence of such actions, if both terms on the right tend to zero,
+then the uniform orbit probability on the left tends to zero.
 \end{lemma}
 \begin{proof}
-Orbit-stabilizer gives \(\sum_{\omega\in O}a(\omega)=|\Gamma|\) on
-every orbit \(O\), proving the identity after summation. The inequality
-uses \(a\ge1\) and \(a\mathbf1_B\le\mathbf1_B+(a-1)\).
+Orbit-stabilizer gives \(\sum_{\omega\in O}a(\omega)=|\Gamma|\) for
+every actual orbit \(O\), proving the identity by summation. Since
+\(a\ge1\) and \(a\mathbf1_B\le\mathbf1_B+(a-1)\), the inequality
+follows. The limiting assertion is the squeeze theorem.
 \end{proof}
 
-Take \(\Gamma\) to be the permutations of the \(q\) internal labels,
-fixing the leaf labels. Its stabilizer is \(\Aut_X(H)\). Both terms in
-the bound tend to zero for failure of the generator criterion.
-Corollary~\ref{cor:generator} therefore proves Theorem~\ref{thm:main}
-for the exact uniform isomorphism-class distribution.
+\section{What remains open in this package}
+The intended asymptotic model fixes a leaf set \(X\), and is uniform on
+isomorphism classes of binary networks with reticulation number \(r\),
+letting \(r\to\infty\). The proposed route combines the preceding finite
+results with classical cubic simplicity \cite{B80}, connectivity
+\cite{W81}, and expected-automorphism estimates \cite{MW84}. An explicit
+research note records this route and the precise unfinished steps.
 
-\section{Formal scope and draft status}
-The graph representation uses finite vertex sets and integer arc
-multiplicities. Ordinary edges contribute one to each direction, loops
-two on the diagonal, and suppression adds its edge without simplification.
-The source constructs inverse leaf insertion and transport of the marked
-edge through graph isomorphisms. The pairing representation uses
-fixed-point-free involutions on finite stub sets. The orbit argument uses
-an actual group action and its orbit quotient.
+The missing application includes the source-level definition and membership
+proof for the blob-contraction network class, all graph-event and
+conditioning bounds, and the actual relabelling action whose quotient and
+stabilizers are respectively the required network classes and their
+leaf-fixing automorphisms. None of these conclusions is inserted as an
+assumed ``almost all good networks'' premise. The general orbit lemma alone
+does not identify the desired network distribution. This question therefore
+remains \textbf{Partial}; no solution of the almost-all question is claimed.
 
-The probabilistic theorems of \cite{B80,W81,MW84} are explicit literature
-inputs; they are not new results or added Lean axioms. The mathematical
-application is unconditional on these established results, while the
-formal endpoint records their hypotheses explicitly. The formal source
-does not reprove the classical random-graph theorems.
+\section{Paper--source alignment and checks}
+The numbered finite graph and counting results use the following source
+endpoints. Shared definitions and submitted statements are copied exactly
+into an independent Challenge file by the source-synchronization script.
 
-The Lean files are proof drafts. No compilation, elaboration, kernel
-verification, executed axiom audit, Comparator success, or Palomar
-acceptance is claimed. The package distinguishes exact source checks
-from those unperformed validations.
+\begin{center}\small
+\begin{tabular}{p{0.36\linewidth}p{0.56\linewidth}}
+\toprule
+Paper result & Lean endpoint(s) in namespace \texttt{TwoCard}\\
+\midrule
+Lemma~\ref{lem:inverse} & \texttt{binary\_inverse}, \texttt{simple\_card\_insertion}, \texttt{restore\_leaf}\\
+Theorem~\ref{thm:finite} & \texttt{rigid\_two\_card\_size\_free}\\
+Lemma~\ref{lem:decorated} & \texttt{decoration\_simple}, \texttt{decoration\_rigid}, \texttt{decoration\_raw\_card\_exists}\\
+Theorem~\ref{thm:generator} & \texttt{asymmetric\_generator\_two\_cards}\\
+Theorem~\ref{thm:single} & \texttt{asymmetric\_generator\_no\_single\_card}\\
+Theorem~\ref{thm:pairing} & \texttt{original\_pairing\_bijection}, \texttt{canonical\_reduction\_fibre\_count}, \texttt{original\_event\_count}\\
+Lemma~\ref{lem:marking} & \texttt{fixed\_mark\_hit\_probability\_le}, \texttt{joint\_mark\_probability\_eq}, \texttt{joint\_mark\_probability\_le}\\
+Lemma~\ref{lem:orbit} & \texttt{orbit\_bad\_probability\_identity}, \texttt{orbit\_bad\_probability\_le}, \texttt{orbit\_probability\_tendsto\_zero}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Independent exact checks cover a rigid cubic example, all ten pairs of five
+inserted leaves, all 420 binary/direct-attachment inverse candidates, five
+single-card alternatives, and raw parallel-edge retention. The checker
+also enumerates 136,080 original pairings across two small parameter sets;
+all 39,690 regular-event pairing round trips and their constant fibres pass.
+These are finite diagnostics, not proofs of the general claims.
+
+The Lean files are source-reviewed proof drafts. No compilation,
+elaboration, kernel verification, executed axiom audit, Comparator success,
+or Palomar acceptance is claimed. No library or Solution proof hole or
+added axiom is intended; Challenge holes are the explicit submission targets.
 
 \begin{thebibliography}{9}
 \bibitem{IM18} L. van Iersel and V. Moulton,
