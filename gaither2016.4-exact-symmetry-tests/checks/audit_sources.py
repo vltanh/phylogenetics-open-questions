@@ -27,7 +27,7 @@ def main():
     config = json.loads((project / "palomar/LocusSymmetry/comparator.json").read_text())
     csource = strip_comments(challenge.read_text())
     assert re.findall(r"^import\s+(\S+)", csource, re.M) == ["Mathlib"]
-    assert len(re.findall(r"\bsorry\b", csource)) == len(config["theorem_names"]) == 24
+    assert len(re.findall(r"\bsorry\b", csource)) == len(config["theorem_names"]) == 43
     assert config["permitted_axioms"] == ["propext", "Quot.sound", "Classical.choice"]
     manifest = json.loads((project / "lake-manifest.json").read_text())
     mathlib = next(x for x in manifest["packages"] if x["name"] == "mathlib")
@@ -50,7 +50,7 @@ def main():
     print(json.dumps({"proof_modules_including_solution": len(files),
                       "literal_targets": len(config["theorem_names"]),
                       "library_proof_holes": 0,
-                      "challenge_only_intentional_holes": 24,
+                      "challenge_only_intentional_holes": len(config["theorem_names"]),
                       "metadata_schema": "v0.4 valid",
                       "lean_compiled": False}, indent=2))
 

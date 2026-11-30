@@ -146,6 +146,39 @@ def groupSignsEquiv {J : Type*} [Fintype J] (r : J → ℕ) :
     ext i
     simp
 
+def realSignedScore {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) (s : Signs I) : ℝ :=
+  ∑ j, |∑ i, (signValue (s i) : ℝ) * c i j|
+
+def matrixScore {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) : ℝ := realSignedScore c (fun _ => false)
+
+def matrixEnergy {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) : ℝ := ∑ i, ∑ j, (c i j) ^ 2
+
+def realSignTail {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) (t : ℝ) : ℝ :=
+  (tailCount (realSignedScore c) t : ℝ) / (Fintype.card (Signs I) : ℝ)
+
+/-- Polynomial-time conservative p-value, with S=0 handled without division. -/
+def energyCertificate {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) : ℝ :=
+  if matrixScore c = 0 then 1 else
+    min 1 ((Fintype.card J : ℝ) * matrixEnergy c / (matrixScore c) ^ 2)
+
+def activeCoordinates {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) : Finset J :=
+  Finset.univ.filter fun j => ∃ i, c i j ≠ 0
+
+def activeCertificate {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) : ℝ :=
+  if matrixScore c = 0 then 1 else
+    min 1 (((activeCoordinates c).card : ℝ) * matrixEnergy c / (matrixScore c) ^ 2)
+
+def alignmentCertificate {k : ℕ} {L : Type*} [Fintype L] {lengths : L → ℕ}
+    (x : Data k L lengths) : ℝ :=
+  activeCertificate (fun i q => (locusContrast (x i) q : ℝ))
+
 end LocusSymmetry
 -- END SHARED DEFINITIONS
 
@@ -311,6 +344,143 @@ theorem linked_repetition_rejects (r : ℕ) (hr : 0 < r) (alpha : ℝ)
     (ha : (2 : ℝ) / (2 ^ r : ℝ) ≤ alpha) :
     rejectionMass (fun _ : Bool => (1 / 2 : ℝ))
       (fun b => rankP (subsetScore r) (if b then Finset.univ else ∅)) alpha = 1 := by
+  sorry
+
+/-- Theorem 6.1. -/
+theorem signed_second_moment {I : Type*} [Fintype I] (a : I → ℝ) :
+    (∑ s : Signs I, (∑ i, (signValue (s i) : ℝ) * a i) ^ 2) =
+      (Fintype.card (Signs I) : ℝ) * ∑ i, (a i) ^ 2 := by
+  sorry
+
+/-- Theorem 6.1. -/
+theorem realSignTail_energy_bound {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) (t : ℝ) (ht : 0 < t) :
+    realSignTail c t ≤ (Fintype.card J : ℝ) * matrixEnergy c / t ^ 2 := by
+  sorry
+
+/-- Theorem 6.1. -/
+theorem realSignedScore_restrict {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) (s : Finset J) (hz : ∀ i j, j ∉ s → c i j = 0)
+    (eps : Signs I) :
+    realSignedScore c eps = realSignedScore (fun i (j : s) => c i j) eps := by
+  sorry
+
+/-- Theorem 6.1. -/
+theorem matrixEnergy_restrict {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) (s : Finset J) (hz : ∀ i j, j ∉ s → c i j = 0) :
+    matrixEnergy c = matrixEnergy (fun i (j : s) => c i j) := by
+  sorry
+
+/-- Theorem 6.1. -/
+theorem realSignTail_support_bound {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) (s : Finset J) (hz : ∀ i j, j ∉ s → c i j = 0)
+    (t : ℝ) (ht : 0 < t) :
+    realSignTail c t ≤ (s.card : ℝ) * matrixEnergy c / t ^ 2 := by
+  sorry
+
+/-- Theorem 6.1. -/
+theorem realSignTail_le_activeCertificate {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) : realSignTail c (matrixScore c) ≤ activeCertificate c := by
+  sorry
+
+/-- Theorem 6.1. -/
+theorem activeCertificate_le_energyCertificate {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) : activeCertificate c ≤ energyCertificate c := by
+  sorry
+
+/-- Theorem 6.1. -/
+theorem orbitP_le_alignmentCertificate {k : ℕ} {L : Type*} [Fintype L]
+    {lengths : L → ℕ} (x : Data k L lengths) : orbitP x ≤ alignmentCertificate x := by
+  sorry
+
+/-- Theorem 6.1. -/
+theorem alignmentCertificate_size {k : ℕ} {L : Type*} [Fintype L] {lengths : L → ℕ}
+    (w : Data k L lengths → ℝ)
+    (wnonneg : ∀ x, 0 ≤ w x) (wnorm : ∑ x, w x = 1)
+    (winv : ∀ s x, w (flipData s x) = w x)
+    (alpha : ℝ) (ha : 0 ≤ alpha) :
+    rejectionMass w alignmentCertificate alpha ≤ alpha := by
+  sorry
+
+/-- Lemma 6.2. -/
+theorem siteContrast_l1_le_one {k : ℕ} (x : Site k) :
+    (∑ q : Coord k, |siteContrast x q|) ≤ 1 := by
+  sorry
+
+/-- Lemma 6.2. -/
+theorem locusContrast_l1_le_length {k m : ℕ} (x : Locus k m) :
+    (∑ q : Coord k, |locusContrast x q|) ≤ (m : ℤ) := by
+  sorry
+
+/-- Lemma 6.2. -/
+theorem locusContrast_energy_le_length_sq {k m : ℕ} (x : Locus k m) :
+    (∑ q : Coord k, (locusContrast x q : ℝ) ^ 2) ≤ (m : ℝ) ^ 2 := by
+  sorry
+
+/-- Lemma 6.2. -/
+theorem alignmentEnergy_le_sum_length_sq {k : ℕ} {L : Type*} [Fintype L]
+    {lengths : L → ℕ} (x : Data k L lengths) :
+    matrixEnergy (fun i q => (locusContrast (x i) q : ℝ)) ≤
+      ∑ i, (lengths i : ℝ) ^ 2 := by
+  sorry
+
+/-- Lemma 6.2. -/
+theorem alignmentEnergy_le_card_mul_bound_sq {k : ℕ} {L : Type*} [Fintype L]
+    {lengths : L → ℕ} (x : Data k L lengths) (b : ℝ)
+    (hb : 0 ≤ b) (hlength : ∀ i, (lengths i : ℝ) ≤ b) :
+    matrixEnergy (fun i q => (locusContrast (x i) q : ℝ)) ≤
+      (Fintype.card L : ℝ) * b ^ 2 := by
+  sorry
+
+/-- Theorem 6.3. -/
+theorem energyCertificate_rejects_of_signal {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) (a b alpha : ℝ)
+    (ha : 0 < a) (hb : matrixEnergy c ≤ b)
+    (hsignal : a ≤ matrixScore c)
+    (hthreshold : (Fintype.card J : ℝ) * b ≤ alpha * a ^ 2)
+    (halpha : 0 ≤ alpha) : energyCertificate c ≤ alpha := by
+  sorry
+
+/-- Theorem 6.3. -/
+theorem certificate_power_from_centered_budget {A I J : Type*}
+    [Fintype A] [Fintype I] [Fintype J]
+    (w : A → ℝ) (c : A → I → J → ℝ) (mu : J → ℝ)
+    (wnonneg : ∀ x, 0 ≤ w x) (wnorm : ∑ x, w x = 1)
+    (B E delta alpha : ℝ) (hdelta : 0 < delta) (halpha : 0 ≤ alpha)
+    (hsignal : delta ≤ ∑ j, |mu j|)
+    (henergy : ∀ x, matrixEnergy (c x) ≤ E)
+    (hbudget : (∑ x, w x * ∑ j, ((∑ i, c x i j) - mu j) ^ 2) ≤ B)
+    (hlevel : 4 * (Fintype.card J : ℝ) * E ≤ alpha * delta ^ 2) :
+    (∑ x, w x * if alpha < energyCertificate (c x) then 1 else 0) ≤
+      4 * (Fintype.card J : ℝ) * B / delta ^ 2 := by
+  sorry
+
+/-- Theorem 7.1. -/
+theorem true_label_unique_nonrejected {A : Type*}
+    (p : A → ℝ) (truth : A) (alpha : ℝ)
+    (htrue : alpha < p truth)
+    (hwrong : ∀ a, a ≠ truth → p a ≤ alpha) :
+    ∀ a, alpha < p a ↔ a = truth := by
+  sorry
+
+/-- Theorem 7.1. -/
+theorem wrong_unique_implies_true_rejected {Q A : Type*}
+    (p : Q → A → ℝ) (truth : Q → A) (alpha : ℝ)
+    (h : ∃ q a, a ≠ truth q ∧ alpha < p q a ∧
+      ∀ b, b ≠ a → p q b ≤ alpha) :
+    ∃ q, p q (truth q) ≤ alpha := by
+  sorry
+
+/-- Theorem 7.1. -/
+theorem wrong_unique_mass_bound {Ω Q A : Type*}
+    [Fintype Ω] [Fintype Q] [Fintype A]
+    (w : Ω → ℝ) (wnonneg : ∀ x, 0 ≤ w x)
+    (p : Ω → Q → A → ℝ) (truth : Q → A)
+    (alpha : ℝ) (_ha : 0 ≤ alpha)
+    (hvalid : ∀ q, rejectionMass w (fun x => p x q (truth q)) alpha ≤ alpha) :
+    (∑ x, w x * if ∃ q a, a ≠ truth q ∧ alpha < p x q a ∧
+        ∀ b, b ≠ a → p x q b ≤ alpha then (1 : ℝ) else 0) ≤
+      (Fintype.card Q : ℝ) * alpha := by
   sorry
 
 end LocusSymmetryChallenge

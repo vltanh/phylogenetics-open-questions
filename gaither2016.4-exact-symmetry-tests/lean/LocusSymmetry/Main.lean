@@ -2,3 +2,6 @@ import LocusSymmetry.ExactTest
 import LocusSymmetry.Convolution
 import LocusSymmetry.CutEncoding
 import LocusSymmetry.Linkage
+import LocusSymmetry.Power
+import LocusSymmetry.LocusBounds
+import LocusSymmetry.Classification

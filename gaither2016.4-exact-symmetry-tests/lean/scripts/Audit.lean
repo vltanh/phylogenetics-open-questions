@@ -2,13 +2,16 @@ module
 
 public meta import Lean.Elab.Command
 public meta import Lean.DocString
+import all LocusSymmetry.Classification
 import all LocusSymmetry.Convolution
 import all LocusSymmetry.CutEncoding
 import all LocusSymmetry.Defs
 import all LocusSymmetry.ExactTest
 import all LocusSymmetry.Linkage
+import all LocusSymmetry.LocusBounds
 import all LocusSymmetry.Main
 import all LocusSymmetry.Patterns
+import all LocusSymmetry.Power
 import all LocusSymmetry.Solution
 -- One `import all` line per module of the libraries, so that proofs are visible to the dependency
 -- traversal (the module system hides them from a plain `import`): every module of `PaperName/`
@@ -86,7 +89,26 @@ meta def paperResults : List (String × Name) :=
    ("Proposition 5.1", ``LocusSymmetry.orbitP_floor),
    ("Proposition 5.1", ``LocusSymmetry.single_locus_pvalue),
    ("Proposition 5.1", ``LocusSymmetry.independent_repetitions_pvalue),
-   ("Proposition 5.1", ``LocusSymmetry.linked_repetition_rejects)]
+   ("Proposition 5.1", ``LocusSymmetry.linked_repetition_rejects),
+   ("Theorem 6.1", ``LocusSymmetry.signed_second_moment),
+   ("Theorem 6.1", ``LocusSymmetry.realSignTail_energy_bound),
+   ("Theorem 6.1", ``LocusSymmetry.realSignedScore_restrict),
+   ("Theorem 6.1", ``LocusSymmetry.matrixEnergy_restrict),
+   ("Theorem 6.1", ``LocusSymmetry.realSignTail_support_bound),
+   ("Theorem 6.1", ``LocusSymmetry.realSignTail_le_activeCertificate),
+   ("Theorem 6.1", ``LocusSymmetry.activeCertificate_le_energyCertificate),
+   ("Theorem 6.1", ``LocusSymmetry.orbitP_le_alignmentCertificate),
+   ("Theorem 6.1", ``LocusSymmetry.alignmentCertificate_size),
+   ("Lemma 6.2", ``LocusSymmetry.siteContrast_l1_le_one),
+   ("Lemma 6.2", ``LocusSymmetry.locusContrast_l1_le_length),
+   ("Lemma 6.2", ``LocusSymmetry.locusContrast_energy_le_length_sq),
+   ("Lemma 6.2", ``LocusSymmetry.alignmentEnergy_le_sum_length_sq),
+   ("Lemma 6.2", ``LocusSymmetry.alignmentEnergy_le_card_mul_bound_sq),
+   ("Theorem 6.3", ``LocusSymmetry.energyCertificate_rejects_of_signal),
+   ("Theorem 6.3", ``LocusSymmetry.certificate_power_from_centered_budget),
+   ("Theorem 7.1", ``LocusSymmetry.true_label_unique_nonrejected),
+   ("Theorem 7.1", ``LocusSymmetry.wrong_unique_implies_true_rejected),
+   ("Theorem 7.1", ``LocusSymmetry.wrong_unique_mass_bound)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/PaperName/comparator.json`), as the Solution restates them. -/
@@ -114,7 +136,26 @@ meta def solutionResults : List Name :=
    ``LocusSymmetryChallenge.orbitP_floor,
    ``LocusSymmetryChallenge.single_locus_pvalue,
    ``LocusSymmetryChallenge.independent_repetitions_pvalue,
-   ``LocusSymmetryChallenge.linked_repetition_rejects]
+   ``LocusSymmetryChallenge.linked_repetition_rejects,
+   ``LocusSymmetryChallenge.signed_second_moment,
+   ``LocusSymmetryChallenge.realSignTail_energy_bound,
+   ``LocusSymmetryChallenge.realSignedScore_restrict,
+   ``LocusSymmetryChallenge.matrixEnergy_restrict,
+   ``LocusSymmetryChallenge.realSignTail_support_bound,
+   ``LocusSymmetryChallenge.realSignTail_le_activeCertificate,
+   ``LocusSymmetryChallenge.activeCertificate_le_energyCertificate,
+   ``LocusSymmetryChallenge.orbitP_le_alignmentCertificate,
+   ``LocusSymmetryChallenge.alignmentCertificate_size,
+   ``LocusSymmetryChallenge.siteContrast_l1_le_one,
+   ``LocusSymmetryChallenge.locusContrast_l1_le_length,
+   ``LocusSymmetryChallenge.locusContrast_energy_le_length_sq,
+   ``LocusSymmetryChallenge.alignmentEnergy_le_sum_length_sq,
+   ``LocusSymmetryChallenge.alignmentEnergy_le_card_mul_bound_sq,
+   ``LocusSymmetryChallenge.energyCertificate_rejects_of_signal,
+   ``LocusSymmetryChallenge.certificate_power_from_centered_budget,
+   ``LocusSymmetryChallenge.true_label_unique_nonrejected,
+   ``LocusSymmetryChallenge.wrong_unique_implies_true_rejected,
+   ``LocusSymmetryChallenge.wrong_unique_mass_bound]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

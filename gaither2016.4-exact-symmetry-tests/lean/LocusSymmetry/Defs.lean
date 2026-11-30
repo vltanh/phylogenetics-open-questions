@@ -149,5 +149,38 @@ def groupSignsEquiv {J : Type*} [Fintype J] (r : J → ℕ) :
     ext i
     simp
 
+def realSignedScore {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) (s : Signs I) : ℝ :=
+  ∑ j, |∑ i, (signValue (s i) : ℝ) * c i j|
+
+def matrixScore {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) : ℝ := realSignedScore c (fun _ => false)
+
+def matrixEnergy {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) : ℝ := ∑ i, ∑ j, (c i j) ^ 2
+
+def realSignTail {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) (t : ℝ) : ℝ :=
+  (tailCount (realSignedScore c) t : ℝ) / (Fintype.card (Signs I) : ℝ)
+
+/-- Polynomial-time conservative p-value, with S=0 handled without division. -/
+def energyCertificate {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) : ℝ :=
+  if matrixScore c = 0 then 1 else
+    min 1 ((Fintype.card J : ℝ) * matrixEnergy c / (matrixScore c) ^ 2)
+
+def activeCoordinates {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) : Finset J :=
+  Finset.univ.filter fun j => ∃ i, c i j ≠ 0
+
+def activeCertificate {I J : Type*} [Fintype I] [Fintype J]
+    (c : I → J → ℝ) : ℝ :=
+  if matrixScore c = 0 then 1 else
+    min 1 (((activeCoordinates c).card : ℝ) * matrixEnergy c / (matrixScore c) ^ 2)
+
+def alignmentCertificate {k : ℕ} {L : Type*} [Fintype L] {lengths : L → ℕ}
+    (x : Data k L lengths) : ℝ :=
+  activeCertificate (fun i q => (locusContrast (x i) q : ℝ))
+
 end LocusSymmetry
 -- END SHARED DEFINITIONS

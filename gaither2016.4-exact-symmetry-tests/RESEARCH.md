@@ -2,7 +2,7 @@
 
 **Question:** `gaither2016.4` — theoretical, 2016, “Rooting, branch lengths, support and general methods.” The catalogue asks to extend T-based species-tree inference methods to binary, amino-acid or codon data by changing the state count (Gaither–Kubatko, Section 6, p. 185).
 
-**Disposition:** Partial. The exact finite-alphabet calibration and computation problem is addressed. The full species-tree procedure, power, consistency, model coverage and assembly are not claimed resolved.
+**Disposition:** Partial overall. Exact calibration, a polynomial conservative certificate, finite power, and a consistent rooted-triplet/BUILD procedure are now established for the explicit separated iid bounded-locus model. Generic independent one-site inference covers `UE_k` for every `k ≥ 2` via credited prior separation results. Broader model-specific coverage remains unresolved.
 
 ## Repository audit before selection
 
@@ -32,9 +32,17 @@ Representative queries included exact identifier/author searches; `Gaither Kubat
 
 ## What this package claims
 
-The scoped contribution is a coherent actual-pattern specialization with four linked parts: a valid whole-locus null and explicit averaging proof; scalar exact computation for independent sites; exact vector computation for linked loci, with zero rows and multiplicities retained; and an actual-alignment cut realization that separates fixed-alphabet dynamic programming from variable-alphabet threshold attainability. The linked-site counterexample and sharp minimum p-value state practical limitations that disappear if one silently replaces a block by independent sites.
+The scoped contribution combines actual-pattern calibration, exact scalar/vector computation, the alignment cut realization, a polynomial conservative energy certificate, and rooted inference with an explicit unresolved outcome. The follow-up extends the initial partial result through a finite power bound and a complete implementable triplet/BUILD procedure under stated model conditions. The linked-site counterexample and sharp minimum p-value remain necessary limitations.
 
-The search did not locate an earlier primary source giving this exact quartet combination or the displayed cut encoding. This is a bounded novelty assessment. The directory does **not** claim the historical question is completely answered, that standard randomization/Bowker ingredients or generic matrix-norm hardness are new, or that the observed p-value problem is #P-hard. The source paper's unmodified T thresholds, a complete species-tree assembly algorithm, and a general nonclocklike MSC application remain unresolved here.
+The search did not locate an earlier primary source giving this exact combination or the displayed cut encoding. This is a bounded novelty assessment. The directory does **not** claim the historical question is completely answered, that standard randomization/Bowker ingredients, generic matrix-norm hardness, generic UE identifiability or BUILD are new, or that observed-p-value evaluation is #P-hard. The source paper's unmodified T thresholds and general nonclocklike or constrained-model coverage remain unresolved here.
+
+## Follow-up toward the original inference goal
+
+The user requested continued work on the existing result, now in PR382. The follow-up therefore strengthens this same directory rather than selecting an already-attempted question as a new one. Primary-source searches rechecked ALR Theorems 3.1–3.2 and their positive-edge JC witness, and [Aho–Sagiv–Szymanski–Ullman 1981](https://doi.org/10.1137/0210030), SIAM Journal on Computing 10, 405–421, for BUILD. These results are credited external inputs. Whole-quartet cherry tests alone do not locate every pectinate root; the implemented procedure instead uses all rooted triplet marginals.
+
+The new certificate `min(1,dE/S²)` follows from standard sign second moments and Cauchy–Schwarz; the substantive application is a directly computable calibrated finite-alphabet test that removes the exact-DP bottleneck. Its active dimension is the union of row supports, with a Lean restriction bridge to actual alignment scores. The finite power proof uses a literal centered-moment budget. The iid variance specialization, vanishing-level consistency and external reconstruction application are explicitly derived afterward. An independent agent checked the theorem correspondence, and another independently exercised the actual inference implementation.
+
+The known generic separation supplies the one-site model bridge. It does not by itself justify dependent-site permutations or establish whole-locus symmetry. The linked-locus consistency statement separately requires true full-block swap invariance and nonzero false mean contrasts. The result is therefore stronger than the initial calibration-only contribution while retaining an accurate Partial label.
 
 ## Why this question was tackled first
 

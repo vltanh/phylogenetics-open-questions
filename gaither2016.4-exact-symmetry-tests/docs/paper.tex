@@ -13,7 +13,7 @@
 \newcommand{\R}{\mathbb R}
 \newcommand{\eps}{\varepsilon}
 \newcommand{\ind}{\mathbf 1}
-\title{Exact finite-alphabet quartet symmetry tests with linked loci}
+\title{Finite-alphabet symmetry tests and consistent rooted inference}
 \author{Research draft prepared with OpenAI Codex}
 \date{29 November 2026\quad---\quad\textbf{Partial result; source-reviewed Lean draft}}
 \begin{document}
@@ -34,8 +34,13 @@ loci by independently permuted sites can give rejection probability one under a
 valid locus null. The finite randomization principle and conditional binomial
 mechanism are established prior methods; the contribution is their precise
 quartet specialization, actual-alignment reductions, and a linkage-aware
-implementation. This is a partial answer to the catalogue question, not a
-complete species-tree inference or root-selection method.
+implementation. A polynomial-time conservative p-value certificate avoids exact
+enumeration. Combined with rooted-triplet testing and the classical BUILD
+algorithm, it gives consistent rooted-tree inference for iid bounded
+loci with separated triplet means and the required whole-locus symmetries.
+Known generic separation for ultrametric exchangeability models connects the
+one-site version to every finite alphabet of size at least two. Broader model
+coverage remains a partial answer to the catalogue question.
 \end{abstract}
 
 \section{Question, scope, and prior work}
@@ -330,6 +335,222 @@ informative locus contrasts attain $1/32<0.05$. This is a limit of this particul
 two-sided randomization statistic, not a universal lower bound for species-tree
 inference. Ties or additional score symmetries can make the actual p-value larger.
 
+\section{A polynomial certificate and finite power}
+Exact linked-locus computation can be expensive, but exact enumeration is not
+necessary for a calibrated test. For a real $L\times d$ contrast matrix $C$, put
+\[
+ E(C)=\sum_i\sum_j c_{ij}^2,\qquad S(C)=\left\|\sum_i c_i\right\|_1.
+\]
+\[
+ U_d(C)=\begin{cases}
+ 1,&S(C)=0,\\
+ \min\{1,dE(C)/S(C)^2\},&S(C)>0.
+ \end{cases}
+\]
+The raw data still use integer contrasts; real matrices state the underlying
+finite inequality more generally. Let $d_*(C)$ be the number of columns that are
+nonzero in at least one row, and let $U_*(C)$ replace $d$ by $d_*(C)$ above.
+
+\begin{theorem}[Finite energy certificate]\label{thm:certificate}
+For every $t>0$,
+\[
+ 2^{-L}\#\{\eps:\|C^{\mathsf T}\eps\|_1\ge t\}
+ \le \frac{dE(C)}{t^2}.
+\]
+Columns that vanish in every row may be deleted without changing any signed
+score or the energy, so the same inequality holds with their remaining count
+$d_*$. In particular the exact observed-score p-value satisfies
+$p\le U_*\le U_d$. For actual alignments, $U_*$ is a conservative p-value under
+every finite law in Theorem~\ref{thm:valid}.
+\end{theorem}
+\begin{proof}
+For uniform enumeration of all sign vectors, the sum of $\eps_i\eps_j$ is zero
+when $i\ne j$ and is $2^L$ when $i=j$. This follows by factoring the finite
+product sums over the independent two-element choices. Expanding the square
+therefore gives
+\[
+ 2^{-L}\sum_\eps\left(\sum_i\eps_i c_{ij}\right)^2=\sum_i c_{ij}^2.
+\]
+Cauchy--Schwarz yields $\|v\|_1^2\le d\|v\|_2^2$. Hence the average squared
+signed score is at most $dE(C)$. Each sign in the tail contributes at least
+$t^2$ to this sum, proving the bound. A zero column contributes nothing for
+every sign, so restriction to the occupied columns proves the sharper version.
+Their cardinality is at most $d$ and the energy is nonnegative, giving
+$U_*\le U_d$. At $S=0$ both certificates equal one; otherwise apply the positive
+threshold bound with $t=S$. Finally $p(D)\le U_*(D)$ pointwise implies
+$\{U_*\le\alpha\}\subseteq\{p\le\alpha\}$, so the exact size bound transfers.
+\end{proof}
+
+The implementation uses the union of the row supports, not only the support of
+the pooled contrast. The latter could discard columns whose observed contrasts
+cancel but whose randomized contrasts do not cancel. Reading the sparse rows,
+adding their entries and accumulating squared entries computes $U_*$ exactly as
+a rational number. No dynamic-programming states or random sign samples are
+needed. This gives polynomial computation even when the alphabet varies.
+
+\begin{lemma}[Energy of actual loci]\label{lem:locusenergy}
+For every site $x$, $\sum_q|\delta_q(x)|\le1$. A length-$m_i$ locus therefore
+satisfies $\|c_i\|_1\le m_i$ and $\|c_i\|_2^2\le m_i^2$. Consequently
+$E(C)\le\sum_i m_i^2$, and if all $m_i\le b$ with $b\ge0$, then $E(C)\le Lb^2$.
+\end{lemma}
+\begin{proof}
+A fixed site has zero contrast; a nonfixed site has exactly one coordinate
+equal to $1$ or $-1$. The triangle inequality gives the locus bound.
+For nonnegative numbers $a_j$, $\sum_ja_j^2\le(\sum_ja_j)^2$; apply this to
+$a_j=|c_{ij}|$ and then sum over loci. This connects the bound to actual sites,
+rather than assuming a desired bound for an arbitrary contrast matrix.
+\end{proof}
+
+\begin{theorem}[Finite power from a centered moment budget]\label{thm:finitepower}
+Let $\Omega$ be a finite sample space with nonnegative weights $w$ summing to one,
+and let $C(x)$ be an $L\times d$ real matrix for each $x\in\Omega$. Suppose a
+fixed centering vector $\mu\in\R^d$ and numbers $B,E_0,\delta,\alpha$ satisfy
+\[
+ \delta>0,\quad\alpha\ge0,\quad \|\mu\|_1\ge\delta,\quad
+ E(C(x))\le E_0\ \hbox{for all }x,
+\]
+\[
+ \sum_x w(x)\left\|\sum_i c_i(x)-\mu\right\|_2^2\le B,
+ \qquad 4dE_0\le\alpha\delta^2.
+\]
+Then
+\[
+ \Pr\{U_d(C)>\alpha\}\le\frac{4dB}{\delta^2}.
+\]
+\end{theorem}
+\begin{proof}
+First, whenever $S(C)\ge a>0$, $E(C)\le E_0$ and
+$dE_0\le\alpha a^2$, the definition gives $U_d(C)\le\alpha$.
+Thus nonrejection in the theorem implies $S(C)<\delta/2$.
+The reverse triangle inequality then implies
+$\|\sum_i c_i-\mu\|_1>\delta/2$. Cauchy--Schwarz gives
+\[
+ \ind\{U_d(C)>\alpha\}(\delta/2)^2
+ \le d\left\|\sum_i c_i-\mu\right\|_2^2.
+\]
+Multiply by each nonnegative weight, sum, and use the stated moment budget.
+Division by $(\delta/2)^2>0$ proves the result. The hypotheses
+contain a finite second-moment sum, not an assumed concentration or power bound.
+\end{proof}
+
+The same probability bound follows for $U_*$ and for the exact p-value by
+$p\le U_*\le U_d$ and event inclusion. This is a derived consequence of the
+numbered finite bounds.
+
+\paragraph{Derived iid bounded-locus specialization.}
+Let independent identically distributed loci have length at most $b$, let
+$\nu=\mathbb E c_i$, and suppose $\gamma=\|\nu\|_1>0$. Independence and centering
+give, by expanding the square and canceling cross terms,
+\[
+ \mathbb E\left\|\sum_i c_i-L\nu\right\|_2^2
+ =L\,\mathbb E\|c_1-\nu\|_2^2
+ =L(\mathbb E\|c_1\|_2^2-\|\nu\|_2^2)\le Lb^2.
+\]
+In Theorem~\ref{thm:finitepower} take $\mu=L\nu$, $\delta=L\gamma$ and
+$B=E_0=Lb^2$. With
+\begin{equation}\label{eq:beta}
+ \beta_L=\frac{4db^2}{L\gamma^2},\qquad \alpha_L\ge\beta_L,
+\end{equation}
+the probability of failing to reject is at most $\beta_L$. This iid moment
+calculation is supplied here in ordinary mathematics; the literal Lean power
+target is the finite centered-budget theorem. For independent heterogeneous
+loci the same expansion instead uses the aggregate mean $\sum_i\mathbb E c_i$
+and budget $\sum_i b_i^2$, where $b_i$ bounds locus $i$'s length.
+
+\section{Rooted-triplet inference and assembly}
+For three observed taxa $a,b,c$, test each of the three candidate sister pairs.
+To test $ab|c$, embed each three-state observation injectively as
+$(\star,x_c,x_a,x_b)$, where $\star$ is one fixed dummy coordinate, and use the
+existing last-two-coordinate swap. The dummy is not another biological taxon.
+Triplet contrast dimension is at most $D=k\binom{k}{2}$; no information is lost
+by this embedding. Apply each swap to the entire projected locus. Retain a
+triplet only if exactly one candidate has p-value strictly greater than $\alpha$;
+the other two must be rejected at the $\le\alpha$ threshold.
+
+\begin{theorem}[Simultaneous unique-label error control]\label{thm:labels}
+Let $Q$ and $A$ be finite sets of queries and candidate labels, respectively,
+with a true-label map $\tau:Q\to A$. On a common finite probability space, suppose each true-label
+test has rejection probability at most $\alpha\ge0$. Then the probability
+that any query has a wrong unique nonrejected label is at most $|Q|\alpha$,
+regardless of dependence between query tests. Moreover, if a query's true label
+is not rejected and all its false labels are rejected, its unique nonrejected
+label is the true one.
+\end{theorem}
+\begin{proof}
+If a wrong label is the unique survivor, the true label has been rejected.
+The indicator of any such error is bounded by the sum of the true-label rejection
+indicators. Multiply by the probability weights, sum, exchange the two finite
+sums, and use the individual rejection bounds. The final assertion follows
+directly from the survival inequalities. No independence among queries is used.
+\end{proof}
+
+\paragraph{Explicit procedure and finite guarantee.}
+For $n\ge3$ taxa, put $T=\binom n3$. Test all three candidates on each triplet
+with $U_*$, or optionally with the exact p-value. If any triplet has zero or
+multiple survivors, return \emph{unresolved}. Otherwise run the classical Aho
+BUILD algorithm~\cite{BUILD} on the retained rooted triples; if incompatible,
+again return unresolved. BUILD recursively forms the graph with an edge $ab$
+for each constraint $ab|c$ still in the current taxon set, takes its connected
+components, and recurses. A connected graph with more than one taxon signals
+incompatibility. Complete correct rooted triples determine the original binary
+rooted tree, so BUILD reconstructs it. These reconstruction facts are cited
+external results; the present Lean library proves the finite classification
+step rather than re-formalizing rooted trees or BUILD.
+
+Under the true-triplet whole-locus nulls, the probability of returning an
+\emph{incorrect} tree is at most $T\alpha$ by Theorem~\ref{thm:labels}.
+This is an unconditional error bound; it is not a posterior probability or a
+conditional guarantee given that a tree was returned. The explicit unresolved
+outcome is part of the method.
+
+\paragraph{Consistency in the separated bounded-locus model.}
+Assume independent identically distributed loci of length at most $b$, a fixed
+binary rooted tree, and whole-locus invariance for its true pair on every
+triplet. Assume each false pair has nonzero mean contrast. Let $\gamma>0$ be the
+minimum $\ell_1$ mean contrast over the $2T$ false pairs, and use the fixed bound
+$D=k\binom{k}{2}$ in~\eqref{eq:beta}. If $\alpha_L\ge\beta_L$, union bounds and
+Theorems~\ref{thm:finitepower} and~\ref{thm:labels} give
+\begin{equation}\label{eq:treeerror}
+ \Pr\{\hbox{procedure does not return the correct tree}\}
+ \le T\alpha_L+2T\beta_L.
+\end{equation}
+Thus every schedule with $\alpha_L\to0$ and $L\alpha_L\to\infty$ gives consistent
+rooted-tree inference. The implementation chooses the rational level
+\[
+ \alpha_L=\frac{1}{20T h_L},\qquad
+ h_L=\lceil\log_2(L+2)\rceil,
+\]
+computed exactly as the bit length of $L+1$. A user-specified fixed level retains
+the finite wrong-tree bound, but this consistency conclusion requires a
+vanishing schedule. Locus independence is used for calibration and for the
+moment calculation; tests on different triplets may share all their data.
+
+\paragraph{Connection to finite-alphabet phylogenomic models.}
+Allman--Long--Rhodes~\cite{ALR}, Theorems 3.1--3.2, already establish generic
+rooted identifiability for the ultrametric exchangeability model $UE_k$,
+$k\ge2$, and analytic submodels admitting the ultrametric JC model as a limit.
+Their positive-edge JC witness also excludes every extra false triplet swap
+symmetry: each such symmetry is a proper linear constraint, and a finite union
+of these exceptional sets has measure zero. The analogous argument pulls the
+constraints back to proper analytic zero sets in those submodels.
+Consequently generic independent \emph{one-site} loci from these models satisfy
+the separated assumptions above, giving a consistent procedure for binary,
+amino-acid and finite codon alphabets. This uses known separation; it does not
+claim new identifiability. For linked sites one must additionally verify
+whole-locus invariance, since marginal site symmetry alone is insufficient.
+Specific constrained codon or nonclocklike models require a separate check of
+these conditions; an alphabet size by itself does not establish them.
+
+The certified implementation uses $O(n^3(M+L)+n^4)$ dictionary, arithmetic and
+graph operations under the usual expected hashing-cost model, with naive BUILD,
+where $M$ is the total site
+count; $L$ accounts for empty loci. State encoding and integer bit costs are
+separate. Each certificate uses integer counts and a rational division, so
+there is no sign-enumeration bottleneck. The exact mode remains available for
+small instances and can be more powerful. Generic consistency and the iid
+moment/BUILD applications are derived mathematical consequences with the
+explicit formal boundary just described.
+
 \section{Implementation, correspondence, and remaining work}
 \texttt{tools/quartet\_symmetry.py} accepts JSON alignments with any finite set of
 state labels. Whole loci are its default units; \texttt{--units sites} explicitly
@@ -337,15 +558,17 @@ requests the stronger site-level assumption. Its output includes $S$, $S/M$,
 the complete histogram, the integer numerator and denominator, and the exact
 rational tail probability. An arbitrary \texttt{--threshold} returns a tail
 probability and is explicitly distinguished from an observed p-value.
-The Python source is not extracted from Lean. Exhaustive checks compare its
+The new \texttt{tools/rooted\_inference.py} implements the certified triplet/BUILD
+procedure, its vanishing level and explicit unresolved outcomes. The Python
+source is not extracted from Lean. Exhaustive checks compare its
 histograms with independent enumeration of \emph{actual swapped alignments},
 including all $4096$ binary three-site data sets, $8704$ product-law alignments,
 and $33866$ graph-cut witnesses. A separate reviewer supplied an additional
 implementation-independent alignment check. These finite checks supplement,
 and do not replace, the general proofs.
 
-\begin{center}\small
-\begin{tabular}{p{0.20\textwidth}p{0.70\textwidth}}
+\begingroup\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.70\textwidth}}
 \toprule
 Paper result & Principal Lean declarations in namespace \texttt{LocusSymmetry}\\
 \midrule
@@ -364,9 +587,21 @@ Theorem~\ref{thm:cut} & \texttt{graph\_contrast\_action}, \texttt{graph\_score\_
 Proposition~\ref{prop:link} & \texttt{rawScore\_flip\_all}, \texttt{orbitP\_floor},
 \texttt{single\_locus\_pvalue}, \texttt{zero\_row\_tail\_probability},
 \texttt{independent\_repetitions\_pvalue}, \texttt{linked\_repetition\_rejects}\\
+Theorem~\ref{thm:certificate} & \texttt{signed\_second\_moment},
+\texttt{realSignTail\_support\_bound}, \texttt{realSignTail\_le\_activeCertificate},
+\texttt{activeCertificate\_le\_energyCertificate},
+\texttt{orbitP\_le\_alignmentCertificate}, \texttt{alignmentCertificate\_size}\\
+Lemma~\ref{lem:locusenergy} & \texttt{siteContrast\_l1\_le\_one},
+\texttt{locusContrast\_l1\_le\_length}, \texttt{locusContrast\_energy\_le\_length\_sq},
+\texttt{alignmentEnergy\_le\_sum\_length\_sq},
+\texttt{alignmentEnergy\_le\_card\_mul\_bound\_sq}\\
+Theorem~\ref{thm:finitepower} & \texttt{energyCertificate\_rejects\_of\_signal},
+\texttt{certificate\_power\_from\_centered\_budget}\\
+Theorem~\ref{thm:labels} & \texttt{true\_label\_unique\_nonrejected},
+\texttt{wrong\_unique\_implies\_true\_rejected}, \texttt{wrong\_unique\_mass\_bound}\\
 \bottomrule
-\end{tabular}
-\end{center}
+\end{longtable}
+\endgroup
 The definitions start with finite patterns, sites and locus sequences; the
 formalized null uses actual finite probability masses. The stated scalar
 polynomial is connected to actual grouped one-site alignments. The cut
@@ -378,13 +613,14 @@ outside the kernel scope. The independent Palomar Challenge copies the shared
 definitions literally and has the same target signatures as the supplied
 Solution. Only the Challenge contains intentional proof holes.
 
-Remaining tasks include establishing power and consistency for specified
-finite-state substitution models, choosing between multiple compatible quartet
-nulls, and producing a statistically justified tree-assembly rule. Extending
-the null to arbitrary nonclocklike models requires additional structure.
-The linked-locus dynamic program may be impractical at realistic numbers of
-occupied codon coordinates; useful parameterizations or rigorously calibrated
-Monte Carlo algorithms could improve this case. These tasks remain open here.
+The new procedure establishes power and consistency in the stated separated
+bounded-locus model, with the independent-site generic bridge above. Remaining
+tasks are broader model-specific coverage, dependence between loci, and sharper
+finite-sample power bounds. Extending the null to arbitrary nonclocklike models
+still requires additional structure. The certificate avoids the dynamic
+programming cost at the expense of possible conservatism. The original question
+therefore remains Partial; the previous blanket absence of an assembly or
+consistency result no longer applies.
 
 \begin{thebibliography}{9}
 \bibitem{GK} J. Gaither and L. S. Kubatko.
@@ -411,5 +647,10 @@ Some simplified NP-complete graph problems. \emph{Theoretical Computer Science}
 \bibitem{Rohn} J. Rohn. Computing the norm $\|A\|_{\infty,1}$ is NP-hard.
 \emph{Linear and Multilinear Algebra} 47 (2000), 195--204.
 \href{https://doi.org/10.1080/03081080008818644}{doi:10.1080/03081080008818644}.
+\bibitem{BUILD} A. V. Aho, Y. Sagiv, T. G. Szymanski, and J. D. Ullman.
+Inferring a tree from lowest common ancestors with an application to the
+optimization of relational expressions. \emph{SIAM Journal on Computing}
+10 (1981), 405--421.
+\href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
 \end{thebibliography}
 \end{document}

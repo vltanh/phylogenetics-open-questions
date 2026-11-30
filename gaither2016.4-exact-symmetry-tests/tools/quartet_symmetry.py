@@ -51,6 +51,22 @@ def score_rows(rows):
     return sum(abs(v) for v in total.values())
 
 
+def energy_certificate(rows):
+    """Conservative p-value upper bound in linear sparse-contrast work.
+
+    The dimension is the union of nonzero row supports, which is unchanged
+    by every whole-locus sign flip. Never use only the pooled support here.
+    """
+    dimensions = len({key for row in rows for key in row})
+    energy = sum(value * value for row in rows for value in row.values())
+    observed = score_rows(rows)
+    bound = min(Fraction(1), Fraction(dimensions * energy, observed * observed)) if observed else Fraction(1)
+    return {"certificate_p_value": str(bound), "certificate_p_value_float": float(bound),
+            "coordinates": dimensions, "contrast_energy": energy,
+            "raw_count_statistic": observed, "calibration": "conservative_energy_certificate",
+            "is_exact_p_value": False}
+
+
 def exact_locus_histogram(rows, max_states=2_000_000):
     """Return {integer L1 score: number of equally likely sign vectors}.
 
@@ -109,7 +125,8 @@ def exact_site_histogram(rows):
     return dict(sorted(hist.items())), {"coordinates": len(orbits), "fixed_sites": fixed}
 
 
-def analyze(loci, swap=(2, 3), units="loci", threshold=None, max_states=2_000_000):
+def analyze(loci, swap=(2, 3), units="loci", threshold=None, max_states=2_000_000,
+            method="exact"):
     if units == "sites":
         units_data = [[p] for locus in loci for p in locus]
     elif units == "loci":
@@ -118,6 +135,13 @@ def analyze(loci, swap=(2, 3), units="loci", threshold=None, max_states=2_000_00
         raise ValueError("units must be 'loci' or 'sites'")
     rows = contrast_rows(units_data, swap)
     observed = score_rows(rows)
+    if method == "certified":
+        if threshold is not None:
+            raise ValueError("--threshold is available only with --method exact")
+        return {"swap": list(swap), "units": units, "unit_count": len(rows),
+                "sites": sum(map(len, loci)), **energy_certificate(rows)}
+    if method != "exact":
+        raise ValueError("method must be exact or certified")
     if units == "sites":
         hist, stats = exact_site_histogram(rows)
     else:
@@ -165,12 +189,13 @@ def main(argv=None):
     parser.add_argument("--all-pairs", action="store_true")
     parser.add_argument("--threshold", type=int)
     parser.add_argument("--max-states", type=int, default=2_000_000)
+    parser.add_argument("--method", choices=("exact", "certified"), default="exact")
     args = parser.parse_args(argv)
     data = json.loads(args.input.read_text())
     if not isinstance(data, dict) or not isinstance(data.get("loci"), list):
         raise ValueError("input must be an object with a 'loci' array")
     swaps = list(combinations(range(4), 2)) if args.all_pairs else [tuple(args.swap)]
-    results = [analyze(data["loci"], pair, args.units, args.threshold, args.max_states)
+    results = [analyze(data["loci"], pair, args.units, args.threshold, args.max_states, args.method)
                for pair in swaps]
     print(json.dumps(results if args.all_pairs else results[0], indent=2))
 
