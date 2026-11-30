@@ -1,0 +1,405 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\usepackage[margin=1in]{geometry}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\T}{\mathcal T}
+\newcommand{\resetOp}{\operatorname{Reset}}
+\newcommand{\Block}{\operatorname{Block}}
+\newcommand{\normmax}[1]{\lVert #1\rVert_{\max}}
+\title{Shared-anchor approximation of probabilistic consistency\\without all-pairs posterior computation}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The 2005 ProbCons paper asks whether probabilistic consistency can avoid computing
+initial posterior matrices for every pair of sequences. We give a shared-anchor
+scheme for its normalized, unmasked transformation. A sample of $k$ sequences
+requires at most $nk$ pairwise posterior calculations and approximates every
+consistency entry simultaneously. Double substochasticity of match marginals
+gives a sequence-length-independent factor-two stability bound, and hence an
+explicit guarantee after any fixed number of rounds. A block-diagonal plus
+low-rank representation performs subsequent rounds exactly on the sampled
+kernel, including the identity reset, without further posterior queries or
+all-pairs materialization. Aggregated features also supply profile-column
+scores. These guarantees are distinguished from support masks, guide-tree
+construction and global alignment optimization. An exact-rational prototype
+and source-reviewed, uncompiled Lean drafts accompany the paper.
+\end{abstract}
+
+\section{Question, target and previous work}
+Question \texttt{probcons.2} records the suggestion in Do et al.~\cite{ProbCons}
+to avoid the quadratic collection of initial pairwise posterior calculations.
+Let $n\ge1$ count sequences, $L_x$ be sequence $x$'s length, and $P_{xy}$ its
+matrix of match posterior probabilities against sequence $y$. The normalized
+probabilistic consistency transform is
+\[
+       \T(P)_{xy}=\frac1n\sum_z P_{xz}P_{zy}\quad(x\ne y),
+       \qquad \T(P)_{xx}=I_{L_x}.                         \tag{1}
+\]
+The initial self-blocks are also identities. Endpoint anchors $z=x,y$ contribute
+two copies of $P_{xy}$.
+
+We target (1) before numerical pruning. The inspected ProbCons 1.12
+\texttt{DoRelaxation} source~\cite{Source} resets self-blocks each round,
+restricts the result to the current sparse support, and thresholds it.
+Arbitrary entry masks need not preserve our factorization, so this is not a
+reproduction of the masked binary. Consistency itself is a heuristic
+transformation, not an exact joint multiple-alignment posterior.
+
+Sampling comparisons is established practice. FSA~\cite{FSA} already selects
+a spanning tree and random sequence pairs for a different alignment objective.
+QuickProbs 2~\cite{QuickProbs} reduces subsequent consistency work while still
+computing all initial pairwise matrices. Randomized matrix multiplication
+\cite{DKM} and Hoeffding concentration~\cite{Hoeffding} are classical ingredients.
+The proposed contribution combines actual match-marginal constraints,
+all-entry and repeated-round error guarantees, identity-reset algebra, and
+an implementation that never requests missing nonanchor posteriors.
+Priority of this precise synthesis remains subject to expert review.
+
+\section{Match marginals and stability}
+A finite pairwise alignment induces an increasing partial matching: each residue
+occurs in at most one matched pair. A distribution on finite valid alignment
+states gives
+\[
+ P_{xy}(i,j)=\sum_a p_a\,\mathbf1\{(i,j)\text{ is matched in state }a\},
+ \qquad p_a\ge0,\quad\sum_a p_a=1.                       \tag{2}
+\]
+States may be HMM paths; different states may induce the same matching.
+The Lean model includes normalization of raw state weights. Unmatched residues
+can leave a deficit: these matrices are not assumed row-stochastic.
+
+\begin{lemma}[Posterior constraints and closure]\label{lem:closure}
+Every block in (2) is nonnegative with row and column sums at most one.
+Suppose $P_{yx}=P_{xy}^{T}$ and $P_{xx}=I$. Transform (1), and its
+identity-reset average over any nonempty anchor list, preserve these properties
+and symmetry. Every individual anchor product has entries in $[0,1]$.
+\end{lemma}
+\begin{proof}
+The row and column indicator sums in each matching are at most one, so their
+weighted averages have the same bound. For two nonnegative substochastic
+matrices,
+\[
+ \sum_j(AB)_{ij}=\sum_t A_{it}\sum_j B_{tj}
+                  \le\sum_t A_{it}\le1.
+\]
+The column argument is identical. Products, averages and identity blocks retain
+the bounds. Transposing reverses the product and proves symmetry. Every
+nonnegative entry is bounded by its row sum.
+\end{proof}
+
+Write $\normmax{A}$ for the maximum absolute entry over all blocks,
+with value zero when there are no residues. Error tolerances are nonnegative.
+\begin{theorem}[Length-independent stability]\label{thm:stability}
+For symmetric kernels $P,Q$ satisfying Lemma~\ref{lem:closure},
+\[
+             \normmax{\T(P)-\T(Q)}\le2\normmax{P-Q}.       \tag{3}
+\]
+If $\widehat P^{(1)}$ is another such kernel and
+$\normmax{\widehat P^{(1)}-\T(P)}\le\epsilon$, then for $r\ge1$,
+\[
+ \normmax{\T^{r-1}(\widehat P^{(1)})-\T^r(P)}
+                         \le2^{r-1}\epsilon.             \tag{4}
+\]
+\end{theorem}
+\begin{proof}
+For one intermediate sequence use
+$AB-CD=(A-C)B+C(B-D)$. If corresponding entries are within $\epsilon$,
+\[
+ |(AB-CD)_{ij}|
+       \le\epsilon\sum_t B_{tj}+\epsilon\sum_t C_{it}
+       \le2\epsilon.
+\]
+Averaging gives (3); both output self-blocks equal the same identity.
+Closure permits induction for (4).
+\end{proof}
+
+\section{Shared anchors and posterior queries}
+Draw $Z_1,\ldots,Z_k$ independently and uniformly from the $n$ sequences,
+with replacement. Query only $P_{xZ_i}$, caching repeats and transposing
+reverse orientations. Set
+\[
+ \widehat P^{(1)}_{xy}=\frac1k\sum_{i=1}^kP_{xZ_i}P_{Z_i y}
+ \quad(x\ne y),\qquad \widehat P^{(1)}_{xx}=I.             \tag{5}
+\]
+One sample is shared across all entries; different entries need not be
+independent.
+
+\begin{theorem}[Uniform sampling bound]\label{thm:sampling}
+Let $M=\sum_x L_x$, $k>0$ and $\epsilon>0$. Then
+\[
+ \Pr\{\exists a,b:\,
+       |\widehat P^{(1)}_{ab}-\T(P)_{ab}|\ge\epsilon\}
+                 \le2M^2e^{-2k\epsilon^2}.               \tag{6}
+\]
+At most $nk$ pair-posterior requests construct (5).
+\end{theorem}
+\begin{proof}
+For an off-diagonal residue pair the $k$ anchor contributions are independent
+variables in $[0,1]$, with mean the corresponding entry of (1).
+Hoeffding gives $2e^{-2k\epsilon^2}$ for that entry. A union bound over
+$M^2$ ordered residue pairs proves (6). Self-block errors are zero.
+Querying the $n$ incident blocks for each shared anchor suffices.
+\end{proof}
+
+For $M\ge1$, $0<\delta<1$, target error $\tau>0$ and $r\ge1$, a sufficient
+sample count is
+\[
+ k\ge\frac{4^{r-1}}{2\tau^2}\log\frac{2M^2}{\delta}.       \tag{7}
+\]
+Equations (4) and (6) then give entrywise error at most $\tau$ after $r$
+rounds with probability at least $1-\delta$. The posterior-query bound is
+subquadratic in $n$ when (7) is $o(n)$; this is not an unconditional total
+runtime bound. When too many samples would be needed, all sequences can be
+used as anchors to recover the exact first average. A prescribed, nonrandom
+anchor list has no guarantee (6) merely by being called an anchor list.
+
+\section{Exact repeated rounds in compact form}
+Stack all residues into one matrix. Let $\Block(A)$ retain within-sequence
+blocks and zero all others. Then
+\[
+ \resetOp(A)=I-\Block(A)+A,\qquad
+                 \T(P)=\resetOp(P^2/n).                   \tag{8}
+\]
+For the initial sample put
+\[
+ U_x=[\,P_{xZ_1}\ \cdots\ P_{xZ_k}\,],\quad H=I/k,\quad
+                 D_x=I_{L_x}-U_xHU_x^T.                 \tag{9}
+\]
+The feature width is $d=\sum_i L_{Z_i}$, not $k$.
+
+\begin{theorem}[Identity-reset recurrence]\label{thm:compact}
+The sampled kernel (5) is $D+UHU^T$ with block-diagonal $D$ from (9).
+More generally suppose $C=D+UHU^T$, with $D$ block diagonal and symmetric,
+and $H$ symmetric. Define
+\[
+ V=[\,U\ \ DU\,],\qquad
+ K=\frac1n
+ \begin{pmatrix}H(U^TU)H&H\\H&0\end{pmatrix},
+ \qquad D'_x=I_{L_x}-V_xKV_x^T.                          \tag{10}
+\]
+Then $\T(C)=D'+VKV^T$. Each later round needs no posterior queries and
+at most doubles the feature width.
+\end{theorem}
+\begin{proof}
+Symmetry $P_{Z_i y}=P_{yZ_i}^T$ identifies the off-diagonal blocks of (9)
+with (5), while $D$ supplies the identity self-blocks. In general,
+\[
+ C^2=D^2+DUHU^T+UHU^TD+UH(U^TU)HU^T.
+\]
+Multiplying (10) gives $VKV^T=(C^2-D^2)/n$. The omitted $D^2$ is block
+diagonal and hence irrelevant to the off-diagonal blocks of the reset.
+The new $D'$ gives exactly the required identities.
+\end{proof}
+
+The core $K$ can be indefinite and the correction $D'$ need not be
+entrywise nonnegative. Positivity belongs to the represented kernel, by
+Lemma~\ref{lem:closure}. Ordinary repeated squaring without resetting
+self-blocks would compute a different transformation.
+
+Dense factor storage is $O(Md+d^2+\sum_xL_x^2)$.
+One round takes $O(Md^2+d^3+d\sum_xL_x^2)$ arithmetic operations, up to
+constant factors from doubling. These are operation counts, not exact-rational
+bit-complexity bounds. After $r$ rounds the width can reach
+$2^{r-1}\sum_iL_{Z_i}$. Long anchors and dense self-block corrections can
+therefore be expensive even when posterior queries are saved. Materializing
+every residue-pair entry still incurs quadratic output space.
+
+\section{Alignment scores and optimization guarantees}
+For feature row $u_a$ of residue $a$, write $v_A=\sum_{a\in A}u_a$ for
+an alignment column. Valid columns have at most one residue per sequence.
+
+\begin{theorem}[Feature scores and perturbation]\label{thm:scores}
+For columns in disjoint row sets,
+\[
+                  \sum_{a\in A,b\in B} C_{ab}=v_AHv_B^T. \tag{11}
+\]
+For a finite set $E$ of scored residue pairs and $\epsilon\ge0$,
+entrywise error at most $\epsilon$ gives
+\[
+ \left|\sum_{(a,b)\in E}P_{ab}-\sum_{(a,b)\in E}Q_{ab}\right|
+                           \le |E|\epsilon.             \tag{12}
+\]
+If candidates in a fixed finite family have at most $B$ scored pairs,
+an exact $Q$-score maximizer is within $2B\epsilon$ of the maximum $P$-score.
+Every true maximizer is within $2B\epsilon$ of the best approximate score.
+Discarding candidates with strictly larger deficit preserves every true
+optimizer, including ties. If a unique true optimizer has a gap greater than
+$2B\epsilon$ to every other candidate, it is the approximate optimizer too.
+More generally, if every strictly suboptimal candidate has deficit greater
+than $4B\epsilon$, the retained set is exactly the complete true optimizer set.
+\end{theorem}
+\begin{proof}
+The block-diagonal correction vanishes between disjoint row sets.
+Expanding feature sums proves (11). Summing entrywise errors proves (12).
+For a true maximizer $A^*$ and approximate maximizer $\widehat A$, insert
+the two approximate scores into
+$S_P(A^*)-S_P(\widehat A)$. Their difference is nonpositive, and each
+remaining error is at most $B\epsilon$. Reversing the same comparison
+gives the screening statement. Any retained candidate is within
+$4B\epsilon$ of the true optimum, proving the final assertion. The
+$2B\epsilon$ regret bound proves unique-optimizer recovery.
+\end{proof}
+
+This applies to exact pairwise MEA search or a merge of already fixed
+profiles, among other explicitly specified candidate families. Progressive
+alignment does not generally maximize the global MSA score. The prototype
+uses a supplied guide tree, or a balanced tree from input order, and performs
+exact profile merges for its approximate scores. The theorem gives neither
+a global MSA approximation ratio nor the original ProbCons guide tree.
+
+A column's total unweighted SP score can also be evaluated as
+$\tfrac12(v_AHv_A^T-\sum_{a\in A}u_aHu_a^T)$ for symmetric $H$.
+This score-evaluation identity is used in the prototype without requesting
+any missing pairwise posterior block. This quadratic aggregation is an
+implementation identity; (11) is the formally stated profile-scoring bridge.
+
+\section{Limits of exact and prescribed-anchor reconstruction}
+The following boundary concerns an oracle of arbitrary finite pair-alignment
+posteriors. It does not assert that all of these matrices arise from one fixed
+pair-HMM with shared parameters. In particular, the unmatched state of two
+one-letter sequences need not be reachable in a particular HMM.
+
+\begin{theorem}[Indistinguishable posterior completions]\label{thm:oracle}
+Consider $n$ one-letter sequences, so every off-diagonal block is a scalar.
+For distinct $u,v$, the identity kernel and the kernel with additional entries
+$P_{uv}=P_{vu}=1$ agree on every other pair. Their consistency entries at
+$(u,v)$ are respectively $0$ and $2/n$.
+
+More generally let $B$ be a set of $m\ge2$ unobserved sequences. The identity
+kernel and a kernel whose $B$-by-$B$ block is all ones agree on every pair
+with at least one endpoint outside $B$. For distinct $u,v\in B$ their
+consistency entries are $0$ and $m/n$. Any common numerical answer must
+have error at least $m/(2n)$ on one completion.
+\end{theorem}
+\begin{proof}
+A scalar $t\in[0,1]$ is the marginal of a one-letter match with probability
+$t$ and an empty partial matching with probability $1-t$. Thus every displayed
+pair block has a finite valid matching-posterior realization, and the assembled
+kernels satisfy the required block constraints. In the single-edge construction,
+only intermediate sequences $u,v$ contribute to (1), each by one. In the
+clique construction exactly the $m$ sequences in $B$ contribute one.
+The triangle inequality implies that one answer to two values separated
+by $d$ has error at least $d/2$.
+\end{proof}
+
+Consequently exact reconstruction in this unrestricted oracle model cannot
+omit an arbitrary pair in the worst case. A fixed collection of anchor-incident
+queries can also leave a constant-size error when many sequences are outside
+the anchors. These statements explain the roles of approximation and random
+sampling, without claiming a lower bound for one specific biological HMM.
+
+\section{Prototype, formalization and remaining scope}
+The executable \texttt{checks/anchor\_consistency.py} uses exact rational
+arithmetic. Its demonstration model is a specified symmetric three-state
+pair-HMM on two letters with explicit termination probabilities.
+It computes forward--backward match marginals, caches only anchor-incident
+requests, applies (10), and merges profiles through aggregated features.
+It is not a parameter-matched port of the original binary.
+In its default six-sequence example, two prescribed anchors require nine
+distinct pair calculations instead of fifteen. The second round and profile
+merges request none. The output attaches no random-sampling confidence claim
+to those prescribed demonstration anchors.
+
+Computational checks compare literal path posteriors, dense transformations,
+compact rounds and score calculations. They check finite implementation
+behavior and proof arithmetic. They do not replace the general proofs,
+establish biological benchmark accuracy, or demonstrate an empirical speedup.
+
+\paragraph{Formalization boundary.}
+The Lean source models finite increasing pair matchings and probability
+weights, variable-length sequence blocks, the actual identity-reset
+transformation, bounded shared sampling, matrix identities, and finite
+alignment-score sums. Its uniform-law interface specifies the expectation
+of every observable on the finite sequence population; it does not assume
+a concentration conclusion. The bound is derived through Mathlib's bounded
+sub-Gaussian API. The Python HMM, progressive heuristic, random generator,
+operation counts and cited literature facts are not formally verified
+by these Lean drafts.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.18\linewidth}
+                >{\raggedright\arraybackslash}p{.75\linewidth}}
+\toprule
+Paper & Lean declarations in namespace \texttt{AnchorConsistency}\\\midrule
+Lemma~\ref{lem:closure} &
+\texttt{marginal\_nonnegative}, \texttt{marginal\_row},
+\texttt{marginal\_column}, \texttt{consistency\_valid},
+\texttt{sampled\_valid}, \texttt{anchor\_le\_one}\\
+Theorem~\ref{thm:stability} &
+\texttt{consistency\_lipschitz}, \texttt{iterate\_lipschitz},
+\texttt{sampled\_rounds\_error}\\
+Theorem~\ref{thm:sampling} &
+\texttt{shared\_anchor\_concentration},
+\texttt{posterior\_anchor\_concentration}\\
+Theorem~\ref{thm:compact} &
+\texttt{anchor\_gram}, \texttt{anchor\_width},
+\texttt{initial\_representation}, \texttt{compact\_consistency},
+\texttt{next\_core\_symmetric}, \texttt{corrected\_symmetric},
+\texttt{doubled\_width}\\
+Theorem~\ref{thm:scores} &
+\texttt{profile\_bilinear}, \texttt{alignment\_score\_error},
+\texttt{alignment\_optimizer\_regret}, \texttt{unique\_optimizer\_recovery},
+\texttt{true\_optimizer\_is\_safe}, \texttt{safe\_set\_exact}\\
+Theorem~\ref{thm:oracle} &
+\texttt{one\_letter\_realization}, \texttt{edge\_valid},
+\texttt{exact\_oracle\_obstruction}, \texttt{clique\_valid},
+\texttt{clique\_consistency}, \texttt{clique\_unobserved},
+\texttt{indistinguishable\_error}\\\bottomrule
+\end{tabular}
+\end{center}
+The query count, operation counts and standard algorithmic consequences are
+informal corollaries of the displayed constructions. The targets prove the
+numerical and structural statements, not complexity classes or the Python
+program itself.
+
+\paragraph{Verification status.}
+Lean source and statements have been reviewed without compilation.
+Elaboration, kernel checking, Comparator/NanoDa validation and external
+Palomar submission have not been performed.
+
+Useful next questions are tighter repeated-round stability, practical
+variance reduction, controlled compression of growing factors, and a
+comparable guarantee under support masks. Approximating the original guide
+tree without all-pairs posteriors is also needed to replace the full original
+pipeline. These results certify proximity to the stated consistency
+transformation; they do not certify improved biological accuracy.
+
+\paragraph{Credit.}
+The user directed the research. OpenAI ChatGPT agents developed the draft,
+prototype and proposed formalization. Human mathematical and bibliographic
+review remains outstanding.
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{0pt}
+\bibitem{ProbCons}
+C. B. Do, M. S. P. Mahabhashyam, M. Brudno and S. Batzoglou.
+ProbCons: Probabilistic consistency-based multiple sequence alignment.
+\emph{Genome Research} 15, 330--340, 2005.
+\href{https://doi.org/10.1101/gr.2821705}{doi:10.1101/gr.2821705}.
+\bibitem{Source}
+ProbCons 1.12 source, \texttt{Main.cc}, \texttt{DoRelaxation} and caller.
+\url{https://sources.debian.org/src/probcons/1.12-16/Main.cc/}.
+\bibitem{FSA}
+R. K. Bradley et al. Fast Statistical Alignment.
+\emph{PLoS Computational Biology} 5(5), e1000392, 2009.
+\href{https://doi.org/10.1371/journal.pcbi.1000392}{doi:10.1371/journal.pcbi.1000392}.
+\bibitem{QuickProbs}
+A. Gudy\'s and S. Deorowicz.
+QuickProbs 2: Towards rapid construction of high-quality alignments of large protein families.
+\emph{Scientific Reports} 7, 41553, 2017.
+\href{https://doi.org/10.1038/srep41553}{doi:10.1038/srep41553}.
+\bibitem{DKM}
+P. Drineas, R. Kannan and M. W. Mahoney.
+Fast Monte Carlo Algorithms for Matrices I: Approximating Matrix Multiplication.
+\emph{SIAM Journal on Computing} 36(1), 132--157, 2006.
+\href{https://doi.org/10.1137/S0097539704442684}{doi:10.1137/S0097539704442684}.
+\bibitem{Hoeffding}
+W. Hoeffding. Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association} 58(301), 13--30, 1963.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}
