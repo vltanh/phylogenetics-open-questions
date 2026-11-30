@@ -50,6 +50,12 @@ The exact correlation generating function is `2(1-x) product_i P_(n_i-1)`, where
 
 Qian–Wu–Xie already establish cherry recognition at this leaf-number bound using paired VC dimension. The extension here supplies a concrete quantitative derivation, count-only implementation, and matching Lean draft for binary trees; it does not claim their recognition theorem as new. `checks/cherries.py` computes all cherries in `O(n²L)` elementary additions with `O(n²)` counters for an explicitly supplied complete cumulative alignment of `L` characters.
 
+### Full reconstruction and input recognition — Partial
+
+The [full reconstruction checkpoint](research/FULL_RECONSTRUCTION_CHECKPOINT.md) gives a mathematical algorithm and executable implementation for `k >= 1`, `n >= 2k+5`. It either rejects an input alignment or reconstructs the unique binary tree whose complete cumulative alignment equals that input. Completeness is checked through distinctness, the known cutoff cardinality, and full-input membership on the returned tree.
+
+`checks/reconstruct.py` recursively reconstructs one cherry minor and tests every possible attachment edge. Complement closure halves the alignment at each level, giving `O(n²L)` elementary operations, with a conservative `O(n²L log L)` counter-bit bound. The dedicated checker passed 1,185 reconstructions through 15 leaves and cutoff five, plus 100 invalid alignments certified by an exhaustive oracle. The argument uses the credited Qian–Wu–Xie injectivity theorem. Five structural Lean correspondences remain unfinished; this **Partial** checkpoint is outside the paper and its 48 Palomar targets.
+
 ## Proof and actual-tree correspondence
 
 For each incident subtree put `m_i = max(n_i - 2, 0)` and let `P_m` be the independence polynomial of a path on `m` vertices, with weight `2x` per chosen vertex. Define `P = product_i P_(m_i)` and write its coefficients as `c_j`.
