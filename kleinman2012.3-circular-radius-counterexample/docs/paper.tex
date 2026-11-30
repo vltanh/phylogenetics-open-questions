@@ -1,0 +1,409 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathcal E}
+\newcommand{\G}{\Gamma}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\title{Split separation does not determine the recovery radius\\
+of circular systems}
+\author{The-Anh Vu-Le\\
+\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Kleinman conjectured that the infinity-norm safety radius for a
+permutation-closed family of circular split systems equals half its minimum
+directed split difference. We give a five-taxon counterexample consisting
+of 30 genuinely cyclic systems. The canonical average of compatible
+half-tour scores is normalized, strictly consistent and invariant under
+relabelling. Its exact radius is $1/3$, although the conjectured value is
+$1/2$. Moreover, no reconstruction rule can improve the radius: two positive
+split metrics with minimum weight one are only $2/3$ apart, and their
+midpoint is a strict metric. Thus the counterexample also defeats an
+interpretation asking for the best possible method. A general coefficient
+formula characterizes the radius of linear criteria over arbitrary real
+coordinate errors. Complete finite certificates establish its hypotheses
+over the entire positive real weight cone. Exact arithmetic replay and an
+uncompiled Lean proof draft accompany the paper.
+\end{abstract}
+
+\section{The question and the counterexample}
+
+A split of a finite taxon set $X$ is a bipartition $A\mid B$ into nonempty
+parts. Its split metric is
+\[
+ \delta_{A\mid B}(x,y)=
+ \begin{cases}1,&x,y\text{ lie in different parts},\\0,&\text{otherwise}.
+ \end{cases}
+\]
+A split system $S$ is circular if every split is an interval split for
+some cyclic ordering of $X$. Write $\G(S)$ for all its compatible
+unoriented circular orderings. The positive metrics belonging to $S$ are
+\[
+ D_{S,w}=\sum_{s\in S}w_s\delta_s,\qquad w_s>0.
+\]
+A normalized minimum-evolution score satisfies
+$L_S(D_{S,w})=\sum_{s\in S}w_s$.
+Its radius is at least $r$ if the true system is the unique minimizing
+candidate whenever
+\[
+ \norm{D-D_{S,w}}_\infty<r\min_{s\in S}w_s.
+\]
+All split weights, including those of trivial splits, enter this minimum.
+
+Conjecture 3.6.9 of Kleinman's thesis \cite{kleinman} proposes the radius
+\begin{equation}\label{eq:conjecture}
+ \frac12\min_{\substack{S,U\in\E\\S\ne U}}|S\setminus U|
+\end{equation}
+for a permutation-closed collection $\E$ of circular systems and a
+corresponding minimum-evolution method. We use the canonical balanced
+score
+\begin{equation}\label{eq:score}
+ L_S(D)=\frac1{|\G(S)|}\sum_{C\in\G(S)}
+           \frac12\sum_{\{x,y\}\in E(C)}D_{xy}.
+\end{equation}
+Balanced averages of half-tour lengths are established constructions
+\cite{levypachter}; the new assertion is their exact radius on the family
+below, together with the obstruction for every recovery method.
+
+Let $X=\{1,2,3,4,5\}$ and let $\mathcal P$ contain its five trivial splits.
+Define
+\begin{align}
+ S_*&=\mathcal P\cup
+ \{12\mid345,\ 123\mid45,\ 34\mid125\},\label{eq:base}\\
+ U_*&=\mathcal P\cup
+ \{12\mid345,\ 234\mid15,\ 34\mid125\}.\label{eq:other}
+\end{align}
+Here, for example, $12$ denotes $\{1,2\}$. Let $\E$ be the full
+permutation orbit of $S_*$. These systems can be viewed as four-cycle
+systems with a two-taxon cherry attached to one vertex. In $S_*$ the
+cherry is $\{1,2\}$; its two compatible tours are
+$(1,2,3,4,5)$ and $(2,1,3,4,5)$.
+
+\begin{theorem}\label{thm:main}
+The family $\E$ and criterion \eqref{eq:score} have the following properties.
+\begin{enumerate}
+\item $\E$ consists of 30 distinct circular systems, each with eight
+splits and a pair of incompatible splits. It is closed under every
+permutation of the taxa, and its minimum directed split difference is one.
+\item The criterion is normalized, strictly consistent and invariant
+under relabelling.
+\item Its exact infinity-norm safety radius is $1/3$.
+\item No deterministic rule recovering the exact member of $\E$ has
+radius greater than $1/3$, even if observed inputs are restricted to
+strict metrics.
+\end{enumerate}
+Consequently the conjectured value $1/2$ is false, including under an
+interpretation that optimizes over all reconstruction rules.
+\end{theorem}
+
+The reconstruction target matters. The published neighbor-net half-radius
+guarantee finds a circular ordering whose full split system contains the
+true support \cite[Corollary 36]{levypachter}. The two systems in
+\eqref{eq:base}--\eqref{eq:other} share a compatible ordering. Our task,
+as in the conjecture, is to identify the specified member of $\E$.
+
+\section{An exact radius formula for linear criteria}
+
+The following elementary characterization applies beyond circular systems.
+Let $P$ be a finite coordinate set, let $S_i$ be finite feature sets, and
+let $b_s\in\R^P$ be their feature vectors. A true input has the form
+$\sum_{s\in S_i}w_sb_s$. Candidate $i$ is scored by $a_i\cdot D$.
+For distinct $i,j$, set
+\begin{equation}\label{eq:margins}
+ \begin{split}
+ v_{ij}&=a_j-a_i,\qquad g_{ij,s}=v_{ij}\cdot b_s,\\
+ N_{ij}&=\norm{v_{ij}}_1,\qquad
+ H_{ij}=\sum_{s\in S_i}g_{ij,s}.
+ \end{split}
+\end{equation}
+Assume $g_{ij,s}\ge0$ for $s\in S_i$ and $N_{ij}>0$ for every distinct
+pair. These are inequalities in the given coefficients.
+
+\begin{theorem}[Exact coefficient characterization]\label{thm:formula}
+For arbitrary real coordinate errors, a radius $r$ is admissible if and
+only if
+\begin{equation}\label{eq:certificate}
+ rN_{ij}\le H_{ij}\qquad(i\ne j).
+\end{equation}
+Equivalently, if the candidate family is finite and contains at least
+two members, its exact radius is
+\begin{equation}\label{eq:radius}
+ R=\min_{i\ne j}\frac{H_{ij}}{N_{ij}}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Suppose every $w_s\ge m>0$ and
+$\norm{D-\sum_{s\in S_i}w_sb_s}_\infty\le\epsilon<rm$.
+For a competitor $j$, nonnegativity of the split gaps and the triangle
+inequality give
+\[
+ v_{ij}\cdot D
+ \ge mH_{ij}-\epsilon N_{ij}
+ \ge (rm-\epsilon)N_{ij}>0.
+\]
+This proves sufficiency for all real weights and errors simultaneously.
+
+For necessity fix $i\ne j$ and put $q=H_{ij}/N_{ij}$. This is nonnegative.
+Choose all true weights to be one, and choose
+\[
+ D=\sum_{s\in S_i}b_s-qz,\qquad
+ z_p=\begin{cases}1,&(v_{ij})_p\ge0,\\-1,&(v_{ij})_p<0.\end{cases}
+\]
+Then the coordinate error is at most $q$ and
+$v_{ij}\cdot D=H_{ij}-qN_{ij}=0$. Every proposed radius $r>q$ therefore
+fails the required strict preference. Taking the minimum proves
+\eqref{eq:radius}.
+\end{proof}
+
+The upper witness in this general theorem is a real coordinate array.
+No claim that it preserves metric inequalities is needed. The concrete
+counterexample has a separate upper proof using a strict metric in
+Section~\ref{sec:upper}. For rational input coefficients, the ratios and
+an attaining ordered pair are computable exactly from
+\eqref{eq:margins}; the accompanying program implements this calculation.
+
+\section{Complete finite verification for the cyclic family}
+
+For the encoding only, label the taxa $0,\ldots,4$. Store a split by the
+bit mask of its side excluding taxon 4. The nonempty split masks are
+$1,\ldots,15$, and the trivial masks are $\{1,2,4,8,15\}$.
+The nontrivial masks of $S_*$ and $U_*$ are respectively
+\begin{equation}\label{eq:masks}
+ \{3,7,12\},\qquad \{3,12,14\}.
+\end{equation}
+The actual formal universe is the permutation orbit, not a chosen
+subcollection. A 30-entry list is separately checked for equality with
+that orbit and for injectivity.
+
+Construct tours from all 120 permutations of the five taxa, retaining
+their undirected edge sets. This produces 12 distinct tours. A split is
+compatible with a tour exactly when two tour edges cross the split:
+the cyclic sequence of membership bits then has precisely one interval
+of zeros and one of ones. Filtering the 12 tours by this condition gives
+$\G(S)$.
+
+\begin{lemma}\label{lem:family}
+The orbit has 30 members, each has eight splits and exactly two compatible
+tours, and each contains an incompatible pair of splits. Moreover,
+\[
+ S=\bigcap_{C\in\G(S)}\{\text{splits compatible with }C\}.
+\]
+For the score \eqref{eq:score},
+\begin{equation}\label{eq:normalized}
+ L_S(\delta_s)=
+ \begin{cases}
+  1,&s\in S,\\
+  >1,&s\notin S
+ \end{cases}
+\end{equation}
+for every nonempty split $s$.
+\end{lemma}
+\begin{proof}
+The finite enumeration above gives the stated cardinalities and the
+intersection identity. Compatibility of two canonical masks $s,t$ is
+equivalent to $s\mathbin{\&}t$ being $0$, $s$, or $t$; an incompatible
+pair is found in every system.
+
+Each half-tour assigns value one to an interval split. On any other split
+the number of crossing edges is at least four, so its value is at least
+two. The intersection identity proves \eqref{eq:normalized}.
+The implementation also checks \eqref{eq:normalized} directly on all
+$30\cdot15=450$ system--split pairs.
+\end{proof}
+
+Linearity of \eqref{eq:normalized} gives normalization for every weight
+vector. For a positive true metric, every competitor has nonnegative
+split gaps and a strictly positive gap on some true split, proving strict
+consistency. Relabelling sends $\G(S)$ bijectively onto $\G(\pi S)$, so it
+preserves the score. All $120\cdot30=3600$ permutation--system instances
+are additionally checked.
+
+For a symmetric input write $L_S(D)=\sum_{x<y}a_S(xy)D_{xy}$.
+The two distinguished coefficient vectors are:
+\begin{center}
+\small
+\begin{tabular}{c*{10}{r}}
+\toprule
+Pair &12&13&14&15&23&24&25&34&35&45\\
+\midrule
+$4a_{S_*}$&2&1&0&1&1&0&1&2&0&2\\
+$4a_{U_*}$&2&0&0&2&1&1&0&2&1&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+The Lean representation uses all 25 ordered coordinates. Its integer
+coefficient is the sum of the two tour-incidence vectors, and the score
+is divided by 8. Thus both conventions give exactly \eqref{eq:score}.
+The identity with the literal canonical coefficient definition is
+separately verified.
+
+\begin{lemma}\label{lem:cert}
+For every ordered pair $S\ne U$ in $\E$, the quantities
+\eqref{eq:margins}, with $b_s=\delta_s$, satisfy
+\begin{equation}\label{eq:thirdcert}
+ g_{SU,s}\ge0\quad(s\in S),\qquad
+ 0<N_{SU}\le3H_{SU}.
+\end{equation}
+Trivial-split gaps are zero. At $(S_*,U_*)$,
+$N_{S_*U_*}=3/2$ and $H_{S_*U_*}=1/2$.
+\end{lemma}
+\begin{proof}
+Compute the integer incidence coefficients from the two compatible tours
+and evaluate the displayed expressions for all $30\cdot29=870$ ordered
+pairs. This is a complete exact certificate. In the ordered-coordinate
+integer representation, the distinguished norm and signal are 12 and 4;
+division by 8 gives the stated values. Every table entry is independently
+checked against the tour definitions before it is used.
+\end{proof}
+
+Theorem~\ref{thm:formula} now proves exact radius $1/3$ for arbitrary
+coordinate errors, hence the lower guarantee also holds on all
+dissimilarity inputs. Every system has eight splits, so two distinct
+systems have directed difference at least one. The witnesses
+\eqref{eq:base}--\eqref{eq:other} attain one. This proves the first
+three parts of Theorem~\ref{thm:main}.
+
+\section{A strict-metric obstruction for every rule}\label{sec:upper}
+
+Assign weight one to every split in $S_*$ except
+\[
+ w_{1\mid2345}=4/3,\qquad w_{34\mid125}=5/3.
+\]
+Assign weight one to every split in $U_*$ except
+\[
+ u_{4\mid1235}=4/3,\qquad u_{12\mid345}=5/3.
+\]
+Both minimum split weights are exactly one. Let their metrics be $D_S,D_U$.
+Direct substitution gives
+\begin{equation}\label{eq:metrics}
+3D_S=\begin{pmatrix}
+0&7&15&18&13\\
+7&0&14&17&12\\
+15&14&0&9&14\\
+18&17&9&0&11\\
+13&12&14&11&0
+\end{pmatrix},
+\qquad
+3D_U=\begin{pmatrix}
+0&9&17&18&11\\
+9&0&14&15&14\\
+17&14&0&7&12\\
+18&15&7&0&13\\
+11&14&12&13&0
+\end{pmatrix}.
+\end{equation}
+They satisfy
+\[
+ \norm{D_S-D_U}_\infty=\frac23.
+\]
+Both are strict metrics, as is their midpoint $D_0=(D_S+D_U)/2$.
+These assertions follow directly from the matrices; all strict triangle
+inequalities are also verified in the certificate. Therefore
+\begin{equation}\label{eq:midpoint}
+ \norm{D_0-D_S}_\infty=\norm{D_0-D_U}_\infty=\frac13.
+\end{equation}
+
+Suppose a reconstruction rule had radius $r>1/3$. On the strict metric
+$D_0$, the guarantee for source $D_S$ would force it to return $S_*$,
+whereas the guarantee for source $D_U$ would force it to return $U_*$.
+The systems are distinct. This contradiction proves the fourth part of
+Theorem~\ref{thm:main}.
+
+For completeness the canonical scores at this boundary satisfy
+\[
+ L_{S_*}(D_0)=L_{U_*}(D_0)=\min_{S\in\E}L_S(D_0)=\frac{37}{4}.
+\]
+The common value and global lower bound are checked over the entire
+30-system family. Thus no tie-breaking rule can evade the obstruction.
+The unequal weights on shared splits are essential to this construction:
+they reduce the separation between the two sets of possible metrics.
+The number of differing splits alone does not record that effect.
+
+\section{Formal scope and reproduction}
+
+The package contains a complete Lean proof-source draft pinned to
+Mathlib \texttt{v4.37.0-rc1}. \textbf{It has not been compiled.}
+The exact Python replay has passed. The finite Lean declarations use
+ordinary \texttt{decide}, and their kernel reduction time and memory
+requirements have not been measured. No execution of the Palomar
+Comparator or external submission is claimed.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.30\textwidth}
+                  >{\raggedright\arraybackslash}p{0.64\textwidth}@{}}
+\toprule
+Paper statement & Lean declaration\\
+\midrule
+Theorem \ref{thm:formula} &
+\texttt{pair\_radius\_iff}, \texttt{linear\_radius\_iff\_ratios}\\
+Lemma \ref{lem:family} &
+\texttt{enumeration\_complete}, \texttt{tour\_counts},
+\texttt{closed\_circular\_systems}, \texttt{genuinely\_cyclic},
+\texttt{normalized\_strict\_consistency}\\
+Normalization and invariance &
+\texttt{normalized\_length}, \texttt{relabelling\_invariance}\\
+Lemma \ref{lem:cert} &
+\texttt{radius\_certificate}, \texttt{pendant\_neutrality},
+\texttt{radius\_pair\_attained}\\
+Exact criterion radius &
+\texttt{canonical\_exact\_third\_radius}\\
+Midpoint construction &
+\texttt{source\_metric\_formulas}, \texttt{midpoint\_error\_bounds},
+\texttt{midpoint\_is\_strict\_metric}, \texttt{midpoint\_scores}\\
+Theorem \ref{thm:main}, universal bound &
+\texttt{no\_reconstruction\_above\_third}\\
+Theorem \ref{thm:main}, criterion and family &
+\texttt{circular\_radius\_counterexample}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The generic formal target states the exact all-pair ratio inequalities
+equivalent to \eqref{eq:radius}. Its domain is arbitrary real coordinate
+arrays. The concrete reconstruction upper theorem explicitly requires
+a strict metric observation. The paper and Lean definitions both recover
+the exact member of the orbit, with the minimum over all its positive
+split weights.
+
+Run \texttt{python checks/verify.py} to reconstruct the orbit, all tours,
+coefficients, normalization identities, radius certificates and boundary
+metrics using rational arithmetic. An independent rotation-and-reversal
+tour enumeration cross-checks the permutation construction. The Palomar
+directory provides a standalone Challenge with copied definitions, a
+Solution, Comparator configuration and registry metadata following the
+repository's reference layout.
+
+The novelty check inspected the original thesis, the primary balanced
+circular-length literature, and prior repository work. No earlier
+resolution of this particular conjecture or this optimal five-taxon
+obstruction was located. Independent bibliographic priority review and
+human mathematical review remain pending. The larger-taxon one-cherry
+family is recorded only as a research checkpoint, not as a theorem of
+this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{kleinman}
+A.~D. Kleinman.
+\emph{Combinatorial Phylogenetics of Reconstruction Algorithms}.
+Ph.D. thesis, University of California, Berkeley, 2012.
+Section 3.6, especially Definition 3.6.1 and Conjecture 3.6.9.
+\url{https://escholarship.org/uc/item/6cp9n3nj}.
+
+\bibitem{levypachter}
+D.~Levy and L.~Pachter.
+The neighbor-net algorithm.
+\emph{Advances in Applied Mathematics} 47(2) (2011), 240--258.
+\url{https://doi.org/10.1016/j.aam.2010.09.002}.
+Author manuscript: \url{https://arxiv.org/abs/math/0702515}.
+\end{thebibliography}
+\end{document}
