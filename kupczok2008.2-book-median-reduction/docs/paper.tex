@@ -1,0 +1,465 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\pn}[2]{\left\|(#1,#2)\right\|_2}
+\newcommand{\F}{\mathcal F}
+\title{Weighted medians in orthant books:\\an exact two-conic-program reduction}
+\author{The-Anh Vu-Le\\AI-assisted research draft with OpenAI ChatGPT}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The 2008 question of Kupczok, Haeseler and Klaere asks how to compute a median
+under the Billera--Holmes--Vogtmann tree metric. We give a finite convex-program
+reduction for a structured, globally valid class of BHV data: compatible common
+coordinates together with any number of pairwise completely incompatible
+normal orthants. One second-order cone program finds a median restricted to the
+common face. An exact nonsmooth certificate then either proves global optimality
+or identifies the only page that can improve it; only that page requires a second
+conic program. Normal pages can have dimension greater than one. The result
+allows arbitrary positive weights, zero weights, observations on the common
+face, and atoms at the candidate median. We prove exact primal and dual
+certificates and a quantitative uniqueness condition. The general BHV median
+problem remains open; this is not a formula in radicals. The accompanying Lean
+proof draft has been reviewed against the source statements but deliberately
+has not been compiled or kernel-checked.
+\end{abstract}
+
+\section{Question, predecessors, and scope}
+Kupczok, Haeseler and Klaere proposed the geodesic median and noted the absence
+of a closed formula and the difficulty of searching all tree space
+\cite{kupczok}. Their catalogue question is \texttt{kupczok2008.2}.
+General convergent median algorithms in Hadamard spaces are already available
+\cite{bacak}, and BHV median estimation has been implemented \cite{benner}.
+Botte's dissertation is a particularly close predecessor: Theorem~4.4 unfolds
+two adjacent orthants into a Euclidean location problem, while Theorem~4.7
+locates medians of completely incompatible orthants meeting only at the origin
+by a majority condition \cite{botte}. Its fixed-gate treatment also belongs to
+the background \cite{gate}. Open-book folding is established geometry, used
+notably for squared-distance means \cite{hotz}.
+
+The contribution here is the exact page certificate in the presence of a
+positive-dimensional common face, together with vector-valued normal
+coordinates, weights, and nonsmooth atoms. It reduces an arbitrary number of
+pages to at most two convex programs. Neither general iterative median
+optimization, nor two-page unfolding, nor the origin-only majority condition
+is claimed as new. The literature audit identifies no earlier statement of
+this precise reduction; it is a bounded audit, not a guarantee of universal
+novelty. The repository's existing branches and PRs were separately checked
+for previous attempts at this catalogue question.
+
+Throughout, \(E=\R^d\) is the common-face coordinate space and \(V=\R^m\) is
+the normal coordinate space. The formal argument works in real inner-product
+spaces and therefore does not rely on a dimension bound. A page index belongs
+to a nonempty finite set \(J\). Different copies of \(V\) are identified at
+zero, and their product with \(E\) is a book. Standard product and gluing
+geometry gives its distance to an observation \((x_i,y_i,k_i)\):
+\begin{equation}\label{eq:distance}
+ d_j(x,y;i)=
+ \begin{cases}
+ \pn{x-x_i}{y-y_i},&k_i=j,\\
+ \pn{x-x_i}{\|y\|+\|y_i\|},&k_i\ne j.
+ \end{cases}
+\end{equation}
+For the second case, a path crosses the common face; minimizing its crossing
+point gives the displayed expression. All \((x,0,j)\) represent the same
+point. We take \eqref{eq:distance} as the explicit model in the formalization;
+we do not construct the metric quotient in Lean.
+
+Given finite nonnegative weights \(w_i\), put
+\[
+ F_j(x,y)=\sum_iw_i d_j(x,y;i),\qquad
+ F_0(x)=\sum_iw_i r_i(x),\quad r_i(x)=\pn{x-x_i}{y_i}.
+\]
+All theorems include zero weights. If every weight vanishes, every point is a
+median and no optimization is needed. Otherwise the finite-dimensional page
+objectives and the spine objective are continuous and coercive, by the reverse
+triangle inequality using any positive-weight observation; their minima exist.
+The number of pages affects the data aggregation but not the number of convex
+optimization problems.
+
+\section{Exact local data and global bounds}
+Fix any spine point \(x_0\). Write \(r_i=r_i(x_0)\), using the convention
+\(w_i/r_i=0\) when \(r_i=0\). Define
+\begin{align*}
+ a&=\sum_{r_i=0}w_i,&
+ g&=\sum_i\frac{w_i}{r_i}(x_0-x_i),\\
+ P_j&=\sum_{k_i=j}\frac{w_i}{r_i}y_i,&
+ A_j&=\sum_{k_i=j}\frac{w_i}{r_i}\|y_i\|,\\
+ A&=\sum_i\frac{w_i}{r_i}\|y_i\|,&
+ B_j&=A-A_j,\qquad b_j=B_j-\|P_j\|,\\
+ C&=\sum_i\frac{w_i}{2r_i},&
+ q_j&=\pn{g}{\min(b_j,0)}.
+\end{align*}
+The mass \(a\) includes every observation exactly at \((x_0,0)\), regardless
+of its nominal page label. An observation elsewhere on the spine contributes
+to \(g\) and not to any radial mass.
+
+\begin{lemma}[Two norm bounds]\label{thm:norm}
+For vectors \(z,h\) in a real inner-product space with \(\|z\|>0\),
+\[
+ \|z\|+\frac{\ip zh}{\|z\|}\ \leq\ \|z+h\|
+ \ \leq\ \|z\|+\frac{\ip zh}{\|z\|}
+       +\frac{\|h\|^2}{2\|z\|}.
+\]
+\end{lemma}
+\begin{proof}
+The lower bound follows by applying Cauchy--Schwarz to
+\(\ip z{z+h}=\|z\|^2+\ip zh\). For the upper bound, expand
+\((\|z+h\|-\|z\|)^2\geq0\) and use
+\(\|z+h\|^2=\|z\|^2+2\ip zh+\|h\|^2\).
+\end{proof}
+
+\begin{lemma}[Raw-data loss bounds]\label{thm:bounds}
+For every \(u\in E\), \(v\in V\), and page \(j\), define
+\[
+ L_j(u,v)=\ip gu-\ip{P_j}v+B_j\|v\|+a\pn uv.
+\]
+Then
+\[
+ F_0(x_0)+L_j(u,v)\leq F_j(x_0+u,v)
+ \leq F_0(x_0)+L_j(u,v)+C\pn uv^2.
+\]
+\end{lemma}
+\begin{proof}
+For an observation with \(r_i>0\) on page \(j\), apply
+Lemma~\ref{thm:norm} to \(z=(x_0-x_i,-y_i)\) and \(h=(u,v)\).
+For an observation on a different page use
+\(z=(x_0-x_i,\|y_i\|)\), \(h=(u,\|v\|)\).
+Both perturbations have squared norm \(\|u\|^2+\|v\|^2\).
+If \(r_i=0\), its distance is exactly \(\pn uv\), so its entire contribution
+is \(w_i\pn uv\). Multiplication by nonnegative weights and summation gives
+the two inequalities. There is no differentiability assumption at an atom.
+\end{proof}
+
+\begin{theorem}[Spine optimality]\label{thm:spine}
+The point \(x_0\) minimizes \(F_0\) if and only if \(\|g\|\leq a\).
+\end{theorem}
+\begin{proof}
+Set \(v=0\) in the lower bound and use \(\ip gu\geq-\|g\|\|u\|\)
+for sufficiency. If \(r=\|g\|>a\), use \(u=-g\) and replace \(u\) by
+\(tu\) in the upper bound. Its excess above \(F_0(x_0)\) is at most
+\(t(-r^2+ar)+Ct^2r^2\). The explicit positive step
+\[
+ t=\frac{r-a}{(C+1)r}
+\]
+makes this expression equal to \(-t^2r^2<0\), contradicting minimality.
+\end{proof}
+
+\section{Only one page can improve}
+\begin{theorem}[Exact page test]\label{thm:test}
+Assume \(x_0\) is a spine median, equivalently \(\|g\|\leq a\). Then
+\begin{enumerate}
+\item Page \(j\) contains a point of objective less than \(F_0(x_0)\) if and
+only if \(q_j>a\).
+\item The certificate \(q_j\leq a\) is equivalently
+\[
+ b_j\geq-\eta,\qquad \eta=\sqrt{a^2-\|g\|^2}.
+\]
+\item At most one page fails the certificate.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For \(t=\|v\|\geq0\), Cauchy--Schwarz gives
+\[
+ L_j(u,v)\geq\ip gu+b_jt+a\pn ut
+ \geq(a-q_j)\pn ut.
+\]
+Thus a certified page cannot improve.
+Conversely, if \(q_j>a\), then \(b_j<0\), because \(b_j\geq0\) would give
+\(q_j=\|g\|\leq a\). Since \(B_j\geq0\), \(c=\|P_j\|>0\).
+Set
+\[
+ u=-g,\qquad v=\frac{-b_j}{c}P_j,\qquad r=\pn g{b_j}>a.
+\]
+Then \(\|v\|=-b_j\), \(\pn uv=r\), and
+\(\ip gu-\ip{P_j}v+B_j\|v\|=-r^2\).
+The upper bound along \((tu,tv)\), with the same explicit step as in
+Theorem~\ref{thm:spine}, gives strict descent.
+The scalar form follows by squaring nonnegative quantities.
+Finally, \(\|P_j\|\leq A_j\). A failed certificate has \(b_j<0\), hence
+\(A_j>A/2\). Two distinct such pages cannot exist because
+\(A_j+A_k\leq A\). This last argument also covers unobserved pages.
+\end{proof}
+
+\begin{theorem}[Two-program reduction]\label{thm:reduction}
+Let \(x_0\) minimize \(F_0\).
+If every page is certified, \((x_0,0)\) is a global book median.
+Otherwise let \(j\) be the unique failed page. Any minimizer of \(F_j\) is a
+global book median, and every global median belongs to page \(j\).
+\end{theorem}
+\begin{proof}
+A certified page has objective everywhere at least \(F_0(x_0)\).
+The failed page has a point strictly below that value, by
+Theorem~\ref{thm:test}. Its minimum is therefore smaller than the objective
+of every point on every other page. In the first case every page is bounded
+below by the objective at the common spine point.
+\end{proof}
+
+A page index is not a geometric ambiguity in the last assertion: a median in
+the failed-page case has \(y\ne0\), since no spine point improves the spine
+minimum. Ties and nonunique spine minima cause no selection ambiguity.
+A different choice of spine median gives the same global conclusion, though
+its numerical balance quantities may differ.
+
+\section{Conic programs and exact witnesses}
+The first optimization is the SOCP
+\begin{equation}\label{eq:spinecone}
+ \min_{x,z}\sum_iw_i z_i\quad\text{subject to}\quad
+ \pn{x-x_i}{\|y_i\|}\leq z_i\quad\text{for every }i.
+\end{equation}
+For the selected page \(j\), introduce a radial upper variable \(r\):
+\begin{equation}\label{eq:pagecone}
+\begin{aligned}
+ \min_{x,y,r,z}\quad&\sum_iw_i z_i,\\
+ \text{subject to}\quad&\|y\|\leq r,\\
+ &\pn{x-x_i}{y-y_i}\leq z_i &&(k_i=j),\\
+ &\pn{x-x_i}{r+\|y_i\|}\leq z_i &&(k_i\ne j).
+\end{aligned}
+\end{equation}
+All displayed constraints are Lorentz-cone constraints. The program has
+\(d+m+1+N\) real variables and \(N+1\) cone constraints.
+The first program has \(d+N\) variables. Once \(x_0\) is known, the balances
+require one pass through the observations and a norm per page.
+
+\begin{theorem}[Exact conic representation]\label{thm:cone}
+Every feasible point of \eqref{eq:pagecone} has objective at least
+\(F_j(x,y)\). Conversely, every \((x,y)\) has a feasible lift
+\(r=\|y\|\), \(z_i=d_j(x,y;i)\) with the same objective.
+Consequently minimizing \(F_j\) is equivalent to minimizing this conic
+program. The analogous statement for \eqref{eq:spinecone} follows by
+setting \(y=0\).
+\end{theorem}
+\begin{proof}
+For a foreign observation the second component is nonnegative and
+\(r+\|y_i\|\geq\|y\|+\|y_i\|\); increasing this component cannot decrease
+the Euclidean norm. The same-page constraint is already exact. Multiply by
+\(w_i\geq0\) and sum. The displayed lift makes every constraint an equality.
+\end{proof}
+
+A feasible real conic witness can certify optimality without assuming a
+floating-point optimizer is exact. Give each observation a vector
+\(\alpha_i\in E\), an own-page vector \(\beta_i\in V\), and a foreign-page
+scalar \(\gamma_i\in\R\). Coordinates not used for an observation can be
+set to zero.
+\begin{theorem}[Dual witness]\label{thm:dual}
+Suppose
+\begin{align*}
+ \pn{\alpha_i}{\beta_i}&\leq w_i &&(k_i=j),&
+ \pn{\alpha_i}{\gamma_i}&\leq w_i &&(k_i\ne j),\\
+ \sum_i\alpha_i&=0,&
+ \left\|\sum_{k_i=j}\beta_i\right\|&\leq\sum_{k_i\ne j}\gamma_i.
+\end{align*}
+Then every point of page \(j\) has objective at least
+\[
+ D_j=\sum_i-\ip{\alpha_i}{x_i}
+       -\sum_{k_i=j}\ip{\beta_i}{y_i}
+       +\sum_{k_i\ne j}\gamma_i\|y_i\|.
+\]
+If \(F_j(x,y)=D_j\), the point minimizes that page. In the failed-page case,
+it is a global median by Theorem~\ref{thm:reduction}.
+\end{theorem}
+\begin{proof}
+Apply Cauchy--Schwarz separately to each residual in
+\eqref{eq:distance} with its corresponding pair \((\alpha_i,\beta_i)\)
+or \((\alpha_i,\gamma_i)\). Their sum is
+\[
+ D_j+\ip{\sum_i\alpha_i}x
+ +\ip{\sum_{k_i=j}\beta_i}y
+ +\left(\sum_{k_i\ne j}\gamma_i\right)\|y\|\geq D_j.
+\]
+The final inequality uses the two balance constraints. Equality between a
+primal value and a valid lower bound proves minimality.
+\end{proof}
+
+This is an exact finite reduction and a certificate theorem over the reals.
+It does not assert that a numerical SOCP solver returns exact algebraic
+coordinates, that every optimum is rational, or that a formula in radicals
+exists. Algebraic input permits a semialgebraic description with the displayed
+cone inequalities; finding and checking symbolic witnesses is a separate
+arithmetic task. Our numerical implementation explicitly labels its output
+uncertified, while the companion checker accepts only exact symbolic identities
+and inequalities.
+
+\section{Degeneracies and positive orthants}
+\begin{corollary}[Gap and a uniqueness certificate]\label{thm:gap}
+For any spine point, without an optimality assumption,
+\[
+ F_j(x,y)\geq F_0(x_0)+(a-q_j)\pn{x-x_0}y.
+\]
+If \(q_j<a\), equality \(F_j(x,y)=F_0(x_0)\) forces
+\(x=x_0\) and \(y=0\). In particular, if every page has a strict certificate,
+\((x_0,0)\) is the unique geometric median.
+\end{corollary}
+\begin{proof}
+The Cauchy--Schwarz estimate in Theorem~\ref{thm:test}, combined with the
+raw-data lower bound, proves the displayed inequality. A strictly positive
+coefficient forces the residual norm to vanish.
+\end{proof}
+
+Strictness is sufficient, not necessary, for uniqueness. For example, take
+unit weights at \((0,0)\) and \((3,4)\) in one page with one spine and one
+normal coordinate. At \(x_0=0\) the quantities are
+\(g=-3/5\), \(a=1\), \(b=-4/5\), \(q=1\); the entire segment joining
+the observations minimizes the objective. Replacing the spine weight by two
+gives a strict certificate and a unique median. We do not claim a complete
+geometric classification of all equality cases. The conic formulation retains
+all optimizers, and the failed-page theorem locates all of them when improvement
+occurs.
+
+\begin{proposition}[Positive-part transfer]\label{thm:orthant}
+Assume all coordinates of \(x_i,y_i\) are nonnegative. Let \(z^+\) be the
+coordinatewise positive part. Then
+\[
+ F_j(x^+,y^+)\leq F_j(x,y)
+\]
+for every page and candidate. A full-book median therefore yields an orthant-book
+median by taking positive parts of both coordinates, including boundary cases.
+\end{proposition}
+\begin{proof}
+For \(c\geq0\), \((\max(t,0)-c)^2\leq(t-c)^2\). Summing coordinates
+shows \(\|z^+-z_i\|\leq\|z-z_i\|\) for nonnegative data and
+\(\|z^+\|\leq\|z\|\). Apply these inequalities to the same-page and
+foreign-page formulas. Nonnegative weights preserve the inequality.
+\end{proof}
+
+\begin{proposition}[Restriction and ambient transfer]\label{thm:transfer}
+Assume \(x_0\) minimizes the full-space spine objective, so \(\|g\|\leq a\).
+Let the spine be restricted to a set \(X\ni x_0\), and page \(k\)'s normal
+coordinate to a set \(Y_k\ni0\). If page \(j\) fails the full-space
+certificate, any minimum of its restricted problem is a minimum over all
+restricted pages. Separately, let a map \(\pi:T\to T\) have image in \(S\)
+and satisfy \(f(\pi t)\leq f(t)\) for every \(t\). Every minimizer of \(f\)
+over \(S\) is then a global minimizer over \(T\).
+\end{proposition}
+\begin{proof}
+The restricted page minimum is at most \(F_j(x_0,0)=F_0(x_0)\), while every
+other page is bounded below by this value. For the second assertion, if \(m\)
+minimizes over \(S\), then \(f(m)\leq f(\pi t)\leq f(t)\).
+\end{proof}
+
+The first assertion handles differing normal dimensions by padding vectors
+with zero coordinates and restricting each page to its own coordinate subspace
+and orthant. The data balances and candidate page are unchanged by padding.
+Positive-part clipping at normal coordinate zero supplies a nonnegative spine
+optimizer. The second conic program is solved with the padded coordinates fixed
+to zero and the allowed normal coordinates nonnegative; this uses the restriction
+theorem, not positive-part clipping to remove padded coordinates. Thus the number
+of optimization programs is still at most two.
+
+\section{Global BHV applicability and its boundary}
+Here is the explicit support condition under which the reduction computes a
+\emph{global} BHV median, not only a median of a local neighborhood. Let the
+union of observed internal splits be partitioned into \(S,E_1,\ldots,E_k\).
+Require that \(S\) is compatible with every split in the union, each \(E_j\)
+is internally compatible, and every split in \(E_j\) is incompatible with
+every split in \(E_\ell\) for \(j\ne\ell\). Zero coordinates and
+observations on lower-dimensional faces are allowed.
+
+The induced coordinate complex is precisely
+\[
+ \R_+^{|S|}\times\bigvee_j\R_+^{|E_j|}.
+\]
+Indeed a compatible support can use splits from at most one branch block,
+and every subset of \(S\cup E_j\) is compatible. Common coordinates contribute
+the Euclidean product factor; completely incompatible normal blocks have the
+cone-path distance, as in Botte's Lemma~4.6 citing BHV \cite{botte,bhv}.
+This yields \eqref{eq:distance}. Deleting an unused split decreases distance
+to every observation having no such split: Botte's Lemma~3.2 and Theorem~3.4
+prove this directly \cite{botte}. The pointwise inequalities persist after
+multiplication by nonnegative weights; if some weight is positive, any
+positive-length unused split strictly worsens the total objective. Repeated
+deletion gives the ambient transfer in Proposition~\ref{thm:transfer}.
+Consequently every weighted BHV median has support in this coordinate complex,
+and an optimizer produced here is globally optimal in BHV. The all-zero case
+is separate: every BHV tree is optimal, so support containment is not asserted.
+
+These standard BHV support and metric facts are cited inputs to the geometric
+application. Lean proves the explicit-distance book results, the actual
+positive-part inequalities, the restricted-domain theorem, and the abstract
+retraction transfer. It does not formalize split compatibility, construct BHV,
+or reprove Botte's ambient deletion theorem. This boundary is part of the
+statement of the formalization, not an omitted optimality hypothesis.
+For arbitrary support patterns, paths can move through several intermediate
+orthants and \eqref{eq:distance} need not hold; the present theorem does not
+solve that case. It also does not promise a practical recognition algorithm
+for the best such decomposition, though a supplied decomposition can be
+checked by pairwise split compatibility tests.
+
+\section{Checks and formal correspondence}
+The runnable implementation constructs the cone matrices directly for Clarabel
+and performs the balance test. A deterministic check suite used 1,200 raw-data
+bound trials and 120 random book samples with one to three spine and normal
+coordinates, varying pages, zero weights, atoms, and signed or positive normal
+data. Against solving every page independently, the largest objective
+discrepancy was \(6.52\cdot10^{-10}\). The reduction used 164 conic solves
+versus 633 for the all-page reference. These counts describe this check suite,
+not an asymptotic benchmark or timing claim.
+
+An independent symbolic checker verifies weighted exact optima \(54/5\) and
+\(295/4\), including noncollinear normal vectors, together with atom threshold
+cases, strict uniqueness, all-zero weights, and rejection of altered dual
+witnesses. The numerical solver does not certify boundary decisions. The Lean
+source is pinned to the reference project's Lean/Mathlib version and contains
+no proof placeholders outside the intentional Challenge statements. It was
+source-reviewed and checked for exact Challenge/Solution replay; it was not
+compiled. The AI system wrote the proof, code, and draft; no human endorsement or line-by-line
+review is claimed. Kernel and comparator validation remain necessary before claiming
+a verified formal theorem or submitting a final checked proof.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}\toprule
+Paper result & Principal Lean declarations\\\midrule
+Lemma~\ref{thm:norm} & \texttt{norm\_support}, \texttt{norm\_quadratic\_upper}\\
+Lemma~\ref{thm:bounds} & \texttt{loss\_lower}, \texttt{loss\_upper}\\
+Theorem~\ref{thm:spine} & \texttt{spine\_optimality\_iff}\\
+Theorem~\ref{thm:test} & \texttt{page\_improvement\_iff}, \texttt{pageCertificate\_iff\_scalar},\\
+ & \texttt{certificate\_failure\_unique}\\
+Theorem~\ref{thm:reduction} & \texttt{all\_certified\_spine\_median}, \texttt{one\_page\_reduction},\\
+ & \texttt{global\_median\_in\_failed\_page}\\
+Theorem~\ref{thm:cone} & \texttt{exact\_cone\_lift}, \texttt{cone\_program\_equivalence}\\
+Theorem~\ref{thm:dual} & \texttt{weak\_duality}, \texttt{exact\_dual\_optimum}\\
+Corollary~\ref{thm:gap} & \texttt{page\_gap}, \texttt{strict\_certificate\_unique}\\
+Proposition~\ref{thm:orthant} & \texttt{orthant\_loss\_clipping}, \texttt{orthant\_median\_transfer}\\
+Proposition~\ref{thm:transfer} & \texttt{restricted\_one\_page\_reduction}, \texttt{retraction\_transfer}\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{10}
+\bibitem{kupczok} A. Kupczok, A. von Haeseler and S. Klaere.
+An exact algorithm for the geodesic distance between phylogenetic trees.
+\emph{Journal of Computational Biology} 15(6), 577--591, 2008.
+\href{https://doi.org/10.1089/cmb.2008.0068}{doi:10.1089/cmb.2008.0068}.
+Author text also reproduced in Kupczok's thesis, Chapter~2,
+\url{https://utheses.univie.ac.at/detail/8903/}.
+\bibitem{bacak} M. Ba\v c\'ak. Computing medians and means in Hadamard spaces.
+\emph{SIAM Journal on Optimization} 24(3), 1542--1566, 2014.
+\href{https://doi.org/10.1137/140953393}{doi:10.1137/140953393}.
+\bibitem{benner} P. Benner, M. Ba\v c\'ak and P.-Y. Bourguignon.
+Point estimates in phylogenetic reconstructions.
+\emph{Bioinformatics} 30(17), i534--i540, 2014.
+\href{https://doi.org/10.1093/bioinformatics/btu461}{doi:10.1093/bioinformatics/btu461}.
+\bibitem{botte} M. Botte. \emph{Facility Location in the Phylogenetic Tree Space}.
+Doctoral dissertation, Georg-August-Universit\"at G\"ottingen, 2019.
+\url{https://d-nb.info/1182033555/34}.
+\bibitem{gate} M. Botte. Fixed gate point location problems.
+\emph{TOP} 29, 547--582, 2021.
+\href{https://doi.org/10.1007/s11750-020-00551-4}{doi:10.1007/s11750-020-00551-4}.
+\bibitem{hotz} T. Hotz, S. Huckemann, H. Le, J. S. Marron, J. C. Mattingly,
+E. Miller, J. Nolen, M. Owen, V. Patrangenaru and S. Skwerer.
+Sticky central limit theorems on open books.
+\emph{Annals of Applied Probability} 23(6), 2238--2258, 2013.
+\href{https://doi.org/10.1214/12-AAP899}{doi:10.1214/12-AAP899}.
+\bibitem{bhv} L. J. Billera, S. P. Holmes and K. Vogtmann.
+Geometry of the space of phylogenetic trees.
+\emph{Advances in Applied Mathematics} 27(4), 733--767, 2001.
+\href{https://doi.org/10.1006/aama.2001.0759}{doi:10.1006/aama.2001.0759}.
+\end{thebibliography}
+\end{document}
