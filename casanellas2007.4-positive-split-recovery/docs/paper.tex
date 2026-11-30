@@ -1,0 +1,171 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref,microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\I}{\mathcal I}
+\title{Positive split spectra: constructive parameter recovery\newline and an audit of a 2007 reconstruction question}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft; no independent human review}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Catalogue question \texttt{casanellas2007.4} asks whether phylogenetic invariants can recover model parameters as well as topology. This is already answered in substantial model classes by the literature. We give a self-contained, source-reviewed Lean draft of the positive binary split-spectrum inverse, an explicit independent-flip probability construction, a complete sparse-support criterion, and the four-state Kimura conversion. The inverse is uniform in the number of taxa and admits a fast Walsh implementation. The mathematics is credited to classical Fourier/Hadamard reconstruction and later parameter-recovery work; no new recovery theorem is claimed. The package is marked \textbf{Partial} relative to unrestricted models, arbitrary boundary parameters, and statistical estimation. Lean compilation and kernel checking have not been performed.
+\end{abstract}
+
+\section{What the older question already has}
+Casanellas and Fern\'andez-S\'anchez~\cite{CF2007} proposed using invariants for parameter recovery. Fourier inversion for group-based trees predates this question~\cite{SSEW1993}. Matsen's Propositions 3.3 and 3.4~\cite{Matsen2009} recover squares of positive edge Fourier parameters from three- and four-leaf marginals; taking positive square roots recovers the parameters. Kosta and Kubjas~\cite{KK2019}, Propositions 1 and 2, explicitly recall these formulas, and give their use with inequalities and algebraic likelihood optimization. Allman and Rhodes~\cite{AR2004} also establish parameter recovery for the general Markov model under their technical conditions. Thus ``can parameters be recovered?'' is not a new open problem in these settings.
+
+This note supplies a reproducible account of one established positive domain. It does not assert that phylogenetic equations alone enforce nonnegative transition probabilities, nor that exact population inversion solves likelihood optimization or reliable finite-data estimation. The logarithmic inverse below uses an entire pattern table. For a known tree, Matsen's sparse marginal formulas are usually the more practical route; we do not claim an improvement over them.
+
+\section{Concrete transform and a two-sided inverse}
+For $d\geq0$, put $B_d=\{0,1\}^d$, $N=2^d$, and
+\[
+ \chi_x(s)=(-1)^{x\cdot s},\qquad
+ (\W f)(x)=\sum_{s\in B_d}\chi_x(s)f(s).
+\]
+Coordinates and dot products in the exponent are binary. The formal definition builds $B_{d+1}$ as $\{0,1\}\times B_d$ and computes the transform by the two butterfly recurrences
+\[
+ (\W_{d+1}f)(0,x)=\W_d(f_0+f_1)(x),\quad
+ (\W_{d+1}f)(1,x)=\W_d(f_0-f_1)(x).
+\]
+This is a concrete transform, not a matrix supplied with an inverse hypothesis.
+
+\begin{lemma}[Walsh identities]\label{lem:walsh}
+The transform is linear, $\W^2=N\,\mathrm{id}$, $\W\mathbf1=N\delta_0$, and $\W\delta_s=\chi_{\bullet}(s)$. Moreover
+\[
+ \W(f(\,\cdot\,\mathbin\oplus s))(x)=\chi_x(s)(\W f)(x).
+\]
+\end{lemma}
+\begin{proof}
+Induct on $d$ using the two displayed recurrences. Applying them twice gives
+$N[(f_0+f_1)+(f_0-f_1)]=2Nf_0$ and
+$N[(f_0+f_1)-(f_0-f_1)]=2Nf_1$.
+A point mass leaves one branch of each recursion. For the translation identity, a translated first bit either preserves the two branches or interchanges them; interchange changes the difference branch's sign. The remaining bits are handled by induction. These are also the formal proofs.
+\end{proof}
+
+For any $t:B_d\to\R$, define
+\[
+ L_t(x)=\frac{(\W t)(0)-(\W t)(x)}2,
+ \qquad \Q(t)(x)=e^{L_t(x)}.
+\]
+Equivalently $L_t(x)=\sum_{s:x\cdot s=1}t(s)$, so $t(s)$ is the logarithm of a split-channel eigenvalue. The coordinate $t(0)$ is invisible and is fixed to zero. For positive $q$ define
+\begin{equation}\label{eq:inverse}
+ \I(q)(0)=0,\qquad
+ \I(q)(s)=-\frac2N\bigl(\W(\log q)\bigr)(s)\quad(s\ne0).
+\end{equation}
+
+\begin{theorem}[Positive spectrum inverse]\label{thm:inverse}
+For every $d\geq0$, $\Q(t)>0$ and $\Q(t)(0)=1$. If $t(0)=0$, then $\I(\Q(t))=t$. Conversely, if $q(x)>0$ for all $x$ and $q(0)=1$, then $\Q(\I(q))=q$. Consequently, $\Q$ is a bijection from zero-at-origin real arrays to positive arrays normalized at the origin.
+\end{theorem}
+\begin{proof}
+The positivity and normalization are immediate. Lemma~\ref{lem:walsh} gives
+\[
+ (\W L_t)(s)=\tfrac12\{N(\W t)(0)\delta_0(s)-Nt(s)\}.
+\]
+At $s\ne0$ this is $-Nt(s)/2$, yielding the left inverse. For the right inverse, put $h=\log q$ and $c=(\W h)(0)$. Formula~\eqref{eq:inverse} reads
+$\I(q)=-(2/N)\W h+(2c/N)\delta_0$.
+Its transform is $-2h+(2c/N)\mathbf1$. Since $h(0)=0$, subtracting its value at $x$ from its value at zero, and dividing by two, gives $h(x)$. Exponentiating proves the claim. The argument includes $d=0$.
+\end{proof}
+
+\begin{theorem}[Exact support and sign certificate]\label{thm:support}
+Let $A\subseteq B_d$ be any allowed set of masks and let $q>0$, $q(0)=1$. There exists a zero-at-origin $t$ supported in $A$ with $\Q(t)=q$ if and only if $\I(q)$ vanishes outside $A$. If one also requires $t(s)\leq0$ for every $s$, the necessary and sufficient conditions are
+\[
+ \I(q)(s)=0\quad(s\notin A),\qquad \I(q)(s)\leq0\quad(s\in B_d).
+\]
+In either case the parameter array is unique.
+\end{theorem}
+\begin{proof}
+Apply the two inverse identities in Theorem~\ref{thm:inverse}. The second condition is an additional model restriction, not a consequence of positivity of $q$.
+\end{proof}
+The statement is about a fixed allowed split set. It does not certify that an arbitrary $A$ is the split set of a tree. That separate compatibility problem is outside this note.
+
+\section{An actual probability model, not an assumed spectrum}
+For a mask $s\in B_d$ and $0\leq r\leq1$, define the flip operation on a probability array by
+\[
+ (F_{s,r}p)(x)=(1-r)p(x)+rp(x\mathbin\oplus s).
+\]
+Start with point mass at zero and apply a finite list of such operations. This is precisely the distribution of the XOR sum of independent flips, each flip taking value $s$ with probability $r$ and zero otherwise. The definition sums hidden flips; it makes no spectral assumption.
+
+\begin{theorem}[Finite hidden-flip recovery]\label{thm:physical}
+For a finite list $C=((s_j,u_j))_{j=1}^m$, put
+\[
+ r_j=(1-e^{u_j})/2,\qquad
+ p_C=F_{s_1,r_1}\cdots F_{s_m,r_m}\delta_0,\qquad
+ t_C(s)=\sum_{j:s_j=s}u_j.
+\]
+The transform of $p_C$ equals $\Q(t_C)$. If all $s_j\ne0$, then
+$\I(\W p_C)=t_C$. If all $u_j\leq0$, then $p_C\geq0$ and $\sum_xp_C(x)=1$.
+Repeated masks are permitted: the recovered quantity is their total log parameter. When masks are distinct, this gives each channel's log parameter.
+\end{theorem}
+\begin{proof}
+Linearity and translation in Lemma~\ref{lem:walsh} give
+\[
+ \W(F_{s,r}p)(x)=\{1-r+r\chi_x(s)\}(\W p)(x).
+\]
+Iterating gives the product of these factors. Each factor is one when $\chi_x(s)=1$, and $e^u$ when $\chi_x(s)=-1$. Equivalently it is $\Q(u\delta_s)(x)$. Linearity of $L$ implies $\Q(f+g)=\Q(f)\Q(g)$, hence the spectrum identity. Nonzero masks imply $t_C(0)=0$, so Theorem~\ref{thm:inverse} recovers the array. For $u\leq0$, $0\leq r<1/2$; every flip preserves nonnegativity. At the origin every character equals one, so the transform, which there is total mass, remains one.
+\end{proof}
+
+To instantiate CFN on any finite tree, choose a reference leaf and encode each other leaf's state relative to that reference. Each edge contributes a nonempty mask consisting of the leaves on the side not containing the reference. The XOR of its independent edge flips is exactly the relative leaf-state vector. In a tree without degree-two vertices, edge masks are distinct. Thus the finite model just proved applies to arbitrary taxon counts; zero edge length ($u=0$) is allowed, whereas complete saturation ($u=-\infty$) is outside the positive domain.
+
+For continuous-time K3P, represent DNA states by $\F_2^2$ and use $2d$ binary coordinates for the $d$ nonreference taxa. An edge split $S$ and one of the three nonzero group increments $g$ produce the mask equal to $g$ on $S$ and zero off $S$. The three commuting increments give three independent binary flip channels. The same finite process therefore applies, with three distinct masks per edge. The channel representation and the leaf encoding are described here explicitly; the Lean statements quantify directly over masks and distributions, without a graph datatype or a matrix-exponential theorem. Those tree/CTMC interpretations are established background~\cite{SSEW1993,Matsen2009}; they are not separately advertised as new formal graph theorems.
+
+\section{K3P conversion and admissibility}
+Write $a,b,c$ for the three nontrivial eigenvalues of a K3P edge. The four probabilities for its group increment are
+\begin{equation}\label{eq:k3}
+ (p_0,p_1,p_2,p_3)=\tfrac14(1+a+b+c,\ 1+a-b-c,\ 1-a+b-c,\ 1-a-b+c).
+\end{equation}
+\begin{proposition}[Four-state inverse]\label{prop:k3}
+Formula~\eqref{eq:k3} sums to one and inverts
+\[
+ a=p_0+p_1-p_2-p_3,\quad b=p_0-p_1+p_2-p_3,\quad c=p_0-p_1-p_2+p_3.
+\]
+It is stochastic exactly when all four numerators in~\eqref{eq:k3} are nonnegative. If
+$a=e^{v+w}$, $b=e^{u+w}$, $c=e^{u+v}$, the channel logs are
+\[
+ u=\tfrac12(\log b+\log c-\log a),\quad
+ v=\tfrac12(\log a+\log c-\log b),\quad
+ w=\tfrac12(\log a+\log b-\log c).
+\]
+\end{proposition}
+\begin{proof}
+Substitution in the first formulas cancels the other three coordinates. Conversely substitute the three eigenvalues into~\eqref{eq:k3} and use $\sum p_i=1$. The denominator four is positive, giving the inequalities. The final identities use $\log(e^z)=z$ followed by cancellation.
+\end{proof}
+Positive eigenvalues alone do not imply stochasticity: $a=b=9/10$, $c=1/10$ gives $p_3=-7/40$. Continuous-time nonnegative channel rates further require $u,v,w\leq0$; arbitrary stochastic K3P matrices form a larger class. The all-mask sign certificate describes the independent positive-channel domain, not every discrete-time group-based model.
+
+\section{Algorithm, verification, and scope}
+A length-$N$ input table is transformed by the displayed butterfly, followed by coordinatewise logarithms and another transform. It uses $O(N\log N)$ real operations and $O(N)$ storage. Since $N$ is exponential in the number of taxa, this is a full-table reference evaluator, not a scalable tree estimator or a bit-complexity guarantee. The supplied program rejects nonpositive or improperly normalized input. It reports recovered logs and maximum reconstruction error; user-selected support and sign conditions can then be inspected.
+
+All numbered statements above have corresponding proof-source declarations; none depends on custom axioms or admissions. The independent Palomar Challenge repeats the definitions and theorem statements, while its Solution invokes the source library. The library and Solution are \emph{uncompiled drafts}. Source-level verification and computational checks do not establish kernel acceptance or external expert review.
+
+\begin{center}\small
+\begin{tabular}{p{.23\linewidth}p{.69\linewidth}}
+\toprule
+Paper result & Main Lean declarations \\
+\midrule
+Lemma~\ref{lem:walsh} & \texttt{walsh\_linear}, \texttt{walsh\_double}, \texttt{walsh\_constant}, \texttt{walsh\_maskDelta}, \texttt{walsh\_shift} \\
+Theorem~\ref{thm:inverse} & \texttt{recoverLog\_spectrum}, \texttt{spectrum\_recoverLog}, \texttt{spectrum\_injective}, positivity and normalization \\
+Theorem~\ref{thm:support} & \texttt{sparse\_membership}, \texttt{admissible\_sparse\_membership} \\
+Theorem~\ref{thm:physical} & \texttt{logProcess\_spectrum}, \texttt{physical\_recovery}, \texttt{logProcess\_nonnegative}, \texttt{logProcess\_mass} \\
+Proposition~\ref{prop:k3} & \texttt{k3p\_recovery}, \texttt{k3p\_inverse}, \texttt{k3p\_probability\_sum}, \texttt{k3p\_stochastic\_iff}, \texttt{k3p\_log\_channels} \\
+\bottomrule
+\end{tabular}
+\end{center}
+The computational checker independently enumerates hidden flip assignments using rational arithmetic, compares their distribution with direct character sums and the multiplicative spectrum, and checks exact monomial inverses. It also covers repeated masks, the empty model, zero-length channels, and actual four-state edge transitions. These finite checks supplement the uniform mathematical proof; they are not its basis.
+
+The exact-population, positive-domain recovery question is answered by existing literature. Remaining scope includes singular/negative Fourier parameters, mixtures, arbitrary non-group-based models, stable finite-sample inference, and statistical model selection. The package does not claim that each such scope item is itself new or open in the literature; it simply does not cover them.
+
+\begin{thebibliography}{9}
+\bibitem{CF2007} M. Casanellas and J. Fern\'andez-S\'anchez. Performance of a New Invariants Method on Homogeneous and Nonhomogeneous Quartet Trees. \emph{Mol. Biol. Evol.} 24 (2007), 288--293. \href{https://doi.org/10.1093/molbev/msl153}{doi:10.1093/molbev/msl153}.
+\bibitem{SSEW1993} L. A. Sz\'ekely, M. A. Steel, and P. L. Erd\H{o}s. Fourier calculus on evolutionary trees. \emph{Adv. Appl. Math.} 14 (1993), 200--216. \href{https://doi.org/10.1006/aama.1993.1011}{doi:10.1006/aama.1993.1011}.
+\bibitem{Matsen2009} F. A. Matsen. Fourier transform inequalities for phylogenetic trees. \emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 6 (2009), 89--95. \href{https://doi.org/10.1109/TCBB.2008.68}{doi:10.1109/TCBB.2008.68}; \href{https://arxiv.org/abs/0711.3492}{arXiv:0711.3492}.
+\bibitem{KK2019} D. Kosta and K. Kubjas. Maximum Likelihood Estimation of Symmetric Group-Based Models via Numerical Algebraic Geometry. \emph{Bull. Math. Biol.} 81 (2019), 337--360. \href{https://doi.org/10.1007/s11538-018-0523-2}{doi:10.1007/s11538-018-0523-2}.
+\bibitem{AR2004} E. S. Allman and J. A. Rhodes. Quartets and parameter recovery for the general Markov model of sequence mutation. \emph{Appl. Math. Res. Express} 2004 (2004), 107--131. \href{https://doi.org/10.1155/S1687120004020283}{doi:10.1155/S1687120004020283}.
+\end{thebibliography}
+\end{document}
