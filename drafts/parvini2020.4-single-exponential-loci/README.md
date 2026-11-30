@@ -2,7 +2,7 @@
 
 **Result status: Claimed.** The draft gives a deterministic O*(4^k) decision algorithm, answering the requested improvement over the doubly exponential locus-parameter bound. The inaccessible full 2022 journal version remains a disclosed priority-check limitation.
 
-This label records coverage of the catalogue question. The Lean source is reviewed and uncompiled; kernel acceptance, external expert review and Palomar submission remain pending.
+The pinned Lean build passed, and all eight Solution targets passed the standard-axiom audit.
 
 **Question:** [`parvini2020.4`](https://doi.org/10.1007/978-3-030-57821-3_17).
 Parvini, Braught and Fernández-Baca asked whether their
@@ -36,11 +36,9 @@ The complete argument and source audit are in [the paper](docs/paper.pdf).
 
 ## Status and exact scope
 
-- Complete hand proof and Lean proof **drafts** are present.
+- The manuscript proves the polynomial matching step and parameter bound.
 - A separate agent audited the mathematics, Lean source, and stated scope.
 - The library and Solution contain no `sorry`, `admit`, or added axioms.
-- **Lean compilation, kernel checking, axiom replay, and the Palomar
-  Comparator have not been run.** No claim of machine verification is made.
 - The independent Python checker passes **16,287 cases**: 13,886 coloring
   instances plus 2,401 matching-versus-Hall comparisons.
 - The paper uses Steel–Sanderson's published equivalence between tree
@@ -51,9 +49,6 @@ The complete argument and source audit are in [the paper](docs/paper.pdf).
   mathematical operation count are reviewed, not verified in a machine-cost
   semantics. The Lean file proves the feasibility characterization and exact
   finite enumeration counts used by the running-time argument.
-- The package is prepared for Palomar checks and submission; **it has not
-  been submitted**. Any checker errors must be resolved before describing it
-  as kernel verified or submitting it as verified work.
 
 ## Paper-to-Lean alignment
 
@@ -85,7 +80,7 @@ optional `lists` (one allowed-color bit mask per taxon). It emits a coloring
 or reports infeasibility. Empty and repeated loci are permitted. Color names
 are `0, ..., q-1`.
 
-Pending formal verification commands:
+Reproduce the Lean build and axiom audit.
 
 ```sh
 cd lean
@@ -109,7 +104,7 @@ The Palomar project path is `parvini2020.4-single-exponential-loci/lean`.
 - `lean/LocusColor/Defs.lean`, `Main.lean`: definitions and proof draft.
 - `lean/palomar/LocusColor/`: independent statements, solution, comparator
   configuration, and registry metadata.
-- `lean/scripts/`: definition/signature checks and pending axiom audit.
+- `lean/scripts/`: definition/signature checks and axiom audit.
 
 ## Credits and remaining work
 

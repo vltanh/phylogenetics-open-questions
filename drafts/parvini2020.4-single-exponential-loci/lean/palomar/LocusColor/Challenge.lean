@@ -72,6 +72,7 @@ theorem decisive_iff_all_fail [Fintype V] [DecidableEq V]
       ¬ CandidatePass I (fun (_ : V) (_ : Fin 4) => True) m := by
   sorry
 
+open scoped Classical in
 theorem missing_map_count [Fintype E] [Fintype C] :
     Fintype.card (E → C) = Fintype.card C ^ Fintype.card E := by
   sorry
