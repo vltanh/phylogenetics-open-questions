@@ -1,5 +1,7 @@
 # A sharp parsimony gap for terminal-arc folding of event-labeled gene trees
 
+**Result status: Partial.** The sharp hybrid-vertex gap of the specified folding construction is established in the draft. Other optimization criteria and a complete characterization of construction outputs remain open.
+
 **Question:** `hellmuth2019.3` — quantitative hybrid-vertex optimality of the network produced from an event-labeled gene tree via the source's MUL-tree and terminal-arc folding construction.
 
 **Result:** For every species count s ≥ 3, a binary well-behaved input with exactly two genes per species has a binary folded output with s hybrid vertices, while the optimum over all finite multi-arc-free reconciling species networks is exactly one. The universal positive-optimum approximation factor s and additive gap s−1 are therefore sharp. This advances the hybrid-vertex part of the question for the specific construction of Hellmuth–Huber–Moulton; it does not settle every property or every folding choice in the outlook question.
