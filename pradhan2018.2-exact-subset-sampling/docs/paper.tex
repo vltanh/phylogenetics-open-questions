@@ -1,0 +1,390 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype,lmodern,array}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue,
+  pdftitle={Exact counting and uniform sampling for perfect-phylogeny mixtures},
+  pdfauthor={AI-assisted research draft prepared for The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\PPM}{\mathrm{PPM}}
+\title{Exact counting and uniform sampling for\newline perfect-phylogeny mixtures}
+\author{AI-assisted research draft prepared for The-Anh Vu-Le}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Pradhan and El-Kebir asked for useful near-uniform sampling of solutions to the perfect
+phylogeny mixture problem. We give exact counting and sampling algorithms,
+including arbitrary local restrictions on each mutation's children.
+For ancestry DAGs, a child-set partition representation counts solutions in
+$O(n^3 2^n)$ integer arithmetic operations, where $n$ counts nonroot mutations;
+count-guided self-reduction samples exactly uniformly in $O(n^5 2^n)$ operations.
+For arbitrary fixed-root ancestry graphs, including equal and zero profiles,
+a root-component convolution removes cyclic components and gives
+$O(n^3 3^n)$ counting and $O(n^5 3^n)$ sampling bounds.
+A single-sample family forces the published rejection sampler to use $n!$
+proposals in expectation despite having exactly one feasible tree.
+The method applies classical ranked subset convolution, not a new transform.
+The catalogue question remains \textbf{Partial}: the algorithms are exponential,
+and practical scaling beyond modest mutation counts is not established.
+\end{abstract}
+
+\section{Question, previous work, and precise scope}
+Question \texttt{pradhan2018.2} asks for algorithms that sample PPM solutions
+near-uniformly with reasonable running time on practical instances
+\cite{PE18}. The expanded paper of Qi, Pradhan, and El-Kebir proves
+\#P-completeness, approximation hardness, and the obstruction to a fully polynomial
+almost-uniform sampler unless RP$=$NP. It also gives an exactly uniform rejection
+sampler from ancestry arborescences \cite{QPE19}. These are published answers to
+parts of the original research direction, not results first obtained here.
+
+Fast subset convolution and its ranked zeta/M\"obius implementation are due to
+Bj\"orklund, Husfeldt, Kaski, and Koivisto \cite{BHKK07}. Exact posterior calculations
+for partitions have also used this framework \cite{KC14}. Our contribution is the
+explicit PPM child-set factorization, its integration with exact conditional
+sampling and edge marginals, an implementation with exact arithmetic, and a
+factorial rejection separation. A bounded literature search found no prior PPM
+implementation of this particular transform. This is not an exhaustive novelty
+certification. Existing exact-inference software such as EXACT explores all
+trees and evaluates noisy-data likelihoods \cite{R19}; it does not supply the
+subset-counting bound proved here. Recent ensemble analyses study how extra
+constraints change degeneracy \cite{MSB26}. Our local-filter theorem is narrower
+than arbitrary constraints coupling different parts of a tree.
+
+We first develop the faster ancestry-DAG algorithm; Section~\ref{s:cyclic}
+removes its acyclicity assumption. Let $V=\{0,1,\ldots,n\}$ consist of
+$N=n+1$ observed mutations, with designated
+observed root $0$, and let $U=V\setminus\{0\}$. For sample $s$, the mutation
+frequency $f_{vs}$ lies in $[0,1]$. We assume that the profiles $f_v$ are pairwise
+distinct, that $f_0$ dominates all profiles coordinatewise, and label vertices in
+topological order of the ancestry relation. One may obtain this order by decreasing
+sum of frequencies. Every possible ancestry edge $v\to w$ then has $v<w$.
+No synthetic normal mutation is inserted. If no observed dominating root exists,
+there is no solution in this fixed-root ancestry-tree model. Equal profiles are
+handled by the separate general-graph implementation in Section~\ref{s:cyclic}.
+
+A parent assignment $p:U\to V$ is feasible if $p(w)<w$, every selected edge is
+allowed, and, writing $C_v=p^{-1}(v)$,
+\begin{equation}\label{sc}
+ \sum_{w\in C_v} f_{ws}\leq f_{vs}\qquad(v\in V,\ s\text{ a sample}).
+\end{equation}
+The published PPM characterization identifies these constrained spanning
+arborescences with PPM solutions \cite[Theorem 2]{QPE19}. For a fixed tree, clone
+abundances are uniquely $u_{vs}=f_{vs}-\sum_{w\in C_v}f_{ws}$, and the remaining
+normal fraction is $1-f_{0s}$. Summing these differences over a descendant subtree
+cancels every internal term and recovers its root frequency. Thus the conversion
+counts labelled tree solutions, with their unique abundance matrices, rather than
+multiple arbitrary mixture representations of one tree. The complete external
+PPM matrix equivalence is credited to that source; the formal model below uses
+its constrained-parent formulation.
+
+Write $a_v(C)\in\{0,1\}$ for the predicate that $C$ is an admissible exact set of
+children of $v$. In the basic PPM problem this tests the allowed edges and
+\eqref{sc}. We also permit arbitrary additional tests depending only on $v$ and
+$C$: required or forbidden edges, degree bounds, and lists of allowed child sets.
+Such filters need not be downward closed. Constraints involving unrelated
+subtrees are not automatically local and are not claimed to be covered.
+
+\section{Child sets and the exact count}
+\begin{theorem}[Parent--partition bijection]\label{t:bridge}
+Feasible parent assignments are in bijection with families $(C_v)_{v\in V}$
+whose members partition $U$ and satisfy $a_v(C_v)=1$ for every $v$.
+Every parent assignment satisfying $p(w)<w$ is a rooted spanning arborescence.
+\end{theorem}
+\begin{proof}
+The forward map takes inverse images of parents. These sets give each child
+exactly one owner. Conversely, the unique owner of $w$ in a partition is its
+parent. The two maps are inverse and preserve every local predicate. Iterating a
+parent starting from $w>0$ strictly decreases its integer label, so it reaches
+$0$ after finitely many steps. A directed cycle would contradict strict decrease;
+unique parents give unique root paths. This proves the required tree property,
+not merely a count of arbitrary acyclic-looking edge sets.
+\end{proof}
+
+For the coefficient theorem, let $U$ be any finite child ground set and $V$
+any finite set of parent labels, independently of a graph or ranking. Put
+$n=|U|$, $N=|V|$, and let $K$ count parent maps $p:U\to V$ whose child sets
+satisfy the local predicates. In the preceding DAG specialization, these maps
+are exactly the feasible trees. For $S\subseteq U$ define a polynomial
+\[
+ Z_v(S,t)=\sum_{C\subseteq S}a_v(C)t^{|C|}.
+\]
+\begin{theorem}[Ranked inclusion--exclusion]\label{t:count}
+For arbitrary finite $U,V$ and local admissibility predicates, the number of
+locally admissible parent maps is
+\begin{equation}\label{ie}
+ K=\sum_{D\subseteq U}(-1)^{|D|}[t^n]\prod_{v\in V}Z_v(U\setminus D,t).
+\end{equation}
+Equivalently, $K$ is the coefficient of $\prod_{w\in U}x_w$ in
+$\prod_v\sum_C a_v(C)\prod_{w\in C}x_w$.
+\end{theorem}
+\begin{proof}
+Expand the product before taking its coefficient. It chooses one admissible
+child set $C_v$ for each vertex and retains precisely those families for which
+$\sum_v|C_v|=n$. Fix one such family and put $R=\bigcup_v C_v$. Its contribution
+to \eqref{ie} is
+\[
+ \sum_{D\subseteq U\setminus R}(-1)^{|D|}
+  =(1-1)^{|U\setminus R|}.
+\]
+This equals one if $R=U$ and zero otherwise, including the empty-ground-set
+case. A covering family of total cardinality $n=|U|$ assigns each element
+exactly once: all $n$ multiplicities are positive integers summing to $n$.
+Consequently the surviving families are exactly the admissible partitions.
+Taking the unique owner of each child as its parent is inverse to taking
+parent fibers, as in Theorem~\ref{t:bridge}; this part uses no ranking. The squarefree multivariate coefficient states the same
+unique-ownership condition directly.
+\end{proof}
+
+\paragraph{Evaluation.}
+For each parent, initialize the ranked table
+$z_v(S,k)=\ind\{|S|=k\}a_v(S)$ and perform the subset zeta transform separately
+in each rank. Its resulting entry is the coefficient of $t^k$ in $Z_v(S,t)$.
+Maintain, for each $S$, the product of the processed parents' polynomials,
+truncated at degree $n$. All degrees are nonnegative, so truncation cannot change
+the final degree-$n$ coefficient. Each ranked transform uses $O(n^2 2^n)$
+additions; multiplication by one more factor uses $O(n^2 2^n)$ operations.
+Thus \eqref{ie} costs $O(Nn^2 2^n)$ integer arithmetic operations and
+$O(n2^n)$ integer storage when parent factors are processed sequentially.
+The elementary construction of local sum tables takes $O(mN2^n)$ rational
+operations for $m$ samples. General user-supplied local predicates incur their
+own evaluation costs.
+
+The operation count is not a unit-cost bit-complexity assertion. A product
+coefficient is at most $(2^n)^N$, so signed intermediates have
+$O(nN+n)$ bits; the final count is at most $N^n$. Exact rational preprocessing has
+bit cost depending on the input numerator and denominator lengths.
+
+\section{Exact uniform samples and marginals}
+For a set $\mathcal F$ of feasible parent maps, a target $p\in\mathcal F$, and
+$k\in\{0,\ldots,n\}$, let $c_k(p)$ count members of $\mathcal F$ agreeing with
+$p$ on the first $k$ children. At step $k$, count the completions for every
+possible next parent and choose an option with probability equal to its count
+divided by the sum of the counts. Counts are integers, so this can be done by a
+uniform random integer ticket, without floating-point probabilities.
+
+\begin{theorem}[Count-guided uniformity]\label{t:sample}
+For every feasible target $p$, $c_0(p)=K$, $c_n(p)=1$, and $c_k(p)>0$ for all
+$k$. The next-parent completion classes form a disjoint partition, and the
+probability of producing $p$ is
+\[
+ \prod_{k=0}^{n-1}\frac{c_{k+1}(p)}{c_k(p)}=\frac1K.
+\]
+The algorithm therefore samples exactly uniformly, and reports an empty solution
+space when $K=0$.
+\end{theorem}
+\begin{proof}
+The target $p$ itself witnesses positivity of every prefix class. The empty
+prefix imposes no restriction, while a complete prefix forces every coordinate
+and leaves precisely $p$. At each step every current completion has exactly one
+value of its next parent, proving the partition assertion. The product of the
+conditional probabilities telescopes to $c_n(p)/c_0(p)=1/K$. These counts refer
+to actual feasible parent maps; positivity and the final value are not assumed
+properties of an unrelated numerical sequence.
+\end{proof}
+
+Fixing the parent of a child $w$ to $v$ changes only local child-set tests:
+require $w\in C_v$ and $w\notin C_z$ for all $z\ne v$. There are $O(n^2)$
+conditional counts over a full sample, so the straightforward fast-count
+self-reduction uses $O(n^5 2^n)$ integer operations. An edge $v\to w$ has exact
+uniform probability $K_{v\to w}/K$, obtained by one conditional count.
+The required-edge and forbidden-edge counts sum to $K$, giving a direct
+normalization certificate. All $O(n^2)$ marginal probabilities can be obtained
+within the same asymptotic bound.
+
+\paragraph{Reusable suffix implementation.}
+For repeated samples the supplied implementation also stores
+\[
+ D_i(S)=\sum_{C\subseteq S}a_i(C)D_{i+1}(S\setminus C),\qquad
+ D_N(\varnothing)=1,
+\]
+with $D_N(S)=0$ for nonempty $S$. It counts ordered partitions among the remaining
+parents. This uses $O(N3^n)$ arithmetic operations and $O(N2^n)$ storage.
+Choosing $C$ with weight $a_i(C)D_{i+1}(S\setminus C)$ gives the analogous
+completion-count self-reduction. A sample costs at most $O(N2^n)$ simple
+submask operations after preprocessing. The Python loop refinement and this
+particular data layout are independently tested; the Lean uniformity theorem
+formalizes parent-prefix self-reduction rather than the Python runtime.
+
+\section{A factorial obstruction for rejection}
+\begin{theorem}[Factorial rejection separation]\label{t:separation}
+For every $n\geq0$, let $V=\{0,\ldots,n\}$ and use one sample with
+\[
+ f_i=1-\frac{i}{2(n+1)}.
+\]
+There is exactly one feasible tree, the chain $0\to1\to\cdots\to n$.
+The ancestry DAG has $n!$ rooted spanning arborescences. A uniform ancestry-tree
+proposal therefore succeeds with probability $1/n!$.
+\end{theorem}
+\begin{proof}
+Every frequency is greater than $1/2$ and at most one. Two children would have
+total frequency greater than one, so the sum condition permits at most one child
+at every vertex. Frequencies strictly decrease, so every earlier vertex is an
+available parent. A rooted tree with at most one child at every vertex is a
+path, and its order is forced by decreasing frequencies. The resulting chain
+satisfies every sum condition. For the formal parent-function argument, if the
+first $k$ children have the chain parents, the $k$th parent cannot be smaller
+than $k$ without repeating a previously used parent; induction forces the chain.
+For ancestry proposals child $j$ has $j$ independent parent choices. Their
+product is $\prod_{j=1}^n j=n!$.
+\end{proof}
+Independent rejection proposals have a geometric waiting time and hence mean
+$n!$. The elementary geometric-expectation identity is background probability;
+the formal targets verify the exact success probability and the underlying
+counts. The algorithms here do not wait for an accepted tree proposal. The
+separation is a worst-case guarantee, not evidence that subset counting is
+faster on every input or the best method on this easily recognized chain family.
+
+\section{Removing cycles by the root component}\label{s:cyclic}
+Now let $U$ be any finite set of nonroot mutations, with a distinguished observed
+root $r$, and drop the distinct-profile assumption. The ancestry graph may have
+cycles. Let $a_v(C)$ again encode the allowed edges, sum conditions, and any
+additional local tests. For $S\subseteq U$, define:
+\begin{itemize}
+\item $A(S)$ counts parent maps on $S$ with every parent in $S$, satisfying
+      all local tests at vertices in $S$; directed cyclic components are allowed.
+\item $B(S)$ counts parent maps on $S$ with parents in $S\cup\{r\}$, satisfying
+      all local tests at those active vertices, including the root's test.
+\item $H(S)$ counts the maps in $B(S)$ for which every vertex reaches $r$.
+\end{itemize}
+The parent of $r$ is absent. In the formal model, maps are extended outside $S$
+by one canonical value, so inactive vertices introduce no counting multiplicity.
+Only active vertices' local predicates are tested: imposing all ambient parents'
+empty-child predicates in these subproblems would generally be incorrect.
+
+\begin{theorem}[Root-component convolution]\label{t:cyclic}
+For arbitrary local child-set predicates and every $S\subseteq U$,
+\[
+ B(S)=\sum_{T\subseteq S}H(T)A(S\setminus T),\qquad A(\varnothing)=1.
+\]
+Consequently,
+\[
+ H(S)=B(S)-\sum_{T\subsetneq S}H(T)A(S\setminus T).
+\]
+The subtraction is exact and nonnegative. No ancestry acyclicity or positive
+frequency assumption is required.
+\end{theorem}
+\begin{proof}
+Given a map counted by $B(S)$, let $T$ be the vertices whose repeated parent
+steps reach $r$. If a vertex in $T$ has a nonroot parent, that parent is also in
+$T$. Conversely, a child of a vertex in $T$ lies in $T$. Hence no parent edge
+crosses between $T\cup\{r\}$ and $S\setminus T$. Restricting the map gives a
+rooted tree counted by $H(T)$ and a root-free map counted by $A(S\setminus T)$.
+Every local child set is unchanged by its restriction. Conversely, gluing any
+such pair produces a map counted by $B(S)$. A vertex in the complement cannot
+reach the root: all its parents remain in the complement. The root component
+is therefore exactly $T$, so restriction and gluing are inverse.
+There is exactly one empty root-free map, regardless of the root's predicate.
+Separating the term $T=S$ yields the recurrence.
+\end{proof}
+
+\paragraph{Computing all subproblem counts.}
+Precompute the ranked zeta tables $Z_v(R,t)$ for every vertex and $R\subseteq U$.
+Theorem~\ref{t:count}, applied on child set $S$ and active parent set $P$, gives
+\[
+ C_P(S)=\sum_{R\subseteq S}(-1)^{|S\setminus R|}
+       [t^{|S|}]\prod_{v\in P}Z_v(R,t).
+\]
+Use $P=S$ for $A(S)$ and $P=S\cup\{r\}$ for $B(S)$. These products count
+arbitrary parent maps, so cycles cause no difficulty at this stage. There are
+$3^n$ pairs $(S,R)$ with $R\subseteq S$. At most $n+1$ truncated polynomial
+factors of degree at most $n$ cost $O(n^3)$ operations per pair, giving all
+$A$ and $B$ in $O(n^3 3^n)$ integer operations. Evaluating the convolution
+recurrence in increasing $|S|$ costs a further $O(3^n)$ operations.
+Storing all ranked local tables uses $O(n^2 2^n)$ integers; streaming the
+polynomial products and storing the three count arrays fits within that bound.
+Intermediate integers have $O(n^2)$ bits by the same family-count bound as before.
+
+Conditional parent choices remain local predicates. Applying the proved
+finite-prefix self-reduction with these exact counts gives an exactly uniform
+sample on all fixed-root feasible trees in $O(n^5 3^n)$ arithmetic operations,
+including equal or zero profiles. With an unspecified observed root, compute the
+count for each possible root, choose the root proportionally to its count, and
+then sample conditionally; the straightforward implementation adds one factor
+$O(n)$ to the bound. The current general-graph executable takes a specified root.
+The matched Lean extension proves the actual root-component bijection and count
+recurrence, transports both active-subset counts to the generic M\"obius identity,
+and specializes the sampling theorem to the actual root-reaching tree predicate. Loop refinement and the arithmetic-operation analysis remain
+mathematical/executable validation rather than additional Lean targets.
+
+\section{Formal correspondence and verification}
+Lean and Mathlib are pinned to \texttt{v4.37.0-rc1}. The files, including the separate cyclic root-component module, contain complete
+proof-script drafts with no admitted proofs in the mathematical library or
+Solution. \textbf{No Lean elaboration, compilation, kernel audit, Comparator,
+or NanoDa run is claimed.} Static source review and independent mathematical
+review are distinct from kernel verification.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.26\linewidth}>{\raggedright\arraybackslash}p{.65\linewidth}}
+\toprule
+Paper result & Lean declarations in \texttt{PPMSubset} \\
+\midrule
+Theorem~\ref{t:bridge} & \texttt{parentFamilyEquiv}, \texttt{parent\_count\_eq\_families},
+\texttt{ranked\_rooted}, \texttt{ppm\_feasible\_rooted} \\
+Theorem~\ref{t:count} & \texttt{ranked\_product\_expansion},
+\texttt{partition\_iff\_cover\_rank}, \texttt{family\_count\_mobius},
+\texttt{parent\_count\_mobius} \\
+Theorem~\ref{t:sample} & \texttt{prefix\_count\_zero}, \texttt{prefix\_count\_full},
+\texttt{prefix\_count\_positive}, \texttt{prefix\_count\_step},
+\texttt{prefix\_count\_next},
+\texttt{self\_reduction\_uniform}, \texttt{ppm\_self\_reduction\_uniform} \\
+Theorem~\ref{t:separation} & \texttt{separation\_bounds}, \texttt{separation\_unique},
+\texttt{separation\_count\_one}, \texttt{ranked\_parent\_count},
+\texttt{rejection\_success\_probability} \\
+Theorem~\ref{t:cyclic} & \texttt{Cyclic.componentEquiv},
+\texttt{Cyclic.root\_component\_count}, \texttt{Cyclic.empty\_A\_count},
+\texttt{Cyclic.tree\_count\_recurrence} \\
+Active-subset count transport & \texttt{Cyclic.ACount\_parentCount},
+\texttt{Cyclic.BCount\_parentCount}, \texttt{Cyclic.ACount\_mobius},
+\texttt{Cyclic.BCount\_mobius} \\
+General-graph uniformity & \texttt{Cyclic.cyclic\_self\_reduction\_uniform} \\
+Local abundance and marginals & \texttt{abundance\_nonnegative\_iff},
+\texttt{completion\_partition}, \texttt{edge\_marginal} \\
+\bottomrule
+\end{tabular}
+\end{center}
+The multivariate squarefree formulation is an equivalent reading of the proved
+partition condition; the formal coefficient theorem uses ordinary univariate
+polynomials and the full M\"obius sum. Arithmetic-operation analysis, general
+bit-complexity accounting, the source's matrix-factorization theorem, and Python
+program refinement are not additional Lean targets. The independent tests compare
+against all increasing parent maps, evaluate the exact rational probability of
+every generated tree in small instances, test nonmonotone local constraints,
+and reproduce the factorial example.
+
+\section{What remains open}
+The DAG implementation rejects repeated profiles and the separate general-graph
+implementation handles them using Theorem~\ref{t:cyclic}. The broader practical
+sampling problem, noisy-frequency sampling, and global biological side
+constraints remain open within this package. Exponential storage limits these
+methods to modest numbers of mutations or mutation clusters. No empirical
+advantage over every existing exact method is claimed. These boundaries are why
+the result is marked \textbf{Partial} for the original catalogue question.
+
+\begin{thebibliography}{9}
+\bibitem{PE18} D. Pradhan and M. El-Kebir.
+On the Non-uniqueness of Solutions to the Perfect Phylogeny Mixture Problem.
+RECOMB Comparative Genomics, 2018, pp. 277--293.
+\href{https://doi.org/10.1007/978-3-030-00834-5_16}{doi:10.1007/978-3-030-00834-5\_16}.
+\bibitem{QPE19} Y. Qi, D. Pradhan, and M. El-Kebir.
+Implications of non-uniqueness in phylogenetic deconvolution of bulk DNA samples
+of tumors. Algorithms for Molecular Biology 14, 19 (2019).
+\href{https://doi.org/10.1186/s13015-019-0155-6}{doi:10.1186/s13015-019-0155-6}.
+\bibitem{BHKK07} A. Bj\"orklund, T. Husfeldt, P. Kaski, and M. Koivisto.
+Fourier meets M\"obius: fast subset convolution. STOC 2007, pp. 67--74.
+\href{https://arxiv.org/abs/cs/0611101}{arXiv:cs/0611101}.
+\bibitem{KC14} J. Kohonen and J. Corander.
+Computing Exact Clustering Posteriors with Subset Convolution.
+\href{https://arxiv.org/abs/1310.1034}{arXiv:1310.1034} (2013).
+\bibitem{R19} S. Ray, B. Jia, S. Safavi, T. van Opijnen, R. Isberg, J. Rosch,
+and J. Bento. Exact inference under the perfect phylogeny model.
+\href{https://arxiv.org/abs/1908.08623}{arXiv:1908.08623} (2019), Section 3.4.
+\bibitem{MSB26} J. Marangola, A. Sheikholeslami, and J. Bento.
+Constraints on the perfect phylogeny mixture model and their effect on reducing
+degeneracy. \href{https://arxiv.org/abs/2512.24930}{arXiv:2512.24930} (2025);
+IEEE Transactions on Computational Biology and Bioinformatics (2026),
+\href{https://doi.org/10.1109/TCBBIO.2026.3726506}{doi:10.1109/TCBBIO.2026.3726506}.
+\end{thebibliography}
+\end{document}

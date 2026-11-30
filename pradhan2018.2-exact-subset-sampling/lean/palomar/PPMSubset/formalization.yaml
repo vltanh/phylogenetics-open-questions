@@ -1,0 +1,518 @@
+# yaml-language-server: $schema=../../../checks/formalization-v0.4.schema.json
+version: v0.4
+project:
+  name: Exact counting and uniform sampling for perfect-phylogeny mixtures
+  description: 'Partial answer to pradhan2018.2. Exact local child-set counting and uniform sampling:
+    ranked inclusion-exclusion on DAGs; actual root-component restriction/gluing, active-subset coefficient
+    transport, and exact deconvolution on arbitrary fixed-root ancestry graphs, including equal and zero
+    profiles. Factorial rejection separation and exact marginal probabilities. Complete agent-reviewed
+    proof-script draft; no Lean compilation or kernel audit.'
+  authors:
+  - OpenAI AI-assisted research draft prepared for The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 05A15
+  - 68W20
+  - 92D15
+sources:
+- title: Exact counting and uniform sampling for perfect-phylogeny mixtures
+  type: original-proof
+  location: docs/paper.pdf, Theorems 1-5 and active-subset counting/sampling corollaries
+  relationship: formalizes
+  note: Manuscript accompanying this directory. Partial result for the catalogue question; complete proof-script
+    draft, uncompiled.
+  author_endorsement: n/a
+- title: On the Non-uniqueness of Solutions to the Perfect Phylogeny Mixture Problem
+  authors:
+  - Dikshant Pradhan
+  - Mohammed El-Kebir
+  id: doi:10.1007/978-3-030-00834-5_16
+  type: article
+  location: RECOMB Comparative Genomics 2018, Section 5, p. 291
+  relationship: background
+  note: Original practical sampling question.
+  author_endorsement: not-contacted
+- title: Implications of non-uniqueness in phylogenetic deconvolution of bulk DNA samples of tumors
+  authors:
+  - Yuanyuan Qi
+  - Dikshant Pradhan
+  - Mohammed El-Kebir
+  id: doi:10.1186/s13015-019-0155-6
+  type: article
+  location: Proposition 1, Theorem 2, Fact 6, counting/sampling hardness and rejection algorithm
+  relationship: background
+  note: Published PPM tree/matrix characterization, complexity obstruction, and exact rejection sampler
+    are credited, not claimed as new. Formal definitions use constrained parent maps; the external matrix-equivalence
+    theorem is not reproved.
+  author_endorsement: not-contacted
+- title: 'Fourier meets Möbius: fast subset convolution'
+  authors:
+  - Andreas Björklund
+  - Thore Husfeldt
+  - Petteri Kaski
+  - Mikko Koivisto
+  id: arXiv:cs/0611101
+  type: article
+  location: STOC 2007, pp. 67-74
+  relationship: adapts
+  note: Classical ranked transform framework; no new general transform is claimed.
+  author_endorsement: not-contacted
+- title: Computing Exact Clustering Posteriors with Subset Convolution
+  authors:
+  - Jukka Kohonen
+  - Jukka Corander
+  id: arXiv:1310.1034
+  type: article
+  relationship: background
+  note: Prior exact partition posterior use of subset convolution.
+  author_endorsement: not-contacted
+- title: Exact inference under the perfect phylogeny model
+  authors:
+  - Surjyendu Ray
+  - Bei Jia
+  - Sam Safavi
+  - Tim van Opijnen
+  - Ralph Isberg
+  - Jason Rosch
+  - José Bento
+  id: arXiv:1908.08623
+  type: article
+  location: Section 3.4
+  relationship: background
+  note: Prior exact inference via exhaustive tree scans; distinct from the subset-counting bound.
+  author_endorsement: not-contacted
+- title: Constraints on the perfect phylogeny mixture model and their effect on reducing degeneracy
+  authors:
+  - John Marangola
+  - Azadeh Sheikholeslami
+  - José Bento
+  id: doi:10.1109/TCBBIO.2026.3726506
+  type: article
+  location: Author preprint arXiv:2512.24930v2, Appendix A
+  relationship: background
+  note: Recent ensemble analysis of PPM degeneracy and extra constraints, with small-instance brute-force
+    tree enumeration.
+  author_endorsement: not-contacted
+- title: Inferring and summarizing tumor phylogenies from bulk DNA data
+  authors:
+  - Yuanyuan Qi
+  - Henri Schmidt
+  - Mohammed El-Kebir
+  id: doi:10.1186/s13015-025-00295-5
+  type: article
+  location: Algorithms for Molecular Biology 21, 5 (2026)
+  relationship: background
+  note: Sapling infers high-likelihood trees and backbone summaries. Included in the recent literature
+    refresh.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Partial result for practical-scale sampling. All five numbered mathematical theorems, active-subset
+    count transport, and actual feasible-tree prefix sampling are represented by complete Lean proof scripts.
+    General-graph counts allow cycles before deconvolution and handle equal and zero profiles for a fixed
+    root. No elaboration, compilation, axiom printing, Comparator, NanoDa, or Palomar run has been performed.
+    No unresolved proof holes in development; deliberate Challenge placeholders are excluded. The axioms
+    listed are the permitted intended standard set, not an executed dependency audit. Complexity analysis,
+    Python refinement, geometric expectation, and the published PPM matrix characterization are outside
+    the Lean targets.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: PPMSubsetChallenge.parent_count_eq_families
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.partition_iff_cover_rank
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.ranked_product_expansion
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.parent_count_mobius
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.ranked_rooted
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.ppm_feasible_rooted
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.abundance_nonnegative_iff
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.completion_partition
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.prefix_count_zero
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.prefix_count_full
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.prefix_count_positive
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.prefix_count_step
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.prefix_count_next
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.self_reduction_uniform
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.ppm_self_reduction_uniform
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.edge_marginal
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.separation_bounds
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.separation_unique
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.separation_count_one
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.ranked_parent_count
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.rejection_success_probability
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.root_component_count
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.empty_A_count
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.tree_count_recurrence
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.BCount_parentCount
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.ACount_parentCount
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.BCount_mobius
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.ACount_mobius
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+  - declaration: PPMSubsetChallenge.cyclic_self_reduction_uniform
+    file: palomar/PPMSubset/Solution.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: palomar/PPMSubset/comparator.json
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI ChatGPT multi-agent workspace
+    tool_setup: Parallel literature and repository audit; primary-source lookup; mathematical development;
+      Lean proof-script drafting and independent agent review; exact-arithmetic Python implementation
+      and independent exhaustive checks; PDF rendering and static metadata/package validation. Lean compilation
+      deliberately omitted at user request.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared Linux workspace
+    prompting_notes: Select untouched perfect-phylogeny problems, prioritize useful long-standing algorithmic
+      progress, write matching paper and Lean draft, prepare one Palomar package per question, and mark
+      partial results honestly.
+  spend_usd: not tracked
+  notes: The user directed the research. AI agents wrote and reviewed this draft. No human referee review,
+    source-author endorsement, or kernel acceptance is claimed.
+fidelity:
+  divergences: The paper and formal targets use the same child-partition model, rank proof of DAG root
+    reachability, full coefficient/Möbius identity, actual feasible-prefix self-reduction, factorial separation,
+    root-component restriction/gluing bijection, and active-subset count transport. As stated in the paper,
+    univariate polynomial coefficients formalize the count; the multivariate expression is equivalent
+    notation. Complexity and Python executable refinement are not Lean targets. Original PPM matrix equivalence
+    is an explicitly credited external characterization.
+review:
+  status: agent-reviewed, uncompiled
+  reviewers:
+  - Independent OpenAI mathematical review agents
+  notes: Separate agents reviewed the count/Möbius identity, tree bridge, actual prefix sampling, factorial
+    separation, cyclic root-component bijection, active-subset encoding equivalences, recurrence, and
+    Python algorithms. Challenge and Solution signatures statically compared. No Lean elaboration, kernel
+    audit, Comparator, NanoDa, human review, or Palomar submission.
+alignment:
+  namespace: PPMSubsetChallenge
+  statements:
+  - source: 'Theorem 1: parent partitions and root reachability'
+    lean: PPMSubsetChallenge.parent_count_eq_families
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: 'Theorem 2: full ranked inclusion-exclusion'
+    lean: PPMSubsetChallenge.partition_iff_cover_rank
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: 'Theorem 2: full ranked inclusion-exclusion'
+    lean: PPMSubsetChallenge.ranked_product_expansion
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: 'Theorem 2: full ranked inclusion-exclusion'
+    lean: PPMSubsetChallenge.parent_count_mobius
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: 'Theorem 1: parent partitions and root reachability'
+    lean: PPMSubsetChallenge.ranked_rooted
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: 'Theorem 1: parent partitions and root reachability'
+    lean: PPMSubsetChallenge.ppm_feasible_rooted
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 3 and conditional/marginal corollaries
+    lean: PPMSubsetChallenge.abundance_nonnegative_iff
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 3 and conditional/marginal corollaries
+    lean: PPMSubsetChallenge.completion_partition
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 3 and conditional/marginal corollaries
+    lean: PPMSubsetChallenge.prefix_count_zero
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 3 and conditional/marginal corollaries
+    lean: PPMSubsetChallenge.prefix_count_full
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 3 and conditional/marginal corollaries
+    lean: PPMSubsetChallenge.prefix_count_positive
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 3 and conditional/marginal corollaries
+    lean: PPMSubsetChallenge.prefix_count_step
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 3 and conditional/marginal corollaries
+    lean: PPMSubsetChallenge.prefix_count_next
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 3 and conditional/marginal corollaries
+    lean: PPMSubsetChallenge.self_reduction_uniform
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 3 and conditional/marginal corollaries
+    lean: PPMSubsetChallenge.ppm_self_reduction_uniform
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 3 and conditional/marginal corollaries
+    lean: PPMSubsetChallenge.edge_marginal
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: 'Theorem 4: factorial rejection separation'
+    lean: PPMSubsetChallenge.separation_bounds
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: 'Theorem 4: factorial rejection separation'
+    lean: PPMSubsetChallenge.separation_unique
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: 'Theorem 4: factorial rejection separation'
+    lean: PPMSubsetChallenge.separation_count_one
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: 'Theorem 4: factorial rejection separation'
+    lean: PPMSubsetChallenge.ranked_parent_count
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: 'Theorem 4: factorial rejection separation'
+    lean: PPMSubsetChallenge.rejection_success_probability
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 5 and active-subset counting/sampling corollaries
+    lean: PPMSubsetChallenge.root_component_count
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 5 and active-subset counting/sampling corollaries
+    lean: PPMSubsetChallenge.empty_A_count
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 5 and active-subset counting/sampling corollaries
+    lean: PPMSubsetChallenge.tree_count_recurrence
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 5 and active-subset counting/sampling corollaries
+    lean: PPMSubsetChallenge.BCount_parentCount
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 5 and active-subset counting/sampling corollaries
+    lean: PPMSubsetChallenge.ACount_parentCount
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 5 and active-subset counting/sampling corollaries
+    lean: PPMSubsetChallenge.BCount_mobius
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 5 and active-subset counting/sampling corollaries
+    lean: PPMSubsetChallenge.ACount_mobius
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+  - source: Theorem 5 and active-subset counting/sampling corollaries
+    lean: PPMSubsetChallenge.cyclic_self_reduction_uniform
+    module: PPMSubset.Solution
+    status: agent-reviewed-uncompiled
+acknowledgements: Lean 4, Mathlib, and the cited original PPM and subset-convolution authors.
