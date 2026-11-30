@@ -1,0 +1,290 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,microtype}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\title{Exact proportional least-squares search along tropical tree segments}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026\\\small Status: Partial; Lean source-reviewed and uncompiled}
+\begin{document}
+\maketitle
+\begin{abstract}
+The distance-shape inference example of Bhatt et al. profiles a positive scale parameter
+and samples points along tropical segments. We give an exact replacement for the
+optimization of a single proposed segment. For positive endpoints, nonnegative observed
+dissimilarities and nonnegative weights, the global segment optimum is found in
+$O(m\log m)$ arithmetic operations and comparisons, where $m$ is the number of
+coordinates. Rational data give rational optimizers and an exact certificate covering
+every point of every interval. The method includes a common-diameter path with the
+physical input trees as endpoints, and distinguishes proportional scaling from tropical
+additive projectivization. This is a deterministic optimization subroutine, not an exact
+posterior sampler or a global solver over all tree topologies.
+\end{abstract}
+
+\section{Question, prior work, and scope}
+Catalogue question \texttt{bhatt2026.4} asks for tropical optimization techniques in
+phylogenetic inference. Section 3 of Bhatt et al.~\cite{bhatt} uses proportional
+least-squares fitting and tropical segment proposals; its authors expressly describe
+the resulting accept--reject procedure as heuristic because the proposal density is
+unavailable. We address its one-segment optimization problem.
+
+Eliminating linear parameters from least squares is classical variable
+projection~\cite{golub}. Tropical segments are piecewise ordinary affine segments;
+we use their standard max-plus description. Talbut and Monod~\cite{talbut} give
+tropical descent algorithms for tropical statistical objectives. Ferry et al.~\cite{ferry}
+give exact optimization for sums of squared tropical distances. Those losses differ
+from proportional Euclidean least squares. Our proposed contribution is their explicit
+specialization to the distance-shape objective: a linear sweep after sorting, rational
+whole-interval certificates, and precise treatment of the representative used by the path.
+No claim that variable projection, breakpoint enumeration, or quadratic nonnegativity
+is new is intended. Independent novelty review remains pending.
+
+The repository audit excludes the existing packages on tropical medians, Stiefel
+regression, PCA, topology closure, evolutionary calibration and sticky means. It found
+no previous package for this question. The full audit and primary-source notes are
+included. The broad inference question remains \emph{Partial}: optimizing one chosen
+segment does not select a globally optimal topology, establish convergence of repeated
+moves, or repair a Metropolis--Hastings proposal.
+
+\section{The objective and the representative}
+Let $y_i\geq0$, $w_i\geq0$, $\sum_iw_i>0$, and let $z_i>0$. Define
+\[
+ L(z,\alpha)=\sum_{i=1}^m w_i(y_i-\alpha z_i)^2,\qquad
+ C=\sum_iw_iy_i^2,\quad P=\sum_iw_iy_iz_i,\quad Q=\sum_iw_iz_i^2.
+\]
+The source uses positive scale $\alpha$. In the ordinary case $P>0$ this has an
+attained minimum. If all positively weighted observations vanish, $P=C=0$:
+the infimum for $\alpha>0$ is zero and is not attained. Our implementation returns
+the attained nonnegative-scale optimum $\alpha=0$ in this explicitly distinguished
+boundary case. All other results and the primary inference setting use $P>0$.
+
+\begin{lemma}[Scale profiling]\label{lem:profile}
+For $Q\ne0$,
+\[
+ L(z,\alpha)=C-2\alpha P+\alpha^2Q
+ = C-\frac{P^2}{Q}+Q\left(\alpha-\frac P Q\right)^2.
+\]
+If $P,Q>0$, the unique optimal positive scale is $P/Q$ and the profiled energy is
+$E(z)=C-P^2/Q$. Scaling $z$ by any positive constant leaves $E(z)$ unchanged.
+\end{lemma}
+\begin{proof}
+Expand each square and collect the three finite sums. Completing the square gives
+the identity; the remaining square is nonnegative and vanishes exactly at $P/Q$.
+Under $z\mapsto sz$, $P$ becomes $sP$ and $Q$ becomes $s^2Q$.
+\end{proof}
+
+Proportional fitting removes multiplicative scale. It does not identify additive
+tropical representatives. For example, take unit weights and $y=u=(1,2,2)$.
+Then $E(u)=0$ whereas $E(u+\mathbf1)=9-14^2/22=1/11$. Both are positive
+three-taxon ultrametrics. Consequently an implementation must specify which
+physical distance vector represents a projective point.
+
+Let $u,v>0$ and put $\tau_i=v_i-u_i$, $\ell=\min_i\tau_i$ and
+$r=\max_i\tau_i$. The raw representative of their tropical segment is
+$x_i(t)=\max(u_i+t,v_i)$ for $t\in[\ell,r]$. The algorithm works for this
+specified path, without asserting that its upper endpoint is the physical vector $u$.
+For physical endpoints of a common diameter $H=\max_i u_i=\max_i v_i$, use instead
+\begin{equation}\label{eq:path}
+ z_i(t)=\max(u_i+t,v_i)-\max(0,t),\qquad t\in[\ell,r].
+\end{equation}
+The common diameter is part of the input choice, not an invariance of the observations.
+
+\begin{proposition}[Calibrated path]\label{prop:path}
+The path~\eqref{eq:path} is positive, has all coordinates at most $H$, and has
+diameter $H$. Its endpoints are $z(\ell)=v$ and $z(r)=u$. If $u,v$ satisfy every
+ultrametric three-point inequality, so does every $z(t)$.
+\end{proposition}
+\begin{proof}
+For $t\leq0$, $z_i(t)\geq v_i>0$; for $t\geq0$, $z_i(t)\geq u_i>0$.
+Both arguments inside the maximum are at most $H+\max(0,t)$. A coordinate
+with $v_i=H$ attains $H$ when $t\leq0$, and one with $u_i=H$ does so when
+$t\geq0$. Equal endpoint maxima imply $\ell\leq0\leq r$.
+The inequalities $\ell\leq v_i-u_i\leq r$ give the two endpoint formulas.
+For three-point closure, if $a\leq\max(b,c)$ and $d\leq\max(e,f)$, then
+\[
+ \max(a+t,d)\leq\max\{\max(b+t,e),\max(c+t,f)\}.
+\]
+Subtracting the same $\max(0,t)$ from all entries preserves this inequality.
+Symmetry of the input distances is preserved as well. The diagonal is set to zero
+after the off-diagonal calculation. Positive symmetric three-point coordinates
+are the usual equidistant-tree encoding.
+\end{proof}
+
+\section{The complete interval calculation}
+Split $[\ell,r]$ at the distinct coordinate thresholds $\tau_i$ and, in normalized
+mode, at zero. There are at most $m$ nondegenerate cells. On every closed cell,
+$z_i(t)=s_it+b_i$ with fixed $s_i,b_i$; formulas agree at tied endpoints.
+For the raw path $s_i\in\{0,1\}$. For~\eqref{eq:path}, subtract one from
+every slope on the positive side of zero. Set
+\[
+ a=\sum_iw_iy_is_i,\quad b=\sum_iw_iy_ib_i,\quad c=\sum_iw_is_i^2,
+ \quad d=\sum_iw_is_ib_i,\quad e=\sum_iw_ib_i^2.
+\]
+Then $E(z(t))=C-R(t)$ where
+\begin{equation}\label{eq:ratio}
+ R(t)=\frac{(at+b)^2}{ct^2+2dt+e}.
+\end{equation}
+
+\begin{theorem}[Exact candidates]\label{thm:candidates}
+Let $[L,U]$ be any nonempty closed interval on which
+$at+b>0$ and $ct^2+2dt+e>0$. A global maximizer of~\eqref{eq:ratio}
+is among $L,U$ and, when $ad-bc\ne0$ and it belongs to the interval,
+\[
+ t_* = \frac{bd-ae}{ad-bc}.
+\]
+The assertion holds for a singleton interval, zero slopes, repeated breakpoints,
+and constant ratios. For a finite nonempty collection of such intervals, a
+global maximizer over all cells is obtained by comparing their candidate values.
+\end{theorem}
+\begin{proof}
+The positive denominator gives continuity and attainment on a compact interval.
+Direct differentiation yields
+\[
+ R'(t)=\frac{2(at+b)((ad-bc)t+(ae-bd))}{(ct^2+2dt+e)^2}.
+\]
+An interior maximum has zero derivative. Since $at+b>0$, either $ad-bc\ne0$
+and its location is $t_*$, or $ad-bc=ae-bd=0$. In the latter case the
+derivative vanishes throughout the interval, so the function is constant and an
+endpoint is optimal. If $ad-bc=0$ but $ae-bd\ne0$, no interior maximum is
+possible. Selecting the largest of finitely many cell maxima proves the last claim.
+\end{proof}
+
+\paragraph{Algorithm and arithmetic bound.}
+Sort and group the thresholds. Maintain the five sums $a,b,c,d,e$. At a switch
+of coordinate $i$, its old intercept $v_i$ changes to $u_i$ and its slope
+increases by one. This changes each of the five sums in constant work. The
+single normalization event at zero changes all slopes by minus one and takes
+$O(m)$ work. Thus after $O(m\log m)$ sorting, there are $O(m)$ coefficient
+updates and candidates. Every calculation is rational for rational input,
+including $t_*$, the energy and the fitted scale. This is an arithmetic-operation
+bound, not a unit-cost claim about arbitrary-size rational numerators. The
+reference uses exact fractions, $O(m)$ storage, and no iteration or size cap.
+The proof of the bound is this explicit event accounting; the implementation
+and operation count are not compiled Lean programs.
+
+\section{Certificates for the whole segment}
+An attained proposed score $K$ is a global upper bound for $R$ on one cell
+exactly when
+\begin{equation}\label{eq:certificate}
+ G(t)=(Kc-a^2)t^2+(2Kd-2ab)t+(Ke-b^2)\geq0
+ \quad\text{for every }t\in[L,U].
+\end{equation}
+This equivalence uses the strictly positive denominator, not a numerical tolerance.
+
+\begin{theorem}[Interval certificate]\label{thm:certificate}
+For $G(t)=At^2+Bt+C_0$ on $[L,U]$, checking the two endpoints and,
+when $A>0$, the vertex $-B/(2A)$ if it lies strictly inside the interval,
+is sufficient and necessary for nonnegativity on the entire interval.
+If~\eqref{eq:certificate} holds on every cell of a covering and $K$ is attained
+by a point of that covering, that point globally minimizes the profiled energy.
+\end{theorem}
+\begin{proof}
+Singleton intervals are immediate. For $A\leq0$, use the chord identity
+\begin{align*}
+ (U-L)G(t)&=(U-t)G(L)+(t-L)G(U)\\
+ &\quad-A(t-L)(U-t)(U-L).
+\end{align*}
+All three terms on the right are nonnegative when the endpoint checks pass.
+For $A>0$, completing the square gives
+$G(t)=A(t+B/(2A))^2+G(-B/(2A))$. If the vertex lies in the interval,
+its value is the minimum. If it lies to the left, factor
+$G(t)-G(L)=(t-L)(A(t+L)+B)\geq0$; the right case is symmetric.
+Necessity follows by evaluating at checked points. Dividing~\eqref{eq:certificate}
+by the denominator gives $R(t)\leq K$. A common cover and attainment then give
+$C-K\leq E(z(t))$ everywhere.
+\end{proof}
+
+The independent verifier recomputes the affine formula for each cell, checks that
+the exact knot list covers the domain without a gap, and checks the quadratic
+certificate. It deliberately recomputes coefficients from coordinates, rather than
+trusting the incremental solver. It uses $O(m^2)$ arithmetic in the worst case.
+Its conclusions certify a whole continuum of parameters. The Python-to-Lean
+implementation refinement is not claimed.
+
+\section{Example, validation, and remaining work}
+Order four-taxon coordinates as $12,13,14,23,24,34$ and take unit weights with
+\[
+ u=(2,5,5,5,5,3),\quad v=(3,5,5,5,5,2),\quad y=(2,4,4,4,4,2).
+\]
+Both endpoints are positive, fully resolved ultrametrics. In normalized mode the
+leftmost optimum is
+\[
+ t=-20/43,\qquad \alpha=86/109,\qquad E=16/109.
+\]
+It is strictly inside the cell $[-1,0]$; testing only tropical breakpoints misses it.
+The symmetric positive parameter gives the second optimum.
+
+The exact checks validate 263 certificates, including degenerate cases, and 4,788
+independent parameter comparisons and ultrametric checks. They reject 1,006 altered
+certificates. Tests support the implementation and do not replace the universal
+interval proof. The optional zero-data boundary uses $\alpha\geq0$, as stated above.
+
+Repeated exact segment minimizations cannot increase the objective if the current
+physical point is an endpoint. There is no claim of reaching the globally best
+tree. Over the entire ultrametric cone, positive rescaling can be absorbed into
+the tree itself, so profiling does not remove the difficulty of classical least-squares
+ultrametric fitting. Its known hardness and older algorithms remain prior
+work~\cite{kriv}. Useful next steps are globally certified search over collections
+of segments and convergence conditions for a specified move-selection rule.
+
+\section{Formal correspondence and review status}
+The Lean draft uses the same scalar identities, extremum argument and interval
+certificates. Every statement below is independently repeated in Challenge and
+Solution. The sole intentional proof holes are in Challenge. Source comparison and
+mathematical review have been performed; Lean elaboration, kernel checks, axiom
+audits, Comparator and NanoDa have \emph{not} been run. No Palomar submission or
+human review is claimed.
+
+\begin{center}\small
+\begin{tabular}{p{.29\textwidth}p{.63\textwidth}}
+\toprule
+Paper component & Lean declarations in \texttt{TropicalLineSearch}\\
+\midrule
+Lemma~\ref{lem:profile} and representative example &
+\texttt{loss\_expansion}, \texttt{completed\_square}, \texttt{positive\_scale\_optimum},
+\texttt{unique\_scale\_optimum}, \texttt{scale\_invariance}, \texttt{shift\_obstruction};\newline \texttt{weighted\_square\_positive}, \texttt{weighted\_data\_dichotomy}, \texttt{zero\_data\_profile}, \texttt{zero\_data\_positive\_loss}\\
+Proposition~\ref{prop:path}, coordinate regimes &
+\texttt{normalized\_positive}, \texttt{normalized\_upper}, \texttt{normalized\_left},
+\texttt{normalized\_right}, \texttt{normalized\_attains}, \texttt{threshold\_bounds}, \texttt{affine\_regime}, \texttt{raw\_affine\_regime},
+\texttt{max\_three\_point}, \texttt{normalized\_three\_point}\\
+Theorem~\ref{thm:candidates} &
+\texttt{affine\_dot}, \texttt{affine\_square}, \texttt{affine\_profile}, \texttt{ratio\_hasDerivAt}, \texttt{piece\_optimum}, \texttt{finite\_piece\_optimum}\\
+Theorem~\ref{thm:certificate} &
+\texttt{quadratic\_chord}, \texttt{quadratic\_nonneg\_concave},
+\texttt{quadratic\_vertex\_identity}, \texttt{quadratic\_nonneg\_vertex},
+\texttt{quadratic\_nonneg\_left}, \texttt{quadratic\_nonneg\_right},
+\texttt{ratio\_certificate}, \texttt{certificate\_global}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The formal core works with off-diagonal three-point coordinates and finite
+collections of valid affine intervals. Classical tree realization, automatic
+construction/sorting of the interval partition, rational operation counting and
+the Python implementation are explicitly outside that core. No hypothesis assumes
+the desired interval optimum or nonnegativity certificate.
+
+\begin{thebibliography}{9}\small
+\bibitem{bhatt} S. Bhatt et al. \emph{Phylogenetics in a Warm Place: Computational
+Aspects of the Tropical Grassmannian}. Bull. Math. Biol. 88, 219 (2026).
+\href{https://doi.org/10.1007/s11538-026-01773-6}{doi:10.1007/s11538-026-01773-6}.
+\bibitem{golub} G. H. Golub and V. Pereyra. \emph{The Differentiation of
+Pseudo-Inverses and Nonlinear Least Squares Problems Whose Variables Separate}.
+SIAM J. Numer. Anal. 10 (1973), 413--432.
+\href{https://doi.org/10.1137/0710036}{doi:10.1137/0710036}.
+\bibitem{talbut} R. Talbut and A. Monod. \emph{Tropical gradient descent}.
+J. Global Optim. 93 (2025), 413--449.
+\href{https://doi.org/10.1007/s10898-025-01533-1}{doi:10.1007/s10898-025-01533-1}.
+\bibitem{ferry} K. Ferry, B. Lin, C. Am\'endola, A. Monod and R. Yoshida.
+\emph{Tropical Fr\'echet means: a polyhedral approach to exact optimization}.
+J. Symbolic Comput. 137 (2026), 102572.
+\href{https://doi.org/10.1016/j.jsc.2026.102572}{doi:10.1016/j.jsc.2026.102572}.
+\bibitem{kriv} M. K\v riv\'anek and J. Mor\'avek.
+\emph{NP-hard problems in hierarchical-tree clustering}.
+Acta Inform. 23 (1986), 311--323.
+\href{https://doi.org/10.1007/BF00289116}{doi:10.1007/BF00289116}.
+\end{thebibliography}
+\end{document}
