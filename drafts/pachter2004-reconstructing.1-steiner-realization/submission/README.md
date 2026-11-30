@@ -1,7 +1,6 @@
 # Palomar source package
 
-Status: **Claimed mathematical transport theorem; source-reviewed Lean draft**.
-The archive is source-ready and has not been compiled or submitted.
+The pinned Lean build and axiom audit passed for the four conditional witness targets. Palomar submission remains pending.
 
 `palomar-source.zip` places the Lean project at its root:
 
@@ -27,8 +26,7 @@ SteinerRealizationChallenge.explicit_table_arithmetic
 ```
 
 The supplied Comparator permits only `propext`, `Quot.sound`, and
-`Classical.choice`, and enables NanoDa for a future validation run. No actual
-axiom output or external validation result is asserted. Exact source inventory
+`Classical.choice`, and enables NanoDa for a future validation run. The audited targets depend only on those axioms. Comparator and NanoDa replay remain pending. Exact source inventory
 and hashes accompany the archive.
 
 To rebuild the archive from the question directory:

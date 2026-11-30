@@ -2,7 +2,7 @@
 
 **Question:** `pachter2004-reconstructing.1`  
 **Status: Claimed** — a finite witness transport theorem, with a clearly scoped,
-source-reviewed Lean draft. **No Lean compilation or Palomar run was performed.**
+Lean formalization. The pinned build and axiom audit passed for the four Palomar targets.
 
 Pachter and Speyer's 2004 generalized Hakimi–Yau problem asks for a graph of
 least total edge length realizing an `m`-distance map. Their original input is
@@ -47,8 +47,7 @@ kernel-checked proof of an NP-completeness theorem. See
 
 The independent Palomar Challenge repeats the definitions; it does not import
 the Solution. The library and Solution have no `sorry`, `admit` or custom
-axioms. The Challenge has four expected target holes. Compilation was omitted
-as requested, so source review must not be described as kernel verification.
+axioms. The Challenge has four expected target holes. Comparator, NanoDa and external Palomar submission remain pending.
 
 ## Contents
 
@@ -104,5 +103,4 @@ do not establish the inspected unrestricted hidden-vertex optimization target.
 Novelty remains subject to specialist review.
 
 The next useful work is a smaller bound, a practical solver, higher-order
-fixed-parameter hardness, and a full graph-level formalization. No catalogue
-status is changed by this directory.
+fixed-parameter hardness, and a full graph-level formalization.

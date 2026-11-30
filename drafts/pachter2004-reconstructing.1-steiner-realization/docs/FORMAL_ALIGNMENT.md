@@ -1,8 +1,6 @@
 # Formal statement and trust-boundary audit
 
-Status: **source-reviewed draft, uncompiled**. This file distinguishes proved
-draft source from mathematical applications, and neither is described as a
-completed kernel check.
+The pinned Lean build and axiom audit passed for all four targets. The table records the mathematical applications and the statements checked in Lean.
 
 | Paper content | Lean declaration or boundary |
 |---|---|
@@ -55,9 +53,7 @@ recorded in `REVIEW.md` when available.
 Static checks confirm exact shared definitions and exact theorem statement
 text in Challenge/Solution, no Challenge import from Solution, and zero proof
 placeholders or custom axioms in the solution/library. The Challenge has four
-intentional target holes, as in the reference layout. No typechecking,
-elaboration, kernel validation, `#print axioms`, Comparator, NanoDa or external
-Palomar submission has run. The provided audit script is for a future run.
+intentional target holes, as in the reference layout. The pinned build and `#print axioms` audit passed. Comparator, NanoDa and external Palomar submission remain pending.
 
 ## Supplementary source
 

@@ -1,6 +1,6 @@
 # Review record
 
-**Status:** source and mathematical review; no Lean compilation.
+**Status:** The pinned build and axiom audit passed for all four targets.
 
 An independent research agent reviewed the final witness definitions,
 pairwise-only interface, recursive cost proofs, protected cardinality proof,
