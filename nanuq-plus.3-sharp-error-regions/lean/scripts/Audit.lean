@@ -7,6 +7,7 @@ import all QuartetErrors.Channel
 import all QuartetErrors.Interval
 import all QuartetErrors.Margins
 import all QuartetErrors.FourCycle
+import all QuartetErrors.Preservers
 import all QuartetErrors.Main
 import all QuartetErrors.Solution
 -- One `import all` line per module of the libraries, so that proofs are visible to the dependency
@@ -77,7 +78,15 @@ meta def paperResults : List (String × Name) :=
    ("Proposition 6: zero-coordinate obstruction", ``QuartetErrors.positive_survives),
    ("Proposition 6: positive tree witness", ``QuartetErrors.positive_tree_attainer),
    ("Theorem 7", ``QuartetErrors.four_cycle_inverse),
-   ("Corollary 8", ``QuartetErrors.tree_cycle_ambiguity)]
+   ("Corollary 8", ``QuartetErrors.tree_cycle_ambiguity),
+   ("Theorem 9a: all cut preservers", ``QuartetErrors.cut_preserver_iff),
+   ("Theorem 9b: all tree preservers", ``QuartetErrors.tree_preserver_iff),
+   ("Theorem 10a: cut probes", ``QuartetErrors.cut_preserver_probes_iff),
+   ("Theorem 10b: tree probes", ``QuartetErrors.tree_preserver_probes_iff),
+   ("Corollary 11a: tree safety", ``QuartetErrors.tree_preserver_small_error_iff),
+   ("Corollary 11b: cut safety", ``QuartetErrors.cut_preserver_small_error_iff),
+   ("Proposition 12a: tree cutoff", ``QuartetErrors.tree_preserver_cutoff_sharp),
+   ("Proposition 12b: cut cutoff", ``QuartetErrors.cut_preserver_cutoff_sharp)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/PaperName/comparator.json`), as the Solution restates them. -/
@@ -97,7 +106,15 @@ meta def solutionResults : List Name :=
    ``QuartetErrorsChallenge.positive_survives,
    ``QuartetErrorsChallenge.positive_tree_attainer,
    ``QuartetErrorsChallenge.four_cycle_inverse,
-   ``QuartetErrorsChallenge.tree_cycle_ambiguity]
+   ``QuartetErrorsChallenge.tree_cycle_ambiguity,
+   ``QuartetErrorsChallenge.cut_preserver_iff,
+   ``QuartetErrorsChallenge.tree_preserver_iff,
+   ``QuartetErrorsChallenge.cut_preserver_probes_iff,
+   ``QuartetErrorsChallenge.tree_preserver_probes_iff,
+   ``QuartetErrorsChallenge.tree_preserver_small_error_iff,
+   ``QuartetErrorsChallenge.cut_preserver_small_error_iff,
+   ``QuartetErrorsChallenge.tree_preserver_cutoff_sharp,
+   ``QuartetErrorsChallenge.cut_preserver_cutoff_sharp]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

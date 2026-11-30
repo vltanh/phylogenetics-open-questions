@@ -23,6 +23,14 @@ TARGETS = [
     ('Margins', 'positive_tree_attainer', 'hq h01 h12 hmin hspread', 'Proposition 6: positive tree witness'),
     ('FourCycle', 'four_cycle_inverse', 'hq hmin h20 h21', 'Theorem 7'),
     ('FourCycle', 'tree_cycle_ambiguity', 'hq h01 h12 hmin', 'Corollary 8'),
+    ('Preservers', 'cut_preserver_iff', 'hM', 'Theorem 9a: all cut preservers'),
+    ('Preservers', 'tree_preserver_iff', 'hM', 'Theorem 9b: all tree preservers'),
+    ('Preservers', 'cut_preserver_probes_iff', 'hM', 'Theorem 10a: cut probes'),
+    ('Preservers', 'tree_preserver_probes_iff', 'hM', 'Theorem 10b: tree probes'),
+    ('Preservers', 'tree_preserver_small_error_iff', 'hM he he2 hb', 'Corollary 11a: tree safety'),
+    ('Preservers', 'cut_preserver_small_error_iff', 'hM he he2 hb', 'Corollary 11b: cut safety'),
+    ('Preservers', 'tree_preserver_cutoff_sharp', '', 'Proposition 12a: tree cutoff'),
+    ('Preservers', 'cut_preserver_cutoff_sharp', '', 'Proposition 12b: cut cutoff'),
 ]
 
 
@@ -43,7 +51,7 @@ def main():
         sig = signature((LEAN / 'QuartetErrors' / f'{module}.lean').read_text(), name)
         challenge.extend([f'/-- {label}. -/', sig + ' := by\n  sorry', ''])
         solution.extend([f'/-- {label}; exactly the library statement. -/',
-                         sig + f' := by\n  exact QuartetErrors.{name} {args}', ''])
+                         sig + f' := by\n  exact QuartetErrors.{name} {args}'.rstrip(), ''])
     for name, lines in [('Challenge', challenge), ('Solution', solution)]:
         lines.extend(['end QuartetErrorsChallenge', ''])
         (OUT / f'{name}.lean').write_text('\n'.join(lines))

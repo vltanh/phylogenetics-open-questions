@@ -2,12 +2,16 @@
 version: v0.4
 project:
   name: Sharp error budgets for quartet reticulation signals
-  description: A constructive partial answer to catalogue question nanuq-plus.3. Under a three-state row-stochastic
-    confusion channel with conditional error cap epsilon in every true state, this draft proves the exact
-    attainable region of every truncated equality spoke, sharp tree and cut margins, exact deterministic
-    coordinate-box corrections, finite-positive tree attainment, and an explicit positive 4-cycle realization
-    of the same observed vector. All numbered paper statements have complete Lean proof-script drafts.
-    Source-reviewed and mathematically reviewed; compilation and kernel certification are pending.
+  description: 'A constructive partial answer to catalogue question nanuq-plus.3. Under a three-state
+    row-stochastic confusion channel with conditional error cap epsilon in every true state, this draft
+    proves the exact attainable region of every truncated equality spoke, sharp tree and cut margins,
+    exact deterministic coordinate-box corrections, finite-positive tree attainment, and an explicit positive
+    4-cycle realization of the same observed vector. All numbered paper statements have complete Lean
+    proof-script drafts. Source-reviewed and mathematically reviewed; compilation and kernel certification
+    are pending. The extension completely classifies all stochastic channels preserving the tree and cut
+    loci, including singular and constant cases, gives an exact ten-probe certificate and sharp symmetric-only
+    error cutoffs 2/3 and 1/2. Overall catalogue status: Partial; local theorem status: Claimed with reviewed
+    uncompiled proof scripts.'
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -52,13 +56,37 @@ sources:
     Lemma 10 and Example 4 Equation (8) provide the latter; our second and third coordinates are exchanged.
     Section 7 already treats its triangular image. The graph-process derivation is not formalized.
   author_endorsement: not-contacted
+- title: Linear Preserver Problems
+  authors:
+  - Chi-Kwong Li
+  - Stephen Pierce
+  type: article
+  id: doi:10.1080/00029890.2001.11919790
+  location: American Mathematical Monthly 108, 591–605 (2001)
+  relationship: background
+  note: General linear-preserver viewpoint only. The complete three-state classification is proved directly;
+    no general preserver theorem is assumed.
+  author_endorsement: not-contacted
+- title: Weighting by Gene Tree Uncertainty Improves Accuracy of Quartet-based Species Trees
+  authors:
+  - Chao Zhang
+  - Siavash Mirarab
+  type: article
+  id: doi:10.1093/molbev/msac215
+  location: Molecular Biology and Evolution 39, msac215 (2022)
+  relationship: background
+  note: Prior MSC+Error model includes retaining the true quartet or resetting to a possibly biased distribution.
+    We do not claim resetting or symmetric errors as new models.
+  author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: All eight numbered results in the manuscript are covered by 16 source-reviewed, uncompiled Lean
+  scope: All twelve numbered results in the manuscript are covered by 24 source-reviewed, uncompiled Lean
     proof declarations. Ordered-coordinate hypotheses are explicit. The model is a local three-state conditional-error
     channel; no whole-network consistency or sequence-error estimation is asserted. No compiler, kernel
     audit, Comparator, or NanoDa run has occurred. No custom axioms or proof admissions appear in the
-    proof library or Solution; the Challenge has deliberate placeholders.
+    proof library or Solution; the Challenge has deliberate placeholders. The preserver classification
+    assumes only stochasticity, with no rank hypothesis. The ten distinct probes include the star and
+    vertex boundary distributions. Two explicit endpoint matrices establish sharp cutoffs.
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
@@ -126,6 +154,38 @@ status:
     file: lean/QuartetErrors/FourCycle.lean
     sorry_count: 0
     comparator_config: lean/palomar/QuartetErrors/comparator.json
+  - declaration: QuartetErrors.cut_preserver_iff
+    file: lean/QuartetErrors/Preservers.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/QuartetErrors/comparator.json
+  - declaration: QuartetErrors.tree_preserver_iff
+    file: lean/QuartetErrors/Preservers.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/QuartetErrors/comparator.json
+  - declaration: QuartetErrors.cut_preserver_probes_iff
+    file: lean/QuartetErrors/Preservers.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/QuartetErrors/comparator.json
+  - declaration: QuartetErrors.tree_preserver_probes_iff
+    file: lean/QuartetErrors/Preservers.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/QuartetErrors/comparator.json
+  - declaration: QuartetErrors.tree_preserver_small_error_iff
+    file: lean/QuartetErrors/Preservers.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/QuartetErrors/comparator.json
+  - declaration: QuartetErrors.cut_preserver_small_error_iff
+    file: lean/QuartetErrors/Preservers.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/QuartetErrors/comparator.json
+  - declaration: QuartetErrors.tree_preserver_cutoff_sharp
+    file: lean/QuartetErrors/Preservers.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/QuartetErrors/comparator.json
+  - declaration: QuartetErrors.cut_preserver_cutoff_sharp
+    file: lean/QuartetErrors/Preservers.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/QuartetErrors/comparator.json
 automation:
   methods:
   - method: agent
@@ -149,14 +209,18 @@ fidelity:
   divergences: The proof scripts follow the manuscript arguments. The local CF formulas are definitions,
     not an assumed graph-process theorem. The 4-cycle inverse target exposes exactly the displayed rational
     parameters. Ordered-coordinate hypotheses in the box and margin theorems are retained explicitly.
-    Formal compilation remains pending.
+    Formal compilation remains pending. The 24 targets include both universal-preserver iff statements,
+    both finite-probe iff statements, both low-error iff statements, and both sharp endpoint matrices.
+    The six permutations are explicitly enumerated in the pure definitions.
 review:
   status: self-assessed
   reviewers:
   - research agent
   - coordinating agent
   notes: Mathematical/source review and finite exact checks completed. Lean elaboration, axiom dependency
-    audit, Comparator, and NanoDa pending. Source status is not kernel certification.
+    audit, Comparator, and NanoDa pending. Source status is not kernel certification. The coordinating
+    agent independently reviewed all preserver cases and both cutoff matrices. An exact rational row-space
+    checker validates all 81 four-sample patterns and all 27 label assignments.
 alignment:
   namespace: QuartetErrorsChallenge
   status: source-reviewed-uncompiled
@@ -241,5 +305,47 @@ alignment:
     module: QuartetErrors.Solution
     status: source-reviewed-uncompiled
     note: Identical statement signature to the proof library; complete draft script, not compiled.
+  - source: 'Theorem 9a: all cut preservers'
+    lean: QuartetErrorsChallenge.cut_preserver_iff
+    module: QuartetErrors.Solution
+    status: source-reviewed-uncompiled
+    note: Identical statement signature to the proof library; complete draft script, not compiled.
+  - source: 'Theorem 9b: all tree preservers'
+    lean: QuartetErrorsChallenge.tree_preserver_iff
+    module: QuartetErrors.Solution
+    status: source-reviewed-uncompiled
+    note: Identical statement signature to the proof library; complete draft script, not compiled.
+  - source: 'Theorem 10a: cut probes'
+    lean: QuartetErrorsChallenge.cut_preserver_probes_iff
+    module: QuartetErrors.Solution
+    status: source-reviewed-uncompiled
+    note: Identical statement signature to the proof library; complete draft script, not compiled.
+  - source: 'Theorem 10b: tree probes'
+    lean: QuartetErrorsChallenge.tree_preserver_probes_iff
+    module: QuartetErrors.Solution
+    status: source-reviewed-uncompiled
+    note: Identical statement signature to the proof library; complete draft script, not compiled.
+  - source: 'Corollary 11a: tree safety'
+    lean: QuartetErrorsChallenge.tree_preserver_small_error_iff
+    module: QuartetErrors.Solution
+    status: source-reviewed-uncompiled
+    note: Identical statement signature to the proof library; complete draft script, not compiled.
+  - source: 'Corollary 11b: cut safety'
+    lean: QuartetErrorsChallenge.cut_preserver_small_error_iff
+    module: QuartetErrors.Solution
+    status: source-reviewed-uncompiled
+    note: Identical statement signature to the proof library; complete draft script, not compiled.
+  - source: 'Proposition 12a: tree cutoff'
+    lean: QuartetErrorsChallenge.tree_preserver_cutoff_sharp
+    module: QuartetErrors.Solution
+    status: source-reviewed-uncompiled
+    note: Identical statement signature to the proof library; complete draft script, not compiled.
+  - source: 'Proposition 12b: cut cutoff'
+    lean: QuartetErrorsChallenge.cut_preserver_cutoff_sharp
+    module: QuartetErrors.Solution
+    status: source-reviewed-uncompiled
+    note: Identical statement signature to the proof library; complete draft script, not compiled.
+  question_status: Partial
+  local_result_status: Claimed; source-reviewed, uncompiled
 acknowledgements: Lean 4, Mathlib, and the original authors. This follows the repository Fischer extremum
   reference layout.

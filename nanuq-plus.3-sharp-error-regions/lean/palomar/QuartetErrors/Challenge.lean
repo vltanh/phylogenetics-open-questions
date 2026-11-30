@@ -114,4 +114,51 @@ theorem tree_cycle_ambiguity {q : Vec} (hq : Prob q)
     (∀ e : ℝ, 0 ≤ e → e ≤ 1 → e < q 1 - q 2 → ¬ AnyTreeFeasible e q) := by
   sorry
 
+/-- Theorem 9a: all cut preservers. -/
+theorem cut_preserver_iff {M : Channel} (hM : Stochastic M) :
+    CutPreserving M ↔ CutCollapse M ∨
+      ∃ a s, -(1 / 2) ≤ a ∧ a ≤ 1 ∧ M = scaledPerm a s := by
+  sorry
+
+/-- Theorem 9b: all tree preservers. -/
+theorem tree_preserver_iff {M : Channel} (hM : Stochastic M) :
+    TreePreserving M ↔ TreeCollapse M ∨
+      ∃ a s, 0 ≤ a ∧ a ≤ 1 ∧ M = scaledPerm a s := by
+  sorry
+
+/-- Theorem 10a: cut probes. -/
+theorem cut_preserver_probes_iff {M : Channel} (hM : Stochastic M) :
+    CutPreserving M ↔ ProbePasses CutPoint M := by
+  sorry
+
+/-- Theorem 10b: tree probes. -/
+theorem tree_preserver_probes_iff {M : Channel} (hM : Stochastic M) :
+    TreePreserving M ↔ ProbePasses TreePoint M := by
+  sorry
+
+/-- Corollary 11a: tree safety. -/
+theorem tree_preserver_small_error_iff {M : Channel} {e : ℝ}
+    (hM : Stochastic M) (he : 0 ≤ e) (he2 : e < 2 / 3) (hb : ErrorBound e M) :
+    TreePreserving M ↔ ∃ a, 1 - 3 * e / 2 ≤ a ∧ a ≤ 1 ∧ M = scaledPerm a 0 := by
+  sorry
+
+/-- Corollary 11b: cut safety. -/
+theorem cut_preserver_small_error_iff {M : Channel} {e : ℝ}
+    (hM : Stochastic M) (he : 0 ≤ e) (he2 : e < 1 / 2) (hb : ErrorBound e M) :
+    CutPreserving M ↔ ∃ a, 1 - 3 * e / 2 ≤ a ∧ a ≤ 1 ∧ M = scaledPerm a 0 := by
+  sorry
+
+/-- Proposition 12a: tree cutoff. -/
+theorem tree_preserver_cutoff_sharp :
+    Stochastic treeCutoffChannel ∧ ErrorBound (2 / 3) treeCutoffChannel ∧
+    TreePreserving treeCutoffChannel ∧ ¬ ∃ a, treeCutoffChannel = scaledPerm a 0 := by
+  sorry
+
+/-- Proposition 12b: cut cutoff. -/
+theorem cut_preserver_cutoff_sharp :
+    Stochastic (scaledPerm (-(1 / 2)) 3) ∧ ErrorBound (1 / 2) (scaledPerm (-(1 / 2)) 3) ∧
+    CutPreserving (scaledPerm (-(1 / 2)) 3) ∧
+    ¬ ∃ a, scaledPerm (-(1 / 2)) 3 = scaledPerm a 0 := by
+  sorry
+
 end QuartetErrorsChallenge

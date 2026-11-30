@@ -30,7 +30,7 @@ def main():
     assert re.findall(r'^import (.+)$', challenge, re.M) == ['QuartetErrors.Defs']
     assert re.findall(r'^import (.+)$', solution, re.M) == ['QuartetErrors.Main']
     names = [name for _, name, _, _ in targets]
-    assert len(names) == len(set(names)) == 16
+    assert len(names) == len(set(names)) == 24
     for text in [challenge, solution]:
         assert re.findall(r'^theorem (\w+)', text, re.M) == names
     for module, name, args, _ in targets:
@@ -38,10 +38,10 @@ def main():
         signature = normalize(package_targets.signature(original, name))
         assert normalize(package_targets.signature(challenge, name)) == signature, name
         assert normalize(package_targets.signature(solution, name)) == signature, name
-        assert f'exact QuartetErrors.{name} {args}' in solution, name
-    assert len(re.findall(r'\bsorry\b', strip_comments(challenge))) == 16
+        assert f'exact QuartetErrors.{name} {args}'.rstrip() in solution, name
+    assert len(re.findall(r'\bsorry\b', strip_comments(challenge))) == 24
     proof_files = sorted((LEAN / 'QuartetErrors').glob('*.lean')) + [PALOMAR / 'Solution.lean']
-    assert len(proof_files) == 7
+    assert len(proof_files) == 8
     for path in proof_files:
         assert not re.search(r'\b(sorry|admit|axiom|unsafe)\b', strip_comments(path.read_text())), path
     config = json.loads((PALOMAR / 'comparator.json').read_text())
@@ -76,7 +76,7 @@ def main():
         schema_status = 'v0.4 metadata valid'
     print({'targets': len(names), 'identical_signatures': len(names),
            'proof_files_without_admissions': len(proof_files),
-           'challenge_placeholders': 16, 'schema': schema_status,
+           'challenge_placeholders': 24, 'schema': schema_status,
            'lean_compilation': 'not run', 'kernel_comparator_nanoda': 'not run'})
 
 

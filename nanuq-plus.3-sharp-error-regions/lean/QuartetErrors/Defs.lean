@@ -59,4 +59,45 @@ def fourCycle (g a b : ℝ) : Vec :=
     (1 - g) * a / 3 + g * (1 - 2 * b / 3),
     (1 - g) * a / 3 + g * b / 3]
 
+/-- The central CF vector and the equality line with exceptional coordinate k. -/
+def uniform : Vec := fun _ => 1 / 3
+
+def OnLine (k : Fin 3) (p : Vec) : Prop :=
+  if k = 0 then p 1 = p 2 else if k = 1 then p 0 = p 2 else p 0 = p 1
+
+def OnRay (k : Fin 3) (p : Vec) : Prop := OnLine k p ∧ ∀ j, p j ≤ p k
+
+def CutPoint (p : Vec) : Prop := Prob p ∧ ∃ k, OnLine k p
+
+def TreePoint (p : Vec) : Prop := Prob p ∧ ∃ k, OnRay k p
+
+/-- Parameter a is the displacement from uniform toward the k-th simplex vertex. -/
+def rayPoint (k : Fin 3) (a : ℝ) : Vec :=
+  fun j => if j = k then (1 + 2 * a) / 3 else (1 - a) / 3
+
+def center (M : Channel) : Vec := applyChannel M uniform
+
+def CutPreserving (M : Channel) : Prop :=
+  ∀ p, CutPoint p → CutPoint (applyChannel M p)
+
+def TreePreserving (M : Channel) : Prop :=
+  ∀ p, TreePoint p → TreePoint (applyChannel M p)
+
+def CutCollapse (M : Channel) : Prop := ∃ k, ∀ i, OnLine k (M i)
+
+def TreeCollapse (M : Channel) : Prop := ∃ k, ∀ i, OnRay k (M i)
+
+/-- All six permutations of three coordinates, in lexicographic order. -/
+def permIndex (s : Fin 6) : Fin 3 → Fin 3 :=
+  ![![0, 1, 2], ![0, 2, 1], ![1, 0, 2], ![1, 2, 0], ![2, 0, 1], ![2, 1, 0]] s
+
+def scaledPerm (a : ℝ) (s : Fin 6) : Channel := fun i => rayPoint (permIndex s i) a
+
+/-- Twelve indexed probes, comprising ten distinct vectors because a=0 is shared. -/
+def ProbePasses (H : Vec → Prop) (M : Channel) : Prop :=
+  ∀ i : Fin 3, ∀ n : Fin 4, H (applyChannel M (rayPoint i ((n.val : ℝ) / 3)))
+
+/-- Sharp tree-preservation cutoff example. -/
+def treeCutoffChannel : Channel := ![![1, 0, 0], uniform, uniform]
+
 end QuartetErrors

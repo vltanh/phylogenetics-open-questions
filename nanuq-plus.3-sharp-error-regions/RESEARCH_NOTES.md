@@ -36,7 +36,7 @@ No author endorsement has been requested or obtained. The source audit supports 
 
 ## Strengthening achieved
 
-The initial scalar tree threshold was extended to all fixed topologies, the cut-CF union, every truncated minor-probability interval, complete attaining stochastic matrices, exact simplex-box uncertainty regions, finite-positive tree parameters, and an explicit finite-positive 4-cycle ambiguity. Both box lower bounds and attainments are formal targets. The executable algorithm uses exact rational arithmetic and returns the full witness objects.
+The initial scalar tree threshold was extended to all fixed topologies, the cut-CF union, every truncated minor-probability interval, complete attaining stochastic matrices, exact simplex-box uncertainty regions, finite-positive tree parameters, and an explicit finite-positive 4-cycle ambiguity. Both box lower bounds and attainments are formal targets. The follow-up completely classifies every fixed stochastic channel preserving either locus, including all singular and constant cases, and supplies ten exact probes, sharp symmetric-only error cutoffs, and explicit endpoint matrices. These local results are Claimed; the overall catalogue status remains Partial. The executable algorithm uses exact rational arithmetic and returns the full witness objects.
 
 ## What remains open
 
@@ -44,5 +44,14 @@ The initial scalar tree threshold was extended to all fixed topologies, the cut-
 - Add an unresolved-quartet output state, missingness, or conditioning induced by filtering.
 - Require compatible error channels for overlapping quartets induced by a single whole-gene-tree procedure.
 - Turn local sensitivity bounds into calibrated full-network decisions and test-level choices.
-- Classify every stochastic confusion matrix preserving the tree or cut locus. This was considered during exploration but is not a proved result of this package.
 - Complete Lean elaboration and independent kernel/Comparator/NanoDa validation. The submitted material is an uncompiled proof-script draft, as requested.
+
+## Preserver extension: novelty and scope checkpoint
+
+The classification is a specialization of elementary linear-preserver geometry, not a claim to invent a general linear-preserver theorem. [Li and Pierce (2001)](https://doi.org/10.1080/00029890.2001.11919790) provide general background. Targeted searches of the quartet-error and linear-preserver literature did not locate this exact universal stochastic-channel classification; this is a bounded source screen, not exhaustive novelty certification.
+
+[Zhang and Mirarab (2022)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9750496/), *Weighting by Gene Tree Uncertainty Improves Accuracy of Quartet-based Species Trees*, already use an MSC+Error model in which one retains the true quartet with a specified probability and otherwise draws from a possibly biased distribution. The unbiased special case and the resetting mechanism are therefore credited prior ideas. The present characterization asks which arbitrary fixed `3 × 3` stochastic matrices preserve every point of the tree or cut locus, and includes all collapsing channels as well as the scalar-permutation family.
+
+No invertibility assumption or fixed nonzero rank is hidden in the proof. Four parameter values on each input line force one output line, even when the output segment is constant. Of the 27 assignments, every repeated label collapses all rows onto one output line; the six all-distinct assignments force a common scalar and a permutation. The tree condition restricts rows to the positive spoke and excludes negative scalars. Exact algebraic certificates cover all these cases.
+
+The classification and cutoff problems are now closed within the stated local channel model. Further work on the broader question should address estimation or a coherent observation mechanism, rather than repeat this classification.

@@ -16,11 +16,11 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Gene-tree estimation error can be confused with reticulation in methods based on quartet concordance factors. We give an exact sensitivity analysis for a single quartet when its unknown confusion matrix has conditional misclassification probability at most $\e$ in every true topology. For an observed probability vector with ordered entries $q_{(1)}\le q_{(2)}\le q_{(3)}$, the least such error budget permitting a true tree is $q_{(2)}-q_{(1)}$; for the cut-CF equality locus it is the smaller adjacent gap. We characterize every attainable observation from a specified interval of true minor-quartet probabilities and construct attaining stochastic channels. Coordinate uncertainty of radius $\eta$ reduces either sharp margin exactly to its positive part after subtracting $2\eta$. Every positive vector with distinct entries also has an explicit positive 4-cycle realization, so the tree/error ambiguity is attained inside the standard phylogenetic models. The result is a complete local error-region calculation, not an estimator of the error rate or a whole-network consistency theorem. The accompanying Lean proof scripts are reviewed drafts; they have not been compiled.
+Gene-tree estimation error can be confused with reticulation in methods based on quartet concordance factors. We give an exact sensitivity analysis for a single quartet when its unknown confusion matrix has conditional misclassification probability at most $\e$ in every true topology. For an observed probability vector with ordered entries $q_{(1)}\le q_{(2)}\le q_{(3)}$, the least such error budget permitting a true tree is $q_{(2)}-q_{(1)}$; for the cut-CF equality locus it is the smaller adjacent gap. We characterize every attainable observation from a specified interval of true minor-quartet probabilities and construct attaining stochastic channels. Coordinate uncertainty of radius $\eta$ reduces either sharp margin exactly to its positive part after subtracting $2\eta$. Every positive vector with distinct entries also has an explicit positive 4-cycle realization, so the tree/error ambiguity is attained inside the standard phylogenetic models. We also classify every stochastic channel preserving the tree or cut locus, including singular channels, give ten exact diagnostic probes, and prove sharp error cutoffs below which preservation forces symmetric errors. The result is a complete local error-region and channel-classification calculation, not an estimator of the error rate or a whole-network consistency theorem. The accompanying Lean proof scripts are reviewed drafts; they have not been compiled.
 \end{abstract}
 
 \section{Question, model and scope}
-Allman, Ba\~nos, Rhodes and Wicke identify formal models and objective quantification of gene-tree error as missing ingredients for NANUQ$^+$ \cite[Discussion]{nanuqplus}. This is catalogue question \texttt{nanuq-plus.3}. NANUQ and TINNiK use the three-spoke tree-CF locus and the larger union of pair-equality lines \cite{nanuq,nanuqplus}. We analyze a conditional error bound without imposing symmetric errors.
+Allman, Ba\~nos, Rhodes and Wicke identify formal models and objective quantification of gene-tree error as missing ingredients for NANUQ$^+$ \cite[Discussion]{nanuqplus}. This is catalogue question \texttt{nanuq-plus.3}. NANUQ and TINNiK use the three-spoke tree-CF locus and the larger union of pair-equality lines \cite{nanuq,nanuqplus}. We analyze a conditional error bound without imposing symmetric errors, and determine exactly when symmetry is forced by universal preservation. The overall catalogue status is \textbf{Partial}; all mathematical results below are claims supported by reviewed proof-script drafts, with kernel validation pending.
 
 Write $\D=\{p\in\mathbb R_{\ge0}^3:p_0+p_1+p_2=1\}$. A row-stochastic matrix $M$ represents the conditional probability of reporting topology $j$ when the true topology is $i$; thus
 \[
@@ -151,10 +151,91 @@ Combine Proposition~\ref{prop:positive}, Theorem~\ref{thm:cycle} and the sharp l
 \end{proof}
 For example $q=(1/2,3/10,1/5)$ has tree threshold $1/10$. An attaining true tree vector is $(5/9,2/9,2/9)$; use the reset channel of Lemma~\ref{lem:survive} with $r=(0,1,0)$. The same $q$ is $F(2/5,1/2,3/4)$. Thus the obstruction is not produced by zero branch lengths or degenerate inheritance.
 
-\section{Implementation, verification and remaining work}
-The exact-rational program \texttt{checks/error\_regions.py} returns the three fixed-topology thresholds, both overall margins, interval-feasibility witnesses including their full confusion matrices, box corrections and a 4-cycle witness when applicable. It takes a constant number of arithmetic operations per quartet. It expects population probabilities or a separately supplied coordinate uncertainty bound; its output is not a $p$-value.
+\section{All channels preserving the quartet loci}
+We classify fixed stochastic channels preserving an entire locus. Put $u=(1/3,1/3,1/3)$ and
+\begin{align*}
+ L_k&=\{p\in\D:p_j=p_h\text{ for }\{j,h\}=\{0,1,2\}\setminus\{k\}\},\\
+ R_k&=\{p\in L_k:p_k\ge p_j\text{ for all }j\}.
+\end{align*}
+Thus $\C=\bigcup_k L_k$ and $\T=\bigcup_k R_k$. Let $J$ be the all-ones matrix, and let $P_\sigma$ have entry 1 in row $i$, column $\sigma(i)$ for a permutation $\sigma$ of three coordinates.
 
-Independent checks compare 7,644 interval instances with direct elimination of the one-variable survival inequalities, replay 3,681 explicit stochastic channels, verify 17,290 box relations, and replay 45 positive 4-cycle inverses. These are error-detection checks, not replacements for the universal proof. Every numbered statement above has the following matching Lean declaration. The only trusted model input is the explicitly stated local CF law.
+\begin{theorem}[Complete preserver classification]\label{thm:preservers}
+Let $M$ be any $3\times3$ row-stochastic matrix.
+\begin{enumerate}
+\item $\C M\subseteq\C$ if and only if either every row of $M$ lies in one common segment $L_k$, or
+\[
+ M=\lambda P_\sigma+(1-\lambda)J/3,
+ \qquad -1/2\le\lambda\le1.
+\]
+\item $\T M\subseteq\T$ if and only if either every row lies in one common spoke $R_k$, or the same displayed form holds with $0\le\lambda\le1$.
+\end{enumerate}
+No rank or invertibility hypothesis is imposed. The alternatives can overlap; the uniform channel belongs to both.
+\end{theorem}
+\begin{proof}
+Write $r_i$ for the rows and $c=uM=(r_0+r_1+r_2)/3$. For each input spoke, consider the four parameter values $s=0,1/3,2/3,1$ in
+\[
+ v_i(s)=u+s(e_i-u),\qquad v_i(s)M=(1-s)c+sr_i.
+\]
+All these input points lie in $\T\subseteq\C$. If their images lie in $\C$, choose for each image one of the three equality lines containing it. Two of the four parameter values have the same label. A coordinate difference affine in $s$ that vanishes at these two distinct parameter values vanishes identically. Consequently, for each $i$ there is a label $k_i$ such that both $c$ and $r_i$ lie on the equality line through $L_{k_i}$. This argument also covers constant image segments.
+
+If two labels coincide, say $k_0=k_1=k$, the equality of the corresponding coordinates in $3c-r_0-r_1=r_2$ puts the third row on that same line. Stochasticity puts all rows in $L_k$. This is the collapsing alternative, including every repeated-label assignment.
+
+Otherwise the three labels are distinct. Relabel output coordinates so that $k_i=i$. The common center lies on all three equality lines and is a probability vector, hence $c=u$. Write
+$r_i=u+\lambda_i(e_i-u)$, possible since $r_i\in L_i$. The relation $r_0+r_1+r_2=3u$ forces $\lambda_0=\lambda_1=\lambda_2=\lambda$. Undoing the relabeling gives the displayed matrix. Its entries are $(1+2\lambda)/3$ in the permutation positions and $(1-\lambda)/3$ elsewhere, so nonnegativity is exactly $-1/2\le\lambda\le1$.
+
+For preservation of $\T$, every row is itself in $\T$, since the vertices are input tree-CF limits. A row on $L_k$ that lies in $\T$ must lie in $R_k$. In the permutation case, a negative $\lambda$ produces a unique smaller coordinate and two equal larger ones, so the row is outside $\T$; thus $\lambda\ge0$.
+
+Conversely, convex combinations of rows on a common segment or spoke remain there. In the permutation case,
+$pM=\lambda(pP_\sigma)+(1-\lambda)u$. Coordinate equalities are preserved for either sign of $\lambda$; with $\lambda\ge0$, the ordering that defines a tree spoke is preserved as well. Stochasticity keeps the image in $\D$.
+\end{proof}
+This is an elementary application of the linear-preserver viewpoint \cite{lipierce}; no new general theorem about linear preservers is asserted. The result identifies every local stochastic channel compatible with the two quartet null loci, including the collapsing cases that an invertible-only argument would omit.
+
+\begin{theorem}[Ten exact probes]\label{thm:probes}
+For $H=\T$ or $H=\C$ and row-stochastic $M$, one has $HM\subseteq H$ if and only if $pM\in H$ for every point in
+\[
+ \mathcal P=\{u\}\ \cup\ \{u+s(e_i-u):i=0,1,2,\ s=1/3,2/3,1\}.
+\]
+These are ten distinct distributions. A failed preservation test has a counterexample in this explicit set.
+\end{theorem}
+\begin{proof}
+Necessity is immediate. For sufficiency the four parameter values used in Theorem~\ref{thm:preservers} give the same equality-line assignments. For $H=\C$ this already gives a preserving matrix. For $H=\T$, the three vertex probes additionally ensure that every row is treelike, excluding negative scaling and the wrong half of a collapsing equality line.
+\end{proof}
+The Lean predicate indexes twelve probes by $(i,n)\in\{0,1,2\}\times\{0,1,2,3\}$ with $s=n/3$; the three copies at $n=0$ are the same vector $u$. The probes concern the closed loci defined above. Six probes have positive finite tree lengths; the remaining four are the star and three infinite-length limits. A returned boundary probe is labeled as such; it is not presented as a finite-positive parameter witness.
+
+\begin{corollary}[Universal safety at small error]\label{cor:symmetric}
+Suppose $M$ is row-stochastic and $M_{ii}\ge1-\e$ for every $i$.
+\begin{enumerate}
+\item If $0\le\e<2/3$, then $\T M\subseteq\T$ exactly when
+\[
+ M=\lambda I+(1-\lambda)J/3,
+ \qquad 1-3\e/2\le\lambda\le1.
+\]
+\item If $0\le\e<1/2$, the same condition is equivalent to $\C M\subseteq\C$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+If rows collapse to $R_k$, choose a row $i\ne k$. Its diagonal entry is one of two equal minor entries and is at most $1/3$. If they collapse to $L_k$, the analogous diagonal is at most $1/2$. These cases contradict the respective strict error bounds.
+
+For a nonidentity $P_\sigma$, choose a moved coordinate $i$. The corresponding diagonal is $(1-\lambda)/3$, at most $1/3$ when $\lambda\ge0$, and at most $1/2$ when $\lambda\ge-1/2$. Theorem~\ref{thm:preservers} therefore leaves only $P_\sigma=I$. Its diagonal bound is equivalent to $\lambda\ge1-3\e/2$. The converse follows from the same classification.
+\end{proof}
+
+\begin{proposition}[Sharp cutoff examples]\label{prop:cutoffs}
+The two strict cutoffs in Corollary~\ref{cor:symmetric} cannot be replaced by inclusive cutoffs. Specifically,
+\[
+ M_T=\begin{pmatrix}1&0&0\\1/3&1/3&1/3\\1/3&1/3&1/3\end{pmatrix},\qquad
+ M_C=\begin{pmatrix}1/2&0&1/2\\1/2&1/2&0\\0&1/2&1/2\end{pmatrix}
+\]
+are stochastic, satisfy conditional error caps $2/3$ and $1/2$, and preserve $\T$ and $\C$, respectively. Neither has the form $\lambda I+(1-\lambda)J/3$ for any real $\lambda$.
+\end{proposition}
+\begin{proof}
+All rows of $M_T$ lie in $R_0$. The second matrix is $\lambda P_\sigma+(1-\lambda)J/3$ with $\lambda=-1/2$ and $\sigma=(0\ 1\ 2)$. The classification proves preservation, and the displayed entries prove stochasticity and the diagonal caps. An identity-form matrix has equal diagonal entries and equal off-diagonal entries; $M_T$ violates the first equality and $M_C$ the second.
+\end{proof}
+Existing quartet error models already include retaining the true topology with one probability and otherwise drawing from a possibly biased distribution \cite{zhangmirarab}. The present result classifies universal preservation among all fixed stochastic channels; it does not claim that uniform resetting is a new model or that preserving one particular tree distribution requires symmetry.
+
+\section{Implementation, verification and remaining work}
+The exact-rational program \texttt{checks/error\_regions.py} returns the three fixed-topology thresholds, both overall margins, interval-feasibility witnesses including their full confusion matrices, box corrections and a 4-cycle witness when applicable. It takes a constant number of arithmetic operations per quartet. It expects population probabilities or a separately supplied coordinate uncertainty bound; its output is not a $p$-value. The exact-rational program \texttt{checks/classify\_channels.py} identifies every collapse or scalar-permutation representation and returns a failed probe when preservation fails, labeling its parameter as finite or boundary.
+
+Independent checks compare 7,644 interval instances with direct elimination of the one-variable survival inequalities, replay 3,681 explicit stochastic channels, verify 17,290 box relations, and replay 45 positive 4-cycle inverses. The preserver checker additionally tests 4,618 stochastic channels (1,438 singular), 228 parameterized family cases, 8,982 counterexample probes, and both cutoff examples. Exact rational row reduction verifies all 81 four-sample label patterns and all 27 spoke assignments used in the source proof. These are error-detection and algebraic-certificate checks, not replacements for kernel verification. Every numbered statement above has the following matching Lean declaration. The only trusted model input is the explicitly stated local CF law.
 
 \begin{center}\small
 \begin{tabular}{@{}p{0.13\linewidth}p{0.80\linewidth}@{}}
@@ -165,14 +246,18 @@ Theorem 2 & \texttt{interval\_feasible\_iff}\\
 Corollary 3 & \texttt{tree\_feasible\_iff}, \texttt{cut\_feasible\_iff}\\
 Theorem 4 & \texttt{any\_tree\_feasible\_iff}, \texttt{any\_cut\_feasible\_iff}, \texttt{tree\_margin\_sorted}, \texttt{cut\_margin\_sorted}\\
 Theorem 5 & \texttt{tree\_box\_lower}, \texttt{tree\_box\_attainment}, \texttt{cut\_box\_lower}, \texttt{cut\_box\_attainment}\\
-Proposition 6 & \texttt{positive\_survives}, \texttt{positive\_tree\_attainer}\\
+Prop. 6 & \texttt{positive\_survives}, \texttt{positive\_tree\_attainer}\\
 Theorem 7 & \texttt{four\_cycle\_inverse}\\
-Corollary 8 & \texttt{tree\_cycle\_ambiguity}\\\bottomrule
+Corollary 8 & \texttt{tree\_cycle\_ambiguity}\\
+Theorem 9 & \texttt{cut\_preserver\_iff}, \texttt{tree\_preserver\_iff}\\
+Theorem 10 & \texttt{cut\_preserver\_probes\_iff}, \texttt{tree\_preserver\_probes\_iff}\\
+Corollary 11 & \texttt{tree\_preserver\_small\_error\_iff}, \texttt{cut\_preserver\_small\_error\_iff}\\
+Prop. 12 & \texttt{tree\_preserver\_cutoff\_sharp}, \texttt{cut\_preserver\_cutoff\_sharp}\\\bottomrule
 \end{tabular}
 \end{center}
 The Lean sources contain complete proof-script drafts and no proof admissions outside the separate Challenge statements. They are mathematically and statically reviewed, but Lean elaboration, kernel checking, Comparator and NanoDa have not been run. The paper's proofs are the intended formal proofs, including the explicit stochastic channel; no result is obtained by assuming its desired conclusion.
 
-This is a partial answer to \texttt{nanuq-plus.3}: it solves the local conditional-error-budget problem exactly. Estimating defensible error budgets from sequences, allowing unresolved gene trees as a fourth output state, modeling missingness, enforcing a common whole-tree estimation mechanism, and propagating local sensitivity through full network reconstruction remain open. Classification of every confusion matrix that preserves the tree or cut locus was considered but is not a result of this draft. The original general question is not marked solved.
+This is a partial answer to \texttt{nanuq-plus.3}: it solves the local conditional-error-budget problem and the classification of all fixed locus-preserving stochastic channels exactly. Estimating defensible error budgets from sequences, allowing unresolved gene trees as a fourth output state, modeling missingness, enforcing a common whole-tree estimation mechanism, and propagating local sensitivity through full network reconstruction remain open. The original general question is not marked solved.
 
 \paragraph{Acknowledgments and disclosure.} The user directed the question selection and requested parallel research and formal drafts. OpenAI Codex developed the arguments, implementation and manuscript; a separate coordinating agent reviewed the mathematics and source correspondence. No original-author endorsement or independent human review is claimed.
 
@@ -181,5 +266,7 @@ This is a partial answer to \texttt{nanuq-plus.3}: it solves the local condition
 \bibitem{nanuq} E.~S.~Allman, H.~Ba\~nos and J.~A.~Rhodes. NANUQ: a method for inferring species networks from gene trees under the coalescent model. \emph{Algorithms for Molecular Biology} 14, 24 (2019). \href{https://doi.org/10.1186/s13015-019-0159-2}{doi:10.1186/s13015-019-0159-2}.
 \bibitem{banos} H.~Ba\~nos. Identifying species network features from gene tree quartets under the coalescent model. \emph{Bulletin of Mathematical Biology} 81, 494--534 (2019). \href{https://doi.org/10.1007/s11538-018-0485-4}{doi:10.1007/s11538-018-0485-4}. Accessible manuscript: \href{https://arxiv.org/abs/1711.10545}{arXiv:1711.10545}; Lemma~10 and Example~4, Eq.~(8).
 \bibitem{snaq} C.~Sol\'is-Lemus and C.~An\'e. Inferring phylogenetic networks with maximum pseudolikelihood under incomplete lineage sorting. \emph{PLoS Genetics} 12, e1005896 (2016). \href{https://doi.org/10.1371/journal.pgen.1005896}{doi:10.1371/journal.pgen.1005896}.
+\bibitem{lipierce} C.-K.~Li and S.~Pierce. Linear preserver problems. \emph{American Mathematical Monthly} 108, 591--605 (2001). \href{https://doi.org/10.1080/00029890.2001.11919790}{doi:10.1080/00029890.2001.11919790}.
+\bibitem{zhangmirarab} C.~Zhang and S.~Mirarab. Weighting by gene tree uncertainty improves accuracy of quartet-based species trees. \emph{Molecular Biology and Evolution} 39, msac215 (2022). \href{https://doi.org/10.1093/molbev/msac215}{doi:10.1093/molbev/msac215}.
 \end{thebibliography}
 \end{document}
