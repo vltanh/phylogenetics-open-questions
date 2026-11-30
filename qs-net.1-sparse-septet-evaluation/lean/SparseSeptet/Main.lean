@@ -1,4 +1,5 @@
 import SparseSeptet.Defs
+import SparseSeptet.Full
 
 set_option autoImplicit false
 set_option maxRecDepth 100000
@@ -114,7 +115,7 @@ theorem sparse_omission_exact {α : Type*} [DecidableEq α]
   apply (candidate_iff U S hS _ hQU hQ).mpr
   exact ⟨keySupport (mapKey lab k), hkin, mapped_support_subset lab k⟩
 
-/-- Lemma 4: canonical ownership exists and is unique for every candidate.
+/-- Theorem 3, ownership assertion: every candidate has a unique owner.
     `rank` is any injective numerical rank of the finite support-key order. -/
 theorem unique_owner {α : Type*} [DecidableEq α]
     (S : Finset (Finset α)) (rank : Finset α → ℕ)
@@ -139,7 +140,7 @@ theorem unique_owner {α : Type*} [DecidableEq α]
   exact hrank hB.1 hTS (le_antisymm (hB.2.2 T hTS hTQ)
     (hmin B hB.1 hB.2.1))
 
-/-- Lemma 5: the omitted taxon is also unique for a fixed support owner. -/
+/-- Theorem 3, uniqueness assertion: the extension taxon is unique for an owner. -/
 theorem unique_extension {α : Type*} [DecidableEq α]
     (T Q : Finset α) (hT : T.card = 6) (hQ : Q.card = 7) (hTQ : T ⊆ Q) :
     ∃! x, x ∉ T ∧ insert x T = Q := by
@@ -150,7 +151,7 @@ theorem unique_extension {α : Type*} [DecidableEq α]
   have hymem : y ∈ insert x T := by rw [hxQ, ← hyQ]; simp
   exact (Finset.mem_insert.mp hymem).resolve_right hy
 
-/-- Theorem 6(a): exact number of candidate-generation visits. -/
+/-- Theorem 3, operation count: exact number of candidate-generation visits. -/
 theorem candidate_visits_exact {α : Type*} [DecidableEq α]
     (U : Finset α) (S : Finset (Finset α)) (hS : validSupports U S) :
     candidateVisits U S = S.card * (U.card - 6) := by
@@ -162,7 +163,7 @@ theorem candidate_visits_exact {α : Type*} [DecidableEq α]
       rw [Finset.card_sdiff_of_subset (hS T hT).1, (hS T hT).2]
     _ = S.card * (U.card - 6) := by simp
 
-/-- Theorem 6(b): distinct processed supports and finite evaluation budget. -/
+/-- Theorem 3, operation bound: distinct processed supports and finite budget. -/
 theorem candidate_count_bound {α : Type*} [DecidableEq α]
     (U : Finset α) (S : Finset (Finset α)) (hS : validSupports U S) :
     (candidateSupports U S).card ≤ S.card * (U.card - 6) := by
@@ -189,7 +190,7 @@ theorem total_probe_budget {α : Type*} [DecidableEq α]
   have h := candidate_count_bound U S hS
   omega
 
-/-- Theorem 7: dense data can make every septet positive. -/
+/-- Proposition 4: dense data can make every septet positive. -/
 theorem constant_table (c : ℚ) (hc : 0 ≤ c) : septetTwice (fun _ => c) = c := by
   have hv : ∀ i : CycleIndex, cycleValue (fun _ => c) (rowLab i) = c := by
     intro i
@@ -213,7 +214,7 @@ theorem dense_output_count {α : Type*} [DecidableEq α] (U : Finset α) :
     (U.powersetCard 7).card * (Nat.choose 7 3) = 35 * U.card.choose 7 := by
   norm_num [Finset.card_powersetCard, Nat.mul_comm]
 
-/-- Lemma 8: all middle terms vanish on the four-edge star. -/
+/-- Proposition 5, coefficient identity: middle terms vanish on the star. -/
 theorem cycle_star (q : Fin 4 → ℚ) (i : CycleIndex) :
     cycleValue (starWeight q) (rowLab i) =
       q (bIndex (perm4 i.2 0)) + q (bIndex (perm4 i.2 3)) := by
@@ -249,7 +250,7 @@ private theorem raw_star (q : Fin 4 → ℚ) : rawMinimum (starWeight q) = pairM
     rcases i with ⟨a,b⟩
     fin_cases b <;> decide
 
-/-- Theorem 9: complete arbitrary-weight star family, including the clip. -/
+/-- Proposition 5: complete arbitrary-weight star family, including the clip. -/
 theorem star_formula (q : Fin 4 → ℚ) :
     septetTwice (starWeight q) = max 0 (pairMinimum q) := by
   rw [septetTwice, raw_star]
@@ -282,7 +283,7 @@ theorem star_positive_iff (q : Fin 4 → ℚ) (hq : ∀ i, 0 ≤ q i) :
     · have hpos : 0 < q j := (lt_or_eq_of_le (hq j)).resolve_right (Ne.symm hj)
       linarith [hq i]
 
-/-- Lemma 10: literal DNA columns give exactly the stated three sextet counts. -/
+/-- Proposition 6, source bridge: literal DNA columns give the stated counts. -/
 theorem dna_star_bridge : ∀ k, dnaWeight k = starWeight exampleQ k := by
   have finite_check : ∀ k ∈ allSextets, dnaWeight k = starWeight exampleQ k := by
     decide
@@ -294,13 +295,13 @@ theorem dna_star_bridge : ∀ k, dnaWeight k = starWeight exampleQ k := by
       exact hk (hi.symm ▸ star_keys_valid i)
     simp [dnaWeight, hk, starWeight, hne]
 
-/-- Theorem 11: the normalized 3|4 weight is 1/6 on the three-column MSA. -/
+/-- Proposition 6: the normalized 3|4 weight is 1/6 on the three-column MSA. -/
 theorem dna_counterexample : septetTwice dnaWeight / 6 = 1 / 6 := by
   have hf : dnaWeight = starWeight exampleQ := funext dna_star_bridge
   rw [hf, star_formula]
   norm_num [pairMinimum, exampleQ]
 
-/-- Theorem 11, second assertion: all sextets on the first six taxa vanish. -/
+/-- Proposition 6, second assertion: initial six-taxon sextets vanish. -/
 theorem dna_zero_initial_sextets :
     ∀ k ∈ allSextets, (6 : Fin 7) ∉ keySupport k → dnaWeight k = 0 := by
   decide

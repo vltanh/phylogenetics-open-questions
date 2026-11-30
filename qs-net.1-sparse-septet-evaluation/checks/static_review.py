@@ -47,13 +47,21 @@ def main():
     ch, so = declarations(challenge), declarations(solution)
     expected = [n.rsplit('.', 1)[1] for n in config['theorem_names']]
     assert list(ch) == expected == list(so)
-    assert re.findall(r'^import\s+(\S+)', challenge, re.M) == [lib + '.Defs']
+    assert re.findall(r'^import\s+(\S+)', challenge, re.M) == [lib + '.FullDefs']
     assert re.findall(r'^import\s+(\S+)', solution, re.M) == [lib + '.Main']
-    assert not re.search(r'^\s*(?:theorem|lemma|axiom)\s',
-                         uncomment((LEAN / lib / 'Defs.lean').read_text()), re.M)
+    for module in ('Defs', 'FullDefs'):
+        assert not re.search(r'^\s*(?:theorem|lemma|axiom)\s',
+                            uncomment((LEAN / lib / (module + '.lean')).read_text()), re.M)
+    assert re.findall(r'^import\s+(\S+)',
+                      (LEAN / lib / 'FullDefs.lean').read_text(), re.M) == [lib + '.Defs']
+    assert lib + '.Full' in re.findall(r'^import\s+(\S+)',
+                                      (LEAN / lib / 'Main.lean').read_text(), re.M)
 
     source = {}
     files = sorted((LEAN / lib).glob('*.lean'))
+    public_names = [name for path in files for name in declarations(path.read_text())]
+    assert len(public_names) == len(set(public_names)) == len(expected) == 45
+    assert set(public_names) == set(expected), 'public theorem coverage mismatch'
     for path in files:
         for name, value in declarations(path.read_text(), only=expected).items():
             assert name not in source, 'duplicate library theorem: ' + name
@@ -80,6 +88,8 @@ def main():
     schema = json.loads((ROOT / 'checks' / 'formalization-v0.4.schema.json').read_text())
     jsonschema.validate(metadata, schema)
     assert metadata['status']['sorry_count'] == 0
+    aligned = [name for row in metadata['alignment']['statements'] for name in row['lean']]
+    assert set(aligned) == set(expected), 'paper/metadata target inventory mismatch'
     assert (ROOT / 'docs' / 'paper.pdf').read_bytes().startswith(b'%PDF')
     assert (ROOT / 'LICENSE').is_file()
 

@@ -30,10 +30,30 @@ TARGETS={
  'dna_star_bridge':'',
  'dna_counterexample':'',
  'dna_zero_initial_sextets':'',
+'finite_min_mem':'S hS',
+'finite_min_le':'S v hv',
+'right_minimum_le':'f T D E hDE hD',
+'right_minimum_witness':'f T E hE',
+'right_minimum_nonnegative':'f hf T E hE',
+'extension_gap_nonnegative':'f T D x hD',
+'gap_mem_full':'f A B T D x hTA hT hDB hD hxA hxT',
+'positive_full_gap':'f A B T D x hTA hT hDB hD hxA hxT hpos',
+'positive_certificate_weight':'f hf A B T D hA hTA hT hDB hD hpos',
+'full_split_decoder':'f U A B T D hAB hU hTA hT hDB hD hmin hpos',
+'mem_full_certificates':'U T D r hrU',
+'full_certificate_exists':'f hf U A r hAU hrA hA hB hpos',
+'full_certificate_count':'U r hr',
+'positive_balanced_covered':'f hf U r',
+'positive_full_count_sparse':'f hf U r',
+'positive_full_count':'f hf U r hr',
+'positive_certificate_count':'f U r hr',
+'full_decode_probe_budget':'f U r hr',
+'full_verification_probe_budget':'f U r hr',
 }
-s=(ROOT/'SparseSeptet/Main.lean').read_text()
+s='\n\n'.join((ROOT/('SparseSeptet/'+name+'.lean')).read_text()
+               for name in ('Main','Full'))
 source_names=re.findall(r'^theorem ([A-Za-z0-9_]+)\b',s,re.M)
-if source_names!=list(TARGETS) or len(source_names)!=26:
+if source_names!=list(TARGETS) or len(source_names)!=45:
     raise SystemExit('Public declaration inventory changed; review TARGETS before generating.')
 heads={}
 for name in TARGETS:
@@ -46,11 +66,11 @@ for name in TARGETS:
         raise SystemExit('Header swallowed another declaration: '+name)
     heads[name]=header
 base='\nset_option autoImplicit false\nopen SparseSeptet\n\nnamespace SparseSeptetChallenge\n\n'
-challenge='import SparseSeptet.Defs\n'+base+'\n\n'.join(heads[n]+' := by\n  sorry' for n in TARGETS)+'\n\nend SparseSeptetChallenge\n'
+challenge='import SparseSeptet.FullDefs\n'+base+'\n\n'.join(heads[n]+' := by\n  sorry' for n in TARGETS)+'\n\nend SparseSeptetChallenge\n'
 solution='import SparseSeptet.Main\n'+base+'\n\n'.join(heads[n]+' := by\n  exact SparseSeptet.'+n+(' '+TARGETS[n] if TARGETS[n] else '') for n in TARGETS)+'\n\nend SparseSeptetChallenge\n'
 for label,body in [('Challenge',challenge),('Solution',solution)]:
     names=re.findall(r'^theorem ([A-Za-z0-9_]+)\b',body,re.M)
-    if len(names)!=26 or len(set(names))!=26 or names!=list(TARGETS):
+    if len(names)!=45 or len(set(names))!=45 or names!=list(TARGETS):
         raise SystemExit('Duplicate, missing, or reordered declarations in '+label)
 config={'challenge_module':'SparseSeptet.Challenge','solution_module':'SparseSeptet.Solution','theorem_names':['SparseSeptetChallenge.'+n for n in TARGETS],'definition_names':[],'permitted_axioms':['propext','Quot.sound','Classical.choice'],'enable_nanoda':True}
 outputs={ROOT/'palomar/SparseSeptet/Challenge.lean':challenge,ROOT/'palomar/SparseSeptet/Solution.lean':solution,ROOT/'palomar/SparseSeptet/comparator.json':json.dumps(config,indent=2)+'\n',ROOT/'scripts/Audit.lean':'import SparseSeptet.Main\n\n'+'\n'.join('#print axioms SparseSeptet.'+n for n in TARGETS)+'\n'}
@@ -59,4 +79,4 @@ for p,body in outputs.items():
     if args.check:
         if not p.exists() or p.read_text()!=body:raise SystemExit('Out of sync: '+str(p))
     else:p.write_text(body)
-print(('PASS: ' if args.check else 'WROTE: ')+'26 unique exact target copies')
+print(('PASS: ' if args.check else 'WROTE: ')+'45 unique exact target copies')

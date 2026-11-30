@@ -126,4 +126,114 @@ theorem dna_zero_initial_sextets :
     ∀ k ∈ allSextets, (6 : Fin 7) ∉ keySupport k → dnaWeight k = 0 := by
   exact SparseSeptet.dna_zero_initial_sextets
 
+theorem finite_min_mem (S : Finset ℚ) (hS : S.Nonempty) : finiteMin S ∈ S := by
+  exact SparseSeptet.finite_min_mem S hS
+
+theorem finite_min_le (S : Finset ℚ) (v : ℚ) (hv : v ∈ S) : finiteMin S ≤ v := by
+  exact SparseSeptet.finite_min_le S v hv
+
+theorem right_minimum_le {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (T D E : Finset α)
+    (hDE : D ⊆ E) (hD : D.card = 4) : rightMinimum f T E ≤ f T D := by
+  exact SparseSeptet.right_minimum_le f T D E hDE hD
+
+theorem right_minimum_witness {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (T E : Finset α) (hE : 4 ≤ E.card) :
+    ∃ D, D ⊆ E ∧ D.card = 4 ∧ rightMinimum f T E = f T D := by
+  exact SparseSeptet.right_minimum_witness f T E hE
+
+theorem right_minimum_nonnegative {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (hf : ∀ T D, 0 ≤ f T D) (T E : Finset α)
+    (hE : 4 ≤ E.card) : 0 ≤ rightMinimum f T E := by
+  exact SparseSeptet.right_minimum_nonnegative f hf T E hE
+
+theorem extension_gap_nonnegative {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (T D : Finset α) (x : α) (hD : D.card = 4) :
+    0 ≤ extensionGap f T D x := by
+  exact SparseSeptet.extension_gap_nonnegative f T D x hD
+
+theorem gap_mem_full {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (A B T D : Finset α) (x : α)
+    (hTA : T ⊆ A) (hT : T.card = 3) (hDB : D ⊆ B) (hD : D.card = 4)
+    (hxA : x ∈ A) (hxT : x ∉ T) : extensionGap f T D x ∈ fullGaps f A B := by
+  exact SparseSeptet.gap_mem_full f A B T D x hTA hT hDB hD hxA hxT
+
+theorem positive_full_gap {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (A B T D : Finset α) (x : α)
+    (hTA : T ⊆ A) (hT : T.card = 3) (hDB : D ⊆ B) (hD : D.card = 4)
+    (hxA : x ∈ A) (hxT : x ∉ T) (hpos : 0 < balancedWeight f A B) :
+    rightMinimum f T (insert x D) < f T D := by
+  exact SparseSeptet.positive_full_gap f A B T D x hTA hT hDB hD hxA hxT hpos
+
+theorem positive_certificate_weight {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (hf : ∀ T D, 0 ≤ f T D)
+    (A B T D : Finset α) (hA : 4 ≤ A.card)
+    (hTA : T ⊆ A) (hT : T.card = 3) (hDB : D ⊆ B) (hD : D.card = 4)
+    (hpos : 0 < balancedWeight f A B) : 0 < f T D := by
+  exact SparseSeptet.positive_certificate_weight f hf A B T D hA hTA hT hDB hD hpos
+
+theorem full_split_decoder {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (U A B T D : Finset α)
+    (hAB : Disjoint A B) (hU : A ∪ B = U)
+    (hTA : T ⊆ A) (hT : T.card = 3) (hDB : D ⊆ B) (hD : D.card = 4)
+    (hmin : ∀ E, E ⊆ B → E.card = 4 → f T D ≤ f T E)
+    (hpos : 0 < balancedWeight f A B) : decodeSide f U T D = A := by
+  exact SparseSeptet.full_split_decoder f U A B T D hAB hU hTA hT hDB hD hmin hpos
+
+theorem mem_full_certificates {α : Type*} [DecidableEq α]
+    (U T D : Finset α) (r : α) (hrU : r ∈ U) :
+    (T,D) ∈ fullCertificates U r ↔
+      T ⊆ U ∧ T.card = 3 ∧ r ∈ T ∧ D ⊆ U \ T ∧ D.card = 4 := by
+  exact SparseSeptet.mem_full_certificates U T D r hrU
+
+theorem full_certificate_exists {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (hf : ∀ T D, 0 ≤ f T D)
+    (U A : Finset α) (r : α) (hAU : A ⊆ U) (hrA : r ∈ A)
+    (hA : 4 ≤ A.card) (hB : 4 ≤ (U \ A).card)
+    (hpos : 0 < balancedWeight f A (U \ A)) :
+    ∃ c ∈ fullCertificates U r, 0 < f c.1 c.2 ∧ decodeSide f U c.1 c.2 = A := by
+  exact SparseSeptet.full_certificate_exists f hf U A r hAU hrA hA hB hpos
+
+theorem full_certificate_count {α : Type*} [DecidableEq α]
+    (U : Finset α) (r : α) (hr : r ∈ U) :
+    (fullCertificates U r).card ≤ (U.card - 1).choose 2 * (U.card - 3).choose 4 := by
+  exact SparseSeptet.full_certificate_count U r hr
+
+theorem positive_balanced_covered {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (hf : ∀ T D, 0 ≤ f T D) (U : Finset α) (r : α) :
+    positiveBalancedSides f U r ⊆
+      (positiveFullCertificates f U r).image (fun c => decodeSide f U c.1 c.2) := by
+  exact SparseSeptet.positive_balanced_covered f hf U r
+
+theorem positive_full_count_sparse {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (hf : ∀ T D, 0 ≤ f T D) (U : Finset α) (r : α) :
+    (positiveBalancedSides f U r).card ≤ (positiveFullCertificates f U r).card := by
+  exact SparseSeptet.positive_full_count_sparse f hf U r
+
+theorem positive_full_count {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (hf : ∀ T D, 0 ≤ f T D)
+    (U : Finset α) (r : α) (hr : r ∈ U) :
+    (positiveBalancedSides f U r).card ≤
+      (U.card - 1).choose 2 * (U.card - 3).choose 4 := by
+  exact SparseSeptet.positive_full_count f hf U r hr
+
+theorem positive_certificate_count {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (U : Finset α) (r : α) (hr : r ∈ U) :
+    (positiveFullCertificates f U r).card ≤
+      (U.card - 1).choose 2 * (U.card - 3).choose 4 := by
+  exact SparseSeptet.positive_certificate_count f U r hr
+
+theorem full_decode_probe_budget {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (U : Finset α) (r : α) (hr : r ∈ U) :
+    decodeProbeBudget U.card (positiveFullCertificates f U r).card ≤
+      5 * U.card * ((U.card - 1).choose 2 * (U.card - 3).choose 4) := by
+  exact SparseSeptet.full_decode_probe_budget f U r hr
+
+theorem full_verification_probe_budget {α : Type*} [DecidableEq α]
+    (f : SeptetTable α) (U : Finset α) (r : α) (hr : r ∈ U) :
+    verificationProbeBudget U.card (positiveFullCertificates f U r).card ≤
+      48 * (U.card.choose 4) ^ 2 *
+        ((U.card - 1).choose 2 * (U.card - 3).choose 4) := by
+  exact SparseSeptet.full_verification_probe_budget f U r hr
+
 end SparseSeptetChallenge
