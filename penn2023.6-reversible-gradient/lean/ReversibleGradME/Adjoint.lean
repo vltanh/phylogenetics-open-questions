@@ -73,7 +73,7 @@ private theorem fresh_pairing (w h c : I → ℝ) (X H : Mat I) :
               rw [Finset.mul_sum]
               simp only [mul_add, Finset.sum_add_distrib]
         _ = _ := by
-          simp only [Finset.sum_add_distrib, Finset.sum_div]
+          simp only [Finset.sum_add_distrib, ← Finset.sum_div]
     _ = _ := by rw [hc, hh]; ring
 
 private theorem old_pairing (w h : I → ℝ) (X H L : Mat I) :
@@ -96,7 +96,7 @@ private theorem old_pairing (w h : I → ℝ) (X H L : Mat I) :
         · simp [dscale, off, hij]
         · simp only [dscale, off, if_neg hij]
           ring
-      _ = _ := by simp only [Finset.sum_div, Finset.sum_neg_distrib]
+      _ = _ := by simp only [← Finset.sum_div, Finset.sum_neg_distrib]
   have hh : (∑ i, ∑ j, L i j * (scale w i j * H i j)) =
       ∑ i, ∑ j, scale w i j * L i j * H i j := by
     apply Finset.sum_congr rfl
@@ -124,7 +124,7 @@ private theorem pullState_pairing (w : I → ℝ) (Z : Mat (Option I)) (H : Mat 
       apply Finset.sum_congr rfl
       intro j _
       ring
-    _ = _ := by simp only [Finset.sum_add_distrib, Finset.sum_div]
+    _ = _ := by simp only [Finset.sum_add_distrib, ← Finset.sum_div]
 
 private theorem pullWeight_pairing (X : Mat I) (Z : Mat (Option I)) (h : I → ℝ) :
     vdot (pullWeight X Z) h =
@@ -145,7 +145,7 @@ private theorem pullWeight_pairing (X : Mat I) (Z : Mat (Option I)) (h : I → �
       intro i _
       ring
     _ = _ := by
-      simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_div]
+      simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_div]
 
 theorem stage_adjoint_identity (w h : I → ℝ) (X H : Mat I)
     (Z : Mat (Option I)) :

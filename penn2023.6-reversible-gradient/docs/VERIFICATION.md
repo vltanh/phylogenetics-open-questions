@@ -23,6 +23,10 @@ or acceptance is claimed.
 - The parent research agent independently checked the local reverse equations, full
   reverse-induction scope, and the raw-graph implementation; the package author checked
   the complete Lean source and primary Mathlib API definitions at the pinned revision.
+  A further independent agent reviewed the inverse, full gradient and scope, and caught a
+  finite-sum division rewrite issue; the source was repaired against the pinned
+  `Finset.sum_div` declaration before final packaging. This remains source review, not
+  elaboration or kernel verification.
 - Static packaging checks compare canonical definitions and every public theorem signature
   between Challenge and Solution, replay the exact source assembly, scan the proof sources
   for holes or new axioms, validate v0.4 metadata against the vendored official schema,

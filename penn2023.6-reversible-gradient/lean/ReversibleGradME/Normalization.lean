@@ -28,10 +28,12 @@ theorem normalization_pairing (x g h : I → ℝ)
     ∑ i, ((g i - ∑ j, (x j / (∑ r, x r)) * g j) / (∑ j, x j)) * h i := by
   have hc : (∑ j, (x j / (∑ r, x r)) * g j) =
       (∑ j, x j * g j) / (∑ j, x j) := by
-    rw [← Finset.sum_div]
-    apply Finset.sum_congr rfl
-    intro j _
-    ring
+    calc
+      _ = ∑ j, (x j * g j) / (∑ r, x r) := by
+        apply Finset.sum_congr rfl
+        intro j _
+        ring
+      _ = _ := (Finset.sum_div Finset.univ (fun j => x j * g j) (∑ j, x j)).symm
   rw [hc]
   have hl (i : I) :
       g i * ((h i * (∑ j, x j) - x i * (∑ j, h j)) / (∑ j, x j) ^ 2) =
@@ -45,7 +47,7 @@ theorem normalization_pairing (x g h : I → ℝ)
       ((∑ j, x j * g j) * h i) / (∑ j, x j) ^ 2 := by
     field_simp [hs]
     ring
-  simp only [hl, hr, Finset.sum_sub_distrib, Finset.sum_div,
+  simp only [hl, hr, Finset.sum_sub_distrib, ← Finset.sum_div,
     ← Finset.sum_mul, ← Finset.mul_sum]
 
 theorem centered_row_dot (w g h : I → ℝ) :
