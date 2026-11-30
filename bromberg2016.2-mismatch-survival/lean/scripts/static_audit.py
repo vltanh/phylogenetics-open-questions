@@ -13,20 +13,26 @@ def strip_comments(text):
 
 def main():
     defs = (ROOT / "MismatchSurvival/Defs.lean").read_text()
-    main_source = (ROOT / "MismatchSurvival/Main.lean").read_text()
+    assembly = (ROOT / "MismatchSurvival/Assembly.lean").read_text()
+    main_source = (ROOT / "MismatchSurvival/Main.lean").read_text() + "\n" + assembly
     base = ROOT / "palomar/MismatchSurvival"
     challenge = (base / "Challenge.lean").read_text()
     solution = (base / "Solution.lean").read_text()
     shared = lambda s: s.split("-- BEGIN SHARED DEFINITIONS\n", 1)[1].split(
         "-- END SHARED DEFINITIONS", 1)[0]
     assert shared(defs) == shared(challenge), "copied definitions diverged"
+    assembly_shared = lambda s: s.split("-- BEGIN ASSEMBLY DEFINITIONS\n", 1)[1].split(
+        "-- END ASSEMBLY DEFINITIONS", 1)[0]
+    assert assembly_shared(assembly) == assembly_shared(challenge), "raw-world definitions diverged"
     assert "MismatchSurvival.Main" not in challenge
+    assert "MismatchSurvival.Assembly" not in challenge
     assert "MismatchSurvival.Solution" not in challenge
     for name in TARGETS:
         assert header(main_source, name) == header(challenge, name) == header(solution, name)
         args = " ".join(explicit_arguments(header(main_source, name), name))
         assert "exact MismatchSurvival." + name + " " + args in solution
     for path in [ROOT / "MismatchSurvival/Defs.lean", ROOT / "MismatchSurvival/Main.lean",
+                 ROOT / "MismatchSurvival/Assembly.lean",
                  base / "Solution.lean"]:
         code = strip_comments(path.read_text())
         assert not re.search(r"\b(sorry|admit|axiom|unsafe|native_decide)\b", code), path

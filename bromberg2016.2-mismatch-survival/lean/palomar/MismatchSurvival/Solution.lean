@@ -1,6 +1,6 @@
 module
 
-public import MismatchSurvival.Main
+public import MismatchSurvival.Assembly
 
 @[expose] public section
 
@@ -181,5 +181,104 @@ theorem ratio_error_bound (p u0 u1 v0 e0 e1 : ℝ)
     (h0 : |u0 - v0| ≤ e0) (h1 : |u1 - p * v0| ≤ e1) :
     |u1 / u0 - p| ≤ (e1 + p * e0) / (v0 - e0) := by
   exact MismatchSurvival.ratio_error_bound p u0 u1 v0 e0 e1 hp hv he0 he1 h0 h1
+
+theorem raw_mass_nonneg {α : Type*} [Fintype α] (M : RawModel α)
+    (n : ℕ) (z : RawWorld α n) : 0 ≤ rawMass M n z := by
+  exact MismatchSurvival.raw_mass_nonneg M n z
+
+theorem raw_mass_total {α : Type*} [Fintype α] [Nonempty α]
+    (M : RawModel α) (n : ℕ) : (∑ z : RawWorld α n, rawMass M n z) = 1 := by
+  exact MismatchSurvival.raw_mass_total M n
+
+theorem actual_mask_distribution {α : Type*} [Fintype α] (M : RawModel α) (p : ℝ)
+    (hrows : RawRows M p) (n : ℕ) (A : Finset ℕ) (hA : A ⊆ Finset.range n)
+    (suffix : List (α × α)) :
+    (∑ z : RawWorld α n, rawMass M n z *
+      (if actualMismatches M n z suffix = A then 1 else 0)) =
+      p ^ (n - A.card) * (1 - p) ^ A.card := by
+  exact MismatchSurvival.actual_mask_distribution M p hrows n A hA suffix
+
+theorem actual_count_distribution {α : Type*} [Fintype α]
+    (M : RawModel α) (p : ℝ) (hrows : RawRows M p) (n r : ℕ)
+    (suffix : List (α × α)) :
+    (∑ z : RawWorld α n, rawMass M n z *
+      (if (actualMismatches M n z suffix).card = r then 1 else 0)) =
+      ∑ A ∈ (Finset.range n).powersetCard r,
+        p ^ (n - A.card) * (1 - p) ^ A.card := by
+  exact MismatchSurvival.actual_count_distribution M p hrows n r suffix
+
+theorem actual_exit_indicator {α : Type*} [Fintype α] (M : RawModel α)
+    (r n : ℕ) (z : RawWorld α (n + 1)) (suffix : List (α × α)) :
+    rawPrefixSurvives M r n z suffix - rawFullSurvives M r n z suffix =
+      (if M.test n suffix z.1.1 z.1.2 then 0 else 1) *
+        (if (actualMismatches M n z.2 (z.1 :: suffix)).card = r then 1 else 0) := by
+  exact MismatchSurvival.actual_exit_indicator M r n z suffix
+
+theorem actual_expected_exit {α : Type*} [Fintype α]
+    (M : RawModel α) (p : ℝ) (hrows : RawRows M p) (r n : ℕ)
+    (suffix : List (α × α)) :
+    actualExpectedExit M r n suffix = prefixMass r n p := by
+  exact MismatchSurvival.actual_expected_exit M p hrows r n suffix
+
+theorem raw_offset_rows {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    (P : ℕ → PairLaw α) (d : ℕ) (fallback : α) :
+    RawRows (rawOffsetModel P d fallback) (background α) := by
+  exact MismatchSurvival.raw_offset_rows P d fallback
+
+theorem raw_paired_rows {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    (P : ℕ → PairLaw α) (p : ℝ) (hp : ∀ i, matchProbability (P i) = p) :
+    RawRows (rawPairedModel P) p := by
+  exact MismatchSurvival.raw_paired_rows P p hp
+
+theorem actual_offset_mismatches {α : Type*} [Fintype α] [DecidableEq α]
+    (P : ℕ → PairLaw α) (d : ℕ) (fallback : α) (hd : 0 < d)
+    (n : ℕ) (z : RawWorld α n) (suffix : List (α × α)) (hlen : d ≤ suffix.length) :
+    actualMismatches (rawOffsetModel P d fallback) n z suffix =
+      mismatchSet (offsetMatches (rawForward n z ++ suffix) d fallback) n := by
+  exact MismatchSurvival.actual_offset_mismatches P d fallback hd n z suffix hlen
+
+theorem actual_paired_mismatches {α : Type*} [Fintype α] [DecidableEq α]
+    (P : ℕ → PairLaw α) (fallback : α) (n : ℕ) (z : RawWorld α n)
+    (suffix : List (α × α)) :
+    actualMismatches (rawPairedModel P) n z suffix =
+      mismatchSet (pairedMatches (rawForward n z ++ suffix) fallback) n := by
+  exact MismatchSurvival.actual_paired_mismatches P fallback n z suffix
+
+theorem offset_word_exit {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    (P : ℕ → PairLaw α) (d : ℕ) (fallback : α) (hd : 0 < d)
+    (r n : ℕ) (suffix : List (α × α)) (hlen : d ≤ suffix.length) :
+    offsetWordExit P d fallback r n suffix = prefixMass r n (background α) := by
+  exact MismatchSurvival.offset_word_exit P d fallback hd r n suffix hlen
+
+theorem paired_word_exit {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    (P : ℕ → PairLaw α) (p : ℝ) (hp : ∀ i, matchProbability (P i) = p)
+    (fallback : α) (r n : ℕ) (suffix : List (α × α)) :
+    pairedWordExit P fallback r n suffix = prefixMass r n p := by
+  exact MismatchSurvival.paired_word_exit P p hp fallback r n suffix
+
+theorem averaged_actual_exit {α τ : Type*} [Fintype α] [Fintype τ]
+    (M : RawModel α) (p : ℝ) (hrows : RawRows M p) (weight : τ → ℝ)
+    (hweight : (∑ t : τ, weight t) = 1) (suffix : τ → List (α × α)) (r n : ℕ) :
+    (∑ t : τ, weight t * actualExpectedExit M r n (suffix t)) = prefixMass r n p := by
+  exact MismatchSurvival.averaged_actual_exit M p hrows weight hweight suffix r n
+
+theorem actual_candidates_exit {α ι τ : Type*} [Fintype α] [Fintype τ]
+    (U : Finset ι) (M : ι → RawModel α) (p : ι → ℝ)
+    (hrows : ∀ i ∈ U, RawRows (M i) (p i)) (tailWeight : ι → τ → ℝ)
+    (hweight : ∀ i ∈ U, (∑ t : τ, tailWeight i t) = 1)
+    (suffix : ι → τ → List (α × α)) (r n : ℕ) (q : ℝ) :
+    rawCandidateExit U M tailWeight suffix r n =
+      expectedExit r n q 0 (U.image p) (fun x => ((U.filter (fun i => p i = x)).card : ℝ)) := by
+  exact MismatchSurvival.actual_candidates_exit U M p hrows tailWeight hweight suffix r n q
+
+theorem actual_candidates_transform {α ι τ : Type*} [Fintype α] [Fintype τ]
+    (U : Finset ι) (M : ι → RawModel α) (p : ι → ℝ)
+    (hrows : ∀ i ∈ U, RawRows (M i) (p i)) (tailWeight : ℕ → ι → τ → ℝ)
+    (hweight : ∀ k i, i ∈ U → (∑ t : τ, tailWeight k i t) = 1)
+    (suffix : ℕ → ι → τ → List (α × α)) (r n : ℕ) (q : ℝ) :
+    rawCandidateTransform U M tailWeight suffix r q n =
+      moment (U.image p)
+        (filteredWeight r q (fun x => ((U.filter (fun i => p i = x)).card : ℝ))) n := by
+  exact MismatchSurvival.actual_candidates_transform U M p hrows tailWeight hweight suffix r n q
 
 end MismatchSurvivalChallenge

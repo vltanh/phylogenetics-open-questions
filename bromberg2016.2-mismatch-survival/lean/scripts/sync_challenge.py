@@ -19,6 +19,10 @@ TARGETS = [
     "finite_mixture_identifiability", "survival_mixture_identifiability", "filtered_endpoints",
     "endpoint_recovery", "dispersion_identity", "dispersion_zero_iff", "moment_logconvex",
     "ratio_increasing", "single_rate_recovery", "single_amplitude_recovery", "ratio_error_bound",
+    "raw_mass_nonneg", "raw_mass_total", "actual_mask_distribution", "actual_count_distribution",
+    "actual_exit_indicator", "actual_expected_exit", "raw_offset_rows", "raw_paired_rows",
+    "actual_offset_mismatches", "actual_paired_mismatches", "offset_word_exit", "paired_word_exit",
+    "averaged_actual_exit", "actual_candidates_exit", "actual_candidates_transform",
 ]
 
 
@@ -61,12 +65,18 @@ def main():
     definitions = (ROOT / "MismatchSurvival/Defs.lean").read_text()
     shared = definitions.split("-- BEGIN SHARED DEFINITIONS\n", 1)[1].split(
         "-- END SHARED DEFINITIONS", 1)[0]
-    source = (ROOT / "MismatchSurvival/Main.lean").read_text()
+    assembly = (ROOT / "MismatchSurvival/Assembly.lean").read_text()
+    assembly_definitions = assembly.split("-- BEGIN ASSEMBLY DEFINITIONS\n", 1)[1].split(
+        "-- END ASSEMBLY DEFINITIONS", 1)[0]
+    source = (ROOT / "MismatchSurvival/Main.lean").read_text() + "\n" + assembly
     challenge = ("module\n\npublic import Mathlib\n\n@[expose] public section\n\n"
                  "open scoped BigOperators\n\n-- BEGIN SHARED DEFINITIONS\n" + shared +
-                 "-- END SHARED DEFINITIONS\n\nnamespace MismatchSurvivalChallenge\n\n"
+                 "-- END SHARED DEFINITIONS\n\nnamespace MismatchSurvival\n\n"
+                 "-- BEGIN ASSEMBLY DEFINITIONS\n" + assembly_definitions +
+                 "-- END ASSEMBLY DEFINITIONS\n\nend MismatchSurvival\n\n"
+                 "namespace MismatchSurvivalChallenge\n\n"
                  "open MismatchSurvival\n\n")
-    solution = ("module\n\npublic import MismatchSurvival.Main\n\n@[expose] public section\n\n"
+    solution = ("module\n\npublic import MismatchSurvival.Assembly\n\n@[expose] public section\n\n"
                 "open scoped BigOperators\n\nnamespace MismatchSurvivalChallenge\n\n"
                 "open MismatchSurvival\n\n")
     for name in TARGETS:

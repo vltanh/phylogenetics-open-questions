@@ -59,15 +59,18 @@ V_n=\sum_j H_j(1-p_j)^{r+1}(p_j-q)p_j^n.
   mixtures successive calibrated ratios are nondecreasing.  A deterministic error
   bound quantifies the one-component ratio's sensitivity.
 
-The paper derives the exit law for independent site-pairs with uniform marginals,
-including overlapping candidates.  The Lean source proves its component identities:
-backwards finite-program elimination, actual suffix-coordinate reads with no fallback,
-mismatch-count stopping and pattern partitions, finite expectation interchange and
-rate grouping.  **The final assembly identifying the actual raw-string assignment
-indicator with the program event product remains unformalized.**  Accordingly the
-Lean observation theorem explicitly assumes the required exit-law identities.  This
-formal gap is recorded in the paper and is not hidden behind a claimed complete
-sequence-to-count proof.
+The new `Assembly.lean` derives the exit law directly from the original independent
+site-pair probabilities. It proves the full mismatch-set distribution, identifies
+the mismatch set with ordinary raw-string offset coordinates, evaluates prefix and
+full survival on the same sampled string, averages over arbitrary later suffixes,
+and groups finite candidate expectations into moments. The offset bound prevents
+default-value lookups. The final `actual_candidates_transform` needs no assumed
+survival-exit identities.
+
+The exact probabilistic scope is a finite family of candidate marginals with uniform
+site marginals. Candidates may overlap and need not be independent. Their consistency
+with a common input-block experiment is a model assumption; the Lean source does not
+construct a whole genomic collection or prove that collection's marginalization.
 
 ## Reproduce
 
@@ -75,6 +78,7 @@ From this directory:
 
 ```bash
 python checks/verify.py
+python checks/check_assembly.py
 python lean/scripts/sync_challenge.py
 python lean/scripts/static_audit.py
 ```
@@ -94,16 +98,18 @@ Verification passed with exact arithmetic: 6,648 counter comparisons, 381 comple
 sequence assignments checking 158 pattern probabilities, 12 directly enumerated
 survival-expectation bins, 200 terminating-prefix identities, 360 finite-mixture cases,
 30 rational Prony recoveries, and 216 error-bound cases.  The static audit checks all
-32 independent challenge signatures, copied definitions, and admission-free library
+47 independent challenge signatures, copied definitions, and admission-free library
 and solution sources.  Logs are in `checks/verification.json` and
 `checks/static-audit.json`.
-The [verification checkpoint](docs/VERIFICATION.md) records the independent review,
-timeboxed assembly attempt, and the exact remaining formalization gate.
+The direct assembly also passes 34,100 complete raw-assignment checks across 125
+suffix-conditioned models, including 1,550 mismatch-pattern probabilities and 375
+same-world survival exits. See `checks/assembly-verification.json` and the
+[verification checkpoint](docs/VERIFICATION.md) for the scope and source-review record.
 
 ## Formalization and submission status
 
 The Lean and Mathlib versions are pinned to `v4.37.0-rc1`.  `Challenge.lean` copies the
-definitions and contains the 32 intentional theorem placeholders; it imports neither
+definitions and contains the 47 intentional theorem placeholders; it imports neither
 the proof library nor the solution.  `Solution.lean` supplies the corresponding library
 proofs.  The v0.4 `formalization.yaml` passes the official schema, and `comparator.json`
 lists all targets.  `lean/scripts/Audit.lean` is supplied for a later kernel axiom audit.
@@ -125,15 +131,14 @@ lake env lake comparator --config=palomar/MismatchSurvival/comparator.json
 
 **Lean compilation, kernel auditing, Comparator and NanoDa were not run.**  The files
 are source-reviewed proof drafts, and elaboration errors may remain.  No submission or
-acceptance is claimed.  The paper's numbered finite-program and conditional algebraic
-results are mapped to Lean declarations.  The raw-sequence application is a separately
-labelled hand proof; its final composed identity, Python implementation refinement and
-empirical statistical accuracy are outside the formal claims.
+acceptance is claimed. The paper's numbered finite-program, raw-candidate, and algebraic
+results are mapped to Lean declarations. Whole-genome joint-model construction, Python
+implementation refinement, and empirical statistical accuracy are outside the formal
+claims.
 
 ## What remains open
 
-The raw-sequence-to-program assembly remains a formalization task.  The conditional
-finite population result does not prove consistency from one growing dependent
+The finite population result does not prove consistency from one growing dependent
 sequence, nor does it implement SlopeTree's nit scores or filtering.  Extending to
 nonuniform composition, within-block indels, arbitrary site-rate variation, indexed
 large-scale matching, and demonstrating better phylogenetic accuracy remain open.

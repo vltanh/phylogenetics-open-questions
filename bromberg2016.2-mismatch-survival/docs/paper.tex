@@ -16,7 +16,7 @@
 \begin{abstract}
 SlopeTree proposed extending substring-survival analysis to matches with mismatches.
 We give a population-level construction for that direction, retaining a fixed set of candidate
-word starts.  Under an explicit expected mismatch-exit law, a normalized survival
+word starts.  For independent site-pairs with uniform marginals, a normalized survival
 difference and a known-background filter produce exact power moments of a heterogeneous
 distribution of homologous match
 probabilities.  Any mixture with at most $s$ distinct interior probabilities is identified
@@ -24,10 +24,12 @@ by $2s$ transformed moments, regardless of its unknown background amplitude.  A
 three-moment determinant is zero exactly for at most one positive component, and successive
 calibrated ratios increase under heterogeneity.  We also recover perfectly identical
 components from the total count and give an error bound for the one-component inverse.
-The paper derives the exit law for a uniform-marginal block model by backwards
-elimination.  The Lean draft proves the finite-program elimination and the conditional
-moment results; the final assembly identifying actual string-count expectations with
-those programs remains unformalized.  These are
+The Lean draft now derives the exit law directly from product-distributed raw symbols:
+it identifies the actual offset-coordinate mismatch set, evaluates prefix and full
+survival on the same sampled string, averages over the remaining suffix, and groups
+the candidate expectations.  Cross-candidate consistency with one common data
+distribution is an explicit model assumption; no independence between candidates is
+required.  These are
 exact expectation and identifiability results; they do not establish consistency of the
 single-sequence estimator or empirical improvement of the full SlopeTree pipeline.
 \end{abstract}
@@ -120,7 +122,7 @@ The Lean draft proves equality of this recursion with the sum over all finite
 assignments, and instantiates it with explicit offset suffix reads and untested sites.
 The coordinate identity follows from $(i+1)+(d-1)=i+d$ under $d\ge1$ and the in-range
 list lookup.  This is a finite-program result; identifying its event product with a
-particular raw-string statistic is a separate application step.
+particular raw-string statistic is established directly below.
 \end{proof}
 
 \begin{lemma}[Exit counts]\label{lem:exit}
@@ -137,45 +139,76 @@ Sum first over candidates, then over the finite data distribution.  This argumen
 requires no independence across candidates.
 \end{proof}
 
-\begin{proposition}[Terminating-prefix programs]\label{prop:prefix}
-For $n\ge0$, sum the finite-program masses obtained by prescribing a terminal mismatch
-and exactly $r$ prefix mismatches, with all conditional match row masses equal to $p$.
-The sum is
+\begin{proposition}[Actual raw-string exits]\label{prop:prefix}
+Sample site-pairs $Z_0,\ldots,Z_{m-1}$ independently with the original tables $P_i$,
+and append a fixed suffix $F$.  For an offset $d>0$, assume $|F|\ge d$ and compare
+the first coordinate at $i$ with the second at $i+d$; put $p=q$.
+Alternatively compare the two coordinates at each site, assuming
+$\sum_xP_i(x,x)=p$ for every tested site.  In either case, the actual mismatch set
+$A\subseteq\{0,\ldots,m-1\}$ has probability
+$p^{m-|A|}(1-p)^{|A|}$, independently of $F$.
+
+For $m=n+r+1$, evaluate the length-$m-1$ and length-$m$ survival indicators on
+the same sampled string.  Their expected difference is
 \[
  T_{r,n}(p)=\binom{n+r}{r}(1-p)^{r+1}p^n.
 \]
+The statement remains true after averaging over any finite probability law of $F$,
+provided the prefix has the stated independent product law conditional on $F$.
+Consequently a finite family of such candidate marginals has total expected exit
+$\sum_{u\in U}T_{r,n}(p_u)$, which can be grouped by equal $p_u$.
 \end{proposition}
 \begin{proof}
-Choose the $r$ mismatch positions among the first $n+r$ comparisons and require the
-next comparison to be a mismatch.  Each of the $\binom{n+r}{r}$ disjoint patterns
-has mass $p^n(1-p)^{r+1}$ by Proposition~\ref{prop:sequence}.  The finite-program
-construction exposes the terminal site first and the prefix in decreasing coordinate
-order.  This is the classical negative-binomial event calculation,
-included to specify exactly which statistic is being used.
+Use the finite outcome space defined recursively by
+$\mathcal W_0=\{*\}$ and $\mathcal W_{m+1}=\mathcal A^2\times\mathcal W_m$.
+Its head is the highest-coordinate pair, and its mass is the original product
+$\prod_{i<m}P_i(Z_i)$.  Nonnegativity and total mass one follow by induction.
+The forward list reverses this recursive storage order.  When the head is exposed,
+the offset target is exactly entry $d-1$ of the suffix, since the head is at
+coordinate $m-1$; the bound on $F$ prevents any default-value lookup.
+The recursively recorded mismatch set therefore equals the ordinary coordinate
+comparison set on the forward raw string.
+
+Fix a target mismatch set $A$.  Its lower-coordinate part is $A\setminus\{m-1\}$.
+Inductively its probability, conditional on every possible head and suffix, is
+$p^{m-1-|A\setminus\{m-1\}|}(1-p)^{|A\setminus\{m-1\}|}$.
+The final head factor sums to $1-p$ if $m-1\in A$, and to $p$ otherwise.
+The constant row masses in Proposition~\ref{prop:sequence} give these factors for
+the actual equality tests, including overlapping offset comparisons.
+This proves the mismatch-set formula without assuming a pattern law.
+
+On the same full outcome, the survival difference is one exactly when the first
+$n+r$ positions have $r$ mismatches and the final position mismatches.  Summing the
+$\binom{n+r}{r}$ disjoint patterns gives the displayed expression.  Every conditional
+expectation is the same for every suffix, so averaging multiplies it by total suffix
+mass one.  Finite candidate summation and rate grouping complete the proof.
+The negative-binomial factor itself is classical; the direct finite-world construction
+specifies the raw statistic and closes its formal connection to the moment transform.
 \end{proof}
 
-\paragraph{Observation interface and remaining formal bridge.}
-The results below assume the following fixed-start expected exit law, at each required
-index with $n+r+1\le K$:
+\paragraph{Observation model and finite-candidate assembly.}
+For a fixed candidate universe, Proposition~\ref{prop:prefix} gives, at every required
+index with $n+r+1\le K$,
 \begin{equation}\label{eq:exitlaw}
  S_r(n+r)-S_r(n+r+1)=B T_{r,n}(q)+\sum_jH_jT_{r,n}(p_j).
 \end{equation}
-Here is its paper-level derivation for the block model.  For a nonzero offset, orient
+For a nonzero offset, orient
 comparisons from the lower source coordinate to the higher target coordinate and expose
-site-pairs backwards; swap the input roles for negative offsets.  The actual product
-of site probabilities and comparison indicators is the program in
-Proposition~\ref{prop:sequence}.  For a homologous candidate, use paired comparisons.
-The event of exactly $r$ mismatches in a prefix and a terminal mismatch is the disjoint
-union over its mismatch-position sets.  Proposition~\ref{prop:prefix} supplies its mass;
-Lemma~\ref{lem:exit}, finite linearity, and grouping candidates by their rates give
-\eqref{eq:exitlaw}.  Overlap between candidates is harmless for this expectation argument.
+site-pairs backwards; swap the input roles for negative offsets.  For a homologous
+candidate, use paired comparisons.  The raw-prefix product law applies conditional on
+the exposed later symbols, and Proposition~\ref{prop:prefix} removes this conditioning.
+The finite candidate theorem permits a different suffix distribution at every tested
+length.  Lemma~\ref{lem:exit} and finite linearity then give \eqref{eq:exitlaw}; overlap
+between candidates causes no difficulty for this expectation calculation.
 
-The Lean source contains the program identities, actual mismatch-count stopping and
-pattern-partition identities, finite expectation interchange, and grouping identities.
-It does \emph{not} yet contain the final composed equality identifying the full raw-string
-assignment indicator with the program's event product for every candidate.  Consequently
-the Lean observation theorem takes the two required exit-law instances as explicit
-hypotheses.  This is a recorded formalization gap, not a claimed kernel-checked bridge.
+The Lean theorem \texttt{actual\_candidates\_transform} is stated for these explicit
+finite candidate marginals and derives the transformed moments without assuming any
+exit-law identities.  The generic algebraic interface \texttt{observation\_transform}
+is also retained.  We assume that the candidate marginals are restrictions of the
+common input-block experiment; the Lean development does not construct an entire
+collection of genomes or prove a marginalization theorem for that collection.
+Thus its exact probabilistic scope is the finite raw candidate model just stated,
+with arbitrary cross-candidate dependence whenever the marginals are jointly realizable.
 
 \section{Exact transformation and identification}
 
@@ -186,7 +219,8 @@ The binomial coefficient below is positive for all $n,r\ge0$.  Define
 \end{align}
 
 \begin{theorem}[Background-free moment transform]\label{thm:transform}
-Assume \eqref{eq:exitlaw} at indices $n$ and $n+1$, with $n+r+2\le K$.  Then
+Assume \eqref{eq:exitlaw} at indices $n$ and $n+1$, with $n+r+2\le K$; in particular
+this holds for the explicit candidate marginals of Proposition~\ref{prop:prefix}.  Then
 \begin{equation}\label{eq:moments}
  U_n=B(1-q)^{r+1}q^n+\sum_jH_j(1-p_j)^{r+1}p_j^n,
  \qquad
@@ -332,9 +366,11 @@ SlopeTree's indexed matching.  A brute-force counter is included only for verifi
 The Python program also applies the moment transform and performs exact rational
 Prony calculations on generated population curves.
 
-The numbered finite-program and conditional algebraic statements above have corresponding
-Lean draft statements listed below.  The raw-sequence application reduction following
-Proposition~\ref{prop:prefix} is hand-proved and remains unformalized as one composed equality.
+The numbered finite-program, raw-candidate, and algebraic statements above have
+corresponding Lean draft statements listed below.  The new \texttt{Assembly.lean}
+derives the ordinary raw-coordinate event, its expectation, suffix averaging, and finite
+candidate grouping directly.  Consistency of all marginals with a common biological
+input is a model assumption, not a separately formalized whole-genome construction.
 The executable implementation, its operation accounting, the numerical
 Prony solver, and the file parser are independently checked rather than formally
 refined to machine code.  The proofs have been reviewed as source, with no Lean
@@ -353,8 +389,15 @@ Proposition~\ref{prop:prefix} & \texttt{pattern\_program\_law}, \texttt{stopping
  \texttt{foreign\_prefix\_event}, \texttt{paired\_prefix\_event},
  \texttt{prefix\_mass\_formula}, \texttt{group\_candidate\_rates},
  \texttt{expected\_exit\_factor} \\
+Proposition~\ref{prop:prefix}: raw assembly & \texttt{raw\_mass\_nonneg}, \texttt{raw\_mass\_total},
+ \texttt{actual\_mask\_distribution}, \texttt{actual\_count\_distribution},
+ \texttt{actual\_expected\_exit}, \texttt{actual\_offset\_mismatches},
+ \texttt{actual\_paired\_mismatches}, \texttt{offset\_word\_exit},
+ \texttt{paired\_word\_exit}, \texttt{averaged\_actual\_exit},
+ \texttt{actual\_candidates\_exit} \\
 Theorem~\ref{thm:transform} & \texttt{normalizer\_pos}, \texttt{observation\_transform},
- \texttt{transform\_is\_moment}, \texttt{filtered\_weight\_pos} \\
+ \texttt{transform\_is\_moment}, \texttt{filtered\_weight\_pos},
+ \texttt{actual\_candidates\_transform} \\
 Theorem~\ref{thm:identification} & \texttt{zero\_moments}, \texttt{finite\_mixture\_identifiability},
  \texttt{survival\_mixture\_identifiability} \\
 Corollary~\ref{cor:endpoints} & \texttt{filtered\_endpoints}, \texttt{endpoint\_recovery} \\
@@ -364,8 +407,7 @@ Corollary~\ref{cor:one} & \texttt{single\_rate\_recovery}, \texttt{single\_ampli
 Proposition~\ref{prop:error} & \texttt{ratio\_error\_bound} \\\bottomrule
 \end{longtable}
 
-The result leaves the original practical question partial, including the explicitly
-recorded formal observation-assembly gap.  Nonuniform composition,
+The result leaves the original practical question partial.  Nonuniform composition,
 amino-acid scores, within-block rate changes, indels, and correlations between ancestral
 sites need additional models.  The constant-rate block assumption cannot be silently
 replaced by arbitrary site heterogeneity.  Candidate counts from one sequence pair are
