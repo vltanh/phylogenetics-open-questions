@@ -30,7 +30,7 @@ Searches included the exact title, `weighted gene conversion reconciliation algo
 
 - Independent finite event-signature enumeration over raw `loss`, `gene`, `duplication`, `speciation` histories, including hidden duplications: 6,361 root states and 40 feasible matching signatures.
 - 240 exact rational comparisons over arbitrary weight orderings, including `c>d+l`, zero costs and strict discounts.
-- 788 directly validated history/pairing witnesses over every ordered shape through seven taxa.
+- 788 directly validated history/pairing witnesses over every ordered shape through seven taxa; an iterative construction on a 10,001-taxon caterpillar verifies that occurrence IDs avoid long path outputs and recursion-depth failures.
 - Manual mathematical review by the producing agent and root agent of mandatory cherry duplications, minimum-count rigidity, copy conservation, lower-bound algebra and attaining construction.
 - Exact Challenge/Solution/source statement synchronization, proof-admission scan, local definition-only Challenge import, dependency pins, official v0.4 metadata schema and archive checks are automated in `checks/static_audit.py` and `checks/package.py`.
 - The paper is built and visually checked after its final source update.

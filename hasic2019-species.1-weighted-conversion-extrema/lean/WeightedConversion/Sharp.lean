@@ -71,13 +71,13 @@ theorem positive_unbounded_gap (k : ℕ) :
 the number of taxa, for every binary species-tree shape. -/
 theorem zero_conversion_optimum (S : Tree ℕ) (hS : S.unique) (l : ℝ) (hl : 0 ≤ l) :
     IsLeast (attainable S 1 l 0) 1 := by
-  have hm : (1 : ℝ) ≤ S.size := by exact_mod_cast (size_pos S)
+  have hn : 1 ≤ S.size := by have := size_pos S; omega
+  have hm : (1 : ℝ) ≤ S.size := by exact_mod_cast hn
   have h := exact_optimum S hS 1 l 0 (by norm_num) hl (by norm_num)
   simpa only [mul_one, mul_zero, add_zero, min_eq_right hm] using h
 
-/-- The conversion/duplication boundary is exact for uniform LCA optimality
-on the entire doubled-leaf family. -/
-theorem uniform_lca_iff (d l c : ℝ) (hd : 0 ≤ d) (hl : 0 ≤ l) (hc : 0 ≤ c) :
+/-- The labelled caterpillars already witness the necessity of the boundary. -/
+theorem uniform_comb_lca_iff (d l c : ℝ) (hd : 0 ≤ d) (hl : 0 ≤ l) (hc : 0 ≤ c) :
     (∀ k : ℕ, IsLeast (attainable (comb k) d l c) ((k + 1 : ℕ) * d)) ↔ d ≤ c := by
   constructor
   · intro h
@@ -91,5 +91,20 @@ theorem uniform_lca_iff (d l c : ℝ) (hd : 0 ≤ d) (hl : 0 ≤ l) (hc : 0 ≤ 
     have hle : ((k + 1 : ℕ) : ℝ) * d ≤ d + (k + 1 : ℕ) * c := by nlinarith
     have h := exact_optimum (comb k) (comb_unique k) d l c hd hl hc
     simpa only [comb_size, min_eq_left hle] using h
+
+/-- The conversion/duplication boundary is exact for uniform LCA optimality
+on all binary species-tree shapes with distinct taxon labels. -/
+theorem uniform_lca_iff (d l c : ℝ) (hd : 0 ≤ d) (hl : 0 ≤ l) (hc : 0 ≤ c) :
+    (∀ S : Tree ℕ, S.unique → IsLeast (attainable S d l c) (S.size * d)) ↔ d ≤ c := by
+  constructor
+  · intro h
+    apply (uniform_comb_lca_iff d l c hd hl hc).1
+    intro k
+    simpa only [comb_size] using h (comb k) (comb_unique k)
+  · intro hdc S hS
+    have hm : (0 : ℝ) ≤ S.size := Nat.cast_nonneg _
+    have hprod := mul_nonneg hm (sub_nonneg.mpr hdc)
+    have hle : (S.size : ℝ) * d ≤ d + S.size * c := by nlinarith
+    simpa only [min_eq_left hle] using exact_optimum S hS d l c hd hl hc
 
 end WeightedConversion

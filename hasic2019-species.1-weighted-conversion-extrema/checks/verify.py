@@ -118,9 +118,15 @@ def run():
                 out=solve(S,d,l,c)
                 assert value(S,out['history'],out['pairing'],d,l,c)==min(m*d,d+m*c)
                 witnesses+=1
-    result={'status':'passed','bounded_raw_history_instances':instances,
+    # Nonrecursive node-ID construction on a long caterpillar catches quadratic
+    # path-address materialization and Python recursion-depth failures.
+    large=0
+    for i in range(1,10001):large=(large,i)
+    out=solve(large,Fraction(1),Fraction(1),Fraction(1,10001))
+    assert out['value']==2 and len(out['pairing'])==10001
+    result={'status':'passed' ,'bounded_raw_history_instances':instances,
             'raw_root_states':states,'matching_signatures':signatures,
-            'exact_optimum_comparisons':comparisons,'direct_witnesses':witnesses,
+            'exact_optimum_comparisons':comparisons,'direct_witnesses':witnesses,'long_caterpillar_taxa':10001,
             'details':per_tree,
             'scope':'Finite tests corroborate; the universal proof is mathematical and source-reviewed Lean.'}
     print(json.dumps(result,indent=2))

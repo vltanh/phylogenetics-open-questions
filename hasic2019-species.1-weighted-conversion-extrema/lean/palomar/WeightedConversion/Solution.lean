@@ -66,7 +66,7 @@ theorem zero_conversion_optimum (S : Tree ℕ) (hS : S.unique) (l : ℝ) (hl : 0
   exact WeightedConversion.zero_conversion_optimum S hS l hl
 
 theorem uniform_lca_iff (d l c : ℝ) (hd : 0 ≤ d) (hl : 0 ≤ l) (hc : 0 ≤ c) :
-    (∀ k : ℕ, IsLeast (attainable (comb k) d l c) ((k + 1 : ℕ) * d)) ↔ d ≤ c := by
+    (∀ S : Tree ℕ, S.unique → IsLeast (attainable S d l c) (S.size * d)) ↔ d ≤ c := by
   exact WeightedConversion.uniform_lca_iff d l c hd hl hc
 
 end WeightedConversionChallenge
