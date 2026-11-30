@@ -1,0 +1,90 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\title{Minimum-height unlabeled binary trees: pruning orbits and a finite multinomial formula}
+\author{Research draft}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a structural parameterization of every height-minimizing rooted binary tree shape with \(n\) leaves, and an explicit nonrecursive finite sum for the number of shapes of any size and bounded height. The sum has \(O(h^2)\) integer indices for height \(h\); in particular it answers the closed-form enumeration question for \(h=\lceil\log_2 n\rceil\) in the finite-sum sense. No speedup over the known dynamic program is asserted.
+\end{abstract}
+
+\section{Question and prior work}
+We consider full rooted binary trees with unlabeled leaves and unordered children, up to rooted isomorphism. Height is measured in edges. Question \texttt{fischer2023-balance.46} in the catalogue asks for a characterization and a closed formula for the number of minimum-height binary shapes when the leaf count is not a power of two. The authors' companion site \cite{site} identifies the minimum height and a recurrence for its multiplicity as established (Walter 2022; Fischer et al.\ 2023, Theorems 23.8--23.9 and Remark 23.2), but reports that the characterization and closed-form count are incomplete. We credit these results; the underlying unordered-pair generating-function construction is classical (see also \cite{galled,rank}). The full book chapter was not accessible in this pass; the companion site and the catalogue specify the question. Our novelty claim is limited to the explicit array sum and pruning-orbit formulation relative to the literature located, not the recurrence.
+
+\section{All minimizing shapes}
+Let \(P_h\) be the perfect binary tree with \(2^h\) leaves. Identify vertices with binary words of length at most \(h\), and let \(G_h\) be its rooted automorphism group (independent swaps of the two subtrees at internal vertices). For a prefix-free subset \(A\) of words of length less than \(h\), cut off the strict descendants of each word in \(A\), making it a leaf.
+
+\begin{theorem}
+The minimum height of a full binary tree with \(n\ge1\) leaves is \(h=\lceil\log_2 n\rceil\). Its minimizing shapes are in bijection with the \(G_h\)-orbits of prefix-free sets \(A\) satisfying
+\[
+ \sum_{v\in A}(2^{h-|v|}-1)=2^h-n. \tag{1}
+\]
+More generally, (1) parameterizes all \(n\)-leaf shapes of height at most any \(h\) with \(n\le2^h\).
+\end{theorem}
+\begin{proof}
+The leaf bound \(n\le2^h\) follows by induction on the height bound: a leaf has size one, and the two root subtrees of a nonleaf each have at most \(2^{h-1}\) leaves. Every positive size at most \(2^h\) is attained by repeatedly collapsing a cherry of \(P_h\); each collapse reduces size by one and cannot increase height. Thus the stated lower bound is attained. Prefix-free cuts prune disjoint subtrees, hence remove exactly the deficit in (1). Conversely, choose a left-right orientation of any tree of height at most \(h\), embed its vertices as words in \(P_h\), and take its leaves at depths less than \(h\) as \(A\). This reconstructs the tree. A rooted isomorphism between two pruned trees extends to \(P_h\): at each surviving internal vertex extend its child correspondence, and below each matched pair of pruned leaves extend arbitrarily by an isomorphism of the two perfect subtrees of equal remaining height. Conversely an automorphism carrying one cut set to another gives an isomorphism of the pruned trees. When \(h\) is minimal no tree of height less than \(h\) has \(n\) leaves.
+\end{proof}
+
+\section{A closed count for every height}
+Write \(F_h(x)=\sum_{n=1}^{2^h} a(n,h)x^n\), with \(a(n,h)\) the number of unordered shapes of height at most \(h\). The classical recurrence is
+\[
+ F_0(x)=x,\qquad F_{h+1}(x)=x+\tfrac12 F_h(x)^2+\tfrac12 F_h(x^2). \tag{2}
+\]
+Indeed each nonleaf is an unordered pair of shorter shapes. The ordered pairs count each unequal pair twice and each equal pair once; adding the diagonal once before division by two gives the required count.
+
+For fixed \(h\) use indices \(0\le j\le \ell\le h\). Consider nonnegative integer arrays \(m_{\ell j}\), \(a_{\ell j},b_{\ell j},c_{\ell j}\) (the last three only for \(\ell<h\)). Set \(m_{00}=1\), and interpret out-of-range entries as zero. Require
+\[
+ a_{\ell j}+b_{\ell j}+c_{\ell j}=m_{\ell j},\quad
+ m_{\ell+1,j}=2b_{\ell j}+c_{\ell,j-1}. \tag{3}
+\]
+Define
+\[
+ E=\sum_{\ell<h}\sum_{j=0}^{\ell}2^j a_{\ell j}
+ +\sum_{j=0}^{h}2^j m_{hj},\qquad
+ W=\prod_{\ell<h}\prod_{j=0}^{\ell}
+ \frac{\binom{m_{\ell j}}{a_{\ell j}}\binom{m_{\ell j}-a_{\ell j}}{b_{\ell j}}}
+ {2^{b_{\ell j}+c_{\ell j}}}. \tag{4}
+\]
+Empty products equal one. All array entries can be restricted to \(\{0,\ldots,2^h\}\).
+
+\begin{theorem}
+For all integers \(h,n\ge0\),
+\[
+ \boxed{a(n,h)=\sum_{\substack{\text{arrays satisfying (3)}\\E=n}} W.} \tag{5}
+\]
+The convention is \(a(0,h)=0\). In particular (5) with \(h=\lceil\log_2 n\rceil\) counts all minimum-height shapes, without any previously computed tree counts. The formula has \(O(h^2)\) bounded integer indices and nonnegative rational summands.
+\end{theorem}
+\begin{proof}
+At level \(\ell\) of expanding (2), a factor of type \(j\) is \(F_{h-\ell}(x^{2^j})\). Its three possible terms respectively emit \(x^{2^j}\), create two factors of the same type with weight \(1/2\), or create one factor of type \(j+1\) with weight \(1/2\). Initially there is one factor of type zero. The multinomial expansion of the \(m_{\ell j}\) identical factors yields exactly the local binomial product in (4), and creates the multiplicities in (3). Different types expand independently; multiply their weights. At level \(h\) all remaining factors equal \(x^{2^j}\). Thus a history with these arrays contributes \(W x^E\). Every term in the iterated distributive expansion is included, with its exact multiplicity. The total number of factors at any level is at most \(2^\ell\) since each creates at most two, so the given finite bounds lose no terms. Taking the coefficient of \(x^n\) proves (5).
+\end{proof}
+
+\begin{corollary}
+For \(h\ge2\) and \(d\in\{0,1,2,3\}\), the bounded-height counts at size \(2^h-d\) are respectively
+\[
+ 1,\qquad 1,\qquad h-1,\qquad 1+\binom{h-1}{2}.
+\]
+These are minimum-height counts whenever \(2^h-d>2^{h-1}\).
+\end{corollary}
+\begin{proof}
+For deficit zero there is no cut. Deficit one is one bottom cherry cut, a single orbit. Deficit two consists of two distinct bottom cuts; their least common ancestor has one of the \(h-1\) depths \(0,\ldots,h-2\), each specifying one orbit. Deficit three is either one cut of a height-two subtree (one orbit) or three bottom cuts. In the latter case the closest pair has a common ancestor strictly below the common ancestor of all three; the two depths are a strictly increasing pair from \(0,\ldots,h-2\). Independent subtree swaps act transitively on triples with these two depths. No other cuts have deficit at most three.
+\end{proof}
+
+\section{Uncompressed expansion and formalization}
+For clarity, an equivalent uncompressed version of (5) maintains an ordered list \(L\) of positive factor weights, initially \([1]\). A factor of weight \(w\) is \(F_{h-\ell}(x^w)\). In each of \(h\) rounds, choose independently for every factor one of
+\[
+(w,\ [],1),\quad (0,[w,w],1/2),\quad(0,[2w],1/2).
+\]
+A triple records the emitted exponent, new list and rational weight; combine a round by adding exponents, concatenating lists and multiplying weights. After all rounds, add the sum of the final list to the emitted exponent. Summing the history weights over histories of total exponent \(n\) is exactly (5): grouping the independent choices by type gives the two binomial coefficients. This is an equivalent explicit sum, not a new recurrence for \(a(n,h)\).
+The accompanying Lean source expresses this uncompressed sum using finite lists of histories, proves the polynomial identity by induction and takes coefficients. It also expresses the finite list of canonical unordered-pair representatives and proves its generating polynomial satisfies (2). The paper establishes the orbit/representative correspondence and the compression into arrays in ordinary mathematics; these two combinatorial bridges and the near-perfect corollary are not yet kernel-checked Lean results. The Lean source is manually reviewed but uncompiled; no formal verification is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{book} M. Fischer et al., \emph{Tree Balance Indices}, Springer, 2023. \url{https://doi.org/10.1007/978-3-031-39800-1}.
+\bibitem{site} Tree Balance, Maximum depth, companion open-problem statement and references (including Walter 2022). \url{https://treebalance.wordpress.com/maximum-depth/}.
+\bibitem{galled} \emph{Enumeration of Rooted Binary Unlabeled Galled Trees}, 2024, Eq.\ 2. \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC10959814/}.
+\bibitem{rank} \emph{Tree Height and the Asymptotic Mean of the Colijn--Plazzotta Rank of Unlabeled Binary Rooted Trees}, 2025, Eq.\ 1. \url{https://doi.org/10.1007/s11538-025-01538-7}.
+\end{thebibliography}
+\end{document}
