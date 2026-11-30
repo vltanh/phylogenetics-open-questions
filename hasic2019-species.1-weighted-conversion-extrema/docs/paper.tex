@@ -1,7 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,longtable}
 \usepackage[margin=1in]{geometry}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
 \newtheorem{theorem}{Theorem}
@@ -10,78 +10,288 @@
 \newcommand{\OPT}{\operatorname{OPT}}
 \newcommand{\D}{\mathsf D}
 \newcommand{\Lss}{\mathsf L}
-\title{Exact weighted reconciliation for doubled species trees\\
-\large A sharp conversion-cost boundary and unbounded LCA approximation gaps}
+\title{The sharp weight cone for LCA reconciliation\\
+\large Constructive normalization with gene conversion and exact discounted families}
 \author{The-Anh Vu-Le}
 \date{Research draft --- November 29, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Hasi\'c and Tannier asked how to optimize duplication--loss--conversion
-reconciliation with unequal event costs. Their equal-cost algorithm uses
-completions of the last-common-ancestor (LCA) reconciliation, a property they
-show can fail for unequal costs. We solve the weighted problem exactly on an
-infinite family: the species tree is any rooted binary tree on $m$ distinct
-taxa, and the observed gene tree replaces each species leaf by a cherry of two
-genes from that species. For all nonnegative duplication, loss and conversion
-costs $d,\ell,c$, the unrestricted optimum over all finite extended histories is
-$\min\{md,d+mc\}$. A linear-size optimal history is constructed in linear time.
-The formula proves that every discount $c<d$ defeats LCA completion on some
-instance, regardless of $\ell$, and that LCA completion has no approximation
-factor independent of the positive event weights. A concrete recursive Lean
-formalization accompanies every numbered result; it is source-reviewed and
-has not been compiled. The general weighted problem remains open in this work.
+Hasi\'c and Tannier left weighted duplication--loss--conversion reconciliation
+open after giving an equal-cost algorithm and a weighted counterexample to
+LCA completion. We characterize the entire weight region in which an optimal
+LCA loss extension exists for every input: for nonnegative duplication, loss
+and conversion costs $d,\ell,c$, it is exactly $c\geq d$, independently of
+$\ell$. The sufficiency proof edits actual extended histories, including
+arbitrary hidden duplications. It simultaneously decreases the number of
+duplications, unpaired losses and conversions, and terminates by a strictly
+decreasing duplication-location potential. A finite normal-cost argument
+establishes attainment even for zero or irrational weights. For every binary
+species tree with $m$ taxa, its doubled-leaf gene tree has unrestricted optimum
+$\min\{md,d+mc\}$, attained by a linear-size construction. This proves the
+sharp converse, defeats LCA for every discount $c<d$, and gives unbounded
+approximation gaps across positive weight triples. Every numbered result has
+a matching concrete Lean source proof; the draft is source-reviewed and
+uncompiled. General optimization outside the cone remains unresolved here.
 \end{abstract}
 
-\section{Question, model, and result}
-Hasi\'c and Tannier's model pairs a duplication and a loss in the same species
-into a conversion \cite{hasic}. Their polynomial algorithm treats equal event
-weights. The paper explicitly leaves unequal weights open and supplies a
-counterexample to the optimality of an LCA completion. Our question is the
-catalogue entry \texttt{hasic2019-species.1}. This note strengthens that example
-to exact optimization for every species-tree shape and every nonnegative
-weight triple. It does not claim a general algorithm for arbitrary input gene
-trees.
+\section{Question and exact scope}
+Hasi\'c and Tannier pair a duplication and a loss in the same species into a
+gene conversion \cite{hasic}. Their polynomial algorithm treats equal event
+weights, while their conclusion asks about unequal weights. We address
+catalogue entry \texttt{hasic2019-species.1} by giving a sharp uniform
+characterization for arbitrary observed gene topologies, then an exact
+weighted solution on an infinite family outside that region.
 
-Let $S$ be a rooted binary species tree with distinct leaf labels. Write $m$ for
-its number of leaves. The gene tree $G_2(S)$ replaces each leaf labelled $a$ by
-a cherry with two leaves labelled $a$, preserving every internal species
-split. Distinct gene occurrences may therefore have the same species label.
-The two occurrences are distinct leaves of the history even when their labels
-agree.
+Throughout, an \emph{LCA loss extension} keeps the native branching events of
+the standard minimum-loss LCA reconciliation and permits its lost leaves to
+be replaced by arbitrary extinct speciation subtrees. Conversion pairings
+are optimized as part of the reconciliation. This class is contained in the
+source's loss extensions and is sufficient for our theorem. It is essential
+to allow extension: the fixed minimum-loss history itself need not have
+optimal conversion cost. Extending an ancestral loss can provide several
+same-species recipients for descendant duplications, even when $c\geq d$.
+The result therefore concerns an optimal \emph{LCA loss extension}, not a
+claim that one fixed minimum-loss history attains every weighted optimum.
 
-We use the extended-tree model of \cite[Definitions 1--10]{hasicpreprint}.
-An extended DL history $H$ starts with one lineage at the root of $S$.
-At a species subtree $U$, it may terminate as a lost leaf, terminate as an
-observed gene when $U$ is a species leaf, duplicate into two histories both in
-$U$, or speciate into one history in each daughter of $U$. Erasing lost leaves
-and suppressing vertices with only one surviving child must give $G_2(S)$.
-There is no bound on hidden duplications or the sizes of extinct subtrees.
-Adding the usual degree-one root above the crown changes none of these
-conditions or counts; events in the ancestral stem are assigned to the crown
-species cell.
+\begin{samepage}
+\begin{theorem}[Sharp universal LCA cone]\label{thm:cone}
+Fix real weights $d,\ell,c\geq0$. The following are equivalent:
+\begin{enumerate}
+\item Every rooted binary species tree with distinct taxa and every nonempty
+binary gene tree labelled by those taxa has a globally cheapest finite DLC
+history that is an LCA loss extension.
+\item $c\geq d$.
+\end{enumerate}
+The optimum is taken over all finite extended histories, including arbitrary
+hidden duplications and arbitrary extinct subtrees. The conclusion includes
+attainment, with no positivity or rationality assumption on the weights.
+\end{theorem}
+\end{samepage}
 
-For precision the implementation orders the two daughters of each species
-vertex. Histories are ordered accordingly at speciations; children of a
-duplication can be ordered either way. The observed tree has that induced
-order. An unordered reconciliation of $G_2(S)$ admits this representation:
-every surviving speciation separates the two daughter species clades, while
-a duplication imposes no daughter order. Thus the order is representational,
-not an added biological constraint.
+The proof reduces every competitor to an LCA loss extension inside the cone.
+It does not rely on the source's unit-cost theorem as an oracle. The necessity
+uses the exact doubled-tree formula in Section~\ref{sec:family}. This settles
+the uniform LCA-completion region; it does not classify the complexity of
+weighted optimization outside that region or formalize a general efficient
+completion algorithm.
 
-Let $D_U,L_U$ be the numbers of duplication and loss occurrences assigned to
-species cell $U$. A conversion pairing is an injective partial map from
-duplication occurrences to loss occurrences at the same cell. Equivalently it
-chooses integers $C_U\leq\min(D_U,L_U)$: finite occurrences at each cell can be
-paired arbitrarily. This cardinality quotient is exact for the objective and
-for feasibility in the source model. Define $D=\sum_U D_U$, $L=\sum_U L_U$,
-$C=\sum_U C_U$. The cost is
+\section{Concrete source model}
+Let $S$ be a rooted binary species tree. A \emph{species cell} is the subtree
+rooted at one of its vertices. An extended history $H$ starts with one lineage
+at the crown cell of $S$. At cell $U$ it may terminate in a lost leaf, terminate
+in an observed gene if $U$ is a species leaf, duplicate into two histories in
+$U$, or speciate into one history in each daughter cell. Pruning losses and
+suppressing unary surviving vertices gives the observed gene tree. This is
+the source's extension and consistency model
+\cite[Definitions 1--10]{hasicpreprint}. Losses may terminate at internal
+species cells. Neither the number of hidden duplications nor the size of
+extinct subtrees is bounded in the optimization domain.
+
+The source's degree-one stem root is omitted; its initial lineage and any
+ancestral duplications remain, assigned to the crown species cell. The source
+assumes without loss of generality that the observed taxa span the species
+crown. Our statements also allow a proper observed subset and the necessary
+initial speciation path. Genes are distinct leaf occurrences carrying
+species labels. The recursive representation omits independent gene names:
+a label-preserving tree isomorphism gives a bijection of leaf occurrences,
+along which any given distinct gene names can be transported.
+
+The formal species tree has ordered daughters. The observed gene tree is
+compared up to the explicitly defined unordered isomorphism generated by
+preserving or swapping the two daughters at each vertex. A source history
+can be oriented at its speciations according to the species order and
+arbitrarily at its duplications; its projection is then isomorphic to the
+input gene tree. Thus no compatibility of gene and species topologies is
+assumed. Occurrences remain distinct when species labels repeat.
+
+Let $D_U,L_U$ count duplication and loss occurrences at species cell $U$.
+A conversion is an injective partial pairing from duplications to losses at
+the same cell. Equivalently choose $C_U\leq\min(D_U,L_U)$ at every cell:
+finite same-cell occurrences may be paired arbitrarily. Distinct species
+taxa make different species cells distinct as descendant subtrees. This
+multiset encoding therefore identifies no different species locations and
+is an exact quotient of the source's occurrence pairings. In particular,
+reassigning donor identities within a cell is allowed; no additional time
+ranking or ancestry constraint is imposed on pairing.
+
+Set $D=\sum D_U$, $L=\sum L_U$, $C=\sum C_U$, and $V=L-C$. The cost is
+\begin{equation}\label{eq:coordinates}
+ w(H)=d(D-C)+\ell(L-C)+cC
+     =dD+\ell V+(c-d)C.
+\end{equation}
+All coordinates are nonnegative integers. The second expression is a
+nonnegative linear combination of $(D,V,C)$ exactly in the cone $c\geq d$.
+
+\section{Constructive normalization}
+A history at an internal cell \emph{spans} that cell if its observed taxa
+meet both daughter species clades. At a terminal species, any nonempty
+projection spans. Call a history \emph{normal} recursively if its children
+are normal and every duplication has two nonempty observed children, at
+least one of which spans the current cell. Losses and observed tips are
+normal; a speciation adds no local condition. In particular, a normal
+extinct subtree has no duplication, but may have many speciation vertices.
+
+\begin{theorem}[Pareto normalization]\label{thm:pareto}
+For every binary species-tree syntax $S$, every finite history $H$ in $S$ and
+every permitted pairing, there is a normal history $H'$ with isomorphic
+observed projection and a permitted pairing such that
 \[
-       w(H)=d(D-C)+\ell(L-C)+cC,\qquad d,\ell,c\geq0.
+            D(H')\leq D(H),\qquad V(H')\leq V(H),\qquad C(H')\leq C(H).
 \]
-In particular a conversion is charged $c$ instead of charging its duplication
-and associated loss separately. No extra restriction such as a specified
-chronological ranking is added to the source pairing rule.
+No weights or distinct-label hypothesis are needed for this syntactic
+statement. Consequently, if $d,\ell\geq0$ and $c\geq d$, the same history
+has cost no greater than $H$.
+\end{theorem}
+
+\begin{proof}
+A nonnormal history contains a lowest offending duplication whose two
+children are normal. Retain its surrounding typed one-hole context. At any
+cell with at least one conversion, the offending duplication can be chosen
+as a converted donor by reassigning donor identities at that cell. Otherwise
+it is unpaired. This uses precisely the source pairing rule.
+
+The primitive edits below preserve the projected gene tree. A pruned extinct
+subtree has no duplications because its children were normal. If its removed
+losses include $a$ converted and $b$ unpaired occurrences, dropping their
+matches reduces $(V,C)$ by $(b,a)$. Donors outside the pruned subtree simply
+become unpaired. No cost assumption is used in these coordinate identities.
+
+\paragraph{Removing a hidden duplication.}
+Let the local fragment be a duplication with one extinct normal child $E$
+and other normal child $B$. If the duplication is unpaired, discard $E$ and
+suppress the duplication. The change in $(D,V,C)$ is $(-1,-b,-a)$.
+If it is paired, remove its associated loss and graft $E$ at that loss,
+then suppress the duplication. This changes $(D,V,C)$ by $(-1,0,-1)$.
+All loss occurrences of $E$ and their other pairings are retained.
+
+There are two self-pair edge cases. An extinct normal child contains a loss
+at its own root cell only if that child is the single loss. If the paired
+loss is such a child, suppress the duplication and that loss directly;
+this also changes $(D,V,C)$ by $(-1,0,-1)$. A live normal child has no loss
+at its own root cell. Hence in every remaining case the associated loss lies
+in the surrounding context, disjoint from the edited fragment. Grafting a
+subtree there cannot make a cycle or alter the observed projection.
+
+\paragraph{Lowering a native duplication.}
+If both children are live but neither spans an internal cell $(A,B)$, each
+must first speciate, with exactly one surviving daughter. Suppose both
+surviving daughters lie in $A$. Write the local fragment as
+\[
+       \operatorname{dup}(\operatorname{split}(X,E),
+                          \operatorname{split}(Y,F)),
+\]
+where $E,F$ are extinct normal histories in $B$. Replace it by
+$\operatorname{split}(\operatorname{dup}(X,Y),E)$.
+For an unpaired duplication, discard $F$ and its selected matches; the change
+is $(0,-b,-a)$. For a paired duplication, its associated loss at $(A,B)$ lies
+in the surrounding context. Replace that loss by
+$\operatorname{split}(\operatorname{loss}(A),F)$ and pair the lowered donor
+with the new loss in $A$. Thus $F$ is relocated, not deleted, and the old
+recipient is replaced by one recipient in $A$. Totals $D,L,C$, and hence
+$(D,V,C)$, are unchanged. The mirror edit lowers into $B$.
+
+\paragraph{Replacing a surplus duplication by a speciation.}
+If the two surviving daughters instead lie in opposite species clades,
+write the fragment as
+$\operatorname{dup}(\operatorname{split}(X,E),
+\operatorname{split}(F,Y))$, with $X$ in $A$, $Y$ in $B$, and $E,F$ extinct.
+Replace it by $\operatorname{split}(X,Y)$. For an unpaired duplication,
+discard $E,F$; the coordinate change is $(-1,-b,-a)$. For a paired duplication,
+replace its associated context loss at $(A,B)$ by
+$\operatorname{split}(F,E)$, and remove that duplication/loss pair.
+The change is $(-1,0,-1)$. The opposite daughter order is handled by an
+unordered child swap. No edit introduces a hidden duplication.
+
+\paragraph{Termination.}
+Define the integer potential
+\[
+       M(H)=\sum_{x\text{ a duplication occurrence}}
+                         |L(\text{species cell of }x)|.
+\]
+Removing a duplication strictly reduces $M$. Lowering moves one duplication
+from $(A,B)$ into a proper daughter, so also strictly reduces $M$; all other
+duplication occurrences and cells are unchanged. Strong induction on $M$
+therefore reaches a normal history. The coordinate inequalities compose,
+as does isomorphism of the observed projection. The weighted conclusion
+follows from~\eqref{eq:coordinates}.
+\end{proof}
+
+\begin{lemma}[Literal LCA criterion]\label{lem:lca}
+For a species tree with distinct taxa, normal histories are exactly the LCA
+loss extensions described above: every native branching node has the LCA
+of its observed descendants as its species cell, and a native duplication
+has at least one child with that same LCA. There are no hidden duplications.
+Extinct speciation subtrees are unrestricted.
+\end{lemma}
+\begin{proof}
+A history's observed taxa lie in its current species subtree. At an internal
+cell, a history spanning both daughters cannot have all observed taxa in any
+proper descendant subtree, because the daughter taxa are disjoint. Its
+current cell is therefore its literal LCA. Conversely, if an occupancy bit
+is absent, induction on the history shows that all observed taxa lie in the
+other daughter. That proper descendant cell contradicts LCA minimality.
+At a species leaf, nonempty observation is equivalent to spanning.
+
+For a normal duplication, at least one child spans, so both the parent and
+that child have the same literal LCA. For a speciation with two surviving
+children, both species daughters are occupied, so the parent has the correct
+LCA. Apply these observations recursively. Conversely the duplication's
+same-LCA child must span, which recovers exactly the normal predicate.
+Every normal duplication has two surviving children, excluding hidden
+ones. Collapsing each extinct speciation subtree to one lost leaf leaves
+the standard minimum-loss LCA history; the remaining hidden speciations
+are exactly the required species paths between native events.
+\end{proof}
+
+\begin{lemma}[Finite normal costs and attainment]\label{lem:finite}
+Fix finite species and observed gene trees $S,G$, with $G$ labelled in $S$.
+For arbitrary real weights, the set of costs of normal histories projecting
+to $G$ is finite. If $S$ has distinct taxa and $d,\ell\geq0$, $c\geq d$,
+a normal LCA loss extension attains the global minimum among all histories
+for $(S,G)$.
+\end{lemma}
+\begin{proof}
+Write $m=|L(S)|$ and $n=|L(G)|$. In a normal history every duplication
+branches into two observed lineages, so $D+1\leq n$. More generally, for
+any history the constructor induction gives $L+n\leq m(D+1)$: duplication
+adds the two child inequalities, while speciation uses the sum of daughter
+species sizes. Thus for normal histories, certainly
+$0\leq D,C\leq n$ and $0\leq L\leq m(n+1)$. Only finitely many integer
+triples $(D,L,C)$ occur, and hence only finitely many real costs occur.
+This argument allows zeros and irrational weights.
+
+At least one raw history exists: duplicate the observed gene topology at
+the crown and route each leaf to its species through the required speciations,
+losing its complementary branches. Theorem~\ref{thm:pareto} gives a normal
+history. Choose the least cost in the nonempty finite normal cost set.
+Every arbitrary competitor has a normal history of no greater cost by the
+same theorem, so this normal minimum is also globally least. Apply
+Lemma~\ref{lem:lca} to identify its LCA mapping.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cone}]
+If $c\geq d$, Lemma~\ref{lem:finite} gives the asserted optimum for every
+valid input. For the converse, assume $c<d$ and choose a binary species tree
+with $m>d/(d-c)$ taxa. A normal history for its doubled-leaf gene tree has
+no losses. Indeed, at an internal species cell its two observed child
+clades occupy opposite daughters, so neither child spans the cell and the
+root cannot be a normal duplication. It must speciate; induction on the
+species tree then reaches a terminal normal cherry, which has no loss.
+This argument works up to unordered isomorphism of gene trees.
+
+Consequently every LCA loss extension for this input costs at least $md$:
+$C=0$ and its $m$ observed same-species cherries force $D\geq m$.
+The ancestral-reserve construction below costs $d+mc<md$. Thus no LCA
+loss extension is globally optimal. The construction does not use $\ell$,
+which proves necessity for every nonnegative loss cost.
+\end{proof}
+
+\section{Exact optimization outside the universal cone}
+\label{sec:family}
+Let $G_2(S)$ replace every species leaf of $S$ by a cherry containing two
+observed genes from that species. Write $m=|L(S)|$. The following exact
+formula quantifies how sharply the universal cone fails.
 
 \begin{theorem}[Exact weighted optimum]\label{thm:main}
 For every rooted binary species tree $S$ on $m\geq1$ distinct taxa and every
@@ -93,12 +303,12 @@ tree $G_2(S)$ has least element
 Both candidate costs are attained by explicitly constructed histories.
 \end{theorem}
 
-The construction and lower bound appear below. The formula is independent of
+The formula is independent of
 the loss weight, even though histories with paid losses are allowed. It
 optimizes the original, unrestricted extended-history space for these inputs;
 it is not an optimization restricted to two candidate histories.
 
-\section{Lower bound for all histories}
+\subsection{Lower bound for all histories}
 A \emph{same-species cherry} is an observed internal vertex whose two children
 are leaves carrying the same species label. Let $\chi(T)$ count such cherries;
 put $\chi(\varnothing)=0$.
@@ -184,7 +394,7 @@ If $d\leq c$, then
 In either case $w(H)\geq\min\{md,d+mc\}$.
 \end{proof}
 
-\section{Attainment and a linear-time solver}
+\subsection{Attainment and a linear-time solver}
 The ordinary LCA history follows every species split and uses one duplication
 at each terminal species to create its two observed genes. It has
 $(D,L,C)=(m,0,0)$ and cost $md$. Since it has no losses, extending its losses
@@ -211,7 +421,7 @@ arithmetic on the weights. Recognizing the form when both $S$ and $G$ are
 given can be done by checking their recursive doubled-tree correspondence.
 The asymptotic implementation accounting is not a Lean runtime theorem.
 
-\section{Sharp failure and approximation gaps}
+\subsection{Thresholds and approximation gaps}
 \begin{corollary}[Exact threshold]\label{cor:threshold}
 The optimal cost is strictly smaller than the cost of an LCA completion if
 and only if
@@ -247,58 +457,87 @@ say that a fixed positive weight triple has an unbounded ratio; the exact
 formula quantifies the ratio for every triple. Nor does it disprove the
 published equal-cost theorem.
 
-\section{Formalization, checks, and remaining scope}
-The Lean model uses actual binary trees and the four history constructors
-above. The theorem \texttt{exact\_optimum} is an \texttt{IsLeast} statement over
-\emph{all} histories whose pruning is the specified observed tree. It does
-not assume the lower bound, a normalization procedure, an event bound, or an
-optimization oracle. Every numbered result has the following correspondence.
+\section{Formalization and reproducible checks}
+The Lean library uses the literal tree and history constructors above.
+The context edits, same-cell pairing operations, projection isomorphisms
+and decreasing potential are proved from those constructors. No rewrite
+reachability hypothesis, normalization oracle, source unit-cost theorem,
+event bound, or optimizer is assumed. The declaration
+\texttt{general\_optimal\_lca\_iff} quantifies every valid species/gene input
+and an actual \texttt{IsLeast} cost witness. The equivalence between normal
+form and the explicit LCA predicate is proved in both directions.
 
 \begin{center}\small
-\begin{tabular}{p{0.27\linewidth}p{0.64\linewidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}}
 \toprule
-Paper result & Lean declarations in namespace \texttt{WeightedConversion}\\
+Paper result & Lean declarations\\
 \midrule
-Theorem~\ref{thm:main} & \texttt{optimal\_lower\_bound}, \texttt{baseline\_cost},
-\texttt{reserve\_cost}, \texttt{exact\_optimum}\\
-Lemma~\ref{lem:mandatory} & \texttt{forced\_cherries}, \texttt{doubled\_duplication\_bound}\\
-Lemma~\ref{lem:rigidity} & \texttt{minimum\_duplications\_no\_losses}\\
-Lemma~\ref{lem:conservation} & \texttt{copy\_conservation}, \texttt{unpaired\_duplication}\\
+Theorem~\ref{thm:cone} & \texttt{Cone.general\_optimal\_lca\_iff},
+\texttt{Cone.general\_lca\_weight\_iff},
+\texttt{Cone.normal\_doubled\_no\_losses}\\
+Theorem~\ref{thm:pareto} & \texttt{Cone.normalize},
+\texttt{Cone.weighted\_normalization}\\
+Lemma~\ref{lem:lca} & \texttt{Cone.normal\_iff\_lca\_mapped}\\
+Lemma~\ref{lem:finite} & \texttt{Cone.normal\_costs\_finite},
+\texttt{Cone.optimal\_lca\_exists}\\
+Theorem~\ref{thm:main} & \texttt{Cone.optimal\_lower\_bound\_iso},
+\texttt{baseline\_cost}, \texttt{reserve\_cost},
+\texttt{Cone.exact\_optimum\_unordered}\\
+Lemma~\ref{lem:mandatory} & \texttt{forced\_cherries}, \texttt{Cone.doubled\_duplication\_bound\_iso}\\
+Lemma~\ref{lem:rigidity} & \texttt{Cone.minimum\_duplications\_no\_losses\_iso}\\
+Lemma~\ref{lem:conservation} & \texttt{copy\_conservation}, \texttt{Cone.unpaired\_duplication\_iso}\\
 Corollary~\ref{cor:threshold} & \texttt{strict\_improvement\_iff},
-\texttt{every\_discount\_fails}, \texttt{uniform\_lca\_iff}\\
-Corollary~\ref{cor:ratio} & \texttt{positive\_unbounded\_gap}, \texttt{zero\_conversion\_optimum}\\
+\texttt{Cone.every\_discount\_fails\_unordered},
+\texttt{Cone.uniform\_lca\_unordered\_iff}\\
+Corollary~\ref{cor:ratio} & \texttt{Cone.positive\_unbounded\_gap\_unordered},
+\texttt{Cone.zero\_conversion\_optimum\_unordered}\\
 \bottomrule
 \end{tabular}
 \end{center}
+All declarations are in namespace \texttt{WeightedConversion}; the
+\texttt{Cone} prefix denotes its subnamespace. The 30 standalone
+Challenge/Solution targets copy their source signatures exactly. Challenge
+imports only the two pure definition modules. Solution applies the source
+proofs. The doubled-family theorem and all its cost corollaries use the same
+unordered \texttt{GeneralCosts} domain as the general cone. The earlier
+canonical-order declarations remain as explicit specializations. The library and Solution have no intentional proof holes or custom
+axioms. This is a source-reviewed, uncompiled draft: no Lean-kernel,
+NanoDa, Comparator, actual axiom extraction, Palomar acceptance or independent
+human verification is claimed.
 
-The source proofs follow the same inductions and event-count identities.
-They are source-reviewed drafts, uncompiled; no Lean-kernel, NanoDa, Comparator,
-Palomar-acceptance, or independent human verification is claimed. The Challenge
-has deliberate theorem holes, and the Solution restates each target exactly
-and proves it from the draft library. The metadata records that status.
+An independent concrete checker performs simultaneous occurrence-path edits
+on raw history trees. On 4,010 histories and pairings it verifies 3,530 edits,
+covering all 12 paired/unpaired orientation and self-pair cases. Each edit is
+checked for legal pairing capacities, unchanged unordered observed tree,
+strict potential descent and coordinatewise domination. It also checks
+108,270 rational cost comparisons, including zero weights and high loss
+costs. A separate bounded raw-history enumeration covers 6,361 root states,
+40 matching signatures and 240 exact optimum comparisons for the doubled
+family, together with 788 direct construction witnesses. A 10,001-taxon
+caterpillar exercises the iterative linear-size solver. These finite checks
+corroborate the universal proofs; they are not formalized Python refinements
+or replacements for the proofs.
 
-An independent checker enumerates raw history event-count signatures with a
-duplication bound, allowing hidden duplications and arbitrary extinct
-subtrees within that bound. Its finite checks cover 6,361 root states across
-four species-tree instances, 40 feasible matching signatures, 240 exact
-rational optimum comparisons, and 788 directly validated witnesses across all
-ordered shapes through seven taxa. These computations corroborate the proof;
-they do not replace its universal quantifiers. Neither the Python
-implementation nor its runtime is a formally verified refinement.
-
-The broader weighted reconciliation problem is unresolved here. In particular
-we do not characterize arbitrary gene-tree topologies, derive hardness, or
-claim a polynomial algorithm outside this input family. A separate checkpoint
-records a possible extension of the source's lowering argument to $c\geq d$
-and a weighted loss-flow recurrence. That extension is not used in this paper,
-not asserted as proved, and not included among its formal targets.
+\section{Remaining optimization questions}
+The general weighted question is only partially settled. Inside $c\geq d$,
+the theorem reduces optimization to loss extensions of a fixed LCA
+reconciliation, without asserting that its minimum-loss representative is
+already optimal. A weighted lost-lineage dynamic program is recorded in
+\texttt{CHECKPOINT.md}; its recurrence-to-history proof and efficient
+implementation are outside the numbered results and formal targets.
+Outside the cone, the doubled-tree formula gives exact values and
+counterexamples, but arbitrary gene topology, a general efficient algorithm,
+and hardness remain unresolved in this work. No catalogue-wide solved status
+is claimed.
 
 \paragraph{Provenance and review.}
 The-Anh Vu-Le directed this investigation. OpenAI Codex agents developed the
-argument, wrote the manuscript and Lean draft, and conducted source and
-mathematical reviews. The later-literature search found the original
-weighted question and no subsequent result settling this exact family; this
-limited search is not a priority certification or author endorsement.
+argument, wrote the manuscript and Lean draft, and conducted mathematical
+and source reviews, including an independent review of the general LCA
+bridge and finite-attainment proof. Searches of the original title and
+weighted conversion literature found no later result establishing the sharp
+cone or exact family. This bounded search is not a priority certification
+or source-author endorsement.
 
 \begin{thebibliography}{9}
 \bibitem{hasic}
@@ -310,8 +549,13 @@ Gene tree species tree reconciliation with gene conversion.
 D. Hasi\'c and E. Tannier.
 Gene tree species tree reconciliation with gene conversion.
 \href{https://arxiv.org/abs/1703.08950v2}{arXiv:1703.08950v2}, 2017.
-Definitions 1--10 and the weighted-case discussion in Section 6.
-This accessible preprint supplies the explicit extension and pairing definitions;
-the journal abstract confirms the equal-cost restriction.
+Definitions 1--14, Lemmas 10--12 and the weighted-case discussion in Section 6.
+This accessible author preprint supplies the explicit model and unit-cost
+transformation argument; the journal abstract confirms the equal-cost restriction.
+\bibitem{review}
+H. Menet, V. Daubin and E. Tannier.
+Phylogenetic reconciliation.
+\emph{PLOS Computational Biology} 18 (2022), e1010621.
+\href{https://doi.org/10.1371/journal.pcbi.1010621}{doi:10.1371/journal.pcbi.1010621}.
 \end{thebibliography}
 \end{document}

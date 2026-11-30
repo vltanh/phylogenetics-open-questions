@@ -19,11 +19,28 @@ TARGETS=[
  ('Sharp','positive_unbounded_gap','k'),
  ('Sharp','zero_conversion_optimum','S hS l hl'),
  ('Sharp','uniform_lca_iff','d l c hd hl hc'),
+ ('ConeNormalize','normalize','R P'),
+ ('ConeNormalize','weighted_normalization','R P d l c hd hl hcd'),
+ ('ConeModel','normal_iff_lca_mapped','R hS'),
+ ('ConeSharp','normal_doubled_no_losses','S hS R hn hp'),
+ ('ConeSharp','general_lca_weight_iff','d l c hd hl hc'),
+ ('ConeFinite','normal_costs_finite','S G d l c'),
+ ('ConeFinite','optimal_lca_exists','S G hS hG d l c hd hl hcd'),
+ ('ConeFinite','general_optimal_lca_iff','d l c hd hl hc'),
+ ('ConeFamily','doubled_duplication_bound_iso','R hS hp'),
+ ('ConeFamily','minimum_duplications_no_losses_iso','S hS R hp hD'),
+ ('ConeFamily','unpaired_duplication_iso','hS R hp P'),
+ ('ConeFamily','optimal_lower_bound_iso','S hS d l c hd hl hc R hp P'),
+ ('ConeFamily','exact_optimum_unordered','S hS d l c hd hl hc'),
+ ('ConeFamily','every_discount_fails_unordered','d l c hc hcd hl'),
+ ('ConeFamily','positive_unbounded_gap_unordered','k'),
+ ('ConeFamily','zero_conversion_optimum_unordered','S hS l hl'),
+ ('ConeFamily','uniform_lca_unordered_iff','d l c hd hl hc'),
 ]
 
 def build(solution):
-    header='import WeightedConversion.'+('Main' if solution else 'Defs')+'\n\n'
-    header+='namespace WeightedConversionChallenge\nopen WeightedConversion Tree History\n'
+    header='import WeightedConversion.'+('Main' if solution else 'ConeDefs')+'\n\n'
+    header+='namespace WeightedConversionChallenge\nopen WeightedConversion Tree History Cone\n'
     header+='variable {α : Type*} [DecidableEq α]\n\n'
     bodies=[]
     for module,name,args in TARGETS:
@@ -31,7 +48,8 @@ def build(solution):
         start=text.index('theorem '+name+' ')
         end=text.index(':= by',start)
         signature=text[start:end]
-        body='exact WeightedConversion.'+name+' '+args if solution else 'sorry'
+        prefix='WeightedConversion.'+('Cone.' if module.startswith('Cone') else '')
+        body='exact '+prefix+name+' '+args if solution else 'sorry'
         bodies.append(signature+':= by\n  '+body+'\n')
     return header+'\n'.join(bodies)+'\nend WeightedConversionChallenge\n'
 

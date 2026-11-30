@@ -2,28 +2,26 @@
 
 ## Established in this directory
 
-For arbitrary binary species-tree shape and its doubled-leaf gene tree, all nonnegative weights have exact optimum `min(md,d+mc)`, with a linear-size output history. The lower bound quantifies over every finite completion. Every discount `c<d` yields a counterexample to LCA completion; the failure can have an unbounded approximation ratio across strictly positive weight triples.
+The original checkpoint's proposed general cone is now proved from concrete history edits: for arbitrary observed gene topology and all nonnegative real weights, a globally optimal LCA loss extension exists uniformly over valid inputs **if and only if `c >= d`**. The proof simultaneously reduces `(D,L-C,C)`, establishes literal LCA equivalence in both directions and proves global minimum attainment from finite normal event budgets. It covers arbitrary hidden histories and zero weights.
 
-## Candidate broader cone: not established by this package
+The doubled-leaf family retains its exact unrestricted optimum `min(md,d+mc)` at all weights, with a linear-size optimal output. Every discount `c<d` violates uniform LCA optimality, and approximation gaps are unbounded across positive weight triples.
 
-A possible next result is that for **arbitrary** gene trees, an LCA completion is optimal whenever `c>=d`, with `l>=0` arbitrary. The original unit-cost proof suggests the following route:
+## Efficient weighted completion: recurrence not yet formalized
 
-1. Remove a lowest hidden duplication. If unpaired, prune a lost child. Removing a paired loss changes its external donor from cost `c` to `d`, which is non-increasing under `c>=d`. If the hidden duplication is paired, reroute its lost child at the paired loss, remove the duplication/loss pair, and check the self-descendant edge case separately.
-2. Lower a lowest original gene node still above its LCA. For an unpaired duplication, retain one complementary extinct subtree and remove the other. For a paired duplication, extend its paired loss through the species split and transport the pairing to the lowered event.
-3. At the LCA map, turn a still-duplicated original speciation into a speciation by rerouting its two complementary extinct subtrees.
+The cone theorem reduces general optimization in `c>=d` to loss extensions of the fixed canonical LCA reconciliation. It does **not** assert that the fixed minimum-loss history is optimal: refining an ancestral lost branch can create useful descendant conversion recipients.
 
-The event-cost changes appear nonpositive, but a complete primitive-tree proof of all rewrites and the original-model equivalence is not provided here. This is **not** a theorem of the paper, not a formal assumption, and not a submitted target. The doubled-tree obstruction shows that no universal cone extending to any `c<d` can have the same LCA-completion conclusion, regardless of the loss cost.
+For a fixed canonical skeleton with duplication capacities `D_s` and native loss roots `L_s`, consider a forest of extinct speciation trees. Let `F_s(k)` be the minimum cost below species cell `s` with `k` incoming lost lineages. Set `K=k+L_s`; choose `t` lineages to stop and propagate `K-t` into each daughter. The proposed recurrence is
 
-## Conditional completion recurrence
+`F_s(k) = d D_s + min_t [ l t - max(0,d+l-c) min(D_s,t) + F_left(K-t) + F_right(K-t) ]`.
 
-If a fixed minimal reconciliation has duplication capacities `D_s` and native loss roots `L_s`, and hidden duplications are absent, a weighted loss-forest dynamic program is available. Let `F_s(k)` be the minimum cost below species cell `s` with `k` incoming lost lineages. Set `K=k+L_s`. Choose `t` lineages to stop, propagate `K-t` into each child, and use local cost
+At a species leaf all lineages stop. The local saving chooses as many same-cell pairs as beneficial. With `H=sum L_s`, each native extinct tree contributes at most one lineage to any species cell, suggesting an exact state cap `H` and `O(|S| H^2)` transitions.
 
-`d D_s + l t - max(0,d+l-c) min(D_s,t)`.
+The outstanding work is to formalize the canonical-skeleton extraction, prove that every normal history induces exactly such a loss forest, prove realization for every recurrence choice with full topology/pairing correspondence, and implement the solver. This recurrence is **not** a numbered paper theorem, formal target, or assumed ingredient of the proved cone. A monotone-slope/convexity speedup is speculative and should be evaluated only after that bridge is complete.
 
-At a species leaf all lineages must stop. There are at most `H=sum L_s` lineages at any cell, giving `O(|S| H^2)` transitions. This recurrence is a proposed ingredient for the broader normal-form theorem, not a result needed by the present exact family.
+## Outside the cone
 
-## Further possible strengthening
+When `c<d`, arbitrary observed gene topology may need extra ancestral duplications. The exact doubled family shows why merely optimizing the LCA skeleton cannot solve the general problem. An exact algorithm, hardness classification, or structural normal form for that region remains open in this work.
 
-For a gene tree obtained by replacing each species leaf with an arbitrary clonal subtree, a copy-count dynamic program may allow arbitrary terminal multiplicities. A proof must show that moving original gene speciations and duplications cannot beat the proposed copy-flow representation; merely optimizing the representation would not settle the source question. That bridge remains unproved here.
+For species-concordant gene trees with arbitrary clonal leaf multiplicities, a copy-flow dynamic program may be possible. Its essential missing step is a full original-topology normalization theorem; optimizing a restricted representation alone would not answer the source question.
 
-The unrestricted weighted optimization problem, a hardness classification and all-optimum enumeration remain open in this work. Do not mark the catalogue question solved from this package.
+Do not mark the full catalogue question solved from this package. The completed result settles the uniform LCA weight region and an all-weights infinite family, with a fully explicit source proof draft for both.

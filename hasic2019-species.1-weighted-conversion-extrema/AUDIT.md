@@ -13,7 +13,7 @@
 3. Menet–Daubin–Tannier (2022), *Phylogenetic reconciliation*, PLOS Computational Biology: https://doi.org/10.1371/journal.pcbi.1010621 . The review cites the original conversion algorithm; it does not state an unequal-weight extension.
 4. Chan (2024), *An Efficient Algorithm for the Reconciliation of a Gene Network and Species Tree*: https://doi.org/10.4230/LIPIcs.WABI.2024.3 . This has a given gene network/recombination model, not the unobserved extinct-lineage completion question here.
 
-Searches included the exact title, `weighted gene conversion reconciliation algorithm`, and combinations of author names and `weighted case`. No later primary result establishing the exact doubled-tree formula was found. This is a limited priority check, not a guarantee that no such result exists.
+Searches included the exact title, `weighted gene conversion reconciliation algorithm`, and combinations of author names and `weighted case`. The title/author/weighted queries were refreshed during the November 29 continuation. No later primary result establishing the sharp general LCA cone or the exact doubled-tree formula was found. This is a limited priority check, not a guarantee that no such result exists.
 
 ## Model details that matter
 
@@ -23,17 +23,22 @@ Searches included the exact title, `weighted gene conversion reconciliation algo
 - Losses can terminate at internal species cells, as in the source.
 - Conversion is an injective partial same-cell matching. There is no additional time-order or incomparability hypothesis in the formal model. The attaining reserve construction also has its paired donor and lost recipient in separate ancestral-duplication children.
 - A degree-one stem root is omitted from notation. The initial lineage and ancestral duplication are retained, assigned to the crown species cell.
-- Ordered trees encode the unordered input family without a restriction: species daughters fix the order at surviving speciations; duplication children are freely ordered. The paper explains this representation.
-- Zero weights are allowed. Infinitely many optimal histories may exist, but the theorem returns one finite optimum and does not enumerate all tied histories.
+- The new general statements compare observed projections up to explicit unordered, species-label-preserving tree isomorphism. Species daughters fix speciation order; duplication children can be swapped. Any distinct gene names are transported along the leaf-occurrence bijection, so repeated species labels do not identify gene occurrences.
+- The LCA predicate requires literal descendant-taxon LCA mapping and canonical native event classification. Its equivalence with normal form is proved in both directions. It permits arbitrary extinct speciation subtrees; the minimal-loss history alone need not be optimal.
+- Source Definition 12 allows loss extensions. Our normal histories collapse their extinct speciation subtrees to the canonical LCA skeleton, and hence form a sufficient subclass. All arbitrary finite histories remain in the global optimum domain.
+- Nonnegative real weights, including zero and irrational values, are allowed. Finite normal event budgets give a finite real cost set and a minimum; no well-ordering of real costs is assumed. Infinitely many tied raw histories may exist, but the theorem returns one finite optimum.
 
 ## Validation completed
+
+- Concrete general normalization checks on 4,010 history/pairing inputs: 3,530 edits cover all 12 paired/unpaired orientations and self-pair cases. Each edit checks literal projection isomorphism, pairing capacities, strict potential descent and coordinatewise domination. There are 108,270 rational weighted comparisons, including zero costs and high loss weights.
 
 - Independent finite event-signature enumeration over raw `loss`, `gene`, `duplication`, `speciation` histories, including hidden duplications: 6,361 root states and 40 feasible matching signatures.
 - 240 exact rational comparisons over arbitrary weight orderings, including `c>d+l`, zero costs and strict discounts.
 - 788 directly validated history/pairing witnesses over every ordered shape through seven taxa; an iterative construction on a 10,001-taxon caterpillar verifies that occurrence IDs avoid long path outputs and recursion-depth failures.
-- Manual mathematical review by the producing agent and root agent of mandatory cherry duplications, minimum-count rigidity, copy conservation, lower-bound algebra and attaining construction.
+- Mathematical/source review by producing and root agents covers all context edits, pairing transport, mass termination, literal LCA equivalence, finite attainment, sharp converse and the retained exact family. A third independent research agent reviewed ConeDefs/Model/Sharp/Finite and found no mathematical or concrete source defect; root and independent agents also reviewed the direct unordered ConeFamily lift; the pinned Set.exists_min_image API was checked directly.
+- The 30 targets preserve all 13 earlier canonical-order statements and add eight general-cone and nine direct unordered-family statements. Ten numbered paper results use the same model and source proofs.
 - Exact Challenge/Solution/source statement synchronization, proof-admission scan, local definition-only Challenge import, dependency pins, official v0.4 metadata schema and archive checks are automated in `checks/static_audit.py` and `checks/package.py`.
-- The paper is built and visually checked after its final source update.
+- Final PDF visual review passed: the root agent inspected final pages 1–3 and 8–9; pages 4–7 were byte-identical to the previously inspected rasters. All nine pages are covered. Theorem 1 stays together on page 2, the unordered correspondence is correct on page 8, and there are no overfull boxes or unresolved references.
 
 ## Validation not claimed
 

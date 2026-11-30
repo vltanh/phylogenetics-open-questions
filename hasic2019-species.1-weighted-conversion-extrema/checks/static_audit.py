@@ -33,20 +33,21 @@ def main():
         hits=re.findall(r'\b(?:sorry|admit|axiom|unsafe)\b',strip_comments(p.read_text()))
         if hits:forbidden.append(str(p))
     assert not forbidden,forbidden
-    defs=(ROOT/'lean/WeightedConversion/Defs.lean').read_text()
-    assert not re.search(r'(?m)^theorem\s',strip_comments(defs))
+    for name in ('Defs','ConeDefs'):
+        defs=(ROOT/'lean/WeightedConversion'/f'{name}.lean').read_text()
+        assert not re.search(r'\b(?:theorem|lemma)\s',strip_comments(defs))
     challenge=(ROOT/'lean/palomar/WeightedConversion/Challenge.lean').read_text()
-    assert challenge.splitlines()[0]=='import WeightedConversion.Defs'
-    assert len(re.findall(r'\bsorry\b',strip_comments(challenge)))==13
+    assert challenge.splitlines()[0]=='import WeightedConversion.ConeDefs'
+    assert len(re.findall(r'\bsorry\b',strip_comments(challenge)))==30
     cfg=json.loads((ROOT/'lean/palomar/WeightedConversion/comparator.json').read_text())
-    assert len(cfg['theorem_names'])==13
+    assert len(cfg['theorem_names'])==30
     assert cfg['enable_nanoda'] is True
     metadata=yaml.safe_load((ROOT/'lean/palomar/WeightedConversion/formalization.yaml').read_text())
     schema=json.loads((ROOT/'lean/palomar/WeightedConversion/v0.4.schema.json').read_text())
     Draft7Validator(schema).validate(metadata)
     assert metadata['status']['sorry_count']==0
     assert 'uncompiled' in metadata['status']['scope'].lower()
-    assert len(metadata['alignment']['statements'])==13
+    assert [s['lean'] for s in metadata['alignment']['statements']]==cfg['theorem_names']
     manifest=json.loads((ROOT/'lean/lake-manifest.json').read_text())
     assert manifest['name']=='WeightedConversion'
     mathlib=next(p for p in manifest['packages'] if p['name']=='mathlib')
@@ -55,18 +56,20 @@ def main():
     assert (ROOT/'lean/lean-toolchain').read_text().strip()=='leanprover/lean4:v4.37.0-rc1'
     results=json.loads((ROOT/'checks/results.json').read_text())
     assert results['status']=='passed'
+    cone_results=json.loads((ROOT/'checks/cone-results.json').read_text())
+    assert cone_results['status']=='passed'
     # A PDF text check accompanies the separately recorded visual review.
     import pymupdf
     doc=pymupdf.open(ROOT/'docs/paper.pdf')
-    assert len(doc)==5
+    assert len(doc)==9
     assert '??' not in ''.join(p.get_text() for p in doc)
     ntheorems=sum(len(re.findall(r'\btheorem\s+\w+',strip_comments(p.read_text()))) for p in proofs)
-    record={'status':'passed','proof_source_theorems':ntheorems,'palomar_targets':13,
-            'metadata_schema':'official v0.4','paper_pages':5,
+    record={'status':'passed','proof_source_theorems':ntheorems,'palomar_targets':30,
+            'metadata_schema':'official v0.4','paper_pages':9,
             'proof_admissions':0,'definition_admissions':0,
-            'challenge_intentional_holes':13,
+            'challenge_intentional_holes':30,
             'lean_compilation':'not run','kernel_or_comparator':'not run',
-            'pdf_visual_review':'five pages reviewed by root agent'}
+            'pdf_visual_review':'separate record in AUDIT.md'}
     print(json.dumps(record,indent=2))
     (ROOT/'checks/static-audit.json').write_text(json.dumps(record,indent=2)+'\n')
 
