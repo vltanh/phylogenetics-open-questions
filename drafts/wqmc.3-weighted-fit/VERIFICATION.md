@@ -1,6 +1,6 @@
 # Verification record
 
-Research and source review: 29 November 2026. This record distinguishes exact executed checks from unexecuted formal verification.
+Research and source review on 29 November 2026. Local Lean verification on 30 November 2026.
 
 ## Executed and passed
 
@@ -16,7 +16,7 @@ Research and source review: 29 November 2026. This record distinguishes exact ex
 | Seven-caterpillar geometry | All 70 I/P formulas, 90 restriction identities, 3 support maps, 3 kernel coefficient identities, and 2 attachment subtraction identities |
 | `python lean/scripts/sync_challenge_defs.py --check` | PASS; 15 target signatures synchronized; Challenge definitions independent; Solution never imports Challenge |
 | `python checks/check_submission.py` | PASS; formalization.yaml v0.4 schema, pinned manifest, license, target alignment, module headers and package limits |
-| PDF production and inspection | Two-pass pdfLaTeX build; all seven pages rendered with Poppler and visually inspected; bibliography layout corrected; final LaTeX log has no layout warnings |
+| PDF production and inspection | Updated manuscript rendered with Tectonic and all seven pages visually checked |
 | `python checks/source_audit.py` | PASS; 12 proof modules; zero proof-library/Solution holes or custom axiom declarations;15 intentional Challenge target holes; every Lean module has the required module header |
 
 The random positive instances are diagnostic checks. Universal rigidity is established by the mathematical derivations and represented by complete Lean proof source, not inferred from those tests.
@@ -27,15 +27,12 @@ The originating research agent reviewed all derivations. A separate agent derive
 
 The second review made local proof-script robustness fixes by retaining an unrevised copy of equations used in more than one deduction and spelling out zero-product deductions. The coordinating review requested full attachment theorems with raw normalized-weight hypotheses; these are now in `Attachment.lean` and exposed as Palomar targets.
 
-## Not executed
+## Lean build and axiom audit
 
-- Lean elaboration, compilation, or kernel checking.
-- The commands in `lean/scripts/Audit.lean`.
-- Comparator or NanoDa.
-- A Palomar submission or external review.
-- A human line-by-line mathematical review.
-
-Consequently, `axioms: []` in metadata records the absence of custom axiom declarations in the supplied proof source; it is not the result of a kernel dependency audit. The Comparator configuration permits only standard `propext`, `Quot.sound`, and `Classical.choice`. Its permission list has not been validated by running the checker.
+The pinned build, the bundled audit of the fifteen public theorems, and
+checks of all fifteen Solution targets passed. A separate audit checked 188
+library and Solution declarations. The permitted dependency set is `propext`,
+`Quot.sound`, and `Classical.choice`. Comparator and NanoDa validation are pending.
 
 ## Formal and provenance boundaries
 

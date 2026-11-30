@@ -74,7 +74,7 @@ lemma weightedFit_self {Q : Type*} [Fintype Q] (a : Q → Fin 3) (u : Q → ℝ)
     intro q hq
     simp
     ring
-  have hd : (∑ q, (u q)^2+(u q)^2) = ∑ q, 2*(u q)^2 := by
+  have hd : (∑ q, ((u q)^2+(u q)^2)) = ∑ q, 2*(u q)^2 := by
     apply Finset.sum_congr rfl
     intro q hq
     ring

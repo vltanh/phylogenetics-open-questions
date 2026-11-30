@@ -59,8 +59,7 @@ def main():
         'solution_imports_challenge':False,
         'definition_and_target_text_sync':'PASS',
         'module_headers_and_exposed_definitions':'PASS',
-        'lean_elaboration_or_kernel_check':'not run',
-        'comparator_and_nanoda':'not run',
+        'runs_lean':False,
         'result':'PASS'}
     (ROOT/'checks/source_audit_results.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result,indent=2))

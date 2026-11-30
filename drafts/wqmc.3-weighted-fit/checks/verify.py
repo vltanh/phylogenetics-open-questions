@@ -152,7 +152,7 @@ def main():
         'balanced6_random_positive_rank_checks':trials,
         'caterpillar7_random_positive_rank_checks':trials,
         'matched_caterpillar6_random_positive_rank_checks':trials,
-        'lean_compilation':'not run',
+        'runs_lean':False,
         'result':'PASS'}
     print(json.dumps(output,indent=2))
 

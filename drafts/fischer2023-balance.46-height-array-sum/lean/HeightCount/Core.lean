@@ -19,7 +19,7 @@ theorem sum_flat {α β : Type} (l : List α) (g : α → List β) (f : β → P
   induction l with
   | nil => rfl
   | cons a l ih =>
-    simp [List.flatMap, List.map_append, List.sum_append, ih]
+    simp [List.flatMap, List.map_append, List.sum_append, ih, Function.comp_def]
 
 theorem pair_identity {α : Type} (l : List α) (w : α → P) :
     2 * ((pairs l).map fun p => w p.1 * w p.2).sum =
@@ -34,7 +34,8 @@ theorem pair_identity {α : Type} (l : List α) (w : α → P) :
 
 theorem half_two : half * 2 = 1 := by
   calc
-    half * 2 = C ((1/2 : ℚ) * 2) := by simp [half]
+    half * 2 = C (1 / 2 : ℚ) * C (2 : ℚ) := by rw [half, C_ofNat]
+    _ = C ((1 / 2 : ℚ) * 2) := (map_mul C _ _).symm
     _ = 1 := by norm_num
 
 theorem gen_succ (h : ℕ) (x : P) :
@@ -137,7 +138,7 @@ theorem coeff_finish (t : Term) (n : ℕ) :
     (finish X t).coeff n =
       if n = t.1 + t.2.1.sum then t.2.2 else 0 := by
   rw [finish, Polynomial.C_mul_X_pow_eq_monomial]
-  simp [Polynomial.coeff_monomial, eq_comm]
+  simp only [Polynomial.coeff_monomial_apply, eq_comm]
 
 -- The exact uncompressed form of the paper's closed sum.
 -- The shape enumeration and array compression correspondence are proved in the paper.

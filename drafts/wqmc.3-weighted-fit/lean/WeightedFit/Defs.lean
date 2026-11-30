@@ -44,7 +44,7 @@ def catP (l : Six) : Fin 15 → ℝ :=
 def catSame (l m : Six) : Prop :=
   ∀ q, catI l q * catP m q = catI m q * catP l q
 
-def catWeight (l : Six) (q : Fin 15) : ℝ :=
+noncomputable def catWeight (l : Six) (q : Fin 15) : ℝ :=
   2 * catI l q / (catP l q + 2 * catI l q)
 
 def balI (l : Six) : Fin 15 → ℝ :=
@@ -84,17 +84,17 @@ def balP (l : Six) : Fin 15 → ℝ :=
 def balSame (l m : Six) : Prop :=
   ∀ q, balI l q * balP m q = balI m q * balP l q
 
-def balWeight (l : Six) (q : Fin 15) : ℝ :=
+noncomputable def balWeight (l : Six) (q : Fin 15) : ℝ :=
   2 * balI l q / (balP l q + 2 * balI l q)
 
 def fibre (t : ℝ) : Six :=
   ![1-25*t, 1-25*t, 12+15*t, 12+33*t, 1+29*t, 1+29*t, 1, 1+2*t, 1+4*t]
 
-def profile : Fin 15 → ℝ :=
+noncomputable def profile : Fin 15 → ℝ :=
   ![2/29,2/19,2/19,1/5,1/5,3/5,1/15,1/15,1/5,2/19,1/15,1/15,1/5,2/19,2/29]
 
-def weightedFit {Q : Type*} [Fintype Q] (a b : Q → Fin 3) (u v : Q → ℝ) : ℝ :=
+noncomputable def weightedFit {Q : Type*} [Fintype Q] (a b : Q → Fin 3) (u v : Q → ℝ) : ℝ :=
   (∑ q, (if a q = b q then 2 else -1) * u q * v q) /
-  (∑ q, (u q)^2 + (v q)^2)
+  (∑ q, ((u q)^2 + (v q)^2))
 
 end WeightedFit

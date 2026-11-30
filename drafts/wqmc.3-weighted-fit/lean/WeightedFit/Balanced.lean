@@ -26,7 +26,7 @@ lemma pair_coefficient_positive (x y s t u : ℝ)
   rw [← mul_div_assoc]
   apply (div_lt_iff₀ (by positivity : 0<2*s+t+u)).2
   have hpos : 0 < x*(s+u)+y*(2*s+t+u) := by positivity
-  nlinarith [hpos]
+  nlinarith only [hpos]
 
 /-- The six mixed and two-cherry equations determine three positive star arms. -/
 lemma balanced_reduced_kernel
@@ -46,17 +46,17 @@ lemma balanced_reduced_kernel
   have he₀ : X₀=a₀*D₀ := by
     dsimp [a₀]
     have he : X₀=(x₀*D₀)/(2*s₀+s₁+s₂) :=
-      (eq_div_iff (ne_of_gt (by positivity))).2 (by nlinarith [h₀])
+      (eq_div_iff (ne_of_gt (by positivity))).2 (by nlinarith only [h₀])
     rw [he]; ring
   have he₁ : X₁=a₁*D₁ := by
     dsimp [a₁]
     have he : X₁=(x₁*D₁)/(s₀+2*s₁+s₂) :=
-      (eq_div_iff (ne_of_gt (by positivity))).2 (by nlinarith [h₁])
+      (eq_div_iff (ne_of_gt (by positivity))).2 (by nlinarith only [h₁])
     rw [he]; ring
   have he₂ : X₂=a₂*D₂ := by
     dsimp [a₂]
     have he : X₂=(x₂*D₂)/(s₀+s₁+2*s₂) :=
-      (eq_div_iff (ne_of_gt (by positivity))).2 (by nlinarith [h₂])
+      (eq_div_iff (ne_of_gt (by positivity))).2 (by nlinarith only [h₂])
     rw [he]; ring
   have hp : 0<x₀+x₁-(s₀+s₁)*a₀ :=
     pair_coefficient_positive x₀ x₁ s₀ s₁ s₂ hx₀ hx₁ hs₀ hs₁ hs₂
@@ -77,13 +77,13 @@ lemma balanced_reduced_kernel
       dsimp [a₀] <;> ring
   have hAB : (x₀+x₁-(s₀+s₁)*a₀)*D₀+(x₀+x₁-(s₀+s₁)*a₁)*D₁=0 := by
     rw [he₀,he₁] at h₀₁
-    nlinarith [h₀₁]
+    nlinarith only [h₀₁]
   have hBC : (x₁+x₂-(s₁+s₂)*a₁)*D₁+(x₁+x₂-(s₁+s₂)*a₂)*D₂=0 := by
     rw [he₁,he₂] at h₁₂
-    nlinarith [h₁₂]
+    nlinarith only [h₁₂]
   have hCA : (x₂+x₀-(s₂+s₀)*a₂)*D₂+(x₂+x₀-(s₂+s₀)*a₀)*D₀=0 := by
     rw [he₂,he₀] at h₂₀
-    nlinarith [h₂₀]
+    nlinarith only [h₂₀]
   obtain ⟨hD₀,hD₁,hD₂⟩ := positive_three_cycle _ _ _ _ _ _ _ _ _ hp hq hr hs ht hu hAB hBC hCA
   refine ⟨hD₀,hD₁,hD₂,?_,?_,?_⟩ <;> simp_all
 
@@ -98,18 +98,18 @@ lemma balanced_equal_transfer {l m : Six} (hl : Positive l)
     apply sub_eq_zero.mp
     apply scalar_mul_zero (a:=l 7) _ (ne_of_gt (hl 7))
     rw [ha] at h6
-    nlinarith [h6,h10]
+    nlinarith only [h6,h10]
   have hmc : m 2=m 3 := by
     apply sub_eq_zero.mp
     apply scalar_mul_zero (a:=l 6) _ (ne_of_gt (hl 6))
     have h1c := h1
     rw [hc] at h1c
-    nlinarith [h1c,h3]
+    nlinarith only [h1c,h3]
   have hme : m 4=m 5 := by
     apply sub_eq_zero.mp
     apply scalar_mul_zero (a:=l 6) _ (ne_of_gt (hl 6))
     rw [he] at h1
-    nlinarith [h1,h2]
+    nlinarith only [h1,h2]
   exact ⟨hma,hmc,hme⟩
 
 lemma bal_kernel_equal {l d : Six} (hp : Positive l)
@@ -139,21 +139,30 @@ lemma bal_kernel_equal {l d : Six} (hp : Positive l)
   have hmix₂ : ((l 0+l 6)+(l 2+l 7)+2*(l 4+l 8))*d 8=l 8*(d 4+d 8) := by
     linear_combination -h8+l 8*hS
   have hpair₀₁ : ((l 0+l 6)+(l 2+l 7))*(d 6+d 7)=
-      (l 6+l 7)*((d 0+d 6)+(d 2+d 7)) := by nlinarith [h0]
+      (l 6+l 7)*((d 0+d 6)+(d 2+d 7)) := by nlinarith only [h0]
   have hpair₁₂ : ((l 2+l 7)+(l 4+l 8))*(d 7+d 8)=
-      (l 7+l 8)*((d 2+d 7)+(d 4+d 8)) := by nlinarith [h14]
+      (l 7+l 8)*((d 2+d 7)+(d 4+d 8)) := by nlinarith only [h14]
   have hpair₂₀ : ((l 4+l 8)+(l 0+l 6))*(d 8+d 6)=
-      (l 8+l 6)*((d 4+d 8)+(d 0+d 6)) := by nlinarith [h5]
+      (l 8+l 6)*((d 4+d 8)+(d 0+d 6)) := by nlinarith only [h5]
   obtain ⟨hD₀,hD₁,hD₂,hX₀,hX₁,hX₂⟩ := balanced_reduced_kernel
     (l 0+l 6) (l 2+l 7) (l 4+l 8) (l 6) (l 7) (l 8)
     (d 0+d 6) (d 2+d 7) (d 4+d 8) (d 6) (d 7) (d 8)
     (add_pos (hp 0) (hp 6)) (add_pos (hp 2) (hp 7)) (add_pos (hp 4) (hp 8))
     (hp 6) (hp 7) (hp 8) hmix₀ hmix₁ hmix₂ hpair₀₁ hpair₁₂ hpair₂₀
-  have hA : d 0=0 := by linarith
-  have hC : d 2=0 := by linarith
-  have hE : d 4=0 := by linarith
+  have hA : d 0=0 := by linarith only [hD₀,hX₀]
+  have hC : d 2=0 := by linarith only [hD₁,hX₁]
+  have hE : d 4=0 := by linarith only [hD₂,hX₂]
   intro i
-  fin_cases i <;> simp_all
+  fin_cases i
+  · exact hA
+  · exact hdb.trans hA
+  · exact hC
+  · exact hdd.trans hC
+  · exact hE
+  · exact hdf.trans hE
+  · exact hX₀
+  · exact hX₁
+  · exact hX₂
 
 lemma bal_rigid_equal {l m : Six} (hl : Positive l) (hm : Positive m)
     (he : balEqualCherries l) (h : balSame l m) : Homothetic l m := by

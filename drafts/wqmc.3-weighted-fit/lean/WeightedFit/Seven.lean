@@ -18,6 +18,7 @@ lemma catSevenP_pos {l : Seven} (h : PositiveSeven l) (q : Fin 35) :
 lemma catSevenI_submul (l m : Seven) (r : ℝ) (q : Fin 35) :
     catSevenI (fun i => m i-r*l i) q = catSevenI m q-r*catSevenI l q := by
   fin_cases q <;> simp [catSevenI] <;> ring
+set_option maxHeartbeats 500000 in
 lemma catSevenP_submul (l m : Seven) (r : ℝ) (q : Fin 35) :
     catSevenP (fun i => m i-r*l i) q = catSevenP m q-r*catSevenP l q := by
   fin_cases q <;> simp [catSevenP] <;> ring
@@ -55,9 +56,7 @@ lemma deleteD_kernel {l d : Seven} (hl : PositiveSeven l)
   have hmerge : d 8+d 9=0 := by simpa [deleteD] using hz 7
   have hq := h 0
   norm_num [catSevenI, catSevenP, d0, d1, d2, d4, d5, d6, d7, d10] at hq
-  have hsum : d 3+d 8=0 := by
-    have hmul : l 7*(d 3+d 8)=0 := by nlinarith [hq]
-    exact (mul_eq_zero.mp hmul).resolve_left (ne_of_gt (hl 7))
+  have hsum : d 3+d 8=0 := hq.resolve_left (ne_of_gt (hl 7))
   have dp : d 3 = -d 8 := by linarith [hsum]
   have dotherEq : d 9 = -d 8 := by linarith [hmerge]
   have he := h 10
@@ -67,13 +66,24 @@ lemma deleteD_kernel {l d : Seven} (hl : PositiveSeven l)
     have hf := hl 8
     linarith
   have hprod : d 8*(catSevenP l 10+2*l 8)=0 := by
-    norm_num [catSevenP]
-    nlinarith [he]
+    change d 8 * ((l 0 + l 2 + l 3 + l 4 + l 7 + l 9) + 2 * l 8) = 0
+    nlinarith only [he]
   have df : d 8=0 := (mul_eq_zero.mp hprod).resolve_right (ne_of_gt hcoef)
   have dpend : d 3=0 := by linarith [dp]
   have dother : d 9=0 := by linarith [dotherEq]
   intro i
-  fin_cases i <;> simp_all
+  fin_cases i
+  · exact d0
+  · exact d1
+  · exact d2
+  · exact dpend
+  · exact d4
+  · exact d5
+  · exact d6
+  · exact d7
+  · exact df
+  · exact dother
+  · exact d10
 
 lemma homothetic_of_deleteD {l m : Seven} (hl : PositiveSeven l)
     (h : catSevenSame l m) (hcore : Homothetic (deleteD l) (deleteD m)) :
@@ -108,9 +118,7 @@ lemma deleteA_kernel {l d : Seven} (hl : PositiveSeven l)
   have hmerge : d 1+d 7=0 := by simpa [deleteA] using hz 0
   have hq := h 10
   norm_num [catSevenI, catSevenP, d2, d3, d4, d5, d6, d8, d9, d10] at hq
-  have hsum : d 0+d 7=0 := by
-    have hmul : l 8*(d 0+d 7)=0 := by nlinarith [hq]
-    exact (mul_eq_zero.mp hmul).resolve_left (ne_of_gt (hl 8))
+  have hsum : d 0+d 7=0 := hq.resolve_left (ne_of_gt (hl 8))
   have dp : d 0 = -d 7 := by linarith [hsum]
   have dotherEq : d 1 = -d 7 := by linarith [hmerge]
   have he := h 0
@@ -120,13 +128,24 @@ lemma deleteA_kernel {l d : Seven} (hl : PositiveSeven l)
     have hf := hl 7
     linarith
   have hprod : d 7*(catSevenP l 0+2*l 7)=0 := by
-    norm_num [catSevenP]
-    nlinarith [he]
+    change d 7 * ((l 0 + l 1 + l 2 + l 3 + l 8) + 2 * l 7) = 0
+    nlinarith only [he]
   have df : d 7=0 := (mul_eq_zero.mp hprod).resolve_right (ne_of_gt hcoef)
   have dpend : d 0=0 := by linarith [dp]
   have dother : d 1=0 := by linarith [dotherEq]
   intro i
-  fin_cases i <;> simp_all
+  fin_cases i
+  · exact dpend
+  · exact dother
+  · exact d2
+  · exact d3
+  · exact d4
+  · exact d5
+  · exact d6
+  · exact df
+  · exact d8
+  · exact d9
+  · exact d10
 
 lemma homothetic_of_deleteA {l m : Seven} (hl : PositiveSeven l)
     (h : catSevenSame l m) (hcore : Homothetic (deleteA l) (deleteA m)) :
@@ -161,9 +180,7 @@ lemma deleteG_kernel {l d : Seven} (hl : PositiveSeven l)
   have hmerge : d 5+d 10=0 := by simpa [deleteG] using hz 5
   have hq := h 3
   norm_num [catSevenI, catSevenP, d0, d1, d2, d3, d4, d7, d8, d9] at hq
-  have hsum : d 6+d 10=0 := by
-    have hmul : l 7*(d 6+d 10)=0 := by nlinarith [hq]
-    exact (mul_eq_zero.mp hmul).resolve_left (ne_of_gt (hl 7))
+  have hsum : d 6+d 10=0 := hq.resolve_left (ne_of_gt (hl 7))
   have dp : d 6 = -d 10 := by linarith [hsum]
   have dotherEq : d 5 = -d 10 := by linarith [hmerge]
   have he := h 19
@@ -173,13 +190,24 @@ lemma deleteG_kernel {l d : Seven} (hl : PositiveSeven l)
     have hf := hl 10
     linarith
   have hprod : d 10*(catSevenP l 19+2*l 10)=0 := by
-    norm_num [catSevenP]
-    nlinarith [he]
+    change d 10 * ((l 0 + l 4 + l 5 + l 6 + l 7 + l 8 + l 9) + 2 * l 10) = 0
+    nlinarith only [he]
   have df : d 10=0 := (mul_eq_zero.mp hprod).resolve_right (ne_of_gt hcoef)
   have dpend : d 6=0 := by linarith [dp]
   have dother : d 5=0 := by linarith [dotherEq]
   intro i
-  fin_cases i <;> simp_all
+  fin_cases i
+  · exact d0
+  · exact d1
+  · exact d2
+  · exact d3
+  · exact d4
+  · exact dother
+  · exact dpend
+  · exact d7
+  · exact d8
+  · exact d9
+  · exact df
 
 lemma homothetic_of_deleteG {l m : Seven} (hl : PositiveSeven l)
     (h : catSevenSame l m) (hcore : Homothetic (deleteG l) (deleteG m)) :

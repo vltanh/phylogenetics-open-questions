@@ -11,7 +11,7 @@ lemma weightedFit_one_iff {Q : Type*} [Fintype Q] [Nonempty Q]
     (hu : ∀ q, 0<u q) (hv : ∀ q, 0<v q) :
     weightedFit a b u v=1 ↔ ∀ q, a q=b q ∧ u q=v q := by
   classical
-  let D := ∑ q, (u q)^2+(v q)^2
+  let D := ∑ q, ((u q)^2+(v q)^2)
   let N := ∑ q, (if a q=b q then (2:ℝ) else -1)*u q*v q
   let E := fun q => (u q)^2+(v q)^2-(if a q=b q then (2:ℝ) else -1)*u q*v q
   have hE : ∀ q, 0≤E q := by
@@ -23,9 +23,8 @@ lemma weightedFit_one_iff {Q : Type*} [Fintype Q] [Nonempty Q]
   have hD : 0<D := by
     let q₀ : Q := Classical.choice (inferInstance : Nonempty Q)
     have hle : (u q₀)^2+(v q₀)^2≤D := by
-      apply Finset.single_le_sum
-      · intro q hq; positivity
-      · exact Finset.mem_univ q₀
+      exact Finset.single_le_sum (f := fun q => (u q)^2 + (v q)^2)
+        (fun q _ => by positivity) (Finset.mem_univ q₀)
     have hpos : 0<(u q₀)^2+(v q₀)^2 := by
       have h := hu q₀
       positivity

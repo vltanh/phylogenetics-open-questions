@@ -34,7 +34,7 @@ def source(module):
 
 
 def declarations(text):
-    starts=list(re.finditer(r'^(def|abbrev|lemma|theorem)\s+(\w+)\b',text,re.M))
+    starts=list(re.finditer(r'^(?:noncomputable )?(def|abbrev|lemma|theorem)\s+(\w+)\b',text,re.M))
     result=[]
     for i,match in enumerate(starts):
         end=starts[i+1].start() if i+1<len(starts) else text.rfind('\nend WeightedFit')
@@ -70,7 +70,7 @@ def generate():
         'permitted_axioms':['propext','Quot.sound','Classical.choice'],
         'enable_nanoda':True,
     }
-    audit='module\npublic import WeightedFit.Main\n\n-- Inspection commands supplied for a future Lean run; not executed.\n'+''.join(f'#print axioms WeightedFit.{name}\n' for _,name,_ in TARGETS)
+    audit='module\npublic import WeightedFit.Main\n\n-- Local axiom inspection of the library targets.\n'+''.join(f'#print axioms WeightedFit.{name}\n' for _,name,_ in TARGETS)
     return {
         ROOT/'palomar/WeightedFit/Challenge.lean':challenge,
         ROOT/'palomar/WeightedFit/Solution.lean':solution,

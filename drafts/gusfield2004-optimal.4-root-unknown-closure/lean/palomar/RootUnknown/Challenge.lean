@@ -23,6 +23,12 @@ def GlobalSpec {A : Type u} (G W : A → Prop) (cost : A → ℕ) : Option A →
   | none => ∀ x, ¬ G x
   | some x => G x ∧ ∀ y, W y → cost x ≤ cost y
 
+end RootUnknown
+
+namespace RootUnknown.Palomar
+open RootUnknown
+universe u v
+
 theorem chooseBest_spec {A : Type u} (P Q : A → Prop) (cost : A → ℕ)
     (a b : Option A) (ha : Optimal P cost a) (hb : Optimal Q cost b) :
     Optimal (fun x => P x ∨ Q x) cost (chooseBest cost a b) := by
@@ -44,4 +50,4 @@ theorem root_unknown_global {R : Type u} {N : Type v}
     GlobalSpec G W cost (scan cost solve roots) := by
   sorry
 
-end RootUnknown
+end RootUnknown.Palomar

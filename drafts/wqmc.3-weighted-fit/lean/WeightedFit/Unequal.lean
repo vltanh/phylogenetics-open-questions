@@ -11,42 +11,42 @@ lemma cat_kernel_unequal {l d : Six} (hp : Positive l) (hne : l 4 ≠ l 5)
   norm_num [catI, catP] at h0 h1 h2 h5 h6 h7 h8 h10
   have hxE : d 6*(l 4-l 5)=0 := by
     rw [he] at h1
-    nlinarith [h1, h2]
+    nlinarith only [h1, h2]
   have hyE : d 7*(l 4-l 5)=0 := by
     rw [he] at h6
-    nlinarith [h6, h7]
+    nlinarith only [h6, h7]
   have hx : d 6=0 := (mul_eq_zero.mp hxE).resolve_right (sub_ne_zero.mpr hne)
   have hy : d 7=0 := (mul_eq_zero.mp hyE).resolve_right (sub_ne_zero.mpr hne)
   have hL0 : d 0+d 1+d 2+d 3=0 := by
     apply scalar_mul_zero (a:=l 6) _ (ne_of_gt (hp 6))
     rw [hx,hy] at h0
-    nlinarith [h0]
+    nlinarith only [h0]
   have hL1 : d 0+d 1+d 2+d 4+d 8=0 := by
     apply scalar_mul_zero (a:=l 6) _ (ne_of_gt (hp 6))
     rw [hx,hy] at h1
-    nlinarith [h1]
+    nlinarith only [h1]
   have hL6 : d 0+d 2+d 3+d 4+d 8=0 := by
     apply scalar_mul_zero (a:=l 7) _ (ne_of_gt (hp 7))
     rw [hx,hy] at h6
-    nlinarith [h6]
+    nlinarith only [h6]
   have hL10 : d 1+d 2+d 3+d 4+d 8=0 := by
     apply scalar_mul_zero (a:=l 7) _ (ne_of_gt (hp 7))
     rw [hx,hy] at h10
-    nlinarith [h10]
-  have hb : d 1=d 0 := by linarith
-  have hc : d 2= -3*d 0 := by linarith
-  have hd : d 3=d 0 := by linarith
-  have hE : d 4=d 0-d 8 := by linarith
-  have hF : d 5=d 0-d 8 := by linarith
+    nlinarith only [h10]
+  have hb : d 1=d 0 := by linarith only [hL0, hL1, hL6, hL10, he]
+  have hc : d 2= -3*d 0 := by linarith only [hL0, hL1, hL6, hL10, he]
+  have hd : d 3=d 0 := by linarith only [hL0, hL1, hL6, hL10, he]
+  have hE : d 4=d 0-d 8 := by linarith only [hL0, hL1, hL6, hL10, he]
+  have hF : d 5=d 0-d 8 := by linarith only [hL0, hL1, hL6, hL10, he]
   have hzprod : (l 0+l 2+l 4+l 5+l 6+2*(l 7+l 8))*d 8=0 := by
     rw [hx,hy,hc,hE,hF] at h8
-    nlinarith [h8]
+    nlinarith only [h8]
   have htot : 0 < l 0+l 2+l 4+l 5+l 6+2*(l 7+l 8) := by
     linarith [hp 0,hp 2,hp 4,hp 5,hp 6,hp 7,hp 8]
   have hz := scalar_mul_zero hzprod (ne_of_gt htot)
   have haprod : (4*(l 6+l 7+l 8))*d 0=0 := by
-    rw [hx,hy,hz,hb,hE,hF] at h5
-    nlinarith [h5]
+    rw [hx,hy,hb,hE,hF,hz] at h5
+    nlinarith only [h5]
   have ha : d 0=0 := scalar_mul_zero haprod (by
     have hpos : 0 < 4*(l 6+l 7+l 8) := by linarith [hp 6,hp 7,hp 8]
     exact ne_of_gt hpos)
@@ -60,46 +60,46 @@ lemma bal_kernel_unequal {l d : Six} (hp : Positive l) (hne : l 4 ≠ l 5)
   norm_num [balI, balP] at h0 h1 h2 h3 h5 h6 h7 h10 h14
   have hxE : d 6*(l 4-l 5)=0 := by
     rw [he] at h1
-    nlinarith [h1, h2]
+    nlinarith only [h1, h2]
   have hyE : d 7*(l 4-l 5)=0 := by
     rw [he] at h6
-    nlinarith [h6, h7]
+    nlinarith only [h6, h7]
   have hx : d 6=0 := (mul_eq_zero.mp hxE).resolve_right (sub_ne_zero.mpr hne)
   have hy : d 7=0 := (mul_eq_zero.mp hyE).resolve_right (sub_ne_zero.mpr hne)
   have hL0 : d 0+d 1+d 2+d 3=0 := by
     apply scalar_mul_zero (a:=l 6+l 7) _ (ne_of_gt (by linarith [hp 6,hp 7]))
     rw [hx,hy] at h0
-    nlinarith [h0]
+    nlinarith only [h0]
   have hL1 : d 0+d 1+d 2+d 4+d 8=0 := by
     apply scalar_mul_zero (a:=l 6) _ (ne_of_gt (hp 6))
     rw [hx,hy] at h1
-    nlinarith [h1]
+    nlinarith only [h1]
   have hL3 : d 0+d 1+d 3+d 4+d 8=0 := by
     apply scalar_mul_zero (a:=l 6) _ (ne_of_gt (hp 6))
     rw [hx,hy] at h3
-    nlinarith [h3]
+    nlinarith only [h3]
   have hL6 : d 0+d 2+d 3+d 4+d 8=0 := by
     apply scalar_mul_zero (a:=l 7) _ (ne_of_gt (hp 7))
     rw [hx,hy] at h6
-    nlinarith [h6]
+    nlinarith only [h6]
   have hL10 : d 1+d 2+d 3+d 4+d 8=0 := by
     apply scalar_mul_zero (a:=l 7) _ (ne_of_gt (hp 7))
     rw [hx,hy] at h10
-    nlinarith [h10]
-  have hb : d 1=d 0 := by linarith
-  have hc : d 2= -d 0 := by linarith
-  have hd : d 3= -d 0 := by linarith
-  have hE : d 4= -d 0-d 8 := by linarith
-  have hF : d 5= -d 0-d 8 := by linarith
+    nlinarith only [h10]
+  have hb : d 1=d 0 := by linarith only [hL0, hL1, hL3, hL6, hL10, he]
+  have hc : d 2= -d 0 := by linarith only [hL0, hL1, hL3, hL6, hL10, he]
+  have hd : d 3= -d 0 := by linarith only [hL0, hL1, hL3, hL6, hL10, he]
+  have hE : d 4= -d 0-d 8 := by linarith only [hL0, hL1, hL3, hL6, hL10, he]
+  have hF : d 5= -d 0-d 8 := by linarith only [hL0, hL1, hL3, hL6, hL10, he]
   have hzprod : (l 0+l 1+l 4+l 5+2*(l 6+l 8))*d 8=0 := by
     rw [hx,hb,hE,hF] at h5
-    nlinarith [h5]
+    nlinarith only [h5]
   have htot : 0 < l 0+l 1+l 4+l 5+2*(l 6+l 8) := by
     linarith [hp 0,hp 1,hp 4,hp 5,hp 6,hp 8]
   have hz := scalar_mul_zero hzprod (ne_of_gt htot)
   have haprod : (4*(l 7+l 8))*d 0=0 := by
-    rw [hy,hz,hc,hd,hE,hF] at h14
-    nlinarith [h14]
+    rw [hy,hc,hd,hE,hF,hz] at h14
+    nlinarith only [h14]
   have ha : d 0=0 := scalar_mul_zero haprod (by
     have hpos : 0 < 4*(l 7+l 8) := by linarith [hp 7,hp 8]
     exact ne_of_gt hpos)

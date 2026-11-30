@@ -1,7 +1,7 @@
 module
 public import WeightedFit.Main
 
--- Inspection commands supplied for a future Lean run; not executed.
+-- Local axiom inspection of the library targets.
 #print axioms WeightedFit.weightedFit_one_iff
 #print axioms WeightedFit.fibre_positive_iff
 #print axioms WeightedFit.fibre_profile

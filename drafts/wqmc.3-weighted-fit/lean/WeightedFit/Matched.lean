@@ -17,23 +17,23 @@ lemma cat_matched_transfer {l m : Six} (hl : Positive l)
     apply sub_eq_zero.mp
     apply scalar_mul_zero (a:=l 7) _ (ne_of_gt (hl 7))
     rw [ha] at h6
-    nlinarith [h6,h10]
+    nlinarith only [h6,h10]
   have hme : m 4=m 5 := by
     apply sub_eq_zero.mp
     apply scalar_mul_zero (a:=l 6) _ (ne_of_gt (hl 6))
     have h1e := h1
     rw [he] at h1e
-    nlinarith [h1e,h2]
+    nlinarith only [h1e,h2]
   have hmc : m 2=m 0+m 6 := by
     apply sub_eq_zero.mp
     apply scalar_mul_zero (a:=l 8) _ (ne_of_gt (hl 8))
     rw [hc] at h14
-    nlinarith [h9,h14]
+    nlinarith only [h9,h14]
   have hmd : m 3=m 4+m 8 := by
     apply sub_eq_zero.mp
     apply scalar_mul_zero (a:=l 6) _ (ne_of_gt (hl 6))
     rw [hd] at h0
-    nlinarith [h0,h1]
+    nlinarith only [h0,h1]
   exact ⟨hma,hme,hmc,hmd⟩
 
 lemma cat_kernel_matched {l d : Six} (hp : Positive l)
@@ -53,25 +53,25 @@ lemma cat_kernel_matched {l d : Six} (hp : Positive l)
   rw [hlc,hld,hdc',hdd,hx] at h6
   have hL : 3*d 0+d 4+d 8+d 7=0 := by
     apply scalar_mul_zero (a:=l 6) _ (ne_of_gt (hp 6))
-    nlinarith [h0]
+    nlinarith only [h0]
   have hA : l 7*(d 0+d 4+d 8)=d 7*(l 0+l 4+l 6+l 8) := by
-    nlinarith [h6]
+    nlinarith only [h6]
   have hB : (l 6+l 7)*(d 0+d 4+d 8)=d 7*(l 0+l 4+l 8) := by
-    nlinarith [h3]
+    nlinarith only [h3]
   have hS : d 0+d 4+d 8 = -d 7 := by
-    have hh : l 6*(d 0+d 4+d 8+d 7)=0 := by nlinarith [hA,hB]
+    have hh : l 6*(d 0+d 4+d 8+d 7)=0 := by nlinarith only [hA,hB]
     have hz := scalar_mul_zero hh (ne_of_gt (hp 6))
-    linarith
+    linarith only [hz]
   have hyprod : (l 0+l 4+l 6+l 7+l 8)*d 7=0 := by
     rw [hS] at hA
-    nlinarith [hA]
+    nlinarith only [hA]
   have hy : d 7=0 := scalar_mul_zero hyprod (ne_of_gt (by
     linarith [hp 0,hp 4,hp 6,hp 7,hp 8]))
-  have ha : d 0=0 := by linarith [hL,hS]
-  have he : d 4= -d 8 := by linarith [hS]
+  have ha : d 0=0 := by linarith only [hL,hS]
+  have he : d 4= -d 8 := by linarith only [ha,hy,hS]
   have hzprod : (l 0+l 4+l 6+l 7+l 8)*d 8=0 := by
     rw [hlb,hlf,hdb,hdf,hx,hy,ha,he] at h5
-    nlinarith [h5]
+    nlinarith only [h5]
   have hz : d 8=0 := scalar_mul_zero hzprod (ne_of_gt (by
     linarith [hp 0,hp 4,hp 6,hp 7,hp 8]))
   intro i

@@ -31,7 +31,7 @@ The score formula is verified against the primary TREE-QMC study implementation.
 
 The mathematical derivations and Lean source were reviewed by the research agent and a second agent. The independent exact checks pass. The proof library and Solution contain no `sorry`, `admit`, or custom axiom declarations; the Challenge has fifteen intentional theorem holes.
 
-**Lean has not been elaborated, compiled, or kernel-checked.** Comparator, NanoDa, and the supplied axiom-printing commands have not been executed. “Source-reviewed draft” is the verification level. The pinned Lean/Mathlib versions and manifest follow `fischer2025-perfect.3-fixing-taxon-extremum`.
+The pinned Lean build and local axiom audits passed for all fifteen formal targets. Comparator and NanoDa validation are pending. The pinned Lean/Mathlib versions and manifest follow `fischer2025-perfect.3-fixing-taxon-extremum`.
 
 From this directory:
 
@@ -42,6 +42,13 @@ python lean/scripts/sync_challenge_defs.py --check
 python checks/source_audit.py
 ```
 
-The first and third commands require only Python's standard library; the geometry check requires SymPy. The audit is a text-level package check, not a Lean checker. A future verifier can run the Lean build, Comparator, and NanoDa using the supplied pinned project; no such run is represented as complete here.
+The first and third commands require only Python's standard library; the geometry check requires SymPy. The Python audit checks source alignment. Run the pinned Lean build and target axiom audit separately.
+
+```sh
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/Audit.lean
+```
 
 The manuscript contains complete finite-coordinate theorems. A proposed extension to all positive binary trees on at least seven leaves is recorded in `RESEARCH.md`, with the missing formal graph normalization and restriction/extension bridge identified. It is not a theorem of the submitted paper.

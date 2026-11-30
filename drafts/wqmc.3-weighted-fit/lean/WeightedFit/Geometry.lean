@@ -187,8 +187,12 @@ theorem seven_chart_choice (l : Seven) :
     · by_cases hc : l 2 = l 0 + l 7
       · by_cases he : l 4 = l 5 + l 10
         · left
-          exact Or.inr (Or.inr (by simpa [deleteD] using And.intro hab
-            (And.intro hfg (And.intro hc he))))
+          unfold CatChartCondition
+          right
+          right
+          have h : l 0 = l 1 ∧ l 5 = l 6 ∧ l 2 = l 0 + l 7 ∧
+              l 4 = l 5 + l 10 := ⟨hab, hfg, hc, he⟩
+          simpa [deleteD] using h
         · right; right
           exact Or.inr (Or.inl (by simpa [deleteG] using he))
       · right; left
@@ -202,7 +206,7 @@ theorem seven_chart_choice (l : Seven) :
     exact Or.inl (by simpa [deleteD] using hab)
 
 /-- The local normalized quartet weight, on positive internal and pendant lengths. -/
-def localQuartetWeight (i p : ℝ) : ℝ := 2*i/(p+2*i)
+noncomputable def localQuartetWeight (i p : ℝ) : ℝ := 2*i/(p+2*i)
 
 theorem localWeight_between {i p : ℝ} (hi : 0 < i) (hp : 0 < p) :
     0 < localQuartetWeight i p ∧ localQuartetWeight i p < 1 := by

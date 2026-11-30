@@ -7,7 +7,7 @@ public import WeightedFit.Attachment
 @[expose] public section
 namespace WeightedFit
 
-def catSevenWeight (l : Seven) (q : Fin 35) : ℝ :=
+noncomputable def catSevenWeight (l : Seven) (q : Fin 35) : ℝ :=
   2*catSevenI l q/(catSevenP l q+2*catSevenI l q)
 
 lemma catSevenI_pos {l : Seven} (hl : PositiveSeven l) (q : Fin 35) :

@@ -60,6 +60,6 @@ assert s.expand(new-old-w*(a+b-A-B)-((2-w)*(B-b)-w*(T-t)))==0
 report={'seven_graph_quartet_formulas':70,'restriction_identities':90,
         'restriction_support_maps':3,'kernel_coefficient_identities':3,
         'attachment_difference_identities':2,'arithmetic':'exact symbolic polynomials',
-        'lean_compiled':False}
+        'runs_lean':False}
 print(json.dumps(report,indent=2))
 Path(__file__).with_name('geometry_results.json').write_text(json.dumps(report,indent=2)+'\n')

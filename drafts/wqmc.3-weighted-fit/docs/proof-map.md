@@ -1,6 +1,6 @@
 # Exact paper–Lean correspondence
 
-All names below have prefix `WeightedFit.` in the library. The public Palomar targets have prefix `WeightedFitChallenge.`. Every proof is a source-reviewed, uncompiled draft.
+All names below have prefix `WeightedFit.` in the library. The public Palomar targets have prefix `WeightedFitChallenge.`. The pinned build and local axiom checks pass for all fifteen formal targets.
 
 | Paper statement | Lean counterpart | Same argument and domain |
 |---|---|---|
