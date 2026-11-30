@@ -5,7 +5,7 @@
 The unrestricted question `asano2012.6` is already answered in the literature:
 Jansson's author post of October 11, 2012 states NP-hardness and credits
 Guillemot, Gambette, and the 1995 consecutive-ones hardness theorem. The
-repository catalogue still lists it as open at base `0960bcc7ac47dc7e28b8be676aaefecac5665507`.
+repository catalogue records the literature resolution.
 
 This package gives a complete explicit reduction on finite inputs, including
 literal network semantics, every order and threshold `k >= 1`, and the temporal,
@@ -29,8 +29,9 @@ reproducible exact/MILP reference implementations.
 - Whether the particular restricted realization is independently novel.
 - Formal machine-complexity semantics, a Lean reconstruction of the classical
   NP-hardness proof, and a formal refinement of the Python program.
-- Lean compilation, kernel replay, runtime axiom auditing, Comparator/NanoDa,
-  independent human review and external submission.
+- Comparator/NanoDa validation, independent human review, and external submission.
+
+The pinned Lean build and local axiom audit passed.
 
 The all-purpose hardness task is closed as a literature correction. There is
 no reason to spend further research time rediscovering it. Future work should

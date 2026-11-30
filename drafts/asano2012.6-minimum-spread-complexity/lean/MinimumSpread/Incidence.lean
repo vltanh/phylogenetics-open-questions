@@ -135,8 +135,9 @@ theorem toLeaf_iff (F : ι → Finset α) (cover : ∀ x, ∃ i, x ∈ F i)
         exact ToLeaf.step (Arc.rootRow i false)
           (ToLeaf.step (Arc.rowGate i false a hi)
             (ToLeaf.step (Arc.gateLeaf a) (ToLeaf.here a)))
-    | row i b => exact ToLeaf.step (Arc.rowGate i b a h)
-        (ToLeaf.step (Arc.gateLeaf a) (ToLeaf.here a))
+    | row i b =>
+        exact ToLeaf.step (Arc.rowGate i b a h)
+          (ToLeaf.step (Arc.gateLeaf a) (ToLeaf.here a))
     | gate x =>
         change x = a at h
         subst x

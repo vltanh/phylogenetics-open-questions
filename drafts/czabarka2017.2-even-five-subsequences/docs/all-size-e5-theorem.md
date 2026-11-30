@@ -1,6 +1,6 @@
 # Finite optimality of the even five-leaf pattern for every host size
 
-**Claimed theorem — independent mathematical review and Lean elaboration pending.**
+**Five-leaf theorem.** The ordered-tree proof and its Solution targets pass the pinned Lean build.
 This is progress on \`czabarka2017.2\`, whose full all-\(k\) conjecture
 remains **Partial**.
 
@@ -103,7 +103,6 @@ tree-limits paper [DOI 10.1007/s10107-025-02305-1](https://doi.org/10.1007/s1010
 An independent exact dynamic program verifies **all host sizes through
 \(n=2000\)** and that the sole maximizing root split by size is the
 balanced one at every \(n\ge5\) in this range; full unlabelled
-tree-shape enumeration covers all \(n\le18\). These checks are not a
-substitute for the unrestricted proof. The Lean sources are
-source-reviewed but **uncompiled**, with no kernel, Comparator or
-external Palomar verification claimed.
+tree-shape enumeration covers all \(n\le18\). The unrestricted Lean proof uses the rational recurrence and ordered tree
+representatives. The local axiom audit passed for the public and Solution
+declarations. Comparator and NanoDa validation are pending.

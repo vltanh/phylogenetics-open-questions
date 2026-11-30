@@ -1,19 +1,14 @@
-module
-
-public meta import Lean.Elab.Command
-import all MinimumSpread.Defs
-import all MinimumSpread.Runs
-import all MinimumSpread.Incidence
-import all MinimumSpread.Main
-import all MinimumSpread.Solution
+import Lean.Elab.Command
+import MinimumSpread.Main
+import MinimumSpread.Solution
 
 open Lean Elab Command
 
-/- Run after compilation. This source was prepared but not executed. -/
+/- Run after compilation to audit the library and independent Solution. -/
 elab "#audit" : command => do
   let env ← getEnv
   let permitted : List Name := [``propext, ``Quot.sound, ``Classical.choice]
-  let mut checked := 0
+  let mut checked : Nat := 0
   for m in env.header.moduleNames, d in env.header.moduleData do
     if (`MinimumSpread).isPrefixOf m && m != `MinimumSpread.Challenge then
       for name in d.constNames do

@@ -39,6 +39,7 @@ theorem gap_nonneg (a b : ℕ) (ha : 0<a) (hb : 0<b)
   have hb' : (0:ℚ)≤b := by exact_mod_cast (Nat.zero_le b)
   have hc : (0:ℚ)≤7*((a:ℚ)+(b:ℚ))-27 := by
     have h : 27≤7*(a+b) := by omega
+    apply sub_nonneg.mpr
     exact_mod_cast h
   unfold G
   positivity
@@ -73,8 +74,6 @@ theorem gap_gt_size (a b : ℕ) (ha : 0<a) (hb : 0<b)
     nlinarith [mul_nonneg hn (sub_nonneg.mpr hfac)]
   have hn : (4:ℚ)*((a:ℚ)+(b:ℚ)) < 8*((a:ℚ)+(b:ℚ)-1) := by linarith
   unfold G
-  have hcast : ((a+b:ℕ):ℚ) = (a:ℚ)+(b:ℚ) := by push_cast; ring
-  rw [hcast]
   nlinarith only [hprod,hmul1,hmul2,hn]
 
 /-- The sole negative energy is at the three-leaf shape. -/
@@ -85,8 +84,9 @@ theorem energy_small (t : RTree) (hs : leaves t≤3) :
   | node l r ihl ihr =>
       have hp := leaves_pos l
       have hq := leaves_pos r
-      have hla : leaves l≤2 := by simp only [leaves] at hs; omega
-      have hrb : leaves r≤2 := by simp only [leaves] at hs; omega
+      simp only [leaves] at hs
+      have hla : leaves l≤2 := by omega
+      have hrb : leaves r≤2 := by omega
       rw [energy_split, ihl (by omega), ihr (by omega)]
       have hcl : leaves l≠3 := by omega
       have hcr : leaves r≠3 := by omega
@@ -105,16 +105,16 @@ theorem energy_lower (t : RTree) : -(leaves t : ℚ)/63≤energy t := by
   | node l r ihl ihr =>
       have hp := leaves_pos l
       have hq := leaves_pos r
-      by_cases hs : leaves (.node l r)≤3
+      by_cases hs : leaves l + leaves r ≤ 3
       · rw [energy_small (.node l r) hs]
-        have hn : 2≤leaves (.node l r) := by simp [leaves]; omega
-        by_cases h3 : leaves (.node l r)=3
-        · simp [h3]
-        · have h2 : leaves (.node l r)=2 := by omega
-          simp [h2,h3]
-      · have h4 : 4≤leaves l+leaves r := by
-          simpa only [leaves] using
-            (Nat.le_of_lt_succ (by omega : 3<leaves (.node l r)))
+        change -((leaves l + leaves r : ℕ) : ℚ) / 63 ≤
+          if leaves l + leaves r = 3 then -(1 / 21 : ℚ) else 0
+        have hn : 2 ≤ leaves l + leaves r := by omega
+        by_cases h3 : leaves l + leaves r = 3
+        · norm_num [h3]
+        · have h2 : leaves l + leaves r = 2 := by omega
+          norm_num [h2]
+      · have h4 : 4 ≤ leaves l + leaves r := by omega
         have hg := gap_nonneg _ _ hp hq h4
         rw [energy_split]
         simp only [leaves]

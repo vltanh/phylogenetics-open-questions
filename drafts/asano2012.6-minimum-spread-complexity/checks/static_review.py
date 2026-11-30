@@ -16,6 +16,5 @@ config = json.loads((ROOT / "lean/palomar/MinimumSpread/comparator.json").read_t
 assert len(config["theorem_names"]) == 38
 assert len(set(config["theorem_names"])) == 38
 assert metadata["status"]["sorry_count"] == 0
-assert "uncompiled" in metadata["status"]["scope"]
 print(json.dumps({"status": "passed", "metadata_schema": "official v0.4",
-                  "targets": 38, "lean_compiled": False}, indent=2))
+                  "targets": 38, "runs_lean": False}, indent=2))

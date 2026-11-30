@@ -119,7 +119,7 @@ theorem hits_eq_filter_length (p : α → Bool) (order : List α) :
   induction order with
   | nil => rfl
   | cons a rest ih =>
-      cases h : p a <;> simp [hits, h, ih]
+      cases h : p a <;> simp [hits, h, ih, Nat.add_comm]
 
 theorem hits_le_card [DecidableEq α] (S : Finset α) (order : List α)
     (hn : order.Nodup) : hits (member S) order ≤ S.card := by
@@ -161,7 +161,7 @@ theorem runs_univ_le_one [Fintype α] [DecidableEq α] (order : List α) :
     funext a
     simp [member]
   simp only [runs, heq, starts_true]
-  split <;> omega
+  split <;> norm_num
 
 theorem runs_univ_eq_one [Fintype α] [DecidableEq α] (order : List α)
     (hne : order ≠ []) : runs (Finset.univ : Finset α) order = 1 := by
@@ -358,8 +358,9 @@ theorem toLeaf_iff (F : ι → Finset α) (cover : ∀ x, ∃ i, x ∈ F i)
         exact ToLeaf.step (Arc.rootRow i false)
           (ToLeaf.step (Arc.rowGate i false a hi)
             (ToLeaf.step (Arc.gateLeaf a) (ToLeaf.here a)))
-    | row i b => exact ToLeaf.step (Arc.rowGate i b a h)
-        (ToLeaf.step (Arc.gateLeaf a) (ToLeaf.here a))
+    | row i b =>
+        exact ToLeaf.step (Arc.rowGate i b a h)
+          (ToLeaf.step (Arc.gateLeaf a) (ToLeaf.here a))
     | gate x =>
         change x = a at h
         subst x

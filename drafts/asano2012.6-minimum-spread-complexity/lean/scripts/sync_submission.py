@@ -70,7 +70,7 @@ def main():
     assert not re.search(r"\b(sorry|admit|axiom)\b", files["Solution.lean"])
     print(json.dumps({"status": "passed", "targets": len(names),
                       "check": "exact source replay and synchronized theorem statements",
-                      "lean_compiled": False}, indent=2))
+                      "runs_lean": False}, indent=2))
 
 
 if __name__ == "__main__":

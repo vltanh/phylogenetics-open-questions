@@ -19,14 +19,11 @@ def c3 (n : ℕ) : ℚ := (n : ℚ) * ((n : ℚ) - 1) * ((n : ℚ) - 2) / 6
 
 def cross (a b : ℕ) : ℚ := c2 a * c3 b + c3 a * c2 b
 
-/-- Exact leaf-set count of the rooted five-leaf even pattern E₅;
-counting is by the three disjoint locations of an inducing leaf set. -/
+/-- Recursive form of the exact E₅ inducing-leaf-set count. -/
 def q5 : RTree → ℚ
   | .leaf => 0
   | .node l r => q5 l + q5 r + cross (leaves l) (leaves r)
 
-/-- Degree-five potential whose split difference factors as a single
-sign-definite balance term, except at a three-leaf split. -/
 def P (n : ℕ) : ℚ :=
   (n : ℚ) * ((n : ℚ)-1) * ((n : ℚ)-2) * ((n : ℚ)-4) *
     (7*(n : ℚ)-11) / 1260

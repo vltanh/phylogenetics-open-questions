@@ -9,7 +9,7 @@ Guillemot and Philippe Gambette and the 1995 theorem of Goldberg, Golumbic,
 Kaplan and Shamir. This package records that resolution; it does not claim a
 new discovery of general hardness.
 
-The [paper](docs/paper.pdf) and [Lean draft](lean/MinimumSpread/Main.lean) give
+The [paper](docs/paper.pdf) and [Lean proofs](lean/MinimumSpread/Main.lean) give
 an explicit matrix-to-network reduction that preserves every taxon order and
 every positive threshold. Its networks are simple, temporal, stack-free and of
 height three; every reticulation has exactly one child, a labelled leaf.
@@ -60,8 +60,9 @@ intervals, while a linear order has only three adjacent pairs.
 
 ## Verification boundary
 
-**Lean is source-reviewed and uncompiled.** No kernel check, executed axiom
-audit, Comparator, NanoDa, or external Palomar submission is claimed.
+The pinned Lean build passes. All 38 Solution targets and 467 declarations
+in the library and Solution passed the local axiom audit. Comparator and
+NanoDa validation are pending.
 
 The substantive formal core includes run arithmetic, normalization, actual
 directed-path semantics, degree witnesses, temporal/stack-free structure,
@@ -90,5 +91,5 @@ exactly; no proof-library or Solution admissions/custom axioms occur.
 
 The-Anh Vu-Le directed the research. OpenAI ChatGPT agents audited the sources,
 developed the explicit reduction and implementation, and wrote this manuscript
-and source-reviewed Lean draft. No person is claimed to have checked the work.
+and the Lean formalization. No person is claimed to have checked the work.
 Apache-2.0; see [LICENSE](LICENSE).

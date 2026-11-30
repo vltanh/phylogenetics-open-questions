@@ -1,6 +1,6 @@
 # An exact balance certificate for five-leaf even-tree counts and optimality at every finite host size
 
-*Research draft — November 30, 2026. Status: Partial. Lean source is uncompiled.*
+*Research draft — November 30, 2026. Partial result with a locally verified Lean proof.*
 
 ## Abstract
 
@@ -74,7 +74,7 @@ The universal correction is necessary: \(q_5(E_6)=6\), whereas \(P(6)=124/21\).
 
 The full all-\(k\) conjecture is not proved. The all-\(n\) result for the fixed pattern \(E_5\) is proved in [the new section](all-size-e5-theorem.md). The induced four-leaf instance follows earlier rooted-quartet index work (2019). The asymptotic limit inducibility \(I(E_5)=2/3\) was known in 2017 and is distinct from these finite host-size statements.
 
-Independent exact dynamic programming confirms the extremal values for 1–500 leaves, and an independent shape enumerator checks all shapes through 18 leaves. These support but do not prove the infinite claims. The associated Lean source is not compiled or kernel-checked; ordered-tree equality predicates are not automatically quotient objects for unordered child swaps.
+Independent exact dynamic programming confirms the extremal values for 1–500 leaves, and an independent shape enumerator checks all shapes through 18 leaves. These support but do not prove the infinite claims. The Lean build and axiom audit passed for the 14 public theorems and their 14 Solution counterparts. The Lean equality predicates concern ordered trees, and the paper explains how to descend to unordered shapes.
 
 ### References
 

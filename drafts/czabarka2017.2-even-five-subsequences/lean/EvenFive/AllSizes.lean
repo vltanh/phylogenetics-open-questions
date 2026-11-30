@@ -70,12 +70,14 @@ private theorem gap_unbalanced_lower (a b : ℕ)
   have hprod := gap_product_identity a b
   have hfac : (0:ℚ)≤7*((a+b:ℕ):ℚ)-27 := by
     have h : 27≤7*(a+b) := by omega
+    apply sub_nonneg.mpr
     exact_mod_cast h
   have hh : (((a+b:ℕ):ℚ)^2-4) ≤
       (a:ℚ)*(b:ℚ)*((a:ℚ)-(b:ℚ))^2 := by
     nlinarith only [hm,hprod]
   have ht := mul_le_mul_of_nonneg_right hh hfac
   unfold G
+  push_cast at ht ⊢
   nlinarith only [ht]
 
 /-- For every n≥7 the nonbalanced penalty beats both the universal
@@ -154,9 +156,9 @@ private theorem small_even_energy_five (e : RTree) (he : IsEven e)
         omega
       rcases hc with ⟨h1,h2⟩|⟨h1,h2⟩
       · rw [energy_split,energy_small l (by omega),energy_small r (by omega)]
-        simp [h1,h2,G]
+        norm_num [h1,h2,G]
       · rw [energy_split,energy_small l (by omega),energy_small r (by omega)]
-        simp [h1,h2,G]
+        norm_num [h1,h2,G]
 
 private theorem small_even_energy_six (e : RTree) (he : IsEven e)
     (hn : leaves e=6) : energy e = -(2/21:ℚ) := by
@@ -168,7 +170,7 @@ private theorem small_even_energy_six (e : RTree) (he : IsEven e)
         simp only [leaves] at hn
         omega
       rw [energy_split,energy_small l (by omega),energy_small r (by omega)]
-      simp [hc.1,hc.2,G]
+      norm_num [hc.1,hc.2,G]
 
 private theorem strict_bad_root (e l r : RTree) (he : IsEven e)
     (hn : leaves e=leaves l+leaves r)
@@ -184,7 +186,6 @@ private theorem strict_bad_root (e l r : RTree) (he : IsEven e)
   · have hgap := gap_nonbalanced_beats_cubic (leaves l) (leaves r) ha hb hlarge himb
     rw [energy_split]
     rw [hn] at hcubic
-    simp only [leaves] at hgap ⊢
     push_cast at *
     linarith
   · have hsmall : leaves l+leaves r=5 ∨ leaves l+leaves r=6 := by omega
@@ -196,10 +197,9 @@ private theorem strict_bad_root (e l r : RTree) (he : IsEven e)
         -- The only nonbalanced split at size five is 1+4.
         have hc : (leaves l=1 ∧ leaves r=4) ∨ (leaves l=4 ∧ leaves r=1) := by omega
         rcases hc with ⟨ha',hb'⟩|⟨ha',hb'⟩ <;> norm_num [G,ha',hb']
-      rw [he5,energy_split]
-      simp only [leaves] at h5
-      push_cast at *
-      linarith
+      rw [he5, energy_split]
+      have hsum : (leaves l : ℚ) + (leaves r : ℚ) = 5 := by exact_mod_cast h5
+      linarith only [hl, hr, hdiff, hsum]
     · have he6 := small_even_energy_six e he (hn.trans h6)
       have hdiff : (40/21:ℚ)≤G (leaves l) (leaves r) := by
         have hc : (leaves l=1 ∧ leaves r=5) ∨
@@ -208,10 +208,9 @@ private theorem strict_bad_root (e l r : RTree) (he : IsEven e)
             (leaves l=5 ∧ leaves r=1) := by omega
         rcases hc with ⟨ha',hb'⟩|⟨ha',hb'⟩|⟨ha',hb'⟩|⟨ha',hb'⟩ <;>
           norm_num [G,ha',hb']
-      rw [he6,energy_split]
-      simp only [leaves] at h6
-      push_cast at *
-      linarith
+      rw [he6, energy_split]
+      have hsum : (leaves l : ℚ) + (leaves r : ℚ) = 6 := by exact_mod_cast h6
+      linarith only [hl, hr, hdiff, hsum]
 
 /-- For ordered tree representatives, every even-shaped host maximizes
 induced E₅ copies among *all* rooted binary trees of its leaf count.
@@ -262,9 +261,8 @@ theorem finite_even_five_all_sizes (e : RTree) :
                   rw [hll,hrr]
                 have hegy : energy (.node el er)≤energy (.node l r) := by
                   rw [energy_split, energy_split,hg]
-                  unfold energy at *
-                  rw [hll] at hL
-                  rw [hrr] at hR
+                  unfold energy
+                  rw [hll,hrr]
                   linarith
                 have hrec : BalancedFromFive (.node l r) ↔
                     BalancedFromFive l ∧ BalancedFromFive r := by
@@ -276,14 +274,14 @@ theorem finite_even_five_all_sizes (e : RTree) :
                   linarith
                 · constructor
                   · intro hEq
-                    have hlEq : q5 l=q5 el := by
-                      rw [energy_split, energy_split,hg] at hegy
-                      unfold energy at hegy
-                      linarith
-                    have hrEq : q5 r=q5 er := by
-                      rw [energy_split, energy_split,hg] at hegy
-                      unfold energy at hegy
-                      linarith
+                    have sameEnergy : energy (.node l r) = energy (.node el er) := by
+                      unfold energy
+                      rw [hsize, hEq]
+                    rw [energy_split, energy_split,hg] at sameEnergy
+                    unfold energy at sameEnergy
+                    rw [hll,hrr] at sameEnergy
+                    have hlEq : q5 l = q5 el := by linarith
+                    have hrEq : q5 r = q5 er := by linarith
                     exact ⟨hLe.mp hlEq,hRe.mp hrEq⟩
                   · rintro ⟨hlb,hrb⟩
                     have hlEq:=hLe.mpr hlb

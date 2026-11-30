@@ -40,5 +40,5 @@ are explained in prose and checked independently; no full executable
 refinement theorem is claimed. Exact finite validation cannot replace Lean
 elaboration or the unrestricted proof.
 
-The source-review status must not be shortened to “Lean verified” or
-“kernel checked.” Compilation and Comparator replay are intentionally unrun.
+The pinned Lean build and the local axiom audit passed. Comparator and
+NanoDa validation are pending.

@@ -1,7 +1,6 @@
-# Suggested catalogue correction
+# Catalogue correction
 
-This PR is confined to one question directory. A later catalogue reconciliation
-can apply the following correction to `asano2012.6`:
+The catalogue records the following literature resolution for `asano2012.6`.
 
 - **status:** `solved` (answered in the literature)
 - **known:** General minimum-spread computation is NP-hard. Jesper Jansson
@@ -15,6 +14,5 @@ can apply the following correction to `asano2012.6`:
   Goldberg et al., *Four strikes against physical mapping of DNA* (1995),
   <https://doi.org/10.1089/cmb.1995.2.139>.
 
-The accompanying research draft is marked **Claimed**, because its explicit
-formalization remains source-reviewed and uncompiled. That draft status is
-distinct from the historical literature status of the general question.
+The accompanying explicit reduction passes the pinned Lean build and local
+axiom audit. The hardness result uses the published consecutive-ones theorem.

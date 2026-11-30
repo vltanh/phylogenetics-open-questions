@@ -31,7 +31,7 @@ theorem finite_even_tree_triple_power_two (h : ℕ) (t : RTree)
   have hh:=five_global_with_equality t
   unfold energy at hz
   rw [htower] at hz
-  have he : q5 (threeTower h)=P (3*2^h)+(3*2^h:ℚ)/63 := by linarith
+  have he : q5 (threeTower h)=P (3*2^h)+((3*2^h : ℕ) : ℚ)/63 := by linarith
   rw [ht] at hh
   simpa only [he] using hh
 

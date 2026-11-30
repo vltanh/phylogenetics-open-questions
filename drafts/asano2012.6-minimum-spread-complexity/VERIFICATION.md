@@ -1,6 +1,6 @@
 # Verification record
 
-Status: **source-reviewed and uncompiled**. No Lean process was run.
+The pinned build and local Lean axiom audit passed.
 
 ## Mathematical/source review
 
@@ -46,14 +46,16 @@ minimality. No numerical tolerance is used in the exact order/score checks.
 
 - Official v0.4 metadata schema validation passes.
 - Exact 38-target and definition synchronization passes.
-- The final five-page PDF was rendered and all pages visually reviewed.
+- The five-page paper was rendered and checked.
 - The deterministic submission ZIP, source-byte equality, member inventory,
   file manifest and archive hash were verified.
 - Only this question directory is included in the proposed commit.
 
-## Not performed
+## Lean build and audit
 
-Lean elaboration/compilation, kernel checking, executed axiom audit,
-Comparator, NanoDa, external Palomar submission, independent human peer review,
-and exhaustive publication-priority review were not performed. Prepared
-source scripts are not evidence that these steps have run.
+`lake build` and `lake env lean scripts/Audit.lean` passed. The audit
+checked 467 declarations loaded from the library and Solution. The
+38 configured Solution statements also passed the target-by-target audit
+with only `propext`, `Quot.sound`, and `Classical.choice` permitted.
+Comparator, NanoDa, external Palomar submission, and independent human
+review are pending.

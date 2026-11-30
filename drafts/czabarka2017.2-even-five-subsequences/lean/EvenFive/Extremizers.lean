@@ -40,8 +40,10 @@ theorem power_four_bound (h : ℕ) (t : RTree)
           omega
       | node l r =>
           have hp : 0<2^h := pow_pos (by decide) h
-          have ht' : leaves l+leaves r = 8*2^h := by
-            simpa [leaves,pow_succ,mul_assoc,mul_left_comm,mul_comm] using ht
+          have ht' : leaves l + leaves r = 8 * 2^h := by
+            calc
+              leaves l + leaves r = 4 * 2^(h+1) := ht
+              _ = 8 * 2^h := by rw [pow_succ]; ring
           have hb : 8≤leaves l+leaves r := by omega
           by_cases heq : leaves l=leaves r
           · have hl : leaves l=4*2^h := by omega
@@ -71,7 +73,6 @@ theorem power_four_bound (h : ℕ) (t : RTree)
             have hir := energy_lower r
             have hpos : 0<energy (.node l r) := by
               rw [energy_split]
-              simp only [leaves] at hg
               push_cast at hg ⊢
               linarith
             have hnot : ¬ BalancedAboveFour (.node l r) := by
@@ -156,6 +157,7 @@ private theorem gap_pos_of_unequal (a b : ℕ) (ha : 0<a) (hb : 0<b)
   have hb' : (0:ℚ)<b := by exact_mod_cast hb
   have hf : (0:ℚ)<7*((a:ℚ)+(b:ℚ))-27 := by
     have hn : 27<7*(a+b) := by omega
+    apply sub_pos.mpr
     exact_mod_cast hn
   have hd : ((a:ℚ)-(b:ℚ))≠0 := by
     intro he
@@ -170,9 +172,8 @@ theorem energy_equality_iff_three_extremal (t : RTree) :
     energy t=-(leaves t:ℚ)/63 ↔ ThreeExtremal t := by
   induction t with
   | leaf =>
-      simp [energy, P, q5, leaves]
-      intro ht
-      cases ht
+      have hn : ¬ThreeExtremal .leaf := by intro ht; cases ht
+      norm_num [energy, P, q5, leaves, hn]
   | node l r ihl ihr =>
       have hp:=leaves_pos l
       have hq:=leaves_pos r
@@ -181,18 +182,21 @@ theorem energy_equality_iff_three_extremal (t : RTree) :
         have hn : 2≤leaves (.node l r) := by simp [leaves]; omega
         by_cases h3 : leaves (.node l r)=3
         · obtain hb|hb := three_shape (.node l r) h3
-          · cases hb
-            have he : energy threeBase=-(leaves threeBase:ℚ)/63 := by
-              norm_num [energy, P, q5, cross, c2, c3, threeBase]
-            simp [he, ThreeExtremal.base_left]
-          · cases hb
-            have he : energy threeBaseFlipped=-(leaves threeBaseFlipped:ℚ)/63 := by
-              norm_num [energy, P, q5, cross, c2, c3, threeBaseFlipped]
-            simp [he, ThreeExtremal.base_right]
+          · rw [hb]
+            constructor
+            · intro _; exact ThreeExtremal.base_left
+            · intro _; norm_num [energy, P, q5, cross, c2, c3, threeBase]
+          · rw [hb]
+            constructor
+            · intro _; exact ThreeExtremal.base_right
+            · intro _; norm_num [energy, P, q5, cross, c2, c3, threeBaseFlipped]
         · have h2 : leaves (.node l r)=2 := by omega
-          have htwo := two_is_cherry (.node l r) h2
-          cases htwo
-          simp [energy,P,q5,cross,c2,c3,ThreeExtremal]
+          rw [two_is_cherry (.node l r) h2]
+          have hn : ¬ThreeExtremal (.node .leaf .leaf) := by
+            intro ht
+            cases ht with
+            | fork hl _ _ => cases hl
+          norm_num [energy, P, q5, cross, c2, c3, leaves, hn]
       · have h4 : 4≤leaves l+leaves r := by
           simp only [leaves] at hs
           omega
@@ -222,6 +226,8 @@ theorem energy_equality_iff_three_extremal (t : RTree) :
           exact ThreeExtremal.fork (ihl.mp hle) (ihr.mp hre) hab
         · intro ht
           cases ht with
+          | base_left => norm_num [leaves] at h4
+          | base_right => norm_num [leaves] at h4
           | fork hl hr hab =>
               rw [energy_split, hab, G_equal]
               have hle:=ihl.mpr hl

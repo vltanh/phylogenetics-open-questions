@@ -5,7 +5,7 @@ Prepared for submission; not externally submitted or accepted.
 ## Project coordinates
 
 - Question directory: `asano2012.6-minimum-spread-complexity`
-- Project path within the repository: `asano2012.6-minimum-spread-complexity/lean`
+- Project path within the repository: `drafts/asano2012.6-minimum-spread-complexity/lean`
 - Project path after unpacking `submission.zip`: `lean`
 - Challenge module: `MinimumSpread.Challenge`
 - Solution module: `MinimumSpread.Solution`
@@ -29,28 +29,22 @@ python checks/package.py --check
 The optional MILP checks require SciPy; static metadata validation requires
 PyYAML and jsonschema. The default exact solver is standard-library only.
 
-## Kernel/comparator steps still required
+## Lean build and audit
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/MinimumSpread/comparator.json
 ```
 
-These commands were prepared but **not executed**. They may expose elaboration
-or API issues that source review cannot detect. The Challenge intentionally
-has 38 target holes; no Solution or canonical proof-library holes are present.
-The enforcing audit imports every library module and Solution with proof bodies
-visible, scans their declaration dependencies, and rejects any axiom outside
-`propext`, `Quot.sound` and `Classical.choice`.
+The build and audit passed. The independent Challenge has 38 intentional
+target holes. The axiom audit imports the library and Solution and permits
+only `propext`, `Quot.sound` and `Classical.choice`.
 
-The submission must describe the result as a source-reviewed uncompiled draft.
 The fixed-threshold complexity conclusion uses the cited classical
-consecutive-ones theorem; it is not represented as a new kernel-verified
-NP-completeness proof. No external submission or acceptance is authorized by
-this file alone.
+consecutive-ones theorem. Comparator, NanoDa and external submission remain
+pending.
 
 ## Rebuild the paper and archive
 
