@@ -1,19 +1,49 @@
-# Open questions in phylogenetics
+# One shared dynamic program for all quartet concordance factors
 
-Research drafts on the questions that the papers of the [Formal Phylogenetics catalogue](https://formal-phylogenetics.vltanh.me/#questions) pose. Each draft has a manuscript, a Lean formalization of its main results and independent computational checks. [Questions](questions.tsv) · [Drafts](drafts.tsv)
+**Question:** `kolbow2026.1` — expected quartet CF computation without repeated network copies and quartet reductions.
 
-## The questions
+**Status: Claimed**, as a draft mathematical algorithmic answer. Lean is **source-reviewed and uncompiled**; the exact formal boundary appears below and in the paper. No Palomar submission or acceptance is claimed.
 
-The [question list](questions.tsv) gives every question the catalogue's papers pose, as their authors state them: the open problems a paper leaves and the further work it proposes, each read from the paper. A question is named by its paper's catalogue id and its place among that paper's questions, so `fischer2025-perfect.3` is the third question of Fischer et al. (2025). Each row gives the paper (hub, family, title, authors, year and link), whether the question is an open problem or further work, whether it is theoretical or experimental, the question and where the paper poses it, and what has become of it. A question is solved when a later published work settles it, claimed when a preprint or a draft here settles it, and partial when a case, a bound or a weaker form is settled; the row then says what is known and names the works that show it.
+## Result
 
-## The drafts
+A single table indexed by four labelled vertex locations computes **all expected quartet concordance factors in O(V⁴) arithmetic operations and O(V⁴) scalar storage**, where V is the number of network vertices. Each state has at most four continuation terms. The result allows arbitrary network level, any number of reticulations, parallel parent arcs and the correlated exchangeable inheritance model NMSC(ρ), including its independent and common-inheritance endpoints. When V=O(n), this matches the order of the explicit quartet output size.
 
-Each directory is named after the question it was written for, then its topic. [fischer2025-perfect.3-fixing-taxon-extremum](fischer2025-perfect.3-fixing-taxon-extremum/) proves the conjecture that question records. A draft that answers a question another draft leaves open is an extension of that draft and lives in its directory: [steel1995.1-fitch-minimum-support](steel1995.1-fitch-minimum-support/) holds the worst topologies and the dyadic constants that its paper leaves open.
+Before the first merger, store only the four singleton-lineage locations. After a merger, the quartet split is already determined. A descendant-first vertex schedule permits every quartet to reuse the same continuation values. The network itself is never copied or pruned.
 
-Each draft's README links its manuscript, Lean sources and reproduction commands. The paper identifies the parts of the result proved in Lean, the arguments supplied in the text and any independent computational evidence. Where the literature answered a question before the draft, the paper credits the published answer and describes the extension examined here.
+This is an arithmetic complexity and correctness result. The exact-rational Python implementation is a reference implementation; empirical speed relative to SNaQ, Julia integration and a production floating-point implementation remain open.
 
-The [draft list](drafts.tsv) gives each draft's directory and title, the question it was written for, the questions it settles and those it advances, and its review. A draft is Verified when it answers its question in the scope recorded in the last column, and Partial when a case, range, bound or model is established and part of the question remains open. The list also names the Lean modules and representative declarations of each draft.
+## Files
 
-## License
+- [Paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
+- [Executable evaluator](src/quartet_dp.py) and [example network](checks/example_level2.json).
+- [Independent full-genealogy oracle](checks/verify.py), [topological-schedule audit](checks/schedule_audit.py).
+- [Lean definitions](lean/SharedQuartet/Defs.lean), [complete proof source](lean/SharedQuartet/Main.lean).
+- [Independent Challenge](lean/palomar/SharedQuartet/Challenge.lean), [Solution](lean/palomar/SharedQuartet/Solution.lean), [Comparator configuration](lean/palomar/SharedQuartet/comparator.json), [metadata](lean/formalization.yaml).
+- [Verification record](VERIFICATION.md), [research and priority screen](RESEARCH.md), [Palomar instructions](PALOMAR.md).
 
-[Apache License 2.0](LICENSE).
+## Run
+
+```sh
+python3 src/quartet_dp.py checks/example_level2.json
+python3 checks/verify.py
+python3 checks/schedule_audit.py
+python3 lean/scripts/check_sources.py
+```
+
+Python uses only the standard library. Node numbers must be parent-before-child. Each `survival` entry is exp(−t) for its parent arc; rational strings produce exact results. Omit `rho` for ordinary independent lineage inheritance. Nodes can list the same parent twice when their two incoming population arcs are parallel.
+
+## Verification boundary
+
+The Lean draft proves the concrete finite parent-array recurrence, actual location-update descent and closure, local stochasticity, finite-depth stabilization, existence and uniqueness, exact V⁴ state count and the 4V⁴ continuation bound. It also proves finite first-pair clade persistence, complementary-pair split identity and the uniform-vector consequence of exchangeability. The independent Challenge has 19 literally matching targets and copied canonical definitions.
+
+The paper separately derives the recurrence from the conventional NMSC population-edge construction. Continuous-time stochastic-process construction, process exchangeability, root suppression and commutation of incomparable population operations are not formalized as Lean probability theorems. The RAM cost interpretation and Python implementation are not formally verified or extracted. These are explicit boundaries, not assumptions asserting the desired result.
+
+No Lean elaboration, kernel replay, executable axiom audit, Comparator or NanoDa run was performed. There are no proof admissions or custom axioms in the library or Solution; the Challenge alone intentionally admits its 19 statements. Source checking is not kernel verification.
+
+## Prior work
+
+General network CF computation, ancestral configurations, first-merger arguments, correlated inheritance and recursive network reductions are existing work. The proposed advance is reuse of one fixed-graph four-location table across **all** leaf-quartet inputs, with an explicit O(V⁴) bound. The source record compares the algorithms of Yu et al. (2012, 2013), Ané et al. (2024), Kolbow et al. (2026), and Cummings et al. (2026). Historical priority remains provisional after a bounded primary-source search.
+
+## Credits and license
+
+The-Anh Vu-Le directed the research. OpenAI Codex prepared the mathematical draft, implementation, Lean source and package; a coordinating agent independently audited the schedule and derivation. No person has reviewed or endorsed the result. Apache-2.0, as in the repository license.
