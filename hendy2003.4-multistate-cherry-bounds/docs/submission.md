@@ -3,6 +3,11 @@
 The complete deliverable is the entire `hendy2003.4-multistate-cherry-bounds`
 directory. It follows `fischer2025-perfect.3-fixing-taxon-extremum`.
 
+**Result status: Claimed** for `hendy2003.4`, the JC/K2P/K3P extension of the
+original clock-model likelihood bound for arbitrary taxon counts.
+**Formal verification status: source-reviewed and uncompiled.** These are
+separate assessments; Claimed does not mean kernel verified or accepted.
+
 ## Included
 
 - `docs/paper.pdf` and `docs/paper.tex`.

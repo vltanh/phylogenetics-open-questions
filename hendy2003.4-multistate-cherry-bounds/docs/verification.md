@@ -4,6 +4,9 @@ Date: 29 November 2026 (Chicago).
 
 ## Status
 
+**Result status: Claimed** for the precise four-state extension in
+`hendy2003.4`, retaining the original homogeneous molecular clock.
+
 **Complete uncompiled proof drafts, mathematically and source reviewed.**
 No Lean invocation, elaboration, kernel check, `#print axioms` execution,
 Comparator run, NanoDa run or Palomar submission has been performed.
@@ -87,3 +90,20 @@ the official Palomar v0.4 JSON schema. All seven rendered pages were reviewed
 again, and the PDF contains embedded fonts. The deterministic submission
 archive was checked byte-for-byte; the PR contains only this question's
 directory. These checks do not change the uncompiled Lean status.
+
+## Closure assessment
+
+The continuation review compared the catalogue wording with the original
+paper: p. ii67 imposes the clock, p. ii71 requests JC/K2P/K3P extensions, and
+p. ii72 lists clock violations separately. The arbitrary-taxon theorem covers
+all three requested four-state models under that original assumption.
+The recursive pruning certificate and exact rational implementation realize
+the intended use. No further proof obligation was identified within that
+specific extension request. The status is therefore Claimed, not Partial.
+Unknown novelty, untested elaboration, unrestricted unequal-arm models and
+full tree-search optimization remain separate limitations. This review
+changed scope labels and explanatory text; it did not change any theorem.
+The 36-target source audit and definition synchronization passed again.
+The seven-page PDF was rebuilt and visually reviewed after adding the status;
+the correspondence table is kept together and the log has no overfull boxes
+or unresolved references. The v0.4 metadata schema remains satisfied.

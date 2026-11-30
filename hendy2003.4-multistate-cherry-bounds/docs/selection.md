@@ -32,4 +32,9 @@ The paper and Lean source are reviewed together, with independent finite checks.
 
 ## This question
 
+**Result status: Claimed.** The original paper already imposes the molecular
+clock for its tighter bounds. Its four-state extension request is answered
+for all taxon counts by this package. Removing the clock and building a full
+branch-and-bound search are separate directions, not gaps in `hendy2003.4`.
+
 The selected target is the authors' requested extension of binary-model likelihood upper bounds to Jukes–Cantor and Kimura four-state models. The result treats a cherry with equal arm increment laws over an elementary abelian 2-group, without limiting the number of other taxa. It derives the factorization from a finite generative model, adds exact orbit corrections, and optimizes a two-leaf marginal order relaxation by pooling. Sharpness is stated for the relaxation; it is not a claim that every relaxation maximizer is attained by a phylogenetic tree. Arbitrary unequal-arm cherries and every possible non-group-based substitution model are outside the claimed theorem.

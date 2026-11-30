@@ -9,6 +9,14 @@ also screened 213 PR titles and bodies before assigning this question.
 
 ## Primary question
 
+**Result status: Claimed.** The continuation scope audit reread the model
+declaration on p. ii67, the four-state request on p. ii71, and the discussion
+on p. ii72. The original result assumes a homogeneous molecular clock;
+violating the clock is listed as a separate investigation. The present theorem
+therefore answers the requested JC/K2P/K3P extension without introducing a
+new clock restriction. This is a claim of coverage, not an assertion of
+established novelty, external review, or completed Lean checking.
+
 M. D. Hendy and B. R. Holland (2003), *Upper bounds on maximum likelihood for
 phylogenetic trees*, Bioinformatics 19(Suppl. 2), ii66--ii72.
 DOI: <https://doi.org/10.1093/bioinformatics/btg1062>.

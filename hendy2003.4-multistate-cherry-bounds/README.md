@@ -3,6 +3,12 @@
 Research draft for **`hendy2003.4`**: extend the clock-like binary likelihood
 bounds of Hendy and Holland to JC, K2P and K3P.
 
+**Result status: Claimed.** The draft answers the catalogue's four-state
+extension request for the original homogeneous molecular-clock setting, for
+every number of taxa. The clock condition already belongs to the original
+theorem; removing it is a separate problem. This status describes the scope
+of the mathematical claim, not independent certification or Lean compilation.
+
 The bound works for any number of taxa and every finite group
 `G = (Z/2Z)^k`. An explicit independent-edge Markov calculation gives the
 cherry difference/outside-pattern factorization and an exact swap symmetry.
