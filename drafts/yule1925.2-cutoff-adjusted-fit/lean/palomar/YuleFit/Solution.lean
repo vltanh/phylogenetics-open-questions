@@ -150,9 +150,10 @@ theorem no_log_fit (c rho sigma b C : ℝ) (hc : 0 < c) (hc1 : c < 1)
     have hd : 0 < 1-c*t := by
       nlinarith [mul_pos hc (sub_pos.mpr ht1)]
     have hlin : HasDerivAt (fun u : ℝ => 1-c*u) (-c) t := by
-      convert (hasDerivAt_const t (1:ℝ)).sub ((hasDerivAt_id t).const_mul c) using 1 <;> simp
+      simpa only [id_eq, mul_one] using ((hasDerivAt_id t).const_mul c).const_sub 1
     have hlog : HasDerivAt (fun u : ℝ => Real.log (1-c*u))
-        ((1-c*t)⁻¹ * (-c)) t := (Real.hasDerivAt_log hd.ne').comp t hlin
+        ((1-c*t)⁻¹ * (-c)) t := by
+      exact (Real.hasDerivAt_log (x := 1-c*t) hd.ne').comp t hlin
     have hder : HasDerivAt (fun u : ℝ =>
         C+(rho-sigma)*Real.log u-rho*Real.log (1-c*u))
         ((rho-sigma)/t+rho*c/(1-c*t)) t := by
@@ -165,8 +166,13 @@ theorem no_log_fit (c rho sigma b C : ℝ) (hc : 0 < c) (hc1 : c < 1)
       filter_upwards [Ioo_mem_nhds hbt ht1] with u hu
       exact hfit u hu.1 hu.2
     have he := hder.unique hz
-    field_simp [ht.ne', hd.ne'] at he
-    nlinarith only [he]
+    have hcleared : (rho-sigma)*(1-c*t) + rho*c*t = 0 := by
+      generalize 1-c*t = d at hd he ⊢
+      calc
+        _ = ((rho-sigma)/t + rho*c/d) * (t*d) := by
+          field_simp [ht.ne', hd.ne']
+        _ = 0 := by rw [he, zero_mul]
+    nlinarith only [hcleared]
   let t₁ := (2*b+1)/3
   let t₂ := (b+2)/3
   have h1 := slope t₁ (by dsimp [t₁]; linarith) (by dsimp [t₁]; linarith)

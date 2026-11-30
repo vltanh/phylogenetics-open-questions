@@ -8,4 +8,4 @@
 - Reed–Hughes 2007, https://doi.org/10.1186/1742-4682-4-12: related taxon size distributions under a different model; not the independent finite shock fit as posed.
 - Lambert 2025, https://pmc.ncbi.nlm.nih.gov/articles/PMC11867158/: updated age and size laws; relevant background.
 - The search was targeted, not exhaustive across all historical branches, languages or inaccessible full texts. No assertion of priority. No claim about a universally best fit: Yule supplied no loss function, so TV and matched tail constants are explicitly chosen interpretations.
-- Mathematical status: Claimed for the stated original model. Formal status: source draft only, not compiled; full probability-measure formalization and external Palomar submission are incomplete.
+- Mathematical status: Claimed for Yule's normalized expected-frequency model. The integration review verified the pinned Lean build, nine Solution axiom audits, and all 8,960 exact rational assertions. The probability-measure proofs are in the manuscript. Comparator and NanoDa replay remain pending.

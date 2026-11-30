@@ -134,7 +134,7 @@ theorem gadget_soundness {A : Type u} {V : Type v} {C : Type w}
   by_contra h
   have hfalse : ∀ k : Fin 3, (I.clause c k).2 = f (I.clause c k).1 := by
     intro k
-    have hn : !(f (I.clause c k).1) ≠ (I.clause c k).2 :=
+    have hn : (!(f (I.clause c k).1)) ≠ (I.clause c k).2 :=
       fun he => h ⟨k, he⟩
     cases hf0 : f (I.clause c k).1 <;>
       cases hs0 : (I.clause c k).2 <;> simp_all

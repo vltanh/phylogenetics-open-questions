@@ -3,7 +3,7 @@ namespace IncrementHardness
 
 universe u v w
 
-def overlap {A : Type u} (d : A → A → ℝ) (root a b : A) : ℝ :=
+noncomputable def overlap {A : Type u} (d : A → A → ℝ) (root a b : A) : ℝ :=
   (d root a + d root b - d a b) / 2
 
 /-- Identities satisfied by the geometric realization of a finite

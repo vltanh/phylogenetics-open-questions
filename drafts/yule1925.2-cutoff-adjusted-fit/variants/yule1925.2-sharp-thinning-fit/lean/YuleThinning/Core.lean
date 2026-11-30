@@ -1,6 +1,7 @@
 import Mathlib
 
-/- Source-level proof draft; no kernel verification has been run. -/
+noncomputable section
+
 namespace YuleThinning
 
 def den (p x : ℝ) : ℝ := p + (1 - p) * x
@@ -24,18 +25,6 @@ theorem thinning_pgf (p x z : ℝ)
         add_pos_of_pos_of_nonneg hx
           (mul_nonneg (mul_nonneg hp.le (sub_nonneg.mpr hx1)) (sub_nonneg.mpr hz1))
       _ = _ := by ring
-  have hpost : 0 < post p x := div_pos hx hd
-  have hpost1 : post p x ≤ 1 := by
-    unfold post
-    apply (div_le_iff₀ hd).2
-    unfold den
-    nlinarith [mul_nonneg hp.le (sub_nonneg.mpr hx1)]
-  have h1 : 0 < 1 - (1 - post p x) * z := by
-    calc
-      0 < post p x + (1 - post p x) * (1 - z) :=
-        add_pos_of_pos_of_nonneg hpost
-          (mul_nonneg (sub_nonneg.mpr hpost1) (sub_nonneg.mpr hz1))
-      _ = _ := by ring
   have hh : 1 - (1 - post p x) * z =
       (1 - (1 - x) * (1 - p + p * z)) / den p x := by
     unfold post
@@ -45,9 +34,12 @@ theorem thinning_pgf (p x z : ℝ)
   unfold geomPGF
   rw [hh]
   unfold survival post
+  rw [div_mul_eq_mul_div₀ x z (den p x), div_div_div_cancel_right₀ (ne_of_gt hd)]
+  generalize hq : 1 - (1 - x) * (1 - p + p * z) = q at h0 ⊢
   field_simp [ne_of_gt hd, ne_of_gt h0]
+  rw [← hq]
   unfold den
-  <;> ring
+  ring
 
 theorem inverse_post (p x : ℝ) (hp : 0 < p) (hp1 : p ≤ 1)
     (hx : 0 ≤ x) :

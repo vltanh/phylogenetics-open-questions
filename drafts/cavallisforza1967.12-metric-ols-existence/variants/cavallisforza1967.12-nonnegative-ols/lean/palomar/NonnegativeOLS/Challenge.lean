@@ -1,6 +1,6 @@
 import Mathlib
 open scoped BigOperators
-namespace NonnegativeOLS.Challenge
+namespace NonnegativeOLS.Solution
 
 def energy {P : Type*} [Fintype P] (w r : P → ℝ) : ℝ :=
   ∑ p, w p * (r p)^2
@@ -98,4 +98,4 @@ theorem signed_star_obstruction (ell : ℝ)
     (h : 2*ell = (1:ℝ)+1-4) : ell = -1 := by
   sorry
 
-end NonnegativeOLS.Challenge
+end NonnegativeOLS.Solution

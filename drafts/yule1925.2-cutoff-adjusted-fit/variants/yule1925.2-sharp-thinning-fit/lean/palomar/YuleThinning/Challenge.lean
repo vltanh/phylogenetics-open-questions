@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 /- Source-level challenge; no kernel verification has been run. -/
 namespace YuleThinningChallenge
 
