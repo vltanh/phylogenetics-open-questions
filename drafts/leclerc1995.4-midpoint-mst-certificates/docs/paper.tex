@@ -1,0 +1,100 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Midpoint certificates for minimum spanning trees of tree metrics}
+\author{AI-generated research draft; authorship to be reviewed}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Leclerc (1995) asked for a simple relation between a minimum spanning tree of a tree metric and its realizing $X$-tree. We identify possible and compulsory minimum-spanning-tree edges with weak and strict empty-midpoint conditions, respectively. We prove the numerical certificates from the four-point inequality, without assuming binary trees or distinct distances. The companion note strengthens this characterization to a product decomposition of all minimum spanning trees, with an exact count and sampler.
+\end{abstract}
+
+\section{Problem and scope}
+Let $S$ be a nonempty finite set of distinct labelled points of a finite geometric tree with positive edge lengths; labels need not be leaves. Contract zero edges if they do not identify distinct labels. Let $d$ be its path metric. The complete graph on $S$ has edge weights $d(x,y)$. A minimum spanning tree (MST) is a spanning tree of minimum total weight. This is question leclerc1995.4 of the repository catalogue, which records the question in Section 7, p.~234 of Leclerc \cite{leclerc}. The original journal full text was not accessible in the literature pass; we use the catalogue wording, not a verbatim quotation.
+
+We use only symmetry, strict positivity on distinct points, zero diagonal, the triangle inequality, and the four-point inequality
+\[
+d(a,b)+d(c,e)\le
+\max\{d(a,c)+d(b,e),d(a,e)+d(b,c)\}.
+\]
+Interior points of the geometric tree may also be in the metric domain. The following results thus hold for any metric satisfying these numerical hypotheses with the indicated midpoint present.
+
+For distinct $x,y\in S$ write $w=d(x,y)$.
+A weak cut certificate is a set $C$ containing $x$ but not $y$ such that all edges from $S\cap C$ to $S\setminus C$ have weight at least $w$.
+A strict certificate requires every crossing edge other than $xy$ to have weight strictly greater than $w$.
+The elementary MST cut/exchange theorem states that a weak certificate exists precisely when $xy$ occurs in some MST, and a strict certificate exists precisely when $xy$ occurs in all MSTs. For necessity, delete $xy$ from an MST containing it. Its two components give a cut; a lighter crossing edge contradicts optimality, and an equally weighted alternative contradicts compulsory membership. For sufficiency, adding $xy$ to an arbitrary MST omitting it creates a cycle with another crossing edge. Exchange without increasing the weight gives an MST containing $xy$; strictness instead contradicts the original minimum.
+
+\begin{theorem}[Local certificates]
+A weak cut certificate exists if and only if
+\[
+ \max(d(x,z),d(y,z))\ge w\quad(z\in S).
+\]
+A strict cut certificate exists if and only if
+\[
+ \max(d(x,z),d(y,z))>w\quad(z\in S\setminus\{x,y\}).
+\]
+\end{theorem}
+\begin{proof}
+For necessity, $z$ lies on one of the two sides of the certificate; either $xz$ or $yz$ crosses the cut. In the strict case it differs from $xy$ for a third taxon.
+
+For sufficiency use the canonical cut $C=\{u:d(x,u)<d(y,u)\}$, which contains $x$ but not $y$. For $u\in C$ and $v\notin C$, the four-point inequality gives
+\[
+ d(y,u)+d(x,v)\le
+ \max\{w+d(u,v),d(y,v)+d(x,u)\}.
+\]
+The second alternative is strictly smaller than the left side, since $d(x,u)<d(y,u)$ and $d(y,v)\le d(x,v)$. Consequently
+\[
+ w+d(u,v)\ge d(y,u)+d(x,v).
+\]
+The local weak condition gives $d(y,u)\ge w$ and $d(x,v)\ge w$, hence $d(u,v)\ge w$.
+Under the strict condition, $u\ne y$ and $v\ne x$; if $u\ne x$ or $v\ne y$, the corresponding inequality is strict. The other inequality is weak, with equality when its point is the relevant endpoint. Thus every other crossing edge is strictly heavier than $xy$.
+\end{proof}
+
+\begin{lemma}[Midpoint identity]
+If $p$ satisfies $d(x,p)=d(y,p)=w/2$, then for every point $z$,
+\[
+ \max(d(x,z),d(y,z))=w/2+d(p,z).
+\]
+\end{lemma}
+\begin{proof}
+The two triangle inequalities give the upper bound. Apply the four-point inequality to $(x,y,p,z)$ to get
+$w+d(p,z)\le w/2+\max(d(x,z),d(y,z))$,
+which gives the lower bound.
+\end{proof}
+
+\begin{corollary}[Midpoint characterization]
+An edge $xy$ occurs in some MST exactly when $d(p,z)\ge w/2$ for all $z\in S$. It occurs in every MST exactly when $d(p,z)>w/2$ for all $z\in S\setminus\{x,y\}$. Here $p$ is the geometric midpoint of $xy$.
+\end{corollary}
+\begin{proof}
+Substitute Lemma 2 into each condition of Theorem 1 and use the MST cut/exchange theorem.
+\end{proof}
+
+\begin{lemma}[Direction classes]
+Fix a point $p$ and a radius $r>0$. On the sphere $d(a,p)=r$, the relation $a\sim b$ defined by $d(a,b)<2r$ is an equivalence relation; different classes have mutual distance $2r$.
+\end{lemma}
+\begin{proof}
+Reflexivity and symmetry follow from the diagonal and symmetry. For transitivity apply four-point to $(a,c,b,p)$:
+\[
+d(a,c)+r\le\max\{d(a,b)+r,r+d(b,c)\}<3r.
+\]
+If $a\not\sim b$, the triangle inequality bounds $d(a,b)$ above by $2r$, and non-membership bounds it below by $2r$. In a geometric tree, the equivalence classes are precisely the components of the tree minus $p$ that meet the sphere: two paths from $p$ share a positive initial segment exactly when their endpoints lie in the same component.
+\end{proof}
+
+\section{Consequences and comparison}
+Theorem 1 directly recognizes all allowable and forced edges from the distance matrix in $O(|S|^3)$ arithmetic comparisons. It identifies where a tie matters rather than fixing a tie order. Corollary 3 gives a geometric description on the original $X$-tree, including internal labelled vertices, and Lemma 4 identifies the local classes. The separate note \texttt{contact-factorization.md} shows how all choices fit together globally.
+
+Leclerc's earlier work includes tree-metric abridgements \cite{leclerc94}; Leclerc and Makarenkov later considered 2-tree abridgements \cite{leclerc98}. Kalaghatgi and Lengauer \cite{kl} relate selected MSTs to contractions of the realizing phylogenetic tree via surrogate vertices; they also explain why not every MST has that property and give a method for selecting topologically related MSTs. Their work already provides a substantial relation of the two trees. The present proof gives an all-edges weak/strict certificate without selecting an order and the companion note gives an all-MST product decomposition. We do not claim priority for standard MST cut properties, nor certify historical novelty of the complete characterization; a full read of Leclerc and related papers remains necessary.
+
+\section{Formalization and validation}
+The Lean draft uses a metric structure with the four-point axiom rather than defining geometric trees. It proves the exact weak and strict cut equivalences of Theorem 1, the midpoint identity of Lemma 2, both midpoint cut certificates underlying Corollary 3, and the two nontrivial numerical statements of Lemma 4. Standard graph exchange and the geometric realization interpretation are given above in ordinary mathematics, not formalized. The graph decomposition, count and sampler in the companion note are likewise paper proofs only. Solution contains no intentional sorry; Challenge deliberately contains placeholders. Statements and proofs were source-reviewed but not elaborated or checked by the Lean kernel. The Python check exhaustively compares spanning trees against the formulas for 162 generated metrics with 492696 spanning trees in total; it is a finite cross-check, not a proof of the general result.
+
+\begin{thebibliography}{9}
+\bibitem{leclerc} B.~Leclerc. Minimum spanning trees for tree metrics: abridgements and adjustments. Journal of Classification, 1995. \url{https://doi.org/10.1007/bf03040856}.
+\bibitem{leclerc94} B.~Leclerc. Tree metric abridgements. 1994. \url{https://doi.org/10.1007/978-3-642-51175-2_13}.
+\bibitem{leclerc98} B.~Leclerc and V.~Makarenkov. 2-tree abridgements of tree metrics. Discrete Mathematics, 1998. \url{https://doi.org/10.1016/S0012-365X(98)00073-9}.
+\bibitem{kl} V.~Kalaghatgi and T.~Lengauer. Computing phylogenetic trees using topologically related minimum spanning trees. Journal of Graph Algorithms and Applications 21(6):1003--1025, 2017. \url{https://doi.org/10.7155/jgaa.00447}.
+\end{thebibliography}
+\end{document}

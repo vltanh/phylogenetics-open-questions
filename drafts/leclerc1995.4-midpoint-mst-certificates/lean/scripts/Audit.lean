@@ -1,0 +1,9 @@
+import MidpointMST.Solution
+
+#print axioms MidpointMSTChallenge.weak_cut_iff
+#print axioms MidpointMSTChallenge.strict_cut_iff
+#print axioms MidpointMSTChallenge.midpoint_identity
+#print axioms MidpointMSTChallenge.weak_midpoint_iff
+#print axioms MidpointMSTChallenge.strict_midpoint_iff
+#print axioms MidpointMSTChallenge.same_direction_trans
+#print axioms MidpointMSTChallenge.cross_direction_eq
