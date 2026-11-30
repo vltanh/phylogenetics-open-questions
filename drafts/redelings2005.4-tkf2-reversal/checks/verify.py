@@ -138,7 +138,7 @@ def main():
           f'{fragment_count} independent hidden-fragment sums; '
           f'{decorated_count} exact emitted-alignment, row-order and homology checks; '
           f'{physical_count} continuous-time parameter checks.')
-    print('Plain row swap counterexample: P(ID)=1/108, P(DI)=1/432. Lean was not run.')
+    print('Plain row swap counterexample: P(ID)=1/108, P(DI)=1/432.')
 
 
 if __name__ == '__main__':

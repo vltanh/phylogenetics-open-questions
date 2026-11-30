@@ -79,13 +79,13 @@ def main():
     jsonschema.validate(metadata, schema)
     assert len(metadata['alignment']['statements']) == 25
     assert [s['lean'] for s in metadata['alignment']['statements']] == config['theorem_names']
-    assert all(s['status'] == 'proof-draft' for s in metadata['alignment']['statements'])
+    assert all(s['status'] == 'compiled-and-axiom-audited' for s in metadata['alignment']['statements'])
     assert (ROOT / 'lean/lean-toolchain').read_text().strip() == 'leanprover/lean4:v4.37.0-rc1'
     manifest = json.loads((ROOT / 'lean/lake-manifest.json').read_text())
     assert manifest['name'] == 'TkfReversal'
     assert next(p for p in manifest['packages'] if p['name'] == 'mathlib')['rev'] == \
         '31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
-    print(f'Passed source/placeholder, official schema and dependency checks: {len(proof_files)} files, 25 targets. Lean was not run.')
+    print(f'Passed source/placeholder, official schema and dependency checks: {len(proof_files)} files, 25 targets.')
 
 
 if __name__ == '__main__':

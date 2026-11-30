@@ -26,6 +26,6 @@ The reference CLI also passed the supplied mixed-gap example and reported a succ
 
 The package uses the official formalization v0.4 schema, a pinned Lean toolchain, and a complete pinned Lake manifest. Generation/synchronization, schema validation, no-admission source checks, and deterministic archive checks are run before delivery. The six-page PDF was built with two LaTeX passes, with no overfull-box warning, then rendered for visual review.
 
-## Not executed
+## Lean verification
 
-No Lean compilation or elaboration, kernel verification, compiled axiom audit, Comparator execution, human peer review, or external Palomar submission has been performed. `lean/scripts/Audit.lean` is supplied for a later compiled audit; it has not been run. Exact finite enumeration and source review do not imply compiler acceptance.
+The pinned Lean build passed for the library, Challenge, and Solution. All 25 Solution targets passed the standard axiom audit, and `lake env lean scripts/Audit.lean` passed for the library. Comparator, NanoDa, human peer review, and external submission remain pending.

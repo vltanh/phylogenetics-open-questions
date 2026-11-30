@@ -1,6 +1,6 @@
 # Paper–Lean correspondence
 
-Every novel numbered result in the paper has an exact independent Challenge signature and complete uncompiled proof source. This is a source-reviewed draft, not a claim that Lean's kernel has accepted the files.
+Every novel numbered result in the paper has an independent Challenge signature. All 25 Solution targets passed the pinned Lean build and standard axiom audit.
 
 | Paper result | Main Lean declarations | What is proved |
 |---|---|---|
@@ -29,4 +29,4 @@ An ordinary alignment is represented by its unique decomposition into gap blocks
 - The exact rational example distinguishing plain row exchange is checked directly by `checks/verify.py`; it is an unnumbered illustration in the paper.
 - No arbitrary fragment-length or globally shared multi-branch-fragmentation extension is claimed.
 
-There is no newly asserted conditional bridge left between the defined finite TKF2 alignment law and the main reversal theorem. Compilation, kernel checking, and human review remain pending.
+There is no newly asserted conditional bridge left between the defined finite TKF2 alignment law and the main reversal theorem. Comparator, NanoDa, and human review remain pending.

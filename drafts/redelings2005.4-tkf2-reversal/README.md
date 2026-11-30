@@ -4,7 +4,7 @@
 
 **Result:** a deterministic, linear-time involution on ordinary TKF2 pairwise alignments that exchanges the row sequences, preserves their order and homology, and preserves the exact stationary joint alignment probability after all hidden fragment boundaries have been marginalized. This directly supplies the operator requested in the original question. A general necessary-and-sufficient criterion characterizes the gap-block identities behind the algorithm.
 
-**Draft status:** complete mathematical proof and matching Lean proof source; source-reviewed, **uncompiled**. No Lean kernel verification, compiled axiom report, Comparator run, human peer review, or external Palomar submission is claimed.
+**Mathematical status:** Claimed for the stationary TKF92 model. All 25 Lean Solution targets passed the pinned build and standard axiom audit.
 
 ## Algorithm
 
@@ -58,4 +58,4 @@ python checks/package.py --check
 
 The exact checks cover **29,524 profiles**, **3,279 explicitly enumerated fragment marginals**, and **37,449 emitted alignments**, including row order and homology. Another **48** parameter cases check the continuous-time formulas. The PDF was rendered and reviewed. These finite checks supplement the all-length proof.
 
-Lean is pinned to `leanprover/lean4:v4.37.0-rc1`, with Mathlib revision `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` and a complete pinned Lake manifest. No Lean compiler was invoked, as requested. Palomar targets are deliberately marked `proof-draft`; the challenge's 25 placeholders are intentional, and the solution and proof library contain no admissions or custom axioms.
+Lean is pinned to `leanprover/lean4:v4.37.0-rc1`, with Mathlib revision `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` and a complete pinned Lake manifest. The Challenge contains 25 intentional statement placeholders. The Solution targets pass the standard axiom audit. Comparator, NanoDa, and external Palomar submission remain pending.

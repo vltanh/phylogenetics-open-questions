@@ -18,13 +18,13 @@ theorem tkf_balance_identity (p : Rates) :
     have hapos : alpha p < 1 := by
       apply Real.exp_lt_one_iff.2
       exact mul_neg_of_neg_of_pos (neg_neg_of_pos (rates_deletion_pos p)) htpos
-    have hλ : p.insertion ≠ 0 := ne_of_gt p.insertion_pos
-    have hμ : p.deletion ≠ 0 := ne_of_gt (rates_deletion_pos p)
-    have hα : 1 - alpha p ≠ 0 := ne_of_gt (sub_pos.mpr hapos)
+    have hInsertion : p.insertion ≠ 0 := ne_of_gt p.insertion_pos
+    have hDeletion : p.deletion ≠ 0 := ne_of_gt (rates_deletion_pos p)
+    have hOneMinusAlpha : 1 - alpha p ≠ 0 := ne_of_gt (sub_pos.mpr hapos)
     have hcancel (b : ℝ) :
         b = (p.insertion / p.deletion) * (1 - alpha p) *
           (p.deletion * b / (p.insertion * (1 - alpha p))) := by
-      field_simp [hλ, hμ, hα]
+      field_simp [hInsertion, hDeletion, hOneMinusAlpha]
       <;> ring
     simpa only [rho, kappa, if_neg ht] using hcancel (beta p)
 

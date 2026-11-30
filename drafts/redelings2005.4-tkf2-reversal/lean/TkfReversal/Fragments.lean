@@ -44,8 +44,10 @@ theorem fragmentMarginal_eq_wordWeight (K : Kernel) (r : ℝ) (w : List State) :
             (∏ i, boundaryWeight K r ((consecutiveEdges s w).get i) (cut i)) *
               ((1 - r) * K.finish (finalState s w))) =
         K.start s * walkWeight (geometricLift r K).step (geometricLift r K).finish s w
+      have hprod := product_list_get (consecutiveEdges s w)
+        (fun e => (geometricLift r K).step e.1 e.2)
       rw [← Finset.sum_mul, ← Finset.mul_sum, finite_boundary_marginal,
-        product_list_get, walkWeight_edge_product]
+        hprod, walkWeight_edge_product]
       simp [geometricLift, mul_assoc]
 
 theorem tkf2_hidden_fragment_formula (p : Rates) (A : Profile) :

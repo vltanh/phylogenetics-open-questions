@@ -31,5 +31,4 @@ machine models are outside the formal program-refinement scope.
 
 The compiled library and Solution use only `propext`, `Quot.sound`, and `Classical.choice`
 for the audited targets. Comparator and NanoDa remain unrun.
-The seven-page manuscript was rendered twice; all pages were inspected and
-the final rendering has no undefined references or overfull boxes.
+The current eight-page PDF was rebuilt from the LaTeX manuscript.
