@@ -47,8 +47,8 @@ theorem expand_collapse (s : SeriesSupport E)
 
 theorem expand_degree_away (s : CardSupport E) (v : ℕ) (hv : v ≠ p) :
     seriesDegree ends a b p x (expand s) v = cardDegree ends a b s v := by
-  simp [seriesDegree, cardDegree, expand, hit, Ne.symm hv, bit,
-    Nat.mul_add, Nat.add_assoc]
+  cases hs : s.2 <;>
+    simp [seriesDegree, cardDegree, expand, hit, Ne.symm hv, bit, hs, Nat.add_assoc]
 
 theorem expand_degree_at (g : SeriesGeometry X ends a b p x)
     (s : CardSupport E) :
@@ -195,7 +195,9 @@ noncomputable def plainEquiv (g : PlainGeometry X ends p x) :
     {s : CardSupport E // plainGood X ends p x s} ≃
       {s : E → Bool // Supported (X.erase x) (degree ends s)} where
   toFun s := ⟨s.1.1, (plain_supported_iff g s.1.1).mp (by
-    simpa [plainDegree, bit, s.2.2] using s.2.1)⟩
+    have supported := s.2.1
+    change Supported X (plainDegree ends p x (s.1.1, s.1.2)) at supported
+    simpa only [s.2.2] using supported)⟩
   invFun s := ⟨(s.1, false), (plain_supported_iff g s.1).mpr s.2, rfl⟩
   left_inv s := by
     apply Subtype.ext

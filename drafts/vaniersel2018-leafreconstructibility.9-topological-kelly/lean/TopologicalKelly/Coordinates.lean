@@ -19,9 +19,6 @@ theorem edgeBag_eq_sum (ends : E → ℕ × ℕ) (s : E → Bool) :
       Multiset.sum_map_singleton
         ((Finset.univ.filter (fun e => s e = true)).val.map ends)
   rw [← h, Finset.sum_filter]
-  apply Finset.sum_congr rfl
-  intro e _
-  cases s e <;> rfl
 
 theorem degree_reindex (index : E ≃ J) (host : E → ℕ × ℕ)
     (localEnds : J → ℕ × ℕ)
@@ -58,15 +55,9 @@ theorem edgeBag_orientation (X : Finset ℕ) (f g : E → ℕ × ℕ)
   have hf : (∑ e ∈ Finset.univ.filter (fun e => s e = true), ({f e} : EdgeBag)) =
       edgeBag f s := by
     rw [edgeBag_eq_sum, Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro e _
-    cases s e <;> rfl
   have hg : (∑ e ∈ Finset.univ.filter (fun e => s e = true), ({g e} : EdgeBag)) =
       edgeBag g s := by
     rw [edgeBag_eq_sum, Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro e _
-    cases s e <;> rfl
   simpa [hf, hg] using
     orientation_aux X f g h (Finset.univ.filter (fun e => s e = true)) 0
 
@@ -133,14 +124,18 @@ theorem bag_seriesEnds (base : E → ℕ × ℕ) (a b p x : ℕ)
     edgeBag (seriesEnds base a b p x) s =
       seriesBag base a b p x (unpackSeries s) := by
   simp [edgeBag_eq_sum, seriesEnds, seriesBag, unpackSeries,
-    Fintype.sum_sum_type, Fin.sum_univ_succ, add_assoc]
+    Fintype.sum_sum_type, Fin.sum_univ_succ, add_assoc] <;>
+    by_cases h0 : s (.inr 0) = true <;> by_cases h1 : s (.inr 1) = true <;>
+    by_cases h2 : s (.inr 2) = true <;>
+    simp [h0, h1, h2]
 
 theorem bag_plainEnds (base : E → ℕ × ℕ) (p x : ℕ)
     (s : (E ⊕ Unit) → Bool) :
     edgeBag (plainEnds base p x) s =
       edgeBag base (unpackPlain s).1 +
         (if (unpackPlain s).2 then {(p, x)} else 0) := by
-  simp [edgeBag_eq_sum, plainEnds, unpackPlain, Fintype.sum_sum_type]
+  simp [edgeBag_eq_sum, plainEnds, unpackPlain, Fintype.sum_sum_type] <;>
+    by_cases h : s (.inr ()) = true <;> simp [h]
 
 theorem series_degree_x {X : Finset ℕ} {base : E → ℕ × ℕ} {a b p x : ℕ}
     (g : SeriesGeometry X base a b p x) (s : SeriesSupport E) :
@@ -241,9 +236,13 @@ noncomputable def plainMatchingEquiv {X : Finset ℕ} {base : E → ℕ × ℕ} 
   toFun s := ⟨s.1.1, by
     have ht : s.1.2 = false := s.2.1.2
     have hsGood : Supported X (plainDegree base p x (s.1.1, false)) := by
-      simpa [plainDegree, bit, ht] using s.2.1.1
+      have hs := s.2.1.1
+      change Supported X (plainDegree base p x (s.1.1, s.1.2)) at hs
+      simpa only [ht] using hs
     have hsCount : (used X (plainDegree base p x (s.1.1, false))).card = k := by
-      simpa [plainDegree, bit, ht] using s.2.2.1
+      have hs := s.2.2.1
+      change (used X (plainDegree base p x (s.1.1, s.1.2))).card = k at hs
+      simpa only [ht] using hs
     refine ⟨(plain_supported_iff g s.1.1).mp hsGood, ?_, ?_⟩
     · simpa only [plain_used g s.1.1] using hsCount
     · simpa [ht] using s.2.2.2⟩

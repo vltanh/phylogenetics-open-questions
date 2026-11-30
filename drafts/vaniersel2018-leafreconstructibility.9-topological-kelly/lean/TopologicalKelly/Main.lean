@@ -33,13 +33,18 @@ theorem leaf_kelly_identity (X : Finset ℕ) (host : E → ℕ × ℕ)
       intro x _
       rw [← chart_count (charts x) H k, avoid_count_finset]
     _ = (X.card - k) * hostCount X host H k := by
-      rw [Finset.sum_coe_sort]
-      apply cardinal_double_count
-      · intro s _
-        exact Finset.filter_subset _ _
-      · intro s hs
-        have hm : RawMatch X host H k s := by simpa [rawCopies] using hs
-        exact hm.2.1
+      calc
+        _ = ∑ x ∈ X, ((rawCopies X host H k).filter
+            (fun s => x ∉ used X (degree host s))).card :=
+          Finset.sum_coe_sort X (fun x => ((rawCopies X host H k).filter
+            (fun s => x ∉ used X (degree host s))).card)
+        _ = _ := by
+          apply cardinal_double_count
+          · intro s _
+            exact Finset.filter_subset _ _
+          · intro s hs
+            have hm : RawMatch X host H k s := by simpa [rawCopies] using hs
+            exact hm.2.1
 
 /-- The exact reconstruction formula for every proper terminal count. -/
 theorem leaf_kelly_reconstruction (X : Finset ℕ) (host : E → ℕ × ℕ)

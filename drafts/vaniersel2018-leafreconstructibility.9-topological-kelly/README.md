@@ -2,10 +2,9 @@
 
 **Result: Claimed.** This package gives an explicit positive answer to the
 request for a Kelly-type counting lemma in
-`vaniersel2018-leafreconstructibility.9`. Independent mathematical review is
-pending. The Lean files are source-reviewed, uncompiled proof drafts; no Lean
-kernel check, executed axiom audit, Comparator run, or Palomar acceptance is
-claimed.
+`vaniersel2018-leafreconstructibility.9`. All 13 Lean targets passed the
+pinned build, local axiom audit and default-kernel Comparator. NanoDa replay
+is pending.
 
 Let `N` have `n` labelled leaves, and let `H` be a topological graph pattern
 with `k` terminal leaves. Count indexed edge subsets whose selected subgraph

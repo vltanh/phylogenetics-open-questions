@@ -1,6 +1,6 @@
 # Palomar submission package
 
-**Result: Claimed. Formal status: source-reviewed Lean draft, uncompiled.**
+**Result: Claimed.** The pinned build, axiom audit and default-kernel Comparator passed all 13 targets.
 
 The submission project root is `lean/`. The question directory follows
 `fischer2025-perfect.3-fixing-taxon-extremum`: manuscript in `docs/`,
@@ -71,16 +71,10 @@ and Solution files for proof holes or added axioms, checks the deliberate
 Challenge hole count, and checks the dependency pins. It does not invoke
 Lean or claim elaboration.
 
-Two agents reviewed the mathematical graph-to-count bridge and the Lean
-source. Their review and its limits are recorded in
-[`docs/source-review.md`](docs/source-review.md). No human review, executed
-Lean axiom audit, kernel verification, Comparator success, or Palomar
-acceptance is claimed.
+The proof review checked the edge-coordinate bijections, parallel edges and
+the incidence count. The local axiom audit reported only standard Lean axioms.
 
-## Remaining validation and submission
-
-The following commands are supplied for the next validation stage; they
-were not executed for this draft:
+## Reproduce the formal checks
 
 ```sh
 cd lean
@@ -89,12 +83,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/TopologicalKelly/comparator.json
 ```
 
-After elaboration, any API or tactic repairs must preserve the mathematical
-statements. Regenerate the independent package with
-`python3 scripts/sync_package.py`, rerun its source check, and then repeat
-the kernel and Comparator checks. Record actual audit results before
-changing the formal status. Submit the project root and metadata through
-the Palomar submission interface; no external submission was made.
+The default Lean kernel accepted all 13 targets in Comparator. NanoDa replay is pending.
 
 ## Exact scope
 

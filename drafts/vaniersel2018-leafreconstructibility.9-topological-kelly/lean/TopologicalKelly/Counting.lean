@@ -75,7 +75,7 @@ theorem expand_match_iff (g : SeriesGeometry X ends a b p x)
     · exact Topological.trans hH (expand_topological g s)
   · rintro ⟨hs, hk, hH⟩
     refine ⟨?_, ?_, ?_⟩
-    · simpa using collapse_good g (expand s) hs
+    · simpa only [collapse_expand] using collapse_good g (expand s) hs
     · rw [expand_used g s] at hk
       exact hk
     · exact Topological.trans hH (Topological.symm (expand_topological g s))
@@ -117,7 +117,7 @@ theorem count_determined {n k c d total : ℕ} (hk : k < n)
 theorem reconstructed_count {n k c total : ℕ} (hk : k < n)
     (h : total = (n - k) * c) : total / (n - k) = c := by
   have hpos : 0 < n - k := Nat.sub_pos_of_lt hk
-  rw [h, Nat.mul_comm]
+  rw [h]
   exact Nat.mul_div_right c hpos
 
 end TopologicalKelly

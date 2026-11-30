@@ -11,7 +11,7 @@ open scoped BigOperators
 
 variable {E : Type*} [Fintype E] [DecidableEq E]
 
-private def incident (host : E → ℕ × ℕ) (e : E) (x : ℕ) : Prop :=
+private abbrev incident (host : E → ℕ × ℕ) (e : E) (x : ℕ) : Prop :=
   (host e).1=x ∨ (host e).2=x
 
 private theorem degree_full_eq_incident_card (host : E → ℕ × ℕ)
@@ -48,7 +48,8 @@ theorem unique_leaf_edge (host : E → ℕ × ℕ)
     simpa using this
   refine ⟨e0,hi,?_⟩
   intro e he
-  have hm : e∈Finset.univ.filter (fun e => incident host e x) := by simpa [incident] using he
+  have hm : e ∈ Finset.univ.filter (fun e => incident host e x) :=
+    Finset.mem_filter.mpr ⟨Finset.mem_univ e, he⟩
   rw [he0] at hm
   simpa using hm
 
@@ -99,7 +100,8 @@ theorem leaf_chart_exists (X : Finset ℕ) (host : E → ℕ × ℕ)
         simp [index,singleton,Equiv.sumCompl_symm_apply_of_neg (by simp : ¬e0≠e0)]
       simpa [hi,plainEnds] using hends
     · have hi : index e=Sum.inl (enum ⟨e,he⟩) := by
-        simp [index,Equiv.sumCompl_symm_apply_of_pos he]
+        apply index.symm.injective
+        simp [index]
       rw [hi]
       change SameEdge (host e) (base (enum ⟨e,he⟩))
       simp only [base,Equiv.symm_apply_apply]
