@@ -2,7 +2,7 @@
 
 **Question:** `rhodes2025.6` — which network structures admit logDet anomalies, and how common can they be?
 
-**Status:** partial answer for the literal ultrametric binary `3₂` network under Jukes–Cantor, with a specified mixture of common and independent inheritance. The complete finite-parameter phase diagram is proved in the manuscript and written as a matching, source-reviewed Lean draft. **Lean compilation and kernel checking have not been performed.**
+**Status: Partial.** This answers the literal ultrametric binary `3₂` case under Jukes–Cantor, with a specified mixture of common and independent inheritance. The scoped finite-parameter phase diagram is **Claimed**, with a manuscript proof and a matching, source-reviewed Lean draft. **Lean compilation and kernel checking have not been performed.** General topology classification and biological prevalence remain open; see [STATUS.md](STATUS.md).
 
 ## Result
 
