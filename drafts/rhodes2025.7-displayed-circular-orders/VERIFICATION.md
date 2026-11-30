@@ -1,6 +1,6 @@
 # Verification record
 
-Draft date: November 29, 2026. No Lean compilation was performed.
+Draft date November 29, 2026. All 22 Solution targets passed the pinned Lean build and standard axiom audit.
 
 ## Mathematical and code checks
 
@@ -25,7 +25,7 @@ The root agent independently reran `checks/verify.py` with the recorded seed and
 
 The continuation strengthened the algorithm to one shared cache for all quartet queries. The revised suite compares every oracle answer with independent switching enumeration, verifies that a repeated query visits no new states, and checks every indexed branch pair against the original path-based extractor. It also exercises a successful search longer than the ordinary recursion limit. The recorded state total counts each shared state once per input network.
 
-**Question status: Claimed. Formalization status: Partial.** These statuses distinguish the proposed mathematical resolution from the unformalized graph interfaces and uncompiled source proofs.
+**Question status: Claimed. Formalization status: Partial.** These statuses distinguish the proposed mathematical resolution from the graph interfaces covered by the paper and the compiled Lean proof targets.
 
 ## Source-interface checks
 
@@ -36,7 +36,7 @@ python3 checks/audit_sources.py
 
 The audit verifies generated Challenge/Solution synchronization, 22 target headers, independent Challenge imports, absence of proof escapes in library/Solution sources, local import existence, Comparator target correspondence and official v0.4 metadata validation. The Challenge's 22 `sorry` holes are intentional; they are not in the proof library or Solution.
 
-The allowed standard axioms in the Comparator are `propext`, `Quot.sound` and `Classical.choice`. These are a configured boundary, **not** the output of an executed axiom audit. `lean/scripts/Audit.lean` is prepared for an eventual compiled audit.
+The allowed standard axioms in the Comparator are `propext`, `Quot.sound` and `Classical.choice`. The packaged axiom queries ran successfully. All 22 Solution targets use only these axioms.
 
 ## PDF
 
@@ -44,7 +44,7 @@ The 10-page manuscript was compiled from LaTeX and all rendered pages were visua
 
 ## What remains unverified
 
-Lean elaboration and kernel checking, Comparator/NanoDa execution, Palomar submission and independent human review remain pending. The graph oracle and graph-to-tree/mixture bridges have complete handwritten arguments, executable finite checks and multi-agent source review; they are not encoded in the current Lean library. See `COVERAGE.md`.
+Comparator, NanoDa, external Palomar submission, and independent human review remain pending. The graph oracle and graph-to-tree/mixture bridges have complete handwritten arguments, executable finite checks and multi-agent source review; they are not encoded in the current Lean library. See `COVERAGE.md`.
 
 ## Independent rerun of the shared-cache revision
 

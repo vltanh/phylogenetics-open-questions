@@ -58,6 +58,8 @@ noncomputable def fromComponent (es : List (Edge V)) (f : Solution es)
     (h : Component es → Bool) : Solution es :=
   ⟨fun v => Bool.xor (f.val v) (h (component es v)),by
     intro e he
+    change Bool.xor (Bool.xor (f.val e.u) (h (component es e.u)))
+      (Bool.xor (f.val e.v) (h (component es e.v))) = e.parity
     rw [edge_component es e he]
     rw [xor_same]
     exact f.property e he⟩

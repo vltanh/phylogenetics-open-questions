@@ -1,6 +1,6 @@
 # Paper-to-Lean coverage
 
-All listed Lean proofs are complete **source drafts, uncompiled**. This document separates the exact finite-model targets from the remaining graph interfaces. The paper makes the same distinction in Section 7.
+All 22 listed Solution targets passed the pinned Lean build and standard axiom audit. Section 7 of the manuscript describes the graph interfaces still covered by paper proofs.
 
 **Question status: Claimed. Formalization status: Partial.** The stronger O(v⁴) total recognition bound uses a shared, query-independent state table; its amortized proof and indexed tree lookup are currently handwritten and implemented.
 
@@ -32,10 +32,9 @@ It does **not** copy `difference`, `fromComponent`, `affineEquiv`, `addConstant`
 
 ## Work needed for full formal coverage
 
-1. Compile the existing source draft and repair any elaboration or library-version issues.
-2. Encode binary DAGs, switchings, directed fork paths and the four-token invariant in Lean.
-3. Connect graph suppression to the literal tagged-tree structure and prove the compatible-embedding/rotation correspondence.
-4. Formalize the graph algorithm's search completeness, complexity and explicit butterfly family's connectivity and planarity obstruction.
-5. Add the network-to-finite-mixture and optional coalescent interpretation as separate formal interfaces.
+1. Encode binary DAGs, switchings, directed fork paths and the four-token invariant in Lean.
+2. Connect graph suppression to the literal tagged-tree structure and prove the compatible-embedding/rotation correspondence.
+3. Formalize the graph algorithm's search completeness, complexity and explicit butterfly family's connectivity and planarity obstruction.
+4. Add the network-to-finite-mixture and optional coalescent interpretation as separate formal interfaces.
 
 These are declared remaining formalization tasks, not missing mathematical proofs: the manuscript supplies the corresponding graph and model arguments.

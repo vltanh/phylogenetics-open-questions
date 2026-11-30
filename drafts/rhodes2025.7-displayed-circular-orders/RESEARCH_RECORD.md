@@ -2,7 +2,7 @@
 
 Question: **rhodes2025.7**, the authors' proposed extension of circular blob order beyond outer-labeled planar networks. Source: John A. Rhodes, Hector Baños, Jingcheng Xu and Cécile Ané, *Identifying circular orders for blobs in phylogenetic networks*, DOI [10.1016/j.aam.2024.102804](https://doi.org/10.1016/j.aam.2024.102804), especially Sections 4–7. Local source checked against arXiv:2402.11693v2.
 
-**Question status: Claimed. Formalization status: Partial.** The original request is existential. The proposed extension, original-class agreement, algorithm, positive-data characterization and non-outer-labeled planar family together constitute the claimed mathematical answer. The uncompiled Lean project covers its stated finite core; the graph interfaces remain to be formalized.
+**Question status: Claimed. Formalization status: Partial.** The original request is existential. The proposed extension, original-class agreement, algorithm, positive-data characterization and non-outer-labeled planar family together constitute the claimed mathematical answer. The compiled Lean project covers the finite core. The graph interfaces remain to be formalized.
 
 ## Why this question
 
@@ -37,7 +37,7 @@ Primary-source searches covered the exact phrases “all displayed trees” with
 
 ## Remaining work
 
-Compile and repair the source-reviewed Lean draft; formalize the graph oracle and graph/model interfaces; seek human mathematical and novelty review; assess practical scaling and noise models. The current exact Python recognizer is a prototype, not a benchmarked genome-data pipeline.
+Formalize the graph oracle and graph/model interfaces, then seek human mathematical and novelty review; assess practical scaling and noise models. The current exact Python recognizer is a prototype, not a benchmarked genome-data pipeline.
 
 ## Bounded continuation checkpoint
 

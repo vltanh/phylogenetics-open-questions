@@ -126,7 +126,6 @@ theorem robust_absence_test (s observed m : Q → ℝ) (K eta mu tau : ℝ)
     have hn : 0 ≤ m k := by
       rcases hm k with h0 | hp
       · rw [h0]
-        exact le_rfl
       · linarith
     rw [hs j,hj] at e_j
     rw [hs k] at e_k
@@ -174,7 +173,7 @@ theorem four_sum_error (d observed : Taxon4 → Taxon4 → ℝ) (eta : ℝ)
       |(observed a b + observed c e) - (d a b + d c e)| ≤ 2*eta := by
     calc
       _ = |(observed a b-d a b)+(observed c e-d c e)| := by congr 1; ring
-      _ ≤ |observed a b-d a b|+|observed c e-d c e| := abs_add _ _
+      _ ≤ |observed a b-d a b|+|observed c e-d c e| := abs_add_le _ _
       _ ≤ 2*eta := by linarith [h a b,h c e]
   fin_cases j <;> exact bound _ _ _ _
 

@@ -29,7 +29,7 @@ The extension proves a weighted subset-splitting identity, derives two-cut mixed
 ## Draft and verification status
 
 - [Paper PDF](docs/paper.pdf) and [LaTeX source](docs/paper.tex): six numbered mathematical results, exactly mapped to ten Lean targets.
-- [`lean/RarefactionCovariance/`](lean/RarefactionCovariance/): new definitions and proof bodies; source-reviewed **uncompiled draft**.
+- [`lean/RarefactionCovariance/`](lean/RarefactionCovariance/): the compiled covariance proof library.
 - [`lean/palomar/RarefactionCovariance/`](lean/palomar/RarefactionCovariance/): independent Challenge, Solution, comparator configuration, and submission metadata.
 - [`checks/verify.py`](checks/verify.py): reusable numerical kernel and independent subset enumeration.
 - [`lean/scripts/sync_challenge.py`](lean/scripts/sync_challenge.py): literal definition/signature comparison and banned-token source scan.
@@ -37,7 +37,7 @@ The extension proves a weighted subset-splitting identity, derives two-cut mixed
 
 **Checks actually run:** 12,597 independent comparisons and tail checks passed. Integer-exponent calculations use exact `Fraction`; the fractional-exponent checks use double precision with tolerance `3e-12`. Literal definitions and all ten Challenge/Solution signatures match their source. The library and Solution source have no `sorry`, `admit`, `unsafe`, or custom axiom declarations. The ten deliberate Challenge holes are excluded. A source-token scan is not a transitive axiom audit.
 
-**Not run:** Lean elaboration, kernel checking, the enforcing transitive axiom audit, or the Lean/NanoDa comparator for the new code. No claim of kernel verification or Palomar submission is made. The package is prepared for those release gates; the user's requested no-compilation workflow is respected.
+The pinned Lean build and standard axiom audit passed for all ten Solution targets. Comparator, NanoDa, and external Palomar submission remain pending.
 
 An exact example shows why covariance matters: for six individuals, sample depth three, three unit-length cut sides `{0,1}`, `{2,3}`, `{0,1,2,3}`, and exponent one, the mean is **8/5** and variance is **8/75**. Summing individual edge variances gives **16/75**, twice the correct result. Both the formula and direct enumeration of all twenty samples agree.
 
@@ -50,11 +50,10 @@ python3 checks/verify.py
 python3 lean/scripts/sync_challenge.py --check
 ```
 
-To compile and validate the draft in a Lean-enabled environment:
+To reproduce the pinned build and invoke Comparator:
 
 ```sh
 cd lean
-lake update
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean

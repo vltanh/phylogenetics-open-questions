@@ -217,7 +217,7 @@ theorem tree_complement_word (b : V → Bool) (t : Tree L V) :
   sorry
 
 theorem tree_four_shape (z : Tree L V) (h : count z = 4) :
-    ∃ (k : Fin 5) a b c d r s t, z = shape4 k a b c d r s t := by
+    ∃ (k : Fin 5) (a b c d : L) (r s t : V), z = shape4 k a b c d r s t := by
   sorry
 
 theorem tree_word_eq_iff (t : Tree L V) (hn : (leaves t).Nodup) (f g : V → Bool) :

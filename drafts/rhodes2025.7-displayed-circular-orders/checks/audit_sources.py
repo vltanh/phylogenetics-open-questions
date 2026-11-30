@@ -57,11 +57,11 @@ def main():
     assert metadata['formalization_status']=='Partial'
     assert [t['lean'] for t in metadata['alignment']['statements']]==expected
     assert metadata['status']['sorry_count']==0
-    assert all('not compiled' in t['note'] for t in metadata['alignment']['statements'])
+    assert all(t['status'] == 'compiled-and-axiom-audited' for t in metadata['alignment']['statements'])
     report={'proof_files_audited':len(files),'proof_declarations_including_wrappers':declarations,
       'independent_matching_targets':len(targets),'intentional_challenge_holes':len(targets),
       'proof_dependent_helpers_copied':0,'metadata_schema':'official v0.4',
-      'Lean_compilation':'not performed','graph_oracle_Lean_formalization':'not included; handwritten proof'}
+      'check_scope':'source alignment and metadata','graph_oracle_Lean_formalization':'not included; handwritten proof'}
     report.update(question_status=metadata['question_status'],formalization_status=metadata['formalization_status'])
     (ROOT/'checks/source-audit.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(report,indent=2))

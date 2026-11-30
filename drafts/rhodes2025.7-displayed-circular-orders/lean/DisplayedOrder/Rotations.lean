@@ -23,6 +23,9 @@ instance (q : Q) (xs : List Taxon4) : Decidable (crosses q xs) := by
 
 def allowed (q : Q) (xs : List Taxon4) : Prop := ¬ crosses q xs
 
+instance (q : Q) (xs : List Taxon4) : Decidable (allowed q xs) :=
+  inferInstanceAs (Decidable (¬ crosses q xs))
+
 structure Frame (V : Type) where
   u : V
   v : V
@@ -54,17 +57,16 @@ def bits3 (r s t : Bool) : Fin 3 → Bool
   | 1 => s
   | 2 => t
 
-/-- The finite table consists of the five ordered 4-leaf shapes, all distinct
-leaf labelings, three rotation bits and three requested quartet topologies.
-`decide` produces an ordinary kernel proof term; no native evaluation is used. -/
 set_option maxRecDepth 200000 in
-set_option maxHeartbeats 0 in
+set_option maxHeartbeats 10000000 in
+/-- The finite table checks the distinct labelings of all five ordered shapes,
+all three rotation bits and all three requested quartet topologies. -/
 theorem finite_rotation_table :
     ∀ (k : Fin 5) (a b c d : Taxon4) (r s t : Bool) (q : Q),
     [a,b,c,d].Nodup →
     (allowed q (Tree.word (bits3 r s t) (Tree.shape4 k a b c d 0 1 2)) ↔
       q = base4 k a b c d ∨ Bool.xor s t = decide (q = pairTopology a c)) := by
-  decide
+  decide +kernel
 
 theorem frame4_shape {V : Type} (k : Fin 5) (a b c d : Taxon4) (r s t : V) :
     frame4 (Tree.shape4 k a b c d r s t) =
@@ -89,7 +91,11 @@ theorem four_rotation {V : Type} (z : Tree Taxon4 V) (h : Tree.count z = 4)
   have hnd : [a,c,d,e].Nodup := by
     fin_cases k <;> simpa [Tree.shape4, Tree.leaves] using hn
   have ht := finite_rotation_table k a c d e (b r) (b s) (b t) q hnd
-  fin_cases k <;> simpa [Tree.shape4, Tree.word, bits3, base4] using ht
+  have hword : Tree.word b (Tree.shape4 k a c d e r s t) =
+      Tree.word (bits3 (b r) (b s) (b t)) (Tree.shape4 k a c d e 0 1 2) := by
+    fin_cases k <;> rfl
+  rw [hword]
+  exact ht
 
 structure Edge (V : Type) where
   u : V

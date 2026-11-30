@@ -6,7 +6,7 @@ Research draft for **rhodes2025.7**, extending blob circular order beyond the ou
 
 **Claimed** is the status of the original question. It asks whether a meaningful extension exists; the manuscript supplies one, proves agreement with the authors' order on the original class, gives a recognizer for its domain, and identifies its positive-distance meaning. This is a proposed mathematical resolution supported by the stated proofs and reviews, awaiting independent human and novelty review.
 
-**Partial** is the status of the Lean formalization. Its 22 finite tree and algebraic targets have complete source proofs; the graph oracle, graph/model interfaces and explicit family remain handwritten. The source has not been compiled. The distinction is also recorded in the manuscript and Palomar metadata.
+**Partial** is the status of the Lean formalization. All 22 finite tree and algebraic Solution targets passed the pinned Lean build and standard axiom audit. The graph oracle, graph/model interfaces, and explicit family remain paper-level. The distinction is also recorded in the manuscript and Palomar metadata.
 
 ## Result
 
@@ -27,7 +27,7 @@ The network recognition and parameter-uniform characterization are the proposed 
 - `checks/verify.py` and `checks/results.json`: independent switching, quartet, rotation, order-set and family checks.
 - `COVERAGE.md`: statement-by-statement scope; `REVIEW.md`: review findings; `RESEARCH_RECORD.md`: selection and novelty audit; `VERIFICATION.md`: reproducible checks and limits.
 
-**The Lean draft is source-reviewed and uncompiled.** No kernel verification, executable axiom audit, Comparator acceptance, NanoDa acceptance, or Palomar submission is claimed. The proof library and Solution contain no `sorry`, `admit`, custom axioms or native evaluator escapes. The Challenge has 22 deliberate target holes.
+The Challenge has 22 intentional statement placeholders. The pinned Lean build and axiom audit passed for the Solution. Comparator, NanoDa, and external Palomar submission remain pending.
 
 The literal finite tree and algebraic targets have complete source proofs. The **DAG oracle, switching-to-fork bridge, embedding interpretation, runtime proof, and explicit non-outer-planar family are handwritten mathematics with executable checks**, not Lean graph theorems. That remaining interface is stated in the paper, metadata and review record.
 
@@ -52,7 +52,7 @@ The Lean project pins the reference layout's Lean/Mathlib versions. `lean/paloma
 
 `lean/scripts/generate_palomar.py` copies an explicit allowlist of definitions and emits the 22 target headers in both files. Proof-producing equivalence helpers are excluded from the independent definitions. `checks/audit_sources.py` checks synchronization, proof-source escapes, imports, target correspondence and the vendored official v0.4 metadata schema. It does not invoke Lean.
 
-When compilation is desired, run `lake build` inside `lean/`, then the pinned project's normal Comparator/NanoDa workflow. `lean/scripts/Audit.lean` lists the target axiom queries for that later stage. Compilation and submission remain separate from preparation of this uncompiled package.
+Run `lake build` inside `lean/` to reproduce the build, then `lake env lean scripts/Audit.lean` to reproduce the axiom queries.
 
 ## Model scope
 

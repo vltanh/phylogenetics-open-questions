@@ -129,8 +129,7 @@ theorem rarefaction_chebyshev {α : Type*} [DecidableEq α]
         · exact sq_nonneg _
   apply (le_div_iff₀ (sq_pos_of_pos ht)).mpr
   rw [sampleVar_centered U m hm F]
-  unfold sampleMean
-  simpa only [div_mul_eq_mul_div] using
+  simpa only [div_mul_eq_mul_div, sampleMean] using
     div_le_div_of_nonneg_right hs (show 0 ≤ (U.card.choose m : ℝ) by positivity)
 
 end RarefactionCovariance

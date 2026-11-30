@@ -109,7 +109,7 @@ def shape4 (k : Fin 5) (a b c d : L) (r s t : V) : Tree L V :=
   | 4 => .node r (.leaf a) (.node s (.leaf b) (.node t (.leaf c) (.leaf d)))
 
 theorem four_shape (z : Tree L V) (h : count z = 4) :
-    ∃ (k : Fin 5) a b c d r s t, z = shape4 k a b c d r s t := by
+    ∃ (k : Fin 5) (a b c d : L) (r s t : V), z = shape4 k a b c d r s t := by
   cases z with
   | leaf a => simp [count] at h
   | node r l u =>
