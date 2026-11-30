@@ -1,0 +1,170 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Exact compatibility on NJMerge reachable states
+  description: 'Partial answer to njmerge.3: explicit occurrence-copy trajectories from disjoint quartet
+    constraints, accepted by the pairwise NJMerge heuristic; rational Q-matrix forcing and positive integer
+    strict metrics with polynomial bit bounds. The paper composes these finite proofs with classical Quartet
+    Compatibility hardness.'
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.CO
+  - cs.CC
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 68Q17
+  - 92D15
+sources:
+- title: Exact compatibility remains hard on NJMerge reachable states
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf in njmerge.3-reachable-compatibility
+  relationship: formalizes
+  note: Finite statements and proofs in the accompanying draft. Research status Partial; uncompiled proof
+    source.
+- title: Statistically consistent divide-and-conquer pipelines for phylogeny estimation using NJMerge
+  authors:
+  - Erin K. Molloy
+  - Tandy Warnow
+  id: doi:10.1186/s13015-019-0151-x
+  type: article
+  location: NJMerge section and conclusions
+  relationship: background
+  author_endorsement: not-contacted
+- title: The complexity of reconstructing trees from qualitative characters and subtrees
+  authors:
+  - Michael Steel
+  id: doi:10.1007/BF02618470
+  type: article
+  relationship: background
+  note: Classical Quartet Compatibility NP-completeness is used in the paper, not introduced as a Lean
+    axiom. No special thin-instance hardness theorem is assumed.
+  author_endorsement: not-contacted
+- title: Optimality of the neighbor joining algorithm and faces of the balanced minimum evolution polytope
+  authors:
+  - David C. Haws
+  - Terrell L. Hodge
+  - Ruriko Yoshida
+  id: doi:10.1007/s11538-011-9640-x
+  type: article
+  relationship: background
+  note: Prior arbitrary NJ-order realization is explicitly credited. The present inverse proof provides
+    an elementary quantitative component of the NJMerge state reduction.
+  author_endorsement: not-contacted
+- title: 'TreeMerge: a new method for improving the scalability of species tree estimation methods'
+  authors:
+  - Erin K. Molloy
+  - Tandy Warnow
+  id: doi:10.1093/bioinformatics/btz344
+  type: article
+  location: Section 2.3 and Theorem 4
+  relationship: background
+  note: Known NJMerge-2 always-successful pairwise strategy; not a new result of this package.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Source-reviewed uncompiled Lean draft of the concrete occurrence relabeling, actual-tree pairwise
+    witnesses and lift/project endpoint equivalence, literal NJ score/reduction identities, arbitrary
+    typed schedule forcing, strict metrics, and finite amplitude/length bounds. No kernel check is claimed.
+    Complexity classes, classical Quartet Compatibility hardness, the five-taxon classification, and encoding/bookkeeping
+    are paper-level background/glue. Research status Partial for njmerge.3.
+  sorry_count: 0
+  sorry_in_definitions: 0
+automation:
+  methods:
+  - method: agent
+    models:
+    - OpenAI Codex (exact backend not logged in this package)
+    framework: OpenAI Codex
+    tool_setup: Parallel candidate screening; one research agent developed the reduction, proof source,
+      independent exact checker and manuscript; a separate coordinating agent reviewed the matrix construction
+      and tree/occurrence semantics.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+    prompting_notes: Choose untouched theoretical supertree questions, audit repository and literature,
+      strengthen results, and package one question per PR with paper, matching uncompiled Lean proof draft
+      and Palomar files.
+  notes: Source review and exact mathematical checks were performed; no Lean compilation, compiled axiom
+    audit, Comparator, NanoDa or external Palomar submission was performed. The standard-axiom list
+    in comparator.json is a permitted-axiom policy, not a measured dependency report.
+fidelity:
+  divergences: The finite proof follows the manuscript arguments. Ordinary-history encoding by finite
+    bijections, counting N−n identifications, bit-operation accounting, classical NP-hardness and the
+    five-leaf classification remain explicit paper-level glue/background. The two-quartet side criterion
+    is formalized in its constructive sufficient direction. These are not hidden hypotheses or custom
+    axioms.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex coordinating agent (separate from implementation agent)
+  notes: 'Independent mathematical and complete source review; exact graph/matrix checks and structural
+    audits. Uncompiled: no elaboration/kernel/dependency audit or Comparator/NanoDa validation. No human
+    peer review or specialist novelty endorsement.'
+alignment:
+  namespace: ReachableNJChallenge
+  statements:
+  - source: 'Lemma 3: Q-score invariance'
+    lean: ReachableNJChallenge.qScore_pendant
+    module: ReachableNJ.Solution
+    status: proof-draft
+    note: Complete source proof, not elaborated or kernel-checked.
+  - source: 'Lemma 3: covariance of NJ reduction'
+    lean: ReachableNJChallenge.reduce_pendant
+    module: ReachableNJ.Solution
+    status: proof-draft
+    note: Complete source proof, not elaborated or kernel-checked.
+  - source: 'Lemma 4: unique reverse-step minimum'
+    lean: ReachableNJChallenge.forces_expand
+    module: ReachableNJ.Solution
+    status: proof-draft
+    note: Complete source proof, not elaborated or kernel-checked.
+  - source: 'Proposition 5: strict metric and finite amplitude/step bounds'
+    lean: ReachableNJChallenge.strict_metric_realization
+    module: ReachableNJ.Solution
+    status: proof-draft
+    note: Complete source proof, not elaborated or kernel-checked.
+  - source: 'Lemma 2: disjoint initial occurrence labels'
+    lean: ReachableNJChallenge.disjoint_initial_occurrences
+    module: ReachableNJ.Solution
+    status: proof-draft
+    note: Complete source proof, not elaborated or kernel-checked.
+  - source: 'Lemma 2: literal occurrence contraction'
+    lean: ReachableNJChallenge.label_transition
+    module: ReachableNJ.Solution
+    status: proof-draft
+    note: Complete source proof, not elaborated or kernel-checked.
+  - source: 'Lemma 2: silent first-occurrence stages'
+    lean: ReachableNJChallenge.first_step_unchanged
+    module: ReachableNJ.Solution
+    status: proof-draft
+    note: Complete source proof, not elaborated or kernel-checked.
+  - source: 'Lemma 2: both nontrivially merged labels occur'
+    lean: ReachableNJChallenge.nonfirst_step_labels
+    module: ReachableNJ.Solution
+    status: proof-draft
+    note: Complete source proof, not elaborated or kernel-checked.
+  - source: 'Lemma 2: no input row contains both merged labels'
+    lean: ReachableNJChallenge.no_row_contains_both
+    module: ReachableNJ.Solution
+    status: proof-draft
+    note: Complete source proof, not elaborated or kernel-checked.
+  - source: 'Lemma 2: actual binary tree for every intermediate pair'
+    lean: ReachableNJChallenge.current_pair_tree
+    module: ReachableNJ.Solution
+    status: proof-draft
+    note: Complete source proof, not elaborated or kernel-checked.
+  - source: 'Lemma 2: exact endpoint compatibility'
+    lean: ReachableNJChallenge.terminal_compatibility_iff
+    module: ReachableNJ.Solution
+    status: proof-draft
+    note: Complete source proof, not elaborated or kernel-checked.
+acknowledgements: Lean 4, Mathlib, and the credited prior phylogenetic literature.
