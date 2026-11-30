@@ -1,0 +1,506 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\dtr}{d_{\mathrm{tr}}}
+\newcommand{\dH}{d_{\mathrm H}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\title{Evolutionary Correlations and Tropical Tree Distance:\\Sharp Calibration, Rigidity, and Saturation}
+\author{The-Anh Vu-Le}
+\date{Research draft, November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The tropical metric records relative changes in pairwise evolutionary distances.
+We give a model-based interpretation in terms of normalized ancestral-state
+correlations, and characterize its limits. For any monotone correlation kernel,
+sharp comparison on trees with a common physical diameter is equivalent to a
+one-dimensional secant condition; three-leaf trees already force every constant.
+For a finite mixture of evolutionary rates, the optimal constants are posterior
+mean rates at the two endpoints of the allowed distance interval. The largest
+lower constant uniform over all diameters is exactly the smallest supported
+rate. Only pure exponential kernels preserve projective clock-shift invariance.
+Every nonconstant finite rate mixture violates this invariance on strictly
+positive three-leaf trees. Conversely, two distinct positive trees can have
+proportional correlation profiles and positive tropical distance. Gamma rate
+variation admits positive, common-diameter examples whose tropical distance is
+one while their correlation distance is arbitrarily small. A sharp deterministic
+noise bound yields computable intervals for tropical distance from estimated
+correlations. Complete Lean proof scripts are supplied as a source-reviewed,
+uncompiled draft; no kernel verification is claimed.
+\end{abstract}
+
+\section{The question and the evolutionary model}
+
+Bhatt et al. ask for a clearer biological interpretation of the tropical metric
+on tree space\cite[Section~4]{bhatt}, catalogued as \texttt{bhatt2026.5}.
+Their Section~2.1 already interprets it as the spread of discrepancies in
+divergence times. Aliatimis et al. give a related divergence-discrepancy
+interpretation\cite{aliatimis}. We do not claim these observations as new.
+Our contribution is an exact calibration theorem and a model-class obstruction
+for interpreting tropical distance through evolutionary correlations.
+
+Write $u=(u_e)_{e\in I}$ for the vector of leaf-to-leaf path lengths of a tree,
+where $I$ consists of unordered distinct taxon pairs. For a clock tree these
+are twice the corresponding ancestral heights, in the chosen branch-length
+units. No diagonal entries are included. The tropical distance is
+\[
+ \dtr(u,v)=\osc(u-v),\qquad \osc(x)=\max_e x_e-\min_e x_e.
+\]
+It identifies $u$ and $u+c\one$. Adding a positive $c$ to every pair distance
+can be realized by adding $c/2$ to every pendant edge. It preserves the clock
+condition and topology. The common-diameter assumptions below concern
+\emph{physical path lengths}, not an arbitrary change of representatives after
+observing the correlations.
+
+For positive profiles $p,q$, the Hilbert distance is
+\begin{equation}\label{eq:hilbert}
+ \dH(p,q)=\osc\bigl((\log p_e-\log q_e)_e\bigr)
+ =\log\max_{e,f}\frac{p_e q_f}{q_e p_f}.
+\end{equation}
+Thus it measures the largest relative discrepancy between two pairs of
+correlations, with a common multiplicative amplitude removed. This is the
+classical projective metric; the tropical formulation is standard\cite{monod}.
+
+For the biological interpretation, consider a stationary reversible substitution
+process with common generator $Q$, stationary law $\pi$, and a real eigenfunction
+$\varphi$ with $Q\varphi=-\lambda\varphi$,
+$\E_\pi\varphi=0$, and $\E_\pi\varphi^2=1$.
+The standard spectral calculation gives
+\begin{equation}\label{eq:mode}
+ \E[\varphi(X_a)\varphi(X_b)\mid u_{ab}=t]=e^{-\lambda t}.
+\end{equation}
+Conditional on a site rate $R$, the right-hand side is $e^{-\lambda Rt}$;
+averaging gives the Laplace kernel $f(t)=\E[e^{-\lambda Rt}]$.
+These eigenvalue and rates-across-sites identities are established background,
+including their use in modern GTR distance estimation\cite{penn,waddell}.
+They require the same generator, eigenmode, and rate law for the compared trees.
+They are not an assertion about arbitrary mutation models or branch-dependent
+generators.
+
+Let $g(t)=-\log f(t)$. Then
+\begin{equation}\label{eq:profile}
+ \dH(f\circ u,f\circ v)=\dtr(g\circ u,g\circ v).
+\end{equation}
+In particular $f(t)=e^{-ct}$ gives
+$\dH(f\circ u,f\circ v)=c\dtr(u,v)$.
+This elementary identity fixes the units; by itself it would not answer the
+question about realistic heterogeneous models.
+
+\section{A sharp characterization of calibrated comparison}
+
+For $0\le L<H$ and $a,b\ge0$, write $S(g;L,H,a,b)$ for the condition
+\begin{equation}\label{eq:secants}
+ a(t-s)\le g(t)-g(s)\le b(t-s)
+ \qquad(L\le s\le t\le H).
+\end{equation}
+A three-leaf cherry vector is $C(s,H)=(s,H,H)$, in pair-coordinate order
+$01,02,12$. It is an ultrametric when $0\le s\le H$, and all of its pair
+distances are positive when $s>0$.
+
+\begin{theorem}[Sharp calibration]\label{thm:calibration}
+Suppose $g$ is nondecreasing on $[L,H]$.
+\begin{enumerate}
+\item If \eqref{eq:secants} holds, then for any finite nonempty coordinate set
+and vectors $u,v\in[L,H]^I$ with $\max u=\max v$,
+\begin{equation}\label{eq:calibration}
+ a\dtr(u,v)\le\dtr(g\circ u,g\circ v)\le b\dtr(u,v).
+\end{equation}
+More generally it suffices that some coordinate of $u-v$ is nonnegative and
+some coordinate is nonpositive.
+\item Conversely, if \eqref{eq:calibration} holds for all three-leaf
+ultrametrics in $[L,H]^3$ with diameter $H$, then
+\eqref{eq:secants} holds. Thus the scalar secant condition characterizes
+the constants valid uniformly over all common-diameter trees; three leaves already force them.
+\item If $g$ is differentiable at each point of $[L,H]$, including ordinary
+two-sided derivatives at the endpoints, the secant condition is equivalent to
+$a\le g'(t)\le b$ for all $t\in[L,H]$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Put $A=\max_e(u_e-v_e)$ and $B=\min_e(u_e-v_e)$.
+Equal maxima imply $B\le0\le A$: a coordinate attaining the maximum of
+$u$ supplies a nonnegative difference, and one attaining the maximum of $v$
+supplies a nonpositive difference.
+For $\Delta_e=g(u_e)-g(v_e)$, the secant inequalities imply
+$bB\le\Delta_e\le bA$ for every $e$.
+For example, if $u_e\ge v_e$, then $0\le\Delta_e\le b(u_e-v_e)\le bA$;
+if $u_e\le v_e$, the lower secant bound gives $\Delta_e\le0\le bA$.
+The lower estimate is analogous. Hence $\osc(\Delta)\le b(A-B)$.
+At a coordinate realizing $A$ one has $\Delta_e\ge aA$;
+at a coordinate realizing $B$ one has $\Delta_f\le aB$.
+Their difference proves the lower bound.
+
+For necessity take $u=C(s,H)$ and $v=C(t,H)$ with $s\le t$.
+Their tropical distance is $t-s$, and the transformed distance is
+$g(t)-g(s)$. These are actual ultrametrics, so no unrestricted-coordinate
+example is needed. Finally, the mean value theorem proves the derivative
+criterion in one direction; limits of one-sided secants prove necessity at
+both endpoints. Equivalently, the functions $g(t)-at$ and $bt-g(t)$ are
+nondecreasing on the closed interval and have nonnegative one-sided
+derivatives there.
+\end{proof}
+
+The common diameter is essential. A bound of the form
+$|g(t)-g(s)|\le b|t-s|$ alone does not give a projective bound for arbitrary
+$u,v$: an additive offset in path lengths need not become an additive offset
+in $g$-coordinates. Section~\ref{sec:failures} gives failures in both directions.
+
+\section{Exactly which kernels respect projective tree space?}
+
+The following characterization assumes no differentiability or continuity.
+The tree cone includes its nonnegative boundary, as is customary for
+ultrametric tree space.
+
+\begin{theorem}[Projective rigidity]\label{thm:rigidity}
+Let $g:[0,\infty)\to\mathbb R$ be nondecreasing with $g(0)=0$.
+The following are equivalent:
+\begin{enumerate}
+\item For every $0\le s\le t$ and $c\ge0$,
+\[
+ \dtr\bigl(g\circ C(s+c,t+c),\ g\circ C(s,t)\bigr)=0.
+\]
+\item There is a constant $r\ge0$ such that $g(t)=rt$ for every $t\ge0$.
+\end{enumerate}
+Consequently, for a positive nonincreasing kernel with $f(0)=1$, the map
+$u\mapsto[f\circ u]$ respects these projective identifications exactly when
+$f(t)=e^{-rt}$ for some $r\ge0$.
+\end{theorem}
+\begin{proof}
+Zero spread says that the increment $g(s+c)-g(s)$ equals
+$g(t+c)-g(t)$. Set $s=0$ to obtain the additive equation
+$g(t+c)=g(t)+g(c)$ on the nonnegative half-line.
+Its monotone solutions are linear. For completeness, extend $g$ oddly to
+the real line. The extension is additive and bounded on $[-1,1]$ by $g(1)$,
+hence continuous; a continuous additive real map is multiplication by its
+value at one. Monotonicity gives a nonnegative multiplier. This is the
+classical monotone Cauchy argument, applied here to the tree-space test family.
+Linearity plainly suffices. Applying the statement to $g=-\log f$ proves
+the kernel assertion.
+\end{proof}
+
+The $r=0$ case is a constant, uninformative correlation kernel.
+For $r>0$, \eqref{eq:profile} gives a genuine scaled isometry.
+The characterization says that removing a uniform evolutionary offset and
+removing a common correlation amplitude are the same operation only in the
+single-exponential model.
+
+\section{Finite rate mixtures: optimal constants and exact boundaries}
+
+Let the supported rates be $r_j\ge0$, with positive weights $w_j$ summing to
+one. Zero-weight categories are discarded. Rates include the eigenvalue
+factor $\lambda$ from \eqref{eq:mode}. Define
+\begin{align}
+ F(t)&=\sum_j w_j e^{-r_jt}, &G(t)&=-\log F(t),\nonumber\\
+ \theta(t)&=\frac{\sum_j w_jr_je^{-r_jt}}{F(t)}, &
+ \nu_t(j)&=\frac{w_je^{-r_jt}}{F(t)}.\label{eq:effective}
+\end{align}
+The weights $\nu_t$ tilt the site-rate distribution toward slowly evolving
+sites as path length grows. The formulas for tilted means and variances are
+standard exponential-tilting identities; their role as \emph{optimal
+tree-distance calibration constants} is the point here.
+
+\begin{theorem}[Exact finite-mixture calibration]\label{thm:mixture}
+For the above finite model:
+\begin{enumerate}
+\item $G'(t)=\theta(t)$ and
+$\theta'(t)=-\operatorname{Var}_{\nu_t}(r)$.
+Thus $\theta$ is nonnegative and nonincreasing. It is strictly decreasing
+if at least two supported rates differ.
+\item On trees of common diameter $H$ whose pair distances lie in $[L,H]$,
+the optimal constants are
+\begin{equation}\label{eq:optimal}
+ \boxed{\quad
+ \theta(H)\dtr(u,v)\le\dH(F\circ u,F\circ v)
+       \le\theta(L)\dtr(u,v).\quad}
+\end{equation}
+More precisely, for $0\le L<H$ and $a,b\ge0$, a comparison with constants
+$a,b$ holds for all such three-leaf trees if and only if
+$a\le\theta(H)$ and $\theta(L)\le b$.
+\item Write $r_*=\min_jr_j$. Then $\theta(t)\to r_*$ as
+$t\to\infty$ and $\theta(0)=\sum_jw_jr_j$.
+For $a\ge0$, the lower comparison with constant $a$, together with upper
+constant $\theta(0)$, holds on every common-diameter slice $[0,H]$, $H>0$,
+if and only if $a\le r_*$. Hence a positive lower constant uniform in
+diameter survives exactly when every supported rate is positive.
+\item The finite mixture respects the projective identifications in
+Theorem~\ref{thm:rigidity} if and only if all supported rates are equal.
+If two rates differ, then for every $0<s<t$ and $c>0$, both
+$u=C(s,t)$ and $v=C(s+c,t+c)$ are strictly positive ultrametrics, and
+\[
+ \dtr(u,v)=0,\qquad \dH(F\circ u,F\circ v)>0.
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Differentiating the finite sums gives $G'=\theta$ and
+\[
+ \theta'=-\left(\frac{\sum_jw_jr_j^2e^{-r_jt}}{F(t)}-\theta(t)^2\right)
+ =-\sum_j\nu_t(j)(r_j-\theta(t))^2.
+\]
+Every tilted weight is positive. The variance vanishes exactly when all
+supported rates agree; otherwise it is positive for every finite $t$.
+Theorem~\ref{thm:calibration} now proves \eqref{eq:optimal} and its optimality,
+including endpoint constants. The extremal limits use one-cherry trees, so
+extra taxa or changes of topology cannot improve them.
+
+To obtain the limit, divide both the numerator and denominator defining
+$\theta$ by $e^{-r_*t}$. Each term with $r_j>r_*$ tends to zero, whereas
+the positive total weight of the minimum-rate categories remains. The ratio
+therefore tends to $r_*$. Also $\theta(t)\ge r_*$ because it is a weighted
+mean. These facts and the exact endpoint criterion prove the uniform claim.
+
+If all rates equal $r$, then $F(t)=e^{-rt}$.
+Conversely, projective compatibility makes $G(t)=rt$ on $[0,\infty)$ by
+Theorem~\ref{thm:rigidity}. Its derivative $\theta$ is constant on $(0,\infty)$,
+so the variance is zero there and all supported rates agree.
+For the stronger positive-tree statement, consider
+$D_c(t)=G(t+c)-G(t)$. If the mixture is nonconstant,
+$D_c'(t)=\theta(t+c)-\theta(t)<0$.
+Thus $D_c(s)>D_c(t)$ when $s<t$, and the two distinct increments give
+positive spread, despite the zero tropical distance of the shifted trees.
+\end{proof}
+
+The constant $r_*$ concerns \emph{calibrated} slices. Even when $r_*>0$,
+part~(4) prevents an uncalibrated upper comparison. At a finite diameter,
+invariant-site categories do not automatically destroy informativeness;
+the degeneration occurs as the diameter becomes unbounded.
+
+\section{Failure of the uncalibrated lower bound}\label{sec:failures}
+
+The preceding theorem gives an uncalibrated upper-bound obstruction for
+every nonconstant finite mixture, including mixtures with strictly positive
+minimum rate. The other direction can fail as well.
+
+\begin{proposition}[Positive trees with proportional correlations]\label{prop:collapse}
+For $F(t)=(1+e^{-t})/2$, put
+\[
+ u=(\log2,\log4,\log4),\qquad
+ v=(\log(20/7),\log8,\log8).
+\]
+Both vectors are strictly positive three-leaf ultrametrics, but
+\[
+ \dtr(u,v)=\log(7/5)>0,\qquad \dH(F\circ u,F\circ v)=0.
+\]
+\end{proposition}
+\begin{proof}
+The ordered coordinate pairs make the ultrametric and positivity assertions
+immediate. Directly,
+\[
+ F\circ u=(3/4,5/8,5/8),\qquad
+ F\circ v=(27/40,9/16,9/16)=\tfrac9{10}(F\circ u).
+\]
+The Hilbert distance is zero. The difference of the two distinct
+path-length discrepancies is $\log(7/5)$.
+\end{proof}
+
+Neither counterexample says that the raw positive profile fails to identify
+path lengths when a strictly decreasing kernel is known. The loss here is
+caused by \emph{projectivizing} the correlations: their common amplitude is
+discarded. This distinction is relevant when treating tropical distance as
+an evolutionary discrepancy rather than merely as a computational geometry.
+
+\section{Gamma variation: saturation without invariant sites}
+
+Mean-one gamma site rates with shape $\alpha>0$, after choosing units in
+which the eigenmode rate is one, have the classical Laplace kernel
+\[
+ F_\alpha(t)=(1+t/\alpha)^{-\alpha},\qquad
+ G_\alpha(t)=\alpha\log(1+t/\alpha).
+\]
+The gamma kernel and its use for evolutionary distances are background
+from rates-across-sites inference\cite{penn,waddell}. The following gives its
+exact tropical calibration and a positive-tree obstruction.
+
+\begin{theorem}[Gamma calibration and positive saturation]\label{thm:gamma}
+For $0\le L<H$ the optimal lower and upper constants are respectively
+\[
+ a_H=\frac{\alpha}{\alpha+H},\qquad
+ b_L=\frac{\alpha}{\alpha+L}.
+\]
+Precisely, a comparison with nonnegative constants $a,b$ on all
+three-leaf common-diameter trees holds if and only if
+$a\le a_H$ and $b_L\le b$.
+For every $\varepsilon>0$ there are strictly positive three-leaf ultrametrics
+$u,v$ of the same diameter with
+\[
+ \dtr(u,v)=1,\qquad \dH(F_\alpha\circ u,F_\alpha\circ v)<\varepsilon.
+\]
+\end{theorem}
+\begin{proof}
+The derivative is $G_\alpha'(t)=\alpha/(\alpha+t)$, which is positive
+and decreasing. Theorem~\ref{thm:calibration} gives both optimal constants.
+For a concrete saturation witness set $T=\alpha/\varepsilon+1$ and take
+\[
+ u=(T,T+2,T+2),\qquad v=(T+1,T+2,T+2).
+\]
+Their common diameter is $T+2$ and their tropical distance is one. The
+transformed distance equals $G_\alpha(T+1)-G_\alpha(T)$, which is at most
+$\alpha/(\alpha+T)<\varepsilon$ by the scalar upper secant bound.
+\end{proof}
+
+Thus absence of an invariant-site atom is insufficient for a uniform lower
+calibration. The finite-category criterion and the gamma example should
+not be confused: a gamma rate distribution has positive rates almost surely
+but has rates arbitrarily near zero. We do not state a new measure-theoretic
+classification for arbitrary rate laws; the general secant criterion applies
+to any kernel for which the corresponding scalar bounds are established.
+
+\section{Noise calibration and an implementable interval}
+
+Suppose $p,q$ are the true positive correlation profiles and $\widehat p,
+\widehat q$ are estimates satisfying, coordinatewise,
+\begin{equation}\label{eq:relativeerror}
+ (1-\delta)p\le\widehat p\le(1+\delta)p,\qquad
+ (1-\delta)q\le\widehat q\le(1+\delta)q,\qquad 0\le\delta<1.
+\end{equation}
+Define $W(\delta)=\log(1+\delta)-\log(1-\delta)$.
+
+\begin{theorem}[Sharp deterministic observation error]\label{thm:noise}
+Under \eqref{eq:relativeerror},
+\begin{equation}\label{eq:noise}
+ |\dH(\widehat p,\widehat q)-\dH(p,q)|\le 2W(\delta).
+\end{equation}
+The coefficient two is optimal for unrestricted estimated profiles.
+In the finite-mixture model, assume the two underlying path-distance vectors
+have the same physical diameter, lie in $[L,H]$, and $\theta(H)>0$.
+With $\widehat D=\dH(\widehat p,\widehat q)$ and $E=2W(\delta)$,
+\begin{equation}\label{eq:interval}
+ \max\left\{0,\frac{\widehat D-E}{\theta(L)}\right\}
+ \le \dtr(u,v)\le
+ \frac{\widehat D+E}{\theta(H)}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Each log error $\log\widehat p_e-\log p_e$ lies in
+$[\log(1-\delta),\log(1+\delta)]$, an interval of width $W(\delta)$;
+the same holds for $q$. Perturbing a vector by errors in an interval of width
+$w$ changes its spread by at most $w$. The difference of the two log-error
+vectors has width at most $2W(\delta)$, proving \eqref{eq:noise}.
+Sharpness is witnessed by $p=q=(1,1,1)$ and
+\[
+ \widehat p=(1+\delta,1-\delta,1-\delta),\qquad
+ \widehat q=(1-\delta,1+\delta,1+\delta).
+\]
+Their observed Hilbert distance is exactly $2W(\delta)$.
+Empirical profiles need not themselves be ultrametric profiles.
+Finally combine \eqref{eq:noise} with \eqref{eq:optimal} and divide by the
+positive constants. Nonnegativity of tropical distance gives the maximum
+with zero in \eqref{eq:interval}.
+\end{proof}
+
+\paragraph{Connecting an alignment length to the deterministic hypothesis.}
+This step uses the classical Hoeffding bound\cite{hoeffding}, rather than a
+new concentration theorem. If $|\varphi|\le B$, site products lie in
+$[-B^2,B^2]$. For two alignments of at least $N$ independent sites and
+$e=\binom n2$ pairs, a union bound gives simultaneous absolute error at most
+\[
+ \epsilon=B^2\sqrt{\frac{2}{N}\log\frac{4e}{\eta}}
+\]
+with probability at least $1-\eta$. Independence between different taxon
+pairs is unnecessary. If all true pair distances are at most $H$, then
+all true correlations are at least $\rho=F(H)$. When $\epsilon<\rho$,
+take $\delta=\epsilon/\rho$ in \eqref{eq:interval}.
+The known generator, eigenfunction, rate law, and physical calibration are
+assumptions; their estimation errors are not included in this guarantee.
+The standard CTMC and concentration results are explicitly outside the Lean
+targets, which prove the complete deterministic implication.
+
+\paragraph{Reference implementation.}
+The supplied \texttt{checks/calibrate.py} evaluates the constants, observed
+Hilbert distance, and interval \eqref{eq:interval} using decimal arithmetic.
+It accepts finite-rate and gamma models. For $m$ rate categories and $e$
+observed pairs, evaluation uses $O(m+e)$ scalar operations, with exponentials
+and logarithms counted as scalar calls. It does not infer a model, a common
+diameter, or a confidence level from data. Runtime and numerical arithmetic
+are implementation facts, not additional Lean theorems.
+
+\section{Novelty boundaries and verification}
+
+The original question is broad and remains open outside the stated model.
+The new result is a complete calibration criterion, exact constants and
+model-class boundaries for this evolutionary interpretation, with positive
+tree counterexamples and an observation-error interval. We do not claim the
+Hilbert logarithm identity, eigenmode covariance, gamma Laplace transform,
+monotone Cauchy theorem, exponential-tilting variance identity, or Hoeffding
+inequality as new. The cited tropical-statistics papers supply geometric
+and divergence-time interpretations; the eigenvalue-inference literature
+supplies the biological observation model. The bounded primary-source
+search did not locate this particular sharp calibration and rigidity result;
+independent human novelty review remains pending.
+
+The Lean files define finite pair-coordinate vectors, exact finite rate
+mixtures, and the same logarithmic profiles as the paper. The proofs include
+the actual common-diameter bridge, the three-leaf necessity construction,
+the monotone functional rigidity argument, finite-sum derivatives and limits,
+both positive-tree obstructions, gamma saturation, and the complete
+deterministic noise interval. Classical CTMC spectral theory and
+probabilistic concentration are background, not silently assumed formal
+theorems. The statements do not replace physical diameter equality by
+arbitrary projective normalization.
+
+\begin{center}\small
+\begin{tabular}{p{0.38\textwidth}p{0.53\textwidth}}
+\toprule
+Paper claim & Principal Lean declaration\\\midrule
+Theorem~\ref{thm:calibration}, sufficiency & \texttt{common\_diameter\_calibration}\\
+Theorem~\ref{thm:calibration}, exact criterion & \texttt{calibration\_iff\_secants}\\
+Theorem~\ref{thm:calibration}, derivatives & \texttt{secants\_iff\_derivatives}\\
+Theorem~\ref{thm:rigidity} & \texttt{shift\_rigidity}, \texttt{kernel\_rigidity}\\
+Theorem~\ref{thm:mixture}, sharp constants & \texttt{mixture\_calibration\_iff}\\
+Theorem~\ref{thm:mixture}, all dimensions & \texttt{mixture\_distance\_bounds}\\
+Theorem~\ref{thm:mixture}, uniform lower rate & \texttt{effective\_limit}, \texttt{uniform\_lower\_iff}\\
+Theorem~\ref{thm:mixture}, model rigidity & \texttt{mixture\_shift\_iff\_constant}\\
+Theorem~\ref{thm:mixture}, positive shifts & \texttt{mixed\_rate\_shift\_obstruction}\\
+Proposition~\ref{prop:collapse} & \texttt{uncalibrated\_collapse}, \texttt{collapse\_distance\_exact}\\
+Theorem~\ref{thm:gamma} & \texttt{gamma\_calibration\_iff}, \texttt{gamma\_positive\_saturation}\\
+Theorem~\ref{thm:noise} & \texttt{relative\_noise\_bound}, \texttt{calibrated\_noise\_interval}\\
+Noise optimality & \texttt{noise\_bound\_sharp}\\\bottomrule
+\end{tabular}
+\end{center}
+
+The supplied checks passed: 2,000 exact rational generic calibrations,
+924 mixture-tree inequalities using rational enclosures of logarithms,
+60 exact posterior-variance checks, nine positive shift obstructions,
+both explicit uncalibrated examples, 16 certified gamma saturation witnesses,
+1,500 exact relative-noise inequalities, and four sharpness witnesses.
+They supplement the proof; they do not establish a theorem by testing.
+The Lean draft is \textbf{source-reviewed and uncompiled}. Successful
+elaboration, kernel verification, executable axiom audit, Comparator/NanoDa,
+Palomar acceptance, and independent human review are not claimed.
+
+\begin{thebibliography}{9}
+\bibitem{bhatt} S.~Bhatt, J.~Sabol, P.~Dey, M.~J.~Penn, D.~Duchene, and R.~Yoshida.
+\emph{Phylogenetics in a Warm Place: Computational Aspects of the Tropical Grassmannian}.
+Bulletin of Mathematical Biology 88, 219 (2026).
+\href{https://doi.org/10.1007/s11538-026-01773-6}{doi:10.1007/s11538-026-01773-6}.
+\bibitem{penn} M.~J.~Penn, N.~Scheidwasser, C.~A.~Donnelly, D.~A.~Duch\^ene, and S.~Bhatt.
+\emph{Bayesian Inference of Phylogenetic Distances: Revisiting the Eigenvalue Approach}.
+Bulletin of Mathematical Biology 87, 32 (2025).
+\href{https://doi.org/10.1007/s11538-024-01403-z}{doi:10.1007/s11538-024-01403-z}.
+\bibitem{waddell} P.~J.~Waddell and M.~A.~Steel.
+\emph{General Time-Reversible Distances with Unequal Rates across Sites:
+Mixing Gamma and Inverse Gaussian Distributions with Invariant Sites}.
+Molecular Phylogenetics and Evolution 8 (1997), 398--414.
+\href{https://doi.org/10.1006/mpev.1997.0452}{doi:10.1006/mpev.1997.0452}.
+\bibitem{aliatimis} G.~Aliatimis, R.~Yoshida, B.~Boyac\i, and J.~A.~Grant.
+\emph{Tropical Logistic Regression Model on Space of Phylogenetic Trees}.
+Bulletin of Mathematical Biology 86, 99 (2024).
+\href{https://doi.org/10.1007/s11538-024-01327-8}{doi:10.1007/s11538-024-01327-8}.
+\bibitem{monod} A.~Monod, B.~Lin, R.~Yoshida, and Q.~Kang.
+\emph{Tropical Geometry of Phylogenetic Tree Space: A Statistical Perspective}.
+Vietnam Journal of Mathematics (2026).
+\href{https://doi.org/10.1007/s10013-026-00795-w}{doi:10.1007/s10013-026-00795-w}.
+\bibitem{hoeffding} W.~Hoeffding.
+\emph{Probability Inequalities for Sums of Bounded Random Variables}.
+Journal of the American Statistical Association 58 (1963), 13--30.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}
