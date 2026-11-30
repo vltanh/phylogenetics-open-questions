@@ -7,6 +7,7 @@ an event budget; every history counted in row `s` uses exactly `d + s`
 events.  The recurrence is Griffiths--Tavare (1996), equation (9), at
 constant population size.  The second coordinate propagates its derivative.
 -/
+noncomputable section
 namespace CertifiedInformation
 
 abbrev Jet := ℝ × ℝ

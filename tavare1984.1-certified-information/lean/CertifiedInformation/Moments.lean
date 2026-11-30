@@ -1,5 +1,6 @@
 import CertifiedInformation.Recurrence
 
+noncomputable section
 namespace CertifiedInformation
 open Finset
 
@@ -13,6 +14,7 @@ theorem budget_fixedpoint {θ z : ℝ} (h : admissible θ z) (d : ℕ) :
     H θ z (d+1) = (coalescence θ (d+1)).1 * H θ z d +
       (mutation θ (d+1)).1 * z *
         (H θ z (d+1) + 2*U θ z (d+1) + G θ z (d+1)) := by
+  have hθ := h.1
   have hD := ne_of_gt (den_pos h d)
   have hT : θ+(d+1) ≠ 0 := ne_of_gt (by positivity : 0 < θ+(d+1))
   constructor
@@ -85,15 +87,22 @@ theorem finite_moment_bounds {θ z : ℝ} (h : admissible θ z) (f d M : ℕ) :
   induction f generalizing d M with
   | zero =>
       cases d with
-      | zero => simpa [G, U, H, L, V] using (prefMoment_terminal θ z 0 M)
+      | zero =>
+          rcases prefMoment_terminal θ z 0 M with ⟨h0,h1,h2⟩
+          rw [h0,h1,h2]
+          simp [G,U,H,L,V]
       | succ d =>
           simp only [prefMoment_nofuel]
           exact ⟨(budget_nonneg h _).1, (budget_nonneg h _).2.2.2.1,
             (budget_nonneg h _).2.2.2.2⟩
   | succ f ih =>
       cases d with
-      | zero => simpa [G, U, H, L, V] using (prefMoment_terminal θ z (f+1) M)
+      | zero =>
+          rcases prefMoment_terminal θ z (f+1) M with ⟨h0,h1,h2⟩
+          rw [h0,h1,h2]
+          simp [G,U,H,L,V]
       | succ d =>
+          have hθ := h.1
           have hz : 0 < z := by linarith [h.2.1]
           have hb : 0 ≤ (coalescence θ (d+1)).1 := by
             dsimp [coalescence]; positivity

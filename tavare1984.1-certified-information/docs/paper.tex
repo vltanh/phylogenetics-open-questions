@@ -1,0 +1,365 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\I}{\mathcal I}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\title{Certified information gains from allele and segregating-site counts}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{November 29, 2026\\\small\textbf{Partial result for catalogue question \texttt{tavare1984.1}}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Tavar\'e asked how much information about the mutation parameter is gained by
+using the number of alleles jointly with the number of segregating sites.
+Published recurrences already determine the joint distribution, and subsequent
+work compared likelihood estimates numerically. We give an exact rational
+algorithm with an explicit stopping certificate for the expected Fisher
+information of each count summary and their information difference. The
+certificate applies to every sample size in the constant-population Kingman
+model without recombination; its error decreases geometrically with the
+mutation-count cutoff. The computation uses $O((M+1)n^3)$ rational arithmetic
+operations and $O(n^3)$ rational working entries at cutoff $M$. A separate
+closed formula gives a strictly positive information-gain lower bound for
+three samples at every positive mutation parameter. The probability recurrence
+is credited to Griffiths and Tavar\'e; the contribution is the explicit
+certification and quantitative witness. The accompanying Lean sources are
+reviewed, uncompiled proof drafts.
+\end{abstract}
+
+\section{Question, scope, and prior work}
+
+Let $S_n$ be the number of segregating sites and $K_n$ the number of distinct
+alleles (haplotypes) in $n$ sampled genes. We use the neutral, constant-population
+Kingman coalescent, no recombination, and infinitely many sites. With $i$
+lineages, coalescences occur at rate $i(i-1)/2$ and mutations at rate
+$i\theta/2$, where $\theta>0$. Every mutation occurs at a new site.
+
+Tavar\'e \cite[p.~153]{tavare} explicitly asks for the extra information about
+$\theta$ in the joint counts. Griffiths \cite{griffiths} had already derived
+their joint law. Griffiths and Tavar\'e \cite[eq.~(9), Table~2]{gt96} give a
+recurrence encompassing variable population size and compare estimates based
+on sites, joint counts, and complete data; their table uses observed
+information. Innan et al.\ \cite{innan} and Griffiths and Tavar\'e \cite{gt18}
+develop richer haplotype-configuration calculations. Thus the catalogue
+question has substantial published partial answers. Neither the probability
+recurrence nor the observation that retaining more data can increase
+information is new here.
+
+Our target is \emph{expected} Fisher information with a rigorous numerical
+error certificate, uniformly in the choice of finite sample size. Free
+recombination is a different model: the sufficiency theorem of
+RoyChoudhury and Wakeley \cite{rw} assumes independent sites in its limit.
+We do not claim a universal closed formula for the information gain, an
+all-$n$ strictness theorem, or a resolution under variable demography,
+recombination, or sequencing error. The novelty claim is provisional pending
+specialist review.
+
+\section{The finite probability and derivative recurrence}
+
+During the backwards construction, let $i$ be the total number of lineages
+and $r$ the number still carrying descendants whose first mutation has not
+been encountered. Put $P_{i,r}(s,k)$ for the probability of $s$ additional
+mutations before the most recent common ancestor and $k$ additional alleles
+represented among those $r$ lineages. Values outside $0\le r\le i$,
+$0\le k\le r$, or $s\ge0$ are zero. The terminal condition is
+$P_{1,r}(s,k)=\mathbf1_{s=0,k=r}$ for $r\in\{0,1\}$.
+For $i\ge2$, define
+\[
+ a_i=\frac{\theta}{\theta+i-1},\qquad b_i=\frac{i-1}{\theta+i-1},
+ \qquad e_{i,r}=\frac ri,\qquad f_{i,r}=\frac{r(r-1)}{i(i-1)}.
+\]
+The established first-event recurrence is
+\begin{align}
+P_{i,r}(s,k)={}&a_i\{e_{i,r}P_{i,r-1}(s-1,k-1)
+                    +(1-e_{i,r})P_{i,r}(s-1,k)\}\\
+ &+b_i\{f_{i,r}P_{i-1,r-1}(s,k)
+                    +(1-f_{i,r})P_{i-1,r}(s,k)\}.\label{eq:rec}
+\end{align}
+A mutation in an active lineage creates one allele; a merger of two active
+lineages reduces their number by one. All mutations contribute to $s$,
+including mutations in lineages already assigned an allele.
+
+Write $D_{i,r}(s,k)=\partial_\theta P_{i,r}(s,k)$. Evaluate
+\eqref{eq:rec} with pairs $(P,D)$, addition coordinatewise, and multiplication
+$(p,d)(q,e)=(pq,dq+pe)$. The rate derivatives are
+\[
+a_i'=\frac{i-1}{(\theta+i-1)^2},\qquad b_i'=-a_i'.
+\]
+The desired probabilities are $p_{s,k}=P_{n,n}(s,k)$,
+$q_s=\sum_kp_{s,k}$. Summing \eqref{eq:rec} removes $r$ and gives
+\begin{equation}
+ q_{i,s}=b_iq_{i-1,s}+a_iq_{i,s-1},\qquad
+ q_{1,s}=\mathbf1_{s=0}.\label{eq:site}
+\end{equation}
+
+\begin{lemma}\label{lem:rec}
+The pair recurrence gives the probabilities and their derivatives. Summing
+its mass and derivative coordinates over $k$ gives the site recurrence and
+its derivative. Each coefficient is determined by a finite calculation.
+\end{lemma}
+\begin{proof}
+Give each recursive call an event budget $F$. A terminal call has one
+lineage and zero remaining mutations; a nonterminal call with budget zero
+contributes zero. Each mutation or coalescence reduces the budget by one.
+Every completed history starting with $i$ lineages and $s$ mutations has
+exactly $i-1+s$ events. Hence budgets at least $i-1+s$ agree. The finite
+first-event expansion is \eqref{eq:rec}; differentiation follows by the
+product rule. For the sum over $k$, shifting $k$ after an active mutation
+preserves total mass. Both convex mixtures have total coefficient one.
+The boundary terms with $r=0$ or $r=i$ have zero incompatible coefficient,
+so the same argument includes them. This proves \eqref{eq:site} for both
+coordinates.
+\end{proof}
+
+\section{An explicit tail certificate}
+
+Fix $n$ and put
+\[
+ c=\sum_{j=1}^{n-1}\frac1{\theta+j}.
+\]
+Zero-probability terms below contribute zero; their derivatives are zero.
+
+\begin{lemma}\label{lem:score}
+For every $s,k$,
+\[
+ p_{s,k}\ge0,\qquad -c\,p_{s,k}\le p'_{s,k}
+       \le (s/\theta)p_{s,k}.
+\]
+The same inequalities hold for $q_s,q_s'$.
+\end{lemma}
+\begin{proof}
+For a complete event history, let $m_j$ count mutations with $j+1$
+lineages. Its parameter-dependent weight is a constant times
+\[
+ \prod_{j=1}^{n-1}\frac{j\theta^{m_j}}{(\theta+j)^{m_j+1}},
+ \qquad \sum_jm_j=s.
+\]
+Its logarithmic derivative is
+$-c+\sum_jm_j(1/\theta-1/(\theta+j))$, between $-c$ and $s/\theta$.
+Summing nonnegative weights proves the claim. Equivalently, the finite
+recurrence proves it by induction: a mutation adds a score between $0$
+and $1/\theta$ and a coalescence adds $-1/(\theta+j)$ once at level $j$.
+The Lean proof follows this latter induction on the event budget.
+\end{proof}
+
+Choose $1<z<1+1/\theta$ and set
+\begin{align*}
+ d_j&=j+\theta(1-z),&
+ G&=\prod_{j=1}^{n-1}\frac j{d_j},\\
+ L&=\sum_{j=1}^{n-1}\frac{\theta z}{d_j},&
+ V&=\sum_{j=1}^{n-1}\frac{\theta z(\theta+j)}{d_j^2}.
+\end{align*}
+All denominators are positive. For cutoff $M\ge0$, define
+\begin{equation}
+ E_M=z^{-M-1}G\left[c^2+\frac{L^2+V}{\theta^2}\right].\label{eq:error}
+\end{equation}
+
+\begin{lemma}\label{lem:moments}
+For every finite $N$,
+\[
+ \sum_{s=0}^N z^sq_s\le G,\qquad
+ \sum_{s=0}^N sz^sq_s\le GL,\qquad
+ \sum_{s=0}^N s^2z^sq_s\le G(L^2+V).
+\]
+Consequently,
+\begin{equation}
+ \sum_{M<s\le N}q_s\left(c^2+\frac{s^2}{\theta^2}\right)\le E_M.
+ \label{eq:tail}
+\end{equation}
+\end{lemma}
+\begin{proof}
+These are the familiar geometric-product generating moments, but a finite
+proof suffices. Denote the three budgets for $i$ lineages by $G_i,U_i,H_i$,
+where $U_i=G_iL_i$ and $H_i=G_i(L_i^2+V_i)$. Direct algebra gives
+\begin{align*}
+G_i&=b_iG_{i-1}+a_izG_i,\\
+U_i&=b_iU_{i-1}+a_iz(U_i+G_i),\\
+H_i&=b_iH_{i-1}+a_iz(H_i+2U_i+G_i).
+\end{align*}
+The terminal budgets are $(1,0,0)$. The truncated first-event recurrence has
+these same expressions, with the mutation term using cutoff $N-1$ and one
+less event. Positivity and induction on the event budget give all three
+inequalities. A common budget at least $n-1+N$ includes every coefficient
+through $N$. Finally $z^s\ge z^{M+1}$ for $s>M$; multiply the first and third
+moment bounds by $c^2$ and $\theta^{-2}$ to obtain \eqref{eq:tail}.
+\end{proof}
+
+Define the row contributions and their finite sums by
+\[
+ J_s=\sum_{k=0}^{n}\frac{(p'_{s,k})^2}{p_{s,k}},\quad
+ A_s=\frac{(q_s')^2}{q_s},\quad
+ J_{\le M}=\sum_{s=0}^MJ_s,\quad A_{\le M}=\sum_{s=0}^MA_s,
+ \quad D_{\le M}=J_{\le M}-A_{\le M}.
+\]
+Write $\I_{SK}=\sum_{s\ge0}J_s$, $\I_S=\sum_{s\ge0}A_s$, and
+$\Delta=\I_{SK}-\I_S$.
+
+\begin{theorem}\label{thm:certificate}
+For every $n\ge1$, $\theta>0$, admissible $z$, and $M\ge0$, all these
+information sums are finite and
+\begin{align*}
+ J_{\le M}&\le\I_{SK}\le J_{\le M}+E_M,\\
+ A_{\le M}&\le\I_S\le A_{\le M}+E_M,\\
+ D_{\le M}&\le\Delta\le D_{\le M}+E_M.
+\end{align*}
+For fixed $n,\theta,z$, $E_M\to0$ geometrically. For rational $\theta,z$
+every endpoint is rational and computable exactly. The choice
+$z=1+1/(2\theta)$ is always admissible, and increasing $M$ eventually gives
+an interval narrower than any prescribed positive tolerance.
+\end{theorem}
+\begin{proof}
+Weighted Cauchy--Schwarz gives $0\le A_s\le J_s$. Lemma~\ref{lem:score}
+implies
+\[
+ 0\le J_s\le q_s(c^2+s^2/\theta^2),\qquad
+ 0\le J_s-A_s\le q_s(c^2+s^2/\theta^2).
+\]
+Indeed, if a score lies between $-c$ and $s/\theta$, its square is at most
+$c^2+s^2/\theta^2$. Apply Lemma~\ref{lem:moments} to each finite tail and
+take the supremum of increasing partial sums. The difference identity
+$\sum_s(J_s-A_s)=\I_{SK}-\I_S$ follows by convergence of both nonnegative
+sums. The factor multiplying $z^{-M-1}$ in \eqref{eq:error} is independent
+of $M$. Rationality follows directly from the finite recurrences.
+\end{proof}
+
+For comparison with allele count alone, the classical Ewens law gives
+\begin{equation}
+ \I_K=\frac1\theta\sum_{j=1}^{n-1}\frac{j}{(\theta+j)^2}.\label{eq:alleles}
+\end{equation}
+This follows from the independent-Bernoulli representation of $K_n$ and
+the score $K_n/\theta-\sum_{j=0}^{n-1}(\theta+j)^{-1}$.
+Subtracting \eqref{eq:alleles} from the first certified interval gives an
+interval for $\I_{SK}-\I_K$. The formal package proves the subtraction for
+any supplied baseline; the published Ewens sampling law is credited
+background, not a new formal construction of that law.
+
+\section{A positive quantitative witness}
+
+\begin{proposition}\label{prop:strict}
+For $n=3$ and every $\theta>0$,
+\[
+\Delta\ \ge\ 
+\frac{4\theta^2(3\theta+4)^2}
+{(\theta+1)^4(\theta+2)(3\theta^2+9\theta+7)
+ (5\theta^2+17\theta+15)(2\theta+3)}\ >0.
+\]
+\end{proposition}
+\begin{proof}
+Evaluate the finite recurrence at $s=2$. It gives
+\[
+q_2=\frac{2\theta^2(3\theta^2+9\theta+7)}{(\theta+1)^3(\theta+2)^3},\qquad
+p_{2,2}=\frac{2\theta^2(5\theta^2+17\theta+15)}{3(\theta+1)^3(\theta+2)^3},
+\]
+and $p_{2,3}=q_2-p_{2,2}$, with no other positive cells. Substitution into
+$J_2-A_2$ yields precisely the displayed positive expression. Every other
+row contribution is nonnegative by Theorem~\ref{thm:certificate}.
+\end{proof}
+This is an explicit lower bound, not the exact total information gain.
+For example, at $n=3,\theta=1$, the certified total gain is approximately
+$0.00623638$.
+
+\section{Algorithm, verification, and formal correspondence}
+
+Process $s=0,\ldots,M$ in increasing order and, within each layer,
+$i=1,\ldots,n$. For each $r=0,\ldots,i$ and $k=0,\ldots,r$, evaluate
+\eqref{eq:rec} and its derivative using the preceding mutation layer and
+the preceding lineage level. Accumulate the information after completing
+$(i,r)=(n,n)$, then discard the older layer. Choose $M$ using
+\eqref{eq:error} before computing the table.
+
+\begin{lemma}\label{lem:states}
+One layer uses at most $(n+1)^3$ scalar-pair table entries, and all layers
+through $M$ use at most $(M+1)(n+1)^3$ updates.
+\end{lemma}
+\begin{proof}
+The slightly enlarged index set has
+$\sum_{i=0}^n\sum_{r=0}^i(r+1)$ entries. Each summand is at most $n+1$ and
+there are at most $(n+1)^2$ summands. Each update has a constant number of
+rational operations. Two layers suffice. These bounds count arithmetic
+operations and rational entries; large-integer bit costs are additional.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & $\theta$ & $M$ & $\I_{SK}$ (approx.) & $\I_S$ (approx.) & $\Delta$ (approx.)\\
+\midrule
+3 & $0.1$ & 14 & 13.84688378 & 13.84618253 & 0.00070125\\
+3 & $1$   & 56 & 0.82476365 & 0.81852728 & 0.00623638\\
+5 & $1$   & 57 & 1.26012967 & 1.23932488 & 0.02080479\\
+10 & $1$  & 59 & 1.88563420 & 1.83620813 & 0.04942607\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each underlying interval has width below $10^{-8}$. These rounded displays
+are illustrations; the exact rational endpoints and certificate control
+the error. A separate checker verifies 60 rows by literal labelled-lineage
+event enumeration, 285 rows by independent geometric convolution, 1,368
+cell score bounds, 90 finite-tail bounds, and seven exact instances of the
+three-sample identity.
+
+\begin{center}\small
+\begin{tabular}{p{0.18\textwidth}p{0.73\textwidth}}
+\toprule
+Paper result & Lean declarations in namespace \texttt{CertifiedInformation}\\
+\midrule
+Lemma~\ref{lem:rec} & \texttt{jointF\_stable}, \texttt{jointF\_marginal},
+\texttt{joint\_hasDerivAt}, \texttt{sites\_hasDerivAt}\\
+Lemma~\ref{lem:score} & \texttt{joint\_bracket}, \texttt{sites\_bracket}\\
+Lemma~\ref{lem:moments} & \texttt{budget\_fixedpoint}, \texttt{finite\_moment\_bounds},
+\texttt{moment\_bounds}, \texttt{tail\_envelope\_bound}\\
+Theorem~\ref{thm:certificate} & \texttt{joint\_information\_interval},
+\texttt{site\_information\_interval}, \texttt{gain\_identity},
+\texttt{certified\_gain}, \texttt{error\_tends\_to\_zero},
+\texttt{default\_tilt\_admissible}, \texttt{exists\_precision},
+\texttt{rational\_endpoints}\\
+Proposition~\ref{prop:strict} & \texttt{three\_row\_formula}, \texttt{three\_strict\_gain}\\
+Lemma~\ref{lem:states} & \texttt{layer\_state\_bound}, \texttt{table\_state\_bound}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Lean model is the finite first-event recurrence; its stochastic
+interpretation in the continuous-time coalescent is the published input.
+The source proves its derivative, score, generating-moment, and certificate
+properties directly. There are no admitted library or Solution proofs.
+Only the independent Challenge deliberately contains proof placeholders.
+Lean compilation, kernel and axiom replay, Comparator/NanoDa, and external
+Palomar submission have not been performed. The Python implementation is
+independently checked against the recurrence; it is not extracted verified code.
+
+\paragraph{Remaining work.}
+Uniform strictness for every $n\ge3$, sharper analytic descriptions of the
+gain as $\theta$ varies, and extensions to variable demography remain open
+in this package. The joint-count recurrence and likelihood applications
+already answered part of the 1984 question in the literature; this draft
+adds a certified arbitrary-precision expected-information calculation.
+
+\begin{thebibliography}{9}
+\bibitem{tavare} S. Tavar\'e. Line-of-descent and genealogical processes, and
+their applications in population genetics models. \emph{Theor. Popul. Biol.}
+26 (1984), 119--164. \href{https://doi.org/10.1016/0040-5809(84)90027-3}{doi:10.1016/0040-5809(84)90027-3}.
+\bibitem{griffiths} R. C. Griffiths. The number of alleles and segregating
+sites in a sample from the infinite-alleles model. \emph{Adv. Appl. Probab.}
+14 (1982), 225--239. \href{https://doi.org/10.2307/1426518}{doi:10.2307/1426518}.
+\bibitem{gt96} R. C. Griffiths and S. Tavar\'e. Monte Carlo inference methods
+in population genetics. \emph{Math. Comput. Modelling} 23 (1996), 141--158.
+\href{https://doi.org/10.1016/0895-7177(96)00046-5}{doi:10.1016/0895-7177(96)00046-5}.
+\bibitem{innan} H. Innan, K. Zhang, P. Marjoram, S. Tavar\'e, and N. A. Rosenberg.
+Statistical tests of the coalescent model based on the haplotype frequency
+distribution and the number of segregating sites. \emph{Genetics} 169 (2005),
+1763--1777. \href{https://doi.org/10.1534/genetics.104.032219}{doi:10.1534/genetics.104.032219}.
+\bibitem{gt18} R. C. Griffiths and S. Tavar\'e. Ancestral inference from
+haplotypes and mutations. \emph{Theor. Popul. Biol.} 122 (2018), 12--21.
+\href{https://doi.org/10.1016/j.tpb.2018.04.006}{doi:10.1016/j.tpb.2018.04.006}.
+\bibitem{rw} A. RoyChoudhury and J. Wakeley. Sufficiency of the number of
+segregating sites in the limit under finite-sites mutation.
+\emph{Theor. Popul. Biol.} 78 (2010), 118--122.
+\href{https://doi.org/10.1016/j.tpb.2010.05.003}{doi:10.1016/j.tpb.2010.05.003}.
+\end{thebibliography}
+\end{document}

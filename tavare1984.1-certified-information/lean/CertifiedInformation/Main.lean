@@ -1,5 +1,7 @@
 import CertifiedInformation.Moments
+import CertifiedInformation.Calculus
 
+noncomputable section
 namespace CertifiedInformation
 open Finset Filter Topology
 
@@ -177,5 +179,42 @@ theorem three_strict_gain {θ z : ℝ} (h : admissible θ z) :
       exact single_le_sum (fun s hs => (gain_row_bounds h.1 2 s).1) (by simp)
     rw [three_row_formula h.1] at hsum
     exact hsum.trans (certified_gain h 2 2).1
+
+theorem default_tilt_admissible {θ : ℝ} (hθ : 0 < θ) :
+    admissible θ (1+1/(2*θ)) := by
+  have htwo : 0 < 2*θ := by positivity
+  have hinv : 1/(2*θ) < 1/θ := one_div_lt_one_div_of_lt hθ (by linarith)
+  refine ⟨hθ, ?_, ?_⟩
+  · linarith [one_div_pos.mpr htwo]
+  · linarith
+
+theorem exists_precision {θ z : ℝ} (h : admissible θ z) (d : ℕ)
+    {ε : ℝ} (hε : 0 < ε) : ∃ M, errorBound θ z d M < ε := by
+  have he : ∀ᶠ M in atTop, errorBound θ z d M < ε :=
+    (error_tends_to_zero h d).eventually (gt_mem_nhds hε)
+  exact he.exists
+
+def layerStates (n : ℕ) : ℕ := ∑ i ∈ range (n+1), ∑ r ∈ range (i+1), r+1
+
+theorem layer_state_bound (n : ℕ) : layerStates n ≤ (n+1)^3 := by
+  unfold layerStates
+  calc
+    _ ≤ ∑ i ∈ range (n+1), (n+1)^2 := by
+      apply sum_le_sum
+      intro i hi
+      have hi' : i ≤ n := by simp only [mem_range] at hi; omega
+      calc
+        (∑ r ∈ range (i+1), r+1) ≤ ∑ r ∈ range (i+1), n+1 := by
+          apply sum_le_sum
+          intro r hr
+          have hr' : r ≤ i := by simp only [mem_range] at hr; omega
+          omega
+        _ = (i+1)*(n+1) := by simp
+        _ ≤ (n+1)^2 := by nlinarith
+    _ = (n+1)^3 := by simp; ring
+
+theorem table_state_bound (n M : ℕ) :
+    (M+1)*layerStates n ≤ (M+1)*(n+1)^3 :=
+  Nat.mul_le_mul_left (M+1) (layer_state_bound n)
 
 end CertifiedInformation

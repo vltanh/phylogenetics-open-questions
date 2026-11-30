@@ -127,7 +127,7 @@ def certified_information(n: int, theta: F, cap: int) -> dict:
         "sites": (sites, sites + error),
         "alleles": (alleles, alleles),
         "gain_over_sites": (joint - sites, joint - sites + error),
-        "gain_over_alleles": (max(F(0), joint - alleles), joint + error - alleles),
+        "gain_over_alleles": (joint - alleles, joint + error - alleles),
         "row_gains": row_records,
     }
 

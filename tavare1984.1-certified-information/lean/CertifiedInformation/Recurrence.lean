@@ -1,5 +1,6 @@
 import CertifiedInformation.Algebra
 
+noncomputable section
 namespace CertifiedInformation
 open Finset
 
@@ -66,7 +67,8 @@ theorem jetSum_extend (x : ℕ → Jet) (r R : ℕ) (hr : r ≤ R)
 
 theorem both_full (d : ℕ) : both d (d+2) = 1 := by
   have hne : ((((d+2)*(d+1) : ℕ) : ℝ)) ≠ 0 := by positivity
-  simp [both, hne]
+  have hs : d+2-1 = d+1 := by omega
+  simp [both, hs, hne]
 
 /-- Summing all allele counts removes the subsample state exactly. -/
 theorem jointF_marginal (θ : ℝ) (f d r s : ℕ) (hr : r ≤ d+1) :
@@ -107,41 +109,32 @@ theorem jointF_marginal (θ : ℝ) (f d r s : ℕ) (hr : r ≤ d+1) :
                     (jetSum (r+1) (fun k => jmix (active d r)
                       (shift (jointF θ f (d+1) (r-1) s) k)
                       (jointF θ f (d+1) r s k)))) := by
+            let A : ℕ → Jet := fun k => jmul (coalescence θ (d+1))
+              (jmix (both d r) (jointF θ f d (r-1) s k) (jointF θ f d r s k))
+            let B : ℕ → Jet := fun k => match s with
+              | 0 => jzero
+              | s+1 => jmul (mutation θ (d+1))
+                  (jmix (active d r) (shift (jointF θ f (d+1) (r-1) s) k)
+                    (jointF θ f (d+1) r s k))
+            have hpoint : ∀ k ∈ range (r+1),
+                jointF θ (f+1) (d+1) r s k = jadd (A k) (B k) := by
+              intro k hk
+              have hkr : k ≤ r := by simp only [mem_range] at hk; omega
+              cases s <;> cases k <;>
+                simp only [jointF, if_pos ⟨hr,hkr⟩, A, B, shift]
+            have he : jetSum (r+1) (jointF θ (f+1) (d+1) r s) =
+                jetSum (r+1) (fun k => jadd (A k) (B k)) := by
+              apply Prod.ext <;> apply sum_congr rfl <;> intro k hk
+              · exact congrArg Prod.fst (hpoint k hk)
+              · exact congrArg Prod.snd (hpoint k hk)
+            rw [he, jetSum_add]
+            change jadd (jetSum (r+1) (fun k => jmul (coalescence θ (d+1))
+              (jmix (both d r) (jointF θ f d (r-1) s k) (jointF θ f d r s k))))
+              (jetSum (r+1) B) = _
+            rw [jetSum_mul, hcoal]
             cases s with
-            | zero =>
-                apply Prod.ext
-                all_goals
-                  dsimp [jetSum]
-                  simp only [jointF]
-                  simp only [show r ≤ d+2 by omega, true_and]
-                  simp_rw [show ∀ k ∈ range (r+1), k ≤ r from fun k hk => by
-                    simp only [mem_range] at hk; omega]
-                  simp [jadd, jmul, jmix, jscale, jzero, sum_add_distrib, mul_sum,
-                    ← congrArg Prod.fst hcoal, ← congrArg Prod.snd hcoal, jetSum]
-            | succ s =>
-                have hpoint : ∀ k ∈ range (r+1),
-                    jointF θ (f+1) (d+1) r (s+1) k =
-                      jadd (jmul (coalescence θ (d+1))
-                        (jmix (both d r) (jointF θ f d (r-1) (s+1) k)
-                          (jointF θ f d r (s+1) k)))
-                        (jmul (mutation θ (d+1))
-                          (jmix (active d r) (shift (jointF θ f (d+1) (r-1) s) k)
-                            (jointF θ f (d+1) r s k))) := by
-                  intro k hk
-                  have hkr : k ≤ r := by simp only [mem_range] at hk; omega
-                  cases k <;> simp only [jointF, if_pos ⟨hr, hkr⟩, shift]
-                have he : jetSum (r+1) (jointF θ (f+1) (d+1) r (s+1)) =
-                    jetSum (r+1) (fun k =>
-                      jadd (jmul (coalescence θ (d+1))
-                        (jmix (both d r) (jointF θ f d (r-1) (s+1) k)
-                          (jointF θ f d r (s+1) k)))
-                        (jmul (mutation θ (d+1))
-                          (jmix (active d r) (shift (jointF θ f (d+1) (r-1) s) k)
-                            (jointF θ f (d+1) r s k)))) := by
-                  apply Prod.ext <;> apply sum_congr rfl <;> intro k hk
-                  · exact congrArg Prod.fst (hpoint k hk)
-                  · exact congrArg Prod.snd (hpoint k hk)
-                rw [he, jetSum_add, jetSum_mul, jetSum_mul, hcoal]
+            | zero => simp only [B, jetSum_zero]
+            | succ s => simp only [B, jetSum_mul]
           rw [hsum]
           cases s with
           | zero => rfl
@@ -152,7 +145,9 @@ theorem jointF_marginal (θ : ℝ) (f d r s : ℕ) (hr : r ≤ d+1) :
                 simp [active, jmix_zero, siteF]
               · rw [jetSum_shift]
                 have hs : r-1+1 = r := by omega
-                rw [← hs, ih (d+1) (r-1) s (by omega), jmix_self]
+                have hshift : jetSum r (jointF θ f (d+1) (r-1) s) = siteF θ f (d+1) s := by
+                  simpa only [hs] using ih (d+1) (r-1) s (by omega)
+                rw [hshift, jmix_self]
                 rfl
 
 theorem jointF_bracket {θ : ℝ} (hθ : 0 < θ) (f d r s k : ℕ) :
@@ -203,8 +198,13 @@ theorem jointF_bracket {θ : ℝ} (hθ : 0 < θ) (f d r s k : ℕ) :
                   hleft (ih (d+1) r s k)
                 have hb : ((d+1 : ℕ) : ℝ)/(θ+(d+1))^2 ≤
                     (((s+1 : ℕ) : ℝ)/θ - (s : ℝ)/θ) * (θ/(θ+(d+1))) := by
-                  have ht : (((d+1 : ℕ) : ℝ)) ≤ θ+(d+1) := by linarith
-                  field_simp [ne_of_gt hθ, ne_of_gt hden]
+                  have he : (((s+1 : ℕ) : ℝ)/θ - (s : ℝ)/θ) *
+                      (θ/(θ+(d+1))) = 1/(θ+(d+1)) := by
+                    push_cast
+                    field_simp [ne_of_gt hθ, ne_of_gt hden]
+                    ring
+                  rw [he]
+                  apply (div_le_div_iff₀ (sq_pos_of_pos hden) hden).2
                   nlinarith
                 have hm' := bracket_mutation (by positivity : 0 ≤ θ/(θ+(d+1)))
                   (by positivity : 0 ≤ ((d+1 : ℕ) : ℝ)/(θ+(d+1))^2) hb hm

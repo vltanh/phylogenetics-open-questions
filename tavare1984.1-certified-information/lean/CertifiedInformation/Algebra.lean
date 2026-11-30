@@ -1,5 +1,6 @@
 import CertifiedInformation.Defs
 
+noncomputable section
 namespace CertifiedInformation
 open Finset
 
@@ -138,6 +139,7 @@ theorem den_pos {θ z : ℝ} (h : admissible θ z) (j : ℕ) :
 
 theorem budget_nonneg {θ z : ℝ} (h : admissible θ z) (d : ℕ) :
     0 ≤ G θ z d ∧ 0 ≤ L θ z d ∧ 0 ≤ V θ z d ∧ 0 ≤ U θ z d ∧ 0 ≤ H θ z d := by
+  have hθ := h.1
   have hG : 0 ≤ G θ z d := by
     unfold G
     exact prod_nonneg fun j hj => div_nonneg (by positivity) (den_pos h j).le
