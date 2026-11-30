@@ -1,5 +1,7 @@
 # Sharp multistate recovery from every score-two character
 
+**Result: Partial.** The complete score-two multistate case is settled; the general fixed-alphabet, higher-score question remains open.
+
 **Question:** `fischer2018.4`, the multistate extension asked in
 [Fischer (2019)](https://doi.org/10.1016/j.ympev.2019.03.013).
 
@@ -23,6 +25,17 @@ library or Solution proof holes. Primitive graph representation/ranks, the
 graph-to-cut identification, full-alignment reindexing, and unresolved
 refinement remain disclosed bridges. No kernel verification, external Palomar
 submission, or accepted receipt is claimed.
+
+## General-score continuation
+
+**Partial checkpoint:** for every `k ≥ 2`, a complete mathematical argument gives
+unique recovery when `n ≥ k+3` and the alphabet is sufficiently large, with an
+explicit bound linear in `n` for fixed `k`. At `n=k+2`, the source instead
+maximizes its own alignment score, and every distinct binary competitor beats
+it when `r ≥ k`. [The proof and exact checks](research/GENERAL_K_CHECKPOINT.md)
+are recorded separately: its new graph/counting steps are not yet drafted in
+Lean and are outside the paper and Palomar targets. The general DNA case
+remains open.
 
 ## What is new
 

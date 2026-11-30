@@ -1,6 +1,6 @@
 # Source screen and research record
 
-Screened 29–30 November 2026. The repository's existing work and pull requests
+Screened 29 November 2026 (America/Chicago). The repository's existing work and pull requests
 were screened by the coordinating agent before assigning this question. This
 directory does not extend an already-worked `steel1995.2` character-count result.
 
@@ -46,6 +46,16 @@ rather than only a qualitative uniqueness statement.
 - A possible stronger leaf-deletion inequality such as `W ≥ (n−4)d`, which was
   considered but is not required or asserted here.
 
-The complete score-two alignment has exponentially many columns. This result
-is a sharp theoretical reconstruction theorem, not a claim of a practical
-polynomial-time reconstruction algorithm from arbitrary data.
+The complete score-two alignment has at most
+`choose(2n−3,2)·r(r−1)²` labelled columns, hence `O(n²r³)` columns. Indeed,
+choose the two changing edges of a minimum extension and properly colour the
+three resulting components. The full unfiltered character space has `r^n`
+elements; it should not be confused with the fixed-score alignment. The main
+result remains a theoretical reconstruction theorem, not a claim of a
+practical algorithm from arbitrary data.
+
+The [general-k checkpoint](research/GENERAL_K_CHECKPOINT.md) records a new
+complete mathematical argument for eventual large-alphabet recovery with a
+sharp taxon threshold, its independent checks, and the outstanding concrete
+formalization and priority work. It is explicitly Partial and is outside the
+main paper's formalized scope and Palomar declarations.
