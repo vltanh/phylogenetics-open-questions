@@ -1,0 +1,236 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Full closure of sparse quartet subsets from slim compatibility
+  description: A source-reviewed, uncompiled Lean draft of the deterministic full-closure criterion for
+    sparse quartet families. If every nonsingleton subfamily covers at least its cardinality plus four
+    taxa, every subfamily is closed and every topology on a missing support occurs in a concrete binary-tree
+    completion. The semantic targets explicitly assume SlimCompatibilityTheorem, the published quartet
+    slim-compatibility theorem in the specified tree representation; that background theorem is not proved
+    here. The draft also upgrades the finite Alon–Snir–Yuster source witness to full local closure with
+    unchanged cardinality and score bound, and proves stagnation of all bounded-premise sound inference
+    chains. The main paper and fourteen compared targets have the same deterministic scope. The companion
+    n/sqrt(log n) probability note is outside the submitted claim. No Lean compilation, kernel replay,
+    Comparator, Nanoda, or Palomar outcome is asserted.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 05C65
+  - 92D15
+sources:
+- title: Full closure of sparse quartet subsets
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex in alon2014.3-fully-closed-subsets
+  relationship: formalizes
+  note: The fourteen new deterministic statements of the main paper, with the published slim theorem made
+    an explicit formal hypothesis. The separate threshold note is outside this formalization. AI drafting
+    and review are disclosed under automation; no human line-by-line review is claimed.
+- title: On the compatibility of quartet trees
+  authors:
+  - Noga Alon
+  - Sagi Snir
+  - Raphael Yuster
+  id: doi:10.1137/130941043
+  type: article
+  location: SIAM Journal on Discrete Mathematics 28 (2014), 1493–1507; Theorems 3.1 and 6.3, pp. 1505–1506
+  relationship: background
+  note: States the full-closure question and supplies the source support properties and global-score witnesses.
+    The formalization proves a finite witness upgrade, not the probabilistic existence theorem.
+  author_endorsement: not-contacted
+- title: Slim sets of binary trees
+  authors:
+  - Stefan Grünewald
+  id: doi:10.1016/j.jcta.2011.09.007
+  type: article
+  location: Journal of Combinatorial Theory, Series A 119 (2012), 323–330; Theorem 1.1
+  relationship: background
+  note: Published compatibility theorem for slim tree families. Its quartet case, together with the standard
+    tree representation and extension by unused taxa, is the explicit SlimCompatibilityTheorem hypothesis.
+    It is not proved or admitted in the project.
+  author_endorsement: not-contacted
+- title: Closure operations in phylogenetics
+  authors:
+  - Stefan Grünewald
+  - Mike Steel
+  - M. Shel Swenson
+  id: doi:10.1016/j.mbs.2006.11.005
+  type: article
+  location: Mathematical Biosciences 208 (2007), 521–537; Theorem 3.2
+  relationship: background
+  note: Prior fixed-size incompatible six-quartet example whose proper subfamilies are compatible and
+    closed; not a proof of the asymptotic source question.
+  author_endorsement: not-contacted
+- title: 'Phylogenetic Constraint Satisfaction Problems: Satisfiability, Approximation, and Local-Global
+    Tradeoffs'
+  authors:
+  - Yiyuan Luo
+  id: https://escholarship.org/uc/item/5k55d846
+  type: thesis
+  location: M.S. thesis, University of California, Santa Cruz, 2024; Chapter 4, Theorem 4.1.1
+  relationship: background
+  note: Later local-global satisfiability construction; arity four gives the n/log n scale. No full-closure
+    result was located there.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Claimed mathematical result; conditional deterministic formal proof draft. All fourteen main-paper
+    statements have complete source scripts with exact Challenge/Solution signatures. SlimCompatibilityTheorem
+    remains an explicit published-theorem hypothesis. ASY probabilistic existence, the representation
+    bridge, and the separate improved-threshold probability note are not formalized. Zero solution holes
+    is a source-scan finding, not an elaboration result. The axioms list gives the permitted standard
+    upper bound pending the unexecuted axiom audit; there are no custom axioms in the source.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: &id001
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: ClosedQuartetsChallenge.slack_closed
+    file: lean/palomar/ClosedQuartets/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: lean/palomar/ClosedQuartets/comparator.json
+    literature_dependencies: &id002
+    - statement: Every valid finite quartet family whose nonempty subfamilies S cover at least card(S)+3
+        taxa has a concrete binary-tree completion on the ambient nonempty taxon set.
+      source: Slim sets of binary trees, Theorem 1.1; includes the standard representation and unused-taxon
+        extension described in the paper.
+  - declaration: ClosedQuartetsChallenge.upgrade_source_witness
+    file: lean/palomar/ClosedQuartets/Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: lean/palomar/ClosedQuartets/comparator.json
+    literature_dependencies: *id002
+automation:
+  methods:
+  - method: agent
+    models:
+    - ChatGPT (GPT-6 Astra Pro)
+    framework: OpenAI ChatGPT multi-agent workspace
+    tool_setup: One research agent audited primary sources, developed the support criterion and closure
+      argument, wrote concrete Lean definitions and complete proof scripts, generated an independent Challenge/Solution
+      interface, and implemented exact graph-tree and source checks. A parent agent independently reviewed
+      the original question scope, the mathematical proof, the source-level formal core, and the supplementary
+      probability estimate. No Lean compilation was run, as requested.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+    prompting_notes: Select previously untouched theoretical quartet questions, prioritize long-standing
+      attainable results and impact, provide one question directory with paper, matching Lean draft without
+      compilation, and a Palomar-ready layout. Use fischer2025-perfect.3-fixing-taxon-extremum as the
+      layout reference.
+  spend_usd: not tracked
+  notes: AI systems drafted the research material and proof code under the maintainer-directed task. The
+    standard reference layout and pinned dependency environment were reused; no mathematical proof was
+    copied from its fixing-taxon result. No person has reviewed the proof line by line. Static and exhaustive
+    finite checks do not establish kernel acceptance.
+fidelity:
+  divergences: The main paper makes the same published background dependency explicit. Its fourteen deterministic
+    statements are exactly the compared statements and follow the same proofs. Semantic implication quantifies
+    over concrete BTree completions using strict tree-metric pair sums. The formal source-witness parameter
+    uses an exact finite cardinality, local threshold, and rational score bound. Published slim compatibility,
+    the standard representation bridge, and ASY random existence are cited background, not proved imports.
+    The supplementary n/sqrt(log n) theorem is deliberately excluded from the main paper and formalization.
+review:
+  status: agent-reviewed
+  reviewers:
+  - Drafting research agent
+  - Independent parent agent
+  notes: Source-level mathematical and formal review only. The parent confirmed the original question
+    scope and checked the support insertion cases and semantic closure split; no concrete defect was found.
+    Fourteen Challenge/Solution headers and copied definitions were compared mechanically. Exhaustive
+    literal-tree checks through seven taxa pass. No Lean elaboration, executed axiom audit, Comparator,
+    Nanoda, human review, or source-author endorsement is claimed.
+alignment:
+  namespace: ClosedQuartetsChallenge
+  statements:
+  - source: 'Lemma 2.2: two distinct four-element supports'
+    lean: ClosedQuartetsChallenge.four_union_ge_five
+    module: ClosedQuartets.Solution
+    status: proof-script-complete; uncompiled
+    note: Complete proof script; source-reviewed, not compiled or kernel checked.
+  - source: 'Proposition 4.1: local bad-event equivalence'
+    lean: ClosedQuartetsChallenge.local_slack_iff_no_bad
+    module: ClosedQuartets.Solution
+    status: proof-script-complete; uncompiled
+    note: Complete proof script; source-reviewed, not compiled or kernel checked.
+  - source: 'Definition 2.1: positive excess implies slimness'
+    lean: ClosedQuartetsChallenge.slack_implies_slim
+    module: ClosedQuartets.Solution
+    status: proof-script-complete; uncompiled
+    note: Complete proof script; source-reviewed, not compiled or kernel checked.
+  - source: 'Lemma 2.3: one-quartet extension'
+    lean: ClosedQuartetsChallenge.insert_slim
+    module: ClosedQuartets.Solution
+    status: proof-script-complete; uncompiled
+    note: Complete proof script; source-reviewed, not compiled or kernel checked.
+  - source: 'Lemma 3.1: source support properties imply positive excess'
+    lean: ClosedQuartetsChallenge.source_support_slack
+    module: ClosedQuartets.Solution
+    status: proof-script-complete; uncompiled
+    note: Complete proof script; source-reviewed, not compiled or kernel checked.
+  - source: 'Section 5.1: uniqueness of the displayed resolution'
+    lean: ClosedQuartetsChallenge.displayed_same_support_unique
+    module: ClosedQuartets.Solution
+    status: proof-script-complete; uncompiled
+    note: Complete proof script; source-reviewed, not compiled or kernel checked.
+  - source: 'Proposition 2.4: missing-support completion'
+    lean: ClosedQuartetsChallenge.new_support_completion
+    module: ClosedQuartets.Solution
+    status: proof-script-complete; uncompiled
+    note: Complete proof script; source-reviewed, not compiled or kernel checked. The published slim-compatibility
+      result is an explicit hypothesis.
+  - source: 'Theorem 2.5: full closure'
+    lean: ClosedQuartetsChallenge.slack_closed
+    module: ClosedQuartets.Solution
+    status: proof-script-complete; uncompiled
+    note: Complete proof script; source-reviewed, not compiled or kernel checked. The published slim-compatibility
+      result is an explicit hypothesis.
+  - source: 'Theorem 2.5: hereditary closure'
+    lean: ClosedQuartetsChallenge.slack_all_subsets_closed
+    module: ClosedQuartets.Solution
+    status: proof-script-complete; uncompiled
+    note: Complete proof script; source-reviewed, not compiled or kernel checked. The published slim-compatibility
+      result is an explicit hypothesis.
+  - source: 'Proposition 4.1: local positive excess implies closure'
+    lean: ClosedQuartetsChallenge.local_slack_closed
+    module: ClosedQuartets.Solution
+    status: proof-script-complete; uncompiled
+    note: Complete proof script; source-reviewed, not compiled or kernel checked. The published slim-compatibility
+      result is an explicit hypothesis.
+  - source: 'Theorem 3.2: full-closure upgrade'
+    lean: ClosedQuartetsChallenge.source_small_closed
+    module: ClosedQuartets.Solution
+    status: proof-script-complete; uncompiled
+    note: Complete proof script; source-reviewed, not compiled or kernel checked. The published slim-compatibility
+      result is an explicit hypothesis.
+  - source: 'Corollary 3.3: one bounded-premise step'
+    lean: ClosedQuartetsChallenge.bounded_step_stagnates
+    module: ClosedQuartets.Solution
+    status: proof-script-complete; uncompiled
+    note: Complete proof script; source-reviewed, not compiled or kernel checked.
+  - source: 'Corollary 3.3: finite bounded-premise chains'
+    lean: ClosedQuartetsChallenge.bounded_chain_stagnates
+    module: ClosedQuartets.Solution
+    status: proof-script-complete; uncompiled
+    note: Complete proof script; source-reviewed, not compiled or kernel checked.
+  - source: 'Theorem 3.2: unchanged finite witness'
+    lean: ClosedQuartetsChallenge.upgrade_source_witness
+    module: ClosedQuartets.Solution
+    status: proof-script-complete; uncompiled
+    note: Complete proof script; source-reviewed, not compiled or kernel checked. The published slim-compatibility
+      result is an explicit hypothesis.
+acknowledgements: Lean 4, Mathlib, the authors of the cited slim-compatibility and quartet-closure results,
+  and the reference repository layout.
