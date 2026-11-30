@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Exact species splitting for the published global-g triplet score.
+"""Exact species splitting for two neutral triplet-score normalizations.
 
 Input JSON: {"genes": [["a","b","c"], ...], "weight": "1/2"}.
 Each [a,b,c] is the rooted triplet ((a,b),c); repeated rows are distinct loci.
-The exact solver enumerates a vertex cover of the negative coefficient graph,
-then solves ordinary nonnegative minimum cuts using rational arithmetic.
+The default total-locus solver enumerates a vertex cover of the negative
+coefficient graph, then solves nonnegative minimum cuts with rational arithmetic.
+The represented-locus mode is an exponential exact reference oracle.
 """
 from __future__ import annotations
 
@@ -183,6 +184,61 @@ def clone_instance(graph, weight="1/2"):
             "construction": "default-weight Max-Cut reduction", "graph": graph}
 
 
+def represented_score(genes, coloring, w=Q(1, 2), p=Q(1, 3)):
+    """Exact triplet score using each species' represented-locus denominator."""
+    counts = Counter((edge(a, b), c) for a, b, c in genes)
+    duplication = sum(coloring[a] != coloring[b] for a, b, _ in genes)
+    represented = [sum(any(coloring[v] == s for v in t) for t in genes) for s in (0, 1)]
+    pairs = [0, 0]
+    for (pair, c), r in counts.items():
+        a, b = pair
+        if coloring[a] == coloring[b] == coloring[c]:
+            pairs[coloring[a]] += r * (r - 1) // 2
+    structure = sum((Q(pairs[s], represented[s]) if represented[s] else Q(0)
+                     for s in (0, 1)), Q(0)) * (1 / p - 1)
+    return (1-w) * duplication + w * structure
+
+
+def solve_represented(genes, w=Q(1, 2), p=Q(1, 3)):
+    """Exponential reference oracle; the global-g flow algorithm does not apply here."""
+    labels = sorted({v for t in genes for v in t})
+    best = None
+    assignments = 0
+    for bits in product((0, 1), repeat=len(labels)-1):
+        if not any(bits):
+            continue
+        coloring = dict(zip(labels, (0, *bits)))
+        value = represented_score(genes, coloring, w, p)
+        candidate = value, bits
+        if best is None or candidate < best[0]:
+            best = candidate, coloring
+        assignments += 1
+    value, coloring = best[0][0], best[1]
+    return {"score": str(value), "species": [[v for v in labels if coloring[v] == s]
+                                              for s in (0, 1)],
+            "coloring": coloring, "normalization": "represented",
+            "algorithm": "exhaustive_exact_reference", "assignments": assignments}
+
+
+def padded_clone_instance(graph, cut_target):
+    """Polynomial padding reduction for the represented-locus denominator, w=1/2."""
+    base = clone_instance(graph)["graph"]
+    m = len(base)
+    if not isinstance(cut_target, int) or not 1 <= cut_target <= m:
+        raise ValueError("cut_target must be an integer between 1 and the original edge count")
+    padding = m*m + 1
+    # Disjoint prefixes avoid collisions with arbitrary original label strings.
+    padded = [("v:"+u, "v:"+v) for u, v in base]
+    padded += [(f"p:{j}:0", f"p:{j}:1") for j in range(padding)]
+    result = clone_instance(padded)
+    total, t = len(padded), m-cut_target
+    result.update({"normalization": "represented", "original_graph": base,
+                   "cut_target": cut_target, "padding_edges": padding,
+                   "score_threshold": str(Q(t, 2*(total-t))),
+                   "construction": "padded default-weight Max-Cut reduction"})
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
@@ -191,9 +247,19 @@ def main():
     args = parser.parse_args()
     data = json.loads(args.input.read_text())
     if args.make_gadget:
-        result = clone_instance(data["edges"], data.get("weight", "1/2"))
+        if data.get("normalization", "global") == "represented":
+            result = padded_clone_instance(data["edges"], data["cut_target"])
+        else:
+            result = clone_instance(data["edges"], data.get("weight", "1/2"))
     else:
-        result = solve(*validate(data), cover=args.cover)
+        if data.get("normalization", "global") == "represented":
+            if args.cover is not None:
+                raise ValueError("--cover applies only to global normalization")
+            result = solve_represented(*validate(data))
+        elif data.get("normalization", "global") == "global":
+            result = solve(*validate(data), cover=args.cover)
+        else:
+            raise ValueError("normalization must be global or represented")
     print(json.dumps(result, indent=2))
 
 

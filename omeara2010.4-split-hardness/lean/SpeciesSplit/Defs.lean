@@ -4,7 +4,8 @@ import Mathlib
 Canonical finite objects for the paper. A profile row is one distinct rooted
 triplet topology, with the cherry pair canonically ordered before grouping.
 Repeated loci are counted by `r`, not merged as observations.
-The score uses the TOTAL number of loci, as in O'Meara's displayed formula.
+`profileScore` uses the TOTAL number of loci, as in O'Meara's displayed formula;
+`representedScore` instead counts the loci represented in each species.
 -/
 
 namespace SpeciesSplit
@@ -131,6 +132,64 @@ noncomputable def residualEdge {α : Type*} (S : Set α) (pins color : α → Bo
 noncomputable def residualScore {ι α : Type*} (I : Finset ι) (u v : ι → α)
     (weight : ι → ℚ) (S : Set α) (pins color : α → Bool) : ℚ :=
   ∑ e ∈ I, residualEdge S pins color (u e) (v e) (weight e)
+
+def monoOn (side a b c : Bool) : ℚ :=
+  if a = side ∧ b = side ∧ c = side then 1 else 0
+
+def presentOn (side a b c : Bool) : ℚ :=
+  if a = side ∨ b = side ∨ c = side then 1 else 0
+
+def representedCount {ι α : Type*} (I : Finset ι) (r : ι → ℕ)
+    (T : ι → Triple α) (color : α → Bool) (side : Bool) : ℚ :=
+  ∑ i ∈ I, (r i : ℚ) * presentOn side (color (T i).a) (color (T i).b) (color (T i).c)
+
+def structureCount {ι α : Type*} (I : Finset ι) (r : ι → ℕ)
+    (T : ι → Triple α) (color : α → Bool) (side : Bool) : ℚ :=
+  ∑ i ∈ I, (pairCount (r i) : ℚ) * monoOn side (color (T i).a) (color (T i).b) (color (T i).c)
+
+/-- Exact-neutral structure score with the represented-locus denominator for each species. -/
+def representedStructure {ι α : Type*} (I : Finset ι) (r : ι → ℕ)
+    (T : ι → Triple α) (color : α → Bool) : ℚ :=
+  2 * (structureCount I r T color false / representedCount I r T color false +
+       structureCount I r T color true / representedCount I r T color true)
+
+def representedScore {ι α : Type*} (I : Finset ι) (r : ι → ℕ)
+    (T : ι → Triple α) (w : ℚ) (color : α → Bool) : ℚ :=
+  (1 - w) * profileDup I r T color + w * representedStructure I r T color
+
+def cloneMonoMass {ι α : Type*} (I : Finset ι) (u v : ι → α)
+    (color clone : α → Bool) (side : Bool) : ℚ :=
+  ∑ e ∈ I, monoOn side (color (u e)) (clone (u e)) (color (v e))
+
+def edgeMonoMass {ι α : Type*} (I : Finset ι) (u v : ι → α)
+    (color : α → Bool) (side : Bool) : ℚ :=
+  cloneMonoMass I u v color color side
+
+def representedCloneScore {ι α : Type*} (I : Finset ι) (u v : ι → α)
+    (w : ℚ) (color clone : α → Bool) : ℚ :=
+  representedScore I (fun _ => 2) (fun e => cloneTriple (u e) (v e)) w
+    (Sum.elim color clone)
+
+def ratioScore (M A B : ℚ) : ℚ := A / (M - B) + B / (M - A)
+
+def EdgeAgrees {ι α : Type*} (I : Finset ι) (u : ι → α)
+    (color clone : α → Bool) : Prop :=
+  ∀ e ∈ I, color (u e) = clone (u e)
+
+def cutCount {ι α : Type*} (I : Finset ι) (u v : ι → α)
+    (color : α → Bool) : ℕ := ∑ e ∈ I, if color (u e) = color (v e) then 0 else 1
+
+def paddedEdges {ι : Type*} (I : Finset ι) (L : ℕ) : Finset (ι ⊕ Fin L) :=
+  I.disjSum Finset.univ
+
+def paddedEndpoint {ι α : Type*} (endpoint : ι → α) (L : ℕ)
+    (side : Bool) : ι ⊕ Fin L → α ⊕ (Fin L × Bool) :=
+  Sum.elim (fun e => Sum.inl (endpoint e)) (fun j => Sum.inr (j, side))
+
+def paddedColor {α : Type*} (L : ℕ) (color : α → Bool) : α ⊕ (Fin L × Bool) → Bool :=
+  Sum.elim color Prod.snd
+
+def representedThreshold (M t : ℚ) : ℚ := t / (2 * (M - t))
 
 -- END CANONICAL DEFINITIONS
 

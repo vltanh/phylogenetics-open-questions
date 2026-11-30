@@ -22,7 +22,8 @@ def shared(text):
 
 def main():
     defs = (ROOT / 'SpeciesSplit/Defs.lean').read_text()
-    library = (ROOT / 'SpeciesSplit/Main.lean').read_text()
+    library = '\n'.join(p.read_text() for p in sorted((ROOT / 'SpeciesSplit').glob('*.lean'))
+                        if p.name != 'Defs.lean')
     challenge = (PAL / 'Challenge.lean').read_text()
     solution = (PAL / 'Solution.lean').read_text()
     assert shared(defs) == shared(challenge), 'Canonical definitions differ'

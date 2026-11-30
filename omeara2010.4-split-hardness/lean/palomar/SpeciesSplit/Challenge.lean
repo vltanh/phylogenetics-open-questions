@@ -125,6 +125,64 @@ noncomputable def residualScore {ι α : Type*} (I : Finset ι) (u v : ι → α
     (weight : ι → ℚ) (S : Set α) (pins color : α → Bool) : ℚ :=
   ∑ e ∈ I, residualEdge S pins color (u e) (v e) (weight e)
 
+def monoOn (side a b c : Bool) : ℚ :=
+  if a = side ∧ b = side ∧ c = side then 1 else 0
+
+def presentOn (side a b c : Bool) : ℚ :=
+  if a = side ∨ b = side ∨ c = side then 1 else 0
+
+def representedCount {ι α : Type*} (I : Finset ι) (r : ι → ℕ)
+    (T : ι → Triple α) (color : α → Bool) (side : Bool) : ℚ :=
+  ∑ i ∈ I, (r i : ℚ) * presentOn side (color (T i).a) (color (T i).b) (color (T i).c)
+
+def structureCount {ι α : Type*} (I : Finset ι) (r : ι → ℕ)
+    (T : ι → Triple α) (color : α → Bool) (side : Bool) : ℚ :=
+  ∑ i ∈ I, (pairCount (r i) : ℚ) * monoOn side (color (T i).a) (color (T i).b) (color (T i).c)
+
+/-- Exact-neutral structure score with the represented-locus denominator for each species. -/
+def representedStructure {ι α : Type*} (I : Finset ι) (r : ι → ℕ)
+    (T : ι → Triple α) (color : α → Bool) : ℚ :=
+  2 * (structureCount I r T color false / representedCount I r T color false +
+       structureCount I r T color true / representedCount I r T color true)
+
+def representedScore {ι α : Type*} (I : Finset ι) (r : ι → ℕ)
+    (T : ι → Triple α) (w : ℚ) (color : α → Bool) : ℚ :=
+  (1 - w) * profileDup I r T color + w * representedStructure I r T color
+
+def cloneMonoMass {ι α : Type*} (I : Finset ι) (u v : ι → α)
+    (color clone : α → Bool) (side : Bool) : ℚ :=
+  ∑ e ∈ I, monoOn side (color (u e)) (clone (u e)) (color (v e))
+
+def edgeMonoMass {ι α : Type*} (I : Finset ι) (u v : ι → α)
+    (color : α → Bool) (side : Bool) : ℚ :=
+  cloneMonoMass I u v color color side
+
+def representedCloneScore {ι α : Type*} (I : Finset ι) (u v : ι → α)
+    (w : ℚ) (color clone : α → Bool) : ℚ :=
+  representedScore I (fun _ => 2) (fun e => cloneTriple (u e) (v e)) w
+    (Sum.elim color clone)
+
+def ratioScore (M A B : ℚ) : ℚ := A / (M - B) + B / (M - A)
+
+def EdgeAgrees {ι α : Type*} (I : Finset ι) (u : ι → α)
+    (color clone : α → Bool) : Prop :=
+  ∀ e ∈ I, color (u e) = clone (u e)
+
+def cutCount {ι α : Type*} (I : Finset ι) (u v : ι → α)
+    (color : α → Bool) : ℕ := ∑ e ∈ I, if color (u e) = color (v e) then 0 else 1
+
+def paddedEdges {ι : Type*} (I : Finset ι) (L : ℕ) : Finset (ι ⊕ Fin L) :=
+  I.disjSum Finset.univ
+
+def paddedEndpoint {ι α : Type*} (endpoint : ι → α) (L : ℕ)
+    (side : Bool) : ι ⊕ Fin L → α ⊕ (Fin L × Bool) :=
+  Sum.elim (fun e => Sum.inl (endpoint e)) (fun j => Sum.inr (j, side))
+
+def paddedColor {α : Type*} (L : ℕ) (color : α → Bool) : α ⊕ (Fin L × Bool) → Bool :=
+  Sum.elim color Prod.snd
+
+def representedThreshold (M t : ℚ) : ℚ := t / (2 * (M - t))
+
 -- END CANONICAL DEFINITIONS
 
 end SpeciesSplit
@@ -245,6 +303,128 @@ theorem conditional_minimum_lifts (I : Finset ι) (u v : ι → α)
       residualScore I u v weight S pins best ≤ residualScore I u v weight S pins color) :
     ∀ color, Agrees S color pins →
       graphScore I u v weight best ≤ graphScore I u v weight color := by
+  sorry
+
+theorem monoOn_nonneg (side a b c : Bool) : 0 ≤ monoOn side a b c := by
+  sorry
+
+theorem monoOn_total_le_one (a b c : Bool) :
+    monoOn false a b c + monoOn true a b c ≤ 1 := by
+  sorry
+
+theorem present_complement (side a b c : Bool) :
+    presentOn side a b c = 1 - monoOn (!side) a b c := by
+  sorry
+
+theorem clone_mono_nonneg (I : Finset ι) (u v : ι → α)
+    (color clone : α → Bool) (side : Bool) :
+    0 ≤ cloneMonoMass I u v color clone side := by
+  sorry
+
+theorem clone_mono_total_bound (I : Finset ι) (u v : ι → α)
+    (color clone : α → Bool) :
+    cloneMonoMass I u v color clone false + cloneMonoMass I u v color clone true ≤
+      (I.card : ℚ) := by
+  sorry
+
+theorem represented_count_clone (I : Finset ι) (u v : ι → α)
+    (color clone : α → Bool) (side : Bool) :
+    representedCount I (fun _ => 2) (fun e => cloneTriple (u e) (v e))
+        (Sum.elim color clone) side =
+      2 * ((I.card : ℚ) - cloneMonoMass I u v color clone (!side)) := by
+  sorry
+
+theorem structure_count_clone (I : Finset ι) (u v : ι → α)
+    (color clone : α → Bool) (side : Bool) :
+    structureCount I (fun _ => 2) (fun e => cloneTriple (u e) (v e))
+        (Sum.elim color clone) side = cloneMonoMass I u v color clone side := by
+  sorry
+
+theorem represented_clone_formula (I : Finset ι) (u v : ι → α)
+    (w : ℚ) (color clone : α → Bool) :
+    representedCloneScore I u v w color clone =
+      2 * (1 - w) * mismatchMass I u color clone +
+      w * ratioScore (I.card : ℚ) (cloneMonoMass I u v color clone false)
+        (cloneMonoMass I u v color clone true) := by
+  sorry
+
+theorem ratio_nonneg (M A B : ℚ) (ha : 0 ≤ A) (hb : 0 ≤ B) (ht : A + B ≤ M) :
+    0 ≤ ratioScore M A B := by
+  sorry
+
+theorem ratio_lower (M A B : ℚ) (hm : 0 < M)
+    (ha : 0 ≤ A) (hb : 0 ≤ B) (ht : A + B ≤ M) :
+    (A + B) / M ≤ ratioScore M A B := by
+  sorry
+
+theorem ratio_upper (M A B t : ℚ) (ha : 0 ≤ A) (hb : 0 ≤ B)
+    (ht : A + B ≤ t) (hmt : t < M) :
+    ratioScore M A B ≤ t / (M - t) := by
+  sorry
+
+theorem represented_threshold_gap (M t : ℚ) (ht : 0 ≤ t)
+    (hmt : 2 * t < M) (hgap : t * (t + 1) < M) :
+    representedThreshold M t < (t + 1) / (2 * M) ∧
+      representedThreshold M t < 1 := by
+  sorry
+
+theorem represented_small_forces_agreement (I : Finset ι) (u v : ι → α)
+    (color clone : α → Bool)
+    (hs : representedCloneScore I u v (1 / 2) color clone < 1) :
+    EdgeAgrees I u color clone := by
+  sorry
+
+theorem represented_agrees_formula (I : Finset ι) (u v : ι → α)
+    (w : ℚ) (color clone : α → Bool) (h : EdgeAgrees I u color clone) :
+    representedCloneScore I u v w color clone =
+      w * ratioScore (I.card : ℚ) (edgeMonoMass I u v color false)
+        (edgeMonoMass I u v color true) := by
+  sorry
+
+theorem edge_mono_partition (I : Finset ι) (u v : ι → α) (color : α → Bool) :
+    edgeMonoMass I u v color false + edgeMonoMass I u v color true +
+      cutMass I u v color = (I.card : ℚ) := by
+  sorry
+
+theorem represented_uncut_lower (I : Finset ι) (u v : ι → α)
+    (color clone : α → Bool) (hm : 0 < (I.card : ℚ))
+    (hs : representedCloneScore I u v (1 / 2) color clone < 1) :
+    ((I.card : ℚ) - cutMass I u v color) / (2 * (I.card : ℚ)) ≤
+      representedCloneScore I u v (1 / 2) color clone := by
+  sorry
+
+theorem cutMass_eq_cast (I : Finset ι) (u v : ι → α) (color : α → Bool) :
+    cutMass I u v color = (cutCount I u v color : ℚ) := by
+  sorry
+
+theorem padded_card (I : Finset ι) (L : ℕ) : (paddedEdges I L).card = I.card + L := by
+  sorry
+
+theorem padded_cut_extension (I : Finset ι) (u v : ι → α)
+    (L : ℕ) (color : α → Bool) :
+    cutMass (paddedEdges I L) (paddedEndpoint u L false) (paddedEndpoint v L true)
+      (paddedColor L color) = cutMass I u v color + (L : ℚ) := by
+  sorry
+
+theorem padded_cut_bound (I : Finset ι) (u v : ι → α) (L : ℕ)
+    (color : α ⊕ (Fin L × Bool) → Bool) :
+    cutMass (paddedEdges I L) (paddedEndpoint u L false) (paddedEndpoint v L true) color ≤
+      cutMass I u v (fun a => color (Sum.inl a)) + (L : ℚ) := by
+  sorry
+
+theorem polynomial_padding_size (m : ℕ) :
+    (m : ℚ) + ((m * m + 1 : ℕ) : ℚ) = (m : ℚ) ^ 2 + (m : ℚ) + 1 := by
+  sorry
+
+theorem represented_padding_reduction (I : Finset ι) (u v : ι → α) (L K : ℕ)
+    (hK : 0 < K) (hKm : K ≤ I.card)
+    (hlarge : (I.card : ℚ) ^ 2 + (I.card : ℚ) + 1 ≤ (I.card : ℚ) + (L : ℚ)) :
+    (∃ color : α → Bool, (K : ℚ) ≤ cutMass I u v color) ↔
+      ∃ color clone : α ⊕ (Fin L × Bool) → Bool,
+        Proper (Sum.elim color clone : (α ⊕ (Fin L × Bool)) ⊕ (α ⊕ (Fin L × Bool)) → Bool) ∧
+        representedCloneScore (paddedEdges I L) (paddedEndpoint u L false)
+          (paddedEndpoint v L true) (1 / 2) color clone ≤
+          representedThreshold ((I.card : ℚ) + (L : ℚ)) ((I.card : ℚ) - (K : ℚ)) := by
   sorry
 
 end SpeciesSplitChallenge

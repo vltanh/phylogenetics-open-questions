@@ -7,10 +7,10 @@ The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`: manuscript in 
 ## Prepared files
 
 - `docs/paper.pdf` and `docs/paper.tex` — complete draft with exact scope and prior-art credit.
-- `lean/SpeciesSplit/Defs.lean`, `Main.lean` — complete library proof scripts.
+- `lean/SpeciesSplit/Defs.lean`, `Main.lean`, `Represented.lean` — complete library proof scripts.
 - `lean/palomar/SpeciesSplit/Challenge.lean` — standalone definitions plus deliberate theorem holes; imports only Mathlib.
 - `lean/palomar/SpeciesSplit/Solution.lean` — same theorem signatures, using the substantive proofs.
-- `lean/palomar/SpeciesSplit/comparator.json` — all 22 declarations, standard axioms only, Nanoda enabled.
+- `lean/palomar/SpeciesSplit/comparator.json` — all 44 declarations, standard axioms only, Nanoda enabled.
 - `lean/palomar/SpeciesSplit/formalization.yaml` — official v0.4 metadata; source review and formal boundary explicit.
 - `lean/palomar/SpeciesSplit/formalization.schema.json` — bundled official schema for reproducible validation.
 - `lean/scripts/Audit.lean` — future transitive-axiom/dependency audit after compilation; never imports Challenge.
@@ -18,7 +18,7 @@ The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`: manuscript in 
 
 ## Submission description
 
-This is a partial response to O'Meara's 2010 request for improved split moves. It claims an exact signed-cut representation and default-weight NP-completeness for the published **total-locus-normalized** triplet score. It provides an exact rational oracle parameterized by a cover of negative coefficients. The finite Lean draft proves scoring algebra and the reduction equivalence, not complexity classes or generic raw-tree extraction. The different species-specific denominator found in Brownie's missing-data code is outside the theorem. Duplication-only bipartition work and the distinct guide-tree Bayesian dynamic program are credited as prior literature.
+This is a partial response to O'Meara's 2010 request for improved split moves. It claims an exact signed-cut representation and default-weight NP-completeness for **both total-locus and represented-locus** triplet scores, the latter by explicit polynomial padding. The total-locus solver is an exact rational oracle parameterized by a cover of negative coefficients; the represented-locus solver is an exponential exact reference oracle. The finite Lean draft proves scoring algebra and the reduction equivalence, not complexity classes or generic raw-tree extraction. The species-specific denominator found in Brownie's missing-data code is now covered by a second exact-neutral reduction; finite-precision execution and realized Monte Carlo tables remain outside the theorem. Duplication-only bipartition work and the distinct guide-tree Bayesian dynamic program are credited as prior literature.
 
 ## Checks already performed
 

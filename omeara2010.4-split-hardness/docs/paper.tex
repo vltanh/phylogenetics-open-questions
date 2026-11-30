@@ -11,26 +11,27 @@
 \newcommand{\mono}{M}
 \newcommand{\Q}{\mathbb{Q}}
 \newcommand{\ind}{\mathbf{1}}
-\title{Exact species-split moves for O'Meara's published score:\\signed cuts and default-weight hardness}
+\title{Exact species-split moves:\\signed cuts and default-weight hardness\\under two locus normalizations}
 \author{AI-assisted research draft for maintainer review}
 \date{29 November 2026\\\small Catalogue question \texttt{omeara2010.4}: \textbf{Partial}; results \textbf{Claimed}}
 \begin{document}
 \maketitle
 \begin{abstract}
 O'Meara's 2010 search examines a random subset of the possible splits of a species.
-We study the exact best split for the paper's nonparametric score, normalized by the
-\emph{total number of loci}, with exact neutral probabilities. For arbitrary multisets
-of rooted three-sample gene trees, the score is exactly a signed graph-cut objective.
+We study the exact best split for its nonparametric score with exact neutral probabilities.
+For arbitrary multisets of rooted three-sample gene trees, the published
+\emph{total-locus} score is exactly a signed graph-cut objective.
 A two-locus clone construction gives a reduction from Simple Max Cut at the original
 default weight $w=1/2$: the optimum is $(m-\operatorname{MaxCut}(G))/(2m)$.
 Consequently the decision problem is NP-complete even on triplet loci. Conditioning
 on a vertex cover of the negative-coefficient graph gives an exact algorithm using
-at most $(n-1)2^k$ ordinary minimum cuts. We supply a rational-arithmetic solver,
-independent exhaustive checks, and source-reviewed, uncompiled Lean proof drafts
-for the finite algebra and reduction. Brownie's inspected implementation normalizes
-separately by species under missing data; our fixed-weight theorem does not cover
-that alternative. Better moves for general gene trees and the full joint search
-remain open.
+at most $(n-1)2^k$ ordinary minimum cuts. A second reduction, using polynomially many
+disjoint edge gadgets, proves default-weight NP-completeness also under the
+\emph{per-species represented-locus} normalization found in Brownie's source.
+We supply exact rational implementations, independent literal-tree checks, and
+source-reviewed, uncompiled Lean drafts for both finite reductions. The latter
+normalization has a ratio objective; the signed-cut algorithm is specific to the
+total-locus model. General gene trees and the full joint search remain open.
 \end{abstract}
 
 \section{Question, scope, and prior work}
@@ -83,9 +84,10 @@ at the species root when a child already spans both species. These details suppo
 the local calculation below. However, \texttt{GetTripletScore} constructs the
 denominator separately for each species from loci represented in it. Under
 missing occupancy that differs from the total-$g$ expression
-\eqref{eq:original}. Our theorem is explicitly about the latter expression.
-We neither ran Brownie nor proved the fixed-weight result for its alternative
-normalization or finite simulated lookup table.
+\eqref{eq:original}. Sections~3--4 concern total loci. Section~5 closes the
+represented-locus normalization gap by a different reduction. Both models use
+exact neutral probabilities. We did not run Brownie and make no theorem about
+its finite-precision execution or realized Monte Carlo lookup table.
 
 For binary values set $\cut(a,b)=\ind[a\ne b]$ and
 $\mono(a,b,c)=\ind[a=b=c]$. Let $I$ index the \emph{distinct} rooted triplet
@@ -297,21 +299,132 @@ supplied solver uses a greedy cover and exact rational Edmonds--Karp flow.
 This is an exact move oracle for the stated triplet model; speed on realistic
 large profiles remains to be measured.
 
+\section{Closing the represented-locus normalization gap}
+
+All scalar parameters in the following finite identities and inequalities are rational.
+For the alternative denominator, let $R_s$ be the number of loci containing at
+least one sample assigned to species $s$, and let $Q_s$ count identical-topology
+locus pairs monochromatic in $s$. In canonical rows,
+\[
+ R_s=\sum_i r_i\ind[\chi a_i=s\ \text{or}\ \chi b_i=s\ \text{or}\ \chi c_i=s],
+ \qquad
+ Q_s=\sum_i q_i\ind[\chi a_i=\chi b_i=\chi c_i=s].
+\]
+The exact-neutral represented-locus score is
+\[
+ F^{\rm rep}_w=(1-w)D+2w\left(\frac{Q_0}{R_0}+\frac{Q_1}{R_1}\right).
+\]
+If $R_s=0$, then $Q_s=0$ and that term is zero. This convention also handles a
+species absent from every locus. Source inspection of
+\texttt{SplitOnTaxon} confirms that singleton components count as represented
+loci; the skip for species with fewer than three samples has zero numerator
+anyway \cite{brownie}. The standard signed-cut formula does not apply because
+the denominators now depend on the assignment.
+
+\begin{theorem}[Represented-locus clone score]\label{thm:represented}
+For a clone profile with $M$ graph edges, let $A$ and $B$ count its monochromatic
+gadget triples of colors zero and one, respectively, and let $H$ count active
+clone mismatches as before. Then
+\[
+ R_0=2(M-B),\qquad R_1=2(M-A),\qquad Q_0=A,\quad Q_1=B,
+\]
+and, writing $\rho(M,A,B)=A/(M-B)+B/(M-A)$,
+\[
+ F^{\rm rep}_w=2(1-w)H+w\rho(M,A,B).
+\]
+At $w=1/2$, every assignment of score less than one aligns each active clone.
+For an aligned assignment, $A,B$ are precisely the numbers of original graph
+edges monochromatic in each color, and $F^{\rm rep}_{1/2}=\rho(M,A,B)/2$.
+\end{theorem}
+\begin{proof}
+A two-copy gadget is absent from color zero exactly when its triple is entirely
+color one, and conversely. Each identical pair contributes once to its own color's
+numerator. The duplication calculation is unchanged from Lemma~\ref{lem:local},
+which proves the score identity. Since $A,B\geq0$ and $A+B\leq M$, both ratio
+terms are nonnegative. A mismatched active clone gives $H\geq1$, so at the default
+weight its score is at least one. Alignment makes each triple's monochromatic
+status equal to that of its original graph edge.
+\end{proof}
+
+\begin{lemma}[Ratio bounds and threshold separation]\label{lem:ratio}
+If $M>0$, $A,B\geq0$, and $A+B\leq M$, then
+\[
+ \frac{A+B}{M}\leq\rho(M,A,B).
+\]
+If $A,B\geq0$, $A+B\leq t<M$, then
+\[
+ \rho(M,A,B)\leq\frac{t}{M-t}.
+\]
+For $t\geq0$, $M>2t$, and $M>t(t+1)$, the threshold
+$\tau(M,t)=t/(2(M-t))$ satisfies
+\[
+ \tau(M,t)<\frac{t+1}{2M},\qquad \tau(M,t)<1.
+\]
+\end{lemma}
+\begin{proof}
+For the first bound, $A/M\leq A/(M-B)$ and its symmetric counterpart.
+If a denominator is zero, its numerator is zero; otherwise the inequality follows
+by multiplication by positive denominators. For the second bound, both
+denominators are at least $M-t>0$, so the sum is at most
+$(A+B)/(M-t)\leq t/(M-t)$. The strict threshold gap is equivalent to
+$M>t(t+1)$ after multiplying by positive denominators. Finally
+$t<2(M-t)$ follows from $M>2t$ and $t\geq0$.
+\end{proof}
+
+\begin{theorem}[Padded finite decision equivalence]\label{thm:padded}
+Let $G$ be a simple graph with $m\geq1$ edges and let $1\leq K\leq m$ be an
+integer. Add $L$ disjoint edges on fresh vertices, where
+$M=m+L\geq m^2+m+1$, and form the two-copy clone profile of this padded graph.
+Set $t=m-K$. Then $G$ has a cut of size at least $K$ if and only if the padded
+profile admits a proper split of represented-locus score
+\[
+ F^{\rm rep}_{1/2}\leq\tau(M,t)=\frac{t}{2(M-t)}.
+\]
+The finite equivalence also holds for arbitrary edge-indexed families with
+the canonical row score, with padding implemented as a disjoint sum of edge
+indices and fresh vertex pairs.
+\end{theorem}
+\begin{proof}
+The padding bound implies $M>2t$ and $M>t(t+1)$.
+Given a cut of $G$ of size at least $K$, cut every padding edge and align every
+clone. The split is proper because $K>0$. At most $t$ edges are monochromatic,
+so Theorem~\ref{thm:represented} and Lemma~\ref{lem:ratio} give score at most $\tau$.
+
+Conversely, a qualifying split has score less than one by Lemma~\ref{lem:ratio},
+and therefore aligns every active clone by Theorem~\ref{thm:represented}.
+Suppose its restriction to $G$ cuts fewer than $K$ edges. Integrality then leaves
+at least $t+1$ original edges monochromatic. Padding cannot remove these edges,
+so $A+B\geq t+1$ for the full graph. The lower ratio bound gives
+$F^{\rm rep}_{1/2}\geq(t+1)/(2M)>\tau$, a contradiction.
+\end{proof}
+
+\paragraph{Complexity consequence.}
+Choose $L=m^2+1$, so $M=m^2+m+1$. The construction has $2M$ three-sample loci
+and polynomial size; its rational threshold has polynomial bit length. A coloring
+can be scored in polynomial time. Simple Max Cut NP-completeness \cite{gjs}
+and Theorem~\ref{thm:padded} therefore establish NP-completeness at the default
+weight for the represented-locus model as well. This closes the normalization
+limitation of the first reduction, while retaining the exact-neutral model.
+The supplied software generates the padded instances and provides an exponential
+reference oracle for small represented-locus profiles. No polynomial signed-cut
+oracle for this ratio objective is asserted.
+
 \section{Proof and verification boundary}
 
 The Lean draft defines literal binary gene trees, their two-species LCA images,
 and their ancestral duplication counts. It proves the local duplication table
 from that recursion. Its neutral probability is the explicitly enumerated
 nine-outcome experiment. Its structure score starts at the canonical profile
-formula \eqref{eq:profile}; equality to arbitrary parsed gene trees is not a Lean
-theorem. Algebraic statements are intentionally more general than valid biological
+formula \eqref{eq:profile}, or the explicit per-species counts $R_s,Q_s$;
+equality to arbitrary parsed gene trees is not a Lean theorem.
+Algebraic statements are intentionally more general than valid biological
 profiles: rows can repeat or have repeated labels. The paper's construction checks
 the distinct-row and distinct-label conditions separately.
 
 \begin{center}\small
 \begin{tabular}{p{.16\linewidth}p{.76\linewidth}}
 \toprule
-Paper result & Lean declarations in \texttt{SpeciesSplit.Main}\\
+Paper result & Lean declarations in the \texttt{SpeciesSplit} namespace\\
 \midrule
 Lemma~\ref{lem:local} & \texttt{duplication\_triplet}, \texttt{mono\_cut\_identity},
  \texttt{mono\_clone\_identity}, \texttt{neutral\_match\_value},
@@ -323,6 +436,11 @@ Theorem~\ref{thm:reduction} & \texttt{default\_reduction}; properness lemmas inc
 Proposition~\ref{prop:conditional} & \texttt{cut\_capacity\_nonnegative},
  \texttt{residual\_score\_identity}, \texttt{unary\_shift},
  \texttt{conditional\_minimum\_lifts}\\
+Theorem~\ref{thm:represented} & \texttt{represented\_count\_clone}, \texttt{structure\_count\_clone},
+ \texttt{represented\_clone\_formula}, \texttt{represented\_small\_forces\_agreement},
+ \texttt{represented\_agrees\_formula}\\
+Lemma~\ref{lem:ratio} & \texttt{ratio\_lower}, \texttt{ratio\_upper}, \texttt{represented\_threshold\_gap}\\
+Theorem~\ref{thm:padded} & \texttt{represented\_padding\_reduction}; explicit padding and integrality helpers included\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -340,10 +458,13 @@ signed-cut comparisons on 40 arbitrary profiles. A separate solver check verifie
 1,488 literal-score comparisons, 56 arbitrary-profile exact optima, and all 63
 graph-profile optima. These finite checks support the draft and catch modeling
 errors; the unbounded claims rest on the proofs above.
+Additional independent represented-locus checks cover 136 literal profiles,
+56 actual padded witnesses, 2,736 realizable padding-count threshold cases, and
+465 rational threshold gaps.
 
 \paragraph{Remaining work.}
-The full catalogue question is \textbf{Partial}. The next mathematical targets are
-the species-dependent missing-data denominator, larger gene trees with multiple
+The full catalogue question is \textbf{Partial}. Both locus normalizations now
+have default-weight hardness proofs on triplets. The next targets are larger gene trees with multiple
 overlapping intraspecific components, and exact or approximate moves embedded in
 a general species tree. A benchmarked move proposal mechanism and a compiled Lean
 review are also outstanding. None is silently assumed in the present results.

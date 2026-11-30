@@ -19,7 +19,7 @@ The audit is bounded by accessible repository and PR history at the recorded tim
 | Source | What was checked | Effect on this contribution |
 |---|---|---|
 | [O'Meara 2010](https://doi.org/10.1093/sysbio/syp077), [open article](https://pmc.ncbi.nlm.nih.gov/articles/PMC5841455/) | Original score, strong duplications, missing genes, neutral lookup, default weight/cutoff, split-move question; especially pp. 62–64 and 69–70 | Defines the target and its scope. Exact neutral probability replaces the simulated table. |
-| [Author Brownie source](https://github.com/bomeara/brownie/tree/3b1f060492da05b7d5d78086268b744b5bc56287) | `brownie.cpp`, `GetTripletScore`, `ComputeTripletCost`, `PrepareTreesForTriplet`, `GetGTPScoreNew` | Confirms common-observed-label comparison and species-root duplication. Reveals species-specific denominator under missingness, expressly excluded from the fixed-weight theorem. |
+| [Author Brownie source](https://github.com/bomeara/brownie/tree/3b1f060492da05b7d5d78086268b744b5bc56287) | `brownie.cpp`, `GetTripletScore`, `ComputeTripletCost`, `PrepareTreesForTriplet`, `GetGTPScoreNew` | Confirms common-observed-label comparison and species-root duplication. Reveals the species-specific denominator under missingness. The continuation now covers it by a polynomial-padding hardness reduction. |
 | [CRAN RBrownie source](https://github.com/cran/RBrownie/tree/d6317d1f7980ebb65bd2bfc5a6e80a69c501849c) | Independent source distribution of the same score machinery | Corroborates implementation boundary; no execution or build claimed. |
 | [Ouangraoua–Swenson–Chauve 2011](https://doi.org/10.1089/cmb.2011.0108), [author PDF](https://www.cecm.sfu.ca/~cchauve/Publications/JCB_RCG10.pdf) | Minimum Duplication Bipartition and 2-approximation | Duplication-only splitting is already studied. We abandoned that route as a standalone novelty claim. |
 | [Complexity insights of the Minimum Duplication problem](https://www.sciencedirect.com/science/article/pii/S0304397514001315) (2014) | Colored-hypergraph-cut formulation and bounded-depth algorithm | Further prior art for duplication-only objectives; not evidence for the combined-score result. |
@@ -35,7 +35,7 @@ Search queries combined the original paper title, O'Meara/Brownie/nonparametric 
 
 1. **What labels enter the neutral lookup?** Source prunes to overlapping leaves and indexes the null table by `ntaxincommon`. Thus identical three-tip comparisons use three observed labels even if their assigned species has many globally observed samples.
 2. **Do species-root duplications count?** Source marks a mixed child as already containing a speciation, and counts an equal-LCA parent as a strong duplication. For `((A,B),A)`, the root event counts; terminal homogeneous events do not.
-3. **Which denominator?** The mathematical expression divides by total input loci. Inspected source computes represented loci separately per species. The reduction and solver are for total loci; no claim of literal software equivalence under missing occupancy.
+3. **Which denominator?** The mathematical expression divides by total input loci. Inspected source computes represented loci separately per species. The first reduction and cut solver use total loci. The second, padded reduction proves default-weight hardness for represented loci too. Both use exact neutral probabilities, with no claim about finite-precision software execution.
 4. **Which probability?** The mathematical null is exact `1/3`. Finite Monte Carlo lookup values are not assumed to equal it.
 5. **Locus repeats:** Same-topology copies are distinct independent loci, not duplicated records of one observation. Their unordered-pair count is `choose(r,2)`.
 6. **Source direction:** The result establishes the difficulty of an exact local search move and provides a restricted exact oracle; it does not claim that NP-hardness supplies the empirical heuristic requested by itself.
@@ -45,8 +45,10 @@ Search queries combined the original paper title, O'Meara/Brownie/nonparametric 
 - **Duplication-only split optimization:** parked as a novelty target because related bipartition/cut algorithms are established literature.
 - **Symmetric three-topology hyperedge gadget:** produced a variable-weight Property-B reduction. Replaced by the stronger two-locus Max-Cut reduction at default weight; no need to inflate the submission with a weaker theorem.
 - **Other O'Meara IDs:** nonbinary reconciliation and statistical delimitation directions have extensive later literature. No separate result is claimed without a narrower verified gap.
-- **Species-dependent denominator:** the present fixed-weight gadget does not preserve its score formula. The question remains open here; this limitation is visible in the abstract and README.
+- **Species-dependent denominator:** the original exact optimum formula does not transfer. The continuation closes this gap using `m²+1` disjoint padding edges: denominator variation is smaller than the gap between consecutive uncut counts, and a low threshold forces clone agreement. This yields default-weight NP-completeness for represented loci with exact neutral probabilities.
 
 ## Next target
 
-Extend the reduction or exact oracle to the denominator used by missing-data Brownie, then to larger gene trees. For the present total-locus triplet model, benchmark the negative-edge-cover oracle as a move generator in the original search. The current package supplies an exact reference implementation, not empirical performance evidence.
+The denominator-sensitive hardness target is now completed for triplet input. Next targets are larger gene trees and practical moves in general species trees; benchmark the total-locus negative-edge-cover oracle in the original search. The represented-locus reference oracle is exponential. No empirical performance evidence is claimed.
+
+A refreshed screening of all 43 theoretical rows explains why this substantive extension was prioritized over a shallow new package; see [selection and remaining leads](docs/SELECTION_AND_REMAINING.md).

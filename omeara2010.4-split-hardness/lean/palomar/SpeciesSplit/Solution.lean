@@ -1,4 +1,4 @@
-import SpeciesSplit.Main
+import SpeciesSplit.Represented
 
 namespace SpeciesSplitChallenge
 
@@ -117,5 +117,127 @@ theorem conditional_minimum_lifts (I : Finset ι) (u v : ι → α)
     ∀ color, Agrees S color pins →
       graphScore I u v weight best ≤ graphScore I u v weight color := by
   exact SpeciesSplit.conditional_minimum_lifts I u v weight S pins best hb hmin
+
+theorem monoOn_nonneg (side a b c : Bool) : 0 ≤ monoOn side a b c := by
+  exact SpeciesSplit.monoOn_nonneg side a b c
+
+theorem monoOn_total_le_one (a b c : Bool) :
+    monoOn false a b c + monoOn true a b c ≤ 1 := by
+  exact SpeciesSplit.monoOn_total_le_one a b c
+
+theorem present_complement (side a b c : Bool) :
+    presentOn side a b c = 1 - monoOn (!side) a b c := by
+  exact SpeciesSplit.present_complement side a b c
+
+theorem clone_mono_nonneg (I : Finset ι) (u v : ι → α)
+    (color clone : α → Bool) (side : Bool) :
+    0 ≤ cloneMonoMass I u v color clone side := by
+  exact SpeciesSplit.clone_mono_nonneg I u v color clone side
+
+theorem clone_mono_total_bound (I : Finset ι) (u v : ι → α)
+    (color clone : α → Bool) :
+    cloneMonoMass I u v color clone false + cloneMonoMass I u v color clone true ≤
+      (I.card : ℚ) := by
+  exact SpeciesSplit.clone_mono_total_bound I u v color clone
+
+theorem represented_count_clone (I : Finset ι) (u v : ι → α)
+    (color clone : α → Bool) (side : Bool) :
+    representedCount I (fun _ => 2) (fun e => cloneTriple (u e) (v e))
+        (Sum.elim color clone) side =
+      2 * ((I.card : ℚ) - cloneMonoMass I u v color clone (!side)) := by
+  exact SpeciesSplit.represented_count_clone I u v color clone side
+
+theorem structure_count_clone (I : Finset ι) (u v : ι → α)
+    (color clone : α → Bool) (side : Bool) :
+    structureCount I (fun _ => 2) (fun e => cloneTriple (u e) (v e))
+        (Sum.elim color clone) side = cloneMonoMass I u v color clone side := by
+  exact SpeciesSplit.structure_count_clone I u v color clone side
+
+theorem represented_clone_formula (I : Finset ι) (u v : ι → α)
+    (w : ℚ) (color clone : α → Bool) :
+    representedCloneScore I u v w color clone =
+      2 * (1 - w) * mismatchMass I u color clone +
+      w * ratioScore (I.card : ℚ) (cloneMonoMass I u v color clone false)
+        (cloneMonoMass I u v color clone true) := by
+  exact SpeciesSplit.represented_clone_formula I u v w color clone
+
+theorem ratio_nonneg (M A B : ℚ) (ha : 0 ≤ A) (hb : 0 ≤ B) (ht : A + B ≤ M) :
+    0 ≤ ratioScore M A B := by
+  exact SpeciesSplit.ratio_nonneg M A B ha hb ht
+
+theorem ratio_lower (M A B : ℚ) (hm : 0 < M)
+    (ha : 0 ≤ A) (hb : 0 ≤ B) (ht : A + B ≤ M) :
+    (A + B) / M ≤ ratioScore M A B := by
+  exact SpeciesSplit.ratio_lower M A B hm ha hb ht
+
+theorem ratio_upper (M A B t : ℚ) (ha : 0 ≤ A) (hb : 0 ≤ B)
+    (ht : A + B ≤ t) (hmt : t < M) :
+    ratioScore M A B ≤ t / (M - t) := by
+  exact SpeciesSplit.ratio_upper M A B t ha hb ht hmt
+
+theorem represented_threshold_gap (M t : ℚ) (ht : 0 ≤ t)
+    (hmt : 2 * t < M) (hgap : t * (t + 1) < M) :
+    representedThreshold M t < (t + 1) / (2 * M) ∧
+      representedThreshold M t < 1 := by
+  exact SpeciesSplit.represented_threshold_gap M t ht hmt hgap
+
+theorem represented_small_forces_agreement (I : Finset ι) (u v : ι → α)
+    (color clone : α → Bool)
+    (hs : representedCloneScore I u v (1 / 2) color clone < 1) :
+    EdgeAgrees I u color clone := by
+  exact SpeciesSplit.represented_small_forces_agreement I u v color clone hs
+
+theorem represented_agrees_formula (I : Finset ι) (u v : ι → α)
+    (w : ℚ) (color clone : α → Bool) (h : EdgeAgrees I u color clone) :
+    representedCloneScore I u v w color clone =
+      w * ratioScore (I.card : ℚ) (edgeMonoMass I u v color false)
+        (edgeMonoMass I u v color true) := by
+  exact SpeciesSplit.represented_agrees_formula I u v w color clone h
+
+theorem edge_mono_partition (I : Finset ι) (u v : ι → α) (color : α → Bool) :
+    edgeMonoMass I u v color false + edgeMonoMass I u v color true +
+      cutMass I u v color = (I.card : ℚ) := by
+  exact SpeciesSplit.edge_mono_partition I u v color
+
+theorem represented_uncut_lower (I : Finset ι) (u v : ι → α)
+    (color clone : α → Bool) (hm : 0 < (I.card : ℚ))
+    (hs : representedCloneScore I u v (1 / 2) color clone < 1) :
+    ((I.card : ℚ) - cutMass I u v color) / (2 * (I.card : ℚ)) ≤
+      representedCloneScore I u v (1 / 2) color clone := by
+  exact SpeciesSplit.represented_uncut_lower I u v color clone hm hs
+
+theorem cutMass_eq_cast (I : Finset ι) (u v : ι → α) (color : α → Bool) :
+    cutMass I u v color = (cutCount I u v color : ℚ) := by
+  exact SpeciesSplit.cutMass_eq_cast I u v color cutCount I u v color
+
+theorem padded_card (I : Finset ι) (L : ℕ) : (paddedEdges I L).card = I.card + L := by
+  exact SpeciesSplit.padded_card I L
+
+theorem padded_cut_extension (I : Finset ι) (u v : ι → α)
+    (L : ℕ) (color : α → Bool) :
+    cutMass (paddedEdges I L) (paddedEndpoint u L false) (paddedEndpoint v L true)
+      (paddedColor L color) = cutMass I u v color + (L : ℚ) := by
+  exact SpeciesSplit.padded_cut_extension I u v L color L
+
+theorem padded_cut_bound (I : Finset ι) (u v : ι → α) (L : ℕ)
+    (color : α ⊕ (Fin L × Bool) → Bool) :
+    cutMass (paddedEdges I L) (paddedEndpoint u L false) (paddedEndpoint v L true) color ≤
+      cutMass I u v (fun a => color (Sum.inl a)) + (L : ℚ) := by
+  exact SpeciesSplit.padded_cut_bound I u v L color L
+
+theorem polynomial_padding_size (m : ℕ) :
+    (m : ℚ) + ((m * m + 1 : ℕ) : ℚ) = (m : ℚ) ^ 2 + (m : ℚ) + 1 := by
+  exact SpeciesSplit.polynomial_padding_size m m m m
+
+theorem represented_padding_reduction (I : Finset ι) (u v : ι → α) (L K : ℕ)
+    (hK : 0 < K) (hKm : K ≤ I.card)
+    (hlarge : (I.card : ℚ) ^ 2 + (I.card : ℚ) + 1 ≤ (I.card : ℚ) + (L : ℚ)) :
+    (∃ color : α → Bool, (K : ℚ) ≤ cutMass I u v color) ↔
+      ∃ color clone : α ⊕ (Fin L × Bool) → Bool,
+        Proper (Sum.elim color clone : (α ⊕ (Fin L × Bool)) ⊕ (α ⊕ (Fin L × Bool)) → Bool) ∧
+        representedCloneScore (paddedEdges I L) (paddedEndpoint u L false)
+          (paddedEndpoint v L true) (1 / 2) color clone ≤
+          representedThreshold ((I.card : ℚ) + (L : ℚ)) ((I.card : ℚ) - (K : ℚ)) := by
+  exact SpeciesSplit.represented_padding_reduction I u v L K hK hKm hlarge L K L K
 
 end SpeciesSplitChallenge

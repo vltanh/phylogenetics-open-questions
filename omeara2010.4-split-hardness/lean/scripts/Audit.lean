@@ -4,6 +4,7 @@ public meta import Lean.Elab.Command
 public meta import Lean.DocString
 import all SpeciesSplit.Defs
 import all SpeciesSplit.Main
+import all SpeciesSplit.Represented
 import all SpeciesSplit.Solution
 -- One `import all` line per module of the libraries, so that proofs are visible to the dependency
 -- traversal (the module system hides them from a plain `import`): every module of `PaperName/`
@@ -79,7 +80,29 @@ meta def paperResults : List (String × Name) :=
    ("cut_capacity_nonnegative", ``SpeciesSplit.cut_capacity_nonnegative),
    ("residual_score_identity", ``SpeciesSplit.residual_score_identity),
    ("unary_shift", ``SpeciesSplit.unary_shift),
-   ("conditional_minimum_lifts", ``SpeciesSplit.conditional_minimum_lifts)]
+   ("conditional_minimum_lifts", ``SpeciesSplit.conditional_minimum_lifts),
+   ("monoOn_nonneg", ``SpeciesSplit.monoOn_nonneg),
+   ("monoOn_total_le_one", ``SpeciesSplit.monoOn_total_le_one),
+   ("present_complement", ``SpeciesSplit.present_complement),
+   ("clone_mono_nonneg", ``SpeciesSplit.clone_mono_nonneg),
+   ("clone_mono_total_bound", ``SpeciesSplit.clone_mono_total_bound),
+   ("represented_count_clone", ``SpeciesSplit.represented_count_clone),
+   ("structure_count_clone", ``SpeciesSplit.structure_count_clone),
+   ("represented_clone_formula", ``SpeciesSplit.represented_clone_formula),
+   ("ratio_nonneg", ``SpeciesSplit.ratio_nonneg),
+   ("ratio_lower", ``SpeciesSplit.ratio_lower),
+   ("ratio_upper", ``SpeciesSplit.ratio_upper),
+   ("represented_threshold_gap", ``SpeciesSplit.represented_threshold_gap),
+   ("represented_small_forces_agreement", ``SpeciesSplit.represented_small_forces_agreement),
+   ("represented_agrees_formula", ``SpeciesSplit.represented_agrees_formula),
+   ("edge_mono_partition", ``SpeciesSplit.edge_mono_partition),
+   ("represented_uncut_lower", ``SpeciesSplit.represented_uncut_lower),
+   ("cutMass_eq_cast", ``SpeciesSplit.cutMass_eq_cast),
+   ("padded_card", ``SpeciesSplit.padded_card),
+   ("padded_cut_extension", ``SpeciesSplit.padded_cut_extension),
+   ("padded_cut_bound", ``SpeciesSplit.padded_cut_bound),
+   ("polynomial_padding_size", ``SpeciesSplit.polynomial_padding_size),
+   ("represented_padding_reduction", ``SpeciesSplit.represented_padding_reduction)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/PaperName/comparator.json`), as the Solution restates them. -/
@@ -105,7 +128,29 @@ meta def solutionResults : List Name :=
    ``SpeciesSplitChallenge.cut_capacity_nonnegative,
    ``SpeciesSplitChallenge.residual_score_identity,
    ``SpeciesSplitChallenge.unary_shift,
-   ``SpeciesSplitChallenge.conditional_minimum_lifts]
+   ``SpeciesSplitChallenge.conditional_minimum_lifts,
+   ``SpeciesSplitChallenge.monoOn_nonneg,
+   ``SpeciesSplitChallenge.monoOn_total_le_one,
+   ``SpeciesSplitChallenge.present_complement,
+   ``SpeciesSplitChallenge.clone_mono_nonneg,
+   ``SpeciesSplitChallenge.clone_mono_total_bound,
+   ``SpeciesSplitChallenge.represented_count_clone,
+   ``SpeciesSplitChallenge.structure_count_clone,
+   ``SpeciesSplitChallenge.represented_clone_formula,
+   ``SpeciesSplitChallenge.ratio_nonneg,
+   ``SpeciesSplitChallenge.ratio_lower,
+   ``SpeciesSplitChallenge.ratio_upper,
+   ``SpeciesSplitChallenge.represented_threshold_gap,
+   ``SpeciesSplitChallenge.represented_small_forces_agreement,
+   ``SpeciesSplitChallenge.represented_agrees_formula,
+   ``SpeciesSplitChallenge.edge_mono_partition,
+   ``SpeciesSplitChallenge.represented_uncut_lower,
+   ``SpeciesSplitChallenge.cutMass_eq_cast,
+   ``SpeciesSplitChallenge.padded_card,
+   ``SpeciesSplitChallenge.padded_cut_extension,
+   ``SpeciesSplitChallenge.padded_cut_bound,
+   ``SpeciesSplitChallenge.polynomial_padding_size,
+   ``SpeciesSplitChallenge.represented_padding_reduction]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
