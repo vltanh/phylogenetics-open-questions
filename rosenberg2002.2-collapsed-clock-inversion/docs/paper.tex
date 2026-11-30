@@ -1,0 +1,377 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Law}{\mathcal P}
+\title{Two coalescent lengths from three collapsed-tree counts:\\
+an exact inverse and the minimum sampling design}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the known species tree $((A,B),C)$, retain only which species pair participates
+in the first interspecific coalescence at each locus. With two sampled copies
+from one sister species and one from each other species, the distribution of
+these three outcomes globally identifies the two finite coalescent lengths.
+Two linear contrasts transform the inverse into a strictly increasing cubic,
+giving an exact characterization of the observable region and a rational
+bisection algorithm with error certificates. Four copies are minimal: among
+all positive allocations with at most four copies, identification holds exactly
+when the duplicated species is a sister. Duplicating the outgroup instead gives
+an open interval of indistinguishable parameter points through every interior
+point. These results partially answer catalogue question
+\texttt{rosenberg2002.2}; the full classification of larger fixed sampling
+allocations remains open here. The accompanying Lean proofs are source-reviewed
+drafts and have not been compiled or kernel checked.
+\end{abstract}
+
+\section{Question, observation, and status}
+
+Rosenberg~\cite{Rosenberg} proposes estimating $T_3$ and $T_2$ from a likelihood
+with three collapsed-tree counts and asks whether their effects can be separated
+(Section 5.3, equation (20)). We establish an exact affirmative answer for the
+smallest informative allocation and classify every allocation of that size.
+The result is \textbf{Partial} for arbitrary prescribed sample sizes; the scoped
+theorems below are \textbf{Claimed}.
+
+Throughout, the species tree is known to be $((A,B),C)$. Time is measured in
+coalescent units: $T_3$ is the common recent three-species interval and $T_2$ is
+the subsequent interval in which $A$ and $B$ share a population. Each eligible
+pair of lineages coalesces at rate one. Put
+\[
+ x=e^{-T_3},\qquad y=e^{-T_2}.
+\]
+Finite nonnegative lengths correspond to $0<x,y\leq1$; positive lengths give
+$0<x,y<1$. The root population is allowed to run until coalescence.
+
+The observed category is $AB$, $AC$, or $BC$, according to the
+\emph{chronologically first interspecific coalescence}. This is the three-species
+collapse in Rosenberg's definition~\cite{Rosenberg}. The ranking needed to determine
+that event must be observed or supplied by a genealogical estimate. An arbitrary
+unranked four-copy topology does not always determine it: two disjoint
+interspecific cherries can occur in either order. We assume the collapsed
+categories are known without error; we do not prove consistency from fixed-length
+sequence alignments or from unranked gene-tree topologies.
+
+Write $p=(p_{AB},p_{AC},p_{BC})$ for the outcome law. Allman, Degnan, and
+Rhodes~\cite{ADR} establish identifiability from distributions of unrooted
+gene-tree topologies, including appropriate multiple sampling. That theorem
+uses a different observation and does not invert this three-category statistic.
+The small first-event probabilities below are special cases of established
+coalescent calculations; the contribution is their inverse, image, and complete
+minimum-allocation classification. The corrected monophyly formulas listed by
+Rosenberg~\cite{Corrigendum} concern his equations (11)--(13); no such formula
+is used here.
+
+\section{The first-event law}
+
+\begin{lemma}[Finite first-event calculation]\label{lem:law}
+For sample counts $(r,s,q)=(2,1,1)$ from $(A,B,C)$, respectively,
+\begin{align}
+ p_{AB}&=1-\frac{y(2-x)}3-\frac{5xy^3}{18},\label{eq:law1}\\
+ p_{AC}&=\frac{y(2-x)}6+\frac{2xy^3}{9},\qquad
+ p_{BC}=\frac{y(2-x)}6+\frac{xy^3}{18}.\label{eq:law2}
+\end{align}
+These nonnegative quantities sum to one for $0<x,y\leq1$.
+\end{lemma}
+
+\begin{proof}
+The two $A$ copies remain distinct at time $T_3$ with probability $x$.
+If there is one $A$ lineage when the internal branch begins, the probability
+of reaching the root before an $AB$ event is $y$.
+If there are two, retain only the states with no interspecific event. Their
+probabilities, at internal time $t$, are
+\[
+ a(t)=e^{-3t},\qquad b(t)=\frac{e^{-t}-e^{-3t}}2.
+\]
+Indeed, $a'=-3a$, $b'=a-b$, and $(a(0),b(0))=(1,0)$: there are two
+absorbing $AB$ pairs and one within-$A$ pair in the first state. The remaining
+probability is $AB$ absorption. In survival coordinates, the transition
+functions $a=y^3$ and $b=(y-y^3)/2$ obey
+\[
+ a(uv)=a(u)a(v),\qquad b(uv)=a(u)b(v)+b(u)v,
+\]
+so the same finite transition law composes across subintervals.
+
+At the root, three lineages give $1/3$ to each outcome. For the four-lineage
+configuration $A,A,B,C$, the six pairs comprise two $AB$, two $AC$, one $BC$,
+and one $AA$. The last event leaves the three-lineage situation. Hence the
+root outcome law is $(7/18,7/18,2/9)$. The weights of the three-lineage root,
+four-lineage root, and early $AB$ event are, respectively,
+\begin{align*}
+ w_1&=(1-x)y+x(y-y^3)/2,\\
+ w_2&=xy^3,\\
+ w_E&=(1-x)(1-y)+x\bigl(1-y^3-(y-y^3)/2\bigr).
+\end{align*}
+They are nonnegative and sum to one. Mixing the two root laws and the early
+outcome gives \eqref{eq:law1}--\eqref{eq:law2} by expansion.
+\end{proof}
+
+The proof uses the finite-state transition equations for the standard Kingman
+coalescent. The Lean model encodes exactly these transition weights and root
+pair races, proves their differential equations and composition, and evaluates
+the complete finite mixture. A general probability-space construction of the
+Kingman process is a foundation, not an additional claimed formalization.
+
+\section{Exact image and inverse}
+
+Define the observable linear contrasts
+\begin{equation}\label{eq:uv}
+ U=8p_{BC}-2p_{AC},\qquad V=6(p_{AC}-p_{BC}).
+\end{equation}
+Lemma~\ref{lem:law} gives
+\begin{equation}\label{eq:param}
+ U=y(2-x),\qquad V=xy^3.
+\end{equation}
+Conversely, a normalized outcome law is recovered from $(U,V)$ by
+\begin{equation}\label{eq:uvlaw}
+ p_{AB}=1-U/3-5V/18,\quad p_{AC}=U/6+2V/9,\quad p_{BC}=U/6+V/18.
+\end{equation}
+
+\begin{theorem}[Global inverse and complete image]\label{thm:inverse}
+On $0<x,y\leq1$, the collapsed-law map is injective. Its image in the
+coordinates \eqref{eq:uv} is exactly
+\begin{equation}\label{eq:image}
+ U>0,\qquad V>0,\qquad V\leq U^3,\qquad U+V\leq2.
+\end{equation}
+For every point of this region, $y$ is the unique zero of
+\[
+ F_{U,V}(z)=2z^3-Uz^2-V
+\]
+in $(U/2,\min(U,1)]$, and $x=2-U/y$.
+For $0<x,y<1$, the image is exactly the region obtained by making the last
+two inequalities in \eqref{eq:image} strict. The original lengths are
+$T_3=-\log x$ and $T_2=-\log y$.
+\end{theorem}
+
+\begin{proof}
+From \eqref{eq:param}, $y\leq U<2y$, and
+$0<V=xy^3\leq y^3\leq U^3$. Also
+\begin{equation}\label{eq:sumfactor}
+ 2-U-V=(1-y)\bigl(2+xy(1+y)\bigr)\geq0.
+\end{equation}
+These inequalities are strict where asserted for interior parameters.
+
+Conversely, assume \eqref{eq:image}. Since $U<2$,
+$U/2<\min(U,1)$. At the lower endpoint, $F_{U,V}(U/2)=-V<0$.
+At the upper endpoint its value is $U^3-V\geq0$ if $U\leq1$, and
+$2-U-V\geq0$ if $U\geq1$. The intermediate value theorem gives a root.
+For any $z,y\geq U/2$,
+\begin{align}
+ F_{U,V}(z)-F_{U,V}(y)&=(z-y)K_U(y,z),\label{eq:secant}\\
+ K_U(y,z)&=2(z^2+zy+y^2)-U(z+y)\geq U^2/2>0.\label{eq:K}
+\end{align}
+For the inequality, put $a=y-U/2$ and $b=z-U/2$; then
+$K_U(y,z)=U^2/2+2a^2+2b^2+2ab+2U(a+b)$.
+Thus the root is unique.
+
+The interval conditions imply $0<x=2-U/y\leq1$ and $0<y\leq1$.
+The cubic equation gives $xy^3=V$, so the constructed parameters recover
+both contrasts and hence the whole law. Any two parameter pairs giving the
+same law give the same root and then the same $x$. If $V<U^3$, the recovered
+$x$ cannot equal one, because $x=1$ would imply $U=y$ and $V=y^3$.
+If $U+V<2$, $y$ cannot equal one by \eqref{eq:sumfactor}. This proves
+the strict-image assertion. The logarithmic recovery follows from the usual
+inverse relation between exponential and logarithm.
+\end{proof}
+
+\begin{corollary}[Ordering and nonsingular parameters]\label{cor:order}
+For positive finite lengths in the $(2,1,1)$ design,
+$p_{AB}>p_{AC}>p_{BC}$. The probability Jacobian and the time Jacobian are
+\[
+ \det\frac{\partial(p_{AC},p_{BC})}{\partial(x,y)}
+ =\frac{(1+x)y^3}{18}>0,\qquad
+ \det\frac{\partial(p_{AC},p_{BC})}{\partial(T_3,T_2)}
+ =\frac{x(1+x)y^4}{18}>0.
+\]
+\end{corollary}
+\begin{proof}
+The two ordering gaps are $p_{AB}-p_{AC}=(2-U-V)/2$ and
+$p_{AC}-p_{BC}=V/6$. Differentiate the two polynomial expressions in
+\eqref{eq:law2} and expand the determinant. The change from $(x,y)$ to
+$(T_3,T_2)$ multiplies the determinant by $xy$.
+\end{proof}
+
+The Jacobians tend to zero for very long branches; identifiability is not a
+uniform precision guarantee near those limits. The points $x=0$ or $y=0$
+describe infinite-length limits and are excluded from the finite-parameter
+image. At $y=0$ all outcomes are $AB$, independently of $x$.
+
+\section{The minimum sampling design}
+
+\begin{theorem}[All positive allocations with at most four copies]\label{thm:design}
+For a known three-species topology and finite positive lengths, suppose each
+species is represented and $r+s+q\leq4$. The first-interspecific-event law
+identifies $(T_3,T_2)$ if and only if $r\neq s$. Equivalently, four copies
+are necessary and sufficient, and the extra copy must come from $A$ or $B$.
+
+For $(r,s,q)=(1,1,2)$, let $W=6y+xy^2$. Its full interior parameter fibre
+at the observable law
+\[
+ (p_{AB},p_{AC},p_{BC})=(1-W/9,W/18,W/18)
+\]
+is
+\begin{equation}\label{eq:fibre}
+ \left\{\left(\frac{W-6z}{z^2},z\right):
+ 0<z<1,\quad 6z<W<6z+z^2\right\}.
+\end{equation}
+Every interior point of this model belongs to a nontrivial open interval of
+such indistinguishable points.
+\end{theorem}
+
+\begin{proof}
+There are only four allocations: $(1,1,1)$ and the three placements of one
+extra copy. The first has law $(1-2y/3,y/3,y/3)$ and does not depend on $x$.
+Theorem~\ref{thm:inverse} treats $(2,1,1)$; exchanging $A$ and $B$ proves
+the same result for $(1,2,1)$, exchanging the two discordant coordinates.
+
+For $(1,1,2)$, $A$ and $B$ survive without merging during the internal interval
+with probability $y$. Independently, the two $C$ copies survive the whole
+pendant duration $T_3+T_2$ with probability $xy$. At the root, two $C$
+copies give law $(2/9,7/18,7/18)$. Therefore
+\[
+ p_{AB}=1-2y/3-xy^2/9,\qquad
+ p_{AC}=p_{BC}=y/3+xy^2/18.
+\]
+This is the asserted scalar law. Solving $W=6z+xz^2$ for $x$ gives
+\eqref{eq:fibre}, and its inequalities are exactly $0<x,z<1$.
+They are strict continuous inequalities, so their set of $z$ values contains
+an open interval around every feasible $z$. Distinct $z$ values correspond
+to distinct parameters. For a concrete exact ambiguity,
+\[
+ (x,y)=(1/2,1/2),\qquad (x',y')=(1850/2401,49/100)
+\]
+are distinct interior points with $W=25/8$ and the same complete law.
+Thus neither the three-copy design nor the outgroup-duplication design
+identifies both lengths.
+\end{proof}
+
+This minimum statement concerns a fixed allocation and its three outcome
+counts. If larger genealogies are available, one can deliberately retain a
+$(2,1,1)$ subset before collapsing, provided a sister species has at least
+two copies. The standard sampling consistency of the coalescent then gives
+the same inverse. This operation cannot be performed retrospectively from
+the three counts obtained by collapsing the larger genealogies first.
+
+\section{Certified inversion}
+
+\begin{proposition}[Bisection and residual certificates]\label{prop:algorithm}
+For feasible $(U,V)$, start with $[L_0,R_0]=[U/2,\min(U,1)]$. At each
+step evaluate $F_{U,V}$ at the midpoint $m$. Replace $L$ by $m$ if
+$F_{U,V}(m)\leq0$, and replace $R$ by $m$ otherwise. After $k$ steps,
+\[
+ y\in[L_k,R_k],\qquad
+ R_k-L_k=\frac{R_0-L_0}{2^k},\qquad
+ x\in[2-U/L_k,\,2-U/R_k].
+\]
+For any $z\geq U/2$, an additional residual certificate is
+\[
+ |z-y|U^2\leq 2|F_{U,V}(z)|.
+\]
+All signs and interval endpoints are exactly computable for rational input.
+\end{proposition}
+
+\begin{proof}
+Theorem~\ref{thm:inverse} and the strict monotonicity from
+\eqref{eq:secant}--\eqref{eq:K} give the initial bracket and show that each
+step retains the root. The width halves. The function $2-U/z$ increases
+for positive $z$, giving the parameter bracket. Finally,
+$|F_{U,V}(z)|=|z-y|K_U(y,z)\geq|z-y|U^2/2$.
+\end{proof}
+
+The implementation \texttt{checks/infer.py} accepts the three counts,
+constructs rational empirical proportions, tests \eqref{eq:image}, and
+returns factor intervals. For example, counts $(211,40,37)$ give
+$(U,V)=(3/4,1/16)$ and recover $x=y=1/2$.
+The algorithm uses $O(k)$ rational arithmetic operations for $k$ bisections;
+this is not a constant-cost bit-complexity assertion. Logarithms printed by
+the command are approximate; the rational factor intervals are certified.
+
+If empirical proportions are feasible, the inverse gives the unique model
+point equal to the empirical law, hence the saturated multinomial fit.
+This last likelihood interpretation uses the standard multinomial
+maximization fact. If the empirical law is outside the image, the program
+returns an explicit \emph{outside-model-image} result. Finite samples can
+lie outside the population image even when the model is correct; the program
+neither treats that event as a statistical rejection nor returns a constrained
+maximum-likelihood estimate.
+
+\section{Verification and remaining questions}
+
+The exact independent checker builds the labelled ancestral-block process,
+enumerates eligible pairs in each population, integrates the finite transient
+state equations as sums of exponentials, and then enumerates root absorption.
+It agrees with all four small-allocation laws in 144 rational settings.
+It also checks 36 certified inversions, 108 residual inequalities, 25
+outgroup fibre points, the ambiguity witness, and four infeasible inputs.
+These computations support the algebraic proofs; they are not a substitute
+for proofs on the full parameter domain.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.23\linewidth}p{0.69\linewidth}}
+\toprule
+Paper result & Lean declarations (namespace \texttt{CollapsedClock})\\
+\midrule
+Lemma~\ref{lem:law} & \texttt{first\_event\_law}, \texttt{sister\_isLaw};
+\texttt{internal\_semigroup}, \texttt{stayTwo\_derivative},
+\texttt{reachOne\_derivative}, \texttt{root\_race\_values}.\\
+Theorem~\ref{thm:inverse} & \texttt{feasible\_iff}, \texttt{strict\_feasible\_iff},
+\texttt{collapsed\_law\_injective}, \texttt{time\_injective},
+\texttt{inverse\_from\_root}, \texttt{logarithmic\_recovery}.\\
+Corollary~\ref{cor:order} & \texttt{strict\_modal\_order},
+\texttt{jacobian\_formula}, \texttt{jacobian\_positive}; four coordinate
+derivative declarations in \texttt{Certified.lean}.\\
+Theorem~\ref{thm:design} & \texttt{minimum\_sampling\_classification},
+\texttt{first\_event\_outgroup\_law}, \texttt{outgroup\_positive\_fibre},
+\texttt{outgroup\_interval\_fibre}, \texttt{outgroup\_ambiguity}.\\
+Proposition~\ref{prop:algorithm} & \texttt{brackets\_contain\_root},
+\texttt{brackets\_width}, \texttt{inverse\_parameter\_enclosure},
+\texttt{residual\_certificate}.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every numbered result has the corresponding proof draft. The only formal
+probabilistic model is the displayed finite first-event kernel; its
+interpretation as the standard coalescent uses the specified exponential
+race rule. The general construction of the stochastic process, statistical
+estimation of rankings, the standard multinomial maximum fact, and
+refinement of the Python program to Lean are outside this formalization.
+The derivative and time-change calculations use ordinary real analysis.
+Lean elaboration, compilation, kernel verification, the axiom audit, Comparator,
+and NanoDa have not been run. The independent Challenge contains intentional
+target holes; the library and Solution contain no admitted proofs or custom
+axioms. The archive is prepared for Palomar review, not submitted or accepted.
+
+The unresolved part of \texttt{rosenberg2002.2} is a classification of
+identifiability from the original three collapsed counts for every fixed
+larger allocation $(r,s,q)$. Error in genealogical rankings, finite-sample
+precision near long-branch limits, and constrained likelihood optimization
+outside the image also remain outside the present result. In particular,
+the full-genealogy identifiability literature should not be read as settling
+these compressed-data questions.
+
+\begin{thebibliography}{9}
+\bibitem{Rosenberg}
+N.~A. Rosenberg. The probability of topological concordance of gene trees and
+species trees. \emph{Theoretical Population Biology} 61 (2002), 225--247.
+\href{https://doi.org/10.1006/tpbi.2001.1568}{doi:10.1006/tpbi.2001.1568}.
+\bibitem{ADR}
+E.~S. Allman, J.~H. Degnan, and J.~A. Rhodes.
+Identifying the rooted species tree from the distribution of unrooted gene
+trees under the coalescent. \emph{Journal of Mathematical Biology} 62 (2011),
+833--862. \href{https://doi.org/10.1007/s00285-010-0355-7}{doi:10.1007/s00285-010-0355-7}.
+\bibitem{Corrigendum}
+Rosenberg laboratory. Corrigenda, entry for Rosenberg (2002).
+\url{https://web.stanford.edu/group/rosenberglab/corrigenda.html}.
+Accessed November 29, 2026. The entry directs readers to the subsequent
+Mehta--Rosenberg correction of the monophyly formulas.
+\end{thebibliography}
+\end{document}
