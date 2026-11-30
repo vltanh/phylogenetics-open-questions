@@ -1,0 +1,210 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact sampling ranks and a state-dimension obstruction for PoMo"
+  description: >-
+    For q alleles, PoMo virtual population size N, and k independent
+    with-replacement allele draws, the conditional emission matrix has rank
+    q + choose(q,2) min(N-1,k-1). An explicit positive minor gives a sharp
+    k=N sampling threshold. Two such full-rank sampling matrices produce
+    a split flattening of rank d=q+choose(q,2)(N-1), forcing every exact
+    factorization through one separator on the same split to use at least
+    d linear coordinates. The obstruction persists under continuous
+    perturbations. This is a source-reviewed, uncompiled Lean proof draft.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+repository:
+  role: substantive-development
+
+classification:
+  arxiv: ["math.PR", "q-bio.PE"]
+  msc2020: ["15A03", "60J27", "92D15"]
+
+sources:
+  - title: "Exact sampling ranks and a state-dimension obstruction for PoMo"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.tex and docs/paper.pdf in pomo.1-exact-reduction"
+    relationship: formalizes
+    note: >-
+      The accompanying manuscript presents the original rank calculation
+      and separator obstruction. All numbered new claims have corresponding
+      Lean proof drafts. No novelty certification or human peer review is claimed.
+    author_endorsement: n/a
+  - title: "PoMo: An allele frequency-based approach for species tree estimation"
+    authors: ["Nicola De Maio", "Dominik Schrempf", "Claus Kosiol"]
+    id: "doi:10.1093/sysbio/syv048"
+    type: article
+    location: "Systematic Biology 64 (2015), 1018-1031; Equation (2) and Discussion"
+    relationship: background
+    note: >-
+      Defines PoMo's states and binomial sampling with replacement. Proposes
+      smaller rate matrices as a possible acceleration route, the part of
+      catalogue question pomo.1 treated here. The finite sampling definitions
+      are explicit in the formalization; no result of this article is an axiom.
+    author_endorsement: not-contacted
+  - title: "Reversible polymorphism-aware phylogenetic models and their application to tree inference"
+    authors: ["Dominik Schrempf", "Bui Quang Minh", "Nicola De Maio", "Arndt von Haeseler", "Claus Kosiol"]
+    id: "doi:10.1016/j.jtbi.2016.07.042"
+    type: article
+    relationship: background
+    note: "Published reversible PoMo and IQ-TREE implementation; not claimed as a contribution of this project."
+    author_endorsement: not-contacted
+  - title: "Polymorphism-aware species trees with advanced mutation models, bootstrap, and rate heterogeneity"
+    authors: ["Dominik Schrempf", "Bui Quang Minh", "Arndt von Haeseler", "Claus Kosiol"]
+    id: "doi:10.1093/molbev/msz043"
+    type: article
+    relationship: background
+    note: "Published implementation and model extensions; distinguished from exact hidden-state minimality."
+    author_endorsement: not-contacted
+  - title: "Consistency and identifiability of the polymorphism-aware phylogenetic models"
+    authors: ["Rui Borges", "Claus Kosiol"]
+    id: "doi:10.1016/j.jtbi.2019.110074"
+    type: article
+    location: "Journal of Theoretical Biology 486 (2020), 110074; Section 3"
+    relationship: background
+    note: >-
+      Identifiability argument considers full population-frequency state
+      patterns. This project calculates the rank after hiding those states
+      by one-allele observations and grouping descendant observations.
+      Published full-state identifiability is not claimed as new.
+    author_endorsement: not-contacted
+  - title: "Nucleotide usage biases distort inferences of the species tree"
+    authors: ["Rui Borges", "Bastien Boussau", "Gergely J. Szöllősi", "Claus Kosiol"]
+    id: "doi:10.1093/gbe/evab290"
+    type: article
+    relationship: background
+    note: "Virtual-population scaling matches selected summaries; this is distinguished from exact preservation of all sampled likelihoods."
+    author_endorsement: not-contacted
+  - title: "Phylogenetic ideals and varieties for the general Markov model"
+    authors: ["Elizabeth S. Allman", "John A. Rhodes"]
+    id: "doi:10.1016/j.aam.2006.10.002"
+    type: article
+    relationship: background
+    note: >-
+      General edge-flattening rank bound is established background. The
+      required finite-matrix rank inequality is re-proved from Mathlib
+      linear algebra rather than imported as an unproved phylogenetic axiom.
+    author_endorsement: not-contacted
+
+related_formalizations:
+  - id: "https://github.com/vltanh/phylogenetics-open-questions/pull/11"
+    relationship: independent
+    note: "Earlier PoMo Lie-algebra work concerns model closure, not the sampled-emission rank or separator dimension question. No proof dependency."
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel research agents screened separate catalogue questions.
+        The PoMo agent reviewed primary literature, derived the rank and
+        minimal-separator theorem, wrote Lean source without compiling it,
+        and prepared the manuscript and package. The coordinating agent
+        independently reviewed mathematical scope and pinned Mathlib APIs
+        and wrote separate full-word and CTMC checks.
+      prompting_notes: >-
+        Choose long-standing, untouched theoretical direct-sequence
+        species-tree problems. Seek high-impact algorithms, hardness or
+        structural characterizations. Strengthen results in the original
+        authors' direction. Include matching paper, proof draft and
+        Palomar package; compilation is not required.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "tool-provided Linux environment"
+  notes: >-
+    The user directed the work and packaging. Agents wrote the argument,
+    source, computations and paper. No human line-by-line proof review,
+    original-author endorsement, Lean kernel acceptance or Palomar
+    acceptance is claimed.
+
+status:
+  scope: >-
+    Source-reviewed proof drafts for every numbered result of the paper.
+    Lean uses r=N-1 and s=k-1 and in several declarations includes harmless
+    degenerate cases beyond q>=2,N>=2. Literal ordered-word probabilities
+    are connected to the canonical block matrix and full sampling rank.
+    The positive binary-PoMo-tree interpretation relies on cited pruning
+    and standard CTMC facts outside the formal graph/CTMC scope.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  permitted_axioms: ["propext", "Classical.choice", "Quot.sound"]
+  runtime_axiom_audit: "pending; actual dependency axioms have not been measured"
+  lean_compilation: "not run"
+  kernel_validation: "not run"
+  comparator: "not run"
+  nanoda: "not run"
+  submission: "prepared; not submitted"
+  main_results:
+    - declaration: "PomoReduction.selected_matrix_det"
+      file: "PomoReduction/Rank.lean"
+      sorry_count: 0
+      comparator_config: "palomar/PomoReduction/comparator.json"
+    - declaration: "PomoReduction.selected_matrix_det_pos"
+      file: "PomoReduction/Rank.lean"
+      sorry_count: 0
+      comparator_config: "palomar/PomoReduction/comparator.json"
+    - declaration: "PomoReduction.full_sampling_rank"
+      file: "PomoReduction/FullWords.lean"
+      sorry_count: 0
+      comparator_config: "palomar/PomoReduction/comparator.json"
+    - declaration: "PomoReduction.full_sampling_rank_iff"
+      file: "PomoReduction/FullWords.lean"
+      sorry_count: 0
+      comparator_config: "palomar/PomoReduction/comparator.json"
+    - declaration: "PomoReduction.no_smaller_factorization"
+      file: "PomoReduction/Obstruction.lean"
+      sorry_count: 0
+      comparator_config: "palomar/PomoReduction/comparator.json"
+    - declaration: "PomoReduction.witness_persists"
+      file: "PomoReduction/Obstruction.lean"
+      sorry_count: 0
+      comparator_config: "palomar/PomoReduction/comparator.json"
+
+fidelity:
+  divergences: >-
+    Every numbered manuscript claim is represented by matching finite
+    sampling or matrix declarations; the formal parameterization uses
+    r=N-1 and s=k-1. The independent Challenge reproduces definitions and
+    theorem signatures exactly. No new mathematical hypothesis is
+    inserted. Standard phylogenetic interpretation is explicitly outside
+    the formal scope. The proof draft is not a kernel-verified result.
+
+review:
+  status: "agent-reviewed source draft; uncompiled"
+  reviewers: ["PoMo research agent", "coordinating research agent"]
+  notes: >-
+    Independent mathematical and source review, pinned Mathlib API review,
+    target/definition synchronization, exact rational calculations, and
+    supplementary positive-tree numerical checks were performed. The
+    authoring agent rendered and visually inspected the manuscript.
+    Metadata was checked against the v0.4 schema. Lean elaboration,
+    kernel acceptance, runtime axiom inspection, Comparator and NanoDa
+    remain pending. No independent human review is claimed.
+
+alignment:
+  namespace: "PomoReductionChallenge"
+  status: "matching source signatures; not kernel checked"
+  statements:
+    - source: "Lemma 2.1"
+      lean: ["card_states", "frequency_nonnegative", "frequency_sum", "frequency_injective"]
+    - source: "Lemma 2.2"
+      lean: ["canonical_word_length", "sampling_entry_is_probability", "full_word_column"]
+      supporting_library_lemma: "PomoReduction.canonical_column_in_full"
+    - source: "Lemma 2.3"
+      lean: ["selected_matrix_det", "selected_matrix_det_pos"]
+    - source: "Theorem 2.4"
+      lean: ["sampling_rank", "full_sampling_rank"]
+    - source: "Corollary 2.5"
+      lean: ["full_sampling_rank_iff"]
+    - source: "Theorem 3.1"
+      lean: ["split_witness_determinant", "split_witness_rank", "no_smaller_factorization"]
+    - source: "Theorem 3.2"
+      lean: ["witness_persists"]
+
+acknowledgements: "Lean 4, Mathlib, and the repository's fischer2025-perfect.3-fixing-taxon-extremum packaging reference."
