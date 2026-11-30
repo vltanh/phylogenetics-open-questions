@@ -22,3 +22,16 @@ The standard gain-graph and greedy algebra is explicitly credited. The literatur
 and repository audit supports a novelty claim but cannot establish absolute
 absence of prior work. The original all-order/all-lasso question remains open
 beyond the results stated in the paper.
+
+## Final boundary precision review
+
+An independent final review identified that the single-anchor phrase about
+one-dimensional height ambiguity needed a linear/unrestricted qualification.
+The corollary, abstract, reconstruction discussion, README, PR text and metadata
+now distinguish the linear kernel/unrestricted affine fiber from its intersection
+with the proper nonnegative height constraints. The global lasso criterion and
+all Lean theorem signatures are unchanged. A supplied five-leaf example has a
+one-dimensional kernel but a singleton feasible fiber because two zero-height
+cherries impose opposing inequalities. The actual subtree values, kernel and
+signs are checked exactly in `check_boundary.py`. At a strictly positive-edge
+feasible point, the local feasible dimension equals the kernel dimension.

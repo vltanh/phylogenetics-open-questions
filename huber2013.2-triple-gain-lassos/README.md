@@ -24,13 +24,19 @@ traversals. A loop is unbalanced; isolated vertices count as balanced components
 | Result | Consequence |
 | --- | --- |
 | Rank = number of interior vertices minus number of balanced components | A sparse triple family is an equidistant lasso exactly when every component contains an unbalanced cycle. |
-| Complete affine solution description | Every balanced component contributes one independent ambiguity parameter; reconstruction also detects inconsistent observations. |
+| Unrestricted affine solution description | Every balanced component contributes one independent linear-kernel parameter; reconstruction also detects inconsistent observations. |
 | Minimal full-rank families are unbalanced unicyclic spanning components | Every minimal triple lasso uses exactly as many observations as there are interior vertices. |
 | Gain union-find plus standard matroid greedy | Select a minimum-weight basis from candidate observations; for nonnegative measurement costs this is a minimum-cost lasso when full rank is available. |
-| Single-anchor classification | All triples containing a leaf determine the heights exactly when that leaf has at least three interior ancestors, or one ancestor has at least three children. Otherwise the ambiguity has dimension one. |
+| Single-anchor classification | All triples containing a leaf determine the heights exactly when that leaf has at least three interior ancestors, or one ancestor has at least three children. Otherwise the linear observation map has a one-dimensional kernel. |
 | Uniform binary separation | For `k = 3, n ≥ 5`, and `k ≥ 4, n ≥ 2k+3`, there are binary trees with a minimum-size `n−1` equidistant `k`-lasso that does not even corral the tree. |
 
-The last result is a structural obstacle to transferring the original pairwise
+Kernel dimensions describe unrestricted real height vectors. Intersecting an
+affine fiber with the proper/nonnegative height constraints can reduce its
+dimension at a zero-pendant boundary, even to a singleton. At a feasible point
+with all edge lengths strictly positive, the local feasible dimension equals
+the kernel dimension. The paper gives an exact five-leaf boundary example.
+
+The uniform binary separation is a structural obstacle to transferring the original pairwise
 theory: the four lasso notions coincide on binary trees for pairwise distances,
 but this fails at every higher order, even with the smallest possible number of
 observations. The general topological/weak characterization and unrestricted
@@ -41,7 +47,7 @@ equidistant characterization for `k ≥ 4` remain open here.
 `checks/gain_lasso.py` is a standard-library, exact-rational implementation.
 It supports resolved and unresolved rooted triples, arbitrary nonzero two-term
 coefficients, a verifiable spanning-forest certificate, reconstruction from
-values, the full affine ambiguity parameters, and minimum-cost basis selection.
+values, unrestricted affine ambiguity parameters, and minimum-cost basis selection.
 
 ```python
 from fractions import Fraction
@@ -99,10 +105,12 @@ The [recorded exact checks](checks/observed-checks.json) passed:
 - minimum-weight basis checks against exhaustive exact optimization on small cases;
 - minimum-size binary triple counterexamples for 5 through 15 leaves;
 - padded minimum-size counterexamples for orders 4 through 8, with explicit
-  calibration bases and independent rational Gaussian elimination.
+  calibration bases and independent rational Gaussian elimination;
+- a boundary example with a one-dimensional linear kernel but a singleton
+  feasible fiber, checked using actual edge-cut subtree weights.
 
-Run `python checks/verify.py` and `python checks/check_package.py`. No Lean command
-is run by either script. Rebuild the PDF with two `pdflatex` runs in `docs/`.
+Run `python checks/verify.py`, `python checks/check_boundary.py`, and
+`python checks/check_package.py`. No Lean command is run by these scripts. Rebuild the PDF with two `pdflatex` runs in `docs/`.
 
 ## Prior work and novelty
 

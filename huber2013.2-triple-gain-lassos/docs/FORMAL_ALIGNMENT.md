@@ -8,7 +8,7 @@ states precisely the boundary below.
 | --- | --- | --- |
 | Forest-certificate kernel theorem, part 1 | `Main.kernel_propagates`, `kernel_iff` | Every actual selected parent observation propagates a homogeneous solution; all remaining rows reduce to residuals. |
 | Same theorem, part 2 | `injective_iff_anchored` | Complete equivalence: injective exactly when each certified component has a nonzero residual. An explicit ambiguity vector proves necessity. |
-| Same theorem, part 3 | `equal_observations_iff` | Entire affine solution space of a consistent table, with free root parameters. |
+| Same theorem, part 3 | `equal_observations_iff` | Entire unrestricted affine solution space over real heights, with free root parameters. Feasibility inequalities are not part of this statement. |
 | General triangle/bridge basis | `TreeRows.baseEval_injective` | All real coefficients except 0 and −1, including ordinary triples (2) and padded increments (1). |
 | Actual five-leaf binary shapes | `LiteralTrees.base_binary`, `alternate_binary`, `distinguishing_cluster`, `base_cuts_match`, `alternate_cuts_match` | Finite laminar hierarchies with all singleton clusters and exactly two maximal proper children per interior cluster; their actual cut lists agree with their non-root clusters. |
 | Proper equidistant witnesses | `base_positive`, `alternate_positive`, `base_equidistant`, `alternate_equidistant` | Every displayed cut has positive length; every singleton root-path sum equals the root height. |
@@ -29,6 +29,13 @@ argument to the calibrated-injectivity theorem. Its mathematical source is
 Pachter–Speyer (2004), applied through a positive-weight perturbation and the
 unique equidistant center. A rank basis of the calibration matrix is chosen in
 the paper; its existence and minimum cardinality are not a new formal theorem.
+
+All kernel/fiber dimension statements concern unrestricted real height vectors.
+The single-anchor corollary is a pattern-level lasso criterion and linear-kernel
+classification. A particular feasible fiber may have lower dimension on a
+zero-pendant boundary. Strict positivity of every edge at a feasible point gives
+the same local feasible dimension. The paper-level boundary example is checked
+by `checks/check_boundary.py`; no new formal feasible-dimension theorem is claimed.
 
 ## Paper-level bridges outside the Lean target
 

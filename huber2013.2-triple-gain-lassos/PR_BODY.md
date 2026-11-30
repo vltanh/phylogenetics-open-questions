@@ -6,7 +6,7 @@ equidistant trees from incomplete k-dissimilarities.
 The directory gives a complete fixed-topology characterization for sparse
 three-taxon subtree observations. A resolved triple has value `h(u)+2h(v)` and an
 unresolved triple has value `3h(v)`. The resulting gain graph is a lasso exactly
-when every component has an unbalanced cycle. This yields the full ambiguity
+when every component has an unbalanced cycle. This yields the unrestricted affine ambiguity
 space, exact recognition/reconstruction, minimal bases, and implemented
 minimum-cost measurement selection through standard matroid greedy.
 
@@ -32,6 +32,10 @@ literal positive five-leaf trees and an arbitrary-anchor padding identity.
   binary separation at every higher order.
 - **Partial:** general topological/weak higher-order lassos and unrestricted
   equidistant k-lassos for k≥4 remain open here.
+- **Boundary qualification:** dimension statements concern the linear kernel and
+  unrestricted affine fibers. A particular feasible fiber can collapse at zero
+  pendant lengths; strictly positive edge lengths ensure the same local feasible
+  dimension. An exact five-leaf example is included and checked.
 
 ### Deliverables and verification
 
