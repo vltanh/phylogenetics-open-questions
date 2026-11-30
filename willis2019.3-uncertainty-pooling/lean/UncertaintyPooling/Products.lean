@@ -1,0 +1,96 @@
+import UncertaintyPooling.Inference
+
+namespace UncertaintyPooling
+
+noncomputable section
+
+theorem line_folded_opposite (m : Moments (Fin 2)) :
+    folded m.first 0 + folded m.first 1 = 0 := by
+  simp [folded, total, Fin.sum_univ_two]
+  ring
+
+/-- The two-page line has no uncertainty-induced shrinkage. -/
+theorem line_summary_exact (s : Study (Fin 2)) (m : Moments (Fin 2))
+    (h : Compatible s m) (j : Fin 2) : folded m.first j = upperScore s j := by
+  have hop := line_folded_opposite m
+  by_cases hr : s.radius = 0
+  · have h0 := h.1.2.1 hr 0
+    have h1 := h.1.2.1 hr 1
+    have hz0 : folded m.first 0 = 0 := by linarith
+    have hz1 : folded m.first 1 = 0 := by linarith
+    fin_cases j <;> simp [upperScore, hr, hz0, hz1]
+  · have hp : 0 < s.radius := lt_of_le_of_ne s.radius_nonneg (Ne.symm hr)
+    have hf := h.1.2.2 hp
+    by_cases hj : s.ray = j
+    · rw [← hj, hf]
+      simp [upperScore, hp]
+    · have hsum : folded m.first s.ray + folded m.first j = 0 := by
+        have hk : s.ray = 0 ∨ s.ray = 1 := by omega
+        have hjs : j = 0 ∨ j = 1 := by omega
+        rcases hk with hk | hk <;> rcases hjs with hjs | hjs
+        · exact False.elim (hj (hk.trans hjs.symm))
+        · simpa [hk, hjs] using hop
+        · simpa [hk, hjs, add_comm] using hop
+        · exact False.elim (hj (hk.trans hjs.symm))
+      have hout : folded m.first j = -s.radius := by linarith
+      simp [upperScore, hp, hj, hout]
+
+/-- Arbitrarily many resolved factors have the Cartesian product of the sharp
+one-factor intervals. These are marginal constraints, not independence
+assumptions on the observed laws. -/
+theorem product_sharp_intervals {I F : Type*} {R : F → Type*}
+    [Fintype I] [∀ a, Fintype (R a)] [∀ a, DecidableEq (R a)]
+    (many : ∀ a, 3 ≤ Fintype.card (R a)) {w : I → ℝ} (hw : ∀ i, 0 ≤ w i)
+    (s : (i : I) → (a : F) → Study (R a)) (j : (a : F) → R a)
+    (win : ∀ a, 0 < upperPool w (fun i => s i a) (j a))
+    (t : F → ℝ) :
+    (∃ m : (i : I) → (a : F) → Moments (R a),
+      (∀ i a, Compatible (s i a) (m i a)) ∧
+      ∀ a, MeanScore (poolScore w (fun i => m i a)) (j a) (t a)) ↔
+    ∀ a, max 0 (lowerPool w (fun i => s i a) (j a)) ≤ t a ∧
+      t a ≤ upperPool w (fun i => s i a) (j a) := by
+  classical
+  constructor
+  · rintro ⟨m, hm, ht⟩ a
+    exact (sharp_identification_interval (many a) hw (fun i => s i a) (j a) (win a) (t a)).mp
+      ⟨fun i => m i a, fun i => hm i a, ht a⟩
+  · intro h
+    have each : ∀ a, ∃ m : I → Moments (R a),
+        (∀ i, Compatible (s i a) (m i)) ∧ MeanScore (poolScore w m) (j a) (t a) := by
+      intro a
+      exact (sharp_identification_interval (many a) hw (fun i => s i a) (j a) (win a) (t a)).mpr (h a)
+    choose m hm ht using each
+    exact ⟨fun i a => m a i, fun i a => hm a i, ht⟩
+
+/-- Squared product risk separates; correlations do not appear in this identity. -/
+theorem product_risk_minimum {F : Type*} {R : F → Type*}
+    [Fintype F] [∀ a, DecidableEq (R a)]
+    {f : (a : F) → R a → ℝ} (valid : ∀ a, ScoreValid (f a))
+    (Q : F → ℝ) {j : (a : F) → R a} {r : F → ℝ}
+    (hm : ∀ a, MeanScore (f a) (j a) (r a))
+    (k : (a : F) → R a) (t : F → ℝ) (ht : ∀ a, 0 ≤ t a) :
+    (∑ a, Q a + (r a) ^ 2 - 2 * r a * f a (j a)) ≤
+      ∑ a, Q a + (t a) ^ 2 - 2 * t a * f a (k a) := by
+  apply Finset.sum_le_sum
+  intro a ha
+  exact mean_score_minimizes (valid a) (hm a) (Q a) (k a) (t a) (ht a)
+
+theorem product_score_bound {F : Type*} {R : F → Type*}
+    [Fintype F] [∀ a, DecidableEq (R a)]
+    {f g : (a : F) → R a → ℝ} (hf : ∀ a, ScoreValid (f a)) (hg : ∀ a, ScoreValid (g a))
+    {j k : (a : F) → R a} {r s η : F → ℝ} (hη : ∀ a, 0 ≤ η a)
+    (hm : ∀ a, MeanScore (f a) (j a) (r a))
+    (hn : ∀ a, MeanScore (g a) (k a) (s a))
+    (close : ∀ a l, |f a l - g a l| ≤ η a) :
+    (∑ a, (spiderDist (j a) (r a) (k a) (s a)) ^ 2) ≤ ∑ a, (η a) ^ 2 := by
+  apply Finset.sum_le_sum
+  intro a ha
+  have h := score_lipschitz (hf a) (hg a) (hη a) (hm a) (hn a) (close a)
+  have hn0 : 0 ≤ spiderDist (j a) (r a) (k a) (s a) := by
+    unfold spiderDist
+    split_ifs
+    · exact abs_nonneg _
+    · exact add_nonneg (hm a).1 (hn a).1
+  nlinarith
+
+end UncertaintyPooling
