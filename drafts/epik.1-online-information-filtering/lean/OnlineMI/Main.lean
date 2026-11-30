@@ -10,7 +10,7 @@ theorem wordProbability_append {C sigma : ℕ} (P : Profiles C sigma)
   induction p generalizing j with
   | nil => simp [wordProbability]
   | cons a p ih =>
-      simp [wordProbability, ih, mul_assoc, Nat.add_assoc]
+      simp [wordProbability, ih, mul_assoc, Nat.add_assoc, Nat.add_comm 1]
 
 theorem suffixProduct_length_zero {C : ℕ} (b : Fin C → ℕ → Weight)
     (c : Fin C) (j : ℕ) : suffixProduct b c j 0 = 1 := rfl
@@ -24,7 +24,7 @@ theorem probability_lower {C sigma : ℕ} (P : Profiles C sigma)
   | nil => simp [wordProbability,suffixProduct]
   | cons a w ih =>
       simp only [List.length_cons,wordProbability,suffixProduct]
-      exact mul_le_mul (hlo c j a) (ih (j+1)) (zero_le _) (zero_le _)
+      exact mul_le_mul (hlo c j a) (ih (j+1)) (by positivity) (by positivity)
 
 theorem probability_upper {C sigma : ℕ} (P : Profiles C sigma)
     (hi : Fin C → ℕ → Weight)
@@ -35,21 +35,21 @@ theorem probability_upper {C sigma : ℕ} (P : Profiles C sigma)
   | nil => simp [wordProbability,suffixProduct]
   | cons a w ih =>
       simp only [List.length_cons,wordProbability,suffixProduct]
-      exact mul_le_mul (hhi c j a) (ih (j+1)) (zero_le _) (zero_le _)
+      exact mul_le_mul (hhi c j a) (ih (j+1)) (by positivity) (by positivity)
 
 theorem lowerAt_sound {C sigma : ℕ} (P : Profiles C sigma)
     (lo : Fin C → ℕ → Weight) (hlo : ∀ c j a, lo c j ≤ P c j a)
     (j : ℕ) (p v : Word sigma) (c : Fin C) :
     lowerAt P lo j p v.length c ≤ wordProbability P c j (p++v) := by
   rw [lowerAt,wordProbability_append]
-  exact mul_le_mul_left' (probability_lower P lo hlo c (j+p.length) v) _
+  exact mul_le_mul_of_nonneg_left (probability_lower P lo hlo c (j+p.length) v) zero_le
 
 theorem upperAt_sound {C sigma : ℕ} (P : Profiles C sigma)
     (hi : Fin C → ℕ → Weight) (hhi : ∀ c j a, P c j a ≤ hi c j)
     (j : ℕ) (p v : Word sigma) (c : Fin C) :
     wordProbability P c j (p++v) ≤ upperAt P hi j p v.length c := by
   rw [upperAt,wordProbability_append]
-  exact mul_le_mul_left' (probability_upper P hi hhi c (j+p.length) v) _
+  exact mul_le_mul_of_nonneg_left (probability_upper P hi hhi c (j+p.length) v) zero_le
 
 theorem branchLower_sound {C sigma : ℕ} (P : Profiles C sigma)
     (lo : Fin C → ℕ → Weight) (hlo : ∀ c j a, lo c j ≤ P c j a)
@@ -58,7 +58,7 @@ theorem branchLower_sound {C sigma : ℕ} (P : Profiles C sigma)
   unfold branchLower branchScore
   apply Finset.sup_le
   intro c hc
-  exact (lowerAt_sound P lo hlo j p v c).trans (Finset.le_sup hc)
+  exact (lowerAt_sound P lo hlo j p v c).trans (Finset.le_sup (f := fun c => wordProbability P c j (p ++ v)) hc)
 
 theorem branchUpper_sound {C sigma : ℕ} (P : Profiles C sigma)
     (hi : Fin C → ℕ → Weight) (hhi : ∀ c j a, P c j a ≤ hi c j)
@@ -95,8 +95,15 @@ theorem exact_leaf_probability {C sigma : ℕ} (P : Profiles C sigma)
     (lo hi : Fin C → ℕ → Weight) (j : ℕ) (p : Word sigma) :
     branchLower P lo j p 0 = branchScore P j p ∧
     branchUpper P hi j p 0 = branchScore P j p := by
-  constructor <;> simp [branchLower,branchUpper,lowerAt,upperAt,
-    branchScore,suffixProduct,wordProbability]
+  constructor
+  · unfold branchLower branchScore
+    apply congrArg ((Finset.univ : Finset (Fin C)).sup)
+    funext c
+    simp [lowerAt, suffixProduct]
+  · unfold branchUpper branchScore
+    apply congrArg ((Finset.univ : Finset (Fin C)).sup)
+    funext c
+    simp [upperAt, suffixProduct]
 
 /-- A faithfully supplied score-box certificate is safe on any completion.
     The paper proves the vertex and grouped MI envelopes analytically. -/

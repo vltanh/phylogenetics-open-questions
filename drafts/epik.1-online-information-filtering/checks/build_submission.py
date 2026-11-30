@@ -11,7 +11,7 @@ def eligible(p):
 def sh(b):return hashlib.sha256(b).hexdigest()
 def main():
     files=sorted((p for p in ROOT.rglob('*') if eligible(p)),key=lambda p:p.relative_to(ROOT).as_posix())
-    manifest={'format':1,'name':ROOT.name,'research_status':'Claimed','formal_status':'Partial: uncompiled and conditional','files':[
+    manifest={'format':1,'name':ROOT.name,'research_status':'Claimed','formal_status':'Partial: pinned Lean build and axiom audit passed for conditional targets','files':[
         {'path':p.relative_to(ROOT).as_posix(),'size_bytes':p.stat().st_size,'sha256':sh(p.read_bytes())} for p in files]}
     (ROOT/'MANIFEST.json').write_text(json.dumps(manifest,indent=2)+'\n')
     files.append(ROOT/'MANIFEST.json')

@@ -21,14 +21,14 @@ def suffixProduct {C : ℕ} (bound : Fin C → ℕ → Weight)
   | j, h+1 => bound c j * suffixProduct bound c (j+1) h
 
 def lowerAt {C sigma : ℕ} (P : Profiles C sigma)
-    (lo : Fin C → ℕ → Weight) (j : ℕ) (prefix : Word sigma)
+    (lo : Fin C → ℕ → Weight) (j : ℕ) (stem : Word sigma)
     (h : ℕ) (c : Fin C) : Weight :=
-  wordProbability P c j prefix * suffixProduct lo c (j+prefix.length) h
+  wordProbability P c j stem * suffixProduct lo c (j+stem.length) h
 
 def upperAt {C sigma : ℕ} (P : Profiles C sigma)
-    (hi : Fin C → ℕ → Weight) (j : ℕ) (prefix : Word sigma)
+    (hi : Fin C → ℕ → Weight) (j : ℕ) (stem : Word sigma)
     (h : ℕ) (c : Fin C) : Weight :=
-  wordProbability P c j prefix * suffixProduct hi c (j+prefix.length) h
+  wordProbability P c j stem * suffixProduct hi c (j+stem.length) h
 
 def branchScore {C sigma : ℕ} (P : Profiles C sigma)
     (j : ℕ) (w : Word sigma) : Weight :=

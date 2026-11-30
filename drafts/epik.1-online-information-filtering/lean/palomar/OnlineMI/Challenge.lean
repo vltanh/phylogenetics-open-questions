@@ -22,14 +22,14 @@ def suffixProduct {C : ℕ} (bound : Fin C → ℕ → Weight)
   | j, h+1 => bound c j * suffixProduct bound c (j+1) h
 
 def lowerAt {C sigma : ℕ} (P : Profiles C sigma)
-    (lo : Fin C → ℕ → Weight) (j : ℕ) (prefix : Word sigma)
+    (lo : Fin C → ℕ → Weight) (j : ℕ) (stem : Word sigma)
     (h : ℕ) (c : Fin C) : Weight :=
-  wordProbability P c j prefix * suffixProduct lo c (j+prefix.length) h
+  wordProbability P c j stem * suffixProduct lo c (j+stem.length) h
 
 def upperAt {C sigma : ℕ} (P : Profiles C sigma)
-    (hi : Fin C → ℕ → Weight) (j : ℕ) (prefix : Word sigma)
+    (hi : Fin C → ℕ → Weight) (j : ℕ) (stem : Word sigma)
     (h : ℕ) (c : Fin C) : Weight :=
-  wordProbability P c j prefix * suffixProduct hi c (j+prefix.length) h
+  wordProbability P c j stem * suffixProduct hi c (j+stem.length) h
 
 def branchScore {C sigma : ℕ} (P : Profiles C sigma)
     (j : ℕ) (w : Word sigma) : Weight :=
@@ -65,13 +65,7 @@ theorem wordProbability_append {C sigma : ℕ} (P : Profiles C sigma)
   sorry
 
 theorem suffixProduct_length_zero {C : ℕ} (b : Fin C → ℕ → Weight)
-    (c : Fin C) (j : ℕ) : suffixProduct b c j 0 = 1 := rfl
-
-theorem probability_lower {C sigma : ℕ} (P : Profiles C sigma)
-    (lo : Fin C → ℕ → Weight)
-    (hlo : ∀ c j a, lo c j ≤ P c j a)
-    (c : Fin C) (j : ℕ) (w : Word sigma) :
-    suffixProduct lo c j w.length ≤ wordProbability P c j w := by
+    (c : Fin C) (j : ℕ) : suffixProduct b c j 0 = 1 := by
   sorry
 
 theorem probability_lower {C sigma : ℕ} (P : Profiles C sigma)

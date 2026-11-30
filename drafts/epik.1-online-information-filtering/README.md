@@ -2,7 +2,7 @@
 
 **Catalogue question:** `epik.1` (2023), EPIK, Section 5: assess phylo-k-mer informativeness during word computation rather than after collecting all branch-specific scores.
 
-**Research status: Claimed (algorithmic). Formalization status: Partial.** This package presents a mathematical proof, an executable exact-rational model, independently checked test cases, and a source-reviewed *uncompiled* Lean draft. No kernel verification, external Palomar submission, or author endorsement is claimed.
+**Research status: Claimed (algorithmic). Formalization status: Partial.** The pinned Lean build and axiom audit passed for all 15 finite probability and conditional pruning targets. The mathematical paper and exact-rational implementation cover the logarithmic envelope and ranking algorithm.
 
 ## Exact source semantics
 
@@ -25,6 +25,7 @@ Standard library Python 3.10+:
 python3 checks/verify.py
 python3 src/online_mi.py checks/sample.json
 python3 lean/scripts_sync.py --check
+(cd lean && lake exe cache get && lake build && lake env lean scripts/Audit.lean)
 cd docs && pdflatex -halt-on-error paper.tex && pdflatex -halt-on-error paper.tex
 ```
 

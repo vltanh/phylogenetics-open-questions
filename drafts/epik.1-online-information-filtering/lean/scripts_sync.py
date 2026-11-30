@@ -11,9 +11,13 @@ mainbody=main.split('namespace OnlineMI\n',1)[1].rsplit('end OnlineMI',1)[0].str
 starts=list(re.finditer(r'^theorem\s+(\w+)\b',mainbody,re.M))
 head='import Mathlib\nset_option autoImplicit false\nopen scoped NNRat\nnamespace OnlineMIChallenge\n\n'+basebody+'\n\n'
 signatures=[]
-for m in starts:
-    end=mainbody.index(':= by',m.end())
-    signatures.append((m.group(1),mainbody[m.start():end].rstrip()))
+for i, m in enumerate(starts):
+    end = starts[i + 1].start() if i + 1 < len(starts) else len(mainbody)
+    declaration = mainbody[m.start():end]
+    proof = re.search(r'\s:=\s*(?:by|rfl)\b', declaration)
+    if proof is None:
+        raise ValueError(f"Cannot locate the proof of {m.group(1)}")
+    signatures.append((m.group(1), declaration[:proof.start()].rstrip()))
 challenge=head+'\n\n'.join(s+' := by\n  sorry' for n,s in signatures)+'\nend OnlineMIChallenge\n'
 solution=head+mainbody+'\nend OnlineMIChallenge\n'
 config={'challenge_module':'OnlineMI.Challenge','solution_module':'OnlineMI.Solution',
@@ -31,4 +35,4 @@ else:
         (ROOT/p).write_text(s)
 for txt in (base,main,solution):
     assert not re.search(r'\b(sorry|admit|axiom|unsafe|native_decide)\b',re.sub(r'--[^\n]*','',re.sub(r'/\-.*?\-/','',txt,flags=re.S)))
-print('Synchronized',len(signatures),'theorems; canonical and Solution contain no admissions. UNCOMPILED')
+print('Synchronized',len(signatures),'theorems; canonical and Solution contain no source admissions.')
