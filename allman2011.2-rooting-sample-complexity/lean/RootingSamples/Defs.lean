@@ -90,6 +90,77 @@ def sampleSwap {α : Type*} (e : α ≃ α) : (n : ℕ) → Sample α n ≃ Samp
   | 0 => Equiv.refl _
   | n + 1 => Equiv.prodCongr e (sampleSwap e n)
 
+/-- A common finite observation channel, with a probability row for every input. -/
+def Channel {α β : Type*} [Fintype β] (K : α → β → ℝ) : Prop :=
+  ∀ a, Distribution (K a)
+
+def channelLaw {α β : Type*} [Fintype α] (p : α → ℝ) (K : α → β → ℝ)
+    (b : β) : ℝ := ∑ a, p a * K a b
+
+/-- The exceptional event may have entirely different conditional laws at the two roots. -/
+def contaminated {β : Type*} (q : ℝ) (good bad : β → ℝ) (b : β) : ℝ :=
+  (1 - q) * good b + q * bad b
+
+/-- Deterministic restriction of an expanded observation to a core observation. -/
+noncomputable def marginal {α β : Type*} [Fintype β] (π : β → α)
+    (u : β → ℝ) (a : α) : ℝ := by
+  classical
+  exact ∑ b, if π b = a then u b else 0
+
+def sampleMap {α β : Type*} (π : β → α) : (n : ℕ) → Sample β n → Sample α n
+  | 0, _ => PUnit.unit
+  | n + 1, w => (π w.1, sampleMap π n w.2)
+
+def ternaryLaw (a b c : ℝ) : Fin 3 → ℝ := ![a, b, c]
+
+/-- Plus: ADR cells 6 and 9; minus: cells 5 and 12; neutral: every other cell. -/
+def signProjection : Fin 15 → Fin 3 := ![2, 2, 2, 2, 1, 0, 2, 2, 0, 2, 2, 1, 2, 2, 2]
+
+def signedLeft (X Y r : ℝ) : Fin 3 → ℝ :=
+  ternaryLaw (2 * (Low X Y r + Gap X Y r)) (2 * Low X Y r)
+    (1 - 4 * Low X Y r - 2 * Gap X Y r)
+
+def signedRight (X Y r : ℝ) : Fin 3 → ℝ :=
+  ternaryLaw (2 * Low X Y r) (2 * (Low X Y r + Gap X Y r))
+    (1 - 4 * Low X Y r - 2 * Gap X Y r)
+
+def signedSwap : Fin 3 ≃ Fin 3 where
+  toFun := ![1, 0, 2]
+  invFun := ![1, 0, 2]
+  left_inv i := by fin_cases i <;> rfl
+  right_inv i := by fin_cases i <;> rfl
+
+def signedValue : Fin 3 → ℝ := ![1, -1, 0]
+
+def netScore : (m : ℕ) → Sample (Fin 3) m → ℝ
+  | 0, _ => 0
+  | m + 1, w => signedValue w.1 + netScore m w.2
+
+/-- This test uses only counts; there are no branch parameters in its definition. -/
+noncomputable def signTest (m : ℕ) (w : Sample (Fin 3) m) : ℝ :=
+  if netScore m w < 0 then 1 else if 0 < netScore m w then 0 else 1 / 2
+
+open MeasureTheory
+
+/-- Rate of the first merger when there are `n + 3` lineages. -/
+def CollapseRate (n : ℕ) : ℝ := ((n : ℝ) + 3) * ((n : ℝ) + 2) / 2
+
+/-- The exponential-tail coefficient for `n + 2` entering lineages. -/
+def CollapseCoeff (n : ℕ) : ℝ := 3 * ((n : ℝ) + 1) / ((n : ℝ) + 3)
+
+/-- Exact first-holding-time input for the Kingman survival probabilities.
+No collapse bound or statistical conclusion is included in these hypotheses. -/
+structure CollapseRecurrence (f : ℕ → ℝ → ℝ) : Prop where
+  continuous : ∀ n, Continuous (f n)
+  base : ∀ t, 0 ≤ t → f 0 t = Real.exp (-t)
+  step : ∀ n t, 0 ≤ t →
+    f (n + 1) t = Real.exp (-(CollapseRate n * t)) +
+      ∫ s in 0..t, CollapseRate n * Real.exp (-(CollapseRate n * s)) * f n (t - s)
+
+/-- A clade with at most one entering lineage has already collapsed. -/
+def enteringTail (f : ℕ → ℝ → ℝ) (k : ℕ) (t : ℝ) : ℝ :=
+  if k ≤ 1 then 0 else f (k - 2) t
+
 -- END SHARED DEFINITIONS
 
 end RootingSamples

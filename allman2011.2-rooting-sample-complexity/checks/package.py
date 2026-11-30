@@ -18,7 +18,9 @@ def digest(data):
 def payload():
     names = ['README.md', 'RESEARCH.md', 'VERIFICATION.md', 'LICENSE', '.gitignore',
              'docs/paper.tex', 'docs/paper.pdf', 'checks/root_test.py',
-             'checks/verify.py', 'checks/results.json', 'checks/package.py']
+             'checks/verify.py', 'checks/results.json', 'checks/package.py',
+             'checks/verify_expansion.py', 'checks/expansion_results.json',
+             'checks/verify_sign.py', 'checks/sign_results.json']
     for path in sorted((ROOT / 'lean').rglob('*')):
         if path.is_file() and '.lake' not in path.parts and '__pycache__' not in path.parts:
             names.append(path.relative_to(ROOT).as_posix())

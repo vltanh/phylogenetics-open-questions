@@ -27,16 +27,16 @@ def outputs():
     defs=(LEAN/'RootingSamples/Defs.lean').read_text()
     shared=defs.split(BEGIN,1)[1].split(END,1)[0]
     sources='\n'.join(p.read_text() for p in sorted((LEAN/'RootingSamples').glob('*.lean')))
-    prefix='open scoped BigOperators\nopen RootingSamples\n\nnamespace RootingSamplesChallenge\n\nvariable {α : Type*} [Fintype α]\n\n'
+    prefix='open scoped BigOperators\nopen RootingSamples\n\nnamespace RootingSamplesChallenge\n\nvariable {α β : Type*} [Fintype α] [Fintype β]\n\n'
     challenge='import Mathlib\n\nopen scoped BigOperators\nnamespace RootingSamples\n'+BEGIN+shared+END+'\nend RootingSamples\n\n'+prefix
-    solution='import RootingSamples.Main\n\n'+prefix
+    solution='import RootingSamples.ExtensionMain\n\n'+prefix
     for name,args in TARGETS.items():
         statement=header(sources,name)
         challenge+=statement+' := by\n  sorry\n\n'
         solution+=statement+' := by\n  exact RootingSamples.'+name+' '+args+'\n\n'
     challenge+='end RootingSamplesChallenge\n'
     solution+='end RootingSamplesChallenge\n'
-    audit='import RootingSamples.Main\n\n'+''.join('#print axioms RootingSamples.'+n+'\n' for n in TARGETS)
+    audit='import RootingSamples.ExtensionMain\n\n'+''.join('#print axioms RootingSamples.'+n+'\n' for n in TARGETS)
     comparator={'challenge_module':'RootingSamples.Challenge',
                 'solution_module':'RootingSamples.Solution',
                 'theorem_names':['RootingSamplesChallenge.'+n for n in TARGETS],

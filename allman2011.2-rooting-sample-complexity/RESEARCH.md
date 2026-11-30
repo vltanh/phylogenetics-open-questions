@@ -1,6 +1,6 @@
 # Selection, novelty and remaining questions
 
-Research date: 29 November 2026. Target: `allman2011.2` in `questions.tsv`.
+Research dates: 29–30 November 2026. Target: `allman2011.2` in `questions.tsv`.
 
 ## Exact question and selection
 
@@ -31,16 +31,26 @@ Primary-literature searches included `"unrooted gene trees" "lower bound" rootin
 
 The reused input is ADR's complete fifteen-category coalescent law (Appendix B.2 and Table 5). The standard finite-testing inequalities are proved directly in the draft rather than cited as new statistical principles.
 
-The contribution is the exact affinity for two rootings of this positive-length family, its uniform scale throughout all three branch regimes, the resulting lower bound against every randomized full-observation estimator, and the matching minimax likelihood test. All three parameters remain variable; no zero-length limiting species tree is used as the actual instance. The law's three changed pairs include both the large `A` pair and two small `C` pairs, preventing the rare informative outcomes from being discarded in the bound.
+The contribution is the exact affinity for two rootings of this positive-length family, its uniform scale throughout all three branch regimes, the lower bound against every randomized full-observation estimator, a matching signed-count test that does not use branch parameters, and the explicit full-observation extension to every taxon count. All three parameters remain variable; no zero-length limiting species tree is used as the actual instance. The law's three changed pairs include both the large `A` pair and two small `C` pairs, preventing the rare informative outcomes from being discarded in the bound.
 
 The exact classifier and risk recursion make the result directly evaluable. Their general program correctness and bit complexity are not formalized; the source theorem concerns the finite categorical likelihood test and arbitrary competing tests.
 
 ## What remains open
 
 1. Determine the worst family over all rooted quintets and the sharp leading constants of its minimax threshold.
-2. Determine the optimal dependence on the number of taxa, shortest branch and longest path. Simply adding taxa to these instances is insufficient: the added gene-tree topology can supply root information.
-3. Design and analyze an efficient general rooting estimator matching the full minimax rate on broad classes of trees with unknown branch parameters.
+2. Determine the optimal general dependence on taxon count, shortest branch and longest path. The new arbitrary-clade family gives a lower bound at every taxon count with an isolation-stem cost; it does not solve the full joint worst-case problem or give matching bounds for all shorter stems.
+3. Extend the parameter-free signed-count test from the specified two candidate root families to a general rooting search, with matching rates on broader classes of trees.
 4. Extend the information calculation to multiple lineages per species, imperfectly estimated gene topologies, or observations retaining gene branch lengths.
 5. Compile and independently kernel-check the Lean draft, run the axiom audit and Comparator/NanoDa, and obtain specialist review of the theorem and novelty.
 
-The current result was strengthened from a one-parameter obstruction to a uniform three-parameter theorem, from a selected statistic to the complete fifteen-cell experiment, and from a one-sided lower bound to a matching finite-sample minimax test. Further general-tree extensions were stopped rather than asserted without a law-level argument.
+The first version was strengthened from a one-parameter obstruction to a uniform three-parameter theorem, from a selected statistic to the complete fifteen-cell experiment, and from a one-sided lower bound to a matching finite-sample minimax test.
+
+## Extension completed on 30 November
+
+The continuation established a full-law arbitrary-taxon extension. Replace taxon a by any resolved k-taxon clade and give it an isolation stem t. The classical Kingman tail is at most 3(k−1)exp(−t)/(k+1), uniformly over prior clade histories. On successful collapse, the full unrooted gene tree is a common random grafting of the original quintet; failure is allowed arbitrary root-dependent laws. This gives the actual affinity comparison beta_full ≥ (1−failure) beta_core. Exact representative restriction gives the upper test. The sufficient condition t≥log(72/epsilon) yields the same sample order for every n=k+4, without a log n stem cost. The added observations are retained throughout the lower-bound proof.
+
+The uniform tail coefficient is classical, credited to J. F. C. Kingman, *On the genealogy of large populations* (1982), [DOI 10.2307/3213548](https://doi.org/10.2307/3213548). It is not claimed as a new result. The source includes its recurrence-and-integral proof and explicit averaging over a finite distribution of entering lineage counts.
+
+The upper test was further simplified to the sign of N6+N9−N5−N12. Its exact ternary law has affinity 1−2g_C and the same upper constant 108. The decision rule therefore needs no branch lengths and still works pointwise when the two roots have different unknown nuisance parameters. It is not claimed to be the exact minimax rule on the full observation.
+
+Independent enumeration verified the conditional grafting law and representative marginal for eight positive-length six/seven-taxon candidate models, retaining all 105/945 complete gene-tree outcomes. Extra taxa strictly improved affinity in the examples, confirming why the explicit exception bound is necessary. The remaining uncertainty is mathematical generalization and formal compilation, not an assumed absence of added information.

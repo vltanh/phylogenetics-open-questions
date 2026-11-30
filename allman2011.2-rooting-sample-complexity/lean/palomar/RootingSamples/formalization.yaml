@@ -8,8 +8,12 @@ project:
     positive-length three-parameter family of rooted species-tree quintets. The explicit
     complete fifteen-category laws have affinity deficit comparable uniformly to
     exp(-(x+5y)) (1-exp(-6z))^2. Finite product proofs bound every randomized test and
-    show that the symmetric likelihood-ratio test is minimax. This is a partial answer
-    to catalogue question allman2011.2, not a solution of its unrestricted general-tree version.
+    show that the symmetric likelihood-ratio test is minimax. A signed-count test attains
+    the same upper order without knowing branch parameters. A common-channel and arbitrary
+    contamination theorem extends the lower bound to full observations at every taxon count
+    after grafting any resolved clade with isolation stem t at least log(72/epsilon),
+    independently of clade size. The collapse envelope is proved from the explicit standard
+    holding-time recurrence. This remains a partial answer to allman2011.2.
   authors: ["The-Anh Vu-Le"]
   responsible_maintainers: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
@@ -25,13 +29,15 @@ sources:
   - title: "An exponential information barrier for rooting species trees from unrooted gene topologies"
     authors: ["The-Anh Vu-Le"]
     type: original-proof
-    location: "docs/paper.pdf; Theorem 1.1, Lemma 2.1, Theorem 3.1, Lemma 4.1, equations (4)-(5)"
+    location: "docs/paper.pdf; Theorems 1.1-1.2 and 6.1, Lemmas 2.1, 4.1, 5.1-5.2, Theorem 3.1, equations (4)-(5)"
     relationship: formalizes
     note: >-
       The accompanying research draft. The formalization is a complete source-level draft,
-      not compiled or kernel-verified. All numbered new mathematical statements have exact
-      target declarations; the finite program and arithmetic-operation count are explanatory
-      consequences rather than a program-refinement theorem.
+      not compiled or kernel-verified. Analytical statements have exact finite-law/channel
+      and recurrence targets. The paper gives the hand proof of the tree-valued MSC
+      instantiation, whose identities are explicit source hypotheses, not hidden axioms.
+      The finite programs and operation counts are explanatory checked consequences rather
+      than program-refinement theorems.
   - title: "Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent"
     authors: ["Elizabeth S. Allman", "James H. Degnan", "John A. Rhodes"]
     id: "doi:10.1007/s00285-010-0355-7"
@@ -60,6 +66,19 @@ sources:
     author_endorsement: not-contacted
     note: "Published generic clock-free identifiability result that led us to exclude the initially considered Tian 2017 direction."
 
+  - title: "On the genealogy of large populations"
+    authors: ["J. F. C. Kingman"]
+    id: "doi:10.2307/3213548"
+    type: article
+    location: "Journal of Applied Probability 19, Supplement A (1982), 27-43"
+    relationship: background
+    author_endorsement: not-contacted
+    note: >-
+      The pair-merger construction, exponential holding times, sampling consistency and
+      classical uniform collapse-tail bound. The tail coefficient is not claimed as new;
+      its analytic recurrence proof is included for source correspondence. The new rooting
+      application budgets the information in arbitrary full-taxon grafts.
+
 related_formalizations:
   - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-10-04-000005&version=1"
     relationship: other
@@ -70,8 +89,13 @@ status:
     Source-reviewed uncompiled draft. Covers the explicit full categorical laws, cell
     inequalities, exact affinity, uniform information scale, arbitrary randomized tests on
     complete finite products, minimax likelihood symmetry, positive branch substitutions,
-    and logarithmic necessary/sufficient sample thresholds. The stochastic MSC-to-table
-    correspondence is a cited external mathematical result. No compilation, kernel check,
+    and logarithmic necessary/sufficient sample thresholds. Also proves common-channel
+    affinity, arbitrary exceptional laws, complete-sample marginal and risk lifting, the
+    isolation tail from an explicit continuous recurrence, finite prior-count averaging,
+    and the parameter-free signed-count rule including differing nuisance lengths. The
+    MSC-to-table correspondence is cited; the new tree-valued grafting and restriction
+    identities are proved on paper and exposed as finite-law hypotheses in Lean. No
+    compilation, kernel check,
     axiom audit, Comparator, NanoDa or registry submission has been run. The listed standard
     axioms are the permitted/expected dependency set, not a computed axiom report.
   sorry_count: 0
@@ -94,6 +118,18 @@ status:
       sorry_count: 0
       comparator_config: "palomar/RootingSamples/comparator.json"
 
+    - declaration: "RootingSamples.isolated_expansion_bounds"
+      file: "RootingSamples/ExtensionMain.lean"
+      sorry_count: 0
+      comparator_config: "palomar/RootingSamples/comparator.json"
+      literature_dependencies:
+        - statement: "The unnumbered MSC applications instantiate the finite-law hypotheses of Theorem 1.2 and the explicit continuous recurrence of Lemma 5.2."
+          source: "Kingman (1982) and ADR (2011), with the complete unnumbered clade-instantiation argument in paper Section 5; the numbered statements expose the exact source hypotheses, not axioms."
+    - declaration: "RootingSamples.parameter_free_unknown_upper"
+      file: "RootingSamples/SignTest.lean"
+      sorry_count: 0
+      comparator_config: "palomar/RootingSamples/comparator.json"
+
 automation:
   methods:
     - method: agent
@@ -105,6 +141,10 @@ automation:
         identifiability. It wrote the mathematical argument, Lean draft, independent exact
         Kingman-history enumerator, executable test and paper. A separate parent agent
         reviewed the core mathematical argument and Lean source against Mathlib API signatures.
+        In the continuation, a separate source agent drafted the recurrence-integral collapse
+        proof and reviewed the channel/product module. The parent independently reviewed
+        the collapse, sign and extension modules. Exact enumeration retained every full
+        six/seven-taxon gene outcome to verify grafting and restriction.
         LaTeX was compiled and all PDF pages visually reviewed. Lean compilation was explicitly
         omitted under the user's requested draft workflow.
       cost:
@@ -126,17 +166,23 @@ fidelity:
   divergences: >-
     The numbered new paper statements match the declared finite-law theorems. The source
     proves both logarithmic sample thresholds and the elementary logarithm inequalities
-    used for the displayed uniform order. The continuous-time MSC law is credited background,
-    exactly as in the paper. The executable rational implementation and operation count are
-    separately checked explanatory consequences, not additional Lean program-refinement claims.
+    used for the displayed uniform order. The continuous-time MSC core law is credited
+    background. For the extension, Lean proves the full finite-law/channel theorem and the
+    collapse envelope from the stated continuous holding-time recurrence. The paper's
+    Markov-process argument instantiates the explicit mixture and exact-marginal hypotheses;
+    a general tree-valued MSC construction is not encoded in Lean. This process boundary is
+    stated prominently in both artifacts, not supplied by custom axioms. The executable
+    rational implementations and operation counts are separately checked explanatory
+    consequences, not additional Lean program-refinement claims.
 
 review:
   status: "agent-reviewed source draft; uncompiled"
-  reviewers: ["writing agent", "independent parent agent"]
+  reviewers: ["writing agent", "independent source agent", "independent parent agent"]
   notes: >-
-    Mathematical and source-level cross-review only. Definitions and 23 Challenge/Solution
+    Mathematical and source-level cross-review only. Definitions and 62 Challenge/Solution
     types are compared by a deterministic source checker. Independent rational enumeration
-    checks 54 coalescent laws and 3616 complete ordered samples. No human review, Lean
+    checks 54 core laws, eight full expanded candidate laws, 96 collapse tails, 1080 ternary
+    samples and complete quintet samples for both full-data and signed-count tests. No human review, Lean
     elaboration, kernel verification or registry verification is asserted. See VERIFICATION.md.
 
 alignment:
@@ -211,6 +257,124 @@ alignment:
       module: "RootingSamples.Solution"
     - source: "Equation (5): sufficient sample threshold"
       lean: "RootingSamplesChallenge.sufficient_sample_count"
+      module: "RootingSamples.Solution"
+
+    - source: "Lemma 5.1: common channel, exceptions and complete-sample restriction"
+      lean: "RootingSamplesChallenge.channel_distribution"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.1: common channel, exceptions and complete-sample restriction"
+      lean: "RootingSamplesChallenge.contaminated_distribution"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.1: common channel, exceptions and complete-sample restriction"
+      lean: "RootingSamplesChallenge.channel_affinity"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.1: common channel, exceptions and complete-sample restriction"
+      lean: "RootingSamplesChallenge.contaminated_channel_affinity"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.1: common channel, exceptions and complete-sample restriction"
+      lean: "RootingSamplesChallenge.channel_sample_lower"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.1: common channel, exceptions and complete-sample restriction"
+      lean: "RootingSamplesChallenge.marginal_expectation"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.1: common channel, exceptions and complete-sample restriction"
+      lean: "RootingSamplesChallenge.sample_marginal_expectation"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.1: common channel, exceptions and complete-sample restriction"
+      lean: "RootingSamplesChallenge.sample_risk_lift"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 1.2: explicit finite channel, exceptional mixture, collapse budget and marginal"
+      lean: "RootingSamplesChallenge.expanded_root_lower"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 1.2: explicit finite channel, exceptional mixture, collapse budget and marginal"
+      lean: "RootingSamplesChallenge.expanded_budget_lower"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 1.2: explicit finite channel, exceptional mixture, collapse budget and marginal"
+      lean: "RootingSamplesChallenge.expanded_restriction_upper"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.2 and Theorem 1.2 proof: collapse envelope and stem budget"
+      lean: "RootingSamplesChallenge.collapseCoeff_bounds"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.2 and Theorem 1.2 proof: collapse envelope and stem budget"
+      lean: "RootingSamplesChallenge.collapseCoeff_mono"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.2 and Theorem 1.2 proof: collapse envelope and stem budget"
+      lean: "RootingSamplesChallenge.collapseCoeff_rec"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.2 and Theorem 1.2 proof: collapse envelope and stem budget"
+      lean: "RootingSamplesChallenge.collapseCoeff_product"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.2 and Theorem 1.2 proof: collapse envelope and stem budget"
+      lean: "RootingSamplesChallenge.exponential_convolution"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.2 and Theorem 1.2 proof: collapse envelope and stem budget"
+      lean: "RootingSamplesChallenge.collapse_tail_bound"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.2 and Theorem 1.2 proof: collapse envelope and stem budget"
+      lean: "RootingSamplesChallenge.collapse_tail_uniform"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.2 and Theorem 1.2 proof: collapse envelope and stem budget"
+      lean: "RootingSamplesChallenge.entering_tail_bound"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.2 and Theorem 1.2 proof: collapse envelope and stem budget"
+      lean: "RootingSamplesChallenge.mixed_collapse_tail"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.2 and Theorem 1.2 proof: collapse envelope and stem budget"
+      lean: "RootingSamplesChallenge.mixed_collapse_tail_uniform"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 5.2 and Theorem 1.2 proof: collapse envelope and stem budget"
+      lean: "RootingSamplesChallenge.isolation_stem_budget"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 6.1: parameter-free ternary signed-count test and unknown nuisance lengths"
+      lean: "RootingSamplesChallenge.ternary_log_ratio"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 6.1: parameter-free ternary signed-count test and unknown nuisance lengths"
+      lean: "RootingSamplesChallenge.ternary_likelihood_sign"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 6.1: parameter-free ternary signed-count test and unknown nuisance lengths"
+      lean: "RootingSamplesChallenge.sign_is_test"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 6.1: parameter-free ternary signed-count test and unknown nuisance lengths"
+      lean: "RootingSamplesChallenge.signed_cells"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 6.1: parameter-free ternary signed-count test and unknown nuisance lengths"
+      lean: "RootingSamplesChallenge.signed_left_distribution"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 6.1: parameter-free ternary signed-count test and unknown nuisance lengths"
+      lean: "RootingSamplesChallenge.signed_right_distribution"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 6.1: parameter-free ternary signed-count test and unknown nuisance lengths"
+      lean: "RootingSamplesChallenge.sign_marginal_left"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 6.1: parameter-free ternary signed-count test and unknown nuisance lengths"
+      lean: "RootingSamplesChallenge.sign_marginal_right"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 6.1: parameter-free ternary signed-count test and unknown nuisance lengths"
+      lean: "RootingSamplesChallenge.signed_exact_affinity"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 6.1: parameter-free ternary signed-count test and unknown nuisance lengths"
+      lean: "RootingSamplesChallenge.signed_affinity_upper"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 6.1: parameter-free ternary signed-count test and unknown nuisance lengths"
+      lean: "RootingSamplesChallenge.signed_sample_upper"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 6.1: parameter-free ternary signed-count test and unknown nuisance lengths"
+      lean: "RootingSamplesChallenge.parameter_free_root_upper"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 6.1: parameter-free ternary signed-count test and unknown nuisance lengths"
+      lean: "RootingSamplesChallenge.parameter_free_expanded_upper"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 6.1: parameter-free ternary signed-count test and unknown nuisance lengths"
+      lean: "RootingSamplesChallenge.parameter_free_unknown_upper"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 1.2: explicit finite channel, exceptional mixture, collapse budget and marginal"
+      lean: "RootingSamplesChallenge.isolated_clade_lower"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 1.2: explicit finite channel, exceptional mixture, collapse budget and marginal"
+      lean: "RootingSamplesChallenge.isolated_expansion_bounds"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 1.2: explicit finite channel, exceptional mixture, collapse budget and marginal"
+      lean: "RootingSamplesChallenge.expanded_necessary_sample_count"
       module: "RootingSamples.Solution"
 
 acknowledgements: "Lean 4, Mathlib, and the cited coalescent-law authors."

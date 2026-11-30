@@ -60,6 +60,34 @@ def choose_left_probability(X, Y, r, indices):
     return F(1) if ratio > 1 else F(0) if ratio < 1 else F(1, 2)
 
 
+def choose_left_sign_probability(indices):
+    """Parameter-free test: sign of N6+N9-N5-N12, with a fair tie."""
+    _, score = sufficient_counts(indices)
+    return F(1) if score > 0 else F(0) if score < 0 else F(1, 2)
+
+
+def sign_risk(X, Y, r, m):
+    """Exact risk of the parameter-free test via a one-dimensional count DP.
+
+    Parameters are needed to evaluate its risk, never to apply the test.
+    O(m^2) rational operations and O(m) stored rational numbers.
+    """
+    if m < 0:
+        raise ValueError("Sample size must be nonnegative.")
+    p, _ = law(X, Y, r)
+    plus, minus = p[5] + p[8], p[4] + p[11]
+    steps = ((1, plus), (-1, minus), (0, 1 - plus - minus))
+    masses = {0: F(1)}
+    for _ in range(m):
+        nxt = defaultdict(F)
+        for score, mass in masses.items():
+            for step, prob in steps:
+                nxt[score + step] += mass * prob
+        masses = nxt
+    return sum((mass if score < 0 else mass / 2 if score == 0 else F(0)
+                for score, mass in masses.items()), F(0))
+
+
 def exact_risk(X, Y, r, m):
     """Exact minimax risk by a two-dimensional count DP.
 
@@ -96,6 +124,17 @@ if __name__ == "__main__":
     parser.add_argument("--Y", default="1/2")
     parser.add_argument("--r", default="63/64")
     parser.add_argument("--genes", type=int, default=10)
+    parser.add_argument("--indices", type=int, nargs="*",
+                        help="classify ADR gene-topology indices without using X,Y,r")
+    parser.add_argument("--sign-risk", action="store_true",
+                        help="evaluate the signed-count risk instead of full-data minimax risk")
     args = parser.parse_args()
-    risk = exact_risk(F(args.X), F(args.Y), F(args.r), args.genes)
-    print(f"m={args.genes}, exact minimax risk={risk}, decimal={float(risk):.12g}")
+    if args.indices is not None:
+        score = sufficient_counts(args.indices)[1]
+        decision = choose_left_sign_probability(args.indices)
+        print(f"signed count={score}, probability of choosing S0={decision}")
+    else:
+        risk = (sign_risk if args.sign_risk else exact_risk)(
+            F(args.X), F(args.Y), F(args.r), args.genes)
+        label = "signed-count risk" if args.sign_risk else "full-data minimax risk"
+        print(f"m={args.genes}, exact {label}={risk}, decimal={float(risk):.12g}")

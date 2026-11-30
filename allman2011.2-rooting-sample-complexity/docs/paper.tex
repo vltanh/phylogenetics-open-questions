@@ -13,7 +13,7 @@
 \newcommand{\eps}{\varepsilon}
 \title{An exponential information barrier for rooting species trees\newline from unrooted gene topologies}
 \author{The-Anh Vu-Le}
-\date{Research draft, 29 November 2026}
+\date{Research draft, 30 November 2026}
 
 \begin{document}
 \maketitle
@@ -32,10 +32,14 @@ and, within this two-candidate experiment, suffices to use
 independent, perfectly observed, full unrooted gene topologies. The constants
 are uniform in all three lengths, for $0<\eta\le1/16$. The lower bound covers
 every randomized estimator, even when the two candidate trees and their
-parameters are supplied. We calculate the exact Hellinger affinity and give
-finite-sample bounds and an exact likelihood test. The result is a partial
-answer to the original general-tree question; it does not characterize the
-worst case over all rooted species trees.
+parameters are supplied. A single signed count attains the upper order without
+knowing the branch lengths. The barrier persists for every taxon count after
+replacing one terminal taxon by an arbitrary resolved clade with an isolation
+stem of length at least $\log(72/\eps)$, where
+$\eps=e^{-(x+5y)}(1-e^{-6z})^2$. This stem cost is independent of clade size.
+A common-channel argument explicitly controls the information supplied by the
+extra observed taxa. The result remains a partial answer to the original
+general-tree question; it does not characterize the worst case over all trees.
 \end{abstract}
 
 \section{Question and main result}
@@ -112,6 +116,65 @@ In particular the dependence is $e^{5y}$ with $x,z$ fixed, $e^x$ with $y,z$
 fixed, and $z^{-2}$ as $z\downarrow0$ with $x,y$ fixed.
 Making $z$ large does not worsen this particular experiment: $r$ tends to one.
 Thus the location of a long branch matters, not just its presence.
+
+The next numbered result states the exact finite-law interface proved in
+Lean. Its MSC application, stated immediately afterward, is established by
+the process argument in Section~5. For any laws $u,v$, write $R_{u,v,m}$ for
+the same worst-error definition as above, with $P,Q$ replaced by $u,v$.
+
+\begin{theorem}[Common-channel extension with an isolation budget]\label{thm:expanded}
+Fix $0<X,Y,r\le1$, let $P,Q$ be the fifteen-cell laws of Section~2, and set
+$\eps=XY^5r^2$. Let $\Omega$ be any finite alphabet and let
+$K:\{1,\ldots,15\}\times\Omega\to\R$ satisfy
+$K(i,\omega)\ge0$ and $\sum_\omega K(i,\omega)=1$ for every $i$.
+Let $b_0,b_1$ be probability laws on $\Omega$, and let $\delta,t\in\R$
+satisfy $0\le\delta\le3e^{-t}$ and
+\begin{equation}\label{eq:stem}
+ t\ge\log(72/\eps).
+\end{equation}
+Set $u=(1-\delta)KP+\delta b_0$ and $v=(1-\delta)KQ+\delta b_1$, where
+$(KP)_\omega=\sum_iP_iK(i,\omega)$.
+Suppose a map $\pi:\Omega\to\{1,\ldots,15\}$ satisfies, for every $i$,
+\[
+ \sum_{\omega:\pi(\omega)=i}u_\omega=P_i,\qquad
+ \sum_{\omega:\pi(\omega)=i}v_\omega=Q_i.
+\]
+For every integer $m\ge0$ and every randomized test
+$s:\Omega^m\to[0,1]$,
+\begin{equation}\label{eq:expandedbounds}
+ \frac{(1-\eps/12)^{2m}}4
+ \le R_{u,v,m}(s),\qquad
+ R_{u,v,m}(s_{\rm sign}\circ\pi^{\otimes m})
+ \le \frac{(1-\eps/108)^m}2,
+\end{equation}
+where $s_{\rm sign}$ is the signed-count rule of Theorem~\ref{thm:sign}.
+The lower bound retains the complete observation in $\Omega$.
+\end{theorem}
+
+\paragraph{Application to arbitrary species clades.}
+Replace $a$ in both trees in \eqref{eq:trees} by any rooted binary species
+clade $\mathcal C$ on $k\ge1$ taxa, with arbitrary positive internal
+coalescent lengths. A population stem of length $t$ connects its root to the
+former parent of $a,b$. All other internal lengths remain $x,y,z$.
+Pendant durations can be chosen so that the species trees are
+contemporaneous and all branches positive. The two expanded trees have
+$n=k+4$ taxa. Their complete unrooted gene-topology laws satisfy every
+hypothesis of Theorem~\ref{thm:expanded} whenever
+$t\ge\log(72/\eps)=\log72+x+5y-2\log(1-e^{-6z})$.
+The map $\pi$ restricts to one fixed clade representative and $b,c,d,e$.
+Consequently their full-observation minimax error obeys
+\[
+ \frac{(1-\eps/12)^{2m}}4\le\widetilde R_m^*
+ \le\frac{(1-\eps/108)^m}2.
+\]
+The upper rule uses no branch lengths. The process proof below is an
+unnumbered mathematical application, not an encoded tree-valued Lean theorem.
+Thus the same $\Theta(\eps^{-1}\log(1/\eta))$ sample order holds uniformly
+in $n$, the clade topology and its internal lengths, for $0<\eta\le1/16$.
+The sufficient stem length has no $\log n$ term. This is a class of hard
+instances for every $n$, with a stated additional branch cost; it does not
+assert that arbitrary added taxa leave information unchanged or that every
+$n$-taxon species tree has this difficulty.
 
 \section{The full fifteen-cell experiment}
 
@@ -266,7 +329,225 @@ $0<\eps\le1$. The substitution \eqref{eq:eps} is valid for every positive
 $x,y,z$.
 \end{proof}
 
-\section{An executable test and the size of the barrier}
+\section{Adding arbitrary clades while retaining the full observation}
+
+We first prove a finite-experiment comparison. For a stochastic matrix $K$
+from an alphabet $\mathcal A$ to $\Omega$, write
+$(Kp)_\omega=\sum_i p_iK(i,\omega)$. No bound is imposed on the size of
+$\Omega$.
+
+\begin{lemma}[Common channel and exceptional observations]\label{lem:channel}
+Let $p,q$ be probability laws, let $K$ be one common stochastic matrix, and
+let $b_0,b_1$ be arbitrary probability laws on $\Omega$. For $0\le\delta\le1$,
+put
+\[
+ u=(1-\delta)Kp+\delta b_0,\qquad
+ v=(1-\delta)Kq+\delta b_1.
+\]
+Then
+\[
+ \beta(u,v)\ge(1-\delta)\beta(p,q),\qquad
+ R_{u,v,m}(s)\ge\frac{((1-\delta)\beta(p,q))^{2m}}4
+\]
+for every randomized test $s$ on the complete $m$-sample from $\Omega$.
+If a deterministic map $\pi:\Omega\to\mathcal A$ has marginals $p,q$
+under $u,v$, respectively, lifting any test by applying $\pi$ to each
+observation preserves both its error probabilities exactly.
+\end{lemma}
+\begin{proof}
+For each $\omega$, Cauchy--Schwarz gives
+\[
+ \sum_i\sqrt{p_iq_i}\,K(i,\omega)
+ \le\sqrt{\sum_i p_iK(i,\omega)}
+       \sqrt{\sum_i q_iK(i,\omega)}.
+\]
+Summing and using $\sum_\omega K(i,\omega)=1$ proves
+$\beta(Kp,Kq)\ge\beta(p,q)$. Nonnegativity of the exceptional laws gives
+$\sqrt{u_\omega v_\omega}\ge
+(1-\delta)\sqrt{(Kp)_\omega(Kq)_\omega}$, proving the first bound.
+Apply the arbitrary-test part of Lemma~\ref{lem:testing} and product
+affinity to obtain the second. This argument allows exceptional
+observations at every locus; it does not condition the entire sample on
+having no exceptional locus. Finally, summing by the fibers of $\pi$
+preserves a one-observation expectation. Induction on sample length proves
+the same identity for every complete-sample statistic, including each error.
+\end{proof}
+
+The needed collapse estimate is classical coalescent theory \cite{Kingman}.
+We include its scalar recurrence proof to make the constant and the formal
+process boundary explicit.
+
+\begin{lemma}[Envelope from the holding-time recurrence]\label{lem:collapse}
+Let $f_k:\R\to\R$, $k\ge2$, be continuous functions satisfying, for
+every $t\ge0$, $f_2(t)=e^{-t}$ and
+\[
+ f_{k+1}(t)=e^{-\lambda_k t}
+   +\int_0^t\lambda_k e^{-\lambda_k s}f_k(t-s)\,ds,
+ \qquad \lambda_k=\binom{k+1}{2}.
+\]
+Then for every $k\ge2$ and $t\ge0$,
+\begin{equation}\label{eq:collapse}
+ f_k(t)\le c_ke^{-t}\le3e^{-t},\qquad
+ c_k=\frac{3(k-1)}{k+1}<3.
+\end{equation}
+The coefficients increase with $k$. Set $\bar f_0=\bar f_1=0$ and
+$\bar f_j=f_j$ for $j\ge2$. For any finite probability weights $w_a$ and
+integer counts $0\le j_a\le k$, one also has
+$\sum_aw_a\bar f_{j_a}(t)\le c_ke^{-t}\le3e^{-t}$.
+\end{lemma}
+\begin{proof}
+Put $\lambda=\lambda_k$. One checks $1\le c_k<3$ and
+$(\lambda-1)c_{k+1}=\lambda c_k$.
+If $f_k(u)\le c_ke^{-u}$ for $u\ge0$, then
+\begin{align*}
+ f_{k+1}(t)
+ &\le e^{-\lambda t}
+       +\int_0^t\lambda e^{-\lambda s}c_ke^{-(t-s)}\,ds\\
+ &=c_{k+1}e^{-t}+(1-c_{k+1})e^{-\lambda t}
+ \le c_{k+1}e^{-t}.
+\end{align*}
+The displayed integral equality follows from the antiderivative
+$-c_{k+1}e^{-t}e^{(1-\lambda)s}$. The base case is equality, proving the
+bound by induction. Since $c_k=3-6/(k+1)$ increases, each term of the
+weighted average is bounded by $c_ke^{-t}$; the weights sum to one.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:expanded}]
+The stem hypothesis gives $\delta\le3e^{-t}\le\eps/24<1$, so $u,v$ are
+probability laws. Lemma~\ref{lem:channel} and
+Theorem~\ref{thm:affinity} give
+\[
+ \beta(u,v)\ge(1-\delta)(1-\eps/24)\ge1-\eps/12.
+\]
+The arbitrary-test product bound proves the first inequality in
+\eqref{eq:expandedbounds}. The assumed exact marginal identities transport
+the signed-count upper bound of Theorem~\ref{thm:sign}, giving the second.
+\end{proof}
+
+\paragraph{Kingman instantiation of the recurrence.}
+For $k$ lineages in one population, let $T_k$ be their time to one ancestor.
+The next holding time with $j$ lineages is exponential with rate
+$\binom j2$, independently of the subsequent holding times \cite{Kingman}.
+Thus the survival functions $f_k(t)=\Pr(T_k>t)$ for $t\ge0$ have continuous
+extensions to $\R$ and satisfy the recurrence in Lemma~\ref{lem:collapse}.
+Indeed, condition on the first holding time: if it exceeds $t$ no merger
+occurs, and otherwise the remaining process starts with one fewer lineage.
+Hence $\Pr(T_k>t)\le c_ke^{-t}<3e^{-t}$. An arbitrary prior clade history
+induces a finite distribution on its entering count; the weighted part of
+the lemma gives the same bound, with failure probability zero at one lineage.
+This standard process construction is the input to the formal recurrence
+theorem; Lean indexes its functions by $n=k-2$.
+
+\begin{proof}[Proof of the arbitrary-clade MSC application]
+Let $G$ be the event that all lineages from $\mathcal C$ coalesce to one
+before the upper endpoint of its stem, and put $\delta=\Pr(G^c)$.
+The clade populations and the isolation stem are identical in the two
+species trees and are disjoint from the other populations below their
+attachment. Their history, and hence $\delta$, therefore has the same law
+under both roots. At most $k$ lineages enter the stem, so
+The preceding Kingman instantiation gives $\delta\le3e^{-t}$; for $k=1$ it
+is zero.
+
+\emph{The complete law on $G$.}
+Condition on $G$ and the entire genealogy within the clade and stem. At
+the upper endpoint there is one composite lineage, carrying some rooted
+gene topology $H$ on the clade taxa. The subsequent coalescent starts with
+that lineage and the lineage from $b$. The independent population processes
+above this fixed boundary have precisely the original quintet law: their
+rates depend on the lineages present, not on their descendant labels or
+earlier merger times. The core genealogy is consequently independent of
+$H$ conditional on $G$, and its unrooted law is $P$ or $Q$.
+
+Forgetting the overall root after attaching $H$ to the terminal core lineage
+gives the same unrooted tree as grafting $H$ onto the leaf $a$ of the
+unrooted core tree. Thus, drawing $H$ from its common conditional law and
+performing this graft defines a common stochastic matrix $K$ into the
+\emph{full} $n$-taxon outcome space. The conditional laws on $G$ are
+$KP,KQ$. The laws on $G^c$ may be different; denote them by $b_0,b_1$.
+They yield the exact mixtures of Lemma~\ref{lem:channel}. A zero-probability
+conditional component can be assigned any probability law.
+
+\emph{The exact representative marginal.}
+Keep one clade leaf and $b,c,d,e$, and erase all other leaves. In each
+population, two lineages carrying distinct retained ancestral blocks merge
+at rate one. A merger involving at most one retained block leaves the
+retained partition unchanged. Consequently the transition rate between
+each pair of distinct retained partitions is exactly the rate in their
+ordinary Kingman coalescent. This gives sampling consistency directly from
+the pair-merger construction \cite{Kingman}. Below the old $a,b$ attachment,
+the retained clade contributes only one lineage, so its entire clade and
+stem path affects no retained merger probability. The retained species
+process is precisely the original quintet. Restriction and forgetting the
+gene-tree root commute, giving marginal laws $P,Q$ for every stem length,
+including on samples containing failed-collapse loci.
+
+The mixtures, common channel, collapse bound and exact marginal identities
+are all the hypotheses of Theorem~\ref{thm:expanded}; applying it gives the
+claimed full-observation minimax bounds. No assumption that the added taxa
+are uninformative has been used.
+\end{proof}
+
+For a given finite $k\ge2$, the smaller requirement
+$t\ge\log(24c_k/\eps)$ also suffices. The uniform version
+\eqref{eq:stem} avoids even a dependence on $k$. Stems below these sufficient
+thresholds can supply additional information; no matching lower order is
+asserted for all shorter stems.
+
+\section{A parameter-free test and the size of the barrier}
+
+Use the ADR indexing of Section~2 and form just one integer,
+\[
+ D_m=N_6+N_9-N_5-N_{12}.
+\]
+Choose $S_0$ when $D_m>0$, $S_1$ when $D_m<0$, and use a fair coin at zero.
+For an expanded tree, first restrict every gene tree to a fixed clade
+representative and $b,c,d,e$. No branch parameters or fitted weights occur
+in this rule.
+
+\begin{theorem}[Signed-count upper bound]\label{thm:sign}
+For every valid $X,Y,r$, the worst error of this rule is at most
+$(1-\eps/108)^m/2$. The same upper bound holds after representative
+restriction of any expanded full observation having the original quintet
+marginal, with no isolation-stem assumption needed for the upper bound.
+If the two candidate roots have different unknown nuisance parameters,
+both with signal at least $\eps_0>0$, the same rule has worst error at most
+$(1-\eps_0/108)^m/2$.
+\end{theorem}
+\begin{proof}
+Map cells $6,9$ to $+1$, cells $5,12$ to $-1$, and every other cell to zero.
+The resulting three-cell distributions are
+\begin{equation}\label{eq:ternary}
+ p_+=(2(C+\Delta),\,2C,\,1-4C-2\Delta),\qquad
+ p_-=(2C,\,2(C+\Delta),\,1-4C-2\Delta).
+\end{equation}
+Here $0<2C<2(C+\Delta)$, and the neutral probability is at least $1/3$:
+$4C+2\Delta\le4(C+\Delta)\le2XY/3\le2/3$.
+The sample log-likelihood ratio is
+$D_m\log((C+\Delta)/C)$, whose coefficient is positive for every parameter
+choice. The signed-count rule is therefore the symmetric likelihood test
+for this projected experiment, including the fair tie. Its exact affinity is
+\[
+ \beta(p_+,p_-)=1-2g_C.
+\]
+The upper square-root-gap inequality in \eqref{eq:rootgap} and
+$C+\Delta\le XY/6$ give
+$\Delta^2\le(2XY/3)g_C$, hence $2g_C\ge\eps/108$.
+Lemma~\ref{lem:testing} proves the desired upper bound. Exact marginal
+restriction preserves its errors on the full data. Finally, the test is
+the same at every parameter choice, so its two one-sided bounds can be
+combined even when the nuisance parameters differ between the hypotheses.
+\end{proof}
+
+This rule is minimax for its three-cell projection and attains the sample
+order of the complete-observation problem. We do not assert that it is the
+exact minimax full-data test. Applying it needs one signed counter; the
+program in \texttt{checks/root\_test.py} accepts the fifteen-category
+indices and returns the exact decision probability, without a branch-length
+argument. Its risk evaluator uses a one-dimensional recursion with
+$O(m^2)$ rational operations and $O(m)$ stored rational numbers.
+
+For comparison, the exact full-data minimax test from
+Theorem~\ref{thm:main} does use the supplied parameters.
 
 Let $N_i$ be the counts of the fifteen topologies. For $0<X,Y,r\le1$,
 $A,C,\Delta$ are positive, and the full log-likelihood ratio is
@@ -318,24 +599,40 @@ $1/16$ & $4\log2$ & $160{,}938{,}258$ & $460{,}501{,}186$\\
 
 \section{Scope, verification and remaining questions}
 
-This draft contributes a uniform sharp sample \emph{order} for a full
-three-parameter family and a lower bound against arbitrary estimators. It
-does not identify the sharp leading constant of the minimax sample threshold,
-the worst family among all quintets, the global dependence on taxon count,
-or the optimal worst-case function of the shortest branch and longest path.
-Extra taxa can supply information; attaching them without analysing the
-resulting law would not justify an unrestricted-$n$ lower bound. Extending
-the present result to such classes remains open.
+This draft contributes a uniform sharp sample \emph{order} for a
+three-parameter core family, hard full-observation instances at every taxon
+count, and a matching upper test that does not estimate branch parameters.
+The arbitrary-clade extension pays the explicit isolation-stem cost
+\eqref{eq:stem}. We do not identify the sharp leading constant, the worst
+family among all quintets, or the optimal general worst-case function of
+taxon count, shortest branch and longest path. The result also leaves open
+uniform lower bounds when the added clade's stem is constrained to be short.
 
 The Lean development proves the algebra of the explicit fifteen-cell laws,
 their normalization and nonnegativity, the exact affinity, the uniform
 inequalities, and the arbitrary finite-product randomized-testing statements.
-The continuous-time MSC-to-table correspondence is the cited ADR result,
-not re-formalized here. The independent check program derives the table
+It now also proves the common-channel and arbitrary-contamination comparison,
+complete-sample marginal identities, the collapse envelope from the explicit
+continuous holding-time recurrence, and the parameter-free sign test.
+The continuous-time MSC-to-table correspondence is the cited ADR result.
+The tree-valued Markov construction is not encoded in Lean: the full grafting
+factorization and representative marginal are proved above on paper, and
+are explicit finite-law hypotheses of the source theorem. The collapse
+recurrence likewise exposes its standard exponential-holding-time input;
+its analytic envelope is proved in Lean source. These are the precise
+process boundaries, not additional Lean axioms.
+
+The independent check program derives the base table
 anew by enumerating Kingman merging histories using exact rational
 pure-death transition probabilities; it agrees for both rootings at 27
 positive parameter triples. These finite checks support the correspondence
-and indexing but do not replace ADR's general derivation.
+and indexing but do not replace ADR's general derivation. New checks enumerate
+eight expanded candidate models on six and seven taxa, retaining all 105
+and 945 unrooted gene outcomes. They verify the good-event grafting law and
+representative marginal exactly, and confirm that extra taxa can strictly
+increase information at finite stems. We also check 96 collapse tails up
+to 25 entering lineages and the signed-count rule on 27 parameter triples,
+1,080 complete ternary samples and 3,616 complete quintet samples.
 
 \begin{center}
 \begin{tabular}{ll}
@@ -354,6 +651,16 @@ Theorem~\ref{thm:main} & \texttt{root\_sample\_lower}, \texttt{root\_sample\_upp
  & \texttt{positive\_branch\_lower}, \texttt{positive\_branch\_upper}\\
 Equations (\ref{eq:mnecessary})--(\ref{eq:msufficient}) & \texttt{necessary\_sample\_count},\\
  & \texttt{sufficient\_sample\_count}, \texttt{negative\_log\_bounds}\\
+Lemma~\ref{lem:channel} & \texttt{channel\_affinity}, \texttt{channel\_sample\_lower},\\
+ & \texttt{sample\_marginal\_expectation}, \texttt{sample\_risk\_lift}\\
+Lemma~\ref{lem:collapse} & \texttt{collapse\_tail\_bound}, \texttt{collapse\_tail\_uniform},\\
+ & \texttt{collapseCoeff\_mono}, \texttt{isolation\_stem\_budget}\\
+Theorem~\ref{thm:expanded} & \texttt{isolated\_expansion\_bounds},\\
+ & \texttt{expanded\_necessary\_sample\_count}\\
+Theorem~\ref{thm:sign} & \texttt{signed\_exact\_affinity}, \texttt{ternary\_likelihood\_sign},\\
+ & \texttt{parameter\_free\_root\_upper},\\
+ & \texttt{parameter\_free\_expanded\_upper},\\
+ & \texttt{parameter\_free\_unknown\_upper}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -397,5 +704,10 @@ E.~S.~Allman, C.~Long and J.~A.~Rhodes.
 Phylogenomic models from tree symmetries.
 \emph{SIAM Journal on Applied Algebra and Geometry} 8 (2024), 114--137.
 \href{https://doi.org/10.1137/23M1558872}{doi:10.1137/23M1558872}.
+
+\bibitem{Kingman}
+J.~F.~C.~Kingman. On the genealogy of large populations.
+\emph{Journal of Applied Probability} 19, Supplement A (1982), 27--43.
+\href{https://doi.org/10.2307/3213548}{doi:10.2307/3213548}.
 \end{thebibliography}
 \end{document}
