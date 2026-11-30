@@ -1,0 +1,265 @@
+\section{A hidden-root model on arbitrary trees}\label{sec:tree-model}
+
+Let $\mathcal T$ be a finite rooted tree with $n\ge3$ labeled leaves, at least
+two children at every internal vertex, and no unobserved unary vertices.
+The root is a string of $m\ge1$ independent uniform signs; both its letters
+and its fixed integer length $m$ are unknown. Each biological edge $e$ has
+parameters
+\[
+ 0<p_e\le1,\qquad 0<\rho_e\le1,\qquad 0\le u_e\le1.
+\]
+Independently for each input symbol $x$, the edge inserts a fresh uniform sign
+with probability $u_e$, then retains $x$ with probability $p_e$ and, if retained,
+multiplies it by an independent sign of mean $\rho_e$. The resulting pieces are
+concatenated in input order. All edge draws are independent conditional on
+their parent strings. Empty strings emit empty strings. These literal finite
+string channels compose along edges; their composition need not be a single
+channel of the same three-parameter form.
+
+Put $s_e=p_e+u_e$, $a_e=p_e\rho_e$, and
+$v_e=p_e(1-p_e)+u_e(1-u_e)$. Our nondegeneracy assumption is
+\begin{equation}\label{eq:strict-indel}
+ v_e>0\quad\text{for every edge whose child is internal}.
+\end{equation}
+Pendant edges may have zero variance, including $p_e=u_e=1$.
+An internal edge with $u_e=1$ is permitted when $p_e<1$.
+
+For an observed string $y$, use only its length and composition:
+\[
+ L(y)=|y|,\qquad S(y)=N_+(y)-N_-(y),\qquad
+ Q(y)=\frac{S(y)^2-L(y)}2,\qquad T(y)=L(y)S(y).
+\]
+Here $Q$ is the sum of sign products over \emph{all unordered pairs} of positions;
+it is not a contiguous two-mer statistic. Thus all four quantities are functions
+of the observed one-mer counts. The main result uses the following population
+moments, over independent root strings and all edge channels:
+\begin{equation}\label{eq:tree-observations}
+ M_i=\E L_i;\quad
+ W_{ij}=\E L_iL_j,\ C_{ij}=\E S_iS_j,\ D_{ij}=\E Q_iQ_j,\
+ Z_{ij}=\E T_iS_j,\ Z_{ji}=\E S_iT_j\quad(i<j).
+\end{equation}
+There are $n+5\binom n2$ scalar statistics of degree at most four in observed
+lengths and one-mer counts. Independent replicated loci must share the same
+root length, tree, and edge parameters. No positional homology is observed.
+
+\begin{theorem}[Arbitrary-tree reconstruction]\label{thm:tree}
+In the model above, the moments~\eqref{eq:tree-observations} uniquely determine
+the rooted leaf-labeled topology, the unknown root length $m$, and every
+edge's survival and insertion probabilities $(p_e,u_e)$. They also determine
+every pure substitution path product
+\[
+ R^{\rm sub}_{ij}=\prod_{e\in\operatorname{path}(i,j)}\rho_e
+\]
+and hence the additive attenuation distance
+$d_{ij}=-\log R^{\rm sub}_{ij}$.
+If the root has at least three children, all individual $\rho_e$ are determined.
+If the root has two children, all individual correlations away from those two
+edges and the product of their correlations are determined. The selected
+moments depend on the two root-edge correlations only through their product.
+
+The reconstruction is explicit and uses polynomially many arithmetic operations
+and comparisons in $n$. The formulas remain valid at $m=1$ and at $u_e=1$
+subject to~\eqref{eq:strict-indel}. Zero substitution lengths are permitted;
+topology is recovered from the indel moments.
+\end{theorem}
+
+The proof is divided into literal-string probability identities, an ancestral
+mean inverse, a rooted hierarchy reconstruction, and local edge inverses.
+This decomposition is also the organization of the Lean draft. The polynomial
+operation count concerns the population inverse, not the statistical cost of
+estimating its inputs.
+
+\section{Literal-string moment identities}\label{sec:tree-moments}
+
+For a path from a vertex $w$ to a descendant $i$, define
+\[
+ g_{wi}=\prod_{e:w\leadsto i}s_e,\qquad
+ a_{wi}=\prod_{e:w\leadsto i}a_e,\qquad
+ b_{wi}=\sum_{e:w\leadsto i}(1-p_e)
+                  \prod_{f\text{ strictly below }e\text{ on the path}}s_f.
+\]
+Empty products are one and $b_{ii}=0$.
+Let $M_w=\E L_w$, $V_w=\Var L_w$, and $H_w=\E L_w^2=V_w+M_w^2$.
+
+\begin{lemma}[One-edge regressions and uniformity]\label{lem:tree-channel}
+For every fixed input string $x$ and an edge with parameters $(p,\rho,u)$,
+\begin{align*}
+ \E[L'\mid x]&=sL,& \E[S'\mid x]&=aS,&
+ \E[Q'\mid x]&=a^2Q,\\
+ \E[T'\mid x]&=a\{sT+(1-p)S\},&
+ \E[(L')^2\mid x]&=s^2L^2+vL.
+\end{align*}
+For an arbitrary path, the first three factors become $g$, $a_{wi}$ and
+$a_{wi}^2$, and
+$\E[T_i\mid x_w]=a_{wi}(g_{wi}T_w+b_{wi}S_w)$.
+At every vertex the letters are independent uniform signs conditional on its
+length. Consequently
+\[
+ \E S_w^2=M_w,\qquad
+ \E Q_w^2=(H_w-M_w)/2,\qquad
+ \E[L_wS_w^2]=H_w.
+\]
+\end{lemma}
+\begin{proof}
+Write the one-site output length and sign sum as $\ell=B+D$ and
+$h=BZ+DxE$, with independent Bernoulli insertion/survival indicators.
+Then $\E\ell=s$, $\E h=ax$, and
+$\E(\ell h)=a(1+u)x$. For different input positions the outputs are independent.
+Expanding the length square gives $s^2L^2+vL$. Expanding the product of total
+length and total sign sum gives the usual cross-site term $asLS$ and the
+same-site correction $a(1-p)S$. Distinct-site sign products give $a^2Q$;
+the possible inserted/surviving pair at a single input site has mean zero.
+Induction on the edge list proves the path identities and the displayed
+suffix-product formula for $b$.
+
+Conditional on any survival/insertion history, the output letters from an iid
+uniform input are independent uniform signs. Their conditional distribution
+depends only on the resulting length. This property is preserved under channel
+composition. For $\ell$ independent uniform signs,
+$\E S^2=\ell$, $\E S^4=3\ell^2-2\ell$ and
+$\E Q^2=\ell(\ell-1)/2$. Averaging over the random length proves the claims.
+The formal proof constructs the finite distribution of literal lists, proves
+this mixture identity, and evaluates its moments; uniformity is not assumed
+at internal vertices.
+\end{proof}
+
+\begin{proposition}[Actual tree pair moments]\label{prop:tree-fork}
+Let $w$ be the last common ancestor of leaves $i,j$. Write
+$g_i=g_{wi}$, $a_i=a_{wi}$, $b_i=b_{wi}$, and likewise for $j$. Then
+\begin{align*}
+ M_i&=g_iM_w,& W_{ij}&=g_ig_jH_w,\\
+ C_{ij}&=a_ia_jM_w,& D_{ij}&=a_i^2a_j^2(H_w-M_w)/2,\\
+ Z_{ij}&=a_ia_j(g_iH_w+b_iM_w).
+\end{align*}
+These are moments of the jointly generated leaf strings on the whole tree.
+\end{proposition}
+\begin{proof}
+Integrate every unobserved sibling subtree out of the finite joint probability
+law. Its total mass is one. Along the ancestral path to $w$ this leaves its
+actual marginal string law; below $w$ the selected paths are conditionally
+independent given that string. Applying Lemma~\ref{lem:tree-channel} and its
+uniform moment identities gives the formulas. This marginalization is proved
+for every test function in the Lean draft, before specialization to these
+moments. Edge-free reassociation of a fork permits arbitrary multifurcations
+without inserting artificial evolutionary edges.
+\end{proof}
+
+\section{The constructive inverse}\label{sec:tree-inverse}
+
+\begin{theorem}[Recovering ancestral means and path intercepts]\label{thm:tree-inverse}
+For $w=\operatorname{lca}(i,j)$ put
+\begin{align}
+ r_{ij}&=\frac{W_{ij}-M_iM_j}{M_iM_j},\label{eq:r}\\
+ \widehat M_{ij}&=\frac1{1+r_{ij}-2D_{ij}/C_{ij}^2},\label{eq:M}\\
+ B_{wi}&=\frac{Z_{ij}}{C_{ij}}-M_i(1+r_{ij}).\label{eq:B}
+\end{align}
+Then $r_{ij}=V_w/M_w^2$, $\widehat M_{ij}=M_w$, and $B_{wi}=b_{wi}$.
+In particular the denominator in~\eqref{eq:M} is positive.
+Along an edge $w\to v$,
+\begin{equation}\label{eq:height-increment}
+ \frac{V_v}{M_v^2}=\frac{V_w}{M_w^2}+
+                  \frac{v_e}{s_e^2M_w}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+All $M_w,g_i,a_i$ are positive. Substitute Proposition~\ref{prop:tree-fork}:
+$r_{ij}=V_w/M_w^2$ and
+$2D_{ij}/C_{ij}^2=H_w/M_w^2-1/M_w$.
+Their difference in~\eqref{eq:M} is exactly $1/M_w$.
+Similarly $Z_{ij}/C_{ij}=g_iH_w/M_w+b_i$;
+subtracting $M_i(1+r_{ij})=g_iH_w/M_w$ leaves $b_i$.
+The one-edge length identities give
+$M_v=s_eM_w$ and $V_v=s_e^2V_w+v_eM_w$, proving
+\eqref{eq:height-increment}.
+\end{proof}
+
+\begin{theorem}[Recovering the rooted hierarchy]\label{thm:tree-topology}
+The matrix $r_{ij}$ determines all clades of $\mathcal T$, including
+multifurcations. The root height is zero. Every internal clade $A$ of height
+$h_A=V_A/M_A^2$ is, for any pivot $i\in A$,
+\[
+ A=\{i\}\cup\{j\ne i:r_{ij}\ge h_A\}.
+\]
+Its height occurs among the pairwise entries inside $A$. The matrix thus
+determines the rooted topology, and every internal mean $M_A$ is obtained
+from any pair with last common ancestor $A$ using~\eqref{eq:M}.
+\end{theorem}
+\begin{proof}
+Internal heights strictly increase along proper ancestral descent by
+\eqref{eq:height-increment} and~\eqref{eq:strict-indel}. For $i,j\in A$,
+their last common ancestor is in $A$, so $r_{ij}\ge h_A$. For $i\in A$
+and $j\notin A$ it is a proper ancestor of $A$, so $r_{ij}<h_A$.
+Every internal vertex has two distinct child subtrees, and choosing one leaf
+from each witnesses its height. The clade family, together with all singletons,
+uniquely specifies the rooted tree. Equivalently, at any clade its children
+are the equivalence classes of $i=j$ or $r_{ij}>h_A$.
+The root length is fixed, so its variance and height are zero. These arguments
+also cover distinct incomparable clades with equal heights.
+\end{proof}
+
+\begin{proposition}[Every insertion and survival parameter]\label{prop:tree-edges}
+For an edge $w\to v$, choose a leaf $i$ below $v$. Obtain $B_{wi}$ from a
+pair whose last common ancestor is $w$. If $v$ is internal, obtain $B_{vi}$
+from a pair whose last common ancestor is $v$; if $v=i$ is a leaf, put
+$B_{vi}=0$. Then
+\begin{equation}\label{eq:edge-inverse}
+ p_e=1-(B_{wi}-B_{vi})\frac{M_v}{M_i},\qquad
+ u_e=\frac{M_v}{M_w}-p_e.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The path recurrence gives
+$b_{wi}=g_{vi}(1-p_e)+b_{vi}$, and $g_{vi}=M_i/M_v>0$.
+Equation~\eqref{eq:edge-inverse} follows by subtraction and division.
+For a pendant edge this reduces to $p_e=1-B_{wi}$.
+The growth ratio gives $p_e+u_e=M_v/M_w$. These formulas use no positive
+insertion-free probability, so $u_e=1$ causes no singularity.
+\end{proof}
+
+\begin{proposition}[Pure substitution correction and root ambiguity]\label{prop:tree-metric}
+With $w=\operatorname{lca}(i,j)$ and the recovered $p_e$,
+\begin{equation}\label{eq:rho-path}
+ \frac{C_{ij}}{M_w\prod_{e\in\operatorname{path}(i,j)}p_e}
+       =\prod_{e\in\operatorname{path}(i,j)}\rho_e.
+\end{equation}
+The negative logarithm is additive. Every individual edge correlation of the
+unrooted tree obtained by suppressing a degree-two root is determined, even
+when some correlations equal one. At a degree-two root the selected moments
+identify only the product of its two correlations; all feasible factorizations
+of that product give the same selected moments when other parameters are fixed.
+\end{proposition}
+\begin{proof}
+Cancel the survival products from the formula for $C_{ij}$. The logarithm of
+a positive product is the sum of logarithms. At a pendant edge choose two
+other leaves in different branches at its internal endpoint. If its correlation
+is $a$ and the other two branch products are $b,c$, the observed products give
+$a^2=(ab)(ac)/(bc)$. At an internal edge choose two leaves in different incident
+branches on each side. If its correlation is $r$ and those branch products
+are $a,b,c,d$, then
+$r^2=(arc)(brd)/((ab)(cd))$. Positive square roots give unique correlations.
+All these divisions are legal, including when the answer is one.
+
+If the root has two children, a leaf-to-leaf path uses both root edges or
+neither. For a pair in different root children, the formulas of
+Proposition~\ref{prop:tree-fork} therefore depend only on their correlation
+product. For a pair in the same child, their common ancestor's conditional
+uniform string law and length moments do not depend on any ancestral
+substitution correlation. Thus no statistic in~\eqref{eq:tree-observations}
+separates the two root correlations beyond their product. When that product is
+one its only feasible factorization is $(1,1)$; otherwise a continuum is
+possible. We do not assert equality of complete leaf-sequence laws from this
+selected-moment argument.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:tree}]
+Compute~\eqref{eq:r}--\eqref{eq:B}, reconstruct the clades, recover all internal
+means and hence $m=M_{\rm root}$, apply~\eqref{eq:edge-inverse} on every edge,
+and finally apply~\eqref{eq:rho-path}. Each step is uniquely specified by the
+observed moments, and the preceding results establish its validity. Enumerating
+pair witnesses, threshold clades, and paths involves only polynomially many
+operations. The explicit rational implementation additionally checks all supplied
+pair intercepts and all substitution path factorizations against the recovered
+parameters. Its correctness is supported by exact checks; Python refinement
+and runtime are not Lean theorems.
+\end{proof}
+

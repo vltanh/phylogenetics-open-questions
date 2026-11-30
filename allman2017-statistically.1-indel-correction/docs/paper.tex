@@ -7,68 +7,198 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\E}{\mathbb E}
 \newcommand{\Var}{\operatorname{Var}}
-\title{Hidden-ancestor indel parameters from overlapping count contrasts}
-\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\title{Hidden-root tree reconstruction from length and composition moments}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI ChatGPT agents}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-For a finite Bernoulli insertion--deletion channel with symmetric substitutions,
-we prove that overlapping one- and two-mer count contrasts and sequence-length
-moments identify all nine branch parameters of a three-leaf star whose uniform
-ancestral sequence is hidden. The common ancestral length is prescribed. The
-proof derives exact finite two-leaf moments, including the contribution of
-ancestral sites deleted in both lineages. Length means and variances identify
-unordered survival/insertion pairs; second count moments label those roots.
-For two leaves we characterize the entire ambiguity: at most four indel
-labelings, each with a determined substitution-correlation product. A positive
-example shows that this ambiguity can change that product. Three leaves remove
-it whenever insertion-free probabilities and substitution correlations are
-positive. An observed-ancestor inverse is retained as a supporting result.
-All numbered statements have matching source-reviewed Lean proof drafts and
-independent Palomar targets. These are exact population-moment and parameter
-identifiability results. They do not establish general-tree reconstruction or
-consistency from a single increasing-length sequence.
+We give an explicit alignment-free inverse for an arbitrary rooted tree under
+independently parameterized finite Bernoulli insertion, deletion and symmetric
+substitution channels. The ancestral string is hidden, iid uniform, and of
+unknown fixed length. A collection of $n+5\binom n2$ population moments of leaf
+lengths and one-mer counts, of degree at most four, identifies the rooted
+topology, the ancestral length, every insertion and survival probability, and
+a pure-substitution additive tree distance. Individual substitution correlations
+are recovered except for the product ambiguity at a degree-two root. The
+condition is positive offspring variance on internal edges, with positive
+survival and substitution correlations; root length one, insertion probability
+one, multifurcations, and zero substitution lengths are allowed. The key inverse
+recovers the expected length at each last common ancestor and a mixed-moment
+path intercept. We derive the moments from an actual finite joint law of emitted
+leaf strings. Supporting results give the exact shared-deletion correction for
+overlapping two-mers and its complete two-leaf labeling ambiguity. A rational
+population reconstruction, exact literal-string checks, source-reviewed Lean
+drafts, and independent Palomar challenges accompany the paper. No Lean
+compilation or single-long-sequence consistency claim is made.
 \end{abstract}
 
-\section{Question and previous work}
+\section{Question and relation to previous work}
 
 Allman, Rhodes, and Sullivant~\cite{ARS} ask for theoretically justified
 alignment-free corrections under explicit insertion/deletion models, catalogue
-question \texttt{allman2017-statistically.1}. We use a scalar sign contrast of
-an overlapping $k$-mer count vector. The observation is directly computable
-from counts; it differs from the squared Euclidean count distance of~\cite{ARS}.
-Our main result addresses a hidden ancestral sequence and independent terminal
-channels on a three-leaf star. It remains a partial answer to the broader
-phylogenetic question.
+question \texttt{allman2017-statistically.1}. Theorem~\ref{thm:tree} supplies
+an explicit correction for arbitrary trees in a branch-specific finite channel.
+It uses nonlinear moments of one-mer composition and length, rather than the
+squared Euclidean count distance in~\cite{ARS}. The output includes a pure
+substitution tree metric and an exact population reconstruction algorithm.
+The theorem resolves this stated model class; extensions to other indel models
+and useful finite-sample phylogenetic estimators remain separate questions.
 
-Daskalakis and Roch~\cite{DR} already use centered block correlations for
-alignment-free reconstruction with indels. First-order centered correlations and
-Walsh orthogonality are established tools. Hera, Medvedev, Koslicki, and
-Blanca~\cite{Hera25,Hera26} already give mutation-rate estimators in a geometric
-insertion model. Their analysis starts with a known input sequence and counts
-ancestral spans with specified mutation histories; their 2026 inversion also uses
-nonuniform ancestral composition. Our finite Bernoulli insertion model,
-uniform random hidden ancestor, directly observed count contrasts, and
-replicated-locus population regime differ from those settings.
+Daskalakis and Roch~\cite{DR} already derive centered-sign regressions, ancestral
+fork correlations and alignment-free reconstruction under indels. We do not
+claim those principles or a general centered-correlation tree metric as new.
+Xue, Legried, and Fan~\cite{XLF} already prove joint identifiability of ancestral
+sequence, phylogeny and mutation rates under binary TKF91. Their Theorems 2--3
+use length and one-mer moments, and their tree result uses length covariance.
+Thus neither joint indel identifiability nor recovering phylogeny from length
+moments is new in general. Their fixed unknown ancestor and common-rate
+continuous-time setting differ from our hidden iid root and independently
+parameterized finite branches. Averaging a fixed-root inverse over uniform
+ancestral letters does not preserve its substitution information.
 
-Xue, Legried, and Fan~\cite{XLF} already prove joint identifiability of root
-sequence, phylogeny and mutation rates in a binary TKF91 model. Their construction
-uses three length moments for indel rates and ancestral length, then second-order
-one-mer moments for substitution. Thus neither joint identifiability nor finite
-moment inversion under indels is new in general. Their fixed unknown ancestor
-and continuous-time rate model differ from our uniformly random ancestor and
-independently parameterized finite Bernoulli branches. Their theorem does not
-directly imply the particular two-mer formula or ambiguity characterized here.
+The proposed addition is the explicit degree-four inverse
+\eqref{eq:M} for each ancestral mean, combined with the degree-three intercept
+\eqref{eq:B}. Together these identify individual finite-channel indel parameters
+on arbitrary trees and remove indels from the observed substitution path
+products. The root length is not supplied. The exact overlapping two-mer
+shared-gap formula, two-leaf ambiguity, and known-length three-leaf resolution
+are retained as supporting results in the appendices.
 
-The proposed addition is the exact overlapping two-mer shared-deletion formula,
-its complete two-leaf label ambiguity, and its resolution with three leaves.
-Targeted primary-source and repository searches did not identify the same result.
-No exhaustive priority certification or human peer review has occurred.
+Hera, Medvedev, Koslicki, and Blanca~\cite{Hera25,Hera26} already give mutation-rate
+estimators in a geometric insertion model, using known input sequences and
+ancestral-span statistics; their 2026 inversion also uses nonuniform ancestral
+composition. Our observation regime and finite edge channel differ. Targeted
+primary-source and repository searches did not identify these combined inverse
+formulas, but exhaustive priority review and human peer review remain pending.
+The population/replicated-locus regime is essential: fixed-$k$ identifiability
+does not imply reconstruction from one growing sequence~\cite{Fan}.
 
-\section{Model and the principal result}
+\input{tree-section}
 
-Let $X_0,\ldots,X_{m-1}$ be independent uniform signs. The ancestor $X$ is
+\section{Computation, formal correspondence, and limits}\label{sec:verification}
+
+The command \texttt{checks/tree\_reconstruct.py} accepts exact rational population
+moments and returns the rooted hierarchy, unknown ancestral length, every indel
+parameter, all substitution path products, and squared edge correlations on the
+root-suppressed tree. It checks all inferred path intercepts and substitution
+products against every supplied pair. Floating logarithms are presentation
+values; the moment inverse and parameter comparisons are exact rational
+operations. No estimator that projects noisy empirical moments onto this model
+is supplied. The simpler observed-ancestor and two-leaf diagnostic prototypes
+remain in the package.
+
+Independent enumeration constructs literal strings and integrates their finite
+probability laws before computing moments. Ten cases cover stars, balanced
+trees, a caterpillar, a multifurcating tree, root lengths one and two, and
+insertion-probability-one boundaries. They check 19,490 weighted emitted strings,
+331 one-edge regressions, 55 pair-moment records, 102 recovered indel parameters,
+55 recovered substitution paths, and 45 recovered substitution edges. A binary
+root-factorization example preserves the selected moments. Deliberately
+incompatible substitution products and mixed intercepts are rejected.
+The older overlapping-window suite checks 66 two-leaf cases, 169,752 conditional
+string records, 768 label cases, and nine known-length three-leaf inversions.
+
+The new formal probability model uses actual \texttt{List Bool} outputs, finite
+weighted distributions, recursive edge channels, and their entire joint leaf
+law. Its pair marginal theorem integrates unused branches for every test
+function. The topology module represents a rooted tree by its laminar family of leaf
+clades. A further composition theorem, \texttt{recoverHierarchy\_from\_actual\_tree},
+feeds the length moments of one common joint leaf law into this reconstruction.
+It takes a structural certificate identifying leaf routes, branching contexts,
+and ancestral paths with clades; strict heights are derived from positive
+edge variances, and no covariance identity is a certificate field. The
+reconstruction itself reads only the observed moment matrix.
+Automatic construction of this certificate from an arbitrary tree, global
+selection of all edge-inverse witnesses, and refinement of the Python program
+are not supplied. Thus the draft has a genuine stochastic-to-topology composition
+but does not claim one kernel-verified all-parameter executable.
+All analytic moment laws used by the inverse are derived from the literal
+probability model rather than postulated.
+The following correspondence records the proof's modular scope explicitly.
+
+\begin{center}\small
+\begin{longtable}{p{.25\linewidth}p{.66\linewidth}}
+\toprule Paper result & Principal Lean declarations\\\midrule
+\endfirsthead
+\toprule Paper result & Principal Lean declarations\\\midrule
+\endhead
+Lemma~\ref{lem:tree-channel} &
+\texttt{channel\_\allowbreak{}mean\_\allowbreak{}length}, \texttt{channel\_\allowbreak{}mean\_\allowbreak{}sign},
+\texttt{channel\_\allowbreak{}mean\_\allowbreak{}pair}, \texttt{channel\_\allowbreak{}mean\_\allowbreak{}mixed},
+\texttt{channel\_\allowbreak{}mean\_\allowbreak{}length\_\allowbreak{}sq}; path regressions,
+\texttt{uniform\_\allowbreak{}channel}, \texttt{uniform\_\allowbreak{}along}, uniform moments\\
+Proposition~\ref{prop:tree-fork} &
+\texttt{tree\_\allowbreak{}pair\_\allowbreak{}random\_\allowbreak{}root}, \texttt{tree\_\allowbreak{}observed\_\allowbreak{}fork\_\allowbreak{}moment},
+\texttt{fork\_\allowbreak{}sign\_\allowbreak{}moment}, \texttt{fork\_\allowbreak{}pair\_\allowbreak{}moment},
+\texttt{fork\_\allowbreak{}length\_\allowbreak{}moment}, \texttt{fork\_\allowbreak{}mixed\_\allowbreak{}moment}\\
+Theorem~\ref{thm:tree-inverse} &
+\texttt{fork\_\allowbreak{}relative\_\allowbreak{}variance\_\allowbreak{}recovered},
+\texttt{fork\_\allowbreak{}ancestral\_\allowbreak{}mean\_\allowbreak{}recovered},
+\texttt{fork\_\allowbreak{}intercept\_\allowbreak{}recovered}, \texttt{root\_\allowbreak{}length\_\allowbreak{}recovered},
+\texttt{observed\_\allowbreak{}tree\_\allowbreak{}ancestor\_\allowbreak{}mean},
+\texttt{observed\_\allowbreak{}tree\_\allowbreak{}path\_\allowbreak{}intercept},
+\texttt{observed\_\allowbreak{}tree\_\allowbreak{}relative\_\allowbreak{}variance}, \texttt{node\_\allowbreak{}variance\_\allowbreak{}step},
+\texttt{normalized\_\allowbreak{}variance\_\allowbreak{}increment}\\
+Theorem~\ref{thm:tree-topology} &
+\texttt{node\_\allowbreak{}relative\_\allowbreak{}variance\_\allowbreak{}strict},
+\texttt{recoverHierarchy\_\allowbreak{}exact}, \texttt{hierarchy\_\allowbreak{}identified},
+\texttt{root\_\allowbreak{}height\_\allowbreak{}is\_\allowbreak{}min}, \texttt{root\_\allowbreak{}branch\_\allowbreak{}equivalence},
+\texttt{recoverHierarchy\_\allowbreak{}from\_\allowbreak{}actual\_\allowbreak{}tree}\\
+Proposition~\ref{prop:tree-edges} &
+\texttt{observed\_\allowbreak{}pendant\_\allowbreak{}survival}, \texttt{observed\_\allowbreak{}internal\_\allowbreak{}survival},
+\texttt{observed\_\allowbreak{}pendant\_\allowbreak{}insertion},
+\texttt{observed\_\allowbreak{}internal\_\allowbreak{}insertion\_\allowbreak{}from\_\allowbreak{}recovered\_\allowbreak{}survival}\\
+Proposition~\ref{prop:tree-metric} &
+\texttt{observed\_\allowbreak{}pure\_\allowbreak{}correlation},
+\texttt{observed\_\allowbreak{}tree\_\allowbreak{}substitution\_\allowbreak{}distance},
+\texttt{pendant\_\allowbreak{}correlation\_\allowbreak{}square}, \texttt{internal\_\allowbreak{}correlation\_\allowbreak{}square},
+\texttt{positive\_\allowbreak{}correlation\_\allowbreak{}square\_\allowbreak{}injective},
+\texttt{binary\_\allowbreak{}root\_\allowbreak{}product\_\allowbreak{}gauge} (path-product algebra)\\
+Theorem~\ref{thm:tree} & Composition of the preceding results at the stated
+representation boundary; the rational implementation is checked separately.\\
+Theorem~\ref{thm:star} & \texttt{three\_\allowbreak{}leaf\_\allowbreak{}star\_\allowbreak{}identifiable}\\
+Lemmas~\ref{lem:bridge}, \ref{lem:gap} &
+\texttt{two\_\allowbreak{}leaf\_\allowbreak{}window\_\allowbreak{}moment},
+\texttt{two\_\allowbreak{}leaf\_\allowbreak{}conditional\_\allowbreak{}cross\_\allowbreak{}moment},
+\texttt{adjacent\_\allowbreak{}originals\_\allowbreak{}gap\_\allowbreak{}iff}, \texttt{history\_\allowbreak{}adjacent\_\allowbreak{}gap}\\
+Theorem~\ref{thm:leafmoments} &
+\texttt{two\_\allowbreak{}leaf\_\allowbreak{}exact\_\allowbreak{}one}, \texttt{two\_\allowbreak{}leaf\_\allowbreak{}exact\_\allowbreak{}two},
+\texttt{exact\_\allowbreak{}length\_\allowbreak{}moment}, \texttt{exact\_\allowbreak{}length\_\allowbreak{}variance},
+\texttt{gap\_\allowbreak{}polynomial\_\allowbreak{}positive}\\
+Theorem~\ref{thm:fiber} &
+\texttt{leaf\_\allowbreak{}observation\_\allowbreak{}equivalence},
+\texttt{nonboundary\_\allowbreak{}label\_\allowbreak{}classification},
+\texttt{correlation\_\allowbreak{}product\_\allowbreak{}recovered},
+\texttt{positive\_\allowbreak{}correlation\_\allowbreak{}factorization}\\
+Proposition~\ref{prop:collision} & \texttt{two\_\allowbreak{}leaf\_\allowbreak{}observational\_\allowbreak{}collision}\\
+Theorem~\ref{thm:ancestor} &
+\texttt{exact\_\allowbreak{}one\_\allowbreak{}moment}, \texttt{exact\_\allowbreak{}two\_\allowbreak{}moment},
+\texttt{recovered\_\allowbreak{}parameters}, \texttt{feasible\_\allowbreak{}iff\_\allowbreak{}exists}\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+Proof drafts are reviewed as source, with no proof admissions outside the
+independent Challenge placeholders. Lean compilation, kernel dependency
+auditing, Comparator, and NanoDa have not run; elaboration errors may remain.
+The mathematical theorem is restricted to the finite channel and strict
+internal variance condition stated above. It does not address general TKF91,
+geometric insertions, zero-variance internal edges, nonuniform composition,
+within-locus rate mixtures, single-long-sequence consistency, or finite-sample
+accuracy. The binary model also applies to the balanced DNA sign projection
+$A,C\mapsto1$, $G,T\mapsto-1$ under a uniform four-state symmetric substitution
+channel; the formal alphabet is binary.
+
+\paragraph{Attribution.} The-Anh Vu-Le directed the project. OpenAI ChatGPT agents
+developed the proposed results, manuscript, Lean drafts and checks. No human
+verification, Palomar submission or acceptance, or source-author endorsement
+is claimed.
+
+\appendix
+\section{Supporting overlapping-window results}
+
+Let $X_0,\ldots,X_{m-1}$ be independent uniform signs. In this supporting star model, the ancestor $X$ is
 \emph{not observed}; its length $m\geq2$ is known. Branch $j$ has survival
 probability $p_j$, insertion probability $u_j$, and substitution correlation
 $\rho_j$. Independently at every ancestral position $i$, draw
@@ -304,66 +434,6 @@ Averaging gives the formulas. Substitution proves recovery and injectivity.
 Conversely the displayed inequalities give valid recovered parameters and
 substitution returns the input moments. The proof includes $u=1$ and $b=0$.
 \end{proof}
-
-\section{Scope, computation, and formal correspondence}
-
-Count contrasts require linear time in the observed strings and constant
-storage for the chosen one- and two-mer statistics. The population two-leaf
-inverse enumerates four label candidates after solving two quadratics; three
-leaves use positive square roots to resolve all parameters. The executable
-checks implement both reconstructions. A prototype reads independent replicated
-leaf pairs and reports candidate moment residuals; it does not claim confidence
-bounds or repair infeasible empirical moments by statistical projection.
-
-The ancestral length is a prescribed model parameter. Estimation of an unknown
-ancestral length is outside these statements. A star is a restricted tree shape;
-the terminal Bernoulli channel is not asserted to be closed under composition
-along multiple edges. No additive general-tree metric, TKF91 result,
-single-sequence consistency, or statistical efficiency theorem is claimed.
-The distinction between population moments and a growing single fixed-$k$ count
-vector is essential in view of Fan, Legried, and Roch~\cite{Fan}.
-
-The Lean model explicitly sums finite product masses and represents each output
-by its ordered active slots. Its weighted count identities establish the
-observable one- and two-mer contrasts. A further refinement to an emitted Lean
-\texttt{List} or \texttt{String} is not formalized. Independent rational checks
-construct literal emitted strings before counting their overlapping words.
-The three-leaf theorem uses the three pairwise marginal observations; the
-independent star channels have exactly these two-leaf marginals.
-
-\begin{center}\small
-\begin{tabular}{p{.27\linewidth}p{.64\linewidth}}\toprule
-Numbered result & Principal Lean declarations\\\midrule
-Theorem~\ref{thm:star} & \texttt{three\_leaf\_star\_identifiable}\\
-Lemma~\ref{lem:bridge} & \texttt{two\_leaf\_window\_moment},\\
- & \texttt{two\_leaf\_conditional\_cross\_moment}\\
-Lemma~\ref{lem:gap} & \texttt{adjacent\_originals\_gap\_iff},\\
- & \texttt{history\_adjacent\_gap}\\
-Theorem~\ref{thm:leafmoments} & \texttt{two\_leaf\_exact\_one}, \texttt{two\_leaf\_exact\_two},\\
- & \texttt{exact\_length\_moment}, \texttt{exact\_length\_variance},\\
- & \texttt{gap\_polynomial\_positive}\\
-Theorem~\ref{thm:fiber} & \texttt{leaf\_observation\_equivalence},\\
- & \texttt{nonboundary\_label\_classification},\\
- & \texttt{correlation\_product\_recovered},\\
- & \texttt{positive\_correlation\_factorization}\\
-Proposition~\ref{prop:collision} & \texttt{two\_leaf\_observational\_collision}\\
-Theorem~\ref{thm:ancestor} & \texttt{exact\_one\_moment}, \texttt{exact\_two\_moment},\\
- & \texttt{recovered\_parameters}, \texttt{feasible\_iff\_exists}\\\bottomrule
-\end{tabular}
-\end{center}
-The source contains no added assumption standing in for the probability bridge
-and no proof admissions outside the independent Challenge placeholders. Lean
-compilation, kernel dependency auditing, Comparator, and NanoDa have not run.
-The proof source has been reviewed as a draft; elaboration errors may remain.
-The exact checks include 66 two-leaf channel cases, 169,752 conditional emitted
-string records, 768 label cases, and nine three-leaf star reconstructions from
-74,556 additional conditional emitted string records. All nine branch parameters
-are recovered in every star case, including the repeated-root and selected
-boundary regimes covered by Theorem~\ref{thm:star}.
-
-\paragraph{Attribution.} The-Anh Vu-Le directed the project. OpenAI Codex developed
-the proposed results, manuscript, Lean draft and checks. No human verification,
-Palomar submission or acceptance, or source-author endorsement is claimed.
 
 \begin{thebibliography}{9}
 \bibitem{ARS} E. S. Allman, J. A. Rhodes, and S. Sullivant.
