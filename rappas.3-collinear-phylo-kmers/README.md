@@ -5,11 +5,21 @@
 Question [`rappas.3`](https://doi.org/10.1093/bioinformatics/btz068) asks whether
 retaining the reference positions of phylo-k-mers can improve placement on longer
 reads. This package now proves a strict conditional accuracy separation on one
-finite evolutionary tree, alongside a precise position-aware objective and an
-exact certifying optimizer. General biological accuracy remains open.
+finite evolutionary tree, and an unconditional fixed-k saturation mechanism
+under independent random sites. It also supplies a precise position-aware
+objective and an exact certifying optimizer. General biological accuracy remains open.
 
 ## Results
 
+- **Unconditional fixed-k saturation.** With supplied fixed JC tree parameters,
+  `N` independent reference blocks of length `k` yield complete database
+  saturation except with probability at most
+  `δ = 4^k (1 − (53/2048)^k)^N`. Every deterministic classifier given both
+  complete databases and the raw query, without the reference profiles, obeys
+  `1 ≤ 2R + δ`, including arbitrary query-dependent tie decisions.
+  Full positional joint Bayes error is at most
+  `(1023/1024)^(Nk) / 2`. This removes the rare-conditioning assumption for
+  the stated model. The coupon bound may be loose or vacuous at practical lengths.
 - **One finite tree, both ghost types, every k.** On a symmetric three-tip
   Jukes–Cantor tree, two candidate branches have identical complete phylo-k-mer
   databases after maximizing over all positions and both midpoint/pendant
@@ -64,9 +74,14 @@ result has a matching Lean statement and source proof.
 | Proposition 11: finite Bayes rule and common factors | `JC.bayes_le_decision`, `JC.bayes_decision_attains`, `JC.constant_decision_risk`, `JC.common_factor_risk`, `JC.full_read_risk`, mass identities |
 | Theorem 12: exact one-pair accuracy gain | `JC.pair_bayes_risk`, `JC.pair_strict_gain`, `JC.full_read_one_pair_risk`, `JC.tied_vote_risk`, `JC.independent_tie_risk` |
 | Theorem 13: repeated-block finite risk bound | `JC.budget_certificate`, `JC.repeated_risk_bound`, `JC.full_read_risk_bound`, `JC.full_read_strict_gain`, envelope identities |
+| Theorem 14: literal saturation certificate | `JC.posterior_cap`, `JC.posterior_unanimous`, `JC.full_database_cap`, `JC.covered_saturates`, flattening identities |
+| Theorem 15: finite saturation probability | `JC.iid_misses`, `JC.coupon_failure`, `JC.uncovered_probability`, `JC.saturation_probability`, finite-event identities |
+| Theorem 16: unconditional tied-vote lower bound | `JC.joint_reference_marginal`, `JC.decision_event_lower`, `JC.tied_saturation_risk` |
+| Theorem 17: unconditional positional Bayes bound | `JC.joint_read_total`, `JC.site_envelope_certificate`, `JC.site_envelope_total`, `JC.sample_envelope_total`, `JC.unconditional_bayes_bound` |
+| Theorem 18: databases plus raw-query information bound | `JC.database_swap`, `JC.joint_read_swap`, `JC.invariant_event_risk`, `JC.swap_invariant_saturation_risk`, `JC.database_query_risk`, literal swap identities |
 
 The independent [Challenge](lean/palomar/Collinear/Challenge.lean) imports only
-Mathlib and contains four copied definition blocks and 68 intentional proof holes.
+Mathlib and contains six copied definition blocks and 109 intentional proof holes.
 The [Solution](lean/palomar/Collinear/Solution.lean) restates the same signatures
 and proves them from the local library. The canonical proofs and Solution have
 no admissions, custom axioms or `native_decide`.
@@ -108,12 +123,15 @@ risk and general rational bound. Its `bayes_error(m)` enumerator is for small
 finite checks and has exponential runtime; it is not the placement algorithm.
 The likelihood comparison itself uses one pass through known-position profile
 rows.
+`joint_profile_likelihoods(columns, read)` handles arbitrary observed reference
+columns under the supplied tree and returns both exact joint likelihoods.
 
 ## Reproduce
 
 ```sh
 python3 checks/verify.py
 python3 checks/verify_tree.py
+python3 checks/verify_saturation.py
 python3 lean/scripts/sync_statements.py --check
 latexmk -pdf -interaction=nonstopmode -halt-on-error -cd docs/paper.tex
 ```
@@ -131,6 +149,10 @@ They compare 16 complete window multisets and 680 word scores, enumerate all
 1,024 full five-base reads in the smallest nontrivial background example, and
 check exact repeated risks through three marker pairs. The reproducible record
 is [continuation/tree_verification.json](continuation/tree_verification.json).
+The saturation checks verify all 512 posterior caps, all 256 joint-envelope
+inequalities, exact joint Bayes risks for one and two sites, 168 saturated word
+scores over complete sliding windows, and exact finite coupon-event probabilities.
+They are recorded in [continuation/saturation_verification.json](continuation/saturation_verification.json).
 
 For downstream Lean verification, with the pinned toolchain installed:
 
@@ -148,16 +170,15 @@ is claimed.
 
 ## Remaining work
 
-The continuation closes the simultaneous finite-tree realization gap and proves
-strict positional Bayes gains in the specified conditional model. The original
-question remains **Partial**: neither this family nor the optimizer establishes
-general empirical accuracy, unknown-offset/indel robustness, unconditional
-statistical consistency over random references, or calibrated uncertainty.
-The conditioning alignment may become rare as its length grows. Equal branch
-scores alone do not imply that every classifier inspecting the common score or
-raw query fails; the chance-risk theorem explicitly concerns fixed or
-read-independent tie decisions. Real-data index integration and long-read
-evaluation remain substantive tasks.
+The continuations close simultaneous finite-tree realization and rare conditioning
+for the specified model. The original question remains **Partial**: the full
+positional Bayes rule is distinct from the anchor optimizer, and general empirical
+accuracy, unknown offsets, indels, estimated-parameter robustness and calibrated
+uncertainty remain open. The unconditional result fixes `k`, uses full-length
+known-coordinate iid reads, and supplies the true tree parameters. Re-estimating
+parameters from each random alignment may break the exact ties. The finite
+saturation bound need not be useful at realistic lengths. Real-data integration
+and long-read evaluation remain substantive tasks.
 
 The-Anh Vu-Le directed this work. OpenAI Codex agents drafted and reviewed the
 mathematics, code, paper and Lean sources. No human line-by-line review is claimed.

@@ -1,7 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,microtype,longtable}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -24,6 +24,11 @@ positions and both prescribed ghost types. For a conditional full-length ungappe
 read model, their vote scores always tie, whereas positional Bayes error is
 $1401/3872<1/2$ for one informative pair and at most
 $\tfrac12(1024/1089)^m$ for $m$ pairs. A fixed tie rule has error $1/2$.
+We then remove the conditioning: with independent random reference sites and
+fixed $k$, unanimous reference blocks force complete database saturation with
+an explicit finite failure bound. Every deterministic classifier given only these
+databases and the raw query has a positive asymptotic error lower bound, while full positional joint Bayes error
+is at most $\tfrac12(1023/1024)^n$ for read/reference length $n$.
 Separately, we specify a position-retaining anchor objective with same-diagonal
 overlaps and no double counting. A finite recurrence and independently checkable
 certificate give its exact optimum; a reference implementation uses a sweep and
@@ -476,15 +481,181 @@ score or the raw read must fail. The chance-risk comparison here is explicitly
 for a fixed or read-independent tie rule. The positional rule is the full-profile
 Bayes rule, not the anchor objective from Sections 2--3.
 
+\section{Unconditional independent-site saturation}
+The preceding conditioning family may be rare as it lengthens. We now draw the
+reference sites themselves independently from the same finite tree. Fix $k>0$
+and let the reference and full ungapped query have length $n=Nk$, where $N\geq0$.
+The two candidate branches again have equal prior, the tree and edge parameters
+are known, and the full-length assumption fixes the query coordinates.
+The reference-column law is $L(c)$ for $c=(a,b,c')\in\{A,C,G,T\}^3$, independent
+of the candidate. Partition the reference into $N$ disjoint blocks of $k$ sites.
+All source database scores still maximize over \emph{every sliding window},
+not just these disjoint blocks.
+
+Fixed-$k$ statistical obstructions have substantial prior work.
+Fan, Legried and Roch prove impossibility of consistent phylogeny reconstruction
+from fixed-$k$ counts under a two-state model \cite{fan}. Our claim is the narrower
+source-specific mechanism below: a four-state RAPPAS maximum-over-position and
+both-ghost database becomes constant on two known placement branches. The
+probability argument is an elementary coupon-collection union bound. Neither
+generic fixed-$k$ inconsistency nor the union-bound method is claimed as new.
+
+Write $M=85/106$ and $a_0=53/2048$. For each DNA word $w$ of length $k$, its
+\emph{unanimous block} consists of reference columns $(w_i,w_i,w_i)$.
+Let $E$ be the event that every one of the $4^k$ unanimous blocks occurs among
+the chosen disjoint blocks. Let $S$ be the event that both candidates' complete
+word-score databases are constant, with score $M^k$ for every word.
+
+\begin{theorem}[Literal saturation certificate]\label{thm:saturation}
+For every reference-column pattern and DNA state, both ghost posterior
+probabilities on either candidate branch are at most $M$. For a unanimous
+column $(a,a,a)$, the midpoint probability of $a$ is exactly $M$, and the
+column's reference mass is $a_0$. Thus every word score is at most $M^k$.
+On $E$, each word has a valid sliding-window witness attaining $M^k$ on both
+branches, so $E\subseteq S$.
+\end{theorem}
+\begin{proof}
+Substituting the $64$ possible reference columns and four states into the exact
+posterior formula proves the cap for both ghosts. The unanimous identities use
+the same four-state rational calculation. Products give the window cap.
+If word $w$ appears as unanimous block $b$, its start is $bk$, and
+$bk+k\leq Nk$. This is one of the valid starts $0,\ldots,Nk-k$.
+At every offset its midpoint row assigns probability $M$ to the corresponding
+query base, so its product is $M^k$. The cap and witness prove equality even
+after including all other windows and the pendant ghost. The Lean definition
+flattens block and within-block coordinates explicitly and proves the identity
+at each index $bk+t$.
+\end{proof}
+
+\begin{theorem}[Finite saturation probability]\label{thm:saturation-prob}
+Define
+\[
+ \delta_{k,N}=4^k\left(1-a_0^k\right)^N.
+\]
+Then $\Pr(S^c)\leq\Pr(E^c)\leq\delta_{k,N}$.
+More generally, for a finite nonnegative rational law $p$ and any finite family of target outcomes
+each of mass $a$, $N$ independent draws miss at least one target with probability
+at most $|T|(1-a)^N$.
+\end{theorem}
+\begin{proof}
+A particular unanimous block has mass $a_0^k$ by independence of its sites.
+Independence of the $N$ disjoint blocks makes its absence probability exactly
+$(1-a_0^k)^N$. The union bound over $4^k$ words gives the result; absence events
+for different words need not be independent. The general statement is the same
+calculation: the complement of a target has mass $1-a$, its product event has
+mass $(1-a)^N$, and the sum of target absence probabilities bounds their union.
+These are identities and inequalities between explicit finite sums in the proof
+draft, including normalization, event complements and product-event masses.
+\end{proof}
+
+Let $R_D$ be the equal-prior error of a decision rule $D(A,q)$ on the \emph{joint}
+random reference and query. On a saturated reference, a fixed tie decision can
+depend on that reference, but is independent of the query: assume there is a
+function $b(A)$ such that $D(A,q)=b(A)$ for every $q$ whenever $A\in S$.
+Outside $S$ the rule is unrestricted.
+
+\begin{theorem}[Unconditional tied-vote lower bound]\label{thm:unconditional-lower}
+Under this assumption,
+\[
+                  1\leq 2R_D+\delta_{k,N}.                \tag{10}
+\]
+Equivalently $R_D\geq\max\{0,(1-\delta_{k,N})/2\}$.
+\end{theorem}
+\begin{proof}
+For any fixed reference, each candidate's conditional query law sums to one.
+Both joint laws therefore have the same reference marginal. On $S$, summing
+the error terms for the constant-in-query decision gives precisely half that
+reference's mass. The error contribution outside $S$ is nonnegative, so
+$R_D\geq\Pr(S)/2$. Now use $\Pr(S)+\Pr(S^c)=1$ and
+Theorem~\ref{thm:saturation-prob}. The formal statement is (10); the displayed
+nonnegative lower-bound form is the equivalent arithmetic rearrangement.
+\end{proof}
+
+For one joint observation $(c,x)$ of a reference column and query base, let
+$\pi_0(c,x)=L(c)P_0(x\mid c)$ and $\pi_1(c,x)=L(c)P_1(x\mid c)$, where
+$P_0,P_1$ are the two ghost-leaf posterior rows. Both are normalized joint laws.
+Using the earlier vector $h=(91,73,46,46)/264$, define
+\[
+ H(c,x)=
+ \begin{cases}
+ L(c)h_x,&c=X\text{ or }c=Y,\\
+ (\pi_0(c,x)+\pi_1(c,x))/2,&\text{otherwise}.
+ \end{cases}
+\]
+
+\begin{theorem}[Unconditional positional Bayes bound]\label{thm:unconditional-upper}
+For every joint state, $\pi_0(c,x)\pi_1(c,x)\leq H(c,x)^2$, and
+$\sum_{c,x}H(c,x)=1023/1024$. The joint full-reference/full-query Bayes risk
+obeys
+\[
+             R_*\leq\frac12(1023/1024)^{Nk}.              \tag{11}
+\]
+The larger-joint-likelihood decision attains this Bayes risk.
+\end{theorem}
+\begin{proof}
+For $X,Y$, the certificate is the earlier inequality $X_xY_x\leq h_x^2$
+multiplied by $L(c)^2$. For other columns it is the elementary arithmetic-mean
+square inequality. The average of the two normalized joint laws has total mass
+one. Each special column has mass $33/2048$; replacing its averaged row by
+$L(c)h$ reduces its mass by $(33/2048)(1-32/33)=1/2048$.
+The two reductions give $1023/1024$.
+Multiply the square certificates over all $Nk$ independent sites, use
+$\min(p,q)\leq\sqrt{pq}$ in its rational squared form from
+Theorem~\ref{thm:repeat-risk}, and distribute the finite sums over every
+reference and query coordinate. Their envelope mass is $(1023/1024)^{Nk}$.
+Divide by two and apply Proposition~\ref{prop:bayes} for attainment.
+\end{proof}
+
+\begin{theorem}[Database and raw-query information bound]\label{thm:database-query}
+Let $D$ be any deterministic function of the two complete branch databases and
+the raw full query. It need not break ties independently of the query. It is not
+given the raw reference alignment or posterior profile rows. Its unconditional
+equal-prior risk satisfies
+\[
+                         1\leq 2R_D+\delta_{k,N}.          \tag{12}
+\]
+\end{theorem}
+\begin{proof}
+Swap the first two reference tips in every observed column, leaving the query
+fixed. This is an involution. It preserves reference probability, exchanges the
+two joint candidate laws, swaps their database labels, and preserves saturation.
+On a saturated reference, both databases are the same constant function, so
+the classifier sees precisely the same database/query input before and after
+the swap. Its decision is therefore invariant there, even when it depends
+arbitrarily on the raw query.
+
+For completeness, pair finite observations $z$ under this involution $T$.
+Write $\pi_0(Tz)=\pi_1(z)$ and $\pi_1(Tz)=\pi_0(z)$.
+On the invariant saturation event the decision is unchanged, so the sum of its
+two unweighted error terms at $z,Tz$ equals $\pi_0(z)+\pi_1(z)$.
+Summing and using the bijection gives event error exactly $\Pr(S)/2$ after
+including the equal prior. Outside $S$ the error is nonnegative.
+Theorem~\ref{thm:saturation-prob} now gives (12). The formal proof includes the
+literal column, alignment, flattened-window, database and joint-law swap
+identities, followed by this finite invariant-event argument.
+\end{proof}
+
+For fixed $k>0$, the elementary geometric limits in (11)--(12) imply an
+asymptotic lower limit of at least $1/2$ for every classifier of these database/query inputs, while the
+positional Bayes error tends to zero. We do not infer convergence of the vote
+error from the lower bound alone. The formal targets are the finite inequalities,
+not analytic limit theorems. This removes rare conditioning for this explicit
+independent-site model, but the saturation bound may be loose or vacuous at
+practical sequence lengths, especially for larger $k$. It is not a realistic
+crossover prediction or a performance guarantee for the anchor optimizer.
+The tree parameters are fixed and supplied throughout. Re-estimating branch
+lengths separately from each random alignment is not analyzed; estimation errors
+can break the exact database equalities used in this argument.
+
 \section{Formal correspondence and limitations}
 Every numbered result has the same hypotheses, conclusion and proof in the
 source-reviewed Lean draft. No compilation, kernel axiom audit, Comparator run
-or NanoDa run was performed. The independent Challenge copies the four definition
-blocks and imports only Mathlib; its 68 proof holes are intentional. The Solution
+or NanoDa run was performed. The independent Challenge copies the six definition
+blocks and imports only Mathlib; its 109 proof holes are intentional. The Solution
 imports the proof library and restates exactly those signatures without holes.
 
-\begin{center}\small
-\begin{tabular}{@{}p{.22\linewidth}p{.72\linewidth}@{}}
+{\small
+\begin{longtable}{@{}p{.22\linewidth}p{.72\linewidth}@{}}
 \toprule
 Paper result & Lean declarations in namespace \texttt{Collinear}\\
 \midrule
@@ -501,9 +672,14 @@ Theorem~\ref{thm:tree-db} & \texttt{JC.window\_coordinates}, \texttt{JC.block\_w
 Proposition~\ref{prop:bayes} & \texttt{JC.bayes\_le\_decision}, \texttt{JC.bayes\_decision\_attains}, \texttt{JC.constant\_decision\_risk}, \texttt{JC.common\_factor\_risk}, \texttt{JC.full\_read\_risk}, and mass identities\\
 Theorem~\ref{thm:pair-risk} & \texttt{JC.pair\_bayes\_risk}, \texttt{JC.pair\_strict\_gain}, \texttt{JC.full\_read\_one\_pair\_risk}, \texttt{JC.tied\_vote\_risk}, \texttt{JC.independent\_tie\_risk}\\
 Theorem~\ref{thm:repeat-risk} & \texttt{JC.budget\_certificate}, \texttt{JC.repeated\_risk\_bound}, \texttt{JC.full\_read\_risk\_bound}, \texttt{JC.full\_read\_strict\_gain}, \texttt{JC.tied\_vote\_risk}, and envelope helpers\\
+Theorem~\ref{thm:saturation} & \texttt{JC.posterior\_cap}, \texttt{JC.posterior\_unanimous}, \texttt{JC.ref\_prob\_unanimous}, \texttt{JC.flat\_column\_at}, \texttt{JC.full\_database\_cap}, \texttt{JC.covered\_saturates}\\
+Theorem~\ref{thm:saturation-prob} & \texttt{JC.iid\_misses}, \texttt{JC.coupon\_failure}, \texttt{JC.uncovered\_probability}, \texttt{JC.saturation\_probability}, and finite-event helpers\\
+Theorem~\ref{thm:unconditional-lower} & \texttt{JC.conditional\_read\_total}, \texttt{JC.joint\_reference\_marginal}, \texttt{JC.decision\_event\_lower}, \texttt{JC.tied\_saturation\_risk}\\
+Theorem~\ref{thm:unconditional-upper} & \texttt{JC.joint\_read\_total}, \texttt{JC.site\_envelope\_certificate}, \texttt{JC.site\_envelope\_total}, \texttt{JC.sample\_envelope\_total}, \texttt{JC.unconditional\_bayes\_bound}, and product helpers\\
+Theorem~\ref{thm:database-query} & \texttt{JC.database\_swap}, \texttt{JC.joint\_read\_swap}, \texttt{JC.invariant\_event\_risk}, \texttt{JC.swap\_invariant\_saturation\_risk}, \texttt{JC.database\_query\_risk}, and swap identities\\
 \bottomrule
-\end{tabular}
-\end{center}
+\end{longtable}
+}
 
 The Python checker uses literal site unions and all predecessor inequalities.
 The finite checks include signed rational gains, repeated anchors, equal query
@@ -515,6 +691,10 @@ The tree continuation independently sums all 65,536 literal joint terms for the
 complete word scores, and enumerates all 1,024 five-base reads in the $k=2,m=1$
 case. It checks finite repeated risks through $m=3$. These computations validate
 the construction and executable; the uniform bounds come from the proofs.
+The unconditional continuation checks all 512 posterior cap inequalities and
+256 joint-envelope inequalities, 168 saturated word scores with all sliding
+windows, and exact one-/two-site joint Bayes risks. A finite-state exact event
+calculation checks the coupon bound for $k=1$ through $N=200$.
 
 The original question remains \emph{Partial}. The positive results establish a
 precise position-aware objective and an implementable certifying optimizer.
@@ -522,10 +702,12 @@ They do not establish that this anchor objective improves placement accuracy,
 choose biologically justified gap penalties, or produce calibrated uncertainty.
 The new tree construction closes the simultaneous-realization gap for a concrete
 family and proves strict conditional placement gains for full positional
-likelihoods. It does not establish unconditional statistical consistency on
-random reference alignments, a uniform advantage over broad profile classes,
-unknown-offset or indel robustness, or real-data long-read accuracy. The
-conditioning family may become rare as it lengthens. The numerical chaining
+likelihoods. The unconditional continuation proves the fixed-$k$ saturation
+mechanism and a vanishing positional-error bound on a specified random-reference
+model. A uniform advantage over broad trees/profile classes, unknown-offset or
+indel robustness, estimated-parameter robustness, and real-data long-read accuracy
+remain open. The conditional family may be rare, while the unconditional bound
+can require impractically long sequences. The numerical chaining
 core is exact for supplied rational gains; approximating logarithms changes those
 gains. A production index must preserve positions and ghost identities and may
 require more memory. An IPK adapter and long-read evaluation remain substantive
@@ -568,5 +750,9 @@ Revisiting $O(n\log\log n)$ chaining for anchored edit distance.
 A measure of asymptotic efficiency for tests of a hypothesis based on the sum
 of observations. \emph{Annals of Mathematical Statistics} 23 (1952), 493--507.
 \href{https://doi.org/10.1214/aoms/1177729330}{doi:10.1214/aoms/1177729330}.
+\bibitem{fan} W.-T. L. Fan, B. Legried and S. Roch.
+An impossibility result for phylogeny reconstruction from $k$-mer counts.
+\emph{Annals of Applied Probability} 32 (2022), 4893--4913.
+\href{https://doi.org/10.1214/22-AAP1805}{doi:10.1214/22-AAP1805}.
 \end{thebibliography}
 \end{document}

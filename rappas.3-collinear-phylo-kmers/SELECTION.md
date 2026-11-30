@@ -13,7 +13,7 @@ opens separate packages for two new questions.
 | Question | Decision |
 | --- | --- |
 | `rappas.3` (2019), PR #363 | Strengthen the existing Partial result: test the independent-profile obstruction inside a finite Jukes–Cantor tree using the source ghost construction, and quantify the benefit of positional evidence on arbitrarily long reads. Full-profile Bayes placement must be distinguished from the existing anchor optimizer; gapped-read and empirical performance remain separate. |
-| `balaban2022.2` (2022) | Pursue rate variation in TK4. General known-rate-law spectral correction is established prior art, not a new contribution. The additional target is exact reconstruction from NSB population summaries and the distinction between unknown Gamma-shape identification at unequal composition and ambiguity at balanced composition. See the package paper for the proved scope. |
+| `balaban2022.2` (2022) | Pursue rate variation in TK4. General known-rate-law spectral correction is established prior art, not a new contribution. The additional target is exact reconstruction from NSB population summaries and the distinction between unknown Gamma-shape identification at unequal composition with positive decays, and ambiguity at balanced composition or a reducible boundary. See the package paper for the proved scope. |
 | `romashchenko2023.2` (2023) | Pursue an exact nearby-matrix update algorithm, retaining occurrence-level rejected-prefix information. Explicitly account for anchor-index construction, zero probabilities, repeated updates, and worst-case output changes. |
 | `balaban2022.6`, PR #367 | Already completed in the first pass: exact streaming quotient statistics. No duplicate question package. |
 | `romashchenko2023.1`, PR #369 | Already completed in the first pass: exact all-level chained windows. No duplicate question package. |
@@ -48,6 +48,8 @@ novelty. Each package separately credits the relevant prior algorithms and theor
 - IPK/EPIK: https://doi.org/10.1093/bioinformatics/btad692
 - MISA: https://doi.org/10.1093/bioinformatics/btaa489
 - NSB: https://doi.org/10.1093/bioadv/vbac055
+- Gu–Li (1996), general reversible rate-variation correction:
+  https://doi.org/10.1073/pnas.93.10.4671
 - Waddell–Steel (1997), general reversible rate-variation correction:
   https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/ws97.pdf
 - Rachtman et al. (2022), subsampling:

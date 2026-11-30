@@ -1,5 +1,5 @@
 import Collinear.Main
-import Collinear.StatisticalRisk
+import Collinear.DatabaseRisk
 
 #print axioms Collinear.chain_score_is_union
 #print axioms Collinear.chain_ordered
@@ -13,3 +13,7 @@ import Collinear.StatisticalRisk
 #print axioms Collinear.JC.full_read_one_pair_risk
 #print axioms Collinear.JC.full_read_risk_bound
 #print axioms Collinear.JC.independent_tie_risk
+#print axioms Collinear.JC.saturation_probability
+#print axioms Collinear.JC.tied_saturation_risk
+#print axioms Collinear.JC.unconditional_bayes_bound
+#print axioms Collinear.JC.database_query_risk

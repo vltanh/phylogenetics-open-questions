@@ -78,6 +78,47 @@ TARGETS = [
     ("StatisticalRisk", "full_read_risk_bound", "m n"),
     ("StatisticalRisk", "full_read_strict_gain", "m n hm"),
     ("StatisticalRisk", "tied_vote_risk", "m n b"),
+    ("Saturation", "iid_total", "p N"),
+    ("Saturation", "event_complement", "p E"),
+    ("Saturation", "event_mono", "p E F h"),
+    ("Saturation", "event_union_bound", "p E"),
+    ("Saturation", "iid_restrict", "p E N sample"),
+    ("Saturation", "iid_event_all", "p E N"),
+    ("Saturation", "iid_misses", "p hp t N"),
+    ("Saturation", "coupon_failure", "p hp target a ha N"),
+    ("Saturation", "ref_prob_total", ""),
+    ("Saturation", "ref_prob_unanimous", "a"),
+    ("Saturation", "posterior_cap", "leaf a b c x"),
+    ("Saturation", "posterior_unanimous", "a"),
+    ("Saturation", "col_posterior_total", "leaf branch c"),
+    ("Saturation", "flat_column_at", "k N hk A b t"),
+    ("Saturation", "full_database_cap", "branch n k A w"),
+    ("Saturation", "covered_saturates", "k N hk A hA"),
+    ("Saturation", "unanimous_block_mass", "k w"),
+    ("Saturation", "reference_sample_total", "k N"),
+    ("Saturation", "uncovered_probability", "k N"),
+    ("Saturation", "saturation_probability", "k N hk"),
+    ("Saturation", "conditional_read_total", "branch k N A"),
+    ("Saturation", "joint_reference_marginal", "branch k N A"),
+    ("Saturation", "joint_read_total", "branch k N"),
+    ("Saturation", "decision_event_lower", "p q r E decision tie hp hq hd"),
+    ("Saturation", "tied_saturation_risk", "k N hk decision tie hd"),
+    ("Saturation", "joint_read_product", "branch k N z"),
+    ("Saturation", "site_envelope_certificate", "c a"),
+    ("Saturation", "site_envelope_total", ""),
+    ("Saturation", "product_envelope", "p q c h"),
+    ("Saturation", "sample_envelope_certificate", "k N z"),
+    ("Saturation", "sample_envelope_total", "k N"),
+    ("Saturation", "unconditional_bayes_bound", "k N"),
+    ("DatabaseRisk", "column_swap_identities", "c"),
+    ("DatabaseRisk", "alignment_swap_identities", "k N A"),
+    ("DatabaseRisk", "flat_column_swap", "k N A j"),
+    ("DatabaseRisk", "database_swap", "k N A branch w"),
+    ("DatabaseRisk", "saturation_swap", "k N A"),
+    ("DatabaseRisk", "joint_read_swap", "k N z branch"),
+    ("DatabaseRisk", "invariant_event_risk", "e p q E decision hp hq hE hd"),
+    ("DatabaseRisk", "swap_invariant_saturation_risk", "k N hk decision hd"),
+    ("DatabaseRisk", "database_query_risk", "k N hk rule"),
 ]
 # Correct the first target's explicit proof arguments (the site is implicit).
 TARGETS[0] = ("Main", "fresh_after", "hab hp")
@@ -86,7 +127,8 @@ TARGETS[0] = ("Main", "fresh_after", "hab hp")
 def definitions():
     blocks = []
     for file, marker in [("Defs", "SHARED"), ("Counterexample", "COUNTEREXAMPLE"),
-                         ("TreeModel", "TREE"), ("StatisticalRisk", "RISK")]:
+                         ("TreeModel", "TREE"), ("StatisticalRisk", "RISK"),
+                         ("Saturation", "SATURATION"), ("DatabaseRisk", "DATABASE_RISK")]:
         text = (ROOT / "Collinear" / f"{file}.lean").read_text()
         start, end = f"-- BEGIN {marker} DEFINITIONS", f"-- END {marker} DEFINITIONS"
         assert text.count(start) == text.count(end) == 1
@@ -103,13 +145,14 @@ def header(module, name):
 
 
 def render():
-    common = "\nnoncomputable section\nnamespace CollinearChallenge\nopen Collinear Collinear.JC\n\n"
+    common = ("\nnoncomputable section\nnamespace CollinearChallenge\n"
+              "open Collinear Collinear.JC\nlocal attribute [instance] Classical.propDecidable\n\n")
     challenge = "import Mathlib\n\n" + definitions() + common
-    solution = "import Collinear.Main\nimport Collinear.StatisticalRisk\n" + common
+    solution = "import Collinear.Main\nimport Collinear.DatabaseRisk\n" + common
     for module, name, args in TARGETS:
         declaration = header(module, name)
         challenge += declaration + " := by\n  sorry\n\n"
-        namespace = "Collinear.JC" if module in ("TreeModel", "StatisticalRisk") else "Collinear"
+        namespace = "Collinear" if module in ("Main", "Counterexample") else "Collinear.JC"
         solution += declaration + f" := by\n  exact {namespace}.{name} {args}".rstrip() + "\n\n"
     challenge += "end CollinearChallenge\n"
     solution += "end CollinearChallenge\n"
@@ -138,7 +181,7 @@ def main():
         code = re.sub(r"/\-.*?\-/", "", file.read_text(), flags=re.S)
         code = re.sub(r"--[^\n]*", "", code)
         assert not re.search(r"\b(sorry|admit|axiom|unsafe|native_decide)\b", code), str(file)
-    print(f"{len(TARGETS)} target signatures and four definition blocks synchronized; proof sources have no admissions.")
+    print(f"{len(TARGETS)} target signatures and six definition blocks synchronized; proof sources have no admissions.")
     print("Static source audit only: Lean, Comparator, NanoDa and axiom dependencies not run.")
 
 

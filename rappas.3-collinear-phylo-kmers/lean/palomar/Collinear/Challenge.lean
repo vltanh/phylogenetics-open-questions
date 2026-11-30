@@ -238,10 +238,104 @@ end
 end Collinear.JC
 -- END RISK DEFINITIONS
 
+-- BEGIN SATURATION DEFINITIONS
+namespace Collinear.JC
+noncomputable section
+local attribute [instance] Classical.propDecidable
+
+abbrev RefColumn := DNA × DNA × DNA
+def refProb (c : RefColumn) : ℚ≥0 := referenceMass c.1 c.2.1 c.2.2
+def colPosterior (leaf branch : Bool) (c : RefColumn) (a : DNA) : ℚ≥0 :=
+  if branch then posterior leaf c.2.1 c.1 c.2.2 a
+  else posterior leaf c.1 c.2.1 c.2.2 a
+def unanimous (a : DNA) : RefColumn := (a,a,a)
+def unanimousBlock (k : ℕ) (w : Fin k → DNA) : Fin k → RefColumn :=
+  fun t => unanimous (w t)
+
+def eventMass {Ω : Type*} [Fintype Ω] (p : Ω → ℚ≥0) (E : Ω → Prop) : ℚ≥0 :=
+  ∑ x : Ω, if E x then p x else 0
+def iid {Ω : Type*} (p : Ω → ℚ≥0) (N : ℕ) (sample : Fin N → Ω) : ℚ≥0 :=
+  ∏ i : Fin N, p (sample i)
+def covered {Ω T : Type*} (target : T → Ω) {N : ℕ} (sample : Fin N → Ω) : Prop :=
+  ∀ w, ∃ i, sample i = target w
+
+def flatColumn (k N : ℕ) (A : Fin N → Fin k → RefColumn) (j : ℕ) : RefColumn :=
+  if hj : j / k < N then
+    if ht : j % k < k then A ⟨j/k,hj⟩ ⟨j%k,ht⟩ else unanimous 0
+  else unanimous 0
+def fullDatabase (branch : Bool) (n k : ℕ) (A : ℕ → RefColumn) (w : Fin k → DNA) : ℚ≥0 :=
+  Finset.univ.sup fun leaf : Bool =>
+    (Finset.range (n+1-k)).sup fun j =>
+      ∏ t : Fin k, colPosterior leaf branch (A (j+t.val)) (w t)
+def saturated (k N : ℕ) (A : Fin N → Fin k → RefColumn) : Prop :=
+  ∀ branch w, fullDatabase branch (N*k) k (flatColumn k N A) w = (85/106 : ℚ≥0)^k
+def failureBound (k N : ℕ) : ℚ≥0 :=
+  (4 : ℚ≥0)^k * (1 - (53/2048 : ℚ≥0)^k)^N
+
+def conditionalRead (branch : Bool) (k N : ℕ) (A : Fin N → Fin k → RefColumn)
+    (q : Fin N → Fin k → DNA) : ℚ≥0 :=
+  ∏ b : Fin N, ∏ t : Fin k, colPosterior true branch (A b t) (q b t)
+def jointRead (branch : Bool) (k N : ℕ)
+    (z : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA)) : ℚ≥0 :=
+  iid (iid refProb k) N z.1 * conditionalRead branch k N z.1 z.2
+
+def siteP (c : RefColumn) (a : DNA) : ℚ≥0 := refProb c * colPosterior true false c a
+def siteQ (c : RefColumn) (a : DNA) : ℚ≥0 := refProb c * colPosterior true true c a
+def siteEnvelope (c : RefColumn) (a : DNA) : ℚ≥0 :=
+  if c = (0,1,0) ∨ c = (1,0,0) then refProb c * budget a
+  else (siteP c a + siteQ c a) / 2
+def sampleEnvelope (k N : ℕ)
+    (z : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA)) : ℚ≥0 :=
+  ∏ b : Fin N, ∏ t : Fin k, siteEnvelope (z.1 b t) (z.2 b t)
+
+end
+end Collinear.JC
+-- END SATURATION DEFINITIONS
+
+-- BEGIN DATABASE_RISK DEFINITIONS
+namespace Collinear.JC
+noncomputable section
+local attribute [instance] Classical.propDecidable
+
+def swapColumn (c : RefColumn) : RefColumn := (c.2.1,c.1,c.2.2)
+def swapAlignment (k N : ℕ) (A : Fin N → Fin k → RefColumn) :
+    Fin N → Fin k → RefColumn := fun b t => swapColumn (A b t)
+def swapObservation (k N : ℕ) :
+    ((Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA)) ≃
+    ((Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA)) where
+  toFun z := (swapAlignment k N z.1,z.2)
+  invFun z := (swapAlignment k N z.1,z.2)
+  left_inv z := by
+    rcases z with ⟨A,q⟩
+    congr 1
+    funext b t
+    rcases A b t with ⟨a,b,c⟩
+    rfl
+  right_inv z := by
+    rcases z with ⟨A,q⟩
+    congr 1
+    funext b t
+    rcases A b t with ⟨a,b,c⟩
+    rfl
+
+def databaseView (k N : ℕ) (A : Fin N → Fin k → RefColumn)
+    (branch : Bool) (w : Fin k → DNA) : ℚ≥0 :=
+  fullDatabase branch (N*k) k (flatColumn k N A) w
+
+def databaseQueryDecision (k N : ℕ)
+    (rule : (Bool → (Fin k → DNA) → ℚ≥0) → (Fin N → Fin k → DNA) → Bool)
+    (z : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA)) : Bool :=
+  rule (databaseView k N z.1) z.2
+
+end
+end Collinear.JC
+-- END DATABASE_RISK DEFINITIONS
+
 
 noncomputable section
 namespace CollinearChallenge
 open Collinear Collinear.JC
+local attribute [instance] Classical.propDecidable
 
 theorem fresh_after {k : ℕ} {a b : Anchor} (hab : follows k a b)
     {p : ℕ × ℕ} (hp : p ∈ fresh k a b) :
@@ -539,6 +633,202 @@ theorem full_read_strict_gain (m n : ℕ) (hm : m ≠ 0) :
 
 theorem tied_vote_risk (m n : ℕ) (b : Bool) :
     decisionRisk (fullReadP m n) (fullReadQ m n) (fun _ => b) = 1 / 2 := by
+  sorry
+
+theorem iid_total {Ω : Type*} [Fintype Ω] (p : Ω → ℚ≥0) (N : ℕ) :
+    (∑ sample : Fin N → Ω, iid p N sample) = (∑ x : Ω, p x)^N := by
+  sorry
+
+theorem event_complement {Ω : Type*} [Fintype Ω] (p : Ω → ℚ≥0) (E : Ω → Prop) :
+    eventMass p E + eventMass p (fun x => ¬ E x) = ∑ x : Ω, p x := by
+  sorry
+
+theorem event_mono {Ω : Type*} [Fintype Ω] (p : Ω → ℚ≥0) (E F : Ω → Prop)
+    (h : ∀ x, E x → F x) : eventMass p E ≤ eventMass p F := by
+  sorry
+
+theorem event_union_bound {Ω T : Type*} [Fintype Ω] [Fintype T]
+    (p : Ω → ℚ≥0) (E : T → Ω → Prop) :
+    eventMass p (fun x => ∃ t, E t x) ≤ ∑ t : T, eventMass p (E t) := by
+  sorry
+
+theorem iid_restrict {Ω : Type*} (p : Ω → ℚ≥0) (E : Ω → Prop)
+    (N : ℕ) (sample : Fin N → Ω) :
+    iid (fun x => if E x then p x else 0) N sample =
+      if ∀ i, E (sample i) then iid p N sample else 0 := by
+  sorry
+
+theorem iid_event_all {Ω : Type*} [Fintype Ω] (p : Ω → ℚ≥0) (E : Ω → Prop) (N : ℕ) :
+    eventMass (iid p N) (fun sample => ∀ i, E (sample i)) = (eventMass p E)^N := by
+  sorry
+
+theorem iid_misses {Ω : Type*} [Fintype Ω] [DecidableEq Ω] (p : Ω → ℚ≥0)
+    (hp : (∑ x : Ω, p x) = 1) (t : Ω) (N : ℕ) :
+    eventMass (iid p N) (fun sample => ∀ i, sample i ≠ t) = (1-p t)^N := by
+  sorry
+
+theorem coupon_failure {Ω T : Type*} [Fintype Ω] [Fintype T] [DecidableEq Ω]
+    (p : Ω → ℚ≥0) (hp : (∑ x : Ω, p x) = 1)
+    (target : T → Ω) (a : ℚ≥0) (ha : ∀ w, p (target w) = a) (N : ℕ) :
+    eventMass (iid p N) (fun sample => ¬ covered target sample) ≤
+      Fintype.card T * (1-a)^N := by
+  sorry
+
+theorem ref_prob_total : (∑ c : RefColumn, refProb c) = 1 := by
+  sorry
+
+theorem ref_prob_unanimous (a : DNA) : refProb (unanimous a) = 53/2048 := by
+  sorry
+
+theorem posterior_cap (leaf : Bool) (a b c x : DNA) : posterior leaf a b c x ≤ 85/106 := by
+  sorry
+
+theorem posterior_unanimous (a : DNA) : posterior false a a a a = 85/106 := by
+  sorry
+
+theorem col_posterior_total (leaf branch : Bool) (c : RefColumn) :
+    (∑ a : DNA, colPosterior leaf branch c a) = 1 := by
+  sorry
+
+theorem flat_column_at (k N : ℕ) (hk : 0 < k) (A : Fin N → Fin k → RefColumn)
+    (b : Fin N) (t : Fin k) : flatColumn k N A (b.val*k+t.val) = A b t := by
+  sorry
+
+theorem full_database_cap (branch : Bool) (n k : ℕ) (A : ℕ → RefColumn) (w : Fin k → DNA) :
+    fullDatabase branch n k A w ≤ (85/106 : ℚ≥0)^k := by
+  sorry
+
+theorem covered_saturates (k N : ℕ) (hk : 0 < k) (A : Fin N → Fin k → RefColumn)
+    (hA : covered (unanimousBlock k) A) : saturated k N A := by
+  sorry
+
+theorem unanimous_block_mass (k : ℕ) (w : Fin k → DNA) :
+    iid refProb k (unanimousBlock k w) = (53/2048 : ℚ≥0)^k := by
+  sorry
+
+theorem reference_sample_total (k N : ℕ) :
+    (∑ A : Fin N → Fin k → RefColumn, iid (iid refProb k) N A) = 1 := by
+  sorry
+
+theorem uncovered_probability (k N : ℕ) :
+    eventMass (iid (iid refProb k) N) (fun A => ¬ covered (unanimousBlock k) A) ≤
+      failureBound k N := by
+  sorry
+
+theorem saturation_probability (k N : ℕ) (hk : 0 < k) :
+    eventMass (iid (iid refProb k) N) (fun A => ¬ saturated k N A) ≤ failureBound k N := by
+  sorry
+
+theorem conditional_read_total (branch : Bool) (k N : ℕ)
+    (A : Fin N → Fin k → RefColumn) :
+    (∑ q : Fin N → Fin k → DNA, conditionalRead branch k N A q) = 1 := by
+  sorry
+
+theorem joint_reference_marginal (branch : Bool) (k N : ℕ)
+    (A : Fin N → Fin k → RefColumn) :
+    (∑ q : Fin N → Fin k → DNA, jointRead branch k N (A,q)) =
+      iid (iid refProb k) N A := by
+  sorry
+
+theorem joint_read_total (branch : Bool) (k N : ℕ) :
+    (∑ z : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA), jointRead branch k N z) = 1 := by
+  sorry
+
+theorem decision_event_lower {A Q : Type*} [Fintype A] [Fintype Q]
+    (p q : A × Q → ℚ≥0) (r : A → ℚ≥0) (E : A → Prop)
+    (decision : A × Q → Bool) (tie : A → Bool)
+    (hp : ∀ a, (∑ x : Q, p (a,x)) = r a)
+    (hq : ∀ a, (∑ x : Q, q (a,x)) = r a)
+    (hd : ∀ a, E a → ∀ x, decision (a,x) = tie a) :
+    eventMass r E / 2 ≤ decisionRisk p q decision := by
+  sorry
+
+theorem tied_saturation_risk (k N : ℕ) (hk : 0 < k)
+    (decision : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA) → Bool)
+    (tie : (Fin N → Fin k → RefColumn) → Bool)
+    (hd : ∀ A, saturated k N A → ∀ q, decision (A,q) = tie A) :
+    1 ≤ 2 * decisionRisk (jointRead false k N) (jointRead true k N) decision + failureBound k N := by
+  sorry
+
+theorem joint_read_product (branch : Bool) (k N : ℕ)
+    (z : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA)) :
+    jointRead branch k N z =
+      ∏ b : Fin N, ∏ t : Fin k, refProb (z.1 b t) * colPosterior true branch (z.1 b t) (z.2 b t) := by
+  sorry
+
+theorem site_envelope_certificate (c : RefColumn) (a : DNA) :
+    siteP c a * siteQ c a ≤ siteEnvelope c a ^ 2 := by
+  sorry
+
+theorem site_envelope_total : (∑ c : RefColumn, ∑ a : DNA, siteEnvelope c a) = 1023/1024 := by
+  sorry
+
+theorem product_envelope {I : Type*} [Fintype I] (p q c : I → ℚ≥0)
+    (h : ∀ i, p i * q i ≤ c i ^ 2) :
+    (∏ i : I, p i) * (∏ i : I, q i) ≤ (∏ i : I, c i)^2 := by
+  sorry
+
+theorem sample_envelope_certificate (k N : ℕ)
+    (z : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA)) :
+    jointRead false k N z * jointRead true k N z ≤ sampleEnvelope k N z ^ 2 := by
+  sorry
+
+theorem sample_envelope_total (k N : ℕ) :
+    (∑ z : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA), sampleEnvelope k N z) =
+      (1023/1024 : ℚ≥0)^(k*N) := by
+  sorry
+
+theorem unconditional_bayes_bound (k N : ℕ) :
+    bayesRisk (jointRead false k N) (jointRead true k N) ≤ (1023/1024 : ℚ≥0)^(k*N)/2 := by
+  sorry
+
+theorem column_swap_identities (c : RefColumn) :
+    swapColumn (swapColumn c) = c ∧ refProb (swapColumn c) = refProb c ∧
+    ∀ leaf branch a, colPosterior leaf branch (swapColumn c) a =
+      colPosterior leaf (!branch) c a := by
+  sorry
+
+theorem alignment_swap_identities (k N : ℕ) (A : Fin N → Fin k → RefColumn) :
+    swapAlignment k N (swapAlignment k N A) = A ∧
+    iid (iid refProb k) N (swapAlignment k N A) = iid (iid refProb k) N A := by
+  sorry
+
+theorem flat_column_swap (k N : ℕ) (A : Fin N → Fin k → RefColumn) (j : ℕ) :
+    flatColumn k N (swapAlignment k N A) j = swapColumn (flatColumn k N A j) := by
+  sorry
+
+theorem database_swap (k N : ℕ) (A : Fin N → Fin k → RefColumn)
+    (branch : Bool) (w : Fin k → DNA) :
+    databaseView k N (swapAlignment k N A) branch w = databaseView k N A (!branch) w := by
+  sorry
+
+theorem saturation_swap (k N : ℕ) (A : Fin N → Fin k → RefColumn) :
+    saturated k N (swapAlignment k N A) ↔ saturated k N A := by
+  sorry
+
+theorem joint_read_swap (k N : ℕ)
+    (z : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA)) (branch : Bool) :
+    jointRead branch k N (swapObservation k N z) = jointRead (!branch) k N z := by
+  sorry
+
+theorem invariant_event_risk {Ω : Type*} [Fintype Ω] (e : Ω ≃ Ω)
+    (p q : Ω → ℚ≥0) (E : Ω → Prop) (decision : Ω → Bool)
+    (hp : ∀ x, p (e x) = q x) (hq : ∀ x, q (e x) = p x)
+    (hE : ∀ x, E (e x) ↔ E x)
+    (hd : ∀ x, E x → decision (e x) = decision x) :
+    eventMass p E / 2 ≤ decisionRisk p q decision := by
+  sorry
+
+theorem swap_invariant_saturation_risk (k N : ℕ) (hk : 0 < k)
+    (decision : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA) → Bool)
+    (hd : ∀ z, saturated k N z.1 → decision (swapObservation k N z) = decision z) :
+    1 ≤ 2 * decisionRisk (jointRead false k N) (jointRead true k N) decision + failureBound k N := by
+  sorry
+
+theorem database_query_risk (k N : ℕ) (hk : 0 < k)
+    (rule : (Bool → (Fin k → DNA) → ℚ≥0) → (Fin N → Fin k → DNA) → Bool) :
+    1 ≤ 2 * decisionRisk (jointRead false k N) (jointRead true k N)
+      (databaseQueryDecision k N rule) + failureBound k N := by
   sorry
 
 end CollinearChallenge

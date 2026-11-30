@@ -97,6 +97,20 @@ def full_profile_likelihoods(read, k, m):
     return (word_score(rows, read), word_score(profile(k, m, True, True), read))
 
 
+def joint_profile_likelihoods(columns, read):
+    """Joint iid reference/read likelihoods at supplied fixed tree parameters."""
+    if len(columns) != len(read):
+        raise ValueError("reference and read must have equal full lengths")
+    if any(len(c) != 3 or any(type(a) is not int or a not in DNA for a in c) for c in columns):
+        raise ValueError("each reference column must contain three DNA states")
+    if any(type(a) is not int or a not in DNA for a in read):
+        raise ValueError("read must contain DNA states")
+    return tuple(prod((reference_mass(*c) *
+                       (posterior(True, c[1], c[0], c[2])[a] if branch else posterior(True, *c)[a])
+                       for c, a in zip(columns, read, strict=True)), start=F(1))
+                 for branch in (False, True))
+
+
 def main():
     result = {
         "status": "Partial",

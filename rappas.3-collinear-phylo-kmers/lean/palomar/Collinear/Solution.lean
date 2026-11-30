@@ -1,9 +1,10 @@
 import Collinear.Main
-import Collinear.StatisticalRisk
+import Collinear.DatabaseRisk
 
 noncomputable section
 namespace CollinearChallenge
 open Collinear Collinear.JC
+local attribute [instance] Classical.propDecidable
 
 theorem fresh_after {k : ℕ} {a b : Anchor} (hab : follows k a b)
     {p : ℕ × ℕ} (hp : p ∈ fresh k a b) :
@@ -302,5 +303,201 @@ theorem full_read_strict_gain (m n : ℕ) (hm : m ≠ 0) :
 theorem tied_vote_risk (m n : ℕ) (b : Bool) :
     decisionRisk (fullReadP m n) (fullReadQ m n) (fun _ => b) = 1 / 2 := by
   exact Collinear.JC.tied_vote_risk m n b
+
+theorem iid_total {Ω : Type*} [Fintype Ω] (p : Ω → ℚ≥0) (N : ℕ) :
+    (∑ sample : Fin N → Ω, iid p N sample) = (∑ x : Ω, p x)^N := by
+  exact Collinear.JC.iid_total p N
+
+theorem event_complement {Ω : Type*} [Fintype Ω] (p : Ω → ℚ≥0) (E : Ω → Prop) :
+    eventMass p E + eventMass p (fun x => ¬ E x) = ∑ x : Ω, p x := by
+  exact Collinear.JC.event_complement p E
+
+theorem event_mono {Ω : Type*} [Fintype Ω] (p : Ω → ℚ≥0) (E F : Ω → Prop)
+    (h : ∀ x, E x → F x) : eventMass p E ≤ eventMass p F := by
+  exact Collinear.JC.event_mono p E F h
+
+theorem event_union_bound {Ω T : Type*} [Fintype Ω] [Fintype T]
+    (p : Ω → ℚ≥0) (E : T → Ω → Prop) :
+    eventMass p (fun x => ∃ t, E t x) ≤ ∑ t : T, eventMass p (E t) := by
+  exact Collinear.JC.event_union_bound p E
+
+theorem iid_restrict {Ω : Type*} (p : Ω → ℚ≥0) (E : Ω → Prop)
+    (N : ℕ) (sample : Fin N → Ω) :
+    iid (fun x => if E x then p x else 0) N sample =
+      if ∀ i, E (sample i) then iid p N sample else 0 := by
+  exact Collinear.JC.iid_restrict p E N sample
+
+theorem iid_event_all {Ω : Type*} [Fintype Ω] (p : Ω → ℚ≥0) (E : Ω → Prop) (N : ℕ) :
+    eventMass (iid p N) (fun sample => ∀ i, E (sample i)) = (eventMass p E)^N := by
+  exact Collinear.JC.iid_event_all p E N
+
+theorem iid_misses {Ω : Type*} [Fintype Ω] [DecidableEq Ω] (p : Ω → ℚ≥0)
+    (hp : (∑ x : Ω, p x) = 1) (t : Ω) (N : ℕ) :
+    eventMass (iid p N) (fun sample => ∀ i, sample i ≠ t) = (1-p t)^N := by
+  exact Collinear.JC.iid_misses p hp t N
+
+theorem coupon_failure {Ω T : Type*} [Fintype Ω] [Fintype T] [DecidableEq Ω]
+    (p : Ω → ℚ≥0) (hp : (∑ x : Ω, p x) = 1)
+    (target : T → Ω) (a : ℚ≥0) (ha : ∀ w, p (target w) = a) (N : ℕ) :
+    eventMass (iid p N) (fun sample => ¬ covered target sample) ≤
+      Fintype.card T * (1-a)^N := by
+  exact Collinear.JC.coupon_failure p hp target a ha N
+
+theorem ref_prob_total : (∑ c : RefColumn, refProb c) = 1 := by
+  exact Collinear.JC.ref_prob_total
+
+theorem ref_prob_unanimous (a : DNA) : refProb (unanimous a) = 53/2048 := by
+  exact Collinear.JC.ref_prob_unanimous a
+
+theorem posterior_cap (leaf : Bool) (a b c x : DNA) : posterior leaf a b c x ≤ 85/106 := by
+  exact Collinear.JC.posterior_cap leaf a b c x
+
+theorem posterior_unanimous (a : DNA) : posterior false a a a a = 85/106 := by
+  exact Collinear.JC.posterior_unanimous a
+
+theorem col_posterior_total (leaf branch : Bool) (c : RefColumn) :
+    (∑ a : DNA, colPosterior leaf branch c a) = 1 := by
+  exact Collinear.JC.col_posterior_total leaf branch c
+
+theorem flat_column_at (k N : ℕ) (hk : 0 < k) (A : Fin N → Fin k → RefColumn)
+    (b : Fin N) (t : Fin k) : flatColumn k N A (b.val*k+t.val) = A b t := by
+  exact Collinear.JC.flat_column_at k N hk A b t
+
+theorem full_database_cap (branch : Bool) (n k : ℕ) (A : ℕ → RefColumn) (w : Fin k → DNA) :
+    fullDatabase branch n k A w ≤ (85/106 : ℚ≥0)^k := by
+  exact Collinear.JC.full_database_cap branch n k A w
+
+theorem covered_saturates (k N : ℕ) (hk : 0 < k) (A : Fin N → Fin k → RefColumn)
+    (hA : covered (unanimousBlock k) A) : saturated k N A := by
+  exact Collinear.JC.covered_saturates k N hk A hA
+
+theorem unanimous_block_mass (k : ℕ) (w : Fin k → DNA) :
+    iid refProb k (unanimousBlock k w) = (53/2048 : ℚ≥0)^k := by
+  exact Collinear.JC.unanimous_block_mass k w
+
+theorem reference_sample_total (k N : ℕ) :
+    (∑ A : Fin N → Fin k → RefColumn, iid (iid refProb k) N A) = 1 := by
+  exact Collinear.JC.reference_sample_total k N
+
+theorem uncovered_probability (k N : ℕ) :
+    eventMass (iid (iid refProb k) N) (fun A => ¬ covered (unanimousBlock k) A) ≤
+      failureBound k N := by
+  exact Collinear.JC.uncovered_probability k N
+
+theorem saturation_probability (k N : ℕ) (hk : 0 < k) :
+    eventMass (iid (iid refProb k) N) (fun A => ¬ saturated k N A) ≤ failureBound k N := by
+  exact Collinear.JC.saturation_probability k N hk
+
+theorem conditional_read_total (branch : Bool) (k N : ℕ)
+    (A : Fin N → Fin k → RefColumn) :
+    (∑ q : Fin N → Fin k → DNA, conditionalRead branch k N A q) = 1 := by
+  exact Collinear.JC.conditional_read_total branch k N A
+
+theorem joint_reference_marginal (branch : Bool) (k N : ℕ)
+    (A : Fin N → Fin k → RefColumn) :
+    (∑ q : Fin N → Fin k → DNA, jointRead branch k N (A,q)) =
+      iid (iid refProb k) N A := by
+  exact Collinear.JC.joint_reference_marginal branch k N A
+
+theorem joint_read_total (branch : Bool) (k N : ℕ) :
+    (∑ z : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA), jointRead branch k N z) = 1 := by
+  exact Collinear.JC.joint_read_total branch k N
+
+theorem decision_event_lower {A Q : Type*} [Fintype A] [Fintype Q]
+    (p q : A × Q → ℚ≥0) (r : A → ℚ≥0) (E : A → Prop)
+    (decision : A × Q → Bool) (tie : A → Bool)
+    (hp : ∀ a, (∑ x : Q, p (a,x)) = r a)
+    (hq : ∀ a, (∑ x : Q, q (a,x)) = r a)
+    (hd : ∀ a, E a → ∀ x, decision (a,x) = tie a) :
+    eventMass r E / 2 ≤ decisionRisk p q decision := by
+  exact Collinear.JC.decision_event_lower p q r E decision tie hp hq hd
+
+theorem tied_saturation_risk (k N : ℕ) (hk : 0 < k)
+    (decision : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA) → Bool)
+    (tie : (Fin N → Fin k → RefColumn) → Bool)
+    (hd : ∀ A, saturated k N A → ∀ q, decision (A,q) = tie A) :
+    1 ≤ 2 * decisionRisk (jointRead false k N) (jointRead true k N) decision + failureBound k N := by
+  exact Collinear.JC.tied_saturation_risk k N hk decision tie hd
+
+theorem joint_read_product (branch : Bool) (k N : ℕ)
+    (z : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA)) :
+    jointRead branch k N z =
+      ∏ b : Fin N, ∏ t : Fin k, refProb (z.1 b t) * colPosterior true branch (z.1 b t) (z.2 b t) := by
+  exact Collinear.JC.joint_read_product branch k N z
+
+theorem site_envelope_certificate (c : RefColumn) (a : DNA) :
+    siteP c a * siteQ c a ≤ siteEnvelope c a ^ 2 := by
+  exact Collinear.JC.site_envelope_certificate c a
+
+theorem site_envelope_total : (∑ c : RefColumn, ∑ a : DNA, siteEnvelope c a) = 1023/1024 := by
+  exact Collinear.JC.site_envelope_total
+
+theorem product_envelope {I : Type*} [Fintype I] (p q c : I → ℚ≥0)
+    (h : ∀ i, p i * q i ≤ c i ^ 2) :
+    (∏ i : I, p i) * (∏ i : I, q i) ≤ (∏ i : I, c i)^2 := by
+  exact Collinear.JC.product_envelope p q c h
+
+theorem sample_envelope_certificate (k N : ℕ)
+    (z : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA)) :
+    jointRead false k N z * jointRead true k N z ≤ sampleEnvelope k N z ^ 2 := by
+  exact Collinear.JC.sample_envelope_certificate k N z
+
+theorem sample_envelope_total (k N : ℕ) :
+    (∑ z : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA), sampleEnvelope k N z) =
+      (1023/1024 : ℚ≥0)^(k*N) := by
+  exact Collinear.JC.sample_envelope_total k N
+
+theorem unconditional_bayes_bound (k N : ℕ) :
+    bayesRisk (jointRead false k N) (jointRead true k N) ≤ (1023/1024 : ℚ≥0)^(k*N)/2 := by
+  exact Collinear.JC.unconditional_bayes_bound k N
+
+theorem column_swap_identities (c : RefColumn) :
+    swapColumn (swapColumn c) = c ∧ refProb (swapColumn c) = refProb c ∧
+    ∀ leaf branch a, colPosterior leaf branch (swapColumn c) a =
+      colPosterior leaf (!branch) c a := by
+  exact Collinear.JC.column_swap_identities c
+
+theorem alignment_swap_identities (k N : ℕ) (A : Fin N → Fin k → RefColumn) :
+    swapAlignment k N (swapAlignment k N A) = A ∧
+    iid (iid refProb k) N (swapAlignment k N A) = iid (iid refProb k) N A := by
+  exact Collinear.JC.alignment_swap_identities k N A
+
+theorem flat_column_swap (k N : ℕ) (A : Fin N → Fin k → RefColumn) (j : ℕ) :
+    flatColumn k N (swapAlignment k N A) j = swapColumn (flatColumn k N A j) := by
+  exact Collinear.JC.flat_column_swap k N A j
+
+theorem database_swap (k N : ℕ) (A : Fin N → Fin k → RefColumn)
+    (branch : Bool) (w : Fin k → DNA) :
+    databaseView k N (swapAlignment k N A) branch w = databaseView k N A (!branch) w := by
+  exact Collinear.JC.database_swap k N A branch w
+
+theorem saturation_swap (k N : ℕ) (A : Fin N → Fin k → RefColumn) :
+    saturated k N (swapAlignment k N A) ↔ saturated k N A := by
+  exact Collinear.JC.saturation_swap k N A
+
+theorem joint_read_swap (k N : ℕ)
+    (z : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA)) (branch : Bool) :
+    jointRead branch k N (swapObservation k N z) = jointRead (!branch) k N z := by
+  exact Collinear.JC.joint_read_swap k N z branch
+
+theorem invariant_event_risk {Ω : Type*} [Fintype Ω] (e : Ω ≃ Ω)
+    (p q : Ω → ℚ≥0) (E : Ω → Prop) (decision : Ω → Bool)
+    (hp : ∀ x, p (e x) = q x) (hq : ∀ x, q (e x) = p x)
+    (hE : ∀ x, E (e x) ↔ E x)
+    (hd : ∀ x, E x → decision (e x) = decision x) :
+    eventMass p E / 2 ≤ decisionRisk p q decision := by
+  exact Collinear.JC.invariant_event_risk e p q E decision hp hq hE hd
+
+theorem swap_invariant_saturation_risk (k N : ℕ) (hk : 0 < k)
+    (decision : (Fin N → Fin k → RefColumn) × (Fin N → Fin k → DNA) → Bool)
+    (hd : ∀ z, saturated k N z.1 → decision (swapObservation k N z) = decision z) :
+    1 ≤ 2 * decisionRisk (jointRead false k N) (jointRead true k N) decision + failureBound k N := by
+  exact Collinear.JC.swap_invariant_saturation_risk k N hk decision hd
+
+theorem database_query_risk (k N : ℕ) (hk : 0 < k)
+    (rule : (Bool → (Fin k → DNA) → ℚ≥0) → (Fin N → Fin k → DNA) → Bool) :
+    1 ≤ 2 * decisionRisk (jointRead false k N) (jointRead true k N)
+      (databaseQueryDecision k N rule) + failureBound k N := by
+  exact Collinear.JC.database_query_risk k N hk rule
 
 end CollinearChallenge

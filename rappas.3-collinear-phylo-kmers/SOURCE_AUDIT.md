@@ -77,6 +77,14 @@ was found. The machine-readable refreshed record is
    Likelihood-ratio decisions and multiplicative error estimates are classical.
    The continuation gives its finite minimum-risk and rational-envelope proofs
    directly; it does not claim Bayes optimality or the affinity argument as new.
+10. **Fan, Legried and Roch (2022).**
+    [An impossibility result for phylogeny reconstruction from k-mer counts](https://doi.org/10.1214/22-AAP1805),
+    [primary journal issue](https://www.imstat.org/publications/aap/aap_32_6/aap_32_6.pdf), pp. 4893–4913.
+    This establishes inconsistency for fixed-k count-based phylogeny reconstruction
+    under a two-state substitution model. The general fixed-k obstruction is
+    already known; it must not be presented as a discovery of this package.
+    Our additional claim concerns a different supplied-reference statistic:
+    RAPPAS's four-state maximum-over-position-and-ghost database for placement.
 
 ## Continuation: finite-tree and accuracy audit
 
@@ -99,10 +107,48 @@ The new mathematical result is an explicit source-specific separation: identical
 complete two-ghost databases coexist with a full-profile conditional Bayes error
 of `1401/3872` for one marker pair and at most `(1024/1089)^m/2` for `m` pairs.
 The chance comparison is for a fixed or read-independent randomized tie rule.
-It is not an impossibility claim for every classifier given the common scalar
-score or the raw read. The square-root affinity method and its product
+That conditional equality alone is not an impossibility claim for every classifier
+given the common scalar score or the raw read. The later unconditional symmetry
+argument supplies a separate information bound. The square-root affinity method and its product
 factorization are standard; the rational envelope is an exact convenient
 certificate, not a new general bound technique.
+
+## Unconditional saturation continuation
+
+Dedicated searches included `RAPPAS phylo kmer database saturation maximum
+reference length fixed k consistency`, `"phylo-k-mers" "saturation"`, and
+`"fixed k" "no statistically consistent" "k-mer" Roch`, using both search
+engines. The original RAPPAS discussion already warns that small k and long
+references can produce repeated phylo-k-mers and harm accuracy. Fan–Legried–Roch
+provides a rigorous broader fixed-k count-based impossibility result. We found
+no prior theorem giving the particular two-ghost saturation calculation below.
+The novelty claim is bounded and source-specific, not a claim of a new generic
+coupon-collection or statistical-consistency principle.
+
+The supplied symmetric JC tree has posterior cap `85/106`, attained for a
+matching unanimous reference column. Each such column has probability `53/2048`.
+Every length-k word therefore attains the same branch score once its unanimous
+reference block occurs. An explicit finite iid event/union-bound proof gives
+failure probability at most `4^k(1-(53/2048)^k)^N` for N blocks, while an
+independent exact joint reference/query envelope gives positional Bayes error at
+most `(1023/1024)^(Nk)/2`. The reference law is the same under both candidate
+origins, which is essential for the unconditional risk comparison.
+
+This continuation fixes k and the true supplied tree parameters, uses full-length
+known-coordinate ungapped iid reads, and analyzes the source database exactly.
+It does not analyze parameter re-estimation, and its finite coupon bound can be
+loose or vacuous at practical lengths. The positional predictor is the joint
+Bayes rule; no corresponding accuracy theorem for the anchor optimizer is implied.
+
+The final finite strengthening swaps the first two reference tips while preserving
+the raw query. This exchanges the two joint candidate laws and preserves the
+saturation event and both saturated database inputs. It proves the same finite
+risk lower bound for **every deterministic classifier of the two complete
+candidate databases and raw query**, including query-dependent tie decisions.
+Raw reference alignment/profile inputs are excluded. The generic finite symmetry
+argument is elementary; the source-specific realization and interfaces are the
+claim. Three independent agent reviews found no mathematical blocker; this does
+not constitute Lean kernel verification or external peer review.
 
 ## Search record and novelty boundary
 
@@ -122,6 +168,7 @@ standard dynamic-programming ideas, with a concrete overlap accounting proof.
 No empirical long-read accuracy result is asserted. The original request is
 not marked solved. The continuation closes simultaneous finite-tree realization
 for a concrete family and proves strict conditional full-profile accuracy gains.
-It leaves unknown offsets, indels, a broad class of random reference profiles,
-unconditional consistency, and the anchor optimizer's empirical/statistical
-accuracy open. The conditioning alignment may be rare as its length grows.
+The subsequent unconditional result removes the rare-conditioning limitation
+for this supplied-parameter iid tree model. Unknown offsets, indels, estimated
+parameters, broader tree/profile classes, and the anchor optimizer's empirical
+and statistical accuracy remain open.
