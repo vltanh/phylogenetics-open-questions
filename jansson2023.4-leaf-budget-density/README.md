@@ -33,6 +33,10 @@ to be used directly. It does not claim those existing algorithms as new.
 
 ## Reproduce
 
+Use Python 3.11 or newer. The solver and mathematical checks use the standard
+library; bundle validation additionally needs `PyYAML` and `jsonschema`
+(`python -m pip install PyYAML jsonschema`).
+
 ```sh
 python checks/solver.py checks/example.json
 python checks/verify.py

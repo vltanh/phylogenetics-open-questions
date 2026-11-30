@@ -7,6 +7,7 @@ import io
 import json
 import subprocess
 import sys
+import tomllib
 import zipfile
 
 import jsonschema
@@ -29,6 +30,11 @@ def digest(data):
 
 
 def expected_outputs():
+    lake = tomllib.loads((ROOT / 'lean/lakefile.toml').read_text())
+    manifest = json.loads((ROOT / 'lean/lake-manifest.json').read_text())
+    assert lake['name'] == manifest['name'] == 'LeafBudget'
+    mathlib = next(p for p in manifest['packages'] if p['name'] == 'mathlib')
+    assert mathlib['rev'] == '31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
     meta_path = ROOT / 'lean/palomar/LeafBudget/formalization.yaml'
     schema = json.loads((ROOT / 'checks/v0.4.schema.json').read_text())
     jsonschema.Draft7Validator(schema).validate(yaml.safe_load(meta_path.read_text()))
