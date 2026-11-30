@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Genus-size distributions after independent species extinction and recovery in Yule's nested pure-birth model}
+\author{Research draft; not peer reviewed}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Yule (1925, pp. 59--60) asked for the genus-size distribution after a species-level catastrophe and subsequent evolution. We give an exact finite-time probability generating function and coefficient formula for his model, including any initial geometric mixture and any finite sequence of shocks and recovery intervals. The calculation uses a geometric-mixture closure under independent Bernoulli survival and pure birth. The genus-frequency distribution approaches the no-catastrophe limiting distribution at total variation distance at most the exponential of minus the genus birth rate times the recovery time. The result concerns normalized expected genus counts, the frequency statistic of Yule, not the expectation of a random ratio. The algebraic identities have matching, uncompiled Lean proof drafts.
+\end{abstract}
+\section{Question, model and prior work}
+Yule's 1925 paper \cite{yule}, pp. 59--60, proposes independent survival with probability \(p\) per species and requests the post-catastrophe distribution after a further evolutionary epoch. This is catalogue question \texttt{yule1925.3}; the separate empirical fitting question \texttt{yule1925.2} is not claimed. Use Yule's original assumption: genera independently give birth to new genera at rate \(g>0\) per extant genus, each new genus starting with one species; within every genus, species independently give birth at rate \(s>0\) per species. A genus with no survivors is extinct and cannot produce new genera. The new-genus birth does not reduce the parent size. Rates are constant between shocks. Let \(N_k\) be the number of genera with \(k\ge1\) species, and \(N=\sum_{k\ge1}N_k\). Our frequencies are \(f_k=\mathbb E N_k/\mathbb E N\), where the denominator is positive and finite. The pgf is \(\sum_{k\ge1}f_kz^k\), \(0\le z\le1\). All random counts below start from a finite expected number of genera.
+
+Reed and Hughes (2007) \cite{reed} derive taxon-size distributions under extinction scenarios and use a new-genus birth rate proportional to the species count rather than Yule's original genus count. They explicitly distinguish partial species-level catastrophes as a possible extension. Lambert (2025) \cite{lambert} gives the joint age-size law of genera in the original Yule process, and more general time-homogeneous diversification laws, including a remark on catastrophes which kill entire genera. These are closely related published results and supply relevant geometric and age-mixture preliminaries. They do not state the finite-time species-wise thinning and recovery formula given below in Yule's original model; the literature search was targeted, not a proof of novelty. Our use of geometric pgfs, birth kernels and first moments is elementary, and no novelty is claimed for those standard tools.
+
+\section{Geometric kernels}
+For \(x\ge0\) write \(G_x(z)=z/[1+x(1-z)]\). This is the pgf of a positive geometric variable of mean \(1+x\), with mass
+\[
+q_k(x)=\frac{1}{1+x}\left(\frac{x}{1+x}\right)^{k-1},\qquad k\ge1.
+\]
+For a single species evolving for time \(t\) in a pure birth process of rate \(s\), the pgf is \(G_{e^{st}-1}\). Indeed, the one-species pgf solves the backward equation \(\partial_t G=s(G^2-G)\) with \(G(0,z)=z\); separation (or differentiation of the displayed rational function) yields the formula. Independent descendant lineages from \(j\) species have pgf \(G_{e^{st}-1}^j\). Births of new genera are a separate process.
+
+\begin{lemma}[Species shock and recovery]\label{kernel}
+Let \(0\le p\le1\), \(x,y\ge0\), and \(z\in[0,1]\). Define
+\[
+ w_p(x)=\frac{p(1+x)}{1+px},\qquad R_{p,y}(x)=px+y+pxy.
+\]
+Then
+\begin{align}
+1-G_x(1-p)&=w_p(x),\label{mass}\\
+G_x(1-p+pG_y(z))-G_x(1-p)&=w_p(x)G_{R_{p,y}(x)}(z).\label{kernelid}
+\end{align}
+\end{lemma}
+\begin{proof}
+Conditional on the original size \(n\), independent survival followed by branching substitutes \(1-p+pG_y(z)\) into its pgf. The all-dead atom has mass \(G_x(1-p)\), independent of subsequent branching. For every \(u\in[0,1]\), a common denominator gives
+\[
+ G_x(1-p+pu)-G_x(1-p)=\frac{p(1+x)}{1+px}\frac{u}{1+px(1-u)}.
+\]
+For \(a,b\ge0\) direct substitution and cancellation give
+\(G_a(G_b(z))=G_{a+b+ab}(z)\). All denominators are positive on the indicated domains, and \(G_b(z)\in[0,1]\) since its denominator is at least one. Take \(u=1\) for \eqref{mass}, and \(u=G_y(z)\) for \eqref{kernelid}. Thus, for \(p>0\), survival has probability \(w_p(x)\) and conditional recovered size is positive geometric with odds \(R_{p,y}(x)\). For \(p=0\) the unnormalized recovered law is zero.
+\end{proof}
+
+\section{Exact post-catastrophe frequency distribution}
+A pre-shock frequency law is a geometric mixture if its pgf is \(\int G_x(z)\,\mu(dx)\), where \(\mu\) is a probability measure on finite nonnegative odds. Yule's finite-time formula has this form: starting from any positive number of one-species genera at time zero and evolving for \(T\ge0\), its odds mixing measure is the pushforward under \(a\mapsto e^{sa}-1\) of
+\[
+ e^{-gT}\delta_T(da)+g e^{-ga}\mathbf1_{[0,T]}(a)\,da.
+\]
+In fact, the expected genus count from \(m\) founders is \(m e^{gT}\). The founders have age \(T\); expected births of age \(a\) occur at rate \(mg e^{g(T-a)}da\). Their within-genus size law is geometric of odds \(e^{sa}-1\). Dividing counts by the expected total gives this probability measure, including the founder atom, without assuming that the expected ratio of random counts equals the ratio of expectations.
+
+\begin{theorem}[Recovery; catalogue yule1925.3]\label{main}
+Suppose the pre-shock expected-frequency odds measure is \(\mu\). After independent survival with \(p\in(0,1]\) and recovery of length \(t\ge0\), put \(y=e^{st}-1\) and \(S=\int w_p(x)\mu(dx)\). Then the normalized expected-frequency pgf is
+\begin{equation}\label{pgf}
+ H_t(z)=\frac{e^{-gt}}{S}\int w_p(x)G_{R_{p,y}(x)}(z)\mu(dx)
+   +\int_0^t g e^{-ga}G_{e^{sa}-1}(z)\,da.
+\end{equation}
+In particular, for every positive integer \(k\) the exact frequency is
+\begin{equation}\label{coef}
+ f_k(t)=\frac{e^{-gt}}{S}\int w_p(x)q_k(R_{p,y}(x))\mu(dx)
+   +\int_0^t g e^{-ga}q_k(e^{sa}-1)\,da.
+\end{equation}
+Equivalently the updated odds measure is
+\[
+ \mu_t=\frac{e^{-gt}}S (R_{p,y})_*(w_p\mu)
+    +(a\mapsto e^{sa}-1)_*
+       (g e^{-ga}\mathbf1_{[0,t]}(a)\,da).
+\]
+The recursion applies at every shock in any finite sequence with positive survival probabilities. If \(p=0\), all genera are extinct and no nonempty frequency law exists without external introductions.
+\end{theorem}
+\begin{proof}
+Let \(m>0\) be the expected pre-shock number of genera. The expected number surviving the shock is \(mS\) by the first identity of Lemma \ref{kernel}. Since \(w_p(x)\ge p>0\) (multiply by the positive denominator) and \(w_p(x)\le1\), \(S\) is positive and finite. The expected pgf sum over the surviving old genera after growth is, by the independent branching law,
+\[
+ m\int \left[G_x(1-p+pG_y(z))-G_x(1-p)\right]\mu(dx).
+\]
+Conditional on the surviving collection, new genus formation is a pure birth process at rate \(g\) per genus, regardless of its size. Thus the expected total count at time \(v\) after the shock is \(mS e^{gv}\). The expected number of births in \(dv\) is \(mS g e^{gv}dv\); each such genus has age \(t-v\) at observation and pgf \(G_{e^{s(t-v)}-1}\). Consequently the expected pgf sum of new genera is
+\[
+ mS\int_0^t g e^{gv}G_{e^{s(t-v)}-1}(z)\,dv.
+\]
+Dividing the sum of these expressions by \(mS e^{gt}\), substituting \(a=t-v\), gives the normalized pgf with the old term written as a difference of pgfs. Apply \eqref{kernelid} and \eqref{mass} inside the integrals to obtain \eqref{pgf}. This algebraic step is valid for any averaging functional (the two integrands agree pointwise). All sums and integrals of nonnegative pgfs or masses can be exchanged by Tonelli's theorem; the old and new coefficient distributions therefore give \eqref{coef}. The measure form follows directly from the definition of pushforward and has total mass \(e^{-gt}+1-e^{-gt}=1\). Its positivity and closure establish the iteration by induction.
+\end{proof}
+
+\begin{theorem}[Recovery forgets the catastrophe]\label{tv}
+Let \(F_\infty\) be the no-catastrophe limiting Yule frequency distribution given by the mixture with age density \(g e^{-ga}\) on \([0,\infty)\). In the setting of Theorem \ref{main},
+\[
+ d_{\rm TV}(F_t,F_\infty)\le e^{-gt}.
+\]
+The estimate is uniform over the entire pre-shock geometric mixture and survival probability \(p>0\).
+\end{theorem}
+\begin{proof}
+The new-genera term of \eqref{coef} is identical to the contribution of ages in \([0,t]\) to \(F_\infty\). Each remaining part has total mass \(c=e^{-gt}\); upon normalization write these parts as probability measures \(A,B\). For any event, let \(a=A(E)\), \(b=B(E)\), and \(d\) be its common new-genera contribution. Then the absolute difference is \(|(ca+d)-(cb+d)|=c|a-b|\le c\), since \(a,b\in[0,1]\). Take the supremum over events.
+\end{proof}
+
+\section{Computation and formalization}
+For the original finite-time pre-shock law, \eqref{coef} is a single explicit founder term plus two one-dimensional integrals with known elementary integrands. It avoids enumerating the infinitely many pre-shock sizes and all possible survivor counts. It supplies every coefficient at arbitrary finite time and positive survival probability, not merely an asymptotic tail. For repeated shocks the measure recursion is exact. The older question of how well a two-parameter no-catastrophe curve fits after a shock depends on a fitting criterion; we do not resolve that separate question here.
+
+The exact arithmetic script checks \eqref{kernelid} at 192 rational parameter tuples and independently sums binomial thinning and negative-binomial growth for 288 parameter/size tuples. It checks the truncation error using the geometric pre-shock tail; these are regressions, not proofs of the universal statements.
+
+Lean declarations \texttt{survival\_mass}, \texttt{recovery\_kernel}, \texttt{recovery\_formula}, \texttt{forgetting\_bound} match Lemma \ref{kernel}, the algebraic integral substitution in Theorem \ref{main}, and the pointwise inequality in Theorem \ref{tv}. The integral is represented as an arbitrary functional on nonnegative-odds functions. The standard probability facts, Tonelli, derivation of the expected birth intensity and pgf-coefficient identification are supplied in this paper, not formalized as a stochastic-process library. The Challenge and Solution use identical theorem statements. The solution is manually inspected and has no written placeholders; no Lean kernel, axiom audit or Comparator run has been performed. Thus this is a mathematically claimed answer to the catalogue question, not a machine-verified claim or validated Palomar submission.
+
+\begin{thebibliography}{9}
+\bibitem{yule} G. U. Yule. A mathematical theory of evolution, based on the conclusions of Dr. J. C. Willis, F.R.S. \emph{Philosophical Transactions of the Royal Society B}, 213:21--87, 1925. \url{https://doi.org/10.1098/rstb.1925.0002}.
+\bibitem{reed} W. J. Reed and B. D. Hughes. Theoretical size distribution of fossil taxa: analysis of a null model. \emph{Theoretical Biology and Medical Modelling}, 4:12, 2007. \url{https://doi.org/10.1186/1742-4682-4-12}.
+\bibitem{lambert} A. Lambert. Ages, sizes and (trees within) trees of taxa and of urns, from Yule to today. 2025. \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC11867158/}.
+\end{thebibliography}
+\end{document}
