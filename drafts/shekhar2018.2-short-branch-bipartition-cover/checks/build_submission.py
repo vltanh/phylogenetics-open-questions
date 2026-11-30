@@ -26,7 +26,9 @@ def main():
     root = (args.package or Path(__file__).resolve().parents[1]).resolve()
     licence = root.parent / "LICENSE"
     if not licence.is_file():
-        raise SystemExit("Place the repository LICENSE beside the question directory.")
+        licence = root.parent.parent / "docs" / "LICENSE"
+    if not licence.is_file():
+        raise SystemExit("The repository LICENSE is required beside the question directory or under docs/.")
     files = {"LICENSE": licence.read_bytes()}
     for path in sorted(root.rglob("*")):
         rel = path.relative_to(root)

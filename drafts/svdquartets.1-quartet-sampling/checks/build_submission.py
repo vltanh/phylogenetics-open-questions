@@ -26,6 +26,8 @@ def main():
     license_path = ROOT/'LICENSE'
     if not license_path.exists():
         license_path = ROOT.parent/'LICENSE'
+    if not license_path.is_file():
+        license_path = ROOT.parent.parent/'docs'/'LICENSE'
     files['LICENSE'] = license_path.read_bytes()
     required = {'README.md','LICENSE','docs/paper.pdf','docs/paper.tex',
                 'lean/lakefile.toml','lean/lake-manifest.json','lean/lean-toolchain',
