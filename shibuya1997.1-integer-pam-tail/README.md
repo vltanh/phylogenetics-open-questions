@@ -1,5 +1,7 @@
 # Exact integer-PAM alignment tails
 
+**Result status: Partial.** See [STATUS.md](STATUS.md) for the established result, unresolved part of the original question, and decision to move on.
+
 **Question:** `shibuya1997.1`, Shibuya–Imai (1997), exact parametric alignment in PAM distance rather than interpolation between two score matrices.
 
 **Result:** a finite description of every optimal canonical alignment at every positive integer distance, in the model below: an exact finite prefix followed by at most two fixed optimizer graphs, one for each parity. Nonnegative spectra give a constant tail. A strictly positive reversible two-state example proves that period two can be necessary.
