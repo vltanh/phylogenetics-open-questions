@@ -1,5 +1,4 @@
-import SBDSpan.Binary
-import SBDSpan.Variable
+import SBDSpan.Nonsingular
 
 /-! Matching solutions; no import of the Challenge. Source-reviewed and uncompiled. -/
 noncomputable section
@@ -131,5 +130,32 @@ theorem mem_variableSpan_iff [Nonempty ι] [Nontrivial κ] (p : Tensor ι κ) :
 theorem signedVariableMixture_iff [Nonempty ι] [Nontrivial κ] (p : Tensor ι κ) :
     SignedVariableMixture p ↔ mass p = 1 ∧ AcrossMarginals p := by
   exact SBDSpan.signedVariableMixture_iff p
+
+/-- Lemma 12, fixed-composition nonsingular span. -/
+theorem nonsingularStarSpan_eq (π : κ → ℝ) :
+    nonsingularStarSpan (ι := ι) π = starSpan π := by
+  exact SBDSpan.nonsingularStarSpan_eq π
+
+/-- Lemma 12, nonsingular affine hull. -/
+theorem signedNonsingularStarMixture_iff (π : κ → ℝ) (hπ : ∀ a, 0 < π a)
+    (hs : ∑ a, π a = 1) (a : κ) (ha : π a < 1 / 2) (p : Tensor ι κ) :
+    SignedNonsingularStarMixture π p ↔ mass p = 1 ∧ CommonMarginals π p := by
+  exact SBDSpan.signedNonsingularStarMixture_iff π hπ hs a ha p
+
+/-- Lemma 12, nonsingular known binary exception. -/
+theorem binary_signedNonsingularStarMixture_iff (p : Tensor ι Bool) :
+    SignedNonsingularStarMixture uniformBinary p ↔ mass p = 1 ∧ FlipInvariant p := by
+  exact SBDSpan.binary_signedNonsingularStarMixture_iff p
+
+/-- Lemma 12, variable-composition nonsingular span. -/
+theorem nonsingularVariableStarSpan_eq :
+    nonsingularVariableStarSpan (ι := ι) (κ := κ) = variableStarSpan := by
+  exact SBDSpan.nonsingularVariableStarSpan_eq
+
+/-- Lemma 12, variable-composition nonsingular affine hull. -/
+theorem signedNonsingularVariableMixture_iff [Nonempty ι] [Nontrivial κ]
+    (p : Tensor ι κ) :
+    SignedNonsingularVariableMixture p ↔ mass p = 1 ∧ AcrossMarginals p := by
+  exact SBDSpan.signedNonsingularVariableMixture_iff p
 
 end SBDSpanChallenge

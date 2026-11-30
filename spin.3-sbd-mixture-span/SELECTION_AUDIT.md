@@ -15,7 +15,7 @@ search, not a guarantee that no equivalent result exists anywhere.
 
 | Priority | Question | Decision and reason |
 | --- | --- | --- |
-| 1 | `spin.3` (2012) | Develop a complete linear-span characterization for the stable-base-distribution component. No earlier repository attempt was found. ATR and covarion remain outside this package. |
+| 1 | `spin.3` (2012) | Develop a complete linear-span characterization for the stable-base-distribution component. No earlier repository attempt was found. The subsequent extension in this directory also completes ATR spans for at least three states and both nonsingular parameter domains; the recorded stationary covarion transfer still needs its matching formal bridge. |
 | 2 | `spin.2` (2012) | Develop sparse orbit-based inference for any taxon count, with finite exact calibration and a concrete information-loss obstruction for taxon subsampling. Classical randomization and multinomial evidence methods are credited. |
 | Literature record | `casanellas2007.4` (2007) | The general request to use invariants for parameter recovery already has published answers. Supply a clearly attributed constructive proof package for positive binary split spectra and a four-state edge inverse; do not present established inversion as a discovery. |
 

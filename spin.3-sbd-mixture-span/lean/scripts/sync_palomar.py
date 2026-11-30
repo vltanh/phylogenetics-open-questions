@@ -19,6 +19,9 @@ EXTRA_DEFS = [
  ('Binary', 'uniformBinary'), ('Binary', 'flipPattern'), ('Binary', 'FlipInvariant'),
  ('Variable', 'AcrossMarginals'), ('Variable', 'variableStarSet'),
  ('Variable', 'variableStarSpan'), ('Variable', 'SignedVariableMixture'),
+ ('Nonsingular', 'nonsingularStarSet'), ('Nonsingular', 'nonsingularStarSpan'),
+ ('Nonsingular', 'SignedNonsingularStarMixture'), ('Nonsingular', 'nonsingularVariableStarSet'),
+ ('Nonsingular', 'nonsingularVariableStarSpan'), ('Nonsingular', 'SignedNonsingularVariableMixture'),
 ]
 TARGETS = [
  ('Main', 'mem_starSpan_iff', 'π hπ hs a ha p', 'Theorem 1, linear span'),
@@ -41,6 +44,11 @@ TARGETS = [
  ('Binary', 'binary_signedStarMixture_iff', 'p', 'Theorem 5, uniform binary affine span (known case)'),
  ('Variable', 'mem_variableSpan_iff', 'p', 'Theorem 6, variable composition linear span'),
  ('Variable', 'signedVariableMixture_iff', 'p', 'Theorem 6, variable composition affine span'),
+ ('Nonsingular', 'nonsingularStarSpan_eq', 'π', 'Lemma 12, fixed-composition nonsingular span'),
+ ('Nonsingular', 'signedNonsingularStarMixture_iff', 'π hπ hs a ha p', 'Lemma 12, nonsingular affine hull'),
+ ('Nonsingular', 'binary_signedNonsingularStarMixture_iff', 'p', 'Lemma 12, nonsingular known binary exception'),
+ ('Nonsingular', 'nonsingularVariableStarSpan_eq', '', 'Lemma 12, variable-composition nonsingular span'),
+ ('Nonsingular', 'signedNonsingularVariableMixture_iff', 'p', 'Lemma 12, variable-composition nonsingular affine hull'),
 ]
 VARS = 'variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]\n'
 
@@ -68,14 +76,14 @@ def generated():
     intro = 'noncomputable section\nopen scoped BigOperators\n'
     chal = 'import Mathlib\n\n/-! Independent Palomar challenge. Intentional holes occur only in its targets. -/\n' + intro
     chal += '\n-- BEGIN SHARED DEFINITIONS\n' + defs + '-- END SHARED DEFINITIONS\n\n'
-    sol = 'import SBDSpan.Binary\nimport SBDSpan.Variable\n\n/-! Matching solutions; no import of the Challenge. Source-reviewed and uncompiled. -/\n' + intro + '\n'
+    sol = 'import SBDSpan.Nonsingular\n\n/-! Matching solutions; no import of the Challenge. Source-reviewed and uncompiled. -/\n' + intro + '\n'
     section = 'namespace SBDSpanChallenge\nopen SBDSpan\n' + VARS + '\n'
     chal += section
     sol += section
     for module, name, args, label in TARGETS:
         h = '/-- ' + label + '. -/\n' + header(module, name) + '\n'
         chal += h + '  sorry\n\n'
-        sol += h + '  exact SBDSpan.' + name + ' ' + args + '\n\n'
+        sol += h + ('  exact SBDSpan.' + name + ' ' + args).rstrip() + '\n\n'
     chal += 'end SBDSpanChallenge\n'
     sol += 'end SBDSpanChallenge\n'
     comparator = {

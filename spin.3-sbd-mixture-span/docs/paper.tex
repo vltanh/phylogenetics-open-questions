@@ -9,17 +9,17 @@
 \newcommand{\Span}{\operatorname{span}}
 \newcommand{\Aff}{\operatorname{aff}}
 \newcommand{\mass}{\operatorname{mass}}
-\title{Complete linear constraints for stable-base-distribution mixtures}
+\title{Complete linear constraints for SBD and algebraic time-reversible mixtures}
 \author{The-Anh Vu-Le\\\small AI-assisted research draft}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-We characterize the linear and affine spans of positive stationary Markov distributions on a star with any finite number of leaves and states. For a fixed positive stationary distribution having an atom smaller than $1/2$, the only affine-linear constraints are normalization and the specified one-leaf marginals. This includes every positive distribution on at least three states and every nonuniform binary distribution. The exceptional uniform binary span is exactly the space invariant under simultaneous state complementation. Allowing the stationary distribution to vary between mixture components leaves precisely equality of the one-leaf marginals. The proof gives explicit positive stationary kernels whose finite differences isolate every permitted interaction tensor. The binary cases recover known results; the proposed contribution is the all-state SBD characterization and its constructive proof. This is \textbf{Partial} progress on catalogue question \texttt{spin.3}: the ATR and covarion extensions and statistical integration into SPIn remain open here. The matching Lean sources are reviewed drafts, not compiled proofs.
+We characterize mixture spans for two models requested in the 2012 SPIn discussion. For positive stable-base-distribution (SBD) star distributions, fixed singleton marginals are the complete linear constraints for every positive composition on at least three states and every nonuniform binary composition; uniform binary composition has the known global-complement exception. For algebraic time-reversible (ATR) distributions on arbitrary labelled binary trees, with at least three states, the complete constraints are fixed singleton marginals and symmetric pairwise marginals. Both model characterizations include strictly positive nonsingular transition matrices. Allowing composition to vary leaves common singleton marginals, together with pairwise symmetry for ATR. The constructive ATR proof uses an explicit centered orthonormal basis with no vanishing cubic moment, exact comb contractions, positive commuting finite differences and a polynomial nonsingular-domain argument. Affine hulls mean signed normalized mixtures. The known binary SBD cases are credited. This is \textbf{Partial} progress on catalogue question \texttt{spin.3}: the matching formal covarion bridge and statistical SPIn integration remain open here. Matching Lean sources are reviewed drafts, not compiled proofs.
 \end{abstract}
 
 \section{Question, model and precise result}
-SPIn uses linear invariants for model selection under mixtures. Its discussion asks for extensions to the algebraic time-reversible (ATR), stable-base-distribution (SBD), and covarion models \cite{spin}. SBD requires the same positive composition at the root and at every other vertex; every edge transition matrix fixes this composition \cite{ar}. We settle its linear-constraint component without assuming a fixed number of taxa.
+SPIn uses linear invariants for model selection under mixtures. Its discussion asks for extensions to the algebraic time-reversible (ATR), stable-base-distribution (SBD), and covarion models \cite{spin}. SBD requires the same positive composition at the root and at every other vertex; every edge transition matrix fixes this composition \cite{ar}. We settle its positive-star linear-constraint component and then give a separate all-tree ATR characterization, without fixing the number of taxa.
 
 Let $I$ be a finite set of leaves, $K$ a finite state set, and $\pi=(\pi_a)_{a\in K}$ with $\pi_a>0$ and $\sum_a\pi_a=1$. A tensor is an arbitrary real array $p\colon K^I\to\R$. Write
 \[
@@ -35,7 +35,7 @@ Its actual observed distribution is
 \begin{equation}\label{star}
  P_M(x)=\sum_r\pi_r\prod_{i\in I}M_i(r,x_i).
 \end{equation}
-Let $\mathcal S_\pi$ be the set of these distributions and $E_\pi=\Span_\R\mathcal S_\pi$. Here $\Aff$ means finite \emph{signed} combinations with coefficients summing to one. It does not mean a convex mixture model. Strict positivity of the entries does not require that the matrices be invertible.
+Let $\mathcal S_\pi$ be the set of these distributions and $E_\pi=\Span_\R\mathcal S_\pi$. Here $\Aff$ means finite \emph{signed} combinations with coefficients summing to one. It does not mean a convex mixture model. Strict positivity of the entries initially permits singular matrices. Lemma~\ref{lem:sbdnonsingular} proves that every resulting linear and signed affine characterization also holds when all edge matrices must be nonsingular.
 
 \begin{theorem}[Fixed composition]\label{thm:fixed}
 If $\pi_a<1/2$ for some state $a$, then
@@ -47,7 +47,7 @@ Consequently, every linear functional vanishing on $\mathcal S_\pi$ vanishes on 
 \end{theorem}
 The arrays on the right may have negative coordinates. Even when an array is a probability distribution, satisfaction of these equations certifies membership in an affine hull, not membership in the convex hull of stochastic SBD distributions. This distinction matters when using linear constraints for model selection.
 
-Allman and Rhodes \cite{ar} already derived the necessary marginal equalities. Our task is their completeness in all interaction orders. The binary uniform and nonuniform conclusions are known from Matsen, Mossel and Steel \cite[Propositions 14--15]{mms}; their reproduction below is included to make the classification and formal package complete. The equivariant-mixture theorem in \cite{cfk} concerns JC69, K80, K81, SSM and GM. Equal-input mixture spaces \cite{cs} impose a further restriction on SBD edge kernels and do not give the general all-state statement above. Recent ATR work \cite{cht,tn} imposes simultaneous diagonalization; the kernels used here need not commute, so this proof does not settle ATR.
+Allman and Rhodes \cite{ar} already derived the necessary marginal equalities. Our task is their completeness in all interaction orders. The binary uniform and nonuniform conclusions are known from Matsen, Mossel and Steel \cite[Propositions 14--15]{mms}; their reproduction below is included to make the classification and formal package complete. The equivariant-mixture theorem in \cite{cfk} concerns JC69, K80, K81, SSM and GM. Equal-input mixture spaces \cite{cs} impose a further restriction on SBD edge kernels and do not give the general all-state statement above. Recent ATR work \cite{cht,tn} imposes simultaneous diagonalization. General SBD witnesses need not commute; Section~\ref{sec:atr} supplies a separate commuting-tree construction for ATR.
 
 \section{An explicit decomposition of arbitrary tensors}
 For $S\subseteq I$ and zero-sum leaf vectors $v_i$, put
@@ -173,16 +173,157 @@ Thus every $E_a$ belongs to the variable-composition span.
 Now let $p$ have common marginal $q$ and subtract $\sum_aq_aE_a$. The remainder has mass zero and every singleton marginal zero. Applying Theorem~\ref{thm:fixed} for any of the compositions $\pi^a$ places this remainder in the span. This proves sufficiency. As each generator has mass one, the affine characterization follows by normalization of any finite linear representation.
 \end{proof}
 
+\section{The complete ATR span on arbitrary binary trees}\label{sec:atr}
+We now impose the additional restrictions that distinguish algebraic time reversibility. Assume $I\ne\varnothing$ and $k=|K|\ge3$. An ATR presentation consists of a rooted binary tree whose leaves are bijectively labelled by $I$, root distribution $\pi$, and strictly positive stochastic edge matrices $M_e$ such that
+\[
+ \pi M_e=\pi,\qquad D_\pi M_e=M_e^\mathsf{T}D_\pi,
+ \qquad M_eM_d=M_dM_e\quad\text{for all }e,d,
+ \qquad \det M_e\ne0,
+\]
+where $D_\pi=\operatorname{diag}(\pi)$. The root has degree two; suppressing it gives the usual unrooted tree. The one-leaf tree is allowed. These are the commuting reversible, nonsingular matrix conditions for ATR \cite{ar,cht}; the argument uses their actual latent-state parametrization
+\[
+ P_{T,M}(x)=\sum_{z:z|_I=x}\pi_{z_\rho}
+                \prod_{e=(u,v)}M_e(z_u,z_v).
+\]
+Let $\mathcal A_\pi$ include all these distributions and all binary tree shapes and labellings. Write
+$p_{ij}(a,b)=\sum_{x:x_i=a,\,x_j=b}p(x)$.
+
+\begin{theorem}[Complete ATR characterization]\label{thm:atr}
+For every positive normalized $\pi$ on at least three states and every nonempty finite leaf set,
+\[
+ \Span_\R\mathcal A_\pi
+ =\{p:p_i(a)=m(p)\pi_a,\quad
+          p_{ij}(a,b)=p_{ij}(b,a)\text{ for all }i,j,a,b\}.
+\]
+The signed affine hull is exactly the displayed space intersected with $m(p)=1$. Equivalently, every linear functional vanishing on the nonsingular ATR model vanishes on every real tensor satisfying these singleton and symmetric-pair constraints.
+\end{theorem}
+The pair equations compare states within a fixed ordered pair of leaves. They do not assert invariance of the entire tensor under arbitrary leaf permutations. Allman and Rhodes already obtained necessary two-taxon symmetry \cite{ar}; the issue settled here is sufficiency for the mixture span in every order. Restricted models such as TN93, F81 or F84 may retain additional linear equations \cite{cht,tn}.
+
+\subsection{An explicit basis with no zero cubic moment}
+Let $a$ maximize $\pi_a$, put $s=\sqrt{\pi_a}$ and $A=1+s$, and define
+\[
+ t(r)=\begin{cases}1/s&r=a,\\1/A&r\ne a,\end{cases}
+ \qquad
+ f_j(r)=\frac{\mathbf1_{r=j}}{\sqrt{\pi_j}}-\sqrt{\pi_j}\,t(r),
+ \quad j\in K\setminus\{a\}.
+\]
+Write $\mathbb E_\pi g=\sum_r\pi_rg(r)$.
+
+\begin{lemma}[Explicit nondegenerate cubic basis]\label{lem:atrbasis}
+The functions $f_j$ are centered and orthonormal for $\mathbb E_\pi$, and satisfy the coordinate completeness identity
+\[
+ \pi_v\left(1+\sum_{j\ne a}f_j(u)f_j(v)\right)=\mathbf1_{u=v}.
+\]
+Every cubic moment $\mu_{ijl}=\mathbb E_\pi(f_if_jf_l)$ is nonzero. Thus such a basis exists for every positive normalized composition on at least three states, without a generic-composition assumption.
+\end{lemma}
+\begin{proof}
+Direct weighted summation gives
+$\mathbb E_\pi t=1$, $\mathbb E_\pi t^2=2/A$, and
+$\mathbb E_\pi t^3=1/s+(1-s)/A^2$.
+Expanding the two-factor products proves centering and orthonormality. Summing the coordinate products over $j\ne a$ proves completeness. Expansion of the three-factor product gives
+\[
+ \mu_{ijl}=\frac{\mathbf1_{i=j=l}}{\sqrt{\pi_i}}
+ -\frac{\mathbf1_{i=j}\sqrt{\pi_l}
+        +\mathbf1_{i=l}\sqrt{\pi_j}
+        +\mathbf1_{j=l}\sqrt{\pi_i}}{A}
+ -\frac{\sqrt{\pi_i\pi_j\pi_l}}{sA^2}.
+\]
+When the indices are not all equal, this is strictly negative. For the diagonal put $x=\pi_i$; its sign is the sign of
+\begin{align*}
+ N&=sA^2-3sAx-x^2\\
+  &=A^2(s^2-x)+(sA+x)(1-s^2-x).
+\end{align*}
+Maximality of the anchor gives $s^2-x\ge0$. A third state has positive mass, so $1-s^2-x>0$. Hence $N>0$ and the diagonal moments are strictly positive. The identities and sign argument are proved explicitly in the draft sources; no generic-position or representation-theoretic existence result is assumed.
+\end{proof}
+
+\subsection{Positive commuting kernels and comb witnesses}
+Set $f_0=1$, $J(r,b)=\pi_b$, and
+$P_j(r,b)=\pi_b f_j(r)f_j(b)$. Centering implies $JP_j=P_jJ=0$, and orthogonality implies that the $P_j$ commute. For
+\[
+ \epsilon_j=\frac{1}{2(1+\sum_r|f_j(r)|)^2},\qquad
+ K_j=J+\epsilon_jP_j,
+\]
+every entry of $K_j$ is positive. The matrices $J,K_j$ are stochastic, stationary, reversible and pairwise commuting. Moreover,
+$P_j=\epsilon_j^{-1}(K_j-J)$.
+
+\begin{lemma}[Actual tree witnesses]\label{lem:atrwitness}
+Replacing each edge independently by $J$ or one of the $P_j$ yields a tensor in the linear span of strictly positive commuting reversible tree distributions, temporarily allowing singular edge matrices. This follows from the exact edgewise multilinear expansion using $P_j=\epsilon_j^{-1}(K_j-J)$.
+
+For every $S\subseteq I$ with $|S|\ge3$ and every assignment $j_i$ of a basis mode to each $i\in S$, this span contains
+\[
+ H_S(\pi f_{j_i})(x)=
+     \prod_{i\in S}\pi_{x_i}f_{j_i}(x_i)\prod_{i\notin S}\pi_{x_i}.
+\]
+For every $i\ne j$ and every vector $u$ with $\sum_bu(b)=0$, it also contains
+\[
+ u(x_i)u(x_j)\prod_{h\notin\{i,j\}}\pi_{x_h}.
+\]
+\end{lemma}
+\begin{proof}
+Tree likelihood is multilinear in its edge matrices because every summand of the actual latent-state formula contains one entry from each edge. Substitution of the two-point identity for each $P_j$ proves the first assertion as a finite, explicit sum of genuine model distributions.
+
+For a high-order interaction, order the leaves of a rooted binary comb so that the first leaf and the last two leaves lie in $S$. Such a labelling exists because these three leaves can be sent to three distinct elements of $S$ and the partial bijection extends to all finite leaves. Give every internal chain edge the mode $j_1$ of the first leaf. Give active pendant edges their assigned modes, and inactive pendant edges $J$. Summation at the root contributes $\mathbb E_\pi f_{j_1}^2=1$. At each middle internal vertex, an inactive leaf contributes $\mathbb E_\pi f_{j_1}^2=1$, while an active leaf of mode $l$ contributes $\mu_{j_1,l,j_1}$. The terminal internal vertex contributes $\mu_{j_1,l,h}$ from its two active leaves. All these factors are nonzero by Lemma~\ref{lem:atrbasis}. Exact pruning therefore gives a nonzero scalar multiple of the displayed interaction. Division isolates that interaction.
+
+For the pair assertion, put $f(b)=u(b)/\pi_b$. It is centered. If $u\ne0$, then $q=\mathbb E_\pi f^2>0$. In a comb with $n=|I|\ge2$ leaves, activate only its first and last leaves and use the same contrast on all chain edges. Direct contraction gives $q^{n-1}$ times the required pair tensor; the same positive-kernel finite difference isolates it. If $u=0$, the tensor is zero. The source proves these contraction formulas for the actual finite tree sum, including every inactive leaf.
+\end{proof}
+
+\begin{lemma}[Nonsingular parameter domain]\label{lem:nonsingular}
+Allowing singular edge matrices in strictly positive commuting reversible presentations does not enlarge their linear span, on any fixed binary tree or after taking all tree shapes and leaf labellings.
+\end{lemma}
+\begin{proof}
+For an allowed family $M_e$, set $M_e(t)=(1-t)M_e+tI$. For $0<t<1$, strict entry positivity, stochasticity, stationarity, reversibility and pairwise commutation all persist. The polynomial
+$D(t)=\prod_e\det M_e(t)$ has $D(1)=1$, so it has only finitely many real roots. The actual tree tensor $\Phi(t)=P_{T,M(t)}$ has polynomial coordinates.
+
+Let $L$ be any linear functional vanishing on all nonsingular positive presentations. Then $L(\Phi(t))$ vanishes at every $t\in(0,1)$ outside the finite root set of $D$. This scalar polynomial is identically zero, so $L(\Phi(0))=0$. Algebraic separation of a vector from a subspace now places $\Phi(0)$ in the nonsingular span. The reverse inclusion is immediate. This is an exact algebraic span argument, not an unstated topological closure convention.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:atr}]
+Stochasticity and stationarity give mass one and the specified singleton marginals. For a pair of leaves, sum away the other branches. If $U,V$ are the products of edge matrices from their last common ancestor, their joint matrix is
+$U^\mathsf{T}D_\pi V=D_\pi UV$.
+The path products are reversible and commute, so this matrix is symmetric. The draft proves this reduction by induction on the finite rooted tree; it is not an assumption in the model definition. Linearity proves the upper inclusion.
+
+For the lower inclusion use Lemma~\ref{lem:decomposition}; its singleton summands vanish. The independent tensor $B_\pi$ is obtained from refresh transitions. Completeness in Lemma~\ref{lem:atrbasis} expands each centered coordinate vector in the vectors $\pi f_j$. Lemma~\ref{lem:atrwitness} therefore generates every interaction with at least three active coordinates.
+
+For a two-coordinate block, grouping the defining sum by the two states expresses it using the symmetric matrix $p_{ij}$. Polarization
+\[
+ u\otimes v+v\otimes u=(u+v)\otimes(u+v)-u\otimes u-v\otimes v
+\]
+reduces that block to the pair squares supplied by Lemma~\ref{lem:atrwitness}. This also handles signed tensors and repeated state indices. Lemma~\ref{lem:nonsingular} places every constructed generator in the nonsingular span. The affine and linear-functional statements follow from mass-one generators and linearity, respectively.
+\end{proof}
+
+\subsection{Composition varying between ATR components}
+Let $\mathcal A=\bigcup_{\pi>0,\,\sum\pi=1}\mathcal A_\pi$.
+
+\begin{theorem}[Variable-composition ATR]\label{thm:atrvariable}
+For $I\ne\varnothing$ and $|K|\ge3$,
+\[
+ \Span_\R\mathcal A=\{p:p_i(a)=p_j(a),\quad
+             p_{ij}(a,b)=p_{ij}(b,a)\text{ for all }i,j,a,b\}.
+\]
+Its signed affine hull is the displayed space intersected with $m(p)=1$. These conditions are likewise complete for all linear invariants of the model with varying positive composition.
+\end{theorem}
+\begin{proof}
+Necessity follows componentwise. Each diagonal tensor $D(q)$ has symmetric pair marginals. For the tilted compositions $\pi^a$ used in Theorem~\ref{thm:variable}, Theorem~\ref{thm:atr} places $D(\pi^a)$ in the ATR span. Their explicit linear combination gives every constant-pattern point mass $E_a$. If $p$ has common singleton marginal $q$, subtract $D(q)$. The remainder has mass zero, zero singleton marginals and symmetric pair marginals, so Theorem~\ref{thm:atr} places it in any fixed positive-composition span. Normalization yields the affine statement; linearity yields the invariant statement.
+\end{proof}
+
+\section{The nonsingular SBD domain}
+\begin{lemma}[Nonsingular SBD presentations]\label{lem:sbdnonsingular}
+For every fixed composition, requiring every star edge matrix to have nonzero determinant leaves its linear span unchanged. The same is true when composition varies between components. Consequently, all signed affine characterizations in Theorems~\ref{thm:fixed}, \ref{thm:binary} and \ref{thm:variable} remain valid for strictly positive nonsingular stationary star matrices.
+\end{lemma}
+\begin{proof}
+Apply $M_i(t)=(1-t)M_i+tI$ to every star edge. Stochasticity, stationarity and strict positivity persist for $0<t<1$. The product of edge determinants is a polynomial with value one at $t=1$, and each actual star probability is polynomial in $t$. The exact annihilator argument of Lemma~\ref{lem:nonsingular} puts every original positive stationary star law in the nonsingular span. The reverse inclusion is immediate. Taking the union over positive compositions preserves this span equality. Each generator has mass one, so every finite span representation of a mass-one tensor has coefficients summing to one. This proves the affine conclusions, including the known uniform binary exception.
+\end{proof}
+
 \section{Use, verification and remaining scope}
-The equations in Theorems~\ref{thm:fixed} and \ref{thm:variable} involve only one-leaf marginals. Hence, for a DNA SBD extension based exclusively on linear equations, no higher-order pattern constraint remains to be discovered. In the uniform binary exception, one must instead impose global-complement symmetry; uniform one-leaf marginals alone are insufficient. The accompanying sparse command-line program computes the complete fixed-composition empirical residuals without materializing all $|K|^{|I|}$ entries. It reports residuals and does not calibrate a sampling test or an AIC decision.
+The equations in Theorems~\ref{thm:fixed} and \ref{thm:variable} involve only singleton marginals. For ATR on at least three states, Theorems~\ref{thm:atr} and \ref{thm:atrvariable} add precisely pairwise symmetry; no higher-order linear constraint remains. The distinction between general SBD and ATR is real: individually reversible edge matrices that do not commute can produce nonsymmetric pair marginals. The accompanying sparse residual program evaluates the complete indicated constraints. It reports empirical residuals and does not calibrate a hypothesis test or an AIC decision.
 
-All numbered claims above correspond to explicit Lean source declarations, with actual finite tensors, kernels and finite sums. The general finite-difference and decomposition identities are unconditional; neither a spanning hypothesis nor the desired completeness conclusion occurs as an assumption. Lean compilation, kernel replay, the axiom audit and Palomar Comparator/NanoDa execution have not been run. The source has no added axioms or proof admissions outside the intentionally incomplete Challenge file. Standard facts about arbitrary tree refinement and general dimension counts are not added as unformalized numbered claims.
+Every numbered claim has matching Lean declarations with actual finite tensors, kernels, rooted binary trees and finite sums. The headline completeness results instantiate all constructive witnesses; no desired span is hidden in their hypotheses. The ATR challenge includes the full recursive tree definition, and its nonsingular-domain theorem is proved explicitly. Lean elaboration, kernel replay, axiom extraction and Palomar Comparator/NanoDa have not been run. There are no source-declared axioms or admissions outside the intentionally incomplete Challenge files. General dimension formulas and probabilistic convex-hull assertions are not added as numbered results.
 
-Independent exact checks evaluate 615 positive stationary star distributions across two-, three- and four-state examples, including both binary regimes and varying compositions. Modular ranks give rational lower bounds matching the corresponding linear-constraint upper bounds. A second exact checker verifies 1,456 finite-difference identities and the exceptional binary residual behavior. These finite checks support implementation review; they are not premises of the all-order proof.
+Independent exact checks cover 615 positive SBD stars and 1,456 finite-difference identities. The ATR basis checker verifies 34,573 rational identities and signs across 183 compositions with three through eight states. A full vertex-state enumeration checks 122 actual tree likelihoods, 273,832 latent assignments, 3,007 tensor coordinates, 98 positive commuting kernel families, four complete finite-difference reconstructions and three exact reconstructions from nonsingular laws. A separate upper-bound checker passes 2,021 rational assertions, including a noncommuting control that violates pairwise symmetry. A further SBD-domain check passes 6,294 exact assertions, reconstructing 85 star laws from 255 positive nonsingular laws while excluding nine singular parameter values. These finite checks support source review and are not assumptions of the all-order proofs.
 
-The original \texttt{spin.3} question remains \textbf{Partial}. ATR requires commuting reversible kernels and covarion introduces hidden rate states, neither of which is classified here. Convex-mixture membership, finite-component identification, model-fitting likelihood, statistical calibration, and production integration into SPIn also remain outside this result. The literature audit credits the known binary cases and found no matching all-state SBD completeness theorem in the sources checked; independent expert and publication-priority review remain outstanding.
+The original \texttt{spin.3} question remains \textbf{Partial}. The SBD and at-least-three-state ATR linear components are characterized here. A separate research note records an ordinary mathematical transfer argument for specified stationary homogeneous covarion families, but its matching continuous-time Lean bridge is unfinished and is not among this paper's numbered claims. Stationary homogeneous covarion models and nonstationary variants must be distinguished \cite{cov}. No unproved GTR or hidden-switching bridge is used in the numbered results. Convex membership, finite-component identification, likelihood fitting, statistical calibration and production integration into SPIn also remain open in this package. The literature audit found no matching general all-state completeness statements in the sources checked; publication priority and expert review remain outstanding.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \bibitem{spin} A.~M. Kedzierska, M.~Drton, R.~Guig\'o, and M.~Casanellas.
 SPIn: Model Selection for Phylogenetic Mixtures via Linear Invariants.
 \emph{Molecular Biology and Evolution} 29 (2012), 929--937.
@@ -211,5 +352,10 @@ A Novel Algebraic Approach to Time-Reversible Evolutionary Models.
 Computing phylogenetic invariants for time-reversible models: from TN93 to its submodels.
 Available online 2026, \emph{Journal of Symbolic Computation} 139 (2027), 102610.
 \href{https://doi.org/10.1016/j.jsc.2026.102610}{doi:10.1016/j.jsc.2026.102610}.
+\bibitem{cov} E.~S. Allman and J.~A. Rhodes.
+The identifiability of covarion models in phylogenetics.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 6 (2009), 76--88.
+\href{https://arxiv.org/abs/0801.2982}{arXiv:0801.2982};
+\href{https://doi.org/10.1109/TCBB.2008.52}{doi:10.1109/TCBB.2008.52}.
 \end{thebibliography}
 \end{document}

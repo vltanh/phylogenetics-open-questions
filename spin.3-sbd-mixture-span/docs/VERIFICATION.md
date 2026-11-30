@@ -16,11 +16,13 @@ The parent researcher independently derived the perturbation argument. A separat
 
 The pinned Mathlib source at commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` was inspected for the finite sum/product, parity, span-witness and order APIs used in the proofs. Reviewed APIs include `Fintype.prod_sum`, `Fintype.prod_add`, `Finset.prod_sub`, complement/product partition identities, `Submodule.mem_span_iff_exists_finset_subset`, `Function.Bijective.sum_comp`, `Even.neg_pow`, and `Fintype.one_lt_card`.
 
-The 20 Palomar target signatures are copied from the canonical theorem declarations. Their actual model definitions are duplicated verbatim in an independent Challenge importing only Mathlib. The Solution imports the substantive proof modules and proves the same targets. `sync_palomar.py --check` checks both definitions and statement headers by exact source comparison. It does not infer mathematical equivalence from different statements.
+The two independent Palomar suites contain **43 targets: 25 SBD and 18 ATR**. Definitions and statement headers are copied exactly from canonical source. Each Challenge imports only Mathlib; the ATR Challenge includes the recursive finite rooted tree, actual latent-state likelihood, positive commuting reversible kernels and explicit nonsingular model set. The Solutions import the substantive proofs. Both synchronization scripts compare source bytes; neither executes Lean.
 
-The paper has six numbered results: three theorems and three lemmas. All parts have corresponding Challenge targets, as listed in the README and metadata. Its affine hull is the finite signed-mixture predicate in Lean. The formal core contains no general dimension formula, arbitrary-tree theorem, invertible-kernel assertion, convex-hull theorem or statistical calibration claim.
+The paper has twelve numbered results: the original SBD statements, full ATR fixed/variable-composition characterizations, explicit cubic basis and genuine tree generators, and nonsingular-domain bridges for both models. The headline theorems instantiate every witness. No desired span, generic basis existence or marginal/path formula is assumed as part of the model. The signed-affine predicates use finite real coefficients summing to one. General dimension formulas, convex hull equality and statistical calibration are not formal claims.
 
-Source scanning found zero admissions or custom axioms in implementation and Solution files. The 20 `sorry` tokens in the Challenge are intentional theorem holes. The formalization metadata passes the archived official v0.4 schema. Its status explicitly distinguishes source review from compilation and kernel checking.
+All substantive sources and Solution files have zero admissions or custom axioms. The 43 Challenge holes are intentional. Both metadata files pass the archived official v0.4 schema. Status fields explicitly distinguish source review from compilation and kernel replay.
+
+The independent ATR review in `ATR_REVIEW.md` covers the explicit basis, tensor assembly, actual-tree upper constraints, span assembly, varying compositions and both nonsingular bridges. The comb/mode construction and root-to-leaf marginal derivations were reviewed against pinned Mathlib APIs. A controlled finite-sum expansion replaced an elaboration-sensitive rewrite in the pruning proof. No mathematical counterexample was found. This remains agent review, not independent human review.
 
 ## Independent exact checks
 
@@ -42,10 +44,24 @@ Total: **615 distributions across nine cases, all checks passed**. These are com
 
 `verify_identities.py` independently evaluates both sides of **1,456 exact finite-difference coefficient identities**, including positive witness checks, rare-state moments and uniform binary odd/even moments. A binary regression example has uniform singleton marginals but lacks global-complement symmetry; the residual evaluator correctly rejects it. All checks passed. The CLI example in `checks/example.json` produces zero complete fixed-composition residuals. Results are stored in `checks/results/`.
 
+## Exact ATR and nonsingular-domain checks
+
+- `verify_atr_basis.py`: **183 rational unit-weight compositions** with three through eight states, verifying **34,573 exact identities and signs**. Square roots are rational by construction; no floating-point tolerances are used.
+- `verify_atr_trees.py`: the likelihood engine enumerates complete vertex-state assignments and does not use the pruning or cubic-product formula. It checks **122 actual tree likelihoods**, **273,832 latent assignments**, **3,007 tensor-coordinate identities**, **98 positive commuting kernel families**, **four complete edge finite-difference reconstructions**, and **three exact reconstructions from positive nonsingular ATR laws**.
+- `atr_tree_upper.py`: **2,021 rational assertions** on six shapes and 4,890 latent assignments per ordinary/signed root family. It checks mass, pruning, path marginals, pair symmetry and kernel properties. A positive individually reversible but noncommuting control violates pair symmetry, checking that the commutation assumption has real content.
+- `verify_sbd_nonsingular.py`: **6,294 exact assertions**, reconstructing **85 actual SBD star laws from 255 positive nonsingular laws**, including nonreversible kernels and **nine singular interpolation values that must be excluded**. Explicit Lagrange interpolation differs from the Lean annihilator proof and provides an independent check.
+- `verify_atr_residuals.py`: equal-marginal cyclic pair data passes SBD and fails ATR; fixed versus varying composition is distinguished; the binary ATR case is explicitly rejected as outside the theorem; a one-taxon ATR case is handled correctly. The original binary SBD regression still passes.
+
+Reports are included next to the corresponding checkers. They supplement, rather than replace, the symbolic proofs and source review.
+
 ## PDF and archive checks
 
-The LaTeX manuscript compiles to five pages. All pages were rendered and visually reviewed; equations, references, theorem text and page boundaries are legible with no overfull boxes. One benign underfull bibliography line remains. The final date is November 29, 2026. The archive is deterministic, includes the complete source/PDF/checks/metadata package, and is accompanied by source and archive SHA-256 manifests. Archive integrity checks compare the source bytes, embedded manifest and archive contents.
+The joint LaTeX manuscript compiles to nine pages. All pages were rendered for visual review; equations, references, theorem text and page boundaries were inspected. There are no overfull boxes; one benign underfull bibliography line remains. The date is November 29, 2026. The deterministic archive contains the complete paper, canonical sources, two Palomar suites, literature/review records and exact checks. Source and archive SHA-256 manifests are verified against the packaged bytes.
+
+## Research-note boundary
+
+`COVARION_RESEARCH.md` gives an ordinary mathematical transfer argument from the ATR theorem to specified stationary homogeneous GTR/covarion families, with primary model definitions and qualifications. The required matrix-exponential and limiting-model formal bridges are still open. That note is not a numbered paper result or Palomar target. The final ATR citation-chain search is recorded in `ATR_LITERATURE_ADDENDUM.md`, including known results and limits of accessible early full texts.
 
 ## Not executed
 
-Lean elaboration or compilation; Lean kernel replay; axiom extraction through `#print axioms`; Palomar Comparator; NanoDa; external Palomar upload or acceptance; independent human/expert review. The expected permitted standard axiom set is recorded, but it has not been extracted from an elaborated environment. Finite checks and source inspection are not substitutes for these steps.
+Lean elaboration or compilation; Lean kernel replay; `#print axioms`; Palomar Comparator; NanoDa; external Palomar upload or acceptance; independent human/expert review. The permitted standard axiom set is recorded, but dependencies have not been extracted from an elaborated environment. Exact checks and source inspection do not substitute for these steps.

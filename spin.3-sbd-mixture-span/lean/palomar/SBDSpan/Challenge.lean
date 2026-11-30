@@ -79,6 +79,30 @@ def SignedVariableMixture (p : Tensor ι κ) : Prop :=
     (∀ q ∈ t, q ∈ variableStarSet) ∧ (∑ q ∈ t, c q) = 1 ∧
       (∑ q ∈ t, c q • q) = p
 
+def nonsingularStarSet (π : κ → ℝ) : Set (Tensor ι κ) :=
+  {p | ∃ M : ι → Matrix κ κ ℝ,
+    PositiveStationary π M ∧ (∀ i, (M i).det ≠ 0) ∧ p = star π M}
+
+def nonsingularStarSpan (π : κ → ℝ) : Submodule ℝ (Tensor ι κ) :=
+  Submodule.span ℝ (nonsingularStarSet π)
+
+def SignedNonsingularStarMixture (π : κ → ℝ) (p : Tensor ι κ) : Prop :=
+  ∃ (c : Tensor ι κ → ℝ) (t : Finset (Tensor ι κ)),
+    (∀ q ∈ t, q ∈ nonsingularStarSet π) ∧ (∑ q ∈ t, c q) = 1 ∧
+      (∑ q ∈ t, c q • q) = p
+
+def nonsingularVariableStarSet : Set (Tensor ι κ) :=
+  {p | ∃ π : κ → ℝ, (∀ a, 0 < π a) ∧ (∑ a, π a = 1) ∧
+    p ∈ nonsingularStarSet π}
+
+def nonsingularVariableStarSpan : Submodule ℝ (Tensor ι κ) :=
+  Submodule.span ℝ (nonsingularVariableStarSet (ι := ι) (κ := κ))
+
+def SignedNonsingularVariableMixture (p : Tensor ι κ) : Prop :=
+  ∃ (c : Tensor ι κ → ℝ) (t : Finset (Tensor ι κ)),
+    (∀ q ∈ t, q ∈ nonsingularVariableStarSet) ∧ (∑ q ∈ t, c q) = 1 ∧
+      (∑ q ∈ t, c q • q) = p
+
 end SBDSpan
 -- END SHARED DEFINITIONS
 
@@ -207,6 +231,33 @@ theorem mem_variableSpan_iff [Nonempty ι] [Nontrivial κ] (p : Tensor ι κ) :
 /-- Theorem 6, variable composition affine span. -/
 theorem signedVariableMixture_iff [Nonempty ι] [Nontrivial κ] (p : Tensor ι κ) :
     SignedVariableMixture p ↔ mass p = 1 ∧ AcrossMarginals p := by
+  sorry
+
+/-- Lemma 12, fixed-composition nonsingular span. -/
+theorem nonsingularStarSpan_eq (π : κ → ℝ) :
+    nonsingularStarSpan (ι := ι) π = starSpan π := by
+  sorry
+
+/-- Lemma 12, nonsingular affine hull. -/
+theorem signedNonsingularStarMixture_iff (π : κ → ℝ) (hπ : ∀ a, 0 < π a)
+    (hs : ∑ a, π a = 1) (a : κ) (ha : π a < 1 / 2) (p : Tensor ι κ) :
+    SignedNonsingularStarMixture π p ↔ mass p = 1 ∧ CommonMarginals π p := by
+  sorry
+
+/-- Lemma 12, nonsingular known binary exception. -/
+theorem binary_signedNonsingularStarMixture_iff (p : Tensor ι Bool) :
+    SignedNonsingularStarMixture uniformBinary p ↔ mass p = 1 ∧ FlipInvariant p := by
+  sorry
+
+/-- Lemma 12, variable-composition nonsingular span. -/
+theorem nonsingularVariableStarSpan_eq :
+    nonsingularVariableStarSpan (ι := ι) (κ := κ) = variableStarSpan := by
+  sorry
+
+/-- Lemma 12, variable-composition nonsingular affine hull. -/
+theorem signedNonsingularVariableMixture_iff [Nonempty ι] [Nontrivial κ]
+    (p : Tensor ι κ) :
+    SignedNonsingularVariableMixture p ↔ mass p = 1 ∧ AcrossMarginals p := by
   sorry
 
 end SBDSpanChallenge

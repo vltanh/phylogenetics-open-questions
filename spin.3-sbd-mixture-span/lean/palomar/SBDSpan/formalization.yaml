@@ -1,11 +1,10 @@
 # yaml-language-server: $schema=../formalization.schema.json
 version: v0.4
 project:
-  name: Complete linear constraints for stable-base-distribution mixtures
-  description: 'Partial resolution of spin.3: exact linear and signed affine spans of actual positive
-    stationary stars for all positive fixed compositions (with the uniform binary exception) and varying
-    positive compositions. Explicit finite differences generate all permitted interactions. ATR, covarion,
-    convex membership and statistical integration remain outside scope.'
+  name: Complete linear constraints for SBD and algebraic time-reversible mixtures — SBDSpan
+  description: 'Complete positive and nonsingular SBD star spans for fixed and varying composition, including
+    credited binary regimes. Partial for spin.3: covarion, convex membership and calibrated statistical
+    integration are not claimed.'
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -22,14 +21,14 @@ classification:
   - 62R01
   - 15A69
 sources:
-- title: Complete linear constraints for stable-base-distribution mixtures
+- title: Complete linear constraints for SBD and algebraic time-reversible mixtures
   authors:
   - The-Anh Vu-Le
   type: original-proof
-  location: docs/paper.pdf, Theorems 1, 5, 6 and Lemmas 2–4
+  location: docs/paper.pdf, Theorems 1, 5, 6 and Lemmas 2–4, 12
   relationship: other
-  note: AI-assisted draft. Proposed all-state SBD contribution; binary cases reproduce known results.
-    No compilation or external publication claim.
+  note: AI-assisted proposed all-state completeness results; known binary cases credited. Source-reviewed
+    and uncompiled; no external publication or submission claim.
   author_endorsement: n/a
 - title: 'SPIn: Model Selection for Phylogenetic Mixtures via Linear Invariants'
   authors:
@@ -41,8 +40,8 @@ sources:
   type: article
   location: Discussion, p. 936
   relationship: background
-  note: Catalogue spin.3 asks for ATR, SBD and covarion extensions. This package addresses only SBD linear
-    constraints.
+  note: Catalogue spin.3 asks for ATR, SBD and covarion extensions. The joint package settles SBD star
+    and at-least-three-state ATR tree linear spans; covarion and calibrated selection remain open.
   author_endorsement: not-contacted
 - title: Phylogenetic invariants for stationary base composition
   authors:
@@ -52,7 +51,8 @@ sources:
   type: article
   location: Journal of Symbolic Computation 41 (2006), 138–150
   relationship: background
-  note: SBD/SD/ATR definitions and necessary marginal equalities.
+  note: Original SBD/SD/ATR definitions, necessary singleton equalities and ATR pairwise symmetry are
+    credited; the package addresses completeness of their mixture constraints.
   author_endorsement: not-contacted
 - title: 'Mixed-up Trees: the Structure of Phylogenetic Mixtures'
   authors:
@@ -96,13 +96,24 @@ sources:
   id: doi:10.1137/23M1605302
   type: article
   relationship: background
-  note: ATR includes simultaneous diagonalization/commutation; this package does not solve ATR.
+  note: ATR simultaneous diagonalization framework and restricted TN93 invariants. The new ATR proof explicitly
+    constructs positive commuting kernels and actual tree contractions.
   author_endorsement: not-contacted
 - title: 'Computing phylogenetic invariants for time-reversible models: from TN93 to its submodels'
   id: doi:10.1016/j.jsc.2026.102610
   type: article
   relationship: background
   note: Recent ATR/TN93/F81/F84 work checked in the literature audit; online 2026, JSC 139 (2027).
+  author_endorsement: not-contacted
+- title: The identifiability of covarion models in phylogenetics
+  authors:
+  - Elizabeth S. Allman
+  - John A. Rhodes
+  id: doi:10.1109/TCBB.2008.52
+  type: article
+  relationship: background
+  note: Stationary covarion model distinctions audited; no unformalized GTR/covarion bridge is claimed
+    as a numbered result.
   author_endorsement: not-contacted
 related_formalizations:
 - id: https://github.com/vltanh/phylogenetics-open-questions/pull/227
@@ -112,9 +123,10 @@ related_formalizations:
   relationship: other
   note: Prior equal-input mixture effort, not repeated here; supplied binary prior-work attribution.
 status:
-  scope: Every numbered result in docs/paper.tex has matching draft Lean statements and proofs. The 20
-    independent Challenge targets cover these claims. Partial for the original spin.3 question. No Lean
-    compilation, kernel checking, axiom extraction, Comparator or NanoDa run has occurred.
+  scope: This suite has 25 independent Challenge targets with canonical source-matching definitions and
+    signatures. The joint manuscript has twelve numbered results and two suites totaling 43 targets. Partial
+    for spin.3. No Lean elaboration, compilation, kernel replay, axiom extraction, Comparator or NanoDa
+    run has occurred.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -227,15 +239,40 @@ status:
     sorry_count: 0
     comparator_config: palomar/SBDSpan/comparator.json
     literature_dependencies: []
+  - declaration: SBDSpanChallenge.nonsingularStarSpan_eq
+    file: palomar/SBDSpan/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SBDSpan/comparator.json
+    literature_dependencies: []
+  - declaration: SBDSpanChallenge.signedNonsingularStarMixture_iff
+    file: palomar/SBDSpan/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SBDSpan/comparator.json
+    literature_dependencies: []
+  - declaration: SBDSpanChallenge.binary_signedNonsingularStarMixture_iff
+    file: palomar/SBDSpan/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SBDSpan/comparator.json
+    literature_dependencies: []
+  - declaration: SBDSpanChallenge.nonsingularVariableStarSpan_eq
+    file: palomar/SBDSpan/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SBDSpan/comparator.json
+    literature_dependencies: []
+  - declaration: SBDSpanChallenge.signedNonsingularVariableMixture_iff
+    file: palomar/SBDSpan/Solution.lean
+    sorry_count: 0
+    comparator_config: palomar/SBDSpan/comparator.json
+    literature_dependencies: []
 automation:
   methods:
   - method: agent
     models:
     - GPT-6 Astra Pro
     framework: ChatGPT multi-agent research session
-    tool_setup: Parallel original-source and repository audit; constructive mathematics; Lean source drafting
-      with pinned Mathlib API inspection; independent proof/source reviews; exact rational star and finite-difference
-      checks; LaTeX compilation and rendered-page review.
+    tool_setup: Parallel repository/primary-literature audit; explicit constructive mathematics; pinned
+      Mathlib API/source inspection; independent source review; exact rational star, basis, full vertex-state
+      tree and nonsingular interpolation checks; LaTeX and rendered-page review. No Lean execution.
     prompting_notes: Select untouched long-standing theoretical questions, strengthen results, use separate
       question directories, supply paper, reviewed uncompiled Lean and a Palomar package.
     cost:
@@ -245,9 +282,10 @@ automation:
   notes: AI-assisted draft. No human line-by-line review, source-author endorsement, Lean execution or
     external Palomar submission is claimed.
 fidelity:
-  divergences: The paper and formal draft have matching finite tensor/star definitions and all six numbered
-    claims. Affine hull always means signed normalized coefficients, not convex membership. General dimension
-    counts and arbitrary-tree formalizations are excluded. Known binary cases are credited.
+  divergences: All twelve numbered paper results have canonical draft Lean statements. Actual star and
+    binary-tree likelihoods are defined as finite latent-state sums. Strict positivity and nonsingularity
+    are proved for the stated span domain; signed affine hull is not convex membership. No general dimension
+    formula, GTR/covarion bridge or statistical calibration theorem is claimed.
 review:
   status: agent-reviewed, source-only, uncompiled
   reviewers:
@@ -357,4 +395,29 @@ alignment:
     module: SBDSpan.Solution
     status: source-reviewed-uncompiled
     canonical: SBDSpan.signedVariableMixture_iff
+  - source: Lemma 12, fixed-composition nonsingular span
+    lean: SBDSpanChallenge.nonsingularStarSpan_eq
+    module: SBDSpan.Solution
+    status: source-reviewed-uncompiled
+    canonical: SBDSpan.nonsingularStarSpan_eq
+  - source: Lemma 12, nonsingular affine hull
+    lean: SBDSpanChallenge.signedNonsingularStarMixture_iff
+    module: SBDSpan.Solution
+    status: source-reviewed-uncompiled
+    canonical: SBDSpan.signedNonsingularStarMixture_iff
+  - source: Lemma 12, nonsingular known binary exception
+    lean: SBDSpanChallenge.binary_signedNonsingularStarMixture_iff
+    module: SBDSpan.Solution
+    status: source-reviewed-uncompiled
+    canonical: SBDSpan.binary_signedNonsingularStarMixture_iff
+  - source: Lemma 12, variable-composition nonsingular span
+    lean: SBDSpanChallenge.nonsingularVariableStarSpan_eq
+    module: SBDSpan.Solution
+    status: source-reviewed-uncompiled
+    canonical: SBDSpan.nonsingularVariableStarSpan_eq
+  - source: Lemma 12, variable-composition nonsingular affine hull
+    lean: SBDSpanChallenge.signedNonsingularVariableMixture_iff
+    module: SBDSpan.Solution
+    status: source-reviewed-uncompiled
+    canonical: SBDSpan.signedNonsingularVariableMixture_iff
 acknowledgements: Lean 4 and Mathlib; cited mathematical sources. Layout adapted from fischer2025-perfect.3-fixing-taxon-extremum.
