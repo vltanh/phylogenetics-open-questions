@@ -10,7 +10,7 @@ Three agents investigated separate problems, followed by cross-review.
 
 | Priority | Question | Reason | Package |
 | --- | --- | --- | --- |
-| 1 | `li2014.3` | A precise minimum-cluster bottleneck with a route to a complete polynomial algorithm and a stronger global optimality result. | [Soft-cluster reduction](../../drafts/li2014.3-soft-cluster-reduction/) |
+| 1 | `li2014.3` | A precise minimum-cluster bottleneck with a route to a complete polynomial algorithm and a stronger global optimality result. | [Soft-cluster reduction](../../drafts/li2014.3-minimal-shared-clusters/variants/li2014.3-soft-cluster-reduction/) |
 | 2 | `byrka2010.1` | The oldest selected question; exact finite-size optimization would supply attaining networks and sharpen the source's universal triplet-coverage guarantee. | [Full-triplet dynamic program](../../drafts/byrka2010.1-full-triplet-dp/) |
 | 3 | `gambette2012-quartets.1` | A concrete preprocessing question with an explicit implementation and independently checkable graph certificates. | [Quartet oracle](../../drafts/gambette2012-quartets.1-quartet-oracle/) |
 

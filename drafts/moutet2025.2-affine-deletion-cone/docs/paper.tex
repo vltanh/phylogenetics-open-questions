@@ -1,0 +1,326 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Cost}{\operatorname{cost}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\dd}{\operatorname{outdeg}}
+\title{A sharp affine-cost region for earliest deletion reconstruction}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a fixed rooted phylogeny and a binary leaf alignment, the earliest deletion
+reconstruction retains a character at an ancestral node exactly when some descendant
+leaf retains it. We characterize when this elementary reconstruction is universally
+optimal under the affine deletion cost $\alpha+\beta\ell$, where $\ell$ counts actual
+deleted residues. On the class of rooted trees whose internal outdegrees are at least
+$d\ge2$, it is optimal for every alignment exactly when $(d-1)\beta\ge\alpha$,
+and it is the unique optimal ancestral alignment for every instance exactly when
+the inequality is strict. The converse and the boundary tie already have
+three-column witnesses. For edge-dependent costs we prove a more general incidence
+certificate, an exact decomposition of the objective gap, and a criterion describing
+every optimal alignment in the certified region. The reconstruction and its certificate
+take $O(Nm)$ arithmetic operations for $N$ vertices and $m$ alignment columns.
+This answers a parameter region of the affine-cost extension asked by Moutet,
+Rivals and Pardi; optimization outside this region and insertion--deletion costs
+remain unresolved. Matching Lean proof scripts are supplied as source-reviewed,
+uncompiled drafts.
+\end{abstract}
+
+\section{Problem and result}
+Moutet, Rivals and Pardi give exact algorithms for deletion-only parsimony and
+representations of all its unit-cost optima. Their Section 8 asks whether these
+algorithms extend to affine and asymmetric costs \cite{MRP25}. We study the affine
+deletion-only question using the event convention of their Definition 4, inherited
+from the indel-parsimony formulation of Chindelevitch et al.\ \cite{CLBB06}.
+The construction and the algorithms below concern one fixed input alignment and
+tree. They do not optimize a tree or an alignment. Affine scoring also appears in
+the applied indelMaP method \cite{IGPA24}; the question here is an exact universal
+optimality guarantee for the deletion-only model of \cite{MRP25}.
+
+Let $T=(V,E)$ be a finite rooted tree with observed binary rows at its leaves.
+Each row has $m$ columns, with $1$ denoting a present residue. The input has no
+all-zero column. A feasible extension $A=(A_v)_{v\in V}$ preserves the observed
+rows and satisfies $A_v(i)\le A_u(i)$ on every directed edge $e=(u,v)$.
+Thus each column can only be lost, and the root row consists of ones.
+For an edge, remove columns absent in both rows. The remaining symbols are
+\emph{kept}, $(1,1)$, and \emph{lost}, $(1,0)$. Write $D_e(A)$ for the number
+of maximal lost runs. Each such run is one deletion event; columns already
+absent at the parent do not split an event. Its length is the number of lost
+residues, not its span in the original multiple alignment.
+The all-one end columns of \cite{MRP25} may be retained without changing any
+cost; our three-column witnesses count the original columns before these sentinels.
+
+For nonnegative opening and extension penalties $\alpha_e,\beta_e$, define
+\begin{equation}\label{eq:cost}
+ \Cost(A)=\sum_{e=(u,v)}\left[\alpha_eD_e(A)+\beta_e(|A_u|-|A_v|)\right],
+\end{equation}
+where $|A_v|$ counts present characters. With nonnegative opening penalties,
+one maximal lost run costs no more than splitting it into several events. Hence
+\eqref{eq:cost} is precisely the minimum affine event cost for the given rows.
+If $\alpha_e=0$, splitting a run may tie, which does not affect the alignment
+results or the use of maximal runs to evaluate cost.
+
+The \emph{earliest deletion reconstruction} is
+\begin{equation}\label{eq:canon}
+ C_v(i)=\bigvee_{\ell\text{ a leaf below }v} A_\ell(i).
+\end{equation}
+It is the coordinatewise least feasible extension. It can be computed by taking
+the coordinatewise OR of the child rows in postorder.
+
+\begin{theorem}[Sharp common-cost region]\label{thm:threshold}
+Fix an integer $d\ge2$ and $\alpha,\beta\ge0$. Among all finite rooted trees
+of minimum internal outdegree at least $d$, with any number of leaves and columns:
+\begin{enumerate}
+\item $C$ is an optimal extension for every input if and only if
+$(d-1)\beta\ge\alpha$.
+\item $C$ is the unique optimal ancestral alignment for every input if and only if
+$(d-1)\beta>\alpha$.
+\end{enumerate}
+For binary trees the threshold is exactly $\beta=\alpha$.
+\end{theorem}
+
+The necessity in this theorem concerns universal optimality of the specified
+reconstruction. It is not a hardness assertion for parameters below the threshold.
+The result includes unbounded tree sizes, arbitrary leaf patterns, and the
+zero-penalty boundary. When $\alpha=\beta=0$ every feasible alignment is optimal;
+the theorem correctly gives optimality without universal uniqueness.
+
+\section{Event-count comparison}
+For nested rows $P'\subseteq P$ and $B'\subseteq B$, consider the edge-event
+counts for $(P,B)$ and $(P',B')$. Inclusion means inclusion of their present
+positions. Feasibility of the pairs is assumed when they are interpreted as
+deletion-only edges.
+
+\begin{lemma}[Exact scan bound]\label{lem:scan}
+For nested parent and child rows,
+\begin{equation}\label{eq:scan}
+ D(P',B')\le D(P,B)+|B\setminus B'|.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use three symbols: absent $O=(0,0)$, kept $K=(1,1)$, and lost $L=(1,0)$.
+The event scan carries a Boolean flag recording whether the last nonabsent
+symbol was lost. An absent symbol leaves the flag unchanged; kept resets it;
+lost sets it and adds one opening exactly when the flag was previously false.
+This counts maximal lost runs, including those crossing any number of absent
+columns, and so gives the event definition above.
+
+Under the two inclusions, the permitted changes of a column are
+$O\mapsto O$, $L\mapsto L,O$, and $K\mapsto K,L,O$. Charge one unit only
+when a kept symbol changes to a different symbol; the number of charged columns
+is $|B\setminus B'|$. For old and new flags $b_o,b_n$, put
+$q(b_n,b_o)=1$ if $b_o=1,b_n=0$, and put $q=0$ otherwise. If $c$ is the
+opening increment and $b^+$ the updated flag, the finite transition table gives
+\[
+ c_n+q(b_n^+,b_o^+)\le c_o+\text{column charge}+q(b_n,b_o).
+\]
+This can also be checked separately for the six permitted changes and four
+flag pairs. Sum over the columns. Both initial flags are false, so the initial
+potential is zero. The final potential is nonnegative and may be discarded.
+The result is \eqref{eq:scan}. This is the same transition proof as in Lean.
+\end{proof}
+
+\section{An exact global certificate}
+For any feasible extension $A$, write
+$s_v=|A_v\setminus C_v|\ge0$. Leaf agreement and the no-empty-column assumption
+give $s_v=0$ at leaves and at the root. Define
+\begin{align}
+ \eta_v&=\sum_{e\text{ out of }v}\beta_e
+             -\sum_{e\text{ into }v}(\beta_e+\alpha_e),\label{eq:eta}\\
+ r_e&=D_e(A)+s_v-D_e(C),\qquad e=(u,v).\label{eq:slack}
+\end{align}
+Lemma~\ref{lem:scan} implies $r_e\ge0$.
+
+\begin{theorem}[Objective decomposition and cone]\label{thm:gap}
+For every feasible extension $A$,
+\begin{equation}\label{eq:decomposition}
+ \Cost(A)-\Cost(C)=\sum_{v\in V}\eta_vs_v+\sum_{e\in E}\alpha_er_e.
+\end{equation}
+Consequently $\Cost(A)-\Cost(C)\ge\sum_v\eta_vs_v$.
+If every nonroot internal vertex satisfies
+\begin{equation}\label{eq:cone}
+ \sum_{e\text{ out of }v}\beta_e-\beta_{e_v}\ge\alpha_{e_v},
+\end{equation}
+where $e_v$ is its incoming edge, then $C$ is globally optimal. If all these
+inequalities are strict, $C$ is the unique optimal ancestral alignment.
+\end{theorem}
+\begin{proof}
+Inclusion of $C_v$ in $A_v$ follows by propagating each observed leaf character
+along its ancestor path. Equation~\eqref{eq:canon} also preserves each leaf and
+is feasible, because a leaf below a child is below its parent.
+
+The extension-cost difference on edge $(u,v)$ is
+$\beta_e(s_u-s_v)$. Its opening-cost difference is
+$\alpha_e(r_e-s_v)$. Summing these two identities and gathering the coefficient
+of each $s_v$ gives \eqref{eq:decomposition}. Every event-slack term is
+nonnegative. In the cone, internal coefficients are nonnegative; root and leaf
+surpluses vanish. This proves optimality. If the inequalities are strict and
+$A\ne C$, some nonroot internal surplus is positive, making the cost difference
+strictly positive.
+\end{proof}
+
+The Lean theorem proves the incidence identity on arbitrary finite directed
+edge systems. On a rooted tree it specializes to \eqref{eq:cone}. A root has
+no incoming edge and therefore a nonnegative coefficient. The source theorem
+for uniqueness assumes strict coefficients at any vertices whose rows are not
+fixed; a root with zero coefficient is fixed by the observed columns. For the
+common strict region its coefficient is automatically positive.
+
+\begin{corollary}[Every optimum inside the cone]\label{cor:all}
+Under \eqref{eq:cone}, a feasible extension $A$ is optimal if and only if
+\[
+ \eta_vs_v=0\quad\text{for every vertex }v,
+ \qquad \alpha_er_e=0\quad\text{for every edge }e.
+\]
+Thus every vertex with positive coefficient must have its earliest row, while
+every edge with positive opening cost must saturate the scan inequality.
+\end{corollary}
+\begin{proof}
+The optimum is $\Cost(C)$. In \eqref{eq:decomposition} every summand is
+nonnegative, so their sum is zero exactly when every summand is zero.
+\end{proof}
+
+This gives a complete, efficiently checkable description of the optimal
+alignments in the cone, including ties. It does not assert a compact enumeration
+of all such alignments, or a polynomial bound on their number.
+
+\section{Sharp witnesses and the threshold}
+Consider an internal vertex $v$ with incoming edge from the root and $k\ge2$
+leaf children. Assign at least one child the row $100$ and at least one child
+the row $001$; repetitions are allowed. Give the root additional outside leaves,
+all with row $111$. The earliest row at $v$ is $101$, and the root is $111$.
+Let $A$ agree with $C$ except that its row at $v$ is $111$. Both extensions are
+feasible and have the same observed leaves.
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Row & Earliest $C$ & Competitor $A$\\
+\midrule
+Root and outside leaves & $111$ & $111$\\
+Vertex $v$ & $101$ & $111$\\
+First child group & $100$ & $100$\\
+Second child group & $001$ & $001$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}[Realized local obstruction]\label{lem:fork}
+Let $a,b$ be the incoming opening and extension penalties, and let
+$\alpha_j,\beta_j$ be the child-edge penalties. On the tree above,
+\[
+ \Cost(C)-\Cost(A)=a-\left(\sum_{j=1}^{k}\beta_j-b\right).
+\]
+Thus violation of the local cone inequality makes $A$ strictly better than $C$;
+equality gives distinct feasible alignments with the same cost.
+\end{lemma}
+\begin{proof}
+The earliest alignment has one incoming deletion of one residue; $A$ has none.
+Each child edge has exactly one deletion in both extensions. In $C$ it removes
+one residue, and in $A$ it removes two. Outside edges have cost zero. Subtracting
+the costs gives the formula. The mixed child groups ensure that $101$ really is
+the OR of the descendant observations; the outside leaves ensure the root is
+$111$. The formal fork model includes these vertices, edges, and reachability
+claims, as well as the objective calculation.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:threshold}]
+With common penalties, a nonroot internal coefficient is
+$(\dd(v)-1)\beta-\alpha$. If $\dd(v)\ge d$, it is nonnegative throughout
+the stated region and positive in its strict interior. Apply
+Theorem~\ref{thm:gap}.
+
+For the converse, take $k=d$ in Lemma~\ref{lem:fork}, and give the root exactly
+$d-1$ outside $111$ leaves. Then the root and $v$ both have outdegree $d$; all
+other vertices are leaves. The tree belongs to the required class for every
+$d\ge2$, and the cost difference is $\alpha-(d-1)\beta$. Below the threshold
+the competitor is strictly better. At equality, the earliest extension is
+optimal by sufficiency and the distinct competitor has the same cost. This
+also excludes universal uniqueness on the boundary.
+\end{proof}
+
+For binary trees the witness has three leaves and three columns. At
+$(\alpha,\beta)=(1,1/2)$ the two costs are $9/2$ and $4$; at $(1,1)$ they
+are both $6$; at $(1,2)$ they are $9$ and $10$, respectively.
+
+\section{Algorithm, scope, and verification}
+The following exact algorithm is implemented with rational arithmetic in
+\texttt{checks/solver.py}.
+\begin{enumerate}
+\item Validate the rooted tree, observed rows, nonnegative penalties, and the
+absence of all-zero columns.
+\item Traverse the tree in postorder and form every ancestral row by childwise OR.
+\item Compute the coefficients \eqref{eq:eta}; certify optimality if the
+nonroot internal coefficients are nonnegative, and certify unique rows if they
+are all positive. The root row is fixed.
+\item Evaluate each edge by a left-to-right scan, skipping positions absent at
+the parent. Return the rows, exact affine cost, and certificate.
+\end{enumerate}
+Computing all ORs costs $O(Nm)$ because the sum of the outdegrees is $N-1$.
+The edge scans have the same cost; checking the cone costs $O(N)$.
+The explicit output uses $O(Nm)$ space. Given any competing feasible extension,
+the exact decomposition and optimality criterion can also be checked in
+$O(Nm)$ operations. With rational penalties the bit complexity is polynomial
+in the input bit length. These operation counts and the Python implementation
+are hand-checked; no formal machine-cost semantics is asserted.
+
+The result settles universal optimality of earliest deletion in a sharp
+parameter region, rather than all affine deletion-only optimization. Below the
+threshold, the witness refutes this estimator but does not prove hardness.
+Polynomial optimization there, arbitrary affine variants of the original
+all-optima graphs, and asymmetric insertion--deletion costs remain open here.
+We do not interpret alignment span as deleted-residue length.
+
+\paragraph{Formal statement correspondence.}
+All numbered mathematical statements have proof scripts in the supplied
+project; the table gives the principal declarations. The finite graph model
+is more general than the tree application. In the fork model,
+$K=\operatorname{Fin}(d)$ and $L=\operatorname{Fin}(d-1)$ represent the two
+leaf groups, and \texttt{threshold\_degree} checks the required internal degrees.
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.66\linewidth}}
+\toprule
+Paper result & Lean declarations in \texttt{AffineDeletion}\\
+\midrule
+Lemma~\ref{lem:scan} & \texttt{step\_bound}, \texttt{runs\_change\_bound}, \texttt{events\_nested}\\
+Theorem~\ref{thm:gap} & \texttt{canonical\_below}, \texttt{canonical\_feasible}, \texttt{cost\_decomposition}, \texttt{cost\_gap}, \texttt{canonical\_optimal}, \texttt{canonical\_root\_fixed}, \texttt{canonical\_unique\_with\_fixed}\\
+Corollary~\ref{cor:all} & \texttt{exact\_optimizer\_criterion}\\
+Lemma~\ref{lem:fork} & \texttt{fork\_canonical}, \texttt{realized\_fork\_gap}, \texttt{realized\_fork\_counterexample}\\
+Theorem~\ref{thm:threshold} & \texttt{common\_cost\_optimal}, \texttt{common\_cost\_unique}, \texttt{threshold\_degree}, \texttt{common\_threshold\_failure}, \texttt{common\_threshold\_tie}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The scripts contain no admitted proof commands or added axioms; only the
+independent Challenge file has intentional theorem holes. They have been
+reviewed at source level. Lean compilation, kernel checking, Comparator,
+NanoDa, and the axiom audit have not been run. Elaboration errors may remain;
+the package is prepared for those checks and is not a certified formal result.
+
+An independent exhaustive checker compared 92,610 valid three-column
+extensions/weight combinations on a seven-vertex binary tree and checked
+256 weighted fork identities. These computations corroborate the statements;
+the unrestricted argument is the proof above. The accompanying source audit
+checks that Challenge and Solution target signatures agree exactly.
+
+\begin{thebibliography}{9}
+\bibitem{MRP25} J.~Moutet, E.~Rivals, and F.~Pardi.
+Algorithms to reconstruct past indels: The deletion-only parsimony problem.
+\emph{PLOS Computational Biology} 21(7):e1012585, 2025.
+\href{https://doi.org/10.1371/journal.pcbi.1012585}{doi:10.1371/journal.pcbi.1012585}.
+\bibitem{CLBB06} L.~Chindelevitch, Z.~Li, E.~Blais, and M.~Blanchette.
+On the inference of parsimonious indel evolutionary scenarios.
+\emph{Journal of Bioinformatics and Computational Biology} 4(3):721--744, 2006.
+\href{https://doi.org/10.1142/S0219720006002168}{doi:10.1142/S0219720006002168}.
+\bibitem{IGPA24} C.~Iglhaut, J.~Pe\v{c}erska, M.~Gil, and M.~Anisimova.
+Please mind the gap: Indel-aware parsimony for fast and accurate ancestral
+sequence reconstruction and multiple sequence alignment including long indels.
+\emph{Molecular Biology and Evolution} 41(7):msae109, 2024.
+\href{https://doi.org/10.1093/molbev/msae109}{doi:10.1093/molbev/msae109}.
+\end{thebibliography}
+\end{document}

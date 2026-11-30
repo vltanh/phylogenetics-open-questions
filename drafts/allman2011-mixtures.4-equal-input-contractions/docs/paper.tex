@@ -1,0 +1,308 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathcal P}
+\title{Two contracted trees mimic every equal-input tree:\\a complete local fibre}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Allman, Petrovi\'c, Rhodes and Sullivant asked whether containment of an
+unmixed phylogenetic model in a two-tree mixture extends beyond
+Jukes--Cantor. We extend the local contraction construction of Allman,
+Rhodes and Sullivant to every finite-state equal-input model, with any
+stationary distribution. For every three positive finite edge lengths at
+a vertex, two specified contractions reproduce the distribution while all
+retained local edges have positive finite lengths. For at least three
+states of positive probability, and for a nonuniform binary distribution,
+we describe the entire strictly positive
+local fibre: it consists of two explicitly parametrized open intervals.
+The identity survives arbitrary identical conditional models attached at
+the three boundary vertices. The required contractions remain zero-length
+edges; the result does not assert mimicking by fully resolved trees with
+all edges positive. The accompanying Lean source is a source-reviewed,
+uncompiled draft of the finite polynomial statements.
+\end{abstract}
+
+\section{Question, scope, and contribution}
+
+For the five-taxon trees
+\[
+T_1=\{12|345,123|45\},\quad
+T_2=\{13|245,134|25\},\quad
+T_3=\{123|45,13|245\},
+\]
+Theorem 22 of \cite{APRS} proves the complex-variety containment
+$V_{T_3}\subseteq V_{T_1}*V_{T_2}$ under Jukes--Cantor (JC). Its closing
+question asks whether this phenomenon extends to other models. Theorem 4
+of \cite{ARS} supplies a stochastic JC construction: contract either of
+two edges incident to a trivalent vertex and mix distributions on the two
+resulting trees. Our result extends that construction to arbitrary
+finite-state equal-input models, including F81 with unequal base
+frequencies. It also determines all strictly positive local
+decompositions, rather than just exhibiting one.
+
+The random-cluster description of the equal-input model and its
+equivalence with transition matrices
+\[
+K_t(i,j)=t\,\mathbf1_{i=j}+(1-t)\pi_j
+\tag{1}
+\]
+are established in \cite{CS}. We use that finite probability-polynomial
+description as our model definition. Here $t\in(0,1)$ means a positive
+finite edge length, $t=1$ means an edge contraction, and $t=0$ is the
+infinite-length boundary. The results below allow arbitrary finite
+alphabets; the complete observable-fibre assertion applies if there are
+three distinct states of positive probability or two such states with
+unequal probabilities. The extension and its
+two-interval parametrization were not located in the sources checked;
+we make no claim of an exhaustive publication-priority search.
+
+\section{Local laws and scalar coordinates}
+
+Let $S$ be a finite state set and let $\pi$ be a probability vector on $S$.
+For the three boundary vertices, let $Q_0$ be the product law
+$\pi\otimes\pi\otimes\pi$. Let $Q_{12}$ assign one independent
+$\pi$-state to the block $\{1,2\}$ and one to $\{3\}$; define $Q_{13}$
+and $Q_{23}$ analogously. Let $Q_{123}$ assign one state to all three.
+Thus, for example,
+\[
+Q_{12}(i,j,k)=\mathbf1_{i=j}\pi_i\pi_k,
+\qquad Q_{123}(i,j,k)=\mathbf1_{i=j=k}\pi_i.
+\]
+For $m=(A,B,C,D,E)$ define
+\[
+L_\pi(m)=A Q_{12}+B Q_{13}+C Q_{23}+D Q_{123}+E Q_0.
+\tag{2}
+\]
+Opening the three star edges independently with probabilities $a,b,c$
+gives the masses
+\begin{align*}
+A&=ab(1-c), &B&=ac(1-b), &C&=bc(1-a),\\
+D&=abc, &E&=1-ab-ac-bc+2abc.
+\end{align*}
+We write $m(a,b,c)$ for this vector and
+$P_\pi(a,b,c)=L_\pi(m(a,b,c))$. This definition sums the eight edge
+configurations into their five boundary partitions. In particular,
+\[
+E=(1-a)(1-b)(1-c)+a(1-b)(1-c)+(1-a)b(1-c)+(1-a)(1-b)c.
+\]
+
+\begin{lemma}\label{lem:mass}
+If $0<a,b,c<1$, then all five masses are positive, their sum is one, and
+\[
+ED-A(B+C)=abc(1-a)(1-b)>0.\tag{3}
+\]
+If $S$ contains three distinct states of positive $\pi$-mass, or two
+distinct positive-mass states with unequal probabilities, then the
+five laws $Q_{12},Q_{13},Q_{23},Q_{123},Q_0$ are linearly independent.
+Consequently $L_\pi$ is injective on mass vectors.
+\end{lemma}
+\begin{proof}
+The assertions on masses follow from the displayed products and direct
+expansion. For independence, evaluate a linear relation first on a
+pattern with three distinct positive-mass states. Only $Q_0$ contributes,
+so its coefficient is zero. A pattern with exactly its first two entries
+equal then isolates $Q_{12}$, and the other two equal-pair patterns isolate
+$Q_{13},Q_{23}$. A constant pattern finally isolates $Q_{123}$.
+For two states $i,j$ with unequal positive probabilities, divide the
+relation at $(i,j,j)$ and at $(j,i,i)$ by $\pi_i\pi_j$. These give
+$c_{23}+c_0\pi_j=0$ and $c_{23}+c_0\pi_i=0$, so $c_0=c_{23}=0$.
+The other two equal-pair patterns and a constant pattern finish the proof.
+\end{proof}
+
+Consider the mixture
+\[
+\lambda P_\pi(1,x,y)+(1-\lambda)P_\pi(z,1,w),
+\qquad 0<\lambda,x,y,z,w<1.\tag{4}
+\]
+The first component contracts edge 1, the second edge 2. Set
+\[
+u=\lambda xy,\quad v=(1-\lambda)zw,\quad
+\alpha=\lambda x(1-y),\quad \beta=(1-\lambda)z(1-w).
+\]
+Matching the five partition masses is equivalent to
+\[
+u+v=D,\quad \alpha+\beta=A,\quad
+B=\lambda(1-x)y,\quad C=(1-\lambda)(1-z)w,
+\quad E=\frac{\alpha B}{u}+\frac{\beta C}{v}.\tag{5}
+\]
+All quantities in (5) are strictly positive. Conversely, positive
+$(u,v,\alpha,\beta)$ satisfying these equations reconstruct (4):
+\begin{align*}
+x&=\frac{u}{u+B}, &y&=\frac{u}{u+\alpha},
+&\lambda&=\frac{(u+\alpha)(u+B)}{u},\\
+z&=\frac{v}{v+C}, &w&=\frac{v}{v+\beta},
+&1-\lambda&=\frac{(v+\beta)(v+C)}{v}.
+\end{align*}
+The last two expressions sum to one because the five target masses do.
+
+\begin{theorem}[Complete positive scalar fibre]\label{thm:fibre}
+Let $A,B,C,D,E>0$, with $A+B+C+D+E=1$ and
+$ED>A(B+C)$. The strictly positive solutions of the five mass equations
+for (4) are in bijection with
+\[
+I_-\cup I_+=\left(0,\frac{AB}{E}\right)
+\ \cup\ \left(D-\frac{AC}{E},D\right).\tag{6}
+\]
+These are nonempty disjoint intervals in $(0,D)$. For a chosen $u$ in
+(6), set
+\[
+v=D-u,\qquad
+\alpha=\frac{u\bigl(E(D-u)-AC\bigr)}{B(D-u)-Cu},
+\qquad\beta=A-\alpha,\tag{7}
+\]
+and use the reconstruction formulas above. The denominator in (7) is
+nonzero, $0<\alpha<A$, and all five reconstructed parameters lie in
+$(0,1)$. Every positive solution is obtained exactly once, with parameter
+$u=\lambda xy$.
+\end{theorem}
+\begin{proof}
+Write $p=B/u$ and $q=C/(D-u)$. Equation (5) becomes
+\[
+E=\alpha p+(A-\alpha)q.\tag{8}
+\]
+If $p=q$, then $p=(B+C)/D$, so (8) would contradict
+$ED>A(B+C)$. Otherwise, a solution $0<\alpha<A$ exists exactly when
+$E$ is strictly between $Ap$ and $Aq$, and it is unique. Since
+$u+(D-u)=D$, the gap assumption prevents both $Ap\ge E$ and
+$Aq\ge E$. Therefore strict betweenness is equivalent to
+$E<Ap$ or $E<Aq$. These two conditions are precisely
+$u<AB/E$ and $u>D-AC/E$. Moreover
+$AB/E+AC/E<D$, which proves the interval claims. Solving (8) gives
+(7). The reconstruction formulas then give the four positive edge
+parameters strictly below one. Their two component masses are positive
+and sum to one, so the mixing weight also belongs to $(0,1)$.
+Conversely, extracting $(u,v,\alpha,\beta)$ from any solution of (4)
+gives (8); the formulas recover the original solution by cancellation.
+\end{proof}
+
+\section{Equal-input mimicking and its scope}
+
+\begin{theorem}[Equal-input contraction identity]\label{thm:EI}
+For every finite state set, every probability vector $\pi$, and every
+$a,b,c\in(0,1)$, there exist $\lambda,x,y,z,w\in(0,1)$ such that
+\[
+P_\pi(a,b,c)=\lambda P_\pi(1,x,y)
+ +(1-\lambda)P_\pi(z,1,w).\tag{9}
+\]
+The scalar family in Theorem~\ref{thm:fibre}, with $m=m(a,b,c)$,
+supplies such solutions. Under either injectivity condition of
+Lemma~\ref{lem:mass}, this
+family is the complete set of positive local solutions of (9), with two
+disjoint parameter intervals. In this case neither contracted model alone
+can equal $P_\pi(a,b,c)$, so two components are necessary as well as
+sufficient.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:mass} and Theorem~\ref{thm:fibre}; equality of the
+five masses implies equality after the linear map $L_\pi$. For example,
+$u=AB/(2E)$ always lies in $I_-$, giving a completely explicit rational
+construction. Under either stated hypothesis, injectivity of $L_\pi$
+makes the coefficient equations necessary. A first-edge contraction has
+$C=0$, while a second-edge contraction has $B=0$. Both coordinates are
+positive in the target, so one component is impossible.
+\end{proof}
+
+Let $\Omega$ be any finite output set, and let
+$K:S^3\times\Omega\to\R$ be any fixed array. Define its action by
+\[
+(K_*P)(\omega)=\sum_{i,j,k\in S}P(i,j,k)K(i,j,k;\omega).\tag{10}
+\]
+For conditional distributions this is the usual attachment/marginalization
+operation. Products of three conditional subtree likelihoods are special
+cases; no equal-input assumption is needed on those attached subtrees.
+
+\begin{theorem}[Arbitrary common attachments]\label{thm:attach}
+For every finite $S,\Omega$, every array $K$, all laws $P,Q$, and
+every real $\lambda$,
+\[
+K_*(\lambda P+(1-\lambda)Q)
+=\lambda K_*P+(1-\lambda)K_*Q.\tag{11}
+\]
+In particular every identity (9) remains exact after arbitrary common
+finite conditional attachments at its three boundary vertices.
+\end{theorem}
+\begin{proof}
+Distribute the finite sum in (10) over addition and scalar multiplication.
+\end{proof}
+
+Apply this at any trivalent vertex of an equal-input tree, taking the
+attached arrays to be the unchanged three component subtrees. One obtains
+stochastic mimicking on the two specified contractions, on arbitrarily
+large trees and for every positive stationary distribution. This includes
+the contractions that are refined by $T_1,T_2$ in the five-taxon example.
+All unchanged edges retain their original positive lengths. The two
+contracted edges have length zero; all four newly chosen local edges have
+positive finite lengths. The identity also holds at the level of
+random-cluster boundary partitions before states are assigned, and hence
+does not rely on a large state alphabet.
+
+This is an extension beyond JC, not a claim that unrestricted K2P, K3P,
+GTR, or general-Markov varieties have the same containment. Nor does it
+give nonidentifiability of a generic two-tree mixture: the distributions
+being mimicked lie in an unmixed submodel. Conditional attachments need
+not be injective, so the full-fibre assertion is local and is not asserted
+after information-losing attachments. For the uniform two-state model the
+five partition columns are dependent; existence still holds, but our
+complete observable-fibre claim excludes that case. Nonuniform binary
+distributions are included by the second part of Lemma~\ref{lem:mass}.
+
+\section{Verification and theorem alignment}
+
+The Lean project formalizes the five mass coordinates, the exact
+equal-input random-cluster law, the positive scalar fibre, and the finite
+attachment map. The source proofs use the algebraic arguments above.
+No proof in the library or supplied solution is admitted, and no new
+axioms are added. The Challenge intentionally leaves its targets open.
+The draft has not been compiled, elaborated, kernel-checked, or run through
+Comparator/NanoDa. A static audit and independent exact-rational checks
+are supplied; these do not replace Lean execution. The classical
+equivalence between the random-cluster model and (1) is cited from
+\cite{CS}, not asserted as a new mechanized stochastic-process theorem.
+
+\begin{center}\small
+\begin{tabular}{p{.22\textwidth}p{.70\textwidth}}
+\toprule
+Paper statement & Lean declarations\\\midrule
+Lemma~\ref{lem:mass} & \texttt{star\_positive}, \texttt{star\_gap},
+\texttt{law\_injective}, \texttt{law\_injective\_unequal}\\
+Theorem~\ref{thm:fibre} & \texttt{split\_iff\_admissible},
+\texttt{reconstruction\_correct}, \texttt{reconstruction\_inverse},
+\texttt{mass\_fibre},
+\texttt{admissible\_intervals}\\
+Theorem~\ref{thm:EI} & \texttt{equal\_input\_mimicking},
+\texttt{observable\_fibre}, \texttt{single\_contraction\_impossible}\\
+Theorem~\ref{thm:attach} & \texttt{attach\_mixture}\\\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Credits and status.}
+The-Anh Vu-Le selected the research programme. OpenAI Codex (GPT-6 Astra
+Pro), using parallel agents, developed the extension and fibre
+calculation and drafted the manuscript, Lean source, checks, and package.
+The work is an AI-assisted draft requiring independent review. The
+package is prepared for submission review; no Palomar submission or
+acceptance is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{APRS} E. S. Allman, S. Petrovi\'c, J. A. Rhodes, and S. Sullivant.
+Identifiability of two-tree mixtures for group-based models.
+\emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 8 (2011), 710--722.
+\href{https://doi.org/10.1109/TCBB.2010.79}{doi:10.1109/TCBB.2010.79}.
+\bibitem{ARS} E. S. Allman, J. A. Rhodes, and S. Sullivant.
+When do phylogenetic mixture models mimic other phylogenetic models?
+\emph{Systematic Biology} 61 (2012), 1049--1059.
+\href{https://doi.org/10.1093/sysbio/sys064}{doi:10.1093/sysbio/sys064}.
+\bibitem{CS} M. Casanellas and M. Steel.
+Phylogenetic mixtures and linear invariants for equal input models.
+\emph{Journal of Mathematical Biology} 74 (2017), 1107--1138.
+\href{https://doi.org/10.1007/s00285-016-1055-8}{doi:10.1007/s00285-016-1055-8}.
+\end{thebibliography}
+\end{document}

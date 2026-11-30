@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "When allele coarsening preserves boundary-mutation PoMo"
+  description: >-
+    Claimed separate extension for schrempf2016.8, whose arbitrary-alphabet
+    construction request is resolved in the literature and has a documented
+    generic RevBayes development-branch implementation. This draft characterizes exact allele coarsening
+    of supported boundary-mutation PoMo by mutation-chain lumpability and closure
+    of blocks containing internal mutation edges. It includes an arbitrary-small-rate
+    reversible three-allele counterexample. The Lean draft is source-reviewed but
+    was not compiled; the physical Moran-to-projected-generator expansion remains
+    a mathematical derivation in the manuscript.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["q-bio.PE", "math.PR"]
+  msc2020: ["60J27", "92D15"]
+sources:
+  - title: "When allele coarsening preserves boundary-mutation PoMo"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "Companion manuscript; the numbered formal claims use the same projected-generator definitions as Lean."
+  - title: "Reversible polymorphism-aware phylogenetic models and their application to tree inference"
+    authors: ["Dominik Schrempf", "Bui Quang Minh", "Nicola De Maio", "Arndt von Haeseler", "Carolin Kosiol"]
+    id: "doi:10.1016/j.jtbi.2016.07.042"
+    type: article
+    location: "Journal of Theoretical Biology 407 (2016), 362-370"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Source question schrempf2016.8; arbitrary alphabets are suggested in the conclusion."
+  - title: "Quantifying GC-biased gene conversion in great ape genomes using polymorphism-aware models"
+    authors: ["Rui Borges", "Gergely J. Szollosi", "Carolin Kosiol"]
+    id: "doi:10.1534/genetics.119.302074"
+    type: article
+    location: "Genetics 212 (2019), 1321-1336"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Already formulates arbitrary K alleles; the generic alphabet construction is not claimed as new."
+related_formalizations: []
+status:
+  scope: >-
+    Proof-complete source draft for Theorem 1, Corollary 2, and the two assertions
+    of Proposition 3. No compilation, kernel audit, or comparator execution was
+    performed. The scope is the exact projected-generator criterion; the neutral
+    Moran expansion, graph interpretation, and implementation complexity are
+    separately explained in the paper, not separately formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: "Parallel repository/literature audit; mathematical derivation; Lean source review; 4,065 exact rational finite-generator comparisons; manuscript rendering."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared workspace"
+      prompting_notes: "Investigate untouched direct sequence-based inference questions, strengthen results, and package one directory per question. No compilation required."
+  spend_usd: "not tracked"
+  notes: "No human line-by-line review or kernel verification claimed. Challenge contains four intentional sorry goals; no proof module or Solution contains sorry or added axioms."
+fidelity:
+  divergences: >-
+    The numbered algebraic statements use the paper's projected-generator model
+    exactly. The physical neutral-generator expansion is supplied in prose and
+    checked using actual finite matrices; it is not a separately formalized theorem.
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex source review"]
+  notes: "Draft only: Lean, axiom audit, and comparator have not been run. Static checks confirm copied definitions and exact Challenge/Solution signatures."
+alignment:
+  namespace: "PoMoCoarseningChallenge"
+  statements:
+    - source: "Theorem 1"
+      lean: "PoMoCoarseningChallenge.lumpable_iff"
+      module: "PoMoCoarsening.Solution"
+      status: proved
+      note: "Proof-complete source draft; uncompiled."
+    - source: "Corollary 2"
+      lean: "PoMoCoarseningChallenge.open_blocks_iff"
+      module: "PoMoCoarsening.Solution"
+      status: proved
+      note: "Proof-complete source draft; uncompiled."
+    - source: "Proposition 3: mutation-chain lumpability"
+      lean: "PoMoCoarseningChallenge.example_mutation_lumpable"
+      module: "PoMoCoarsening.Solution"
+      status: proved
+      note: "All common off-diagonal rates epsilon; uncompiled."
+    - source: "Proposition 3: PoMo obstruction"
+      lean: "PoMoCoarseningChallenge.example_pomo_not_lumpable"
+      module: "PoMoCoarsening.Solution"
+      status: proved
+      note: "Every epsilon > 0 and N >= 2; uncompiled."
+acknowledgements: "Lean 4, Mathlib, and the prior PoMo literature."

@@ -1,0 +1,285 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\K}{\mathbb Z_2^2}
+\newcommand{\s}{\mathsf s}
+\newcommand{\im}{\operatorname{im}}
+\title{Counting consistent Kimura two-parameter labelings on binary trees}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Sturmfels and Sullivant asked for a combinatorial description and a counting
+analogue of the Fibonacci numbers for consistent Kimura two-parameter tree
+labelings. For an unrooted binary tree with $n\ge2$ leaves, we obtain the
+shape-independent count
+$((2+\sqrt2)^n+(2-\sqrt2)^n)/4$.
+We give the explicit local criterion, retain the actual leaf-group-sum map,
+and determine every fibre size: a consistent labeling has $2^{J+\epsilon}$
+lifts, where $J$ counts vertices joining two edges with the double label and
+$\epsilon$ records that label on the distinguished stem. The results include
+construction of a lift with any permitted stem representative.
+\end{abstract}
+
+\section{The question and conventions}
+
+Section 6.5 of Sturmfels and Sullivant~\cite{SS} leaves the set of consistent
+K2P labelings and its counting sequence as an explicit combinatorial question.
+Their friendly-labeling lemma already supplies local-to-global gluing. We
+use that established principle in its elementary K2P form; the contributions
+here are the closed count and the complete fibre count, together with an
+explicit finite representation suitable for indexing the Fourier monomials.
+We found no later source giving these two formulas in the literature search
+recorded with this draft. This is a qualified novelty statement, not an
+exhaustive bibliographic certification.
+
+We use the source's augmented-tree convention. A \emph{planted binary tree}
+$t$ consists either of one edge, or of a stem followed by a fork into two
+planted trees $l,r$. Write $m(t)$ for its number of ordinary leaves. Its
+underlying unrooted binary tree has
+\[
+                       n=m(t)+1
+\]
+leaves, including the distinguished endpoint of the stem. The stem is labeled,
+just like every other edge. Choosing a leaf of an unrooted binary tree and
+orienting away from it gives this representation. Left and right order is only
+an encoding choice; no labels are identified under tree automorphisms.
+
+Write a Klein-four state as $(b,c)\in\K$, with addition componentwise modulo
+two, and define
+\[
+ L(0,0)=0,\qquad L(0,1)=1,\qquad L(1,0)=L(1,1)=\s.
+\]
+Given a group state at each ordinary leaf, label each edge by $L$ of the sum
+of states below it. This is the map $L_t$. In particular, the stem receives
+the label of the total sum. A \emph{consistent labeling} is an actual element
+of $\im(L_t)$, with all edge labels retained. The domain has $4^{m(t)}$
+elements. For the source's rooted tree on $m$ ordinary leaves, our count
+therefore uses $n=m+1$, not $n=m$.
+
+\section{Local rules and actual realizations}
+
+At a fork, list the parent label first. The permitted ordered child pairs are
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+Parent & Child pairs\\
+\midrule
+$0$ & $(0,0),(1,1),(\s,\s)$\\
+$1$ & $(0,1),(1,0),(\s,\s)$\\
+$\s$ & $(0,\s),(1,\s),(\s,0),(\s,1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Equivalently, the unordered incident triples are $000$, $011$, $0\s\s$,
+and $1\s\s$.
+
+\begin{theorem}[Explicit consistency and prescribed stem]\label{thm:local}
+An edge labeling belongs to $\im(L_t)$ if and only if every fork obeys the
+table above. Moreover, for every group element $g$ with label equal to the
+stem label, there is a realizing ordinary-leaf assignment whose total is $g$.
+\end{theorem}
+\begin{proof}
+The table is obtained by adding two elements of $\K$ and applying $L$.
+For a prescribed parent state $g$, every permitted child pair $(a,b)$ has a
+realization $(h,k)$ with $h+k=g$. If both labels are $\s$, there are exactly
+two such pairs; otherwise there is exactly one. For example, when both are
+$\s$ and $g=(0,c)$, choose $h=(1,d)$ and $k=(1,c+d)$, with $d\in\mathbb Z_2$.
+When one child has a singleton label, its state is fixed and the other is
+obtained by adding it to $g$.
+
+Necessity follows at every fork by applying the table to the actual two
+subtree sums. For sufficiency, prescribe the desired total $g$ at the stem,
+choose a permitted decomposition $g=h+k$, and recursively realize the two
+subtrees with totals $h,k$. A single edge is immediate. This induction constructs
+actual ordinary-leaf states, so it proves membership in the original image.
+The local-to-global principle is the K2P specialization of~\cite[Lemmas
+11--12]{SS}; the explicit lifting description will also be used to count fibres.
+\end{proof}
+
+\section{The counting sequence}
+
+For a planted tree $t$, let $C_t(a)$ be the number of locally consistent
+edge labelings with stem label $a$. These are genuine finite sets: at a fork
+one specifies a permitted ordered child pair and one labeling of each
+subtree. Distinct such records produce distinct complete edge labelings.
+Theorem~\ref{thm:local} identifies their union with $\im(L_t)$.
+
+\begin{theorem}[Exact count]\label{thm:count}
+For every planted binary tree $t$, put $n=m(t)+1$. Then
+\[
+ |\im(L_t)|=N_n
+       =\frac{(2+\sqrt2)^n+(2-\sqrt2)^n}{4}.
+\]
+In particular, the count depends only on $n$, not on tree shape.
+The integer sequence is specified without radicals by
+\[
+ N_1=1,\qquad N_2=3,\qquad N_{n+2}+2N_n=4N_{n+1}\quad(n\ge1).
+\]
+The value $N_1$ is an auxiliary initial value; actual planted trees have $n\ge2$.
+\end{theorem}
+\begin{proof}
+All three root counts equal one on a single edge. The local table gives
+\begin{align*}
+ C_{l\vee r}(0)&=C_l(0)C_r(0)+C_l(1)C_r(1)+C_l(\s)C_r(\s),\\
+ C_{l\vee r}(1)&=C_l(0)C_r(1)+C_l(1)C_r(0)+C_l(\s)C_r(\s),\\
+ C_{l\vee r}(\s)&=(C_l(0)+C_l(1))C_r(\s)
+                      +C_l(\s)(C_r(0)+C_r(1)).
+\end{align*}
+Induction gives $C_t(0)=C_t(1)=a_t$. Put $b_t=C_t(\s)$. Combining two
+subtrees therefore sends
+\[
+ (a,b),(c,d)\longmapsto (2ac+bd,\,2ad+2bc).
+\]
+With $U_t=2a_t$ and $V_t=b_t$, this is the associative multiplication
+\[
+ (U,V)\ast(U',V')=(UU'+2VV',\,UV'+VU').
+\]
+Define $P_0=(1,0)$ and $P_{m+1}=P_m\ast(2,1)$. Associativity proves
+$P_{m+k}=P_m\ast P_k$, and induction on the actual tree proves
+$(U_t,V_t)=P_{m(t)}$. Consequently
+\[
+ |\im(L_t)|=U_t+V_t.
+\]
+Evaluation $(U,V)\mapsto U+rV$ is multiplicative whenever $r^2=2$, so
+\[
+ U_t\pm\sqrt2 V_t=(2\pm\sqrt2)^{m(t)}.
+\]
+Multiplying these two identities respectively by $2\pm\sqrt2$ and adding
+gives $4(U_t+V_t)=(2+\sqrt2)^n+(2-\sqrt2)^n$.
+Finally the transfer equations
+$U_{m+1}=2U_m+2V_m$ and $V_{m+1}=U_m+2V_m$ imply the stated integer
+recurrence and initial values directly.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{c*{7}{r}}
+\toprule
+$n$ &2&3&4&5&6&7&8\\
+\midrule
+$N_n$&3&10&34&116&396&1352&4616\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Fourier-coordinate interpretation in~\cite[Section 3]{SS} identifies
+coordinates precisely when these complete edge-label records agree. Thus this
+count supplies the requested number of distinct coordinate classes. It does
+not assert a new generating set for the nonlinear ideal.
+
+\section{Complete fibre sizes}
+
+For a locally consistent labeling $x$, let $J_t(x)$ count forks whose two
+child edges both have label $\s$. Let $\epsilon_t(x)$ be one if the stem has
+label $\s$ and zero otherwise, and let $E_t(x)$ count ordinary-leaf edges
+with label $\s$.
+
+\begin{theorem}[Fibre formula]\label{thm:fibre}
+Every locally consistent edge labeling $x$ has
+\[
+              |L_t^{-1}(x)|=2^{J_t(x)+\epsilon_t(x)}.
+\]
+If a particular permitted group representative of the stem is prescribed,
+there are exactly $2^{J_t(x)}$ lifts. Furthermore,
+\[
+ E_t(x)=2J_t(x)+\epsilon_t(x),
+ \qquad
+ 2\bigl(J_t(x)+\epsilon_t(x)\bigr)=E_t(x)+\epsilon_t(x).
+\]
+\end{theorem}
+\begin{proof}
+Fix a permitted stem group value. For a single edge there is one lift.
+At a fork, partition the actual leaf assignments by their two subtree sums.
+The permitted decompositions of the prescribed parent sum are exactly the
+ones counted in Theorem~\ref{thm:local}: two when both child labels are
+$\s$, and one otherwise. For each decomposition, the induction hypothesis
+gives $2^{J_l}$ and $2^{J_r}$ independent subtree lifts. Their product,
+multiplied by the number of decompositions, is $2^{J_t}$. Distinct
+decompositions are disjoint because the subtree sums are determined by the
+leaf assignment.
+
+Now partition the fibre by the stem group value. A singleton stem label has
+one representative, and the double label has two; this yields
+$2^{J_t+\epsilon_t}$.
+For the endpoint identity, each row of the local table satisfies
+\[
+ \mathbf1_{a=\s}+\mathbf1_{b=\s}
+     =2\mathbf1_{a=b=\s}+\mathbf1_{c=\s},
+\]
+where $c$ is the parent label. Sum this identity by induction over the tree.
+The single-edge base case is immediate. The final displayed equality follows
+by adding $\epsilon_t$ to the first.
+\end{proof}
+
+This also describes the entire fibre constructively: choose a permitted stem
+representative and one bit at each of the $J_t$ joining forks, then propagate
+states downward using the local table. Every lift is obtained exactly once.
+One may visualize one binary choice per path of double-labeled edges; the
+formal statement and proof use the explicit fork count $J_t$ and endpoint
+identity, so they require no auxiliary graph-path formalization.
+
+\section{Algorithms, formal correspondence, and review status}
+
+The table directly tests consistency and constructs a lift. The Python
+reference computes root counts bottom-up, then ranks and unranks labelings
+by ordering stem labels and permitted child pairs, using products of subtree
+counts as block sizes. A uniform rank yields a uniform labeling. These
+implementation conveniences are independently tested; the Python program
+is not formally verified.
+
+The Lean definitions retain raw labels on every edge and the actual
+ordinary-leaf group-input map. An explicit bijection connects these objects
+to the finite cardinality calculation; image size is defined by the actual
+image, not stipulated to equal a recurrence.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{p{0.30\linewidth}p{0.63\linewidth}}
+\toprule
+Paper statement & Lean declarations\\
+\midrule
+Theorem~\ref{thm:local} & \texttt{local\_iff\_image}, \texttt{realization\_at\_total}\\
+Theorem~\ref{thm:count}, transfer and shape & \texttt{image\_size\_transfer}, \texttt{image\_size\_number},\newline \texttt{shape\_independent}\\
+Theorem~\ref{thm:count}, formula and recurrence & \texttt{image\_size\_closed}, \texttt{number\_initial},\newline \texttt{number\_recurrence}\\
+Theorem~\ref{thm:fibre} & \texttt{fixed\_fibre\_count}, \texttt{fibre\_size},\newline \texttt{leaf\_stars\_balance}, \texttt{fibre\_endpoint\_exponent}\\
+Size of the input domain & \texttt{input\_card}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All numbered mathematical statements have proof drafts using the same
+finite decompositions as the paper. The translation from the published
+Fourier parameterization to the combinatorial labeling problem is cited
+background, not an additional probabilistic formalization. The standalone
+Palomar Challenge imports only Mathlib and repeats the canonical definitions;
+the Solution imports the proof library and repeats the target statements.
+
+\paragraph{Verification status.}
+The Lean source was reviewed but was not compiled, elaborated, kernel-checked,
+or run through Comparator or NanoDa in this task. No such verification is
+claimed. Library and Solution sources have no proof holes or added axioms;
+Challenge holes are intentional. Exact checks enumerate 208,468 leaf inputs
+over all 25 unordered rooted binary shapes with at most seven ordinary leaves,
+compare 63,696 raw edge labelings through five ordinary leaves independently
+against image membership,
+check 60,355 fibres and rank inverses, exhaust all choices in 1,467 complete
+fibres, and check 1,000 larger-tree exact round trips. These computations
+corroborate the formulas but do not replace the all-tree arguments. No human
+peer review or Palomar submission is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{SS}
+B. Sturmfels and S. Sullivant.
+Toric ideals of phylogenetic invariants.
+\emph{Journal of Computational Biology} 12 (2005), 204--228.
+\href{https://doi.org/10.1089/cmb.2005.12.204}{doi:10.1089/cmb.2005.12.204}.
+Preprint: \href{https://arxiv.org/abs/q-bio/0402015}{arXiv:q-bio/0402015};
+especially Sections 3 and 6.5.
+\end{thebibliography}
+\end{document}

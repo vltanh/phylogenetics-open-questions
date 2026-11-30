@@ -1,0 +1,199 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathcal A}
+\title{Five-taxon obstructions to Gamma pairwise mimicry}
+\author{The-Anh Vu-Le}
+\date{Research draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Steel proved that, for any two distinct positive Gamma shape parameters and any binary phylogenetic tree, suitably chosen positive branch lengths make that tree indistinguishable by pairwise sequence comparisons from a nearest-neighbor interchange. He asked whether the alternative topology could be arbitrary. We give a negative answer. On five leaves, two explicit pairs of topologies cannot have matching pairwise distributions for any positive branch lengths or any distinct positive shapes. These are exactly the two relabeling classes of pairs with no shared cherry. The obstruction holds more generally for every strictly increasing, strictly convex coordinatewise transformation of positive tree distances, and persists in every larger pair containing either five-leaf restriction. We supply explicit path-sum definitions, a source-reviewed Lean draft and independent finite checks. Lean compilation and kernel verification have not been performed.
+\end{abstract}
+
+\section{Question and scope}
+Fix a stationary equal-input substitution model with a positive frequency vector $\pi$ on at least two states, and put $g=1-\sum_s\pi_s^2>0$. For evolutionary distance $\ell_{ij}$ and a mean-one Gamma rate distribution of shape $k>0$, the joint site-pattern probability is
+\begin{equation}\label{eq:prob}
+ J_{ij}^{st}=\pi_s\pi_t+
+ (\mathbf1_{s=t}\pi_s-\pi_s\pi_t)
+ \left(1+\frac{\ell_{ij}}{kg}\right)^{-k}.
+\end{equation}
+This is Steel's equation (7) \cite{steel}. His Theorem 3.1 constructs matching pairwise distributions on different topologies at any prescribed distinct shapes. Its proof chooses an internal edge and either neighboring interchange, then grafts clocklike rooted subtrees onto the four incident directions. Section 4 asks whether an arbitrary different alternative topology is possible. This is catalogue question \texttt{steel2009.2}.
+
+Write $A=(ab,c,de)$ for the five-leaf tree with cherries $ab,de$ and middle leaf $c$. Its positive pendant lengths are denoted by the corresponding lowercase letters, and its internal lengths by $x,y$, so that
+\[
+\begin{array}{lll}
+D_{ab}=a+b,&D_{ac}=a+x+c,&D_{ad}=a+x+y+d,\\
+D_{ae}=a+x+y+e,&D_{bc}=b+x+c,&D_{bd}=b+x+y+d,\\
+D_{be}=b+x+y+e,&D_{cd}=c+y+d,&D_{ce}=c+y+e,\\
+D_{de}=d+e.&&
+\end{array}\tag{2}\label{eq:dist}
+\]
+The two forbidden alternatives are
+\[
+ B=(ac,d,be),\qquad C=(ad,c,be).
+\]
+Every branch in this paper is strictly positive. Zero internal branches, unresolved trees, nonstationary processes and mixtures of unrelated rate laws are outside the claims.
+
+\begin{theorem}[Gamma obstruction]\label{thm:main}
+Let $k,l>0$ be distinct. For any two positive branch-length assignments, the equal-input Gamma models on $A$ and $B$ cannot have identical pairwise site-pattern distributions. The same holds for $A$ and $C$.
+\end{theorem}
+
+The theorem disproves the arbitrary-topology strengthening already at five taxa. It is uniform in branch lengths, stationary frequencies and distinct shapes; it is not a numerical counterexample at selected parameter values.
+
+The two pairs also describe all five-leaf obstructions up to simultaneous relabeling: a five-leaf binary tree is specified by its two disjoint cherries. Of the 15 labeled possibilities, one equals $A$, four share a cherry with $A$, and ten share none. The latter ten form an eight-element orbit represented by $B$ and a two-element orbit represented by $C$ under the eight symmetries of $A$. This elementary orbit enumeration is also a specialization of the five-leaf pair classification in Matsen--Mossel--Steel, Lemma 37 \cite{matsen}; their probabilistic application concerns a different, two-class CFN mixture relation. Our proof below concerns convex distance transformations and Gamma pairwise observations. Steel's existing clocklike and NNI constructions supply the positive cases for equal and neighboring five-leaf topologies. Their existence proofs are credited background, not new formal targets of this package.
+
+\section{A convex distance obstruction}
+Let $f:[0,\infty)\to\R$ be strictly increasing and strictly convex. For a distance matrix $D$, $f(D)$ means applying $f$ to distinct-leaf entries; its diagonal remains zero.
+
+\begin{lemma}[Additive rectangles]\label{lem:rectangle}
+For positive $u<v$ and $s<t$,
+\[
+ f(u+t)+f(v+s)<f(u+s)+f(v+t).
+\]
+For arbitrary positive $u,v,s,t$, equality between the two sums occurs exactly when $u=v$ or $s=t$. Moreover,
+\[
+ f(u+s)+f(v+t)<f(u+t)+f(v+s)
+\]
+if and only if $(u<v\ \text{and}\ t<s)$ or $(v<u\ \text{and}\ s<t)$.
+\end{lemma}
+\begin{proof}
+Both $u+t$ and $v+s$ lie strictly between $u+s$ and $v+t$, and their sum equals the sum of these two endpoints. Apply the strict secant inequality to each interior point and add. The endpoint coefficients add to one on each side. The remaining assertions follow by considering the possible orders of $u,v$ and of $s,t$.
+\end{proof}
+
+\begin{lemma}[Two-point comparison]\label{lem:major}
+If $u,v,w,z>0$, $u+v<w+z$, $u<z$, and $v<z$, then
+$ f(u)+f(v)<f(w)+f(z)$.
+\end{lemma}
+\begin{proof}
+If $u\le w$ or $v\le w$, monotonicity gives the result term by term. Otherwise both $u,v$ lie strictly inside $(w,z)$. Add their strict secant bounds. The resulting deficit from $f(w)+f(z)$ is strictly positive because
+$(w+z-u-v)(f(z)-f(w))>0$.
+\end{proof}
+
+\begin{theorem}[First forbidden pair]\label{thm:B}
+No matrix $f(D)$ from positive lengths on $A$ is the distance matrix of a positively weighted tree of topology $B$.
+\end{theorem}
+\begin{proof}
+The common quartet $ac\mid de$ has equal cross sums in both trees. In the transformed matrix this gives
+\[
+ f(a+x+y+d)+f(c+y+e)
+ =f(a+x+y+e)+f(c+y+d).
+\]
+Lemma~\ref{lem:rectangle} implies $a+x=c$ or $d=e$. The quartet $ab\mid de$ changes to $ad\mid be$, so
+\[
+ f(a+x+y+d)+f(b+x+y+e)
+ <f(a+x+y+e)+f(b+x+y+d).
+\]
+Thus $d=e$ is impossible and $c=a+x$. Finally, the transformed quartet $ac\mid bd$ on $a,b,c,d$ requires
+\[
+ f(a+b)+f(c+y+d)=f(a+x+y+d)+f(b+x+c).
+\]
+Substituting $c=a+x$ cancels one term and forces
+$f(a+b)=f(a+b+2x)$, contradicting $x>0$ and strict increase.
+\end{proof}
+
+\begin{theorem}[Second forbidden pair]\label{thm:C}
+No matrix $f(D)$ from positive lengths on $A$ is the distance matrix of a positively weighted tree of topology $C$.
+\end{theorem}
+\begin{proof}
+The transformed quartet $ad\mid be$ gives the strict rectangle inequality
+\[
+ f(a+x+y+d)+f(b+x+y+e)
+ <f(a+x+y+e)+f(b+x+y+d).
+\]
+Lemma~\ref{lem:rectangle} gives opposite orders for $(a,b)$ and $(d,e)$. Simultaneously exchanging $a,b$ and $d,e$ preserves both topologies, so assume $a<b$ and $e<d$.
+
+The transformed quartets $ac\mid be$, $be\mid cd$, and $ad\mid ce$, respectively, give
+\begin{align*}
+ f(a+x+c)+f(b+x+y+e)&<f(a+x+y+e)+f(b+x+c),\\
+ f(b+x+y+e)+f(c+y+d)&<f(b+x+y+d)+f(c+y+e),\\
+ f(a+x+y+d)+f(c+y+e)&<f(a+x+y+e)+f(c+y+d).
+\end{align*}
+Applying the sign assertion of Lemma~\ref{lem:rectangle} to these three rectangles yields
+\[
+ y+e<c<b+x,\qquad a+x<c.
+\]
+The same quartet $ac\mid be$ requires the cross equality
+\[
+ f(a+b)+f(c+y+e)=f(a+x+y+e)+f(b+x+c).
+\]
+But the sum of the two arguments on the right exceeds the sum on the left by $2x>0$, and $b+x+c$ exceeds both left arguments. Lemma~\ref{lem:major} contradicts the equality. The other orientation is precisely the same proof with the two simultaneous exchanges.
+\end{proof}
+
+\section{Gamma normalization and arbitrary shape order}
+The following elementary identities make the passage to the biological model explicit.
+
+\begin{lemma}[Model bridge]\label{lem:bridge}
+For $k,l,t,u>0$, equality $t^{-k}=u^{-l}$ implies $u=t^{k/l}$. For any positive $s,t$, equality of the off-diagonal entries
+$st(1-r)=st(1-r')$ implies $r=r'$. Finally, for every positive seven-edge quintet metric of the form \eqref{eq:dist}, the normalized distinct-leaf distances
+\[
+ T_{ij}=1+\frac{\ell_{ij}}{kg}
+\]
+are distances of a positive quintet of the same topology: divide every length by $kg$ and add $1/2$ to every pendant edge.
+\end{lemma}
+\begin{proof}
+Taking logarithms gives $k\log t=l\log u$, yielding the first identity by exponentiation. The second follows by cancellation of the positive number $st$. Each of the ten path formulas contains exactly two pendant terms. Scaling the formula and adding $1/2$ to each such term proves the identity coordinate by coordinate.
+\end{proof}
+
+\begin{lemma}[Unknown stationary frequencies]\label{lem:frequencies}
+For any finite state set and normalized vector $\pi$, the row sum of
+$\pi_s\pi_t+(\mathbf1_{s=t}\pi_s-\pi_s\pi_t)c$ is $\pi_s$, for every real $c$. Consequently, if two complete pairwise matrices of this form agree, their normalized stationary vectors agree.
+\end{lemma}
+\begin{proof}
+Sum the two terms over $t$, using $\sum_t\pi_t=1$ and $\sum_t\mathbf1_{s=t}=1$. Equality of matrices implies equality of these row sums.
+\end{proof}
+
+Thus allowing the competing stationary vectors to be unknown does not evade the obstruction when the complete pairwise matrices are observed: equality first recovers their common vector, and hence the common $g$ in \eqref{eq:prob}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By an off-diagonal entry of \eqref{eq:prob}, equal pairwise distributions force equal correlation factors. If $k>l$, Lemma~\ref{lem:bridge} gives $T'_{ij}=T_{ij}^{k/l}$. The function $f(t)=t^{k/l}$ is strictly increasing and strictly convex on $[0,\infty)$, so Theorems~\ref{thm:B} and~\ref{thm:C} exclude the pair.
+
+If $k<l$, reverse the two models. The unordered topology pairs are invariant under simultaneous relabeling: for $A,B$ use $(a\ e)(c\ d)$, and for $A,C$ use $(b\ d)$. The reversed normalized branch parameters for the first pair are the original parameters in reverse path order; the second pair requires no parameter reversal. The preceding argument now applies with exponent $l/k>1$. Thus no concave-power case is omitted.
+\end{proof}
+
+\begin{corollary}[Hereditary obstruction]\label{cor:hered}
+Let $D,E:X\times X\to\R$ be arbitrary distance data on a set $X$, and let $v:\{a,b,c,d,e\}\to X$. Suppose that, on distinct selected indices, $D(v_i,v_j)$ and $E(v_i,v_j)$ are the normalized positive quintet metrics of a forbidden pair. For distinct $k,l>0$, the equalities
+\[
+ \exp(-k\log D(u,w))=\exp(-l\log E(u,w))\qquad(u,w\in X)
+\]
+cannot all hold.
+\end{corollary}
+\begin{proof}
+Substitute $u=v_i,w=v_j$ and apply Theorem~\ref{thm:main} in normalized coordinates, as proved above. No property of the ambient set or of unselected entries is required.
+\end{proof}
+
+For ordinary phylogenetic trees this gives the expected restriction test. The standard restriction operation preserves distances on retained leaves and sums the positive lengths of suppressed degree-two paths. Thus any pair with a forbidden five-leaf restriction fails the test. Adding leaves on positive subdivided edges while retaining the original five leaves gives such examples for every $n\ge5$. These graph conventions and the elementary attachment construction are background applications; the formal hereditary statement is exactly the ambient distance-data assertion above, without a separate graph library.
+
+\section{Verification and remaining questions}
+The definitions in \texttt{lean/GammaTopology/Defs.lean} are the seven-edge path-sum formulas \eqref{eq:dist}, the two explicit leaf relabelings, and the model formula \eqref{eq:prob}. The proofs contain no admitted propositions or added axioms. They are uncompiled drafts reviewed against the paper and local Mathlib source. The exact scalar and finite checks in \texttt{checks/verify.py} supplement the proof review; they do not establish analytic inequalities by numerical sampling.
+
+\begin{center}\small
+\begin{tabular}{ll}\toprule
+Paper claim & Lean declaration in \texttt{GammaTopology}\\\midrule
+Lemma~\ref{lem:rectangle} & \texttt{rectangle\_lt}, \texttt{rectangle\_eq\_iff}, \texttt{rectangle\_reverse\_iff}\\
+Lemma~\ref{lem:major} & \texttt{weak\_majorization}\\
+Theorem~\ref{thm:B} & \texttt{no\_typeB}\\
+Theorem~\ref{thm:C} & \texttt{oriented\_obstruction}, \texttt{no\_typeC}\\
+Lemma~\ref{lem:bridge} & \texttt{gamma\_power}, \texttt{offdiag\_injective}, \texttt{normalize\_dist}\\
+Lemma~\ref{lem:frequencies} & \texttt{pair\_row\_sum}, \texttt{stationary\_frequencies\_identified}\\
+Theorem~\ref{thm:main} & \texttt{no\_power\_pair}, \texttt{no\_gamma\_pair}, \texttt{no\_raw\_gamma\_pair}, \texttt{no\_pairwise\_pair}\\
+Corollary~\ref{cor:hered} & \texttt{hereditary\_obstruction}\\\bottomrule
+\end{tabular}
+\end{center}
+
+The stochastic integration yielding Steel's published formula, the standard graph-to-path-sum convention, the cited NNI existence construction, and the elementary extension by adding leaves are mathematical background, not new Lean targets. Palomar contains separate canonical definitions, Challenge holes and a matching Solution. No kernel check, comparator execution, external submission or acceptance is claimed.
+
+A classification for arbitrary pairs on more than five leaves remains open here. In particular, passing every five-leaf obstruction test is not asserted sufficient: several separated NNI changes can evade a five-leaf witness. A related prospective obstruction is that a shared split cannot have unequal root-to-leaf distances on both sides under a strictly convex transformation; its full combinatorial consequences require additional work. We retain this as a research direction, not a theorem of the present draft.
+
+\paragraph{Authorship and assistance.}
+This draft and its proof sources were prepared with OpenAI Codex / GPT-6 Astra Pro at the maintainer's request. Independent agent review was used. Human peer review and publication-priority confirmation are outstanding.
+
+\begin{thebibliography}{9}
+\bibitem{steel} M. Steel. A basic limitation on inferring phylogenies by pairwise sequence comparisons. \emph{Journal of Theoretical Biology} 256 (2009), 467--472. \href{https://doi.org/10.1016/j.jtbi.2008.10.010}{doi:10.1016/j.jtbi.2008.10.010}.
+\bibitem{matsen} F. A. Matsen, E. Mossel and M. Steel. Mixed-up trees: the structure of phylogenetic mixtures. \emph{Bulletin of Mathematical Biology} 70 (2008), 1115--1139. \href{https://doi.org/10.1007/s11538-007-9293-y}{doi:10.1007/s11538-007-9293-y}.
+\end{thebibliography}
+\end{document}

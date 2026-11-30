@@ -1,0 +1,398 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,enumitem,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\cf}{\operatorname{CF}}
+\title{Exponential sampling barriers inside a single phylogenetic blob}
+\author{The-Anh Vu-Le\thanks{Research directed by The-Anh Vu-Le. The construction, proofs,
+Lean drafts and manuscript were developed with OpenAI ChatGPT agents. No human
+line-by-line review is claimed.}}
+\date{Status: Partial --- November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give explicit binary networks for which a choice of internal blob structure
+is statistically distinguishable but requires exponentially many loci to
+recover. For every $r\geq1$, the two networks have $r+3$ taxa, one blob containing
+all $r$ reticulations, fair inheritance probabilities, and coalescent edge
+lengths in $\{\tau,2\tau\}$. Their reduced trees of blobs are the same star.
+The differing attachment is visited only when one lineage makes $r$ prescribed
+parent choices. Every inference procedure after a common observation channel
+has average error at least $(1-2^{-r})^M/2$ on $M$ independent loci; direct
+displayed-tree observations attain this bound. The conditional-tree
+construction transfers the lower bound to the network coalescent and to
+sequence observations. At $\tau=\log2$, one fixed gene quartet has an explicit
+positive trinomial law whose optimal testing sample complexity is
+$\Theta(4^r)$ at average error $1/8$. The result addresses practical identifiability
+of internal structure, not recovery of the tree of blobs itself.
+\end{abstract}
+
+\section{Question, contribution and scope}
+
+TINNiK reconstructs the tree-like part of a network without bounding the
+complexity of its blobs. Its concluding discussion asks when the internal
+structure of a blob can be inferred despite noise \cite{tinnik}. Catalogue
+question \texttt{tinnik.3} records this broad problem. We exhibit a concrete
+obstruction: a chain of individually nondegenerate inheritance decisions can
+make the only distinguishing attachment exponentially unlikely to be visited.
+The construction works for an arbitrarily large blob, rather than a sequence
+of separate level-1 blobs.
+
+The conclusion is a lower bound for a particularly easy inference task:
+the estimator is told the two alternatives and all their numerical parameters.
+Any method guaranteed to reconstruct internal structure over a class containing
+them must also solve this test. We make no global identifiability claim for all
+networks in that class. The networks contain consecutive reticulations and
+are not tree-child. Their tree of blobs is already known and identical.
+
+Indistinguishability caused by consecutive reticulations is established prior
+work \cite{pardi}. Our two specified alternatives are distinguishable, as their
+quartet laws differ explicitly. Finite-data recovery bounds for level-1
+networks under a substitution model have also been developed \cite{frohn}.
+The proposed contribution here is the explicit single-blob family, its exact
+rare-route experiment, and the separation between the $2^r$ displayed-tree
+scale and the $4^r$ scale of a specified gene quartet. The elementary overlap
+and affinity inequalities used in the proof are standard probability tools.
+No exhaustive novelty certification is claimed.
+
+\section{A literal binary network family}
+
+Fix $r\geq1$. The taxa are
+\[
+ X_r=\{a,b,c,x,z_1,\ldots,z_{r-1}\}.
+\]
+The first network $N^a_r$ starts with internal vertices $R_0,U,A,C,H_0$ and arcs
+\[
+ R_0\to U,C;\qquad U\to A,b;\qquad A\to a,H_0;\qquad C\to c,H_0.
+ \tag{1}\label{eq:base}
+\]
+For $i=1,\ldots,r-1$, add vertices $R_i,S_i,H_i$ and arcs
+\[
+ R_i\to R_{i-1},S_i;\qquad S_i\to z_i,H_i;\qquad H_{i-1}\to H_i.
+ \tag{2}\label{eq:ear}
+\]
+Finally add $H_{r-1}\to x$. The root is $R_{r-1}$. The second network
+$N^b_r$ interchanges the leaf labels $a,b$ in this construction.
+Every hybrid vertex has inheritance probabilities $(1/2,1/2)$.
+
+\begin{theorem}[Graph certificate]\label{thm:graph}
+The graph in \eqref{eq:base}--\eqref{eq:ear} is a rooted binary phylogenetic
+network with $r+3$ leaves, $r$ reticulations, $4r+5$ vertices and $5r+4$ arcs.
+Its nonleaf core is connected and remains connected after deletion of any
+one core edge. Exactly the pendant edges are bridges. Consequently all
+reticulations lie in one blob, of level $r$, and the reduced tree of blobs is
+the star on $X_r$.
+\end{theorem}
+
+\begin{proof}
+The $H_i$ have indegree two and outdegree one. The current root has indegree
+zero and outdegree two; all other tree vertices have indegree one and
+outdegree two. Every named taxon has indegree one and outdegree zero.
+A topological ranking follows the roots in decreasing index, then $U$ and
+the attachment vertices, then the hybrids in increasing index, then the
+leaves. Thus there is no directed cycle. The stated counts follow directly
+from one base and $r-1$ additions.
+
+The base core is the cycle $R_0,U,A,H_0,C,R_0$. Addition $i$ adds the ear
+\[
+ R_{i-1},R_i,S_i,H_i,H_{i-1}
+\]
+between two existing core vertices. A connected graph without a bridge
+retains both properties after adding such an ear: a deleted old edge has its
+old alternate path, and a deleted ear edge has an alternate path through the
+rest of the ear and the old core. Induction proves the core assertion.
+Every remaining edge ends at a leaf and is a bridge. Contracting the core
+therefore produces the asserted star.
+\end{proof}
+
+Give every arc coalescent length $\tau>0$, except $U\to b$, which has length
+$2\tau$; carry the lengths with the leaf-label interchange in $N^b_r$.
+In particular, suppressing the unused $A$ subdivision gives a pendant edge
+of length $\tau+\tau=2\tau$, matching the other member of the $a,b$ cherry.
+
+These coalescent lengths do not prescribe calendar-time durations. An explicit
+compatible time assignment is
+\[
+\begin{array}{c|cccccc}
+v&R_i&U&A,C,S_i&H_i&\text{leaves}\\\hline
+t(v)&r+4+i&r+3&r+2&r+1-i&0.
+\end{array}
+\tag{3}\label{eq:clock}
+\]
+Every directed arc decreases time by at least one; the root time is $2r+3$.
+Set its coalescent-rate parameter to obtain the prescribed length. Equivalently,
+in units with coalescent rate $1/N_e$, use
+$N_e(e)=\bigl(t(\operatorname{parent}e)-t(\operatorname{child}e)\bigr)/\ell_e$.
+The population-size ratios grow at most linearly in $r$. No exponentially
+small local inheritance probability or calendar edge is used.
+
+\section{Actual routes and contracted displayed trees}
+
+Sample one lineage from each taxon. Only $x$ descends from any hybrid vertex.
+Tracing its ancestry backward from $H_{r-1}$, it either exits at $S_{r-1}$ or
+continues to $H_{r-2}$, and so forth. At $H_0$ it exits at $A$ or $C$.
+Write source $0$ for $A$, source $1$ for $C$, and source $i+1$ for $S_i$.
+The graph's literal selected-parent arcs are used in the accompanying trace
+and contraction routines.
+
+\begin{theorem}[Route law and contraction]\label{thm:routes}
+Let $\eps=2^{-r}$. The route probabilities are
+\[
+ p(0)=p(1)=\eps,\qquad p(i+1)=2^i\eps\quad(1\leq i<r).
+ \tag{4}\label{eq:routes}
+\]
+The route is $0$ if and only if all $r$ backward choices continue toward $A$.
+For every other source, pruning unvisited hybrid paths and suppressing unary
+vertices yields the same rooted metric species tree from $N^a_r$ and $N^b_r$.
+For source $0$, the first tree has the cherry $\{a,x\}$ and the second has
+$\{b,x\}$; neither cherry occurs in any common-source tree.
+The two labelled network topologies are therefore different.
+\end{theorem}
+
+\begin{proof}
+At each additional hybrid the fresh exit has probability $1/2$ and every older
+source probability is halved. Starting with the two equal probabilities at
+$H_0$ proves \eqref{eq:routes}; their sum is one. Inspecting the selected
+parent at each step proves the assertion about source $0$.
+
+For the contraction, carry a pending $x$ stem backward along the hybrid
+chain, adding $\tau$ at every traversed edge. If the selected source is $S_i$,
+attach this stem beside $z_i$ and prune the older hybrid chain. All other
+$S_j$ subdivisions contract to a $2\tau$ pendant edge to $z_j$.
+At the base, the unused $A$ path has length $2\tau$, so the $a,b$ cherry is
+unchanged by their interchange. Exiting at $C$ attaches $x$ beside $c$.
+Exiting at $A$ instead attaches $x$ beside $a$ or $b$, as appropriate.
+The pending $x$ length at $A$ or $C$ is $(r+1)\tau$, and at $S_i$ is
+$(r+1-i)\tau$. These operations are exactly the recursive contraction
+implemented in the proof draft. The two special cherries separate the
+special displayed trees from all common ones.
+\end{proof}
+
+\paragraph{Coalescent interpretation.}
+Before exiting the hybrid chain, the $x$ lineage has no other lineage with
+which to coalesce. Conditional on its route, the usual network coalescent
+therefore runs as the tree coalescent on the selected species tree, with
+unvisited populations removed. For common routes the populations with more
+than one lineage are identical between the two networks. The possible
+subdivision difference below $U$ carries only one lineage on each pendant
+path and has no effect. Thus their conditional genealogy laws coincide,
+including calendar-time genealogies under \eqref{eq:clock}. Applying a common
+sequence-generation channel preserves this equality. This is the standard
+conditional construction of the coalescent; the formal proof below encodes
+the finite route experiment and arbitrary downstream decision probabilities,
+not continuous-time integration or a complete NMSC implementation.
+
+\section{A bound for every observation channel}
+
+Choose the two networks with prior probability $1/2$ each. There are $M$
+independent loci, each with its own independent inheritance choices.
+An observation channel can disclose the full displayed tree, generate a gene
+tree, generate sequences from that genealogy, or retain a statistic. A
+randomized decision procedure is represented by its conditional probability
+$K(\mathbf T)\in[0,1]$ of returning $N^a_r$, given the vector $\mathbf T$ of
+selected metric species trees. It is the same function for both alternatives.
+
+\begin{theorem}[Universal testing barrier]\label{thm:barrier}
+For every such channel and decision procedure, its average error satisfies
+\[
+ R_M\ \geq\ \frac{(1-2^{-r})^M}{2}.
+ \tag{5}\label{eq:barrier}
+\]
+Direct observation of the displayed metric trees attains equality. Therefore
+average error at most $1/4$ requires $M\geq2^{r-1}$. The same necessary bound
+holds if both individual error probabilities are required to be at most $1/4$.
+\end{theorem}
+
+\begin{proof}
+On the event that no locus uses source $0$, the vectors of contracted metric
+trees agree between the alternatives. This event has probability
+$(1-\eps)^M$. For each such vector, the two conditional error probabilities
+are $1-K$ and $K$, summing to one. All other contributions to their sum are
+nonnegative, proving \eqref{eq:barrier}. This argument permits an arbitrary
+common downstream channel; it never assumes that the observed data reveal
+the hidden source.
+
+For direct displayed-tree observations, return $N^a_r$ if any tree has an
+$a,x$ cherry, return $N^b_r$ if any has a $b,x$ cherry, and otherwise use a
+fair coin. Theorem~\ref{thm:routes} shows that its error is exactly the right
+side of \eqref{eq:barrier}. Finally, Bernoulli's inequality gives
+$(1-\eps)^M\geq1-M\eps$. Error at most $1/4$ thus implies
+$M\eps\geq1/2$, or $M\geq2^{r-1}$.
+\end{proof}
+
+This is an obstruction to inference of internal blob structure even with
+the full tree of blobs supplied. It is not a lower bound for recovering the
+star tree of blobs in this family. The standard conditional-tree argument
+above places NMSC gene trees, their quartet tables, and sequences within the
+observation-channel statement. No matching upper bound for the full NMSC
+genealogy experiment is asserted.
+
+\section{A fixed gene quartet has a quadratic penalty}
+
+Consider only the unrooted gene quartet on $a,b,c,x$, in coordinate order
+$ab|cx,ax|bc,bx|ac$. For a species quartet of internal coalescent length $t$,
+we use the standard MSC probabilities
+\[
+ v_j(e^{-t})_j=1-\frac23e^{-t},\qquad
+ v_j(e^{-t})_i=\frac13e^{-t}\quad(i\ne j).
+ \tag{6}\label{eq:msc}
+\]
+The pairwise path-length calculation underlying the application of
+\eqref{eq:msc} is short. In units of $\tau$, put $k=r-1$. The three sums
+$d(a,b)+d(c,x)$, $d(a,x)+d(b,c)$ and $d(b,x)+d(a,c)$ are as follows.
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Source in $N^a_r$ & $ab+cx$ & $ax+bc$ & $bx+ac$\\
+\midrule
+$A$ & $k+10$ & $k+8$ & $k+10$\\
+$C$ & $k+7$ & $k+11$ & $k+11$\\
+any $S_i$ & $k+9$ & $k+11$ & $k+11$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Consequently the respective internal lengths are $\tau,2\tau,\tau$.
+The second network interchanges the last two sums only in the $A$ row.
+
+\begin{theorem}[Explicit quartet laws]\label{thm:cf}
+For $\tau=\log2$ and $\eps=2^{-r}$ the two fixed-quartet laws are
+\[
+ P=\left(\frac23-\frac\eps3,\frac16+\frac{5\eps}{12},
+                         \frac16-\frac\eps{12}\right),\qquad
+ Q=\left(\frac23-\frac\eps3,\frac16-\frac\eps{12},
+                         \frac16+\frac{5\eps}{12}\right).
+ \tag{7}\label{eq:pq}
+\]
+All coordinates are at least $1/8$. The last two coordinates differ by
+$\eps/2>0$, so the two specified network parameters are distinguishable.
+\end{theorem}
+
+\begin{proof}
+Equation~\eqref{eq:routes} assigns probability $1-2\eps$ to the $S_i$ exits,
+$\eps$ to $C$, and $\eps$ to $A$. Hence the first law is
+\[
+ (1-2\eps)v_0(1/2)+\eps v_0(1/4)+\eps v_1(1/2),
+\]
+and the second replaces $v_1$ by $v_2$. Expanding gives \eqref{eq:pq}.
+Since $0<\eps\leq1/2$, the lower coordinate bound and strict difference follow.
+\end{proof}
+
+Let $R^*_M$ be the smallest average error in the experiment consisting of
+$M$ independent observations of this one gene quartet. Put
+\[
+ b=\frac16-\frac\eps{12},\quad d=\frac\eps2,\quad
+ \rho=\frac23-\frac\eps3+2\sqrt{b(b+d)}.
+ \tag{8}\label{eq:rho}
+\]
+
+\begin{theorem}[Fixed-quartet testing bounds]\label{thm:quartet}
+For every $M\geq0$,
+\[
+ \frac{\rho^{2M}}4\ \leq\ R^*_M\ \leq\ \frac{\rho^M}{2},\qquad
+ 1-\frac{\eps^2}{2}\ \leq\ \rho\ \leq\ 1-\frac{\eps^2}{6}.
+ \tag{9}\label{eq:hellinger}
+\]
+In particular,
+\[
+ \frac{1-M\eps^2}{4}\leq R^*_M\leq
+ \frac12\left(1-\frac{\eps^2}{6}\right)^M.
+ \tag{10}\label{eq:explicit}
+\]
+Thus $R^*_M\leq1/8$ requires $M\geq2^{2r-1}$, while
+$M\geq6\cdot4^r\log(1/(2\delta))$ suffices for $R^*_M\leq\delta$
+when $0<\delta<1/2$.
+\end{theorem}
+
+\begin{proof}
+For finite probability laws $p,q$, their optimal average error is
+$\frac12\sum\min(p,q)$. Choosing the larger likelihood attains it, including
+any tie rule. Also
+\[
+ \sum\min(p,q)\leq\sum\sqrt{pq},\qquad
+ \left(\sum\sqrt{pq}\right)^2\leq2\sum\min(p,q).
+\]
+For the second inequality apply Cauchy--Schwarz to
+$\sqrt{\min(p,q)}$ and $\sqrt{\max(p,q)}$.
+The sum of the maxima is at most two.
+Affinity multiplies over independent products, yielding the first pair of
+bounds in \eqref{eq:hellinger}.
+
+By normalization,
+\[
+ 1-\rho=(\sqrt{b+d}-\sqrt b)^2
+ =\frac{d^2}{(\sqrt{b+d}+\sqrt b)^2}.
+\]
+Here $b\geq1/8$, $d\geq0$ and $b+d\leq3/8$. The denominator is consequently
+between $1/2$ and $3/2$, proving the second pair in \eqref{eq:hellinger}.
+Bernoulli's inequality applied to $(1-\eps^2/2)^{2M}$ gives the lower bound
+in \eqref{eq:explicit}; monotonicity of powers gives the upper bound.
+The necessary condition follows by rearranging the lower bound. The stated
+sufficient condition is the elementary implication
+$(1-z)^M\leq e^{-Mz}$ of the upper bound.
+\end{proof}
+
+For these two laws, the likelihood ratio is
+$((b+d)/b)^{N_{ax|bc}-N_{bx|ac}}$. The practical optimal rule therefore
+compares the two discordant quartet counts and uses a fair tie break.
+\texttt{checks/quartet\_test.py} implements this rule without estimating a
+covariance matrix. It solves only this promised two-model problem.
+The $\Theta(4^r)$ conclusion at average error $1/8$ concerns this fixed quartet; the full joint
+table of all quartets can contain additional information.
+
+\section{Formal alignment, checks and remaining questions}
+
+The Lean draft fixes $k=r-1$. It proves literal graph connectivity, degrees,
+acyclicity and bridge classification; traces actual retained parent arcs;
+computes contraction and equality of the emitted metric trees; and proves
+the finite routing, decision and affinity statements above. The independent
+Palomar Challenge copies the model definitions and has the same target
+statements as the Solution. The tree-MSC formula \eqref{eq:msc} is standard
+background. A complete implementation of the continuous network coalescent,
+measure-theoretic conditioning, and sequence likelihoods is not supplied.
+Their application uses the explicit one-lineage argument in Section 3.
+
+The draft is source-reviewed, not kernel-verified: Lean compilation,
+executable axiom auditing, Comparator/NanoDa and Palomar submission have not
+been performed. \texttt{COVERAGE.md} gives the declaration-level map and exact
+scope. Independent checks delete core vertices and edges, enumerate actual
+switchings and suppress the literal graphs, derive quartet laws from path
+lengths, and compare exact multinomial likelihood risks. These checks
+supplement the all-$r$ arguments.
+
+The broad catalogue question remains open. Natural next tasks are analogous
+bounds without consecutive reticulations, a matching full-genealogy upper
+bound, optimal use of the entire quartet table, and the effect of sampling
+several lineages from the hybrid-descendant taxon. Those extensions are not
+claimed here.
+
+\begin{thebibliography}{9}
+\bibitem{tinnik}
+E. S. Allman, H. Ba\~nos, J. D. Mitchell and J. A. Rhodes.
+TINNiK: inference of the tree of blobs of a species network under the coalescent
+model. \emph{Algorithms for Molecular Biology} 19, 23 (2024).
+\href{https://doi.org/10.1186/s13015-024-00266-2}{doi:10.1186/s13015-024-00266-2}.
+
+\bibitem{pardi}
+F. Pardi and C. Scornavacca.
+Reconstructible phylogenetic networks: do not distinguish the indistinguishable.
+\emph{PLOS Computational Biology} 11, e1004135 (2015).
+\href{https://doi.org/10.1371/journal.pcbi.1004135}{doi:10.1371/journal.pcbi.1004135}.
+
+\bibitem{frohn}
+M. Frohn, N. Holtgrefe, L. van Iersel, M. Jones and S. Kelk.
+Bounds on the sequence length sufficient to reconstruct binary level-1
+phylogenetic networks under the CFN model.
+\emph{Annals of Combinatorics} (2026).
+\href{https://doi.org/10.1007/s00026-026-00830-0}{doi:10.1007/s00026-026-00830-0}.
+\end{thebibliography}
+\end{document}

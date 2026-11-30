@@ -1,0 +1,30 @@
+import StiefelRegression.Solution
+
+-- Audit commands prepared; not executed.
+#print axioms StiefelRegressionChallenge.alternating_switch
+#print axioms StiefelRegressionChallenge.circuit_iff_loopFree
+#print axioms StiefelRegressionChallenge.shifted_weight
+#print axioms StiefelRegressionChallenge.circuit_term_shift
+#print axioms StiefelRegressionChallenge.lossBound_iff_distance_le
+#print axioms StiefelRegressionChallenge.regression_iff_distance
+#print axioms StiefelRegressionChallenge.regression_iff_branch
+#print axioms StiefelRegressionChallenge.weak_duality
+#print axioms StiefelRegressionChallenge.dualCertificate_sound
+#print axioms StiefelRegressionChallenge.dualCertificate_iff
+#print axioms StiefelRegressionChallenge.indicator_iff_dualCertificate
+#print axioms StiefelRegressionChallenge.indicator_iff_circuit
+#print axioms StiefelRegressionChallenge.regression_iff_indicator
+#print axioms StiefelRegressionChallenge.indicatorRegression_sound
+#print axioms StiefelRegressionChallenge.distance_nonneg
+#print axioms StiefelRegressionChallenge.row_mem_stiefel
+#print axioms StiefelRegressionChallenge.regression_has_finite_bound
+#print axioms StiefelRegressionChallenge.selector_assignment_count
+#print axioms StiefelRegressionChallenge.alternating_switch_supported
+#print axioms StiefelRegressionChallenge.sparse_circuit_iff_loopFree
+#print axioms StiefelRegressionChallenge.completion_supported_weight
+#print axioms StiefelRegressionChallenge.completion_new_assignment_loses
+#print axioms StiefelRegressionChallenge.completion_maximum_iff
+#print axioms StiefelRegressionChallenge.completion_locus_iff
+#print axioms StiefelRegressionChallenge.finite_sample_completion
+#print axioms StiefelRegressionChallenge.sparse_regression_iff_finite
+#print axioms StiefelRegressionChallenge.sparse_regression_iff_indicator

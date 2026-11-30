@@ -1,0 +1,1 @@
+CLAIMED: singleton-distance characterization, exact 3-Hitting Set equivalence and FPT algorithm, mathematical draft. PARTIAL: Lean source has three finite hypergraph declarations only; no network-to-tree formalization. Uncompiled; no kernel, Comparator, NanoDa or external Palomar run. The general multivalued source question remains open.

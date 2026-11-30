@@ -1,0 +1,141 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact and hard quarnet consensus inside one blob"
+  description: >-
+    Complete source-reviewed Lean drafts for weighted quarnet charging and exact
+    subset consensus inside a fixed-scaffold gall, explicit anchor unfolding,
+    actual taxon-clone score decomposition, and a threshold equivalence from
+    Kemeny consensus. The paper interprets the latter using published four-ranking
+    NP-completeness. The catalogue question wicke2026.3 is only partially answered.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+repository:
+  role: substantive-development
+
+classification:
+  arxiv: ["math.CO", "q-bio.PE", "cs.DS"]
+  msc2020: ["05C85", "68Q25", "92D15"]
+
+sources:
+  - title: "Exact and hard quarnet consensus inside one blob"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    id: "https://github.com/vltanh/phylogenetics-open-questions/tree/research/wicke2026-3-quarnet-consensus/wicke2026.3-quarnet-consensus"
+    location: "docs/paper.pdf, Theorems 1, 2, 5 and Lemmas 3, 4"
+    relationship: formalizes
+    author_endorsement: n/a
+    note: >-
+      The development uses the paper's cyclic-word representation. Its normal
+      forms have the explicit graph interpretation proved in the paper; it does
+      not implement a general graph-rewriting library. See fidelity and review.
+  - title: "Consensus Methods for Trees of Blobs and Level-1 Phylogenetic Networks"
+    authors: ["Kristina Wicke", "Hector Baños", "Niels Holtgrefe", "Elizabeth S. Allman", "Cécile Ané", "Olivier Gascuel"]
+    id: "doi:10.64898/2026.10.31.763369"
+    type: article
+    location: "Section 4, p. 31; catalogue wicke2026.3"
+    relationship: background
+    author_endorsement: not-contacted
+    note: >-
+      Source of the open consensus question. The complete preprint was not
+      retrievable during the audit; the catalogue transcription, author abstract
+      and author software repositories were available.
+  - title: "Squirrel: Reconstructing semi-directed phylogenetic level-1 networks from four-leaved networks or sequence alignments"
+    authors: ["Niels Holtgrefe", "Katharina T. Huber", "Leo van Iersel", "Mark Jones", "Samuel Martin", "Vincent Moulton"]
+    id: "doi:10.1093/molbev/msaf067"
+    type: article
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Triangle-free quarnet restriction convention and weighted consistency objective; these are not claimed as new."
+  - title: "When are Quarnets Sufficient to Reconstruct Semi-directed Phylogenetic Networks?"
+    authors: ["Katharina T. Huber", "Leo van Iersel", "Mark Jones", "Vincent Moulton", "Leonie Veenema-Nipius"]
+    id: "doi:10.1007/s11538-025-01510-5"
+    type: article
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Quarnet reconstruction and identifiability background, distinct from a conflicting-profile median."
+  - title: "Rank aggregation methods for the Web"
+    authors: ["Cynthia Dwork", "Ravi Kumar", "Moni Naor", "D. Sivakumar"]
+    id: "https://www.wisdom.weizmann.ac.il/~naor/PAPERS/rank_www10.html"
+    type: article
+    location: "Theorem 11 and Appendix B, WWW 2001"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "External NP-completeness theorem for four complete Kemeny rankings; the explicit quarnet reduction is formalized here."
+
+related_formalizations:
+  - id: "https://github.com/vltanh/phylogenetics-open-questions/pull/49"
+    relationship: independent
+    note: "Prior anchored-quarnet compatibility via Betweenness; different from the full all-taxon median objective."
+
+status:
+  question_status: Partial
+  result_status: Claimed
+  compilation: "not run, as requested"
+  axiom_audit: "not run; comparator allowlist is not an audit result"
+  scope: >-
+    Cyclic-word restriction normal forms, Cartesian-product multiplicities,
+    weighted quarnet once-only charging, Bellman optimality and state count,
+    explicit rank unfolding, raw taxon-subset decomposition for two cloned
+    pendant groups, and the exact Kemeny-to-full-score threshold equivalence.
+    Complexity classes and machine-time bounds are interpreted in the paper.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "GallConsensus.exact_gall_consensus"
+      file: "GallConsensus/Quarnets.lean"
+      sorry_count: 0
+      comparator_config: "palomar/GallConsensus/comparator.json"
+    - declaration: "GallConsensus.rawDistance_eq_fullDistance"
+      file: "GallConsensus/Decomposition.lean"
+      sorry_count: 0
+      comparator_config: "palomar/GallConsensus/comparator.json"
+    - declaration: "GallConsensus.taxon_quartet_reduction"
+      file: "GallConsensus/Decomposition.lean"
+      sorry_count: 0
+      comparator_config: "palomar/GallConsensus/comparator.json"
+      literature_dependencies:
+        - statement: "Four-ranking Kemeny decision is NP-complete, for interpreting the explicit instance equivalence as hardness."
+          source: "Rank aggregation methods for the Web, Theorem 11 and Appendix B"
+
+automation:
+  methods:
+    - method: agent
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel repository/literature screening, mathematical proof development,
+        Lean source review, independent finite mixed-graph and exhaustive solver
+        checks, exact Challenge/Solution generation, and LaTeX rendering.
+        Lean compilation was deliberately not run.
+      prompting_notes: "Choose untouched Tree-of-Blobs questions, strengthen attainable results, and package one question per pull request."
+  notes: "AI agents wrote and reviewed this draft; no human line-by-line review is claimed."
+
+fidelity:
+  divergences: >-
+    The explicit normal forms are the representation of gall restrictions, with
+    the graph construction justified in the paper. The generic product-count
+    theorem covers arbitrary pendant sizes; detailed raw taxon enumeration
+    specializes to the clone family. The Lean development proves the explicit
+    reduction equivalence, not a theorem in a formal complexity-class library.
+    It proves Bellman semantics and optimum, not Python machine-time analysis.
+
+review:
+  status: "agent-reviewed source draft; kernel checking pending"
+  reviewers: ["OpenAI Codex authoring agent", "OpenAI Codex independent reviewing agent", "OpenAI Codex independent reduction reviewer"]
+  notes: >-
+    Reviewed the mathematical argument and pinned Mathlib API source, compared
+    the paper's hypotheses and weighted objective with the declarations, checked
+    copied definitions and exact target statements, and ran finite graph/solver
+    checks. No Lean build, executable axiom audit, Comparator/NanoDa, human peer
+    review or external Palomar submission has occurred.
+
+alignment:
+  file: "palomar/GallConsensus/alignment.json"
+  namespace: "GallConsensusChallenge"
+  target_count: 19
+  status: "source text matched; elaboration pending"
+
+acknowledgements: "Lean 4, Mathlib, and the primary sources listed above."

@@ -1,0 +1,541 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\title{Polynomial pruning for arbitrary-taxon\texorpdfstring{\\}{ }JC coalescent probabilities}
+\author{The-Anh Vu-Le}
+\date{Research draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Richards and Kubatko asked for full site-pattern probabilities on five or
+more species, so that posterior calculations could use the whole tree
+rather than assembled triplets or quartets. We give an exact arbitrary-taxon
+algorithm under the multispecies coalescent and stationary JC69. For one
+specified DNA pattern on a binary species tree with $n$ sampled taxa, the
+algorithm uses $O(n^6)$ real-arithmetic operations and $O(n^3)$ working
+memory, without enumerating gene trees or the $4^n$ Fourier assignments.
+The state is a triple of nonzero Fourier-charge counts. Its population
+generator has at most six off-diagonal transitions per state and a
+square-free annihilator of degree $n+1$, yielding an exact degree-$n$
+polynomial formula for each edge exponential. Population-specific positive
+coalescence and mutation rates are allowed. We also construct finite
+exponential-polynomial likelihoods in ranked species waiting times and
+integrate them exactly under independent exponential waits, including the
+published Lily Yule prior. This gives full finite-topology posterior
+calculations and, separately, shared-age evidence for independent sites.
+Those symbolic and topology-enumeration stages need not be polynomial.
+Exact rational and outward-rounded implementations accompany the proofs.
+The Lean sources are complete source-reviewed drafts, without compilation
+or kernel verification.
+\end{abstract}
+
+\section{Question, scope and contribution}
+
+\paragraph{Research status: Claimed.}
+We claim a solution of catalogue question \code{richards2021.1} in its
+JC69 setting: arbitrary-taxon site probabilities, their published Yule-prior
+marginals, and finite full-tree posterior calculations are explicitly
+computable. The claim is mathematical and computational; the accompanying
+Lean draft remains uncompiled. No polynomial bound is claimed for listing
+all patterns, enumerating all topologies, symbolic prior integration, or
+integrating the joint evidence of arbitrarily many sites.
+
+Richards and Kubatko formulate the extension beyond four taxa as a route
+to direct full-tree posterior inference \cite{lily}. Their published
+Appendix~1.1 integrates four-taxon probabilities over independent Yule
+waiting intervals. The earlier arXiv version uses a different age prior;
+we use the published waiting-time convention. Five-taxon computations
+were subsequently reported in the SVDquintets preprint \cite{quintets}.
+Our contribution is a uniform algorithm for arbitrary $n$, its explicit
+polynomial conditional cost, and an exact arbitrary-$n$ prior calculation.
+A 2025 treatment still motivates quartet composite likelihood through the
+lack of general higher-taxon probability expressions \cite{composite}.
+
+Population-tree pruning and integration over hidden gene trees are established
+ideas. RoyChoudhury, Felsenstein and Thompson give population pruning without
+mutation below the ancestral population \cite{rft}. SNAPP computes exact
+biallelic coalescent likelihoods, including recurrent mutation \cite{snapp}.
+Snapper uses a diffusion-based numerical method for binary markers
+\cite{snapper}. Multivariate Wright--Fisher moment and spectral methods also
+have a substantial history \cite{moments}. We do not claim those general
+principles as new. The result here supplies an explicit four-state JC
+pruning construction, a degree-only annihilator despite a cubic state
+space, and a proved $O(n^6)$ conditional algorithm with exact Yule integration.
+The primary-source screen found no earlier result with this combination;
+this is a research claim subject to external review.
+
+Fix a rooted binary species tree, one sampled sequence per taxon, and
+positive finite population durations. In population $e$, each pair of gene
+lineages coalesces at rate $c_e>0$, and the three nontrivial JC Fourier
+modes decay at rate $r_e>0$. Thus the ordinary total substitution rate is
+$3r_e/4$. Rates may vary between populations, including internal populations.
+The ancestral population above the species root continues indefinitely
+with fixed positive rates. The nucleotide at the gene-tree root has the
+uniform stationary distribution. There is no migration, introgression,
+or recombination within a single sampled site.
+
+A conditional alignment likelihood is a product of the one-site
+probabilities only when sites have independent genealogies conditional on
+the species parameters. Several linked sites sharing one gene tree are a
+different joint calculation. Our full-posterior statements use independent
+sites, as in an unlinked-marker model, and distinguish the published
+product of prior-marginal site probabilities from common-age Bayesian
+evidence.
+
+\section{Charge-count pruning}
+
+Identify the four states with $G=(\mathbb Z/2\mathbb Z)^2$, written as
+$0,1,2,3$, and let $\chi_g(x)=(-1)^{g\cdot x}$. For an observed base $x$,
+Fourier inversion gives the polynomial
+\begin{equation}\label{eq:leaf}
+ L_x(y_1,y_2,y_3)=\tfrac14\{1+\chi_1(x)y_1+
+                                  \chi_2(x)y_2+\chi_3(x)y_3\}.
+\end{equation}
+A missing observation is represented by $1$. A monomial $y^s$ is indexed
+by $s=(s_1,s_2,s_3)\in\N^3$, with $k=|s|$. It records $s_i$ active
+lineages carrying charge $i$. It need not have a positive coefficient.
+
+Backward through a coalescence, two charges combine by group addition.
+A zero charge can be omitted: its character is identically one, and
+Kingman's sampling consistency leaves the marginal process on retained
+lineages unchanged. This standard stochastic interpretation is the
+background bridge from the MSC to the finite generator below. The
+implementation checks include a separate labeled-lineage calculation that
+retains every zero-charge lineage.
+
+There are six merger types. For $i=1,2,3$, equal charges give
+$s\mapsto s-2e_i$ with multiplicity $\binom{s_i}{2}$. For $i<j$,
+distinct charges give
+$s\mapsto s-e_i-e_j+e_{i\oplus j}$ with multiplicity $s_i s_j$.
+Write these successors and multiplicities as $(s_a,m_a(s))$;
+zero-multiplicity moves are ignored. Every retained move strictly lowers
+$|s|$, and
+\begin{equation}\label{eq:multiplicities}
+ \sum_a m_a(s)=\binom{|s|}{2}.
+\end{equation}
+For capacity $m$, take $\mathcal C_m=\{s:|s|\le m\}$. Its size is
+$\binom{m+3}{3}\le(m+1)^3$. The coefficient-row generator is
+\begin{equation}\label{eq:generator}
+ Q_{s,s_a}=c\,m_a(s),\qquad Q_{s,s}=-\lambda_{|s|},
+ \qquad \lambda_k=c\binom{k}{2}+rk.
+\end{equation}
+If several descriptions have the same successor their rates are added.
+The row sum is $-r|s|$, the JC Fourier killing rate. A coefficient row
+$v$ propagates as $v\exp(tQ)$; a species divergence combines its child
+polynomials by ordinary coefficient convolution.
+
+Above the species-tree root define
+\begin{equation}\label{eq:root}
+ H(0)=1,\qquad
+ H(s)=\frac{c\sum_a m_a(s)H(s_a)}{\lambda_{|s|}}\quad (|s|>0).
+\end{equation}
+This is a finite descending recurrence. It is the first-event expectation
+in the unbounded ancestral population, with JC killing; hence
+$0\le H(s)\le1$. A nonzero total charge has value zero. Because each
+positive move decreases degree, $m$ recursion levels suffice on
+$\mathcal C_m$.
+
+\begin{theorem}[Exact pruning]\label{thm:pruning}
+Initialize leaves by \eqref{eq:leaf}, convolve at species divergences,
+and apply $v\mapsto v\exp(t_eQ_e)$ on population edges. If $v_\rho$
+is the resulting row at the species root, the probability of the observed
+pattern is
+\[
+                 p(x)=\sum_{s\in\mathcal C_n}v_\rho(s)H_\rho(s).
+\]
+Every intermediate row is supported on degrees at most its number of
+descendant sampled leaves. Consequently, using that subtree's capacity
+loses no nonzero term. The calculation equals the full inverse-Fourier
+sum over all $4^n$ leaf-charge assignments.
+\end{theorem}
+
+\begin{proof}
+Fix the leaf charges. JC contributes $\exp(-r\int k(u)\,du)$ in each
+population. Kingman
+coalescence merges charges as above; deleting charge-zero lineages is valid
+by sampling consistency. The finite Feynman--Kac generator is precisely
+\eqref{eq:generator}. Genealogical processes in distinct child populations
+are independent before their ancestral population is reached. Their
+charge multisets unite at the species divergence, which is addition of
+count triples. Integrating the ancestral population gives
+\eqref{eq:root}.
+
+Expand each leaf polynomial. Multiplication at a divergence distributes
+over all charge choices, edge propagation is linear, and root evaluation
+is linear. Induction therefore identifies the pruned result with the
+inverse-Fourier sum. The uncompressed expansion has exactly $4^n$ terms,
+but it is never formed by conditional pruning. A leaf has degree at most
+one; convolution adds degree bounds; all off-diagonal population moves
+lower degree. Thus no edge can increase the degree bound, and every
+nonzero convolution term fits in the sum of the child capacities.
+\end{proof}
+
+The signed coefficient interpretation matters. Convolution is not a
+multiplication of probabilities, and the rows of \eqref{eq:generator}
+are substochastic rather than stochastic. Nevertheless, each leaf row
+has $\ell^1$ norm at most one, convolution is submultiplicative in that
+norm, and a substochastic edge semigroup contracts signed row
+$\ell^1$ norm. These facts also support stable numerical evaluation.
+
+\section{A small annihilator and the conditional cost}
+
+The state space has cubic size, but its distinct diagonal values depend
+only on total degree. A dense matrix exponential would miss this structure.
+
+\begin{theorem}[Exact degree-$m$ edge formula]\label{thm:spectral}
+For the actual generator \eqref{eq:generator} on $\mathcal C_m$,
+\begin{equation}\label{eq:annihilator}
+                 \prod_{k=0}^m(Q+\lambda_k I)=0.
+\end{equation}
+The values $\lambda_0,\ldots,\lambda_m$ are distinct. If $P_{m,t}$ is
+the degree-at-most-$m$ polynomial interpolating $z\mapsto e^{tz}$ at
+$-\lambda_0,\ldots,-\lambda_m$, then
+\begin{equation}\label{eq:edgepolynomial}
+ \exp(tQ)=P_{m,t}(Q)
+ =\sum_{k=0}^m e^{-\lambda_kt}
+       \prod_{\substack{0\le j\le m\\j\ne k}}
+       \frac{Q+\lambda_jI}{\lambda_j-\lambda_k}.
+\end{equation}
+No numerical eigendecomposition is required.
+\end{theorem}
+
+\begin{proof}
+Let $V_k$ be the coefficient rows supported on degrees at most $k$.
+The matrix $Q$ preserves $V_k$, and its action on $V_k/V_{k-1}$ is
+$-\lambda_kI$. Thus right multiplication by $Q+\lambda_kI$ sends
+$V_k$ into $V_{k-1}$. Applying the factors in descending degree kills
+$V_m$; polynomial factors commute, proving \eqref{eq:annihilator}.
+Moreover $\lambda_{k+1}-\lambda_k=ck+r>0$.
+
+Let $B_k$ be the evaluated Lagrange basis factor in
+\eqref{eq:edgepolynomial}. Polynomial identities give
+$\sum_kB_k=I$ and $QB_k=-\lambda_kB_k$. Exponentiating the intertwining
+relation yields $e^{tQ}B_k=e^{-\lambda_kt}B_k$. Multiplying the identity
+$\sum_kB_k=I$ by $e^{tQ}$ proves the formula. This argument uses the
+actual analytic matrix exponential; the Lean draft proves the
+intertwining step through Mathlib's exponential theorem.
+\end{proof}
+
+For computation, calculate Newton divided differences at the nodes
+$-\lambda_k$, and apply the resulting polynomial to a coefficient row by
+Horner's rule. There are $m+1$ scalar exponentials, $O(m^2)$ divided-
+difference operations, and $m$ sparse generator actions. Each action
+uses at most six merger updates and one diagonal update per state.
+The exact rational mode evaluates these scalar exponentials as powers of
+two when durations are multiples of $\log2$ with integral exit exponents.
+It does not approximate a continuous-time genealogy by a discrete process.
+
+\begin{theorem}[Conditional arithmetic and storage bounds]\label{thm:cost}
+For a binary $n$-taxon species tree with one constant-rate population per
+edge, a specified site-pattern probability can be computed with
+$O(n^6)$ real-arithmetic operations, $O(n^2)$ scalar exponential
+ evaluations, and $O(n^3)$ working memory. Listing all $4^n$ probabilities
+has the additional unavoidable output cost. With $E$ separately specified
+population epochs, a valid bound is $O(n^6+En^4)$ arithmetic operations.
+These are real-arithmetic bounds, not bit-complexity bounds.
+\end{theorem}
+
+\begin{proof}
+An edge subtending $m$ leaves has $O(m^3)$ coefficients and costs $O(m^4)$
+by Theorem~\ref{thm:spectral}. There are $2n-2$ ordinary edges, giving
+$O(n^5)$ total edge work and at most $O(n^2)$ scalar exponentials.
+A fork with child sizes $a,b\ge1$ costs $O(a^3b^3)$ by direct
+convolution. The inequality
+\[
+ (a+b)^6\ge a^6+b^6+20a^3b^3
+\]
+telescopes over the tree. In particular, the sum of $a^3b^3$ over forks
+is at most $(n^6-n)/20$. This supplies the $O(n^6)$ bound, stronger
+than charging every fork its largest possible cost. Root recurrence and
+evaluation cost $O(n^3)$.
+
+Depth-first evaluation keeps completed child messages while evaluating
+siblings. The retained subtrees have disjoint leaf sets; if their sizes
+are $a_i$, then $\sum_i a_i\le n$ and
+$\sum_i a_i^3\le(\sum_i a_i)^3\le n^3$. The current convolution or
+edge needs only a constant number of cubic arrays and a quadratic table
+of divided differences. Freeing consumed messages gives $O(n^3)$
+working memory. Retaining all subtree caches is optional and is not
+included in this memory guarantee. Extra unary population epochs
+contribute at most $O(n^4)$ each.
+\end{proof}
+
+For an alignment with $q$ distinct observed patterns and fixed species
+parameters, evaluating those patterns costs $O(qn^6)$. A full pattern
+table is available by repeated evaluation. Common nucleotide relabeling
+under JC69 allows reuse across the set partitions of the taxa into at
+most four state classes: there are 51 such patterns for five taxa and
+187 for six. This reduces constants and output repetition; it does not
+turn the full output problem into a polynomial-size problem.
+
+\section{Exact species-age integration and full-tree posteriors}
+
+Fix a ranked labeled species topology. Let $U_j>0$ be its backward
+waiting intervals, $j=1,\ldots,n-1$, from the present toward the root.
+An edge duration is a sum of consecutive $U_j$; more generally allow
+$t_e=\sum_j b_{ej}U_j$ with $b_{ej}\ge0$. Rates $c_e,r_e$ are fixed
+while the ages are integrated. Write
+\[
+ f_\gamma(U)=\prod_j\gamma_j e^{-\gamma_jU_j},\qquad \gamma_j>0.
+\]
+For the published Lily convention,
+$\gamma_j=(n-j+1)\beta$, so a quartet has rates
+$4\beta,3\beta,2\beta$ \cite[Appendix~1.1]{lily}. Distinct compatible
+rankings of a balanced tree are averaged; the same operation applies to
+larger unranked topologies.
+
+\begin{theorem}[Finite exact prior integration]\label{thm:prior}
+The conditional pruning probability on a ranked topology has a finite
+expansion
+\begin{equation}\label{eq:priorpoly}
+ p(x\mid U)=\sum_{\alpha} A_\alpha
+                    e^{-\sum_j w_{\alpha j}U_j},\qquad w_{\alpha j}\ge0.
+\end{equation}
+The coefficients may have either sign. Integrating over the independent
+waiting intervals gives the exact expression
+\begin{equation}\label{eq:priorintegral}
+ \bar p(x)=\sum_\alpha A_\alpha
+                  \prod_j\frac{\gamma_j}{\gamma_j+w_{\alpha j}}.
+\end{equation}
+The same construction integrates the joint conditional likelihood of any
+finite collection of independent sites sharing the species ages: multiply
+their finite expansions first, add the exponent vectors, and apply
+\eqref{eq:priorintegral}. If all coalescence rates, decay rates, mask
+coefficients and waiting rates are rational, these prior-integrated
+probabilities and joint evidences are rational and exactly computable.
+\end{theorem}
+
+\begin{proof}
+In Theorem~\ref{thm:spectral}, each edge projector is independent of
+$U$. Its scalar factor has exponent $-\sum_j\lambda_k b_{ej}U_j$.
+Leaf expansions have exponent
+vector zero. A species fork multiplies terms and adds their exponent
+vectors. An edge multiplies each input term by each projector factor,
+again adding a nonnegative vector. Root evaluation is a fixed linear
+functional. This proves \eqref{eq:priorpoly} constructively by induction
+on the actual pruning tree.
+
+Each term is absolutely integrable against $f_\gamma$, because
+$w_{\alpha j}\ge0$ and the coefficient is finite. The elementary
+improper integral is
+\[
+ \int_0^\infty\gamma e^{-(\gamma+w)u}\,du
+      =\frac{\gamma}{\gamma+w}.
+\]
+Finite product integration and finite linearity prove
+\eqref{eq:priorintegral}, including signed coefficients. For independent
+sites conditional on $U$, their product expands over the finite product
+of the individual term-index sets. Coefficients multiply and weights add;
+the same absolute-integrability argument applies. Finally, the six
+merger rates, distinct-node projectors, root recurrence, and displayed
+Laplace factors use only rational arithmetic on rational inputs.
+\end{proof}
+
+\paragraph{Two posterior conventions.}
+Let $h$ denote a ranked history, let $S(h)$ be its unranked rooted topology,
+and let $\pi_h$ be a specified finite history prior. For the Yule prior
+used here, ranked labeled histories have equal mass; for four taxa this
+induces mass $1/9$ on a balanced topology and $1/18$ on an asymmetric
+one. Define $\pi_S=\sum_{h:S(h)=S}\pi_h$. The published Lily-style
+calculation is
+\[
+ \bar p_S(x)=\sum_{h:S(h)=S}\frac{\pi_h}{\pi_S}\bar p_h(x),
+ \qquad
+ W_S^{\rm Lily}=\pi_S\prod_x\bar p_S(x)^{N_x}.
+\]
+The full-topology score or posterior under that marginal-site convention
+is $W_S^{\rm Lily}/\sum_{S'}W_{S'}^{\rm Lily}$. It uses all taxa directly.
+The corresponding common-age Bayesian evidence for independent sites is
+instead
+\[
+ W_S^{\rm shared}=\sum_{h:S(h)=S}\pi_h
+        \int f_\gamma(U)\prod_xp_h(x\mid U)^{N_x}\,dU.
+\]
+Theorem~\ref{thm:prior} computes both, in their respective orders. They
+agree for one site and can differ for several sites. Our implementation
+exposes both modes; it does not silently exchange multiplication and
+integration or change the published age prior.
+
+There are finitely many rooted topologies and compatible rankings for
+fixed $n$. Summing the displayed exact weights and normalizing therefore
+gives a complete finite posterior calculation. The number of histories,
+number of full-table entries, and size of a symbolic common-age
+expansion can grow exponentially or faster with $n$ or alignment length.
+The polynomial result of Theorem~\ref{thm:cost} applies to a specified
+pattern at fixed population parameters; it is not a polynomial tree-search
+or integrated-alignment theorem.
+
+\section{Implementation and independent checks}
+
+The standard-library program \code{checks/pruning.py} implements Newton
+interpolation and sparse Horner propagation using exact fractions. The
+program \code{checks/prior.py} constructs finite exponential polynomials,
+performs the rational Laplace substitution, enumerates ranked histories,
+and normalizes full topology weights. Example inputs include five and
+six taxa and a full five-taxon posterior. All rates are checked positive,
+and input tree ages or event ranks are validated.
+
+For ordinary rational branch times, \code{checks/intervals.py} offers
+outward-rounded fixed-point evaluation. It uses standard uniformization,
+$e^{tQ}=e^{-\Lambda t}\sum_{j\ge0}(\Lambda t)^jP^j/j!$ with
+$P=I+Q/\Lambda$ and $\Lambda=\lambda_m$. The matrix $P$ is
+substochastic. Thus the omitted signed-row error in each coordinate is
+at most the omitted Poisson mass, since the input row has $\ell^1$
+norm at most one. After term $K$, if $x/(K+2)<1$, the tail is bounded by
+\[
+             \frac{e^{-x}x^{K+1}/(K+1)!}{1-x/(K+2)},\qquad x=\Lambda t.
+\]
+Time splitting keeps $x\le8$. Rational Taylor upper and lower bounds
+for $e^x$, followed by reciprocal bounds, enclose $e^{-x}$; every arithmetic
+operation rounds outward. The program increases precision until its
+final interval meets the requested width. This stability-oriented method
+has rate-, time- and precision-dependent work; it is not assigned the
+spectral real-arithmetic bound. The rounding implementation is not Lean
+formalized. Its analytic ingredients are standard and its concrete
+certificates are checked independently of a floating-point exponential.
+
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Check & Taxa & Entries or cases & Result\\
+\midrule
+Exact conditional full table & 5 & 1024 & Positive; sum one\\
+Exact conditional full table & 6 & 4096 & Positive; sum one\\
+Newton versus spectral expansion & 5 & 51 & Exact equality\\
+Actual generator annihilator & 1--10 & 10 capacities & Zero exactly\\
+Single-leaf marginalization & 6 & 6 leaves & Exact equality\\
+Full rooted-tree posterior & 5 & 105 topologies & Positive; sum one\\
+Independent labeled prior oracle & 3--5 & 86 pattern classes & Exact equality\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The independent prior oracle does not use charge-count compression or
+spectral interpolation. It retains labeled gene partitions, including
+zero-charge lineages, and integrates each species epoch by a positive
+exponential-race recurrence. It agrees on all canonical patterns for a
+three-taxon tree, both four-taxon shapes, and a five-taxon tree with
+heterogeneous population rates. A two-site, three-taxon check integrates
+two independent gene processes jointly with shared ages. The exact
+shared-age evidence is $1227/4014080$, while the product of its site
+marginals is $1025/3145728$; the symbolic implementation matches the
+joint oracle. The general-time interval check achieves width below
+$10^{-30}$, and a separate two-taxon interval encloses a 100-digit
+closed-form evaluation. These checks validate specific calculations,
+not a substitute for the universal proofs.
+
+\section{Lean scope and submission alignment}
+
+The library defines the actual six count moves, finite generator, matrix
+exponential, polynomial convolution, root recurrence, and observed tree
+pruning. It derives the annihilator, scalar spectral formula and degree
+support; it does not assume these as input properties. A separate
+\code{PriorTree} contains nonnegative coalescence rates, positive decay
+rates and nonnegative waiting masks; the MSC applications use strictly
+positive coalescence rates. Its recursively constructed finite exponential expansion is proved
+equal to the actual tree pruning, and both one-site and finite-alignment
+integrals are proved against the product measure on the positive orthant.
+The ancestral recurrence is also proved to remain in $[0,1]$.
+The cost file proves the explicit telescoping and cubic storage
+inequalities used in Theorem~\ref{thm:cost}.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}
+                  >{\raggedright\arraybackslash}p{0.72\textwidth}@{}}
+\toprule
+Paper statement & Representative Lean declarations\\
+\midrule
+Theorem~\ref{thm:pruning} &
+\code{prune\_eq\_expansion}, \code{site\_probability\_eq\_expansion},
+\code{prune\_support}, \code{convolution\_has\_no\_truncation},
+\code{rootMoment\_recurrence}\\[3pt]
+Theorem~\ref{thm:spectral} &
+\code{generator\_annihilator}, \code{actual\_generator\_spectral},
+\code{actual\_edge\_spectral}, \code{spectralPolynomial\_natDegree\_le}\\[3pt]
+Theorem~\ref{thm:cost} &
+\code{CostShape.forkWork\_bound}, \code{CostShape.normalized\_work\_bound},
+\code{retained\_subtree\_capacity}, \code{state\_card\_le}\\[3pt]
+Theorem~\ref{thm:prior} &
+\code{priorExpansion\_correct}, \code{actual\_prior\_integral},
+\code{actual\_alignment\_expansion}, \code{actual\_alignment\_prior\_integral}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The standard JC character identity, Kingman process and sampling
+consistency are explained stochastic background, not a formal construction
+of random genealogies. The finite charge-process semantics begin at the
+explicit generator. Counting finite tree histories and the standard
+Bayesian normalization are likewise not packaged as new formal theorems.
+The real-arithmetic complexity model, the implementation's arrays and
+rounding code, and rational bit-complexity are separate from Lean's
+algebraic proofs. These boundaries are listed precisely in
+\code{docs/PROOF\_MAP.md}; no conclusion is hidden in a custom axiom.
+
+Challenge and independent Solution import only Mathlib, preserve the same
+definitions and theorem headers, and retain section and namespace context.
+Only Challenge contains intentional proof holes. The library and Solution
+contain no admissions or custom axioms. Pinned Mathlib sources were
+inspected and the proof drafts were reviewed by independent agents;
+Lean elaboration, kernel verification, axiom auditing, Comparator and
+NanoDa have not been run. The package is prepared for Palomar submission
+and has not been externally submitted.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{lily}
+A. Richards and L. Kubatko.
+Bayesian-weighted triplet and quartet methods for species tree inference.
+\emph{Bulletin of Mathematical Biology} 83, 93 (2021).
+\href{https://doi.org/10.1007/s11538-021-00918-z}{doi:10.1007/s11538-021-00918-z}.
+Published Appendix~1.1 supplies the Yule waiting prior.
+
+\bibitem{quintets}
+A. Richards.
+SVDquintets: a new tool for species tree inference.
+\emph{bioRxiv} (2022).
+\href{https://doi.org/10.1101/2022.06.01.494348}{doi:10.1101/2022.06.01.494348}.
+The inspected public abstract reports five-taxon computations; the full
+preprint was not retrievable during this audit.
+
+\bibitem{rft}
+A. RoyChoudhury, J. Felsenstein and E. A. Thompson.
+A two-stage pruning algorithm for likelihood computation for a population tree.
+\emph{Genetics} 180, 1095--1105 (2008).
+\href{https://doi.org/10.1534/genetics.107.085753}{doi:10.1534/genetics.107.085753}.
+
+\bibitem{snapp}
+D. Bryant, R. Bouckaert, J. Felsenstein, N. A. Rosenberg and A. RoyChoudhury.
+Inferring species trees directly from biallelic genetic markers:
+bypassing gene trees in a full coalescent analysis.
+\emph{Molecular Biology and Evolution} 29, 1917--1932 (2012).
+\href{https://doi.org/10.1093/molbev/mss086}{doi:10.1093/molbev/mss086}.
+
+\bibitem{snapper}
+M. Stoltz, B. Baeumer, R. Bouckaert, C. Fox, G. Hiscott and D. Bryant.
+Bayesian inference of species trees using diffusion models.
+\emph{Systematic Biology} 70, 145--161 (2021).
+\href{https://doi.org/10.1093/sysbio/syaa051}{doi:10.1093/sysbio/syaa051}.
+
+\bibitem{composite}
+L. S. Kubatko, S. Kong, E. Webb and Z. Chen.
+The promise of composite likelihood for species-level phylogenomic inference.
+\emph{Evolutionary Journal of the Linnean Society} 4, kzaf008 (2025).
+\href{https://doi.org/10.1093/evolinnean/kzaf008}{doi:10.1093/evolinnean/kzaf008}.
+
+\bibitem{moments}
+A. Hobolth and J. Sir\'en.
+The multivariate Wright--Fisher process with mutation: moment-based analysis
+and inference using a hierarchical Beta model.
+\emph{Theoretical Population Biology} 108, 36--50 (2016).
+\href{https://doi.org/10.1016/j.tpb.2015.11.001}{doi:10.1016/j.tpb.2015.11.001}.
+\end{thebibliography}
+\end{document}

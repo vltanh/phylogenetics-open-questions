@@ -1,0 +1,374 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathcal T}
+\newcommand{\F}{\mathcal F_2}
+\newcommand{\wt}{\operatorname{wt}}
+\title{A two-path criterion for resistance metrics that remain Kalmanson under every weighting}
+\author{Research draft accompanying question \texttt{forcey2020-networks.3}}
+\date{29 November 2026\quad\textbf{Status: Partial}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Fix a circular order of terminals in a finite connected graph. We characterize
+when effective resistance is Kalmanson in that order for every positive edge
+conductance assignment: precisely when no two vertex-disjoint paths join
+alternating terminals. A crossing linkage gives a spanning two-forest, and
+assigning conductance $1$ to its edges and $1/(2^{|E|}+1)$ to every other edge
+makes both Kalmanson inequalities of that quartet fail strictly. Thus the
+obstruction has a rational certificate with polynomial encoding length.
+The proof uses exact weighted two-forest identities and does not require a
+planar embedding. Together with the classical undirected two-paths algorithm,
+the criterion gives polynomial recognition for a prescribed terminal order.
+This completely settles the version quantified over all positive weights;
+the broader question about a particular weighted network remains open here.
+The accompanying Lean source proves the combinatorial statements for the
+Kirchhoff forest definition of resistance; it has been source-reviewed but
+not compiled. Independent exact arithmetic checks cover all connected labeled
+graphs on four and five vertices.
+\end{abstract}
+
+\section{Question, quantifiers, and main result}
+
+Forcey and Scalzo ask for necessary conditions ensuring that the resistance
+distance of a network is Kalmanson \cite[Section~5.3]{forcey2020}.
+Forcey subsequently proved that circular planar electrical networks have
+Kalmanson resistance in their boundary order \cite[Theorem~4.2]{forcey2023}.
+We treat a complementary support question: which graphs guarantee the
+inequalities throughout the positive conductance orthant? The circular order
+is fixed before the conductances are chosen.
+
+Let $G=(V,E)$ be a finite, nonempty, connected, simple undirected graph, and
+let $t_1,\ldots,t_k\in V$ be distinct terminals in a specified circular order.
+All vertices, including terminals not used in a particular quartet, remain
+in the electrical circuit. Each edge $e$ has conductance $w_e>0$; its
+resistance is $1/w_e$. Write $R_w(x,y)$ for effective resistance.
+A symmetric distance $D$ is \emph{Kalmanson in this order} if, for every
+$i<j<\ell<h$, with $(a,b,c,d)=(t_i,t_j,t_\ell,t_h)$,
+\begin{align}
+ D(a,b)+D(c,d)&\le D(a,c)+D(b,d),\label{eq:k1}\\
+ D(a,d)+D(b,c)&\le D(a,c)+D(b,d).\label{eq:k2}
+\end{align}
+A \emph{crossing linkage} for $(a,b,c,d)$ consists of vertex-disjoint paths
+from $a$ to $c$ and from $b$ to $d$. Paths may pass through other terminals.
+
+\begin{theorem}[Uniform Kalmanson criterion]\label{thm:main}
+For $G$ and its prescribed terminal order, the following are equivalent:
+\begin{enumerate}
+\item $R_w$ is Kalmanson in the prescribed order for every $w\in\R_{>0}^{E}$.
+\item No quartet in the prescribed circular order admits a crossing linkage.
+\item No spanning two-forest separates a quartet into its crossing pairs
+$\{a,c\}$ and $\{b,d\}$.
+\end{enumerate}
+The same equivalence holds for one fixed quartet, with just its two
+Kalmanson inequalities.
+\end{theorem}
+
+The result applies in particular when the terminals are labeled leaves of a
+phylogenetic network. Neither bounded degree, a bound on the number of cycles,
+nor an embedding is assumed. The quantifier over all weights is essential.
+For example, the unit-conductance $K_4$ has resistance $1/2$ between each pair
+of vertices, so its resistance is Kalmanson in every order. Every order of its
+four vertices nevertheless has a crossing linkage. This distinguishes a
+topological guarantee from a favorable numerical assignment.
+
+\section{The exact forest identities}
+
+Let $\T(G)$ denote the spanning trees and $\F(G)$ the spanning subgraphs
+that are acyclic and have exactly two connected components. The components
+are not ordered; each edge set is counted once. Define
+\[
+ \wt_w(H)=\prod_{e\in E(H)}w_e,
+ \qquad \tau(w)=\sum_{T\in\T(G)}\wt_w(T)>0.
+\]
+Kirchhoff's weighted two-forest identity, a standard consequence of the
+all-minors matrix-tree theorem \cite{chaiken1982}, is
+\begin{equation}\label{eq:kirchhoff}
+ R_w(x,y)=\frac{1}{\tau(w)}
+   \sum_{F\in\F(G)}\wt_w(F)\,\mathbf 1[x,y\text{ lie in different components of }F].
+\end{equation}
+For four vertices, put
+\[
+ Z_{ab\mid cd}(w)=\sum_{\substack{F\in\F(G):\ a,b\text{ in one component}\\
+                                      c,d\text{ in the other}}}\wt_w(F).
+\]
+No requirement is placed on the locations of other terminals.
+The notation is unchanged by swapping the vertices within a pair or by
+exchanging the two pairs.
+
+\begin{proposition}[Quartet slack identities]\label{prop:slack}
+For every positive conductance assignment,
+\begin{align}
+ R_w(a,c)+R_w(b,d)-R_w(a,b)-R_w(c,d)
+   &=\frac{2\bigl(Z_{ab\mid cd}(w)-Z_{ac\mid bd}(w)\bigr)}{\tau(w)},\label{eq:slack1}\\
+ R_w(a,c)+R_w(b,d)-R_w(a,d)-R_w(b,c)
+   &=\frac{2\bigl(Z_{ad\mid bc}(w)-Z_{ac\mid bd}(w)\bigr)}{\tau(w)}.\label{eq:slack2}
+\end{align}
+Consequently, for this fixed assignment the two Kalmanson inequalities hold
+if and only if
+\begin{equation}\label{eq:fixed}
+ Z_{ac\mid bd}(w)\le Z_{ab\mid cd}(w)
+ \quad\text{and}\quad
+ Z_{ac\mid bd}(w)\le Z_{ad\mid bc}(w).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For a particular two-forest $F$, color its two components $0$ and $1$.
+Write $\delta_{xy}=1$ when $x$ and $y$ have different colors, and $0$
+otherwise. The coefficient of $\wt_w(F)$ in the first numerator is
+$\delta_{ac}+\delta_{bd}-\delta_{ab}-\delta_{cd}$. It is $2$ for the
+partition $ab\mid cd$, $-2$ for $ac\mid bd$, and $0$ for $ad\mid bc$.
+It is also $0$ when the quartet is distributed $1\mid3$ or $4\mid0$.
+This verifies all sixteen assignments of four labeled vertices to two
+colors. The second identity follows from the same check with $ab\mid cd$
+replaced by $ad\mid bc$. Multiply these identities by $\wt_w(F)$, sum
+over $F$, and apply \eqref{eq:kirchhoff}. Since $\tau(w)>0$, the signs are
+exactly those in \eqref{eq:fixed}.
+\end{proof}
+
+The forest formula and its interpretation as a split decomposition are
+established background, not claimed as new. Recent work also connects fixed
+order Kalmanson tests with response-matrix minors \cite{forcey2023,tarasov2026}.
+Our use of the identities is to decide when their signs persist for
+\emph{all} positive conductances.
+
+\section{From two paths to a spanning two-forest}
+
+\begin{lemma}[Connected completion]\label{lem:completion}
+Let $A_0,B_0$ be disjoint nonempty vertex sets such that $G[A_0]$ and
+$G[B_0]$ are connected. They extend to a partition $V=A\sqcup B$ with
+$A_0\subseteq A$, $B_0\subseteq B$, and both $G[A]$ and $G[B]$ connected.
+\end{lemma}
+
+\begin{proof}
+Choose disjoint connected supersets $A,B$ maximizing $|A\cup B|$.
+If some vertex remains outside $A\cup B$, connectivity of $G$ gives an
+edge $uv$ with $u\in A\cup B$ and $v\notin A\cup B$: take the first exit
+edge on a path from $A$ to an outside vertex. Add $v$ to the part containing
+$u$. Its induced graph stays connected, the parts stay disjoint, and their
+union becomes larger, a contradiction. Finiteness ensures a maximizing pair
+exists.
+\end{proof}
+
+\begin{lemma}[Linkage--forest equivalence]\label{lem:bridge}
+A quartet $(a,b,c,d)$ has a crossing linkage if and only if some
+$F\in\F(G)$ has pairing $ac\mid bd$.
+\end{lemma}
+
+\begin{proof}
+The two components of such a forest contain the two required disjoint paths.
+Conversely, the vertex sets of the two paths are disjoint connected sets.
+Apply Lemma~\ref{lem:completion}, then choose a spanning tree of each of
+$G[A]$ and $G[B]$. Their union is an acyclic spanning graph with exactly two
+components and the required pairing.
+
+The Lean proof also records the intermediate connected bipartition explicitly.
+It uses a surjective map $s:V\to\{0,1\}$ and the graph retaining exactly
+the edges whose endpoints have equal $s$-value. Reachability in this cut
+graph is equality of colors. A spanning forest preserving reachability
+therefore has exactly two components. No linkage-to-forest hypothesis is
+assumed in the formal theorem.
+\end{proof}
+
+\section{A rational obstruction and the characterization}
+
+\begin{theorem}[Explicit simultaneous violation]\label{thm:witness}
+Let $F_0\in\F(G)$ have pairing $ac\mid bd$, and let $m=|E|$. Set
+\begin{equation}\label{eq:weights}
+ \varepsilon=\frac{1}{2^m+1},\qquad
+ w_e=\begin{cases}1,&e\in E(F_0),\\ \varepsilon,&e\notin E(F_0).\end{cases}
+\end{equation}
+Then $w_e>0$ for every edge and
+\begin{align*}
+ R_w(a,c)+R_w(b,d)&<R_w(a,b)+R_w(c,d),\\
+ R_w(a,c)+R_w(b,d)&<R_w(a,d)+R_w(b,c).
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+Every spanning two-forest has $|V|-2$ edges. Thus any such $F\ne F_0$
+contains an edge outside $F_0$: otherwise equal edge cardinality would force
+$F=F_0$. Every factor in its weight is at most $1$, and the outside edge
+contributes $\varepsilon$, so $\wt_w(F)\le\varepsilon$.
+On the other hand, $\wt_w(F_0)=1$.
+
+There are at most $2^m$ spanning two-forests, because each is a subset of
+$E$. The selected forest does not have either noncrossing pairing. Hence
+\[
+ Z_{ab\mid cd}(w),\ Z_{ad\mid bc}(w)
+ \le 2^m\varepsilon<1\le Z_{ac\mid bd}(w).
+\]
+Both numerators in Proposition~\ref{prop:slack} are strictly negative,
+while $\tau(w)>0$. This gives both asserted strict inequalities.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Lemma~\ref{lem:bridge} proves the equivalence of statements 2 and 3.
+If no crossing forest exists for a quartet, its $Z_{ac\mid bd}$ is zero.
+The other two forest sums are nonnegative under every positive weighting,
+so Proposition~\ref{prop:slack} proves both Kalmanson inequalities.
+This gives statement 1 from statement 3. If a crossing forest does exist,
+Theorem~\ref{thm:witness} supplies positive conductances violating the two
+inequalities, contradicting statement 1.
+\end{proof}
+
+The integer $2^m+1$ has $m+1$ binary digits for $m\ge1$. Thus the two
+conductance values in \eqref{eq:weights} have $O(m)$-bit encodings. The
+corresponding edge resistances are the positive integers $1$ and $2^m+1$.
+The
+certificate consists of a quartet and the $|V|-2$ forest edges; its structural
+properties can be checked directly. The displayed weighting is a finite
+assignment, so no limiting or zero-conductance argument is needed.
+
+\begin{corollary}[Finite test family]\label{cor:finite}
+For each $F\in\F(G)$, define $w^F$ by \eqref{eq:weights} using that forest.
+The resistance is Kalmanson in the prescribed order for every positive
+weighting if and only if it is Kalmanson for each member of
+$\{w^F:F\in\F(G)\}$. This family has at most $2^m$ members.
+\end{corollary}
+
+\begin{proof}
+The forward implication is immediate. If the universal property fails,
+Theorem~\ref{thm:main} supplies a crossing forest for some quartet, and
+Theorem~\ref{thm:witness} makes its test assignment fail. The cardinality
+bound was proved in the proof of Theorem~\ref{thm:witness}.
+\end{proof}
+
+\section{Recognition and phylogenetic interpretation}
+
+Theorem~\ref{thm:main} reduces recognition for a prescribed order to
+$\binom{k}{4}$ instances of the undirected two vertex-disjoint paths problem.
+Shiloach's algorithm solves each instance in $O(Nm)$ time, where $N=|V|$
+\cite{shiloach1980}. It therefore gives a decision bound
+$O\bigl(\binom{k}{4}Nm\bigr)$. When a linkage is found, growing its two
+components along boundary edges produces the forest certificate. This is a
+consequence of the characterization and the cited algorithm, not a new
+implementation of the two-paths algorithm. The accompanying Python program
+uses exhaustive simple-path search and is intended for small instances and
+certificate verification; it does not implement that polynomial bound.
+
+For a circular planar graph with the given terminals on its boundary,
+alternating paths cannot be vertex-disjoint. Theorem~\ref{thm:main} is
+consistent with Forcey's circular planar theorem and gives an alternative
+route to that established sufficiency result. The new claim is the exact
+criterion for a fixed abstract support under arbitrary positive weights,
+together with its finite rational obstruction.
+
+When the terminals of interest are made into leaves by adding pendant edges,
+the resistance between distinct new leaves $i,j$ is
+$r_i+R_w(i,j)+r_j$, where $r_i,r_j$ are their pendant resistances, by the
+series law. The following algebraic fact explains why their numerical values
+do not affect a quartet test.
+
+\begin{proposition}[Pendant invariance]\label{prop:pendant}
+For any function $D:V\times V\to\R$ and any $r:V\to\R$, the quartet
+inequalities for $D'(x,y)=r(x)+D(x,y)+r(y)$ are equivalent to those for $D$.
+\end{proposition}
+\begin{proof}
+Each of the three quartet pairing sums gains the same quantity
+$r(a)+r(b)+r(c)+r(d)$, which cancels from both inequalities.
+\end{proof}
+
+\section{Status, verification, and remaining work}
+
+\paragraph{Scope.}
+The catalogue question is marked \textbf{Partial}. Theorem~\ref{thm:main}
+is a complete characterization with the order fixed and the weights
+universally quantified. It does not characterize the topologies admitting
+some favorable assignment, nor solve recovery of an order for a particular
+weighted network. In particular, a crossing linkage is not a necessary
+obstruction to Kalmanson resistance for a single weighting, as unit $K_4$
+shows. We make no claim that the fixed-weight forest identity itself is new.
+
+\paragraph{Prior work.}
+The original 2020 question, the 2023 circular planar result, the 2025
+electrical phylogenetics paper and its 2026 extended abstract
+\cite{gorbounov2025,gorbounov2026}, and the available abstract
+of Tarasov's 2026 thesis were screened. The latter describes weighted grove
+decompositions and fixed-order Kalmanson tests via response minors.
+No explicit all-positive-weight linkage characterization was found in this
+screen. Its full thesis text was unavailable on the public record, so
+priority beyond this screen remains unconfirmed.
+
+\paragraph{Exact computational checks.}
+The supplied standard-library Python checker enumerates all 38 connected
+labeled graphs on four vertices and all 728 on five vertices. Across the
+three circular quartet orders it checks 11,034 cases. Direct disjoint-path
+search agrees with two-forest enumeration in all cases. It constructs 5,445
+crossing certificates, each of whose displayed weights strictly violates
+both inequalities. Independently, 6,211 exact grounded-Laplacian inversions
+verify the resistance/forest quotient and slack identities. All sixteen
+Boolean partition assignments are checked separately. These finite checks
+support the general proof; they do not replace it.
+
+\paragraph{Lean boundary.}
+The accompanying source defines resistance by \eqref{eq:kirchhoff}, so the
+standard equivalence of that formula with the voltage definition is cited
+background. The graph bridge, finite sums, positivity, witness estimates,
+uniform equivalence, finite test family, and pendant algebra are all in the
+proof source, with no additional graph hypothesis replacing the bridge.
+The paper's numbered results are mapped in \texttt{docs/coverage.md}.
+The source has no proof holes outside the intentionally blank Palomar
+Challenge and has been reviewed against the pinned Mathlib source.
+\emph{No Lean compilation or kernel check has been run}; this is a mathematically
+reviewed draft and a source-reviewed formalization draft, not a claim of
+kernel certification. Algorithmic complexity uses the cited two-paths
+algorithm and is outside the formalization. The Palomar package contains the
+Challenge, Solution, dependency lock, audit script, and exact statement map.
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{2pt}
+\bibitem{forcey2020}
+S.~Forcey and D.~Scalzo.
+Phylogenetic Networks as Circuits With Resistance Distance.
+\emph{Frontiers in Genetics} 11 (2020), 586664.
+\href{https://doi.org/10.3389/fgene.2020.586664}{doi:10.3389/fgene.2020.586664}.
+
+\bibitem{forcey2023}
+S.~Forcey.
+Circular Planar Electrical Networks, Split Systems, and Phylogenetic Networks.
+\emph{SIAM Journal on Applied Algebra and Geometry} 7(1) (2023), 49--76.
+\href{https://doi.org/10.1137/22M1473844}{doi:10.1137/22M1473844}.
+
+\bibitem{chaiken1982}
+S.~Chaiken.
+A Combinatorial Proof of the All Minors Matrix Tree Theorem.
+\emph{SIAM Journal on Algebraic and Discrete Methods} 3(3) (1982), 319--329.
+\href{https://doi.org/10.1137/0603033}{doi:10.1137/0603033}.
+
+\bibitem{shiloach1980}
+Y.~Shiloach.
+A Polynomial Solution to the Undirected Two Paths Problem.
+\emph{Journal of the ACM} 27(3) (1980), 445--456.
+\href{https://doi.org/10.1145/322203.322207}{doi:10.1145/322203.322207}.
+
+\bibitem{gorbounov2025}
+V.~Gorbounov and A.~Kazakov.
+Electrical networks and data analysis in phylogenetics.
+\href{https://arxiv.org/abs/2501.01383}{arXiv:2501.01383} (2025).
+
+\bibitem{gorbounov2026}
+V.~Gorbounov and A.~Kazakov.
+Metric properties of electrical networks and the graph reconstruction problems.
+EUROCOMB'25 extended abstract,
+\href{https://arxiv.org/abs/2601.08465}{arXiv:2601.08465} (2026).
+
+\bibitem{tarasov2026}
+I.~Tarasov.
+Space of Generalized Electric M-Metrics.
+Bachelor thesis, HSE University (2026), public abstract.
+\url{https://www.hse.ru/en/edu/vkr/1162697106}.
+\end{thebibliography}
+\end{document}

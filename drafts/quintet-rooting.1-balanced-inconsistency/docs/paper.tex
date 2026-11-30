@@ -1,0 +1,320 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pos}[1]{\max\{0,#1\}}
+\title{Quintet Rooting is inconsistent on every\ positive balanced five-taxon tree}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The original Quintet Rooting method was conjectured to be statistically consistent in 2022.
+The QR-STAR paper identified a failure mechanism but explicitly left the inconsistency
+argument informal. We prove that the original published cost is inconsistent for every
+balanced five-taxon species tree with finite positive internal coalescent lengths.
+The proof is finite: with $m$ independent true gene trees, the error probability is at
+least $q/3-4/(m\gamma^2)$, where $q>0$ is one explicitly specified topology probability
+and $\gamma>0$ is the minimum of five population-order gaps. Thus ties and vanishing
+population costs do not account for the result: a wrong root has strictly smaller cost
+with nonvanishing probability. The same bound holds when all invariant terms are
+multiplied by any factor at least one. Complete uncompiled Lean proof drafts match the finite argument. A separate
+research note preserves a sharper hand analysis without including it among this
+paper's formal claims.
+\end{abstract}
+
+\section{Question and result}
+Quintet Rooting (QR) minimizes a score over the seven rootings of a supplied unrooted
+five-leaf species tree. Its score measures discrepancies from the invariant classes and
+strict probability inequalities of Allman, Degnan and Rhodes (ADR)\cite{adr}.
+Tabatabaee, Sarker and Warnow\cite{qr} conjectured consistency, even on five taxa.
+Tabatabaee, Roch and Warnow\cite[Section 2.4]{qrstar} observed that a true balanced
+root and two wrong caterpillar roots have equal limiting score, and conjectured
+inconsistency. Equality of limiting scores alone does not imply inconsistency.
+Our contribution is an exact comparison of their empirical scores and a finite
+probability bound, valid for the entire positive balanced parameter domain.
+
+Let the true rooted species tree be
+$R_B=(((a,b):x,c):y,(d,e):z)$, with $x,y,z>0$ finite, and set
+$X=e^{-x},Y=e^{-y},Z=e^{-z}$. Terminal species-tree edges have no effect on the
+unrooted gene-topology probabilities when one lineage is sampled per species.
+Write $A,B,C,D,E$ for the five class probabilities in Table~\ref{tab:law} below,
+and put $q=D$ and
+\begin{equation}\label{eq:gap}
+ \gamma=\min\{A-B,A-C,B-D,C-D,D-E\}.
+\end{equation}
+A weighted version of QR multiplies its entire invariant penalty by $\lambda\ge1$
+and retains the published inequality penalty. Original QR is $\lambda=1$.
+
+\begin{theorem}[Finite inconsistency bound]\label{thm:main}
+For every $X,Y,Z\in(0,1)$, every $\lambda\ge1$, and every $m\ge1$, QR's probability
+of returning a wrong root is at least
+\begin{equation}\label{eq:finite}
+ \frac q3-\frac{4}{m\gamma^2}.
+\end{equation}
+More precisely, the right side bounds the probability that at least one of the two
+caterpillars obtained by rooting the $d$- or $e$-terminal edge has strictly smaller
+score than $R_B$. Here $q,\gamma>0$. If $m\gamma^2q\ge24$, this probability is at
+least $q/6$. It consequently does not tend to zero, whatever rule is used to break
+score ties.
+\end{theorem}
+This refutes universal consistency of QR. The result concerns true, independent
+unrooted gene topologies under the ordinary MSC, with the correct unrooted species
+topology supplied. No gene-estimation error, missing taxa, transfer, duplication,
+or boundary branch length is needed. QR-STAR's additional shape step is unaffected
+by this negative result.
+
+\section{The positive balanced law}
+The ADR numbering of unrooted quintets is used throughout. The probability formulas
+are published input\cite[Appendix B]{adr}; the remaining statements of this section
+are elementary consequences proved by the accompanying Lean draft.
+\begin{table}[ht]
+\centering
+\begin{tabular}{cll}
+\toprule
+Class & Gene-tree indices & Probability\\
+\midrule
+$A$ & $1$ & $1-2X/3-2YZ/3+XYZ/3+XY^3Z/15$\\
+$B$ & $2,3$ & $D+YZ(1-X)/3$\\
+$C$ & $4,13$ & $X/3-XYZ/3+XY^3Z/15$\\
+$D$ & $5,6,9,12$ & $XYZ(5-3Y^2)/30$\\
+$E$ & $7,8,10,11,14,15$ & $XY^3Z/15$\\
+\bottomrule
+\end{tabular}
+\caption{The balanced MSC distribution. Its class multiplicities are $1,2,2,4,6$.}
+\label{tab:law}
+\end{table}
+
+\begin{lemma}[Strict profile]\label{lem:profile}
+For $X,Y,Z\in(0,1)$, $E>0$, $D>E$, $B>D$, $C>D$, $A>B$, and $A>C$.
+Also $A+2B+2C+4D+6E=1$, so $0<q<1/3$ and $\gamma>0$.
+\end{lemma}
+\begin{proof}
+Normalization is a polynomial identity. For positivity use
+\begin{align*}
+ D-E&=XYZ(1-Y^2)/6, & B-D&=YZ(1-X)/3,\\
+ C-D&=\frac X6\{2(1-Z)+Z(1-Y)^2(Y+2)\},\\
+ A-C&=(1-X)(1-2YZ/3),\\
+ A-B&=(1-X)(1-YZ)+\frac X6\{2(1-Z)+Z(1-Y)^2(Y+2)\}.
+\end{align*}
+Every displayed expression is positive. Normalization and positivity give $4D<1$,
+which suffices for $D<1/3$.
+\end{proof}
+
+\section{Exact empirical score comparisons}
+For a rooted quintet $R$, let $\mathcal C_R$ be its ADR invariant classes, with
+$S>T$ denoting an edge in the corresponding Hasse diagram. The published cost is
+\begin{equation}\label{eq:cost}
+ C_\lambda(R,f)=\lambda\sum_{S\in\mathcal C_R}\frac1{|S|}
+   \sum_{\{i,j\}\subseteq S}|f_i-f_j|
+ +\sum_{S>T}\frac1{|T|}\sum_{i\in S,j\in T}\pos{f_j-f_i}.
+\end{equation}
+The invariant sum is over unordered pairs. This convention is explicit in the
+original paper's count of $\binom{|S|}{2}$ terms\cite[Section 2]{qr}.
+
+Call $f$ \emph{order-valid} when every coordinate in a higher population level is at
+least every coordinate in a lower level, where the levels are
+$\{1\}$, $\{2,3,4,13\}$, $\{5,6,9,12\}$, and
+$\{7,8,10,11,14,15\}$. Coordinates in the $B$ and $C$ classes have the same level;
+no ordering between those classes is imposed. Set
+\[
+ u=f_2,\quad v=f_3,\quad a=f_5,\quad b=f_{12},\quad c=f_6,\quad d=f_9,
+\]
+\[
+ W=|a-b|+|c-d|,\qquad
+ V=|a-c|+|a-d|+|b-c|+|b-d|,\qquad
+ H=u-v+a+b-c-d.
+\]
+Let $R_+,R_-$ be the caterpillar roots on the two terminal edges of the $d,e$ cherry,
+numbered $R_1,R_2$ in ADR. The signs below label these two roots and do not alter
+the given taxon labels.
+
+\begin{theorem}[Exact local comparison]\label{thm:score}
+For every order-valid $f$ and real $\lambda$,
+\begin{equation}\label{eq:deltas}
+ C_\lambda(R_\pm,f)-C_\lambda(R_B,f)
+ =\frac{\lambda W}{4}+(1-\lambda)\left(\frac{|u-v|}{2}+\frac V4\right)
+ \ \pm\ \frac H2.
+\end{equation}
+In particular, for $\lambda=1$ a strictly cheaper caterpillar exists exactly when
+\begin{equation}\label{eq:cone}
+                        2|H|>W.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The invariant penalties on $\{4,13\}$ and on the six rare topologies are common.
+All inequalities between different population levels vanish. The remaining part
+of the balanced cost is
+$\lambda\{|u-v|/2+(W+V)/4\}$.
+For $R_+$ it is
+\[
+ \lambda W/2+\pos{u-v}
+ +\tfrac12\{\pos{a-c}+\pos{a-d}+\pos{b-c}+\pos{b-d}\}.
+\]
+For $R_-$ all these four cross-differences and $u-v$ are reversed.
+Apply $2\pos t=t+|t|$ to each term and cancel. The smaller difference in
+\eqref{eq:deltas} is its common part minus $|H|/2$, proving \eqref{eq:cone}.
+\end{proof}
+
+\begin{corollary}[Increasing invariant weight cannot remove this failure]\label{cor:weight}
+For every $\lambda\ge1$, every order-valid vector satisfying \eqref{eq:cone}
+has a strictly cheaper caterpillar.
+\end{corollary}
+\begin{proof}
+The triangle inequality gives $V\ge W$. Therefore the common part of
+\eqref{eq:deltas} is at most $W/4$ whenever $\lambda\ge1$.
+\end{proof}
+The inspected reference implementation counts both orders of every invariant pair.
+It therefore has $\lambda=2$ locally; it also divides inequality sums by the upper
+class size. The only inequalities that survive locally have class sizes $1,1$ or
+$2,2$, so that denominator change does not affect \eqref{eq:deltas}. Exact checks
+compare both conventions. The formal main statement uses the published denominator
+in \eqref{eq:cost}; this code observation is a separate source audit.
+
+\section{A finite probability argument}
+The proof does not infer inconsistency from a zero population score gap and does
+not require a central limit theorem. All probabilities in this section are finite
+sums on $\{1,\ldots,15\}^m$ with product probabilities from Table~\ref{tab:law}.
+
+\begin{lemma}[Six assignments cover a nonconstant vector]\label{lem:six}
+Fix $u,v$ and four real values $a,b,c,d$ with $a\ne b$. Among the six ways to assign
+two of these values to the positive pair in $H$ and the remaining two to the negative
+pair, at least one satisfies \eqref{eq:cone}.
+\end{lemma}
+\begin{proof}
+For one unordered cut, write $s$ for its two-plus--two-minus sum and $r,t$ for its
+two within-pair differences. If neither orientation satisfies the cone, then
+$2|u-v+s|\le|r|+|t|$ and $2|u-v-s|\le|r|+|t|$. Squaring and adding gives
+$2s^2\le r^2+t^2$. Apply this to the three unordered cuts. The sum of their three
+squared cut sums equals the sum of all six squared pair differences. The three
+right sides contain exactly those same six squared pair differences. Hence that
+nonnegative sum is zero, so all four values are equal, contradicting $a\ne b$.
+\end{proof}
+
+\begin{lemma}[One draw prevents persistent equality]\label{lem:draw}
+Suppose two categories each have probability $q\le1/3$. Whatever their previous
+counts, after one additional draw the counts differ with probability at least $2q$.
+\end{lemma}
+\begin{proof}
+If the counts are equal, either category makes them unequal, with total probability
+$2q$. If the first count is smaller, every outcome other than the first category
+leaves them unequal, giving probability at least $1-q\ge2q$. The other case is
+symmetric. This proof remains valid for arbitrary real previous counts.
+\end{proof}
+
+\begin{lemma}[Uniform finite cone mass]\label{lem:mass}
+For $m\ge1$ independent observations from the balanced law,
+$\Pp(2|\widehat H|>\widehat W)\ge q/3$.
+\end{lemma}
+\begin{proof}
+The four middle categories have equal probability $q$, so permuting them preserves
+the product law. By Lemma~\ref{lem:six}, the indicator of
+$\widehat a\ne\widehat b$ is bounded by the sum of six permuted cone indicators.
+Taking expectations gives
+$\Pp(\widehat a\ne\widehat b)\le6\Pp(2|\widehat H|>\widehat W)$.
+Conditioning on the first $m-1$ observations and applying Lemma~\ref{lem:draw}
+proves the claim. No independence between the six cone events is used.
+\end{proof}
+
+\begin{lemma}[Order failure bound]\label{lem:conc}
+For the balanced law, $\Pp(\widehat f\text{ is not order-valid})\le4/(m\gamma^2)$.
+\end{lemma}
+\begin{proof}
+If a true higher/lower pair has its order reversed, the difference between its two
+count errors exceeds $m\gamma$. Thus, with
+$S=\sum_i(N_i-mf_i)^2$, the elementary inequalities
+$(s-t)^2\le2s^2+2t^2$ and $s^2,t^2\le S$ give
+$(m\gamma)^2\mathbf1_{\mathrm{bad}}\le4S$.
+The exact multinomial moment identity is
+$\E S=m(1-\sum_i f_i^2)\le m$.
+Taking expectations yields the result. The Lean proof establishes this moment
+identity directly by induction on the number of categorical observations.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+On the cone and the order-valid event, Corollary~\ref{cor:weight} gives a strictly
+cheaper wrong root. Subtract the order-failure bound from the cone probability.
+This gives \eqref{eq:finite}. The condition $m\gamma^2q\ge24$ makes the subtracted
+term at most $q/6$. Finally, a selected score minimizer cannot be the true root
+when one candidate has strictly smaller score. Strict inequality makes this
+argument independent of tie-breaking.
+\end{proof}
+
+\section{Verification, correspondence, and limits}
+The project follows the requested Fischer--Pott package layout: a pinned Lean project,
+independent Palomar Challenge and Solution, metadata and comparator configuration,
+an audit script, exact checks, and a reproducible submission archive. The Lean and
+Mathlib versions are pinned to \texttt{v4.37.0-rc1}. The supplied proofs were reviewed
+as source; Lean compilation, kernel checking, Comparator, NanoDa, and external
+submission have not been run. Only the independent Challenge has proof placeholders.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}p{.68\linewidth}}
+\toprule
+Paper result & Principal Lean declaration(s)\\
+\midrule
+Theorem~\ref{thm:main} & \texttt{balanced\_failure\_bound}, \texttt{balanced\_positive\_error},
+ \texttt{balanced\_eventual\_error}, \texttt{balanced\_not\_tendsto\_zero}\\
+Lemma~\ref{lem:profile} & \texttt{profile\_identities}, \texttt{positive\_profile},
+ \texttt{law\_normalizes}, \texttt{profileGap\_pos}\\
+Theorem~\ref{thm:score} & \texttt{gap\_plus}, \texttt{gap\_minus}, \texttt{minimum\_gap},
+ \texttt{full\_score\_wrong}\\
+Corollary~\ref{cor:weight} & \texttt{cross\_ge\_within}, \texttt{full\_weighted\_wrong}\\
+Lemma~\ref{lem:six} & \texttt{six\_cones\_cover}\\
+Lemma~\ref{lem:draw} & \texttt{final\_draw\_gap}\\
+Lemma~\ref{lem:mass} & \texttt{finite\_cone\_mass}\\
+Lemma~\ref{lem:conc} & \texttt{total\_squared\_error}, \texttt{finite\_order\_concentration}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The formal categorical experiment is an actual product law on histories of exactly
+$m$ outcomes, with real-valued probabilities defined by finite sums. In particular,
+no ``population-score separation implies consistency'' hypothesis or asymptotic
+probability conclusion is assumed. The connection from the MSC to the displayed
+15-entry law is the cited ADR theorem, and interpreting the three specialized costs
+as rootings of the input quintet is the explicit finite class table in Section 3.
+All numbered statements above have matching Lean targets. A separate file,
+\texttt{docs/asymptotic-notes.md}, preserves a hand-derived Gaussian limit calculation
+and its explicit analytic dependencies; that note is outside this paper and its
+formal result claims.
+
+The independent Python checker enumerates Kingman merger histories, maps all
+105 rooted gene topologies to the 15 unrooted topologies, and reproduces the ADR law
+exactly at 27 rational exponential parameter triples. It checks 1,296 local order
+cells against the fully expanded seven-root Hasse costs, three invariant weights,
+both denominator conventions, the Gaussian contrast covariance, and a rational
+strict-score witness. These computations check the implementation and formulas;
+the arbitrary-parameter proof is the mathematics above.
+
+The paper does not characterize QR on caterpillar or pseudo-caterpillar generating
+trees, or its behavior on larger trees with aggregate quintet scores. One five-taxon
+counterclass already settles the universal consistency question. The failure
+mechanism was identified by the QR-STAR authors; the finite all-parameter theorem,
+exact score criterion are the proposed contributions.
+Novelty remains subject to specialist literature review. No author endorsement or
+human line-by-line proof review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{adr} E. S. Allman, J. H. Degnan and J. A. Rhodes.
+Identifying the rooted species tree from the distribution of unrooted gene trees
+under the coalescent. \emph{Journal of Mathematical Biology} 62 (2011), 833--862.
+\href{https://doi.org/10.1007/s00285-010-0355-7}{doi:10.1007/s00285-010-0355-7}.
+\bibitem{qr} Y. Tabatabaee, K. Sarker and T. Warnow.
+Quintet Rooting: rooting species trees under the multi-species coalescent model.
+\emph{Bioinformatics} 38, Supplement 1 (2022), i109--i117.
+\href{https://doi.org/10.1093/bioinformatics/btac224}{doi:10.1093/bioinformatics/btac224}.
+\bibitem{qrstar} Y. Tabatabaee, S. Roch and T. Warnow.
+QR-STAR: a polynomial-time statistically consistent method for rooting species trees
+under the coalescent. \emph{Journal of Computational Biology} 30 (2023), 1146--1181.
+\href{https://doi.org/10.1089/cmb.2023.0185}{doi:10.1089/cmb.2023.0185}.
+\end{thebibliography}
+\end{document}

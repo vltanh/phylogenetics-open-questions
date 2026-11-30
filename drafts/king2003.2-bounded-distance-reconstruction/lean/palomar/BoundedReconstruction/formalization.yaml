@@ -1,0 +1,204 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Reconstruction from bounded distances at a cutoff of (2+epsilon)g"
+  description: >-
+    Source-reviewed, uncompiled Lean draft accompanying a claimed answer to
+    king2003.2. A leaf-cover restriction bound controls induced edge-depth;
+    visible three-point minima recover gates, and attachment fibers can be
+    reconstructed independently. The resulting exact-oracle algorithm works
+    at tau >= (2+epsilon)g in O(((2+epsilon)/epsilon) a n^2/tau + n log n).
+    Explicit recursive quartet-blob metrics rule out any universal leading
+    coefficient below two. Graph interpretation, cited reconstruction
+    subroutines and operational complexity remain explicit paper steps.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["math.CO", "cs.DS", "q-bio.PE"]
+  msc2020: ["05C05", "68Q25", "92D15"]
+
+sources:
+  - title: "Reconstruction from bounded distances at a cutoff of (2+epsilon)g"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.tex and docs/paper.pdf in this question directory"
+    relationship: formalizes
+    note: >-
+      New branch-depth, projection, fiber and reassembly arguments, with
+      explicit threshold arithmetic and an elementary leading-constant
+      obstruction. Formal graph and algorithmic boundaries are stated below.
+    author_endorsement: n/a
+  - title: "On the Complexity of Distance-based Evolutionary Tree Reconstruction"
+    authors: ["Valerie King", "Li Zhang", "Yunhong Zhou"]
+    id: "https://csaws.cs.technion.ac.il/~moran/COURSES/papers/king%26ZZ-soda03.pdf"
+    type: proceedings-article
+    location: "SODA 2003, pp. 444-453; Sections 2, 4, 5.1 and 7"
+    relationship: background
+    note: >-
+      Defines edge-depth and the exact bounded oracle; Theorem 5.1 supplies
+      the quadratic center-reconstruction subroutine at cutoff at least 2g.
+      Section 7 asks whether the subquadratic threshold can be reduced below
+      4g. Its query-complexity lower bounds are credited background.
+    author_endorsement: not-contacted
+  - title: "An optimal algorithm to reconstruct trees from additive distance data"
+    authors: ["J. J. Hein"]
+    id: "doi:10.1007/BF02459968"
+    type: article
+    location: "Bulletin of Mathematical Biology 51(5) (1989), 597-603"
+    relationship: background
+    note: >-
+      Supplies the credited O(b log b) exact additive reconstruction routine
+      for bounded-degree trees. This published algorithm is not formalized
+      as a new result or implemented optimally by the finite checker.
+    author_endorsement: not-contacted
+  - title: "Determining the evolutionary tree using experiments"
+    authors: ["Sampath Kannan", "Eugene L. Lawler", "Tandy Warnow"]
+    id: "doi:10.1006/jagm.1996.0035"
+    type: article
+    location: "Journal of Algorithms 21(1) (1996), 26-50"
+    relationship: background
+    note: >-
+      Credited rooted-triplet alternative for local topology reconstruction;
+      its queries can be answered by quartets using the virtual gate.
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Complete source proof terms for finite ancestor-order branch-depth bounds,
+    projection existence and gates, visible score minima, exact minimizer
+    location, same- and different-fiber distances, metric reassembly,
+    threshold and resource arithmetic, and all-height explicit quartet-blob
+    oracle indistinguishability. The solution library has no proof admissions.
+    Lean elaboration, kernel checking, Comparator and NanoDa have not run.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        A research agent developed the upper-bound proof, manuscript and
+        source formalization. Two review agents independently checked the
+        upper geometry and source APIs. A reviewer implemented an exact
+        rational truncated-oracle checker and the lower-bound source; the
+        coordinating agent and author checked its mathematical construction.
+      prompting_notes: >-
+        Choose an unworked theoretical phylogenetics question; prefer a
+        complete high-impact result, preserve failed routes as checkpoints,
+        and prepare a paper, aligned Lean draft and Palomar package without
+        compiling Lean.
+  notes: >-
+    The catalogue status is Claimed, not externally verified. The listed
+    axioms are the permitted comparator policy, not an executed axiom audit.
+    The zero sorry count refers to the solution library and excludes the
+    intentional standalone Challenge placeholders. No external submission,
+    human proof review or source-author endorsement is claimed.
+
+fidelity:
+  divergences: >-
+    The formal targets are exactly the stated ancestor-order geometry,
+    distance reassembly, arithmetic, and explicit lower-bound metric model.
+    The paper separately proves or cites the ordinary graph interpretation,
+    rerooting, suppression, binary attachment-degree argument, tour packing,
+    tree-metric uniqueness and optimized reconstruction subroutines. The
+    resource target is the arithmetic inequality conditional on the proved
+    paper packing estimate; it is not an operational program complexity
+    theorem. The lower source proves equality of all three quartet oracle
+    tables and distinctness for two specific quartets, sufficient for
+    impossibility; its graph realization and edge-depth h+2 calculation are
+    explicit prose arguments. No executable refinement, noisy extension,
+    endpoint tau=2g result or bit-complexity theorem is claimed.
+
+review:
+  status: "agent-source-reviewed; uncompiled"
+  reviewers:
+    - "OpenAI Codex research agent"
+    - "OpenAI Codex independent geometry/source reviewer"
+    - "OpenAI Codex independent checker/lower-bound reviewer"
+    - "OpenAI Codex coordinating reviewer"
+  notes: >-
+    Review date 2026-11-29 America/Chicago. The exact checker passed 326 full
+    weighted-tree recoveries, 930 arbitrary center restrictions, 737
+    projections, 267 projection ties and 59 singleton-cover augmentations.
+    It separately checked 18 actual quartet-blob trees, 32382 path formulas
+    and six three-way oracle equalities. The checker uses simple rescan and
+    quadratic insertion routines, not the optimized cited implementation.
+    Finite tests do not prove the arbitrary-size results. No Lean compiler,
+    kernel audit, Comparator or NanoDa was invoked.
+
+alignment:
+  namespace: "BoundedReconstructionChallenge"
+  statements:
+    - source: "Lemma 2.1: rooted branch bound underlying induced edge-depth"
+      lean: "BoundedReconstructionChallenge.induced_branch_depth"
+      module: "BoundedReconstruction.Solution"
+      status: proof-written-uncompiled
+      note: "Derived from finite first-crossing geometry; no assumed cover-depth conclusion."
+    - source: "Lemma 3.1: visible projection minimum"
+      lean: "BoundedReconstructionChallenge.exact_projection_minimum"
+      module: "BoundedReconstruction.Solution"
+      status: proof-written-uncompiled
+      note: "The root is the assigned covering center; a visible score attains the true height."
+    - source: "Lemma 3.1: location from every minimizing center"
+      lean: "BoundedReconstructionChallenge.minimizer_location"
+      module: "BoundedReconstruction.Solution"
+      status: proof-written-uncompiled
+      note: "Equality of scores identifies the gate and its exact depth coordinate."
+    - source: "Lemma 3.2: same-fiber diameter"
+      lean: "BoundedReconstructionChallenge.projection_fiber_bound"
+      module: "BoundedReconstruction.Solution"
+      status: proof-written-uncompiled
+      note: "Every within-fiber leaf distance is at most 2r."
+    - source: "Lemma 3.2: distinct-fiber path decomposition"
+      lean: "BoundedReconstructionChallenge.projection_fiber_gluing"
+      module: "BoundedReconstruction.Solution"
+      status: proof-written-uncompiled
+      note: "Distinct fibers interact through their two known gates."
+    - source: "Lemma 3.2 and Theorem 1.1 proof: exact metric reassembly"
+      lean: "BoundedReconstructionChallenge.metric_reassembly"
+      module: "BoundedReconstruction.Solution"
+      status: proof-written-uncompiled
+      note: "Assembles exact within-fiber matrices and the known skeleton metric."
+    - source: "Theorem 1.1 proof: all cutoff inequalities"
+      lean: "BoundedReconstructionChallenge.admissible_thresholds"
+      module: "BoundedReconstruction.Solution"
+      status: proof-written-uncompiled
+      note: "The chosen radius makes center, projection and fiber queries admissible."
+    - source: "Theorem 1.1 proof: resource inequality"
+      lean: "BoundedReconstructionChallenge.query_work_bound"
+      module: "BoundedReconstruction.Solution"
+      status: proof-written-uncompiled
+      note: "Arithmetic accounting conditional on m<=n and the paper's tour packing bound."
+    - source: "Theorem 1.2 proof: all-height truncated-table equality"
+      lean: "BoundedReconstructionChallenge.quartet_observation_equality"
+      module: "BoundedReconstruction.Solution"
+      status: proof-written-uncompiled
+      note: "Literal recursive path distances; all central quartet choices have the same observations."
+    - source: "Theorem 1.2 proof: impossibility of common exact reconstruction"
+      lean: "BoundedReconstructionChallenge.no_recovery_below_cutoff"
+      module: "BoundedReconstruction.Solution"
+      status: proof-written-uncompiled
+      note: "No function of the complete bounded table recovers both explicitly distinct metrics."
+    - source: "Theorem 1.2: every coefficient below two eventually fails"
+      lean: "BoundedReconstructionChallenge.sharp_leading_coefficient"
+      module: "BoundedReconstruction.Solution"
+      status: proof-written-uncompiled
+      note: "The all-height algebra uses the paper's graph identification g=h+2."
+    - source: "Theorem 1.2 proof: exact number of labelled leaves"
+      lean: "BoundedReconstructionChallenge.quartet_leaf_number"
+      module: "BoundedReconstruction.Solution"
+      status: proof-written-uncompiled
+      note: "Four blocks of length-h Boolean addresses have cardinality 4*2^h."
+
+acknowledgements: >-
+  Lean 4 and Mathlib; King, Zhang and Zhou for the original question and
+  bounded-oracle reconstruction; Hein and Kannan, Lawler and Warnow for the
+  credited exact reconstruction routines.

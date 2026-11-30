@@ -28,7 +28,7 @@ algorithm. Each primary question has one directory.
 
 ## Packages
 
-- [Dense missing-data separators](../../drafts/gusfield2010.2-dense-missing-data-separators/README.md)
+- [Dense missing-data separators](../../drafts/gusfield2010.2-missing-data-separators/variants/gusfield2010.2-dense-missing-data-separators/README.md)
 - [Sparse missing-data separators and star completion](../../drafts/gusfield2010.2-missing-data-separators/README.md)
 - [Colless-like balance obstruction](../../drafts/mir2018.2-rational-colless-obstruction/README.md)
 - [Overlap and LCA witnesses](../../drafts/lindeberg2025.4-overlap-lca-witnesses/README.md)

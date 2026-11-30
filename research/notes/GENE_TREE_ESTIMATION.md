@@ -10,7 +10,7 @@ Every paper has been rendered and visually checked. Cross-agent mathematical rev
 
 | Priority | Question | Result | Scope |
 |---|---|---|---|
-| 1 | [tuffley1997.1](../../drafts/tuffley1997.1-likelihood-maximizer-faces/) | Two endpoint deletion tests characterize every single-character likelihood maximizer; closed-face classification and deficit bounds | Arbitrary finite uniform random-cluster graphs; established equivalence to the classical symmetric tree model is cited background |
+| 1 | [tuffley1997.1](../../drafts/tuffley1997.1-multistate-likelihood-maximizers/variants/tuffley1997.1-likelihood-maximizer-faces/) | Two endpoint deletion tests characterize every single-character likelihood maximizer; closed-face classification and deficit bounds | Arbitrary finite uniform random-cluster graphs; established equivalence to the classical symmetric tree model is cited background |
 | 2 | [neyman1971.1](../../drafts/neyman1971.1-pairwise-information/) | Exact fibres, sharp ambiguity bound, necessary and sufficient positive-family criterion, exact conditional law and divergence | All alignment lengths and all positive five-category families; labelled-pattern information outside those five classes is excluded |
 | 3 | [huggins2011.1](../../drafts/huggins2011.1-nonbinary-bayes-estimator/) | Complete Bayes-estimator phase diagram with a uniquely unresolved optimum for a binary-tree posterior | Six support trees; all 236 six-taxon split systems; a full real interval of posterior weights |
 | 4 | [tria2010.3](../../drafts/tria2010.3-sbix-no-potential/) | A strict four-move cycle rules out a sign-compatible global SBiX potential | Authors' exponent k=5; strict integer metric; an explicit 26-site binary alignment and arbitrary invariant-site padding |

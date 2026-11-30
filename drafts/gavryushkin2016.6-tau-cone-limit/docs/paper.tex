@@ -1,0 +1,220 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\refines}{\preceq}
+\newcommand{\1}{\mathbf 1}
+\title{Cone geodesics are asymptotically certain in uniformly sampled $\tau$-space}
+\author{Research draft prepared under the direction of The-Anh Vu-Le\\\small Mathematical and Lean source review; compilation pending}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gavryushkin and Drummond ask for the probability that a geodesic between two uniformly sampled trees traverses a star tree, and for its limit as the taxon count grows. We prove that the probability tends to one in their $\tau$-space with uniform volume on equal bounded cubes, with failure probability $O(1/n)$. An explicit finite-$n$ bound applies more generally whenever the two ranked topologies are independent and uniform and each normalized squared interval coordinate has expected mass $1/(n-2)$. Interval lengths may be dependent. A sharp root-cut refinement bound and a four-event certificate confine all cross-compatible partition axes to peripheral ranks. A weighted cone criterion then proves the result. The corresponding questions for BHV space and $t$-space, exact probabilities at general finite $n$, and sharp convergence rates remain open here. Thus the catalogue result is \textbf{Partial}.
+\end{abstract}
+
+\section{Statement, sampling convention, and scope}
+A ranked labelled topology on $[n]$ is a maximal chain
+\[
+ H_0\prec H_1\prec\cdots\prec H_{n-1}
+\]
+in the partition lattice, where $H_0$ consists of singletons, $H_{n-1}$ is the one-block partition, and each step merges two blocks. Write $P\refines Q$ when every block of $P$ is contained in a block of $Q$. The $m=n-2$ nontrivial axes in the reduced $\tau$-space are $H_1,\ldots,H_{n-2}$. Two axes are compatible precisely when their partitions are comparable. Its maximal orthants are therefore the orthants on these chains. The remaining interval, from the leaves to the youngest internal node, is a common Euclidean factor; a star tree has all $m$ nontrivial coordinates zero. The product decomposition is also recorded explicitly in \cite[Section 2.2]{GH}.
+
+Choose two ranked topologies $A,B$ independently and uniformly. This is equivalent to repeatedly choosing an unordered pair of current blocks uniformly and merging it. All histories have probability $1/h_n$, where
+\begin{equation}\label{eq:histories}
+ h_n=\prod_{j=2}^n\binom j2=\frac{n!(n-1)!}{2^{n-1}}.
+\end{equation}
+Give the two chains positive interval lengths $x_1,\ldots,x_m$ and $y_1,\ldots,y_m$ and define
+\[
+ p_i=\frac{x_i^2}{\sum_jx_j^2},\qquad q_i=\frac{y_i^2}{\sum_jy_j^2}.
+\]
+Let $\mu_n$ denote the probability that their geodesic traverses the star stratum. Throughout, ``cone'' refers to this reduced-space origin crossing, not contraction of the common youngest-time coordinate.
+
+\begin{theorem}[Balanced-moment limit and finite bound]\label{thm:main}
+Let $n\ge4$ and let $2\le k$ and $2k\le n$. If
+\begin{equation}\label{eq:balance}
+ \E p_i=\E q_i=\frac1{n-2}\quad(1\le i\le n-2),
+\end{equation}
+then
+\begin{align}\label{eq:bound}
+ 1-\mu_n\le B(n,k):={}&\frac{4(n-k)}{(k+1)(n-1)}
+ +\frac{4(n-k-1)}{(k+2)(n-1)}
+ +\frac{4k-6}{n-2}.
+\end{align}
+In particular, for integers $r\ge2$ and $n\ge r^2+2$,
+\begin{equation}\label{eq:rate}
+ \mu_n\ge1-\frac{12}{r}.
+\end{equation}
+Consequently $\lim_{n\to\infty}\mu_n=1$. This applies to uniform volume on the equal cubes of $\tau$-space, with any common positive side length.
+\end{theorem}
+
+Coordinate exchangeability implies \eqref{eq:balance}; it is sufficient but not necessary. Neither independence between the two length vectors nor independence between lengths and topologies is needed once \eqref{eq:balance} holds and the marginal pair of histories is independent and uniform. A topology-dependent length law with unequal expected rank masses is outside this balanced-moment corollary. In particular, the usual rank-dependent Kingman exponential waiting times are not asserted to satisfy \eqref{eq:balance}.
+
+The source explicitly bounds all $\tau$-coordinates by a common constant in its Section~4.1, and asks for normalized equal-cell volume in Problem~17, footnote~18 \cite{GD}. The uniform-cube law used here therefore implements the stated volume convention; it is not a replacement by a squared-length Dirichlet law. The proof covers every fixed side length because cone status is separately scale invariant in the two reduced trees. Uniform draws avoid all boundary faces almost surely. We discard this null boundary and work on the full-measure sample space of positive intervals; every retained outcome then has a strictly positive normalization denominator. This removal changes none of the probabilities or moments.
+
+The source also gives $\mu_3=1$. Under unconditional independent uniform draws, the three reduced rays have equal mass and the answer is $2/3$: two positive points on the same ray do not cross the origin. Conditioning on different ranked topologies gives $1$, agreeing with that small-case value. Our large-$n$ conclusion holds under either interpretation. Indeed cone paths require distinct topologies and
+\begin{equation}\label{eq:conditional}
+ \Prob(\text{cone}\mid A\ne B)=\frac{\mu_n}{1-1/h_n}.
+\end{equation}
+Since $h_n\to\infty$, the same limit follows. No interpretation of the ambiguous small-case normalization affects Theorem~\ref{thm:main}.
+
+\section{Two history estimates}
+The root split means $H_{n-2}$, a partition into two nonempty blocks. Independently choose one of its two blocks with probability $1/2$ and call it $S$. Its law is
+\begin{equation}\label{eq:rootlaw}
+ \Prob(S=D)=\frac1{(n-1)\binom n{|D|}},\qquad \varnothing\ne D\subsetneq[n].
+\end{equation}
+For completeness, histories with root blocks $D,D^c$ are obtained by interleaving $h_{|D|}$ and $h_{n-|D|}$ histories in $\binom{n-2}{|D|-1}$ ways, then making the last merger. Divide this count by $2h_n$ and simplify using \eqref{eq:histories}. Thus $|S|$ is uniform on $1,\ldots,n-1$, conditionally uniform among subsets of its size. Equivalently, sample $u$ uniformly from $[0,1]$, colour leaves independently with probability $u$, and condition on both colours occurring. The beta integral gives this equivalence: the unconditioned probability of a specified subset of size $s$ is $1/((n+1)\binom ns)$, and the conditioning event has probability $(n-1)/(n+1)$.
+
+\begin{lemma}[First-cherry tail]\label{lem:cherry}
+For a fixed pair of different labels and a uniform history, the probability that the labels lie in one block when $k$ blocks remain is
+\begin{equation}\label{eq:cherry}
+ a_{n,k}=\frac{2(n-k)}{(k+1)(n-1)}\qquad(2\le k\le n).
+\end{equation}
+Consequently $\Prob(A_1\refines B_{n-k})=a_{n,k}$.
+\end{lemma}
+\begin{proof}
+While the two labels occupy distinct current blocks, exactly one of the $\binom j2$ possible mergers joins those blocks. Therefore the survival probability down to $k$ blocks is
+\[
+ \prod_{j=k+1}^n\left(1-\frac2{j(j-1)}\right)
+ =\prod_{j=k+1}^n\frac{(j-2)(j+1)}{j(j-1)}
+ =\frac{(k-1)(n+1)}{(k+1)(n-1)}.
+\]
+Subtract from one. Conditional on $A$, its first merger is just a fixed pair for the independent $B$ history. At $k=1$ the labels necessarily share the sole block.
+\end{proof}
+
+\begin{lemma}[Sharp root-cut refinement bound]\label{lem:cut}
+Let $P$ be any fixed partition of $[n]$ into $n-k$ blocks, with $0\le k\le n-2$, and let $R$ be an independent uniform-history root split. Then
+\begin{equation}\label{eq:cut}
+ \Prob(P\refines R)\le b_{n,k}:=
+ \frac{2(n-k-1)}{(k+2)(n-1)}.
+\end{equation}
+The bound is attained when the block sizes of $P$ are $(k+1,1,\ldots,1)$.
+\end{lemma}
+\begin{proof}
+Put $\phi_a(u)=u^a+(1-u)^a$. If the block sizes of $P$ are $d_1,\ldots,d_{n-k}$, all leaves in each block receive the same colour with probability $\prod_j\phi_{d_j}(u)$. For positive integers $a,b$, with $v=1-u$,
+\begin{equation}\label{eq:collapse}
+ \phi_{a+b-1}(u)-\phi_a(u)\phi_b(u)
+ =uv\,(u^{a-1}-v^{a-1})(u^{b-1}-v^{b-1})\ge0.
+\end{equation}
+The last product is nonnegative because its two differences have the same sign. Repeatedly replace two block sizes $a,b$ by $a+b-1,1$. This preserves the sum of the excesses $\sum(d_j-1)=k$ and proves
+\[
+ \prod_j\phi_{d_j}(u)\le\phi_{k+1}(u).
+\]
+Its integral over $[0,1]$ is at most $2/(k+2)$. The two constant colourings, which also satisfy every block constraint, have combined unconditioned probability $2/(n+1)$. Subtract them and divide by $(n-1)/(n+1)$ to get \eqref{eq:cut}. The stated block sizes make the pointwise bound an equality.
+\end{proof}
+
+\section{A four-event cone certificate}
+Define the peripheral ranks
+\[
+ I_{n,k}=\{i\in\{1,\ldots,n-2\}:i<k\text{ or }i>n-k\}.
+\]
+For $2\le k$ and $2k\le n$ they number $2k-3$. The central interval $[k,n-k]$ is nonempty. Let $G$ be the simultaneous occurrence of
+\begin{equation}\label{eq:good}
+ A_1\not\refines B_{n-k},\quad B_1\not\refines A_{n-k},\quad
+ B_k\not\refines A_{n-2},\quad A_k\not\refines B_{n-2}.
+\end{equation}
+By Lemmas~\ref{lem:cherry} and \ref{lem:cut} and the union bound,
+\begin{equation}\label{eq:goodprob}
+ \Prob(G^c)\le2a_{n,k}+2b_{n,k}.
+\end{equation}
+The cut bound applies conditionally on the whole other history, since its first $k$ mergers give an arbitrary partition into $n-k$ blocks.
+
+\begin{lemma}[Central axes are universally incompatible]\label{lem:central}
+On $G$, every central-rank axis of either tree is incompatible with every nontrivial axis of the other tree. Consequently every compatible cross-pair has both ranks in $I_{n,k}$, and the two histories have no common nontrivial partition.
+\end{lemma}
+\begin{proof}
+Take $k\le j\le n-k$ in $B$ and any $1\le i\le n-2$ in $A$. If $A_i\refines B_j$, chain monotonicity gives $A_1\refines A_i\refines B_j\refines B_{n-k}$, contradicting the first condition. If $B_j\refines A_i$, it gives $B_k\refines B_j\refines A_i\refines A_{n-2}$, contradicting the third condition. Swap $A,B$ for the other direction. A common partition would be comparable to every partition of both chains, which contradicts the presence of a central rank in the opposite chain.
+\end{proof}
+
+We use the classical Owen--Provan one-block extension criterion \cite{OP}: for disjoint orthant supports with positive coordinates, the cone path is geodesic if and only if
+\begin{equation}\label{eq:criterion}
+ \sum_{i\in C}p_i+\sum_{j\in D}q_j\le1
+\end{equation}
+for every pair of subsets $C,D$ whose axes are cross-compatible. Empty subsets cause no difficulty. To see the normalized form, write the possible support refinement as $(A\setminus C,C)$ and $(D,B\setminus D)$. The strictly improving ratio condition is equivalent, after squaring and multiplying positive denominators, to $p(C)+q(D)>1$. The same criterion applies to the flag orthant complex of partition chains; this use in $\tau$-space is already justified in \cite{GD}. If the two chains share a positive axis, the displayed test fails: take that singleton on one side and the entire opposite chain on the other, obtaining a sum strictly greater than one. The true geodesic retains the shared positive coordinate and cannot reach the reduced origin. Thus the same test detects cone status also in this case; on $G$, Lemma~\ref{lem:central} already excludes shared axes. We use this published geometric result as background, not as a new theorem.
+
+\begin{lemma}[Peripheral-mass certificate]\label{lem:certificate}
+On $G$, if
+\begin{equation}\label{eq:mass}
+ Z:=\sum_{i\in I_{n,k}}p_i+\sum_{j\in I_{n,k}}q_j\le1,
+\end{equation}
+then the geodesic is a cone path.
+\end{lemma}
+\begin{proof}
+For nonempty compatible $C,D$, Lemma~\ref{lem:central} confines both sets to $I_{n,k}$, so their combined mass is at most $Z$. If either is empty its mass sum is at most one by normalization. Apply \eqref{eq:criterion}. The cone path stays inside the original bounded cubes because it only contracts and expands endpoint coordinates; optimality in the full orthant space implies optimality in the bounded space. The common youngest-time factor does not change the star-crossing event.
+\end{proof}
+
+\section{Probability bound and interpretation}
+\begin{theorem}[Unbalanced-moment version]\label{thm:general}
+For arbitrary positive interval laws, including laws dependent on the histories, if the marginal histories are independent and uniform, then
+\begin{equation}\label{eq:general}
+ 1-\mu_n\le 2a_{n,k}+2b_{n,k}+\E Z.
+\end{equation}
+Thus cone probability tends to one for any sequence $k_n\to\infty$ with $2\le k_n$, $2k_n\le n$, and $\E Z_{n,k_n}\to0$.
+\end{theorem}
+\begin{proof}
+Pointwise, the indicator of a noncone geodesic is bounded by the sum of the four bad-event indicators in \eqref{eq:good} plus $Z$. Indeed, outside $G$ one bad indicator is one; on $G$ a noncone geodesic forces $Z>1$ by Lemma~\ref{lem:certificate}. Take expectations and apply the two history estimates. Both topological terms tend to zero when $k_n\to\infty$.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Under \eqref{eq:balance}, linearity gives $\E Z=2|I_{n,k}|/(n-2)=(4k-6)/(n-2)$, proving \eqref{eq:bound}. For $r\ge2$ and $n\ge r^2+2$ choose $k=r$; then $2r\le n$. Each history term is at most $4/(r+1)$, while the mass term is at most $4r/(n-2)\le4/r$. Their sum is at most $12/r$. Given $\varepsilon>0$, choose an integer $r>12/\varepsilon$ to obtain an explicit convergence modulus. Uniform cube lengths are exchangeable and normalized masses sum to one, so they satisfy \eqref{eq:balance}.
+\end{proof}
+
+\begin{theorem}[Stronger rate for the original uniform cubes]\label{thm:cube}
+Under independent uniform lengths in each equal bounded cube, put
+\(d=n+4-4k\). If $2\le k$, $2k\le n$ and $d>0$, then
+\begin{equation}\label{eq:cubebound}
+ 1-\mu_n\le C(n,k):=2a_{n,k}+2b_{n,k}
+       +\frac{8(n-2)}{5(n+4-4k)^2}.
+\end{equation}
+In particular, for every integer $n\ge6$,
+\begin{equation}\label{eq:cuberate}
+ 1-\mu_n\le\frac{272}{5(n-1)}.
+\end{equation}
+Thus the failure probability for the original sampling law is $O(1/n)$. No optimality of this rate or constant is claimed.
+\end{theorem}
+\begin{proof}
+Scale the common side length to one. Let $m=n-2$ and $s=|I_{n,k}|=2k-3$, and for the first raw length vector define
+\[
+ D=\sum_{i\notin I_{n,k}}x_i^2-\sum_{i\in I_{n,k}}x_i^2
+   =\sum_{i=1}^{m}x_i^2-2\sum_{i\in I_{n,k}}x_i^2.
+\]
+For $X$ uniform on $[0,1]$, direct integration gives $\E X^2=1/3$ and $\operatorname{Var}(X^2)=1/5-1/9=4/45$. Independence within the vector makes its centered cross moments vanish. Hence
+\[
+ \delta:=\E D=\frac{m-2s}{3}=\frac d3>0,
+ \qquad \E(D-\delta)^2=\frac{4m}{45}.
+\]
+The finite variance identity used here is simply the expansion of a squared signed sum; every coefficient is $1$ or $-1$. Moreover $p(I_{n,k})>1/2$ is equivalent to $D<0$. The elementary pointwise Chebyshev inequality
+\[
+ \mathbf1_{\{D<0\}}\le\frac{(D-\delta)^2}{\delta^2}
+\]
+therefore bounds its probability by $4m/(5d^2)$. The same argument applies to $q$. If their total peripheral mass exceeds one, one of the two masses exceeds $1/2$. Combining this union bound with Lemma~\ref{lem:certificate} and \eqref{eq:goodprob} gives \eqref{eq:cubebound}.
+
+For \eqref{eq:cuberate}, choose $k=\lfloor n/6\rfloor+1$. Then $2\le k$, $2k\le n$, $n/6\le k\le n/6+1$ and $d\ge n/3$. Each of $2a_{n,k}$ and $2b_{n,k}$ is at most $20/(n-1)$, while the last term in \eqref{eq:cubebound} is at most $72/(5n)$. Thus
+\[
+ 1-\mu_n\le\frac{40}{n-1}+\frac{72}{5n}
+ \le\frac{272}{5(n-1)}.
+\]
+The proof needs no independence between the two endpoint length vectors. It also works for any raw squared-coordinate laws with the same means, variances and vanishing centered cross moments.
+\end{proof}
+
+The theorem says that a uniformly distributed pair increasingly loses every nontrivial ranked partition at an interior point of the geodesic passage through the star stratum. This is a property of the specified geometric sampling model, not an assertion that biologically related posterior trees have this behavior. The finite bound is deliberately conservative. For any concrete $n$, the balanced-moment lower certificate is $\max(0,1-\min_k B(n,k))$. Under uniform cube lengths one can also minimize $C(n,k)$ over its admissible integers, and take the stronger certificate. Both are computable by a linear scan. The supplied rational implementation prints this certificate. No estimate of the sharp rate or all finite values is claimed.
+
+\section{Prior work and verification boundary}
+Gavryushkin--Drummond \cite{GD} establish the $\tau$-space geometry, efficient geodesics, positive cone volume, and pose the three-space probability and limit question. Owen--Provan \cite{OP} supply the geodesic extension criterion. Kingman's uniform pair-merger genealogy \cite{Kingman} supplies the standard interpretation of uniformly ranked histories. The elementary history counts, root-colouring calculation, and telescoping survival argument above explicitly explain the probability identities used here. Lin--Sturmfels--Tang--Yoshida \cite{Lin} report BHV cone-path frequencies under a different, normalized-tree sampling algorithm; those data neither imply nor contradict our $\tau$ limit. The recent nested-space generalization \cite{GH} concerns CAT(0) geometry and does not establish a cone-probability asymptotic. A targeted search found no published statement of the limit proved here; this is a provisional research claim pending specialist and priority review.
+
+The Lean project follows the manuscript's proof: finite partition-chain order arguments, the weighted certificate, polynomial contraction, the integrated root bound, the survival recurrence, expectation domination, the squared-uniform moments and finite variance identity, the pointwise Chebyshev certificate, and the finite-$n$ arithmetic. The source-reviewed theorem interfaces state all assumptions. The published geodesic criterion, standard identification of the pair-merger/root law with uniform ranked topologies, the independent-product interpretation of the explicit squared-coordinate moments, and the conventional measurability/conditioning interpretation are explicit mathematical background; the project does not claim a new implementation of a stochastic genealogy or a complete CAT(0) metric library. In particular no structure field asserts the desired cone limit or its finite probability bound.
+
+The supplied proof scripts have \textbf{not been compiled, elaborated, or kernel checked}. Independent Challenge files contain intentional theorem placeholders; canonical proofs and Solution have no such placeholders or added axioms. Axiom audits, Comparator/NanoDa runs, independent human review, and external Palomar submission remain pending. The exact checks independently enumerate small ranked histories and partitions; they check the formulas and certificate, and do not replace the unrestricted proof.
+
+\begin{thebibliography}{9}
+\bibitem{GD} A. Gavryushkin and A. J. Drummond. \emph{The space of ultrametric phylogenetic trees}. Journal of Theoretical Biology 403 (2016), 197--208. \href{https://doi.org/10.1016/j.jtbi.2016.05.001}{doi:10.1016/j.jtbi.2016.05.001}. Version audited: \href{https://arxiv.org/abs/1410.3544v5}{arXiv:1410.3544v5}, Sections 4 and 6, Problem 17 and footnote 18.
+\bibitem{OP} M. Owen and J. S. Provan. \emph{A fast algorithm for computing geodesic distances in tree space}. IEEE/ACM TCBB 8 (2011), 2--13. \href{https://doi.org/10.1109/TCBB.2010.3}{doi:10.1109/TCBB.2010.3}.
+\bibitem{Kingman} J. F. C. Kingman. \emph{On the genealogy of large populations}. Journal of Applied Probability 19A (1982), 27--43. \href{https://doi.org/10.2307/3213548}{doi:10.2307/3213548}.
+\bibitem{Lin} B. Lin, B. Sturmfels, X. Tang, and R. Yoshida. \emph{Convexity in tree spaces}. SIAM Journal on Discrete Mathematics 31 (2017), 2015--2038. \href{https://doi.org/10.1137/16M1079841}{doi:10.1137/16M1079841}.
+\bibitem{GH} G. Grindstaff and R. S. Hoekzema. \emph{Nested tree space: a geometric framework for co-phylogeny}. \href{https://arxiv.org/abs/2604.05056v2}{arXiv:2604.05056v2} (2026), Section 2.2.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,301 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\bin}[2]{\binom{#1}{#2}}
+\newcommand{\cost}{\operatorname{cost}}
+\title{The sharp approximation ratio of quartet consensus\protect\\restricted to input splits}
+\author{The-Anh Vu-Le\thanks{Research and source drafting assisted by OpenAI. This is an independently source-reviewed draft; the Lean sources have not been compiled.}}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The split-restricted version of ASTRAL optimizes quartet consensus over binary
+trees all of whose splits occur in an input tree. Lafond and Scornavacca proved
+an approximation factor of two for its minimization objective and conjectured
+that a smaller universal factor was possible. We give explicit counterexamples.
+More precisely, for every fixed number $k\geq2$ of input trees, the worst-case
+approximation ratio is exactly $2-2/k$, interpreted as a supremum.
+The lower bound uses $k$ binary trees obtained by relocating one different leaf
+of a common tree. We determine both optimum costs exactly. For $k\geq4$,
+both the unrestricted optimum and the restricted optimum are unique.
+The result concerns the original union-of-input-splits search space, not later
+heuristic expansions of that space.
+\end{abstract}
+
+\section{The question and the result}
+All trees in this paper are unrooted, binary, and leaf-labelled on a common
+set $X$. For trees $S,T$, let $d_Q(S,T)$ be the number of four-element subsets
+of $X$ on which their induced quartet resolutions differ. For a profile
+$\mathcal P=(T_0,\ldots,T_{k-1})$, define
+\[
+  \cost_{\mathcal P}(T)=\sum_{i=0}^{k-1}d_Q(T,T_i),\qquad
+  \mathrm{OPT}(\mathcal P)=\min_T\cost_{\mathcal P}(T).
+\]
+Let $\Sigma(\mathcal P)$ be the union of the splits of the input trees, and set
+\[
+ \mathrm{OPT}_{\Sigma}(\mathcal P)=
+ \min\{\cost_{\mathcal P}(T):\Sigma(T)\subseteq\Sigma(\mathcal P)\}.
+\]
+This is the search-space restriction specified in the ASTRAL approximation
+result of Lafond and Scornavacca~\cite{lafond2019,lafond2017}. It is also the
+original ASTRAL restriction of Mirarab et al.~\cite{astral2014}.
+Input trees themselves are feasible, so the restricted search space is nonempty.
+
+\begin{theorem}\label{thm:sharp}
+For every integer $k\geq2$,
+\[
+ \sup_{\mathcal P:\,|\mathcal P|=k,\ \mathrm{OPT}(\mathcal P)>0}
+ \frac{\mathrm{OPT}_{\Sigma}(\mathcal P)}{\mathrm{OPT}(\mathcal P)}
+ =2-\frac2k.
+\]
+The supremum ranges over all finite taxon sets and profiles of binary trees.
+Consequently, the universal factor two cannot be replaced by a smaller constant.
+\end{theorem}
+
+The upper bound is the standard metric medoid argument with its diagonal
+terms retained. Our contribution is a family reaching its sharp supremum
+despite the possibility of combining splits from different inputs.
+For $k=2$, either input is a median, so the ratio is one whenever the optimum
+cost is positive. We construct the lower-bound family for $k\geq3$.
+
+\section{An explicit family and both exact optima}
+Fix integers $k\geq3$, $H\geq0$ and $M\geq1$. Partition the leaves into
+\[
+ A=P\mathbin{\dot\cup}B,\quad |P|=k,\quad |B|=H,
+ \qquad |C|=|D|=M.
+\]
+Order $A$ as $a_0,\ldots,a_{k+H-1}$, with
+$P=\{a_0,\ldots,a_{k-1}\}$. Thus every movable leaf precedes every
+stationary leaf. Give $A$ the rooted caterpillar
+\[
+  (a_0,(a_1,(\cdots,(a_{k+H-2},a_{k+H-1}))\cdots))
+\]
+and write $C=\{c_0,\ldots,c_{M-1}\}$ and $D=\{d_0,\ldots,d_{M-1}\}$.
+Give $C$ the rooted caterpillar in this order, and give $D$ the rooted
+caterpillar in order $d_{M-2},\ldots,d_0,d_{M-1}$ when $M\geq2$.
+For $M=1$, use its single leaf. Join the three roots at a new degree-three
+vertex; call the resulting unrooted tree $T_*$. Thus, rooting at $d_{M-1}$,
+the remaining $D$ leaves appear in order $d_0,\ldots,d_{M-2}$ before the
+fork joining $A$ and $C$.
+
+For each $i<k$, delete $a_i$ from its rooted subtree and suppress the resulting
+degree-two vertex. Subdivide the stem edge of $C$ and attach $a_i$ there.
+The resulting tree is $T_i$. Set $\mathcal P_{k,H,M}=(T_0,\ldots,T_{k-1})$.
+Every input is binary and uses every taxon. Let
+\begin{align}
+ I_{k,H,M}={}&k(k+H-1)M^2+2MH\bin{k}{2}+4M\bin{k}{3}
+                   +H\bin{k}{3}+2\bin{k}{4},\label{eq:I}\\
+ J_{k,H,M}={}&\bigl[H(k-2)+(k-1)(k-3)\bigr]M^2.\label{eq:J}
+\end{align}
+
+\begin{theorem}\label{thm:exact}
+For $k\geq3$, $H\geq0$, $M\geq1$,
+\[
+ \mathrm{OPT}(\mathcal P_{k,H,M})=\cost(T_*)=I_{k,H,M},\qquad
+ \mathrm{OPT}_{\Sigma}(\mathcal P_{k,H,M})=\cost(T_0)=I_{k,H,M}+J_{k,H,M}.
+\]
+If $k\geq4$, $T_*$ and $T_0$ are respectively the unique unrestricted and
+restricted optima, up to label-preserving tree isomorphism.
+\end{theorem}
+
+\subsection{The quartet frequencies}
+Moving $a_i$ leaves every restriction not containing $a_i$ unchanged. If a
+four-set does contain $a_i$, inspect the induced rooted restrictions of
+$A,C,D$. A change is possible only in the following cases.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Four-set type & Number of such supports & Number of changed inputs\\
+\midrule
+$2P,1C,1D$ & $\bin{k}{2}M^2$ & $2$\\
+$1P,1B,1C,1D$ & $kHM^2$ & $1$\\
+$3P,1(C\cup D)$ & $2M\bin{k}{3}$ & $2$\\
+$2P,1B,1(C\cup D)$ & $2MH\bin{k}{2}$ & $1$\\
+$4P$ & $\bin{k}{4}$ & $2$\\
+$3P,1B$ & $H\bin{k}{3}$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In a row with two changes, the two changed inputs realize the two different
+alternative resolutions. All other four-sets are unchanged in every input.
+Here is a direct verification. For two leaves $x,y\in A$ and $c\in C,d\in D$,
+$T_*$ displays $xy\mid cd$. Relocating $x$ gives $xc\mid yd$, and relocating
+$y$ gives $yc\mid xd$. For three ordered leaves $x<y<z$ of $A$ and an outside
+leaf $b$, the true resolution is $yz\mid xb$; relocating $y$ or $z$ gives the
+two alternatives, while relocating $x$ changes nothing. For four ordered
+leaves $w<x<y<z$ of $A$, the true resolution is $wx\mid yz$; precisely the
+relocations of $y,z$ change it, again to different alternatives. Since all
+movable leaves precede all stationary leaves, the displayed table follows.
+
+Thus, up to permutation of the two alternatives, the frequency vector of
+every four-set is one of
+\[
+ (k,0,0),\qquad(k-1,1,0),\qquad(k-2,1,1),\tag{3}\label{eq:frequencies}
+\]
+with its first entry corresponding to $T_*$. For $k\geq3$, the first entry
+is maximal on every support. Consequently, $T_*$ is globally optimal.
+Summing the last column of the table times the middle column gives exactly
+\eqref{eq:I}. For $k\geq4$, the first entry is strictly maximal everywhere;
+quartet determinacy then gives uniqueness of $T_*$.
+
+\subsection{Why recombining the input splits cannot avoid the loss}
+Two splits are compatible when at least one of the four intersections of
+their sides is empty. The splits of a binary tree form a maximal compatible
+split system. Equivalently, after rooting at one fixed leaf, its clusters
+form a maximal laminar hierarchy. To see maximality directly, a nonempty
+set compatible with every cluster either lies in one root child, when
+induction applies, or meets both children and must contain both.
+
+Let $S=A\mid(C\cup D)$ be the central split of $T_*$. It occurs in no input
+tree. Inspecting the three rooted components of $T_i$ shows that its only
+split incompatible with $S$ is
+\[
+ S_i=(C\cup\{a_i\})\mid((A\setminus\{a_i\})\cup D).\tag{4}\label{eq:cross}
+\]
+Indeed, all other input splits either lie inside one of the component
+subtrees, separate $A\setminus\{a_i\}$, separate $D$, or are trivial; all
+are compatible with $S$. The split $S_i$ is incompatible with $S$ since
+$A\setminus\{a_i\}$, $\{a_i\}$, $C$, and $D$ are nonempty.
+
+Any feasible binary tree $T$ lacks $S$. Maximality therefore forces $T$ to
+contain some split incompatible with $S$, and eligibility forces this split
+to be $S_i$ for some $i<k$. For every $y\in A\setminus\{a_i\}$,
+$c\in C$, and $d\in D$, it follows that $T$ displays
+$a_ic\mid yd$ rather than the true quartet $a_iy\mid cd$.
+If $y$ is stationary, the selected resolution has frequency one and the
+true one has frequency $k-1$, so the excess cost is $k-2$.
+If $y$ is movable, the excess cost is $k-3$.
+There are $HM^2$ supports of the first type and $(k-1)M^2$ of the second.
+All other supports have nonnegative excess cost by \eqref{eq:frequencies}.
+Hence
+\[
+ \cost(T)\geq I_{k,H,M}+J_{k,H,M}.\tag{5}\label{eq:lower}
+\]
+
+The tree $T_0$ attains this bound. Because $a_0$ is the first leaf of the
+rooted caterpillar, moving it changes no quartet with three or four leaves
+in $A$. Its changed supports are precisely
+$\{a_0,y,c,d\}$ with $y\in A\setminus\{a_0\}$, $c\in C,d\in D$.
+The preceding count proves \eqref{eq:lower} with equality.
+
+For completeness, suppose $k\geq4$ and a feasible optimum uses $S_i$ with
+$i\ne0$. Choose $y\in A\setminus\{a_0,a_i\}$ and $c\in C$.
+The true quartet is $a_iy\mid a_0c$, while $S_i$ forces
+$a_ic\mid a_0y$. This support is outside the central supports counted in
+\eqref{eq:lower}, and every nontrue resolution has strictly positive excess
+cost. Thus $i=0$ is necessary for equality. With $S_0$, equality requires
+that all other supports retain their true resolutions. The resulting
+quartet table is exactly that of $T_0$, proving restricted uniqueness.
+This completes the proof of Theorem~\ref{thm:exact}.
+
+\section{The sharp ratio for every profile size}
+For any profile of $k$ trees and any optimal tree $T_*$, the metric triangle
+inequality gives
+\[
+ \sum_{i=0}^{k-1}\cost(T_i)
+ =\sum_{i\ne j}d_Q(T_i,T_j)
+ \leq 2(k-1)\sum_i d_Q(T_i,T_*).
+\]
+At least one input therefore has cost at most $(2-2/k)\mathrm{OPT}$.
+Since every input is feasible, this proves the upper bound in
+Theorem~\ref{thm:sharp}. This argument is credited to the standard metric
+median bound; we use its explicit finite-$k$ coefficient.
+
+For the matching lower bound, fix $k\geq3$ and put $H=M=t$. Equations
+\eqref{eq:I}--\eqref{eq:J} simplify to
+\begin{align*}
+ I(t)&=kt^3+2k(k-1)t^2+5\bin{k}{3}t+2\bin{k}{4},\\
+ J(t)&=(k-2)t^3+(k-1)(k-3)t^2.
+\end{align*}
+Therefore
+\[
+ \lim_{t\to\infty}\frac{I(t)+J(t)}{I(t)}
+ =\frac{2k-2}{k}.
+\]
+The exact gap is
+\[
+ 2-\frac2k-\frac{I(t)+J(t)}{I(t)}
+ =\frac{(k-1)^2t^2+\frac{k-2}{k}
+      \bigl(5\bin{k}{3}t+2\bin{k}{4}\bigr)}{I(t)}.
+\]
+In fact, for every $k\geq3$ and $t\geq1$,
+\[
+ 0<2-\frac2k-\frac{I(t)+J(t)}{I(t)}
+ <\frac{(k-1)^2}{kt}<\frac{k}{t}.
+\]
+To check the first strict upper bound, write
+$N(t)=k(k-1)^2t^2+(k-2)(5\bin{k}{3}t+2\bin{k}{4})$, so the exact gap is
+$N(t)/(kI(t))$. Cross multiplication reduces the desired inequality to
+$(k-1)^2I(t)-tN(t)>0$. This difference is
+\begin{align*}
+ &\frac{k(k-1)(7k^2-4k-8)}6\,t^2\\
+ &\quad+\frac{k(k-1)(k-2)(9k^2-15k+4)}{12}\,t
+       +2(k-1)^2\bin{k}{4},
+\end{align*}
+whose coefficients are positive or nonnegative under the stated assumptions.
+Taking $t=k^2$ gives $k+3k^2$ taxa and approximation ratio greater than
+$2-3/k$. These are polynomial-size, explicitly constructible profiles.
+The case $k=2$ follows from the triangle inequality, as noted above.
+
+\section{Scope, verification, and related work}
+The restriction on the allowed splits is essential. A later implementation
+that augments its split set may insert $S$, in which case this particular
+obstruction disappears. The theorem therefore settles the question for the
+search space specified in the original approximation statement; it is not
+a lower bound for every later ASTRAL heuristic or every choice of extra splits.
+It concerns deterministic quartet consensus, with no evolutionary-model
+or stochastic-consistency assumptions.
+
+Lafond and Scornavacca~\cite{lafond2019,lafond2017} proved the factor-two
+bound by comparing with the best input tree and explicitly asked whether
+ASTRAL's ability to combine input splits improves it. The construction above
+controls every feasible combination through a single absent split.
+Mirarab et al.~\cite{astral2014} provide the dynamic program for optimization
+in a supplied split set. We do not claim a new dynamic program.
+
+For the formal representation, root at the fixed leaf $d_{M-1}$ and record
+the full binary hierarchy on all remaining taxa. Attaching the external
+leaf recovers the unrooted model. Each quartet support is represented by
+its four disjoint intersections with $P,B,C,D$, in their fixed label order.
+The proof source gives a bijection between these coordinates and all
+four-element taxon subsets, proves the pruning and relabelling identities,
+and derives the displayed quartet table from the actual constructed trees.
+Equality of complete quartet tables implies equality of cluster families,
+which is equality of labelled topology. The supremum in
+Theorem~\ref{thm:sharp} is represented by the universal upper bound and
+positive-cost examples within every positive rational epsilon of it.
+
+The accompanying Python checks build literal unrooted graphs, recover their
+quartets from shortest-path distances, inspect all edge splits, and compare
+the displayed formulas with exact subset dynamic programming on small
+instances. The mathematical proof is uniform in $k,H,M$ and does not rely on
+those finite computations. The companion Lean sources are source-reviewed
+drafts, with independent Palomar Challenge and Solution files; compilation,
+kernel replay, Comparator, and NanoDa were not run. The final source mapping
+and any explicit formalization boundary are recorded in \texttt{README.md}
+and \texttt{VERIFICATION.md}.
+
+\begin{thebibliography}{9}
+\bibitem{lafond2019} M. Lafond and C. Scornavacca.
+On the Weighted Quartet Consensus problem.
+\emph{Theoretical Computer Science} 769 (2019), 1--17.
+\href{https://doi.org/10.1016/j.tcs.2018.10.005}{doi:10.1016/j.tcs.2018.10.005}.
+\bibitem{lafond2017} M. Lafond and C. Scornavacca.
+On the Weighted Quartet Consensus Problem.
+\emph{CPM 2017}, LIPIcs 78, 28:1--28:18.
+\href{https://doi.org/10.4230/LIPIcs.CPM.2017.28}{doi:10.4230/LIPIcs.CPM.2017.28}.
+Author preprint: \href{https://arxiv.org/abs/1610.00505}{arXiv:1610.00505v2}.
+\bibitem{astral2014} S. Mirarab, R. Reaz, M. S. Bayzid, T. Zimmermann,
+M. S. Swenson and T. Warnow.
+ASTRAL: genome-scale coalescent-based species tree estimation.
+\emph{Bioinformatics} 30 (2014), i541--i548.
+\href{https://doi.org/10.1093/bioinformatics/btu462}{doi:10.1093/bioinformatics/btu462}.
+\end{thebibliography}
+\end{document}

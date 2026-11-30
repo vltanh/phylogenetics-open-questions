@@ -1,0 +1,424 @@
+\pdfoutput=1
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,array,longtable}
+\usepackage[margin=1in]{geometry}
+\usepackage[hyphens]{url}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\hypersetup{pdftitle={Certified length search for Poisson-indel alignment},
+  pdfauthor={The-Anh Vu-Le; AI-authored research draft},
+  pdfsubject={maiolo2018.1: exact counterexamples and certified alignment-length stopping},
+  pdfkeywords={Poisson indel process, statistical alignment, stopping certificate, Lean draft}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\title[Certified length search for PIP alignment]{Certified length search for Poisson-indel alignment}
+\author{The-Anh Vu-Le}
+\date{November 30, 2026. AI-authored research draft; Lean sources reviewed without compilation.}
+\subjclass[2020]{Primary 92D15; Secondary 68R15, 90C39}
+\keywords{statistical alignment, Poisson indel process, dynamic programming, stopping certificate}
+\begin{document}
+\begin{abstract}
+The Poisson indel process gives an alignment score with a factorial penalty in the
+number of columns. An empirical observation in the progressive-alignment literature
+suggests stopping the length-layer dynamic program after its likelihood decreases.
+We give the complete length profile for an infinite family of ordinary DNA alignments
+under positive finite-rate Jukes--Cantor PIP models. Already for two three-letter words,
+the profile decreases before attaining a strictly larger, unique global maximum.
+The loss of first-decrease stopping is unbounded, and any prescribed number of
+consecutive decreases can precede the optimum. These statements remain possible at
+every prescribed positive insertion-to-deletion rate ratio. We replace the empirical
+test by an exact certificate using a quadratic suffix dynamic program and one scan
+of each forward layer. The certificate applies to arbitrary nonnegative column
+intensities and preserves the optimum without a unimodality assumption. A rational
+reference implementation and matching, uncompiled Lean proof drafts accompany the paper.
+\end{abstract}
+\maketitle
+
+\section{The length-search question}
+
+Maiolo et al.\ propose a length-layer dynamic program for progressively merging two
+subalignments under the Poisson indel process (PIP)\cite{maiolo2018}. Their Discussion
+reports an empirical single-maximum pattern and proposes early stopping. We examine
+the mathematical guarantee suggested by that observation (catalogue question
+\texttt{maiolo2018.1}). Our object is the \emph{maximum likelihood of an individual
+alignment at a fixed length}, not the sum of the likelihoods of all alignments of
+that length.
+
+For a fixed tree and parameters, write $w(c)=\|\nu\|p(c)$ for the intensity of an
+observable alignment column. The published PIP thinning formula\cite{bouchard2013}
+is
+\begin{equation}\label{eq:pip}
+  L(A)=e^{-\Lambda}\frac{\prod_{c\in A}w(c)}{|A|!},
+\end{equation}
+where $\Lambda$ is the total observable-column intensity. The common positive
+factor $e^{-\Lambda}$ is omitted below. All alignments are global, contain no
+all-gap column, and preserve each input word. The three allowed column types are
+a paired column and either singleton column. Terminal gaps are ordinary PIP
+events.
+
+Our examples have a unique global maximizer. They disprove \emph{unimodality} and
+stopping after observed declines; they do not disprove a claim merely asserting
+uniqueness of the global maximum. The certificate in Section~\ref{sec:certificate}
+is a separate positive result. It is valid at any progressive merge once its column
+intensities have been computed.
+
+\section{Genuine positive-rate PIP weights}\label{sec:model}
+
+Use a two-tip tree, deletion rate $\mu>0$, insertion rate $\lambda>0$, and the
+stationary uniform four-letter Jukes--Cantor model. Let $\rho=\lambda/\mu$,
+$d=e^{-\mu T}$, and $z=e^{-sT}$, where $T>0$ is the total tip-to-tip length and
+$s>0$ is the Jukes--Cantor decay rate (each off-diagonal generator entry is $s/4$).
+Thus $0<d,z<1$. The transition matrix with attenuation $z$ is
+\[
+ P_z(a,b)=\begin{cases}(1+3z)/4,&a=b,\\(1-z)/4,&a\ne b.\end{cases}
+\]
+
+\begin{lemma}[Two-tip intensities]\label{lem:intensities}
+Every equal-letter paired column has intensity $A$, every unequal-letter paired
+column has intensity $B$, and each singleton column has intensity $g$, where
+\begin{equation}\label{eq:weights}
+ A=\frac{\rho d(1+3z)}{16},\qquad
+ B=\frac{\rho d(1-z)}{16},\qquad
+ g=\frac{\rho(1-d)}4.
+\end{equation}
+Moreover $\Lambda=4A+12B+8g=\rho(2-d)$.
+\end{lemma}
+\begin{proof}
+If the survival probabilities on the two branches are $u,v$ and the substitution
+attenuations are $z_1,z_2$, the root contribution for observed letters $a,b$ is
+\[
+ \rho uv\sum_{r=1}^4\tfrac14P_{z_1}(r,a)P_{z_2}(r,b)
+ =\tfrac{\rho uv}{4}P_{z_1z_2}(a,b).
+\]
+This identity follows by separately summing the equal and unequal cases. Insertions
+below the root cannot contribute a paired column. A specified left singleton has
+root contribution $\rho u(1-v)/4$ and integrated branch-insertion contribution
+$\rho(1-u)/4$. Their sum is $\rho(1-uv)/4$; the right singleton has the same value.
+Put $d=uv,z=z_1z_2$ and sum the 24 observable column intensities.
+\end{proof}
+
+\begin{lemma}[Interior parameters have finite positive realizations]\label{lem:realization}
+Every $\rho>0$ and $0<d,z<1$ arise on a two-tip tree with two strictly positive
+equal branches, deletion rate one, insertion rate $\rho$, and a strictly positive
+Jukes--Cantor rate.
+\end{lemma}
+\begin{proof}
+Set each branch length to $t=-\log d/2>0$ and the decay rate to
+$s=\log z/\log d>0$. Then $e^{-2t}=d$ and $e^{-2st}=z$.
+\end{proof}
+
+\begin{proposition}[Realizing arbitrary contrast]\label{prop:contrast}
+For every $R>1$, positive-rate JC-PIP parameters realize
+\begin{equation}\label{eq:special}
+ B=g^2,\qquad A=Rg^2,\qquad g>0.
+\end{equation}
+One choice is
+\begin{equation}\label{eq:canonical}
+ d=\tfrac12,\quad z=\frac{R-1}{R+3},\quad
+ \rho=\frac8{R+3},\quad g=\frac1{R+3}.
+\end{equation}
+More strongly, at every prescribed $\rho>0$, contrasts $R$ satisfying
+\eqref{eq:special} are unbounded.
+\end{proposition}
+\begin{proof}
+Substitute \eqref{eq:canonical} into \eqref{eq:weights} and apply
+Lemma~\ref{lem:realization}. To prescribe $\rho$, take any $r>0$ with
+$r(r+1)>\rho$ and set
+\begin{equation}\label{eq:fixedrho}
+ d=\frac r{r+1},\quad z=1-\frac{\rho}{r(r+1)},\quad
+ g=\frac{\rho}{4(r+1)},\quad R=\frac{4r(r+1)}\rho-3.
+\end{equation}
+Direct substitution again gives \eqref{eq:special}. All parameters are interior.
+For any specified real bound $M$, the explicit choice
+$r=\rho(|M|+4)+1$ satisfies $r(r+1)>\rho$ and $R>M$.
+\end{proof}
+
+The fixed-ratio construction permits $\rho=n$, so the stationary expected sequence
+length can equal the observed word length. No witness uses a zero rate, a zero branch,
+or an infinite branch.
+
+\section{An exact profile for all word lengths}\label{sec:profile}
+
+For $n\ge2$, consider the DNA words
+\begin{equation}\label{eq:words}
+ x=C A^{n-1},\qquad y=T^{n-1}C.
+\end{equation}
+Index positions from $0$ to $n-1$. A matching $S$ records the paired positions of an
+ordinary alignment. Its two coordinate projections are injective and order-preserving.
+Equivalently, for every $(i,j),(i',j')\in S$,
+\[
+ i<i'\quad\Longleftrightarrow\quad j<j'.
+\]
+Let $p=|S|$ and let $a(S)$ count equal-letter pairs.
+
+\begin{lemma}[Literal paths and their scores]\label{lem:paths}
+Every ordinary alignment path of two length-$n$ words induces such a matching
+$S$, with $p\le n$ and alignment length $k=2n-p$. Under
+\eqref{eq:special}, its score after removing $e^{-\Lambda}$ is
+\begin{equation}\label{eq:score}
+ g^{2n}\frac{R^{a(S)}}{(2n-p)!}.
+\end{equation}
+For every $p\le n$, the diagonal matching
+$\{(0,0),\ldots,(p-1,p-1)\}$ has a literal path realization. The singleton
+$\{(0,n-1)\}$ also has one.
+\end{lemma}
+\begin{proof}
+Append each column of a path. A paired column adds its current pair of consumed
+indices, larger in both coordinates than every earlier pair; a singleton advances
+only one coordinate. Induction proves the matching property and
+$k+p=2n$. Each pair consumes two letters and contributes $g^2$, with an additional
+factor $R$ precisely at an identity. Each unpaired letter contributes $g$, so the
+total exponent of $g$ is $2n$. This proves \eqref{eq:score}.
+To realize the diagonal matching, append $p$ paired columns, $n-p$ left singletons,
+and $n-p$ right singletons. To realize the endpoint singleton, append $n-1$ right
+singletons, one paired column, and $n-1$ left singletons.
+\end{proof}
+
+\begin{lemma}[The isolated identity]\label{lem:identity}
+For the words \eqref{eq:words}, $a(S)=1$ if $S=\{(0,n-1)\}$, and $a(S)=0$
+otherwise.
+\end{lemma}
+\begin{proof}
+Only the two $C$ letters can agree. If their pair $(0,n-1)$ is selected, any other
+pair would need either a negative first coordinate or a second coordinate greater
+than $n-1$. A distinct pair with the same first coordinate is excluded by the
+order condition applied in both directions.
+\end{proof}
+
+\begin{theorem}[Complete length profile]\label{thm:profile}
+For every $n\ge2$, $R\ge1$, and $n\le k\le2n$, the maximum score over all ordinary
+alignments of \eqref{eq:words}, divided by $e^{-\Lambda}g^{2n}$, is
+\begin{equation}\label{eq:profile}
+ F_{n,R}(k)=\begin{cases}
+ R/k!,&k=2n-1,\\
+ 1/k!,&k\ne2n-1.
+ \end{cases}
+\end{equation}
+The maximum is attained by the explicit paths in Lemma~\ref{lem:paths}.
+\end{theorem}
+\begin{proof}
+If $p=2n-k\ne1$, Lemma~\ref{lem:identity} forces $a(S)=0$. The diagonal witness
+attains the resulting score. For $p=1$, one has $a(S)\le1$; $R\ge1$ makes the
+endpoint singleton optimal. Lemma~\ref{lem:paths} supplies actual alignments,
+so the upper bound concerns the original path search and is attained there.
+\end{proof}
+
+\section{Failure of decline-based stopping}\label{sec:failure}
+
+\begin{corollary}[Three letters and unbounded loss]\label{cor:loss}
+For $n=3$ and $R>20$, the profile is
+\[
+ \bigl(F(3),F(4),F(5),F(6)\bigr)
+ =\left(\frac16,\frac1{24},\frac R{120},\frac1{720}\right).
+\]
+It is not unimodal, and its unique maximizing length is $5$. A rule that returns
+the best completed alignment after the first decrease returns length $3$, whose
+likelihood is a factor $R/20$ below the optimum. This factor is unbounded, even
+when $\rho$ is fixed in advance.
+\end{corollary}
+\begin{proof}
+The displayed formula follows from Theorem~\ref{thm:profile}. The strict inequalities
+$F(4)<F(3)<F(5)$ exclude every possible unimodal mode, and $F(6)<F(5)$.
+The ratio is $(R/120)/(1/6)=R/20$. Proposition~\ref{prop:contrast} permits
+arbitrarily large $R$ with any prescribed $\rho>0$.
+\end{proof}
+
+For the rational choice $R=40$, \eqref{eq:canonical} gives
+$\rho=8/43,d=1/2,z=39/43$, and
+$(A,B,g)=(40/43^2,1/43^2,1/43)$. The optimal alignment is
+\[
+\begin{array}{ccccc}-&-&C&A&A\\T&T&C&-&-\end{array}
+\]
+and has twice the score of the ungapped alignment. The common exponential factor
+is $e^{-12/43}$. The first local maximum is at the left endpoint of the feasible
+length interval; no interior-peak assumption is needed by a first-decrease rule.
+
+\begin{corollary}[No fixed patience]\label{cor:patience}
+For every integer $h\ge1$, there are positive-rate JC-PIP parameters and words of
+length $n=h+2$ for which
+\[
+ F(n)>F(n+1)>\cdots>F(n+h),\qquad F(n+h+1)=2F(n).
+\]
+Thus waiting for any fixed number of consecutive decreases does not justify stopping.
+\end{corollary}
+\begin{proof}
+Take $R=2(2n-1)!/n!>1$ and use the canonical realization. All displayed decreasing
+terms precede $2n-1$ and are reciprocal factorials. The next term is exactly
+$2/n!$. Every other feasible length has score at most $1/n!$, so the later peak
+is the unique global maximum. The fixed-$\rho$ construction can also place $R$
+above this threshold, in which case the improvement is larger rather than exactly two.
+\end{proof}
+
+\section{An exact stopping certificate}\label{sec:certificate}
+
+Consider arbitrary inputs of lengths $m,n$ and nonnegative intensities
+$w^M_{ij},w^X_i,w^Y_j$. These may be the columns of two fixed subalignments;
+they need not come from our two-tip example. Write $D_{ij}$ for the maximum
+\emph{raw product} of column intensities over all suffix paths from $(i,j)$ to
+$(m,n)$. It has the ordinary suffix recurrence
+\begin{equation}\label{eq:suffix}
+ D_{ij}=\max\{w^M_{ij}D_{i+1,j+1},\ w^X_iD_{i+1,j},\ w^Y_jD_{i,j+1}\},
+ \qquad D_{mn}=1,
+\end{equation}
+with unavailable moves omitted. This table has $O((m+1)(n+1))$ entries.
+
+\begin{lemma}[Suffix bound]\label{lem:suffix}
+Put $r_{ij}=\max(m-i,n-j)$. Every suffix path appended after $k$ columns has
+remaining multiplicative score at most
+\begin{equation}\label{eq:bound}
+ U_k(i,j)=D_{ij}\frac{k!}{(k+r_{ij})!}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Induction on a path shows that its raw product is at most \eqref{eq:suffix}; choosing
+a maximizing predecessor proves attainment. A suffix has $\ell\ge r_{ij}$ columns.
+Its exact remaining factor is $\operatorname{raw}\,k!/(k+\ell)!$, which is bounded
+by \eqref{eq:bound} because all weights are nonnegative and factorials increase.
+\end{proof}
+
+For completeness, define a concrete frontier recursion. Starting at a state with
+already $k$ columns, $H_{0,k}$ is the bound \eqref{eq:bound} if the state is incomplete,
+and zero at the completed state. For $h\ge0$, define
+\begin{equation}\label{eq:frontier}
+ H_{h+1,k}(i,j)=\max_{(i,j)\to(i',j')}
+ \left\{\frac{w_{(i,j)\to(i',j')}}{k+1}
+ H_{h,k+1}(i',j')\right\},
+\end{equation}
+and set the completed state to zero. The maximum uses precisely the legal three
+alignment moves.
+
+\begin{theorem}[Complete-frontier certificate]\label{thm:certificate}
+Every completed alignment with more than $h$ columns has score at most
+$H_{h,0}(0,0)$. If a completed alignment already found has score $b$ and
+$H_{h,0}(0,0)\le b$, no omitted length can improve it. If the bound is strictly
+less than $b$, no omitted length can tie it either.
+\end{theorem}
+\begin{proof}
+For $h=0$, an alignment with positive length begins at an incomplete state, and
+Lemma~\ref{lem:suffix} applies. For the induction step, remove its first column.
+The remaining path is longer than $h$, its score is multiplied by the nonnegative
+factor $w/(k+1)$, and \eqref{eq:frontier} includes that move. The factorial identity
+\[
+ \frac{wp\,k!}{(k+\ell+1)!}
+ =\frac{w}{k+1}\frac{p(k+1)!}{(k+1+\ell)!}
+\]
+is the exact score decomposition. This proves coverage for every longer complete
+path, including paths passing through different states at the same frontier.
+Comparison with the incumbent yields the two conclusions.
+\end{proof}
+
+\subsection*{Efficient evaluation}
+Let $V_k(i,j)$ be the best prefix score at a state in the original forward layer,
+including the factor $1/k!$.
+\begin{proposition}[Forward-scan identity]\label{prop:scan}
+Expanding \eqref{eq:frontier} over its first $h$ moves and collecting paths that
+reach the same state gives
+\begin{equation}\label{eq:scan}
+ H_{h,0}(0,0)=
+ \max_{\substack{(i,j)\text{ reached at layer }h\\(i,j)\ne(m,n)}}
+ V_h(i,j)D_{ij}\frac{h!}{(h+r_{ij})!}.
+\end{equation}
+An empty maximum is zero. Consequently the scanned quantity is a certificate
+for every unprocessed alignment length in Theorem~\ref{thm:certificate}.
+\end{proposition}
+\begin{proof}
+Induct on the expanded
+prefix length: multiplying a maximum by a nonnegative move weight distributes
+over its alternatives. At a fixed ending state the remaining factor is independent
+of the prefix, so only its largest score is retained. This is the same max-product
+induction as \eqref{eq:frontier}. All prefix coefficients are nonnegative;
+adjoining zero to each finite maximum also handles empty frontiers and unreachable
+states. Theorem~\ref{thm:certificate} gives the concluding certificate.
+\end{proof}
+
+After one $O((m+1)(n+1))$ suffix pass, \eqref{eq:scan} costs one scan of that size per
+processed layer and $O((m+1)(n+1))$ extra storage. These are arithmetic-operation counts, not bounds
+on rational bit complexity. The worst-case number of layers is unchanged; no
+universal speedup or performance claim about typical biological data is made.
+The rational implementation retains backpointers for one alignment, in addition
+to rolling score layers. With equal words of lengths $10,20,40$ and
+$\rho=n,d=z=9/10$, it certifies stopping at layer $n$, while a full run processes
+through $2n$. These are reproducible examples, not a benchmark.
+
+\section{Formal correspondence, checks, and scope}
+
+The accompanying Lean project uses actual three-move paths, concrete position
+matchings, the finite four-state pruning sum, the explicit parameter formulas,
+and the suffix/frontier recurrences above. The principal paper-to-source map is:
+
+{\small
+\begin{longtable}{@{}p{.23\textwidth}p{.70\textwidth}@{}}
+\toprule
+Paper result & Lean declarations (namespace \texttt{PIPLength})\\\midrule
+\endhead
+Lemma~\ref{lem:intensities} & \lean{jc_convolution}, \lean{root_pair_closed}, \lean{singleton_closed}, \lean{visible_intensity}\\
+Lemma~\ref{lem:realization} & \lean{positive_rate_realization}\\
+Proposition~\ref{prop:contrast} & \lean{canonical_parameters}, \lean{canonical_intensities}, \lean{canonical_positive_model}, \lean{prescribed_ratio_parameters}, \lean{prescribed_ratio_intensities}, \lean{prescribed_ratio_unbounded}\\
+Lemma~\ref{lem:paths} & \lean{GridPath.matching}, \lean{GridPath.columns_add_pairs}, \lean{GridPath.raw_factorization}, \lean{GridPath.square_score}, \lean{completionPath_data}, \lean{endpointPath_data}\\
+Lemma~\ref{lem:identity} & \lean{endpoint_forces_singleton}, \lean{identities_classification}\\
+Theorem~\ref{thm:profile} & \lean{exact_grid_path_profile} (plus \lean{exact_length_profile})\\
+Corollary~\ref{cor:loss} & \lean{profile_three}, \lean{three_not_unimodal}, \lean{three_global_peak}, \lean{first_drop_ratio}, \lean{first_drop_unbounded}\\
+Corollary~\ref{cor:patience} & \lean{no_fixed_patience}, \lean{hidden_peak_unique}\\
+Lemma~\ref{lem:suffix} & \lean{rawBest_exact}, \lean{Alignment.lengths_le_columns}, \lean{Alignment.suffix_bound}\\
+Theorem~\ref{thm:certificate} & \lean{frontier_covers_all_longer}, \lean{global_stopping_certificate}, \lean{strict_stopping_certificate}\\
+Proposition~\ref{prop:scan} & \lean{frontier_expansion}, \lean{maxZero_group_by}, \lean{frontier_grouping}, \lean{frontier_scan}, \lean{forward_scan_stopping_certificate}\\\bottomrule
+\end{longtable}}
+
+The general PIP thinning formula and the standard continuous-time JC transition
+formula are cited background. The new finite pruning identities, path reduction,
+score optima, rate realizations, and stopping bounds have complete proof-term
+drafts. The algebraic rearrangement \eqref{eq:scan} is an explicit theorem; Python
+execution, machine operation counts, and memory accounting are not formally verified.
+An independent Challenge
+copies only the mathematical definitions, and its Solution imports the proof library.
+
+Exact checks compare two implementations of the frontier bound on 200 nonnegative
+weight matrices, including zeros; 1,000 frontier identities and 53,496 suffix
+inequalities pass. Literal enumeration covers 18,049 complete paths, and 24 family
+instances include stopping delays up to 15. A separate reviewer independently
+enumerated the small families and checked the raw continuous-time PIP pruning
+calculation at 80-digit precision. Numerical checks support the derivations; the
+universal conclusions are proved algebraically above.
+
+The Lean code is \emph{source-reviewed and uncompiled}. Successful elaboration,
+kernel verification, dependency-axiom inspection, Comparator/NanoDa execution,
+Palomar submission, human review, and exhaustive novelty certification are not
+claimed. The 2018 and 2021 papers\cite{maiolo2018,maiolo2021} and targeted later
+literature searches were checked. The contribution proposed for review is the
+exact JC-PIP obstruction, its uniform strengthening, and the factorial-aware
+stopping certificate; ordinary dynamic programming and branch-and-bound reasoning
+are established techniques.
+
+The results concern one exact progressive merge with fixed intensities. They do
+not make progressive alignment globally optimal over all MSAs, justify truncating
+posterior sums, or provide a universal reduction from cubic to quadratic worst-case
+time. No claim is made that a current ProPIP binary uses the invalid rule; a pinned
+source inspection and its limited conclusion are recorded in \texttt{SOURCES.md}.
+
+\begin{thebibliography}{9}
+\bibitem{bouchard2013}
+A. Bouchard-C\^ot\'e and M. I. Jordan,
+Evolutionary inference via the Poisson indel process,
+\emph{Proc. Natl. Acad. Sci. USA} \textbf{110} (2013), 1160--1166.
+\doi{10.1073/pnas.1220450110}.
+\bibitem{maiolo2018}
+M. Maiolo, X. Zhang, M. Gil, and M. Anisimova,
+Progressive multiple sequence alignment with indel evolution,
+\emph{BMC Bioinformatics} \textbf{19} (2018), 331.
+\doi{10.1186/s12859-018-2357-1}.
+\bibitem{maiolo2021}
+M. Maiolo, L. Gatti, D. Frei, T. Leidi, M. Gil, and M. Anisimova,
+ProPIP: a tool for progressive multiple sequence alignment with Poisson Indel Process,
+\emph{BMC Bioinformatics} \textbf{22} (2021), 518.
+\doi{10.1186/s12859-021-04442-8}.
+\end{thebibliography}
+\end{document}

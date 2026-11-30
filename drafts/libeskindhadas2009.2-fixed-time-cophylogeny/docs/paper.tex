@@ -1,0 +1,328 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,enumitem,microtype}
+\usepackage[colorlinks=true,allcolors=blue!55!black]{hyperref}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\CH}{\mathcal H}
+\newcommand{\CP}{\mathcal P}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\title{Fixed event times do not make reticulate cophylogeny tractable}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Libeskind-Hadas and Charleston proved that their generalized cophylogeny
+reconstruction problem is polynomial-time solvable when the host event times
+are fixed and the parasite is a tree. They asked whether stronger hardness
+holds when both phylogenies are reticulate. We give an explicit construction
+whose feasible association maps are in bijection with proper three-colourings
+of a graph. The host has a fixed planted binary topology with twelve vertices, sixteen
+arcs, five reticulations and one tip. The parasite is binary, and every host and
+parasite event has a singleton time window. Feasibility is NP-complete even
+under these restrictions. In the construction, every feasible map uses no host
+switch. The proof is accompanied by a source-reviewed Lean draft covering the
+literal host, parasite wiring, time constraints, local event rules, and the
+encode--decode correspondence. No Lean compilation or kernel verification is
+claimed.
+\end{abstract}
+
+\section{Question and result}
+The generalized cophylogeny reconstruction problem of Libeskind-Hadas and
+Charleston \cite{LC09} takes a host network $H$, a parasite network $P$, a map
+from parasite tips to host tips, time windows for all events, and costs for
+codivergence, duplication, host switching and loss. Their Theorem 1 gives a
+polynomial algorithm when $P$ is a tree and each host event time is fixed.
+Their Theorem 2 gives NP-completeness when host time windows may have two
+values. Their concluding question asks for stronger hardness when both
+networks are reticulate. This is catalogue question
+\code{libeskindhadas2009.2}.
+
+Our result isolates the effect of parasite reticulation. A feasible solution
+is an \emph{association map}, assigning each parasite event to one host arc at
+its prescribed time, with the local event rules of Section 3.1 of \cite{LC09}.
+This counts maps, not arbitrary descriptions of witness paths.
+
+\begin{theorem}\label{thm:main}
+In the event-map model of \cite{LC09}, deciding whether a feasible
+reconciliation exists is NP-complete when all of the following hold:
+\begin{enumerate}[nosep]
+\item the host is the fixed twelve-vertex planted binary network of Figure~\ref{fig:host};
+\item the parasite is binary;
+\item every host and parasite event has a singleton time window;
+\item all parasite tips map to the unique host tip.
+\end{enumerate}
+For the constructed instances, every feasible map uses no host switch.
+More precisely, given a nonempty loopless four-regular graph $G$ with $n$ vertices and
+$m=2n\geq2$ edges, the construction gives a bijection between its proper
+three-colourings and its feasible association maps. The parasite has
+$2m+4n-1=8n-1$ vertices and $3n$ reticulations.
+\end{theorem}
+
+The empty source graph is trivially colourable and is handled separately.
+The fixed host topology is independent of $G$. Its numerical event times
+include a stem long enough to accommodate the parasite splitter comb; the
+relative order of its layers is always the same. The claim does not require
+one to regard an infeasible instance as having a finite optimum. It is a
+feasibility theorem. In particular, parameterization by the host's number of
+vertices or reticulations alone cannot yield a fixed-parameter algorithm
+unless $\mathrm P=\mathrm{NP}$.
+
+\section{The source event rules}
+We make the model explicit because a DAG homomorphism without event rules
+would be a different problem. Vertices are events. Along each network arc the
+time strictly increases. A host arc $e=(u,v)$ is available at parasite time
+$t$ when
+\[
+                  t_H(u)<t\leq t_H(v).
+\]
+At $t=t_H(v)$, an internal parasite event is a codivergence. Its children must
+have paths to their assigned host arcs whose first arcs out of $v$ are
+distinct. Thus two children require two distinct first host arcs. At an
+interior time $t<t_H(v)$, the event is a duplication: at least one child must
+stay on the current arc or descend from its endpoint. Any other child may
+switch only through a host arc available at time $t$. In particular, a
+one-child event cannot switch its only child. This is the source prohibition
+on all children switching, not an added no-switch hypothesis.
+
+For host arcs $e,f$, write $e\leadsto f$ when $e=f$ or the start of $f$ is
+reachable from the end of $e$. For a first host arc $a$, the phrase ``through
+$a$ to $f$'' means $a=f$ or that the end of $a$ reaches the start of $f$.
+Codivergence of two children is therefore exactly
+\[
+ \exists a\ne b:\quad
+ \operatorname{start}(a)=\operatorname{start}(b)=\operatorname{end}(e),\qquad
+ a\text{ leads to }f,\quad b\text{ leads to }g.
+\]
+Tips are constrained by their supplied tip map. All these predicates use the
+literal adjacency of the host.
+
+Singleton parasite windows are legitimate input in \cite{LC09}: the time
+functions $t_H$ and $t_P$ both take interval values in
+$\{1,\ldots,|V(H)|+|V(P)|\}$. Adjacent events cannot coincide; independent
+events may share a time. Our construction satisfies the stated finite range.
+
+\section{A fixed host that tests unequal colours}
+The host vertices are
+\[
+ d,r,u,a,b,c,c_0,c_1,c_2,z,w,h,
+\]
+with the arcs shown in Figure~\ref{fig:host} and the exact table below.
+Its three upper test vertices represent the unordered colour pairs
+$\{0,1\}$, $\{0,2\}$ and $\{1,2\}$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.25cm,y=.8cm,>=Stealth,
+ every node/.style={circle,draw,inner sep=2pt,font=\small},
+ every path/.style={->,thin}]
+\node (d) at (0,5) {$d$}; \node (r) at (0,4) {$r$};
+\node (u) at (1,3.2) {$u$};
+\node (a) at (-2,2.4) {$a$};\node (b) at (0,2.4) {$b$};\node (c) at (2,2.4) {$c$};
+\node (c0) at (-2,1) {$c_0$};\node (c1) at (0,1) {$c_1$};\node (c2) at (2,1) {$c_2$};
+\node (z) at (-1,-1.1) {$z$};\node (w) at (0,-2) {$w$};\node (h) at (0,-3) {$h$};
+\draw(d)--(r);\draw(r)--(a);\draw(r)--(u);\draw(u)--(b);\draw(u)--(c);
+\draw(a)--(c0);\draw(a)--(c1);\draw(b)--(c0);\draw(b)--(c2);\draw(c)--(c1);\draw(c)--(c2);
+\draw[blue!70!black,thick](c0)--(z);\draw[orange!85!black,thick](c1)--(z);
+\draw[teal!75!black,thick](c2)--(w);\draw(z)--(w);\draw(w)--(h);
+\end{tikzpicture}
+\caption{The fixed planted host. The three highlighted arcs are colour channels.
+They remain separate throughout every parasite merger event. Crossings without
+vertices are not junctions.}\label{fig:host}
+\end{figure}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Vertex & Outgoing neighbours & Fixed time\\\midrule
+$d$ & $r$ & $1$\\
+$r$ & $a,u$ & $m+1$\\
+$u$ & $b,c$ & $m+2$\\
+$a,b,c$ & $c_0,c_1$; $c_0,c_2$; $c_1,c_2$ & $m+3$\\
+$c_0,c_1,c_2$ & $z$; $z$; $w$ & $m+4$\\
+$z$ & $w$ & $m+9$\\
+$w$ & $h$ & $m+10$\\
+$h$ & none & $m+11$\\\bottomrule
+\end{tabular}
+\end{center}
+
+Write $E_0=(c_0,z)$, $E_1=(c_1,z)$ and $E_2=(c_2,w)$ for the
+colour channels, and $A=(r,a)$, $B=(u,b)$, $C=(u,c)$ for the test positions.
+
+\begin{lemma}\label{lem:host}
+The host is planted binary (its root has outdegree one), has twelve vertices and sixteen arcs, and its five
+reticulations are $c_0,c_1,c_2,z,w$. At time $m+3$ exactly $A,B,C$ are available,
+and each is at its endpoint. At any time $m+5,m+6,m+7$, exactly $E_0,E_1,E_2$
+are available, all in their interiors. On the colour channels,
+$E_i\leadsto E_j$ holds exactly when $i=j$. For colours $i,j$, a codivergence
+to $E_i,E_j$ exists at exactly one of $A,B,C$ if $i\ne j$, and at none if $i=j$.
+Every colour channel reaches the terminal arc $(w,h)$.
+\end{lemma}
+\begin{proof}
+Read the in/out-degrees from the arc table. The time inequalities give the
+available positions. The colour channels have no directed paths to one
+another's starts. At $a$, the two outgoing arcs reach, before the lower
+mergers, exactly channels $0$ and $1$; at $b$, exactly $0$ and $2$; at $c$,
+exactly $1$ and $2$. The required distinct first arcs forbid equal colours.
+The lower arcs lead to $(w,h)$. These statements are finite checks on the
+listed graph; the Lean draft proves its reachability table equal to actual
+reflexive transitive closure, then proves the local statements from that table.
+\end{proof}
+
+\section{The parasite and the bijection}
+Let $G$ be a nonempty loopless four-regular graph, with vertices $v$ and edges
+$e_0,\ldots,e_{m-1}$. Order the four incident edge ends at each vertex by
+$0,1,2,3$. This is merely an incidence ordering. It contains no colouring.
+The ordered edge ends $(e,s)$, $s\in\{0,1\}$, are consequently in bijection
+with ordered vertex incidences $(v,j)$, $j\in\{0,1,2,3\}$.
+
+The parasite has the following vertices and arcs.
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item A splitter comb $s_0,\ldots,s_{m-2}$, with
+$s_i\to p_{e_i}$ and $s_i\to s_{i+1}$ for $i<m-2$, and
+$s_{m-2}\to p_{e_{m-2}},p_{e_{m-1}}$.
+\item A test vertex $p_e$ for each graph edge. Its two outgoing arcs follow
+its two incidence ends to the associated variable gadgets.
+\item For each graph vertex $v$, three mergers $q_{v,0},q_{v,1},q_{v,2}$ and
+a tip $\ell_v$. Incidences $0$ and $1$ enter $q_{v,0}$; incidence $2$ enters
+$q_{v,1}$; incidence $3$ enters $q_{v,2}$. Add
+$q_{v,0}\to q_{v,1}\to q_{v,2}\to\ell_v$.
+\end{enumerate}
+Set the singleton event times to
+\[
+ t_P(s_i)=i+2,\quad t_P(p_e)=m+3,\quad
+ t_P(q_{v,j})=m+5+j,\quad t_P(\ell_v)=m+11.
+\]
+Map every $\ell_v$ to $h$.
+
+\begin{lemma}\label{lem:parasite}
+This is a rooted binary parasite network. The root is $s_0$, all other
+vertices are reachable from it, every arc increases time, and all tips are
+contemporaneous. There are $m-1$ splitter vertices, $m$ test vertices,
+$3n$ reticulations and $n$ tips. The time range lies in
+$\{1,\ldots,12+|V(P)|\}$.
+\end{lemma}
+\begin{proof}
+A splitter other than $s_0$ has one parent and two children; a test has one
+parent and two children. The first variable merger has two incoming incidence
+arcs. They come from different tests because $G$ has no loop. The second and
+third mergers each have one incoming incidence arc and one incoming merger
+arc. Every incidence is used once by the incidence bijection. Thus every
+merger has indegree two and outdegree one. Each tip has indegree one.
+The splitter comb reaches every test. Every first merger is reached from one
+of its incident tests, and its chain reaches the remaining mergers and tip.
+All displayed time inequalities are strict. Finally
+$|V(P)|=2m+4n-1$ and $m+11\le12+|V(P)|$ for $m\ge2$.
+The explicit parent and child lists, their absence of duplicates, and their
+agreement with the literal adjacency are included in the Lean draft.
+\end{proof}
+
+\begin{lemma}\label{lem:equiv}
+Proper three-colourings of $G$ and feasible association maps of the constructed
+instance are in bijection. Each feasible map uses no host switch.
+\end{lemma}
+\begin{proof}
+During every splitter event, the only available host arc is $(d,r)$.
+At a test event, the only available positions are the three endpoints $A,B,C$;
+a duplication there is impossible. At a variable merger event, the only
+available positions are the three colour channels.
+
+A merger has one child, so that child must stay. By Lemma~\ref{lem:host},
+$q_{v,0},q_{v,1},q_{v,2}$ all occupy the same channel, say $E_{\col(v)}$.
+The two children of a test $p_e$ occupy the channels assigned to the endpoints
+of $e$. The codivergence rule and Lemma~\ref{lem:host} force their colours to
+be distinct. Every feasible map therefore yields a proper three-colouring.
+
+Conversely, given a proper colouring, put each splitter on $(d,r)$, put all
+three mergers for $v$ on $E_{\col(v)}$, put every tip on $(w,h)$, and put each
+test on the unique one of $A,B,C$ representing its endpoint colours.
+Every required time is available. The splitter children descend from the
+stem; test children use distinct first arcs; variable chains stay on their
+channel; the final merger descends to the terminal arc. This is a feasible
+source map. The construction and extraction are inverse: the colours fix all
+mergers and uniquely fix each test, while stems and tips are already forced.
+All of these arcs stay, including the two arcs out of every splitter.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Dailey's NP-completeness theorem for three-colourability of four-regular
+planar graphs \cite{Dailey80} supplies the source decision problem. The
+construction is linear in $n+m$ as a graph construction; event times require
+$O(\log(n+m))$ bits. Lemmas~\ref{lem:parasite} and~\ref{lem:equiv} give a
+many-one reduction with all the required restrictions. A proposed association
+map is checked in polynomial time: times, tip mappings and local event rules
+are finite, and host reachability is a constant-size table. Thus feasibility
+is in NP. The graph counts and no-switch conclusion have already been proved.
+\end{proof}
+
+\section{Formal correspondence, checks and boundaries}
+The Lean draft uses the exact sixteen host arcs, an incidence equivalence for
+a four-regular input graph, the literal parasite adjacency, singleton event
+times, and the source local event predicate. The convenient three-layer
+predicate used in the encode--decode argument is proved equivalent to that
+general local predicate; it is not assumed to represent the original model.
+The graph adjacency, parent lists and child lists are separate definitions,
+with proofs that the lists enumerate exactly the appropriate adjacent nodes.
+The NP-completeness of graph three-colourability and the usual finite-witness
+complexity definitions are cited background, not axioms added to Lean.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Paper statement & Principal Lean declarations\\\midrule
+Lemma~\ref{lem:host} & \code{reachability\_is\_closure}, \code{host\_binary},
+\code{host\_reticulation\_count}, \code{fork\_table}, \code{timed\_iff\_allowed}\\
+Lemma~\ref{lem:parasite} & \code{parents\_spec}, \code{children\_spec},
+\code{parents\_nodup}, \code{children\_nodup}, \code{parasite\_binary\_degrees},
+\code{root\_reaches\_every\_node}, \code{parasite\_arcs\_increase},
+\code{parasite\_node\_count}, \code{parasite\_reticulation\_count},
+\code{admissible\_time\_bound}\\
+Lemma~\ref{lem:equiv} & \code{reconstructionEquiv}, \code{encode\_decode},
+\code{decode\_encode}, \code{source\_association\_map\_bijection}, \code{feasible\_all\_arcs\_stay}\\
+Theorem~\ref{thm:main}, reduction equivalence &
+\code{event\_semantics\_specialization}, \code{source\_feasibility\_iff\_coloring}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+An independent Python implementation builds literal graphs and uses a generic
+finite constraint solver for the local event rules. It checks all 264 simple
+graphs of minimum degree at least two on three through five vertices, together
+with cycles and wheels on six through nine vertices. The general-degree
+constructor uses longer binary merger combs. In every case, the independently
+counted association maps equal proper three-colourings; the exhaustive cases
+contain 2,886 maps. These computations test the implementation and model
+translation. They are not the proof for arbitrary input size.
+
+This package is a source-reviewed research draft. No Lean compiler,
+independent kernel, Palomar comparator or external submission has been run.
+The standalone challenge deliberately omits its target proofs; the proof
+library and solution contain no admitted proofs. Successful elaboration and
+specialist review remain necessary. The result concerns the event-map model
+specified above, not a different definition requiring an injective mapping of
+parasite vertices or imposing extra rules on how parasite hybridization maps
+to host hybridization. No such extra rules occur in the source formulation.
+The source audit did not locate an earlier treatment of this fixed-host,
+fixed-times reticulate-parasite case; this is not a certification of priority.
+
+\begin{thebibliography}{9}
+\bibitem{LC09} R. Libeskind-Hadas and M. A. Charleston.
+On the computational complexity of the reticulate cophylogeny reconstruction
+problem. \emph{Journal of Computational Biology} 16(1), 105--117, 2009.
+\href{https://doi.org/10.1089/cmb.2008.0084}{doi:10.1089/cmb.2008.0084}.
+\bibitem{Dailey80} D. P. Dailey.
+Uniqueness of colorability and colorability of planar 4-regular graphs are
+NP-complete. \emph{Discrete Mathematics} 30(3), 289--293, 1980.
+\href{https://doi.org/10.1016/0012-365X(80)90236-8}{doi:10.1016/0012-365X(80)90236-8}.
+\bibitem{Ovadia11} Y. Ovadia, D. Fielder, C. Conow and R. Libeskind-Hadas.
+The cophylogeny reconstruction problem is NP-complete.
+\emph{Journal of Computational Biology} 18(1), 59--65, 2011.
+\href{https://doi.org/10.1089/cmb.2009.0240}{doi:10.1089/cmb.2009.0240}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,201 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: v0.4
+project:
+  name: Connected maximum-likelihood regions for phylogenetic models
+  description: Path connectedness of attained finite multinomial ML regions over connected distribution
+    cores, including zero supports, strict competitors, arbitrary distribution selectors, and literal
+    finite generative models. Catalogue yang2000.2 remains Partial; log-Voronoi convexity is credited
+    prior art.
+  authors:
+  - OpenAI GPT-6 Astra Pro (AI-generated research draft)
+  license: Apache-2.0
+  responsible_maintainers: []
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.ST
+  - q-bio.PE
+  msc2020:
+  - 62F10
+  - 62R01
+  - 92D15
+sources:
+- title: Connected maximum-likelihood regions for phylogenetic models
+  type: original-proof
+  location: docs/paper.tex; Lemma 2.1, Theorem 2.2, Proposition 2.3, Theorems 3.1–3.3, Proposition 3.4
+    and Theorem 4.1
+  relationship: formalizes
+  note: Partial catalogue answer and credited application of known log-Voronoi geometry. Source-reviewed
+    uncompiled research draft.
+  author_endorsement: n/a
+- title: Complexity of the simplest phylogenetic estimation problem
+  authors:
+  - Ziheng Yang
+  id: doi:10.1098/rspb.2000.0974
+  type: article
+  location: Proceedings of the Royal Society B 267 (2000), 109–116; Section 5(a)
+  relationship: background
+  note: Original sample-space contiguity question; Figure 4 and Table 4 specify continuous frequencies
+    and ties.
+  author_endorsement: not-contacted
+- title: Logarithmic Voronoi cells
+  authors:
+  - Yulia Alexandr
+  - Alexander Heaton
+  id: doi:10.2140/astat.2021.12.75
+  type: article
+  location: Algebraic Statistics 12 (2021), 75–95
+  relationship: background
+  note: Proposition 4 of the full primary preprint proves convexity of inverse likelihood cells. Sections
+    1–3 and the open-simplex/boundary convention were directly inspected at arxiv.org/html/2006.09431v1.
+    No new priority claim for cell convexity or Gibbs inequality.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: Complete source-reviewed uncompiled proof drafts for all numbered general statements of the paper.
+    Incidence deformation is formalized by its four defining properties. Tree-traversal interpretation,
+    compactness/attainment and model-specific identifiability are explicitly outside the formal core;
+    no finite maximizer is silently assumed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  axiom_audit_status: These are the allowed standard axioms, not an executed dependency report. scripts/Audit.lean
+    is supplied but unexecuted.
+  main_results:
+  - declaration: MLRegionsChallenge.region_path_connected
+    file: lean/palomar/MLRegions/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/MLRegions/comparator.json
+    literature_dependencies: []
+  - declaration: MLRegionsChallenge.separated_region_path_connected
+    file: lean/palomar/MLRegions/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/MLRegions/comparator.json
+    literature_dependencies: []
+  - declaration: MLRegionsChallenge.selected_region_path_connected
+    file: lean/palomar/MLRegions/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/MLRegions/comparator.json
+    literature_dependencies: []
+  - declaration: MLRegionsChallenge.finite_generator_region
+    file: lean/palomar/MLRegions/Solution.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/MLRegions/comparator.json
+    literature_dependencies: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI multi-agent workspace
+    tool_setup: Primary-source and repository research, independent mathematical and Lean source review,
+      exact rational likelihood and finite-generator comparisons, PDF visual review, source synchronization
+      and metadata schema validation. No Lean compilation.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+    prompting_notes: Select untouched catalogue questions; strengthen partial results; write a matching
+      paper, source-reviewed Lean draft and Palomar-ready package; no compilation required.
+  notes: Primary agent developed the theorem and package; independent consensus agent reviewed mathematics
+    and pinned Mathlib interfaces and corrected a finite-sum API orientation. No human review, kernel
+    acceptance, comparator execution or Palomar submission claimed.
+fidelity:
+  divergences: Numbered general theorems use literal finite log likelihoods and Mathlib IsPathConnected.
+    Zero-support comparisons are guarded by FiniteAt. The finite generator is literal finite sums/products;
+    a graph-tree traversal is only an interpretation in the paper. The incidence proposition is its explicit
+    continuity, preservation, endpoint and fixed-diagonal data. General existence and particular topology
+    identifiability are outside the formal core. Known log-Voronoi cell convexity is credited rather than
+    reclaimed.
+review:
+  status: agent-reviewed; uncompiled
+  reviewers:
+  - Primary research agent
+  - Independent consensus research agent
+  notes: Independent review of zero-support handling, strictification, path concatenation, selector/label
+    distinction and finite generator; pinned source APIs checked. No compilation.
+alignment:
+  namespace: MLRegionsChallenge
+  statements:
+  - source: Lemma 2.1
+    lean: MLRegionsChallenge.self_score_max
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Lemma 2.1 strictness
+    lean: MLRegionsChallenge.self_score_strict
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Theorem 2.2
+    lean: MLRegionsChallenge.optimal_mix
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Theorem 2.2 uniqueness
+    lean: MLRegionsChallenge.optimal_mix_strict
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Proposition 2.3
+    lean: MLRegionsChallenge.approximate_gap
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Theorem 3.1
+    lean: MLRegionsChallenge.region_path_connected
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Theorem 3.1 parameterization
+    lean: MLRegionsChallenge.parameterized_region_path_connected
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Theorem 3.2
+    lean: MLRegionsChallenge.separated_region_path_connected
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Theorem 3.3
+    lean: MLRegionsChallenge.selected_region_path_connected
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Proposition 3.4 continuity
+    lean: MLRegionsChallenge.slide_continuous
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Proposition 3.4 preservation
+    lean: MLRegionsChallenge.slide_preserves_incidence
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Proposition 3.4 endpoints
+    lean: MLRegionsChallenge.slide_endpoints
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Proposition 3.4 fixed diagonal
+    lean: MLRegionsChallenge.slide_fixes_diagonal
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Section 4 saturated-model identity
+    lean: MLRegionsChallenge.saturated_region
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Theorem 4.1 probability law
+    lean: MLRegionsChallenge.emitted_probability
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Theorem 4.1 continuity
+    lean: MLRegionsChallenge.emitted_continuous
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Theorem 4.1 parameter domain
+    lean: MLRegionsChallenge.productDomain_path_connected
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Theorem 4.1 connected region
+    lean: MLRegionsChallenge.finite_generator_region
+    module: MLRegions.Solution
+    status: draft-uncompiled
+  - source: Theorem 4.1 parameter restriction
+    lean: MLRegionsChallenge.restricted_generator_region
+    module: MLRegions.Solution
+    status: draft-uncompiled
+acknowledgements: Lean 4 and Mathlib; Yang for the original question; Alexandr and Heaton for logarithmic
+  Voronoi geometry; Felsenstein for finite-state tree likelihood.

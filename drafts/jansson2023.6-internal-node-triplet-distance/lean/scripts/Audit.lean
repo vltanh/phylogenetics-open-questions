@@ -1,0 +1,21 @@
+import TripletDistance
+
+#print axioms TripletDistance.pair2_subset_singleton
+#print axioms TripletDistance.singleton_cross_zero
+#print axioms TripletDistance.gamma2_sparse
+#print axioms TripletDistance.gamma2_subset_singleton
+#print axioms TripletDistance.pair2_sparse
+#print axioms TripletDistance.mixed2_sparse
+#print axioms TripletDistance.sparse_counting_transformation
+#print axioms TripletDistance.double_zeta_atoms
+#print axioms TripletDistance.subtree_intersection_from_parents
+#print axioms TripletDistance.internal_child_sum
+#print axioms TripletDistance.loop_charge_product
+#print axioms TripletDistance.internal_loop_charge
+#print axioms TripletDistance.internal_loop_bound
+#print axioms TripletDistance.pair2_ordered
+#print axioms TripletDistance.weighted_singleton_elision
+#print axioms TripletDistance.shared_total_sparse
+#print axioms TripletDistance.mixed_total_sparse
+#print axioms TripletDistance.parametric_sparse
+#print axioms TripletDistance.all_three_passes_bound

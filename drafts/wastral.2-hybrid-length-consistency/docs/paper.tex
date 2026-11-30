@@ -1,0 +1,354 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,microtype,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Prob}{\mathbb P}
+\title{Monotone length weighting and calibrated-error consistency\newline for quartet species trees}
+\author{Research draft prepared for The-Anh Vu-Le}
+\date{29 November 2026\quad\small AI-assisted, source-reviewed, uncompiled formal draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+Zhang and Mirarab proposed multiplying quartet support by an exponential terminal-length weight, and left statistical consistency of this hybrid to future work. We calculate the joint law of true quartet topology and total pendant length under the multispecies coalescent, for both rooted species-quartet shapes. Conditional concordance decreases with length. Consequently every admissible nonnegative length weight retains the correct latent quartet majority, and every admissible nonincreasing length weight preserves consistency of every independent finite mixture of calibrated reset channels. More sharply, a weight preserves all support-consistent calibrated reset channels if and only if its normalized coalescent contrast is at least the ordinary contrast. An explicit calibrated channel witnesses strict failure otherwise. For the original exponential hybrid, the result permits topology-blind noisy estimated lengths whose conditional expected weight decreases with true length; a monotone noise coupling suffices without any small-error or variance bound. Exact rescue and quality/rate-dependent reversal examples delimit the result. These conclusions strengthen the original fixed-rate calculation while remaining a partial answer: arbitrary dependence on metric genealogy and a coherent larger-taxon observation law are not established. The Lean drafts prove the integrated-history algebra, density identities, probability-integral inequalities, sharp channel criterion, and finite score guarantees; the MSC construction and Laplace-law identification are explicit analytical bridges.
+\end{abstract}
+
+\section{Question, model, and scope}
+The catalogue question \texttt{wastral.2} asks for consistency of wASTRAL-h under assumptions combining the topology/support and branch-length assumptions of Zhang and Mirarab~\cite{zm}. Their weight for a displayed quartet is
+\begin{equation}\label{weight}
+       s\exp\{-\ell\},
+\end{equation}
+where $s$ is quartet support and $\ell$ is the sum of the four pendant-path lengths in the induced unrooted gene quartet. Equivalently, on $ab\mid cd$, $\ell=d(a,b)+d(c,d)$. We study the exact quartet-score objective, rather than every search heuristic in the implementation. Support weighting, exponential length weighting, the calibrated reset error model, and their original separate consistency arguments are prior work~\cite{zm}. Our contribution is the exact topology--length law, a broad class of consistency-preserving length weights and estimated-length kernels, the sharp weight criterion for the source's calibrated channels, and a dependence boundary.
+
+Let the true species quartet have split $0=ab\mid cd$, internal length $f>0$, and pendant-length sum $L>0$, in coalescent units. A genuine metric gene tree is drawn under the four-sample multispecies coalescent (MSC), with rate $\binom m2$ for $m$ lineages in a population and equal probabilities for their next pair. These standard waiting and pair-selection laws are the probabilistic interpretation of the finite integrated histories below; no new MSC construction is claimed.
+
+Multiply every gene-tree edge length by $\lambda>0$; the case $\lambda=0$ is included below as the unweighted, zero-length boundary. Independently of that metric genealogy, draw a finite error class $(a,p)$, where $0\leq a\leq1$ and $p=(p_0,p_1,p_2)$ is a probability vector. Given the true gene quartet $j$, report split $i$ with probability
+\begin{equation}\label{channel}
+       K_{ij}=a\mathbf1_{i=j}+(1-a)p_i,
+\end{equation}
+and report support $s=K_{ij}$, exactly the calibration convention of the source model. The reported quartet retains the four scaled pendant lengths and the scaled positive internal length, with only its split changed. This is an explicit distribution on real four-leaf metric trees. It is an idealized observation model, not a claim about bootstrap support or the error mechanism of maximum likelihood.
+
+This retained-length model supplies the initial calculation. Section~\ref{sec:generalweights} then permits arbitrary nonnegative functions of true total pendant length, and Section~\ref{sec:noisy} removes exact length retention. There the essential assumption is a common conditional expected weight given true length, independent of the true and reported topology and the error class. Independence of the error class from the metric genealogy remains part of the positive theorem.
+
+For more taxa, the later score theorem applies when the observations supplied to the full-quartet objective have these marginals and satisfy the stated convergence conditions. In particular, it applies to any \emph{coherent} joint gene-tree law with these marginals. Independently rewiring every quartet need not produce such a law; our construction does not establish that stronger realizability claim.
+
+\section{An exact integrated coalescent calculation}
+Put $k=1+2\lambda$ and $z=e^{-kf}$. Write
+\[
+ c_k(z)=\frac{1-z}{k^2},\qquad
+ b_k(z)=\frac{z}{k(k+2)},\qquad
+ t_k(z)=c_k(z)+3b_k(z),\qquad g=e^{-\lambda L}.
+\]
+Here $c_k$ is excess mass of the true quartet and $b_k$ is one discordant mass.
+
+\begin{proposition}[Exact length-weighted quartet masses]\label{prop:mass}
+For either rooted binary species-quartet shape, including every placement of the root,
+\[
+ (\E[e^{-\ell}\mathbf1_{J=0}],\E[e^{-\ell}\mathbf1_{J=1}],
+    \E[e^{-\ell}\mathbf1_{J=2}])
+       =g\big(c_k(z)+b_k(z),b_k(z),b_k(z)\big).
+\]
+Thus the result depends on the unrooted species metric only, through $f$ and $L$.
+\end{proposition}
+
+\begin{proof}
+We give the full finite history integration used in the formal model. For an interval of length $x$, the density of a specified eligible rate-one merger, together with its two pendant-length contributions, integrates to
+\[
+ I_k(x)=\int_0^x e^{-u}e^{-2\lambda u}\,du
+       =\frac{1-e^{-kx}}k.
+\]
+The elementary exponential antiderivative and the Kingman waiting laws are the background interpretation of these integrated terms. Above the species root, a three-lineage state consists of one already-merged pair and two singletons. The singleton pair merges next with probability $1/3$; in the other two cases the final waiting interval contributes twice to the unrooted pendant sum. Hence its remaining transform is
+\[
+ R_3=\frac3{k+2}\left(\frac13+\frac2{3k}\right)=\frac1k.
+\]
+With four root lineages, the first interval contributes four pendant paths, after which the same three-lineage argument applies:
+\[
+ R_4=\frac6{2k+4}R_3=\frac3{k(k+2)}.
+\]
+Each of the three unrooted splits receives $R_4/3$ by exchangeability. Counting the final interval twice for a rooted caterpillar is essential: suppressing the root concatenates two paths on the pendant branch opposite the three-leaf clade.
+
+For a rooted balanced species tree, let $x,y$ be the lengths of its two cherry populations, so $x+y=f$, and put $u=e^{-kx}$, $v=e^{-ky}$. After removing the fixed pendant factor $g$, the true and one false mass are respectively
+\[
+ \frac{(1-u)(1-v)}{k^2}
+ +\frac{1-u}{k}vR_3+u\frac{1-v}{k}R_3+uv\frac{R_4}{3},
+ \qquad uv\frac{R_4}{3}.
+\]
+The first three terms are exactly the two, one, and one early-merger cases. Substitution gives $c_k(uv)+b_k(uv)$ and $b_k(uv)$.
+
+For a rooted caterpillar, let its isolated cherry population have length $f$, and let the following three-lineage population have arbitrary length $y\geq0$. Put $u=e^{-kf}$ and $v=e^{-(k+2)y}$. In the absence of an isolated-cherry merger, each of the three possible first pairs receives the same integrated mass
+\[
+ u\left(\frac{1-v}{k+2}R_3+v\frac{R_4}{3}\right)
+       =\frac{u}{k(k+2)}.
+\]
+This includes a first merger before or after the last species divergence. If that first merger occurs before the divergence, a second merger before the divergence changes neither the final expression nor the quartet split: its probabilities sum to one, and the remaining two-singleton transform is $1/k$. An isolated-cherry merger adds $I_k(f)R_3=(1-u)/k^2$ only to the true split. The parameter $y$ cancels. These are all histories, and the two rooted shapes exhaust the possibilities.
+\end{proof}
+
+The library defines the integrated histories exactly as in this proof and verifies every displayed history reduction. Its formal boundary is the finite, already-integrated Kingman model: it does not construct a continuous-time probability space in Lean. An independent checker constructs the literal four-lineage partition process with the pendant-path reward and evaluates its matrix exponential, without using Proposition~\ref{prop:mass} in the transitions.
+
+\begin{theorem}[Coalescent contrast increases under length tilting]\label{thm:tilt}
+For $k\geq1$, $f\geq0$, define
+\[
+ r_k(f)=\frac{k+2}{k}(e^{kf}-1),\qquad
+ \eta_k(f)=\frac{r_k(f)}{r_k(f)+3},\qquad \theta(f)=1-e^{-f}.
+\]
+The normalized masses of Proposition~\ref{prop:mass} are
+$((1+2\eta_k)/3,(1-\eta_k)/3,(1-\eta_k)/3)$, and
+$\eta_k(f)\geq\theta(f)$. For $k>1$ and $f>0$ the inequality is strict.
+\end{theorem}
+
+\begin{proof}
+Normalizing gives $\eta_k=c_k/t_k$; division of $c_k$ by $b_k$ gives $r_k$. For $k\geq1$ and $f\geq0$,
+\begin{equation}\label{expbound}
+       e^{kf}-1\geq k(e^f-1).
+\end{equation}
+For completeness, $1-f\leq e^{-f}$ implies $e^f-1\leq fe^f$, while
+$e^{(k-1)f}\geq1+(k-1)f$. Multiplying the latter by $e^f$ proves~\eqref{expbound}. Consequently
+$r_k(f)\geq(k+2)(e^f-1)\geq3(e^f-1)$, with strictness in the last inequality when $k>1,f>0$. The increasing map $r\mapsto r/(r+3)$ sends $3(e^f-1)$ to $\theta(f)$.
+\end{proof}
+
+\section{The full calibrated-error consistency region}
+For one class $(a,p)$, the expected support score of reported split $i$ under true masses $m_j$ is $\sum_jm_jK_{ij}^2$: one factor $K_{ij}$ is the report probability and one is its support.
+Define, for a rival $j=1$ or $2$,
+\begin{align*}
+ C_j&=a^2+\frac23a(1-a)(2p_0+p_j),\\
+ D_j&=(p_0-p_j)\left(\frac23a(1-a)+(1-a)^2(p_0+p_j)\right).
+\end{align*}
+
+\begin{proposition}[Exact gap]\label{prop:gap}
+The support-only true-minus-rival gap is $C_j\theta+D_j$.
+The hybrid gap is
+\begin{equation}\label{hybridgap}
+        g\,t_k(e^{-kf})\big(C_j\eta_k(f)+D_j\big).
+\end{equation}
+Both formulas also hold for a finite mixture of error classes, replacing $C_j,D_j$ by their mixture averages. The prefactor in~\eqref{hybridgap} is strictly positive for finite $f,L$ and $\lambda\geq0$.
+\end{proposition}
+
+\begin{proof}
+Expand the three terms $\sum_j m_jK_{ij}^2$ and subtract the rival score. The difference is affine in the coalescent contrast, with the coefficients displayed above. Proposition~\ref{prop:mass} and Theorem~\ref{thm:tilt} identify the normalized masses and their common multiplier. Independence of the error class from the metric genealogy permits the same multiplier for every class. Finite averaging gives the last assertion. Positivity follows from $b_k(z)>0$ and $c_k(z)\geq0$ when $k>0$ and $0<z\leq1$.
+\end{proof}
+
+\begin{theorem}[Support consistency is preserved]\label{thm:preserve}
+Assume the observation model of Section~1, with a common multiplier $\lambda\geq0$. If the expected support score of the species quartet strictly exceeds each rival, its expected hybrid score also strictly exceeds each rival. This holds for every finite mixture of calibrated reset channels and every $f>0$.
+It also holds for an arbitrary finite mixture of nonnegative locus rates independent of the error class and of the metric genealogy. No upper bound on the variance of those rates is needed.
+\end{theorem}
+
+\begin{proof}
+Each $C_j$ is nonnegative, as are its finite mixture averages. Therefore
+$C_j\eta_k+D_j\geq C_j\theta+D_j$. Multiply by the positive prefactor. With an independent finite rate mixture, apply this argument separately at each rate and take a nonnegative average; at least one mixture weight is positive. This is a consistency statement about signs of expectations, not a finite-sample risk or signal-to-noise comparison.
+\end{proof}
+
+\begin{proposition}[Exact threshold]\label{prop:threshold}
+For any class or finite class mixture with $C_j>0$, the hybrid strictly prefers the species quartet to rival $j$ exactly when
+\[
+                  \eta_k(f)>-D_j/C_j.
+\]
+The two inequalities, one for each rival, characterize the entire strict-consistency region in this model. When $C_j=0$, the corresponding comparison is simply $D_j>0$.
+\end{proposition}
+
+\begin{proof}
+The positive prefactor in~\eqref{hybridgap} does not change the sign. Solving the affine inequality gives the result. The zero-slope case is immediate from the same formula.
+\end{proof}
+
+\section{All monotone length weights and a sharp converse}\label{sec:generalweights}
+Write $\ell_*=L+2T$ for the unscaled true gene-quartet pendant sum; the excess $T$ is nonnegative. For $t\geq0$ put
+\begin{align}
+ c_f(t)&=e^{-t}\min\{t,f\},&
+ b_f(t)&=\tfrac12 e^{-t}\bigl(1-e^{-2(t-f)}\bigr)\mathbf1_{t\geq f},
+ \label{densities}\\
+ D_f(t)&=c_f(t)+3b_f(t),&
+ h_f(t)&=\frac{f}{f+\tfrac32(1-e^{-2\max\{t-f,0\}})}.
+ \label{conditional}
+\end{align}
+The value $h_f(0)=1$ is an innocuous version at a null event. Let $\mu_f$ denote the probability measure on $[0,\infty)$ with density $D_f$.
+
+\begin{proposition}[Joint density and conditional concordance]\label{prop:density}
+The joint densities of $(T,J)$ for $J=0,1,2$ are respectively
+\[
+                         (c_f+b_f,b_f,b_f).
+\]
+For $t>0$, $D_f(t)>0$, and the conditional topology probabilities are
+\[
+ \Prob(J=0\mid T=t)=\frac{1+2h_f(t)}3,\qquad
+ \Prob(J=j\mid T=t)=\frac{1-h_f(t)}3\quad(j=1,2).
+\]
+The function $h_f$ is nonincreasing, equals one on $[0,f]$, and satisfies
+\[
+            0<\frac{f}{f+3/2}\leq h_f(t)\leq1,
+       \qquad \int h_f\,d\mu_f=1-e^{-f}=\theta(f).
+\]
+\end{proposition}
+
+\begin{proof}
+For $s\geq0$ and $k=1+s$, elementary integration gives
+\begin{align*}
+ \int_0^\infty e^{-st}c_f(t)\,dt
+ &=\int_0^f te^{-kt}\,dt+f\int_f^\infty e^{-kt}\,dt
+   =\frac{1-e^{-kf}}{k^2},\\
+ \int_0^\infty e^{-st}b_f(t)\,dt
+ &=\frac12\int_f^\infty e^{-kt}\bigl(1-e^{-2(t-f)}\bigr)\,dt
+   =\frac{e^{-kf}}{k(k+2)}.
+\end{align*}
+The integral of $c_f+3b_f$, the sum of the three topology densities, is one at $s=0$. Proposition~\ref{prop:mass}, with $s=2\lambda$ and the fixed factor $e^{-\lambda L}$ removed, gives precisely these Laplace transforms for the actual topology subprobability measures of $T$. Uniqueness of Laplace transforms of finite measures on $[0,\infty)$ identifies the claimed law~\cite[Proposition~1.2]{bernstein}.
+
+For $0<t\leq f$, the discordant density is zero. For $t>f$, division by $D_f(t)$ gives~\eqref{conditional}. The denominator of $h_f$ increases from $f$ toward $f+3/2$, proving its monotonicity and bounds. The identity $D_fh_f=c_f$ gives $\int h_f\,d\mu_f=\int c_f\,dt=1-e^{-f}$. Positivity follows directly from~\eqref{densities}.
+\end{proof}
+
+The Laplace integration and probability-law identification in this proof are stated analytical bridges. Lean proves the pointwise density normalization, positivity, conditional bounds, and monotonicity from the explicit functions~\eqref{densities}--\eqref{conditional}. Its integral theorems below accept the mean identity $\int h_f\,d\mu_f=\theta(f)$ explicitly; they do not silently assume a formal MSC construction.
+
+Call a weight $w:[0,\infty)\to[0,\infty)$ \emph{admissible} if it is measurable and
+\[
+     0<Z_w:=\int w\,d\mu_f<\infty.
+\]
+Define $\eta_w=Z_w^{-1}\int wh_f\,d\mu_f$. Conditional expected weights can be used here as well, provided they are the same for every topology and channel class at the given $T$.
+
+\begin{theorem}[General length weights]\label{thm:generalweights}
+For every admissible $w$, the length-weighted true topology masses are
+\[
+        Z_w\left(\frac{1+2\eta_w}3,\frac{1-\eta_w}3,
+                           \frac{1-\eta_w}3\right),
+       \qquad \eta_w\geq\frac{f}{f+3/2}>0.
+\]
+Consequently the true species quartet remains the unique largest latent topology mass even for nonmonotone $w$. If $w$ is nonincreasing, then $\eta_w\geq\theta(f)$. Such a weight preserves strict support consistency for every independent finite mixture of calibrated reset channels. More generally, any two integrable nonincreasing functions $w,d$ with integrable product, positive $\int w\,d\mu_f$, and positive $\int d\,d\mu_f$ satisfy $\int wd\,d\mu_f>0$.
+
+If an admissible weight is supported on $[0,f]$, then $\eta_w=1$: every retained true quartet is concordant. In particular, the oracle cutoff $w(t)=\mathbf1_{0\leq t\leq u}$, $0<u\leq f$, has $Z_w=1-(u+1)e^{-u}>0$ and this property.
+\end{theorem}
+
+\begin{proof}
+Integrate the normalized density identity in Proposition~\ref{prop:density}; linearity gives the three weighted masses. Its lower bound on $h_f$ gives the lower bound on $\eta_w$. The remaining assertion is Chebyshev's association inequality for two nonincreasing functions on a probability space. For completeness, for every $s,t$,
+\[
+                  (w(s)-w(t))(d(s)-d(t))\geq0.
+\]
+Integrate first in $t$. The result is
+\[
+ w(s)d(s)-w(s)\!\int d\,d\mu_f-d(s)\!\int w\,d\mu_f
+                                      +\int wd\,d\mu_f\geq0.
+\]
+Its integral in $s$ is $2(\int wd\,d\mu_f-\int w\,d\mu_f\int d\,d\mu_f)\geq0$. All terms are integrable under the stated hypotheses, so no product-measure interchange is needed. Taking $d=h_f$ and dividing by $Z_w$ proves $\eta_w\geq\theta(f)$. This probability-integral argument is proved directly in Lean.
+
+For one calibrated channel the actual weighted score gap equals
+\begin{equation}\label{generalgap}
+ \int w(t)\bigl(C_jh_f(t)+D_j\bigr)\,d\mu_f(t)
+                         =Z_w(C_j\eta_w+D_j).
+\end{equation}
+Both equality and the affine monotonicity hold also after finite independent channel averaging. Since $C_j\geq0$, the support gap $C_j\theta+D_j>0$ implies~\eqref{generalgap} is positive. Finally, $h_f=1$ on the support of the cutoff; its stated normalizer follows by integrating $te^{-t}$ from zero to $u$. These cutoff values are an oracle benchmark because the threshold uses the unknown species parameters $f,L$.
+\end{proof}
+
+\begin{theorem}[Sharp weight criterion for universal reset preservation]\label{thm:sharpweight}
+Fix $f>0$ and an admissible $w$. The following are equivalent:
+\begin{enumerate}
+\item $\eta_w\geq\theta(f)$.
+\item Every calibrated reset channel that has the species quartet as its strict support-score winner also has it as its strict $w$-weighted support-score winner.
+\item The same preservation holds for every independent finite mixture of calibrated reset channels.
+\end{enumerate}
+If $\eta_w<\theta(f)$, a single valid calibrated reset channel has a strict correct support winner and a strictly incorrect weighted comparison.
+\end{theorem}
+
+\begin{proof}
+Equation~\eqref{generalgap} and $C_j\geq0$ give (1)$\Rightarrow$(3), and a one-class mixture gives (3)$\Rightarrow$(2). For the converse put $\theta=\theta(f)$, $\eta=\eta_w$, and $\tau=(\eta+\theta)/2\in(0,1)$. Choose
+\[
+        p=(0,1,0),\qquad
+        a=\frac{3}{2+\tau+\sqrt{1+7\tau+\tau^2}}.
+\]
+Direct algebra gives $1/2<a<1$, $C_1=(a^2+2a)/3>0$, and $C_1\tau+D_1=0$. Thus the support gap against rival~1 is $C_1(\theta-\tau)>0$ and its weighted gap is $Z_wC_1(\eta-\tau)<0$. The support gap against rival~2 is $a^2\theta>0$, so this is an actual correct support winner, not merely one positive comparison. Both rival-2 scores are also strictly below their corresponding true scores whenever the contrast is positive. This proves the claimed strict reversal and excludes (2).
+\end{proof}
+
+For example, the increasing tail cutoff $w(t)=\mathbf1_{t\geq f}$ has signal integral $fe^{-f}$ and each discordant integral $e^{-f}/3$. Hence $\eta_w=f/(f+1)<1-e^{-f}$ for every $f>0$, using $e^f>1+f$. Theorem~\ref{thm:sharpweight} supplies a calibrated support-consistent channel reversed by this concrete weight. The exact universal criterion is the contrast inequality; nonincreasing weights are a broad sufficient class, not a necessary pointwise shape condition.
+
+\section{Noisy estimated lengths}\label{sec:noisy}
+Keep the channel class independent of the true metric genealogy, but replace retained true length by a reported total pendant length $\widehat\ell$. Assume, conditional on $T=t$, that
+\begin{equation}\label{kernelcondition}
+ \E[e^{-\widehat\ell}\mid T=t,J,\text{channel class},I]=w(t),
+\end{equation}
+where $I$ is the reported split and the same measurable function $w$ applies to every value on the left. Equality of these conditional means suffices; full conditional independence of the length-noise kernel is one way to ensure it.
+
+\begin{theorem}[Monotone estimated-length kernels]\label{thm:noisy}
+If the weight in~\eqref{kernelcondition} is admissible and nonincreasing, every support-consistent finite calibrated channel mixture is consistent after multiplication by $e^{-\widehat\ell}$. A sufficient condition is a common representation $\widehat\ell=F(T,U)$, where the auxiliary noise $U$ has a fixed law independent of the genealogy and the entire topology-reporting experiment (including the channel class and the random reported split), and $t\mapsto F(t,u)$ is nondecreasing for each $u$. Assume the indicated exponential integrals are finite and the resulting weight admissible. No unbiasedness, small-error, or variance condition is needed.
+\end{theorem}
+
+\begin{proof}
+Conditional expectation reduces the score gap to~\eqref{generalgap}, by~\eqref{kernelcondition}. Under the sufficient coupling, $s\leq t$ implies $e^{-F(t,u)}\leq e^{-F(s,u)}$ for every $u$. Monotonicity of the integral gives $w(t)\leq w(s)$. Apply Theorem~\ref{thm:generalweights}. Lean proves this integral-monotonicity step and the resulting weighted-margin theorem; the conditional-expectation reduction is the stated observation-model bridge.
+\end{proof}
+
+One concrete positive-length observation law is
+\[
+ \widehat\ell=\max\{\epsilon,A(U)(L+2T)+B(U)\},
+                    \qquad \epsilon>0,\quad A(U)\geq0,
+\]
+with measurable finite $A,B$ and arbitrary noise distribution. It has $0<w\leq e^{-\epsilon}$ and the required monotonicity, even with large bias or heavy-tailed $A,B$. Allocate the reported total across four positive pendant edges (for example equally), retain a positive internal edge, and use the reported split. This constructs genuine four-taxon metric inputs without exact length retention. Independent nonnegative locus-rate mixtures are another instance of the same monotone conditional-weight principle. A noise law depending on true length is also permitted whenever its conditional expected exponential weight satisfies~\eqref{kernelcondition} and is nonincreasing; a fixed-noise coupling is only a sufficient test.
+
+\section{Strict gain and a sharp independence boundary}
+All numbers in the following examples are exact. Take $f=L=\log2$. This is realized by a balanced species quartet with each pendant edge $\log2/4$ and each of its two rooted internal branches $\log2/2$. Let $p=(0,2/3,1/3)$, which is permitted by the source bias model with $\beta=1$.
+
+\begin{theorem}[Rescue and reversal]\label{thm:examples}
+\textup{(a)} For one class with $a=1/2$ and $\lambda=1$, support-only scores and hybrid scores are
+\[
+ \left(\frac16,\frac5{24},\frac7{72}\right),\qquad
+ \left(\frac{19}{1440},\frac{239}{25920},\frac{89}{25920}\right).
+\]
+Support-only has the wrong unique winner, whereas the hybrid has the correct unique winner.
+
+\textup{(b)} Draw $(a,\lambda)=(1,2)$ with probability $2/3$, and $(a,\lambda)=(0,1)$ with probability $1/3$, independently of the true metric genealogy. The error parameters and rates are now correlated. Support-only scores and hybrid scores are
+\[
+ \left(\frac49,\frac7{27},\frac4{27}\right),\qquad
+ \left(\frac{37}{5600},\frac{5009}{544320},\frac{1313}{544320}\right).
+\]
+Support-only has the correct unique winner, but hybrid weighting has the wrong unique winner, with true-minus-rival gap $-1009/388800$.
+\end{theorem}
+
+\begin{proof}
+The unweighted true masses are $(2/3,1/6,1/6)$. Proposition~\ref{prop:mass} gives length-weighted masses
+$(19/360,1/240,1/240)$ at $\lambda=1$, and
+$(111/11200,1/4480,1/4480)$ at $\lambda=2$.
+Substitute these in the literal three-state calibrated score and, in (b), take the indicated mixture. Direct rational arithmetic yields the stated values and strict inequalities.
+\end{proof}
+
+Part (b) uses positive constant-within-locus rates and calibrated supports on genuine reported quartet trees. It establishes that aggregate support consistency alone is insufficient when rate and quality depend on each other. It is not claimed to meet the source paper's special small-variance condition for its separate signal-to-noise theorem, nor to refute the source's informal conjecture under every possible set of additional assumptions. If each rate stratum is separately support-consistent, Theorem~\ref{thm:preserve} applies within each stratum and the conclusion survives arbitrary correlation.
+
+\section{From quartet gaps to the full objective}
+\begin{proposition}[Finite score and perturbation guarantees]\label{prop:global}
+Let $\mathcal Q$ be any finite quartet coordinate set and $t$ a target assignment of one of three splits to each coordinate. If at every coordinate the target split has strictly greater score than either rival, $t$ uniquely maximizes the sum of the coordinate scores over every candidate family containing $t$ whose assignment map is injective. Further, if a target-minus-rival gap is at least $\delta>0$, perturbing each of those two scores by at most $\epsilon$ preserves its sign whenever $2\epsilon<\delta$.
+\end{proposition}
+
+\begin{proof}
+A distinct assignment differs in at least one coordinate. Every difference contributes a positive score loss, and unchanged coordinates contribute zero. Sum these inequalities. For perturbations, the pairwise gap decreases by at most $2\epsilon$.
+\end{proof}
+
+For binary unrooted species trees, the full set of displayed quartets determines the tree; the usual full-quartet objective therefore satisfies the injectivity premise~\cite{astral}. With independent identically distributed loci in the stated observation model, the integrable weighted scores satisfy the strong law (the original exponential scores are bounded). Finitely many coordinates and Proposition~\ref{prop:global} then give consistency of exact score maximization for any fixed number of species whenever a coherent joint observation law with the required marginals exists. Independence between different quartets within a locus is unnecessary. These standard probabilistic and tree-reconstruction facts are cited background, not additional Lean formalizations. The four-taxon models are fully realizable as described in Sections~1 and~\ref{sec:noisy}.
+
+\section{Formal correspondence and remaining scope}
+\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.65\textwidth}}
+\toprule
+Paper claim & Lean declarations in \texttt{HybridConsistency}\\
+\midrule
+\endhead
+Proposition~\ref{prop:mass} & \texttt{three\_lineage\_laplace}, \texttt{four\_lineage\_laplace}, \texttt{balanced\_history\_formula}, \texttt{caterpillar\_history\_formula}\\
+Theorem~\ref{thm:tilt} & \texttt{exponential\_power\_bound}, \texttt{tilt\_odds\_dominates}, \texttt{tilt\_contrast\_dominates}, \texttt{tilt\_contrast\_strict}, \texttt{contrast\_from\_mass}, \texttt{normalized\_mass\_formula}\\
+Proposition~\ref{prop:gap} & \texttt{calibrated\_gap\_formula}, \texttt{hybrid\_gap\_formula}, \texttt{hybrid\_gap\_formula\_second}, \texttt{mixture\_gap\_linear}, \texttt{score\_scaling}, \texttt{mass\_positive}\\
+Theorem~\ref{thm:preserve} & \texttt{actual\_hybrid\_preserves\_support}, \texttt{mixture\_preserves\_support}, \texttt{rate\_mixture\_preserves\_support}\\
+Proposition~\ref{prop:threshold} & \texttt{affine\_threshold}, \texttt{affine\_zero\_slope}, \texttt{exact\_threshold}\\
+Proposition~\ref{prop:density}, pointwise claims & \texttt{density\_positive}, \texttt{density\_normalization}, \texttt{conditional\_contrast\_bounds}, \texttt{conditional\_contrast\_antitone}, \texttt{short\_length\_contrast}, \texttt{density\_calibrated\_gap}\\
+Theorem~\ref{thm:generalweights}, integral and score claims & \texttt{associated\_integral\_bound}, \texttt{antitone\_integral\_bound}, \texttt{antitone\_margin\_preservation}, \texttt{monotone\_weight\_contrast}, \texttt{arbitrary\_weight\_contrast\_floor}, \texttt{short\_cutoff\_contrast\_one}, \texttt{affine\_weighted\_integral}, \texttt{monotone\_length\_preserves\_support}\\
+Theorem~\ref{thm:sharpweight} & \texttt{threshold\_quality\_realizes}, \texttt{lower\_contrast\_reset\_reversal}, \texttt{reset\_preservation\_iff}, \texttt{general\_contrast\_mixture\_preservation}\\
+Theorem~\ref{thm:noisy}, monotone kernel and gap & \texttt{estimated\_length\_kernel\_antitone}, \texttt{monotone\_length\_preserves\_support}\\
+Theorem~\ref{thm:examples} & \texttt{exact\_example\_parameters}, \texttt{strict\_rescue\_example}, \texttt{correlated\_rate\_reversal}\\
+Proposition~\ref{prop:global} & \texttt{finite\_assignment\_optimal}, \texttt{finite\_tree\_family\_optimal}, \texttt{margin\_stability}\\
+\bottomrule
+\end{longtable}
+\normalsize
+The Lean files are source-reviewed proof drafts with no admitted proofs in the library or Solution; compilation and kernel replay have not been run. The finite-history formal model starts at the explicit integrated expressions. The extension uses actual Mathlib probability measures and Bochner integrals: association, weighted contrasts, weighted affine margins, and estimated-kernel monotonicity are proved with their integrability hypotheses. Density functions and normalized conditional masses are explicit shared definitions.
+
+The following analytical bridges are not represented as additional Lean theorems: constructing the continuous-time MSC and its nonnegative excess-length variable; evaluating the elementary Laplace and cutoff integrals; identifying its probability law by uniqueness of Laplace transforms; reducing the noisy observation model by conditional expectation; and applying the strong law and classical quartet determination theorem. In particular, \texttt{monotone\_length\_preserves\_support} takes the mean-contrast identity as an explicit hypothesis. No omitted bridge is introduced as an axiom in the proof library. All formalized statements use the paper's definitions and hypotheses, or explicitly more general measure-integral hypotheses. The sharp reset criterion is proved for the actual three-state calibrated channel, including the second-rival check in its counterexample.
+
+General lineage-specific rate changes outside the monotone conditional-weight condition, error mechanisms depending on the metric genealogy, topology-dependent or nonmonotone estimated-length errors, and a coherent all-taxon construction for arbitrary error channels remain open. The sharp criterion settles the whole admissible-weight class under the stated common-weight calibrated model, and the noisy-kernel theorem removes the earlier exact-length-retention restriction within that class. The paper does not assert finite-sample superiority of the hybrid or prove behavior of every wASTRAL candidate-space heuristic. These limits preserve the original question's broad status as partial.
+
+\begin{thebibliography}{9}
+\bibitem{zm} C. Zhang and S. Mirarab. Weighting by gene tree uncertainty improves accuracy of quartet-based species trees. \emph{Molecular Biology and Evolution} 39(12), msac215, 2022. \url{https://doi.org/10.1093/molbev/msac215}.
+\bibitem{astral} S. Mirarab, R. Reaz, M. S. Bayzid, T. Zimmermann, M. S. Swenson, and T. Warnow. ASTRAL: genome-scale coalescent-based species tree estimation. \emph{Bioinformatics} 30(17), i541--i548, 2014. \url{https://doi.org/10.1093/bioinformatics/btu462}.
+\bibitem{bernstein} R. L. Schilling, R. Song, and Z. Vondra\v{c}ek. \emph{Bernstein Functions: Theory and Applications}, second edition. De Gruyter, 2012. Proposition~1.2. \url{https://doi.org/10.1515/9783110269338}.
+\end{thebibliography}
+\end{document}

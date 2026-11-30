@@ -1,0 +1,473 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\U}{\mathcal U}
+\title{Finite metric geometry inside tropical tree space:\\
+obstructions to radial kernels and energy statistics}
+\author{Research draft prepared under the direction of The-Anh Vu-Le}
+\date{November 29, 2026 \quad\textbf{Status: Partial}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We address the kernel and energy-statistics part of the programme of reinterpreting
+statistical methods in tropical tree space. Every finite metric on $q$ points has an
+explicit isometric realization by positive, fully resolved, rooted caterpillars on
+$q+1$ taxa, all with the same labelled topology and, if desired, the same physical
+diameter. The distance-column embedding in tropical projective space is classical;
+the ordered height construction places it in this restricted phylogenetic class.
+Without any regularity assumption, radial profiles valid for every taxon count are
+exactly a nonnegative constant plus a nonnegative nugget at zero distance. Continuity
+at zero forces a constant. A second realization embeds every finite supremum-norm
+configuration in three dimensions into one strict caterpillar topology on each fixed
+$n\geq7$ taxa; Misiewicz's classical theorem then forces every continuous radial
+PSD profile to be constant already at each such fixed $n$.
+Every positive power of tropical distance fails conditional negative definiteness
+on some such single-topology sample. Separately, an eight-point four-taxon example
+already makes tropical energy distance negative and the Laplace Gram matrix
+indefinite. The negative-type obstruction persists for positive binary trees of
+equal diameter at every taxon count at least four. All new algebraic and coordinate
+claims have matching, source-reviewed Lean drafts. They have not been compiled.
+The broader statistical programme remains open.
+\end{abstract}
+
+\section{Question, conventions, and prior work}
+
+Catalogue question \texttt{monod2026.3}, from Section~6 of
+Monod--Lin--Yoshida--Kang~\cite{monod}, asks for exact statistical methods based on
+the tropical metric. Although its journal publication is dated 2026, the preprint
+first appeared in 2018. One natural attempted transfer replaces Euclidean distance
+by tropical distance in energy statistics or in a radial covariance kernel. These
+transfers require positivity properties beyond the metric axioms.
+
+For $u,v\in\R^e/\R\one$, use
+\[
+ d_{\tr}(u,v)=\max_k(u_k-v_k)-\min_k(u_k-v_k)
+             =\max_{k,l}\{(u_k-v_k)-(u_l-v_l)\}.                 \tag{1}
+\]
+For $n$ labelled leaves, $e=\binom n2$, and coordinates are off-diagonal pairwise
+distances. The subset $\U_n$ consists of ultrametrics: on every triple, the maximum
+of its three distances is attained at least twice. Positive coordinates with
+exactly two maximal distances on every triple describe fully resolved equidistant
+trees with positive pendant and internal lengths. This standard correspondence is
+used as geometric background; Lean works directly with these coordinate conditions.
+The broader palm space also contains nonclock tree metrics, so all obstructions
+inside $\U_n$ apply there as well.
+
+A symmetric finite distance matrix $D$ is conditionally negative definite (CND) when
+$c^TDc\leq0$ for every real vector $c$ with $\sum_i c_i=0$. A kernel $K$ is positive
+semidefinite (PSD) when $c^TKc\geq0$ without the zero-sum restriction. Schoenberg's
+classical theorem connects CND distances to the PSD kernels $\exp(-tD)$ for all
+$t>0$~\cite{schoenberg}. The role of negative type in metric statistics is developed
+by Lyons~\cite{lyons}. Our finite certificates do not assume these equivalences.
+
+Johnson--Kambites, Corollaries~5.7--5.8~\cite{johnson}, already realize every finite
+metric in tropical projective space; their Hilbert metric is half of (1).
+We explicitly credit this distance-column argument. The contribution here is its
+realization inside one strict rooted tree topology, the resulting tree-space
+consequences of classical radial-kernel restrictions, and small exact phylogenetic
+counterexamples. Misiewicz~\cite{misiewicz} already proved that continuous
+norm-radial PSD functions on $\ell_\infty^3$ are constant. We do not claim the
+ambient embedding, generic radial-kernel impossibility, Schoenberg theory, or
+Gaussian feature kernels as new.
+
+The repository audit excluded earlier work on tropical medians, Stiefel spaces,
+principal polytopes, and the radial probability laws of PR~275. Searches of primary
+sources for tropical negative type, radial PSD kernels, finite-metric embeddings,
+and fixed caterpillar realizations found the antecedents above but no matching
+restricted-tree result. This is a recorded novelty search, not a novelty guarantee.
+
+\section{Every finite metric inside one caterpillar topology}
+
+Let $D=(d_{ij})_{1\leq i,j\leq q}$ be a finite pseudometric: it is symmetric,
+nonnegative, zero on the diagonal, and satisfies the triangle inequality. A metric
+is the special case with strictly positive off-diagonal entries. Choose any
+$R\geq\max_{i,j}d_{ij}$ and set $B=R+1$. For each observation $i$, define
+\[
+ h_k(i)=Bk+\tfrac12d_{ik},\qquad 1\leq k\leq q.               \tag{2}
+\]
+On leaves $0,1,\ldots,q$, give the pair $a<b$ the distance $h_b(i)$.
+Thus leaves $0,1$ form a cherry and leaves $2,3,\ldots,q$ attach in that order.
+
+\begin{theorem}[Fixed-topology realization]\label{thm:embed}
+Construction (2) gives positive fully resolved rooted caterpillars $T_i$ with one
+common labelled topology, and
+\[
+                   d_{\tr}(T_i,T_j)=d_{ij}.                    \tag{3}
+\]
+The trees may additionally be chosen to have a common physical diameter.
+The construction uses $q+1$ taxa and accepts arbitrary finite metrics, without an
+upper bound on $q$.
+\end{theorem}
+\begin{proof}
+All heights are positive. For consecutive indices,
+$h_{k+1}(i)-h_k(i)\geq B-R/2>0$. For $a<b<c$, the pairwise distances are
+$h_b(i)<h_c(i)=h_c(i)$, so the asserted strict ultrametric conditions hold.
+
+The baseline cancels between observations. By the triangle inequality,
+\[
+ -\tfrac12 d_{ij}\leq h_k(i)-h_k(j)
+   =\tfrac12(d_{ik}-d_{jk})\leq\tfrac12d_{ij}.
+\]
+The lower and upper endpoints are attained at $k=i$ and $k=j$, respectively.
+Every height occurs among the leaf-pair coordinates, so coordinate repetition
+does not change their range. This proves (3).
+
+For a common diameter, choose $C\geq\max_i h_q(i)$ and replace each height by
+$h'_k(i)=h_k(i)-h_q(i)+C$. The heights remain positive and strictly increasing,
+the largest height is $C$, and each tree's coordinate vector has changed by one
+constant. Equation (1) is invariant under these separate projective shifts.
+\end{proof}
+
+The construction is explicit and rational for rational $D$. It needs $O(q^2)$
+arithmetic work to construct all height lists. Writing all $q$ dense pairwise-distance
+matrices takes $O(q^3)$ work, matching their output size. These operation counts are
+elementary implementation accounting, not additional formal targets.
+
+\section{Radial profiles valid for every taxon count}
+
+The first classification ranges over all taxon counts. The subsequent
+supremum-norm bridge gives an additional consequence for fixed $n\geq7$.
+
+For an integer $m\geq1$ and $r>0$, take two groups $A,B$ of $m$ points. The distance
+between distinct points in the same group is $2r$, and that between groups is $r$.
+These are the shortest-path distances in a complete bipartite graph with edge
+length $r$. Put $c=1$ on $A$ and $c=-1$ on $B$.
+
+\begin{lemma}[Exact two-group certificate]\label{lem:group}
+The displayed distances form a metric, $\sum c_i=0$, and for any profile $\psi$,
+\[
+ c^T\bigl[\psi(d_{ij})\bigr]c
+ =2m\{\psi(0)+(m-1)\psi(2r)-m\psi(r)\}.                    \tag{4}
+\]
+If $\psi(r)>\psi(2r)$, the right side is negative whenever
+\[
+       m>\frac{\psi(0)-\psi(2r)}{\psi(r)-\psi(2r)}.          \tag{5}
+\]
+\end{lemma}
+\begin{proof}
+Every nonzero distance is $r$ or $2r$, and the only largest distance can be
+traversed using two cross edges. Count the $2m$ diagonal entries, the
+$2m(m-1)$ ordered within-group entries, and the $2m^2$ ordered cross entries.
+This gives (4); rearrangement gives (5).
+\end{proof}
+
+\begin{theorem}[Universal radial profiles, including discontinuous profiles]\label{thm:constant}
+Let $\psi:\R\to\R$ be arbitrary. The kernel
+$K(u,v)=\psi(d_{\tr}(u,v))$ is PSD on every finite sample of strict caterpillar
+trees, for every number of taxa, if and only if there are constants $A\geq B\geq0$
+such that $\psi(0)=A$ and $\psi(r)=B$ for every $r>0$. The same characterization
+holds if all rooted ultrametrics, or the full palm spaces, replace the caterpillars.
+If $\psi$ is continuous at zero, then $A=B$.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:embed}, PSD on these caterpillars implies PSD on every finite
+metric. Generalize Lemma~\ref{lem:group} by giving each within-group distance
+the value $a$ and each cross distance the value $b$, where $0<a\leq2b$.
+The quadratic is $2m\{\psi(0)+(m-1)\psi(a)-m\psi(b)\}$. Arbitrarily large $m$
+therefore force $\psi(b)\leq\psi(a)$. Using both directions gives equality for
+positive radii whose ratio lies between $1/2$ and $2$. In particular,
+$\psi(kr)=\psi(r)$ for every positive integer $k$, by comparing successive multiples.
+Given arbitrary $r,s>0$, choose $kr\geq s$ and apply the scale inequality to
+$(a,b)=(s,kr)$ to obtain $\psi(r)\leq\psi(s)$. Reverse $r,s$ to obtain equality.
+
+Write the common positive-radius value as $B$ and put $A=\psi(0)$. Equilateral
+samples of size $m$ with all coefficients equal to one give
+$m\{A+(m-1)B\}\geq0$ for every $m$, so $B\geq0$. A two-point contrast gives
+$A\geq B$. Conversely, including repeated or projectively equal observations,
+partition the finite sample into its zero-distance classes $C$. The quadratic is
+\[
+ B\Bigl(\sum_i c_i\Bigr)^2+(A-B)\sum_C\Bigl(\sum_{i\in C}c_i\Bigr)^2\geq0.
+\]
+Thus the converse holds even for pseudometrics. Continuity at zero gives $A=B$.
+The inclusions of the three tree classes give the remaining statements.
+\end{proof}
+
+\begin{theorem}[A fixed seven-taxon bridge]\label{thm:cube}
+For every $n\geq7$ and every finite set of points in $(\R^3,\|\cdot\|_\infty)$,
+there is an isometric realization by positive fully resolved rooted caterpillars
+on $n$ taxa, all with one common labelled topology. A common physical diameter
+may also be imposed.
+\end{theorem}
+\begin{proof}
+Replace $x=(x_1,x_2,x_3)$ by
+$(x_1,-x_1,x_2,-x_2,x_3,-x_3)/2$. The range of the coordinate differences for
+$x,y$ is exactly $\|x-y\|_\infty$. For $n>7$, repeat the first coordinate until
+there are $n-1$ coordinates. Let $R$ bound every absolute input coordinate and add
+the common baseline $(R+1)k+R$ to height coordinate $k=1,\ldots,n-1$.
+The resulting heights are positive and strictly increasing; the difference
+between consecutive perturbed coordinates is at least $(R+1)-R=1$.
+The common baseline and coordinate repetitions preserve the range of differences.
+Apply the same caterpillar construction and common-height normalization as before.
+\end{proof}
+
+\paragraph{Consequence of Misiewicz's published theorem.}
+Theorem~\ref{thm:cube} implies that if a continuous radial profile is PSD on
+strict caterpillars for one fixed $n\geq7$, it is PSD on every finite subset of
+$\ell_\infty^3$. Misiewicz~\cite{misiewicz} then implies that it is constant.
+This is a tree-space consequence of an existing theorem. The formal targets prove
+the explicit finite coordinate bridge; they do not reprove or postulate
+Misiewicz's theorem as a Lean axiom.
+Combining this published consequence with Schoenberg's theorem also rules out
+CND for every positive power $d_{\tr}^p$ on each fixed $n\geq7$.
+
+\begin{corollary}[Every positive exponent has a finite obstruction]\label{cor:power}
+For every $p>0$ and $\lambda>0$, the profile $\exp(-\lambda r^p)$ gives an
+indefinite Gram matrix on some sample of positive fully resolved trees sharing one
+caterpillar topology and one diameter. Also, $d_{\tr}^p$ fails CND on some such sample.
+For the CND obstruction one may use $2m$ trees on $2m+1$ taxa whenever
+\[
+                 m>\frac{2^p}{2^p-1}.                       \tag{6}
+\]
+\end{corollary}
+\begin{proof}
+The exponential profile strictly decreases from $r=1$ to $r=2$, so
+Lemma~\ref{lem:group} gives an explicit finite negative Gram quadratic.
+For the powered distance, (4) becomes
+$2m\{(m-1)2^p-m\}>0$ when (6) holds. Apply
+Theorem~\ref{thm:embed} to the $2m$-point metric, followed by the common-diameter
+normalization. Neither assertion requires a fixed-dimensional embedding theorem.
+\end{proof}
+
+\section{A four-taxon obstruction with exact arithmetic}
+
+Use pair order $01,02,03,12,13,23$. Prepend three zeros to each row in the
+following table, and add $3$ to every coordinate to obtain positive ultrametrics.
+Projective translation leaves all distances unchanged.
+\[
+\begin{array}{c|rrr|r}
+ &12&13&23&c_i\\\hline
+A_1&-2&-1&-1&4\\
+A_2&-1&-2&-1&4\\
+A_3&-1&-1&-2&4\\
+B_1&-1&0&0&-8\\
+B_2&0&-1&0&-8\\
+B_3&0&0&-1&-8\\
+O&0&0&0&13\\
+C&0&0&-2&-1
+\end{array}                                                   \tag{7}
+\]
+
+\begin{proposition}[Eight exact observations]\label{prop:witness}
+For the observations (7), $\sum_i c_i=0$ and $c^TDc=4$.
+If $q\in[199/200,1)$, their radial Gram quadratic is
+\[
+ c^T[q^{d_{ij}}]c
+ =410-808q+382q^2+16q^3
+ =2(q-1)(8q^2+199q-205)<0.                                   \tag{8}
+\]
+In particular, for every $\lambda>0$, scaling all displayed distances by
+$1/(1000\lambda)$ makes $[\exp(-\lambda d_{ij})]$ indefinite.
+\end{proposition}
+\begin{proof}
+Every distance is the range of the six coordinate differences. Direct evaluation
+gives (8), and the same table gives $c^TDc=4$. On the stated interval,
+$8q^2+199q-205>0$. For the last assertion put $q=e^{-1/1000}$.
+The inequality $e^x\geq1+x$ gives $q\geq999/1000>199/200$, while $q<1$.
+Positive scaling preserves the ultrametric conditions and multiplies (1) by the
+same factor. The Lean draft checks the actual distance table and this exponential
+conversion, rather than assuming a kernel matrix independently of tree coordinates.
+\end{proof}
+
+The positive coefficients in (7) sum to $25$, as do the absolute values of the
+negative coefficients. Let $P$ put masses $4/25$ on each $A_i$ and $13/25$ on $O$;
+let $Q$ put masses $8/25$ on each $B_i$ and $1/25$ on $C$. For independent draws,
+the usual energy expression satisfies
+\[
+ 2\mathbb E d_{\tr}(X,Y)-\mathbb E d_{\tr}(X,X')-\mathbb E d_{\tr}(Y,Y')
+                 =-\frac4{625}<0.                            \tag{9}
+\]
+Thus this substitution does not define a nonnegative discrepancy between laws.
+
+\begin{proposition}[Binary trees at every larger taxon count]\label{prop:binary}
+There are eight positive, fully resolved equidistant trees with common diameter
+on every $n\geq4$ taxa for which the same coefficient vector has
+$c^TDc=171/100>0$, and the two probability laws above have energy
+$-171/62500<0$.
+\end{proposition}
+\begin{proof}
+For four taxa take the following integer matrix divided by $200$:
+\[
+\begin{pmatrix}
+600&600&600&200&400&400\\
+600&600&600&400&200&400\\
+600&600&600&400&400&200\\
+600&600&600&399&599&599\\
+600&600&600&599&399&599\\
+600&600&600&599&599&399\\
+600&600&600&598&599&599\\
+600&600&600&599&599&199
+\end{pmatrix}.                                                \tag{10}
+\]
+Every triple has one strictly smaller distance and two equal larger distances;
+every coordinate is positive. Direct rational evaluation gives the claimed
+quadratic and energy values. To add leaf $j\geq4$, give it distance $j$ from
+all preceding leaves. This appends an outer caterpillar branch, preserves strict
+resolution, and supplies the same new coordinate values to all observations.
+The old first coordinate already has difference zero between every two rows.
+Adding further zeros to their coordinate differences therefore preserves their
+maximum and minimum, proving the asserted isometry. The common diameter is
+$n-1$ (equal to $3$ when $n=4$).
+\end{proof}
+
+For perspective, the four-taxon threshold for CND of the unsquared metric is
+sharp. On three pairwise coordinates, writing $z=u-v$,
+\[
+ d_{\tr}(u,v)=\tfrac12(|z_1-z_2|+|z_1-z_3|+|z_2-z_3|).
+                                                               \tag{11}
+\]
+This is an $L^1$ pullback. The standard negative-type property of $L^1$ therefore
+proves the positive three-taxon case, including nonclock tree metrics. This is
+a classical background consequence, not a claimed new formal theorem here.
+The same formula applies to the three height coordinates of a fixed four-taxon
+caterpillar topology. Hence its unsquared distance is CND and its Laplace kernel
+is PSD. The four-taxon obstruction above uses several topologies; these statements
+are consistent.
+
+\begin{proposition}[The squared metric fails on a tripod]\label{prop:tripod}
+The three vectors $(-1,0,0),(0,-1,0),(0,0,-1)$ and the origin, with coefficients
+$(1,1,1,-3)$, have zero coefficient sum and squared-distance quadratic $6>0$.
+Adding $2$ to their coordinates gives positive three-taxon ultrametrics.
+\end{proposition}
+\begin{proof}
+Different nonzero rays have distance $2$ and every ray has distance $1$ to the
+origin. The quadratic is $6\cdot4-18\cdot1=6$.
+\end{proof}
+
+Classical Schoenberg theory, together with positive scaling, consequently rules
+out universally PSD tropical Gaussian kernels already on three-taxon ultrametrics.
+Likewise Proposition~\ref{prop:binary} rules out a universally valid Laplace kernel
+on positive binary ultrametrics for every fixed $n\geq4$. These two uses of the
+classical kernel/CND equivalence are identified background interpretations of
+the formal finite certificates.
+
+\section{A standard valid alternative and the scope of the obstruction}
+
+The centered coordinate map
+\[
+             F(u)=u-\frac1e\Bigl(\sum_k u_k\Bigr)\one          \tag{12}
+\]
+gives a simple practical alternative. Its Gaussian kernel is
+$\exp(-\gamma\|F(u)-F(v)\|_2^2)$, computed in $O(e)$ work per pair.
+
+\begin{proposition}[Properties of the centered coordinates]\label{prop:center}
+For $e\geq1$, $F(u+a\one)=F(u)$, and $F(u)=F(v)$ exactly when
+$u=v+a\one$ for some $a$. Centering commutes with every coordinate permutation.
+\end{proposition}
+\begin{proof}
+Adding $a$ to each coordinate adds $a$ to the mean, which cancels. Equality of
+the centered vectors says that $u_k-v_k$ is the same mean difference for every
+$k$. A permutation preserves the coordinate sum.
+\end{proof}
+
+The Euclidean Gaussian is a classical characteristic kernel~\cite{ziegel}.
+Its pullback through the continuous projectively injective map (12) is therefore
+characteristic on the projective tree coordinates. It is invariant under joint
+taxon relabelling because relabelling permutes coordinates. These standard kernel
+facts are credited background; the package formalizes the map's algebraic
+properties, not the general measure-theoretic Gaussian theorem. The alternative
+uses Euclidean feature distance, so it does not contradict
+Theorem~\ref{thm:constant}.
+
+The obstruction concerns covariance kernels, RKHS methods, and the nonnegativity
+of energy discrepancies. It does \emph{not} invalidate positive radial functions
+used as density profiles. Kernel density estimation, including tropical
+KDE~\cite{density}, does not require its smoothing profile to be PSD as a
+two-argument covariance kernel. Normalization of a density is a separate question.
+
+The original programme remains \textbf{Partial}. The full continuous radial
+classification for fixed $n=4,5,6$, and the discontinuous fixed-$n$ classification,
+are not settled by this note or its literature search. Useful intrinsic
+characteristic kernels retaining more tropical structure also remain beyond its
+scope. The fixed-$n\geq7$ continuous result above is a consequence of the cited
+Misiewicz theorem, not an unresolved case or a claim of new general kernel theory.
+
+\section{Formal correspondence and verification status}
+
+The Lean project uses Mathlib \texttt{v4.37.0-rc1}. Definitions in the independent
+Challenge are copied literally from the library. Every target in its Solution has
+the same statement and a proof through the library. Challenge holes are intentional;
+the library and Solution contain no proof holes or added axioms. This describes a
+\emph{source-reviewed, uncompiled draft}: neither Lean elaboration nor a kernel,
+axiom-dependency, Comparator, or NanoDa run is claimed.
+
+\begin{center}\small
+\begin{tabular}{p{0.24\linewidth}p{0.68\linewidth}}
+\toprule
+Paper result & Principal Lean declarations \\
+\midrule
+Theorem~\ref{thm:embed} & \texttt{finite\_metric\_caterpillar\_embedding},
+\texttt{normalize\_strict\_heights}, \texttt{normalization\_preserves\_distance} \\
+Lemma~\ref{lem:group} & \texttt{bipartite\_metric},
+\texttt{bipartite\_weight\_zero}, \texttt{bipartite\_radial\_quadratic},
+\texttt{radial\_drop\_witness} \\
+Theorem~\ref{thm:constant} & \texttt{caterpillar\_universal\_nugget\_iff},
+\texttt{metric\_universal\_nugget\_iff}, \texttt{equality\_kernel\_gram};
+\texttt{universal\_radial\_constant} for continuity at zero \\
+Theorem~\ref{thm:cube} & \texttt{cube\_certificate},
+\texttt{finite\_cube\_caterpillar\_embedding}, with the normalization lemmas \\
+Corollary~\ref{cor:power} & \texttt{no\_universal\_exponential},
+\texttt{all\_power\_negative\_type\_failure}, with the embedding theorem \\
+Proposition~\ref{prop:witness}, (9) & \texttt{witness\_distance},
+\texttt{witness\_negative\_type\_quadratic}, \texttt{witness\_kernel\_polynomial},
+\texttt{witness\_kernel\_negative}, \texttt{witness\_laplace\_every\_bandwidth},
+\texttt{witness\_laws\_probability}, \texttt{witness\_negative\_energy} \\
+Proposition~\ref{prop:binary} & \texttt{binary\_witness\_strict},
+\texttt{extended\_binary\_strict}, \texttt{extended\_binary\_distance},
+\texttt{binary\_negative\_type\_quadratic}, \texttt{binary\_negative\_energy},
+\texttt{all\_taxa\_binary\_not\_CND} \\
+Proposition~\ref{prop:tripod} & \texttt{tripod\_certificate},
+\texttt{tripod\_square\_failure} \\
+Proposition~\ref{prop:center} & \texttt{centered\_shift},
+\texttt{centered\_projective\_injective}, \texttt{centered\_permutation} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The exact checker replays distance certificates, strict triples, signed quadratics,
+probability weights, metric embeddings, and common-height normalization using
+rational arithmetic. Numerical Gram eigenvalues are diagnostic, not proofs.
+The coordinate-to-rooted-tree correspondence, the classical $L^1$/Schoenberg
+results, Misiewicz's continuous radial theorem, the characteristic-Gaussian theorem,
+and implementation complexity are the
+explicit external boundaries. No paper theorem assumes the desired embedding or
+the displayed distance matrices as an unproved hypothesis.
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{0pt}
+\bibitem{monod} A. Monod, B. Lin, R. Yoshida, and Q. Kang.
+\emph{Tropical Geometry of Phylogenetic Tree Space: A statistical Perspective}.
+Vietnam J. Math. (2026). \href{https://doi.org/10.1007/s10013-026-00795-w}{doi:10.1007/s10013-026-00795-w}.
+Preprint \href{https://arxiv.org/abs/1805.12400}{arXiv:1805.12400} (2018).
+\bibitem{johnson} M. Johnson and M. Kambites.
+\emph{Idempotent tropical matrices and finite metric spaces}.
+Adv. Geom. 14 (2014), 253--276.
+\href{https://arxiv.org/abs/1203.2480}{arXiv:1203.2480}, Corollaries 5.7--5.8.
+\bibitem{misiewicz} J. K. Misiewicz.
+\emph{Positive definite norm dependent functions on $\ell_\infty$}.
+Statist. Probab. Lett. 8 (1989), 255--260.
+\href{https://doi.org/10.1016/0167-7152(89)90130-2}{doi:10.1016/0167-7152(89)90130-2}.
+\bibitem{schoenberg} I. J. Schoenberg.
+\emph{Metric spaces and positive definite functions}.
+Trans. Amer. Math. Soc. 44 (1938), 522--536.
+\href{https://doi.org/10.1090/S0002-9947-1938-1501980-0}{doi:10.1090/S0002-9947-1938-1501980-0}.
+\bibitem{lyons} R. Lyons. \emph{Distance covariance in metric spaces}.
+Ann. Probab. 41 (2013), 3284--3305.
+\href{https://doi.org/10.1214/12-AOP803}{doi:10.1214/12-AOP803}.
+\bibitem{ziegel} J. Ziegel, D. Ginsbourger, and L. D\"umbgen.
+\emph{Characteristic kernels on Hilbert spaces, Banach spaces, and on sets of measures}.
+\href{https://arxiv.org/abs/2206.07588}{arXiv:2206.07588}, Theorem 3.1.
+\bibitem{density} R. Yoshida, D. Barnhill, K. Miura, and D. Howe.
+\emph{Tropical Density Estimation of Phylogenetic Trees}.
+\href{https://arxiv.org/abs/2206.04206}{arXiv:2206.04206}.
+\end{thebibliography}
+\end{document}

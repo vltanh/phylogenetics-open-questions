@@ -1,0 +1,391 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\DC}{\mathsf{DC}}
+\newcommand{\one}[1]{\mathbf{1}_{\{#1\}}}
+\newcommand{\depth}{\operatorname{depth}}
+\newcommand{\lca}{\operatorname{lca}}
+\title{Optimal displayed trees under deep-coalescence cost are hard\protect\\even in temporal normal networks}
+\author{The-Anh Vu-Le}
+\date{Research draft, November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Wawerka et al. left open the complexity of minimizing the deep-coalescence
+cost of a gene tree over trees displayed by a tree-child network. We give a
+polynomial reduction from unweighted three-terminal cut. The decision problem
+is NP-complete even when the species network is binary, tree-child, normal,
+and temporal with contemporaneous leaves. The gene tree is binary, may have
+repeated species labels as allowed in the source problem, and contains every
+species of the network. The construction uses two reticulations for each
+nonterminal vertex. Its correctness holds for every individual switching,
+with a gap of at least three integer cost units between yes and no colorings.
+The reduction combines a literal network construction, exact switching-depth
+accounting, and an outgroup-anchored gene tree that turns graph edges into LCA
+terms. An accompanying Lean project contains a complete source-reviewed proof
+draft; it has not been compiled or kernel checked.
+\end{abstract}
+
+\section{Problem and result}
+A rooted binary phylogenetic network has a unique root of indegree zero and
+outdegree two, labeled leaves of indegree one, tree vertices of indegree one
+and outdegree two, and reticulations of indegree two and outdegree one. Leaf
+labels are unique. The network is \emph{tree-child} if every nonleaf has a
+child that is a tree vertex or a leaf. It is \emph{normal} if it is tree-child
+and has no shortcut arc. A temporal labeling increases strictly on arcs
+whose target is not a reticulation and is constant on arcs whose target is a
+reticulation.
+
+A switching retains one incoming arc at each reticulation. For a tree-child
+network, every switching yields a full-taxon displayed tree after suppression
+of unary vertices, and every full-taxon displayed tree arises this way. We use
+this published characterization \cite[Lemmas 6--7]{wawerka2022}.
+
+Let $G$ be a rooted binary gene tree and $S$ a rooted binary species tree.
+Gene leaves have species labels; these may repeat. Map a gene leaf to the
+species leaf with its label and an internal gene vertex to the LCA of its
+children's images. Write this map as $M$. We use exactly the signed integer
+cost in equation (1) of Wawerka et al. \cite{wawerka2021,wawerka2022}:
+\begin{equation}\label{eq:dc}
+ \DC(G,S)=\sum_{vw\in E(G)}\bigl(\depth M(w)-\depth M(v)-1\bigr).
+\end{equation}
+Their definition explicitly permits repeated species labels in $G$
+\cite[p.~17:3]{wawerka2021}. The decision problem asks whether some tree $S$
+displayed by the input network has $\DC(G,S)\le K$.
+
+\begin{theorem}\label{thm:main}
+The optimal-displayed-tree decision problem for the cost \eqref{eq:dc} is
+NP-complete on binary temporal normal tree-child networks with contemporaneous
+leaves. This holds for binary gene trees containing every network species,
+with repeated species labels allowed.
+\end{theorem}
+
+This resolves question \texttt{wawerka2021.1}, equivalently
+\texttt{wawerka2022.1}, under the source's gene-tree convention. It does not
+classify the restricted problem in which the gene tree has exactly one copy
+of each species. It also does not concern reconciliations in which different
+gene lineages can independently select different incoming arcs of the same
+reticulation.
+
+\section{A three-arm network}
+Start with an unweighted graph with three distinct terminals $A,B,C$, $n$
+other vertices indexed by $j=0,\ldots,n-1$, and $m$ edges. A coloring assigns
+each vertex a terminal color and fixes the terminals themselves. The number
+of edges with differently colored endpoints is its cut size. This is the
+usual three-terminal cut problem: a coloring gives a separating edge set;
+conversely, components left after a separating cut can be assigned terminal
+colors without increasing the number of crossing edges. Unweighted
+three-terminal cut is NP-complete \cite{dahlhaus1994}. We may take a decision
+budget $0\le k\le m$.
+
+Set
+\begin{equation}\label{eq:parameters}
+ H=n+6,\qquad D=2m+4n,\qquad L=mH+D+3.
+\end{equation}
+In particular, $L\ge3$ and $L=nm+8m+4n+3$.
+
+The root $R$ has children an outgroup leaf $o$ and a vertex $H_1$. Vertex
+$H_1$ has children arm $A$ and $H_2$; vertex $H_2$ has children arms $B,C$.
+Each arm starts with $L$ binary stem vertices. Every stem vertex has a private
+leaf and a continuing child. The stem leads to a spine with vertices
+$C_{a0},\ldots,C_{an}$. For $j<n$, the children of $C_{aj}$ are a port
+$P_{aj}$ and $C_{a,j+1}$. The children of $C_{an}$ are an anchor leaf labeled
+$a$ and a private tail leaf.
+
+Each port $P_{aj}$ has a private leaf $d_{aj}$. For each nonterminal $j$ add
+reticulations $r_j^1,r_j^2$, a tree vertex $U_j$, and leaves $x_j,y_j$.
+The remaining arcs are
+\[
+ P_{Aj},P_{Bj}\longrightarrow r_j^1\longrightarrow U_j,
+ \qquad U_j\longrightarrow y_j,
+ \qquad U_j,P_{Cj}\longrightarrow r_j^2\longrightarrow x_j.
+\]
+Figure~\ref{fig:selector} shows one such selector. All private leaves have
+distinct species labels. These descriptions specify all vertices and arcs.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,scale=.86,
+  tree/.style={circle,draw,fill=white,inner sep=2pt},
+  retic/.style={rectangle,draw,fill=blue!12,inner sep=3pt},
+  lab/.style={font=\small}]
+\node[tree,label=above:$P_{Aj}$] (a) at (0,3) {};
+\node[tree,label=above:$P_{Bj}$] (b) at (3,3) {};
+\node[tree,label=above:$P_{Cj}$] (c) at (6,3) {};
+\node[lab] (da) at (-.7,2) {$d_{Aj}$};
+\node[lab] (db) at (3.8,2) {$d_{Bj}$};
+\node[lab] (dc) at (6.8,2) {$d_{Cj}$};
+\node[retic] (r1) at (1.5,1.8) {$r_j^1$};
+\node[tree,label=left:$U_j$] (u) at (1.5,.6) {};
+\node[lab] (y) at (.6,-.6) {$y_j$};
+\node[retic] (r2) at (4,-.5) {$r_j^2$};
+\node[lab] (x) at (4,-1.6) {$x_j$};
+\draw[->] (a)--(da); \draw[->] (b)--(db); \draw[->] (c)--(dc);
+\draw[->] (a)--(r1); \draw[->] (b)--(r1); \draw[->] (r1)--(u);
+\draw[->] (u)--(y); \draw[->] (u)--(r2); \draw[->] (c)--(r2); \draw[->] (r2)--(x);
+\end{tikzpicture}
+\caption{A selector for a nonterminal graph vertex. Each port also has its
+incoming spine arc. Reticulation choices place $x_j$ in any of the three arms;
+$y_j$ stays in arm $A$ or $B$. Private leaves preserve the stem and spine.}
+\label{fig:selector}
+\end{figure}
+
+\begin{lemma}\label{lem:network}
+The construction is a binary temporal normal tree-child network. It has
+$2n$ reticulations, $13+6L+14n$ vertices, and $7+3L+5n$ species. Every
+three-coloring fixing the terminals is induced by a switching.
+\end{lemma}
+\begin{proof}
+The displayed arc list gives the required indegrees and outdegrees. A port
+has its private leaf, a stem vertex has its private leaf, a spine vertex has
+its continuing tree child or its terminal leaves, $r_j^1$ has child $U_j$,
+$U_j$ has leaf $y_j$, and $r_j^2$ has leaf $x_j$. The three top vertices also
+have tree children or a leaf. Thus the network is tree-child.
+
+For a temporal certificate put $P=L+n+4$. Give $R,H_1,H_2$ times $0,1,2$;
+stem vertex $t$ time $3+t$; spine vertex $j$ time $3+L+j$; ports in $A,B$ and
+$r_j^1$ time $P$; ports in $C$, $U_j$, and $r_j^2$ time $P+1$; and all leaves
+time $P+2$. Every tree arc strictly advances time and every reticulation arc
+preserves it. There are no adjacent reticulations. Hence every path of at
+least two arcs strictly advances time. In particular, the two parents of a
+reticulation are incomparable. An arc into a vertex of indegree one cannot
+be a shortcut either, because any alternative path would have the same last
+parent and give a directed cycle. The network is normal and all leaves are
+contemporaneous. A strictly increasing rank is twice time plus the indicator
+that a vertex is a reticulation; this also certifies acyclicity.
+
+A switching is specified by $a_j\in\{A,B\}$, the selected parent arm of
+$r_j^1$, and a bit $c_j$ indicating whether $r_j^2$ selects its $C$-port
+parent. The leaf $x_j$ is in arm $C$ when $c_j=1$ and in arm $a_j$ otherwise.
+Use $(a_j,c_j)=(A,0),(B,0),(A,1)$ for colors $A,B,C$, respectively. The
+terminal anchors stay in their fixed arms. This proves surjectivity.
+
+There are $3$ top vertices, $3L$ stem vertices, $3(n+1)$ spine vertices,
+$3n$ ports, $3n$ selector nonleaves, and $7+3L+5n$ leaves. Adding them gives
+the asserted vertex count.
+\end{proof}
+
+\section{Switching depths and the gene tree}
+Put $b_A=2$ and $b_B=b_C=3$. Every stem and spine vertex remains binary under
+every switching: its private or port subtree always contains a species.
+Only a port that loses its reticulation child, $U_j$ when $c_j=1$, and the
+reticulations themselves are suppressed. Consequently the depths of all
+species are exactly the baselines plus increments in Table~\ref{tab:depth}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lll}
+\toprule
+Species & Baseline $B_s$ & Increment $\epsilon_s$\\
+\midrule
+$o$ & $1$ & $0$\\
+anchor or tail in arm $a$ & $b_a+L+n+1$ & $0$\\
+stem leaf $t$ in arm $a$ & $b_a+t+1$ & $0$\\
+$d_{aj}$ & $b_a+L+j+1$ & $\one{P_{aj}\text{ keeps its reticulation child}}$\\
+$y_j$ & $L+j+4$ & $\one{a_j=B}+\one{c_j=0}$\\
+$x_j$ & $L+j+5$ & $\one{a_j=B,\ c_j=0}$\\
+\bottomrule
+\end{tabular}
+\caption{Exact species depths in the contracted switching tree. Indices start
+at zero. Every increment is nonnegative.}\label{tab:depth}
+\end{table}
+
+For an edge $uv$ of the graph, interpret $x_u$ as the selector leaf for a
+nonterminal and as the appropriate anchor for a terminal. Make the rooted
+gene gadget $((x_u,x_v),o)$. Also make the coverage gadget $(s,o)$ for every
+network species $s\ne o$. Join all gadgets by a rooted binary spine, using
+the anchor-$A$ coverage gadget at its end. Denote the resulting gene tree by
+$G$. Every species occurs in $G$, although many labels repeat. If
+$q=6+3L+5n$ is the number of species other than $o$, then $G$ has
+\begin{equation}\label{eq:genesize}
+ 3m+2q=3m+12+6L+10n
+\end{equation}
+leaves and twice this quantity minus two edges.
+
+Let $h_e$ be the species-tree LCA depth of the two graph labels in edge $e$.
+Define the switching-independent integer
+\begin{equation}\label{eq:B}
+ B=\sum_{uv\in E}(B_{x_u}+B_{x_v}+1)
+      +\sum_{s\ne o}(B_s+1)-|E(G)|.
+\end{equation}
+
+\begin{lemma}\label{lem:account}
+For each switching $\sigma$ with switching tree $S_\sigma$, there is an
+integer $0\le\delta_\sigma\le D$ such that
+\begin{equation}\label{eq:identity}
+ \DC(G,S_\sigma)=B+\delta_\sigma-\sum_{e\in E}h_e.
+\end{equation}
+If $u_\sigma$ is the number of uncut edges in its coloring, then
+\begin{equation}\label{eq:lcabound}
+ L u_\sigma\le\sum_{e\in E}h_e\le L u_\sigma+mH.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For any binary gene tree whose mapped depths are $d_v$, collecting the
+coefficients in \eqref{eq:dc} gives
+\[
+ \DC=\sum_{v\text{ leaf}}d_v
+       -\sum_{v\text{ internal}}d_v-d_{\mathrm{root}}-|E(G)|.
+\]
+The identity follows because every nonroot internal vertex occurs once as a
+child and twice as a parent, and the root occurs twice as a parent. It is
+valid with repeated labels and with equal parent and child images.
+
+Every gadget contains $o$ and a non-outgroup species, so its root maps to
+$R$. The same holds for each joining-spine vertex. The only possibly positive
+internal mapped depths are the $m$ edge-cherry depths $h_e$. Substituting the
+exact leaf depths from Table~\ref{tab:depth} gives \eqref{eq:identity};
+$\delta_\sigma$ is the sum of increments over all gene leaf occurrences.
+
+A graph-label increment is zero or one, so edge gadgets contribute at most
+$2m$. In the coverage sum, the five species associated with a variable
+($d_{Aj},d_{Bj},d_{Cj},y_j,x_j$) contribute respectively $2,4,2,3$ in the four
+states $(A,0),(B,0),(A,1),(B,1)$. Hence coverage contributes at most $4n$.
+All other increments vanish. This proves $0\le\delta_\sigma\le2m+4n=D$.
+
+For same-arm graph labels, their root paths share the whole arm stem, so
+$h_e\ge L$. Every graph-label depth is at most $L+n+6=L+H$, so $h_e\le L+H$.
+For differently colored endpoints, their LCA is $H_1$ or $H_2$, of depth one
+or two. Summing these bounds and using $H\ge2$ proves \eqref{eq:lcabound}.
+\end{proof}
+
+\section{Threshold and complexity}
+Set
+\begin{equation}\label{eq:threshold}
+ K=B+D-L(m-k).
+\end{equation}
+
+\begin{lemma}\label{lem:threshold}
+For every switching $\sigma$,
+\[
+ \DC(G,S_\sigma)\le K
+ \quad\Longleftrightarrow\quad
+ \operatorname{cut}(\sigma)\le k.
+\]
+If $\operatorname{cut}(\sigma)>k$, then $\DC(G,S_\sigma)\ge K+3$.
+\end{lemma}
+\begin{proof}
+If the cut has at most $k$ edges, then $u_\sigma\ge m-k$. By
+Lemma~\ref{lem:account},
+\[
+ \DC(G,S_\sigma)\le B+D-Lu_\sigma\le B+D-L(m-k)=K.
+\]
+If it has at least $k+1$ edges, then $u_\sigma\le m-k-1$ and
+\begin{align*}
+ \DC(G,S_\sigma)&\ge B-Lu_\sigma-mH\\
+ &\ge B-L(m-k-1)-mH\\
+ &=K+(L-mH-D)=K+3.
+\end{align*}
+This proves both assertions.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Every terminal-fixing coloring is realized by a switching, and every displayed
+tree is a switching tree. Lemma~\ref{lem:threshold} therefore gives a many-one
+reduction from three-terminal cut. The size is polynomial: substituting
+\eqref{eq:parameters}, the network has $6nm+48m+38n+31$ vertices,
+$3nm+24m+17n+16$ species, and the gene tree has $6nm+51m+34n+30$ leaves.
+The threshold is a sum of polynomially many polynomially bounded depths and
+can be calculated in polynomial time.
+
+The threshold is nonnegative. Every non-outgroup baseline is at least three
+and every graph-label baseline at least $L+3$. Since
+$|E(G)|=6m+4q-2$, equation~\eqref{eq:B} gives
+\[
+ B=\sum_{uv\in E}(B_{x_u}+B_{x_v}-5)
+     +\sum_{s\ne o}(B_s-3)+2
+ \ge m(2L+1)+2.
+\]
+Consequently $K\ge0$ for $0\le k\le m$.
+
+For NP membership, guess one incoming arc per reticulation, suppress unary
+vertices, and compute the LCA map and the integer cost. These operations have
+polynomial running time. The network restrictions follow from
+Lemma~\ref{lem:network}.
+\end{proof}
+
+\section{Formalization and reproducibility}
+The Lean project represents the network by tagged vertices and literal
+children and parent lists. It proves the binary degrees, the tree-child
+condition, root reachability, an increasing acyclic rank, the temporal
+certificate, and incomparability of reticulation parents. A local unrolling
+certificate gives the switching tree after unary suppression; its value is
+unique by induction on the decreasing remaining rank.
+
+The switching tree is also built as an explicit binary-tree term. Each species
+has an explicit binary root path, proved to occur in this tree. The total
+leaf count and coverage prove that every species occurs exactly once. The
+actual gene-tree term is mapped to these paths; its cost is calculated by the
+recursive LCA/path formula. The cost identity and reduction do not have a
+network-to-score correspondence as a hypothesis.
+
+\begin{center}\small
+\begin{tabular}{p{.24\linewidth}p{.68\linewidth}}
+\toprule
+Manuscript & Lean correspondence\\
+\midrule
+Lemma~\ref{lem:network} & \texttt{network\_binary\_tree\_child}, \texttt{root\_reaches}, \texttt{network\_acyclic}, \texttt{temporal\_on\_arc}, \texttt{normal\_parent\_condition}, \texttt{coloring\_lift\_surjective}, cardinality theorems\\
+Table~\ref{tab:depth} & \texttt{local\_display}, \texttt{leafPath\_realized}, \texttt{displayed\_tree\_unique\_labels}, \texttt{leaf\_depth\_identity}\\
+Lemma~\ref{lem:account} & \texttt{dc\_telescope}, \texttt{exact\_cost\_identity}, \texttt{delta\_bound}, \texttt{lca\_sum\_bounds}\\
+Lemma~\ref{lem:threshold} & \texttt{threshold\_gap}, \texttt{switching\_threshold\_iff}\\
+Theorem~\ref{thm:main} & \texttt{reduction\_iff}, \texttt{polynomial\_output\_counts}, \texttt{nonnegative\_threshold}, together with the cited complexity and switching background\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The NP-completeness of unweighted three-terminal cut and the published
+switching characterization are credited background facts, not added Lean
+axioms. Machine encodings and the complexity class NP are not formalized;
+the formal target is the exact finite reduction and its polynomial output
+sizes. This boundary is part of the statement alignment.
+
+The independent Python checker builds literal adjacency lists, validates
+network degrees, reachability and tree-child structure, selects and contracts
+switchings, and computes root paths and gene costs independently. It checks
+the depth identity, counts, every decision threshold, and the gap on 700
+switchings from 82 graph instances, including repeated-edge and loop stress
+tests. These finite checks do not replace the proof.
+
+\paragraph{Verification status.}
+The mathematical argument and Lean source have been reviewed within the agent
+team. The Lean draft has not been compiled; no kernel, comparator, or external
+Palomar acceptance is claimed. Intentional theorem holes occur only in the
+standalone Challenge. The proof modules and Solution contain no admitted
+proofs or custom axioms. The package includes the manuscript, source audit,
+exact checker, pinned Lean/Mathlib configuration, independent Challenge and
+Solution, and reproducible submission archive. The draft requires specialist
+review of novelty and successful elaboration before formal certification.
+
+\paragraph{Authorship and assistance.}
+OpenAI Codex developed the construction and wrote the draft and formal sources
+at the maintainer's request. No independent human review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{dahlhaus1994}
+E.~Dahlhaus, D.~S.~Johnson, C.~H.~Papadimitriou, P.~D.~Seymour, and
+M.~Yannakakis.
+The complexity of multiterminal cuts.
+\emph{SIAM Journal on Computing} 23(4):864--894, 1994.
+\href{https://doi.org/10.1137/S0097539792225297}{doi:10.1137/S0097539792225297}.
+
+\bibitem{wawerka2021}
+M.~Wawerka, D.~D\k{a}bkowski, N.~Rutecka, A.~Mykowiecka, and P.~G\'orecki.
+Conflict resolution algorithms for deep coalescence phylogenetic networks.
+\emph{WABI 2021}, LIPIcs 201, 17:1--17:21, 2021.
+\href{https://doi.org/10.4230/LIPIcs.WABI.2021.17}{doi:10.4230/LIPIcs.WABI.2021.17}.
+
+\bibitem{wawerka2022}
+M.~Wawerka, D.~D\k{a}bkowski, N.~Rutecka, A.~Mykowiecka, and P.~G\'orecki.
+Embedding gene trees into phylogenetic networks by conflict resolution algorithms.
+\emph{Algorithms for Molecular Biology} 17:11, 2022.
+\href{https://doi.org/10.1186/s13015-022-00218-8}{doi:10.1186/s13015-022-00218-8}.
+\end{thebibliography}
+\end{document}

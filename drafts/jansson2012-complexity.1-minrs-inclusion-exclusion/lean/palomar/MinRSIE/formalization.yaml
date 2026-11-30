@@ -1,0 +1,131 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "An inclusion-exclusion improvement for minimally resolved phylogenetic supertrees"
+  description: >-
+    A source-reviewed, uncompiled Lean proof draft for the finite weighted-partition
+    calculation underlying an O*((1+sqrt(2))^n) exact MinRS algorithm. The signed
+    integer polynomial is proved to count covering tuples, and its low-degree
+    coefficients count exact partitions with a specified nonnegative cost.
+    Arbitrary slot-specific families, arbitrary natural cost caps, witness
+    restrictions, the proper root-child condition, and the exact global
+    component-work inequality are included. The original O*(2^n) target remains
+    open. The published equivalence with raw rooted trees is cited background.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["cs.DS", "math.CO", "q-bio.PE"]
+  msc2020: ["05C05", "05C85", "68Q25", "92D15"]
+
+sources:
+  - title: "An inclusion-exclusion improvement for minimally resolved phylogenetic supertrees"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/research/triplet-exact-20261129/jansson2012-complexity.1-minrs-inclusion-exclusion"
+    relationship: other
+    note: "The accompanying research draft in docs/paper.pdf. Novelty and human review are pending."
+  - title: "The Complexity of Inferring a Minimally Resolved Phylogenetic Supertree"
+    authors: ["Jesper Jansson", "Richard S. Lemence", "Andrzej Lingas"]
+    id: "doi:10.1137/100811489"
+    type: article
+    location: "SIAM Journal on Computing 41 (2012), 272-291"
+    relationship: background
+    note: "Section 6 asks for an O*(2^n) algorithm; this package improves an intervening bound but does not close that question."
+    author_endorsement: not-contacted
+  - title: "Minimal Phylogenetic Supertrees and Local Consensus Trees"
+    authors: ["Jesper Jansson", "Ramesh Rajaby", "Wing-Kin Sung"]
+    id: "doi:10.3934/medsci.2018.2.181"
+    type: article
+    location: "AIMS Medical Science 5 (2018), 181-203"
+    relationship: background
+    note: "Lemmas 1-2 give the adopted component-partition recurrence. Theorem 1 reports the 1+sqrt(3) base. The draft corrects the printed singleton-removal boundary explicitly."
+    author_endorsement: not-contacted
+  - title: "Reconstructing minimal rooted trees"
+    authors: ["Charles Semple"]
+    id: "doi:10.1016/S0166-218X(02)00250-0"
+    type: article
+    location: "Discrete Applied Mathematics 127 (2003), 489-503"
+    relationship: background
+    note: "Corollary 3.3 is the cited tree/component characterization. It is not re-formalized or introduced as a Lean axiom."
+    author_endorsement: not-contacted
+  - title: "Set Partitioning via Inclusion-Exclusion"
+    authors: ["Andreas Bjorklund", "Thore Husfeldt", "Mikko Koivisto"]
+    id: "doi:10.1137/070683933"
+    type: article
+    location: "SIAM Journal on Computing 39 (2009), 546-563"
+    relationship: background
+    note: "Prior art for the generic weighted-partition algebra. The MinRS application and its exponent are the proposed contribution."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Every numbered finite-algebra result in the paper has an explicit proof draft
+    and statement map. The actual polynomial identity, coefficient cardinality,
+    finite feasible-cost set equality, witness split, and exact exponential sum
+    are represented concretely. Raw-tree equivalence is cited background;
+    interpreter semantics, integer-operation implementation, and asymptotic
+    machine running time are not separately formalized. No Lean compilation,
+    Comparator, NanoDa, or executed axiom audit is claimed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        One agent developed the MinRS application, polynomial proof, Lean draft,
+        exact implementation, and manuscript; the parent agent independently
+        reviewed the algebra, work bound, and source interfaces. No compiler was run.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared Linux workspace"
+      prompting_notes: "Investigate longstanding combinatorics questions, strengthen results, and prepare one question per PR with paper, matching Lean draft, and Palomar files."
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer directed the work. All mathematical and implementation checks
+    described as passed are exact Python or source-structure checks. Listed axioms
+    are the standard permitted/expected axioms; their transitive dependencies
+    still require the supplied kernel audit. No person has reviewed the proof
+    line by line, and no submission has been made.
+
+fidelity:
+  divergences: >-
+    The new numbered finite statements use the same definitions, assumptions,
+    and proof arguments in paper and Lean. The adopted component-partition model
+    is linked to raw trees through cited published results rather than a newly
+    formalized raw-tree library. Runtime implementation analysis is prose; the
+    exact finite exponential-work inequality is formalized. This is an
+    uncompiled proof draft, not a verified executable.
+
+review:
+  status: "source-reviewed-uncompiled"
+  reviewers: ["OpenAI Codex agent team; no human specialist review"]
+  notes: >-
+    Exact raw-tree enumeration and generic polynomial checks passed. Definitions
+    and all nine Challenge/Solution signatures agree byte for byte after
+    whitespace normalization of signatures. Kernel compilation, comparator
+    validation, specialist review, and comprehensive novelty checking remain pending.
+
+alignment:
+  namespace: "MinRSIEChallenge"
+  statements:
+    - {source: "Lemma 1", lean: "MinRSIEChallenge.degree_rigidity", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
+    - {source: "Theorem 2", lean: "MinRSIEChallenge.signedPolynomial_eq_covers", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
+    - {source: "Theorem 3, cardinality", lean: "MinRSIEChallenge.coefficient_eq_count", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
+    - {source: "Theorem 3, positivity", lean: "MinRSIEChallenge.coefficient_pos_iff", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
+    - {source: "Corollary 4", lean: "MinRSIEChallenge.algebraicCosts_eq_feasibleCosts", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
+    - {source: "Proposition 5", lean: "MinRSIEChallenge.witness_split_iff", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
+    - {source: "Theorem 6(1)", lean: "MinRSIEChallenge.component_card_bound", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
+    - {source: "Theorem 6(2)", lean: "MinRSIEChallenge.componentWork_bound", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
+    - {source: "Proper full-child boundary", lean: "MinRSIEChallenge.permittedBlocks_full_iff", module: "MinRSIE.Solution", status: "proof-draft-uncompiled"}
+
+acknowledgements: "Lean, Mathlib, and the authors of the cited combinatorial and algebraic algorithms."

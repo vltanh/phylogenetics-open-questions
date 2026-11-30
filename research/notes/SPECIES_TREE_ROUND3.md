@@ -92,7 +92,7 @@ background, not new claims.
   rather than re-presenting finite-sample comparisons as new.
 - A candidate arbitrary-size extension of `lafond2019.1` was developed and
   checked exactly through eight taxa. The
-  [checkpoint](../checkpoints/lafond2019.1-extension/README.md)
+  [checkpoint](../../drafts/lafond2019.1-extension/README.md)
   records the signed tree gadget, global construction, actual-profile
   checks, and remaining formalization/review work. It is not entered as a
   completed draft or a solved catalogue question.

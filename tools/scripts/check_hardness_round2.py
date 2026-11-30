@@ -19,6 +19,13 @@ PACKAGES = (
     "chang2013.1-maximization-hardness",
     "docker2019.1-common-level-one-trees",
 )
+PACKAGE_PATHS = {
+    "kececioglu1993.5-trace-cut": "kececioglu1993.5-greedy-trace-obstruction/variants/kececioglu1993.5-trace-cut",
+}
+
+
+def package_directory(name: str) -> Path:
+    return ROOT / "drafts" / PACKAGE_PATHS.get(name, name)
 
 
 def uncomment(text: str) -> str:
@@ -132,7 +139,7 @@ def check_archive(package: Path) -> None:
                 continue
             relative = Path(member)
             assert relative.parts[0] == package.name
-            local = ROOT / "drafts" / relative
+            local = package.joinpath(*relative.parts[1:])
             assert local.is_file(), f"archive has absent file {member}"
             assert z.read(member) == local.read_bytes(), f"stale archive file {member}"
     for rel, digest in manifest["sha256"].items():
@@ -141,7 +148,7 @@ def check_archive(package: Path) -> None:
 
 
 def check_package(name: str, schema: Path | None, archives: bool) -> dict:
-    package = ROOT / "drafts" / name
+    package = package_directory(name)
     for relative in ("README.md", "docs/paper.tex", "docs/paper.pdf", "lean/lakefile.toml", "lean/lean-toolchain"):
         assert (package / relative).is_file(), f"missing {name}/{relative}"
     project = package / "lean"

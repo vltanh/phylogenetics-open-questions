@@ -15,7 +15,7 @@ when the proposed contribution turned out to be established prior work.
 
 ## Result directories and exact scope
 
-- [`drafts/ane2024.1-root-blob-anomalies`](../../drafts/ane2024.1-root-blob-anomalies/README.md)
+- [`drafts/ane2024.1-root-blob-anomalies`](../../drafts/ane2024.1-root-blob-anomaly/variants/ane2024.1-root-blob-anomalies/README.md)
   contains the finite-tree and genealogy-family development. Its main theorem
   assumes pair-marginal sampling consistency of concrete genealogy laws;
   positivity is derived from the recursive tree representation. The added process development proves concrete generator restriction, normalized parental routing and finite latent mixtures, exact finite clock-history restriction, and a normalized Poisson mixture at a common capacity. The full network-to-genealogy correspondence remains a mathematical argument: capacity independence, population-indexed DAG execution, root completion and continuous latent integration are not all formalized.

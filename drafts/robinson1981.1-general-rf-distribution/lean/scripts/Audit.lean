@@ -1,0 +1,15 @@
+import GeneralRF.Solution
+
+#print axioms GeneralRFChallenge.trivial_card
+#print axioms GeneralRFChallenge.trivial_extension_injective
+#print axioms GeneralRFChallenge.allFamilies_product
+#print axioms GeneralRFChallenge.splitDistance_product
+#print axioms GeneralRFChallenge.general_rf_factor
+#print axioms GeneralRFChallenge.dynamic_eq_cutPolynomial
+#print axioms GeneralRFChallenge.dynamic_support_card_le
+#print axioms GeneralRFChallenge.choices_card
+#print axioms GeneralRFChallenge.star_degree
+#print axioms GeneralRFChallenge.cutTerm_degree
+#print axioms GeneralRFChallenge.dynamic_coefficient_degree
+#print axioms GeneralRFChallenge.dynamic_polynomial_degree
+#print axioms GeneralRFChallenge.full_dynamic_eq_cut

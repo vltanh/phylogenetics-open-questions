@@ -1,0 +1,254 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\G}{\mathcal G}
+\newcommand{\C}{\mathcal C}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\title{Bent log-concavity on finite stars:\\a finite convex decomposition and a complete two-point likelihood analysis}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{November 29, 2026\\\small Result status: Partial \quad Formal status: source-reviewed, uncompiled}
+\begin{document}
+\maketitle
+\begin{abstract}
+A boundary-bending relaxation of log-concavity on the three-ray tree space was proposed by Takazawa and Sei. We characterize its extension to every finite star and every bend factor $\kappa\ge1$ as a union of at most $k$ convex classes: in each class one ray is stretched by $\kappa$ before imposing ordinary geodesic log-concavity. This gives an exact reduction to finitely many convex fits. For two equal-radius observations we derive the global likelihood over all admissible densities, including unresolved support and arbitrary mass outside the observed arms. For $\kappa>1$, equal weights give exactly two distinct maximizers; unequal positive weights give a unique maximizer toward the heavier observation. The competing orientation has an interior optimum exactly in an explicit weight interval. A numerical tent solver and an independent rational strict-improvement certificate are supplied. The nonuniqueness is deterministic: this work does not refute or establish almost-sure uniqueness under absolutely continuous sampling. Higher-dimensional boundary constraints remain open.
+\end{abstract}
+
+\section{Question and scope}
+Catalogue question \texttt{takazawa2022.5} asks for alternative shape constraints for densities on tree space, including boundary bending beyond dimension one. The starting model is the class $\G_0$ of Takazawa--Sei \cite[\S3.3, equation (18)]{TS}. It is motivated in part by diffusion densities such as those of Nye--White \cite{NW}. We analyze that boundary rule before extending it to more complicated spaces.
+
+The present contribution is a structural and optimization result for all finite stars, with a complete global two-observation classification. It is a \emph{partial} answer to the catalogue question. No solution of general BHV density estimation, no new convex-hull theorem, and no general statistical consistency theorem is asserted. Standard exponential convexity and one-dimensional interpolation are background. The catalogue's separate hull questions were excluded; related open-book hull work already exists in repository PR~44.
+
+The manuscript is accompanied by Lean proof drafts using literal real interval integrals. Their definitions and statements are independently reproduced in a Palomar challenge. Neither Lean elaboration nor kernel checking has been run. The mathematical arguments, source correspondence, exact arithmetic checks and numerical implementation have been reviewed separately; this is not a claim of machine certification or human peer review.
+
+\section{The bend rule and its exact decomposition}
+Let $S_k$ be $k\ge2$ copies of $[0,\infty)$ identified at $0$, with the path metric and the sum of ray-length measures. A log profile $u_i$ is concave and upper-semicontinuous on its effective interval; $u_i(0)=c$ is common and finite when at least two rays carry positive observations. Outside its effective interval the log profile is $-\infty$. We write $\G_\kappa$ for the boundary rule
+\begin{equation}\label{bend}
+c\ge \min\left\{\frac{\kappa t u_i(s)+s u_j(t)}{\kappa t+s},\,
+\frac{t u_i(s)+\kappa s u_j(t)}{t+\kappa s}\right\},
+\qquad i\ne j,\quad s,t>0,
+\end{equation}
+whenever both endpoint logs are finite. The source class has $k=3$, $\kappa=2$. Formula~\eqref{bend} is its equation~(18) after substituting $\lambda=s/(s+t)$. When one endpoint is $-\infty$ its condition is vacuous. We use $\G_\kappa$ also for unnormalized log profiles satisfying these shape restrictions.
+
+\begin{lemma}[Secant form]\label{secant}
+For $a=(u_i(s)-c)/s$ and $b=(u_j(t)-c)/t$, condition~\eqref{bend} is equivalent to
+\begin{equation}\label{pair}
+\kappa a+b\le0\quad\text{or}\quad a+\kappa b\le0.
+\end{equation}
+If $a>0$ then $b<0$. If $b\le0$, $\kappa\ge1$, and~\eqref{pair} holds, then $a+\kappa b\le0$.
+\end{lemma}
+\begin{proof}
+Multiply the two inequalities by their positive denominators and then divide by the positive number $st$. This gives~\eqref{pair}. Two positive secants violate both alternatives. For the last statement, the second alternative already suffices. Under the first, if $a\le0$ the conclusion is immediate; otherwise replacing $\kappa a+b$ by $a+\kappa b$ can only decrease it, since $(\kappa-1)(a-b)\ge0$.
+\end{proof}
+
+For a chosen ray $r$, put $\rho_r=\kappa$ and $\rho_i=1$ for $i\ne r$. Let $\C_r$ consist of the raywise concave profiles whose secants satisfy
+\begin{equation}\label{scale}
+\frac{a}{\rho_i}+\frac{b}{\rho_j}\le0
+\quad (i\ne j).
+\end{equation}
+These are ordinary geodesically concave profiles after changing coordinate $x_i$ to $\rho_i x_i$. Indeed, the ordinary endpoint-to-origin Jensen inequality is precisely~\eqref{scale}. Interpolating from each endpoint to the origin then gives Jensen's inequality along the entire two-piece geodesic. The numerical gluing identity is included in the Lean draft.
+
+\begin{theorem}[Finite convex decomposition]\label{union}
+For every $k\ge2$ and $\kappa\ge1$, on any fixed star support with common finite origin,
+\begin{equation}\label{unionEq}
+\G_\kappa=\bigcup_{r=1}^k\C_r.
+\end{equation}
+Each $\C_r$ is convex in log profiles. The same identity holds for arbitrary sets of secant values on the rays, without differentiability or attainment of the largest secant.
+\end{theorem}
+\begin{proof}
+If any ray has a positive secant, choose it as $r$. Lemma~\ref{secant} makes every secant on every other ray negative. The last part of that lemma gives $a+\kappa b\le0$ whenever $a$ is on $r$ and $b$ on another ray. Two other rays have nonpositive secants and their sum is nonpositive. These are exactly~\eqref{scale}. If no positive secant exists, any $r$ works.
+
+Conversely, a pair involving $r$ directly satisfies one alternative of~\eqref{pair}. A pair not involving $r$ has $a+b\le0$. At least one of $a,b$ is nonpositive; multiplying that term by $\kappa$ proves one alternative. This proves the set identity. Raywise concavity, equality of the origin values and each fixed inequality~\eqref{scale} are preserved by convex combinations of log profiles.
+\end{proof}
+
+\begin{corollary}[Global comparison of convex fits]\label{algorithm}
+Suppose a maximum-likelihood fit is obtained in each nonempty class $\C_r$. A fit with the largest likelihood among those classes is a global fit in $\G_\kappa$. This requires at most $k$ convex optimization problems, with the same original length measure.
+\end{corollary}
+\begin{proof}
+Every competitor belongs to one of the classes in Theorem~\ref{union}; compare it first with that class's optimizer and then with the selected best fit. The unnormalized criterion $\sum w_j u(X_j)-\int e^u$ is concave on each convex log class. A common shift of $u$ gives mass one at an attained optimum. Under stretched coordinates the reference measure on ray $r$ has weight $1/\kappa$; changing the metric must not silently change this measure.
+\end{proof}
+
+This is an exact mathematical reduction, not a finite-bit procedure for evaluating arbitrary transcendental optima. General-sample existence is not newly asserted here. If only one ray is occupied, the ordinary interval hull can exclude the origin and the problem is the usual one-dimensional log-concave fit; it is handled separately in the implementation.
+
+\begin{proposition}[Failure of convexity]\label{nonconvex}
+For every $\kappa>1$ the bent log-profile class is not convex.
+\end{proposition}
+\begin{proof}
+On two unit arms take slopes $(\kappa,-1)$, and then swap them. Both satisfy~\eqref{pair}. Their midpoint has both slopes $(\kappa-1)/2>0$, which violates it. Truncate after radius one and put $-\infty$ on the other rays away from the origin. The two profiles have the same integral by symmetry, so the same additive normalization yields two normalized examples whose midpoint log profile still violates the condition.
+\end{proof}
+
+\section{An exact global reduction for two observations}
+Put one observation at radius one on each of two rays, with weights $p$ and $1-p$, where $0<p<1$. Write
+\[
+q=2p-1\in(-1,1),\qquad \delta=\frac{\kappa-1}{\kappa+1}\in[0,1).
+\]
+Parameterize its endpoint logs by
+\begin{equation}\label{endpoints}
+u(1)=m+(1-q)d,\qquad v(1)=m-(1+q)d.
+\end{equation}
+Then the weighted log likelihood is exactly $m$. Initially suppose $d\ge0$.
+Define the envelope logs, for $0\le t\le1$, by
+\begin{align}
+u_*(t)&=m+[-\delta-q+(1+\delta)t]d,\label{envp}\\
+v_*(t)&=m+[-\delta-q-(1-\delta)t]d.\label{envm}
+\end{align}
+Define the positive normalizer
+\begin{equation}\label{F}
+F_{\delta,q}(d)=\int_0^1\left(e^{[-\delta-q+(1+\delta)t]d}
++e^{[-\delta-q-(1-\delta)t]d}\right)\,dt.
+\end{equation}
+
+\begin{proposition}[Sharp envelope and equality]\label{envelope}
+For any admissible normalized density with endpoint logs~\eqref{endpoints} and $d\ge0$,
+\[
+c\ge m-(\delta+q)d,\qquad u(t)\ge u_*(t),\quad v(t)\ge v_*(t),\qquad
+m\le-\log F_{\delta,q}(d).
+\]
+The final bound is attained by~\eqref{envp}--\eqref{envm}, normalized with $m=-\log F_{\delta,q}(d)$, with zero density outside these two unit arms. At equality every continuous supported log profile equals this envelope and all remaining mass is zero.
+\end{proposition}
+\begin{proof}
+In~\eqref{bend} at $s=t=1$, the smaller alternative is $(u(1)+\kappa v(1))/(\kappa+1)$, because $u(1)\ge v(1)$. Substitution gives the lower bound for $c$. Raywise concavity bounds each log profile below by its chord joining its origin value to its observed endpoint. Increasing the origin height increases those chords, so their least values are~\eqref{envp}--\eqref{envm}.
+
+Their slopes $a=(1+\delta)d$ and $b=-(1-\delta)d$ satisfy $a+\kappa b=0$, since $(\kappa+1)\delta=\kappa-1$. Thus the envelope satisfies the full boundary condition at \emph{every} pair of positive radii, not merely at the observations. Unobserved rays contain only the finite origin log and have $-\infty$ elsewhere; their hypographs are convex. Truncation at radius one also preserves upper-semicontinuity and ray concavity.
+
+All other rays and tails contribute a nonnegative mass $R$. Consequently
+\[
+1=\int_0^1(e^u+e^v)\,dt+R\ \ge\ e^mF_{\delta,q}(d).
+\]
+This proves the likelihood bound. If one of the continuous profiles strictly exceeds its envelope anywhere, the corresponding exponential sum is strictly larger on an interval of positive length and its integral is larger. Equality therefore forces both envelopes and $R=0$.
+\end{proof}
+
+Every full density with positive likelihood gives these continuous interval profiles: its finite concave, upper-semicontinuous logs on the compact intervals between the origin and observations are continuous, including the endpoints. In Lean, arbitrary nonnegative $R$ is permitted as a relaxation; not every such profile-plus-$R$ is claimed to extend to a full density. The upper bound applies to every true density, and the attaining truncated envelopes are actual three-ray densities. The supported-star definitions verify their common origin, full bend rule, zero unused ray and zero tails.
+
+For signed $d$ define
+\begin{equation}\label{N}
+N_{\delta,q}(d)=
+\begin{cases}F_{\delta,q}(d),&d\ge0,\\F_{\delta,-q}(-d),&d<0.\end{cases}
+\end{equation}
+
+\begin{theorem}[Complete likelihood reduction]\label{reduction}
+A normalized density is globally optimal exactly when its parameter $d$ minimizes $N_{\delta,q}$ over $\R$, its likelihood is $m=-\log N_{\delta,q}(d)$, and its supported profiles are the corresponding truncated envelopes. For negative $d$ interchange the two arms. The characterization is up to equality almost everywhere, with the canonical upper-semicontinuous representative on the supported arms.
+\end{theorem}
+\begin{proof}
+Proposition~\ref{envelope} bounds the likelihood of every density and supplies an attaining density for every $d\ge0$. Swapping the arms replaces $(q,d)$ by $(-q,-d)$ and proves the same assertion for $d<0$. Since the logarithm is strictly increasing, maximizing the attainable likelihood is exactly minimizing~\eqref{N}. The equality statement in Proposition~\ref{envelope} completes the characterization.
+\end{proof}
+
+\section{Existence and all maximizing orientations}
+\begin{lemma}[The branch normalizer]\label{branch}
+For $0\le\delta<1$ and $-1<q<1$, the function $F_{\delta,q}$ is continuous and strictly convex on $\R$. It is positive and $F_{\delta,q}(0)=2$. On $d\ge0$ it has exactly one minimum. Moreover, for all real $d$,
+\begin{equation}\label{linear}
+F_{\delta,q}(d)\ge 2-(\delta+2q)d.
+\end{equation}
+For $0\le d\le1/2$,
+\begin{equation}\label{quadratic}
+F_{\delta,q}(d)\le 2-(\delta+2q)d+8d^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The integrands are continuous jointly in $d,t$. On a bounded $d$ interval they and their derivatives are bounded, giving continuity of the integral. Exponential convexity gives pointwise Jensen inequalities. At $t=1$ the first coefficient is $1-q>0$, so its Jensen inequality is strict for different $d$ values. Continuity makes the integrated inequality strict.
+
+Positivity and the value at zero are immediate. Inequality~\eqref{linear} follows by integrating $e^x\ge1+x$. Both coefficients of $d$ in~\eqref{F} lie in $[-2,2]$. For $d\le1/2$, apply $e^x\le1+x+x^2$ for $|x|\le1$ and bound the sum of the squared coefficients by eight. Integration gives~\eqref{quadratic}.
+
+For attainment let $L=(1-q)/(2(1+\delta))$ and $A=(1-q)/2$. Then $0<L\le1$, $A>0$, and on $1-L\le t\le1$ the first coefficient is at least $A$. For $d\ge0$,
+\begin{equation}\label{coercive}
+F_{\delta,q}(d)\ge L(1+Ad).
+\end{equation}
+Choose $R=4/(LA)$. Outside $[0,R]$ this lower bound exceeds two, while the value at zero is two. The extreme-value theorem on $[0,R]$ supplies a global nonnegative minimizer. Strict convexity supplies uniqueness.
+\end{proof}
+
+\begin{proposition}[Exact interior threshold]\label{threshold}
+The minimum of $F_{\delta,q}$ on $[0,\infty)$ is at zero if and only if $\delta+2q\le0$. If $\eta=\delta+2q>0$, the explicit point $d=\eta/16$ has $F_{\delta,q}(d)<2$, and the unique minimizing $d$ is positive.
+\end{proposition}
+\begin{proof}
+If $\eta\le0$,~\eqref{linear} proves that zero minimizes. Otherwise $0<\eta<3$, so $0<\eta/16<1/2$. Equation~\eqref{quadratic} gives
+\[
+F_{\delta,q}(\eta/16)\le2-\eta^2/32<2.
+\]
+The branch minimizer exists by Lemma~\ref{branch} and cannot be zero.
+\end{proof}
+
+\begin{theorem}[Complete two-point classification]\label{classification}
+For equal-radius observations with weights $p,1-p\in(0,1)$:
+\begin{enumerate}
+\item If $\kappa>1$ and $p=1/2$, exactly two densities maximize the likelihood. They interchange the two arms and have parameters $d_*>0$ and $-d_*$.
+\item If $p>1/2$, the unique maximizing parameter is positive. If $p<1/2$, it is negative.
+\item If $\kappa=1$ and $p=1/2$, the unique maximizer is uniform on the two unit arms, with $d=0$.
+\item Both orientation problems have positive interior minima exactly when
+\[
+\left|p-\tfrac12\right|<\frac{\kappa-1}{4(\kappa+1)}.
+\]
+Away from equal weights, the optimum in the orientation toward the lighter observation is strictly suboptimal when it is interior.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For equal weights, $N_{\delta,0}(d)=F_{\delta,0}(|d|)$. When $\delta>0$, Proposition~\ref{threshold} and Lemma~\ref{branch} give a unique positive $d_*$, hence exactly the two signed minima. Their densities differ on every positive-radius point of the sampled arms: the two envelope logs differ by $2d_*t$.
+
+If $q>0$ and $d>0$, both exponents in $F_{\delta,q}(d)$ are strictly smaller than their counterparts in $F_{\delta,-q}(d)$. Thus $F_{\delta,q}(d)<F_{\delta,-q}(d)$. The favored branch has $\delta+2q>0$, hence a unique positive minimum, which strictly dominates the other orientation. The case $q<0$ follows by swapping arms. At $\delta=q=0$,~\eqref{linear} and strict convexity give the unique minimum at zero.
+
+Finally the two interior conditions are $\delta+2q>0$ and $\delta-2q>0$. Substituting $q=2p-1$ gives the stated interval. Strict domination proves the last sentence. Each interior branch minimum is also a local minimum of the signed objective, because its parameter is away from the joining point zero.
+\end{proof}
+
+\begin{corollary}[The source model]\label{source}
+In the original three-ray class $\G_0$ ($\kappa=2$), the deterministic sample consisting of one observation at radius one on each of two rays has exactly two distinct maximum-likelihood densities.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{classification} with $p=1/2$ and $\delta=1/3$. The third ray has density zero away from its common origin. Proposition~\ref{envelope} and Theorem~\ref{reduction} show that these are global optimizers over the full class, not just over a selected parametric family.
+\end{proof}
+
+For numerical evaluation, elementary integration gives, when $d>0$,
+\[
+F_{1/3,0}(d)=\frac{3}{4d}\left(e^d+e^{-d/3}-2e^{-d}\right).
+\]
+Independent 70-digit quadrature finds $d_*\approx0.4672304953620438$ and
+$F_{1/3,0}(d_*)\approx1.9228356027$. The log-likelihood gain over the uniform fit is approximately $0.0393462076$. These decimal values are illustrations. The separate rational certificate at $d=1/48$ uses an exponential Taylor remainder bound to prove strict improvement exactly; existence and global optimality use the preceding analytic proof.
+
+\paragraph{What the source comparison does and does not establish.}
+The source's ordinary log-concave Theorem~3 is stated with probability one under density sampling; \S3.3 discusses extending existence and uniqueness to the bent class. The symmetric sample above has probability zero under independent absolutely continuous sampling. Thus Corollary~\ref{source} rules out unconditional deterministic uniqueness and Proposition~\ref{nonconvex} rules out a direct convex-class uniqueness argument. Neither result refutes an appropriately qualified almost-sure uniqueness theorem. We leave that question open.
+
+\section{Implementation and formal correspondence}
+The supplied solver uses the classical piecewise-affine log representation on each occupied ray. Variables are the sample heights and a common origin height. Adjacent slopes on a ray must decrease. For each chosen orientation, first-ray slopes satisfy~\eqref{scale}. Linear interpolation then gives a convex criterion with segment masses
+\[
+(b-a)e^{u(a)}J(u(b)-u(a)),\qquad J(z)=\int_0^1e^{zt}\,dt.
+\]
+This is the usual tent representation and exponential integration used in log-concave fitting \cite{CSS,TS}; the new choice is to solve every orientation from Theorem~\ref{union}. The implementation uses analytic segment gradients and a small-argument series. It reports every orientation's convergence status and whether the global comparison is complete. Its numerical outputs are candidates, without a floating-point global-optimality certificate. The formal result is the exact finite-union reduction; no extraction or instruction-level refinement of the Python solver is claimed.
+
+All numbered mathematical results above correspond to explicit proof declarations. The core normalizer is a real Lebesgue interval integral, not an unconstrained function with its properties assumed. The two-arm formal profile includes all-radius bending, concavity, endpoint observations, continuity, and nonnegative remaining mass. Source-density declarations construct the truncated three-ray witnesses. Standard interpretation of finite ray coordinates as the metric star, and the elementary finite tent representation used by the software, are identified background rather than an asserted formalization of the entire BHV library.
+
+\begin{center}\small
+\begin{tabular}{p{.25\textwidth}p{.65\textwidth}}
+\toprule
+Paper result & Lean declarations (namespace \texttt{BentLikelihood})\\
+\midrule
+Lemma~\ref{secant} & \texttt{secant\_bound\_iff}, \texttt{no\_two\_positive}, \texttt{oriented\_pair}\\
+Theorem~\ref{union}, Corollary~\ref{algorithm} & \texttt{bent\_iff\_union\_scaled}, \texttt{star\_exact\_union}, \texttt{star\_scaled\_convex}, \texttt{optimal\_over\_star\_union}\\
+Proposition~\ref{nonconvex} & \texttt{pair\_midpoint\_counterexample}, \texttt{affine\_star\_nonconvex}\\
+Proposition~\ref{envelope} & \texttt{profile\_center\_lower}, \texttt{profile\_envelope\_lower}, \texttt{profile\_likelihood\_bound}, \texttt{profile\_equality}\\
+Theorem~\ref{reduction} & \texttt{feasible\_envelope}, \texttt{feasible\_bound}, \texttt{likelihood\_optimal\_iff}\\
+Lemma~\ref{branch} & \texttt{mass\_continuous}, \texttt{mass\_strictConvex}, \texttt{mass\_coercive\_lower}, \texttt{branch\_min\_exists\_unique}\\
+Proposition~\ref{threshold} & \texttt{explicit\_improvement}, \texttt{branch\_zero\_min\_iff}\\
+Theorem~\ref{classification} & \texttt{equal\_weight\_minimizers}, \texttt{heavier\_endpoint\_unique}, \texttt{ordinary\_equal\_weights\_unique}, \texttt{orientation\_strict}\\
+Corollary~\ref{source} & \texttt{equal\_weight\_complete}, \texttt{source\_nonunique}, \texttt{source\_logs\_bent}, \texttt{source\_density\_normalized}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The independent checks execute 10,654 assertions, including 10,488 exact rational/algebraic checks and a rigorous exponential enclosure. Numerical quadrature and optimizer comparisons are recorded separately. This evidence supplements the universal proofs; bounded checking is not their justification.
+
+\section{Remaining work}
+The requested higher-dimensional boundary model is not settled. On $\R^d\times S_k$, stretching a globally selected normal ray defines a legitimate finite union of geodesic log-concave classes, but it is not automatically equivalent to a pointwise bend condition when the dominant ray may vary along the spine. Establishing an adequate class, its likelihood theory and an efficient representation is the next step. Existing open-book hull work, including repository PR~44, should be credited rather than repeated. The general two-dimensional tree-space hull and higher-dimensional density problems remain outside this result. Almost-sure uniqueness for the bent model and rigorous numerical certificates for general-sample convex fits also remain open here.
+
+\begin{thebibliography}{9}
+\bibitem{TS} Y. Takazawa and T. Sei. Maximum likelihood estimation of log-concave densities on tree space. \emph{Statistics and Computing} 34, 84 (2024). \href{https://doi.org/10.1007/s11222-024-10400-0}{doi:10.1007/s11222-024-10400-0}. Preprint arXiv:2211.12037.
+\bibitem{NW} T. M. W. Nye and M. White. Diffusion on some simple stratified spaces. \emph{Journal of Mathematical Imaging and Vision} 50, 115--125 (2014). \href{https://doi.org/10.1007/s10851-013-0457-0}{doi:10.1007/s10851-013-0457-0}.
+\bibitem{CSS} M. Cule, R. Samworth and M. Stewart. Maximum likelihood estimation of a multidimensional log-concave density. \emph{Journal of the Royal Statistical Society, Series B} 72, 545--607 (2010). \href{https://doi.org/10.1111/j.1467-9868.2010.00753.x}{doi:10.1111/j.1467-9868.2010.00753.x}.
+\bibitem{LMO} A. Lubiw, D. Maftuleac and M. Owen. Shortest paths and convex hulls in 2D complexes with non-positive curvature. \emph{Computational Geometry} 89, 101626 (2020). \href{https://doi.org/10.1016/j.comgeo.2020.101626}{doi:10.1016/j.comgeo.2020.101626}.
+\end{thebibliography}
+\end{document}

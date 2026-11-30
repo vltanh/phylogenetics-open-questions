@@ -1,0 +1,498 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\dist}{d}
+\newcommand{\R}{\mathbb R}
+\newcommand{\mum}{\mu}
+\title{A three-variable description of scaled isometric reconciliation}
+\author{The-Anh Vu-Le\\
+\small Research draft developed with OpenAI ChatGPT agents}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+\begin{center}
+\textbf{Status: Claimed (solved) for catalogue question \texttt{brejova2017.4}.}\\
+\small Source-reviewed Lean drafts; no compilation or kernel verification.
+\end{center}
+
+\begin{abstract}
+Brejov\'a et al.\ asked how to reconcile phylogenetic trees isometrically when
+all gene-tree edge lengths have an unknown positive multiplier and one or both
+input roots are unknown. We give a complete description of all feasible
+multipliers, root positions, and reconciliation maps. The input trees have
+arbitrary finite size and positive edge lengths; the leaf map may repeat
+species labels and may omit species. For fixed roots and scale, reconciliation
+exists exactly when root-to-leaf length offsets agree and every species-leaf
+distance is at most its scaled gene-leaf distance. These conditions construct
+the unique map. For each pair of root charts, substituting the scaled gene-root
+coordinate reduces the whole problem to at most three variables, three
+independent linear equations, and a constant number of inequalities. This
+gives an exact \(O(N^3)\) arithmetic algorithm and \(O(N^2)\) output cells for
+total input size \(N\), together with all feasible scale intervals. An
+implementation uses rational arithmetic and emits full certificates. The
+fixed-scale problem and the use of linear programming in reconciliation are
+credited prior work.
+\end{abstract}
+
+\section{The question and the model}
+
+An isometric reconciliation maps a rooted gene tree to a rooted species tree,
+preserves the prescribed leaf assignments, and preserves both ancestry and
+length along each gene edge. Different descendant paths may map onto the same
+species path. The species tree may be subdivided at mapped gene nodes and may
+receive an ancestral stem. We use the corrected definition of
+Brejov\'a et al.\ \cite{brejova2017}, which permits simultaneous events. In
+particular, preserving only distances from the gene root is insufficient.
+
+Let \(G,S\) be finite positively weighted trees and
+\(\mu:L(G)\to L(S)\) the leaf map.
+The input may prescribe either root; otherwise its root can be any internal
+vertex or point in an open edge. Leaves cannot be newly selected as roots.
+Singleton input trees are regarded as already rooted and are included. The unknown
+scale \(\alpha>0\) multiplies every gene edge, including both pieces of any
+subdivided root edge. No molecular clock, injective leaf assignment, binary
+branching, or complete species coverage is assumed.
+
+The question is to find all choices of \(\alpha\) and all permitted root
+positions admitting reconciliation. This is question \texttt{brejova2017.4}
+of the catalogue, stated in the 2017 paper's conclusion. Two rooted inputs
+were treated there. Brejov\'a and Kr\'alovi\v{c} subsequently gave a linear-time
+algorithm for fixed-scale root locations under their degree condition
+\cite{brejova2020}; we make no improvement claim for that problem.
+Chl\'adek's thesis \cite{chladek2019} uses linear programs with node-depth
+variables for interval-length reconciliation, enumerates root-edge pairs,
+and suggests incorporating a global scale. Our contribution is the exact
+elimination of the node variables: one pairwise dilation threshold and three
+scalar coordinates describe the entire scaled problem.
+
+\section{A complete leaf criterion}
+
+\subsection{An explicit metric-tree representation}
+
+Root \(G\) at \(q\) and \(S\) at \(r\), for the moment fixing both choices.
+For a rooted tree \(T\), write
+\[
+ h_T(i)=\dist_T(\operatorname{root}(T),i),\qquad
+ c_T(i,j)=\dist_T(\operatorname{root}(T),\operatorname{lca}_T(i,j)).
+\]
+The leaf heights and shared-prefix depths satisfy
+\[
+\begin{gathered}
+h_T(i)\ge0,\quad c_T(i,j)\ge0,\quad c_T(i,i)=h_T(i),\\
+c_T(i,j)=c_T(j,i),\quad c_T(i,j)\le h_T(i),\\
+\min\{c_T(i,j),c_T(j,k)\}\le c_T(i,k).
+\end{gathered}                                                   \tag{1}
+\]
+Conversely, these relations define a tree of leaf rays by identifying
+\((i,t)\) with \((j,u)\) exactly when
+\[
+ t=u\le c_T(i,j),\qquad t\le h_T(i),\quad u\le h_T(j).
+                                                               \tag{2}
+\]
+The last condition in (1) proves transitivity of this identification.
+Depth is the common coordinate. The point \([i,t]\) is an ancestor of
+\([j,u]\) exactly when \(t\le u\) and \(t\le c_T(i,j)\).
+Allowing \(t<0\) supplies an arbitrarily long species stem; the gene domain
+is restricted to its core \(t\ge0\).
+
+For a finite weighted rooted tree this construction is its usual metric
+realization: the ray of a leaf is its unique root-to-leaf path, and two such
+paths agree precisely up to their lowest common ancestor. Every point is
+on a leaf path. Thus the representation adds no compatibility assumption
+about reconciliation. Its leaf-distance formula is
+\[
+ \dist_T(i,j)=h_T(i)+h_T(j)-2c_T(i,j).                         \tag{3}
+\]
+The Lean definition uses (1) directly and constructs the quotient in (2).
+It proves well-definedness of depth and ancestry before using them.
+
+\begin{lemma}[Distance and common-prefix formulations]\label{lem:meet}
+Suppose a real number \(b\) satisfies
+\[
+ \alpha h_G(i)-h_S(\mu(i))=b\quad\hbox{for every gene leaf }i. \tag{4}
+\]
+Then the all-pair inequalities
+\[
+ \dist_S(\mu(i),\mu(j))\le\alpha\dist_G(i,j)
+       \quad(i,j\in L(G))                                   \tag{5}
+\]
+are equivalent to
+\[
+ \alpha c_G(i,j)-b\le c_S(\mu(i),\mu(j))
+       \quad(i,j\in L(G)).                                  \tag{6}
+\]
+\end{lemma}
+\begin{proof}
+Substitute (4) into the two instances of (3) in (5) and cancel the
+two leaf-height terms. Division by two gives (6). The same calculation
+reverses; this lemma does not require a sign assumption on \(b\).
+\end{proof}
+
+\begin{theorem}[Complete criterion and unique map]\label{thm:criterion}
+Let the gene leaf set be nonempty and let \(\alpha>0\). For the prescribed
+roots \(q,r\), a scaled isometric reconciliation exists if and only if
+there is a real \(b\) satisfying (4) and (5). When it exists it is unique
+as a map of metric trees, and on every gene ray it is
+\[
+             \Phi([i,t])=[\mu(i),\alpha t-b],
+                  \qquad 0\le t\le h_G(i).                  \tag{7}
+\]
+In particular every admissible map, rather than just the constructed map,
+has species depth \(\alpha t-b\) at a gene point of depth \(t\).
+\end{theorem}
+\begin{proof}
+First let an arbitrary reconciliation \(\Phi\) be given. All representatives
+\([i,0]\) are the same gene root. Let
+\(b=-\operatorname{depth}_S(\Phi(q))\). Applying preservation of scaled
+ancestor distance to the root and each leaf gives (4).
+For any gene point \([i,t]\), apply the same property along its path to
+leaf \(i\). Its image has depth \(\alpha t-b\) and is an ancestor of
+\(\mu(i)\). The point at a specified depth on that ancestral ray is unique,
+so (7) follows.
+
+The gene meet of \(i,j\) is a common ancestor of both leaves, with depth
+\(c_G(i,j)\). Its image is a common ancestor of \(\mu(i),\mu(j)\).
+Every such ancestor has depth at most \(c_S(\mu(i),\mu(j))\): in the ray
+model this follows from the last inequality in (1). Hence (6) holds,
+and Lemma~\ref{lem:meet} proves (5).
+
+Conversely suppose (4) and (5) hold. If \(t\le h_G(i)\), positivity of
+\(\alpha\) and (4) give
+\(\alpha t-b\le h_S(\mu(i))\), so the expression in (7) is a valid
+species point. If \((i,t)\) and \((j,t)\) represent the same gene point,
+then \(t\le c_G(i,j)\). Lemma~\ref{lem:meet} gives
+\[
+ \alpha t-b\le \alpha c_G(i,j)-b\le c_S(\mu(i),\mu(j)),
+\]
+so their proposed images agree. This proves that (7) descends to the
+quotient, without choosing a preferred descendant leaf.
+
+If \([i,t]\) is an ancestor of \([j,u]\), then \(t\le u\) and
+\(t\le c_G(i,j)\). The same inequality and \(\alpha>0\) show that its
+image is an ancestor of the other image. The image depth difference is
+\(\alpha(u-t)\), exactly the required length. Equation (4) sends each
+leaf to its prescribed species leaf. Thus (7) defines a reconciliation.
+The necessity argument already showed that every reconciliation has
+this formula, which proves uniqueness.
+\end{proof}
+
+\begin{corollary}[Finite history and proper ancestry]\label{cor:stem}
+Under Theorem~\ref{thm:criterion}, every image point has depth at least
+\(-b\). A species stem of length \(\max\{b,0\}\) therefore suffices.
+Whenever two ancestor-related gene points have distinct depths, their
+images have strictly increasing depths and are proper ancestor and
+descendant.
+\end{corollary}
+\begin{proof}
+The gene core has \(t\ge0\), so \(\alpha t-b\ge-b\).
+If \(t<u\), then \(\alpha(u-t)>0\).
+\end{proof}
+
+For the original finite-graph definition, retain only the necessary stem
+and subdivide species edges at image gene vertices. Added unary vertices
+then have nonempty gene preimage; a positive stem ends at \(\Phi(q)\).
+Input gene internal vertices remain observable because each child has an
+extant leaf, and all positive gene edges map to positive ancestor paths.
+This gives precisely an inferable history as in the 2017 definition.
+The map on points is unique; unnecessary stem extension or subdivisions
+are excluded by that definition. No optimization over event counts is
+part of the selected question.
+
+\section{Root and scale cells}
+
+\subsection{One root-independent dilation threshold}
+
+Rooting a metric tree does not change distances between its leaves.
+Distinct gene leaves have positive distance, even when their species
+labels coincide. Define
+\[
+ D=\max\left(\{0\}\cup
+    \left\{\frac{\dist_S(\mu(i),\mu(j))}{\dist_G(i,j)}
+                  :i,j\in L(G),\ i\ne j\right\}\right).       \tag{8}
+\]
+For a singleton gene the second set is empty and \(D=0\).
+
+\begin{lemma}[Finite dilation threshold]\label{lem:dilation}
+For \(\alpha\ge0\), the inequalities (5) hold if and only if
+\(\alpha\ge D\).
+More generally, for any finite list of pairs \((a,b)\) with \(a>0\),
+\(\max(\{0\}\cup\{b/a\})\le\alpha\) is equivalent to
+\(b\le\alpha a\) for every pair in the list.
+\end{lemma}
+\begin{proof}
+For each off-diagonal pair, divide by its positive gene distance.
+The diagonal inequalities are \(0\le0\). A finite maximum is at most
+\(\alpha\) exactly when each entry, including zero, is at most \(\alpha\).
+The list formulation follows by induction using
+\(\max\{u,v\}\le\alpha\) if and only if both inequalities hold.
+\end{proof}
+
+\subsection{Affine root charts}
+
+For an unrooted input, use one chart for each internal vertex and one
+for each open edge. A prescribed root has a single vertex chart.
+These charts are disjoint and cover exactly the allowed root positions.
+A vertex chart has coordinate zero. On an oriented edge \(uv\) of
+length \(\ell\), use coordinate \(x\in(0,\ell)\) measured from \(u\).
+For any leaf \(i\),
+\[
+ \dist(q(x),i)=A_i+\sigma_i x,\quad
+ A_i=\dist(u,i),\quad
+ \sigma_i=\begin{cases}
+  +1,&i\hbox{ lies on the \(u\)-side},\\
+  -1,&i\hbox{ lies on the \(v\)-side}.
+ \end{cases}                                                 \tag{9}
+\]
+This identity follows by whether the unique path to \(i\) first moves
+towards \(u\) or \(v\). At a fixed vertex take \(A_i\) to be its leaf
+distance and \(\sigma_i=0\).
+
+For a pair of charts, write the gene profile as \(A_i+\sigma_i x\) and
+the mapped species profile as \(B_i+\tau_i y\). Fix a reference gene
+leaf \(i_0\). Introduce the new coordinate
+\[
+                         z=\alpha x.                        \tag{10}
+\]
+For \(\alpha>0\), this change is reversible, with \(x=z/\alpha\).
+
+\begin{lemma}[Linear offset equations]\label{lem:linear}
+The offsets
+\(\alpha(A_i+\sigma_i x)-(B_i+\tau_i y)\) are constant in \(i\)
+if and only if, with \(z=\alpha x\),
+\[
+ \alpha(A_i-A_{i_0})+(\sigma_i-\sigma_{i_0})z
+       -(\tau_i-\tau_{i_0})y=B_i-B_{i_0}
+                     \quad(i\in L(G)).                       \tag{11}
+\]
+For a gene edge chart, \(0<x<\ell_G\) is equivalent to
+\(0<z<\alpha\ell_G\). For a gene vertex chart, \(x=0\) is
+equivalent to \(z=0\).
+\end{lemma}
+\begin{proof}
+Subtract the reference offset from each other offset and expand.
+Conversely (11) makes every offset equal to the reference offset.
+The domain equivalences follow by multiplying or dividing by the
+positive number \(\alpha\).
+\end{proof}
+
+\begin{theorem}[Complete three-variable chart description]\label{thm:cells}
+For a chosen gene chart and species chart, all scaled reconciliations
+of their rooted prefix trees, whose leaf heights are
+\(h_G(i)=A_i+\sigma_i(z/\alpha)\) and
+\(h_S(\mu(i))=B_i+\tau_i y\), are parameterized exactly by the
+solutions \((\alpha,z,y)\) of
+\[
+ \begin{gathered}
+ \alpha>0,\qquad \alpha\ge D,\qquad\text{all equations (11)},\\
+ \begin{cases}0<z<\alpha\ell_G,&\text{gene edge chart},\\
+ z=0,&\text{gene vertex chart},\end{cases}\qquad
+ \begin{cases}0<y<\ell_S,&\text{species edge chart},\\
+ y=0,&\text{species vertex chart}.
+ \end{cases}                                                \tag{12}
+ \end{gathered}
+\]
+The roots are \(q(z/\alpha),r(y)\), the offset is their reference
+leaf offset, and the unique map is (7).
+\end{theorem}
+\begin{proof}
+The root domains in (12) are exact by Lemma~\ref{lem:linear}.
+Equations (11) are equivalent to (4), and \(\alpha\ge D\) is equivalent
+to (5) by Lemma~\ref{lem:dilation}. Apply
+Theorem~\ref{thm:criterion} in both directions. The substitution is
+one-to-one on \(\alpha>0\), so it introduces no spurious root.
+\end{proof}
+
+Every admissible root belongs to one chart. Applying Theorem~\ref{thm:cells}
+on every pair therefore describes the full solution set as the union
+of (12). Prescribed-root variants use their single charts.
+
+The cell description permits mixed open and closed boundaries. In
+particular \(\alpha=D>0\) can be feasible, whereas endpoints of an
+open edge chart are not. Internal-vertex roots are present through
+their separate charts. Species leaves absent from the gene family
+are retained throughout; pruning them would change the set of
+available species-root positions.
+
+\section{Exact algorithm and its cost}
+
+Let \(k=|L(G)|\), let \(C_G,C_S\) be the numbers of root charts, and
+let \(N=|V(G)|+|V(S)|\). The following algorithm describes all solutions.
+
+\begin{enumerate}
+\item Compute vertex-to-vertex distances by tree traversals and the
+threshold \(D\) in (8).
+\item Construct the affine profiles (9) for the gene and species charts.
+\item For each chart pair, stream the \(k-1\) rows in (11) through exact
+Gaussian elimination in three columns. Include the vertex equations
+when applicable. Discard inconsistent systems.
+\item Retain at most three independent equations, together with the
+inequalities in (12). Decide feasibility, project to \(\alpha\), and
+obtain a rational witness if the input is rational.
+\item Return every nonempty cell, its scale interval and a coordinate witness.
+Materialize one full map (7). Any other point of a cell reconstructs its
+unique map by the same formula.
+\end{enumerate}
+
+The first step takes \(O(N^2)\) arithmetic operations and space using
+one traversal from each vertex. There are \(O(k^2)\) pairs in (8).
+Each root-chart profile takes \(O(k)\) distance queries. During
+streaming elimination, at most three pivot rows are stored, and each
+incoming row takes a constant number of field operations.
+After elimination each chart system has at most three equations and
+six inequalities: positivity, the dilation bound, and the four possible
+edge-endpoint bounds. Vertex coordinates instead add equations.
+
+Thus feasibility and projection involve a fixed number of constraints
+in at most three variables. The implementation uses exact
+Fourier--Motzkin elimination, not a numerical optimization oracle. To
+eliminate one variable, retain zero-coefficient rows and combine each
+positive-coefficient upper bound with each negative-coefficient lower
+bound. The resulting inequality is strict precisely when either source
+bound is strict. These comparisons are sufficient and necessary for a
+common value of the eliminated variable: take a value between the
+largest lower bound and smallest upper bound, respecting their endpoint
+flags. An unconstrained side imposes no condition. This also proves
+the correctness of rational back-substitution.
+
+The total arithmetic cost is therefore
+\[
+             O(N^2+kC_GC_S)=O(N^3),                          \tag{13}
+\]
+with \(O(N^2+C_GC_S)=O(N^2)\) storage and output cells. The projection
+of each cell onto \(\alpha\) is an interval, possibly open, closed,
+unbounded, or a singleton; its exact endpoint flags are returned.
+The union of these intervals is the full feasible scale set. We do
+not assert that this union always consists of one interval.
+
+The \(O(N^3)\) bound counts rational or real arithmetic operations.
+For rational input, tree-path sums have polynomial bit length,
+the retained linear systems have fixed dimension, and elimination
+uses a fixed number of operations on each such system. The algorithm
+therefore also has polynomial bit complexity. It is not a cubic
+bit-operation claim.
+
+The finite graph map at a selected solution can be produced by walking
+up the species paths from chosen descendant leaves and subdividing
+only at the resulting image vertices. The implementation emits exact
+vertex, edge-coordinate, or stem-coordinate images. Its straightforward
+path walks take at most \(O(N^2)\) time per displayed witness, which
+would make fully materializing a witness for \emph{every} output cell
+an additional \(O(N^4)\) operation. The cell algorithm and a single
+requested witness have the cubic bound (13). The supplied default
+certificate command emits constant-size coordinate witnesses for all cells
+and one full map. Its optional \texttt{--all-maps} mode materializes a
+full map for every cell at the additional cost just described.
+
+\section{Examples and verification}
+
+If \(G\) consists of an edge of length two joining its two distinct
+species and \(S\) is an edge of length three, then \(D=3/2\).
+Writing \(x,y\) for root coordinates from corresponding endpoints,
+(11) becomes
+\[
+                    z-y=\alpha-\tfrac32.
+\]
+Every \(\alpha\ge3/2\) is feasible. At equality all species root
+positions \(0<y<3\) occur and \(z=y\). Above equality the added
+stem has length \(\alpha-3/2\). The algorithm includes the scale
+endpoint while correctly excluding both leaf root endpoints.
+
+If a rooted two-copy gene has both pendant lengths three and both
+copies map to species \(A\), every \(\alpha>0\) and every species
+root is feasible. The offset is \(3\alpha-\dist_S(r,A)\), which can
+be negative. An imposed condition \(b\ge0\) would incorrectly discard
+solutions with a gene root mapping below the selected species root.
+
+Finally consider a rooted gene tree whose root-to-leaf distances
+are all three, but where leaves \(a,b\) are a cherry with pendant
+lengths one. A species star with pendant lengths three has the
+same root-to-leaf offsets at scale one, but cannot be reconciled:
+\(\dist_S(a,b)=6>2=\dist_G(a,b)\). This checks that the algorithm
+enforces ancestor compatibility rather than only the weaker
+root-distance equations.
+
+Independent exact checks use a bottom-up reconciliation procedure
+on literal weighted graphs: each gene parent is mapped upwards from
+\emph{every} child, and these candidate image points must coincide.
+This checker does not use the leaf criterion or the linear cells.
+The recorded run covers 364 input instances, 31,355 comparisons of
+geometric feasibility with the criterion and cell membership,
+272 constructed witnesses, and 1,207 scale-projection probes.
+It includes all 27 leaf maps between the selected three-leaf models,
+repeated and missing labels, both rooted variants, unequal heights,
+polytomies, internal-vertex roots, singleton inputs, and the exact
+two-edge scale boundary. These finite checks support, and do not
+replace, the uniform proof.
+
+\section{Lean correspondence and scope}
+
+The source formalization constructs the prefix-ray quotient, begins
+necessity with an arbitrary reconciliation, and proves the converse
+by constructing the affine map. It also proves the exact off-diagonal
+pair reduction and the chart equations. The correspondence is:
+
+\begin{center}\small
+\begin{tabular}{p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.69\textwidth}}
+\toprule
+Paper statement & Lean declarations (namespace \texttt{ScaledReconciliation})\\
+\midrule
+Lemma 1 & \texttt{domination\_iff\_meet\_bound}\\
+Theorem 2 & \texttt{leaf\_criterion\_iff},
+ \texttt{reconciliation\_unique}, \texttt{reconciliation\_depth},
+ \texttt{reconciliation\_affine\_point}\\
+Corollary 3 & \texttt{reconciliation\_stem\_bound},
+ \texttt{reconciliation\_strict\_ancestor}\\
+Lemma 4 & \texttt{dilationList\_le\_iff},
+ \texttt{leaf\_domination\_iff\_dilation}\\
+Lemma 5 & \texttt{commonOffsets\_iff\_reference},
+ \texttt{scaledAdmissible\_iff}, \texttt{commonOffsets\_div\_iff}\\
+Theorem 6 & \texttt{reconciliation\_cell\_iff}; applied to every root chart\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last theorem states the precise local equivalence for prefix
+trees with the displayed chart-height identities. The graph-to-ray
+representation, coverage by the finite chart family, operation
+accounting, Gaussian/Fourier--Motzkin implementation, parsing, and
+file emission are mathematical construction or program components
+outside the encoded proof targets. They are described and checked
+explicitly, not hidden as an assumption of reconcilability. The
+Lean sources are uncompiled drafts: no elaboration, kernel check,
+axiom audit, Comparator, or NanoDa execution is claimed.
+
+The selected unknown-global-scale problem is claimed solved in
+this draft. Independent uncertainty in individual input edges,
+the stricter model forbidding simultaneous events, and optimal
+duplication/loss counts are separate problems. The Palomar package
+is prepared for review and has not been externally submitted.
+
+\begin{thebibliography}{9}
+\bibitem{brejova2017}
+B. Brejov\'a, A. Gafurov, D. Pardubsk\'a, M. Sabo, and T. Vina\v{r}.
+Isometric gene tree reconciliation revisited.
+\emph{Algorithms for Molecular Biology} 12:17, 2017.
+\href{https://doi.org/10.1186/s13015-017-0108-x}{doi:10.1186/s13015-017-0108-x}.
+
+\bibitem{brejova2020}
+B. Brejov\'a and R. Kr\'alovi\v{c}.
+A linear-time algorithm for the isometric reconciliation of unrooted trees.
+\emph{Algorithms} 13(9):225, 2020.
+\href{https://doi.org/10.3390/a13090225}{doi:10.3390/a13090225}.
+
+\bibitem{chladek2019}
+R. Chl\'adek.
+\emph{Algorithms for isometric gene tree reconciliation}.
+Master's thesis, Comenius University in Bratislava, 2019.
+Chapters 2--3 and Conclusion.
+\href{https://www.dcs.fmph.uniba.sk/diplomovky/obhajene/Detail.php?id=454}{Institutional record and full thesis}.
+\end{thebibliography}
+\end{document}

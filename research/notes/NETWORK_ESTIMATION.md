@@ -10,7 +10,7 @@ re-audited.
 
 | Priority | Question | Package | Mathematical scope |
 | --- | --- | --- | --- |
-| 1 | `willson2012.1` (2012) | [Multiparent distances](../../drafts/willson2012.1-multiparent-distance-fibres/) | Complete positive parameter fibres and an exact sampling criterion for star reticulations of arbitrary indegree; a known-probability reconstruction formula valid over an arbitrary upstream distance scaffold. The extension to all normal network topologies remains open. |
+| 1 | `willson2012.1` (2012) | [Multiparent distances](../../drafts/willson2012.1-hybrid-indegree/variants/willson2012.1-multiparent-distance-fibres/) | Complete positive parameter fibres and an exact sampling criterion for star reticulations of arbitrary indegree; a known-probability reconstruction formula valid over an arbitrary upstream distance scaffold. The extension to all normal network topologies remains open. |
 | 2 | `allman2024.1` (2024), also advancing `.3` | [Stochastic triangle coordinates](../../drafts/allman2024.1-stochastic-triangle-coordinates/) | Exact six-coordinate stochastic image and complete fibres of the source paper's central-three-cycle polynomial map; an exact rational-input feasibility/reconstruction implementation. This is a local parameterization result, not a complete network inference algorithm. |
 | 3 | `teo2025.2` (2025) | [Galled network minors](../../drafts/teo2025.2-galled-network-minors/) | Arbitrarily large clique-minor certificates in binary, temporal, tree-child galled networks whose reticulations have leaf children, both before and after moralization. |
 

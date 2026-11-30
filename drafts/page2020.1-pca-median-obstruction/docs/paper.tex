@@ -1,0 +1,336 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\tconv}{\operatorname{tconv}}
+\newcommand{\FW}{\operatorname{FW}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\title{Optimal tropical principal segments can exclude\newline the unique Fermat--Weber tree}
+\author{The-Anh Vu-Le}
+\date{29 November 2026 \quad Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+We disprove the conjecture that an optimal tropical principal polytope of a sample of
+ultrametric trees can always contain a tropical Fermat--Weber tree. Five distinct positive
+binary ultrametrics on four leaves, all with the same topology, have a unique Fermat--Weber
+tree, yet every optimal tropical principal segment excludes it. In a three-parameter family,
+the optimal projection loss is $h$, whereas the optimal loss of a segment containing the
+median is exactly $2h$. These conclusions hold even when candidate segment generators and
+median candidates are allowed throughout the ambient tropical projective space. Appending
+fixed coordinates preserves the obstruction; grafting the four-leaf core into a fixed binary
+caterpillar gives examples for every number of leaves at least four. The proof uses elementary
+inequalities and explicit canonical tropical projections. An accompanying Lean proof draft
+and independent Palomar statements cover the coordinate results. They have been reviewed at
+source level but have not been compiled or kernel checked in this work.
+\end{abstract}
+
+\section{The question and the result}
+For $x,y\in\R^e/\R\one$, the tropical metric is
+\[
+ d_\tr(x,y)=\max_j(x_j-y_j)-\min_j(x_j-y_j)
+ =\max_{j,k}\big((x_j-y_j)-(x_k-y_k)\big).
+\]
+Given two generators $u,v$, their tropical segment consists of projective classes of
+$\max(u+\alpha\one,v+\beta\one)$, with coordinatewise maximum. The canonical projection of
+$x$ onto this segment is the class of
+\begin{equation}\label{eq:projection}
+ \pi_{u,v}(x)=\max(u+\alpha\one,v+\beta\one),\qquad
+ \alpha=\min_j(x_j-u_j),\quad \beta=\min_j(x_j-v_j).
+\end{equation}
+The first-order tropical principal polytope minimizes
+$\sum_i d_\tr(x_i,\pi_{u,v}(x_i))$ over its two generators. Page, Yoshida and Zhang
+\cite[Definition 3.1 and Conjecture 3.6]{PYZ} ask whether optimal tropical principal polytopes
+can contain a Fermat--Weber tree of the data. Our result rules out even the existence of
+such a first-order optimum. It also answers negatively the polytope version of the
+existential nesting question of Yoshida, Zhang and Zhang \cite[Section 7]{YZZ}.
+Their Example 3.15 already shows that a particular optimal tropical line can exclude all
+Fermat--Weber points while another optimum includes one; our obstruction excludes every
+optimal segment.
+
+Work first in $\R^3/\R\one$, represented by $(0,x,y)$ and denoted simply $(x,y)$.
+Here
+\begin{equation}\label{eq:plane_metric}
+ d((x,y),(u,v))=\max\{|x-u|,|y-v|,|(x-y)-(u-v)|\}.
+\end{equation}
+Fix $0<h<r<s$ and let
+\begin{equation}\label{eq:sample}
+ A=(-h,-h),\quad Q_r=(0,-r),\quad Q_s=(0,-s),\quad
+ R_r=(-r,0),\quad R_s=(-s,0).
+\end{equation}
+
+\begin{theorem}\label{thm:main}
+The five points in \eqref{eq:sample} have the following properties.
+\begin{enumerate}
+\item Their unique Fermat--Weber point is $A$, and its total distance is $2r+2s$.
+\item The minimum canonical projection loss over all tropical segments is $h$.
+The segment $\tconv(Q_s,R_s)$ attains this value.
+\item Among all tropical segments containing $A$, the minimum canonical projection loss
+is $2h$. The segment $\tconv(Q_s,(-s,-h))$ attains this value.
+\end{enumerate}
+Consequently every optimal tropical principal segment excludes the unique Fermat--Weber
+point. The lower bounds remain valid for arbitrary choices of fitted points on a segment,
+so they do not rely on a particular projection convention.
+\end{theorem}
+
+For a positive four-leaf realization, choose $k>0$ and $H>k+s$, and use the coordinate
+order $12,13,14,23,24,34$. Define
+\begin{equation}\label{eq:embed}
+ E(x,y)=(H-k+x,H,H,H,H,H-k+y).
+\end{equation}
+Each of the five images is a positive fully resolved ultrametric with topology
+$((1,2),(3,4))$. The choice $(h,r,s,k,H)=(1,2,3,1,5)$ gives
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+Tree & $12$ & $13$ & $14$ & $23$ & $24$ & $34$\\
+\midrule
+$E(A)$   &3&5&5&5&5&3\\
+$E(Q_r)$ &4&5&5&5&5&2\\
+$E(Q_s)$ &4&5&5&5&5&1\\
+$E(R_r)$ &2&5&5&5&5&4\\
+$E(R_s)$ &1&5&5&5&5&4\\
+\bottomrule
+\end{tabular}
+\end{center}
+The median cost is $10$, the optimal segment loss is $1$, and requiring the segment to
+contain the median raises the optimum to $2$. These are five distinct observations.
+The unique median is one observation; the source PCA conjecture imposes no essential-sample
+condition.
+
+\section{The median certificate}
+\begin{lemma}\label{lem:median}
+For every point $z$ in the tropical projective plane,
+\[
+ \sum_{X\in\{A,Q_r,Q_s,R_r,R_s\}}d(X,z)
+ \ge 2r+2s+d(A,z).
+\]
+Equality with $2r+2s$ holds exactly at $z=A$.
+\end{lemma}
+\begin{proof}
+Equation \eqref{eq:plane_metric} gives $d(Q_c,R_c)=2c$. Apply the triangle inequality to
+the pairs $(Q_r,R_r)$ and $(Q_s,R_s)$, and then add $d(A,z)$. Also
+$d(A,Q_c)=d(A,R_c)=c$ for $c\ge h$, so $A$ attains $2r+2s$.
+The tropical metric is definite on projective classes, proving uniqueness.
+\end{proof}
+
+\section{A certificate for every tropical segment}
+The tropical line with apex $(a,b)$ is
+\[
+ L_{a,b}=\{(a,y):y\le b\}\cup\{(x,b):x\le a\}
+ \cup\{(a+t,b+t):t\ge0\}.
+\]
+For a triple $(0,u,v)$, set
+\begin{equation}\label{eq:gap}
+ g(u,v)=\max\{\min(-u,-v),\min(u,u-v),\min(v,v-u)\}.
+\end{equation}
+This is its largest coordinate minus its second largest coordinate. It is nonnegative.
+Write $G_{a,b}(x,y)=g(x-a,y-b)$.
+
+\begin{lemma}\label{lem:line}
+Every tropical segment in $\R^3/\R\one$ is contained in a tropical line.
+For every $z\in L_{a,b}$ and every $x$, one has $G_{a,b}(x)\le d(x,z)$.
+\end{lemma}
+\begin{proof}
+For generators $p=(p_1,p_2)$ and $q=(q_1,q_2)$, let
+\[
+ w_0=\max(p_1+q_2,p_2+q_1),\quad
+ w_1=\max(p_2,q_2),\quad w_2=\max(p_1,q_1).
+\]
+Each of $(w_0,p_1+w_1,p_2+w_2)$ and $(w_0,q_1+w_1,q_2+w_2)$ has its maximum
+attained at least twice: after expansion each possible largest summand appears in two
+coordinates. Adding a common scalar and taking a coordinatewise maximum preserve this
+property. Thus every point of the segment lies in $L_{w_0-w_1,w_0-w_2}$.
+
+For the distance bound, suppose first that $z_1=a,z_2\le b$. In \eqref{eq:gap}, the first
+two terms are bounded by $|x_1-z_1|$, and the third is bounded by $x_2-z_2\le d(x,z)$.
+The second ray is symmetric. On the third ray,
+$z_1-a=z_2-b\ge0$; the first term is bounded by $z_1-x_1\le d(x,z)$, and the other two
+are bounded by the two signs of $(x_1-x_2)-(z_1-z_2)$. Equation
+\eqref{eq:plane_metric} finishes the proof.
+\end{proof}
+
+\begin{lemma}\label{lem:bounds}
+For $0\le h\le r$, every $(a,b)$ satisfies
+\[
+ G_{a,b}(A)+G_{a,b}(Q_r)+G_{a,b}(R_r)\ge h.
+\]
+If also $h\le s$ and $A\in L_{a,b}$, the sum of the five residuals is at least $2h$.
+\end{lemma}
+\begin{proof}
+The following finite list of inequalities proves the first assertion. All omitted residuals
+are nonnegative; exchanging $a,b$ exchanges $Q_r,R_r$.
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Region & Lower bounds whose sum is at least $h$\\
+\midrule
+$a,b\ge0$ & $G(A)=\min(h+a,h+b)\ge h$\\
+$a\ge0,\ b\le0$ & $G(A)\ge h+b$, $G(R_r)\ge-b$\\
+$a\le0,\ b\ge0$ & $G(A)\ge h+a$, $G(Q_r)\ge-a$\\
+$a\le b\le0,\ a\le-h$ & $G(Q_r)=\min(-a,r+b-a)\ge h$\\
+$-h\le a\le b\le0$ & $G(A)\ge h+a$, $G(Q_r)\ge-a$\\
+$b\le a\le0$ & Exchange $a,b$ in the preceding two rows.\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every bound follows directly from \eqref{eq:gap}; this is a proof for arbitrary real
+parameters, not a numerical check.
+
+For the second assertion, membership of $A$ in the line has exactly three alternatives.
+If $a=-h$ and $b\ge-h$, then for $c=r,s$, the triple for $Q_c$ is $(0,h,-c-b)$, so
+$G(Q_c)=h$. The case $b=-h$, $a\ge-h$ is symmetric. Finally, if $a=b\le-h$, then
+$G(Q_c)=\min(-a,c)\ge h$ for both $c=r,s$. In every case two of the five residuals
+already sum to at least $2h$.
+\end{proof}
+
+\subsection*{Canonical projections attain both bounds}
+By Lemmas~\ref{lem:line}--\ref{lem:bounds}, arbitrary fitted points on any segment have
+total loss at least $h$, or at least $2h$ when the segment contains $A$. The following
+table evaluates \eqref{eq:projection} directly and supplies attainment in the precise
+projection convention of the source paper. Coefficients refer to the representatives
+$(0,x,y)$; outputs are normalized back to first coordinate zero.
+\begin{center}\small
+\begin{tabular}{c|ccc|ccc}
+\toprule
+&\multicolumn{3}{c|}{$u=Q_s,\ v=R_s$}&\multicolumn{3}{c}{$u=Q_s,\ v=(-s,-h)$}\\
+Input & $\alpha$ & $\beta$ & Output & $\alpha$ & $\beta$ & Output\\
+\midrule
+$A$ & $-h$&$-h$&$(0,0)$&$-h$&$0$&$A$\\
+$Q_r$ & $0$&$-r$&$Q_r$&$0$&$h-r$&$Q_r$\\
+$Q_s$ & $0$&$-s$&$Q_s$&$0$&$h-s$&$Q_s$\\
+$R_r$ & $-r$&$0$&$R_r$&$-r$&$0$&$(-r,-h)$\\
+$R_s$ & $-s$&$0$&$R_s$&$-s$&$0$&$(-s,-h)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first segment fits the four anchors exactly and moves $A$ distance $h$. The second
+fits $A,Q_r,Q_s$ exactly and moves each of $R_r,R_s$ distance $h$. It contains $A$.
+This proves Theorem~\ref{thm:main}.
+
+\section{Unrestricted ambient competitors and arbitrary taxon counts}
+\begin{theorem}\label{thm:lift}
+Apply $E$ from \eqref{eq:embed} and append any finite number of additional coordinates,
+each constant across the five observations. The resulting sample retains the unique
+ambient Fermat--Weber point corresponding to $A$, median cost $2r+2s$, optimal principal
+segment loss $h$, and median-constrained optimal segment loss $2h$.
+Both optimization statements permit arbitrary generators in the entire enlarged ambient
+tropical projective space.
+\end{theorem}
+\begin{proof}
+Recover planar coordinates from any ambient vector $z$ using
+\[
+ P(z)=(z_{12}-z_{13}+k,\ z_{34}-z_{13}+k).
+\]
+Dropping coordinates cannot increase the tropical metric, and subtracting the reference
+coordinate or adding a fixed vector preserves it. Therefore
+$d(P(x),P(y))\le d_\tr(x,y)$. Coordinate restriction commutes with tropical combinations;
+normalization and the fixed coordinate translation do as well. Thus $P$ maps any ambient
+segment into the planar segment generated by its endpoint images. The two lower bounds
+from Theorem~\ref{thm:main} apply to every ambient competitor.
+
+Between two embedded points, the coordinate differences are $x-u$, $y-v$, and zeros.
+There is already a zero among the original cross coordinates. Extra fixed coordinates add
+only further zeros, so distances are unchanged. Normalized tropical combinations also
+preserve every fixed coordinate. The two explicit segments and their projection certificates
+therefore lift. In \eqref{eq:projection}, an extra coordinate contributes zero to both
+minima; zero was already present, so the coefficients do not change.
+
+For uniqueness of the median, use the two anchor-pair triangle inequalities in the full
+ambient space, rather than inferring uniqueness from a projection. Their sum gives
+$2r+2s+d_\tr(E(A),z)$ as a lower bound for the full objective. The embedded center attains
+$2r+2s$, hence is the unique projective minimizer.
+\end{proof}
+
+\begin{corollary}\label{cor:taxa}
+For every $n\ge4$, there are five distinct positive fully resolved ultrametric trees on
+$n$ leaves, all of the same topology, such that every optimal tropical principal segment
+excludes their unique Fermat--Weber tree. Requiring median containment doubles the optimum.
+\end{corollary}
+\begin{proof}
+Keep the four-leaf distances above. For each new leaf $j=5,\ldots,n$, assign its distance
+to every earlier leaf to be $H+j-4$. This attaches each new leaf above the preceding subtree
+with a strictly larger coalescence level. For any ordered triple $i<j<\ell$ with $\ell\ge5$,
+the two distances involving $\ell$ both equal $H+\ell-4$ and strictly exceed $d_{ij}$.
+The resulting ultrametric is a fully resolved binary caterpillar above the original balanced
+core. All new coordinates are constant across observations, so Theorem~\ref{thm:lift}
+applies. The same construction embeds both attaining segments into this topology: the
+two varying cherry distances stay strictly between zero and $H$.
+\end{proof}
+
+\section{Formal statements, verification and scope}
+The Lean code uses the exact metric epigraph
+\[
+ \operatorname{MetricUpper}(u,v,d)\quad\Longleftrightarrow\quad
+ (u_i-v_i)-(u_j-v_j)\le d\quad\hbox{for all }i,j.
+\]
+For a finite coordinate set, this is exactly $d_\tr(u,v)\le d$. Lower-bound theorems quantify
+over every proposed fit and every such distance bound. Attainment theorems give explicit
+points, distances and canonical minimum-coefficient certificates, so the formal statements
+describe the same optimization problem as the paper. They do not assume that a purported
+optimum exists, that a projection is nearest, or that an unformalized solver succeeded.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.64\linewidth}}
+\toprule
+Paper & Lean declarations (namespace \texttt{MedianObstruction})\\
+\midrule
+Lemma~\ref{lem:median} & \texttt{median\_lower}, \texttt{median\_at\_center}, \texttt{unique\_median}\\
+Lemma~\ref{lem:line} & \texttt{segment\_in\_line}, \texttt{residual\_le\_dist}\\
+Lemma~\ref{lem:bounds} & \texttt{three\_residuals\_lower}, \texttt{centered\_line\_lower}\\
+Theorem~\ref{thm:main} & \texttt{fit\_lower}, \texttt{centered\_fit\_lower}, \texttt{bestFit\_loss}, \texttt{centeredFit\_loss}; canonical certificates in \texttt{Canonical.lean}\\
+Theorem~\ref{thm:lift} & \texttt{extended\_fit\_lower}, \texttt{extended\_centered\_fit\_lower}, \texttt{extended\_unique\_median}; both \texttt{extended\_*\_fit\_attained} and \texttt{extended\_*\_fit\_canonical} theorems\\
+Corollary~\ref{cor:taxa} & \texttt{all\_same\_binary\_topology}, \texttt{graft\_new\_triple}, and the coordinate-extension theorems\\
+\bottomrule
+\end{tabular}
+\end{center}
+For Corollary~\ref{cor:taxa}, Lean checks the positive balanced-core inequalities and the
+strict new-leaf triple equations. The identification of these distance equations with the
+described rooted binary tree is stated explicitly above; there is no separate graph-based
+tree datatype in this package.
+
+The package contains proof scripts without theorem holes, independently stated Challenge
+theorems, matching Solutions, an axiom-audit script, and a comparator configuration. The
+Challenge's proof placeholders are intentional. Compilation and kernel/comparator execution
+have not been performed; the formalization is a source-reviewed draft. Exact rational checks
+exercise the displayed certificates and fixed-coordinate lifts; they are regression checks,
+not a substitute for the symbolic proof. A separate agent reviewed the mathematical argument
+and source-question correspondence. No independent human review is claimed.
+
+The conclusion concerns tropical principal polytopes under the sum of tropical distances.
+It does not settle the separate nesting question for arbitrary Stiefel tropical linear spaces,
+higher-order optima individually, or methods whose definition explicitly imposes nesting.
+The witness already refutes a universal nested hierarchy because its first step fails.
+
+\paragraph{Credits.}
+The-Anh Vu-Le directed the research and requested the paper, Lean draft and Palomar package.
+OpenAI ChatGPT agents developed the construction, proofs, code and manuscript, and performed
+the independent agent review described above.
+
+\begin{thebibliography}{9}
+\bibitem{PYZ}
+R. Page, R. Yoshida and L. Zhang,
+\emph{Tropical principal component analysis on the space of phylogenetic trees},
+Bioinformatics 36 (2020), 4590--4598.
+\href{https://doi.org/10.1093/bioinformatics/btaa564}{doi:10.1093/bioinformatics/btaa564}.
+Preprint: \href{https://arxiv.org/abs/1911.10675}{arXiv:1911.10675}.
+\bibitem{YZZ}
+R. Yoshida, L. Zhang and X. Zhang,
+\emph{Tropical Principal Component Analysis and Its Application to Phylogenetics},
+Bulletin of Mathematical Biology 81 (2019), 568--597.
+\href{https://doi.org/10.1007/s11538-018-0493-4}{doi:10.1007/s11538-018-0493-4}.
+\bibitem{LY}
+B. Lin and R. Yoshida,
+\emph{Tropical Fermat--Weber Points},
+SIAM Journal on Discrete Mathematics 32 (2018), 1229--1245.
+\href{https://doi.org/10.1137/16M1071122}{doi:10.1137/16M1071122}.
+\end{thebibliography}
+\end{document}

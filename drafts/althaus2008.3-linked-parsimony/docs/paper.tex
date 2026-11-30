@@ -1,0 +1,441 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\{0,1\}}
+\title{Exact linked-site parsimony with arbitrary mutation costs\\and multiple recombinations}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Althaus and Naujoks asked to extend their one-recombination reconstruction
+method beyond unit mutation costs and beyond one recombination. We give a
+source-faithful algorithm for arbitrary nonnegative rational, possibly
+asymmetric mutation costs. On a fixed binary network with $N$ vertices,
+$r$ reticulations, $q$ character states and $L$ sites, it evaluates the
+linked-site objective and produces an attaining history in
+$O(L2^r(Nq^2+r))$ arithmetic operations. A literal finite enumeration extends
+this evaluator to global reconstruction for every specified taxon and
+reticulation count. We distinguish direct costs on reduced topologies from
+costs when arbitrary unary ancestral vertices are permitted. For a common
+nonnegative zero-diagonal matrix, the latter semantics is exactly represented
+by directed shortest-path completion and admits a bounded literal expansion
+of an optimal history. The algorithm
+combines classical tree dynamic programming, Viterbi optimization and
+separable minimum transforms; these general techniques are not new claims.
+The package includes exact rational reference code and source-reviewed Lean
+proof drafts. Lean elaboration and kernel verification have not been run.
+\end{abstract}
+
+\section{Question, contribution and model}
+Althaus and Naujoks introduced a recombination-parsimony model that charges
+mutations and changes of parental origin between adjacent sites
+\cite{AN08,N08}. Their exact reconstruction algorithm treats one recombination
+and unit mutation cost. Catalogue question \texttt{althaus2008.3} asks for
+arbitrary mutation matrices; question \texttt{althaus2008.1} asks for more
+than one recombination. Naujoks's dissertation, Section~1.9, supplies the
+complete model and one-recombination algorithm.
+
+The present extension retains the source objective, including its
+site-linkage penalty. It does not reuse unproved weighted versions of
+the source's Hamming-specific pruning rules. Instead, it combines an exact
+evaluator with complete finite topology enumeration and a universally valid
+lower-bound pruning rule. The main implementation benefit is that the
+switching transition uses $r2^r$ coordinate outputs per site, in place of a
+dense $4^r$ transition. Tree parsimony dynamic programming is classical
+\cite{S75,KW14}; separable minimum transforms are also classical
+\cite{FH12}. The contribution pursued here is their complete application to
+the original linked-site reconstruction objective, with explicit nonmetric
+cost semantics and literal attaining histories. No first-discovery claim is
+made for either component algorithm. Publication priority of this synthesis
+remains subject to external review.
+
+Let $G=(V,E)$ be a finite rooted binary directed acyclic graph. Its root has
+indegree zero and outdegree two; its $n\ge2$ labelled leaves have indegree
+one and outdegree zero. Every other vertex is a branching vertex of degrees
+$(1,2)$ or a reticulation of degrees $(2,1)$. Parallel arcs are excluded.
+Fix an ordering of the two parents of each of the $r$ reticulations.
+A switching $s\in\C^r$ retains its selected incoming reticulation arcs and
+every other arc. All original vertices are retained, including unobserved
+vertices that become sinks under a switching.
+
+There are $L\ge1$ sites. At site $j$, let $a_j:V\to A$ assign a state from a finite nonempty alphabet
+$A$, with $|A|=q\ge1$, and agree with the observed leaf states. The selected-arc
+mutation cost is
+\[
+ F_j(s,a_j)=\sum_{(u,v)\in E_s} c_{j,u,v}(a_j(u),a_j(v)).
+\]
+The fixed-network evaluator permits an arbitrary directed rational matrix
+on each arc and site. For the biological cost interpretation and pruning
+we assume these costs are nonnegative. The source special case uses one
+matrix $c(a,b)=\mathbf1_{a\ne b}$ everywhere. Between sites $j-1$ and $j$,
+write
+\[
+ K_j(s,t)=\sum_{h=1}^r k_{j,h}(s_h,t_h).
+\]
+The source uses $k_{j,h}(u,v)=\alpha\mathbf1_{u\ne v}$; our evaluator also
+permits heterogeneous and direction-dependent penalties. The objective is
+\begin{equation}\label{eq:objective}
+ \min_{s_1,\ldots,s_L,\ a_1,\ldots,a_L}
+ \left\{\sum_{j=1}^L F_j(s_j,a_j)
+       +\sum_{j=2}^L K_j(s_{j-1},s_j)\right\}.
+\end{equation}
+The number of reticulation vertices is distinct from the number of changes
+of parental origin. Each reticulation may change origin repeatedly.
+
+\section{Exact site scores without suppression}
+Topologically number the vertices with the root first. Under any switching,
+each nonroot vertex has exactly one selected predecessor of smaller index.
+Thus its predecessor chain reaches the root and the selected graph is an
+arborescence. The elementary termination statement is formalized directly.
+
+\begin{lemma}\label{lem:parent}
+If $p:\mathbb N\to\mathbb N$ satisfies $p(v)<v$ for every $v>0$, then every
+$v$ reaches zero by a finite sequence of steps $v\mapsto p(v)$.
+\end{lemma}
+\begin{proof}
+Strong induction on $v$. Zero needs no step; for $v>0$, first move to
+$p(v)$ and use the induction hypothesis.
+\end{proof}
+
+To retain all vertices, use recursive rooted trees with four constructors:
+a tip fixed to an observed state; a free, unobserved tip; a unary vertex;
+or a binary branching vertex. A subtree message $M_T(c,a)$ is the minimum
+cost of the subtree together with an incoming arc having matrix $c$ and
+parent state $a$. Its recursive definition is
+\begin{align*}
+ M_{\mathrm{fixed}(b)}(c,a)&=c(a,b),&
+ M_{\mathrm{free}}(c,a)&=\min_b c(a,b),\\
+ M_{\mathrm{unary}(d,U)}(c,a)&=\min_b\{c(a,b)+M_U(d,b)\},\\
+ M_{\mathrm{fork}(d,U,e,W)}(c,a)&=
+  \min_b\{c(a,b)+M_U(d,b)+M_W(e,b)\}.
+\end{align*}
+At the root take an incoming matrix identically zero. Its parent state is
+irrelevant. In particular, a free sink is retained even when a cost matrix
+has nonzero diagonal. No rerooting or unary suppression is used.
+
+\begin{theorem}\label{thm:tree}
+For every finite recursive tree $T$, directed incoming matrix $c$ and
+parent state $a$, the message $M_T(c,a)$ is attained by a labelling of all
+subtree vertices and is no greater than the cost of any such labelling.
+\end{theorem}
+\begin{proof}
+Induct on $T$. For a fixed tip there is one feasible labelling; for a free
+tip choose a minimizing state. At a unary or binary vertex choose a
+minimizing root state and apply the induction hypothesis independently to
+its child subtrees. Conversely, every labelling chooses one root state and
+feasible child labellings, so its cost bounds the corresponding expression
+in the minimum. This also gives traceback.
+\end{proof}
+
+Let $E_j(s)=\min_{a_j}F_j(s,a_j)$. All feasible ancestral assignments are
+finite and nonempty; fixed observed states can be removed from the free
+coordinate list. Therefore the following finite identity applies literally.
+
+\begin{theorem}\label{thm:columns}
+For finite $I$ and finite nonempty $A,B$, any rational $f_i(b,a)$ and
+any rational function $P$ of $s:I\to B$ satisfy
+\[
+ \min_{s:I\to B,\ x:I\to A}
+   \left\{\sum_{i\in I}f_i(s_i,x_i)+P(s)\right\}
+ =\min_{s:I\to B}
+   \left\{\sum_{i\in I}\min_{a\in A}f_i(s_i,a)+P(s)\right\}.
+\]
+\end{theorem}
+\begin{proof}
+For each fixed $s$, each summand is bounded below by its own minimum.
+Choosing a minimizer independently for every $i$ attains their sum.
+Then minimize over $s$.
+\end{proof}
+This justifies minimizing ancestral characters before optimizing linked
+switchings. Independent choices are made across sites, not across parents
+of a reticulation within one site. Evaluating all $E_j(s)$ by the above
+tree recurrence takes $O(LNq^22^r)$ operations.
+
+\section{A materialized switching transform and exact histories}
+For a vector $f:\C^r\to\Q$ and coordinate matrices $k_1,\ldots,k_r$, define
+\[
+ (Tf)(t)=\min_{s\in\C^r}
+       \left(f(s)+\sum_{h=1}^r k_h(s_h,t_h)\right).
+\]
+The implementation materializes a vector of $2^r$ values. For coordinate
+$h$, each pair of entries differing only at $h$ is read before either is
+overwritten. If its old values are $u_0,u_1$, replace them by
+\[
+ \bigl(\min(u_0+k_h(0,0),u_1+k_h(1,0)),\quad
+       \min(u_0+k_h(0,1),u_1+k_h(1,1))\bigr).
+\]
+Carry along the original predecessor index realizing each minimum.
+After all coordinates the vector is $Tf$.
+
+\begin{theorem}\label{thm:transform}
+The recursive coordinate transform equals the displayed dense minimum
+for every $r\ge0$, every rational vector $f$, and arbitrary rational
+coordinate matrices. If table-circuit work is counted by
+$W(0)=0$ and $W(r+1)=2W(r)+2^{r+1}$, then $W(r)=r2^r$.
+\end{theorem}
+\begin{proof}
+For $r+1$ coordinates, split the source states by their first bit, apply
+the $r$-coordinate transform to each half, and combine their minima using
+the first coordinate matrix. Finite minima commute, and a constant can
+be moved inside a minimum. This proves the dense identity by induction.
+The work identity follows by substitution in the recurrence.
+\end{proof}
+The Lean function \texttt{transform} specifies this transform
+denotationally. Its per-output recursion is not a claimed efficient
+evaluator. The reference Python uses the materialized pair updates above;
+its measured coordinate-output count is $r2^r$. The separate Lean
+\texttt{transformWork} theorem proves the table-circuit recurrence and
+does not instrument execution of the denotational function.
+
+Set $D_1(s)=E_1(s)$ and, for $j>1$, compute
+\[
+ D_j(t)=E_j(t)+\min_s\{D_{j-1}(s)+K_j(s,t)\}.
+\]
+Use the coordinate transform for the inner minimum. The endpoint value
+$\min_tD_L(t)$ and stored predecessor indices recover an optimal
+switching history. Recomputing the selected site messages gives every
+ancestral state.
+
+\begin{theorem}\label{thm:history}
+For any finite nonempty state set and any finite sequence of transition
+and emission functions, the forward value at each endpoint is attained
+by a history ending there and is no greater than any such history's cost.
+Minimizing the endpoint value is consequently an attained optimum over
+all histories.
+\end{theorem}
+\begin{proof}
+Induct on the number of transitions. A history at the next endpoint has
+some predecessor and a feasible prefix. The induction hypothesis bounds
+that prefix from below; minimizing over its predecessor gives the lower
+bound. Conversely, choose an attaining predecessor minimum and the
+attaining prefix supplied by induction.
+\end{proof}
+In Lean, \texttt{HasTrace} records the latest step at the head of its
+list, so recursive calls remove the latest step. This is the same
+recurrence written in reverse list order. The Python implementation
+processes the sites in chronological order.
+
+\begin{corollary}\label{cor:prune}
+Suppose initial costs are at least $a$, each emission at step $j$ is at
+least $b_j$, and all transition costs are nonnegative. Every history costs
+at least $a+\sum_jb_j$. If this lower bound exceeds an incumbent feasible
+score, the candidate can be discarded without losing an optimum.
+\end{corollary}
+\begin{proof}
+Add the emission lower bounds and omit the nonnegative transition terms.
+The formal proof is the same induction on histories.
+\end{proof}
+Taking $a=\min_sE_1(s)$ and $b_j=\min_sE_j(s)$ gives the implemented
+pruning rule. With arbitrary negative transitions the exact evaluator
+remains valid, but this pruning rule is disabled.
+
+The complete fixed-network arithmetic bound is
+$O(L2^r(Nq^2+r))$. Scores alone need $O(Nq+2^r)$ working storage when
+columns are streamed; a straightforward traceback needs
+$O(L2^r+Nq)$ additional storage, with tree messages recomputed for the
+chosen states. The reference code deliberately retains all site witnesses
+for clarity, using $O(LN2^r)$ storage. These implementation bounds are
+paper analyses, not extracted Lean runtime guarantees.
+
+\section{Global reconstruction and the cost of unary ancestors}
+Write $t$ for the number of nonroot branching vertices. Summing indegrees
+and outdegrees in a reduced binary network gives
+$n+2r+t=2+r+2t$. The following arithmetic consequence is part of the
+formal package.
+
+\begin{lemma}\label{lem:size}
+For natural numbers $n,r,t$ satisfying
+$n+2r+t=2+r+2t$, one has
+$n+r+t+1=2n+2r-1$.
+\end{lemma}
+\begin{proof} Rearrangement gives $t=n+r-2$; substitution gives the result.
+The hypothesis ensures natural-number subtraction is nontruncating.
+\end{proof}
+
+Thus every reduced binary candidate has $N=2n+2r-1$ vertices. Enumerate
+ordered DAGs on these vertices with the root first and the labelled
+leaves last, in the specified taxon order. Choose which of the internal
+vertices are reticulations, and give each nonroot vertex its required
+number of earlier parents. Retain exactly the encodings with the required
+outdegrees and distinct parents. Every output satisfies the defining
+network conditions. Conversely, every binary network has a topological
+ordering with the root first and all leaves last; the leaves, being sinks,
+can be placed in any prescribed taxon order. Its parent lists therefore
+appear in this enumeration. Multiple orders can encode isomorphic
+networks, which does not change the minimum. The program's reported
+enumeration counts count ordered encodings, not isomorphism classes.
+
+Apply the exact evaluator to every candidate, updating an attaining
+incumbent and using Corollary~\ref{cor:prune}. This is a complete global
+algorithm for every fixed $n,r$ on the direct-cost reduced-topology
+domain. Its topology search is exponential and is intended as an exact
+reference method, not a demonstrated large-data replacement for the
+source implementation. A bound of $2^{\binom N2}$ adjacency matrices is
+sufficient to make finiteness explicit; the parent-list generator prunes
+invalid degrees during construction. The finite minimum principle used
+here is also formalized, whereas completeness of this literal graph
+enumerator and graph serialization are proved in the text and tested
+independently, not currently formalized in Lean.
+
+\subsection{Why arbitrary costs need a stated topology convention}
+If $c$ violates the directed triangle inequality, suppressing a unary
+vertex can increase the score. In particular, direct costs must not be
+silently replaced by shortest-path costs. Write
+\[
+W_c(a;x_1,\ldots,x_k)=\sum_{i=0}^{k-1}c(x_i,x_{i+1}),\qquad x_0=a,
+\]
+and $W_c(a;\varnothing)=0$.
+
+\begin{theorem}\label{thm:triangle}
+The inequality $c(a,b)\le W_c(a;\mathbf x,b)$ holds for every pair $a,b$
+and every finite intermediate list $\mathbf x$ if and only if
+$c(a,d)\le c(a,b)+c(b,d)$ for every $a,b,d$.
+\end{theorem}
+\begin{proof}
+The forward implication takes one intermediate state. The reverse
+implication is induction on the number of intermediate states.
+\end{proof}
+
+\begin{example}\label{ex:nonmetric}
+On $\{0,1,2\}$, let $c(0,1)=c(1,0)=3$, let the other off-diagonal
+entries be one, and let diagonal entries be zero. The direct edge
+$0\to1$ costs three, whereas $0\to2\to1$ costs two.
+\end{example}
+This is a local suppression counterexample, not a claim that every global
+optimum changes under completion.
+
+\begin{theorem}\label{thm:bounded}
+For a nonnegative cost matrix on $q$ states, every finite state walk has
+a walk with the same endpoints, no repeated vertex, at most $q-1$ edges,
+and no greater cost.
+\end{theorem}
+\begin{proof}
+If the starting state occurs again, remove the initial cycle; its cost
+is nonnegative. Otherwise simplify the tail recursively and prepend the
+starting state, which cannot occur in the simplified tail. This induction
+on walk length preserves the endpoint, introduces no new states, and
+does not increase cost. A walk without repetitions visits at most $q$
+states.
+\end{proof}
+
+\begin{lemma}\label{lem:padding}
+If $c(a,a)=0$ for every state $a$, appending any number of repetitions of a state incurs
+zero additional cost.
+\end{lemma}
+\begin{proof} Induct on the number of repeated states.
+\end{proof}
+
+\paragraph{Subdivision-permitted model.}
+For the remainder of this subsection, assume a common nonnegative,
+zero-diagonal matrix $c$ on all arcs and sites.
+The shortest-path completion $c^*(a,b)$ is a finite minimum
+of direct $c$-costs on simple state paths. Suppose that the model
+allows arbitrary unary subdivisions of each arc of a binary skeleton.
+This model has exactly the optimum obtained by scoring the skeleton with
+$c^*$. For the lower bound, contract each subdivided arc. If it is selected
+at a site, its direct path cost is at least $c^*(a,b)$. If it is an
+unselected reticulation arc, its unary prefix is still charged by the
+source model, but its cost is nonnegative and may be omitted.
+
+For attainment, score an optimal skeleton history under $c^*$. Subdivide
+every arc into $q-1$ edges when $q\ge2$. At selected sites, use a shortest
+state path and pad it by repeated endpoint states to this common length.
+At an unselected reticulation arc, assign every inserted unary vertex
+the state of the source parent. Its prefix then costs zero, and its last
+edge into the reticulation is unselected. The reticulation's switching
+sequence and its linkage penalty are unchanged. Different arc interiors
+are disjoint, so these choices combine into a single vertex-sequence
+assignment. For $q=1$, keep the original arcs and the unique state.
+The expanded graph has at most
+$N+\max(0,q-2)|E|$ vertices. The implementation constructs this literal
+graph and checks its direct score. This lifting argument is a paper-level
+network consequence of the formalized finite-walk and padding lemmas;
+it is not represented as an unproved Lean network theorem.
+
+The direct reduced-topology model and the subdivision-permitted model
+are separate callable procedures. No normalization assumption is hidden
+in either. Extending the efficient Hamming-specific global pruning tests
+to the weighted setting remains open here.
+
+\section{Implementation, formal scope and review status}
+The reference program supplies literal topology enumeration, directed
+Sankoff scoring, the materialized coordinate transform with predecessor
+witnesses, global search, shortest-path completion and literal subdivision
+expansion. Ambiguous leaf observations are additionally supported by the
+Python scorer as nonempty allowed-state sets; that convenience extension
+is not a separate Lean theorem.
+
+For an explicit example, use four taxa and the two binary columns
+$0011$ and $0101$, with unit mutation costs and switch penalty $1/4$.
+Global search through 462 ordered one-reticulation encodings returns
+score $9/4$, with one parental switch. A tree has optimum three.
+The returned literal history gives full ancestral states and attains
+the reported score.
+
+\begin{center}\small
+\begin{tabular}{p{.22\linewidth}p{.67\linewidth}}
+\toprule Paper result & Lean declaration(s), in namespace \texttt{LinkedParsimony}\\\midrule
+Lemma~\ref{lem:parent} & \texttt{selected\_parent\_reaches\_root}\\
+Theorem~\ref{thm:tree} & \texttt{message\_characterization}, with witness and lower-bound lemmas\\
+Theorem~\ref{thm:columns} & \texttt{column\_elimination}\\
+Theorem~\ref{thm:transform} & \texttt{transform\_exact}, \texttt{transform\_work\_exact}\\
+Theorem~\ref{thm:history} & \texttt{forward\_characterization}, \texttt{all\_histories\_optimum}\\
+Corollary~\ref{cor:prune} & \texttt{trace\_lower\_bound}, \texttt{safe\_pruning}\\
+Lemma~\ref{lem:size} & \texttt{binary\_vertex\_count}\\
+Theorem~\ref{thm:triangle} & \texttt{subdivision\_iff\_triangle}\\
+Example~\ref{ex:nonmetric} & \texttt{nonmetric\_subdivision\_counterexample}\\
+Theorem~\ref{thm:bounded} & \texttt{simple\_walk\_replacement}, \texttt{bounded\_subdivision}\\
+Lemma~\ref{lem:padding} & \texttt{constant\_padding\_zero}\\\bottomrule
+\end{tabular}
+\end{center}
+
+All new numbered mathematical claims have corresponding complete Lean
+proof drafts. The supplied Challenge has independent definitions and
+intentional target placeholders; the Solution has the same definitions
+and complete proofs. Its proofs duplicate the library with a separate
+namespace, because copied inductive tree types cannot be silently
+identified with the library's types. No proof-bearing source introduces
+an axiom or a proof admission.
+
+Raw graph serialization, the degree-sum-to-network correspondence,
+enumerator completeness, the network subdivision lifting argument,
+Python implementation correctness and runtime analyses remain explicit
+paper/implementation boundaries. They are not hidden in Lean hypotheses
+that assume the desired network theorem. The Lean arithmetic and finite
+optimization statements do not themselves certify the entire program.
+Independent exact tests cover these boundaries on finite inputs.
+
+The package pins Lean and Mathlib, includes the Palomar comparator
+configuration and metadata, and records exact source alignment. It is a
+source-reviewed, uncompiled research draft. No Lean kernel audit,
+Comparator or NanoDa acceptance, human peer review, publication priority
+certificate, or external Palomar submission is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{AN08} E.~Althaus and R.~Naujoks.
+Reconstructing phylogenetic networks with one recombination.
+\emph{Experimental Algorithms}, LNCS 5038 (2008), 275--288.
+\href{https://doi.org/10.1007/978-3-540-68552-4_21}{doi:10.1007/978-3-540-68552-4\_21}.
+\bibitem{N08} R.~Naujoks. \emph{NP-hard Networking Problems: Exact and
+Approximate Algorithms}. Dissertation, Saarland University, 2008.
+Section~1.9, pp.~72--81. \url{https://d-nb.info/1051324181/34}.
+\bibitem{S75} D.~Sankoff. Minimal mutation trees of sequences.
+\emph{SIAM Journal on Applied Mathematics} 28 (1975), 35--42.
+\href{https://doi.org/10.1137/0128004}{doi:10.1137/0128004}.
+\bibitem{KW14} L.~Kannan and W.~C.~Wheeler.
+Exactly computing the parsimony scores on phylogenetic networks using
+dynamic programming. \emph{Journal of Computational Biology} 21 (2014),
+303--319. \href{https://doi.org/10.1089/cmb.2013.0134}{doi:10.1089/cmb.2013.0134}.
+\bibitem{FH12} P.~F.~Felzenszwalb and D.~P.~Huttenlocher.
+Distance transforms of sampled functions.
+\emph{Theory of Computing} 8 (2012), 415--428.
+\href{https://doi.org/10.4086/toc.2012.v008a019}{doi:10.4086/toc.2012.v008a019}.
+\end{thebibliography}
+\end{document}

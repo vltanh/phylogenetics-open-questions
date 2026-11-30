@@ -1,0 +1,14 @@
+import SparseConsensus.Solution
+
+#print axioms SparseConsensusChallenge.chain_weight_le_endpoint
+#print axioms SparseConsensusChallenge.endpoint_attained
+#print axioms SparseConsensusChallenge.rectangle_optimal
+#print axioms SparseConsensusChallenge.sparse_dense_value
+#print axioms SparseConsensusChallenge.dense_first_iff_preferred
+#print axioms SparseConsensusChallenge.preferred_unique
+#print axioms SparseConsensusChallenge.diagonal_guard
+#print axioms SparseConsensusChallenge.up_guard
+#print axioms SparseConsensusChallenge.sparse_trace_iff_dense
+#print axioms SparseConsensusChallenge.sparse_trace_unique
+#print axioms SparseConsensusChallenge.sparse_trace_exists
+#print axioms SparseConsensusChallenge.sparse_trace_optimal

@@ -1,0 +1,151 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\hypersetup{hidelinks}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\OPT}{\operatorname{OPT}}
+\title{Exact core-insertion bounds for weighted quartet inconsistency}
+\author{Research draft prepared for The-Anh Vu-Le}
+\date{November 29, 2026\\\small Status: Partial; source-reviewed Lean draft, uncompiled}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gramm's 2003 question asks for stronger lower bounds and pruning rules for minimum quartet inconsistency. We describe bounds obtained by solving an actual tree optimization subproblem exactly. For a chosen core, retain the quartets with at most one label outside it. Conditional on the core topology, each outside taxon chooses its insertion edge independently; all choices can be realized simultaneously in one binary tree. This gives an exact subproblem value, an attaining tree, and safe topology exclusions for arbitrary rational quartet costs. Four-taxon cores give an $O(n^5)$ initialization, $O(n^4)$ storage and $O(n)$ arithmetic update after one cost row changes. Larger cores form a monotone hierarchy ending at the full optimum. A weighted family of arbitrary size has bound and optimum $2(n-4)$ while the independent-cost bound is zero. The method does not establish a better general approximation ratio or measured search-time improvements.
+\end{abstract}
+
+\section{Question, attribution, and scope}
+The target is catalogue question \texttt{gramm2003-consensus.10}: stronger heuristic strategies, especially lower bounds on the number or weight of quartet changes, for the exact MQI search tree \cite{gramm}. The complete unweighted MQI algorithm of Gramm and Niedermeier already has fixed-parameter guarantees and practical propagation rules \cite{gn}. Wu, You and Lin subsequently give conflict counting, forced-change tests, split preprocessing, hard quartet implications, and a lookahead policy \cite{wu}. In particular, their Theorem~2 divides the number of local incompatible triples through a fixed anchor by $6(n-4)$. We retain these contributions as prior work.
+
+Min-sum elimination and incremental lower bounds are general principles of valued constraint optimization \cite{cooper}. Optimizing the placement of one leaf on a backbone is also established in quartet inference \cite{mai}. Our contribution here is the explicit core-selected tree subproblem, its simultaneous realization, the all-four-core update neighborhood, and the resulting weighted certificates. We do not claim that finite minimization or optimal leaf placement is new. The recorded repository/literature audit found no earlier attempt on this question or this complete combination; historical priority remains provisional.
+
+The result is \textbf{Partial}: it supplies exact computable bounds and safe rules in the direction requested, while practical integration, useful core selection on biological data, and empirical running-time improvement remain open. The source-reviewed Lean draft proves the stated finite arithmetic and concrete tree-pruning identities. Compilation, kernel checking, Comparator and NanoDa have not been run. Section~\ref{sec:formal} records the exact formal boundary.
+
+\section{Costs and selected subproblems}
+Let $X$ be a finite taxon set, $n=|X|\ge4$, and $\T(X)$ the unrooted binary trees on $X$. For each four-set $Q$, let $w_Q:\{0,1,2\}\to\Q$ give the three topology costs; for sorted $a<b<c<d$, the codes are $ab|cd,ac|bd,ad|bc$. Minimize
+\[
+ W(T)=\sum_{Q\in\binom X4}w_Q(T|Q).
+\]
+Arbitrary signed rational input costs are allowed. Set $b_Q=\min_t w_Q(t)$, $b=\sum_Q b_Q$, and $r_Q(t)=w_Q(t)-b_Q$. Thus $r_Q\ge0$ and $W(T)=b+\sum_Q r_Q(T|Q)$. Sparse input is represented by zero rows. Weighted MQC is represented by subtracting the supported topology weight from a common row constant.
+
+For a core $C\subseteq X$, $|C|=r\ge3$, define
+\[
+ \mathcal F(C)=\{Q\in\tbinom X4:|Q\setminus C|\le1\},\qquad
+ B_C=b+\min_{T\in\T(X)}\sum_{Q\in\mathcal F(C)}r_Q(T|Q).
+\]
+For a prescribed core topology $S\in\T(C)$, define $B_C(S)$ by restricting the minimum to $T|C=S$. All baseline costs are counted once, including outside $\mathcal F(C)$.
+
+\section{Simultaneous insertion and the exact formula}
+Deleting one outside leaf from a binary tree and suppressing its degree-two neighbor identifies an insertion edge of the restricted core tree. This familiar restriction operation is the only tree representation background used below. Several outside leaves may select the same edge.
+
+\begin{theorem}[Constructive simultaneous insertion]\label{thm:insertion}
+For a binary tree $S$ on $C$, assign each $x\in X\setminus C$ an edge $e_x$ of $S$. There is a binary tree $T$ on $X$ such that $T|C=S$ and, for every $x$, $T|(C\cup\{x\})$ is obtained by inserting $x$ into $e_x$. Every label occurs once. The construction takes $O(n+r)$ graph operations given the edge assignment.
+\end{theorem}
+\begin{proof}
+For each original edge $uv$, list its assigned outside leaves $x_1,\ldots,x_s$. Replace $uv$ by the path $u z_1\cdots z_s v$ and attach $x_j$ to $z_j$. The new vertices have degree three, all original degrees are unchanged, and subdividing edges and attaching leaves preserves connectedness and acyclicity. Distinct original edges have disjoint new internal vertices. The outside lists partition the outside labels, so each label occurs exactly once. Restricting to $C$ suppresses every new path vertex. Restricting to $C\cup\{x_j\}$ suppresses every new vertex except $z_j$, recovering precisely the prescribed insertion.
+
+Equivalently, remove one fixed core leaf to obtain rooted binary syntax. At every syntax node, graft a ladder of the leaves assigned to the corresponding edge. Pruning commutes with this decoration by filtering each edge's list. This is the explicit recursive form used by Lean.
+\end{proof}
+
+Write $S+x@e$ for an insertion. For $x\notin C$ define
+\[
+ A_x(S,e)=\sum_{R\in\binom C3}r_{R\cup\{x\}}((S+x@e)|(R\cup\{x\})),
+ \quad I(S)=\sum_{Q\in\binom C4}r_Q(S|Q).
+\]
+\begin{theorem}[Exact core formula]\label{thm:exact}
+For every core $C$ and core topology $S$,
+\[
+ B_C(S)=b+I(S)+\sum_{x\notin C}\min_{e\in E(S)}A_x(S,e),\qquad
+ B_C=\min_{S\in\T(C)}B_C(S).
+\]
+The minima are attained by a constructible binary tree. The formula is the exact optimum of the selected-support subproblem, rather than a relaxation of its tree constraints.
+\end{theorem}
+\begin{proof}
+The selected supports partition into supports wholly in $C$ and the groups $\{R\cup\{x\}:R\in\binom C3\}$, one group for each outside taxon. Any competing tree with core $S$ has a definite single-leaf insertion for each $x$, so its selected cost is at least the right side. Choose a minimizing edge separately for every $x$ and use Theorem~\ref{thm:insertion}; every selected quartet then has its minimizing local topology. Minimizing over the finitely many $S$ proves the second equality and attainment.
+\end{proof}
+
+There are $(2r-5)!!$ binary core topologies and $2r-3$ edges per topology. Straight enumeration evaluates a supplied core in
+\[
+ O\bigl(n^4+(2r-5)!!\,[r^4+(n-r)r^4]\bigr)
+\]
+rational arithmetic operations, including normalization of a full table. This is a deliberately elementary bound, not an improvement to established specialized single-leaf placement routines. It is polynomial for every fixed $r$. When all nonconstant cost rows belong to $\mathcal F(C)$, the algorithm solves the entire weighted quartet optimization problem exactly. The core may have arbitrarily many outside taxa.
+
+\section{Four-core certificates and updates}
+For $H=\{a,b,c,d\}$, a core topology $t$ has five insertion edges. Each outside leaf supplies four arm quartets. Let $p_{t,e,j}$ be the topology of arm $j$ in the literal insertion. The only local table has $3\cdot5\cdot4=60$ entries. Define
+\[
+ L_H(t)=b+r_H(t)+\sum_{x\notin H}
+       \min_{e=1,\ldots,5}\sum_{j=1}^4r_{(H\setminus\{h_j\})\cup\{x\}}(p_{t,e,j}).
+\]
+Indices are relabelled to the input's sorted quartet order. The implementation obtains the table from actual five-leaf graphs; Lean also evaluates its declared table from literal binary syntax and edge splits.
+
+\begin{corollary}[Sound bounds and exclusions]\label{cor:cuts}
+Every tree $T$ satisfies $W(T)\ge L_H(T|H)$ and
+\[
+ W(T)\ge\max_{H\in\binom X4}\min_t L_H(t).
+\]
+For an incumbent budget $U$, if $L_H(t)>U$, no tree of cost at most $U$ uses topology $t$ on $H$. If two states are excluded, the remaining topology is forced in every such tree. Strict inequality is necessary to preserve all ties and all optimal solutions.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:exact} gives the selected minimum. The omitted residual costs are nonnegative. The exclusion follows by contradiction. Minimum and maximum preserve valid lower bounds.
+\end{proof}
+Finite penalties suffice for hard exclusions: after subtracting the initial global baseline, let the residual budget be $U'\ge0$. Replacing an excluded state's nonnegative cost by at least $U'+1$ prevents any budget-feasible tree from using that state. It does not remove any previously feasible tree. This avoids subtraction of infinities and permits the same rational implementation throughout.
+
+\begin{theorem}[Hierarchy and update neighborhood]\label{thm:update}
+If $C\subseteq D$ then $B_C\le B_D\le\OPT$, and $B_X=\OPT$. After one quartet row $K$ changes, only the core residual entries for $K$ and the four-cores
+\[
+ (K\setminus\{a\})\cup\{x\},\qquad a\in K,\ x\in X\setminus K,
+\]
+can change, apart from the common baseline shift. These are exactly $4(n-4)+1$ distinct candidate centers. All four-core bounds initialize in $O(n^5)$ time using $O(n^4)$ storage, and one row update takes $O(n)$ arithmetic operations. A comparison heap can maintain the maximum of their minima in $O(n\log n)$ time per update.
+\end{theorem}
+\begin{proof}
+The selected-support family grows with the core, and residual costs are nonnegative, giving the hierarchy. The full core selects every support.
+
+An arm message involves only one five-set $Y$. A changed row $K$ occurs only in the $n-4$ five-sets $K\cup\{x\}$. In each, the message for center $K$ excludes $K$ and therefore does not change; its central residual changes once. The other four centers are precisely the displayed replacements. Distinct pairs $(a,x)$ give distinct sets: the unique element outside $K$ determines $x$, and the missing core element determines $a$. None equals $K$.
+
+Process every five-set once during initialization, using its constant-size literal table, and add messages to the $O(n^4)$ center records. The messages need not be stored. For an update, recompute each affected five-set's old and new messages, update its four neighboring records, and update the center row and global baseline. Constant work per five-set gives the claimed bound. Heap maintenance changes only the stated records.
+\end{proof}
+The reference code implements exact row updates and explicit scans of the resulting bounds. It does not implement the optional heap. Its filtering routine uses repeated scans, so we do not attribute the heap complexity to that routine. Arithmetic counts are separate from rational bit complexity; sums of input rationals have polynomial bit length, and exact operations can be implemented by ordinary rational arithmetic.
+
+\section{Strict weighted examples and exact checks}
+\begin{theorem}[An arbitrary-size exact family]\label{thm:family}
+Let $m=n-4$, use core $H=\{0,1,2,3\}$, and give its three states costs $(0,M,M)$ with $M\ge0$. For each outside taxon $x$, order the four arms as $012x,013x,023x,123x$, make their preferred states $(0,1,2,2)$, and charge respective mismatch costs $(2,3,5,7)$. Give every other support zero costs. Then
+\[
+ L_H(0)=2m,\qquad L_H(1)=L_H(2)=M+7m,\qquad\OPT=2m.
+\]
+For $m>0$ the independent-minimum bound is zero, and either wrong core state can be excluded at budget $2m$.
+\end{theorem}
+\begin{proof}
+The five insertion costs, in the rooted edge order used in Lean, are respectively
+\[
+ (5,2,3,15,15),\quad(12,15,17,7,17),\quad(12,17,14,7,12).
+\]
+Their minima are $2,7,7$. Theorem~\ref{thm:exact} applies, all other costs vanish, and $M+7m\ge2m$. Every row has a zero state, giving zero independent minima.
+\end{proof}
+
+A separate complete unweighted six-taxon example uses, in lexicographic support order,
+\[
+ (0,1,1,2,0,1,0,1,1,2,0,2,0,2,0).
+\]
+Its anchor conflict counts are $(31,30,30,30,30,29)$. Even the strongest anchor version of the Wu--You--Lin count bound rounds up to $3$, whereas the four-core bound is $4$. Independent enumeration of all $105$ trees gives optimum $6$. This finite certificate demonstrates a strict improvement on that particular lower bound; no universal domination of all prior pruning rules is claimed.
+
+The independent checker uses rooted binary-tree enumeration and edge-cluster splits, while the implementation uses leaf insertion and graph distances. It verifies $1{,}068$ distinct tree profiles, $855$ conditional exactness comparisons, $80$ general-core optima and attaining graphs, $40$ incremental rational row changes, and $33$ safe exclusions over four budgeted instances. These checks catch indexing and implementation errors; they do not replace the general proof or Lean kernel verification.
+
+\section{Formal correspondence and remaining work}\label{sec:formal}
+The formal package contains actual binary syntax, literal deletion/unary suppression, edge-ladder decoration, the finite five-taxon table evaluated from edge splits, exact finite minima, cost normalization, sound budget exclusion, monotonicity of the selected-support hierarchy, update locality, replacement injectivity, and the arbitrary-size weighted family. The accompanying \texttt{CORRESPONDENCE.md} gives declaration-level mappings and identifies interpretation boundaries. Standard translation between anchored binary syntax and unrooted binary graphs, RAM operation accounting, and correspondence of the Python implementation to the Lean code remain mathematical/source-review obligations rather than claims of executed formal verification.
+
+The remaining research is to select or combine cores effectively and integrate these certificates with exact MQI solvers. Overlapping selected objectives cannot simply be summed without accounting for duplicated cost. No $n$-factor or constant-factor approximation is established; no general polynomial kernel improvement or polynomial algorithm for quadratic error budgets is claimed. The deliverable is a concrete weighted pruning method and an exact solvable support class, prepared for further verification and specialist review.
+
+\begin{thebibliography}{9}
+\bibitem{gramm} J. Gramm. \emph{Fixed-Parameter Algorithms for the Consensus Analysis of Genomic Data}. Dissertation, 2003. Section 6.7, Question 2, p.106. \url{https://d-nb.info/973911271/34}.
+\bibitem{gn} J. Gramm and R. Niedermeier. A fixed-parameter algorithm for minimum quartet inconsistency. \emph{Journal of Computer and System Sciences} 67 (2003), 723--741. \url{https://doi.org/10.1016/S0022-0000(03)00077-1}.
+\bibitem{wu} G. Wu, J.-H. You, and G. Lin. A lookahead branch-and-bound algorithm for the maximum quartet consistency problem. \emph{WABI 2005}, LNCS 3692, 65--76. \url{https://doi.org/10.1007/11557067_6}.
+\bibitem{cooper} M. C. Cooper, S. de Givry, M. S\'anchez, T. Schiex, M. Zytnicki, and T. Werner. Soft arc consistency revisited. \emph{Artificial Intelligence} 174 (2010), 449--478. \url{https://doi.org/10.1016/j.artint.2010.02.001}.
+\bibitem{mai} U. Mai and S. Mirarab. Completing gene trees without species trees in sub-quadratic time. \emph{Bioinformatics} 38 (2022), 1532--1541. \url{https://doi.org/10.1093/bioinformatics/btab875}.
+\end{thebibliography}
+\end{document}

@@ -26,9 +26,9 @@ the repository root, when preparing a Palomar job.
 
 ## Packages
 
-- [Alignment source archive](../../drafts/kececioglu1993.5-trace-cut/submission.zip)
-  · [paper](../../drafts/kececioglu1993.5-trace-cut/docs/paper.pdf)
-  · [metadata](../../drafts/kececioglu1993.5-trace-cut/lean/palomar/TraceCut/formalization.yaml)
+- [Alignment source archive](../../drafts/kececioglu1993.5-greedy-trace-obstruction/variants/kececioglu1993.5-trace-cut/submission.zip)
+  · [paper](../../drafts/kececioglu1993.5-greedy-trace-obstruction/variants/kececioglu1993.5-trace-cut/docs/paper.pdf)
+  · [metadata](../../drafts/kececioglu1993.5-greedy-trace-obstruction/variants/kececioglu1993.5-trace-cut/lean/palomar/TraceCut/formalization.yaml)
 - [Species-tree source archive](../../drafts/chang2013.1-maximization-hardness/submission.zip)
   · [paper](../../drafts/chang2013.1-maximization-hardness/docs/paper.pdf)
   · [metadata](../../drafts/chang2013.1-maximization-hardness/lean/palomar/TripletMax/formalization.yaml)

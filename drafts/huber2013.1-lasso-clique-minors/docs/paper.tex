@@ -1,0 +1,323 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Lcal}{\mathcal L}
+\newcommand{\Rcal}{\mathcal R}
+\newcommand{\Mcal}{\mathcal M}
+\title{Clique minors and the branching supported by partial dendrogram distances}
+\author{The-Anh Vu-Le\thanks{Research draft prepared with OpenAI Codex assistance. Human mathematical review and Lean compilation are pending.}}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Huber and Popescu asked how the graph of available pairs of taxa can describe
+lassos of rooted phylogenetic trees without prior knowledge of the tree.
+For a connected graph $G$ of available pairs, we characterize exactly the
+possible degrees of the root of a topologically lassoed equidistant tree:
+degree $k\geq2$ is possible if and only if $G$ contains a $K_k$ minor.
+Consequently the largest possible root degree is the Hadwiger number of $G$,
+and every smaller degree down to two is possible. A degree supported inside
+any taxon subset can also be realized at the root on all taxa. The proof gives
+explicit conversions between minor branch sets and leaf-labelled trees.
+Published clique-minor results then supply NP-completeness when $k$ is part of
+the input and an ETH lower bound for exact optimization. A separate exhaustive
+audit compares all labelled cord graphs and rooted trees through five taxa.
+\end{abstract}
+
+\section{Question and scope}
+
+Let $X$ be a finite set of taxa. A rooted phylogenetic $X$-tree has its leaves
+bijectively labelled by $X$, and every internal vertex has at least two
+children. In particular, there are no vertices with one child. An
+equidistant proper edge weighting is a nonnegative weighting whose internal
+edges are positive and whose root-to-leaf lengths are equal, with distances
+nondecreasing along every root-to-leaf path. A set of cords
+$\Lcal\subseteq\binom X2$ is a \emph{topological lasso} for a rooted tree $T$
+if agreement of the distances on $\Lcal$, under any proper equidistant
+weightings of $T$ and a competing rooted $X$-tree, forces the two rooted
+labelled topologies to agree. It is a strong lasso if it also determines the
+weighting on that topology. These are the rooted, equidistant definitions of
+Huber and Popescu \cite{HP}; the unrestricted unrooted problem is different.
+Their paper assumes $|X|\geq3$. Our two-taxon extension is immediate:
+the connected cord graph is one edge and the unique binary-root tree is
+strongly lassoed. Singletons below serve only as recursive leaf cases.
+
+The cord graph $G=(X,\Lcal)$ records which distances are available, without
+recording their values. Section 9 of \cite{HP} asks what can be learned about
+lassos directly from this graph. Our answer concerns the complete range of
+root degrees supported by a graph. It does not infer the original topology
+from an unweighted observation pattern, or test whether a particular list of
+numerical distances admits an equidistant completion. The broad question
+catalogued as \texttt{huber2013.1} therefore remains partially open.
+
+For a connected graph $G$ with $|X|\geq2$, let
+\[
+ \Rcal(G)=\{k\geq2: \Lcal\text{ is a topological lasso for some rooted
+ }X\text{-tree of root degree }k\}.
+\]
+The Hadwiger number $h(G)$ is the largest order of a complete-graph minor of
+$G$. We use its standard branch-set description: a $K_k$ minor is a family
+$B_1,\ldots,B_k$ of nonempty, pairwise disjoint vertex sets, each inducing a
+connected graph, with an edge between every two distinct sets. The sets need
+not cover $X$. This is a definition of the standard minor model, rather than
+an assumption concerning lassos.
+
+\begin{theorem}[Root branching spectrum]\label{thm:main}
+For every finite connected cord graph $G$ on at least two taxa and every
+integer $k\geq2$,
+\[
+ k\in\Rcal(G)\quad\Longleftrightarrow\quad K_k\preccurlyeq G.
+\]
+In particular, $\Rcal(G)=\{2,\ldots,h(G)\}$ and
+$\max\Rcal(G)=h(G)$. The statements apply to strong lassos as well.
+\end{theorem}
+
+The equivalence is uniform in the graph, the number of taxa, and the desired
+degree. It is not a fixed-size enumeration result. The lower bound two
+excludes a one-child root, as required for a phylogenetic tree.
+
+\section{Published foundation and concrete hierarchies}
+
+For a vertex $v$ of $T$, its child-edge graph has one vertex for each child
+of $v$. Two children are adjacent when some cord joins a leaf below one to
+a leaf below the other. Huber--Popescu's Theorem 7.1 states that $\Lcal$ is a
+topological lasso exactly when every internal child-edge graph is complete
+\cite{HP}. Their equidistant-lasso criterion also shows that such a lasso is
+strong: each complete child-edge graph has at least one edge. We use this
+published characterization throughout; it is not a new theorem here.
+
+An equivalent combinatorial encoding builds an admissible hierarchy on a
+nonempty set $S$ recursively. A singleton is a leaf. An internal root has
+$k\geq2$ children on pairwise disjoint nonempty sets $B_i$ whose union is
+$S$; each child is an admissible hierarchy, and each two distinct $B_i,B_j$
+have a cord between them. This is an actual rooted leaf-labelled tree:
+disjoint child supports prevent repeated labels, and their union gives
+exactly the leaves of the parent. The published theorem identifies these
+hierarchies with topologically lassoed rooted trees.
+
+For finite sets we use the ordinary cut characterization of connectivity:
+$G[S]$ is connected precisely when $S$ is nonempty and every nonempty proper
+subset $A\subset S$ has an edge to $S\setminus A$. This also specifies the
+connectivity predicate used in Lean; singleton sets are connected.
+
+\begin{lemma}[Connected pieces]\label{lem:union}
+If $k\geq1$ nonempty connected vertex sets $B_1,\ldots,B_k$ have an edge between every
+two distinct sets, then their union induces a connected graph. Disjointness
+is unnecessary for this statement.
+\end{lemma}
+\begin{proof}
+Suppose a nontrivial cut of the union had no crossing edge. Connectivity of
+each $B_i$ forces it to lie entirely on one side of the cut. Since both sides
+are occupied, two of the sets lie on opposite sides, contradicting their
+adjacency. This argument also handles overlapping sets.
+\end{proof}
+
+\begin{lemma}[Connectivity and existence]\label{lem:binary}
+For any nonempty finite $S$, an admissible hierarchy on $S$ exists if and
+only if $G[S]$ is connected. If it exists, one can choose a binary hierarchy.
+Every cluster of any admissible hierarchy induces a connected subgraph.
+\end{lemma}
+\begin{proof}
+For the forward implication, induct on the hierarchy and apply
+Lemma~\ref{lem:union} to its child supports. Apply the same induction below
+each vertex to obtain the cluster statement. This connectivity property
+appears as Proposition 3.3 in Huber and Kettleborough \cite{HK}.
+
+For the converse, start with any singleton $A=\{x\}\subseteq S$ and its leaf.
+If $A\ne S$, connectivity supplies an edge $ay$ with $a\in A$ and
+$y\in S\setminus A$. Make a new binary root with the existing hierarchy
+and the new leaf $y$ as children. The edge $ay$ verifies the new child-edge
+condition. Replace $A$ by $A\cup\{y\}$ and continue. The size increases at
+every step, so after $|S|-1$ extensions the result has precisely the leaf
+set $S$. This proof also gives an explicit binary construction.
+\end{proof}
+
+\section{Completing a minor model}
+
+\begin{lemma}[Absorption]\label{lem:complete}
+Let $G[S]$ be connected, and let $B_1,\ldots,B_k$ be a $K_k$ branch model
+contained in $S$, with $k\geq1$. There is a $K_k$ branch model
+$B'_1,\ldots,B'_k$ that covers $S$.
+\end{lemma}
+\begin{proof}
+Write $U=\bigcup_i B_i$. It is nonempty. If $U=S$, stop. Otherwise the cut
+criterion gives an edge $xy$ with $x\in U$ and $y\in S\setminus U$.
+There is a unique $i$ with $x\in B_i$. Add $y$ to that branch set.
+Connectivity of this part is preserved by the edge $xy$; disjointness is
+preserved because $y$ was unused; all previous edges between distinct parts
+remain. The new union is $U\cup\{y\}$. Repeating this operation terminates
+after at most $|S|-|U|$ steps and gives the required partition.
+\end{proof}
+
+Given an explicit branch model, a multi-source search from its union assigns
+unused vertices to adjacent parts. A search within each completed part gives
+the connected ordering used in Lemma~\ref{lem:binary}. These operations
+provide a direct certificate conversion; no search over phylogenetic tree
+topologies is needed once the minor model has been supplied.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Suppose a lassoed tree has root degree $k$. Its child supports partition $X$.
+They are connected by Lemma~\ref{lem:binary} and pairwise adjacent by the
+published child-edge criterion. They are therefore a $K_k$ branch model.
+
+Conversely, take any $K_k$ branch model in $G$. Complete it to a partition
+using Lemma~\ref{lem:complete}. On each completed part construct a binary
+admissible hierarchy by Lemma~\ref{lem:binary}. Attach those $k$ trees to one
+new root. All internal child-edge conditions hold inside the parts, and
+pairwise adjacency of the parts verifies the condition at the new root.
+The resulting $X$-tree is lassoed and has root degree exactly $k$.
+
+The largest clique-minor order is attained because the graph is finite.
+Dropping any number of branch sets yields a minor of every smaller order,
+and every connected graph on at least two vertices has an edge, hence a
+$K_2$ minor. This proves the claimed interval and maximum. Strong and
+topological lassos coincide in this setting by the cited criteria.
+\end{proof}
+
+\begin{corollary}[Moving a local branching to the root]\label{cor:local}
+Suppose $G[S]$ is connected, $|S|\geq2$, and $A\subseteq S$. If $G[A]$ supports an
+admissible hierarchy of root degree $k$, then $G[S]$ supports one of the
+same root degree. In particular, the largest branching degree attainable
+at any vertex of a lassoed tree on $S$ is $h(G[S])$.
+\end{corollary}
+\begin{proof}
+The child supports of the local root form a $K_k$ branch model contained
+in $A$, hence also in $S$. Apply absorption and the construction in
+Theorem~\ref{thm:main}. For an internal vertex of a lassoed tree, its
+descendant leaves are such a subset $A$. The root itself attains the bound.
+\end{proof}
+
+\begin{corollary}[Downward closure]\label{cor:down}
+If $G[S]$ is connected and supports root degree $k$, it supports every
+integer $m$ with $2\leq m\leq k$.
+\end{corollary}
+\begin{proof}
+Convert the root to a branch model, retain any $m$ parts, complete them
+to cover $S$, and build the corresponding root. This is also an explicit
+transformation between witnesses.
+\end{proof}
+
+\section{Consequences and limits}
+
+\paragraph{Complexity inherited from graph minors.}
+Consider the decision problem whose input is a connected cord graph $G$
+and an integer $k\geq2$, and whose question is whether some lassoed rooted
+tree has root degree $k$. Theorem~\ref{thm:main} gives an identity reduction
+to the clique-minor decision problem. Eppstein proves the latter
+NP-complete \cite{Eppstein}; the graphs in his three-layer reduction are
+connected, so the connected-input restriction causes no difficulty.
+Membership in NP can be certified either by branch sets or by the
+constructed phylogenetic tree. The number of internal vertices in such
+a tree is at most $|X|-1$, and the child-edge conditions are checked in
+polynomial time. Thus this lasso branching problem is NP-complete when
+$k$ is part of the input. For each fixed $k$ it inherits fixed-minor
+tractability; this is not a fixed-$k$ hardness assertion.
+
+Fomin, Lokshtanov, Mihajlin, Saurabh and Zehavi prove that the Hadwiger
+number cannot be computed in time $n^{o(n)}$ under ETH \cite{FLMSZ}.
+An $n^{o(n)}$ algorithm for the maximum root degree on connected inputs
+would compute the Hadwiger number on each connected component of an
+arbitrary graph, taking their maximum (and treating isolated vertices
+separately). The polynomial number of component calls preserves the
+forbidden bound. The same ETH obstruction therefore applies to exact
+root-degree optimization. Enumerating partitions of $X$ and checking
+connectivity and all cross-edges gives an $n^{O(n)}$ upper bound, so the
+general exact problem has the corresponding sharp exponent scale.
+These complexity facts are applications of published theorems, not new
+proofs of their graph-theoretic hardness assumptions.
+
+\paragraph{What the graph determines.}
+The graph fixes the maximum possible polytomy and its full root-degree
+spectrum, but generally permits many different labelled topologies.
+The conclusion concerns the availability pattern of distances and is
+uniform over proper equidistant weights on a supported tree. It does
+not assert that arbitrary numerical values on those cords can be
+completed, that a nonclock tree is identified, or that a prescribed
+unknown tree can be recognized from the cord graph alone.
+
+\paragraph{Novelty boundary.}
+The local lasso criterion, cluster connectivity, and the study of minimal
+lassos through block graphs are established work \cite{HP,HK}.
+The contribution here is the exact clique-minor/root-degree equivalence,
+its witness conversion and local-to-global consequence, followed by the
+transfer of known complexity results. The source audit found no such
+minor characterization in those papers. Bibliographic priority remains
+subject to independent review.
+
+\section{Formal draft and independent audit}
+
+The Lean project uses finite sets of an arbitrary type of taxa. Its
+\texttt{LassoTree} is a recursive tree with labelled singleton leaves,
+at least two children at every node, disjoint child supports, and
+pairwise cords. It is not an abstract predicate with the desired theorem
+as an assumption. Connectivity is the finite cut predicate above; a
+\texttt{CliqueModel} consists of actual connected branch sets. The
+formalization takes the published child-edge criterion as the
+combinatorial definition of the class being studied. The original
+metric theorem and the published complexity lower bounds are external
+background and are not re-formalized.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.58\linewidth}}
+\toprule
+Paper argument & Lean declaration \\
+\midrule
+Lemma~\ref{lem:union} & \texttt{connected\_union} \\
+Lemma~\ref{lem:binary} & \texttt{tree\_connected}, \texttt{extend\_tree},
+  \texttt{tree\_exists\_iff\_connected} \\
+Lemma~\ref{lem:complete} & \texttt{enlargeModel}, \texttt{complete\_model} \\
+Theorem~\ref{thm:main}, equivalence & \texttt{root\_degree\_iff\_clique\_model} \\
+Spectrum and maximum & \texttt{root\_spectrum\_eq\_minor\_spectrum},
+  \texttt{maximum\_root\_degree\_eq\_hadwiger},
+  \texttt{root\_spectrum\_eq\_interval} \\
+Corollary~\ref{cor:local} & \texttt{local\_root\_can\_move\_to\_global} \\
+Corollary~\ref{cor:down} & \texttt{root\_degree\_downward\_closed} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The optimization theorem compares root degrees with the untruncated
+clique-minor spectrum, including orders zero and one. The library proves
+the branch-set order bound, finiteness, nonemptiness of the root spectrum,
+attainment of the maxima, and the exact interval ending at the ordinary
+Hadwiger number. The binary construction uses only binary joins; there is
+no separate submitted predicate classifying binary trees. The source
+contains complete proof terms and no added axioms or proof holes;
+only the independent Challenge has intentional statement placeholders.
+\emph{The Lean draft has been source-reviewed by a separate agent but not compiled.} No
+kernel or Comparator acceptance is claimed. The eight-target Palomar
+package is prepared, but has not been submitted or executed.
+
+The independent Python checker enumerates every labelled simple graph
+on one through five vertices, and every rooted phylogenetic tree on the
+same labels. It tests the child-edge condition directly and separately
+enumerates all partial connected branch models. For each connected
+graph it compares the full root-degree spectrum with all minor orders,
+checks downward closure and local-to-global degree containment, and
+constructs a full lassoed tree from each model. All 1,099 graphs were
+checked; 772 are connected; 41,522 branch-model completion certificates
+were replayed. The bounded audit supplements the general proof.
+
+\begin{thebibliography}{9}
+\bibitem{HP} K. T. Huber and A.-A. Popescu.
+Lassoing and corralling rooted phylogenetic trees.
+\emph{Bulletin of Mathematical Biology} 75 (2013), 444--465.
+\href{https://doi.org/10.1007/s11538-013-9815-8}{doi:10.1007/s11538-013-9815-8}.
+\bibitem{HK} K. T. Huber and G. Kettleborough.
+Distinguished minimal topological lassos.
+\emph{SIAM Journal on Discrete Mathematics} 29 (2015), 940--961.
+\href{https://doi.org/10.1137/130927644}{doi:10.1137/130927644}.
+\bibitem{Eppstein} D. Eppstein. Finding large clique minors is hard.
+\emph{Journal of Graph Algorithms and Applications} 13 (2009), 197--204.
+\href{https://doi.org/10.7155/jgaa.00183}{doi:10.7155/jgaa.00183}.
+\bibitem{FLMSZ} F. V. Fomin, D. Lokshtanov, I. Mihajlin, S. Saurabh and M. Zehavi.
+Computation of Hadwiger number and related contraction problems: tight lower bounds.
+\href{https://arxiv.org/abs/2004.11621}{arXiv:2004.11621}, 2020.
+\end{thebibliography}
+\end{document}

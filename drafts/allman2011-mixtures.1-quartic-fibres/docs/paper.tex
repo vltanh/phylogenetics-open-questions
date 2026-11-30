@@ -1,0 +1,374 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\M}{\mathsf M}
+\newcommand{\C}{\mathsf C}
+\newcommand{\Obs}{\mathcal O}
+\title{A quartic inverse and six stochastic preimages\newline for two-class Jukes--Cantor quartet mixtures}
+\author{Automated research draft prepared with OpenAI Codex\\
+\small Human review pending}
+\date{29 November 2026 \quad---\quad Result status: \textbf{Partial}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Allman, Petrovi\'c, Rhodes and Sullivant asked whether exactly six, ten or twelve
+stochastic parameter choices can produce one distribution in the two-class
+Jukes--Cantor model on one quartet topology. We give an exact six-preimage
+example, with every edge positive and finite. We also give a univariate quartic
+and a complete inverse on an explicitly specified observable regular stratum.
+Every representation is recovered from a pair of roots; positive mixture
+weights force that pair to cross a scalar threshold. Consequently the regular
+stratum has at most eight ordered stochastic preimages, including the convention
+that zero-length edges are allowed. Thus ten and twelve are excluded on this
+stratum. Exceptional observable strata remain outside the result. The package
+includes an exact enumerator, independent checks using the literal hidden-state
+JC law, and matching Lean proof-source drafts. Lean compilation and kernel
+verification have not been run.
+\end{abstract}
+
+\section{Question, scope and prior work}
+
+Allman et al.~\cite{aprs} study mixtures on the quartet $12\mid34$. Their
+Proposition*~25 reports computational evidence of generic twelve-to-oneness for
+the ordered JC parametrization. Their Example~26 exhibits two, four and eight
+stochastic preimages, and asks whether six, ten or twelve occur. The supplementary
+Singular files~\cite{supplement} reproduce the examples and describe the
+random-point calculations. We credit those results; the six-preimage example and
+the explicit root-pair inverse below are the proposed advances.
+
+The question is \texttt{allman2011-mixtures.1} in the repository catalogue.
+Repository history and all-state PR searches located no earlier attempt on this
+ID. Targeted primary-source searches included the original article, its author
+supplement, the 2019 dimension paper~\cite{dimensions}, and the 2026 large-mixture
+identifiability paper~\cite{kagy}. The latter's common-substructure hypotheses
+do not settle the present four-taxon fibre question. No prior solution of this
+precise question was located. This is a bounded priority audit, not a certificate
+of exhaustive historical novelty.
+
+Throughout, a parameter tuple is
+\[
+ v=(p,a_1,a_2,a_3,a_4,e,b_1,b_2,b_3,b_4,f).
+\]
+The factors $a_i,e$ belong to the first class and $b_i,f$ to the second.
+They are JC Fourier edge factors: the associated transition matrix has diagonal
+entry $(1+3a)/4$ and off-diagonal entry $(1-a)/4$.
+Biological parameters mean $0<p<1$ and all ten factors in $(0,1]$,
+as in Proposition~6 of~\cite{aprs}. A factor strictly below one corresponds to a
+positive finite branch length. We count class swaps separately, following
+Example~26. All six representations constructed here lie strictly inside these
+constraints.
+
+Call a tuple nonzero when $p$, $1-p$ and all ten edge factors are nonzero.
+Our upper bound is explicitly restricted. We do not claim that a finite
+exceptional fibre cannot have ten or twelve points. The conditions defining the
+regular stratum are observable and are checked by the supplied program.
+
+\section{The observable matrix}
+
+Put $u(x,y)=(x,y,xy)^T$. Let
+\begin{align}
+ \M&=pe\,u(a_1,a_2)u(a_3,a_4)^T
+       +(1-p)f\,u(b_1,b_2)u(b_3,b_4)^T,\label{matrix}\\
+ X&=pa_1a_2+(1-p)b_1b_2,\nonumber\\
+ Y&=pa_3a_4+(1-p)b_3b_4,\nonumber\\
+ Z&=pa_1a_2a_3a_4+(1-p)b_1b_2b_3b_4.\label{moments}
+\end{align}
+Write $\Obs(v)=(\M,X,Y,Z)$, with matrix indices $1,2,3$.
+
+\begin{lemma}[Complete observable table]\label{table}
+The full 256-entry Fourier vector of a JC mixture on $12\mid34$ is determined
+by $\Obs(v)$, and conversely determines $\Obs(v)$.
+\end{lemma}
+\begin{proof}
+Identify character labels with $\mathbb Z_2^2=\{0,1,2,3\}$ and use the standard
+Fourier parametrization in Eq.~(2) of~\cite{aprs}. A coordinate vanishes unless
+the four labels sum to zero. If the sum on the left cherry is nonzero, its
+nonzero labels have support $\{1\},\{2\}$, or $\{1,2\}$; these index the three
+rows of~\eqref{matrix}. The analogous support on the right indexes the column.
+If both cherry sums are zero, the coordinate is respectively $1,X,Y,Z$,
+according to which cherries have nonzero labels. In particular,
+\[
+ \M=\begin{pmatrix}
+ q_{1010}&q_{1001}&q_{1023}\\
+ q_{0110}&q_{0101}&q_{0123}\\
+ q_{1230}&q_{1203}&q_{1212}
+ \end{pmatrix},\qquad
+ (X,Y,Z)=(q_{1100},q_{0011},q_{1111}).
+\]
+This also gives the converse. The Lean proof checks all 256 label quadruples
+directly. The invertibility of the Fourier transformation is standard
+background; it is not replaced by a numerical comparison of selected moments.
+\end{proof}
+
+Two factorizations will be useful:
+\begin{align}
+ \Delta&:=M_{11}M_{22}-M_{12}M_{21}\\
+ &=pe(1-p)f(a_1b_2-a_2b_1)(a_3b_4-a_4b_3),\label{delta}\\
+ \C&:=Z-XY
+   =p(1-p)(a_1a_2-b_1b_2)(a_3a_4-b_3b_4).\label{covariance}
+\end{align}
+Thus $\Delta\ne0$ excludes mixing weights zero and one automatically, even
+if those endpoints are allowed in a larger parameter convention.
+
+\section{The quartic and its inverse}
+
+Suppose $\Delta\ne0$. Define
+\begin{align*}
+ \ell_1&=(M_{21}M_{32}-M_{31}M_{22})/\Delta,&
+ \ell_2&=(M_{31}M_{12}-M_{11}M_{32})/\Delta,\\
+ A(t)&=-\ell_1t-\ell_2,&
+ d_j(t)&=M_{1j}-tM_{2j},\\
+ L(t)&=A(t)^2/t,&
+ R(t)&=d_3(t)^2/(d_1(t)d_2(t)).
+\end{align*}
+The required polynomial is
+\begin{equation}\label{quartic}
+ F(t)=\bigl(Xt-A(t)^2\bigr)d_3(t)^2+
+       \bigl(YA(t)^2-Zt\bigr)d_1(t)d_2(t).
+\end{equation}
+It has degree at most four. We call observable data \emph{regular} when
+\begin{equation}\label{regular}
+ \Delta\ne0,\qquad \C\ne0,\qquad F\not\equiv0.
+\end{equation}
+Every model image also satisfies the plane equations
+\begin{equation}\label{plane}
+ \ell_1M_{1j}+\ell_2M_{2j}+M_{3j}=0\quad(j=1,2,3).
+\end{equation}
+
+For distinct real roots $t,u$ of $F$, define
+\begin{align}
+ p'&=\frac{X-L(u)}{L(t)-L(u)},\label{inverse}\\
+ (a'_1,a'_2,a'_3,a'_4)&=\bigl(A(t),A(t)/t,d_3(u)/d_2(u),d_3(u)/d_1(u)\bigr),\nonumber\\
+ (b'_1,b'_2,b'_3,b'_4)&=\bigl(A(u),A(u)/u,d_3(t)/d_2(t),d_3(t)/d_1(t)\bigr),\nonumber\\
+ e'&=\frac{d_1(u)d_2(u)}{d_3(u)(t-u)(A(t)/t)p'},\nonumber\\
+ f'&=\frac{d_1(t)d_2(t)}{d_3(t)(u-t)(A(u)/u)(1-p')}.\nonumber
+\end{align}
+Reject a pair if any denominator is zero, either $A(t)$ or $A(u)$ is zero,
+or $p'$ or $1-p'$ is zero. Equivalently, these are exactly the nonvanishing
+conditions in \texttt{Candidate} in the canonical Lean definitions.
+
+\begin{theorem}[Complete regular inverse]\label{inverse-theorem}
+Let regular observable data satisfy~\eqref{plane}. Every nonzero parameter
+representation is recovered by~\eqref{inverse} from its ordered root pair
+$(a_1/a_2,b_1/b_2)$. Conversely every nonrejected ordered real root pair gives
+a nonzero representation of these data. Different ordered pairs give different
+representations. The biological fibre is obtained exactly by retaining the
+tuples with $0<p'<1$ and all ten edge factors in $(0,1]$.
+\end{theorem}
+\begin{proof}
+The cross product of the first two columns of $\M$, divided by $\Delta$, is
+$(\ell_1,\ell_2,1)$. It annihilates both left cherry vectors in~\eqref{matrix}.
+Writing $t=a_1/a_2$ yields $a_1=A(t)$, $a_2=A(t)/t$ and $a_1a_2=L(t)$;
+similarly the second left product is $L(u)$.
+
+The row combination $d(u)=M_{1,*}-uM_{2,*}$ kills the second class, giving
+\[
+ d(u)=pe(a_1-ua_2)u(a_3,a_4)^T.
+\]
+It recovers $a_3,a_4$ by the two ratios in~\eqref{inverse}; exchanging $t,u$
+recovers $b_3,b_4$. In particular $b_3b_4=R(t)$ and $a_3a_4=R(u)$.
+Equation~\eqref{covariance} makes $L(t)-L(u)$ nonzero. Equation~\eqref{moments}
+therefore recovers $p$ and then the two row coefficients recover $e,f$.
+All divisions are legitimate for a biological representation; more generally
+they are legitimate for every nonzero representation with~\eqref{regular}.
+
+Eliminating $p$ from~\eqref{moments} gives
+\begin{equation}\label{root-equation}
+ (X-L(t))R(t)+YL(t)-Z=0,
+\end{equation}
+and the same equation at $u$. Clearing the nonzero denominator
+$t\,d_1(t)d_2(t)$ yields $F(t)=0$.
+
+For the converse, the reconstructed first two rows of $\M$ are respectively
+\[
+ \frac{t\,d(u)-u\,d(t)}{t-u}=M_{1,*},\qquad
+ \frac{d(u)-d(t)}{t-u}=M_{2,*}.
+\]
+Both reconstructed left vectors satisfy the plane relation, so the third row
+also agrees. The definition of $p'$ gives $X$. Subtracting the two equations
+\eqref{root-equation} gives $Y$ after division by $L(t)-L(u)$. Multiplying
+the equation at $u$ by $L(t)$ and the one at $t$ by $L(u)$, then subtracting,
+gives $Z$. Thus the complete observable data agree. The reconstructed left
+ratios are exactly $(t,u)$, proving injectivity. Lemma~\ref{table} upgrades
+observable equality to full Fourier-vector equality.
+\end{proof}
+
+The theorem gives an exact algorithm: form one quartic, isolate its real roots,
+and inspect at most six unordered pairs using~\eqref{inverse}. The script
+\texttt{checks/fibres.py} implements this for rational input using exact SymPy
+algebraic arithmetic. It returns a clear error on the exceptional stratum.
+It is a population-distribution enumerator; it is not an estimator for noisy
+empirical coordinates, which usually fail the exact rank and model equations.
+
+\section{An eight-preimage bound}
+
+\begin{theorem}[Regular stochastic bound]\label{bound}
+A regular JC two-class quartet distribution has at most eight ordered
+biological parameter representations. Hence it has at most four representations
+after identifying class swaps.
+\end{theorem}
+\begin{proof}
+There are at most four distinct real roots of the nonzero polynomial $F$.
+For a biological representation,
+\[
+ X=pL(t)+(1-p)L(u),\qquad 0<p<1,\qquad L(t)\ne L(u).
+\]
+Consequently one root has $L$-value below $X$, the other above $X$.
+If $m$ roots lie below $X$ and $n$ do not, then $m+n\le4$ and every
+ordered biological pair belongs to one of the two products of these classes.
+There are at most $2mn\le8$ such pairs. Additional edge constraints can only
+remove pairs. Theorem~\ref{inverse-theorem} makes the count exact at the
+parameter level.
+\end{proof}
+
+The argument allows factors equal to one, so excluding zero-length edges is
+unnecessary for this upper bound. The eight-preimage example in~\cite{aprs}
+passes the regularity checks and attains the bound; our checker reproduces
+that credited example. We do not deduce a bound on exceptional finite fibres
+by continuity from this theorem.
+
+\section{Exactly six preimages}
+
+\begin{theorem}[An exact six-preimage distribution]\label{six}
+For
+\[
+ p=\frac1{20},\quad
+ (a_1,a_2,a_3,a_4,e)=\left(\frac1{30},\frac1{40},\frac25,\frac1{60},\frac1{300}\right),
+\]
+\[
+ (b_1,b_2,b_3,b_4,f)=\left(\frac1{12},\frac16,\frac1{40},\frac3{10},\frac25\right),
+\]
+the full quartet distribution has exactly six ordered biological parameter
+representations. All six have strictly positive finite branch lengths.
+\end{theorem}
+\begin{proof}
+Direct rational arithmetic gives
+\[
+ \M=\begin{pmatrix}
+ 1429/1800000&102601/10800000&12827/54000000\\
+ 317/200000&273601/14400000&17101/36000000\\
+ 33/250000&684001/432000000&42751/1080000000
+ \end{pmatrix},
+\]
+\[
+ (X,Y,Z)=\left(\frac{953}{72000},\frac{179}{24000},\frac{1429}{14400000}\right),
+ \quad \Delta=\frac{5453}{207360000000},\quad
+ \C=\frac{893}{1728000000},
+\]
+and $(\ell_1,\ell_2)=(3/50,-17/150)$. The quartic factors exactly as
+\begin{align*}
+ F(t)&=\frac{-323}{83980800000000000000000}(2t-1)(3t-4)Q(t),\\
+ Q(t)&=162687771t^2-375397701t+144403814.
+\end{align*}
+Put $s=\sqrt{208677757430449}$ and
+\[
+ \alpha=\frac{125132567-5s}{108458514},\qquad
+ \beta=\frac{125132567+5s}{108458514}.
+\]
+The four roots are $\alpha<1/2<4/3<\beta$. The integer inequalities
+\[
+ 14445683^2<208677757430449<14445684^2
+\]
+give a rational certificate for every sign needed below. Substitution in
+\eqref{inverse}, reducing $s^2$ to its radicand, gives the following table.
+All nonconstant interval endpoints displayed here are rational bounds, not
+rounding-based acceptance decisions.
+
+\begin{center}\small
+\begin{tabular}{@{}lccc l@{}}
+\toprule
+Unordered pair & $p'$ & $e'$ & $f'$ & Outcome\\
+\midrule
+$(\alpha,1/2)$ & $(-1.090,-1.088)$ & $(.0015,.0016)$ & $(.194,.195)$ & weight invalid\\
+$(\alpha,4/3)$ & $(.908,.909)$ & $(.398,.399)$ & $(.426,.427)$ & biological\\
+$(\alpha,\beta)$ & $(.913,.914)$ & $(.398,.399)$ & $(3.146,3.147)$ & edge invalid\\
+$(1/2,4/3)$ & $.95$ & $.4$ & $1/300$ & biological\\
+$(1/2,\beta)$ & $(.952,.954)$ & $(.398,.400)$ & $(.024,.025)$ & biological\\
+$(4/3,\beta)$ & $(16.054,16.055)$ & $(.428,.429)$ & $(3.159,3.160)$ & weight invalid\\
+\bottomrule
+\end{tabular}
+\end{center}
+The eight pendant factors of the three accepted rows lie in $(0,1)$;
+these rows also have $p',e',f'\in(0,1)$. The package records all eleven exact expressions
+for all six rows, each linear in $s$, in \texttt{WitnessDefs.lean} and
+\texttt{checks/witness-exact.json}. Rational endpoint evaluation certifies the
+strict inequalities, and reduction modulo $s^2-208677757430449$ proves that all
+six rows have the stated observables. Theorem~\ref{inverse-theorem} makes the
+six pairs exhaustive. Exactly three rows survive; each has a distinct class
+swap, giving exactly six biological preimages. Lemma~\ref{table} proves equality
+of all Fourier coordinates, hence of the full distributions.
+\end{proof}
+
+\section{Formalization and verification boundary}
+
+The canonical definitions use the concrete four-state JC Fourier formula and
+the displayed eleven-parameter model. They do not assume identifiability,
+fibre cardinality, or a rank factorization of an arbitrary unknown distribution.
+The Challenge imports only these definitions, and the Solution imports the
+proof library. All selected statements are identical. The following map gives
+the corresponding principal declarations; helper arithmetic lemmas follow the
+same derivations.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.30\linewidth}>{\raggedright\arraybackslash}p{.64\linewidth}@{}}
+\toprule
+Paper result & Lean declaration(s)\\
+\midrule
+Lemma~\ref{table} & \texttt{fourier\_table}, \texttt{observable\_complete}\\
+Eqs.~\eqref{delta}--\eqref{covariance} & \texttt{delta\_factor}, \texttt{covariance\_factor}\\
+Theorem~\ref{inverse-theorem} & \texttt{decode\_inverse}, \texttt{decode\_forward},
+\texttt{decode\_encode}, \texttt{regular\_fibre\_enumeration}\\
+Theorem~\ref{bound} & \texttt{quartic\_degree}, \texttt{regular\_finite\_fibre\_bound},
+\texttt{regular\_fibre\_list\_bound}\\
+Theorem~\ref{six} & \texttt{candidate\_observations}, \texttt{candidate\_biological\_iff},
+\texttt{six\_distinct}, \texttt{six\_preimages\_exact},
+\texttt{six\_full\_fourier\_preimages}, \texttt{witness\_interior}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Independent standard-library Python checks use exact fractions in
+$\mathbb Q(s)$. They verify the quartic factorization, four roots, twelve
+ordered nonzero candidate tuples, the six biological choices, and 33 strict
+parameter enclosures. They also compare 1536 literal hidden-state JC pattern
+probabilities and 1536 independently transformed Fourier coordinates. These
+checks support the arithmetic and model interpretation; the exhaustive fibre
+claim rests on the inverse theorem, not on testing samples.
+
+The Lean sources are \emph{source-reviewed, uncompiled drafts}. No Lean
+elaboration, kernel check, executed axiom audit, Comparator, or NanoDa run is
+claimed. Proof modules and the Solution have no admitted proofs or new axioms;
+only the independent Challenge has intentional holes. Source-level checks are
+not a substitute for kernel verification. The provided audit and Comparator
+commands are ready for a later checking environment. No external Palomar
+submission, human peer review, or original-author endorsement has occurred.
+
+The numerical-parameter questions for distinct JC, K2P or K3P quartets remain
+untouched here. The remaining scope of the selected question is the exceptional
+strata $\Delta=0$, $\C=0$, or $F\equiv0$, including their finite fibres.
+
+\begin{thebibliography}{9}
+\bibitem{aprs} E. S. Allman, S. Petrovi\'c, J. A. Rhodes and S. Sullivant.
+Identifiability of two-tree mixtures for group-based models.
+\emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 8 (2011), 710--722.
+\href{https://doi.org/10.1109/TCBB.2010.79}{doi:10.1109/TCBB.2010.79}.
+Accessible manuscript: \href{https://arxiv.org/abs/0909.1854}{arXiv:0909.1854}.
+\bibitem{supplement} S. Sullivant. Author supplementary materials for
+\emph{Identifiability of two-tree mixtures for group-based models}.
+\url{https://sethsullivant.wordpress.ncsu.edu/twotrees/}.
+Accessed 29 November 2026.
+\bibitem{dimensions} H. Ba\~nos et al. Dimensions of group-based phylogenetic
+mixtures. \emph{Bull. Math. Biol.} 81 (2019).
+\href{https://doi.org/10.1007/s11538-018-0489-0}{doi:10.1007/s11538-018-0489-0}.
+\bibitem{kagy} B. Kagy and S. Sullivant. Identifiability of large phylogenetic
+mixtures for many phylogenetic model structures.
+\emph{Bull. Math. Biol.} (2026).
+\href{https://doi.org/10.1007/s11538-026-01782-5}{doi:10.1007/s11538-026-01782-5}.
+\end{thebibliography}
+\end{document}

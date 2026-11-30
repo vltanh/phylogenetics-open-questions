@@ -1,0 +1,455 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{booktabs}
+\usepackage{array}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\R}{\mathbb R}
+\title{Quadratic information and effective-sample rates\par for exponential-error supertrees}
+\author{The-Anh Vu-Le\thanks{Research directed by The-Anh Vu-Le. The mathematical and Lean drafts were developed by OpenAI Codex agents. No independent human review is claimed.}}
+\date{November 29, 2026\quad---\quad Draft; result status: \textbf{Partial}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Dinh and Ho asked for a sharper convergence rate of maximum-likelihood
+supertrees. For their normalized exponential metric-error model at an interior,
+resolved true tree, we prove that local Hellinger and Kullback--Leibler
+information is quadratic in tree distance, independently of taxon count.
+Two observation balls of fixed positive volume handle the truth-dependent
+normalizer without differentiating it. If $m_k$ is the minimum number of the
+first $k$ loci containing a prescribed quartet, a finite-cover likelihood-ratio
+argument gives metric error $O_{\Prb}(\sqrt{\log k/m_k})$, for an estimator that
+searches all topologies. Thus $m_k\gtrsim k^\gamma$ requires only $\gamma>0$.
+A missing-pendant-taxon experiment proves that the power $m_k^{-1/2}$ cannot be
+improved uniformly. An additive likelihood optimization tolerance is included.
+Boundary truths, more general error models, and removal of the logarithmic
+factor remain open in this note. The matching Lean source is reviewed but
+uncompiled; its exact formal boundary is stated in Section~\ref{sec:formal}.
+\end{abstract}
+
+\section{Question, model and result}
+
+Steel and Rodrigo introduced an exponential-error model for topological
+supertrees~\cite{steel}. Dinh and Ho developed a continuous metric version
+including branch lengths~\cite{dinh}. Their Theorem~2 gives
+\[
+ d(\widehat T_k,T_*)
+ =O_{\Prb}\!\left[\left\{\frac{\log k}{k^{\gamma-1/2}}\right\}^{1/m}\right],
+ \qquad m=4\max_i |L_i|-4,
+\]
+under quartet coverage of order $k^\gamma$, $\gamma>1/2$. Their discussion
+explicitly asks to sharpen the geometric power $m$; this is catalogue question
+\texttt{dinh2021.2}. The result below treats the exponential model, and does not
+assert the same rate for every identifiable error family in their general
+framework.
+
+Fix an arbitrary finite taxon set $X$, $|X|=n\geq4$. Let $\Theta$ be the
+compact BHV space~\cite{bhv} of unrooted metric trees on $X$ with each edge at most $g$,
+including unresolved faces. Distances include pendant edges. The truth $T_*$
+is bifurcating with positive edge lengths. These are the original paper's
+conditions for a resolved tree. We consider informative masks $L\subseteq X$
+with $4\leq |L|\leq n$. For every leaf set $L$ that occurs, let
+$\Omega_L$ be a compact, full-dimensional metric-tree observation space,
+equipped with the sum $\nu_L$ of Lebesgue measures on its maximal orthants.
+We require $\nu_L$ to have full support on $\Omega_L$, as for the usual union
+of capped full orthants.
+It contains every restriction $T|L$, $T\in\Theta$, and $T_*|L$ is interior to
+its observation orthant. Caps may be chosen larger than the parameter cap:
+restriction suppresses degree-two vertices and can add several edge lengths.
+For example an observation cap larger than $(2n-3)g$ is sufficient. This
+explicit convention avoids identifying a restricted branch cap with $g$.
+
+For fixed $\beta_L>0$ the density is
+\begin{equation}\label{eq:model}
+ p_{L,T}(Y)=Z_L(T|L)^{-1}\exp\{-\beta_L d_L(Y,T|L)\},\qquad
+ Z_L(S)=\int_{\Omega_L}e^{-\beta_L d_L(Y,S)}\,d\nu_L(Y).
+\end{equation}
+The observed trees $Y_i$ are independent with laws $p_{L_i,T_*}$, but may have
+different leaf sets. No projective consistency between the distributions for
+different leaf sets is assumed. Because $X$ is finite, only finitely many
+$L$ and fixed positive $\beta_L$ occur. Write
+\[
+ \ell_k(T)=\sum_{i=1}^k\log p_{L_i,T}(Y_i),\qquad
+ m_k=\min_{Q\in\binom X4}\#\{i\leq k:Q\subseteq L_i\},\qquad D=2n-3.
+\]
+A measurable $\eta_k$-approximate MLE satisfies
+$\ell_k(\widehat T_k)\geq\sup_{T\in\Theta}\ell_k(T)-\eta_k$,
+with $\eta_k\geq0$. The exact MLE exists by compactness and continuity.
+
+\begin{theorem}[Effective-coverage rate]\label{thm:main}
+In model~\eqref{eq:model}, there are constants $c,L,A>0$, depending on the
+fixed model and truth but not on the locus sequence, such that, for every
+$k\geq1$ and $r\geq0$,
+\begin{equation}\label{eq:tail}
+ \Prb\{d(\widehat T_k,T_*)\geq r+k^{-1}\}
+ \leq A k^D\exp\{(L+\eta_k-cm_kr^2)/2\}.
+\end{equation}
+In particular, when $m_k>0$ and $0<\delta<1$, with probability at least $1-\delta$,
+\begin{equation}\label{eq:radius}
+ d(\widehat T_k,T_*)\leq \frac1k+
+ \sqrt{\frac{2D\log k+2\log(A/\delta)+L+\eta_k}{cm_k}}.
+\end{equation}
+For bounded $\eta_k$ this is $O_{\Prb}(\sqrt{\log k/m_k})$.
+Consequently, if $m_k\gtrsim k^\gamma$ for any $\gamma>0$, the estimator
+is consistent and satisfies
+\[
+ d(\widehat T_k,T_*)=O_{\Prb}(\sqrt{\log k/k^\gamma}).
+\]
+\end{theorem}
+
+The constants in the lower information bound can be small; this is a rate
+theorem, not a practical numerical confidence-radius recommendation. The
+optimization requirement is global or an additive approximation to the global
+maximum. A local numerical optimum does not automatically qualify.
+
+\section{Quadratic information from a fixed observation patch}
+
+For densities $p,q$, use
+$H^2(p,q)=\int(\sqrt p-\sqrt q)^2$, without a factor $1/2$.
+The following lemma uses ordinary Euclidean coordinates only.
+
+\begin{lemma}[Two fixed caps]\label{lem:caps}
+Let $\norm u=1$, $a>0$, and $0\leq t\leq a$. On the closed balls
+$C_+=\overline B(4au,a)$ and $C_-=\overline B(-4au,a)$,
+respectively,
+\[
+ \norm y-\norm{y-tu}\geq t/3,
+ \qquad \norm{y-tu}-\norm y\geq t/3.
+\]
+Both balls lie in $\overline B(0,6a)$ and have the same positive volume
+$V_d(a)=\operatorname{vol}\overline B(0,a)$.
+\end{lemma}
+\begin{proof}
+On $C_+$, $\langle y,u\rangle\geq3a$, $\norm y\leq5a$ and
+$\norm{y-tu}\leq6a$. Thus
+\[
+ \norm y^2-\norm{y-tu}^2=2t\langle y,u\rangle-t^2\geq5at.
+\]
+The sum of the norms is at most $11a$, giving the stronger bound $5t/11$.
+On $C_-$, $\langle y,u\rangle\leq-3a$ and the reverse squared difference
+is at least $6at$. The same sum bound applies. The assertions about volume
+follow from translation invariance and positive volume of a ball.
+\end{proof}
+
+\begin{lemma}[Scalar information inequalities]\label{lem:scalar}
+Put $K(z)=e^z-1-z$ and $J(z)=(e^{z/2}-1)^2$. Then
+\[
+ 0\leq J(z)\leq K(z),\qquad
+ |z|\leq B\Longrightarrow K(z)\leq B^2e^B\quad(B\geq0).
+\]
+If $0\leq\delta\leq1$ and either $z\geq\delta$ or $z\leq-\delta$,
+then $J(z)\geq\delta^2/16$.
+\end{lemma}
+\begin{proof}
+$K(z)-J(z)=2(e^{z/2}-1-z/2)\geq0$. Also
+$K(z)\leq z(e^z-1)$ follows from $e^{-z}\geq1-z$, while
+$|e^z-1|\leq Be^B$ for $|z|\leq B$. For the last assertion, if
+$z\geq\delta$, then $e^{z/2}-1\geq\delta/2$. If $z\leq-\delta$,
+$e^{-z/2}\geq1+\delta/2$ and
+$1-e^{z/2}\geq\delta/(2+\delta)\geq\delta/4$.
+\end{proof}
+
+\begin{theorem}[Sharp local information exponent]\label{thm:local}
+Let $x$ be an interior point of a Euclidean observation orthant of dimension
+$d$, and consider normalized densities $p_s(Y)=Z_s^{-1}e^{-\beta d(Y,s)}$,
+with $\beta>0$. Suppose the closed radius-$6a$ ball about $x$ is within the
+orthant and its observation cap, and choose $a\leq3/\beta$. For
+$s=x+h$, $t=\norm h\leq a$,
+\begin{equation}\label{eq:quadratic}
+ c_x t^2\leq H^2(p_x,p_s)\leq\KL(p_x,p_s)
+ \leq4\beta^2e^{2\beta a}t^2,
+ \qquad
+ c_x=\frac{V_d(a)e^{-5\beta a}\beta^2}{144Z_x}>0.
+\end{equation}
+The lower bound also holds if arbitrary nonnegative observation mass outside
+this coordinate patch is included. Thus no homogeneity or constancy of $Z_s$
+is required.
+\end{theorem}
+\begin{proof}
+The case $t=0$ is immediate. Otherwise translate $x$ to zero and put $u=h/t$.
+Write
+\[
+ z(Y)=\log\frac{p_s(Y)}{p_x(Y)}
+ =b-\beta\{d(Y,s)-d(Y,x)\},\qquad b=\log Z_x-\log Z_s.
+\]
+If $b\geq0$, Lemma~\ref{lem:caps} gives $z\geq\beta t/3$ on $C_+$.
+If $b<0$, it gives $z\leq-\beta t/3$ on $C_-$. Put
+$\delta=\beta t/3\leq1$. On either cap $p_x\geq Z_x^{-1}e^{-5\beta a}$.
+Since $(\sqrt{p_s}-\sqrt{p_x})^2=p_xJ(z)$,
+Lemma~\ref{lem:scalar} and the fixed cap volume give the lower bound in
+\eqref{eq:quadratic}. Nonnegative contributions outside the cap are discarded.
+
+Normalization gives $\int p_x(e^z-1)=0$, and hence
+$\KL(p_x,p_s)=\int p_xK(z)$. This proves the middle inequality.
+The triangle inequality gives
+$|d(Y,s)-d(Y,x)|\leq t$. Integrating the resulting bounds on the
+unnormalized densities shows $|b|\leq\beta t$, so $|z(Y)|\leq2\beta t$.
+The upper bound follows from Lemma~\ref{lem:scalar} and $\int p_x=1$.
+All integrands are bounded on the compact observation spaces. In the formal
+measure-space version, integrability and the measurable chart's volume
+embedding are stated explicitly.
+\end{proof}
+
+The power two is therefore exact locally. In particular it replaces
+$4|L|-4$ in the regularity condition of Dinh--Ho for each interior restricted
+truth. The gain comes from fixed positive-volume observations. A shrinking
+radius-$t$ observation ball incurs an unnecessary volume factor of order
+$t^d$.
+
+\section{From local information to all candidate supertrees}
+
+We record the background geometric facts used in the specialization. A
+restriction to a leaf subset is continuous and globally Lipschitz for BHV
+distance: in any orthant, each surviving edge is the sum of a disjoint
+group of original edge coordinates, and the associated linear map has
+bounded operator norm. Apply this bound along a BHV path and take its
+length infimum. A common Lipschitz constant exists because the number of
+taxa and restrictions is finite.
+
+Weighted quartet restrictions determine the entire metric tree. Near a
+resolved tree their map is a fixed injective linear map in edge coordinates,
+so, for some $\kappa_0>0$,
+\begin{equation}\label{eq:localquartet}
+ \max_{Q\in\binom X4}d_Q(T|Q,T_*|Q)\geq\kappa_0d(T,T_*).
+\end{equation}
+This is also the local quartet separation used by Dinh et
+al.~\cite[Lemma 6.2]{regularization}. Only existence of a constant is used
+here. Outside a fixed neighborhood of $T_*$, continuity, compactness and
+weighted-quartet identifiability make the left side uniformly positive.
+The diameter of $\Theta$ is finite, so reducing $\kappa_0$ extends
+\eqref{eq:localquartet} to every candidate $T$. This step does not silently
+extend a local linear bound across topology changes.
+
+\begin{lemma}[Uniform information from coverage]\label{lem:coverage}
+There is $c>0$ such that for every candidate $T$ and locus sequence,
+\begin{equation}\label{eq:coverage}
+ \sum_{i=1}^kH^2(p_{L_i,T_*},p_{L_i,T})\geq cm_kd(T,T_*)^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For each of the finitely many $L$, Theorem~\ref{thm:local} gives a local
+quadratic lower bound as a function of $S=T|L$. Away from $S_*=T_*|L$,
+Hellinger information is continuous and strictly positive on the compact
+restriction image. To see the strict positivity, equal densities would make
+$d(Y,S)-d(Y,S_*)$ constant. Continuity and full support extend this equality
+from almost every $Y$ to all observations. Evaluating at $Y=S$ and $Y=S_*$
+gives both $d(S,S_*)$ and $-d(S,S_*)$, so $S=S_*$.
+Taking a positive minimum away from $S_*$, and using the bounded diameter,
+therefore gives
+\[
+ H^2(p_{L,T_*},p_{L,T})\geq c_0d_L(T|L,T_*|L)^2
+\]
+uniformly over $T$ and over the finite list of leaf sets.
+
+For a given $T$, choose one quartet $Q$ attaining the lower bound in
+\eqref{eq:localquartet}. If $L_i\supseteq Q$, the restriction Lipschitz
+bound gives $d_{L_i}(T|L_i,T_*|L_i)\geq\kappa d(T,T_*)$ for a common
+$\kappa>0$. At least $m_k$ loci contain that quartet. Sum their information
+bounds and use nonnegativity for every other locus. No restriction of a
+probability law, or data-processing comparison between different leaf-set
+models, is used.
+\end{proof}
+
+The same compactness argument has the explicit algebraic form
+$\min\{c,a/M^2\}r^2\leq f$ when $r\leq M$, $f\geq cr^2$ near zero,
+and $f\geq a$ outside that neighborhood. The source draft proves this
+quantitative form rather than treating a global quadratic bound as automatic.
+
+\section{Finite-net likelihood bound}
+
+\begin{proposition}[Finite-net principle]\label{prop:net}
+Let a metric parameter space have an $\epsilon$-net of $N$ points. Suppose
+the total data score is $K$-Lipschitz in the parameter, an estimate has score at
+least the true score minus $\eta$, and independent observations have
+normalized likelihood ratios $e^{z_i(T,Y_i)}$. If
+\[
+ \sum_iH_i^2(T)\geq I\,d(T,T_*)^2,
+ \quad H_i^2(T)=\E_*[(e^{z_i(T,Y_i)/2}-1)^2],
+\]
+then
+\begin{equation}\label{eq:net}
+ \Prb\{d(\widehat T,T_*)\geq r+\epsilon\}
+ \leq N\exp\{(K\epsilon+\eta-Ir^2)/2\}.
+\end{equation}
+The estimate is unrestricted over the full parameter space.
+\end{proposition}
+\begin{proof}
+A net point $S$ within $\epsilon$ of $\widehat T$ has
+$d(S,T_*)\geq r$ and $\ell(S)-\ell(T_*)\geq-K\epsilon-\eta$ on the
+displayed event. Normalization gives
+\[
+ \E_*e^{z_i/2}=1-\tfrac12H_i^2\leq e^{-H_i^2/2}.
+\]
+Independence therefore implies
+\[
+ \E_*e^{\{\ell(S)-\ell(T_*)\}/2}
+ =\prod_i\E_*e^{z_i/2}
+ \leq e^{-\sum_iH_i^2(S)/2}\leq e^{-Ir^2/2}.
+\]
+Markov's inequality with threshold $e^{-(K\epsilon+\eta)/2}$ bounds the
+probability for this net point. A union bound over the at most $N$ eligible
+points proves~\eqref{eq:net}. This is the classical square-root likelihood
+ratio argument, stated and proved to make its use with different masks clear.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $T,S\in\Theta$, the triangle inequality and normalizer bound in the
+proof of Theorem~\ref{thm:local} imply
+\[
+ |\log p_{L,T}(Y)-\log p_{L,S}(Y)|
+ \leq2\beta_Ld_L(T|L,S|L)\leq Ld(T,S)
+\]
+with a uniform $L$. Thus $K=kL$ works for the total log likelihood.
+There are $(2n-5)!!$ binary topologies, each with $D=2n-3$ coordinates
+in $[0,g]$. A coordinate grid of mesh at most $\epsilon/\sqrt D$ covers
+each orthant with at most $(1+g\sqrt D/\epsilon)^D$ points.
+For $0<\epsilon\leq1$, the full space therefore has a net of size at most
+$A\epsilon^{-D}$ for a fixed $A\geq1$; boundaries can be included repeatedly.
+Use Proposition~\ref{prop:net}, Lemma~\ref{lem:coverage}, and
+$\epsilon=1/k$. Equation~\eqref{eq:radius} follows by solving for $r$.
+The argument never assumes that the MLE has already entered the true orthant.
+\end{proof}
+
+\section{The effective-sample power is sharp}
+
+\begin{proposition}[Two-point error]\label{prop:two}
+Let two parameter values have distance at least $2r$, and let their data laws
+have total variation at most $v$. Every measurable estimator obeys
+\[
+ \max_{j=0,1}\Prb_j\{d(\widehat T,T_j)\geq r\}\geq(1-v)/2.
+\]
+\end{proposition}
+\begin{proof}
+Let $E_0=\{d(\widehat T,T_0)\geq r\}$. Its complement is contained in
+$E_1=\{d(\widehat T,T_1)\geq r\}$ by the triangle inequality. Thus
+$\Prb_0(E_0)+\Prb_1(E_1)\geq1-v$. This is the usual two-point method.
+\end{proof}
+
+\begin{corollary}[Sharpness under missing taxa]\label{cor:sharp}
+For every fixed $n\geq5$ and every $1\leq m\leq k$, there is a leaf-set
+design with minimum quartet coverage $m$ and two interior truths in the
+exponential-error model, separated by $c_1m^{-1/2}$, such that every
+measurable estimator has error at least $c_1/(2\sqrt m)$ with probability
+at least $3/8$ at one of the two truths. Constants can be fixed independently
+of $m,k$. Therefore the power $\gamma/2$ in Theorem~\ref{thm:main} cannot be
+improved uniformly over such designs.
+\end{corollary}
+\begin{proof}
+Use $m$ loci on all of $X$ and $k-m$ loci on $X\setminus\{a\}$ for one
+taxon $a$. Exactly $m$ loci contain any quartet involving $a$, so the minimum
+coverage is $m$. Start from an arbitrary fixed interior binary tree and
+increase only the pendant edge at $a$ by $h$. The restrictions omitting $a$
+are identical, and their data laws are identical. On the $m$ full-taxon loci,
+Theorem~\ref{thm:local} gives $\KL(p_0,p_1)\leq Ch^2$, with fixed $C$.
+Independence and KL additivity~\cite[Theorem 28]{renyi} give total KL at most $mCh^2$.
+Choose $h=c_1/\sqrt m$ with $Cc_1^2\leq1/8$ and $c_1$ small enough that
+both trees remain interior. Classical Pinsker~\cite[Theorem 31]{renyi} gives
+total variation, in the convention $\sup_E|P(E)-Q(E)|$, at most
+$1/4$. Proposition~\ref{prop:two}, with $r=h/2$, proves the claim.
+The logarithm in the upper bound is not asserted necessary.
+\end{proof}
+
+\section{Prior work, formal correspondence and limits}\label{sec:formal}
+
+The contribution proposed here is the fixed-cap information argument and its
+effective-coverage specialization for the Dinh--Ho exponential supertree
+model. Quadratic information in regular location models, covering arguments,
+Markov's inequality, and two-point lower bounds are standard statistical
+tools. Metric exponential distributions also occur as Riemannian Laplace
+models~\cite{laplace}; those homogeneous spaces have different normalizer
+structure. Dinh et al.~\cite{regularization} concerns sequence likelihood
+with regularization, not this mask-dependent exponential-error model.
+The 2024 tropical classification work~\cite{tropical} and nonparametric
+log-concave density work~\cite{logconcave} do not supply this supertree
+effective-coverage rate. A source and repository audit is recorded in
+\texttt{sources.md}; publication priority remains subject to specialist review.
+
+The Lean project pins the same Lean and Mathlib revisions as the requested
+Fischer reference layout. It is a \emph{source-reviewed, uncompiled draft}.
+No elaboration, kernel acceptance, executed axiom inspection, Comparator,
+NanoDa, human peer review, or external Palomar acceptance is claimed.
+The proof modules have no admissions or custom axioms. Independent Challenge
+and Solution files state the same targets, with intentional Challenge holes.
+
+The formalization proves the actual Euclidean cap inequalities, positive
+translation-invariant cap volumes, density and logarithm identities, the
+measure-space chart lower bound, normalizer bounds, product-law affinity,
+Markov/net bound, coverage arithmetic, and two-point error inequality.
+The chart's measurable volume embedding and within-orthant distance identities
+are explicit structural inputs. The code does not construct BHV as a quotient
+of graphs, reprove weighted-quartet reconstruction, instantiate compact
+finite-cover cardinalities, or formalize the classical Pinsker and KL-product
+identities. These are precisely the background and application steps identified
+above; no model conclusion is hidden as a custom axiom.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.63\textwidth}}
+\toprule
+Paper argument & Lean source declarations \\
+\midrule
+Lemma~\ref{lem:caps} & \texttt{positive\_cap\_geometry}, \texttt{negative\_cap\_geometry},
+\texttt{cap\_volume}, \texttt{cap\_volume\_pos} \\
+Lemma~\ref{lem:scalar} & \texttt{hell\_kernel\_separated}, \texttt{hell\_kernel\_le\_kl},
+\texttt{kl\_kernel\_upper} \\
+Theorem~\ref{thm:local} & \texttt{arbitrary\_direction\_patch\_lower},
+\texttt{normalized\_kl\_identity}, \texttt{normalized\_kl\_upper},
+\texttt{normalizer\_bound}, \texttt{full\_log\_ratio\_bound} \\
+Lemma~\ref{lem:coverage} finite sum & \texttt{information\_from\_coverage},
+\texttt{globalize\_quadratic} \\
+Proposition~\ref{prop:net} & \texttt{half\_likelihood\_moment\_bound},
+\texttt{mle\_net\_bound}, \texttt{sample\_net\_substitution} \\
+Proposition~\ref{prop:two} and lower-bound arithmetic & \texttt{two\_point\_error\_one},
+\texttt{active\_locus\_information}, \texttt{square\_root\_information\_budget} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The result is marked \textbf{Partial}: the local exponent is settled for the
+interior exponential model and the effective-sample power is sharp up to a
+logarithm, but a fully sharp rate, truths on singular faces or observation-cap
+boundaries, and the original paper's wider family of error models remain.
+The constants are for fixed arbitrary $n$, not uniform as taxon count grows.
+This is a statistical characterization, not a polynomial-time solver for
+global likelihood optimization.
+
+\begin{thebibliography}{9}\small
+\bibitem{steel} M. Steel and A. Rodrigo. Maximum likelihood supertrees.
+\emph{Systematic Biology} 57 (2008), 243--250.
+\href{https://doi.org/10.1080/10635150802033014}{doi:10.1080/10635150802033014}.
+\bibitem{dinh} V. Dinh and L. S. T. Ho. Convergence of maximum likelihood
+supertree reconstruction. \emph{AIMS Mathematics} 6 (2021), 8854--8867.
+\href{https://doi.org/10.3934/math.2021513}{doi:10.3934/math.2021513}.
+\bibitem{regularization} V. Dinh, L. S. T. Ho, M. A. Suchard and F. A. Matsen IV.
+Consistency and convergence rate of phylogenetic inference via regularization.
+\emph{Annals of Statistics} 46 (2018), 1481--1512.
+\href{https://doi.org/10.1214/17-AOS1592}{doi:10.1214/17-AOS1592}.
+\bibitem{bhv} L. J. Billera, S. P. Holmes and K. Vogtmann. Geometry of the
+space of phylogenetic trees. \emph{Advances in Applied Mathematics} 27 (2001),
+733--767. \href{https://doi.org/10.1006/aama.2001.0759}{doi:10.1006/aama.2001.0759}.
+\bibitem{laplace} H. Hajri, I. Ilea, S. Said, L. Bombrun and Y. Berthoumieu.
+Riemannian Laplace distribution on the space of symmetric positive definite
+matrices. \emph{Entropy} 18 (2016), 98.
+\href{https://doi.org/10.3390/e18030098}{doi:10.3390/e18030098}.
+\bibitem{tropical} G. Aliatimis, R. Yoshida, B. Boyac\i{} and J. A. Grant.
+Tropical logistic regression model on space of phylogenetic trees.
+\emph{Bulletin of Mathematical Biology} 86 (2024), 99.
+\href{https://doi.org/10.1007/s11538-024-01327-8}{doi:10.1007/s11538-024-01327-8}.
+\bibitem{logconcave} Y. Takazawa and T. Sei. Maximum likelihood estimation of log-concave
+densities on tree space. \emph{Statistics and Computing} 34 (2024), 84.
+\href{https://doi.org/10.1007/s11222-024-10400-0}{doi:10.1007/s11222-024-10400-0}.
+\bibitem{renyi} T. van Erven and P. Harremo\"es. R\'enyi divergence and
+Kullback--Leibler divergence. \emph{IEEE Transactions on Information Theory}
+60 (2014), 3797--3820.
+\href{https://doi.org/10.1109/TIT.2014.2320500}{doi:10.1109/TIT.2014.2320500}.
+\end{thebibliography}
+\end{document}

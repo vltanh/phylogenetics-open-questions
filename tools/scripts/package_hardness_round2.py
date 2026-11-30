@@ -8,7 +8,7 @@ from pathlib import Path
 import shutil
 import zipfile
 
-from check_hardness_round2 import PACKAGES, ROOT
+from check_hardness_round2 import PACKAGES, ROOT, package_directory
 
 EXCLUDED_SUFFIXES = {".aux", ".log", ".out", ".toc", ".fdb_latexmk", ".fls", ".pyc", ".olean", ".ilean"}
 EXCLUDED_NAMES = {"submission.zip", "PACKAGE_MANIFEST.json", ".DS_Store"}
@@ -21,7 +21,7 @@ def included(path: Path, package: Path) -> bool:
 
 
 def build(name: str) -> None:
-    package = ROOT / "drafts" / name
+    package = package_directory(name)
     shutil.copyfile(ROOT / "docs/LICENSE", package / "LICENSE")
     files = sorted(path for path in package.rglob("*") if included(path, package))
     manifest = {
@@ -40,7 +40,8 @@ def build(name: str) -> None:
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
     with zipfile.ZipFile(package / "submission.zip", "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in sorted([*files, manifest_path]):
-            entry = zipfile.ZipInfo(str(path.relative_to(ROOT / "drafts")), (2026, 11, 29, 0, 0, 0))
+            member = (Path(package.name) / path.relative_to(package)).as_posix()
+            entry = zipfile.ZipInfo(member, (2026, 11, 29, 0, 0, 0))
             entry.compress_type = zipfile.ZIP_DEFLATED
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, path.read_bytes())

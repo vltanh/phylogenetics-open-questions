@@ -1,0 +1,328 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\Band}{\operatorname{Band}}
+\newcommand{\phase}{\operatorname{ph}}
+\title{Exact score loss of the best diagonal band in local alignment}
+\author{Research draft directed by The-Anh Vu-Le\\[3pt]
+\small AI-authored mathematics and formalization; source review only}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Rognes's ParAlign paper proposes restricting its final Smith--Waterman calculation
+to a diagonal band, with the aim of losing little sensitivity. We give an exact
+worst-case score obstruction, even when the band is translated optimally after
+the input is known. For every $R\ge2$ and $k\ge1$, let
+$X=A^{Rk}$ and $Y=(A^R C)^k$. Give a match score $1$, a mismatch score $-R$,
+and a gap of length $L\ge1$ cost $R+L-2$. The unrestricted local optimum is
+$R+k-1$, whereas the best band of $w+1$ consecutive diagonals has score
+$R+\min\{w,k-1\}$. The proof uses two explicit affine-state potentials and
+attaining alignments. It gives an exact minimum span for every target score
+and a fixed-scoring, two-letter family defeating every constant score-retention
+factor at fixed span. The result concerns worst-case scores; it neither measures
+biological sensitivity nor excludes distributional or adaptive-region guarantees.
+An uncompiled Lean draft states and proves the same finite results.
+\end{abstract}
+
+\section{Question and exact answer on a family}
+The final stage of ParAlign applies Smith--Waterman to selected database
+sequences. In his discussion, Rognes~\cite{rognes} asks whether diagonal
+banding can accelerate this stage while retaining sensitivity. This is
+question \texttt{paralign.4} of the accompanying catalogue. Band algorithms
+themselves are classical: Chao, Pearson and Miller~\cite{chao} compute the
+best alignment inside a specified band in time proportional to its area and
+linear space. Gibrat~\cite{gibrat} studies error-based band selection and
+optimality tests in a global or semi-global setting.
+
+Here a \emph{span-$w$ band} is the set of grid vertices
+\begin{equation}\label{eq:band}
+    a\le j-i\le a+w,\qquad a\in\mathbb Z,\quad w\in\mathbb N.
+\end{equation}
+It has $w+1$ diagonals, rather than $2w+1$. All vertices of the alignment,
+including its start and end, must be in the band. We let $\Band_{R,k}(w)$
+denote the largest score obtained over \emph{all} translations $a$.
+
+\begin{theorem}[Exact optima]\label{thm:main}
+Let $R\ge2$, $k\ge1$, and $w\ge0$ be integers. For
+\[
+ X=A^{Rk},\qquad Y=(A^R C)^k,
+\]
+use match score $1$, mismatch score $-R$, and gap opening cost $R-1$
+with extension cost $1$. Equivalently, a gap run of length $L$ costs
+$(R-1)+(L-1)=R+L-2$. Then
+\begin{equation}\label{eq:main}
+    \OPT_{R,k}=R+k-1,
+    \qquad
+    \Band_{R,k}(w)=R+\min\{w,k-1\}.
+\end{equation}
+The second optimum is attained in the band $0\le j-i\le w$.
+\end{theorem}
+
+For $R=3$ the scoring scheme is fixed: match $+1$, mismatch $-3$, gap
+opening $2$, and gap extension $1$. Only the two DNA letters $A,C$ are
+used. An oracle that knows the input and chooses the best band center still
+cannot exceed $3+\min\{w,k-1\}$, against unrestricted score $k+2$.
+The difficulty is therefore not an unlucky seed or a poor estimate of the
+band's location. The example also has positive gap-opening overhead.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$k$ & sequence lengths & span $w$ & best band / full score\\
+\midrule
+10 & $30,40$ & 2 & $5/12$\\
+100 & $300,400$ & 2 & $5/102$\\
+100 & $300,400$ & 48 & $51/102$\\
+100 & $300,400$ & 99 & $102/102$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Literal affine alignments and their potentials}
+A grid path uses paired steps $M:(i,j)\mapsto(i+1,j+1)$,
+deletions $D:(i,j)\mapsto(i+1,j)$, and insertions
+$I:(i,j)\mapsto(i,j+1)$. The mode records the preceding operation.
+At a fresh local start it is $M$. A step of type $D$ or $I$ costs $1$
+when it continues the same gap and $R-1$ otherwise. Paired steps score
+$1$ on $A,A$ and $-R$ on $A,C$. Opposite adjacent gap runs may be
+allowed. Proving the upper bounds with these extra paths also proves them
+under the convention that forbids such runs; our attaining paths use none.
+The empty path has score zero. Terminal gaps and arbitrary local endpoints
+are permitted.
+
+Write a vertex's second coordinate uniquely as
+\[
+ j=(R+1)b+q,\qquad 0\le q\le R.
+\]
+The first coordinate satisfies $0\le i\le Rk$, and $j\le(R+1)k$.
+When the next character of $Y$ is consumed, $(b,q)$ changes to
+$(b,q+1)$ for $q<R$, and to $(b+1,0)$ for $q=R$.
+These are merely Euclidean coordinates on the ordinary alignment grid.
+Define
+\[
+ f(b,q,m)=\begin{cases}0&m=I,\\q&m=M\text{ or }D,\end{cases}
+ \quad
+ \Phi(i,b,q,m)=b+f(b,q,m),
+ \quad
+ \Psi(i,b,q,m)=j-i+f(b,q,m).
+\]
+
+\begin{lemma}[The two edge inequalities]\label{lem:potentials}
+For every legal vertex $u$ and every alignment step from $u$ to $v$,
+with step score $c(u,v)$,
+\[
+ c(u,v)\le\Phi(v)-\Phi(u),\qquad
+ c(u,v)\le\Psi(v)-\Psi(u).
+\]
+Consequently, the score of every finite alignment from $u$ to $v$ is at
+most each corresponding potential difference. At every legal vertex,
+$0\le f\le R$ and $0\le\Phi\le R+k-1$.
+\end{lemma}
+
+\begin{proof}
+For a paired $A$, the phase rises by one. From modes $M,D$, both
+potential differences are $1$; from mode $I$, they are $q+1\ge1$.
+For a paired $C$, the phase changes from $R$ to $0$. From modes $M,D$,
+the differences are $1-R$ and $-R$, respectively. From mode $I$, they
+are $1$ and $0$. Both dominate its score $-R$.
+
+A deletion preserves $(b,q)$ and decreases $j-i$ by one. From $M,D$
+its potential differences are $0,-1$. From $I$ they are $q,q-1$.
+Its score is $-1$ on extension and $1-R\le-1$ on opening, so the
+inequalities hold.
+
+An insertion increases $j-i$ by one and has new mode $I$.
+From $M,D$, if $q<R$ its differences are $-q,1-q$, which dominate
+$1-R$ since $q\le R-1$. If $q=R$, both differences equal $1-R$.
+From mode $I$, the differences are $0,1$ or $1,1$ according as the
+inserted character is $A$ or $C$, and both dominate $-1$.
+This exhausts the three preceding modes and three operations.
+
+Sum the edge inequalities along the path; intermediate potentials
+cancel. The bounds on $f$ are immediate. For the upper bound on
+$\Phi$, a legal vertex has $b\le k$. If $b=k$, then $q=0$, and
+$\Phi=k\le R+k-1$. Otherwise $b\le k-1$ and $f\le R$.
+Nonnegativity follows from $b,f\ge0$.
+\end{proof}
+
+\begin{corollary}[Unrestricted and displacement bounds]\label{cor:upper}
+Every local alignment has score at most $R+k-1$. More precisely, an
+alignment whose endpoint diagonals are $d_{\rm start},d_{\rm end}$ has score
+at most
+\[
+ d_{\rm end}-d_{\rm start}+R.
+\]
+In particular, every alignment in a span-$w$ band has score at most $w+R$.
+\end{corollary}
+
+\begin{proof}
+Use $\Phi(v)-\Phi(u)\le R+k-1$ for the first assertion, and
+$\Psi(v)-\Psi(u)\le d_{\rm end}-d_{\rm start}+R$ for the second.
+Inside a band, $d_{\rm end}-d_{\rm start}\le w$.
+Notice that the displacement bound applies even to alignments that leave
+and re-enter the band; no fixed-start assumption has been used.
+\end{proof}
+
+\section{Attainment and exact span requirements}
+\begin{lemma}[Attaining paths]\label{lem:attain}
+For each $0\le t\le k-1$, there is an alignment in
+$0\le j-i\le t$ with score $R+t$. It starts at $(0,0)$, has operation
+word
+\[
+ M^R(IM^R)^t,
+\]
+and ends at $\bigl(R(t+1),(R+1)t+R\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Match $t+1$ consecutive blocks of $R$ A's and skip each of the $t$
+intervening C's by a single insertion. There are $R(t+1)$ matches and
+$t$ gaps, each of cost $R-1$. Their score is
+$R(t+1)-t(R-1)=R+t$. The diagonal starts at zero, stays constant on
+each matching block, and increases by one at each insertion. The stated
+endpoint is in the input grid because $t<k$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Corollary~\ref{cor:upper} gives the two bounds $R+k-1$ and $R+w$.
+For the band use Lemma~\ref{lem:attain} with $t=\min\{w,k-1\}$;
+for the unrestricted problem use $t=k-1$. Both bounds are attained.
+\end{proof}
+
+\begin{corollary}[Exact inverse and retained fractions]\label{cor:inverse}
+For every integer target $T\le R+k-1$, some span-$w$ band contains
+an alignment of score at least $T$ if and only if $T\le R+w$.
+For a nonnegative integer target, the least span is
+\[
+ \max\{0,T-R\}.
+\]
+In particular, the full optimum is recovered exactly when $w\ge k-1$.
+For every rational $0\le\alpha\le1$, retaining an $\alpha$ fraction of
+the unrestricted optimum is equivalent to
+\[
+   \alpha(R+k-1)\le R+w.
+\]
+\end{corollary}
+
+\begin{proof}
+The target must not exceed either $R+k-1$ or $R+w$, and the minimum
+of these two numbers is attained by Theorem~\ref{thm:main}.
+The target is assumed not to exceed the first. The least nonnegative
+integer satisfying $T\le R+w$ is $\max\{0,T-R\}$.
+For a fraction, $\alpha(R+k-1)\le R+k-1$ since the optimum is positive
+and $\alpha\le1$; the same comparison of the two bounds applies.
+\end{proof}
+
+\begin{corollary}[Every reciprocal factor fails]\label{cor:loss}
+For every fixed $R\ge2$, span $w\ge0$, and positive integer $N$, put
+$k=N(w+R)+1$. Then
+\[
+ N\Band_{R,k}(w)<\OPT_{R,k}.
+\]
+\end{corollary}
+
+\begin{proof}
+The band score is at most $R+w$, whereas
+$\OPT_{R,k}=R+N(w+R)>N(R+w)$.
+\end{proof}
+
+Thus no positive constant retained-score factor holds at fixed span,
+even with the single scoring scheme $R=3$ and optimal band translation.
+More generally, the exact formula shows directly how span must grow with
+the desired retained score. These are limitations on full diagonal-strip
+restrictions, not computational lower bounds for unrestricted algorithms.
+
+\section{Scope, verification, and remaining work}
+The elementary fact that a band can miss an optimum is established
+background, not a novelty claim. The specific contribution offered for
+review is the exact best-translated-band formula on this fixed-alphabet
+affine-gap family, together with its finite inverse and explicit witnesses.
+A targeted literature search did not locate that formula, but publication
+priority has not been independently established.
+
+The result is a partial theoretical answer to the author's direction. It
+rules out a uniform score guarantee from narrow diagonal banding alone.
+It does not disprove moderate empirical loss on biological databases, nor
+does score retention by itself determine detection sensitivity. Methods
+using multiple independent alignments, a moving corridor, or assumptions
+on an evolutionary process are outside the theorem. The low-complexity
+inputs here are intentionally adversarial; masking such inputs changes the
+input class and requires its own analysis. Average-case alignment results
+such as Shaw and Yu~\cite{shaw} concern additional stochastic assumptions.
+Practical band-selection rules, their sensitivity under appropriate models,
+and their integration with ParAlign's screening stage remain open here.
+
+The Lean project defines the actual affine path model, including arbitrary
+local starts, negative-score intermediate paths, both gap directions and
+all translated bands. Ordinary grid coordinates are covered by Euclidean
+division. The potential inequalities are checked by operation and mode;
+attaining walks are built one paired block at a time. No upper bound is
+assumed as an input hypothesis. Every numbered result above has a matching
+Palomar target:
+
+\begin{center}\small
+\begin{tabular}{p{.30\linewidth}p{.62\linewidth}}
+\toprule
+Paper & Lean declarations\\
+\midrule
+Theorem~\ref{thm:main} & \texttt{exact\_full}, \texttt{exact\_band}\\
+Lemma~\ref{lem:potentials} & \texttt{walk\_potential}, \texttt{global\_step},
+\texttt{band\_step}, \texttt{phaseValue\_bounds}, \texttt{globalPotential\_bounds}\\
+Corollary~\ref{cor:upper} & \texttt{score\_full\_upper}, \texttt{score\_drift\_upper},
+\texttt{score\_strip\_upper}\\
+Lemma~\ref{lem:attain} & \texttt{witness\_walk}\\
+Corollary~\ref{cor:inverse} & \texttt{target\_iff}, \texttt{minimum\_span},
+\texttt{exact\_recovery\_iff}, \texttt{retained\_fraction\_iff}\\
+Corollary~\ref{cor:loss} & \texttt{reciprocal\_loss}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The reference implementation uses conventional affine Smith--Waterman
+recurrences, independently of the potentials. The recorded checks compare
+48 full optima and 480 best-band instances, considering every translation
+in each instance; they also check 4,824 target decisions and 480 literal
+witnesses. A separate recursion enumerates 325,130 paths from every start
+on four small instances, without dynamic programming. It confirms all
+span optima. Additional checks cover 21,600 potential edges and 2,280
+reciprocal-factor certificates. These computations supplement the proof;
+they do not replace its unrestricted argument.
+
+\paragraph{Formal status.}
+The Lean files are source-reviewed, uncompiled drafts. Compilation, kernel
+checking, the actual axiom audit, Comparator and NanoDa have not been run.
+The independent Challenge, matching Solution, pinned dependencies, metadata
+and reproducible archive prepare the work for Palomar validation; no external
+submission or acceptance is claimed. The Python implementation is not a
+formal refinement of the Lean path definitions. No human peer review is
+claimed. Research and verification records are included with the package.
+
+\begin{thebibliography}{9}
+\bibitem{rognes}
+T. Rognes. ParAlign: a parallel sequence alignment algorithm for rapid and
+sensitive database searches. \emph{Nucleic Acids Research} 29 (2001),
+1647--1652. \href{https://doi.org/10.1093/nar/29.7.1647}{doi:10.1093/nar/29.7.1647}.
+\bibitem{chao}
+K.-M. Chao, W. R. Pearson and W. Miller. Aligning two sequences within a
+specified diagonal band. \emph{Computer Applications in the Biosciences}
+8 (1992), 481--487.
+\href{https://doi.org/10.1093/bioinformatics/8.5.481}{doi:10.1093/bioinformatics/8.5.481}.
+\bibitem{gibrat}
+J.-F. Gibrat. A short note on dynamic programming in a band.
+\emph{BMC Bioinformatics} 19 (2018), 226.
+\href{https://doi.org/10.1186/s12859-018-2228-9}{doi:10.1186/s12859-018-2228-9}.
+\bibitem{shaw}
+J. Shaw and Y. W. Yu. Proving sequence aligners can guarantee accuracy in
+almost $O(m\log n)$ time through an average-case analysis of the
+seed-chain-extend heuristic. \emph{Genome Research} 33 (2023), 1175--1187.
+\href{https://genome.cshlp.org/content/33/7/1175}{genome.cshlp.org/content/33/7/1175}.
+\end{thebibliography}
+\end{document}

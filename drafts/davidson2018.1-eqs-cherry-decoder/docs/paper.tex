@@ -1,0 +1,303 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\Sside}{\mathcal S}
+\newcommand{\V}{\mathcal V}
+\newcommand{\im}{\operatorname{im}}
+\title{Exact reconstruction of efficient quartet systems\newline by zero-support cherry contraction}
+\author{The-Anh Vu-Le\\[3pt]\small AI-assisted research draft; no human expert endorsement claimed}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\noindent\textbf{Result status: Claimed.} The original disjunctive Question 1 is answered through its EQS alternative. The separate linear-size encoding alternative and unmodified QMC are not claimed.
+\begin{abstract}
+Davidson, Lawhorn, Rusinko, and Weber asked whether Quartet MaxCut could be modified to reconstruct a binary tree exactly from its efficient quartet system (EQS). We specify a local modification of QMC's recursive cut choice: whenever two current taxa have zero good-edge weight, cut off that pair before calling the ordinary MaxCut routine. The usual two-child artificial-taxon routing and grafting are retained. On every EQS the guard is always available, no MaxCut call occurs, and every choice order returns the generating tree. The guarantee holds for the larger class of compatible systems with a quartet distinguishing every internal-vertex path. We prove zero-good pairs are precisely cherries, path coverage survives pendant-subtree quotients, and the guarded QMC projection and literal graft coincide with cherry reduction and expansion. An efficient implementation takes $O(n^2+m\log n)$ operations and $O(n^2+m)$ words for $m$ records. A quadratic record lower bound limits this arbitrary-choice certificate. A weighted extension recovers the tree whenever correct mass on every internal path exceeds local vertex pollution, with a sharp strict margin. Runnable recursive QMC and efficient contraction implementations accompany source-reviewed, uncompiled Lean proof drafts.
+\end{abstract}
+
+\section{Problem and result}
+An unrooted binary phylogenetic tree has labelled leaves and internal vertices of degree three. A quartet $ab\mid cd$ consists of four distinct labels and is displayed when an edge separates $a,b$ from $c,d$. Its two branch points determine a unique path between distinct internal vertices. We say that the quartet \emph{distinguishes} this path. At each endpoint, its two nearby leaves occupy the two branches pointing away from the other endpoint.
+
+Call a list $\Q$ \emph{path-covering for $T$} if every record is displayed by $T$ and every unordered pair of distinct internal vertices is distinguished by at least one record. Multiplicities and additional displayed records are allowed. An EQS in \cite{davidson} is path-covering by its definition: it selects one distinguishing quartet for every internal-vertex pair. Our guarantee does not require nearest-leaf representatives, their tie-breaking rules, or a supplied list of internal vertices.
+
+For distinct taxa $x,y$, put
+\[
+ G_{\Q}(x,y)=\#\{ab\mid cd\in\Q:\ x\in\{a,b\},\ y\in\{c,d\}\text{ or conversely}\}.
+\]
+These are the good-edge multiplicities in QMC's quartet graph \cite{snir}. Define the following procedure on the observed records alone.
+
+\begin{enumerate}
+\item While more than three taxa remain, select any pair $x,y$ with $G_{\Q}(x,y)=0$. If none exists, report failure.
+\item Record that $x,y$ form a cherry. Replace $y$ by $x$ in the records and discard records having a repeated label. Repeat.
+\item Join the three remaining components to one vertex and expand the recorded cherries.
+\end{enumerate}
+The implementation may exchange $x,y$ to retain the larger cluster. This changes no mathematical choice.
+
+\begin{theorem}\label{thm:main}
+For every binary phylogenetic tree $T$ on $n\ge3$ taxa and every path-covering list $\Q$, the procedure succeeds and returns exactly $T$, for every order of zero-good choices. In particular, it returns $T$ from every EQS $E(T)$.
+\end{theorem}
+
+Section~\ref{sec:qmc} realizes this reduction as a local guard inside QMC's original split--project--recurse--graft framework and proves the correspondence, including zero calls to the ordinary cut oracle on EQS input. That explicit modification answers the EQS arm of the original disjunctive Question 1. The result is marked \emph{Claimed} on that precise basis. The existing MaxCut heuristic and the separate linear-size encoding alternative are not asserted exact; Section~\ref{sec:barrier} gives a limitation of our certificate.
+
+Cherry reconstruction and quartet counts are established techniques; in particular, Cho, Joe, and Kim study cherry selection from quartet-consistent dissimilarities \cite{cho}. Davidson et al. also explicitly observe that linked-system reconstruction can be fast. The contribution here is the path-coverage guarantee for the zero-good criterion, closure under quotients, and the efficient update scheme. We found no prior statement of this particular EQS guarantee in the primary sources checked; historical priority remains subject to expert review.
+
+\section{Zero good edges identify cherries}
+We use the standard side representation of phylogenetic trees \cite{semple}. Let $U$ be the taxa and let $\Sside$ contain both sides of every edge. Thus all sides are nonempty proper subsets of $U$, all singleton sides are present, complements are present, and sides are pairwise compatible. Compatibility of $A,B$ means at least one of
+\[
+ A\cap B=\varnothing,\quad A\subseteq B,\quad B\subseteq A,\quad A\cup B=U
+\]
+holds. Trivalence has the equivalent formulation that every side of cardinality at least two is the disjoint union of two nonempty sides. These conditions are also the exact model used in the Lean development. They describe the full tree, not an arbitrary incomplete list of its splits.
+
+An internal vertex is represented by its \emph{tripod}: the unordered three-element partition of $U$ into its incident branch-leaf sets, all of which are sides. The corresponding standard correspondence between graph vertices and these partitions is background to this representation. A record $ab\mid cd$ distinguishes tripods $V,W$ precisely when $a,b$ occupy two different blocks of $V$, $c,d$ occupy its third block, and the roles reverse at $W$. The formal definition uses these memberships literally.
+
+\begin{lemma}\label{lem:ports}
+Every taxon $x$ has a tripod with the singleton block $\{x\}$. If one tripod contains singleton blocks $\{x\}$ and $\{y\}$, then $x,y$ are a cherry. A distinguishing quartet for two tripods with singleton ports $x$ and $y$ puts $x,y$ on opposite sides.
+\end{lemma}
+\begin{proof}
+Split the side $U\setminus\{x\}$ into two nonempty sides. Together with $\{x\}$ these form the required tripod. If two singleton blocks occur in the same tripod, its third block is $U\setminus\{x,y\}$; complement closure gives the side $\{x,y\}$. Finally, the block toward the other endpoint contains two distinct quartet leaves, so cannot be a singleton port. That port must be one of the two off-path leaves. Applying this at both endpoints gives opposite quartet sides.
+\end{proof}
+
+\begin{lemma}\label{lem:zero}
+If $n\ge4$ and $\Q$ is path-covering, then
+\[
+ G_{\Q}(x,y)=0\quad\Longleftrightarrow\quad \{x,y\}\text{ is an edge side of }T
+\]
+for every distinct pair $x,y$.
+\end{lemma}
+\begin{proof}
+If $\{x,y\}$ is a side, no displayed quartet separates $x$ and $y$: a separating edge would have all four compatibility quadrants occupied by the quartet's leaves. Thus its good-edge multiplicity is zero.
+
+Conversely, choose incident tripods for $x$ and $y$ using Lemma~\ref{lem:ports}. If they are equal, the pair is a cherry. If they differ, path coverage supplies a quartet distinguishing them. Lemma~\ref{lem:ports} makes this a separating record, contradicting zero multiplicity.
+\end{proof}
+
+A binary tree with at least three leaves has a cherry. In the side model, choose a nonsingleton side of minimum size and split it into two nonempty sides. Minimality forces each child side to be a singleton. This argument is also supplied in Lean.
+
+\section{Quotients and reconstruction}
+The preservation result admits a useful stronger form. Let $f:U\to Y$ be surjective, and suppose every fiber $f^{-1}(y)$ is an edge side of $T$. Such fibers form disjoint pendant subtrees. For a set $B\subseteq Y$, write $f^*B=f^{-1}(B)$. The quotient has side family
+\[
+ \Sside_f=\{B\subseteq Y:f^*B\in\Sside\}.
+\]
+Map each quartet through $f$ and retain it exactly when its four image labels are distinct. Write the resulting list as $f\Q$.
+
+\begin{theorem}\label{thm:quotient}
+The family $\Sside_f$ is a binary tree side family. Every surviving displayed record remains displayed. If $\Q$ is path-covering for $\Sside$, then $f\Q$ is path-covering for $\Sside_f$.
+\end{theorem}
+\begin{proof}
+Nonemptiness, complement closure, singleton sides, and compatibility follow by inverse images. For the binary condition, let $B\in\Sside_f$ contain at least two labels and split $A=f^*B$ into nonempty sides $C,D$. A fiber $F\subseteq A$ cannot meet both $C$ and $D$ unless $F=A$. Indeed compatibility with $C$, together with one point in each child, forces $C\subseteq F$: the disjoint and $F\subseteq C$ alternatives fail, and $C\cup F=U$ is impossible because $C,F\subseteq A\ne U$. Similarly $D\subseteq F$. But $F=A$ would make $B$ a singleton. Consequently $C,D$ are unions of whole fibers; their images give the required binary decomposition of $B$.
+
+Suppose an original side $A$ displays a record whose image has four distinct labels. If $A$ split some fiber $F$, compatibility would force either $A\subseteq F$ or $U\setminus A\subseteq F$. Either possibility would identify the two quartet leaves on one side, contrary to the four distinct image labels. Hence $A$ is fiber-saturated and its image is a quotient side displaying the mapped record.
+
+Finally, lift every block of a quotient tripod by inverse image. Surjectivity makes this a three-block original tripod and makes lifts of distinct tripods distinct. Apply original path coverage to the two lifted tripods. The resulting record maps into four distinct off-path blocks, so it is not discarded. Its image distinguishes the two original quotient tripods. This proves coverage.
+\end{proof}
+
+For a cherry $x,y$, take $f(y)=x$ and $f(z)=z$ otherwise. Its fibers are the side $\{x,y\}$ and singleton sides, so Theorem~\ref{thm:quotient} applies.
+
+\begin{lemma}\label{lem:expand}
+A tree side family and a selected cherry are determined by their cherry quotient. More precisely, its original sides are the inverse images of the quotient sides together with
+\[
+ \{x\},\ \{y\},\ U\setminus\{x\},\ U\setminus\{y\}.
+\]
+On three taxa, a binary tree has exactly its singleton and complementary singleton sides.
+\end{lemma}
+\begin{proof}
+An original side containing both or neither of $x,y$ is saturated and is an inverse image. If it contains $x$ but not $y$, compatibility with $\{x,y\}$ forces it to be $\{x\}$ or $U\setminus\{y\}$. Interchanging the labels gives the other case. All four exceptional sides occur. On three taxa, every nonempty proper subset is a singleton or its complement.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Lemma~\ref{lem:zero}, every permitted merge is a genuine cherry. A cherry exists, so the procedure cannot stall. Theorem~\ref{thm:quotient} preserves the hypothesis after each merge, while the number of taxa drops by one. At three taxa the tree is unique. Repeated applications of Lemma~\ref{lem:expand} recover every original split. This also proves independence of the order of permitted choices.
+\end{proof}
+
+\section{Implementation and operation count}
+The separate efficient contraction routine validates its candidate against every original record. In a whole-input wrapper, if the candidate is absent or fails validation, the caller can run ordinary QMC on the original input. On compatible data an accepted candidate satisfies all records, and hence has the largest possible score for every assignment of positive record weights. Section~\ref{sec:qmc} gives the node-level QMC modification, whose fallback instead operates at the current recursive node. No statistical consistency assertion for heterogeneous gene-tree collections follows from this noiseless reconstruction theorem.
+
+Store the good counts in a matrix, active labels in a Boolean array, each record in four fields, and incident record identifiers for each active label. Maintain a queue of zero-count pairs and one queued flag per pair. The flag prevents duplicate pending entries. Stale entries are ignored when popped. Updates subtract the four old cross-pair contributions, relabel an affected record, and, if it survives, add its four new contributions. Newly zero pairs are enqueued. Only records incident to the discarded representative are touched.
+
+\begin{proposition}\label{prop:cost}
+Using union by the number of original leaves in a cluster, the decoder, including final validation, uses $O(n^2+m\log n)$ unit arithmetic operations and $O(n^2+m)$ words. It performs at most $4m\lfloor\log_2 n\rfloor$ record moves.
+\end{proposition}
+\begin{proof}
+When a cluster is merged into a cluster of at least its size, the original-leaf count of every moved occurrence's cluster at least doubles. If an original occurrence is charged $r$ times, its cluster sizes $s_0,\ldots,s_r$ satisfy $s_0\ge1$, $s_{i+1}\ge2s_i$, and $s_r\le n$. Hence $2^r\le n$ and $r\le\lfloor\log_2n\rfloor$. Charge a record move to its unique current discarded-label occurrence; surviving records have distinct labels. There are initially $4m$ occurrences, proving the bound. Discarded records never return.
+
+Every move performs a constant number of incidence and count updates. Matrix initialization costs $O(n^2)$; input processing costs $O(m)$. There are at most $O(n^2)$ initial queue entries and a constant number of new queue events per move. The one-bit queued flags keep pending entries within $O(n^2)$. Incidence lists contain at most $4m$ identifiers. Standard direct-address linked incidence records give the asserted word-RAM bounds; the reference Python sets implement the same operations with their usual expected hashing bounds. Final validation builds binary-lifting lowest-common-ancestor tables in $O(n\log n)$ time and queries four-point distances for each original quartet in $O(\log n)$ time, within the claimed total.
+\end{proof}
+
+The Lean cost statements prove the doubling and summation bounds. The implementation-to-charge correspondence is the explicit argument above; this is not a formal operational semantics or compiler proof for Python. Positive weights do not change zero-good support, so the decoder need not compute rational weighted sums.
+
+\section{A quadratic barrier for this criterion}\label{sec:barrier}
+\begin{theorem}\label{thm:barrier}
+Suppose the initial zero-good test is safe for \emph{every} pair, so that $G_{\Q}(x,y)=0$ implies that $x,y$ are a cherry. Let $c(T)$ be the number of cherries, $n\ge4$, and let $m$ count input records. Then
+\[
+ \binom n2\le4m+c(T),\qquad 2c(T)\le n.
+\]
+In particular $m\ge n(n-2)/8$. This applies to path-covering inputs, but the first inequality requires only the stated safety of zero-good pairs.
+\end{theorem}
+\begin{proof}
+Every noncherry pair must be separated by a record, and one quartet separates exactly four unordered pairs. Counting their union gives the first inequality, even with duplicate records. Distinct cherry pairs are disjoint when $n\ge4$. In side language, two distinct pair sides cannot be nested, and the union alternative of compatibility forces their intersection empty because their union contains at least four taxa. Hence each cherry consumes two different leaves, proving the second inequality. Combining them gives $n(n-2)\le8m$.
+\end{proof}
+
+The bound concerns the unconditional local certificate and arbitrary choice among zero pairs. It does not rule out linear-size definitive encodings decoded with additional global information or a more selective rule. For example, the two records $01\mid23$ and $02\mid34$ uniquely determine the five-leaf tree with cherries $01$ and $34$, yet the noncherry pair $14$ has zero good support. Merging that pair makes the quotient records conflict. This finite boundary case is checked independently; it is not used in any general proof.
+
+\section{Exact recovery with weighted contamination}\label{sec:weighted}
+The zero test is deliberately conservative on inconsistent records. We now replace it by minimum weighted good support and obtain a deterministic error guarantee. Record identifiers are retained, even when several records have the same quartet value. Let $I$ be the active identifiers, $q_i$ their four-distinct-label quartets, and $w_i\ge0$ their weights. All record labels belong to $U$. Write
+\[
+ M_I(P)=\sum_{i\in I}w_i\mathbf1\{P(i)\},\qquad
+ G_I(x,y)=M_I(\text{$q_i$ separates $x,y$}).
+\]
+Weights may be arbitrary nonnegative real numbers in the theorem. The implementation uses exact nonnegative rational numbers.
+
+For a true vertex tripod $V$, a record is \emph{wrong across $V$} if its leaves occupy the three branches with multiplicities $1,1,2$, and the two leaves occurring alone in their branches lie on opposite sides of the observed quartet. The branches need not themselves contain only one taxon. For $q=ab\mid cd$, this is exactly the disjunction
+\[
+ \operatorname{At}(V;a,c;b,d)\ \vee\ \operatorname{At}(V;a,d;b,c)\ \vee\
+ \operatorname{At}(V;b,c;a,d)\ \vee\ \operatorname{At}(V;b,d;a,c),
+\]
+where $\operatorname{At}(V;r,s;t,u)$ means that $r,s$ occupy different branches and $t,u$ share the third, as in Section 2. Define the vertex pollution
+$E_I(V)=M_I(\text{$q_i$ is wrong across $V$})$.
+A displayed quartet contributes to no $E_I(V)$: its separating side and the branch containing the other two leaves would otherwise have all four compatibility quadrants nonempty.
+
+Assume there are numbers $\lambda,\varepsilon$ with $\varepsilon<\lambda$ such that
+\begin{align}
+ M_I(\text{$q_i$ distinguishes $V,W$})&\ge\lambda
+ &&\text{for every pair of distinct true internal vertices},\label{eq:weightedcover}\\
+ E_I(V)&\le\varepsilon
+ &&\text{for every true internal vertex}.\label{eq:pollution}
+\end{align}
+The first inequality measures correct observed signal. Other records may be arbitrary, so the entire input need not be compatible. The second is a local condition; it may hold even when total erroneous weight exceeds $\lambda$.
+
+\begin{lemma}\label{lem:weightedmargin}
+Under \eqref{eq:weightedcover}--\eqref{eq:pollution}, every true cherry has $G_I(x,y)\le\varepsilon$, and every noncherry has $G_I(x,y)\ge\lambda$. Under a pendant-subtree quotient, the lower bound \eqref{eq:weightedcover} and upper bound \eqref{eq:pollution} hold with the same constants at the surviving vertices.
+\end{lemma}
+\begin{proof}
+For a cherry $x,y$, use its vertex with singleton branches $\{x\},\{y\}$. A record separating them has its other two distinct leaves in the third branch, and hence is wrong across this vertex. Its good support is therefore at most that vertex's pollution. For a noncherry, use the distinct incident tripods of $x,y$. Every record distinguishing their path separates the two taxa by Lemma~\ref{lem:ports}, proving the lower bound.
+
+For preservation, lift the blocks of a quotient tripod by inverse image. Every original record distinguishing two lifted tripods has four distinct image labels and still distinguishes their quotient tripods, exactly as in Theorem~\ref{thm:quotient}; its weight is retained. Conversely, a surviving record wrong across a quotient tripod has precisely the same branch memberships at its lifted original tripod. Consequently quotient pollution is at most original pollution. Discarding records cannot increase it, because weights are nonnegative. These arguments concern the original observed records and prove the invariant, rather than assuming a margin at every later step.
+\end{proof}
+
+The \emph{weighted decoder} selects any pair minimizing $G_I(x,y)$ among distinct active taxa, contracts it, and discards repeated-label images, until three taxa remain. It does not need the hidden tree, the correct/error labels, or the constants $\lambda,\varepsilon$.
+
+\begin{theorem}\label{thm:weighted}
+For every binary tree on $n\ge3$ taxa and every weighted observed system satisfying \eqref{eq:weightedcover}--\eqref{eq:pollution} with $\varepsilon<\lambda$, the weighted decoder returns exactly the tree, for every minimum-support tie order.
+\end{theorem}
+\begin{proof}
+A true cherry exists and has support at most $\varepsilon$, while every noncherry has support at least $\lambda>\varepsilon$. Every minimum pair is therefore a true cherry. Lemma~\ref{lem:weightedmargin} and the quotient tree theorem preserve the assumptions. Induct on the number of active taxa and use the same three-leaf base and exact expansion as in Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{proposition}\label{prop:corruption}
+Suppose a clean displayed subsystem supplies weight at least $\lambda$ for every internal path. Adding arbitrary records of total weight at most $\varepsilon<\lambda$ permits exact recovery by the weighted decoder. More generally, start with a displayed system having path coverage at least $\lambda_0$, delete records of total weight at most $d$, and insert arbitrary records of total weight at most $e$. The condition $d+e<\lambda_0$ suffices. In particular, substitutions of total weight at most $e$ are corrected whenever $2e<\lambda_0$.
+\end{proposition}
+\begin{proof}
+Displayed records cause no vertex pollution. Thus contamination of total weight at most $\varepsilon$ bounds every vertex's pollution by $\varepsilon$, while the clean witnesses retain coverage $\lambda$. For deletions, each path loses at most total deleted weight $d$; its retained correct mass is at least $\lambda_0-d$. Added pollution is at most $e<\lambda_0-d$. Apply Theorem~\ref{thm:weighted}. Treat a substitution as deletion of its original occurrence and insertion of its replacement, with a fresh record identifier.
+\end{proof}
+
+The local theorem is strictly more permissive than this total-weight corollary. For the six-leaf caterpillar with cherries $01$ and $45$, take the six clean unit-weight records
+\[
+ 01\mid23,\ 01\mid34,\ 01\mid45,\ 02\mid34,\ 02\mid45,\ 03\mid45.
+\]
+Add $02\mid13$ and $04\mid35$, each of weight $3/4$. Every original internal path still has correct weight at least $1$. Each erroneous record pollutes its two true quartet endpoints, and the two endpoint pairs here are disjoint. Every vertex therefore has pollution $3/4$, whereas total erroneous weight is $3/2>1$. The weighted decoder recovers the caterpillar and reports disagreement weight $3/2$. The example and its actual branch-membership pollution are independently checked in the package.
+
+These sufficient conditions do not give an integer-error guarantee for a single unit-weight EQS: its minimum path mass is $1$, so the total-contamination bound does not tolerate an entire adversarial unit-weight record. Redundant observations or confidence weights can create a positive error budget; the local condition also permits errors distributed across different vertices. No stochastic guarantee for estimated gene trees is inferred.
+
+\begin{proposition}\label{prop:sharpweighted}
+The strict uniform inequality $\varepsilon<\lambda$ in Theorem~\ref{thm:weighted} cannot be replaced by $\varepsilon\le\lambda$.
+\end{proposition}
+\begin{proof}
+On four taxa, let the true tree be $01\mid23$ and give records $01\mid23$ and $02\mid13$ equal weight $t>0$. The unique true internal path has correct mass $t$, and both true vertices have pollution $t$. The pairs $01,23,02,13$ all have good support $t$, while $03,12$ have support $2t$. Thus a permitted minimum choice is the false cherry $02$. After that contraction three taxa remain, and expansion returns a different tree. The finite side-family axioms, exact equal-margin condition, false minimum and complete wrong run are all included in the Lean draft.
+\end{proof}
+
+The robust implementation uses an indexed heap with one entry for every active unordered pair. Updates change the existing entry rather than accumulating stale copies; deleting a representative removes all its pair entries. The same union-by-original-size argument bounds record moves by $4m\lfloor\log_2 n\rfloor$. There are $O(n^2)$ pair removals and $O(m\log n)$ count updates, each costing $O(\log n)$ heap operations. Consequently the robust version takes $O((n^2+m\log n)\log n)$ unit arithmetic operations and $O(n^2+m)$ words. As before, the Python incidence sets have their usual expected operation bounds; direct-address incidence lists give the corresponding deterministic data-structure bound in the unit-arithmetic model. Exact rational arithmetic has additional numerator and denominator bit costs. The Lean numerical charging lemmas are reused; heap operational semantics are not formalized.
+
+The robust mode returns its candidate and the total observed weight it fails to display. It does not reject a correct tree merely because contaminated records disagree with it, and its disagreement report is not a certificate that the hidden-tree assumptions hold. The original exact mode and its all-record validation remain available separately.
+
+Quartet error correction is established: local vertex cleaning methods reconstruct from a complete set of quartet topologies under error bounds \cite{cleaning}. Our result concerns arbitrary sparse weighted observations satisfying the stated path-mass and vertex-pollution conditions, with preservation proved for this contraction algorithm. Recent linear-sample results give approximate recovery in quartet distance under random classification noise \cite{sampled}; they address a different guarantee. Known linked-system and $n-3$ definitive-set constructions \cite{linked} are not claimed as new solutions of the separate linear-encoding alternative.
+
+\section{A guard inside QMC's original recursion}\label{sec:qmc}
+QMC's high-level recursion chooses a cut $A\mid B$ of the current taxa, adds one artificial attachment taxon to each child, recursively solves both children, then removes the attachment leaves and joins their incident edges. Records lying entirely on one side remain there; a record with three taxa on a side is routed there with its fourth label replaced by the attachment taxon. Records split two--two enter neither child. These are the original routing and grafting rules, not a new reconstruction convention \cite[Section 2.1.1, p. 3]{snir}.
+
+Modify only the cut-selection step as follows. Before calling the ordinary QMC cut routine, look for a pair $x,y$ with zero observed good support. If one exists, use the cut $\{x,y\}\mid(U\setminus\{x,y\})$; otherwise call the ordinary routine on the unchanged current records and use its cut. Both sides must have at least two taxa; the three-leaf base is returned directly. A no-cut/star outcome from the ordinary routine is also retained. Continue with the same guarded rule in each child. No hidden tree or path-coverage certificate is used.
+
+\begin{lemma}[The guarded QMC step]\label{lem:qmcstep}
+For a cut with two-leaf side $\{x,y\}$, the left child has three leaves and no quartet records. Naming the right attachment taxon $x$, the right child has taxa $U\setminus\{y\}$ and exactly the records $f\Q$ of the cherry quotient $f(y)=x$, $f(z)=z$ otherwise. If its binary side family is $R$, grafting the terminal left child produces $\operatorname{expandSides}(U,x,y,R)$.
+\end{lemma}
+\begin{proof}
+A four-distinct-label record cannot be contained in the three-leaf left child. On the right, a record containing neither $x$ nor $y$ is unchanged; a record containing exactly one gets the attachment label $x$; a record containing both maps to repeated labels and is discarded. These are exactly the original QMC routing cases.
+
+For the literal graft, tag the left child labels by $\{\mathrm{some}(x),\mathrm{some}(y),\mathrm{none}\}$, where $\mathrm{none}$ is its attachment. The original-to-left map sends $x,y$ to their tagged labels and all other taxa to $\mathrm{none}$. Pulling back its six singleton/complement sides gives
+\[
+ \{x\},\ \{y\},\ U\setminus\{x,y\},\ U\setminus\{x\},\ U\setminus\{y\},\ \{x,y\}.
+\]
+Pull back every right-child side along $f$ and take the union. The last and third displayed sides are already the inverse images of the right attachment singleton and its complement. The remaining four are exactly the extra sides in cherry expansion. Thus the actual two-child graft agrees with expansion. The Lean proof carries out this split-family equality, rather than assuming a correct merge.
+\end{proof}
+
+\begin{theorem}[Guarded QMC reconstructs every EQS]\label{thm:qmc}
+For every binary tree $T$ on $n\ge3$ taxa and every path-covering list $\Q$, guarded QMC has a complete execution and every execution returns exactly $T$. Its ordinary QMC cut routine is called zero times. This holds for every choice among available zero-good pairs and for any behavior of the ordinary cut routine on inputs where it is called. In particular, this modified QMC returns $T$ from every EQS $E(T)$.
+\end{theorem}
+\begin{proof}
+With more than three taxa, a cherry exists and Lemma~\ref{lem:zero} makes the guard available. Every guarded pair is a true cherry. Lemma~\ref{lem:qmcstep} identifies the only nonterminal child with the exact pendant quotient, and Theorem~\ref{thm:quotient} preserves path coverage there. Induction reaches the three-leaf base without an ordinary cut call. The graft identity in Lemma~\ref{lem:qmcstep} and Lemma~\ref{lem:expand} recover every original side on return. The same reasoning gives both existence and correctness for all guard choices.
+\end{proof}
+
+The module \texttt{qmc\_guard.py} implements both children with distinct fresh artificial labels, routes actual records, and grafts their literal adjacency graphs. Its \texttt{cut\_oracle(taxa, quartets)} callback receives the unchanged local input at unguarded nodes; no surrogate optimizer silently replaces the caller's ordinary QMC routine. The no-oracle command-line mode requests a fallback when needed. On path-covering inputs no callback is required. The reference implementation rebuilds local good graphs and takes $O(n^3+nm)$ operations on its all-guarded execution; \texttt{decoder.py} is the equivalent efficient specialization with the earlier $O(n^2+m\log n)$ bound. A reference algorithm is kept here to make the original two-child semantics independently inspectable.
+
+The formal execution relation contains the literal pair-child graft and right-child routing. At an unguarded node it permits any output and any positive number of cut calls, overapproximating all fallback implementations. The theorem proves such a node is unreachable on path-covering input. Python operational semantics and the ordinary QMC optimizer remain outside the formalization. The package claims the original question through its EQS alternative; it supplies no new linear-size encoding and no guarantee for unmodified QMC.
+
+\section{Formal coverage and verification}
+The proof project is pinned to Lean/Mathlib v4.37.0-rc1. The independent Challenge imports only Mathlib and copies the pure definitions, including the weighted record and vertex-pollution predicates. Solution targets have exactly the same headers and refer to the complete proof library. Intentional statement holes occur only in Challenge. The definitions model actual quartet display, compatible binary edge-side systems, vertex tripods, side-fiber quotients, and the decoder's reduction relation. No field assumes the zero-good criterion, minimum-pair correctness, or a quotient-preservation theorem.
+
+\begin{center}\small
+\begin{tabular}{p{0.27\textwidth}p{0.66\textwidth}}
+\toprule
+Paper result & Principal Lean declarations \\
+\midrule
+Lemma~\ref{lem:ports} & \texttt{leaf\_tripod}, \texttt{common\_tripod\_cherry}, \texttt{witness\_separates}\\
+Lemma~\ref{lem:zero} & \texttt{displayed\_not\_separated}, \texttt{zeroGood\_iff\_cherry}\\
+Theorem~\ref{thm:quotient} & \texttt{quotient\_system}, \texttt{quotient\_displayed}, \texttt{lift\_tripod}, \texttt{quotient\_pathCover}\\
+Lemma~\ref{lem:expand} & \texttt{expand\_quotient}, \texttt{three\_taxon\_sides}\\
+Theorem~\ref{thm:main} & \texttt{decoder\_correct}, \texttt{decoder\_exists}, \texttt{reconstruct\_pathCover}\\
+Lemma~\ref{lem:qmcstep} & \texttt{qmc\_pair\_projection}, \texttt{qmc\_pair\_left\_empty}, \texttt{qmc\_pair\_graft}\\
+Theorem~\ref{thm:qmc} & \texttt{guarded\_qmc\_correct}, \texttt{guarded\_qmc\_exists}\\
+Proposition~\ref{prop:cost}, charging bound & \texttt{doubling\_charge\_bound}, \texttt{amortized\_move\_bound}\\
+Theorem~\ref{thm:barrier} & \texttt{zero\_certificate\_pair\_bound}, \texttt{cherry\_count\_bound}, \texttt{quadratic\_record\_bound}\\
+Lemma~\ref{lem:weightedmargin} & \texttt{weightedGood\_cherry\_le}, \texttt{weightedGood\_noncherry\_ge}, \texttt{weightedMargin\_quotient}\\
+Theorem~\ref{thm:weighted} & \texttt{minimumGood\_cherry}, \texttt{weighted\_reconstruct}\\
+Proposition~\ref{prop:corruption} & \texttt{contamination\_margin}, \texttt{weightedCover\_delete}, \texttt{weighted\_reconstruct\_corrupted}\\
+Proposition~\ref{prop:sharpweighted} & \texttt{fourTaxon\_equal\_margin}, \texttt{fourTaxon\_false\_minimum}, \texttt{fourTaxon\_wrong\_run}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+An independent literal-graph checker tested 3,212 systems, 6,424 decoder runs under two queue policies, 12,384 intermediate quotient invariants, and 625,104 complete quartet-resolution comparisons, with additional sampled trees through 100 taxa. It includes arbitrary representatives chosen independently for different internal paths, duplicate records, extra displayed quartets, and input/fallback cases. The robust checker additionally verifies 1,073 globally contaminated systems under both tie orders (2,146 recoveries), 145 systems meeting the local bound while exceeding the total-weight bound (290 recoveries), and 216 heap runs against independent full score recomputation. It checks actual three-branch memberships for the local pollution predicate and the equality failure. These checks support the implementation and catch finite mistakes; they do not replace the all-size proof.
+
+The QMC continuation checks 5,400 pair-cut projection cases and 54 complete reconstructions on 27 path-covering systems through 80 taxa against both literal edge splits and the efficient decoder. All 978 guarded cuts avoid the ordinary oracle. A conflicting six-taxon input invokes an exact small-instance oracle for the original QMC score three times; the oracle receives unchanged local inputs, and its no-cut/star return is also tested. These are targeted checks of the new projection, grafting and integration code.
+
+\textbf{Verification status.} The mathematics and Lean sources have internal AI review. Lean elaboration, compilation, kernel replay, runtime axiom audit, Palomar Comparator, and NanoDa were not run. Consequently these are reviewed proof-script drafts, not kernel-verified theorems. Palomar files are prepared for subsequent checking and submission; no submission or acceptance is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{davidson} R. Davidson, M. Lawhorn, J. Rusinko, and N. Weber.
+Efficient quartet representations of trees and applications to supertree and summary methods.
+\emph{IEEE/ACM Trans. Comput. Biol. Bioinform.} 15 (2018), 1010--1015.
+\href{https://doi.org/10.1109/TCBB.2016.2638911}{doi:10.1109/TCBB.2016.2638911}.
+Author version: \href{https://arxiv.org/abs/1512.05302}{arXiv:1512.05302v3}.
+\bibitem{snir} S. Snir and S. Rao.
+Quartet MaxCut: a fast algorithm for amalgamating quartet trees.
+\emph{Molecular Phylogenetics and Evolution} 62 (2012), 1--8.
+\href{https://doi.org/10.1016/j.ympev.2011.06.021}{doi:10.1016/j.ympev.2011.06.021}.
+\bibitem{cho} J.-H. Cho, D. Joe, and Y. R. Kim.
+Quartet consistency count method for reconstructing phylogenetic trees.
+\emph{Communications of the Korean Mathematical Society} 25 (2010), 149--160.
+\href{https://doi.org/10.4134/CKMS.2010.25.1.149}{doi:10.4134/CKMS.2010.25.1.149}.
+\bibitem{semple} C. Semple and M. Steel.
+\emph{Phylogenetics}. Oxford University Press, 2003.
+\bibitem{linked} E. Moan and J. Rusinko.
+Combinatorics of linked systems of quartet trees.
+Author version: \href{https://arxiv.org/abs/1405.2464}{arXiv:1405.2464v2} (2015).
+\bibitem{cleaning} G. Della Vedova and H. T. Wareham.
+Optimal algorithms for local vertex quartet cleaning.
+\emph{Bioinformatics} 18 (2002), 1297--1304.
+\href{https://doi.org/10.1093/bioinformatics/18.10.1297}{doi:10.1093/bioinformatics/18.10.1297}.
+\bibitem{sampled} D. Arvanitakis, V. Chatziafratis, Y. Luo, and K. Makarychev.
+Optimal phylogenetic reconstruction from sampled quartets.
+\href{https://arxiv.org/abs/2604.17461}{arXiv:2604.17461} (2026).
+\end{thebibliography}
+\end{document}

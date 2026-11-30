@@ -1,0 +1,32 @@
+import CladeHistories.Main
+
+#print axioms CladeHistories.balanced4_extra
+#print axioms CladeHistories.caterpillar4_extra
+#print axioms CladeHistories.balanced5_extra_one
+#print axioms CladeHistories.balanced5_extra_two
+#print axioms CladeHistories.pseudocaterpillar5_extra
+#print axioms CladeHistories.caterpillar5_extra
+#print axioms CladeHistories.all_extra_means
+#print axioms CladeHistories.arbitrary_history_mixture
+#print axioms CladeHistories.score_frequency_bridge
+#print axioms CladeHistories.rate_strictMono
+#print axioms CladeHistories.rate_choose
+#print axioms CladeHistories.countCoefficient_diagonal_ne_zero
+#print axioms CladeHistories.countPolynomial_coefficient
+#print axioms CladeHistories.count_polynomials_independent
+#print axioms CladeHistories.count_kernel_separates
+#print axioms CladeHistories.count_kernel_separates_open
+#print axioms CladeHistories.protocol_zero_iff
+#print axioms CladeHistories.protocol_open_zero_iff
+#print axioms CladeHistories.pair_root_probability
+#print axioms CladeHistories.triple_root_probability
+#print axioms CladeHistories.stem_conditioning_table
+#print axioms CladeHistories.entrance_conditioning_table
+#print axioms CladeHistories.fan_conditioning_bridge
+#print axioms CladeHistories.fan_closed_form
+#print axioms CladeHistories.fan_linear_invariant
+#print axioms CladeHistories.fan_asymmetry_recovery
+#print axioms CladeHistories.fan_survival_recovery
+#print axioms CladeHistories.fan_identifies_parameters
+#print axioms CladeHistories.fan_all_linear_relations
+#print axioms CladeHistories.balanced_four_fan

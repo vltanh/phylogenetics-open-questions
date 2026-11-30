@@ -1,0 +1,404 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,longtable,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{corollary}[lemma]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\ip}[2]{\langle#1,#2\rangle}
+\newcommand{\expn}[1]{\mathrm e^{#1}}
+\title{Uniform log-time score bounds for positive GTR models\\
+and a geometric-ergodicity consequence}
+\author{AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a finite-state generator with strictly positive off-diagonal entries,
+we give an explicit uniform bound on the logarithmic-time score of every
+transition probability. The bound is closed under nonnegative products,
+sums and integration. Consequently a fixed-topology phylogenetic likelihood
+has uniformly bounded log-branch-length score, even with arbitrary fixed
+joint mixing of nonnegative site and edge rates. A nondegenerate Gaussian
+prior on log branch lengths then gives the two analytic conditions in the
+Jarner--Hansen geometric-ergodicity theorem for a full-update random-walk
+Metropolis sampler. This covers positive GTR, fixed GTR+$I$+$\Gamma$, and
+specified dependent-site rate mixtures under the stated prior and proposal.
+The catalogue question \texttt{spade2020.3} remains marked \textbf{Partial}:
+the precise 2020 source assumptions could not be checked from its accessible
+preview. The stated model consequence is \textbf{Claimed}. The accompanying
+uncompiled, source-reviewed Lean draft proves the numbered deterministic
+certificates exactly; the standard CTMC interpretation, differentiation
+under rate mixing, and cited Markov-chain theorem are explicit external
+foundations, not claimed as Lean-verified results.
+\end{abstract}
+
+\section{Question, scope and prior work}
+
+Spade's 2020 paper~\cite{spade2020}, as recorded in the catalogue, conjectures
+geometric ergodicity of a branch-length random-walk Metropolis (RWM) sampler
+under GTR. Its accessible abstract and first-page preview do not expose the
+complete prior and proposal hypotheses. The earlier paper of Spade, Herbei
+and Kubatko~\cite{spade2015}, Section 3, uses a fixed topology and independent
+normal priors for log branch lengths, and its discussion asks for GTR and
+GTR+$I$+$\Gamma$ extensions. That earlier algorithm is a hybrid random-scan
+sampler. We do not identify it with the full-update sampler analyzed here.
+
+The general RWM theorem used below is due to Jarner and Hansen~\cite{jh}.
+Johnson and Geyer~\cite{jg}, Theorem 1, give an accessible precise restatement.
+Our contribution is the explicit transition-score certificate and its
+application to the specified phylogenetic models. The reset decomposition,
+finite-state CTMC facts, product differentiation and RWM convergence theorem
+are established mathematical tools. Targeted repository and literature
+searches found no previous treatment of this particular certificate; this
+is not an assertion that every related publication has been excluded.
+Search details and the access limitation are in \texttt{RESEARCH.md}.
+
+Throughout, a topology, the finite alignment, substitution matrices and
+all parameters other than branch lengths are fixed. Each substitution
+generator has strictly positive off-diagonal entries. Branch lengths are
+$t_e=\expn{w_e}$, with $w\in\R^d$. The prior is a nondegenerate multivariate
+Gaussian in $w$, so correlated log branch lengths are allowed. The proposal
+is $w'=w+Z$, where $Z$ has a symmetric density bounded below by a positive
+constant on some neighborhood of zero. This includes every nonsingular
+Gaussian random-walk proposal. The Metropolis acceptance probability is
+$\min\{1,f(w')/f(w)\}$ for the posterior density $f$ with respect to $dw$.
+When expressed in positive branch lengths the corresponding Jacobian is
+part of the density; it must not be omitted.
+
+\section{The transition certificate}
+
+We first state the exact scalar certificate formalized in Lean. For a finite
+set $S$, write
+\[
+ p=\pi(1-\expn{-\lambda t})+\expn{-\lambda t}u_0,
+ \qquad
+ D=\expn{-\lambda t}\sum_{k\in S}q_k(u_k-u_0).
+\]
+These are \texttt{resetMass} and \texttt{resetSlope}; the latter is a
+separate scalar expression, not by definition the derivative of the former
+with its arguments held fixed.
+
+\begin{lemma}[Reset certificate]\label{lem:reset}
+Suppose $\lambda,\pi>0$, $t,\kappa\ge0$, $q_k\ge0$,
+$0\le u_k,u_0\le1$, and $\sum_{k\in S}q_k\le\kappa$. Then
+\[
+ p\ge\pi(1-\expn{-\lambda t}),\qquad
+ |D|\le\kappa\expn{-\lambda t},\qquad
+ |tD|\le\frac{\kappa}{\lambda\pi}p.
+\]
+The last inequality includes $t=0$.
+\end{lemma}
+\begin{proof}
+The first inequality follows from $u_0\ge0$. Since $|u_k-u_0|\le1$,
+the triangle inequality gives $|\sum_kq_k(u_k-u_0)|\le\sum_kq_k\le\kappa$.
+For every real $x$, $1+x\le\expn{x}$ implies
+$x\expn{-x}\le1-\expn{-x}$. Multiply this inequality at $x=\lambda t$
+by $\kappa/\lambda$ and use the first two bounds:
+\[
+ |tD|\le\kappa t\expn{-\lambda t}
+ \le\frac{\kappa}{\lambda}(1-\expn{-\lambda t})
+ \le\frac{\kappa}{\lambda\pi}p.\qedhere
+\]
+\end{proof}
+
+\paragraph{CTMC interpretation (classical finite-matrix facts).}
+Let $Q$ be a finite-state generator, $q_{ij}>0$ for $i\ne j$, with stationary
+distribution $\pi_j>0$. Set $\Pi_{ij}=\pi_j$. Choose
+\[
+ 0<\lambda\le\min_{i\ne j}\frac{q_{ij}}{\pi_j},\qquad
+ \kappa=\max_i\sum_{j\ne i}q_{ij},\qquad
+ \pi_* = \min_j\pi_j.
+\]
+Then $R=Q-\lambda(\Pi-I)$ is a generator with stationary distribution $\pi$.
+The identities $\Pi^2=\Pi$, $Q\Pi=\Pi Q=0$, and $R\Pi=\Pi R=0$
+imply, by the exponential identity for commuting matrices,
+\begin{equation}\label{eq:reset}
+ P(t)=\exp(tQ)=(1-\expn{-\lambda t})\Pi+\expn{-\lambda t}S(t),
+ \qquad S(t)=\exp(tR).
+\end{equation}
+For completeness, $\exp(\lambda t(\Pi-I))=
+\expn{-\lambda t}I+(1-\expn{-\lambda t})\Pi$ follows directly by
+splitting into the complementary projections $I-\Pi$ and $\Pi$;
+multiplication by $\exp(tR)$ gives~\eqref{eq:reset} because $S(t)\Pi=\Pi$.
+Finite-state CTMC theory gives stochasticity of $S(t)$ and
+$P'(t)=QP(t)$; see Norris~\cite{norris}, Chapter 2.
+Crucially, this yields the complete derivative
+\begin{equation}\label{eq:slope}
+ P'_{ij}(t)=\expn{-\lambda t}(QS(t))_{ij}
+ =\expn{-\lambda t}\sum_{k\ne i}q_{ik}
+       \bigl(S_{kj}(t)-S_{ij}(t)\bigr).
+\end{equation}
+No term from differentiating $S(t)$ has been discarded. Lemma~\ref{lem:reset}
+applies with $u_0=S_{ij}(t)$, $u_k=S_{kj}(t)$, and $\pi=\pi_j$, giving
+\begin{equation}\label{eq:ctmcbound}
+ |tP'_{ij}(t)|\le B P_{ij}(t),\qquad
+ B=\frac{\kappa}{\lambda\pi_*},\quad t\ge0.
+\end{equation}
+In positive GTR, $q_{ij}=r_{ij}\pi_j$ with $r_{ij}=r_{ji}>0$, so one can
+take $\lambda=\min_{i\ne j}r_{ij}$. The argument also covers nonreversible
+generators with positive off-diagonal entries. It does not establish a
+bound for an arbitrary sparse irreducible generator.
+
+\section{Likelihood closure, including rate mixtures}
+
+For nonnegative functions or numbers, a division-free score certificate
+has the form $|D|\le Bp$. Keeping it division-free is essential when an
+invariant component has zero probability for an observed pattern.
+
+\begin{proposition}[Closure of score certificates]\label{prop:closure}
+The following statements hold.
+\begin{enumerate}
+\item For a finite $S$, $p_i,B_i\ge0$ and $|d_i|\le B_ip_i$ imply
+\[
+ \left|\sum_{i\in S}d_i\prod_{j\in S\setminus\{i\}}p_j\right|
+ \le\left(\sum_{i\in S}B_i\right)\prod_{i\in S}p_i.
+\]
+If $f_i$ is differentiable at $x$ with derivative $d_i$, the sum on the
+left is the derivative of $\prod_i f_i$ at $x$ when $p_i=f_i(x)$.
+For a common $B$, the budget is $|S|B$.
+\item If $c_i\ge0$ and $|d_i|\le Bp_i$, then
+$|\sum_i c_id_i|\le B\sum_i c_ip_i$.
+\item For a positive measure $\nu$, integrable real functions $p,d$, and
+$|d(z)|\le Bp(z)$ almost everywhere,
+$|\int d\,d\nu|\le B\int p\,d\nu$.
+\item If $|(rt)d|\le Bp$, then $|t(rd)|\le Bp$. If $p>0$ and
+$|d|\le Bp$, then $|d/p|\le B$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For the first part, take absolute values term by term, multiply each
+$|d_i|\le B_ip_i$ by the nonnegative product of the remaining factors,
+and use $p_i\prod_{j\ne i}p_j=\prod_jp_j$. Sum the resulting inequalities.
+The derivative assertion is the finite product rule. The second part is
+the triangle inequality followed by multiplication by $c_i\ge0$ and
+summation. For the third, use
+$|\int d|\le\int|d|\le\int Bp=B\int p$. The fourth consists of
+reassociating scalar multiplication and dividing by a positive number.
+\end{proof}
+
+\paragraph{Transport to a phylogenetic likelihood.}
+For one site and fixed ancestral states, the standard likelihood is a
+nonnegative root-state weight times a product of transition probabilities,
+one for each edge; it is summed over ancestral states~\cite{felsenstein}.
+For the coordinate $w_e=\log t_e$, only the factor on edge $e$ varies.
+Equation~\eqref{eq:ctmcbound}, the chain rule, and
+Proposition~\ref{prop:closure} give $|\partial_e\ell|\le B_e\ell$.
+For $m$ sites, the product certificate gives
+\begin{equation}\label{eq:likelihood}
+ |\partial_e L(w)|\le mB_eL(w),\qquad
+ \norm{\nabla\log L(w)}\le H:=m\sqrt{\sum_{e=1}^d B_e^2},
+\end{equation}
+provided $L(w)>0$. The final Euclidean inequality follows by squaring each
+coordinate bound and adding. Distinct fixed positive generators may be
+used on different edges and sites; take a common bound $B_e$ over sites.
+
+The same result holds if every branch time at every site is multiplied by
+a nonnegative latent rate and those rates have an arbitrary fixed joint
+probability distribution. Conditional on the latent variables, the
+factorization above is required. The distribution can be dependent across
+sites and edges. Its weights and rate law must be independent of $w$.
+No upper bound on the rates or rate moment assumption is required:
+the time rescaling in Proposition~\ref{prop:closure}(4) leaves $B_e$
+unchanged. All conditional data probabilities are at most one and all
+their coordinate derivatives are bounded in absolute value by $mB_e$.
+These bounds justify differentiation under the rate integral: along a
+coordinate line the fundamental theorem of calculus bounds every difference
+quotient by $mB_e$; dominated convergence gives the derivative. A further
+application of dominated convergence gives continuity of that derivative,
+because each finite-rate integrand is smooth. Thus the mixed likelihood is
+$C^1$ and satisfies~\eqref{eq:likelihood} by the integral certificate.
+The same reasoning permits arbitrary fixed latent ancestral-state weights
+whose conditional model has the displayed product form.
+
+This covers the usual fixed gamma-distributed site rates, any fixed
+discrete approximation to that distribution, and an atom at rate zero
+for invariant sites. For ordinary GTR+$I$+$\Gamma$, a noninvariant component
+with positive probability ensures $L(w)>0$ for every positive branch vector.
+More generally positivity of the mixed data likelihood is an explicit
+assumption. These claims address rate-mixture instances of the extensions
+in \texttt{spade2020.4} and \texttt{spade2020.6}; they do not cover every
+possible form of site dependence, or joint updates of rate or substitution
+parameters.
+
+\section{Explicit Gaussian tail and contour certificates}
+
+We give the exact deterministic statement used in the RWM application.
+It is valid in any real inner-product space. Define
+\[
+ \operatorname{rad}(w,g)=\frac{\ip{w}{g}}{\norm{w}},\qquad
+ \operatorname{con}(w,g)=\frac{\ip{w}{g}}{\norm{w}\norm{g}}.
+\]
+The following cutoffs ensure that the denominators are positive.
+
+\begin{theorem}[Finite-radius bounds]\label{thm:gaussian}
+Let $a>0$, $b,C,M\ge0$, and suppose
+\[
+ g=-v+h,\qquad
+ \ip{w}{v}\ge a\norm{w}^2,\qquad
+ \norm{v}\le b\norm{w},\qquad \norm{h}\le C.
+\]
+Writing $r=\norm{w}$, one has
+\[
+ \ip{w}{g}\le-ar^2+Cr,\qquad \norm{g}\le br+C.
+\]
+If
+\[
+ r\ge R_M:=\max\{1,2C/a,2M/a\},
+\]
+then $g\ne0$ and
+\[
+ \operatorname{rad}(w,g)\le-M,
+ \qquad
+ \operatorname{con}(w,g)\le-\frac{a}{2b+a}<0.
+\]
+The scalar implication used in the last step is valid for any $r,n>0$
+and $d\in\R$ satisfying
+$2C\le ar$, $d\le-ar^2+Cr$, and $n\le br+C$:
+$d/(rn)\le-a/(2b+a)$.
+\end{theorem}
+\begin{proof}
+Cauchy--Schwarz gives $\ip{w}{h}\le Cr$, and the triangle inequality gives
+$\norm{-v+h}\le br+C$. For $r\ge R_M$, $2C\le ar$ yields
+$\ip{w}{g}\le-ar^2/2<0$, hence $g\ne0$. Since $2M\le ar$, division by
+$r>0$ gives the radial bound. For the scalar assertion, the same inequality
+gives $d\le-ar^2/2$, while
+$rn\le(b+a/2)r^2$. Multiplication by the positive denominators yields
+$d(2b+a)\le-a(rn)$, which is the contour claim. Apply it with
+$n=\norm{g}$ and $d=\ip{w}{g}$.
+\end{proof}
+
+\begin{corollary}[Quantified analytic criterion]\label{cor:tail}
+Suppose functions $v,h,g$ satisfy the hypotheses of
+Theorem~\ref{thm:gaussian} at every $w$, for fixed $a>0$ and $b,C\ge0$.
+Then
+\[
+ \begin{split}
+ &\text{for every }M>0\text{ there is }R>0\text{ such that }
+   \norm{w}\ge R\Longrightarrow\operatorname{rad}(w,g(w))\le-M,\\
+ &\text{there is }R>0\text{ such that }
+   \norm{w}\ge R\Longrightarrow
+   \operatorname{con}(w,g(w))\le-a/(2b+a).
+ \end{split}
+\]
+\end{corollary}
+\begin{proof}
+Take $R=R_M$ in the first assertion and $R=R_0$ in the second.
+\end{proof}
+
+\paragraph{Claimed model consequence, using the cited RWM theorem.}
+Let $A$ be the positive-definite precision matrix of the Gaussian prior
+and $\mu$ its mean. The posterior is proper because the data likelihood
+is at most one and positive. It has positive $C^1$ density
+\[
+ f(w)\ \propto\ L(w)\exp\bigl(-\tfrac12(w-\mu)^TA(w-\mu)\bigr),
+ \qquad
+ g(w)=\nabla\log f(w)=-Aw+A\mu+\nabla\log L(w).
+\]
+Take $v(w)=Aw$, $h(w)=A\mu+\nabla\log L(w)$,
+$a=\lambda_{\min}(A)>0$, $b=\lambda_{\max}(A)$ and
+$C=\norm{A\mu}+H$. The spectral theorem and~\eqref{eq:likelihood}
+give precisely the hypotheses of Corollary~\ref{cor:tail}. Therefore
+\[
+ \limsup_{\norm{w}\to\infty}
+   \frac{w}{\norm{w}}\mathbin{\cdot}\nabla\log f(w)=-\infty,
+ \qquad
+ \limsup_{\norm{w}\to\infty}
+   \frac{w}{\norm{w}}\mathbin{\cdot}
+   \frac{\nabla f(w)}{\norm{\nabla f(w)}}<0.
+\]
+Here $\nabla f=f\nabla\log f$ and $f>0$, so the contour directions agree.
+Jarner--Hansen, Theorem 4.3~\cite{jh}, in the form of
+Johnson--Geyer, Theorem 1~\cite{jg}, now gives geometric ergodicity of the
+specified full-update RWM. The exponential coordinate bijection preserves
+total-variation distances under pushforward, so the transformed positive
+branch-length chain has the corresponding convergence property.
+
+The displayed $B_e,H,R_M$ are explicit certificates of the analytic
+conditions. They are not a computable geometric convergence rate, a mixing
+time guarantee, or a burn-in recommendation. The statement does not cover
+an exponential prior on positive branch lengths, singular log-Gaussian
+priors, adaptive proposals, changing topologies, or simultaneous sampling
+of substitution parameters. These require further arguments.
+
+\section{Formalization and verification boundary}
+
+The Lean development proves the four numbered results by the proofs printed
+above. All definitions are plain scalar or inner-product expressions.
+The independent Palomar Challenge imports Mathlib only; its Solution uses
+the same definitions and theorem statements. Intentional holes occur only
+in the Challenge. The library and Solution contain no admissions or custom
+axioms. No Lean compilation, kernel check, or Palomar execution is claimed.
+The source was reviewed against the pinned Mathlib declarations and the
+paper; independent exact-rational checks exercise the algebraic mechanisms.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.21\linewidth}p{0.71\linewidth}}
+\toprule
+Paper result & Lean declarations in namespace \texttt{GTRScore} \\
+\midrule
+Lemma 1 & \texttt{damped\_linear}, \texttt{generator\_row\_bound},
+\texttt{reset\_mass\_lower}, \texttt{reset\_slope\_bound},
+\texttt{reset\_log\_time\_bound} \\
+Proposition 2 & \texttt{product\_derivative}, \texttt{product\_score\_bound},
+\texttt{product\_constant\_bound}, \texttt{mixture\_score\_bound},
+\texttt{integral\_score\_bound}, \texttt{rate\_scaled\_bound},
+\texttt{normalized\_score\_bound} \\
+Theorem 3 & \texttt{gaussian\_radial\_bound}, \texttt{gaussian\_norm\_bound},
+\texttt{scalar\_contour\_bound}, \texttt{gaussian\_thresholds} \\
+Corollary 4 & \texttt{posterior\_tail\_certificate} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The CTMC matrix representation~\eqref{eq:reset}, its interpretation as a
+derivative in~\eqref{eq:slope}, the model-level likelihood and differentiation
+transport, the finite-dimensional spectral theorem, and the Jarner--Hansen
+kernel theorem are not re-formalized in this package. Their mathematical
+use is explained explicitly above. In particular, the formal target is
+the deterministic analytic certificate, not a disguised conditional theorem
+whose hypotheses already assert geometric ergodicity. Closing this
+formalization boundary and obtaining the exact 2020 hypotheses remain
+separate tasks.
+
+\begin{thebibliography}{9}
+\bibitem{spade2020}
+D. A. Spade. Geometric ergodicity of a Metropolis--Hastings algorithm for
+Bayesian inference of phylogenetic branch lengths.
+\emph{Computational Statistics} 35 (2020), 2043--2076.
+\href{https://doi.org/10.1007/s00180-020-00969-1}{doi:10.1007/s00180-020-00969-1}.
+
+\bibitem{spade2015}
+D. A. Spade, R. Herbei and L. S. Kubatko. Geometric ergodicity of a hybrid
+sampler for Bayesian inference of phylogenetic branch lengths.
+\emph{Mathematical Biosciences} 268 (2015), 9--21.
+\href{https://doi.org/10.1016/j.mbs.2015.07.002}{doi:10.1016/j.mbs.2015.07.002}.
+
+\bibitem{jh}
+S. F. Jarner and E. Hansen. Geometric ergodicity of Metropolis algorithms.
+\emph{Stochastic Processes and their Applications} 85 (2000), 341--361.
+\href{https://doi.org/10.1016/S0304-4149(99)00082-4}{doi:10.1016/S0304-4149(99)00082-4}.
+
+\bibitem{jg}
+L. T. Johnson and C. J. Geyer. Variable transformation to obtain geometric
+ergodicity in the random-walk Metropolis algorithm.
+Author manuscript, \href{https://arxiv.org/abs/1302.6741}{arXiv:1302.6741}.
+Theorem 1; \href{https://www.stat.umn.edu/geyer/morph/VariableTransformation.pdf}{author-hosted PDF}.
+
+\bibitem{norris}
+J. R. Norris. \emph{Markov Chains}. Cambridge University Press, 1997.
+Chapter 2, finite-state continuous-time chains and matrix exponentials.
+\href{https://www.statslab.cam.ac.uk/~jrn10/Markov/}{Author's book page}.
+
+\bibitem{felsenstein}
+J. Felsenstein. Evolutionary trees from DNA sequences: a maximum likelihood
+approach. \emph{Journal of Molecular Evolution} 17 (1981), 368--376.
+\href{https://doi.org/10.1007/BF01734359}{doi:10.1007/BF01734359}.
+\end{thebibliography}
+\end{document}

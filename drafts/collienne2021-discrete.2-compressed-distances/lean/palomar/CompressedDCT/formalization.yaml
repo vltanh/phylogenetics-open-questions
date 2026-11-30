@@ -1,0 +1,151 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Computing discrete coalescent distances without iterating over time"
+  description: >-
+    Result status: Claimed. The general distance-computation question is answered by removing the linear dependence on the height bound. This is a research claim with source-reviewed, uncompiled Lean proofs.
+    Exact O(n^2) word-operation distance computation on arbitrary raw discrete
+    coalescent trees, replacing the O(m n) dependence of FindPath+ by stable
+    suffix-gap pushes and occupied-rank events. The word size is O(log m + log n),
+    working storage is O(n), and a compressed shortest-path witness has at most
+    2(n-1)^2 blocks. This is a source-reviewed, uncompiled Lean draft.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["05C85", "68R10", "92D15"]
+
+sources:
+  - title: "Computing discrete coalescent distances without iterating over time"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "../../../docs/paper.pdf"
+    relationship: other
+    note: "Companion manuscript. Its new compression, raw topology, cost and counting proofs are developed here; instruction-level runtime and Python refinement are explained in prose."
+  - title: "Discrete coalescent trees"
+    authors: ["Lena Collienne", "Kieran Elmes", "Mareike Fischer", "David Bryant", "Alex Gavryushkin"]
+    id: "doi:10.1007/s00285-021-01685-0"
+    type: article
+    location: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8571255/"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Defines DCT_m and FindPath+; Theorem 1/Algorithm 3 supply shortestness and the bottom-up target-prefix invariant. Section 5 asks for faster scalar distance computation."
+  - title: "Computing nearest neighbour interchange distances between ranked phylogenetic trees"
+    authors: ["Lena Collienne", "Alex Gavryushkin"]
+    id: "doi:10.1007/s00285-021-01567-5"
+    type: article
+    location: "https://doi.org/10.1007/s00285-021-01567-5"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Original ranked-tree algorithm and shortest-path theorem used by the discrete-time source."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Result status: Claimed. The general distance-computation question is answered in the height parameter; the proof draft remains uncompiled.
+    All new manuscript proof ingredients: exact consecutive-block source semantics,
+    stable suffix gap endpoint and cost, valid raw-clock expansion, height bound,
+    representative characterization, rank-swap and contextual NNI legality,
+    MRCA descent and fixed-subtree preservation, crossing and block counts, and
+    complete-script state/cost transfer. The source protocol's optimality and
+    prefix invariant are cited background. Python extraction, machine instruction
+    accounting and the source protocol itself are not formalized. All proofs are
+    uncompiled and have only been source reviewed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "CompressedDCT.suffix_gap_compression"
+      file: "CompressedDCT/Suffix.lean"
+      sorry_count: 0
+      comparator_config: "palomar/CompressedDCT/comparator.json"
+    - declaration: "CompressedDCT.crossing_preserves_dct_valid"
+      file: "CompressedDCT/Validity.lean"
+      sorry_count: 0
+      comparator_config: "palomar/CompressedDCT/comparator.json"
+    - declaration: "CompressedDCT.compiled_distance_transfer"
+      file: "CompressedDCT/Assembly.lean"
+      sorry_count: 0
+      comparator_config: "palomar/CompressedDCT/comparator.json"
+      literature_dependencies:
+        - statement: "FindPath+ reaches the target along a shortest path while preserving the processed target prefix."
+          source: "Discrete coalescent trees, Theorem 1 and Algorithm 3."
+    - declaration: "CompressedDCT.total_block_bound"
+      file: "CompressedDCT/Core.lean"
+      sorry_count: 0
+      comparator_config: "palomar/CompressedDCT/comparator.json"
+
+automation:
+  methods:
+    - method: agent
+      framework: "OpenAI ChatGPT"
+      tool_setup: >-
+        Parallel research agents examined separate unused tree-space questions.
+        The responsible agent derived the acceleration, wrote a direct raw-tree
+        implementation, ran independent exhaustive graph and literal-protocol
+        checks, wrote the manuscript and proof scripts, and prepared this package.
+        A separate agent and the coordinating agent reviewed the mathematics and
+        source correspondence, including suffix phases and raw topology legality.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared Linux workspace"
+      prompting_notes: "Prioritize longstanding, tractable, high-impact tree-space questions; provide one question directory, a paper, matching uncompiled Lean drafts, and a Palomar package."
+  spend_usd: "not tracked"
+  notes: >-
+    AI-assisted research draft under the maintainer's direction. No human review,
+    Lean compilation, kernel replay, runtime axiom audit, Comparator/NanoDa run,
+    Palomar submission or acceptance is claimed. The supplied audit script lists
+    the declarations whose actual axiom dependencies still need machine checking.
+
+fidelity:
+  divergences: >-
+    The formal statements use zero-based occupied ranks and raw binary shapes.
+    They prove the manuscript's new compression and transition lemmas and exact
+    event-script state/cost transfer. The published original shortestness/prefix
+    theorem is an explicit external premise, not a custom Lean axiom. The
+    manuscript's asymptotic machine-operation analysis and the correspondence
+    between Python execution and event scripts are prose arguments, not extracted
+    or kernel-verified runtime statements. No finite-taxon restriction is imposed.
+
+review:
+  status: "agent-reviewed, uncompiled"
+  reviewers: ["independent OpenAI ChatGPT agent", "coordinating OpenAI ChatGPT agent"]
+  notes: >-
+    Reviewed for mathematical validity and direct source/paper correspondence.
+    Canonical definitions, all theorem signatures, and standalone proof replay
+    are checked by scripts/sync_submission.py. These source checks do not establish
+    Lean elaboration. Challenge holes are intentional and excluded from status counts.
+
+alignment:
+  namespace: "CompressedDCT"
+  statements:
+    - source: "Lemma 2: stable gap clearing, exact source cost, legal suffix path"
+      lean: "CompressedDCT.suffix_gap_compression"
+      module: "CompressedDCT.Solution"
+      status: "proof supplied; uncompiled"
+    - source: "Lemma 2: fixed-prefix preservation and root-height bound"
+      lean: ["CompressedDCT.offset_raised_prefix", "CompressedDCT.offset_raised_height", "CompressedDCT.target_room"]
+      module: "CompressedDCT.Solution"
+      status: "proofs supplied; uncompiled"
+    - source: "Lemma 3: representative characterization and legal actual crossings"
+      lean: ["CompressedDCT.two_representatives", "CompressedDCT.crossing_actual", "CompressedDCT.crossing_preserves_dct_valid"]
+      module: "CompressedDCT.Solution"
+      status: "proofs supplied; uncompiled"
+    - source: "Lemma 4: exact occupied-rank decrease, finite count, descent cost"
+      lean: ["CompressedDCT.crossing_run_count", "CompressedDCT.actual_crossing_bound", "CompressedDCT.pull_event_cost"]
+      module: "CompressedDCT.Solution"
+      status: "proofs supplied; uncompiled"
+    - source: "Theorem 1: full state and source length transfer across all phases"
+      lean: ["CompressedDCT.compile_event", "CompressedDCT.compiled_script_exact", "CompressedDCT.compiled_distance_transfer"]
+      module: "CompressedDCT.Solution"
+      status: "proofs supplied; uncompiled; original shortestness is an explicit premise"
+    - source: "Theorem 1: quadratic block budget"
+      lean: ["CompressedDCT.actual_phase_block_bound", "CompressedDCT.total_block_bound"]
+      module: "CompressedDCT.Solution"
+      status: "proofs supplied; uncompiled"
+
+acknowledgements: "Lean 4, Mathlib, and the published FindPath/FindPath+ authors."

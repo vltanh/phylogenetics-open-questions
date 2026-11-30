@@ -14,7 +14,7 @@ import sys
 import tempfile
 import urllib.request
 
-ALLOWED = {"drafts/allman2010.3-filtered-binary-identifiability", "drafts/willson2012.1-hybrid-indegree"}
+ALLOWED = {"drafts/allman2010.3-filtered-five-taxon-fibres/variants/allman2010.3-filtered-binary-identifiability", "drafts/willson2012.1-hybrid-indegree"}
 project = sys.argv[1]
 if project not in ALLOWED:
     raise SystemExit("unsupported project")
