@@ -42,21 +42,21 @@ def main():
         if match: raise AssertionError(f'forbidden proof token {match[0]} in {path}')
     challenge=strip_comments((ROOT/'lean/palomar/CriticalHeight/Challenge.lean').read_text())
     config=json.loads((ROOT/'lean/palomar/CriticalHeight/comparator.json').read_text())
-    assert len(re.findall(r'\bsorry\b',challenge))==len(config['theorem_names'])==27
+    assert len(re.findall(r'\bsorry\b',challenge))==len(config['theorem_names'])==43
     assert config['definition_names']==[], 'this project has no definition holes'
     assert config['permitted_axioms']==['propext','Quot.sound','Classical.choice']
     assert 'import CriticalHeight' not in challenge
     metadata=yaml.safe_load((ROOT/'lean/palomar/CriticalHeight/formalization.yaml').read_text())
     schema=json.loads((ROOT/'checks/formalization-v0.4.schema.json').read_text())
     jsonschema.validate(metadata,schema)
-    assert len(metadata['alignment']['statements'])==27
+    assert len(metadata['alignment']['statements'])==43
     assert all(x['status']=='proof-draft-uncompiled' for x in metadata['alignment']['statements'])
     assert (ROOT/'lean/lean-toolchain').read_text().strip()=='leanprover/lean4:v4.37.0-rc1'
     manifest=json.loads((ROOT/'lean/lake-manifest.json').read_text())
     mathlib=next(x for x in manifest['packages'] if x['name']=='mathlib')
     assert mathlib['rev']=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
     assert manifest['name']=='CriticalHeight'
-    print(f'Passed source/placeholder, schema and pinned-dependency checks for {len(proof_files)} files and 27 targets. Lean was not run.')
+    print(f'Passed source/placeholder, schema and pinned-dependency checks for {len(proof_files)} files and 43 targets. Lean was not run.')
 
 
 if __name__=='__main__': main()

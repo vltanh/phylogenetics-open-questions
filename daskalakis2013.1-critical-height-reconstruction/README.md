@@ -35,9 +35,11 @@ Andoni–Braverman–Hassidim already give general-tree guarantees in a differen
 - [Research and source audit](RESEARCH.md).
 - [Verification record](VERIFICATION.md).
 
-The paper contains a complete draft mathematical argument. The Lean component is a **source-reviewed, uncompiled finite-certificate formalization**. It proves the finite probability, homology-order, moment, error-budget, and logarithmic-distortion statements with their explicit hypotheses. It does **not** construct the continuous-time process in Lean or formalize the published tree-assembly theorem. The realization of its finite descriptors from the CTMC is an explicit paper-level bridge. Consequently this package does not claim end-to-end formal verification of the CTMC reconstruction corollary.
+The paper contains a complete draft mathematical argument. The Lean component is a **source-reviewed, uncompiled certificate formalization**. It now constructs actual finite stationary Markov kernels and independent site/block laws, derives all block moments and zero cross moments, and proves the full four-term risk bound for history laws with potentially infinite support. Conditional state spaces may depend on the history. The estimator uses only observed tip letters; ancestral marks are integrated out.
 
-The independent Challenge and Solution have **27 matching targets**. Production and Solution files contain no proof holes or custom axioms. The Challenge contains the 27 intentional obligations. Lean compilation, executable axiom auditing, Comparator, NanoDa, and external Palomar submission have not been performed.
+The strongest target derives conditional bias and variance rather than assuming them. Its remaining model interface is explicit: the actual global state law must have the displayed observed pairwise product-law projections, and the prefix/survival counts must satisfy the stated moments and deterministic homology sandwiches. Constructing that interface from the sequence-valued CTMC remains unfinished in Lean, as does the cited tree-assembly theorem. This is a stronger research checkpoint, not end-to-end formal verification of the CTMC reconstruction corollary.
+
+The independent Challenge and Solution have **43 matching targets**. Production and Solution files contain no proof holes or custom axioms. The Challenge contains the 43 intentional obligations. Lean compilation, executable axiom auditing, Comparator, NanoDa, and external Palomar submission have not been performed.
 
 ## Reproduce
 
@@ -45,6 +47,8 @@ Run the exact checks and source synchronization without Lean compilation:
 
 ```sh
 python checks/verify.py
+python checks/states.py
+python checks/source_check.py
 python lean/scripts/build_submission.py --check
 ```
 
@@ -83,7 +87,7 @@ The project path is `daskalakis2013.1-critical-height-reconstruction/lean`. The 
 
 ## Limits
 
-The unrestricted insertion/deletion-rate question remains open in its meaningful noncollapsing regimes. This result does not infer the root, estimate an unknown substitution contrast, handle long-fragment events, or optimize the polynomial exponent. The finite Lean certificate still needs its continuous-time realization bridge for an end-to-end formal theorem.
+The unrestricted insertion/deletion-rate question remains open in its meaningful noncollapsing regimes. This result does not infer the root, estimate an unknown substitution contrast, handle long-fragment events, or optimize the polynomial exponent. The Lean certificate still needs its continuous-time realization and global state-projection bridge for an end-to-end formal theorem.
 
 ## Credits and license
 

@@ -12,7 +12,7 @@
 \newcommand{\N}{\mathbb N}
 \title{Polynomial-length reconstruction with critical indels\ on trees of arbitrary height}
 \author{The-Anh Vu-Le\thanks{Research draft developed with OpenAI agents. Novelty and all mathematical claims require specialist review. Formalization status is described in the companion verification record.}}
-\date{November 29, 2026}
+\date{November 30, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -227,13 +227,140 @@ Indeed, after deleting an edge, the distance in edges from either endpoint to a 
 Then $\tau<f/4$ and $M>2\Delta_c+5\tau$. Theorem~\ref{thm:main} and Lemma~\ref{lem:distortion}, with $\varepsilon=\rho$ and $\delta=n^{-\beta}$, provide the required distorted metric. Theorem~1 and Corollaries~1--2 of \cite{DMR} reconstruct the complete topology in polynomial time. Because $D\le\max\{1,ng\}$, $M=O_g(\log n)$, and $\rho^{-1}=n^{O_g(1)}O_f(1)$, the root-prefix bound is polynomial in $n$. This step requires no positive correlation estimate for all distant pairs and no discretization of edges.
 \end{proof}
 
+\section{Explicit marking laws and countable certificates}
+
+The following two statements specify the formalization boundary precisely. They
+also remove any finite-support restriction on prefix populations from the
+probability certificate. Their hypotheses are ordinary probability kernels and
+explicit distributional interfaces, rather than the desired conditional moments.
+
+Let $\pi$ be a probability law on a finite alphabet, and let $K_A,K_B$ be
+stochastic matrices preserving $\pi$. Suppose
+\[
+ \E_\pi w=0,\quad \E_\pi w^2=1,\quad \E_\pi w^4=\kappa,
+ \qquad K_Aw=q_Aw,\quad K_Bw=q_Bw.
+\]
+For a Boolean $b$, define an actual law on triples $(a,x,y)$ by
+\begin{equation}\label{eq:sitelaw}
+ \pi(a)K_A(a,x)
+ \begin{cases}K_B(a,y),&b=1,\\ \pi(y),&b=0.\end{cases}
+\end{equation}
+The ancestor $a$ is integrated out when only tip letters are observed. In each
+block choose a Boolean list of length $L$, with $S_i$ entries equal to one, and
+sample independent triples with these laws. Sample distinct blocks independently.
+Only the paired/unpaired pattern is fixed; no state is selected by its value.
+
+\begin{theorem}[Actual finite marking experiment]\label{thm:marking}
+For the experiment just defined, write $U_i,V_i$ for the two block contrast
+sums. For each block,
+\[
+ \E U_i=\E V_i=0,\qquad \E U_i^2=\E V_i^2=L,
+ \qquad \E U_iV_i=q_Aq_BS_i,
+\]
+\[
+ \E U_i^4=\E V_i^4=L\kappa+3L(L-1).
+\]
+For $L\ge1$, $C\ge\max(3,\kappa)$ and $B\ge1$ blocks, the estimator
+$\widehat c=(BL)^{-1}\sum_iU_iV_i$ satisfies
+\[
+ \E\widehat c=\frac{q_Aq_B}{BL}\sum_iS_i,
+ \qquad \Var(\widehat c)\le C/B.
+\]
+These identities also hold under the observed-letter pushforward that forgets
+the ancestors. Centered products from distinct blocks have zero cross moment.
+\end{theorem}
+\begin{proof}
+Summing \eqref{eq:sitelaw} gives stationary marginals. Its cross moment is
+$q_Aq_B\E_\pi w^2=q_Aq_B$ when $b=1$, and zero when $b=0$.
+Finite product laws factor expectations of coordinate products. Appending an
+independent site therefore preserves zero means, adds one to each second moment,
+and adds $\kappa+6\ell$ to each fourth moment when the previous block length is
+$\ell$. The mixed first moment adds $bq_Aq_B$. Induction proves the displayed
+identities. Independent blocks have zero centered cross moments, and
+$2U_i^2V_i^2\le U_i^4+V_i^4$ gives the variance bound exactly as in
+Lemma~\ref{lem:block}. Pushing the law forward simply removes unused ancestor
+coordinates, so expectations of the observed estimator are unchanged. The Lean
+proofs construct and normalize all of these finite laws; they do not assume
+their block moments or centered cross moments.
+\end{proof}
+
+Here is the stronger certificate used by the updated Lean package. A
+\emph{discrete history law} assigns nonnegative weights $p(h)$ with
+$\sum_h p(h)=1$, allowing countably infinite support. For each history $h$, let
+$Q_h$ be an arbitrary law on a finite, history-dependent state space. No
+independence between leaf-pair observations is required. A second-moment bound
+below includes convergence of the defining series.
+
+\begin{theorem}[Countable marked risk certificate]\label{thm:countable}
+Let $n\ge0$, $B>0$, $L\ge1$, $D\ge0$, $H,R,s_0>0$, $2D\le H$, and
+$C\ge\max(3,\kappa)$. Let finite index sets $V,E,W,P,I$ have respective
+cardinalities at most $2n$, $16n^2B$, $2n^2B$, $n^2$, and exactly $B$.
+On the history law, let $Z_v,F_e,N_w$ have centers $z_v,f_e,m_w$ such that
+\[
+ z_v\ge8BL,\quad |f_e-t_e|\le D,
+\]
+\[
+ \E(Z_v-z_v)^2\le18BLD,\quad
+ \E(F_e-f_e)^2\le8BLD,\quad \E(N_w-m_w)^2\le L/2.
+\]
+For each pair $j\in P$, take stationary kernels and the common contrast of
+Theorem~\ref{thm:marking}, a number $p_j\in[0,1]$, and
+$q_j=q_{A,j}q_{B,j}\in[0,1]$. For every history and block take a Boolean list of
+length $L$, with $S_{hji}$ ones. There are indices $\mathrm{in}(j,i)$ and
+$\mathrm{out}(j,i)$ in $W$ whose centers are $(L-2H)p_j$ and $(L+2H)p_j$.
+Whenever all $Z_v\ge4BL$ and $|F_e-t_e|\le H$, assume
+\[
+ N_{\mathrm{in}(j,i)}\le S_{hji}\le N_{\mathrm{out}(j,i)}
+\]
+and assume the pair's observed-state projection of $Q_h$ equals the
+observed-letter product law of Theorem~\ref{thm:marking} for its Boolean lists.
+Then, under the actual mixture $p(h)Q_h$, the probability of some $Z_v<4BL$ or
+some pair estimate having error greater than $(2H+R)/L+s_0$ from $p_jq_j$ is at
+most \eqref{eq:finite}.
+\end{theorem}
+\begin{proof}
+Chebyshev and finite union bounds apply to convergent nonnegative series just
+as to finite sums. They give the first three terms of \eqref{eq:finite}.
+On their complementary event the sandwich implies
+$|S_{hji}-Lp_j|\le2H+R$, so averaging gives bias at most $(2H+R)/L$.
+The actual state-law projection and Theorem~\ref{thm:marking} give the second
+moment at most $C/B$ about the exact conditional center. Conditional Chebyshev
+and a union bound over $P$ give the fourth term. The outer mixture is summable
+because conditional event probabilities lie in $[0,1]$. Thus no finite
+truncation of a birth-family population or independence across pairs is used.
+\end{proof}
+
+For the continuous-time model, the proposed countable history descriptor records
+finite birth and deletion genealogies, surviving site identities, and the required
+integer counts. Continuous event times are integrated out. Stationarity makes
+fresh inserted letters independent of their insertion times; surviving original
+sites traverse the fixed full paths below their common ancestor. Therefore the
+pair's marking law depends only on its homology pattern and the deterministic
+path kernels. If an ancestor prefix is absent, set its auxiliary count to its
+deterministic center. Its contribution to the centered second moment is then
+zero; on $G_0$ every required prefix exists, so none of the geometric statements
+changes. Unbounded existing prefix counts are never clipped.
+
+The global CTMC-to-descriptor construction and its observed-state projection
+identity are \emph{not formalized} in this package. In
+Theorem~\ref{thm:countable} that identity is an explicit distributional hypothesis,
+not an assumed conditional-moment conclusion. The updated Lean proof discharges
+the full marking calculation and infinite-support probability calculation, but
+does not thereby establish an end-to-end formal CTMC reconstruction theorem.
+
 \section{Scope, prior work, and formalization}
 
 The use of blockwise contrast correlations, conditional indel analysis, and fourth-moment bounds comes from \cite{DR}. The contribution is the finite control of all required ancestor prefixes on an arbitrary-height tree using critical second moments, followed by a uniform absolute correlation estimate and a published distorted-distance reconstruction theorem. Existing arbitrary-tree results in conditioned models \cite{ABH} are not contradicted. The later short-sequence theorem \cite{GZ} serves a different goal and retains a polylogarithmic-depth hypothesis. Our conservative polynomial exponents leave substantial room for improvement.
 
 Criticality is a substantive restriction. With net deletion, a deep ancestral population may lose essentially all root-derived sites, and immigration alone can leave only bounded information at the tips. With net growth, reading entire observed strings can itself be exponentially expensive. No general unrestricted-rate resolution is asserted here. Root location, unknown contrast estimation, and long-fragment indels are also not addressed.
 
-The companion Lean project separates deterministic interval and homology certificates, finite probability calculations, scalar error budgets, and the exponential-to-distance conversion. Its coverage record must be read with the model definitions: the continuous-time construction and the published distorted-tree reconstruction are background dependencies. The project is a source-reviewed, uncompiled proof draft. It is not a claim of kernel verification or a completed external Palomar submission.
+The companion Lean project separates deterministic interval and homology
+certificates, actual finite kernel/product marking laws, countably supported
+history mixtures, scalar error budgets, and the exponential-to-distance
+conversion. Its coverage record identifies the remaining CTMC projection and
+published distorted-tree reconstruction bridges. The project is a
+source-reviewed, uncompiled proof draft. It is not a claim of kernel verification
+or a completed external Palomar submission.
 
 \begin{thebibliography}{9}
 \bibitem{DR} C.~Daskalakis and S.~Roch. Alignment-free phylogenetic reconstruction: Sample complexity via a branching process analysis. \emph{Annals of Applied Probability} 23(2):693--721, 2013. \href{https://doi.org/10.1214/12-AAP852}{doi:10.1214/12-AAP852}.

@@ -1,5 +1,6 @@
 import CriticalHeight.Budget
 import CriticalHeight.Distortion
+import CriticalHeight.ModelCertificate
 
 -- This audit entry point has not been run in this research draft.
 #print axioms CriticalHeight.finite_chebyshev
@@ -29,3 +30,19 @@ import CriticalHeight.Distortion
 #print axioms CriticalHeight.clip_error
 #print axioms CriticalHeight.absolute_to_relative
 #print axioms CriticalHeight.log_distance_distortion
+#print axioms CriticalHeight.mean_map
+#print axioms CriticalHeight.mean_tensor_product
+#print axioms CriticalHeight.tensor_centered_cross_zero
+#print axioms CriticalHeight.markov_pair_cross_moment
+#print axioms CriticalHeight.independent_block_moments
+#print axioms CriticalHeight.markov_block_moments
+#print axioms CriticalHeight.retained_estimator_moments
+#print axioms CriticalHeight.retained_observed_moments
+#print axioms CriticalHeight.projected_retained_moments
+#print axioms CriticalHeight.discrete_chebyshev
+#print axioms CriticalHeight.discrete_mixture_event_bound
+#print axioms CriticalHeight.discrete_root_tail
+#print axioms CriticalHeight.discrete_endpoint_tail
+#print axioms CriticalHeight.discrete_survival_tail
+#print axioms CriticalHeight.discrete_reconstruction_certificate
+#print axioms CriticalHeight.marked_reconstruction_certificate
