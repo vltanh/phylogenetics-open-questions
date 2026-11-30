@@ -1,0 +1,636 @@
+%PDF-1.4
+%text proof draft
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 10 /Kids [4 0 R 6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R 20 0 R 22 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 2554 >>
+stream
+BT /F1 8.8 Tf 45 760 Td 11.7 TL
+() Tj T*
+() Tj T*
+(EXACT LEAF COVERS ON WEIGHTED PHYLOGENETIC TREES) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(Catalogue: Partial. New algorithm and reduction statements: Claimed.\\\\) Tj T*
+( Lean source reviewed but not compiled or kernel-verified.) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(ABSTRACT) Tj T*
+() Tj T*
+(King, Zhang and Zhou ask for the cover size of a typical evolutionary tree.) Tj T*
+(We give two complementary results. For an arbitrary positive weighted tree) Tj T*
+(and an arbitrary radius, an exact polynomial dynamic program computes the) Tj T*
+(minimum-cost leaf-only cover, counts its optimal solutions, and returns a) Tj T*
+(witness, using the nearest chosen center and farthest still-uncovered leaf) Tj T*
+(as sufficient boundary statistics. For a binary n-leaf tree with edge) Tj T*
+(lengths in [a,b] and 2b<3a, every radius 2b<=qtau<3a admits) Tj T*
+(a closed formula for the optimal number and number of partial covers.) Tj T*
+(If c is the number of cherries and m leaves must be covered, the) Tj T*
+(optimum is max\(lceil m/2rceil,m-c\). Thus the full cover size is) Tj T*
+(n-c, and the published cherry laws imply explicit finite distributions,) Tj T*
+(means and asymptotic cover fractions under the unrooted PDA and) Tj T*
+(root-suppressed Yule models. The original question at unrestricted radii) Tj T*
+(and in broader evolutionary models remains open. Our use of cherry) Tj T*
+(distributions, min-cost domination, and standard dynamic programming) Tj T*
+(is explicitly distinguished from new formal statements.) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(SECTION: Problem, conventions and prior results) Tj T*
+() Tj T*
+(Let T=\(V,E\) be a tree with labeled leaf set X, positive edge lengths) Tj T*
+(\\ell_e, and intrinsic additive leaf distance d_T. For tau>=0 and) Tj T*
+(integer 0<= m<= n=|X|, set) Tj T*
+() Tj T*
+() Tj T*
+(kappa_T\(tau,m\)=min\\{|S|: S\\subseteq X,\\) Tj T*
+(|\\{x\\in X:min_{s\\in S}d_T\(x,s\)<=tau\\}|>= m\\}.) Tj T*
+() Tj T*
+() Tj T*
+(The minimum over the empty center set is infinite. Write) Tj T*
+(kappa_T\(tau,delta\)=kappa_T\(tau,lceildelta nrceil\), matching) Tj T*
+(the \(tau,delta\)-cover and cover number of King--Zhang--Zhou) Tj T*
+( [ref:King]. Their oracle bounds involve) Tj T*
+(kappa_T\(2tau,1/8\) and their paper explicitly asks for cover) Tj T*
+(sizes on typical evolutionary trees. We work with centers constrained) Tj T*
+(to leaves; allowing internal centers is a different problem.) Tj T*
+ET
+BT /F1 7.8 Tf 45 30 Td (King 2003.1 draft | Page 1/10) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 2288 >>
+stream
+BT /F1 8.8 Tf 45 760 Td 11.7 TL
+() Tj T*
+(For algorithmic purposes let q_x>=0 be an arbitrary exact center) Tj T*
+(cost and minimize sum_{x\\in S}q_x under full coverage.) Tj T*
+(We assume zero-length degree-two vertices have been suppressed, or) Tj T*
+(write N=|V| for the exact complexity statement.) Tj T*
+(Results on leaf powers and strongly chordal graphs) Tj T*
+( [ref:Leaf] and general optimization on tree metrics are prior art.) Tj T*
+(We do not claim the first polynomial algorithm for tree domination;) Tj T*
+(we provide a direct, finite-state and independently executable) Tj T*
+(formulation adapted to leaf-only centers and nonintegral radii.) Tj T*
+(The cherry distributions used below are known) Tj T*
+( [ref:McKenzie,Hendy,Choi]. Our derivation transfers them to the) Tj T*
+(cover parameter and gives a joint finite certificate.) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(SECTION: Arbitrary weighted trees: two-boundary exact dynamic programming) Tj T*
+() Tj T*
+(Choose an arbitrary root. At each vertex v let T_v be the) Tj T*
+(descendant subtree and X_v its leaves. For a set of selected leaves) Tj T*
+(S_v\\subseteq X_v define) Tj T*
+() Tj T*
+() Tj T*
+(s_v\(S_v\)=min_{z\\in S_v}d_T\(v,z\),) Tj T*
+(f_v\(S_v\)=max_{\\substack{x\\in X_v\\\\d_T\(x,S_v\)>tau}}) Tj T*
+(d_T\(v,x\).) Tj T*
+() Tj T*
+() Tj T*
+(An empty minimum is +infinity and an empty maximum is -infinity.) Tj T*
+(A boundary state \(s,f\) records the nearest selected center) Tj T*
+(and farthest leaf uncovered by centers within T_v.) Tj T*
+(Store only the minimum total cost, the number of minimum-cost) Tj T*
+(center sets, and one witness for each state.) Tj T*
+() Tj T*
+() Tj T*
+(LEMMA: Exact merge) Tj T*
+(\\label{lem:merge}) Tj T*
+(Suppose two disjoint child subtrees have been shifted to a common) Tj T*
+(junction by their respective incident edge lengths. Let their) Tj T*
+(states be \(s_1,f_1\) and \(s_2,f_2\). Define) Tj T*
+() Tj T*
+() Tj T*
+( u_1=) Tj T*
+() Tj T*
+( -infinity & f_1=-infinity\\text{ or }\(s_2<infinity,\\ f_1+s_2<=tau\),\\\\) Tj T*
+( f_1 &\\text{otherwise,}) Tj T*
+() Tj T*
+() Tj T*
+( u_2=) Tj T*
+() Tj T*
+( -infinity & f_2=-infinity\\text{ or }\(s_1<infinity,\\ f_2+s_1<=tau\),\\\\) Tj T*
+( f_2 &\\text{otherwise.}) Tj T*
+ET
+BT /F1 7.8 Tf 45 30 Td (King 2003.1 draft | Page 2/10) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 2463 >>
+stream
+BT /F1 8.8 Tf 45 760 Td 11.7 TL
+() Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(The union state is \(min\(s_1,s_2\),max\(u_1,u_2\)\).) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(PROOF) Tj T*
+() Tj T*
+(Every path from a leaf in the first child subtree to a center in) Tj T*
+(the second passes through the junction. For an as-yet-uncovered) Tj T*
+(leaf at junction distance r, the shortest cross-subtree distance) Tj T*
+(is r+s_2. If f_1+s_2<=tau, all such leaves become) Tj T*
+(covered. Otherwise a leaf attaining the maximum f_1 remains) Tj T*
+(uncovered and is still farthest. The symmetric argument applies) Tj T*
+(to the other child. Selected-center minima simply combine by) Tj T*
+(taking the smaller value. Infinite sentinel cases express the) Tj T*
+(absence of centers or uncovered leaves. No other information) Tj T*
+(from either subtree is needed.) Tj T*
+() Tj T*
+(QED) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(THEOREM: Exact arbitrary-radius cover algorithm) Tj T*
+(\\label{thm:dp}) Tj T*
+(For a weighted tree with N vertices, n leaves and nonnegative) Tj T*
+(rational center costs, one can compute an exact minimum-cost full) Tj T*
+(leaf cover, its number of optimal selected subsets, and an optimal) Tj T*
+(witness in O\(Nn^4\) arithmetic operations and polynomial space.) Tj T*
+(In a phylogenetic tree with degree-two vertices suppressed,) Tj T*
+(N=O\(n\), giving O\(n^5\) operations. Rational lengths/radii) Tj T*
+(give fully exact comparison and certificate algorithms.) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(PROOF) Tj T*
+() Tj T*
+(A leaf has precisely two choices: select it, with boundary) Tj T*
+(\(0,-infinity\) and cost q_x, or omit it, with boundary) Tj T*
+(\(+infinity,0\) and cost 0. Shift finite boundary coordinates by) Tj T*
+(edge lengths, combine children using Lemma~\\ref{lem:merge},) Tj T*
+(and retain the least cost for each boundary pair. With tied costs) Tj T*
+(sum the numbers of selected subsets. This is valid because the) Tj T*
+(boundary summary determines every interaction with other) Tj T*
+(subtrees: more costly partial solutions with the same boundary) Tj T*
+(cannot improve any completion. Conversely, disjoint choices in) Tj T*
+(the two children determine a unique union center set, so) Tj T*
+(multiplication and summation count minimum-cost sets exactly.) Tj T*
+(At the root take the minimum over entries with f=-infinity.) Tj T*
+(Backtracking an optimal entry returns a witness.) Tj T*
+ET
+BT /F1 7.8 Tf 45 30 Td (King 2003.1 draft | Page 3/10) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 1692 >>
+stream
+BT /F1 8.8 Tf 45 760 Td 11.7 TL
+() Tj T*
+(Each finite s or f is the distance from the current vertex) Tj T*
+(to one of its descendant leaves; adjoining the two sentinels,) Tj T*
+(there are O\(n^2\) possible states. Merging two tables takes) Tj T*
+(O\(n^4\) comparisons and arithmetic operations. There are) Tj T*
+(O\(N\) child merges. Tables and backpointers consume polynomial) Tj T*
+(space. Arithmetic bit complexity and reconstruction of the) Tj T*
+(unknown tree are not claimed.) Tj T*
+() Tj T*
+(QED) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(SECTION: The cherry-only interval: all partial targets) Tj T*
+() Tj T*
+(An unrooted cherry is a pair of leaves adjacent to the) Tj T*
+(same interior vertex. On a binary unrooted tree with n>=4,) Tj T*
+(cherries are disjoint. Write c for their number and u=n-2c) Tj T*
+(for the number of leaves in no cherry.) Tj T*
+() Tj T*
+() Tj T*
+(THEOREM: Sharp fractional cover formula) Tj T*
+(\\label{thm:cherry}) Tj T*
+(Suppose n>=4, every edge length is between a and b,) Tj T*
+(and 2b<3a. For any 2b<=tau<3a and 0<= m<= n,) Tj T*
+() Tj T*
+() Tj T*
+(\\boxed{kappa_T\(tau,m\)=max\\{lceil m/2rceil,m-c\\}.}) Tj T*
+() Tj T*
+() Tj T*
+(There is an optimal cover selecting at most one leaf per cherry;) Tj T*
+(the number N_{n,c,m} of minimum-cardinality center subsets) Tj T*
+(that cover at least m leaves is) Tj T*
+() Tj T*
+() Tj T*
+( N_{n,c,0}=1,) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+( N_{n,c,2r}=binom cr2^r) Tj T*
+( \(2r<=2c,\\ r>=1\),) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+( N_{n,c,2r+1}=) Tj T*
+( binom c{r+1}2^{r+1}+) Tj T*
+( ubinom cr2^r\(2r+1<=2c\),) Tj T*
+() Tj T*
+() Tj T*
+ET
+BT /F1 7.8 Tf 45 30 Td (King 2003.1 draft | Page 4/10) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 2216 >>
+stream
+BT /F1 8.8 Tf 45 760 Td 11.7 TL
+(and) Tj T*
+() Tj T*
+() Tj T*
+(N_{n,c,m}=2^cbinom u{m-2c}\(m>2c\).) Tj T*
+() Tj T*
+() Tj T*
+(In particular kappa_T\(tau,n\)=n-c and it has 2^c) Tj T*
+(minimum-cardinality solutions \(one chosen leaf in each cherry,) Tj T*
+(plus all u isolated leaves\).) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(PROOF) Tj T*
+() Tj T*
+(Two cherry leaves have distance at most 2b. Distinct) Tj T*
+(non-cherry leaves have parents at distinct internal vertices,) Tj T*
+(hence their path contains at least three edges and has length) Tj T*
+(at least 3a>tau. Thus the radius-neighborhood graph on the) Tj T*
+(leaves is a disjoint union of c isolated edges and u) Tj T*
+(isolated vertices.) Tj T*
+() Tj T*
+(For a center set S of size k, each selected leaf covers) Tj T*
+(itself and at most one other leaf; moreover, each additional) Tj T*
+(covered leaf requires a distinct selected cherry. Hence the) Tj T*
+(number covered is at most) Tj T*
+(k+min\(k,c\), giving) Tj T*
+(k>=lceil m/2rceil and k>= m-c.) Tj T*
+(Conversely choose) Tj T*
+(t=min\(c,lceil m/2rceil\) different cherries,) Tj T*
+(one of their two leaves per cherry, and, only if m>2c,) Tj T*
+(a further m-2c isolated leaves. This uses exactly the) Tj T*
+(claimed number of centers and covers at least m leaves.) Tj T*
+() Tj T*
+(For the counts, let t be the number of cherries with) Tj T*
+(exactly one selected endpoint; choosing both endpoints of) Tj T*
+(one cherry wastes a center and cannot occur in a minimum) Tj T*
+(solution. A selected cherry covers two leaves and a selected) Tj T*
+(isolated leaf covers one. If m=2r<=2c, all r centers) Tj T*
+(must belong to different cherries. If m=2r+1<=2c,) Tj T*
+(the r+1 centers consist either of r+1 cherry choices,) Tj T*
+(or r cherry choices and one isolated leaf. Beyond 2c,) Tj T*
+(every cherry contributes one center and every remaining) Tj T*
+(center is isolated. Multiplying the binomial and two-endpoint) Tj T*
+(choices gives the stated exact counts. The empty target) Tj T*
+(has the unique empty center set.) Tj T*
+() Tj T*
+(QED) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(COROLLARY: Minimum weighted cost in the cherry interval) Tj T*
+() Tj T*
+ET
+BT /F1 7.8 Tf 45 30 Td (King 2003.1 draft | Page 5/10) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 15 0 R >>
+endobj
+15 0 obj
+<< /Length 1878 >>
+stream
+BT /F1 8.8 Tf 45 760 Td 11.7 TL
+(If each leaf x has cost q_x>=0 and every leaf must be covered,) Tj T*
+(the exact optimum is) Tj T*
+() Tj T*
+() Tj T*
+( sum_{\\{x,y\\}\\text{ cherry}}min\(q_x,q_y\)) Tj T*
+( +sum_{x\\text{ isolated}}q_x .) Tj T*
+() Tj T*
+() Tj T*
+(It is computed in linear time from the tree; each equal-cost) Tj T*
+(cherry contributes an independent factor of two to the) Tj T*
+(number of optimum solutions.) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(SECTION: Typical covers under the uniform and Yule models) Tj T*
+() Tj T*
+(The randomness here is tree shape; once a topology is) Tj T*
+(sampled, all its unrooted edges are assigned lengths in [a,b]) Tj T*
+(satisfying 2b<3a. The formula does not require those) Tj T*
+(lengths to be independently sampled.) Tj T*
+() Tj T*
+() Tj T*
+(THEOREM: Uniform unrooted PDA model) Tj T*
+(\\label{thm:pda}) Tj T*
+(Let T_n be uniformly distributed over binary unrooted) Tj T*
+(leaf-labeled trees on n>=4 taxa. On the cherry interval,) Tj T*
+(kappa_{T_n}\(tau,n\)=n-C_n, with the already known) Tj T*
+(cherry probability mass function  [ref:McKenzie,Hendy,Choi]) Tj T*
+() Tj T*
+() Tj T*
+(\\Pr\(C_n=c\)=) Tj T*
+(frac{n!\(n-2\)!\(n-4\)!\\,2^{n-2c}}) Tj T*
+( {\(n-2c\)!\(2n-4\)!\\,c!\(c-2\)!},) Tj T*
+( 2<= c<=lfloor n/2rfloor.) Tj T*
+() Tj T*
+() Tj T*
+(Hence its exact cover distribution is the reflected) Tj T*
+(distribution, and) Tj T*
+() Tj T*
+() Tj T*
+( \\mathbf Ekappa_{T_n}\(tau,n\)) Tj T*
+( = n-frac{n\(n-1\)}{2\(2n-5\)},) Tj T*
+( Var\(kappa_{T_n}\(tau,n\)\)) Tj T*
+( =frac{n\(n-1\)\(n-4\)\(n-5\)}) Tj T*
+( {2\(2n-5\)^2\(2n-7\)}.) Tj T*
+() Tj T*
+() Tj T*
+(For a general target m, substitute the above mass function) Tj T*
+(into Theorem~\\ref{thm:cherry}; this gives an explicit finite) Tj T*
+(distribution and exact moments by a single sum.) Tj T*
+ET
+BT /F1 7.8 Tf 45 30 Td (King 2003.1 draft | Page 6/10) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 17 0 R >>
+endobj
+17 0 obj
+<< /Length 1735 >>
+stream
+BT /F1 8.8 Tf 45 760 Td 11.7 TL
+() Tj T*
+() Tj T*
+() Tj T*
+(PROOF) Tj T*
+() Tj T*
+(Theorem~\\ref{thm:cherry} gives the deterministic relation) Tj T*
+(between the cherry count and the cover number. Substitute) Tj T*
+(the published exact cherry mass function and its published) Tj T*
+(moments. No new cherry-distribution theorem is claimed.) Tj T*
+() Tj T*
+(QED) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(THEOREM: Root-suppressed Yule distribution) Tj T*
+(\\label{thm:yule}) Tj T*
+(Generate a rooted n-taxon Yule--Harding tree, suppress its) Tj T*
+(root to obtain an unrooted binary tree, then assign) Tj T*
+(cherry-regime edge lengths as above.) Tj T*
+(Let F_n\(z\) be the probability generating function of the) Tj T*
+(rooted number of cherries, with) Tj T*
+(F_1\(z\)=1,\\ F_2\(z\)=z and, for n>=3,) Tj T*
+() Tj T*
+() Tj T*
+( F_n\(z\)=frac1{n-1}sum_{k=1}^{n-1}) Tj T*
+(               F_k\(z\)F_{n-k}\(z\).) Tj T*
+() Tj T*
+() Tj T*
+(The unrooted cherry probability generating function is) Tj T*
+() Tj T*
+() Tj T*
+( \\boxed{G_n\(z\)=F_n\(z\)+frac4{\(n-1\)\(n-2\)}) Tj T*
+(                       \(z-1\)F_{n-2}\(z\)}, n>=4.) Tj T*
+() Tj T*
+() Tj T*
+(Thus the full-cover probability generating function is) Tj T*
+(z^nG_n\(z^{-1}\). In particular,) Tj T*
+() Tj T*
+() Tj T*
+( \\mathbf Ekappa_{T_n}\(tau,n\)) Tj T*
+( =frac{2n}{3}-frac4{\(n-1\)\(n-2\)}, n>=4.) Tj T*
+() Tj T*
+() Tj T*
+(The full distribution is computable recursively using) Tj T*
+(exact rational arithmetic, without enumerating tree shapes.) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(PROOF) Tj T*
+() Tj T*
+(In the Yule branching distribution the size of either) Tj T*
+(specified root child is uniform over 1,\\ldots,n-1,) Tj T*
+ET
+BT /F1 7.8 Tf 45 30 Td (King 2003.1 draft | Page 7/10) Tj ET
+endstream
+endobj
+18 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 19 0 R >>
+endobj
+19 0 obj
+<< /Length 2073 >>
+stream
+BT /F1 8.8 Tf 45 760 Td 11.7 TL
+(and conditional subtrees are independent Yule trees.) Tj T*
+(This gives the recurrence for F_n \(with the stated) Tj T*
+(exception at n=2\). Suppressing the root ordinarily) Tj T*
+(preserves every cherry. It creates exactly one extra) Tj T*
+(cherry precisely when a root child is a singleton and) Tj T*
+(the other child's root also has a singleton child.) Tj T*
+(For n>=4 this event has probability) Tj T*
+([2/\(n-1\)][2/\(n-2\)]=4/\(\(n-1\)\(n-2\)\).) Tj T*
+(Conditional on that event, the remaining deepest) Tj T*
+(subtree is a Yule tree on n-2 leaves, so its rooted) Tj T*
+(cherry generating function is F_{n-2}.) Tj T*
+(Adding one cherry precisely on this event changes the) Tj T*
+(unconditional generating function by the stated) Tj T*
+(probability times \(z-1\)F_{n-2}. The known rooted) Tj T*
+(Yule mean \\mathbf E C_n=n/3 for n>=3) Tj T*
+( [ref:McKenzie] gives the displayed cover mean.) Tj T*
+() Tj T*
+(QED) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(COROLLARY: Asymptotic partial-cover fractions) Tj T*
+(\\label{cor:limit}) Tj T*
+(For every fixed 0<=delta<=1, and any sequence of) Tj T*
+(cherry-regime radii, the normalized partial-cover numbers) Tj T*
+(converge in probability:) Tj T*
+() Tj T*
+() Tj T*
+(frac{kappa_{T_n}\(tau,delta\)}n) Tj T*
+( \\ \\xrightarrow{mathsf P}\\) Tj T*
+() Tj T*
+() Tj T*
+( max\(delta/2,delta-1/4\)&\\text{PDA},\\\\) Tj T*
+( max\(delta/2,delta-1/3\)&\\text{Yule}.) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(Thus the full-cover fractions tend to 3/4 and 2/3) Tj T*
+(respectively, whereas at delta=1/8 both tend to) Tj T*
+(1/16. In this regime King's oracle-cover parameter) Tj T*
+(retains linear growth for fixed positive delta.) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(PROOF) Tj T*
+() Tj T*
+(The published uniform-model variance is O\(n\),) Tj T*
+(while the rooted Yule cherry variance is 2n/45) Tj T*
+(for n>=5  [ref:McKenzie]. Root suppression) Tj T*
+(alters the cherry count by at most one.) Tj T*
+(Chebyshev's inequality gives C_n/n\\to 1/4) Tj T*
+ET
+BT /F1 7.8 Tf 45 30 Td (King 2003.1 draft | Page 8/10) Tj ET
+endstream
+endobj
+20 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 21 0 R >>
+endobj
+21 0 obj
+<< /Length 2428 >>
+stream
+BT /F1 8.8 Tf 45 760 Td 11.7 TL
+(or 1/3 in probability. Since) Tj T*
+(m/n\\todelta and max is continuous,) Tj T*
+(Theorem~\\ref{thm:cherry} yields the limits.) Tj T*
+() Tj T*
+(QED) Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+() Tj T*
+(SECTION: Proof boundaries, formalization, verification) Tj T*
+() Tj T*
+(The formal core uses five explicit arithmetic and extremum) Tj T*
+(statements. Lean proves a sharp algebraic lower bound for) Tj T*
+(c disjoint cherry pairs and a certificate attaining the) Tj T*
+(bound for every m,n,c satisfying 2c<= n and m<= n.) Tj T*
+(It also proves that the farthest internally-uncovered leaf) Tj T*
+(remains the farthest after cross-subtree covering if and) Tj T*
+(only if its distance plus the nearest external-center) Tj T*
+(distance exceeds tau. In the paper these are the) Tj T*
+(combinatorial core of Theorem~\\ref{thm:cherry} and) Tj T*
+(Lemma~\\ref{lem:merge}.) Tj T*
+() Tj T*
+(The interpretation of those arithmetic variables as actual) Tj T*
+(leaf pairs in a binary tree, the tree-path decomposition,) Tj T*
+(the dynamic-program state enumeration, the finite probability) Tj T*
+(models, and the published cherry distributions are) Tj T*
+(paper-level, not hidden Lean assumptions.) Tj T*
+(The independently executable exact-rational reference) Tj T*
+(algorithm checks center costs, optimum counts, witnesses) Tj T*
+(and the formula against brute force, with seed-pinned) Tj T*
+(instances at 4--10 leaves. The Yule and PDA) Tj T*
+(distribution identities are checked as rational equations.) Tj T*
+() Tj T*
+(The original unrestricted probabilistic typical-cover) Tj T*
+(question is not closed here: larger radii, unequal wide) Tj T*
+(edge-length ranges, varying branch-length distributions,) Tj T*
+(delta-partial covers beyond the cherry interval and) Tj T*
+(statistical dependence of costs on topology remain.) Tj T*
+(No Lean compilation, kernel audit, Comparator, NanoDa,) Tj T*
+(or external Palomar submission was performed.) Tj T*
+() Tj T*
+(REFERENCES) Tj T*
+() Tj T*
+() Tj T*
+(-  V. King, L. Zhang, Y. Zhou,) Tj T*
+(On the Complexity of Distance-based Evolutionary Tree) Tj T*
+(Reconstruction, SODA \(2003\), DOI:10.1145/644108.644179.) Tj T*
+() Tj T*
+(-  A. McKenzie, M. Steel,) Tj T*
+(Distributions of cherries for two models of trees,) Tj T*
+(Math. Biosci. 164 \(2000\), 81--92,) Tj T*
+(DOI:10.1016/S0025-5564\(99\)00060-7.) Tj T*
+ET
+BT /F1 7.8 Tf 45 30 Td (King 2003.1 draft | Page 9/10) Tj ET
+endstream
+endobj
+22 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 23 0 R >>
+endobj
+23 0 obj
+<< /Length 673 >>
+stream
+BT /F1 8.8 Tf 45 760 Td 11.7 TL
+() Tj T*
+(-  M. Hendy, D. Penny,) Tj T*
+(Branch and bound algorithms to determine minimal evolutionary) Tj T*
+(trees, Math. Biosci. \(1982\); cherry laws as cited in) Tj T*
+(McKenzie--Steel and Choi et al.) Tj T*
+() Tj T*
+(-  K. P. Choi and collaborators,) Tj T*
+(Rooted and unrooted cherry distributions under the PDA) Tj T*
+(model; exact moment formulas, 2020.) Tj T*
+() Tj T*
+(-  N. Nishimura, P. Ragde, D. M. Thilikos,) Tj T*
+(On graph powers for leaf-labeled trees,) Tj T*
+(J. Algorithms 42 \(2002\), 69--108,) Tj T*
+(DOI:10.1006/jagm.2001.1195.) Tj T*
+() Tj T*
+() Tj T*
+ET
+BT /F1 7.8 Tf 45 30 Td (King 2003.1 draft | Page 10/10) Tj ET
+endstream
+endobj
+xref
+0 24
+0000000000 65535 f 
+0000000027 00000 n 
+0000000076 00000 n 
+0000000195 00000 n 
+0000000263 00000 n 
+0000000389 00000 n 
+0000002994 00000 n 
+0000003120 00000 n 
+0000005459 00000 n 
+0000005585 00000 n 
+0000008099 00000 n 
+0000008227 00000 n 
+0000009971 00000 n 
+0000010099 00000 n 
+0000012367 00000 n 
+0000012495 00000 n 
+0000014425 00000 n 
+0000014553 00000 n 
+0000016340 00000 n 
+0000016468 00000 n 
+0000018593 00000 n 
+0000018721 00000 n 
+0000021201 00000 n 
+0000021329 00000 n 
+trailer
+<< /Size 24 /Root 1 0 R >>
+startxref
+22053
+%%EOF
