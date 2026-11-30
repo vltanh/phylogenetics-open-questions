@@ -1,8 +1,8 @@
 # Uniform multistate Fitch reconstruction when every edge is short
 
 **Result: Partial.** The finite-tree short-edge assertion of **gascuel2010.3**
-is **Claimed**. The separate multistate Yule critical-ratio assertion remains
-open here.
+is **Claimed**. The separate multistate Yule critical-ratio assertion is
+not resolved here.
 
 This addresses Conjecture 2.4 in Gascuel and Steel, *Inferring ancestral
 sequences in taxon-rich phylogenies* (2010),
@@ -114,7 +114,7 @@ proof remains necessary. The accessible article does not state the present
 arbitrary-finite-tree bound; that absence does not establish novelty.
 [Source review](docs/SOURCE_REVIEW.md) records the limitation and repository
 exclusions. [Research log](docs/RESEARCH_LOG.md) records the selection, the
-superseded weaker bound and what remains open.
+superseded weaker bound and what is not resolved here.
 
 The user directed this research. OpenAI ChatGPT agents developed and reviewed
 the mathematics, manuscript, source proofs and independent checks. The parent

@@ -31,9 +31,9 @@ The Markov channels may be nonsymmetric, reducible and heterogeneous across edge
 
 The simpler estimates `Cnew≤dL dR` and `Dnew≤cL+cR+dL dR` give the invariant `D≤5p`, `C≤36p²` for `p≤1/36`. This was superseded by the exact three-category envelope above and is not a separate submission claim.
 
-## What remains open
+## What is not resolved here
 
-The exact multistate Yule critical ratio, limiting accuracy and transition behavior remain unproved. High-birth consistency itself is known from Gascuel–Steel2020 and is not being claimed. The optimal finite-edge threshold and optimal higher-order coefficients are not settled. Priority of the finite-tree estimate still needs comparison with the inaccessible 2020 appendix; see `SOURCE_REVIEW.md`.
+The exact multistate Yule critical ratio, limiting accuracy and transition behavior are not resolved here. High-birth consistency itself is known from Gascuel–Steel2020 and is not being claimed. The optimal finite-edge threshold and optimal higher-order coefficients are not settled here. The complete prior-work status of the Yule critical-ratio clause also requires the supplementary-appendix review. Priority of the finite-tree estimate still needs comparison with the inaccessible 2020 appendix; see `SOURCE_REVIEW.md`.
 
 ## Formal and computational scope
 

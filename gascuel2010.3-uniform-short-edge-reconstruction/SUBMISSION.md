@@ -1,7 +1,7 @@
 # Palomar submission package
 
 **Catalogue result: Partial.** The short-edge assertion is Claimed; the
-separate multistate Yule critical-ratio assertion remains open. This package is
+separate multistate Yule critical-ratio assertion is not resolved here. This package is
 prepared as a source-reviewed, uncompiled research draft. It has not been
 submitted to an external service.
 
@@ -69,7 +69,7 @@ No undocumented submission command or acceptance receipt is assumed.
 ## Scientific review boundary
 
 The finite-tree short-edge assertion is the claimed mathematical contribution.
-The Yule critical-ratio assertion is unresolved here, and high-birth Yule
+The Yule critical-ratio assertion is not resolved here, and high-birth Yule
 consistency is credited to existing work. Publication priority requires
 comparison with the inaccessible 2020 supplementary appendix, as documented
 in `docs/SOURCE_REVIEW.md`. No independent human review or author endorsement
