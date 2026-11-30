@@ -10,6 +10,12 @@ Exact question-ID scans over `.md`, `.tex`, `.lean` and `.py` content in all 406
 
 The initial audit excluded 17 questions with prior repository approaches, including other direct-sequence and PoMo/summary-method work. This package was selected only after that exclusion. The four other question directories prepared in this research batch are separate PRs; none addresses intact weighted quintet assembly.
 
+### Final publication refresh
+
+A further overlapping all-state sweep covered PRs 357–456, completing coverage through all 455 PRs preceding this package's PR #456. Only adjacent [PR #450](https://github.com/vltanh/phylogenetics-open-questions/pull/450) matched the added quintet/Richards title-and-body search. Its body, README, paper, research/review records, definition/codec modules and computational checks were inspected at commit `74effb76012ab8514e46885583945dd1639aa1a7`. That package targets `allman2011.1`: physical MSC probability-model images and boundary fibres for fixed rooted quintet shapes. Its four/five-coordinate encoders and decoders are distinct from the arbitrary-score quartet-incidence image here. No intact-quintet assembly objective, tripartition optimizer, rank-11 quartet-score criterion or zero-agreement expansion theorem was found in that work.
+
+The remote refresh contained **488 branch heads**. Excluding this package's own branch, all **487 other heads** were scanned across Markdown, TeX, Lean, Python and YAML for `svdquintets[.-]4`, `quintet.amalgamation` and `intact.quintet`; there were **zero matching lines**. The pre-publication exact-ID PR search was also empty. The final check found no previous repository approach to the chosen question.
+
 These statements describe a dated public snapshot. They do not rule out later pushes, unpublished work or source phrased differently from the searches.
 
 ## Search strategy
