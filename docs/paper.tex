@@ -1,0 +1,265 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\title{Uniform half-probabilities make rooted-subtree coherence NP-complete}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI assistance}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Ng, Steel and Wormald asked for the complexity of extending prescribed subtree
+probabilities, all at least a fixed positive confidence, to a distribution on
+rooted phylogenetic trees. We prove NP-completeness for every fixed rational
+$0<c\leq 1/2$. Hardness already holds when every requested subtree is a rooted
+triple and every prescribed probability is exactly $1/2$. A linear-size
+reduction from \textsc{Betweenness} uses one additional taxon and at most eight
+triple requests per constraint. Every feasible reduced instance has a witness
+consisting of two equally weighted caterpillars. Conversely, each tree with
+positive mass in any feasible distribution yields a satisfying ordering by
+sorting its lowest-common-ancestor depths relative to the extra taxon. The
+interval $1/2<c<1$ remains open here.
+\end{abstract}
+
+\section{Problem and result}
+A rooted binary phylogenetic tree has distinct leaf labels and two children at
+every internal vertex. Write $a\mid bc$ for the rooted triple whose cherry is
+$\{b,c\}$. A tree displays this triple when its restriction to these three
+labels, with vertices of out-degree one suppressed, is that triple.
+
+Given rooted binary trees $S$ on subsets of a common label set $L$ and rational
+numbers $f(s)\in[0,1]$, \emph{coherence} asks whether a probability distribution
+$\mu$ on the rooted binary trees on $L$ satisfies
+\[
+ \Prb_{T\sim\mu}[T\text{ displays }s]=f(s)\quad(s\in S).
+\]
+For fixed $c$, the problem $c$-\textsc{Expected Subtrees} restricts the input to
+$f(s)\geq c$. Ng, Steel and Wormald established hardness for unrestricted
+probabilities by allowing zeroes, observed that the all-one case is rooted
+compatibility, and posed the positive-confidence problem~\cite{nsw}.
+
+\begin{theorem}\label{thm:complexity}
+For every fixed rational $0<c\leq1/2$, $c$-\textsc{Expected Subtrees} is
+NP-complete. Hardness holds with rooted triples only and $f(s)=1/2$ for every
+request. A \textsc{Betweenness} instance with $n$ labels and $m$ constraints
+maps to $n+1$ labels and at most $8m$ distinct requests. On this family,
+coherence is equivalent to coherence by two trees of weight $1/2$ each.
+\end{theorem}
+
+The theorem concerns exact marginal probabilities. It does not replace them
+by lower bounds. In particular, saying that two incompatible triples each
+occur with probability $1/2$ forces their union to have probability one.
+The proof gives an explicit many-one reduction, not an optimization-to-
+separation argument. No complexity classification for $1/2<c<1$ is claimed.
+
+\section{A linear-size reduction}
+An instance of \textsc{Betweenness} consists of a finite set $A$ and a set $I$
+of triples $(i,j,k)$ of distinct elements. It is satisfiable if some linear
+order puts $j$ strictly between $i$ and $k$ for every constraint. This problem
+is NP-complete~\cite{opatrny}. Add one new label $z$.
+
+For each $(i,j,k)\in I$, request the six rooted triples
+\[
+ a\mid bz \qquad (a,b\in\{i,j,k\},\ a\ne b)
+\]
+and the two rooted triples
+\[
+ i\mid jk,\qquad k\mid ij.
+\]
+Assign probability $1/2$ to all eight. Duplicate requests can be removed;
+their probabilities agree. There are exactly $8m$ records before deduplication,
+so the output size is $O(n+m)$ in taxon/constraint records, or
+$O((n+m)\log(n+1))$ bits with indexed labels. The six anchor requests are
+needed only for pairs that occur in a constraint; unqueried pairs may have
+equal attachment depths.
+
+\begin{lemma}\label{lem:geometry}
+Let $T$ be a rooted binary tree and let
+$r_T(a)=\operatorname{depth}(\operatorname{lca}(a,z))$. Then
+\[
+ T\text{ displays }a\mid bz\quad\Longleftrightarrow\quad r_T(a)<r_T(b).
+\]
+If $r_T(a),r_T(b),r_T(c)$ are pairwise distinct, then
+\[
+ T\text{ displays }a\mid bc
+ \quad\Longleftrightarrow\quad
+ r_T(a)<r_T(b)\ \text{and}\ r_T(a)<r_T(c).
+\]
+\end{lemma}
+\begin{proof}
+Encode every root-to-leaf path by a binary word. Lowest-common-ancestor depth
+is the length $\ell(u,v)$ of the longest common prefix. If
+$\ell(u,z)<\ell(v,z)$, then $u$ leaves the path to $z$ before $v$ does, and
+$\ell(u,v)=\ell(u,z)$. This identity also follows directly by deleting the
+first letter when all three first letters agree, and otherwise inspecting
+the first disagreement. Consequently, for unequal anchor depths,
+$\ell(a,b)=\min\{r_T(a),r_T(b)\}$. The two displayed-triple statements now
+follow by comparing the three pairwise ancestor depths. Unary vertices in
+the prefix representation do not affect any strict comparison.
+\end{proof}
+
+\begin{lemma}\label{lem:support}
+Suppose the reduced instance has a coherent distribution. For every tree
+$T$ with positive probability and every $(i,j,k)\in I$, the three anchor
+depths are distinct and $r_T(j)$ lies strictly between $r_T(i)$ and $r_T(k)$.
+\end{lemma}
+\begin{proof}
+For a co-occurring pair $a,b$, the events $a\mid bz$ and $b\mid az$ are
+disjoint, and each has probability $1/2$. Every positive-probability tree
+therefore displays one of them. Lemma~\ref{lem:geometry} gives distinct
+depths and
+\begin{equation}\label{eq:balance}
+ \Prb[r_T(a)<r_T(b)]=\frac12.
+\end{equation}
+The two endpoint events $i\mid jk$ and $k\mid ij$ are also disjoint and
+exhaust every positive-probability tree. Thus the minimum of the three
+depths occurs at an endpoint, not at $j$.
+
+On a positive-probability tree set
+\[
+ G(T)=\ind\{r_T(i)<r_T(j)\}+\ind\{r_T(k)<r_T(j)\}.
+\]
+Since $j$ is not the minimum, $G(T)\geq1$. Equation~\eqref{eq:balance}
+gives $\E G=1$. Nonnegative weighted sums then force $G(T)=1$ on every
+positive-probability tree. It follows that $j$ is not the maximum either,
+so it is strictly between the endpoints.
+
+For completeness, the elementary support argument is this: if weights
+$p_s\geq0$ sum to one, $g_s\geq b$ whenever $p_s>0$, and
+$\sum_s p_s g_s=b$, then
+$\sum_s p_s(g_s-b)=0$. Every summand is nonnegative, so $g_s=b$ for
+each $p_s>0$. This argument also justifies the two exhaustion steps above.
+\end{proof}
+
+\begin{theorem}\label{thm:reduction}
+For the constructed instance, the following are equivalent:
+\begin{enumerate}
+\item the original \textsc{Betweenness} instance is satisfiable;
+\item the prescribed half-probabilities are coherent;
+\item two equally weighted rooted binary trees realize them.
+\end{enumerate}
+Moreover, every positive-probability tree in any coherent distribution
+yields a satisfying order by sorting the anchor depths and breaking ties
+arbitrarily.
+\end{theorem}
+\begin{proof}
+Assume coherence and choose an atom of positive weight. By
+Lemma~\ref{lem:support}, all inequalities required by a betweenness
+constraint hold strictly among its three anchor depths. Sorting all taxa
+by depth and breaking ties on unrelated taxa preserves these inequalities.
+For labels $0,\ldots,n-1$, the explicit injective ranking
+\[
+ a\longmapsto (n+1)r_T(a)+a
+\]
+implements this tie-breaking. Hence the source instance is satisfiable.
+No assumption that this support tree is a global caterpillar is needed.
+
+Conversely, let $a_1<\cdots<a_n$ be a satisfying order. Take the rooted
+caterpillar
+\[
+ a_1\bigl(a_2(\cdots(a_n z)\cdots)\bigr)
+\]
+and its order-reversed counterpart, each with weight $1/2$. Every directed
+anchor comparison holds in exactly one of these trees. For a betweenness
+constraint, each endpoint is first in exactly one of the two restricted
+three-label orders. Thus each endpoint triple is displayed in exactly one
+tree as well. All requested marginals are $1/2$. A two-tree witness is a
+distribution, completing the equivalence.
+\end{proof}
+
+\section{Complexity and limitations}
+The reduction above and the NP-completeness of \textsc{Betweenness} give the
+hardness part of Theorem~\ref{thm:complexity}. They also show hardness of
+deciding whether two equally likely trees suffice: the number of mixture
+components is already fixed at two on the hard family. No assumption that
+the two trees are supplied as part of the input is made.
+
+Here is the certificate-size argument for membership in NP, including the
+case of arbitrary rational input marginals. Form the zero-one incidence
+matrix whose columns are rooted binary trees and whose rows record the
+requested subtree displays, with one additional all-one row for normalization.
+Any feasible nonnegative solution can be chosen with linearly independent
+positive columns: a dependence permits a weight perturbation preserving all
+equations until one positive weight vanishes. Thus at most $m+1$ columns are
+needed. Choose as many independent equations as there are positive columns.
+Their nonsingular zero-one matrix determines these weights rationally.
+
+If $D$ is the product of the denominators in the input probabilities,
+Cramer's rule and the determinant bound for a square zero-one matrix of
+order at most $m+1$ show that the weights have bit lengths
+$O(\log D+m\log(m+1))$. Both the product-denominator bit length and this
+bound are polynomial in the input. The certificate lists these trees and
+weights. Display tests, nonnegativity, normalization and all marginal
+equalities are checked by exact rational arithmetic in polynomial time.
+This proves membership in NP without enumerating all trees.
+
+Since all reduced marginals are $1/2$, the same instances establish hardness
+for every fixed rational $c\leq1/2$. The original authors' all-one endpoint
+remains polynomial~\cite{nsw}. The interval $1/2<c<1$ is not resolved by
+this argument: its paired incompatible events would be infeasible if both
+probabilities exceeded $1/2$. This obstruction is a limitation of this
+reduction, not a tractability theorem for that interval.
+
+\section{Formal draft and independent checks}
+The Lean draft uses actual finite prefix-free binary leaf addresses, rather
+than a display oracle with assumed consistency. A prefix tree with unary
+vertices suppressed gives the ordinary rooted binary tree, and every such
+tree has this representation. The LCA comparison is proved from a recursive
+longest-common-prefix function. Mixtures have finitely many real weights;
+this includes every distribution on the finite set of labelled binary
+tree topologies. The formal conclusion is the exact mathematical reduction.
+
+\begin{center}\small
+\begin{tabular}{p{0.34\linewidth}p{0.58\linewidth}}
+\toprule
+Paper statement & Lean declarations \\
+\midrule
+Eight requests and their specification & \texttt{queryList\_length}, \texttt{queryList\_spec}, \texttt{generated\_proper} \\
+Lemma~\ref{lem:geometry} & \texttt{lcp\_of\_lt}, \texttt{anchor\_iff}, \texttt{rank\_triplet\_iff} \\
+Lemma~\ref{lem:support} & \texttt{pair\_forcing}, \texttt{support\_mean}, \texttt{middle\_on\_support} \\
+Theorem~\ref{thm:reduction} & \texttt{coherent\_iff\_between}, \texttt{coherent\_iff\_two}, \texttt{order\_two\_witnesses} \\
+Tie-breaking and concrete witnesses & \texttt{tieBreak\_injective}, \texttt{tieBreak\_lt}, \texttt{caterpillar\_rank} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The NP language definitions, polynomial Turing-machine costs, the published
+NP-hardness of \textsc{Betweenness}, and the general rational certificate-size
+argument are mathematical arguments in the paper, not Lean complexity
+theorems. This boundary is explicit: the reduction's unrestricted equivalence,
+proper requests, and $8m$ record count are the formal targets underlying the
+complexity conclusion.
+
+The independent Python checks use ordinary nested binary trees and literal
+induced restrictions. They compare 120,078 rooted-triple restrictions with
+the LCA encoding on all binary rooted trees through six leaves, check 23,724
+local support identities, and examine all 4,096 betweenness-constraint
+families on four labels. Among these, 127 are satisfiable; 384 exact
+order/reversal witnesses pass all prescribed marginals. These are finite
+checks of the construction and inequalities, not an exhaustive search over
+real-valued distributions.
+
+Lean source was reviewed without compilation, as requested. No kernel,
+Comparator, NanoDa or external Palomar acceptance is claimed. The independent
+Challenge and Solution have matching statements; intentional holes occur
+only in the Challenge. Literature searches found no matching positive-
+confidence classification, but historical priority remains subject to
+further expert review.
+
+\begin{thebibliography}{9}
+\bibitem{nsw} M. P. Ng, M. Steel and N. C. Wormald.
+The difficulty of constructing a leaf-labelled tree including or avoiding
+given subtrees. \emph{Discrete Applied Mathematics} 98 (2000), 227--235.
+\href{https://doi.org/10.1016/S0166-218X(99)00160-2}{doi:10.1016/S0166-218X(99)00160-2}.
+Section 4, positive-confidence open problem.
+\bibitem{opatrny} J. Opatrn\'y. Total ordering problem.
+\emph{SIAM Journal on Computing} 8 (1979), 111--114.
+\href{https://doi.org/10.1137/0208008}{doi:10.1137/0208008}.
+\end{thebibliography}
+\end{document}
