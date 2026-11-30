@@ -1,0 +1,312 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\law}{\mathcal P}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\RR}{\mathsf R}
+\newcommand{\CFN}{\mathrm{CFN}}
+\title{Quantitative leaf-noise regularization of discrete phylogenetic paths}
+\author{The-Anh Vu-Le\thanks{Research direction by The-Anh Vu-Le; mathematical derivation,
+  manuscript and Lean draft prepared with OpenAI Codex. The draft has not been compiled.}}
+\date{November 29, 2026\quad---\quad Partial result for \texttt{garba2021.2}}
+\begin{document}
+\maketitle
+\begin{abstract}
+The discrete information geometry of phylogenetic forests is a length space, but
+the existence of a distance-realizing path between arbitrary forests remains unresolved.
+We give an explicit regularization certificate for paths that approach, or even meet,
+the excluded coincident-taxon boundary. Independent terminal-edge noise with flip
+probability $\sin^2 s$, $0<s\leq\pi/4$, preserves the internal model, makes every
+character probability at least $\sin^{2N}s$, and does not increase Hellinger length.
+Two explicit bridges restore the original endpoints at a combined length cost at
+most $2\sqrt N\,s$. The result holds for every number of taxa, every terminal-edge
+model class, and every finite-length path, including paths crossing topology boundaries.
+The proof consists of finite-state channel inequalities, exact binary-channel
+composition and bounds for every finite ordered partition. Each numbered result
+has a matching Lean source proof and independent Palomar target. This is an
+approximation certificate, not a proof that the original space is geodesic.
+\end{abstract}
+
+\section{Question, prior work and precise scope}
+Garba, Nye, Lueg and Huckemann~\cite{garba2021} ask whether their two intrinsic
+information metrics make wald space geodesic. Their Theorem~3.1 establishes the
+finite intrinsic metric in the discrete two-state model. Lueg et al.~\cite{lueg2024}
+subsequently prove geodesic existence for the Gaussian covariance geometry.
+The latter proof uses completeness in the affine-invariant metric on positive
+definite matrices. Its boundary behavior does not supply a proof for the discrete
+character metric.
+
+We use the unnormalized Hellinger convention of~\cite{garba2021}:
+\[
+ \HH(p,q)^2=\sum_x(\sqrt{p_x}-\sqrt{q_x})^2.
+\]
+For smooth positive probability curves, Fisher--Rao length is twice this
+Hellinger-induced length. Thus the endpoint cost below is $4\sqrt N\,s$ in the
+Fisher--Rao normalization. Hellinger distances between evolutionary character
+laws already appear in~\cite{garba2018}; contraction under stochastic maps is
+the classical data-processing inequality, not a new claim of this paper.
+
+The contribution here is the explicit combination of a probability floor, an
+endpoint-preserving path certificate and exact preservation of the terminal-edge
+model. The bound does not depend on the internal topology or on the number of
+edges. Literature searches for discrete wald geodesics, Hellinger metric
+completion and edge-product regularization found no source establishing this
+specific certificate or settling the discrete existence question. This bounded
+search is not a claim of exhaustive novelty certification.
+
+\paragraph{Formal boundary.}
+We formalize finite probability laws and the ordinary terminal-edge
+parametrization. An arbitrary class of joint internal laws is allowed; no
+closure, geodesic, compactness or optimization assumption is built into it.
+The relation to graph-theoretic wald space is the standard Markov model
+interpretation in~\cite{garba2021}, not a new formalized reconstruction theorem.
+We do not assert compact completion, intrinsic-distance equality between
+completions, existence of minimizers, or collision avoidance by a minimizer.
+
+\section{Channels and product noise}
+Let $A$ and $B$ be finite sets. A probability law $p$ satisfies $p_a\geq0$ and
+$\sum_a p_a=1$. A stochastic kernel $K$ satisfies $K_{ab}\geq0$ and
+$\sum_b K_{ab}=1$. Write $(pK)_b=\sum_a p_aK_{ab}$.
+
+\begin{lemma}[Finite-state inequalities]\label{lem:channels}
+For nonnegative finite vectors $p,q$ and a stochastic kernel $K$,
+$\HH(pK,qK)^2\leq\HH(p,q)^2$.
+For nonnegative kernels $K,J$ and nonnegative weights $p$,
+\[
+ \HH(pK,pJ)^2\leq\sum_a p_a\HH(K_{a\bullet},J_{a\bullet})^2.
+\]
+If $p$ is a law, then $pK$ is a law.
+\end{lemma}
+\begin{proof}
+Cauchy--Schwarz gives
+\[
+ \sum_i\sqrt{a_i b_i}\leq\sqrt{\sum_i a_i}\sqrt{\sum_i b_i}
+ \quad(a_i,b_i\geq0).
+\]
+Expanding the squares therefore shows
+$(\sqrt{\sum a_i}-\sqrt{\sum b_i})^2
+\leq\sum_i(\sqrt{a_i}-\sqrt{b_i})^2$.
+Apply this separately to every output column. For the first inequality use
+$a_i=p_iK_{ij}$ and $b_i=q_iK_{ij}$, factor $K_{ij}$ out of the squared
+square-root difference, then sum using the row sums of $K$.
+For the second use $a_i=p_iK_{ij}$ and $b_i=p_iJ_{ij}$ and factor $p_i$.
+The normalization claim follows by interchanging the two finite sums.
+All arguments include zero cells.
+\end{proof}
+
+For $N\geq0$, let $X_N=\{0,1\}^N$. Define
+\[
+ b_s(a,b)=\begin{cases}\cos s,&a=b,\\\sin s,&a\ne b,\end{cases}
+ \quad K_s(x,y)=\prod_{i=1}^N b_s(x_i,y_i)^2,
+ \quad\RR_s p=pK_s.
+\]
+Each coordinate is flipped independently with probability $\sin^2s$.
+The kernel is stochastic because $\cos^2s+\sin^2s=1$.
+
+\begin{lemma}[Exact affinity and a uniform angle bound]\label{lem:angles}
+For $s,t\in[0,\pi/4]$ and every input character $x$,
+\[
+ \HH(K_s(x,\cdot),K_t(x,\cdot))^2
+       =2-2\cos(s-t)^N.
+\]
+For every probability law $p$,
+\[
+ \HH(\RR_s p,\RR_t p)\leq\sqrt N\,|s-t|.
+\]
+Also $\RR_0p=p$, and $\HH(\RR_s p,\RR_s q)\leq\HH(p,q)$ for laws $p,q$.
+\end{lemma}
+\begin{proof}
+The square roots of $K_s(x,y)$ are the nonnegative products
+$\prod_i b_s(x_i,y_i)$. Summing the product of the two amplitudes over $y$
+factorizes into $N$ sums of two terms. Each sum equals
+$\cos s\cos t+\sin s\sin t=\cos(s-t)$.
+Expanding the Hellinger square gives the exact formula.
+For $c\in[0,1]$, induction gives $1-c^N\leq N(1-c)$, and
+$1-\cos u\leq u^2/2$. Lemma~\ref{lem:channels} with the shared law $p$
+therefore gives the stated bound after taking square roots.
+At zero the kernel is the identity; the final assertion is
+Lemma~\ref{lem:channels}.
+\end{proof}
+
+\section{Model preservation and a probability floor}
+An internal joint law $c$ assigns states to the attachment points of the $N$
+terminal edges. It need not have independent coordinates. For terminal flip
+probabilities $u_i\in[0,1/2]$, let
+\[
+ B_u(a,b)=\begin{cases}1-u,&a=b,\\u,&a\ne b,\end{cases}
+ \qquad P(c,u)_y=\sum_x c_x\prod_i B_{u_i}(x_i,y_i).
+\]
+Every CFN tree or forest distribution has this form: take the joint law of the
+terminal attachment states for $c$. Terminal length zero is permitted, and an
+infinite edge has flip probability $1/2$. If a labelled vertex is internal,
+first attach its observed copy with a zero-length terminal edge.
+These are ordinary representations of the model, not restrictions on the internal
+topology. For any class $\mathcal C$ of internal laws define
+$\mathcal M(\mathcal C)=\{P(c,u):c\in\mathcal C,\ u_i\in[0,1/2]\}$.
+
+\begin{proposition}[Terminal update and uniform positivity]\label{prop:model}
+For arbitrary $c$ and terminal rates $u_i$, put $v=\sin^2s$. Then
+\[
+ \RR_sP(c,u)=P(c,u'),\qquad u_i'=u_i+v-2u_iv.
+\]
+If $s\in[0,\pi/4]$ and $u_i\in[0,1/2]$, also $u_i'\in[0,1/2]$.
+Consequently $\RR_s$ preserves every class $\mathcal M(\mathcal C)$ with
+the same internal law $c$.
+For every probability law $p$ and every character $y$,
+\[
+ (\RR_sp)_y\geq(\sin^2s)^N.
+\]
+This is strictly positive when $s>0$.
+\end{proposition}
+\begin{proof}
+Multiplying two $2\times2$ binary-symmetric transition matrices replaces the
+flip probability by $u+v-2uv$. Finite product expansion and interchange of sums
+give the displayed identity for all $N$ simultaneously.
+The lower rate bound follows from
+$u(1-v)+v(1-u)\geq0$, and the upper bound from
+$(1-2u)(1-2v)\geq0$.
+For $0\leq s\leq\pi/4$, one has
+$0\leq\sin^2s\leq\cos^2s$. Thus every entry of $K_s$ is at least
+$(\sin^2s)^N$. Averaging its rows with the nonnegative weights $p_x$
+and using $\sum_xp_x=1$ proves the floor.
+\end{proof}
+
+\section{The path certificate}
+For a trajectory $\gamma:\mathbb R\to\law(X_N)$, say that $L$ is a
+\emph{length budget} on $[0,1]$ if for every finite ordered partition
+$0\leq t_0\leq\cdots\leq t_m\leq1$,
+\[
+ \sum_{j=0}^{m-1}\HH(\gamma(t_j),\gamma(t_{j+1}))\leq L.
+\]
+This uses the standard partition definition of metric length. The Lean
+definition uses an infinite monotone sequence whose first $m+1$ entries are
+the partition; every finite partition extends constantly.
+We give a chain of three paths, so there is no choice of a minimizing path
+hidden in the construction.
+
+\begin{theorem}[Explicit regularization certificate]\label{thm:certificate}
+Suppose $\gamma(t)$ is a probability law for $t\in[0,1]$ and has length
+budget $L$. For $s\in[0,\pi/4]$, set $p=\gamma(0)$, $q=\gamma(1)$ and
+\[
+ a(t)=\RR_{st}p,\qquad b(t)=\RR_s\gamma(t),\qquad
+ c(t)=\RR_{s(1-t)}q.
+\]
+These have matching endpoints
+\[
+ a(0)=p,\quad a(1)=b(0),\quad b(1)=c(0),\quad c(1)=q,
+\]
+and respective budgets $\sqrt N\,s$, $L$, $\sqrt N\,s$.
+Their total budget is $L+2\sqrt N\,s$.
+If $\gamma$ is continuous coordinatewise, all three paths are continuous.
+If $\gamma(t)\in\mathcal M(\mathcal C)$ throughout the unit interval, all
+three paths remain in $\mathcal M(\mathcal C)$.
+If $s>0$ and $p,q$ are strictly positive, all three paths are strictly
+positive throughout; the middle path has the uniform floor
+$(\sin^2s)^N$.
+\end{theorem}
+\begin{proof}
+The endpoint identities use $\RR_0=\mathrm{id}$.
+Every chord of $b$ is at most the corresponding chord of $\gamma$, by
+Lemma~\ref{lem:angles}, so its partition sums are at most $L$.
+The same lemma gives
+\[
+ \HH(a(u),a(v)),\ \HH(c(u),c(v))
+       \leq\sqrt N\,s|u-v|.
+\]
+For an ordered partition the increments telescope:
+$\sum_j(t_{j+1}-t_j)=t_m-t_0\leq1$.
+This proves both bridge budgets. Continuity follows directly from finite
+sums and products of continuous sine and cosine functions, and from linearity
+in the input law. Proposition~\ref{prop:model} preserves the model on the
+middle path and on both bridges, since $st,s(1-t)\in[0,\pi/4]$.
+For positive angles it also proves strict positivity. At the zero-angle
+end of a bridge, strict positivity is precisely the corresponding assumed
+endpoint condition.
+\end{proof}
+
+\begin{corollary}[Chosen error budget]\label{cor:error}
+If $2\sqrt N\,s\leq\varepsilon$, the certificate in
+Theorem~\ref{thm:certificate} has total budget at most $L+\varepsilon$.
+\end{corollary}
+\begin{proof}
+Add $L$ to the assumed scalar inequality and use the three budgets.
+\end{proof}
+
+In the CFN interpretation, the middle path therefore avoids every coincident
+taxon, even when the input path visits such a boundary. Positive terminal noise
+has a direct biological interpretation: each observation is passed through an
+additional independent symmetric substitution edge. The certificate can be
+used to regularize a proposed path before evaluating Fisher information or
+log-likelihood quantities with divisions by character probabilities. The floor
+is conservative and decays exponentially with $N$; no practical polynomial-time
+algorithm for evaluating all $2^N$ character probabilities is claimed.
+
+\section{Formal correspondence and remaining gate}
+The project pins Lean/Mathlib \texttt{v4.37.0-rc1}. Its source proofs use finite
+sums, products, elementary inequalities and the ordinary real trigonometric
+library. No result is assumed as a new axiom, and ordinary implementation modules
+contain no proof admission. \textbf{The Lean draft is source-reviewed and
+uncompiled.} No kernel, Comparator or NanoDa result is claimed.
+
+\begin{center}\small
+\begin{tabular}{p{0.20\linewidth}p{0.72\linewidth}}
+\toprule
+Paper result & Representative Lean declarations, namespace
+\texttt{CollisionRegularization}\\
+\midrule
+Lemma~\ref{lem:channels} & \texttt{push\_isLaw}, \texttt{channel\_contraction},
+\texttt{mixture\_contraction}\\
+Lemma~\ref{lem:angles} & \texttt{noise\_h2\_exact}, \texttt{regularize\_angle\_bound},
+\texttt{regularize\_zero}, \texttt{regularize\_contraction}\\
+Proposition~\ref{prop:model} & \texttt{regularize\_leafLaw},
+\texttt{regularize\_rates\_valid}, \texttt{regularize\_preserves\_leafModel},
+\texttt{regularize\_floor}, \texttt{regularize\_positive}\\
+Theorem~\ref{thm:certificate} & \texttt{regularize\_path\_certificate},
+\texttt{middle\_probability\_floor}, \texttt{bridge\_positive},
+\texttt{reverse\_bridge\_positive}, \texttt{three\_pieces\_preserve\_model},
+\texttt{middle\_continuous}, \texttt{left\_continuous}, \texttt{right\_continuous},
+\texttt{certificate\_total}\\
+Corollary~\ref{cor:error} & \texttt{certificate\_error}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Palomar Challenge restates exactly the definitions and theorem signatures;
+the Solution contains wrappers around these source proofs. Computational checks
+exercise exact rational channel composition and finite numerical partition sums.
+They are cross-checks, not a proof of path-length statements for every partition.
+
+\paragraph{What remains open.}
+The original discrete geodesic question is not settled. Near-minimizing positive
+paths may have a limit on the excluded collision boundary. The certificate makes
+their lengths arbitrarily close to the limiting path length, but cannot force
+a distance-realizing positive path to exist. A natural next route is to construct
+the intrinsic metric on the full compact edge-product character image, prove its
+compact length-space properties with explicit finite angle charts, and prove
+that a minimizer between positive endpoints can avoid collisions. Those steps,
+including the requisite completion and minimizer arguments, are outside the
+theorems of this package. They are recorded as future work, not claimed results.
+
+\begin{thebibliography}{9}
+\bibitem{garba2018} M. K. Garba, T. M. W. Nye and R. J. Boys.
+Probabilistic distances between trees. \emph{Systematic Biology} 67 (2018),
+320--327. \href{https://doi.org/10.1093/sysbio/syx080}{doi:10.1093/sysbio/syx080}.
+\bibitem{garba2021} M. K. Garba, T. M. W. Nye, J. Lueg and S. F. Huckemann.
+Information geometry for phylogenetic trees. \emph{Journal of Mathematical Biology}
+82 (2021), 19. \href{https://doi.org/10.1007/s00285-021-01553-x}{doi:10.1007/s00285-021-01553-x}.
+\bibitem{lueg2024} J. Lueg, M. K. Garba, T. M. W. Nye and S. F. Huckemann.
+Foundations of the wald space for phylogenetic trees.
+\emph{Journal of the London Mathematical Society} (2024).
+\href{https://doi.org/10.1112/jlms.12893}{doi:10.1112/jlms.12893}.
+\bibitem{moulton2004} V. Moulton and M. Steel. Peeling phylogenetic ``oranges''.
+\emph{Advances in Applied Mathematics} 33 (2004), 710--727.
+\href{https://doi.org/10.1016/j.aam.2004.03.003}{doi:10.1016/j.aam.2004.03.003}.
+\end{thebibliography}
+\end{document}
