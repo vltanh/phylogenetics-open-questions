@@ -1,0 +1,132 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathcal E}
+\newcommand{\Ocal}{\mathcal O}
+\newcommand{\Pcal}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\title{Joint filtered spaced-word evidence and calibrated placement weights:\\a finite-model answer and its limitations}
+\author{The-Anh Vu-Le\\\small AI-assisted mathematical research draft}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+App-SpaM uses either the number of filtered spaced-word matches or distances estimated from their mismatches; its 2021 discussion asks for a combined placement method with uncertainty weights. We give a single-likelihood approach that treats both outputs as dependent functions of the same observations. The general finite model preserves dependencies across references, yields normalized posterior edge probabilities and exactly calibrated Bayesian credible placement sets, and admits an $O(B|\E|)$-arithmetic evaluator given conditional observation probabilities. For an explicit filtered seed/binomial mismatch model, the joint sufficient statistic is the number of retained matches and their total mismatches, with the selection probability correctly present in the likelihood. An exact two-edge example has Bayes error $13/64$ using both signals versus $1/4$ using either alone. We also identify the limits of sufficiency under nucleotide-specific filtering and of identifiability after aggressive selection. This is a \textbf{Partial} result for the original App-SpaM engineering and accuracy question: the finite-model mathematical claims are complete, while estimation of realistic dependent hit laws, unknown read offsets, overlapping opportunities, parameter uncertainty and performance on actual datasets remain open. The accompanying Lean draft is source-reviewed and uncompiled.
+\end{abstract}
+
+\section{The source question and non-novelty boundary}
+Blanke and Morgenstern's App-SpaM~\cite{appspam} collects filtered spaced-word matches (SpaMs) for a query/reference pair, records their count, and estimates a Jukes--Cantor distance from mismatches at the don't-care positions. The implemented placement heuristics use either matches or distances; the paper asks for their combination and an expression of placement uncertainty. Their filtering uses an actual nucleotide-substitution score (HOXD70) rather than only a mismatch count. Thus naive binomial modelling of the \emph{retained} mismatches is not automatically correct. The reference tree is rooted and edge-weighted, but the paper's original output is one attachment position per query.
+
+Likelihood-based placement, Bayesian posterior normalization and credible sets are classical; we claim none of these as general inventions. In particular, likelihood-weight ratios were already standard in pplacer~\cite{pplacer}, and krepp~\cite{krepp} (2026) uses alignment-free k-mer pseudo-likelihood and likelihood-ratio evidence for genome-wide placement. A 2022 review~\cite{review} explicitly identifies App-SpaM's missing uncertainty. This paper's narrower result is an \emph{exactly specified model} for combining the two dependent App-SpaM summaries, an observation-level correlation-safe evaluator, strict finite risk separation, and a transparent boundary between genuine and merely model-based calibration. It does not claim a new generic Bayes formula, a biological improvement over krepp, or successful insertion into App-SpaM's released code.
+
+\section{The general joint-observation model}
+Let $\E$ be a finite nonempty set of candidate attachment edges (optionally edge/pendant-length grid points) with priors $\pi_e\ge0$, $\sum_e\pi_e=1$. For $i=1,\ldots,B$, suppose a finite observation $Z_i\in\Ocal_i$ has a \emph{joint} branch-conditional law
+\[
+ q_{e,i}(z)=\Pcal(Z_i=z\mid E=e),\qquad \sum_{z\in\Ocal_i}q_{e,i}(z)=1.
+\]
+We assume only that the $B$ units are independent \emph{conditional on the true edge}. Within each unit, $z$ may record all hit, score and mismatch categories against all references simultaneously. No independence across references is used or permitted without justification. If units overlap or a reference window is reused, the model must be enlarged to the full correlated law rather than pretending the units are independent. Their outcome alphabets may encode the actual HOXD70-based retention rule.
+
+Set $L_e(z_1,\ldots,z_B)=\prod_i q_{e,i}(z_i)$, $J_e(z)=\pi_e L_e(z)$, and $D(z)=\sum_eJ_e(z)$. On every observation with $D(z)>0$, output
+\[
+ \boxed{\quad w_e(z)=\frac{J_e(z)}{D(z)}.\quad} \tag{1}
+\]
+When $D(z)=0$, the supplied model has declared the input impossible; the implementation rejects it instead of silently assigning uniform confidence.
+
+\begin{theorem}[Joint-likelihood normalization and Bayes optimality]\label{thm:posterior}
+For every supported $z$, $w_e(z)\ge0$, $\sum_ew_e(z)=1$, and the MAP edge minimizes posterior zero--one loss. For any finite statistic $T(z)$, its optimal population Bayes error is
+\[
+ R(T)=1-\sum_t\max_e\sum_{z:T(z)=t}J_e(z), \tag{2}
+\]
+where zero-mass outcomes are harmless. In particular $R(T)\ge R(\mathrm{id})$, with equality if and only if each positive-mass fibre $T^{-1}(t)$ admits a common MAP edge for all its positive-mass outcomes.
+\end{theorem}
+\begin{proof}
+Normalizing the nonnegative joint masses proves the first identities. Conditional on $z$, decision $a$ has loss $1-w_a(z)$, minimized by a maximal posterior. Grouping joint masses by the observable statistic gives (2). For every fibre,
+$\max_e\sum_{z\in F}J_e(z)\le\sum_{z\in F}\max_eJ_e(z)$. Equality holds precisely when an edge maximizing the sum maximizes each summand (zero summands impose no restriction). Summing over fibres proves the assertion.
+\end{proof}
+
+\begin{theorem}[Exact calibration and credible placement sets]\label{thm:calibration}
+Fix an edge $e$ and a reported posterior value $r$. On the supported fibre $F_{e,r}=\{z:D(z)>0,\ w_e(z)=r\}$,
+\[
+ \sum_{z\in F_{e,r}}J_e(z)=r\sum_{z\in F_{e,r}}D(z). \tag{3}
+\]
+For a data-dependent subset $C(z)\subseteq\E$ of posterior mass at least $1-\delta$, $0\le\delta<1$, the model's prior-predictive missed-placement probability is at most $\delta$. Sorting edges by descending posterior and taking the shortest prefix crossing $1-\delta$ gives a minimum-cardinality such set, with deterministic edge-ID tie-breaking.
+\end{theorem}
+\begin{proof}
+On a supported observation $J_e(z)=w_e(z)D(z)$, so summing over a fibre proves (3). The conditional probability of missing $C(z)$ is $1-\sum_{e\in C(z)}w_e(z)\le\delta$. Averaging over $D(z)$ proves the bound. For each cardinality $k$, the $k$ largest weights have maximal total mass among all $k$-element sets, by exchange of an excluded larger weight for an included smaller one.
+\end{proof}
+
+The calibration is \emph{Bayesian marginal calibration under the supplied likelihood and prior}. It is neither a frequentist confidence guarantee for every fixed true edge nor robust to a misspecified error model. The evaluator takes conditional categorical laws as inputs; computing them from whole genomes, repeated seeds, unknown homology or uncertain substitution parameters can dominate all other work. Once supplied, weights cost $O(B|\E|)$ exact multiplications/additions plus $O(|\E|\log|\E|)$ comparisons for a shortest credible set. Arithmetic bit complexity is operand-dependent.
+
+\section{A joint count-and-distance special case with exact filter accounting}
+Consider $B$ conditionally independent opportunities per candidate, each with a seed (pattern-match) event of probability $s_e$ and $d\ge1$ independent don't-care mismatch indicators with probability $p_e$. Let $X\sim\operatorname{Binomial}(d,p_e)$ before filtering. Assume the score threshold accepts precisely mismatch-count categories $A\subseteq\{0,\ldots,d\}$, independent of the candidate. This \emph{count-based} filter is an explicit modelling restriction; HOXD70's identity-dependent filter belongs in the general model above, not automatically here. Set
+\[
+ \beta_e=\sum_{x\in A}\binom dxp_e^x(1-p_e)^{d-x}.
+\]
+The categorical observation is either a retained hit with $x\in A$ mismatches or ``none''. Its exact probabilities are
+\[
+ q_e(x)=s_e\binom dxp_e^x(1-p_e)^{d-x}\ (x\in A),\qquad
+ q_e(\bot)=1-s_e\beta_e.\tag{4}
+\]
+Let $N_x$ count accepted hits of class $x$, $M=\sum_{x\in A}N_x$ and $Q=\sum_{x\in A}xN_x$. The raw mismatch fraction is $Q/(dM)$ for $M>0$. In the unsaturated JC domain, the reported distance is a one-to-one transformation $d_{\rm JC}=-\tfrac34\log(1-\tfrac43Q/(dM))$. The count $M$ must be retained to recover $Q$, and $M=0$ is a separate no-distance outcome.
+
+\begin{theorem}[Filtered joint sufficiency; no double counting]\label{thm:sufficient}
+For independent opportunities with common $s_e,p_e,A$ and full mismatch-count categories, the likelihood of the retained histogram is
+\[
+ \Pcal_e((N_x)_x)=\frac{B!}{(B-M)!\prod_{x\in A}N_x!}
+ \left(\prod_{x\in A}\binom dx^{N_x}\right)
+ (1-s_e\beta_e)^{B-M}s_e^M p_e^Q(1-p_e)^{dM-Q}.\tag{5}
+\]
+Consequently $(M,Q)$ is sufficient for discriminating among the candidate edges under this model, and equation (1) may be calculated using the branch-dependent factor
+\[
+ (1-s_e\beta_e)^{B-M}s_e^M p_e^Q(1-p_e)^{dM-Q}.\tag{6}
+\]
+Equivalently, $\Pcal_e(M,Q)=\Pcal_e(M)\Pcal_e(Q\mid M)$; multiplying marginal count evidence by an \emph{unconditional} mismatch-distance likelihood need not be correct.
+\end{theorem}
+\begin{proof}
+The $B$ independent categorical outcomes have multinomial probabilities (4); collect exponents of $s_e,p_e$ and $1-p_e$ and write $B-M$ for the ``none'' count. The factorial and binomial factors depend on the observation but not on $e$, so they cancel between posterior candidates. Grouping histograms with the same $(M,Q)$ only multiplies (6) by a common nonnegative factor, preserving sufficiency. The chain-rule factorization is tautological, whereas multiplying two marginals generally ignores that the distance was computed \emph{only from retained matches}.
+\end{proof}
+
+For example, in one trial with $s=p=1/2$ and $d=1$, $A=\{0,1\}$, the true probability of no match and zero mismatches is $1/2$; multiplying their marginal probabilities gives $(1/2)(3/4)=3/8$. This explicit failure shows why two ``confidence scores'' from the same filtered matches cannot simply be multiplied.
+
+\begin{theorem}[Both signals can strictly improve placement]\label{thm:strict}
+There exists a two-edge model with equal priors, two opportunities, one don't-care position and no score rejection, in which the optimal Bayes errors are
+\[
+ R(M,Q)=\frac{13}{64},\qquad R(M)=\frac14,\qquad
+ R(Q/M\text{ or undefined})=\frac14.\tag{7}
+\]
+Namely take $(s_0,p_0)=(1/4,1/4)$ and $(s_1,p_1)=(3/4,1/2)$. Both probabilities lie inside the finite JC domain. Thus this mathematical model gives a strict advantage over either original App-SpaM summary alone.
+\end{theorem}
+\begin{proof}
+For one opportunity, the probabilities of ``none'', ``hit/match'' and ``hit/mismatch'' are respectively $(3/4,3/16,1/16)$ on edge 0 and $(1/4,3/8,3/8)$ on edge 1. For two opportunities, the unordered outcome multiplicities are $1,2,2,1,2,1$ for $\bot\bot$, $\bot0$, $\bot1$, $00$, $01$, $11$. The sums of the minima of the two branch-conditional probabilities over the six outcomes, grouped by $(M,Q)$, by $M$, and by the mismatch fraction (undefined when $M=0$), are respectively $13/32$, $1/2$, and $1/2$. With equal priors the Bayes risks are half those sums. The accompanying exact-fraction program independently enumerates both ordered outcomes.
+\end{proof}
+
+\section{What the two summaries cannot capture}
+\begin{proposition}[Two information-theoretic boundaries]\label{prop:boundary}
+(i) For $d=1$ and acceptance $A=\{0\}$, the pairs $(s,p)=(1/5,1/4)$ and $(3/10,1/2)$ have identical filtered observation laws but distinct biological mismatch probabilities. Thus without additional assumptions, the retained count/distance observations do not identify both parameters.
+(ii) Under an identity-dependent filter, $(M,Q)$ need not be sufficient. For instance, a single accepted transition mismatch and a single accepted transversion mismatch both give $(M,Q)=(1,1)$, but the categorical edge laws
+\[
+ (\bot,\text{transition},\text{transversion})=
+ (1/4,1/2,1/4),\quad(1/4,1/4,1/2)
+\]
+produce opposite posterior preferences. The full category variable is necessary to exploit this distinction.
+\end{proposition}
+\begin{proof}
+In (i), $\P(\text{accepted match})=s(1-p)=3/20$ for both parameter pairs and the only retained mismatch category is zero. In (ii), Bayes' formula gives posteriors $2/3$ versus $1/3$ for one candidate, depending on which mismatch category is observed.
+\end{proof}
+
+\section{Implementation, verification and remaining problems}
+The standard-library Python executable implements equation (1) with \texttt{fractions.Fraction}, exact credible sets, arbitrary joint categorical outcomes, finite risk calculations, and (4)--(6). It does not parse App-SpaM's FASTA results or enumerate actual HOXD70 scored hits. Its explicit-law interface is intentionally strict: nonnegative normalized priors and categorical rows, consistent slot counts and zero-evidence rejection. The independent checker uses complete finite enumeration of 80 random models (including zero-probability events), calibration identity checks, strict Bayes-risk calculations, and 1,091 count/sufficiency comparisons across score filters with $d\le3$. A separate joint-category case shows why a shared query induces dependence across references.
+
+The accompanying Lean draft defines finite joint masses and posterior denominators; it gives source-level proofs of normalization, likelihood algebra, finite calibration and minimax inequalities, and exact rational witnesses. Challenge and Solution modules are separately provided with pinned Mathlib and Palomar metadata. \textbf{These Lean files have not been elaborated or kernel checked}. The full multinomial sufficiency theorem, file parsers, the actual optimization code, large-joint-alphabet complexity and biological application are outside the formalized claims; see \texttt{PROOF\_MAP.md} for precise correspondence. Mathematical closure of the full original request would require joint emission models for real overlapping SpaMs and score filters, parameter estimation, unknown read/reference offsets, evolutionary model violations, practical calibration studies and comparisons against App-SpaM, pplacer and krepp. The present work is appropriately labelled \textbf{Partial} despite completing a sharply defined exact model.
+
+\begin{thebibliography}{9}
+\bibitem{appspam} M. Blanke and B. Morgenstern. App-SpaM: phylogenetic placement of short reads without sequence alignment. \emph{Bioinformatics Advances} 1(1):vbab027 (2021). \href{https://doi.org/10.1093/bioadv/vbab027}{doi:10.1093/bioadv/vbab027}.
+\bibitem{pplacer} F. A. Matsen, R. B. Kodner and E. V. Armbrust. pplacer: linear time maximum-likelihood and Bayesian phylogenetic placement of sequences onto a fixed reference tree. \emph{BMC Bioinformatics} 11:538 (2010). \href{https://doi.org/10.1186/1471-2105-11-538}{doi:10.1186/1471-2105-11-538}.
+\bibitem{krepp} A. O. B. Sapci et al. krepp: a k-mer-based maximum pseudo-likelihood method for estimating read distances and genome-wide phylogenetic placement. \emph{Genome Biology} 27:108 (2026). \href{https://doi.org/10.1186/s13059-026-03999-y}{doi:10.1186/s13059-026-03999-y}.
+\bibitem{review} Metagenomic analysis using phylogenetic placement---a review of the first decade. \emph{Frontiers in Bioinformatics} (2022). \href{https://doi.org/10.3389/fbinf.2022.871393}{doi:10.3389/fbinf.2022.871393}.
+\end{thebibliography}
+\end{document}
