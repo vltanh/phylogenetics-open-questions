@@ -1,19 +1,47 @@
-# Open questions in phylogenetics
+# Metric rigidity and ambiguity of normalized quartet profiles
 
-Research drafts on the questions that the papers of the [Formal Phylogenetics catalogue](https://formal-phylogenetics.vltanh.me/#questions) pose. Each draft has a manuscript, a Lean formalization of its main results and independent computational checks. [Questions](questions.tsv) · [Drafts](drafts.tsv)
+**Question:** `wqmc.3`, Avni–Cohen–Snir (2015), “Explore the properties of the weighted quartet fit measure wQfit.” This directory contributes precise positive-metric results; the broad catalogue question remains open.
 
-## The questions
+For each induced quartet, write `I` for its internal length and `P` for the sum of its four pendant lengths. The weighting studied here is
 
-The [question list](questions.tsv) gives every question the catalogue's papers pose, as their authors state them: the open problems a paper leaves and the further work it proposes, each read from the paper. A question is named by its paper's catalogue id and its place among that paper's questions, so `fischer2025-perfect.3` is the third question of Fischer et al. (2025). Each row gives the paper (hub, family, title, authors, year and link), whether the question is an open problem or further work, whether it is theoretical or experimental, the question and where the paper poses it, and what has become of it. A question is solved when a later published work settles it, claimed when a preprint or a draft here settles it, and partial when a case, a bound or a weaker form is settled; the row then says what is known and names the works that show it.
+\[
+ w=\frac{2I}{P+2I}.
+\]
 
-## The drafts
+The draft proves:
 
-Each directory is named after the question it was written for, then its topic. [fischer2025-perfect.3-fixing-taxon-extremum](fischer2025-perfect.3-fixing-taxon-extremum/) proves the conjecture that question records. A draft that answers a question another draft leaves open is an extension of that draft and lives in its directory: [steel1995.1-fitch-minimum-support](steel1995.1-fitch-minimum-support/) holds the worst topologies and the dyadic constants that its paper leaves open.
+- Every positive **balanced six-leaf tree** is determined, up to one common positive scale, by its complete normalized quartet profile.
+- Every positive **seven-leaf caterpillar** has the same property. Three actual leaf deletions give an exhaustive cover by rigid six-leaf restrictions, and the suppressed edges are recovered explicitly.
+- Some positive **six-leaf caterpillars** are not determined even up to scale. The exact family
+  `(1−25t,1−25t,12+15t,12+33t,1+29t,1+29t,1,1+2t,1+4t)`, for `−1/29<t<1/25`, has a constant fifteen-quartet profile. Distinct parameters are nonproportional and have weighted fit exactly one.
+- Two stated local quartet observations uniquely recover an attachment to a fixed internal edge; a replacement path sum and one quartet recover an attachment to a pendant edge.
 
-Each draft's README links its manuscript, Lean sources and reproduction commands. The paper identifies the parts of the result proved in Lean, the arguments supplied in the text and any independent computational evidence. Where the literature answered a question before the draft, the paper credits the published answer and describes the extension examined here.
+The score formula is verified against the primary TREE-QMC study implementation. That implementation uses empirical quartet weights. This draft explicitly supplies the metric weights above. **Their precise attribution to the original Avni full text remains unverified:** that full text and the author test archive could not be retrieved. The mathematical results are stated for the displayed normalization, and no source-identity assumption is hidden in a proof. See [SOURCES.md](SOURCES.md).
 
-The [draft list](drafts.tsv) gives each draft's directory and title, the question it was written for, the questions it settles and those it advances, and its review. A draft is Verified when it answers its question in the scope recorded in the last column, and Partial when a case, range, bound or model is established and part of the question remains open. The list also names the Lean modules and representative declarations of each draft.
+## Files
 
-## License
+- [Draft manuscript](docs/paper.tex), and rendered [PDF](docs/paper.pdf).
+- [Paper–Lean correspondence](docs/proof-map.md).
+- [Lean main statements](lean/WeightedFit/Main.lean); supporting modules contain the same proofs as the manuscript.
+- [Independent Palomar Challenge](lean/palomar/WeightedFit/Challenge.lean), [Solution](lean/palomar/WeightedFit/Solution.lean), [Comparator configuration](lean/palomar/WeightedFit/comparator.json), and [metadata](lean/formalization.yaml).
+- [Exact rational graph checks](checks/verify.py) and [symbolic restriction checks](checks/verify_geometry.py).
+- [Verification record](VERIFICATION.md) and [remaining research](RESEARCH.md).
 
-[Apache License 2.0](LICENSE).
+## Verification status
+
+The mathematical derivations and Lean source were reviewed by the research agent and a second agent. The independent exact checks pass. The proof library and Solution contain no `sorry`, `admit`, or custom axiom declarations; the Challenge has fifteen intentional theorem holes.
+
+**Lean has not been elaborated, compiled, or kernel-checked.** Comparator, NanoDa, and the supplied axiom-printing commands have not been executed. “Source-reviewed draft” is the verification level. The pinned Lean/Mathlib versions and manifest follow `fischer2025-perfect.3-fixing-taxon-extremum`.
+
+From this directory:
+
+```sh
+python checks/verify.py
+python checks/verify_geometry.py
+python lean/scripts/sync_challenge_defs.py --check
+python checks/source_audit.py
+```
+
+The first and third commands require only Python's standard library; the geometry check requires SymPy. The audit is a text-level package check, not a Lean checker. A future verifier can run the Lean build, Comparator, and NanoDa using the supplied pinned project; no such run is represented as complete here.
+
+The manuscript contains complete finite-coordinate theorems. A proposed extension to all positive binary trees on at least seven leaves is recorded in `RESEARCH.md`, with the missing formal graph normalization and restriction/extension bridge identified. It is not a theorem of the submitted paper.
