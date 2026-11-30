@@ -1,1 +1,2 @@
-import TkfComposition.Alphabet
+import TkfComposition.Joint
+import TkfComposition.NoInsertion

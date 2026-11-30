@@ -7,6 +7,10 @@ import all TkfComposition.Inverse
 import all TkfComposition.Jet
 import all TkfComposition.Fibres
 import all TkfComposition.Alphabet
+import all TkfComposition.Length
+import all TkfComposition.Joint
+import all TkfComposition.NoInsertionDefs
+import all TkfComposition.NoInsertion
 import all TkfComposition.Main
 import all TkfComposition.Solution
 

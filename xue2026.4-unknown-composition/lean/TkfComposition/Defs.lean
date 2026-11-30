@@ -147,4 +147,61 @@ def pointMass {α : Type*} [DecidableEq α] (M : ℝ) (p a : α → ℝ) : Prop 
   ∃ j : α, (∀ i, p i = if i = j then 1 else 0) ∧
     (∀ i, a i = if i = j then M else 0)
 
+/-- Value-one univariate third jet, with actual derivatives. -/
+@[ext] structure LengthJet where
+  n : ℝ
+  nn : ℝ
+  nnn : ℝ
+
+namespace LengthJet
+
+def unit : LengthJet := ⟨0, 0, 0⟩
+
+def mul (u v : LengthJet) : LengthJet :=
+  ⟨u.n + v.n, u.nn + 2 * u.n * v.n + v.nn,
+    u.nnn + 3 * u.nn * v.n + 3 * u.n * v.nn + v.nnn⟩
+
+def second (u : LengthJet) : ℝ := u.nn - u.n ^ 2
+def third (u : LengthJet) : ℝ := u.nnn - 3 * u.nn * u.n + 2 * u.n ^ 3
+def affine (a : ℝ) : LengthJet := ⟨a, 0, 0⟩
+def geometric (c : ℝ) : LengthJet := ⟨c, 2 * c ^ 2, 6 * c ^ 3⟩
+def family (β c : ℝ) : LengthJet := mul (affine (h β c)) (geometric c)
+
+end LengthJet
+
+/-- Third jet of the actual product of M length-family PGFs. -/
+def rootLengthJet (β c : ℝ) : ℕ → LengthJet
+  | 0 => LengthJet.unit
+  | M + 1 => LengthJet.mul (LengthJet.family β c) (rootLengthJet β c M)
+
+def thirdLength (M β c : ℝ) : ℝ := 2 * M * (c ^ 3 + h β c ^ 3)
+def lengthObservable (M β c : ℝ) : ℝ × ℝ × ℝ :=
+  (meanLength M β, secondLength M β c, thirdLength M β c)
+def lengthJetObservable (M : ℕ) (β c : ℝ) : ℝ × ℝ × ℝ :=
+  ((rootLengthJet β c M).n, (rootLengthJet β c M).second,
+    (rootLengthJet β c M).third)
+
+def recoverLengthBeta (mean second third : ℝ) : ℝ :=
+  Real.sqrt (2 * third / mean - 3 * (second / mean) ^ 2)
+def recoverLengthC (mean second third : ℝ) : ℝ :=
+  (recoverLengthBeta mean second third + second / mean) / 2
+def recoverAncestorLength (mean second third : ℝ) : ℝ :=
+  mean / recoverLengthBeta mean second third
+
+/-- Scaled insertion/deletion parameterization, including the critical case. -/
+def indelBeta (birth death : ℝ) : ℝ := Real.exp (birth - death)
+def indelC (birth death : ℝ) : ℝ :=
+  if birth = death then birth
+  else birth * (Real.exp (birth - death) - 1) / (birth - death)
+def recoverBirth (β c : ℝ) : ℝ :=
+  if β = 1 then c else c * Real.log β / (β - 1)
+def recoverDeath (β c : ℝ) : ℝ := recoverBirth β c - Real.log β
+
+/-- Joint observables are actual products of family jets of an arbitrary root.
+The first component contains the first three length factorial cumulants. -/
+def jointRootObservable {α : Type*} [DecidableEq α]
+    (root : List α) (β c : ℝ) (p : α → ℝ) (d : ℝ) :
+    (ℝ × ℝ × ℝ) × (α → ℝ × ℝ × ℝ) :=
+  (lengthJetObservable root.length β c, fun i => rootObservable i β c (p i) d root)
+
 end TkfComposition

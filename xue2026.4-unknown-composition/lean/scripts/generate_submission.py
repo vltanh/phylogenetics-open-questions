@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
+DEFINITION_MODULES = ["Defs", "NoInsertionDefs"]
 TARGETS = [
     ("Jet", "family_backward_identity", "birth μ ν β c d r z hden"),
     ("Jet", "family_initial", "r z"),
@@ -41,7 +42,49 @@ TARGETS = [
     ("Fibres", "no_insertion_collision", "M β s w"),
     ("Fibres", "empty_pgf", "β c p d s w"),
     ("Moments", "composition_error_bound", "hM hβ hc mean cross mean' cross'"),
+    ("Length", "length_geometric_inverse_jet", "c"),
+    ("Length", "length_cumulants_add", "u v"),
+    ("Length", "length_family_jet", "β c"),
+    ("Length", "root_length_jet_moments", "M β c"),
+    ("Length", "length_discriminant", "hM hβ c"),
+    ("Length", "length_beta_inverse", "hM hβ c"),
+    ("Length", "length_c_inverse", "hM hβ c"),
+    ("Length", "ancestor_length_inverse", "hM hβ c"),
+    ("Length", "length_fibres", "hM hL hβ hγ"),
+    ("Length", "indel_c_pos", "hb"),
+    ("Length", "scaled_indel_inverse", "birth death"),
+    ("Length", "critical_indel_inverse", "rate"),
+    ("Joint", "joint_root_fibres", "root root' hroot hroot' hβ hγ hc hk hd he hp hq hsum"),
+    ("Joint", "all_root_fibres", "root root' hβ hγ hc hk hd he hp hq hsum"),
+    ("Joint", "joint_scaled_root_fibres", "root root' birth death substitution birth' death' substitution' p q hroot hroot' hb hb' hp hq hsum"),
+    ("NoInsertion", "count_family_jet", "c p u"),
+    ("NoInsertion", "root_count_jet_moments", "i β c p d root"),
+    ("NoInsertion", "no_birth_root_observable", "i β p d root"),
+    ("NoInsertion", "no_birth_mean", "M a β p d"),
+    ("NoInsertion", "no_birth_spread", "M a β p d"),
+    ("NoInsertion", "no_birth_skew", "M a β p d"),
+    ("NoInsertion", "no_birth_discriminant", "M a β p d"),
+    ("NoInsertion", "no_birth_spread_zero_iff", "hd"),
+    ("NoInsertion", "no_birth_spread_pos_iff", "ha haM hd"),
+    ("NoInsertion", "no_birth_decay_inverse", "hM ha haM hd β p"),
+    ("NoInsertion", "no_birth_count_inverse", "hM ha haM hd β p"),
+    ("NoInsertion", "no_birth_composition_inverse", "hM ha haM hd hβd p"),
+    ("NoInsertion", "no_birth_no_reset", "M a β p"),
+    ("NoInsertion", "no_birth_family_pgf", "β d r z"),
+    ("NoInsertion", "no_birth_no_reset_pgf", "a b β p q s w"),
+    ("NoInsertion", "no_birth_endpoint_pgf", "M β p d s w"),
+    ("NoInsertion", "no_birth_endpoint_cumulants", "ha β p d"),
+    ("NoInsertion", "no_birth_endpoint_equal", "hM ha hb hu"),
+    ("NoInsertion", "no_birth_fibres", "hM ha haM hb hbM hd he"),
+    ("NoInsertion", "no_birth_mixed_alphabet_fibres", "a b p q hM ha haM hb hbM hinterior hd he"),
 ]
+
+def canonical_definitions():
+    pieces = []
+    for module in DEFINITION_MODULES:
+        text = (ROOT / f"TkfComposition/{module}.lean").read_text()
+        pieces.append(text[text.index("namespace TkfComposition"):].rstrip() + "\n")
+    return "\n".join(pieces)
 
 def definition_inventory(definitions):
     """Record concrete declarations; these are not Comparator definition holes."""
@@ -86,8 +129,7 @@ def definition_inventory(definitions):
 
 
 def outputs():
-    definitions = (ROOT / "TkfComposition/Defs.lean").read_text()
-    definitions = definitions[definitions.index("namespace TkfComposition"):]
+    definitions = canonical_definitions()
     challenge = "import Mathlib\n\nnoncomputable section\nopen scoped BigOperators\n\n"
     challenge += "/- Independent specification: no proof-library imports. -/\n\n"
     challenge += "-- BEGIN SHARED DEFINITIONS\n" + definitions

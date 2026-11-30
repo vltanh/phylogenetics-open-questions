@@ -11,7 +11,7 @@
 \newcommand{\Cov}{\operatorname{Cov}}
 \newcommand{\Var}{\operatorname{Var}}
 \newcommand{\one}{\mathbf 1}
-\title{Unknown composition is identifiable from second count moments\newline in a reset-substitution indel model}
+\title{Joint recovery of composition and mutation rates\newline from low-order count moments in an indel model}
 \author{The-Anh Vu-Le}
 \date{Research draft, 29 November 2026}
 \begin{document}
@@ -20,8 +20,10 @@
 Xue, Legried and Fan ask whether the equilibrium composition, ancestral
 one-mer count and substitution rate can be jointly identified when the
 composition is unknown. We give an explicit inverse using only first and
-second count moments, conditional on the ancestral length and indel
-parameters specified in their question. The inverse applies to every
+second count moments when ancestral length and indel parameters are known.
+Combining it with a regular three-length-moment inverse removes those known
+inputs: ancestral length, composition, all ancestral counts and all scaled
+mutation rates are jointly recovered. The inverse applies to every
 finite alphabet under their reset-substitution model, with positive insertion
 and a nonempty fixed ancestor. Each reset probability is obtained by a
 linear formula involving covariance with the total length. One positive
@@ -29,8 +31,10 @@ quadratic root then determines the substitution attenuation, and the
 ancestral counts follow linearly. We classify all exceptional fibres:
 only a reset distribution concentrated on one symbol, with an ancestor
 consisting entirely of that symbol, makes the substitution rate invisible.
-The result includes the critical birth--death case. First moments alone
-do not suffice, and zero insertion admits full-law collisions. The package
+The result includes critical birth--death and zero-deletion cases. First moments alone
+do not suffice. At zero insertion, third count moments recover a mixed
+ancestor and attenuation; composition is recovered unless substitution
+also vanishes. We classify the remaining binary boundary fibres. The package
 contains a concrete jet derivation, an inverse implementation, and an
 uncompiled Lean proof draft of the stated algebraic results.
 \end{abstract}
@@ -53,9 +57,9 @@ $\nu$ to a new symbol drawn from a probability vector
 $\pi=(\pi_i)_{i\in\mathcal A}$. A newborn symbol is independently drawn
 from the same $\pi$. There is no immortal link. The fixed ancestral word
 has length $M\geq1$ and count vector $m=(m_i)$, with $\sum_i m_i=M$.
-We assume $t>0$, $\lambda>0$, $\mu>0$ and finite $\nu\geq0$.
+We assume $t>0$, $\lambda>0$, $\mu\geq0$ and finite $\nu\geq0$.
 Thus the result includes the source's strictly positive substitution rates
-and their zero-rate boundary. It concerns reset substitutions (the
+and their zero-rate boundaries. It concerns reset substitutions (the
 equal-input model), not arbitrary substitution matrices or long indels.
 
 Put
@@ -70,10 +74,14 @@ Put
 In every case $\beta,c,d>0$. The mathematical inverse below only requires
 these inequalities; it is valid on a larger algebraic domain than the
 probabilistically admissible parameters. In particular the formulas are
-regular at $\lambda=\mu$. We take $M,\beta,c$ as known, exactly as permitted
-by the question's known ancestral length and indel parameters.
-Learning those quantities from length moments is the separate task already
-treated in~\cite{XLF}.
+regular at $\lambda=\mu$. We first take $M,\beta,c$ as known, exactly as
+permitted by the question. We then remove that assumption by combining the
+new composition inverse with three-length-moment identification, already
+proved off criticality in Theorem~2 of~\cite{XLF}. The simplified length
+parameterization below includes the critical and zero-deletion boundaries;
+we credit the existing length result rather than claiming it as a separate
+new solution. Related critical length work is recorded in the earlier
+repository draft~\cite{PriorCritical}.
 
 Write $C_i$ for the descendant count of symbol $i$ and
 $N=\sum_i C_i$. Define the observable factorial cumulants
@@ -83,7 +91,7 @@ $N=\sum_i C_i$. Define the observable factorial cumulants
  K_{Ni}&=\Cov(N,C_i)-u_i,&
  K_{NN}&=\Var(N)-\E N.
 \end{align*}
-Only the three summaries $(u_i,K_{Ni},K_{ii})$ for each symbol are needed.
+With known indel inputs, only $(u_i,K_{Ni},K_{ii})$ for each symbol are needed.
 In particular a full $|\mathcal A|$-by-$|\mathcal A|$ covariance matrix
 need not be stored.
 
@@ -265,6 +273,99 @@ PGF depends only on the counts. The logarithm identity in
 Theorem~\ref{thm:inverse} recovers the scaled substitution rate.
 \end{proof}
 
+\subsection*{Removing the known length and indel parameters}
+
+Let $\ell=\E N$ and let the third length factorial cumulant be
+\[
+ K_3=\E[N(N-1)(N-2)]-3\E[N(N-1)]\ell+2\ell^3.
+\]
+Together with $K_2=K_{NN}$, these summaries require only moments of order
+at most three of the observed total count. The next lemma is a simplified
+form of the known length inverse, with its singular-looking rate-ratio
+parameterization replaced by $(\beta,c)$.
+
+\begin{lemma}[Length inverse in regular coordinates]\label{lem:length}
+For the actual length-family PGF $(1+hs)/(1-cs)$ and a root of length $M$,
+\[
+ \ell=M\beta,\qquad K_2=M(c^2-h^2),\qquad K_3=2M(c^3+h^3).
+\]
+If $M,\beta>0$, these three quantities determine $M,\beta,c$ uniquely:
+\begin{equation}\label{eq:lengthinverse}
+ \beta=\sqrt{\frac{2K_3}{\ell}-3\left(\frac{K_2}{\ell}\right)^2},
+ \qquad c=\frac{\beta+K_2/\ell}{2},\qquad M=\frac{\ell}{\beta}.
+\end{equation}
+Writing $b=\lambda t$ and $m=\mu t$, the scaled indel rates are
+\begin{equation}\label{eq:rateinverse}
+ b=\begin{cases}c\log\beta/(\beta-1),&\beta\ne1,\\c,&\beta=1,
+ \end{cases}
+ \qquad m=b-\log\beta.
+\end{equation}
+These identities include $\lambda=\mu$ and $\mu=0$.
+\end{lemma}
+
+\begin{proof}
+For a value-one univariate third jet, multiplication uses the ordinary
+derivative product rule. Its logarithmic derivatives are
+$f'$, $f''-(f')^2$ and $f'''-3f''f'+2(f')^3$.
+The inverse denominator has jet $(c,2c^2,6c^3)$; multiplying by the affine
+numerator yields cumulants $\beta$, $c^2-h^2$, $2(c^3+h^3)$.
+They add over the $M$ actual family factors. This cubic-jet calculation and
+the induction over the root length are included in Lean.
+
+Put $a_2=K_2/\ell=2c-\beta$. Direct expansion gives
+$2K_3/\ell-3a_2^2=\beta^2$. Positivity of $\beta$ selects exactly one
+square root, after which $c$ and $M$ follow. Finally
+$\log\beta=b-m$ and
+$c=b(\beta-1)/(b-m)$ off criticality, proving
+\eqref{eq:rateinverse}. At $b=m$ the definition is $c=b$, so the same
+inverse has the displayed critical branch.
+\end{proof}
+
+\begin{theorem}[Joint fibres with no known mutation parameters]\label{thm:joint}
+For arbitrary ancestral words, augment the per-symbol summaries
+$(u_i,K_{Ni},K_{ii})$ by $(\ell,K_2,K_3)$. Consider two parameter sets with
+positive insertion, finite scaled rates and nonnegative deletion and
+substitution. The augmented summaries coincide if and only if either both
+ancestors are empty, or both are nonempty and
+\[
+ M=M',\quad \lambda t=\lambda't',\quad \mu t=\mu't',\quad
+ \pi=\pi',\quad m_i=m_i'\ \ (i\in\mathcal A),
+\]
+and either $\nu t=\nu't'$ or the common reset distribution and ancestor
+are concentrated on the same symbol. Thus every scaled rate, composition
+and ancestral count is jointly identifiable outside the stated exception.
+The two root lengths and indel parameters need not be equal in advance.
+\end{theorem}
+
+\begin{proof}
+An empty ancestor gives zero summaries. A nonempty ancestor has
+$\ell=M\beta>0$, so these cases cannot be confused. For two nonempty
+roots, Lemma~\ref{lem:length} first identifies $M,\beta,c$ and the two
+scaled indel rates. Theorem~\ref{thm:fibres} then identifies the reset
+distribution, counts and attenuation, with precisely its silent
+exception. Since $d=e^{-(\mu+\nu)t}$, the identified $\mu t$ converts
+attenuation equality to scaled substitution-rate equality. Conversely,
+equal identified parameters give equal family products; in the silent
+case the full PGF is independent of substitution. Empty roots are
+absorbing and carry no rate or composition information.
+\end{proof}
+
+This strengthens the unknown-composition answer by removing every known
+mutation parameter. It identifies scaled rates, not absolute time and
+absolute rates separately. It remains population-moment identification,
+not exact parameter recovery from one realized count vector. Ancestral
+order remains invisible to one-mer counts.
+
+\paragraph{Consequence for the published full-sequence theorem.}
+On the original binary domain $0<\pi_0<1$, $\lambda,\mu,\nu>0$ and
+$\lambda\ne\mu$, the full descendant sequence law contains the count
+summaries and hence identifies all inputs of the ordered reconstruction
+in Theorem~4 of~\cite{XLF}. Applying that published theorem then identifies
+the ordered ancestral sequence without assuming $\pi_0$ known. This uses
+the full sequence law, not count data alone. The published ordered
+reconstruction is background outside the finite-jet Lean targets; no
+extension of that step to critical or zero-deletion cases is asserted here.
+
 \section{Computation, sharp assumptions and stability}
 
 The inverse uses $O(q)$ arithmetic operations and one square root for
@@ -276,6 +377,15 @@ If there is no such coordinate, report the silent fibre. Finally recover
 all counts. This is an arithmetic-operation statement, not a bit-complexity
 claim. A numerically preferable positive-root formula for $B\geq0$ is
 $2S/(\sqrt{B^2+4AS}+B)$; the implementation uses it to avoid subtraction.
+When the indel inputs are unknown, first apply \eqref{eq:lengthinverse}
+and \eqref{eq:rateinverse}. This adds one square root and logarithm to the
+same $O(q)$ summary computation. The joint reference inverse checks the
+positive integer value of $M$, positivity of $\beta,c$, and the physical
+constraint $\beta\leq1+c$ exactly for rational inputs. The latter is
+equivalent to nonnegative deletion when $c>0$. It checks consistency
+between the length and count summaries before invoking the count inverse.
+Logarithms and an irrational attenuation are evaluated at high precision;
+this is not a noisy-moment fitting procedure.
 
 \begin{proposition}[Sharpness and composition sensitivity]\label{prop:sharp}
 First moments alone do not jointly identify $p$ and $d$, even with
@@ -316,10 +426,111 @@ shows why conditioning deteriorates as insertion tends to zero.
 The theorem does not assert a uniform finite-sample guarantee near that
 boundary or near a silent model.
 
+\section{The zero-insertion boundary}
+
+In this section allow $\lambda=0$. Then $c=0$ and
+$\beta=e^{-\mu t}$ is the survival probability. Lemma~\ref{lem:length}
+still identifies $M,\beta$ from the length cumulants. For one distinguished
+symbol, the two affine family slopes are
+\[
+ v_0=(\beta-d)p,\qquad v_1=(\beta-d)p+d,
+ \qquad 0<d\leq\beta.
+\]
+We now use the third count factorial cumulant $K_{iii}$, in addition to
+$u$ and $K_{ii}$. Its concrete family-jet value, valid also for positive
+insertion, is
+\[
+ K_{iii}=2\{a v_1^3+(M-a)v_0^3+M(cp)^3\}.
+\]
+It follows by the same cubic product rule as the length calculation, with
+an actual induction over the ancestral symbols.
+
+\begin{lemma}[Two-slope inverse at zero insertion]\label{lem:nobirth}
+Put $S_2=-K_{ii}$, $S_3=K_{iii}/2$ and define
+\[
+ V=MS_2-u^2,\qquad T=M^2S_3-3MuS_2+2u^3.
+\]
+Then
+\[
+ u=M(\beta-d)p+ad,\quad V=a(M-a)d^2,\quad T=V(M-2a)d.
+\]
+For $M>0$ and $0<a<M$, one has $V>0$ and the unique inverse is
+\begin{equation}\label{eq:nobirthinverse}
+ d=\frac{\sqrt{T^2+4V^3}}{MV},\qquad
+ a=\frac{M-T/(Vd)}2,\qquad
+ p=\frac{u-ad}{M(\beta-d)}\quad(d\ne\beta).
+\end{equation}
+Moreover, $V=0$ if and only if $a\in\{0,M\}$.
+\end{lemma}
+\begin{proof}
+At $c=0$, $u=av_1+(M-a)v_0$, $S_2=av_1^2+(M-a)v_0^2$,
+and $S_3=av_1^3+(M-a)v_0^3$. Expanding their centered combinations gives
+the displayed identities and
+$T^2+4V^3=(MVd)^2$. With $M,V,d>0$, the square root is $MVd$,
+which proves the first formula. The other two follow by division in the
+skew and mean identities. The zero-spread claim follows from
+$a(M-a)d^2=0$ and $d>0$.
+\end{proof}
+
+\begin{theorem}[Complete scalar and binary boundary fibres]\label{thm:nobirth}
+Fix $M,\beta>0$ and compare two triples $(a,p,d)$ and $(a',p',d')$ with
+$a,a'\in[0,M]$ and $d,d'>0$. At zero insertion their count-cumulant
+triples $(u,K_{ii},K_{iii})$ coincide exactly in either of these cases:
+\begin{enumerate}
+\item $0<a<M$, $a=a'$, $d=d'$, and either $p=p'$ or $d=\beta$;
+\item $a,a'\in\{0,M\}$ and their means $u,u'$ agree.
+\end{enumerate}
+For actual binary ancestors and probability parameters, these are also
+the full joint count-law fibres once $M,\beta$ are fixed.
+\end{theorem}
+\begin{proof}
+The observable spread distinguishes the interior from the endpoints.
+In the interior, \eqref{eq:nobirthinverse} identifies $d,a$.
+The mean then identifies $p$ unless $d=\beta$, in which case the three
+cumulants are $(a\beta,-a\beta^2,2a\beta^3)$ and are independent of $p$.
+At an endpoint, all $M$ slopes agree: the cumulants are
+$(u,-u^2/M,2u^3/M^2)$, so the mean is the complete invariant.
+
+For the full-law claim, in total-length/count coordinates the endpoint
+PGF is $(1+\beta s+vw)^M$, where $v=u/M$. At $d=\beta$ the two family
+slopes are $0$ and $\beta$, independent of composition. These exact PGF
+identities are included in Lean. The converse follows because equality
+of laws implies equality of the displayed moments.
+\end{proof}
+
+\begin{corollary}[Two mixed ancestral compositions]\label{cor:nobirthalphabet}
+Consider two nonmonochromatic ancestral count vectors on a finite alphabet,
+both of total length $M>0$. Equality of all per-symbol third-order count
+cumulant triples at zero insertion holds if and only if the count vectors
+and $d$ agree, and either the reset vectors agree or $d=\beta$.
+Thus with positive substitution, a mixed ancestor still gives joint
+identification without insertion. With zero substitution, the reset
+distribution is invisible.
+\end{corollary}
+\begin{proof}
+Some coordinate has count strictly between zero and $M$, identifying $d$.
+Each other coordinate is either interior, where the inverse identifies
+its count, or has zero spread, where the count is zero since neither
+ancestor is monochromatic. If $d\ne\beta$, the coordinate means identify
+all reset probabilities. At $d=\beta$ the full family laws never use them.
+The formal alphabet statement explicitly preserves the hypothesis that
+every coordinate count is less than $M$ on both sides.
+\end{proof}
+
+For a monochromatic alphabet root of symbol $j$, the general family
+identity is $f_j(z)=1-\beta+(\beta-d)r+d z_j$.
+Thus its full PGF is
+$(1-\beta+\sum_i v_i z_i)^M$, with
+$v_i=(\beta-d)\pi_i+d\one\{i=j\}$; the mean vector determines $v$.
+This describes the confounding on that stratum. The executable joint
+inverse targets positive insertion; the zero-insertion inverse and
+boundary classifications have separate exact finite-law checks.
+
 \section{Formal correspondence and research status}
 
 The Lean draft proves the concrete map, its inverse, complete scalar and
-finite-alphabet fibres, the root-list jet bridge, the PGF backward-equation
+finite-alphabet fibres, the second- and third-jet root bridges, the joint
+all-root and scaled-rate fibres, the PGF backward-equation
 residual, and the sharpness and perturbation identities. It contains no
 proof admissions or additional axioms. The independently stated Palomar
 Challenge has intentional theorem placeholders; the Solution supplies
@@ -329,7 +540,7 @@ Comparator run was performed for this draft.
 The probability construction, the standard correspondence between PGFs
 and the backward equations, and the interpretation of derivatives as
 factorial cumulants are mathematical background. The Lean code checks
-the explicit residual and ordinary second-jet algebra; it does not
+the explicit residual and ordinary second- and third-jet algebra; it does not
 construct the continuous-time process. The reference Python inverse is
 not extracted from Lean. The all-alphabet statement is specific to reset
 substitution and single-site indels. These limits do not affect the
@@ -346,6 +557,12 @@ Lemma~\ref{lem:jet} & \texttt{family\_backward\_identity}, \texttt{root\_jet\_mo
 Theorem~\ref{thm:inverse} & \texttt{composition\_inverse}, \texttt{rate\_inverse\_*}, \texttt{count\_inverse}\\
 Theorem~\ref{thm:fibres} & \texttt{scalar\_fibres}, \texttt{alphabet\_point\_fibres}\\
 Corollary~\ref{cor:word} & \texttt{root\_fibres}, \texttt{root\_composition\_inverse}\\
+Lemma~\ref{lem:length} & \texttt{root\_length\_jet\_moments}, \texttt{length\_*\_inverse}\\
+ & \texttt{scaled\_indel\_inverse}, \texttt{critical\_indel\_inverse}\\
+Theorem~\ref{thm:joint} & \texttt{all\_root\_fibres}, \texttt{joint\_scaled\_root\_fibres}\\
+Lemma~\ref{lem:nobirth} & \texttt{root\_count\_jet\_moments}, \texttt{no\_birth\_*\_inverse}\\
+Theorem~\ref{thm:nobirth} & \texttt{no\_birth\_fibres}, \texttt{no\_birth\_endpoint\_pgf}\\
+Corollary~\ref{cor:nobirthalphabet} & \texttt{no\_birth\_mixed\_alphabet\_fibres}\\
 Proposition~\ref{prop:sharp} & \texttt{first\_moment\_collision}, \texttt{no\_insertion\_collision},\\
  & \texttt{empty\_pgf}, \texttt{composition\_error\_bound}\\
 \bottomrule
@@ -369,5 +586,12 @@ Journal of Computational Biology, online 17 November 2026.
 Accessible author manuscript:
 \href{https://arxiv.org/abs/2410.09620}{arXiv:2410.09620},
 especially Definition~1, Proposition~2, Section~4.2 and Appendix~7.2.1.
+\bibitem{PriorCritical}
+The-Anh Vu-Le and OpenAI Codex agents.
+\emph{Critical TKF moment inversion}, earlier repository research draft,
+question \texttt{thatte2006.4}, PR~42 (2026).
+\href{https://github.com/vltanh/phylogenetics-open-questions/pull/42}{Repository record}.
+This related critical birth--death--immigration work is credited prior work;
+the present question concerns the unknown composition in the no-immortal-link model.
 \end{thebibliography}
 \end{document}

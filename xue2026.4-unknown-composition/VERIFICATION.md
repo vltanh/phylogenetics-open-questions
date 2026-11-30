@@ -1,5 +1,8 @@
 # Verification record
 
+Research draft dated 29 November 2026. This record covers the strengthened joint
+inverse and zero-insertion boundary, as well as the original conditional result.
+
 ## Completed checks
 
 - Five symbolic identities from direct differentiation of the explicit PGF and its backward ODE.
@@ -8,11 +11,19 @@
 - 84 exact evaluations of the full no-insertion PGF collision, including empty roots.
 - Four invalid exact-moment inputs rejected by the reference inverse.
 - Independent generator calculation: 21 cases, using the original birth, death and reset transition rules rather than the PGF formula. The cases include one through four symbols, subcritical/critical/supercritical lengths, zero substitution, zero reset coordinates, informative point-mass boundaries and silent models.
-- Canonical-definition and 29-target signature synchronization; no substantive source proof holes or custom axioms.
+- Independent cubic length generator: symbolic derivation from the birth/death jumps and 24 matrix-exponential cases, covering subcritical, critical, supercritical, zero-deletion, zero-insertion and near-critical lengths.
+- 22 full joint inverse cases, including empty roots, criticality, silent roots, zero deletion/substitution and an irrational attenuation. Four incompatible length inputs and a noninteger ancestral-count perturbation of size `10^-80` were rejected exactly.
+- Zero-insertion verification: three symbolic identities; 600 complete joint binary-count laws constructed by convolution; 20,550 exact moment/full-law fibre comparisons; 300 mixed-root inverse cases; and 740 nontrivial equal-law comparisons.
+- Canonical-definition and 64-target signature synchronization across 12 proof/Solution files; no substantive source proof holes, custom axioms, `unsafe` declarations or `native_decide` shortcuts.
 - Official `formalization.yaml` v0.4 schema and pinned dependency validation.
-- The paper was compiled; all five rendered pages were visually reviewed, with no clipping or overflow observed.
+- The paper was compiled twice without LaTeX warnings; all nine rendered pages were visually reviewed, with no clipping or overflow observed.
 
-The research agent reviewed every proof module; the coordinating agent independently checked the PGF, inverse and original generator. The deterministic archive and per-file manifest were regenerated after the final source and PDF review.
+The research agent reviewed every proof module. The coordinating agent
+independently checked the PGF, inverse, original generator, cubic length inverse
+and joint rate/fibre reasoning, and developed the zero-insertion proofs for
+independent integration review. Source review included relevant APIs in the
+pinned Mathlib source. The deterministic archive and per-file manifest were
+regenerated after the final source and PDF review.
 
 ## Not performed
 
@@ -24,11 +35,20 @@ Lean compilation/elaboration, kernel replay, compiled dependency/axiom audit, Pa
 
 The commands are in `README.md`. The Python checks are supplementary evidence and cannot prove the unrestricted theorem. The manuscript supplies the mathematical proof, and the matching Lean files are complete uncompiled proof drafts.
 
+The positive-insertion CLI validates exact rational/algebraic identities and
+integer counts, while reporting logarithmic rate values at high decimal
+precision. The zero-insertion inverse and fibre classification have separate
+finite-law checks; they are not exposed by that CLI. Finite-alphabet
+zero-insertion comparison is explicitly restricted to nonmonochromatic roots on
+both sides. The ordered-root consequence uses the published Xue–Legried–Fan
+Theorem 4 on its original domain and is outside the finite-jet Lean targets.
+
 ## Concrete definition protection
 
 `lean/palomar/TkfComposition/definitions.json` records every explicit canonical
-definition, the `Jet` structure and its constructor/projections, and the SHA-256
-of the copied source. The generator and source checker enforce this inventory.
+definition from both `Defs.lean` and `NoInsertionDefs.lean`, the `Jet` and
+`LengthJet` structures and their constructors/projections, and the SHA-256 of the
+copied source. The generator and source checker enforce this inventory.
 The comparator's `definition_names` list is intentionally empty: that option
 identifies definitions whose bodies are left unspecified, not ordinary model
 definitions. Concrete dependencies are compared transitively through the target
