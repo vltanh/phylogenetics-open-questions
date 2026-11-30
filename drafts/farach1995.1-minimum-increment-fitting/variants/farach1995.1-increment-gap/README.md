@@ -1,6 +1,6 @@
 # Farach 1995.1 — fixed-budget minimum-increment fitting
 
-**Claimed (mathematical result; known problem answer, independent explicit gap proof).** Lean source is a manually reviewed draft, not compiled, and the Palomar challenge/solution is staged for replay, not certified or submitted.
+The pinned Lean build and local axiom audits passed for all six formal targets. This variant supplies the explicit witness and the satisfiability-to-feasibility equivalence in the rooted-overlap model for #500’s matrix and gap. [Earlier reduction](../farach1995.1-one-sided-hardness-pr-500/README.md).
 
 Question: [farach1995.1](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), Farach–Kannan–Warnow (1995), Section 10, asks whether exact L-infinity minimum-increment additive tree fitting is polynomial time.
 
@@ -17,8 +17,8 @@ Reproduce:
 ```sh
 python3 checks/check_witness.py # 6,365,368 interval checks in an independent run
 cd lean
-lake update
-lake build IncrementGap
+lake exe cache get
+lake build
 lake env lean scripts/Audit.lean
 ```
-Run Palomar Comparator with the supplied challenge and solution module names/config after building. Challenge placeholders are intentional. The Lean draft contains the full star-table specialization, gap soundness, their equivalence for the explicit matrix at every budget 4+δ with 0≤δ<1/8, and scalar lemmas. The tree-to-overlap interpretation and complexity theorem are manuscript arguments. The complete package is therefore not yet end-to-end mechanically verified. See [verification boundary](checks/VERIFICATION.md).
+Lean verifies the full star table, gap soundness and feasibility equivalence for the exact matrix at every budget 4+δ with 0≤δ<1/8. The manuscript supplies the tree-to-overlap interpretation, complexity argument and positive-integer variant. Comparator and NanoDa validation remain pending. [Verification boundary](checks/VERIFICATION.md).

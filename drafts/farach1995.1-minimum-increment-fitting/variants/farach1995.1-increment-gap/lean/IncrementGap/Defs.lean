@@ -114,7 +114,7 @@ noncomputable def star {B : Type*} [DecidableEq B] (h : A → ℝ)
         simp only [hxy, hyz, hxz, if_true, if_false]
         exact min_le_left _ _
       · by_cases hxz : ray x = ray z
-        · simp only [hxy, hyz, hxz, if_true, if_false, min_self]
+        · simp only [if_neg hxy, if_neg hyz, if_pos hxz, min_self]
           exact le_min (hn x) (hn z)
         · simp [hxy, hyz, hxz]
 

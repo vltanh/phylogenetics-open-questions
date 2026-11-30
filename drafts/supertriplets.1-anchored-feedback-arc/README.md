@@ -1,6 +1,6 @@
 # supertriplets.1 — Anchored triplet asymmetric median supertrees
 
-**Mathematical status: Claimed.** Original conjecture (Ranwez, Criscuolo and Douzery 2010, §2.1): TAMS is NP-hard. We prove NP-completeness even with three-taxon source trees sharing an anchor, allowing nonbinary candidate trees; the weighted anchored optimum is exactly twice the minimum feedback arc weight. The reduction also preserves approximation ratios and deterministically rounds to a caterpillar.
+**Status: Verified duplicate of the main hardness result.** Original conjecture (Ranwez, Criscuolo and Douzery 2010, §2.1): TAMS is NP-hard. We prove NP-completeness even with three-taxon source trees sharing an anchor, allowing nonbinary candidate trees; the weighted anchored optimum is exactly twice the minimum feedback arc weight. The reduction also preserves approximation ratios and deterministically rounds to a caterpillar. The [canonical package](variants/supertriplets.1-anchored-tams-hardness/) presents the same rank rounding with an arc multiset and the stronger tournament restriction. This package keeps an explicit weight per arc.
 
 - [Paper (LaTeX)](docs/paper.tex)
 - [Definitions](lean/AnchorTAMS/Defs.lean), [proofs](lean/AnchorTAMS/Main.lean)
@@ -8,4 +8,4 @@
 - [Literature and repository audit](PRIOR_WORK.md)
 - [Independent finite checks](checks/verify.py)
 
-Reproduce: `python3 checks/verify.py`; for future formal verification: `cd lean && lake update && lake build`. The Lean draft was manually reviewed but not compiled. The exact weighted rank rounding and threshold theorem match the manuscript; the tree correspondence and complexity corollary are manuscript proofs only. Palomar source layout follows the reference package; preflight and Comparator replay are pending. No kernel-verification or submission receipt is claimed. The draft is intended for review, not a published result.
+Run `python3 checks/verify.py` for the 729 exact weighted digraph cases. The pinned Lean build, local axiom audit and default-kernel Comparator passed both targets. The manuscript proves the tree correspondence and complexity corollaries. NanoDa replay is pending.

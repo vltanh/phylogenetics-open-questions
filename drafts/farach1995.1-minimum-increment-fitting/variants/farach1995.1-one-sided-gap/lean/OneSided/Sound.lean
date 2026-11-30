@@ -84,7 +84,7 @@ theorem sound {n m : ℕ} (hn : 2 ≤ n) (C : Clauses n m)
   intro j
   by_contra! hnone
   have hpair (k : Fin 3) : C j k = ((C j k).1, f (C j k).1) := by
-    apply Prod.ext rfl
+    refine Prod.ext rfl ?_
     have h := hnone k
     cases hb : (C j k).2 <;> cases hf : f (C j k).1 <;> simp_all
   let P : Fin 3 → Vertex n m := fun k => lit (C j k)

@@ -1,7 +1,7 @@
 # A fixed-gap reduction for minimum-increment additive tree fitting
 
 **Catalogue question:** `farach1995.1` (Farach, Kannan and Warnow, 1995).  
-**Status:** Claimed (mathematical answer; literature resolution credited). Lean is an uncompiled proof draft.
+**Verification:** the pinned Lean build and local axiom audit passed for `OneSided.gap`.
 
 ## Abstract
 
@@ -11,7 +11,7 @@ Minimum-increment fitting requires a nonnegatively weighted phylogenetic tree wh
 
 Given a symmetric nonnegative matrix D with zero diagonal, minimize max_{x,y}(d(x,y)-D(x,y)) over additive tree distances d satisfying d >= D. Zero-weight internal edges are allowed; input dissimilarities are not required to satisfy the triangle inequality. Equivalently, by the classical four-point characterization, d is a nonnegative symmetric pseudometric satisfying the triangle inequality and the four-point condition. Positive off-diagonal D ensures any feasible d separates distinct labels. In a tree representation, labelled internal points may be turned into leaves by adding zero-length edges and multifurcations may be refined by zero-length edges.
 
-Farach–Kannan–Warnow asked the one-sided L-infinity question (Algorithmica 13, 155–179, 1995, DOI 10.1007/BF01188585). Agarwala–Bafna–Farach–Paterson–Thorup, SIAM J. Comput. 28, 1073–1085 (1998), DOI 10.1137/S0097539795296334, proved a 3-approximation and hardness below 9/8 for the **two-sided** objective; Section 5 supplies the geometric gadget adapted here. Ma–Wang–Zhang, J. Comb. Optim. 3, 213–225 (1999), DOI 10.1023/A:1009837726913, Section 3, explicitly reports prior NP-completeness of the one-sided problem (attributing it to Wu–Chao–Tang) and proves a 3-approximation in O(n²) time. We could not independently locate the exact original hardness argument in the cited 1998 conference paper; the present direct reduction establishes the one-sided conclusion regardless. We do not claim first resolution or novelty of the hardness conclusion.
+Farach–Kannan–Warnow asked the one-sided L-infinity question (Algorithmica 13, 155–179, 1995, DOI 10.1007/BF01188585). Agarwala–Bafna–Farach–Paterson–Thorup, SIAM J. Comput. 28, 1073–1085 (1999), DOI 10.1137/S0097539795296334, proved a 3-approximation and hardness below 9/8 for the **two-sided** objective; Section 5 supplies the geometric gadget adapted here. Ma–Wang–Zhang, J. Comb. Optim. 3, 213–225 (1999), DOI 10.1023/A:1009837726913, Section 3, explicitly reports prior NP-completeness of the one-sided problem (attributing it to Wu–Chao–Tang) and proves a 3-approximation in O(n²) time. We could not independently locate the exact original hardness argument in the cited 1998 conference paper; the present direct reduction establishes the one-sided conclusion regardless. We do not claim first resolution or novelty of the hardness conclusion.
 
 Earlier repository notes (research/notes/GENE_TREE_ESTIMATION_ROUND2.md, PR #26) parked this row because naive subtraction of a common pendant shift from a two-sided fit can create negative edges. The direct construction below avoids that issue. It is not the bounded-rate question farach1995.2.
 
@@ -90,12 +90,12 @@ The gap theorem gives NP-hardness for the fixed decision budget 400, and separat
 
 ## 4. Formalization and limitations
 
-The Lean target is the gap equivalence, universally quantified over clauses with injective variable indices per clause. The distance axioms explicitly encode the four-point characterization. The reduction and all bounds are included in the manuscript; the draft Lean proof uses the same ray placement and four-point inequalities. The polynomial-time encoding, standard 3-SAT hardness, rational LP certificate and classical characterization of tree metrics are external standard mathematical facts rather than a mechanization of complexity theory. No Lean kernel check or Palomar comparator run is claimed. The original mathematical question is answered; the repository status is Claimed, not a claim of first publication.
+The Lean target is the gap equivalence, universally quantified over clauses with injective variable indices per clause. The distance axioms explicitly encode the four-point characterization. The reduction and all bounds are included in the manuscript; the Lean proof uses the same ray placement and four-point inequalities. The polynomial-time encoding, standard 3-SAT hardness, rational LP certificate and classical characterization of tree metrics are external standard mathematical facts rather than a mechanization of complexity theory. The pinned Lean build and local axiom audit passed. The independent exact checker passed 89,280 witness bounds and the contradiction calculation. Comparator and NanoDa validation remain pending.
 
 ## References
 
 1. M. Farach, S. Kannan, T. Warnow. A robust model for finding optimal evolutionary trees. Algorithmica 13 (1995), 155–179. https://doi.org/10.1007/BF01188585
-2. R. Agarwala, V. Bafna, M. Farach, M. Paterson, M. Thorup. On the approximability of numerical taxonomy (fitting distances by tree metrics). SIAM J. Comput. 28 (1998), 1073–1085. https://doi.org/10.1137/S0097539795296334 ; full report https://www.dcs.warwick.ac.uk/reports/cs-rr-330.pdf
+2. R. Agarwala, V. Bafna, M. Farach, M. Paterson, M. Thorup. On the approximability of numerical taxonomy (fitting distances by tree metrics). SIAM J. Comput. 28 (1999), 1073–1085. https://doi.org/10.1137/S0097539795296334 ; full report https://www.dcs.warwick.ac.uk/reports/cs-rr-330.pdf
 3. B. Ma, L. Wang, L. Zhang. Fitting distances by tree metrics with increment error. J. Comb. Optim. 3 (1999), 213–225. https://doi.org/10.1023/A:1009837726913
 4. B. Y. Wu, K.-M. Chao, C. Y. Tang. Approximation and exact algorithms for constructing minimum ultrametric trees from distance matrices. COCOON 1998, 299–308. https://doi.org/10.1007/3-540-68535-9_34 (as cited by [3]; original increment-hardness attribution not independently verified).
 5. P. Buneman. The recovery of trees from measures of dissimilarity. In Mathematics in the Archaeological and Historical Sciences (1971), 387–395.

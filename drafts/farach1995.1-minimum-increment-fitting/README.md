@@ -10,6 +10,18 @@ Question [farach1995.1](https://github.com/vltanh/phylogenetics-open-questions/b
 - Any factor-rho symmetric fit of the centered budget instance repairs to a one-sided fit of budget rho b by uniformly increasing pendant lengths.
 - The unshifted optima satisfy E <= B <= 2E; a metric quartet attains B/E = 2 exactly.
 
+## Verified formulations of the shared reduction
+
+[#500](variants/farach1995.1-one-sided-hardness-pr-500/) gives the direct threshold-four reduction. [#519](variants/farach1995.1-min-increment-hardness/) strengthens its soundness bound on the same matrix. [#511](variants/farach1995.1-one-sided-linf-hardness/) gives a strict $9/8$ approximation barrier on integer metrics. [#498](variants/farach1995.1-twin-trimming/) gives a generic transfer from two-sided fitting to one-sided fitting with metric inputs.
+
+| Duplicate submission | Retained formal work |
+| --- | --- |
+| [#499](variants/farach1995.1-one-sided-hardness/) | Centering, triangle and four-point violation bounds, and the approximation transfer |
+| [#504](variants/farach1995.1-increment-gap/) | Exact witness and converse for the shared threshold-four matrix, with pendant shift |
+| [#512](variants/farach1995.1-one-sided-gap/) | Explicit tree-metric construction and a scaled positive-integer witness |
+
+The numbered PR archive preserves each submission's original files.
+
 ## Repository audit
 The catalogue row was open with no draft. Searches of all-state PR titles for farach1995.1 and minimum increment returned no hits. The PR path map and matching branch search showed only farach1995.2 (bounded-rate rooting); that is a different question. The check was against the available main snapshot and is not a guarantee against concurrent new branches.
 

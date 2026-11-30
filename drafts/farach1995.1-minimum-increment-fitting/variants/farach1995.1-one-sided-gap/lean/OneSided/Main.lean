@@ -100,9 +100,7 @@ theorem complete {n m : ℕ} (hn : 2 ≤ n) (C : Clauses n m)
         norm_num [base, u, P, position, rayD, hb]
     · have hr : (i, !(a i)) ≠ (j, b) :=
         fun e => h (congrArg Prod.fst e)
-      simp only [base, Prod.fst, if_neg h, u, P, position, rayD,
-        Prod.snd, if_neg hr]
-      split_ifs <;> norm_num
+      by_cases hb : b = a j <;> norm_num [base, h, u, P, position, rayD, hr, hb]
   have hcl (i : Fin n) (j : Fin m) (k : Fin 3) :
       base C (hub i) (clause j k) ≤ u (hub i) (clause j k) ∧
         u (hub i) (clause j k) ≤ base C (hub i) (clause j k) + 400 := by
@@ -119,9 +117,8 @@ theorem complete {n m : ℕ} (hn : 2 ≤ n) (C : Clauses n m)
     · subst i'
       cases hb : a i <;> cases b <;> cases b' <;>
         simp_all [base, u, P, position, rayD] <;> norm_num
-    · simp only [base, Prod.fst, if_neg h, u, P, position, rayD,
-        Prod.snd, if_neg hne]
-      split_ifs <;> norm_num
+    · by_cases hb : b = a i <;> by_cases hb' : b' = a i' <;>
+        norm_num [base, h, u, P, position, rayD, hne, hb, hb']
   have cl (j : Fin m) (k : Fin 3) (l : Lit n) :
       base C (clause j k) (lit l) ≤ u (clause j k) (lit l) ∧
         u (clause j k) (lit l) ≤ base C (clause j k) (lit l) + 400 := by
@@ -134,8 +131,8 @@ theorem complete {n m : ℕ} (hn : 2 ≤ n) (C : Clauses n m)
       simp only [base, hd]
       split_ifs <;> constructor <;> linarith [(litdepth l).1, (litdepth l).2]
     · let t := third (s j) k
-      have ht : t ≠ k := third_ne_k hk.symm
-      have hts : t ≠ s j := third_ne_s hk.symm
+      have ht : t ≠ k := third_ne_k (Ne.symm hk)
+      have hts : t ≠ s j := third_ne_s (Ne.symm hk)
       have hp : P (clause j k) = (C j t, 200) := by simp [P, position, hk, t]
       have hpos : P (lit l) = (l, if l.2 = a l.1 then 900 else 1100) := rfl
       by_cases he : C j t = l
@@ -145,10 +142,10 @@ theorem complete {n m : ℕ} (hn : 2 ≤ n) (C : Clauses n m)
             rayD (P (clause j k)) (P (lit l)) ≤ base C (clause j k) (lit l) + 400
         rw [hp, hpos]
         simp only [base, if_pos hi, rayD, Prod.fst, Prod.snd, if_pos he]
-        split_ifs <;> norm_num
+        by_cases htrue : l.2 = a l.1 <;> norm_num [htrue]
       · by_cases hi : Involved C j k l
         · obtain ⟨q, hq, hql⟩ := hi
-          rcases third_cover hk.symm hq with hqs | hqt
+          rcases third_cover (Ne.symm hk) hq with hqs | hqt
           · have htrue : l.2 = a l.1 := by rw [← hql, hqs]; exact hs j
             have hinv : Involved C j k l := ⟨q, hq, hql⟩
             change base C (clause j k) (lit l) ≤
@@ -157,7 +154,8 @@ theorem complete {n m : ℕ} (hn : 2 ≤ n) (C : Clauses n m)
             rw [hp, hpos]
             norm_num [base, hinv, rayD, he, htrue]
           · exfalso
-            exact he (hqt ▸ hql)
+            rw [hqt] at hql
+            exact he hql
         · change base C (clause j k) (lit l) ≤
             rayD (P (clause j k)) (P (lit l)) ∧
             rayD (P (clause j k)) (P (lit l)) ≤ base C (clause j k) (lit l) + 400
@@ -184,7 +182,7 @@ theorem complete {n m : ℕ} (hn : 2 ≤ n) (C : Clauses n m)
             rayD (P (clause j k)) (P (clause j k')) ≤ base C (clause j k) (clause j k') + 400
           simp only [base, if_pos rfl, P, position, if_pos hk', if_neg hk]
           norm_num [rayD] <;> split_ifs <;> norm_num
-        · have ht := third_distinct hk.symm hk'.symm hkk
+        · have ht := third_distinct (Ne.symm hk) (Ne.symm hk') hkk
           have hr : C j (third (s j) k) ≠ C j (third (s j) k') :=
             fun e => ht (hc j (congrArg Prod.fst e))
           norm_num [base, u, P, position, hk, hk', rayD, hr]
