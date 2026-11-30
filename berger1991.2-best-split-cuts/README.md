@@ -1,5 +1,7 @@
 # Best split selection for profile refinement
 
+**Result status: Partial.** See [STATUS.md](STATUS.md) for the established result, unresolved part of the original question, and decision to move on.
+
 **Question:** `berger1991.2` (Berger–Munson, 1991): can more selective grouping replace random refinement splits, including evaluating every bipartition and following the best?
 
 **Result:** choosing the best split can be NP-complete even when every fixed split has only three possible profile alignments. The strongest construction has a fixed four-residue alphabet, a fixed residue metric, positive gap cost, length-two rows and two alignment columns, with adjacent opposite-profile gaps forbidden. It isolates split selection from the known hardness of aligning general profiles.
