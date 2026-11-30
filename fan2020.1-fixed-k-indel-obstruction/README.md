@@ -2,6 +2,8 @@
 
 Question `fan2020.1` (2020); also addresses the conjectural direction recorded in `xue2026.5`.
 
+**Current work status:** parked after the end-to-end assessment in `END_TO_END_CHECKPOINT.md`. The 89-target formal packet remains partial; the checkpoint records the concrete route and remaining model interfaces.
+
 ## Mathematical draft result
 
 For every fixed maximum word length `K` and any two fixed TKF91 trees on the same leaf set with positive pendant edges, their global word-count observations retain a nonzero overlap in the equilibrium long-sequence limit `lambda / mu → 1`.
