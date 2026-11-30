@@ -1,0 +1,24 @@
+import MultiplicityBalance.Concentration
+
+#print axioms MultiplicityBalance.twice_imbalance
+#print axioms MultiplicityBalance.pooled_margin_bound
+#print axioms MultiplicityBalance.sharp_margin
+#print axioms MultiplicityBalance.strict_robustness_iff
+#print axioms MultiplicityBalance.msc_pair_integral
+#print axioms MultiplicityBalance.base_physical
+#print axioms MultiplicityBalance.cross_physical
+#print axioms MultiplicityBalance.chosen_reversal_bound
+#print axioms MultiplicityBalance.constructive_reversal
+#print axioms MultiplicityBalance.universal_preservation_iff
+#print axioms MultiplicityBalance.common_weight_repair
+#print axioms MultiplicityBalance.rank_one_iff_separable
+#print axioms MultiplicityBalance.balance_characterization
+#print axioms MultiplicityBalance.universal_count_characterization
+#print axioms MultiplicityBalance.all_individual_score_contraction
+#print axioms MultiplicityBalance.tensor_count_total
+#print axioms MultiplicityBalance.weighted_locus_contraction
+#print axioms MultiplicityBalance.tensor_multiplication_count
+#print axioms MultiplicityBalance.cfn_likelihood_contrast
+#print axioms MultiplicityBalance.cfn_likelihood_dominance
+#print axioms MultiplicityBalance.repaired_triple_error_bound
+#print axioms MultiplicityBalance.simultaneous_repaired_error_bound
