@@ -1,0 +1,186 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\PD}{\operatorname{PD}}
+\title{Exact unconditional covariance of phylogenetic rarefaction\newline and a sharp unbiased-estimation threshold}
+\author{AI-assisted research draft; authorship pending maintainer review}
+\date{29 November 2026\quad\textbf{Partial result; uncompiled Lean draft}}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a fixed reference tree and an iid sample of $n$ individuals, we give an exact branch-count estimator of the unconditional covariance between the mean PD rarefaction curves at depths $m$ and $k$. It is unbiased whenever $m+k\le n$, requires no resampling, and evaluates in $O(|E|^2(m+1))$ binomial summands once observed cut counts are available. This sampling requirement is sharp: if $1\le m,k\le n<m+k$, no statistic of the $n$ observations is unbiased for the covariance over all population compositions, already on a rooted two-tip tree with positive edge lengths 1 and 2. The variance case is $m=k$, giving the threshold $2m\le n$. The generic disjoint-sample construction is classical U-statistic theory; the contribution claimed here is its explicit phylogenetic count computation and the sharp PD-specific obstruction. This answers a fixed-tree iid portion of catalogue question \texttt{nipperess2013.4}. Tree inference, dependent sampling, extrapolation and coverage-selected depths remain outside scope.
+\end{abstract}
+
+\section{Question, prior work, and exact target}
+Nipperess and Matsen \cite{NM13} derive the mean and conditional variance of PD when a fixed observed sample is subsampled without replacement. Their discussion asks for an extension to unconditional variance in the sense of Colwell et al.\ \cite{C12}. Chao et al.\ \cite{C15} subsequently identify the sample-size rarefaction curve as an unbiased estimator of expected PD under multinomial sampling; their Section ``Rarefaction'' uses a bootstrap for its unconditional variance. Thus the broad request has already received a partial answer in the literature.
+
+A distinction is essential. We study the variance across \emph{new iid reference samples} of the \emph{conditional mean curve} computed from each sample. We do not study the conditional variance of one randomly rarefied subset. The latter is the subject of \cite{NM13} and existing repository work on BWPD covariance. Our sample space and the two averages are explicit below.
+
+Hoeffding's overlap expansion \cite{H48} and unbiased U-statistic variance estimation, including Wang and Lindsay \cite{WL14} and Fuchs et al.\ \cite{F20}, are prior art. We make no novelty claim for the generic subtraction of a disjoint-pair estimate of the squared mean. The count formulas below remove the exponential enumeration of subsets for phylogenetic PD. The polynomial argument gives a sharp boundary on exact unbiased estimation in this concrete model. A bounded repository and primary-literature audit is recorded in \texttt{docs/SOURCES.md}; absence of an identified duplicate does not certify priority.
+
+\section{Finite sampling model}
+Let $\Omega$ be a finite set of possible reference-tree placements and let $X_1,\ldots,X_n$ be independent with probabilities $(p_z)_{z\in\Omega}$. For each edge $e\in E$, let $A_e\subseteq\Omega$ contain the placements distal to it and let $\ell_e\ge0$ be its length. The proof in fact allows arbitrary finite cuts and real weights. Consequently no clock, binary-tree, fixed-number-of-taxa, or independence-of-edges assumption is needed.
+
+For a subset $S\subseteq[n]$, put
+\[
+ Z_e(S)=\prod_{i\in S}\mathbf1\{X_i\notin A_e\},\qquad
+ \PD(S)=\sum_{e\in E}\ell_e\bigl(1-Z_e(S)\bigr).
+\]
+This is rooted PD, including the paths from the fixed root to observed placements. Define
+\[
+ Q_{e,m}=\binom nm^{-1}\sum_{|S|=m}Z_e(S),\qquad
+ \widehat R_m=\binom nm^{-1}\sum_{|S|=m}\PD(S).
+\]
+These definitions include $m=0$, where $\widehat R_0=0$. Our covariance target is $\Cov(\widehat R_m,\widehat R_k)$, where expectation is over all $n$ original observations. Write $q_e=\Pr(X_i\notin A_e)$.
+
+\begin{lemma}[Product-law avoidance]\label{lem:independence}
+For any selected set $S$, $\E Z_e(S)=q_e^{|S|}$. If $S\cap T=\varnothing$, then
+$\E[Z_e(S)Z_f(T)]=q_e^{|S|}q_f^{|T|}$, even when $A_e$ and $A_f$ overlap.
+\end{lemma}
+\begin{proof}
+Expand expectation as the finite sum over all maps $x:[n]\to\Omega$ with weight $\prod_i p_{x_i}$. The distributive law factors the sum into one factor per coordinate. An unused coordinate contributes $\sum_zp_z=1$; coordinates in $S$ contribute $q_e$. In the second identity each coordinate belongs to at most one selected set, so its factor is $1$, $q_e$, or $q_f$. This proves the statements directly from the product law.
+\end{proof}
+
+\begin{proposition}[Mean curve and its count form]\label{prop:mean}
+Let $N_e=|\{i:X_i\in A_e\}|$. For $0\le m\le n$,
+\[
+ Q_{e,m}=\frac{\binom{n-N_e}{m}}{\binom nm},\qquad
+ \widehat R_m=\sum_e\ell_e(1-Q_{e,m}),\qquad
+ \E\widehat R_m=\sum_e\ell_e(1-q_e^m).
+\]
+\end{proposition}
+\begin{proof}
+The selected sets that avoid $A_e$ are exactly the $m$-subsets of the $n-N_e$ outside positions. Interchanging the finite edge and subset sums gives the second identity. Every selected set has mean $q_e^m$ by Lemma~\ref{lem:independence}; averaging and summing proves the third. These mean formulas are established background, included to fix the exact random variable being estimated.
+\end{proof}
+
+\section{Exact unconditional covariance}
+Suppose $m+k\le n$. Choose ordered disjoint subsets of sizes $m$ and $k$ uniformly and define their conditional avoidance average
+\[
+ J_{ef}^{m,k}=\frac{\displaystyle\sum_{|S|=m}\ \sum_{\substack{T\subseteq[n]\setminus S\\|T|=k}}
+ Z_e(S)Z_f(T)}{\binom nm\binom{n-m}{k}}.
+\]
+The following statistic uses only the original observed sample:
+\begin{equation}\label{eq:estimator}
+ \widehat C_{m,k}=\sum_{e,f\in E}\ell_e\ell_f
+       \left(Q_{e,m}Q_{f,k}-J_{ef}^{m,k}\right).
+\end{equation}
+
+\begin{theorem}[Unbiased covariance and variance]\label{thm:unbiased}
+For every finite cut family and real weights, under the iid model,
+\[
+ \E\widehat C_{m,k}=\Cov(\widehat R_m,\widehat R_k)
+ \quad\text{if }m+k\le n.
+\]
+In particular $\widehat C_{m,m}$ is an unbiased estimator of $\Var(\widehat R_m)$ whenever $2m\le n$.
+\end{theorem}
+\begin{proof}
+Every summand in the numerator of $J_{ef}^{m,k}$ has mean $q_e^m q_f^k$ by Lemma~\ref{lem:independence}. There are exactly $\binom nm\binom{n-m}k$ ordered pairs, so $\E J_{ef}^{m,k}=q_e^m q_f^k$. Proposition~\ref{prop:mean} gives $\E Q_{e,m}=q_e^m$. Therefore
+\[
+ \E\widehat C_{m,k}
+ =\sum_{e,f}\ell_e\ell_f\Cov(Q_{e,m},Q_{f,k})
+ =\Cov\left(\sum_e\ell_e(1-Q_{e,m}),
+             \sum_f\ell_f(1-Q_{f,k})\right).
+\]
+The last equality follows by bilinearity of covariance and cancellation of constants. This is the stated target. The equal-depth specialization gives variance.
+\end{proof}
+
+\begin{theorem}[Exact count computation]\label{thm:counts}
+For a pair of observed cuts write $a=N_e$, $b=N_f$, and
+$c=|\{i:X_i\in A_f\setminus A_e\}|$. With binomial coefficients zero outside their feasible range,
+\begin{equation}\label{eq:table}
+ J_{ef}^{m,k}=\frac{\displaystyle\sum_{j=0}^{m}
+       \binom cj\binom{n-a-c}{m-j}\binom{n-b-(m-j)}k}
+       {\binom nm\binom{n-m}k}.
+\end{equation}
+When an upper argument in the last binomial is negative its value is zero. The Lean formula uses truncated natural subtraction instead; the accompanying impossible-selection factor is then zero, so the formulas agree. Computing all terms of \eqref{eq:estimator} uses $|E|^2(m+1)$ binomial summands after the cut counts have been obtained.
+\end{theorem}
+\begin{proof}
+A set $S$ avoiding $A_e$ uses positions in $A_f\setminus A_e$ or outside $A_e\cup A_f$. Let $j$ be its number from the first region. There are $\binom cj\binom{n-a-c}{m-j}$ such $S$. Of the $n-b$ positions outside $A_f$, exactly $m-j$ were used in $S$. Hence $T$ has $\binom{n-b-(m-j)}k$ choices. Summing counts over $j$ and dividing by the number of all ordered disjoint pairs proves the identity. Formally, the splitting map is $S\mapsto(S\cap(A_f\setminus A_e),S\setminus(A_f\setminus A_e))$, with inverse union; thus all counts come from actual selected subsets. Finally there are $|E|^2$ ordered cut pairs and $m+1$ terms per pair.
+\end{proof}
+
+The operation count treats binomial coefficients as precomputed or exact-arithmetic primitives; bit complexity and obtaining intersections of cut sets are separate costs. The executable swaps the two cut/depth pairs to use the shorter of the two equivalent sums. For a rooted reference tree, cut intersections are nested or disjoint, and descendant counts and ancestry queries provide the required four-cell counts without enumerating read subsets.
+
+\section{The threshold cannot be relaxed universally}
+The restriction $2m\le n$ is not a limitation of the derivation alone. It is an obstruction to \emph{any} exactly unbiased statistic, without an assumed count-only or symmetric form.
+
+\begin{theorem}[Sharp threshold on a positive-length tree]\label{thm:threshold}
+Fix the rooted two-tip tree whose edges have lengths 1 and 2. Let $1\le m,k\le n$. There is a real-valued statistic of the $n$ observations that is unbiased for $\Cov(\widehat R_m,\widehat R_k)$ for every strictly positive composition on these tips if and only if $m+k\le n$.
+\end{theorem}
+\begin{proof}
+Sufficiency is Theorem~\ref{thm:unbiased}. For necessity let the probability of the length-2 tip be $q\in(0,1)$. Every statistic $F$ of the $n$ labelled observations has expectation
+\[
+ B_F(q)=\sum_{x\in\{0,1\}^n}F(x)\prod_{i=1}^n
+       q^{x_i}(1-q)^{1-x_i},
+\]
+a polynomial of degree at most $n$. Proposition~\ref{prop:mean} gives the mean curve polynomial
+\[
+ P_m(q)=3-q^m-2(1-q)^m.
+\]
+For $m\ge1$ its coefficient of $q^m$ is $-1-2(-1)^m$, which is either $-3$ or 1 and is nonzero. Thus $P_mP_k$ has a nonzero coefficient in degree $m+k$. But
+\[
+ \Cov(\widehat R_m,\widehat R_k)
+   =B_{\widehat R_m\widehat R_k}(q)-P_m(q)P_k(q).
+\]
+When $n<m+k$, the first term has degree at most $n$ and cannot cancel that coefficient. The covariance consequently has degree $m+k>n$ and cannot equal $B_F(q)$ on $(0,1)$: polynomials equal on an infinite interval are identical. This contradiction proves necessity.
+\end{proof}
+
+This theorem does not rule out biased estimators, bootstrap intervals, structural assumptions about composition, or access to additional independent observations. The degree-zero curve is constant and is excluded from the necessity statement.
+
+\begin{proposition}[A negative variance estimate]\label{prop:negative}
+On the same positive two-tip tree, take $n=4$, $m=k=2$, with two observations at each tip. Then $\widehat C_{2,2}=-5/12$.
+\end{proposition}
+\begin{proof}
+For each cut, $Q_{e,2}=1/6$. Its same-cut disjoint avoidance probability is zero; the two opposite-cut probabilities are $1/6$. Thus \eqref{eq:estimator} equals $(1+2)^2/36-2(1)(2)/6=1/4-2/3=-5/12$. This is also an exact rational certificate in the formal draft.
+\end{proof}
+
+Consequently the raw estimator need not be nonnegative, and an estimated covariance matrix need not be positive semidefinite. It cannot automatically supply real-valued standard errors or calibrated normal intervals. Clipping negative estimates changes the statistic and loses the exact unbiasedness conclusion in general.
+
+\section{Example, verification, and remaining scope}
+For observed counts $(3,3,2)$ on three tips, take terminal edge lengths $(1,2,3)$ and an ancestral edge of length $1/2$ above the first two tips. The exact executable gives
+\[
+ \widehat R_2=\frac{213}{56},\quad
+ \widehat R_3=\frac{137}{28},\quad
+ \widehat C_{2,3}=\frac{477}{1960},\quad
+ \widehat C_{2,2}=\frac{3349}{15680}.
+\]
+These are estimates from one observed sample; unbiasedness is an average over fresh samples and does not assert equality to the unknown population covariance for this particular observation.
+
+Independent exact-rational verification compares 4,326 pair tables with direct disjoint-subset enumeration, 1,596 nested-cut shortcuts, 4,776 direct subset means, and 193 full iid covariance calculations. The latter enumerate all original sample words and then all selected subsets, so they test the unconditional target independently of the formula. There are 35 additional high-degree checks on the positive two-tip witness. Computation supports, and does not replace, the mathematical proofs.
+
+The result is marked \textbf{Partial} because the catalogue request is broader than a fixed known tree under iid sampling. Non-iid reference samples, inferred-tree and alignment uncertainty, observation-dependent reference construction, unseen branches, coverage-chosen depths and extrapolation are not handled. The estimator needs hard individual assignments; soft placement uncertainty needs an explicit outer model. The formal model permits arbitrary finite alphabets, trees and sample sizes, rather than a fixed finite case.
+
+\section{Paper--Lean correspondence}
+The proof draft starts from the actual finite product-law sum and actual selected subsets. No hypothesis supplies a desired moment identity. The library and Solution contain no intentional admissions or custom axioms. They have been source-reviewed but \emph{not compiled or kernel-checked}; the Challenge has deliberate proof placeholders. The package is prepared for later Palomar validation and has not been submitted.
+\begin{center}\small
+\begin{tabular}{p{0.20\linewidth}p{0.72\linewidth}}
+\toprule
+Paper & Principal Lean declarations (namespace \texttt{UnconditionalPD})\\
+\midrule
+Lemma \ref{lem:independence} & \texttt{expectation\_avoid}, \texttt{expectation\_disjoint\_product}\\
+Proposition \ref{prop:mean} & \texttt{meanAvoid\_count}, \texttt{rarefiedPD\_affine}, \texttt{expected\_rarefiedPD}\\
+Theorem \ref{thm:unbiased} & \texttt{covarianceEstimate\_unbiased}, \texttt{varianceEstimate\_unbiased}\\
+Theorem \ref{thm:counts} & \texttt{disjointAvoid\_table}, \texttt{pair\_count\_table}, \texttt{pair\_table\_term\_count}\\
+Theorem \ref{thm:threshold} & \texttt{bernstein\_degree}, \texttt{expected\_twoTipCurve}\newline \texttt{twoTipCovariance\_high\_coefficient}\newline \texttt{no\_unbiased\_covariance\_below\_threshold}\newline \texttt{twoTip\_unbiased\_covariance\_iff}\\
+Proposition \ref{prop:negative} & \texttt{negative\_variance\_example}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}\small
+\bibitem{NM13} D. A. Nipperess and F. A. Matsen IV. The mean and variance of phylogenetic diversity under rarefaction. \emph{Methods in Ecology and Evolution} 4 (2013), 566--572. \href{https://doi.org/10.1111/2041-210X.12042}{doi:10.1111/2041-210X.12042}.
+\bibitem{C12} R. K. Colwell, A. Chao, N. J. Gotelli, S.-Y. Lin, C. X. Mao, R. L. Chazdon and J. T. Longino. Models and estimators linking individual-based and sample-based rarefaction, extrapolation and comparison of assemblages. \emph{Journal of Plant Ecology} 5 (2012), 3--21. \href{https://doi.org/10.1093/jpe/rtr044}{doi:10.1093/jpe/rtr044}.
+\bibitem{C15} A. Chao, C.-H. Chiu, T. C. Hsieh, T. Davis, D. A. Nipperess and D. P. Faith. Rarefaction and extrapolation of phylogenetic diversity. \emph{Methods in Ecology and Evolution} 6 (2015), 380--388. \href{https://doi.org/10.1111/2041-210X.12247}{doi:10.1111/2041-210X.12247}.
+\bibitem{H48} W. Hoeffding. A class of statistics with asymptotically normal distribution. \emph{Annals of Mathematical Statistics} 19 (1948), 293--325. \href{https://doi.org/10.1214/aoms/1177730196}{doi:10.1214/aoms/1177730196}.
+\bibitem{WL14} Q. Wang and B. G. Lindsay. Variance estimation of a general U-statistic with application to cross-validation. \emph{Statistica Sinica} 24 (2014), 1117--1141. \href{https://www3.stat.sinica.edu.tw/sstest/j24n3/J24N34/J24N34.html}{Journal article}.
+\bibitem{F20} M. Fuchs, R. Hornung, A.-L. Boulesteix and R. De Bin. On the asymptotic behaviour of the variance estimator of a U-statistic. \emph{Journal of Statistical Planning and Inference} 209 (2020), 101--111. \href{https://doi.org/10.1016/j.jspi.2020.03.003}{doi:10.1016/j.jspi.2020.03.003}.
+\end{thebibliography}
+\end{document}
