@@ -1,5 +1,7 @@
 # Selection and research ledger
 
+**Status:** **Claimed (solved)** for `quintet-rooting.1` and its duplicate `qr-star.1`.
+
 ## Why this question
 
 `quintet-rooting.1` is the 2022 conjecture that the original QR method is statistically consistent under the MSC, even on five leaves. The 2023 `qr-star.1` row asks the converse question after identifying an informal failure mechanism. Treating these as two research projects would duplicate one problem, so this is one package and one PR.

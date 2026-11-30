@@ -1,5 +1,7 @@
 # Quintet Rooting is inconsistent on every positive balanced quintet
 
+**Status:** **Claimed (solved)** for `quintet-rooting.1` and its duplicate `qr-star.1`.
+
 **Primary question:** `quintet-rooting.1` (Tabatabaee, Sarker and Warnow, 2022).
 The duplicate consistency question `qr-star.1` supplies context and is not a second package.
 
