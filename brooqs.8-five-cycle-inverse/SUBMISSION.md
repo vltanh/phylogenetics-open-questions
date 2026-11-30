@@ -42,3 +42,17 @@ Provide the complete directory, paper PDF/TeX, `formalization.yaml`, comparator 
 Solution, source modules and pins to Palomar. No external submission, acceptance, or human endorsement
 has occurred. The current validation is independent mathematical/source review and exact arithmetic
 checks, **not** successful Lean compilation or kernel proof verification.
+
+
+## Six-component extension handoff
+
+The independent `SixCycle.Challenge` and `SixCycle.Solution` modules add 14 targets; comparator configuration is `lean/palomar/SixCycle/comparator.json`, metadata `lean/palomar/SixCycle/formalization.yaml`, and axiom audit `lean/scripts/AuditSix.lean`. Run the exact arithmetic checks first:
+
+```sh
+python3 checks/verify_six_cycle.py
+python3 checks/verify_six_symbolic.py
+python3 code/six_cycle.py examples/six_cycle.json
+python3 lean/scripts/check_six_extension.py
+```
+
+Then from `lean/`: `lake build`, `lake env lean scripts/AuditSix.lean`, and `lake env lake comparator --config=palomar/SixCycle/comparator.json`. **These Lean commands are instructions, not executed checks.** The NMSC reduction is a cited model prerequisite; the Lean draft proves algebraic six-contrast facts, not a full graph-to-stochastic-model reduction. External Palomar submission has not occurred.

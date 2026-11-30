@@ -72,3 +72,10 @@ source review is not represented as successful formal checking.
 BROOQS already establishes order and hybrid-component recovery from F in its stated regime.
 The finite order/zero certificates here are credited specializations supporting the numerical inverse,
 not a claim of new general topological identifiability.
+
+
+## November 30 extension: all positive six-component cycles
+
+The accompanying [six-cycle research addendum](docs/six_cycle_addendum.md) proves **global identifiability from six compressed F contrasts** when the cycle order and hybrid component are known. The entire open stochastic six-component domain is covered: inheritance and four nonhybrid path-edge survivals are recovered using a quadratic with at most two candidates, followed by complementary-inheritance and exact full-matrix tests. See [CONTINUATION.md](CONTINUATION.md) for scope and reproducibility.
+
+This adds a second, separate 14-target source-reviewed Lean/Palomar draft in `lean/SixCycle/` and `lean/palomar/SixCycle/`, while retaining the five-component package. Together the question directory contains **39** Palomar targets; neither Lean module has been compiled. The six-cycle result does **not** settle arbitrary cycle size, unknown-order statistical estimation, or the BROOQS-Spectral conjecture.

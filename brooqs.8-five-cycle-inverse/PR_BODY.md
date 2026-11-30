@@ -44,3 +44,10 @@ of a compiled formal proof.
 BROOQS already establishes order and hybrid-component recovery from F in its stated regime.
 The finite order/zero certificates here are credited specializations supporting the numerical inverse,
 not a claim of new general topological identifiability.
+
+
+## November 30: new complete six-component scoped result
+
+The same question directory now includes a [six-component paper addendum](docs/six_cycle_addendum.md), a quadratic inverse, and an exact full-matrix recognizer. A **six-contrast global injectivity theorem** holds across every positive six-cycle parameter point with known orientation. Its proof uses the strictly increasing half-chart relation `m(q)=C*q/(2q+3)^2`; shared middle edges and complementary inheritance exclude the possible second quadratic root.
+
+Validation: independent symbolic expansion of all 15 quartet CF contributions and 3,125 independent exact rational six-cycle checks (6,250 root candidates). A separate 14-target Palomar draft plus checker and metadata has been added to the existing 25-target five-cycle package. **Both scoped cases are Claimed complete; the arbitrary-cycle question remains Partial.** No Lean compilation, kernel replay, Comparator/NanoDa or external submission.
