@@ -1,5 +1,7 @@
 # Exact sampling ranks and a state-dimension obstruction for PoMo
 
+**Status: Partial.** The exact same-split dimension-reduction subproblem has a minimality obstruction; the broader speedup question remains open here. See [STATUS.md](STATUS.md).
+
 This directory addresses the dimension-reduction part of **`pomo.1`** (2015):
 can the rate matrix of a polymorphism-aware phylogenetic model be made smaller
 while preserving all sequence likelihoods? The [paper](docs/paper.pdf) proves an

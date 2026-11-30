@@ -1,5 +1,7 @@
 # Palomar submission package
 
+**Status: Partial.** The exact same-split dimension-reduction subproblem has a minimality obstruction; the broader speedup question remains open here. See [STATUS.md](STATUS.md).
+
 Prepared for **`pomo.1`**, the exact-dimension-reduction part of the PoMo
 speed question. The package has not been submitted.
 
