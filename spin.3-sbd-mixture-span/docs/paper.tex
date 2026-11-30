@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Aff}{\operatorname{aff}}
+\newcommand{\mass}{\operatorname{mass}}
+\title{Complete linear constraints for stable-base-distribution mixtures}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We characterize the linear and affine spans of positive stationary Markov distributions on a star with any finite number of leaves and states. For a fixed positive stationary distribution having an atom smaller than $1/2$, the only affine-linear constraints are normalization and the specified one-leaf marginals. This includes every positive distribution on at least three states and every nonuniform binary distribution. The exceptional uniform binary span is exactly the space invariant under simultaneous state complementation. Allowing the stationary distribution to vary between mixture components leaves precisely equality of the one-leaf marginals. The proof gives explicit positive stationary kernels whose finite differences isolate every permitted interaction tensor. The binary cases recover known results; the proposed contribution is the all-state SBD characterization and its constructive proof. This is \textbf{Partial} progress on catalogue question \texttt{spin.3}: the ATR and covarion extensions and statistical integration into SPIn remain open here. The matching Lean sources are reviewed drafts, not compiled proofs.
+\end{abstract}
+
+\section{Question, model and precise result}
+SPIn uses linear invariants for model selection under mixtures. Its discussion asks for extensions to the algebraic time-reversible (ATR), stable-base-distribution (SBD), and covarion models \cite{spin}. SBD requires the same positive composition at the root and at every other vertex; every edge transition matrix fixes this composition \cite{ar}. We settle its linear-constraint component without assuming a fixed number of taxa.
+
+Let $I$ be a finite set of leaves, $K$ a finite state set, and $\pi=(\pi_a)_{a\in K}$ with $\pi_a>0$ and $\sum_a\pi_a=1$. A tensor is an arbitrary real array $p\colon K^I\to\R$. Write
+\[
+ m(p)=\sum_{x\in K^I}p(x),\qquad
+ p_i(a)=\sum_{x:x_i=a}p(x),\qquad
+ B_\pi(x)=\prod_{i\in I}\pi_{x_i}.
+\]
+A \emph{positive stationary star presentation} is a family $M_i(r,a)>0$ satisfying
+\[
+ \sum_aM_i(r,a)=1,\qquad \sum_r\pi_rM_i(r,a)=\pi_a.
+\]
+Its actual observed distribution is
+\begin{equation}\label{star}
+ P_M(x)=\sum_r\pi_r\prod_{i\in I}M_i(r,x_i).
+\end{equation}
+Let $\mathcal S_\pi$ be the set of these distributions and $E_\pi=\Span_\R\mathcal S_\pi$. Here $\Aff$ means finite \emph{signed} combinations with coefficients summing to one. It does not mean a convex mixture model. Strict positivity of the entries does not require that the matrices be invertible.
+
+\begin{theorem}[Fixed composition]\label{thm:fixed}
+If $\pi_a<1/2$ for some state $a$, then
+\begin{align*}
+ E_\pi&=\{p:p_i(b)=m(p)\pi_b\text{ for every }i,b\},\\
+ \Aff(\mathcal S_\pi)&=\{p:m(p)=1,\ p_i(b)=\pi_b\text{ for every }i,b\}.
+\end{align*}
+Consequently, every linear functional vanishing on $\mathcal S_\pi$ vanishes on every tensor satisfying the displayed homogeneous marginal constraints. The hypothesis holds for every normalized distribution on at least three states, and for every nonuniform binary distribution.
+\end{theorem}
+The arrays on the right may have negative coordinates. Even when an array is a probability distribution, satisfaction of these equations certifies membership in an affine hull, not membership in the convex hull of stochastic SBD distributions. This distinction matters when using linear constraints for model selection.
+
+Allman and Rhodes \cite{ar} already derived the necessary marginal equalities. Our task is their completeness in all interaction orders. The binary uniform and nonuniform conclusions are known from Matsen, Mossel and Steel \cite[Propositions 14--15]{mms}; their reproduction below is included to make the classification and formal package complete. The equivariant-mixture theorem in \cite{cfk} concerns JC69, K80, K81, SSM and GM. Equal-input mixture spaces \cite{cs} impose a further restriction on SBD edge kernels and do not give the general all-state statement above. Recent ATR work \cite{cht,tn} imposes simultaneous diagonalization; the kernels used here need not commute, so this proof does not settle ATR.
+
+\section{An explicit decomposition of arbitrary tensors}
+For $S\subseteq I$ and zero-sum leaf vectors $v_i$, put
+\[
+ H_S(v)(y)=\prod_{i\in S}v_i(y_i)\prod_{i\notin S}\pi_{y_i}.
+\]
+For a pattern $x$, write $v_i^x(b)=\mathbf1_{x_i=b}-\pi_b$, and define
+\[
+ R_S(p)(y)=\sum_xp(x)H_S(v^x)(y).
+\]
+These are explicit coordinate formulas, not an assumed tensor basis.
+
+\begin{lemma}[Centered decomposition]\label{lem:decomposition}
+Every tensor satisfies $p=\sum_{S\subseteq I}R_S(p)$. Moreover,
+\[
+ R_\varnothing(p)=m(p)B_\pi,
+\quad
+ R_{\{i\}}(p)(y)=\bigl(p_i(y_i)-m(p)\pi_{y_i}\bigr)
+                  \prod_{j\ne i}\pi_{y_j}.
+\]
+Thus homogeneous singleton constraints imply
+\begin{equation}\label{decomposition}
+ p=m(p)B_\pi+\sum_{|S|\ge2}R_S(p).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand
+\[
+ \prod_{i\in I}\bigl(\pi_{y_i}+v_i^x(y_i)\bigr)
+  =\prod_i\mathbf1_{x_i=y_i}=\mathbf1_{x=y}.
+\]
+Multiplying by $p(x)$ and summing over $x$ gives the first identity. The empty and singleton summands give the other two formulas directly. The required finite sums and products commute because their index sets are finite.
+\end{proof}
+
+\section{Positive kernels isolate the interaction blocks}
+Let $u\colon K\to\R$ satisfy $\sum_r\pi_ru(r)=0$ and $|u(r)|\le1$. Let $v_i$ have zero coordinate sum and $|v_i(b)|\le1$. Set
+\[
+ \epsilon=\frac12\prod_{b\in K}\pi_b>0,\qquad
+ M^A_i(r,b)=\pi_b+\mathbf1_{i\in A}\epsilon u(r)v_i(b),
+ \qquad
+ \mu_j=\sum_r\pi_ru(r)^j.
+\]
+Every $\pi_b\le1$, so $\epsilon\le\pi_b/2$ for every $b$.
+
+\begin{lemma}[Positive finite-difference witnesses]\label{lem:witness}
+For every $A\subseteq I$, the family $M^A$ is positive, row-stochastic and $\pi$-stationary. For every $S\subseteq I$,
+\begin{equation}\label{difference}
+ \sum_{D\subseteq S}(-1)^{|D|}P_{M^{S\setminus D}}
+       =\epsilon^{|S|}\mu_{|S|}H_S(v).
+\end{equation}
+If $\mu_{|S|}\ne0$, then $H_S(v)\in E_\pi$.
+\end{lemma}
+\begin{proof}
+The perturbation has absolute value at most $\epsilon$, so every entry is at least $\pi_b/2>0$. Summing over $b$ uses $\sum_bv_i(b)=0$; averaging over $r$ uses the mean-zero condition on $u$.
+
+For fixed $r,y$, the alternating sum on the left of \eqref{difference} cancels all terms that omit any active coordinate in $S$. Equivalently, apply the elementary product-difference identity
+\[
+ \sum_{D\subseteq S}(-1)^{|D|}
+  \prod_i\bigl(f_i+\mathbf1_{i\in S\setminus D}g_i\bigr)
+   =\prod_{i\in S}g_i\prod_{i\notin S}f_i
+\]
+with $f_i=\pi_{y_i}$ and $g_i=\epsilon u(r)v_i(y_i)$. Multiplication by $\pi_r$ and summation over $r$ proves \eqref{difference}. Its left side is a linear combination of actual positive stationary star distributions. Division by the nonzero coefficient proves membership.
+\end{proof}
+
+\begin{lemma}[One rare state excites all orders]\label{lem:moments}
+Suppose $0<t=\pi_a<1/2$ and $u(r)=\mathbf1_{r=a}-t$. Then $u$ is mean-zero, $|u(r)|\le1$, and
+\[
+ \mu_j=t(1-t)^j+(1-t)(-t)^j>0\qquad(j\ge2).
+\]
+\end{lemma}
+\begin{proof}
+The formula follows by separating $r=a$ from the remaining states. Put $q=1-t>t>0$. Since $(-t)^j\ge-t^j$,
+\[
+ \mu_j\ge tq^j-qt^j=tq(q^{j-1}-t^{j-1})>0.
+\]
+The last inequality uses $j-1\ge1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fixed}]
+Every generator in \eqref{star} has mass one and marginal $\pi$ at every leaf. The homogeneous constraints are preserved under real linear combinations, proving one inclusion.
+
+For the reverse inclusion, $B_\pi\in\mathcal S_\pi$ by taking every row of every transition matrix equal to $\pi$. Given $p$ satisfying the constraints, use \eqref{decomposition}. Each $v_i^x$ has zero sum and absolute value at most one. Lemmas~\ref{lem:witness}--\ref{lem:moments} place every $H_S(v^x)$ with $|S|\ge2$ in $E_\pi$, and hence place every $R_S(p)$ there. This proves the linear-span equality. If $m(p)=1$, any finite linear representation in mass-one generators automatically has coefficient sum one; the affine equality follows without an additional model assumption. The linear-functional statement follows from the defining property of a span.
+
+If $|K|\ge3$ and every atom were at least $1/2$, their sum would exceed one. For two states, any nonuniform normalized vector has one atom below $1/2$.
+\end{proof}
+
+\section{The binary exception, with prior work credited}
+Write $K=\{0,1\}$, $\pi=(1/2,1/2)$, and let $\bar x$ complement every coordinate of $x$.
+
+\begin{theorem}[Uniform binary case; known classification]\label{thm:binary}
+For every finite leaf set,
+\[
+ E_\pi=\{p:p(\bar x)=p(x)\text{ for every }x\},\qquad
+ \Aff(\mathcal S_\pi)=\{p:m(p)=1,\ p(\bar x)=p(x)\text{ for every }x\}.
+\]
+\end{theorem}
+\begin{proof}
+A binary stochastic matrix with uniform stationary distribution satisfies
+$M(r,1-b)=M(1-r,b)$. Applying this identity to every factor in \eqref{star}, then exchanging the two root states, proves global-complement invariance of every generator.
+
+Conversely, the full decomposition of Lemma~\ref{lem:decomposition} applies to a complement-invariant $p$. Complementing the summation pattern $x$ multiplies each centered coordinate by $-1$, so $R_S(p)=(-1)^{|S|}R_S(p)$. Every odd summand vanishes. For $u(r)=\mathbf1_{r=0}-1/2$, all even moments are positive. Lemma~\ref{lem:witness} therefore places all even summands in $E_\pi$. Normalization gives the affine statement as before. This proof recovers the established binary result \cite{mms} and is not a novelty claim for that case.
+\end{proof}
+
+\section{Allowing composition to vary between components}
+Assume $I\ne\varnothing$ and $|K|\ge2$. Let $\mathcal S$ be the union of $\mathcal S_\pi$ over all positive normalized $\pi$.
+
+\begin{theorem}[Variable composition]\label{thm:variable}
+The linear and affine spans are exactly
+\[
+ \Span_\R\mathcal S=\{p:p_i(b)=p_j(b)\text{ for all }i,j,b\},
+\quad
+ \Aff\mathcal S=\{p:m(p)=1,\ p_i(b)=p_j(b)\text{ for all }i,j,b\}.
+\]
+\end{theorem}
+\begin{proof}
+Every generator has equal singleton marginals, so necessity follows by linearity. Put $k=|K|$. For each $a\in K$, define the positive composition
+$\pi^{a}_b=(1+\mathbf1_{b=a})/(k+1)$. A state $b\ne a$ has mass $1/(k+1)<1/2$. Let $D(q)$ be the diagonal tensor whose value at the constant pattern $b$ is $q_b$, and which vanishes at every other pattern. Its singleton marginals are $q$, and its mass is $\sum_bq_b$. Theorem~\ref{thm:fixed} gives $D(\pi^a)\in\Span\mathcal S$. If $E_a$ denotes the unit mass at the constant pattern $a$, then direct coordinate evaluation gives
+\[
+ E_a=(k+1)D(\pi^a)-\sum_bD(\pi^b).
+\]
+Thus every $E_a$ belongs to the variable-composition span.
+
+Now let $p$ have common marginal $q$ and subtract $\sum_aq_aE_a$. The remainder has mass zero and every singleton marginal zero. Applying Theorem~\ref{thm:fixed} for any of the compositions $\pi^a$ places this remainder in the span. This proves sufficiency. As each generator has mass one, the affine characterization follows by normalization of any finite linear representation.
+\end{proof}
+
+\section{Use, verification and remaining scope}
+The equations in Theorems~\ref{thm:fixed} and \ref{thm:variable} involve only one-leaf marginals. Hence, for a DNA SBD extension based exclusively on linear equations, no higher-order pattern constraint remains to be discovered. In the uniform binary exception, one must instead impose global-complement symmetry; uniform one-leaf marginals alone are insufficient. The accompanying sparse command-line program computes the complete fixed-composition empirical residuals without materializing all $|K|^{|I|}$ entries. It reports residuals and does not calibrate a sampling test or an AIC decision.
+
+All numbered claims above correspond to explicit Lean source declarations, with actual finite tensors, kernels and finite sums. The general finite-difference and decomposition identities are unconditional; neither a spanning hypothesis nor the desired completeness conclusion occurs as an assumption. Lean compilation, kernel replay, the axiom audit and Palomar Comparator/NanoDa execution have not been run. The source has no added axioms or proof admissions outside the intentionally incomplete Challenge file. Standard facts about arbitrary tree refinement and general dimension counts are not added as unformalized numbered claims.
+
+Independent exact checks evaluate 615 positive stationary star distributions across two-, three- and four-state examples, including both binary regimes and varying compositions. Modular ranks give rational lower bounds matching the corresponding linear-constraint upper bounds. A second exact checker verifies 1,456 finite-difference identities and the exceptional binary residual behavior. These finite checks support implementation review; they are not premises of the all-order proof.
+
+The original \texttt{spin.3} question remains \textbf{Partial}. ATR requires commuting reversible kernels and covarion introduces hidden rate states, neither of which is classified here. Convex-mixture membership, finite-component identification, model-fitting likelihood, statistical calibration, and production integration into SPIn also remain outside this result. The literature audit credits the known binary cases and found no matching all-state SBD completeness theorem in the sources checked; independent expert and publication-priority review remain outstanding.
+
+\begin{thebibliography}{9}
+\bibitem{spin} A.~M. Kedzierska, M.~Drton, R.~Guig\'o, and M.~Casanellas.
+SPIn: Model Selection for Phylogenetic Mixtures via Linear Invariants.
+\emph{Molecular Biology and Evolution} 29 (2012), 929--937.
+\href{https://doi.org/10.1093/molbev/msr259}{doi:10.1093/molbev/msr259}.
+\bibitem{ar} E.~S. Allman and J.~A. Rhodes.
+Phylogenetic invariants for stationary base composition.
+\emph{Journal of Symbolic Computation} 41 (2006), 138--150.
+\href{https://arxiv.org/abs/q-bio/0407035}{arXiv:q-bio/0407035}.
+\bibitem{mms} F.~A. Matsen, E.~Mossel, and M.~Steel.
+Mixed-up Trees: the Structure of Phylogenetic Mixtures.
+\emph{Bulletin of Mathematical Biology} 70 (2008), 1115--1139.
+\href{https://doi.org/10.1007/s11538-007-9293-y}{doi:10.1007/s11538-007-9293-y}.
+\bibitem{cfk} M.~Casanellas, J.~Fern\'andez-S\'anchez, and A.~M. Kedzierska.
+The space of phylogenetic mixtures for equivariant models.
+\emph{Algorithms for Molecular Biology} 7 (2012), 33.
+\href{https://doi.org/10.1186/1748-7188-7-33}{doi:10.1186/1748-7188-7-33}.
+\bibitem{cs} M.~Casanellas and M.~Steel.
+Phylogenetic mixtures and linear invariants for equal input models.
+\emph{Journal of Mathematical Biology} 74 (2017), 1107--1138.
+\href{https://doi.org/10.1007/s00285-016-1055-8}{doi:10.1007/s00285-016-1055-8}.
+\bibitem{cht} M.~Casanellas, R.~Homs, and A.~Torres.
+A Novel Algebraic Approach to Time-Reversible Evolutionary Models.
+\emph{SIAM Journal on Applied Mathematics} 84 (2024), 1845--1867.
+\href{https://doi.org/10.1137/23M1605302}{doi:10.1137/23M1605302}.
+\bibitem{tn} M.~Casanellas, J.~Garbett, R.~Homs, A.~Korchmaros, and N.~Chakrabarty Paul.
+Computing phylogenetic invariants for time-reversible models: from TN93 to its submodels.
+Available online 2026, \emph{Journal of Symbolic Computation} 139 (2027), 102610.
+\href{https://doi.org/10.1016/j.jsc.2026.102610}{doi:10.1016/j.jsc.2026.102610}.
+\end{thebibliography}
+\end{document}
