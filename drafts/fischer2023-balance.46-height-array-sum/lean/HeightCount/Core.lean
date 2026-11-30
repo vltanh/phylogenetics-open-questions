@@ -1,36 +1,10 @@
-import Mathlib
+import HeightCount.Defs
 
 namespace HeightCount
 open Polynomial
-abbrev P := Polynomial ℚ
 
 -- Enumerate one representative of each unordered pair from a list of distinct
 -- representatives. The manuscript proves the correspondence to tree shapes.
-def pairs {α : Type} : List α → List (α × α)
-  | [] => []
-  | a :: as => (a,a) :: ((as.map fun b => (a,b)) ++ pairs as)
-
-inductive Tree where
-  | leaf : Tree
-  | fork : Tree → Tree → Tree
-  deriving DecidableEq
-
-def leaves : Tree → ℕ
-  | .leaf => 1
-  | .fork a b => leaves a + leaves b
-
-def shapes : ℕ → List Tree
-  | 0 => [.leaf]
-  | h+1 => .leaf :: ((pairs (shapes h)).map fun p => .fork p.1 p.2)
-
-def gen (h : ℕ) (x : P) : P :=
-  ((shapes h).map fun t => x ^ leaves t).sum
-
-def half : P := C (1/2 : ℚ)
-
-def F : ℕ → P → P
-  | 0, x => x
-  | h+1, x => x + half * F h x ^ 2 + half * F h (x^2)
 
 -- Auxiliary list distributivity lemmas; all sums preserve multiplicity.
 theorem sum_scale {α : Type} (l : List α) (f : α → P) (c : P) :
@@ -99,23 +73,6 @@ theorem gen_eq (h : ℕ) (x : P) : gen h x = F h x := by
   | succ h ih => rw [gen_succ, F, ih x, ih (x^2)]
 
 -- Each history is (emitted exponent, next frontier, rational weight).
-abbrev Term := ℕ × List ℕ × ℚ
-
-def choices (w : ℕ) : List Term :=
-  [(w, [], 1), (0, [w,w], 1/2), (0, [2*w], 1/2)]
-
-def combine (t u : Term) : Term :=
-  (t.1 + u.1, t.2.1 ++ u.2.1, t.2.2 * u.2.2)
-
-def expand : List ℕ → List Term
-  | [] => [(0, [], 1)]
-  | w::ws => (choices w).flatMap fun t => (expand ws).map (combine t)
-
-def value (h : ℕ) (x : P) (ws : List ℕ) : P :=
-  (ws.map fun w => F h (x^w)).prod
-
-def termValue (h : ℕ) (x : P) (t : Term) : P :=
-  C t.2.2 * x^t.1 * value h x t.2.1
 
 theorem value_append (h : ℕ) (x : P) (a b : List ℕ) :
     value h x (a++b) = value h x a * value h x b := by
@@ -146,17 +103,7 @@ theorem expand_eq (h : ℕ) (x : P) (ws : List ℕ) :
     rw [hs, sum_scale, one_factor]
     simp [value, mul_comm]
 
-def advance (t u : Term) : Term :=
-  (t.1 + u.1, u.2.1, t.2.2 * u.2.2)
-
 -- The list enumerates all paths of exactly h rounds, not tree counts.
-def histories : ℕ → List ℕ → List Term
-  | 0, ws => [(0, ws, 1)]
-  | h+1, ws => (expand ws).flatMap fun t =>
-      (histories h t.2.1).map (advance t)
-
-def finish (x : P) (t : Term) : P :=
-  C t.2.2 * x^(t.1+t.2.1.sum)
 
 theorem finish_advance (x : P) (t u : Term) :
     finish x (advance t u) = (C t.2.2 * x^t.1) * finish x u := by
