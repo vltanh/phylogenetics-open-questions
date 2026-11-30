@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "All-level chained windows for exact phylo-k-mer enumeration"
+  description: >-
+    Claimed solution of romashchenko2023.1: normalize probability columns,
+    propagate the minimum root-window demand through the exact midpoint
+    interval graph, and enumerate each interval once. The proof identifies
+    every cache with the union of original recursion-context lists and
+    returns the original strict-threshold maximum-score database. The finite
+    graph bound is 2*m*H(k), with H the ceiling-halving ladder length.
+    Formal verification status is Partial: source-reviewed uncompiled draft.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["cs.DS", "q-bio.PE"]
+  msc2020: ["68Q25", "92D15"]
+sources:
+  - title: "All-level chained windows for exact phylo-k-mer enumeration"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf in romashchenko2023.1-all-level-chained-windows"
+    relationship: other
+    note: "AI-generated paper and proof draft under the maintainer's research direction. No human line-by-line review claimed."
+  - title: "Computing Phylo-k-Mers"
+    authors: ["Nikolai Romashchenko", "Benjamin Linard", "Eric Rivals", "Fabio Pardi"]
+    id: "doi:10.1109/TCBB.2023.3278049"
+    type: article
+    location: "IEEE/ACM TCBB 20(5), 2889-2897 (2023)"
+    relationship: background
+    note: "Section III-C proposes one minimum-threshold call per reachable interval at every recursion level. The open author preprint arXiv:2209.09242 Section 3.3 was inspected."
+    author_endorsement: not-contacted
+  - title: "EPIK: precise and scalable evolutionary placement with informative k-mers"
+    authors: ["Nikolai Romashchenko", "Benjamin Linard", "Fabio Pardi", "Eric Rivals"]
+    id: "doi:10.1093/bioinformatics/btad692"
+    type: article
+    location: "Bioinformatics 39(12), btad692 (2023)"
+    relationship: background
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Actual finite words, recursive raw probability products, raw call threshold
+    propagation, the exact midpoint descendant graph, context minima, a
+    computed downward parent-minimum pass, the upward table-fill induction,
+    their composed original-probability correctness theorem, maximum union,
+    and a finite 2*m*H(k) graph bound. All 54 independent Palomar target proofs
+    are supplied as source. No elaboration or kernel check was run. Python
+    implementation refinement, bit-cost semantics, the conventional logarithmic
+    rewriting of H(k), and empirical biological performance are outside scope.
+  sorry_count: 0
+  sorry_in_definitions: 0
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex / ChatGPT multi-agent research"
+      tool_setup: >-
+        Primary-paper and author-source-code retrieval, parallel candidate
+        screening, exact Python enumeration, independent raw-score and
+        original-call oracles, Lean/Mathlib source review without compilation,
+        synchronized independent Challenge/Solution, and PDF rendering.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared Linux workspace"
+      prompting_notes: >-
+        Choose previously untouched alignment-free placement theoretical
+        questions; strengthen source-faithful results; prepare one question
+        per PR with paper, reviewed Lean draft and Palomar package.
+  spend_usd: "not tracked"
+  notes: "The user directed the work. No external submission or acceptance is claimed."
+fidelity:
+  divergences: >-
+    The named mathematical statements use the paper's definitions and proof
+    arguments. Non-root interval evaluation uses the original floor/ceiling
+    midpoint split, including odd k. The formal downward pass gathers parent
+    minima, which is equivalent to push relaxation and is also used in the
+    executable. Lean exact rationals cover rational input columns; the
+    handwritten algebra also applies over real probabilities. Cost accounting
+    and executable implementation refinement are explicitly outside scope.
+review:
+  status: "agent-reviewed; uncompiled"
+  reviewers: ["research agent", "parent mathematical/source review", "independent RAPPAS research agent"]
+  notes: >-
+    Proof arguments, theorem interfaces and relevant pinned Mathlib APIs were
+    source-reviewed. Canonical/Solution sources contain no admissions, custom
+    axiom declarations or native_decide. Challenge placeholders are deliberate.
+    Kernel, Comparator, NanoDa and runtime axiom audits remain unexecuted;
+    source review can miss elaboration errors. No human review claimed.
+alignment:
+  namespace: "ChainedWindowsChallenge"
+  statements:
+    - source: "Theorem 1: normalization and raw threshold propagation"
+      lean: "ChainedWindowsChallenge.raw_call_normalized"
+      module: "ChainedWindows.Solution"
+      status: "proof draft; uncompiled"
+    - source: "Theorem 2: exact union of context caches"
+      lean: "ChainedWindowsChallenge.minimum_cache_union"
+      module: "ChainedWindows.Solution"
+      status: "proof draft; uncompiled"
+    - source: "Proposition 3: computed downward demand pass"
+      lean: "ChainedWindowsChallenge.downFill_correct"
+      module: "ChainedWindows.Solution"
+      status: "proof draft; uncompiled"
+    - source: "Theorem 4: exact original-probability output of both passes"
+      lean: "ChainedWindowsChallenge.propagated_probability_correct"
+      module: "ChainedWindows.Solution"
+      status: "proof draft; uncompiled"
+    - source: "Proposition 5: finite node count"
+      lean: "ChainedWindowsChallenge.all_level_node_bound"
+      module: "ChainedWindows.Solution"
+      status: "proof draft; uncompiled"
+acknowledgements: "Lean 4, Mathlib, and the authors of the original phylo-k-mer algorithm."
