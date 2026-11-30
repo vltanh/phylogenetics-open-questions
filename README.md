@@ -1,19 +1,65 @@
-# Open questions in phylogenetics
+# The sharp ASTRAL ratio for the original input-split restriction
 
-Research drafts on the questions that the papers of the [Formal Phylogenetics catalogue](https://formal-phylogenetics.vltanh.me/#questions) pose. Each draft has a manuscript, a Lean formalization of its main results and independent computational checks. [Questions](questions.tsv) · [Drafts](drafts.tsv)
+**Question:** `lafond2019.2`, Lafond–Scornavacca, *On the Weighted Quartet Consensus Problem* (2019; conference version 2017). Is the factor-two guarantee tight when ASTRAL may combine splits from all input trees?
 
-## The questions
+The draft answers this question for its original search space. For every fixed number `k ≥ 2` of input trees,
 
-The [question list](questions.tsv) gives every question the catalogue's papers pose, as their authors state them: the open problems a paper leaves and the further work it proposes, each read from the paper. A question is named by its paper's catalogue id and its place among that paper's questions, so `fischer2025-perfect.3` is the third question of Fischer et al. (2025). Each row gives the paper (hub, family, title, authors, year and link), whether the question is an open problem or further work, whether it is theoretical or experimental, the question and where the paper poses it, and what has become of it. A question is solved when a later published work settles it, claimed when a preprint or a draft here settles it, and partial when a case, a bound or a weaker form is settled; the row then says what is known and names the works that show it.
+\[
+\sup \frac{\mathrm{OPT}_{\Sigma}}{\mathrm{OPT}}=2-\frac{2}{k},
+\]
 
-## The drafts
+where the supremum ranges over finite binary-tree profiles with positive optimum, and `Σ` is exactly the union of input splits. Thus no universal factor below two is possible. The standard metric medoid bound gives the upper bound; the new contribution is an explicit family proving sharpness even after every eligible split recombination is allowed.
 
-Each directory is named after the question it was written for, then its topic. [fischer2025-perfect.3-fixing-taxon-extremum](fischer2025-perfect.3-fixing-taxon-extremum/) proves the conjecture that question records. A draft that answers a question another draft leaves open is an extension of that draft and lives in its directory: [steel1995.1-fitch-minimum-support](steel1995.1-fitch-minimum-support/) holds the worst topologies and the dyadic constants that its paper leaves open.
+## Explicit family and stronger conclusions
 
-Each draft's README links its manuscript, Lean sources and reproduction commands. The paper identifies the parts of the result proved in Lean, the arguments supplied in the text and any independent computational evidence. Where the literature answered a question before the draft, the paper credits the published answer and describes the extension examined here.
+Use `k` movable taxa, `H` stationary taxa, and two outside blocks of `M` taxa. Each input moves one different movable taxon from the first caterpillar to the stem of one outside block. The draft determines both optimum costs:
 
-The [draft list](drafts.tsv) gives each draft's directory and title, the question it was written for, the questions it settles and those it advances, and its review. A draft is Verified when it answers its question in the scope recorded in the last column, and Partial when a case, range, bound or model is established and part of the question remains open. The list also names the Lean modules and representative declarations of each draft.
+\[
+I=k(k+H-1)M^2+2MH\binom{k}{2}+4M\binom{k}{3}
+ +H\binom{k}{3}+2\binom{k}{4},
+\]
 
-## License
+\[
+J=\bigl[H(k-2)+(k-1)(k-3)\bigr]M^2,
+\qquad \mathrm{OPT}=I,\quad\mathrm{OPT}_{\Sigma}=I+J.
+\]
 
-[Apache License 2.0](LICENSE).
+For `k ≥ 4`, the central tree and the first relocated input are the unique respective optimum topologies. For fixed `k ≥ 3`, setting `H=M=t` gives a ratio tending to `2−2/k`. The sharper finite bound is
+
+\[
+0<2-\frac2k-\frac{I+J}{I}
+ <\frac{(k-1)^2}{kt}<\frac{k}{t}\quad(t\ge1).
+\]
+
+Taking `t=k²` gives `k+3k²` taxa and a ratio greater than `2−3/k`.
+
+The proof uses a single missing central split. Binary hierarchy maximality forces every feasible candidate to contain an incompatible split, and the input split union allows only the `k` relocation splits. Each forces an exactly counted set of minority quartets. This controls the whole restricted search space, rather than comparing only the input trees.
+
+## Files
+
+- [Draft paper](docs/paper.tex) and [rendered PDF](docs/paper.pdf).
+- [Main Lean statements](lean/AstralRatio/Main.lean) and [paper–Lean correspondence](docs/proof-map.md).
+- [Independent Challenge](lean/palomar/AstralRatio/Challenge.lean), [Solution](lean/palomar/AstralRatio/Solution.lean), [Comparator configuration](lean/palomar/AstralRatio/comparator.json), and [metadata](lean/formalization.yaml).
+- [Exact graph and dynamic-programming checks](checks/verify.py) and [independent four-taxon diagram checks](checks/verify_smallcharts.py).
+- [Verification record](VERIFICATION.md), [research record](RESEARCH.md), [sources](SOURCES.md), and [submission instructions](PALOMAR.md).
+
+## Scope and verification level
+
+The theorem concerns optimization over the **original union of input splits**. An implementation that adds other splits has a different feasible set and may escape this obstruction. No lower bound for every later ASTRAL heuristic is claimed.
+
+Lean represents a binary unrooted tree by rooting at one fixed leaf and recording the remaining binary hierarchy. The constructed trees, quartet restrictions, missing split, forced quartet discrepancies, and cost counts are explicit. Quartet supports use canonical disjoint block coordinates. They are not supplied as unproved profile or incidence assumptions.
+
+The mathematical arguments and Lean proof source have been reviewed across the parallel agents. Executed verification uses exact integer/rational computations and static source checks. **Lean elaboration, compilation, kernel replay, Comparator, and NanoDa have not been run.** The proof library and Solution contain no intentional proof holes; only the independent Challenge has its required target holes. See `VERIFICATION.md` for the precise checks and formal statement mapping.
+
+The layout and pinned environment follow `fischer2025-perfect.3-fixing-taxon-extremum`. Reproduce the executed checks from this directory:
+
+```sh
+python checks/verify.py
+python checks/verify_smallcharts.py
+python lean/scripts/sync_challenge_defs.py --check
+python checks/source_audit.py
+python checks/check_submission.py
+python checks/package_submission.py --check
+```
+
+The first four checks require Python's standard library; metadata validation also uses PyYAML and jsonschema. These commands do not compile Lean or submit anything to Palomar.
