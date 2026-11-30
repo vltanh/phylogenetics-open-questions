@@ -1,5 +1,7 @@
 # Shared anchors for probabilistic consistency
 
+**Result status: Partial.** See [STATUS.md](STATUS.md) for the established result, unresolved part of the original question, and decision to move on.
+
 Question **`probcons.2` (2005)** asks how to avoid the initial quadratic collection
 of pairwise posterior matrices. This package gives an approximation scheme for
 the **unmasked, normalized ProbCons consistency transform, with identity
