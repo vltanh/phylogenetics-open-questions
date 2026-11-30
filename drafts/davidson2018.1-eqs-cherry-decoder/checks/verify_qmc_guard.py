@@ -123,7 +123,7 @@ def run():
               'guarded_cuts':cut_count, 'max_taxa':80,
               'inconsistent_input_oracle_calls':fallback.oracle_calls,
               'ordinary_star_return_preserved':True, 'missing_and_invalid_oracles_checked':True,
-              'lean_compilation':'not run'}
+              'lean_check':'run separately with lake build'}
     print(json.dumps(report,indent=2))
     (Path(__file__).with_name('qmc-verification.json')).write_text(json.dumps(report,indent=2)+'\n')
     return report

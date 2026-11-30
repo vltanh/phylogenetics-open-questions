@@ -37,7 +37,7 @@ The separate linear-size definitive-encoding alternative remains open here. The 
 
 Independent agents reviewed the quotient/zero-good model, the reconstruction proof and source scripts, and the counting/runtime arithmetic. Concrete source issues found during review were repaired. The executable checks use a separate literal graph model and both queue orders. Details and reproducible counts are in `VERIFICATION.md`.
 
-Lean compilation was deliberately omitted as requested. All statements about formal verification are source-review statements; the package is prepared for the next checking stage and has not been submitted to Palomar.
+The original source review preceded compilation. During integration, the pinned build and standard axiom audit passed for all 45 Solution targets.
 
 ## Continuation: weighted exact recovery
 

@@ -4,6 +4,10 @@ public import EQSCherry.WeightedRecovery
 
 @[expose] public section
 
+set_option maxRecDepth 4096
+set_option synthInstance.maxSize 1024
+set_option maxHeartbeats 2800000
+
 namespace EQSCherry
 open Finset
 open scoped BigOperators
@@ -16,11 +20,20 @@ theorem fourTaxon_binary : BinarySystem (univ : Finset (Fin 4)) fourTaxonSides :
 private theorem fourTaxon_vertices {V : Finset (Finset (Fin 4))}
     (h : Tripod (univ : Finset (Fin 4)) fourTaxonSides V) :
     V=fourTaxonVertexLeft ∨ V=fourTaxonVertexRight := by
-  have enumerate : ∀ W ∈ fourTaxonSides.powersetCard 3,
-      (∀ A ∈ W, ∀ B ∈ W, A ≠ B → Disjoint A B) →
-      W.biUnion id = (univ : Finset (Fin 4)) →
-      W=fourTaxonVertexLeft ∨ W=fourTaxonVertexRight := by decide
-  exact enumerate V (mem_powersetCard.mpr ⟨h.sides,h.three⟩) h.disjoint h.cover
+  let valid (W : Finset (Finset (Fin 4))) :=
+    (∀ A ∈ W, ∀ B ∈ W, A ≠ B → Disjoint A B) ∧ W.biUnion id = univ
+  letI : DecidablePred valid := fun W => by unfold valid; infer_instance
+  have check : (fourTaxonSides.powersetCard 3).filter valid ⊆
+      {fourTaxonVertexLeft, fourTaxonVertexRight} := by
+    decide
+  have hV : V ∈ (fourTaxonSides.powersetCard 3).filter valid :=
+    mem_filter.mpr ⟨mem_powersetCard.mpr ⟨h.sides, h.three⟩, h.disjoint, h.cover⟩
+  simpa only [mem_insert, mem_singleton] using check hV
+
+local instance (V : Finset (Finset (Fin 4))) (a b c d : Fin 4) :
+    Decidable (At V a b c d) := by
+  unfold At
+  infer_instance
 
 /-- Equal true and false weights satisfy equality of the geometric margins. -/
 theorem fourTaxon_equal_margin (t : ℝ) :
@@ -31,12 +44,26 @@ theorem fourTaxon_equal_margin (t : ℝ) :
     exact h.nonnegative 0 (mem_univ _)
   · intro ht
     have valid : WeightedValid (univ : Finset (Fin 4)) (univ : Finset (Fin 2))
-        fourTaxonRecords := by decide
+        fourTaxonRecords := by
+      unfold WeightedValid Quartet.In Quartet.Distinct
+      decide
     have good : ∀ V ∈ ({fourTaxonVertexLeft,fourTaxonVertexRight} : Finset _),
         ∀ W ∈ ({fourTaxonVertexLeft,fourTaxonVertexRight} : Finset _), V ≠ W →
-        Connects V W (fourTaxonRecords 0) ∧ ¬Connects V W (fourTaxonRecords 1) := by decide
+        Connects V W (fourTaxonRecords 0) ∧ ¬Connects V W (fourTaxonRecords 1) := by
+      intro V hv W hw ne
+      simp only [mem_insert, mem_singleton] at hv hw
+      rcases hv with rfl | rfl <;> rcases hw with rfl | rfl
+      · exact (ne rfl).elim
+      · unfold Connects Witness
+        decide
+      · unfold Connects Witness
+        decide
+      · exact (ne rfl).elim
     have bad : ∀ V ∈ ({fourTaxonVertexLeft,fourTaxonVertexRight} : Finset _),
-        ¬BadAt V (fourTaxonRecords 0) ∧ BadAt V (fourTaxonRecords 1) := by decide
+        ¬BadAt V (fourTaxonRecords 0) ∧ BadAt V (fourTaxonRecords 1) := by
+      intro V hv
+      simp only [mem_insert, mem_singleton] at hv
+      rcases hv with rfl | rfl <;> unfold BadAt <;> decide
     refine ⟨fun _ _ => ht,valid,?_,?_⟩
     · intro V hV W hW ne
       have v : V ∈ ({fourTaxonVertexLeft,fourTaxonVertexRight} : Finset _) := by
@@ -64,7 +91,8 @@ theorem fourTaxon_false_minimum (t : ℝ) (ht : 0 ≤ t) :
     all_goals norm_num [weightedGood,weightedMass,Fin.sum_univ_two,
       fourTaxonRecords,Separated] at *
     all_goals linarith
-  · decide
+  · unfold Cherry
+    decide
   · norm_num [weightedGood,weightedMass,Fin.sum_univ_two,fourTaxonRecords,Separated]
   · norm_num [weightedGood,weightedMass,Fin.sum_univ_two,fourTaxonRecords,Separated]
 

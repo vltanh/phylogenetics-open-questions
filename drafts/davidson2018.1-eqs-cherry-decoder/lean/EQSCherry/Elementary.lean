@@ -73,7 +73,13 @@ theorem tripod_eq_three {U : Finset α} {S V : Finset (Finset α)}
     (hV : Tripod U S V) {A B C : Finset α}
     (a : A ∈ V) (b : B ∈ V) (c : C ∈ V)
     (ab : A ≠ B) (ac : A ≠ C) (bc : B ≠ C) : V = {A,B,C} := by
-  have sub : ({A,B,C} : Finset (Finset α)) ⊆ V := by simp [a,b,c]
+  have sub : ({A,B,C} : Finset (Finset α)) ⊆ V := by
+    intro D hD
+    simp only [mem_insert, mem_singleton] at hD
+    rcases hD with rfl | rfl | rfl
+    · exact a
+    · exact b
+    · exact c
   have card : ({A,B,C} : Finset (Finset α)).card = 3 := by
     simp [ab,ac,bc]
   exact (eq_of_subset_of_card_le sub (by simpa only [card, hV.three] using (le_refl (3 : ℕ)))).symm
@@ -81,13 +87,17 @@ theorem tripod_eq_three {U : Finset α} {S V : Finset (Finset α)}
 /-- Off-path branches force a leaf incident at an endpoint to occur in that pair. -/
 theorem singleton_at_pair {U : Finset α} {S V : Finset (Finset α)}
     (hV : Tripod U S V) {x a b c d : α} (hx : {x} ∈ V)
-    (hcd : c ≠ d) (at : At V a b c d) : x = a ∨ x = b := by
-  obtain ⟨A,hA,B,hB,C,hC,hab,hac,hbc,ha,hb,hc,hd⟩ := at
+    (hcd : c ≠ d) (endpoint : At V a b c d) : x = a ∨ x = b := by
+  obtain ⟨A,hA,B,hB,C,hC,hab,hac,hbc,ha,hb,hc,hd⟩ := endpoint
   rw [tripod_eq_three hV hA hB hC hab hac hbc] at hx
   simp only [mem_insert,mem_singleton] at hx
   rcases hx with eq | eq | eq
-  · left; have : a = x := by simpa only [← eq, mem_singleton] using ha; exact this.symm
-  · right; have : b = x := by simpa only [← eq, mem_singleton] using hb; exact this.symm
+  · left
+    have h : a = x := by simpa only [← eq, mem_singleton] using ha
+    exact h.symm
+  · right
+    have h : b = x := by simpa only [← eq, mem_singleton] using hb
+    exact h.symm
   · have : c = x := by simpa only [← eq, mem_singleton] using hc
     have : d = x := by simpa only [← eq, mem_singleton] using hd
     exact False.elim (hcd (by aesop))

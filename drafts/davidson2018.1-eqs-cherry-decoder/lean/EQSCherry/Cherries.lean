@@ -13,7 +13,7 @@ theorem leaf_tripod {U : Finset α} {S : Finset (Finset α)}
     ∃ V, Tripod U S V ∧ {x} ∈ V := by
   have hs := hS.complement _ (hS.singleton x hx)
   have card : 2 ≤ (U \ {x}).card := by
-    rw [card_sdiff (singleton_subset_iff.mpr hx),card_singleton]; omega
+    rw [card_sdiff_of_subset (singleton_subset_iff.mpr hx),card_singleton]; omega
   obtain ⟨A,hA,B,hB,disj,un⟩ := hS.binary _ hs card
   have xA : x ∉ A := by
     intro ha
@@ -85,7 +85,13 @@ theorem common_tripod_cherry {U : Finset α} {S V : Finset (Finset α)}
   have := hS.complement _ (hV.sides _ hC)
   have xs := hS.bounded _ (hV.sides _ hx) (mem_singleton_self x)
   have ys := hS.bounded _ (hV.sides _ hy) (mem_singleton_self y)
-  simpa [ceq,sdiff_sdiff_eq_self (show ({x,y} : Finset α) ⊆ U by simp [xs,ys])] using this
+  have hpair : ({x,y} : Finset α) ⊆ U := by
+    intro z hz
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hz
+    rcases hz with rfl | rfl
+    · exact xs
+    · exact ys
+  rwa [ceq, Finset.sdiff_sdiff_eq_self hpair] at this
 
 theorem no_four_quadrants {U A B : Finset α}
     (h : Disjoint A B ∨ A ⊆ B ∨ B ⊆ A ∨ A ∪ B = U)
@@ -111,10 +117,14 @@ theorem displayed_not_separated {U : Finset α} {S : Finset (Finset α)}
     rcases distinct with ⟨ab,ac,ad,bc,bd,cd⟩
     rcases inU with ⟨au,bu,cu,du⟩
     first
-    | exact no_four_quadrants comp au bu cu du ha hb hc hd (by simp) (by simp_all) (by simp) (by simp_all)
-    | exact no_four_quadrants comp au bu du cu ha hb hd hc (by simp) (by simp_all) (by simp) (by simp_all)
-    | exact no_four_quadrants comp bu au cu du hb ha hc hd (by simp) (by simp_all) (by simp) (by simp_all)
-    | exact no_four_quadrants comp bu au du cu hb ha hd hc (by simp) (by simp_all) (by simp) (by simp_all)
+    | (apply no_four_quadrants comp au bu cu du ha hb hc hd <;>
+        solve | simp_all [Finset.mem_insert, Finset.mem_singleton, eq_comm])
+    | (apply no_four_quadrants comp au bu du cu ha hb hd hc <;>
+        solve | simp_all [Finset.mem_insert, Finset.mem_singleton, eq_comm])
+    | (apply no_four_quadrants comp bu au cu du hb ha hc hd <;>
+        solve | simp_all [Finset.mem_insert, Finset.mem_singleton, eq_comm])
+    | (apply no_four_quadrants comp bu au du cu hb ha hd hc <;>
+        solve | simp_all [Finset.mem_insert, Finset.mem_singleton, eq_comm])
 
 /-- The key graph criterion; its proof uses real three-branch vertices, not a
 hypothesis that zero-good pairs happen to be cherries. -/
@@ -142,7 +152,7 @@ theorem cherry_exists {U : Finset α} {S : Finset (Finset α)}
   let P := S.filter fun A => 2 ≤ A.card
   have e : (U \ {x}) ∈ P := by
     refine mem_filter.mpr ⟨hS.complement _ (hS.singleton x hx),?_⟩
-    rw [card_sdiff (singleton_subset_iff.mpr hx),card_singleton]; omega
+    rw [card_sdiff_of_subset (singleton_subset_iff.mpr hx),card_singleton]; omega
   obtain ⟨C,hC,minimal⟩ := exists_min_image P Finset.card ⟨_,e⟩
   obtain ⟨cS,c2⟩ := mem_filter.mp hC
   obtain ⟨A,aS,B,bS,disj,un⟩ := hS.binary C cS c2
@@ -169,6 +179,7 @@ theorem cherry_exists {U : Finset α} {S : Finset (Finset α)}
   have ne : a≠b := by simpa using disj
   refine ⟨a,hS.bounded _ aS (mem_singleton_self a),b,
     hS.bounded _ bS (mem_singleton_self b),ne,?_⟩
-  simpa using un.symm ▸ cS
+  rw [← un] at cS
+  simpa only [Finset.singleton_union] using cS
 
 end EQSCherry

@@ -151,7 +151,7 @@ theorem three_taxon_sides {U : Finset α} {S : Finset (Finset α)}
       exact mem_union_left _ (mem_image.mpr ⟨x,b (mem_singleton_self x),rfl⟩)
     · obtain ⟨x,eq⟩ := card_eq_one.mp h
       have xu : x ∈ U := sdiff_subset (eq.symm ▸ mem_singleton_self x)
-      have aeq : U \ {x}=A := by rw [← eq,sdiff_sdiff_eq_self b]
+      have aeq : U \ {x}=A := by rw [← eq, Finset.sdiff_sdiff_eq_self b]
       exact mem_union_right _ (mem_image.mpr ⟨x,xu,aeq⟩)
   · intro hm
     rcases mem_union.mp hm with hm|hm

@@ -146,8 +146,8 @@ theorem displayed_not_badAt {U : Finset α} {S V : Finset (Finset α)}
   have crossImpossible : ∀ a b c d : α,
       a ∈ A → b ∈ A → c ∉ A → d ∉ A →
       a ∈ U → b ∈ U → c ∈ U → d ∈ U → ¬At V a c b d := by
-    intro a b c d aA bA cA dA au bu cu du at
-    obtain ⟨B,bV,C,cV,D,dV,bc,bd,cd,aB,cC,bD,dD⟩ := at
+    intro a b c d aA bA cA dA au bu cu du endpoint
+    obtain ⟨B,bV,C,cV,D,dV,bc,bd,cd,aB,cC,bD,dD⟩ := endpoint
     have aD : a ∉ D := fun h => disjoint_left.mp (hV.disjoint _ bV _ dV bd) aB h
     have cD : c ∉ D := fun h => disjoint_left.mp (hV.disjoint _ cV _ dV cd) cC h
     exact no_four_quadrants (hS.compatible _ aS _ (hV.sides _ dV))
@@ -164,8 +164,8 @@ placement at its original vertex. -/
 theorem pullback_at {U : Finset α} {S : Finset (Finset α)} (f : α → β)
     {V : Finset (Finset β)} (hV : Tripod (U.image f) (quotientSides U f S) V)
     {a b c d : α} (au : a ∈ U) (bu : b ∈ U) (cu : c ∈ U) (du : d ∈ U)
-    (at : At V (f a) (f b) (f c) (f d)) : At (V.image (pull U f)) a b c d := by
-  obtain ⟨A,aV,B,bV,C,cV,ab,ac,bc,aA,bB,cC,dC⟩ := at
+    (endpoint : At V (f a) (f b) (f c) (f d)) : At (V.image (pull U f)) a b c d := by
+  obtain ⟨A,aV,B,bV,C,cV,ab,ac,bc,aA,bB,cC,dC⟩ := endpoint
   have bound : ∀ D ∈ V, D ⊆ U.image f :=
     fun D hD => (mem_quotientSides.mp (hV.sides D hD)).1
   refine ⟨pull U f A,mem_image_of_mem _ aV,pull U f B,mem_image_of_mem _ bV,

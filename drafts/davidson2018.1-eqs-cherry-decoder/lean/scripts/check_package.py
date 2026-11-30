@@ -60,5 +60,4 @@ print(json.dumps({
     'custom_axioms': 0,
     'module_headers': True,
     'challenge_imports_only_mathlib': True,
-    'lean_compiled': False,
 }, indent=2))

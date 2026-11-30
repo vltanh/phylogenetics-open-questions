@@ -19,7 +19,7 @@ private theorem separated_crossPair {q : Quartet α} {x y : α}
     p ∈ allCross Q ↔ ∃ q ∈ Q, p ∈ crossPairs q := by
   induction Q with
   | nil => simp [allCross]
-  | cons q qs ih => simp [allCross,ih]; tauto
+  | cons q qs ih => simp [allCross,ih]
 
 private theorem crossPairs_card_le (q : Quartet α) : (crossPairs q).card ≤ 4 := by
   have h1 := card_insert_le ({q.a,q.c} : Finset α) {{q.a,q.d},{q.b,q.c},{q.b,q.d}}

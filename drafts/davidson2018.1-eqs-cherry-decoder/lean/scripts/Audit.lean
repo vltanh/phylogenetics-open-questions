@@ -3,7 +3,7 @@ module
 public import EQSCherry.Main
 public import EQSCherry.Solution
 
--- Prepared runtime audit; deliberately not executed in this draft session.
+-- Transitive axiom dependencies of the compiled Solution targets.
 #print axioms EQSCherryChallenge.goodCount_zero
 #print axioms EQSCherryChallenge.leaf_tripod
 #print axioms EQSCherryChallenge.common_tripod_cherry

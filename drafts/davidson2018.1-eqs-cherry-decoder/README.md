@@ -39,7 +39,7 @@ This answers the EQS alternative, not the separate linear-size definitive-encodi
 | [checks/verify.py](checks/verify.py) | Independent literal-tree checks, including quotient invariants |
 | [lean/EQSCherry](lean/EQSCherry) | Complete Lean proof scripts |
 | [lean/palomar/EQSCherry](lean/palomar/EQSCherry) | Independent Challenge, Solution, Comparator config, metadata |
-| [VERIFICATION.md](VERIFICATION.md) | Checks performed and exact uncompiled status |
+| [VERIFICATION.md](VERIFICATION.md) | Checks performed and formal scope |
 | [RESEARCH.md](RESEARCH.md) | Selection, primary sources, novelty screen and parked routes |
 | [SUBMISSION.md](SUBMISSION.md) | Reproduction and Palomar checking instructions |
 
@@ -73,6 +73,6 @@ For unrestricted input the original exact decoder may reject a compatible but in
 
 The Lean/Mathlib project is pinned to `v4.37.0-rc1`. The Challenge imports only Mathlib and contains 45 intentional statement holes. The proof library and Solution contain no admissions or custom axioms. The Challenge definitions are copied byte-for-byte from the library, and target headers are checked for equality.
 
-**Lean was not compiled.** Internal AI reviewers checked the mathematics, statement fidelity, proof sources and selected APIs against the pinned Mathlib source. Elaboration, kernel replay, runtime axiom audit, Comparator and NanoDa are pending. This is a reviewed proof-script draft, not a claim of kernel verification or Palomar acceptance. The graph/split representation is standard background; the paper and formalization use the same finite side-family definitions. The Lean cost result covers the doubling and summation inequalities, while the data-structure charging argument is given in the paper. The QMC proof uses literal child projection and split-family graft definitions; an unguarded subtree is overapproximated by any output with a positive oracle-call count, and the theorem proves such a subtree is never reached. Python operational semantics and the ordinary MaxCut optimizer are not formalized.
+All 45 Solution targets passed the pinned Lean build and standard axiom audit. Comparator and NanoDa remain pending. The graph/split representation is standard background; the paper and formalization use the same finite side-family definitions. The Lean cost result covers the doubling and summation inequalities, while the data-structure charging argument is given in the paper. The QMC proof uses literal child projection and split-family graft definitions; an unguarded subtree is overapproximated by any output with a positive oracle-call count, and the theorem proves such a subtree is never reached. Python operational semantics and the ordinary MaxCut optimizer are not formalized.
 
 The manuscript and proof drafts were produced with AI assistance under the maintainer's direction. No human expert endorsement is claimed. License: repository Apache-2.0.

@@ -97,7 +97,7 @@ theorem weighted_decoder_exists {U : Finset α} {S : Finset (Finset α)}
     by_cases three : U.card=3
     · exact ⟨_,.stop U I q three⟩
     have large : 4 ≤ U.card := by omega
-    obtain ⟨x,hx,y,hy,ne,minimum⟩ := minimumGood_exists (by omega) I w q
+    obtain ⟨x,hx,y,hy,ne,minimum⟩ := minimumGood_exists (U := U) (by omega) I w q
     have ch := minimumGood_cherry hS hn h gap hx hy ne minimum
     have fib := cherry_side_fibers hS hx hy ch
     have hs := quotient_system hS (collapse x y) fib

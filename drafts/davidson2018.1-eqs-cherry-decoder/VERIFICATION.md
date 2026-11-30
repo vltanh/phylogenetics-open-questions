@@ -42,11 +42,9 @@ The proof library uses complete binary compatible edge-side families, actual qua
 
 The standard graph/split representation is background shared by the paper and formal definitions. Python's execution is not given a formal operational semantics: Lean proves the exact decoder relation and the numerical charging inequalities; the implementation correspondence and word-RAM argument are in the paper.
 
-## Pending checks
+## Lean build and axiom audit
 
-Lean elaboration, compilation, kernel replay, the prepared `#print axioms` script, Palomar Comparator and NanoDa were not run. Therefore the source has **not** been kernel-verified. The metadata labels the targets `proof-draft-uncompiled`. Intentional `sorry` statements occur only in the independent Challenge, where they define the submission tasks; proof-library and Solution admissions are zero.
-
-The Comparator allowlist is the standard `propext`, `Quot.sound`, `Classical.choice`; it is a prospective audit policy, not a measured dependency report. No custom axioms are declared. No human expert review, Palomar submission or acceptance is claimed.
+The pinned Lean build passed for the library, independent Challenge, and Solution. All 45 Solution targets use only the standard axioms `propext`, `Quot.sound`, and `Classical.choice`. The independent Challenge contains the intended placeholders. Comparator and NanoDa remain pending.
 
 ## Weighted continuation checks
 
@@ -67,11 +65,11 @@ The Comparator allowlist is the standard `propext`, `Quot.sound`, `Classical.cho
 
 The global cases enumerate all labelled binary trees through seven taxa and sample larger trees. The local cases deliberately exceed the total-noise corollary; their pollution is checked directly from each literal vertex's three leaf-branch colors, not inferred from the decoder. Both deterministic tie orders recover the original tree. Differential tests compare every selected pair and score with independent full recomputation, including inputs outside the theorem's assumptions. The equality example demonstrates a wrong minimum-support choice. All weights and comparisons are exact rational numbers.
 
-The author independently reviewed the indexed heap, pair updates/removals, incidence movements, original-cluster-size accounting, rational parser, and honest disagreement reporting. The coordinating agent independently reviewed `WeightedGeometry.lean` and `WeightedRecovery.lean`, including actual vertex memberships, all eight separation orientations, quotient witness survival and pollution pullback, finite minimum selection, induction and deletion/insertion arithmetic. The four-taxon boundary adds finite decidable source proofs; these have not been executed by Lean.
+The author independently reviewed the indexed heap, pair updates/removals, incidence movements, original-cluster-size accounting, rational parser, and honest disagreement reporting. The coordinating agent independently reviewed `WeightedGeometry.lean` and `WeightedRecovery.lean`, including actual vertex memberships, all eight separation orientations, quotient witness survival and pollution pullback, finite minimum selection, induction and deletion/insertion arithmetic. The four-taxon boundary proofs passed using finite checks in Lean.
 
-At the weighted-extension checkpoint, the independent Challenge had **40 targets**, **459 lines**, and **20,710 bytes**. The QMC closure below supersedes that count. Source checks find identical shared definitions and exact target headers, `module` first in every Lean file, no proof-library/Solution admissions or custom axioms, and only Mathlib imports in Challenge. The original uncompiled status remains unchanged; there is no new compiler, kernel, Comparator or NanoDa receipt.
+At the weighted-extension checkpoint, the independent Challenge had **40 targets**, **459 lines**, and **20,710 bytes**. The QMC closure below supersedes that count. Source checks find identical shared definitions and exact target headers, `module` first in every Lean file, no proof-library/Solution admissions or custom axioms, and only Mathlib imports in Challenge. All 40 targets in this checkpoint are included in the final 45-target build and audit.
 
-## QMC closure: Claimed, source-reviewed and uncompiled
+## QMC closure
 
 The original disjunctive question is marked **Claimed** through its EQS arm. This is a mathematical result classification, independent of Lean execution status.
 
@@ -79,8 +77,8 @@ The original disjunctive question is marked **Claimed** through its EQS arm. Thi
 
 Five targets in `QMCGuard.lean` prove the ordinary QMC pair-child projection equality, empty three-leaf child, literal two-child split-family graft equality, correctness with zero ordinary-oracle calls, and complete execution existence. The formal fallback allows any output and any positive call count, so the exactness theorem assumes no optimizer guarantee. Python operational semantics and the unrestricted ordinary optimizer are outside the formalization.
 
-The independent Challenge now has 45 synchronized targets (522 lines, 23,804 bytes). The coordinating agent independently reviewed the new QMC definitions, proof module and literal Python routing/graft implementation against the paper. No Lean compiler or kernel was run. PDF and final archive integration are handled separately after source freeze.
+The independent Challenge now has 45 synchronized targets (522 lines, 23,804 bytes). The coordinating agent independently reviewed the new QMC definitions, proof module and literal Python routing/graft implementation against the paper. The final pinned Lean build and standard axiom audit passed for all 45 targets.
 
 ## Final integration of the QMC closure
 
-The coordinating agent reran the new QMC checks and the 45-target static package check. The revised paper was built twice with pdfLaTeX and all 11 rendered pages were inspected. No undefined references, overfull boxes, clipping, overlap or missing glyphs were found; underfull table warnings are visually acceptable. The PDF hash and precise review scope are recorded in `checks/integration-verification.json`. No Lean compilation, kernel replay, Comparator or external submission was performed.
+The coordinating agent reran the new QMC checks and the 45-target static package check. The revised paper was built twice with pdfLaTeX and all 11 rendered pages were inspected. No undefined references, overfull boxes, clipping, overlap or missing glyphs were found; underfull table warnings are visually acceptable. The PDF hash and precise review scope are recorded in `checks/integration-verification.json`. The current build and axiom audit passed. Comparator and NanoDa remain pending.
