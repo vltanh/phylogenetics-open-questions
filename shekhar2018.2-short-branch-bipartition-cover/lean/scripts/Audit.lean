@@ -30,3 +30,12 @@ import BipartitionCover.Main
 #print axioms BipartitionCover.collision_to_window_bound
 #print axioms BipartitionCover.logarithmic_window_size
 #print axioms BipartitionCover.central_window_obstruction
+#print axioms BipartitionCover.crossing_cherry_pairs
+#print axioms BipartitionCover.coin_row_survival
+#print axioms BipartitionCover.independent_blocker_failure
+#print axioms BipartitionCover.blocker_logarithmic_obstruction
+#print axioms BipartitionCover.blocker_exponential_scale
+#print axioms BipartitionCover.triple_blocker_bounds
+#print axioms BipartitionCover.finite_triple_obstruction
+#print axioms BipartitionCover.fixed_length_transfer
+#print axioms BipartitionCover.perturbed_confidence_obstruction

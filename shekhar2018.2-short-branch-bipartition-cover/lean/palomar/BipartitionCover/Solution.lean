@@ -206,4 +206,65 @@ theorem central_window_obstruction {Ω : Type*} [Fintype Ω]
     2/3 ≤ failure μ hits k := by
   exact BipartitionCover.central_window_obstruction m hm μ hits k hmarg hvalid hpair hk
 
+/-- Theorem 7 wrong-pair split incompatibility. Supplied proof-script target. -/
+theorem crossing_cherry_pairs {α : Type*} [DecidableEq α]
+    (U : Finset α) (a b c d : α) (hab : a ≠ b) (hac : a ≠ c)
+    (hbc : b ≠ c) (hda : d ≠ a) (hdb : d ≠ b) (hdc : d ≠ c) (hd : d ∈ U) :
+    ¬CompatibleSplitSides U {a,b} {a,c} := by
+  exact BipartitionCover.crossing_cherry_pairs U a b c d hab hac hbc hda hdb hdc hd
+
+/-- Theorem 7 exact independent-locus row. Supplied proof-script target. -/
+theorem coin_row_survival (q c : ℝ) (k : ℕ) :
+    coinRun q k (fun xs => if false ∈ xs then c else 0) = (1-q^k)*c := by
+  exact BipartitionCover.coin_row_survival q c k
+
+/-- Theorem 7 exact independent-block product. Supplied proof-script target. -/
+theorem independent_blocker_failure (q : ℝ) (k M : ℕ) :
+    1-blockerSurvival q k M = 1-(1-q^k)^M := by
+  exact BipartitionCover.independent_blocker_failure q k M
+
+/-- Theorem 7 exact logarithmic inversion. Supplied proof-script target. -/
+theorem blocker_logarithmic_obstruction (k M : ℕ) {q δ : ℝ}
+    (hM : 0 < M) (hq0 : 0 < q) (hq1 : q < 1)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    (hfailure : 1-(1-q^k)^M ≤ δ) :
+    Real.log ((M:ℝ)/(-Real.log (1-δ))) ≤ (k:ℝ)*(-Real.log q) := by
+  exact BipartitionCover.blocker_logarithmic_obstruction k M hM hq0 hq1 hδ0 hδ1 hfailure
+
+/-- Theorem 7 lower probability floor. Supplied proof-script target. -/
+theorem blocker_exponential_scale (k M : ℕ) {q δ d : ℝ}
+    (hM : 0 < M) (hq0 : 0 < q) (hq1 : q < 1)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1) (hfloor : Real.exp (-d) ≤ q)
+    (hfailure : 1-(1-q^k)^M ≤ δ) :
+    Real.log ((M:ℝ)/(-Real.log (1-δ))) ≤ (k:ℝ)*d := by
+  exact BipartitionCover.blocker_exponential_scale k M hM hq0 hq1 hδ0 hδ1 hfloor hfailure
+
+/-- Theorem 7 finite protected-stem probability. Supplied proof-script target. -/
+theorem triple_blocker_bounds {f h : ℝ} (hf : 0 < f)
+    (hh : Real.log 2 ≤ 3*h) :
+    Real.exp (-(f+Real.log 3)) ≤ tripleBlocker f h ∧
+      0 < tripleBlocker f h ∧ tripleBlocker f h < 1 := by
+  exact BipartitionCover.triple_blocker_bounds hf hh
+
+/-- Theorem 7 explicit finite-tree sample obstruction. Supplied proof-script target. -/
+theorem finite_triple_obstruction (k M : ℕ) {f h δ : ℝ}
+    (hM : 0 < M) (hf : 0 < f) (hh : Real.log 2 ≤ 3*h)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1)
+    (hfailure : 1-(1-(tripleBlocker f h)^k)^M ≤ δ) :
+    Real.log ((M:ℝ)/(-Real.log (1-δ))) ≤ (k:ℝ)*(f+Real.log 3) := by
+  exact BipartitionCover.finite_triple_obstruction k M hM hf hh hδ0 hδ1 hfailure
+
+/-- Corollary 8 prescribed positive-length transfer. Supplied proof-script target. -/
+theorem fixed_length_transfer (k : ℕ) {H f F₀ Ff : ℝ}
+    (hstar : 2/3 ≤ F₀) (hgap : |Ff-F₀| ≤ (k:ℝ)*H*f)
+    (hsmall : (k:ℝ)*H*f ≤ 1/6) : 1/2 ≤ Ff := by
+  exact BipartitionCover.fixed_length_transfer k hstar hgap hsmall
+
+/-- Corollary 8 perturbed confidence obstruction. Supplied proof-script target. -/
+theorem perturbed_confidence_obstruction (k : ℕ) {p q β δ : ℝ}
+    (hp0 : 0 ≤ p) (hperturb : p ≤ q+β) (hsmall : q+β ≤ 1/2)
+    (hδ : 0 < δ) (hprob : (1-p)^k ≤ δ) :
+    Real.log (1/δ) ≤ (k:ℝ)*(2*q+2*β) := by
+  exact BipartitionCover.perturbed_confidence_obstruction k hp0 hperturb hsmall hδ hprob
+
 end BipartitionCoverChallenge

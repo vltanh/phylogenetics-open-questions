@@ -23,9 +23,12 @@ number of loci needed for cover probability $1-\delta$ is
 $\Theta(2^n\sqrt n\log(n/\delta))$, for $0<\delta<1/2$.
 The lower bound uses a near-star caterpillar, an exchangeability bound for pairs of
 compatible splits, and a second-moment estimate. It applies to finite positive branch
-lengths, not just an unresolved limiting tree. This settles the branch-uniform taxon
-scale of the bipartition-cover problem; the sharp joint dependence on $n$ and a fixed
-positive lower branch-length bound remains open. The accompanying Lean files are
+lengths, not just an unresolved limiting tree. For every fixed minimum internal length
+$f>0$, a second construction using disjoint three-species populations proves that the
+actual worst-case cover complexity is $\Theta_f(\log(n/\delta))$, matching the taxon
+order of established sufficient bounds. Explicit finite inequalities connect this
+regime with the short-branch obstruction. Sharp joint dependence on $n$ and $f$ remains
+open. The accompanying Lean files are
 source-reviewed drafts, not kernel-checked proofs.
 \end{abstract}
 
@@ -45,6 +48,13 @@ each of its $n-3$ nontrivial unrooted splits occurs in at least one gene tree.
 Write $K_n(\delta)$ for the least integer $k$ giving cover probability at least
 $1-\delta$ for \emph{every} such $n$-taxon species tree. The length-uniform supremum
 is essential: we do not claim this worst case at any fixed positive minimum length.
+For that separate regime, $K_{n,f}(\delta)$ denotes the same uniform complexity when
+every finite rooted internal population-edge length is at least the prescribed $f>0$.
+This is our length convention; a rooted binary species tree has $n-2$ such finite
+edges. If instead $f$ bounds the internal lengths after suppressing the root, a
+nontrivial split through the suppressed root has two adjacent rooted lengths whose
+sum is at least $f$, so one is at least $f/2$. Our lower constructions still belong
+to that class; the positive-length upper floor below must then use $s(f/2)$.
 
 Two established facts are used as model inputs. First, for a specified set of $a$
 lineages in a single panmictic population of $n$ lineages, its clade probability is
@@ -260,10 +270,116 @@ why an exponential dependence on taxon count can coexist with a finite cap as th
 minimum branch length tends to zero. Published fixed-positive-length upper bounds
 remain preferable in their regime; taking the minimum of valid bounds preserves both.
 
+\section{A prescribed positive minimum length}\label{sec:positive}
+For fixed $f>0$, the published absorption bounds are $O_f(\log(n/\delta))$.
+McNulty's Section~3.4 analyzes this order for sufficient bounds and motivates it by
+independent geometric variables \cite{mcnulty}. The following construction proves a
+matching necessary order for actual MSC bipartition cover. It uses independent local
+obstructions, while allowing arbitrary dependence between complete gene-tree splits.
+
+\begin{theorem}[Independent protected triples]\label{thm:triples}
+Let $n\ge4$, $f>0$, $h\ge f$, and $M=\lfloor n/3\rfloor$. There is a finite,
+positive-length binary species tree with every internal length at least $f$ such that
+its cover-failure probability after $k$ independent loci is at least
+\begin{equation}\label{eq:triple-product}
+ 1-(1-q_h^k)^M,\qquad q_h=\frac23 e^{-f}(1-e^{-3h}).
+\end{equation}
+Consequently, for $0<\delta<1$, every uniform sufficient sample size satisfies
+\begin{equation}\label{eq:triple-log}
+ K_{n,f}(\delta)(-\log q_h)\ \ge\
+ \log\!\left(\frac{M}{-\log(1-\delta)}\right).
+\end{equation}
+Taking $h=\max\{f,(\log2)/3\}$ gives the explicit finite-tree bound
+\begin{equation}\label{eq:fixed-lower}
+ K_{n,f}(\delta)\ \ge\
+ \frac{\log\!\left(M/[-\log(1-\delta)]\right)}{f+\log3}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Partition $3M$ taxa into triples $(a_i,b_i,c_i)$, each with rooted topology
+$((a_i,b_i),c_i)$. Give the edge above the $a_i,b_i$ ancestor length $f$ and protect
+the first $h$ units above the triple ancestor from all outside lineages. Join these
+triple subtrees, together with any remaining taxa, by any binary connector having
+internal lengths at least $f$. The triple ancestors can be assigned the same time;
+pendant and connecting lengths can then be enlarged to make the tree ultrametric.
+Only the first $h$ units of each disjoint stem are used. Every triple has at least one
+outside taxon, including when $n=4$ or $5$.
+
+At one locus, let $B_i$ be the event that $a_i,b_i$ do not coalesce on their length-$f$
+edge, and that the first merger on the protected stem occurs before time $h$ and joins
+$a_i,c_i$ or $b_i,c_i$. The standard MSC waiting laws give
+$\Prb(B_i)=e^{-f}(1-e^{-3h})(2/3)=q_h$: the two-lineage rate is one, and the
+three-lineage total rate is three with three equiprobable pairs. The resulting wrong
+pair is a persistent gene clade. Its unrooted split is incompatible with
+$\{a_i,b_i\}\mid([n]\setminus\{a_i,b_i\})$: the shared taxon, the two different
+taxa, and an outside taxon witness the four nonempty intersections. Thus $B_i$ excludes
+the required species cherry split regardless of all later mergers.
+
+The events $B_i$ use disjoint population segments, so they are independent across
+triples, and independent loci give independent columns of this array of Bernoulli
+events. For each triple, the event that $B_i$ occurs at all $k$ loci has probability
+$q_h^k$ and forces cover failure. These events are independent across the $M$ triples,
+proving \eqref{eq:triple-product}. Equivalently, the exact finite-bit experiment in
+the proof files samples each row and accepts it precisely when it contains at least
+one nonbad locus; its probability of accepting all rows is $(1-q_h^k)^M$.
+
+Uniform success forces $1-\delta\le(1-q_h^k)^M\le e^{-Mq_h^k}$.
+Taking logarithms twice gives \eqref{eq:triple-log}. For the specified finite $h$,
+$e^{-3h}\le1/2$, hence $q_h\ge e^{-f}/3$ and
+$-\log q_h\le f+\log3$, proving \eqref{eq:fixed-lower}.
+\end{proof}
+
+For clarity, the fixed-$f$ upper comparison requires no new absorption theorem.
+Let $s(f)=\Prb(\sum_{j=2}^{\infty} Z_j\le f)>0$, where the $Z_j$ are independent
+exponentials of rates $\bin j2$. This is the established Kingman absorption floor
+used in the asymptotics of Uricchio's and McNulty's bounds \cite{uricchio,mcnulty}.
+Each true split has probability at least $s(f)$ and at least $\rho_n$. Therefore,
+with $R_{n,f}=\max\{s(f),\rho_n\}$, Theorem~\ref{thm:upper} gives
+\begin{equation}\label{eq:fixed-upper}
+ K_{n,f}(\delta)\le
+ \left\lceil\frac{\log((n-3)/\delta)}{-\log(1-R_{n,f})}\right\rceil.
+\end{equation}
+Since $\delta\le-\log(1-\delta)\le2\delta$ for $0<\delta<1/2$, the finite lower
+and upper bounds prove $K_{n,f}(\delta)=\Theta_f(\log(n/\delta))$ as $n\to\infty$,
+uniformly over that confidence range. This concerns the actual worst-case sample
+requirement, beyond asymptotics of a particular sufficient bound. The constants
+depending on $f$ are not claimed sharp. The exact finite-$h$ expression
+\eqref{eq:triple-log} remains available when a stronger constant is desired.
+
+\begin{corollary}[Quantitative short-branch interpolation]\label{cor:interpolation}
+Use $n=2m$, $m\ge4096$, and the earlier $C_m,L,u,H_n$. A caterpillar whose internal
+edges all have the prescribed length $f>0$ fails to be covered with probability at
+least $1/2$ whenever
+\[
+ k\le\frac{mC_m\log L}{64},\qquad kH_n f\le\frac16.
+\]
+Consequently, for $0<\delta<1/2$,
+\begin{equation}\label{eq:interpolate-taxons}
+ K_{2m,f}(\delta)>
+ \min\left\{\frac{mC_m\log L}{64},\frac{1}{6H_n f}\right\}.
+\end{equation}
+If additionally $u/2+H_n f\le1/2$, then
+\begin{equation}\label{eq:interpolate-confidence}
+ K_{2m,f}(\delta)\ge\frac{\log(1/\delta)}{u+2H_n f}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+The same finite coupling as in Section~4, now with $\varepsilon=f$, gives
+$F_f\ge F_0-kH_nf$. Theorem~\ref{thm:moment} gives $F_0\ge2/3$ under the first
+condition, proving the first assertion and \eqref{eq:interpolate-taxons}. For the
+central split the one-locus coupling gives $p_f\le q_{2m}(m)+H_nf\le u/2+H_nf$.
+Uniform success requires $(1-p_f)^k\le\delta$. The elementary inequality
+$-\log(1-p_f)\le2p_f$ yields \eqref{eq:interpolate-confidence}.
+\end{proof}
+Thus the exponential taxon obstruction survives at prescribed lengths
+$f\le64/(6H_n mC_m\log L)$, while the independent-triple bound remains effective
+for every $f>0$. These are explicit bounds across regimes, not a sharp joint
+characterization in $n$ and $f$.
+
 \section{Formal and computational scope}
 The Lean project uses the same finite weighted laws and independent-locus
 missing-target recursion as Theorems~\ref{thm:upper} and~\ref{thm:moment}.
-The correspondence is as follows; the full 30-target list is in the package metadata.
+The correspondence is as follows; the full target list is in the package metadata.
 \begin{center}\small
 \begin{tabular}{p{0.19\textwidth}p{0.72\textwidth}}
 \toprule
@@ -285,7 +401,15 @@ Lemma 6 & \texttt{coupled\_event\_bound}, \texttt{finite\_event\_union\_bound},
 \texttt{coupled\_union\_bound}: finite couplings and dependent bad events.\\
 Section 4 & \texttt{positive\_branch\_transfer}, \texttt{central\_split\_upper},
 \texttt{confidence\_obstruction},
-\texttt{logarithmic\_window\_size}, \texttt{combine\_obstructions}.\\\bottomrule
+\texttt{logarithmic\_window\_size}, \texttt{combine\_obstructions}.\\
+Theorem~\ref{thm:triples} & \texttt{crossing\_cherry\_pairs},
+\texttt{coin\_row\_survival}, \texttt{independent\_blocker\_failure},
+\texttt{blocker\_logarithmic\_obstruction}, \texttt{triple\_blocker\_bounds},
+\texttt{finite\_triple\_obstruction}: exact finite-bit experiment,
+split incompatibility, and finite exponential/logarithmic inequalities.\\
+Corollary~\ref{cor:interpolation} & \texttt{fixed\_length\_transfer},
+\texttt{perturbed\_confidence\_obstruction}, using Lemma~\ref{lem:transfer}'s
+finite coupled-law inequality.\\\bottomrule
 \end{tabular}
 \end{center}
 The standard MSC monophyly formula and species-clade comparison, Kingman split
@@ -296,11 +420,20 @@ explicit probability/model interfaces, exactly as the manuscript's finite argume
 are. We do not claim a new kernel construction of the continuous-time MSC or a new
 proof of Stirling's formula. In particular, the biological interpretation of the
 finite coupling uses the stated standard no-merger/root-independence property.
+For Theorem~\ref{thm:triples}, the newly formalized experiment samples the independent
+bad-event bits and derives its product probability; the MSC realization uses the
+standard pairwise waiting rates, uniform first-merger choice, and independence of
+disjoint populations and loci. The finite tree construction and its ultrametric
+realization are given explicitly in the proof, outside the finite-law Lean model.
+The fixed-$f$ absorption floor and its positivity in \eqref{eq:fixed-upper} are
+credited prior inputs, not new formal targets.
 
 The independent checker generates all rooted labelled Kingman trees through seven
 taxa from the root-split recursion, derives clades and unrooted splits from the actual
 trees, and checks the formulas and collision inequality. It also checks arbitrary
 dependent hit-set laws, the exact moment identities, and rational coefficient bounds.
+A separate exact checker enumerates Bernoulli bit arrays for the independent-block
+formula and verifies the wrong-pair exclusion on literal genealogical trees.
 These finite checks support the general proofs and do not replace them.
 The CLI computes a conservative integer sample cap using exact rational floors and
 outward decimal rounding. Lean compilation, kernel checking, Comparator and NanoDa
