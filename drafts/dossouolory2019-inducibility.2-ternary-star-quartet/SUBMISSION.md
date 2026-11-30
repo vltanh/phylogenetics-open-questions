@@ -1,6 +1,6 @@
 # Palomar submission checklist
 
-**Mathematical status: Claimed. Formal status: source-reviewed, uncompiled draft.**
+**Mathematical status: Claimed. The pinned Lean build and axiom audit passed.**
 
 ## Download and extract
 
@@ -56,5 +56,4 @@ Review the reported axioms against the permitted set `propext`, `Quot.sound`,
 are not permitted. If elaboration needs repairs, rerun the source synchronization
 and compare the manuscript's theorem map before submission.
 
-No build, kernel audit, Comparator, NanoDa run, external submission, registry
-acceptance, or independent peer review is asserted by this draft package.
+The pinned Lean build and axiom audit passed for all nineteen targets. Comparator, NanoDa, Palomar submission and specialist peer review remain pending.

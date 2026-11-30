@@ -2,7 +2,7 @@
 
 **Question:** `dossouolory2019-inducibility.2`  
 **Mathematical status:** **Claimed**  
-**Formal status:** source-reviewed, uncompiled Lean draft; no kernel verification claimed.
+**Formal status:** The pinned Lean build and axiom audit passed for all 19 targets.
 
 For the rooted four-leaf tree $Q_4$ whose root branches are a three-leaf star and a leaf,
 
@@ -41,7 +41,7 @@ The concrete type has leaf, binary, and ternary constructors. Its primitive star
 
 The paper explains the bijection between these allocations and ordinary induced leaf subsets. A separate arbitrary-graph isomorphism quotient is outside the formal scope. No theorem assumes centroid existence or the target bound.
 
-Nineteen independent Challenge targets exactly match Solution signatures. Library and Solution contain no intended admissions or added axioms. Source review and Python checks have been performed; Lean elaboration/compilation, kernel checking, executed axiom audits, Comparator, NanoDa, and external Palomar submission have not been performed.
+Nineteen independent Challenge targets exactly match Solution signatures. Library and Solution contain no intended admissions or added axioms. The pinned build, axiom audit and exact Python checks passed. Comparator, NanoDa and external Palomar submission remain pending.
 
 ## Reproduce the performed checks
 
@@ -50,6 +50,7 @@ python3 checks/check_route.py
 python3 checks/verify.py
 python3 lean/scripts/sync_targets.py --check
 python3 checks/build_submission.py --check
+(cd lean && lake exe cache get && lake build && lake env lean scripts/Audit.lean)
 ```
 
 The finite checker exhausts 679 rooted ternary shapes with 2–9 leaves, directly checks 47,118 star and 67,020 quartet leaf restrictions, and verifies independent unrooted quartet counts and the actual centroid descent. These checks support the proof; they do not establish the infinite theorem.

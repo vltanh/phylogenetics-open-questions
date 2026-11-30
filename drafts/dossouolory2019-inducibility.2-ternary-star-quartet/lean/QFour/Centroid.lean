@@ -3,10 +3,10 @@ import QFour.Branches
 namespace QFour
 
 theorem Recenter.total {C D : Centre} (h : Recenter C D) : total C=total D := by
-  cases h <;> simp [total] <;> omega
+  cases h <;> simp [QFour.total,branches,leaves] <;> omega
 
 theorem Recenter.value {C D : Centre} (h : Recenter C D) : value C=value D := by
-  cases h <;> simp [value,total,contribution,Nat.cast_add] <;> ring
+  cases h <;> simp [QFour.value,QFour.total,branches,contribution,leaves,copies,stars,Nat.cast_add] <;> ring
 
 theorem reachable_total {C D : Centre} (h : Reachable C D) : total C=total D := by
   induction h with
@@ -131,30 +131,39 @@ private theorem improve (C : Centre) (hn : ¬balanced C) : CanImprove C := by
   obtain ⟨t,ht,hh⟩ := hn
   cases C with
   | two a b =>
-    simp only [branches,List.mem_cons,List.mem_singleton] at ht
-    rcases ht with rfl | rfl
-    · exact move2 a b hh
-    · apply rotate2_transfer
+    simp only [branches,List.mem_cons,List.not_mem_nil,or_false] at ht
+    rcases ht with hfirst | hlast
+    · subst t
+      exact move2 a b hh
+    · subst t
+      apply rotate2_transfer
       exact move2 b a (by simpa [total,Nat.add_comm] using hh)
   | three a b c =>
-    simp only [branches,List.mem_cons,List.mem_singleton] at ht
-    rcases ht with rfl | rfl | rfl
-    · exact move3 a b c hh
-    · apply rotate3_transfer
+    simp only [branches,List.mem_cons,List.not_mem_nil,or_false] at ht
+    rcases ht with hfirst | hsecond | hlast
+    · subst t
+      exact move3 a b c hh
+    · subst t
+      apply rotate3_transfer
       exact move3 b c a (by simpa [total,Nat.add_comm,Nat.add_left_comm,Nat.add_assoc] using hh)
-    · apply rotate3_transfer
+    · subst t
+      apply rotate3_transfer
       apply rotate3_transfer
       exact move3 c a b (by simpa [total,Nat.add_comm,Nat.add_left_comm,Nat.add_assoc] using hh)
   | four a b c d =>
-    simp only [branches,List.mem_cons,List.mem_singleton] at ht
-    rcases ht with rfl | rfl | rfl | rfl
-    · exact move4 a b c d hh
-    · apply rotate4_transfer
+    simp only [branches,List.mem_cons,List.not_mem_nil,or_false] at ht
+    rcases ht with hfirst | hsecond | hthird | hlast
+    · subst t
+      exact move4 a b c d hh
+    · subst t
+      apply rotate4_transfer
       exact move4 b c d a (by simpa [total,Nat.add_comm,Nat.add_left_comm,Nat.add_assoc] using hh)
-    · apply rotate4_transfer
+    · subst t
+      apply rotate4_transfer
       apply rotate4_transfer
       exact move4 c d a b (by simpa [total,Nat.add_comm,Nat.add_left_comm,Nat.add_assoc] using hh)
-    · apply rotate4_transfer
+    · subst t
+      apply rotate4_transfer
       apply rotate4_transfer
       apply rotate4_transfer
       exact move4 d a b c (by simpa [total,Nat.add_comm,Nat.add_left_comm,Nat.add_assoc] using hh)
@@ -166,7 +175,7 @@ theorem centroid (C : Centre) : ∃ D, Reachable C D ∧ balanced D := by
       ∃ D, Reachable C D ∧ balanced D := by
     intro m
     induction m using Nat.strong_induction_on with
-    | h m ih =>
+    | ind m ih =>
       intro C hm
       by_cases hb : balanced C
       · exact ⟨C,Relation.ReflTransGen.refl,hb⟩

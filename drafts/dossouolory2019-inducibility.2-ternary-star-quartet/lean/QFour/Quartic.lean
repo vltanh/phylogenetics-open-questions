@@ -45,7 +45,7 @@ private lemma fourth_abs (x : ℝ) : |x|^4=x^4 := by
 
 private lemma gap_abs_le (N x y z : ℝ) (hN : 0 ≤ N) :
     gap N |x| |y| |z| ≤ gap N x y z := by
-  have hp : x*y*z ≤ |x|*|y|*|z| := by
+  have hp : x*y*z ≤ |x| * |y| * |z| := by
     simpa only [abs_mul] using (le_abs_self (x*y*z))
   have hm := mul_le_mul_of_nonneg_left hp (show 0 ≤ 324*N by positivity)
   unfold gap

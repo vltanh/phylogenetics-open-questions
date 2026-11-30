@@ -20,8 +20,8 @@ theorem contribution_triple (N : ℝ) (a b c : Tree) :
   simp only [contribution,copies,stars,leaves,Nat.cast_add]
   ring
 
-def gap2 (N a b : ℝ) : ℝ := B N (a+b)-B N a-B N b
-def gap3 (N a b c : ℝ) : ℝ :=
+noncomputable def gap2 (N a b : ℝ) : ℝ := B N (a+b)-B N a-B N b
+noncomputable def gap3 (N a b c : ℝ) : ℝ :=
   B N (a+b+c)-B N a-B N b-B N c-(N-(a+b+c))*a*b*c
 
 theorem gap2_identity (N a b : ℝ) :
@@ -174,7 +174,7 @@ theorem branch_equality (T : Tree) (N : ℝ) (hsmall : 2*(leaves T : ℝ)≤N) :
     have da := branchDeficit_nonneg a N (half_small _ _ ha.le haSmall)
     have db := branchDeficit_nonneg b N (half_small _ _ hb.le hbSmall)
     have dc := branchDeficit_nonneg c N (half_small _ _ hc.le hcSmall)
-    have dg := gap3_nonneg ha.le hb.le hc.le (by linarith)
+    have dg := gap3_nonneg (N := N) ha.le hb.le hc.le (by linarith)
     rw [deficit_triple]
     constructor
     · intro h

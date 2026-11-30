@@ -34,9 +34,9 @@ Terms where all four leaves lie in one branch recurse. -/
       ((leaves a : ℝ) + leaves c) * stars b +
       ((leaves a : ℝ) + leaves b) * stars c
 
-def B (N x : ℝ) : ℝ := N*x^3/24-x^4/26
+noncomputable def B (N x : ℝ) : ℝ := N*x^3/24-x^4/26
 
-def upper (N : ℝ) : ℝ := 59*N^4/9984-N^2/24+N/26
+noncomputable def upper (N : ℝ) : ℝ := 59*N^4/9984-N^2/24+N/26
 
 noncomputable def contribution (N : ℝ) (T : Tree) : ℝ :=
   copies T + (N-(leaves T : ℝ))*stars T

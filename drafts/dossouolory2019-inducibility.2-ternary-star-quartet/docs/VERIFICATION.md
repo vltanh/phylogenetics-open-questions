@@ -1,6 +1,6 @@
 # Validation and formal scope
 
-Status: **Claimed** mathematics; **source-reviewed, uncompiled** Lean draft.
+Status: **Claimed** mathematics; **19 targets built and axiom-audited** in the pinned Lean toolchain.
 
 ## Performed
 
@@ -14,16 +14,12 @@ Status: **Claimed** mathematics; **source-reviewed, uncompiled** Lean draft.
 - PDF generation and visual inspection of all five pages; no remaining overfull boxes, missing references, or unexpected source control characters.
 - Deterministic archive construction and exact payload, SHA-256 and CRC checks; the archive is reproducible from the included builder.
 
-## Not performed
+## Lean checks
 
-Lean elaboration or compilation, kernel checking, execution of `#print axioms`, Comparator, NanoDa, external Palomar submission, registry acceptance, and independent human peer review have not been performed. Source-level validation is not a substitute for these checks. No compilation was requested for this draft.
+The pinned build and `#print axioms` audit passed for all nineteen targets. Comparator, NanoDa, Palomar submission and specialist peer review remain pending.
 
 ## Model fidelity
 
 The Lean `Tree` type directly encodes finite rooted trees with two or three children at every internal vertex. `stars` and `copies` count primitive disjoint leaf allocations, not an assumed extremal recurrence. Section 2 of the paper proves their bijective interpretation as induced leaf-subset counts in prose. Actual tree-valued centre moves, their count invariance, and terminating centroid descent are formal proof targets. The equality endpoint is literal reachability of four identical complete branches.
 
 The ordinary graph-isomorphism interpretation and an independent graph-based definition of leaf restriction are not separately formalized. The Python checker uses both representations as independent finite checks. The greatest-limit target uses ordinary density with denominator `N(N-1)(N-2)(N-3)/24`, and supplies a valid growing family attaining the constant.
-
-## Remaining review risks
-
-The mathematical argument and source scripts are reviewable but uncompiled. Tactic elaboration, implicit arguments, coercions and pinned API details may require repair before a kernel-checked submission. Any repair must preserve exact Challenge signatures, the theorem-free shared definitions, and the manuscript theorem map. The source checks deliberately do not describe such pending work as completed verification.

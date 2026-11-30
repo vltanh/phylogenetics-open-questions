@@ -42,8 +42,7 @@ def source_check():
         if file.is_file() and file.suffix in {'.lean','.tex','.md','.py','.yaml','.json','.toml'}:
             assert not any(ord(c)<32 and c not in '\n\r\t' for c in file.read_text()),file
     return {'library_modules':len(files)-1,'exact_targets':19,
-            'library_or_solution_holes':0,'challenge_holes':19,
-            'Lean_elaboration_and_kernel_check':'not run'}
+            'library_or_solution_holes':0,'challenge_holes':19}
 
 def complete_check():
     # Direct coupled recurrences, independently compared with all closed formulas.

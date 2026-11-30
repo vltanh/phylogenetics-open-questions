@@ -89,19 +89,23 @@ theorem extremal_density_limit :
       extremal_size_tendsto
   have hz : Tendsto (fun h => (leaves (extremalTree h) : ℝ)⁻¹) atTop (nhds 0) :=
     tendsto_inv_atTop_zero.comp hn
-  let f : ℝ → ℝ := fun z =>
-    ((59/416:ℝ)-z^2+(12/13)*z^3)/((1-z)*(1-2*z)*(1-3*z))
-  have hf : ContinuousAt f 0 := by
-    apply ContinuousAt.div
-    · fun_prop
-    · fun_prop
-    · norm_num
+  let numerator : ℝ → ℝ := fun z => (59 / 416 : ℝ) - z^2 + (12 / 13) * z^3
+  let denominator : ℝ → ℝ := fun z => (1 - z) * (1 - 2 * z) * (1 - 3 * z)
+  let f : ℝ → ℝ := fun z => numerator z / denominator z
+  have hnum : Continuous numerator := by
+    dsimp only [numerator]
+    fun_prop
+  have hden : Continuous denominator := by
+    dsimp only [denominator]
+    fun_prop
+  have hf : ContinuousAt f 0 :=
+    hnum.continuousAt.div hden.continuousAt (by norm_num [denominator])
   have heq : (fun h => density (extremalTree h)) =ᶠ[atTop]
       (fun h => f ((leaves (extremalTree h) : ℝ)⁻¹)) := by
     filter_upwards [hn.eventually (eventually_gt_atTop (3 : ℝ))] with h hh
     exact extremal_density_formula h hh
   have hlim := hf.tendsto.comp hz
-  have hval : f 0=(59/416:ℝ) := by norm_num [f]
+  have hval : f 0=(59/416:ℝ) := by norm_num [f, numerator, denominator]
   rw [hval] at hlim
   exact hlim.congr' heq.symm
 

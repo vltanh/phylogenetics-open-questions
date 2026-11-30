@@ -69,7 +69,7 @@ theorem extremal_leaves (h : ℕ) : leaves (extremalTree h)=4*3^h := by
 
 theorem extremal_copies (h : ℕ) :
     copies (extremalTree h)=upper (leaves (extremalTree h) : ℝ) := by
-  simp only [extremalTree,copies,leaves,Nat.cast_add,copies_complete,stars_complete,upper]
+  simp only [extremalTree,copies,leaves,Nat.cast_add,copies_complete,stars_complete,stars,upper]
   ring
 
 theorem extremal_centre_total (h : ℕ) : total (extremalCentre h)=4*3^h := by
