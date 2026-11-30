@@ -4,7 +4,7 @@ import Mathlib
 Concrete unit-fragment alignment model for the DIALIGN anchor reduction.
 Source-reviewed draft; this project has deliberately not been compiled.
 The graph, residues, actual sequence lists, and acceptance scans are all defined here.
-There are no custom axioms.  `noncomputable` only supplies classical decisions.
+There are no custom axioms.  `noncomputable` supplies classical decisions and finite enumeration.
 -/
 
 namespace GreedyAnchors
