@@ -2,7 +2,7 @@
 
 **Question:** `app-spam.1` (Blanke and Morgenstern, 2021).
 
-**Status: Partial for the original problem.** A precise finite-model answer is proved for combining filtered spaced-word match counts and mismatch-derived distances, with an exact Bayesian uncertainty calculation. It has *not* been integrated into App-SpaM or validated for real overlapping matches. The 23 accompanying Lean source targets are **uncompiled drafts**.
+**Status: Partial for the original problem.** Blanke (2022), dissertation Section 4.4, already added LWR-like weighted-multiple-placement heuristics to App-SpaM; they were not true likelihood ratios, underperformed the original heuristic, and left count-plus-distance weighting unresolved. This package does not claim to invent placement weights. A precise finite-model answer is proved for combining filtered spaced-word match counts and mismatch-derived distances, with an exact Bayesian uncertainty calculation. It has *not* been integrated into App-SpaM or validated for real overlapping matches. The 23 accompanying Lean source targets are **uncompiled drafts**.
 
 ## Main result
 
