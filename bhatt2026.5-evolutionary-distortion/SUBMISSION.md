@@ -1,5 +1,7 @@
 # Palomar submission package: bhatt2026.5
 
+**Result status: Partial.** The stated calibrated kernel classes are characterized; a general biological interpretation for arbitrary evolutionary models remains open.
+
 This directory follows `fischer2025-perfect.3-fixing-taxon-extremum`. The archive contains the complete question directory: paper, pinned Lean project, independent Challenge, Solution, metadata, exact checks, reference calculator, and license.
 
 | Field | Value |

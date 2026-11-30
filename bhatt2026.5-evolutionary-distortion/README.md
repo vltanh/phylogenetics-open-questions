@@ -1,5 +1,7 @@
 # Evolutionary correlations and tropical tree distance
 
+**Result status: Partial.** The stated calibrated kernel classes are characterized; a general biological interpretation for arbitrary evolutionary models remains open.
+
 **Question:** `bhatt2026.5`, Bhatt et al. (2026), *Phylogenetics in a Warm Place: Computational Aspects of the Tropical Grassmannian*, [Section 4](https://doi.org/10.1007/s11538-026-01773-6): clarify the biological interpretation of the tropical metric.
 
 **Result:** an exact characterization of when evolutionary correlation profiles calibrate tropical tree distance, with sharp constants, a model-class rigidity theorem, positive-tree obstructions, and a computable observation-error interval. This is a model-specific partial answer to the broad question.
