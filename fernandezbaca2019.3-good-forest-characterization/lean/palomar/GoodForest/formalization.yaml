@@ -1,0 +1,175 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Good spanning forests in phylogenetic compatibility
+  description: Literature-informed static characterization for fernandezbaca2019.3. Actual graph leaf/connectivity
+    equivalence, exact connector budgets, binary component contraction and c-minus-one cardinality/cost
+    reduction, and the established Set Cover reduction realized by compatible star profiles. Dynamic maintenance
+    over the complete phylogenetic algorithm remains open.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - math.CO
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 05C85
+  - 92D15
+sources:
+- title: 'Good spanning forests in phylogenetic compatibility: a static characterization and its limits'
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex
+  relationship: other
+  note: Question-specific application and self-contained proof draft. Generic graph results are credited
+    to prior literature.
+- title: 'Tree Compatibility, Incomplete Directed Perfect Phylogeny, and Dynamic Graph Connectivity: An
+    Experimental Study'
+  authors:
+  - David Fernández-Baca
+  - Lei Liu
+  id: doi:10.3390/a12030053
+  type: article
+  location: Algorithms 12 (2019), 53
+  relationship: background
+  author_endorsement: not-contacted
+- title: Complexities of some interesting problems on spanning trees
+  authors:
+  - M. S. Rahman
+  - M. Kaykobad
+  type: article
+  location: Information Processing Letters 94 (2005), 93–97
+  relationship: background
+  note: Prior prescribed-leaf and connector characterization; not a new theorem of this package.
+  author_endorsement: not-contacted
+- title: Variations of the maximum leaf spanning tree problem for bipartite graphs
+  authors:
+  - P. C. Li
+  - M. Toulouse
+  id: doi:10.1016/j.ipl.2005.10.011
+  type: article
+  location: Information Processing Letters 97 (2006), 129–132
+  relationship: background
+  note: Theorem 2.1 supplies exactly the common-anchor Set Cover reduction used here.
+  author_endorsement: not-contacted
+- title: Incomplete Directed Perfect Phylogeny in Linear Time
+  authors:
+  - Giulia Bernardini
+  - Paola Bonizzoni
+  - Paweł Gawrychowski
+  id: doi:10.1007/978-3-030-83508-8_13
+  type: article
+  location: WADS 2021, LNCS 12808, 172–185
+  relationship: background
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: 'Complete source drafts for the paper''s six numbered finite graph results: prescribed leaves;
+    connector and natural-weight budgets; binary path reduction; component contraction with exact c-minus-one
+    connector count and cost pruning; explicit star-profile Set Cover equivalence; singleton-profile zero-good-root
+    family. Theorems use actual Mathlib SimpleGraph definitions. Lean compilation and Comparator were
+    not run; these are not kernel-verified proofs. Greedy MST implementation, whole-program runtime and
+    machine-based NP-completeness are outside formal scope.'
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel research with coordinating source audit and separate source review.
+    prompting_notes: Select an untouched question; research prior art; supply a manuscript, matching uncompiled
+      Lean draft and Palomar package.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared container
+  notes: Source-level review and independent finite checks only. No compilation or external submission.
+  spend_usd: not tracked
+fidelity:
+  divergences: The formalized objects are the actual display graphs, without a formal implementation of
+    BuildNT or a machine complexity model. Natural weights are used in formal budget statements; exact
+    rational costs follow by common-denominator scaling. The greedy MST implementation and runtime discussion
+    are not implementation-refinement theorems.
+review:
+  status: self-assessed
+  reviewers:
+  - OpenAI Codex coordinating agent
+  notes: Mathematical/source review and independent computations; uncompiled Lean drafts may contain elaboration
+    errors. No author endorsement or external review.
+alignment:
+  namespace: GoodForestChallenge
+  statements:
+  - source: 'Theorem 1: prescribed marked leaves'
+    lean: GoodForestChallenge.leaf_criterion
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 2: exact internal-set criterion'
+    lean: GoodForestChallenge.connector_criterion
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 2: cardinality budget'
+    lean: GoodForestChallenge.budget_equivalence
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 2: natural-weight budget'
+    lean: GoodForestChallenge.weighted_budget_equivalence
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 5: star-core connectivity and set covers'
+    lean: GoodForestChallenge.star_core_iff_cover
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 5: prescribed root leaves and set covers'
+    lean: GoodForestChallenge.star_leaf_budget_iff_cover
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 5: exact cardinality reduction'
+    lean: GoodForestChallenge.star_cardinality_reduction
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 6: no uniform positive good fraction'
+    lean: GoodForestChallenge.singleton_profiles_no_good_roots
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 3: binary path correspondence'
+    lean: GoodForestChallenge.binary_connectivity_iff
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 4: actual component contraction'
+    lean: GoodForestChallenge.core_contraction_iff
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 4: exact c-minus-one bound and attainment'
+    lean: GoodForestChallenge.binary_exact_connector_count
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 4: nonincreasing-cost connector pruning'
+    lean: GoodForestChallenge.binary_cost_pruning
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+acknowledgements: Prior graph characterizations and reductions credited to Rahman–Kaykobad and Li–Toulouse;
+  phylogenetic question credited to Fernández-Baca–Liu; Lean and Mathlib.

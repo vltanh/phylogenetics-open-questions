@@ -1,0 +1,68 @@
+import GoodForest.Defs
+
+namespace GoodForest
+open SimpleGraph
+
+variable {I X : Type*} [DecidableEq I] [DecidableEq X]
+
+/-- Display graph of rooted stars with leaf sets `{anchor} ∪ C i`. -/
+def starProfile (C : I → Finset X) : SimpleGraph (I ⊕ Option X) where
+  Adj u v := match u, v with
+    | .inl i, .inr none => True
+    | .inl i, .inr (some x) => x ∈ C i
+    | .inr none, .inl i => True
+    | .inr (some x), .inl i => x ∈ C i
+    | _, _ => False
+  symm := by intro u v; cases u <;> cases v <;> simp_all
+  loopless := by intro u; cases u <;> simp
+
+def selectedCore (B : Finset I) : Set (I ⊕ Option X) :=
+  {v | match v with | .inl i => i ∈ B | .inr _ => True}
+
+def Covers (C : I → Finset X) (B : Finset I) : Prop :=
+  ∀ x, ∃ i ∈ B, x ∈ C i
+
+def roots : Set (I ⊕ Option X) := {v | ∃ i, v = Sum.inl i}
+
+noncomputable def internalRoots [Fintype I] (T : SimpleGraph (I ⊕ Option X)) : Finset I :=
+  by classical exact Finset.univ.filter (fun i => ¬ Leaf T (Sum.inl i))
+
+
+section BinaryModel
+variable {V : Type*}
+
+def binaryDisplay (H : SimpleGraph V) (a b : I → V) : SimpleGraph (V ⊕ I) where
+  Adj u v := match u, v with
+    | .inl x, .inl y => H.Adj x y
+    | .inl x, .inr i => x = a i ∨ x = b i
+    | .inr i, .inl x => x = a i ∨ x = b i
+    | .inr _, .inr _ => False
+  symm := by
+    intro u v h
+    cases u <;> cases v
+    · exact h.symm
+    · exact h
+    · exact h
+    · exact False.elim h
+  loopless := by
+    intro u h
+    cases u
+    · exact H.loopless _ h
+    · exact h
+
+def binaryCore (B : Finset I) : Set (V ⊕ I) :=
+  {v | match v with | .inl _ => True | .inr i => i ∈ B}
+
+def linkGraph (H : SimpleGraph V) (a b : I → V) (B : Finset I) : SimpleGraph V where
+  Adj x y := H.Adj x y ∨ (x ≠ y ∧ ∃ i ∈ B,
+    (x = a i ∧ y = b i) ∨ (x = b i ∧ y = a i))
+  symm := by
+    intro x y h
+    rcases h with h | ⟨hne, i, hi, h⟩
+    · exact Or.inl h.symm
+    · exact Or.inr ⟨hne.symm, i, hi, by tauto⟩
+  loopless := by intro x h; rcases h with h | h; exact H.loopless x h; exact h.1 rfl
+
+
+end BinaryModel
+end GoodForest
