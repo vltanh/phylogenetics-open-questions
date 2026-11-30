@@ -1,0 +1,27 @@
+import SupertreeRate.Solution
+
+#print axioms SupertreeRateChallenge.positive_cap_geometry
+#print axioms SupertreeRateChallenge.negative_cap_geometry
+#print axioms SupertreeRateChallenge.cap_volume
+#print axioms SupertreeRateChallenge.cap_volume_pos
+#print axioms SupertreeRateChallenge.cap_log_separation
+#print axioms SupertreeRateChallenge.hell_kernel_separated
+#print axioms SupertreeRateChallenge.hell_kernel_le_kl
+#print axioms SupertreeRateChallenge.kl_kernel_upper
+#print axioms SupertreeRateChallenge.density_log_ratio
+#print axioms SupertreeRateChallenge.density_hellinger_identity
+#print axioms SupertreeRateChallenge.local_coefficient_pos
+#print axioms SupertreeRateChallenge.arbitrary_direction_patch_lower
+#print axioms SupertreeRateChallenge.hell_integral_le_kl
+#print axioms SupertreeRateChallenge.normalized_kl_identity
+#print axioms SupertreeRateChallenge.normalized_kl_upper
+#print axioms SupertreeRateChallenge.normalizer_bound
+#print axioms SupertreeRateChallenge.full_log_ratio_bound
+#print axioms SupertreeRateChallenge.information_from_coverage
+#print axioms SupertreeRateChallenge.half_likelihood_moment_bound
+#print axioms SupertreeRateChallenge.mle_net_bound
+#print axioms SupertreeRateChallenge.sample_net_substitution
+#print axioms SupertreeRateChallenge.globalize_quadratic
+#print axioms SupertreeRateChallenge.two_point_error_one
+#print axioms SupertreeRateChallenge.active_locus_information
+#print axioms SupertreeRateChallenge.square_root_information_budget
