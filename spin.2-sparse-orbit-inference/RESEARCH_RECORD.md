@@ -2,7 +2,7 @@
 
 ## Selection and repository audit
 
-Audit date: 2026-11-29 (user's local date). Base main commit:
+Initial audit: 2026-11-29; selector continuation audited 2026-11-30. Base main commit:
 `0960bcc7ac47dc7e28b8be676aaefecac5665507`.
 
 The coordinating agent examined the main tree/history, remote branch names and
@@ -22,7 +22,10 @@ family selection record is included in `SELECTION_AUDIT.md`.
    Phylogenetic Mixtures via Linear Invariants*, DOI
    https://doi.org/10.1093/molbev/msr259. The source suggests larger-taxon
    sampling-based inference; linear pattern equalities and model-selection
-   criterion are existing work. Publisher PDF and indexed full-text extracts
+   criterion are existing work. **Its Discussion explicitly says the implementation
+   uses invariants containing observed patterns. Observed-pattern sparsity is
+   therefore prior work, a fact corrected explicitly during this continuation.**
+   Publisher PDF and indexed full-text extracts
    were consulted. A direct publisher HTML open redirected unsuccessfully;
    source excerpts and the accessible paper representation were used instead.
 2. Casanellas, Fernández-Sánchez, Kedzierska (2012), *The space of phylogenetic
@@ -45,6 +48,13 @@ family selection record is included in `SELECTION_AUDIT.md`.
    https://arxiv.org/abs/2505.20526. These materially advance invariant
    calculations, so we did not present the entire ATR extension as untouched
    mathematical territory. A separate agent owns `spin.3`.
+7. Lugosi and Mendelson (2019), *Mean estimation and regression under heavy-tailed
+   distributions—a survey*, https://arxiv.org/abs/1906.04280. The general
+   median-of-means amplification technique and uniform mean-estimation ideas are
+   established statistics. We do not claim either as new. The selector specializes
+   a simple squared-error/median construction to the complete SPIn symmetry
+   hierarchy, with finite constants, exact executable decisions and a matching
+   finite-law proof draft.
 
 ## Searches and what they did not establish
 
@@ -54,6 +64,12 @@ multinomial/group-invariance evidence. We found no later named SPIn sampling
 implementation settling the exact large-taxon question. This is bounded search
 evidence, not a proof of historical originality. General statistical tools already
 answer important ingredients, and the PR must credit that fact.
+
+The continuation repeated primary searches for SPIn plus sampling, larger taxa,
+later implementations and median-of-means phylogenetic invariants. The original
+paper's observed-pattern restriction was confirmed in its Discussion. No later
+source found in this bounded search supplied this exact calibrated smallest-class
+selector; broad uniform median methods already cover the statistical mechanism.
 
 ## Established here
 
@@ -66,10 +82,29 @@ answer important ingredients, and the PR must credit that fact.
   marginal is uniform, yet exact distance to each symmetry class is `eta/2`.
 - Finite rank core for the credited iid Monte Carlo option, plus exact integer
   ranking in its executable implementation.
+- A first-accepted symmetry selector over the full JC–K80–K81–SSM–GMM hierarchy.
+  The actual iid product law gives `E||p_hat-p||²=(1-sum(p²))/m`. A single block
+  event controls all pattern-pair errors with failure at most `1/16` when
+  `m*epsilon²>=32`. With `B=2r+1` blocks, failure is at most
+  `choose(B,r+1)/16^(r+1) <= 4^(-r)/16`.
+- An exact integer acceptance rule `D²<=32m` for every within-orbit median count
+  difference, with finite full-correctness guarantee when every smaller class
+  has a gap satisfying `m*Delta²>128`.
+- Universal finite-alphabet consistency, proved by explicit finite cutoffs for
+  block size and block count. This completes the fixed-finite-iid linear-hierarchy
+  selection scope and is stronger than the earlier package's rejection-only claim.
 
 The group-theoretic model bridge and general statistical ideas are not new.
-The claimed contribution is a targeted algorithm/application with an explicit
-obstruction and reviewed formal draft, not a complete solution of `spin.2`.
+The claimed contribution is a calibrated all-taxon algorithm/application with
+finite power and consistency, an explicit obstruction, and reviewed formal drafts.
+Status is **Claimed theoretical resolution of `spin.2`**. The literal catalogue
+request is to extend SPIn beyond its species limit through statistical work,
+in particular sampling-based inference. The arbitrary-taxon implementation,
+finite iid calibration and consistent smallest-symmetry selector supply that
+extension in the original linear-model setting. The catalogue does not request
+convex stochastic-mixture membership or preservation of the original AICc ranking;
+neither is asserted here. The statistical ingredients and original SPIn sparsity
+remain explicitly credited prior work.
 
 ## Routes considered and parked
 
@@ -84,10 +119,11 @@ The full likelihood-ratio conditional test has no evidence from singleton
 orbits of fixed sizes either, but this is described as a property of its fixed
 conditional statistic rather than a universal impossibility theorem.
 
-## Remaining open work
+## Further work and validation
 
-Power/sample guarantees under phylogenetic restrictions; correlated sites
+Sharper power/sample guarantees under phylogenetic restrictions; correlated sites
 outside the stated conditional symmetry law; missing-data mechanisms; a
-consistent class-selection policy; empirical comparison with SPIn; mathematical
+stochastic mixture-membership criterion; empirical comparison with SPIn; mathematical
 and novelty review by an independent specialist; Lean compilation and Palomar
-validation. Status remains **Partial**.
+validation. These remain limitations and further research directions; the claimed
+catalogue resolution is the theoretical sampling-based extension stated above.

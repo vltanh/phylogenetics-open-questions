@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage[expansion=false]{microtype}
@@ -12,25 +12,28 @@
 \newcommand{\E}{\mathbb E}
 \newcommand{\Prob}{\mathbb P}
 \newcommand{\NN}{\mathbb N}
-\title{Sparse exact inference for SPIn symmetries:\\finite sampling guarantees and a marginal obstruction}
+\title{Calibrated SPIn selection for arbitrary taxon counts:\\finite power, consistency, and a marginal obstruction}
 \author{Research draft prepared for The-Anh Vu-Le\\\small OpenAI Codex-assisted mathematical and source review}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Question \texttt{spin.2} asks for statistical methods extending SPIn to larger
-taxon sets. We give an implementation that processes only observed nucleotide
-patterns and their global permutation orbits, for arbitrary taxon count. Its
-sequential evidence has an exact factorial formula and a finite-horizon
-first-crossing guarantee under explicitly defined finite probability laws.
-An independent conditional Monte Carlo option uses integer comparisons.
-We identify two limits: singleton orbits provide no evidence for this
-procedure, and a positive distribution can have every proper taxon marginal
-uniform while lying at exact total-variation distance $\eta/2$ from every
-SPIn symmetry class. This is \textbf{Partial} progress. General randomization
-and Dirichlet-mixture testing are established methods, and symmetry
-membership is not asserted to imply stochastic phylogenetic mixture
-membership. The Lean sources are reviewed, uncompiled drafts.
+Question \texttt{spin.2} asks for statistical inference extending SPIn to
+larger taxon sets. We supply a universally consistent selector for the
+smallest JC--K80--K81--SSM--GMM linear symmetry class of any iid finite
+pattern distribution. With $m$ sites in each of $B=2r+1$ blocks, its error
+is at most $\binom{B}{r+1}16^{-(r+1)}$ whenever every smaller false class
+has a probability gap $\Delta$ with $m\Delta^2>128$. There is no ambient
+$4^n$ multiplier in this bound; gaps may nevertheless become small as
+$n$ grows. Decisions use integer arithmetic and observed orbits, extending
+the observed-pattern sparsity already present in SPIn. We also provide
+finite-horizon sequential tests and an exact all-proper-marginal
+obstruction. These are established statistical ideas specialized and
+proved for this problem, not new general estimation theory. The iid
+finite-alphabet hierarchy-selection result gives a \textbf{Claimed theoretical
+resolution} of the catalogue request for a larger-species sampling-based
+extension. Biological mixture membership, missing data and empirical validation
+remain further work. Lean sources are reviewed, uncompiled drafts.
 \end{abstract}
 
 \section{Question, scope, and existing work}
@@ -55,12 +58,16 @@ $\{1,(AT)(CG)\}$ for SSM. Their orbit sizes are at most 24, independently
 of $n$. The implementation computes the orbit of each observed pattern;
 it never builds a table with $4^n$ rows. Unequal orbit sizes, including
 constant patterns, are retained exactly.
+The original SPIn implementation already restricted attention to invariants
+involving observed patterns \cite[Discussion]{spin}. Observed-pattern
+sparsity is therefore credited prior work, not a novelty claim here.
 
 Dirichlet-mixture multinomial tests \cite{lindon}, finite randomization
-tests \cite{hemerik}, and evidence for group invariance \cite{koning}
-already provide the statistical foundations. We do not claim those
-methods as new. The contribution is their explicit sparse SPIn
-specialization, finite formal targets, executable interface, and the
+tests \cite{hemerik}, evidence for group invariance \cite{koning}, and
+median-of-means amplification \cite{median} already provide the statistical
+foundations. We do not claim those methods as new. The contribution is a
+complete calibrated finite-alphabet SPIn symmetry selector with explicit
+power, its finite formal targets and executable interface, and the
 all-order marginal counterexample. Targeted searches found no earlier
 repository attempt at \texttt{spin.2}; the search record and boundaries
 are supplied separately. No exhaustive priority certification is claimed.
@@ -144,8 +151,8 @@ occupied factors in \eqref{eq:closed} have one count equal to 1 and are 1.
 This theorem is about the displayed procedure. It is not an impossibility
 claim about every test using full patterns. It explains why computational
 scalability alone cannot promise useful power when all patterns have
-different orbits. Power guarantees on biologically restricted alternatives
-remain an open part of \texttt{spin.2}.
+different orbits. The selector below gives a gap-dependent power guarantee;
+sharper guarantees for biologically restricted alternatives remain open.
 
 \section{Conditional sampling without a pattern table}
 This section assumes independent identically distributed sites in $H_G$.
@@ -184,8 +191,8 @@ which is at most $k$. Ties are included, giving a conservative bound.
 The program reports both tests separately. Sequential rejection uses exact
 rational evidence and a rational threshold, while logarithms are diagnostic.
 Joint rejection claims across four models require an allocated error
-budget, for example $\alpha/4$ per model. Accepting the smallest
-nonrejected class is not asserted to be a consistent model selector.
+budget, for example $\alpha/4$ per model. The separate block selector below
+has one simultaneous guarantee for the entire hierarchy.
 
 \section{A sharp obstruction to taxon-subset summaries}
 Give the letters $A,C,G,T$ their indicated order. Define
@@ -254,6 +261,155 @@ This is a statement about those exact summary maps, not about the joint
 sampling fluctuations of overlapping estimated tables, and not a claim
 that the alternative belongs to any particular low-component model.
 
+\section{A calibrated and consistent hierarchy selector}
+Let $\mathcal A$ be any finite alphabet, including $\{A,C,G,T\}^n$, and
+let $p$ be an arbitrary probability law on it. Sites in this section are
+iid. A block $x=(x_1,\ldots,x_m)$ has probability
+$w_p(x)=\prod_{t=1}^m p(x_t)$ and empirical frequencies $\widehat p_x$.
+Every expectation below is the explicit finite sum against these weights;
+independence and concentration are not supplied as theorem hypotheses.
+
+\begin{theorem}[Dimension-free block calibration]\label{thm:block}
+For $m>0$,
+\[
+ \E\sum_a(\widehat p_x(a)-p(a))^2
+       =\frac{1-\sum_a p(a)^2}{m}\leq\frac1m.
+\]
+For every block and pair $a,b$,
+\[
+ |(\widehat p_x(a)-\widehat p_x(b))-(p(a)-p(b))|^2
+ \leq2\sum_z(\widehat p_x(z)-p(z))^2.
+\]
+Consequently, if $\varepsilon>0$ and $m\varepsilon^2\geq32$, the
+probability that \emph{any} pair has error exceeding $\varepsilon$ is
+at most $1/16$.
+\end{theorem}
+\begin{proof}
+Expanding the count square separates equal-site and distinct-site terms:
+$\E C_a=mp(a)$ and
+$\E C_a^2=mp(a)+m(m-1)p(a)^2$. Division by $m^2$ and summation over
+$a$ gives the identity. Writing $e_a=\widehat p_x(a)-p(a)$, the pair
+bound follows from $(e_a-e_b)^2\leq2(e_a^2+e_b^2)$; when $a=b$ it is
+zero. The event indicator times $\varepsilon^2$ is bounded by twice the
+squared-error sum. Taking the finite weighted sum gives a probability
+at most $2/(m\varepsilon^2)\leq1/16$. This controls every pair at once,
+so no union over $|\mathcal A|^2$ pairs is needed.
+\end{proof}
+
+Use $B=2r+1$ disjoint blocks of $m$ sites. Call a block bad when some
+pair error exceeds $\varepsilon$. Write
+\[
+ R_B=\binom{2r+1}{r+1}16^{-(r+1)}.
+\]
+\begin{theorem}[Finite majority amplification]\label{thm:majority}
+Under the calibration in Theorem~\ref{thm:block}, the actual iid block
+law assigns probability at most $R_B$ to at least $r+1$ bad blocks.
+Moreover $R_B\leq4^{-r}/16$.
+\end{theorem}
+\begin{proof}
+If at least $r+1$ blocks are bad, some subset of $r+1$ blocks is entirely
+bad. The probability for each fixed subset is the $(r+1)$st power of
+the one-block bad probability, by the product law. Sum over the
+$\binom{B}{r+1}$ subsets. Finally,
+$\binom{2r+1}{r+1}=\binom{2r+1}{r}\leq4^r$, since the sum of the first
+half of row $2r+1$ of Pascal's triangle equals $4^r$.
+\end{proof}
+
+For each pair let $M_{ab}$ be the median of the $B$ within-block
+differences $\widehat p^{(\ell)}(a)-\widehat p^{(\ell)}(b)$,
+$1\leq\ell\leq B$. Formally a median is a
+number with at most $r$ observations strictly below it and at most $r$
+strictly above it. We take medians of differences, not differences of
+separately chosen coordinate medians.
+
+Represent a class by a relation $Q_j(a,b)$ specifying required equalities
+$p(a)=p(b)$. List classes in the order JC, K80, K81, SSM, GMM. In the
+first four, $Q_j$ means sharing a permutation orbit; the final class has
+no constraints. The general theorem allows any finite ordered list with
+an unconstrained final class. Accept $j$ exactly when
+$|M_{ab}|\leq\varepsilon$ for all pairs required by $Q_j$, and return
+the first accepted index $\widehat j$.
+
+\begin{theorem}[Deterministic median and selection guarantee]\label{thm:selection}
+If at most $r$ blocks are bad, then
+$|M_{ab}-(p(a)-p(b))|\leq\varepsilon$ for every pair. Every true class
+is accepted. Thus $\widehat j\leq j$ for any true class $j$.
+If, in addition, each $i<j$ has some required pair with
+$|p(a)-p(b)|>2\varepsilon$, then $\widehat j=j$.
+\end{theorem}
+\begin{proof}
+At least $r+1$ block estimates lie in the interval of radius
+$\varepsilon$ around the true difference. A median outside that interval
+would have more than $r$ values on one strict side. A true equality
+therefore has $|M_{ab}|\leq\varepsilon$. For a pair separated by more
+than $2\varepsilon$, the triangle inequality forces
+$|M_{ab}|>\varepsilon$, rejecting its class. The finite minimum of the
+accepted indices has the stated properties.
+\end{proof}
+
+\begin{theorem}[Finite error, power, and an integer decision]\label{thm:power}
+For $m\varepsilon^2\geq32$, the probability of selecting an index
+greater than any true class is at most $R_B$. If each smaller class
+has a required pair separated by more than $2\varepsilon$, the
+probability of selecting any wrong class is at most $R_B$.
+
+At the calibrated radius $\varepsilon=\sqrt{32/m}$, a sufficient
+condition on each such pair is
+\begin{equation}\label{eq:power}
+ m\,[p(a)-p(b)]^2>128.
+\end{equation}
+If $D_{ab}$ is the median of the integer block count differences,
+the acceptance rule is exactly $D_{ab}^2\leq32m$ for every required
+pair. No floating-point square root is needed.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:selection} confines the respective failure event to
+the bad-majority event, whose finite product-law probability is bounded
+in Theorem~\ref{thm:majority}. Equation~\eqref{eq:power} implies
+$|p(a)-p(b)|>2\varepsilon$ because $m\varepsilon^2=32$ and $m>0$.
+Equal block sizes give $M_{ab}=D_{ab}/m$. Squaring the two nonnegative
+sides of $|D_{ab}/m|>\varepsilon$ gives $D_{ab}^2>32m$.
+\end{proof}
+
+In particular, for a positive lower bound $\Delta$ on the distinguishing
+gaps, $m>128/\Delta^2$ and $4^{-r}/16\leq\delta$ suffice for error
+at most $\delta$, using $(2r+1)m$ sites. The bound is independent of
+the alphabet size for a fixed gap. It does not assert that real
+phylogenetic gaps stay bounded as the number of taxa increases.
+
+\begin{theorem}[Universal finite-alphabet consistency]\label{thm:consistency}
+Fix any finite alphabet, any probability law $p$, and the first true
+class $j$. For every $\delta>0$ there are integers $m_0>0,r_0$ such
+that every $m\geq m_0$, $r\geq r_0$, and calibrated radius
+$m\varepsilon^2=32$, $\varepsilon>0$, give
+$\Prob(\widehat j\ne j)<\delta$. Thus taking both block size and
+block count to infinity consistently selects the first true symmetry
+class for every fixed finite taxon count.
+\end{theorem}
+\begin{proof}
+Each earlier class is false, so it has a pair with a nonzero probability
+difference. There are finitely many earlier classes. Choose $\eta>0$
+so every one has a gap exceeding $2\eta$; if there are none, any
+$\eta>0$ works. Choose $m_0>32/\eta^2$, so the calibrated radius for
+$m\geq m_0$ is at most $\eta$. Choose $r_0$ with
+$(1/4)^{r_0}<\delta$. The error bound is at most
+$(1/4)^r/16\leq(1/4)^{r_0}<\delta$. This is a finite cutoff argument,
+with no asymptotic normality or law-of-large-numbers assumption.
+\end{proof}
+
+\paragraph{Sampling until sufficient evidence.}
+The executable allocates budget $\alpha/[L(L+1)]$ at each positive
+alignment length $L$, chooses the smallest odd $B$ with $R_B$ below
+that budget, and sets $m=\lfloor L/B\rfloor$. Fewer than $B$ remaining
+sites are unused. It abstains if $m=0$. The ordinary union-bound wrapper
+then controls overcomplex selection across any finite collection of
+inspected lengths by $\alpha$, because
+$\sum_{L\geq1}1/[L(L+1)]=1$. No independence between inspected lengths
+is required. This scheduling wrapper is standard background rather than
+an additional Lean probability-space theorem. Since $B=O(\log L)$ and
+$B\to\infty$, $m\to\infty$, and the finite-cutoff consistency theorem
+applies. A fixed-sample option spends the entire budget at one length.
+
 \section{Implementation, formal targets, and remaining work}
 The command \texttt{python src/spin\_sparse.py alignment.fasta} accepts
 any positive number of taxa and nonempty aligned sites over A,C,G,T.
@@ -265,14 +421,29 @@ exact integer and rational bit costs grow with the alignment. Ambiguous
 letters and gaps are rejected explicitly rather than silently deleted.
 The package includes a 64-taxon example.
 
+The command \texttt{python src/spin\_selector.py alignment.fasta} runs
+the calibrated selector. It records within-block counts for observed
+orbits only. An unobserved orbit has zero medians; an orbit observed in
+at most $r$ blocks also has zero medians and can be skipped exactly.
+For every other orbit it checks all at most $\binom{24}{2}$ pairs.
+With $K$ observed orbits and $U_L$ observed patterns, a direct upper
+bound is $O(24nU_L+L+\binom{24}{2}KB\log B)$ operations and
+$O(nU_L+24KB)$ storage. The implementation uses the same group
+canonicalization as the tests and exact integer/rational comparisons.
+Fixed-sample deterministic balanced 64-taxon examples at 73,728 sites recover every
+one of the five hierarchy levels; these are correctness examples,
+not a realistic-data performance study.
+
 All numbered results have corresponding explicit Lean proof drafts.
 Finite cylinder laws and first crossings are defined recursively from
 \eqref{eq:law}; the null conclusion is not assumed as a hypothesis.
 The DNA contrast and total-variation formulas use the actual $4^n$
-finite alphabet. The copied independent Challenge uses only Mathlib.
+finite alphabet. The selector uses actual finite product weights,
+multinomial count expansions, subset event sums, and finite median and
+selection definitions. The copied independent Challenge uses only Mathlib.
 
 \begin{center}\small
-\begin{tabular}{p{0.15\linewidth}p{0.78\linewidth}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.78\linewidth}}
 \toprule
 Paper & Main Lean targets \\
 \midrule
@@ -286,8 +457,15 @@ Theorem \ref{thm:marginal} & \texttt{single\_deletion\_uniform}, \texttt{every\_
 Theorem \ref{thm:positive} & \texttt{perturbed\_positive}, \texttt{perturbed\_normalized},
 \texttt{complement\_contrast}, \texttt{perturbed\_not\_symmetric} \\
 Theorem \ref{thm:tv} & \texttt{totalVariation\_to\_uniform}, \texttt{symmetry\_distance\_lower\_bound} \\
+Theorem \ref{thm:block} & \texttt{exact\_empirical\_second\_moment}, \texttt{empirical\_second\_moment\_bound},
+\texttt{pair\_error\_control}, \texttt{calibrated\_block\_failure} \\
+Theorem \ref{thm:majority} & \texttt{calibrated\_majority\_failure}, \texttt{majority\_bound\_geometric} \\
+Theorem \ref{thm:selection} & \texttt{pair\_median\_accuracy}, \texttt{selector\_no\_overfit}, \texttt{selector\_exact} \\
+Theorem \ref{thm:power} & \texttt{calibrated\_overfit\_error}, \texttt{calibrated\_selector\_error},
+\texttt{integer\_rejection\_equivalence}, \texttt{calibrated\_selector\_squared\_power} \\
+Theorem \ref{thm:consistency} & \texttt{universal\_finite\_consistency} \\
 \bottomrule
-\end{tabular}
+\end{longtable}
 \end{center}
 
 The group-to-phylogenetic-model interpretation is cited background; group
@@ -305,11 +483,16 @@ Lean elaboration, kernel replay, axiom audit, Comparator and NanoDa have
 not been run. The proofs remain source-reviewed drafts; the package is
 prepared for Palomar validation and has not been submitted.
 
-Remaining work includes useful power/sample guarantees for realistic
-phylogenetic alternatives, missing-data observation mechanisms, calibrated
-class selection rather than rejection, comparison with SPIn's original
-selection criterion, and independent novelty and mathematical review.
-These limitations are why \texttt{spin.2} remains \textbf{Partial}.
+The iid finite-alphabet hierarchy-selection problem now has both an
+algorithm and universal consistency with explicit finite power. Remaining
+work includes sharper power for realistic phylogenetic alternatives,
+missing-data observation mechanisms, comparison with SPIn's original
+AICc selection criterion, biological stochastic-mixture certification,
+and independent novelty and mathematical review. The catalogue asks for a
+larger-species statistical extension of SPIn; the arbitrary-taxon implementation
+and calibrated consistent selector address that theoretical request in its
+linear-symmetry setting. We mark \texttt{spin.2} as a \textbf{Claimed theoretical
+resolution}, with the verification and practical limitations stated above.
 
 \begin{thebibliography}{9}
 \bibitem{spin} A.M. Kedzierska, M. Drton, R. Guig\'o and M. Casanellas.
@@ -331,5 +514,8 @@ Exact testing with random permutations.
 \bibitem{koning} N.W. Koning.
 Measuring Evidence against Exchangeability and Group Invariance with E-values.
 \href{https://arxiv.org/abs/2310.01153v5}{arXiv:2310.01153v5} (2026 revision).
+\bibitem{median} G. Lugosi and S. Mendelson.
+Mean estimation and regression under heavy-tailed distributions---a survey.
+\href{https://arxiv.org/abs/1906.04280}{arXiv:1906.04280} (2019).
 \end{thebibliography}
 \end{document}

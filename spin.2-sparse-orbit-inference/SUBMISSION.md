@@ -4,11 +4,11 @@ Status: prepared package; not submitted, accepted, kernel-verified, or reviewed
 by Palomar. Lean source review and exact finite computations have been performed;
 compilation was not requested and has not run.
 
-- Question: `spin.2` — **Partial**.
+- Question: `spin.2` — **Claimed theoretical resolution**, for arbitrary finite taxon counts under the stated iid linear-symmetry model.
 - Project directory: `spin.2-sparse-orbit-inference/lean`.
 - Challenge: `palomar/SparseSPIn/Challenge.lean`.
 - Solution: `palomar/SparseSPIn/Solution.lean`.
-- Comparator: `palomar/SparseSPIn/comparator.json` (17 targets).
+- Comparator: `palomar/SparseSPIn/comparator.json` (31 targets).
 - Metadata: `palomar/SparseSPIn/formalization.yaml` (v0.4).
 - Toolchain: Lean `v4.37.0-rc1`.
 - Mathlib revision: `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
@@ -18,6 +18,7 @@ compilation was not requested and has not run.
 ```sh
 python checks/verify.py
 python checks/independent_ssm.py
+python checks/selector_verify.py
 python checks/sync_targets.py --check
 python checks/build_submission.py --check
 ```

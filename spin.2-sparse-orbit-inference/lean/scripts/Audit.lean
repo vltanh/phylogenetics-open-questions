@@ -1,4 +1,4 @@
-import SparseSPIn.Main
+import SparseSPIn.Consistency
 
 #print axioms SparseSPIn.null_transition_total
 #print axioms SparseSPIn.null_factor_mean
@@ -17,3 +17,17 @@ import SparseSPIn.Main
 #print axioms SparseSPIn.perturbed_not_symmetric
 #print axioms SparseSPIn.totalVariation_to_uniform
 #print axioms SparseSPIn.symmetry_distance_lower_bound
+#print axioms SparseSPIn.exact_empirical_second_moment
+#print axioms SparseSPIn.empirical_second_moment_bound
+#print axioms SparseSPIn.pair_error_control
+#print axioms SparseSPIn.calibrated_block_failure
+#print axioms SparseSPIn.calibrated_majority_failure
+#print axioms SparseSPIn.majority_bound_geometric
+#print axioms SparseSPIn.pair_median_accuracy
+#print axioms SparseSPIn.selector_no_overfit
+#print axioms SparseSPIn.selector_exact
+#print axioms SparseSPIn.calibrated_overfit_error
+#print axioms SparseSPIn.calibrated_selector_error
+#print axioms SparseSPIn.integer_rejection_equivalence
+#print axioms SparseSPIn.calibrated_selector_squared_power
+#print axioms SparseSPIn.universal_finite_consistency
