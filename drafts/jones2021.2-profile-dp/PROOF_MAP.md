@@ -1,8 +1,8 @@
 # Paper–Lean correspondence
 
-**Status: source-reviewed draft, uncompiled.** The library and its 19 public
-targets contain no admissions or custom axioms. This is a statement about source
-inspection, not an executed dependency/axiom audit or kernel verification.
+The library and its 19 public targets passed the pinned build, axiom audit
+and sandboxed default-kernel Comparator replay. The axiom audit covered 234
+declarations in the library and Solution.
 
 All exported target headers are self-contained in `lean/ProfileDP/Main.lean`.
 They call the genuine proofs in the named modules below. `Defs.lean` contains

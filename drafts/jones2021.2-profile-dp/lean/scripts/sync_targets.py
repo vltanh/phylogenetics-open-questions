@@ -35,7 +35,7 @@ def generated():
         "No project proof module is imported. -/\n\n"
         "-- BEGIN SHARED DEFINITIONS\n" + definitions + "\n"
         "-- END SHARED DEFINITIONS\n\n"
-        "namespace ProfileDPChallenge\n\nopen ProfileDP\nnoncomputable section\n\n"
+        "namespace ProfileDPChallenge\n\nopen ProfileDP\nnoncomputable section\n\nopen scoped Classical\n\n"
         + "\n".join(headers) + "\nend\nend ProfileDPChallenge\n"
     )
     solution = "import ProfileDP.Main\n\n/-! Exact target headers and supplied library proofs. -/\n" + body

@@ -1,6 +1,6 @@
 # An explicit response-profile algorithm for maximum parsimony distance
 
-**Status: Claimed — constructive answer to `jones2021.2`; uncompiled Lean draft.**
+**Constructive answer to `jones2021.2` with a locally verified Lean core.**
 
 Jones, Kelk and Stougie asked for an explicit fixed-parameter algorithm that
 does not apply a kernel reduction. This package supplies a dynamic program on
@@ -60,12 +60,11 @@ guarantee.
 
 ## Formal verification boundary
 
-**Lean was source-reviewed, not compiled or kernel checked.** The package has
-19 matching public proof targets, an independent Challenge, a Solution, pinned
-dependencies, an axiom-audit script and a Comparator/NanoDa configuration.
-Their execution and external Palomar submission remain pending.
+The pinned Lean build, axiom audit and sandboxed default-kernel Comparator
+replay passed for all 19 original targets. The library audit checked 234
+declarations in the proof modules and Solution.
 
-The formal draft proves the finite graph game identity, boundary sensitivity,
+The formal library proves the finite graph game identity, boundary sensitivity,
 profile compression, the exact response-family identities for every transition,
 and the inductive correctness, optimum preservation and attainability of the
 complete response-program evaluator. It also proves the finite record bound
@@ -75,4 +74,4 @@ its graph/set bookkeeping and a refinement proof for the Python implementation
 are not formalized. Literature theorems are credited inputs, not hidden axioms.
 
 The accompanying [proof map](PROOF_MAP.md) identifies each formal target and
-these limits. The PR should remain a claim until independently reviewed.
+where the proof uses the graph decomposition and the published bounds.

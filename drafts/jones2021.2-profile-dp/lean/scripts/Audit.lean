@@ -1,22 +1,13 @@
-module
-
-public meta import Lean.Elab.Command
-import all ProfileDP.Defs
-import all ProfileDP.Extrema
-import all ProfileDP.Profiles
-import all ProfileDP.Game
-import all ProfileDP.Semantics
-import all ProfileDP.Program
-import all ProfileDP.Main
-import all ProfileDP.Solution
+import Lean.Elab.Command
+import ProfileDP.Solution
 
 open Lean Elab Command
 
-/- Prepared for a future run after compilation; not executed in this package. -/
+/- Audit declarations in the imported proof library and Solution. -/
 elab "#audit_profile_dp" : command => do
   let env ← getEnv
   let permitted : List Name := [``propext, ``Quot.sound, ``Classical.choice]
-  let mut checked := 0
+  let mut checked : Nat := 0
   for m in env.header.moduleNames, d in env.header.moduleData do
     if (`ProfileDP).isPrefixOf m && m != `ProfileDP.Challenge then
       for name in d.constNames do

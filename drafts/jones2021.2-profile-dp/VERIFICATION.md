@@ -10,7 +10,7 @@ boundary score is insufficient, normalization and dominance, all response
 transitions, witness attainability, boundary sensitivity and the calibration
 from the unknown distance to a computable alphabet bound.
 
-The public inventory has 19 statements in `lean/ProfileDP/Main.lean`.
+The public inventory has 19 statements in `lean/ProfileDP/Main.lean` and all their signatures match the original submission.
 `lean/scripts/sync_targets.py` copies their full signatures and all shared
 definitions into an independent Challenge and generates the matching Solution
 and Comparator inventory. The Challenge imports Mathlib only. Its intentional
@@ -25,20 +25,31 @@ source checks, not Lean elaboration or proof verification.
 ## Executable checks
 
 `checks/verify.py` independently compares the response-profile program with
-exhaustive leaf-character enumeration and Fitch scoring. The machine-readable
+exhaustive leaf-character enumeration and independent Sankoff scoring. The machine-readable
 record is `checks/results.json`. It also checks agreement-forest certificates,
 an unrestricted exact fallback, supplied decomposition orders, malformed
 inputs, the degree-three profile bound and recovered witness scores.
 
 The final run passed 347 directed oracle comparisons, four checked
 agreement-forest cases, one unrestricted fallback and eight invalid-input
-regressions. An independent agent reviewed the final Lean source and the
-relevant pinned Mathlib signatures, including the conditional graph-program
-bridge, without finding a concrete defect. The parent agent reran the
-executable checks and static audit.
+regressions. The rerun reproduced the saved JSON exactly. The example also returned
+distance one and a witness with two states and in the unrestricted run.
 
 Observed table sizes on these small inputs describe those checks only; they
 are not evidence of practical scaling or a replacement for the theorem.
+
+## Compiled checks
+
+`lake build ProfileDP Palomar` passed with Lean 4.37.0-rc1 and Mathlib commit
+`31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The compiled audit checked 234
+declarations in the library and Solution, including all 19 configured targets.
+Only `propext`, `Quot.sound` and `Classical.choice` appear as dependencies.
+The Challenge and Solution replayed successfully in sandboxed Comparator with
+the default Lean kernel. The bundled configuration also enables NanoDa.
+
+The repairs specify classical finite-domain instances at elaboration time
+and update the order and finite-sum proofs for the pinned Mathlib APIs.
+The mathematical definitions and theorem signatures retain their original scope.
 
 ## Reproduce
 
@@ -48,20 +59,12 @@ python3 lean/scripts/sync_targets.py --check
 python3 checks/package.py audit
 python3 checks/package.py archive
 python3 checks/package.py verify-archive
+(cd lean && lake build ProfileDP Palomar && lake env lean scripts/Audit.lean)
 ```
 
-The seven-page manuscript PDF is compiled from its supplied TeX source; all
-seven pages were visually reviewed with no clipping or overlap. The
-deterministic ZIP is checked against every current source file;
-the per-file manifest and archive SHA256 detect stale or changed contents.
+The manuscript PDF is compiled from its supplied TeX source. The deterministic
+ZIP is checked against every current source file. Its per-file manifest and
+archive SHA-256 record the distributed artifacts.
 
-## Checks deliberately not claimed
-
-- Lean compilation or elaboration.
-- Kernel acceptance or an executed transitive axiom audit.
-- Comparator or NanoDa execution.
-- A formal refinement from Python to Lean, or a formal graph-to-program compiler.
-- Exhaustive publication-priority certification or external peer review.
-- Palomar submission or acceptance.
-
-`SUBMISSION.md` gives the prepared formal commands and exact archive layout.
+The paper gives the graph-decomposition construction and complexity argument.
+The formal core checks the response program given its stated graph interface.

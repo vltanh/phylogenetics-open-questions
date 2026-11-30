@@ -3,6 +3,8 @@ import ProfileDP.Extrema
 namespace ProfileDP
 noncomputable section
 
+open scoped Classical
+
 theorem parsimony_game {X I J Q : Type*} [Fintype X] [Fintype I] [Fintype J]
     [Fintype Q] [Nonempty Q] [DecidableEq Q]
     (E : Finset ((X ⊕ I) × (X ⊕ I)))
@@ -52,11 +54,13 @@ theorem budget_le_degree_sum {V : Type*} [DecidableEq V]
     · calc
         (1 : ℤ) = (if e.1 = e.1 ∨ e.2 = e.1 then 1 else 0) := by simp
         _ ≤ ∑ v ∈ B, if e.1 = v ∨ e.2 = v then (1 : ℤ) else 0 := by
-          apply Finset.single_le_sum (fun v hv => by split_ifs <;> norm_num) hu
+          exact Finset.single_le_sum (f := fun v => if e.1 = v ∨ e.2 = v then (1 : ℤ) else 0)
+            (fun v hv => by split_ifs <;> norm_num) hu
     · calc
         (1 : ℤ) = (if e.1 = e.2 ∨ e.2 = e.2 then 1 else 0) := by simp
         _ ≤ ∑ v ∈ B, if e.1 = v ∨ e.2 = v then (1 : ℤ) else 0 := by
-          apply Finset.single_le_sum (fun v hv => by split_ifs <;> norm_num) hv
+          exact Finset.single_le_sum (f := fun v => if e.1 = v ∨ e.2 = v then (1 : ℤ) else 0)
+            (fun v hv => by split_ifs <;> norm_num) hv
   · simp only [if_neg ht]
     exact Finset.sum_nonneg (fun v hv => by split_ifs <;> norm_num)
 
@@ -98,7 +102,7 @@ theorem graph_normalized_bound {V Q Z : Type*} [Fintype V] [DecidableEq V]
   · apply normalize_span _ (D * B.card) _ b
     intro x y
     exact (graph_response_span E B inside offset x y).trans
-      (add_le_add_left (boundary_budget_bound E B D hdegree) _)
+      (add_le_add_right (boundary_budget_bound E B D hdegree) _)
 
 /-- The explicit scalar bridge used with the cited 3-approximate TBR upper
 certificate and Jones--Kelk--Stougie's 1120k bound. It is not a new claim

@@ -8,6 +8,8 @@ namespace ProfileDP
 
 noncomputable section
 
+open scoped Classical
+
 def low {A : Type*} [Fintype A] [Nonempty A] (f : A → ℤ) : ℤ := by
   classical
   exact (Finset.univ.image f).min' (Finset.univ_nonempty.image f)
@@ -174,6 +176,8 @@ namespace ProfileDPChallenge
 
 open ProfileDP
 noncomputable section
+
+open scoped Classical
 
 theorem cert_game {X I J Q : Type*} [Fintype X] [Fintype I] [Fintype J]
     [Fintype Q] [Nonempty Q] [DecidableEq Q]

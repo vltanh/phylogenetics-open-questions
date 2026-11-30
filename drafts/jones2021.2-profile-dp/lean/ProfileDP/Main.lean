@@ -6,6 +6,8 @@ import ProfileDP.Program
 namespace ProfileDP
 noncomputable section
 
+open scoped Classical
+
 theorem cert_game {X I J Q : Type*} [Fintype X] [Fintype I] [Fintype J]
     [Fintype Q] [Nonempty Q] [DecidableEq Q]
     (E : Finset ((X ⊕ I) × (X ⊕ I))) (F : Finset ((X ⊕ J) × (X ⊕ J))) :

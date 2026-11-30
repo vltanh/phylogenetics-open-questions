@@ -8,6 +8,8 @@ namespace ProfileDP
 
 noncomputable section
 
+open scoped Classical
+
 def low {A : Type*} [Fintype A] [Nonempty A] (f : A → ℤ) : ℤ := by
   classical
   exact (Finset.univ.image f).min' (Finset.univ_nonempty.image f)

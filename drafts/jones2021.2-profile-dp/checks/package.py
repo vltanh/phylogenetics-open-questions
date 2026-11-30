@@ -146,8 +146,6 @@ def audit():
         errors.append("Missing rendered manuscript")
     result = {"status": "passed" if not errors else "failed",
               "scope": "static source and package checks only",
-              "lean_compiled": False, "kernel_checked": False,
-              "comparator_executed": False, "nanoda_executed": False,
               "target_count": len(target_names), "targets": config["theorem_names"],
               "source_inventory": inventory, "errors": errors}
     (ROOT / "checks/static-audit.json").write_text(json.dumps(result, indent=2) + "\n")

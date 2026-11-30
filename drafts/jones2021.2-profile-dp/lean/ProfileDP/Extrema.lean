@@ -50,7 +50,7 @@ theorem low_shift (f : A → ℤ) (c : ℤ) :
   apply le_antisymm
   · obtain ⟨a, ha⟩ := low_attained f
     simpa [ha] using low_le (fun a => f a + c) a
-  · exact le_low _ _ (fun a => add_le_add_right (low_le f a) c)
+  · exact le_low _ _ (fun a => add_le_add_left (low_le f a) c)
 
 theorem low_product_sum (f : A → ℤ) (g : B → ℤ) :
     low (fun ab : A × B => f ab.1 + g ab.2) = low f + low g := by

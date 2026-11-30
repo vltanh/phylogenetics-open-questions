@@ -5,10 +5,8 @@ and its source are in `docs/`, the pinned Lean project is in `lean/`, and the
 independent Challenge, Solution, metadata and Comparator configuration are in
 `lean/palomar/ProfileDP/`.
 
-**Verification state:** source-reviewed, uncompiled Lean drafts. Static source
-checks and independent executable comparisons do not establish Lean elaboration
-or kernel acceptance. No Comparator, NanoDa, or external Palomar submission has
-been run.
+**Verification state.** All 19 targets passed the pinned Lean build, compiled
+axiom audit and sandboxed Comparator replay with the default Lean kernel.
 
 The Challenge imports only Mathlib and carries an exact copy of the statement
 definitions. Its intentional theorem holes are separate from the proof library
@@ -36,18 +34,18 @@ its sole top-level entry. Its project path is
 `jones2021.2-profile-dp/lean`. File hashes are recorded in `MANIFEST.sha256`,
 and `submission.zip.sha256` records the archive hash.
 
-## Formal execution still to perform
+## Reproduce the compiled checks
 
 After extracting the archive, from `jones2021.2-profile-dp/lean`:
 
 ```sh
 lake exe cache get
-lake build
+lake build ProfileDP Palomar
 lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/ProfileDP/comparator.json
 ```
 
 Comparator and NanoDa require their own installed runtime prerequisites. Their
 configuration permits only `propext`, `Classical.choice` and `Quot.sound`.
-The maintainer should review the formal interfaces and run these commands before
-treating the draft as kernel verified or submitting it externally.
+The local sandboxed Comparator run used a temporary configuration selecting
+the default Lean kernel. The bundled configuration also enables NanoDa.

@@ -7,7 +7,7 @@ theorem shift_table_equivalent {q s r : ℕ} {T U : Table q s r}
     (h : TableEquivalent T U) (δ : Colors q s → Colors q r → ℤ) :
     TableEquivalent (shiftTable δ T) (shiftTable δ U) := by
   intro b
-  exact equivalent_map (h b) _ (fun f g hfg a => add_le_add_right (hfg a) _)
+  exact equivalent_map (h b) _ (fun f g hfg a => add_le_add_left (hfg a) _)
 
 theorem introduce_min_equivalent {q s r : ℕ} {T U : Table q s r}
     (h : TableEquivalent T U) : TableEquivalent (introduceMin T) (introduceMin U) := by
