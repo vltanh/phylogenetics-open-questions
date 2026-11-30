@@ -3,6 +3,7 @@ import ShrinkingEdge.PhyloDefs
 import ShrinkingEdge.Separation
 import ShrinkingEdge.Limits
 import ShrinkingEdge.Existence
+import ShrinkingEdge.GeneralMain
 
 namespace ShrinkingEdge
 open scoped BigOperators

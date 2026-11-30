@@ -1,54 +1,59 @@
-# Shrinking-edge consistency of fully fitted quartet ML
+# Maximum-likelihood consistency above the root-N edge scale
 
-This directory addresses **`susko2011.3`** from `questions.tsv`: whether the correct maximum-likelihood topology is recovered with probability tending to one when the middle edge shrinks more slowly than $N^{-1/2}$.
+**Status: Partial** for catalogue question **`susko2011.3`**.
 
-## Result
+The completed scope now includes **arbitrary fitted single-class Markov matrices** and a **full-pattern quartet-witness theorem for any fixed number of taxa**. The original 2011 article's full text remains unavailable, and rate mixtures are outside the determinant argument, so the package does not claim the complete catalogue question is settled.
 
-For every fixed $r\ge2$, consider the symmetric $r$-state model on a quartet. All five edge fidelities are freely estimated over the entire cube $[0,1]^5$, on each of the three topologies. Write the true pendant fidelities as $a,b,c,d<1$, the internal fidelity as $y$, and
+## Strongest result
 
-\[
-\Delta=abcd(1-y^2)>0.
-\]
+For an arbitrary general Markov quartet, let $H$ be the joint law of its two internal states, let $\pi,\rho$ be its row and column marginals, and let $A,B,C,D$ be its four pendant stochastic matrices. Define
 
-The probability that **any wrong topology has likelihood at least the true parameter point** is bounded by
+$$
+\delta=\det A\det B\det C\det D\left[(\prod_i\pi_i)(\prod_i\rho_i)-(\det H)^2\right].
+$$
 
-\[
+If the true pattern law is positive and $\delta\ne0$, the probability that **any wrong general Markov fit has likelihood at least the true point** is at most
+
+$$
+\frac{256r^2(r!)^4(r^4-1)}{N\delta^2}.
+$$
+
+Fitted root distributions, all substitution matrices, singular boundary fits, and ties are covered. The proof derives all six pair-joint matrices from the actual hidden-state law, uses their determinant invariants, and applies the simultaneous finite-alphabet likelihood bound.
+
+For a full pattern alphabet of size $K$, the same bound holds with $r^4-1$ replaced by $K-1$ whenever each wrong fit has a discordant quartet whose true signal magnitude is at least $\delta$. **The witness may depend on the fitted law, and no union over quartets is used.** The proof compares full likelihoods throughout.
+
+Applying the standard quartet-marginal and CTMC identities gives the following consequence. On any fixed binary $m$-taxon tree under a fixed irreducible reversible rate matrix, assume positive true pendant lengths and bounded total tree length. If the minimum internal length $s_N$ tends to zero and $Ns_N^2\to\infty$, every global ML selection in a single-class Markov fitting family containing truth recovers the whole topology with probability tending to one. Several internal edges may shrink. The fitted rate matrix and frequencies need not be fixed.
+
+The ordinary tree-marginal facts and CTMC construction are explicit background interfaces; the Lean witness theorem states their exact projection consequences as hypotheses. It does not contain a new graph-theoretic or matrix-exponential formalization.
+
+## Sharper symmetric-quartet result
+
+For symmetric $r$-state quartets with true pendant fidelities $a,b,c,d<1$ and internal fidelity $y$, put $\Delta=abcd(1-y^2)>0$. With all five edges fitted over the entire cube, the sharper error bound is
+
+$$
 \frac{256(r/(r-1))^2(r^4-1)}{N\Delta^2}.
-\]
+$$
 
-This event contains every wrong global ML choice, including ties. Hence global ML succeeds with probability tending to one if $y_N=e^{-t_N}$, $t_N\to0$, $Nt_N^2\to\infty$, and the product of true pendant fidelities stays bounded below by a positive constant. The pendants can vary with sample size and may approach fidelity one. No uniform minimum pattern-probability assumption is used.
+Thus $y_N=e^{-t_N}$, $t_N\to0$, $Nt_N^2\to\infty$, and a uniformly positive true pendant product suffice. No uniform minimum pattern-probability floor is needed.
 
-The proof has a reusable finite-alphabet core: every actual likelihood fit is within squared $L^1$ distance $16\chi^2(\hat p,p)$ of the true law, and the actual iid expectation of that Pearson discrepancy is $(K-1)/N$. It treats fitted nuisance parameters simultaneously. The quartet separation is derived from the hidden-state transition law, not assumed as a condition defining the model.
+## Verification and files
 
-## Scope and status
+**The Lean proof draft is source-reviewed and uncompiled.** Its implementation and Solution contain no proof holes or new axioms. No elaboration, kernel check, Comparator, NanoDa, or external Palomar submission is claimed.
 
-This is a resolution for the **symmetric $r$-state quartet class**, with all five edges estimated. General substitution matrices, fitted rate parameters, mixtures and larger trees remain open here. The package gives a sufficient above-root-$N$ condition, not a new necessity theorem or the local limiting distribution at the threshold.
-
-Steel–Székely's accessible 2009 preprint already uses the Pearson expectation and gives a separation bound with exponent four. Our argument gives exponent two and an explicit moving-edge quartet consequence. The literature log distinguishes that prior work, the older binary information lower bound, and later likelihood results. The original Susko article's full text was unavailable; the catalogue question and the accessible Susko–Roger 2012 follow-up establish the scope used here. No exhaustive novelty guarantee is made.
-
-**The Lean draft is source-reviewed and uncompiled.** Its library and Solution contain no proof holes or declared axioms. This is not a claim of successful elaboration, kernel checking, Comparator execution, or external Palomar submission.
-
-## Contents
-
-- [Paper PDF](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
-- [Exact theorem map](docs/theorem-map.md), [verification record](docs/verification.md), [literature and remaining scope](docs/literature.md), and [selection record](docs/selection.md).
-- `lean/ShrinkingEdge/`: complete proof-source draft, including the actual model, finite sampling law, and ML-existence argument.
-- `lean/palomar/ShrinkingEdge/`: independent Challenge definitions, matching Solution, comparator configuration, and `formalization.yaml`.
-- `checks/verify.py`: independent exact rational model and likelihood checks.
-- `checks/targets.json`: the 33 designated proof targets.
-
-- [Complete submission archive](submission.zip), containing the full directory except the archive itself.
-
-## Reproduce the checks
-
-From this directory:
+- [Paper PDF](docs/paper.pdf), [LaTeX source](docs/paper.tex), and [complete submission archive](submission.zip).
+- [Theorem correspondence](docs/theorem-map.md), [verification record](docs/verification.md), [literature and remaining scope](docs/literature.md), and [selection record](docs/selection.md).
+- `lean/ShrinkingEdge/`: finite likelihood/sampling proofs, symmetric model, general Markov model, determinant separation, and full-pattern witnesses.
+- `lean/palomar/ShrinkingEdge/`: independent Challenge definitions, matching Solution, strict comparator, and v0.4 metadata.
+- `checks/targets.json`: **53** matching targets.
+- `checks/verify.py` and `checks/verify_general.py`: independent exact rational checks.
 
 ```sh
 python3 checks/verify.py
+python3 checks/verify_general.py
 python3 lean/scripts/sync_challenge.py
 python3 lean/scripts/check_sources.py
 ```
 
-These commands do not invoke Lean. The source check verifies copied definitions, exact theorem headers, proof-hole hygiene, comparator target lists and the pinned Mathlib revision. The independent checks cover 725 kernel compositions, 72 quartet laws, 48 wrong-fit separations, 3,669 likelihood comparisons including 1,800 fitted laws with zero coordinates, 36 exact Pearson expectations and 40 datasets fitted by actual likelihood on a finite grid. Grid fitting is a check, not the estimator assumed by the theorem.
+The sources credit Steel's classical determinant/logDet mechanism, Allman–Rhodes quartet recovery, and Steel–Székely's earlier likelihood bounds and Pearson moment. The new checks include arbitrary root laws, singular fitted matrices, nonuniform stationary frequencies, and actual five-leaf full-pattern marginals. They do not certify Lean elaboration. Dependencies remain pinned to Lean `v4.37.0-rc1` and Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
 
-For Palomar, the prepared entry points are `ShrinkingEdge.Challenge` and `ShrinkingEdge.Solution`, using the adjacent comparator and metadata. The supplied toolchain is Lean `v4.37.0-rc1`, with Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Future compilation and kernel/Comparator review remain separate validation steps.
+Rate mixtures, growing taxon counts, numerical algorithms guaranteed to find global ML, exact local limits at $t_N\asymp N^{-1/2}$, and a sharp necessity theorem remain outside scope.

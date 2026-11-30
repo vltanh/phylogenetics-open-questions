@@ -28,12 +28,41 @@ Relevant pinned Mathlib APIs were inspected in source, including the finite Cauc
 
 These are independent arithmetic/formula checks. Finite-grid fitting is not substituted into the theorem, and the grid is not a continuous-ML verifier.
 
-## Package checks
+## Initial package checks
 
 `python3 lean/scripts/sync_challenge.py` generated 33 designated targets. `python3 lean/scripts/check_sources.py` passed exact target-header comparison, independent copied-definition comparison, no forbidden holes/axioms in the proof library or Solution, comparator alignment, and the pinned Mathlib commit. Challenge-only placeholders are intentional exercise targets; no Challenge placeholder is imported by the Solution.
 
 The paper's ten numbered mathematical statements are mapped in `theorem-map.md`. Standard compact ML existence is also a designated target. The PDF is generated from the included LaTeX and visually inspected separately. The pinned environment is Lean `v4.37.0-rc1` and Mathlib `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
 
-## Final integration review
+## Initial package integration review
 
 The integrating agent reran the independent exact checks and the 33-target source audit successfully. The metadata validates against the official `formalization.yaml` v0.4 JSON schema, and its alignment list matches the Challenge/Solution targets. All six rendered manuscript pages were inspected. The implementation and solution source have no declared proof holes or new axioms; the draft remains uncompiled. The deterministic archive is checked byte for byte against the packaged sources, and the PR is restricted to this question directory.
+
+
+## General Markov continuation
+
+Overall result status: **Partial**. Added the actual joint-internal-state model, six pair-matrix factorizations, determinant separation, unrestricted fitted-Markov risk, stationary moving-edge matrices, and full-pattern quartet witnesses. The matrix and determinant APIs were inspected in the pinned Mathlib source. No Lean executable was invoked.
+
+`python3 checks/verify_general.py` passed exact rational checks:
+
+| Check | Cases |
+|---|---:|
+| Arbitrary internal joint laws and stochastic pendant kernels | 18 |
+| Pair-matrix factorizations | 108 |
+| True determinant-gap identities | 18 |
+| Wrong-topology identities with singular pendant matrices | 18 |
+| Determinant Lipschitz comparisons | 216 |
+| Nonuniform stationary signal formulas | 15 |
+| Actual five-leaf marginal identities | 3 |
+| Full-pattern discordant-quartet witnesses | 3 |
+| Negative-signal pendant determinant example | 1 |
+
+The Challenge/Solution now have **53** matching targets, and the definition synchronization and source audit pass. The generic witness theorem has explicit marginal-model hypotheses; the manuscript's graph and CTMC instantiation uses stated background interfaces. No rate-mixture claim is made. The updated manuscript has fifteen numbered results and nine pages. The integrating agent independently reviewed all four general-model source modules and found no mathematical defect in the pair factorizations, signed determinant bounds, wrong-topology swaps, or marginal contraction. The optional absolute-signal strengthening was then synchronized across all 53 targets. The metadata passed the official v0.4 schema, and its alignment exactly matches the target manifest. All nine pages of the expanded PDF were rendered and visually inspected; the new determinant and witness pages were also inspected at full resolution. There are no unresolved references or overfull boxes. The updated archive is rebuilt by the coordinator after this review. All Lean remains uncompiled.
+
+## Continuation integration review
+
+The coordinator reviewed the final absolute-signal statements and all nine
+rendered pages, reran the 53-target source audit and the exact general-Markov
+checks, and independently validated the v0.4 metadata. The full-tree argument
+uses the same projected-law hypotheses as the Lean witness theorem. The final
+archive was regenerated and checked byte-for-byte before updating PR #216.

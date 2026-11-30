@@ -12,28 +12,27 @@
 \newcommand{\Prb}{\mathbb P}
 \newcommand{\R}{\mathbb R}
 \newcommand{\Lone}{\lVert\cdot\rVert_1}
-\title{Maximum-likelihood quartet consistency above the root-$N$ edge scale}
+\title{Maximum-likelihood consistency above the root-$N$ edge scale}
 \author{Research draft for catalogue question \texttt{susko2011.3}}
 \date{29 November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-We prove a finite-sample consistency bound for maximum likelihood on a quartet
-under the symmetric $r$-state model, for every fixed $r\ge2$, with all five edge
-parameters freely estimated. If the true pendant fidelities are $a,b,c,d\in[0,1)$,
-the internal fidelity is $y\in[0,1]$, and
-$\Delta=abcd(1-y^2)>0$, the probability that any wrong topology has likelihood
-at least the true parameter point is at most
-$256(r/(r-1))^2(r^4-1)/(N\Delta^2)$.
-Thus every global maximum-likelihood topology is consistent when the internal
-length $t_N\to0$ satisfies $Nt_N^2\to\infty$ and the product of the true pendant
-fidelities stays positive uniformly. The pendant parameters may themselves vary
-with $N$; fitted parameters include the boundary of the whole five-dimensional
-cube. The proof combines a finite-alphabet likelihood-to-Pearson bound, exact iid
-moments, and pair-correlation invariants derived from the actual hidden-state
-model. It resolves this model class within Susko's shrinking-edge question, without
-assuming a normal approximation or a fixed fitted nuisance parameter.
-The accompanying Lean draft has been source-reviewed and has not been compiled.
+We prove a finite-sample bound for maximum likelihood when an internal edge
+shrinks with sample size. A finite-alphabet likelihood-to-Pearson inequality
+controls every fitted law simultaneously. Determinant identities then give
+an explicit bound for all general Markov quartet fits, including estimated
+root distributions, arbitrary substitution matrices, singular boundaries and
+ties. A marginal-witness theorem transfers the bound to the full likelihood
+on any fixed finite set of taxa. For stationary irreducible reversible CTMC
+truth with bounded total length, positive pendant lengths, and minimum internal
+length $s_N\to0$, the condition $Ns_N^2\to\infty$ implies correct-topology
+probability tends to one, using standard tree-marginal and CTMC interfaces.
+A sharper constant is supplied for symmetric $r$-state quartets.
+\textbf{Catalogue status: Partial.} The stated single-class Markov case is
+completed; rate mixtures and the unretrieved 2011 article's complete
+model scope are not asserted to be settled. The matching Lean draft has
+been source-reviewed and deliberately not compiled.
 \end{abstract}
 
 \section{Question and scope}
@@ -45,11 +44,12 @@ edge does not by itself answer it. Susko and Roger~\cite{SuskoRoger2012}
 describe the corresponding local regime $t_N\simeq a/\sqrt N$ while the other
 edges remain fixed.
 
-We address the full continuous five-edge fit on a four-leaf symmetric $r$-state
-model. Throughout, ``ML'' means a global maximum of the actual site-pattern
-likelihood. The result concerns iid data from the stated model. It does not assert
-consistency of numerical local maxima, arbitrary substitution-rate estimation,
-mixtures, or larger trees. The primary 2011 article's abstract and bibliographic
+We first address the full continuous five-edge fit on a symmetric $r$-state
+quartet, then remove the fitted substitution-model restriction through general
+Markov determinant identities. A full-pattern witness theorem covers any fixed
+number of taxa under explicit marginal hypotheses. Throughout, ``ML'' means a
+global maximum of the actual site-pattern likelihood for iid data. Numerical
+local maxima, rate mixtures, and growing taxon counts are outside scope. The primary 2011 article's abstract and bibliographic
 record were accessible; its full text was not. Accordingly, the precise question
 is taken from the catalogue, and the local-regime interpretation is checked
 against the accessible 2012 author paper. This access limitation is also recorded
@@ -293,6 +293,204 @@ Apply Corollary~\ref{cor:signal} and the wrong-estimator event inclusion in
 Theorem~\ref{thm:quartet}. The probability of its complement tends to one.
 \end{proof}
 
+\section{General Markov fits and determinant witnesses}
+The symmetric-model restriction can be removed from the fitting space. This
+section uses the classical determinant mechanism behind logDet distances
+\cite{Steel1994}; the determinant invariant itself is not new.
+The contribution is its quantitative use in Theorem~\ref{thm:generic} for a
+moving true distribution, including all singular fitted boundary points.
+
+Let $H$ be an arbitrary nonnegative $r\times r$ matrix whose entries sum to one,
+and let $A,B,C,D$ be arbitrary row-stochastic $r\times r$ matrices. Set
+$\pi_u=\sum_v H_{uv}$ and $\rho_v=\sum_u H_{uv}$. The quartet law is
+\[
+ p(x_0,x_1,x_2,x_3)=\sum_{u,v}H_{uv}
+ A_{ux_0}B_{ux_1}C_{vx_2}D_{vx_3}.
+\]
+This is the general Markov quartet: $H=\operatorname{diag}(\pi)Y$ for an
+internal stochastic matrix $Y$, with arbitrary rows assigned where $\pi_u=0$.
+Writing the model with $H$ avoids division by a possibly zero root mass.
+For an arbitrary pattern law $p$, let $J_{ij}(p)$ be its pair-joint probability
+matrix and $D_{ij}(p)=\det J_{ij}(p)$. Define
+\[
+ F_2(p)=D_{01}(p)D_{23}(p)-D_{03}(p)D_{12}(p),\qquad
+ F_3(p)=D_{01}(p)D_{23}(p)-D_{02}(p)D_{13}(p).
+\]
+
+\begin{proposition}[Exact general Markov bridge]\label{prop:gm}
+The displayed $p$ is a probability law, strictly positive if all four pendant
+matrices have positive entries. Its pair matrices are
+\[
+\begin{array}{lll}
+ J_{01}=A^T\operatorname{diag}(\pi)B,&J_{02}=A^THC,&J_{03}=A^THD,\\
+ J_{12}=B^THC,&J_{13}=B^THD,&J_{23}=C^T\operatorname{diag}(\rho)D.
+\end{array}
+\]
+Consequently $F_2(p)=F_3(p)=\delta$, where
+\[
+ \delta=\det A\det B\det C\det D
+ \left[\left(\prod_u\pi_u\right)\left(\prod_v\rho_v\right)-(\det H)^2\right].
+ \tag{11}\label{eq:gm-signal}
+\]
+Every general Markov law on $02\mid13$ has $F_2=0$; every such law on
+$03\mid12$ has $F_3=0$. These identities allow zero root weights and singular
+edge matrices.
+\end{proposition}
+\begin{proof}
+Summing each leaf kernel over its state gives one, so summing the full pattern
+law gives $\sum H_{uv}=1$. All summands are nonnegative. If the pendant kernels
+are positive, choose an internal pair with $H_{uv}>0$ to obtain strict positivity.
+Summing the two unwanted leaf coordinates gives the six matrix products.
+Use multiplicativity of determinants, invariance under transpose, and
+$\det\operatorname{diag}(\pi)=\prod\pi_u$. The two true gaps then equal
+\eqref{eq:gm-signal}. On topology $02\mid13$, the two products in $F_2$ both
+contain the same four pendant determinants and $(\det H)^2$; on $03\mid12$
+the same holds for $F_3$. Thus the differences vanish without any inverse
+matrix or positivity assumption on fitted determinants.
+\end{proof}
+
+\begin{lemma}[A global polynomial separation bound]\label{lem:det-lip}
+For any two probability laws $p,q$ on the $r^4$ patterns,
+\[
+ |D_{ij}(p)|\le r!,\qquad
+ |D_{ij}(p)-D_{ij}(q)|\le r!r\,d_1(p,q),
+\]
+\[
+ |F_j(p)-F_j(q)|\le 4r(r!)^2d_1(p,q),\qquad j=2,3.
+\]
+In particular, if \eqref{eq:gm-signal} is nonzero, every wrong general Markov
+quartet law satisfies $|\delta|\le4r(r!)^2d_1(p,q)$.
+\end{lemma}
+\begin{proof}
+Each entry of a pair-joint matrix lies in $[0,1]$, and its change is at most
+$d_1(p,q)$. The Leibniz expansion has $r!$ signed products. If the factors of
+two products lie in $[-1,1]$ and each corresponding factor changes by at most
+$\epsilon$, telescoping bounds the product change by $r\epsilon$.
+This proves the first two estimates. Expand a difference of products as in
+Lemma~\ref{lem:separation}, now with factor bound $r!$; summing the two product
+changes proves the last estimate. Apply the appropriate zero identity from
+Proposition~\ref{prop:gm}. The constants are conservative; their finiteness,
+independence from fitted parameters, and linear dependence on $d_1$ matter here.
+\end{proof}
+
+\begin{theorem}[Unrestricted fitted-Markov quartet risk]\label{thm:gm-risk}
+Let $p$ be a strictly positive general Markov quartet law with $\delta\ne0$ in
+\eqref{eq:gm-signal}. Then
+\[
+ \Prb_p\{\exists q\text{ on a wrong general Markov quartet}:
+                L_c(q)\ge L_c(p)\}
+ \le \frac{256r^2(r!)^4(r^4-1)}{N\delta^2}.
+ \tag{12}\label{eq:gm-risk}
+\]
+If the true parameters vary with $N$ and $N\delta_N^2\to\infty$, this
+probability tends to zero. Every global ML fit in any single-class $r$-state
+Markov fitting family containing the true parameter point obeys this bound,
+even when its root distribution and substitution matrices are estimated.
+
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:generic} with separation magnitude $|\delta|$,
+$L=4r(r!)^2$, and $K=r^4$.
+Every wrong ML choice has likelihood at least that of the true point and is
+therefore in the displayed event. The same event includes all ties.
+For the convergence statement the numerator is fixed and the denominator
+$N\delta_N^2$ diverges.
+\end{proof}
+
+\paragraph{Existence of a general Markov maximizer.}
+For the full general Markov family, finitely many topologies and products of
+probability simplices give a compact parameter set, and likelihood is continuous.
+A maximizer therefore exists. This standard argument is background here; the
+new Lean targets bound every likelihood-superior selected fit.
+
+\begin{corollary}[Stationary moving-edge matrices]\label{cor:gm-length}
+Suppose $H_N=\operatorname{diag}(\pi)Y_N$, where $\pi$ is a fixed probability
+vector and $\pi Y_N=\pi$. Suppose all true laws are strictly positive,
+$Y_N$ is stochastic, $\det Y_N=e^{-u_N}$ with $u_N>0$, and
+\[
+ \left(\prod_i\pi_i\right)^2\det A_N\det B_N\det C_N\det D_N\ge a>0.
+\]
+If $u_N\to0$ and $Nu_N^2\to\infty$, the probability in
+\eqref{eq:gm-risk} tends to zero, with unrestricted general Markov wrong fits.
+\end{corollary}
+\begin{proof}
+Both internal marginals equal $\pi$, and
+$\det H_N=(\prod\pi_i)\det Y_N$. Thus
+\[
+ \delta_N=\left(\prod_i\pi_i\right)^2
+ \det A_N\det B_N\det C_N\det D_N\,(1-e^{-2u_N}).
+\]
+The signal domination and exponential comparison from
+Corollary~\ref{cor:signal} and Lemma~\ref{lem:exp} give
+$N\delta_N^2\to\infty$. Apply Theorem~\ref{thm:gm-risk}.
+\end{proof}
+
+\begin{theorem}[Full-pattern quartet witnesses]\label{thm:witness}
+Let $p$ be a strictly positive law on a finite full-pattern alphabet $\Omega$,
+with $K=|\Omega|$. Let $\mathcal W$ be any class of full-pattern probability laws.
+Suppose there is $\delta>0$ such that for every $q\in\mathcal W$ there is a
+projection $f:\Omega\to\{0,\ldots,r-1\}^4$ for which the marginal $f_*p$
+is a general Markov $01\mid23$ law with signal magnitude at least $\delta$, while
+$f_*q$ is a wrong general Markov quartet law. Then
+\[
+ \Prb_p\{\exists q\in\mathcal W:L_c(q)\ge L_c(p)\}
+ \le \frac{256r^2(r!)^4(K-1)}{N\delta^2}.
+ \tag{13}\label{eq:witness}
+\]
+For a sequence $p_N$ and common wrong-model class, the same conclusion tends
+to zero whenever $N\delta_N^2\to\infty$ and the stated witness condition
+holds at every $N$.
+\end{theorem}
+\begin{proof}
+The marginal has coordinates $(f_*p)_x=\sum_{z:f(z)=x}p_z$.
+The triangle inequality and summation over its disjoint fibers give
+$d_1(f_*p,f_*q)\le d_1(p,q)$. Lemma~\ref{lem:det-lip} therefore gives
+$\delta\le4r(r!)^2d_1(p,q)$ for every $q\in\mathcal W$.
+Theorem~\ref{thm:generic} applies to the \emph{full} pattern alphabet and full
+likelihood, giving \eqref{eq:witness}. The witness may depend on $q$; no union
+over quartets or implication from full likelihood to marginal likelihood is
+used. The convergence claim follows as before.
+\end{proof}
+
+\paragraph{Application to any fixed number of taxa.}
+The standard tree facts needed to apply Theorem~\ref{thm:witness} are that
+marginalizing a Markov tree to four leaves gives its induced quartet model,
+and distinct resolved trees have a discordant quartet
+\cite{Steel1994,AllmanRhodes2004}. Leaf deletion sums a stochastic row to one,
+and suppression of a degree-two vertex multiplies its transition matrices;
+these operations explain the first fact, including singular parameters.
+The formal theorem exposes these facts as its explicit projection hypotheses;
+it does not include a new graph-theoretic library proving them.
+
+For a fixed binary $m$-taxon generating tree, take any fixed irreducible reversible
+rate matrix $Q$ with stationary law $\pi>0$, and put $\kappa=-\operatorname{tr}Q>0$.
+Suppose all true pendant lengths are positive, the total true tree length is
+bounded by $B$, and every internal length is at least $s_N>0$.
+For any induced quartet, its pendant-path total is at most $B$ and its internal
+path length is at least $s_N$. The standard identities
+$P(t)=e^{tQ}$, $\pi P(t)=\pi$, and
+$\det P(t)=e^{-\kappa t}$ imply the uniform witness bound
+\[
+ \delta_N\ge a(1-e^{-2\kappa s_N}),\qquad
+ a=\left(\prod_i\pi_i\right)^2e^{-\kappa B}>0.
+ \tag{14}\label{eq:tree-signal}
+\]
+The determinant exponential identity also follows immediately from Jacobi's
+formula: the determinant derivative is $\operatorname{tr}(Q)\det P(t)$ and
+its initial value is one. CTMC construction, matrix-exponential identities,
+and the two standard graph facts are mathematical background interfaces,
+not additional Lean targets in this draft.
+
+Apply \eqref{eq:witness} with $K=r^m$ to every wrong full-tree Markov law.
+For fixed $m$, if $s_N\to0$ and $Ns_N^2\to\infty$, every global ML selection
+in any single-class $r$-state Markov family containing the true law recovers the
+whole topology with probability tending to one. This includes fitting the rate
+matrix, frequencies, and every edge; it even allows a larger nonstationary
+fitted family. In particular, one shrinking edge with all other true edges
+fixed and positive satisfies these assumptions eventually. The argument also
+allows several internal edges to shrink, provided their minimum satisfies the
+same condition. It does not address $m\to\infty$.
+
 \section{Interpretation and remaining scope}
 For positive lengths the condition $Nt_N^2\to\infty$ is precisely the
 above-root-$N$ regime in the catalogue question. Fixed positive finite pendant
@@ -311,10 +509,13 @@ The familiar binary-quartet information lower bound at the root-$N$ scale is
 already in Steel and Sz\'ekely~\cite[Theorem 4.1]{SteelSzekely2002}; we do not
 present a new lower bound or a full characterization at $t_N\asymp N^{-1/2}$.
 
-General substitution matrices, estimated rate parameters, mixtures and general
-multitaxon trees remain outside this package. A useful next step is to establish
-a comparable quantitative separation for those classes. The current finite
-alphabet theorem can then be reused without changing the statistical argument.
+The determinant extension removes the restriction on fitted substitution
+matrices and supplies a complete quantitative argument for fixed finite trees
+through explicit quartet witnesses. Rate mixtures remain outside scope: a
+mixture of Markov laws need not obey either determinant zero identity. The
+original 2011 full text remains inaccessible, so this package is labelled
+\textbf{Partial} at the catalogue level. Its completed single-class Markov
+scope does not establish the statement for every model allowed by that article.
 The literature search did not identify an explicit later theorem duplicating
 the continuous-nuisance moving-edge statement given here; this is a recorded
 search result, not a guarantee of novelty or a claim that every version of
@@ -326,6 +527,10 @@ ML predicate, ordered iid samples, likelihood, counts, and expectation. The
 Palomar challenge copies these definitions independently and states the same
 targets; its solution imports the proof library and contains no proof holes.
 Every numbered result above has a theorem-map entry with its exact scope.
+There are 53 independent targets. The finite-tree application identifies its
+standard graph and CTMC interfaces explicitly; the Lean witness theorem has
+those projection identities as hypotheses. No graph parser, CTMC constructor,
+or determinant-of-matrix-exponential proof is included.
 \textbf{No Lean compilation was performed.} Source review checks mathematics,
 definition agreement, theorem signatures and known library APIs; it cannot
 certify elaboration or kernel acceptance. The independent Python checks use
@@ -334,7 +539,7 @@ zero-coordinate fitted laws, and actual product-likelihood fits on finite grids.
 Those checks are evidence for the formulas and bridges, not a replacement for
 the proofs or for future compilation.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \bibitem{Susko2011} E. Susko (2011).
 Large Sample Approximations of Probabilities of Correct Evolutionary Tree
 Estimation and Biases of Maximum Likelihood Estimation.
@@ -361,5 +566,13 @@ Phase transition in the sample complexity of likelihood-based phylogeny inferenc
 Consistency and convergence rate of phylogenetic inference via regularization.
 \emph{Annals of Statistics} 46, 1481--1512.
 \href{https://doi.org/10.1214/17-AOS1592}{doi:10.1214/17-AOS1592}.
+\bibitem{Steel1994} M. A. Steel (1994).
+Recovering a tree from the leaf colourations it generates under a Markov model.
+\emph{Applied Mathematics Letters} 7(2), 19--23.
+\href{https://doi.org/10.1016/0893-9659(94)90024-8}{doi:10.1016/0893-9659(94)90024-8}.
+\bibitem{AllmanRhodes2004} E. S. Allman and J. A. Rhodes (2004).
+Quartets and parameter recovery for the general Markov model of sequence mutation.
+\emph{Applied Mathematics Research eXpress} 2004(4), 107--131.
+\href{https://doi.org/10.1155/S1687120004020283}{doi:10.1155/S1687120004020283}.
 \end{thebibliography}
 \end{document}

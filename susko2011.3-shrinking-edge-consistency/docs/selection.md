@@ -31,3 +31,8 @@ The paper and Lean source are reviewed together, with independent finite checks.
 The selected target is consistency of maximum likelihood above the root-sample-size scale for a shrinking internal quartet edge. The actual symmetric finite-state quartet law is used, and all five edge parameters may be fitted. A deterministic likelihood-to-distance inequality, exact iid sampling moments, and wrong-topology correlation identities yield a finite-sample risk bound. The theorem does not assume known or equal pendant lengths. Positive finite true pendant lengths and the stated symmetric-model assumptions remain essential to the claimed application. Original-paper full-text access and prior asymptotic results are documented in the literature record; the scope is not represented as a resolution for every substitution model or every growing-taxon regime.
 
 A final direct repository search for each of `hendy2003.4`, `susko2011.3`, and `dinh2016.1` returned no existing PR before publication of this batch.
+
+
+## Continuation status
+
+**Partial.** The initial symmetric-quartet case has been strengthened to arbitrary fitted single-class Markov matrices and a full-pattern quartet-witness theorem. Standard quartet restriction and CTMC identities give an application to every fixed number of taxa. Rate mixtures and the original article's unretrieved complete model scope remain open here. The current result is updated within PR #216; no second PR is opened for this question.

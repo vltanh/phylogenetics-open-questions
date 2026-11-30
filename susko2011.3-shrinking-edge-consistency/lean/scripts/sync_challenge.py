@@ -21,7 +21,7 @@ def shared_definitions():
         'end ShrinkingEdge', 'end ShrinkingEdgeChallenge')
     assert text.endswith(END)
     text = text[:-len(END)]
-    for file, block in [('ModelDefs.lean', 'MODEL'), ('PhyloDefs.lean', 'PHYLOGENETIC')]:
+    for file, block in [('ModelDefs.lean', 'MODEL'), ('PhyloDefs.lean', 'PHYLOGENETIC'), ('GeneralDefs.lean', 'GENERAL')]:
         source = (LIB / file).read_text()
         text += '\n\n' + source.split('-- BEGIN SHARED ' + block + ' DEFINITIONS\n', 1)[1].split(
             '-- END SHARED ' + block + ' DEFINITIONS', 1)[0]

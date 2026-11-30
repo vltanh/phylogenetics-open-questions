@@ -218,5 +218,165 @@ theorem shrinking_length_ml_consistency (r : ℕ) (hr : 2 ≤ r)
       (quartetLaw r (a n) (b n) (Real.exp (-t n)) (c n) (d n)) n
       (fun w => (est n w).topology = 0)) atTop (𝓝 1) := by
   apply ShrinkingEdge.shrinking_length_ml_consistency <;> assumption
+
+theorem gmLaw_isLaw (r : ℕ) (H A B C D : StateMatrix r)
+    (h : ValidGM r H A B C D) : IsLaw (gmLaw r H A B C D) := by
+  apply ShrinkingEdge.gmLaw_isLaw <;> assumption
+
+theorem gmLaw_pos (r : ℕ) (H A B C D : StateMatrix r)
+    (h : ValidGM r H A B C D)
+    (hA : ∀ u v, 0 < A u v) (hB : ∀ u v, 0 < B u v)
+    (hC : ∀ u v, 0 < C u v) (hD : ∀ u v, 0 < D u v)
+    (x : Pattern r) : 0 < gmLaw r H A B C D x := by
+  apply ShrinkingEdge.gmLaw_pos <;> assumption
+
+theorem gm_pair_matrices (r : ℕ) (H A B C D : StateMatrix r)
+    (hA : IsKernel r A) (hB : IsKernel r B)
+    (hC : IsKernel r C) (hD : IsKernel r D) :
+    pairJoint r (gmLaw r H A B C D) 0 1 =
+      A.transpose * Matrix.diagonal (rowMarginal r H) * B ∧
+    pairJoint r (gmLaw r H A B C D) 0 2 = A.transpose * H * C ∧
+    pairJoint r (gmLaw r H A B C D) 0 3 = A.transpose * H * D ∧
+    pairJoint r (gmLaw r H A B C D) 1 2 = B.transpose * H * C ∧
+    pairJoint r (gmLaw r H A B C D) 1 3 = B.transpose * H * D ∧
+    pairJoint r (gmLaw r H A B C D) 2 3 =
+      C.transpose * Matrix.diagonal (colMarginal r H) * D := by
+  apply ShrinkingEdge.gm_pair_matrices <;> assumption
+
+theorem gm_pair_determinants (r : ℕ) (H A B C D : StateMatrix r)
+    (hA : IsKernel r A) (hB : IsKernel r B)
+    (hC : IsKernel r C) (hD : IsKernel r D) :
+    detPair r (gmLaw r H A B C D) 0 1 = A.det * (∏ u, rowMarginal r H u) * B.det ∧
+    detPair r (gmLaw r H A B C D) 0 2 = A.det * H.det * C.det ∧
+    detPair r (gmLaw r H A B C D) 0 3 = A.det * H.det * D.det ∧
+    detPair r (gmLaw r H A B C D) 1 2 = B.det * H.det * C.det ∧
+    detPair r (gmLaw r H A B C D) 1 3 = B.det * H.det * D.det ∧
+    detPair r (gmLaw r H A B C D) 2 3 = C.det * (∏ v, colMarginal r H v) * D.det := by
+  apply ShrinkingEdge.gm_pair_determinants <;> assumption
+
+theorem gm_true_gaps (r : ℕ) (H A B C D : StateMatrix r)
+    (hA : IsKernel r A) (hB : IsKernel r B)
+    (hC : IsKernel r C) (hD : IsKernel r D) :
+    detGap2 r (gmLaw r H A B C D) = determinantSignal r H A B C D ∧
+    detGap3 r (gmLaw r H A B C D) = determinantSignal r H A B C D := by
+  apply ShrinkingEdge.gm_true_gaps <;> assumption
+
+theorem gm_wrong_gaps (r : ℕ) (H A B C D : StateMatrix r)
+    (hA : IsKernel r A) (hB : IsKernel r B)
+    (hC : IsKernel r C) (hD : IsKernel r D) :
+    detGap2 r (gmTopologyLaw r 1 H A B C D) = 0 ∧
+    detGap3 r (gmTopologyLaw r 2 H A B C D) = 0 := by
+  apply ShrinkingEdge.gm_wrong_gaps <;> assumption
+
+theorem stationary_determinant_signal (r : ℕ) (π : Fin r → ℝ)
+    (Y A B C D : StateMatrix r) (hY : IsKernel r Y)
+    (hstationary : ∀ v, (∑ u, π u * Y u v) = π v) :
+    determinantSignal r (Matrix.diagonal π * Y) A B C D =
+      (∏ u, π u)^2 * A.det * B.det * C.det * D.det * (1 - Y.det^2) := by
+  apply ShrinkingEdge.stationary_determinant_signal <;> assumption
+
+theorem determinant_lipschitz (r : ℕ) (A B : StateMatrix r) (ε : ℝ)
+    (hA : ∀ i j, |A i j| ≤ 1) (hB : ∀ i j, |B i j| ≤ 1)
+    (hAB : ∀ i j, |A i j - B i j| ≤ ε) :
+    |A.det - B.det| ≤ (r.factorial : ℝ) * r * ε := by
+  apply ShrinkingEdge.determinant_lipschitz <;> assumption
+
+theorem detPair_bound (r : ℕ) (p : Pattern r → ℝ) (hp : IsLaw p) (i j : Fin 4) :
+    |detPair r p i j| ≤ (r.factorial : ℝ) := by
+  apply ShrinkingEdge.detPair_bound <;> assumption
+
+theorem detPair_lipschitz (r : ℕ) (p q : Pattern r → ℝ)
+    (hp : IsLaw p) (hq : IsLaw q) (i j : Fin 4) :
+    |detPair r p i j - detPair r q i j| ≤
+      (r.factorial : ℝ) * r * l1 p q := by
+  apply ShrinkingEdge.detPair_lipschitz <;> assumption
+
+theorem determinant_gap_lipschitz (r : ℕ) (p q : Pattern r → ℝ)
+    (hp : IsLaw p) (hq : IsLaw q) :
+    |detGap2 r p - detGap2 r q| ≤ 4 * r * (r.factorial : ℝ)^2 * l1 p q ∧
+    |detGap3 r p - detGap3 r q| ≤ 4 * r * (r.factorial : ℝ)^2 * l1 p q := by
+  apply ShrinkingEdge.determinant_gap_lipschitz <;> assumption
+
+theorem wrong_gm_separation (r : ℕ) (H A B C D : StateMatrix r)
+    (h : ValidGM r H A B C D) (hδ : 0 < |determinantSignal r H A B C D|)
+    (q : Pattern r → ℝ) (hw : wrongGM r q) :
+    IsLaw q ∧ |determinantSignal r H A B C D| ≤
+      (4 * r * (r.factorial : ℝ)^2) * l1 (gmLaw r H A B C D) q := by
+  apply ShrinkingEdge.wrong_gm_separation <;> assumption
+
+theorem general_markov_quartet_risk (r : ℕ) (H A B C D : StateMatrix r)
+    (h : ValidGM r H A B C D) (hp0 : ∀ x, 0 < gmLaw r H A B C D x)
+    (hδ : 0 < |determinantSignal r H A B C D|) (n : ℕ) (hn : 0 < n) :
+    gmRisk r H A B C D n ≤
+      256 * (r : ℝ)^2 * (r.factorial : ℝ)^4 * ((r : ℝ)^4 - 1) /
+        ((n : ℝ) * determinantSignal r H A B C D ^ 2) := by
+  apply ShrinkingEdge.general_markov_quartet_risk <;> assumption
+
+theorem general_markov_signal_consistency (r : ℕ)
+    (H A B C D : ℕ → StateMatrix r)
+    (h : ∀ n, ValidGM r (H n) (A n) (B n) (C n) (D n))
+    (hp0 : ∀ n x, 0 < gmLaw r (H n) (A n) (B n) (C n) (D n) x)
+    (hδ : ∀ n, 0 < |determinantSignal r (H n) (A n) (B n) (C n) (D n)|)
+    (hscale : Tendsto (fun n : ℕ => (n : ℝ) *
+      determinantSignal r (H n) (A n) (B n) (C n) (D n) ^ 2) atTop atTop) :
+    Tendsto (fun n => gmRisk r (H n) (A n) (B n) (C n) (D n) n) atTop (𝓝 0) := by
+  apply ShrinkingEdge.general_markov_signal_consistency <;> assumption
+
+theorem stationary_shrinking_gm_consistency (r : ℕ) (π : Fin r → ℝ)
+    (Y A B C D : ℕ → StateMatrix r) (t : ℕ → ℝ)
+    (h : ∀ n, ValidGM r (Matrix.diagonal π * Y n) (A n) (B n) (C n) (D n))
+    (hp0 : ∀ n x, 0 < gmLaw r (Matrix.diagonal π * Y n) (A n) (B n) (C n) (D n) x)
+    (hY : ∀ n, IsKernel r (Y n))
+    (hstationary : ∀ n v, (∑ u, π u * Y n u v) = π v)
+    (hdet : ∀ n, (Y n).det = Real.exp (-t n))
+    (ht : ∀ n, 0 < t n) (ht0 : Tendsto t atTop (𝓝 0))
+    (a : ℝ) (ha : 0 < a)
+    (hprod : ∀ n, a ≤ (∏ u, π u)^2 * (A n).det * (B n).det * (C n).det * (D n).det)
+    (hscale : Tendsto (fun n : ℕ => (n : ℝ) * t n^2) atTop atTop) :
+    Tendsto (fun n => gmRisk r (Matrix.diagonal π * Y n)
+      (A n) (B n) (C n) (D n) n) atTop (𝓝 0) := by
+  apply ShrinkingEdge.stationary_shrinking_gm_consistency <;> assumption
+
+theorem quartetMarginal_isLaw {Ω : Type*} [Fintype Ω]
+    (r : ℕ) (project : Ω → Pattern r) (p : Ω → ℝ) (hp : IsLaw p) :
+    IsLaw (quartetMarginal r project p) := by
+  apply ShrinkingEdge.quartetMarginal_isLaw <;> assumption
+
+theorem quartetMarginal_l1 {Ω : Type*} [Fintype Ω]
+    (r : ℕ) (project : Ω → Pattern r) (p q : Ω → ℝ) :
+    l1 (quartetMarginal r project p) (quartetMarginal r project q) ≤ l1 p q := by
+  apply ShrinkingEdge.quartetMarginal_l1 <;> assumption
+
+theorem quartet_witness_risk {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
+    (r : ℕ) (p : Ω → ℝ) (hp : IsLaw p) (hp0 : ∀ z, 0 < p z)
+    (wrong : (Ω → ℝ) → Prop) (δ : ℝ) (hδ : 0 < δ)
+    (hwitness : ∀ q, wrong q → IsLaw q ∧
+      ∃ (project : Ω → Pattern r) (H A B C D : StateMatrix r),
+        ValidGM r H A B C D ∧ quartetMarginal r project p = gmLaw r H A B C D ∧
+        δ ≤ |determinantSignal r H A B C D| ∧ wrongGM r (quartetMarginal r project q))
+    (n : ℕ) (hn : 0 < n) :
+    probability p n (badFit p wrong) ≤
+      256 * (r : ℝ)^2 * (r.factorial : ℝ)^4 * ((Fintype.card Ω : ℝ) - 1) /
+        ((n : ℝ) * δ^2) := by
+  apply ShrinkingEdge.quartet_witness_risk <;> assumption
+
+theorem quartet_witness_consistency {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
+    (r : ℕ) (p : ℕ → Ω → ℝ) (hp : ∀ n, IsLaw (p n))
+    (hp0 : ∀ n z, 0 < p n z) (wrong : (Ω → ℝ) → Prop)
+    (δ : ℕ → ℝ) (hδ : ∀ n, 0 < δ n)
+    (hwitness : ∀ n q, wrong q → IsLaw q ∧
+      ∃ (project : Ω → Pattern r) (H A B C D : StateMatrix r),
+        ValidGM r H A B C D ∧ quartetMarginal r project (p n) = gmLaw r H A B C D ∧
+        δ n ≤ |determinantSignal r H A B C D| ∧ wrongGM r (quartetMarginal r project q))
+    (hscale : Tendsto (fun n : ℕ => (n : ℝ) * δ n^2) atTop atTop) :
+    Tendsto (fun n => probability (p n) n (badFit (p n) wrong)) atTop (𝓝 0) := by
+  apply ShrinkingEdge.quartet_witness_consistency <;> assumption
+
+theorem chosen_wrong_probability_le_badFit {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
+    (p : Ω → ℝ) (hp : IsLaw p) (wrong : (Ω → ℝ) → Prop) (n : ℕ)
+    (fit : Sample Ω n → Ω → ℝ)
+    (hfit : ∀ w, likelihood (counts w) p ≤ likelihood (counts w) (fit w)) :
+    probability p n (fun w => wrong (fit w)) ≤ probability p n (badFit p wrong) := by
+  apply ShrinkingEdge.chosen_wrong_probability_le_badFit <;> assumption
 end
 end ShrinkingEdgeChallenge

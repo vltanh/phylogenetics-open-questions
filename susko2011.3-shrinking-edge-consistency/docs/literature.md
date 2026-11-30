@@ -6,7 +6,7 @@ Research date: 29 November 2026. Catalogue target: `susko2011.3`, Discussion Sec
 
 The [Susko 2011 DOI landing page](https://www.degruyterbrill.com/document/doi/10.2202/1544-6115.1626/html) and [PubMed record](https://pubmed.ncbi.nlm.nih.gov/21381435/) supplied the abstract and publication details. The full 2011 text was unavailable through the retrieved publisher and author sources. We did not infer its exact general hypotheses from the abstract. The catalogue supplies the question wording and location.
 
-The accessible primary follow-up [Susko and Roger 2012, author PDF](https://www.mathstat.dal.ca/~tsusko/doc/syst-biol-2012-Susko-811-21.pdf), *The Probability of Correctly Resolving a Split as an Experimental Design Criterion in Phylogenetics*, describes the (a/\sqrt N) local regime with other edge lengths fixed and positive edges leading to the four neighboring subtrees. It links this approximation to Susko 2011. This supports the intended moving-edge interpretation but does not make our quartet result a theorem for arbitrary neighboring subtrees.
+The accessible primary follow-up [Susko and Roger 2012, author PDF](https://www.mathstat.dal.ca/~tsusko/doc/syst-biol-2012-Susko-811-21.pdf), *The Probability of Correctly Resolving a Split as an Experimental Design Criterion in Phylogenetics*, describes the (a/\sqrt N) local regime with other edge lengths fixed and positive edges leading to the four neighboring subtrees. It links this approximation to Susko 2011. Pages 812--814 explicitly discuss four neighboring subtrees, with other edges fixed and positive edges entering the subtrees; the examples use JC while the method permits more general models. The continuation now includes a full-pattern witness argument for this fixed-taxon setting, with standard graph and CTMC interfaces stated explicitly.
 
 ## Closest prior results
 
@@ -24,14 +24,24 @@ The investigation used exact-title searches for Susko's paper, short/shrinking m
 
 The root agent separately checked existing repository directories and all available PR titles/bodies; no exact `susko2011` question-ID match was found. See `selection.md` for the repository-level audit.
 
+## Continuation: determinant extension
+
+**Catalogue status: Partial.** The full 2011 model scope remains unverified, and rate mixtures are not covered. The current single-class model statement is complete within its explicitly stated hypotheses.
+
+- **Steel 1994**, [primary publisher record](https://doi.org/10.1016/0893-9659(94)90024-8), *Recovering a tree from the leaf colourations it generates under a Markov model*, Applied Mathematics Letters 7(2), 19--23. This is the classical determinant/logDet topology-recovery mechanism for arbitrary edge matrices and root distributions. Our determinant invariants are credited background, not claimed as new.
+- **Allman and Rhodes 2004**, [primary publisher article](https://doi.org/10.1155/S1687120004020283), *Quartets and parameter recovery for the general Markov model of sequence mutation*, Applied Mathematics Research eXpress 2004(4), 107--131. This supplies the quartet-marginal context. The ordinary graph facts used in the paper are not new results or newly formalized graph theorems.
+
+The new finite bound is uniform over every wrong single-class general Markov fit, including zero root masses and singular stochastic matrices. It uses no estimated-parameter consistency or regular local likelihood approximation. A wrong full-tree fit is separated through one discordant marginal quartet, while the Pearson argument is applied to the full-pattern likelihood. This does not assume full likelihood ordering implies marginal likelihood ordering.
+
 ## Established scope
 
-- Any fixed finite state count (r\ge2), uniform stationary distribution, and symmetric equal-input edge kernels.
-- All five fitted edges freely range over the complete fidelity cube, on all three quartet topologies; boundary fits and ties are covered.
-- Actual iid samples and actual product-likelihood maximization. Both the concrete model bridge and the sampling bridge are present in the proof source.
-- True pendant fidelities are strictly below one but may approach it. Their product may vary; the most general sufficient condition is (N[abcd(1-y^2)]^2\to\infty).
-- With a uniformly positive pendant product and (t_N\to0), (Nt_N^2\to\infty) implies correct ML topology probability tends to one.
+- Exact hidden-state law, pair matrices, and determinant identities for arbitrary finite-state general Markov quartets.
+- Finite-sample risk bounded by $256r^2(r!)^4(r^4-1)/(N\delta^2)$ whenever the explicit determinant signal is nonzero and the true law is strictly positive.
+- Wrong fits may estimate their root law and all matrices; singular boundaries and ties are included.
+- A projection theorem for any finite full-pattern alphabet of size $K$, with the same constant and $r^4-1$ replaced by $K-1$. The witness can depend on the wrong fitted law.
+- Applying standard quartet restriction and CTMC facts: on any fixed binary tree under fixed irreducible reversible CTMC truth, bounded total length and positive pendant lengths, $Ns_N^2\to\infty$ for the shrinking minimum internal length suffices for global-ML topology recovery. Several internal edges may shrink. Fitted matrices and frequencies need not be fixed.
+- The sharper symmetric-quartet bound and its complete concrete CTMC-like fidelity bridge remain included.
 
 ## Remaining open here
 
-The package does not address general reversible or nonstationary substitution models, an estimated rate matrix, mixtures or varying rates, arbitrary neighboring subtrees, larger trees, practical algorithms guaranteed to find the global optimum, or the exact local limit when (t_N\asymp N^{-1/2}). It supplies no new sharp lower bound and no necessary-and-sufficient criterion for every moving pendant configuration. Constants and the (r^4) alphabet factor are not optimized. Extending quantitative separation to richer models is the next substantive step; the generic finite-alphabet risk theorem can then be reused.
+Rate mixtures or across-site rate variation do not generally obey the determinant zero identities used here. Their quantitative separation remains open in this package, as do growing taxon counts, guaranteed practical global likelihood optimization, the exact local limit at the root-sample-size scale, sharp constants, and necessary-and-sufficient conditions when pendant signals also vanish. The complete scope of Susko's 2011 question cannot be declared closed without its full text. This is why the overall label remains Partial.

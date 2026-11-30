@@ -135,6 +135,55 @@ def quartetRisk (r : ℕ) (a b y c d : ℝ) (n : ℕ) : ℝ :=
   probability (quartetLaw r a b y c d) n
     (badFit (quartetLaw r a b y c d) (wrongQuartet r))
 
+
+abbrev StateMatrix (r : ℕ) := Matrix (Fin r) (Fin r) ℝ
+
+def IsKernel (r : ℕ) (A : StateMatrix r) : Prop := ∀ u, IsLaw (A u)
+
+def rowMarginal (r : ℕ) (H : StateMatrix r) (u : Fin r) : ℝ := ∑ v, H u v
+
+def colMarginal (r : ℕ) (H : StateMatrix r) (v : Fin r) : ℝ := ∑ u, H u v
+
+/-- Joint internal-state law and four arbitrary row-stochastic pendant kernels. -/
+def ValidGM (r : ℕ) (H A B C D : StateMatrix r) : Prop :=
+  IsLaw (fun h : Fin r × Fin r => H h.1 h.2) ∧
+    IsKernel r A ∧ IsKernel r B ∧ IsKernel r C ∧ IsKernel r D
+
+def gmLaw (r : ℕ) (H A B C D : StateMatrix r) (x : Pattern r) : ℝ :=
+  ∑ h : Fin r × Fin r, H h.1 h.2 * tensor4 (A h.1) (B h.1) (C h.2) (D h.2) x
+
+def gmTopologyLaw (r : ℕ) (τ : Fin 3) (H A B C D : StateMatrix r) : Pattern r → ℝ :=
+  if τ = 0 then gmLaw r H A B C D
+  else if τ = 1 then fun x => gmLaw r H A B C D (swap12 r x)
+  else fun x => gmLaw r H A B C D (swap13 r x)
+
+def pairJoint (r : ℕ) (p : Pattern r → ℝ) (i j : Fin 4) : StateMatrix r :=
+  fun u v => ∑ x, if leaf x i = u ∧ leaf x j = v then p x else 0
+
+def detPair (r : ℕ) (p : Pattern r → ℝ) (i j : Fin 4) : ℝ :=
+  Matrix.det (pairJoint r p i j)
+
+def detGap2 (r : ℕ) (p : Pattern r → ℝ) : ℝ :=
+  detPair r p 0 1 * detPair r p 2 3 - detPair r p 0 3 * detPair r p 1 2
+
+def detGap3 (r : ℕ) (p : Pattern r → ℝ) : ℝ :=
+  detPair r p 0 1 * detPair r p 2 3 - detPair r p 0 2 * detPair r p 1 3
+
+def determinantSignal (r : ℕ) (H A B C D : StateMatrix r) : ℝ :=
+  A.det * B.det * C.det * D.det *
+    ((∏ u, rowMarginal r H u) * (∏ v, colMarginal r H v) - H.det ^ 2)
+
+def wrongGM (r : ℕ) (q : Pattern r → ℝ) : Prop :=
+  ∃ τ : Fin 3, τ ≠ 0 ∧ ∃ H A B C D : StateMatrix r,
+    ValidGM r H A B C D ∧ q = gmTopologyLaw r τ H A B C D
+
+def gmRisk (r : ℕ) (H A B C D : StateMatrix r) (n : ℕ) : ℝ :=
+  probability (gmLaw r H A B C D) n (badFit (gmLaw r H A B C D) (wrongGM r))
+
+/-- The direct finite marginal of a possibly larger alignment pattern. -/
+def quartetMarginal {Ω : Type*} [Fintype Ω] (r : ℕ) (project : Ω → Pattern r)
+    (p : Ω → ℝ) (x : Pattern r) : ℝ := ∑ z, if project z = x then p z else 0
+
 open Filter
 
 
@@ -350,6 +399,166 @@ theorem shrinking_length_ml_consistency (r : ℕ) (hr : 2 ≤ r)
     Tendsto (fun n => probability
       (quartetLaw r (a n) (b n) (Real.exp (-t n)) (c n) (d n)) n
       (fun w => (est n w).topology = 0)) atTop (𝓝 1) := by
+  sorry
+
+theorem gmLaw_isLaw (r : ℕ) (H A B C D : StateMatrix r)
+    (h : ValidGM r H A B C D) : IsLaw (gmLaw r H A B C D) := by
+  sorry
+
+theorem gmLaw_pos (r : ℕ) (H A B C D : StateMatrix r)
+    (h : ValidGM r H A B C D)
+    (hA : ∀ u v, 0 < A u v) (hB : ∀ u v, 0 < B u v)
+    (hC : ∀ u v, 0 < C u v) (hD : ∀ u v, 0 < D u v)
+    (x : Pattern r) : 0 < gmLaw r H A B C D x := by
+  sorry
+
+theorem gm_pair_matrices (r : ℕ) (H A B C D : StateMatrix r)
+    (hA : IsKernel r A) (hB : IsKernel r B)
+    (hC : IsKernel r C) (hD : IsKernel r D) :
+    pairJoint r (gmLaw r H A B C D) 0 1 =
+      A.transpose * Matrix.diagonal (rowMarginal r H) * B ∧
+    pairJoint r (gmLaw r H A B C D) 0 2 = A.transpose * H * C ∧
+    pairJoint r (gmLaw r H A B C D) 0 3 = A.transpose * H * D ∧
+    pairJoint r (gmLaw r H A B C D) 1 2 = B.transpose * H * C ∧
+    pairJoint r (gmLaw r H A B C D) 1 3 = B.transpose * H * D ∧
+    pairJoint r (gmLaw r H A B C D) 2 3 =
+      C.transpose * Matrix.diagonal (colMarginal r H) * D := by
+  sorry
+
+theorem gm_pair_determinants (r : ℕ) (H A B C D : StateMatrix r)
+    (hA : IsKernel r A) (hB : IsKernel r B)
+    (hC : IsKernel r C) (hD : IsKernel r D) :
+    detPair r (gmLaw r H A B C D) 0 1 = A.det * (∏ u, rowMarginal r H u) * B.det ∧
+    detPair r (gmLaw r H A B C D) 0 2 = A.det * H.det * C.det ∧
+    detPair r (gmLaw r H A B C D) 0 3 = A.det * H.det * D.det ∧
+    detPair r (gmLaw r H A B C D) 1 2 = B.det * H.det * C.det ∧
+    detPair r (gmLaw r H A B C D) 1 3 = B.det * H.det * D.det ∧
+    detPair r (gmLaw r H A B C D) 2 3 = C.det * (∏ v, colMarginal r H v) * D.det := by
+  sorry
+
+theorem gm_true_gaps (r : ℕ) (H A B C D : StateMatrix r)
+    (hA : IsKernel r A) (hB : IsKernel r B)
+    (hC : IsKernel r C) (hD : IsKernel r D) :
+    detGap2 r (gmLaw r H A B C D) = determinantSignal r H A B C D ∧
+    detGap3 r (gmLaw r H A B C D) = determinantSignal r H A B C D := by
+  sorry
+
+theorem gm_wrong_gaps (r : ℕ) (H A B C D : StateMatrix r)
+    (hA : IsKernel r A) (hB : IsKernel r B)
+    (hC : IsKernel r C) (hD : IsKernel r D) :
+    detGap2 r (gmTopologyLaw r 1 H A B C D) = 0 ∧
+    detGap3 r (gmTopologyLaw r 2 H A B C D) = 0 := by
+  sorry
+
+theorem stationary_determinant_signal (r : ℕ) (π : Fin r → ℝ)
+    (Y A B C D : StateMatrix r) (hY : IsKernel r Y)
+    (hstationary : ∀ v, (∑ u, π u * Y u v) = π v) :
+    determinantSignal r (Matrix.diagonal π * Y) A B C D =
+      (∏ u, π u)^2 * A.det * B.det * C.det * D.det * (1 - Y.det^2) := by
+  sorry
+
+theorem determinant_lipschitz (r : ℕ) (A B : StateMatrix r) (ε : ℝ)
+    (hA : ∀ i j, |A i j| ≤ 1) (hB : ∀ i j, |B i j| ≤ 1)
+    (hAB : ∀ i j, |A i j - B i j| ≤ ε) :
+    |A.det - B.det| ≤ (r.factorial : ℝ) * r * ε := by
+  sorry
+
+theorem detPair_bound (r : ℕ) (p : Pattern r → ℝ) (hp : IsLaw p) (i j : Fin 4) :
+    |detPair r p i j| ≤ (r.factorial : ℝ) := by
+  sorry
+
+theorem detPair_lipschitz (r : ℕ) (p q : Pattern r → ℝ)
+    (hp : IsLaw p) (hq : IsLaw q) (i j : Fin 4) :
+    |detPair r p i j - detPair r q i j| ≤
+      (r.factorial : ℝ) * r * l1 p q := by
+  sorry
+
+theorem determinant_gap_lipschitz (r : ℕ) (p q : Pattern r → ℝ)
+    (hp : IsLaw p) (hq : IsLaw q) :
+    |detGap2 r p - detGap2 r q| ≤ 4 * r * (r.factorial : ℝ)^2 * l1 p q ∧
+    |detGap3 r p - detGap3 r q| ≤ 4 * r * (r.factorial : ℝ)^2 * l1 p q := by
+  sorry
+
+theorem wrong_gm_separation (r : ℕ) (H A B C D : StateMatrix r)
+    (h : ValidGM r H A B C D) (hδ : 0 < |determinantSignal r H A B C D|)
+    (q : Pattern r → ℝ) (hw : wrongGM r q) :
+    IsLaw q ∧ |determinantSignal r H A B C D| ≤
+      (4 * r * (r.factorial : ℝ)^2) * l1 (gmLaw r H A B C D) q := by
+  sorry
+
+theorem general_markov_quartet_risk (r : ℕ) (H A B C D : StateMatrix r)
+    (h : ValidGM r H A B C D) (hp0 : ∀ x, 0 < gmLaw r H A B C D x)
+    (hδ : 0 < |determinantSignal r H A B C D|) (n : ℕ) (hn : 0 < n) :
+    gmRisk r H A B C D n ≤
+      256 * (r : ℝ)^2 * (r.factorial : ℝ)^4 * ((r : ℝ)^4 - 1) /
+        ((n : ℝ) * determinantSignal r H A B C D ^ 2) := by
+  sorry
+
+theorem general_markov_signal_consistency (r : ℕ)
+    (H A B C D : ℕ → StateMatrix r)
+    (h : ∀ n, ValidGM r (H n) (A n) (B n) (C n) (D n))
+    (hp0 : ∀ n x, 0 < gmLaw r (H n) (A n) (B n) (C n) (D n) x)
+    (hδ : ∀ n, 0 < |determinantSignal r (H n) (A n) (B n) (C n) (D n)|)
+    (hscale : Tendsto (fun n : ℕ => (n : ℝ) *
+      determinantSignal r (H n) (A n) (B n) (C n) (D n) ^ 2) atTop atTop) :
+    Tendsto (fun n => gmRisk r (H n) (A n) (B n) (C n) (D n) n) atTop (𝓝 0) := by
+  sorry
+
+theorem stationary_shrinking_gm_consistency (r : ℕ) (π : Fin r → ℝ)
+    (Y A B C D : ℕ → StateMatrix r) (t : ℕ → ℝ)
+    (h : ∀ n, ValidGM r (Matrix.diagonal π * Y n) (A n) (B n) (C n) (D n))
+    (hp0 : ∀ n x, 0 < gmLaw r (Matrix.diagonal π * Y n) (A n) (B n) (C n) (D n) x)
+    (hY : ∀ n, IsKernel r (Y n))
+    (hstationary : ∀ n v, (∑ u, π u * Y n u v) = π v)
+    (hdet : ∀ n, (Y n).det = Real.exp (-t n))
+    (ht : ∀ n, 0 < t n) (ht0 : Tendsto t atTop (𝓝 0))
+    (a : ℝ) (ha : 0 < a)
+    (hprod : ∀ n, a ≤ (∏ u, π u)^2 * (A n).det * (B n).det * (C n).det * (D n).det)
+    (hscale : Tendsto (fun n : ℕ => (n : ℝ) * t n^2) atTop atTop) :
+    Tendsto (fun n => gmRisk r (Matrix.diagonal π * Y n)
+      (A n) (B n) (C n) (D n) n) atTop (𝓝 0) := by
+  sorry
+
+theorem quartetMarginal_isLaw {Ω : Type*} [Fintype Ω]
+    (r : ℕ) (project : Ω → Pattern r) (p : Ω → ℝ) (hp : IsLaw p) :
+    IsLaw (quartetMarginal r project p) := by
+  sorry
+
+theorem quartetMarginal_l1 {Ω : Type*} [Fintype Ω]
+    (r : ℕ) (project : Ω → Pattern r) (p q : Ω → ℝ) :
+    l1 (quartetMarginal r project p) (quartetMarginal r project q) ≤ l1 p q := by
+  sorry
+
+theorem quartet_witness_risk {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
+    (r : ℕ) (p : Ω → ℝ) (hp : IsLaw p) (hp0 : ∀ z, 0 < p z)
+    (wrong : (Ω → ℝ) → Prop) (δ : ℝ) (hδ : 0 < δ)
+    (hwitness : ∀ q, wrong q → IsLaw q ∧
+      ∃ (project : Ω → Pattern r) (H A B C D : StateMatrix r),
+        ValidGM r H A B C D ∧ quartetMarginal r project p = gmLaw r H A B C D ∧
+        δ ≤ |determinantSignal r H A B C D| ∧ wrongGM r (quartetMarginal r project q))
+    (n : ℕ) (hn : 0 < n) :
+    probability p n (badFit p wrong) ≤
+      256 * (r : ℝ)^2 * (r.factorial : ℝ)^4 * ((Fintype.card Ω : ℝ) - 1) /
+        ((n : ℝ) * δ^2) := by
+  sorry
+
+theorem quartet_witness_consistency {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
+    (r : ℕ) (p : ℕ → Ω → ℝ) (hp : ∀ n, IsLaw (p n))
+    (hp0 : ∀ n z, 0 < p n z) (wrong : (Ω → ℝ) → Prop)
+    (δ : ℕ → ℝ) (hδ : ∀ n, 0 < δ n)
+    (hwitness : ∀ n q, wrong q → IsLaw q ∧
+      ∃ (project : Ω → Pattern r) (H A B C D : StateMatrix r),
+        ValidGM r H A B C D ∧ quartetMarginal r project (p n) = gmLaw r H A B C D ∧
+        δ n ≤ |determinantSignal r H A B C D| ∧ wrongGM r (quartetMarginal r project q))
+    (hscale : Tendsto (fun n : ℕ => (n : ℝ) * δ n^2) atTop atTop) :
+    Tendsto (fun n => probability (p n) n (badFit (p n) wrong)) atTop (𝓝 0) := by
+  sorry
+
+theorem chosen_wrong_probability_le_badFit {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
+    (p : Ω → ℝ) (hp : IsLaw p) (wrong : (Ω → ℝ) → Prop) (n : ℕ)
+    (fit : Sample Ω n → Ω → ℝ)
+    (hfit : ∀ w, likelihood (counts w) p ≤ likelihood (counts w) (fit w)) :
+    probability p n (fun w => wrong (fit w)) ≤ probability p n (badFit p wrong) := by
   sorry
 end
 end ShrinkingEdgeChallenge
