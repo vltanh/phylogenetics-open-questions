@@ -30,7 +30,7 @@ Costs are weighted sums; division by the fixed positive total demand gives ADCL 
 - [Palomar Challenge](lean/palomar/PAMTraps/Challenge.lean), [Solution](lean/palomar/PAMTraps/Solution.lean), [comparator configuration](lean/palomar/PAMTraps/comparator.json), and [registry metadata](lean/palomar/PAMTraps/formalization.yaml).
 - [Exact finite checker](checks/verify.py) and [static source audit](checks/source_audit.py).
 
-**The Lean code is a source-reviewed, uncompiled draft.** The mathematical argument and source alignment were reviewed, and the finite checker passed. Lean's kernel, Comparator, and NanoDa have not been run. No successful compilation or external verification is claimed. The Solution and proof library contain no proof placeholders or additional axioms; the Challenge intentionally contains theorem placeholders. The Palomar inputs are prepared for validation and submission, not already accepted or submitted.
+The pinned Lean build, dependency audit, static source audit, and independent integer checks passed. All 15 Solution targets use only standard axioms. The independent Challenge contains the intended theorem placeholders. Comparator and NanoDa remain pending.
 
 The Challenge imports only Mathlib and contains a literal copy of the marked definitions in `PAMTraps/Defs.lean`. The Solution imports the proof library. Static audit verifies the copied definitions and every exported theorem signature word for word, rejects project imports in the Challenge, and scans non-Challenge code for placeholders and extra axioms. This check is intentionally distinguished from kernel verification.
 
@@ -54,18 +54,17 @@ cd docs
 pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 cd ../lean
-lake update
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/PAMTraps/comparator.json
 ```
 
-The first two commands were run. The checker exhausts all 17,574 `k`-subsets across `k=2,...,8`, using literal nearest distances in independently built star distance matrices. It also checks triangle inequalities, the unique optimum, the two cost profiles, and the exact escape radii. The proof covers arbitrary `k >= 2`; the finite checks do not establish that universal statement.
+The checker exhausts all 17,574 `k`-subsets across `k=2,...,8`, using literal nearest distances in independently built star distance matrices. It also checks triangle inequalities, the unique optimum, the two cost profiles, and the exact escape radii. The proof covers arbitrary `k >= 2`; the finite checks do not establish that universal statement.
 
-Lean and Mathlib are pinned to `v4.37.0-rc1`, matching the requested reference layout. The final five Lean/Palomar commands remain to be run. Submission project path after integration:
+Lean and Mathlib are pinned to `v4.37.0-rc1`, matching the requested reference layout. The project is available at
 
-`matsen2013-closest-leaf.3-ultrametric-pam/arbitrary-exchange-traps/lean`
+`drafts/matsen2013-closest-leaf.3-ultrametric-pam/arbitrary-exchange-traps/lean`
 
 ## Prior work and remaining work
 

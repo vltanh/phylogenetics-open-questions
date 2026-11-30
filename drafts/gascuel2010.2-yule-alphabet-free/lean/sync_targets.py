@@ -14,7 +14,7 @@ T=[('join_comm','U V'),('join_singleton_mem','s V'),('join_singleton_eq','s V hs
    ('boundBad_range','rho h0 h1'),('boundBad_root','rho h0 h1')]
 
 def section(name,kind):
-    pattern=r'(?m)^'+kind+' '+re.escape(name)+r'\b'
+    pattern=r'(?m)^(?:noncomputable )?'+kind+' '+re.escape(name)+r'\b'
     start=re.search(pattern,source).start()
     if kind=='theorem':
         stop=source.index(':= by',start)
@@ -50,4 +50,4 @@ for p in root.rglob('*.lean'):
     data=re.sub(r'/-.*?-/','',p.read_text(),flags=re.S)
     data=re.sub(r'--[^\n]*','',data)
     assert not re.search(r'\b(sorry|admit|axiom|native_decide|unsafe)\b',data),p
-print('10 target headers and shared definitions synchronized; source admission scan passed. Lean uncompiled.')
+print('10 target headers and shared definitions synchronized; source admission scan passed.')

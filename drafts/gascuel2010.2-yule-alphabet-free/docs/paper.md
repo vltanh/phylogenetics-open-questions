@@ -1,6 +1,6 @@
 # An alphabet-free, uniform-time Fitch guarantee on Yule trees
 
-**Catalogue question:** `gascuel2010.2` (Partial).  **Claimed result:** a sufficient all-height root reconstruction theorem for finite alphabets and arbitrary conservative or nonconservative continuous-time rate matrices.  **Verification:** exact combinatorial tests and mathematical proof draft and independent finite checks; Lean is an uncompiled draft.
+**Catalogue question:** `gascuel2010.2` (Partial).  **Claimed result:** a sufficient all-height root reconstruction theorem for finite alphabets and arbitrary conservative or nonconservative continuous-time rate matrices.  **Verification:** Exact combinatorial checks, a handwritten proof of the all-time bound, and 10 kernel-checked finite and algebraic Lean targets.
 
 ## Abstract
 
@@ -82,11 +82,11 @@ It is quasimonotone increasing: its first component is nondecreasing in v for v>
 - Ordinary Fitch tie-breaking is at least as accurate as the uniquely correct event, but no tight root accuracy, converse threshold, monotonicity in t, or critical-state asymptotic is asserted.
 - Nonreversible, nonstationary rate matrices are covered because mutation only enters through a total-exit bound. A clock along each lineage arises from the Yule time construction, but branch lengths are random and unbounded; we do not impose an equal-edge or deterministic molecular clock.
 - The probabilities are averaged over the unconditioned Yule random tree at fixed elapsed time. **No assertion is made conditional on the realized number of leaves or on any fixed tree topology.** The theorem concerns a single homologous character and known extant tree topology for the decoder. It does not claim inference of topology, ancestral event counts, or finite-sample guarantees from sequences.
-- The full branching-process law and cooperative comparison theorem are classical analytic inputs. The bundled Lean drafts match the finite set inequalities and the polynomial barrier; a full construction of the Yule probability law and its differentiability is not yet kernel formalized.
+- The full branching-process law and cooperative comparison theorem are classical analytic inputs. The Lean library proves the finite set inequalities and polynomial barrier. The manuscript supplies the Yule probability law and its differentiability.
 
 ## 6. Independent checks and reproduction
 
-`python3 checks/verify.py` exhaustively checks both set-event implications for r=2,...,6 and every root state, then verifies rational barrier identities and numerical trajectories from the full subset-probability ODE for r=2,3,4 and a nonsymmetric three-state generator. The ODE integration is a sanity check, not a proof. The paper's actual theorem uses (1)-(3) and comparison; no numerical assumption is made.
+`python3 checks/verify.py` exhaustively checks both set-event implications for r=2,...,6 and every root state, then verifies rational barrier identities and numerical trajectories from the full subset-probability ODE for symmetric models with r=2,3,4. The ODE integration is a sanity check, not a proof. The paper's actual theorem uses (1)-(3) and comparison; no numerical assumption is made.
 
 ## References
 

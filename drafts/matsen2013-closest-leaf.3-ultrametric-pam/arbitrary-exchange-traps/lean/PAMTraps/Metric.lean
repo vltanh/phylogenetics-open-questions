@@ -98,7 +98,7 @@ theorem nearest_isLeast {k : ℕ} (s : Selection k) (hk : 1 ≤ k)
       obtain ⟨z, hz, rfl⟩ := hr
       have hxz : x ≠ z := by intro he; subst z; exact hx hz
       simp only [nearest, if_neg hx, dist, if_neg hxz]
-      exact add_le_add_left (selected_radius_ge s hk z hz) _
+      exact add_le_add le_rfl (selected_radius_ge s hk z hz)
 
 theorem exchanges_bad {k : ℕ} (s : Selection k) : exchanges (bad k) s = s.mediums.card := by
   have he : leaves s \ leaves (bad k) =

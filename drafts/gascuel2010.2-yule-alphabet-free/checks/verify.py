@@ -76,4 +76,4 @@ def numerical_diagnostics():
 
 if __name__=='__main__':
     print(json.dumps({'exact':exact_checks(),'numerics':numerical_diagnostics(),
-                      'lean_compiled':False},indent=2))
+                      'lean_compilation': 'run separately with lake build'},indent=2))

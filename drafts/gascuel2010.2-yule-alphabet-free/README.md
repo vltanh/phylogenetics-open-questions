@@ -2,7 +2,7 @@
 
 **Question:** `gascuel2010.2`. **Catalogue status:** Partial.
 **Scoped result:** Claimed, subject to independent specialist review.
-**Lean status:** 10 matched finite/algebraic draft targets, uncompiled. The Yule generator and cooperative ODE comparison are handwritten; this is not an end-to-end kernel verification.
+**Lean status:** All 10 finite and algebraic targets compile with the pinned toolchain and use only standard axioms. The Yule generator and cooperative ODE comparison remain in the manuscript.
 
 For a Yule tree of arbitrary time horizon with speciation rate `lambda`, let a single character evolve according to **any finite-state continuous-time generator Q** with maximum total exit rate `mu`. If `lambda >= 36 mu`, Fitch maximum parsimony returns exactly the true root singleton with probability at least
 

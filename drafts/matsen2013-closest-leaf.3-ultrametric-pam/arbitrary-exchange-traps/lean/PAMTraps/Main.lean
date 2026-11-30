@@ -27,9 +27,30 @@ theorem cost_expanded {k : ℕ} (s : Selection k) :
         ((6 * k + 1) * (6 * k + 1 + minRadius s)) +
       ((k - s.mediums.card : ℕ) : ℝ) *
         (6 * k * (2 * k + 1) * (2 + minRadius s)) := by
-  cases ha : s.anchor <;>
-    simp [cost, Fintype.sum_sum_type, nearest, Selected, mass, radius, ha,
-      minRadius, mul_ite, sum_unselected_const] <;> ring
+  let longValue : ℝ := (6 * k + 1) * (6 * k + 1 + minRadius s)
+  let mediumValue : ℝ := 6 * k * (2 * k + 1) * (2 + minRadius s)
+  have longSum : (∑ i : Fin (k - 1),
+      mass k (.inr (.inl i)) * nearest s (.inr (.inl i))) =
+      (((k - 1) - s.longs.card : ℕ) : ℝ) * longValue := by
+    calc
+      _ = ∑ i : Fin (k - 1), if i ∈ s.longs then 0 else longValue := by
+        apply Finset.sum_congr rfl
+        intro i _
+        by_cases h : i ∈ s.longs <;> simp [nearest, Selected, mass, radius, longValue, h]
+      _ = _ := by simpa only [Fintype.card_fin] using sum_unselected_const s.longs longValue
+  have mediumSum : (∑ i : Fin k,
+      mass k (.inr (.inr i)) * nearest s (.inr (.inr i))) =
+      ((k - s.mediums.card : ℕ) : ℝ) * mediumValue := by
+    calc
+      _ = ∑ i : Fin k, if i ∈ s.mediums then 0 else mediumValue := by
+        apply Finset.sum_congr rfl
+        intro i _
+        by_cases h : i ∈ s.mediums <;> simp [nearest, Selected, mass, radius, mediumValue, h]
+      _ = _ := by simpa only [Fintype.card_fin] using sum_unselected_const s.mediums mediumValue
+  simp only [cost, Fintype.sum_sum_type]
+  rw [longSum, mediumSum]
+  cases h : s.anchor <;>
+    simp [nearest, Selected, mass, radius, longValue, mediumValue, h, add_assoc]
 
 /-- The two exact cost formulas cover every labelled feasible selection. -/
 theorem cost_profile {k : ℕ} (s : Selection k) (hk : 1 ≤ k) (hf : Feasible s) :

@@ -6,7 +6,7 @@ variable {α : Type*} [DecidableEq α]
 
 def join (U V : Finset α) : Finset α :=
   if (U ∩ V).Nonempty then U ∩ V else U ∪ V
-def boundBad (rho : ℝ) : ℝ := (1 - Real.sqrt (1 - 36 * rho)) / 6
+noncomputable def boundBad (rho : ℝ) : ℝ := (1 - Real.sqrt (1 - 36 * rho)) / 6
 
 end YuleFitch
 

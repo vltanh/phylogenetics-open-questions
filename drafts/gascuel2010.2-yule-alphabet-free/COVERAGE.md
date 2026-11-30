@@ -1,6 +1,6 @@
 # Paper-to-Lean coverage
 
-Theorem 3 (all-time Fitch accuracy) has a complete *handwritten* mathematical proof in `docs/paper.md`. The finite set and polynomial certificates are represented in the uncompiled Lean draft. The continuous-time random-tree probability law is **not** a Lean definition; there is no false claim of an unconditional kernel proof of the full theorem.
+Theorem 3 (all-time Fitch accuracy) has a complete *handwritten* mathematical proof in `docs/paper.md`. The finite set and polynomial certificates are proved in the compiled Lean library. The manuscript supplies the continuous-time random-tree law and differential comparison used in Theorem 3.
 
 | Paper part | Lean target | Status |
 |---|---|---|

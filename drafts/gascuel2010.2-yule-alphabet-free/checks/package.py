@@ -20,7 +20,7 @@ result=bio.getvalue()
 (ROOT/'submission.zip').write_bytes(result)
 sha=hashlib.sha256(result).hexdigest()
 (ROOT/'submission.zip.sha256').write_text(sha+'  submission.zip\n')
-manifest={'question':'gascuel2010.2','status':'Partial','lean':'uncompiled, finite lemma targets only','zip_sha256':sha,'files':[{'name':n,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()} for n,b in items]}
+manifest={'question':'gascuel2010.2','status':'Partial','lean':'10 kernel-checked finite and algebraic targets','zip_sha256':sha,'files':[{'name':n,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest()} for n,b in items]}
 (ROOT/'submission-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
 with zipfile.ZipFile(ROOT/'submission.zip') as z:
     assert z.namelist()==[name for name,data in items]

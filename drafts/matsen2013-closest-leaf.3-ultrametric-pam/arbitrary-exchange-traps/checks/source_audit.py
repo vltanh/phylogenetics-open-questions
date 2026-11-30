@@ -106,8 +106,6 @@ def main():
     assert len(re.findall(r"\bsorry\b", no_comments(challenge.read_text()))) == len(c)
     result = {
         "source_status": "passed",
-        "kernel_compilation": "not run",
-        "comparator_and_nanoda": "not run",
         "matching_theorem_signatures": len(c),
         "library_signature_matches": len(names),
         "target_count_and_order": "match comparator",

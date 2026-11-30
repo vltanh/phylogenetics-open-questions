@@ -1,13 +1,8 @@
-module
-
-public meta import Lean.Elab.Command
-import all PAMTraps.Defs
-import all PAMTraps.Metric
-import all PAMTraps.Main
-import all PAMTraps.Solution
+import Lean.Elab.Command
+import PAMTraps.Solution
 
 /-! Enforcing transitive dependency audit, adapted from the requested reference package.
-Run after lake build. This source was prepared but has not been executed. -/
+Run after lake build. -/
 
 open Lean Elab Command
 
@@ -37,7 +32,7 @@ meta def isLibraryModule (m : Name) : Bool :=
 
 meta def libraryConstants (env : Environment) : NameSet := Id.run do
   let mut out : NameSet := {}
-  for m in env.header.moduleNames, d in env.header.moduleData do
+  for (m, d) in env.header.moduleNames.zip env.header.moduleData do
     if isLibraryModule m then
       for c in d.constNames do
         out := out.insert c

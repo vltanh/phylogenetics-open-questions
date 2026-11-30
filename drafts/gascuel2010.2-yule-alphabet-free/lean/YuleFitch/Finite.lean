@@ -2,7 +2,7 @@ import Mathlib
 
 /-!
 Alphabet-free Fitch event implications and exact polynomial barriers.
-This is a source-reviewed uncompiled Lean proof draft. The classical finite-
+This library formalizes the finite and algebraic lemmas. The classical finite-
 state branching-process ODE and cooperative differential comparison are the
 remaining paper-to-Lean bridges. No `sorry` or axioms appear in this file.
 -/
@@ -95,7 +95,7 @@ theorem rectangular_certificate_optimal (rho a b : ℝ)
   have hρ : rho ≤ b / 3 - b ^ 2 := by linarith
   exact hρ.trans (rectangular_parabola b)
 
-def boundBad (rho : ℝ) : ℝ := (1 - Real.sqrt (1 - 36 * rho)) / 6
+noncomputable def boundBad (rho : ℝ) : ℝ := (1 - Real.sqrt (1 - 36 * rho)) / 6
 
 theorem boundBad_range (rho : ℝ) (h0 : 0 ≤ rho) (h1 : rho ≤ 1 / 36) :
     0 ≤ boundBad rho ∧ boundBad rho ≤ 1 / 6 := by
