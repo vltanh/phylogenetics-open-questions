@@ -1,0 +1,267 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,longtable,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\tconv}{\operatorname{tconv}}
+\newcommand{\gap}{\operatorname{gap}}
+\title{Clades in Tropical Tree Polytopes:\\Exact Closure and Maximum Separation}
+\author{The-Anh Vu-Le\thanks{AI-assisted research draft. The mathematical arguments and Lean sources have received agent review, not independent human review. Lean compilation and Palomar verification have not been run.}}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $P$ be the max-plus tropical convex hull of finitely many ultrametric trees on the same taxon set $X$. We characterize every subset that occurs as an individual clade of some tree in $P$: a nontrivial subset $C$ occurs if and only if the intersection of the smallest input clades containing $C$ is exactly $C$. A canonical tropical combination simultaneously maximizes all outside distances after normalizing the internal diameter of $C$ to zero, and therefore attains the exact largest separation margin of $C$. The resulting query algorithm uses $O(mn^2)$ arithmetic operations for $m$ inputs on $n$ taxa and returns either a witness or an excluded taxon that certifies impossibility. The possible clades, with the trivial subsets adjoined, form a closure system. We further characterize universal clade coverage: every subset occurs individually if and only if every coatom $X\setminus\{x\}$ occurs in an input. For $n\geq3$, exactly $n$ generators are necessary and sufficient; arbitrary positive binary refinements satisfying the coatom condition also work. Individual realizability does not imply simultaneous realizability, even for two disjoint clades. These results address a precise part of the topology-map problem posed in tropical phylogenetic PCA.
+\end{abstract}
+
+\section{Question, prior work, and conventions}
+
+Page, Yoshida and Zhang asked for a better understanding of the map from tropical tree space to tree topologies, to support the interpretation of tropical principal components \cite{Page2020}. Their cell decomposition is compatible with tree topology. Lin, Monod and Yoshida subsequently studied the topologies on tropical segments and gave necessary combinatorial conditions for complete topologies; those conditions are explicitly not sufficient \cite[Theorem 4.15, Remark 4.17]{LMY2022}. Cox classified generic topology changes along a segment and bounded the associated number of rearrangements \cite{Cox2023}.
+
+Here the question is different and narrower: given a fixed tropical polytope and a taxon subset, can that subset be a clade anywhere in the polytope, and how strongly can it be separated? We answer this for arbitrary numbers of taxa and generators, including nonbinary trees and degeneracies. We do not characterize all complete topologies simultaneously realized in a polytope. Proposition~\ref{prop:joint} explains why the distinction matters.
+
+We use the max-plus convention for tropical convexity \cite{DS2004}. Let $X$ be a finite taxon set, $|X|=n$, and let $u^1,\ldots,u^m$ be symmetric real arrays satisfying
+\[
+ u^j_{ab}\leq\max\{u^j_{ac},u^j_{bc}\}
+ \qquad(a,b,c\text{ distinct}).
+\]
+Only off-diagonal coordinates are used. The diagonal is immaterial. Adding a common scalar to all off-diagonal entries of an array changes neither its topology nor any separation margin below. These coordinates represent equidistant trees; the correspondence is classical \cite{AK2006}. In particular, negative coordinates produced by a normalization can be shifted to give positive pendant lengths.
+
+Write
+\[
+ w(\lambda)_{ab}=\max_{1\leq j\leq m}(\lambda_j+u^j_{ab}),
+ \qquad P=\{w(\lambda):\lambda\in\R^m\}/\R\mathbf1.
+\]
+All coefficients used in our constructions are finite. Max-plus combinations preserve the ultrametric inequalities: a maximum of the shifted input inequalities is bounded by the maximum of the two output coordinates.
+
+For $2\leq |C|\leq n$, set
+\[
+ h_u(C)=\max_{a,b\in C,\ a\ne b}u_{ab}.
+\]
+A proper nontrivial $C$ is a clade precisely when
+\begin{equation}\label{eq:clade}
+ h_u(C)<u_{xy}\quad\text{for every }x\in C,\ y\notin C.
+\end{equation}
+We also count $X$, the singletons, and the empty set as trivial clades. The empty set is included only to obtain an ordinary closure system. For proper nontrivial $C$, define
+\[
+ \gap_u(C)=\min_{x\in C,\ y\notin C}u_{xy}-h_u(C).
+\]
+Thus $C$ is a clade exactly when its gap is positive. For an equidistant tree with pairwise-distance coordinates, a positive gap is twice the length of the edge above the clade; this is the standard height convention \cite{Cox2023}.
+
+\section{A canonical point and the exact optimal gap}
+
+Fix $C$ with $|C|\geq2$, and abbreviate $h_j=h_{u^j}(C)$. Define
+\begin{equation}\label{eq:canonical}
+ z^C_{ab}=\max_j(u^j_{ab}-h_j).
+\end{equation}
+
+\begin{theorem}[Greatest normalized point]\label{thm:maximum}
+The point $z^C$ belongs to $P$ and has $h_{z^C}(C)=0$. Every $w\in P$ satisfies
+\begin{equation}\label{eq:domination}
+ w_{ab}-h_w(C)\leq z^C_{ab}\qquad(a\ne b).
+\end{equation}
+Consequently $z^C$ is the coordinatewise greatest point of $P$ with internal height at most zero. If $C$ is proper, then
+\begin{equation}\label{eq:gap}
+ \max_{w\in P}\gap_w(C)
+ =\gap_{z^C}(C)
+ =\min_{x\in C,\ y\notin C}\max_j(u^j_{xy}-h_j).
+\end{equation}
+In particular, $C$ is realized somewhere in $P$ if and only if it is a clade of $z^C$.
+\end{theorem}
+
+\begin{proof}
+Take the tropical coefficients $-h_j$. Every internal coordinate of $z^C$ is at most zero. For any fixed input $j$, an internal pair attaining $h_j$ gives a coordinate of $z^C$ at least zero. Hence its internal height is zero.
+
+Now let $w=w(\lambda)$ and $H=h_w(C)$. For each $j$, use an internal pair attaining $h_j$ to obtain $\lambda_j+h_j\leq H$. Thus
+\[
+ \lambda_j+u^j_{ab}-H\leq u^j_{ab}-h_j.
+\]
+Taking the maximum over $j$ gives \eqref{eq:domination}. If $H\leq0$, then $w\leq z^C$ coordinatewise. Taking the minimum over crossing pairs proves the upper bound in \eqref{eq:gap}; the point $z^C$ attains it. Positivity of the optimum is exactly the clade condition.
+\end{proof}
+
+The coordinatewise maximum construction is a specialization of standard max-plus residuation. Its role here is to make a topology query and its best separation quantitative. No linear program, cell enumeration, or search over tree topologies is needed.
+
+\section{The closure of a possible clade}
+
+For an input tree $u$, let $\cl_u(C)$ denote the smallest input clade containing $C$, with the trivial conventions above. This is the usual closure in a hierarchy; the pair version is used in \cite[Definition 4.5]{LMY2022}. When $|C|\geq2$, choose any $x\in C$. Then
+\begin{equation}\label{eq:inputclosure}
+ \cl_u(C)=C\cup\{y\notin C:u_{xy}\leq h_u(C)\}.
+\end{equation}
+The expression does not depend on the anchor $x$.
+
+\begin{lemma}[Smallest-clade formula]\label{lem:smallest}
+Formula \eqref{eq:inputclosure} defines a clade containing $C$, and it is contained in every clade containing $C$.
+\end{lemma}
+
+\begin{proof}
+The ultrametric inequality shows that if an outsider is at distance at most $h_u(C)$ from one member of $C$, it is at distance at most $h_u(C)$ from every member. Two members of the set in \eqref{eq:inputclosure} are at distance at most $h_u(C)$, by using an anchor in $C$ and the ultrametric inequality. An outsider is at distance greater than $h_u(C)$ from every member of that set: otherwise the same inequality would put it in the set. This proves the clade condition.
+
+For minimality, suppose a clade $D$ contains $C$ but omits some $y\in\cl_u(C)$. Choose an internal pair of $C$ attaining $h_u(C)$ and an anchor in $C$. The clade condition for $D$ makes the anchor--$y$ distance strictly larger than $h_u(C)$, contradicting \eqref{eq:inputclosure}. The trivial cases are immediate.
+\end{proof}
+
+Define
+\begin{equation}\label{eq:hullclosure}
+ \cl_P(C)=\bigcap_{j=1}^m\cl_{u^j}(C).
+\end{equation}
+
+\begin{theorem}[Complete individual-clade characterization]\label{thm:closure}
+For every nontrivial $C\subseteq X$, the following are equivalent:
+\begin{enumerate}
+\item $C$ is a clade of some $w\in P$;
+\item $C$ is a clade of the canonical point $z^C$;
+\item $\cl_P(C)=C$;
+\item $C$ is an intersection $\bigcap_j D_j$, where $D_j$ is a clade of input $j$ and may equal $X$.
+\end{enumerate}
+The criterion is independent of branch lengths as long as every input's clade system is unchanged.
+\end{theorem}
+
+\begin{proof}
+The first two assertions are equivalent by Theorem~\ref{thm:maximum}. Fix an anchor $x\in C$. An outsider $y$ is excluded from the intersection in \eqref{eq:hullclosure} exactly when some $j$ has $u^j_{xy}>h_j$. The ultrametric inequality then gives the same strict inequality for every anchor in $C$. This is precisely positivity of every crossing coordinate in \eqref{eq:canonical}, and hence the clade condition for $z^C$.
+
+If $\cl_P(C)=C$, take $D_j=\cl_{u^j}(C)$. Conversely, if $C=\bigcap_jD_j$, minimality in Lemma~\ref{lem:smallest} gives $\cl_{u^j}(C)\subseteq D_j$. Their intersection is both a subset and a superset of $C$. Finally, the intersection characterization uses only the input clade systems, proving topology invariance.
+\end{proof}
+
+\begin{corollary}[Closure system]\label{cor:closure}
+The map $\cl_P$ is extensive, monotone, and idempotent on all subsets of $X$. Its fixed points are exactly the individually realizable clades, with the trivial subsets adjoined.
+\end{corollary}
+
+\begin{proof}
+Each smallest-clade map is extensive and monotone. For idempotence, put $K=\cl_P(C)$. For every input $j$,
+\[
+ \cl_{u^j}(K)\subseteq\cl_{u^j}(\cl_{u^j}(C))=\cl_{u^j}(C).
+\]
+Intersecting gives $\cl_P(K)\subseteq K$; extensivity gives equality. Theorem~\ref{thm:closure} identifies the nontrivial fixed points; trivial subsets are fixed by definition.
+\end{proof}
+
+If the criterion fails, any taxon $y\in\cl_P(C)\setminus C$ is an obstruction certificate. The input inequalities $u^j_{xy}\leq h_j$ for all $j$ show that no tropical combination can separate $C$ from this $y$. This gives an interpretable reason for a failed clade query.
+
+\section{Universal coverage and its sharp generator threshold}
+
+Call $X\setminus\{x\}$ a \emph{coatom}. Say that $P$ has universal individual-clade coverage when every subset of $X$ is a clade of at least one point of $P$; the realizing points may be different.
+
+\begin{theorem}[Universal clade coverage]\label{thm:universal}
+The hull $P$ has universal individual-clade coverage if and only if every coatom is a clade in at least one input tree. If $n\geq3$, universal coverage requires $m\geq n$, and $n$ inputs suffice. More generally, any inputs covering all coatoms suffice, regardless of their other resolutions and branch lengths.
+\end{theorem}
+
+\begin{proof}
+If a coatom $C=X\setminus\{x\}$ is realized, Theorem~\ref{thm:closure} gives an intersection of input clades equal to $C$. At least one of these clades omits $x$; since it contains $C$, it equals $C$. Thus the coatom already occurs in an input.
+
+Conversely, fix any $C$ and an outsider $x$. An input having coatom $X\setminus\{x\}$ has smallest clade containing $C$ inside that coatom. Therefore $x\notin\cl_P(C)$. This holds for every outsider, so $\cl_P(C)=C$.
+
+For $n\geq3$, no tree can have two distinct coatoms as clades: they overlap and neither contains the other. Directly, choosing a third taxon makes the two clade conditions impose opposite strict inequalities on the same two distances. Hence the $n$ coatoms need at least $n$ inputs.
+
+For attainment, use one input for each $i\in X$ with off-diagonal entries
+\[
+ v^i_{ab}=\begin{cases}2,&a=i\text{ or }b=i,\\1,&\text{otherwise}.\end{cases}
+\]
+These are ultrametrics with coatom $X\setminus\{i\}$. For every $C$, the coefficients $\lambda_i=-1$ for $i\in C$ and $\lambda_i=0$ otherwise give
+\begin{equation}\label{eq:universalformula}
+ \max_i(\lambda_i+v^i_{ab})
+ =\begin{cases}1,&a,b\in C,\\2,&\text{otherwise},\end{cases}
+ \qquad a\ne b.
+\end{equation}
+This explicitly realizes $C$. Alternatively, choose any positive binary tree whose root separates $i$ from $X\setminus\{i\}$ for each $i$. The coatom criterion already proves universality for these fully resolved inputs.
+\end{proof}
+
+There can consequently be exponentially many individually realizable clades. Indeed, the construction realizes every nontrivial proper subset. It does not follow that all of these clades, or even every compatible subcollection of them, coexist in a single point of the hull.
+
+\begin{proposition}[Compatible clades need not coexist]\label{prop:joint}
+Let $C,D\subseteq X$ be disjoint and satisfy $|C|,|D|\geq2$. Let $u$ have entry $1$ on pairs inside $C$ and entry $2$ elsewhere, and let $v$ be defined analogously for $D$. Both inputs are ultrametric. The clades $C$ and $D$ are individually realizable in $\tconv(u,v)$, but no point of this hull has both clades.
+\end{proposition}
+
+\begin{proof}
+Each designated clade occurs in its corresponding input. Suppose a tropical combination uses coefficients $s,t$. For an internal pair of $C$ and a crossing pair from $C$ to $D$, the clade condition would imply
+\[
+ \max(s+1,t+2)<\max(s+2,t+2),
+\]
+which forces $s>t$. The clade condition for $D$ similarly forces $t>s$. This contradiction is independent of $|X|$ and of the number of unused taxa.
+\end{proof}
+
+\section{Exact computation and proof correspondence}
+
+Algorithm~1 answers a clade query and obtains its optimal margin. The input is a nonempty collection of matrices and a proper nontrivial $C$.
+\begin{center}
+\begin{tabular}{p{0.08\textwidth}p{0.80\textwidth}}
+\toprule
+Step & Algorithm 1: exact clade separation\\
+\midrule
+1 & For each input $j$, scan internal pairs of $C$ and compute $h_j$.\\
+2 & Set $\lambda_j=-h_j$ and compute $z_{ab}=\max_j(\lambda_j+u^j_{ab})$.\\
+3 & Return $\delta=\min_{a\in C,b\notin C}z_{ab}$. The answer is yes iff $\delta>0$.\\
+4 & For a no answer, use one anchor $x\in C$ to return an outsider $y$ satisfying $u^j_{xy}\leq h_j$ for all inputs.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proposition}[Finite scan bound]\label{prop:cost}
+The internal, output-coordinate, and crossing scans in Steps 1--3 use at most $(2m+1)n^2$ array-entry evaluations. Thus Algorithm 1, including Step 4, uses $O(mn^2)$ comparisons and arithmetic operations. For rational input, all outputs and certificates are exact rational numbers.
+\end{proposition}
+
+\begin{proof}
+There are at most $n^2$ ordered internal pairs, $n^2$ output coordinates, and $n^2$ crossing pairs. Their scan counts are at most $mn^2$, $mn^2$, and $n^2$. Step 4 needs at most $mn$ additional comparisons against already computed heights. Maxima, minima, and differences preserve rationality. For inputs with bit length $B$, a constant number of differences per entry has bit length $O(B)$; no iteration with growing denominators is needed.
+\end{proof}
+
+For a pure yes/no query, constructing the entire canonical array is optional: \eqref{eq:inputclosure} computes the closure directly. Standard NextClosure enumeration \cite{Ganter2010} can then enumerate all fixed points of $\cl_P$. It makes at most $n$ closure-oracle calls between consecutive fixed points, giving polynomial delay. This is an application of Ganter's algorithm, not a new enumeration theorem. The executable reference implementation includes this classical option and retains the trivial fixed points in the enumeration.
+
+\paragraph{Formal scope.}
+The accompanying Lean project uses exactly the symmetric off-diagonal ultrametric arrays, finite maxima, strict clade inequalities, and tropical combinations defined above. It does not replace clade realizability by an assumed oracle. In particular, it proves the smallest-clade bridge and both directions of Theorem~\ref{thm:closure}. The source proofs have no holes or additional axioms outside the independent Palomar Challenge. They are source-reviewed drafts, and have not been compiled. The classical tree-coordinate correspondence and NextClosure theorem are cited background. The Lean scan theorem certifies the stated finite scan count; it does not certify the Python runtime or a machine model for bit operations.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.64\textwidth}}
+\toprule
+Paper result & Main Lean declarations in namespace \texttt{CladeClosure}\\
+\midrule
+Theorem~\ref{thm:maximum} & \texttt{canonical\_is\_greatest\_normalized}, \texttt{normalized\_le\_canonical}, \texttt{separation\_maximum}\\
+Lemma~\ref{lem:smallest} & \texttt{treeClosure\_is\_clade}, \texttt{treeClosure\_minimal}\\
+Theorem~\ref{thm:closure} & \texttt{realizable\_iff\_hullClosure}, \texttt{clade\_hull\_characterization}, \texttt{realizability\_topology\_invariant}\\
+Corollary~\ref{cor:closure} & \texttt{hullClosure\_extensive}, \texttt{hullClosure\_mono}, \texttt{hullClosure\_idempotent}\\
+Theorem~\ref{thm:universal} & \texttt{universal\_iff\_coatoms}, \texttt{universal\_card\_lower}, \texttt{universal\_formula}, \texttt{universal\_family}\\
+Proposition~\ref{prop:joint} & \texttt{disjoint\_clade\_obstruction}\\
+Proposition~\ref{prop:cost}, finite count & \texttt{canonical\_scan\_bound}\\
+\bottomrule
+\end{tabular}\end{center}
+
+\paragraph{Independent checks and limits.}
+An exact rational checker compares the margin formula with all coordinate-order intervals of 256 pairs of four-taxon trees, including a star input. It checks three-generator intersections independently from directly recognized input clades, closure laws, the universal construction, arbitrary positive binary coatom refinements, and the simultaneous-clade obstruction. These computations support the uniform proofs; they do not prove novelty. A complete topology feasibility algorithm and optimal joint-clade margins remain outside the present result. The catalogue's broad question \texttt{page2020.5} therefore remains partially resolved.
+
+\begin{thebibliography}{9}
+\bibitem{Page2020} R.~Page, R.~Yoshida, and L.~Zhang.
+Tropical principal component analysis on the space of phylogenetic trees.
+\emph{Bioinformatics} 36 (2020), 4590--4598.
+\href{https://doi.org/10.1093/bioinformatics/btaa564}{doi:10.1093/bioinformatics/btaa564}.
+
+\bibitem{LMY2022} B.~Lin, A.~Monod, and R.~Yoshida.
+Tropical geometric variation of tree shapes.
+\emph{Discrete \& Computational Geometry} 68 (2022), 817--849.
+\href{https://doi.org/10.1007/s00454-022-00410-y}{doi:10.1007/s00454-022-00410-y}.
+
+\bibitem{Cox2023} S.~Cox.
+Classifying tree topology changes along tropical line segments.
+\emph{Algebraic Statistics} 14 (2023), 71--90.
+\href{https://doi.org/10.2140/astat.2023.14.71}{doi:10.2140/astat.2023.14.71}.
+
+\bibitem{DS2004} M.~Develin and B.~Sturmfels.
+Tropical convexity.
+\emph{Documenta Mathematica} 9 (2004), 1--27.
+\href{https://doi.org/10.4171/dm/154}{doi:10.4171/dm/154}.
+
+\bibitem{AK2006} F.~Ardila and C.~J.~Klivans.
+The Bergman complex of a matroid and phylogenetic trees.
+\emph{Journal of Combinatorial Theory, Series B} 96 (2006), 38--49.
+\href{https://doi.org/10.1016/j.jctb.2005.06.004}{doi:10.1016/j.jctb.2005.06.004}.
+
+\bibitem{Ganter2010} B.~Ganter.
+Two basic algorithms in concept analysis.
+In \emph{Formal Concept Analysis}, LNCS 5986 (2010), 312--340.
+Reprint of the 1984 technical report.
+\href{https://doi.org/10.1007/978-3-642-11928-6_22}{doi:10.1007/978-3-642-11928-6\_22}.
+\end{thebibliography}
+\end{document}
