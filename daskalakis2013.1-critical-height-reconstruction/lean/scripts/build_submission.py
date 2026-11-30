@@ -91,6 +91,8 @@ def arguments(head, name):
 
 def outputs():
     defs = (ROOT / "CriticalHeight/Defs.lean").read_text()
+    # Statements themselves need Prop decisions and finite dependent-Pi instances.
+    defs = defs.replace("noncomputable section\n", "noncomputable section\nopen scoped Classical\n", 1)
     defs = defs.replace("namespace CriticalHeight", "namespace CriticalHeightChallenge")
     defs = defs.rsplit("end CriticalHeight", 1)[0]
     for module in ["TensorDefs", "DiscreteDefs"]:

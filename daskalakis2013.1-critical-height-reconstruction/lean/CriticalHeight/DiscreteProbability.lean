@@ -2,7 +2,7 @@ import CriticalHeight.DiscreteDefs
 import CriticalHeight.Probability
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Classical
 
 namespace CriticalHeight
 

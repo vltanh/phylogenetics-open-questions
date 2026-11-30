@@ -2,7 +2,7 @@ import CriticalHeight.TensorDefs
 import CriticalHeight.Moments
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Classical
 
 namespace CriticalHeight
 

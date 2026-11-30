@@ -1,7 +1,7 @@
 import CriticalHeight.Tensor
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Classical
 
 namespace CriticalHeight
 

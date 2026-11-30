@@ -7,6 +7,7 @@ weights summing to one. These definitions do not assume any desired error bound.
 -/
 
 noncomputable section
+open scoped Classical
 
 namespace CriticalHeightChallenge
 

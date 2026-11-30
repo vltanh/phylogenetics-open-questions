@@ -2,7 +2,7 @@ import CriticalHeight.DiscreteMain
 import CriticalHeight.RetainedMoments
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators Classical
 
 namespace CriticalHeight
 
