@@ -1,0 +1,433 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\OO}{\mathsf 0}
+\newcommand{\EE}{\mathsf E}
+\newcommand{\RR}{\mathsf R}
+\newcommand{\YY}{\mathsf Y}
+\newcommand{\FF}{\mathsf F}
+\title{Counting balanced-transversion invariants\ on arbitrary rooted trees}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the six-parameter, semigroup-closed balanced-transversion model with an
+arbitrary root distribution, we count all homogeneous linear invariants on
+every rooted binary tree without constructing them. If $S(T)$ is the number
+of surviving tensor coordinates, then $S(\text{leaf})=4$ and
+$S((L,R))=S(L)S(R)-2|L||R|$. Thus the invariant dimension is
+$4^n-S(T)$, computed by $n-1$ bottom-up merges. Among all rooted binary trees
+with $n$ leaves, the minimum dimension is
+$(2\cdot4^n-6n-2)/9$, attained exactly by rooted caterpillars.
+The proof includes the literal stochastic model: seven strictly positive
+transition matrices generate an elementary operator family, whose networks
+isolate individual tensor words. A five-state calculation then gives a
+complete invariant basis and the scalar count. An explicit invertible tensor
+transform identifies these invariants with relations in ordinary nucleotide
+pattern probabilities. This is rooted partial progress on the counting
+question catalogued from Fu and Li (1992); it does not count the intersection
+over unknown root positions. Complete Lean proof source accompanies the
+paper, but has not been compiled or kernel verified.
+\end{abstract}
+
+\section{The question and its scope}
+
+Fu and Li asked whether one could count independent linear phylogenetic
+invariants without deriving the invariants themselves \cite{FL92,catalogue}.
+The catalogue associates the question with balanced transversions and asks
+for counts beyond sequential branching. Counts for a different substitution
+model, such as Jukes--Cantor, do not answer that model-specific question.
+
+Nguyen and Speed gave a complete tensor-basis description for a broader
+proportionally balanced transversion model \cite{NS92}. Its balanced case
+provides the source model studied here. Their rooted quartet counts are
+$54$ and $68$, and their three rooted five-leaf shapes have counts
+$224$, $280$, and $308$ \cite[Sections 3--4]{NS92}. We recover those counts
+and give a single scalar recurrence for every rooted shape, together with
+a sharp shape extremum. The basis description itself is established prior
+work; our proof of it is self-contained because the model-to-count connection
+is part of the formal deliverable.
+
+The distinction between rooted and unrooted questions matters. The Fu--Li
+abstract reports $16$ independent invariants for an unrooted quartet
+\cite{FL92}, while Nguyen--Speed distinguish the weak invariant space
+(intersection over rootings) from other rooted or combined spaces
+\cite[Section 4]{NS92}. The present paper fixes the root. It therefore gives
+\emph{partial progress for the catalogue entry}, not a resolution of its
+unknown-root interpretation. The full Fu--Li paper could not be accessed in
+this research pass; in particular we make no claim that the recurrence
+quoted from its page 223 is erroneous or uses our rooting convention.
+
+\section{The literal transition model}
+
+Nucleotide states are ordered $A,G,C,T$. The allowed row-stochastic matrices are
+\begin{equation}\label{eq:source}
+M=\begin{pmatrix}
+1-a-2b&a&b&b\\
+c&1-c-2d&d&d\\
+e&e&1-2e-f&f\\
+g&g&h&1-2g-h
+\end{pmatrix},\qquad
+a+b=c+d,\quad e+f=g+h.
+\end{equation}
+All entries are strictly positive, and different edges have independent
+parameters. These are the balanced, semigroup-closed constraints in the
+Nguyen--Speed model \cite[Section 2]{NS92}. Merely requiring the four pairs
+of equal transversion entries, while dropping the two displayed balance
+constraints, would give a different model. No common stationary law,
+molecular clock, or common edge parameter is imposed.
+
+Fix a rooted binary tree $T$ with $n\geq1$ leaf positions and an arbitrary
+root distribution. Let $p_x$ be its leaf-pattern probability for
+$x\in\{A,G,C,T\}^n$. Write $\cI(T)$ for the vector space of coefficients
+$f=(f_x)$ such that
+\[
+ \sum_x f_xp_x=0
+\]
+for every choice of strictly positive matrices \eqref{eq:source} and every
+root distribution. We count these homogeneous relations. The affine
+normalization equation $\sum_xp_x=1$ is not included.
+
+Use the observable basis
+\[
+ E=(1,1,1,1),\quad V=(1,1,-1,-1),\quad
+ R=(1,-1,0,0),\quad Y=(0,0,1,-1).
+\]
+Let $B$ have these four columns. The coordinates of a nucleotide function
+$z$ in this basis are
+\begin{equation}\label{eq:inverse}
+B^{-1}z=\left(\frac{z_A+z_G+z_C+z_T}{4},
+\frac{z_A+z_G-z_C-z_T}{4},
+\frac{z_A-z_G}{2},\frac{z_C-z_T}{2}\right).
+\end{equation}
+
+\begin{proposition}[Exact positive operator frame]\label{prop:frame}
+In this basis the matrices \eqref{eq:source}, before positivity is imposed,
+are exactly the affine operator family
+\begin{equation}\label{eq:operator}
+ E\mapsto E,\qquad
+ V\mapsto p_0E+p_1V+p_2R+p_3Y,\qquad
+ R\mapsto p_4R,\qquad Y\mapsto p_5Y.
+\end{equation}
+Let $D_0,\ldots,D_6$ be the elementary maps
+\[
+ E\mapsto E,\quad V\mapsto E,\quad V\mapsto V,\quad
+ V\mapsto R,\quad V\mapsto Y,\quad R\mapsto R,\quad Y\mapsto Y,
+\]
+each zero on the other three inputs. Then $F_0=D_0$ and
+$F_j=D_0+D_j/4$ for $1\leq j\leq6$ are source operators whose nucleotide
+matrix entries all lie in $[1/8,3/8]$. Every $D_j$ is in their linear span.
+\end{proposition}
+\begin{proof}
+Row stochasticity gives $ME=E$. The two balance constraints give
+$MR=(1-2(a+b))R$ and $MY=(1-2(e+f))Y$. Conversely, conjugating
+\eqref{eq:operator} by $B$ gives exactly the row sums, four transversion
+equalities, and two balance constraints in \eqref{eq:source}; solving for
+the parameters recovers every matrix satisfying those constraints.
+The matrix of $D_0$ in nucleotide coordinates has every entry $1/4$.
+Conjugating each of the other six single-entry operators using
+\eqref{eq:inverse} shows the stated bounds for $F_j$. Finally,
+$D_0=F_0$ and $D_j=4F_j-4F_0$ for $j>0$.
+\end{proof}
+
+The seven maps are used as a finite algebraic spanning family, not as
+stochastic transition matrices themselves. Positivity of the $F_j$ is what
+makes the span argument valid inside the actual source model.
+
+\section{A complete finite-state basis}
+
+For a word $w$ in $E,V,R,Y$ at the leaves, its conditional moment is computed
+backward: multiply the two child functions pointwise and then apply the
+incoming edge operator. For this calculation temporarily attach an incoming
+stem to the root as well.
+
+\begin{lemma}[Finite networks and removal of the root stem]\label{lem:network}
+Homogeneous linear relations among the leaf moments for all strictly
+positive source matrices are exactly the relations for all networks whose
+local operators are chosen from $D_0,\ldots,D_6$. The extra root stem does
+not change this invariant space.
+\end{lemma}
+\begin{proof}
+The network evaluation is multilinear in its local operators. Every source
+operator is $D_0+\sum_{j=1}^6p_{j-1}D_j$, and Proposition~\ref{prop:frame}
+expresses every $D_j$ as a linear combination of strictly positive source
+operators. Expanding at every edge proves both implications for arbitrary
+linear combinations of moments.
+
+For the root stem, a zero conditional relation stays zero after any linear
+operator is applied. Conversely choose the fixed strictly positive stem
+$M_*=(I+U)/2$, where every entry of $U$ is $1/4$. In our coordinates its
+operator is $\operatorname{diag}(1,1/2,1/2,1/2)$, hence injective. If all
+stemmed relations vanish, this particular stem forces the unstemmed
+conditional relation to vanish. Vanishing in every root state is equivalent
+to vanishing for every root distribution, since point masses are allowed.
+\end{proof}
+
+Pointwise multiplication in the observable basis satisfies
+\begin{equation}\label{eq:product}
+ E Z=Z,\quad V^2=E,\quad VR=R,\quad VY=-Y,\quad RY=0,
+ \qquad R^2=(E+V)/2,\quad Y^2=(E-V)/2.
+\end{equation}
+For a leaf word, record which nonzero output coordinates can be attained
+using an elementary network below its incoming stem. There are precisely
+five possible support types:
+\[
+ \OO=\varnothing,\quad \EE=\{E\},\quad \RR=\{R\},\quad
+ \YY=\{Y\},\quad \FF=\{E,V,R,Y\}.
+\]
+The leaf letters $E,R,Y,V$ have types $\EE,\RR,\YY,\FF$, respectively.
+Merge child types using the following table:
+\begin{center}
+\begin{tabular}{c|ccccc}
+ & $\OO$&$\EE$&$\RR$&$\YY$&$\FF$\\\hline
+$\OO$&$\OO$&$\OO$&$\OO$&$\OO$&$\OO$\\
+$\EE$&$\OO$&$\EE$&$\RR$&$\YY$&$\FF$\\
+$\RR$&$\OO$&$\RR$&$\FF$&$\OO$&$\FF$\\
+$\YY$&$\OO$&$\YY$&$\OO$&$\FF$&$\FF$\\
+$\FF$&$\OO$&$\FF$&$\FF$&$\FF$&$\FF$
+\end{tabular}
+\end{center}
+Let $\kappa_T(w)$ be the resulting root type.
+
+\begin{theorem}[Complete invariant coordinates]\label{thm:basis}
+A homogeneous relation $\sum_w v_w m_w=0$ among observable moments holds
+on the source model if and only if
+\[
+ v_w=0\quad\text{for every }w\text{ with }\kappa_T(w)\ne\OO.
+\]
+Consequently the zero-type words form a basis of the full moment-invariant
+space; there are no additional linear dependencies among the surviving words.
+\end{theorem}
+\begin{proof}
+Each elementary map selects one input coordinate and returns a multiple
+of one output coordinate. An elementary network therefore returns a scalar
+multiple of one basis vector. Equations~\eqref{eq:product}, followed by the
+seven possible incoming maps, give every entry of the table. Induction
+shows that the type records exactly the attainable nonzero output
+coordinates, including both the possibility and the impossibility claims.
+
+There is also a separation property. Fix one elementary network. Its
+pendant maps select a unique leaf word; the network is zero on every other
+word. If $\kappa_T(w)\ne\OO$, choose a network giving a nonzero output
+for $w$. Applying a proposed relation to that network isolates $v_w$ and
+forces $v_w=0$. Conversely, a zero-type word vanishes on every elementary
+network. Lemma~\ref{lem:network} transfers these statements to the strictly
+positive source model and removes the extra stem.
+\end{proof}
+
+\begin{proposition}[Ordinary pattern coordinates]\label{prop:coordinates}
+For a word $w$ and nucleotide pattern $x$, put
+$K_{w,x}=\prod_{\ell} w_\ell(x_\ell)$. The map
+\[
+ f_x=\sum_w v_wK_{w,x}
+\]
+is an invertible linear map from moment-relation coefficients to
+nucleotide-pattern-relation coefficients. It restricts to a linear
+isomorphism onto $\cI(T)$. In particular,
+\begin{equation}\label{eq:dimension-basis}
+ \dim\cI(T)=\#\{w:\kappa_T(w)=\OO\}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+The inverse kernel is the tensor product of the entries of $B^{-1}$ in
+\eqref{eq:inverse}. The two kernel products are identity matrices: this
+holds at a leaf by direct calculation and at a fork by separating the two
+finite sums. For literal nucleotide-pattern probabilities, the usual
+conditional recursion multiplies child probabilities and applies the
+matrix \eqref{eq:source}. Conjugation by $B$ and
+\eqref{eq:product} show inductively that the observable conditional moment
+is exactly $\sum_xK_{w,x}p_{x\mid i}$ in every root state $i$.
+Interchanging the finite sums gives
+$\sum_x f_xp_{x\mid i}=\sum_wv_wm_{w\mid i}$.
+The invertible coefficient map therefore preserves, in both directions,
+the full homogeneous invariant space. Theorem~\ref{thm:basis} gives
+\eqref{eq:dimension-basis}.
+\end{proof}
+
+\section{Counting without constructing invariants}
+
+Write $N_k(T)=\#\{w:\kappa_T(w)=k\}$, and let
+$S(T)=N_{\EE}(T)+N_{\RR}(T)+N_{\YY}(T)+N_{\FF}(T)$ be the number of
+surviving words. The three singleton types have particularly simple counts.
+
+\begin{lemma}[Singleton counts]\label{lem:singletons}
+For every rooted binary tree with $n$ leaves,
+$N_{\EE}=1$ and $N_{\RR}=N_{\YY}=n$.
+\end{lemma}
+\begin{proof}
+The only $\EE$ word has every leaf $E$. A word has type $\RR$ exactly
+when it has a single $R$ and every other leaf $E$: the table permits only
+$\EE\cdot\RR$ or $\RR\cdot\EE$ to produce $\RR$.
+The $\YY$ case is identical. This also proves the formulas by induction
+from the leaf counts.
+\end{proof}
+
+\begin{theorem}[Scalar count on every rooted shape]\label{thm:count}
+The full homogeneous invariant dimension is $I(T)=4^n-S(T)$, where
+\begin{equation}\label{eq:recurrence}
+ S(\text{leaf})=4,\qquad
+ S((L,R))=S(L)S(R)-2ab,\qquad a=|L|,\ b=|R|.
+\end{equation}
+It is computed by $n-1$ merges, each replacing the child pairs
+$(a,s),(b,t)$ with $(a+b,st-2ab)$.
+\end{theorem}
+\begin{proof}
+There are $S(L)S(R)$ pairs of surviving child words. The table kills
+exactly the pairs of types $(\RR,\YY)$ and $(\YY,\RR)$.
+Lemma~\ref{lem:singletons} counts $ab$ pairs of each kind. All other
+surviving pairs remain nonzero. This proves \eqref{eq:recurrence};
+Proposition~\ref{prop:coordinates} gives the dimension.
+The number of merges is zero at a leaf and one plus the two child counts
+at a fork, hence is $n-1$ by induction.
+\end{proof}
+
+This is a linear number of arithmetic merges, not a claim of linear bit
+complexity. The integer sizes grow with $n$. The accompanying Python utility
+implements \eqref{eq:recurrence} for a rooted binary Newick tree and returns
+the count with arbitrary-precision integers. It does not construct the
+$4^n$ tensor coordinates.
+
+For illustration, the invariant dimensions over all unordered rooted shapes
+are as follows. The quartet and five-leaf values agree with the source
+\cite[Sections 3--4]{NS92}; the remaining entries are evaluations of
+\eqref{eq:recurrence}.
+\begin{center}
+\begin{tabular}{crl}
+\toprule
+Leaves & Shapes & Invariant dimensions\\\midrule
+1&1&0\\
+2&1&2\\
+3&1&12\\
+4&2&54, 68\\
+5&3&224, 280, 308\\
+6&6&906, 1130, 1242, 1284, 1410, 1480\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{The unique minimum over rooted shapes}
+
+A rooted caterpillar is a rooted binary tree in which each internal vertex
+has at least one leaf child; left/right swaps and leaf labels are unrestricted.
+Define
+\[
+ U(n)=\frac{7\cdot4^n+6n+2}{9},\qquad g(n)=4^n-3n-1.
+\]
+
+\begin{lemma}[Extremal factorization]\label{lem:factor}
+For nonnegative integers $a,b$,
+\begin{equation}\label{eq:factor}
+ U(a+b)=U(a)U(b)-2ab+\frac{14}{81}g(a)g(b).
+\end{equation}
+Moreover $g(n)\geq0$ for every $n\geq0$, $g(1)=0$, and $g(n)>0$ for $n>1$.
+\end{lemma}
+\begin{proof}
+Expand both sides of \eqref{eq:factor} and use $4^{a+b}=4^a4^b$.
+The inequality $4^n\geq3n+1$ follows by induction. In the step to $n+1$,
+multiplying the previous lower bound by four gives a surplus $9n$ over
+$3(n+1)+1$, which is positive once $n\geq1$.
+\end{proof}
+
+\begin{theorem}[Sharp caterpillar minimum]\label{thm:minimum}
+Every rooted binary tree with $n\geq1$ leaves satisfies
+\begin{equation}\label{eq:minimum}
+ \dim\cI(T)\geq\frac{2\cdot4^n-6n-2}{9}.
+\end{equation}
+Equality holds if and only if $T$ is a rooted caterpillar. Thus the bound
+is attained for every $n$ and characterizes all minimizing shapes.
+\end{theorem}
+\begin{proof}
+We prove $S(T)\leq U(n)$. At a leaf, $S=U(1)=4$. Suppose the claim
+holds for children with $a,b$ leaves. Their survival counts are nonnegative,
+and $U$ is positive, so Theorem~\ref{thm:count} and
+Lemma~\ref{lem:factor} give
+\[
+ S(T)=S(L)S(R)-2ab\leq U(a)U(b)-2ab\leq U(a+b).
+\]
+If both $a,b>1$, the second inequality is strict because
+$g(a)g(b)>0$. If $a=1$ or $b=1$, its correction term is zero; since the
+leaf survival count is $4$, equality holds exactly when it holds for the
+other child. Induction gives precisely the rooted caterpillars, including
+the one-leaf tree. Finally $4^n-U(n)$ is the right side of
+\eqref{eq:minimum}. Attainment follows by recursively adjoining a leaf at
+the root.
+\end{proof}
+
+\section{Verification, attribution, and remaining scope}
+
+The Lean project defines the literal matrices, their strict stochastic
+domain, the ordinary nucleotide conditional-probability recursion, and its
+homogeneous annihilator space. Its proofs include the positive interpolation
+frame, root-stem equivalence, support automaton, isolation of each surviving
+word, inverse tensor coefficient maps, exact dimension, merge count, and
+sharp equality characterization. Every numbered result above is mapped
+to source declarations in \texttt{docs/claim-map.tsv}. No theorem assumes
+an unproved invariant count or an external completeness theorem.
+
+The proof files contain no added axioms or proof placeholders. Independent
+Palomar challenge statements contain intentional holes and do not import
+the solution. The source has been read and checked against the paper; Lean
+has not been run, so this is an uncompiled proof draft, not a claim of
+kernel verification or an executed transitive axiom audit.
+
+Independent exact checks verify the source parameterization, all seven
+positive interpolation matrices, all 25 support merges, the extremal
+factorization, and 596 columns of direct nucleotide-versus-observable
+conditional calculations. A separate Nguyen--Speed witness test identifies
+an $R/Y$ leaf pair with every other descendant of its least common ancestor
+labelled $E$. It agrees with the zero-type test on all 208,468 word/shape
+instances through seven leaves. These finite checks support the source
+review; the general statements rely on the proofs given above.
+
+The model is the balanced specialization of Nguyen--Speed, not a newly
+discovered invariant family. Focused literature searches did not locate the
+arbitrary-shape scalar count or the sharp caterpillar characterization;
+this is a bounded novelty assessment. No claim is made here for all fixed
+proportional-balance parameters, continuous-time restrictions, or a
+classification of maximizing shapes. The intersection over possible root
+positions remains a separate problem: its dimension cannot be obtained
+from the individual rooted dimensions alone. The source-access limitation
+for Fu--Li is recorded in the research notes and submission metadata.
+
+\paragraph{Acknowledgements and draft status.}
+This research and formalization draft was prepared with OpenAI
+ChatGPT/Codex assistance (GPT-6 Astra Pro), with mathematical source review,
+exact symbolic checks, and explicit paper--proof alignment. It has not
+undergone external peer review or Lean kernel verification.
+
+\begin{thebibliography}{9}
+\bibitem{FL92}
+Y.-X. Fu and W.-H. Li.
+Construction of linear invariants in phylogenetic inference.
+\emph{Mathematical Biosciences} 109(2), 201--228, 1992.
+\href{https://doi.org/10.1016/0025-5564(92)90045-X}{doi:10.1016/0025-5564(92)90045-X}.
+Abstract inspected at
+\href{https://pubmed.ncbi.nlm.nih.gov/1600286/}{PubMed 1600286}; full text
+unavailable in this research pass.
+
+\bibitem{NS92}
+T. Nguyen and T. P. Speed.
+A derivation of all linear invariants for a nonbalanced transversion model.
+\emph{Journal of Molecular Evolution} 35, 60--76, 1992.
+\href{https://doi.org/10.1007/BF00160261}{doi:10.1007/BF00160261}.
+Full text inspected in the May 1991 Berkeley Technical Report 301 version:
+\href{https://digicoll.lib.berkeley.edu/record/85535/files/301.pdf}{Berkeley report 301}.
+Section references in this paper refer to that report.
+
+\bibitem{catalogue}
+T.-A. Vu-Le. \emph{Phylogenetics open questions}, entry
+\texttt{fu1992-construction.1}, \texttt{questions.tsv}.
+\href{https://github.com/vltanh/phylogenetics-open-questions/blob/0960bcc7ac47dc7e28b8be676aaefecac5665507/questions.tsv}{Repository snapshot 0960bcc7}.
+\end{thebibliography}
+\end{document}
