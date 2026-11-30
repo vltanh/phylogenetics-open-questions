@@ -1,0 +1,294 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,microtype,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\C}{\mathcal C}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\FP}{\operatorname{FP}}
+\newcommand{\ES}{\operatorname{ES}}
+\newcommand{\ind}{\mathbf 1}
+\title{When Fair Proportion and Equal Splits Agree\\on Overlapping Cluster Systems}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026\\\small Catalogue question \texttt{moulton2024.5}: \textbf{Partial}}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a finite collection of nonempty clusters, the generalized Equal Splits index
+recursively distributes each cluster's weight among its maximal proper subclusters
+and uncovered taxa. We characterize exactly when it coincides with Fair Proportion
+for every strictly positive cluster weighting. The condition is a local equation
+in child incidences and cardinalities, and permits arbitrary overlapping clusters.
+It gives an exact recognition procedure and a finite family of positive score
+witnesses. If every singleton cluster is present, the same condition also
+characterizes agreement of rankings for every positive weighting: failure permits
+an explicit positive weighting with a strict pairwise ranking reversal.
+A four-taxon example shows that equality at a single positive weighting can occur
+by cancellation despite failure of the condition. Thus the broader weighted
+coincidence question remains open. The accompanying Lean proof source is reviewed
+but uncompiled; no kernel verification or external submission is claimed.
+\end{abstract}
+
+\section{Question and scope}
+
+Moulton, Spillner and Wicke~\cite[Section 8]{MSW24} ask for conditions under which
+pairs of cluster- or split-based diversity indices have equal scores. Their
+framework extends tree indices to collections of subsets. We study the particular
+pair Fair Proportion and their generalized Equal Splits index on arbitrary cluster
+systems. Our result concerns independence from the choice of weights. It does not
+classify all exceptional single weightings, other pairs of indices, or split-index
+coincidences.
+
+For rooted binary trees, Wicke and Steel~\cite[Theorem 4]{WS20} already characterize
+coincidence for all positive edge lengths by a tree-shape condition. Manson and
+Steel~\cite[Corollary 9]{MS23} relate the binary case to their space of diversity
+indices and discuss extending the argument beyond binary trees. Those tree results
+are prior work. The statement proved here uses the actual maximal-child relation
+of an unrestricted cluster system, including overlapping children. Its test uses
+only local incidences and cluster sizes, rather than first constructing and
+comparing two full index matrices.
+
+The repository and literature search is recorded in \texttt{REPOSITORY\_AUDIT.md}
+and \texttt{SOURCE\_AUDIT.md}. No prior repository attempt on this catalogue question
+was found at the recorded base commit. The bounded literature search did not find
+this unrestricted local criterion or the positive calibration theorem. This is
+not a certification of publication priority.
+
+\section{A local characterization}
+
+Let $X$ be a nonempty finite taxon set and $\C$ a finite family of nonempty subsets
+of $X$. The empty family is harmless. For $C\in\C$, define
+\[
+\ch(C)=\{D\in\C:D\subsetneq C,\ \nexists E\in\C:
+ D\subsetneq E\subsetneq C\},\quad
+\cl(C)=C\setminus\bigcup_{D\in\ch(C)}D,
+\]
+and $b_C=|\ch(C)|+|\cl(C)|$. Every nonempty $C$ has $b_C>0$: if it has no
+children, then $\cl(C)=C$. Put $u_C(x)=\ind_{x\in C}/|C|$.
+The Equal Splits coefficient $m_C(x)$ can be written as
+\begin{equation}\label{eq:rec}
+ m_C(x)=\frac{\ind_{x\in\cl(C)}+
+                    \sum_{D\in\ch(C)}m_D(x)}{b_C}.
+\end{equation}
+This recursion terminates because $|D|<|C|$ for every child $D$.
+The two scores at a weighting $w:\C\to\mathbb R$ are
+\[
+ \FP_w(x)=\sum_{C\in\C}w_Cu_C(x),\qquad
+ \ES_w(x)=\sum_{C\in\C}w_Cm_C(x).
+\]
+These are equations (4) and (19)--(20) of~\cite{MSW24}, with the equivalence of
+the recurrence formulations made explicit below.
+
+\begin{lemma}[Recursion and completeness]\label{lem:rec}
+Equation~\eqref{eq:rec} determines all coefficients uniquely. They vanish outside
+$C$, and $\sum_{x\in X}m_C(x)=\sum_{x\in X}u_C(x)=1$. Equation~\eqref{eq:rec}
+is equivalent to the original three cases: zero outside $C$, $1/b_C$ on
+$\cl(C)$, and $\sum_{D\in\ch(C)}m_D(x)/b_C$ on $C\setminus\cl(C)$.
+\end{lemma}
+\begin{proof}
+Induct on $|C|$. All children are smaller, giving existence and uniqueness by
+substitution. If $x\notin C$, it belongs neither to $\cl(C)$ nor to a child, so
+every term in~\eqref{eq:rec} is zero. If $x\in\cl(C)$, it belongs to no child,
+which gives the second of the three cases. The remaining case follows by setting
+the indicator to zero. Summing~\eqref{eq:rec} over taxa and interchanging the finite
+sums gives $(|\cl(C)|+|\ch(C)|)/b_C=1$ by induction. The sum of $u_C$ is
+$|C|/|C|=1$. Completeness is also established in~\cite[Theorem 6.3]{MSW24}; it is
+reproved here for the literal recursive definition used in the formal draft.
+\end{proof}
+
+Define the local residual, without recursively computed coefficients, by
+\begin{equation}\label{eq:balance}
+ B_C(x)=\ind_{x\in\cl(C)}+
+       \sum_{\substack{D\in\ch(C)\\x\in D}}\frac1{|D|}
+       -\frac{b_C}{|C|}\ind_{x\in C}.
+\end{equation}
+Call the family locally balanced if every $B_C(x)$ is zero. Taxa outside $C$
+automatically satisfy the equation.
+
+\begin{theorem}[Local criterion]\label{thm:local}
+For every finite cluster system, $m_C(x)=u_C(x)$ for all clusters and taxa
+if and only if the family is locally balanced.
+\end{theorem}
+\begin{proof}
+For necessity, substitute the uniform coefficients for $C$ and all its children
+into~\eqref{eq:rec} and multiply by $b_C$. This is exactly $B_C(x)=0$.
+For sufficiency, induct on $|C|$. The induction hypothesis replaces each child's
+coefficient in~\eqref{eq:rec} by $u_D(x)$. Equation~\eqref{eq:balance} then makes
+the numerator $b_Cu_C(x)$, so division gives $m_C(x)=u_C(x)$.
+\end{proof}
+
+\begin{theorem}[All positive weights]\label{thm:weights}
+The scores $\FP_w$ and $\ES_w$ coincide for every strictly positive weighting
+$w$ if and only if the family is locally balanced.
+\end{theorem}
+\begin{proof}
+The forward implication follows by coefficient isolation. Let $\mathbf1$ assign
+weight one to every cluster, and let $\mathbf1+e_C$ increase just cluster $C$ to
+two. Both weights are strictly positive. Subtracting the score identities at
+these two weights gives $m_C(x)=u_C(x)$. Apply Theorem~\ref{thm:local}.
+Conversely, equal coefficients give equal scores by summation. In fact, this
+direction holds for arbitrary real weights.
+\end{proof}
+
+\begin{corollary}[Finite score witnesses]\label{cor:probes}
+If the family is not locally balanced, then unequal scores occur at
+$\mathbf1$ or at $\mathbf1+e_C$ for some cluster $C$.
+\end{corollary}
+\begin{proof}
+If all these finitely many score vectors agreed, the subtraction argument in
+Theorem~\ref{thm:weights} would make every coefficient equal, a contradiction.
+\end{proof}
+
+\section{Rankings and a constructive reversal}
+
+Scores $p,q:X\to\mathbb R$ have the same ranking when
+$p(x)\le p(y)$ if and only if $q(x)\le q(y)$ for every pair, including ties.
+In this section assume that $\{x\}\in\C$ for every taxon $x$.
+
+\begin{lemma}[Singleton calibration]\label{lem:calibration}
+Both indices assign coefficient $\ind_{x=y}$ to cluster $\{y\}$.
+Consequently, adding $a_x$ to every singleton weight adds $a_x$ to both scores
+of taxon $x$, leaving their difference unchanged.
+\end{lemma}
+\begin{proof}
+A singleton has no nonempty proper subcluster, so its coefficient follows from
+\eqref{eq:rec}; the Fair Proportion assertion follows from its definition.
+Linearity of the finite sums proves the second assertion.
+\end{proof}
+
+\begin{theorem}[Positive calibration]\label{thm:calibration}
+Let $w$ be strictly positive, let $p(x)=\FP_w(x)$, and put
+$d(x)=\ES_w(x)-\FP_w(x)$. If $d(y)<d(x)$, define
+\[
+ K=1+\sum_{z\in X}|p(z)+d(z)/2|,\qquad
+ a_z=K-p(z)-d(z)/2.
+\]
+Increase the singleton weight of each $z$ by $a_z$ to obtain $v$.
+Then $v$ is strictly positive, $\FP_v(x)<\FP_v(y)$, and
+$\ES_v(y)<\ES_v(x)$.
+\end{theorem}
+\begin{proof}
+For every $z$, $p(z)+d(z)/2\le |p(z)+d(z)/2|<K$, so $a_z>0$.
+Lemma~\ref{lem:calibration} gives the exact expressions
+$\FP_v(z)=K-d(z)/2$ and $\ES_v(z)=K+d(z)/2$.
+The two strict inequalities now follow from $d(y)<d(x)$.
+\end{proof}
+
+\begin{corollary}[Universal ranking coincidence]\label{cor:ranks}
+If every singleton cluster is present, the following are equivalent:
+the family is locally balanced; the two indices have the same scores for every
+positive weighting; the two indices have the same rankings for every positive
+weighting. Whenever they fail, some strictly positive weighting gives a strict
+pairwise ranking reversal.
+\end{corollary}
+\begin{proof}
+Balance implies equal scores by Theorem~\ref{thm:weights}, hence equal rankings.
+Otherwise Corollary~\ref{cor:probes} supplies a positive weighting with a nonzero
+discrepancy vector $d$. Completeness gives $\sum_zd(z)=0$.
+A nonzero constant vector cannot have zero sum on a nonempty finite set, so
+$d(y)<d(x)$ for some pair. Theorem~\ref{thm:calibration} gives the reversal.
+\end{proof}
+
+\section{Equality at one weighting can cancel}
+
+\begin{proposition}[A four-taxon cancellation]\label{prop:cancellation}
+On $X=\{a,b,c,d\}$ take all four singletons, the four cycle edges
+$ab,bc,cd,da$, and all four triples as clusters. With every cluster weight equal
+to one, both indices give score $3$ to every taxon. The family is not locally
+balanced.
+\end{proposition}
+\begin{proof}
+Singleton and pair rows are uniform. In cyclic order, each triple has two
+edge children; its Equal Splits coefficients on its three taxa are
+$(1/4,1/2,1/4)$. Each taxon is the middle taxon once and an endpoint twice
+among the triples, receiving total triple weight $1$ under Equal Splits and
+$3\cdot(1/3)=1$ under Fair Proportion. Its singleton contributes $1$, and its
+two incident cycle edges contribute another $1$. Thus both scores are $3$.
+For $C=abc$ and $x=b$, the left side of the balance equation before subtracting
+is $1/2+1/2=1$, whereas $b_C/|C|=2/3$. The family fails the local criterion.
+\end{proof}
+
+This example prevents replacing ``every strictly positive weighting'' by ``one
+strictly positive weighting'' in Theorem~\ref{thm:weights} on arbitrary cluster
+systems. It also separates equal scores at one observed input from a guarantee
+that is stable across all possible weight assignments.
+
+\section{Exact implementation and verification boundary}
+
+\texttt{checks/recognize.py} accepts a taxon list, an explicit list of clusters,
+and optional rational weights. It constructs the maximal-child relation,
+evaluates~\eqref{eq:balance} exactly, reports fixed-input scores separately, and,
+when the singletons are present, constructs a positive ranking witness using
+Theorem~\ref{thm:calibration}. No optimization oracle is required.
+The recognizer can evaluate the local criterion without computing ES rows;
+the optional score and witness outputs use bottom-up recursion.
+
+For $m$ explicitly listed clusters on $n$ taxa, the direct implementation uses
+at most $m^3$ subset comparisons to find maximal children, each checkable in
+$O(n)$ time, and $O(m^2n)$ rational operations for the residuals and recursive
+rows. Thus it is a polynomial arithmetic procedure. This elementary source-level
+operation estimate is not a verified machine-cost or Python-refinement claim.
+All calculations use Python's exact rational arithmetic; floating-point weights
+are rejected. The equality and ranking theorems themselves allow real weights.
+
+An independent implementation of the original three-case recurrence checked all
+$32{,}902$ nonempty families on one through four taxa and $400$ reproducibly
+sampled families on five through seven taxa. The run checked $255{,}071$ rows and
+$2{,}273$ positive ranking witnesses, the cancellation example, and nine input
+regressions. These checks supplement the unrestricted mathematical arguments.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Paper result & Lean declaration(s), in \texttt{ClusterCoincidence}\\
+\midrule
+Lemma 2.1 & \texttt{esCoeff\_unique}, \texttt{esCoeff\_support},
+ \texttt{esCoeff\_source\_cases}, \texttt{es\_complete}, \texttt{uniform\_complete}\\
+Theorem 2.2 & \texttt{coefficients\_iff\_balanced}\\
+Theorem 2.3 / Corollary 2.4 & \texttt{positive\_scores\_iff\_balanced},
+ \texttt{unit\_or\_bump\_witness}\\
+Lemma 3.1 & \texttt{uniform\_singleton}, \texttt{es\_singleton},
+ \texttt{score\_singletonAdjust}\\
+Theorem 3.2 & \texttt{calibration\_positive}, \texttt{calibrated\_reversal}\\
+Corollary 3.3 & \texttt{positive\_ranking\_reversal},
+ \texttt{universal\_rankings\_iff\_balanced}\\
+Proposition 4.1 & \texttt{cancellation\_scores}, \texttt{cancellation\_not\_balanced}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The Lean source defines actual finite cluster sets and their maximal proper
+subclusters. The ES coefficients are constructed by well-founded recursion on
+cluster cardinality, not postulated by hypotheses. Independent Palomar Challenge
+statements use a literal copy of these definitions; the Solution imports the
+proof library. The manuscript's numbered mathematical claims have matching proof
+targets. The implementation, operation counts, and empirical validation are not
+formally refined to the executable source.
+
+\textbf{Status.} This is a \textbf{Partial} answer to the catalogue question.
+The remaining scope includes characterizing exceptional fixed-weight
+cancellations in overlapping systems and analogous criteria for other index
+pairs or split-based indices. The manuscript and proofs are AI-assisted, with
+agent source review. Lean compilation, elaboration, kernel checking, axiom audit
+execution, and the Palomar Comparator have not run. The package is prepared for
+those checks; it has not been externally submitted or accepted.
+
+\begin{thebibliography}{9}
+\bibitem{MSW24} V. Moulton, A. Spillner and K. Wicke.
+Phylogenetic Diversity Indices from an Affine and Projective Viewpoint.
+\emph{Bulletin of Mathematical Biology} 86 (2024), 103.
+\href{https://doi.org/10.1007/s11538-024-01332-x}{doi:10.1007/s11538-024-01332-x}.
+\bibitem{WS20} K. Wicke and M. Steel.
+Combinatorial properties of phylogenetic diversity indices.
+\emph{Journal of Mathematical Biology} 80 (2020), 687--715.
+\href{https://doi.org/10.1007/s00285-019-01438-0}{doi:10.1007/s00285-019-01438-0}.
+\bibitem{MS23} K. Manson and M. Steel.
+Spaces of Phylogenetic Diversity Indices: Combinatorial and Geometric Properties.
+\emph{Bulletin of Mathematical Biology} 85 (2023), 78.
+\href{https://doi.org/10.1007/s11538-023-01183-y}{doi:10.1007/s11538-023-01183-y}.
+\end{thebibliography}
+\end{document}
