@@ -30,6 +30,8 @@ end SingletonObstructions
 namespace SingletonObstructionsChallenge
 open SingletonObstructions
 
+variable {Taxon : Type*} [Fintype Taxon] [DecidableEq Taxon]
+
 theorem valid_remainder_iff_hits (d : Taxon → Taxon → ℚ)
     (K : Finset Taxon) :
     ValidOn d (Finset.univ \ K) ↔ Hits d K := by
