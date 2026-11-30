@@ -2,6 +2,8 @@
 
 **Status: Claimed for the explicitly defined raw directed deck.**
 
+Question: `vaniersel2018-leafreconstructibility.4`.
+
 For every finite acyclic directed network with at least four labelled leaves,
 each of indegree one, no unlabelled sink and no internal vertex of indegree
 one and outdegree one, at most three leaf cards determine the whole network.
@@ -33,6 +35,17 @@ on a third card.
   configuration and Palomar metadata.
 - `docs/SOURCES.md`: primary-source and repository audit.
 - `docs/VERIFICATION.md`: exact checks performed and paper-to-Lean map.
+- `SUBMISSION.md`: project entry points and the remaining formal verification commands.
+
+The independent decoder checks passed 6,542 round trips and 27,878 literal
+deletion/suppression comparisons, including parallel arcs and independently
+renamed cards. Static checks confirmed identical shared definitions and all
+13 Challenge/Solution theorem signatures; metadata passed the official v0.4
+schema. See the saved results in `checks/`.
+
+The theorem gives a **suitable** determining set of at most three cards. The
+decoder scans the full deck to select its witnesses; this is not a claim that
+any three cards or three arbitrary queries suffice.
 
 The Lean sources are **source-reviewed, uncompiled drafts**. Compilation,
 kernel replay, the axiom-dependency audit and Comparator/NanoDa execution have

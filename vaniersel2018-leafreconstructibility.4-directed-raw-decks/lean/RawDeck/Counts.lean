@@ -1,5 +1,7 @@
 import RawDeck.Defs
 
+open scoped BigOperators
+
 namespace RawDeck
 variable {x : ℕ}
 
@@ -180,6 +182,29 @@ theorem outdegree_suppress (G : Diagram) (hG : Valid G) (hx : x ∈ G.labels)
   by_cases hvq : v = q
   · subst v; simp [hpq, Ne.symm hpq, Nat.add_comm]
   · simp [hvq, Ne.symm hvq, hvp, Ne.symm hvp]
+
+/-- `lem:degrees`: raw deletion has no further directed (1,1) vertex to suppress. -/
+theorem card_no_unary (G : Diagram) (hG : Valid G) {x v : ℕ}
+    (hx : x ∈ G.labels) (hv : v ∈ (card G x).vertices)
+    (hi : indegree (card G x) v = 1) : outdegree (card G x) v ≠ 1 := by
+  have hiG : indegree G v = 1 := (indegree_card G hv).symm.trans hi
+  by_cases hs : suppresses G x
+  · have he : v ∈ G.vertices.erase (G.leafParent x) := by simpa [card,hs] using hv
+    obtain ⟨hne,hmem⟩ := Finset.mem_erase.mp he
+    rw [outdegree_suppress G hG hx hs hne]
+    exact hG.no_unary v hmem hiG
+  · intro ho
+    have hmem : v ∈ G.vertices := by simpa [card,hs] using hv
+    have hd := outdegree_nonsuppress G hx hs v
+    by_cases hp : G.leafParent x = v
+    · have hiP : indegree G (G.leafParent x) = 1 := by simpa [hp] using hiG
+      have hoP : outdegree G (G.leafParent x) = 2 := by
+        simp only [if_pos hp] at hd
+        rw [hp]
+        omega
+      exact hs ⟨hiP,hoP⟩
+    · simp only [if_neg hp,Nat.add_zero] at hd
+      exact hG.no_unary v hmem hiG (hd.symm.trans ho)
 
 end RawDeck
 

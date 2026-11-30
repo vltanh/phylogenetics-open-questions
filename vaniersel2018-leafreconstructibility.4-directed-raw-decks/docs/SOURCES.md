@@ -25,7 +25,7 @@ arcs. A full author manuscript was inspected at
 https://ueaeprints.uea.ac.uk/id/eprint/50279/2/submitted_main.pdf.
 
 Erdos, van Iersel and Jones, *Not all phylogenetic networks are
-leaf-reconstructible*, J. Math. Biol. 79 (2019), 1633-1649,
+leaf-reconstructible*, J. Math. Biol. 79 (2019), 1623-1638,
 DOI https://doi.org/10.1007/s00285-019-01405-9, Section 2.1 explicitly explains
 that rooted subnet restriction can remove many vertices, so those rooted
 counterexamples cannot simply be unrooted to obtain raw-deck counterexamples.

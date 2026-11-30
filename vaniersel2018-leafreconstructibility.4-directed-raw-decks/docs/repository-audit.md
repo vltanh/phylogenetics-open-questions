@@ -26,3 +26,7 @@ The catalogue already identifies `czabarka2017.4` and `vaniersel2018-leafreconst
 3. `vaniersel2018-leafreconstructibility.4`: directed raw leaf decks. No prior repository approach was found. The exact deletion convention is material: published counterexamples for cleaned subnet restrictions cannot silently be used for raw deletion cards.
 
 Each question is developed in a separate directory and pull request. Original mathematical claims, partial results, literature results and uncompiled formal drafts must be distinguished in the package status.
+
+## Publication-time refresh
+
+A final all-state PR search on 2026-11-29 (America/Chicago) inspected the 100 newest returned PRs through #332, including every PR after the initial #285 audit. Titles and bodies were checked for the three selected identifiers, Kelly/topological counting, directed raw decks, the four-leaf ternary target, and the proposed inducibility constant. The only matching new PRs were this investigation’s own #294 and #330. No competing approach to the selected questions was found in that refresh.

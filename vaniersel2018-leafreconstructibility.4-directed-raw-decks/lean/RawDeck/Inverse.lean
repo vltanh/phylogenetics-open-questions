@@ -42,11 +42,10 @@ theorem lift_suppressed {G H : Diagram} {e : Equiv.Perm ℕ} {x y : ℕ}
     · have hvc : v ∈ (card G x).vertices := by simp [card,hsg,hv,hvp,p]
       have hfv : f v = e v := hagree v hvc
       have hevc : e v ∈ (card H x).vertices := (he.vertices v).mp hvc
-      have hevH : e v ∈ H.vertices := by
-        simpa [card,hsh] using (Finset.mem_erase.mp (by
-          simpa [card,hsh] using hevc)).2
-      have hevr : e v ≠ r := by simpa [card,hsh,r] using
-        (Finset.mem_erase.mp (by simpa [card,hsh] using hevc)).1
+      have heverase : e v ∈ H.vertices.erase r := by
+        simpa [card,hsh,r] using hevc
+      have hevH : e v ∈ H.vertices := (Finset.mem_erase.mp heverase).2
+      have hevr : e v ≠ r := (Finset.mem_erase.mp heverase).1
       have hmaps : (G.parents v).map f = (G.parents v).map e := by
         apply map_congr_on
         intro u hu

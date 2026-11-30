@@ -1,8 +1,11 @@
 import Mathlib
 
+open scoped BigOperators
+
 /-! Finite directed multigraphs: internal names and labels are separate sorts.
 A label has exactly one parent. Internal parallel arcs are retained as repeated
 entries of the parent multiset. -/
+-- BEGIN SHARED DEFINITIONS
 namespace RawDeck
 
 structure Diagram where
@@ -42,18 +45,20 @@ def suppresses (G : Diagram) (x : ℕ) : Prop :=
 
 def redirect (p q v : ℕ) : ℕ := if v = p then q else v
 
-noncomputable def card (G : Diagram) (x : ℕ) : Diagram :=
-  let p := G.leafParent x
-  let q := predecessor G p
-  let S := if suppresses G x then G.vertices.erase p else G.vertices
-  { vertices := S
-    labels := G.labels.erase x
-    parents := fun v => if v ∈ S then
-      if suppresses G x then (G.parents v).map (redirect p q)
-      else G.parents v
-      else 0
-    leafParent := fun y => if suppresses G x then redirect p q (G.leafParent y)
-      else G.leafParent y }
+noncomputable def card (G : Diagram) (x : ℕ) : Diagram := by
+  classical
+  exact
+    let p := G.leafParent x
+    let q := predecessor G p
+    let S := if suppresses G x then G.vertices.erase p else G.vertices
+    { vertices := S
+      labels := G.labels.erase x
+      parents := fun v => if v ∈ S then
+        if suppresses G x then (G.parents v).map (redirect p q)
+        else G.parents v
+        else 0
+      leafParent := fun y => if suppresses G x then redirect p q (G.leafParent y)
+        else G.leafParent y }
 
 def Siblings (G : Diagram) (x y : ℕ) : Prop :=
   G.leafParent x = G.leafParent y
@@ -77,4 +82,5 @@ def remainder (G : Diagram) (x : ℕ) : Multiset ℕ :=
     ∑ y ∈ G.labels.erase x, {G.leafParent y}
 
 end RawDeck
+-- END SHARED DEFINITIONS
 
