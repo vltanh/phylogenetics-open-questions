@@ -1,0 +1,287 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\B}{\mathcal B}
+\newcommand{\E}{\mathcal E}
+\newcommand{\R}{\mathbb R}
+\title{The one-third binet guarantee remains sharp\\on dense thin inputs}
+\author{The-Anh Vu-Le}
+\date{Research draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Van Iersel, Moulton, de Swart, and Wu proved that every collection of binary
+level-1 binets has a compatible subcollection containing at least one third
+of its members. Their sharp example uses three conflicting binets on one
+pair, and they asked whether thin collections admit a better guarantee.
+We show that no larger uniform constant is possible, even for dense thin
+collections and even when the realizing network can have arbitrary level.
+For every $\varepsilon>0$ and all sufficiently large $n$, a collection with
+exactly one binet per taxon pair has fewer than
+$(1/3+\varepsilon)\binom n2$ agreements with every binary network.
+The proof combines the authors' triangle-reduction theorem with an explicit
+prefix code and a finite exponential-moment count. It also gives exact
+integer certificates and a random construction with a quantified failure
+bound. All new results have source-audited Lean proof drafts; compilation
+and kernel verification have not been performed.
+\end{abstract}
+
+\section{Question and the representation supplied by prior work}
+
+A binary level-1 binet on $\{x,y\}$ has one of three types:
+$T(x,y)$, $R(x;y)$, or $R(y;x)$. A collection is \emph{thin} when it contains
+at most one binet per pair, and \emph{dense} when it contains exactly one.
+Write $N=\binom n2$. A dense input is thus a ternary word on $N$ coordinates.
+An agreement is a pair on which a network's induced binet equals the input.
+
+Theorem~7 of van Iersel et al.~\cite{binets} guarantees at least $|\B|/3$
+agreements for every input. Their discussion asks whether restricting to
+thin collections improves this bound; this is catalogue question
+\texttt{vaniersel2017.4}. We settle this guarantee question negatively.
+An approximation ratio measured against the \emph{optimum}, instead of the
+number of input binets, is a different part of their question and remains open.
+
+Two results of the original paper supply the graph interpretation.
+Their Theorem~3 says that a thin collection of binary level-1 binets
+displayed by any binary network is displayed by a binary level-1 network.
+Their Lemma~4 replaces any such level-1 network by one whose cycles all have
+length three, preserving its entire binet collection. A triangle-only network
+has the following binary recursive presentation:
+\[
+ t=x,\qquad t=P(t_1,t_2),\qquad t=S(t_1,t_2).
+\]
+The operation $P$ joins two child networks below a tree root. Across its two
+children the binets have type $T$. The operation $S$ puts $t_1$ on the side
+of a triangle and $t_2$ below its reticulation. Across the children it gives
+$R(x;y)$ for $x$ in the first child and $y$ in the second.
+Within a child the profile is unchanged. This is the construction and local
+restriction law used in the cited triangle reduction.
+
+Consequently it suffices to bound agreements with these expressions on all
+$n$ labels. To make the counting argument simpler, our formal expression
+class is larger: it includes every binary expression with exactly $n$ leaf
+occurrences, with repetitions of labels allowed. Its profile is made total
+by the explicit recursive definition in \texttt{Defs.lean}; on expressions
+using each label once it is exactly the binet profile above. Enlarging the
+candidate class only strengthens the upper obstruction.
+
+\section{A small explicit family of candidate profiles}
+
+An expression is encoded in prefix order, with one token for each leaf label
+and two tokens for the operations $P,S$. Thus the alphabet has $n+2$ symbols.
+
+\begin{lemma}[Prefix cover]\label{lem:prefix}
+Every expression with $n$ leaf occurrences has a prefix code of length
+$2n-1$. A total stack decoder recovers that expression from its code.
+The profiles of all such expressions therefore have a covering family
+indexed by exactly
+\[
+ M_n=(n+2)^{2n-1}
+ \tag{1}
+\]
+codes. Codes may be redundant or malformed. Every code is assigned a profile
+by the total decoder; an empty final stack yields the constant tree profile.
+\end{lemma}
+\begin{proof}
+An $n$-leaf full binary tree has $n-1$ internal vertices. More directly,
+structural induction gives $|\operatorname{encode}(t)|+1=2\,\operatorname{leaves}(t)$.
+Decode from right to left with a stack: a leaf token pushes its leaf;
+an operation pops two expressions and pushes their combination.
+Induction gives the stronger identity
+\[
+ \operatorname{read}(\operatorname{encode}(t)\,u)
+   =t::\operatorname{read}(u)
+\]
+for every remaining word $u$. This proves the cover, including the exact
+decoding statement. There are $(n+2)^{2n-1}$ words of the stated length.
+\end{proof}
+
+The bound deliberately counts many duplicate and invalid profiles. No exact
+enumeration of network topologies or compatible binet profiles is required.
+In particular, the proof does not depend on resolving the separate network
+counting question \texttt{vaniersel2017.2}.
+
+\section{An exact finite obstruction certificate}
+
+For ternary words $x,y$ on a finite coordinate set $I$, let
+$A(x,y)=|\{i:x_i=y_i\}|$. Let $f:C\to\{0,1,2\}^I$ be an arbitrary finite
+indexed family, with $|I|=N$ and $|C|=M$. Repeated candidates are allowed.
+
+\begin{theorem}[Finite exponential count]\label{thm:count}
+For every real $a\geq1$, every word $y$, and every integer $k\geq0$,
+\begin{align}
+ \sum_x a^{A(x,y)}&=(a+2)^N, \tag{2}\\
+ |\{x:\exists c\in C,\ A(x,f(c))\geq k\}|\,a^k
+   &\leq M(a+2)^N. \tag{3}
+\end{align}
+In particular, if
+\[
+ M(a+2)^N<3^N a^k, \tag{4}
+\]
+some word $x$ satisfies $A(x,f(c))<k$ for every $c\in C$.
+\end{theorem}
+\begin{proof}
+For a fixed coordinate, summing the factor $a$ for the matching symbol and
+$1$ for each of the other two symbols gives $a+2$. Expanding the product of
+these sums proves (2), because the product for $x$ is $a^{A(x,y)}$.
+For every bad word, choose a candidate with at least $k$ agreements. Since
+$a\geq1$, its contribution to $\sum_c a^{A(x,f(c))}$ is at least $a^k$.
+Sum over bad words, enlarge to all words using nonnegativity, interchange
+the two finite sums, and apply (2). This proves (3). If every word were bad,
+(3) would contradict (4).
+\end{proof}
+
+\begin{theorem}[Finite binet obstruction]\label{thm:finite}
+Let $n\geq2$, $N=\binom n2$, and $a>1$. If
+\[
+ (n+2)^{2n-1}(a+2)^N<3^N a^k, \tag{5}
+\]
+there is a dense thin binet input on $n$ taxa for which every binary network
+has at most $k-1$ agreements. If the input is sampled by choosing independently
+and uniformly one of the three binets on every pair, the probability that
+this conclusion fails is at most
+\[
+ \frac{(n+2)^{2n-1}(a+2)^N}{3^N a^k}. \tag{6}
+\]
+\end{theorem}
+\begin{proof}
+Use the code-indexed family from Lemma~\ref{lem:prefix} in
+Theorem~\ref{thm:count}. Divide (3) by the number $3^N$ of equally likely
+inputs to obtain (6). Every level-1 profile is covered by the published
+triangle reduction. For an arbitrary-level binary network, take its
+subcollection of agreements with the input. This is a thin collection of
+binary level-1 binets. The cited Theorem~3 realizes all these agreements in
+a binary level-1 network, so allowing higher levels cannot evade the bound.
+\end{proof}
+
+The random construction takes $O(n^2)$ time to generate its input; this does
+not furnish an efficient algorithm for \emph{certifying} a sampled input's
+optimum. The certificate (5) proves existence and the success probability
+without listing a particular large obstruction.
+
+\section{The optimal constant on thin inputs}
+
+\begin{lemma}[Positive moment margin and negligible code entropy]\label{lem:margin}
+For $\varepsilon>0$, set
+\[
+ d(\varepsilon)=\left(\frac13+\varepsilon\right)\log(1+\varepsilon)
+                -\log\left(\frac{3+\varepsilon}{3}\right).
+\]
+Then $d(\varepsilon)>0$. For every fixed $\delta>0$, all sufficiently large
+$n$ satisfy
+\[
+ (2n-1)\log(n+2)<\delta\,\frac{n(n-1)}2. \tag{7}
+\]
+\end{lemma}
+\begin{proof}
+The standard real logarithm inequalities
+$\log(1+u)>2u/(u+2)$ for $u>0$ and $\log(1+v)\leq v$ give
+\[
+ d(\varepsilon)>
+ \left(\frac13+\varepsilon\right)\frac{2\varepsilon}{\varepsilon+2}
+       -\frac\varepsilon3
+ =\frac{5\varepsilon^2}{3(\varepsilon+2)}>0.
+\]
+For (7), use $\log(n+2)/(n+2)\to0$. Eventually this ratio is below
+$\delta/16$. For $n\geq2$, multiplication and $n+2\leq2n$ yield
+\[
+ (2n-1)\log(n+2)<\delta n^2/4\leq\delta n(n-1)/2.
+\]
+These logarithm inequalities and limit are standard library results;
+their specialization and the displayed comparison are proved in the Lean draft.
+\end{proof}
+
+\begin{theorem}[Sharp one-third guarantee]\label{thm:sharp}
+For every $\varepsilon>0$ and every sufficiently large $n$, there is a dense
+thin collection $\B$ of binary level-1 binets on $n$ taxa such that
+\[
+ |\B\cap\B(H)|<\left(\frac13+\varepsilon\right)|\B|
+ \qquad\text{for every binary phylogenetic network }H. \tag{8}
+\]
+Thus the largest uniform guaranteed fraction for thin collections is $1/3$,
+and the same is true when inputs are restricted to dense thin collections.
+\end{theorem}
+\begin{proof}
+Put $a=1+\varepsilon$, $N=\binom n2$, and
+$k=\lceil(1/3+\varepsilon)N\rceil$. Lemma~\ref{lem:margin} with
+$\delta=d(\varepsilon)$ gives
+\[
+ \log M_n+N\log(3+\varepsilon)
+  <N\log3+N(1/3+\varepsilon)\log(1+\varepsilon)
+  \leq N\log3+k\log(1+\varepsilon).
+\]
+Exponentiating proves (5). Theorem~\ref{thm:finite} gives fewer than $k$
+agreements. Since the agreement count is an integer, it is strictly below
+$(1/3+\varepsilon)N$, proving (8). The matching lower guarantee is the
+original authors' Theorem~7. This lower guarantee is used as published
+background, rather than presented as a new result.
+\end{proof}
+
+\section{Exact checks, formal scope, and remaining work}
+
+For rational $a=p/d>1$ and $0\leq k\leq N$, condition (5) is the integer
+inequality
+\[
+ (n+2)^{2n-1}(p+2d)^N<3^N p^k d^{N-k}. \tag{9}
+\]
+The supplied checker verifies, without floating-point arithmetic, the
+following certificates. The bound is on every binary network.
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Taxa $n$&Pairs $N$&Moment base $a$&Maximum agreements\\
+\midrule
+500&124750&98/51&61127\\
+1000&499500&18/11&224774\\
+2000&1999000&42/29&839579\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are existence certificates, not explicit stored input collections.
+The checker also verifies exponential moments, prefix encoding/decoding
+on all expressions through four leaves (including repeated labels), and
+finite bad-word inequalities by exhaustive enumeration.
+
+The Lean definitions use actual ternary words, their agreement count,
+binary expressions, prefix tokens, and the total decoder. The proof does
+not assume a small covering family: it constructs the cover and proves
+its size. The final formal theorem is the stronger expression-class form
+of (8). The passage to graph networks is exactly the published
+Theorem~3 and Lemma~4 described in Section~1. There is no dependence on a
+conjectured enumeration, a sampled frequency, or an unproved concentration
+hypothesis. README gives the statement-by-statement correspondence.
+
+\paragraph{Verification status.}
+The draft proof library and Palomar Solution contain complete source-level
+proofs without \texttt{sorry}, \texttt{admit}, or extra axioms. Challenge
+theorems have intentional placeholders. The parent and a parallel agent
+reviewed the mathematics and relevant Mathlib signatures. \textbf{Lean
+compilation, kernel checking, and Palomar comparison have not run.}
+The submission package is prepared; no external submission is claimed.
+
+\paragraph{Novelty and remaining questions.}
+The exponential-moment method and coding argument are standard tools.
+The proposed new result is their application to settle the thin-input
+guarantee asked in the original paper. Targeted searches found no earlier
+statement of this conclusion; this is a provisional novelty assessment.
+Better approximation ratios relative to the optimum, efficient explicit
+near-extremal constructions, and sharp finite-$n$ extremal values remain
+open. We make no approximation-hardness claim from the guarantee bound.
+
+\paragraph{Contributions.}
+The-Anh Vu-Le directed the research. OpenAI Codex generated the argument,
+Lean drafts, manuscript, checks, and packaging; a parallel agent reviewed
+the source proofs. No independent human or machine verification is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{binets}
+L. van Iersel, V. Moulton, E. de Swart, and T. Wu.
+\emph{Binets: Fundamental Building Blocks for Phylogenetic Networks}.
+Bulletin of Mathematical Biology 79 (2017), 1135--1154.
+\href{https://doi.org/10.1007/s11538-017-0275-4}{doi:10.1007/s11538-017-0275-4}.
+Theorem~3, Lemma~4, Theorem~7, and Section~8.
+\end{thebibliography}
+\end{document}
