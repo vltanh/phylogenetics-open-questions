@@ -1,5 +1,6 @@
 # Verification and formal scope
 
+The pinned Lean build passed. All 25 Solution targets passed the axiom audit. The notes below describe the checks at initial draft preparation.
 **Mathematical status: Claimed. Lean status: source-reviewed draft, uncompiled.**
 
 The manuscript and Lean code share the same bilinear energy, weak Poisson

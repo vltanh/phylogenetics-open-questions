@@ -49,6 +49,16 @@ namespace ConverseDomainChallenge
 open scoped BigOperators
 variable {V S S' A : Type*} [DecidableEq V] [Fintype S] [Fintype S']
 
+private theorem tailLaw_agrees (T : S → S → ℝ) (E : S → A → ℝ)
+    (w : List A) (s : S) : tailLaw T E w s = ConverseDomain.tailLaw T E w s := by
+  induction w generalizing s with
+  | nil => rfl
+  | cons a w ih => simp only [tailLaw, ConverseDomain.tailLaw, ih]
+
+private theorem wordLaw_agrees (π : S → ℝ) (T : S → S → ℝ) (E : S → A → ℝ)
+    (w : List A) : wordLaw π T E w = ConverseDomain.wordLaw π T E w := by
+  cases w <;> simp only [wordLaw, ConverseDomain.wordLaw, tailLaw_agrees]
+
 theorem valid_choice_exists (P : V → Finset V) (root : V)
     (hP : ∀ v, v ≠ root → (P v).Nonempty) :
     ∃ c, ValidChoice P root c := by
@@ -93,7 +103,7 @@ theorem tail_law_equiv (e : S ≃ S')
     (hE : ∀ s a, E' (e s) a = E s a)
     (w : List A) (s : S) :
     tailLaw T' E' w (e s) = tailLaw T E w s := by
-  exact ConverseDomain.tail_law_equiv e T E T' E' hT hE w s
+  simpa only [tailLaw_agrees] using ConverseDomain.tail_law_equiv e T E T' E' hT hE w s
 
 theorem word_law_equiv (e : S ≃ S')
     (π : S → ℝ) (T : S → S → ℝ) (E : S → A → ℝ)
@@ -103,6 +113,6 @@ theorem word_law_equiv (e : S ≃ S')
     (hE : ∀ s a, E' (e s) a = E s a)
     (w : List A) :
     wordLaw π' T' E' w = wordLaw π T E w := by
-  exact ConverseDomain.word_law_equiv e π T E π' T' E' hπ hT hE w
+  simpa only [wordLaw_agrees] using ConverseDomain.word_law_equiv e π T E π' T' E' hπ hT hE w
 
 end ConverseDomainChallenge

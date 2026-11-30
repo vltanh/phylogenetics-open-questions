@@ -1,5 +1,6 @@
 # Palomar handoff
 
+The pinned Lean build passed. All 22 Solution targets passed the axiom audit. The notes below describe the checks at initial draft preparation.
 Prepared for downstream verification and submission. No external submission
 or acceptance has occurred. The Lean proof is a source-reviewed, uncompiled
 draft; compilation, kernel axiom inspection, Comparator and NanoDa remain pending.

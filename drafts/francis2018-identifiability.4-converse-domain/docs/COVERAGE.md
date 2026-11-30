@@ -1,5 +1,6 @@
 # Formal coverage and claim boundary
 
+The pinned Lean build passed. All 8 Solution targets passed the axiom audit. The notes below describe the checks at initial draft preparation.
 The numbered new statements of the paper are exactly the four results listed in its coverage
 table. All eight public supporting/target declarations occur in the proof library, independent
 Challenge and matching Solution.

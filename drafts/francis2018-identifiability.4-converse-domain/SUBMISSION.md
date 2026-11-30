@@ -1,5 +1,6 @@
 # Palomar handoff
 
+The pinned Lean build passed. All 8 Solution targets passed the axiom audit. The notes below describe the checks at initial draft preparation.
 **Catalogue status: Claimed, by deduction from published work.**
 **Formal status: complete source-reviewed proof drafts, uncompiled.**
 

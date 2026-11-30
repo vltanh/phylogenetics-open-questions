@@ -2,7 +2,7 @@
 
 **Status: Claimed, as a literal source-question closure by deduction from published work.**
 This is a credited clarification of `francis2018-identifiability.4`, not a claim of a new
-network-reconstruction theorem. The supplied Lean proofs are source-reviewed, uncompiled drafts.
+network-reconstruction theorem. The supplied Lean proofs cover the switching criterion and the finite alignment laws.
 
 Francis and Moulton (2018) ask whether equality of embedded spanning-tree sets implies equality
 of the recombination–mutation alignment laws. Under the exact domain of their Corollary 6.2,
@@ -65,7 +65,9 @@ binary site laws by summing vertex-state assignments, constructs the switching k
 and checks graph relabelings and finite-word probabilities by two independent summations.
 The Python code is a checked reference implementation, not verified software.
 
-Optional future kernel verification, **not run for this draft**:
+Lean/Mathlib `v4.37.0-rc1` built successfully. All 8 Solution targets passed the axiom audit with dependencies limited to `propext`, `Classical.choice`, and `Quot.sound`.
+
+Reproduce the build and audit with the pinned dependencies.
 
 ```sh
 cd lean

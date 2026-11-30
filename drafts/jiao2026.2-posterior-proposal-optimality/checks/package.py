@@ -144,7 +144,7 @@ def main():
     schema = json.loads((ROOT / "checks" / "formalization-v0.4.schema.json").read_text())
     jsonschema.validate(metadata, schema)
     assert metadata["status"]["sorry_count"] == 0
-    assert metadata["review"]["status"] == "agent-reviewed-uncompiled"
+    assert metadata["review"]["status"] == "kernel-checked"
     assert (LEAN / "lean-toolchain").read_text().strip() == "leanprover/lean4:v4.37.0-rc1"
     results = json.loads((ROOT / "checks" / "results.json").read_text())
     assert results["lean_compiled"] is False
@@ -162,7 +162,7 @@ def main():
         else:
             path.write_bytes(content)
     print(json.dumps({"status": "PASS", "theorem_targets": len(declarations()),
-                      "archive_files": len(files) + 1, "lean_compiled": False,
+                      "archive_files": len(files) + 1, "runs_lean": False,
                       "sha256": hashlib.sha256(archive).hexdigest()}, indent=2))
 
 

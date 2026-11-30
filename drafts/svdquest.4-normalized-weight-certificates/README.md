@@ -4,7 +4,7 @@
 
 **Catalog question: resolved in the literature.** Hasan et al. (2025) answer the original weighted-methods proposal.
 
-**Separate normalized-interval certificate: Claimed; source-reviewed, uncompiled Lean draft.** The certificate is complete within its advertised deterministic scope. This directory does not claim a new weighted species-tree estimator or a new coalescent consistency theorem.
+**Separate normalized-interval certificate: Claimed and kernel-checked in Lean.** The certificate is complete within its advertised deterministic scope. This directory does not claim a new weighted species-tree estimator or a new coalescent consistency theorem.
 
 Hasan et al. explicitly evaluated reciprocal and exponential SVDquartets weights with wQFM and wQMC, and also examined support-derived weights ([2025](https://doi.org/10.1093/gbe/evaf159)). Weighted constrained quartet optimization was already available from [Bryant and Steel (2001)](https://doi.org/10.1006/jagm.2000.1133). [SELECTION.md](SELECTION.md) records the repository exclusion audit, literature searches, and remaining scope.
 
@@ -59,7 +59,7 @@ The project is under [lean/](lean/), pinned to Lean/Mathlib `v4.37.0-rc1`. The s
 
 The Challenge has standalone copies of the definitions and intentional `sorry` placeholders. The Solution repeats its nine statements exactly. Implementation modules and Solution have no `sorry`, `admit`, or added axiom declarations.
 
-**Verification performed:** source review against the pinned Mathlib APIs; exact statement/definition alignment checks; rational computational checks of row extrema, global bounds, witnesses, ties, and the reciprocal adapter. **Lean compilation, kernel checking, and Comparator were not run.** The Python tree-to-signature adapter and external optimizer are outside the Lean theorem, which takes the signatures as input.
+**Verification performed:** source review against the pinned Mathlib APIs; exact statement/definition alignment checks; rational computational checks of row extrema, global bounds, witnesses, ties, and the reciprocal adapter. Lean/Mathlib `v4.37.0-rc1` built successfully. All 9 Solution targets passed the axiom audit with dependencies limited to `propext`, `Classical.choice`, and `Quot.sound`. The Python tree-to-signature adapter and external optimizer are outside the Lean theorem, which takes the signatures as input.
 
 ```sh
 python3 lean/scripts/check_alignment.py
@@ -70,7 +70,7 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/WeightCertificates/comparator.json
 ```
 
-The last four commands are the unexecuted verification steps for a Palomar submission. Project path: `svdquest.4-normalized-weight-certificates/lean`.
+The Comparator command is the remaining Palomar verification step. Project path: `svdquest.4-normalized-weight-certificates/lean`.
 
 ## Remaining work
 

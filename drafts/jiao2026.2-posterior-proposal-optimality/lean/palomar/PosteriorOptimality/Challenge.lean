@@ -27,7 +27,7 @@ def varianceValue {V : Type*} [AddCommGroup V] [Module ℝ V]
     (f : V →ₗ[ℝ] ℝ) (u : V) (stationaryVariance : ℝ) : ℝ :=
   2 * f u - stationaryVariance
 
-def flowEnergy {I : Type*} [Fintype I]
+noncomputable def flowEnergy {I : Type*} [Fintype I]
     (c : I → I → ℝ) (u : I → ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∑ i, ∑ j, c i j * (u i - u j) ^ 2
 

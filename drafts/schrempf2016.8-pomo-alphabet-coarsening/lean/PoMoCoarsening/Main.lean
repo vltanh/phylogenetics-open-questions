@@ -59,7 +59,7 @@ theorem lumpable_iff (hN : 2 ≤ N) :
   · intro h
     constructor
     · intro a b hab d hd
-      have hobs : observe f (Sum.inl a : State A N) = observe f (Sum.inl b) := by
+      have hobs : observe f (Sum.inl a : State A N) = observe f (Sum.inl b : State A N) := by
         simp [observe, hab]
       have he := h (Sum.inl a) (Sum.inl b) trivial trivial hobs (test d)
       change boundaryAction q f N a (test d) = boundaryAction q f N b (test d) at he

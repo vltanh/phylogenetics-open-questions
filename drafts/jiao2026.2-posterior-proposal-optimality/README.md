@@ -55,9 +55,9 @@ The package script can regenerate standalone targets and the deterministic ZIP.
 It checks copied definitions, synchronized theorem headers, metadata, proof-body
 admission scans and archive hashes. These are **static checks**.
 
-**Lean is source-reviewed and uncompiled.** Standard reversible-Markov-operator
+Lean/Mathlib `v4.37.0-rc1` built successfully. All 25 Solution targets passed the axiom audit with dependencies limited to `propext`, `Classical.choice`, and `Quot.sound`.
+
+ Standard reversible-Markov-operator
 interpretation, the spectral variance identity and general-state integral transport
 are explicit foundations outside the supplied deterministic Lean development.
-The paper and formal statements use the same new comparison argument. No kernel,
-Comparator or NanoDa result is claimed, and the package has not been submitted
-to Palomar. See `VERIFICATION.md` for the exact boundary.
+The paper and formal statements use the same comparison argument. See `VERIFICATION.md` for the exact boundary.

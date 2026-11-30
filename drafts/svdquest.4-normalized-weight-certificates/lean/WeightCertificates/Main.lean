@@ -64,7 +64,7 @@ theorem otherEndpoint_mem {a b lo hi : ℝ} (h : lo ≤ hi) :
 
 theorem third_ne (a b : Fin 3) (h : a ≠ b) :
     third a b ≠ a ∧ third a b ≠ b := by
-  fin_cases a <;> fin_cases b <;> norm_num [third] at h ⊢
+  fin_cases a <;> fin_cases b <;> first | contradiction | decide
 
 theorem row_sum (r : Row) (a b : Fin 3) (h : a ≠ b) :
     r 0 + r 1 + r 2 = r a + r b + r (third a b) := by

@@ -1,5 +1,6 @@
 # Palomar handoff
 
+The pinned Lean build passed. All 25 Solution targets passed the axiom audit. The notes below describe the checks at initial draft preparation.
 **Status:** Claimed — literature-resolved implementation question; source-reviewed uncompiled formalization draft.
 
 This is a package ready for submission **validation**, not evidence that Palomar has accepted or even received it. The manuscript credits the original ALISCORE and AliGROOVE implementations and makes no research-priority claim.

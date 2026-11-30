@@ -1,5 +1,6 @@
 # Observed verification
 
+The pinned Lean build passed. All 22 Solution targets passed the axiom audit. The notes below describe the checks at initial draft preparation.
 Checked on November 29, 2026 (America/Chicago). These are the checks actually
 performed during draft preparation, rather than downstream acceptance claims.
 

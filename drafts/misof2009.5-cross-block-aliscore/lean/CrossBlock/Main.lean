@@ -147,7 +147,8 @@ theorem one_vs_many_not_flagged (b : ℕ) (hb : 3 ≤ b) :
 theorem imbalance_example :
     globalBinaryMean 1 4 = 1 / 5 ∧
     binaryMedian (withinCount 1 4) (crossCount 1 4) = 1 := by
-  norm_num [globalBinaryMean, withinCount, crossCount, binaryMedian, binaryEntry]
+  have hchoose : Nat.choose 4 2 = 6 := by decide
+  norm_num [globalBinaryMean, withinCount, crossCount, binaryMedian, binaryEntry, hchoose]
 -- END TARGET
 
 -- BEGIN TARGET replication_cell_forced
@@ -229,7 +230,7 @@ theorem double_count_positive (a : ℕ) (i k : Fin a) : 0 < doubleCount i k := b
 /-- Paper Lemma 8. -/
 theorem cast_double_count (a : ℕ) (i k : Fin a) :
     (doubleCount i k : ℚ) = doubleWeight i k := by
-  by_cases h : k = i <;> simp [doubleCount, doubleWeight, h]
+  by_cases h : k = i <;> norm_num [doubleCount, doubleWeight, h]
 -- END TARGET
 
 -- BEGIN TARGET double_weight_sum

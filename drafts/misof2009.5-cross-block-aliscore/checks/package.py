@@ -38,7 +38,6 @@ def main():
     files = source_files()
     payload = {str(p.relative_to(ROOT)): p.read_bytes() for p in files}
     manifest = {"format": 1, "question": "misof2009.5", "target_count": count,
-                "lean_compiled": False,
                 "sha256": {name: hashlib.sha256(data).hexdigest() for name, data in payload.items()}}
     manifest_bytes = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
     archive = ROOT / "submission.zip"

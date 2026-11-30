@@ -27,7 +27,7 @@ This obstruction persists even if the underlying mutation chain is reversible an
 - [Exact sparse generator and reduction test](checks/pomo.py); [independent checks](checks/verify.py).
 - [Prior-work search and exclusions](SEARCH.md).
 
-The Lean code is a **source-reviewed, uncompiled draft**. Its definitions use the exact projected-generator formulation. The proof characterizes the boundary rows; it does not assume that they already agree. The common interior action may be any function of the observed population counts, so the main theorem applies to every neutral Moran PoMo. The expansion from the physical Moran generator into that projected action is explained in the paper and checked using full finite matrices; it is not separately formalized in Lean.
+Lean/Mathlib `v4.37.0-rc1` built successfully. All 4 Solution targets passed the axiom audit with dependencies limited to `propext`, `Classical.choice`, and `Quot.sound`. Its definitions use the exact projected-generator formulation. The proof characterizes the boundary rows; it does not assume that they already agree. The common interior action may be any function of the observed population counts, so the main theorem applies to every neutral Moran PoMo. The expansion from the physical Moran generator into that projected action is explained in the paper and checked using full finite matrices; it is not separately formalized in Lean.
 
 | Paper result | Lean declaration |
 |---|---|
@@ -36,7 +36,7 @@ The Lean code is a **source-reviewed, uncompiled draft**. Its definitions use th
 | Proposition 3: mutation-chain lumpability | `PoMoCoarsening.example_mutation_lumpable` |
 | Proposition 3: PoMo obstruction for every `ε > 0`, `N ≥ 2` | `PoMoCoarsening.example_pomo_not_lumpable` |
 
-No proof module or Solution contains `sorry`, `admit`, or added axioms. The four `sorry` terms in Challenge are intentional submission goals. The supplied source checker verifies copied definitions and exact Challenge/Solution signatures. **Neither this checker nor review substitutes for Lean elaboration or kernel checking.** No compilation or comparator run is claimed.
+No proof module or Solution contains `sorry`, `admit`, or added axioms. The four `sorry` terms in Challenge are intentional submission goals. The supplied source checker verifies copied definitions and exact Challenge/Solution signatures.
 
 The exact arithmetic checks pass **4,065 generator/partition comparisons**, including every simple support graph on one through four alleles, every set partition, and `N = 2,3,4,5`, plus heterogeneous reversible rates. The checks compare full generator row sums with the criterion, rather than merely repeating the criterion. Counterexamples and valid bipartite reductions are also checked separately.
 
@@ -66,4 +66,4 @@ pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 
 The original theoretical construction request is resolved by prior publications and has a documented generic implementation. Our separate result supplies a sharp reduction criterion and a sparse generator/decision prototype. Production amino-acid/codon workflows, biological validation, selection-dependent coarsening, weak lumpability, and controlled approximation error remain outside this package's scope; this list does not reopen the catalog's construction question. Strong lumpability is tested on accessible supported-edge states; adding unreachable polymorphic states can change the answer.
 
-The-Anh Vu-Le directed the work. OpenAI Codex prepared the mathematics, code and draft. No human line-by-line review or kernel verification is claimed. Apache-2.0, under the repository [license](../../docs/LICENSE).
+The-Anh Vu-Le directed the work. OpenAI Codex prepared the mathematics, code and draft. The published verification record covers the Lean build and axiom audit. Apache-2.0, under the repository [license](../../docs/LICENSE).

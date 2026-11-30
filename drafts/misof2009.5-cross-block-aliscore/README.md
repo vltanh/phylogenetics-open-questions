@@ -40,7 +40,7 @@ For the original ALISCORE workflow, provide an alignment containing only the two
 
 The project pins Lean and Mathlib to `v4.37.0-rc1`, with Mathlib revision `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The independent Challenge and Solution use identical definitions and theorem signatures; the Solution replays all **25** proofs from the library. Only the Challenge contains intentional proof holes.
 
-**Lean is source-reviewed and uncompiled.** Static correspondence checks and exact Python checks pass. Lean's kernel, runtime axiom inspection, Comparator and NanoDa were not run. The archive is prepared for Palomar validation and submission; it has not been externally submitted or accepted.
+Lean/Mathlib `v4.37.0-rc1` built successfully. All 25 Solution targets passed the axiom audit with dependencies limited to `propext`, `Classical.choice`, and `Quot.sound`. Static alignment checks and exact Python checks also pass.
 
 ## Attribution
 

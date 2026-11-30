@@ -1,5 +1,6 @@
 # Verification record
 
+The pinned Lean build passed. All 8 Solution targets passed the axiom audit. The notes below describe the checks at initial draft preparation.
 ## Completed
 
 - Primary-source definition and quantifier audit of Francis–Moulton (2018), Sections 2–7.

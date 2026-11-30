@@ -1,9 +1,5 @@
-module
-
-public meta import Lean.Elab.Command
-import all ConverseDomain.Defs
-import all ConverseDomain.Main
-import all ConverseDomain.Solution
+import Lean.Elab.Command
+import ConverseDomain.Solution
 
 open Lean Elab Command
 

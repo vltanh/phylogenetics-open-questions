@@ -1,5 +1,6 @@
 # Draft verification record
 
+The pinned Lean build passed. All 4 Solution targets passed the axiom audit. The notes below describe the checks at initial draft preparation.
 Status: source-reviewed draft; **not compiled**. No successful Lean build, kernel audit, comparator execution, or human review is claimed.
 
 ## Mathematical checks

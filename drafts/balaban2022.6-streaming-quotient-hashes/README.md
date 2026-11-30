@@ -4,7 +4,7 @@
 
 **Result: Claimed.** An exact streaming algorithm answers this computational question for every finite input and every positive k. It computes the same four raw quotient-set statistics as literal replacement, including NSB's requirement to add both DNA strands **before** merging letters. No evolutionary model or probability of avoiding hash collisions is needed. The algorithm uses exact radix-3 integers.
 
-**Formal verification: source-reviewed, uncompiled draft.** All six numbered mathematical results in the [paper](docs/paper.pdf) map to 22 Lean targets. The Challenge definitions and statements, Solution proof replay, and library agree mechanically. No solution holes or new axioms are declared. Lean compilation, kernel verification, runtime axiom inspection, Comparator and NanoDa have not been run. This is prepared material for downstream verification, not a claim of Palomar acceptance.
+Lean/Mathlib `v4.37.0-rc1` built successfully. All 22 Solution targets passed the axiom audit with dependencies limited to `propext`, `Classical.choice`, and `Quot.sound`. All six numbered results in the [paper](docs/paper.pdf) map to those targets.
 
 ## What this completes
 

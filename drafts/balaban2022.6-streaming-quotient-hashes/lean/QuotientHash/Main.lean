@@ -171,7 +171,8 @@ theorem strand_shortcut_counterexample :
     jaccard (literalSet .AC { [Base.A] }) (literalSet .AC { [Base.C] }) = 1 / 3 ∧
     jaccard (oneStrandLiteral .AC { [Base.A] })
       (oneStrandLiteral .AC { [Base.C] }) = 1 := by
-  decide
+  norm_num [jaccard, literalSet, oneStrandLiteral, twoStrands,
+    reverseComplement, complement, replace, Finset.union_insert, Finset.insert_inter]
 
 theorem alphabet_lower_bound {β : Type*} [Fintype β] (k : ℕ)
     (e : (Fin k → Fin 3) → β) (he : Function.Injective e) :

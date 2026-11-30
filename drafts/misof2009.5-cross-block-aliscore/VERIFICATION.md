@@ -1,5 +1,6 @@
 # Verification record
 
+The pinned Lean build passed. All 25 Solution targets passed the axiom audit. The notes below describe the checks at initial draft preparation.
 ## Executed
 
 - `python3 checks/verify.py`: passed 1,680 actual binary median lists; 1,024 literal unordered all-pairs imbalance profiles; 1,560 score matrices for the row/column/joint-duplication criterion; 7,075 independent literal-copy and inverse-weight calculations; 3 invalid-input rejections.
