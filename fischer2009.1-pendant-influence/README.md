@@ -1,5 +1,7 @@
 # When a longer leaf edge improves ancestral parsimony
 
+**Result: Partial.** The one-edge binary symmetric model is classified completely; the broader catalogue question remains open.
+
 Question **fischer2009.1** (Fischer–Thatte, 2009) asks for a quantitative or algorithmic account of long leaf edges in ancestral reconstruction by maximum parsimony. This package gives a complete classification for varying one pendant edge in their original binary symmetric model.
 
 - A root-adjacent pendant edge always loses accuracy when lengthened; its coefficient with respect to retention is `(1 + sibling ambiguity)/4`, between `1/4` and `1/2`.
@@ -12,7 +14,7 @@ Question **fischer2009.1** (Fischer–Thatte, 2009) asks for a quantitative or a
 
 The rooted topology, root, other edge parameters, and uniform tie rule remain fixed in an edge comparison. The result covers arbitrary finite tree sizes and shapes. It is about ancestral-state reconstruction, not estimation of the unknown gene-tree topology. The original Fitch probability recurrences, previous taxon-removal examples, and the earlier repository's three-leaf formula are credited. The new claim is the all-topology pendant classification and signed all-edge analysis.
 
-The broad catalogue question should remain **partial**: optimal taxon selection, simultaneous clock-preserving changes, and a multistate classification remain open here. [Research log](RESEARCH_LOG.md) records excluded work and sources.
+The broad catalogue question should remain **Partial**: optimal taxon selection, simultaneous clock-preserving changes, and a multistate classification remain open here. [Research log](RESEARCH_LOG.md) records excluded work and sources.
 
 ## Verification
 
