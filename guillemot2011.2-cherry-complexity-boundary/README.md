@@ -1,5 +1,9 @@
 # The complexity jump from one cherry to two in MUL-tree reconstruction
 
+**Result status: Partial.** The draft proves an unrestricted common-anchor characterization and a sharp two-cherry hardness boundary. The catalogue asks for a broader classification of useful structural restrictions, which remains incomplete.
+
+This label records coverage of the catalogue question. The Lean source is reviewed and uncompiled; kernel acceptance, external expert review and Palomar submission remain pending.
+
 **Question:** `guillemot2011.2`, a structural subproblem of SMRT in the tree-characterization family. This package gives an all-size characterization and a sharp hardness boundary. It does not claim to classify all tractable MUL-tree classes.
 
 For a loopless digraph `D = (V,A)`, introduce one new anchor `z` and the triplets
