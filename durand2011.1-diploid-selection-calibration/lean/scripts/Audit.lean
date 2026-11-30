@@ -1,0 +1,35 @@
+import DSelection.Main
+
+#print axioms DSelection.pattern_factorization
+#print axioms DSelection.local_contrast
+#print axioms DSelection.finite_spectrum_reduction
+#print axioms DSelection.physical_spectrum_reduction
+#print axioms DSelection.spectrum_moments_pos
+#print axioms DSelection.endpoint_gaps
+#print axioms DSelection.bounds_increasing
+#print axioms DSelection.bounds_decreasing
+#print axioms DSelection.interpolate_endpoints
+#print axioms DSelection.moments_realized
+#print axioms DSelection.moment_to_locus
+#print axioms DSelection.spectrum_independent_iff
+#print axioms DSelection.constant_spectrum_iff
+#print axioms DSelection.inverse_odds_correction
+#print axioms DSelection.finite_correction
+#print axioms DSelection.multiplicative_selection
+#print axioms DSelection.tilt_composition
+#print axioms DSelection.cumulative_selection_formula
+#print axioms DSelection.tilt_pattern_ratio
+#print axioms DSelection.dose_contrast
+#print axioms DSelection.finite_dose_ratio
+#print axioms DSelection.two_sided_ratio
+#print axioms DSelection.two_sided_contrast
+#print axioms DSelection.finite_two_sided_ratio
+#print axioms DSelection.every_interior_contrast
+#print axioms DSelection.informative_probability
+#print axioms DSelection.word_mass_formula
+#print axioms DSelection.pair_pattern_difference
+#print axioms DSelection.two_sister_three_point_iff
+#print axioms DSelection.two_sister_all_frequencies_iff
+#print axioms DSelection.two_sister_interior_iff
+#print axioms DSelection.pair_pattern_ratio_iff
+#print axioms DSelection.two_sister_universal_iff
