@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype,needspace}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Parts}{\mathcal P}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\title{Exactly calibrated expert partition priors on forests}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft; author review pending}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An expert may specify probabilities that selected pairs of sampled individuals
+belong to the same species. We construct a normalized prior on all set partitions
+that reproduces every specified probability when the selected pairs form a
+forest. The entire vector of specified equality indicators has its prescribed
+independent Bernoulli law, including probabilities zero and one. The correction
+divides each product weight by the number of partitions with its equality
+pattern. Forests are exactly the graphs for which every binary equality pattern
+is realizable. For a spanning tree, the correction is the Bell number indexed by
+the number of unequal edges. An exact finite sampler uses a quadratic-size
+integer recurrence and has no Markov-chain convergence requirement.
+This is a \textbf{Partial} response to catalogue question \texttt{jones2014.3}
+(repeated as \texttt{jones2017.3}): arbitrary dense elicitation and integration
+into a full STACEY analysis remain open tasks. Graphical Bell counts and generic
+finite-fiber probability transport are established mathematics; the contribution
+is their explicit calibration and sampling application to this question.
+\end{abstract}
+
+\section{Question, prior work, and scope}
+Jones asked how taxonomists' information could be encoded in a prior on species
+delimitations~\cite{jones2014,jones2017}. A delimitation is a partition of a finite
+set of individuals. The number of such partitions is a Bell number, so directly
+eliciting one probability for each partition becomes impractical.
+
+A subsequent note by Jones~\cite{jones2016} already proposes combining pairwise
+information using products over spanning trees, with a matrix-tree calculation
+for an unnormalized score. The note explicitly reports that the resulting
+pairwise probabilities can differ from the inputs. Thus the broad request for an
+expert-informed prior was partially addressed in the literature. We address the
+more specific requirement of \emph{exact calibration} on a chosen forest of
+elicited pairs. Jones' construction and the existence of expert priors are not
+new claims of this manuscript.
+
+The forest has sampled individuals as vertices and elicited pairs as edges.
+It is not a species tree, and its partition blocks need not be connected.
+Unspecified pairs may share a species even when the path between them contains
+inequality edges. Graphical Stirling and Bell numbers count the required
+completions; their forest formulas are classical~\cite{galvin2013}.
+
+\section{Equality patterns and their obstruction}
+Let $G=(V,E)$ be a finite simple undirected graph. Write $\Parts(V)$ for its set of
+set partitions. For $P\in\Parts(V)$ define
+\[
+ I_e(P)=\one\{u\text{ and }v\text{ lie in the same block of }P\},\qquad e=\{u,v\}.
+\]
+A partition has \emph{pattern $A\subseteq E$} if its equal edges are exactly $A$.
+Let $C_G(A)$ count these partitions. Isolated vertices are components of $(V,A)$.
+
+\begin{theorem}[Feasible patterns]\label{thm:pattern}
+A pattern $A\subseteq E$ is realizable if and only if no edge of $E\setminus A$
+has endpoints connected by edges of $A$.
+\end{theorem}
+\begin{proof}
+If a partition realizes $A$, all vertices of an $A$-path lie in one block by
+transitivity. Its endpoints cannot also form an unequal edge. Conversely, use
+the connected components of $(V,A)$ as the blocks. Every edge in $A$ is equal;
+under the stated condition every remaining edge is unequal.
+\end{proof}
+
+\begin{theorem}[The universally feasible graphs]\label{thm:forest}
+Every pattern $A\subseteq E$ is realizable if and only if $G$ is a forest.
+Consequently forests admit every assignment of edge marginal probabilities in
+$[0,1]^E$, whereas a graph with a cycle does not admit every such assignment.
+\end{theorem}
+\begin{proof}
+In a forest the endpoints of an edge cannot be connected without using that
+edge, so Theorem~\ref{thm:pattern} applies for every $A$. If $G$ contains a cycle,
+declare one cycle edge unequal and all other cycle edges equal. The unequal edge
+has an equal-edge path between its endpoints, so the pattern is impossible.
+This gives an impossible marginal assignment by setting those probabilities to
+zero and one: each prescribed event would have to hold almost surely.
+The calibrated prior below supplies every marginal assignment on a forest.
+\end{proof}
+
+The assertion concerns \emph{every} assignment. Some cyclic assignments are
+feasible: mixing the one-block and all-singleton partitions with equal weights
+gives marginal $1/2$ on every edge. Those indicators are dependent. A fully
+supported independent edge law is impossible on a cyclic graph, since it would
+assign positive probability to the impossible pattern just constructed.
+
+\section{A finite-fiber calibration identity}
+\begin{lemma}[Uniform lifting through finite fibers]\label{lem:fiber}
+Let $f:X\to Y$ be a surjection between finite nonempty sets and $q$ a probability
+mass function on $Y$. Then
+\[
+ \pi(x)=\frac{q(f(x))}{|f^{-1}(f(x))|}
+\]
+is a probability mass function with pushforward $q$. It is the unique law with
+that pushforward that is constant on every fiber of $f$.
+\end{lemma}
+\begin{proof}
+The sum on $f^{-1}(y)$ is $|f^{-1}(y)|q(y)/|f^{-1}(y)|=q(y)$, because the
+denominator is positive. Summing over $y$ proves normalization. A constant
+alternative value $c_y$ on the fiber must satisfy $|f^{-1}(y)|c_y=q(y)$, forcing
+the same value.
+\end{proof}
+
+This is not a maximum-entropy or uniqueness assertion under edge marginal
+constraints alone. We choose an independent joint law for the elicited equality
+indicators, and a uniform law among the partitions realizing each vector.
+For a forest $F=(V,E)$ and $p_e\in[0,1]$, put
+\[
+ q(A)=\prod_{e\in A}p_e\prod_{e\in E\setminus A}(1-p_e).
+\]
+Empty products equal one; endpoint probabilities require no $0^0$ convention.
+
+\Needspace{11\baselineskip}
+\begin{theorem}[Exactly calibrated forest prior]\label{thm:prior}
+Writing $A(P)=\{e:I_e(P)=1\}$, the mass function
+\begin{equation}\label{eq:prior}
+ \pi_F(P)=\frac{q(A(P))}{C_F(A(P))}
+\end{equation}
+is normalized. Its vector $(I_e)_{e\in E}$ has independent Bernoulli coordinates
+with parameters $(p_e)_{e\in E}$, so every elicited pair has its specified
+same-species probability. Among laws uniform within each pattern, it is uniquely
+determined by that joint edge law. If all $p_e$ lie in $(0,1)$, every partition
+has positive mass.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:forest} makes the pattern map onto. The product $q$ sums to
+$\prod_e(p_e+(1-p_e))=1$. Apply Lemma~\ref{lem:fiber}. Summing with one coordinate
+fixed gives its marginal $p_e$. All factors and all denominators are positive in
+the stated full-support case.
+\end{proof}
+
+\subsection*{A three-individual example}
+On the path $1-2-3$, let $p_{12}=p_{23}=1/2$. The uncorrected product gives each
+of the five partitions weight $1/4$, hence marginal $2/5$ after normalization.
+The correction gives
+\[
+\begin{array}{c|ccccc}
+P &123&12|3&1|23&13|2&1|2|3\\\hline
+\pi_F(P)&1/4&1/4&1/4&1/8&1/8.
+\end{array}
+\]
+Both elicited marginals are $1/2$. The unelicited marginal $\Prb(1\sim3)=3/8$
+follows from the completion rule. The last two partitions share a pattern and
+split its probability equally.
+
+\section{Counting and exact finite sampling}
+Contract all edges in $A$. The resulting forest $H$ has $v=|V|-|A|$ vertices and
+$d=|E|-|A|$ edges. Compatible partitions of $V$ correspond bijectively to
+partitions of $V(H)$ into independent sets. Blocks may contain several
+contracted components as long as no remaining edge joins them.
+
+Classical graphical Bell counting gives
+\begin{equation}\label{eq:bell}
+ C_F(A)=\sum_{j=0}^{d}(-1)^j\binom dj B_{v-j}.
+\end{equation}
+To see this, apply inclusion-exclusion to the events that an edge of $H$ is
+equal. Contracting any $j$ edges leaves $v-j$ vertices with $B_{v-j}$ unrestricted
+partitions. For a connected elicitation tree $v=d+1$, the count is $B_d$.
+These are existing graphical Bell identities~\cite{galvin2013}.
+
+For a cancellation-free recurrence, root the components of $H$ and choose an
+order $v_0,\ldots,v_{v-1}$ with parents before children. Write each partition as
+its restricted-growth color string: a new color is the next unused nonnegative
+integer. Let $H(i,b)$ count completions after an admissible prefix of length $i$
+using $b$ colors. Then
+\begin{equation}\label{eq:recurrence}
+ H(v,b)=1,\qquad H(i,b)=a_i(b)H(i+1,b)+H(i+1,b+1),
+\end{equation}
+where $a_i(b)=b$ at a component root and $a_i(b)=b-1$ otherwise. A reachable
+nonroot prefix has $b\ge1$. There is one new-color option; each permitted old
+color has $H(i+1,b)$ completions.
+
+\begin{proposition}[Completion counts and sampling]\label{prop:sampler}
+For every rooted forest order and admissible prefix, the completion count
+depends only on $(i,b)$ and is given by \eqref{eq:recurrence}. Choosing each next
+color with probability proportional to its completion count samples a uniform
+compatible partition. A finite integer-rank implementation needs $O(v^2)$
+integer arithmetic operations and memory, including unranking.
+\end{proposition}
+\begin{proof}
+Use backwards induction. At the end there is one empty completion. At a root
+there is no earlier-neighbor constraint. At a nonroot its sole earlier neighbor
+is its parent, whose one color is forbidden. Different allowed choices give
+disjoint sets of completions; their inductive counts depend only on the new
+number of colors. This proves the recurrence.
+
+Every partition has exactly one restricted-growth representative. The product
+of successive ratios of completion counts telescopes to $1/H(0,0)$.
+Alternatively assign each option a consecutive interval of integer ranks with
+length equal to its completion count, and recurse within the selected interval.
+Induction gives a bijection from the integers $0,\ldots,H(0,0)-1$ to compatible
+partitions. Sampling one uniform rank is therefore exact and needs no rejection.
+There are $O(v^2)$ reachable table entries and at most $v+1$ choices to scan at
+each of $v$ positions. Each entry uses one multiplication by an integer at most
+$v$ and one addition. These are arithmetic-operation counts, not unit-cost
+bit-complexity assertions.
+\end{proof}
+
+The prior sampler first draws independent edge indicators, then contracts equal
+edges and uses this uniform-completion sampler. Its probability is precisely
+\eqref{eq:prior}. For connected $F$, after the first root all steps are nonroot.
+Replacing the color count $b$ by $b-1$ gives the ordinary restricted-growth
+recurrence for partitions of $d$ objects, also explaining $C_F(A)=B_d$.
+
+\section{Bayesian integration and remaining work}
+The partition prior fits a hierarchy
+\[
+ \pi(P,\theta\mid D)\propto\pi_F(P)\,h(\theta\mid P)\,L(D\mid P,\theta),
+\]
+where $h(\cdot\mid P)$ is normalized and supplies species trees and other
+coalescent parameters. Evaluation requires the edge pattern and its count.
+The sampler supplies independent prior proposals, but no posterior mixing
+improvement is claimed.
+
+An existing tree prior may already induce a nonuniform partition law.
+Multiplying it by \eqref{eq:prior} will generally \emph{not} give the calibrated
+marginals. One must use an explicit conditional hierarchy or correctly replace
+the existing partition marginal. This package does not modify STACEY or prove
+that its collapse prior has a computationally useful conditional factorization.
+
+Calibration is a prior statement, not a guarantee that expert judgments are
+accurate, nor a posterior-consistency or coverage theorem. Dependent elicited
+indicators can be handled by any joint law $q$ in Lemma~\ref{lem:fiber}; independent
+indicators are the tractable modeling choice here. Dense marginal constraints
+need a separate feasibility and calibration procedure. The broad original
+question therefore remains Partial.
+
+\section{Reproducibility and verification status}
+The standard-library Python implementation uses rational probabilities and
+exact integer ranks. Independent enumeration checks all graphs on at most four
+vertices for the forest characterization, and selected connected/disconnected
+forest families through seven vertices for normalization, full joint pattern
+laws, elicited marginals, counts, and every sampler rank. The recorded run covers
+75 graphs, 63 forest instances, 6,270 partition evaluations, and 603 fibers.
+Endpoint probabilities and Bell simplification through nine vertices are also
+checked. The arbitrary-size results rest on the proofs, not the enumeration.
+
+The Lean source is a manually reviewed draft. It has not been compiled; neither
+the axiom report nor the Palomar comparator has been run. The exact alignment
+between paper statements and Lean declarations, including any remaining
+formalization boundary, is recorded in \texttt{lean/ALIGNMENT.md}. No kernel
+verification or Palomar acceptance is claimed.
+
+\paragraph{Provenance.} The-Anh Vu-Le directed the work. AI agents drafted the
+mathematics, implementation and manuscript; no human line-by-line review is
+claimed. The forest calibration and sampling statements are claimed results,
+subject to independent review, within a Partial answer to the catalogued question.
+
+\begin{thebibliography}{9}
+\bibitem{jones2014} G. Jones. Species delimitation and phylogeny estimation under
+the multispecies coalescent. bioRxiv preprint, first posted 2014.
+\href{https://doi.org/10.1101/010199}{doi:10.1101/010199}.
+\bibitem{jones2017} G. Jones. Algorithmic improvements to species delimitation and
+phylogeny estimation under the multispecies coalescent. \emph{Journal of
+Mathematical Biology} 74 (2017), 447--467.
+\href{https://doi.org/10.1007/s00285-016-1034-0}{doi:10.1007/s00285-016-1034-0}.
+\bibitem{jones2016} G. Jones. Specifying expert priors for species delimitation.
+Author's technical note, October 23, 2015; revised April 18, 2016.
+\url{https://indriid.com/2016/2016-04-18-priors-pairs.pdf}.
+\bibitem{galvin2013} D. Galvin and D. T. Thanh. Stirling numbers of forests and
+cycles. \emph{Electronic Journal of Combinatorics} 20(1) (2013), P73.
+\href{https://doi.org/10.37236/3170}{doi:10.37236/3170}.
+\end{thebibliography}
+\end{document}
