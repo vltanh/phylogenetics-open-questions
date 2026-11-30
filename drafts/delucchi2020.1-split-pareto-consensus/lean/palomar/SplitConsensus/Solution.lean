@@ -7,7 +7,7 @@ open SplitConsensus
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem small_compatible_laminar {A B : Finset α}
-    (hA : Small A) (hB : Small B) (h : SplitCompatible A B) : Laminar A B := by
+    (hA : SplitConsensus.Small A) (hB : SplitConsensus.Small B) (h : SplitCompatible A B) : Laminar A B := by
   exact SplitConsensus.small_compatible_laminar hA hB h
 
 theorem consensus_is_tree {I : Type*} [Nonempty I] (P : I → Family α)

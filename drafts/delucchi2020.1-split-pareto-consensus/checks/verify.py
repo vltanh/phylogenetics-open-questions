@@ -132,7 +132,7 @@ def main():
               "opposite_rootings": root_example,
               "rooted_triple_boundary": triple_example,
               "extension_boundary": "passed using literal nonempty cluster intersections",
-              "lean_compilation": "not run"}
+              "lean_check": "run separately with lake build"}
     (ROOT / "checks/verification.json").write_text(json.dumps(result, indent=2) + "\n")
     print("PASS; saved checks/verification.json")
 

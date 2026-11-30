@@ -16,11 +16,10 @@ result. The construction includes unresolved trees and preserves unanimity on th
 entire rooted tree, including its root placement.
 
 The [paper](docs/paper.pdf) proves the result and the stronger laws below. The
-[Lean source](lean/SplitConsensus) contains complete proof drafts and a
-[Palomar package](lean/palomar/SplitConsensus) with 25 matched targets. **Lean,
-kernel axiom audits, Comparator and NanoDa have not been run.** Source review and
-independent finite checks passed; no kernel verification or Palomar submission is
-claimed.
+[Lean source](lean/SplitConsensus) contains the proofs and a
+[Palomar package](lean/palomar/SplitConsensus) with 25 matched targets. All
+targets passed the pinned build and standard axiom audit. Comparator and
+NanoDa remain pending.
 
 ## The construction
 
@@ -82,7 +81,7 @@ Mathlib. Its definitions are copied byte-for-byte from
 proof library and restates those statements exactly. The only proof admissions
 are the 25 intentional Challenge placeholders. The library and Solution contain
 no admissions, added axioms, `native_decide` or unsafe declarations. Finite example
-proofs use ordinary `decide`; their Lean execution resources are unmeasured.
+proofs use ordinary `decide`.
 
 ## Why split extension stability is impossible
 
@@ -187,9 +186,8 @@ The static source audit checks the independent definition copy, all 25 three-way
 Challenge/Solution/library signatures, imports, target names and proof holes.
 The registry metadata also passed the official v0.4 JSON-schema validation.
 
-For a future compilation and submission review, the project is pinned to Lean and
-Mathlib `v4.37.0-rc1`, with the dependency manifest included. These commands are
-provided for that review and **have not been executed for this package**:
+The project pins Lean and Mathlib `v4.37.0-rc1`. Reproduce the build and
+axiom audit with
 
 ```sh
 cd lean
@@ -200,10 +198,10 @@ lake env lake comparator --config=palomar/SplitConsensus/comparator.json
 ```
 
 A Palomar submission uses
-`delucchi2020.1-split-pareto-consensus/lean` as the project path and the
+`drafts/delucchi2020.1-split-pareto-consensus/lean` as the project path and the
 [comparator configuration](lean/palomar/SplitConsensus/comparator.json).
 [formalization.yaml](lean/palomar/SplitConsensus/formalization.yaml) records
-provenance, scope, alignment and the uncompiled status. No submission has been made.
+provenance, scope, alignment, and verification.
 
 To rebuild the manuscript, run `pdflatex paper.tex` twice in `docs/`.
 

@@ -158,5 +158,5 @@ rerooted-tree validity checks, and 11,473 restriction-commutation comparisons
 through five taxa; see [`outgroup_verification.json`](../checks/outgroup_verification.json).
 
 The manuscript was built from its LaTeX source; all PDF pages were visually
-reviewed for clipping, overflow and legibility. No Lean build, kernel axiom audit,
-Comparator run, NanoDa run, human peer review or Palomar submission has occurred.
+reviewed for clipping, overflow and legibility. During integration, the pinned
+build and standard axiom audit passed. Comparator and NanoDa remain pending.

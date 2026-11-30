@@ -79,7 +79,7 @@ theorem tree_splits_compatible {H : Family α} (hH : IsTree H)
 
 /-- The only extra split-compatibility case is harmless for two half-size sides. -/
 theorem small_compatible_laminar {A B : Finset α}
-    (hA : Small A) (hB : Small B) (h : SplitCompatible A B) : Laminar A B := by
+    (hA : SplitConsensus.Small A) (hB : SplitConsensus.Small B) (h : SplitCompatible A B) : Laminar A B := by
   rcases h with h | hcover
   · exact h
   · have hcard := Finset.card_union_add_card_inter A B

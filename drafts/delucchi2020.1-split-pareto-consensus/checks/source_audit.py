@@ -38,4 +38,3 @@ for name in ("docs/paper.tex", "docs/paper.pdf", "checks/verification.json", "le
     path = root / name
     assert path.is_file() and path.stat().st_size, path
 print("PASS: 25 three-way signatures, genuine copied definitions, hole/axiom scan and package files")
-print("Lean, kernel axiom audit, Comparator and NanoDa: NOT RUN")

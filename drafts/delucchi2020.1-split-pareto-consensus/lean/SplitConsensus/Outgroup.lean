@@ -116,8 +116,9 @@ theorem laminar_lift {A B : Finset α} (h : Laminar A B) :
     intro x hx hy
     cases x with
     | none => exact none_not_mem_liftCluster A hx
-    | some a => exact Finset.disjoint_left.mp hd
-        ((some_mem_liftCluster A a).mp hx) ((some_mem_liftCluster B a).mp hy)
+    | some a =>
+      exact Finset.disjoint_left.mp hd ((some_mem_liftCluster A a).mp hx)
+        ((some_mem_liftCluster B a).mp hy)
   · right; left
     intro x hx
     cases x with

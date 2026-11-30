@@ -24,7 +24,8 @@ theorem consensus_reindex {I J : Type*} (f : J → I) (hf : Function.Surjective 
   change ((∀ j, A ∈ P (f j)) ∨
     (Small A ∧ (∃ j, A ∈ P (f j)) ∧ ∀ j, CutSupport (P (f j)) A)) ↔
     ((∀ i, A ∈ P i) ∨ (Small A ∧ (∃ i, A ∈ P i) ∧ ∀ i, CutSupport (P i) A))
-  rw [← hf.forall, ← hf.exists, ← hf.forall]
+  rw [← hf.forall (p := fun i => A ∈ P i), ← hf.exists (p := fun i => A ∈ P i),
+    ← hf.forall (p := fun i => CutSupport (P i) A)]
 
 /-- Independently adding clusters to every input can only add output clusters. -/
 theorem consensus_monotone {I : Type*} (P Q : I → Family α)
@@ -85,15 +86,21 @@ theorem consensus_batching {I : Type*} [Nonempty I]
       consensus (fun z : Sigma J => P z.1 z.2) := by
   apply Set.ext
   intro A
+  change A ∈ consensus (fun i => consensus (P i)) ↔
+    A ∈ consensus (fun z : Sigma J => P z.1 z.2)
+  let i := Classical.choice (inferInstance : Nonempty I)
+  letI : Nonempty (Sigma J) := ⟨⟨i, Classical.choice (inferInstance : Nonempty (J i))⟩⟩
   by_cases hs : Small A
-  · simp only [mem_consensus_small, cut_support_consensus, hs]
+  · rw [mem_consensus_small (fun i => consensus (P i)) hs,
+      mem_consensus_small (fun z : Sigma J => P z.1 z.2) hs]
+    simp only [mem_consensus_small _ hs, cut_support_consensus]
     constructor
     · rintro ⟨⟨i, ⟨⟨j, hmem⟩, _⟩⟩, hcut⟩
       exact ⟨⟨⟨i, j⟩, hmem⟩, fun z => hcut z.1 z.2⟩
     · rintro ⟨⟨⟨i, j⟩, hmem⟩, hcut⟩
       exact ⟨⟨i, ⟨⟨j, hmem⟩, fun j => hcut ⟨i, j⟩⟩⟩,
         fun i j => hcut ⟨i, j⟩⟩
-  · simp only [mem_consensus_large, hs]
+  · simp only [mem_consensus_large _ hs]
     constructor
     · intro h z
       exact h z.1 z.2
@@ -127,15 +134,18 @@ theorem mem_pair_small (H K : Family α) {A : Finset α} (hs : Small A) :
 
 theorem mem_pair_large (H K : Family α) {A : Finset α} (hs : ¬Small A) :
     A ∈ pair H K ↔ A ∈ H ∧ A ∈ K := by
-  simp [pair, mem_consensus_large, hs, Bool.forall_bool, and_comm]
+  change A ∈ consensus (fun b : Bool => if b then H else K) ↔ _
+  rw [mem_consensus_large _ hs]
+  simp [Bool.forall_bool, and_comm]
 
 theorem pair_commutative (H K : Family α) : pair H K = pair K H := by
   apply Set.ext
   intro A
+  change A ∈ pair H K ↔ A ∈ pair K H
   by_cases hs : Small A
-  · simp only [mem_pair_small, hs]
+  · simp only [mem_pair_small _ _ hs]
     tauto
-  · simp only [mem_pair_large, hs]
+  · simp only [mem_pair_large _ _ hs]
     exact and_comm
 
 theorem pair_idempotent (H : Family α) : pair H H = H := by
@@ -145,10 +155,11 @@ theorem pair_associative (H K L : Family α) :
     pair (pair H K) L = pair H (pair K L) := by
   apply Set.ext
   intro A
+  change A ∈ pair (pair H K) L ↔ A ∈ pair H (pair K L)
   by_cases hs : Small A
-  · simp only [mem_pair_small, cut_support_pair, hs]
+  · simp only [mem_pair_small _ _ hs, cut_support_pair]
     tauto
-  · simp only [mem_pair_large, hs]
+  · simp only [mem_pair_large _ _ hs]
     exact and_assoc
 
 /-- In particular, adjoining a new tree requires only the stored current consensus. -/
@@ -157,12 +168,13 @@ theorem consensus_append {I J : Type*} [Nonempty I] [Nonempty J]
     consensus (Sum.elim P Q) = pair (consensus P) (consensus Q) := by
   apply Set.ext
   intro A
+  change A ∈ consensus (Sum.elim P Q) ↔ A ∈ pair (consensus P) (consensus Q)
   by_cases hs : Small A
-  · simp only [mem_consensus_small, mem_pair_small, cut_support_consensus,
-      hs, Sum.forall, Sum.exists, Sum.elim_inl, Sum.elim_inr]
+  · simp only [mem_consensus_small _ hs, mem_pair_small _ _ hs, cut_support_consensus,
+      Sum.forall, Sum.exists, Sum.elim_inl, Sum.elim_inr]
     tauto
-  · simp only [mem_consensus_large, mem_pair_large,
-      hs, Sum.forall, Sum.elim_inl, Sum.elim_inr]
+  · simp only [mem_consensus_large _ hs, mem_pair_large _ _ hs,
+      Sum.forall, Sum.elim_inl, Sum.elim_inr]
 
 /-- The complete all-taxon guarantee, including the stronger cluster sandwich. -/
 theorem main_guarantee {I : Type*} [Nonempty I] (P : I → Family α)

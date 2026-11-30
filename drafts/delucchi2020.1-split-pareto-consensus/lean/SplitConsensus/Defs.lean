@@ -99,7 +99,7 @@ def firstFour : Fin 4 ↪ Fin 5 where
   inj' := by
     intro i j h
     apply Fin.ext
-    exact congrArg Fin.val h
+    exact congrArg (fun x : Fin 5 => x.val) h
 
 /-- Restriction as an actual family, rather than merely the relational interface above. -/
 def restrictTree {β : Type*} [Fintype β] [DecidableEq β]

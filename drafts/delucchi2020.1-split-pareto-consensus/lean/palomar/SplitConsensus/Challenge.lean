@@ -100,7 +100,7 @@ def firstFour : Fin 4 ↪ Fin 5 where
   inj' := by
     intro i j h
     apply Fin.ext
-    exact congrArg Fin.val h
+    exact congrArg (fun x : Fin 5 => x.val) h
 
 /-- Restriction as an actual family, rather than merely the relational interface above. -/
 def restrictTree {β : Type*} [Fintype β] [DecidableEq β]
@@ -188,7 +188,7 @@ open SplitConsensus
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem small_compatible_laminar {A B : Finset α}
-    (hA : Small A) (hB : Small B) (h : SplitCompatible A B) : Laminar A B := by
+    (hA : SplitConsensus.Small A) (hB : SplitConsensus.Small B) (h : SplitCompatible A B) : Laminar A B := by
   sorry
 
 theorem consensus_is_tree {I : Type*} [Nonempty I] (P : I → Family α)

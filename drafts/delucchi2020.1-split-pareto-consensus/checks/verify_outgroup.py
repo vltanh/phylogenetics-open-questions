@@ -50,7 +50,7 @@ def main():
               "rerooted_tree_validity_checks": tree_checks,
               "literal_restriction_commutation_checks": restriction_checks,
               "taxa_in_enumerated_input_trees": "one through five",
-              "lean_execution": "not run", "DHP_obstruction_reproved": False}
+               "DHP_obstruction_reproved": False}
     path = Path(__file__).with_name("outgroup_verification.json")
     path.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
