@@ -1,5 +1,7 @@
 # When can gene adjacencies be Markov characters?
 
+**Status: Partial** for the original catalogue question. The DCJ marginal-generator characterization is claimed; a complete statistical theory of MLBE, MLBE2 and MLME remains open.
+
 **Question:** `hu2011.1` — mathematical and statistical analysis of gene-order
 encodings for maximum-likelihood phylogenetics.
 
