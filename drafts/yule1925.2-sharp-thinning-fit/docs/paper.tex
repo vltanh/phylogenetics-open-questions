@@ -1,0 +1,174 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\TV}{TV}
+\title{Independent extinction does not preserve Yule's genus-size family: exact distortion, a quantitative fit, and parameter recovery}
+\author{Research draft}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Yule (1925, pp.\ 59--60) asked whether independent survival of each species leaves his genus-size distribution approximately in the same family, and how the constants change. We answer in the normalized expected-frequency convention of his original model, including finite age and its infinite-age limit. Conditional on genus survival, the new size law is an explicitly tilted geometric mixture. Except for trivial cases, no parameters in the original family reproduce it. Keeping the shape parameter and transforming the age cutoff yields a fit with an explicit total-variation bound, and the exact error is the largest difference of the two cumulative distributions. The distorted family also identifies the original shape, time cutoff and survival probability from the exact size law. No empirical goodness-of-fit threshold is assumed.
+\end{abstract}
+
+\section{Model and prior work}
+Let genera arise at rate $g>0$ per existing genus and species at rate $s>0$ per existing species within a genus; a new genus starts with one species. Initially there are any fixed positive number of monotypic genera. At age $T$, use the ratio of expected counts of genera of each size to the expected number of genera, not the expected empirical ratio in a finite random population. In this convention the age of a genus has density $g e^{-gt}$ for $0<t<T$ and an atom $e^{-gT}$ at $T$. This follows by dividing the expected number of genera born at time $T-t$ by the expected total at $T$. The within-genus pure-birth size law is positive geometric with parameter $x=e^{-st}$.
+
+Put $\alpha=g/s>0$, $a=e^{-sT}\in[0,1]$ (with $a=0$ the limiting law). The mixing probability is
+\[
+ \mu_{\alpha,a}=a^\alpha\delta_a+
+             {\bf1}_{(a,1)}(x)\alpha x^{\alpha-1}\,dx,
+\]
+with the atom omitted at $a=0$. Thus
+\[
+ P_{\alpha,a}(n)=\int x(1-x)^{n-1}\,d\mu_{\alpha,a}(x),\qquad n\ge1.
+\]
+At $a=1$ this is the point mass at one. At $a=0$ it is the usual Yule--Simon law $\alpha B(\alpha+1,n)$. Yule's ratio of specific to generic mutation rates is $1/\alpha$.
+
+At a single catastrophe, retain each species independently with probability $p\in(0,1]$ and discard empty genera. The relevant new normalized expected frequencies are the conditional law of the number of surviving species, given that it is positive, in the above mixture. At $p=0$ no nonempty distribution is defined.
+
+Yule explicitly posed the partial-destruction and fitting question in Section IV \cite{yule}. Reed and Hughes \cite{reed} develop cataclysmic and background-extinction models, including post-catastrophe pioneering genera; their genus-formation mechanism is per species rather than per genus, and does not give the following fit theorem. Lambert \cite{lambert} gives modern Yule age/size laws and general species diversification and discusses whole-genus mass extinction (Remark 3.8), rather than a common-date independent species-level shock. The adjacent catalogue question \texttt{yule1925.3} concerns subsequent recovery, not this fitting question; parallel repository PRs 482 and 483 address it. The exact transformation uses standard binomial thinning of a geometric distribution. We claim a resolution of the fitting question in this precise model, not priority for that elementary identity.
+
+\section{Exact post-catastrophe law}
+Write $r=1-p$ and
+\[
+ D_p(x)=p+rx,\quad \phi_p(x)=x/D_p(x),\quad
+ w_p(x)=p/D_p(x),\quad b=\phi_p(a).
+\]
+Let $S=\int w_p(x)\,d\mu_{\alpha,a}(x)$, the fraction of genera surviving in the expected-frequency convention. In particular $p\le S\le1$.
+
+\begin{lemma}[Thinning and inverse]
+For $0<x\le1$, $0<p\le1$, and $0\le z\le1$, writing $G_x(z)=xz/(1-(1-x)z)$,
+\[
+ G_x(1-p+pz)=1-w_p(x)+w_p(x)G_{\phi_p(x)}(z).
+ \tag{1}
+\]
+The inverse map is $x=py/(1-ry)$ and its derivative is $p/(1-ry)^2$.
+\end{lemma}
+\begin{proof}
+The binomial conditional PGF is obtained by replacing $z$ by $1-p+pz$. Substitution and multiplication by the positive denominators gives (1). Solving $y=x/(p+rx)$ gives the inverse; differentiation gives its derivative. The atom at $z=0$ is $1-w_p(x)$, so the conditional positive law is geometric with parameter $y$.
+\end{proof}
+
+\begin{theorem}[Exact tilt and nonclosure]
+Suppose $\alpha>0$, $0\le a<1$ and $0<p<1$. The post-shock size distribution $P^p_{\alpha,a}$ is the geometric mixture with mixing law $\nu$ given by
+\[
+ d\nu(y)=\frac{p^\alpha}{S}H(y)d\mu_{\alpha,b}(y),
+\quad
+ H(y)=
+ \begin{cases}
+ (1-rb)^{1-\alpha}, & y=b,\ b>0,\\
+ (1-ry)^{-\alpha}, & b<y<1.
+ \end{cases}
+ \tag{2}
+\]
+(The value at an endpoint of zero mass is immaterial.) Thus for every $n\ge1$ its exact mass is
+\[
+ P^p_{\alpha,a}(n)=
+ \frac{p^\alpha}{S}\left[
+ {\bf1}_{b>0}\,b^{\alpha+1}(1-rb)^{1-\alpha}(1-b)^{n-1}
+ +\int_b^1\frac{\alpha y^\alpha(1-y)^{n-1}}{(1-ry)^\alpha}\,dy
+ \right].
+ \tag{3}
+\]
+No $P_{\beta,c}$ with $\beta>0$, $0\le c\le1$ equals $P^p_{\alpha,a}$. The only closure cases with $p>0$ are $p=1$ or $a=1$.
+\end{theorem}
+\begin{proof}
+By Lemma 1, $\nu$ is the push-forward under $\phi_p$ of $w_p\,d\mu_{\alpha,a}/S$. Put $h=1-ry$; then $w_p(x)=h$, $x=py/h$, and the density after substitution is
+\[
+ \frac{\alpha}{S}(py/h)^{\alpha-1}(p/h^2)h
+   =\frac{p^\alpha}{S}\frac{\alpha y^{\alpha-1}}{h^\alpha}.
+\]
+The transformed atom has mass $a^\alpha(1-rb)/S =
+p^\alpha b^\alpha(1-rb)^{1-\alpha}/S$. This proves (2)--(3).
+The mixing measure of any positive geometric mixture on $[0,1]$ with no atom at zero is unique: its moments in $1-y$ are the size tails $\Pr(N>k)$ for $k\ge0$. Equality of all moments gives equality of all polynomial integrals and hence of all continuous-function integrals by polynomial approximation on $[0,1]$. These determine the finite measure.
+
+If the post-shock size law were $P_{\beta,c}$, support would imply $c=b$ (and $c=1$ is impossible). Continuous densities are positive on $(b,1)$. Their logarithmic derivatives satisfy
+\[
+ 1+y\frac{f'(y)}{f(y)}=\frac{\alpha}{1-ry}
+ \qquad\text{versus}\qquad
+ 1+y\frac{f_0'(y)}{f_0(y)}=\beta .
+ \tag{4}
+\]
+The first is strictly increasing and the second constant. Equality of continuous densities almost everywhere implies equality everywhere on this interval, a contradiction. If $p=1$, no species die; if $a=1$, every surviving genus is still a singleton.
+\end{proof}
+
+\section{Quantitative fitting}
+We use the original shape $\alpha$ and adjusted age cutoff $b=a/(p+(1-p)a)$. For finite $T$ the natural adjusted time is
+\[
+ T_*=-s^{-1}\log b=T+s^{-1}\log(p+(1-p)e^{-sT}),
+\]
+which lies in $[0,T]$. For infinite age $b=0$ and the reference remains the infinite-age Yule law. This is the unique matching support endpoint of the geometric mixing measures. It is not asserted to be the optimizer of every arbitrary statistical loss.
+
+\begin{lemma}[Bounded tilt]
+Let $H$ take values in $[m,M]$ on a probability space, $0<m<M$, and let $u=E H$. The normalized tilt has total-variation distance
+\[
+ \TV(H\,d\mu/u,\mu)=\frac{E(H-u)_+}{u}
+ \le\frac{(M-u)(u-m)}{u(M-m)}
+ \le\frac{\sqrt M-\sqrt m}{\sqrt M+\sqrt m}.
+ \tag{5}
+\]
+The final universal bound is sharp among all probability spaces and such tilts.
+\end{lemma}
+\begin{proof}
+Pointwise $(H-u)_+\le (M-u)(H-m)/(M-m)$: for $H\le u$ the right side is nonnegative, and otherwise the difference after multiplication by $M-m$ is $(u-m)(M-H)\ge0$. Integrate and divide by $u$. Write $m=A^2$, $M=B^2$ with $0<A<B$. The last inequality follows from
+\[
+ u(B-A)^2-(B^2-u)(u-A^2)=(u-AB)^2\ge0.
+\]
+Equality is attained by a two-point tilt at $m,M$ with mean $\sqrt{mM}$. For $m=M$ the distance is zero.
+\end{proof}
+
+\begin{theorem}[Fit, exact error, and parameter identification]
+In the nontrivial regime of Theorem 2 set
+\[
+ m=\begin{cases}1& b=0,\\(1-rb)^{1-\alpha}& b>0,\end{cases}
+ \qquad M=p^{-\alpha},\qquad u=S/p^\alpha.
+\]
+Then $0<m<M$ and
+\[
+ \TV(P^p_{\alpha,a},P_{\alpha,b})\le
+ \frac{(M-u)(u-m)}{u(M-m)}
+ \le\frac{\sqrt M-\sqrt m}{\sqrt M+\sqrt m}.
+ \tag{6}
+\]
+In particular $M/m\le p^{-\max(1,\alpha)}$ and hence the error tends uniformly to zero for fixed $\alpha$ as $p\to1$, uniformly in the pre-shock age. Moreover the likelihood ratios
+$P^p_{\alpha,a}(n)/P_{\alpha,b}(n)$ strictly decrease in $n$, and the exact total-variation error is
+\[
+ \max_{k\ge1}\big[\Pr_{P^p_{\alpha,a}}(N\le k)-\Pr_{P_{\alpha,b}}(N\le k)\big].
+ \tag{7}
+\]
+The post-shock law is stochastically smaller than the reference law. From the exact post-shock size law, the triple $(\alpha,a,p)$ is identifiable when $\alpha>0$, $a<1$, $p>0$ (including $p=1$).
+\end{theorem}
+\begin{proof}
+The continuous tilt is strictly increasing, with supremum $p^{-\alpha}$, and its atom value is smaller than the continuous right limit at $b$. Thus $H\in[m,M]$ almost surely. For $b=0$, the ratio is $p^{-\alpha}$. For $b>0$, writing $h_b=1-rb\in[p,1]$ gives $M/m=p^{-\alpha}h_b^{\alpha-1}$, bounded by $p^{-\alpha}$ if $\alpha\ge1$, and by $p^{-1}$ otherwise. Applying Lemma 3 and passing through the geometric kernel can only decrease total variation: integrate the difference of the two mixing measures against any kernel event probability, which lies between zero and one. This gives (6).
+
+For (7), under the reference measure weighted by $y(1-y)^{n-1}$ and normalized, write expectation as $E_n$. The likelihood ratio is $E_n H/u$. Increasing $n$ tilts again by $t(y)=1-y$. The covariance
+\[
+ E_n(Ht)-E_n(H)E_n(t)
+ =\frac12 E_n\otimes E_n[(H(Y)-H(Y'))(t(Y)-t(Y'))]
+\]
+is strictly negative: $H$ strictly increases on an interval of positive mass and $t$ decreases. Thus the ratios decrease strictly. Because their reference-weighted mean is one, there is a finite crossing from above to below one (with at most one equality). The positive differences are exactly an initial segment of the positive integers. Summing them proves (7) and the stochastic comparison.
+
+For identifiability, recover the mixing measure by the moment argument in Theorem 2, and recover its lower support endpoint $b$. In the interior, if $f$ is its positive continuous density, the reciprocal of (4) is affine:
+\[
+ \left(1+y f'(y)/f(y)\right)^{-1}=(1-ry)/\alpha .
+\]
+Its intercept determines $\alpha$, and its slope determines $r$ and $p$. Then $a=pb/(1-rb)$. This also handles $p=1$ (zero slope). At $a=1$ the point mass does not identify either $p$ or $\alpha$; at $p=0$ the conditional law is undefined.
+\end{proof}
+
+For a concrete meaning of fitted constants, the cutoff and original shape give the explicit approximation above, while the exact distorted family gives identifiable constants without forcing a misspecified fit. Other fitting conventions (e.g.\ matching mean and singleton frequency) need not give these same constants. Those two observables themselves are explicit:
+\[
+ \Pr(N=1\mid N>0)=\frac{\int w_p(x)\phi_p(x)\,d\mu_{\alpha,a}(x)}{S},\qquad
+ E[N\mid N>0]=\frac{p}{S}\int x^{-1}\,d\mu_{\alpha,a}(x)
+\]
+with the second interpreted in $[0,\infty]$. No uniform claim of small error for arbitrarily severe shocks is made. The fit bound is sharp for general bounded tilts, not claimed attained by this specific Yule subfamily.
+
+\section{Formalization and scope}
+The Lean draft follows the algebra in Lemmas 1 and 3, the change-of-variable density and atom algebra in Theorem 2, the pointwise monotonicity and endpoint estimates of Theorem 4, and the two-point uniqueness of its affine reciprocal. The real power, covariance, and moment arguments in the text state the analytic steps. The full probability-measure push-forward, Hausdorff moment uniqueness, integration of the scalar bound, covariance integration, and differentiation bridge are not yet implemented in Lean. The Challenge and Solution contain identical statements of the formalized lemmas. They are source-level drafts, not kernel-checked proofs; no compilation, Comparator replay, or Palomar acceptance is claimed. The mathematical status of the question is Claimed, independent of formal verification.
+
+\begin{thebibliography}{9}
+\bibitem{yule} G. U. Yule, A mathematical theory of evolution, based on the conclusions of Dr. J. C. Willis, F.R.S., Philosophical Transactions of the Royal Society B 213 (1925), 21--87. \url{https://doi.org/10.1098/rstb.1925.0002}.
+\bibitem{reed} W. J. Reed and B. D. Hughes, Theoretical size distribution of fossil taxa: analysis of a null model, Theoretical Biology and Medical Modelling 4 (2007), 12. \url{https://doi.org/10.1186/1742-4682-4-12}.
+\bibitem{lambert} A. Lambert, Ages, sizes and (trees within) trees of taxa and of urns, from Yule to today, Philosophical Transactions of the Royal Society B 380 (2025), 20230305. \url{https://doi.org/10.1098/rstb.2023.0305}.
+\end{thebibliography}
+\end{document}
