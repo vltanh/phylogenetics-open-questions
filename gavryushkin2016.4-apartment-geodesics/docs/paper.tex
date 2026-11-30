@@ -1,0 +1,405 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,hyperref,microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathcal T}
+\newcommand{\A}{\mathcal A}
+\newcommand{\F}{\mathcal F}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\lca}{\operatorname{lca}}
+\newcommand{\tr}{\operatorname{tr}}
+\title{Exact Euclidean geodesics in time-tree space\newline from common spanning-tree apartments}
+\author{The-Anh Vu-Le\thanks{Research directed by The-Anh Vu-Le; mathematical draft, implementation and Lean proof draft prepared with OpenAI Codex. No human verification or publication-priority certification is claimed.}}
+\date{November 29, 2026\quad---\quad Partial research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+The Euclidean geodesic problem in the absolute-time parameterization of rooted
+phylogenetic trees remains open in general. We give a polynomial-time exact
+algorithm for a class recognized by one maximum-weight spanning-tree
+computation. A tree on the taxa supports an input time tree when every clade
+induces a connected subtree. If the same spanning tree supports both inputs,
+their time-space distance is the Euclidean distance between the vectors of
+most-recent-common-ancestor times assigned to its edges. Linear interpolation
+of these vectors gives a globally shortest path, with rational breakpoints and
+at most $\binom{n-1}{2}$ isolated rank-collision events. Every pair having a
+caterpillar endpoint belongs to this class, for every number of taxa. The same
+construction gives global Fr\'echet means of any sample with common support.
+The key argument is a globally defined spectral map: it is an isometry on
+each ranked chamber and maps the chosen apartment to diagonal matrices.
+The recognition criterion is a classical tree-support criterion, applied here
+to the exact Euclidean metric problem. General pairs without common support
+remain outside the result.
+\end{abstract}
+
+\section{Question, prior work and result}
+
+Gavryushkin and Drummond \cite{GD} introduce $t$-space, whose chamber for a
+ranked rooted tree has coordinates $0\le t_1\le\cdots\le t_{n-1}\le H$,
+with ordinary Euclidean lengths. Chambers are identified when equal-time
+events describe the same unresolved tree. The optional bound $H$ may be
+removed. Their Problems 11 and 16 ask for the complexity and efficient
+computation of geodesics. This draft addresses catalogue question
+\texttt{gavryushkin2016.4}, Problem 16. Its status is \textbf{Partial}:
+we solve a recognized, unrestricted-in-$n$ class, not the general problem.
+
+The source already describes an inefficient search over topology paths with
+continuous minimization on each path. We do not present that observation as
+new. Its final arXiv version and published paper pose complexity as open;
+an earlier indexed version asserting NP-hardness is not the final result.
+The discrete and $\ell^1$ algorithms of Collienne et al.\ \cite{DCT} concern
+different metrics. In particular, repository PR~244 already studies the
+$\ell^1$ discretization limit; the present formula is for the original
+Euclidean chamber metric.
+
+Spanning-tree apartments in partition complexes have a classical origin in
+the geometry of lattices and buildings \cite{BM,HKS,HS}. Recognizing whether a
+family of subsets admits a tree support is also classical \cite{KMN}. We
+give the needed statements and elementary proofs because the geometric
+application uses their exact quantitative form. The proposed contribution is
+their combination with an explicit global spectral calibration to obtain
+exact $t$-geodesics, an all-caterpillar-endpoint algorithm, and means. The
+source audit records the searched literature and repository exclusions; no
+claim of exhaustive publication-priority certification is made.
+
+Let $X$ be $n\ge2$ labelled taxa and $d=n-1$. A time tree may have
+multifurcations, tied event times and zero internal lengths. Events with equal
+times are understood modulo their usual chamber identifications. For a
+spanning tree $G$ on vertex set $X$ and $h\in[0,H]^{E(G)}$, let $\A_G(h)$
+be the time tree obtained by joining components along the edges with
+$h_e\le s$ as $s$ increases. Simultaneous edges are joined simultaneously.
+For an input tree $T$, put
+\[
+ h_T(\{u,v\})=\text{time}_T(\lca_T(u,v)).
+\]
+We first suppress equal-time parent--child refinements, as required by the
+quotient identifications. We say $G$ \emph{supports} $T$ if each clade $C$
+of this canonical tree induces a connected subgraph $G[C]$.
+Singleton clades can be omitted.
+
+\begin{theorem}[Exact common-apartment geodesics]\label{thm:main}
+If $G$ supports time trees $T,R$, then $T=\A_G(h_T)$,
+$R=\A_G(h_R)$ and
+\[
+ d_t(T,R)^2=\sum_{e\in E(G)}(h_T(e)-h_R(e))^2.                 \tag{1}
+\]
+The path $s\mapsto\A_G((1-s)h_T+s h_R)$, $0\le s\le1$, is a
+globally shortest path. It is the only shortest path up to monotone
+reparameterization. Its isolated rank-change parameters are among the
+$\binom d2$ crossings of pairs of affine edge-time coordinates.
+For rational input, the squared distance and all breakpoints are rational;
+the distance itself is represented exactly by one square root.
+\end{theorem}
+
+This conclusion is global in the full tree space. In particular, it does not
+assume that a minimizing path remains in the proposed apartment.
+
+\section{A global spectral calibration}
+
+Write
+\[
+ V=\{x\in\R^X:\sum_{u\in X}x_u=0\}.
+\]
+Choose an orientation of $G$. The vectors $b_e=e_u-e_v$ of its oriented
+edges form a basis of $V$: removing an end vertex proves independence by
+induction, and there are $n-1=\dim V$ vectors. Give $V$ the inner product
+for which this basis is orthonormal. This inner product is fixed throughout
+the construction; it depends on $G$, not on the varying time tree.
+
+For a partition $P$ of $X$ define
+\[
+ W(P)=\operatorname{span}\{e_u-e_v:u,v\text{ lie in the same block of }P\}.
+\]
+Within a block $C$, differences to one fixed representative form a basis
+of dimension $|C|-1$. Different blocks have disjoint supports, so
+$\dim W(P)=n-|P|$. Also $P$ refines $Q$ exactly when
+$W(P)\subseteq W(Q)$: the reverse implication follows by examining the
+sum of vector coordinates in each block of $Q$.
+
+A fully ranked tree gives a flag
+$0=W_0\subset W_1\subset\cdots\subset W_d=V$ with dimensions
+$0,1,\ldots,d$. Let $P_j$ be the orthogonal projector onto $W_j$,
+put $P_0=0$, and set $Q_j=P_j-P_{j-1}$. Thus $Q_j$ projects onto
+the one-dimensional orthogonal increment $W_j\cap W_{j-1}^{\perp}$.
+For its event times $t_1\le\cdots\le t_d$, define
+\[
+             F_G(T)=\sum_{j=1}^d t_jQ_j.                    \tag{2}
+\]
+Matrices are expressed in the orthonormal $G$-basis and equipped with the
+Frobenius norm $\|M\|_F^2=\sum_{i,j}M_{ij}^2$.
+
+\begin{lemma}[Gluing, chamber isometry and injectivity]\label{lem:feature}
+Formula (2) defines a continuous, injective map on the entire $t$-space.
+On each closed ranked chamber it preserves Euclidean distance. Its values
+are positive semidefinite, with all eigenvalues in $[0,H]$ when the bound
+$H$ is imposed.
+\end{lemma}
+\begin{proof}
+The projectors $Q_j$ are orthogonal in the Frobenius inner product and
+have squared norm one. Indeed, choose orthonormal increment vectors $q_j$;
+then $Q_j=q_jq_j^\top$ and
+\[
+ \langle qq^\top,rr^\top\rangle_F=\langle q,r\rangle^2.
+                                                               \tag{3}
+\]
+Consequently the squared norm of a linear combination
+$\sum_j a_jQ_j$ is $\sum_j a_j^2$. This proves chamber isometry.
+If consecutive times $t_a,\ldots,t_b$ agree at $t$, their contribution
+is $t(P_b-P_{a-1})$, independent of all intermediate flag refinements.
+These are precisely the identifications on a chamber face, proving gluing
+and continuity. The matrices are positive semidefinite with the stated
+eigenvalues. Finally, the spectral subspace for eigenvalues at most $s$ is
+$W(P_T(s))$, where $P_T(s)$ is the partition at time $s$. Thus the matrix
+recovers the partition at every time, including zero-time events, and hence
+the time tree. This proves injectivity.
+\end{proof}
+
+\begin{lemma}[Global lower bound]\label{lem:lower}
+For arbitrary time trees $S,T$,
+\[
+                    \|F_G(S)-F_G(T)\|_F\le d_t(S,T).        \tag{4}
+\]
+\end{lemma}
+\begin{proof}
+For any finite chain of within-chamber straight segments, the image has
+the same length by Lemma~\ref{lem:feature}. Its length is at least the
+Euclidean chord between the endpoint matrices, by the triangle inequality.
+Taking the infimum over such chains gives (4). This is the intrinsic
+piecewise Euclidean metric definition; equivalently, a rectifiable path in
+this finite polyhedral complex can be approximated in length by such chains.
+No nonpositive-curvature theorem is used.
+\end{proof}
+
+\begin{lemma}[Apartment coordinates]\label{lem:apartment}
+For every $h\in[0,H]^{E(G)}$,
+\[
+                        F_G(\A_G(h))=\diag(h).             \tag{5}
+\]
+Moreover, $T=\A_G(h_T)$ if and only if $G$ supports $T$.
+\end{lemma}
+\begin{proof}
+For any subset $A$ of the edges of the tree $G$, the components of $(X,A)$
+give a partition $P_A$ with $W(P_A)=\operatorname{span}\{b_e:e\in A\}$.
+The two subspaces agree because every within-component difference is a sum
+along its unique tree path. Therefore joining edges in increasing order of
+$h_e$ adds their orthogonal coordinate lines, proving (5), also at ties.
+
+Every clade of $\A_G(h)$ is a component of a threshold subgraph, so it is
+connected in $G$. Conversely, suppose all clades of $T$ are connected.
+For any time $s$, the blocks of $P_T(s)$ are clades and hence connected in
+$G$. An edge has both ends in one such block exactly when its MRCA time
+is at most $s$. Thus the components of $\{e:h_T(e)\le s\}$ are precisely
+the blocks of $P_T(s)$. Equality of every threshold partition proves the
+converse. Artificial zero-length refinements do not change this argument.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The lower bound (1) follows from (4) and (5). For the opposite bound,
+linearly interpolate the edge times. Their order can change only when two
+affine functions coincide. Between consecutive crossing parameters, a
+single ranked chamber contains the path, and its length is the Euclidean
+length of the corresponding diagonal segment. All these diagonal segments
+are successive parts of the same straight chord, so their lengths sum to
+$\|h_T-h_R\|_2$. Equal affine functions cause a persistent tie and need no
+additional event. This proves (1), global shortestness and the event bound.
+
+For uniqueness, any path of optimal length has a matrix image whose length
+equals the length of its chord. Equality in the Euclidean polygon/length
+inequality forces that image to traverse the chord monotonically. The
+injectivity of $F_G$ then gives the same path. Solving equality between two
+rational affine functions gives rational crossing parameters. Their
+coordinates, reconstructed time trees and squared distance are rational.
+\end{proof}
+
+\section{Recognizing the class}
+
+For a sample $T_1,\ldots,T_m$ on $X$, let $\F$ be the list of its
+nonsingleton clades, allowing repetitions. Give each edge of the complete
+graph on $X$ weight
+\[
+ w_{uv}=|\{C\in\F:u,v\in C\}|,
+ \qquad B=\sum_{C\in\F}(|C|-1).                            \tag{6}
+\]
+
+\begin{theorem}[Recognition and obstruction certificate]\label{thm:recognition}
+Let $G$ be a maximum-weight spanning tree for (6). A common spanning-tree
+apartment exists if and only if $\sum_{e\in E(G)}w_e=B$. On equality,
+$G$ supports every input. On strict inequality, no spanning tree supports
+them all. The recognition and edge-time extraction can be performed in
+$O(mn^2)$ elementary operations, with $O(n^2+mn)$ storage including the
+output edge coordinates.
+\end{theorem}
+\begin{proof}
+For any spanning tree $K$, double counting gives
+\[
+ \sum_{e\in E(K)}w_e=\sum_{C\in\F}|E(K[C])|
+                 \le\sum_{C\in\F}(|C|-1)=B.              \tag{7}
+\]
+Every induced subgraph $K[C]$ is a forest. Equality in its summand holds
+exactly when it is connected. All deficits are nonnegative, so equality in
+(7) holds exactly when every clade is connected. Maximization proves the
+criterion. This is the usual tree-support argument \cite{KMN}; it is not
+claimed as a new graph-recognition theorem.
+
+For one input tree, the contribution to $w_{uv}$ is the number of internal
+ancestors of $\lca(u,v)$, including that node. Traverse the input tree and,
+at each node, assign this depth and its time to pairs of leaves in different
+children. Each unordered pair is assigned exactly once, giving both tables
+in $O(n^2)$ operations. Sum the depth tables over the $m$ trees. Dense
+maximum-Prim takes $O(n^2)$ operations; tree edge times are then extracted
+from the MRCA tables. The input may be processed twice to avoid keeping all
+pair tables. Each input has $O(n)$ nodes after suppressing unary nodes.
+\end{proof}
+
+For a pair, the compact path representation consists of $G,h_T,h_R$ and has
+$O(n)$ entries. Listing its ranked-chamber breakpoints costs an additional
+$O(n^2\log n)$ rational comparisons; explicit tree output adds its actual
+output cost. The operation count is not a unit-cost claim about arbitrary
+real oracles: for rational inputs the described arithmetic has polynomial
+bit complexity. The integer recognition weights are at most $m(n-1)$.
+
+\section{Every caterpillar endpoint is tractable}
+
+A rooted binary caterpillar has a leaf order $a_1,\ldots,a_n$ in which
+its nonsingleton clades are the prefixes $\{a_1,\ldots,a_k\}$,
+$2\le k\le n$. The first two leaves may be interchanged. A collapsed
+caterpillar has a subfamily of these prefix clades.
+
+\begin{theorem}[Caterpillar--arbitrary endpoint]\label{thm:caterpillar}
+For every caterpillar time tree $T$ and every time tree $R$ on the same
+taxa, a common supporting spanning tree exists. It can be constructed by
+one traversal of $R$, given the caterpillar leaf order. Consequently their
+exact Euclidean $t$-distance and a compact geodesic are computable in
+$O(n^2)$ elementary operations by Theorem~\ref{thm:main}, for arbitrary
+$n$, arbitrary valid times, ties and collapsed edges.
+\end{theorem}
+\begin{proof}
+Order taxa by the caterpillar order. Recursively construct a spanning tree
+inside each clade of $R$. At an internal node, the child constructions are
+disjoint trees. Choose the least taxon in each child; connect the smallest
+of these representatives to all the others. This joins the children by a
+tree, preserves all already connected clades, and uses exactly one fewer
+edge than the number of children. At the root it gives a spanning tree
+$G$ supporting $R$.
+
+Orient each newly added edge from the larger representative to the smaller.
+Every taxon except $a_1$ is the larger representative exactly once: it is
+the minimum of its current component until that component first meets one
+with a smaller minimum. It then ceases to be a representative. Thus every
+vertex except $a_1$ has one parent earlier in the order. Repeated parents
+strictly decrease rank and end at $a_1$. For a prefix, these parent paths
+never leave the prefix, so every prefix induces a connected subtree.
+Therefore $G$ also supports $T$. Computing child minima and the edges
+takes $O(n)$ operations. The pair-table implementation used here takes
+$O(n^2)$ for the event-time extraction; no stronger preprocessing bound is
+needed for the claim.
+\end{proof}
+
+\section{Retractions and summary trees}
+
+\begin{theorem}[Retraction and global mean]\label{thm:mean}
+For every fixed spanning tree $G$, the map
+\[
+ r_G(S)=\A_G\bigl(\diag F_G(S)\bigr)                       \tag{8}
+\]
+is a $1$-Lipschitz retraction onto its apartment. If $T_1,\ldots,T_m$
+have common support $G$, $w_i\ge0$, and $W=\sum_iw_i>0$, their unique
+global Fr\'echet mean is
+\[
+ \A_G(\bar h),\qquad \bar h=W^{-1}\sum_iw_ih_{T_i}.       \tag{9}
+\]
+More generally, retracting any candidate into the apartment cannot increase
+any objective of the form $\sum_i f_i(d_t(S,T_i))$ with nondecreasing
+functions $f_i$. Whenever this objective has an apartment minimizer, it is
+a global minimizer.
+\end{theorem}
+\begin{proof}
+The diagonal entries of a positive semidefinite matrix with eigenvalues in
+$[0,H]$ also lie in $[0,H]$, so (8) is defined. Diagonal projection contracts
+the Frobenius norm. Equations (1), (4) and (5) therefore give
+\[
+ d_t(r_G(S),r_G(T))=\|\diag(F_G(S)-F_G(T))\|_2
+ \le\|F_G(S)-F_G(T)\|_F\le d_t(S,T).
+\]
+It fixes apartment points. This already proves the last assertion and
+existence of an apartment mean. For uniqueness, the Hilbert variance identity
+gives, for arbitrary $S$,
+\[
+ \sum_iw_i d_t(S,T_i)^2\ge
+ \sum_iw_i\|F_G(S)-\diag h_{T_i}\|_F^2
+ =\sum_iw_i\|\bar h-h_{T_i}\|_2^2+
+    W\|F_G(S)-\diag\bar h\|_F^2.
+\]
+The first term is attained by (9); equality at the minimum forces
+$F_G(S)=\diag\bar h$, and injectivity gives uniqueness.
+\end{proof}
+
+\section{Examples, implementation and limitations}
+
+For $T=(((0,1)_1,2)_3,3)_5$ and
+$R=((0,3)_2,(1,2)_4)_8$, the target-minimum construction gives edges
+$(01),(03),(12)$. Their time vectors are $(1,5,3)$ and $(8,2,4)$.
+Thus $d_t(T,R)=\sqrt{59}$, with possible chamber events at
+$1/3,2/5,1/2$. These statements follow by exact rational arithmetic.
+
+The class is proper. The two balanced four-taxon topologies with clades
+$\{0,1\},\{2,3\}$ and $\{0,2\},\{1,3\}$ would force all four of
+these edges into any supporting graph, creating a cycle. With both root
+clades included, (6) has $B=10$ and maximum score $9$. Rejection says
+only that this common-apartment method does not apply. It is not a lower
+bound on geodesic complexity and does not exclude other tractable classes.
+
+\texttt{checks/apartment.py} implements exact rational recognition,
+caterpillar support, reconstruction, squared distance and breakpoint output.
+\texttt{checks/verify.py} independently checks support recognition against
+enumerated spanning trees on small taxon sets, the caterpillar construction,
+and the finite spectral identities. The checks are evidence for the
+implementation, not the proof of the unrestricted theorems.
+
+\paragraph{Formal scope.}
+The accompanying Lean files are source-reviewed proof drafts and have not
+been compiled, elaborated or checked by Lean's kernel. They prove the finite
+Frobenius identities and gluing calculation, polygonal-path calibration,
+exact-lift optimality, diagonal contraction, variance/minimum transfer, and
+the finite recognition and decreasing-parent arguments. The precise
+paper-to-declaration map records the hypotheses of each formal statement.
+The construction of arbitrary partition-subspace orthogonal projectors,
+their spectral recovery of the quotient time tree, and the equivalence
+between the original polyhedral length metric and its chamber-chain
+presentation are supplied in the mathematical proofs above; they are not
+represented as a completed concrete Lean implementation of all $t$-space.
+Accordingly, an abstract calibration statement is never advertised as a
+kernel-verified theorem about a pre-existing formal $t$-space. The Palomar
+package exposes this boundary and is prepared for submission; no submission
+or comparator execution is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{GD} A.~Gavryushkin and A.~J.~Drummond,
+\emph{The space of ultrametric phylogenetic trees},
+J. Theor. Biol. 403 (2016), 197--208.
+\href{https://doi.org/10.1016/j.jtbi.2016.05.001}{doi:10.1016/j.jtbi.2016.05.001};
+\href{https://arxiv.org/abs/1410.3544}{arXiv:1410.3544v5}.
+\bibitem{DCT} L.~Collienne et al., \emph{Discrete coalescent trees},
+J. Math. Biol. 83 (2021).
+\href{https://doi.org/10.1007/s00285-021-01685-0}{doi:10.1007/s00285-021-01685-0}.
+\bibitem{BM} T.~Brady and J.~McCammond,
+\emph{Braids, posets and orthoschemes},
+Algebr. Geom. Topol. 10 (2010), 2277--2314.
+\href{https://msp.org/agt/2010/10-4/agt-v10-n4-p14-p.pdf}{Publisher PDF}.
+\bibitem{HKS} T.~Haettel, D.~Kielak and P.~Schwer,
+\emph{The 6-strand braid group is CAT(0)},
+Geom. Dedicata 182 (2016), 263--286.
+\href{https://imag.umontpellier.fr/~haettel/Braid%20Groups%20B6.pdf}{Author manuscript}.
+\bibitem{HS} J.~Heller and P.~Schwer,
+\emph{Generalized non-crossing partitions and buildings}.
+\href{https://arxiv.org/abs/1706.00529}{arXiv:1706.00529}.
+\bibitem{KMN} B.~Klemz, T.~Mchedlidze and M.~N\"ollenburg,
+\emph{Minimum tree supports for hypergraphs and low-concurrency Euler diagrams}.
+\href{https://i11www.iti.kit.edu/extra/publications/kmn-mtshl-14.pdf}{Author manuscript}.
+\end{thebibliography}
+\end{document}
