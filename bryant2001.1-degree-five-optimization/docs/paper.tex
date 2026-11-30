@@ -13,80 +13,294 @@
 \newcommand{\Part}{\mathcal P}
 \newcommand{\hull}[1]{\langle #1\rangle}
 \newcommand{\set}[1]{\{#1\}}
-\title{Degree-five quartet optimization from\texorpdfstring{\\}{ }weak hierarchies}
+\title{Fixed-degree quartet optimization from\texorpdfstring{\\}{ }weak hierarchies}
 \author{The-Anh Vu-Le\thanks{Research direction and packaging requested by the maintainer.
 The mathematical draft, Lean sources and software were produced with OpenAI ChatGPT agents.
 No human expert endorsement or external peer review is claimed.}}
-\date{Draft, 29 November 2026}
+\date{Revised draft, 29 November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Bryant and Steel asked whether their $O(n^{d+2})$ algorithm for split-constrained
-quartet optimization, proved for maximum degree $d=3,4$, extends to larger fixed
-degrees. We obtain the next case, $d=5$, in $O(n^7)$ arithmetic operations. The
-result permits arbitrary signed quartet weights and applies whenever the
-clusters obtained by orienting the allowed splits away from one taxon form a
-weak hierarchy, a strictly broader class than weakly compatible split systems.
-The new ingredient is a linear bound on complementary pairs of clusters inside
-an arbitrary residual taxon set. Combined with four-taxon signatures, it gives
-at most $2(n-1)^5\binom{k}{r-4}$ partitions into $r\ge4$ allowed child clusters,
-where $k$ is the number of allowed splits. For every fixed $d\ge5$ the same
-enumerator yields $O_d(n^7\sum_{j=0}^{d-5}\binom{k}{j})$, hence
-$O_d(n^{2d-3})$. The conjectured $O(n^{d+2})$ bound for all $d\ge6$ remains open
-here. An exact reference optimizer and matching, uncompiled Lean proof drafts
-for the new finite mathematics accompany the paper.
+Bryant and Steel conjectured that their $O(n^{d+2})$ algorithm for
+split-constrained quartet optimization, proved for maximum degree $d=3,4$,
+extends to every fixed degree. We obtain the conjectured bound for every
+fixed $d\ge4$, allowing arbitrary signed rational quartet weights and the
+strictly broader input class of rooted weak hierarchies. Together with their
+known degree-three case, this gives an affirmative draft resolution of the
+original question. The main result bounds all decompositions into $r$ allowed
+child clusters, over all allowed parents, by $O_r(n^{r+1})$. Encode a
+decomposition as an $(r+1)$-coloring, with one color outside its parent. In a
+Natarajan-shattered set each color can occur in at most two label choices;
+otherwise three fibers violate weak hierarchy. The dimension is therefore at
+most $r+1$, and a multiclass Sauer bound gives the required exponent. A
+binary-trie prefix algorithm enumerates the complete table in
+$O_d(n^{d+1})$ time; the published quartet dynamic program then takes
+$O_d(n^{d+2})$ arithmetic operations. An exact optimizer, independent finite
+checks, and matching uncompiled Lean proof drafts accompany the paper.
 \end{abstract}
 
 \section{Problem and result}
 Let $L$ be an $n$-element taxon set, $x\in L$, and $U=L\setminus\{x\}$.
 A phylogenetic tree is an unrooted leaf-labelled tree with no degree-two
-vertices. A split is the bipartition induced by deleting an edge. Given an
-allowed split family $S$ containing the trivial splits, put
+vertices. Given an allowed split family $S$ containing all trivial splits, put
 \[
  \Cl=\{A\subseteq U:A\mid(L\setminus A)\in S\},\qquad k=|\Cl|.
 \]
-Each resolved quartet $ab\mid cd$ has a rational weight $w(ab\mid cd)$, which
-may be negative. We seek a tree of maximum vertex degree at most $d$, using
-only splits in $S$, that maximizes the sum of its displayed quartet weights.
+Each resolved quartet $ab\mid cd$ has a rational weight $w(ab\mid cd)$, possibly
+negative. We seek a tree of maximum vertex degree at most $d$, using only
+splits in $S$, that maximizes the sum of its displayed quartet weights.
 Infeasible instances must be identified.
 
-A family $\Cl$ of nonempty subsets of $U$ is a \emph{weak hierarchy} if, for
-every $A,B,D\in\Cl$, at least one of
+A family $\Cl$ is a \emph{weak hierarchy} if, for every $A,B,D\in\Cl$, at
+least one of
 \begin{equation}\label{eq:weak}
  (A\cap B)\setminus D,\qquad (A\cap D)\setminus B,\qquad
  (B\cap D)\setminus A
 \end{equation}
-is empty. A weakly compatible split system induces such a family after an
-outgroup is chosen \cite[Section 3.1]{bs}. We require this rooted condition
-alone. The input contains all singleton clusters and $U$.
+is empty. Orienting a weakly compatible split system away from an outgroup
+produces a weak hierarchy \cite[Section 3.1]{bs}. The converse fails;
+Proposition~\ref{prop:strict} gives an explicit witness. Input clusters are
+nonempty and contain all singletons and $U$. Intermediate trace families may
+also contain the empty set.
 
-Bryant and Steel's decomposition-table method already optimizes and represents
-all optimal trees; this is not a new dynamic program. Their general bound is
-$O(n^4k+n^2 d k^{d-1})$. For weakly compatible splits they improve it to
-$O(n^{d+2})$ for $d=3,4$, and explicitly ask for larger $d$
-\cite[Theorems 2.2 and 3.1]{bs}. Our contribution is a smaller complete
-decomposition table, including the first missing degree.
+A \emph{decomposition} of $V\in\Cl$ is an unordered family of nonempty,
+pairwise disjoint clusters whose union is $V$. Let $\mathcal D_r$ comprise all
+such decompositions with exactly $r$ children, over every allowed parent.
+Rooting next to the outgroup changes maximum degree $d$ into at most $d-1$
+children per internal vertex.
 
-\begin{theorem}[Algorithmic consequence]\label{thm:algorithm}
-For every fixed $d\ge5$, split-constrained quartet optimization on a rooted
-weak hierarchy can be solved in
-\begin{equation}\label{eq:running}
- O_d\!\left(n^4k+n k^2+n^7\sum_{j=0}^{d-5}\binom{k}{j}\right)
- = O_d\!\left(n^7\sum_{j=0}^{d-5}\binom{k}{j}\right)
- \subseteq O_d(n^{2d-3})
-\end{equation}
-arithmetic operations. In particular, degree five admits $O(n^7)$ operations.
-The algorithm handles signed weights, returns an attaining tree, and detects
-infeasibility.
+Bryant and Steel already gave the optimization recurrence and its representation
+of all optimal trees, with general bound $O(n^4k+n^2dk^{d-1})$. For weakly
+compatible splits they obtained $O(n^{d+2})$ when $d=3,4$ and explicitly
+conjectured the extension to larger fixed degrees
+\cite[Theorems 2.2 and 3.1]{bs}. The new contribution is a smaller complete
+input table for that same recurrence.
+
+\begin{theorem}[All fixed degrees]\label{thm:algorithm}
+For every fixed $d\ge4$, split-constrained quartet optimization on a rooted
+weak hierarchy can be solved in $O_d(n^{d+2})$ arithmetic operations. The
+algorithm accepts arbitrary signed rational weights, returns an attaining
+tree, and identifies infeasibility. Its complete decomposition table has
+$O_d(n^d)$ entries and can be constructed in $O_d(n^{d+1})$ time.
 \end{theorem}
 
-The proof combines the finite enumeration results below with the published
-dynamic program. All arithmetic bounds count exact rational operations;
-they do not assert constant bit cost for rational addition. The result is
-uniform over the number of taxa; $d$ is the fixed parameter in the exponent.
-The degree-five result establishes the $d=5$ instance of the original question,
-not its universal quantifier over all fixed degrees.
+The known weakly-compatible degree-three algorithm completes the original
+conjecture for every fixed $d\ge3$. For the broader rooted class the displayed
+bound is stated for $d\ge4$: generic score preprocessing costs $O(n^4k)$,
+which can be $O(n^6)$. Rational operations are counted exactly, without
+asserting constant bit cost. The fixed-degree condition is retained.
 
+\section{A multiclass bound on complete tables}
+Let $F\subseteq[q]^m$ be a finite family of colorings. A coordinate set $I$ is
+\emph{Natarajan-shattered} if there are two distinct labels $a_i,b_i$ for every
+$i\in I$ such that every independent choice between them is realized by the
+restriction of some member of $F$. Write $\operatorname{Ndim}(F)\le t$ when
+every such $I$ has at most $t$ coordinates.
+
+\begin{lemma}[Coarse multiclass Sauer bound]\label{lem:sauer}
+If $q\ge1$ and $\operatorname{Ndim}(F)\le t$, then
+\[
+ |F|\le(q^2+1)^t(m+1)^t.
+\]
+\end{lemma}
+\begin{proof}
+This deliberately coarse version of the classical multiclass Sauer bound
+\cite{hl} has a short induction, reproduced in the Lean draft. For the last
+coordinate, let $F_a$ be the family of prefixes admitting last color $a$ and
+let $P=\bigcup_aF_a$. Select one extension of each prefix. Every other
+extension belongs to an unequal-color intersection, so
+\[
+ |F|\le |P|+\sum_{a\ne b}|F_a\cap F_b|.
+\]
+The prefix family has dimension at most $t$. When $t\ge1$, each unequal-color
+intersection has dimension at most $t-1$: a shattered prefix set could be
+extended by the last coordinate with label choices $a,b$. Dimension zero
+permits at most one function. With $c=q^2+1$, the inductive upper bound is
+\[
+ c^t m^t+q^2c^{t-1}m^{t-1}
+ \le c^t(m^t+m^{t-1})\le c^t(m+1)^t.
+\]
+The empty-domain case has at most one function, completing the induction.
+\end{proof}
+
+For a distinguished outside color $0$, call a coloring $f:U\to\{0,\ldots,r\}$
+\emph{valid} if every positive fiber $f^{-1}(c)$ and the parent
+$U\setminus f^{-1}(0)$ belong to $\Cl$. A choice of distinct positive labels
+for the children makes every literal decomposition a valid coloring.
+Conversely, nonempty positive fibers of a valid coloring form a literal
+decomposition.
+
+\begin{lemma}[At most two incidences per color]\label{lem:incidence}
+In a Natarajan-shattered coordinate set of valid colorings, each color belongs
+to at most two of the two-label choices.
+\end{lemma}
+\begin{proof}
+Suppose a color $c$ is available at three distinct taxa $u,v,w$. Shattering
+allows its equality indicator to realize any binary pattern on those taxa,
+since each has a distinct alternative label. If $c\ne0$, choose three
+colorings whose $c$-fibers restrict to $\{u,v\}$, $\{u,w\}$ and $\{v,w\}$.
+Those fibers are input clusters and make every region in \eqref{eq:weak}
+nonempty. If $c=0$, prescribe the zero-fibers to restrict respectively to
+$\{w\}$, $\{v\}$ and $\{u\}$. Their complementary parent clusters then
+produce the identical forbidden pattern. Both cases contradict weak hierarchy.
+\end{proof}
+
+\begin{theorem}[All child counts]\label{thm:allcounts}
+For every rooted weak hierarchy on $m$ taxa and every $r\ge0$, its valid
+$(r+1)$-colorings have Natarajan dimension at most $r+1$. In particular,
+\begin{equation}\label{eq:allcount}
+ |\mathcal D_r|\le\bigl((r+1)^2+1\bigr)^{r+1}(m+1)^{r+1}
+ =O_r((m+1)^{r+1}).
+\end{equation}
+The dimension assertion also holds if empty clusters or empty child fibers
+are allowed.
+\end{theorem}
+\begin{proof}
+For a shattered set $I$, view its two-label choices as edges of a multigraph
+on the $r+1$ colors, one edge per selected taxon. Each edge has two distinct
+endpoints. By Lemma~\ref{lem:incidence}, every color has degree at most two.
+Thus $2|I|\le2(r+1)$, proving the dimension bound. Apply
+Lemma~\ref{lem:sauer}. Every unordered decomposition has a labeling by the
+positive colors, and decoding that coloring recovers the original partition;
+therefore the number of unordered decompositions cannot exceed the number
+of valid colorings. No nonemptiness hypothesis was used in the dimension
+argument itself.
+\end{proof}
+
+The dependence on the number of taxa has the natural complete-table exponent:
+for the family of all intervals in a fixed linear order on $m$ taxa, an
+$r$-child decomposition of an interval is specified by $r+1$ increasing gaps,
+so there are $\binom{m+1}{r+1}$ such decompositions for $r\ge1$. This elementary
+example shows that reducing the exponent for explicitly listing every tuple
+would require additional input restrictions.
+
+\section{Prefix enumeration and quartet optimization}
+Fix an ordering $u_1,\ldots,u_m$ of $U$. At prefix $U_i$, use
+\[
+ \Cl_i=\{A\cap U_i:A\in\Cl\}\cup\{\varnothing\}.
+\]
+Restriction and adjoining the empty set preserve weak hierarchy: a forbidden
+pattern after restriction would already be a forbidden pattern in the
+original three clusters, and an empty cluster cannot participate in it.
+
+\begin{theorem}[Exact prefix enumeration]\label{thm:prefix}
+Start with the empty coloring. At each step append one of $r+1$ labels and
+retain it precisely when its positive fibers and complementary zero-fiber
+are in the new trace family. At the full taxon set, reject empty child fibers
+and require the parent to belong to the original $\Cl$. Decoding the surviving
+colorings returns exactly $\mathcal D_r$. A binary-trie implementation runs
+in $O_r(nk+n^{r+2})$ time.
+\end{theorem}
+\begin{proof}
+A valid coloring at the next prefix restricts to a valid coloring at the
+previous prefix. Conversely, extension followed by the stated test retains
+only valid colorings. Induction on the prefix length therefore proves exact
+membership at each stage. The final nonemptiness test removes the artificial
+empty clusters. The labeling/decoding correspondence in
+Theorem~\ref{thm:allcounts} then proves exact equality with the literal table.
+
+Build a binary trie for the length-$m$ incidence strings of
+$\Cl\cup\{\varnothing\}$ in $O(nk+n)$ time. A node at depth $i$ represents an
+allowed trace on $U_i$. A state stores one trie pointer per positive fiber
+and one for its parent. Appending label $\ell$ traverses bit $1$ in child
+pointer $c$ precisely when $\ell=c$, and in the parent pointer precisely when
+$\ell\ne0$. All other traversals use bit $0$. Reject the extension if any
+required edge is absent. This takes $O(r+1)$ operations per extension, with
+no scan of the input cluster family.
+
+Theorem~\ref{thm:allcounts} bounds the number of retained states at depth $i$
+by $\bigl((r+1)^2+1\bigr)^{r+1}(i+1)^{r+1}$. Summing over $m$ levels and
+$r+1$ choices per state gives $O_r(n^{r+2})$ time. At a leaf, trie nodes carry
+cluster identifiers, so the child tuple is obtained in $O_r(1)$ time.
+Different colorings have unique predecessor-and-last-label pairs; there is
+no hidden duplicate-generation search. Permuting positive labels may repeat
+an unordered tuple by a factor at most $r!$, which is constant for fixed $r$.
+The prototype removes this repetition by introducing positive labels in
+first-occurrence order.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:algorithm}]
+Pair generation gives $k\le(n-1)^2$ (Lemma~\ref{lem:pair}). For
+$r=2,\ldots,d-1$, Theorem~\ref{thm:allcounts} gives $O_d(n^d)$ tuples in total,
+and Theorem~\ref{thm:prefix} builds them in $O_d(n^{d+1})$ time. The published
+quartet recurrence \cite[Theorem 2.1 and Algorithm 1]{bs} costs
+$O(n^4k+n^2\|\mathcal D\|)$, where $\|\mathcal D\|$ sums tuple lengths.
+Since $d$ is fixed and $d\ge4$, this is $O_d(n^{d+2})$.
+
+The original recurrence uses exact maxima, so negative weights cause no
+change in correctness. States with no feasible child tuple stay infeasible;
+they are not assigned score zero. Backtracking selected tuples returns an
+attaining tree. Completeness of the table makes infeasibility conclusive.
+If recognition of the promised input class is required,
+Lemma~\ref{lem:recognition} supplies an additional $O(n^5)$ check.
+\end{proof}
+
+\section{Implementation, formal correspondence, and limits}
+The reference program uses the prefix trie, exact rational weights and the
+published quartet recurrence. It stores only one positive-label ordering,
+shares intermediate states for all child counts below the degree bound, and
+returns one optimum tree. The earlier residual-list enumerator is retained
+as an independent implementation and described in the appendices. Its exact
+bound can be smaller on sparse cluster families and remains valid.
+
+The checker compares both enumerators against literal set partitions on
+302 weak-hierarchy families and 4,997 decompositions. It also checks 1,279
+prefix families, 1,033 recognition instances, 2,823 generating clusters,
+4,555 residual lists, all 256
+Boolean-cube subsets and 32,906 residual split subfamilies on two through
+five taxa. Optimization comparisons examine 39,256 literal rooted trees and
+64 signed rational profiles through seven total taxa, now including degree
+six. These finite checks support implementation correctness; the proofs
+above quantify arbitrary finite sets.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.32\textwidth}>{\raggedright\arraybackslash}p{0.61\textwidth}}
+\toprule
+Paper statement & Lean declaration(s) \\
+\midrule
+Lemma~\ref{lem:sauer} & \texttt{multiclass\_sauer} \\
+Lemma~\ref{lem:incidence} & \texttt{cube\_label\_degree} \\
+Theorem~\ref{thm:allcounts} & \texttt{weak\_hierarchy\_ndim}, \texttt{coloring\_count}, \texttt{all\_degree\_decomposition\_count} \\
+Theorem~\ref{thm:prefix}, finite contents & \texttt{weak\_trace}, \texttt{prefix\_step\_exact}, \texttt{prefix\_enum\_exact}, \texttt{colored\_enumeration\_exact}, \texttt{prefix\_count} \\
+Lemma~\ref{lem:pair} & \texttt{pair\_generated}, \texttt{cluster\_count} \\
+Lemma~\ref{lem:signature} & \texttt{two\_child\_signature} \\
+Lemma~\ref{lem:recognition} & \texttt{weak\_iff\_pair\_closure} \\
+Lemma~\ref{lem:crossing} & \texttt{cube\_classification}, \texttt{crossing\_residual\_classification} \\
+Theorem~\ref{thm:residual} & \texttt{residual\_entries\_count} \\
+Theorem~\ref{thm:enumeration} & \texttt{decomposition\_signature}, \texttt{enumeration\_exact}, \texttt{decomposition\_count} \\
+Specialized residual budgets & \texttt{degree\_five\_decompositions}, \texttt{degree\_five\_budget}, \texttt{degree\_exponent} \\
+Proposition~\ref{prop:strict} & \texttt{strict\_scope\_example} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Lean development proves the multiclass bound, dimension obstruction,
+labeling/decoding coverage, exact prefix enumeration, and complete-table
+bound from explicit finite definitions. The classical counting lemma is
+reproved, not introduced as an axiom. The earlier closure and residual
+proofs remain complete source drafts. Theorem~\ref{thm:algorithm}'s use of
+the published tree/table correspondence and quartet recurrence is cited
+background, not a newly formalized tree library. RAM accounting, rational
+bit complexity and extraction of the Python/trie implementation are not
+kernel-certified claims. The interval example is an illustrative standard
+count, outside the formal targets.
+
+All Lean proofs are reviewed \emph{source drafts}, without compilation at the
+user's request. Intentional proof holes occur only in the independent
+Palomar Challenge. None occurs in the proof library or Solution. Lean
+elaboration, kernel checking, axiom extraction, Comparator and NanoDa
+execution remain pending. No Palomar submission or acceptance is claimed.
+Historical priority is subject to the limited literature audit recorded in
+the research log and to external expert review.
+
+The original all-fixed-degrees question is resolved by the mathematical
+argument in this draft. Practical large-instance scaling and improvements
+to the $n^2$ per-tuple quartet optimization cost remain separate questions.
+The unbounded-degree problem remains hard in restricted settings
+\cite[Section 3.3]{bs}; the present result keeps $d$ fixed.
+
+\appendix
 \section{Generating pairs and signatures}
 Define the closure of $X\subseteq U$ by
 \[
@@ -139,6 +353,22 @@ Repeated coordinates are allowed, so singleton children cause no exception.
 The four-taxon observation underlies the original three-child argument
 \cite[Lemma 3.3]{bs}; the issue for four or more children is how to recover
 what remains after those two children are fixed.
+
+
+\begin{lemma}[Pair-closure recognition]\label{lem:recognition}
+A family of nonempty clusters contained in $U$ is a weak hierarchy if and only if, for every
+$a,b,c\in U$, one of $c\in\hull{a,b}$, $b\in\hull{a,c}$, or
+$a\in\hull{b,c}$ holds. After rejecting $k>|U|^2$, this recognizes the
+promised class in $O(n^3k+n^3)\subseteq O(n^5)$ set work.
+\end{lemma}
+\begin{proof}
+The forward implication is the three-point argument in Lemma~\ref{lem:pair}.
+Conversely, three clusters violating weak hierarchy provide taxa $a,b,c$ in
+their three pairwise-only regions. Each relevant cluster contains two of these
+taxa and excludes the third, so all three closure alternatives fail. Compute
+pair closures by scanning the input clusters and then test each taxon triple.
+The initial cardinality rejection is justified by Lemma~\ref{lem:pair}.
+\end{proof}
 
 \section{Residual complementary pairs}
 For any $R\subseteq U$, not necessarily an input cluster, define
@@ -241,14 +471,23 @@ and an input-cluster union.
 \end{proof}
 
 The zero choice $r-4=0$ is the decisive case: four-child decompositions have
-at most $2|U|^5$ candidates. This is the missing $d=5$ table bound.
+at most $2|U|^5$ candidates. This independently recovers the $d=5$ table bound.
 Constructing the removed union and checking a fixed-size tuple takes
 $O_r(n)$ time. A trie lookup takes $O(n)$, and each retrieved pair costs
 $O_r(n)$ to validate. Repetitions can be retained in an optimization scan:
 they cannot change a maximum or an attaining choice. If a distinct table is
 required, cluster-index tuples can be canonically sorted and radix-sorted.
 
-\begin{proof}[Proof of Theorem~\ref{thm:algorithm}]
+\paragraph{Specialized residual-list bound.}
+For fixed $d\ge5$, the earlier signature route independently gives
+\[
+ O_d\!\left(n^7\sum_{j=0}^{d-5}\binom{k}{j}\right).
+\]
+For $n\ge1$ and $k\le n^2$, its degree-five budget satisfies
+\[
+ n^4k+nk^2+n^2(n^3+n^4+2n^5)\le6n^7.
+\]
+\begin{proof}[Derivation of the specialized bound]
 Compute all pair closures in $O(n^3k)\subseteq O(n^5)$ operations and all
 residual lists in $O(nk^2)$. Two-child decompositions have three-taxon
 signatures: choose $V=\hull{a,b}$ and $A=\hull{a,a'}$, then use $V\setminus A$.
@@ -265,7 +504,7 @@ per-tuple cost in the published quartet dynamic program
 cluster/pair weight table in $O(n^4k)$, and then takes $O(n^2\|\mathcal D\|)$,
 where $\|\mathcal D\|$ sums tuple lengths. It works for signed weights,
 since it uses exact maxima and an infeasibility sentinel rather than a
-nonnegative-score convention. This establishes \eqref{eq:running}.
+nonnegative-score convention. This gives the specialized bound above.
 
 By Lemma~\ref{lem:pair}, $1\le k\le(n-1)^2$. For fixed $d\ge5$,
 $\sum_{j=0}^{d-5}\binom{k}{j}\le(d-4)k^{d-5}$, and therefore
@@ -274,11 +513,6 @@ An attaining tree is recovered from the selected child tuples using the
 original recurrence. If the final state is infeasible, no admissible tree
 exists, because the table contains every legal child decomposition.
 \end{proof}
-
-The weak-hierarchy promise itself is testable. First reject $k>|U|^2$;
-otherwise check \eqref{eq:weak} for every cluster triple in
-$O(nk^3)\subseteq O(n^7)$ set work. This optional recognition cost does not change
-the stated degree-five bound.
 
 \begin{proposition}[Strictly wider input class]\label{prop:strict}
 The rooted weak-hierarchy hypothesis is strictly weaker than weak
@@ -294,64 +528,6 @@ A weakly compatible split system cannot display all three quartets on the
 same four labels. The example therefore lies strictly outside that class.
 \end{proof}
 
-\section{Implementation, formal correspondence, and limits}
-The reference program uses integer bitsets, exact rational weights, the new
-enumerator, and the original quartet recurrence. It returns one optimum
-tree. Its local score counts a quartet with two taxa in each of two child
-clusters only once. Singleton states score zero; other states with no
-feasible tuple remain infeasible, including when all available scores are
-negative. A JSON example deliberately uses the non-weakly-compatible
-family of Proposition~\ref{prop:strict}.
-
-The independent checker compares signatures against literal set partitions
-and the optimizer against direct quartet scores of literal rooted trees.
-It checks 302 weak-hierarchy families, 4,997 decompositions, 2,823 generating
-clusters and 4,555 residual lists. All 256 Boolean-cube subsets and all
-32,906 residual split subfamilies on two through five taxa are checked.
-The optimizer comparisons use 27,188 candidate rooted trees and 48 signed
-rational profiles through seven total taxa. These finite checks support the
-implementation; the preceding proofs quantify arbitrary finite sets.
-
-\begin{center}
-\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.64\textwidth}}
-\toprule
-Paper statement & Lean source declaration(s) \\
-\midrule
-Lemma~\ref{lem:pair} & \texttt{pair\_generated}, \texttt{cluster\_count} \\
-Lemma~\ref{lem:signature} & \texttt{two\_child\_signature} \\
-Lemma~\ref{lem:crossing} & \texttt{cube\_classification}, \texttt{crossing\_residual\_classification} \\
-Theorem~\ref{thm:residual} & \texttt{residual\_entries\_count} \\
-Theorem~\ref{thm:enumeration} & \texttt{decomposition\_signature}, \texttt{enumeration\_exact}, \texttt{decomposition\_count} \\
-Theorem~\ref{thm:algorithm}, new finite inputs & \texttt{degree\_five\_decompositions}, \texttt{degree\_five\_budget}, \texttt{degree\_exponent} \\
-Proposition~\ref{prop:strict} & \texttt{strict\_scope\_example} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-The Lean development proves the new closure, residual-list, signature and
-enumeration mathematics from explicit finite-set definitions. Theorem
-\ref{thm:algorithm}'s use of the published tree/decomposition-table
-correspondence and quartet dynamic program is a cited background dependency,
-not a new Lean tree library. RAM operation accounting, rational bit
-complexity, and correspondence between the Python code and Lean are not
-claimed to be extracted or kernel verified. The table states this boundary
-instead of replacing the original tree problem by an assumed optimality
-predicate.
-
-All Lean proofs are complete \emph{source drafts}, reviewed without
-compilation at the user's request. Intentional proof holes occur only in the
-independent Palomar Challenge; none occurs in the proof library or Solution.
-Lean elaboration, kernel checking, axiom extraction, Comparator and NanoDa
-execution remain pending. No Palomar submission or acceptance is claimed.
-
-The all-degrees conjecture remains unsettled here. At degree six the bound
-is $O(n^9)$, compared with the requested $O(n^8)$; at larger fixed degrees
-the remaining gap grows. A bound of order $n^{r+1}$ on all $r$-child
-decompositions, or a method bypassing their explicit enumeration, would
-close that gap. The unbounded-degree problem is already hard even in
-restricted settings \cite[Section 3.3]{bs}; our result does not remove the
-fixed-degree condition.
 
 \begin{thebibliography}{9}
 \bibitem{bs}
@@ -361,5 +537,10 @@ D. Bryant and M. Steel.
 \newblock \href{https://doi.org/10.1006/jagm.2000.1133}{doi:10.1006/jagm.2000.1133}.
 \newblock Author manuscript:
 \url{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/j_alg2.pdf}.
+\bibitem{hl}
+D. Haussler and P. M. Long.
+\newblock A generalization of Sauer's lemma.
+\newblock \emph{Journal of Combinatorial Theory, Series A} 71 (1995), 219--240.
+\newblock \href{https://doi.org/10.1016/0097-3165(95)90001-2}{doi:10.1016/0097-3165(95)90001-2}.
 \end{thebibliography}
 \end{document}

@@ -157,4 +157,31 @@ theorem cluster_count {U : Finset α} {C : Finset (Finset α)}
     _ ≤ (U ×ˢ U).card := Finset.card_image_le
     _ = U.card ^ 2 := by simp [pow_two]
 
+/-- Weak hierarchy can be recognized through the already computed pair closures. -/
+theorem weak_iff_pair_closure {U : Finset α} {C : Finset (Finset α)}
+    (hC : ∀ A ∈ C, A ⊆ U) :
+    WeakHierarchy C ↔
+      ∀ a ∈ U, ∀ b ∈ U, ∀ c ∈ U,
+        c ∈ hull U C {a,b} ∨ b ∈ hull U C {a,c} ∨ a ∈ hull U C {b,c} := by
+  classical
+  constructor
+  · intro hW a ha b hb c hc
+    exact triple_compression hW ha hb hc
+  · intro ht A hA B hB D hD
+    by_cases hAB : (A ∩ B) \ D = ∅
+    · exact Or.inl hAB
+    by_cases hAD : (A ∩ D) \ B = ∅
+    · exact Or.inr (Or.inl hAD)
+    by_cases hBD : (B ∩ D) \ A = ∅
+    · exact Or.inr (Or.inr hBD)
+    obtain ⟨x, hx⟩ := Finset.nonempty_iff_ne_empty.mpr hAB
+    obtain ⟨y, hy⟩ := Finset.nonempty_iff_ne_empty.mpr hAD
+    obtain ⟨w, hw⟩ := Finset.nonempty_iff_ne_empty.mpr hBD
+    simp only [Finset.mem_sdiff, Finset.mem_inter] at hx hy hw
+    exfalso
+    rcases ht x (hC A hA hx.1.1) y (hC A hA hy.1.1) w (hC B hB hw.1.1) with h | h | h
+    · exact hw.2 (hull_le hA (by simp [hx.1.1, hy.1.1]) h)
+    · exact hy.2 (hull_le hB (by simp [hx.1.2, hw.1.1]) h)
+    · exact hx.2 (hull_le hD (by simp [hy.1.2, hw.1.2]) h)
+
 end DegreeFive

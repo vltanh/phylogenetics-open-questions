@@ -1,90 +1,127 @@
 # Research record
 
-## Selection and original scope
+## Question and source audit
 
-The catalogue's `bryant2001.1` asks whether Theorem 3.1 of Bryant and Steel's
-2001 paper extends from degree 3 or 4 to larger fixed degrees. The source is
-*Constructing Optimal Trees from Quartets*, Journal of Algorithms 38, 237–259,
-DOI [10.1006/jagm.2000.1133](https://doi.org/10.1006/jagm.2000.1133).
+`bryant2001.1` asks whether Bryant–Steel Theorem 3.1 extends the
+`O(n^(d+2))` bound from degrees 3 and 4 to every larger fixed degree. The source
+is *Constructing Optimal Trees from Quartets*, Journal of Algorithms 38 (2001),
+237–259, DOI [10.1006/jagm.2000.1133](https://doi.org/10.1006/jagm.2000.1133).
+The [author manuscript](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/j_alg2.pdf)
+was retrieved and read, particularly §§1.2, 2.2–2.4 and 3.1. The question occurs
+immediately after Theorem 3.1. Section/theorem identifiers avoid the different
+page numbering of the manuscript and journal versions.
 
-The complete [author manuscript](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/j_alg2.pdf)
-was retrieved and read, particularly §§1.2, 2.2–2.4 and 3.1. The journal version
-and author manuscript have different page numbering, so section/theorem and
-equation identifiers are used. The question occurs immediately after Theorem 3.1.
-
-Source findings:
-
-- The original problem permits **negative** quartet weights.
-- `d` bounds the maximum unrooted vertex degree; its complete decomposition
-  table has at most `d-1` child clusters in each tuple.
-- The existing general bound is `O(n^4 k + n^2 d k^(d-1))`.
-- For weakly compatible splits, the old proof gets `O(n^(d+2))` only at
-  degrees 3 and 4 using three- and four-taxon signatures.
-- The paper already counts, represents and enumerates all optimal trees in
-  a decomposition table. That functionality is not claimed as new here.
+The source explicitly permits negative weights. Its degree `d` is unrooted
+maximum degree, giving at most `d-1` children after an outgroup is chosen.
+Its general optimization bound is `O(n^4 k + n^2 d k^(d-1))`. It already counts,
+represents and enumerates all optimum trees; those features are not new here.
 
 The repository main tree, prior PR summaries and branch search did not identify
-an existing attempt for this question. Searches for the exact question,
-`split constrained quartet optimization`, `weakly compatible` with degree and
-decomposition terms found the original paper and later background work, but no
-later resolution of this particular bound. This is a limited source audit,
-not a guarantee of bibliographic novelty. Expert review remains appropriate.
+an earlier attempt for this question. Searches for the exact question,
+`split constrained quartet optimization`, weak compatibility with degree and
+decomposition terms, and the original title with `Natarajan` found no later
+resolution of this particular exponent. This is a limited source audit, not a
+guarantee of historical priority.
 
-## Proof route
+The multiclass counting background is Haussler and Long, *A generalization of
+Sauer's lemma*, Journal of Combinatorial Theory A 71 (1995), 219–240,
+DOI [10.1016/0097-3165(95)90001-2](https://doi.org/10.1016/0097-3165(95)90001-2).
+Its publication and subject were verified from the publisher's indexed record.
+The author technical-report PDF returned gateway errors during direct retrieval;
+we do not claim to have read it in full. The exact coarse bound used here is
+proved self-contained in the paper and `Sauer.lean`, so no inaccessible source
+statement is being assumed as a formal axiom.
 
-1. The original generating-pair argument gives a four-taxon signature for the
-   parent and two children.
-2. A first approach specified `r-3` further children by pairs and obtained
-   `O(n^(2r-2))` candidates. It improves the generic exponent but misses degree
-   five. This route was superseded, not packaged as a separate result.
-3. The successful step retains two residual children. Both complementary
-   residual halves must be input clusters. A crossing pair of residual splits
-   permits no third distinct split: the three membership coordinates have only
-   six admissible Boolean-cube patterns.
-4. In the absence of crossings, orient residual splits away from one taxon.
-   They are laminar, and three equally sized sides would be disjoint. Their
-   complementary clusters would violate weak hierarchy. Thus every cardinality
-   has at most two entries, giving a linear list bound.
-5. Precomputing lists for **all** residual unions avoids a hidden `O(k)` or
-   `O(k^2)` scan for every signature. This is essential to the running time.
-6. The resulting count is `2|U|^5 binom(k,r-4)`, giving degree five `O(n^7)`
-   and every fixed degree `O_d(n^(2d-3))`.
-7. Every new finite lemma uses only rooted weak hierarchy. Generic quartet-score
-   preprocessing `O(n^4 k)` is already dominated by the new bound; the original
-   full weak-compatibility chain decomposition is unnecessary at degree five.
+## First result: retained specialized method
 
-The coordinating agent independently checked the cube enumeration and the
-signature-counting argument. A separate concrete tree scorer checks the actual
-signed quartet objective, including negative optima and infeasible cases.
+The original generating-pair argument gives four coordinates for the parent
+and two children. Reserving two residual children led to a new linear list
+bound: inside any residual set `R`, at most `2|R|` pairs of complementary input
+clusters are possible. If two such splits cross, a finite Boolean-cube
+argument permits no third distinct split; otherwise oriented sides are laminar
+with at most two of each size.
 
-## Formal boundary and correspondence
+Precomputing all disjoint cluster pairs indexed by their union is essential:
+scanning the input again for each signature would lose the exponent. This
+method gives `2|U|^5 binom(k,r-4)` candidates, degree-five `O(n^7)`, and the
+larger-degree bound `O_d(n^(2d-3))`. It was the first published draft in this
+question's directory. Its complete proofs, independent implementation and
+checks remain as appendices and a potentially useful sparse-family bound.
 
-Every new finite-set theorem has a complete Lean source proof and an exactly
-matching independent Challenge/Solution statement. Pair generation is reproved
-instead of assumed. The cube classification is a finite `decide` proof over all
-256 corner subsets. Residual lists, signatures, candidate assembly, actual input
-partitions and exact enumeration are explicitly defined.
+## Strengthening to every fixed degree
 
-The main running-time consequence invokes Bryant–Steel's existing tree/table
-correspondence and optimization recurrence. These are credited background rather
-than a new formal tree library. The new table-completeness/count inputs and the
-scalar polynomial envelopes are formal targets. This distinction is explicit in
-the paper, README and metadata. No assumption equivalent to the new result is
-introduced. Program extraction and bit complexity are not formalized.
+The follow-up exploration first sought a quadratic bound on three-part residual
+partitions. Encoding those partitions by three colors suggested multiclass
+shattering. The decisive change was to encode the **whole decomposition**, not
+only the residual children, and add an outside-parent color.
 
-All Lean code is uncompiled. Static source review and exact finite Python checks
-cannot replace Lean's kernel or establish theorem elaboration. The prepared
-Comparator and axiom audit are future validation steps, not completed runs.
+1. A valid `(r+1)`-coloring has every positive color fiber in the input cluster
+   family, and also has the complement of its zero fiber in that family.
+2. A Natarajan-shattered coordinate supplies two distinct available labels,
+   represented as an edge between those labels.
+3. A positive label incident to three coordinates can realize three fibers with
+   patterns `110`, `101`, `011`, contradicting weak hierarchy. For the zero
+   label choose the complementary patterns; the three **parent** clusters give
+   the same contradiction. The parent condition is indispensable here.
+4. Every label therefore has degree at most two. Double-counting incidences
+   gives `2|I| <= 2(r+1)` and hence Natarajan dimension at most `r+1`.
+5. A self-contained coarse multiclass Sauer proof gives at most
+   `((r+1)^2+1)^(r+1) (|U|+1)^(r+1)` valid colorings. Every unordered literal
+   decomposition has a labeling, and decoding recovers it. Thus the complete
+   table has `O_r(n^(r+1))` entries.
+6. Prefix traces, including the empty trace, preserve weak hierarchy. Extending
+   a coloring and testing its fibers enumerates exactly all valid next-prefix
+   states; it requires no difficult global extension oracle.
+7. A single binary trie of `C ∪ {∅}` gives constant work per fiber transition.
+   Store a trie pointer for the parent and for each child color. At the full
+   taxon set reject empty child fibers and an artificial empty parent. This
+   builds the table in `O_d(n^(d+1))` time.
+8. The original `O(n^4 k + n^2 ||D||)` quartet recurrence yields
+   **`O_d(n^(d+2))` for every fixed `d >= 4` on rooted weak hierarchies**.
+   The published degree-three case completes the original weakly-compatible
+   conjecture for every fixed `d >= 3`.
 
-## What remains open
+The coordinating agent independently checked the dimension argument, parent
+complement case, trace closure, trie invariant, labeling/decoding bridge, and
+runtime transfer. It supplied the generic Sauer source draft, which the
+research agent independently read. No new mathematical assumption replaces
+any of these steps.
 
-- The original conjectured `O(n^(d+2))` algorithm for **every** fixed `d >= 6`.
-- The precise best residual-list constant; `2|R|` is intentionally sufficient
-  rather than claimed sharp.
-- Whether a different signature family or implicit optimization avoids the
-  `binom(k,r-4)` factor.
-- Practical scaling beyond the exact small-instance prototype.
+Recognition also improves: compute pair closures and test the three-point
+closure criterion, rather than scanning all cluster triples. The explicit
+iff is proved in `weak_iff_pair_closure`. After the established size rejection,
+recognition costs `O(n^5)` and does not spoil the degree-four bound.
 
-No question is marked globally solved. The exact partial result is the new
-degree-five case plus the uniform larger-degree improvement and broader input
-class. No external submission has been made.
+## Formal correspondence
+
+The main finite targets are the coarse Sauer bound, per-label incidence bound,
+Natarajan dimension, valid-coloring and literal-table counts, trace closure,
+prefix exactness, and exact equality of the decoded table with the original
+partition definition. The labeling bridge constructs an actual coloring of
+every literal partition; the reverse bridge proves disjointness and union.
+All old residual targets remain, with paper references updated to appendices.
+
+The tree/table correspondence and quartet optimization recurrence are explicitly
+credited Bryant–Steel background. RAM accounting, bit complexity, the standard
+interval example, and program extraction are outside the Lean targets. These
+boundaries are stated in the paper. The entire proof library and Solution are
+complete source drafts without custom axioms or admitted proofs; only the
+independent Challenge contains intentional holes.
+
+No Lean compilation, kernel checking, executed axiom audit, Comparator/NanoDa
+run, external Palomar submission or acceptance has occurred. Static source
+review and finite Python checks do not establish elaboration.
+
+## Current scope and remaining work
+
+The mathematical draft now resolves the original all-fixed-degree question;
+it is no longer just the degree-five partial result. This remains a draft
+claim pending Lean elaboration and expert review. The broader rooted result is
+stated for `d >= 4`; no new `O(n^5)` degree-three algorithm is claimed for that
+broader class.
+
+The interval-family example has `binom(m+1,r+1)` decompositions, showing the
+natural exponent for explicitly listing every tuple. Improving the quartet
+recurrence's per-tuple cost or developing practical large-instance variants
+remains separate work. The fixed-degree hypothesis is retained; the original
+unbounded-degree hardness results are not contradicted.

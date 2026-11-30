@@ -10,8 +10,8 @@ from functools import lru_cache
 from itertools import combinations, product
 from pathlib import Path
 
-from solver import (bitset, bits, closure_table, enumerate_decompositions, optimize,
-                    qkey, residual_index, weak_hierarchy)
+from solver import (bitset, bits, closure_table, enumerate_decompositions, enumerate_decompositions_residual, optimize,
+                    qkey, residual_index, weak_hierarchy, weak_hierarchy_via_closures)
 
 
 def set_partitions(xs):
@@ -121,8 +121,16 @@ def family_audit(C, U, degree, totals):
     for R, P in residual_index(C).items():
         assert len(P) <= 2*R.bit_count()
         totals["residual_lists"] += 1
-    generated, _ = enumerate_decompositions(U, C, degree)
+    generated, counters = enumerate_decompositions(U, C, degree)
+    residual_generated, _ = enumerate_decompositions_residual(U, C, degree)
     expected = brute_decompositions(C, degree)
+    assert residual_generated == expected
+    import math
+    q = degree
+    for size, count in enumerate(counters["prefix_states"], start=1):
+        bound = (q * q + 1) ** q * (size + 1) ** q
+        assert count <= bound
+        totals["prefix_families_checked"] += 1
     assert generated == expected, (U,C,degree,generated,expected)
     totals["families"] += 1
     totals["decompositions"] += sum(map(len, expected.values()))
@@ -141,6 +149,8 @@ def decomposition_audit():
         possible = [A << 1 for A in range(1, 1 << m) if A << 1 not in fixed]
         for choice in range(1 << len(possible)):
             C = fixed | {A for i,A in enumerate(possible) if choice >> i & 1}
+            assert bool(weak_hierarchy_via_closures(U, C)) == weak_hierarchy(C)
+            totals["recognition_families"] += 1
             if weak_hierarchy(C):
                 family_audit(C,U,5,totals)
     rng = random.Random(20010129)
@@ -166,7 +176,7 @@ def objective_audit():
         U = ((1<<n)-1)^1
         fixed = {U} | {1<<a for a in bits(U)}
         allintervals = {bitset(range(i,j+1)) for i in range(1,n) for j in range(i,n)}
-        for degree in (3,4,5):
+        for degree in (3,4,5,6):
             for trial in range(4):
                 C = fixed | {A for A in allintervals if trial==0 or rng.random()<0.7}
                 weights = {}

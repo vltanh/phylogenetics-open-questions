@@ -134,5 +134,59 @@ def degreeFiveBudget (n k : ℕ) : ℕ :=
 def nonCircularExample : Finset (Finset (Fin 5)) :=
   {{1}, {2}, {3}, {4}, {1,2,3,4}, {1,2}, {1,3}, {1,4}}
 
+/-- A finite multiclass cube, with two distinct labels at each selected taxon. -/
+def NShatters {n q : ℕ} (F : Finset (Fin n → Fin q))
+    (I : Finset (Fin n)) : Prop :=
+  ∃ lo hi : Fin n → Fin q,
+    (∀ x ∈ I, lo x ≠ hi x) ∧
+    ∀ S ⊆ I, ∃ f ∈ F, ∀ x ∈ I, f x = if x ∈ S then lo x else hi x
+
+/-- An upper bound on Natarajan dimension, without taking an infinite supremum. -/
+def NDimLE {n q : ℕ} (F : Finset (Fin n → Fin q)) (d : ℕ) : Prop :=
+  ∀ I, NShatters F I → I.card ≤ d
+
+/-- Child fibers are used directly; the distinguished outside color is complemented. -/
+def orientedFiber {n q : ℕ} (z c : Fin q) (f : Fin n → Fin q) : Finset (Fin n) :=
+  Finset.univ.filter (fun x => if c = z then f x ≠ c else f x = c)
+
+def ValidColoring {n q : ℕ} (C : Finset (Finset (Fin n))) (z : Fin q)
+    (f : Fin n → Fin q) : Prop :=
+  ∀ c, orientedFiber z c f ∈ C
+
+noncomputable def validColorings {n q : ℕ} (C : Finset (Finset (Fin n)))
+    (z : Fin q) : Finset (Fin n → Fin q) := by
+  classical
+  exact Finset.univ.filter (ValidColoring C z)
+
+/-- Restrict a cluster to the first `n` taxa. -/
+def traceOne {n : ℕ} (A : Finset (Fin (n + 1))) : Finset (Fin n) :=
+  Finset.univ.filter (fun x => x.castSucc ∈ A)
+
+/-- Empty traces are retained throughout the prefix enumeration. -/
+def traceClusters {n : ℕ} (C : Finset (Finset (Fin (n + 1)))) :
+    Finset (Finset (Fin n)) := insert ∅ (C.image traceOne)
+
+/-- Extend every old coloring by each possible label, and test the new traces. -/
+noncomputable def prefixStep {n q : ℕ} (C : Finset (Finset (Fin (n + 1))))
+    (z : Fin q) (F : Finset (Fin n → Fin q)) : Finset (Fin (n + 1) → Fin q) := by
+  classical
+  exact ((F ×ˢ Finset.univ).image (fun p => Fin.snoc p.1 p.2)).filter (ValidColoring C z)
+
+noncomputable def prefixEnum {q : ℕ} (z : Fin q) :
+    (n : ℕ) → Finset (Finset (Fin n)) → Finset (Fin n → Fin q)
+  | 0, C => validColorings C z
+  | n + 1, C => prefixStep C z (prefixEnum z n (traceClusters C))
+
+/-- Forget positive color labels to recover an unordered child family. -/
+def decoded {n q : ℕ} (z : Fin q) (f : Fin n → Fin q) : Finset (Finset (Fin n)) :=
+  (Finset.univ.erase z).image (fun c => orientedFiber z c f)
+
+/-- The complete unordered table obtained by decoding prefix colorings. -/
+noncomputable def coloredDecompositions {n : ℕ} (C : Finset (Finset (Fin n)))
+    (r : ℕ) : Finset (Finset (Finset (Fin n))) := by
+  classical
+  exact ((prefixEnum (0 : Fin (r + 1)) n C).image (decoded 0)).filter
+    (fun P => P.card = r ∧ ∀ A ∈ P, A.Nonempty)
+
 end DegreeFive
 -- END SHARED DEFINITIONS
