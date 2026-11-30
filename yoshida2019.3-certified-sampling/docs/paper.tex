@@ -1,0 +1,459 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tconv}{\operatorname{tconv}}
+\newcommand{\dtr}{d_{\mathrm{tr}}}
+\newcommand{\pos}[1]{(#1)_+}
+\title{Sampling-domain barriers and certified fitting\\for tropical principal polytopes}
+\author{The-Anh Vu-Le}
+\date{Research draft, November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Changing the sampling distribution cannot repair an insufficient set of
+candidate generators. We quantify this obstruction for the observed-row
+sampler for second-order tropical principal component analysis. For the
+classical tropical moment curve \(v(t)=(2t,t,0)\), distance to the hull of
+selected observations equals nearest-parameter distance plus two exterior
+penalties. Every omitted observation has positive residual, while three
+explicit synthetic ultrametric generators fit all observations exactly.
+This remains true for arbitrarily many distinct observations with one
+strict four-leaf caterpillar topology. More broadly, a linear scan gives
+a zero-error triangle for every finite sample in that fixed topology.
+For cyclic data, the exact residual yields an \(O(kn^2)\)-operation dynamic
+program for the best \(k\) observed generators, with exact Bellman
+certificates. We provide rational implementations and a source-reviewed,
+uncompiled Lean draft proving the geometric statements and the certificate
+verification theorem. These results concern tropical polytopes, not
+Stiefel tropical linear spaces.
+\end{abstract}
+
+\section{Question, prior work, and contribution}
+Yoshida, Zhang, and Zhang's second-order polytope sampler
+\cite[arXiv v2, Algorithm 4.4]{YZZ} repeatedly chooses three observations, evaluates
+their tropical convex hull, and retains improvements. Their discussion
+asks whether sampling methods such as Metropolis--Hastings or Gibbs
+sampling can improve uniform sampling. The suggestion has already led to
+published work: Kang and Yoshida implement Metropolis--Hastings
+\cite{KY}; Page, Yoshida, and Zhang propose trees by changing labels and
+branch lengths \cite[Algorithms 4.2--4.4]{PYZ}; and Yoshida develops
+projected gradient descent \cite{Y25}. We do not present a new generic
+Metropolis algorithm or claim that the original sampling suggestion
+remains untouched.
+
+The remaining issue addressed here is the original \emph{candidate
+restriction}. An algorithm that always outputs the hull of three observed
+rows searches a finite subset of the available triangles, irrespective
+of its proposals, acceptance rule, adaptivity, or running time. Our
+obstruction applies to every such algorithm. It does not apply to the
+tree-perturbation proposals of \cite{PYZ}, which can leave the observed
+rows.
+
+The curve used below is a max-plus version of a tropical cyclic
+configuration; these configurations and their extremality are classical
+\cite[Section 4]{BY}. Residuated projection is also standard
+\cite[Equation (2)]{YZZ}. Dynamic programming for ordered location
+problems is classical \cite{HT}. The contribution is the exact
+tropical-regression residual, its weighted interval decomposition,
+the resulting support obstruction within a fixed phylogenetic topology,
+and constructive certified alternatives. A bounded search of these
+sources and later tropical PCA literature found no statement of this
+combination. That is a literature check, not a proof of priority.
+
+\section{Coordinates and nearest-hull distance}
+We use max-plus tropical arithmetic. For vectors in \(\R^e/\R\mathbf1\),
+\[
+ \dtr(x,y)=\max_c(x_c-y_c)-\min_c(x_c-y_c).
+\]
+For a nonempty finite generator family \(V_s\), its hull consists of
+\(\max_s(\lambda_s+V_s)\), with coordinatewise maxima. The standard
+residuated projection is
+\[
+ \alpha_s(x)=\min_c(x_c-V_{sc}),\qquad
+ p_c(x)=\max_s\{\alpha_s(x)+V_{sc}\}.                 \tag{1}
+\]
+It is an actual nearest point. Indeed \(p\le x\), and an internal
+minimum for any generator gives a coordinate where \(p=x\).
+For another hull point \(y=\max_s(\lambda_s+V_s)\), put
+\(\beta=\min_c(x_c-y_c)\). Then
+\(\beta+\lambda_s\le\alpha_s(x)\) for every \(s\), so
+\(y+\beta\mathbf1\le p\). Consequently
+\(\dtr(x,p)=\max_c(x_c-p_c)\le\dtr(x,y)\).
+The Lean draft proves this argument directly rather than assuming a
+projection oracle.
+
+Let \(v(t)=(2t,t,0)\), let \(S\subset\R\) be finite and nonempty, and write
+\[
+ a=\min S,\quad b=\max S,\quad
+ \nu_S(t)=\min_{s\in S}|t-s|,\quad
+ r_S(t)=\nu_S(t)+\pos{a-t}+\pos{t-b}.
+\]
+Here \(z_+=\max(z,0)\).
+
+\begin{theorem}[Exact cyclic residual]\label{thm:residual}
+The projection of \(v(t)\) onto \(\tconv\{v(s):s\in S\}\) is
+\[
+ p(t)=\bigl(2\min(t,b),\ t-\nu_S(t),\
+                       2\min(t-a,0)\bigr).          \tag{2}
+\]
+Its distance, and hence the distance to the hull, is exactly \(r_S(t)\).
+In particular
+\[
+ r_S(t)=
+ \begin{cases}
+  2(a-t),&t\le a,\\
+  \nu_S(t),&a\le t\le b,\\
+  2(t-b),&b\le t,
+ \end{cases}                                       \tag{3}
+\]
+and \(v(t)\) lies in the hull if and only if \(t\in S\).
+\end{theorem}
+\begin{proof}
+The coefficient in (1) is
+\(\min(2(t-s),t-s,0)=2\min(t-s,0)\).
+Adding it to the three coordinates of \(v(s)\) gives
+\[
+ 2\min(t,s),\qquad t-|t-s|,\qquad2\min(t-s,0).
+\]
+Their maxima occur respectively at a largest parameter, a nearest
+parameter, and a smallest parameter. This proves (2).
+The difference \(v(t)-p(t)\) has a zero coordinate and is
+\[
+ \bigl(2\pos{t-b},\ \nu_S(t),\ 2\pos{a-t}\bigr).
+\]
+Inside \([a,b]\) only the middle entry can be positive; to the left or
+right, the exterior entry is twice the nearest-parameter distance.
+This proves (3) and the expression \(r_S(t)\).
+As \(S\) is finite, \(\nu_S(t)=0\) exactly when \(t\in S\).
+A hull point has zero nearest-hull distance, and (1) supplies an exact
+representation when the residual vanishes.
+\end{proof}
+
+\section{An obstruction that holds for every observed-row sampler}
+For a finite set \(D\subset\R\) and weights \(w(t)>0\), define
+\[
+ F_D(S)=\sum_{t\in D}w(t)\,r_S(t).                  \tag{4}
+\]
+Repeated observations can be combined by adding their weights.
+The statistical objective has \(w(t)=1\) before this aggregation.
+
+\begin{theorem}[Observed-row obstruction]\label{thm:obstruction}
+For every nonempty finite \(S\), \(F_D(S)=0\) if and only if \(D\subseteq S\).
+For unit weights, if all distinct parameters in \(D\) have separation
+at least \(\delta>0\), then every nonempty \(S\subseteq D\) satisfies
+\[
+ F_D(S)\ \ge\ \delta\,|D\setminus S|.               \tag{5}
+\]
+Nevertheless, writing \(a=\min D\), \(b=\max D\), the three vectors
+\[
+ A=(2a,2a-b,0),\quad B=(2b,b,0),\quad C=(2a,b,0)   \tag{6}
+\]
+contain every \(v(t)\), \(t\in[a,b]\), in their tropical hull.
+Thus for any \(n>k\ge3\), \(n\) distinct observations on this curve have
+zero optimum with at most \(k\) unrestricted generators but positive
+loss for every selection of \(k\) observed generators.
+\end{theorem}
+\begin{proof}
+Nonnegativity and Theorem~\ref{thm:residual} give the zero-loss criterion.
+If \(t\in D\setminus S\), every \(|t-s|\) is at least \(\delta\), so
+\(r_S(t)\ge\delta\). Summing proves (5).
+For (6), use coefficients \(0,\,2(t-b),\,t-b\). The three coordinate
+maxima are \(2t,t,0\), because \(a\le t\le b\).
+The enclosing hull therefore has zero loss. For \(k>3\) the statement
+uses at most \(k\) generators, or permits redundant generators; it does
+not require exactly \(k\) extreme vertices.
+\end{proof}
+
+For the original \(k=3\), the construction uses the three generators
+in (6).
+Every observed-row sampler has no finite multiplicative guarantee
+relative to the unrestricted optimum on this class. Rescaling the
+parameters makes its additive error arbitrarily large.
+These are deterministic statements about every possible output; no
+assumption about a Markov chain or its mixing is needed.
+
+The obstruction is phylogenetic. Use the pair order
+\((12,13,23,14,24,34)\) and repeat the effective coordinates:
+\[
+ (x_0,x_1,x_2)\longmapsto
+ (x_0,x_1,x_1,x_2,x_2,x_2).                        \tag{7}
+\]
+Coordinate repetition preserves tropical distance and tropical
+combinations. If \(x_0<x_1<x_2=0\), (7) is a projective ultrametric
+with the strict caterpillar clades \(\{1,2\}\) and \(\{1,2,3\}\).
+For \(t<0\), both \(v(t)\) and all three generators in (6), with \(b<0\),
+have this strict order. These normalized coordinates can be negative.
+Adding one sufficiently large common constant to every off-diagonal
+coordinate in the finite sample and its generators yields ordinary
+positive tree distances without changing any loss or containment.
+The coordinate ultrametric inequalities and the repetition identities
+are proved in Lean; the standard interpretation by rooted equidistant
+trees is background, as in \cite{YZZ,PYZ}.
+
+\section{An exact replacement on the entire fixed topology}
+The synthetic triangle construction extends beyond collinear data.
+
+\begin{theorem}[Fixed-topology triangle]\label{thm:topology}
+Let \(x^{(1)},\ldots,x^{(m)}\) be a nonempty finite family with
+\(x^{(i)}_0<x^{(i)}_1<x^{(i)}_2=0\). Set
+\[
+ a=\frac12\min_i x^{(i)}_0,\qquad
+ b=\max_i\max\{x^{(i)}_1,\ x^{(i)}_0-x^{(i)}_1\}.  \tag{8}
+\]
+Then \(a\le b<0\). The three generators in (6) are all strictly ordered
+and contain every observation, with coefficients
+\[
+ 0,\quad x^{(i)}_0-2b,\quad x^{(i)}_1-b.           \tag{9}
+\]
+After (7), they give a zero-error tropical principal triangle whose
+generators share the sample's strict four-leaf caterpillar topology.
+\end{theorem}
+\begin{proof}
+Each term defining \(b\) is negative, and
+\[
+ 2a\le x_0,\qquad x_0-x_1\le b,\qquad x_1\le b
+                                                               \tag{10}
+\]
+for each observation. Adding the last two inequalities gives
+\(x_0\le2b\), hence \(a\le b\).
+With (9), the first-coordinate terms are
+\(2a,x_0,2a+x_1-b\); their maximum is \(x_0\).
+The second-coordinate terms are
+\(2a-b,x_0-b,x_1\); their maximum is \(x_1\).
+The third-coordinate maximum is zero. Finally,
+\(2a<2a-b\le b<0\), \(2b<b<0\), and \(2a<b<0\), so all
+generators have the claimed strict order.
+\end{proof}
+
+Only minima and maxima over the observations are required, so (8)--(9)
+use \(O(m)\) arithmetic operations after the three effective height
+classes are identified. This is a constructive fit for all branch
+lengths in the stated fixed topology. It is not a result for arbitrary
+four-leaf topology mixtures or larger taxon sets. It also explains why
+the obstruction should motivate proposals outside the observations:
+on this class the larger domain has a direct exact solution.
+
+\section{Best possible observed-row fit by dynamic programming}
+There may still be reasons to require observed representatives. We now
+solve that constrained problem on arbitrary cyclic data, with arbitrary
+positive weights and any \(1\le k\le n\).
+
+For real \(a\le b\) define
+\[
+ \begin{split}
+ L(a)&=2\sum_{t\in D}w(t)\pos{a-t},\\
+ R(b)&=2\sum_{t\in D}w(t)\pos{t-b},\\
+ g(a,b;t)&=\max\{0,\min(t-a,b-t)\},\\
+ G(a,b)&=\sum_{t\in D}w(t)g(a,b;t).
+ \end{split}                                                   \tag{11}
+\]
+Thus \(G\) charges only points between consecutive selected parameters.
+Put \(E_D(S)=F_D(S)-R(\max S)\).
+
+\begin{lemma}[Exact insertion identity]\label{lem:insertion}
+If \(S\ne\varnothing\) and \(b>\max S=s\), then for every real \(t\),
+\[
+ r_{S\cup\{b\}}(t)-2\pos{t-b}
+ =r_S(t)-2\pos{t-s}+g(s,b;t).                    \tag{12}
+\]
+Consequently \(E_D(\{s\})=L(s)\) and
+\[
+ E_D(S\cup\{b\})=E_D(S)+G(s,b).                  \tag{13}
+\]
+\end{lemma}
+\begin{proof}
+For \(t\le s\), adding \(b\) does not improve its nearest selected
+parameter, and both right-tail corrections vanish. For \(t\ge b\),
+the corrected residuals on both sides are zero. For \(s\le t\le b\),
+the old corrected residual is zero and the new residual is
+\(\min(t-s,b-t)\). These cases include their endpoints.
+For a singleton, \(r_{\{s\}}(t)=2|t-s|\). Multiplying (12) by the
+weights and summing proves (13).
+\end{proof}
+
+Repeated insertion gives, for \(s_1<\cdots<s_k\),
+\[
+ F_D(\{s_1,\ldots,s_k\})
+ =L(s_1)+\sum_{j=1}^{k-1}G(s_j,s_{j+1})+R(s_k). \tag{14}
+\]
+This is a shortest-path objective with exactly \(k\) selected nodes.
+For a sorted candidate grid \(t_0<\cdots<t_{n-1}\), initialize
+\[
+ B_{1,j}=L(t_j).
+\]
+For \(q\ge1\) and \(q+1\le j+1\), fill
+\[
+ B_{q+1,j}=\min_{q-1\le i<j}\{B_{q,i}+G(t_i,t_j)\},\qquad
+ v_*=\min_{k-1\le j<n}\{B_{k,j}+R(t_j)\}.          \tag{15}
+\]
+Store one minimizing predecessor and one minimizing final index.
+Every minimum is over a finite nonempty set in a valid state.
+
+\begin{theorem}[Bellman certificate for the original loss]\label{thm:dp}
+Let \(D\) be any finite set of observed parameters, \(w:D\to\R\)
+any real weights, and \(t_0<\cdots<t_{n-1}\) any candidate grid.
+Suppose a table \(B\) has the base values in (15), every valid transition
+value is at most each predecessor value plus its gap cost and equals
+one of those values, and \(v_*\) has the analogous lower-bound and
+attainment properties for the final minimum. For \(k\ge1\), these
+conditions certify both
+\[
+ \exists S\subseteq\{t_0,\ldots,t_{n-1}\},\
+ |S|=k,\quad F_D(S)=v_*,
+ \qquad
+ F_D(T)\ge v_*\quad\hbox{for every such }T.         \tag{16}
+\]
+\end{theorem}
+\begin{proof}
+A path of \(q\) increasing indices ending at \(j\) has prefix cost
+\(L(t_{i_1})+\sum G(t_{i_h},t_{i_{h+1}})\).
+Induction on the path, using the transition inequalities, bounds its
+cost below by \(B_{q,j}\). Induction on \(q\), following the equality
+predecessor, constructs a path whose cost is exactly \(B_{q,j}\).
+The base case is a singleton. By (13), the path's cost is precisely
+\(E_D(S)\), and its indices give a subset of cardinality \(q\).
+Conversely every nonempty subset has a unique increasing index order,
+so no feasible subset is omitted. Add \(R(t_j)\) and apply the final
+minimum conditions to obtain (16).
+\end{proof}
+
+The table constructed by (15) satisfies these certificate conditions
+by the elementary properties of finite minima. The theorem is
+intentionally stated in certificate form: the Lean draft proves this
+verification theorem and the path/subset and cost correspondences.
+It does not claim a formal refinement proof for the Python loops.
+For statistical fitting use positive weights; the certificate theorem
+itself does not need their sign.
+
+In the original observed-grid case \(D=\{t_0,\ldots,t_{n-1}\}\),
+prefix sums of \(w_i\) and \(w_it_i\) compute \(L,R\).
+For each pair \(i<j\), split its interior indices at
+the last \(h\) satisfying \(2t_h\le t_i+t_j\). Then
+\[
+ G(t_i,t_j)=
+ \sum_{i<\ell\le h}w_\ell(t_\ell-t_i)
+ +\sum_{h<\ell<j}w_\ell(t_j-t_\ell).               \tag{17}
+\]
+For fixed \(i\), this split index only moves forward as \(j\) increases.
+All gap costs therefore take \(O(n^2)\) arithmetic operations.
+Filling (15) uses \(O(kn^2)\) operations and
+\(O(n^2+kn)\) stored numbers, including all gaps, table entries and
+predecessors. Sorting takes \(O(n\log n)\) comparisons.
+These are arithmetic-operation bounds, not machine-independent
+timing claims. The implementation uses exact rational arithmetic.
+Generic interval dynamic programming is not a novelty claim; the
+tropical loss reduction, including the doubled exterior cost, is the
+problem-specific ingredient.
+
+\section{Implementation and verification}
+The accompanying standard-library Python implementation exports every
+valid table value, predecessor, final choice, and selected set.
+An independent checker recomputes the interval costs by direct sums,
+checks all Bellman inequalities and their equality witnesses, and
+replays the selected fit using the general tropical projection (1).
+It rejects altered entries, predecessors, objective values, and selections.
+No numerical tolerances or floating-point optimization are used.
+
+For the twelve parameters \(-12,-11,\ldots,-1\), unit weights, and
+\(k=3\), the constrained optimum is \(14\), attained for example by
+\(\{-12,-7,-2\}\). The synthetic triangle
+\[
+ (-24,-23,0),\quad(-2,-1,0),\quad(-24,-1,0)
+\]
+has unrestricted loss zero. Complete enumeration of the \(220\)
+observed triples finds four constrained minimizers, so one uniform
+draw hits a constrained minimizer with probability \(1/55\), and it
+never hits a zero-loss fit. The dynamic program performs \(121\)
+predecessor relaxations for this fixture.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Independent exact check & Count\\
+\midrule
+Projection versus residual formula & 2,261\\
+Comparisons with arbitrary hull witnesses & 4,522\\
+Pointwise insertion identities & 2,261\\
+DP instances checked by exhaustive subsets & 272\\
+Subsets evaluated independently & 6,688\\
+Arbitrary strict-topology points covered & 4,521\\
+Corrupted certificates rejected & 4\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These finite checks support implementation review; they are not proofs
+of universal correctness. The Lean sources give unrestricted
+mathematical proofs of the stated coordinate and certificate claims,
+subject to successful elaboration and checking in the pinned environment.
+\textbf{Lean compilation and kernel verification have not been run.}
+The only deliberate proof holes are the independent Palomar challenge
+targets; the solution and library contain no \texttt{sorry}, admitted
+axioms, or finite-test substitutes for the universal claims.
+
+\noindent\textbf{Formal correspondence.}\par
+\noindent
+\texttt{Curve.lean} proves (2), the exact distance, and membership.
+\texttt{Obstruction.lean} proves the loss criterion, omitted-point
+bound, enclosing interval and fixed-topology triangles, and the
+ultrametric-coordinate bridge.
+\texttt{Intervals.lean} proves (12)--(13).
+\texttt{Dynamic.lean} proves both directions of the path/subset
+correspondence and Theorem~\ref{thm:dp}.
+The formal certificate includes every valid state rather than an
+assumed optimality oracle. Arithmetic-operation counting, Python
+control flow, the graph realization of ultrametric coordinates,
+and the bounded literature search are outside the Lean claim.
+
+\section{Scope remaining open}
+The catalogue question is only partially addressed here. The general
+choice of efficient samplers on arbitrary tropical-polytope data,
+quantitative mixing guarantees for full-space proposals, and useful
+approximation guarantees beyond these structured classes remain open
+directions. Nothing here gives a sampling barrier for Stiefel tropical
+linear spaces: their geometry and containment differ from tropical
+polytopes. Even on the cyclic family, the negative result is about
+the observed-row restriction, while Theorem~\ref{thm:topology}
+constructively removes that restriction.
+
+\begin{thebibliography}{9}
+\bibitem{YZZ}
+R. Yoshida, L. Zhang, and X. Zhang.
+Tropical principal component analysis and its application to phylogenetics.
+\emph{Bulletin of Mathematical Biology} 81 (2019), 568--597.
+\href{https://doi.org/10.1007/s11538-018-0493-4}{doi:10.1007/s11538-018-0493-4}.
+Preprint \href{https://arxiv.org/abs/1710.02682}{arXiv:1710.02682v2}.
+\bibitem{KY}
+Q. Kang and R. Yoshida.
+Estimating tropical principal components using Metropolis Hasting algorithm.
+In \emph{Mathematical Software--ICMS 2018}, LNCS 10931, 272--279.
+\href{https://doi.org/10.1007/978-3-319-96418-8_32}{doi:10.1007/978-3-319-96418-8\_32}.
+\bibitem{PYZ}
+R. Page, R. Yoshida, and L. Zhang.
+Tropical principal component analysis on the space of phylogenetic trees.
+\emph{Bioinformatics} 36 (2020), 4590--4598.
+\href{https://doi.org/10.1093/bioinformatics/btaa564}{doi:10.1093/bioinformatics/btaa564}.
+\bibitem{Y25}
+R. Yoshida.
+Projected gradient descent method for tropical principal component analysis
+over tree space.
+\emph{Mathematics} 13 (2025), 1776.
+\href{https://doi.org/10.3390/math13111776}{doi:10.3390/math13111776}.
+\bibitem{BY}
+F. Block and J. Yu.
+Tropical convexity via cellular resolutions.
+\emph{Journal of Algebraic Combinatorics} 24 (2006), 103--114.
+\href{https://doi.org/10.1007/s10801-006-9104-9}{doi:10.1007/s10801-006-9104-9}.
+\bibitem{HT}
+R. Hassin and A. Tamir.
+Improved complexity bounds for location problems on the real line.
+\emph{Operations Research Letters} 10 (1991), 395--402.
+\href{https://doi.org/10.1016/0167-6377(91)90041-M}{doi:10.1016/0167-6377(91)90041-M}.
+\end{thebibliography}
+\end{document}
