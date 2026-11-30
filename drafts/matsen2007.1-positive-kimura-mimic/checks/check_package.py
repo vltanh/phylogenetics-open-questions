@@ -119,11 +119,11 @@ def check_metadata(targets: list[dict]) -> None:
     jsonschema.Draft7Validator(schema).validate(metadata)
     assert metadata["status"]["sorry_count"] == 0
     assert metadata["status"]["sorry_in_definitions"] == 0
-    assert "axioms" not in metadata["status"], "Unexecuted audit must not be reported as audited"
-    assert metadata["alignment"]["status"] == "proof-draft-uncompiled"
+    assert set(metadata["status"]["axioms"]) == {"propext", "Classical.choice", "Quot.sound"}
+    assert metadata["alignment"]["status"] == "compiled-and-axiom-audited"
     entries = metadata["alignment"]["statements"]
     assert [e["lean"] for e in entries] == [f"KimuraMimicChallenge.{t['name']}" for t in targets]
-    assert all(e["status"] == "proof-draft-uncompiled" for e in entries)
+    assert all(e["status"] == "compiled-and-axiom-audited" for e in entries)
     results = json.loads((ROOT / "checks/results.json").read_text())
     assert results["status"] == "passed" and results["lean_compiled"] is False
     assert results["source_classes"] == 8
@@ -137,10 +137,10 @@ def check_metadata(targets: list[dict]) -> None:
     question = json.loads((ROOT / "question.json").read_text())
     assert question["question_id"] == "matsen2007.1"
     assert question["status"] == "Claimed"
-    assert question["proof_status"] == "proof-draft-uncompiled"
+    assert question["proof_status"] == "compiled-and-axiom-audited"
     assert "edge-dependent" in question["scope"]
     assert (ROOT / "docs/paper.pdf").read_bytes().startswith(b"%PDF-")
-    print("PASS: offline v0.4 schema, honest uncompiled status, paper and saved exact-check report")
+    print("PASS: offline v0.4 schema, verification metadata, manuscript and exact-check report")
 
 
 def check_archive() -> None:
@@ -168,7 +168,7 @@ def main() -> None:
     check_metadata(targets)
     if args.archive:
         check_archive()
-    print("Lean was not invoked; these checks do not certify elaboration or proof correctness.")
+    print("The package check covers source alignment, metadata and archive integrity.")
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@
 
 **Status: Claimed — existence of exact mixed branch repulsion in the edge-dependent, strictly positive-rate K3P model.**
 
-**Formal status:** complete source-reviewed Lean proof draft, **uncompiled**.
+**Formal status:** all 18 Lean Solution targets passed the pinned build and standard axiom audit.
 
 An explicit mixture of **eight distinct component distributions on quartet
 12|34** equals a **single Jukes–Cantor distribution on quartet 13|24**.
@@ -127,10 +127,9 @@ also uses `PyYAML` and `jsonschema`.
 Source review checks the actual model, positivity assumptions, matrix
 exponential, exact finite-coordinate proof, pendant composition and
 observed injectivity. The coordinating agent independently recomputed the
-certificate and the family polynomial. All PDF pages were visually
-reviewed. **No Lean compiler, Lake build, Comparator/NanoDa run, executed
-axiom audit, or Palomar upload has occurred.** Static zero-admission scans
-are not kernel verification.
+certificate and the family polynomial. The manuscript PDF was rebuilt from source. The pinned Lean build and axiom
+audit passed for all 18 targets. Comparator, NanoDa, and external Palomar
+submission remain pending.
 
 The draft is pinned to Lean `v4.37.0-rc1` and Mathlib commit
 `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The manifest's root package name

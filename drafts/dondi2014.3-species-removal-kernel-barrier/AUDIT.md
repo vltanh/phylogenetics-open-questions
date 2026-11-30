@@ -28,6 +28,6 @@ The committed report covers 98 formulas, 26,362 deletion sets and 196 exact assi
 
 There are 72 source theorems across six modules and 11 exact Palomar targets. The eight numbered paper statements match their designated targets. The library/Solution contain no admissions or custom axioms; the Challenge contains intentional placeholders. The official v0.4 schema, pinned dependency metadata, target synchronization and deterministic archive bytes are checked.
 
-Lean elaboration, compilation, kernel verification, Comparator, NanoDa and Palomar submission have not been performed. Source review and finite tests are not machine verification. Final human review and bibliographic priority confirmation remain pending.
+The pinned Lean build and standard axiom audit passed for all 11 Solution targets. Comparator, NanoDa, external Palomar submission, human review, and bibliographic priority confirmation remain pending.
 
 The five-page PDF was built with pdfLaTeX and all pages were visually inspected. The final build has no undefined references or overfull boxes.

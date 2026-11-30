@@ -1,12 +1,12 @@
 import KimuraMimic.Kernels
+import KimuraMimic.RationalCertificate
 
 /-!
 # A rational certificate on the actual observed site-pattern probabilities
 
-All finite arithmetic is over the reals with rational constants. `norm_num`
-produces ordinary proof terms; no external arithmetic oracle or native
-decision procedure is used. No theorem replaces the model by formal
-Fourier variables. The main identity sums the actual hidden labels.
+The finite certificate evaluates the literal model over the rationals in the
+Lean kernel and transports the result to the real transition matrices.
+The equality includes every observed pattern and both hidden vertices.
 -/
 
 namespace KimuraMimic
@@ -37,37 +37,17 @@ theorem source_continuous (a b c : Bool) (e : Edge) :
 theorem target_continuous (e : Edge) : StrictCT (targetEdges e) := by
   exact jc_strictCT (target_strict e)
 
-set_option maxHeartbeats 0 in
 theorem source_stochastic (a b c : Bool) (e : Edge) :
-    StochasticPositive (sourceEdges a b c e) := by
-  constructor
-  · intro i j
-    cases a <;> cases b <;> cases c <;> fin_cases e <;>
-      fin_cases i <;> fin_cases j <;>
-      norm_num [sourceEdges, fidelity, kimura]
-  · intro i
-    cases a <;> cases b <;> cases c <;> fin_cases e <;> fin_cases i <;>
-      norm_num [sourceEdges, fidelity, kimura, Fin.sum_univ_succ]
+    StochasticPositive (sourceEdges a b c e) :=
+  rational_source_stochastic a b c e
 
-theorem target_stochastic (e : Edge) : StochasticPositive (targetEdges e) := by
-  constructor
-  · intro i j
-    fin_cases e <;> fin_cases i <;> fin_cases j <;>
-      norm_num [targetEdges, targetFidelity, jukesCantor]
-  · intro i
-    fin_cases e <;> fin_cases i <;>
-      norm_num [targetEdges, targetFidelity, jukesCantor, Fin.sum_univ_succ]
+theorem target_stochastic (e : Edge) : StochasticPositive (targetEdges e) :=
+  rational_target_stochastic e
 
-/-- The finite identity is checked directly in the original 256 coordinates.
-Both internal labels, all eight classes, and the root mass are explicit. -/
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
+/-- The equality sums both internal labels, all eight classes, and the root mass. -/
 theorem exact_mimicry (x₁ x₂ x₃ x₄ : State) :
-    mixture x₁ x₂ x₃ x₄ = quartet13 targetEdges x₁ x₂ x₃ x₄ := by
-  fin_cases x₁ <;> fin_cases x₂ <;> fin_cases x₃ <;> fin_cases x₄ <;>
-    norm_num [mixture, classWeight, weight, quartet12, quartet13,
-      sourceEdges, targetEdges, fidelity, targetFidelity, kimura,
-      jukesCantor, Fintype.sum_bool, Fin.sum_univ_succ]
+    mixture x₁ x₂ x₃ x₄ = quartet13 targetEdges x₁ x₂ x₃ x₄ :=
+  rational_mimic_certificate x₁ x₂ x₃ x₄
 
 /-- Eight strictly positive-rate Kimura classes on split 12|34 exactly
 mimic a strictly positive-rate Jukes--Cantor tree on split 13|24. -/
@@ -94,18 +74,12 @@ theorem target_internal_positive :
 /-- The eight classes give different observed distributions, rather than
 repeated copies inserted to inflate the class count. Three coordinates
 already distinguish them. -/
-set_option maxHeartbeats 0 in
 theorem components_distinct (a b c a' b' c' : Bool)
     (h : ∀ x₁ x₂ x₃ x₄,
       quartet12 (sourceEdges a b c) x₁ x₂ x₃ x₄ =
       quartet12 (sourceEdges a' b' c') x₁ x₂ x₃ x₄) :
     a = a' ∧ b = b' ∧ c = c' := by
-  have h₁ := h 0 0 0 1
-  have h₂ := h 0 0 0 2
-  have h₃ := h 0 0 0 3
-  cases a <;> cases b <;> cases c <;>
-    cases a' <;> cases b' <;> cases c' <;>
-    norm_num [quartet12, sourceEdges, fidelity, kimura,
-      Fin.sum_univ_succ] at h₁ h₂ h₃ ⊢
+  exact rational_components_distinct a b c a' b' c' (fun d => h 0 0 0 d)
 
+end
 end KimuraMimic

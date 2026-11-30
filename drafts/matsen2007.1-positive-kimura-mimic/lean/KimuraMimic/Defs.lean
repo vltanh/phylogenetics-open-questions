@@ -115,4 +115,5 @@ def PositiveKimuraMimic : Prop :=
     mixture x₁ x₂ x₃ x₄ = quartet13 targetEdges x₁ x₂ x₃ x₄)
 -- END SHARED DEFINITIONS
 
+end
 end KimuraMimic

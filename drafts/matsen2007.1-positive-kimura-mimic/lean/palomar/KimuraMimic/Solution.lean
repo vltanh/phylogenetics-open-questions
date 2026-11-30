@@ -91,4 +91,5 @@ theorem family_observed_injective {s t : ℝ} (hs : 0 < s) (ht : 0 < t)
       quartet13 (familyTarget t) x₁ x₂ x₃ x₄) : s = t := by
   exact KimuraMimic.family_observed_injective hs ht h
 
+end
 end KimuraMimicChallenge

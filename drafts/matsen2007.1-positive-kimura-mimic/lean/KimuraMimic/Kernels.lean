@@ -31,21 +31,21 @@ private theorem spectral_rate (a b c : ℝ) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [spectral, hadamardUnit, hadamard, generator,
-      Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_succ] <;> ring
+      Matrix.mul_apply, Matrix.vecMul_diagonal, Matrix.diagonal_apply, Fin.sum_univ_succ] <;> ring
 
 private theorem spectral_kernel (a b c : ℝ) :
     spectral ![1, a*c, b*c, a*b] = kimura a b c := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [spectral, hadamardUnit, hadamard, kimura,
-      Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_succ] <;> ring
+      Matrix.mul_apply, Matrix.vecMul_diagonal, Matrix.diagonal_apply, Fin.sum_univ_succ] <;> ring
 
 private theorem spectral_jc (d : ℝ) :
     spectral ![1, d, d, d] = jukesCantor d := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [spectral, hadamardUnit, hadamard, jukesCantor,
-      Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_succ] <;> ring
+      Matrix.mul_apply, Matrix.vecMul_diagonal, Matrix.diagonal_apply, Fin.sum_univ_succ] <;> ring
 
 private theorem exp_spectral (v : State → ℝ) :
     NormedSpace.exp (spectral v) = spectral (fun i => Real.exp (v i)) := by
@@ -71,7 +71,8 @@ theorem generator_strict {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
   · intro i
     fin_cases i <;> simp [generator, Fin.sum_univ_succ] <;> ring
   · intro i j hij
-    fin_cases i <;> fin_cases j <;> norm_num [generator] at hij ⊢ <;> assumption
+    fin_cases i <;> fin_cases j <;> norm_num [generator] at hij
+    all_goals norm_num [generator] <;> assumption
 
 private theorem exp_log_rate {a : ℝ} (ha : 0 < a) :
     Real.exp (-2 * (-Real.log a / 2)) = a := by
@@ -144,4 +145,5 @@ theorem stochastic_mul {M N : Kernel}
     simp_rw [← Finset.mul_sum, hN.2, mul_one]
     exact hM.2 i
 
+end
 end KimuraMimic

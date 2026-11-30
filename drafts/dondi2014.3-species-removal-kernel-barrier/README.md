@@ -24,7 +24,7 @@ The directory follows `fischer2025-perfect.3-fixing-taxon-extremum`.
 
 ## Verification status
 
-**Source-reviewed, uncompiled Lean draft.** The six source modules contain 72 theorems and 11 exact submission targets. The proof library and Solution contain no admissions or custom axioms. The standalone Challenge has intentional holes. No compilation, kernel verification, Comparator/NanoDa execution, Palomar submission, or acceptance is claimed.
+The pinned Lean build and standard axiom audit passed for all 11 Solution targets. The standalone Challenge contains intentional statement placeholders. Comparator, NanoDa, and external Palomar submission remain pending.
 
 The new concrete tree reduction and bijection are proved in source. The compression theorem explicitly assumes the classical SAT compression lower bound and polynomial-time composition. The manuscript supplies the reduction's polynomial construction accounting; a machine-level runtime formalization is outside the scope.
 

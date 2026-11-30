@@ -124,7 +124,7 @@ theorem family_parameter_injective {s t : ℝ} (hs : 0 < s) (ht : 0 < t)
     (h : familyTarget s 3 0 0 = familyTarget t 3 0 0) : s = t := by
   have hd := (target_strict 3).1
   simp only [familyTarget, extendLast, if_pos rfl, targetEdges, jc_mul_jc,
-    jukesCantor, if_pos rfl] at h
+    jukesCantor, if_pos rfl, ite_true] at h
   have hm : targetFidelity 3 * s^2 = targetFidelity 3 * t^2 := by linarith
   have hsq : s^2 = t^2 := mul_left_cancel₀ (ne_of_gt hd) hm
   rcases (sq_eq_sq_iff_eq_or_eq_neg).mp hsq with he | he
@@ -151,4 +151,5 @@ theorem family_observed_injective {s t : ℝ} (hs : 0 < s) (ht : 0 < t)
   · exact he
   · linarith
 
+end
 end KimuraMimic

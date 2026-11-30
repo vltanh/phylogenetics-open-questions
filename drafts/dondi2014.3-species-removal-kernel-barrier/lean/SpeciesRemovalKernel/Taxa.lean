@@ -83,7 +83,7 @@ theorem guards_left : Z n ⊆ support (leftSpecies n) := by
   by_cases hx : x = h <;> simp [species, support, hx]
 
 theorem unique_species : Unique (species n) := by
-  simp [species, baseSpecies, leftSpecies, rightSpecies, Unique,
+  simp [species, baseSpecies, leftSpecies, rightSpecies, SpeciesRemovalKernel.Tree.Unique,
     unique_bundle, support_bundle, support, P, N, Z, pos, neg, guard,
     a,b,c,d,h, Finset.disjoint_left]
 
@@ -129,7 +129,8 @@ theorem no_sep_species {A B : Finset (Taxon n)}
 
 theorem sep_pos_neg (i : Fin n) : Sep (species n) {pos i} {neg i} := by
   apply sep_subtree base_subtree
-  exact Or.inl ⟨by simpa, by simpa⟩
+  exact Or.inl ⟨Finset.singleton_subset_iff.mpr (pos_left i),
+    Finset.singleton_subset_iff.mpr (neg_right i)⟩
 
 theorem sep_pos_guards (i : Fin n) {W : Finset (Taxon n)} (hw : W ⊆ Z n) :
     Sep (species n) {pos i} W := by
@@ -144,7 +145,8 @@ theorem sep_pos_guards (i : Fin n) {W : Finset (Taxon n)} (hw : W ⊆ Z n) :
 theorem sep_neg_guards (i : Fin n) {W : Finset (Taxon n)} (hw : W ⊆ Z n) :
     Sep (species n) {neg i} W := by
   apply sep_subtree base_subtree
-  exact Or.inr (Or.inl ⟨by simpa, hw.trans guards_left⟩)
+  exact Or.inr (Or.inl ⟨Finset.singleton_subset_iff.mpr (neg_right i),
+    hw.trans guards_left⟩)
 
 theorem guards_survive (D : Finset (Taxon n)) (hd : D.card ≤ n) :
     (Z n ∩ survivors D).Nonempty := by

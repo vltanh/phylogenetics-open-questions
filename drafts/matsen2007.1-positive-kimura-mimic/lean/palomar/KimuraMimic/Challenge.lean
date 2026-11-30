@@ -103,6 +103,7 @@ def PositiveKimuraMimic : Prop :=
     mixture x₁ x₂ x₃ x₄ = quartet13 targetEdges x₁ x₂ x₃ x₄)
 -- END SHARED DEFINITIONS
 
+end
 end KimuraMimic
 
 namespace KimuraMimicChallenge
@@ -196,4 +197,5 @@ theorem family_observed_injective {s t : ℝ} (hs : 0 < s) (ht : 0 < t)
       quartet13 (familyTarget t) x₁ x₂ x₃ x₄) : s = t := by
   sorry
 
+end
 end KimuraMimicChallenge

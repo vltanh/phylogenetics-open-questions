@@ -39,7 +39,9 @@ theorem gene_assignment_iff (F : Formula n) (σ : Fin n → Bool) :
   have hh : h ∈ K := by simp [K, survivors, h]
   constructor
   · intro hm C hC
-    have ht : clauseBlock C ∈ blocks F := by simp [blocks, hC]
+    have ht : clauseBlock C ∈ blocks F := by
+      simp only [blocks, List.mem_cons, List.mem_append, List.mem_map]
+      exact Or.inr (Or.inr ⟨C, hC, rfl⟩)
     have hmC : MD (species n) (keep (clauseBlock C) K) :=
       md_subtree (subtree_keep (block_in_gene F ht) K) hm
     exact (clause_survival_iff C σ).mp ((clause_test C K ha hb hc hd).mp hmC)

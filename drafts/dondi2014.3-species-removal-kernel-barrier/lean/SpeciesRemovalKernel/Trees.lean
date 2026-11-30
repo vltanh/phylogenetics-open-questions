@@ -10,7 +10,8 @@ theorem support_keep (t : Tree α) (K : Finset α) :
   | tip x => by_cases hx : x ∈ K <;> simp [keep, support, hx]
   | fork l r ihl ihr =>
       ext x
-      simp [keep, support, ihl, ihr, and_or_left]
+      simp [keep, support, ihl, ihr]
+      tauto
 
 theorem keep_keep (t : Tree α) (A B : Finset α) :
     keep (keep t A) B = keep t (A ∩ B) := by
@@ -92,7 +93,7 @@ theorem md_subtree {S t u : Tree α} (ht : Subtree t u) (hu : MD S u) : MD S t :
 theorem subtree_keep {t u : Tree α} (ht : Subtree t u) (K : Finset α) :
     Subtree (keep t K) (keep u K) := by
   induction ht with
-  | here t => exact Subtree.here _
+  | here => exact Subtree.here _
   | left _ ih => exact Subtree.left ih
   | right _ ih => exact Subtree.right ih
 

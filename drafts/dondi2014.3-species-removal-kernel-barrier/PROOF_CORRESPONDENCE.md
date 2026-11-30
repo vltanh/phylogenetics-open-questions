@@ -23,4 +23,4 @@ The actual biological gadgets, background block, shared-anchor wrappers, origina
 
 The runtime predicate in the compression interface is explicit. The source proves correctness and polynomial output-length transfer. Standard closure of polynomial time under composition, the manuscript's polynomial construction accounting, Fortnow–Santhanam's SAT incompressibility theorem, and the classical #P-completeness of #SAT are identified background, not new Lean axioms. The formal counting target is the exact parsimonious identity; the #P classification then follows from the cited background.
 
-The supplied source is uncompiled. Exact signature matching and admission scans do not establish elaboration or kernel acceptance.
+The pinned Lean build and standard axiom audit passed for all 11 Solution targets.

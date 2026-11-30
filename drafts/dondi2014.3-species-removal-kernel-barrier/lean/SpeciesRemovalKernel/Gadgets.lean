@@ -26,10 +26,10 @@ theorem variable_forces (i : Fin n) (D : Finset (Taxon n)) (hd : D.card ≤ n)
     apply no_sep_species
     · intro hh
       have hh' := hh (by simp : neg i ∈ ({pos i, neg i} : Finset (Taxon n)))
-      simpa using hh'
+      exact neg_not_left i hh'
     · intro hh
       have hh' := hh (by simp : pos i ∈ ({pos i, neg i} : Finset (Taxon n)))
-      simpa using hh'
+      exact pos_not_right i hh'
     · intro hh
       have hh' := hh (by simp : pos i ∈ ({pos i, neg i} : Finset (Taxon n)))
       simpa [pos, h] using hh'
@@ -98,9 +98,10 @@ theorem clause_intersection (C : Finset (Literal n)) (K : Finset (Taxon n)) :
   ext x
   by_cases hx : x ∈ clauseTaxa C ∩ K
   · simp [hx]
-  · simp only [Finset.mem_inter, Finset.mem_union, hx, false_or,
-      Finset.mem_insert, Finset.mem_singleton]
-    simp [and_or_left, or_and_right, a,b,c,d]
+  · rcases x with (literal | (guardIndex | anchor))
+    · simp [hx, a, b, c, d]
+    · simp [hx, a, b, c, d]
+    · fin_cases anchor <;> simp [hx, a, b, c, d]
 
 /-- Clause roots are apparent duplications exactly when a literal survives. -/
 theorem clause_test (C : Finset (Literal n)) (K : Finset (Taxon n))
@@ -113,9 +114,13 @@ theorem clause_test (C : Finset (Literal n)) (K : Finset (Taxon n))
     rw [keep_keep]
     exact md_keep_subtree _ _ base_subtree
   have sl := clause_half_support C ({a,b} : Finset (Taxon n)) K
-    (by simp [h,a,b]) (by simpa using And.intro ha hb)
+    (Finset.insert_subset_iff.mpr ⟨by simp [a, h],
+      Finset.singleton_subset_iff.mpr (by simp [b, h])⟩)
+    (Finset.insert_subset_iff.mpr ⟨ha, Finset.singleton_subset_iff.mpr hb⟩)
   have sr := clause_half_support C ({c,d} : Finset (Taxon n)) K
-    (by simp [h,c,d]) (by simpa using And.intro hc hd)
+    (Finset.insert_subset_iff.mpr ⟨by simp [c, h],
+      Finset.singleton_subset_iff.mpr (by simp [d, h])⟩)
+    (Finset.insert_subset_iff.mpr ⟨hc, Finset.singleton_subset_iff.mpr hd⟩)
   let X := clauseTaxa C ∩ K
   have hla : a ∈ X ∪ {a,b} := by simp
   have hlb : b ∈ X ∪ {a,b} := by simp

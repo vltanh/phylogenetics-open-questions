@@ -20,7 +20,7 @@ python3 checks/audit.py
 python3 checks/package.py
 ```
 
-Compilation was not required and has not been performed. Before claiming kernel verification or submitting to a service that requires an executed build:
+To reproduce the pinned build and axiom audit and invoke Comparator:
 
 ```sh
 cd lean

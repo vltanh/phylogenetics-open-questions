@@ -1,9 +1,8 @@
 # Palomar submission bundle
 
 **Claimed — existence in the edge-dependent, strictly positive-rate K3P model.**
-The package includes a complete source-reviewed **uncompiled** Lean proof
-draft. No Palomar upload, Lean build, Comparator/NanoDa run or executed
-axiom audit has occurred.
+The pinned Lean build and standard axiom audit passed for all 18 Solution
+targets. Comparator, NanoDa, and external Palomar submission remain pending.
 
 The archive contains the manuscript source and PDF, exact rational
 certificate checker, substantive proof sources, independent Challenge

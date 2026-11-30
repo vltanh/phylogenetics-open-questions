@@ -37,7 +37,7 @@ def ofList : List α → Tree α
   | [] => empty
   | x :: xs => fork (tip x) (ofList xs)
 
-def bundle (A : Finset α) : Tree α := ofList A.toList
+noncomputable def bundle (A : Finset α) : Tree α := ofList A.toList
 
 def combine : List (Tree α) → Tree α
   | [] => empty
@@ -99,24 +99,24 @@ def clauseTaxa {n} (C : Finset (Literal n)) : Finset (Taxon n) :=
 
 open Tree
 
-def leftSpecies (n) : Tree (Taxon n) :=
+noncomputable def leftSpecies (n) : Tree (Taxon n) :=
   fork (bundle (P n)) (fork (bundle (Z n)) (fork (tip a) (tip c)))
-def rightSpecies (n) : Tree (Taxon n) :=
+noncomputable def rightSpecies (n) : Tree (Taxon n) :=
   fork (bundle (N n)) (fork (tip b) (tip d))
-def baseSpecies (n) : Tree (Taxon n) := fork (leftSpecies n) (rightSpecies n)
-def species (n) : Tree (Taxon n) := fork (tip h) (baseSpecies n)
+noncomputable def baseSpecies (n) : Tree (Taxon n) := fork (leftSpecies n) (rightSpecies n)
+noncomputable def species (n) : Tree (Taxon n) := fork (tip h) (baseSpecies n)
 
-def variableBlock {n} (i : Fin n) : Tree (Taxon n) :=
+noncomputable def variableBlock {n} (i : Fin n) : Tree (Taxon n) :=
   fork (fork (tip (pos i)) (tip (neg i))) (bundle (Z n))
 
-def clauseBlock {n} (C : Finset (Literal n)) : Tree (Taxon n) :=
+noncomputable def clauseBlock {n} (C : Finset (Literal n)) : Tree (Taxon n) :=
   fork (keep (baseSpecies n) (clauseTaxa C ∪ {a, b}))
        (keep (baseSpecies n) (clauseTaxa C ∪ {c, d}))
 
-def blocks {n} (F : Formula n) : List (Tree (Taxon n)) :=
+noncomputable def blocks {n} (F : Formula n) : List (Tree (Taxon n)) :=
   baseSpecies n :: (List.ofFn variableBlock ++ F.map clauseBlock)
 def wrap {n} (t : Tree (Taxon n)) : Tree (Taxon n) := fork (tip h) t
-def gene {n} (F : Formula n) : Tree (Taxon n) := combine ((blocks F).map wrap)
+noncomputable def gene {n} (F : Formula n) : Tree (Taxon n) := combine ((blocks F).map wrap)
 def survivors {n} (D : Finset (Taxon n)) : Finset (Taxon n) := Finset.univ \ D
 def Feasible {n} (F : Formula n) (D : Finset (Taxon n)) : Prop :=
   D.card ≤ n ∧ MD (species n) (keep (gene F) (survivors D))
@@ -134,7 +134,7 @@ structure RemovalInput where
   G : Tree (Taxon n)
   budget : ℕ
 
-def reduce (x : FormulaInput) : RemovalInput :=
+noncomputable def reduce (x : FormulaInput) : RemovalInput :=
   ⟨x.1, species x.1, gene x.2, x.1⟩
 def SATLanguage (x : FormulaInput) : Prop := ∃ σ, Satisfies x.2 σ
 def RemovalLanguage (x : RemovalInput) : Prop :=

@@ -4,7 +4,7 @@ Research date: 2026-11-29.
 
 **Status: Claimed — edge-dependent, strictly positive-rate K3P formulation.**
 
-Proof status: source-reviewed, complete draft; uncompiled.
+All 18 Solution targets build under the pinned Lean toolchain and pass the standard axiom audit.
 
 ## Question and duplicate audit
 
@@ -156,5 +156,4 @@ not additional claimed results or new per-question packages.
 - A full parameter-space characterization and generic prevalence.
 - Four-parameter or more general grafted families beyond the proved
   pendant interval.
-- Lean elaboration, kernel checking, executed used-axiom audit and
-  Comparator/NanoDa validation. The proof draft is complete but uncompiled.
+- Comparator, NanoDa, and external review remain pending.

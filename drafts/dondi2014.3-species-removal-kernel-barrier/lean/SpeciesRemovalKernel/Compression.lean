@@ -13,7 +13,9 @@ theorem reduction_language (x : FormulaInput) :
 
 theorem reduction_parameter (x : FormulaInput) :
     combinedParameter (reduce x) = 4 * x.1 + 6 := by
-  simp only [combinedParameter, reduce, taxon_count]
+  change x.1 + Fintype.card (Taxon x.1) = 4 * x.1 + 6
+  have hcount : Fintype.card (Taxon x.1) = 3 * x.1 + 6 := taxon_count
+  rw [hcount]
   omega
 
 /-- Any compression of removal instances transfers, with an explicit polynomial
