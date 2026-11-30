@@ -14,7 +14,7 @@ theorem middle_pair_inverse (u v : ℝ) (hu : 0 < u) (hu1 : u < 1)
   have h1 : 1+crossLeft u v ≠ 0 := by positivity
   have h2 : 1+crossRight u v ≠ 0 := by positivity
   constructor <;> unfold middleThird middleFourth crossLeft crossRight <;>
-    field_simp [ha,hb] <;> ring
+    field_simp [ha,hb,h1,h2] <;> ring
 
 theorem middle_pair_unique (u v a b : ℝ)
     (hu : 0 < u) (hu1 : u < 1) (hv : 0 < v) (hv1 : v < 1)
@@ -25,7 +25,7 @@ theorem middle_pair_unique (u v a b : ℝ)
   have h1 := middle_pair_inverse u v hu hu1 hv hv1
   have h2 := middle_pair_inverse a b ha ha1 hb hb1
   rw [hp,hq] at h1
-  exact ⟨h1.1.trans h2.1.symm,h1.2.trans h2.2.symm⟩
+  exact ⟨h1.1.symm.trans h2.1,h1.2.symm.trans h2.2⟩
 
 theorem seven_scalar_positive (u : ℝ) (hu : 0 < u) (hu1 : u < 1) :
     0 < sevenScalar u := by
@@ -114,7 +114,7 @@ theorem endpoint_uniqueness (g g' xLeft xLeft' xRight xRight' N SL SR SE : ℝ)
   have h1 := inheritance_recovery g xLeft xRight N SL SR SE hnon
   have h2 := inheritance_recovery g' xLeft' xRight' N SL SR SE hnon
   rw [hF,ha,hb] at h1
-  have hgg : g=g' := h1.trans h2.symm
+  have hgg : g=g' := h1.symm.trans h2
   subst g'
   have hleft : xLeft=xLeft' := by
     have hh := congrArg (fun z : ℝ => recoverLeft z g) ha
