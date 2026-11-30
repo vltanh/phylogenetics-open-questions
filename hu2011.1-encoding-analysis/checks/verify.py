@@ -131,6 +131,33 @@ def verify(n):
     dimension = len({uf.find(i) for i in range(len(transitions))})
     assert dimension == (3 if n == 2 else 1)
 
+    # Positive rates attaining the universal factor three, already on six endpoints.
+    sharpness = None
+    if n == 3:
+        def sharp_rate(M, N):
+            created = set(N) - set(M)
+            if {(0, 1), (2, 3)} <= created:
+                level = 0
+            elif (0, 1) in created or (2, 3) in created:
+                level = 1
+            elif ({(0, 2), (1, 3)} <= created or
+                  {(0, 3), (1, 2)} <= created):
+                level = 3
+            else:
+                level = 2
+            return 1 + level
+
+        values = [sharp_rate(M, N) for M, N in transitions]
+        gain_spread = max(max(values[i] for i in cls) - min(values[i] for i in cls)
+                          for cls in creation_classes.values())
+        assert gain_spread == 1 and min(values) == 1 and max(values) == 4
+        source = ((0, 2), (1, 3), (4, 5))
+        target = ((0, 1), (2, 3), (4, 5))
+        assert target in successors(source) and source in successors(target)
+        assert abs(sharp_rate(source, target) - sharp_rate(target, source)) == 3
+        sharpness = {"positive_event_rates": len(values), "gain_oscillation": 1,
+                     "event_rate_spread": 3}
+
     # Check both gain and loss criteria in the exceptional target-rate family.
     if n == 2:
         for weights in ((1, 2, 3), (0, 4, 1), (2, 2, 2)):
@@ -161,7 +188,8 @@ def verify(n):
             certificates += 1
     return {"genes": n, "genomes": len(genomes), "directed_events": len(transitions),
             "creation_cases": gain_cases, "destruction_cases": loss_cases,
-            "gain_rate_space_dimension": dimension, "bias_certificates": certificates}
+            "gain_rate_space_dimension": dimension, "bias_certificates": certificates,
+            "sharp_quantitative_constant": sharpness}
 
 
 if __name__ == '__main__':

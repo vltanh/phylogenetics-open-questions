@@ -6,4 +6,4 @@ After extraction, the Palomar project path is `hu2011.1-encoding-analysis/lean`.
 
 Run the commands in the package README to compile the proof and execute Comparator. The current package has been reviewed as source; Lean compilation, kernel axiom audit, Comparator and NanoDa have not been run. No submission or acceptance is claimed.
 
-This build contains 25 files. Archive contents were compared byte for byte with the source files. SHA-256 is recorded in `SHA256SUMS`. Rebuild with `python3 checks/package_submission.py`.
+This build contains 26 files. Archive contents were compared byte for byte with the source files. SHA-256 is recorded in `SHA256SUMS`. Rebuild with `python3 checks/package_submission.py`.

@@ -4,7 +4,7 @@
 - Lean and Mathlib: `v4.37.0-rc1`, with the committed lockfile.
 - Challenge: `palomar/AdjacencyRigidity/Challenge.lean`.
 - Solution: `palomar/AdjacencyRigidity/Solution.lean`.
-- Comparator: `palomar/AdjacencyRigidity/comparator.json` (13 targets).
+- Comparator: `palomar/AdjacencyRigidity/comparator.json` (14 targets).
 - Metadata: `palomar/AdjacencyRigidity/formalization.yaml` (schema v0.4).
 - Paper: `../docs/paper.pdf`, with its LaTeX source beside it.
 

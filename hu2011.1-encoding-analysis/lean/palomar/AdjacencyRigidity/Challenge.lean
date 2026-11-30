@@ -87,6 +87,32 @@ def TargetRates (q : Matching (Fin 4) → Matching (Fin 4) → ℝ) : Prop :=
 
 def smallRate (_M N : Matching (Fin 4)) : ℝ := (N.mate 0).val
 
+/-- The fifteen concrete perfect matchings on six extremities, in lexicographic order. -/
+def sharpMate : Fin 15 → Fin 6 → Fin 6 :=
+  ![![1,0,3,2,5,4], ![1,0,4,5,2,3], ![1,0,5,4,3,2],
+    ![2,3,0,1,5,4], ![2,4,0,5,1,3], ![2,5,0,4,3,1],
+    ![3,2,1,0,5,4], ![3,4,5,0,1,2], ![3,5,4,0,2,1],
+    ![4,2,1,5,0,3], ![4,3,5,1,0,2], ![4,5,3,2,0,1],
+    ![5,2,1,4,3,0], ![5,3,4,1,2,0], ![5,4,3,2,1,0]]
+
+def sharp (i : Fin 15) : Matching (Fin 6) where
+  mate := sharpMate i
+  involutive := by intro x; fin_cases i <;> fin_cases x <;> decide
+  noFixed := by intro x; fin_cases i <;> fin_cases x <;> decide
+
+def newlyCreated (M N : Matching (Fin 6)) (a b : Fin 6) : Bool :=
+  decide (N.mate a = b ∧ M.mate a ≠ b)
+
+/-- Distance levels from the created-edge pair {01,23}; only allowed events matter. -/
+def sharpLevel (M N : Matching (Fin 6)) : ℕ :=
+  if newlyCreated M N 0 1 && newlyCreated M N 2 3 then 0
+  else if newlyCreated M N 0 1 || newlyCreated M N 2 3 then 1
+  else if (newlyCreated M N 0 2 && newlyCreated M N 1 3) ||
+      (newlyCreated M N 0 3 && newlyCreated M N 1 2) then 3
+  else 2
+
+def sharpRate (M N : Matching (Fin 6)) : ℝ := 1 + sharpLevel M N
+
 end AdjacencyRigidity
 -- END SHARED DEFINITIONS
 
@@ -170,6 +196,14 @@ theorem two_gene_classification (q : Matching (Fin 4) → Matching (Fin 4) → �
 
 /-- Theorem 6: sharp size threshold. -/
 theorem two_gene_nonuniform : AdjacencyLumpable smallRate ∧ ¬Uniform smallRate := by
+  sorry
+
+/-- Theorem 7: optimal quantitative constant. -/
+theorem quantitative_constant_sharp :
+    (∀ M N : Matching (Fin 6), 0 < sharpRate M N) ∧
+    GainOscillation sharpRate 1 ∧
+    DCJ (sharp 3) (sharp 0) ∧ DCJ (sharp 0) (sharp 3) ∧
+    |sharpRate (sharp 3) (sharp 0) - sharpRate (sharp 0) (sharp 3)| = 3 := by
   sorry
 
 end AdjacencyRigidityChallenge

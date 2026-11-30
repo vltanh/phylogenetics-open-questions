@@ -1,4 +1,4 @@
-import AdjacencyRigidity.Small
+import AdjacencyRigidity.Sharp
 
 namespace AdjacencyRigidityChallenge
 open AdjacencyRigidity
@@ -81,5 +81,13 @@ theorem two_gene_classification (q : Matching (Fin 4) → Matching (Fin 4) → �
 /-- Theorem 6: sharp size threshold. -/
 theorem two_gene_nonuniform : AdjacencyLumpable smallRate ∧ ¬Uniform smallRate := by
   exact AdjacencyRigidity.two_gene_nonuniform
+
+/-- Theorem 7: optimal quantitative constant. -/
+theorem quantitative_constant_sharp :
+    (∀ M N : Matching (Fin 6), 0 < sharpRate M N) ∧
+    GainOscillation sharpRate 1 ∧
+    DCJ (sharp 3) (sharp 0) ∧ DCJ (sharp 0) (sharp 3) ∧
+    |sharpRate (sharp 3) (sharp 0) - sharpRate (sharp 0) (sharp 3)| = 3 := by
+  exact AdjacencyRigidity.quantitative_constant_sharp
 
 end AdjacencyRigidityChallenge

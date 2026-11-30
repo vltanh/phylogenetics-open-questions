@@ -24,7 +24,8 @@ state-dependent, asymmetric, and zero event rates before imposing the marginal
 condition. On four extremities the exceptional family consists exactly of
 rates depending only on the target matching, so the size threshold is sharp.
 A quantitative form bounds the spread of all DCJ rates by three
-times the largest oscillation of an adjacency-creation rate. These are results
+times the largest oscillation of an adjacency-creation rate; a positive-rate
+example on six extremities proves this universal constant optimal. These are results
 about exact marginal models, not independence of characters or consistency of
 a particular tree-search implementation. We provide a concrete Lean proof draft
 and finite exhaustive checks; Lean compilation has not been run.
@@ -216,6 +217,35 @@ column $j$ agree. This proves both implications for all six adjacencies.
 The stated positive rates satisfy these equalities and are not uniform.
 \end{proof}
 
+\begin{theorem}[Optimal quantitative constant]\label{thm:sharp}
+The constant $3$ in Theorem~\ref{thm:quantitative} cannot be decreased, even
+for three genes and strictly positive rates. There is a rate function with
+$|G_e(M)-G_e(P)|\le1$ for every adjacency and every two genomes lacking it,
+and two allowed directed events whose rates differ by $3$.
+\end{theorem}
+\begin{proof}
+Use extremities $0,1,\ldots,5$. For each event let $C$ be its pair of newly
+created adjacencies. Assign rate $1+\ell(C)$, where
+\[
+\ell(C)=\begin{cases}
+0,&C=\{01,23\},\\
+1,&C\text{ contains exactly one of }01,23,\\
+3,&C=\{02,13\}\text{ or }C=\{03,12\},\\
+2,&\text{otherwise}.
+\end{cases}
+\]
+Every two created edges are disjoint. Events creating $01$ or $23$ have
+levels in $\{0,1\}$. Those creating one of $02,03,12,13$ have levels in
+$\{2,3\}$: such an edge intersects both $01$ and $23$, so cannot be created
+alongside either. Any other created edge has levels in $\{1,2\}$, since
+levels $0$ and $3$ use only the six already listed edges. Thus events
+creating any fixed adjacency differ by at most one, and Lemma~\ref{lem:creation}
+gives the gain bound. The event
+$\{02,13,45\}\to\{01,23,45\}$ has rate $1$ and its reverse has rate $4$.
+The Lean draft verifies the construction over all fifteen concrete matchings
+and every valid creation comparison using finite decisions.
+\end{proof}
+
 The result is stronger than an objection to independent sites: except for
 uniform DCJ evolution, some adjacency fails to have \emph{any} exact two-state
 Markov marginal valid for every initial genome. Choosing different binary
@@ -254,6 +284,7 @@ Theorem~\ref{thm:rigidity} & \texttt{zero\_gain\_oscillation\_uniform},\\
  & \texttt{uniform\_lumpable}, \texttt{loss\_eq}\\
 Theorem~\ref{thm:small} & \texttt{small\_exhaust}, \texttt{two\_gene\_classification},\\
  & \texttt{two\_gene\_nonuniform}\\
+Theorem~\ref{thm:sharp} & \texttt{quantitative\_constant\_sharp}\\
 \bottomrule
 \end{tabular}
 \end{center}

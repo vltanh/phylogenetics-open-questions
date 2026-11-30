@@ -1,4 +1,4 @@
-import AdjacencyRigidity.Small
+import AdjacencyRigidity.Sharp
 
 #print axioms AdjacencyRigidity.creation_unique
 #print axioms AdjacencyRigidity.gain_eq
@@ -13,3 +13,4 @@ import AdjacencyRigidity.Small
 #print axioms AdjacencyRigidity.small_exhaust
 #print axioms AdjacencyRigidity.two_gene_classification
 #print axioms AdjacencyRigidity.two_gene_nonuniform
+#print axioms AdjacencyRigidity.quantitative_constant_sharp

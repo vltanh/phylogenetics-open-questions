@@ -14,7 +14,8 @@ There are two useful strengthenings:
 
 - If every adjacency-creation rate varies by at most `ε` between absent genomes,
   every pair of allowed event rates differs by at most `3ε`. The checker includes
-  a constructive mismatch certificate using four event-rate evaluations.
+  a constructive mismatch certificate using four event-rate evaluations. The
+  constant `3` is optimal, attained by strictly positive rates on three genes.
 - For **two genes**, the exact exceptional family is `q(i,j) = r(j)` for the three
   possible matchings and distinct states `i,j`. The positive choice `r = (1,2,3)`
   is nonuniform, proving the size threshold is sharp.
@@ -32,7 +33,8 @@ algorithm is claimed.
 - [Definitions](lean/AdjacencyRigidity/Defs.lean),
   [concrete matching bridge](lean/AdjacencyRigidity/Matching.lean),
   [main proofs](lean/AdjacencyRigidity/Main.lean), and
-  [two-gene boundary](lean/AdjacencyRigidity/Small.lean).
+  [two-gene boundary](lean/AdjacencyRigidity/Small.lean), and
+  [optimal constant](lean/AdjacencyRigidity/Sharp.lean).
 - [Independent Challenge](lean/palomar/AdjacencyRigidity/Challenge.lean),
   [Solution](lean/palomar/AdjacencyRigidity/Solution.lean),
   [Comparator configuration](lean/palomar/AdjacencyRigidity/comparator.json), and
@@ -44,7 +46,7 @@ algorithm is claimed.
 **Verification status:** the mathematical arguments and Lean source have been
 reviewed by agents. Every proof-development declaration and Solution target has
 a complete body, without proof admissions or new axioms. The Challenge has
-13 intentional placeholders. **Lean compilation, kernel axiom auditing,
+14 intentional placeholders. **Lean compilation, kernel axiom auditing,
 Comparator, and NanoDa were not run**; elaboration errors may remain. These are
 reviewed proof drafts, not kernel-verified results.
 
@@ -69,8 +71,11 @@ genes. These finite checks supplement the arbitrary-size proof.
 | 4 | 105 | 1,260 | 1 |
 | 5 | 945 | 18,900 | 1 |
 
-The constant `3` in the quantitative theorem is an upper bound here; this package
-does not claim that it is optimal.
+The checker also verifies all 90 directed events of a strictly positive three-gene
+rate function with gain oscillation `1` and event-rate spread `3`. This proves the
+universal factor `3` is optimal; the Lean draft exhausts all fifteen concrete
+matchings and all valid creation comparisons using kernel-reducible finite decisions.
+The finite decisions have not been executed by Lean.
 
 ## Reproduction and submission
 
@@ -98,7 +103,7 @@ Hu et al. (2014), and Zhou et al. (2017) developed the encoding methods further.
 **Biller, Guéguen, and Tannier (2015) already derived the exact uniform-DCJ
 single-adjacency recurrence and breakpoint mean.** Those formulas are credited,
 not presented as new. The proposed contribution is the converse classification
-for arbitrary state-dependent generators, its quantitative form, and the exact
+for arbitrary state-dependent generators, its sharp quantitative form, and the exact
 small-state exception. Literature searches did not locate this characterization;
 exhaustive novelty certification and human peer review remain pending.
 

@@ -21,6 +21,7 @@ TARGETS = [
     ('Small', 'small_exhaust', 'M', 'Theorem 6: concrete four-extremity state space'),
     ('Small', 'two_gene_classification', 'q', 'Theorem 6: target-rate classification'),
     ('Small', 'two_gene_nonuniform', '', 'Theorem 6: sharp size threshold'),
+    ('Sharp', 'quantitative_constant_sharp', '', 'Theorem 7: optimal quantitative constant'),
 ]
 
 
@@ -31,7 +32,7 @@ def outputs():
     ch = 'import Mathlib\n\n-- BEGIN SHARED DEFINITIONS\n' + shared
     ch += '\n-- END SHARED DEFINITIONS\n\nnamespace AdjacencyRigidityChallenge\n'
     ch += 'open AdjacencyRigidity\nvariable {α : Type*} [DecidableEq α] [Fintype α]\n\n'
-    sol = 'import AdjacencyRigidity.Small\n\nnamespace AdjacencyRigidityChallenge\n'
+    sol = 'import AdjacencyRigidity.Sharp\n\nnamespace AdjacencyRigidityChallenge\n'
     sol += 'open AdjacencyRigidity\nvariable {α : Type*} [DecidableEq α] [Fintype α]\n\n'
     for module, name, arguments, label in TARGETS:
         src = (ROOT / NS / (module + '.lean')).read_text()
@@ -50,7 +51,7 @@ def outputs():
         'definition_names': [], 'permitted_axioms': ['propext', 'Quot.sound', 'Classical.choice'],
         'enable_nanoda': True,
     }
-    audit = 'import AdjacencyRigidity.Small\n\n'
+    audit = 'import AdjacencyRigidity.Sharp\n\n'
     audit += ''.join('#print axioms ' + NS + '.' + t[1] + '\n' for t in TARGETS)
     return {
         ROOT / 'palomar' / NS / 'Challenge.lean': ch,
