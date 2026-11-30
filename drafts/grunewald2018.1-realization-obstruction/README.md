@@ -1,7 +1,7 @@
 # Strict 2-tree decompositions do not guarantee triplet-cover realization
 
 **Question:** `grunewald2018.1`
-**Status:** **Claimed** negative answer; mathematical/source reviewed, Lean draft uncompiled.
+**Status:** **Claimed** negative answer. The pinned Lean build passed. All twelve Solution targets passed the standard-axiom audit.
 
 The eight-vertex graph formed from a four-cycle by attaching one private vertex to each edge is 2-connected and has a strict decomposition into four triangle blocks. Distinct blocks meet in at most one vertex. It has only four triangles, so cannot cover the six interior vertices of a binary eight-leaf tree. The same construction works for every cycle length at least four.
 
@@ -26,7 +26,7 @@ The paper corrects the decomposition count to `|E| = 2q + m`, where `q = sum_i (
 | [lean/TripletRealization](lean/TripletRealization) | Graph, path, binary-shape and finite Hall proof sources |
 | [lean/palomar/TripletRealization](lean/palomar/TripletRealization) | Independent Challenge, Solution, comparator and v0.4 metadata |
 | [THEOREM_MAP.md](THEOREM_MAP.md), [TREE_INTERFACE.md](TREE_INTERFACE.md) | Exact formal scope and published dependency |
-| [SUBMISSION.md](SUBMISSION.md) | Palomar packaging and outstanding verification commands |
+| [SUBMISSION.md](SUBMISSION.md) | Palomar packaging and reproduction commands |
 | [RESEARCH_CHECKPOINT.md](RESEARCH_CHECKPOINT.md) | Uniform family, rejected routes and remaining work |
 
 ## Reproduce the checks
@@ -38,6 +38,6 @@ python3 checks/source_audit.py
 python3 recognize.py
 ```
 
-No Lean command is required for those checks. The draft library and Solution have no source placeholders or custom axioms; the 12 `sorry` tokens in Challenge are intentional submission goals. **Lean elaboration, kernel/axiom verification, Comparator and NanoDa have not been run.** The tree-median theorem remains an explicit, cited interface, not a hidden axiom. See [TREE_INTERFACE.md](TREE_INTERFACE.md).
+The twelve intentional Challenge placeholders are benchmark goals. The tree-median necessity theorem is an explicit hypothesis for the corresponding targets. See [TREE_INTERFACE.md](TREE_INTERFACE.md).
 
 Prepared with OpenAI Codex assistance. Independent agent review checked the original definitions, all literal graph certificates, and the source-level proof interfaces. This is not peer review. The package is prepared for submission; it has not been submitted to Palomar.

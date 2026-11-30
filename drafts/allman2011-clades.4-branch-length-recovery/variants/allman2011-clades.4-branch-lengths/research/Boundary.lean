@@ -3,10 +3,10 @@ module
 public import Phylogenetics.MSC.History
 
 /-!
-# Unverified research checkpoint: one finite edge, all other edges absorbed
+# Research checkpoint: one finite edge, all other edges absorbed
 
-This source is preserved for continuation after workspace loss. It has not
-been compiled or axiom-audited. No identifiability theorem is claimed here.
+The support lemma was checked against Lean v4.37.0-rc1 and
+formal-phylogenetics/lean4-phylogenetics at 9e0f6494e289ceb1844356bd972255be53331209.
 
 The definitions use the actual Kingman transition and absorption kernels.
 The candidate support proof is a structural induction over the same forest
@@ -78,8 +78,8 @@ lemma absorbed_root_mem {F G : Finset (Finset X)} (hF : IsForest F)
   rw [← hs.2.2]
   exact lineages_mem_of_card_roots_eq_one hk
 
-/-- Candidate support proof: every supported boundary forest has all earlier
-species clades except the single distinguished edge. Compilation is pending. -/
+/-- Every supported boundary forest has all earlier species clades except
+the single distinguished edge. -/
 theorem axisForestDist_support {H : Finset (Finset X)} (hH : IsHierarchy H)
     (e : Finset X) (t : ℝ) {A : Finset X} (hA : A ∈ H)
     {G : Finset (Finset X)} (hG : axisForestDist H e t A G ≠ 0) :
@@ -106,12 +106,15 @@ theorem axisForestDist_support {H : Finset (Finset X)} (hH : IsHierarchy H)
   obtain ⟨hG1, hG2, hG3⟩ := axisKernel_support hF hk
   refine ⟨hG1, hSF.trans hG2, hG3.trans hLF', ?_⟩
   intro C hC hCA hCe
-  rcases hCA.eq_or_ssubset with rfl | hCA
-  · have hk' : kingmanAbsorption (univ.sup f ∪ sampledForest id A) G ≠ 0 := by
+  rcases hCA.eq_or_ssubset with hEq | hCA
+  · subst C
+    have hk' : kingmanAbsorption (univ.sup f ∪ sampledForest id A) G ≠ 0 := by
       simpa [axisKernel, hCe] using hk
     have hn : (lineages (univ.sup f ∪ sampledForest id A)).Nonempty := by
       rw [hLF']; exact hH.2.2.1 A hA
-    simpa [hLF'] using absorbed_root_mem hF hn hk'
+    have hmem := absorbed_root_mem hF hn hk'
+    rw [hLF'] at hmem
+    exact hmem
   · obtain ⟨B, hB, hCB⟩ := hH.exists_mem_childClusters_superset hC hCA
     have hc : C ∈ f ⟨B, hB⟩ := (hfB ⟨B, hB⟩).2.2.2 C hC hCB hCe
     exact hG2 (mem_union_left _ (Finset.mem_sup.2 ⟨⟨B, hB⟩, mem_univ _, hc⟩))

@@ -1,6 +1,6 @@
 # Paper / Lean / submission correspondence
 
-All statuses below mean **source-reviewed draft, not compiled**. The two graph certificates were additionally checked by an independent agent using the literal Lean arrays.
+The pinned Lean build passed. All twelve Solution targets passed the standard-axiom audit. The two graph certificates were additionally checked by an independent agent using the literal Lean arrays.
 
 | Paper statement | Lean declaration(s) | Exact scope |
 |---|---|---|

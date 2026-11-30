@@ -206,15 +206,16 @@ The two principal imports have a closure of 27 non-mathlib source modules
 in the inspected checkouts. No assumptions of invertibility, recovery, or
 the desired sorting-axis identity are intended.
 
-`research/Boundary.lean` preserves an **unverified source checkpoint** of the
-one-edge finite forest recursion and its support argument. It has not been
-compiled, audited, or submitted. It is not a result package or a Palomar
-submission. The workspace disconnected before compilation or the remaining
-bridge lemmas could be completed.
+`research/Boundary.lean` contains the one-edge finite forest recursion and its
+support theorem. It compiled with Lean `v4.37.0-rc1` in the
+`formal-phylogenetics/lean4-phylogenetics` checkout at
+`9e0f6494e289ceb1844356bd972255be53331209`. The axiom audit for
+`CladeLengths.axisForestDist_support` found only `propext`, `Classical.choice`
+and `Quot.sound`. Run `lake env lean` on this file from that dependency
+checkout after building `Phylogenetics.MSC.History`.
 
 ### Explicit remaining obligations
 
-- Compile and repair the preserved support proof against pinned dependencies.
 - Prove the actual-MSC-to-absorbed-recursion limit and normalization.
 - Construct the neighboring-clade frame for every internal binary edge and
   prove the laminar event equivalence.

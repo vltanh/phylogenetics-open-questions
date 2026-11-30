@@ -1,11 +1,6 @@
-module
+import TripletRealization.Main
 
-public import TripletRealization.Main
-
-/-! Exact challenge statements, proved using the source-reviewed library.
-Lean elaboration and kernel verification have not been run. -/
-
-@[expose] public section
+/-! Exact challenge statements proved by the library. -/
 
 namespace TripletRealizationChallenge
 

@@ -28,7 +28,7 @@ theorem certificate_reaches_root {n : ℕ} {G : Graph n}
       PathAvoid G d a (c.root d) := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
         intro a hak had
         by_cases har : a = c.root d
         · subst a

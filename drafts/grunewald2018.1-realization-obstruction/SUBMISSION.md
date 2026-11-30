@@ -1,6 +1,6 @@
 # Palomar submission package
 
-**Research status:** Claimed. **Lean status:** source-reviewed, uncompiled draft.
+**Research status:** Claimed. The pinned Lean build passed. All twelve Solution targets passed the standard-axiom audit.
 
 The directory follows `fischer2025-perfect.3-fixing-taxon-extremum`: manuscript in `docs/`, pinned Lean project in `lean/`, independent challenge and matching solution in `lean/palomar/TripletRealization/`, finite checks and exact metadata.
 

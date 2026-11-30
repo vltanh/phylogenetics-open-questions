@@ -17,18 +17,25 @@ abbrev Graph (n : ℕ) := V n → V n → Bool
 
 def Adj {n : ℕ} (G : Graph n) (a b : V n) : Prop := G a b = true
 
+instance {n : ℕ} (G : Graph n) (a b : V n) : Decidable (Adj G a b) :=
+  inferInstanceAs (Decidable (G a b = true))
+
 def graphOfEdges (n : ℕ) (E : List (ℕ × ℕ)) : Graph n :=
   fun a b => decide ((a.val, b.val) ∈ E ∨ (b.val, a.val) ∈ E)
 
 def Simple {n : ℕ} (G : Graph n) : Prop :=
   (∀ a, ¬ Adj G a a) ∧ (∀ a b, Adj G a b → Adj G b a)
 
+instance {n : ℕ} (G : Graph n) : Decidable (Simple G) := by
+  unfold Simple
+  infer_instance
+
 def IsTriangle {n : ℕ} (G : Graph n) (t : Triple n) : Prop :=
   t.1 < t.2.1 ∧ t.2.1 < t.2.2 ∧
   Adj G t.1 t.2.1 ∧ Adj G t.1 t.2.2 ∧ Adj G t.2.1 t.2.2
 
 instance {n : ℕ} (G : Graph n) (t : Triple n) : Decidable (IsTriangle G t) :=
-  inferInstanceAs (Decidable (_ ∧ _ ∧ _ ∧ _ ∧ _))
+  by unfold IsTriangle Adj; infer_instance
 
 def triangles {n : ℕ} (G : Graph n) : Finset (Triple n) :=
   Finset.univ.filter (IsTriangle G)
@@ -73,6 +80,10 @@ def CertificateValid {n : ℕ} (G : Graph n) (c : DeletionCertificate n) : Prop 
     ∀ a, a ≠ d → a ≠ c.root d →
       c.parent d a ≠ d ∧ Adj G a (c.parent d a) ∧
       c.rank d (c.parent d a) < c.rank d a
+
+instance {n : ℕ} (G : Graph n) (c : DeletionCertificate n) : Decidable (CertificateValid G c) := by
+  unfold CertificateValid
+  infer_instance
 
 def finRead (n : ℕ) (hn : 0 < n) (L : List ℕ) (i : ℕ) : Fin n :=
   ⟨L.getD i 0 % n, Nat.mod_lt _ hn⟩
