@@ -127,7 +127,7 @@ theorem fastHasse_iff_cover (d : Data n m) (hd : Valid d) (hs : Sorted d)
       by_contra he
       exact hh ((head_iff_minima_nonempty d hd hs v).2
         (Finset.nonempty_iff_ne_empty.2 he))
-    simp only [fastHasse,he,Finset.not_mem_empty,false_or,true_and]
+    simp only [fastHasse,he,Finset.notMem_empty,false_or,true_and]
     exact (parent_iff_next d hd hs v u).trans (nonhead_cover_iff d hd hh).symm
 
 end QuadraticConsensus

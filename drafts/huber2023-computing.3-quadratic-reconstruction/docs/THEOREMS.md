@@ -21,4 +21,4 @@ The source Theorems 12/19 prove that their canonical graph is a compressed 1-nes
 
 The new formal graph theorem uses a fully specified source adjacency relation, not an assumed graph oracle. Formal adjacency equality transfers the already established source graph interpretation in the paper. Root and leaf labels are unchanged by definition.
 
-The conventional phase-by-phase runtime proof counts bitstring scans, stable bucket passes, trie traversals and emitted arcs. The Lean arithmetic records the exact write sum and the finite budgets used by that proof. It does not assert a machine-verified runtime semantics for Python, sorting, tries, or the existing source consensus stages. All Lean proofs remain uncompiled source-reviewed drafts.
+The conventional phase-by-phase runtime proof counts bitstring scans, stable bucket passes, trie traversals and emitted arcs. The Lean arithmetic records the exact write sum and the finite budgets used by that proof. It does not assert a machine-verified runtime semantics for Python, sorting, tries, or the existing source consensus stages. All 12 Solution targets passed the pinned build and standard axiom audit.

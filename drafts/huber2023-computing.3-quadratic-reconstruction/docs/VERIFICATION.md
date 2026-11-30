@@ -4,7 +4,7 @@
 
 The authoring agent checked the exact source order and NC1–NC5 conditions, the root/leaf assignments, the first-outside-H interpretation of source Algorithm 3, and the credited reconstruction/size results. A second AI agent independently reviewed `PROOF_REVIEW.md`, `Covers.lean`, `Completion.lean`, and the deterministic implementation's phase costs; no mathematical flaw was found. Its suggestion to prove that Algorithm 3's extra head/nonempty guards are redundant is implemented by `parent_head_guards` and `exact_source_algorithm3`.
 
-Lean proof text was reviewed for the actual inference structure, theorem signatures, explicit parameter flow, finite-set API usage, source-order cases, scan indices, and head/fibre equalities. Review is not Lean elaboration or kernel checking. The project has **not been compiled**. The prepared axiom audit and comparator have **not been run**. No human review is claimed.
+Lean proof text was reviewed for the actual inference structure, theorem signatures, explicit parameter flow, finite-set API usage, source-order cases, scan indices, and head/fibre equalities. All 12 Solution targets passed the pinned Lean build and transitive axiom audit. Comparator and NanoDa remain pending.
 
 ## Independent executable checks
 

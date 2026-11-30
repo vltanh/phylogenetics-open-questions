@@ -1,6 +1,6 @@
 # Quadratic reconstruction and consensus for compressed 1-nested networks
 
-**Result status: Claimed.** The requested quadratic reconstruction and O(tn²) consensus improvement are claimed for the complete source-compatible input class. This is a source-reviewed research draft; Lean remains uncompiled.
+**Result status: Claimed.** The requested quadratic reconstruction and O(tn²) consensus improvement are claimed for the complete source-compatible input class. All 12 Lean targets passed the pinned build and standard axiom audit.
 
 **Question:** `huber2023-computing.3`, DOI [10.7155/jgaa.00633](https://doi.org/10.7155/jgaa.00633), Discussion, p. 560.
 
@@ -19,7 +19,7 @@ The algorithm sorts pairs by decreasing `(|S|,|H|)`, scans one pointer per taxon
 
 ## Verification status
 
-The new mathematical argument was independently reviewed by a second AI agent. The Lean files are **source-reviewed drafts, uncompiled and not kernel checked**, as requested. The proof development and solution contain no `sorry`, `admit`, custom axioms, or external proof certificates. Only the standalone challenge has its 12 intentional target placeholders.
+The new mathematical argument was independently reviewed by a second AI agent. The pinned Lean build and transitive Solution axiom audit passed. The proof development and solution contain no `sorry`, `admit`, custom axioms, or external proof certificates. Only the standalone challenge has its 12 intentional target placeholders.
 
 The formal graph result is actual adjacency equality on the same labelled vertices, including the source Algorithm 3 guard and one-sided-cycle completion. Existing source Theorems 12/19 supply the compressed-network/encoding interpretation; source Lemma 21 supplies the size bound. These credited results are not introduced as opaque Lean axioms. Runtime phase accounting is a conventional paper proof; Lean proves the exact scan-write bound and finite budget inequalities, not Python execution or word-RAM operational semantics.
 

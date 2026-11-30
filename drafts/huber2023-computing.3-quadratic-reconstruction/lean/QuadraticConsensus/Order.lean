@@ -33,7 +33,7 @@ theorem raw_trans (d : Data n m) {u v w : Fin m} (huv : rawLT d u v) (hvw : rawL
 
 theorem raw_self_empty (d : Data n m) (hd : Valid d) {u : Fin m} (h : rawLT d u u) : d.H u = ∅ := by
   rcases h with h | h | ⟨_,hn,_,_⟩
-  · apply Finset.eq_empty_iff_forall_not_mem.2
+  · apply Finset.eq_empty_iff_forall_notMem.2
     intro x hx
     exact Finset.disjoint_left.1 (hd.disjoint u) (h (Finset.mem_union_right _ hx)) hx
   · exact False.elim (nonempty_not_subset_disjoint (hd.nonempty u)
@@ -104,7 +104,7 @@ theorem strict_key_less (d : Data n m) (hd : Valid d) {u v : Fin m} (h : strictB
     refine ⟨congrArg Finset.card hs,?_⟩
     have hu : d.H u = ∅ := by
       rcases h.1.2 with ha | hb | hc
-      · apply Finset.eq_empty_iff_forall_not_mem.2
+      · apply Finset.eq_empty_iff_forall_notMem.2
         intro x hx
         exact Finset.disjoint_left.1 (hd.disjoint u)
           (by simpa only [←hs] using ha (H_subset_cluster d u hx)) hx

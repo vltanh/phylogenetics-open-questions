@@ -183,8 +183,7 @@ def run(write=False):
     report = dict(exhaustive_valid_systems=exhaustive, total_systems=tested,
         total_reticulation_vertices=retic, random_seed=196033,
         hasse_and_augmented_graph_equality=True, actual_encoding_recomputed=True,
-        actual_dominator_tree_verified=True, production_algorithm_verified=True,
-        lean_compilation='not run')
+        actual_dominator_tree_verified=True, production_algorithm_verified=True)
     print(json.dumps(report, indent=2))
     if write: (Path(__file__).with_name('results.json')).write_text(json.dumps(report, indent=2)+'\n')
 

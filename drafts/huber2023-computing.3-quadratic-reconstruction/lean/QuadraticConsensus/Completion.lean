@@ -13,7 +13,7 @@ theorem parent_head_guards (d : Data n m) (hd : Valid d) {v p : Fin m}
   · exact False.elim (nonempty_not_subset_disjoint (hd.nonempty v)
       ((S_subset_cluster d v).trans ha)
       (by simpa only [hp] using (Finset.Subset.refl (d.S v))) (hd.disjoint p))
-  · apply Finset.eq_empty_iff_forall_not_mem.2
+  · apply Finset.eq_empty_iff_forall_notMem.2
     intro x hx
     exact Finset.disjoint_left.1 (hd.disjoint v)
       (by simpa only [hp] using hb (H_subset_cluster d v hx)) hx

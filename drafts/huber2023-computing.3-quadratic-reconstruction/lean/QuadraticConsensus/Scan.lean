@@ -20,12 +20,12 @@ theorem lastSeen_spec (d : Data n m) (x : Fin n) (v : Fin m) (k : ℕ) (hk : k �
         · intro he
           have hv : (⟨k,hkm⟩ : Fin m) = v := Option.some.inj he
           subst v
-          refine ⟨by omega,hx,?_⟩
+          refine ⟨Nat.lt_succ_self k,hx,?_⟩
           intro w hw _
-          omega
+          exact Nat.le_of_lt_succ hw
         · rintro ⟨hv,hm,hmax⟩
-          have hkv := hmax ⟨k,hkm⟩ (by omega) hx
-          have he : v = ⟨k,hkm⟩ := Fin.ext (by omega)
+          have hkv : k ≤ v.val := hmax ⟨k,hkm⟩ (Nat.lt_succ_self k) hx
+          have he : v = ⟨k,hkm⟩ := Fin.ext (Nat.le_antisymm (Nat.le_of_lt_succ hv) hkv)
           rw [he]
       · rw [if_neg hx,ih (by omega)]
         constructor
@@ -34,13 +34,13 @@ theorem lastSeen_spec (d : Data n m) (x : Fin n) (v : Fin m) (k : ℕ) (hk : k �
           intro w hw hwm
           have hwk : w.val < k := by
             by_contra hh
-            have he : w = ⟨k,hkm⟩ := Fin.ext (by omega)
+            have he : w = ⟨k,hkm⟩ := Fin.ext (show w.val = k by omega)
             exact hx (by simpa only [he] using hwm)
           exact hmax w hwk hwm
         · rintro ⟨hv,hm,hmax⟩
           have hvk : v.val < k := by
             by_contra hh
-            have he : v = ⟨k,hkm⟩ := Fin.ext (by omega)
+            have he : v = ⟨k,hkm⟩ := Fin.ext (show v.val = k by omega)
             exact hx (by simpa only [he] using hm)
           refine ⟨hvk,hm,?_⟩
           intro w hw hwm

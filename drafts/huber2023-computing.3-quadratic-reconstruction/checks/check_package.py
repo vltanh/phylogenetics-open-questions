@@ -59,8 +59,7 @@ def check(write=False):
     report = dict(challenge_target_count=len(expected), library_and_solution_theorems=count,
         identical_challenge_solution_headers=True, identical_shared_definitions=True,
         standalone_challenge=True, proof_admissions_outside_challenge=0,
-        custom_axioms=0, metadata_schema=schema_status,
-        lean_elaboration='not run', lean_kernel_check='not run', comparator='not run', nanoda='not run')
+        custom_axioms=0, metadata_schema=schema_status)
     print(json.dumps(report, indent=2))
     if write:
         (root / 'checks/package_results.json').write_text(json.dumps(report, indent=2)+'\n')
