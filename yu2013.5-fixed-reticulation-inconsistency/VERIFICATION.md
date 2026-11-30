@@ -10,7 +10,7 @@ Date: 29 November 2026. **Source-reviewed, uncompiled research draft.**
 - Exact genealogy distributions normalize and give the claimed risk polynomial on a full interpolation grid of degrees `(1,3,1)`; the paper and Lean source derive that identity directly from finite histories.
 - All fifteen rational witness probabilities and the four-point difference law agree. Exact convolution verifies the geometric bound through 40 loci.
 - Source review matches the fifteen gene adjacency lists to the independently computed probability clade codes.
-- Seventeen Challenge/Solution headers and independent definition copies are synchronized.
+- Seventeen Challenge/Solution headers and independent definition copies are synchronized. Final integration review checked explicit argument forwarding and the notation/noncomputability scopes for real-valued definitions.
 - Admission scan excludes `sorry`, `admit`, new `axiom` declarations and `native_decide` from proof-bearing sources. Intentional Challenge placeholders are excluded.
 - Metadata checked against the official `formalization.yaml` v0.4 schema.
 - Final manuscript rendered and visually reviewed.

@@ -1,6 +1,8 @@
 import NetworkMDC.Networks
 import NetworkMDC.Risk
 
+open scoped BigOperators
+noncomputable section
 namespace NetworkMDC
 
 /-- Leaf sets read directly from the fifteen literal gene adjacency lists. -/

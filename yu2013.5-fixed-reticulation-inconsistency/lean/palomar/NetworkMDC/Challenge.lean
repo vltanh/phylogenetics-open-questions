@@ -1,5 +1,7 @@
 import Mathlib
 
+open scoped BigOperators
+noncomputable section
 namespace NetworkMDCChallenge
 
 abbrev Vertex := Fin 9

@@ -36,8 +36,8 @@ def render():
    if kind in ['def','abbrev','structure','inductive']:ds.append(chunk)
    else:th[name]=chunk
  defs='\n\n'.join(ds)+'\n\n'
- challenge='import Mathlib\n\nnamespace NetworkMDCChallenge\n\n'+defs
- solution='import NetworkMDC.Main\n\nnamespace NetworkMDCChallenge\n\n'+defs
+ challenge='import Mathlib\n\nopen scoped BigOperators\nnoncomputable section\nnamespace NetworkMDCChallenge\n\n'+defs
+ solution='import NetworkMDC.Main\n\nopen scoped BigOperators\nnoncomputable section\nnamespace NetworkMDCChallenge\n\n'+defs
  headers={}
  for name in TARGETS:
   block=th[name]
