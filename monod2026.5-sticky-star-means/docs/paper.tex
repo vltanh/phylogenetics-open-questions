@@ -1,0 +1,311 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype,array}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathcal T}
+\title{Robust sticky star means for fully resolved clock trees}
+\author{The-Anh Vu-Le}
+\date{Research draft, November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every number of taxa $n\ge3$, we construct a finite sample of positive,
+fully binary ultrametric trees whose unique squared tropical Fr\'echet mean
+is the star class. The conclusion holds globally in the entire ambient
+projective space of symmetric dissimilarities. It persists on an explicit
+open set of branch-height and observation-weight perturbations within the
+chosen ultrametric topology cells. The proof gives a linear objective gap,
+an a posteriori bound for approximate means, and a finite certificate that
+uses only each input's designated deepest cherry and root outgroup.
+The interior branch heights do not enter this certificate. This answers an
+existence and robustness part of the tropical-stickiness question, without
+claiming a classification or robustness under arbitrary nonclock inputs.
+An accompanying source-reviewed, uncompiled Lean draft proves the actual
+squared-distance inequality and the explicit all-$n$ construction.
+\end{abstract}
+
+\section{Question and scope}
+Monod, Lin, Yoshida and Kang ask for the definition, computation, and extent
+of stickiness of tropical Fr\'echet means\cite[Section~6]{monod}. The catalogue
+records this as \texttt{monod2026.5}. Exact optimization has since been
+developed through a polyhedral approach\cite{lin}; we do not claim a new
+general optimizer. Talbut, McCormack and Monod study uniqueness for general
+polytope norms\cite{talbut}. Their November~12, 2026 revision explicitly
+leaves the behavior of tree-supported samples and stickiness for future
+work, pointing to the ultrametric Bergman fan\cite[Section~8]{talbut}.
+
+We give a concrete answer on that support: an open family of fully resolved
+clock-tree samples whose unique mean has every internal edge contracted.
+The result concerns the squared tropical objective, not the unsquared
+Fermat--Weber objective. Classical facts about ultrametric coordinates,
+their topology cones, and the passage to a projective quotient are used
+as background\cite{ardila,monod}. The proposed new result is the explicit
+all-$n$ extremum-pattern certificate and its quantitative perturbation
+margin. A literature check did not locate this construction; independent
+priority review remains appropriate.
+
+The distinction of supports matters. Palm tree space also includes
+nonclock trees. Our minimizer is global even over all symmetric arrays,
+so it is a mean over that larger tree space too. The \emph{input}
+perturbation neighborhood is relative to ultrametric topology cells.
+No openness in the full space of nonclock input trees, or universal
+stickiness claim for all data laws, is asserted.
+
+\section{Coordinates and the certificate}
+Let $X$ be a finite taxon set with $n\ge3$. A dissimilarity is a symmetric
+array $v_{ij}$, $i\ne j$; diagonal entries are ignored. Put
+\[
+ \osc(v)=\max_{i\ne j}v_{ij}-\min_{i\ne j}v_{ij},\qquad
+ d_{\rm tr}(v,u)=\osc(v-u).
+\]
+Arrays differing by an additive constant on all off-diagonal coordinates
+represent the same projective point. The star class is represented by
+$0$; a strictly positive constant gives a positive equidistant star.
+The tropical norm here has no extra factor of $1/2$.
+
+Index the sample as a multiset by all \emph{ordered} distinct triples
+$t=(r,a,b)$, so that $M=n(n-1)(n-2)$. The two orders of a cherry are kept
+as separate observations and may subsequently be perturbed independently.
+Assume that sample $u^t$ has extrema $\ell_t\le h_t$ such that
+\begin{equation}\label{eq:extrema}
+ \ell_t\le u^t_{ij}\le h_t\quad(i\ne j),\qquad
+ u^t_{ab}=\ell_t,\qquad u^t_{rx}=h_t\quad(x\ne r).
+\end{equation}
+Write $R_t=h_t-\ell_t$, assign observation weights $w_t\ge0$, and define
+\begin{equation}\label{eq:objective}
+ F(v)=\sum_t w_t d_{\rm tr}(v,u^t)^2,\qquad
+ E=\sum_t |2w_tR_t-2|.
+\end{equation}
+These formulas give an unnormalized weighted sum of squares. Dividing
+by a fixed positive total weight preserves the minimizers and scales the
+gap correspondingly. Symmetry and the ultrametric condition on the inputs
+are needed for the tree interpretation, but the inequality below only
+needs~\eqref{eq:extrema}.
+
+\begin{theorem}[Robust global star certificate]\label{thm:robust}
+For every symmetric candidate $v$, inputs satisfying~\eqref{eq:extrema},
+and nonnegative weights,
+\begin{equation}\label{eq:gap}
+ F(v)\ \ge\ F(0)+(1/3-E)\osc(v).
+\end{equation}
+In particular, if $E<1/3$, the star class is the unique global minimizer.
+If $F(v)\le F(0)+\varepsilon$ and $E<1/3$, then
+\begin{equation}\label{eq:approx}
+ d_{\rm tr}(v,0)\le \frac{\varepsilon}{1/3-E}.
+\end{equation}
+The constant $1/3$ is a conservative sufficient constant; no optimality of
+this perturbation threshold is claimed.
+\end{theorem}
+
+Here is the proof in finite inequalities. For each taxon set
+$m_r=\min_{x\ne r}v_{rx}$ and put
+\[
+ D(v)=\sum_{(r,a,b)}(v_{ab}-m_r),\qquad
+ S(v)=\sum_{(r,a,b)}\bigl(\max(v_{ra},v_{rb},v_{ab})
+                    -\min(v_{ra},v_{rb},v_{ab})\bigr).
+\]
+All sums run over ordered distinct triples.
+
+\begin{lemma}[Triangle support]\label{lem:triangle}
+For every symmetric $v$,
+\[
+ 0\le S(v)\le3D(v),\qquad \osc(v)\le2S(v),\qquad
+ D(v)\ge\osc(v)/6.
+\]
+\end{lemma}
+\begin{proof}
+For three real values $x,y,z$,
+\[
+ \max(x,y,z)-\min(x,y,z)
+ =x+y+z-\min(x,y)-\min(x,z)-\min(y,z).
+\]
+Apply this with the three coordinates of a taxon triangle. Each $m_r$
+is at most the smaller of the two incident coordinates. Thus that
+triangle's range is at most
+\[
+ v_{ab}+v_{br}+v_{ra}-m_r-m_a-m_b.
+\]
+Cyclic reindexing of the ordered-triple sums gives $S\le3D$.
+Every absolute difference between two coordinates sharing a taxon is at
+most its triangle range, hence at most $S$. Any two pair coordinates
+can be joined through at most one intermediate pair. The ordinary triangle
+inequality for absolute values bounds their difference by $2S$.
+Choose coordinates attaining the maximum and minimum of $v$ to obtain
+$\osc(v)\le2S$. Combining the inequalities gives the last claim.
+\end{proof}
+
+\begin{lemma}[One-observation supporting inequality]\label{lem:support}
+For each $t=(r,a,b)$ satisfying~\eqref{eq:extrema},
+\[
+ d_{\rm tr}(0,u^t)=R_t,\qquad
+ d_{\rm tr}(v,u^t)\ge R_t+v_{ab}-m_r.
+\]
+Consequently, if $w_t\ge0$,
+\[
+ w_t\{d_{\rm tr}(v,u^t)^2-R_t^2\}
+ \ge 2w_tR_t(v_{ab}-m_r).
+\]
+\end{lemma}
+\begin{proof}
+The first identity follows from the attained extrema. Choose $x\ne r$
+with $v_{rx}=m_r$. The difference between the $ab$ and $rx$ residual
+coordinates is $R_t+v_{ab}-m_r$, proving the second assertion.
+For $d,R\ge0$ and $d\ge R+s$,
+\[
+ d^2-R^2-2Rs=(d-R)^2+2R(d-R-s)\ge0.
+\]
+Apply this identity and multiply by $w_t$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:robust}]
+Set $s_t=v_{ab}-m_r$ and $c_t=2w_tR_t$.
+Since $m_r$ is an attained coordinate of $v$, $|s_t|\le\osc(v)$.
+Lemma~\ref{lem:support} and the elementary estimate
+$c_ts_t\ge2s_t-|c_t-2|\osc(v)$ give
+\[
+ F(v)-F(0)\ge2D(v)-E\osc(v)
+              \ge(1/3-E)\osc(v)
+\]
+by Lemma~\ref{lem:triangle}. If $E<1/3$, equality of objective values
+forces $\osc(v)=0$, precisely the star projective class. Dividing the
+same inequality by its positive coefficient proves~\eqref{eq:approx}.
+\end{proof}
+
+\section{Fully binary samples for every number of taxa}
+Label the taxa $0,\ldots,n-1$. For each ordered distinct $t=(r,a,b)$ set
+\begin{equation}\label{eq:height}
+ q_t(x)=\begin{cases}
+ 2,&x=r,\\
+ 1,&x\in\{a,b\},\\
+ 1+\dfrac{x+1}{n+1},&\text{otherwise},
+ \end{cases}
+ \qquad u^t_{xy}=\max(q_t(x),q_t(y))\quad(x\ne y).
+\end{equation}
+
+\begin{theorem}[Explicit sticky family]\label{thm:construction}
+For every $n\ge3$, the arrays in~\eqref{eq:height} are positive fully
+binary ultrametric trees. They satisfy~\eqref{eq:extrema} with
+$\ell_t=1$, $h_t=2$. With unit weights,
+\[
+ F(0)=M,\qquad F(v)\ge M+\osc(v)/3
+\]
+for every symmetric $v$. In particular, their unique squared tropical
+Fr\'echet mean is the star class. This remains true throughout a nonempty
+open neighborhood of their branch heights and weights within the product
+of their strict ultrametric topology cells, provided $E<1/3$.
+\end{theorem}
+\begin{proof}
+An array $u_{xy}=\max(q(x),q(y))$ is symmetric and satisfies
+$u_{xy}\le\max(u_{xz},u_{yz})$. In~\eqref{eq:height}, the two cherry
+heights equal $1$, the root outgroup height equals $2$, and all other
+heights are distinct and strictly between them. The standard ultrametric
+tree realization is particularly direct: merge $a,b$ at height $1/2$,
+graft the remaining taxa one by one in increasing $q_t(x)/2$, then attach
+$r$ at root height $1$. All leaves are at height zero. Each merge is
+binary; every edge has positive length. Its pairwise path distances
+are exactly~\eqref{eq:height}.
+
+The designated cherry is the unique minimum pair and every pair through
+$r$ is maximal. Thus $R_t=1$, $E=0$, and $F(0)=M$. Theorem~\ref{thm:robust}
+proves the global bound. Within a fixed strict topology cell, small
+changes in the internal heights preserve the deepest cherry and root
+outgroup. They preserve~\eqref{eq:extrema}, with continuously varying
+$R_t$. The finite sum $E$ is continuous in these ranges and in the
+weights, and is zero at the displayed family. The strict condition
+$E<1/3$, positive weights, and strict branch inequalities therefore define
+a nonempty open neighborhood in those parameters. This proves the
+claimed relative stickiness.
+\end{proof}
+
+The same certificate allows arbitrary positive binary refinements between
+each designated deepest cherry and root outgroup. Formula~\eqref{eq:height}
+only provides one explicit choice; its intermediate branch heights are
+not used by the proof. Moreover the two copies indexed by $(r,a,b)$ and
+$(r,b,a)$ may be perturbed separately. The open neighborhood is therefore
+not an equality constraint between duplicated observations.
+
+The result is stronger than exhibiting a mean on a singular stratum at
+one exceptional data configuration: the star stays the \emph{unique}
+mean on an open set of fully resolved clock-tree data, even though
+candidate means are allowed to range over the full ambient space.
+Equations~\eqref{eq:extrema}--\eqref{eq:objective} also give a practical
+certificate. Scan the input coordinates to check the claimed extrema,
+then accumulate $E$. For $M$ supplied observations this costs
+$O(Mn^2)$ coordinate comparisons and arithmetic operations. A positive
+margin $1/3-E$ certifies the exact mean and controls approximate objective
+solutions by~\eqref{eq:approx}. This is a sufficient certificate for the
+specified indexed family, not a general mean-computation algorithm.
+
+\section{Formalization, exact checks, and remaining work}
+The accompanying Lean/Mathlib project is pinned to \texttt{v4.37.0-rc1}.
+It is a \emph{source-reviewed, uncompiled proof draft}. There are no
+proof holes or additional axioms in the library or Solution. Intended
+target holes occur only in the standalone Challenge. No elaboration,
+kernel verification, executable axiom audit, Comparator/NanoDa run, or
+Palomar submission has occurred.
+
+\begin{center}\small
+\begin{tabular}{p{.36\linewidth}>{\raggedright\arraybackslash}p{.56\linewidth}}
+\toprule
+Manuscript result & Lean theorem in \texttt{StickyStar}\\
+\midrule
+Lemma~\ref{lem:triangle} & \texttt{triangles\_le\_support}, \texttt{oscillation\_le\_triangles}, \texttt{support\_coercive}\\
+Lemma~\ref{lem:support} & \texttt{baseline\_distance}, \texttt{distance\_support}, \texttt{individual\_gap}\\
+Theorem~\ref{thm:robust} & \texttt{robust\_gap}, \texttt{unique\_star}, \texttt{approximate\_mean\_error}\\
+Theorem~\ref{thm:construction} & \texttt{comb\_height\_interior}, \texttt{comb\_height\_injective}, \texttt{comb\_ultrametric}, \texttt{comb\_extremes}, \texttt{explicit\_gap}, \texttt{explicit\_unique\_star}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The definitions use actual finite maxima/minima and actual squared
+distances. No subgradient certificate or coercivity conclusion is assumed
+as a hypothesis. The Lean construction proves the ultrametric inequalities,
+extremal coordinates, and distinct intermediate heights. The familiar
+graph realization from those heights, counting the ordered triples,
+and the elementary topological fact that strict finite continuous
+inequalities define an open set are explained above as background
+interpretations rather than additional formal developments. The formal
+robustness statement is exactly the explicit inequality $E<1/3$ used in
+the paper. All quantitative mathematical claims use that same constant.
+
+The independent Python verification uses exact rational arithmetic. It
+checks the ultrametric and strict-height construction, triangle regrouping,
+support inequalities, actual objective gaps, perturbation margins, and
+the approximate-mean estimate. It also checks complete three-level arrays
+for three and four taxa and additional rational arrays for larger $n$.
+Failures of the certificate outside its stated hypotheses are retained
+as negative-control examples. The report records the finite cases; these
+checks support the proof and do not substitute for a universal argument.
+
+Open directions include optimal constants and sample sizes, a necessary
+and sufficient certificate for general samples, behavior under nonclock
+input perturbations, partial-resolution strata, and probabilistic
+conditions for stickiness under biologically chosen distributions.
+The construction settles robust existence for every taxon count within
+clock-tree support, not those broader classifications.
+
+\begin{thebibliography}{9}
+\bibitem{monod} A. Monod, B. Lin, R. Yoshida and Q. Kang,
+Tropical Geometry of Phylogenetic Tree Space: A statistical Perspective,
+\emph{Vietnam Journal of Mathematics} (2026).
+\href{https://doi.org/10.1007/s10013-026-00795-w}{doi:10.1007/s10013-026-00795-w}.
+\bibitem{lin} K. Ferry, B. Lin, C. Am\'endola, A. Monod and R. Yoshida,
+Tropical Fr\'echet means: a polyhedral approach to exact optimization,
+\emph{Journal of Symbolic Computation} (2026), 102572.
+\href{https://doi.org/10.1016/j.jsc.2026.102572}{doi:10.1016/j.jsc.2026.102572};
+\href{https://arxiv.org/abs/2502.05322}{arXiv:2502.05322}.
+\bibitem{talbut} R. Talbut, A. McCormack and A. Monod,
+On the Uniqueness of Fr\'echet Means for Polytope Norms,
+\href{https://arxiv.org/abs/2603.15785v2}{arXiv:2603.15785v2},
+November 12, 2026, especially Section~8.
+\bibitem{ardila} F. Ardila and C. J. Klivans,
+The Bergman complex of a matroid and phylogenetic trees,
+\emph{Journal of Combinatorial Theory, Series B} 96 (2006), 38--49.
+\href{https://doi.org/10.1016/j.jctb.2005.06.004}{doi:10.1016/j.jctb.2005.06.004}.
+\end{thebibliography}
+\end{document}

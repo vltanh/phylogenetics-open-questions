@@ -1,0 +1,39 @@
+import StickyStar.Solution
+
+-- Run only in a subsequent compiled review; no execution is claimed.
+#print axioms StickyStar.oscillation_zero_iff
+#print axioms StickyStarChallenge.oscillation_zero_iff
+#print axioms StickyStar.triangles_le_support
+#print axioms StickyStarChallenge.triangles_le_support
+#print axioms StickyStar.oscillation_le_triangles
+#print axioms StickyStarChallenge.oscillation_le_triangles
+#print axioms StickyStar.support_coercive
+#print axioms StickyStarChallenge.support_coercive
+#print axioms StickyStar.baseline_distance
+#print axioms StickyStarChallenge.baseline_distance
+#print axioms StickyStar.distance_support
+#print axioms StickyStarChallenge.distance_support
+#print axioms StickyStar.individual_gap
+#print axioms StickyStarChallenge.individual_gap
+#print axioms StickyStar.robust_gap
+#print axioms StickyStarChallenge.robust_gap
+#print axioms StickyStar.unique_star
+#print axioms StickyStarChallenge.unique_star
+#print axioms StickyStar.approximate_mean_error
+#print axioms StickyStarChallenge.approximate_mean_error
+#print axioms StickyStar.comb_height_root
+#print axioms StickyStarChallenge.comb_height_root
+#print axioms StickyStar.comb_height_cherry
+#print axioms StickyStarChallenge.comb_height_cherry
+#print axioms StickyStar.comb_height_interior
+#print axioms StickyStarChallenge.comb_height_interior
+#print axioms StickyStar.comb_height_injective
+#print axioms StickyStarChallenge.comb_height_injective
+#print axioms StickyStar.comb_ultrametric
+#print axioms StickyStarChallenge.comb_ultrametric
+#print axioms StickyStar.comb_extremes
+#print axioms StickyStarChallenge.comb_extremes
+#print axioms StickyStar.explicit_gap
+#print axioms StickyStarChallenge.explicit_gap
+#print axioms StickyStar.explicit_unique_star
+#print axioms StickyStarChallenge.explicit_unique_star
