@@ -2,7 +2,7 @@
 
 **Question:** `choi2020.2` — Random phylogenies.  
 **Status: Claimed — source-answered counterexample to the literal conjecture.**  
-**Lean status:** source-reviewed draft; compilation, kernel verification, Comparator and Nanoda were not run.
+**Lean status:** all eight Solution targets passed the pinned build and standard axiom audit. Comparator and NanoDa remain pending.
 
 The conjecture recorded in `questions.tsv` says that pitchfork distributions are log-concave for both rooted and unrooted trees under YHK and PDA. The six-leaf unrooted case already contradicts that statement. Equation (2) of [Choi, Thompson and Wu (2020)](https://doi.org/10.1016/j.tpb.2020.02.001) gives
 
@@ -39,7 +39,7 @@ The concrete model starts with a literal five-leaf binary tree and subdivides ea
 
 The paper uses the same finite model and proofs. The graph-theoretic equivalence between the local pitchfork description and three-leaf components after an edge cut is background interpretation; a general theorem of this kind is not formalized. The general YHK/PDA construction and uniqueness of the five-leaf unlabelled shape are also background. Published equation (2) separately identifies the finite law with the random-tree distribution at issue. The independent Python checker uses edge-cut connected components, rather than Lean's local-neighbour definition, and checks their agreement on all generated six-leaf trees.
 
-The Challenge copies the implementation's definitions and eight theorem headers. Its eight `sorry` placeholders are intentional tasks. The implementation and Solution contain no placeholders, custom axioms or `native_decide`. This is a static source finding, **not** a completed kernel audit.
+The Challenge copies the implementation's definitions and eight theorem headers. Its eight `sorry` placeholders are intentional tasks. The implementation and Solution contain no placeholders, custom axioms or `native_decide`. The pinned build and transitive axiom audit also passed.
 
 ## Verification and reproduction
 

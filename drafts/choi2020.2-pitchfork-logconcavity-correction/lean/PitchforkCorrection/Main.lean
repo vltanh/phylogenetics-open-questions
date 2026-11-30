@@ -12,25 +12,29 @@ theorem seven_edge_counts (i : Fin 7) :
 
 /-- Proposition 2a: the source's YHK probability mass function, from actual edges. -/
 theorem yhk_six_law (k : ℕ) : yhkLaw k = twoPoint (1 / 5) k := by
+  have zeroCount : (({0, 1, 2, 3, 4} : Finset (Fin 7)).filter (· = 0)).card = 1 := by decide
+  have twoCount : (({0, 1, 2, 3, 4} : Finset (Fin 7)).filter (· ≠ 0)).card = 4 := by decide
   by_cases h0 : k = 0
   · subst k
-    norm_num [yhkLaw, growthLaw, yhkChoices, seven_edge_counts, twoPoint]
+    norm_num [yhkLaw, growthLaw, yhkChoices, seven_edge_counts, twoPoint, zeroCount]
   · by_cases h2 : k = 2
     · subst k
-      norm_num [yhkLaw, growthLaw, yhkChoices, seven_edge_counts, twoPoint]
+      norm_num [yhkLaw, growthLaw, yhkChoices, seven_edge_counts, twoPoint, twoCount]
     · have h0' : 0 ≠ k := Ne.symm h0
       have h2' : 2 ≠ k := Ne.symm h2
       simp [yhkLaw, growthLaw, yhkChoices, seven_edge_counts, twoPoint, h0, h2, h0', h2']
 
 /-- Proposition 2b: the source's PDA probability mass function, from actual edges. -/
 theorem pda_six_law (k : ℕ) : pdaLaw k = twoPoint (1 / 7) k := by
+  have zeroCount : (({0, 1, 2, 3, 4, 5, 6} : Finset (Fin 7)).filter (· = 0)).card = 1 := by decide
+  have twoCount : (({0, 1, 2, 3, 4, 5, 6} : Finset (Fin 7)).filter (· ≠ 0)).card = 6 := by decide
   have hu : (Finset.univ : Finset (Fin 7)) = {0, 1, 2, 3, 4, 5, 6} := by decide
   by_cases h0 : k = 0
   · subst k
-    norm_num [pdaLaw, growthLaw, pdaChoices, hu, seven_edge_counts, twoPoint]
+    norm_num [pdaLaw, growthLaw, pdaChoices, hu, seven_edge_counts, twoPoint, zeroCount]
   · by_cases h2 : k = 2
     · subst k
-      norm_num [pdaLaw, growthLaw, pdaChoices, hu, seven_edge_counts, twoPoint]
+      norm_num [pdaLaw, growthLaw, pdaChoices, hu, seven_edge_counts, twoPoint, twoCount]
     · have h0' : 0 ≠ k := Ne.symm h0
       have h2' : 2 ≠ k := Ne.symm h2
       simp [pdaLaw, growthLaw, pdaChoices, hu, seven_edge_counts, twoPoint, h0, h2, h0', h2']

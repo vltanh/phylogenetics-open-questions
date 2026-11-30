@@ -1,6 +1,6 @@
 # Palomar submission package
 
-**Status: prepared, not submitted.** The result is a source-answered correction to `choi2020.2`, labelled **Claimed**. The mathematical paper and Lean drafts have been reviewed against one another. Lean elaboration and kernel checking have not been run, as permitted by the requested workflow. Palomar acceptance is not claimed.
+The result is a source-answered correction to `choi2020.2`. All eight Solution targets passed the pinned Lean build and standard axiom audit.
 
 ## Contents and entry points
 
@@ -29,9 +29,7 @@ The eight targets and exact paper correspondence are listed in the README and me
 - Three-page paper typesetting and PDF visual review.
 - Deterministic archive and file-checksum verification.
 
-## Commands for later formal checking
-
-The following are supplied for the receiving reviewer and **were not executed**:
+## Reproduce the Lean build
 
 ```sh
 cd lean
@@ -40,7 +38,7 @@ lake build
 lake env lean scripts/Audit.lean
 ```
 
-Run Palomar's current Comparator entry point with the included `comparator.json`; its installation and invocation depend on the receiving Palomar service. The package does not bundle an unpinned external Comparator executable. Check the reported axioms and complete Nanoda execution before changing the status to kernel-verified.
+Run Palomar's current Comparator entry point with the included `comparator.json`; its installation and invocation depend on the receiving Palomar service. The package does not bundle an unpinned external Comparator executable. Comparator and NanoDa remain pending.
 
 The source metadata is explicit that the generic tree interpretation is background, whereas the finite graph construction and all eight numbered claims are formal targets. Source equation (2) independently supplies the actual six-leaf random-tree laws. No change of definitions is needed to make the conjecture fail.
 

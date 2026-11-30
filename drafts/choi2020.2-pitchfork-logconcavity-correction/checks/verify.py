@@ -88,7 +88,7 @@ def main():
     assert counts==[0,2,2,2,2,2,2]
     result={'seven_edge_pitchfork_counts':counts,'literal_history_enumeration':{},
         'literature_status':'source-answered: Choi et al. 2020 equation (2)',
-        'lean_status':'source-reviewed, compilation not run'}
+        'lean_check':'run separately with lake build'}
     for model,total,zero in [('YHK',60,12),('PDA',105,15)]:
         hist=enumerate_histories(model)
         c=Counter(pitchforks(g,set(range(6))) for g in hist)
