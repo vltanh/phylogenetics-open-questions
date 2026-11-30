@@ -1,5 +1,7 @@
 # The limit of discrete coalescent distances
 
+**Result status: Partial.** The natural discretization limit and sharp Euclidean bounds are established, but arbitrary-accuracy approximation of the original Euclidean metric remains open. See [STATUS.md](STATUS.md).
+
 Research draft for **`collienne2021-discrete.5`**. This directory follows the layout of `fischer2025-perfect.3-fixing-taxon-extremum` and is a standalone submission package.
 
 ## Result
