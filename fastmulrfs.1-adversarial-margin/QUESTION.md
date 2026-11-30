@@ -10,9 +10,11 @@
 
 A dimension-free adversarial score bound; full-family and splitwise deterministic certificates; finite independent nonidentical error products; IID actual-estimator consistency for `p>q`; exact optimal categorical exponential factor; actual GDL-history sharpness examples; and a duplication-only obstruction to unrestricted nonidentical consistency from mere positive per-gene information.
 
+The continuation adds the explicit branch-specific birth–death region `U+V+J−I>1`, computed by a linear arithmetic traversal. It allows hidden edge events, unrestricted terminal copies, and usual family ascertainment, and contains neighborhoods of both rate axes.
+
 ## Remaining open
 
-General homogeneous birth–death consistency outside the sufficient probability regime, parametric sharpness, realistic rates of witness/adversarial observations, and tighter bounds using incomplete families as informative witnesses. No claim is made about ILS, transfer, or biased gene-tree estimation as biological generative models. Their compressed data would still obey the algebraic score bound, but statistical claims require the stated probability assumptions.
+General homogeneous birth–death consistency outside the explicit sufficient rate region, sharp parameter-space boundaries, and tighter bounds using incomplete families as informative witnesses. No claim is made about ILS, transfer, or biased gene-tree estimation as biological generative models. Their compressed data would still obey the algebraic score bound, but statistical claims require the stated probability assumptions.
 
 ## Current status
 

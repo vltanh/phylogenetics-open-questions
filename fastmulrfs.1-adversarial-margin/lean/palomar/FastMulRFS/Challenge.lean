@@ -7,6 +7,7 @@ open Filter Topology
 open FastMulRFS
 
 namespace FastMulRFSChallenge
+variable {α γ Ω : Type*} [DecidableEq α] [DecidableEq γ] [Fintype Ω]
 variable {β : Type*} [DecidableEq β]
 
 /-- Lemma 1: restriction does not increase split differences. -/
@@ -219,6 +220,161 @@ theorem nonidentical_selector_obstruction
     (hs : ∀ m xs, success m xs 0 + success m xs 1 ≤ 1) :
     ¬ (Tendsto (fun m => commonRisk (worldLaw 0 m) (fun xs => success m xs 0)) atTop (𝓝 0) ∧
        Tendsto (fun m => commonRisk (worldLaw 1 m) (fun xs => success m xs 1)) atTop (𝓝 0)) := by
+  sorry
+
+/-- Lemma 8: terminal copy subtrees contribute no informative cuts. -/
+theorem bd_monochromatic_cuts (a : α) (t : BDTree α)
+    (ht : t.taxa ⊆ {a}) (outside : Finset α) : t.cuts outside = ∅ := by
+  sorry
+
+/-- Lemma 8: literal capped-history compression equals a pruning. -/
+theorem boundary_compression_erasure {s : GeneTree α}
+    (h : BoundaryHistory s) (outside : Finset α) :
+    h.observed.cuts outside = h.erased.cuts outside := by
+  sorry
+
+/-- Lemma 8: the erased history is a loss-only species pruning. -/
+theorem boundary_erasure_prunes {s : GeneTree α} (h : BoundaryHistory s) :
+    BDPrunes h.erased s := by
+  sorry
+
+/-- Lemma 8: complete capped histories are full witnesses. -/
+theorem boundary_complete_compression {s : GeneTree α} (h : BoundaryHistory s)
+    (hc : h.Complete) : h.observed.cuts ∅ = (BDTree.ofSpecies s).cuts ∅ := by
+  sorry
+
+/-- Theorem 9: the no-loss geometric ratio is in the unit interval. -/
+theorem bd_noLoss_ratio_bounds (e : BDEdge) (he : e.Valid) :
+    0 ≤ bdNoLossRatio e ∧ bdNoLossRatio e < 1 := by
+  sorry
+
+/-- Theorem 9: no-loss PGF sums all endpoint copy counts. -/
+theorem bd_noLoss_geometric (e : BDEdge) (he : e.Valid)
+    (z : ℝ) (hz : 0 ≤ z) (hz1 : z ≤ 1) :
+    (∑' k : ℕ, bdNoEvent e*(bdNoLossRatio e)^k*z^(k+1)) = bdNoLoss e z := by
+  sorry
+
+/-- Theorem 9: local recurrences derived from endpoint count sums. -/
+theorem bd_endpoint_recursion (e : BDEdge) (count lossFree : ℕ → ℝ)
+    (c : BDValues) (h0 : count 0 = bdP0 e) (h1 : count 1 = bdP1 e)
+    (hf0 : lossFree 0 = 0) (hf1 : lossFree 1 = bdNoEvent e)
+    (hpgf : (∑' k, lossFree k*c.noLoss^k) = bdNoLoss e c.noLoss) :
+    bdEndpointValues count lossFree c = bdBranchValues e c := by
+  sorry
+
+/-- Theorem 9: finite-tree assembly from classical edge identities and branching. -/
+theorem bd_recursion_from_endpoints
+    (values : BDModel → BDValues) (count lossFree : BDEdge → ℕ → ℝ)
+    (h0 : ∀ e, e.Valid → count e 0 = bdP0 e)
+    (h1 : ∀ e, e.Valid → count e 1 = bdP1 e)
+    (hf0 : ∀ e, e.Valid → lossFree e 0 = 0)
+    (hf1 : ∀ e, e.Valid → lossFree e 1 = bdNoEvent e)
+    (hpgf : ∀ e, e.Valid → ∀ z, 0 ≤ z → z ≤ 1 →
+      (∑' k, lossFree e k*z^k) = bdNoLoss e z)
+    (hrange : ∀ t, t.Valid → 0 ≤ (values t).noLoss ∧ (values t).noLoss ≤ 1)
+    (hleaf : ∀ e, e.Valid → values (.terminal e) =
+      ⟨1, ∑' k, lossFree e k, 1-count e 0, ∑' k, lossFree e k⟩)
+    (hbranch : ∀ e l r, e.Valid → l.Valid → r.Valid → values (.speciation e l r) =
+      bdEndpointValues (count e) (lossFree e) (bdChildren (values l) (values r)))
+    (model : BDModel) (hvalid : model.Valid) : values model = bdValues model := by
+  sorry
+
+/-- Theorem 9: independent lineage continuation probabilities multiply. -/
+theorem familyExpectation_all (μ : FamilyLaw Ω) (P : Ω → Prop) (k : ℕ) :
+    familyExpectation (List.replicate k μ)
+      (fun xs => indicator (∀ x ∈ xs, P x)) = (eventMass μ P)^k := by
+  sorry
+
+/-- Theorem 9: explicit witness and adverse probability bounds. -/
+theorem bd_event_probability_bounds (μ : FamilyLaw Ω)
+    (obs : Ω → Observation β) (A : Finset β) (K F W : Ω → Prop)
+    (hK : ∀ x, K x → Compatible A (obs x))
+    (hF : ∀ x, F x → Compatible A (obs x))
+    (hW : ∀ x, W x → FullWitness A (obs x)) (v : BDValues)
+    (hU : eventMass μ K = v.capped) (hV : eventMass μ F = v.noLoss)
+    (hJ : eventMass μ W = v.witness)
+    (hI : eventMass μ (fun x => K x ∧ F x) = v.overlap) :
+    v.witness ≤ (categoricalRates μ (fun x => category A (obs x))).p ∧
+      (categoricalRates μ (fun x => category A (obs x))).q ≤ bdAdverseBound v := by
+  sorry
+
+/-- Theorem 9: the parameter bounds form a valid categorical law. -/
+theorem bd_event_bounds_valid (μ : FamilyLaw Ω) (K F W : Ω → Prop)
+    (hWK : ∀ x, W x → K x) (v : BDValues)
+    (hU : eventMass μ K = v.capped) (hV : eventMass μ F = v.noLoss)
+    (hJ : eventMass μ W = v.witness)
+    (hI : eventMass μ (fun x => K x ∧ F x) = v.overlap) :
+    (Rates.mk v.witness (bdAdverseBound v)).Valid := by
+  sorry
+
+/-- Theorem 9: parameter-only finite-sample estimator bound. -/
+theorem estimator_parameter_tilt {Ω : Type*} [Fintype Ω]
+    (obs : Ω → Observation β) (A : Finset β) (select : List Ω → Finset β)
+    (hcard : ∀ xs, (select xs).card = A.card)
+    (hopt : ∀ xs, (∃ x ∈ xs, FullWitness A (obs x)) →
+      listScore obs A xs ≤ listScore obs (select xs) xs)
+    (μ : FamilyLaw Ω) (J Q z : ℝ)
+    (hp : J ≤ (categoricalRates μ (fun x => category A (obs x))).p)
+    (hq : (categoricalRates μ (fun x => category A (obs x))).q ≤ Q)
+    (hz : 0 < z) (hz1 : z ≤ 1) (m : ℕ) :
+    familyExpectation (List.replicate m μ) (fun xs => indicator (select xs ≠ A)) ≤
+      (factor ⟨J,Q⟩ z)^m := by
+  sorry
+
+/-- Theorem 9: computable birth-death region implies estimator consistency. -/
+theorem birth_death_rate_consistency (obs : Ω → Observation β) (A : Finset β)
+    (select : List Ω → Finset β)
+    (hcard : ∀ xs, (select xs).card = A.card)
+    (hopt : ∀ xs, (∃ x ∈ xs, FullWitness A (obs x)) →
+      listScore obs A xs ≤ listScore obs (select xs) xs)
+    (μ : FamilyLaw Ω) (model : BDModel) (_hvalid : model.Valid) (K F W : Ω → Prop)
+    (hK : ∀ x, K x → Compatible A (obs x))
+    (hF : ∀ x, F x → Compatible A (obs x))
+    (hW : ∀ x, W x → FullWitness A (obs x))
+    (hU : eventMass μ K = (bdValues model).capped)
+    (hV : eventMass μ F = (bdValues model).noLoss)
+    (hJ : eventMass μ W = (bdValues model).witness)
+    (hI : eventMass μ (fun x => K x ∧ F x) = (bdValues model).overlap)
+    (hmargin : 0 < bdMargin (bdValues model)) :
+    Tendsto (fun m => familyExpectation (List.replicate m μ)
+      (fun xs => indicator (select xs ≠ A))) atTop (𝓝 0) := by
+  sorry
+
+/-- Theorem 10: exact normalized ascertainment law. -/
+theorem conditioned_event_mass (μ : FamilyLaw Ω) (accept P : Ω → Prop)
+    (ha : 0 < eventMass μ accept) :
+    eventMass (conditionedLaw μ accept ha) P =
+      eventMass μ (fun x => accept x ∧ P x)/eventMass μ accept := by
+  sorry
+
+/-- Theorem 10: accepted-family witness and adverse bounds. -/
+theorem conditioned_probability_bounds (μ : FamilyLaw Ω)
+    (obs : Ω → Observation β) (A : Finset β) (accept W : Ω → Prop)
+    (ha : 0 < eventMass μ accept)
+    (hWA : ∀ x, W x → accept x)
+    (hWF : ∀ x, W x → FullWitness A (obs x)) (Q : ℝ)
+    (hQ : eventMass μ (fun x => ¬ Compatible A (obs x)) ≤ Q) :
+    eventMass μ W/eventMass μ accept ≤
+        (categoricalRates (conditionedLaw μ accept ha)
+          (fun x => category A (obs x))).p ∧
+      (categoricalRates (conditionedLaw μ accept ha)
+          (fun x => category A (obs x))).q ≤ Q/eventMass μ accept := by
+  sorry
+
+/-- Theorem 10: consistency survives witness-preserving ascertainment. -/
+theorem conditioned_parameter_consistency (obs : Ω → Observation β)
+    (A : Finset β) (select : List Ω → Finset β)
+    (hcard : ∀ xs, (select xs).card = A.card)
+    (hopt : ∀ xs, (∃ x ∈ xs, FullWitness A (obs x)) →
+      listScore obs A xs ≤ listScore obs (select xs) xs)
+    (μ : FamilyLaw Ω) (accept W : Ω → Prop)
+    (ha : 0 < eventMass μ accept)
+    (hWA : ∀ x, W x → accept x)
+    (hWF : ∀ x, W x → FullWitness A (obs x)) (Q : ℝ)
+    (hQ : eventMass μ (fun x => ¬ Compatible A (obs x)) ≤ Q)
+    (hmargin : Q < eventMass μ W) :
+    Tendsto (fun m => familyExpectation (List.replicate m (conditionedLaw μ accept ha))
+      (fun xs => indicator (select xs ≠ A))) atTop (𝓝 0) := by
   sorry
 
 end FastMulRFSChallenge

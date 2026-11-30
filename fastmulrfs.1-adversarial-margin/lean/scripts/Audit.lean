@@ -31,3 +31,20 @@ import FastMulRFS.Main
 #print axioms FastMulRFS.common_atom_error_bound
 #print axioms FastMulRFS.selector_error_sum
 #print axioms FastMulRFS.nonidentical_selector_obstruction
+
+#print axioms FastMulRFS.bd_monochromatic_cuts
+#print axioms FastMulRFS.boundary_compression_erasure
+#print axioms FastMulRFS.boundary_erasure_prunes
+#print axioms FastMulRFS.boundary_complete_compression
+#print axioms FastMulRFS.bd_noLoss_ratio_bounds
+#print axioms FastMulRFS.bd_noLoss_geometric
+#print axioms FastMulRFS.bd_endpoint_recursion
+#print axioms FastMulRFS.bd_recursion_from_endpoints
+#print axioms FastMulRFS.familyExpectation_all
+#print axioms FastMulRFS.bd_event_probability_bounds
+#print axioms FastMulRFS.bd_event_bounds_valid
+#print axioms FastMulRFS.estimator_parameter_tilt
+#print axioms FastMulRFS.birth_death_rate_consistency
+#print axioms FastMulRFS.conditioned_event_mass
+#print axioms FastMulRFS.conditioned_probability_bounds
+#print axioms FastMulRFS.conditioned_parameter_consistency

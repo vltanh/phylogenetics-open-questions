@@ -229,4 +229,184 @@ noncomputable def worldLaw (j : Fin 2) (m : ℕ) : FamilyLaw (Fin m → Fin 3) w
     intro i _
     fin_cases j <;> simp [worldMass,Fin.sum_univ_succ] <;> ring
 
+/-- An extended observed genealogy. Empty children record extinct lineages;
+unary vertices may remain because the set of nontrivial edge cuts ignores
+their duplication. -/
+inductive BDTree (α : Type*) where
+  | empty : BDTree α
+  | tip : α → BDTree α
+  | fork : BDTree α → BDTree α → BDTree α
+  deriving DecidableEq
+
+namespace BDTree
+
+def taxa {α : Type*} [DecidableEq α] : BDTree α → Finset α
+  | .empty => ∅
+  | .tip a => {a}
+  | .fork l r => taxa l ∪ taxa r
+
+def map {α γ : Type*} (f : α → γ) : BDTree α → BDTree γ
+  | .empty => .empty
+  | .tip a => .tip (f a)
+  | .fork l r => .fork (map f l) (map f r)
+
+def ofSpecies {α : Type*} : GeneTree α → BDTree α
+  | .leaf a => .tip a
+  | .fork l r => .fork (ofSpecies l) (ofSpecies r)
+
+/-- The label sets on the two sides of an actual edge. Overlap edges and
+trivial edges are discarded exactly as in FastMulRFS compression. -/
+def cut {α : Type*} [DecidableEq α] (inside outside : Finset α) :
+    Finset (Finset (Finset α)) :=
+  if Disjoint inside outside ∧ 2 ≤ inside.card ∧ 2 ≤ outside.card
+  then {{inside, outside}} else ∅
+
+/-- Descend through the genealogy, carrying the labels outside the current
+subtree. The incoming edge of a fork is included; at the whole-tree root
+its outside is empty, so it contributes nothing. -/
+def cuts {α : Type*} [DecidableEq α] :
+    BDTree α → Finset α → Finset (Finset (Finset α))
+  | .empty, _ => ∅
+  | .tip _, _ => ∅
+  | .fork l r, outside =>
+      cut (taxa l ∪ taxa r) outside ∪
+      cuts l (taxa r ∪ outside) ∪ cuts r (taxa l ∪ outside)
+
+end BDTree
+
+/-- A history with at most one lineage at every internal species-branch
+endpoint. Hidden within-edge events have already been integrated out; with
+zero survivors the entire species subtree vanishes, and with one survivor
+there is a single continuation into each daughter species edge. Terminal
+genealogies have arbitrary shape and arbitrary copy number. -/
+inductive BoundaryHistory {α : Type*} : GeneTree α → Type
+  | extinct (s : GeneTree α) : BoundaryHistory s
+  | terminal (a : α) (copies : BDTree Unit) : BoundaryHistory (.leaf a)
+  | speciation {l r : GeneTree α} (left : BoundaryHistory l)
+      (right : BoundaryHistory r) : BoundaryHistory (.fork l r)
+
+namespace BoundaryHistory
+
+def observed {α : Type*} : {s : GeneTree α} → BoundaryHistory s → BDTree α
+  | _, .extinct _ => .empty
+  | _, .terminal a copies => copies.map (fun _ => a)
+  | _, .speciation l r => .fork l.observed r.observed
+
+def erased {α : Type*} : {s : GeneTree α} → BoundaryHistory s → BDTree α
+  | _, .extinct _ => .empty
+  | _, .terminal a copies => if copies.taxa.Nonempty then .tip a else .empty
+  | _, .speciation l r => .fork l.erased r.erased
+
+def Complete {α : Type*} : {s : GeneTree α} → BoundaryHistory s → Prop
+  | _, .extinct _ => False
+  | _, .terminal _ copies => copies.taxa.Nonempty
+  | _, .speciation l r => l.Complete ∧ r.Complete
+
+end BoundaryHistory
+
+/-- Loss-only pruning with extinct and unary vertices still explicit. -/
+inductive BDPrunes {α : Type*} : BDTree α → GeneTree α → Prop
+  | extinct (s : GeneTree α) : BDPrunes .empty s
+  | tip (a : α) : BDPrunes (.tip a) (.leaf a)
+  | fork {x y : BDTree α} {l r : GeneTree α} (left : BDPrunes x l)
+      (right : BDPrunes y r) : BDPrunes (.fork x y) (.fork l r)
+
+/-- Nonnegative rates and finite branch durations are checked by the client.
+The closed forms below are the classical one-ancestor linear birth-death
+transition identities, used as explicit background to the rate certificate. -/
+structure BDEdge where
+  duplication : ℝ
+  loss : ℝ
+  duration : ℝ
+
+def BDEdge.Valid (e : BDEdge) : Prop :=
+  0 ≤ e.duplication ∧ 0 ≤ e.loss ∧ 0 ≤ e.duration
+
+def bdAux (e : BDEdge) : ℝ :=
+  if e.duplication = e.loss then e.duration
+  else (Real.exp ((e.duplication-e.loss)*e.duration)-1) / (e.duplication-e.loss)
+
+def bdP0 (e : BDEdge) : ℝ := e.loss * bdAux e / (1+e.duplication*bdAux e)
+def bdP1 (e : BDEdge) : ℝ :=
+  Real.exp ((e.duplication-e.loss)*e.duration) / (1+e.duplication*bdAux e)^2
+def bdNoEvent (e : BDEdge) : ℝ := Real.exp (-(e.duplication+e.loss)*e.duration)
+def bdNoLossRatio (e : BDEdge) : ℝ :=
+  e.duplication/(e.duplication+e.loss) * (1-bdNoEvent e)
+def bdNoLoss (e : BDEdge) (z : ℝ) : ℝ :=
+  bdNoEvent e*z / (1-bdNoLossRatio e*z)
+
+/-- Each vertex carries its incoming branch. The root branch is an optional
+stem; duration zero gives the model initialized at the root with one copy. -/
+inductive BDModel where
+  | terminal : BDEdge → BDModel
+  | speciation : BDEdge → BDModel → BDModel → BDModel
+
+def BDModel.Valid : BDModel → Prop
+  | .terminal e => e.Valid
+  | .speciation e l r => e.Valid ∧ l.Valid ∧ r.Valid
+
+structure BDValues where
+  capped : ℝ
+  noLoss : ℝ
+  witness : ℝ
+  overlap : ℝ
+
+def bdValues : BDModel → BDValues
+  | .terminal e => ⟨1, bdNoLoss e 1, 1-bdP0 e, bdNoLoss e 1⟩
+  | .speciation e l r =>
+      let a := bdValues l
+      let b := bdValues r
+      ⟨bdP0 e + bdP1 e*a.capped*b.capped,
+       bdNoLoss e (a.noLoss*b.noLoss),
+       bdP1 e*a.witness*b.witness,
+       bdNoEvent e*a.overlap*b.overlap⟩
+
+def bdAdverseBound (v : BDValues) : ℝ := 1-v.capped-v.noLoss+v.overlap
+def bdMargin (v : BDValues) : ℝ := v.witness-bdAdverseBound v
+
+/-- Conditional endpoint-count semantics of a nonterminal branch. `count`
+is the ordinary count law; `lossFree` is its no-loss subprobability law.
+Each surviving lineage independently succeeds below the branch with the
+displayed child probabilities. The cap and witness gates retain only zero
+or one survivors, whereas the no-loss event sums over every copy number. -/
+def bdEndpointValues (count lossFree : ℕ → ℝ) (children : BDValues) : BDValues :=
+  ⟨∑' k, count k * (if k = 0 then 1 else if k = 1 then children.capped else 0),
+   ∑' k, lossFree k * children.noLoss^k,
+   ∑' k, count k * (if k = 1 then children.witness else 0),
+   ∑' k, lossFree k * (if k = 0 then 1 else if k = 1 then children.overlap else 0)⟩
+
+def bdChildren (l r : BDValues) : BDValues :=
+  ⟨l.capped*r.capped, l.noLoss*r.noLoss,
+   l.witness*r.witness, l.overlap*r.overlap⟩
+
+def bdBranchValues (e : BDEdge) (c : BDValues) : BDValues :=
+  ⟨bdP0 e+bdP1 e*c.capped, bdNoLoss e c.noLoss,
+   bdP1 e*c.witness, bdNoEvent e*c.overlap⟩
+
+noncomputable def eventMass {Ω : Type*} [Fintype Ω]
+    (μ : FamilyLaw Ω) (P : Ω → Prop) : ℝ :=
+  ∑ x, μ.mass x * indicator (P x)
+
+/-- Independently discard families failing an ascertainment rule. This is
+the normalized accepted-family law, not a change to the gene process. -/
+noncomputable def conditionedLaw {Ω : Type*} [Fintype Ω]
+    (μ : FamilyLaw Ω) (accept : Ω → Prop) (ha : 0 < eventMass μ accept) :
+    FamilyLaw Ω := by
+  classical
+  refine {
+    mass := fun x => if accept x then μ.mass x/eventMass μ accept else 0
+    nonneg := ?_
+    total := ?_ }
+  · intro x
+    split_ifs
+    · exact div_nonneg (μ.nonneg x) ha.le
+    · exact le_rfl
+  · have hx : ∀ x, (if accept x then μ.mass x/eventMass μ accept else 0) =
+        (μ.mass x*indicator (accept x))/eventMass μ accept := by
+      intro x
+      by_cases h : accept x <;> simp [indicator, h]
+    simp_rw [hx]
+    rw [← Finset.sum_div]
+    exact div_self (ne_of_gt ha)
+
 end FastMulRFS

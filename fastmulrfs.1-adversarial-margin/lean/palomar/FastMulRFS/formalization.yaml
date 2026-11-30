@@ -1,10 +1,10 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: Adversarial stability of FastMulRFS and a missing information condition
-  description: Exact weighted full-family and splitwise RF score certificates, independent nonidentical
-    finite-product error bounds, IID FastMulRFS consistency for p>q, and a duplication-only nonidentical
-    counterexample to positive-per-gene-information sufficiency. Source-reviewed Lean draft; not compiled.
+  name: 'FastMulRFS under adversarial duplication and loss: explicit rate regions and stability'
+  description: Explicit O(n)-arithmetic branch-heterogeneous birth-death consistency region, hidden-event
+    and terminal-copy robustness, ascertainment preservation, weighted RF score certificates, finite-product
+    error bounds, and a nonidentical duplication-only obstruction. Source-reviewed, uncompiled Lean draft.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -19,7 +19,7 @@ classification:
   - 62H12
   - 05C05
 sources:
-- title: Adversarial stability of FastMulRFS and a missing information condition
+- title: 'FastMulRFS under adversarial duplication and loss: explicit rate regions and stability'
   authors:
   - The-Anh Vu-Le
   type: original-proof
@@ -50,14 +50,38 @@ sources:
   relationship: background
   note: The constrained exact RF optimization algorithm; not newly implemented or formalized.
   author_endorsement: not-contacted
+- title: The gene evolution model and computing its associated probabilities
+  authors:
+  - Lars Arvestad
+  - Jens Lagergren
+  - Bengt Sennblad
+  id: doi:10.1145/1502793.1502796
+  type: article
+  location: Journal of the ACM 56(2), Article 7 (2009)
+  relationship: background
+  note: One-ancestor linear birth-death process on the species tree; classical endpoint count probabilities
+    and independent branching are explicit background contracts.
+  author_endorsement: not-contacted
+- title: A Bayesian Approach for Fast and Accurate Gene Tree Reconstruction
+  authors:
+  - Matthew D. Rasmussen
+  - Manolis Kellis
+  id: doi:10.1093/molbev/msq189
+  type: article
+  location: Molecular Biology and Evolution 28(1), 273-290 (2011)
+  relationship: background
+  note: Equations 7-8 give classical birth-death endpoint-count transitions; Equation 11 exemplifies independent-lineage
+    subtree PGF recursion.
+  author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: All seven numbered manuscript results in finite split-system and exact finite-product-law form.
-    Includes actual selected-tree IID error convergence, derived categorical pushforward, literal multree
-    split computations, copy-pruning genealogy, normalized nonidentical sample laws and arbitrary randomized
-    selector obstruction. Ordinary graph/tree-to-split equivalence and correctness of the published FastRFS
-    implementation are cited background. Source-reviewed and UNCOMPILED; no kernel, Comparator, NanoDa
-    or axiom-audit result is claimed.
+  scope: Ten numbered manuscript results in exact split-system, contextual genealogy-cut, and finite-event-law
+    form. Adds literal capped-history compression, all-copy no-loss PGF summation, local endpoint-count
+    recurrences, finite-tree assembly under explicitly credited classical birth-death endpoint identities
+    and independent branching, parameter-to-estimator transfer, and normalized ascertainment. Does not
+    construct the continuous-time Markov chain or formally prove runtime/roundoff bounds. Original tree/split
+    correspondence and published FastRFS implementation are background. Source-reviewed and UNCOMPILED;
+    no kernel, Comparator, NanoDa or executed axiom-audit claim.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -81,18 +105,20 @@ automation:
   notes: User directed the research. AI drafted all new proofs and artifacts. Source review and finite
     computations are not kernel certification.
 fidelity:
-  divergences: The finite split-system representation is the manuscript model and directly specializes
-    to taxon restriction; prior graph/tree representation and the published FastRFS optimizer are background.
-    The iid estimator proof constructs actual finite observation product laws. The nonidentical obstruction
-    constructs normalized finite experiment laws and proves the common-input error bound. No new mathematical
-    theorem is assumed as an axiom.
+  divergences: The original finite split/probability model is unchanged. New capped histories use actual
+    edge-cut label sets and arbitrary terminal gene-tree shapes. The source proof constructs the finite-tree
+    marginal recursion from explicit single-edge endpoint identities and independent branching; those
+    classical continuous-time identities are background premises, not custom axioms. Final estimator transfer
+    states the resulting event-marginal equalities transparently. No continuous-time process construction,
+    formal runtime bound, or floating-point certification is claimed. Paper and targets state these boundaries.
 review:
   status: self-assessed
   reviewers:
   - OpenAI Codex research agent
   - OpenAI Codex parent agent
-  notes: Mathematical and source-level AI review only. Lean remains uncompiled. Independent human review,
-    elaboration, kernel axiom audit, Comparator and NanoDa execution are pending.
+  notes: Mathematical and source-level AI review. Original results independently cross-reviewed; rate
+    extension independently reviewed by the parent, including the boundary-history bridge and whole-tree recursion. Lean remains uncompiled. Human
+    review, elaboration, kernel axiom audit, Comparator and NanoDa execution remain pending.
 alignment:
   namespace: FastMulRFSChallenge
   statements:
@@ -248,6 +274,86 @@ alignment:
     note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
   - source: 'Theorem 7: no selector is consistent in both nonidentical worlds'
     lean: FastMulRFSChallenge.nonidentical_selector_obstruction
+    module: FastMulRFS.Solution
+    status: proved
+    note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
+  - source: 'Lemma 8: terminal copy subtrees contribute no informative cuts'
+    lean: FastMulRFSChallenge.bd_monochromatic_cuts
+    module: FastMulRFS.Solution
+    status: proved
+    note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
+  - source: 'Lemma 8: literal capped-history compression equals a pruning'
+    lean: FastMulRFSChallenge.boundary_compression_erasure
+    module: FastMulRFS.Solution
+    status: proved
+    note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
+  - source: 'Lemma 8: the erased history is a loss-only species pruning'
+    lean: FastMulRFSChallenge.boundary_erasure_prunes
+    module: FastMulRFS.Solution
+    status: proved
+    note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
+  - source: 'Lemma 8: complete capped histories are full witnesses'
+    lean: FastMulRFSChallenge.boundary_complete_compression
+    module: FastMulRFS.Solution
+    status: proved
+    note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
+  - source: 'Theorem 9: the no-loss geometric ratio is in the unit interval'
+    lean: FastMulRFSChallenge.bd_noLoss_ratio_bounds
+    module: FastMulRFS.Solution
+    status: proved
+    note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
+  - source: 'Theorem 9: no-loss PGF sums all endpoint copy counts'
+    lean: FastMulRFSChallenge.bd_noLoss_geometric
+    module: FastMulRFS.Solution
+    status: proved
+    note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
+  - source: 'Theorem 9: local recurrences derived from endpoint count sums'
+    lean: FastMulRFSChallenge.bd_endpoint_recursion
+    module: FastMulRFS.Solution
+    status: proved
+    note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
+  - source: 'Theorem 9: finite-tree assembly from classical edge identities and branching'
+    lean: FastMulRFSChallenge.bd_recursion_from_endpoints
+    module: FastMulRFS.Solution
+    status: proved
+    note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
+  - source: 'Theorem 9: independent lineage continuation probabilities multiply'
+    lean: FastMulRFSChallenge.familyExpectation_all
+    module: FastMulRFS.Solution
+    status: proved
+    note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
+  - source: 'Theorem 9: explicit witness and adverse probability bounds'
+    lean: FastMulRFSChallenge.bd_event_probability_bounds
+    module: FastMulRFS.Solution
+    status: proved
+    note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
+  - source: 'Theorem 9: the parameter bounds form a valid categorical law'
+    lean: FastMulRFSChallenge.bd_event_bounds_valid
+    module: FastMulRFS.Solution
+    status: proved
+    note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
+  - source: 'Theorem 9: parameter-only finite-sample estimator bound'
+    lean: FastMulRFSChallenge.estimator_parameter_tilt
+    module: FastMulRFS.Solution
+    status: proved
+    note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
+  - source: 'Theorem 9: computable birth-death region implies estimator consistency'
+    lean: FastMulRFSChallenge.birth_death_rate_consistency
+    module: FastMulRFS.Solution
+    status: proved
+    note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
+  - source: 'Theorem 10: exact normalized ascertainment law'
+    lean: FastMulRFSChallenge.conditioned_event_mass
+    module: FastMulRFS.Solution
+    status: proved
+    note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
+  - source: 'Theorem 10: accepted-family witness and adverse bounds'
+    lean: FastMulRFSChallenge.conditioned_probability_bounds
+    module: FastMulRFS.Solution
+    status: proved
+    note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
+  - source: 'Theorem 10: consistency survives witness-preserving ascertainment'
+    lean: FastMulRFSChallenge.conditioned_parameter_consistency
     module: FastMulRFS.Solution
     status: proved
     note: Completed source proof, statically matched to Challenge; not compiled or kernel-verified.
