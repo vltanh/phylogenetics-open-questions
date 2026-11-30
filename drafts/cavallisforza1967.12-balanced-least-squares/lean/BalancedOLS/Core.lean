@@ -43,13 +43,13 @@ theorem direction_nonpositive {C : Set E} {d x v : E}
   have hte : t ≤ ε := min_le_left _ _
   have htb : t * (a + 1) ≤ b :=
     (le_div_iff₀ hden).mp (min_le_right ε (b / (a + 1)))
-  have hsmall : t * a < b := by linarith
+  have hsmall : t * a < b := by nlinarith only [ht, htb]
   have hneg : t * (t * a - 2 * b) < 0 :=
     mul_neg_of_pos_of_neg ht (by linarith)
   have hcost := hm.2 _ (hfeas t ht.le hte)
   unfold loss at hcost
   rw [show d - (x + t • v) = (d - x) - t • v by abel,
-      norm_sub_sq_real, real_inner_smul_right, norm_smul,
+      norm_sub_sq_real (d - x) (t • v), real_inner_smul_right, norm_smul,
       Real.norm_eq_abs, abs_of_nonneg ht.le] at hcost
   change t * (t * ‖v‖ ^ 2 - 2 * inner ℝ (d - x) v) < 0 at hneg
   nlinarith only [hcost, hneg]
@@ -104,7 +104,7 @@ theorem refinement_ols {ι : Type*} {C : Set E} {d x : E}
     rw [inner_sub_right, hiy, hix, sub_zero]
   change loss d x ≤ loss d y
   unfold loss
-  rw [show d - y = (d - x) - (y - x) by abel, norm_sub_sq_real, horth]
+  rw [show d - y = (d - x) - (y - x) by abel, norm_sub_sq_real (d - x) (y - x), horth]
   nlinarith [sq_nonneg ‖y - x‖]
 
 /-- Final assertion of Theorem 1: existence with prescribed nonnegative coefficients. -/
