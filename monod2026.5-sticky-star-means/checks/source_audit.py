@@ -53,7 +53,7 @@ def main():
     first = generator.TARGETS[0][1]
     prefix = lambda text: text.split('theorem '+first+' ')[0].strip()
     assert prefix(challenge) == expected_prefix
-    assert prefix(solution.replace('import StickyStar.Construction', 'import Mathlib')) == expected_prefix
+    assert prefix(solution.replace('import StickyStar.Population', 'import Mathlib')) == expected_prefix
     assert 'import StickyStar' not in challenge
     assert 'StickyStar.' not in strip_comments(challenge)
     for module, name, _, mode in generator.TARGETS:

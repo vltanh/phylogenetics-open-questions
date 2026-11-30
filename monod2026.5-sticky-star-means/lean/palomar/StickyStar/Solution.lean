@@ -1,4 +1,4 @@
-import StickyStar.Construction
+import StickyStar.Population
 
 /-! Finite-coordinate definitions; diagonal entries never enter the norm. -/
 namespace StickyStarChallenge
@@ -71,6 +71,37 @@ noncomputable def coefficientError {X : Type*} [Fintype X]
     (w low high : ScalarFamily X) : ℝ :=
   tripleSum (fun r a b => |2 * w r a b * (high r a b - low r a b) - 2|)
 
+/-- An ordered triple of distinct labels. -/
+abbrev Frame (X : Type*) := Fin 3 ↪ X
+
+def frameAction {X : Type*} (σ : Equiv.Perm X) (t : Frame X) : Frame X :=
+  t.trans σ.toEmbedding
+
+/-- Label permutations act on off-diagonal coordinates; diagonals remain
+irrelevant to every distance and objective in this development. -/
+def relabel {X : Type*} (σ : Equiv.Perm X) (u : Array X) : Array X :=
+  fun a b => u (σ.symm a) (σ.symm b)
+
+def localSupport {X : Type*} (v : Array X) (r a b : X) : ℝ :=
+  v a b - min (v r a) (v r b)
+
+noncomputable def orbitObjective {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+    (u v : Array X) : ℝ :=
+  (∑ σ : Equiv.Perm X, (distance v (relabel σ u))^2) /
+    (Fintype.card (Equiv.Perm X) : ℝ)
+
+/-- Exchangeability is the actual measure-preservation of every coordinate
+relabeling, not an assumed identity of averaged objectives. -/
+def Exchangeable {X : Type*} (μ : MeasureTheory.Measure (Array X)) : Prop :=
+  ∀ σ : Equiv.Perm X, MeasureTheory.MeasurePreserving (relabel σ) μ μ
+
+noncomputable def populationObjective {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+    (μ : MeasureTheory.Measure (Array X)) (v : Array X) : ℝ :=
+  ∫ u, (distance v u)^2 ∂μ
+
+noncomputable def meanRange {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+    (μ : MeasureTheory.Measure (Array X)) : ℝ := ∫ u, oscillation u ∂μ
+
 
 def combHeight {n : ℕ} (r a b x : Fin n) : ℝ :=
   if x = r then 2 else if x = a ∨ x = b then 1
@@ -79,6 +110,8 @@ def combHeight {n : ℕ} (r a b x : Fin n) : ℝ :=
 def combFamily (n : ℕ) : Family (Fin n) :=
   fun r a b x y => max (combHeight r a b x) (combHeight r a b y)
 
+
+open MeasureTheory Finset
 
 variable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
 
@@ -191,5 +224,128 @@ theorem explicit_unique_star (n : ℕ) [Nontrivial (Fin n)] (v : Array (Fin n))
       objective (combFamily n) (fun _ _ _ => 1) (fun _ _ => 0)) :
     ∃ c : ℝ, ∀ a b, a ≠ b → v a b = c := by
   exact StickyStar.explicit_unique_star n v hs hbest
+
+theorem frame_card : Fintype.card (Frame X) =
+    Fintype.card X * (Fintype.card X - 1) * (Fintype.card X - 2) := by
+  exact StickyStar.frame_card 
+
+theorem frame_action_transitive (s t : Frame X) :
+    ∃ σ : Equiv.Perm X, frameAction σ s = t := by
+  exact StickyStar.frame_action_transitive s t
+
+theorem frame_orbit_count (f : Frame X → ℝ) (t₀ : Frame X) :
+    (Fintype.card (Frame X) : ℝ) *
+        (∑ σ : Equiv.Perm X, f (frameAction σ t₀)) =
+      (Fintype.card (Equiv.Perm X) : ℝ) * (∑ t : Frame X, f t) := by
+  exact StickyStar.frame_orbit_count f t₀
+
+theorem local_support_sum (v : Array X) (hs : Symmetric v) :
+    3 * tripleSum (localSupport v) = triangleSum v := by
+  exact StickyStar.local_support_sum v hs
+
+theorem frame_orbit_support [Nonempty (Frame X)] (v : Array X) (hs : Symmetric v)
+    (t₀ : Frame X) :
+    (∑ σ : Equiv.Perm X,
+        localSupport v ((frameAction σ t₀) 0) ((frameAction σ t₀) 1)
+          ((frameAction σ t₀) 2)) / (Fintype.card (Equiv.Perm X) : ℝ) =
+      triangleSum v / (3 * (Fintype.card (Frame X) : ℝ)) := by
+  exact StickyStar.frame_orbit_support v hs t₀
+
+theorem ultrametric_max_neighbor (u : Array X) (hu : Ultrametric u) (a : X) :
+    ∃ r, a ≠ r ∧ u a r = fmax (fun e : Edge X => u e.1.1 e.1.2) := by
+  exact StickyStar.ultrametric_max_neighbor u hu a
+
+theorem ultrametric_extreme_frame (u : Array X) (hu : Ultrametric u)
+    (hR : 0 < oscillation u) :
+    ∃ t : Frame X,
+      u (t 1) (t 2) = fmin (fun e : Edge X => u e.1.1 e.1.2) ∧
+      u (t 0) (t 1) = fmax (fun e : Edge X => u e.1.1 e.1.2) ∧
+      u (t 0) (t 2) = fmax (fun e : Edge X => u e.1.1 e.1.2) := by
+  exact StickyStar.ultrametric_extreme_frame u hu hR
+
+theorem extreme_frame_distance (u v : Array X) (t : Frame X)
+    (hlo : u (t 1) (t 2) = fmin (fun e : Edge X => u e.1.1 e.1.2))
+    (hhi₁ : u (t 0) (t 1) = fmax (fun e : Edge X => u e.1.1 e.1.2))
+    (hhi₂ : u (t 0) (t 2) = fmax (fun e : Edge X => u e.1.1 e.1.2)) :
+    oscillation u + localSupport v (t 0) (t 1) (t 2) ≤ distance v u := by
+  exact StickyStar.extreme_frame_distance u v t hlo hhi₁ hhi₂
+
+theorem relabeled_extreme_square (u v : Array X) (t : Frame X)
+    (hlo : u (t 1) (t 2) = fmin (fun e : Edge X => u e.1.1 e.1.2))
+    (hhi₁ : u (t 0) (t 1) = fmax (fun e : Edge X => u e.1.1 e.1.2))
+    (hhi₂ : u (t 0) (t 2) = fmax (fun e : Edge X => u e.1.1 e.1.2))
+    (σ : Equiv.Perm X) :
+    (oscillation u)^2 + 2 * oscillation u *
+      localSupport v ((frameAction σ t) 0) ((frameAction σ t) 1)
+        ((frameAction σ t) 2) ≤ (distance v (relabel σ u))^2 := by
+  exact StickyStar.relabeled_extreme_square u v t hlo hhi₁ hhi₂ σ
+
+theorem orbit_gap [Nonempty (Frame X)] (u v : Array X)
+    (hu : Ultrametric u) (hv : Symmetric v) :
+    (oscillation u)^2 + oscillation u /
+      (3 * (Fintype.card (Frame X) : ℝ)) * oscillation v ≤ orbitObjective u v := by
+  exact StickyStar.orbit_gap u v hu hv
+
+theorem distance_from_star (u : Array X) :
+    distance (fun _ _ => 0) u = oscillation u := by
+  exact StickyStar.distance_from_star u
+
+theorem range_integrable (μ : Measure (Array X)) [IsFiniteMeasure μ]
+    (hsecond : Integrable (fun u : Array X => (oscillation u)^2) μ) :
+    Integrable (fun u : Array X => oscillation u) μ := by
+  exact StickyStar.range_integrable μ hsecond
+
+theorem squared_distance_integrable (μ : Measure (Array X)) [IsFiniteMeasure μ]
+    (hsecond : Integrable (fun u : Array X => (oscillation u)^2) μ)
+    (v : Array X) : Integrable (fun u : Array X => (distance v u)^2) μ := by
+  exact StickyStar.squared_distance_integrable μ hsecond v
+
+theorem population_orbit_average (μ : Measure (Array X)) (hex : Exchangeable μ)
+    (v : Array X) (hv : Integrable (fun u : Array X => (distance v u)^2) μ) :
+    (∫ u, orbitObjective u v ∂μ) = populationObjective μ v := by
+  exact StickyStar.population_orbit_average μ hex v hv
+
+theorem population_baseline (μ : Measure (Array X)) :
+    populationObjective μ (fun _ _ => 0) = ∫ u, (oscillation u)^2 ∂μ := by
+  exact StickyStar.population_baseline μ
+
+theorem population_gap [Nonempty (Frame X)]
+    (μ : Measure (Array X)) [IsProbabilityMeasure μ]
+    (hex : Exchangeable μ) (hu : ∀ᵐ u ∂μ, Ultrametric u)
+    (hsecond : Integrable (fun u : Array X => (oscillation u)^2) μ)
+    (v : Array X) (hv : Symmetric v) :
+    populationObjective μ (fun _ _ => 0) +
+      meanRange μ / (3 * (Fintype.card (Frame X) : ℝ)) * oscillation v ≤
+        populationObjective μ v := by
+  exact StickyStar.population_gap μ hex hu hsecond v hv
+
+theorem meanRange_positive_iff (μ : Measure (Array X)) [IsFiniteMeasure μ]
+    (hsecond : Integrable (fun u : Array X => (oscillation u)^2) μ) :
+    0 < meanRange μ ↔ 0 < μ {u : Array X | 0 < oscillation u} := by
+  exact StickyStar.meanRange_positive_iff μ hsecond
+
+theorem population_star_law (μ : Measure (Array X)) [IsProbabilityMeasure μ]
+    (hstar : ∀ᵐ u ∂μ, oscillation u = 0) (v : Array X) :
+    populationObjective μ v = (oscillation v)^2 := by
+  exact StickyStar.population_star_law μ hstar v
+
+theorem population_unique_star [Nonempty (Frame X)]
+    (μ : Measure (Array X)) [IsProbabilityMeasure μ]
+    (hex : Exchangeable μ) (hu : ∀ᵐ u ∂μ, Ultrametric u)
+    (hsecond : Integrable (fun u : Array X => (oscillation u)^2) μ)
+    (v : Array X) (hv : Symmetric v)
+    (hmin : populationObjective μ v ≤ populationObjective μ (fun _ _ => 0)) :
+    ∃ c : ℝ, ∀ a b, a ≠ b → v a b = c := by
+  exact StickyStar.population_unique_star μ hex hu hsecond v hv hmin
+
+theorem population_approximate_bound [Nonempty (Frame X)]
+    (μ : Measure (Array X)) [IsProbabilityMeasure μ]
+    (hex : Exchangeable μ) (hu : ∀ᵐ u ∂μ, Ultrametric u)
+    (hsecond : Integrable (fun u : Array X => (oscillation u)^2) μ)
+    (hpositive : 0 < meanRange μ) (v : Array X) (hv : Symmetric v)
+    (ε : ℝ) (happrox : populationObjective μ v ≤
+      populationObjective μ (fun _ _ => 0) + ε) :
+    oscillation v ≤ ε / (meanRange μ / (3 * (Fintype.card (Frame X) : ℝ))) := by
+  exact StickyStar.population_approximate_bound μ hex hu hsecond hpositive v hv ε happrox
 
 end StickyStarChallenge

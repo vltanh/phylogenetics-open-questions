@@ -71,4 +71,35 @@ noncomputable def coefficientError {X : Type*} [Fintype X]
     (w low high : ScalarFamily X) : ℝ :=
   tripleSum (fun r a b => |2 * w r a b * (high r a b - low r a b) - 2|)
 
+/-- An ordered triple of distinct labels. -/
+abbrev Frame (X : Type*) := Fin 3 ↪ X
+
+def frameAction {X : Type*} (σ : Equiv.Perm X) (t : Frame X) : Frame X :=
+  t.trans σ.toEmbedding
+
+/-- Label permutations act on off-diagonal coordinates; diagonals remain
+irrelevant to every distance and objective in this development. -/
+def relabel {X : Type*} (σ : Equiv.Perm X) (u : Array X) : Array X :=
+  fun a b => u (σ.symm a) (σ.symm b)
+
+def localSupport {X : Type*} (v : Array X) (r a b : X) : ℝ :=
+  v a b - min (v r a) (v r b)
+
+noncomputable def orbitObjective {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+    (u v : Array X) : ℝ :=
+  (∑ σ : Equiv.Perm X, (distance v (relabel σ u))^2) /
+    (Fintype.card (Equiv.Perm X) : ℝ)
+
+/-- Exchangeability is the actual measure-preservation of every coordinate
+relabeling, not an assumed identity of averaged objectives. -/
+def Exchangeable {X : Type*} (μ : MeasureTheory.Measure (Array X)) : Prop :=
+  ∀ σ : Equiv.Perm X, MeasureTheory.MeasurePreserving (relabel σ) μ μ
+
+noncomputable def populationObjective {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+    (μ : MeasureTheory.Measure (Array X)) (v : Array X) : ℝ :=
+  ∫ u, (distance v u)^2 ∂μ
+
+noncomputable def meanRange {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]
+    (μ : MeasureTheory.Measure (Array X)) : ℝ := ∫ u, oscillation u ∂μ
+
 end StickyStar

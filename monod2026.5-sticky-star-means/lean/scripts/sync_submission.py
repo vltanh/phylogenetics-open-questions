@@ -5,7 +5,7 @@ import json
 
 ROOT = Path(__file__).resolve().parents[1]
 NAMESPACE = 'StickyStarChallenge'
-VARIABLES = '\nvariable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]\n\n'
+VARIABLES = '\nopen MeasureTheory Finset\n\nvariable {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial X]\n\n'
 TARGETS = [
     ('Finite', 'oscillation_zero_iff', 'v', 'plain'),
     ('Triangles', 'triangles_le_support', 'v hs', 'plain'),
@@ -25,6 +25,26 @@ TARGETS = [
     ('Construction', 'comb_extremes', 'n', 'extremes_out'),
     ('Construction', 'explicit_gap', 'n v hs', 'plain'),
     ('Construction', 'explicit_unique_star', 'n v hs hbest', 'plain'),
+    ('Orbit', 'frame_card', '', 'plain'),
+    ('Orbit', 'frame_action_transitive', 's t', 'plain'),
+    ('Orbit', 'frame_orbit_count', 'f t₀', 'plain'),
+    ('Orbit', 'local_support_sum', 'v hs', 'plain'),
+    ('Orbit', 'frame_orbit_support', 'v hs t₀', 'plain'),
+    ('Orbit', 'ultrametric_max_neighbor', 'u hu a', 'plain'),
+    ('Orbit', 'ultrametric_extreme_frame', 'u hu hR', 'plain'),
+    ('Orbit', 'extreme_frame_distance', 'u v t hlo hhi₁ hhi₂', 'plain'),
+    ('Orbit', 'relabeled_extreme_square', 'u v t hlo hhi₁ hhi₂ σ', 'plain'),
+    ('Orbit', 'orbit_gap', 'u v hu hv', 'plain'),
+    ('Population', 'distance_from_star', 'u', 'plain'),
+    ('Population', 'range_integrable', 'μ hsecond', 'plain'),
+    ('Population', 'squared_distance_integrable', 'μ hsecond v', 'plain'),
+    ('Population', 'population_orbit_average', 'μ hex v hv', 'plain'),
+    ('Population', 'population_baseline', 'μ', 'plain'),
+    ('Population', 'population_gap', 'μ hex hu hsecond v hv', 'plain'),
+    ('Population', 'meanRange_positive_iff', 'μ hsecond', 'plain'),
+    ('Population', 'population_star_law', 'μ hstar v', 'plain'),
+    ('Population', 'population_unique_star', 'μ hex hu hsecond v hv hmin', 'plain'),
+    ('Population', 'population_approximate_bound', 'μ hex hu hsecond hpositive v hv ε happrox', 'plain'),
 ]
 
 
@@ -48,7 +68,7 @@ def independent_prefix():
 def main():
     definitions = independent_prefix()
     challenge = definitions
-    solution = definitions.replace('import Mathlib', 'import StickyStar.Construction')
+    solution = definitions.replace('import Mathlib', 'import StickyStar.Population')
     for module, name, args, mode in TARGETS:
         signature = target_signature(module, name)
         challenge += signature + ' := by\n  sorry\n\n'

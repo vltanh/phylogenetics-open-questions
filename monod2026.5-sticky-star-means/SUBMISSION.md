@@ -2,6 +2,8 @@
 
 This directory follows `fischer2025-perfect.3-fixing-taxon-extremum`. The archive contains the complete question directory, including the paper, pinned Lean project, independent Challenge, Solution, metadata, checks, and license.
 
+**Result status: Partial.** The draft covers every exchangeable ultrametric probability law with finite second moment, plus a robust open family of fully binary clock-tree samples. General nonexchangeable laws and arbitrary nonclock perturbations remain open. The independent submission has **38 targets**.
+
 | Field | Value |
 | --- | --- |
 | Repository | `https://github.com/vltanh/phylogenetics-open-questions` |
@@ -17,7 +19,7 @@ This directory follows `fischer2025-perfect.3-fixing-taxon-extremum`. The archiv
 
 ## Review status
 
-The mathematical arguments and Lean source were reviewed by the research agent, the coordinating agent, and an agent assigned to a different question. Exact computational checks passed. Static checks confirmed the independent target signatures, permitted source declarations, and v0.4 metadata schema. The paper was built and every page visually inspected.
+The mathematical arguments and Lean source were reviewed by the research agent, the coordinating agent, and an agent assigned to a different question. Both the coordinating agent and the independent centroid agent read the arbitrary-ultrametric orbit and population modules. Exact computational checks passed, including arbitrary tree shapes, exchangeable mixtures, the all-star case, and hypothesis-breaking controls. Static checks confirmed all 38 independent target signatures, permitted source declarations, and the v0.4 metadata schema. The PDF and archive are refreshed after the final source freeze.
 
 The proof draft is **uncompiled**. Lean elaboration, kernel verification, executable axiom auditing, Comparator/NanoDa verification, and independent human review are pending. The intended `sorry` placeholders are confined to Challenge; the library and Solution have no source proof holes or added axioms. The manuscript and README identify every classical-background interface and the exact formal coverage. This is a prepared submission draft; nothing has been submitted to Palomar.
 

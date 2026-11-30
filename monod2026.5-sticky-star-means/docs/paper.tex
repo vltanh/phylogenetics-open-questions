@@ -8,25 +8,27 @@
 \newcommand{\osc}{\operatorname{osc}}
 \newcommand{\R}{\mathbb R}
 \newcommand{\T}{\mathcal T}
-\title{Robust sticky star means for fully resolved clock trees}
+\title{Global star means for exchangeable ultrametric laws}
 \author{The-Anh Vu-Le}
 \date{Research draft, November 29, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-For every number of taxa $n\ge3$, we construct a finite sample of positive,
-fully binary ultrametric trees whose unique squared tropical Fr\'echet mean
-is the star class. The conclusion holds globally in the entire ambient
-projective space of symmetric dissimilarities. It persists on an explicit
-open set of branch-height and observation-weight perturbations within the
-chosen ultrametric topology cells. The proof gives a linear objective gap,
-an a posteriori bound for approximate means, and a finite certificate that
-uses only each input's designated deepest cherry and root outgroup.
-The interior branch heights do not enter this certificate. This answers an
-existence and robustness part of the tropical-stickiness question, without
-claiming a classification or robustness under arbitrary nonclock inputs.
-An accompanying source-reviewed, uncompiled Lean draft proves the actual
-squared-distance inequality and the explicit all-$n$ construction.
+For every $n\ge3$, every label-exchangeable ultrametric probability law
+with a finite tropical second moment has the star class as its unique
+squared tropical Fr\'echet mean. The conclusion is global over the entire
+ambient projective space of symmetric dissimilarities. Writing $R$ for
+the input coordinate range and $T=n(n-1)(n-2)$, we prove the quantitative
+gap $F(v)\ge F(0)+\mathbb E[R]\osc(v)/(3T)$. It is linear whenever the
+law has positive nonstar mass; an all-star law has exactly quadratic
+loss. The argument uses an extreme triple in every nonstar ultrametric,
+actual permutation-orbit averaging, and an integrable population bridge.
+We also retain an explicit open family of fully binary clock-tree samples
+with a practical branch-height and weight certificate for a unique star
+mean. These results settle broad sufficient classes, rather than the full
+stickiness question. Matching source-reviewed, uncompiled Lean drafts
+include the orbit counting, finite-moment bounds, and measure-theoretic
+bridge.
 \end{abstract}
 
 \section{Question and scope}
@@ -39,22 +41,31 @@ polytope norms\cite{talbut}. Their November~12, 2026 revision explicitly
 leaves the behavior of tree-supported samples and stickiness for future
 work, pointing to the ultrametric Bergman fan\cite[Section~8]{talbut}.
 
-We give a concrete answer on that support: an open family of fully resolved
-clock-tree samples whose unique mean has every internal edge contracted.
+\paragraph{Result status: Partial.}
+We give two answers on that support: an open family of fully resolved
+clock-tree samples whose unique mean has every internal edge contracted,
+and a theorem for \emph{every} exchangeable ultrametric law with finite
+second moment, independent of its topology, resolution, or height law.
 The result concerns the squared tropical objective, not the unsquared
 Fermat--Weber objective. Classical facts about ultrametric coordinates,
 their topology cones, and the passage to a projective quotient are used
-as background\cite{ardila,monod}. The proposed new result is the explicit
-all-$n$ extremum-pattern certificate and its quantitative perturbation
-margin. A literature check did not locate this construction; independent
-priority review remains appropriate.
+as background\cite{ardila,monod}. The proposed contributions are the
+all-$n$ extremum-pattern perturbation certificate and the global linear
+star gap for arbitrary exchangeable ultrametric laws. The orbit proof
+does not restrict to a prescribed topology or root outgroup. Literature
+checks did not locate these results; independent priority review remains
+appropriate.
 
 The distinction of supports matters. Palm tree space also includes
 nonclock trees. Our minimizer is global even over all symmetric arrays,
 so it is a mean over that larger tree space too. The \emph{input}
 perturbation neighborhood is relative to ultrametric topology cells.
-No openness in the full space of nonclock input trees, or universal
-stickiness claim for all data laws, is asserted.
+The probability theorem requires invariance under \emph{all} leaf-label
+permutations. This assumption must be checked for any proposed biological
+model; in particular, a multispecies coalescent on a specified nonstar
+species tree is outside the statement unless this exchangeability is
+separately established. No openness in the full space of nonclock
+input trees, or classification of nonexchangeable laws, is asserted.
 
 \section{Coordinates and the certificate}
 Let $X$ be a finite taxon set with $n\ge3$. A dissimilarity is a symmetric
@@ -241,6 +252,160 @@ margin $1/3-E$ certifies the exact mean and controls approximate objective
 solutions by~\eqref{eq:approx}. This is a sufficient certificate for the
 specified indexed family, not a general mean-computation algorithm.
 
+\section{Every permutation orbit of an ultrametric}
+We now remove the special extremum pattern~\eqref{eq:extrema} and allow
+an arbitrary ultrametric $u$, including unresolved trees. Write
+$R=\osc(u)$, $\ell=\min u_{ij}$, $h=\max u_{ij}$, and let
+\[
+ \phi_{(r,a,b)}(v)=v_{ab}-\min(v_{ra},v_{rb}),\qquad
+ T=n(n-1)(n-2).
+\]
+Here $T$ counts \emph{ordered} distinct triples, and $S(v)$ remains the
+ordered-triple range sum from Lemma~\ref{lem:triangle}. For a permutation
+$\sigma$ of $X$, put $(\sigma u)_{ij}=u_{\sigma^{-1}i,\sigma^{-1}j}$.
+
+\begin{lemma}[Extreme triple]\label{lem:extreme}
+If $u$ is an ultrametric with $R>0$, there is an ordered distinct triple
+$(r,a,b)$ with
+\[
+ u_{ab}=\ell,\qquad u_{ra}=u_{rb}=h.
+\]
+For this triple and every array $v$,
+\[
+ d_{\rm tr}(v,u)\ge R+\phi_{(r,a,b)}(v),\qquad
+ d_{\rm tr}(v,u)^2\ge R^2+2R\phi_{(r,a,b)}(v).
+\]
+\end{lemma}
+\begin{proof}
+Every label $a$ has a neighbor at global maximum distance $h$. Indeed,
+take a pair $c,d$ attaining $h$. If $a$ is neither endpoint, the
+ultrametric inequality gives $h\le\max(u_{ca},u_{da})$, so one incident
+pair attains $h$; the endpoint cases are immediate. Now choose $a,b$
+attaining $\ell$ and a maximum neighbor $r$ of $a$. Since $h>\ell$,
+$r\ne b$. The ultrametric inequality
+$h=u_{ra}\le\max(u_{rb},u_{ab})$ forces $u_{rb}=h$.
+
+The differences of the $ab$ residual coordinate from the $ra$ and $rb$
+residual coordinates bound the distance below by
+$R+v_{ab}-v_{ra}$ and $R+v_{ab}-v_{rb}$. Their maximum is the displayed
+support. The elementary square inequality in Lemma~\ref{lem:support}
+gives the final claim. No maximum on every pair through $r$ is needed.
+\end{proof}
+
+\begin{theorem}[Orbit gap]\label{thm:orbit}
+For every ultrametric $u$ and every symmetric array $v$,
+\begin{equation}\label{eq:orbitgap}
+ \frac1{n!}\sum_{\sigma\in\mathfrak S_X}
+       d_{\rm tr}(v,\sigma u)^2
+ \ \ge\ R^2+\frac{R}{3T}\osc(v).
+\end{equation}
+The permutation sum retains repetitions caused by automorphisms of $u$.
+The coefficient is a conservative uniform bound.
+\end{theorem}
+\begin{proof}
+For real $x,y,z$, their range equals
+$(z-\min(x,y))+(x-\min(y,z))+(y-\min(z,x))$.
+Symmetry of $v$ and cyclic reindexing therefore give
+\begin{equation}\label{eq:localsum}
+ 3\sum_t\phi_t(v)=S(v).
+\end{equation}
+The action of $\mathfrak S_X$ on ordered distinct triples is transitive:
+any bijection between two triples extends to a permutation of the finite
+taxon set. Consequently, for a fixed triple $t_0$ and any real function
+$f$ on such triples, finite double counting gives
+\[
+ T\sum_\sigma f(\sigma t_0)=n!\sum_t f(t).
+\]
+One can see this directly by summing first over all triples and then over
+permutations; for each permutation the triple action is a bijection.
+Thus~\eqref{eq:localsum} yields
+$n!^{-1}\sum_\sigma\phi_{\sigma t_0}(v)=S(v)/(3T)$.
+
+If $R>0$, choose the extreme triple of Lemma~\ref{lem:extreme} and apply
+its residual-coordinate proof after every actual relabeling. Averaging
+the resulting squared inequalities gives
+\[
+ \frac1{n!}\sum_\sigma d_{\rm tr}(v,\sigma u)^2
+ \ge R^2+\frac{2R}{3T}S(v)
+ \ge R^2+\frac{R}{3T}\osc(v),
+\]
+using Lemma~\ref{lem:triangle}. When $R=0$, the right side
+of~\eqref{eq:orbitgap} is zero, so nonnegativity proves that case.
+\end{proof}
+
+\section{Exchangeable probability laws}
+Let $\mu$ be a probability measure on finite ultrametric arrays, and
+suppose every relabeling preserves $\mu$. Define
+\[
+ F_\mu(v)=\int d_{\rm tr}(v,u)^2\,d\mu(u),\qquad
+ \overline R=\int\osc(u)\,d\mu(u).
+\]
+The second-moment hypothesis is
+$\int\osc(u)^2\,d\mu(u)<\infty$. It is intrinsic to the projective
+metric, since $d_{\rm tr}(0,u)=\osc(u)$. Diagonal entries can be set to
+zero and are ignored throughout. Finite ultrametric arrays need not
+be nonnegative representatives; adding a sufficiently large constant
+off the diagonal gives a nonnegative equidistant tree metric without
+changing any projective distance. A projective law can use the
+permutation-equivariant normalization $\min_{i\ne j}u_{ij}=0$.
+
+\begin{theorem}[Exchangeable population gap]\label{thm:population}
+Let $n\ge3$ and let $\mu$ be a label-exchangeable ultrametric probability
+law with finite second moment. Then, for every symmetric candidate $v$,
+\begin{equation}\label{eq:populationgap}
+ F_\mu(v)\ge F_\mu(0)+\frac{\overline R}{3T}\osc(v),
+ \qquad F_\mu(0)=\int\osc(u)^2\,d\mu(u).
+\end{equation}
+The star is the unique global mean in the ambient projective space.
+Moreover, $\overline R>0$ if and only if $\mu$ assigns positive probability
+to nonstar trees. In that case an objective gap at most $\varepsilon$
+implies
+\[
+ d_{\rm tr}(v,0)\le\frac{\varepsilon}{\overline R/(3T)}.
+\]
+If $\mu$ is supported on the star class, then instead
+$F_\mu(v)=\osc(v)^2$ exactly. This degenerate case still has a unique
+mean but no positive uniform linear margin near the star.
+\end{theorem}
+\begin{proof}
+All integrals used below are finite. To see this without an additional
+integrability assumption, write $D=\osc(v)$ and $R=\osc(u)$. Finite
+coordinate maxima and minima are measurable, and
+\[
+ 0\le R\le1+R^2,\qquad
+ d_{\rm tr}(v,u)\le D+R,\qquad
+ d_{\rm tr}(v,u)^2\le2D^2+2R^2.
+\]
+The first bound proves integrability of $R$; the others prove that of
+every squared-distance objective. Each relabeling is a measurable
+bijection with measurable inverse. Measure preservation and finite-sum
+linearity of the integral give the actual identity
+\begin{equation}\label{eq:orbitintegral}
+ F_\mu(v)=\int\left\{\frac1{n!}\sum_\sigma
+                    d_{\rm tr}(v,\sigma u)^2\right\}\,d\mu(u).
+\end{equation}
+Integrate Theorem~\ref{thm:orbit} to obtain~\eqref{eq:populationgap}.
+
+For a nonnegative integrable random variable, its expectation is positive
+exactly when it is positive on a set of positive probability. Apply this
+to $R$. If $\overline R>0$, the coefficient in~\eqref{eq:populationgap}
+is positive, proving uniqueness and the approximate-mean bound. If
+$\overline R=0$, then $R=0$ almost surely. Each input is constant off the
+diagonal and hence $d_{\rm tr}(v,u)=D$, giving $F_\mu(v)=D^2$ and the
+remaining uniqueness assertion.
+\end{proof}
+
+The theorem covers arbitrary mixtures of permutation-orbit laws, arbitrary
+continuous exchangeable height distributions with the stated moment,
+balanced or unbalanced root splits, and multifurcations. It does not
+require every observed tree to have a root outgroup or a unique minimum
+pair. Its symmetry assumption is on the \emph{law}; a finite i.i.d.
+sample from that law need not itself be exchangeable as an empirical
+measure. Accordingly, this theorem identifies the population mean and
+any exactly symmetrized empirical mean, while Theorem~\ref{thm:robust}
+provides a separate open-sample stickiness certificate. No finite-sample
+probability or asymptotic stickiness rate is claimed here.
+
 \section{Formalization, exact checks, and remaining work}
 The accompanying Lean/Mathlib project is pinned to \texttt{v4.37.0-rc1}.
 It is a \emph{source-reviewed, uncompiled proof draft}. There are no
@@ -258,20 +423,29 @@ Lemma~\ref{lem:triangle} & \texttt{triangles\_le\_support}, \texttt{oscillation\
 Lemma~\ref{lem:support} & \texttt{baseline\_distance}, \texttt{distance\_support}, \texttt{individual\_gap}\\
 Theorem~\ref{thm:robust} & \texttt{robust\_gap}, \texttt{unique\_star}, \texttt{approximate\_mean\_error}\\
 Theorem~\ref{thm:construction} & \texttt{comb\_height\_interior}, \texttt{comb\_height\_injective}, \texttt{comb\_ultrametric}, \texttt{comb\_extremes}, \texttt{explicit\_gap}, \texttt{explicit\_unique\_star}\\
+Lemma~\ref{lem:extreme} & \texttt{ultrametric\_max\_neighbor}, \texttt{ultrametric\_extreme\_frame}, \texttt{extreme\_frame\_distance}, \texttt{relabeled\_extreme\_square}\\
+Theorem~\ref{thm:orbit} & \texttt{frame\_card}, \texttt{frame\_action\_transitive}, \texttt{frame\_orbit\_count}, \texttt{local\_support\_sum}, \texttt{frame\_orbit\_support}, \texttt{orbit\_gap}\\
+Theorem~\ref{thm:population}: moments and averaging & \texttt{range\_integrable}, \texttt{squared\_distance\_integrable}, \texttt{population\_orbit\_average}\\
+Theorem~\ref{thm:population}: conclusions & \texttt{population\_baseline}, \texttt{population\_gap}, \texttt{meanRange\_positive\_iff}, \texttt{population\_star\_law}, \texttt{population\_unique\_star}, \texttt{population\_approximate\_bound}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
 The definitions use actual finite maxima/minima and actual squared
-distances. No subgradient certificate or coercivity conclusion is assumed
-as a hypothesis. The Lean construction proves the ultrametric inequalities,
-extremal coordinates, and distinct intermediate heights. The familiar
-graph realization from those heights, counting the ordered triples,
-and the elementary topological fact that strict finite continuous
-inequalities define an open set are explained above as background
-interpretations rather than additional formal developments. The formal
-robustness statement is exactly the explicit inequality $E<1/3$ used in
-the paper. All quantitative mathematical claims use that same constant.
+distances. No subgradient certificate, orbit-average identity, or
+coercivity conclusion is assumed as a hypothesis. The formal exchangeability
+condition is measure preservation by each concrete coordinate relabeling.
+The ordered-triple cardinality, permutation transitivity and double sum,
+measurability, moment domination, and the probability bridge are proved
+in the draft. In particular, there is no additional unformalized
+integrability interface in Theorem~\ref{thm:population}.
+
+The familiar graph realization from strict ultrametric heights, the
+normalization interpretation of projective probability laws, and the
+elementary topological fact that strict finite continuous inequalities
+define an open set remain explained background interpretations. The
+finite formal robustness condition is exactly $E<1/3$, and the population
+constant is exactly $\overline R/(3T)$ with ordered $T$, as in the paper.
 
 The independent Python verification uses exact rational arithmetic. It
 checks the ultrametric and strict-height construction, triangle regrouping,
@@ -282,12 +456,23 @@ Failures of the certificate outside its stated hypotheses are retained
 as negative-control examples. The report records the finite cases; these
 checks support the proof and do not substitute for a universal argument.
 
+The additional orbit checker tests 90 ultrametrics, including 24 with no
+complete root outgroup, on 1,159 actual orbit objectives and 62,616
+relabeled distances. It verifies 55,680 individual squared supporting
+inequalities, 56 exchangeable mixture objectives, and 56 all-star
+objectives, all exactly over the rationals. A nonexchangeable nonstar
+point mass has a nonstar mean. A separate nonultrametric exchangeable
+orbit has quadratic local loss and fails the proposed ultrametric linear
+bound, checking that the two hypotheses are substantive.
+
 Open directions include optimal constants and sample sizes, a necessary
 and sufficient certificate for general samples, behavior under nonclock
-input perturbations, partial-resolution strata, and probabilistic
-conditions for stickiness under biologically chosen distributions.
-The construction settles robust existence for every taxon count within
-clock-tree support, not those broader classifications.
+input perturbations, partial-resolution strata, and quantitative
+finite-sample stickiness under nonsymmetrized observations. The population
+theorem resolves the whole class of exchangeable ultrametric laws with
+finite second moment. Nonexchangeable laws, including biological models
+with specified asymmetric labeled histories, remain outside that result.
+For these reasons the overall catalogue question remains \emph{Partial}.
 
 \begin{thebibliography}{9}
 \bibitem{monod} A. Monod, B. Lin, R. Yoshida and Q. Kang,
