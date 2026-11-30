@@ -1,0 +1,192 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Positional information and overlap-aware phylo-k-mer chaining
+  description: Partial result for rappas.3. Exact overlap-aware anchor semantics, finite optimum recurrence,
+    independent table certificate, and an arbitrary-k positive-profile obstruction to decoding full collinearity
+    from max-over-position phylo-k-mer summaries. Source-reviewed, uncompiled proof draft.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 68W32
+  - 92D15
+sources:
+- title: Positional information and overlap-aware phylo-k-mer chaining
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf
+  relationship: formalizes
+  note: AI-assisted manuscript in this package; every numbered result is mapped to matching source proofs.
+    Standard chaining and k-spectrum ambiguity are credited. No peer-reviewed novelty claim.
+  author_endorsement: n/a
+- title: Rapid alignment-free phylogenetic identification of metagenomic sequences
+  authors:
+  - Benjamin Linard
+  - Krister Swenson
+  - Fabio Pardi
+  id: doi:10.1093/bioinformatics/btz068
+  type: article
+  location: Section 4.2
+  relationship: background
+  note: Source of the positional-consistency question and phylo-k-mer profile/database model.
+  author_endorsement: not-contacted
+- title: 'EPIK: precise and scalable evolutionary placement with informative k-mers'
+  id: doi:10.1093/bioinformatics/btad692
+  type: article
+  location: Equations (1),(3); Sections 2.3,3.2
+  relationship: background
+  note: Published filtering and parallel placement improvements; the max-over-position summary persists.
+  author_endorsement: not-contacted
+- title: Chaining with overlaps revisited
+  authors:
+  - Veli Mäkinen
+  - Kristoffer Sahlin
+  id: doi:10.4230/LIPIcs.CPM.2020.25
+  type: article
+  relationship: background
+  note: Includes O(H log H) for uniform-length overlapping anchors. No new generic asymptotic claim is
+    made here.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: All eight numbered paper results, with 18 independent targets. Literal finite site unions, real
+    gains, recurrence/certificate correctness, normalized positive independent-column profiles, all-k
+    database equality and impossibility of a database-only preferred-base full-collinearity decoder. Lean
+    source reviewed but uncompiled; kernel/axiom/Comparator/NanoDa audits not run. Python refinement,
+    operation counts, tree realization of profiles, biological accuracy and statistical calibration are
+    outside the formal target scope.
+  sorry_count: 0
+  sorry_in_definitions: 0
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel research agents; primary-literature and repository audit; mathematical proof
+      drafting; exact-rational implementation and independent finite checks; source review of Lean and
+      Mathlib APIs; no Lean compilation.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared Linux workspace
+    prompting_notes: Choose previously unworked alignment-free placement questions; strengthen results,
+      prepare one directory per question with matched paper, Lean draft and Palomar files.
+  spend_usd: not tracked
+  notes: The user directed the work. AI systems drafted the mathematics, code and manuscript. No human
+    line-by-line review, external submission or acceptance is claimed.
+fidelity:
+  divergences: The numbered mathematical results match the source-reviewed Lean statements and proofs.
+    The original biological-accuracy question remains Partial. Runtime accounting and Python-to-Lean refinement
+    are explicitly excluded. The probability example is for valid independent-column input matrices, without
+    a claim of simultaneous realization as posterior profiles on one evolutionary tree.
+review:
+  status: agent-reviewed, uncompiled
+  reviewers:
+  - OpenAI Codex research agent
+  - OpenAI Codex independent root review
+  notes: Source statements and mathematical proofs reviewed, with source lookups for relevant Mathlib
+    APIs. Elaboration errors may remain. Actual axiom dependencies have not been computed; expected permitted
+    standard axioms are configured in comparator.json.
+alignment:
+  namespace: CollinearChallenge
+  statements:
+  - source: 'Lemma 1: fresh sites lie after both predecessor endpoints'
+    lean: CollinearChallenge.fresh_after
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Lemma 1: literal disjoint union of old sites and fresh suffix'
+    lean: CollinearChallenge.fresh_union
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Lemma 1: ordered site union'
+    lean: CollinearChallenge.chain_ordered
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 2: exact no-double-count score semantics'
+    lean: CollinearChallenge.chain_score_is_union
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 3: recurrence bounds every chain'
+    lean: CollinearChallenge.chain_le_dp
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 3: each recurrence value is attained'
+    lean: CollinearChallenge.dp_attained
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 3: greatest feasible score'
+    lean: CollinearChallenge.optimum_exact
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 4: independently checkable upper-bound and attaining-path certificate'
+    lean: CollinearChallenge.certified_table_exact
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 5: strictly positive profile entries'
+    lean: CollinearChallenge.emit_pos
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 5: normalized DNA profile rows'
+    lean: CollinearChallenge.emit_sum
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 5: all source-window indices are in bounds'
+    lean: CollinearChallenge.window_in_bounds
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Lemma 6: shifted internal windows'
+    lean: CollinearChallenge.shifted_window
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Lemma 6: equal boundary windows'
+    lean: CollinearChallenge.boundary_window
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 7: every max-over-position word score agrees'
+    lean: CollinearChallenge.same_database
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 7: complete database vectors agree'
+    lean: CollinearChallenge.same_database_vector
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 8: self-collinearity'
+    lean: CollinearChallenge.full_collinear_self
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 8: shifted profile cannot fully match the query'
+    lean: CollinearChallenge.no_full_collinear_shift
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 8: no database-only full-collinearity decoder'
+    lean: CollinearChallenge.no_database_decoder
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+acknowledgements: Lean 4 and Mathlib; classical sparse-DP/chaining and sequence-spectrum literature.

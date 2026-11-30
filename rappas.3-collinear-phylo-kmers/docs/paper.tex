@@ -1,0 +1,342 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\fp}{\operatorname{fp}}
+\newcommand{\fresh}{\operatorname{new}}
+\newcommand{\val}{\operatorname{val}}
+\title{Positional information and overlap-aware phylo-$k$-mer chaining}
+\author{Research draft prepared with OpenAI Codex\\Directed by The-Anh Vu-Le}
+\date{November 29, 2026\quad---\quad Partial result for \texttt{rappas.3}}
+\begin{document}
+\maketitle
+\begin{abstract}
+The RAPPAS research question asks whether reference positions of phylo-$k$-mers can
+improve placement of long reads. We specify a position-retaining, fixed-profile
+anchor objective, allowing overlapping anchors on one diagonal and charging each
+mapped site once. A finite recurrence and independently checkable table certificate
+give its exact optimum. A reference implementation uses a sweep and diagonal
+potentials. We also give, for every $k\geq1$, strictly positive normalized DNA
+profiles with identical complete max-over-position phylo-$k$-mer databases but
+different full-collinearity predicates. Thus the existing summary alone cannot
+recover all positional information. Chaining and fast overlap handling have
+substantial prior literature; our contribution is the explicit phylo-$k$-mer
+formulation, source-compatible information-loss example and matched proof draft.
+The formal sources have been reviewed but not compiled. Improved biological
+placement accuracy, statistical calibration and integration into RAPPAS/IPK remain
+unproved.
+\end{abstract}
+
+\section{Question, literature, and scope}
+Linard, Swenson and Pardi explicitly propose retaining reference positions to
+address the degradation observed for longer reads \cite{rappas}. EPIK retains
+the branch-specific maximum-over-position score and aggregates query $k$-mers;
+it does not supply the positional objective considered here \cite{epik}.
+The same successor paper already provides parallel placement and informative
+database filtering. These are prior answers to substantial parts of
+\texttt{rappas.1} and \texttt{rappas.5}, not results of this note.
+
+Sparse fragment chaining is classical \cite{sparse,chainer}. M\"akinen and
+Sahlin explicitly handle overlaps, including an $O(H\log H)$ bound for
+uniform-length anchors \cite{overlap}. More general overlap and gap objectives
+are treated by Jain, Gibney and Thankachan \cite{jain}; Rizzo and Groot Koerkamp
+give further algorithms for anchored edit distance \cite{rizzo}. We claim no
+new general asymptotic chaining bound. We specialize to a transparent condition
+under which two overlapping anchors represent the \emph{same} mapped sites, use
+arbitrary site gains, and supply exact semantic and optimality certificates.
+
+All anchors in one optimization belong to one fixed ghost-node probability
+profile. Different profiles are solved separately. This avoids combining two
+inconsistent probability assignments at a shared site. A branch can subsequently
+be assigned the maximum score among its ghost profiles, as a specified heuristic.
+That aggregation is not a calibrated placement probability.
+
+\section{A literal position-retaining objective}
+Use zero-based coordinates. Fix $k\in\N$ and a finite list $A$ of anchors
+$a=(i_a,j_a)$, each representing the pairs
+\[
+ \fp(a)=\{(i_a+t,j_a+t):0\leq t<k\}.
+\]
+The applications have $k>0$; the formal results also permit $k=0$.
+Let $w:\N\times\N\to\R$ be a supplied gain field. For example, when all
+probabilities involved are positive, one may choose
+$w(i,j)=\log P_j(q_i)-\log B(q_i)$ for a fixed profile $P$ and background $B$.
+The theorems treat $w$ as supplied real data and do not assert a probability
+interpretation for a maximized chain score.
+
+Write $a\prec b$ when $i_a<i_b$, $j_a<j_b$, and either
+\[
+ i_a+k\leq i_b,\quad j_a+k\leq j_b,
+ \qquad\hbox{or}\qquad i_b+j_a=i_a+j_b.                 \tag{1}
+\]
+The first case is disjoint in both coordinates; the second is the same diagonal.
+A chain is a nonempty sequence from $A$ satisfying (1) between consecutive
+anchors. Its mapped sites form the set union $S$ of the footprints. Its score is
+$\sum_{(i,j)\in S}w(i,j)$. The empty chain is permitted, with score zero.
+No gap cost is included in this objective.
+
+Define
+\begin{align*}
+ F(a)&=\sum_{0\leq t<k}w(i_a+t,j_a+t),\\
+ c(a,b)&=\max(0,i_a+k-i_b),\\
+ \Delta(a,b)&=\sum_{c(a,b)\leq t<k}w(i_b+t,j_b+t),\\
+ \fresh(a,b)&=\{(i_b+t,j_b+t):c(a,b)\leq t<k\}.
+\end{align*}
+The subtraction in the Lean definition is natural subtraction, so it implements
+the maximum with zero exactly.
+
+\begin{lemma}[Fresh sites and ordered union]\label{lem:sites}
+For a chain ending at $a$, with site union $S$, and $a\prec b$,
+\[
+ S\cup\fp(b)=S\cup\fresh(a,b),\qquad S\cap\fresh(a,b)=\varnothing.
+\]
+Every fresh site is at least $(i_a+k,j_a+k)$ coordinatewise. Every chain's
+site union is ordered: for sites $p,t$ in it, $p_1<t_1$ if and only if
+$p_2<t_2$. In particular a query or reference coordinate is never assigned twice.
+\end{lemma}
+\begin{proof}
+All sites in an existing chain ending at $a$ have first coordinate below
+$i_a+k$ and second coordinate below $j_a+k$: this is immediate by induction,
+since anchor starts increase strictly. The previous footprint is contained in $S$.
+If a site of $\fp(b)$ has first coordinate below $i_a+k$, the disjoint case of
+(1) is impossible. In the diagonal case it is in $\fp(a)$: its offset there is
+$i_b+t-i_a$, which lies in $[0,k)$. All other sites of $\fp(b)$ are precisely
+the fresh suffix. They lie after both ends of $a$, by either clause of (1).
+This proves the disjoint union. Within one footprint the two coordinates
+increase together. At an extension, all old sites precede all fresh sites in
+both coordinates, proving the ordered property inductively.
+\end{proof}
+
+\begin{theorem}[Exact score semantics]\label{thm:score}
+Starting a chain with score $F(a)$ and adding $\Delta(a,b)$ at every extension
+gives exactly the sum of $w$ over its site union. Overlapping occurrences are
+counted once, regardless of chain length or the signs of the gains.
+\end{theorem}
+\begin{proof}
+The initial footprint has an injective parameterization by its offset $t$.
+Each extension is the disjoint union of Lemma~\ref{lem:sites}, and the same
+parameterization identifies its fresh-site sum with $\Delta$. Induction gives
+the claim.
+\end{proof}
+
+\section{Optimum and certificate}
+Let $D_0(a)=F(a)$ and, for $n\geq0$, set
+\[
+ D_{n+1}(a)=\max\bigl(\{F(a)\}\cup
+          \{D_n(b)+\Delta(b,a):b\in A,\ b\prec a\}\bigr).       \tag{2}
+\]
+The displayed maximum is nonempty. Define $M_n=\max(\{0\}\cup\{D_n(a):a\in A\})$.
+Lists may contain duplicates; they do not affect these maxima.
+
+\begin{theorem}[Attainment and global optimum]\label{thm:optimal}
+Each $D_n(a)$ with $a\in A$ is the score of a chain ending at $a$.
+Every chain of score $v$ ending at $a$ satisfies $v\leq D_n(a)$ whenever
+$n\geq i_a$. Consequently, if $n\geq i_a$ for every $a\in A$, then $M_n$
+is the greatest feasible chain score, including the empty chain.
+\end{theorem}
+\begin{proof}
+For attainment, induct on $n$. At zero use the singleton. At the next step,
+the finite maximum in (2) is either the singleton score or one predecessor
+value plus its increment. An attaining predecessor chain exists by induction;
+append $a$ and use Theorem~\ref{thm:score}.
+
+For the upper bound, induct on the chain. A singleton is bounded by every
+$D_n$. If a chain extends $b\prec a$ and $n\geq i_a$, then $n>0$ and
+$i_b\leq n-1$. Induction bounds the predecessor by $D_{n-1}(b)$, and (2)
+contains the required candidate. Finally the finite maximum defining $M_n$
+is itself feasible, while every feasible score is bounded by one of its terms.
+\end{proof}
+
+The executable processes anchors once in increasing query start; it does not
+expand the budgeted recurrence (2). A separate checker verifies its table.
+
+\begin{theorem}[Finite table certificate]\label{thm:certificate}
+Suppose a real table $d$ satisfies $F(a)\leq d(a)$ for every $a\in A$ and
+\[
+ d(b)+\Delta(b,a)\leq d(a)\quad\hbox{whenever }b,a\in A, b\prec a.
+\]
+If every $d(a)$ has an attaining chain ending at $a$, then
+$\max(\{0\}\cup\{d(a):a\in A\})$ is the greatest feasible score.
+\end{theorem}
+\begin{proof}
+Induction along a chain propagates the two inequalities and bounds its score by
+the table entry at its endpoint. Every maximizing entry is feasible by its
+witness, or it is the empty-chain value zero.
+\end{proof}
+
+\paragraph{Sweep implementation and operation count.}
+For disjoint predecessors, activate $b$ once $i_b+k\leq i_a$ and query a prefix
+maximum of $d(b)$ over $j_b+k\leq j_a$. A Fenwick tree on compressed reference
+endpoints suffices. For overlapping predecessors on diagonal $d=i-j$, choose a
+prefix potential $P_d$ of the gains along the union of anchor intervals on that
+diagonal. Then the candidate equals
+\[
+ P_d(i_a+k)+\max_{i_a-k<i_b<i_a,\ i_b-j_b=d}
+       \{d(b)-P_d(i_b+k)\}.                                  \tag{3}
+\]
+A heap per diagonal, lazily removing expired anchors, supplies this maximum.
+Empty intervals between diagonal components need not be scanned. Potentials are
+stored only at endpoints. Each anchor is inserted and removed at most once in
+each applicable structure. After $U$ gain evaluations on diagonal unions, the
+solver uses $O(H\log(H+1)+U)$ arithmetic operations and $O(H)$ stored states,
+plus the returned union of sites, where $H=|A|$ and $U\leq Hk$.
+Traceback is linear in the chain length. Enumerating its literal site union can
+take $O(Hk)$ time. These are arithmetic-operation counts; rational bit complexity
+depends on the supplied gains. The operation accounting and Python refinement
+are not formalized in Lean. The formal correctness boundary is the literal
+chain semantics, recurrence, and certificate theorem above.
+
+\section{Information lost by maximum-over-position databases}
+Here the alphabet is $\{A,C,G,T\}$. To each preferred base $c$ assign the row
+\[
+ E_c(x)=\begin{cases}1/2&x=c,\\1/6&x\ne c.\end{cases}
+\]
+For $k\geq1$ consider profiles of length $2k$ whose preferred-base strings are
+\[
+ s_k=A^k C A^{k-1},\qquad t_k=A^{k-1}C A^k.                 \tag{4}
+\]
+Write $S_k(i)=C$ exactly at $i=k$ and $T_k(i)=C$ exactly when $i+1=k$;
+all other preferred bases are $A$. For a word $u\in\{A,C,G,T\}^k$, set
+\[
+ W_X(j,u)=\prod_{0\leq r<k}E_{X(j+r)}(u_r),\qquad
+ B_X(u)=\max_{0\leq j\leq k}W_X(j,u).                     \tag{5}
+\]
+These are literal independent-column word probabilities and complete
+max-over-position database scores, before any thresholding.
+
+\begin{proposition}[Valid probability profiles]\label{prop:profiles}
+Every row $E_c$ is strictly positive and sums to one. If $0\leq j\leq k$ and
+$0\leq r<k$, the index $j+r$ lies within the length-$2k$ profile.
+\end{proposition}
+\begin{proof}
+The row sum is $1/2+3/6=1$ and both values are positive. The index bound is
+$j+r<k+k$.
+\end{proof}
+
+\begin{lemma}[Cyclic permutation of windows]\label{lem:windows}
+For every $k\geq0$, word $u$, and $j\geq0$,
+$W_{S_k}(j+1,u)=W_{T_k}(j,u)$. Also
+$W_{S_k}(0,u)=W_{T_k}(k,u)$.
+\end{lemma}
+\begin{proof}
+In the first identity, the exceptional-column tests are respectively
+$j+1+r=k$ and $j+r+1=k$, which are identical. In the second, neither window
+contains an exceptional column, since $r<k$.
+\end{proof}
+
+\begin{theorem}[Identical complete databases]\label{thm:database}
+For every $k\geq0$ and every word $u$ of length $k$, $B_{S_k}(u)=B_{T_k}(u)$.
+Thus the complete database vectors agree, not only their stored thresholded
+subsets.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:windows} bijects the $k+1$ windows: start $0$ maps to start $k$,
+and each start $j>0$ maps to $j-1$. Every candidate for either maximum is
+therefore a candidate of the same value for the other maximum.
+\end{proof}
+
+For preferred-base strings $q,r$ of the same length $n$, define
+$\operatorname{FullCollinear}(q,r,n)$ to mean that there exists a strictly
+increasing map $f:\{0,\ldots,n-1\}\to\{0,\ldots,n-1\}$ with
+$q_i=r_{f(i)}$ for every $i$. This is complete ordered preferred-base matching;
+it is not an assertion that all emissions are error-free under the positive
+probability profile.
+
+\begin{theorem}[No positional decoder from the database]\label{thm:decoder}
+For each $k\geq1$, full collinearity holds for $(s_k,s_k)$ and fails for
+$(s_k,t_k)$. There is no function of the complete database vector that, for
+the fixed query $s_k$, decides full collinearity correctly for every reference
+preferred-base profile of length $2k$.
+\end{theorem}
+\begin{proof}
+The identity map witnesses self-collinearity. A strictly increasing self-map of
+a finite linear order is the identity. At index $k-1$, $s_k$ has preferred base
+$A$ and $t_k$ has preferred base $C$, so complete matching to $t_k$ is impossible.
+A proposed database-only decoder would receive the same input for both profiles
+by Theorem~\ref{thm:database}, yet would need to return different answers.
+\end{proof}
+
+\section{Formal correspondence and limitations}
+Every numbered result has the same hypotheses, conclusion and proof in the
+source-reviewed Lean draft. No compilation, kernel axiom audit, Comparator run
+or NanoDa run was performed. The independent Challenge copies the two definition
+blocks and imports only Mathlib; its 18 proof holes are intentional. The Solution
+imports the proof library and restates exactly those signatures without holes.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.22\linewidth}p{.72\linewidth}@{}}
+\toprule
+Paper result & Lean declarations in namespace \texttt{Collinear}\\
+\midrule
+Lemma~\ref{lem:sites} & \texttt{fresh\_after}, \texttt{fresh\_union}, \texttt{chain\_ordered}\\
+Theorem~\ref{thm:score} & \texttt{chain\_score\_is\_union}\\
+Theorem~\ref{thm:optimal} & \texttt{chain\_le\_dp}, \texttt{dp\_attained}, \texttt{optimum\_exact}\\
+Theorem~\ref{thm:certificate} & \texttt{certified\_table\_exact}\\
+Proposition~\ref{prop:profiles} & \texttt{emit\_pos}, \texttt{emit\_sum}, \texttt{window\_in\_bounds}\\
+Lemma~\ref{lem:windows} & \texttt{shifted\_window}, \texttt{boundary\_window}\\
+Theorem~\ref{thm:database} & \texttt{same\_database}, \texttt{same\_database\_vector}\\
+Theorem~\ref{thm:decoder} & \texttt{full\_collinear\_self}, \texttt{no\_full\_collinear\_shift}, \texttt{no\_database\_decoder}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Python checker uses literal site unions and all predecessor inequalities.
+The finite checks include signed rational gains, repeated anchors, equal query
+starts, overlap boundaries, empty and negative-score instances, and large
+coordinate gaps. Complete word databases were compared for (4) through $k=5$;
+the all-$k$ argument is Theorem~\ref{thm:database}, not an inference from tests.
+
+The original question remains \emph{Partial}. The positive results establish a
+precise position-aware objective and an implementable certifying optimizer.
+They do not establish that this objective improves placement accuracy on long
+reads, choose biologically justified gap penalties, prove statistical consistency,
+or produce calibrated uncertainty. The numerical core is exact for supplied
+rational gains; approximating logarithms changes those supplied gains.
+Realizing arbitrary posterior profile matrices from one particular evolutionary
+tree is not claimed by the counterexample: it concerns the independent-column
+profile input model used by the phylo-$k$-mer construction step. A production
+index must preserve positions and ghost identities and may require more memory.
+The next practical step is a position-retaining IPK adapter and a preregistered
+long-read comparison against the existing RAPPAS/EPIK score.
+
+\paragraph{Authorship and review.}
+The-Anh Vu-Le directed this work. OpenAI Codex agents drafted the mathematics,
+implementation, Lean sources and manuscript, and performed source reviews.
+No human line-by-line review or claim of peer-reviewed novelty is implied.
+
+\begin{thebibliography}{9}\small
+\bibitem{rappas} B. Linard, K. Swenson and F. Pardi.
+Rapid alignment-free phylogenetic identification of metagenomic sequences.
+\emph{Bioinformatics} 35 (2019), 3303--3312.
+\href{https://doi.org/10.1093/bioinformatics/btz068}{doi:10.1093/bioinformatics/btz068}.
+\bibitem{epik} N. Romashchenko et al.
+EPIK: precise and scalable evolutionary placement with informative $k$-mers.
+\emph{Bioinformatics} 39 (2023), btad692.
+\href{https://doi.org/10.1093/bioinformatics/btad692}{doi:10.1093/bioinformatics/btad692}.
+\bibitem{sparse} D. Eppstein, Z. Galil, R. Giancarlo and G. F. Italiano.
+Sparse dynamic programming I: linear cost functions.
+\emph{Journal of the ACM} 39 (1992), 519--545.
+\href{https://doi.org/10.1145/146637.146650}{doi:10.1145/146637.146650}.
+\bibitem{chainer} M. I. Abouelhoda and E. Ohlebusch.
+Chaining algorithms for multiple genome comparison.
+\emph{Journal of Discrete Algorithms} 3 (2005), 321--341.
+\href{https://doi.org/10.1016/j.jda.2004.08.011}{doi:10.1016/j.jda.2004.08.011}.
+\bibitem{overlap} V. M\"akinen and K. Sahlin.
+Chaining with overlaps revisited. \emph{CPM 2020}, LIPIcs 161, 25:1--25:12.
+\href{https://doi.org/10.4230/LIPIcs.CPM.2020.25}{doi:10.4230/LIPIcs.CPM.2020.25}.
+\bibitem{jain} C. Jain, D. Gibney and S. V. Thankachan.
+Algorithms for colinear chaining with overlaps and gap costs.
+\emph{Journal of Computational Biology} 29 (2022), 1237--1251.
+\href{https://doi.org/10.1089/cmb.2022.0266}{doi:10.1089/cmb.2022.0266}.
+\bibitem{rizzo} N. Rizzo and R. Groot Koerkamp.
+Revisiting $O(n\log\log n)$ chaining for anchored edit distance.
+\emph{WABI 2026}, LIPIcs 390, 13:1--13:20.
+\href{https://doi.org/10.4230/LIPIcs.WABI.2026.13}{doi:10.4230/LIPIcs.WABI.2026.13}.
+\end{thebibliography}
+\end{document}
