@@ -139,12 +139,12 @@ theorem displays_join_left (t : Tree A) (d : Tree B) (a b c : A) :
       · simpa [leaves,leaves_map_iff] using ha
       · simpa [leaves,leaves_map_iff] using hb
       · simpa [leaves,leaves_map_iff] using hc
-    · exact (displays_map_iff Sum.inl Sum.inl_injective t a b c).mp ⟨u,hu,ha,hb,hc⟩
+    · exact (displays_map_iff (Sum.inl : A → A ⊕ B) Sum.inl_injective t a b c).mp ⟨u,hu,ha,hb,hc⟩
     · have hbad := subtree_leaves hu ha
       exfalso
       simpa [leaves_map_iff] using hbad
   · intro h
-    rcases (displays_map_iff Sum.inl Sum.inl_injective t a b c).mpr h with ⟨u,hu,ha,hb,hc⟩
+    rcases (displays_map_iff (Sum.inl : A → A ⊕ B) Sum.inl_injective t a b c).mpr h with ⟨u,hu,ha,hb,hc⟩
     exact ⟨u,Or.inr (Or.inl hu),ha,hb,hc⟩
 
 end MinSGTGap

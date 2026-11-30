@@ -35,7 +35,9 @@ theorem cohort_one (g s t : ℝ) :
   have hd (x : ℝ) : HasDerivAt (fun a : ℝ => -Real.exp (-(g * a)))
       (g * Real.exp (-(g * x))) x := by
     have h : HasDerivAt (fun a : ℝ => -(g * a)) (-g) x := by
-      simpa using ((hasDerivAt_id x).const_mul g).neg
+      have hneg := ((hasDerivAt_id x).const_mul g).neg
+      change HasDerivAt (fun a : ℝ => -(g * a)) (-(g * 1)) x at hneg
+      simpa only [mul_one] using hneg
     convert h.exp.neg using 1 <;> ring
   have hc : Continuous (fun a : ℝ => g * Real.exp (-(g * a))) := by fun_prop
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt

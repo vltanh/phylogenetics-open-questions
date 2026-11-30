@@ -60,7 +60,7 @@ theorem all_positive {V : Type*} {s t : V} {P : V → V → Prop}
   have key : ∀ n : ℕ, ∀ v : V, r v = n → sgn v = true := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro v hv
       by_cases hvs : v = s
       · subst v
@@ -160,14 +160,16 @@ theorem glue_path {V : Type*} {s t : V} {P : V → V → Prop}
   · obtain ⟨r,b,hr,hm⟩ := hp.ranked
     refine ⟨fun a => a.1.val * b + r a.2, 3*b, ?_, ?_⟩
     · rintro ⟨i,u⟩
-      have h := hr u
-      fin_cases i <;> norm_num <;> omega
+      change i.val * b + r u < 3 * b
+      calc
+        i.val * b + r u < i.val * b + b := Nat.add_lt_add_left (hr u) _
+        _ = (i.val + 1) * b := by rw [Nat.add_mul, Nat.one_mul]
+        _ ≤ 3 * b := Nat.mul_le_mul_right b i.isLt
     · rintro ⟨i,u⟩ ⟨j,v⟩ h
       rcases h with ⟨hij,hp'⟩ | hb
       · change i = j at hij
         subst j
-        have hlt := hm u v hp'
-        omega
+        exact Nat.add_lt_add_left (hm u v hp') _
       · rcases hb with ⟨ha,hb⟩ | ⟨ha,hb⟩ <;>
           simp only [Prod.mk.injEq] at ha hb
         · rcases ha with ⟨hi,hu⟩

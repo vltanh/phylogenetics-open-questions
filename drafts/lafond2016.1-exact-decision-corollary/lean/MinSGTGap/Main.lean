@@ -135,7 +135,7 @@ theorem approximation_transfer (H : SimpleGraph V) (n : ℕ) (v₀ : V)
       (2 * ((n+1 : ℕ) : ℝ)) * (α * ((χ : ℝ) + 1/2)) := by
     nlinarith
   have hkhalf : (k : ℝ) ≤ α * ((χ : ℝ) + 1/2) :=
-    (mul_le_mul_left (by positivity : (0 : ℝ) < 2 * ((n+1 : ℕ) : ℝ))).mp hproduct
+    (mul_le_mul_iff_of_pos_left (mul_pos (by norm_num) hKR)).mp hproduct
   refine ⟨k,hk,?_⟩
   nlinarith
 

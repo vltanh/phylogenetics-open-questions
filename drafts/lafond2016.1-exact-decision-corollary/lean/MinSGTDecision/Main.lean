@@ -12,7 +12,7 @@ theorem exact_budget_iff (H : SimpleGraph V) (n : ℕ) (v₀ : V)
     (hgap : baseBound (Fintype.card V) h < 2 * (n+1))
     (k : ℕ) :
     Colorable H k ↔
-      ∃ u : Tree (Sum (V × Bool) Path), FullFeasible H n v₀ u ∧
+      ∃ u : MinSGTGap.Tree (Sum (V × Bool) Path), FullFeasible H n v₀ u ∧
         dlCost (fullAddress (n+1) address) u ≤
           2 * ((n+1 : ℕ) : ℤ) * k + (baseBound (Fintype.card V) h : ℤ) + 3 := by
   constructor
@@ -32,9 +32,7 @@ theorem exact_budget_iff (H : SimpleGraph V) (n : ℕ) (v₀ : V)
     obtain ⟨color, hproper⟩ := hj
     refine ⟨fun v => Fin.castLE hjk (color v), ?_⟩
     intro v w hvw heq
-    apply hproper v w hvw
-    apply Fin.ext
-    exact congrArg Fin.val heq
+    exact hproper v w hvw (Fin.castLE_injective hjk heq)
 
 theorem optimal_window (H : SimpleGraph V) (n : ℕ) (v₀ : V)
     (address : V × Bool → Path)
@@ -43,8 +41,8 @@ theorem optimal_window (H : SimpleGraph V) (n : ℕ) (v₀ : V)
     (hgap : baseBound (Fintype.card V) h < 2 * (n+1))
     (χ : ℕ) (hχ : Colorable H χ)
     (hmin : ∀ j : ℕ, Colorable H j → χ ≤ j)
-    (u : Tree (Sum (V × Bool) Path)) (hu : FullFeasible H n v₀ u)
-    (hopt : ∀ w : Tree (Sum (V × Bool) Path), FullFeasible H n v₀ w →
+    (u : MinSGTGap.Tree (Sum (V × Bool) Path)) (hu : FullFeasible H n v₀ u)
+    (hopt : ∀ w : MinSGTGap.Tree (Sum (V × Bool) Path), FullFeasible H n v₀ w →
       dlCost (fullAddress (n+1) address) u ≤ dlCost (fullAddress (n+1) address) w) :
     2 * ((n+1 : ℕ) : ℤ) * χ + 3 ≤ dlCost (fullAddress (n+1) address) u ∧
     dlCost (fullAddress (n+1) address) u <
@@ -64,8 +62,8 @@ theorem exact_extraction (H : SimpleGraph V) (n : ℕ) (v₀ : V)
     (hgap : baseBound (Fintype.card V) h < 2 * (n+1))
     (χ : ℕ) (hχ : Colorable H χ)
     (hmin : ∀ j : ℕ, Colorable H j → χ ≤ j)
-    (u : Tree (Sum (V × Bool) Path)) (hu : FullFeasible H n v₀ u)
-    (hopt : ∀ w : Tree (Sum (V × Bool) Path), FullFeasible H n v₀ w →
+    (u : MinSGTGap.Tree (Sum (V × Bool) Path)) (hu : FullFeasible H n v₀ u)
+    (hopt : ∀ w : MinSGTGap.Tree (Sum (V × Bool) Path), FullFeasible H n v₀ w →
       dlCost (fullAddress (n+1) address) u ≤ dlCost (fullAddress (n+1) address) w) :
     ∃ j : ℕ, Colorable H j ∧ j = χ ∧
       2 * ((n+1 : ℕ) : ℤ) * j + 3 ≤ dlCost (fullAddress (n+1) address) u := by

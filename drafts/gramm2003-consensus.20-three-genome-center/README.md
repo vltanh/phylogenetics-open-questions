@@ -12,4 +12,4 @@ The proof starts with the *tight-bound decision problem* in Bryant (1998), Lemma
 - `lean/palomar/ThreeCenter/{formalization.yaml,comparator.json}`: draft submission metadata/configuration.
 - `lean/scripts/Audit.lean`: axiom-audit commands.
 
-Run `python3 checks/verify.py` from this directory. Lean draft is source-reviewed, **not compiled**; the graph/weight correspondence and complexity-theoretic reduction are mathematical manuscript proofs, not formal computational-complexity declarations. No claim of Lean kernel verification, schema validation, Palomar acceptance, or NanoDa verification. The package follows the repository's Fischer reference layout; manuscript is LaTeX source, not a compiled PDF. 
+Run `python3 checks/verify.py` from this directory. All 13 Lean targets passed the pinned build, local standard-axiom audit, and default-kernel Comparator. The manuscript proves the signed-genome encoding and the complexity reduction. NanoDa replay is pending.

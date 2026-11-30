@@ -43,7 +43,7 @@ theorem prefix_eq_of_length {p q : Path} (h : p <+: q)
     (hlen : p.length = q.length) : p = q := by
   rcases h with ⟨z,rfl⟩
   have hzlen : z.length = 0 := by simpa using hlen.symm
-  have hz : z = [] := List.length_eq_zero.mp hzlen
+  have hz : z = [] := by cases z <;> simp_all
   simp [hz]
 
 theorem prefix_head {p q : Path} (h : p <+: q) (hp : p ≠ []) : p.head? = q.head? := by
@@ -108,7 +108,7 @@ theorem lca_prefix_leaf (address : A → Path) {t : Tree A} {a : A}
   | leaf x =>
     have hax : a = x := by simpa [leaves] using ha
     subst a
-    exact ⟨[],by simp⟩
+    exact ⟨[], by simp [lca]⟩
   | fork l r ihl ihr =>
     rcases Finset.mem_union.mp ha with hl | hr
     · exact prefix_trans (lcp_prefix_left _ _) (ihl hl)

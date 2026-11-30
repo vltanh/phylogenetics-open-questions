@@ -9,7 +9,7 @@ Primary mathematical source: David Bryant, *The complexity of the breakpoint med
 Related literature:
 - Cunha et al., 2020, https://doi.org/10.1016/j.dam.2019.04.002 — closest-genome complexity; compare model and number of genomes.
 - Bulteau et al., *Sorting by Multi-Cut Rearrangements*, Algorithms 14(6), 169 (2021), https://doi.org/10.3390/a14060169 — directed unsigned breakpoint formulation, not the signed fixed-end formulation here.
-- Cunha, Sau and Souza (2024), Section 4.1 — cyclic role-balancing in median-to-closest reductions for other rearrangement distances; credit the general technique. In the signed breakpoint setting the key extra step is forcing the inter-copy bridges by saturation and showing positivity.
+- Cunha, Sau and Souza (2024), Theorem 5.1, https://doi.org/10.1186/s13015-024-00269-z — cyclic role-balancing in median-to-closest reductions for other rearrangement distances; credit the general technique. In the signed breakpoint setting the key extra step is forcing the inter-copy bridges by saturation and showing positivity.
 
 Targeted searches for signed breakpoint center/closest, three inputs, hardness, fixed endpoints, and median-to-center reductions did not locate a prior proof of this precise signed-three result. This is a provisional novelty statement, not an exhaustive publication-priority certification.
 

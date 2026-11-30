@@ -35,6 +35,7 @@ theorem colorPiece_profile (address : V × Bool → Path)
   have hroot : lca address (colorPiece halves c) = [] := lcp_different_heads (hh false) (hh true)
   refine ⟨hroot,?_⟩
   change (frontier address (.fork _ _)).length = 2
+  change lca address (.fork _ _) = [] at hroot
   rw [frontier,if_pos hroot,frontier_singleton _ _ (hn false),frontier_singleton _ _ (hn true)]
   rfl
 
@@ -82,7 +83,7 @@ theorem color_witness (H : SimpleGraph V) (address : V × Bool → Path)
   have hf := frontier_bind_length address skeleton (colorPiece halves) 2
     (fun c _ => (hp c).1) (fun c _ => (hp c).2)
   rw [leaf_count skeleton hs] at hf
-  exact ⟨hv,hfull,hg,hr,by simpa [Nat.mul_comm] using hf⟩
+  exact ⟨hv,hfull,hg,hr,by simpa [colorWitness, Nat.mul_comm] using hf⟩
 
 /-- Every proper k-coloring yields an actual feasible old-gene tree with at
 most 2k frontier clades. Finite class trees are constructed inside the proof. -/

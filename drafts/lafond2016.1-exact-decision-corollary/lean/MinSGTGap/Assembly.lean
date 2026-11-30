@@ -103,7 +103,8 @@ theorem frontier_bind_length (address : A → Path) (s : Tree C) (f : C → Tree
     have hr : ∀ c ∈ leaves r, c ∈ leaves (.fork l r) := fun c hc => Finset.mem_union.mpr (Or.inr hc)
     have il := ihl (fun c hc => hroot c (hl c hc)) (fun c hc => hf c (hl c hc))
     have ir := ihr (fun c hc => hroot c (hr c hc)) (fun c hc => hf c (hr c hc))
-    have hn := lca_bind_root address (.fork l r) f hroot
+    have hn : lca address (.fork (bindTrees l f) (bindTrees r f)) = [] :=
+      lca_bind_root address (.fork l r) f hroot
     change (frontier address (.fork (bindTrees l f) (bindTrees r f))).length = _
     rw [frontier,if_pos hn,List.length_append,il,ir]
     simp only [internalCount]

@@ -14,7 +14,7 @@ theorem lower_symmetric (C : Formula I J) : Symmetric (lower C) := by
 theorem lower_range (C : Formula I J) (x y : Taxon I J) :
     0 ≤ lower C x y ∧ lower C x y ≤ 20 := by
   classical
-  cases x <;> cases y <;> simp only [lower] <;> split_ifs <;> norm_num
+  cases x <;> cases y <;> simp only [lower] <;> (try split_ifs) <;> norm_num
 
 theorem lower_diagonal (C : Formula I J) (x : Taxon I J) : lower C x x = 0 := by
   classical
@@ -134,7 +134,7 @@ theorem soundness (C : Formula I J) (hC : DistinctVars C)
   let x : Fin 3 → Taxon I J := fun k => lit (C j k)
   let q : Fin 3 → Taxon I J := fun k => cl j k
   have hx (k : Fin 3) : x k = f (C j k).1 := by
-    simp [x, f, hn k]
+    exact congrArg lit (Prod.ext rfl (hn k))
   have xs (k l : Fin 3) (hkl : k ≠ l) : 22-2*δ ≤ D (x k) (x l) := by
     rw [hx, hx]
     exact sep _ _ (hC j k l hkl)
@@ -213,7 +213,7 @@ theorem star_four (a b c d : Point I)
   by_cases h₁ : a.1 = b.1 <;> by_cases h₂ : a.1 = c.1 <;>
     by_cases h₃ : a.1 = d.1 <;> by_cases h₄ : b.1 = c.1 <;>
     by_cases h₅ : b.1 = d.1 <;> by_cases h₆ : c.1 = d.1 <;>
-    simp_all only [if_pos, if_neg] <;> try (exfalso; aesop)
+    simp_all only [if_pos, if_neg] <;> try (exfalso; aesop (config := { terminal := true }))
   all_goals
     simp only [abs_eq_max_neg, max_def]
     split_ifs <;> linarith
@@ -271,8 +271,9 @@ theorem completeness_layout (C : Formula I J) (hC : DistinctVars C)
       lower C (cl j k) (lit l) ≤ W (cl j k) (lit l) ∧
         W (cl j k) (lit l) ≤ lower C (cl j k) (lit l)+4+0 := by
     by_cases hk : k = pivot j
-    · by_cases ht : Target C j k l <;> by_cases hl : l.2 = bad l.1 <;>
-        norm_num [lower, W, witness, point, starDist, hk, ht, hl]
+    · subst k
+      by_cases ht : Target C j (pivot j) l <;> by_cases hl : l.2 = bad l.1 <;>
+        norm_num [lower, W, witness, point, starDist, ht, hl]
     · let t := other (pivot j) k
       have hts := other_spec (pivot j) k (Ne.symm hk)
       have htk : t ≠ k := hts.2
@@ -306,7 +307,7 @@ theorem completeness_layout (C : Formula I J) (hC : DistinctVars C)
         simp [lower, W, witness, starDist]
       · by_cases hk : k = pivot j
         · have hl : l ≠ pivot j := by simpa [← hk] using Ne.symm hkl
-          norm_num [lower, W, witness, point, starDist, hkl, hk, hl]
+          norm_num [lower, W, witness, point, starDist, hkl, hk, hl, Ne.symm hl]
         · by_cases hl : l = pivot j
           · norm_num [lower, W, witness, point, starDist, hkl, hk, hl]
           · have ho := other_injective (pivot j) k l hk hl hkl
@@ -344,7 +345,7 @@ theorem completeness_layout (C : Formula I J) (hC : DistinctVars C)
 
 theorem witness_nonneg_radius (C : Formula I J) (bad : I → Bool) (p : J → Fin 3)
     (x : Taxon I J) : 0 ≤ (point C bad p x).2 := by
-  cases x <;> simp only [point] <;> split_ifs <;> norm_num
+  cases x <;> simp only [point] <;> (try split_ifs) <;> norm_num
 
 theorem witness_four (C : Formula I J) (bad : I → Bool) (p : J → Fin 3) :
     FourPoint (witness C bad p) := by
