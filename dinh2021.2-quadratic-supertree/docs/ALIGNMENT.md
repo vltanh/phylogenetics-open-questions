@@ -23,7 +23,7 @@ The key lower-bound theorem does **not** assume a positive-volume separated cap.
 
 The measurable chart hypothesis `map chart (volume.restrict patch) ≤ μ` says the observation measure contains the coordinate volume. The two distance identities say both nearby parameters and the observation patch are in one Euclidean orthant. These are exactly the BHV background facts used in the paper. They are not assertions of the desired information conclusion.
 
-The global theorem separates these issues explicitly: local restricted truths are interior; the finite family of masks has fixed positive scales; compactness supplies a positive information gap away from truth; one quartet is selected for each candidate; restriction Lipschitzness transfers that quartet gap to each locus that contains it. It makes no assumption that a larger-leaf observation restricted to a quartet has the quartet-model law.
+The global theorem separates these issues explicitly: local restricted truths are interior; the observation measure has full support on its space; the finite family of masks has fixed positive scales; compactness supplies a positive information gap away from truth; one quartet is selected for each candidate; restriction Lipschitzness transfers that quartet gap to each locus that contains it. It makes no assumption that a larger-leaf observation restricted to a quartet has the quartet-model law.
 
 ## Reviews and checks performed
 

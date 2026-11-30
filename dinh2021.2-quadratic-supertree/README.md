@@ -14,7 +14,7 @@ The estimator searches the entire compact BHV parameter space, including other t
 
 ## Precise scope
 
-Fix arbitrary finite `n ≥ 4`, unrooted BHV trees with pendant lengths, bounded parameter edges, and a binary true tree with every branch positive. Input masks have at least four taxa. Each leaf set has one fixed positive inverse scale `β_L`. Observation caps contain every candidate restriction and leave the restricted truth inside its maximal orthant and cap. This matters because restricting a tree can add edge lengths.
+Fix arbitrary finite `n ≥ 4`, unrooted BHV trees with pendant lengths, bounded parameter edges, and a binary true tree with every branch positive. Input masks have at least four taxa. Each leaf set has one fixed positive inverse scale `β_L`. Observation caps contain every candidate restriction and leave the restricted truth inside its maximal orthant and cap. The observation measure has full support, as for the usual union of capped full BHV orthants. This matters because restricting a tree can add edge lengths, and global identifiability uses full support.
 
 The local result is `c d² ≤ H² ≤ KL ≤ C d²`. Its proof uses two fixed observation balls, so the normalizing constant may depend on the candidate tree. The all-topology likelihood argument uses a finite cover and actual independent product laws. No projective consistency across leaf-set distributions is assumed.
 

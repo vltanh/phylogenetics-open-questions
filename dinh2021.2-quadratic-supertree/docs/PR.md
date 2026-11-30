@@ -11,7 +11,7 @@ The repository audit screened fetched branch/history paths and all 286 existing 
 - Include an additive global likelihood optimization tolerance in a finite-data tail bound.
 - Show that the effective-sample power `m_k^(-1/2)` is sharp up to the logarithm by a genuine missing-pendant-taxon experiment.
 
-The result assumes fixed finite taxon count, positive true branches, masks of at least four taxa, fixed positive scales per leaf set, and observation caps containing all restricted candidates with the truth interior. Singular truths, other error families, removing the logarithm, and an efficient likelihood optimizer remain open.
+The result assumes fixed finite taxon count, positive true branches, masks of at least four taxa, fixed positive scales per leaf set, and observation caps containing all restricted candidates with the truth interior and a full-support observation measure. Singular truths, other error families, removing the logarithm, and an efficient likelihood optimizer remain open.
 
 ## Deliverables and verification
 
