@@ -1,0 +1,374 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{xcolor,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\QQ}{\mathcal Q}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\xor}{\mathbin\oplus}
+\newcommand{\SP}{\operatorname{SP}}
+\newcommand{\word}{\operatorname{word}}
+\newcommand{\supp}{\operatorname{supp}}
+\title{Circular orders beyond outer-labeled planarity:\\
+displayed-tree recognition, exact ambiguity, and positive mixtures}
+\author{The-Anh Vu-Le\thanks{AI-assisted research draft. Mathematical and implementation checks are described in Section~\ref{sec:status}. The Lean sources have been reviewed as source, but have not been compiled or kernel-checked.}}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A binary phylogenetic network may have exponentially many displayed trees.
+We compute all circular orders common to those trees directly from its directed acyclic graph.
+For a network with $n$ taxa and $v$ vertices, a shared four-token quartet oracle and a signed graph on $n-2$ tree vertices give an $O(v^4)$ recognition algorithm, an obstruction when no order exists, and exactly $2^{c-1}$ orders when the signed graph has $c$ components.
+This supplies an explicit, parameter-independent extension of blob order to networks without outer-labeled planar embeddings.
+On its domain, the complete order set equals the Kalmanson order set of every strictly positive displayed-tree mean distance.
+Conversely, a fixed order works for every positive displayed-tree parameter choice precisely when it is common to the displayed trees.
+We give finite-error support recovery and a literal family of non-outer-labeled-planar blobs of unbounded level with a unique order.
+The algorithm combines classical circular-split and tree-layout ideas with an implicit network quartet representation; these ingredients are credited separately.
+An uncompiled Lean draft covers the literal tree restriction and rotation reduction, component ambiguity, reflection quotient, and four-point mixture algebra. The graph oracle and graph-to-model bridge have handwritten proofs and independent finite checks.
+\end{abstract}
+
+\paragraph{Status.}
+\textbf{Question status: Claimed. Formalization status: Partial.}
+The manuscript proposes a complete mathematical answer to the existential request for a meaningful extension beyond outer-labeled planarity: it gives an extension, proves agreement on the original class, recognizes its full domain, and establishes its parameter-uniform data meaning.
+The graph arguments remain handwritten; only the stated finite tree and algebraic targets have complete, uncompiled Lean source proofs.
+No kernel verification or independent human acceptance is claimed.
+
+\section{The extension and the recognition theorem}
+
+Rhodes, Ba\~nos, Xu and An\'e prove that an outer-labeled planar blob has a unique order of its articulation nodes, and that quartet information identifies that order~\cite{rhodes}.
+They also exhibit non-outer-labeled-planar funnels with the biological data of a sunlet, motivating a broader notion of order.
+We address the catalogue question \texttt{rhodes2025.7} by giving such a notion together with a network-level recognition algorithm, its exact ambiguity, and its statistical meaning under a specified model.
+
+All networks here are finite rooted binary directed acyclic graphs: the root has degrees $(0,2)$, each labeled leaf $(1,0)$, each other tree vertex $(1,2)$, and each hybrid $(2,1)$.
+There are no parallel arcs, and leaves carry distinct taxa.
+A \emph{switching} selects one incoming arc at every hybrid; take the minimal undirected subtree spanning the labeled leaves, then suppress unlabeled degree-two vertices. This also removes any unary root stem and gives an unrooted binary tree.
+Different switchings may give the same tree.
+Let $\TT(N)$ be the nonempty set of resulting trees, and $\QQ_N(A)$ the set of their quartet topologies on a four-taxon set $A$.
+An induced rooted restriction and a restriction of a switching give the same quartet profile, since compatible parent choices extend to every other hybrid.
+
+A circular order is taken modulo rotation and reflection.
+A tree is compatible with an order if every edge split has its two parts consecutive in that order.
+Equivalently it admits a plane embedding with that leaf order.
+
+\begin{definition}
+The \emph{displayed-tree order set} of $N$ is
+\[
+ \CC(N)=\{\sigma:\text{every }T\in\TT(N)\text{ is compatible with }\sigma\}.
+\]
+The network is \emph{displayed-tree circular} if this set is nonempty.
+For a blob, use one representative taxon from each of its taxon blocks and apply the same definition to the induced network.
+\end{definition}
+
+Different representatives of a block change only the paths and attached subnetworks outside the blob, which reduce to pendant paths on these representatives. Thus the blob definition is independent of the representatives. It addresses the circular order of blocks; it does not infer an explicit embedding of the blob.
+
+\begin{theorem}[Recognition and complete ambiguity]\label{thm:main}
+Let $N$ have $n\ge4$ taxa and $v$ vertices. One can compute, in $O(v^4)$ time and space, a signed multigraph $G_N$ on the $n-2$ internal vertices of one displayed unrooted tree such that:
+\begin{enumerate}
+\item $\CC(N)$ is nonempty exactly when the edge equations of $G_N$ are consistent over $\F$.
+\item If inconsistent, an odd-parity closed walk certifies failure. Each edge is labeled by a displayed quartet; its display can be checked by the quartet oracle, or certified by two directed forks.
+\item If consistent and $G_N$ has $c$ components, then $|\CC(N)|=2^{c-1}$. A solution plus one bit per component describes every order; fixing one component removes reflection. In particular the order is unique exactly when $c=1$.
+\item After preprocessing, all distinct orders can be output with $O(n)$ delay per order.
+\end{enumerate}
+The construction never enumerates the switchings.
+\end{theorem}
+
+Sections~\ref{sec:oracle}--\ref{sec:mainproof} prove the theorem. The signed graph depends on the initial displayed tree and its reference embedding; its feasibility and the resulting order set do not.
+This is a recognition algorithm on a supplied network, rather than an algorithm to reconstruct an arbitrary network from genomic data.
+
+\paragraph{Relation to existing methods.}
+Circularity of an explicitly listed split system, PC-tree representations, signed-graph feasibility, and the circularity of a positive sum of compatible tree metrics are established background.
+Two-tree planar layouts and their flip counts are treated by Liu~\cite{liu23,liu26}; network tanglegram layout is a different optimization problem~\cite{scornavacca}.
+We do not claim these facts as new.
+The contribution is the direct reduction from an arbitrary rooted network, whose tree family is implicit, to $O(n^4)$ concrete rotation equations, together with its exact parameter-uniform interpretation and constructive non-outer-labeled-planar examples.
+The quartet oracle is a specialized frontier version of the classical fixed-number disjoint-path method in DAGs~\cite{fhw}.
+
+\section{A quartet oracle without switching enumeration}\label{sec:oracle}
+
+A directed fork for $a,b$ consists of paths from a vertex $s$ to $a$ and to $b$ meeting only at $s$.
+Two forks are disjoint if their entire vertex sets are disjoint, including their roots.
+
+\begin{lemma}[Switching--fork bridge]\label{lem:fork}
+A network displays $ab\mid cd$ if and only if it contains disjoint directed forks for $a,b$ and for $c,d$.
+\end{lemma}
+\begin{proof}
+In a switching tree displaying $ab\mid cd$, the undirected paths $a$--$b$ and $c$--$d$ are disjoint. Each is the union of two directed paths from its least common ancestor, giving the forks in the original graph before suppression.
+Conversely, within one fork no hybrid needs two incoming arcs, because the paths are internally disjoint and diverge at a tree vertex. The two forks are disjoint, so their parent requirements are compatible. Select those parents and any parent at every other hybrid. The result is a spanning rooted arborescence before pruning: following parents reaches the unique root because the graph is acyclic. Both forks survive pruning. Their disjoint undirected leaf-to-leaf paths imply the quartet $ab\mid cd$. The paths connecting the fork roots to the root need not be disjoint.
+\end{proof}
+
+\begin{proposition}[Shared four-token oracle]\label{prop:oracle}
+The disjoint-fork answers for \emph{all} four-leaf queries in a binary rooted DAG can be computed in $O(v^4)$ total time and space. A witness for an affirmative query can be recovered in $O(v)$ further time.
+\end{proposition}
+\begin{proof}
+Choose a strictly increasing topological rank along arcs.
+Place four tokens at $a,b,c,d$, pairing the first two and the last two.
+A pair is either open, with two distinct active tokens, or closed, represented by its meeting root and a sentinel.
+At each step select the active token of greatest rank and move it to an incoming neighbor.
+If that neighbor is occupied by the other pair, including the frozen root of a closed pair, reject the move.
+If it is the mate's position, close the pair and freeze the meeting root.
+Otherwise move the token normally. Accept when both pairs are closed.
+
+Here is the invariant that permits forgetting all traversed vertices except the current tokens. When an active token leaves a vertex $x$, all other active tokens have smaller rank than $x$. Their later positions have smaller rank still; hence none can subsequently revisit $x$. The moving token also cannot revisit $x$. If $x$ becomes the meeting root of a completed pair, it remains stored, since it can have smaller rank than tokens of the other pair. Thus current-position collision checks exclude every intersection of the two reconstructed forks and every intersection of the two arms before their intended meeting.
+This proves soundness, including collisions with previously traversed paths.
+
+For completeness, follow any disjoint witness forks backwards. Until a pair meets, an active token at its prescribed fork root cannot be the greatest-rank active token: its unfinished mate is strictly below that root in the directed fork and therefore has greater rank. Consequently the search can follow the witnesses until both pairs close. No prescribed step encounters a forbidden collision.
+
+There are at most $(v+1)^4$ states, including the two closed-pair sentinels. Each has at most two transitions, since indegree is at most two. Every transition decreases the sum of active ranks or closes a pair, so there is no state cycle.
+Crucially, the recurrence uses only the four stored positions: the indices retain pair identity, a sentinel records a closed pair, and its first position retains the frozen root. It does not refer to the initial taxa or to any query-specific forbidden set. The invariant shows why different past paths reaching the same state do not affect any continuation: every forgotten vertex has rank greater than every remaining active position.
+Consequently a \emph{single} memo table serves all queries. Each state is evaluated at most once in total, and there are only $3\binom n4=O(v^4)$ query initializations. This proves the total bound. An explicit stack evaluates the acyclic recurrence. Store one successful next state to recover the four paths; each of four tokens makes at most $v-1$ moves, giving $O(v)$ witness time. This is the usual DAG frontier principle specialized to two forks with initially unspecified meeting roots.
+\end{proof}
+
+The prototype uses one shared table and an explicit search stack. Its returned negative certificate is a signed closed walk with quartet labels; rerunning the oracle verifies those labels. Recovering explicit path witnesses is optional and is not currently exported by the command-line interface.
+
+\section{Literal tree rotations and quartet equations}\label{sec:rotations}
+
+\begin{lemma}[Quartets test a tree order]\label{lem:quartets}
+A circular order is compatible with a binary tree if and only if none of the tree's displayed quartets crosses that order.
+\end{lemma}
+\begin{proof}
+For a cyclic four-tuple $(a,b,c,d)$, the crossing quartet is $ac\mid bd$.
+If an edge split is not consecutive, choose $a,c$ on one side and $b,d$ on the other in alternating cyclic positions. The tree displays $ac\mid bd$, a crossing quartet.
+Conversely, the internal edge of a displayed quartet comes from an edge of the full tree separating its two pairs. If this quartet crosses, that split cannot be consecutive.
+\end{proof}
+
+Fix a displayed tree $T_0$ and a distinguished leaf $a_0$. Root the remaining tree at the neighbor of $a_0$, so it has $n-1$ leaves and exactly $n-2$ binary internal vertices. Let $V$ be precisely those internal vertices. Order the children at each vertex arbitrarily. For $b:V\to\F$, reverse the two children at $u$ exactly when $b_u=1$; let $w_b$ be the resulting leaf word. The resulting circle is $(a_0,w_b)$.
+
+For a quartet set $A$, let $q_0(A)$ be the topology of $T_0|A$, $m_0(A)$ its crossing topology in the reference circle, and $u_A,v_A$ its two unrooted branch vertices in $T_0$.
+These remain literal vertices of the tree after restriction; degree-two vertices do not receive new rotation variables.
+
+\begin{lemma}[Pruning commutes with rotations]\label{lem:prune}
+Prune an ordered tagged binary tree to a selected leaf subset, suppressing nodes with just one surviving child. Its rotated leaf word is the subsequence of the full rotated word on those leaves.
+\end{lemma}
+\begin{proof}
+At a leaf the claim is immediate. At an internal node, restriction either removes both children, retains just one, or retains both. In the last case filtering commutes with concatenation in either child order; the other cases remove the empty word. Induction proves the statement.
+\end{proof}
+
+\begin{theorem}[Rotation reduction]\label{thm:rotation}
+For any quartet $q$ on $A$, compatibility with the circle $(a_0,w_b)$ is equivalent to
+\begin{equation}\label{eq:xor}
+ q=q_0(A)\quad\text{or}\quad b_{u_A}\xor b_{v_A}=\boldsymbol1\{q=m_0(A)\}.
+\end{equation}
+Consequently any finite collection of quartet requirements on $T_0$ is equivalent to the equations in~\eqref{eq:xor} for the requirements distinct from $q_0(A)$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:prune} reduces the assertion to four leaves. There are five ordered rooted binary shapes on four leaves; after suppressing the root, each has two branch vertices. The base quartet is allowed at every rotation. For either other quartet, flipping exactly one branch vertex exchanges which topology crosses; flipping both preserves it. Thus the two nonbase topologies respectively require even and odd parity, and the odd one is precisely the crossing topology at the reference assignment.
+This is also a finite proof table: five shapes, all $24$ distinct labelings, eight root-and-branch rotation choices, and three requested topologies. The Lean draft proves the table with ordinary \texttt{decide} and lifts it by the pruning induction; no native evaluator is used.
+
+When $a_0$ is selected, place a dummy binary root above $a_0$ and the rooted remaining tree. It reuses any existing tag $u_0\in V$, adding no variable. Its flip moves $a_0$ from the start to the end of the word, a cyclic shift. When $a_0$ is not selected it is removed by pruning. In either case the quartet test is unchanged. This proves the anchored statement and avoids the extra root variable that would otherwise double the final count.
+\end{proof}
+
+\begin{lemma}[Anchored orders and reflection]\label{lem:anchor}
+Every circle compatible with $T_0$ is $(a_0,w_b)$ for some $b$.
+Two assignments give the same circle precisely when they are equal or differ at every vertex of $V$.
+\end{lemma}
+\begin{proof}
+In a compatible embedding, each of the two child subtrees is an interval of the anchored leaf word. Their order determines the rotation at the parent; recurse to obtain every rotation. Conversely every rotation gives a plane embedding.
+For uniqueness as an oriented word, the two child leaf sets are nonempty and disjoint. Reversing their order changes the first child's block. If two words agree, their root rotations agree, and cancellation of equal-length child words gives the induction in each child. Every vertex of $V$ occurs as a tag, so all its bits are determined. Complementing all bits reverses the word, by induction using reversal of concatenation. Since the anchor is unique, rotation of a circle has already been removed; only reversal remains.
+\end{proof}
+
+\section{The signed graph and proof of recognition}\label{sec:mainproof}
+
+For every four-set $A$ and every $q\in\QQ_N(A)\setminus\{q_0(A)\}$, insert an edge $u_Av_A$ labeled with parity $\boldsymbol1\{q=m_0(A)\}$ and witness quartet $q$.
+Parallel edges with different parities are retained.
+This defines $G_N$. Its vertex set includes all $n-2$ internal vertices, including isolated ones.
+
+\begin{theorem}[Affine ambiguity and obstruction]\label{thm:affine}
+For any finite signed graph on a nonempty vertex set $V$, let $S$ be the set of satisfying bit assignments and let $c$ be its number of connected components.
+If $f\in S$, then
+\[
+ S\longleftrightarrow\{h:\pi_0(G)\to\F\},\qquad
+ b_u=f_u\xor h([u])
+\]
+is a bijection. Hence $|S|=2^c$, and the assignments satisfying $b_{u_0}=0$ number $2^{c-1}$.
+An odd-parity closed walk rules out $S\ne\varnothing$; if no such walk exists, breadth-first propagation constructs a solution.
+\end{theorem}
+\begin{proof}
+Two solutions have equal bit differences across each edge, so their difference is constant on each connected component. Adding an arbitrary component-constant bit preserves all edge equations, giving the inverse maps.
+Global complementation preserves all equations and changes $b_{u_0}$, pairing the solutions into two equal sets.
+Summing edge equations around a closed walk gives zero on the left, so an odd parity is impossible. Conversely choose a root in each component, assign it zero, and propagate along a spanning tree. A conflicting nontree edge, together with its two tree paths, gives an odd-parity closed walk. If there is no conflict the propagated values solve every edge.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose one switching, prune its tree, and root it at the distinguished leaf. Precompute the depth and least common ancestor (LCA) of every pair of tree vertices in $O(n^2)$ time: in increasing-depth row and column order, the LCA of unequal $u,w$ is the previously computed LCA of the deeper vertex's parent and the other vertex. Equal vertices have themselves as LCA. The prototype's elementary pruning step takes at most $O(v^2)$ time.
+For a four-set, the unweighted distances from this table determine $q_0$ by the four-point rule in constant time. Among its six pairwise LCAs, the two deepest distinct vertices are $u_A,v_A$: the third possible LCA is the root of the induced rooted four-leaf tree, which is suppressed on unrooting, or is the distinguished leaf itself if it belongs to the four-set. The other two are the retained branch vertices. Thus their lookup also takes constant time. Reference positions of the four leaves determine $m_0$ in constant time.
+Use the single shared oracle table of Proposition~\ref{prop:oracle} for the two possible nonbase topologies on each four-set.
+By Lemma~\ref{lem:quartets}, being compatible with all the trees is exactly satisfying all the displayed-quartet tests. Theorem~\ref{thm:rotation} turns those literal tests into the signed graph equations. Lemma~\ref{lem:anchor} supplies every candidate order, while Theorem~\ref{thm:affine} and the same lemma identify its exact reflection quotient. This proves existence, the obstruction, and the count.
+There are at most $2\binom n4$ signed edges. The entire collection of quartet searches takes $O(v^4)$ time and space, and the signed graph construction and solution take $O(n^4)$ more. Since $n\le v$, the total is $O(v^4)$. Enumerate component bits with one fixed and traverse the tree with an explicit stack, appending each leaf once, to output the corresponding word in $O(n)$ time.
+\end{proof}
+
+\begin{corollary}[Agreement with outer-labeled planar blob order]\label{cor:extension}
+For an outer-labeled planar binary blob, the displayed-tree order set on its taxon blocks consists of its unique embedding order.
+\end{corollary}
+\begin{proof}
+Every displayed tree inherits that order from an embedding, giving membership. Conversely, its displayed quartets give exactly the quartet-order information of Lemma~5.1 and Corollary~5.2 of~\cite{rhodes}. Theorem~5.3 there says that this information determines the embedding order. For fewer than four blocks there is just one circular order.
+\end{proof}
+
+\section{The parameter-uniform meaning of the order set}\label{sec:distance}
+
+For distinct taxa $a,b,c,d$, write $S_{ab|cd}=D(a,b)+D(c,d)$, and analogously for the other two topologies.
+An order $\sigma$ is \emph{Kalmanson for $D$} if on each cyclic four-tuple $(a,b,c,d)$,
+\[
+ S_{ac|bd}\ge S_{ab|cd},\qquad S_{ac|bd}\ge S_{ad|bc}.
+\]
+This is the classical fixed-order condition for a circular metric~\cite{forcey}.
+
+\begin{lemma}[Exact four-point mixture identity]\label{lem:mixture}
+Let finitely many positive-weight quartet tree metrics have topologies $t_i$, internal lengths $\ell_i>0$, and weights $w_i>0$.
+For their sum, there is a common $K$ such that
+\begin{equation}\label{eq:mass}
+ S_j=K-2m_j,\qquad m_j=\sum_{i:t_i=j}w_i\ell_i.
+\end{equation}
+Moreover, $m_j=0$ exactly when topology $j$ is absent. If some topology is absent, the maximum coordinates of $S$ are exactly the absent topologies.
+\end{lemma}
+\begin{proof}
+For one quartet, the sum indexed by its topology is the sum of its four pendant lengths; each other sum adds $2\ell_i$. Sum this identity with weights, absorbing all $2w_i\ell_i$ into $K$. Positivity gives the zero-mass equivalence. An absent topology has sum $K$ and every present one has strictly smaller sum.
+\end{proof}
+
+In the displayed-tree (DT) model, assign strictly positive lengths to all network arcs and probabilities strictly between zero and one to both parents of every hybrid. A switching has the product of its parental probabilities. These weights are positive and sum to one. Suppressed paths add lengths, so all displayed-tree internal lengths are positive.
+
+\begin{theorem}[Order equality at every positive parameter point]\label{thm:metric}
+If $\CC(N)\ne\varnothing$, then for every strictly positive DT parameter choice $\theta$,
+\[
+ \{\sigma:\sigma\text{ is Kalmanson for }D_{N,\theta}\}=\CC(N).
+\]
+Thus the complete displayed-tree order set, including whether it is unique, is identifiable from that population mean distance on this class.
+The same assertion holds for common-inheritance MSC mean distances when substitutions per coalescent unit have a constant value throughout the network.
+\end{theorem}
+\begin{proof}
+A common circle excludes a crossing topology on every four-set. Thus some topology is absent on every four-set. By Lemma~\ref{lem:mixture}, a candidate circle's crossing topology has a maximum sum exactly when it is absent, which is exactly the requirement that no displayed quartet crosses. Apply Lemma~\ref{lem:quartets}.
+For the stated common-inheritance model, condition on the switching. Expected coalescent delay adds the same constant $2\mu$ to every off-diagonal species-tree distance when $\mu$ is the common substitution rate per coalescent unit. It adds $4\mu$ to all three four-point sums and does not change their comparisons. The same mixture argument applies. This use of the common-inheritance mixture is consistent with the framework in~\cite[Section~6.1]{rhodes}.
+\end{proof}
+
+\begin{proposition}[Exact uniform converse]\label{prop:uniform}
+For any binary rooted network and any fixed order $\sigma$, the following are equivalent:
+\begin{enumerate}
+\item $\sigma\in\CC(N)$;
+\item $D_{N,\theta}$ is Kalmanson for $\sigma$ for every strictly positive DT parameter choice $\theta$.
+\end{enumerate}
+If (1) fails, failure of (2) occurs on a nonempty open parameter set.
+\end{proposition}
+\begin{proof}
+The forward implication follows directly by summing the tree inequalities.
+For the converse choose an offending switching $s_0$ and four-set whose crossing topology $j$ is displayed by $s_0$. Give every arc length one. Let $k\ne j$ and put $g_s=S_j(D_s)-S_k(D_s)$; the Kalmanson inequality requires $g\ge0$. For $s_0$, $g_{s_0}\le-2$.
+If the network has $M$ arcs, every switching quartet has internal length at most $M$, so every $g_s\le2M$.
+At each of the $r>0$ hybrids choose the parent used by $s_0$ with probability $1-\eta$. Its switching weight is $(1-\eta)^r\ge1-r\eta$. Consequently
+\[
+ \sum_s w_sg_s\le -2+2(M+1)r\eta.
+\]
+Choose $\eta=1/[4r(M+1)]$ to make this at most $-3/2$. These are strictly interior inheritance probabilities. When $r=0$, the offending tree already gives the violation. Mean distances are continuous functions of lengths and inheritance probabilities, so the strict violation persists in an open neighborhood.
+\end{proof}
+
+\begin{proposition}[Finite-error support recovery]\label{prop:robust}
+Assume a quartet has an absent topology, and every nonzero mass $m_j$ in~\eqref{eq:mass} is at least $\mu>0$.
+Suppose every observed pair distance has absolute error at most $\varepsilon$.
+If $4\varepsilon\le\tau<2\mu-4\varepsilon$, then topology $j$ is absent exactly when
+\[
+ \widehat S_k-\widehat S_j\le\tau\quad\hbox{for all three }k.
+\]
+Such a threshold exists whenever $\varepsilon<\mu/4$.
+\end{proposition}
+\begin{proof}
+Each four-point sum has error at most $2\varepsilon$, so a difference has error at most $4\varepsilon$.
+For absent $j$ the population differences are nonpositive. For present $j$, an absent $k$ gives $S_k-S_j=2m_j\ge2\mu$. The two threshold inequalities separate these cases.
+\end{proof}
+
+This yields exact quartet support, and hence the exact signed system when a compatible base tree is supplied.
+It is a deterministic error statement, not a sample-complexity bound: a small inheritance probability or short internal edge can make $\mu$ arbitrarily small.
+We claim no analogous theorem for unrestricted independent-lineage MSC or for logDet distances, and no reconstruction of the explicit network topology.
+
+\section{A literal family outside outer-labeled planarity}\label{sec:family}
+
+The funnel principle in~\cite[Section~7]{rhodes} already explains why such an extension is desirable. The following explicit family makes its arbitrary-level nature and unique order checkable.
+
+Take a rooted caterpillar on $m\ge3$ leaves $x_0,\ldots,x_{m-1}$ in spine order, with $x_0,x_{m-1}$ at opposite ends after forgetting the root.
+Subdivide the pendant edges to these two leaves by $s,t$.
+For $L\ge1$, introduce tree vertices $U_i,V_i$ and hybrids $H_i,K_i$, for $0\le i<L$.
+Add $s\to U_0$, $t\to V_0$ and all four arcs from $\{U_i,V_i\}$ to $\{H_i,K_i\}$ at each stage.
+For $i<L-1$ add $H_i\to U_{i+1}$ and $K_i\to V_{i+1}$.
+Finally add a hybrid $Z$ with parents $H_{L-1},K_{L-1}$, and $Z\to h$ for a new leaf $h$.
+Call the resulting binary DAG $B_{m,L}$.
+
+\begin{proposition}[Non-outer-labeled planar blobs of unbounded level]\label{prop:family}
+The network $B_{m,L}$ has $m+1$ leaves, $2L+1$ hybrids, $2m+4L+3$ vertices and $2m+6L+3$ arcs. All hybrids lie in one blob, whose level is $2L+1$.
+It is not outer-labeled planar. It displays exactly two distinct unrooted tree topologies, obtained by attaching $h$ to the pendant edge at $x_0$ or $x_{m-1}$, and
+\[
+ \CC(B_{m,L})=\{(x_0,x_1,\ldots,x_{m-1},h)\}.
+\]
+\end{proposition}
+\begin{proof}
+All degree statements and counts follow from the construction. The gadget with the outside $U_0$--$V_0$ backbone path is biconnected: its first complete bipartite stage and that path form a two-terminal cycle structure; each further stage connects its two terminals by two internally disjoint routes, and the final $Z$ connects the last pair. More explicitly, deletion of any vertex leaves a route through the opposite arm of each affected stage and, at the top, through the backbone path. Thus every gadget and spine edge belongs to one block. The only other edges are pendant taxon edges; the block contains all $2L+1$ hybrids.
+
+In a switching, the ancestor path of $h$ passes backwards through the gadget and exits at exactly one of $s,t$. All other gadget branches have no labeled descendants and are pruned. Hence its tree is one of the two described attachments, both of which are attainable by choosing the route of $h$ appropriately.
+For $i<j<k$, these trees display respectively $h x_i\mid x_jx_k$ and $x_ix_j\mid x_kh$ on $\{h,x_i,x_j,x_k\}$. Thus $h x_j\mid x_ix_k$ is the sole absent topology, requiring the cyclic restriction $(h,x_i,x_j,x_k)$ up to reflection.
+Anchor at $h$. Every triple of the remaining leaves must occur in increasing or decreasing index order. The first and last elements of this linear word must be $x_0,x_{m-1}$ in some order: otherwise a triple with an index on either side of an endpoint violates that endpoint's position. Taking $x_0$ first forces every pair $x_i,x_j$ with $i<j$ to be increasing, by the triple $(x_0,x_i,x_j)$. Hence the word is uniquely the increasing order or its reversal.
+
+To exclude outer-labeled planarity, retain the first stage, the outside path from $U_0$ to $V_0$, and an internally disjoint lower path from $H_0$ to $K_0$ through $Z$. These six paths form a subdivision of $K_4$ with branch vertices $U_0,V_0,H_0,K_0$.
+A port to a backbone taxon lies internally on the $U_0$--$V_0$ path, and the port $Z$ to $h$ lies internally on the opposite $H_0$--$K_0$ path.
+The two ports cannot be on one face of a planar embedding: joining them through that face would produce the graph obtained by subdividing two opposite edges of $K_4$ and joining the subdivision vertices, which is $K_{3,3}$.
+If all taxon leaves were on the outer face, both ports would be on that face even after restricting to this subdivision, a contradiction.
+The assertion concerns outer-labeled planarity; it does not assert that the underlying graph is nonplanar.
+\end{proof}
+
+The family is an explicit instance of the authors' funnel mechanism, not a new claim that funnel topology is identifiable. Its order remains identifiable under Theorem~\ref{thm:metric} despite arbitrarily large level.
+
+\section{Formal scope, verification, and remaining work}\label{sec:status}
+
+The accompanying Lean project has no admissions in its proof library and no custom axioms. It uses Mathlib and ordinary \texttt{decide}; it has deliberately not been compiled, as requested. Source review and computational agreement are not kernel verification.
+The independent Palomar Challenge imports only Mathlib and copied definitions; the Solution imports the proof library. Their theorem headers are generated from the same declarations and checked byte for byte.
+
+\begin{center}\small
+\begin{tabular}{p{.40\linewidth}p{.52\linewidth}}
+\toprule
+Paper content & Lean coverage \\
+\midrule
+Lemma~\ref{lem:prune}; four-leaf shapes; Theorem~\ref{thm:rotation} & Literal tagged trees, suppression by pruning, finite rotation table, anchored rotation reduction. \\
+Lemma~\ref{lem:anchor} & Word injectivity under distinct leaves and complete vertex coverage; complement is reversal; normalized assignments are distinct circles. The plane-embedding interpretation is handwritten. \\
+Theorem~\ref{thm:affine} & Component equivalence, counts $2^c$ and $2^{c-1}$, and odd-walk obstruction. BFS completeness and running time are handwritten. \\
+Lemma~\ref{lem:mixture}; Theorem~\ref{thm:metric} algebra & Literal quartet distances, finite weighted sums, zero-mass/absence, maximum/absence equivalence. Applying these to switchings and MSC is handwritten. \\
+Propositions~\ref{prop:uniform}, \ref{prop:robust} algebra & Bernoulli bound, concentration estimate, explicit negative value, pair-error bound and exact threshold test. \\
+Lemma~\ref{lem:fork}; Proposition~\ref{prop:oracle}; graph theorem and family & Complete handwritten proofs and independent executable checks; no Lean DAG or planarity formalization is claimed. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The standard-library Python implementation was compared with independent switching enumeration on 336 fixed-seed networks: 14,112 oracle queries, 353,808 literal rotation assignments, and the complete circular-order sets. Its 4,704 indexed quartet/branch queries were compared with independent path extraction. Shared memoization evaluated 86,579 states in total across that test collection; repeated queries evaluated no new states. A 2,409-vertex example required a 1,207-state search and checked the explicit-stack implementation beyond ordinary recursion depth. The suite also checked 48 members of $B_{m,L}$, for $3\le m\le8$, $1\le L\le8$, including single-block connectivity, counts and order uniqueness. These finite checks support the implementations, rather than replacing the proofs.
+
+Remaining tasks before a fully formal or journal-reviewed result are compilation and repair of any elaboration issues, formal graph/DAG interfaces for the oracle and its runtime, and independent mathematical and novelty review.
+The wider problem of classifying all nonplanar networks from the full range of genomic models remains open. We do not infer that a local bound of two displayed quartets on each four-set is sufficient for a common circle; the algorithm checks the full signed system.
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{rhodes} J.~A. Rhodes, H.~Ba\~nos, J.~Xu and C.~An\'e.
+Identifying circular orders for blobs in phylogenetic networks.
+\emph{Advances in Applied Mathematics} (2025), 102804.
+\href{https://doi.org/10.1016/j.aam.2024.102804}{doi:10.1016/j.aam.2024.102804}; arXiv:2402.11693.
+\bibitem{fhw} S.~Fortune, J.~Hopcroft and J.~Wyllie.
+The directed subgraph homeomorphism problem.
+\emph{Theoretical Computer Science} 10 (1980), 111--121.
+\href{https://doi.org/10.1016/0304-3975(80)90009-2}{doi:10.1016/0304-3975(80)90009-2}.
+\bibitem{liu23} K.~Liu.
+Characterizing planar tanglegram layouts and applications to edge insertion problems.
+\emph{Electronic Journal of Combinatorics} 30 (2023), P2.32.
+\href{https://doi.org/10.37236/11299}{doi:10.37236/11299}.
+\bibitem{liu26} K.~Liu.
+The flip graph on planar layouts of a planar tanglegram is almost a hypercube.
+\emph{Discrete Mathematics} 349 (2026), 114815.
+\href{https://doi.org/10.1016/j.disc.2025.114815}{doi:10.1016/j.disc.2025.114815}.
+\bibitem{scornavacca} C.~Scornavacca, F.~Zickmann and D.~H. Huson.
+Tanglegrams for rooted phylogenetic trees and networks.
+\emph{Bioinformatics} 27 (2011), i248--i256.
+\href{https://doi.org/10.1093/bioinformatics/btr210}{doi:10.1093/bioinformatics/btr210}.
+\bibitem{forcey} S.~Forcey and D.~Scalzo.
+Phylogenetic networks as circuits with resistance distance.
+\emph{Frontiers in Genetics} 11 (2020), 586664.
+\href{https://doi.org/10.3389/fgene.2020.586664}{doi:10.3389/fgene.2020.586664}.
+\end{thebibliography}
+\end{document}

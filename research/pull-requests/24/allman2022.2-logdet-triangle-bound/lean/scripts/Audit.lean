@@ -1,0 +1,23 @@
+import LogDetBound.Main
+import LogDetBound.Solution
+
+#print axioms LogDetBound.score_second_moment
+#print axioms LogDetBound.replicated_symmetric
+#print axioms LogDetBound.replicated_block_posSemidef
+#print axioms LogDetBound.replicated_schur_posSemidef
+#print axioms LogDetBound.replicated_principal_minor_nonnegative
+#print axioms LogDetBound.replicated_determinant_bound
+#print axioms LogDetBound.replicated_det_pos
+#print axioms LogDetBound.replicated_logDet_bound
+#print axioms LogDetBound.normalized_sister_le_half
+#print axioms LogDetBound.beyond_half_not_replicable
+#print axioms LogDetBoundChallenge.score_second_moment
+#print axioms LogDetBoundChallenge.replicated_symmetric
+#print axioms LogDetBoundChallenge.replicated_block_posSemidef
+#print axioms LogDetBoundChallenge.replicated_schur_posSemidef
+#print axioms LogDetBoundChallenge.replicated_principal_minor_nonnegative
+#print axioms LogDetBoundChallenge.replicated_determinant_bound
+#print axioms LogDetBoundChallenge.replicated_det_pos
+#print axioms LogDetBoundChallenge.replicated_logDet_bound
+#print axioms LogDetBoundChallenge.normalized_sister_le_half
+#print axioms LogDetBoundChallenge.beyond_half_not_replicable

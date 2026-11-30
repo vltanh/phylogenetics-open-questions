@@ -1,0 +1,386 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\gain}{\mathcal G}
+\newcommand{\pot}{\Phi}
+\newcommand{\scat}{\mathcal W}
+\newcommand{\ind}{\mathbf 1}
+\title{Simultaneous phylofactorization:\\an exact variance reduction and a hardness boundary}
+\author{The-Anh Vu-Le}
+\date{Research draft, November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Washburne et al. asked for simultaneous selection of phylogenetic factors because
+sequential selection need not maximize their combined explained variation.
+For a fixed least-squares metadata design, we show that the sum of squared ILR
+gains depends only on the final taxon bins. On a star, selecting $n-r$ factors is
+exactly minimum-variance selection of $r$ fitted log-abundance vectors.
+An explicit graph construction gives a CLIQUE threshold equivalence, including a
+positive count table containing only $1$ and $2$. It follows that exact simultaneous
+optimization is NP-hard even on stars when the metadata dimension is allowed to
+grow. For fitted effects on an affine line, an optimum is obtained by sorting
+and scanning consecutive windows. A strict five-taxon example separates this
+optimum from greedy selection. The underlying variance identities, clustering
+hardness and one-dimensional trimming principle are classical; the contribution
+is their precise transfer to the original phylofactor objective and its concrete
+abundance encoding. A source-reviewed, uncompiled Lean draft accompanies every
+numbered mathematical result.
+\end{abstract}
+
+\section{Question and scope}
+
+Phylofactorization chooses an edge, contrasts the taxa on its two sides within the
+current bin, and then continues inside the resulting bins. Washburne et
+al.~\cite{washburne2017}, Future work, p.~19, ask for simultaneous selection of
+ILR basis elements because maximizing each successive gain need not maximize
+their sum. Their variance objective is the reduction from null to fitted
+regression deviance. The graph-partition formulation was developed further
+in~\cite{washburne2019}; placement factorization uses the same selection
+architecture~\cite{czech2019}.
+
+We analyze \emph{ordinary linear least squares with the same metadata design for
+every candidate balance}. Let $L$ be the sample-by-taxon matrix of log positive
+abundances. If the full design contains an intercept, let
+$H=P_{\rm full}-P_{\rm intercept}$, an orthogonal projection, and write
+$x_i=HL_i\in\R^d$ for the fitted, intercept-removed vector of taxon $i$.
+The explained sum of squares of a balance $b$ is $\|Hb\|^2$; linearity permits
+forming the balance from the $x_i$ instead. A common positive variance
+normalization does not affect the optimizer. Nonlinear GLM deviance,
+candidate-dependent designs, likelihood-ratio tests and post-selection
+significance are outside this result.
+
+The relevant comparison problem is already studied. Minimum-variance subset
+selection is one-mean clustering with outliers and is known to be
+NP-hard~\cite{yi2024}; recent exact methods use semidefinite
+programming~\cite{sudoso2026}. The consecutive-subset property in one dimension
+also predates phylofactorization~\cite[Lemma 2.8]{fogel2015}.
+We do not claim these generic results as new. Our contribution is an exact
+objective correspondence for the authors' problem, a fully explicit
+small-entry abundance reduction, and an applicable exact restricted solver.
+
+\section{From factor sequences to final bins}
+
+For a nonempty taxon set $S$, define
+\[
+ s_S=\sum_{i\in S}x_i,\qquad
+ \pot(S)=\frac{\|s_S\|^2}{|S|},\qquad
+ \scat(S)=\sum_{i\in S}\|x_i\|^2-\pot(S).
+\]
+Thus $\scat(S)=\sum_{i\in S}\|x_i-\bar x_S\|^2$. For two nonempty,
+disjoint bins $A,B$, the squared gain of their ILR balance is
+\[
+ g(A,B)=\frac{|A||B|}{|A|+|B|}
+ \left\|\frac{s_A}{|A|}-\frac{s_B}{|B|}\right\|^2.
+\]
+
+\begin{lemma}[Split identity]\label{lem:split}
+For disjoint, nonempty $A,B$,
+\[
+ g(A,B)=\pot(A)+\pot(B)-\pot(A\cup B).
+\]
+\end{lemma}
+\begin{proof}
+Put $a=|A|$, $b=|B|$. In each coordinate, expand
+\[
+ \frac{ab}{a+b}(s/a-t/b)^2
+ =s^2/a+t^2/b-(s+t)^2/(a+b)
+\]
+and sum over the coordinates. The usual square-root normalization of the ILR
+balance has square $ab/(a+b)$, so this is the actual squared balance gain.
+\end{proof}
+
+\begin{theorem}[Order independence]\label{thm:telescoping}
+Any binary refinement history starting from $U$ and ending in nonempty bins
+$\mathcal P$ has total gain
+\begin{equation}\label{eq:binobjective}
+ \gain(\mathcal P)=\sum_{S\in\mathcal P}\pot(S)-\pot(U)
+                 =\scat(U)-\sum_{S\in\mathcal P}\scat(S).
+\end{equation}
+In particular, two valid orders giving the same final bins have the same gain.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:split} at every split. Each intermediate bin potential
+occurs once with each sign; only the root and final bins remain. Equivalently,
+induct on the binary refinement history. The energy sums
+$\sum_{i\in S}\|x_i\|^2$ add over the partition, giving the second equality.
+\end{proof}
+
+For a fixed phylogeny, feasible bins are its taxon-containing components after
+edge deletion. A set of $k$ deleted edges is feasible precisely when all $k+1$
+components contain taxa. Every order of such a set gives a valid refinement:
+each newly separated side contains at least one of the final bins.
+Thus exact search can enumerate feasible \emph{sets} of edges, without also
+enumerating their orders. The included general-tree reference search does this;
+it remains combinatorial when $k$ varies.
+
+\begin{theorem}[Star equivalence]\label{thm:star}
+On the star with $n$ taxon leaves, let $1\le r\le n$. Choosing $n-r$ factors is
+equivalent to choosing a residual set $R$ of $r$ leaves. The other leaves are
+singleton bins, and
+\begin{equation}\label{eq:star}
+ \gain(R)=\scat(U)-\scat(R).
+\end{equation}
+Hence every minimum-variance $r$-subset is a globally optimal simultaneous
+factorization, and conversely.
+\end{theorem}
+\begin{proof}
+Every edge of the star isolates its unique incident taxon. The uncut $r$ leaves
+stay with the centre, and any such residual is attainable. Singletons have
+zero scatter, so Theorem~\ref{thm:telescoping} gives~\eqref{eq:star}.
+\end{proof}
+
+\section{An explicit hardness reduction}
+
+Let $G$ be a simple graph on $n$ vertices and let $e_{ab}=\ind_{\{a,b\}\in E(G)}$.
+For vertex $i$ create a binary vector $v_i$ with two coordinates for every
+\emph{ordered} pair $(a,b)$:
+\begin{equation}\label{eq:features}
+ v_i(a,b,0)=\ind_{i=a}+e_{ab}\ind_{i=b},\qquad
+ v_i(a,b,1)=(1-e_{ab})\ind_{i=a}.
+\end{equation}
+These $2n^2$ coordinates are all zero or one: the only possible double
+contribution in the first coordinate would require a loop.
+Write $d(R)=\sum_{a,b\in R}e_{ab}$ for the number of \emph{ordered} edges in $R$,
+and $m(R)=r(r-1)-d(R)$ for the number of missing ordered edges when $|R|=r$.
+Define the rational threshold
+\[
+ T_G(r)=2n(n-r)+2(r-1)-\frac{2d(U)}n.
+\]
+
+\begin{theorem}[Graph threshold and exact gap]\label{thm:clique}
+For every nonempty $R\subseteq U$, $|R|=r$, the feature data~\eqref{eq:features}
+satisfy
+\[
+ T_G(r)-\gain(R)=\frac{2m(R)}r.
+\]
+Consequently $\gain(R)\ge T_G(r)$ if and only if $R$ is a clique. Every missing
+unordered edge incurs the exact objective gap $4/r$.
+\end{theorem}
+\begin{proof}
+Set $D_a=\ind_{a\in R}$. The two squared coordinates of $\sum_{i\in R}v_i$
+at $(a,b)$ sum to
+\[
+ 2D_a+e_{ab}(D_b-D_a)+2e_{ab}D_aD_b.
+\]
+Symmetry cancels the middle term after summing over $a,b$. Therefore
+\[
+ \left\|\sum_{i\in R}v_i\right\|^2=2nr+2d(R),\qquad
+ \|v_i\|^2=2n,
+\]
+and
+\[
+ \scat(R)=2n(r-1)-2d(R)/r.
+\]
+Substitute this formula for $U$ and $R$ in~\eqref{eq:star}. The difference from
+$T_G(r)$ is $2\{r(r-1)-d(R)\}/r$. All missing-edge indicators are nonnegative,
+and their sum vanishes exactly when every distinct pair of vertices of $R$ is
+adjacent.
+\end{proof}
+
+The construction gives a polynomial reduction from CLIQUE~\cite{karp1972} to
+the exact simultaneous objective. This observation alone uses fitted feature
+vectors. The next result realizes those vectors by positive abundance counts,
+so it is not merely a hardness statement for an unrelated vector problem.
+
+\begin{theorem}[Positive abundance realization]\label{thm:counts}
+For every binary feature table $(v_i(j))$, form paired count rows
+\[
+ C_{(j,+),i}=1+v_i(j),\qquad C_{(j,-),i}=2-v_i(j).
+\]
+Every entry is $1$ or $2$. With a fixed saturated least-squares metadata design,
+every ILR balance has mean zero, and every simultaneous star gain from these
+counts is $2(\log 2)^2$ times the gain of the feature vectors. The same is true
+after normalizing each row to sum one.
+For the graph construction this is a $4n^2$-sample, $n$-taxon positive count
+table, and the threshold $2(\log 2)^2T_G(r)$ is attained or exceeded exactly
+when an $r$-clique exists.
+\end{theorem}
+\begin{proof}
+The log-count vector is
+$\log 2\,(v_i,\mathbf 1-v_i)$. In any contrast the two halves are negatives
+of one another, so its sample mean is zero. Saturated least squares fits the
+balance exactly, while the intercept-only fit is zero. Squared contrasts, and
+therefore their gains, are doubled and multiplied by $(\log 2)^2$.
+Alternatively each within-bin scatter is doubled by the affine embedding
+$v\mapsto(v,\mathbf 1-v)$; apply Theorem~\ref{thm:star}.
+Row normalization subtracts a common coordinate vector from every taxon's
+log-count vector. Such a translation leaves every within-bin scatter, and
+every star gain, unchanged. Finally apply Theorem~\ref{thm:clique}.
+\end{proof}
+
+The input table has $4n^3$ entries of constant bit length. The saturated design
+is fixed for the whole optimization, with $4n^2-1$ non-intercept covariates;
+its dimension is allowed to grow. Even writing its matrix explicitly has
+polynomial size. Dividing all objectives by the common positive constant
+$2(\log2)^2$ leaves an entirely rational decision problem and avoids encoding
+transcendental thresholds. A residual subset is a polynomial-size certificate
+whose normalized score is computed exactly. Thus this restricted decision
+problem is NP-complete, and exact optimization is NP-hard. The use of CLIQUE's
+NP-completeness and the elementary encoding-size analysis are external to the
+Lean development; the complete finite graph-to-count objective equivalence is
+its formal target. No claim is made for bounded metadata rank or binary
+resolutions of the star.
+
+\section{An exact tractable class and a greedy failure}
+
+Suppose the fitted taxon vectors lie on an affine line:
+$x_i=a\,z_i+b$, with $a,b\in\R^d$ and scalar effects $z_i$.
+Then $\scat_x(S)=\|a\|^2\scat_z(S)$, including $a=0$.
+It is therefore enough to solve the scalar problem.
+
+\begin{theorem}[Consecutive-window optimum]\label{thm:window}
+Sort the scalar effects as $z_0\le\cdots\le z_{n-1}$, keeping all taxa,
+including ties. For every $1\le r\le n$, some globally minimum-scatter
+$r$-subset is a consecutive window
+$\{z_t,\ldots,z_{t+r-1}\}$ with $0\le t\le n-r$.
+Leaving such a window at the centre of a star gives a globally optimal
+simultaneous factorization for all affine-line fitted vectors.
+\end{theorem}
+\begin{proof}
+Among the finitely many minimum-scatter $r$-subsets, choose one whose span in
+\emph{sorted indices} is smallest. If it has an omitted index $c$ strictly
+between its endpoints $p,q$, then $z_p\le z_c\le z_q$. For its mean $\mu$,
+at least one endpoint has squared distance from $\mu$ at least
+$(z_c-\mu)^2$: if $\mu\le z_c$ use $q$, otherwise use $p$.
+Replace that endpoint by $c$. The sum of squared distances to the old mean
+does not increase; recentering at the new mean can only decrease it further,
+because
+\[
+ \sum_{i\in S}(z_i-c_0)^2
+ =\scat_z(S)+|S|(\bar z_S-c_0)^2.
+\]
+The replacement still has $r$ indices and has strictly smaller index span,
+contradicting the choice of minimizer. Thus it has no hole and is consecutive.
+This argument allows equal effects and covers $r=1,n$ without exceptions.
+For vector effects, expand each coordinate of $a z_i+b$; the translation
+terms cancel and the scalar scatter is multiplied by $\sum_j a_j^2\ge0$.
+\end{proof}
+
+The exact solver sorts once and forms prefix sums
+$P_j=\sum_{i<j}z_i$, $Q_j=\sum_{i<j}z_i^2$. The scatter of the window beginning
+at $t$ is
+\[
+ Q_{t+r}-Q_t-\frac{(P_{t+r}-P_t)^2}{r}.
+\]
+There are $n-r+1$ windows. For a prescribed budget the cost is
+$O(n\log n)$ comparisons and $O(n)$ arithmetic operations after reading the
+scalar effects. Computing every budget after one sort takes $O(n^2)$
+arithmetic operations. These are arithmetic-operation counts; rational bit
+costs and the preceding regression fit are separate. The minimum-variance
+window principle is classical; its role here is to replace repeated
+phylofactor search by a globally optimal solver in this exact special case.
+
+\begin{theorem}[A strict greedy failure]\label{thm:greedy}
+On five star leaves with scalar effects $(0,0,2,3,4)$ and a budget of two cuts,
+greedy selection uniquely removes $4$ and then $3$, attaining gain $152/15$.
+Leaving $(2,3,4)$ instead attains $54/5$, a gain larger by $2/3$.
+\end{theorem}
+\begin{proof}
+Removing a singleton with value $z_i$ from a bin $S$ gains
+$|S|(z_i-\bar z_S)^2/(|S|-1)$. The first mean is $9/5$, whose unique
+farthest effect is $4$; the next mean is $5/4$, whose unique farthest effect
+is $3$. Total scatter is $64/5$. The greedy residual has scatter $8/3$,
+whereas $(2,3,4)$ has scatter $2$. Subtract each from $64/5$.
+\end{proof}
+
+This is a comparison of the exact mathematical greedy rule, not a benchmark
+of a particular software implementation. The optimum itself is also obtained
+by the window algorithm. A rank-one metadata fit can realize these effects
+with positive abundances by taking a two-sample log-abundance contrast.
+
+\section{Verification, limits and reproducibility}
+
+The accompanying directory provides an exact-rational Python solver, tests,
+the manuscript, and a pinned Lean project with independent Palomar Challenge
+and Solution files. The Lean draft has no proof holes in the library or
+Solution; the Challenge deliberately omits proofs. All numbered mathematics
+is represented by the following declarations, with the same assumptions.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.19\linewidth}p{0.75\linewidth}@{}}
+\toprule
+Paper & Lean declarations in \texttt{SimultaneousFactors}\\
+\midrule
+Lemma 1 & \texttt{split\_identity}, \texttt{balance\_gain}\\
+Theorem 2 & \texttt{refinement\_score}, \texttt{refinement\_scatter\_score},
+\texttt{order\_independent}\\
+Theorem 3 & \texttt{star\_scatter\_identity}\\
+Theorem 4 & \texttt{graph\_gap}, \texttt{graph\_threshold\_iff}, \texttt{clique\_reduction}\\
+Theorem 5 & \texttt{paired\_counts\_exact}, \texttt{paired\_balance\_zero\_mean},
+\texttt{paired\_regression\_gain},
+\texttt{paired\_star\_gain}, \texttt{row\_normalization},
+\texttt{positive\_count\_clique\_reduction}, \texttt{count\_table\_size}\\
+Theorem 6 & \texttt{consecutive\_window\_optimal}, \texttt{rank\_one\_star},
+\texttt{rank\_one\_window\_optimal}\\
+Theorem 7 & \texttt{strict\_greedy\_counterexample}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The current validation is source review and 7,848 exact-rational finite checks.
+\textbf{Lean elaboration, kernel checking, the axiom audit and Palomar Comparator
+have not been run.} The package is a reviewable submission draft, not a
+machine-checked result. The Lean statement for a refinement is a binary
+history of finite taxon bins; it does not impose a binary phylogeny.
+For the scalar theorem, the sorted finite list is extended constantly after
+its final element to give Lean's monotone function on the natural numbers;
+this imposes no extra condition on the finite data.
+The graph-to-abundance construction is explicit. Complexity classes and
+machine encodings are not formalized.
+
+The original question is advanced by a complete objective characterization and
+complexity obstruction for fixed least-squares designs, and an exact special-case
+algorithm. General nonlinear deviance objectives, fixed low metadata rank on
+arbitrary trees, approximation guarantees, zero handling and statistical
+post-selection inference remain open here. No empirical microbiome accuracy
+claim is made. Source and later-work checks did not identify an earlier
+publication of this exact phylofactorization transfer; that is not a guarantee
+of novelty.
+
+\paragraph{Provenance.}
+The-Anh Vu-Le directed the research and requested the question selection.
+OpenAI ChatGPT (GPT-6 Astra Pro), in a multi-agent session, developed this
+draft, its proof source and checks. The package has not had independent human
+review. The repository license is Apache-2.0.
+
+\begin{thebibliography}{9}
+\bibitem{washburne2017}
+A.~D. Washburne et al. Phylogenetic factorization of compositional data yields
+lineage-level associations in microbiome datasets. \emph{PeerJ} 5:e2969, 2017.
+\url{https://doi.org/10.7717/peerj.2969}.
+\bibitem{washburne2019}
+A.~D. Washburne et al. Phylofactorization: a graph partitioning algorithm to
+identify phylogenetic scales of ecological data. \emph{Ecological Monographs}
+89:e01353, 2019. \url{https://doi.org/10.1002/ecm.1353}.
+\bibitem{czech2019}
+L.~Czech and A.~Stamatakis. Scalable methods for analyzing and visualizing
+phylogenetic placement of metagenomic samples. \emph{PLOS ONE} 14:e0217050, 2019.
+\url{https://doi.org/10.1371/journal.pone.0217050}.
+\bibitem{yi2024}
+Y.~Yi, R.~You, H.~Liu, C.~Liu, Y.~Wang and J.~Lv.
+Near-Optimal Resilient Aggregation Rules for Distributed Learning Using
+1-Center and 1-Mean Clustering with Outliers. \emph{AAAI}, 2024.
+\url{https://arxiv.org/abs/2312.12835}.
+\bibitem{sudoso2026}
+A.~M. Sudoso and D.~Aloise. Optimality Guarantees for Minimum Variance Subset
+Selection via Semidefinite Programming. Preprint, 2026.
+\url{https://arxiv.org/abs/2611.13220}.
+\bibitem{fogel2015}
+F.~Fogel, R.~Jenatton, F.~Bach and A.~d'Aspremont.
+Convex Relaxations for Permutation Problems.
+\emph{SIAM J. Matrix Analysis and Applications} 36:1465--1488, 2015.
+\url{https://doi.org/10.1137/130947362}.
+\bibitem{karp1972}
+R.~M. Karp. Reducibility among combinatorial problems.
+In \emph{Complexity of Computer Computations}, pp.~85--103, 1972.
+\url{https://doi.org/10.1007/978-1-4684-2001-2_9}.
+\end{thebibliography}
+\end{document}

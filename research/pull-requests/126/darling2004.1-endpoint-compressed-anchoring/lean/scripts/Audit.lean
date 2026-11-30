@@ -1,0 +1,48 @@
+import EndpointAnchoring.Geometry
+import EndpointAnchoring.Solution
+
+-- Prepared only; the audit has not been executed.
+#print axioms EndpointAnchoring.valid_endpoints_unique
+#print axioms EndpointAnchoringChallenge.valid_endpoints_unique
+#print axioms EndpointAnchoring.best_spec
+#print axioms EndpointAnchoringChallenge.best_spec
+#print axioms EndpointAnchoring.best_diagonal
+#print axioms EndpointAnchoringChallenge.best_diagonal
+#print axioms EndpointAnchoring.hasBlock_characterization
+#print axioms EndpointAnchoringChallenge.hasBlock_characterization
+#print axioms EndpointAnchoring.inside_hull
+#print axioms EndpointAnchoringChallenge.inside_hull
+#print axioms EndpointAnchoring.sharp_candidate_count
+#print axioms EndpointAnchoringChallenge.sharp_candidate_count
+#print axioms EndpointAnchoring.retained_score
+#print axioms EndpointAnchoringChallenge.retained_score
+#print axioms EndpointAnchoring.compress_feasible
+#print axioms EndpointAnchoringChallenge.compress_feasible
+#print axioms EndpointAnchoring.expand_packed
+#print axioms EndpointAnchoringChallenge.expand_packed
+#print axioms EndpointAnchoring.exact_score_correspondence
+#print axioms EndpointAnchoringChallenge.exact_score_correspondence
+#print axioms EndpointAnchoring.exact_optimum
+#print axioms EndpointAnchoringChallenge.exact_optimum
+#print axioms EndpointAnchoring.endpoint_recurrence
+#print axioms EndpointAnchoringChallenge.endpoint_recurrence
+#print axioms EndpointAnchoring.recurrence_unique
+#print axioms EndpointAnchoringChallenge.recurrence_unique
+#print axioms EndpointAnchoring.preprocessing_loop_count
+#print axioms EndpointAnchoringChallenge.preprocessing_loop_count
+#print axioms EndpointAnchoring.compact_binary_model
+#print axioms EndpointAnchoringChallenge.compact_binary_model
+#print axioms EndpointAnchoring.samplePoints_bound
+#print axioms EndpointAnchoringChallenge.samplePoints_bound
+#print axioms EndpointAnchoring.coarsening_preserves_threshold
+#print axioms EndpointAnchoringChallenge.coarsening_preserves_threshold
+#print axioms EndpointAnchoring.threshold_family_equal
+#print axioms EndpointAnchoringChallenge.threshold_family_equal
+#print axioms EndpointAnchoring.threshold_optimum_equal
+#print axioms EndpointAnchoringChallenge.threshold_optimum_equal
+#print axioms EndpointAnchoring.threshold_antitone
+#print axioms EndpointAnchoringChallenge.threshold_antitone
+#print axioms EndpointAnchoring.approximation_transfer
+#print axioms EndpointAnchoringChallenge.approximation_transfer
+#print axioms EndpointAnchoring.per_genome_relaxation
+#print axioms EndpointAnchoringChallenge.per_genome_relaxation

@@ -1,0 +1,125 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "An unbounded approximation gap for the minimum-cut trace heuristic"
+  description: >-
+    For n singleton sequences and one two-character sequence, a weighted
+    pairwise alignment graph forces the minimum-immediate-loss column rule
+    to remove n-9 singletons in order while gaining no edges. Every legal
+    continuation scores at most 72n, whereas an explicit feasible alignment
+    scores at least n choose(n,2). Positive weights lie between n and 4n.
+    The draft formalizes the explicit finite column model, complete greedy
+    run existence, the unique forced cuts, the arbitrary-tail bound, and
+    failure of every constant factor. This is a source-reviewed, uncompiled
+    draft; no kernel, Comparator, or NanoDa result is claimed.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["cs.DS", "q-bio.QM"]
+  msc2020: ["68W25", "05C85", "92D20"]
+
+sources:
+  - title: "An unbounded approximation gap for the minimum-cut trace heuristic"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf"
+    relationship: other
+    note: "Accompanying research draft; AI generated and source reviewed by separate agents, with no human mathematical review or priority certification."
+  - title: "The Maximum Weight Trace Problem in Multiple Sequence Alignment"
+    authors: ["John D. Kececioglu"]
+    id: "doi:10.1007/BFb0029800"
+    type: article
+    location: "Combinatorial Pattern Matching, LNCS 684 (1993), 106-119"
+    relationship: background
+    note: "Section 4.2 defines the minimum-cut heuristic; Section 6 asks about a constant factor for it or a simple variant. Only the specified minimum-immediate-loss rule is ruled out here."
+    author_endorsement: not-contacted
+  - title: "Ein metaheuristischer Lösungsansatz für das Multiple Sequence Alignment Problem"
+    authors: ["Janosch Fauster"]
+    type: thesis
+    location: "Technische Universität Wien, 24 February 2004; https://www.ac.tuwien.ac.at/files/pub/fauster_03.pdf"
+    relationship: background
+    note: "Section 4.1 describes contraction of nonfrontier vertices and a global minimum cut, corroborating the source-algorithm interpretation."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Theorem 1 and Corollary 2 in the explicit column model: bounded weights,
+    unique next column at every suffix of size at least ten, existence of a
+    complete greedy run, bound for every controlled run, an explicit feasible
+    alignment lower bound, and a division-free ratio certificate. The source
+    SCC/cut interpretation and elementary graph-to-column interpretation are
+    proved in prose, not certified by Lean. The broader catalogue question
+    remains partial because other simple variants are not addressed. All
+    proof scripts are uncompiled drafts, despite containing no proof holes.
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel research agents screened hardness questions. One agent found
+        the counterexample and wrote the Lean and paper; two other agents
+        reviewed the numerical, finite-state, source, and existence arguments.
+        An independent agent wrote a literal-edge exhaustive checker. No
+        Lean compilation was requested or performed.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared workspace"
+      prompting_notes: "Choose longstanding theoretical hardness questions, strengthen useful results, provide Lean drafts and a Palomar package, and make a pull request."
+  spend_usd: "not tracked"
+  notes: "AI-assisted research draft. Human review, compilation, axiom audit, Comparator, and NanoDa remain pending."
+
+fidelity:
+  divergences: >-
+    The finite column statements agree with the manuscript. The alignment
+    graph construction is expressed directly by clique and matching score
+    formulas, rather than a separate general graph library. Source algorithm
+    interpretation, pairwise graph recognition, and the graph-column semantic
+    explanation remain prose bridges; no source hardness theorem is assumed.
+
+review:
+  status: self-assessed
+  reviewers: ["AI agents; no human reviewer"]
+  notes: "Independent agent review and finite Python checks passed. Source-level proof review is not a Lean kernel verification. Priority and novelty have not been independently certified."
+
+alignment:
+  namespace: "GreedyTraceClaims"
+  statements:
+    - source: "Section 2: bounded positive edge-weight ratio"
+      lean: "GreedyTraceClaims.bounded_matching_weights"
+      module: "GreedyTrace.Solution"
+      status: source-reviewed-uncompiled
+      note: "Proof script supplied; uncompiled draft. Clique edge weights are n by definition."
+    - source: "Theorem 1: unique forced next column; Lemma 4"
+      lean: "GreedyTraceClaims.suffix_minimum"
+      module: "GreedyTrace.Solution"
+      status: source-reviewed-uncompiled
+      note: "Proof script supplied; uncompiled draft. The formal rule is explicitly defined in Defs.lean."
+    - source: "Theorem 1: run existence, arbitrary-tail bound, feasible score lower bound"
+      lean: "GreedyTraceClaims.quantitative_obstruction"
+      module: "GreedyTrace.Solution"
+      status: source-reviewed-uncompiled
+      note: "Proof script supplied; uncompiled draft. Existence prevents vacuous run bounds."
+    - source: "Theorem 1: ratio bound in division-free form"
+      lean: "GreedyTraceClaims.ratio_certificate"
+      module: "GreedyTrace.Solution"
+      status: source-reviewed-uncompiled
+      note: "Proof script supplied; uncompiled draft. Uses an explicit feasible alignment, hence also bounds comparison to an optimum."
+    - source: "Corollary 2"
+      lean: "GreedyTraceClaims.no_constant_factor"
+      module: "GreedyTrace.Solution"
+      status: source-reviewed-uncompiled
+      note: "Proof script supplied; uncompiled draft. For each integer K it constructs n=72K+11 and includes a complete greedy run."
+
+acknowledgements: "Lean 4, Mathlib, and the primary-source authors."

@@ -1,0 +1,301 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx}
+\usepackage[expansion=false]{microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\pa}{\operatorname{pa}}
+\newcommand{\cl}{\mathcal C}
+\newcommand{\B}{\mathcal B}
+\title{Rooted triplet distance in time proportional to the product of the internal-node counts}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Jansson, Mampentzidis and Sandhya asked whether the rooted triplet distance of two
+trees with $n$ common leaves and $q_1,q_2$ internal vertices can be computed in
+$O(n+q_1q_2)$ time. We give such an algorithm for arbitrary multifurcations.
+It evaluates the published counting identities of Bansal, Dong and
+Fern\'andez-Baca on an internal-vertex grid. Two observations remove all dependence
+on leaf children from the grid computation: parent-pair histograms suffice to
+recover every internal-cluster intersection, and every singleton-child term in
+the counting identities is zero. The same bound yields all five agreement
+categories, every fixed parametric triplet distance, and product-weighted
+versions. A reference implementation and source-reviewed, uncompiled Lean
+proofs of the new transformations accompany the draft.
+\end{abstract}
+
+\section{Problem and result}
+A rooted phylogenetic tree has distinctly labelled leaves and at least two
+children at every internal vertex. The root counts as an internal vertex.
+For a three-element leaf set, its induced topology is one of three resolved
+triplets or a fan. The rooted triplet distance is the number of sets on which
+two trees induce different topologies. Throughout, $n\geq2$; fewer than three
+leaves give distance zero.
+
+The general problem has an $O(n\log n)$ algorithm
+\cite{brodal2013,brodal2021}. For trees with few internal vertices,
+Jansson et al.\ give an $O(n\min(q_1,q_2))$ algorithm and explicitly ask for
+$O(n+q_1q_2)$ \cite[Section 6]{jansson2023}; the question also appears in the
+2019 conference version. The present proof revisits the older quadratic
+algorithm of Bansal et al.\ \cite[Section 7]{bansal2011}.
+
+\begin{theorem}\label{thm:main}
+Let $T_1,T_2$ be rooted phylogenetic trees on the same $n$ leaves, with $q_1,q_2$
+internal vertices. Their rooted triplet distance, and the numbers of triplets
+in each agreement category, can be computed in $O(n+q_1q_2)$ time and
+$O(n+q_1q_2)$ space on the word RAM. The categories are: identically resolved;
+resolved differently; fan in both; resolved only in the first; and resolved only
+in the second. Consequently the same bound computes the parametric distance
+with any fixed penalty for a resolved-versus-fan comparison.
+\end{theorem}
+
+The label correspondence is supplied, or the common labels are integers in
+$\{1,\ldots,n\}$. Counts use $O(\log n)$ bits. Reading arbitrary-length string
+labels has its own input cost; the Newick implementation uses hash maps for
+these labels. The bound is particularly useful when $q_1q_2=O(n)$, when it is
+linear and therefore optimal in the ordinary input-reading sense. This is not
+a claim of a product lower bound in all regimes: the known $O(n\log n)$ algorithm
+can be selected whenever its bound is smaller.
+
+We prove a weighted extension at the same time. Give leaf $x$ a nonnegative
+weight $w_x$, and give $\{a,b,c\}$ weight $w_aw_bw_c$. For a leaf set $S$, write
+\[
+ m(S)=\sum_{x\in S}w_x,\qquad
+ m_2(S)=\sum_{x\in S}w_x^2,\qquad
+ P(S)=m(S)^2-m_2(S).
+\]
+Thus $P(S)$ is the weight of the ordered distinct pairs in $S$.
+The unweighted case is $w_x=1$, so $P(S)=2\binom{|S|}{2}$.
+
+\begin{theorem}\label{thm:weighted}
+All conclusions of Theorem~\ref{thm:main} hold for product-weighted triplets in
+$O(n+q_1q_2)$ arithmetic operations. For nonnegative integer weights of at most
+$b$ bits, all intermediate integers have $O(b+\log n)$ bits, giving a bit bound
+$O((n+q_1q_2)M(b+\log n))$ with ordinary integer multiplication cost $M$.
+\end{theorem}
+Arbitrary independent weights on the $\binom n3$ triplets are outside this
+claim. Zero leaf weights are allowed. Exact rational weights can also be used
+algebraically; their bit growth must be accounted for separately.
+
+\section{Compressing the intersection table}
+Let $\cl_i(u)$ be the leaves below internal vertex $u$ of $T_i$, and let $p_i(x)$
+be the immediate internal parent of leaf $x$. For $k=1,2$ form
+\[
+ A_k(a,b)=\sum_{x:p_1(x)=a,\ p_2(x)=b}w_x^k.
+\]
+Initialize two $q_1\times q_2$ arrays and add each leaf to its one parent-pair
+cell. This takes $O(n+q_1q_2)$ operations.
+
+\begin{lemma}\label{lem:table}
+Two subtree-sum passes give all intersection moments
+\[
+ I_k(u,v)=\sum_{a\text{ below }u}\sum_{b\text{ below }v} A_k(a,b)
+ =\sum_{x\in\cl_1(u)\cap\cl_2(v)} w_x^k
+\]
+in $O(n+q_1q_2)$ operations and space.
+\end{lemma}
+\begin{proof}
+A leaf lies below $u$ exactly when its immediate parent does. Expanding the
+left sum counts the unique parent-pair cell of each leaf precisely when both
+ancestor conditions hold. For computation, first propagate every column
+child to its parent in reverse topological order, separately in every row;
+then propagate every row child to its parent, separately in every column.
+Each propagation changes one array entry. There are $q_1(q_2-1)$ additions in
+the first pass and $(q_1-1)q_2$ in the second, for each moment.
+\end{proof}
+
+Let $r_i$ be the root. Then $I_k(u,r_2)$ and $I_k(r_1,v)$ provide the marginal
+moments, and $I_k(r_1,r_2)$ the total moments. No leaf-by-internal-vertex table
+is needed. The internal children form rooted trees in their own right, even
+when an internal vertex has no internal children.
+
+\section{Eliminating singleton children}
+We recall the counting decomposition of Bansal et al.\ explicitly, so the
+earlier identities are not claimed as new. All set sums in this section use
+ordinary child vertices, including leaves, until a lemma removes them.
+
+For internal $u,v$, put $U=\cl_1(u)$ and $V=\cl_2(v)$. Define
+\begin{align*}
+ B(u,v)={}&P(U\cap V)
+ -\sum_{a\in\ch_1(u)}P(\cl_1(a)\cap V)
+ -\sum_{b\in\ch_2(v)}P(U\cap\cl_2(b))\\
+ &+\sum_{a\in\ch_1(u)}\sum_{b\in\ch_2(v)}
+          P(\cl_1(a)\cap\cl_2(b)).
+\end{align*}
+Twice the total weight $S$ of identically resolved triplets is
+\begin{equation}\label{eq:shared}
+ 2S=\sum_{u,v} B(u,v)\bigl(W-m(U)-m(V)+m(U\cap V)\bigr),\qquad
+ W=m(L).
+\end{equation}
+Indeed, the pair forming the cherry is anchored at its two lowest common
+ancestors; the third leaf must lie outside both corresponding clusters.
+This is the inclusion-exclusion calculation in
+\cite[Lemmas 7.3--7.5]{bansal2011}. Root terms are automatically zero.
+
+For disjoint $X,Y\subseteq V$, define twice the weight of choices with two
+leaves in $X$, one in $Y$, and three distinct children of $v$ by
+\begin{align}
+ G_v(X,Y)={}&P(X)m(Y)-m(Y)\sum_{b\in\ch_2(v)}P(X\cap\cl_2(b))\notag\\
+ &-2\sum_{b\in\ch_2(v)}m(X\cap\cl_2(b))m(Y\cap\cl_2(b))
+                 \bigl(m(X)-m(X\cap\cl_2(b))\bigr).\label{eq:gamma}
+\end{align}
+To see the identity directly, start with all unordered pairs from $X$ and one
+leaf from $Y$. First exclude pairs in the same child. If the pair is in
+different children, exclude the choices where the $Y$ leaf shares a child
+with either member of the pair. These latter two events are disjoint; their
+ordered-pair weights are equal by swapping the pair. The argument multiplies
+each choice by its product weight, and therefore proves the weighted formula
+as well. Equation~\eqref{eq:gamma} is the simplification of
+\cite[Lemma 7.9]{bansal2011}, combining its second and third terms.
+
+The weight $M_1$ resolved only in $T_1$ satisfies
+\begin{equation}\label{eq:mixed}
+ 2M_1=\sum_{u,v}\left[G_v(U\cap V,V\setminus U)
+  -\sum_{a\in\ch_1(u)}G_v(\cl_1(a)\cap V,V\setminus U)\right].
+\end{equation}
+The subtraction forces the $X$ pair's lowest common ancestor to be $u$;
+the three different children in $T_2$ force its fan ancestor to be $v$.
+This is \cite[Lemmas 7.7--7.9]{bansal2011}. Interchanging the trees gives $M_2$.
+
+\begin{lemma}\label{lem:zero}
+In \eqref{eq:shared}, every summand involving a leaf child is zero. In
+\eqref{eq:gamma}, every leaf-child term is zero whenever $X\cap Y=\varnothing$.
+Moreover $G_v(X,Y)=0$ whenever $X$ has at most one leaf. Thus every child sum
+in \eqref{eq:shared}--\eqref{eq:mixed} may be restricted to internal children.
+\end{lemma}
+\begin{proof}
+For $Z$ empty or a singleton, $P(Z)=0$, irrespective of its leaf weight.
+This proves the assertion about \eqref{eq:shared} and the first child sum in
+\eqref{eq:gamma}. For a leaf child $b=x$, disjointness implies at least one of
+$m(X\cap\{x\})$ and $m(Y\cap\{x\})$ is zero, proving the remaining assertion
+about that equation. If $X=\{x\}$, each intersection $X\cap\cl_2(b)$ is either
+empty or all of $X$. Consequently both $P(X\cap\cl_2(b))$ and
+$m(X\cap\cl_2(b))(m(X)-m(X\cap\cl_2(b)))$ are zero. The empty case is identical.
+This also eliminates leaf children $a$ in \eqref{eq:mixed}. For internal
+children $a$, $\cl_1(a)\subseteq U$ ensures the required disjointness.
+\end{proof}
+
+\section{Algorithm and analysis}
+Compute the arrays of Lemma~\ref{lem:table}. Evaluate the three formulas using
+only internal children, with all set moments obtained from those arrays.
+For example, in a mixed term put
+\[
+ x=I_1(a,v),\quad x_2=I_2(a,v),\quad
+ y=I_1(r_1,v)-I_1(u,v),
+\]
+where $a=u$ or $a$ is an internal child of $u$. For an internal child $b$ of
+$v$, put $x_b=I_1(a,b)$, $(x_2)_b=I_2(a,b)$, and
+$y_b=I_1(r_1,b)-I_1(u,b)$. Its value is simply
+\[
+ (x^2-x_2)y-y\sum_b(x_b^2-(x_2)_b)
+             -2\sum_b x_by_b(x-x_b).
+\]
+
+Let $R_1$ be the total resolved weight in the first tree. The usual single-tree
+formula, also \cite[Lemmas 7.2--7.3]{bansal2011}, is
+\[
+ 2R_1=\sum_u\left(P(\cl_1(u))-
+            \sum_{a\in\ch_1(u)}P(\cl_1(a))\right)
+                     (W-m(\cl_1(u))).
+\]
+It too omits leaf children. The conflicting-resolved weight is
+$D=R_1-S-M_1$, and the ordinary distance is $D+M_1+M_2$.
+With fan penalty $p$, it is $D+p(M_1+M_2)$. The common-fan weight is the total
+triplet weight minus $S+D+M_1+M_2$, where the total is
+\[
+ \frac{W^3-3W\sum_xw_x^2+2\sum_xw_x^3}{6}.
+\]
+For the ordinary distance alone one may omit $M_1$ and use $R_1-S+M_2$.
+
+\begin{lemma}\label{lem:cost}
+Write $d_i(u)$ for the number of internal children of $u$. Each of the shared
+count and the two mixed counts uses at most a constant number of arithmetic
+operations per unit in
+\[
+ \sum_{u,v}(1+d_1(u))(1+d_2(v))=(2q_1-1)(2q_2-1)<4q_1q_2.
+\]
+\end{lemma}
+\begin{proof}
+Every internal vertex except the root is the child of exactly one internal
+vertex, so $\sum_u d_i(u)=q_i-1$. Expanding the product gives the displayed
+identity. For the shared count, its four terms visit a vertex pair, first-tree
+children, second-tree children, and pairs of children. For a mixed count,
+there are $1+d_1(u)$ evaluations of $G_v$, each visiting $1+d_2(v)$ terms.
+\end{proof}
+The preprocessing, single-tree marginal count, and Lemma~\ref{lem:cost} prove
+Theorems~\ref{thm:main} and~\ref{thm:weighted}. All intermediates have total
+degree at most three in leaf weights and polynomially bounded integer
+coefficients; their bit length is $O(b+\log n)$.
+
+\section{Proof artifacts and limitations}
+The package follows the fixing-taxon-extremum layout. The Lean code proves the
+new transformations on actual finite leaf sets, with arbitrary rational leaf
+weights. It does not define an ``optimized algorithm'' to mean an already
+correct answer. The dense and sparse formulas are separately stated and
+proved equal. The independent Challenge imports only Mathlib and repeats the
+definitions; the Solution repeats the canonical proof scripts for exactly those targets.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}\toprule
+Paper claim & Lean declaration(s) \\\midrule
+Ordered-pair weight & \texttt{pair2\_ordered} \\
+Lemma~\ref{lem:table}, finite parent-cell identity & \texttt{double\_zeta\_atoms}, \texttt{subtree\_intersection\_from\_parents} \\
+Lemma~\ref{lem:zero}, shared count & \texttt{pair2\_sparse} \\
+Lemma~\ref{lem:zero}, mixed counts & \texttt{gamma2\_sparse}, \texttt{gamma2\_subset\_singleton}, \texttt{mixed2\_sparse} \\
+Combined counting transformation & \texttt{sparse\_counting\_transformation}, \texttt{parametric\_sparse} \\
+Lemma~\ref{lem:cost} & \texttt{internal\_child\_sum}, \texttt{internal\_loop\_charge}, \texttt{internal\_loop\_bound}, \texttt{all\_three\_passes\_bound} \\\bottomrule
+\end{tabularx}
+\end{center}
+
+The standard correspondence between a rooted tree and its descendant clusters,
+the cited LCA counting identities, the usual implementation of postorder sums,
+and the word-RAM model are mathematical background. They are not new Lean
+axioms, nor are they asserted to have been re-formalized here. The Python
+parser and executable are independently checked implementations, not code
+extracted from Lean. Consequently this is a formalization of the new
+evaluation and work-count argument, not an end-to-end verified Newick program.
+All proof scripts are complete source drafts, with no admissions or custom
+axioms outside the intentional Challenge holes. Lean elaboration and kernel
+replay have not been run; no kernel verification is claimed.
+
+Independent graph-ancestor enumeration checked all 56,389 pairs of rooted
+phylogenetic trees on two through five leaves, including multifurcations.
+Another 350 random cases on up to 18 leaves used integer weights including
+zeros. An independently derived fan-count implementation based on
+three-matchings agrees on those weighted cases. Its algebra was separately
+checked on 500 arbitrary matrices. A 100,000-leaf star comparison requires
+three internal counting blocks. These checks support the implementation;
+the arbitrary-size proof is the preceding argument.
+
+The bounded literature audit found the explicit question in the 2023 paper and
+the 2019 version, and compared the 2011, 2013 and 2021 algorithms. It does not
+establish exhaustive publication priority. This is an unreviewed research
+draft and has not been submitted to Palomar or endorsed by the source authors.
+
+\begin{thebibliography}{9}
+\bibitem{bansal2011} M. S. Bansal, J. Dong, and D. Fern\'andez-Baca.
+Comparing and aggregating partially resolved trees.
+\emph{Theoretical Computer Science} 412 (2011), 6634--6652.
+\href{https://doi.org/10.1016/j.tcs.2011.08.027}{doi:10.1016/j.tcs.2011.08.027}.
+\bibitem{brodal2013} G. S. Brodal, R. Fagerberg, T. Mailund,
+C. N. S. Pedersen, and A. Sand.
+Efficient algorithms for computing the triplet and quartet distance between
+trees of arbitrary degree. \emph{SODA} (2013), 1814--1832.
+\href{https://doi.org/10.1137/1.9781611973105.130}{doi:10.1137/1.9781611973105.130}.
+\bibitem{brodal2021} G. S. Brodal and K. Mampentzidis.
+Cache oblivious algorithms for computing the triplet distance between trees.
+\emph{ACM Journal of Experimental Algorithmics} 26 (2021), Article 1.2.
+\href{https://doi.org/10.1145/3433651}{doi:10.1145/3433651}.
+\bibitem{jansson2023} J. Jansson, K. Mampentzidis, and T. P. Sandhya.
+Building a small and informative phylogenetic supertree.
+\emph{Information and Computation} 294 (2023), 105082.
+\href{https://doi.org/10.1016/j.ic.2023.105082}{doi:10.1016/j.ic.2023.105082}.
+Conference version: \emph{WABI} 2019, LIPIcs 143, Article 1.
+\end{thebibliography}
+\end{document}

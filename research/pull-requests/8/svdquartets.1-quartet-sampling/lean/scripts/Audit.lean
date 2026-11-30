@@ -1,0 +1,11 @@
+import QuartetSampling.Budget
+
+#print axioms QuartetSampling.gadget_binary_hierarchy
+#print axioms QuartetSampling.all_quartets_injective
+#print axioms QuartetSampling.observations_depend_on_witnesses
+#print axioms QuartetSampling.missing_coordinate_error
+#print axioms QuartetSampling.coupon_moments
+#print axioms QuartetSampling.quartet_sampling_lower_bound
+#print axioms QuartetSampling.fixed_target_lower_bound
+#print axioms QuartetSampling.necessary_quartet_budget
+#print axioms QuartetSampling.necessary_logarithmic_budget

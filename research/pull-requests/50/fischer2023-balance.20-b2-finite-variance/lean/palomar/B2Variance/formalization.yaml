@@ -1,0 +1,138 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Exact finite-size variances of the B2 index"
+  description: >-
+    Closed finite Yule variance and nonrecursive Catalan-sum PDA variance for
+    Shao-Sokal B2, plus a first-order PDA variance recurrence. Proofs start from
+    actual binary-tree leaf growth and an independent source PDA split law,
+    including its exact equivalence with uniform plane trees. Complete manually
+    audited Lean drafts; compilation and Comparator were not run.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["05C05", "05A15", "60C05", "92D15"]
+sources:
+  - title: "Exact finite-size variances of the B2 index under the Yule and uniform models"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.tex in fischer2023-balance.20-b2-finite-variance"
+    relationship: formalizes
+    note: "AI-assisted research draft. Complete proof source is provided; the kernel was not run."
+  - title: "Tree Balance Indices: A Comprehensive Survey"
+    authors: ["Mareike Fischer", "Lina Herbst", "Sophie Kersting", "Annemarie Luise Kuhn", "Kristina Wicke"]
+    id: "doi:10.1007/978-3-031-39800-1"
+    type: book
+    location: "Chapter 11, B2 fact sheet, p. 122 (2023)"
+    relationship: background
+    note: "Source question fischer2023-balance.20: finite Yule and uniform variance formulas."
+    author_endorsement: not-contacted
+  - title: "Revisiting Shao and Sokal's B2 index of phylogenetic balance"
+    authors: ["Francois Bienvenu", "Gabriel Cardona", "Celine Scornavacca"]
+    id: "doi:10.1007/s00285-021-01662-7"
+    type: article
+    location: "Journal of Mathematical Biology 83, 52 (2021); Definitions 3.6/3.8, Theorems 3.7/3.9, Eq. (8)"
+    relationship: background
+    note: "The prior weighted finite Yule sum, means, and limiting variances are explicitly credited."
+    author_endorsement: not-contacted
+  - title: "Basis statistics for phylogenetic tree shape: tree balance formulas beyond expectations"
+    authors: ["Daniel J. Bauman", "Noah A. Rosenberg"]
+    id: "arxiv:2610.40894"
+    type: preprint
+    location: "2026; Appendix A.7 and indices represented by neither basis"
+    relationship: background
+    note: "Later-work audit: B2 is outside both proposed bases; not a source of these formulas."
+    author_endorsement: not-contacted
+status:
+  scope: >-
+    All numbered paper results have complete manually audited proof drafts.
+    Fourteen independent Palomar targets cover actual tree growth, the Yule
+    formula, duplicate-free plane enumeration, the original PDA kernel and
+    equality of finite laws, unordered B2 invariance, moment-series reduction,
+    the nonrecursive Catalan sum, and the PDA formula/recurrence. No compilation,
+    kernel acceptance, executed transitive axiom audit, Comparator run, external
+    submission, or Palomar acceptance is claimed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+automation:
+  methods:
+    - method: agent
+      framework: "ChatGPT multi-agent research"
+      tool_setup: "Primary-source review, mathematical derivation, manual Lean review, pinned Mathlib API inspection, independent exact Python checks, static signature/definition audit."
+      prompting_notes: "Choose theoretical combinatorics questions; strengthen results and prepare paper, matching uncompiled Lean drafts, and Palomar package."
+  notes: "AI-generated research and proof drafts. No human proof review; compilation was omitted at the user's request."
+fidelity:
+  divergences: >-
+    No moment recurrence is assumed. Lean uses rational finite expectations and
+    m=n-1 internal vertices. PDA is independently defined by the source binomial
+    and odd-double-factorial root-split kernel, and proved equal to the uniform
+    plane law after random orientation. The entropy is invariant under an
+    explicit unordered isomorphism relation. General factorial identities and
+    source terminology identify the kernel with the original distinct-label
+    unordered tree model; no uniform-unlabelled-shape model is substituted.
+review:
+  status: agent-reviewed
+  reviewers: ["authoring agent", "coordinating agent"]
+  notes: "Mathematical/source review and static checks only; Lean/Comparator remain unrun."
+alignment:
+  namespace: "B2VarianceChallenge"
+  statements:
+    - source: "Lemma 4: one-step tree moment identities"
+      lean: "B2VarianceChallenge.growth_moments"
+      module: "B2Variance.Solution"
+      status: "complete proof draft; not compiled"
+    - source: "Theorem 1: Yule mean (known formula, rederived)"
+      lean: "B2VarianceChallenge.yule_mean"
+      module: "B2Variance.Solution"
+      status: "complete proof draft; not compiled"
+    - source: "Theorem 1 proof: collision moment"
+      lean: "B2VarianceChallenge.yule_collision"
+      module: "B2Variance.Solution"
+      status: "complete proof draft; not compiled"
+    - source: "Theorem 1: Yule closed variance"
+      lean: "B2VarianceChallenge.yule_variance"
+      module: "B2Variance.Solution"
+      status: "complete proof draft; not compiled"
+    - source: "Lemma 5: duplicate-free enumeration"
+      lean: "B2VarianceChallenge.shapes_nodup"
+      module: "B2Variance.Solution"
+      status: "complete proof draft; not compiled"
+    - source: "Lemma 5: plane root law"
+      lean: "B2VarianceChallenge.uniform_root_split"
+      module: "B2Variance.Solution"
+      status: "complete proof draft; not compiled"
+    - source: "Section 3 source bridge: exact PDA split kernel"
+      lean: "B2VarianceChallenge.pdaSplit_catalan"
+      module: "B2Variance.Solution"
+      status: "complete proof draft; not compiled"
+    - source: "Section 3 source bridge: equality of finite laws"
+      lean: "B2VarianceChallenge.pda_eq_uniform"
+      module: "B2Variance.Solution"
+      status: "complete proof draft; not compiled"
+    - source: "Proposition 6: second-moment series"
+      lean: "B2VarianceChallenge.square_series_closed"
+      module: "B2Variance.Solution"
+      status: "complete proof draft; not compiled"
+    - source: "Proposition 6: nonrecursive Catalan sum"
+      lean: "B2VarianceChallenge.dRec_eq_closed"
+      module: "B2Variance.Solution"
+      status: "complete proof draft; not compiled"
+    - source: "Theorem 2: PDA mean (known formula, rederived)"
+      lean: "B2VarianceChallenge.pda_mean"
+      module: "B2Variance.Solution"
+      status: "complete proof draft; not compiled"
+    - source: "Theorem 2: PDA finite variance"
+      lean: "B2VarianceChallenge.pda_variance"
+      module: "B2Variance.Solution"
+      status: "complete proof draft; not compiled"
+    - source: "Corollary 3: constant-storage PDA recurrence"
+      lean: "B2VarianceChallenge.pda_variance_step"
+      module: "B2Variance.Solution"
+      status: "complete proof draft; not compiled"
+    - source: "Section 3 source bridge: unordered invariance"
+      lean: "B2VarianceChallenge.entropy_iso"
+      module: "B2Variance.Solution"
+      status: "complete proof draft; not compiled"
+acknowledgements: "Lean 4, Mathlib, and the original question authors."

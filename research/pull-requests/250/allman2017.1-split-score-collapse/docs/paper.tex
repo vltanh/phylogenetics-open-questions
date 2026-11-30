@@ -1,0 +1,455 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,longtable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Ex}{\mathbb E}
+\newcommand{\DNA}{\{0,1,2,3\}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\score}{S}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\title{A common atom in balanced split scores\\and an exponential information gap}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft; contribution disclosure in Section~\ref{sec:scope}}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a finite-sample distributional result for the split score of Allman,
+Kubatko and Rhodes. If every pair of observed site patterns agrees on fewer
+than $b$ taxa, every split with both sides of size at least $b$ has the same
+singular values. This statement holds under arbitrary pattern reweighting and
+therefore persists through every site bootstrap resample. For $N$ independent
+sites on $2m$ taxa under a Jukes--Cantor tree with pendant fidelity $1/3$, all
+balanced rank-four scores equal $\sqrt{1-\min(4,N)/N}$ with probability at least
+$1-\binom N2(8/9)^m$, uniformly over topology and internal edges. Thus even
+the vector of all balanced scores, with its bootstrap versions, can require
+exponentially many sites to distinguish central splits. In contrast, on an
+explicit family of strictly positive binary trees, an anchor-based comparison
+of pairwise site matches recovers the central split with failure probability
+at most $2(n-1)e^{-N/2048}$ and time $O(nN)$. We provide an exact diagnostic,
+independent checks, and complete uncompiled Lean proof drafts for the
+spectral, probability, decision and recovery calculations. This is partial
+progress on catalogue question \code{allman2017.1}; the full score distribution
+at arbitrary parameters remains open.
+\end{abstract}
+
+\section{Question and contribution}
+
+Allman, Kubatko and Rhodes~\cite{allman} ask for the distribution of true split
+scores under a fixed substitution model, both with specified tree parameters
+and when the tree is unknown. Their discussion also proposes comparison with
+scores of other splits of the same size. The population rank theorem explains
+consistency at a fixed number of taxa, but it does not determine the sampling
+distribution or the information retained when the taxon count grows.
+
+Long and Kubatko~\cite{long} already develop rank-score hypothesis tests using
+normal approximations and tail bounds. Stevenson et al.~\cite{stevenson}
+study subflattenings, sparsity and balance effects, and Snyman, Fox and
+Bryant~\cite{snyman} characterize population flattening ranks. We do not claim
+new rank theory, a new generic concentration inequality, or a full sampling
+law. Our result identifies an exactly computable common atom of an entire
+collection of empirical split scores. Its probability is controlled without
+union-bounding over the exponentially many splits. A positive binary-tree
+construction then separates the information in those scores from the
+information in the alignment itself.
+
+Throughout, an inference rule ``using balanced scores'' receives only the
+labelled vector of the specified balanced scores and any independent site
+bootstrap versions of that vector. The restriction matters: unbalanced
+scores, subflattenings, pairwise matches, or other alignment features may
+retain information.
+
+\section{An exact certificate for simultaneous collapse}
+
+Let $L$ be a set of $n$ taxa and let $x_1,\ldots,x_D\in\DNA^L$ be distinct
+observed site patterns with weights $w_1,\ldots,w_D\geq0$, not all zero.
+Duplicates in an alignment are first combined by adding their weights. For
+$A\subset L$, put $B=L\setminus A$. The empirical count flattening has entries
+\[
+ F_{A\mid B}(u,v)=\sum_{i=1}^D w_i
+       \ind\{x_i|_A=u,\ x_i|_B=v\}.
+\]
+We use its \emph{observed-row/column compression}: rows and columns are indexed
+only by restrictions occurring among the $x_i$. This is the literal matrix
+in the Lean development. Including unobserved restrictions merely adds zero
+rows and columns. After row and column permutations, the padded matrix is a
+block matrix with this compression in one corner and zeros elsewhere; its
+Gram matrix adds a zero block. Thus compression preserves all nonzero
+singular values and the split score.
+
+For a rank threshold $r$ and nonzero $F$, the squared normalized score is
+\begin{equation}\label{eq:score}
+ \score_r(F)^2=1-\frac{\sum_{j=1}^r\sigma_j(F)^2}
+                         {\sum_j\sigma_j(F)^2},
+\end{equation}
+with zero padding if necessary and singular values in decreasing order.
+The original DNA split score has $r=4$. The formal definition sorts the
+roots of the real Gram characteristic polynomial; the supplied spectral
+bridge identifies these roots with the ordered Gram eigenvalues, hence the
+squared singular values. The all-zero matrix is assigned score zero only
+to make reweighting formulas total.
+
+Write $a(x,y)=|\{\ell:x_\ell=y_\ell\}|$ and define
+\[
+ G_b:\quad a(x_i,x_j)<b\quad\hbox{for every }i\ne j.
+\]
+For a nontrivial range of splits, $1\leq b\leq\lfloor n/2\rfloor$.
+
+\begin{lemma}[Exact restriction criterion]\label{lem:criterion}
+$G_b$ holds if and only if restriction to every $b$-element subset of taxa is
+injective on the observed patterns. If $G_b$ holds, restriction to every set
+of size at least $b$ is injective.
+\end{lemma}
+\begin{proof}
+Two patterns have the same restriction to $A$ exactly when $A$ is contained
+in their agreement set. An agreement set of size at least $b$ contains a
+$b$-element subset, and these are all possible witnesses to noninjectivity.
+\end{proof}
+
+\begin{theorem}[Weighted simultaneous spectrum]\label{thm:spectrum}
+Assume $G_b$. For every split with $|A|,|B|\geq b$, the compressed flattening
+is $\operatorname{diag}(w_1,\ldots,w_D)$ after independent row and column
+permutations. Its squared singular-value multiset is
+$\{w_1^2,\ldots,w_D^2\}$. Consequently, if $w_{[1]}^2\geq\cdots\geq w_{[D]}^2$,
+\begin{equation}\label{eq:weighted}
+ \score_r(A\mid B)^2=
+ 1-\frac{\sum_{j=1}^{\min(r,D)}w_{[j]}^2}{\sum_{j=1}^D w_j^2}
+\end{equation}
+simultaneously for all such splits. The formula holds for every nonzero
+nonnegative reweighting of the same support. Equality of the scores also
+persists at the all-zero reweighting by the stated score-zero convention.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:criterion}, use the distinct restrictions of $x_i$ to label
+row $i$ and column $i$. The only contribution to entry $(i,j)$ is $w_i$ when
+$i=j$. The Gram matrix is therefore diagonal with entries $w_i^2$, and its
+characteristic polynomial is $\prod_i(t-w_i^2)$. Equation~\eqref{eq:score}
+gives~\eqref{eq:weighted}. Zero weights cause no difficulty.
+\end{proof}
+
+For $N$ unweighted, collision-free alignment columns, $D=N$ and the common
+score is
+\begin{equation}\label{eq:unit}
+ s_{N,r}=\sqrt{1-\min(r,N)/N}.
+\end{equation}
+Every bootstrap sample is a reweighting by integer occurrence counts, so
+every eligible split still has the same score within that bootstrap sample.
+Different bootstrap samples can have different common values. A common
+centering and scaling cannot break the tie; the across-split empirical
+standard deviation is zero, so an ordinary across-split $Z$-score is
+undefined on this event.
+
+\section{A common distributional atom under actual tree sampling}
+
+In this section and Section~4, let $X_1,\ldots,X_N$ denote the original
+sampled columns, before combining duplicates. For
+$1\leq b\leq\lfloor n/2\rfloor$, define the event on these $N$ column indices by
+\[
+ G_b^{(N)}=\{a(X_i,X_j)<b\text{ for all }1\leq i<j\leq N\}.
+\]
+Identical columns agree on all $n$ taxa, so $G_b^{(N)}$ implies that all
+original columns are distinct. Consequently $D=N$, each original column
+has unit weight, and the deterministic certificate $G_b$ of Section~2
+holds. The probability bounds below concern $G_b^{(N)}$ on the original
+columns; the diagnostic in Section~6 instead checks $G_b$ on the combined
+weighted support.
+
+Use the Jukes--Cantor transition matrix with fidelity $0\leq\theta\leq1$,
+\[
+ M_\theta(a,x)=
+ \begin{cases}(1+3\theta)/4,&a=x,\\(1-\theta)/4,&a\ne x.\end{cases}
+\]
+Positive finite branch length $t$ corresponds to $\theta=e^{-4t/3}\in(0,1)$.
+Let taxon $\ell$ have pendant fidelity $\theta_\ell$. Internal topology,
+internal transition parameters and the distribution of ancestral states
+are otherwise arbitrary.
+
+For two independent sites, condition on all their internal states. If
+$h_\ell=(a_\ell,b_\ell)$ are the states at the parents of leaf $\ell$, the
+two observed leaf states have conditional joint probability
+\begin{equation}\label{eq:leaflaw}
+ \prod_{\ell\in L}
+       M_{\theta_\ell}(a_\ell,x_\ell)
+       M_{\theta_\ell}(b_\ell,y_\ell).
+\end{equation}
+This follows directly by factoring the pendant edges out of the tree's
+product probability. Summing the root and non-pendant factors over internal
+assignments with a given parent-state vector gives a nonnegative mixing
+law $q(h)$ of total mass one. Shared parent vertices simply constrain the
+support of $q$; they do not require independent ancestral states. Thus the
+unconditional pair law is exactly the mixture of~\eqref{eq:leaflaw} over
+$q$. The Lean definition \code{HasAncestralPairLaw} is this explicit
+four-state mixture equality for each pair of site indices, and
+\code{ancestral\_joint\_marginal} proves literal marginalization of its joint
+parent-and-tip law. It is not a Bernoulli approximation.
+
+\begin{lemma}[Conditional collision moment]\label{lem:moment}
+Put $c_\ell=(1+3\theta_\ell^2)/4$. For a pair of site patterns $X,Y$ and every
+$z\geq1$,
+\begin{equation}\label{eq:mgf}
+ \Ex z^{a(X,Y)}\leq\prod_{\ell\in L}\bigl(1+(z-1)c_\ell\bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The conditional coincidence probability at a leaf is
+\[
+ \sum_x M_\theta(a,x)M_\theta(b,x)=
+ \begin{cases}(1+3\theta^2)/4,&a=b,\\(1-\theta^2)/4,&a\ne b.\end{cases}
+\]
+It is at most $c_\ell$. Conditional on the ancestral pair, the leaf
+mutations are independent, so the moment is the product of
+$1+(z-1)\Prb(X_\ell=Y_\ell\mid h)$. Each factor is bounded as stated.
+Averaging over the actual ancestral-state mixing law proves~\eqref{eq:mgf}.
+\end{proof}
+
+\begin{theorem}[Simultaneous score atom]\label{thm:atom}
+For $N\geq1$ independently sampled sites and $z\geq1$, define
+\begin{equation}\label{eq:delta}
+ d_{N,b}(z)=\binom N2 z^{-b}
+                  \prod_{\ell\in L}\bigl(1+(z-1)c_\ell\bigr),
+ \qquad \delta=\min\{1,d_{N,b}(z)\}.
+\end{equation}
+With probability at least $1-\delta$, every split with both sides of size
+at least $b$ has score $s_{N,r}$ from~\eqref{eq:unit}, simultaneously. The
+event certifies every reweighted or site-bootstrap score vector as well.
+\end{theorem}
+\begin{proof}
+Markov's inequality applied to~\eqref{eq:mgf} gives
+$\Prb(a(X_i,X_j)\geq b)\leq z^{-b}\prod_\ell(1+(z-1)c_\ell)$.
+There are $\binom N2$ unordered pairs of sampled sites. A union bound gives
+$\Prb((G_b^{(N)})^c)\leq d_{N,b}(z)$; no union over splits is needed. Apply
+Theorem~\ref{thm:spectrum}. The finite probability proof does not require
+independence between the different collision events.
+\end{proof}
+
+If $n=2m$, $b=m$ and all pendant fidelities are equal, let
+$c=(1+3\theta^2)/4<1/2$. Choosing $z=(1-c)/c>1$ gives
+\begin{equation}\label{eq:beta}
+ d_{N,m}(z)=\binom N2[4c(1-c)]^m.
+\end{equation}
+In particular, $\theta=1/3$ gives $c=1/3$, $z=2$, and
+\begin{equation}\label{eq:rational}
+ \Prb((G_m^{(N)})^c)\leq\binom N2(8/9)^m.
+\end{equation}
+For a specified tree in this family, the distribution of its true central
+split score therefore has an atom of at least this complementary mass at
+$s_{N,4}$, as does the joint vector containing true and false balanced splits.
+The bound is uniform when the topology and internal parameters are unknown.
+
+\section{What information the score vector loses}
+
+\begin{theorem}[Common component decision bound]\label{thm:decision}
+Suppose $M\geq2$ candidate tree models have different target central splits
+and each satisfies $\Prb(G_b^{(N)})\geq1-\delta$, where $0\leq\delta\leq1$.
+Any possibly randomized estimator using only the eligible score vector has
+uniform-prior success probability at most
+\begin{equation}\label{eq:decision}
+ \delta+\frac{1-\delta}{M}.
+\end{equation}
+The same bound holds when any fixed collection of independent site bootstrap
+score vectors is supplied as additional input.
+\end{theorem}
+\begin{proof}
+On $G_b^{(N)}$ the original vector is the same constant under every model.
+Let $a_h$ be the probability that the estimator returns model $h$ on that
+input; $\sum_h a_h=1$. If $g_h=\Prb_h(G_b^{(N)})\geq1-\delta$, success under $h$ is
+at most $g_ha_h+(1-g_h)\leq\delta+(1-\delta)a_h$. Average over $h$.
+On $G_b^{(N)}$ all original site patterns are distinct. A bootstrap count vector
+has its usual multinomial law independent of the alignment, and
+Theorem~\ref{thm:spectrum} makes its scores depend only on those counts.
+Consequently the full resampled input has one common conditional law under
+all models. Averaging the estimator over that law gives the same $a_h$ and
+the same proof. An abstention can be counted as an error.
+\end{proof}
+
+For two models, minimax error is at least $(1-\delta)/2$. Applying
+\eqref{eq:rational}, success at least $2/3$ on both models requires
+\[
+ \binom N2(8/9)^m\geq\frac13,
+ \qquad
+ N^2\geq\frac23(9/8)^m.
+\]
+Thus the necessary site count is
+$\Omega((9/8)^{m/2})=\Omega((9/8)^{n/4})$ for this restricted observation
+class. This is a necessary condition, not a matching sufficient sample
+bound. Normalizations computed solely from the same score input are covered
+by the theorem. Procedures using additional alignment information are not.
+
+\section{A positive binary family with inexpensive central-split recovery}
+
+Fix $n=2m\geq4$ and any balanced bipartition $A\mid B$. Choose an arbitrary
+rooted binary tree on each side and join their roots by a central edge. The
+result is an unrooted binary tree. Give every pendant edge fidelity $1/3$,
+the central edge fidelity $1/2$, and every other internal edge fidelity
+\[
+ r_n=1-\frac{1}{8n}.
+\]
+Use the uniform root distribution and independent sites. All edge lengths
+are strictly positive and finite. The within-side internal lengths shrink
+with $n$; no uniform positive lower bound on every internal length is claimed.
+
+An unrooted binary $n$-leaf tree has $n-3$ internal edges. A path joining two
+distinct leaves has their two pendant edges, and at most $n-4\leq n$ other
+internal edges besides a possible central edge. Within-side paths avoid the
+central edge; cross-side paths use it. Matrix multiplication gives
+$M_\alpha M_\beta=M_{\alpha\beta}$. For a path with product fidelity $\rho$,
+stationarity and symmetry allow rerooting at a path endpoint, giving
+coincidence probability $(1+3\rho)/4$.
+
+\begin{proposition}[Uniform match gap]\label{prop:gap}
+In the preceding family, for distinct taxa $u,v$,
+\[
+ p_{uv}:=\Prb(X_u=X_v)\geq31/96\quad\text{if }u,v\text{ lie on the same side},
+\]
+and $p_{uv}\leq7/24$ if they lie on opposite sides. The gap is at least
+$1/32$, and its midpoint is $59/192$.
+\end{proposition}
+\begin{proof}
+For $k\leq n$, Bernoulli's inequality gives
+$r_n^k\geq1-k/(8n)\geq7/8$. Thus a within-side path has product fidelity
+at least $(1/3)^2(7/8)$, giving $31/96$. A cross-side path has product
+fidelity at most $(1/3)^2(1/2)$, giving $7/24$.
+\end{proof}
+
+\begin{theorem}[Recovery from independent site indicators]\label{thm:recovery}
+Fix $N\geq1$ and an anchor taxon $a$. For each $v$, let $Y_{v1},\ldots,Y_{vN}$ be independent
+measurable random variables in $[0,1]$, with common mean $p_v$. No
+independence across different $v$ is assumed. Suppose a binary side labelling
+satisfies $p_v\geq31/96$ for $v\ne a$ on the anchor's side and
+$p_v\leq7/24$ for taxa on the opposite side. Define
+\[
+ \widehat A=\{a\}\cup\left\{v:\frac1N\sum_{s=1}^N Y_{vs}>\frac{59}{192}\right\}.
+\]
+Then the probability that $\widehat A$ differs from the anchor's true side is
+at most $2(n-1)e^{-N/2048}$. For $0<\varepsilon<1$, it is at most
+$\varepsilon$ whenever
+\begin{equation}\label{eq:budget}
+ N\geq2048\log\frac{2(n-1)}{\varepsilon}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+An error is impossible if every non-anchor empirical mean is within $1/64$
+of its true mean. Hoeffding's lemma~\cite{hoeffding} gives each centered
+$[0,1]$ observation sub-Gaussian parameter $1/4$. Independence adds the
+parameters to $N/4$. Apply the sub-Gaussian tail inequality to the centered
+sum and its negative, at deviation $N/64$, to obtain
+\[
+ \Prb\left(\left|N^{-1}\sum_sY_{vs}-p_v\right|\geq1/64\right)
+ \leq2\exp\left(-\frac{(N/64)^2}{2(N/4)}\right)=2e^{-N/2048}.
+\]
+Union-bound over $n-1$ comparisons, then solve the exponential inequality.
+The Lean proof applies Mathlib's bounded-variable and independent-sum
+sub-Gaussian theorems; it does not assume this tail bound as a premise.
+\end{proof}
+
+For the actual JC family, set $Y_{vs}=\ind\{X_{as}=X_{vs}\}$.
+Independent site sampling supplies exactly the independence and mean
+assumptions of Theorem~\ref{thm:recovery}, and Proposition~\ref{prop:gap}
+supplies the inequalities. The algorithm takes $O(nN)$ comparisons and
+recovers only the central split. For illustration, at $n=1024$ and
+$N=40{,}000$, the collapse-failure bound is below $5.17\times10^{-18}$,
+while the anchor recovery-failure bound is below $6.74\times10^{-6}$.
+All balanced score vectors can therefore be uninformative precisely where
+this simple alignment-based comparison is reliable.
+
+\section{Diagnostic, verification and scope}\label{sec:scope}
+
+The supplied exact diagnostic combines duplicate patterns, computes their
+maximum pair agreement, and checks $G_b$. With $D$ distinct patterns, its
+cost is $O(D^2n)$ comparisons and $O(Dn)$ input storage. On success it reports
+the rational squared score in~\eqref{eq:weighted} for every eligible split,
+and certifies persistence of their equality under arbitrary reweighting.
+Failure of the certificate does not imply that any scores differ. The
+certificate is necessary and sufficient for injectivity of all restrictions
+of size $b$, not for every possible accidental score tie.
+
+An exact example contains 16 patterns on six taxa obtained by evaluating
+the five projective linear forms on $\mathbb F_4^2$ and appending a constant
+coordinate. Distinct patterns agree in exactly two positions. All ten
+balanced splits therefore have squared rank-four score $3/4$; arbitrary
+positive and bootstrap weights preserve their equality. The example file
+and verifier supply the literal patterns and directly check the flattenings.
+
+Independent validation covers 5,209 exhaustive restriction equivalences,
+756 rational Gram checks, 60 direct nontrivial SVD calculations, 320 rational
+JC leaf moments, 400 JC compositions, 33,824 conditional tip outcomes,
+48 conditional tail checks, 65,536 site-pair outcomes from an actual JC
+quartet, 2,135 positive binary-path checks and 2,565 decision-bound checks.
+These computations supplement the proofs; the SVD calculations alone use
+floating point.
+
+The Lean drafts contain complete proof bodies for the stated combinatorial,
+spectral, finite-mixture, atom, decision, path-product, Hoeffding and
+logarithmic-budget calculations. Independent Challenge/Solution snapshots
+share literal definitions and statement headers. The graph construction,
+the elementary internal-edge count of a binary tree, the factorization of a
+standard JC tree into pendant conditional laws, and the interpretation of
+independent sites as independent indicators are described explicitly above;
+the formal library represents their resulting path kernels and exact
+ancestral/tip law, rather than a separate graph datatype for every tree.
+It does not formalize a full genealogy or a site simulator. No Lean
+elaboration, kernel check, axiom audit, Comparator or NanoDa run has occurred.
+The complete proof sources have been reviewed against pinned Mathlib;
+they remain uncompiled drafts.
+
+This result identifies a substantial atom and an information-loss regime,
+not the entire finite-sample distribution requested in
+\code{allman2017.1}. It does not establish a matching upper sample bound for
+balanced-score inference, compare all possible calibrations that use
+additional data, or analyze subflattening scores. Fixed-$n$ consistency as
+$N\to\infty$ is compatible with the theorem. The work was generated with
+ChatGPT assistance at the maintainer's direction; no independent human
+review, author endorsement, or external submission is claimed.
+
+\paragraph{Formal correspondence.}
+The standalone target list is machine-readable in the Palomar comparator.
+The main mappings are summarized below; supporting lemmas are retained in
+the complete Solution.
+\begin{center}\small
+\begin{tabular}{p{0.32\textwidth}p{0.61\textwidth}}
+\toprule
+Paper statement & Lean declaration in namespace \code{SplitCollapse}\\
+\midrule
+Lemma~\ref{lem:criterion} & \code{separation\_iff\_all\_restrictions}\\
+Theorem~\ref{thm:spectrum} & \code{observed\_matrix\_reindex}, \code{diagonal\_gram\_roots}, \code{simultaneous\_weighted\_scores}\\
+Bootstrap persistence & \code{bootstrap\_persistence}\\
+Ancestral-state bridge & \code{ancestral\_joint\_marginal}, \code{pair\_mixture\_probability}\\
+Lemma~\ref{lem:moment} & \code{ancestral\_pair\_moment\_bound}\\
+Theorem~\ref{thm:atom} & \code{simultaneous\_score\_atom}, \code{rational\_balanced\_separation}\\
+Theorem~\ref{thm:decision} & \code{many\_hypotheses\_success}\\
+Exponential sample condition & \code{exponential\_sample\_lower\_bound}\\
+Proposition~\ref{prop:gap} & \code{jc\_path\_product}, \code{binary\_within\_match}, \code{binary\_cross\_match}\\
+Theorem~\ref{thm:recovery} & \code{hoeffding\_pair\_accuracy}, \code{measure\_central\_split\_failure}, \code{logarithmic\_central\_split\_recovery}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{9}\small
+\bibitem{allman} E.~S. Allman, L.~S. Kubatko and J.~A. Rhodes.
+Split scores: A tool to quantify phylogenetic signal in genome-scale data.
+\emph{Systematic Biology} 66 (2017), 620--636.
+\href{https://doi.org/10.1093/sysbio/syw103}{doi:10.1093/sysbio/syw103}.
+\bibitem{long} C. Long and L. Kubatko.
+Hypothesis testing with rank conditions in phylogenetics.
+\emph{Frontiers in Genetics} 12 (2021), 664357.
+\href{https://doi.org/10.3389/fgene.2021.664357}{doi:10.3389/fgene.2021.664357}.
+\bibitem{stevenson} J. Stevenson, B. Holland, M. Charleston and J. Sumner.
+Evaluation of the relative performance of the subflattenings method for
+phylogenetic inference. \emph{Bulletin of Mathematical Biology} 85 (2023), 15.
+\href{https://doi.org/10.1007/s11538-023-01120-z}{doi:10.1007/s11538-023-01120-z}.
+\bibitem{snyman} J. Snyman, C. Fox and D. Bryant.
+Parsimony and the rank of a flattening matrix.
+\emph{Journal of Mathematical Biology} 86 (2023), 44.
+\href{https://doi.org/10.1007/s00285-023-01875-y}{doi:10.1007/s00285-023-01875-y}.
+\bibitem{hoeffding} W. Hoeffding.
+Probability inequalities for sums of bounded random variables.
+\emph{Journal of the American Statistical Association} 58 (1963), 13--30.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\end{thebibliography}
+\end{document}

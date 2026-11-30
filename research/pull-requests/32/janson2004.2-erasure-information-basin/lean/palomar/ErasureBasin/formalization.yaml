@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A quadratic information bound for erasure-robust broadcasting with forbidden transitions"
+  description: >-
+    An explicit global quadratic tensorization inequality for chi-square information of
+    arbitrary finite experiments under a positive prior, allowing zero conditional
+    probabilities. Concrete stationary transition and conditional-product constructions
+    yield a finite basin certificate and an exponential pairwise total-variation bound
+    for erased observations on a regular tree. This is partial progress on janson2004.2;
+    arbitrary nonnormal channels under the spectral-radius criterion remain outside scope.
+    Complete proof source is supplied, but Lean compilation and kernel verification have
+    not been performed. This metadata reports a source-audited research draft.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.PR", "cs.IT", "stat.ML"]
+  msc2020: ["60J80", "94A15", "60J10"]
+
+sources:
+  - title: "A quadratic information bound for erasure-robust broadcasting with forbidden transitions"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.tex in this question directory"
+    relationship: other
+    note: "The numbered finite mathematical statements match the accompanying Lean draft source. Compilation is pending."
+  - title: "Robust reconstruction on trees is determined by the second eigenvalue"
+    authors: ["Svante Janson", "Elchanan Mossel"]
+    id: "doi:10.1214/009117904000000153"
+    type: article
+    location: "Annals of Probability 32 (2004), 2630-2649"
+    relationship: background
+    note: "Theorem 1.2(iii), Section 1.2 and Remark 2.10 provide the original erasure positivity-removal question."
+    author_endorsement: not-contacted
+  - title: "Uniqueness of BP fixed point for the Potts model and applications to community detection"
+    authors: ["Yuzhou Gu", "Yury Polyanskiy"]
+    type: article
+    location: "https://proceedings.mlr.press/v195/gu23a.html"
+    relationship: background
+    note: "Known local chi-square subadditivity for fully symmetric channels. No claim of novelty for known Potts or colouring thresholds."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Supplied draft proof source for all eight numbered finite results in docs/paper.tex,
+    including actual experiment products, stationary edge composition, and depth-n
+    erasure broadcasting. Four principal targets are in the standalone Challenge.
+    Counts below are static source counts for library and Solution, excluding four
+    intentional Challenge holes. They are not results of a Lean kernel audit.
+    Spectral decomposition, existence of a basin from br<1, the limit of the geometric
+    bound, and the Python rational PSD checker are explanatory background and are
+    explicitly outside the formalized claim.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axiom_audit: "Pending. No custom axiom declarations occur in source; the Comparator permits only propext, Quot.sound, and Classical.choice."
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel research agents screened old statistics questions, derived the finite
+        inequality, reviewed its mathematics and Lean source, and wrote this package.
+        Exact rational checks were run independently. No Lean compilation was requested
+        or performed. No human line-by-line review or author endorsement is claimed.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared workspace"
+      prompting_notes: "Prioritize tractable old statistics problems, provide matching paper and Lean draft, and prepare Palomar files."
+  spend_usd: "not tracked"
+  notes: >-
+    The library and Solution contain no placeholders or custom axiom declarations.
+    All verification claims are limited to source review, synchronization, and independent
+    exact arithmetic. Comparator and #print axioms scripts are provided for later execution.
+
+fidelity:
+  divergences: >-
+    No intended divergence for numbered finite results. The tensorization statement uses
+    jointInformation, identified with the information of the concrete product by
+    information_combine. The reversible spectral interpretation and its analytic limit
+    are background explanations, not numbered formalized results. Draft elaboration has
+    not been checked, so exact kernel-level fidelity is pending.
+
+review:
+  status: self-assessed
+  reviewers: ["AI agents only; no human review claimed"]
+  notes: >-
+    Independent agents checked the algebra, zero-normalizer handling, stationary transition
+    direction, finite recurrence, and pinned Mathlib API signatures. No definite source error
+    was found, but uncompiled proof scripts may still require elaboration repairs.
+
+alignment:
+  namespace: "ErasureBasinChallenge"
+  statements:
+    - source: "Lemma 1: pointwise quadratic remainder"
+      lean: "ErasureBasinChallenge.pointwise_tensor_bound"
+      module: "ErasureBasin.Solution"
+      note: "Complete draft proof source; kernel checking pending."
+    - source: "Theorem 2: global quadratic tensorization"
+      lean: "ErasureBasinChallenge.tensorization"
+      module: "ErasureBasin.Solution"
+      note: "Complete draft proof source; kernel checking pending."
+    - source: "Lemma 5: pairwise distance"
+      lean: "ErasureBasinChallenge.pairTV_square_le"
+      module: "ErasureBasin.Solution"
+      note: "Complete draft proof source; kernel checking pending."
+    - source: "Corollary 8: erasure broadcast certificate"
+      lean: "ErasureBasinChallenge.erasure_broadcast_bound"
+      module: "ErasureBasin.Solution"
+      note: "Complete draft proof source for the actual finite regular-tree experiment; kernel checking pending."
+
+acknowledgements: "Lean 4 and Mathlib. Novelty review remains open, including overlap with Gu and Polyanskiy's publicly listed work in preparation."

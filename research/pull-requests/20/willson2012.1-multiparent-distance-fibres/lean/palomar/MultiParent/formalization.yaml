@@ -1,0 +1,138 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Sampling and exact distance fibres for reticulations with arbitrarily many parents"
+  description: >-
+    A local inverse for arbitrary finite parent sets with known inheritance probabilities,
+    recovering private pendant lengths and the entire upstream distance scaffold. For a
+    specified star-reticulation topology with unknown probabilities, the formalization
+    characterizes every positive parameter point with the same complete sampled distance
+    matrix, and proves that all parameters are identifiable exactly when at most one parent
+    lacks a second private sampled descendant. This is partial progress on catalogue question
+    willson2012.1, not a solution for all normal-network topologies.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["q-bio.PE", "math.CO"]
+  msc2020: ["92D15", "05C90", "62B10"]
+
+sources:
+  - title: "Sampling and exact distance fibres for reticulations with arbitrarily many parents"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/research/network-estimation-2026-11-29/willson2012.1-multiparent-distance-fibres"
+    relationship: other
+    note: "The accompanying draft; all numbered mathematical statements are proved in the Lean library."
+  - title: "Tree-average distances on certain phylogenetic networks have their weights uniquely determined"
+    authors: ["Stephen J. Willson"]
+    id: "doi:10.1186/1748-7188-7-13"
+    type: article
+    location: "Algorithms for Molecular Biology 7 (2012), 13"
+    relationship: background
+    note: >-
+      Section 6 asks about hybrid indegree greater than two. The present work proves local
+      reconstruction and a complete characterization for one specified arbitrary-indegree
+      family; it does not prove the original general-normal-network extension. Theorem 4.1's
+      additional equiprobability/grandparent hypotheses are not dropped silently.
+    author_endorsement: not-contacted
+  - title: "Reconstruction of certain phylogenetic networks from their tree-average distances"
+    authors: ["Stephen J. Willson"]
+    id: "doi:10.1007/s11538-013-9872-z"
+    type: article
+    location: "Bulletin of Mathematical Biology 75 (2013), 1840-1878"
+    relationship: background
+    author_endorsement: not-contacted
+  - title: "Reconstructible phylogenetic networks: Do not distinguish the indistinguishable"
+    authors: ["Fabio Pardi", "Celine Scornavacca"]
+    id: "doi:10.1371/journal.pcbi.1004135"
+    type: article
+    location: "PLOS Computational Biology 11 (2015), e1004135"
+    relationship: background
+    author_endorsement: not-contacted
+  - title: "Identifiability of local and global features of phylogenetic networks from average distances"
+    authors: ["Jingcheng Xu", "Cecile Ane"]
+    id: "doi:10.1007/s00285-022-01847-8"
+    type: article
+    location: "Journal of Mathematical Biology 86 (2023), 12"
+    relationship: background
+    note: "Related local distance ambiguities and identifiable mixed representations for level-1 networks."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Every numbered theorem and lemma of the accompanying paper: the arbitrary-scaffold
+    inverse and injectivity, the observable-summary equivalence with the entire displayed-tree
+    average distance matrix, the complete positive parameter fibre, and the sharp sampling
+    criterion. The finite parent type is unrestricted. Topology is specified, lengths and
+    probabilities in the star family are strictly positive, and the root/outgroup is sampled.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        One agent in a parallel network-estimation research task selected the question,
+        inspected the primary literature, developed the inverse and fibre characterization,
+        wrote and checked Lean code, constructed independent exact-rational displayed-tree
+        graph checks, and prepared this paper and package. A coordinating agent reviewed
+        scope and integrated the result.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared Linux workspace"
+      prompting_notes: "Choose longstanding network-estimation questions, prioritize useful algorithms or characterizations, and match the paper exactly in Lean."
+  spend_usd: "not tracked"
+  notes: "AI-assisted research draft; no independent human review or first-priority claim."
+
+fidelity:
+  divergences: >-
+    None for the numbered results. The star topology's path metrics are encoded by explicit
+    formulas on its sampled-tip datatype, and averaged over the arbitrary finite parent type.
+    The general scaffold is the algebraic attachment-distance model stated in the paper.
+    A general directed-graph formalization of normal networks is not part of the claims.
+
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "Kernel verification plus independent rational checks against explicit weighted displayed-tree graphs; no independent human review."
+
+alignment:
+  namespace: "MultiParentChallenge"
+  statements:
+    - source: "Theorem 2.1, private pendant inverse"
+      lean: "MultiParentChallenge.scaffold_pendant_inverse"
+      module: "MultiParent.Solution"
+      status: proved
+    - source: "Theorem 2.1, hybrid pendant inverse"
+      lean: "MultiParentChallenge.scaffold_child_inverse"
+      module: "MultiParent.Solution"
+      status: proved
+    - source: "Theorem 2.1, full scaffold injectivity"
+      lean: "MultiParentChallenge.scaffold_identifiable"
+      module: "MultiParent.Solution"
+      status: proved
+    - source: "Lemma 3.1, complete observable summary"
+      lean: "MultiParentChallenge.sameDistances_iff_summary_eq"
+      module: "MultiParent.Solution"
+      status: proved
+    - source: "Theorem 4.1, entire positive fibre"
+      lean: "MultiParentChallenge.complete_fiber"
+      module: "MultiParent.Solution"
+      status: proved
+    - source: "Theorem 4.2, exact sampling criterion"
+      lean: "MultiParentChallenge.identifiable_iff_sampling"
+      module: "MultiParent.Solution"
+      status: proved
+
+acknowledgements: "Lean 4 and Mathlib."

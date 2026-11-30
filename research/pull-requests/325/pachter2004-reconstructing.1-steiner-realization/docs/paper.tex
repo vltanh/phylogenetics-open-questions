@@ -1,0 +1,372 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\st}{\operatorname{st}}
+\newcommand{\len}{\operatorname{len}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\F}{\mathcal F}
+\title{Finite reduction for optimal graph realization\\of Steiner multiweights}
+\author{Research draft prepared for the Formal Phylogenetics catalogue}
+\date{29 November 2026\quad---\quad\textbf{Claimed; source-reviewed, uncompiled Lean draft}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Pachter and Speyer's generalized Hakimi--Yau problem asks for a graph of least
+total edge length realizing prescribed Steiner weights of terminal subsets.
+We prove a transport theorem: a pairwise distance sparsifier preserving the
+branch sites of one optimal connector for each demand also preserves all those
+Steiner weights. For a terminal set $X$ and a finite family $\F$ of demands,
+put $s=|X|+\sum_{A\in\F}(|A|-2)$. The published pairwise construction of
+Krauthgamer, Nguyen and Zondiner yields a realization with at most $s+s^4$
+vertices and no greater total edge length. The new transport and its witness
+count are proved in the accompanying Lean source, with the published pairwise
+construction stated as an explicit parameter. We explain how this reduces
+unrestricted rational optimization to finitely many rational linear programs.
+For the original input convention, which includes repeated arguments, the
+standard exact Steiner algorithm also gives polynomial certificate verification.
+The graph interpretation and these algorithmic applications use the background
+results identified below; they are not claimed to have been checked by Lean.
+\end{abstract}
+
+\section{Problem, claim and scope}
+The catalogue question is \path{pachter2004-reconstructing.1}. In Section~1,
+Problem~2 of \cite{PS}, the input is an $m$-distance map on the Cartesian power
+$X^m$. A graph contains the labelled terminals $X$, and its value on a tuple is
+the weight of a minimum connected subgraph containing the tuple's support.
+Repeated arguments are therefore part of this input. After checking that tuples
+with the same support have equal values, the data are precisely a table $D(A)$
+for $1\leq |A|\leq r=\min(m,|X|)$, with singleton values zero. This is different
+from the data on distinct $m$-subsets used in the later reconstruction theorem
+of the same paper.
+
+All graphs in this draft are finite, undirected and nonnegatively weighted.
+Terminals are distinct labelled vertices; further vertices are unrestricted.
+For a connected graph $G$, write $d_G$ for its shortest-path distance,
+$\st_G(A)$ for its minimum connector weight, and $\len(G)$ for its total edge
+length. With strictly positive pairwise data, zero-weight components can be
+contracted without identifying terminals, so an optimum can be represented
+with positive edge lengths after deleting loops and redundant parallel edges.
+Without that separation assumption, zero edges retain distinct terminal labels.
+
+The new result is the finite-tree transport theorem in Section~\ref{sec:main}.
+The pairwise compression theorem, pairwise optimal-realization hardness,
+rational linear programming facts and exact Steiner dynamic programming are
+background, not new results. The numerical bound $s+s^4$ is deliberately
+conservative. The sharper path-union argument saved in
+\path{MATHEMATICAL_CHECKPOINT.md} is an unformalized research note and is not a
+theorem of this paper.
+
+\section{Literal connector witnesses}
+\label{sec:witness}
+A full binary connector has the recursive form $\operatorname{leaf}(v)$ or
+$\operatorname{fork}(v,L,R)$. Labels are graph sites and may repeat at internal
+nodes. Given a distance function $d$ and a parent site $p$, define
+\begin{align*}
+ c_d(p,\operatorname{leaf}(v))&=d(p,v),\\
+ c_d(p,\operatorname{fork}(v,L,R))
+  &=d(p,v)+c_d(v,L)+c_d(v,R).
+\end{align*}
+A witness for $A$, $|A|\geq2$, consists of a root $a\in A$ and such a connector
+whose leaf labels are exactly $A\setminus\{a\}$, each occurring once. Its sites
+are the root and all node labels; its internal sites are its fork labels.
+Its weight is $c_d(a,T)$.
+
+\begin{lemma}[Witness count]\label{lem:count}
+A witness for $A$ has at most $|A|-2$ distinct internal sites. If $A\subseteq W$
+and all its internal sites belong to $W$, all its sites belong to $W$.
+\end{lemma}
+\begin{proof}
+For a full binary connector, induction gives
+$\#\text{fork occurrences}+1=\#\text{leaf occurrences}$. The number of distinct
+fork labels is at most the number of fork occurrences: insertion contributes
+at most one, and the cardinality of a union is at most the sum. The witness
+has $|A|-1$ leaves. Finally every node is either a leaf or a fork; the root and
+leaves are in $A$. These are respectively
+\path{count_identity}, \path{branches_card_le},
+\path{internal_card_le}, \path{nodes_eq} and \path{sites_subset}.
+\end{proof}
+
+\paragraph{Standard graph interpretation.}
+The minimum weight of these witnesses, with labels in $V(G)$ and distance $d_G$,
+equals $\st_G(A)$. To prove the lower bound, replace every parent--child pair
+by a shortest path in $G$. Their union is connected and contains $A$; repeated
+edges are paid only once in the union, so its weight is at most the witness's
+weight. For the upper bound, choose a minimum connected subgraph, delete cycles
+and nonterminal leaves without increasing cost, and root the remaining tree
+at some $a\in A$. Suppress nonterminal vertices with one child. At each terminal
+other than $a$ attach a zero-length leaf copy carrying its label, and remove
+its terminal designation at the internal occurrence. Binarize vertices with
+more than two children by repeated copies of their labels joined by zero-length
+edges. A root with several children is treated as an internal copy below the
+distinguished root; root degree one needs no copy. Suppress any remaining
+one-child nonterminal nodes. The result is a full binary witness with exactly
+$|A|-1$ leaves. Replace each remaining arc length by the distance of its labels
+in $G$. Its weight does not increase, and the already proved lower bound forces
+equality with $\st_G(A)$.
+
+This elementary representation argument explains the formal model. The Lean
+development defines witnesses directly and does not implement shortest paths,
+pruning or this graph-to-witness conversion. Its theorem is stated for precisely
+the witness minima below, so this boundary is explicit rather than hidden in a
+predicate claiming that a graph has the desired smaller realization.
+
+\section{The pairwise background input}
+\label{sec:background}
+The pairwise result needed here is the construction
+\path{ReduceGraphNaive} in Algorithm~1 and Theorem~2.1 of \cite{KNZ}.
+For a nonempty protected set $W$ in $G$, choose consistent shortest paths between its
+pairs, delete all unused edges and nonterminals, and suppress each remaining
+nonterminal vertex of degree two. The shortcut joining $u,w$ has length
+$d_G(u,w)$. The retained paths preserve distances on $W$. Surviving sites are
+original sites. Each shortcut expands to an original path of that length, so
+distances between any surviving sites cannot decrease below their original
+values, a property also recorded explicitly in \cite[Section~5, (5.1)]{KNZ}.
+Suppression does not increase total length: its replacement distance
+is at most the sum of the two removed edge lengths. Deletion and retaining
+only a shortest parallel edge also do not increase total length.
+
+The consistent-path argument of \cite[Lemma~2.2]{KNZ} gives at most two branch
+vertices for every pair of chosen paths. Writing $k=|W|$ and
+$q_2=\binom{k}{2}$, the retained vertices number at most
+$k+2\binom{q_2}{2}\leq k+k^4$. Thus the source supplies the following explicit
+interface with $\B(k)=k+k^4$:
+\begin{equation}\label{eq:interface}
+\begin{gathered}
+ W\subseteq V(H)\subseteq V(G),\qquad |V(H)|\leq\B(|W|),\qquad
+ \len(H)\leq\len(G),\\
+ d_G(u,v)\leq d_H(u,v)\quad(u,v\in V(H)),\qquad
+ d_G(u,v)=d_H(u,v)\quad(u,v\in W).
+\end{gathered}
+\end{equation}
+This is stronger than saying only that an unspecified graph minor preserves
+terminal distances. Arbitrary contractions would not justify the noncontraction
+or total-length properties. Here they follow from the source's stated deletion
+and series operations. The construction is published background and is not
+reproved in Lean. In the source, \path{PairwiseReduction} records
+\eqref{eq:interface} apart from the size bound;
+\path{PairwiseSparsifier Allowed} supplies that bound and retains the chosen
+class \path{Allowed} of finite networks. A singleton protected set is handled
+by its one-vertex graph. It is a theorem hypothesis, not an
+added axiom. It contains no statement about Steiner values or connector trees.
+
+\section{Transport and finite reduction}
+\label{sec:main}
+For a finite network $N=(S,d,L)$, say that $N$ realizes a finite indexed family
+$(A_i,D_i)$ when every witness for $A_i$ whose sites lie in $S$ has weight at
+least $D_i$, and some such witness has weight exactly $D_i$. This is exactly
+\path{Realizes}; for graph distance data it is $\st_G(A_i)=D_i$.
+
+\begin{lemma}[Cost monotonicity and equality]\label{lem:cost}
+If $d(u,v)\leq e(u,v)$ on $W\times W$, every witness supported in $W$ has
+$d$-weight at most its $e$-weight. If the pair distances agree there, its two
+weights agree.
+\end{lemma}
+\begin{proof}
+Induct on the connector. A leaf compares one distance. A fork compares the
+parent-to-fork distance and the two inductive costs; add the three inequalities.
+For equality apply the inequalities in both directions. The source proofs are
+\path{Connector.cost_mono}, \path{cost_congr}, and their witness wrappers.
+\end{proof}
+
+\begin{theorem}[Witness transport]\label{thm:transport}
+Let $N=(S,d,L)$ realize $(A_i,D_i)$. Suppose $M=(S',e,L')$ satisfies the
+pairwise interface relative to $W$, except that no size bound is required.
+For each $i$, suppose a $d$-optimal witness for $A_i$ has all sites in $W$.
+Then $M$ realizes the same family.
+\end{theorem}
+\begin{proof}
+Every witness supported in $S'$ is also supported in $S$, since $S'\subseteq S$.
+Its $d$-weight is at least $D_i$; its $e$-weight is no smaller by
+Lemma~\ref{lem:cost}. Conversely the selected optimal witness remains supported
+in $S'$ because $W\subseteq S'$, and its cost is unchanged because its sites
+lie in $W$. It therefore attains $D_i$ in $M$. This is
+\path{transport_realizes}, including both inequalities.
+\end{proof}
+
+\begin{theorem}[Finite realization reduction]\label{thm:main}
+Fix a class of finite networks for which the pairwise interface
+\eqref{eq:interface} is available for nonempty protected sets. Let $N$ be in that
+class, let $\varnothing\ne X\subseteq S$,
+and let $(A_i,D_i)$ be a finite indexed family realized by $N$, with
+$A_i\subseteq X$. Put
+\[
+ s=|X|+\sum_i(|A_i|-2),\qquad \B(s)=s+s^4.
+\]
+There is a network $M$ in the same class realizing exactly that family, with
+$L'\leq L$ and $|S'|\leq\B(s)$.
+\end{theorem}
+\begin{proof}
+Choose one optimal witness $T_i$ for each demand and let
+$W=X\cup\bigcup_i\operatorname{internal}(T_i)$. By
+Lemma~\ref{lem:count}, $|W|\leq s$, every selected witness is supported in $W$,
+and $W\subseteq S$. Invoke the pairwise interface on $W$ and apply
+Theorem~\ref{thm:transport}. The output has at most $\B(|W|)\leq\B(s)$ sites
+because $k\mapsto k+k^4$ is monotone, and its length does not increase.
+These steps are \path{protected_card_le}, \path{witnesses_protected},
+\path{protection_subset}, \path{pairBudget_mono} and
+\path{finite_realization_reduction}.
+\end{proof}
+
+The graph interpretation and \cite{KNZ} specialize this theorem to arbitrary
+finite weighted graph realizations of any prescribed finite family of
+non-singleton terminal subsets. In particular no a priori bound on hidden
+vertices is required. If $m=2$, $s=|X|$ and this recovers an already known
+pairwise bound; pairwise boundedness and optimal-realization existence were
+studied in \cite{ISP,Dress}. The contribution is the transport to general
+Steiner demands, not the pairwise fourth-power estimate.
+
+\section{Algorithmic interpretation using standard background}
+\label{sec:algorithm}
+This section spells out the implications for the catalogue problem. Its LP
+and complexity reasoning is not part of the Lean target. It uses the finite
+reduction just proved, ordinary rational linear programming, the published
+Steiner algorithm \cite{DW}, and the pairwise hardness result \cite{Althofer}.
+Thus the status is a claimed mathematical consequence, not a claim that Lean
+has formalized a Turing-machine complexity class or a linear-programming solver.
+
+\subsection{An exact terminating optimization procedure}
+For rational input, compute $B=\B(s)$. Enumerate all simple connected graph
+topologies on between $|X|$ and $B$ vertices, keeping the terminal labels fixed.
+For each topology with edge set $E$, and each choice of a connector $F_A\subseteq E$
+for every demand $A$, form the linear program
+\begin{align*}
+ &w_e\geq0 &&(e\in E),\\
+ &\sum_{e\in C}w_e\geq D(A) &&(C\subseteq E\text{ connects }A),\\
+ &\sum_{e\in F_A}w_e=D(A) &&(A\in\F),
+\end{align*}
+and minimize $\sum_{e\in E}w_e$. These are finite, fully specified rational
+linear programs. They describe realizations exactly: the inequalities give
+the lower bounds and the selected equalities provide attaining connectors.
+Every nonempty feasible chamber has an attained minimum, since a bounded
+objective sublevel is contained in a closed box in the nonnegative orthant.
+There are finitely many chambers. Theorem~\ref{thm:main} shows that their best
+minimum is the unrestricted graph optimum; if all are infeasible, the data
+are not realizable. This gives both existence and an exact terminating
+algorithm. Its worst-case enumeration is enormous; it is not a practical
+polynomial-time reconstruction algorithm.
+
+There is also a convenient exact implementation strategy. For a topology,
+form the polyhedron consisting only of nonnegativity and all connector lower
+bounds. Each chamber above is a face obtained by setting some valid inequalities
+to equality. A nonempty optimal face has an extreme point because the
+nonnegative polyhedron is pointed. Enumerating its nonsingular active bases
+therefore suffices; reject candidate vertices unless every required value is
+attained. All matrix entries are zero or one. Rational Gaussian elimination
+gives an exact, dependency-free implementation for small cases, provided in
+\path{checks/exact_realization.py}. A user-supplied smaller vertex limit
+certifies only the optimum within that limit unless the result meets a separate
+global lower bound, such as $\max_A D(A)$.
+
+\subsection{Certificate size and verification}
+A rational optimal basic point has polynomial encoding length in the number
+of edges and the input bit length: choose a full-rank active subsystem and
+apply Cramer's rule and the determinant bound for zero--one matrices. The
+number of inequalities may be exponential; it does not enter this basis-size
+bound. The graph needs at most $\binom B2$ edges.
+
+For the original repeated-argument convention let
+$q=\sum_{j=2}^{r}\binom{|X|}{j}$, so
+$s\leq |X|+(r-2)q$ is polynomial in the explicit table length. Given a proposed
+weighted graph, compute each demanded Steiner weight by the standard exact
+dynamic program \cite{DW}. After all-pairs shortest paths, a size-$k$ demand
+uses $O(3^kB+2^kB^2)$ arithmetic operations. The weights have polynomial bit
+length, and additions and comparisons retain polynomial bit complexity.
+
+A fixed $r$-subset contributes all its non-singleton subsets, so
+$q\geq2^r-r-1$. Also $q\geq r-1$ for $r\geq2$. Consequently
+\[
+ 2^r\leq2(q+1),\qquad 3^r\leq4(q+1)^2.
+\]
+The numerical implication from these two lower bounds is the source theorem
+\path{explicit_table_arithmetic}; the subset enumeration and complexity
+interpretation are external to Lean. Thus recognition and bounded-total-length
+decision admit polynomially sized certificates with polynomial verification
+for the explicit original input, including variable $m$. The bounded-length
+decision problem for the general family allowing $m=2$ is NP-complete by the
+published pairwise hardness theorem \cite{Althofer}. This does not prove
+hardness for each fixed $m\geq3$, and the verifier claim does not extend to a
+succinct oracle for exponentially many weights or a sparse list of arbitrary
+large demands. Those are different input models.
+
+\section{Prior work, verification and remaining work}
+The repository audit searched all 285 pull-request titles and bodies available
+at selection time, the current tree, and 120 remote branch names/root-directory
+listings before an environment reset. No earlier work on this exact catalogue
+question was found. The package retains the query snapshot and the relevant
+question exclusion table. Absence from this search is not a proof of novelty.
+
+The literature check distinguished this problem from several solved adjacent
+ones. Pairwise realization is old \cite{ISP,Dress,Althofer}; the pairwise
+compression algorithm is \cite{KNZ}. Graphlike higher-dissimilarity recognition
+has been studied in \cite{BR14,BR16}; in particular \cite{BR16} works with the
+specified vertex set itself. These results do not, in the inspected statements,
+supply unrestricted hidden-vertex minimum-total-length optimization for all
+the repeated-argument data of \cite{PS}. No prior theorem exactly matching the
+transport application was located. Publication novelty needs specialist review.
+
+\paragraph{Formal scope and review.}
+The Lean targets are Lemmas~\ref{lem:count} and \ref{lem:cost},
+Theorems~\ref{thm:transport} and \ref{thm:main}, and the displayed arithmetic
+implication in Section~\ref{sec:algorithm}. They use literal recursive trees
+and the same explicit pairwise input as this paper. No new axiom or proof
+placeholder is present in the library or Solution. The Challenge has four
+expected theorem holes. The source was reviewed for mathematical alignment and
+statically checked; no Lean compilation, kernel check, Comparator run, NanoDa
+run or Palomar submission is reported. The independent Challenge repeats the
+definitions rather than importing the Solution. The graph representation,
+pairwise theorem and algorithmic interpretation have the boundaries stated
+above. A fully formal graph-level end-to-end complexity theorem remains work.
+
+\paragraph{Executable checks.}
+Exact-rational computations checked 2,376 small positive weighted graphs,
+34,224 demanded values and 51,679 literal path pieces, with 248 suppressions.
+An independent subset dynamic program agreed with exhaustive connector search
+on every demanded value. A separate four-terminal fixture checked the full
+through-four table. These are finite checks of the stronger research-note
+sparsification; they support debugging but do not substitute for a proof.
+The exact LP enumerator has separate hand-verifiable fixtures.
+
+\paragraph{Unsettled directions.}
+Useful next targets are a much smaller vertex bound, structure or uniqueness
+of optimal realizations, practical branch-and-cut reconstruction, and hardness
+for fixed higher order under the intended input convention. The direct
+path-union checkpoint may lower the bound to a quadratic expression in the
+total number of witness path pieces, but it is deliberately not promoted into
+the formal claim in this package.
+
+\begin{thebibliography}{9}
+\bibitem{PS} L. Pachter and D. Speyer, Reconstructing trees from subtree weights,
+\emph{Applied Mathematics Letters} 17 (2004), 615--621.
+\href{https://doi.org/10.1016/S0893-9659(04)90095-X}{doi:10.1016/S0893-9659(04)90095-X};
+\href{https://arxiv.org/abs/math/0311156}{arXiv:math/0311156}.
+\bibitem{KNZ} R. Krauthgamer, H. L. Nguyen and T. Zondiner,
+Preserving terminal distances using minors,
+\emph{SIAM Journal on Discrete Mathematics} 28 (2014), 127--141.
+\href{https://doi.org/10.1137/120888843}{doi:10.1137/120888843}.
+\bibitem{ISP} W. Imrich, J. M. S. Sim\~oes-Pereira and T. Zamfirescu,
+On optimal embeddings of metrics in graphs,
+\emph{Journal of Combinatorial Theory, Series B} 36 (1984), 1--15.
+\href{https://doi.org/10.1016/0095-8956(84)90009-1}{doi:10.1016/0095-8956(84)90009-1}.
+\bibitem{Dress} A. W. M. Dress, Trees, tight extensions of metric spaces, and the
+cohomological dimension of certain groups: a note on combinatorial properties
+of metric spaces, \emph{Advances in Mathematics} 53 (1984), 321--402.
+\href{https://doi.org/10.1016/0001-8708(84)90029-X}{doi:10.1016/0001-8708(84)90029-X}.
+\bibitem{Althofer} I. Alth\"ofer, On optimal realizations of finite metric spaces
+by graphs, \emph{Discrete \& Computational Geometry} 3 (1988), 103--122.
+\href{https://doi.org/10.1007/BF02187901}{doi:10.1007/BF02187901}.
+\bibitem{DW} S. E. Dreyfus and R. A. Wagner, The Steiner problem in graphs,
+\emph{Networks} 1 (1971), 195--207.
+\href{https://doi.org/10.1002/net.3230010302}{doi:10.1002/net.3230010302}.
+\bibitem{BR14} A. Baldisserri and E. Rubei, On graphlike $k$-dissimilarity vectors,
+\emph{Annals of Combinatorics} 18 (2014), 365--381.
+\href{https://doi.org/10.1007/s00026-014-0228-7}{doi:10.1007/s00026-014-0228-7}.
+\bibitem{BR16} A. Baldisserri and E. Rubei, Graphlike families of multiweights,
+\href{https://arxiv.org/abs/1606.09183}{arXiv:1606.09183v3} (2016).
+\end{thebibliography}
+\end{document}

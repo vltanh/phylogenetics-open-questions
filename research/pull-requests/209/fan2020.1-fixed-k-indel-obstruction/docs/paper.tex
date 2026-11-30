@@ -1,0 +1,330 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\ov}{\operatorname{ov}}
+\title{Global word spectra do not consistently reconstruct TKF91 phylogenies}
+\author{The-Anh Vu-Le\thanks{Research draft developed with OpenAI Codex. Mathematical and formal review status is stated in Section~\ref{sec:formal}; no human endorsement or external acceptance is claimed.}}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The sequence lengths of two TKF91 descendants cannot consistently estimate their distance in the equilibrium long-sequence limit. We extend this obstruction to the complete global counts of every word up to any fixed length, simultaneously across an arbitrary fixed number of taxa. Any two fixed trees with positive pendant edges retain a nonzero overlap between these observations as the insertion-to-deletion ratio tends to one. The obstruction persists when root and leaf lengths, bounded endpoint strings, and any fixed number of independent replicate loci are also supplied. An elementary smoothing argument replaces a parameter-uniform local central limit theorem. Independent ancestral families and buffered word replacements give independent binomial smoothing directions; integer circulations remove the exact linear redundancies. For fixed root length and unequal insertion and deletion rates, matching tip-depth profiles exactly characterize the pairs that cannot be consistently distinguished; at equal rates every pair has the obstruction. The package includes a source-reviewed Lean draft for the complete central-binomial estimate, normalized finite and countable binomial-mixture overlap, and explicitly identified word/probability components; the TKF91-to-mixture bridge and the complete main theorem are not claimed to be kernel verified.
+\end{abstract}
+
+\section{Question and result}
+
+Fan, Legried and Roch~\cite{flr2020} proved that the lengths of two equilibrium TKF91 sequences at different distances cannot be distinguished with probability tending to one as expected length diverges. They proposed extending the technique to $k$-mer statistics. Their subsequent theorem for every fixed $k$ concerns the substitution-only CFN model~\cite{flr2022}. Xue, Legried and Fan~\cite{xue} explicitly identify the TKF91 extension as open. Their constructive positive estimators use increasing numbers of independent samples, a different asymptotic experiment.
+
+Let $A$ be a finite alphabet, $q=|A|\ge2$, and let $\pi$ have strictly positive entries. Fix $\mu>0$ and a site-substitution process preserving $\pi$. On each edge use the ordinary immortal-link TKF91 process: every mortal site dies at rate $\mu$, every site including the immortal link gives birth immediately to its right at rate $\lambda=\rho\mu$, and each birth receives an independent $\pi$ letter. Substitutions act independently of indels. The root has the equilibrium distribution
+\[
+ \Pp(M=m)=(1-\rho)\rho^m,\qquad m\in\N,
+\]
+with iid $\pi$ letters conditional on $M$. We keep the substitution and deletion parameters fixed as $\rho\uparrow1$. The candidate trees are fixed, and each pendant edge has positive length; zero internal lengths are permitted.
+
+Write $C_j(x)$ for the counts of all overlapping length-$j$ words in $x$. The first or last $B$ letters means the whole string if it is shorter than $B$. For two laws on a countable space put
+\[
+ \ov(P,Q)=\sum_x\min\{P(x),Q(x)\}=1-\TV(P,Q).
+\]
+
+\begin{theorem}[Fixed global spectra]\label{thm:main}
+Fix two finite rooted trees $T_1,T_2$ on the same labelled leaf set of size $n\ge2$, with positive pendant lengths, and fixed integers $K\ge1$, $B\ge0$. Let $\mathcal L_i(\rho)$ be the joint law under $T_i$ of the root length, all leaf lengths, all vectors $C_j$ for $1\le j\le K$, and the first and last $B$ letters of every leaf. Then
+\[
+ \liminf_{\rho\uparrow1}\ov(\mathcal L_1(\rho),\mathcal L_2(\rho))>0.
+\]
+This holds when all mutation parameters and the two candidate trees are known to the test.
+\end{theorem}
+
+\begin{corollary}[Statistical consequence]\label{cor:testing}
+If the two candidate topologies or metrics differ, no estimator using these summaries is consistent on both candidates. The same conclusion holds for every fixed finite number of independent loci. It applies to randomized as well as deterministic estimators.
+\end{corollary}
+
+This is an obstruction for global counts at a fixed finite word length. It does not address increasing $K$, an increasing number of independent loci, or position-dependent block counts, which can retain much more information~\cite{dr2013,ganesh2019}. The overlap constant may be extremely small and is not a practical error prediction.
+
+\section{An elementary lattice smoothing bound}
+
+The next lemma records the sole local probability estimate used below.
+
+\begin{lemma}[Central binomial mass]\label{lem:binomial}
+For each $C\ge0$ there are $n_0(C)$ and $c(C)>0$ such that
+\[
+ \Pp(\operatorname{Bin}(n,\tfrac12)=r)\ge c(C)n^{-1/2}
+ \quad\text{if}\quad n\ge n_0(C),\quad |r-n/2|\le C\sqrt n.
+\]
+One may take $n_0(C)=\lceil64(C+1)^2\rceil$ and
+$c(C)=\frac16\exp[-16(C+1)^2]$.
+\end{lemma}
+\begin{proof}
+Write $p_{n,r}=2^{-n}\binom nr$ and $a_m=p_{2m,m}$. The exact recurrence
+$(2m+2)a_{m+1}=(2m+1)a_m$ implies
+\[
+ (4m+1)a_m^2\ge1\qquad(m\ge0).
+\]
+Indeed, the initial case is equality, and the induction step follows from
+\[
+ (2m+1)^2(4m+5)-(2m+2)^2(4m+1)=1.
+\]
+The odd mode satisfies $p_{2m+1,m}=a_{m+1}$. Thus, for every $n\ge0$,
+\[
+ p_{n,\lfloor n/2\rfloor}\ge\frac{1}{2\sqrt{n+1}}.
+\]
+Set $h=\lfloor n/2\rfloor$. The exact adjacent-binomial ratio gives, for $8s\le n$,
+\[
+ p_{n,h+s}\ge p_{n,h}\prod_{j=1}^s(1-4j/n)
+ \ge\frac{\exp[-4s(s+1)/n]}{2\sqrt{n+1}},
+\]
+where the second inequality uses $\log(1-x)\ge-2x$ for $0\le x\le1/2$.
+Reflect $r$ to $\max\{r,n-r\}$ and put $s=\max\{r,n-r\}-h$. The central-window hypothesis gives $s\le C\sqrt n+1$; the stated threshold implies $8s\le n$ and $4s(s+1)/n\le16(C+1)^2$. Finally, $2\sqrt{n+1}\le6\sqrt n$ for $n\ge1$. This proves the exact bound
+\[
+ p_{n,r}\ge\frac{\exp[-16(C+1)^2]}{6\sqrt n}.
+\]
+\end{proof}
+
+\begin{lemma}[Conditional binomial smoothing]\label{lem:smoothing}
+Fix $d\ge1$, $A_0,V\ge0$, $\gamma>0$, and $0<\beta\le1$. Let $S_m$ be a $\Z^d$-valued vector, with mean $u_m$ and
+$\E\|S_m-u_m\|_2^2\le Vm$. Suppose there is revealed information $\mathcal F$ such that its conditional law is
+\[
+ S_m\mid\mathcal F\ \overset{d}= B+(Z_1,\ldots,Z_d),\qquad
+ Z_j\text{ conditionally independent},\quad
+ Z_j\sim\operatorname{Bin}(N_j,\tfrac12),
+\]
+where $B\in\Z^d$ and $N_j$ are $\mathcal F$-measurable. Suppose $N_j$ marginally has law $\operatorname{Bin}(t,\beta)$, with deterministic $\gamma m\le t\le m$. Then there are $c>0,m_0$ depending only on the displayed constants such that
+\[
+ \Pp(S_m=y)\ge c m^{-d/2}
+ \quad(m\ge m_0,\ \|y-u_m\|_\infty\le A_0\sqrt m).
+\]
+\end{lemma}
+\begin{proof}
+The conditional mean is $H=B+(N_j/2)_j$. Conditional Jensen gives
+$\E\|H-u_m\|_2^2\le Vm$. Chebyshev with the strictly positive threshold below gives
+$\|H-u_m\|_\infty\le2\sqrt{(V+1)m}$ with probability at least $3/4$.
+Each $N_j$ has mean $\beta t$ and variance at most $\beta t$. Chebyshev and a union bound give
+\[
+ \Pp(\exists j:N_j<\beta t/2)\le\frac{4d}{\beta t}\le\frac14
+\]
+for all large $m$. Both good conditions therefore hold with probability at least $1/2$. On this intersection a central target satisfies
+\[
+ |y_j-B_j-N_j/2|\le(A_0+2\sqrt{V+1})\sqrt m
+ \le C_0\sqrt{N_j},\qquad
+ C_0=(A_0+2\sqrt{V+1})\sqrt{2/(\beta\gamma)}.
+\]
+Lemma~\ref{lem:binomial} applies to every $N_j$ when $m$ is large. Since $N_j\le m$, the conditional mass at $y$ is at least $c(C_0)^d m^{-d/2}$. Average over the good event.
+\end{proof}
+
+Unlike a weak central limit theorem, this controls individual integer masses. Its uniformity is explicit. No independence between the different tag counts $N_j$, or between the tag counts and $H$, is assumed.
+
+\section{Word-count coordinates and indel families}
+
+Fix a symbol $a\in A$. The de Bruijn graph $G_K$ has vertices $A^{K-1}$ and directed edges $A^K$, with tail and head obtained by deleting the last and first letters. For $K=1$ it has one vertex and $q$ loops. Fix an undirected spanning tree $F$ in its nonloop edges, retaining their directed orientations, and let $s=a^{K-1}$.
+
+\begin{lemma}[Integral coordinates and adjacent realizations]\label{lem:circulations}
+Projection to the edges outside $F$ bijects the integer circulations of $G_K$ with $\Z^{d_K}$, where
+$d_K=q^K-q^{K-1}+1$. For every coordinate $j$ there are arbitrarily long closed word paths starting at $s$ whose projected count vectors differ by $e_j$.
+\end{lemma}
+\begin{proof}
+Delete one row from the incidence matrix. Its columns on $F$ form a square integer matrix of determinant $\pm1$: repeatedly remove a leaf of the tree and expand the determinant. Consequently every integer choice on non-tree edges determines unique integer tree flows. Equivalently these flows are integer cut sums. This proves the first assertion and the dimension.
+
+Lift $e_j$ to its integer circulation $h$. The all-ones edge vector $\mathbf1$ is a circulation, because every vertex has equal indegree and outdegree. For sufficiently large integer $N$, both $N\mathbf1$ and $N\mathbf1+h$ are strictly positive. Their directed multigraphs are balanced and have connected support. The elementary Euler-tour theorem gives closed tours from $s$, with these edge counts. Reading their appended letters gives the two required words. Increasing $N$ makes them arbitrarily long. For several leaves apply the construction in one component and hold the other components fixed.
+\end{proof}
+
+Label each root mortal site and all its descendants by its root index. Label the immortal link and its descendants zero. Insertion to the right of a parent preserves each label's contiguous block. Conditional on root length $m$, the leaf words have the representation
+\begin{equation}\label{eq:families}
+ X_v=W_{0,v}W_{1,v}\cdots W_{m,v},
+\end{equation}
+where the mortal-family word tuples $W_j=(W_{j,v})_v$ are iid and independent of $W_0$. Duplication at internal tree vertices introduces dependence across leaves within one family, but not between families.
+
+\begin{lemma}[Family support, moments and marginals]\label{lem:families}
+On a fixed tree with positive pendant lengths, every finite tuple of words has positive probability as one mortal-family output. Each fixed such probability has a positive lower bound for $\rho$ sufficiently close to one. Mortal and immortal families have a uniform exponential moment of total output length on such a neighbourhood. A mortal-family word at leaf $v$, conditional on its length, has iid $\pi$ letters, and
+\[
+ \E|W_{j,v}|=a_v(\rho):=\exp[-\mu(1-\rho)t_v],
+\]
+where $t_v$ is the root-to-leaf length.
+\end{lemma}
+\begin{proof}
+Hold a single original site unchanged along all internal edges. On each positive pendant edge prescribe finitely many births and deaths producing the requested word, including the empty word; newborn letters have full support. This event has positive probability uniformly for $\lambda$ in a compact positive neighbourhood of $\mu$.
+
+A finite-time pure-birth process at rate $\mu$ dominates each family along an edge. Its size has an exponential moment in a neighbourhood of zero. Induct through the fixed finite tree, shrinking that neighbourhood when a vertex duplicates a family. Finite-time immigration supplies the same conclusion for the immortal family. These estimates are uniform in $\lambda\le\mu$ near $\mu$. The specific immortal output $(a^L)_v$ also has uniformly positive probability: prescribe no immortal-family births on internal edges, then exactly $L$ births with letter $a$ and no additional events on each positive pendant edge.
+
+Conditional on the indel genealogy, each surviving newly born site has an independent stationary letter; the original site, if it survives, also has an independent stationary letter. Substitution preserves this law. Finally the standard linear birth--death mean equation $u'=(\lambda-\mu)u$, $u(0)=1$, gives the displayed mean. These arguments also give continuity of finite word probabilities and moments in $\rho$, by finite-state truncation and the uniform tail bound.
+\end{proof}
+
+The family representation is the same branching-process structure used for length analysis in~\cite{flr2020,dr2013}. Its use here retains full descendant words and their boundaries.
+
+\section{Buffered replacements give the smoothing law}
+
+Put $D=nd_K$ and choose $L\ge\max\{K,B,1\}$. The marker is the tuple $w_*=(a^L)_v$. For each of the $D$ projected coordinates, Lemma~\ref{lem:circulations} gives word tuples $u_j,u'_j$ that start and end at suffix $s$ and whose projected counts differ by $e_j$.
+
+\begin{lemma}[Template locality and atom extraction]\label{lem:templates}
+Consider three consecutive mortal families. Replacing their output tuple
+$(w_*,u_j,w_*)$ by $(w_*,u'_j,w_*)$ changes the projected global $K$-mer vector by exactly $e_j$, regardless of all families preceding or following the triple. The iid law of such triples admits a mixture representation with a common positive tag probability $\beta$ for each coordinate and an independent fair bit choosing the two alternatives. This probability can be chosen uniformly for $\rho$ near one and for both candidate trees.
+\end{lemma}
+\begin{proof}
+The first marker fixes the entering suffix at $s$. The two middle words are closed paths from $s$ and differ by the specified circulation. The final marker gives identical exiting suffixes. Appending any subsequent word therefore adds identical rewards. This proves locality, including all windows crossing the triple's exterior boundaries.
+
+Each of the finitely many template atoms has uniformly positive probability by Lemma~\ref{lem:families} and independence of the three families. Let $\eta>0$ be a common lower bound, reduced to at most $1/2$. Extract mass $\alpha=\eta/(4D)$ at each of the $2D$ atom slots. Even if some slots coincide, no point loses more than $\eta/2$, so the residual measure is nonnegative. Each tagged pair has probability $\beta=2\alpha$, and its two alternatives have equal mass. This gives an independent fair bit conditional on its tag. Independent triples give independent tags and independent bits.
+\end{proof}
+
+\begin{lemma}[Actual count mean and variance]\label{lem:moments}
+Condition the immortal-family tuple $W_0$ and the last mortal-family tuple $W_m$ to equal $w_*$. Let $S_{i,m}$ be the projected global $K$-mer vector under candidate $i$. Uniformly for $\rho$ near one,
+\[
+ \E S_{i,m}=m b_i(\rho)+O(1),\qquad
+ \E\|S_{i,m}-\E S_{i,m}\|_2^2\le C m,
+\]
+where $b_i(\rho)$ is the projection of $(a_{i,v}(\rho)\pi_w)_{v,w}$.
+\end{lemma}
+\begin{proof}
+The unconditioned middle $m-1$ families remain iid. At a fixed leaf their concatenation $Y$ has length $N$ and, conditional on $N$, iid $\pi$ letters. Lemma~\ref{lem:families} gives
+\[
+ \E N=(m-1)a_{i,v}(\rho),\qquad \operatorname{Var}N\le C_1m.
+\]
+For a $K$-word $w$,
+\[
+ \E[C_K(Y)_w\mid N]=\pi_w(N-K+1)_+.
+\]
+Indicators at starts separated by at least $K$ use disjoint iid letters. Bounding each remaining covariance in absolute value by one gives
+$\operatorname{Var}(C_K(Y)_w\mid N)\le(2K-1)N$.
+The map $x\mapsto(x-K+1)_+$ is 1-Lipschitz, so its variance is at most $\operatorname{Var}N$; this follows directly by taking two independent copies and using
+$\operatorname{Var}f(N)=\tfrac12\E(f(N)-f(N'))^2$.
+Total variance now bounds each word-count variance by a constant times $m$, and its mean is $(m-1)a_{i,v}\pi_w+O(K)$.
+Adding the fixed prefix and suffix $a^L$ changes each count by a bounded random quantity. Its absolute value is at most $2L+2K$, independently of $N$, so the mean error is bounded and the variance remains $O(m)$. Sum the coordinate variances to obtain the squared-norm estimate. No cross-leaf independence is required.
+\end{proof}
+
+\section{Overlap of actual observations}
+
+We prove Theorem~\ref{thm:main}. Write $\varepsilon=1-\rho$ and let $b_*$ be the projected vector $(\pi_w)_{v,w}$. Since the candidate trees are fixed,
+\begin{equation}\label{eq:drift}
+ b_i(\rho)=b_*+O(\varepsilon).
+\end{equation}
+Condition on a root length
+\[
+ \lceil\varepsilon^{-1}\rceil\le m\le\lfloor2\varepsilon^{-1}\rfloor
+\]
+and on the two marker events in Lemma~\ref{lem:moments}. The marker events have independent uniformly positive probabilities; their cost will be restored at the end.
+
+Divide the $m-1$ remaining mortal families into $t=\lfloor(m-1)/3\rfloor$ consecutive triples and at most two leftover families. For $m\ge6$ we have $m/6\le t\le m$. Apply Lemma~\ref{lem:templates} independently to each triple. Reveal all tags, all residual draws, all baseline template choices and the leftover families, leaving only the tagged fair bits unrevealed. By template locality,
+\[
+ S_{i,m}=B_i+\sum_{j=1}^D Z_j e_j,
+ \qquad Z_j\mid\mathcal F\sim\operatorname{Bin}(N_j,\tfrac12)
+\]
+with conditional independence. Each $N_j$ marginally has law $\operatorname{Bin}(t,\beta)$. The baseline may depend on every revealed triple and its neighbours; no independence of that baseline is needed. Lemma~\ref{lem:moments} supplies the variance hypothesis of Lemma~\ref{lem:smoothing}.
+
+Every integer point in the common box
+\[
+ \|z-mb_*\|_\infty\le\sqrt m
+\]
+is within $A_0\sqrt m$ of either mean for one fixed constant $A_0$. Indeed,
+$m\|b_i-b_*\|_\infty=O(m\varepsilon)=O(1)$ and the marker mean error is bounded. Lemma~\ref{lem:smoothing} gives, uniformly over these points,
+\begin{equation}\label{eq:local}
+ \Pp_i(S_{i,m}=z\mid W_0=W_m=w_*)\ge c m^{-D/2}.
+\end{equation}
+Restoring the marker probabilities preserves this order.
+
+All resulting strings have prefix and suffix $a^L$. Their complete $K$-mer vectors are circulations, because their first and last $(K-1)$-letter states agree. Lemma~\ref{lem:circulations} makes the projection injective. There are $\Theta(m^{D/2})$ integer points in the common box; each produces a distinct actual count observation to which both conditional laws assign at least a constant times $m^{-D/2}$. Their overlap is therefore bounded below uniformly.
+
+The extra summaries in the theorem do not separate these common points. The first and last $B$ letters are fixed. For $j<K$, the count of a $j$-word is the sum of the $K$-word counts having that prefix, plus its occurrences starting at the final $K-j$ positions. The latter terms are fixed by the suffix. The leaf length is the total $K$-word count plus $K-1$. All strings considered have length at least $L\ge K$.
+
+Finally the root-length weights agree between the candidates. The total weight of the specified interval tends to $e^{-1}-e^{-2}>0$. Because root length is part of the observation, the overlap is the weighted sum of conditional overlaps. This proves Theorem~\ref{thm:main}.
+
+\begin{proof}[Proof of Corollary~\ref{cor:testing}]
+At each possible observation the sum of a randomized test's two weighted errors is at least the minimum of the two masses. Summing gives an error-sum lower bound by overlap. For $r$ independent loci, the product of the one-locus pointwise minima is a common submeasure of their product laws, of total mass $\ov(P,Q)^r>0$. Forgetting supplied information cannot decrease overlap.
+\end{proof}
+
+\begin{corollary}[Fixed ancestral length]\label{cor:fixed}
+Fix $\rho>0$ and start with $m$ iid $\pi$ letters at the root. Use either ordinary TKF91 or its version without an immortal link. Assume positive pendant edges. If the two candidates have identical root-to-leaf lengths for each labelled leaf, the same complete fixed-word observations have overlap bounded away from zero as $m\to\infty$. At $\rho=1$ the depth-matching assumption is unnecessary. If $\rho\ne1$ and at least one labelled tip depth differs, leaf length alone gives a consistent test with error $O(m^{-1})$. Thus this is an exact pairwise characterization.
+\end{corollary}
+\begin{proof}
+Matched tip depths make the drift vectors in Lemma~\ref{lem:moments} agree exactly. At $\rho=1$ every $a_{i,v}=1$, so depths need not match. For fixed $\rho>1$, a pure-birth process at the fixed rate $\lambda$ still gives finite exponential moments on the fixed tree. Without an immortal link, condition the first and last mortal-family tuples to be markers, leaving $m-2$ iid middle families; all mean errors remain bounded. The same central-box argument applies for all large $m$, without a root-length mixture.
+
+For the converse, the independent-family representation gives, without conditioning on markers, $\E|X_v|=ma_{i,v}+O(1)$ and $\operatorname{Var}|X_v|=O(m)$. When $\rho\ne1$, different tip depths give different $a_{i,v}$. Threshold $|X_v|/m$ at $(a_{1,v}+a_{2,v})/2$. Chebyshev bounds each error by $O(m^{-1})$, proving consistent separation from leaf length alone.
+\end{proof}
+
+\section{Formalization and review boundary}\label{sec:formal}
+
+The accompanying Lean source is an uncompiled proof draft with 89 standalone targets. It now proves the complete estimate in Lemma~\ref{lem:binomial}, including all sizes, parity, reflection and constants. Appendix~\ref{app:mixtures} states the exact finite and countable mixture results: their weights are concrete normalized shifted-binomial laws, and the local mass bound is derived rather than assumed. Word-flow, marker and replacement identities and finite moment/extraction inequalities are also included; \texttt{COVERAGE.md} maps every group.
+
+The complete TKF91 construction, all-size circulation/Euler realization, the moments and tag-event bounds needed to instantiate the mixture theorem, and the final equilibrium asymptotic assembly remain paper-level arguments. No claim of a Lean proof of Theorem~\ref{thm:main} is made. The only intentional proof holes are the standalone Palomar Challenge statements. No custom axioms occur in the supplied solution library. Compilation, kernel checking, Comparator and external submission have not been run.
+
+The mathematical claim is a research draft. The proof's finite support witnesses and circulation reconstructions are independently executable; these checks do not replace the all-size arguments. Prior regeneration and local-limit arguments in~\cite{flr2022} are explicitly credited; the present proof instead uses fixed buffered triples and conditional binomial smoothing. The new indel-family application and elementary uniform smoothing proof require specialist review before any publication claim.
+
+
+\appendix
+\section{Exact laws and the assembled smoothing step}\label{app:mixtures}
+\setcounter{theorem}{0}
+\renewcommand{\thetheorem}{A.\arabic{theorem}}
+\renewcommand{\theHtheorem}{A.\arabic{theorem}}
+
+The following statements give the precise scope of the new formal bridges. They have no asymptotic or unproved local-limit hypothesis.
+For integers $0\le r\le n$ put
+\[
+ d(n,r)=\max\{r,n-r\}-\lfloor n/2\rfloor,\qquad
+ E(n,r)=\frac{4d(n,r)(d(n,r)+1)}{n}.
+\]
+
+\begin{proposition}[All-size coordinate bound]\label{prop:allsize}
+If $n>0$, $0\le r\le n$ and $8d(n,r)\le n$, then
+\[
+ p_{n,r}\ge\frac{e^{-E(n,r)}}{2\sqrt{n+1}}.
+\]
+Consequently, if also $n\le M$ and $E(n,r)\le A$, then
+$p_{n,r}\ge\ell(M,A):=e^{-A}/(2\sqrt{M+1})>0$.
+\end{proposition}
+\begin{proof}
+The reflected ratio-product estimate in the proof of Lemma~\ref{lem:binomial} gives the first assertion. Monotonicity of the exponential and square root gives the second. The corresponding declarations are \texttt{fairBinomial\_local\_lower} and \texttt{fairBinomial\_uniform\_lower}. The central-window specialization is named \texttt{fairBinomial\_paper\_lower}.
+\end{proof}
+
+Let $J$ be a finite coordinate set of size $D$. For $n=(n_j)_{j\in J}$ define the finite outcome space
+$\mathcal Z(n)=\prod_j\{0,\ldots,n_j\}$ with weight
+$w_n(z)=\prod_j p_{n_j,z_j}$. For $b,y\in\Z^J$ define the literal pushforward
+\[
+ Q_{n,b}(y)=\sum_{z\in\mathcal Z(n)}w_n(z)\,\mathbf1_{\{b+z=y\}}.
+\]
+For a finite or countable history set $\Omega$, let $p(x)\ge0$ with a convergent sum $\sum_xp(x)=1$, and let $n(x)$ and $b(x)$ be arbitrary history-dependent trial counts and baselines. Put
+\[
+ P(y)=\sum_{x\in\Omega}p(x)Q_{n(x),b(x)}(y).
+\]
+
+\begin{proposition}[Actual observation laws]\label{prop:laws}
+The weights $w_n$, $Q_{n,b}$ and $P$ are nonnegative and normalized on their respective spaces. The map $z\mapsto b+z$ is injective, so $Q_{n,b}(b+z)=w_n(z)$. Each series defining $P(y)$ converges, and $\sum_yP(y)=1$.
+\end{proposition}
+\begin{proof}
+Binomial normalization and the finite product-of-sums identity give $\sum_zw_n(z)=1$. Injectivity follows by coordinatewise cancellation of $b$; hence the finite pushforward is normalized and $0\le Q_{n,b}(y)\le1$. The summand of $P(y)$ lies between zero and $p(x)$, which proves summability. The double series is nonnegative and its row sums equal $p(x)$, so it is summable and changing the order of summation gives $\sum_yP(y)=\sum_xp(x)=1$. The source proves this summability before interchanging sums, using \texttt{HasSum} for the normalized history law. The main declarations are \texttt{shiftedBinomialMass\_at\_outcome}, \texttt{shiftedBinomialMixture\_normalized} and \texttt{countable\_shifted\_normalized}.
+\end{proof}
+
+\begin{proposition}[Finite and countable local overlap]\label{prop:overlap}
+For each of two laws $P_i$ as above, suppose there are history events $U_i,V_i$ of probability at least $3/4$. Let $\mathcal B\subset\Z^J$ be finite and let $M\in\N$, $A\in\mathbb R$. Suppose that, for every $y\in\mathcal B$, every history $x\in U_i\cap V_i$ and every $j\in J$, the integer $r=y_j-b_j(x)$ satisfies
+\[
+ 0<n_j(x)\le M,\qquad 0\le r\le n_j(x),\qquad
+ 8d(n_j(x),r)\le n_j(x),\qquad E(n_j(x),r)\le A.
+\]
+Then, for every $y\in\mathcal B$,
+\[
+ P_i(y)\ge\tfrac12\ell(M,A)^D,
+ \qquad
+ \sum_{y\in\mathcal B}\min\{P_1(y),P_2(y)\}
+ \ge\tfrac12|\mathcal B|\ell(M,A)^D.
+\]
+\end{proposition}
+\begin{proof}
+Each good intersection has mass at least $1/2$. On it, Proposition~\ref{prop:allsize} bounds each actual coordinate mass below by $\ell(M,A)$; Proposition~\ref{prop:laws} identifies their product with the actual pushforward mass at $y$. Average over the intersection and retain nonnegativity on its complement. The sum of pointwise minima gives the box bound. For countable histories the indicator series and the mixture series are summable by domination by $p$; multiplying a summable series by the fixed lower bound is therefore legitimate. These are \texttt{finite\_smoothing}, \texttt{shifted\_binomial\_box\_overlap}, \texttt{countable\_smoothing} and \texttt{countable\_shifted\_box\_overlap}. No conditional point-mass lower bound is an input to these four theorems.
+\end{proof}
+
+Proposition~\ref{prop:overlap} closes the local-probability and countable-averaging portion of Lemma~\ref{lem:smoothing}. The derivation of its good-event hypotheses from the TKF91 moment and tag-count statements remains an explicit formalization boundary; it is proved mathematically in Lemma~\ref{lem:smoothing} and Sections~3--5.
+
+\begin{thebibliography}{9}
+\bibitem{flr2020} W.-T. L. Fan, B. Legried and S. Roch. Impossibility of consistent distance estimation from sequence lengths under the TKF91 model. \emph{Bull. Math. Biol.} 82 (2020), 123. \href{https://doi.org/10.1007/s11538-020-00801-3}{doi:10.1007/s11538-020-00801-3}.
+\bibitem{flr2022} W.-T. L. Fan, B. Legried and S. Roch. An impossibility result for phylogeny reconstruction from $k$-mer counts. \emph{Ann. Appl. Probab.} 32 (2022), no. 6. \href{https://doi.org/10.1214/22-AAP1805}{doi:10.1214/22-AAP1805}.
+\bibitem{xue} A. Xue, B. Legried and W.-T. L. Fan. Joint identifiability of ancestral sequence, phylogeny, and mutation rates under an indel model. \emph{J. Comput. Biol.} (2026). \href{https://doi.org/10.1177/15578666261504447}{doi:10.1177/15578666261504447}; \href{https://arxiv.org/abs/2410.09620}{arXiv:2410.09620}.
+\bibitem{dr2013} C. Daskalakis and S. Roch. Alignment-free phylogenetic reconstruction: sample complexity via a branching process analysis. \emph{Ann. Appl. Probab.} 23 (2013), 693--721. \href{https://doi.org/10.1214/12-AAP852}{doi:10.1214/12-AAP852}.
+\bibitem{ganesh2019} A. Ganesh and Q. Zhang. Optimal sequence length requirements for phylogenetic tree reconstruction with indels. \emph{STOC} (2019), 721--732. \href{https://doi.org/10.1145/3313276.3316345}{doi:10.1145/3313276.3316345}.
+\end{thebibliography}
+\end{document}

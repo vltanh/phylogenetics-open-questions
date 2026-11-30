@@ -1,0 +1,409 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathcal R}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\I}{\mathrm I}
+\newcommand{\D}{\mathrm D}
+\newcommand{\M}{\mathrm M}
+\newcommand{\B}{\mathrm B}
+\newcommand{\E}{\mathrm E}
+\newcommand{\swap}{\mathsf s}
+\title{An explicit reversal for TKF2 pairwise alignments}
+\author{The-Anh Vu-Le}
+\date{Research draft --- 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Redelings and Suchard asked for a probability-preserving reversal of TKF2
+pairwise alignments that interchanges the two sequences and preserves their
+homology relation. We give a deterministic operator on alignments with all
+fragment boundaries already marginalized. Between consecutive matched columns,
+including the two terminal regions, reverse the gap-state word and exchange
+insertions with deletions. Refill the two rows in their original residue order.
+The resulting linear-time map is an involution and preserves the exact stationary
+TKF92 joint alignment probability for every branch length. A finite sum over
+fragment-boundary masks proves that the operator applies to the original
+geometric-fragment model. We also characterize precisely the local transition
+identities needed for this reversal in a general three-state pair HMM. The
+accompanying Lean source proves these identities, the marginalization formula,
+and the row, homology, and probability conclusions; it has been reviewed as
+source and has not been compiled.
+\end{abstract}
+
+\section{Question, model, and contribution}
+
+Question \texttt{redelings2005.4} concerns the joint estimation framework of
+Redelings and Suchard~\cite[Remarks, p.~415]{RS05}. A branch alignment law
+$\nu$ must admit a map $\R$ such that the two row sequences exchange roles,
+the matched-position relation transposes, and
+\begin{equation}\label{eq:goal}
+             \Prob_\nu(\R(A))=\Prob_\nu(A).
+\end{equation}
+A simple exchange of the displayed rows does this for a symmetric pair HMM.
+TKF models require a change in the order of unmatched columns as well.
+Holmes and Bruno supplied a TKF1 path inversion~\cite[Fig.~7]{HB01};
+Redelings and Suchard reported no corresponding published operator for TKF2.
+
+We use the stationary, unconditioned TKF92 model~\cite{TKF92}, also called
+TKF2. A sequence is a list of indivisible fragments. Each fragment dies at
+rate $\mu$; each fragment, and the immortal left link, gives birth at rate
+$\lambda$, where $0<\lambda<\mu$. New fragments have independent lengths
+\[
+                 q_\ell=(1-r)r^{\ell-1},\qquad \ell\geq1,\quad 0\leq r<1.
+\]
+The equilibrium fragment count is geometric on the nonnegative integers with
+continuation $\rho=\lambda/\mu$. We use the standard left-parent alignment
+convention: descendants of a link are written before moving to the next
+ancestral link. Flei\ss ner, Metzler, and von Haeseler describe these precise
+conventions and their pair-HMM representation~\cite[pp.~548--550]{FMH05}.
+Our branch law includes the equilibrium ancestral-sequence probability.
+
+The process reversibility, fragment interpretation, and continuous-time
+descendant-family representation are established background. The result here
+is an explicit involution on \emph{individual alignments after forgetting
+fragment boundaries}, together with the exact conditions that make it work.
+Redelings and Suchard's later symmetric fragment model~\cite{RS07} answers
+the separate branch-length-dependent-prior question. Large and
+Holmes~\cite[Appendix A.4.9]{LH26} establish augmented fragment-level detailed
+balance and describe inference with fragment marks. We use their exact joint
+table as an independent check; equality of sequence marginals or augmented
+processes by itself does not specify the raw-alignment involution required in
+\eqref{eq:goal}.
+
+\section{The alignment operator}
+
+A pairwise alignment has no all-gap columns. Write $\M$ for a matched column,
+$\I$ for a letter in the second row only, and $\D$ for a letter in the first
+row only. Its profile has a unique decomposition
+\begin{equation}\label{eq:blocks}
+                  g_0\M g_1\M\cdots\M g_m,
+                  \qquad g_i\in\{\I,\D\}^*.
+\end{equation}
+Empty gap words and $m=0$ are allowed. Define
+\[
+ \swap(\I)=\D,\qquad \swap(\D)=\I,\qquad
+ \R_g(g)=\swap(\operatorname{reverse}(g)),
+\]
+where $\swap$ acts letter by letter. Apply $\R_g$ to every gap block in
+\eqref{eq:blocks}, leaving the matched columns in their original order.
+
+To define the map on emitted residues, store a gap block as its state word
+$g$ and its two unmatched row words $u,v$. Replace this triple by
+$(\R_g(g),v,u)$. Thus the new state word is refilled from $v$ and $u$ in
+their \emph{original} orders; the residues themselves are not reversed.
+Replace each matched pair $(x,y)$ by $(y,x)$. This gap-block normal form is
+also the representation used in the formal development.
+
+For example, a gap profile $\I\I\D$ becomes $\I\D\D$. The two consecutive
+letters formerly in the second row remain in that order, now in the first
+row. Merely reversing the literal columns would reverse those letters and
+would fail the required sequence interchange.
+
+The implementation scans the input once, buffers each gap block, and emits
+its transformed state order while consuming the two buffered row words.
+Every column is inspected a constant number of times. The time is $O(N)$
+for $N$ columns, with $O(N)$ output and at most $O(N)$ temporary storage.
+It needs no model parameters, fragment boundaries, or numerical probabilities.
+
+\section{A complete local criterion}
+
+Consider any weighted pair HMM with three emitting states $\M,\I,\D$,
+start $\B$, and end $\E$. Write $T$ for its internal transition weights.
+For a left anchor $u\in\{\B,\M\}$, let $a_u(s)$ be the weight of entering
+gap state $s$ from $u$. For a right anchor $v\in\{\M,\E\}$, let $z_v(s)$
+be the weight of leaving $s$ for $v$. Thus, for $g=s_1\cdots s_k$, $k>0$,
+\begin{equation}\label{eq:gapweight}
+ W_{uv}(g)=a_u(s_1)\left(\prod_{i=1}^{k-1}T_{s_i s_{i+1}}\right)z_v(s_k).
+\end{equation}
+For an empty block take the direct $u\to v$ weight. We do not impose
+row normalization on this algebraic criterion.
+
+\begin{theorem}[Gap-block criterion]\label{thm:criterion}
+Suppose $a_\B(\I)z_\E(\I)\ne0$. The identities
+$W_{uv}(\R_g(g))=W_{uv}(g)$ hold for every gap word and all four anchor
+pairs if and only if
+\begin{align}
+ T_{\I\I}&=T_{\D\D},\label{eq:loops}\\
+ a_u(\I)z_v(\I)&=a_u(\D)z_v(\D)
+       &&\text{for all }u\in\{\B,\M\},\ v\in\{\M,\E\}.\label{eq:boundary}
+\end{align}
+Without the nonzero assumption, these conditions remain sufficient.
+Whenever they hold, $\R$ preserves every complete profile weight.
+\end{theorem}
+
+\begin{proof}
+An internal transition $s\to t$ becomes
+$\swap(t)\to\swap(s)$. The transitions $\I\to\D$ and $\D\to\I$ are each
+fixed, whereas the two self-transitions exchange. Condition
+\eqref{eq:loops} therefore preserves the internal product in
+\eqref{eq:gapweight}. If the first and last gap states differ, both boundary
+factors remain the same. If they agree, their product is preserved by
+\eqref{eq:boundary}. Empty blocks are unchanged. Multiplication over the
+unique decomposition \eqref{eq:blocks} proves the complete-profile claim.
+
+Conversely, apply gap-block invariance to the one-letter word $\I$ for
+each anchor pair. This gives \eqref{eq:boundary}. For the anchor pair
+$(\B,\E)$, compare the two-letter words $\I\I$ and $\D\D$. Cancel the
+common nonzero boundary product to obtain \eqref{eq:loops}. No restriction
+on either cross-transition weight is needed.
+\end{proof}
+
+The criterion characterizes an entire family of weighted three-state models.
+In particular, it does not require a row-symmetric transition matrix. Its
+conditions use only two self-transition weights and four boundary products,
+so membership can be checked directly.
+
+\section{Exact marginalization of TKF2 fragments}
+
+For a branch of duration $t\geq0$, define
+\begin{equation}\label{eq:rates}
+ \alpha=e^{-\mu t},\qquad
+ \beta=\frac{\lambda(1-e^{-(\mu-\lambda)t})}
+                 {\mu-\lambda e^{-(\mu-\lambda)t}},\qquad
+ \kappa=\begin{cases}
+  1,&t=0,\\[1mm]
+  \dfrac{\mu\beta}{\lambda(1-\alpha)},&t>0.
+ \end{cases}
+\end{equation}
+Here $\kappa=1-\gamma$ in Holmes--Bruno notation. In particular,
+\begin{equation}\label{eq:balance}
+                    \beta=\rho(1-\alpha)\kappa.
+\end{equation}
+The fragment-level joint kernel is
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+from & $\M$ & $\I$ & $\D$ & $\E$\\
+\midrule
+$\B,\M,\I$ & $(1-\beta)\rho\alpha$ & $\beta$ &
+ $(1-\beta)\rho(1-\alpha)$ & $(1-\beta)(1-\rho)$\\
+$\D$ & $\kappa\rho\alpha$ & $1-\kappa$ &
+ $\kappa\rho(1-\alpha)$ & $\kappa(1-\rho)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The row for $\B$ is used only at the start, including the empty path
+$\B\to\E$. This is the joint link kernel obtained from the published
+descendant-family probabilities~\cite[Section 2.1 and Fig.~8]{HB01}:
+the immortal family contributes a geometric insertion burst; a surviving
+mortal link emits $\M$ and then such a burst; a deleted link emits $\D$
+and produces no descendants with probability $\kappa$, or a nonempty
+geometric burst with probability $1-\kappa$. The equilibrium ancestor
+continues with a new link with probability $\rho$.
+
+\begin{theorem}[Finite fragment marginal]\label{thm:fragment}
+Let a fragment-level kernel have start weights $b_s$, internal weights
+$T_{st}$, end weights $e_s$, and empty weight $e_\B$. Give each fragment
+geometric length with continuation $r$. For every raw profile, summing over
+all hidden fragment boundaries gives exactly the letter-level kernel
+\begin{equation}\label{eq:lift}
+ b'_s=b_s,\qquad
+ T'_{st}=r\mathbf1\{s=t\}+(1-r)T_{st},\qquad
+ e'_s=(1-r)e_s,\qquad e'_\B=e_\B.
+\end{equation}
+If the fragment kernel satisfies \eqref{eq:loops}--\eqref{eq:boundary},
+so does the lifted kernel.
+\end{theorem}
+
+\begin{proof}
+Fix a nonempty word $s_1\cdots s_N$. A hidden fragmentation is a subset of
+the $N-1$ intercolumn slots. An uncut slot has weight $r$ if its two states
+agree, and weight zero otherwise. A cut slot has weight
+$(1-r)T_{s_i s_{i+1}}$. The first state has factor $b_{s_1}$ and the last
+fragment ends with factor $(1-r)e_{s_N}$. A fragment of length $\ell$
+therefore contributes $(1-r)r^{\ell-1}$, as required. Every fragmentation
+is represented once, and impossible uncut state changes contribute zero.
+
+Summing over the binary choices at all slots gives the literal finite sum
+\begin{align*}
+ &\sum_{c\in\{0,1\}^{N-1}}
+ b_{s_1}\prod_{i=1}^{N-1}
+ \left(\mathbf1\{c_i=1\}(1-r)T_{s_i s_{i+1}}
+       +\mathbf1\{c_i=0\}r\mathbf1\{s_i=s_{i+1}\}\right)
+       (1-r)e_{s_N}\\
+ &\hspace{5mm}=
+ b_{s_1}\prod_{i=1}^{N-1}
+       \left((1-r)T_{s_i s_{i+1}}+r\mathbf1\{s_i=s_{i+1}\}\right)
+       (1-r)e_{s_N}.
+\end{align*}
+This proves \eqref{eq:lift}, including $N=1$; the empty path is separate.
+Equal gap self-transition weights remain equal after lifting. Each exit
+from a gap to either right anchor acquires a factor $1-r$. Entry from
+$\M$ acquires another such factor, while entry from $\B$ does not.
+Both sides of each boundary identity thus receive exactly the same factors.
+\end{proof}
+
+This derivation is important at the ends of the alignment: the start row
+does not acquire a factor $1-r$, but each nonempty terminal fragment does.
+It agrees with the joint TKF92 table in Large and Holmes~\cite[Eq.~A.28]{LH26}.
+Their distinction between leading and internal insertion states is needed
+for a conditional transducer; the corresponding two \emph{joint} rows are
+identical and merge in \eqref{eq:lift}.
+
+\section{The TKF2 reversal theorem}
+
+Let inserted and ancestral residues be independent with stationary law
+$\pi$ on a finite alphabet. For the emitted-alignment statement, let the
+substitution transition matrix $P_t$ be reversible:
+\begin{equation}\label{eq:emission}
+                         \pi_xP_t(x,y)=\pi_yP_t(y,x).
+\end{equation}
+These are the usual independent-site reversible substitutions, including
+GTR. The indel-profile conclusion does not require substitution data.
+
+\begin{theorem}[Exact TKF2 alignment reversal]\label{thm:main}
+For $0<\lambda<\mu$, $0\leq r<1$, and every $t\geq0$, the operator $\R$
+is a well-defined involution on all finite pairwise alignments. It exchanges
+the two row sequences without changing their internal order, transposes
+their matched-position relation, and preserves the exact stationary TKF92
+joint profile probability after all fragment boundaries have been
+marginalized. Under \eqref{eq:emission}, it also preserves the full joint
+probability of the emitted alignment:
+\[
+                              \Prob_t(\R(A))=\Prob_t(A).
+\]
+Thus it supplies the reversal required by question
+\texttt{redelings2005.4}.
+\end{theorem}
+
+\begin{proof}
+At $t>0$, equation \eqref{eq:balance} follows by cancelling the nonzero
+factors in \eqref{eq:rates}; at $t=0$ both sides vanish. The fragment kernel
+has $T_{\I\I}=\beta=T_{\D\D}$. Its two left anchor rows agree. For right
+anchor $\M$, the boundary identity is
+\[
+ \beta(1-\beta)\rho\alpha
+  =(1-\beta)\rho(1-\alpha)\kappa\rho\alpha,
+\]
+and for right anchor $\E$ it is
+\[
+ \beta(1-\beta)(1-\rho)
+  =(1-\beta)\rho(1-\alpha)\kappa(1-\rho).
+\]
+Both are instances of \eqref{eq:balance}. Theorem~\ref{thm:fragment}
+transfers these identities to the exact raw TKF92 kernel, and the sufficient
+part of Theorem~\ref{thm:criterion} preserves every complete profile weight.
+No positivity cancellation is used here, so zero time and $r=0$ are included.
+
+On each gap block, reversal and state exchange are commuting involutions.
+The counts of first-row and second-row residues exchange. In the decorated
+representation $(g,u,v)$, applying $\R$ twice returns $(g,u,v)$ exactly.
+Each matched pair is transposed twice as well. The rows are concatenations
+of their unmatched block words and matched residues; both concatenations
+therefore exchange without reordering.
+
+For the homology claim, let $(i,j)$ be the row offsets at the beginning of
+a gap block. Its next match is at
+$(i+\#\D(g),j+\#\I(g))$. After reversal the offsets and gap counts exchange,
+so the match coordinates transpose. Increment both coordinates and repeat.
+This proves the complete matched-position statement, including leading and
+trailing gaps.
+
+Finally, the unmatched emission factor in a block is
+$\prod_{x\in u}\pi_x\prod_{y\in v}\pi_y$, which is unchanged when $u,v$
+exchange. Each matched emission factor is unchanged by
+\eqref{eq:emission}. Multiplying these factors by the already invariant
+profile probability proves the full joint claim.
+\end{proof}
+
+A concrete distinction from simple row exchange occurs at
+$\lambda=1$, $\mu=2$, $t=\log2$, and $r=1/2$. Here
+$\rho=1/2$, $\alpha=1/4$, $\beta=1/3$, $\kappa=8/9$, and the exact
+profile probabilities are
+\[
+                  \Prob(\I\D)=\frac1{108},\qquad
+                  \Prob(\D\I)=\frac1{432}.
+\]
+Plain row exchange interchanges these unequal probabilities. Our operator
+fixes the state word $\I\D$ while exchanging the two emitted row words.
+
+\begin{corollary}[Conditional weights]\label{thm:conditional}
+Let $A$ have row sequences $x,y$, and let $\Pi(x)>0$ be its stationary
+first-row probability. With the same branch parameters,
+\[
+ \Prob_t(\R(A)\mid y)=
+        \frac{\Pi(x)}{\Pi(y)}\Prob_t(A\mid x)
+\]
+whenever $\Pi(y)>0$. In particular, the joint equality in
+Theorem~\ref{thm:main} is the equality required in \eqref{eq:goal};
+conditional path probabilities need not be equal.
+\end{corollary}
+
+\begin{proof}
+The two conditional weights are the corresponding joint weights divided
+by $\Pi(y)$ and $\Pi(x)$. Apply Theorem~\ref{thm:main} and cancel $\Pi(x)$.
+\end{proof}
+
+The same parameter-free operator applies independently to the branch laws
+in the Redelings--Suchard construction. Stationarity supplies the common
+sequence-length law across branch durations. This statement concerns the
+pairwise laws linked through sequence length, as proposed in~\cite{RS05};
+it does not impose a shared hidden fragmentation across different branches.
+
+\section{Formal scope and verification}
+
+The formal development uses the unique gap-block normal form for profiles
+and emitted alignments. Its probability definition is the ordinary product
+along the flattened HMM path. A proved factorization connects that product
+to gap-block weights. The hidden-fragment marginal is an actual sum over
+all functions from the finite set of intercolumn slots to a two-element
+cut set, including zero weights for invalid masks. The physical-rate
+definitions in \eqref{eq:rates} are concrete; their balance identity is
+proved, rather than supplied as an assumption.
+
+Every novel numbered result above has an independent Palomar target and
+a complete proof draft in Lean source. The published continuous-time
+descendant-family representation and the standard reversible-substitution
+interpretation are cited model background, not new formal assumptions
+asserting our result. The Python implementation and its linear running-time
+analysis are not extracted from Lean. Source/API review has been performed;
+Lean elaboration, kernel verification, axiom printing, and Comparator
+execution have deliberately not been run.
+
+Independent exact checks enumerate all 29,524 profiles through nine
+columns, 3,279 hidden-fragment sums, and 37,449 emitted alignments through
+five columns over a binary alphabet. They test equality of rational
+probabilities, involution, row order, and transposed homology. Another
+48 parameter cases check the continuous-time formulas, including zero
+time. These checks support the proofs and do not replace their all-length
+arguments. Novelty was audited against the primary sources cited here;
+the draft has not received author endorsement or human peer review.
+
+\begin{thebibliography}{9}
+\bibitem{RS05} B. D. Redelings and M. A. Suchard.
+Joint Bayesian estimation of alignment and phylogeny.
+\emph{Systematic Biology} 54 (2005), 401--418.
+\href{https://doi.org/10.1080/10635150590947041}{doi:10.1080/10635150590947041}.
+
+\bibitem{HB01} I. Holmes and W. J. Bruno.
+Evolutionary HMMs: a Bayesian approach to multiple alignment.
+\emph{Bioinformatics} 17 (2001), 803--820.
+\href{https://doi.org/10.1093/bioinformatics/17.9.803}{doi:10.1093/bioinformatics/17.9.803}.
+
+\bibitem{TKF92} J. L. Thorne, H. Kishino, and J. Felsenstein.
+Inching toward reality: an improved likelihood model of sequence evolution.
+\emph{Journal of Molecular Evolution} 34 (1992), 3--16.
+\href{https://doi.org/10.1007/BF00163848}{doi:10.1007/BF00163848}.
+
+\bibitem{FMH05} R. Flei\ss ner, D. Metzler, and A. von Haeseler.
+Simultaneous statistical multiple alignment and phylogeny reconstruction.
+\emph{Systematic Biology} 54 (2005), 548--561.
+\href{https://doi.org/10.1080/10635150590950371}{doi:10.1080/10635150590950371}.
+
+\bibitem{RS07} B. D. Redelings and M. A. Suchard.
+Incorporating indel information into phylogeny estimation for rapidly emerging pathogens.
+\emph{BMC Evolutionary Biology} 7 (2007), 40.
+\href{https://doi.org/10.1186/1471-2148-7-40}{doi:10.1186/1471-2148-7-40}.
+
+\bibitem{LH26} A. Large and I. Holmes.
+Insertions, deletions, and exchangeable couplings: a Dirichlet process over TKF92 domains and sites.
+\emph{bioRxiv} (2026).
+\href{https://doi.org/10.64898/2026.05.16.725674}{doi:10.64898/2026.05.16.725674}.
+Supplement: \url{https://tkfdp.net/supplement.pdf}, especially A.2.2, A.4.3, A.4.9.
+\end{thebibliography}
+\end{document}

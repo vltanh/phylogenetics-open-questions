@@ -1,0 +1,545 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\Ac}{\overline A}
+\title{Split-Pareto consensus:\\associative construction and extension obstruction}
+\author{The-Anh Vu-Le\thanks{Research draft prepared with OpenAI Codex assistance. Human peer review and Lean kernel verification remain pending.}}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Delucchi, Hoessly and Paolini asked whether regular consensus on rooted
+phylogenetic trees can preserve common edge splits and remain associatively
+stable. We give an affirmative construction for every finite taxon set and
+every nonempty profile, including unresolved trees. It retains exactly the
+common unrooted splits while reconciling the roots by a cardinality rule:
+small cluster sides use occurrence in at least one input, whereas large
+cluster sides require unanimity. The resulting family is a genuine rooted
+hierarchy. The method is unanimous, anonymous and neutral; it preserves
+unanimous clusters, introduces no cluster absent from all inputs, and is
+monotone under refinement of the input trees. Arbitrary nonempty batches
+can be summarized independently and merged without changing the answer.
+The binary operation defines an equivariant meet-semilattice and gives a
+direct incremental algorithm. For the other branch of the question, we
+show that a regular method stable under restriction of ordinary split
+sets would induce a regular rooted extension-stable method by the standard
+outgroup construction. The published rooted impossibility theorem
+therefore rules out split extension stability, even for binary input
+profiles on six taxa and any positive even profile length. No Pareto
+assumption is needed for that obstruction. An independent exhaustive audit
+and an uncompiled Lean source draft accompany the construction and transfer;
+the published impossibility theorem is explicitly external background.
+\end{abstract}
+
+\noindent\textbf{Status: Claimed.} Both alternatives of the catalogue question
+are answered under the split-refinement convention stated in
+Section~\ref{sec:extension}. Source review and finite checks are complete;
+human peer review and Lean kernel verification remain pending.
+
+\section{The question and the result}
+
+Let $X$ be a nonempty finite set of taxa, with $n=|X|$. We use precisely the
+hierarchy model of rooted phylogenetic trees in Section~1.1 of
+Delucchi--Hoessly--Paolini \cite{DHP}. A rooted tree is represented by its
+family $\HH$ of clusters. This family contains $X$ and every singleton,
+excludes the empty set, and is \emph{laminar}: for any $A,B\in\HH$,
+\[
+ A\cap B=\varnothing\quad\text{or}\quad A\subseteq B
+ \quad\text{or}\quad B\subseteq A.
+\]
+Conversely, these conditions determine a unique rooted phylogenetic tree,
+with no vertices having exactly one child. In particular, the root may
+have two children. Its two complementary child clusters are both retained
+in the representation.
+
+Throughout, $\Ac=X\setminus A$. The \emph{edge splits} of $\HH$ are the
+unordered bipartitions
+\[
+ \Sig(\HH)=\{\{A,\Ac\}:\varnothing\ne A\ne X,
+                  \ A\in\HH\text{ or }\Ac\in\HH\}.
+\]
+These are splits of the original taxa obtained by deleting an edge of the
+rooted tree. Thus a split records less than its orientation as a rooted
+cluster. An outgroup will be used as an auxiliary taxon in the obstruction
+proof; it does not change this definition of a split.
+
+Section~3, direction~1 of \cite{DHP} proposes single splits as the features
+to preserve, and asks for regular methods with extension or associative
+stability. We interpret split Pareto in the direct feature-preservation
+sense: every split present in every input must be present in the output.
+Regularity has its original meaning: unanimity on complete rooted trees,
+anonymity in the profile, and neutrality under taxon relabelling. Our
+construction answers the \emph{associative-stability branch} affirmatively.
+Section~\ref{sec:extension} answers the extension-stability branch negatively,
+using the literal split-set version of Definition~2.1 of \cite{DHP}.
+
+For a nonempty profile $P=(\HH_i)_{i\in I}$, define
+\begin{equation}\label{eq:rule}
+\begin{split}
+ \CC(P)={}&\bigcap_{i\in I}\HH_i\\
+ &{}\cup\left\{A\subseteq X:
+ 2|A|\le n,\quad
+ A\in\bigcup_{i\in I}\HH_i,\quad
+ \forall i\in I\ (A\in\HH_i\text{ or }\Ac\in\HH_i)
+ \right\}.
+\end{split}
+\end{equation}
+For $2|A|\le n$, membership uses occurrence and common split support.
+For $2|A|>n$, membership requires unanimity. Equality at half the taxon
+count is included on both sides of a balanced split.
+
+\begin{theorem}\label{thm:main}
+For every nonempty finite taxon set $X$, formula~\eqref{eq:rule} defines a
+regular consensus method on all rooted phylogenetic $X$-trees. It satisfies:
+\begin{enumerate}
+\item Exact split preservation:
+$\Sig(\CC(P))=\bigcap_i\Sig(\HH_i)$.
+\item The cluster sandwich:
+$\bigcap_i\HH_i\subseteq\CC(P)\subseteq\bigcup_i\HH_i$.
+\item Refinement monotonicity: if $\HH_i\subseteq\KK_i$ for all $i$, then
+$\CC((\HH_i)_i)\subseteq\CC((\KK_i)_i)$.
+\item Arbitrary batching: if the profile is partitioned into nonempty
+batches $P_i$, then
+\[
+ \CC\bigl((\CC(P_i))_i\bigr)=\CC\bigl(\text{all inputs in all }P_i\bigr).
+\]
+\end{enumerate}
+Consequently the method is associatively stable in Definition~2.6 of
+\cite{DHP}. Its binary operation is commutative, idempotent and associative.
+\end{theorem}
+
+The method retains the computational advantage sought in the original
+question: a stored consensus is sufficient to incorporate further trees.
+The conclusion does not assert preservation of every common rooted triple;
+Section~\ref{sec:boundaries} gives an explicit failure of that stronger axiom.
+
+\section{Closure and exact split preservation}
+
+\begin{lemma}\label{lem:small}
+Suppose that $\{A,\Ac\}$ and $\{B,\overline B\}$ are compatible splits,
+and $2|A|\le n$, $2|B|\le n$. Then $A$ and $B$ are laminar.
+\end{lemma}
+\begin{proof}
+Compatibility means that one of the four intersections of their sides is
+empty. Three alternatives immediately give disjointness or a containment
+between $A$ and $B$. The remaining alternative is
+$A\cup B=X$. In that case,
+\[
+ n+|A\cap B|=|A|+|B|\le n,
+\]
+so $A\cap B=\varnothing$. This also handles equal-size complementary
+halves without a label-dependent tie break.
+\end{proof}
+
+For completeness, any two splits supported by a rooted hierarchy are
+compatible. Indeed, select the orientation of each split that is a cluster
+of that hierarchy. The laminar relation between those clusters makes one
+of the four side intersections empty. The Lean proof expands all four
+orientation choices.
+
+\begin{lemma}\label{lem:closure}
+For a nonempty profile of rooted hierarchies, $\CC(P)$ is a rooted hierarchy.
+Moreover,
+$\bigcap_i\HH_i\subseteq\CC(P)\subseteq\bigcup_i\HH_i$.
+\end{lemma}
+\begin{proof}
+The sandwich follows directly from the formula and nonemptiness of the
+profile. Therefore the empty cluster is excluded, while all singletons and
+$X$ are retained.
+
+Consider $A,B\in\CC(P)$. If $A$ is unanimous, choose an input containing
+$B$, which exists by the sandwich. That input contains both, so they are
+laminar. The same argument applies if $B$ is unanimous. In the remaining
+case both are small sides, and each split is supported by every input.
+Choose one input. Its splits are compatible, and Lemma~\ref{lem:small}
+shows that $A$ and $B$ are laminar. These are all hierarchy axioms.
+\end{proof}
+
+\begin{lemma}\label{lem:splits}
+A proper nonempty bipartition is supported by $\CC(P)$ if and only if it
+is supported by every input.
+\end{lemma}
+\begin{proof}
+Any selected cluster is either unanimous or passes the common-split test
+in \eqref{eq:rule}. Hence its split belongs to every input.
+
+Conversely, let a split be shared by all inputs. At least one of its sides,
+say $A$, has $2|A|\le n$. If $A$ occurs as a cluster in some input, the
+second line of \eqref{eq:rule} selects it. If it never occurs, then every
+input must contain $\Ac$, so the first line selects $\Ac$. In either case
+the split survives. No orientation is presumed to agree across the profile.
+\end{proof}
+
+These arguments apply to nonbinary trees as well as binary ones. They
+also extend to arbitrary nonempty indexed profiles, since the set of
+possible clusters on a finite taxon set is finite.
+
+\section{Regularity, batching and the semilattice}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Closure, the sandwich and the split equality were proved above. If all
+inputs equal $\HH$, both bounds of the sandwich equal $\HH$, proving
+unanimity on the entire rooted tree. The formula depends only on universal
+and existential occurrence, so it is invariant under permutation and
+repetition of inputs. A taxon bijection preserves complements,
+cardinalities and cluster membership, giving neutrality. Every condition
+in \eqref{eq:rule} is preserved when input cluster families grow; this
+proves refinement monotonicity.
+
+It remains to verify the full batching law. Fix $A\subseteq X$. Write
+$S_i(A)$ for split support of $A$ in input $i$, extending this predicate to
+the empty/full pair when convenient. For a small side, the membership
+criterion is
+\begin{equation}\label{eq:smallmember}
+ A\in\CC(P)\quad\Longleftrightarrow\quad
+       (\exists i\ A\in\HH_i)\ \land\ (\forall i\ S_i(A)).
+\end{equation}
+For a large side it is simply $\forall i\ A\in\HH_i$.
+Let inputs now be indexed by pairs $(i,j)$ with $j\in J_i$, and suppose
+every $J_i$ is nonempty. By Lemma~\ref{lem:splits}, every batch consensus
+supports $A$ exactly when all members of that batch support it. Thus the
+outer common-split test is precisely $\forall i,j\ S_{ij}(A)$.
+Under that test, some batch consensus contains a small $A$ exactly when
+some original input contains $A$: the inner common-split tests already
+hold. This is exactly \eqref{eq:smallmember} for the whole profile.
+For a large side, two successive universal occurrence tests are simply
+$\forall i,j\ A\in\HH_{ij}$. Membership therefore agrees for every $A$.
+
+Splitting a profile into its first $k-1$ trees and its last tree gives the
+original associative-stability equation. Splitting into three singleton
+batches gives binary associativity. Binary commutativity follows from
+anonymity and idempotence from unanimity.
+\end{proof}
+
+\begin{corollary}\label{cor:order}
+Let $\HH\wedge\KK=\CC(\HH,\KK)$ and define
+$\HH\sqsubseteq\KK$ when $\HH\wedge\KK=\HH$. This is a partial order
+on rooted phylogenetic trees, and $\wedge$ gives greatest lower bounds.
+The order and the meet commute with every taxon permutation.
+\end{corollary}
+\begin{proof}
+Idempotence gives reflexivity. If both
+$\HH\wedge\KK=\HH$ and $\KK\wedge\HH=\KK$, commutativity gives
+$\HH=\KK$. If $\HH\wedge\KK=\HH$ and $\KK\wedge\LL=\KK$,
+associativity gives
+$\HH\wedge\LL=(\HH\wedge\KK)\wedge\LL
+=\HH\wedge(\KK\wedge\LL)=\HH$.
+The meet lies below both arguments by associativity and idempotence.
+Finally, a common lower bound $\LL$ satisfies
+$\LL\wedge(\HH\wedge\KK)=(\LL\wedge\HH)\wedge\KK=\LL$,
+proving the greatest-lower-bound property. Equivariance follows from
+neutrality.
+\end{proof}
+
+This order is generally different from ordinary rooted refinement.
+The corollary does not supply the stronger rooted-triple condition sought
+in the separate structural question of \cite{DHP}.
+
+\section{An incremental algorithm}
+
+The formula can be evaluated from ordinary cluster lists, without
+searching the space of tree topologies. Encode every cluster by an $n$-bit
+mask, and encode its unordered split by the smaller of the mask and its
+complement. For each input, deduplicate these split keys before updating
+their frequencies: a degree-two root can display both complementary
+clusters, but supplies only one occurrence of the split.
+
+Count each cluster's frequency and each split's number of supporting
+inputs. Retain a cluster if its frequency equals the profile size, or if
+it has at most half the taxa and its split is supported by every input.
+Only clusters occurring in the input need be examined. The resulting
+cluster family is already the consensus in the hierarchy representation.
+The corresponding Newick tree is recovered by attaching each proper
+cluster to its least strict superset in the output family.
+
+For a fixed taxon set, a binary update processes only the cluster lists of
+the current consensus and the new tree. A rooted phylogenetic tree without
+unary vertices has at most $2n-1$ clusters: if it has $v$ internal vertices,
+its $n+v-1$ edges are at least $2v$, giving $v\le n-1$. Thus the stored
+hierarchy requires $O(n^2)$ bits. A simple deterministic implementation
+using sorted $n$-bit keys uses $O(n^2\log n)$ bit operations for a binary
+hierarchy update; a naive inclusion-tree reconstruction uses $O(n^3)$ bit
+operations. These are conservative implementation bounds, not an
+optimality claim. The supplied Python implementation uses dictionaries
+and arbitrary-precision bit masks, and returns rooted Newick as well as
+clusters. Its sorting of output labels affects presentation only.
+
+Batching permits sequential, parallel or distributed aggregation of a
+fixed collection of trees with exactly the same result. No record of the
+previous individual trees or their multiplicities is needed. The Lean
+source proves this mathematical aggregation law; it does not formalize
+Python execution, parsing or bit-operation costs.
+
+\section{Examples and exact scope}\label{sec:boundaries}
+
+\begin{proposition}\label{prop:examples}
+The construction can preserve a shared split lost by strict rooted
+consensus. It is not Pareto on rooted triples, and it is not extension
+stable with respect to edge splits.
+\end{proposition}
+\begin{proof}
+Use Newick notation with taxa $1,2,3,4$. For
+\[
+ T_1=((1,2),3,4),\qquad T_2=(1,2,(3,4)),
+\]
+the common edge split is $12\mid34$, although neither oriented
+nontrivial cluster is unanimous. Formula~\eqref{eq:rule} retains both
+halves, producing $((1,2),(3,4))$. Strict rooted consensus is the star.
+This shows why strict rooted consensus alone does not settle the question.
+
+For the rooted-triple boundary take
+\[
+ T_1=((1,2),3,4),\qquad T_3=((1,2,4),3).
+\]
+Both display the rooted triple $12\mid3$. Their only additional clusters
+are $12$ and $124$, respectively. The first split is not shared, and the
+second cluster is large and not unanimous. The output is the star and
+fails to display that triple.
+
+For extension stability, work on five taxa and take
+\[
+ U_1=((1,2),3,4,5),\qquad U_2=((1,2,5),3,4).
+\]
+Their consensus is the five-taxon star. Restricting both inputs to
+$Y=\{1,2,3,4\}$ gives $T_1$, whose unanimous consensus displays
+$12\mid34$. Restricting the five-taxon consensus gives the four-taxon
+star, which does not display this split. Restriction here is literal
+intersection of all clusters with $Y$, with empty intersections removed;
+it includes the usual suppression of unary vertices.
+\end{proof}
+
+The last example concerns this particular construction. The general
+nonexistence result requires the separate argument in the next section.
+The rooted-triple example also explains the compatibility of our positive
+theorem with the negative associative theorem of \cite{DHP}: that theorem
+assumes the stronger rooted-triple Pareto axiom. Its outgroup interpretation
+concerns the corresponding quartet information. Preserving splits common
+on the full leaf set does not impose those local Pareto conditions.
+
+\section{The extension-stability obstruction}\label{sec:extension}
+
+We make the intended weakening precise. A fixed-length method $\Phi$ is
+\emph{split-extension stable} when, for every nonempty $Y\subseteq X$ and
+every profile $P$ on $X$,
+\begin{equation}\label{eq:splitextension}
+ \Sig(\Phi_Y(P|Y))\subseteq\Sig(\Phi_X(P)|Y).
+\end{equation}
+This is Definition~2.1 of \cite{DHP} with rooted-cluster refinement replaced
+by inclusion of ordinary edge splits. It preserves every split of the old
+consensus after new taxa are added, while allowing the root orientation to
+change. The method is a coherent family on all nonempty subsets, as in that
+definition. This section uses exactly convention~\eqref{eq:splitextension}.
+
+Fix a new taxon $o$. For a hierarchy $\HH$ on $X$, define
+\[
+ J_o(\HH)=\HH\cup\{\{o\},X\cup\{o\}\}.
+\]
+Geometrically, add a new root whose children are the old root and the leaf
+$o$. For a hierarchy $\KK$ on $X\cup\{o\}$, define
+\[
+ R_o(\KK)=\{\varnothing\ne A\subseteq X:
+      A\in\KK\text{ or }(X\cup\{o\})\setminus A\in\KK\}.
+\]
+This orients each edge split away from $o$, roots at its incident edge,
+and removes the outgroup. The outgroup technique itself is standard and
+is already used in the discussion preceding direction~1 of \cite{DHP}.
+Here we apply it explicitly to a rooted consensus whose stability records
+only its ordinary splits.
+
+\begin{lemma}\label{lem:outgroup}
+For nonempty finite $X$, the maps $J_o$ and $R_o$ produce rooted hierarchies
+and satisfy $R_o(J_o(\HH))=\HH$. For nonempty $Y\subseteq X$,
+\[
+ J_o(\HH)|_{Y\cup\{o\}}=J_o(\HH|Y),\qquad
+ R_o(\KK)|Y=R_o(\KK|_{Y\cup\{o\}}).
+\]
+Both maps commute with relabellings fixing $o$. Inclusion of the split sets
+of $\KK$ and $\LL$ implies $R_o(\KK)\subseteq R_o(\LL)$.
+\end{lemma}
+\begin{proof}
+The hierarchy axioms for $J_o$ follow immediately from those for $\HH$.
+For $R_o$, empty sets are excluded by definition; the full cluster $X$
+is supplied by $\{o\}\in\KK$, and each singleton in $X$ is supplied
+directly. Any two retained sets orient compatible splits away from $o$.
+In the four alternatives of split compatibility, the only nonlaminar
+possibility is that their union equals $X\cup\{o\}$, which is impossible
+because neither contains $o$. Thus $R_o$ is a hierarchy.
+
+In $J_o(\HH)$ a cluster containing $o$ is either $\{o\}$ or the full set.
+Consequently an oriented nonempty side in $X$ is either an original cluster
+or $X$ itself, proving the identity. Restriction intersects clusters with
+the smaller taxon set and discards empty intersections. If a cluster avoids
+$o$, its oriented side restricts by intersection with $Y$; if it contains
+$o$, the complement of its intersection with $Y\cup\{o\}$ is its oriented
+side intersected with $Y$. This proves both restriction identities.
+Relabelling is their bijective special case. Finally, membership of $A$ in
+$R_o(\KK)$ is exactly presence of the split
+$A\mid((X\cup\{o\})\setminus A)$ in $\KK$, giving the last assertion.
+\end{proof}
+
+\begin{theorem}\label{thm:transfer}
+For every fixed positive profile length $k$, a regular split-extension-stable
+method on all nonempty finite taxon sets would induce a regular rooted
+extension-stable method of the same profile length.
+\end{theorem}
+\begin{proof}
+From the hypothetical method $\Phi$, define
+\[
+ \Psi_X(P)=R_o\bigl(\Phi_{X\cup\{o\}}(J_o(P))\bigr),
+\]
+where $J_o$ acts on each input tree. Lemma~\ref{lem:outgroup} proves that the
+output is a tree. Its identity gives unanimity on entire rooted trees;
+anonymity is inherited directly, and relabelling equivariance gives
+neutrality on $X$ by fixing the auxiliary label $o$.
+
+Apply \eqref{eq:splitextension} to
+$Y\cup\{o\}\subseteq X\cup\{o\}$ and the profile $J_o(P)$.
+Orienting the resulting split inclusion away from $o$ gives cluster
+inclusion. The two restriction identities in Lemma~\ref{lem:outgroup}
+identify that inclusion as
+\[
+ \Psi_Y(P|Y)\subseteq\Psi_X(P)|Y,
+\]
+the full rooted extension-stability condition. No split-Pareto hypothesis
+was used.
+\end{proof}
+
+\begin{corollary}\label{cor:extension}
+There is no regular split-extension-stable consensus method on all finite
+taxon sets. More precisely, for any positive even profile length, such a
+coherent method is impossible already on six taxa, even if its input
+profiles are restricted to binary trees. Therefore the extension-stability
+branch of direction~1 of \cite{DHP} has a negative answer under
+\eqref{eq:splitextension}.
+\end{corollary}
+\begin{proof}
+Theorem~2.4 of \cite{DHP} excludes a regular rooted extension-stable method
+on five taxa with binary input trees and any positive even profile length.
+Theorem~\ref{thm:transfer} would produce such a method from a split-extension
+method on six taxa and its restrictions. Adding the new root with children
+$o$ and the old binary root preserves binary input trees, so the same
+argument applies on that restricted input domain. This contradicts the
+published theorem. Every consensus method defined for arbitrary profile
+lengths includes length two, proving the first assertion.
+\end{proof}
+
+The six-taxon binary conclusion is an application of the cited finite
+obstruction and the elementary binary shape of $J_o$. Our formal core proves
+the actual hierarchy maps and the general-method transfer. It does not
+formalize the finite binary domain or reproduce the integer-programming
+obstruction in \cite{DHP}.
+
+\section{Prior work, formal coverage and verification}
+
+Delucchi--Hoessly--Paolini \cite{DHP} prove impossibility for regular,
+associatively stable consensus satisfying rooted-triple Pareto. Their
+single-split question expressly proposes a weaker feature requirement.
+Our use of hierarchy representations and ordinary strict split
+intersection is standard; the contribution is a rooted consensus that
+preserves complete rooted unanimity, has that exact split intersection,
+and supports the full batching law. For extension stability, we credit their
+outgroup technique and their finite rooted impossibility theorem. The
+additional argument makes its application to ordinary split stability of a
+rooted method explicit; it is not presented as a new proof of their
+obstruction.
+
+Fischer--Hendriksen \cite{FH} analyze refinement monotonicity and
+non-contradiction, and construct other regular methods with those
+properties. The no-invented-cluster property proved here is often called
+co-Pareto on clusters; in particular it implies their non-contradiction
+condition. Their construction and the familiar strict and majority methods
+do not provide the root-orientation rule and associative split-preservation
+argument given here. The original paper, the 2025 survey and the
+repository's prior PR/history index were screened. No matching result was
+located in that scope; independent priority review remains appropriate.
+
+The formal source uses finite sets of an arbitrary finite type of taxa.
+\texttt{IsTree} consists of the actual four hierarchy axioms above;
+\texttt{consensus} is the explicit formula, and
+\texttt{consensus\_is\_tree} proves closure. Its hypotheses do not assume
+any of the asserted consensus properties. The algebraic results apply to
+arbitrary nonempty indexed profiles, including the dependent index type
+used for unequal batch sizes. Relabelling uses an actual type equivalence
+and finite-set transport. Boundary examples use literal finite cluster
+families and the exact restriction relation.
+For the extension result, \texttt{ProfileMethod} is a fixed-length method
+on all nonempty finite taxon types. \texttt{IsRegularMethod} states output
+validity, unanimity, anonymity and neutrality under bijective taxon transport.
+Both extension predicates quantify actual restrictions along injections.
+The derived \texttt{outgroupMethod} uses the two explicit hierarchy maps.
+Its transfer theorem has no source-impossibility assumption; the separate
+\texttt{extension\_obstruction\_transfer} states the contrapositive with the
+published rooted obstruction as an explicit premise, not a new axiom.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.32\linewidth}>{\raggedright\arraybackslash}p{0.59\linewidth}}
+\toprule
+Paper statement & Lean declarations \\
+\midrule
+Lemma~\ref{lem:small} & \texttt{small\_compatible\_laminar} \\
+Lemma~\ref{lem:closure} & \texttt{consensus\_is\_tree}, \texttt{unanimous\_cluster}, \texttt{no\_invented\_cluster} \\
+Lemma~\ref{lem:splits} & \texttt{cut\_support\_consensus}, \texttt{exact\_splits} \\
+Theorem~\ref{thm:main}: regularity & \texttt{consensus\_unanimity}, \texttt{consensus\_reindex}, \texttt{consensus\_neutrality} \\
+Theorem~\ref{thm:main}: refinement & \texttt{consensus\_monotone} \\
+Theorem~\ref{thm:main}: batching & \texttt{consensus\_batching}, \texttt{consensus\_append}, \texttt{pair\_associative} \\
+Corollary~\ref{cor:order} & \texttt{consensus\_le\_refl}, \texttt{consensus\_le\_antisymm}, \texttt{consensus\_le\_trans}, \texttt{pair\_is\_glb} \\
+Proposition~\ref{prop:examples} & \texttt{opposite\_rootings\_example}, \texttt{rooted\_triple\_boundary}, \texttt{extension\_boundary} \\
+Lemma~\ref{lem:outgroup} & \texttt{addOutgroup\_is\_tree}, \texttt{rootAtOutgroup\_is\_tree}, \texttt{rootAtOutgroup\_addOutgroup}, \texttt{addOutgroup\_restrict}, \texttt{rootAtOutgroup\_restrict}, \texttt{rootAtOutgroup\_cluster\_iff\_split} \\
+Theorem~\ref{thm:transfer} & \texttt{outgroupMethod\_regular}, \texttt{outgroupMethod\_extension} \\
+Corollary~\ref{cor:extension} & \texttt{extension\_obstruction\_transfer}; the rooted obstruction and finite binary scope are cited external background \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Verification status.} The Lean proof draft contains complete source
+proofs and no added axioms or admissions outside the intentional independent
+Challenge placeholders. It has been source-reviewed but \emph{not compiled}.
+No kernel, runtime axiom audit, Comparator or NanoDa success is claimed,
+and no Palomar submission has been made. The hierarchy/tree equivalence is
+the explicitly cited representation from the source paper. Operational
+algorithm costs and the hierarchy size bound are paper-level accounting,
+not Lean cost semantics. DHP Theorem~2.4 and its finite binary computational
+certificate are external mathematical dependencies of
+Corollary~\ref{cor:extension}; they are not accepted as added Lean axioms.
+
+The independent Python checker enumerates literal rooted trees by
+partitions of their child leaf sets, rather than generating arbitrary
+families and assuming validity. It checks all trees through five taxa:
+$1,1,4,26,236$ respectively. It validates all $56{,}390$ ordered pairs,
+all $13{,}161{,}898$ triples for associativity and agreement with direct
+three-profile aggregation, $112{,}778$ relabelling-generator comparisons,
+and $311{,}532$ refinement comparisons. It also checks the three boundary
+examples and the actual Newick implementation. These bounded computations
+supplement the uniform proof; they are not a substitute for it.
+An additional independent audit of the outgroup maps checked 268 add/reroot
+identities, 267 rerooted-tree validity instances, and 11,473 literal
+restriction-commutation comparisons using all rooted trees through five taxa.
+
+\begin{thebibliography}{9}
+\bibitem{DHP}
+E.~Delucchi, L.~Hoessly and G.~Paolini.
+Impossibility results on stability of phylogenetic consensus methods.
+\emph{Systematic Biology} 69(3) (2020), 557--565.
+\href{https://doi.org/10.1093/sysbio/syz071}{doi:10.1093/sysbio/syz071}.
+
+\bibitem{FH}
+M.~Fischer and M.~Hendriksen.
+A survey of the monotonicity and non-contradiction of consensus methods
+and supertree methods.
+\emph{Discrete Applied Mathematics} 368 (2025), 1--17.
+\href{https://doi.org/10.1016/j.dam.2025.02.007}{doi:10.1016/j.dam.2025.02.007}.
+Author version: \href{https://arxiv.org/abs/2102.04502}{arXiv:2102.04502v4}.
+\end{thebibliography}
+\end{document}

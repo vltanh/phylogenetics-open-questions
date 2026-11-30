@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Edge means and Gini corrections for continuous phylogenetic placement uncertainty"
+  description: >-
+    Actual product-measure integrals for arbitrary Borel probability laws on bounded
+    edge intervals. Exact mean-point EDPL plus squared-mass Gini corrections, sharp
+    certificates determined by edge masses and means, interval extremizers, the h/2
+    mesh-size certificate, and displacement bounds for arbitrary representatives.
+    The tree model is an explicit affine-edge coefficient representation. The draft
+    has undergone mathematical and source review, but has not been compiled or
+    checked by Lean's kernel or the Palomar comparator.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["q-bio.PE", "math.PR"]
+  msc2020: ["92D15", "60B05", "68V15"]
+sources:
+  - title: "Edge means and Gini corrections for continuous phylogenetic placement uncertainty"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "../../../docs/paper.pdf"
+    relationship: other
+    note: "Accompanying draft; every numbered mathematical result has corresponding proof bodies. The relative path is from this metadata file."
+  - title: "pplacer: linear time maximum-likelihood and Bayesian phylogenetic placement of sequences onto a fixed reference tree"
+    authors: ["Frederick A. Matsen", "Robin B. Kodner", "E. Virginia Armbrust"]
+    id: "doi:10.1186/1471-2105-11-538"
+    type: article
+    location: "BMC Bioinformatics 11 (2010), 538"
+    relationship: background
+    note: "Equation 1 already integrates attachment positions for edge probabilities. The extension after Equation 4 concerns EDPL retaining within-edge uncertainty."
+    author_endorsement: not-contacted
+  - title: "The phylogenetic Kantorovich-Rubinstein metric for environmental sequence samples"
+    authors: ["Steven N. Evans", "Frederick A. Matsen"]
+    id: "doi:10.1111/j.1467-9868.2011.01018.x"
+    type: article
+    location: "Journal of the Royal Statistical Society B 74 (2012), 569-592"
+    relationship: background
+    note: "Prior probability-measure treatment of spread placements and tree-integral formulas; that framework is not claimed as new."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Source-reviewed, uncompiled Lean draft for all numbered statements of the paper.
+    No placeholders or custom axioms occur in the library or Solution; deliberate
+    Challenge placeholders are excluded. Standard axioms below are the permitted
+    dependency set, not the result of an executed dependency audit. Likelihood
+    inference, graph parsing, density approximation, and correctness of the Python
+    prototype are outside formalization scope.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI ChatGPT"]
+      framework: "OpenAI Codex"
+      tool_setup: "Parallel research task; one agent developed the arbitrary-law package and the root agent reviewed mathematics, source APIs, and scope."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local container"
+      prompting_notes: "Address placement questions with matching draft papers, real Lean proof bodies, and a Palomar source package. No compilation required by the task."
+  spend_usd: "not tracked"
+  notes: "AI-generated draft at the maintainer's request. No independent human review, kernel validation, or Palomar submission is claimed."
+fidelity:
+  divergences: >-
+    None in the explicit affine-edge coefficient statements. Their geometric-tree
+    interpretation is explained but a graph-library conversion is not formalized.
+    The practical tree traversal and Beta-mixture integration are independently
+    checked prototypes, not Lean-extracted programs.
+review:
+  status: self-assessed
+  reviewers: ["OpenAI ChatGPT agents"]
+  notes: >-
+    Mathematical/source review, 247 exact rational checks, literal alignment of
+    15 Challenge/Solution signatures, shared-definition equality, and proof-hole
+    scanning were performed. Lean elaboration, kernel validation, the enforcing
+    axiom audit, and Comparator execution were not performed. The earlier
+    uniform-segment package's verification does not validate this extension.
+alignment:
+  namespace: "EdgeSpreadChallenge"
+  validation: "source-reviewed-uncompiled"
+  statements:
+    - source: "Lemma 1"
+      lean: "EdgeSpreadChallenge.chord_bound"
+      module: "EdgeSpread.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Theorem 2: mean bounds"
+      lean: "EdgeSpreadChallenge.mean_mem_interval"
+      module: "EdgeSpread.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Theorem 2: nonnegative Gini difference"
+      lean: "EdgeSpreadChallenge.gini_nonnegative"
+      module: "EdgeSpread.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Theorem 2: sharp upper bound"
+      lean: "EdgeSpreadChallenge.gini_upper"
+      module: "EdgeSpread.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Proposition 3: probability law"
+      lean: "EdgeSpreadChallenge.endpointLaw_probability"
+      module: "EdgeSpread.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Proposition 3: bounded support"
+      lean: "EdgeSpreadChallenge.endpointLaw_support"
+      module: "EdgeSpread.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Proposition 3: endpoint formulas"
+      lean: "EdgeSpreadChallenge.endpoint_exact"
+      module: "EdgeSpread.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Proposition 3: lower attainment"
+      lean: "EdgeSpreadChallenge.dirac_exact"
+      module: "EdgeSpread.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Proposition 3: upper attainment at every mean"
+      lean: "EdgeSpreadChallenge.upper_attainment"
+      module: "EdgeSpread.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Theorem 4"
+      lean: "EdgeSpreadChallenge.spread_decomposition"
+      module: "EdgeSpread.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Corollary 5"
+      lean: "EdgeSpreadChallenge.spread_bounds"
+      module: "EdgeSpread.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Corollary 6"
+      lean: "EdgeSpreadChallenge.spread_mesh_bound"
+      module: "EdgeSpread.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Corollary 5: simultaneous lower attainment"
+      lean: "EdgeSpreadChallenge.mean_replacement_attains"
+      module: "EdgeSpread.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Corollary 5: simultaneous upper attainment"
+      lean: "EdgeSpreadChallenge.endpoint_replacement_attains"
+      module: "EdgeSpread.Solution"
+      status: source-reviewed-uncompiled
+    - source: "Theorem 7"
+      lean: "EdgeSpreadChallenge.representative_error"
+      module: "EdgeSpread.Solution"
+      status: source-reviewed-uncompiled
+acknowledgements: "Lean 4 and Mathlib."

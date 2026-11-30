@@ -1,0 +1,177 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\title{A binary-tree posterior with a uniquely unresolved\protect\\squared path-distance Bayes estimator}
+\author{The-Anh Vu-Le}
+\date{Draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Huggins et al.\ (2011) asked whether a distribution supported on fully resolved phylogenetic trees must admit a fully resolved Bayes estimator under squared path difference. We give a negative answer with a distribution on six binary trees on six taxa. For an explicit one-parameter family of distributions, a fixed tree with one polytomy is the unique global Bayes estimator exactly when $7/26<q<1/3$. We determine every Bayes estimator throughout $0\le q\le1$, including all ties at the transition points. At $q=2/7$, every competing topology has expected loss at least $1/7$ greater. The proof computes the complete two-coordinate loss frontier over all 236 six-taxon topologies, then uses affine inequalities. Lean checks the finite certificate and the real-parameter conclusions without additional axioms or native evaluation. The formal model uses compatible split systems; its standard equivalence to graph trees is cited explicitly.
+\end{abstract}
+
+\section{Question and implications}
+A posterior sample of phylogenetic trees contains uncertainty that must often be summarized by one reported topology. A decision-theoretic summary minimizes expected loss rather than simply choosing the most probable topology. Huggins et al.\ \cite{huggins} developed this approach for several tree distances and studied squared path difference: each pair of taxa contributes the square of the difference in the number of edges on its connecting path. Their implemented search was restricted to fully resolved trees. They explicitly asked whether a posterior supported on fully resolved trees always has a fully resolved Bayes estimator for this loss.
+
+This paper answers that distributional question negatively. The counterexample has a \emph{unique} unresolved optimum, so it cannot be repaired by choosing a binary member of a tied set of optimal trees. The example also holds on an open interval of posterior weights. Searching only binary topologies can therefore exclude every Bayes action even when every sampled tree is binary.
+
+The result concerns a summary of a posterior over gene-tree topologies. It does not claim an improvement to likelihood estimation, sequence-length requirements, or the statistical calibration of any posterior. No specific molecular substitution model is imposed: the question asked in \cite{huggins} is about arbitrary distributions on binary trees. The six-tree distribution can equally be read as a weighted empirical tree sample.
+
+\subsection{Related work and scope}
+Steel and Penny \cite{steel} studied the distributions of several tree-comparison metrics, including the path difference metric. Huggins et al.\ \cite{huggins} used its square as a loss and observed that expected squared Euclidean loss can be minimized by projecting the mean embedded tree vector onto the set of allowed tree vectors. That observation does not determine whether the projection remains within binary topologies. Their discussion identifies this resolution question separately from the performance of their hill-climbing search.
+
+Holder, Sukumaran and Lewis \cite{holder} gave a decision-theoretic treatment of consensus trees under split-based losses. In particular, the behavior of a consensus estimator depends on which errors its loss penalizes. Their results for split losses do not settle the path-distance question, since changing an internal edge changes many pairwise path coordinates at once.
+
+The split representation used here is classical. Buneman's splits-equivalence theorem \cite{buneman}, presented as Theorem 3.1.4 by Semple and Steel \cite{semple}, identifies compatible split collections with unrooted phylogenetic trees. We use that representation directly in both the manuscript and Lean. We do not re-formalize the graph-to-split equivalence. The new content is the explicit posterior, its complete loss frontier, and the exact classification of Bayes actions for the whole parameter interval. A targeted literature search through 29 November 2026 did not locate a published resolution of the question; that search is evidence about prior work, not a formal novelty guarantee.
+
+\section{Trees, posterior and loss}
+Let $X=\{0,1,2,3,4,5\}$. Trees are unrooted, have these six labeled leaves, have no internal degree-two vertices, and have unit edge lengths. Internal vertices may have degree greater than three. A tree is binary when every internal vertex has degree three.
+
+Orient every nontrivial split away from taxon $0$. Its representative is a subset $S\subseteq X\setminus\{0\}$ with $2\le |S|\le4$. There are 25 such subsets. Two representatives $S,T$ are compatible when
+\[
+S\cap T=\varnothing,\qquad S\subseteq T,\qquad\text{or}\qquad T\subseteq S.
+\]
+A topology is identified with its collection of pairwise compatible nontrivial splits. There are at most three such splits; three means binary. The usual leaf edges are implicit. If $F$ is the split collection, then for $i\ne j$,
+\[
+d_F(i,j)=2+\sum_{S\in F}\mathbf 1\{|\{i,j\}\cap S|=1\}.
+\]
+The squared path-difference loss is
+\[
+L(F,G)=\sum_{0\le i<j\le5}\bigl(d_F(i,j)-d_G(i,j)\bigr)^2.
+\]
+Each unordered taxon pair is counted once throughout. Counting ordered pairs would multiply every loss and gap by two without changing any minimizer.
+
+Write a set such as $\{1,2,3\}$ as $123$. Define the unresolved target
+\[
+F_\star=\{12,123\}.
+\]
+It has two internal splits, hence one vertex of degree four. Define two classes, each containing three binary trees:
+\[
+\begin{split}
+\cA={}&\bigl\{\{12,123,1234\},\{12,123,1235\},\{12,123,45\}\bigr\},\\
+\cB={}&\bigl\{\{12,34,1234\},\{12,35,1235\},\{12,45,1245\}\bigr\}.
+\end{split}
+\]
+The three members of $\cA$ are exactly the binary resolutions of the target's degree-four vertex. The members of $\cB$ have three cherries, including the cherry $12$. All six support trees are distinct and binary.
+
+For $0\le q\le1$, give each member of $\cA$ mass $q/3$ and each member of $\cB$ mass $(1-q)/3$. Define
+\[
+ a(F)=\sum_{G\in\cA}L(F,G),\qquad
+ b(F)=\sum_{G\in\cB}L(F,G).
+\]
+The posterior risk is
+\begin{equation}\label{eq:risk}
+ R_q(F)=\frac{q\,a(F)+(1-q)b(F)}3.
+\end{equation}
+
+\section{Complete characterization}
+\begin{theorem}\label{thm:phase}
+For the posterior above, the complete set of Bayes estimators over all six-taxon topologies is
+\[
+\begin{array}{c|c}
+\text{parameter}&\text{all Bayes estimators}\\\hline
+0\le q<7/26&\cB\\
+q=7/26&\cB\cup\{F_\star\}\\
+7/26<q<1/3&\{F_\star\}\\
+q=1/3&\{F_\star\}\cup\cA\\
+1/3<q\le1&\cA.
+\end{array}
+\]
+In particular, the unique Bayes estimator is unresolved throughout the open interval $(7/26,1/3)$.
+\end{theorem}
+
+The proof uses the following finite certificate. Its exhaustive scope includes every unresolved topology, not only the binary competitors.
+
+\begin{lemma}\label{lem:frontier}
+The two-class loss vectors satisfy:
+\begin{enumerate}
+\item $\bigl(a(F_\star),b(F_\star)\bigr)=(24,39)$;
+\item every $F\in\cA$ has vector $(16,43)$, and every $F\in\cB$ has vector $(43,32)$;
+\item every remaining topology $F$ satisfies
+\[
+a(F)\ge24,\qquad b(F)\ge39,\qquad a(F)+b(F)\ge83.
+\]
+\end{enumerate}
+Consequently the only Pareto-minimal loss vectors are $(16,43)$, $(24,39)$ and $(43,32)$.
+\end{lemma}
+
+\begin{proof}
+Represent a split by the integer whose six binary digits record membership. The 25 nonzero masks are
+\[
+\begin{split}
+&6,10,12,14,18,20,22,24,26,28,30,34,36,\\
+&38,40,42,44,46,48,50,52,54,56,58,60.
+\end{split}
+\]
+Insert a zero mask for an empty slot. Every topology has a unique sorted triple of masks, with zero slots first and all nonzero slots distinct. Retain precisely those triples whose three pairs are compatible. Compatibility is checked by bit intersection: $s\mathbin{\&}t\in\{0,s,t\}$. This gives 236 topologies, 105 binary.
+
+For each retained triple, compute the 15 path coordinates by the displayed formula and then the two integer loss sums. The resulting 39 distinct pairs are listed in the machine-readable output of \texttt{checks/verify.py --table}. Exactly the target has $(24,39)$, the three members of $\cA$ have $(16,43)$, and the three members of $\cB$ have $(43,32)$. Every other pair satisfies the three stated inequalities. The Lean theorem \texttt{frontier\_certificate} verifies this exhaustive implication directly from the definitions, using kernel reduction. Thus the table is a proof certificate, not floating-point evidence or an assumed enumeration result.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:phase}]
+The three frontier risks are
+\[
+ R_q(F_\star)=13-5q,\quad
+ R_q(A)=\frac{43}3-9q,\quad
+ R_q(B)=\frac{32}3+\frac{11}3q
+\]
+for $A\in\cA$ and $B\in\cB$. Subtracting the target risk gives
+\[
+R_q(A)-R_q(F_\star)=\frac43-4q,\qquad
+R_q(B)-R_q(F_\star)=\frac{26q-7}3.
+\]
+Every other topology has risk strictly above the target when $0<q<1$, by Lemma~\ref{lem:frontier}. At $q=0$ its $b$ coordinate is at least $39>32$; at $q=1$ its $a$ coordinate is at least $24>16$. Such a topology is therefore never optimal anywhere in $[0,1]$.
+
+For $q\le7/26$, the $\cB$ risk is no greater than the target risk and is strictly below the $\cA$ risk. For $7/26\le q\le1/3$, the target risk is no greater than either class risk. For $q\ge1/3$, the $\cA$ risk is no greater than the target risk and is strictly below the $\cB$ risk. The two differences above specify exactly when equality occurs. This yields every row of the table.
+\end{proof}
+
+\begin{corollary}\label{cor:gap}
+At $q=2/7$, the posterior can be represented by 21 sampled trees: two copies of each member of $\cA$ and five copies of each member of $\cB$. The target has risk $81/7$, and every other topology has risk at least $82/7$. The bound is attained by each member of $\cB$.
+\end{corollary}
+\begin{proof}
+At this parameter, $R_q(F)=(2a(F)+5b(F))/21$. The target numerator is $243$. Class $\cA$ has numerator $247$, and class $\cB$ has numerator $246$. The remaining topologies have $a\ge24$, $b\ge39$, and $a+b\ge83$, which imply $2a+5b\ge283$. Therefore the smallest competing risk is $246/21=82/7$.
+\end{proof}
+
+\section{Formal verification and reproducibility}
+The Lean project is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}. The computational module uses \texttt{Std}: it defines canonical split masks, valid triples, split-separated path lengths, losses and the two support classes. It proves the finite certificate by \texttt{decide}, whose proof is checked by Lean's kernel. It does not use \texttt{native\_decide}, an external LP solver, or an additional axiom. The real-valued risk and phase diagram use Mathlib.
+
+The representation is deliberately explicit. A valid formal tree is a sorted compatible split triple with at most three nonzero entries. Its mathematical interpretation as an unrooted six-leaf graph tree uses the cited splits-equivalence theorem and the standard bound of three internal edges. Those background correspondences are not formalized here; no part of the finite loss calculation or the optimization inequalities is delegated to that correspondence.
+
+\begin{center}
+\begin{tabular}{p{0.37\linewidth}p{0.54\linewidth}}
+\toprule
+Manuscript result & Lean declarations\\\midrule
+Support consists of six distinct binary trees & \texttt{support\_binary}, \texttt{support\_distinct}\\
+Lemma~\ref{lem:frontier} & \texttt{target\_costs}, \texttt{support\_costs}, \texttt{frontier\_certificate}\\
+Theorem~\ref{thm:phase} & \texttt{phase\_diagram}, \texttt{unique\_iff}\\
+Corollary~\ref{cor:gap} & \texttt{risk\_gap}, \texttt{risk\_target}, \texttt{risk\_classB}\\
+Binary-supported posterior with a unique unresolved optimum & \texttt{nonbinary\_counterexample}\\\bottomrule
+\end{tabular}
+\end{center}
+
+The independent Python checker uses exact integer and rational arithmetic and only the standard library. It reconstructs all compatible split collections rather than relying on Lean's triple indexing. It verifies all loss inequalities and the exact ties at both transition values. It is a reproducibility aid; the Lean proof does not trust its output.
+
+The Palomar package includes a self-contained Challenge, a Solution restating the same theorems, a definition-synchronization check, an axiom audit, Comparator configuration, and metadata. Challenge placeholders are separated from the solution's proof dependencies. This is an AI-assisted draft; no human mathematical review or author endorsement is claimed.
+
+\section{Consequences and remaining work}
+The example identifies a concrete failure of binary-only Bayes summarization under squared path distance. The optimum does not need a tree of positive posterior mass: every support tree is binary, while the unique optimum has a polytomy. Even restricting all support trees to share the same cherry does not prevent the effect.
+
+A practical search for this loss should allow edge collapses as well as resolution moves if it aims to optimize over all topologies. The example does not establish that a particular heuristic will find a global minimizer, nor does it quantify how often such posterior configurations occur in applications. Those algorithmic and empirical questions remain separate. We also leave the smallest possible taxon count, the smallest support size, and a structural characterization of all posterior distributions admitting only unresolved Bayes estimators for further work. None is needed for the negative answer proved here.
+
+\paragraph{Credits.} The-Anh Vu-Le directed the work. OpenAI Codex selected this question from the catalogue, found and simplified the example, and wrote the proof, Lean formalization, independent verifier and draft manuscript. An initial linear program suggested the example; the final proof uses exact exhaustive arithmetic and affine inequalities and does not depend on the optimization solver.
+
+\begin{thebibliography}{9}
+\bibitem{huggins} P. M. Huggins, W. Li, D. Haws, T. Friedrich, J. Liu and R. Yoshida. Bayes estimators for phylogenetic reconstruction. \emph{Systematic Biology} 60(4), 528--540, 2011. \href{https://doi.org/10.1093/sysbio/syr021}{doi:10.1093/sysbio/syr021}.
+\bibitem{steel} M. A. Steel and D. Penny. Distributions of tree comparison metrics---some new results. \emph{Systematic Biology} 42(2), 126--141, 1993. \href{https://doi.org/10.1093/sysbio/42.2.126}{doi:10.1093/sysbio/42.2.126}.
+\bibitem{holder} M. T. Holder, J. Sukumaran and P. O. Lewis. A justification for reporting the majority-rule consensus tree in Bayesian phylogenetics. \emph{Systematic Biology} 57(5), 814--821, 2008. \href{https://doi.org/10.1080/10635150802422308}{doi:10.1080/10635150802422308}.
+\bibitem{buneman} P. Buneman. The recovery of trees from measures of dissimilarity. In F. R. Hodson, D. G. Kendall and P. Tautu (eds.), \emph{Mathematics in the Archaeological and Historical Sciences}, 387--395. Edinburgh University Press, 1971.
+\bibitem{semple} C. Semple and M. Steel. \emph{Phylogenetics}. Oxford Lecture Series in Mathematics and Its Applications 24. Oxford University Press, 2003. Chapter 3, Theorem 3.1.4.
+\end{thebibliography}
+\end{document}

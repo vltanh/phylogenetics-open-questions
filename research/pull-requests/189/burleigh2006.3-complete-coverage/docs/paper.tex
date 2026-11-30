@@ -1,0 +1,200 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\1}{\mathbf 1}
+\title{Complete taxon coverage is the sharp boundary for unrestricted rooted-clade support under missingness}
+\author{Research draft for maintainer review}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can a known taxon-concealment process make supertree support identifiable from incomplete gene trees? For arbitrary distributions on rooted binary gene trees, we prove an exact boundary. Every prescribed nontrivial full-taxon clade probability is universally identifiable if and only if complete loci have positive sampling probability. Necessity holds even when the entire distribution of the restricted gene tree is known on every proper taxon subset. For any clade on $n\ge3$ taxa, an explicit pair of full-tree distributions has identical proper restrictions and clade-probability gap $2^{1-n}$. A common-mixture modification places the two probabilities on opposite sides of $1/2$, at distance $2^{-n-1}$ from it. For the specified completion-then-majority bootstrap, elementary finite bounds make its support approach opposite extremes. These results give a nonparametric obstruction relevant to Burleigh, Driskell and Sanderson's missing-data bootstrap proposal. They do not establish a failure of coalescent-identifiable models, nor a maximal ambiguity gap. The accompanying Lean proofs are complete source drafts, reviewed but deliberately not compiled.
+\end{abstract}
+
+\section{Question and scope}
+Burleigh, Driskell and Sanderson \cite{burleigh} proposed incorporating missing-data bootstrap methods into supertree bootstrapping, either by imputing each resampled matrix or by explicitly modelling taxon concealment. The second route is particularly attractive when taxon sampling is recorded. We ask a prerequisite question: even if concealment is known exactly, does the observed experiment determine the full-data clade frequency to which an imputation-based analysis would refer?
+
+Our model permits an arbitrary distribution of rooted binary gene trees on a fixed finite taxon set $X$. A locus gives one taxon mask $K\subseteq X$ and the restriction $T|K$ of one gene tree. The mask law $w$ is known and independent of $T$. The mask is part of the observation. Different subset distributions describe different loci; we do not observe several linked restrictions of the same unobserved tree. Independence is a strong advantage for identification, so an obstruction under this assumption also limits unrestricted concealment modelling.
+
+Let $C\subset X$, $2\le |C|<|X|$. Its support target is
+\[
+ p_C(P)=\Prb_{T\sim P}\{C\text{ is a clade of }T\}.
+\]
+This is a full-taxon gene-tree clade probability, and it is the limiting frequency used by majority consensus. It is not a posterior species-tree probability, a confidence level, or an MSC branch parameter. Our claim concerns its identification from incomplete gene trees. Statistical consistency under an MSC restriction is a different question \cite{nute}.
+
+\begin{theorem}[Complete-coverage boundary]\label{thm:boundary}
+For every fixed nontrivial $C$, the target $p_C$ is identifiable for all distributions on rooted binary $X$-trees from the law of $(K,T|K)$ if and only if $w(X)>0$.
+\end{theorem}
+
+If $w(X)=0$, the construction below gives two full-tree laws that agree on every proper restriction and whose $C$ probabilities differ by $2^{1-|X|}$.
+
+The boundary is sharp in the mask law, not in the size of the possible ambiguity. The witness gap need not be largest. The theorem applies separately to each chosen clade; it does not assert a single witness pair changes every clade simultaneously.
+
+\section{The two-comb construction}
+Write $X=C\sqcup D$ and fix arbitrary duplicate-free orders $c$ and $d$ on the two parts. An empty tree is a convenience for pruning. For trees $U,V$, let $J(U,V)$ attach their roots to a new binary root if both are nonempty, and return the nonempty argument if the other is empty. Set
+\[
+ A([])=\varnothing,\qquad A([x]\mathbin{+\!+}\ell)=J(x,A(\ell)).
+\]
+Thus $A$ is a right comb. Its nontrivial clades are exactly the nontrivial suffixes of its leaf list. For a Boolean mask $b:X\to\{0,1\}$, write $S_b=\{x:b(x)=1\}$ and define
+\begin{equation}\label{eq:tree}
+ T_b=J\bigl(A((c\mathbin{+\!+}d)|S_b),
+                 A((d\mathbin{+\!+}c)|(X\setminus S_b))\bigr).
+\end{equation}
+Filtering a list retains its original order. Every $T_b$ is a rooted binary $X$-tree: the two child leaf sets are disjoint and partition $X$, and the smart join suppresses empty children. The empty-side and singleton-side cases are included in the definition.
+
+\begin{lemma}[Restriction and the clade event]\label{lem:comb}
+For every $b$ and every missing taxon $x\notin K$, toggling $b(x)$ leaves $T_b|K$ unchanged. Moreover,
+\begin{equation}\label{eq:clade}
+ \{C\text{ is a clade of }T_b\}
+ \quad\Longleftrightarrow\quad
+ [S_b=C]\ \text{or}\ [S_b\cap C=\varnothing].
+\end{equation}
+The two events on the right are disjoint.
+\end{lemma}
+\begin{proof}
+Restricting a comb filters its leaf list and retains its comb shape; restriction commutes with the smart join. After filtering to $K$, changing the side of $x\notin K$ has no effect on either list. This proves the first assertion even if either retained list is empty or a singleton.
+
+Since $C$ is a proper subset of $X$, it cannot be the whole-tree root clade. In the first comb of \eqref{eq:tree}, all retained $C$ leaves precede all retained $D$ leaves. A nontrivial suffix can equal $C$ precisely when every $C$ leaf is retained and no $D$ leaf is retained. This is $S_b=C$. In the second comb, all retained $D$ leaves precede all retained $C$ leaves. The suffix $C$ exists precisely when every $C$ leaf belongs to the second comb, namely $S_b\cap C=\varnothing$. These events cannot both hold because $C$ is nonempty. This reasoning does not require either root side to be nonempty.
+\end{proof}
+
+\section{Parity laws and identification}
+Let $n=|X|$, $N=2^n$, and $\sigma(b)=(-1)^{|S_b|}$. For $s\in\{-1,1\}$ assign mask $b$ weight
+\[
+ q_s(b)=\frac{1+s\sigma(b)}{N}.
+\]
+The weights are nonnegative and sum to one: toggling any taxon pairs opposite signs, so $\sum_b\sigma(b)=0$. Push these weights through $b\mapsto T_b$; collisions between identical trees simply add their weights.
+
+\begin{lemma}[Parity cancellation]\label{lem:cancel}
+The two laws obtained from $q_s$ and $q_{-s}$ have identical tree distributions after restriction to every proper $K\subset X$. With $s=\sigma(\1_C)$, their $C$ probabilities $p_+,p_-$ satisfy
+\[
+ p_+-p_-=\frac{2}{N}>0.
+\]
+\end{lemma}
+\begin{proof}
+For any real test function $f$ of a tree, the expectation difference after restriction to $K$ is
+\[
+ \frac{2s}{N}\sum_b\sigma(b) f(T_b|K).
+\]
+Choose $x\notin K$. Toggling $b(x)$ reverses the sign and, by Lemma~\ref{lem:comb}, preserves the observed tree. The sum vanishes. Equality for all test functions is equality of the finite tree laws.
+
+For the clade event, Lemma~\ref{lem:comb} splits its indicator into the isolated mask $\1_C$ and the event that all $C$ coordinates are zero. In the latter event any coordinate in nonempty $D$ can be toggled without changing membership. Its signed sum is zero. Thus
+\[
+ \sum_b\sigma(b)\1\{C\in T_b\}=\sigma(\1_C),
+ \qquad p_+-p_-=\frac{2s\sigma(\1_C)}{N}=\frac2N.
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:boundary}]
+If $w(X)>0$, for every full-tree event $A$ the observed law gives
+\[
+ \Prb\{K=X,\ T|K\in A\}=w(X)P(A).
+\]
+Division identifies the full-tree law and hence every clade probability. If $w(X)=0$, Lemma~\ref{lem:cancel} gives two laws identical at each mask of positive probability but with different target probabilities. Mixing the identical conditional observations with any fixed known mask law preserves equality. The exact gap is $2/N$.
+\end{proof}
+
+\section{A majority and bootstrap consequence}
+The gap can affect the sign of a majority decision, not just a support decimal. Let $P_+,P_-$ be the parity pair, with clade probabilities $p_+,p_-$. There are explicit $X$-trees $Y$ containing $C$ and $Z$ lacking $C$: take respectively $b\equiv0$ and $b\equiv1$ in \eqref{eq:tree}. Set
+\[
+ a=1-\frac{p_++p_-}{2},\qquad
+ R=a\delta_Y+(1-a)\delta_Z,\qquad
+ Q_\pm=\frac12P_\pm+\frac12R.
+\]
+Since $p_+,p_-\in[0,1]$, $a\in[0,1]$ and these are genuine probability laws.
+
+\begin{theorem}[Threshold-straddling witnesses]\label{thm:center}
+The laws $Q_+,Q_-$ have identical proper-subset observation laws and satisfy
+\[
+ p_C(Q_\pm)=\frac12\pm\varepsilon,
+ \qquad \varepsilon=\frac1{2N}=2^{-n-1}.
+\]
+\end{theorem}
+\begin{proof}
+Adding the same mixture to the two observation laws preserves their equality. Since $p_C(R)=a$, direct substitution gives
+\[
+ p_C(Q_\pm)=\tfrac12(p_\pm+a)
+ =\tfrac12\pm\tfrac14(p_+-p_-).
+\]
+Now use Lemma~\ref{lem:cancel}.
+\end{proof}
+
+To specify a bootstrap target, fix a full-data completion law with clade frequency $p$, independently draw $m$ gene trees from it, compute their strict-majority consensus, and report the chance that $C$ appears. This is
+\[
+ B_m(p)=\Prb\{H>m/2\},\qquad H\sim\operatorname{Binomial}(m,p).
+\]
+For an empirical full-tree law, this is precisely the ordinary with-replacement gene bootstrap followed by majority consensus. The laws above have rational weights, so they also have exact finite empirical representations. We allow a specified resample size $m$; we do not assert this is every supertree bootstrap procedure.
+
+\begin{theorem}[Finite bootstrap separation]\label{thm:bootstrap}
+For $m>0$, $\varepsilon>0$ and $1/2\pm\varepsilon\in[0,1]$,
+\[
+ B_m(1/2-\varepsilon)\le\frac1{4m\varepsilon^2},\qquad
+ 1-B_m(1/2+\varepsilon)\le\frac1{4m\varepsilon^2},
+\]
+and consequently
+\[
+ B_m(1/2+\varepsilon)-B_m(1/2-\varepsilon)
+ \ge 1-\frac1{2m\varepsilon^2}.
+\]
+\end{theorem}
+\begin{proof}
+The Bernoulli recursion gives $\E H=mp$ and
+$\E(H-mp)^2=mp(1-p)\le m/4$. At $p\le1/2-\varepsilon$, a strict majority implies $H-mp\ge m\varepsilon$. Pointwise, its indicator is at most $(H-mp)^2/(m\varepsilon)^2$. Take expectations. At $p\ge1/2+\varepsilon$, failure to achieve strict majority implies $mp-H\ge m\varepsilon$; the same argument bounds the failure indicator. Subtract the two inequalities. The Lean draft derives both moments directly by induction from the finite Bernoulli recursion, without assuming a variance formula or a concentration theorem.
+\end{proof}
+
+For the indistinguishable completions in Theorem~\ref{thm:center}, these bounds tend to opposite extremes as $m$ grows. They are deliberately coarse, especially when $n$ is large. The conclusion is identification failure for this specified full-data bootstrap target; it is not a statement that every observable bootstrap algorithm produces two outputs on the same data.
+
+\section{Relation to prior work and remaining scope}
+Parity constructions for phylogenetic mixture nonidentifiability predate this work. Sullivant's account of the disentangling number reproduces a Humphries construction based on independent replacements of rooted triples \cite{sullivant}. That construction hides whole tree-mixture identities under smaller restrictions. Our distinguishing ingredient is the two overlapping comb orders in \eqref{eq:tree}: they give the explicit single-clade event \eqref{eq:clade} and a nonzero contrast for each prescribed nontrivial clade, at every $n\ge3$. We claim the stated clade-support boundary, not invention of parity cancellation. The literature review did not locate this exact boundary or construction; priority has not been independently certified.
+
+The adjacent proposal to resample both loci and sites should not be treated as a new procedure. Seo \cite{seo} studied gene and site resampling, and later work compared gene-wise and site-wise coalescent bootstrapping \cite{simmons}. Moore, Smith and Donoghue's hierarchical supertree bootstrap \cite{moore} samples a bootstrap tree within each gene profile; this is not itself outer resampling of genes. These distinctions motivated stopping the two-tier-bootstrap route and pursuing the structural question here.
+
+The main boundary changes when the tree law is restricted, for example by the multispecies coalescent. Nute et al. establish consistency under appropriate missing-data models for several coalescent-based procedures \cite{nute}; our arbitrary mixtures need not belong to that model. Similarly, taxon decisiveness for one common tree does not settle an arbitrary-mixture probability target. Positive complete coverage identifies the law but can still leave poor finite-sample precision. Tree-dependent masks, linked restrictions of the same locus, unrooted split targets, a sharp maximum ambiguity diameter, and model-specific bootstrap calibration remain separate questions. In particular, the original missing-data bootstrap programme is not declared completely solved.
+
+\section{Reproducibility and formal status}
+The repository contains a modular Lean draft and independent Palomar Challenge and Solution files importing only Mathlib. The solution has no proof holes or added axioms. Compilation was explicitly excluded, so these files have not been elaborated or kernel checked, and the package has not been submitted or accepted by Palomar. A source audit compares definition blocks and theorem signatures and checks placeholders. A separate Python checker builds actual unordered trees, checks the full restricted-tree distributions with exact rational arithmetic, and checks the finite bootstrap inequalities. These finite checks corroborate examples; the universal argument is the proof above and its uncompiled Lean draft.
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Paper statement & Lean theorem(s)\\\midrule
+Lemma~\ref{lem:comb} & \texttt{restrict\_bicomb\_flip}, \texttt{bicomb\_clade\_rule}\\
+Lemma~\ref{lem:cancel} & \texttt{proper\_restrictions\_equal}, \texttt{clade\_gap}\\
+Theorem~\ref{thm:boundary} & \texttt{complete\_coverage\_iff}\\
+Theorem~\ref{thm:center} & \texttt{centered\_witness}\\
+Theorem~\ref{thm:bootstrap} & \texttt{majority\_low\_bound}, \texttt{majority\_high\_bound},\\
+ & \texttt{bootstrap\_separation}\\\bottomrule
+\end{tabular}
+\end{center}
+Formal trees use ordered binary representatives; neither restrictions nor clade events rely on a left/right interpretation. The checker quotients child order by canonicalization. For each finite clade and its complement, choose duplicate-free list enumerations; these are the formal theorem's parameters. The mask theorem also permits signed mask weights and uses nonzero complete weight; for a probability law this is exactly positive complete weight. The formal law type permits arbitrary real weights on any finite list of valid full trees, including repeated atoms. Statements involve actual restricted trees and actual clades, not surrogate score variables.
+
+\begin{thebibliography}{9}\small
+\bibitem{burleigh} J. G. Burleigh, A. C. Driskell and M. J. Sanderson (2006).
+Supertree bootstrapping methods for assessing phylogenetic variation among genes in genome-scale data sets.
+\emph{Systematic Biology} 55, 426--440.
+\href{https://doi.org/10.1080/10635150500541722}{doi:10.1080/10635150500541722}.
+\bibitem{sullivant} S. Sullivant (2012). The disentangling number for phylogenetic mixtures.
+\emph{SIAM Journal on Discrete Mathematics} 26, 856--859.
+\href{https://doi.org/10.1137/110843459}{doi:10.1137/110843459}; \href{https://arxiv.org/abs/1107.2880}{arXiv:1107.2880}.
+\bibitem{seo} T.-K. Seo, H. Kishino and J. L. Thorne (2005).
+Incorporating gene-specific variation when inferring and evaluating optimal evolutionary tree topologies from multilocus sequence data.
+\emph{PNAS} 102, 4436--4441.
+\href{https://doi.org/10.1073/pnas.0408313102}{doi:10.1073/pnas.0408313102}.
+\bibitem{moore} B. R. Moore, S. A. Smith and M. J. Donoghue (2006).
+Increasing data transparency and estimating phylogenetic uncertainty in supertrees: approaches using nonparametric bootstrapping.
+\emph{Systematic Biology} 55, 662--676.
+\href{https://doi.org/10.1080/10635150600920693}{doi:10.1080/10635150600920693}.
+\bibitem{simmons} M. P. Simmons, D. B. Sloan, M. S. Springer and J. Gatesy (2019).
+Gene-wise resampling outperforms site-wise resampling in phylogenetic coalescence analyses.
+\emph{Molecular Phylogenetics and Evolution} 131, 80--92.
+\href{https://doi.org/10.1016/j.ympev.2018.10.001}{doi:10.1016/j.ympev.2018.10.001}.
+\bibitem{nute} M. Nute, J. Chou, E. K. Molloy and T. Warnow (2018).
+The performance of coalescent-based species tree estimation methods under models of missing data.
+\emph{BMC Genomics} 19 (Suppl 5), 286.
+\href{https://doi.org/10.1186/s12864-018-4619-8}{doi:10.1186/s12864-018-4619-8}.
+\end{thebibliography}
+\end{document}

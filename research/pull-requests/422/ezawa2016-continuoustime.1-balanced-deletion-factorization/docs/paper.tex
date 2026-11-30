@@ -1,0 +1,321 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\e}{\varepsilon}
+\title{Context-dependent deletions with factorable\protect\\
+fixed-ancestor alignment probabilities}
+\author{The-Anh Vu-Le\thanks{AI-generated research draft prepared with OpenAI Codex.
+No human mathematical review is claimed.}}
+\date{29 November 2026\\\small Partial answer to \texttt{ezawa2016-continuoustime.1}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give nonlocal deletion processes whose alignment probabilities from a specified
+ancestor factor exactly into the isolated-history contributions used in Ezawa's
+factorization criterion. For any number of mutable sites separated by immutable
+anchors, we characterize every single-site deletion generator having the same
+full-ancestor endpoint law as independent rate-one deletion. The characterization
+consists of outgoing and incoming balance equations on the Boolean lattice and
+can be certified by two polynomial profiles. For three sites, all nonnegative
+solutions form an explicit one-parameter interval. Its interior has strictly
+positive allowed rates, and every nonzero parameter violates rate locality while
+retaining the required exit-rate increments and exact factorization. Three sites
+are minimal within this family of generators with the independent-deletion law.
+Starting the same process from a two-site ancestor destroys the
+factorization by an explicit positive amount. Thus the exceptions form a continuum
+for a fixed ancestor; no factorization uniformly over all ancestors is asserted.
+The accompanying Lean proofs are source-reviewed drafts and have not been compiled.
+\end{abstract}
+
+\section{Question and model}
+Ezawa's sufficient conditions require an indel rate, and the change in total exit
+rate caused by that indel, to be independent of regions outside its local history.
+The paper asks whether these conditions are necessary and whether counterexamples
+can exist \cite[Sections R6 and R9]{ezawa}; its erratum does not change these
+conditions \cite{erratum}. We address the counterexample question for a specified
+ancestor and give a full characterization inside one finite deletion family.
+The general insertion--deletion characterization remains open here.
+
+Fix $n\geq0$. The ancestral sequence is
+\[
+ a_0\,x_1\,a_1\,x_2\,a_2\cdots x_n\,a_n.
+\]
+The $a_i$ are distinct immutable anchors and the $x_i$ are distinct mutable sites.
+Only single-site deletions of mutable sites are allowed; substitutions and
+insertions have rate zero. A state $S\subseteq[n]$ records surviving mutable sites.
+For $i\in S$, write $w(S,i)\geq0$ for the rate of $S\to S\setminus\{i\}$.
+These rates may depend on the entire survivor set. This is a finite genuine
+continuous-time sequence model with arbitrary context dependence, allowed by the
+rate-grammar setting of the source. Every anchor survives, so each mutable site
+belongs to its own local alignment region. Distinct survivor sets determine
+distinct ancestor--descendant alignments.
+
+Define the total outgoing and incoming rates
+\begin{equation}\label{eq:balance}
+ E(S)=\sum_{i\in S}w(S,i),\qquad
+ I(S)=\sum_{i\notin S}w(S\cup\{i\},i).
+\end{equation}
+For a vector $f$ on subsets, the forward operator is
+\begin{equation}\label{eq:forward}
+ (Af)(S)=\sum_{i\notin S}w(S\cup\{i\},i)f(S\cup\{i\})-E(S)f(S).
+\end{equation}
+The initial vector is concentrated at $[n]$. Standard finite-state Markov theory
+identifies its forward solution with the transition probabilities for $t\geq0$
+\cite[Chapter 2]{norris}. We also use its unique extension to real $t$ as a solution
+of the linear equation. We prove the needed uniqueness directly below.
+
+\section{An exact characterization for every number of sites}
+Put $k=|S|$, $r=n-k$, and
+\begin{equation}\label{eq:law}
+ \Phi_t(S)=e^{-nt}(e^t-1)^{n-|S|}
+            =e^{-|S|t}(1-e^{-t})^{n-|S|}.
+\end{equation}
+For $t\geq0$, this is the probability of the exact survivor set under independent
+rate-one deletions. The first expression is also defined for all real $t$.
+Let $A_0$ denote \eqref{eq:forward} with every active rate equal to one, and set
+$f_c(S)=c^{n-|S|}$.
+
+\begin{theorem}[Balance characterization]\label{thm:balance}
+The following conditions are equivalent:
+\begin{enumerate}
+\item $\Phi$ satisfies the forward equation $\Phi'_t=A\Phi_t$ and the full-ancestor
+initial condition.
+\item For every $S\subseteq[n]$,
+\[
+             E(S)=|S|,\qquad I(S)=n-|S|.
+\]
+\item $Af_1=A_0f_1$ and $Af_2=A_0f_2$.
+\end{enumerate}
+When they hold, the unique forward solution is \eqref{eq:law}, so all full-ancestor
+alignment probabilities equal those of independent deletions. Thus the unique
+real-time forward solution equals \eqref{eq:law} if and only if balance holds.
+\end{theorem}
+\begin{proof}
+Every parent $S\cup\{i\}$ has deficit $r-1$, giving
+\begin{equation}\label{eq:profile}
+ (Af_c)(S)=I(S)c^{r-1}-E(S)c^r.
+\end{equation}
+For $r=0$, the incoming sum is empty; the first term is zero, and one may use
+exponent zero in place of $r-1$. At $c=1$ and $c=2$, for $r>0$, equality with
+$A_0$ gives
+\[
+ I-E=r-k,\qquad I-2E=r-2k.
+\]
+Their unique solution is $E=k$, $I=r$. At the full state, $I=0$ already and the
+first equation gives $E=n$. This proves equivalence of the last two conditions.
+
+Differentiation of \eqref{eq:law}, using $e^t=(e^t-1)+1$, yields
+\[
+ \Phi'_t(S)=e^{-nt}\{r(e^t-1)^{r-1}-k(e^t-1)^r\}.
+\]
+Equation \eqref{eq:profile} now proves sufficiency. The initial condition follows
+from $e^0-1=0$. Conversely, equality of the forward derivative with this derivative,
+at $t=\log2$ and $t=\log3$, gives the two profile equations after cancelling the
+strictly positive factor $e^{-nt}$. This proves necessity for the stated
+real-time forward equation.
+
+For completeness, uniqueness requires no general matrix-exponential theorem.
+Suppose two differentiable forward solutions have the same initial vector.
+Induct on deficit $r$. The parent coordinates in \eqref{eq:forward} have smaller
+deficit and hence agree. The difference $z$ at $S$ consequently satisfies
+$z'=-E(S)z$, $z(0)=0$. The derivative of $e^{E(S)t}z(t)$ is zero, so $z=0$.
+\end{proof}
+
+The balance equations form a transportation polytope separately on every pair of
+adjacent ranks: edges go from $k$-subsets to contained $(k-1)$-subsets, row sums
+are $k$, and column sums are $n-k+1$. This is a description of the displayed linear
+constraints, not a new general theorem about transportation polytopes. The
+reference solver checks them with $O(n2^n)$ exact rational arithmetic operations
+on an explicitly listed generator. No polynomial-in-$n$ inference algorithm is
+claimed.
+
+\begin{proposition}[Probability and source factors]\label{prop:factors}
+The values $\Phi_t(S)$ are nonnegative and sum to one for $t\geq0$. Under balance,
+each deletion changes the total exit rate by $-1$. Moreover,
+\begin{equation}\label{eq:sourcefactors}
+ \Phi_t(S)=e^{-nt}\prod_{i\notin S}
+       \frac{\Phi_t([n]\setminus\{i\})}{e^{-nt}}.
+\end{equation}
+Each quotient in \eqref{eq:sourcefactors} is exactly $e^t-1$.
+\end{proposition}
+\begin{proof}
+Nonnegativity is immediate. The subset expansion of
+$(1+(e^t-1))^n$ shows that the sum in \eqref{eq:law} is one. The exit-rate
+increment is $(|S|-1)-|S|=-1$. A one-deletion endpoint has probability
+$e^{-nt}(e^t-1)$. In this model it can only arise by the one deletion in its own
+region; there are no insertion--deletion excursions. Thus it is the probability
+of that isolated local history with no event elsewhere. Dividing it by the
+no-event probability $e^{-nt}$ gives the source's local factor. Multiplying the
+factors gives \eqref{eq:sourcefactors}. This is the specific isolated-history
+factorization, not merely some factorization of an endpoint distribution.
+\end{proof}
+
+\section{The minimal nonlocal family}
+Use indices $1,2,3$. All singleton rates and all rates from the full state are
+one. For a parameter $-1\leq\e\leq1$, define the remaining six rates by
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+Survivors & First deletion rate & Second deletion rate\\
+\midrule
+$\{1,2\}$ & $w(\{1,2\},1)=1+\e$ & $w(\{1,2\},2)=1-\e$\\
+$\{2,3\}$ & $w(\{2,3\},2)=1+\e$ & $w(\{2,3\},3)=1-\e$\\
+$\{1,3\}$ & $w(\{1,3\},3)=1+\e$ & $w(\{1,3\},1)=1-\e$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem}[Complete three-site classification]\label{thm:three}
+The displayed family consists of all nonnegative balanced three-site rate arrays,
+on active entries. Every $-1<\e<1$ has strictly positive allowed rates. For
+$\e\ne0$, rate locality fails although exit-rate locality and
+\eqref{eq:sourcefactors} hold. With zero, one, or two mutable sites, every balanced
+rate array is local, so three sites are minimal.
+\end{theorem}
+\begin{proof}
+Every pair has outgoing sum two. Into each singleton, the two incoming rates are
+$1+\e$ and $1-\e$, with sum two. All other balance equations are immediate.
+Conversely, singleton outgoing equations force singleton rates to be one, and
+pair incoming equations force full-state rates to be one. Set
+$\e=w(\{1,2\},1)-1$. The outgoing equation at $\{1,2\}$ fixes its other rate.
+The three singleton incoming equations and the other two pair outgoing equations
+then force exactly the six displayed values. Nonnegativity is equivalent to
+$-1\leq\e\leq1$.
+
+The rate of deleting site 1 changes from one in the full state to $1+\e$ after
+site 3 disappears. The local region of site 1, bounded by immutable anchors,
+has not changed. This violates condition (i). Condition (ii) holds by
+Proposition~\ref{prop:factors}. For one site, its only active rate is forced by
+the outgoing equation. For two sites, singleton outgoing equations and singleton
+incoming equations force all four active rates to be one. The empty model has
+no active rate.
+\end{proof}
+
+This is a positive-dimensional family, not isolated parameter points. It lies
+inside the balance constraints and is not open in the unrestricted space of all
+rates. The result does not imply that factorization is robust under arbitrary
+rate perturbations, nor that endpoint factorization identifies independent
+evolutionary histories.
+
+\section{Why the specified ancestor matters}
+Start the same three-site model from $\{1,2\}$, with $\e\ne0$. Rename these two
+sites $1,2$ and write $c=e^t-1$, $b=e^{-2t}$. The four probabilities are
+\begin{equation}\label{eq:pair}
+ p_{12}=b,\quad p_1=(1-\e)bc,\quad p_2=(1+\e)bc,\quad p_\varnothing=bc^2.
+\end{equation}
+
+\begin{proposition}[Exact failure from a smaller ancestor]\label{prop:boundary}
+Equation \eqref{eq:pair} is the unique forward solution for the process obtained
+by starting from $\{1,2\}$. The error in the isolated-history factorization is
+\begin{equation}\label{eq:gap}
+ p_\varnothing-\frac{p_1p_2}{p_{12}}
+       =e^{-2t}\e^2(e^t-1)^2>0\qquad(t>0,\ \e\ne0).
+\end{equation}
+\end{proposition}
+\begin{proof}
+The two initial deletion rates are $1+\e$ and $1-\e$; a surviving singleton dies
+at rate one. Substitution into the four forward equations verifies
+\eqref{eq:pair}, with the required initial values. Uniqueness follows from the
+same triangular argument as before. Subtracting the proposed factorization
+gives \eqref{eq:gap}. Every factor on its right is positive under the stated
+hypotheses.
+\end{proof}
+Thus Theorem~\ref{thm:three} is a counterexample for a fixed conditional ancestor.
+It makes no claim of a factorable kernel for every possible ancestral state, a
+factorable multiple-sequence likelihood on arbitrary trees, or a realistic fitted
+model for biological data.
+
+\section{How the histories cancel}
+Let $H_r(S)$ be the sum of products of deletion rates over all ordered
+$r$-event histories from $[n]$ to $S$, without their waiting-time factors.
+Choosing the last deleted site gives
+\[
+ H_0(S)=\mathbf1_{S=[n]},\qquad
+ H_{r+1}(S)=\sum_{i\notin S}w(S\cup\{i\},i)H_r(S\cup\{i\}).
+\]
+\begin{lemma}[Exact history weights]\label{lem:histories}
+If the incoming balance equations hold, then
+$H_r(S)=\mathbf1_{r=n-|S|}\,r!$.
+\end{lemma}
+\begin{proof}
+The assertion is immediate for $r=0$. Every possible predecessor has deficit
+one smaller than $S$. If $r+1\ne n-|S|$, all predecessor terms vanish by induction.
+Otherwise each has history mass $r!$, and their rates sum to $n-|S|=r+1$.
+\end{proof}
+For example, deleting sites 1 and 2 while preserving site 3 gives the two order
+weights $1+\e$ and $1-\e$, whose sum is two. All allowed rates are positive for
+$|\e|<1$. The cancellations are cancellations of parameter deviations in sums
+of positive history weights. They are not cancellations of negative probabilities.
+Equal total exit rates at each survivor count ensure the same waiting-time
+factors as in the independent model.
+
+\section{Verification and remaining scope}
+The Lean project encodes the actual forward operator \eqref{eq:forward}. It proves
+the two-profile criterion, the derivative of \eqref{eq:law}, uniqueness,
+normalization, the complete three-site classification, the isolated-history
+identity, the smaller-ancestor solution and gap, and the history recurrence.
+It does not construct a stochastic process on a probability space; its bridge
+to a finite continuous-time Markov chain is the standard forward-equation
+characterization cited above. No new model-specific equality is assumed.
+
+\begin{center}\small
+\begin{tabular}{p{0.35\linewidth}p{0.55\linewidth}}
+\toprule
+Paper result & Principal Lean declarations\\
+\midrule
+Theorem~\ref{thm:balance} & \texttt{balanced\_iff\_two\_probes}, \texttt{iid\_forward\_iff\_balanced},
+\texttt{endpoint\_law\_iff\_balanced}, \texttt{forward\_unique}\\
+Proposition~\ref{prop:factors} & \texttt{iid\_nonnegative}, \texttt{iid\_normalized},
+\texttt{exit\_increment}, \texttt{factorization\_from\_isolated\_histories}\\
+Theorem~\ref{thm:three} & \texttt{three\_site\_nonnegative\_classification},
+\texttt{factorable\_nonlocal\_family}, \texttt{minimal\_three\_sites}\\
+Proposition~\ref{prop:boundary} & \texttt{cycle\_pair\_restriction}, \texttt{pair\_forward},
+\texttt{pair\_factorization\_gap}, \texttt{pair\_factorization\_fails}\\
+Lemma~\ref{lem:histories} & \texttt{history\_mass\_formula}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The source files and independent Challenge/Solution interfaces are uncompiled
+drafts. No Lean-kernel, Comparator, NanoDa, external Palomar acceptance, or human
+peer review is claimed. Exact rational checks cover 153 generators, 12,807 state
+balances, 64,035 generator-profile entries, 166,491 generator-power entries, 903
+explicit permutation-history totals, and 8,211 scalar converse checks. These
+checks supplement the general proofs. The paper's substantive result is the
+specified-ancestor exception and its characterization; general independent-chain
+algebra and finite-state Markov theory are established background.
+
+The open remainder is a necessary-and-sufficient characterization for arbitrary
+insertion--deletion models, particularly when factorization is required uniformly
+over ancestral states or on trees. Targeted literature searches found no matching
+counterexample in the indel literature; this does not establish exhaustive
+publication priority.
+
+\begin{thebibliography}{9}
+\bibitem{ezawa} K. Ezawa.
+General continuous-time Markov model of sequence evolution via
+insertions/deletions: are alignment probabilities factorable?
+\emph{BMC Bioinformatics} 17 (2016), 304.
+\href{https://doi.org/10.1186/s12859-016-1105-7}{doi:10.1186/s12859-016-1105-7}.
+\bibitem{erratum} K. Ezawa.
+Erratum to: General continuous-time Markov model of sequence evolution via
+insertions/deletions: are alignment probabilities factorable?
+\emph{BMC Bioinformatics} 17 (2016), 457.
+\href{https://doi.org/10.1186/s12859-016-1282-4}{doi:10.1186/s12859-016-1282-4}.
+\bibitem{norris} J. R. Norris. \emph{Markov Chains}.
+Cambridge University Press, 1997, Chapter 2.
+\href{https://doi.org/10.1017/CBO9780511810633}{doi:10.1017/CBO9780511810633}.
+\bibitem{holmes} I. Holmes. Solving the master equation for Indels.
+\emph{BMC Bioinformatics} 18 (2017), 255.
+\href{https://doi.org/10.1186/s12859-017-1665-1}{doi:10.1186/s12859-017-1665-1}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,561 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Lik}{\mathcal L}
+\newcommand{\cube}{[0,1]^m}
+\newcommand{\intr}{(0,1)^m}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\title{Certified clock likelihood search with completion-class bounds}
+\author{The-Anh Vu-Le}
+\date{Research draft --- 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Hendy and Holland proposed incorporating iterative cherry bounds into a
+general branch-and-bound method for maximum likelihood under a molecular
+clock. We give a complete finite-accuracy construction for the symmetric
+binary and Jukes--Cantor models, on any finite number of taxa. A bound on an
+induced prefix topology bounds every full topology completing it. Once a
+full topology is reached, ranked height increments give polynomial
+likelihoods on compact cubes, including all infinite-height and zero-length
+limits. Rational interval bounds and an explicit Lipschitz modulus certify
+finite termination at any requested positive absolute or relative
+likelihood tolerance. Incumbents always have finite positive edge lengths.
+An exact five-taxon example eliminates 70 of 105 topologies through two
+prefix certificates. This is an integration of established cherry and
+interval methods, not a claim that interval likelihood optimization is new.
+The accompanying Lean drafts prove the analytic and finite-search components;
+graph enumeration and the imperative implementation have separate mathematical
+proofs and exact tests. No Lean compilation or kernel check was performed.
+\end{abstract}
+
+\section{Question and scope}
+
+\noindent\textbf{Result status: Claimed.}
+We address catalogue question \code{hendy2003.3}: incorporate iterative
+cherry-picking likelihood bounds into general branch-and-bound for a clock.
+The claim is a certified algorithm with arbitrary positive objective
+accuracy. It does not assert a finite-time exact algebraic optimizer,
+attainment of the optimum at finite edge lengths, exact identification of
+the maximizing topology, or a general runtime improvement.
+
+Hendy and Holland's discussion explicitly proposes this integration after
+their experiments on five-leaf clock trees \cite{HH}. Their binary clock
+assumptions are retained. We also handle JC by using the companion
+multistate cherry bound \cite{Cherry}. Rigorous interval evaluation of
+phylogenetic likelihood and global optimization on compact branch-length
+regions were already developed by Sainudiin \cite{Sainudiin} and by
+Sainudiin and Yoshida \cite{SY}. The report treats fixed topologies and
+describes applications with two, three and four taxa. We credit those
+methods as background. The present construction combines completion-class
+cherry bounds, a finite clock-chart cover requiring no imposed upper bound
+on branch lengths, and exact rational certificates. Literature screening
+does not establish a priority claim for every ingredient.
+
+There are $n\ge2$ labelled leaves and $N\ge1$ independently sampled sites.
+The state set has size $q=2$ (CFN) or $q=4$ (JC). With time scaled to absorb
+the common substitution rate, an edge of length $t$ has fidelity
+$\theta=e^{-t}$ and transition matrix
+\[
+ K_\theta(s,v)=\theta\,{\bf1}_{s=v}+\frac{1-\theta}{q}.
+\]
+The root is uniform. All leaves have height zero and a parent's height is
+larger than its child's for a finite-positive model. For ordered characters
+$y_1,\ldots,y_N$, write
+\[
+ \Lik_T(\theta)=\prod_{j=1}^N p_T(y_j;\theta),\qquad
+ L^*=\sup_{\substack{T\text{ rooted binary}\\
+                    \text{finite positive clock lengths}}}\Lik_T.
+\]
+Repeated sites are stored as integer counts; their product is the same.
+All absolute tolerances in this paper are on this raw ordered-pattern
+likelihood. They are not on its $N$th root, its logarithm, or its relative
+pattern normalization. Section~\ref{sec:relative} supplies a useful
+multiplicative alternative.
+
+Each leaf is uniform, because the uniform law is stationary for every
+$K_\theta$. Any full-character event is contained in its event at one leaf.
+Consequently $0\le p_T(y)\le1/q$ and $L^*\le q^{-N}$. This justifies the
+initial queue bound and the implementation's per-site upper clipping.
+
+\section{A compact cover of clock models}
+
+Fix a rooted binary topology. Its $m=n-1$ internal vertices admit finitely
+many linear orders in which each internal descendant precedes its ancestor.
+We call such an order a ranking. Order the internal heights compatibly,
+allowing ties between incomparable vertices:
+\[
+ 0=h_0\le h_1\le\cdots\le h_m,\qquad
+ \delta_j=h_j-h_{j-1},\qquad z_j=e^{-\delta_j}.
+\]
+For an edge from rank $b$ to rank $a$ (leaves have rank zero), set
+\begin{equation}\label{eq:rank}
+ \theta_{ab}(z)=\prod_{a<j\le b}z_j .
+\end{equation}
+This agrees with $\exp(-(h_b-h_a))$. Every actual edge has a nonempty
+crossing interval, since a parent strictly follows its descendants in a
+ranking. We may also attach a formal incoming root edge of fidelity one;
+stationarity makes it harmless.
+
+Equation~\eqref{eq:rank} and ordinary finite-state Markov pruning define a
+polynomial $L_r(z)$ for each ranked topology $r$ on $\cube$. An interior
+point gives finite positive increments $-\log z_j$ and hence finite
+positive lengths on every actual edge. A finite-positive model with equal
+heights at incomparable vertices can lie on $z_j=1$, but it still belongs
+to a compatible chart. Chart overlaps and such ties are allowed.
+
+Every closed-cube point is a limit of interior points: use
+$z^{(\eta)}=(1-2\eta)z+\eta{\bf1}$ as $\eta\downarrow0$.
+The finite union of chart images is therefore exactly the closure of
+finite-positive clock distributions. In particular, zero coordinates
+represent limits with unbounded height increments without dividing one
+zero node fidelity by another. We never assign finite heights to those
+boundary coordinates. Polynomial continuity supplies their probabilities.
+Conversely, any sequence of clock distributions has a subsequence in one
+of finitely many charts, and a further convergent cube subsequence, so it
+has no additional distributional limit outside this union.
+
+The graph coverage used here has an elementary proof. Each rooted binary
+topology has finitely many internal vertices; sort their real heights,
+breaking ties compatibly with descent. The recursive ranking generator
+interleaves the rankings of the two child subtrees, then appends the root.
+Every linear extension restricts to these two child rankings and one of
+their interleavings, so this generator is exhaustive. This combinatorial
+interpretation of the chart family is proved here, rather than built into
+the Lean type representing an arbitrary finite family.
+
+\section{Bounds on entire completion classes}
+
+Keep the first $k$ taxa, suppress unary vertices, and let $P$ be the
+induced rooted topology. Its completion class contains every full topology
+whose restriction is $P$. Prefix trees are constructed by inserting taxon
+$k$ above each vertex of a tree on $0,\ldots,k-1$, including above its
+root. Deleting the largest label and suppressing its parent is inverse to
+this operation. Induction therefore proves coverage of all full topologies.
+Canonical ordering removes representational duplicates.
+
+The refresh operator $R_\theta f(s)=\theta f(s)+(1-\theta)\bar f$ satisfies
+$\overline{R_\theta f}=\bar f$ and
+$R_\theta R_\phi=R_{\theta\phi}$. Thus suppression composes fidelities.
+Restricting a clock tree preserves its leaf-to-ancestor heights, its
+homogeneous clock, and its stationary root law. This remains true for
+closed-cube limit distributions by continuity.
+
+\begin{lemma}[Projection and completion bounds]\label{lem:projection}
+For a nonnegative mass $p$ on a finite set $\Omega$ and a map
+$\pi:\Omega\to X$, put
+$p_\pi(x)=\sum_{\omega:\pi(\omega)=x}p(\omega)$. Then
+$p(\omega)\le p_\pi(\pi(\omega))$. Hence projection of the same $N$
+observations gives
+\[
+ \prod_{j=1}^N p(\omega_j)\le
+ \prod_{j=1}^N p_\pi(\pi(\omega_j)).
+\]
+If $C(P)$ bounds the projected likelihood on every clock model with prefix
+topology $P$, it bounds the full likelihood on every completion of $P$.
+Taking the minimum with an ancestor's bound preserves validity and makes
+the bounds nonincreasing along the prefix search. If $C(P)<B$ for a
+feasible incumbent likelihood $B$, every completion of $P$ can be removed.
+\end{lemma}
+\begin{proof}
+The summand $p(\omega)$ occurs in the nonnegative sum defining its projected
+mass. Multiply these inequalities. Restriction supplies the projected clock
+model, so its likelihood is bounded by $C(P)$. A minimum of two valid
+upper bounds is valid, and no likelihood below a feasible incumbent can
+improve that incumbent.
+\end{proof}
+
+For $C(P)$ we use recursive cherry removal, with exact two-leaf terminal
+bounds. The required cherry inequality is background from \cite{HH,Cherry},
+and its proof sources and rational implementation are included in the
+package. To specify the normalization, identify the states with
+$G=(\mathbb Z/2\mathbb Z)^b$, where $b=1$ or $2$. A relative pattern is an
+ordered pattern modulo common translation. Uniform stationarity makes its
+probability $q$ times the probability of any ordered representative.
+The corresponding likelihoods differ by $q^N$, independently of the
+number of leaves. Thus the recursive relative bound is divided by
+$q^N$ exactly once when used as an ordered prefix bound.
+
+At a cherry, let $d$ be its state difference, $r$ the outside relative
+pattern, and $g$ its first state relative to an outside reference.
+Let $n_{d,r,g}$ be the counts and $M_{d,r}=\sum_g n_{d,r,g}$. The correction is
+\[
+ \Gamma=\prod_{d,r,g}
+ \left(\frac{n_{d,r,g}+n_{d,r,g+d}}{2M_{d,r}}\right)^{n_{d,r,g}},
+\]
+with a factor one for an empty cell. The bound multiplies $\Gamma$ by
+the two-leaf relative-likelihood bound and the recursively bounded outside
+relative likelihood. For CFN the two-leaf equal-state mass is constrained
+to $[1/2,1]$; for JC it lies in $[1/4,1]$ and the other three masses are
+equal. The optimum sets that mass to the empirical equal-state frequency
+clipped to the appropriate interval. All factors are rational.
+
+This uses the same projected alignment at every step; the factors are not
+claimed to come from independent observed subsamples. Equal cherry arms
+follow from the homogeneous clock after every restriction. Any fixed
+valid sequence of cherry removals gives a safe bound; optimizing that
+sequence is optional and is not needed for termination.
+
+\section{Certified parameter boxes}
+
+\begin{lemma}[Regularity and finite-edge closure]\label{lem:regularity}
+For every ranked binary $n$-leaf chart, $0\le L_r(z)\le1$ on $\cube$, and
+\begin{equation}\label{eq:lip}
+ |L_r(z)-L_r(w)|\le C\|z-w\|_\infty,\qquad
+ C=N(2n-1)(n-1).
+\end{equation}
+The chart likelihood is continuous and attains a maximum on the cube.
+Its upper bounds on $\intr$ are exactly its upper bounds on $\cube$.
+The maximum over the finite chart family equals $L^*$. Every interior
+chart point has strictly positive likelihood.
+\end{lemma}
+\begin{proof}
+For factors in $[0,1]$, telescoping gives
+$|\prod_i a_i-\prod_i b_i|\le\sum_i|a_i-b_i|$.
+Thus each edge product in \eqref{eq:rank} changes by at most $m\|z-w\|_\infty$.
+Refresh maps $[0,1]$-valued conditional likelihoods into $[0,1]$.
+Induction over the pruning expression bounds the change in a site
+probability by its number of annotated edges times the largest fidelity
+change. Including the harmless incoming root edge gives $2n-1$ annotated
+edges. Telescoping the $N$ site factors proves \eqref{eq:lip}.
+
+The probability is a finite sum and product of affine kernels, hence is
+continuous; compactness gives a maximum. Interior approximation, or
+\eqref{eq:lip} applied to $z^{(\eta)}$, proves the upper-bound equivalence.
+The chart coverage and density established in Section 2 identify the
+finite-family maximum with the finite-positive supremum $L^*$.
+An actual edge at an interior point has fidelity strictly between zero
+and one, so its transition probabilities are positive. The finite
+hidden-state sum for any observed pattern is positive.
+\end{proof}
+
+The factor $2n-1$ deliberately overcounts one edge. It is a convenient
+uniform modulus, not an efficiency estimate. The accompanying source also
+proves the regularity statements for fixed positive stationary laws in the
+equal-input model; the executable cherry-based search is restricted to
+CFN and JC.
+
+\begin{lemma}[Interval and midpoint certificates]\label{lem:boxes}
+Let $Q=[\ell,u]\subseteq\cube$ have strict coordinate widths,
+$c=(\ell+u)/2$ and $r_Q=\tfrac12\max_i(u_i-\ell_i)$. For an edge crossing
+the coordinate set $J$, its fidelity lies in
+$[a,b]=[\prod_{j\in J}\ell_j,\prod_{j\in J}u_j]$.
+The kernel upper envelope is
+\[
+ K^+_{a,b}(s,v)=
+ \begin{cases}
+ b+(1-b)/q,&s=v,\\
+ (1-a)/q,&s\ne v.
+ \end{cases}
+\]
+Using these nonnegative envelopes in the pruning recursion, and clipping
+each conditional upper value at one, gives a valid site upper bound.
+The final site upper may also be clipped at $1/q$. Multiplying site upper
+bounds gives $I_r(Q)\ge\sup_{z\in Q}L_r(z)$. Moreover,
+$L_r(z)\le L_r(c)+Cr_Q$ for every $z\in Q$.
+Consequently
+\begin{equation}\label{eq:box}
+ U_r(Q)=\min\{U_{\rm inherited},\,I_r(Q),\,L_r(c)+Cr_Q\}
+\end{equation}
+is valid whenever the inherited bound is valid.
+\end{lemma}
+\begin{proof}
+Products preserve coordinatewise order for nonnegative factors.
+The diagonal kernel is increasing in fidelity and an off-diagonal kernel
+is decreasing. Each envelope therefore dominates the actual kernel.
+Induction through nonnegative sums and products proves the pruning bound;
+the known conditional probability bound one validates clipping.
+The stationary one-leaf marginal proves the final $1/q$ clipping.
+The midpoint inequality follows from \eqref{eq:lip} and
+$\|z-c\|_\infty\le r_Q$. Taking the minimum preserves all inequalities.
+\end{proof}
+
+All endpoints, centers, bounds and candidate likelihoods used in
+\eqref{eq:box} are rational. No floating-point rounding, logarithm,
+algebraic root calculation or local-optimization oracle is required.
+The interpretation $-\log z_j$ proves feasibility but is not computed.
+
+\section{Finite optimization and the adaptive search}
+
+\begin{lemma}[A finite dyadic certificate]\label{lem:grid}
+Let $\mathcal R$ be any finite nonempty set and suppose that
+$f_r:\cube\to\mathbb R$ are $C$-Lipschitz in the sup norm with $C\ge0$.
+For every $\varepsilon>0$, there is an integer $D\ge0$ with
+$C/2^{D+1}\le\varepsilon$. Among the finitely many centers
+\[
+ c_v=\left(\frac{v_i+\tfrac12}{2^D}\right)_{i=1}^m,
+ \qquad 0\le v_i<2^D,
+\]
+there are $r_0,v_0$ such that
+$f_r(z)\le f_{r_0}(c_{v_0})+\varepsilon$ for every $r$ and $z\in\cube$.
+Every center lies in $\intr$.
+\end{lemma}
+\begin{proof}
+The powers of two are unbounded, so such a $D$ exists. In each coordinate,
+the closed dyadic cells cover $[0,1]$, including its endpoints. Choose a
+cell containing $z$; the distance to its center is at most $2^{-D-1}$.
+Maximize over the finite, explicitly given set of chart--center pairs.
+The Lipschitz inequality compares $f_r(z)$ to its cell center and then
+to this finite maximum.
+\end{proof}
+
+\begin{theorem}[Finite-positive clock approximation]\label{thm:finite}
+For a finite nonempty family of ranked pruning trees with a common
+finite coordinate set, an edge-count bound $E$, and nonempty pendant
+rank spans, every $\varepsilon>0$ admits an interior dyadic center with
+positive likelihood $B$ such that
+\[
+ L_r(z)\le B+\varepsilon\quad\hbox{for every chart }r,\ z\in\cube.
+\]
+One may take the uniform modulus $C=NE\,m$. For the complete valid
+clock-chart family, take $E=2n-1$; the center describes finite positive
+lengths on every actual edge and $B\le L^*\le B+\varepsilon$.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:grid} to the actual ranked Markov likelihood, using
+Lemma~\ref{lem:regularity}. Nonempty pendant spans suffice for positivity
+of every observed-pattern likelihood in the more general pruning
+expression. For valid clock rankings all actual edge spans are nonempty,
+so all actual edge lengths at the selected center are positive and finite.
+The graph interpretation and full chart coverage from Section 2 give the
+last conclusion.
+\end{proof}
+
+The following branch-and-bound algorithm realizes this finite-accuracy
+guarantee while permitting early removal of whole completion classes.
+Store a best feasible model with likelihood $B$ and a max-priority queue
+of prefix classes or parameter boxes with valid upper bounds.
+
+\begin{enumerate}
+\item Initialize with any valid complete topology and all increment
+fidelities $1/2$. This gives $B_0>0$. An optional better finite-positive
+seed can replace it. Queue the one-taxon prefix with upper bound $q^{-N}$.
+\item If the queue is empty, return $[B,B]$. If the largest pending bound
+is at most $B+\varepsilon$, return
+$[B,\max\{B,U_{\max}\}]$. Remove any node whose bound is strictly below $B$.
+\item Expand a prefix with fewer than $n$ taxa by inserting the next
+taxon in every position. Bound each child by the minimum of its parent's
+bound and its projected recursive cherry bound.
+\item Replace a full prefix by all compatible ranking cubes. For each
+new parameter box evaluate its exact midpoint, improve $B$ when possible,
+and use \eqref{eq:box}.
+\item Bisect a parameter box along a longest coordinate interval, retain
+both closed halves, and perform the same midpoint and upper-bound steps.
+Never queue a previously seen prefix or chart--box state.
+\end{enumerate}
+
+\paragraph{Coverage and validity.}
+Initially the prefix class covers all complete topologies. Insertion and
+the deletion inverse prove that prefix expansion covers every completion.
+Ranking enumeration covers every parameter model of a full topology.
+Both halves of a bisected box cover their parent, including the dividing
+hyperplane. Lemmas~\ref{lem:projection} and \ref{lem:boxes} bound every
+represented point. At each step, every original candidate is either
+represented by pending nodes or has likelihood at most the current $B$.
+Discarded nodes remain harmless because $B$ never decreases. A previously
+seen state is already represented by its queued copy, its descendants, or
+an earlier safe discard, so duplicate suppression preserves this invariant.
+Every updated incumbent comes from a valid interior midpoint or a
+validated finite-positive seed. Thus the returned interval contains $L^*$.
+
+\paragraph{Finite termination.}
+Choose $D$ as in Lemma~\ref{lem:grid}. Starting from the unit cube, let
+$d_i$ count bisections of coordinate $i$, so its width is $2^{-d_i}$.
+If every $d_i\ge D$, \eqref{eq:box} gives
+\[
+ U_r(Q)\le L_r(c)+C/2^{D+1}\le B+\varepsilon,
+\]
+because that midpoint was evaluated before the box was queued.
+Such a box is never expanded. A longest coordinate has minimum $d_i$.
+Whenever expansion is possible, this minimum is less than $D$, so
+incrementing it preserves $d_i\le D$ for all coordinates. In particular
+the total subdivision depth is at most $mD$.
+
+Encode a box by its chart, depths $d_i\in\{0,\ldots,D\}$ and dyadic cell
+indices $a_i<2^{d_i}\le2^D$. If there are $R$ charts, the number of
+possible such states is at most
+\begin{equation}\label{eq:states}
+ R(D+1)^m(2^D)^m.
+\end{equation}
+There are finitely many prefix trees as well. The seen-state rule prevents
+reprocessing any state, so the loop terminates in finitely many operations.
+Each individual operation is a finite rational calculation. This proof
+does not assume convergence of interval arithmetic: the explicit
+Lipschitz term alone forces the depth bound.
+
+The full finite-grid result in Lemma~\ref{lem:grid} and
+Theorem~\ref{thm:finite} is a separate Lean target, rather than an assumption
+that a final certificate happens to be found. The imperative-loop coverage
+proof in the preceding two paragraphs connects the implementation to those
+targets. The graph enumerator and queue program are not extracted from
+Lean and are not asserted to have a machine-checked operational semantics.
+
+\section{Relative accuracy and interrupted runs}\label{sec:relative}
+
+\begin{corollary}[Multiplicative stopping]\label{cor:relative}
+Let $\rho>0$. Replacing the stopping rule by
+$U_{\max}\le(1+\rho)B$ still terminates finitely and returns
+\[
+ 0<B\le L^*\le U\le(1+\rho)B,\qquad U/B\le1+\rho.
+\]
+A sufficient uniform depth is any $D$ with
+$C/2^{D+1}\le\rho B_0$, where $B_0>0$ is the initial incumbent.
+\end{corollary}
+\begin{proof}
+The coverage proof is unchanged. Since $B\ge B_0$, the depth criterion
+$C/2^{D+1}\le\rho B_0$ implies
+$U_r(Q)\le B+\rho B$ at that depth. The same finite-state argument applies.
+Divide the final upper inequality by the positive incumbent.
+\end{proof}
+
+This mode avoids choosing an absolute tolerance larger than the entire
+likelihood range of a long alignment. As a mathematical consequence,
+the log-likelihood gap is at most $\log(1+\rho)$; the implementation never
+needs to evaluate that logarithm. The quantity $\rho B_0$ is only a
+sufficient tolerance for the depth proof. The final additive gap may be
+as large as $\rho B$, and is reported separately.
+
+An optional node budget can interrupt either mode. The current interval
+remains valid, but an incomplete tolerance certificate is labelled
+\textbf{Partial}. An unbudgeted successful run is labelled \textbf{Claimed}
+for its requested objective certificate. These labels do not represent
+Lean kernel-verification status.
+
+\section{Exact examples and checks}
+
+The program \code{checks/clock\_search.py} uses Python integer and
+\code{Fraction} arithmetic. Consider four copies each of the five-taxon
+CFN characters $00000$ and $00111$. Its seed topology is
+\[
+ ((0,1),(2,(3,4))).
+\]
+The internal clades, in rank order, are
+$\{3,4\},\{0,1\},\{2,3,4\},\{0,1,2,3,4\}$, with increments
+\[
+ (999/1000,\;1,\;998/999,\;5/499).
+\]
+The unit increment records equal heights of two incomparable nodes; every
+actual edge product is strictly between zero and one. The seed likelihood
+is approximately $1.48373646\cdot10^{-5}$; the exact rational value is
+recorded in \code{checks/example\_results.json}.
+
+The two three-leaf prefixes $(1,(0,2))$ and $(0,(1,2))$ each have upper
+bound $2^{-20}$, strictly below that incumbent. Inserting the next two
+leaves gives $5\cdot7=35$ completions of each prefix. The two completion
+classes are disjoint, so these two checks remove 70 of the 105 five-taxon
+topologies before any full topology is expanded in the search. The surviving queue has
+upper bound $2^{-16}$, giving $U/B<1.029<1.05$. With relative tolerance
+$1/20$, the run completes after two prefix expansions.
+
+Separate three-taxon all-constant examples exercise parameter subdivision
+and a boundary supremum. For CFN, $\varepsilon=1/32$ returns an upper
+bound $1/2$ after 25 box splits; for JC, $\varepsilon=1/64$ returns
+$1/4$ after 28 splits. Each returned midpoint has all increments strictly
+between zero and one. The respective suprema occur in the zero-length
+limit, so these examples do not rely on attainment by a finite-positive
+model.
+
+The independent test program directly sums hidden states and compares
+that result with pruning, tests interval inclusion, reconstructs
+restricted charts, checks projected identities and verifies the
+completion-class counts. It enumerates 1,069 rooted topologies and 2,902
+rankings across two through six taxa. The recorded run includes 708
+site-probability evaluations, including 205 direct hidden-state comparisons,
+5,184 interval inclusions, 140 projected
+model identities, three completed searches and an interrupted valid
+\textbf{Partial} search. These are finite implementation checks, not
+substitutes for the arbitrary-taxon arguments.
+
+\section{Formal correspondence and limitations}
+
+There are 59 literal statement targets. The independent Challenge module
+imports only Mathlib and copies the shared definitions; the Solution
+module imports the proof library, with complete proof bodies and no
+custom axioms or admitted steps. Only the Challenge has intentional
+proof holes. Target headers and definitions are checked for exact source
+equality. The targets are divided as follows.
+
+\begin{center}
+\begin{tabular}{p{.18\linewidth}p{.69\linewidth}}
+\toprule
+Source module & Paper component\\
+\midrule
+\code{Cube} & Section 2 identities, Lemma 2 bounds, Lipschitz modulus and positivity.\\
+\code{Compact} & Lemma 2 compact maxima and interior density; finite-grid and depth lemmas.\\
+\code{Projection} & Lemma 1; semigroup and normalization identities.\\
+\code{Interval} & Lemma 3 kernel, pruning and product upper bounds.\\
+\code{Search} & Lemma 4, box cover, depth cap, finite-state count, final interval implications and Corollary 6.\\
+\code{Main} & Theorem 5 for the actual ranked Markov likelihood and explicit finite chart family.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Lean pruning type is an incoming-edge annotated binary expression.
+Its generic chart family need not itself encode a valid graph ranking.
+The graph interpretation, distinct taxon labels, coverage by insertion and
+ranking enumeration, and the queue's invariant are proved in the paper
+and checked on finite executable examples. In particular, the
+\code{PendantSpans} hypothesis in the main generic theorem proves
+positive likelihood; the stronger fact that every actual edge has finite
+positive length uses the valid clock rankings described in Section 2.
+Uniform one-leaf marginals justify the additional $1/q$ clipping in the
+CFN/JC program. The final ratio and absolute certificates are not claims
+of exact topology selection. These boundaries are also recorded in
+\code{docs/theorem\_map.md} and the submission metadata.
+
+The equal-input pruning definitions and basic bounds adapt the earlier
+repository draft \cite{DinhDraft}; the included \code{CherryBounds}
+library and \code{cherry\_bound.py} are reused from \cite{Cherry}.
+Neither is presented as new work of this question. No general statistical
+consistency theorem is claimed here: the result supplies a certified
+optimization component relevant to likelihood-based inference.
+Worst-case enumeration and subdivision remain exponential. Scalability,
+stronger bounds, and exact topology certificates when a separation gap
+exists remain additional investigations.
+
+\paragraph{Verification status.}
+The manuscript and proof sources were reviewed by research agents;
+exact Python checks and source/metadata audits were run. Lean compilation,
+axiom extraction, Comparator and NanoDa were intentionally not run.
+Accordingly, this is a claimed mathematical result with a source-reviewed
+formal draft, not a kernel-verified theorem.
+
+\begin{thebibliography}{9}
+\bibitem{HH}
+M.~D. Hendy and B.~R. Holland,
+Upper bounds on maximum likelihood for phylogenetic trees,
+\emph{Bioinformatics} 19(Suppl.~2) (2003), ii66--ii72.
+\href{https://doi.org/10.1093/bioinformatics/btg1062}{doi:10.1093/bioinformatics/btg1062}.
+\bibitem{Sainudiin}
+R. Sainudiin,
+\emph{Enclosing the Maximum Likelihood of the Simplest DNA Model
+Evolving on Fixed Topologies: Towards a Rigorous Framework for
+Phylogenetic Inference}.
+Cornell Biometrics Unit Technical Report BU-1653-M, undated
+(repository date estimate: 2004).
+\url{https://hdl.handle.net/1813/32255}.
+\bibitem{SY}
+R. Sainudiin and R. Yoshida,
+Applications of interval methods to phylogenetics,
+in L. Pachter and B. Sturmfels (eds.),
+\emph{Algebraic Statistics for Computational Biology},
+Cambridge University Press, 2005, pp.~359--374.
+\href{https://doi.org/10.1017/CBO9780511610684.024}{doi:10.1017/CBO9780511610684.024}.
+\bibitem{Cherry}
+T.-A. Vu-Le,
+\emph{Cherry likelihood bounds for multistate group-based trees},
+repository draft, question \code{hendy2003.4}, PR 231, 2026.
+\url{https://github.com/vltanh/phylogenetics-open-questions/pull/231}.
+\bibitem{DinhDraft}
+T.-A. Vu-Le,
+\emph{Regularized phylogenetic likelihood without an upper branch-length bound},
+repository draft, question \code{dinh2016.1}, PR 219, 2026.
+\url{https://github.com/vltanh/phylogenetics-open-questions/pull/219}.
+\end{thebibliography}
+\end{document}

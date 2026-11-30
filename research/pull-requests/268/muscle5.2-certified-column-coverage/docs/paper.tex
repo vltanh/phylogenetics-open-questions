@@ -1,0 +1,158 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\usepackage[margin=1in]{geometry}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Seen}{\mathcal C}
+\title{A certified stopping rule for diversified alignment ensembles}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\textbf{Result status: Partial.}
+Muscle5 proposes stopping a diversified ensemble once sufficient column diversity has been sampled, but leaves the criterion unimplemented. We give an executable, statistically calibrated interpretation: with error probability at most $\delta$ over the entire adaptive run, a fresh four-guide cycle has probability at most $\varepsilon$ of introducing any previously unseen position-defined column in any of its replicates. Validation freezes the current column catalogue, samples independent positive integer seeds with replacement, and spends $\delta/[j(j+1)]$ at epoch $j$. Arbitrary dependence between columns in one alignment is allowed. No factor of four is needed for the four guide variants. Every failed complete epoch adds a new column, so the uncapped protocol terminates on the finite literal-column universe. Explicit valid two-row alignments show that the suggested median-column cap and singleton-versus-doubleton comparison can both stop while unseen-column probability approaches one. The statistical tools are classical; the contribution is their precise alignment-specific target, executable source-compatible sampling protocol, and literal counterexamples. The accompanying Lean proof draft is source-reviewed and uncompiled. The result does not establish biological correctness, posterior coverage, full support discovery, or optimal sampling cost.
+\end{abstract}
+
+\section{Question, objective, and prior work}
+Catalogue row \texttt{muscle5.2} asks for convergence criteria for the diversified ensemble in Muscle5~\cite{Edgar}. The source suggests a cap related to the median number of alignment columns and a comparison between columns occurring once and twice, while noting that convergence criteria were not implemented. Its diversified construction cycles through four guide-tree permutations and varies a perturbation seed. Seed zero leaves the HMM parameters unperturbed~\cite{ManualPerturb}. The current command documentation exposes a requested replicate count~\cite{ManualAlign}; this draft supplies an external controller rather than a modification to the alignment engine.
+
+The intended meaning of ``sufficient diversity'' must be specified. We choose the probability of \emph{any new column anywhere in a fresh four-guide cycle}. This implies the same bound for each guide variant individually. This is stronger than a guarantee about one prespecified column and permits arbitrary dependence among columns. It is different from discovering every possible column, estimating the number of undiscovered columns, or certifying correctness of an alignment. Position identity is essential: Muscle's own column-confidence documentation distinguishes identical displayed letters at different residue positions~\cite{ManualColconf}.
+
+Missing-mass and species-discovery estimation are classical~\cite{Good}; feature-sampling work studies related quantities such as the expected number of unseen features~\cite{Ayed}. Our zero-discovery calculation is the elementary zero-failure binomial confidence calculation underlying Clopper--Pearson intervals~\cite{CP}. Summable error spending and conditioning on past data are also standard. Other alignment systems already stop ensembles using stabilization criteria: current GUIDANCE3 documentation describes early convergence stopping~\cite{Guidance}. We do not claim the first alignment stopping rule or a new general statistical theorem. The narrower contribution is a precise guarantee for Muscle's four guide variants, a complete executable protocol, and counterexamples to distribution-free interpretations of the two suggested heuristics. Publication priority remains subject to specialist review.
+
+\section{Literal columns and the sampled generator}
+Fix ordered, identified input rows with lengths $L_1,\ldots,L_r>0$. A column is the vector
+\[
+          c=(c_1,\ldots,c_r),\qquad c_i\in\{0,1,\ldots,L_i\},
+\]
+where zero denotes a gap and a positive entry denotes that row's residue position. The all-zero vector is excluded. Thus a finite ambient universe $\mathcal U$ has size
+\[
+                 U=\prod_{i=1}^r(L_i+1)-1.                 \tag{1}
+\]
+An actual alignment uses every residue once and preserves its row order. A nonempty literal column cannot repeat within an alignment. The parser checks the row identifiers, unchanged ungapped sequences, equal row widths, and absence of all-gap columns, then extracts these position vectors. Row reordering in an output does not change identity.
+
+Fix the executable, input, options, and guide stratum
+$h\in H=\{\texttt{none},\texttt{abc},\texttt{acb},\texttt{bca}\}$.
+For a positive integer seed $s\in\{1,\ldots,B\}$, write $A_h(s)\subseteq\mathcal U$ for the resulting alignment's column set. We require this fixed invocation to be a deterministic map. The controller records executable and input hashes, fixes one thread and the iteration options, and excludes seed zero from validation. Zero-seed outputs and any existing ensemble may initialize the catalogue as training data.
+
+For a catalogue $C\subseteq\mathcal U$, define
+\[
+ q_h(C)=\frac1B\#\{s\in\{1,\ldots,B\}:A_h(s)\not\subseteq C\}.       \tag{2}
+\]
+This is a probability under an explicitly recorded finite seed law, not a posterior probability for homology. Consecutive seeds $1,2,\ldots$ are not assumed to be independent random draws. The controller obtains new uniform integers with replacement from the operating-system sampler. Repeated seeds remain repeated observations; caching their deterministic alignments only saves computation.
+
+For the formal model, one seed is a vector $\sigma\in\{1,\ldots,B\}^H$, with output $A_h(\sigma_h)$. A uniform vector is exactly four independent uniform scalar seeds. A batch consists of independent vectors. The Lean model allows an arbitrary finite seed space and arbitrary dependence among its four outputs; the executable uses this explicit product instantiation. Write $q_{\cup}(C)$ for the probability that at least one of these outputs contains a column outside $C$. Then $q_h(C)\le q_{\cup}(C)$ for every $h$. No independence of columns or of the engine's internal pseudo-random operations is assumed.
+
+\section{Frozen validation and adaptive certification}
+Choose rational $0<\varepsilon,\delta<1$. At epoch $j\ge1$, freeze the current catalogue $C_j$ and set
+\[
+ \alpha_j=\frac{\delta}{j(j+1)},\qquad
+ m_j=\min\{m\ge1:(1-\varepsilon)^m\le\alpha_j\}.             \tag{3}
+\]
+Draw $m_j$ fresh seeds for each stratum. Accept only if \emph{every} output in the entire batch is contained in the frozen $C_j$. On failure, add all batch columns to the catalogue and continue. The catalogue is never updated during the test. Both the epoch budget and the minimum batch size are calculated with exact rational arithmetic.
+
+\begin{theorem}[One frozen epoch]\label{thm:epoch}
+For a fixed catalogue $C$, a fixed stratum $h$, and $m$ independent uniform seed draws, the probability that all its outputs are contained in $C$ is $(1-q_h(C))^m$. The probability that all strata pass is exactly $(1-q_{\cup}(C))^m$. If $q_{\cup}(C)>\varepsilon$, this is at most $(1-\varepsilon)^m$. The same upper bound follows if some individual stratum has $q_h(C)>\varepsilon$. These conclusions do not require independence between the strata of one seed vector.
+\end{theorem}
+\begin{proof}
+Each draw avoids discovery with probability $1-q_h(C)$, and the draws are independent. Apply the same product calculation to the union of all outputs of one seed vector to obtain the exact joint pass probability. If $h$ is a bad stratum, the event that all strata pass is contained in the event that $h$ passes. Therefore its probability is at most $(1-q_h(C))^m\le(1-\varepsilon)^m$. This chooses one bad stratum under the composite null and does not union-bound four separate false acceptances.
+
+The finite-product identity is proved directly by summing over all seed functions, rather than assumed as a test-validity contract.
+\end{proof}
+
+\begin{theorem}[The complete adaptive certificate]\label{thm:adaptive}
+For every finite epoch cap, every initial catalogue, and every history-dependent update between frozen validation epochs, the probability that the first accepted catalogue $C$ has $q_{\cup}(C)>\varepsilon$ is at most $\delta$, provided the fresh validation batches are independent and their sizes satisfy (3). An initial catalogue obtained from an independent uniform finite training history is also permitted. Exhaustion of a resource or epoch cap without acceptance is inconclusive.
+\end{theorem}
+\begin{proof}
+Condition on all history before epoch $j$. Its catalogue is then fixed, so Theorem~\ref{thm:epoch} bounds conditional bad acceptance by $\alpha_j$. Average over the history and sum over epochs that are actually reached. For any finite cap $J$,
+\[
+             \sum_{j=1}^{J}\alpha_j
+                 =\delta\left(1-\frac1{J+1}\right)\le\delta.          \tag{4}
+\]
+The formal proof represents the complete execution as a finite product of fresh batches, proves that its event probability equals the recursive execution probability, and then proves the bound by induction. It does not posit conditional calibration. Averaging an independent uniform finite training history leaves the bound unchanged.
+\end{proof}
+
+The catalogue used in an accepted epoch is also the final catalogue, because acceptance means that the batch adds no new columns. On failure, incorporating the validation outputs cannot increase $q_{\cup}$ or any $q_h$. Reusing those outputs as past training data in the next epoch is valid; treating them as fresh validation in that next epoch would not be.
+
+\begin{theorem}[Finite complete-batch convergence]\label{thm:termination}
+Let the column universe be finite and start from $C_1\subseteq\mathcal U$. The protocol that adds every failed batch's columns accepts within at most
+\[
+                    U-|C_1|+1                                      \tag{5}
+\]
+complete epochs, for every possible sequence of batches. This termination claim needs no independence assumption. Combined with Theorem~\ref{thm:adaptive}, the uncapped protocol has the same error bound $\delta$.
+\end{theorem}
+\begin{proof}
+A failed test contains a column outside its frozen catalogue, so its update strictly enlarges the catalogue. After $U-|C_1|$ failures all possible columns have been seen; the next complete batch must pass. Apply the finite-horizon certificate with the deterministic bound (5).
+\end{proof}
+
+Bound (5) is a finiteness guarantee, not a practical recommended allocation: (1) can be enormous. Actual resource caps stop before an incomplete batch and report inconclusive; execution or parsing failures clear the certificate.
+
+\section{Literal obstructions to the proposed shortcuts}
+The following construction concerns arbitrary distributions of \emph{valid alignments}. It does not assert that Muscle's deterministic seed map produces the constructed family.
+For an integer $L\ge1$, take two input strings $A^L,A^L$, with residues numbered from zero in this section. For each pair $(i,j)\in\{0,\ldots,L-1\}^2$, use the alignment path
+\[
+                  H^i V^j D H^{L-i-1}V^{L-j-1}.                    \tag{6}
+\]
+$H$ consumes only the first row, $V$ only the second, and $D$ both. Its only matched column is $(i,j)$; every other residue is a singleton column. Every alignment has exactly $2L-1$ columns. The Lean construction supplies actual strictly increasing row embeddings into these columns and proves full coverage, rather than assuming that a proposed column set is realizable.
+
+\begin{theorem}[Both shortcuts can leave almost all discovery probability]\label{thm:counter}
+Sample uniformly from the $L^2$ distinct alignments (6). If the history contains $d$ distinct matched pairs, the probability that a fresh replicate has any unseen column is exactly $1-d/L^2$. Consequently:
+\begin{enumerate}
+\item After any $t$ draws, the probability is at least $1-t/L^2$.
+\item For $L\ge6$, after any two draws the number $n_1$ of columns observed exactly once is at most six and the number $n_2$ observed exactly twice is at least $2L-4$. Thus $n_2>n_1$ always holds, while discovery probability is at least $1-2/L^2$.
+\item The median width is always $2L-1$. After that many draws, discovery probability is at least $(L-1)^2/L^2$. For every rational $\eta>0$ there is $L\ge6$ for which this lower bound exceeds $1-\eta$, for every possible history.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Every pair has its own matched column, present in no other family member. A sampled member's entire column set is already in the catalogue if and only if its matched pair has appeared before. Uniform sampling gives the exact probability. A history of $t$ draws contains at most $t$ distinct pairs, proving the first claim.
+
+For two members $p,q$, a column in the first but not the second is among the second member's two omitted singleton columns and the first member's matched column. Thus each set difference has size at most three. Their symmetric difference has size at most six, while their intersection has size at least $(2L-1)-3=2L-4$. These are exactly $n_1$ and $n_2$ for a two-replicate history, including identical draws. The second claim follows.
+
+All widths are $2L-1$, so the cap is exactly $t=2L-1$. Substitute this in the first claim to obtain $1-(2L-1)/L^2=(L-1)^2/L^2$. Finally this quantity is at least $1-2/L$, and choosing $L>2/\eta$ proves the last claim.
+\end{proof}
+
+For example, $L=100$ makes the two-draw lower bound $4999/5000$ and the median-cap lower bound $9801/10000$. Repeated letters do not collapse the $L^2$ matched columns: their residue positions are different. The example distinguishes observed repetition from low future discovery probability and does not rely on unseen support cardinality alone.
+
+\section{Executable package, verification, and remaining scope}
+The standard-library Python controller reads aligned FASTA and Muscle's EFA format~\cite{ManualEFA}. It provides a descriptive inspection command, an exact batch planner, and a generator wrapper. Inspection of an old EFA never produces a statistical certificate, because the file alone does not establish fresh validation sampling. A run writes the ensemble, all sampled seeds including duplicates, epoch decisions, hashes, and the conditions of its guarantee. The fixed input is canonicalized, single-threaded invocations are used, and cache hits preserve sampling multiplicity.
+
+At $\varepsilon=0.1,\delta=0.05$, epoch one needs 36 draws per stratum, or 148 replicates including four zero-seed training runs. At $\varepsilon=0.2,\delta=0.05$, it needs 17 per stratum, or 72 total. There is therefore no blanket claim of saving computation against the source's fixed default of 100. Lower risk tolerance, higher confidence, novel columns, and the desired seed domain determine the cost.
+
+Exact executable checks cover position identity and invalid alignments, 320 minimal-batch and telescoping calculations, 120 enumerated frozen seed models, and an adaptive finite model with exactly computed false-acceptance probability $51427/4782969<1/2$. Independent fake-engine integration checks cover frozen updates, one bad stratum, repeated cached seeds, resource exhaustion, and descriptive-only reinspection. A real integration run used the official Muscle 5.3 Linux release on four short nucleotide sequences with $\varepsilon=1/5$, $\delta=1/20$, and positive seeds $1,\ldots,32$. It accepted in epoch one with 72 recorded replicates and 55 process invocations. This is a command/parser integration check, not a biological benchmark. The counterexample checker independently validates 650 literal alignments, 60,710 two-replicate comparisons, and 530 distinct-history risk cases.
+
+The Lean development uses finite rational probabilities, literal product seed tapes, and actual ordered row embeddings for the obstruction. Principal declarations are listed below; the machine-readable correspondence includes all supporting targets.
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.79\textwidth}@{}}
+\toprule
+Paper result & Principal Lean declarations in namespace \texttt{EnsembleCoverage}\\
+\midrule
+Theorem 1 & \texttt{zero\_discovery\_probability}, \texttt{all\_strata\_pass\_probability}, \texttt{one\_epoch\_union\_bad\_bound}\\
+Theorem 2 & \texttt{adaptive\_union\_certificate}, \texttt{coverage\_policy\_union\_certificate}\\
+Theorem 3 & \texttt{complete\_tape\_terminates}, \texttt{positionColumn\_card}, \texttt{position\_column\_termination}\\
+Theorem 4 & \texttt{oneMatch\_realized}, \texttt{oneMatch\_risk\_exact}, \texttt{singleton\_rule\_always\_fires}, \texttt{median\_cap\_arbitrarily\_bad}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The canonical and solution files include no admitted proof or added axiom. The independent Palomar Challenge intentionally contains statement holes, while Solution repeats the actual proof scripts over independent definitions. Five row-embedding construction lemmas remain proved in Challenge so its literal alignment definition does not rely on admitted validity fields. Lean 4 and Mathlib are pinned. Source review and executable finite checks have been performed; Lean elaboration, kernel checking, Comparator, NanoDa, and the axiom-dependency script have \emph{not} been run. No compilation is claimed. The Python-to-Lean refinement relation, operating-system randomness, executable determinism, and the alignment engine itself remain outside the proof boundary.
+
+The complete explicit fresh-cycle coverage objective is answered, but the catalogue question remains \textbf{Partial}: it does not prescribe a probabilistic objective, and this result neither identifies all meaningful alternative alignments nor proves posterior or biological coverage. Nor does it show the heuristic counterexample family occurs under Muscle's actual parameter perturbations. Efficient calibrated rules that exploit nonzero discovery counts, seed distributions other than the recorded uniform finite domain, and a biological interpretation of sufficient diversity remain open directions.
+
+\paragraph{Authorship and review.}
+The user directed this research. OpenAI ChatGPT agents developed the mathematics, executable code, formal draft, and manuscript, with independent agent reviews of the probability protocol, literal obstruction, and runtime. Human line-by-line review and specialist novelty assessment remain outstanding.
+
+\begin{thebibliography}{10}
+\bibitem{Edgar} R. C. Edgar. Muscle5: High-accuracy alignment ensembles enable unbiased assessments of sequence homology and phylogeny. \emph{Nature Communications} 13, 6968 (2022). \href{https://doi.org/10.1038/s41467-022-34630-w}{doi:10.1038/s41467-022-34630-w}. Methods, Diversified ensemble.
+\bibitem{ManualPerturb} R. C. Edgar. Muscle5 manual: HMM perturbations. \url{https://drive5.com/muscle5/manual/hmm_perturbations.html}.
+\bibitem{ManualAlign} R. C. Edgar. Muscle5 manual: align command and diversified ensembles. \url{https://drive5.com/muscle5/manual/cmd_align.html}; \url{https://drive5.com/muscle5/manual/diversified_ensemble.html}.
+\bibitem{ManualColconf} R. C. Edgar. Muscle5 manual: column confidence. \url{https://drive5.com/muscle5/manual/colconf.html}.
+\bibitem{Good} I. J. Good. The population frequencies of species and the estimation of population parameters. \emph{Biometrika} 40(3--4), 237--264 (1953). \href{https://doi.org/10.1093/biomet/40.3-4.237}{doi:10.1093/biomet/40.3-4.237}.
+\bibitem{Ayed} F. Ayed, M. Battiston, F. Camerlenghi, S. Favaro. Consistent estimation of small masses in feature sampling. \emph{Journal of Machine Learning Research} 22(6), 1--28 (2021). \url{https://www.jmlr.org/papers/v22/18-534.html}.
+\bibitem{CP} C. J. Clopper and E. S. Pearson. The use of confidence or fiducial limits illustrated in the case of the binomial. \emph{Biometrika} 26(4), 404--413 (1934). \href{https://doi.org/10.1093/biomet/26.4.404}{doi:10.1093/biomet/26.4.404}.
+\bibitem{Guidance} GUIDANCE project. Official overview and implementation documentation, convergence stopping. \url{https://guidance.tau.ac.il/overview}; \url{https://github.com/XseniaP/guidance_server_python}.
+\bibitem{ManualEFA} R. C. Edgar. Muscle5 manual: EFA file format. \url{https://drive5.com/muscle5/manual/efa_file_format.html}.
+\end{thebibliography}
+\end{document}

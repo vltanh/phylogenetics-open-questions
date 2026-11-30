@@ -1,0 +1,163 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+project:
+  name: "Degree-n obstructions in homogeneous phylogenetic broom models"
+  description: >-
+    A source-reviewed, uncompiled Lean draft classifying explicit complete fibers of the
+    fully observed homogeneous binary model on a root-child-star tree with n vertices.
+    It proves that moves below degree n cannot connect these fibers, retains all original
+    state variables in a collapse argument, and gives 2(n-2) distinct obstructed grades.
+    The draft paper obtains the toric-generator consequences through the cited classical
+    Markov-basis theorem, which is not formalized here.
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+repository:
+  role: substantive-development
+classification:
+  arxiv: ["math.AC", "q-bio.PE"]
+  msc2020: ["13P25", "62R01", "92D15"]
+sources:
+  - title: "Degree-n obstructions in homogeneous phylogenetic broom models"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "../../../docs/paper.tex"
+    relationship: other
+    note: "Research draft accompanying this source-reviewed uncompiled formalization; no external review or acceptance claimed."
+  - title: "Toric ideals of homogeneous phylogenetic models"
+    authors: ["Nicholas Eriksson"]
+    id: "doi:10.1145/1005285.1005308"
+    type: article
+    location: "ISSAC 2004, pp. 149-154; Equation (1), Section 2, p. 151"
+    relationship: background
+    note: "States the degree-n observation and identifies the broom family; the catalogue records it as eriksson2004.4. Uniform root factor omitted, independent transition parameters, all nodes observed."
+    author_endorsement: not-contacted
+  - title: "Algebraic combinatorics for computational biology"
+    authors: ["Nicholas Eriksson"]
+    type: thesis
+    id: "https://www.nickeriksson.com/pdf/nke-diss.pdf"
+    location: "PhD dissertation, University of California, Berkeley, 2006; Chapter 3"
+    relationship: background
+    note: "The same broom degree observation is still conjectural here."
+    author_endorsement: not-contacted
+  - title: "Algebraic algorithms for sampling from conditional distributions"
+    authors: ["Persi Diaconis", "Bernd Sturmfels"]
+    id: "doi:10.1214/aos/1030563990"
+    type: article
+    location: "Annals of Statistics 26(1) (1998), pp. 363-397; Theorem 3.1"
+    relationship: background
+    note: "External bridge from connectivity of all nonnegative fibers to generation of the toric ideal. Cited in the paper; not assumed as an axiom or formalized in Lean."
+    author_endorsement: not-contacted
+  - title: "A Markov basis for two-state toric homogeneous Markov chain model without initial parameters"
+    authors: ["Hisayuki Hara", "Akimichi Takemura"]
+    id: "doi:10.14490/jjss.41.033"
+    type: article
+    location: "Journal of the Japan Statistical Society 41(1) (2011), pp. 33-49"
+    relationship: background
+    note: "Degree-three result for paths, a different topology from the unbounded-branching broom family."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    Every numbered theorem in the draft paper: complete compressed fibers (Theorem 1),
+    exact small-move separation (Theorem 2), full-variable collapse and obstruction
+    (Theorem 3), and 2m distinct symmetric obstructed grades (Theorem 4). The two-point
+    fibers and the redundant degree coordinate also have explicit targets. The algebraic
+    consequence concerning ideal generators uses a cited bridge outside the formalized
+    scope. Source inspection found no proof placeholders outside Challenge. Elaboration,
+    compilation, kernel verification, axiom audit, Comparator and NanoDa were not run.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "BroomToricChallenge.fiber_classification"
+      file: "Solution.lean"
+      sorry_count: 0
+      comparator_config: "comparator.json"
+    - declaration: "BroomToricChallenge.no_small_chain"
+      file: "Solution.lean"
+      sorry_count: 0
+      comparator_config: "comparator.json"
+    - declaration: "BroomToricChallenge.no_raw_small_chain"
+      file: "Solution.lean"
+      sorry_count: 0
+      comparator_config: "comparator.json"
+    - declaration: "BroomToricChallenge.obstruction_grades_card"
+      file: "Solution.lean"
+      sorry_count: 0
+      comparator_config: "comparator.json"
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        A parallel research agent checked the original source, screened prior art, derived
+        the complete fibers, wrote the Lean source and manuscript, inspected pinned Mathlib
+        API sources without compilation, and ran independent finite fiber enumeration and
+        source-only package checks. The coordinating agent integrates the PR and paper PDF.
+      prompting_notes: >-
+        Solve long-standing tractable theoretical questions, strengthen results in the
+        original direction, provide a paper, an uncompiled Lean draft and a Palomar package.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+  notes: >-
+    AI-assisted research draft. The maintainer directed the work. No human line-by-line
+    review, original-author endorsement, kernel verification, or external submission is
+    claimed. The axiom list is omitted because it has not been kernel-audited; the Comparator
+    configuration allows only its standard propext, Quot.sound and Classical.choice list.
+fidelity:
+  divergences: >-
+    The numbered paper results and Lean signatures have the same mathematical scope.
+    Polynomial ideals and the classical Markov-basis equivalence are deliberately outside
+    the formalization and are identified as such in the paper, README and source notes.
+review:
+  status: "agent-reviewed/uncompiled"
+  reviewers: ["authoring research agent; source review only"]
+  notes: >-
+    Source-level statement alignment and hole scan completed. Independent exhaustive finite
+    checks passed for 78 compressed fibers at m=1..12 and 21 full-variable fibers at m=1..6.
+    These are supplementary finite checks, not kernel verification or a general proof.
+alignment:
+  namespace: "BroomToricChallenge"
+  status: "source-reviewed-draft"
+  statements:
+    - source: "Theorem 1: complete fiber"
+      lean: "BroomToricChallenge.fiber_classification"
+      module: "BroomToric.Solution"
+      status: "source-reviewed-draft"
+    - source: "Theorem 2(1)-(4): exact small-move separation"
+      lean:
+        - "BroomToricChallenge.small_step_from_right"
+        - "BroomToricChallenge.small_chain_from_right"
+        - "BroomToricChallenge.no_small_chain"
+        - "BroomToricChallenge.left_small_step"
+        - "BroomToricChallenge.left_degree_two_step"
+      module: "BroomToric.Solution"
+      status: "source-reviewed-draft"
+    - source: "Theorem 3: full-variable obstruction and component moves"
+      lean:
+        - "BroomToricChallenge.raw_fiber_classification"
+        - "BroomToricChallenge.raw_witness_grades"
+        - "BroomToricChallenge.no_raw_small_chain"
+        - "BroomToricChallenge.raw_right_linear_step"
+        - "BroomToricChallenge.raw_left_quadratic_step"
+        - "BroomToricChallenge.raw_right_degree_one_step"
+        - "BroomToricChallenge.raw_left_degree_two_step"
+      module: "BroomToric.Solution"
+      status: "source-reviewed-draft"
+    - source: "Theorem 4: symmetric obstructions and distinct grades"
+      lean:
+        - "BroomToricChallenge.no_flipped_small_chain"
+        - "BroomToricChallenge.target_injective"
+        - "BroomToricChallenge.target_ne_flipped"
+        - "BroomToricChallenge.obstruction_grades_card"
+      module: "BroomToric.Solution"
+      status: "source-reviewed-draft"
+    - source: "Section 3: two-point fibers"
+      lean:
+        - "BroomToricChallenge.two_point_fiber"
+        - "BroomToricChallenge.second_two_point_fiber"
+      module: "BroomToric.Solution"
+      status: "source-reviewed-draft"
+acknowledgements: "Lean 4, Mathlib, and the cited primary literature."

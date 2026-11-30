@@ -1,0 +1,210 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\usepackage[expansion=false]{microtype}
+\setlength{\emergencystretch}{2em}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\nrm}[2]{\sqrt{#1^2+#2^2}}
+\title{Exponential algebraic degree of vistal boundaries in CAT(0) cube complexes}
+\author{The-Anh Vu-Le\thanks{Research draft prepared with OpenAI ChatGPT under the author's direction. Mathematical arguments and Lean sources were reviewed by AI agents. Lean has not been compiled; no human endorsement or kernel verification is claimed.}}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\textbf{Claimed resolution of \texttt{miller2015.1}.}
+Miller, Owen and Provan conjectured that hypersurfaces bounding fixed-source geodesic regions in global NPC cubical complexes can have irreducible components of arbitrarily high degree. We construct, for every $d\ge3$, a finite CAT(0) complex of $d$ maximal unit cubes, of maximum dimension $d$, with a fixed rational source and a genuine vistal boundary whose irreducible algebraic closure has degree at least $2^{d-2}$. Its degree in the height coordinate is exactly $2^{d-2}$. The boundary is an explicit nested-radical graph separating geodesics through a distinguished vertex from geodesics crossing an incident edge in its relative interior. Radial folding gives the actual corridor metric and paths staying inside every unit cube. A trace argument shows that translating a primitive trace-zero element and squaring preserves its field, so each additional radial fold doubles the algebraic degree. This proves a component-degree lower bound, rather than merely exhibiting a high-degree equation produced by repeated squaring.
+\end{abstract}
+
+\section{Question, statement, and background}
+A \emph{vistal region} for a fixed source in a Euclidean cube complex records the combinatorial itinerary of the geodesic from the source to a varying endpoint. Miller--Owen--Provan~\cite[Example~3.2]{mop} exhibit a degree-four boundary and conjecture that the degrees of irreducible boundary components are unbounded. This is the complete target of catalogue question \texttt{miller2015.1}. It concerns general globally nonpositively curved cube complexes; BHV orthant space has additional structure and its boundaries admit the special squared-coordinate description in~\cite{mop}.
+
+\begin{theorem}[Explicit exponential family]\label{thm:main}
+For every integer $k\ge0$ there is a finite CAT(0) unit-cube complex $X_k$ with exactly $k+3$ maximal cubes and maximum dimension $k+3$, a rational source $s_k$ in the relative interior of a maximal three-cube, and a terminal $(k+3)$-cube with coordinates
+\[
+ (z,y_0,\ldots,y_{k-1},x_k,y_k)
+\]
+such that the following hold. Put
+\[
+ R_k=\sqrt{x_k^2+y_k^2},\qquad
+ R_i=\sqrt{(1+R_{i+1})^2+y_i^2}\quad(0\le i<k),
+ \qquad \kappa_k=\frac1{4(k+2)}.
+ \tag{1}
+\]
+In the open terminal cube, the graph $z=\kappa_kR_0$ is a boundary between two distinct geodesic itineraries. On one side the geodesic passes through a distinguished vertex; on the other it crosses a distinguished edge in its relative interior. Every other intervening attachment face is crossed in its relative interior.
+
+The complex algebraic closure of any nonempty open patch of this graph is an irreducible hypersurface. Its defining irreducible polynomial has degree exactly $2^{k+1}$ in $z$, and therefore total degree at least $2^{k+1}$. In particular, the original conjecture holds with exponential growth in the maximum cube dimension and only a linear number of maximal cubes.
+\end{theorem}
+
+The fixed-source boundary claim is different from the algebraic complexity of individual geodesic breakpoints studied by Ardila--Owen--Sullivant~\cite[\S8]{aos}; their examples include a nonsolvable Galois group. It is also consistent with Hayashi's polynomial-time approximation algorithm~\cite{hayashi}: a large exact algebraic degree does not preclude efficient approximation.
+
+We use the classical convex gluing theorem for CAT(0) spaces~\cite[II.11.1]{bh}. Its other relevant conclusion is that the constituent spaces embed isometrically as convex subspaces. We also use the standard construction of the path metric on a finite Euclidean polyhedral complex, the tower law and trace transitivity for finite field extensions, and the correspondence between an algebraic analytic branch and its minimal polynomial over the rational-function field. The new metric calculations and degree induction are given below. The Lean boundary is stated precisely in the final section and the accompanying statement map.
+
+\section{The cubical corridor}
+Let
+\[
+ B=[-1,0]_u\times[-1,1]_z\times[0,1]_v
+\]
+be the union of its two unit three-cubes divided by $z=0$. Attach
+\[
+ C_0=[0,1]_{x_0}\times[0,1]_{y_0}\times[0,1]_z
+\]
+along its edge $x_0=y_0=0$, identifying $(0,0,z)$ with $(0,z,0)\in B$. This shared edge is denoted $E$; its lower endpoint is $o$.
+
+For $i=0,\ldots,k-1$, attach the next cube $C_{i+1}$ to the entire face $x_i=1$ of $C_i$. The shared coordinates are $z,y_0,\ldots,y_i$. They form a codimension-one face of $C_i$ and a codimension-two face of $C_{i+1}$, the latter specified by $x_{i+1}=y_{i+1}=0$. Each attachment adds one to the dimension. No other identifications are made.
+
+The initial block and every new cube are complete CAT(0) spaces, and each attachment is along a closed convex face. Induction using convex gluing proves that $X_k=B\cup C_0\cup\cdots\cup C_k$ is CAT(0), with all previously attached cubes convex. None of its $k+3$ listed maximal cubes contains another. This verifies both the construction and its size.
+
+Choose
+\[
+ b=\frac12,\qquad c=\frac1{8(k+2)},\qquad
+ s_k=\left(-\frac3{10},-c,\frac25\right)\in B.
+ \tag{2}
+\]
+The perpendicular distance from $s_k$ to the line containing $E$ is $b$, since $(3/10)^2+(2/5)^2=1/4$. The source lies strictly inside the lower three-cube. Its distance to the edge point at height $t$ is therefore $\sqrt{b^2+(t+c)^2}$.
+
+\subsection{A fold has an exact inverse along the relevant ray}
+For a normal pair $(a,b)$ write $\nu(a,b)=\sqrt{a^2+b^2}$. Replacing a normal pair by its radius is nonexpanding. More explicitly, for arbitrary real $a,b,c,d$ and nonnegative squared tangential separation $w$,
+\[
+ \sqrt{(\nu(a,b)-\nu(c,d))^2+w}
+ \ \le\ \sqrt{(a-c)^2+(b-d)^2+w}. \tag{3}
+\]
+This is the reverse triangle inequality in the normal plane. Along a fixed ray, the inverse section is isometric. If the endpoint of that ray lies in a rectangular box, the part of the ray from the origin to the endpoint lies in the same box.
+
+\begin{lemma}[Actual radial distance]\label{lem:fold}
+For a point $q$ of $C_k$ with transverse coordinates as in (1), and any $t\in[0,1]$, its distance within the upper corridor $C_0\cup\cdots\cup C_k$ from the point of $E$ at height $t$ is
+\[
+ d_E(t,q)=\sqrt{R_0^2+(z-t)^2}. \tag{4}
+\]
+An attaining path crosses the attachment faces in their relative interiors whenever all terminal transverse coordinates lie in $(0,1)$ and $z\in(0,1)$, apart from a possible initial endpoint $t=0$ or $t=1$ on $E$.
+\end{lemma}
+\begin{proof}
+Let $r$ be the last cube endpoint's normal radius $R_k$. Fold an arbitrary normal pair $(u,v)$ by the map $\min\{\nu(u,v),r\}$. This replaces the attachment by a flat collar extending the preceding coordinate $x_{k-1}$ from $1$ to $1+r$. Radial folding and scalar clipping are both nonexpanding; the map fixes the gluing face. Applied on each path segment, they give the lower distance bound. Conversely, lift the collar along the fixed ray through $(x_k,y_k)$, at radial fraction $\rho/r$ for $0\le\rho\le r$. This lift is isometric on each segment and remains in the original normal-coordinate box. It fixes the same gluing face and reaches the specified endpoint, proving the opposite distance bound. If $r=0$, the endpoint lies on the shared face and the collar has length zero. Thus the two endpoint distances are equal.
+
+Repeat this operation backwards. At the next step the normal pair is $(1+R_k,y_{k-1})$, producing $R_{k-1}$, and so on. Eventually the problem becomes the Euclidean segment from $(0,0,t)$ to $(1+R_1,y_0,z)$; for $k=0$ it is simply the segment to $(x_0,y_0,z)$. Its length is (4).
+
+Here is the explicit reverse fold, which is needed because the virtual normal endpoint $1+r$ exceeds one. Parameterize a virtual normal ray by $\lambda(1+r,a)$, $0\le\lambda\le1$. It reaches the attaching face at
+\[
+ \lambda_* =\frac1{1+r}.
+\]
+For $\lambda\le\lambda_*$ it is in the old cube: its current normal coordinate is $\lambda(1+r)\in[0,1]$ and its retained coordinate is $\lambda a$. For $\lambda\ge\lambda_*$ replace the excess normal coordinate by the new normal pair at radial fraction
+\[
+ \sigma(\lambda)=\frac{\lambda(1+r)-1}{r}\in[0,1]. \tag{5}
+\]
+For a pair $(u,v)$ of norm $r$, the distance between two such normal positions is
+\[
+ \|\sigma(\lambda)(u,v)-\sigma(\mu)(u,v)\|
+   =|\lambda-\mu|(1+r).
+\]
+Tangential coordinates are retained, so every segment length is preserved. If the new normal endpoint is itself virtual, apply exactly the same piecewise rule recursively; only the final pair $(x_k,y_k)$ is used without another fold. Before each crossing the current $x_i$ is at most one; the stored $y_i$ is a fraction in $[0,1]$ times its terminal value. At a crossing the new normal pair is zero, precisely the specified attachment. This proves by induction that the whole lifted path stays in actual unit cubes, begins at the initial vertex, and reaches the specified terminal point. The accompanying \texttt{unfoldedPosition} definition and its validity and endpoint lemmas implement this recursion explicitly. Strictly positive terminal coordinates make the crossing fractions strictly between zero and one and every noninitial shared-face coordinate strictly between zero and one. No assumed itinerary or path outside the cubes enters the argument.
+\end{proof}
+
+\section{The geodesic transition}
+All paths from $s_k$ to the upper corridor must meet $E$. Convexity of the two glued pieces reduces the distance to the minimum over $0\le t\le1$ of
+\[
+ F(t)=\sqrt{b^2+(t+c)^2}+\sqrt{R_0^2+(z-t)^2}. \tag{6}
+\]
+
+\begin{lemma}[Exact crossing criterion]\label{lem:cross}
+Suppose $b,r>0$, $c,z\ge0$ and $z\le1$. Set
+\[
+ t_* = \frac{bz-cr}{b+r}.
+\]
+If $bz>cr$, the minimum in (6), with $R_0=r$, occurs at $t_*$, where $0<t_*\le z\le1$, and has value
+\[
+ \sqrt{(b+r)^2+(z+c)^2}.
+\]
+If $bz\le cr$, the minimum occurs at $0$ and has value
+\[
+ \sqrt{b^2+c^2}+\sqrt{r^2+z^2}.
+\]
+For $z<1$ the first case crosses the relative interior of $E$. The boundary between the two cases is exactly $bz=cr$.
+\end{lemma}
+\begin{proof}
+The planar triangle inequality bounds (6) below by $\sqrt{(b+r)^2+(z+c)^2}$. At $t_*$ the two vectors are positive multiples of $(b+r,z+c)$, with multipliers $b/(b+r)$ and $r/(b+r)$, so equality holds. The displayed bounds on $t_*$ follow directly.
+
+For the other case, put $A=\sqrt{b^2+c^2}$ and $D=\sqrt{r^2+z^2}$. The scalar-product inequality gives
+\[
+ A\bigl(\sqrt{b^2+(t+c)^2}-A\bigr)\ge ct,
+ \quad
+ D\bigl(\sqrt{r^2+(z-t)^2}-D\bigr)\ge-zt.
+\]
+The condition $bz\le cr$ implies $zA\le cD$ by squaring nonnegative quantities. Multiplying the two inequalities by $D$ and $A$ and adding proves $F(t)\ge F(0)$ for $t\ge0$. Strict convexity of each square-root summand when $b,r>0$ makes the minimizer unique. The criterion also follows from the unique geodesic property of $X_k$ once these attaining paths are constructed.
+\end{proof}
+
+Substituting (2) yields $z=\kappa_kR_0$. It is a genuine interior boundary: for transverse coordinates in $(0,1)$,
+\[
+ 0<R_0<2(k+1),\qquad 0<\kappa_kR_0<\frac12.
+ \tag{7}
+\]
+The upper bound follows from $\sqrt{a^2+b^2}\le a+b$ for nonnegative arguments, starting with $R_k<2$ and adding less than $2$ at each step. Moving $z$ a little above or below the graph stays in the open cube and changes the itinerary. The lower itinerary reaches $o$ directly from the lower source cube; the upper itinerary also passes through the upper source cube before crossing $E$. Lemma~\ref{lem:fold} accounts for all subsequent faces.
+
+\section{Why the algebraic degree really doubles}
+The following elementary field lemma prevents a degree collapse under translation and squaring.
+
+\begin{lemma}[Trace-zero recovery]\label{lem:primitive}
+Let $L/K$ be a finite field extension of characteristic zero and $\beta\in L$ have $\Tr_{L/K}(\beta)=0$. Every intermediate field containing $(1+\beta)^2$ also contains $\beta$. Consequently
+\[
+ K((1+\beta)^2)=K(\beta).
+ \tag{8}
+\]
+\end{lemma}
+\begin{proof}
+Let $F$ contain $\gamma=(1+\beta)^2$ and suppose $\beta\notin F$. The relative minimal polynomial of $\beta$ is then
+\[
+ X^2+2X+1-\gamma,
+\]
+because it has degree at most two and not one. Thus
+\[
+ \Tr_{L/F}(\beta)=-2[L:F(\beta)].
+\]
+Taking the trace to $K$ gives $\Tr_{L/K}(\beta)=-2[F:K][L:F(\beta)]$, a nonzero element of $K$, contradiction. The reverse containment in (8) is immediate.
+\end{proof}
+
+\begin{lemma}[Concrete radical tower]\label{lem:degree}
+Let $x,y_0,\ldots,y_k$ be algebraically independent over $\C$, and define, starting from the innermost expression,
+\[
+ \beta_0=\sqrt{x^2+y_k^2},\qquad
+ \beta_{j+1}=\sqrt{(1+\beta_j)^2+y_{k-j-1}^2}\quad(0\le j<k).
+ \tag{9}
+\]
+Then $\beta_k$ has degree $2^{k+1}$ over $\C(x,y_0,\ldots,y_k)$. Every nonzero polynomial in the height variable over that field which annihilates $\beta_k$ has degree at least $2^{k+1}$.
+\end{lemma}
+\begin{proof}
+For any characteristic-zero field $E$, nonzero $a\in E$, and fresh indeterminate $t$, the rational function $t^2+a^2$ is not a square in $E(t)$. One proof uses its two simple roots over an algebraic closure. An entirely algebraic proof, used in the Lean source, is as follows. A rational-function square root is integral over $E[t]$, and therefore lies in the integrally closed ring $E[t]$. Its degree must be one. Comparing the linear and constant coefficients of its square with $t^2+a^2$ forces $a=0$, contradiction.
+
+The first radical therefore gives a quadratic extension of $\C(x)(y_k)$, generated by $\beta_0$ with trace zero. Inductively let $L/K$ be the extension at one stage, generated by a trace-zero element $\beta$, and of degree $d$. Adjoin a fresh variable $t$ to both fields. The degree stays $d$, the constant element $\beta$ still generates $L(t)/K(t)$, and its minimal polynomial, hence its trace, is unchanged by scalar extension. Lemma~\ref{lem:primitive} gives
+\[
+ K(t)((1+\beta)^2)=L(t).
+\]
+Here $1+\beta\ne0$, because $\beta=-1$ would have nonzero trace. Adjoin $\alpha$ with $\alpha^2=t^2+(1+\beta)^2$. The nonsquare observation shows that the new extension over $L(t)$ is quadratic. Since $\alpha^2-t^2=(1+\beta)^2$, the field $K(t)(\alpha)$ already contains $L(t)$, and hence is the entire new field. The tower law gives degree $2d$. The trace of $\alpha$ over $L(t)$ is zero, so trace transitivity gives trace zero over $K(t)$. This completes the induction. Divisibility by the minimal polynomial proves the last assertion.
+\end{proof}
+
+\subsection{From the generic field to the actual boundary component}
+On a sufficiently small open subbox of $(0,1)^{k+2}$, the positive radicals in (1) extend to holomorphic germs in the complexified transverse variables. Rational functions in those independent variables embed in the field of meromorphic germs. Successively choosing the positive branch gives an embedding of the concrete tower (9), because each irreducible quadratic has that germ as a root. Thus the branch has the same minimal polynomial degree computed in Lemma~\ref{lem:degree}.
+
+Clear denominators in its minimal polynomial and remove the coefficient gcd. Gauss's lemma gives an irreducible polynomial in $\C[x_k,y_0,\ldots,y_k,z]$. Replacing its last variable by $z/\kappa_k$ does not change its degree. Every polynomial vanishing on the real graph patch vanishes as a holomorphic germ, by successive one-variable identity theorems. Its polynomial in the height variable is consequently divisible by the same minimal polynomial over the rational-function field. Conversely that minimal polynomial vanishes on the patch. Gauss's lemma therefore identifies the vanishing ideal of the patch with the principal ideal generated by the irreducible polynomial just obtained. Its Zariski closure is the corresponding irreducible hypersurface, and its $z$-degree is $2^{k+1}$. This proves Theorem~\ref{thm:main}. In particular, selecting a real branch after repeated squaring has not created an artificial degree lower bound.
+
+\begin{corollary}[No uniform algebraic-degree bound]\label{cor:unbounded}
+There is no finite bound on the degrees of irreducible hypersurface components bounding fixed-source vistal regions in finite CAT(0) unit-cube complexes. Already in maximum dimension $d$, a complex with $d$ maximal cubes can require height-coordinate degree $2^{d-2}$.
+\end{corollary}
+
+\section{Reproducibility and formal boundary}
+The package supplies the explicit cube attachment specification, exact symbolic checks of the first nontrivial algebraic equations, and source-reviewed uncompiled Lean drafts. The formal development establishes radial nonexpansion, radial-section isometry and box containment, the nested-radius bound, the edge minimization and crossing criterion, trace-zero recovery, rational-function nonsquareness, fresh-variable generator/minimal-polynomial preservation, and the actual recursive field tower with exact degree and annihilator lower bounds. No degree-doubling or desired geodesic-support statement is assumed as a hypothesis.
+
+The general foundations used to interpret these certificates are explicit: the path metric and CAT(0) convex gluing theorem, and the elementary analytic-germ/Gauss-lemma correspondence explained above. They are credited mathematical background. The statement map distinguishes those foundations from the new certificates and their assembly. Lean has not been compiled; the package makes a research claim rather than a kernel-checked resolution. The independent Palomar challenge reproduces the canonical definitions and theorem targets, and its solution replays the proof sources so that no incompatible copied inductive types are silently identified.
+
+\begin{thebibliography}{9}
+\bibitem{mop} E. Miller, M. Owen and J. S. Provan. Polyhedral computational geometry for averaging metric phylogenetic trees. \emph{Advances in Applied Mathematics} 68 (2015), 51--91. \href{https://doi.org/10.1016/j.aam.2015.04.002}{doi:10.1016/j.aam.2015.04.002}. Author manuscript: \url{https://arxiv.org/pdf/1211.7046}.
+\bibitem{aos} F. Ardila, M. Owen and S. Sullivant. Geodesics in CAT(0) cubical complexes. \emph{Advances in Applied Mathematics} 48 (2012), 142--163. \url{https://fardila.com/Articles/cat0.pdf}.
+\bibitem{hayashi} K. Hayashi. A polynomial time algorithm to compute geodesics in CAT(0) cubical complexes. \emph{ICALP 2018}, LIPIcs 107, 78:1--78:14. \href{https://doi.org/10.4230/LIPIcs.ICALP.2018.78}{doi:10.4230/LIPIcs.ICALP.2018.78}.
+\bibitem{bh} M. R. Bridson and A. Haefliger. \emph{Metric Spaces of Non-Positive Curvature}. Springer, 1999. Chapter II.11, Basic Gluing Theorem. \url{https://webhomes.maths.ed.ac.uk/~v1ranick/papers/bridsonhaefligerx.pdf}.
+\end{thebibliography}
+\end{document}

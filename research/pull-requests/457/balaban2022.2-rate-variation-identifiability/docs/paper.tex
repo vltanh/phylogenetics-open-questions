@@ -1,0 +1,403 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\e}{\mathrm e}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\title{Gamma correction and composition-dependent identifiability\\
+for the NSB TK4 distance}
+\author{The-Anh Vu-Le\\\small Draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The NSB open question asks whether site-rate variation can be incorporated into
+its TK4 distance formula. Known-law corrections for reversible substitution
+models are classical. We give their explicit specialization to the four NSB
+population replacement statistics, which retain the entire reversible
+strand-symmetric pair distribution. We then establish a stronger, source-specific
+identifiability result: at unequal A+T composition, one pair identifies an
+unknown finite Gamma shape whenever the even decay is positive and the two odd
+decays are positive and distinct. The proof shows that a scalar fitting ratio is
+strictly increasing throughout its connected admissible domain. Balanced
+composition and reducible boundary families admit exact ambiguities, even with
+the complete pair distribution. A numerical implementation validates the full
+recovered generator, beyond the necessary scalar constraint.
+\end{abstract}
+
+\noindent\textbf{Status: Claimed.} This is a mathematical proof draft with
+43 matching, source-reviewed Lean targets. Lean elaboration, kernel checking,
+axiom inspection, Comparator and NanoDa have \emph{not} been run.
+The formal boundary is the explicit population algebra and spectral model below;
+it does not include a CTMC library, the Gamma-density integral, a finite-genome
+consistency theorem, or a verified refinement of the Python implementation.
+
+\section{Question, prior work and scope}
+
+The repository question \texttt{balaban2022.2} asks whether a measure of rate
+variation can be included in the TK4 distance. Balaban et al.\ \cite{nsb} introduce
+the four replacement statistics and discuss rate heterogeneity as an extension.
+TK4 is their \emph{time-reversible} restriction of TK5: the common complementary
+rate alone is insufficient for reversibility.
+
+The known-rate-law part is already answered by general reversible-model theory:
+Gu and Li\ \cite{gu96} and Waddell and Steel\ \cite{ws97} derive corrections with
+site-rate variation; the latter treat general known mixing laws by a spectral
+inverse. We claim no invention of this correction. Our explicit reconstruction
+shows that NSB's four ideal population summaries preserve the inputs needed for
+it. For a known mean-one Laplace transform $L$, apply $L^{-1}$ to the symmetric
+transition matrix's eigenvalues to obtain the decay operator. The Gamma formula
+below is the concrete case used by the executable and the Lean development.
+
+Unknown-shape identifiability is a separate issue. Wu and Susko\ \cite{wu10}
+study pairwise identifiability, distinguishing known substitution matrices from
+unknown ones and the information in multiple pairwise distributions. Our theorem
+allows all three scaled TK4 rates to be unknown and uses one pair; it exploits
+the equality of the two complementary rates. The Jukes--Cantor ambiguity is
+classical, explicitly discussed by Rannala, Zhu and Yang\ \cite{yang12}. Block decompositions for
+strand-symmetric matrices are also standard; see, for example,\ \cite{centro}.
+The accompanying source audit records the searches and these distinctions.
+
+All data here are \emph{population mismatch probabilities after replacement}.
+Raw $k$-mer Jaccards need the upstream homology, background-match and sampling
+corrections of NSB. Rate heterogeneity does not make those corrections exact on
+finite genomes. Their statistical error and model misspecification remain
+outside this result.
+
+\section{The four summaries and the spectral model}
+
+Use state order $A,T,C,G$, let $0<\omega<1$ be the A+T equilibrium frequency,
+and put $v=1-\omega$. The stationary frequencies are
+$(\omega/2,\omega/2,v/2,v/2)$. Following the substitution classes in the source
+equations, let $P$ aggregate $AG,GA,TC,CT$; $R$ aggregate $AC,CA,TG,GT$;
+$Q_1$ aggregate $AT,TA$; and $Q_2$ aggregate $CG,GC$. Write
+$d=P+R+Q_1+Q_2$. The four replacement mismatches satisfy
+\[
+ u_{AC}=d-R/2,\quad u_{AG}=d-P/2,\quad
+ u_{AT}=d-Q_1,\quad u_{CG}=d-Q_2.
+\]
+
+\begin{proposition}[Exact population reconstruction]\label{prop:reconstruction}
+The linear map above is bijective. Its inverse is
+\[
+\begin{pmatrix}P\\R\\Q_1\\Q_2\end{pmatrix}
+=\frac15
+\begin{pmatrix}4&-6&2&2\\-6&4&2&2\\2&2&-4&1\\2&2&1&-4\end{pmatrix}
+\begin{pmatrix}u_{AC}\\u_{AG}\\u_{AT}\\u_{CG}\end{pmatrix}.
+\]
+With $S_1=\omega-Q_1-(P+R)/2$ and $S_2=v-Q_2-(P+R)/2$, the joint matrix is
+\[
+F=\begin{pmatrix}
+ S_1/2&Q_1/2&R/4&P/4\\Q_1/2&S_1/2&P/4&R/4\\
+ R/4&P/4&S_2/2&Q_2/2\\P/4&R/4&Q_2/2&S_2/2
+\end{pmatrix}.
+\]
+It is symmetric and has row sums $(\omega/2,\omega/2,v/2,v/2)$.
+\end{proposition}
+\begin{proof}
+Substitution of either linear map into the other gives the identity. Summing
+each row of the displayed matrix gives its stated marginal. These are exact
+algebraic identities; nonnegativity is an additional data-validity check.
+\end{proof}
+
+Scalar site-rate mixtures preserve these symmetries. Write
+$T=\Pi^{-1/2}F\Pi^{-1/2}$. This symmetric matrix splits into even and odd complement subspaces.
+The nontrivial even eigenvalue and the odd block are
+\[
+\lambda_0=1-\frac{P+R}{2\omega v},\qquad
+M=\begin{pmatrix}
+(S_1-Q_1)/\omega&(R-P)/(2\sqrt{\omega v})\\
+(R-P)/(2\sqrt{\omega v})&(S_2-Q_2)/v
+\end{pmatrix}.
+\]
+Let $\lambda_1>\lambda_2$ be the odd eigenvalues. No assumption separates
+$\lambda_0$ from either odd eigenvalue.
+
+To specify the physical model, let $x,y,z$ be rate times path length for
+$A\to C$, $A\to G$, and the common $A\leftrightarrow T,C\leftrightarrow G$
+rate. Put $u=x+y$ and $g=\omega/v$. The off-diagonal rows of its generator are
+$(z,x,y)$, $(z,y,x)$, $(gx,gy,z)$, and $(gy,gx,z)$ in the displayed state
+order. The positive even and odd decay blocks are, respectively,
+\[
+K=\begin{pmatrix}u&-\sqrt g\,u\\-\sqrt g\,u&gu\end{pmatrix},\qquad
+H=\begin{pmatrix}u+2z&-\sqrt g(x-y)\\-\sqrt g(x-y)&gu+2z\end{pmatrix}.
+\]
+The even block has eigenvalues $0,x_0$ with $x_0=u/v$; write the odd
+eigenvalues $x_1\le x_2$. These block formulas are the ordinary reversible
+similarity transform and complement basis change. Our formalization starts
+from their explicit entries and spectral observation formula, rather than
+formalizing those standard matrix spectral theorems.
+
+\begin{lemma}[TK4 block identities]\label{lem:block}
+For $\omega\ne1$, the explicit block entries obey
+\[
+\tr H=x_0+4z,\qquad H_{22}-H_{11}=(2\omega-1)x_0,
+\qquad d_{\rm mean}=2\omega u+z
+=\frac{\tr H+(8\omega v-1)x_0}{4}.
+\]
+For distinct $\lambda_1,\lambda_2$, define the interpolated inverse diagonal
+\[
+ I(m)=x_1+\frac{(x_2-x_1)(\lambda_1-m)}{\lambda_1-\lambda_2}.
+\]
+Then $I(m_2)-I(m_1)=(x_2-x_1)(m_1-m_2)/(\lambda_1-\lambda_2)$;
+if $m_1+m_2=\lambda_1+\lambda_2$, then $I(m_1)+I(m_2)=x_1+x_2$.
+\end{lemma}
+\begin{proof}
+Clear the nonzero denominator $v$ in the block identities and
+$\lambda_1-\lambda_2$ in the interpolation identities. The resulting
+polynomial identities follow by expansion. The mean is the stationary
+weighted exit rate $\omega(u+z)+v(gu+z)$.
+\end{proof}
+
+For a mean-one continuous Gamma law of shape $\alpha>0$, write
+\[
+ L_\alpha(x)=\exp[-\alpha\log(1+x/\alpha)],\qquad
+ f_\alpha(\lambda)=\alpha\{\exp[-\log\lambda/\alpha]-1\}.
+\]
+The standard Gamma integral and spectral functional calculus give
+$\lambda_i=L_\alpha(x_i)$. These are credited modeling facts, not new
+formalized integral or CTMC claims.
+
+\begin{theorem}[Known-shape correction; classical specialization]\label{thm:known}
+For $\alpha>0$, $f_\alpha(L_\alpha(x))=x$ when $x\ge0$, and
+$L_\alpha(f_\alpha(\lambda))=\lambda$ when $\lambda>0$.
+For $x>0$, $0<L_\alpha(x)<1$, and $L_\alpha$ is strictly decreasing on
+nonnegative decays. Thus, under the stated spectral observation model,
+\[
+ d_{\rm mean}=\frac{f_\alpha(\lambda_1)+f_\alpha(\lambda_2)
+ +(8\omega v-1)f_\alpha(\lambda_0)}4.
+\]
+Equivalently, with $r=1/\alpha$ and $a_i=-\log\lambda_i$, each recovered
+decay is $(\exp(a_i r)-1)/r$.
+\end{theorem}
+\begin{proof}
+The inverse identities follow from $\log(\exp t)=t$ and
+$\exp(\log s)=s$ for $s>0$. Monotonicity follows from that of the logarithm
+and exponential. Substitute the recovered decays into Lemma~\ref{lem:block}.
+\end{proof}
+
+\section{Unknown Gamma shape from one pair}
+
+Assume $0<\lambda_2<\lambda_1<1$ and $0<\lambda_0<1$. Set
+\[
+a=-\log\lambda_1,\quad b=-\log\lambda_2,\quad c=-\log\lambda_0,
+\qquad D=M_{11}-M_{22},\quad \Delta=\lambda_1-\lambda_2.
+\]
+Thus $0<a<b$ and $c>0$. For a candidate inverse shape $r>0$, let
+\[
+\mathcal R(r)=\frac{\exp(br)-\exp(ar)}{\exp(cr)-1},\qquad
+\mathcal A=\{r>0:\exp(cr)+1\le\exp(ar)+\exp(br)\}.
+\]
+By Lemma~\ref{lem:block}, the common complementary-rate constraint is
+\[
+D\{\exp(br)-\exp(ar)\}=(2\omega-1)\Delta\{\exp(cr)-1\}. \tag{*}
+\]
+Nonnegative complementary rate is precisely $r\in\mathcal A$, because that
+rate equals $\{\exp(ar)+\exp(br)-\exp(cr)-1\}/(4r)$.
+This domain is a \emph{necessary superset} of the physical TK4 domain:
+nonnegativity of the two recovered cross rates must also be checked.
+
+\begin{lemma}[Entropy secant comparison]\label{lem:secant}
+Let $h(t)=t\log t$ and $S(A,B)=(h(B)-h(A))/(B-A)$. If
+$1<A<B$, $C>1$, and $C\le A+B-1$, then $S(1,C)<S(A,B)$.
+In particular $S(1,A+B-1)<S(A,B)$; also $S(1,C)$ is nondecreasing for $C>1$.
+\end{lemma}
+\begin{proof}
+Convexity of $h$ gives the last assertion. It suffices to compare intervals
+with common midpoint, putting $C=A+B-1$. Define, for
+$1\le x\le(C+1)/2$,
+\[
+G_C(x)=(C-1)\{h(C+1-x)-h(x)\}-(C+1-2x)h(C).
+\]
+It vanishes at both endpoints. Its derivative is
+\[
+G_C'(x)=-(C-1)\{\log(C+1-x)+\log x+2\}+2C\log C.
+\]
+The product $x(C+1-x)$ strictly increases before the midpoint, so this
+derivative strictly decreases. Hence $G_C$ is strictly concave and positive
+in the interior. At $x=A$ this is exactly the desired strict secant
+comparison after multiplying by the positive denominators.
+\end{proof}
+
+\begin{lemma}[Connected admissible domain]\label{lem:domain}
+For $0<q<c$, $(\exp(qr)-1)/(\exp(cr)-1)$ is strictly decreasing for $r>0$.
+For $0<a<b$ and $c>0$, the set $\mathcal A$ is downward closed in
+$(0,\infty)$: $0<r\le s\in\mathcal A$ implies $r\in\mathcal A$.
+\end{lemma}
+\begin{proof}
+Strict convexity of the exponential gives
+\[
+\exp(-qr)<1-q/c+(q/c)\exp(-cr).
+\]
+Multiplication by $c\exp(qr)\exp(cr)>0$ gives negativity of the numerator
+of the derivative of the asserted ratio. If $c\le b$, every positive $r$
+is admissible. If $c>b$, admissibility is equivalent to
+\[
+\frac{\exp(ar)-1}{\exp(cr)-1}+
+\frac{\exp(br)-1}{\exp(cr)-1}\ge1.
+\]
+Both summands decrease, proving downward closure. This establishes the
+connectedness needed for a global, rather than only local, uniqueness claim.
+\end{proof}
+
+\begin{theorem}[Unique finite shape at unequal composition]\label{thm:unknown}
+Suppose $0<a<b$, $c>0$, $\Delta>0$, and $2\omega-1\ne0$.
+The function $\mathcal R$ is strictly increasing on $\mathcal A$.
+Consequently at most one $r\in\mathcal A$ satisfies~(*).
+
+More explicitly, define a positive spectral TK4 model by
+\[
+0<\omega<1,\quad x_0>0,\quad 0<x_1<x_2,\quad
+x_0\le x_1+x_2,\quad
+\eta(x_2-x_1)=(2\omega-1)x_0.
+\]
+Its shape-$\alpha$ observation has $\lambda_i=L_\alpha(x_i)$ and
+$D=\eta(\lambda_1-\lambda_2)$. For every $\alpha>0$ this observation
+satisfies~(*) at $r=1/\alpha$, lies in the stated logarithmic domain, and
+has no other fitting finite shape when $\omega\ne1/2$.
+\end{theorem}
+\begin{proof}
+Put $A=\exp(ar)$, $B=\exp(br)$, and $C=\exp(cr)$. The numerator of
+$\mathcal R'(r)$ is
+\[
+N=(bB-aA)(C-1)-cC(B-A).
+\]
+Admissibility gives $C\le A+B-1$. Lemma~\ref{lem:secant}, after clearing
+positive denominators and using $\log A=ar$, $\log B=br$, $\log C=cr$,
+gives $rN>0$. Thus the derivative is positive at every admissible point.
+Lemma~\ref{lem:domain} makes the interval between any two admissible points
+admissible. The mean value theorem therefore gives global strict increase.
+
+Any solution of~(*) has $D\ne0$, since its right side is nonzero.
+Dividing shows $\mathcal R(r)=(2\omega-1)\Delta/D$, which has at most one
+solution. For the stated spectral model, Theorem~\ref{thm:known} recovers
+the original $x_i$, so $x_0\le x_1+x_2$ gives admissibility and the relation
+for $\eta$ gives~(*). Positivity and ordering of the logarithms follow from
+the strict decrease of $L_\alpha$. Finally $1/\alpha=1/\beta$ implies
+$\alpha=\beta$.
+\end{proof}
+
+The physical irreducible TK4 model at unequal composition is included whenever
+the displayed decay conditions hold. In particular they hold for strictly
+positive $x,y,z$: the odd block is positive definite, and its diagonal
+difference $(2\omega-1)x_0$ is nonzero. The theorem does not require the
+two cross rates to differ. Its proof on a larger necessary spectral domain
+also prevents a second physically admissible solution.
+
+\section{Ambiguity at balanced composition and at a reducible boundary}
+
+\begin{proposition}[Balanced JC ambiguity]\label{prop:balanced}
+Let $\omega=1/2$, $0<\lambda<1$, and
+$d_\alpha=(3/4)f_\alpha(\lambda)$ for $\alpha>0$.
+The JC spectral observation is $L_\alpha(4d_\alpha/3)=\lambda$,
+and its joint distribution has diagonal $(1+3\lambda)/16$ and
+off-diagonal $(1-\lambda)/16$. The four replacement mismatches all equal
+$5(1-\lambda)/8$. For $\lambda=1/4$, shapes $1$ and $2$ give distances
+$9/4$ and $3/2$, respectively, with all four mismatches $15/32$.
+\end{proposition}
+\begin{proof}
+The observation identity is the scalar inverse in Theorem~\ref{thm:known}.
+Its substitution classes are $P=R=(1-\lambda)/4$ and
+$Q_1=Q_2=(1-\lambda)/8$; substitution into Proposition~\ref{prop:reconstruction}
+gives the joint distribution and summaries. At $\lambda=1/4$,
+$f_1(\lambda)=3$ and $f_2(\lambda)=2$. The two distances are different.
+\end{proof}
+
+\begin{proposition}[Reducible boundary ambiguity]\label{prop:boundary}
+For $0<\omega<1$, $\alpha>0$, and $0<\lambda<1$, put
+$x=(1-\omega)f_\alpha(\lambda)$ and $y=z=0$.
+The nonzero decay is $x_0=f_\alpha(\lambda)$, its Gamma observation equals
+$\lambda$, and the mean distance is
+$2\omega(1-\omega)f_\alpha(\lambda)$.
+In the associated boundary fitting equation $a=0$, $b=c$,
+$D=(2\omega-1)\Delta$, every $r>0$ is admissible and satisfies~(*).
+At $\lambda=1/4$, shapes $1$ and $2$ have distances
+$6\omega(1-\omega)$ and $4\omega(1-\omega)$, which are different.
+\end{proposition}
+\begin{proof}
+Cancel $1-\omega$ in the even decay and apply the inverse identity. The
+stationary exit-rate formula gives the stated mean. With $a=0$, $b=c$,
+admissibility and~(*) reduce to identities. The final distances use
+$f_1(1/4)=3$, $f_2(1/4)=2$, and $\omega(1-\omega)>0$.
+\end{proof}
+
+Physically, this boundary has two disconnected reversible two-state pairs
+($A,C$ and $T,G$). Their stationary compositions are fixed by $\omega$ and
+their only nontrivial correlation is $\lambda$; thus their full joint
+distributions agree throughout the family. This is why the strictly positive
+odd-decay hypothesis cannot be dropped. A second excluded boundary, $x=y=0$,
+has $\lambda_0=1$ and the same single-decay ambiguity.
+
+\section{Implementation and verification boundary}
+
+The standard-library executable first reconstructs the joint probabilities,
+then computes one scalar and one symmetric $2\times2$ eigensystem. A known
+shape gives an explicit correction. For unknown shape it brackets the
+monotone equation and bisects in $r$. Logarithmic \texttt{expm1} expressions
+avoid overflow in the ratio for ordinary numerical inputs. The candidate
+inverse matrix yields $x,y,z$; the program checks every off-diagonal rate,
+equality of the two complementary rates, and reproduction of all four input
+summaries. A root of~(*) alone is never reported as a physical fit.
+
+The provided numerical bracket uses ordinary floating-point arithmetic. It is
+not an interval-arithmetic certificate or a sampling confidence interval.
+Near $\omega=1/2$, the diagonal difference $D$ tends to zero; population
+identifiability does not guarantee numerical or statistical stability.
+For example the two JC families in Proposition~\ref{prop:balanced} can be
+continued to unequal compositions with their rates fixed as above and the
+required reverse-rate factor $g$. Their observations converge to the same
+balanced matrix while their distances converge to different values.
+
+An independent NumPy checker builds and diagonalizes the original full
+$4\times4$ reversible generator and enumerates the 16 joint states for
+each replacement. All 155 model roundtrips passed, including zero-rate
+boundaries still inside the theorem's spectral domain and
+$\omega=0.4999$. Maximum relative shape and distance errors were
+$3.93\cdot10^{-11}$ and $9.45\cdot10^{-12}$. Seven invalid-model checks
+passed, including a positive probability matrix satisfying the scalar
+constraint whose inverted generator has a negative cross rate. These tests
+check the executable, not the proof of the infinite-class theorem.
+
+The independent Palomar Challenge imports only Mathlib and copies the model
+definitions; Solution wrappers call the canonical proofs. A source checker
+verifies 43 signatures, definitions, wrappers and absence of development
+proof holes. The Challenge placeholders form the submission interface.
+\texttt{PROOF\_MAP.md} maps all eight numbered results and records the
+formal boundary stated above. No author endorsement, external submission,
+or kernel verification is claimed.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{nsb} M. Balaban, N. A. Bristy, A. Faisal, M. S. Bayzid, and S. Mirarab.
+Genome-wide alignment-free phylogenetic distance estimation under a no strand-bias model.
+\emph{Bioinformatics Advances} 2(1), vbac055 (2022).
+\href{https://doi.org/10.1093/bioadv/vbac055}{doi:10.1093/bioadv/vbac055}.
+\bibitem{gu96} X. Gu and W.-H. Li.
+A general additive distance with time-reversibility and rate variation among nucleotide sites.
+\emph{PNAS} 93(10), 4671--4676 (1996).
+\href{https://doi.org/10.1073/pnas.93.10.4671}{doi:10.1073/pnas.93.10.4671}.
+\bibitem{ws97} P. J. Waddell and M. A. Steel.
+General time-reversible distances with unequal rates across sites: mixing Gamma
+and inverse Gaussian distributions with invariant sites.
+\emph{Molecular Phylogenetics and Evolution} 8(3), 398--414 (1997).
+\href{https://doi.org/10.1006/mpev.1997.0452}{doi:10.1006/mpev.1997.0452}.
+\bibitem{wu10} J. Wu and E. Susko.
+Rate-variation need not defeat phylogenetic inference through pairwise sequence comparisons.
+\emph{Journal of Theoretical Biology} 263(4), 587--589 (2010).
+\href{https://doi.org/10.1016/j.jtbi.2009.12.022}{doi:10.1016/j.jtbi.2009.12.022}.
+\bibitem{yang12} B. Rannala, T. Zhu, and Z. Yang.
+Tail paradox, partial identifiability, and influential priors in Bayesian branch length inference.
+\emph{Molecular Biology and Evolution} 29(1), 325--335 (2012).
+\href{https://academic.oup.com/mbe/article/29/1/325/1749935}{Publisher article}.
+\bibitem{centro} M. Ardiyansyah, D. Kosta, and J. Roca-Lacostena.
+Embeddability of centrosymmetric matrices capturing the double-helix structure in natural and synthetic DNA.
+\emph{Journal of Mathematical Biology} (2023).
+\href{https://doi.org/10.1007/s00285-023-01895-8}{doi:10.1007/s00285-023-01895-8}.
+\end{thebibliography}
+\endgroup
+\end{document}

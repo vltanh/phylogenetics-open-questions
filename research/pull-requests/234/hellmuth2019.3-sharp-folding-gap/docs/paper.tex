@@ -1,0 +1,193 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\hyb}{\operatorname{h}}
+\newcommand{\opt}{\operatorname{opt}}
+\newcommand{\Fold}{\operatorname{Fold}}
+\newcommand{\Real}{\operatorname{Real}}
+\newcommand{\Reach}{\rightsquigarrow}
+\title{A sharp parsimony gap for terminal-arc folding of event-labeled gene trees}
+\author{The-Anh Vu-Le}
+\date{Research draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Hellmuth, Huber and Moulton construct a reconciling species network by passing from an event-labeled gene tree to a MUL-tree and folding its repeated-species terminal arcs. They ask how far the resulting networks can be from minimal, including under the number of hybrid vertices. For the multi-arc-free version of their construction, we give the sharp worst-case answer among inputs with positive optimum: on $s$ species the factor is $s$ and the additive error is $s-1$, for every $s\geq3$. Both equalities already occur for binary well-behaved inputs having exactly two genes per species, one duplication event, and otherwise only speciations. The folded output is itself binary, whereas a binary reconciling network with one hybrid is optimal. A direct path argument proves the lower bound over all finite multi-arc-free species networks, using the source's full reconciliation definition. The accompanying Lean proof scripts are complete drafts reviewed at source level; compilation and kernel checking have not been performed.
+\end{abstract}
+
+\section{Question and precise scope}
+
+We address question \texttt{hellmuth2019.3} in the Formal Phylogenetics catalogue, taken from the outlook of Hellmuth, Huber and Moulton~\cite{HHM}. Their construction has three distinct steps: the MUL-tree of their Definition~7 retains the gene-tree topology and relabels gene leaves by species; Definition~5 subdivides and identifies final arcs with the same repeated species label; Definition~10 replaces monochromatic terminal regions to obtain a multi-arc-free network $N^*$. Their Propositions~3 and~4 establish that $N^*$ is a valid reconciling network for a well-behaved input. Those feasibility results are background used here.
+
+Our result concerns that particular construction, denoted $\Fold^*$. It does not concern a procedure that identifies arbitrary isomorphic rooted subtrees. We count \emph{hybrid vertices}, not the sum of indegree excesses in an arbitrary nonbinary network. These counts agree for the binary networks in our extremal family.
+
+All minimizations in this paper range over \emph{finite multi-arc-free species networks}. Write $\hyb(N)$ for the number of vertices of indegree at least two, and write $\opt(G)$ for the minimum of $\hyb(N)$ over networks reconciling the input $G$. The source guarantees a feasible network for every well-behaved input. Our approximation statement is restricted to $\opt(G)\geq1$, so its ratio is defined.
+
+\begin{theorem}[Sharp positive-optimum gap]\label{thm:main}
+For every integer $s\geq3$, there is a binary well-behaved event-labeled gene tree $G_s$ on $s$ species such that:
+\begin{enumerate}
+\item each species occurs at exactly two gene leaves, the root is a duplication, and every other internal event is a speciation;
+\item $\Fold^*(G_s)$ is binary and has exactly $s$ hybrid vertices;
+\item $\opt(G_s)=1$, attained by a binary species network.
+\end{enumerate}
+Moreover, for every well-behaved input $G$ on $s$ species with $\opt(G)\geq1$,
+\[
+ \hyb(\Fold^*(G))\leq s\,\opt(G),\qquad
+ \hyb(\Fold^*(G))-\opt(G)\leq s-1.
+\]
+Both bounds are attained by $G_s$. Consequently the construction has no constant approximation guarantee on the positive-optimum class.
+\end{theorem}
+
+The theorem settles the worst-case hybrid-vertex approximation behavior of this specific construction. It does not solve minimum reconciliation-network optimization, characterize every output network, or assert anything about other folding choices. The infinite witness family also shows that the obstruction is not caused by large per-species copy numbers, nonbinary input events, or parallel arcs.
+
+\section{Networks and reconciliation}
+
+A species network here is a finite directed acyclic graph with a planted root of indegree zero and outdegree one. Its unique child has indegree one and outdegree at least two. Species labels bijectively identify the leaves, which have indegree one. Every other vertex has either indegree one and outdegree at least two, or indegree at least two and outdegree one. A network is binary when both degrees are at most two. Arcs have no multiplicity.
+
+We write $u\Reach v$ for reflexive directed reachability. A vertex $v$ \emph{separates} $x,y$ if there are distinct children $a,b$ of $v$ with $a\Reach x$ and $b\Reach y$. Write this relation as $\operatorname{Fork}(v;x,y)$. The paths may meet after leaving $v$.
+
+For precision, the source's $Q_N^2$ is indexed by $i\leq j$, so a binary speciation may use a child image twice. Thus the local speciation condition for child images $x,y$ is
+\begin{equation}\label{eq:spec}
+ \bigl(\operatorname{Fork}(v;x,x)\ \lor\
+       \operatorname{Fork}(v;x,y)\ \lor\
+       \operatorname{Fork}(v;y,y)\bigr),
+ \quad v\Reach x,\ v\ne x,\ v\Reach y,\ v\ne y.
+\end{equation}
+The reachability and inequality conditions are the source's strict ancestry requirement. Including the two self-separation alternatives matters when quantifying over arbitrary reconciling networks.
+
+An all-speciation binary tree is represented recursively by a species leaf or an ordered pair of such trees. Its realization maps a leaf to its species vertex and each pair to a vertex satisfying~\eqref{eq:spec} for the images of its two children. For an input with a single duplication root over two all-speciation trees $L,R$, a reconciliation consists of such realizations with roots $x,y$, and an actual network arc $(u,v)$ with $v\Reach x$ and $v\Reach y$. The duplication maps to that arc. These local conditions give the source's leaf, event, and ancestor constraints: paths concatenate along ancestry, each speciation step is strict, and the duplication arc lies strictly above both child images in the source's vertex--arc order. Conversely, restricting a source reconciliation to parent--child pairs yields exactly these conditions for this input class.
+
+For the source's well-behaved condition, every speciation child must have another child with a different descendant species set. For binary trees this says precisely that the two child species sets are unequal. The gene leaves are distinct occurrences even when they have the same species label.
+
+\section{The universal upper bound}
+
+\begin{lemma}[Terminal hybrid bound]\label{lem:terminal}
+Let $N$ be a species network on $s$ species. If the unique child of every hybrid is a species leaf, then $\hyb(N)\leq s$.
+\end{lemma}
+\begin{proof}
+Map every hybrid to its leaf child. If two hybrids mapped to the same leaf, that leaf would have at least two parents, contradicting leaf indegree one. This map is injective.
+\end{proof}
+
+The hypothesis holds for the output of the source construction. In Definition~5, all new hybrid vertices are directly above species leaves; retained internal MUL-tree vertices keep indegree one. Definition~10 removes monochromatic terminal regions and either attaches the corresponding leaf directly to its unique boundary parent or creates a single new hybrid directly above the leaf. Surviving vertices acquire no new incoming arcs except those specified for the new terminal hybrid. Thus the terminal-hybrid property is preserved. Propositions~3 and~4 of~\cite{HHM} supply network validity and reconciliation feasibility; no optimality conclusion from that paper is being assumed.
+
+If $\opt(G)\geq1$, Lemma~\ref{lem:terminal} gives
+\[
+ \hyb(\Fold^*(G))\leq s\leq s\,\opt(G),\qquad
+ \hyb(\Fold^*(G))-\opt(G)\leq s-1.
+\]
+The formal theorem \texttt{terminal\_factor} states these arithmetic bounds for every valid network with terminal hybrids and every positive comparison count. Consequently its graph bound is broader than the particular folding output.
+
+\section{A family attaining both bounds}
+
+Let $k=s-3\geq0$, with species $A,B,C,D_0,\ldots,D_{k-1}$. Start with
+\[
+ T_0=((A,B),C),\qquad T_1=(A,(B,C)).
+\]
+Every internal vertex of both trees is a speciation. Define
+\[
+ P_{i,k}=T_i,\qquad P_{i,j}=(D_j,P_{i,j+1})\quad(0\leq j<k).
+\]
+The gene tree $G_s$ has a duplication root with children $P_{0,0}$ and $P_{1,0}$. Every species appears once in each child subtree. At each core speciation the two child species sets differ. At an added outgroup speciation, $A$ belongs to the comb child but not to its $D_j$ leaf sibling, so these sets also differ. This proves the binary, copy-count and well-behaved claims.
+
+\begin{lemma}[The folded network]\label{lem:fold}
+The terminal-arc fold of $G_s$ is a binary multi-arc-free network with exactly $s$ hybrids, one immediately above each species leaf. Its Definition~10 cleanup is isomorphic to itself, and it reconciles $G_s$.
+\end{lemma}
+\begin{proof}
+Retain the duplication root, the two copies of every speciation vertex, and the added planted root. For each species $X$, replace its two gene-leaf occurrences by one hybrid $h_X$ and one leaf $X$. The two original occurrence parents become the two parents of $h_X$, and add $h_X\to X$. The occurrence parents lie in different copies, so they are distinct. Every retained internal gene vertex has two distinct children after folding: a terminal hybrid and an internal child, or two hybrids with different species labels. Hence there are no parallel arcs and all non-planted internal degrees are binary. A rank increasing from the planted root through the two combs, crowns, cherries, hybrids and leaves certifies acyclicity.
+
+Each retained internal gene vertex has at least two species below it. Therefore the only non-leaf vertices with a singleton descendant species set $\{X\}$ are the $h_X$. The cleanup replaces each such vertex by a new hybrid with the same two parents and the same leaf child, giving an isomorphic graph.
+
+Map each speciation to its retained copy and each gene leaf to its species leaf. Distinct child branches give cross-child separation; a terminal branch continues through $h_X$. Map the duplication to the planted arc above its retained vertex. These maps satisfy all reconciliation conditions. There are exactly $s$ hybrid vertices.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.5cm,y=1.0cm,>=Stealth,
+ dot/.style={circle,fill,inner sep=1.7pt},labelnode/.style={inner sep=2pt}]
+\node[dot,label=right:{$\rho$}] (r) at (0,3.6) {};
+\node[dot,label=right:{$v$}] (v) at (0,2.8) {};
+\node[dot,label=left:{$p$}] (p) at (-1,1.8) {};
+\node[dot,label=right:{$q$}] (q) at (1,1.8) {};
+\node[dot,label=right:{$h$}] (h) at (0,0.9) {};
+\node[labelnode] (a) at (-1,0) {$A$};
+\node[labelnode] (b) at (0,0) {$B$};
+\node[labelnode] (c) at (1,0) {$C$};
+\draw[->] (r)--(v); \draw[->] (v)--(p); \draw[->] (v)--(q);
+\draw[->] (p)--(a); \draw[->] (q)--(c);
+\draw[->] (p)--(h); \draw[->] (q)--(h); \draw[->] (h)--(b);
+\end{tikzpicture}
+\caption{The optimal base network. The $AB$ speciation maps to $p$, the $BC$ speciation to $q$, and both triple roots to $v$. The duplication maps to $(\rho,v)$. Shared outgroups are attached in a comb above $v$.}
+\label{fig:one}
+\end{figure}
+
+\begin{lemma}[A one-hybrid reconciliation]\label{lem:witness}
+There is a binary species network reconciling $G_s$ with exactly one hybrid.
+\end{lemma}
+\begin{proof}
+For the three core species use Figure~\ref{fig:one}, with arcs
+\[
+ \rho\to v,\quad v\to p,q,\quad p\to A,h,\quad q\to C,h,\quad h\to B.
+\]
+The cherry $(A,B)$ realizes at $p$, the cherry $(B,C)$ at $q$, and both triple roots realize at $v$. Each uses cross-child separation. For $j=k-1,\ldots,0$, add a new vertex whose children are $D_j$ and the previous top, keeping a planted root above the final top. Both copies of the outgroup comb map to this common comb. Map the duplication to the planted root arc. The only hybrid remains $h$.
+\end{proof}
+
+\section{Why no tree can reconcile the family}
+
+\begin{lemma}[The unique-parent obstruction]\label{lem:obstruction}
+No finite valid species network with zero hybrids reconciles $G_s$.
+\end{lemma}
+\begin{proof}
+Zero hybrids imply that each vertex has at most one parent. First, if two vertices reach a common target, they are comparable by reachability. To see this, induct backward along the two paths: whenever both paths have a final edge into the same target, their penultimate vertices agree by the unique-parent property.
+
+Distinct children of a vertex are incomparable. Indeed, a path from one child to the other would either identify the children or, by looking at its final edge, give a path back to their parent. The latter contradicts acyclicity. More generally, if a vertex separates $x,y$, then $x,y$ are incomparable: a path from one to the other would make the two first children ancestors of a common target and hence comparable. In particular self-separation is impossible. Thus all three alternatives in~\eqref{eq:spec} reduce to the cross-child one in a zero-hybrid network.
+
+A realization of $((A,B),C)$ therefore has a vertex $u$ reaching $A$ and $B$, but not $C$: the image of its $AB$ child is incomparable with $C$. A realization of $(A,(B,C))$ similarly has a vertex $w$ reaching $B$ and $C$, but not $A$. Since $u$ and $w$ both reach $B$, they are comparable. If $u\Reach w$, then $u\Reach C$, a contradiction. If $w\Reach u$, then $w\Reach A$, also a contradiction.
+
+Finally, a realization of a padded tree restricts recursively to a realization of its core triple. A reconciliation of $G_s$ would supply both core realizations, yielding the contradiction above.
+\end{proof}
+
+Lemma~\ref{lem:witness} and Lemma~\ref{lem:obstruction} give $\opt(G_s)=1$. Lemma~\ref{lem:fold} then gives ratio $s$ and additive error $s-1$, completing Theorem~\ref{thm:main}. The lower bound uses literal paths and the full source speciation rule; it does not assume a triplet-display characterization of network reconciliation.
+
+\section{Formal correspondence and checks}
+
+The Lean project represents networks by finite vertex types, explicit parent and child lists, species-leaf maps and increasing ranks. Its validity certificate checks that lists are duplicate-free and mutually consistent, and verifies every required degree condition. Thus the hybrid count is the count of actual vertices of indegree at least two. The two graph families are given by closed-form adjacency lists for every natural number $k$, not by bounded enumeration.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.43\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}}
+\toprule
+Paper statement & Lean declaration in namespace \texttt{FoldingGap} \\
+\midrule
+Lemma~\ref{lem:terminal}, universal bounds & \texttt{terminal\_bound}, \texttt{terminal\_factor} \\
+Input copy counts and well-behavedness & \texttt{exactly\_two\_copies}, \texttt{input\_well\_behaved} \\
+Lemma~\ref{lem:fold}, concrete graph and reconciliation & \texttt{folded\_valid}, \texttt{folded\_binary}, \texttt{folded\_terminal}, \texttt{folded\_hybrid\_count}, \texttt{folded\_reconciliation} \\
+Lemma~\ref{lem:witness} & \texttt{witness\_valid}, \texttt{witness\_binary}, \texttt{witness\_hybrid\_count}, \texttt{witness\_reconciliation} \\
+Lemma~\ref{lem:obstruction}, exact optimum & \texttt{positive\_lower\_bound}, \texttt{optimum\_one} \\
+Theorem~\ref{thm:main}, sharp family & \texttt{sharp\_terminal\_gap} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The source's general MUL-tree construction and cleanup are not reimplemented as a generic Lean algorithm. Their application to this family is represented by the explicit folded graph, and the paper identifies the graph with the source output directly. The broad upper bound is formalized under the terminal-hybrid property, with its application to $N^*$ justified in Section~3 from the source definitions. These interfaces are recorded explicitly in the submission metadata.
+
+An independent Python check constructs the actual gene occurrence tree, performs terminal-arc identification and the source's monochromatic cleanup, validates graph degrees and acyclicity, and searches the full binary reconciliation relation. All cases from $s=3$ through $s=15$ pass, and all three rooted binary trees on the base species fail to reconcile both triples. These finite checks support the implementation; the arbitrary-size results use the proofs above and their Lean drafts. No Lean compiler, kernel checker, Comparator or Nanoda run is claimed. The package contains standalone Challenge statements, complete Solution scripts, synchronized shared definitions, metadata and an audit entry point.
+
+\paragraph{Acknowledgements and status.}
+This draft and its proof scripts were prepared with AI assistance. The mathematics and definition correspondence received independent agent review; no human line-by-line review or Lean compilation has been performed. Original-author endorsement has not been requested. The result is a research draft, not a certified solution or a claim to have resolved the entire outlook question.
+
+\begin{thebibliography}{9}
+\bibitem{HHM}
+M.~Hellmuth, K.~T.~Huber and V.~Moulton.
+Reconciling event-labeled gene trees with MUL-trees and species networks.
+\emph{Journal of Mathematical Biology} \textbf{79} (2019), 1885--1925.
+\href{https://doi.org/10.1007/s00285-019-01414-8}{doi:10.1007/s00285-019-01414-8}.
+Author version: \href{https://ueaeprints.uea.ac.uk/id/eprint/71822/1/paper.pdf}{University of East Anglia repository}.
+\end{thebibliography}
+\end{document}

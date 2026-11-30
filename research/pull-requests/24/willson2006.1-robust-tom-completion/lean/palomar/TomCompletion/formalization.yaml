@@ -1,0 +1,193 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Robust reconstruction of tree-like originating-weight networks by pair completion"
+  description: >-
+    A uniform reconstruction guarantee for every finite TOM network with observed root,
+    leaves, and all outdegree-one vertices. If each positive originating weight is at
+    least lambda and the uniform distance error epsilon satisfies 6 epsilon < lambda,
+    pair completion recovers every vertex, observed label, ancestor relation, and arc.
+    Clipped originating-weight estimates have error at most 3 epsilon at one-parent
+    vertices and 6 epsilon at two-parent vertices. Zero-weight hybrids are allowed.
+    The development proves the source symmetric-difference distance bridge, strict
+    depth separation, pair coverage, six-min completion, and every classification step.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["05C85", "06A06", "92D15"]
+
+sources:
+  - title: "Robust reconstruction of tree-like originating-weight networks by pair completion"
+    authors:
+      - "The-Anh Vu-Le"
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/research/network-estimation-round2-2026-11-29/willson2006.1-robust-tom-completion"
+    relationship: other
+    note: "The accompanying docs/paper.pdf; all seven numbered mathematical results are formalized. The Python implementation and arithmetic-operation count are separately explained artifacts."
+  - title: "Unique reconstruction of tree-like phylogenetic networks from distances between leaves"
+    authors:
+      - "Stephen J. Willson"
+    id: "doi:10.1007/s11538-005-9044-x"
+    type: article
+    location: "Bulletin of Mathematical Biology 68 (2006), 919-944"
+    relationship: background
+    note: "Defines TOM networks and the observed base, proves exact reconstruction, and requests theoretical robustness results in the introduction, p. 923. The source graph is represented by its finite ancestry order and cover arcs."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Every numbered mathematical result of the accompanying paper: pair coverage,
+    the originating-distance identity and positive depth gap, exact six-min
+    completion and perturbation bounds, kernel identity/ancestry/cover classification,
+    complete source-level robust reconstruction with 6 epsilon < lambda, observed
+    labels, representative-height accuracy, local origin formulas, clipped weight
+    errors and preserved positivity, and the estimated-height parent scan lemmas.
+    The source directed graph is expressed as a finite meet-semilattice whose arcs
+    are covers; the equivalence of this presentation with the source text is explained
+    mathematically. No graph parsing, Python extraction, operation-count semantics,
+    or bibliographic-priority claim is formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        A parallel research agent selected Willson's robustness problem, checked the
+        original source and later literature, developed the pair completion and
+        threshold argument, wrote and compiled the Lean proof, implemented independent
+        exact-rational source-graph checks, and prepared the paper and Palomar package.
+        The coordinating agent reviewed the source assumptions and reconstruction
+        constants and independently checked the efficient parent-scan argument.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared Linux executor and clean GitHub CI"
+      prompting_notes: "Solve other network-estimation open problems with substantive progress, verified Lean proofs matching the paper, a reference-layout package, and a pull request."
+  spend_usd: "not tracked"
+  notes: >-
+    AI-generated research draft with no external mathematical review. Kernel audits
+    permit only propext, Quot.sound, and Classical.choice. The 22 deliberate Challenge
+    placeholders are excluded from the zero-sorry status of the library and Solution.
+    The Challenge imports only the theorem-free common Defs module, never the proofs.
+
+fidelity:
+  divergences: >-
+    None for the numbered mathematical statements: the Lean statements and proofs
+    implement the paper's finite ancestry-order model and arguments. The accompanying
+    Python program is experimentally checked, not extracted or verified as executable
+    code in Lean. The complexity explanation is not a formal cost-semantics theorem.
+
+review:
+  status: self-assessed
+  reviewers:
+    - "none"
+  notes: >-
+    The writing agent compared every paper theorem with the Lean statements; the
+    coordinating agent reviewed source hypotheses, strict endpoints, zero-weight
+    hybrids, and the parent-scan argument. No person has reviewed the proof line by line.
+
+alignment:
+  namespace: "TomCompletionChallenge"
+  statements:
+    - source: "Lemma 1: pair coverage"
+      lean: "TomCompletionChallenge.pair_coverage"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Lemma 2: source distance identity"
+      lean: "TomCompletionChallenge.originDistance_eq"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Lemma 2: zero root depth"
+      lean: "TomCompletionChallenge.depth_bot"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Lemma 2: strict depth gap, including zero-weight hybrids"
+      lean: "TomCompletionChallenge.depth_rankGap"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Proposition 3: exact six-min completion"
+      lean: "TomCompletionChallenge.common_exact"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Proposition 3: six-min perturbation bound"
+      lean: "TomCompletionChallenge.common_close"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Proposition 3: completed-distance error"
+      lean: "TomCompletionChallenge.completedDistance_close"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Proposition 3: ancestry-slack error"
+      lean: "TomCompletionChallenge.ancestralSlack_close"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Proposition 3: exact rooted overlap"
+      lean: "TomCompletionChallenge.overlap_exact"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Proposition 3: rooted-overlap error"
+      lean: "TomCompletionChallenge.overlap_close"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Theorem 4: kernel classification"
+      lean: "TomCompletionChallenge.kernel_reconstruction"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Theorem 5: robust source-model reconstruction"
+      lean: "TomCompletionChallenge.tom_reconstruction"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Theorem 5: observed labels"
+      lean: "TomCompletionChallenge.observed_labels"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Theorem 6: arbitrary representative-height accuracy"
+      lean: "TomCompletionChallenge.representative_height_error"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Theorem 6: one-parent originating-weight formula"
+      lean: "TomCompletionChallenge.one_parent_origin"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Theorem 6: two-parent originating-weight formula"
+      lean: "TomCompletionChallenge.two_parent_origin"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Theorem 6: clipped one-parent weight error"
+      lean: "TomCompletionChallenge.tom_one_parent_weight_error"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Theorem 6: clipped two-parent weight error"
+      lean: "TomCompletionChallenge.tom_two_parent_weight_error"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Theorem 6: preserved positivity"
+      lean: "TomCompletionChallenge.recovered_positive"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Lemma 7: strict estimated-height order"
+      lean: "TomCompletionChallenge.estimated_height_strictMono"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Lemma 7: first parent scan"
+      lean: "TomCompletionChallenge.maximal_height_parent"
+      module: "TomCompletion.Solution"
+      status: proved
+    - source: "Lemma 7: second parent scan"
+      lean: "TomCompletionChallenge.second_parent_selection"
+      module: "TomCompletion.Solution"
+      status: proved
+
+acknowledgements: "Lean 4 and Mathlib."

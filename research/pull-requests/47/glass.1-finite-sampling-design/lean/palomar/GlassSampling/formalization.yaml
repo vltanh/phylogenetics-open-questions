@@ -1,0 +1,248 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: v0.4
+project:
+  name: Exact finite sampling design for GLASS on rooted triples
+  description: Constructive triangular Kingman spectra, exact signed exponential-polynomial
+    integration and arbitrary-locus convolution, with an actual-state six-sequence
+    budget phase boundary. Partial resolution of glass.1 for rooted triples with arbitrary
+    positive counts and exactly known gene times.
+  authors:
+  - OpenAI Codex (agent-generated research draft)
+  license: Apache-2.0
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.PR
+  - cs.DS
+  msc2020:
+  - 92D15
+  - 60J28
+  - 68W30
+sources:
+- title: Exact finite sampling design for GLASS on rooted triples
+  authors:
+  - OpenAI Codex
+  type: original-proof
+  location: docs/paper.tex; numbered results 1–6
+  relationship: formalizes
+  note: Finite algebraic and exact-design results are matched by Lean targets. MSC
+    probability-space construction and stochastic-process identification are explicit
+    external boundaries, not axioms of the Lean library.
+- title: 'Incomplete lineage sorting: consistent phylogeny estimation from multiple
+    loci'
+  authors:
+  - Elchanan Mossel
+  - Sebastien Roch
+  id: doi:10.1109/TCBB.2008.66
+  type: article
+  location: Section 5; multiple alleles versus multiple loci
+  relationship: background
+  note: Original finite-sampling question; statistical consistency and asymptotic
+    allele saturation are prior work.
+  author_endorsement: not-contacted
+- title: The probability of topological concordance of gene trees and species trees
+  authors:
+  - Noah A. Rosenberg
+  id: doi:10.1006/tpbi.2001.1568
+  type: article
+  location: Sections 3 and 4.2
+  relationship: background
+  note: Arbitrary-count single-locus triple laws and adverse effects of increasing
+    only the outgroup sample are explicitly credited as prior work.
+  author_endorsement: not-contacted
+- title: 'iGLASS: an improvement to the GLASS method for estimating species trees
+    from gene trees'
+  authors:
+  - Ethan M. Jewett
+  - Noah A. Rosenberg
+  id: doi:10.1089/cmb.2011.0231
+  type: article
+  location: Sections 3.1–3.3; equations 6–12; Appendix A
+  relationship: background
+  note: Existing two-taxon first-crossing distribution and independent-locus products;
+    not claimed as new here.
+  author_endorsement: not-contacted
+- title: 'An analytical comparison of multilocus methods under the multispecies coalescent:
+    the three-taxon case'
+  authors:
+  - Sebastien Roch
+  id: https://psb.stanford.edu/psb-online/proceedings/psb13/roch.pdf
+  type: article
+  location: Section 3.2
+  relationship: background
+  note: Known one-allele error law (2/3) exp(-L t), used as a benchmark.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: All numbered finite-algebra and design statements in the draft paper; general
+    constructive triangular solver and uniqueness; actual three-colour rates; improper
+    integrals; finite-list convolution; actual root-race budget examples. Full MSC
+    process semantics, sampling consistency and runtime-cost verification are not
+    formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+  - declaration: GlassSampling.build_spec
+    file: lean/GlassSampling/Algebra.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GlassSampling/comparator.json
+  - declaration: GlassSampling.kingman_spectral_family
+    file: lean/GlassSampling/Model.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GlassSampling/comparator.json
+  - declaration: GlassSampling.multilocus_formula
+    file: lean/GlassSampling/Spectra.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GlassSampling/comparator.json
+  - declaration: GlassSampling.doubled_formula
+    file: lean/GlassSampling/Design.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GlassSampling/comparator.json
+  - declaration: GlassSampling.finite_budget_reversal
+    file: lean/GlassSampling/Design.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GlassSampling/comparator.json
+  - declaration: GlassSampling.phase_unique_root
+    file: lean/GlassSampling/Design.lean
+    sorry_count: 0
+    comparator_config: lean/palomar/GlassSampling/comparator.json
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel research agents; primary literature review; exact Python
+      arithmetic with an independent path and joint-state oracle; Lean source review
+      without compilation.
+    prompting_notes: Continue with other theoretical ILS questions, prioritize practical
+      algorithms and broad cases, provide a draft paper, matching Lean draft and Palomar
+      package, and make a new PR.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+  notes: The user requested no compilation. No Lean compiler, kernel audit, comparator,
+    or Palomar submission has been run. Source-only axiom dependency expectations
+    have not been represented as measured dependencies.
+fidelity:
+  divergences: Partial result for rooted triples, arbitrary finite counts and loci,
+    common root clock, and exact gene times. The draft does not claim the full arbitrary-species-tree
+    problem is settled. Prior one-locus and two-taxon laws are credited. Every numbered
+    algebraic result has matching hypotheses; standard MSC interpretation is separated
+    from those formal statements.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex research and independent source-review agents
+  notes: Mathematical and source-elaboration review only. Exact independent Python
+    checks pass. No human peer review or external novelty endorsement; no Lean compilation
+    or kernel verification.
+alignment:
+  namespace: GlassSamplingChallenge
+  status: source-reviewed-uncompiled
+  statements:
+  - source: 'Theorem 1: constructive spectra'
+    lean: GlassSamplingChallenge.build_spec
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Theorem 1: uniqueness'
+    lean: GlassSamplingChallenge.backward_unique
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Theorem 2: integer Kingman exponent'
+    lean: GlassSamplingChallenge.count_rate
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Theorem 2: actual cause rates'
+    lean: GlassSamplingChallenge.rate_partition
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Theorem 2: all-count instantiation'
+    lean: GlassSamplingChallenge.kingman_spectral_family
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Theorem 2: unnormalized root mixtures'
+    lean: GlassSamplingChallenge.weighted_conserves
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Theorem 2: root-mixture support'
+    lean: GlassSamplingChallenge.weighted_vanishes
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Theorem 3: mass accounting'
+    lean: GlassSamplingChallenge.area_euler
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Theorem 3: signed spectral integral'
+    lean: GlassSamplingChallenge.area_integral
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Section 3: exponential substitution'
+    lean: GlassSamplingChallenge.trace_derivative
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Theorem 3: arbitrary-locus evaluator'
+    lean: GlassSamplingChallenge.multilocus_formula
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Theorem 3: convolution degree bound'
+    lean: GlassSamplingChallenge.join_degree
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Proposition 4: pathwise outgroup comparison'
+    lean: GlassSamplingChallenge.outgroup_extension
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Proposition 4: actual root-race specialization'
+    lean: GlassSamplingChallenge.rootRescue_outgroup
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Proposition 4: unrestricted outgroup count'
+    lean: GlassSamplingChallenge.outgroup_rescue_exact
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Proposition 4: strict root-race decrease'
+    lean: GlassSamplingChallenge.outgroup_rescue_decreases
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Proposition 5: actual root-state values'
+    lean: GlassSamplingChallenge.small_rescue_table
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Proposition 5: no-crossing forward system'
+    lean: GlassSamplingChallenge.two_allele_forward
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Proposition 5: polynomial-state correspondence'
+    lean: GlassSamplingChallenge.abPoly_eval
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Theorem 6: actual-state error polynomial'
+    lean: GlassSamplingChallenge.doubled_formula
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Theorem 6: exact budget difference'
+    lean: GlassSamplingChallenge.budget_phase
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Theorem 6: strict positive-branch reversal'
+    lean: GlassSamplingChallenge.finite_budget_reversal
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Theorem 6: phase monotonicity'
+    lean: GlassSamplingChallenge.phase_strictAnti
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Theorem 6: exact root isolation'
+    lean: GlassSamplingChallenge.phase_unique_root
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+  - source: 'Theorem 6: sharp sign criterion'
+    lean: GlassSamplingChallenge.phase_sign
+    module: GlassSampling.Solution
+    status: source-reviewed-uncompiled
+acknowledgements: Lean 4, Mathlib, and the authors of the explicitly credited prior
+  coalescent literature.

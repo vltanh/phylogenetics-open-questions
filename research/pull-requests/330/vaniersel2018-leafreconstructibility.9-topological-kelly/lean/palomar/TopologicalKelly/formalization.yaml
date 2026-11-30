@@ -1,0 +1,184 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A topological Kelly identity for phylogenetic leaf decks"
+  description: >-
+    Claimed explicit answer to the Kelly-analogue question of van Iersel and
+    Moulton. Indexed edge subsets are counted when every degree-one vertex
+    of the selected subgraph is a host leaf. Their topological pattern counts
+    satisfy sum_x c_H(N_x) = (n-k)c_H(N), where k is the terminal count.
+    The proof includes an explicit support bijection across degree-two
+    suppression, primitive extraction of deletion charts, and the global
+    finite incidence count. This is a source-reviewed, uncompiled Lean draft;
+    elaboration, kernel checking, the axiom audit, and Comparator were not run.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["05C60", "05C30", "92D15"]
+
+sources:
+  - title: "A topological Kelly identity for phylogenetic leaf decks"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/research/induced-kelly-2018-9-20261129/vaniersel2018-leafreconstructibility.9-topological-kelly"
+    relationship: other
+    note: "Accompanying docs/paper.tex and docs/paper.pdf; research and writing assisted by OpenAI Codex agents. Claimed result, pending independent review."
+  - title: "Leaf-Reconstructibility of Phylogenetic Networks"
+    authors: ["Leo van Iersel", "Vincent Moulton"]
+    id: "doi:10.1137/17M1111930"
+    type: article
+    location: "SIAM Journal on Discrete Mathematics 32 (2018)"
+    relationship: background
+    note: "Remark 2 asks for an analogue of Kelly's lemma. This package gives an explicit topological support-count analogue, retaining parallel edges in cards."
+    author_endorsement: not-contacted
+  - title: "Not all phylogenetic networks are leaf-reconstructible"
+    authors: ["Péter L. Erdős", "Leo van Iersel", "Mark Jones"]
+    id: "doi:10.1007/s00285-019-01405-9"
+    type: article
+    location: "Journal of Mathematical Biology 79 (2019), 1623–1638"
+    relationship: background
+    note: "Explains why the positive counting analogue must not be confused with general reconstruction of networks. No theorem from this paper is a proof premise."
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Source-reviewed proof draft of the local support bijections, terminal and
+    topology preservation, weighted finite double count, host/card coordinate
+    bridge, primitive leaf-chart extraction, invariance of support counts
+    under series subdivision, full leaf-Kelly identity, and proper-terminal
+    reconstruction formula. The primitive main theorem assumes only loop-free
+    endpoint incidences and distinguished degree-one vertices. Challenge and
+    Solution signatures and primitive definitions match exactly by a source
+    synchronization check. There are no library or Solution proof holes or
+    added axioms. No Lean elaboration, kernel check, executed axiom audit,
+    Comparator run, or Palomar acceptance is claimed.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "TopologicalKelly.primitive_leaf_kelly"
+      file: "TopologicalKelly/Main.lean"
+      sorry_count: 0
+      comparator_config: "palomar/TopologicalKelly/comparator.json"
+      literature_dependencies: []
+    - declaration: "TopologicalKelly.subdivision_pattern_count"
+      file: "TopologicalKelly/Subdivision.lean"
+      sorry_count: 0
+      comparator_config: "palomar/TopologicalKelly/comparator.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        A main research agent audited repository history and literature. A
+        question agent developed the support-bijection proof and wrote the
+        manuscript, source draft, independent enumeration, and package.
+        A second question agent supplied primitive chart extraction and
+        independently reviewed the complete proof source. The root agent
+        reviewed scope and mathematical fidelity. No Lean compilation was run.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "managed Linux workspace"
+      prompting_notes: >-
+        Choose previously unapproached long-standing theoretical questions
+        from Induced subtrees and decks; pursue useful results and provide
+        a paper, matching source-reviewed Lean draft, and Palomar package.
+  spend_usd: "not tracked"
+  notes: >-
+    The user requested the investigation and package. AI agents wrote and
+    reviewed the argument and source. No human line-by-line review is claimed.
+    The graph checker passed 355 hosts, 132707 support pairs, and 33595 pattern
+    entries. Standard permitted axioms are listed in Comparator configuration;
+    their actual theorem dependencies have not been audited by Lean.
+
+fidelity:
+  divergences: >-
+    The numbered mathematical incidence and transport results have the same
+    proof structure and hypotheses after the explicit endpoint representation
+    described in the paper. Primitive extraction may use an unsuppressed card;
+    a separate support-bijection theorem proves suppression invariance. The
+    interpretation for isomorphic decks and finite grouping into unlabelled
+    pattern types are prose consequences, not separate submitted Lean
+    endpoints. equal_decks_equal_counts assumes equality of computed card
+    counts, as explicitly stated in the paper. All formal proofs remain
+    uncompiled drafts.
+
+review:
+  status: self-assessed
+  reviewers: ["OpenAI Codex agents; no human reviewer"]
+  notes: >-
+    Independent agent review checked the geometry-to-count bridge, fresh
+    subdivision vertices, fixed terminal names, indexed parallel edges,
+    cyclic components, exact statement copies, and explicit draft status.
+    See docs/source-review.md and SUBMISSION.md. The source check is syntactic,
+    not evidence of elaboration or kernel verification.
+
+alignment:
+  namespace: "TopologicalKellyChallenge"
+  status: "source-reviewed, uncompiled"
+  statements:
+    - source: "Forced pairing lemma"
+      lean: "TopologicalKellyChallenge.synchronized"
+      module: "TopologicalKelly.Solution"
+      status: "draft proof; uncompiled"
+    - source: "Support transport: terminal set preservation"
+      lean: "TopologicalKellyChallenge.expand_used"
+      module: "TopologicalKelly.Solution"
+      status: "draft proof; uncompiled"
+    - source: "Support transport: topological type preservation"
+      lean: "TopologicalKellyChallenge.expand_topological"
+      module: "TopologicalKelly.Solution"
+      status: "draft proof; uncompiled"
+    - source: "Terminal-forgetting invariant"
+      lean: "TopologicalKellyChallenge.unlabelled_pattern_invariant"
+      module: "TopologicalKelly.Solution"
+      status: "draft proof; uncompiled"
+    - source: "Weighted finite incidence identity"
+      lean: "TopologicalKellyChallenge.weighted_double_count"
+      module: "TopologicalKelly.Solution"
+      status: "draft proof; uncompiled"
+    - source: "Host/card count correspondence"
+      lean: "TopologicalKellyChallenge.chart_count"
+      module: "TopologicalKelly.Solution"
+      status: "draft proof; uncompiled"
+    - source: "Primitive geometric chart extraction"
+      lean: "TopologicalKellyChallenge.leaf_chart_exists"
+      module: "TopologicalKelly.Solution"
+      status: "draft proof; uncompiled"
+    - source: "Suppression of a raw card preserves all support counts"
+      lean: "TopologicalKellyChallenge.subdivision_pattern_count"
+      module: "TopologicalKelly.Solution"
+      status: "draft proof; uncompiled"
+    - source: "Topological leaf Kelly identity"
+      lean: "TopologicalKellyChallenge.leaf_kelly_identity"
+      module: "TopologicalKelly.Solution"
+      status: "draft proof; uncompiled"
+    - source: "Proper-terminal reconstruction formula"
+      lean: "TopologicalKellyChallenge.leaf_kelly_reconstruction"
+      module: "TopologicalKelly.Solution"
+      status: "draft proof; uncompiled"
+    - source: "Independence of geometric card representative"
+      lean: "TopologicalKellyChallenge.chart_independence"
+      module: "TopologicalKelly.Solution"
+      status: "draft proof; uncompiled"
+    - source: "Primitive graph form of the main theorem"
+      lean: "TopologicalKellyChallenge.primitive_leaf_kelly"
+      module: "TopologicalKelly.Solution"
+      status: "draft proof; uncompiled"
+    - source: "Numerical reconstruction from equal card-pattern counts"
+      lean: "TopologicalKellyChallenge.equal_decks_equal_counts"
+      module: "TopologicalKelly.Solution"
+      status: "draft proof; uncompiled"
+
+acknowledgements: "Lean 4, Mathlib, and the original phylogenetic-network reconstruction authors."

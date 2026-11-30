@@ -1,0 +1,354 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,hyperref}
+\setlength{\emergencystretch}{2em}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\emp}{\varnothing}
+\newcommand{\parn}{\operatorname{par}}
+\newcommand{\Next}{\operatorname{Next}}
+\newcommand{\Out}{\operatorname{OutsideNext}}
+\title{Quadratic reconstruction and consensus\protect\\for compressed 1-nested networks}
+\author{The-Anh Vu-Le}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Huber, Moulton and Spillner encode a compressed 1-nested network on $n$ taxa
+by a compatible system of at most $3n-2$ set pairs. Their consensus algorithm
+takes $O(tn^2+n^3)$ time for $t$ input networks, with the cubic term arising
+from reconstruction of a Hasse diagram. We give a deterministic
+$O(Mn+M+n)$ reconstruction algorithm for a compatible system of $M$ pairs.
+A descending cardinality scan maintains one pointer per taxon; fibre minima
+then determine all Hasse parents and all missing one-sided-cycle arcs.
+The output is exactly the authors' canonical directed graph, including its
+vertex labels. Their complete consensus algorithm consequently takes
+$O(tn^2)$ time, with unchanged consensus thresholds and output. The new
+graph identities are accompanied by a source-reviewed, uncompiled Lean
+draft and an executable implementation checked against the literal source
+construction on 416 compatible systems.
+\end{abstract}
+
+\section{Problem and precise input}
+
+The question \texttt{huber2023-computing.3} asks whether the running time of
+Algorithm~1 of Huber, Moulton and Spillner~\cite{HMS} can be improved, in
+particular by computing the reconstructed network $N(\cS)$ in $O(n^2)$ time.
+We answer this algorithmic question for every compatible input covered by
+their reconstruction theorem.
+
+Let $X$ be a taxon set of size $n\ge1$. A set pair $p=(S_p,H_p)$ has
+$\emp\ne S_p\subseteq X$ and $S_p\cap H_p=\emp$; put $C_p=S_p\cup H_p$.
+Let $\cS$ be a set of $M$ distinct pairs. Following Definition~8 of
+\cite{HMS}, for distinct $p,q$ put $p<q$ if
+\begin{equation}\label{eq:order}
+ C_p\subseteq S_q,\qquad C_p\subseteq H_q,\qquad\text{or}\qquad
+ S_p\subsetneq S_q\ \text{ and }\ H_p=H_q\ne\emp.
+\end{equation}
+This is a strict partial order~\cite[Lemma~9]{HMS}. The input promise is
+exactly Definition~10 of~\cite{HMS}:
+\begin{enumerate}[label=\textup{(NC\arabic*)},leftmargin=18mm,itemsep=2pt]
+\item $(X,\emp)\in\cS$.
+\item $(\{x\},\emp)\in\cS$ for every $x\in X$.
+\item $H_p\ne\emp$ implies $(H_p,\emp)\in\cS$.
+\item For distinct $p,q$, precisely one of $p<q$, $q<p$,
+      $C_p\cap C_q=\emp$, or $S_p\cap S_q=\emp$ and $H_p=H_q\ne\emp$ holds.
+\item There are no $p,q,r$ with $H_p=H_q=H_r\ne\emp$, $S_p\cap S_q=\emp$,
+      and either $S_p\cup S_q\subseteq S_r$ or
+      $(S_p\cup S_q)\cap S_r=\emp$.
+\end{enumerate}
+
+The Hasse graph $D(\cS)$ has an arc $q\to p$ exactly when $p<q$ has no
+intermediate pair. We call $(H,\emp)$ a \emph{head} if the fibre
+$\{p:H_p=H\}$ is nonempty. Such $H$ is nonempty. The source reconstruction
+adds the missing side of a one-sided cycle as follows. If a head $h$ has a
+unique Hasse parent $p$ with $H_p=S_h$, climb the Hasse parents from $p$
+until reaching the first vertex $u$ with $H_u\ne H_p$, and add $u\to h$
+\cite[Algorithm~3]{HMS}. Theorems~12 and~19 of~\cite{HMS} prove that this
+graph $N(\cS)$ is the unique compressed 1-nested network encoded by $\cS$.
+Its root is $(X,\emp)$ and taxon $x$ labels $(\{x\},\emp)$.
+
+\begin{theorem}[Exact reconstruction]\label{thm:main}
+For every system satisfying \textup{(NC1)--(NC5)}, Algorithm~A below returns
+exactly the vertices, directed arcs, root and leaf labels of $N(\cS)$.
+Its intermediate Hasse arcs are exactly those of $D(\cS)$.
+\end{theorem}
+
+\begin{theorem}[Running time]\label{thm:time}
+On length-$n$ bitstring input, Algorithm~A takes deterministic
+$O(Mn+M+n)$ time and space on the word RAM. It makes exactly
+$\sum_{p\in\cS}|S_p|\le Mn$ taxon-pointer writes. In particular,
+reconstruction takes $O(n^2)$ time. Substituting it in Algorithm~1 of
+\cite{HMS} gives the same consensus network in $O(tn^2)$ time for
+$t\ge1$ compressed 1-nested input networks, with unchanged thresholds.
+\end{theorem}
+
+The last consequence uses the existing bound $M\le3n-2$
+\cite[Lemma~21]{HMS}. We do not require a compatibility-recognition pass:
+the source consensus construction already guarantees compatibility.
+
+\section{The reconstruction algorithm}
+
+Write $p\prec_S q$ if $p<q$ and $S_p\subseteq S_q$, and let
+$\Next(p,q)$ mean $p\prec_S q$ with no $r$ such that
+$p\prec_S r\prec_S q$. A null parent pointer denotes absence of such a $q$.
+
+\medskip\noindent\textbf{Algorithm A (taxon-pointer reconstruction).}
+\begin{enumerate}[leftmargin=7mm,itemsep=4pt]
+\item Sort all pairs in decreasing lexicographic order
+      $(|S_p|,|H_p|)$ using two stable counting-sort passes.
+\item Initialise $L[x]$ to null for each taxon. At each pair $p$ in this
+      order, choose any $x\in S_p$, set $\parn(p)=L[x]$, and then set
+      $L[y]=p$ for every $y\in S_p$.
+\item Mark $q$ whenever a pair $p$ with $H_p\ne\emp$ satisfies
+      $\parn(p)=q$ and $H_q=H_p$. Group the unmarked pairs having nonempty
+      $H$ by that $H$; call the corresponding list $\cF_H$.
+\item At a vertex $v$, use $F(v)=\cF_{S_v}$ if $H_v=\emp$, and
+      $F(v)=\emp$ otherwise. Emit every arc $p\to v$ with $p\in F(v)$.
+      Emit $\parn(v)\to v$ as well if this pointer is nonnull and
+      $|F(v)|\le1$. For the intermediate Hasse graph, emit the pointer arc
+      only when $F(v)=\emp$.
+\end{enumerate}
+Use binary tries on the bitstrings to group fibres and look up $\cF_{S_v}$.
+The final arc rule is worth distinguishing from Hasse reconstruction:
+when $|F(v)|=1$ the retained pointer arc is the missing side of a cycle;
+when $|F(v)|=2$ the pointer arc must be discarded.
+
+\section{Proof of the graph identities}
+
+\begin{lemma}[Strict-taxon chains]\label{lem:chains}
+For a fixed $x$, the pairs with $x\in S_p$ form a chain under $<$.
+On this chain, $p<q$ implies $p\prec_S q$, and its order is exactly
+the increasing lexicographic order of $(|S_p|,|H_p|)$.
+\end{lemma}
+\begin{proof}
+The two disjointness alternatives of (NC4) are excluded by $x$.
+The second clause of~\eqref{eq:order} is excluded by $S_q\cap H_q=\emp$,
+so $S_p\subseteq S_q$. If these strict sets differ, their cardinalities
+strictly increase. If they agree, the third clause is impossible and the
+first forces $H_p=\emp$. Distinctness of the pairs then forces
+$H_q\ne\emp$. This also proves that equal keys cannot occur on this chain.
+\end{proof}
+
+\begin{lemma}[Pointer identity]\label{lem:scan}
+After the scan, $\parn(p)=q$ if and only if $\Next(p,q)$.
+The pointer does not depend on the chosen $x\in S_p$.
+\end{lemma}
+\begin{proof}
+For each $x$, after $k$ iterations its pointer is the last processed pair
+containing $x$ in its strict set. This follows by induction on $k$.
+Lemma~\ref{lem:chains} therefore makes the pointer at $p$ the least
+strict-set ancestor containing $x$. Every earlier pair containing this
+$x$ is comparable with $p$ and contains all of $S_p$; conversely every
+strict-set ancestor contains $x$. Thus the candidates, and their least
+element, are independent of $x$. A pair between $p$ and the returned pair
+under $\prec_S$ would have a later processed index, contradicting the
+pointer invariant. Conversely, the absence of such an intermediate pair
+forces a nearest strict-set ancestor to be the last pointer value.
+\end{proof}
+
+\begin{lemma}[All covers]\label{lem:covers}
+If $v$ is not a head, its Hasse parents are precisely the $q$ with
+$\Next(v,q)$. If $h=(H,\emp)$ is a head, its Hasse parents are precisely
+the members $p$ of its $H$-fibre with inclusion-minimal $S_p$.
+\end{lemma}
+\begin{proof}
+First, if $C_v\subseteq H_q$, (NC3) supplies $k=(H_q,\emp)$ and either
+$v=k$ or $v\prec_S k<q$. Thus a cover using the second clause of
+\eqref{eq:order} starts at a head.
+
+We need two interval facts. If $h=(H_p,\emp)$ and $h<r<p$, then
+$H_r=H_p$ and $S_r\subsetneq S_p$. Indeed $H_p\subseteq C_r$; the first
+clause of $r<p$ contradicts $S_p\cap H_p=\emp$, and the second would give
+$C_r=H_p$, making $r\le h$. Only the third remains. Consequently, between
+two comparable pairs in a nonempty-$H$ fibre every intermediate pair stays
+in that fibre, by placing their head below the lower pair.
+
+Second, every member $p$ of a head's fibre lies below every
+$\prec_S$-ancestor $u$ of that head. Here $H_p\subseteq S_u$.
+The cluster-disjoint alternative of (NC4) fails, and its equal-$H$
+alternative contradicts $S_u\cap H_u=\emp$. The reverse comparison
+$u<p$ is also impossible: its first or third clause contradicts
+disjointness, and its second would put $u$ below the head. Hence $p<u$.
+In particular, a head has no strict-set cover. The first interval fact
+now proves that its covers are exactly its fibre minima.
+
+For a nonhead, every cover is a strict-set comparison, and hence a
+$\Next$ comparison. Conversely, suppose $\Next(v,q)$ and $v<r<q$.
+If $v\prec_S r$, then $r\prec_S q$: the second clause for $r<q$ would
+put the nonempty $S_v$ in both $S_q$ and $H_q$. This contradicts
+$\Next(v,q)$. Otherwise $C_v\subseteq H_r$. Its head $k$ differs from
+$v$, since $v$ is a nonhead, and $v\prec_S k<r<q$.
+The same disjointness argument gives $k\prec_S q$, again a contradiction.
+\end{proof}
+
+\begin{lemma}[Computing the minima]\label{lem:minima}
+The unmarked members of a nonempty-$H$ fibre are exactly its minima.
+Every such fibre has one or two minima.
+\end{lemma}
+\begin{proof}
+A marked member has a smaller member in its fibre by
+Lemma~\ref{lem:scan}. Conversely, if $q$ is not minimal, choose the
+largest proper fibre descendant immediately below $q$ within that fibre.
+The interval fact in Lemma~\ref{lem:covers} excludes an intermediate
+strict-set ancestor outside the fibre. Thus its scan parent is $q$, and
+$q$ is marked. Equivalently, choose the proper fibre descendant with
+smallest index in the descending scan; any intermediate vertex would
+be another such descendant with smaller index.
+There is a minimum because the fibre is finite and nonempty.
+Distinct minima are incomparable, so (NC4) makes their strict sets
+disjoint. Three minima would violate (NC5). This proves the asserted bound.
+\end{proof}
+
+The next lemma identifies the vertex found by the loop in the source's
+Algorithm~3. Define $\Out(p,u)$ by $p<u$, $H_u\ne H_p$, and the absence
+of an $r$ with $p<r<u$ and $H_r\ne H_p$.
+
+\begin{lemma}[The missing side]\label{lem:outside}
+If $H_p\ne\emp$ and $h=(H_p,\emp)$, then
+\[
+                 \Out(p,u)\quad\Longleftrightarrow\quad\Next(h,u).
+\]
+\end{lemma}
+\begin{proof}
+For an outside-fibre ancestor $u$ of $p$, the third clause of
+\eqref{eq:order} is impossible. The first gives $h\prec_S u$.
+Under the second, $k=(H_u,\emp)$ instead satisfies $h\prec_S k<u$:
+$H_p\subseteq H_u$, and these sets differ because $H_u\ne H_p$.
+Call this the lifting alternative. Every strict-set ancestor $w$ of $h$
+lies above $p$ by Lemma~\ref{lem:covers}, and satisfies $H_w\ne H_p$
+by disjointness, since $H_p\subseteq S_w$.
+
+Suppose $\Out(p,u)$. The lifting alternative cannot produce $k<u$,
+as it would be an earlier outside-fibre ancestor. Hence $h\prec_S u$.
+Any strict-set intermediate ancestor of $h$ below $u$ would likewise
+contradict $\Out(p,u)$, proving $\Next(h,u)$.
+
+Conversely, suppose $\Next(h,u)$. Then $p<u$ and $H_u\ne H_p$.
+An earlier outside-fibre ancestor $r$ yields, by lifting, either
+$h\prec_S r<u$ or $h\prec_S k<r<u$.
+In either case that intermediate vertex is also strictly below $u$
+under $\prec_S$: otherwise $S_h$ would meet both $S_u$ and $H_u$.
+This contradicts $\Next(h,u)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Lemmas~\ref{lem:scan}--\ref{lem:minima} identify all Hasse arcs produced
+by Algorithm~A. For a head with exactly one Hasse parent, the source
+Algorithm~3 climbs the unique side path until its first outside-fibre
+ancestor; the existence and side-path description are
+\cite[Lemma~17 and Theorem~19]{HMS}. Lemma~\ref{lem:outside} identifies
+that vertex with $\parn(h)$, exactly the additional arc of Algorithm~A.
+For two Hasse parents, neither algorithm adds an arc. Nonheads retain
+their ordinary Hasse arcs. Thus the actual directed arc relations agree
+on the identical vertex set, and the root and leaf assignments also agree.
+The source reconstruction theorem supplies the compressed-network and
+encoding properties; no separate graph-recognition assumption is used.
+\end{proof}
+
+\section{Complexity and implementation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:time}]
+Read the length-$n$ bitstrings and compute their cardinalities in $O(Mn)$
+time. Both keys lie in $\{0,\ldots,n\}$, so the two stable counting-sort
+passes take $O(M+n)$ time. Scanning the strict bitstrings takes $O(Mn)$;
+there is one pointer assignment for each incidence $x\in S_p$, exactly
+$\sum_p|S_p|\le Mn$. Comparing $H$-labels for marking takes $O(Mn)$.
+A binary trie groups unmarked nonempty $H$-labels in $O(Mn)$ time and
+space, and $M$ lookups for the potential heads cost another $O(Mn)$.
+Every list contains at most two entries, so emitting all arcs takes $O(M)$.
+Root and leaf identification also fit the same bound.
+
+For explicit arithmetic, write $Q(n,M)=Mn+M+n$. Since $n\ge1$ and
+$M\le3n$, $Q(n,M)\le7n^2$. The source's encoding and frequency-filtering
+stages cost $O(tn^2)$~\cite[proof of Theorem~22]{HMS}. Its cubic
+transitive-reduction stage and subsequent completion are replaced by
+Algorithm~A. Since $t\ge1$, the total is $O(tn^2)$; at the budget level,
+$tn^2+Q(n,M)\le8tn^2$. The same proof of compatibility applies at the
+original Algorithm~1 thresholds $p=1/2$, $q=2/3$, with its strict
+frequency inequalities.
+\end{proof}
+
+The included Python routine accepts a promised compatible list of pairs as
+binary strings and returns indexed vertices, actual edges, root and taxon
+labels. It uses arrays and a binary trie, not probabilistic hashing of
+taxon sets. Only input-shape checks are automatic. The expensive (NC1)--(NC5)
+diagnostic is kept in the independent verification script, so it does not
+alter the stated running time. This is a replacement reconstruction routine;
+the unchanged source encoding/filtering stages are not reimplemented here.
+
+\section{Verification and formal scope}
+
+The Lean development starts from the literal indexed set-pair data and
+(NC1)--(NC5), with a decreasing-key indexing hypothesis. It defines the
+pointer updates recursively, proves their complete loop invariant, and
+proves the cover and completion identities above. Its main conclusion is
+equality of two actual directed adjacency relations. The source relation
+is Hasse covers plus the explicitly defined unique-parent outside-fibre
+completion, corresponding to Algorithm~3. Its literal guard only states
+that the unique parent $p$ satisfies $H_p=S_v$. The added guards $H_v=\emp$
+and $H_p\ne\emp$ are redundant: $S_v\ne\emp$ gives the second, and the
+first and third clauses of $v<p$ contradict $S_p\cap H_p=\emp$, while the
+second gives $H_v\subseteq S_v$, forcing $H_v=\emp$. The Lean lemma
+\texttt{parent\_head\_guards} proves this and
+\texttt{exact\_source\_algorithm3} uses the literal guard.
+The source's existing network
+reconstruction and size theorems are credited background and are not
+assumed as opaque Lean axioms. The finite arithmetic bounds on pointer
+writes and $Q$ are also proved. Word-RAM cost accounting, the Python
+implementation, sorting existence, and the source's pre-existing
+encoding/filtering routines are not machine-verified program semantics.
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Paper statement & Lean declaration (namespace \texttt{QuadraticConsensus})\\
+\midrule
+Lemma~\ref{lem:chains} & \texttt{shared\_strict\_comparable}, \texttt{strict\_key\_less}\\
+Lemma~\ref{lem:scan} & \texttt{parent\_iff\_next}, \texttt{representative\_independent}\\
+Lemma~\ref{lem:covers} & \texttt{head\_cover\_iff}, \texttt{nonhead\_cover\_iff}\\
+Lemma~\ref{lem:minima} & \texttt{unmarked\_iff\_minimal}, \texttt{minima\_at\_most\_two}\\
+Lemma~\ref{lem:outside} & \texttt{outsideNext\_iff\_next}\\
+Theorem~\ref{thm:main}, new graph identity & \texttt{exact\_directed\_graph}\\
+Theorem~\ref{thm:time}, finite arithmetic & \texttt{pointer\_writes\_bound}, \texttt{quadratic\_budget},\\
+ & \texttt{consensus\_budget\_bound}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The proof files contain no admissions or custom axioms. They are
+\emph{source-reviewed draft Lean}, not compiled or kernel-verified proofs.
+The manuscript and proof draft were prepared with AI assistance.
+The independent challenge module deliberately leaves its target proofs
+open for the submission comparator; the separate solution supplies them.
+
+For computational checks we enumerate every compatible set-pair system
+through three taxa (respectively 1, 3 and 52 systems), then generate 360
+additional compatible systems on four through nine taxa with a fixed seed.
+For all 416 systems, including 1,172 reticulation vertices counted across
+them, we compare the actual Hasse and completed edge sets against an
+independent cubic source construction. We independently recompute leaf
+descendants and strict-descendant sets using reachability after deletion
+of each vertex; these recover every input pair. The production bitstring
+implementation passes the same cases. These checks supplement the proof;
+they do not establish the universal theorem.
+
+\paragraph{Priority and limitations.}
+An exact-ID repository and PR search and targeted searches for subsequent
+1-nested consensus/reconstruction work found no earlier quadratic solution
+on 29 November 2026. This is a bounded literature audit, not an exhaustive
+priority certification. No claim is made about compatibility recognition,
+optimality of the quadratic bound under compressed input representations,
+or the separate greedy/loose, trinet and axiomatic questions.
+
+\begin{thebibliography}{9}
+\bibitem{HMS}
+K. T. Huber, V. Moulton and A. Spillner.
+Computing consensus networks for collections of 1-nested phylogenetic networks.
+\emph{Journal of Graph Algorithms and Applications} 27(7) (2023), 541--563.
+\href{https://doi.org/10.7155/jgaa.00633}{doi:10.7155/jgaa.00633}.
+\end{thebibliography}
+\end{document}

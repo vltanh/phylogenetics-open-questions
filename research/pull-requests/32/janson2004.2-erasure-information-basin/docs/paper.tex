@@ -1,0 +1,414 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\D}{\mathcal D}
+\newcommand{\ip}[2]{\langle #1,#2\rangle_\pi}
+\newcommand{\norm}[1]{\lVert #1\rVert_\pi}
+\title{A quadratic information bound for erasure-robust broadcasting with forbidden transitions}
+\author{The-Anh Vu-Le}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For two conditionally independent finite experiments with any strictly positive prior,
+we prove the global inequality
+\(\D(E\star F)\leq\D(E)+\D(F)+7L^2\D(E)\D(F)\), where
+\(\D\) is chi-square information and \(L\geq\max_i\pi_i^{-1}\).
+The conditional laws may have zeros, and the proof explicitly handles a zero joint
+normalizer. This gives a finite, checkable basin for decay of root information on a
+regular tree under a quadratic contraction certificate for the transition matrix.
+Independent retention of each leaf with probability \(t\) has information exactly
+\(t(q-1)\); inside the basin, pairwise total variation squared is at most
+\(L\gamma^n t(q-1)\).
+The certificate has the second-eigenvalue interpretation for reversible chains,
+including chains with forbidden transitions. The general nonreversible spectral-radius
+extension in question \texttt{janson2004.2} is not proved here.
+The accompanying Lean source follows the finite proofs below and contains no proof
+holes outside the standalone Challenge. It was source-audited but not compiled;
+kernel verification remains pending.
+\end{abstract}
+
+\section{Question, scope, and prior work}
+
+Janson and Mossel~\cite{JM} identify a second-eigenvalue threshold for robust
+reconstruction on trees. Their erasure conclusion below the threshold, Theorem~1.2(iii),
+assumes every transition probability is positive. Their discussion and Remark~2.10
+ask for extension to general ergodic chains and explain a sufficient eventual
+common-support property. Catalogue question \texttt{janson2004.2} records this
+positivity-removal problem.
+
+Here the prior is strictly positive, but the transition matrix and observation
+channels need not be. We replace a support argument by a uniform finite-experiment
+inequality. The resulting theorem applies whenever a concrete weighted quadratic
+contraction and a scalar basin inequality hold. It is a partial answer to the original
+question: it covers reversible chains strictly below the usual threshold via the
+standard spectral interpretation, and also any nonreversible chain satisfying the
+stronger weighted operator-norm criterion. It does not establish the criterion from
+the eigenvalue modulus for arbitrary nonnormal chains, treat the critical equality,
+or treat arbitrary irregular trees.
+
+Local chi-square subadditivity is established for fully symmetric channels in the
+Potts setting by Gu and Polyanskiy~\cite{GP}; it appears as Lemma~26 in the conference
+version (Lemma~20 in arXiv v2). The erasure-robust colouring application is also
+discussed by Polyanskiy and Wu~\cite{PW}, printed p.~644. We claim no novelty for
+those symmetric-model conclusions. The contribution proposed for review is the
+explicit global quadratic remainder for arbitrary positive priors and arbitrary
+finite experiments, together with its finite certificate and formal proof draft.
+Gu's research page~\cite{GuPage}, checked on the date of this draft, lists a joint
+work with Polyanskiy, \emph{Robust reconstruction on trees revisited}, as ``In
+preparation'' without a manuscript link. Its overlap with this note cannot be assessed.
+These observations limit the novelty claim; they do not certify priority.
+
+\section{Finite experiments and a pointwise bound}
+
+Let \(I\) be a finite state set and let \(\pi_i>0\) satisfy \(\sum_i\pi_i=1\).
+Write
+\[
+ \ip{u}{v}=\sum_i\pi_i u_i v_i,\qquad
+ \norm{u}^2=\sum_i\pi_i u_i^2.
+\]
+A finite experiment \(E\) consists of an observation set \(X\), probabilities
+\(\mu_x\geq0\) summing to one, and vectors \(f(x)\geq0\) satisfying
+\[
+ \sum_i\pi_i f_i(x)=1\quad(x\in X),\qquad
+ \sum_x\mu_x f_i(x)=1\quad(i\in I).
+\]
+Thus its conditional observation law given state \(i\) is \(\mu_x f_i(x)\),
+and \(\mu\) is exactly its prior mixture. Every finite channel has this
+representation; at zero-mixture observations choose \(f_i(x)=1\).
+Define its information and pairwise total variation by
+\[
+ \D(E)=\sum_x\mu_x\norm{f(x)-1}^2,\qquad
+ \TV_E(i,j)=\frac12\sum_x\mu_x|f_i(x)-f_j(x)|.
+\]
+This \(\D\) is the chi-square divergence between the joint state/observation
+law and the product of its marginals.
+
+Fix \(L\geq1\) with \(L\pi_i\geq1\) for every \(i\), and set \(C=7L^2\).
+For two density vectors \(f,g\), put \(z=\ip{f}{g}\) and
+\[
+ H(f,g)=\begin{cases}
+  \displaystyle\frac{\sum_i\pi_i(f_i g_i-z)^2}{z},&z>0,\\[4pt]
+  0,&z=0.
+ \end{cases}
+\]
+All quantities in this definition are real. Lean's division-by-zero convention gives
+the same value at \(z=0\).
+
+\begin{lemma}[Pointwise quadratic remainder]\label{lem:point}
+Let \(f,g\geq0\) with \(\sum_i\pi_i f_i=\sum_i\pi_i g_i=1\).
+Set \(u=f-1\), \(v=g-1\), and
+\[
+ A=\norm{u}^2,\ B=\norm{v}^2,\ c=\ip{u}{v},\
+ d=\sum_i\pi_i u_i^2v_i,\ e=\sum_i\pi_i u_iv_i^2.
+\]
+Then, without any positivity requirement on the coordinates of \(f,g\),
+\[
+ H(f,g)\leq A+B+2c+2d+2e-c(A+B)+C AB.
+\]
+\end{lemma}
+\begin{proof}
+Each density coordinate lies in \([0,L]\), so \(|u_i|,|v_i|\leq L\).
+Let \(V=\sum_i\pi_i u_i^2v_i^2\). Weighted Cauchy--Schwarz and the
+coordinate inequality \(u_i^2\leq L A\) give
+\[
+ c^2\leq AB,\qquad c^2\leq V,\qquad V\leq L AB.
+\]
+For the cubic terms, Cauchy--Schwarz gives
+\[
+ d^2=\ip{u}{uv}^2\leq A\norm{uv}^2\leq L^2 AB.
+\]
+Multiplying this by \(c^2\leq AB\) yields \(|cd|\leq L AB\).
+Interchanging \(u,v\) gives \(|ce|\leq L AB\).
+
+The centering identities imply \(z=1+c\geq0\). For \(p_i=f_i g_i\),
+we have \(0\leq p_i\leq L^2\). Hence
+\[
+ N:=\sum_i\pi_i(p_i-z)^2=\sum_i\pi_i p_i^2-z^2
+ \leq L^2z.
+\]
+Consequently \(0\leq H\leq L^2\) and \(zH=N\). These statements also
+hold when \(z=0\), since the nonnegative \(N\) must then be zero.
+Expanding the centered square gives
+\[
+ N=A+B+2c+2d+2e+V-c^2.
+\]
+The identity \((1+c)H=N\) implies the denominator-free identity
+\(H=N-cN+c^2H\), including at \(c=-1\). If
+\(P=A+B+2c+2d+2e-c(A+B)\), it follows that
+\[
+ H-P=(1-c)(V-c^2)-2c^2-2cd-2ce+c^2H.
+\]
+Since \(c\geq-1\) and \(V-c^2\geq0\), the first term is at most
+\(2V\). The last term is at most \(L^2AB\). The bounds already proved
+therefore yield
+\[
+ H-P\leq (L^2+6L)AB\leq7L^2AB.
+\]
+This is the claimed estimate.
+\end{proof}
+
+\section{Global tensorization}
+
+For experiments \(E=(\mu,f)\) and \(F=(\nu,g)\), their conditionally
+independent product \(E\star F\) has conditional probabilities
+\(\mu_x\nu_y f_i(x)g_i(y)\). Its mixture mass at \((x,y)\) is
+\(\mu_x\nu_y z(x,y)\), and its density there is
+\(f_i(x)g_i(y)/z(x,y)\) when \(z>0\). At \(z=0\), all products
+\(f_i(x)g_i(y)\) vanish because \(\pi_i>0\); choose density one.
+These formulas give an actual experiment, with
+\[
+ \D(E\star F)=\sum_{x,y}\mu_x\nu_y H(f(x),g(y)).
+\]
+These are encoded by \texttt{combine} and \texttt{jointInformation}.
+The declaration \texttt{information\_combine} proves the identity.
+
+\begin{theorem}[Global quadratic tensorization]\label{thm:tensor}
+For any two finite experiments with prior \(\pi\),
+\[
+ \D(E\star F)\leq\D(E)+\D(F)+C\D(E)\D(F),\qquad C=7L^2.
+\]
+\end{theorem}
+\begin{proof}
+Average Lemma~\ref{lem:point} under the product measure \(\mu\otimes\nu\).
+For each coordinate, \(\E_\mu u_i=\E_\nu v_i=0\). Thus
+\(\E c=\E d=\E e=0\). Also \(\E(cA)=0\) by first averaging over
+\(y\), and \(\E(cB)=0\) by first averaging over \(x\). Finally,
+\(\E A=\D(E)\), \(\E B=\D(F)\), and
+\(\E AB=\D(E)\D(F)\). Substitution proves the result.
+\end{proof}
+
+\begin{proposition}[Any finite number of children]\label{prop:power}
+For an experiment \(E\) and \(b\in\mathbb N\), let \(E^{\star b}\) be
+the product of \(b\) copies, with the uninformative experiment for \(b=0\).
+Then
+\[
+ 1+C\D(E^{\star b})\leq (1+C\D(E))^b.
+\]
+\end{proposition}
+\begin{proof}
+The case \(b=0\) has information zero. Theorem~\ref{thm:tensor} rewrites as
+\(1+C\D(E\star F)\leq(1+C\D(E))(1+C\D(F))\).
+Induction proves the assertion.
+\end{proof}
+
+\section{Stationary transitions and a finite basin}
+
+Let \(M\) be a nonnegative row-stochastic matrix with stationary prior
+\(\pi\), meaning \(\sum_i\pi_iM_{ij}=\pi_j\).
+Assume the following concrete quadratic certificate for a real \(r\):
+\begin{equation}\label{eq:certificate}
+ \norm{Mu}^2\leq r\norm{u}^2
+ \quad\text{for every }u\text{ with }\sum_i\pi_i u_i=0.
+\end{equation}
+This is a condition on the finite matrix, not on a nonlinear tree recursion.
+For an experiment \(E\) at a child, write \(ME\) for the observation
+experiment at its parent after one transition. Its mixture is still \(\mu\)
+and its density vector is \(Mf(x)\).
+
+\begin{proposition}[One-edge contraction]\label{prop:edge}
+For every finite experiment \(E\), condition~\eqref{eq:certificate} implies
+\(\D(ME)\leq r\D(E)\).
+\end{proposition}
+\begin{proof}
+Since \(M1=1\), the new deviation is \(M(f(x)-1)\).
+For each \(x\), the vector \(f(x)-1\) has \(\pi\)-mean zero.
+Apply~\eqref{eq:certificate} pointwise and average with weights \(\mu_x\).
+Stationarity verifies that \(Mf(x)\) is a density; stochasticity and the
+coordinate mean identities verify that \(ME\) is an experiment.
+\end{proof}
+
+\begin{lemma}[Pairwise distance]\label{lem:tv}
+For \(L\geq0\) with \(L\pi_i\geq1\) and any experiment \(E\),
+\(\TV_E(i,j)^2\leq L\D(E)\) for every pair of states.
+\end{lemma}
+\begin{proof}
+For a deviation \(u\), each coordinate satisfies
+\(u_i^2\leq L\norm{u}^2\). Therefore
+\((u_i-u_j)^2\leq2u_i^2+2u_j^2\leq4L\norm{u}^2\).
+Cauchy--Schwarz under the probability measure \(\mu\) gives
+\[
+ \TV_E(i,j)^2\leq\frac14\E_\mu(f_i-f_j)^2\leq L\D(E).
+\]
+\end{proof}
+
+Define the actual depth-\(n\) regular-tree experiment recursively by
+\[
+ T_0(E)=E,\qquad T_{n+1}(E)=(M T_n(E))^{\star b}.
+\]
+Thus every vertex has \(b\) children, the states evolve independently
+down different child edges conditional on their parent, and each leaf has the
+initial observation experiment \(E\).
+
+\begin{theorem}[Finite basin and decay]\label{thm:basin}
+Assume \(L\geq1\), \(L\pi_i\geq1\), \(r\geq0\),
+condition~\eqref{eq:certificate}, \(b\in\mathbb N\),
+\(0\leq\gamma\leq1\), and real \(\delta\) satisfying
+\begin{equation}\label{eq:basin}
+ b r(1+C r\delta)^{b-1}\leq\gamma.
+\end{equation}
+Here \(b-1\) is natural-number subtraction (zero when \(b=0\)).
+If \(\D(E)\leq\delta\), then for every \(n\in\mathbb N\),
+\[
+ \D(T_n(E))\leq\gamma^n\D(E),\qquad
+ \D(T_n(E))\leq\delta,\qquad
+ \TV_{T_n(E)}(i,j)^2\leq L\gamma^n\D(E).
+\]
+\end{theorem}
+\begin{proof}
+Write \(D=\D(F)\leq\delta\) for any experiment within the basin.
+Nonnegativity gives \(0\leq D\), so also \(\delta\geq0\).
+Propositions~\ref{prop:power} and~\ref{prop:edge} give
+\[
+ 1+C\D((MF)^{\star b})\leq(1+C\D(MF))^b\leq(1+CrD)^b.
+\]
+For \(x\geq0\), the elementary inequality
+\((1+x)^b\leq1+bx(1+x)^{b-1}\) follows by induction
+(and includes \(b=0\)). Hence
+\[
+ \D((MF)^{\star b})\leq br(1+Cr\delta)^{b-1}D\leq\gamma D.
+\]
+Induction now proves the first two assertions simultaneously: the next information
+is at most \(\gamma\) times the current information, and \(\gamma\leq1\)
+keeps it inside the basin. Lemma~\ref{lem:tv} proves the last assertion.
+\end{proof}
+
+\section{Erasure observations and an executable certificate}
+
+Let \(R_t\) reveal the state with probability \(t\in[0,1]\) and otherwise
+output an erasure symbol. Its observation set is \(I\cup\{\bot\}\).
+The mixture probabilities are \(1-t\) at \(\bot\) and \(t\pi_j\) at
+state \(j\); the corresponding densities are one and
+\(f_i(j)=\mathbf1_{i=j}/\pi_j\).
+
+\begin{proposition}[Exact erasure information]\label{prop:erasure}
+Writing \(q=|I|\), one has \(\D(R_t)=t(q-1)\).
+\end{proposition}
+\begin{proof}
+The erasure symbol contributes zero. At a revealed state \(j\), the energy is
+\(\pi_j^{-1}-1\), so its weighted contribution is \(t(1-\pi_j)\).
+Summing over \(j\) gives the formula.
+\end{proof}
+
+\begin{corollary}[Erasure broadcast certificate]\label{cor:main}
+Assume the hypotheses of Theorem~\ref{thm:basin} with
+\(0\leq\gamma<1\), \(0\leq t\leq1\), and \(t(q-1)\leq\delta\).
+Then, for every depth \(n\) and states \(i,j\),
+\[
+ \D(T_n(R_t))\leq\gamma^n t(q-1),\qquad
+ \TV_{T_n(R_t)}(i,j)^2\leq L\gamma^n t(q-1).
+\]
+\end{corollary}
+\begin{proof}
+Substitute Proposition~\ref{prop:erasure} into Theorem~\ref{thm:basin}.
+\end{proof}
+
+\paragraph{Spectral interpretation and the remaining gap.}
+For a reversible finite chain, the standard weighted spectral theorem identifies
+the least \(r\) in~\eqref{eq:certificate} with the largest squared modulus
+of an eigenvalue on the \(\pi\)-mean-zero subspace. If \(br<1\), continuity
+at \(\delta=0\) gives a positive \(\delta\) and some \(\gamma<1\)
+satisfying~\eqref{eq:basin}; a sufficiently small positive retention \(t\)
+then lies inside the basin. Corollary~\ref{cor:main} supplies the explicit finite
+decay bound, whose geometric right side tends to zero. The spectral theorem,
+continuity step, and limit passage are background interpretations of the finite
+certificate and are not claimed as additional formalized theorems in this package.
+For a nonreversible chain, the least \(r\) here is its squared weighted singular
+norm on the mean-zero subspace. It can exceed the squared spectral radius.
+Replacing the energy by an adapted positive quadratic form is a plausible next
+step, but both its tensorization proof and the spectral-radius bridge remain to
+be supplied. No argument from eigenvalues to the present certificate is assumed.
+
+\paragraph{Exact rational checking.}
+The program \texttt{checks/certify.py} accepts rational \(\pi,M,L,r,\delta,\gamma,t\)
+and integer \(b\), checks probability and stationarity identities, and checks the
+scalar conditions. To check~\eqref{eq:certificate}, it uses the mean-zero basis
+\(v_i=e_i-(\pi_i/\pi_q)e_q\) for \(i<q\) and tests positive semidefiniteness of
+the rational Gram matrix
+\[
+ G_{ij}=r\ip{v_i}{v_j}-\ip{Mv_i}{Mv_j}
+\]
+by exact Schur complements. This is a practical sufficient-certificate checker,
+not a full reconstruction decision procedure. It requires no floating-point
+spectral computation. Its algorithm is not itself formalized in Lean.
+
+For the proper three-colouring channel, take \(\pi=(1/3,1/3,1/3)\),
+\(M_{ii}=0\), \(M_{ij}=1/2\) for \(i\ne j\), and \(b=2\).
+The shipped certificate uses
+\[
+ L=3,\quad r=\tfrac14,\quad\delta=\tfrac1{1000},\quad
+ \gamma=\tfrac34,\quad t=\tfrac1{2000}.
+\]
+Here \(C=63\) and the basin coefficient is \(4063/8000<3/4\).
+The resulting bound is \(\TV^2\leq(3/1000)(3/4)^n\).
+This example illustrates forbidden transitions; the colouring threshold itself
+is known, as discussed in Section~1.
+
+\section{Formal correspondence and verification status}
+
+The Lean package uses finite types, real-valued masses, and explicit probability
+identities. Product experiments and Markov composition are constructed, so neither
+tensorization nor the tree recursion is assumed as an abstract hypothesis.
+The proof of Lemma~\ref{lem:point} includes the zero-normalizer case; in particular
+it does not insert a common-support assumption into the definitions.
+The following table records the numbered statements and their source declarations.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}\toprule
+Paper statement & \texttt{ErasureBasin} declaration\\\midrule
+Lemma~\ref{lem:point} & \texttt{pointwise\_tensor\_bound}\\
+Theorem~\ref{thm:tensor} & \texttt{tensorization}, \texttt{information\_combine}\\
+Proposition~\ref{prop:power} & \texttt{tensorPower\_factor}\\
+Proposition~\ref{prop:edge} & \texttt{edge\_contraction}\\
+Lemma~\ref{lem:tv} & \texttt{pairTV\_square\_le}\\
+Theorem~\ref{thm:basin} & \texttt{tree\_information\_bound}, \texttt{tree\_pairwise\_bound}\\
+Proposition~\ref{prop:erasure} & \texttt{information\_erasure}\\
+Corollary~\ref{cor:main} & \texttt{erasure\_broadcast\_bound}\\\bottomrule
+\end{tabular}\end{center}
+
+All these declarations have supplied proof source. No Lean compilation or kernel
+axiom audit was run, as compilation was outside the requested workflow. The draft
+is source-audited, not kernel verified, and may require elaboration repairs.
+The standalone Palomar Challenge has four intentional theorem holes; the library
+and Solution have none. Its shared definitions and supporting construction proofs
+are copied mechanically from the library, and the target statements are extracted
+from the corresponding declarations. The Solution supplies exactly those four
+statements from the library. Comparator and axiom-audit configurations are included
+for later execution; no Palomar submission is claimed.
+
+Independent exact-rational checks passed for 1,421 pairs of finite experiments,
+including 802 pairs with a zero normalizer, and for the direct three-colouring
+broadcasting experiments at depths zero through two. They also check the stated
+rational certificate. These checks test algebra and edge cases; they do not replace
+the general proof or Lean kernel checking. AI agents drafted the proof, manuscript,
+code, and checks; separate agents reviewed the mathematics and source. No human
+line-by-line review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{JM} S.~Janson and E.~Mossel.
+Robust reconstruction on trees is determined by the second eigenvalue.
+\emph{Annals of Probability} \textbf{32}(3B), 2630--2649, 2004.
+\href{https://doi.org/10.1214/009117904000000153}{doi:10.1214/009117904000000153}.
+\href{https://arxiv.org/pdf/math/0406447}{Author manuscript}.
+\bibitem{GP} Y.~Gu and Y.~Polyanskiy.
+Uniqueness of BP fixed point for the Potts model and applications to community detection.
+\emph{Proceedings of Machine Learning Research} \textbf{195}, 837--884, 2023.
+\url{https://proceedings.mlr.press/v195/gu23a.html}.
+\bibitem{PW} Y.~Polyanskiy and Y.~Wu.
+\emph{Information Theory}. Author prepublication PDF, 2024, printed p.~644.
+\url{https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf}.
+\bibitem{GuPage} Y.~Gu. Research page, accessed 29 November 2026.
+Entry: \emph{Robust reconstruction on trees revisited}, with Y.~Polyanskiy,
+listed as in preparation. \url{https://sevenkplus.com/research.html}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,367 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Mass}{\mathcal M}
+\newcommand{\Norm}{\mathcal N}
+\title{When local branch profiles preserve weighted alignment paths}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Grasso and Lee asked for scoring that accounts for branching in partial-order
+multiple alignments. We study a precise statistical requirement: preservation
+of a supplied finite, rationally weighted ensemble of alignment paths. A single
+merge preserves that ensemble exactly when its empirical prefix--suffix table
+has rank one. For arbitrary finite path inputs, normalized continuation laws
+give an explicit exact generator and the minimum deterministic refinement that
+preserves original vertex identities. A sparse implementation constructs this
+refinement and evaluates a proper substitution/deletion mixture likelihood.
+Its likelihood ratio has a branching-independent finite null bound. Conversely,
+two paths through $k$ binary diamonds induce a local profile with $2^k$ paths
+and unsupported-path probability $1-2^{1-k}$; different empirical ensembles
+can have exactly the same node and edge statistics. These are scoped fidelity
+and calibration results, using established probabilistic-automata and likelihood
+principles. They do not establish an accuracy improvement for progressive POA.
+The accompanying Lean proofs are source-reviewed, uncompiled drafts.
+\end{abstract}
+
+\section{Question, model and relation to prior work}
+Question \texttt{grasso2004.2} records the request in Grasso--Lee
+\cite{grasso}, p.~1554, to replace fixed residue scores with statistics that
+account for branching. Their concern is that maximizing over an increasingly
+rich graph can raise scores for random queries. The full PO-MSA retains
+sequence identifiers and positions, and the original method deliberately permits
+recombination between input threads. Thus a full PO-MSA need not lose linkage
+information. The issue studied here arises when scoring \emph{discards} those
+threads and keeps only local aggregate profiles.
+
+Probabilistic PO-HMMs already exist: Biegert \cite{biegert}, Chapter~5,
+combines partial-order graphs with profile HMMs and assigns local probabilities
+from sequence and alternative-alignment weights. We do not claim the first
+probabilistic POA score. Likewise, conditional continuation equivalence and
+minimal stochastic deterministic automata are established ideas
+\cite{carrasco}. Our contribution is an exact diagnostic and repair for a
+specified empirical-path interpretation, its explicit POA obstruction, and a
+reproducible scoring implementation. The general rank-one criterion and
+likelihood-ratio inequality are elementary background proved here to make the
+formal scope self-contained.
+
+Fix a finite DAG with identifiable vertices and a finite list of directed paths
+$p_i$, with weights $w_i\in\Q_{\geq0}$ and $W=\sum_iw_i>0$.
+Repeated paths are allowed; their weights add. Paths may have different lengths,
+including zero. Let
+\[
+ f(s)=\sum_{i:p_i=s}w_i,\qquad \pi(s)=f(s)/W.
+\]
+A vertex can carry an arbitrary rational residue-emission profile. Vertices,
+rather than emitted residues, are the alphabet of a deterministic path model.
+An empirical mixture means that a complete input path is sampled with law
+$\pi$, before a query is generated from it. A recombination model is a different,
+legitimate hypothesis; its probabilities must be specified separately.
+
+\section{An exact test for one merge}
+Consider the input paths passing through a particular vertex $v$. Their
+prefixes include $v$ and their suffixes start after it. Let $P,S$ be the finite
+sets of observed prefixes and suffixes. Define
+\[
+ A_{ps}=\sum_{i:\,p_i=p s}w_i,\quad
+ R_p=\sum_sA_{ps},\quad C_s=\sum_pA_{ps},\quad M=\sum_pR_p.
+\]
+Zero rows are discarded. A memoryless merge retains only these marginals and
+reconstructs $\widehat A_{ps}=R_pC_s/M$.
+
+\begin{lemma}[Original-data tables]\label{lem:data}
+For any finite weighted records and any choice of cut in each record,
+the prefix and suffix concatenate to the original record. The prefix--suffix
+table has row mass equal to the total weight of records with that prefix, and
+total mass equal to the sum of the record weights.
+\end{lemma}
+\begin{proof}
+Each record contributes its weight to exactly one table entry.
+For a word cut after position $j$, concatenating its first $j$ symbols with
+its remaining symbols returns the word. Summing first over suffixes and then
+prefixes gives the two identities. No probabilistic factorization is assumed.
+\end{proof}
+
+\begin{theorem}[Safe fusion]\label{thm:fusion}
+For $M\ne0$, the following conditions are equivalent:
+\begin{enumerate}
+\item $A=\widehat A$;
+\item every two-by-two minor vanishes:
+$A_{ps}A_{qt}=A_{pt}A_{qs}$;
+\item every rational linear feature has the same score under $A$ and
+$\widehat A$: $\sum_{p,s}A_{ps}K_{ps}=\sum_{p,s}\widehat A_{ps}K_{ps}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+A product table has vanishing minors. Conversely, summing the minor identity
+over $q,t$ gives $A_{ps}M=R_pC_s$, which can be divided by $M$.
+Equality of tables preserves every score. If a table entry differs, the feature
+which is one at precisely that entry and zero elsewhere separates the scores.
+After division by $M$, these are also statements about expectations.
+\end{proof}
+
+This test distinguishes a sufficient per-vertex profile from a lossy one.
+It does not assert that every biological scoring objective must retain the
+empirical distribution. For example, deliberate recombination can change it.
+The same test applies to a proposed group of fused histories by restricting
+$P$ to that group.
+
+\section{Minimum deterministic memory and an explicit generator}
+Write $r_p(s)=A_{ps}/R_p$. A deterministic split is a state assignment
+$c:P\to C$: the prefix chooses exactly one state. It is exact when a continuation
+law $F_c$ exists with $A_{ps}=R_pF_{c(p)}(s)$.
+
+\begin{theorem}[Exact and minimum splitting]\label{thm:split}
+Suppose every retained row has $R_p>0$.
+A deterministic split is exact if and only if
+\[
+ c(p)=c(q)\ \Longrightarrow\ r_p=r_q.
+\]
+Consequently the minimum number of used states is the number of distinct
+normalized rows. The assignment $p\mapsto r_p$ attains it and uses at most
+$|P|$ states. If each history also has an original-vertex tag $v(p)$, the
+minimum among exact assignments that preserve tags is
+\[
+ \bigl|\{(v(p),r_p):p\in P\}\bigr|.
+\]
+These continuation rows are nonnegative and sum to one.
+\end{theorem}
+\begin{proof}
+In an exact split, division by $R_p$ gives $r_p=F_{c(p)}$, so histories
+in one state must have identical rows. Conversely choose a representative of
+each used state; its row is a valid continuation law for every history assigned
+there. Distinct rows require distinct states, and the row itself is an attaining
+state label. With tags, use the pair of tag and row. Formally, if one map factors
+through another map on a finite set, its image has no larger cardinality.
+Nonnegativity and normalization follow by division of a nonnegative row by its
+positive sum.
+\end{proof}
+
+For a full input ensemble take $P$ to be \emph{all} positive-mass prefixes.
+Its row at $h$ is the conditional distribution of the entire remaining
+vertex word. This includes the empty suffix, hence termination. Records may be
+duplicated across different cuts when constructing this table; each row still
+uses the original path weights. Equality of these full residual distributions
+implies equality of the next-symbol probabilities. For any positive-probability
+next symbol, it also implies equality of the normalized derivative distributions:
+sum the equality of the full rows on that first-symbol class and divide.
+This is the usual right-congruence argument for probabilistic automata.
+
+Here is an explicit generator, including variable-length words. Let $L$ bound
+the input path lengths, $\mathcal W_L$ be all words over the finite vertex
+alphabet of length at most $L$, and for any nonnegative law supported there set
+\[
+ \Mass(g)=\sum_{s\in\mathcal W_L}g(s),\quad
+ \Norm(g)(s)=g(s)/\Mass(g),\quad g_a(s)=g(as).
+\]
+Rational division by zero is taken as zero; zero branches are never allocated.
+Define
+\begin{align*}
+ G(g,\epsilon)&=g(\epsilon)/\Mass(g),\\
+ G(g,as)&=\frac{\Mass(g_a)}{\Mass(g)}G(\Norm(g_a),s).
+\end{align*}
+Thus states are normalized continuation functions, and equal functions are
+literally one state. The finite set $\mathcal W_L$ is a definition for the proof;
+the implementation never enumerates it.
+
+\begin{theorem}[Exact canonical generation]\label{thm:generator}
+For every such finitely supported $g$ and every finite word $s$,
+\[
+ G(g,s)=g(s)/\Mass(g).
+\]
+In particular, for the original weighted input paths, $G(f,s)=\pi(s)$.
+Equal normalized continuation laws generate equal distributions. The
+normalized derivative at any positive transition depends only on that law.
+\end{theorem}
+\begin{proof}
+Induct on $s$. The empty word is the stopping equation.
+For $s=at$, if $\Mass(g_a)=0$, nonnegativity and finite support imply
+$g_a(t)=0$ and both sides vanish. Otherwise
+$\Mass(\Norm(g_a))=1$, and induction gives
+\[
+ \frac{\Mass(g_a)}{\Mass(g)}
+ \frac{g_a(t)}{\Mass(g_a)}=\frac{g(at)}{\Mass(g)}.
+\]
+Equal normalized laws therefore generate the same output law. Summing their
+pointwise equality over first-symbol classes gives equal transition
+probabilities; division by a positive class mass gives equal normalized
+derivatives. Lemma~\ref{lem:data}, or direct summation over input records,
+identifies the initial mass as $W$.
+\end{proof}
+
+\paragraph{Sparse construction and cost.}
+Build a prefix trie of the input paths, using parent pointers. Its state count
+is at most $T=1+\sum_i|p_i|$ for $N$ input records. Compute masses from leaves upward, then intern
+signatures consisting of the original vertex tag, stop probability, and the
+sorted list of (next vertex, transition probability, child class). The preceding
+right-congruence argument makes these signatures exactly the tagged residual
+classes. Theorem~\ref{thm:split} gives minimality within the stated deterministic,
+tag-preserving class; no minimum over arbitrary hidden-state models is claimed.
+The implementation uses exact fractions and hash tables, with expected
+$O(N+T\log T)$ structural work including sorting, and $O(N+T)$ storage including input records,
+before rational bit costs and printed witness output. The $N$ term also counts
+empty records. A signature trie with
+balanced maps gives the analogous deterministic comparison bound.
+Query evaluation below uses $O((m+1)(E+V))$ arithmetic operations and
+$O((m+1)V)$ storage on a refined graph with $V$ states and $E$ edges.
+These implementation operation counts are not a formal machine-cost theorem.
+
+\section{A calibrated query score}
+Condition on a fixed reference ensemble. Let $K_p(x)\in\Q$ be a nonnegative
+conditional query probability, or subprobability, with
+$\sum_xK_p(x)\leq1$. Let $q(x)\in\Q_{>0}$ be a null probability distribution on a
+finite observation set, chosen independently of the query being scored.
+Set $H(x)=\sum_p\pi(p)K_p(x)$ and $E(x)=H(x)/q(x)$.
+
+\begin{theorem}[Branch-independent calibration]\label{thm:calibration}
+For every rational $t>0$,
+\[
+ \sum_xq(x)E(x)=\sum_xH(x)\leq1,
+ \qquad \Pr_q\{E(X)\geq t\}\leq 1/t.
+\]
+The bound has no factor counting the number of paths, branches, or states.
+An exact refinement preserves $H$ for every fixed channel $K$.
+\end{theorem}
+\begin{proof}
+Cancel $q(x)$ and interchange the two finite sums. The mixture has total mass
+at most $\sum_p\pi(p)=1$. On the event $E(x)\geq t$, the summand
+$q(x)t$ is at most $q(x)E(x)$. Sum and divide by $t$.
+Preservation of $\pi$ preserves its mixture with every fixed kernel.
+This is the elementary likelihood-ratio/Markov bound; it is not a new general
+probability inequality. Reference or parameter selection using the scored query
+is not covered without separately accounting for that selection.
+\end{proof}
+
+\begin{lemma}[Concrete finite mutation channel]\label{lem:channel}
+At source position $j$, independently delete with probability $d\in\Q\cap[0,1]$ or
+emit $b$ with probability $(1-d)e_j(b)$, where $e_j$ is a rational probability
+vector. Each finite mutation history has probability equal to the product of
+its position probabilities, and the history probabilities sum to one. Any
+deterministic observation map, including erasing deleted positions, preserves
+that total. The resulting query kernel is nonnegative and normalized.
+\end{lemma}
+\begin{proof}
+At a position the sum is $d+(1-d)\sum_be_j(b)=1$.
+Expand the product of these sums to obtain the sum over histories. The fibers
+of an observation map partition the history space. Nonnegativity is preserved
+by products and sums. Finite mixtures cover inputs of different lengths.
+\end{proof}
+
+The executable implements this substitution/deletion channel, including
+empty queries and $d=0,1$. It has no insertion operation. For an edge emitting
+the source vertex $v$ with probability $a$, its backward update at query
+position $j$ is
+\[
+ a\left[dF_{\rm child}(j)+(1-d)e_v(x_j)F_{\rm child}(j+1)\right],
+\]
+with the second term omitted at the end of the query and a state's stop
+probability added only there. Independent checks compare this evaluator with
+literal enumeration of deletion masks and emissions. Refinement of the Python
+program to the Lean definitions is not formalized.
+
+\section{An exponential obstruction for local summaries}
+Take $k$ diamonds in series, each consisting of two distinguishable choice
+vertices between common merge vertices. A graph path is a bit word
+$x\in\{0,1\}^k$. For any template $b$, put mass $1/2$ on $b$ and $1/2$ on
+its bitwise complement $\bar b$.
+
+\begin{theorem}[Identical local statistics, many unsupported paths]\label{thm:diamonds}
+For $k\geq1$, this empirical law has total mass one and every choice vertex
+and each adjacent edge has mass $1/2$, independently of $b$. Common merge
+vertices have mass one. The local edge model assigns $2^{-k}$ to each of its $2^k$
+paths, retains empirical-support mass $2^{1-k}$, and assigns
+$1-2^{1-k}$ to unsupported paths.
+For any word outside the template pair, the full-support regularization
+$\pi_\varepsilon=(1-\varepsilon)\pi+\varepsilon u$, $\varepsilon\in\Q$, $0<\varepsilon\leq1$,
+has mass $\varepsilon2^{-k}$ there, while the uniform local law $u$ assigns
+$2^{-k}$. Their ratio is exactly $1/\varepsilon$.
+\end{theorem}
+\begin{proof}
+A template and its complement use opposite choices at every diamond, so each
+choice and each of its two incident edges receives half the mass. Multiplying
+the local conditional branch probabilities gives $2^{-k}$. There are $2^k$
+bit words, and for $k>0$ the template and its complement are distinct. The two
+supported paths therefore receive local mass $2\cdot2^{-k}$; subtract from one.
+The regularized law is a convex combination of two normalized nonnegative
+laws. Off the template pair its first term is zero, giving the stated ratio.
+\end{proof}
+
+For example, for $k\geq2$ the pairs $\{0^k,1^k\}$ and
+$\{01^{k-1},10^{k-1}\}$ are disjoint but have the same local statistics.
+Thus for $k\geq2$ those summaries cannot identify the template pair.
+This is a limitation of marginal-only empirical scoring, not of the threaded
+PO-MSA data structure and not an objection to explicitly modeled recombination.
+
+\section{Verification, contribution boundary and remaining work}
+All finite algebraic results above are accompanied by Lean proof-term drafts.
+The generator uses literal variable-length lists, finite original path records,
+and an explicit finite support bound; exact splitting does not assume the
+factorization it proves. The independent Challenge includes its definitions and
+imports only Mathlib. The Solution replays the full proofs in the same namespace.
+Compilation, kernel checking, executed axiom inspection, Comparator and NanoDa
+were not run. The manuscript is AI-authored and internally reviewed; no human
+expert endorsement or exhaustive novelty certification is claimed.
+
+\begin{center}\small
+\begin{tabular}{p{0.19\linewidth}p{0.73\linewidth}}
+\toprule
+Paper result & Principal Lean declarations (namespace \texttt{BranchProfiles})\\
+\midrule
+Lemma~\ref{lem:data} & \texttt{path\_prefix\_suffix\_rejoin}, \texttt{empirical\_row},
+\texttt{empirical\_total}, \texttt{original\_path\_total}\\
+Theorem~\ref{thm:fusion} & \texttt{fusion\_exact\_iff\_minors}, \texttt{score\_separates\_tables}\\
+Theorem~\ref{thm:split} & \texttt{exact\_split\_iff}, \texttt{canonical\_split\_exact},
+\texttt{minimum\_deterministic\_states}, \texttt{minimum\_vertex\_respecting\_states}\\
+Theorem~\ref{thm:generator} & \texttt{canonical\_generator\_exact}, \texttt{canonical\_empirical\_exact},
+\texttt{canonical\_generator\_same\_state}, \texttt{canonical\_transition\_congruence},
+\texttt{normalized\_law\_derivative\_congruence}\\
+Theorem~\ref{thm:calibration} & \texttt{likelihood\_ratio\_expectation},
+\texttt{calibrated\_false\_hit\_bound}, \texttt{mixture\_mass\_bound}\\
+Lemma~\ref{lem:channel} & \texttt{mutation\_outcome\_total}, \texttt{mutation\_histories\_total},
+\texttt{observed\_kernel\_total} and nonnegativity lemmas\\
+Theorem~\ref{thm:diamonds} & \texttt{same\_diamond\_edge\_statistics}, \texttt{number\_of\_diamond\_paths},
+\texttt{unsupported\_mass\_exact}, \texttt{unsupported\_query\_inflation}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Exact checks cover 6,710 weighted path ensembles, 71,680 complete-path
+comparisons, 4,799 separation witnesses, 2,364 deletion-channel comparisons,
+728 exhaustive merge tables, and 3,125 finite calibration cases.
+All 12 tested diamond sizes agree with the exact formulas. A 5,002-vertex path
+test exercises iterative construction and witness extraction. The counts are
+computational evidence, not substitutes for the arbitrary-size proofs.
+
+The contribution is partial progress on the scoring request. A practical
+progressive POA method still needs model fitting, insertion channels,
+profile--profile alignment integration, sensitivity and accuracy experiments,
+and an appropriate evolutionary interpretation. An unrestricted optimal
+latent-state compression or a biological performance guarantee is not claimed.
+The elementary calibration bound alone does not ensure useful power.
+
+\begin{thebibliography}{9}
+\bibitem{grasso} C. Grasso and C. Lee.
+Combining partial order alignment and progressive multiple sequence alignment
+increases alignment speed and scalability to very large alignment problems.
+\emph{Bioinformatics} 20 (2004), 1546--1556.
+\href{https://doi.org/10.1093/bioinformatics/bth126}{doi:10.1093/bioinformatics/bth126}.
+\bibitem{biegert} A. Biegert.
+\emph{Context-specific Methods for Sequence Homology Searching and Alignment}.
+Doctoral dissertation, Ludwig-Maximilians-Universit\"at M\"unchen, 2010.
+Chapter 5, especially Sections 5.2.2--5.2.4.
+\url{https://edoc.ub.uni-muenchen.de/16691/}.
+\bibitem{carrasco} R. C. Carrasco and J. Oncina.
+Learning deterministic regular grammars from stochastic samples in polynomial time.
+\emph{RAIRO -- Theoretical Informatics and Applications} 33 (1999), 1--19.
+\href{https://doi.org/10.1051/ita:1999102}{doi:10.1051/ita:1999102}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,384 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\title{Sharp coefficient bounds for neighbor-joining distance reductions}
+\author{The-Anh Vu-Le}
+\date{Research draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gilks, Nye, and Li\`o asked when imprecision accumulates or dissipates during
+agglomerative distance reconstruction. We give a partial answer for the standard
+equal-weight neighbor-joining reduction. Its exact coefficient norm is at most
+two, independent of the number of reductions. With a merge history fixed
+independently of the measurement errors, uncorrelated equal-variance input errors
+give reduced-distance variance at most three quarters of the input variance as
+soon as one endpoint is composite. The variance need not decrease at each merge;
+we give its exact change criterion and a six-taxon example. Balanced merge trees
+dissipate error while combs retain a positive variance floor. For unit marginal
+variance and absolute off-diagonal covariance bounded by $\rho$, the sharp uniform
+variance envelope is $(3+13\rho)/4$. Consequently $\rho=1/13$ is the exact
+threshold guaranteeing no variance inflation over all reduced pairs and all
+fixed histories. The starting profile--correction identity is established prior
+work, and covariance propagation itself is not claimed as new. We provide
+reviewed, uncompiled Lean proof drafts, an exact rational checker, and a small
+variance-monitoring implementation. Adaptive selection effects and topology
+recovery remain outside the statistical conclusions.
+\end{abstract}
+
+\section{Question, prior work, and scope}
+Catalogue question \texttt{gilks2011.1} asks for conditions under which uncertainty
+in recursively computed agglomerative distances grows or decreases. Its source
+is Section 2.1 of Gilks, Nye, and Li\`o~\cite{Gilks2011}. The question includes
+several distinct effects: error in the original measurements, propagation
+through a prescribed sequence of reductions, and selection of the sequence
+using the same noisy data. This paper addresses the first two for standard NJ.
+
+NJ combines two active nodes $A,B$ into $C$ using
+\begin{equation}\label{eq:nj}
+ d_{CK}^{\rm new}=\frac{d_{AK}+d_{BK}-d_{AB}}2.
+\end{equation}
+This is the usual simplified reduction~\cite{Studier1988,Mailund2006}.
+The choice of the pair is a separate operation. The profile representation
+used below already appears in FastTree's description of distances between
+internal nodes~\cite{Price2009}. We credit that identity explicitly. Gilks et al.
+also prove a diagonal-plus-shared-node covariance representation and efficient
+updates for their GLS method, notably their equation (43). Neither the existence
+of a covariance propagation scheme nor that matrix structure is our novelty
+claim. Variance-sensitive reductions, including BioNJ and MVR, have extensive
+prior work~\cite{Gascuel1997,Gilks2011}.
+
+The contribution here is a set of sharp, size-independent coefficient bounds,
+an exact covariance-cap threshold, and a shape-dependent answer to monotone
+versus persistent error for the equal-weight recurrence \eqref{eq:nj}. A
+targeted search of these primary sources and subsequent literature did not
+identify these particular sharp constants and shape statements. This is a
+research draft; historical priority still requires expert review.
+
+For a merge history $H$, write $R_H$ for the resulting linear reduction map.
+If the observed matrix is $D+E$, all statistical statements below concern
+$R_H(E)=R_H(D+E)-R_H(D)$ for a history fixed independently of $E$. The
+deterministic bound also applies with $H=H(D+E)$, since it holds for every
+history and every error matrix. In that case the reference remains $R_H(D)$
+with the \emph{same} selected history. It is not the output of a second NJ run
+on $D$, and after an incorrect join it need not be a true ancestral distance.
+Conditioning on a data-selected history can alter means, variances, and
+correlations. The fixed-history variance bounds must not be used as conditional
+confidence statements for that selected history.
+
+\section{The exact coefficient representation}
+An active cluster is a rooted binary merge tree with distinct original taxa at
+its leaves. Different active clusters have disjoint leaf sets. Define its
+balanced profile weights by
+\[
+ p_i(i)=1,\qquad p_{(A,B)}(i)=
+ \begin{cases}p_A(i)/2&i\in A,\\p_B(i)/2&i\in B.\end{cases}
+\]
+Thus all weights are positive and sum to one. For disjoint clusters set
+\[
+ M_D(A,B)=\sum_{i\in A,j\in B}p_A(i)p_B(j)D_{ij},\qquad
+ c_D(C)=\begin{cases}0&C\text{ is a leaf},\\
+ M_D(A,B)/2&C=(A,B).\end{cases}
+\]
+Only the last split of a composite cluster enters $c_D$.
+
+\begin{proposition}[Known profile identity and explicit expansion]\label{th:identity}
+After any sequence of reductions \eqref{eq:nj}, the active distance is
+\begin{equation}\label{eq:profile}
+ d_{AB}=M_D(A,B)-c_D(A)-c_D(B).
+\end{equation}
+This expression is linear in $D$. Its coefficient vector $a_{AB}$ consists of
+three disjoint blocks: the positive cross-cluster products $p_A(i)p_B(j)$;
+the negative coefficients $-p_{A_1}(i)p_{A_2}(j)/2$ if $A=(A_1,A_2)$;
+and the analogous negative block for $B$.
+\end{proposition}
+\begin{proof}
+The identity holds at initialization. Substituting \eqref{eq:profile} for
+$d_{AK},d_{BK},d_{AB}$ in \eqref{eq:nj} cancels the old corrections $c_D(A)$
+and $c_D(B)$ and leaves
+\[
+ \tfrac12(M_D(A,K)+M_D(B,K))-\tfrac12M_D(A,B)-c_D(K).
+\]
+This is precisely the proposed formula for $((A,B),K)$. Unchanged pairs retain
+their formula, completing induction on the history. Expanding the weighted
+means gives the three blocks. Their coordinates are distinct unordered
+original-taxon pairs: a cross-cluster pair cannot lie inside either cluster,
+and each final split separates disjoint taxa. The formula and its proof are
+the profile/up-distance identity of Price et al.~\cite{Price2009}, written for
+arbitrary input matrices. The accompanying Lean expansion also explicitly
+checks that the term coefficients equal the three-block list.
+\end{proof}
+
+Let $I_A$ be one for a composite cluster and zero for a singleton. Define
+\begin{equation}\label{eq:qv}
+ q_A=\sum_{i\in A}p_A(i)^2,\qquad
+ q_i=1,\qquad q_{(A,B)}=(q_A+q_B)/4,
+\end{equation}
+and
+\[
+ v_i=0,\qquad v_{(A,B)}=q_Aq_B/4.
+\]
+The values $v_A$ are coefficient energies of the corrections, not their
+realized random errors.
+
+\begin{theorem}[Sharp coefficient norms]\label{th:norms}
+For every pair of active clusters,
+\begin{align}
+ L_{AB}:=\|a_{AB}\|_1&=1+I_A/2+I_B/2,\label{eq:l1}\\
+ V_{AB}:=\|a_{AB}\|_2^2&=q_Aq_B+v_A+v_B.\label{eq:l2}
+\end{align}
+Consequently $\|E\|_\infty\le\epsilon$ implies
+$|R_H(E)_{AB}|\le L_{AB}\epsilon\le2\epsilon$.
+Each value of $L_{AB}$ is attained by a coordinatewise perturbation of size
+$\epsilon$ with the signs of $a_{AB}$.
+\end{theorem}
+\begin{proof}
+The positive block has coefficient sum one; each present negative block has
+absolute coefficient sum one half. Disjointness of the blocks gives
+\eqref{eq:l1} without cancellation. The sum of squares in a product block is
+the product of the two sums of squares, giving \eqref{eq:l2}. The elementary
+inequality $|a\cdot E|\le\|a\|_1\|E\|_\infty$ gives the bound. Setting
+$E_e=\epsilon\operatorname{sign}(a_e)$ attains it. These assignments are
+consistent symmetric off-diagonal perturbations because the blocks index
+distinct unordered pairs. The bound is on input perturbation propagation;
+it excludes additional floating-point errors introduced by arithmetic at
+successive reductions.
+\end{proof}
+
+\section{Uncorrelated input errors}
+For a fixed history, if the original unordered-pair errors are centered,
+uncorrelated, and have common variance $\sigma^2$, the elementary covariance
+identity gives
+\[
+ \Var(R_H(E)_{AB})=\sigma^2 V_{AB}.
+\]
+Independence and Gaussianity are unnecessary. With unequal variances bounded
+by $\sigma^2$, the same expression is an upper bound. A random history chosen
+independently of the errors can be handled conditionally on that history.
+
+\begin{theorem}[Sharp uniform dissipation relative to input]\label{th:variance}
+If at least one of $A,B$ is composite, then $V_{AB}\le3/4$. Equality is
+attained for a cherry and a singleton, and for two cherries.
+Two singleton endpoints retain $V_{AB}=1$.
+\end{theorem}
+\begin{proof}
+Induction gives $0\le q_A\le1$, and $q_A\le1/2$ for a composite cluster.
+Also $0\le v_A\le1/4$. If only $A$ is composite, then
+$V_{AB}=q_A+v_A\le1/2+1/4$. If both are composite,
+$V_{AB}\le(1/2)^2+1/4+1/4$. A cherry has $(q,v)=(1/2,1/4)$,
+which attains both bounds.
+\end{proof}
+
+This theorem compares each affected entry to the \emph{initial} noise level.
+It does not assert that each step improves the entry from the immediately
+preceding matrix. Section~\ref{sec:shape} gives an exact counterexample.
+
+\section{A sharp covariance-cap threshold}
+Normalize $\sigma^2$ to one. Suppose the covariance matrix $K$ of the original
+errors satisfies $K_{ee}\le1$ and $|K_{ef}|\le\rho$ for $e\ne f$.
+An absolute Pearson-correlation cap of $\rho$, together with marginal
+variances at most one, suffices. No sign restriction on correlations is imposed.
+
+\begin{theorem}[Coefficient covariance bound]\label{th:covariance}
+For every finite real coefficient vector $a$ and $\rho\ge0$,
+\begin{equation}\label{eq:budget}
+ a^TKa\le(1-\rho)\|a\|_2^2+\rho\|a\|_1^2.
+\end{equation}
+The inequality needs only the entrywise bounds above; positive semidefiniteness
+is needed to interpret $K$ as a covariance matrix, not to prove the bound.
+\end{theorem}
+\begin{proof}
+The diagonal contribution is at most $\sum_ea_e^2$. Each off-diagonal
+contribution is at most $\rho|a_e||a_f|$. Summing and using
+$\sum_{e\ne f}|a_e||a_f|=\|a\|_1^2-\|a\|_2^2$ gives the result.
+The Lean version evaluates the symmetric quadratic form by its diagonal and
+upper triangle, and proves the same inequality by induction on the list of
+coefficients.
+\end{proof}
+
+\begin{theorem}[Sharp uniform threshold]\label{th:threshold}
+Let $0\le\rho\le1$. For any fixed history and any pair with a composite
+endpoint, its normalized variance is at most
+\begin{equation}\label{eq:envelope}
+ (1-\rho)V_{AB}+\rho L_{AB}^2\le\frac{3+13\rho}{4}.
+\end{equation}
+The right side is attained by two cherries and an admissible covariance matrix.
+Thus all such entries, in all histories, are guaranteed to have variance at
+most their common initial variance exactly when $\rho\le1/13$.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{th:covariance}, then use $V_{AB}\le3/4$ and $L_{AB}\le2$.
+Both multipliers are nonnegative. For two cherries the coefficient vector is
+\[
+ a=(1/4,1/4,1/4,1/4,-1/2,-1/2).
+\]
+Let $s=(1,1,1,1,-1,-1)^T$ and
+$K=(1-\rho)I+\rho ss^T$. Its diagonal is one, every off-diagonal absolute
+entry is $\rho$, and
+\[
+ x^TKx=(1-\rho)\sum_{i=1}^6x_i^2+\rho(x_1+x_2+x_3+x_4-x_5-x_6)^2\ge0.
+\]
+Hence it is a valid covariance matrix and $a^TKa=(3+13\rho)/4$.
+It can be realized using a common centered unit-variance variable and six
+uncorrelated centered unit-variance variables with coefficients
+$\sqrt\rho\,s_i$ and $\sqrt{1-\rho}$, respectively.
+Two active cherries occur in a five-taxon fixed reduction history, with one
+additional singleton; additional coordinates can be independent of these six.
+The threshold follows by solving $(3+13\rho)/4\le1$.
+\end{proof}
+
+At $\rho=1$, the envelope is four, consistent with the squared worst-case
+amplification factor two. The threshold quantifies a worst-case guarantee over
+the entire covariance class. It does not assert that every covariance matrix
+above the threshold inflates variance, or that the signed extremal covariance
+arises from a particular sequence-evolution model.
+
+\section{Shape dependence and stepwise change}\label{sec:shape}
+Let $B_h$ be the fully balanced tree of height $h$, with $B_0$ a singleton.
+Let $C_n$ be the comb formed by attaching a fresh singleton $n$ times to a
+starting singleton, so $C_n$ has $n+1$ leaves.
+
+\begin{theorem}[Balanced and comb families]\label{th:families}
+For every $n,h\ge0$,
+\begin{align*}
+ q_{B_h}&=2^{-h}, &v_{B_{h+1}}&=2^{-h}2^{-h}/4,\\
+ q_{C_n}&=\tfrac13+\tfrac23\,4^{-n},
+ &v_{C_{n+1}}&=\tfrac1{12}+\tfrac16\,4^{-n}.
+\end{align*}
+In particular $V_{C_{n+1},i}\ge5/12$ for a singleton $i$ outside the comb.
+\end{theorem}
+\begin{proof}
+The balanced recursion is $q_{B_{h+1}}=q_{B_h}/2$; the formula for $v$ follows
+from \eqref{eq:qv}. For combs, $q_{C_{n+1}}=(q_{C_n}+1)/4$, whose solution
+with $q_{C_0}=1$ is the displayed formula, verified by induction.
+Then $v_{C_{n+1}}=q_{C_n}/4$. Adding the two nonnegative-power expressions
+gives the stated lower bound.
+\end{proof}
+
+For example, two disjoint balanced clusters each with $m=2^h\ge2$ leaves
+have $V=3/m^2$. Large equal-sized balanced clusters therefore dissipate
+variance, whereas adding more leaves along a comb need not make the relevant
+variance small. These conclusions describe the merge shape, not just the
+number of observations.
+
+\begin{theorem}[Exact stepwise criterion and failure of monotonicity]\label{th:change}
+For a merge $(A,B)$ and a remaining cluster $D$,
+\[
+ V_{(A,B),D}-V_{A,D}
+ =\frac{(q_B-3q_A)q_D+q_Aq_B}{4}-v_A.
+\]
+Thus this step dissipates variance relative to $V_{A,D}$ if and only if
+$(q_B-3q_A)q_D+q_Aq_B\le4v_A$.
+In particular, $V_{B_2,i}=5/16$, but
+$V_{(B_2,j),i}=3/8>5/16$ for two further singleton taxa $i,j$.
+\end{theorem}
+\begin{proof}
+Substitute the two updates \eqref{eq:qv} into \eqref{eq:l2}, cancel $v_D$,
+and collect terms. For the example $q_{B_2}=1/4$, $v_{B_2}=1/16$;
+the joined cluster has $q=5/16$ and $v=1/16$. All quantities are exact.
+Six taxa suffice for the two compared entries. The increase is relative to
+the preceding step and remains below the initial variance, as required by
+Theorem~\ref{th:variance}.
+\end{proof}
+
+\section{Monitoring, formalization, and reproducibility}
+Store $(q_A,v_A,I_A)$ for each active cluster. On a merge, compute
+$q_C=(q_A+q_B)/4$, $v_C=q_Aq_B/4$, and $I_C=1$. A variance query evaluates
+$q_Aq_B+v_A+v_B$; a deterministic error query evaluates
+$1+(I_A+I_B)/2$; a covariance-cap query applies \eqref{eq:budget}. This takes
+constant arithmetic operations per merge and per query and linear auxiliary
+storage in the number of active clusters. This is arithmetic-operation
+complexity, not a bound on exact-rational bit complexity. The implementation
+\texttt{monitor.py} is a sidecar for a supplied merge trace and does not change
+the pair-selection rule. Its statistical outputs have the fixed-history scope
+described above.
+
+The Lean draft uses labelled rooted trees for the actual reduction formula and
+explicit lists for coefficient blocks. The theorem \texttt{reduced\_expansion}
+proves both the evaluation identity and equality of the expanded coefficients
+with the shape-based coefficient list. The linear coefficient model gives
+the covariance quadratic form directly. The formalization does not import
+probability-theory axioms about an NJ estimator, assume correctness of selected
+cherries, or assume any of the sharp bounds. The conversion from a valid active
+forest to distinct original-pair coordinates is the disjoint-block indexing
+described in Proposition~\ref{th:identity}; an executable forest data structure
+and full NJ minimization loop are not formalized. Measure-theoretic variance
+and conditional inference are not formalized; the results are finite
+quadratic-form statements with the stated moment interpretation.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}\toprule
+Paper statement & Principal Lean declarations in \texttt{NJError}\\\midrule
+Proposition~\ref{th:identity} & \texttt{nj\_identity}, \texttt{reduced\_linear}, \texttt{reduced\_expansion}\\
+Theorem~\ref{th:norms} & \texttt{coefficient\_mass}, \texttt{coefficient\_energy}, \texttt{infinity\_sharp}\\
+Theorem~\ref{th:variance} & \texttt{variance\_bound}, \texttt{cherry\_exact}\\
+Theorem~\ref{th:covariance} & \texttt{quadratic\_bound}\\
+Theorem~\ref{th:threshold} & \texttt{budget\_bound}, \texttt{correlation\_threshold}, \texttt{witness\_*}\\
+Theorem~\ref{th:families} & \texttt{balanced\_q}, \texttt{balanced\_v}, \texttt{comb\_q}, \texttt{comb\_v}\\
+Theorem~\ref{th:change} & \texttt{variance\_change}, \texttt{dissipation\_iff}, \texttt{nonmonotone}\\\bottomrule
+\end{tabular}
+\end{center}
+
+The proof drafts contain no admissions or problem-specific axioms. They have
+been reviewed at source level but have not been compiled, elaborated, or
+kernel-checked. The Palomar Challenge contains deliberate theorem holes; the
+Solution and library contain proof scripts. The manifest pins Lean and Mathlib
+to version \texttt{v4.37.0-rc1}. No Palomar submission or acceptance is claimed.
+
+The independent Python checker executes actual NJ reductions on basis vectors
+indexed by original unordered taxon pairs. It exhausts 6,822 distinct active
+forests on three through seven taxa, checking 26,458 pair forms, 48,921 pairwise
+covariances, and 10,867 reduction transitions using rational arithmetic. It
+also checks the two shape families, the nonmonotonic example, and the PSD
+extremal covariance. These finite checks supplement the universal proofs;
+they are not a proof of the all-size statements.
+
+\section{What remains open}
+This is partial progress on \texttt{gilks2011.1}. A full statistical account
+of NJ must handle a history chosen from the same noisy matrix. Extending the
+sharp envelopes to that selection-conditioned law, or giving useful
+unconditional bounds that include topology errors, is not established here.
+Other unresolved extensions include unequal and model-constrained correlated
+input errors, variance-optimal weighted reductions, roundoff injected during
+the computation, and a direct characterization of imprecision for the GLS
+procedure of the original authors. The scalar monitor does not by itself
+yield confidence intervals with valid post-selection coverage.
+
+\begin{thebibliography}{9}
+\bibitem{Gilks2011}
+W. R. Gilks, T. M. W. Nye, and P. Li\`o.
+A variance-components model for distance-matrix phylogenetic reconstruction.
+\emph{Statistical Applications in Genetics and Molecular Biology} 10(1),
+Article 16, 2011. \href{https://doi.org/10.2202/1544-6115.1574}{doi:10.2202/1544-6115.1574}.
+
+\bibitem{Price2009}
+M. N. Price, P. S. Dehal, and A. P. Arkin.
+FastTree: computing large minimum evolution trees with profiles instead of a
+distance matrix. \emph{Molecular Biology and Evolution} 26(7):1641--1650, 2009.
+\href{https://doi.org/10.1093/molbev/msp077}{doi:10.1093/molbev/msp077}.
+
+\bibitem{Studier1988}
+J. A. Studier and K. J. Keppler.
+A note on the neighbor-joining algorithm of Saitou and Nei.
+\emph{Molecular Biology and Evolution} 5(6):729--731, 1988.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040527}{doi:10.1093/oxfordjournals.molbev.a040527}.
+
+\bibitem{Mailund2006}
+T. Mailund, G. S. Brodal, R. Fagerberg, C. N. S. Pedersen, and D. Phillips.
+Recrafting the neighbor-joining method.
+\emph{BMC Bioinformatics} 7:29, 2006.
+\href{https://doi.org/10.1186/1471-2105-7-29}{doi:10.1186/1471-2105-7-29}.
+
+\bibitem{Gascuel1997}
+O. Gascuel. BIONJ: an improved version of the NJ algorithm based on a simple
+model of sequence data. \emph{Molecular Biology and Evolution} 14(7):685--695,
+1997. \href{https://doi.org/10.1093/oxfordjournals.molbev.a025808}{doi:10.1093/oxfordjournals.molbev.a025808}.
+\end{thebibliography}
+\end{document}

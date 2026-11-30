@@ -1,0 +1,200 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,array,geometry,hyperref}
+\geometry{margin=1in}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\F}{\mathcal F}
+\newcommand{\B}{\mathcal B}
+\newcommand{\D}{\Delta}
+\newcommand{\wt}{w_T}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\title{The cycle-metric gap between balanced minimum evolution\protect\\and the travelling-salesman lower bound}
+\author{The-Anh Vu-Le\thanks{Research draft prepared with OpenAI Codex (GPT-6 Astra Pro), under the maintainer's direction. The mathematical claim and the uncompiled formal draft require independent review.}}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Fiorini and Joret conjectured that, on the shortest-path metrics of unweighted cycles, the ratio of the balanced minimum evolution optimum to its travelling-salesman lower bound tends to two. We prove the conjectured limit. The proof applies more broadly to any pairwise incompatible collection of splits: its total deficit below cut value two is logarithmic in the number of leaves. The argument combines a published classification of low BME cuts with a common-boundary vertex and a dyadic clade-packing bound. We give explicit finite-size certificates, an exact checker, and a Lean proof draft whose precise formal boundary is stated in Section~\ref{sec:formal}. The limit is a claim of this draft, not a claim of completed kernel verification.
+\end{abstract}
+
+\section{Problem, normalization, and result}
+Let $T$ be an unrooted binary tree with leaf set $X$, $\card X=n\ge3$, and let $d_T(x,y)$ count the edges on the unique leaf-to-leaf path. For a dissimilarity matrix $D$ define
+\[
+ F_D(T)=\sum_{x<y}D(x,y)2^{2-d_T(x,y)}.
+\]
+This is \emph{twice} the usual Pauplin length. It is the normalization used by Fiorini and Joret~\cite{FJ}, so their travelling-salesman bound is $\operatorname{TSP}(D)\le\operatorname{OPT}(D)$, where $\operatorname{OPT}(D)=\min_TF_D(T)$.
+For a proper nonempty subset $S\subset X$ put
+\[
+ \wt(S)=\sum_{x\in S,\ y\notin S}2^{1-d_T(x,y)},
+ \qquad \D_T(S)=\max\{0,2-\wt(S)\}.
+\]
+The cut is identified with its complement. Two cuts are \emph{incompatible} when all four intersections of their sides are nonempty. For $h\in\mathbb N$ define
+\[
+ C(n,h)=3h+4+\frac{n}{2^h}.
+\]
+The constants are deliberately kept uniform; minimizing the right-hand side over $h$ improves the certificate at any given $n$.
+
+\begin{theorem}[Incompatible-split deficit]\label{thm:packing}
+For every binary tree on $n$ leaves and every pairwise incompatible family $\F$ of distinct splits,
+\[
+ \sum_{S\in\F}\D_T(S)\le C(n,h)\qquad(h\in\mathbb N).
+\]
+In particular, this sum is $O(\log n)$, uniformly over both the tree and the family.
+\end{theorem}
+
+Write $D_n(i,j)=\min\{\card{i-j},n-\card{i-j}\}$ for the unit cycle metric on $\{0,\ldots,n-1\}$.
+\begin{theorem}[Cycle-metric gap]\label{thm:cycle}
+For every $n\ge3$ and $h\in\mathbb N$,
+\[
+ 2n-2C(n,h)-\mathbf 1_{\{n\text{ odd}\}}
+ \ \le\ \operatorname{OPT}(D_n)\ \le\ 2(n-1).
+\]
+Since $\operatorname{TSP}(D_n)=n$, it follows that
+\[
+ \lim_{n\to\infty}\frac{\operatorname{OPT}(D_n)}{\operatorname{TSP}(D_n)}=2.
+\]
+In particular, the uniform, slightly weaker inequality
+\[
+ \frac{\operatorname{OPT}(D_n)}n
+ \ge 2-\frac{2}{2^h}-\frac{6h+9}{n}
+\]
+holds for every $h\ge0$.
+\end{theorem}
+
+Theorem~\ref{thm:cycle} resolves the specific cycle-metric conjecture in~\cite[Section 4.3]{FJ}. It concerns the sharpness of an \emph{analysis using the TSP lower bound}. It does not assert NP-hardness of improving the approximation ratio, nor optimality of a particular reconstruction heuristic.
+
+\section{Published cut structure and its use}
+Color leaves by membership in $S$. The \emph{boundary} $B_T(S)$ consists of the edges for which both components of $T-e$ contain both colors; its vertex set contains their endpoints. A displayed split has empty boundary.
+We use the following published facts from Chindelevitch, Penn, and Bhatt~\cite[Theorems 2--3 and Appendix B]{CPB}, rescaled from their cut $W_T(S)=\wt(S)/2$:
+\begin{enumerate}
+\item $\wt(S)\ge1$, with equality exactly for displayed splits.
+\item A nonempty boundary is a connected subtree. Components hanging off it are monochromatic; at an endpoint of its boundary there are two monochromatic pendant subtrees with opposite colors.
+\item If $\wt(S)<2$ and the boundary is nonempty, that boundary is a path of $k\ge1$ edges. All pendant subtrees at its interior vertices have one common color, and
+\[
+ \wt(S)=2-2^{-k},\qquad \D_T(S)=2^{-k}.
+\]
+For $k=1$ there are no interior vertices; either color may be designated the common color.
+\end{enumerate}
+These facts are prior work. For orientation, the path identity in~\cite[Lemma B.3]{CPB} writes twice our cut as $4-2^{1-k}$ plus nonnegative contributions. If the interior colors are not constant, an adjacent color change contributes at least $1/2$, exceeding the possible deficit. A branching boundary similarly forces an extra positive contribution. This explains why only the stated paths can contribute to a positive deficit.
+
+\begin{lemma}[Disjoint boundaries give compatible cuts]\label{lem:boundary}
+If two nonempty boundary subtrees have disjoint vertex sets, their cuts are compatible. Consequently, the nonempty boundaries of a pairwise incompatible family have a common vertex.
+\end{lemma}
+\begin{proof}
+Choose an edge $e$ on the connecting path between the two disjoint subtrees, and let $L,R$ be its leaf sides, with the first boundary in the $L$ component and the second in the $R$ component. The first cut is monochromatic on $R$: otherwise both sides of $e$ would be bichromatic (the $L$ side contains a boundary edge), putting $e$ in the first boundary. The second cut is similarly monochromatic on $L$. Orient each cut by choosing the side that excludes that monochromatic far component. The first chosen side is contained in $L$ and the second in $R$. These sides are disjoint, proving compatibility.
+For a pairwise incompatible family the nonempty boundary subtrees therefore intersect pairwise. The Helly property of connected subtrees of a tree gives a common vertex. For completeness, root the tree and, for each subtree, take its vertex nearest the root. Choose such a vertex $v$ farthest from the root. If another subtree meets the chosen subtree at $z$, the root-to-$z$ path contains both nearest-root vertices, and $v$ lies between the other one and $z$. Connectedness places $v$ in that subtree. Thus $v$ belongs to every member.
+\end{proof}
+
+Suppose now that a path boundary passes through an internal vertex $v$. Removing $v$ leaves three rooted binary components $A,B,C$. Give each component its fair-branching probability law: at every internal node choose each child with probability $1/2$. For a rooted clade $U$ its mass is $p(U)=2^{-a}$, where $a$ is the depth of its root within its component. The component root has depth zero.
+
+\begin{lemma}[Reanchoring a low cut]\label{lem:reanchor}
+A non-displayed cut with $\wt(S)<2$ whose boundary contains $v$ has an orientation
+\[
+ S=U\cup V,
+\]
+where $U,V$ are rooted clades in two distinct components of $T-v$. If the boundary endpoints are at distances $a,b$ from $v$, the chosen clade roots have depths $a,b$ within those components and
+\[
+ \D_T(S)=p(U)p(V)=2^{-a}2^{-b}.
+\]
+This includes $a=0$ or $b=0$ when $v$ is an endpoint.
+\end{lemma}
+\begin{proof}
+Choose the color opposite to the common interior color. Only one pendant subtree at each boundary endpoint has this color; all other pendant subtrees have the common color. Hence the chosen side is the union of these two endpoint clades. From $v$ each lies in a different component. If an endpoint equals $v$, its clade is a whole component and has depth zero. Otherwise following the path to that endpoint and then its pendant edge gives a clade root at depth equal to the endpoint distance, measured from the component root. Each step along this path chooses one of two children, so the masses are $2^{-a},2^{-b}$. The boundary has $a+b$ edges and the published cut formula gives the product. For a one-edge boundary choose either endpoint coloring consistently; the same reasoning applies.
+\end{proof}
+
+\section{Dyadic clade packing}
+A finite full binary rooted tree may be represented by its leaf words in $\{0,1\}^*$. Its leaves form a complete prefix code. Node words are prefixes of leaf words; clades from incomparable words are disjoint and clades from comparable words are nested. A node at depth $a$ has mass $2^{-a}$, the sum of its descendant-leaf masses. In particular leaf masses sum to one.
+
+\begin{lemma}[Depth and total clade mass]\label{lem:depth}
+For a full binary rooted tree with $N$ leaves and any integer $h\ge0$,
+\[
+ \sum_{\text{nodes }U}p(U)=1+\sum_{\text{leaves }x}d(x)2^{-d(x)}
+ \le h+1+N2^{-h}.
+\]
+\end{lemma}
+\begin{proof}
+A leaf at depth $d$ has $d+1$ ancestors including itself and the root; exchanging the two finite sums proves the identity. For $d\le h$ its contribution to expected depth is at most $h2^{-d}$. For $d=h+r$ with $r\ge1$, use $r\le2^r$ to obtain
+\[
+ d2^{-d}\le h2^{-d}+2^{-h}.
+\]
+Summing over the $N$ leaves and using the Kraft equality gives the bound. The slightly sharper inequality $r\le2^{r-1}$ would halve the last term; the weaker form suffices here.
+\end{proof}
+
+\begin{lemma}[Packing two components]\label{lem:two}
+Fix two rooted components with clade masses $p,q$. Let $\mathcal P$ be a family of distinct clade pairs $(U,V)$ such that no two unions $U\cup V$ are nested. Then
+\[
+ \sum_{(U,V)\in\mathcal P}p(U)q(V)
+ \le\sum_{U\text{ a node of the first component}}p(U).
+\]
+In particular the sum is at most $h+1+N2^{-h}$ when the first rooted component has $N$ leaves.
+\end{lemma}
+\begin{proof}
+Fix $U$. Two different second-coordinate clades $V,V'$ in this fiber cannot be nested, since the unions would then be nested. Rooted clades are laminar, so these clades are pairwise disjoint, and their masses sum to at most one. Sum the resulting fiber inequality $p(U)\sum_Vq(V)\le p(U)$ over the first-coordinate clades and apply Lemma~\ref{lem:depth}. Empty fibers cause no difficulty.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:packing}]
+Discard cuts of weight at least two, whose deficit is zero. At most one member of $\F$ is a displayed split, because all displayed splits of a tree are mutually compatible. Its deficit is one.
+If any remaining cuts exist, Lemma~\ref{lem:boundary} places all their nonempty boundary paths through a common internal vertex $v$. Apply Lemma~\ref{lem:reanchor}, making an arbitrary orientation choice for each one-edge boundary. Sort the resulting pairs by the three pairs of components of $T-v$, orienting these pairs cyclically as $(A,B)$, $(B,C)$, and $(C,A)$.
+Within each group, distinct cuts give distinct pairs: the union determines the split. No two chosen unions can be nested, regardless of the orientation choices, since the underlying splits are incompatible. Write $N_A,N_B,N_C$ for the component leaf counts. Lemma~\ref{lem:two} bounds the three group sums by $h+1+N_A2^{-h}$, $h+1+N_B2^{-h}$, and $h+1+N_C2^{-h}$, respectively. Since $N_A+N_B+N_C=n$, adding the groups and the possible displayed split gives $C(n,h)$. Choosing $h=\lceil\log_2 n\rceil$ yields the claimed logarithmic bound.
+\end{proof}
+
+\begin{corollary}[Weighted and colored split certificates]\label{cor:weighted}
+Let $D=\sum_{S\in\mathcal S}\lambda_S\delta_S$ with $\lambda_S\ge0$, where $\delta_S$ is the zero-one cut metric. Suppose $\mathcal S$ is partitioned into $r$ pairwise incompatible classes $\mathcal S_j$, and put $a_j=\max_{S\in\mathcal S_j}\lambda_S$ (zero for an empty class). Then every binary tree satisfies
+\[
+ F_D(T)\ge4\sum_S\lambda_S-2C(n,h)\sum_{j=1}^r a_j.
+\]
+This is a certificate about every candidate tree; finding an optimal coloring is not required.
+\end{corollary}
+\begin{proof}
+Linearity gives $F_D(T)=2\sum_S\lambda_S\wt(S)$. The loss from $4\sum_S\lambda_S$ is at most $2\sum_S\lambda_S\D_T(S)$. On class $j$ the latter sum is at most $2a_j C(n,h)$ by Theorem~\ref{thm:packing}.
+\end{proof}
+
+\section{The unit cycle}
+Put $m=\lfloor n/2\rfloor$ and let $S_i$ contain the $m$ consecutive vertices beginning at $i$, with subscripts modulo $n$.
+\begin{lemma}[Semicircle decomposition]\label{lem:cycledecomp}
+For every $n\ge3$,
+\[
+ D_n=\frac12\sum_{i=0}^{n-1}\delta_{S_i},
+ \qquad F_{D_n}(T)=\sum_{i=0}^{n-1}\wt(S_i).
+\]
+The families with start indices $0,\ldots,m-1$ and $m,\ldots,2m-1$ are each pairwise incompatible. If $n$ is odd there is one remaining cut $S_{2m}$.
+\end{lemma}
+\begin{proof}
+Let two vertices be at circular distance $r\le m$. Exactly $2r$ intervals separate them: as the interval start passes around the circle, exactly $r$ starts contain the first vertex but not the second, and exactly $r$ contain the second but not the first. This proves the cut decomposition and the score identity.
+In one of the two stated blocks, distinct start indices differ by some $s$ with $1\le s<m$. The interval intersection has $m-s$ vertices, each difference has $s$ vertices, and the complement of the union has $n-m-s\ge1$ vertices. All four are nonempty. When $m=1$ the classes are singletons and the assertion is vacuous.
+For even $n$ the second block repeats the complements of the first block; we apply the bound to the blocks separately, never treating complementary copies as distinct incompatible splits. For odd $n$ the two blocks and the single remaining index cover all starts. In particular we do not assert that all odd semicircle splits are pairwise incompatible.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cycle}]
+Apply Theorem~\ref{thm:packing} to the two classes of Lemma~\ref{lem:cycledecomp}. Their total contribution to the deficit is at most $2C(n,h)$. If $n$ is odd, the remaining cut has weight at least one and hence deficit at most one. Therefore
+\[
+ F_{D_n}(T)\ge2n-2C(n,h)-\mathbf1_{\{n\text{ odd}\}}
+\]
+for every candidate tree, and the same is true of the minimum.
+For the upper bound delete one cycle edge to form a path of length $n-1$. Its path metric dominates $D_n$. Regard its labelled vertices as leaves by adding zero-length pendant edges and suppress the resulting degree-two endpoint vertices to obtain a binary caterpillar. The resulting nonnegative weighted binary tree has total edge length $n-1$ and represents the path metric. The Pauplin identity gives twice-length $2(n-1)$ for that path metric, and coordinatewise monotonicity gives $F_{D_n}(T)\le2(n-1)$. Equivalently, this is the special case of Fiorini--Joret's MST upper construction.
+Every Hamiltonian cycle on these $n$ distinct points has $n$ edges of length at least one; the original unit cycle attains $n$. Hence $\operatorname{TSP}(D_n)=n$.
+Fix $\epsilon>0$. Choose $h$ so that $2/2^h<\epsilon/2$, and then $n$ so large that $(6h+9)/n<\epsilon/2$. The lower bound gives $\operatorname{OPT}(D_n)/n>2-\epsilon$, while the upper bound gives a ratio below two. This proves the limit without any interchange of optimizations or limits.
+\end{proof}
+
+\section{Verification and formal boundary}\label{sec:formal}
+The exact checker enumerates labelled binary trees by inserting the largest leaf into every edge. It calculates the BME score from literal graph distances, the cut boundary from literal edge deletions, and the common-vertex clade data independently. It checks the published low-cut description and every new bridge on these finite examples. These checks test the implementation and formulas; the unbounded proof is the argument above.
+
+The Lean draft is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}. The accompanying theorem map identifies the exact formal statement for every target. Published cut classification and the standard representation of a binary tree by three rooted prefix-code components are explicit background inputs. The new set-theoretic compatibility obstruction, dyadic depth estimates, clade-fiber packing, deficit aggregation, and quantitative limit implication have explicit proof drafts. The literal graph construction, graph-to-clade conversion, partition of cut families into the three clade-pair relations, and semicircle decomposition remain paper-level bridges. In particular, the aggregation targets expose a mass-cover premise and a cycle-score decomposition premise; neither is silently identified with an unconditional graph theorem. No compilation, kernel check, executed axiom audit, Comparator run, or NanoDa verification has been performed. The manuscript claims the mathematical limit; the Lean files are a partial formalization of that argument, not a fully kernel-verified solution.
+
+\section{Source and novelty audit}
+The catalogue row is \texttt{fiorini2012.1}. The original preprint~\cite[Conjecture 4.3]{FJ} explicitly labels the cycle-metric limit a conjecture supported by experiments; the catalogue refers to journal Conjecture 4.4. The repository's main tree and pull requests through number 286 were screened before choosing this question, with no existing work on this row found. The literature search included the original article, the 2022 BME tutorial~\cite{Tutorial}, the 2026 approximability note~\cite{CPP}, the 2020 BME-polytope article, and the October 2026 cut-spectrum preprint~\cite{CPB}. No resolution of the cycle limit was located. This is a documented search result, not an exhaustive guarantee of priority.
+
+The cut spectrum, Kraft equality, subtree Helly property, and Pauplin/circular-order interpretation are credited background. The proposed new contribution is the common-boundary clade-packing argument and its consequences for arbitrary incompatible split families and for the Fiorini--Joret conjecture. The exact finite-$n$ optimum and a characterization of all cycle-optimal topologies remain open here. Exact enumeration through nine leaves finds a cyclic caterpillar optimal, but the paper does not elevate that observation to a theorem.
+
+\begin{thebibliography}{9}
+\bibitem{FJ} S. Fiorini and G. Joret. Approximating the balanced minimum evolution problem. \emph{Operations Research Letters} 40 (2012), 31--35. \href{https://doi.org/10.1016/j.orl.2011.10.003}{doi:10.1016/j.orl.2011.10.003}. Author preprint \href{https://arxiv.org/abs/1104.1080}{arXiv:1104.1080}, 2011.
+\bibitem{CPB} L. Chindelevitch, M. Penn, and S. Bhatt. A compact weight-space integer programming formulation for balanced minimum evolution. \href{https://arxiv.org/abs/2610.23947}{arXiv:2610.23947v1}, 8 October 2026. Theorems 2--3 and Appendix B.
+\bibitem{Tutorial} D. Catanzaro, M. Frohn, O. Gascuel, and R. Pesenti. A tutorial on the balanced minimum evolution problem. \emph{European Journal of Operational Research} 300 (2022), 1--19. \href{https://doi.org/10.1016/j.ejor.2021.08.004}{doi:10.1016/j.ejor.2021.08.004}.
+\bibitem{CPP} D. Catanzaro, R. Pesenti, and F. Pisanu. A note on the approximability of the balanced minimum evolution problem. \emph{Operations Research Letters} 67 (2026), 107438. \href{https://doi.org/10.1016/j.orl.2026.107438}{doi:10.1016/j.orl.2026.107438}.
+\bibitem{SS} C. Semple and M. Steel. Cyclic permutations and evolutionary trees. \emph{Advances in Applied Mathematics} 32 (2004), 669--680. \href{https://doi.org/10.1016/S0196-8858(03)00098-8}{doi:10.1016/S0196-8858(03)00098-8}.
+\end{thebibliography}
+\end{document}

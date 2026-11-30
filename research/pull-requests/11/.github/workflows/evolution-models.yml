@@ -1,0 +1,162 @@
+name: Evolution modeling proofs
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/evolution-models.yml'
+      - 'neyman1971.1-pairwise-information/**'
+      - 'susko2004.1-fixed-k80-underestimation/**'
+      - 'schrempf2019.4-pomo-lie-obstruction/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evolution-models-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - directory: neyman1971.1-pairwise-information
+            namespace: PairwiseInformation
+          - directory: susko2004.1-fixed-k80-underestimation
+            namespace: FixedK80
+          - directory: schrempf2019.4-pomo-lie-obstruction
+            namespace: PoMoLie
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore dependencies
+        id: dependency-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ matrix.directory }}/lean/.lake/packages
+          key: evolution-mathlib-${{ runner.os }}-${{ matrix.namespace }}-${{ hashFiles(format('{0}/lean/lean-toolchain', matrix.directory), format('{0}/lean/lake-manifest.json', matrix.directory)) }}
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: ${{ matrix.directory }}/lean
+          auto-config: 'false'
+          build: 'true'
+          build-args: '--quiet'
+          use-mathlib-cache: 'true'
+          axiom-audit: 'true'
+          axiom-audit-root: ${{ matrix.namespace }}
+      - name: Save dependencies
+        if: always() && steps.dependency-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ matrix.directory }}/lean/.lake/packages
+          key: ${{ steps.dependency-cache.outputs.cache-primary-key }}
+      - name: Audit submission declarations
+        working-directory: ${{ matrix.directory }}/lean
+        run: lake --quiet env lean scripts/Audit.lean
+      - name: Install comparator sandbox
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - name: Diagnose Palomar definition alignment
+        if: matrix.namespace == 'PairwiseInformation'
+        continue-on-error: true
+        working-directory: ${{ matrix.directory }}/lean
+        run: |
+          lake --quiet env lean scripts/DiagnosticChallenge.lean > diagnostic-challenge.txt 2>&1
+          lake --quiet env lean scripts/DiagnosticSolution.lean > diagnostic-solution.txt 2>&1
+          diff -u diagnostic-challenge.txt diagnostic-solution.txt || true
+      - name: Preserve definition diagnostics
+        if: always() && matrix.namespace == 'PairwiseInformation'
+        uses: actions/upload-artifact@v4
+        with:
+          name: definition-diagnostics-${{ matrix.namespace }}
+          path: ${{ matrix.directory }}/lean/diagnostic-*.txt
+          if-no-files-found: ignore
+      - name: Compare Palomar statements and proofs
+        working-directory: ${{ matrix.directory }}/lean
+        run: |
+          set -o pipefail
+          lake --quiet env lake --quiet comparator --config=palomar/${{ matrix.namespace }}/comparator.json 2>&1 | tee comparator.log
+      - name: Preserve comparator report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: comparator-${{ matrix.namespace }}
+          path: ${{ matrix.directory }}/lean/comparator.log
+          if-no-files-found: ignore
+      - name: Independent exact checks
+        working-directory: ${{ matrix.directory }}
+        run: python3 checks/verify.py
+      - name: Exercise direct fibre enumeration
+        if: matrix.namespace == 'PairwiseInformation'
+        working-directory: ${{ matrix.directory }}/lean
+        run: lake --quiet env lean --run scripts/Enumerate.lean 3 2 2 2
+
+  papers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        directory:
+          - neyman1971.1-pairwise-information
+          - susko2004.1-fixed-k80-underestimation
+          - schrempf2019.4-pomo-lie-obstruction
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install paper tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-fonts-recommended lmodern poppler-utils python3-pil
+      - name: Build paper
+        working-directory: ${{ matrix.directory }}/docs
+        run: |
+          pdflatex -interaction=nonstopmode -halt-on-error paper.tex > paper-pass1.txt
+          pdflatex -interaction=nonstopmode -halt-on-error paper.tex > paper-pass2.txt
+          pdfinfo paper.pdf
+          if grep -E 'Overfull|undefined references|undefined citations' paper-pass2.txt; then exit 1; fi
+      - name: Preserve paper and render
+        working-directory: ${{ matrix.directory }}/docs
+        run: |
+          pdftoppm -scale-to 1400 -png paper.pdf page
+          /usr/bin/python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+          pages = sorted(Path(".").glob("page-*.png"), key=lambda p: int(p.stem.split("-")[-1]))
+          for start in range(0, len(pages), 4):
+              sheet = Image.new("RGB", (1240, 1800), "white")
+              draw = ImageDraw.Draw(sheet)
+              for slot, path in enumerate(pages[start:start+4]):
+                  page = Image.open(path).convert("RGB")
+                  page.thumbnail((600, 850))
+                  x, y = (slot % 2) * 620 + 10, (slot // 2) * 900 + 30
+                  sheet.paste(page, (x, y))
+                  draw.text((x, y - 20), f"Page {int(path.stem.split('-')[-1])}", fill="black")
+              sheet.save(f"preview-{start // 4 + 1}.jpg", quality=88)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paper-${{ matrix.directory }}
+          path: |
+            ${{ matrix.directory }}/docs/paper.pdf
+            ${{ matrix.directory }}/docs/page-*.png
+            ${{ matrix.directory }}/docs/preview-*.jpg
+            ${{ matrix.directory }}/docs/paper-pass*.txt
+          if-no-files-found: warn
+      - name: Export reproducible PDF bytes
+        working-directory: ${{ matrix.directory }}/docs
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import base64, hashlib
+          data = Path("paper.pdf").read_bytes()
+          print("PDF_BYTES", len(data), hashlib.sha256(data).hexdigest())
+          for i in range(0, len(data), 24000):
+              print("PDF_BASE64", i // 24000, base64.b64encode(data[i:i+24000]).decode())
+          for preview in sorted(Path(".").glob("preview-*.jpg")):
+              data = preview.read_bytes()
+              for i in range(0, len(data), 24000):
+                  print("PREVIEW_BASE64", preview.name, i // 24000, base64.b64encode(data[i:i+24000]).decode())
+          PY

@@ -1,0 +1,225 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\mathrm d}
+\title{A thirteen-site, three-taxon trap for branchwise Newton likelihood optimization}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the Kimura two-parameter model with transition/transversion ratio three, we give a thirteen-site alignment on a three-taxon tree whose likelihood, as a function of one pendant edge with the other two fixed, has two strict interior local maxima. One is strictly suboptimal and is a well-defined fixed point of Newton's method applied to the log-likelihood score, in both Fourier and ordinary branch-length coordinates. All edges are finite and strictly positive. A rational certificate bounds the ratio between a competing likelihood and the smaller peak below by $1001/1000$. Replicating the alignment preserves the obstruction at every length $13m$ and raises this ratio bound to its $m$th power. Symmetrizing the characters gives a fifty-two-site witness with exactly uniform empirical base frequencies in every taxon. The model, polynomial certificates, and proofs have matching Lean source drafts. They have been mathematically and statically reviewed; compilation and kernel verification have not been performed.
+\end{abstract}
+
+\section{Question, prior work, and contribution}
+
+Olsen et al. introduced Newton--Raphson branch optimization in fastDNAml and discussed the lack of a general optimization guarantee~\cite{olsen1994}. The catalogue records this as question \texttt{fastdnaml.1}. Dinh and Matsen~\cite{dinh2017} proved that a single Kimura two-parameter (K2P) branch profile can have multiple maxima and established a much stronger universality theorem. Their explicit realization argument gives an upper bound of $255$ edges for a resolved tree displaying the two-maxima phenomenon. That theorem already establishes that one-dimensional multimodality is possible.
+
+The present contribution is a small, directly inspectable realization: three leaves, three positive finite edges, and thirteen completely observed nucleotide columns. Its likelihood is obtained by explicitly summing four root states. Rational inequalities identify a strictly suboptimal peak and exclude a zero-curvature exception to the Newton update. A symmetric version also has uniform empirical base frequencies. No claim of minimum alignment length is made. This addresses the likelihood obstacle motivating the 1994 question; it does not analyze the complete fastDNAml implementation, its safeguards, its cycle through other branches, or its tree-search policy. The catalogue question therefore remains partial.
+
+\section{An actual finite-state likelihood}
+
+Order the states as $A,G,C,T$, represented by $0,1,2,3$. In the coordinate $x=e^{-t/2}$, use the standard K2P transition matrix with transition/transversion ratio three:
+\[
+P_{ij}(x)=
+\begin{cases}
+ (1+x+2x^2)/4,&i=j,\\
+ (1+x-2x^2)/4,&\{i,j\}\in\{\{A,G\},\{C,T\}\},\\
+ (1-x)/4,&\text{otherwise}.
+\end{cases}
+\]
+This is the rate convention used by Dinh and Matsen~\cite{dinh2017}. The physical finite, positive lengths correspond to $0<x<1$. Consider a three-leaf star with edge coordinates $x,y,z$ and uniform root distribution. For a column $(a,b,c)$ its probability is
+\begin{equation}\label{eq:site}
+ p_{abc}(x,y,z)=\frac14\sum_{h\in\{A,G,C,T\}}P_{ha}(x)P_{hb}(y)P_{hc}(z).
+\end{equation}
+The two fixed edges have $y=z=1/6$, hence length $2\log 6$. Our alignment is
+\begin{center}
+\begin{tabular}{cc}
+\toprule
+Column $(a,b,c)$ & Multiplicity\\
+\midrule
+$AAC$ & $9$\\
+$AGG$ & $2$\\
+$ACT$ & $2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proposition}[Model and likelihood identities]\label{prop:model}
+The rows of $P(x)$ are probability vectors for $0\le x\le1$, and $P(x)P(y)=P(xy)$. Set
+\[
+ q_1(x)=x^2+21,\qquad q_2(x)=667+217x-84x^2,\qquad q_3(x)=133-43x.
+\]
+For the three columns above, evaluated at $y=z=1/6$, the respective probabilities are
+\[
+ \frac5{6912}q_1(x),\qquad \frac1{41472}q_2(x),\qquad\frac5{41472}q_3(x).
+\]
+Thus the actual thirteen-site likelihood is $L(x)=C F(x)$, where
+\[
+ F(x)=q_1(x)^9q_2(x)^2q_3(x)^2,\qquad
+ C=\left(\frac5{6912}\right)^9\left(\frac1{41472}\right)^2
+   \left(\frac5{41472}\right)^2>0.
+\]
+All three $q_i$, and hence $F$ and $L$, are positive on $[0,1]$.
+\end{proposition}
+\begin{proof}
+Nonnegativity of the transition probabilities follows from
+$1+x-2x^2=(1-x)(1+2x)$, and the row sums are one. Multiplying the four-by-four matrices gives the semigroup identity. Substitution into~\eqref{eq:site} and summation over its four states gives the displayed probabilities. Multiplying them with their observed multiplicities gives the factorization. Finally $q_1\ge21$, $q_2\ge667+133x>0$ because $x^2\le x$, and $q_3\ge90$ on $[0,1]$.
+\end{proof}
+
+\section{Two peaks and an exact nonglobal Newton fixed point}
+
+Define
+\[
+ N(x)=43344x^4-225533x^3+229356x^2-62727x+3780,
+ \qquad D(x)=q_1(x)q_2(x)q_3(x).
+\]
+Direct differentiation gives
+\begin{align}
+ F'(x)&=2q_1(x)^8q_2(x)q_3(x)N(x),\label{eq:derivative}\\
+ S(x):=\frac{\dd}{\dd x}\log L(x)&=\frac{2N(x)}{D(x)}.\label{eq:score}
+\end{align}
+In particular, the sign of each derivative is the sign of $N$ on the physical interval.
+Let
+\[
+ a=\frac{83}{1000},\quad b=\frac{21}{250},\quad
+ c=\frac{17}{20},\quad d=\frac{43}{50},\quad
+ U=q_1(b)^9q_2(b)^2q_3(a)^2.
+\]
+A strict peak on $[a,b]$ means a point $r\in(a,b)$ satisfying
+$L(x)<L(r)$ for every $x\in[a,b]\setminus\{r\}$.
+
+\begin{theorem}[Two strict peaks and a suboptimal Newton fixed point]\label{thm:trap}
+There are strict peaks $r\in(a,b)$ and $s\in(c,d)$ of the actual likelihood $L$, with $r<s$. Moreover,
+\[
+ L(r)<L(c),\qquad S(r)=0,\qquad S'(r)<0.
+\]
+The Newton update $\mathcal N(x)=x-S(x)/S'(x)$ is defined at $r$ and fixes it. The same holds in ordinary branch length: with $J(t)=\log L(e^{-t/2})$ and $\tau=-2\log r>0$, one has $J'(\tau)=0$, $J''(\tau)<0$, and the Newton update $t-J'(t)/J''(t)$ fixes the strictly suboptimal point $\tau$. Thus neither explicitly defined iteration converges to a global maximum from every physical starting point.
+In fact, every $x\in[a,b]$ satisfies the uniform quantitative inequality
+\begin{equation}\label{eq:gap}
+ \frac{1001}{1000}L(x)<L(c).
+\end{equation}
+\end{theorem}
+\begin{proof}
+The following exact values give two downward sign changes:
+\begin{center}
+\begin{tabular}{c r}
+\toprule
+$x$ & $N(x)$\\
+\midrule
+$83/1000$ & $3349084999303/125000000000$\\
+$21/250$ & $-4391409393/1953125000$\\
+$17/20$ & $11685811/40000$\\
+$43/50$ & $-861308003/3125000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The derivative is
+\[
+ N'(x)=173376x^3-676599x^2+458712x-62727.
+\]
+For $0\le x\le1/10$, use $x^3\le x^2$ to obtain
+$N'(x)\le458712/10-62727<0$. For $c\le x\le d$,
+\[
+ N'(x)\le173376d^3-676599c^2+458712d-62727<0.
+\]
+The intermediate value theorem therefore gives unique zeros $r$ and $s$ in their respective brackets. Strict decrease of $N$ and~\eqref{eq:derivative} show that $F$ increases to each zero and decreases afterwards throughout that bracket. Multiplication by $C>0$ gives the two strict peaks of $L$.
+
+On $[a,b]$, $q_1$ and $q_2$ are increasing and $q_3$ is decreasing. Consequently $F(x)\le U$. The strict rational comparison
+\begin{equation}\label{eq:rational}
+ \frac{1001}{1000}\left(\frac{1312941}{62500}\right)^9
+ \left(\frac{21394853}{31250}\right)^2
+ \left(\frac{129431}{1000}\right)^2
+ <
+ \left(\frac{8689}{400}\right)^9
+ \left(\frac{19769}{25}\right)^2
+ \left(\frac{1929}{20}\right)^2
+\end{equation}
+is verified by clearing positive denominators. The two sides are $(1001/1000)U$ and $F(c)$, respectively. This proves~\eqref{eq:gap} after multiplication by $C$ and in particular proves that $r$ is not a global maximum.
+
+Finally $N(r)=0$ and $D(r)>0$ give $S(r)=0$. Differentiating~\eqref{eq:score} at a zero of $N$ yields
+\[
+ S'(r)=\frac{2N'(r)}{D(r)}<0.
+\]
+Thus the Newton denominator is nonzero and $\mathcal N(r)=r$. For the physical-coordinate claim, put $x(t)=e^{-t/2}$. The chain rule gives
+\[
+ J'(t)=-\frac{x(t)}2 S(x(t)),\qquad
+ J''(\tau)=\frac{r^2}{4}S'(r)<0,
+\]
+since the term $x(t)S(x(t))/4$ vanishes at $t=\tau$. Therefore the ordinary branch-length Newton update is also defined and fixed at $\tau$. The likelihood comparison transfers by $x(\tau)=r$ and $x(-2\log c)=c$. The variable edge at each peak has length $-2\log x\in(0,\infty)$, as do the two fixed edges.
+\end{proof}
+
+\begin{corollary}[Arbitrarily long alignments]\label{cor:replicate}
+For every integer $m\ge1$, repeat each of the thirteen observed columns $m$ times. The resulting likelihood is $L_m(x)=L(x)^m$. It has a strict suboptimal peak $r\in(a,b)$ and satisfies
+\[
+ \left(\frac{1001}{1000}\right)^m L_m(r)<L_m(c).
+\]
+\end{corollary}
+\begin{proof}
+The map $u\mapsto u^m$ is strictly increasing for $u>0$, so it preserves the strict peak and the strict comparison. Raise~\eqref{eq:gap} to the $m$th power.
+\end{proof}
+
+\begin{proposition}[Uniform empirical base frequencies]\label{prop:balanced}
+Apply each of the four simultaneous state translations
+\[
+\begin{array}{c|cccc}
+& A&G&C&T\\\hline
+0&A&G&C&T\\
+1&G&A&T&C\\
+2&C&T&A&G\\
+3&T&C&G&A
+\end{array}
+\]
+to the thirteen columns, and concatenate the four alignments. In the resulting fifty-two-site alignment, each taxon has exactly thirteen occurrences of every base. Its likelihood is $L_{\mathrm{bal}}(x)=L(x)^4$, and it has a strict suboptimal peak $r\in(a,b)$ with
+\[
+ (1001/1000)^4 L_{\mathrm{bal}}(r)<L_{\mathrm{bal}}(c).
+\]
+\end{proposition}
+\begin{proof}
+For each original column and each taxon, the four translations give each of the four bases once. There are thirteen original columns. Each translation preserves equality and the two transition pairs in $P$, and permutes the four possible root states in~\eqref{eq:site}. Thus every translated column has the original probability, giving $L_{\mathrm{bal}}=L^4$. Apply Corollary~\ref{cor:replicate} with $m=4$.
+\end{proof}
+
+\section{Formal correspondence, checks, and limits}
+
+The Lean development uses the concrete finite-state probabilities in~\eqref{eq:site}; it does not assume the likelihood factorization or the existence of a bad optimum. The definition \texttt{StrictPeak} states the strict-neighbourhood maximum used in Theorem~\ref{thm:trap}. Every numbered result above has matching proof source:
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.69\linewidth}}
+\toprule
+Paper & Lean declarations\\
+\midrule
+Proposition~\ref{prop:model} & \texttt{transition\_stochastic}, \texttt{transition\_semigroup}, \texttt{three\_pattern\_probabilities}, \texttt{likelihood\_factorization}, \texttt{factors\_pos}\\
+Equations~\eqref{eq:derivative}--\eqref{eq:score} & \texttt{hasDerivAt\_scaledLikelihood}, \texttt{hasDerivAt\_logLikelihood}\\
+Theorem~\ref{thm:trap} & \texttt{two\_interior\_peaks}, \texttt{suboptimal\_newton\_fixed\_point}, \texttt{suboptimal\_branch\_length\_newton\_fixed\_point}, \texttt{quantitative\_interval\_gap}\\
+Corollary~\ref{cor:replicate} & \texttt{replicated\_quantitative\_peak}\\
+Proposition~\ref{prop:balanced} & \texttt{balanced\_base\_counts}, \texttt{balanced\_likelihood}, \texttt{balanced\_suboptimal\_peak}\\
+\bottomrule
+\end{tabular}\end{center}
+
+The standard-library Python checker independently computes the four-state sums as exact rational polynomials, checks the derivative identity, proves the interval derivative bounds through Bernstein coefficients, verifies~\eqref{eq:rational}, and checks the fifty-two-column base counts. Supplementary Sturm computations isolate the quartic's roots in $(83/1000,21/250)$, $(3/10,31/100)$, $(17/20,43/50)$, and $(3,4)$; this extra root count is not needed by the theorem or represented as a separate Lean claim.
+
+The Lean files are complete proof drafts without admissions in the proof library or submission solutions. Challenge modules deliberately contain specification holes. Compilation, kernel checks, axiom audits, and the Palomar comparator remain to be run. No executable fastDNAml trajectory, basin-of-attraction theorem, all-model convergence result, or minimum-site result is claimed. Both Newton maps are explicitly defined, and the ordinary branch-length score is proved by the chain rule. This does not establish a result about an implementation's extra safeguards or its updates to other edges.
+
+\paragraph{Credits.} The-Anh Vu-Le directed the research. OpenAI Codex agents developed the witness, its algebraic and analytic proofs, the Lean source draft, and this manuscript. The main agent independently rederived the site probabilities and score. No independent human review or source-author endorsement is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{olsen1994}
+G.~J. Olsen, H. Matsuda, R. Hagstrom, and R. Overbeek.
+fastDNAml: a tool for construction of phylogenetic trees of DNA sequences using maximum likelihood.
+\emph{Computer Applications in the Biosciences} 10(1):41--48, 1994.
+\href{https://doi.org/10.1093/bioinformatics/10.1.41}{doi:10.1093/bioinformatics/10.1.41}.
+\bibitem{dinh2017}
+V. Dinh and F.~A. Matsen IV.
+The shape of the one-dimensional phylogenetic likelihood function.
+\emph{Annals of Applied Probability} 27(3):1646--1677, 2017.
+\href{https://doi.org/10.1214/16-AAP1240}{doi:10.1214/16-AAP1240}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,30 @@
+import IndependentSwitching.Main
+import IndependentSwitching.RateRecovery
+import IndependentSwitching.HalfRates
+import IndependentSwitching.HalfConjugacy
+
+-- Commands prepared for later checking. They have not been executed.
+#print axioms IndependentSwitching.product_moment
+#print axioms IndependentSwitching.dual_score
+#print axioms IndependentSwitching.score_perturbation
+#print axioms IndependentSwitching.observable_l1_error
+#print axioms IndependentSwitching.noisy_support_threshold
+#print axioms IndependentSwitching.heterogeneous_switch_budget
+#print axioms IndependentSwitching.independent_change_budget
+#print axioms IndependentSwitching.uniform_parent_choices
+#print axioms IndependentSwitching.rm_support_recovery
+#print axioms IndependentSwitching.cube_transition_square
+#print axioms IndependentSwitching.cube_interval_le
+#print axioms IndependentSwitching.cube_interval_iff
+#print axioms IndependentSwitching.square_edge_iff
+#print axioms IndependentSwitching.square_coordinate_test
+#print axioms IndependentSwitching.edge_rate_recovers
+#print axioms IndependentSwitching.switching_cube_iff
+#print axioms IndependentSwitching.shear_involutive
+#print axioms IndependentSwitching.boundary_kernels_conjugate
+#print axioms IndependentSwitching.boundary_rates_not_equivalent
+#print axioms IndependentSwitching.half_kernel_formula
+#print axioms IndependentSwitching.half_rows_iff
+#print axioms IndependentSwitching.half_class_size
+#print axioms IndependentSwitching.half_aggregate
+#print axioms IndependentSwitching.all_interior_rates_identifiable

@@ -1,0 +1,74 @@
+import Mathlib
+
+namespace Unrooted
+
+open scoped BigOperators
+noncomputable section
+
+/-- An actual finite rooted tree. Validity forbids unary and empty internal vertices. -/
+inductive Twig where
+  | tip : Twig
+  | join (arity : ℕ) (children : Fin arity → Twig) : Twig
+
+def Twig.leaves : Twig → ℕ :=
+  Twig.rec 1 (fun _ _ childCounts => ∑ i, childCounts i)
+
+def Twig.Valid : Twig → Prop :=
+  Twig.rec True (fun k _ childValid => 2 ≤ k ∧ ∀ i, childValid i)
+
+/-- Follow the unique path from a focal leaf to a marked edge. At each internal
+vertex, retain every off-path rooted subtree. `cut far` retains the far component.
+The focal leaf itself is implicit. Thus a step vertex has degree k+2. -/
+inductive View where
+  | cut (far : Twig) : View
+  | step (k : ℕ) (side : Fin k → Twig) (next : View) : View
+
+def View.Valid : View → Prop
+  | .cut far => far.Valid
+  | .step k side next => 1 ≤ k ∧ (∀ i, (side i).Valid) ∧ next.Valid
+
+def View.near : View → ℕ
+  | .cut _ => 1
+  | .step _ side next => next.near + ∑ i, (side i).leaves
+
+def View.far : View → ℕ
+  | .cut far => far.leaves
+  | .step _ _ next => next.far
+
+def View.product : View → ℕ
+  | .cut _ => 1
+  | .step k _ next => (k+1) * next.product
+
+def View.taxa (v : View) : ℕ := v.near + v.far
+
+/-- These are exactly the source coefficients: Eq.(19), and §5.3 of Wicke--Steel. -/
+def pa (v : View) : ℝ := 1 / (2 * (v.product : ℝ))
+
+def fp (v : View) : ℝ := 1 / (2 * (v.near : ℝ))
+
+def paRatio (n : ℕ) : ℝ := ((n-1 : ℕ) : ℝ) / 2
+
+def fpRatio (n : ℕ) : ℝ := (2 : ℝ) ^ (n-2) / ((n-1 : ℕ) : ℝ)
+
+def paGap (n : ℕ) : ℝ := 1/4 - 1/(2 * ((n-1 : ℕ) : ℝ))
+
+def fpGap (n : ℕ) : ℝ :=
+  if n ≤ 3 then 0 else if n = 4 then 1/24 else if n = 5 then 1/16 else 11/160
+
+def score {E : Type*} [Fintype E] (a : View → ℝ) (v : E → View) (w : E → ℝ) : ℝ :=
+  ∑ e, w e * a (v e)
+
+/-- A rooted star; the one-leaf case has no internal vertex. -/
+def Twig.star (k : ℕ) : Twig :=
+  if k = 1 then .tip else .join k (fun _ => .tip)
+
+/-- A binary path with k off-path leaves and a prescribed far subtree. -/
+def comb : ℕ → Twig → View
+  | 0, t => .cut t
+  | k+1, t => .step 1 (fun _ => .tip) (comb k t)
+
+/-- One path vertex, one off-path subtree with c-1 leaves, and f far leaves. -/
+def shortView (c f : ℕ) : View :=
+  .step 1 (fun _ => Twig.star (c-1)) (.cut (Twig.star f))
+
+end Unrooted

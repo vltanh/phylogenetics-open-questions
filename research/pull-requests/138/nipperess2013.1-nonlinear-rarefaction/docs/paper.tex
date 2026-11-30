@@ -1,0 +1,309 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\PD}{\operatorname{PD}}
+\title{Exact rarefaction moments of realized order-one\ phylogenetic diversity}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Nipperess and Matsen asked for means and variances of nonlinear abundance-weighted
+phylogenetic diversity under rarefaction. We compute every real moment of the
+realized order-one diversity on any finite rooted clock tree, with arbitrary
+nonnegative tip abundances. A count-convolution recurrence uses
+$O(Vm^2)$ scalar arithmetic operations for a tree with $V$ nodes and a sample
+of $m$ individuals; evaluating local exponential and logarithmic factors is additional.
+The recurrence is derived from actual uniformly selected subsets. It also applies
+to arbitrary products of local descendant-count responses. The mean is at least
+the exponential transform of the expected entropy, with equality exactly when
+all possible rarefied samples have the same entropy. The random normalizer on
+nonclock trees and order-two diversity remain outside the result.
+\end{abstract}
+
+\section{Question, target, and prior work}
+Nipperess and Matsen \cite{nipperess} derived exact rarefaction moments of Faith's
+phylogenetic diversity and highlighted the nonlinear orders $q=1,2$ of the
+Chao--Chiu--Jost family \cite{chao}. Question \texttt{nipperess2013.1} in the
+phylogenetics catalogue records that problem. Hsieh and Chao \cite{hsieh},
+Eqs.~(6) and (8), define diversity curves by transforming expected branch-frequency
+profiles. That is a useful target, but it differs from the expectation of the
+realized nonlinear statistic. We compute the latter, conditionally on the fixed
+observed individuals and reference tree. This is a partial answer to the 2013
+question; we do not claim that its full scope is settled.
+
+The count convolution is an instance of classical finite sum-product computation
+\cite{factor}. Jensen's inequality and binomial subset counting are also classical.
+The contribution of this draft is their exact specialization to realized nonlinear
+phylogenetic diversity, including the normalizer, all real moments, and the
+paper--formalization correspondence. A focused literature search located no
+identical result; this is not a certification of research priority.
+
+\section{Finite observations and a product-score recurrence}
+Represent a rooted tree by binary forks and populated tips. A node $v$ has a
+label $a_v$; a tip contains $n_v$ distinguishable observed individuals. Replicates
+of the same taxon are still distinguishable observations. Let $N_v$ be the number
+of observations below $v$, and $N=N_r$ at the root. Arbitrary branching degrees
+can be represented by zero-length binary refinement nodes. The generic recurrence
+also allows definite observations in the interior by introducing a zero-length
+tip at their attachment point. The clock specialization below applies only when
+all observation tips have the common depth.
+
+Let $\Omega_m$ be the actual $m$-element subsets of the $N$ individuals. For a
+subset $S$ and node $v$, write $k_v(S)$ for its selected descendant count.
+For a finite family $U$, set
+\[
+ A_U(X)=|U|^{-1}\sum_{S\in U}X(S),\qquad
+ \Var_U(X)=A_U\bigl((X-A_U(X))^2\bigr).
+\]
+We give an empty-family average the value zero. All biologically interpreted
+rarefaction statements use $1\le m\le N$.
+
+\begin{lemma}[Counting the sample space]\label{lem:count}
+The observation type of a tip is $\{0,\ldots,n_v-1\}$; the type at a fork is the
+disjoint union of its children's observation types. Its cardinality is $N_v$.
+Consequently $|\Omega_m|=\binom Nm$, and $\Omega_m$ is nonempty when $m\le N$.
+\end{lemma}
+\begin{proof}
+Cardinalities add over the disjoint union, proving the first claim by induction.
+The second counts subsets of a finite set, rather than count vectors with equal
+weights. Positivity of the binomial coefficient gives the last claim.
+\end{proof}
+
+Assign an arbitrary real response $f_v(k)$ to each node and count. For a subset
+$S$ within a subtree, define
+\[
+ W_v(S)=\prod_{u\text{ in the subtree at }v} f_u(k_u(S)),\qquad
+ Z_v(k)=\sum_{\substack{S\text{ below }v\\ |S|=k}}W_v(S).
+\]
+Signed responses are allowed in this algebraic definition.
+
+\begin{lemma}[The subset convolution]\label{lem:convolution}
+At a tip, $Z_v(k)=\binom{n_v}k f_v(k)$. At a fork with children $l,r$,
+\begin{equation}\label{eq:dp}
+ Z_v(k)=f_v(k)\sum_{i=0}^k Z_l(i)Z_r(k-i).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Every size-$k$ subset at a tip has the same response and there are
+$\binom{n_v}k$ such subsets. At a fork, map $S$ to its intersections with the two
+disjoint child observation sets. This map is a bijection with pairs of child
+subsets, with inverse their disjoint union; their cardinalities sum to $|S|$.
+A pair of sizes $i,k-i$ contributes
+$f_v(k)W_l(S_l)W_r(S_r)$. Summing first over such pairs and then over $i$
+gives \eqref{eq:dp}. This is a subset bijection; it does not assume independent
+edge counts in a fixed-size sample.
+\end{proof}
+
+\begin{theorem}[Exact product-score evaluation]\label{thm:product}
+Define $F_v(k)$ by the tip formula of Lemma~\ref{lem:convolution} and
+recurrence \eqref{eq:dp}, replacing $Z$ by $F$. Then for every node and count,
+\[
+ F_v(k)=Z_v(k).
+\]
+At the root,
+\begin{equation}\label{eq:meanproduct}
+ A_{\Omega_m}(W_r)=\frac{F_r(m)}{\binom Nm}.
+\end{equation}
+Both sides are assigned zero if the denominator vanishes.
+\end{theorem}
+\begin{proof}
+Induct on the tree, applying the two parts of Lemma~\ref{lem:convolution}.
+Divide the resulting actual-subset sum by the cardinality from
+Lemma~\ref{lem:count}.
+\end{proof}
+
+\section{Realized order-one diversity and all its moments}
+Let $\ell_v$ be a node's incoming-edge length, using a root edge of length zero
+when there is no stem. Nonnegative lengths are assumed for biological
+interpretation. A clock tree of height $T$ has root-to-tip lengths all equal to
+$T$, including any stem. The following identity explicitly checks the normalizer.
+
+\begin{lemma}[Clock normalization]\label{lem:clock}
+For every subset $S$ in a clock tree of height $T$,
+\[
+ \sum_v\ell_v k_v(S)=T|S|.
+\]
+Thus the realized mean lineage length
+$\overline T(S)=\sum_v\ell_v k_v(S)/m$ is $T$ for every $S\in\Omega_m$, $m>0$.
+\end{lemma}
+\begin{proof}
+At a tip the statement is immediate. At a fork with incoming length $\ell_v$,
+both child subtrees have height $T-\ell_v$. By induction their contributions are
+$(T-\ell_v)|S_l|$ and $(T-\ell_v)|S_r|$. Adding $\ell_v|S|$ and using
+$|S_l|+|S_r|=|S|$ proves the identity. Divide by $m$ for the final statement.
+\end{proof}
+
+Fix $T>0$. Define the local normalized entropy score and realized statistic by
+\begin{align}
+ g_v(k)&=-\frac{\ell_v}{T}\frac{k}{m}\log\frac{k}{m},\quad 0\log0=0,
+ & X(S)&=\sum_v g_v(k_v(S)),\label{eq:entropy}\\
+ D_1(S)&=T\exp X(S).\label{eq:diversity}
+\end{align}
+For the algebraic statements at $m=0$, use $k/m=0$. On a clock tree,
+Lemma~\ref{lem:clock} shows that \eqref{eq:diversity} is exactly the order-one
+\emph{total} phylogenetic diversity of Chao et al., rather than its mean-diversity
+version $D_1/T$. Indeed, if $H(S)=-\sum_v\ell_v p_v\log p_v$ and
+$p_v=k_v/m$, their expression is $\overline T(S)\exp(H(S)/\overline T(S))$.
+
+\begin{theorem}[All real moments]\label{thm:moments}
+For any $s\in\mathbb R$, run Theorem~\ref{thm:product} with
+$f^{(s)}_v(k)=\exp(sg_v(k))$, obtaining $F^{(s)}$. Then
+\begin{equation}\label{eq:moment}
+ M_s:=A_{\Omega_m}(D_1^s)
+   = T^s\frac{F^{(s)}_r(m)}{\binom Nm}.
+\end{equation}
+This is valid for any tree, fixed $T>0$ and count $m\ge0$ with the stated
+zero-denominator convention. When $1\le m\le N$ and the tree is clock with
+height $T$, it gives every real moment of the usual realized order-one diversity.
+\end{theorem}
+\begin{proof}
+All $D_1(S)$ are positive. Exponentiation of the additive score gives
+\[
+ D_1(S)^s=T^s\exp\!\left(s\sum_vg_v(k_v(S))\right)
+          =T^s\prod_v f^{(s)}_v(k_v(S)).
+\]
+The product identity follows equally by induction over tips and forks. Apply
+\eqref{eq:meanproduct} and pull out the constant $T^s$.
+\end{proof}
+
+\begin{lemma}[Exact variance]\label{lem:variance}
+For any nonempty finite family $U$ and real-valued $Y$,
+$\Var_U(Y)=A_U(Y^2)-A_U(Y)^2$. In particular, when $m\le N$,
+\[
+ \Var_{\Omega_m}(D_1)=
+ T^2\frac{F^{(2)}_r(m)}{\binom Nm}
+ -\left(T\frac{F^{(1)}_r(m)}{\binom Nm}\right)^2.
+\]
+\end{lemma}
+\begin{proof}
+Expand $(Y-A_U(Y))^2$, use linearity of the finite average and
+$A_U(c)=c$. Apply Theorem~\ref{thm:moments} at $s=1,2$.
+\end{proof}
+
+\begin{theorem}[Comparison with the transformed profile]\label{thm:jensen}
+For $m\le N$, define $G_m=T\exp(A_{\Omega_m}(X))$. Then
+\[
+ G_m\le A_{\Omega_m}(D_1),
+\]
+with equality if and only if $X(S)$ is the same for all $S\in\Omega_m$.
+In particular, two possible samples with different normalized entropy force
+strict inequality.
+\end{theorem}
+\begin{proof}
+Use Jensen's inequality for the exponential with equal positive weights
+$1/|\Omega_m|$ and multiply by $T>0$. Strict convexity gives equality exactly
+when all inputs coincide. This characterizes the gap between two different
+statistical targets; it does not invalidate the profile-based target in
+Hsieh and Chao \cite{hsieh}.
+\end{proof}
+
+As a small computational illustration, take two unit-length branches with
+observed counts $(2,1)$ and rarefy to $m=2$. The three equally likely subsets
+have realized diversities $1,2,2$. Thus the mean is $5/3$, the variance is $2/9$,
+and the transformed expected profile is $2^{2/3}$. The accompanying subset
+oracle reproduces these values and tests the general recurrence.
+
+\section{Algorithm, scope, and verification}
+\begin{proposition}[Arithmetic complexity]\label{prop:cost}
+Fill each node's count array once in postorder, truncating at $m$. After local
+response evaluations, each moment uses $O(Vm^2)$ scalar arithmetic operations
+and at most $O(Vm)$ stored scalars. A conservative recursive operation budget
+is $B_v=4(m+1)$ at a tip and
+$B_v=4(m+1)^2+B_l+B_r$ at a fork; it satisfies
+\[
+ B_r\le4V(m+1)^2.
+\]
+\end{proposition}
+\begin{proof}
+At each tip, compute binomial coefficients consecutively from
+$\binom n0=1$ and $\binom n{k+1}=\binom nk(n-k)/(k+1)$, then multiply by the local
+factor. At a fork there are at most $(m+1)^2$ candidate product terms, at most
+that many additions, and $m+1$ multiplications by the local response. These
+costs are bounded by the indicated budgets. Induction over the tree gives
+the displayed budget bound. Each node stores at most $m+1$ entries.
+\end{proof}
+
+The bound concerns tabulated arrays, not literal reevaluation of the recursive
+mathematical expression. It is a unit-cost arithmetic bound: binomial integer
+bit lengths, requested numerical precision, and evaluation of $\exp$ and
+$\log$ are separate. The reference implementation uses exact rational arithmetic
+for rational product responses and 60-digit decimal arithmetic by default for
+nonlinear moments. Numerical transcendental evaluations are not certified
+interval arithmetic. No empirical speed comparison is claimed.
+
+The generic product-score theorem permits arbitrary tree geometry and local
+count responses. The biological $q=1$ application requires a common positive
+lineage length. On a nonclock tree, $\overline T(S)$ can vary with $S$, so replacing
+it by the reference-sample average would change the statistic. Our implementation
+rejects that input for the specialization. An augmented state or another
+method would be needed to handle the random normalizer exactly. Order-two
+diversity involves a reciprocal of a sum; it is not covered by the present
+product recurrence. Unseen-species extrapolation, soft placement uncertainty,
+reference-tree uncertainty, and unconditional biological sampling variance
+also remain open here.
+
+\paragraph{Formal correspondence and validation.}
+The Lean development models distinct individuals by finite types and actual
+subsets by finite sets. The definitions shared with the independent Palomar
+Challenge are copied literally. Its 17 exported targets cover the following
+results; additional helper lemmas support them.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Paper result & Principal Lean declarations\\
+\midrule
+Lemma 1 & \texttt{card\_obs}, \texttt{card\_samples}, \texttt{samples\_nonempty}\\
+Lemma 2 & \texttt{subset\_split}, \texttt{subsetSum\_tip}, \texttt{subsetSum\_fork}\\
+Theorem 3 & \texttt{dp\_correct}, \texttt{average\_product}\\
+Lemma 4 & \texttt{clock\_lineage}\\
+Theorem 5 & \texttt{weight\_exp\_score}, \texttt{exact\_moment}\\
+Lemma 6 & \texttt{variance\_eq}, \texttt{exact\_variance}\\
+Theorem 7 & \texttt{profile\_le\_mean}, \texttt{profile\_eq\_mean\_iff},\\
+          & \texttt{profile\_lt\_mean}\\
+Proposition 8 & \texttt{operation\_bound}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The formal cost statement bounds the specified recurrence budget; the operation
+count for the tabular implementation and the memory count are explained in the
+proof above, not an extracted-program verification. The scripts checked
+224 exact signed-product cases, 224 binomial normalizations, and 756
+high-precision real-moment cases against direct subset enumeration, with
+additional clock, variance, and Jensen comparisons. These finite checks do
+not prove the universal claims.
+
+This is a mathematically and source-reviewed, \textbf{uncompiled Lean draft}.
+Elaboration, kernel validation, the enforcing axiom audit, and the Palomar
+Comparator/NanoDa have not been executed. No Palomar submission or human
+line-by-line review is claimed. The proof library and Solution contain no
+intentional proof holes or custom axioms; only the independent Challenge has
+statement placeholders. The author directed the research; OpenAI Codex produced
+the draft arguments, formalization, implementation, and manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{nipperess} D. A. Nipperess and F. A. Matsen IV.
+The mean and variance of phylogenetic diversity under rarefaction.
+\emph{Methods in Ecology and Evolution} 4 (2013), 566--572.
+\href{https://doi.org/10.1111/2041-210X.12042}{doi:10.1111/2041-210X.12042}.
+\bibitem{chao} A. Chao, C.-H. Chiu, and L. Jost.
+Phylogenetic diversity measures based on Hill numbers.
+\emph{Philosophical Transactions of the Royal Society B} 365 (2010), 3599--3609.
+\href{https://doi.org/10.1098/rstb.2010.0272}{doi:10.1098/rstb.2010.0272}.
+\bibitem{hsieh} T. C. Hsieh and A. Chao.
+Rarefaction and extrapolation: making fair comparison of abundance-sensitive
+phylogenetic diversity among multiple assemblages.
+\emph{Systematic Biology} 66 (2017), 100--111.
+\href{https://doi.org/10.1093/sysbio/syw073}{doi:10.1093/sysbio/syw073}.
+\bibitem{factor} F. R. Kschischang, B. J. Frey, and H.-A. Loeliger.
+Factor graphs and the sum-product algorithm.
+\emph{IEEE Transactions on Information Theory} 47 (2001), 498--519.
+\href{https://doi.org/10.1109/18.910572}{doi:10.1109/18.910572}.
+\end{thebibliography}
+\end{document}

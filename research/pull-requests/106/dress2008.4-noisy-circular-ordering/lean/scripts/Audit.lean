@@ -1,0 +1,24 @@
+module
+
+import NoisyOrder.Solution
+
+#print axioms NoisyOrderChallenge.literal_breaks_eq
+#print axioms NoisyOrderChallenge.regular_handshake
+#print axioms NoisyOrderChallenge.circle_card
+#print axioms NoisyOrderChallenge.doubleton_breaks
+#print axioms NoisyOrderChallenge.shuffle_winners
+#print axioms NoisyOrderChallenge.exact_score
+#print axioms NoisyOrderChallenge.adjacency_score_range
+#print axioms NoisyOrderChallenge.four_fifths_cutoff
+#print axioms NoisyOrderChallenge.retention_iff
+#print axioms NoisyOrderChallenge.strict_retention_iff
+#print axioms NoisyOrderChallenge.retained_eq_inter
+#print axioms NoisyOrderChallenge.retained_bound
+#print axioms NoisyOrderChallenge.retains_n_iff
+#print axioms NoisyOrderChallenge.hamiltonian_reduction
+#print axioms NoisyOrderChallenge.row_ones_eq_degree
+#print axioms NoisyOrderChallenge.cubic_encoding
+#print axioms NoisyOrderChallenge.tsp_identity
+#print axioms NoisyOrderChallenge.same_optimum_orders
+#print axioms NoisyOrderChallenge.weighted_tsp_identity
+#print axioms NoisyOrderChallenge.score_tsp_identity

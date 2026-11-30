@@ -1,0 +1,314 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,enumitem}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\TC}{\mathcal T}
+\newcommand{\W}{\mathcal W}
+\DeclareMathOperator{\unrank}{unrank}
+\DeclareMathOperator{\rank}{rank}
+\title{An exact uniform sampler for unranked tree-child networks}
+\author{Research draft for catalogue question bienvenu2022.1}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Bienvenu, Lambert and Steel asked for an algorithm that samples unranked tree-child
+networks uniformly. Published work of Chang, Fuchs, Liu, Wallner and Yu subsequently
+gave a word encoding with a constant number of codes per network and a positive
+counting recurrence. We turn these ingredients into an explicit sampler, with exact
+integer decisions, inverse word ranking, a direct linear-time graph decoder, and
+a correction when the reticulation count varies. For any fixed reticulation indegree
+$d\ge2$, preprocessing through $n$ leaves and $k$ reticulations takes
+$O(n^2(k+1))$ integer arithmetic operations and cells; a sample then takes $O(n^2)$
+operations. The result covers all $0\le k\le n-1$, and rational reticulation activities.
+The counting recurrence and code bijection are credited to the literature: the
+contribution is their constructive sampling implementation and verification.
+The mathematical answer is marked \emph{Claimed}; Lean proof sources are reviewed
+drafts, uncompiled, with their exact formal boundary stated in Section~\ref{formal}.
+\end{abstract}
+
+\section{Question, conventions, and contribution}
+
+Let $\TC^{(d)}_{n,k}$ be the set of isomorphism classes of finite simple rooted DAGs
+with $n$ distinct named leaves, $k$ reticulations of indegree $d$ and outdegree one,
+and tree vertices of indegree one and outdegree two. The root is planted, with
+indegree zero and outdegree one. Every nonleaf has a child of indegree one.
+Isomorphisms fix the leaf names. In particular there is no ranking or time assignment.
+For $n=1$ we use the root joined to the single leaf; deleting the planted root
+gives the usual one-vertex convention. Put $T^{(d)}_{n,k}=|\TC^{(d)}_{n,k}|$.
+
+Bienvenu, Lambert and Steel \cite[Introduction]{bls} identify the absence of a uniform
+sampler for this unranked class; their own exact sampler concerns ranked tree-child
+networks. Cardona, Ribas and Pons \cite{crp} give injective exhaustive generation.
+Chang et al.\ \cite[Theorem 3.4, Proposition 3.7]{chang} prove
+\begin{equation}\label{known-count}
+ T^{(d)}_{n,k}=\frac{n!}{2^{n-k-1}}c^{(d)}_{n-1,k},
+\end{equation}
+where $c^{(d)}_{q,k}$ counts a certain class of words. Their proof gives a bijection
+between a word together with a leaf permutation and a network together with one
+choice at each free branching vertex. These published facts already imply the
+existence of a sampler if one can sample words. We do not claim the recurrence,
+the constant-fibre bijection, or the general recursive method \cite{fzc} as new.
+
+\begin{theorem}\label{main}
+For every fixed $d\ge2$, every $n\ge1$, and every $0\le k\le n-1$, there is an
+exact uniform sampler for $\TC^{(d)}_{n,k}$ using $O(n^2(k+1))$ preprocessing
+operations and integer cells, followed by $O(n^2)$ operations per sample.
+In the conditional and unweighted cases, all stored integers have
+$O(n\log(n+1))$ bits. The same table with $k=n-1$
+samples uniformly over all reticulation counts. More generally, it samples a
+topology $N$ with probability proportional to $\lambda^{r(N)}$ for any nonnegative
+rational $\lambda$, including a prescribed upper bound on $r(N)$.
+\end{theorem}
+
+The arithmetic model counts exact integer addition, multiplication, division,
+comparison and bounded integer draws. Schoolbook arithmetic gives conservative
+polynomial bit bounds $O(n^5\log^2(n+1))$ for full preprocessing and
+$O(n^4\log^2(n+1))$ per sample. For activity $a/b$, bit lengths also include
+$O(n\log(\max(a,b)+1))$. Correctness holds for variable $d$ as well; the displayed
+quadratic and cubic bounds regard $d$ as fixed. No approximation, floating-point
+probability, mixing-time assumption, or rejection of whole networks is involved.
+
+\section{Words and exact integer unranking}
+
+A word in $\W^{(d)}_{q,k}$ uses letters $1,\ldots,q$, exactly $k$ of which occur
+$d+1$ times, the others twice. Call these letters long and short. The positions
+of the penultimate occurrences increase with the letter, as do the positions
+of the final occurrences. This is equivalent to Chang et al.'s prefix condition:
+for short letters add $d-1$ to their running counts; whenever the effective count
+of letter $i$ exceeds $d-2$, it is at least every later letter's count.
+Effective counts first reach $d$ and $d+1$ at the penultimate and final
+occurrences, respectively. A violation with earlier count $d-1$ or $d$
+therefore contradicts the corresponding ordered chain. Conversely, if the
+penultimate occurrence of $j$ preceded that of $i<j$, the prefix just before
+$i$ reaches effective count $d$ would violate the condition; at that prefix
+its count is $d-1$. A reversed final pair violates the condition at the final
+occurrence of the later letter, since the earlier count is then $d$ after
+the penultimate order has been established. The empty word has $(q,k)=(0,0)$.
+
+Every nonempty word has a unique terminal segment
+\[
+ q\,m\,(m+1)\cdots(q-1)\,q,\qquad 1\le m\le q,
+\]
+whose first $q$ is the penultimate occurrence. Let $b_{q,k,m}$ count this class
+and $S_{q,k,m}=\sum_{j\le m}b_{q,k,j}$, with impossible states zero.
+The superscript $d$ is suppressed. The published recurrence is
+\begin{equation}\label{rec}
+ b_{q,k,m}=S_{q-1,k,m}+
+ \binom{q+m+k(d-1)-2}{d-1}S_{q-1,k-1,m}\qquad(q\ge2).
+\end{equation}
+The initial values are $b_{1,0,1}=b_{1,1,1}=1$ and $c_{q,k}=S_{q,k,q}$;
+$c_{0,0}=1$. Prefix sums make each table cell constant work for fixed $d$.
+
+Here is the exact insertion underlying \eqref{rec}. Remove every occurrence of
+$q$. The parent word has suffix parameter $j\le m$. Insert $q$ immediately before
+the final letters $m,\ldots,q-1$, and append $q$. For a short letter this is all.
+For a long letter, also interleave $d-1$ copies of $q$ before its new penultimate
+occurrence. If the old prefix has length $h$, there are
+\[
+ \binom{h+d-1}{d-1},\qquad h+d-1=q+m+k(d-1)-2,
+\]
+choices: choose the positions of these copies in the interleaved prefix.
+Deletion recovers the parent, its suffix parameter, and this subset uniquely.
+This is the proof of the published recurrence, with the locations required by
+an implementation made explicit.
+
+Order words first by $m$. Within a fixed $m$, put the short-letter block before
+the long-letter block. In either block order parents by their recursively
+defined ranks; in the long block order the insertion subsets lexicographically.
+Let $A=\binom{q+m+k(d-1)-2}{d-1}$ and $U=S_{q-1,k,m}$. A local rank $z$ is
+decoded as follows:
+\begin{enumerate}[itemsep=1pt]
+\item If $z<U$, take short type and parent rank $z$.
+\item Otherwise take long type and divide $z-U=A u+v$, where $0\le v<A$.
+The parent rank is $u$ and the insertion-subset rank is $v$.
+\item Recurse on $q-1$, and perform the indicated insertion on return.
+\end{enumerate}
+At each level the global prefix sum identifies $m$, e.g. by binary search.
+Ranks of insertion subsets use ordinary binomial block sizes. The reverse
+procedure deletes $q$ and reconstructs $z$ by multiplication and addition.
+
+\begin{lemma}\label{tickets}
+The integer interval $[0,c_{q,k})$ is in bijection with the recursive construction
+records of \eqref{rec}. Under the insertion/deletion interpretation above these
+records are exactly $\W^{(d)}_{q,k}$. The two specified rank procedures are inverses.
+\end{lemma}
+\begin{proof}
+For a disjoint union of finite blocks, concatenate their rank intervals.
+For a product of block sizes $a,b$, use $bu+v$ and its quotient and remainder.
+These maps are mutually inverse, including empty blocks. Applying these two
+identities recursively to \eqref{rec} proves the first assertion by induction
+on $q$. The inverse insertion/deletion construction proves the interpretation
+as literal words and therefore the asserted inverse procedures.
+\end{proof}
+
+\section{Direct decoding into the actual network}
+
+We describe the established word--network correspondence without first inserting
+temporary reticulations. Split a word before each final occurrence. This yields
+components $0,1,\ldots,q$, with component $i>0$ beginning with marker $i$.
+Assign a leaf to the end of each component using an independent permutation
+of $1,\ldots,n$, where $n=q+1$.
+
+Every nonfinal occurrence is a tree vertex. A final occurrence of a long letter
+is a reticulation vertex. A final occurrence of a short letter is a virtual
+marker, omitted from the graph. Within each component join the retained vertices
+in their order, ending at its assigned leaf. Add a planted root pointing to the
+first component. For each nonfinal occurrence of letter $i$, add an arc to the
+first retained vertex, or leaf, of component $i$.
+
+All cross-component arcs go from an earlier to a later component because every
+parent occurrence precedes its final occurrence. The graph is therefore acyclic.
+Each tree vertex has a continuation child within its component and a distinct
+cross-component child. A long marker has $d$ distinct parents and one child.
+A short component has exactly one incoming cross arc. Every nonleaf has a
+continuation child of indegree one. Thus the graph is a simple $d$-combining
+tree-child network, with $n+(d-1)k-1$ tree vertices and $k$ reticulations.
+
+For completeness, the inverse description also identifies the fibre exactly.
+A tree vertex is free if both its children have indegree one. Select one of its
+two arcs as its continuation. At a nonfree tree vertex continue to its unique
+indegree-one child; continue along the sole child of the root and each reticulation.
+These arcs partition the vertices into paths ending at the named leaves. A path
+begins at the root, a reticulation, or the unselected child of a free vertex.
+There is exactly one path per leaf.
+
+Index the root path by zero. Scan indexed paths in order and their vertices
+from top to bottom. When the last incoming cross arc of an unindexed path is
+encountered, assign that path the next index. The queue cannot stall: the
+component dependency graph is acyclic: every cross arc targets the first vertex
+of its target path, so a cycle of components would lift, using directed
+continuation subpaths, to a cycle of the original DAG. For each path $i>0$ write
+marker $i$, then read its tree
+vertices, labelling each by the path targeted by its cross arc. Finally read
+the path's leaf name. This recovers a word and a permutation. Final markers
+increase by construction; penultimate occurrences increase because path indices
+were assigned in last-parent order. Reading then decoding, or decoding then
+reading with the retained continuation choices, recovers the initial object.
+
+If $t$ is the number of tree vertices, degree balance gives
+$t=n+(d-1)k-1$. Exactly $dk$ tree vertices parent a reticulation: such parents
+are distinct across reticulations by the tree-child condition. Consequently
+the number of free vertices is $t-dk=n-k-1$.
+The class is rigid under leaf-fixing automorphisms. To see this, every vertex
+has a path to a named leaf whose later vertices all have indegree one. Starting
+at this fixed leaf, unique predecessors fix that vertex. Hence all $2^{n-k-1}$
+continuation choices remain distinct on isomorphism classes. We have recovered
+the constant-fibre bijection in \cite[Theorem 3.4]{chang} and \eqref{known-count}.
+
+The supplied encoder and decoder operate on adjacency lists in $O(dn)$ time.
+For independent finite comparisons, every vertex can be canonically named by
+the smallest pair (leaf name, distance) of its indegree-one descendant paths.
+These names are injective: an indegree-one path has a unique predecessor at
+each distance. Sorting the renamed arcs supplies a complete graph invariant
+independent of the word encoding. This invariant is used in checks, not needed
+by the sampler.
+
+\section{Exact probabilities, varying reticulation counts, and cost}
+
+\begin{lemma}\label{fibres}
+Let $D:C\to X$ be a map of finite nonempty sets with exactly $f>0$ codes over
+every $x\in X$. An exact uniform code yields an exact uniform element of $X$.
+The conclusion remains true after composing $D$ with any bijective unranking
+of the codes.
+\end{lemma}
+\begin{proof}
+Each $x$ has probability $f/|C|$. Since the fibres partition $C$,
+$|C|=f|X|$, giving probability $1/|X|$. A bijection preserves fibre cardinalities.
+\end{proof}
+
+To sample conditional on $k$, draw one integer uniformly below
+$n!c_{n-1,k}$. Quotient and remainder by $n!$ give a word rank and a permutation
+rank. Unrank both and apply the decoder. Lemma~\ref{tickets}, the published
+code correspondence, and Lemma~\ref{fibres} prove exact uniformity.
+
+\begin{lemma}\label{mixture}
+For a fixed $n$, choose $k$ with weights $2^k c_{n-1,k}$ and then run the
+conditional sampler. The resulting law is uniform over all $\TC^{(d)}_{n,k}$.
+For activity $a/b\ge0$ and allowed $0\le k\le K\le n-1$, replace those weights by
+\[
+ 2^k c_{n-1,k}a^k b^{K-k}.
+\]
+The resulting topology law is proportional to $(a/b)^{r(N)}$; for $a=0$ it is
+uniform on trees, with the convention $0^0=1$.
+\end{lemma}
+\begin{proof}
+By \eqref{known-count}, $2^k c_{n-1,k}=2^{n-1}T_{n,k}^{(d)}/n!$.
+The factor independent of $k$ cancels. Multiplication by $a^k b^{K-k}$ then
+gives $b^K(a/b)^k$ times the topology count. Conditional uniformity cancels
+that count for each individual topology. These identities include $a=0$.
+\end{proof}
+
+Sampling all codes without the $2^k$ correction gives a different law: a topology
+with $k$ reticulations has $2^{n-k-1}$ codes. For example at $n=3,d=2$ the three
+topology counts are $3,21,42$, whereas code counts are $12,42,42$.
+The supplied \texttt{sample\_any} includes the correction.
+
+There are $O(n^2(k+1))$ suffix states with reticulation cap $k$. Formula
+\eqref{rec} and prefix sums fill each in constant arithmetic work for fixed $d$.
+Unranking makes $O(n)$ descents, and copies/interleaves $O(n)$ symbols at each
+return, giving $O(n^2)$ work. The direct graph decoder is linear in the output
+size, $2n+dk$ vertices and $2n-1+(2d-1)k$ arcs. Standard factorial-number-system
+permutation unranking also fits the quadratic bound. The unweighted integer bound follows
+by encoding a word of length at most $(d+1)(n-1)$ over an alphabet of size $n-1$
+and a permutation of size $n$. A bounded uniform integer can be obtained by
+bit rejection with fewer than two expected trials, so expected random bits
+are $O(n\log(n+1))$ for fixed $d$ in the conditional or unweighted sampler.
+For activity $a/b$, both bounds acquire the additional term
+$O(n\log(\max(a,b)+1))$. This proves Theorem~\ref{main}.
+
+\section{Formal and computational verification}\label{formal}
+
+The Lean project formalizes the finite rank-interval construction, its inverse
+identities, the scalar recurrence and its finite construction records, prefix-sum
+identities, fibre transport and exact uniform pushforward, and the integer and
+rational identities in the mixture correction. Its independent Palomar
+Challenge and Solution have identical target statements and definitions.
+The graph-to-word bijection of Chang et al. is an explicit mathematical
+foundation at the interface, not a new axiom added to Lean. The graph
+construction and its inverse above are also proved in prose and independently
+checked by executable tests; a complete Lean refinement of those adjacency-list
+programs is outside the formal targets. Thus the mathematical sampler is fully
+specified, while the supplied formalization is explicitly partial. Lean has
+not been compiled, elaborated, or kernel checked. Static source review does
+not establish kernel acceptance. See \texttt{PROOF\_SCOPE.md} for the complete map.
+The insertion-subset and leaf-assignment atoms are finite rank intervals of
+binomial and factorial sizes. Their interpretation as literal subsets and
+permutations, literal-word validity, graph decoding, complexity and the
+random-bit implementation are prose or executable results. These are not
+asserted to have been checked by Lean's kernel.
+
+The reproducible standard-library checker compares 10,202 exact word ranks
+with a separate literal-prefix enumerator. It checks all 80,337 word/permutation
+codes in the documented small parameter families, obtaining 68,655 distinct
+labelled graph classes and the exact fibre size in every case. The opposite
+graph-to-code inverse is checked for 993 choices. An independent raw DAG
+enumerator recovers all 28 classes for $(n,k)=(1,0),(2,0),(2,1),(3,0),(3,1)$.
+Further checks cover published count rows, 511 subset rank pairs, 272 larger
+word/graph round trips through $n=50,d=11$, and 420 exact mixture identities.
+These finite checks support implementation fidelity; the all-size statement
+rests on the mathematical proofs and cited published correspondence.
+
+\begin{thebibliography}{9}
+\bibitem{bls} F. Bienvenu, A. Lambert, M. Steel.
+Combinatorial and stochastic properties of ranked tree-child networks.
+\emph{Random Structures Algorithms} 60 (2022), 653--689.
+\href{https://doi.org/10.1002/rsa.21048}{doi:10.1002/rsa.21048}.
+\bibitem{chang} Y.-S. Chang, M. Fuchs, H. Liu, M. Wallner, G.-R. Yu.
+Enumerative and distributional results for $d$-combining tree-child networks.
+\emph{Adv. Appl. Math.} 157 (2024), 102704.
+\href{https://doi.org/10.1016/j.aam.2024.102704}{doi:10.1016/j.aam.2024.102704}.
+\href{https://arxiv.org/abs/2209.03850v2}{Author version, Sections 3.1 and A}.
+\bibitem{crp} G. Cardona, G. Ribas, J. C. Pons.
+Generation of orchard and tree-child networks.
+\emph{Bull. Math. Biol.} 86 (2024), 10.
+\href{https://doi.org/10.1007/s11538-023-01239-z}{doi:10.1007/s11538-023-01239-z}.
+\bibitem{fzc} P. Flajolet, P. Zimmermann, B. Van Cutsem.
+A calculus for the random generation of labelled combinatorial structures.
+\emph{Theor. Comput. Sci.} 132 (1994), 1--35.
+\href{https://doi.org/10.1016/0304-3975(94)90226-7}{doi:10.1016/0304-3975(94)90226-7}.
+\end{thebibliography}
+\end{document}

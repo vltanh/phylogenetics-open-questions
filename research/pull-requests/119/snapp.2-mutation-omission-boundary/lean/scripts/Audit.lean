@@ -1,0 +1,24 @@
+import SnappBoundary.Solution
+#print axioms SnappBoundaryChallenge.triple_reconstruction
+#print axioms SnappBoundaryChallenge.triples_equal_of_pairs
+#print axioms SnappBoundaryChallenge.mixture_mismatch_monotone
+#print axioms SnappBoundaryChallenge.survival_fit
+#print axioms SnappBoundaryChallenge.path_fit
+#print axioms SnappBoundaryChallenge.equal_pairs_collapse_edge
+#print axioms SnappBoundaryChallenge.beta_root_fit
+#print axioms SnappBoundaryChallenge.quartet_normalized
+#print axioms SnappBoundaryChallenge.neutral_quartet_inequality
+#print axioms SnappBoundaryChallenge.obstruction_identity
+#print axioms SnappBoundaryChallenge.obstruction_completed_square
+#print axioms SnappBoundaryChallenge.sharp_threshold
+#print axioms SnappBoundaryChallenge.neutral_ratio_range
+#print axioms SnappBoundaryChallenge.neutral_ratio_inverse
+#print axioms SnappBoundaryChallenge.neutral_ratio_unique
+#print axioms SnappBoundaryChallenge.neutral_ratio_boundary_gap
+#print axioms SnappBoundaryChallenge.neutral_ratio_approaches_boundary
+#print axioms SnappBoundaryChallenge.neutral_ratio_separated_below
+#print axioms SnappBoundaryChallenge.fourth_moment_gap
+#print axioms SnappBoundaryChallenge.star_mass_bounds
+#print axioms SnappBoundaryChallenge.ascertained_fit_iff
+#print axioms SnappBoundaryChallenge.rational_witness
+#print axioms SnappBoundaryChallenge.ascertainment_preserves_sign

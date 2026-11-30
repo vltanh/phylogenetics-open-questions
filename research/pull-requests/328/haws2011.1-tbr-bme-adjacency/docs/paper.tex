@@ -1,0 +1,294 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,longtable,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\setlength{\emergencystretch}{2em}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\BME}{\operatorname{BME}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\wt}{w}
+\newcommand{\G}{\mathcal G}
+\title{Tree bisection and reconnection gives edges of the balanced minimum evolution polytope}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Haws, Hodge and Yoshida proved in 2011 that subtree-prune-and-regraft (SPR) neighbours are adjacent vertices of the balanced minimum evolution (BME) polytope, and conjectured the same for tree-bisection-and-reconnection (TBR) neighbours. We give a short reduction of their conjecture to their SPR theorem and the split-face theorem. A split face has linear maps to the two marked-component BME polytopes. Two exposed component edges cut out four reconnections. Their cross coordinates are products of attachment profiles, so changing both profiles makes these four vertices a tetrahedron. A direct linear correlation objective exposes either diagonal. Rerooting a fixed component always changes its profile. The argument applies to arbitrary numbers of taxa and arbitrary TBR moves. More generally, it characterizes the four-reconnection face: it is a tetrahedron exactly when both attachment profiles change, and otherwise a nondegenerate parallelogram. The accompanying Lean sources prove the new finite exposure and gluing arguments and a literal rooted-tree rerooting specialization, relative to explicitly stated published SPR and split-face inputs. They have been source-reviewed but not compiled.
+\end{abstract}
+\noindent\textbf{Status: Claimed mathematical resolution.} The ordinary graph interpretation and the cited background theorems are mathematical inputs to a conditional formal interface. No standalone Lean kernel verification, human peer review, or external submission is claimed.
+
+\section{Question, definitions, and published inputs}
+Let $\mathcal T_X$ be the unrooted binary trees with distinct leaf labels $X$ and no degree-two vertices. For $T\in\mathcal T_X$, let $d_T(i,j)$ count edges on the leaf-to-leaf path, and put
+\[
+ w^T_{ij}=2^{1-d_T(i,j)},\qquad
+ P_X=\conv\{w^T:T\in\mathcal T_X\}.
+\]
+We use unordered off-diagonal coordinates. The implementation stores the two within-component matrices as ordered coordinates; symmetry and zero diagonals give an injective linear copy of the same polytope. Every $w^T$ is a vertex \cite{eickmeyer}. A pair of distinct vertices forms an edge exactly when one linear functional has precisely that pair as its maximizing vertices.
+
+The catalogue entry \texttt{haws2011.1} is Conjecture~1 in \cite[Section~6]{haws}: TBR adjacency implies BME adjacency. We use two established statements, with their normalization made explicit.
+\begin{enumerate}
+\item \textbf{SPR edge theorem.} If two binary trees differ by one SPR move, their BME vectors form an edge \cite[Theorem~1]{haws}.
+\item \textbf{Split face theorem.} For a bipartition $A\mid B$, every tree satisfies
+\[
+ C_{A\mid B}(w^T):=\sum_{i\in A,j\in B}w^T_{ij}\ge1,
+\]
+and equality holds exactly when $T$ displays that split. This follows from the split-metric calculation in \cite[Appendix~A]{haws}; see also \cite[Lemma~6.1]{forcey} for the equivalent inequality on within-part coordinates. The latter source states its facet setting for $|A|,|B|\ge3$. All TBR moves that change both attachment edges have this property; smaller components are handled by the SPR theorem.
+\end{enumerate}
+The second statement fixes the split, without fixing either component's internal shape or attachment edge. This distinction is essential. Our argument does not treat the split face as an ordinary Cartesian product.
+
+Searches of the repository's main tree, branches, and all 286 PRs available at the initial audit found no earlier work on this question. Primary-source searches through November~29, 2026 located the SPR theorem, split-facet work, and later BME polyhedral papers, but no proof or refutation of the TBR conjecture. Historical novelty remains provisional; the two inputs above are not claimed as new.
+
+\section{Finite exposed sets and refinement}
+For a finite indexed family $W=(w_t)_{t\in I}$, say that $(f,c)$ \emph{exposes the predicate $S$} if $f(w_t)\le c$ for every $t$ and equality holds exactly for $S(t)$. Here $f$ is linear. A level-set certificate alone does not assert nonemptiness; whenever we call the resulting set an edge, the two distinct endpoints are explicitly present.
+
+\begin{lemma}\label{lem:bound}
+For every finite real family $(r_t)$, the number $M=1+\sum_t|r_t|$ is positive and satisfies $r_t<M$ for all $t$.
+\end{lemma}
+\begin{proof}
+Each $r_t\le|r_t|\le\sum_s|r_s|<M$.
+\end{proof}
+
+\begin{lemma}[Finite refinement]\label{lem:refine}
+Suppose $(f,c)$ exposes $S$, and on $S$ the linear objective $g$ is at most $d$, with equality exactly for $Q$. Then some $M>0$ makes $(Mf+g,Mc+d)$ expose $S\cap Q$.
+\end{lemma}
+\begin{proof}
+Use Lemma~\ref{lem:bound} on
+\[
+ r_t=\frac{g(w_t)-d}{c-f(w_t)},
+\]
+where a zero denominator is assigned value zero. Outside $S$, the denominator is positive, so $r_t<M$ gives $Mf(w_t)+g(w_t)<Mc+d$. On $S$, the first term is constant and the assertion follows from the hypothesis on $g$. Thus arbitrary behaviour of $g$ outside the first face causes no difficulty.
+\end{proof}
+
+\section{Marked components and four reconnections}
+A marked component on $A$ has a within-$A$ coordinate array $u$ and attachment profile $p\in\R^A$ with $\sum_i p_i=1$. Similarly write a component on $B$ as $(v,q)$. Their gluing is
+\begin{equation}\label{eq:glue}
+ \G((u,p),(v,q))=(u,v,pq^{\mathsf T}).
+\end{equation}
+For a marked binary tree $U$ on $A\cup\{z\}$, $u_{ii'}=w^U_{ii'}$ and $p_i=w^U_{iz}$. Delete the marked leaves from two components and join their neighbours. Within-part distances stay unchanged; across the split,
+\[
+ d_T(i,j)=d_U(i,z)+d_V(j,z)-1.
+\]
+This proves \eqref{eq:glue} directly from the path-count definition of BME weights. The Kraft identity $\sum_i p_i=1$ also follows recursively by assigning probability $1/2$ to each child branch. Section~5 formalizes that recursion.
+
+For a general block vector $x=(u,v,Z)$, define the linear maps
+\[
+ L_A(x)=\left(u,\left(\sum_jZ_{ij}\right)_i\right),\qquad
+ L_B(x)=\left(v,\left(\sum_iZ_{ij}\right)_j\right).
+\]
+\begin{lemma}[Linear marginals]\label{lem:marginal}
+For normalized components $U,V$,
+\[
+ L_A(\G(U,V))=U,\quad L_B(\G(U,V))=V,\quad
+ C_{A\mid B}(\G(U,V))=1.
+\]
+\end{lemma}
+\begin{proof}
+Sum $p_iq_j$ over $j$, over $i$, or over both. The within-part coordinates are copied unchanged.
+\end{proof}
+
+Fix $U_0,U_1,V_0,V_1$, all normalized, and write $X_{rs}=\G(U_r,V_s)$ for $r,s\in\{0,1\}$.
+\begin{lemma}\label{lem:four}
+If $x=\G(L_Ax,L_Bx)$, then $x$ is one of $X_{00},X_{01},X_{10},X_{11}$ if and only if $L_Ax\in\{U_0,U_1\}$ and $L_Bx\in\{V_0,V_1\}$.
+\end{lemma}
+\begin{proof}
+One direction is Lemma~\ref{lem:marginal}; the other substitutes the two marginal choices into the assumed gluing identity.
+\end{proof}
+
+\begin{lemma}[Product of exposed component edges]\label{lem:product}
+Suppose a finite family has an exposed split subset $S$, every vector in $S$ satisfies the gluing identity above, and two component objectives expose respectively $\{U_0,U_1\}$ and $\{V_0,V_1\}$ on the marginal images of $S$. If all four reconnection vectors occurring in the family belong to $S$, then the vectors among $\{X_{00},X_{01},X_{10},X_{11}\}$ are an exposed subset of the full family.
+\end{lemma}
+\begin{proof}
+Compose the two component objectives with $L_A,L_B$ and add them. On $S$, the sum attains its upper bound exactly when both component objectives attain theirs. Lemma~\ref{lem:four} identifies the resulting four choices. Apply Lemma~\ref{lem:refine} to the split objective and this sum. For the actual split objective $-C_{A\mid B}$, Lemma~\ref{lem:marginal} and the split-face theorem prove the stated split-membership condition automatically.
+\end{proof}
+
+\section{The correlation objective and the sharp boundary}
+Choose coordinates $i\in A,j\in B$, and abbreviate
+\[
+ a=p^0_i,\quad b=p^1_i,\quad c=q^0_j,\quad d=q^1_j.
+\]
+On any block vector $x$, consider the linear functional
+\begin{equation}\label{eq:correlation}
+ H(x)=(a-b)(c-d)\left[4Z_{ij}-2(c+d)\sum_{j'}Z_{ij'}
+                         -2(a+b)\sum_{i'}Z_{i'j}\right].
+\end{equation}
+On a gluing with profile coordinates $p,q$, its value is
+\[
+ h(p,q)=(a-b)(c-d)\bigl[4pq-2(c+d)p-2(a+b)q\bigr].
+\]
+\begin{lemma}[Exact correlation gap]\label{lem:gap}
+The two diagonal values are equal, $h(a,c)=h(b,d)$, and
+\[
+ h(a,c)-h(a,d)=h(a,c)-h(b,c)=2(a-b)^2(c-d)^2.
+\]
+\end{lemma}
+\begin{proof}
+Expand each side. In particular the gap is strictly positive whenever $a\ne b$ and $c\ne d$, irrespective of the signs of the two differences.
+\end{proof}
+
+\begin{theorem}[Exposed diagonal]\label{thm:diagonal}
+If the four reconnection vectors form an exposed subset of a finite family and both attachment profiles change, then $\{X_{00},X_{11}\}$ is exposed. The other diagonal is exposed as well.
+\end{theorem}
+\begin{proof}
+Choose $i,j$ with $a\ne b,c\ne d$. Lemma~\ref{lem:gap} says that $H$ has precisely the desired diagonal as its maximizers within the four-vector subset. Apply Lemma~\ref{lem:refine} again. Interchanging $V_0,V_1$ gives the other diagonal.
+\end{proof}
+
+\begin{lemma}[Four-moment independence]\label{lem:moments}
+Let $a\ne b$ and $c\ne d$. If real coefficients $r_{00},r_{01},r_{10},r_{11}$ satisfy
+\begin{align*}
+ r_{00}+r_{01}+r_{10}+r_{11}&=0,\\
+ (r_{00}+r_{01})a+(r_{10}+r_{11})b&=0,\\
+ (r_{00}+r_{10})c+(r_{01}+r_{11})d&=0,\\
+ r_{00}ac+r_{01}ad+r_{10}bc+r_{11}bd&=0,
+\end{align*}
+then every coefficient is zero.
+\end{lemma}
+\begin{proof}
+Subtract $c$ times the second equality and $a$ times the third from the fourth, then add $ac$ times the first. The result is $r_{11}(a-b)(c-d)=0$. Hence $r_{11}=0$. The first two equalities then give $r_{10}(a-b)=0$, and the first and third give $r_{01}(c-d)=0$. Finally $r_{00}=0$.
+\end{proof}
+Applied to an affine relation among the four vectors, the coordinate functionals $1,p_i,q_j,Z_{ij}$ give the four equations. Thus the four vectors are affinely independent. If all four occur in the ambient family of Lemma~\ref{lem:product}, their exposed face is a tetrahedron.
+
+\begin{lemma}[Flat-profile identity]\label{lem:flat}
+If $p^0=p^1$ or $q^0=q^1$, then $X_{00}+X_{11}=X_{01}+X_{10}$.
+\end{lemma}
+\begin{proof}
+The within-part blocks cancel; the cross-block difference is $(p^0-p^1)(q^0-q^1)^{\mathsf T}$.
+\end{proof}
+
+\begin{lemma}[Parallelogram obstruction]\label{lem:obstruction}
+If $X_{00}+X_{11}=X_{01}+X_{10}$ and a linear functional is at most $m$ at all four points and equals $m$ at $X_{00},X_{11}$, it also equals $m$ at $X_{01},X_{10}$.
+\end{lemma}
+\begin{proof}
+The two off-diagonal values add to $2m$ and each is at most $m$.
+\end{proof}
+Consequently, suppose the hypotheses of Lemma~\ref{lem:product} hold, $U_0\ne U_1$ and $V_0\ne V_1$ are exposed component edges, and all four reconnections occur in the ambient family. Their linear marginals make the four points distinct, and Lemma~\ref{lem:product} gives a four-vertex face. It is a tetrahedron when both profiles change and a nondegenerate parallelogram otherwise; in the latter case its diagonals are not edges even in the full polytope. The occurrence condition is automatic for the full BME family: all four gluings are binary trees on the same leaf set. This is an exact criterion for this class of component-edge reconnections, broader than TBR.
+
+\section{Literal rooted components and profile injectivity}
+A rooted binary component is recursively a leaf or an ordered fork $(L,R)$. Its attachment profile is
+\[
+ p_{\{b\}}(a)=\mathbf1_{a=b},\qquad p_{(L,R)}(a)=\frac{p_L(a)+p_R(a)}2.
+\]
+For globally distinct labels, this is exactly $2^{-\operatorname{depth}(a)}$. Its within-part BME weights are recursively
+\[
+ u_{(L,R)}(a,b)=u_L(a,b)+u_R(a,b)
+ +\frac{p_L(a)p_R(b)+p_R(a)p_L(b)}2,
+\]
+with zero leaf base case. These are the data type and recurrences used in Lean.
+
+\begin{lemma}\label{lem:profilemass}
+Profiles are nonnegative and, on a finite label type containing the component's leaves, sum to one. A coordinate is positive exactly when its label appears in the component; every component has a positive coordinate.
+\end{lemma}
+\begin{proof}
+Induct on the leaf/fork recursion. A fork averages its two child profiles. The same induction proves the support and positive-coordinate statements.
+\end{proof}
+
+Consider distinct old and new attachment edges in a fixed unrooted component. Their unique connecting path has end subtrees $L,R$ and a nonempty list $S_1,\ldots,S_k$ of side subtrees. After inserting a root in the two respective edges, the resulting rooted trees are
+\[
+ O=(L,(S_1,(S_2,\ldots,(S_k,R)\ldots))),\qquad
+ N=\operatorname{fork}(\operatorname{leftComb}(L,S),R),
+\]
+where the last expression means a fork whose left child is the left-associated comb and whose right child is $R$. Equivalently, $O=\operatorname{fork}(L,\operatorname{rightComb}(S,R))$ and $N=\operatorname{fork}(\operatorname{leftComb}(L,S),R)$. The path decomposition is valid for adjacent attachment edges too, with $k=1$. The two end subtrees are nonempty. In the degenerate no-move case the list is empty and $O=N$.
+
+\begin{lemma}[Rerooting formula]\label{lem:reroot}
+If $p_R(a)=p_{S_r}(a)=0$ for every side component, then
+\[
+ p_O(a)=\frac{p_L(a)}2,\qquad
+ p_N(a)=\frac{p_L(a)}2\,2^{-k}.
+\]
+\end{lemma}
+\begin{proof}
+The right comb has zero $a$-coordinate. Each step of the left comb divides that coordinate by two; the final fork divides it by two once more.
+\end{proof}
+
+\begin{theorem}\label{thm:strictroot}
+Under the hypotheses of Lemma~\ref{lem:reroot}, if $k>0$ and $p_L(a)>0$, then $p_N(a)<p_O(a)$.
+\end{theorem}
+\begin{proof}
+$2^{-k}<1$, and $p_L(a)/2>0$.
+\end{proof}
+
+\begin{corollary}[Attachment profiles distinguish edges]\label{cor:rootinjective}
+Suppose the labels of $L$ are disjoint from the labels of $R$ and of every side component. A nonempty rerooting spine has $p_O\ne p_N$. In particular, distinct attachment edges of any fixed leaf-labelled unrooted binary component have different attachment profiles.
+\end{corollary}
+\begin{proof}
+Choose a positive-profile label from $L$ using Lemma~\ref{lem:profilemass}. Disjointness gives all the required zero coordinates. Apply Theorem~\ref{thm:strictroot}. For an ordinary tree, cutting the unique path between attachment edges gives exactly these pairwise disjoint labelled components.
+\end{proof}
+
+\section{The TBR conclusion and formal scope}
+\begin{theorem}[Finite gluing implication]\label{thm:gluing}
+For a finite family satisfying the hypotheses of Lemma~\ref{lem:product}, if both attachment profiles change, a linear objective exposes exactly $X_{00},X_{11}$ among its vectors.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:product} and Theorem~\ref{thm:diagonal}.
+\end{proof}
+
+\begin{theorem}[Two rooted moves, relative to published inputs]\label{thm:rooted}
+Let a finite family of block vectors have the split face exposed by $-C_{A\mid B}$ at level $-1$, with rank-one gluing identity on that face. Let each of the two pairs of component vectors be encoded by a nonempty rooted rerooting spine with disjoint end/side labels as in Corollary~\ref{cor:rootinjective}. Suppose the two marginal component pairs have the exposing certificates supplied by the SPR edge theorem. If the old--old and new--new reconnections occur in the family, they are distinct and form an exposed edge of its convex hull.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:profilemass} supplies normalization. Lemma~\ref{lem:marginal} and the split-face certificate put every occurring four-way reconnection in the split face. Corollary~\ref{cor:rootinjective} supplies changed profile coordinates. Apply Theorem~\ref{thm:gluing}; its two diagonal endpoints are distinct because their left marginals have a different profile coordinate. The hypotheses explicitly put both endpoints in the finite family, so the exposing certificate yields an actual edge.
+\end{proof}
+
+\paragraph{Application to every TBR move.}
+Cut the TBR bisection edge and suppress degree-two vertices. If one component is a singleton, or only one attachment edge changes, the move is SPR and the published theorem applies directly. Otherwise both components have at least three leaves. Replace the other component by a new marked leaf on each side. Moving that marked leaf from the old attachment edge to the new one is an SPR move on the corresponding component tree. Thus the two component pairs satisfy the cited SPR edge theorem.
+
+Every tree displaying the bisection split decomposes uniquely into such marked components. The path identity preceding Lemma~\ref{lem:marginal} gives the rank-one gluing formula and identifies its marginals with their BME vectors. The split-face theorem gives the first face. Each root change has the literal path decomposition of Section~5. All four choices of attachments are binary trees on the original label set, so both diagonal endpoints occur. Theorem~\ref{thm:rooted} now proves that the original two trees are BME-adjacent. This proves Conjecture~1 of Haws, Hodge and Yoshida for arbitrary taxa, including all pendant/internal bisection and regrafting cases under the standard TBR convention.
+
+\paragraph{Consequences and limits.}
+Every TBR-based BME local search follows edges of the BME polytope. This statement gives neither a polynomial-time global optimizer nor the converse that every BME edge is a TBR move. The four-reconnection criterion in Section~4 also applies to component BME edges unrelated to rerooting. Its flat case recovers a useful source of nonedges: two distinct balanced four-leaf rooted components have identical profiles $(1/4,1/4,1/4,1/4)$. Combining that pair with two different three-leaf rootings yields a seven-leaf parallelogram, consistent with the nonedges reported in \cite{eickmeyer,haws}.
+
+\paragraph{Formal fidelity.}
+The numbered new algebraic and rooted-tree statements have direct Lean counterparts listed below. The formal interface assumes the cited SPR and split-face certificates explicitly, rather than declaring them as axioms. It also assumes the rank-one identity for the finite ambient vector family. The mathematical graph-to-block derivation above discharges this model bridge for ordinary BME trees, but the Lean development does not contain a general unrooted graph datatype, the path-isomorphism theorem, a formal proof of the published SPR theorem, or the convex-hull face equivalence. The rooted spine, its full binary subtrees, profiles, within-part weights, and profile injectivity are literal definitions and proofs. This is therefore a conditional formalization of the new argument, not a standalone kernel proof of the full background theory.
+
+\small
+\begin{longtable}{@{}p{.19\linewidth}p{.75\linewidth}@{}}
+\toprule Paper result & Lean declaration(s), namespace \texttt{TBRAdjacency}\\\midrule
+\endhead
+Lemma~\ref{lem:bound} & \texttt{finite\_strict\_bound}\\
+Lemma~\ref{lem:refine} & \texttt{refine\_exposure}\\
+Lemma~\ref{lem:marginal} & \texttt{leftProj\_glue}, \texttt{rightProj\_glue}, \texttt{crossSum\_glue}\\
+Lemma~\ref{lem:four} & \texttt{four\_iff\_marginals}\\
+Lemma~\ref{lem:product} & \texttt{four\_exposure}, \texttt{four\_in\_split}\\
+Lemma~\ref{lem:gap} & \texttt{scalar\_diagonal}, \texttt{scalar\_gaps}, \texttt{scalar\_off\_strict}\\
+Theorem~\ref{thm:diagonal} & \texttt{diagonal\_exposure}\\
+Lemma~\ref{lem:moments} & \texttt{four\_moment\_independence}\\
+Lemmas~\ref{lem:flat}--\ref{lem:obstruction} & \texttt{flat\_parallelogram}, \texttt{parallelogram\_tie}\\
+Lemma~\ref{lem:profilemass} & \texttt{rootProfile\_nonneg}, \texttt{rootProfile\_sum}, \texttt{rootProfile\_pos\_iff}, \texttt{exists\_positive\_profile}\\
+Lemma~\ref{lem:reroot} & \texttt{reroot\_profile\_formula}\\
+Theorem~\ref{thm:strictroot} & \texttt{reroot\_profile\_strict}\\
+Corollary~\ref{cor:rootinjective} & \texttt{reroot\_profiles\_differ} (literal spine); graph interpretation above\\
+Theorem~\ref{thm:gluing} & \texttt{tbr\_adjacency\_from\_spr}\\
+Theorem~\ref{thm:rooted} & \texttt{rooted\_tbr\_adjacency}; includes endpoint witnesses and distinctness\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\paragraph{Verification.}
+The independent checker constructs actual adjacency-list trees and verifies split equality, normalized marginals, graph gluing, changed root profiles, exact correlation gaps, affine independence and a sharp parallelogram example using rational arithmetic. These finite checks support the general proof and audit its conventions; they are not the proof of the unrestricted statement. The Lean sources and independent Challenge/Solution signatures are statically reviewed. Compilation, executable axiom audit, Comparator and NanoDa remain unrun.
+
+\begin{thebibliography}{9}
+\bibitem{haws} D. C. Haws, T. L. Hodge, and R. Yoshida.
+Optimality of the neighbor joining algorithm and faces of the balanced minimum evolution polytope.
+\emph{Bulletin of Mathematical Biology} 73 (2011), 2627--2648.
+\href{https://doi.org/10.1007/s11538-011-9640-x}{doi:10.1007/s11538-011-9640-x}.
+\href{https://arxiv.org/abs/1004.2073}{arXiv:1004.2073}, v2.
+\bibitem{forcey} S. Forcey, L. Keefe, and W. Sands.
+Split-facets for balanced minimal evolution polytopes and the permutoassociahedron.
+\emph{Bulletin of Mathematical Biology} 79 (2017), 975--994.
+\href{https://doi.org/10.1007/s11538-017-0264-7}{doi:10.1007/s11538-017-0264-7}.
+\href{https://arxiv.org/abs/1608.01622}{arXiv:1608.01622}, v5.
+\bibitem{eickmeyer} K. Eickmeyer, P. Huggins, L. Pachter, and R. Yoshida.
+On the optimality of the neighbor-joining algorithm.
+\emph{Algorithms for Molecular Biology} 3 (2008), 5.
+\href{https://doi.org/10.1186/1748-7188-3-5}{doi:10.1186/1748-7188-3-5}.
+\bibitem{catanzaro} D. Catanzaro, R. Pesenti, and L. A. Wolsey.
+On the balanced minimum evolution polytope.
+\emph{Discrete Optimization} 36 (2020), 100570.
+\href{https://doi.org/10.1016/j.disopt.2020.100570}{doi:10.1016/j.disopt.2020.100570}.
+\end{thebibliography}
+\end{document}

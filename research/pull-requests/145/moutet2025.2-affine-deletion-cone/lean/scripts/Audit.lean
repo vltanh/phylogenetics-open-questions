@@ -1,0 +1,24 @@
+import AffineDeletion.Solution
+
+#print axioms AffineDeletionChallenge.events_nested
+#print axioms AffineDeletionChallenge.length_is_deleted_residues
+#print axioms AffineDeletionChallenge.cost_decomposition
+#print axioms AffineDeletionChallenge.cost_gap
+#print axioms AffineDeletionChallenge.exact_optimizer_criterion
+#print axioms AffineDeletionChallenge.canonical_feasible
+#print axioms AffineDeletionChallenge.canonical_at_leaf
+#print axioms AffineDeletionChallenge.canonical_below
+#print axioms AffineDeletionChallenge.canonical_optimal
+#print axioms AffineDeletionChallenge.canonical_unique
+#print axioms AffineDeletionChallenge.canonical_root_fixed
+#print axioms AffineDeletionChallenge.canonical_unique_with_fixed
+#print axioms AffineDeletionChallenge.uniform_coefficient_bound
+#print axioms AffineDeletionChallenge.common_cost_optimal
+#print axioms AffineDeletionChallenge.common_cost_unique
+#print axioms AffineDeletionChallenge.fork_cost_identity
+#print axioms AffineDeletionChallenge.fork_canonical
+#print axioms AffineDeletionChallenge.realized_fork_gap
+#print axioms AffineDeletionChallenge.realized_fork_counterexample
+#print axioms AffineDeletionChallenge.threshold_degree
+#print axioms AffineDeletionChallenge.common_threshold_failure
+#print axioms AffineDeletionChallenge.common_threshold_tie

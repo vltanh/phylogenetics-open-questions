@@ -1,0 +1,88 @@
+module
+public import LinearQuartets.Certificate
+
+@[expose] public section
+namespace LinearQuartets
+open Finset
+set_option autoImplicit false
+def FiveHole0Constraints : Finset (Finset (Fin 5)) := {{1,2,3},{1,2,4},{1,3,4},{2,3,4}}
+private def c0 : Certificate 5 15 := .leaf 0
+private def c1 : Certificate 5 15 := .bad {1,3,4}
+private def c2 : Certificate 5 15 := .bad {1,3,4}
+private def c3 : Certificate 5 15 := .split 4 c0 c1 c2
+private def c4 : Certificate 5 15 := .bad {1,3,4}
+private def c5 : Certificate 5 15 := .leaf 1
+private def c6 : Certificate 5 15 := .bad {1,3,4}
+private def c7 : Certificate 5 15 := .split 4 c4 c5 c6
+private def c8 : Certificate 5 15 := .bad {1,3,4}
+private def c9 : Certificate 5 15 := .bad {1,3,4}
+private def c10 : Certificate 5 15 := .leaf 2
+private def c11 : Certificate 5 15 := .split 4 c8 c9 c10
+private def c12 : Certificate 5 15 := .split 3 c3 c7 c11
+private def c13 : Certificate 5 15 := .bad {1,2,3}
+private def c14 : Certificate 5 15 := .bad {1,2,4}
+private def c15 : Certificate 5 15 := .leaf 10
+private def c16 : Certificate 5 15 := .bad {1,2,4}
+private def c17 : Certificate 5 15 := .split 4 c14 c15 c16
+private def c18 : Certificate 5 15 := .bad {1,2,3}
+private def c19 : Certificate 5 15 := .split 3 c13 c17 c18
+private def c20 : Certificate 5 15 := .bad {1,2,3}
+private def c21 : Certificate 5 15 := .bad {1,2,4}
+private def c22 : Certificate 5 15 := .leaf 5
+private def c23 : Certificate 5 15 := .bad {1,2,4}
+private def c24 : Certificate 5 15 := .split 4 c21 c22 c23
+private def c25 : Certificate 5 15 := .bad {1,2,3}
+private def c26 : Certificate 5 15 := .split 3 c20 c24 c25
+private def c27 : Certificate 5 15 := .split 2 c12 c19 c26
+private def c28 : Certificate 5 15 := .leaf 6
+private def c29 : Certificate 5 15 := .bad {1,2,4}
+private def c30 : Certificate 5 15 := .bad {1,2,4}
+private def c31 : Certificate 5 15 := .split 4 c28 c29 c30
+private def c32 : Certificate 5 15 := .bad {1,2,3}
+private def c33 : Certificate 5 15 := .bad {1,2,3}
+private def c34 : Certificate 5 15 := .split 3 c31 c32 c33
+private def c35 : Certificate 5 15 := .bad {1,2,4}
+private def c36 : Certificate 5 15 := .bad {1,2,4}
+private def c37 : Certificate 5 15 := .leaf 7
+private def c38 : Certificate 5 15 := .leaf 11
+private def c39 : Certificate 5 15 := .leaf 3
+private def c40 : Certificate 5 15 := .split 3 c37 c38 c39
+private def c41 : Certificate 5 15 := .split 4 c35 c36 c40
+private def c42 : Certificate 5 15 := .bad {1,2,4}
+private def c43 : Certificate 5 15 := .leaf 8
+private def c44 : Certificate 5 15 := .bad {1,2,4}
+private def c45 : Certificate 5 15 := .split 4 c42 c43 c44
+private def c46 : Certificate 5 15 := .bad {1,2,3}
+private def c47 : Certificate 5 15 := .bad {1,2,3}
+private def c48 : Certificate 5 15 := .split 3 c45 c46 c47
+private def c49 : Certificate 5 15 := .split 2 c34 c41 c48
+private def c50 : Certificate 5 15 := .leaf 12
+private def c51 : Certificate 5 15 := .bad {1,2,4}
+private def c52 : Certificate 5 15 := .bad {1,2,4}
+private def c53 : Certificate 5 15 := .split 4 c50 c51 c52
+private def c54 : Certificate 5 15 := .bad {1,2,3}
+private def c55 : Certificate 5 15 := .bad {1,2,3}
+private def c56 : Certificate 5 15 := .split 3 c53 c54 c55
+private def c57 : Certificate 5 15 := .bad {1,2,3}
+private def c58 : Certificate 5 15 := .leaf 13
+private def c59 : Certificate 5 15 := .bad {1,2,4}
+private def c60 : Certificate 5 15 := .bad {1,2,4}
+private def c61 : Certificate 5 15 := .split 4 c58 c59 c60
+private def c62 : Certificate 5 15 := .bad {1,2,3}
+private def c63 : Certificate 5 15 := .split 3 c57 c61 c62
+private def c64 : Certificate 5 15 := .bad {1,2,3}
+private def c65 : Certificate 5 15 := .bad {1,2,3}
+private def c66 : Certificate 5 15 := .leaf 14
+private def c67 : Certificate 5 15 := .leaf 9
+private def c68 : Certificate 5 15 := .leaf 4
+private def c69 : Certificate 5 15 := .split 4 c66 c67 c68
+private def c70 : Certificate 5 15 := .split 3 c64 c65 c69
+private def c71 : Certificate 5 15 := .split 2 c56 c63 c70
+private def c72 : Certificate 5 15 := .split 1 c27 c49 c71
+def FiveHole0Certificate : Certificate 5 15 := c72
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem FiveHole0_checked :
+    checkCertificate fiveRows {1,2,3,4} FiveHole0Constraints
+      (fun _ => none) FiveHole0Certificate = true := by decide +kernel
+end LinearQuartets

@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+project:
+  name: "Exact five-leaf balance certificates for all finite host sizes"
+  description: >-
+    Partial solution to czabarka2017.2. A polynomial balance certificate gives
+    a sharp universal upper envelope for the five-leaf even-tree pattern and
+    establishes exact maximality for the E5 pattern at every finite host size,
+    with a complete recursive equality classification. The general all-k
+    finite even-tree conjecture remains open.
+  authors: ["The-Anh Vu-Le and OpenAI Codex research assistance"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+repository:
+  role: substantive-development
+sources:
+  - title: "An exact balance certificate for five-leaf even-tree counts and finite optimality at every host size"
+    type: original-proof
+    relationship: other
+    location: "docs/paper.tex"
+    note: "Proposed mathematical contribution; not independently peer-reviewed."
+  - title: "Inducibility in Binary Trees and Crossings in Random Tanglegrams"
+    authors: ["Éva Czabarka", "László A. Székely", "Stephan Wagner"]
+    id: "doi:10.1137/16M1060741"
+    type: article
+    relationship: background
+    location: "Finite even-tree conjecture"
+    author_endorsement: not-contacted
+  - title: "A balance index for phylogenetic trees based on rooted quartets"
+    authors: ["Tomás M. Coronado", "Arnau Mir", "Francesc Rosselló", "Gabriel Valiente"]
+    id: "doi:10.1007/s00285-019-01377-w"
+    type: article
+    relationship: background
+    note: "Known four-leaf special case, not claimed as new."
+  - title: "Getting to the root of the problem: sums of squares for limits of trees"
+    id: "doi:10.1007/s10107-025-02305-1"
+    type: article
+    relationship: background
+    note: "Related asymptotic tree-density theory, not the finite theorem here."
+classification:
+  arxiv: ["math.CO", "q-bio.PE"]
+  msc2020: ["05C05", "05C35"]
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "ChatGPT research and Python exact computations"
+      tool_setup: "Symbolic polynomial factorization, exhaustive rooted shape enumeration, source-reviewed uncompiled Lean draft"
+  notes: "No Lean compilation, kernel check, external submission or Palomar acceptance."
+status:
+  scope: >-
+    Primitive recursive tree-pattern counts and rational energy certificate,
+    sharp bounds for two infinite host-size sequences, an all-n E5 theorem,
+    and ordered-tree equality predicates. Explicit uncompiled proof drafts; the theorem relating
+    recursive pattern count to leaf-subset combinatorics is explained in the
+    manuscript but not a separate Lean target. Unordered-shape uniqueness is
+    a paper-level induction from the submitted ordered-tree equality predicate.
+    General k remains open; the n-variable is unrestricted for k=5. No kernel or axiom audit was run.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+  main_results:
+    - declaration: "EvenFive.finite_even_tree_power_two"
+      file: "EvenFive/Main.lean"
+      sorry_count: 0
+      comparator_config: "palomar/EvenFive/comparator.json"
+    - declaration: "EvenFive.finite_even_tree_triple_power_two"
+      file: "EvenFive/Main.lean"
+      sorry_count: 0
+      comparator_config: "palomar/EvenFive/comparator.json"
+    - declaration: "EvenFive.finite_even_tree_five_all_host_sizes"
+      file: "EvenFive/Main.lean"
+      sorry_count: 0
+      comparator_config: "palomar/EvenFive/comparator.json"
+fidelity:
+  divergences: >-
+    Tree constructor children are ordered in Lean; the paper uses unordered
+    rooted binary tree shapes. The manuscript's equality description is
+    represented by local predicates BalancedAboveFour and ThreeExtremal;
+    quotienting by swaps is explained but not independently formalized.
+    Counts are rational recursive extensions of integer leaf-subset counts.
+    Lean code is uncompiled and cannot be called kernel-verified.
+review:
+  status: self-assessed
+  reviewers: ["AI mathematical and source check only"]
+  notes: "Mathematical manuscript and exact checker reviewed, no Lean elaboration or human peer review."
+alignment:
+  status: source-reviewed-uncompiled
+  targets: 14
+  main_statements:
+    - "EvenFiveChallenge.potential_split"
+    - "EvenFiveChallenge.energy_telescope"
+    - "EvenFiveChallenge.gap_gt_size"
+    - "EvenFiveChallenge.energy_lower"
+    - "EvenFiveChallenge.global_five_bound"
+    - "EvenFiveChallenge.power_four_bound"
+    - "EvenFiveChallenge.energy_equality_iff_three_extremal"
+    - "EvenFiveChallenge.five_global_with_equality"
+    - "EvenFiveChallenge.finite_even_tree_power_two"
+    - "EvenFiveChallenge.finite_even_tree_triple_power_two"
+    - "EvenFiveChallenge.gap_product_identity"
+    - "EvenFiveChallenge.gap_nonbalanced_beats_cubic"
+    - "EvenFiveChallenge.even_energy_cubic"
+    - "EvenFiveChallenge.finite_even_tree_five_all_host_sizes"
+acknowledgements: "Foundational work of Czabarka, Székely and Wagner; Lean and Mathlib."
