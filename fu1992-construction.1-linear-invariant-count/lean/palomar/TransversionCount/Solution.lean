@@ -7,7 +7,7 @@ open scoped BigOperators
 
 namespace TransversionCountChallenge
 
-open TransversionCount TransversionCount.Tree
+open TransversionCount TransversionCount.Tree TransversionCount.Packet
 
 theorem source_parameterization (M : Matrix4) :
     Balanced M ↔ ∃ p : Params, sourceMatrix p = M := by
@@ -103,5 +103,70 @@ theorem growthGap_nonnegative (n : ℕ) : 0 ≤ growthGap n := by
 
 theorem growthGap_positive (n : ℕ) (hn : 1 < n) : 0 < growthGap n := by
   exact TransversionCount.growthGap_positive (n := n) (hn := hn)
+
+theorem eleven_states : Fintype.card Packet = 11 := by
+  exact TransversionCount.Packet.eleven_states 
+
+theorem kind_merge (a b : Packet) : (merge a b).kind = Kind.merge a.kind b.kind := by
+  exact TransversionCount.Packet.kind_merge (a := a) (b := b)
+
+theorem allows_merge (a b : Packet) (s : Kind) :
+    (merge a b).allows s =
+      (decide (Kind.merge s (Kind.merge a.kind b.kind) = .zero) &&
+        a.allows (Kind.merge s b.kind) && b.allows (Kind.merge s a.kind)) := by
+  exact TransversionCount.Packet.allows_merge (a := a) (b := b) (s := s)
+
+theorem allows_initial (a b : Packet) :
+    (merge a b).allows .e = true ↔ a.allows b.kind = true ∧ b.allows a.kind = true := by
+  exact TransversionCount.Packet.allows_initial (a := a) (b := b)
+
+theorem accepts_swap (a b : Packet) :
+    (merge a b).allows .e = (merge b a).allows .e := by
+  exact TransversionCount.Packet.accepts_swap (a := a) (b := b)
+
+theorem accepts_rotation (a b c : Packet) :
+    (merge (merge a b) c).allows .e = (merge a (merge b c)).allows .e := by
+  exact TransversionCount.Packet.accepts_rotation (a := a) (b := b) (c := c)
+
+theorem edgeViews_zero_iff (t c : Tree) (w : t.Word) (x : c.Word) :
+    (∀ v ∈ t.edgeViews c, v.shape.state (v.relabel (w,x)) = .zero) ↔
+      (t.packet w).allows (c.state x) = true := by
+  exact TransversionCount.Tree.edgeViews_zero_iff (t := t) (c := c) (w := w) (x := x)
+
+theorem rootViews_zero_iff (t : Tree) (w : t.Word) :
+    (∀ v ∈ t.rootViews, v.shape.state (v.relabel w) = .zero) ↔
+      (t.packet w).allows .e = true := by
+  exact TransversionCount.Tree.rootViews_zero_iff (t := t) (w := w)
+
+theorem view_relation (t : Tree) (v : t.RootView) (a : t.Word → ℝ)
+    (d : v.shape.Decor Params) (i : Letter) :
+    (∑ x, t.observableMap a x * v.shape.patternUnstem d (v.relabel x) i) =
+      ∑ z, a (v.relabel.symm z) * toStates (v.shape.runUnstem operator d z) i := by
+  exact TransversionCount.Tree.view_relation (t := t) (v := v) (a := a) (d := d) (i := i)
+
+theorem weak_pattern_basis (t : Tree) (f : t.Word → ℝ) :
+    f ∈ t.WeakInvariantSpace ↔
+      ∀ w, (t.packet w).allows .e ≠ true → t.inverseObservableMap f w = 0 := by
+  exact TransversionCount.Tree.weak_pattern_basis (t := t) (f := f)
+
+theorem packetCount_eq_recursive (t : Tree) (q : Packet) :
+    t.packetCount q = t.recursivePackets q := by
+  exact TransversionCount.Tree.packetCount_eq_recursive (t := t) (q := q)
+
+theorem weak_dimension_count (t : Tree) :
+    Module.finrank ℝ t.WeakInvariantSpace = t.weakCount := by
+  exact TransversionCount.Tree.weak_dimension_count (t := t)
+
+theorem caterpillar_step (n : ℕ) :
+    leafStep (caterpillarCounts n) = caterpillarCounts (n+1) := by
+  exact TransversionCount.Packet.caterpillar_step (n := n)
+
+theorem comb_packet_counts (n : ℕ) (q : Packet) :
+    ((comb n).recursivePackets q : ℚ) = Packet.caterpillarCounts (n+1) q := by
+  exact TransversionCount.Tree.comb_packet_counts (n := n) (q := q)
+
+theorem weak_caterpillar_closed (n : ℕ) :
+    (Module.finrank ℝ (comb n).WeakInvariantSpace:ℚ) = weakCaterpillarClosed (n+1) := by
+  exact TransversionCount.Tree.weak_caterpillar_closed (n := n)
 
 end TransversionCountChallenge

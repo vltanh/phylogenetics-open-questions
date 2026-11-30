@@ -1,5 +1,6 @@
 import TransversionCount.Coordinates
 import TransversionCount.Extremum
+import TransversionCount.UnrootedCaterpillar
 
 /-! Public statements corresponding to the manuscript's numbered results.
 Complete proof source; source-reviewed and deliberately not compiled. -/

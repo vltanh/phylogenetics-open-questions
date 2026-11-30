@@ -2,7 +2,8 @@
 """Exact balanced-transversion counts for a rooted binary Newick tree.
 
 No dependencies. Labels and branch lengths do not affect the count.
-The root position is part of the input. Unknown-root intersections are not counted.
+The default count fixes the supplied root. --scope weak counts the intersection
+over every root edge. Partial for the catalogue while Fu–Li conventions remain unverified.
 """
 from __future__ import annotations
 
@@ -13,6 +14,24 @@ import re
 import sys
 from dataclasses import dataclass
 
+# State order: z, zy, zr, ze, zey, zer, za, e, r, y, f.
+PACKET_NAMES = ('z', 'zy', 'zr', 'ze', 'zey', 'zer', 'za', 'e', 'r', 'y', 'f')
+PACKET_KINDS_MASKS = ((0, 1), (0, 9), (0, 5), (0, 3), (0, 11), (0, 7), (0, 31), (1, 1), (2, 9), (3, 5), (4, 1))
+PACKET_TABLE = (
+    (6, 6, 6, 6, 6, 6, 6, 0, 1, 2, 0),
+    (6, 6, 6, 6, 6, 6, 6, 1, 1, 5, 0),
+    (6, 6, 6, 6, 6, 6, 6, 2, 4, 2, 0),
+    (6, 6, 6, 6, 6, 6, 6, 3, 1, 2, 0),
+    (6, 6, 6, 6, 6, 6, 6, 4, 1, 5, 0),
+    (6, 6, 6, 6, 6, 6, 6, 5, 4, 2, 0),
+    (6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6),
+    (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10),
+    (1, 1, 4, 1, 1, 4, 6, 8, 10, 3, 10),
+    (2, 5, 2, 2, 5, 2, 6, 9, 3, 10, 10),
+    (0, 0, 0, 0, 0, 0, 6, 10, 10, 10, 10),
+)
+LEAF_PACKETS = (0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1)
+
 
 @dataclass(frozen=True)
 class Summary:
@@ -20,17 +39,29 @@ class Summary:
     survivors: int
     caterpillar: bool
     merges: int
+    packets: tuple[int, ...] = LEAF_PACKETS
 
     @property
     def dimension(self):
         return 4**self.leaves-self.survivors
 
+    @property
+    def weak_dimension(self):
+        return sum(self.packets[q] for q in (3, 4, 5, 6))
+
 
 def join(left: Summary, right: Summary) -> Summary:
     a, b = left.leaves, right.leaves
+    counts = [0]*11
+    for i, x in enumerate(left.packets):
+        if not x:
+            continue
+        for j, y in enumerate(right.packets):
+            if y:
+                counts[PACKET_TABLE[i][j]] += x*y
     return Summary(a+b, left.survivors*right.survivors-2*a*b,
                    (a == 1 or b == 1) and left.caterpillar and right.caterpillar,
-                   1+left.merges+right.merges)
+                   1+left.merges+right.merges, tuple(counts))
 
 
 TOKEN = re.compile(r"\s*(?:('(?:[^']|'')*')|([^\s(),;:']+)|([(),;:]))")
@@ -127,6 +158,8 @@ def count_newick(text: str) -> Summary:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("newick", nargs="?", help="Rooted binary Newick string; omit to read stdin.")
+    parser.add_argument("--scope", choices=("rooted", "weak"), default="rooted",
+                        help="rooted dimension (default), or the intersection over all root edges")
     args = parser.parse_args()
     try:
         result = count_newick(args.newick if args.newick is not None else sys.stdin.read())
@@ -136,9 +169,13 @@ def main():
     # beyond Python 3.11+'s default limit on integer-to-decimal conversion.
     if hasattr(sys, "set_int_max_str_digits"):
         sys.set_int_max_str_digits(0)
-    print(json.dumps({"scope": "rooted balanced-transversion homogeneous linear invariants",
-                      "leaves": result.leaves, "survivors": result.survivors,
-                      "invariant_dimension": result.dimension,
+    print(json.dumps({"status": "Partial for fu1992-construction.1; exact stated model count",
+                      "scope": ("rooted" if args.scope == "rooted" else "all-edge-rootings weak intersection")+
+                               " balanced-transversion homogeneous linear invariants",
+                      "leaves": result.leaves,
+                      "survivors": (result.survivors if args.scope == "rooted" else
+                                    4**result.leaves-result.weak_dimension),
+                      "invariant_dimension": (result.dimension if args.scope == "rooted" else result.weak_dimension),
                       "rooted_caterpillar": result.caterpillar,
                       "merges": result.merges}, indent=2))
 

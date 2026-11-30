@@ -63,17 +63,18 @@ def main():
     jsonschema.validate(metadata,schema)
     challenge = (PALOMAR/'Challenge.lean').read_text()
     assert re.findall(r'^import (.+)$',challenge,re.M)==['Mathlib']
-    assert len(re.findall(r'\bsorry\b',lean_code(challenge)))==len(config['theorem_names'])==22
+    assert len(re.findall(r'\bsorry\b',lean_code(challenge)))==len(config['theorem_names'])==37
     proof_paths = list((ROOT/'lean/TransversionCount').glob('*.lean'))+[(PALOMAR/'Solution.lean')]
     for p in proof_paths:
         assert not re.search(r'\b(sorry|admit|axiom)\b',lean_code(p.read_text())),str(p)
     for p in ROOT.rglob('*.lean'):
         assert not re.search(r'^\s*(unsafe\s+)?axiom\b',lean_code(p.read_text()),re.M),str(p)
+    assert b'\r\n' not in (ROOT/'docs/claim-map.tsv').read_bytes()
     with (ROOT/'docs/claim-map.tsv').open() as fh:
         claims=list(csv.DictReader(fh,delimiter='\t'))
     mapped={n for row in claims for n in row['palomar_declarations'].split(';')}
     assert mapped==set(config['theorem_names'])
-    assert len(metadata['status']['main_results'])==22
+    assert len(metadata['status']['main_results'])==37
     for item in metadata['status']['main_results']:
         source=(ROOT/'lean'/item['file']).read_text()
         short=item['declaration'].split('.')[-1]
@@ -83,13 +84,13 @@ def main():
     assert metadata['status']['axiom_audit'].startswith('not-run')
     assert metadata['review']['status']=='agent-reviewed-source-uncompiled'
     report={
-        'palomar_targets':22,'intentional_challenge_placeholders':22,
+        'palomar_targets':37,'intentional_challenge_placeholders':37,
         'proof_development_placeholders':0,'added_source_axioms':0,
         'all_numbered_paper_results_mapped':True,'metadata_v0_4_schema':'valid',
         'challenge_definitions_and_theorem_headers':'synchronized',
         'lean_compiled':False,'kernel_verification':'not-run','transitive_axiom_audit':'not-run',
         'comparator':'not-run','nanoda':'not-run',
-        'pdf_pages_rendered_and_reviewed':6,
+        'pdf_pages_rendered_and_reviewed':9,
     }
     (ROOT/'checks/package-results.json').write_text(json.dumps(report,indent=2)+'\n')
     if sys.argv[1:]==['--bundle']:

@@ -16,11 +16,12 @@
 \newcommand{\RR}{\mathsf R}
 \newcommand{\YY}{\mathsf Y}
 \newcommand{\FF}{\mathsf F}
-\title{Counting balanced-transversion invariants\ on arbitrary rooted trees}
+\title{Counting balanced-transversion invariants\ on rooted trees and across rootings}
 \author{The-Anh Vu-Le\\\small AI-assisted research draft}
 \date{29 November 2026}
 \begin{document}
 \maketitle
+\begin{center}\textbf{Status: Partial for catalogue question \texttt{fu1992-construction.1}.}\end{center}
 \begin{abstract}
 For the six-parameter, semigroup-closed balanced-transversion model with an
 arbitrary root distribution, we count all homogeneous linear invariants on
@@ -30,14 +31,17 @@ $S((L,R))=S(L)S(R)-2|L||R|$. Thus the invariant dimension is
 $4^n-S(T)$, computed by $n-1$ bottom-up merges. Among all rooted binary trees
 with $n$ leaves, the minimum dimension is
 $(2\cdot4^n-6n-2)/9$, attained exactly by rooted caterpillars.
+An eleven-state dynamic program also counts the full weak intersection over
+every edge rooting, for arbitrary unrooted binary shapes. Its sequential-tree
+count is $(4^{n+1}-18n^3+117n^2-111n-4)/81$.
 The proof includes the literal stochastic model: seven strictly positive
 transition matrices generate an elementary operator family, whose networks
 isolate individual tensor words. A five-state calculation then gives a
 complete invariant basis and the scalar count. An explicit invertible tensor
 transform identifies these invariants with relations in ordinary nucleotide
-pattern probabilities. This is rooted partial progress on the counting
-question catalogued from Fu and Li (1992); it does not count the intersection
-over unknown root positions. Complete Lean proof source accompanies the
+pattern probabilities. The source convention behind the recurrence quoted
+from Fu and Li (1992) remains unverified, so the catalogue result is labelled
+Partial despite the general rooted and weak-intersection counts. Complete Lean proof source accompanies the
 paper, but has not been compiled or kernel verified.
 \end{abstract}
 
@@ -63,11 +67,12 @@ The distinction between rooted and unrooted questions matters. The Fu--Li
 abstract reports $16$ independent invariants for an unrooted quartet
 \cite{FL92}, while Nguyen--Speed distinguish the weak invariant space
 (intersection over rootings) from other rooted or combined spaces
-\cite[Section 4]{NS92}. The present paper fixes the root. It therefore gives
-\emph{partial progress for the catalogue entry}, not a resolution of its
-unknown-root interpretation. The full Fu--Li paper could not be accessed in
-this research pass; in particular we make no claim that the recurrence
-quoted from its page 223 is erroneous or uses our rooting convention.
+\cite[Section 4]{NS92}. We count both the rooted space and this precise weak
+intersection over all root edges. The full Fu--Li paper could not be accessed
+in this research pass; in particular the convention behind the recurrence
+quoted from its page 223 remains unverified. We therefore retain the explicit
+\emph{Partial} catalogue status and do not claim to correct that recurrence
+or identify its invariant space without the source.
 
 \section{The literal transition model}
 
@@ -364,6 +369,154 @@ the one-leaf tree. Finally $4^n-U(n)$ is the right side of
 the root.
 \end{proof}
 
+\section{The intersection over all root edges}
+
+Suppress the degree-two reference root of $T$ to obtain its underlying
+unrooted binary tree. For each edge, insert a new degree-two root and use
+the same source model with independent edge matrices and arbitrary root
+distribution. Let
+\[
+ \cI_{\mathrm w}(T)=\bigcap_{\text{root edges }e}\cI(T_e),
+\]
+where coefficients are expressed in the same named leaf-pattern coordinates.
+This is the weak intersection defined by Nguyen--Speed
+\cite[Section 4]{NS92}. A one-leaf tree uses its unique degenerate view.
+
+Put $\mathcal K=\{\OO,\EE,\RR,\YY,\FF\}$, with the merge operation
+$\star$ from Section 3. A boundary packet $(k,A)$ records a component's
+outgoing support type $k$ and a subset $A\subseteq\mathcal K$. For a leaf
+of type $k$, set $A=\{s:s\star k=\OO\}$. Merge two packets by
+\begin{align}
+ k&=k_1\star k_2,\label{eq:packet}\\
+ A&=\{s:s\star k=\OO,\quad s\star k_2\in A_1,
+                         \quad s\star k_1\in A_2\}.\nonumber
+\end{align}
+
+\begin{proposition}[Eleven boundary states and their meaning]\label{prop:packets}
+Every packet generated from leaf letters belongs to the following set
+$\mathcal P$ of eleven states:
+\begin{align*}
+ &(\OO,A),\quad A\in\{
+ \{\OO\},\{\OO,\YY\},\{\OO,\RR\},\{\OO,\EE\},
+ \{\OO,\EE,\YY\},\{\OO,\EE,\RR\},\mathcal K\},\\
+ &(\EE,\{\OO\}),\quad(\RR,\{\OO,\YY\}),\quad
+ (\YY,\{\OO,\RR\}),\quad(\FF,\{\OO\}).
+\end{align*}
+For an actual outside component with support $s$, membership $s\in A$
+means that every root edge in the given component, including its attaching
+edge, makes the word zero. For the packet of the whole reference tree,
+$\EE\in A$ holds exactly when the word vanishes for every root edge.
+Boolean acceptance is unchanged by swapping the root's children or by
+moving the root across one adjacent internal vertex.
+\end{proposition}
+\begin{proof}
+The four leaf packets are in the displayed set. Substitution in
+\eqref{eq:packet}, using the five-state table, verifies closure; this is
+a finite calculation on 121 ordered packet pairs and five outside types.
+It also verifies the two Boolean identities
+\begin{align*}
+ \operatorname{acc}(p\diamond q)&=\operatorname{acc}(q\diamond p),\\
+ \operatorname{acc}((p\diamond q)\diamond r)
+   &=\operatorname{acc}(p\diamond(q\diamond r)),
+\end{align*}
+where $\diamond$ denotes packet merge and
+$\operatorname{acc}(k,A)$ means $\EE\in A$.
+
+For the semantic assertion, use an actual outside rooted component $C$.
+The attaching-edge root gives support $s\star(k_1\star k_2)$. Every
+other root edge is inside the left or right child. Moving into the left
+child replaces the view $((L,R),C)$ by $(L,(R,C))$, so its outside support
+is $s\star k_2$; the right case is symmetric. The old degree-two root is
+suppressed by this reassociation. Induction therefore gives exactly the
+three conditions in \eqref{eq:packet}, with every physical root edge covered.
+The formal construction carries explicit leaf-coordinate bijections through
+these views and proves that they preserve the tensor observation kernel.
+
+At the reference split $(L,R)$, all root edges are covered precisely by
+$k_R\in A_L$ and $k_L\in A_R$. The attaching edge may be listed from
+both sides, which has no effect on the universal condition. Each child
+test already implies $k_L\star k_R=\OO$. Substituting $s=\EE$ in
+\eqref{eq:packet} thus gives the asserted acceptance rule. The degenerate
+one-leaf case has no accepted word.
+\end{proof}
+
+\begin{theorem}[Exact count of the weak intersection]\label{thm:weak}
+The words whose whole-tree packets satisfy $\EE\in A$ form a complete
+observable-coordinate basis of $\cI_{\mathrm w}(T)$. For each
+$q\in\mathcal P$, let $C_T(q)$ count words with packet $q$. Leaf counts
+are one in each of the four nonzero-type states and zero elsewhere, and
+\begin{equation}\label{eq:weak-recurrence}
+ C_{(L,R)}(q)=\sum_{p,r:\,p\diamond r=q}C_L(p)C_R(r).
+\end{equation}
+The dimension of the full nucleotide-pattern invariant intersection is
+\begin{equation}\label{eq:weak-count}
+ W(T)=C_T(\OO,\{\OO,\EE\})+
+ C_T(\OO,\{\OO,\EE,\YY\})+
+ C_T(\OO,\{\OO,\EE,\RR\})+C_T(\OO,\mathcal K).
+\end{equation}
+Eleven counters and $n-1$ fixed finite merges suffice to compute it on any
+binary shape; each merge can accumulate the $11^2$ ordered packet pairs.
+\end{theorem}
+\begin{proof}
+The observable tensor basis is independent of the root. The explicit
+leaf-coordinate bijection for each root view preserves the kernel $K$ in
+Proposition~\ref{prop:coordinates}. Consequently a common pattern relation
+corresponds to the same observable coefficient vector at every root.
+Theorem~\ref{thm:basis} forces its coefficient at a word to vanish whenever
+that word survives at even one root. Conversely, words vanishing at every
+root give common relations. Proposition~\ref{prop:packets} characterizes
+those words by the packet acceptance rule. This proves completeness for all
+linear combinations, not merely individual vanishing words.
+
+The two child word sets are independent Cartesian factors, so counting
+their pairs gives \eqref{eq:weak-recurrence}. Exactly the four displayed
+packets accept $\EE$, giving \eqref{eq:weak-count}. The ordinary tensor
+coefficient map restricts to a linear isomorphism onto the literal
+all-rootings nucleotide-probability annihilator. Finally the reference
+binary tree has $n-1$ internal vertices, as proved in Theorem~\ref{thm:count}.
+\end{proof}
+
+For every reference rooting of a quartet the count is $16$, agreeing with
+the source weak space. For five leaves it is $52$. At six leaves the two
+unrooted shapes give $198$ and $254$. These evaluations illustrate the
+shape dependence of the general recurrence. The supplied counting utility
+selects this space with \texttt{--scope weak}.
+
+\begin{proposition}[Sequential reference-tree formula]\label{prop:weak-comb}
+Let $C_n$ be the caterpillar reference tree formed by iteratively adjoining
+a leaf at the root, with $n\geq1$ leaves. Its weak-intersection dimension is
+\begin{equation}\label{eq:weak-comb}
+ W(C_n)=\frac{4^{n+1}-18n^3+117n^2-111n-4}{81}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Name the seven zero-type packets in the order displayed in
+Proposition~\ref{prop:packets} by
+\[z,z_Y,z_R,z_E,z_{EY},z_{ER},z_*.\]
+The eleven counts on $C_n$ are
+\begin{align*}
+ C(z)&=Z_n=\frac{2\cdot4^n-9n^2+3n-2}{27},\\
+ C(z_Y)=C(z_R)&=P_n=\frac{4\cdot4^n+9n^3-45n^2+24n-4}{81},\\
+ C(z_E)&=n(n-1),\\
+ C(z_{EY})=C(z_{ER})&=Q_n=\frac{2\cdot4^n-9n^3+18n^2-15n-2}{81},\\
+ C(z_*)&=0,\qquad C(\EE)=1,\qquad C(\RR)=C(\YY)=n,\\
+ C(\FF)&=\frac{7\cdot4^n-12n-7}{9}.
+\end{align*}
+Here the last three state names abbreviate their corresponding nonzero-type
+packets. The leaf values at $n=1$ are immediate. Merging one new leaf gives
+\begin{align*}
+ Z_{n+1}&=2Z_n+2P_n+n(n-1)+2Q_n,\\
+ P_{n+1}&=Z_n+2P_n+n(n-1)+Q_n,\qquad
+ Q_{n+1}=P_n+2Q_n.
+\end{align*}
+The other transfers are $n(n-1)\mapsto n(n-1)+2n$, $1\mapsto1$,
+$n\mapsto n+1$, $C(\FF)\mapsto4C(\FF)+4n+1$, and $0\mapsto0$ for $z_*$.
+Each displayed formula satisfies its transfer by expansion and
+$4^{n+1}=4\cdot4^n$, proving all eleven formulas by induction.
+Equation~\eqref{eq:weak-count} is then $n(n-1)+2Q_n$, which simplifies to
+\eqref{eq:weak-comb}. No extremal assertion for the weak space is used.
+\end{proof}
+
 \section{Verification, attribution, and remaining scope}
 
 The Lean project defines the literal matrices, their strict stochastic
@@ -371,7 +524,11 @@ domain, the ordinary nucleotide conditional-probability recursion, and its
 homogeneous annihilator space. Its proofs include the positive interpolation
 frame, root-stem equivalence, support automaton, isolation of each surviving
 word, inverse tensor coefficient maps, exact dimension, merge count, and
-sharp equality characterization. Every numbered result above is mapped
+sharp equality characterization. The extension defines every edge-rooted
+view with its exact leaf-coordinate map and directly defines the common
+nucleotide-probability annihilator. It proves the eleven-state semantics,
+the weak-intersection basis and count, and the sequential closed form.
+Every numbered result above is mapped
 to source declarations in \texttt{docs/claim-map.tsv}. No theorem assumes
 an unproved invariant count or an external completeness theorem.
 
@@ -387,18 +544,26 @@ factorization, and 596 columns of direct nucleotide-versus-observable
 conditional calculations. A separate Nguyen--Speed witness test identifies
 an $R/Y$ leaf pair with every other descendant of its least common ancestor
 labelled $E$. It agrees with the zero-type test on all 208,468 word/shape
-instances through seven leaves. These finite checks support the source
+instances through seven leaves. A further independent test suppresses the
+reference degree-two root, enumerates physical graph edges, and checks the
+source LCA witness at each actual root; it agrees with the eleven-state
+acceptance rule on the same 208,468 word/shape instances. The finite packet
+table, root-rotation identities, and sequential transfers are checked exactly.
+These finite checks support the source
 review; the general statements rely on the proofs given above.
 
 The model is the balanced specialization of Nguyen--Speed, not a newly
 discovered invariant family. Focused literature searches did not locate the
-arbitrary-shape scalar count or the sharp caterpillar characterization;
+arbitrary-shape scalar count, eleven-state weak count, or sharp rooted
+caterpillar characterization;
 this is a bounded novelty assessment. No claim is made here for all fixed
 proportional-balance parameters, continuous-time restrictions, or a
-classification of maximizing shapes. The intersection over possible root
-positions remains a separate problem: its dimension cannot be obtained
-from the individual rooted dimensions alone. The source-access limitation
-for Fu--Li is recorded in the research notes and submission metadata.
+classification of maximizing shapes. The weak intersection is computed
+directly; its dimension cannot be obtained from the individual rooted
+dimensions alone. Identifying the exact invariant-space convention behind
+Fu--Li's quoted recurrence remains unresolved without its full text.
+This source-access limitation, and therefore the overall \textbf{Partial}
+catalogue status, is recorded in the research notes and submission metadata.
 
 \paragraph{Acknowledgements and draft status.}
 This research and formalization draft was prepared with OpenAI

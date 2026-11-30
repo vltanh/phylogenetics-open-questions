@@ -18,6 +18,12 @@ TARGETS = [
     ("Counting", "TransversionCount.Tree", ["singleton_counts"]),
     ("Extremum", "TransversionCount", ["extremal_factorization", "growthGap_nonnegative",
         "growthGap_positive"]),
+    ("Unrooted", "TransversionCount.Packet", ["eleven_states", "kind_merge", "allows_merge",
+        "allows_initial", "accepts_swap", "accepts_rotation"]),
+    ("Unrooted", "TransversionCount.Tree", ["edgeViews_zero_iff", "rootViews_zero_iff",
+        "view_relation", "weak_pattern_basis", "packetCount_eq_recursive", "weak_dimension_count"]),
+    ("UnrootedCaterpillar", "TransversionCount.Packet", ["caterpillar_step"]),
+    ("UnrootedCaterpillar", "TransversionCount.Tree", ["comb_packet_counts", "weak_caterpillar_closed"]),
 ]
 
 
@@ -55,13 +61,15 @@ def explicit_binders(hdr, name):
 
 def outputs():
     defs = (ROOT/"TransversionCount/Defs.lean").read_text()
-    shared = defs.removeprefix("import Mathlib\n").strip()
+    extra = (ROOT/"TransversionCount/UnrootedDefs.lean").read_text()
+    shared = (defs.removeprefix("import Mathlib\n").strip()+"\n\n"+
+              extra.removeprefix("import TransversionCount.Defs\n").strip())
     challenge = ["import Mathlib\n\n/-! Independent challenge: only listed theorem proofs are holes. -/\n\n",
                  "-- BEGIN SHARED DEFINITIONS\n", shared, "\n-- END SHARED DEFINITIONS\n\n"]
     solution = ["import TransversionCount.Main\n\n/-! Complete source-reviewed solutions; uncompiled. -/\n\n",
                 "noncomputable section\nopen scoped BigOperators\n\n"]
     for out in (challenge, solution):
-        out.append("namespace TransversionCountChallenge\n\nopen TransversionCount TransversionCount.Tree\n\n")
+        out.append("namespace TransversionCountChallenge\n\nopen TransversionCount TransversionCount.Tree TransversionCount.Packet\n\n")
     names = []
     audit = ["import TransversionCount.Main\n\n-- Deferred transitive axiom audit; not executed.\n\n"]
     for module, namespace, targets in TARGETS:
@@ -96,7 +104,7 @@ def main():
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(body)
-    print("Definitions and all 22 theorem headers are synchronized.")
+    print("Definitions and all 37 theorem headers are synchronized.")
 
 
 if __name__ == "__main__":

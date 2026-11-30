@@ -1,4 +1,4 @@
-# Research record: fu1992-construction.1
+# Partial: research record for fu1992-construction.1
 
 Date: 2026-11-29. Catalogue base: `0960bcc7ac47dc7e28b8be676aaefecac5665507`.
 
@@ -35,23 +35,42 @@ The counted model has arbitrary root distribution and independently varying stri
 5. Explicit inverse tensor kernels and direct nucleotide probability pruning identify the counted coordinate space with the full ordinary pattern-coefficient invariant space.
 6. The nonzero singleton state counts are `1,n,n`; hence `S((L,R))=S(L)S(R)-2|L||R|` and `dim=4^n-S`. The count uses exactly `n-1` merges.
 7. The factorization `U(a+b)-U(a)U(b)+2ab=(14/81)(4^a-3a-1)(4^b-3b-1)` proves the sharp minimum `(2*4^n-6n-2)/9`, with equality exactly for rooted caterpillars.
+8. Explicit edge-rooted views carry exact leaf-word bijections and preserve the common tensor observation kernel. The old degree-two reference root is suppressed by actual reassociation, without adding a fictitious model leaf.
+9. Eleven boundary states exactly characterize words that vanish for every root edge. Their finite convolution counts the full weak intersection on every shape, directly in the ordinary nucleotide-pattern annihilator space.
+10. The sequential weak count is `(4^(n+1)-18n^3+117n^2-111n-4)/81`. All eleven sequential state counts have explicit formulas proved by their one-leaf transfer. No extremal claim is made for this weak count.
 
 ## Novelty limits and routes deliberately stopped
 
-Nguyen–Speed's complete invariant basis is prior work. The present contribution is the scalar arbitrary-rooted-shape count, exact finite representation proof tied to the literal stochastic interior, and sharp caterpillar extremum. Focused searches for balanced-transversion counts, recurrence, caterpillars, and Nguyen–Speed counting did not locate these counting results. This is not an exhaustive novelty certification.
+Nguyen–Speed's complete invariant basis and definition of the weak intersection are prior work. The present contribution is the scalar rooted count, exact finite representation proof tied to the stochastic interior, sharp rooted caterpillar extremum, eleven-state arbitrary-shape weak count, and sequential weak closed form. Focused searches for balanced-transversion counts, recurrence, caterpillars, weak invariants, and Nguyen–Speed counting did not locate these counting results. This is not an exhaustive novelty certification.
 
 The rooted caterpillar recurrence here gives 906 at six leaves. Applying the catalogue's quoted recurrence literally to the known rooted five-leaf count would give a different number. Without the original page 223, this is a scope ambiguity, not evidence of a source error. The package does not assert a correction of Fu–Li's recurrence.
 
-The unknown-root weak space is an intersection over root positions. Its dimension is not determined by the dimensions of the individual rooted spaces. A tentative direct unrooted criterion was considered but not established, and no unrooted count beyond the cited source example is claimed.
+The initial rooted package left the weak intersection unresolved. The continuation now settles that precisely defined space with an eleven-state algorithm and a literal all-rootings probability-model proof. Its dimension is not determined by the individual rooted dimensions. A tentative geometric criterion involving mixed cherries was not needed and is not claimed. The remaining catalogue gap is identification with the convention of the inaccessible Fu–Li page 223; the overall classification remains **Partial**.
 
 A potential extension to fixed positive proportional-balance parameters has a similar multiplication pattern, but the complete literal positive-operator bridge was not formalized for that family. That extension is not part of the paper's results.
 
 A closed shape description of the maximum invariant dimension was not pursued after the sharp minimum was established. A naive equal-size split conjecture is not justified. The algorithm already computes every specified rooted shape; no maximizer theorem is claimed.
 
+## All-rootings continuation
+
+For a planted component, a packet stores its outgoing support `k` and the set `A` of outside support types for which every root edge within that component is zero. At a fork,
+
+`k=kL⋆kR`,
+
+`A={s : s⋆k=0, s⋆kR∈AL, s⋆kL∈AR}`.
+
+The attaching edge gives the first test; all remaining physical edges lie in one of the two children and give the other two tests. This is an induction over actual tree components. Only eleven packets are produced, with four accepting the root test `E∈A`. The independent source proof includes explicit leaf-coordinate bijections for each root view and an invertible common coefficient transform. Thus the intersection remains a coordinate subspace, and the eleven-counter convolution gives its entire dimension.
+
+The complete state list and table are in `weak-state-table.md`. The proof files are `UnrootedDefs.lean`, `Unrooted.lean`, and `UnrootedCaterpillar.lean`. The latter proves the sequential formula by explicit packet-count expressions and their eleven-component transfer, without assuming a recurrence for the answer.
+
+Fresh primary searches again found the Fu abstract and the closed-access bibliographic record but no full text. The abstract's quartet16 agrees with the computed weak intersection; agreement at that size does not settle the original source convention. No contradictory-source or complete-original-resolution claim is made.
+
 ## Verification and independent review
 
 The parent and another research agent reviewed the literal constraints, root-stem argument, network multilinearity, coordinate completeness, raw pattern bridge, scalar recurrence, and sharp equality. They found no substantive mathematical or paper–Lean mismatch. A missing finite-sum distributivity rewrite in a draft proof was corrected during source review.
 
-`checks/verify.py` uses exact arithmetic for the source family, positive frame, support transitions, tensor conversion, and extremal factorization. The separate source-inspired LCA witness test agrees with the automaton over all 208,468 word/shape instances through seven leaves. Direct raw nucleotide/observable comparisons cover 596 columns. The parent independently reran these checks successfully.
+`checks/verify.py` uses exact arithmetic for the source family, positive frame, support transitions, tensor conversion, and extremal factorization. The separate source-inspired LCA witness test agrees with the rooted automaton over all 208,468 word/shape instances through seven leaves. Direct raw nucleotide/observable comparisons cover 596 columns. The parent independently reran these checks successfully.
 
-No Lean compilation, kernel verification, transitive axiom audit, Comparator, or NanoDa invocation was performed. The proof library has complete source proofs and no added axioms or holes; the independent Challenge has 22 intentional placeholders. Every numbered paper result is mapped in `claim-map.tsv`. The package is prepared for review and submission, not submitted.
+`checks/verify_unrooted.py` independently constructs the physical unrooted graph by suppressing the reference degree-two root, enumerates its actual edges, and applies the source LCA witness at each rooting. It agrees with the packet acceptance rule on all 208,468 word/shape cases through seven leaves. It also checks all 121 Lean/Python table entries, 605 outside-type transitions, 1,331 root rotations, eleven symbolic sequential transfers, and the resulting closed form.
+
+No Lean compilation, kernel verification, transitive axiom audit, Comparator, or NanoDa invocation was performed. The proof library has complete source proofs and no added axioms or holes; the independent Challenge has 37 intentional placeholders. Every numbered paper result is mapped in `claim-map.tsv`. The package is prepared for review and submission, not submitted.
