@@ -22,6 +22,6 @@ python checks/package.py
 
 `submission-manifest.json` gives SHA-256 for every included source/artifact. `submission.sha256` gives the archive hash. The packaging script verifies that archive members equal their source bytes and validates metadata against the included official v0.4 schema.
 
-The Lean source has been mathematically reviewed, **not compiled or kernel-verified**. `Challenge.lean` intentionally has ten problem stubs; the separate solution and proof modules have complete scripts. `lean/scripts/Audit.lean` supplies later axiom-report commands. Compilation, Palomar comparison and Nanoda remain evaluation steps for the recipient. No external submission has been made by preparing this archive.
+The pinned Lean build passed, and all ten Solution targets passed the audit for standard axioms. `Challenge.lean` intentionally has ten problem stubs; the separate solution and proof modules have complete scripts. `lean/scripts/Audit.lean` supplies later axiom-report commands. Compilation, Palomar comparison and Nanoda remain evaluation steps for the recipient. No external submission has been made by preparing this archive.
 
 The formal scope is recorded exactly in the paper, theorem map and metadata. Program correctness as executable code, asymptotic runtime, the external linear-time oracle/APX-hardness, the `k≤1` observation and the parameterized tight family are not additional formal targets.

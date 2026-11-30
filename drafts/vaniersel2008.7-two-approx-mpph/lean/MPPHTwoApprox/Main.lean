@@ -3,14 +3,13 @@ import MPPHTwoApprox.Bounds
 namespace MPPHTwoApprox
 
 noncomputable section
-local instance (p : Prop) : Decidable p := Classical.propDecidable p
+attribute [local instance] Classical.propDecidable
 
 /-- A reduced matrix resolvable by at most one haplotype has no coordinates. -/
 theorem small_solution_no_columns {ι : Type*} [Fintype ι]
     {G : Finset (Genotype ι)} {H : Finset (Haplotype ι)}
     (hr : Reduced G) (hv : Resolves G H) (hh : H.card ≤ 1) :
     Fintype.card ι = 0 := by
-  classical
   have hnone : ∀ i : ι, False := by
     intro i
     by_cases hH : H.Nonempty
@@ -26,11 +25,8 @@ theorem small_solution_no_columns {ι : Type*} [Fintype ι]
       intro g hg
       obtain ⟨a, ha, _, _, _⟩ := hv g hg
       exact False.elim (hH ⟨a, ha⟩)
-  have he : (Finset.univ : Finset ι) = ∅ := by
-    apply Finset.eq_empty_iff_forall_not_mem.mpr
-    intro i _
-    exact hnone i
-  simpa using congrArg Finset.card he
+  letI : IsEmpty ι := ⟨hnone⟩
+  exact Fintype.card_eq_zero
 
 variable {ι κ : Type*} [Fintype κ]
 variable {G : Finset (Genotype ι)} {R : Finset (Genotype κ)}
@@ -46,11 +42,11 @@ theorem approximation_guarantee
     (hstar2 : 2 ≤ Hstar.card) :
     Valid G (Hout.image (expandH spec)) ∧
       (Hout.image (expandH spec)).card ≤ 2 * Hstar.card - 2 := by
-  classical
   refine ⟨valid_expand c hout, ?_⟩
   rw [card_expand c]
   have hout_bound := compatible_row_bound Hout hout.1
-  let K := Hstar.image (projectH rep twist)
+  let K := @Finset.image _ _ (fun a b => Classical.propDecidable (a = b))
+    (projectH rep twist) Hstar
   have hK : Valid R K := valid_project c hstar
   have hKle : K.card ≤ Hstar.card := card_project_le rep twist Hstar
   by_cases hK2 : 2 ≤ K.card
@@ -67,15 +63,11 @@ theorem one_haplotype_exact
     (hstar1 : Hstar.card = 1) :
     Valid G (Hout.image (expandH spec)) ∧
       (Hout.image (expandH spec)).card = 1 := by
-  classical
   have hvalid := valid_expand c hout
   refine ⟨hvalid, ?_⟩
-  let K := Hstar.image (projectH rep twist)
-  have hK : Valid R K := valid_project c hstar
-  have hKle : K.card ≤ 1 := by
-    have hp := card_project_le rep twist Hstar
-    omega
-  have hz := small_solution_no_columns hr hK.2 hKle
+  have hK := valid_project c hstar
+  have hp := card_project_le rep twist Hstar
+  have hz := small_solution_no_columns hr hK.2 (by omega)
   have hb := compatible_row_bound Hout hout.1
   have hc := card_expand c Hout
   obtain ⟨g, hg⟩ := hG
@@ -91,7 +83,6 @@ theorem two_approximation
     {Hstar : Finset (Haplotype ι)} (hstar : Valid G Hstar) :
     Valid G (Hout.image (expandH spec)) ∧
       (Hout.image (expandH spec)).card ≤ 2 * Hstar.card := by
-  classical
   obtain ⟨g, hg⟩ := hG
   obtain ⟨a, ha, _, _, _⟩ := hstar.2 g hg
   have hp : 0 < Hstar.card := Finset.card_pos.mpr ⟨a, ha⟩
@@ -108,7 +99,6 @@ theorem kernel_bounds {ι : Type*} [Fintype ι]
     (hr : Reduced G) (hv : Valid G H) (hbudget : H.card ≤ h) (hh : 2 ≤ h) :
     G.card ≤ h ^ 2 ∧ Fintype.card ι ≤ 2 * h - 3 ∧
       G.card * Fintype.card ι ≤ h ^ 2 * (2 * h - 3) := by
-  classical
   have hrows : G.card ≤ h ^ 2 := by
     apply (genotype_card_le_square hv.2).trans
     simpa only [pow_two] using Nat.mul_le_mul hbudget hbudget

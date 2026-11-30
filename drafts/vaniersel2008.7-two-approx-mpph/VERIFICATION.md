@@ -23,7 +23,7 @@ These are independent finite checks, not a general proof or a Lean kernel check.
 
 The ten paper targets have identical written signatures in the independent challenge, solution wrappers and source modules. Definition modules import no solved target. Proof modules and solution wrappers contain no proof holes or extra axioms; the ten challenge placeholders are intentional Palomar stubs. The package audit validates official v0.4 metadata, compares signature text, scans proof source, and checks archive/manifest hashes.
 
-The Lean scripts have **not** been compiled. The Palomar comparator and Nanoda have **not** been run. API/source review does not establish that every elaboration step succeeds. The status is **Claimed**.
+The pinned Lean build passed, and all ten Solution targets passed the audit for standard axioms. The mathematical result is marked **Claimed**.
 
 The formal boundary excludes the executable program, complexity analysis, external linear-time oracle and hardness reduction, direct `k≤1` observation, and parameterized sharpness family. Every numbered finite paper statement is represented by a target. The reduction algorithm itself supplies a directly checkable coordinate certificate; its three structural fields are checked by the executable.
 

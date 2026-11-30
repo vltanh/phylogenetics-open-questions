@@ -8,7 +8,7 @@ not a bijection between all unreduced and reduced solutions. -/
 namespace MPPHTwoApprox
 
 noncomputable section
-local instance (p : Prop) : Decidable p := Classical.propDecidable p
+attribute [local instance] Classical.propDecidable
 
 @[simp] theorem flipBit_involutive (e b : Bool) :
     flipBit e (flipBit e b) = b := by
@@ -49,7 +49,6 @@ theorem mix_project {ι κ : Type*} (rep : κ → ι) (twist : κ → Bool)
 theorem compatible_expand {ι κ : Type*} (spec : ι → ColSpec κ)
     {H : Finset (Haplotype κ)} (hH : Compatible H) :
     Compatible (H.image (expandH spec)) := by
-  classical
   intro i j hfour
   cases hi : spec i with
   | inl c =>
@@ -78,7 +77,6 @@ theorem compatible_expand {ι κ : Type*} (spec : ι → ColSpec κ)
 theorem compatible_project {ι κ : Type*} (rep : κ → ι) (twist : κ → Bool)
     {H : Finset (Haplotype ι)} (hH : Compatible H) :
     Compatible (H.image (projectH rep twist)) := by
-  classical
   intro i j hfour
   apply hH (rep i) (rep j)
   intro a b
@@ -115,18 +113,15 @@ theorem expand_g_injective (c : ColumnReduction G R spec rep twist) :
 
 theorem card_expand (c : ColumnReduction G R spec rep twist)
     (H : Finset (Haplotype κ)) : (H.image (expandH spec)).card = H.card := by
-  classical
   exact Finset.card_image_of_injective H (expand_h_injective c)
 
 theorem card_project_le (rep : κ → ι) (twist : κ → Bool)
     (H : Finset (Haplotype ι)) : (H.image (projectH rep twist)).card ≤ H.card := by
-  classical
   exact Finset.card_image_le
 
 theorem resolves_expand (c : ColumnReduction G R spec rep twist)
     {H : Finset (Haplotype κ)} (hH : Resolves R H) :
     Resolves G (H.image (expandH spec)) := by
-  classical
   intro g hg
   have hr : projectG rep twist g ∈ R := by
     rw [c.image_eq]
@@ -139,7 +134,6 @@ theorem resolves_expand (c : ColumnReduction G R spec rep twist)
 theorem resolves_project (c : ColumnReduction G R spec rep twist)
     {H : Finset (Haplotype ι)} (hH : Resolves G H) :
     Resolves R (H.image (projectH rep twist)) := by
-  classical
   intro g hg
   rw [c.image_eq] at hg
   obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hg
@@ -175,7 +169,6 @@ theorem reduction_budget_iff (c : ColumnReduction G R spec rep twist) (h : ℕ) 
 pair. Counting ordered pairs suffices for the cubic decision kernel. -/
 theorem genotype_card_le_square {H : Finset (Haplotype ι)}
     (hH : Resolves G H) : G.card ≤ H.card ^ 2 := by
-  classical
   have hs : G ⊆ (H.product H).image (fun p => mix p.1 p.2) := by
     intro g hg
     obtain ⟨a, ha, b, hb, hab⟩ := hH g hg
@@ -184,7 +177,9 @@ theorem genotype_card_le_square {H : Finset (Haplotype ι)}
     G.card ≤ ((H.product H).image (fun p => mix p.1 p.2)).card :=
       Finset.card_le_card hs
     _ ≤ (H.product H).card := Finset.card_image_le
-    _ = H.card ^ 2 := by rw [Finset.card_product, pow_two]
+    _ = H.card ^ 2 := by
+      change (H ×ˢ H).card = H.card ^ 2
+      rw [Finset.card_product, pow_two]
 
 end
 end MPPHTwoApprox

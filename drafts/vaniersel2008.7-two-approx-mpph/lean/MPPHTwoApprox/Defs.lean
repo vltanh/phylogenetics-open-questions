@@ -7,7 +7,7 @@ not compiled.  No cardinality bound or optimum is part of these definitions. -/
 namespace MPPHTwoApprox
 
 noncomputable section
-local instance (p : Prop) : Decidable p := Classical.propDecidable p
+attribute [local instance] Classical.propDecidable
 
 abbrev Haplotype (ι : Type*) := ι → Bool
 abbrev Genotype (ι : Type*) := ι → Option Bool

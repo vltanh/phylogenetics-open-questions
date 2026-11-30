@@ -1,7 +1,7 @@
 # Claimed: a universal two-approximation for MPPH
 
 **Question:** `vaniersel2008.7`, Perfect phylogeny and character compatibility, theoretical, 2008.
-**Status:** **Claimed**. Complete mathematical argument and source-reviewed Lean draft; no Lean compilation or kernel verification has been performed.
+**Status:** **Claimed**. The pinned Lean build passed, and all ten Solution targets passed the audit for standard axioms.
 
 After deleting homogeneous binary genotype columns and identifying columns equal up to complementation, let `d` be the number of remaining columns. Any perfect-phylogeny feasibility solver on this reduced instance gives an expanded compatible resolution with
 

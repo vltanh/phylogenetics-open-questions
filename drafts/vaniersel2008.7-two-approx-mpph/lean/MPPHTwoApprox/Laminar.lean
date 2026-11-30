@@ -3,7 +3,7 @@ import MPPHTwoApprox.Defs
 namespace MPPHTwoApprox
 
 noncomputable section
-local instance (p : Prop) : Decidable p := Classical.propDecidable p
+attribute [local instance] Classical.propDecidable
 
 /-- A laminar family of nonempty subsets of a nonempty finite set has at most
 `2 * |U| - 1` members.  The proof splits at a largest proper member; no tree
@@ -12,14 +12,13 @@ theorem laminar_card {α : Type*} (U : Finset α) (hU : U.Nonempty)
     (F : Finset (Finset α))
     (hsub : ∀ A ∈ F, A.Nonempty ∧ A ⊆ U) (hlam : Laminar F) :
     F.card + 1 ≤ 2 * U.card := by
-  classical
   suffices aux : ∀ n : ℕ, ∀ U : Finset α, U.card = n → U.Nonempty →
       ∀ F : Finset (Finset α),
       (∀ A ∈ F, A.Nonempty ∧ A ⊆ U) → Laminar F →
       F.card + 1 ≤ 2 * U.card from aux _ U rfl hU F hsub hlam
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro U hn hU F hsub hlam
     let P := F.filter fun A => A ≠ U
     by_cases hP : P.Nonempty

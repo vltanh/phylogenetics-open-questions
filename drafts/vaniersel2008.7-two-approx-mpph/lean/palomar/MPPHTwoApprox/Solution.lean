@@ -3,7 +3,7 @@ import MPPHTwoApprox.Main
 namespace MPPHTwoApproxChallenge
 open MPPHTwoApprox
 noncomputable section
-local instance (p : Prop) : Decidable p := Classical.propDecidable p
+attribute [local instance] Classical.propDecidable
 variable {ι κ : Type*} [Fintype κ]
 variable {G : Finset (Genotype ι)} {R : Finset (Genotype κ)}
 variable {spec : ι → ColSpec κ} {rep : κ → ι} {twist : κ → Bool}

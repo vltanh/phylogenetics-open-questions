@@ -5,7 +5,7 @@ import Mathlib.Combinatorics.SetFamily.Shatter
 namespace MPPHTwoApprox
 
 noncomputable section
-local instance (p : Prop) : Decidable p := Classical.propDecidable p
+attribute [local instance] Classical.propDecidable
 
 private theorem bool_eq_of_true_iff {a b : Bool}
     (h : (a = true) ↔ b = true) : a = b := by
@@ -24,7 +24,6 @@ private def rowSupport {ι : Type*} [Fintype ι] (h : Haplotype ι) : Finset ι 
 
 private theorem rowSupport_injective {ι : Type*} [Fintype ι] :
     Function.Injective (@rowSupport ι _) := by
-  classical
   intro a b hab
   funext i
   apply bool_eq_of_true_iff
@@ -35,7 +34,6 @@ shatterer inequality therefore bounds the actual number of distinct rows. -/
 theorem compatible_row_bound {ι : Type*} [Fintype ι]
     (H : Finset (Haplotype ι)) (hc : Compatible H) :
     H.card ≤ Fintype.card ι + 1 := by
-  classical
   let F := H.image rowSupport
   have hsmall : ∀ s ∈ F.shatterer, s.card ≤ 1 := by
     intro s hs
@@ -86,7 +84,6 @@ theorem split_support_nonempty {ι : Type*}
     (G : Finset (Genotype ι)) (H : Finset (Haplotype ι))
     (hr : Reduced G) (hv : Resolves G H) (root : Haplotype ι) (i : ι) :
     (splitSupport H root i).Nonempty := by
-  classical
   by_contra hn
   have he : splitSupport H root i = ∅ := Finset.not_nonempty_iff_eq_empty.mp hn
   have hconstant : ∀ h ∈ H, h i = root i := by
@@ -104,7 +101,6 @@ theorem split_support_injective {ι : Type*}
     (G : Finset (Genotype ι)) (H : Finset (Haplotype ι))
     (hr : Reduced G) (hv : Resolves G H) (root : Haplotype ι) :
     Function.Injective (splitSupport H root) := by
-  classical
   intro i j hij
   apply hr.2 i j (root i != root j)
   intro g hg
@@ -126,7 +122,6 @@ theorem split_support_laminar {ι : Type*} [Fintype ι]
     (H : Finset (Haplotype ι)) (hc : Compatible H)
     (root : Haplotype ι) (hroot : root ∈ H) :
     Laminar (Finset.univ.image (splitSupport H root)) := by
-  classical
   intro A hA B hB
   obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hA
   obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hB
@@ -164,7 +159,6 @@ theorem reduced_column_bound {ι : Type*} [Fintype ι]
     (G : Finset (Genotype ι)) (H : Finset (Haplotype ι))
     (hr : Reduced G) (hv : Valid G H) (hh : 2 ≤ H.card) :
     Fintype.card ι + 3 ≤ 2 * H.card := by
-  classical
   have hH : H.Nonempty := Finset.card_pos.mp (by omega)
   obtain ⟨root, hroot⟩ := hH
   let U := H.erase root
