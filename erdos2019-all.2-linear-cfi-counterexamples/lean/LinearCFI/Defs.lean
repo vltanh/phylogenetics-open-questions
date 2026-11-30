@@ -32,6 +32,11 @@ def leafParent {m : ℕ} : Label m → Vertex m
   | .inr false => at (first m) 4
   | .inr true => at (last m) 6
 
+def IsLabel {m : ℕ} (u : Vertex m) : Prop := ∃ x : Label m, labelVertex x=u
+
+instance {m : ℕ} (u : Vertex m) : Decidable (IsLabel u) :=
+  inferInstanceAs (Decidable (∃ x : Label m, _))
+
 def SameEdge (e f : Fin 10 × Fin 10) : Prop :=
   e = f ∨ e = (f.2, f.1)
 
@@ -96,6 +101,17 @@ def graph {m : ℕ} (charge : Block m → Bool) : SimpleGraph (Vertex m) where
 
 instance graphDecidable {m : ℕ} (charge : Block m → Bool) :
     DecidableRel (graph charge).Adj := adjDecidable charge
+
+/-- Concrete certificate for a simple binary leaf-labelled network with a
+single internal edge-biconnected blob. The bridge clause excludes internal
+cut edges; it is proved from literal alternate paths for this family. -/
+structure BinaryNetwork {m : ℕ} (c : Block m → Bool) : Prop where
+  connected : (graph c).Connected
+  labels_injective : Function.Injective (@labelVertex m)
+  leaf_degree : ∀ x : Label m, (graph c).degree (labelVertex x)=1
+  internal_degree : ∀ u : Vertex m, ¬ IsLabel u → (graph c).degree u=3
+  bridges_pendant : ∀ u v : Vertex m, Adj c u v → (graph c).IsBridge s(u,v) →
+    IsLabel u ∨ IsLabel v
 
 def evenCharge (m : ℕ) : Block m → Bool := fun _ => false
 def oddCharge (m : ℕ) : Block m → Bool := fun v => isRight v
