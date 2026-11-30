@@ -1,8 +1,8 @@
 # Formal scope and paper correspondence
 
-**Mathematical status: Claimed. Formalization status: Partial, reviewed draft, uncompiled.**
+**Mathematical status: Claimed. Formalization status: Partial, kernel-checked.**
 
-No Lean invocation, elaboration, kernel check, Comparator run or Nanoda run has been performed. Source inspection is not a claim of kernel verification. The independent Challenge deliberately has ten `sorry` placeholders; the proof library, its definitions and Solution have none and introduce no axioms.
+The pinned Lean build passed, and all ten Solution targets passed the axiom audit. The independent Challenge deliberately has ten `sorry` placeholders; the proof library, its definitions and Solution have none and introduce no axioms.
 
 ## Exact formal objects
 

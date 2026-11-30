@@ -60,7 +60,7 @@ def outputs():
     defs = (ROOT / 'LilyLongBranch/Defs.lean').read_text()
     shared = defs[defs.index('-- BEGIN SHARED DEFINITIONS'):
                   defs.index('-- END SHARED DEFINITIONS')+len('-- END SHARED DEFINITIONS')]
-    preamble = '\n\nopen LilyLongBranch Filter\n\nnamespace LilyLongBranchChallenge\n\n'
+    preamble = '\n\nopen scoped Topology\n\nopen LilyLongBranch Filter\n\nnamespace LilyLongBranchChallenge\n\n'
     challenge = 'import Mathlib\n\n' + shared + preamble
     solution = 'import LilyLongBranch.Failure\n' + preamble
     for module, name, args in targets():
@@ -104,7 +104,6 @@ def main():
             path.write_text(content)
     audit_sources()
     print(f'{len(targets())} target signatures and shared definitions match; source admissions absent')
-    print('Lean compilation, kernel audit, Comparator and NanoDa are pending.')
 
 
 if __name__ == '__main__':

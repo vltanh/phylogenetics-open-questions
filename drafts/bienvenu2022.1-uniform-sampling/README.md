@@ -1,6 +1,6 @@
 # Exact uniform sampling of unranked tree-child networks
 
-**Catalogue question: `bienvenu2022.1`. Mathematical result: Claimed. Formalization: Partial, source-reviewed and uncompiled.**
+**Catalogue question: `bienvenu2022.1`. Mathematical result: Claimed. Formalization: Partial coverage with kernel-checked Lean proofs.**
 
 This package turns the published Chang–Fuchs–Liu–Wallner–Yu word recurrence and constant-fibre encoding into an exact sampler for every number of leaves and reticulations. It covers binary networks and, more generally, every fixed reticulation indegree `d >= 2`.
 
@@ -35,4 +35,4 @@ From Python, `Counts(n, d, cap)` supports `sample(k)`, `sample_any(a,b)` for top
 
 The checks cover 10,202 literal word ranks; all 80,337 codes in small exhaustive families; 68,655 graph classes with exact fibre sizes; 993 inverse graph encodings; 28 independently enumerated raw DAG classes; five published count rows; and larger cases through 50 leaves and indegree 11.
 
-The mathematical algorithm answers the original sampling request. **Lean compilation and kernel checking were not run.** The published graph/word correspondence is a named mathematical foundation, not a newly assumed theorem; its full adjacency-list refinement is outside the Lean targets. This limitation is stated in both the paper and `PROOF_SCOPE.md`. No external Palomar submission or human peer review is claimed.
+The mathematical algorithm answers the original sampling request. The pinned Lean build passed, and all ten Solution targets passed the axiom audit. The published graph/word correspondence is a named mathematical foundation, not a newly assumed theorem; its full adjacency-list refinement is outside the Lean targets. This limitation is stated in both the paper and `PROOF_SCOPE.md`. No external Palomar submission or human peer review is claimed.

@@ -1,39 +1,41 @@
 import LilyLongBranch.Posterior
 
+open scoped Topology
+
 namespace LilyLongBranch
 
 noncomputable section
 open Filter
 
-theorem prior_log_certificate {c : FourierIndex → ℝ} {λ ν β : ℝ}
-    (hλ : 0 < λ) (hν : 0 < ν) (hβ : 0 < β) (hsmall : β / ν ≤ 1 / 32)
+theorem prior_log_certificate {c : FourierIndex → ℝ} {rate ν β : ℝ}
+    (hrate : 0 < rate) (hν : 0 < ν) (hβ : 0 < β) (hsmall : β / ν ≤ 1 / 32)
     (hz : c zeroIndex = 1)
-    (hc : ∀ g, firstCherry g → c g = cherryCoefficient λ ν β)
+    (hc : ∀ g, firstCherry g → c g = cherryCoefficient rate ν β)
     (ho : ∀ g, g ≠ zeroIndex → ¬firstCherry g →
       ∃ w₄ w₃ u v : ℝ, 2 ≤ w₄ ∧ 2 ≤ w₃ ∧ 0 ≤ u ∧ u ≤ 1 ∧
-        0 ≤ v ∧ v ≤ 1 ∧ c g = twoPhaseCoefficient β λ ν w₄ w₃ u v)
+        0 ≤ v ∧ v ≤ 1 ∧ c g = twoPhaseCoefficient β rate ν w₄ w₃ u v)
     (x : Word) :
     0 < density c x ∧
-      |Real.log (density c x) - coefficientScale λ ν * β * pairStatistic (x 2) (x 3)| ≤
+      |Real.log (density c x) - coefficientScale rate ν * β * pairStatistic (x 2) (x 3)| ≤
         512 * (β / ν) ^ 2 := by
-  have hd := prior_density_certificate hλ hν hβ hz hc ho x
-  obtain ⟨ha0,ha1⟩ := coefficient_scale_bounds hλ hν
-  have ht : coefficientScale λ ν * β ≤ 2 * (β / ν) := by
+  have hd := prior_density_certificate hrate hν hβ hz hc ho x
+  obtain ⟨ha0,ha1⟩ := coefficient_scale_bounds hrate hν
+  have ht : coefficientScale rate ν * β ≤ 2 * (β / ν) := by
     have h := mul_le_mul_of_nonneg_right ha1 hβ.le
     convert h using 1 <;> ring
   exact log_density_remainder (by positivity) hsmall (by positivity) ht
     (pair_statistic_bound _ _) hd
 
-theorem continuation_log_certificate {λ ν β : ℝ}
-    (hλ : 0 < λ) (hν : 0 < ν) (hβ : 0 < β) (hsmall : β / ν ≤ 1 / 32)
+theorem continuation_log_certificate {rate ν β : ℝ}
+    (hrate : 0 < rate) (hν : 0 < ν) (hβ : 0 < β) (hsmall : β / ν ≤ 1 / 32)
     (c : ContinuationData) (x : Word) :
-    0 < density (continuationTable λ ν β c) x ∧
-      |Real.log (density (continuationTable λ ν β c) x) -
-        coefficientScale λ ν * β * pairStatistic (x 2) (x 3)| ≤
+    0 < density (continuationTable rate ν β c) x ∧
+      |Real.log (density (continuationTable rate ν β c) x) -
+        coefficientScale rate ν * β * pairStatistic (x 2) (x 3)| ≤
         512 * (β / ν) ^ 2 := by
-  have hd := continuation_density_certificate hλ hν hβ c x
-  obtain ⟨ha0,ha1⟩ := coefficient_scale_bounds hλ hν
-  have ht : coefficientScale λ ν * β ≤ 2 * (β / ν) := by
+  have hd := continuation_density_certificate hrate hν hβ c x
+  obtain ⟨ha0,ha1⟩ := coefficient_scale_bounds hrate hν
+  have ht : coefficientScale rate ν * β ≤ 2 * (β / ν) := by
     have h := mul_le_mul_of_nonneg_right ha1 hβ.le
     convert h using 1 <;> ring
   exact log_density_remainder (by positivity) hsmall (by positivity) ht
@@ -55,14 +57,14 @@ theorem candidate_score_gap {ι : Type*} [Fintype ι] [DecidableEq ι]
     ∀ i ∈ A, 3 * a * κ * b / 4 ≤ score p (q j) - score p (q i) := by
   have hgerr := score_error hp hnorm (herr j)
   have hg : 3 * a * κ * β j - C * (β j) ^ 2 ≤ score p (q j) := by
-    have h := mul_le_mul_of_nonneg_left hgood (show 0 ≤ a * β j by positivity)
+    have h := mul_le_mul_of_nonneg_left hgood (mul_nonneg ha.le (hβ0 j))
     have hlow := (abs_le.mp hgerr).1
     nlinarith
   intro i hi
   have hierr := score_error hp hnorm (herr i)
   have hiupper := (abs_le.mp hierr).2
   have hm : a * β i * finiteMean p (S i) ≤ a * β i * (3 * e) :=
-    mul_le_mul_of_nonneg_left (hbad i hi) (by positivity)
+    mul_le_mul_of_nonneg_left (hbad i hi) (mul_nonneg ha.le (hβ0 i))
   have hlinear : a * β i * (3 * e) ≤ 3 * a * e * b := by
     nlinarith [mul_le_mul_of_nonneg_left (hβb i) (show 0 ≤ 3 * a * e by positivity)]
   have hsquare : (β i) ^ 2 ≤ b ^ 2 := by

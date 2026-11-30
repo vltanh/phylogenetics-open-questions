@@ -80,7 +80,6 @@ theorem commonOffsets_iff_reference {ι : Type u} (G S : RootChart ι) (i₀ : �
     have hi := hc i
     have h₀ := hc i₀
     unfold RootChart.height at hi h₀
-    dsimp
     linear_combination hi - h₀
   · intro h
     refine ⟨α * G.height x i₀ - S.height y i₀, ?_⟩
@@ -93,7 +92,7 @@ theorem scaledAdmissible_iff {ι : Type u} (G : RootChart ι)
     {α z : ℝ} (hα : 0 < α) :
     G.ScaledAdmissible α z ↔ G.Admissible (z/α) := by
   unfold RootChart.ScaledAdmissible RootChart.Admissible
-  cases G.interior <;> simp only [Bool.false_eq_true, Bool.true_eq_true, if_false, if_true]
+  cases G.interior <;> simp only [Bool.false_eq_true, eq_self, ite_false, ite_true]
   · constructor
     · intro hz; simp [hz]
     · intro hz

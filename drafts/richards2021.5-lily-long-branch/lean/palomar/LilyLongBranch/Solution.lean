@@ -1,6 +1,8 @@
 import LilyLongBranch.Failure
 
 
+open scoped Topology
+
 open LilyLongBranch Filter
 
 namespace LilyLongBranchChallenge
@@ -44,61 +46,61 @@ theorem density_remainder {c : FourierIndex → ℝ} {a β b : ℝ}
     |density c x - (1 + a * β * pairStatistic (x 2) (x 3))| ≤ 192 * b ^ 2 := by
   exact LilyLongBranch.density_remainder hb hz hc ho x
 
-theorem retention_bounds {λ ν : ℝ} (hλ : 0 < λ) (hν : 0 < ν) :
-    0 < retention λ ν ∧ retention λ ν ≤ 1 := by
-  exact LilyLongBranch.retention_bounds hλ hν
+theorem retention_bounds {rate ν : ℝ} (hrate : 0 < rate) (hν : 0 < ν) :
+    0 < retention rate ν ∧ retention rate ν ≤ 1 := by
+  exact LilyLongBranch.retention_bounds hrate hν
 
-theorem coefficient_scale_bounds {λ ν : ℝ} (hλ : 0 < λ) (hν : 0 < ν) :
-    0 < coefficientScale λ ν ∧ coefficientScale λ ν ≤ 2 / ν := by
-  exact LilyLongBranch.coefficient_scale_bounds hλ hν
+theorem coefficient_scale_bounds {rate ν : ℝ} (hrate : 0 < rate) (hν : 0 < ν) :
+    0 < coefficientScale rate ν ∧ coefficientScale rate ν ≤ 2 / ν := by
+  exact LilyLongBranch.coefficient_scale_bounds hrate hν
 
-theorem cherry_error_identity {λ ν β : ℝ} (hλ : 0 < λ)
+theorem cherry_error_identity {rate ν β : ℝ} (hrate : 0 < rate)
     (hν : 0 < ν) (hβ : 0 ≤ β) :
-    coefficientScale λ ν * β - cherryCoefficient λ ν β =
-      4 * retention λ ν * β ^ 2 / (ν * (2 * β + ν)) := by
-  exact LilyLongBranch.cherry_error_identity hλ hν hβ
+    coefficientScale rate ν * β - cherryCoefficient rate ν β =
+      4 * retention rate ν * β ^ 2 / (ν * (2 * β + ν)) := by
+  exact LilyLongBranch.cherry_error_identity hrate hν hβ
 
-theorem cherry_coefficient_error {λ ν β : ℝ} (hλ : 0 < λ)
+theorem cherry_coefficient_error {rate ν β : ℝ} (hrate : 0 < rate)
     (hν : 0 < ν) (hβ : 0 ≤ β) :
-    |cherryCoefficient λ ν β - coefficientScale λ ν * β| ≤
+    |cherryCoefficient rate ν β - coefficientScale rate ν * β| ≤
       4 * (β / ν) ^ 2 := by
-  exact LilyLongBranch.cherry_coefficient_error hλ hν hβ
+  exact LilyLongBranch.cherry_coefficient_error hrate hν hβ
 
-theorem race_value_bound {r λ ν w₄ w₃ u v : ℝ}
-    (hr : 0 < r) (hλ : 0 ≤ λ) (hν : 0 < ν)
+theorem race_value_bound {r rate ν w₄ w₃ u v : ℝ}
+    (hr : 0 < r) (hrate : 0 ≤ rate) (hν : 0 < ν)
     (hw₄ : 2 ≤ w₄) (hw₃ : 2 ≤ w₃)
     (hu0 : 0 ≤ u) (hu1 : u ≤ 1) (hv0 : 0 ≤ v) (hv1 : v ≤ 1) :
-    0 ≤ raceValue r λ ν w₄ w₃ u v ∧
-      raceValue r λ ν w₄ w₃ u v ≤ r / (r + 2 * ν) := by
-  exact LilyLongBranch.race_value_bound hr hλ hν hw₄ hw₃ hu0 hu1 hv0 hv1
+    0 ≤ raceValue r rate ν w₄ w₃ u v ∧
+      raceValue r rate ν w₄ w₃ u v ≤ r / (r + 2 * ν) := by
+  exact LilyLongBranch.race_value_bound hr hrate hν hw₄ hw₃ hu0 hu1 hv0 hv1
 
-theorem two_phase_bound {β λ ν w₄ w₃ u v : ℝ}
-    (hβ : 0 < β) (hλ : 0 ≤ λ) (hν : 0 < ν)
+theorem two_phase_bound {β rate ν w₄ w₃ u v : ℝ}
+    (hβ : 0 < β) (hrate : 0 ≤ rate) (hν : 0 < ν)
     (hw₄ : 2 ≤ w₄) (hw₃ : 2 ≤ w₃)
     (hu0 : 0 ≤ u) (hu1 : u ≤ 1) (hv0 : 0 ≤ v) (hv1 : v ≤ 1) :
-    0 ≤ twoPhaseCoefficient β λ ν w₄ w₃ u v ∧
-      twoPhaseCoefficient β λ ν w₄ w₃ u v ≤ 3 * (β / ν) ^ 2 := by
-  exact LilyLongBranch.two_phase_bound hβ hλ hν hw₄ hw₃ hu0 hu1 hv0 hv1
+    0 ≤ twoPhaseCoefficient β rate ν w₄ w₃ u v ∧
+      twoPhaseCoefficient β rate ν w₄ w₃ u v ≤ 3 * (β / ν) ^ 2 := by
+  exact LilyLongBranch.two_phase_bound hβ hrate hν hw₄ hw₃ hu0 hu1 hv0 hv1
 
-theorem prior_density_certificate {c : FourierIndex → ℝ} {λ ν β : ℝ}
-    (hλ : 0 < λ) (hν : 0 < ν) (hβ : 0 < β)
+theorem prior_density_certificate {c : FourierIndex → ℝ} {rate ν β : ℝ}
+    (hrate : 0 < rate) (hν : 0 < ν) (hβ : 0 < β)
     (hz : c zeroIndex = 1)
-    (hc : ∀ g, firstCherry g → c g = cherryCoefficient λ ν β)
+    (hc : ∀ g, firstCherry g → c g = cherryCoefficient rate ν β)
     (ho : ∀ g, g ≠ zeroIndex → ¬firstCherry g →
       ∃ w₄ w₃ u v : ℝ, 2 ≤ w₄ ∧ 2 ≤ w₃ ∧ 0 ≤ u ∧ u ≤ 1 ∧
-        0 ≤ v ∧ v ≤ 1 ∧ c g = twoPhaseCoefficient β λ ν w₄ w₃ u v)
+        0 ≤ v ∧ v ≤ 1 ∧ c g = twoPhaseCoefficient β rate ν w₄ w₃ u v)
     (x : Word) :
-    |density c x - (1 + coefficientScale λ ν * β * pairStatistic (x 2) (x 3))| ≤
+    |density c x - (1 + coefficientScale rate ν * β * pairStatistic (x 2) (x 3))| ≤
       192 * (β / ν) ^ 2 := by
-  exact LilyLongBranch.prior_density_certificate hλ hν hβ hz hc ho x
+  exact LilyLongBranch.prior_density_certificate hrate hν hβ hz hc ho x
 
-theorem continuation_density_certificate {λ ν β : ℝ}
-    (hλ : 0 < λ) (hν : 0 < ν) (hβ : 0 < β)
+theorem continuation_density_certificate {rate ν β : ℝ}
+    (hrate : 0 < rate) (hν : 0 < ν) (hβ : 0 < β)
     (c : ContinuationData) (x : Word) :
-    |density (continuationTable λ ν β c) x -
-      (1 + coefficientScale λ ν * β * pairStatistic (x 2) (x 3))| ≤
+    |density (continuationTable rate ν β c) x -
+      (1 + coefficientScale rate ν * β * pairStatistic (x 2) (x 3))| ≤
         192 * (β / ν) ^ 2 := by
-  exact LilyLongBranch.continuation_density_certificate hλ hν hβ c x
+  exact LilyLongBranch.continuation_density_certificate hrate hν hβ c x
 
 theorem pair_attenuation (r s : ℝ) (x y : Letter) :
     (∑ u : Letter, ∑ v : Letter, jc r x u * jc s y v * pairStatistic u v) =
@@ -181,13 +183,13 @@ theorem exp_negative_threshold {R κ : ℝ} (hκ : 0 < κ)
     (hR : Real.log (8 / κ) ≤ R) : Real.exp (-R) ≤ κ / 8 := by
   exact LilyLongBranch.exp_negative_threshold hκ hR
 
-theorem terminal_threshold {λ ν κ R b : ℝ}
-    (hλ : 0 < λ) (hν : 0 < ν) (hκ : 0 < κ)
+theorem terminal_threshold {rate ν κ R b : ℝ}
+    (hrate : 0 < rate) (hν : 0 < ν) (hκ : 0 < κ)
     (hR64 : 64 ≤ R)
-    (hRlarge : 8192 ≤ 3 * retention λ ν * κ * R)
+    (hRlarge : 8192 ≤ 3 * retention rate ν * κ * R)
     (hb0 : 0 ≤ b) (hb : b ≤ 2 * ν / R) :
-    b / ν ≤ 1 / 32 ∧ (512 / ν ^ 2) * b ≤ 3 * coefficientScale λ ν * κ / 16 := by
-  exact LilyLongBranch.terminal_threshold hλ hν hκ hR64 hRlarge hb0 hb
+    b / ν ≤ 1 / 32 ∧ (512 / ν ^ 2) * b ≤ 3 * coefficientScale rate ν * κ / 16 := by
+  exact LilyLongBranch.terminal_threshold hrate hν hκ hR64 hRlarge hb0 hb
 
 theorem estimated_score_tendsto {Θ : Type*} [TopologicalSpace Θ]
     {p : Word → ℝ} {pN : ℕ → Word → ℝ} {θ : Θ} {θN : ℕ → Θ}
@@ -227,27 +229,27 @@ theorem grouped_posterior_vanishes {ι : Type*} [Fintype ι] [DecidableEq ι]
     Tendsto (fun n => posteriorMass prior (sN n) n A) atTop (𝓝 0) := by
   exact LilyLongBranch.grouped_posterior_vanishes prior hp hδ hs A j hgap
 
-theorem prior_log_certificate {c : FourierIndex → ℝ} {λ ν β : ℝ}
-    (hλ : 0 < λ) (hν : 0 < ν) (hβ : 0 < β) (hsmall : β / ν ≤ 1 / 32)
+theorem prior_log_certificate {c : FourierIndex → ℝ} {rate ν β : ℝ}
+    (hrate : 0 < rate) (hν : 0 < ν) (hβ : 0 < β) (hsmall : β / ν ≤ 1 / 32)
     (hz : c zeroIndex = 1)
-    (hc : ∀ g, firstCherry g → c g = cherryCoefficient λ ν β)
+    (hc : ∀ g, firstCherry g → c g = cherryCoefficient rate ν β)
     (ho : ∀ g, g ≠ zeroIndex → ¬firstCherry g →
       ∃ w₄ w₃ u v : ℝ, 2 ≤ w₄ ∧ 2 ≤ w₃ ∧ 0 ≤ u ∧ u ≤ 1 ∧
-        0 ≤ v ∧ v ≤ 1 ∧ c g = twoPhaseCoefficient β λ ν w₄ w₃ u v)
+        0 ≤ v ∧ v ≤ 1 ∧ c g = twoPhaseCoefficient β rate ν w₄ w₃ u v)
     (x : Word) :
     0 < density c x ∧
-      |Real.log (density c x) - coefficientScale λ ν * β * pairStatistic (x 2) (x 3)| ≤
+      |Real.log (density c x) - coefficientScale rate ν * β * pairStatistic (x 2) (x 3)| ≤
         512 * (β / ν) ^ 2 := by
-  exact LilyLongBranch.prior_log_certificate hλ hν hβ hsmall hz hc ho x
+  exact LilyLongBranch.prior_log_certificate hrate hν hβ hsmall hz hc ho x
 
-theorem continuation_log_certificate {λ ν β : ℝ}
-    (hλ : 0 < λ) (hν : 0 < ν) (hβ : 0 < β) (hsmall : β / ν ≤ 1 / 32)
+theorem continuation_log_certificate {rate ν β : ℝ}
+    (hrate : 0 < rate) (hν : 0 < ν) (hβ : 0 < β) (hsmall : β / ν ≤ 1 / 32)
     (c : ContinuationData) (x : Word) :
-    0 < density (continuationTable λ ν β c) x ∧
-      |Real.log (density (continuationTable λ ν β c) x) -
-        coefficientScale λ ν * β * pairStatistic (x 2) (x 3)| ≤
+    0 < density (continuationTable rate ν β c) x ∧
+      |Real.log (density (continuationTable rate ν β c) x) -
+        coefficientScale rate ν * β * pairStatistic (x 2) (x 3)| ≤
         512 * (β / ν) ^ 2 := by
-  exact LilyLongBranch.continuation_log_certificate hλ hν hβ hsmall c x
+  exact LilyLongBranch.continuation_log_certificate hrate hν hβ hsmall c x
 
 theorem candidate_score_gap {ι : Type*} [Fintype ι] [DecidableEq ι]
     {p : Word → ℝ} {q S : ι → Word → ℝ} {β : ι → ℝ}

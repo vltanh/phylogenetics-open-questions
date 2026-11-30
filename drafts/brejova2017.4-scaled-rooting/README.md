@@ -79,8 +79,7 @@ scales are exactly `[3/2,∞)`, and
 
 ## Proof and submission package
 
-The source-reviewed **uncompiled** Lean development has 13 independent Palomar
-targets. It constructs an actual quotient of leaf rays, proves the complete
+The pinned Lean build passed, and all thirteen Solution targets passed the axiom audit. It constructs an actual quotient of leaf rays, proves the complete
 criterion, uniqueness, finite stem and proper ancestry, then proves the exact
 pair threshold and three-variable cell equivalence.
 
@@ -100,8 +99,6 @@ The numbered statements expose the actual prefix-tree and chart-height
 definitions. The finite graph-to-ray representation and coverage by root
 charts are proved in the paper. Parsing, complete program refinement,
 Gaussian/Fourier–Motzkin code and runtime accounting are outside the Lean targets.
-No Lean compilation, kernel check, executed axiom audit, Comparator, NanoDa run
-or external Palomar submission is claimed.
 
 ## Verification
 

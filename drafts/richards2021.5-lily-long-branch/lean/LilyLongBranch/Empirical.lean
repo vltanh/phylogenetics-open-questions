@@ -92,27 +92,27 @@ theorem exp_negative_threshold {R κ : ℝ} (hκ : 0 < κ)
 
 /-- A fully explicit, conservative terminal-length threshold. Its role is to
 certify a nonempty open failure region; direct score tests are much sharper. -/
-theorem terminal_threshold {λ ν κ R b : ℝ}
-    (hλ : 0 < λ) (hν : 0 < ν) (hκ : 0 < κ)
+theorem terminal_threshold {rate ν κ R b : ℝ}
+    (hrate : 0 < rate) (hν : 0 < ν) (hκ : 0 < κ)
     (hR64 : 64 ≤ R)
-    (hRlarge : 8192 ≤ 3 * retention λ ν * κ * R)
+    (hRlarge : 8192 ≤ 3 * retention rate ν * κ * R)
     (hb0 : 0 ≤ b) (hb : b ≤ 2 * ν / R) :
-    b / ν ≤ 1 / 32 ∧ (512 / ν ^ 2) * b ≤ 3 * coefficientScale λ ν * κ / 16 := by
+    b / ν ≤ 1 / 32 ∧ (512 / ν ^ 2) * b ≤ 3 * coefficientScale rate ν * κ / 16 := by
   have hR : 0 < R := by linarith
   have hν0 : ν ≠ 0 := ne_of_gt hν
   have hbR : b * R ≤ 2 * ν := (le_div_iff₀ hR).1 hb
-  obtain ⟨hκ0,hκ1⟩ := retention_bounds hλ hν
+  obtain ⟨hκ0,hκ1⟩ := retention_bounds hrate hν
   constructor
   · apply (div_le_iff₀ hν).2
     nlinarith [mul_le_mul_of_nonneg_left hR64 hb0]
-  · have hmain : 8192 * b ≤ 6 * retention λ ν * κ * ν := by
+  · have hmain : 8192 * b ≤ 6 * retention rate ν * κ * ν := by
       have h1 := mul_le_mul_of_nonneg_left hRlarge hb0
       have h2 := mul_le_mul_of_nonneg_left hbR
-        (show 0 ≤ 3 * retention λ ν * κ by positivity)
+        (show 0 ≤ 3 * retention rate ν * κ by positivity)
       nlinarith
     have hl : (512 / ν ^ 2) * b = (512 * b) / ν ^ 2 := by ring
-    have hr : 3 * coefficientScale λ ν * κ / 16 =
-        (6 * retention λ ν * κ * ν / 16) / ν ^ 2 := by
+    have hr : 3 * coefficientScale rate ν * κ / 16 =
+        (6 * retention rate ν * κ * ν / 16) / ν ^ 2 := by
       unfold coefficientScale
       field_simp [hν0]
       <;> ring

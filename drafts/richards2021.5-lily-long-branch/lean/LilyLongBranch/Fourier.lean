@@ -39,7 +39,16 @@ theorem cherry_character_sum (x : Word) :
   have hx : x = ![x 0,x 1,x 2,x 3] := by
     ext i; fin_cases i <;> rfl
   rw [hx]
-  exact_mod_cast character_sum_int (x 0) (x 1) (x 2) (x 3)
+  have h := congrArg (fun n : ℤ => (n : ℝ)) (character_sum_int (x 0) (x 1) (x 2) (x 3))
+  rw [Int.cast_sum] at h
+  have hterm (g : FourierIndex) :
+      ((if firstCherry g then signInt g ![x 0, x 1, x 2, x 3] else 0 : ℤ) : ℝ) =
+        if firstCherry g then sign g ![x 0, x 1, x 2, x 3] else 0 := by
+    split_ifs <;> simp [sign]
+  simp_rw [hterm] at h
+  by_cases heq : x 2 = x 3
+  · simpa [pairStatistic, heq] using h
+  · simpa [pairStatistic, heq] using h
 
 theorem first_order_density (a β : ℝ) (x : Word) :
     density (firstOrder a β) x = 1 + a * β * pairStatistic (x 2) (x 3) := by

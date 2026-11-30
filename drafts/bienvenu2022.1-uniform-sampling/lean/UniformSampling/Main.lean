@@ -32,7 +32,7 @@ theorem prefixCount_eq_sum (a : ℕ → ℕ) (m : ℕ) :
 theorem wordSpec_size (d q k m : ℕ) :
     specSize (wordSpec d q k m) = wordCount d q k m := by
   induction q using Nat.strong_induction_on generalizing k m with
-  | h q ih =>
+  | ind q ih =>
     cases q with
     | zero => rfl
     | succ q =>
@@ -78,7 +78,9 @@ theorem constant_fibre_total {C X : Type*} [Fintype C] [Fintype X]
     Nat.card C = Nat.card (Σ x : X, {c : C // D c = x}) :=
       (Nat.card_congr (Equiv.sigmaFiberEquiv D)).symm
     _ = ∑ x : X, Nat.card {c : C // D c = x} := Nat.card_sigma
-    _ = Nat.card X * f := by simp [h, Nat.card_eq_fintype_card]
+    _ = Nat.card X * f := by
+      simp_rw [h]
+      simp [Nat.card_eq_fintype_card, nsmul_eq_mul]
 
 theorem constant_fibre_uniform {C X : Type*} [Fintype C] [Fintype X]
     (D : C → X) (f : ℕ) (hf : 0 < f)

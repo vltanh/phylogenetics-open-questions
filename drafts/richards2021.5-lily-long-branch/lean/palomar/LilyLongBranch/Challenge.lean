@@ -18,7 +18,9 @@ def zeroIndex : FourierIndex := (0, 0, 0)
 def firstCherry (g : FourierIndex) : Prop :=
   g.1 = 0 ∧ g.2.1 = 0 ∧ g.2.2 ≠ 0
 
-instance (g : FourierIndex) : Decidable (firstCherry g) := inferInstance
+instance (g : FourierIndex) : Decidable (firstCherry g) := by
+  unfold firstCherry
+  infer_instance
 
 def walshInt (g x : Letter) : ℤ :=
   if ((g.val / 2) * (x.val / 2) + (g.val % 2) * (x.val % 2)) % 2 = 0 then 1 else -1
@@ -40,22 +42,22 @@ def density (c : FourierIndex → ℝ) (x : Word) : ℝ :=
 def firstOrder (a β : ℝ) (g : FourierIndex) : ℝ :=
   if g = zeroIndex then 1 else if firstCherry g then a * β else 0
 
-def retention (λ ν : ℝ) : ℝ := λ / (λ + 2 * ν)
+def retention (rate ν : ℝ) : ℝ := rate / (rate + 2 * ν)
 
-def coefficientScale (λ ν : ℝ) : ℝ := 2 * retention λ ν / ν
+def coefficientScale (rate ν : ℝ) : ℝ := 2 * retention rate ν / ν
 
-def cherryCoefficient (λ ν β : ℝ) : ℝ :=
-  retention λ ν * (4 * β / (4 * β + 2 * ν))
+def cherryCoefficient (rate ν β : ℝ) : ℝ :=
+  retention rate ν * (4 * β / (4 * β + 2 * ν))
 
 def laplaceFactor (r s : ℝ) : ℝ := r / (r + s)
 
 /-- Continuation through one population containing the first cherry. The only
-possible coalescent merger has rate λ; r is the next speciation rate. -/
-def raceValue (r λ ν w₄ w₃ u v : ℝ) : ℝ :=
-  (r * u + λ * (r * v / (r + ν * w₃))) / (r + λ + ν * w₄)
+possible coalescent merger has rate rate; r is the next speciation rate. -/
+def raceValue (r rate ν w₄ w₃ u v : ℝ) : ℝ :=
+  (r * u + rate * (r * v / (r + ν * w₃))) / (r + rate + ν * w₄)
 
-def twoPhaseCoefficient (β λ ν w₄ w₃ u v : ℝ) : ℝ :=
-  (4 * β / (4 * β + ν * w₄)) * raceValue (3 * β) λ ν w₄ w₃ u v
+def twoPhaseCoefficient (β rate ν w₄ w₃ u v : ℝ) : ℝ :=
+  (4 * β / (4 * β + ν * w₄)) * raceValue (3 * β) rate ν w₄ w₃ u v
 
 def chargedFour (g : FourierIndex) : ℕ :=
   (if g.1 = 0 then 0 else 1) + (if g.2.1 = 0 then 0 else 1) +
@@ -79,9 +81,9 @@ structure ContinuationData where
 /-- Literal first-two-phase constructor. Later genealogy details enter only
 through bounded continuations; the early competing-clock calculation is
 performed here, rather than supplied as an already finished Fourier bound. -/
-def continuationTable (λ ν β : ℝ) (c : ContinuationData) (g : FourierIndex) : ℝ :=
-  if g = zeroIndex then 1 else if firstCherry g then cherryCoefficient λ ν β
-  else twoPhaseCoefficient β λ ν (chargedFour g) (chargedThree g)
+def continuationTable (rate ν β : ℝ) (c : ContinuationData) (g : FourierIndex) : ℝ :=
+  if g = zeroIndex then 1 else if firstCherry g then cherryCoefficient rate ν β
+  else twoPhaseCoefficient β rate ν (chargedFour g) (chargedThree g)
     (c.unmerged g) (c.merged g)
 
 def finiteMean (p : Word → ℝ) (f : Word → ℝ) : ℝ := ∑ x, p x * f x
@@ -115,6 +117,8 @@ def posteriorMass {ι : Type*} [Fintype ι] [DecidableEq ι]
 end
 end LilyLongBranch
 -- END SHARED DEFINITIONS
+
+open scoped Topology
 
 open LilyLongBranch Filter
 
@@ -159,59 +163,59 @@ theorem density_remainder {c : FourierIndex → ℝ} {a β b : ℝ}
     |density c x - (1 + a * β * pairStatistic (x 2) (x 3))| ≤ 192 * b ^ 2 := by
   sorry
 
-theorem retention_bounds {λ ν : ℝ} (hλ : 0 < λ) (hν : 0 < ν) :
-    0 < retention λ ν ∧ retention λ ν ≤ 1 := by
+theorem retention_bounds {rate ν : ℝ} (hrate : 0 < rate) (hν : 0 < ν) :
+    0 < retention rate ν ∧ retention rate ν ≤ 1 := by
   sorry
 
-theorem coefficient_scale_bounds {λ ν : ℝ} (hλ : 0 < λ) (hν : 0 < ν) :
-    0 < coefficientScale λ ν ∧ coefficientScale λ ν ≤ 2 / ν := by
+theorem coefficient_scale_bounds {rate ν : ℝ} (hrate : 0 < rate) (hν : 0 < ν) :
+    0 < coefficientScale rate ν ∧ coefficientScale rate ν ≤ 2 / ν := by
   sorry
 
-theorem cherry_error_identity {λ ν β : ℝ} (hλ : 0 < λ)
+theorem cherry_error_identity {rate ν β : ℝ} (hrate : 0 < rate)
     (hν : 0 < ν) (hβ : 0 ≤ β) :
-    coefficientScale λ ν * β - cherryCoefficient λ ν β =
-      4 * retention λ ν * β ^ 2 / (ν * (2 * β + ν)) := by
+    coefficientScale rate ν * β - cherryCoefficient rate ν β =
+      4 * retention rate ν * β ^ 2 / (ν * (2 * β + ν)) := by
   sorry
 
-theorem cherry_coefficient_error {λ ν β : ℝ} (hλ : 0 < λ)
+theorem cherry_coefficient_error {rate ν β : ℝ} (hrate : 0 < rate)
     (hν : 0 < ν) (hβ : 0 ≤ β) :
-    |cherryCoefficient λ ν β - coefficientScale λ ν * β| ≤
+    |cherryCoefficient rate ν β - coefficientScale rate ν * β| ≤
       4 * (β / ν) ^ 2 := by
   sorry
 
-theorem race_value_bound {r λ ν w₄ w₃ u v : ℝ}
-    (hr : 0 < r) (hλ : 0 ≤ λ) (hν : 0 < ν)
+theorem race_value_bound {r rate ν w₄ w₃ u v : ℝ}
+    (hr : 0 < r) (hrate : 0 ≤ rate) (hν : 0 < ν)
     (hw₄ : 2 ≤ w₄) (hw₃ : 2 ≤ w₃)
     (hu0 : 0 ≤ u) (hu1 : u ≤ 1) (hv0 : 0 ≤ v) (hv1 : v ≤ 1) :
-    0 ≤ raceValue r λ ν w₄ w₃ u v ∧
-      raceValue r λ ν w₄ w₃ u v ≤ r / (r + 2 * ν) := by
+    0 ≤ raceValue r rate ν w₄ w₃ u v ∧
+      raceValue r rate ν w₄ w₃ u v ≤ r / (r + 2 * ν) := by
   sorry
 
-theorem two_phase_bound {β λ ν w₄ w₃ u v : ℝ}
-    (hβ : 0 < β) (hλ : 0 ≤ λ) (hν : 0 < ν)
+theorem two_phase_bound {β rate ν w₄ w₃ u v : ℝ}
+    (hβ : 0 < β) (hrate : 0 ≤ rate) (hν : 0 < ν)
     (hw₄ : 2 ≤ w₄) (hw₃ : 2 ≤ w₃)
     (hu0 : 0 ≤ u) (hu1 : u ≤ 1) (hv0 : 0 ≤ v) (hv1 : v ≤ 1) :
-    0 ≤ twoPhaseCoefficient β λ ν w₄ w₃ u v ∧
-      twoPhaseCoefficient β λ ν w₄ w₃ u v ≤ 3 * (β / ν) ^ 2 := by
+    0 ≤ twoPhaseCoefficient β rate ν w₄ w₃ u v ∧
+      twoPhaseCoefficient β rate ν w₄ w₃ u v ≤ 3 * (β / ν) ^ 2 := by
   sorry
 
-theorem prior_density_certificate {c : FourierIndex → ℝ} {λ ν β : ℝ}
-    (hλ : 0 < λ) (hν : 0 < ν) (hβ : 0 < β)
+theorem prior_density_certificate {c : FourierIndex → ℝ} {rate ν β : ℝ}
+    (hrate : 0 < rate) (hν : 0 < ν) (hβ : 0 < β)
     (hz : c zeroIndex = 1)
-    (hc : ∀ g, firstCherry g → c g = cherryCoefficient λ ν β)
+    (hc : ∀ g, firstCherry g → c g = cherryCoefficient rate ν β)
     (ho : ∀ g, g ≠ zeroIndex → ¬firstCherry g →
       ∃ w₄ w₃ u v : ℝ, 2 ≤ w₄ ∧ 2 ≤ w₃ ∧ 0 ≤ u ∧ u ≤ 1 ∧
-        0 ≤ v ∧ v ≤ 1 ∧ c g = twoPhaseCoefficient β λ ν w₄ w₃ u v)
+        0 ≤ v ∧ v ≤ 1 ∧ c g = twoPhaseCoefficient β rate ν w₄ w₃ u v)
     (x : Word) :
-    |density c x - (1 + coefficientScale λ ν * β * pairStatistic (x 2) (x 3))| ≤
+    |density c x - (1 + coefficientScale rate ν * β * pairStatistic (x 2) (x 3))| ≤
       192 * (β / ν) ^ 2 := by
   sorry
 
-theorem continuation_density_certificate {λ ν β : ℝ}
-    (hλ : 0 < λ) (hν : 0 < ν) (hβ : 0 < β)
+theorem continuation_density_certificate {rate ν β : ℝ}
+    (hrate : 0 < rate) (hν : 0 < ν) (hβ : 0 < β)
     (c : ContinuationData) (x : Word) :
-    |density (continuationTable λ ν β c) x -
-      (1 + coefficientScale λ ν * β * pairStatistic (x 2) (x 3))| ≤
+    |density (continuationTable rate ν β c) x -
+      (1 + coefficientScale rate ν * β * pairStatistic (x 2) (x 3))| ≤
         192 * (β / ν) ^ 2 := by
   sorry
 
@@ -296,12 +300,12 @@ theorem exp_negative_threshold {R κ : ℝ} (hκ : 0 < κ)
     (hR : Real.log (8 / κ) ≤ R) : Real.exp (-R) ≤ κ / 8 := by
   sorry
 
-theorem terminal_threshold {λ ν κ R b : ℝ}
-    (hλ : 0 < λ) (hν : 0 < ν) (hκ : 0 < κ)
+theorem terminal_threshold {rate ν κ R b : ℝ}
+    (hrate : 0 < rate) (hν : 0 < ν) (hκ : 0 < κ)
     (hR64 : 64 ≤ R)
-    (hRlarge : 8192 ≤ 3 * retention λ ν * κ * R)
+    (hRlarge : 8192 ≤ 3 * retention rate ν * κ * R)
     (hb0 : 0 ≤ b) (hb : b ≤ 2 * ν / R) :
-    b / ν ≤ 1 / 32 ∧ (512 / ν ^ 2) * b ≤ 3 * coefficientScale λ ν * κ / 16 := by
+    b / ν ≤ 1 / 32 ∧ (512 / ν ^ 2) * b ≤ 3 * coefficientScale rate ν * κ / 16 := by
   sorry
 
 theorem estimated_score_tendsto {Θ : Type*} [TopologicalSpace Θ]
@@ -342,25 +346,25 @@ theorem grouped_posterior_vanishes {ι : Type*} [Fintype ι] [DecidableEq ι]
     Tendsto (fun n => posteriorMass prior (sN n) n A) atTop (𝓝 0) := by
   sorry
 
-theorem prior_log_certificate {c : FourierIndex → ℝ} {λ ν β : ℝ}
-    (hλ : 0 < λ) (hν : 0 < ν) (hβ : 0 < β) (hsmall : β / ν ≤ 1 / 32)
+theorem prior_log_certificate {c : FourierIndex → ℝ} {rate ν β : ℝ}
+    (hrate : 0 < rate) (hν : 0 < ν) (hβ : 0 < β) (hsmall : β / ν ≤ 1 / 32)
     (hz : c zeroIndex = 1)
-    (hc : ∀ g, firstCherry g → c g = cherryCoefficient λ ν β)
+    (hc : ∀ g, firstCherry g → c g = cherryCoefficient rate ν β)
     (ho : ∀ g, g ≠ zeroIndex → ¬firstCherry g →
       ∃ w₄ w₃ u v : ℝ, 2 ≤ w₄ ∧ 2 ≤ w₃ ∧ 0 ≤ u ∧ u ≤ 1 ∧
-        0 ≤ v ∧ v ≤ 1 ∧ c g = twoPhaseCoefficient β λ ν w₄ w₃ u v)
+        0 ≤ v ∧ v ≤ 1 ∧ c g = twoPhaseCoefficient β rate ν w₄ w₃ u v)
     (x : Word) :
     0 < density c x ∧
-      |Real.log (density c x) - coefficientScale λ ν * β * pairStatistic (x 2) (x 3)| ≤
+      |Real.log (density c x) - coefficientScale rate ν * β * pairStatistic (x 2) (x 3)| ≤
         512 * (β / ν) ^ 2 := by
   sorry
 
-theorem continuation_log_certificate {λ ν β : ℝ}
-    (hλ : 0 < λ) (hν : 0 < ν) (hβ : 0 < β) (hsmall : β / ν ≤ 1 / 32)
+theorem continuation_log_certificate {rate ν β : ℝ}
+    (hrate : 0 < rate) (hν : 0 < ν) (hβ : 0 < β) (hsmall : β / ν ≤ 1 / 32)
     (c : ContinuationData) (x : Word) :
-    0 < density (continuationTable λ ν β c) x ∧
-      |Real.log (density (continuationTable λ ν β c) x) -
-        coefficientScale λ ν * β * pairStatistic (x 2) (x 3)| ≤
+    0 < density (continuationTable rate ν β c) x ∧
+      |Real.log (density (continuationTable rate ν β c) x) -
+        coefficientScale rate ν * β * pairStatistic (x 2) (x 3)| ≤
         512 * (β / ν) ^ 2 := by
   sorry
 

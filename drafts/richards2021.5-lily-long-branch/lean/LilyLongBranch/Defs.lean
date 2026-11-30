@@ -18,7 +18,9 @@ def zeroIndex : FourierIndex := (0, 0, 0)
 def firstCherry (g : FourierIndex) : Prop :=
   g.1 = 0 ∧ g.2.1 = 0 ∧ g.2.2 ≠ 0
 
-instance (g : FourierIndex) : Decidable (firstCherry g) := inferInstance
+instance (g : FourierIndex) : Decidable (firstCherry g) := by
+  unfold firstCherry
+  infer_instance
 
 def walshInt (g x : Letter) : ℤ :=
   if ((g.val / 2) * (x.val / 2) + (g.val % 2) * (x.val % 2)) % 2 = 0 then 1 else -1
@@ -40,22 +42,22 @@ def density (c : FourierIndex → ℝ) (x : Word) : ℝ :=
 def firstOrder (a β : ℝ) (g : FourierIndex) : ℝ :=
   if g = zeroIndex then 1 else if firstCherry g then a * β else 0
 
-def retention (λ ν : ℝ) : ℝ := λ / (λ + 2 * ν)
+def retention (rate ν : ℝ) : ℝ := rate / (rate + 2 * ν)
 
-def coefficientScale (λ ν : ℝ) : ℝ := 2 * retention λ ν / ν
+def coefficientScale (rate ν : ℝ) : ℝ := 2 * retention rate ν / ν
 
-def cherryCoefficient (λ ν β : ℝ) : ℝ :=
-  retention λ ν * (4 * β / (4 * β + 2 * ν))
+def cherryCoefficient (rate ν β : ℝ) : ℝ :=
+  retention rate ν * (4 * β / (4 * β + 2 * ν))
 
 def laplaceFactor (r s : ℝ) : ℝ := r / (r + s)
 
 /-- Continuation through one population containing the first cherry. The only
-possible coalescent merger has rate λ; r is the next speciation rate. -/
-def raceValue (r λ ν w₄ w₃ u v : ℝ) : ℝ :=
-  (r * u + λ * (r * v / (r + ν * w₃))) / (r + λ + ν * w₄)
+possible coalescent merger has rate rate; r is the next speciation rate. -/
+def raceValue (r rate ν w₄ w₃ u v : ℝ) : ℝ :=
+  (r * u + rate * (r * v / (r + ν * w₃))) / (r + rate + ν * w₄)
 
-def twoPhaseCoefficient (β λ ν w₄ w₃ u v : ℝ) : ℝ :=
-  (4 * β / (4 * β + ν * w₄)) * raceValue (3 * β) λ ν w₄ w₃ u v
+def twoPhaseCoefficient (β rate ν w₄ w₃ u v : ℝ) : ℝ :=
+  (4 * β / (4 * β + ν * w₄)) * raceValue (3 * β) rate ν w₄ w₃ u v
 
 def chargedFour (g : FourierIndex) : ℕ :=
   (if g.1 = 0 then 0 else 1) + (if g.2.1 = 0 then 0 else 1) +
@@ -79,9 +81,9 @@ structure ContinuationData where
 /-- Literal first-two-phase constructor. Later genealogy details enter only
 through bounded continuations; the early competing-clock calculation is
 performed here, rather than supplied as an already finished Fourier bound. -/
-def continuationTable (λ ν β : ℝ) (c : ContinuationData) (g : FourierIndex) : ℝ :=
-  if g = zeroIndex then 1 else if firstCherry g then cherryCoefficient λ ν β
-  else twoPhaseCoefficient β λ ν (chargedFour g) (chargedThree g)
+def continuationTable (rate ν β : ℝ) (c : ContinuationData) (g : FourierIndex) : ℝ :=
+  if g = zeroIndex then 1 else if firstCherry g then cherryCoefficient rate ν β
+  else twoPhaseCoefficient β rate ν (chargedFour g) (chargedThree g)
     (c.unmerged g) (c.merged g)
 
 def finiteMean (p : Word → ℝ) (f : Word → ℝ) : ℝ := ∑ x, p x * f x

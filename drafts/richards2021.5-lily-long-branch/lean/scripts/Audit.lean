@@ -1,6 +1,6 @@
 import LilyLongBranch.Failure
 
--- Pending: run only after a separate Lean compilation.
+-- Reproduce the library axiom audit after the pinned build.
 #print axioms LilyLongBranch.empirical_denominators
 #print axioms LilyLongBranch.empirical_beta_comparison
 #print axioms LilyLongBranch.empirical_denominator_lower

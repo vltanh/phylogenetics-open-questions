@@ -1,5 +1,7 @@
 # Palomar submission handoff
 
+The pinned Lean build passed, and all ten Solution targets passed the axiom audit. The following record describes the initial source review.
+
 **Mathematical result: Claimed. Formalization: Partial, source-reviewed and uncompiled.**
 The package is prepared for submission; no external Palomar submission has occurred.
 

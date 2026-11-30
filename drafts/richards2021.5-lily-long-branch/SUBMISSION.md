@@ -1,5 +1,7 @@
 # Palomar submission package
 
+The pinned Lean build passed, and all 39 Solution targets passed the axiom audit. The following record describes the initial source review.
+
 **Status: Claimed** for the sufficient Lily-Q failure criterion in [STATUS.md](STATUS.md). Prepared 29 November 2026; not submitted.
 
 ## Payload

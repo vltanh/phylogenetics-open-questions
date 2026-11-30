@@ -1,5 +1,7 @@
 # Palomar submission package
 
+The pinned Lean build passed, and all thirteen Solution targets passed the axiom audit. The following record describes the initial source review.
+
 **Research status: Claimed (solved), `brejova2017.4`.**
 **Verification status: source-reviewed and uncompiled.**
 

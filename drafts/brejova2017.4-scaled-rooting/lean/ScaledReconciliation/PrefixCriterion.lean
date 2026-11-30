@@ -145,7 +145,7 @@ theorem affineRay_compatible {α c : ℝ} (hα : 0 < α)
 
 def affinePoint {α c : ℝ} (hα : 0 < α) (hc : EqualLeafOffsets G S μ α c)
     (hd : LeafDistanceDomination G S μ α) : G.Point → S.Point :=
-  Quotient.map (affineRay G S μ hα hc) (fun h => affineRay_compatible G S μ hα hc hd h)
+  Quotient.map (affineRay G S μ hα hc) (fun _ _ h => affineRay_compatible G S μ hα hc hd h)
 
 theorem affinePoint_depth {α c : ℝ} (hα : 0 < α)
     (hc : EqualLeafOffsets G S μ α c) (hd : LeafDistanceDomination G S μ α)

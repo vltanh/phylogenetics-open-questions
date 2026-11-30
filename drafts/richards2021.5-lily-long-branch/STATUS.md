@@ -12,7 +12,7 @@ The proof gives an explicit universal threshold, a strictly positive score gap a
 
 “Claimed” records a complete mathematical answer of the requested sufficient-criterion form, with agent review and supplied proof scripts. It does not mean peer reviewed, formally kernel checked, novelty certified, or accepted by Palomar.
 
-The Lean development is a source-reviewed, uncompiled analytic proof draft. Its process-to-formula boundary is explicit: actual MSC continuations are interpreted as discounted expectations, the strong law supplies empirical convergence, and sorting is continuous. The constructor and all subsequent bounds, score algebra and posterior convergence are formally supplied. See [FORMAL_SCOPE.md](docs/FORMAL_SCOPE.md).
+The pinned Lean build passed, and all 39 Solution targets passed the axiom audit. Its process-to-formula boundary is explicit: actual MSC continuations are interpreted as discounted expectations, the strong law supplies empirical convergence, and sorting is continuous. The constructor and all subsequent bounds, score algebra and posterior convergence are formally supplied. See [FORMAL_SCOPE.md](docs/FORMAL_SCOPE.md).
 
 ## Remaining work outside this question's claimed criterion
 

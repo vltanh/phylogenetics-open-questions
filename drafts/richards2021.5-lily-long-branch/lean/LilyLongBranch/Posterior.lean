@@ -1,5 +1,7 @@
 import LilyLongBranch.Empirical
 
+open scoped Topology
+
 namespace LilyLongBranch
 
 noncomputable section
@@ -21,7 +23,7 @@ theorem estimated_score_tendsto {Θ : Type*} [TopologicalSpace Θ]
   apply (hp x).mul
   have ht : Tendsto (fun n => 256 * q (θN n) x) atTop (𝓝 (256 * q θ x)) :=
     tendsto_const_nhds.mul ((hq x).tendsto.comp hθ)
-  exact ht.log (by positivity)
+  exact ht.log (ne_of_gt (mul_pos (by norm_num) (hpos x)))
 
 theorem posterior_mass_nonnegative {ι : Type*} [Fintype ι] [DecidableEq ι]
     (prior : ι → ℝ) (hp : ∀ i, 0 ≤ prior i) (s : ι → ℝ) (n : ℝ) (A : Finset ι) :
@@ -58,7 +60,8 @@ theorem posterior_gap_bound {ι : Type*} [Fintype ι] [DecidableEq ι]
     apply Real.exp_le_exp.mpr
     nlinarith [hgap i hi]
   have hprior : 0 ≤ ∑ i ∈ A, prior i := Finset.sum_nonneg (fun i _ => (hp i).le)
-  have hB : 0 ≤ ((∑ i ∈ A, prior i) / prior j) * Real.exp (-n * δ) := by positivity
+  have hB : 0 ≤ ((∑ i ∈ A, prior i) / prior j) * Real.exp (-n * δ) :=
+    mul_nonneg (div_nonneg hprior (hp j).le) (Real.exp_pos _).le
   have hid : ((∑ i ∈ A, prior i) / prior j) * Real.exp (-n * δ) *
       rootWeight prior s n j =
       (∑ i ∈ A, prior i) * (Real.exp (n * s j) * Real.exp (-n * δ)) := by
@@ -102,7 +105,13 @@ theorem grouped_posterior_vanishes {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hexp : Tendsto (fun n : ℕ => Real.exp (-(n : ℝ) * (δ / 2))) atTop (𝓝 0) := by
     have hlin : Tendsto (fun n : ℕ => (n : ℝ) * (δ / 2)) atTop atTop :=
       Filter.Tendsto.atTop_mul_const (by linarith) tendsto_natCast_atTop_atTop
-    simpa only [neg_mul] using Real.tendsto_exp_neg_atTop_nhds_zero.comp hlin
+    have heq :
+        (fun n : ℕ => Real.exp (-(n : ℝ) * (δ / 2))) =
+          (fun x : ℝ => Real.exp (-x)) ∘ (fun n : ℕ => (n : ℝ) * (δ / 2)) := by
+      funext n
+      rw [Function.comp_apply, neg_mul]
+    rw [heq]
+    exact Real.tendsto_exp_neg_atTop_nhds_zero.comp hlin
   have hzero : Tendsto (fun n : ℕ => ((∑ i ∈ A, prior i) / prior j) *
       Real.exp (-(n : ℝ) * (δ / 2))) atTop (𝓝 0) := by
     simpa using tendsto_const_nhds.mul hexp

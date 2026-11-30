@@ -39,7 +39,7 @@ is sufficient. This conservative threshold establishes the broad family; the mod
 
 The **39 independent target signatures** and shared definitions are synchronized. The solution library contains no `sorry`, `admit`, or custom `axiom`. Exact checks cover 1,024 prior coefficients and 4,096 pattern probabilities at 16 parameter settings. The moderate certificate evaluates all 256 true probabilities and all 15 rooted scores under both beta conventions. Decimal values are presentation only; its comparisons use rational intervals.
 
-The Lean source is reviewed against the pinned Mathlib revision, **not compiled or kernel-verified**. Comparator, NanoDa and Palomar submission have not run. The source formalizes the finite algebra and analytic certificates; standard MSC process interpretation, the strong law, and continuity of sorted distances are explicitly identified in [FORMAL_SCOPE.md](docs/FORMAL_SCOPE.md). The final theorem does not assume the wrong-tree conclusion.
+The pinned Lean build passed, and all 39 Solution targets passed the axiom audit. The source formalizes the finite algebra and analytic certificates; standard MSC process interpretation, the strong law, and continuity of sorted distances are explicitly identified in [FORMAL_SCOPE.md](docs/FORMAL_SCOPE.md). The final theorem does not assume the wrong-tree conclusion.
 
 From this directory:
 

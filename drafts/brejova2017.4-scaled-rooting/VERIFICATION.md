@@ -1,5 +1,7 @@
 # Verification record
 
+The pinned Lean build passed, and all thirteen Solution targets passed the axiom audit. The following record describes the initial source review.
+
 **Result status: Claimed (solved), `brejova2017.4`.**
 **Formal status: source-reviewed, uncompiled Lean draft.**
 

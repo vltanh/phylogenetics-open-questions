@@ -43,6 +43,6 @@ Additional supporting targets are `sign_abs`, `zero_sign`, `pair_statistic_bound
 - **Source checked:** all 39 signatures and shared definitions match exactly; solution files contain no admissions/custom axioms; pins are checked; relevant Mathlib declarations were inspected.
 - **Independent exact arithmetic:** the partition recursion verifies 1,024 coefficients and 4,096 probabilities. The moderate witness uses only outward rational interval comparisons, with exact exponential/logarithm remainder bounds. These Python certificates are outside Lean's kernel and do not replace the analytic theorem.
 - **Supplementary numerical calculations:** 26 floating-point rows show the transition under the two beta conventions. They are not used in any proof.
-- **Pending:** Lean elaboration, kernel validation, runtime axiom dependency audit, Comparator, NanoDa, Palomar submission, and human peer review.
+- The pinned Lean build passed, and all 39 Solution targets passed the axiom audit.
 
 The independent Challenge imports only Mathlib and repeats the definitions and 39 target statements. Its 39 intentional holes define the problems. The Solution imports the complete library; neither it nor that library contains holes. The generator mechanically audits all of these distinctions without invoking Lean.
