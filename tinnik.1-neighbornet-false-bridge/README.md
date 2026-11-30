@@ -1,5 +1,7 @@
 # An exact false bridge from a specified NANUQ–Neighbor-Net pipeline
 
+**Question status: Partial. Scoped negative theorem: Claimed.** The broader theoretical behavior beyond level 1 is not settled. The claim is the explicit counterexample for the stated 2007 recurrence and tie convention, supported by exact arithmetic checks and source-reviewed, uncompiled Lean drafts.
+
 **Question:** [`tinnik.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), the behavior beyond level 1 of estimating the tree of blobs by contracting the NANUQ splits graph. The source is [TINNiK (2024)](https://doi.org/10.1186/s13015-024-00266-2).
 
 This directory gives a literal six-taxon **level-3 network under the NMSC with independent inheritance**. Every edge has positive finite length and every quartet is nonanomalous: each absent displayed-quartet topology has lower probability than every displayed topology. Nevertheless, its original categorical NANUQ distance is noncircular.
@@ -7,6 +9,8 @@ This directory gives a literal six-taxon **level-3 network under the NMSC with i
 For the **2007 Neighbor-Net recurrence with the canonical lexicographic convention defined in the paper**, the unique real nonnegative least-squares fit adds the false internal bridge `ce | abdf`, of weight `1/4`. The true internal bridge `ab | cdef` remains. Contracting blobs in a frontier-minimal splits graph therefore returns the wrong tree of blobs. Strict concordance-factor inequalities make this persist on an open positive-parameter neighborhood.
 
 This is a version-specific negative result. Exhausting admissible ties yields four circular orders: two add the false bridge, two recover the correct bridge set. It does not claim failure for every tie rule or a current SplitsTree/phangorn release. It does not settle the whole catalogue question.
+
+A bounded follow-up found that direct quartet validation and contraction overlap existing split-testing and ECToBlob results. Simple taxon-duplication screens did not remove the dependence on ordering. No general corrective algorithm or true-bridge-preservation theorem is claimed; these barriers and the decision to park further work are recorded in [RESEARCH_RECORD.md](RESEARCH_RECORD.md).
 
 ## Deliverables
 

@@ -1,5 +1,7 @@
 # Selection and research record
 
+**Question status: Partial. Scoped negative theorem: Claimed.** The exact six-taxon result is retained. It is not a claimed complete solution of the broad catalogue question.
+
 Draft date: November 29, 2026. Catalogue question: **tinnik.1** (2024), source Background, p. 3 of [TINNiK](https://doi.org/10.1186/s13015-024-00266-2).
 
 ## Scope selected
@@ -46,3 +48,23 @@ Previously worked catalogue routes excluded from this batch included the B-rule,
 - We did not test or prove failure for the revised 2023 recurrence or a vendor release. That would be a separate version-specific investigation.
 - A broad characterization of networks/orderings for which fitted globally compatible splits are genuine bridges remains open. The simple input-consistency filter is verified on this instance only.
 - Compilation, executable axiom audit, Comparator/NanoDa and human review remain to be done. They were not required or attempted for this source-reviewed draft.
+
+## Bounded follow-up reassessment
+
+The original TINNiK Background asks for the theoretical behavior of NANUQ blob contraction on networks more general than level 1. A witness for one explicit 2007 ordering convention answers only part of that question. The revised status is therefore **Partial** for `tinnik.1`, with **Claimed** reserved for the scoped negative theorem and its stated finite certificates.
+
+### Why the obvious corrective route is not new
+
+[Frohn et al. (2025), Lemma 1](https://doi.org/10.1016/j.jcss.2025.103655) already characterizes a network split `A | B` using any fixed anchors `a1 ∈ A`, `b1 ∈ B`: every quartet `a1 a2 | b1 b2`, with `a2 ∈ A \ {a1}`, `b2 ∈ B \ {b1}`, must be a split of the corresponding quarnet. This gives a quadratic test per candidate split. The primary published PDF was rechecked, including its explicit application to tree-of-blobs reconstruction. Repackaging it as a validator for a NANUQ output would not be a new characterization.
+
+The [official MSCquartets ECToBlob vignette](https://cran.r-project.org/web/packages/MSCquartets/vignettes/ECToBlob.html) likewise describes contraction using bipartition, quadripartition or multipartition quartet tests. Its input tree is assumed to refine the true tree of blobs. A new theorem that every relevant NANUQ output preserves all true bridges would be needed before automatically transferring such a guarantee to the present pipeline. Neither the existing circular-metric consistency theorem nor this one-witness result establishes that premise.
+
+### Bounded strengthening screen
+
+We screened all 63 ways to replace a nonempty subset of the original six taxa by cherries, giving 7–12 taxa. Quartet classes with four distinct original taxa were inherited from the exact witness; a duplicated pair was assigned its cherry split. Such classes have a direct positive-parameter NMSC interpretation by taking the cherry stem long enough that its two lineages coalesce with probability greater than two thirds. These were exploratory ordering/NNLS screens, **not new formally verified network theorems**: order selection used exact rational arithmetic, while the screening fits used numerical NNLS.
+
+Each screen retained at least one apparently successful admissible ordering. No tie-independent failure was found. This is a bounded search outcome, not a proof that no such witness exists. No exploratory numerical claim has been added to the 34 Lean targets or promoted to a new theorem.
+
+### Decision and reopening condition
+
+Park further work on this question and move to new untouched questions. Retain the scoped claimed counterexample, clearly labeled as partial progress. Reopen this route only for a substantive new bridge-preservation theorem, a certified example that loses a true bridge or fails for all admissible orderings, or a correction with a guarantee not already supplied by TINNiK, ECToBlob or the known quarnet split tests.

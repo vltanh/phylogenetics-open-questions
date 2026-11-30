@@ -1,5 +1,7 @@
 # Paper, definitions and proof scope
 
+**Catalogue question: Partial. Scoped counterexample theorem: Claimed.** These labels concern the reach of the research result; the Lean status remains source-reviewed and uncompiled.
+
 All 34 Palomar target statements are copied exactly from the corresponding library declaration headers. The Challenge imports only Mathlib and contains a byte-for-byte copy of `Defs.lean` after its import. It imports no solution theorem. The generated Solution proves the same interfaces from the library. `checks/audit_sources.py` checks those source-level properties; it does not run Lean.
 
 | Manuscript claim | Lean targets | Definitions being checked |
