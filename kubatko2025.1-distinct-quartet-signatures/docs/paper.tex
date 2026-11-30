@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\I}{\mathcal I}
+\newcommand{\U}{\mathcal U}
+\title{Counting and pooling distinct quartet likelihood signatures}
+\author{The-Anh Vu-Le\thanks{Research directed by The-Anh Vu-Le; draft mathematics, software,
+and Lean source prepared with OpenAI ChatGPT. No human or Lean-kernel review is claimed.}}
+\date{November 29, 2026\\\small Claimed research draft; Lean source reviewed, not compiled}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a rooted binary species tree with $n$ leaves, let $d(v)$ be the depth of an internal
+vertex and let a quartet signature retain its branching-vertex identities while forgetting
+the selected species names. We prove that the number of signatures is
+\[
+ U(T)=\binom{n-1}{2}+\sum_{v\in\I(T)}\left[\binom{d(v)}2-d(v)\right].
+\]
+The count takes linear time. The signatures, their sample multiplicities, and their four
+disjoint clade slots can be enumerated in $O(n+U(T))$ arithmetic operations. These slots
+allow the 15 JC site-pattern counts to be pooled directly, without enumerating species
+quartets or specimen quartets. A sharp upper bound is $U(T)\leq\binom{n-1}{3}$, attained
+by caterpillars. The result addresses question \texttt{kubatko2025.1} for the symbolic,
+common-population, clock-like model of its source. We supply explicit leaf-pruning Lean
+definitions and proof drafts for each numbered theorem, plus an independent exhaustive
+checker. The executable implementation and operation counts have not been verified by Lean.
+\end{abstract}
+
+\section{The question and the equivalence relation}
+Kubatko, Kong, Webb and Chen \cite{K} ask for a general count and efficient enumeration
+of the distinct quartet subtrees whose data can be pooled in their composite likelihood.
+Their implementation groups quartets after exhaustive enumeration. This is a question
+about shared model parameters, not merely the two unlabelled rooted four-tip shapes.
+
+Let $T$ be a rooted full binary tree. All tips are contemporaneous. Each internal vertex
+has its own formal age parameter. For a four-element leaf subset, prune unused branches,
+suppress vertices with one retained child, retain the identity of each branching vertex,
+and replace the four selected tip names by a common symbol. The result is a \emph{signature}.
+Two subsets are equivalent exactly when their signatures agree. An arbitrary ordering of
+the two children makes this definition and the software canonical; changing that ordering
+induces a bijection of the same classes.
+
+We count symbolic classes, which remain valid during optimization of independently named
+node ages. Accidental numerical equalities of ages can create further equal probability
+vectors at one parameter value and are not used for merging. In particular, this convention
+agrees with the source's worked example even when two named node ages initially coincide.
+With a common population-size parameter and a common clock-like substitution process, the
+quartet probability vector depends only on its rooted shape and its three retained node
+ages, after putting the data into canonical tip order. The same grouping remains valid for
+a shared site-rate mixture. Arbitrary branch-specific population sizes or substitution
+processes require richer signatures and are outside this claim.
+
+\section{Exact signatures and their count}
+Write $S_j(T)$ for the set of signatures with $j$ retained tips, for $j=2,3,4$. There is
+one one-tip signature for every nonempty tree. For a tip, the sets $S_2,S_3,S_4$ are empty.
+If $T=(L,R)$, the disjoint decompositions are
+\begin{align*}
+ S_2(T)&=S_2(L)\sqcup S_2(R)\sqcup\{*\},\\
+ S_3(T)&=S_3(L)\sqcup S_3(R)\sqcup S_2(L)\sqcup S_2(R),\\
+ S_4(T)&=S_4(L)\sqcup S_4(R)\sqcup S_3(L)\sqcup S_3(R)
+          \sqcup\bigl(S_2(L)\times S_2(R)\bigr).
+\end{align*}
+The sum tags record whether the root survives and, if it does, how many tips are selected
+on each side. For example, the final three summands for $S_4$ represent the $3+1$, $1+3$,
+and $2+2$ allocations. A signature lying entirely in one child retains the path identifying
+that child, even though the root is suppressed.
+
+\begin{theorem}[Realization and classification]\label{thm:realize}
+Every element of $S_4(T)$ is realized by a selection of exactly four distinct leaves.
+Every selection of exactly four leaves prunes to an element of $S_4(T)$.
+\end{theorem}
+\begin{proof}
+Represent a selection by a Boolean at every leaf. At an internal vertex merge the two
+child profiles, retaining the root precisely when both profiles are nonempty. Record
+profiles of sizes zero through four and an overflow profile of size at least five.
+Merging profiles has size $\min(a+b,5)$, so induction proves that pruning preserves
+the selected cardinality up to this cutoff. A four-leaf selection therefore has a four-tip
+signature.
+
+For the converse, first realize each two-tip signature: choose a witness in the indicated
+child, or one leaf from each child for the final summand. Realize a three-tip signature by
+the corresponding $3+0$, $0+3$, $2+1$ or $1+2$ choice. Finally realize the five summands
+of $S_4$ by $4+0$, $0+4$, $3+1$, $1+3$ or $2+2$. Child leaf sets are disjoint, and the
+cutoff-size identity proves the witness has exactly four leaves. These are the recursive
+functions and proofs in the Lean source, rather than an assumed correspondence.
+\end{proof}
+
+Let $m(T)=|\I(T)|=n-1$, and put
+\[
+ D(T)=\sum_{v\in\I(T)}d(v),\qquad
+ E(T)=\sum_{v\in\I(T)}\binom{d(v)}2.
+\]
+Depth is zero at the root and increases by one along each edge. All strict ancestors of an
+internal vertex are internal.
+
+\begin{theorem}[Depth formula]\label{thm:depth}
+For every rooted full binary tree,
+\[
+ |S_4(T)|+D(T)=\binom{m(T)}2+E(T).
+\]
+Consequently the formula in the abstract holds for every tree shape, including trees with
+fewer than four leaves, for which the result is zero.
+\end{theorem}
+\begin{proof}
+The decompositions give $|S_2(T)|=m(T)$ and $|S_3(T)|=D(T)$ by induction. To see the
+second identity explicitly, if $T=(L,R)$ then
+\[
+ D(T)=D(L)+D(R)+m(L)+m(R).
+\]
+Also, by $\binom{d+1}{2}=\binom d2+d$,
+\[
+ E(T)=E(L)+E(R)+D(L)+D(R).
+\]
+Apply induction to $L,R$, use the $S_4$ decomposition, and simplify with
+\[
+ \binom{a+b+1}{2}=\binom a2+\binom b2+ab+a+b.
+\]
+This proves the subtraction-free displayed identity, which is the statement used in Lean.
+\end{proof}
+
+\begin{theorem}[Root recurrence]\label{thm:rec}
+For $T=(L,R)$,
+\[
+ |S_4(T)|=|S_4(L)|+|S_4(R)|+|S_3(L)|+|S_3(R)|+|S_2(L)|\,|S_2(R)|.
+\]
+\end{theorem}
+\begin{proof}
+Take cardinalities in the disjoint $S_4$ decomposition. The product counts the $2+2$
+allocation. In particular, a postorder traversal computing the three counts uses a constant
+number of arithmetic operations per vertex.
+\end{proof}
+
+\begin{theorem}[Sharp general upper bound]\label{thm:upper}
+For a tree with $m$ internal vertices, $|S_4(T)|\leq\binom m3$. A caterpillar with $m$
+internal vertices attains equality for every $m\geq0$.
+\end{theorem}
+\begin{proof}
+Induct first to obtain $|S_3(T)|\leq\binom{m(T)}2$, using the same recurrence as for $D$.
+For the four-tip bound, use Theorem~\ref{thm:rec}, the inductive four-tip bounds and the
+three-tip bound. If $a=m(L)$ and $b=m(R)$, the difference between the desired upper bound
+and the resulting bound is
+\[
+ \binom{a+b+1}{3}-\left[\binom a3+\binom b3+\binom a2+\binom b2+ab\right]
+ =b\binom a2+a\binom b2\geq0.
+\]
+For a caterpillar, adjoining a new root with a tip child adds the old three-tip count to
+the four-tip count. The three-tip count is $\binom m2$, and Pascal's identity gives the
+four-tip count $\binom m3$. This is the proof implemented in Lean.
+\end{proof}
+
+\section{Enumeration and data pooling}
+The retained branching vertices have exactly two possible relationships. A balanced
+signature consists of incomparable vertices $v,w$ and their lowest common ancestor $u$.
+A caterpillar signature is a strict ancestor chain $u>v>w$. In the first case the four
+clade slots are $v_L,v_R,w_L,w_R$. In the second they are the child of $u$ off the path to
+$v$, the child of $v$ off the path to $w$, and $w_L,w_R$. Each slot is a nonempty subtree,
+and the four slots are disjoint. Selecting one leaf from each slot realizes exactly that
+signature; every selection in its class is obtained this way.
+
+This description also explains the depth formula directly. Each incomparable pair gives
+one balanced signature, so their number is $\binom m2-D(T)$. Each bottom vertex $w$ gives
+$\binom{d(w)}2$ chains by choosing its two ancestors, giving $E(T)$ caterpillars.
+
+Preorder-index the internal vertices and store the interval of each subtree. For every
+vertex $u$, iterate over the internal vertices in its left interval and its right interval;
+emit one balanced signature per pair. For chains, traverse with the current ancestor path
+and emit one signature for each pair on the path. Each emission is constant work, and
+the intervals and depths take $O(n)$ preprocessing. Total enumeration time is $O(n+U(T))$,
+with $O(n)$ working storage apart from the output. The sharp bound above shows why listing
+all signatures may still require cubic output in a caterpillar; counting does not.
+
+Let $s_x\geq1$ be the number of sampled sequences of species $x$, and write
+$M(A)=\sum_{x\in A}s_x$ for a clade slot $A$. The multiplicity of a signature with slots
+$A,B,C,D$ is $M(A)M(B)M(C)M(D)$, so additional within-species samples do not increase the
+number of symbolic classes.
+
+\begin{theorem}[Four-slot aggregation identity]\label{thm:pool}
+For finite sets $A,B,C,D$ and nonnegative integer weights $f,g,h,k$,
+\[
+ \left(\sum_{a\in A}f(a)\right)\left(\sum_{b\in B}g(b)\right)
+ \left(\sum_{c\in C}h(c)\right)\left(\sum_{d\in D}k(d)\right)
+ =\sum_{a\in A}\sum_{b\in B}\sum_{c\in C}\sum_{d\in D}f(a)g(b)h(c)k(d).
+\]
+\end{theorem}
+\begin{proof}
+Distribute multiplication over each finite sum. The same four distributions constitute
+the Lean proof.
+\end{proof}
+
+At a site, compute the four nucleotide sample counts for every clade by postorder sums.
+For each signature and each of the $4^4$ assignments $(i,j,k,l)$, multiply the four slot
+counts and add the product to its canonical equality-pattern category. Theorem~\ref{thm:pool}
+gives exactly the counts obtained by enumerating all specimen quartets. Summing over sites
+gives the full 15-component sufficient count vector for that signature. We keep all 15
+categories, and explicitly permute tip slots before pooling; changing only the probability
+vector without the data permutation would be incorrect.
+
+With $a=\sum_xs_x$ sampled sequences and alignment length $L$, this takes
+$O(L(a+n+256U(T)))$ arithmetic operations, including reading the input, and avoids a factor
+from repeated specimen quartets. Counts and the symbolic signatures can be reused during
+age optimization on the fixed topology. They must be recomputed or updated after a topology
+change. This software does not supply the likelihood probability formulas or an optimizer.
+
+\section{Verification, scope, and reproducibility}
+The independent checker directly prunes all four-leaf subsets of every unlabelled full
+binary shape through ten tips: 192 shapes and 28,478 species quartets. It compares class
+keys and unequal-sample multiplicities with the output-sensitive algorithm. It also checks
+pooled pattern counts against explicit specimen-quartet enumeration for 45 tree shapes,
+using deterministic generated alignments. These tests establish implementation evidence,
+not a substitute for the proof for arbitrary trees.
+
+All seven count rows in the source supplement \cite{supp} agree. In particular, the
+five-tip source example has three classes with sample multiplicities $8,6,2$; the
+eight-tip caterpillar and balanced tree have $35$ and $15$ classes. The source table's
+eight-tip caterpillar Newick omits one tip; our checker uses the stated eight-tip shape.
+
+The Lean project represents actual leaf subsets by \texttt{Choice}, and suppression by
+\texttt{prune}. Its finite signature types are not assumed to be realizable:
+Theorem~\ref{thm:realize} proves realization and classification. The theorem mapping is:
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Paper & Lean declarations in \texttt{QuartetSignatures}\\
+\midrule
+Theorem 1 & \texttt{quartet\_realization}, \texttt{quartet\_classification}\\
+Theorem 2 & \texttt{quartet\_depth\_formula}\\
+Theorem 3 & \texttt{quartet\_recursion}\\
+Theorem 4 & \texttt{quartet\_upper\_bound}, \texttt{caterpillar\_quartets}\\
+Theorem 5 & \texttt{four\_slot\_product}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The proof source has been reviewed but not compiled. No kernel-verification or Comparator
+success is asserted. The Challenge has theorem placeholders; the implementation and
+Solution have no intentional \texttt{sorry} or extra axioms. Operation counts, Python
+correctness, and the interpretation of the source's statistical model are explanatory
+mathematics and checked software, not additional Lean claims. The Palomar directory supplies
+the Challenge, Solution, Comparator configuration and metadata, ready for the requested
+external build and validation.
+
+The repository audit used base \texttt{0960bcc7} and all 286 pull requests and 307 remote
+branches visible at the audit. It found no previous attempt on this question. The literature
+search checked the source, supplement, linked simulation repository, related quartet
+composite-likelihood work and exact-phrase/formula searches. No later answer to this count
+was found; this is a bounded search, not a proof of priority. Details and queries are in
+\texttt{docs/PRIOR\_WORK.md}. The result is marked \emph{Claimed} pending independent review.
+
+\begin{thebibliography}{9}
+\bibitem{K} L. S. Kubatko, S. Kong, E. Webb and Z. Chen.
+The promise of composite likelihood for species-level phylogenomic inference.
+\emph{Evolutionary Journal of the Linnean Society} 4 (2025), kzaf008.
+\href{https://doi.org/10.1093/evolinnean/kzaf008}{doi:10.1093/evolinnean/kzaf008}.
+\bibitem{supp} Kubatko et al. Supplementary information to \cite{K}, section
+``Number of unique quartets.'' Linked from the article's Supporting Information.
+\bibitem{CK} J. Chifman and L. Kubatko.
+Identifiability of the unrooted species tree topology under the coalescent model with
+time-reversible substitution processes, site-specific rate variation, and invariable sites.
+\emph{Journal of Theoretical Biology} 374 (2015), 35--47.
+\href{https://doi.org/10.1016/j.jtbi.2015.03.006}{doi:10.1016/j.jtbi.2015.03.006}.
+\end{thebibliography}
+\end{document}
