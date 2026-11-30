@@ -8,7 +8,8 @@ from pathlib import Path
 import argparse,json,re
 
 ROOT=Path(__file__).resolve().parents[1]
-MODULES=["Kernel","Spectrum","Recovery","History","Hybrid","Assembly"]
+MODULES=["Kernel","Spectrum","Recovery","History","Hybrid","Assembly",
+         "SequenceRecurrence","SequenceObservation","SequenceLaplace"]
 START=re.compile(r"^(?:@\[[^\n]+\]\n)?[ \t]*(?:(?:noncomputable )?(?:def|abbrev)|structure|inductive|instance|theorem|lemma|namespace|end|variable|open|import|noncomputable section|section)\b",re.M)
 NAME=re.compile(r"^ *(?:theorem|lemma)\s+([^\s({:]+)")
 
@@ -69,6 +70,7 @@ def generate():
     prefix="""\nnamespace SpectralRecoveryChallenge
 
 open SpectralRecovery SpectralRecovery.Kernel SpectralRecovery.History SpectralRecovery.Hybrid
+open SpectralRecovery.Sequence
 open scoped BigOperators
 variable {E : Type*} [Fintype E] [DecidableEq E]
 

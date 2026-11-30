@@ -63,7 +63,7 @@ def main():
     comparator = json.loads((ROOT / 'lean/palomar/SpectralRecovery/comparator.json').read_text())
     expected = ['SpectralRecoveryChallenge.' + t['name'] for t in targets]
     assert comparator['theorem_names'] == expected
-    assert len(set(expected)) == len(expected) == 19
+    assert len(set(expected)) == len(expected) == len(targets)
     assert len(re.findall(r'\bsorry\b', ch)) == len(targets)
     assert comparator['permitted_axioms'] == ['propext', 'Quot.sound', 'Classical.choice']
     assert comparator['definition_names'] == []

@@ -68,3 +68,39 @@ amplitudes and close rates can make exact identifiability statistically weak.
 The present argument provides no stable estimator or uniform finite-sample
 bound in these regimes. Boundary taxon labels outside a single taxon's
 ancestral subgraph also require additional observations.
+
+## Sequence-data continuation
+
+**Catalogue status: Partial. Scoped-result status: Claimed.** The first draft
+used metric genealogy laws. The continuation addresses the original
+sequence-data observable directly under a linked JC model: common clock,
+conditional site independence and one genealogy per block.
+
+The centered match-product identity supplies the kth Laplace sample from k
+linked sites. The new finite-complexity argument compares two actual edge
+families of size at most B. It counts all M≤2B edges with multiplicity, clears
+one positive linear denominator per edge, and obtains 2M endpoint terms of
+degree M−1. Their literal forward filters give order at most 2M²≤8B². Hence a
+single block law of length 8B²−1 determines all moments and, by classical
+Hausdorff uniqueness, the coalescence-time law. The existing spectral theorem
+then gives the network. The root stem is included in B.
+
+This establishes a fixed finite block length for population-law
+identifiability. It does not give a finite-locus topology accuracy guarantee
+or an efficient numerical inversion algorithm. A common unknown global
+mutation rate is absorbed into the time unit; topology and inheritance remain
+identified and only the common absolute scale is lost.
+
+Additional primary sources checked:
+
+- [Lohse, Harrison and Barton (2011), DOI 10.1534/genetics.111.129569](https://doi.org/10.1534/genetics.111.129569): established coalescent generating-function/Laplace likelihood methods for linked sequence blocks. The observation transform is credited.
+- [Bhaskar and Song (2014), DOI 10.1214/14-AOS1264](https://doi.org/10.1214/14-AOS1264): finite-complexity demographic identifiability from finitely many Laplace samples. Finite-sample transform identifiability as a strategy is credited; the present argument uses actual network endpoint terms.
+- [Hausdorff (1921), DOI 10.1007/BF01378337](https://doi.org/10.1007/BF01378337): compact-interval moment uniqueness, used as standard background.
+- [Hoeffding (1963), DOI 10.1080/01621459.1963.10500830](https://doi.org/10.1080/01621459.1963.10500830): standard bounded-prefix-score concentration and the stated union bound.
+
+No same arbitrary-DAG, fixed linked-block bound was found in this bounded
+review. Novelty remains provisional. The coordinating agent independently
+wrote the forward-filter module; the owner reviewed it and wrote the literal
+JC and actual-edge clearing modules. Two peer agents reviewed the mathematical
+sequence implication, and the coordinator and one peer independently checked
+all three source modules. No Lean compilation is implied.

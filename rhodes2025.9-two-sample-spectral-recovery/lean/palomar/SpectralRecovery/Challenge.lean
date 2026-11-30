@@ -154,11 +154,123 @@ abbrev EdgeGeometry := ℝ × ℝ × Option ℝ
 def ExpEdge.geometry (e : ExpEdge) : EdgeGeometry := (e.rate, e.birth, e.death)
 end SpectralRecovery
 end AssemblyModel
+
+noncomputable section SequenceRecurrenceModel
+namespace SpectralRecovery.Sequence
+abbrev Sequence := ℕ → ℝ
+def delta (x : ℝ) (f : Sequence) : Sequence :=
+  fun k => f (k + 1) - x * f k
+def applyFactors : List ℝ → Sequence → Sequence
+  | [], f => f
+  | x :: xs, f => delta x (applyFactors xs f)
+def deltaPower (x : ℝ) (n : ℕ) (f : Sequence) : Sequence :=
+  applyFactors (List.replicate n x) f
+def affineMul (a b : ℝ) (f : Sequence) : Sequence :=
+  fun k => (a + b * (k : ℝ)) * f k
+def factorProduct (x : ℝ) : List (ℝ × ℝ) → Sequence
+  | [] => fun k => x ^ k
+  | (a, b) :: fs => affineMul a b (factorProduct x fs)
+structure ExpTerm where
+  node : ℝ
+  coeff : ℝ
+  factors : List (ℝ × ℝ)
+def ExpTerm.value (t : ExpTerm) : Sequence :=
+  fun k => t.coeff * t.node ^ k *
+    (t.factors.map (fun p => p.1 + p.2 * (k : ℝ))).prod
+def ExpTerm.annihilator (t : ExpTerm) : List ℝ :=
+  List.replicate (t.factors.length + 1) t.node
+def termSum : List ExpTerm → Sequence
+  | [] => 0
+  | t :: ts => fun k => t.value k + termSum ts k
+def totalFactors : List ExpTerm → List ℝ
+  | [] => []
+  | t :: ts => t.annihilator ++ totalFactors ts
+end SpectralRecovery.Sequence
+end SequenceRecurrenceModel
+
+noncomputable section SequenceObservationModel
+open scoped BigOperators
+namespace SpectralRecovery.Sequence
+def jcPairProbability (z : ℝ) (a b : Fin 4) : ℝ :=
+  if a = b then (1 + 3*z)/16 else (1-z)/16
+def matchProbability (z : ℝ) (b : Bool) : ℝ :=
+  if b then (1 + 3*z)/4 else 3*(1-z)/4
+def matchScore (b : Bool) : ℝ := if b then 1 else -(1/3)
+def binaryWords : ℕ → List (List Bool)
+  | 0 => [[]]
+  | n+1 => (binaryWords n).map (false :: ·) ++ (binaryWords n).map (true :: ·)
+def patternProbability (z : ℝ) : List Bool → ℝ
+  | [] => 1
+  | b :: w => matchProbability z b * patternProbability z w
+def patternScore : List Bool → ℝ
+  | [] => 1
+  | b :: w => matchScore b * patternScore w
+def conditionalMoment (z : ℝ) (n : ℕ) : ℝ :=
+  ((binaryWords n).map fun w => patternProbability z w * patternScore w).sum
+end SpectralRecovery.Sequence
+end SequenceObservationModel
+
+noncomputable section SequenceLaplaceModel
+namespace SpectralRecovery.Sequence
+structure LaplacePiece where
+  rate : ℝ
+  leftCoeff : ℝ
+  leftNode : ℝ
+  rightCoeff : ℝ
+  rightNode : ℝ
+def LaplacePiece.sample (p : LaplacePiece) (k : ℕ) : ℝ :=
+  (p.leftCoeff * p.leftNode^k - p.rightCoeff * p.rightNode^k) /
+    ((k:ℝ) + p.rate)
+def sampleSum : List LaplacePiece → Sequence
+  | [] => 0
+  | p :: ps => fun k => p.sample k + sampleSum ps k
+def commonDenominator : List LaplacePiece → Sequence
+  | [] => fun _ => 1
+  | p :: ps => fun k => ((k:ℝ) + p.rate) * commonDenominator ps k
+def endpointFactors : List LaplacePiece → List (ℝ × ℝ)
+  | [] => []
+  | p :: ps => (p.rate,1) :: endpointFactors ps
+def prependFactor (r : ℝ) (t : ExpTerm) : ExpTerm :=
+  { t with factors := (r,1) :: t.factors }
+def clearedTerms : List LaplacePiece → List ExpTerm
+  | [] => []
+  | p :: ps =>
+      ⟨p.leftNode, p.leftCoeff, endpointFactors ps⟩ ::
+      ⟨p.rightNode, -p.rightCoeff, endpointFactors ps⟩ ::
+      (clearedTerms ps).map (prependFactor p.rate)
+def negatePiece (p : LaplacePiece) : LaplacePiece :=
+  { p with leftCoeff := -p.leftCoeff, rightCoeff := -p.rightCoeff }
+def pieceFromEdge (ν : ℝ) (e : ExpEdge) : LaplacePiece where
+  rate := e.rate / ν
+  leftCoeff := (e.amplitude/ν) * Real.exp (-e.rate*e.birth)
+  leftNode := Real.exp (-ν*e.birth)
+  rightCoeff := match e.death with
+    | none => 0
+    | some d => (e.amplitude/ν) * Real.exp (-e.rate*d)
+  rightNode := match e.death with
+    | none => 1
+    | some d => Real.exp (-ν*d)
+def edgeLaplaceIntegralFormula (ν : ℝ) (e : ExpEdge) (k : ℕ) : ℝ :=
+  e.amplitude / (e.rate + ν*(k:ℝ)) *
+    (Real.exp (-(e.rate+ν*(k:ℝ))*e.birth) -
+      match e.death with
+      | none => 0
+      | some d => Real.exp (-(e.rate+ν*(k:ℝ))*d))
+def profileSamples (ν : ℝ) (es : List ExpEdge) : Sequence :=
+  sampleSum (es.map (pieceFromEdge ν))
+def rescaledEdge (ν : ℝ) (e : ExpEdge) : ExpEdge where
+  rate := e.rate / ν
+  birth := ν * e.birth
+  death := e.death.map (fun d => ν*d)
+  amplitude := e.amplitude / ν
+end SpectralRecovery.Sequence
+end SequenceLaplaceModel
 -- END SHARED DEFINITIONS
 
 namespace SpectralRecoveryChallenge
 
 open SpectralRecovery SpectralRecovery.Kernel SpectralRecovery.History SpectralRecovery.Hybrid
+open SpectralRecovery.Sequence
 open scoped BigOperators
 variable {E : Type*} [Fintype E] [DecidableEq E]
 
@@ -328,6 +440,66 @@ theorem at_most_three_rate_jump_detected {n : ℕ} (hn : n ≤ 3)
     (∑ i : Fin n, c i) ≠ 0 ∨
     (∑ i : Fin n, c i * λ i) ≠ 0 ∨
     (∑ i : Fin n, c i * λ i ^ 2) ≠ 0 := by
+  sorry
+
+/-- Lemma 7: actual JC pair kernel gives the match marginal. -/
+theorem jc_pair_match_marginal (z : ℝ) (s : Bool) :
+    (∑ a : Fin 4, ∑ b : Fin 4,
+      if decide (a = b) = s then jcPairProbability z a b else 0) =
+      matchProbability z s := by
+  sorry
+
+/-- Lemma 7: literal linked-block score expectation. -/
+theorem linked_score_moment (z : ℝ) (n : ℕ) : conditionalMoment z n = z^n := by
+  sorry
+
+/-- Equation 7: known-clock conditional Laplace sample. -/
+theorem conditional_laplace_sample (ν t : ℝ) (k : ℕ) :
+    conditionalMoment (Real.exp (-ν*t)) k = Real.exp (-(ν*(k:ℝ))*t) := by
+  sorry
+
+/-- Section 5: observed linked score has absolute value at most one. -/
+theorem pattern_score_bound (w : List Bool) : |patternScore w| ≤ 1 := by
+  sorry
+
+/-- Lemma 8: monic filter recurrence propagates prefix zeros. -/
+theorem factors_zero_of_prefix (xs : List ℝ) (f : Sequence)
+    (hf : applyFactors xs f = 0)
+    (hinit : ∀ k < xs.length, f k = 0) : f = 0 := by
+  sorry
+
+/-- Lemma 8: derived endpoint annihilator has order at most 8B squared. -/
+theorem bounded_endpoint_zero (B M : ℕ) (ts : List ExpTerm)
+    (hM : M ≤ 2 * B) (hcount : ts.length ≤ 2 * M)
+    (hdeg : ∀ t ∈ ts, t.factors.length < M)
+    (hinit : ∀ k < 8 * B * B, termSum ts k = 0) : termSum ts = 0 := by
+  sorry
+
+/-- Lemma 8: literal endpoint fractions give the cleared sequence. -/
+theorem clearing_identity (ps : List LaplacePiece)
+    (hpos : ∀ p ∈ ps, 0 < p.rate) (k : ℕ) :
+    commonDenominator ps k * sampleSum ps k = termSum (clearedTerms ps) k := by
+  sorry
+
+/-- Equation 8: actual edge records give normalized endpoint samples. -/
+theorem edge_sample_integral_formula (ν : ℝ) (e : ExpEdge)
+    (hν : 0 < ν) (he : 0 < e.rate) (k : ℕ) :
+    (pieceFromEdge ν e).sample k = edgeLaplaceIntegralFormula ν e k := by
+  sorry
+
+/-- Theorem 9 finite core: first 8B squared profile samples determine all samples. -/
+theorem finite_profile_laplace_extension (B : ℕ) (ν : ℝ)
+    (es fs : List ExpEdge) (hν : 0 < ν)
+    (he : es.length ≤ B) (hf : fs.length ≤ B)
+    (her : ∀ e ∈ es, 0 < e.rate) (hfr : ∀ f ∈ fs, 0 < f.rate)
+    (hinit : ∀ k < 8*B*B, profileSamples ν es k = profileSamples ν fs k) :
+    profileSamples ν es = profileSamples ν fs := by
+  sorry
+
+/-- Corollary 10 finite core: one global unknown clock preserves normalized edge samples. -/
+theorem rescaled_edge_sample (ν : ℝ) (e : ExpEdge) (hν : 0 < ν) (k : ℕ) :
+    (pieceFromEdge 1 (rescaledEdge ν e)).sample k =
+      (pieceFromEdge ν e).sample k := by
   sorry
 
 end SpectralRecoveryChallenge

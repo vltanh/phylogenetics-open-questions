@@ -73,8 +73,18 @@ Namespaces below are under `SpectralRecovery` unless stated otherwise.
 | Theorem 4 | `Hybrid.pair_inheritance_injective` | The two diagonal transition factors identify the parameters jointly. |
 | Corollary 5 | `leafwise_geometry_assembly` | Unique global edge matching and preservation of all leaf memberships follow from local matching, rate separation and leaf coverage. |
 | Corollary 6 | `at_most_three_rate_jump_detected` | A nonzero combination of at most three distinct rates has a nonzero zeroth, first or second power moment. |
+| Lemma 7 | `Sequence.jc_pair_match_marginal` | Summing the literal sixteen stationary JC pair probabilities gives the match/mismatch kernel. |
+| Lemma 7 | `Sequence.linked_score_moment` | Summing the actual conditionally independent binary block law times its product score gives the kth power of the shared contrast. |
+| Equation (7) | `Sequence.conditional_laplace_sample` | The known-clock contrast gives exp(−νkt) exactly. |
+| Section 5 | `Sequence.pattern_score_bound` | Every linked product score has absolute value at most one. |
+| Lemma 8 | `Sequence.factors_zero_of_prefix` | A literal product of forward filters and a zero prefix force the entire sequence to vanish. |
+| Lemma 8 | `Sequence.bounded_endpoint_zero` | At most 2M affine-geometric terms of degree below M, with M≤2B, are determined by their first 8B² values. The annihilator is derived. |
+| Lemma 8 | `Sequence.clearing_identity` | The actual endpoint fractions multiplied by the positive common denominator equal the explicitly constructed cleared terms. |
+| Equation (8) | `Sequence.edge_sample_integral_formula` | Normalized endpoint samples from actual `ExpEdge` records equal the elementary exponential integral formula, including infinite death. |
+| Theorem 9 finite core | `Sequence.finite_profile_laplace_extension` | Two actual edge families of at most B edges each have all Laplace samples equal if their first 8B² samples agree. |
+| Corollary 10 finite core | `Sequence.rescaled_edge_sample` | Multiplying endpoint ages by ν and dividing the rate and amplitude by ν leaves normalized actual endpoint samples unchanged. |
 
-All 19 headers are copied verbatim from the implementation into Challenge and
+All 29 headers are copied verbatim from the implementation into Challenge and
 Solution. Challenge imports only Mathlib and contains independently copied
 model definitions, with no implementation theorem proofs. Solution imports
 the library and supplies the exact proof terms through the selected theorems.
@@ -106,6 +116,54 @@ than packaged as a second global smoothness formalization.
 
 ## Standard background and explicit limits
 
+### Sequence observation and finite determination
+
+`SequenceObservation.lean` starts from the actual sixteen stationary-root JC
+pair probabilities, aggregates match indicators, enumerates all binary linked
+patterns, and computes their product-score expectation. Its definition uses a
+single shared contrast for all sites; it does not average a fresh genealogy
+independently at each site. `conditional_laplace_sample` then substitutes the
+exponential clock contrast. Integration of this finite conditional identity
+against the genealogy law is ordinary finite linearity of expectation and is
+explained in the manuscript, not represented by a new continuous probability
+space in Lean.
+
+`SequenceLaplace.lean` constructs normalized endpoint fractions from actual
+`ExpEdge` records, and proves their equality to the displayed elementary
+integral formula. The continuous improper integral itself is standard
+background. Each endpoint's remaining denominator factors are constructed
+explicitly. The source proves the clearing identity, positive denominator,
+exact endpoint count and factor-count bound. It compares unknown edge families
+with repeated rates across alternatives and includes a zero upper-endpoint
+coefficient for the infinite root stem.
+
+`SequenceRecurrence.lean` proves the affine-times-geometric annihilation rule,
+commutation of forward filters, annihilation of their finite sum and monic
+prefix uniqueness. Thus the final finite-to-all-sample theorem does not assume
+an annihilating recurrence or the desired future equality.
+
+Theorem 9 combines these exact finite statements with classical Hausdorff
+uniqueness on [0,1] and the already established network theorem. The paper gives
+the polynomial-approximation proof of the measure interface and cites its
+classical source. It is **not** a complete Lean theorem about probability-law
+equality. The almost-sure finiteness of T follows in the model from its positive
+root-stem rate; nonnegative actual event ages place exp(−νT) in (0,1]. The
+network assumptions, known fixed mutation rate and one genealogy per linked
+block are stated in the manuscript rather than silently dropped.
+
+For Corollary 10, `rescaledEdge` implements the change to mutation-time units.
+The source proves equality of the actual endpoint samples at normalized clock
+one. The continuous density change-of-variables and preservation of the finite
+model under a common time rescaling are given directly in the paper. A common
+unknown constant is allowed here; varying clocks are not.
+
+The O(mL) prefix-moment calculation and union-Hoeffding bound are standard
+statistical consequences of the proved score bound and conditional identity.
+No separate Lean concentration theorem or finite-locus network guarantee is
+claimed.
+
+### Coalescent and spectral background
+
 The continuous NMSC probability space, consistency of marginal sampling, the
 exponential waiting-time interpretation and the known-clock conversion from
 metric genealogy to coalescence time are cited model background. The package
@@ -122,6 +180,7 @@ a known epoch and a finite component bound. The theorem comparing arbitrary
 finite networks does not require that bound.
 
 No claim covers general equal-rate networks, simultaneous events, arbitrary
-time-varying demography, finite-sequence recovery, unknown mutation mixtures
-or stable finite-sample estimation. The IICR obstruction in the paper explains
-why the comparison class cannot simply be dropped.
+time-varying demography, unknown mutation mixtures or stable finite-locus
+network estimation. Theorem 9 concerns exact laws of a specified finite linked
+block in a bounded class. The IICR obstruction explains why the comparison
+class cannot simply be dropped.

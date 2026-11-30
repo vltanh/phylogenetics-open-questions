@@ -1,5 +1,9 @@
 # Two-sample spectral recovery of ancestral phylogenetic networks
 
+**Catalogue status: Partial. Scoped-result status: Claimed.** The broad question
+is not declared solved. The manuscript's reconstruction claims apply to the
+stated separated constant-rate class; all Lean proofs remain uncompiled drafts.
+
 **Question:** `rhodes2025.9`, from Section 7.3 of Rhodes, Baños, Xu and Ané,
 [Identifying circular orders for blobs in phylogenetic networks](https://doi.org/10.1016/j.aam.2024.102804).
 
@@ -10,6 +14,20 @@ positive constant coalescent rates that are different on every edge, and
 nondegenerate inheritance probabilities. The result allows arbitrary network
 level and size. It recovers event ages, edge rates, inheritance probabilities,
 and the local correlation of the two inheritance choices.
+
+The sequence-data extension removes the need to observe metric genealogies.
+With a common known Jukes–Cantor clock, conditionally independent sites sharing
+one genealogy per locus, and at most **B ancestral population edges per
+candidate, including the root stem**, the exact population distribution of a
+linked block of **8B²−1 sites** determines the same network and parameters.
+The proof derives a finite recurrence from the actual edgewise Laplace terms.
+No finite number of realised loci or stable numerical reconstruction is
+guaranteed. Empirical prefix products estimate all required moments in O(mL)
+arithmetic operations for m loci of length L, with a standard concentration
+bound stated in the paper.
+If the mutation rate is one unknown global positive constant, topology and
+inheritance parameters remain identifiable; event ages and coalescent rates
+are identified in mutation-time units, up to the common absolute scale.
 
 The key observation is that every active ancestral edge contributes a positive
 exponential component to the pair-time density. Its distinct rate labels that
@@ -30,7 +48,8 @@ multiple-sampling examples.
 
 - `docs/paper.tex`, `docs/paper.pdf`: manuscript, including all assumptions,
   the model-to-spectrum argument, reconstruction theorem, all-leaf assembly,
-  and event detection using the first three one-sided density derivatives.
+  event detection using the first three one-sided density derivatives, and
+  fixed finite linked-block sequence identifiability.
 - `lean/SpectralRecovery/`: complete Lean source proof drafts.
 - `lean/palomar/SpectralRecovery/`: independent Challenge definitions,
   matching Solution, Comparator configuration and v0.4 metadata.
@@ -39,6 +58,8 @@ multiple-sampling examples.
 - `checks/spectral_decoder.py`: exact algebraic Prony stage for a known epoch.
 - `checks/verify.py`: independent rational pair-state enumeration and
   reconstruction checks.
+- `checks/verify_sequence.py`: exact JC linked-pattern moments, physical
+  population-chain Laplace profiles, denominator clearing and annihilators.
 - `checks/audit_sources.py`: source-interface, dependency and metadata audit.
 - `RESEARCH_RECORD.md`, `SELECTION.md`, `VERIFICATION.md`: novelty review,
   selection rationale and verification status.
@@ -49,6 +70,7 @@ From this directory, with the packages in `checks/requirements.txt` installed:
 
 ```bash
 python checks/verify.py
+python checks/verify_sequence.py
 python checks/audit_sources.py
 python checks/spectral_decoder.py
 ```
@@ -58,6 +80,11 @@ transitions, 30 hybrid inversions and 102 recovered edge intervals. Another
 180 rational cases check the parameter inverse, including independent and
 common inheritance. These finite checks are independent evidence, not a proof
 of the arbitrary-size theorem.
+
+The sequence checks cover 1,275 patterns, 40 conditional and eight mixed
+moments, six physical profiles, 288 clearing samples and six annihilators
+with order up to 72. Repeated rates, repeated nodes, zero endpoint coefficients
+and the infinite root stem are included.
 
 The decoder receives exact algebraic samples on a **known event-free interval**
 and a component bound. It is not a finite-data estimator, event-location solver,
@@ -70,7 +97,8 @@ procedure has exact population-law access and makes no uniform sample claim.
 executable axiom audit, Comparator/NanoDa acceptance, external submission or
 human peer review is claimed. There are no admissions or custom axioms in the
 implementation or Solution. The independent Challenge deliberately contains
-one target hole for each of its 19 statements.
+one target hole for each of its 29 statements. The library supplies 130
+theorem/lemma source drafts.
 
 The toolchain is Lean `v4.37.0-rc1`; the lockfile pins Mathlib to
 `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` and pins its transitive dependencies.
@@ -89,8 +117,11 @@ Run `python lean/scripts/sync_palomar.py --check` after source changes to verify
 that the independent model and all interfaces remain synchronized.
 
 The model-to-spectrum bridge is proved for literal chronological edge
-histories. A separate continuous probability-space implementation and a parser
-from an external graph format are outside the package; see `COVERAGE.md`.
+histories. The sequence modules prove the actual finite JC identity, endpoint
+normalization and finite-to-all Laplace sample extension. A separate continuous
+probability-space implementation, Hausdorff measure-uniqueness formalization
+and parser from an external graph format are outside the package. The paper
+supplies and credits those standard interfaces; see `COVERAGE.md`.
 
 ## Attribution
 

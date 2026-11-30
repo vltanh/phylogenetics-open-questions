@@ -5,6 +5,7 @@ import SpectralRecovery.Main
 namespace SpectralRecoveryChallenge
 
 open SpectralRecovery SpectralRecovery.Kernel SpectralRecovery.History SpectralRecovery.Hybrid
+open SpectralRecovery.Sequence
 open scoped BigOperators
 variable {E : Type*} [Fintype E] [DecidableEq E]
 
@@ -175,5 +176,65 @@ theorem at_most_three_rate_jump_detected {n : ℕ} (hn : n ≤ 3)
     (∑ i : Fin n, c i * λ i) ≠ 0 ∨
     (∑ i : Fin n, c i * λ i ^ 2) ≠ 0 := by
   exact SpectralRecovery.at_most_three_rate_jump_detected hn λ c hλ hc
+
+/-- Lemma 7: actual JC pair kernel gives the match marginal. -/
+theorem jc_pair_match_marginal (z : ℝ) (s : Bool) :
+    (∑ a : Fin 4, ∑ b : Fin 4,
+      if decide (a = b) = s then jcPairProbability z a b else 0) =
+      matchProbability z s := by
+  exact SpectralRecovery.Sequence.jc_pair_match_marginal z s
+
+/-- Lemma 7: literal linked-block score expectation. -/
+theorem linked_score_moment (z : ℝ) (n : ℕ) : conditionalMoment z n = z^n := by
+  exact SpectralRecovery.Sequence.linked_score_moment z n
+
+/-- Equation 7: known-clock conditional Laplace sample. -/
+theorem conditional_laplace_sample (ν t : ℝ) (k : ℕ) :
+    conditionalMoment (Real.exp (-ν*t)) k = Real.exp (-(ν*(k:ℝ))*t) := by
+  exact SpectralRecovery.Sequence.conditional_laplace_sample ν t k
+
+/-- Section 5: observed linked score has absolute value at most one. -/
+theorem pattern_score_bound (w : List Bool) : |patternScore w| ≤ 1 := by
+  exact SpectralRecovery.Sequence.pattern_score_bound w
+
+/-- Lemma 8: monic filter recurrence propagates prefix zeros. -/
+theorem factors_zero_of_prefix (xs : List ℝ) (f : Sequence)
+    (hf : applyFactors xs f = 0)
+    (hinit : ∀ k < xs.length, f k = 0) : f = 0 := by
+  exact SpectralRecovery.Sequence.factors_zero_of_prefix xs f hf hinit
+
+/-- Lemma 8: derived endpoint annihilator has order at most 8B squared. -/
+theorem bounded_endpoint_zero (B M : ℕ) (ts : List ExpTerm)
+    (hM : M ≤ 2 * B) (hcount : ts.length ≤ 2 * M)
+    (hdeg : ∀ t ∈ ts, t.factors.length < M)
+    (hinit : ∀ k < 8 * B * B, termSum ts k = 0) : termSum ts = 0 := by
+  exact SpectralRecovery.Sequence.bounded_endpoint_zero B M ts hM hcount hdeg hinit
+
+/-- Lemma 8: literal endpoint fractions give the cleared sequence. -/
+theorem clearing_identity (ps : List LaplacePiece)
+    (hpos : ∀ p ∈ ps, 0 < p.rate) (k : ℕ) :
+    commonDenominator ps k * sampleSum ps k = termSum (clearedTerms ps) k := by
+  exact SpectralRecovery.Sequence.clearing_identity ps hpos k
+
+/-- Equation 8: actual edge records give normalized endpoint samples. -/
+theorem edge_sample_integral_formula (ν : ℝ) (e : ExpEdge)
+    (hν : 0 < ν) (he : 0 < e.rate) (k : ℕ) :
+    (pieceFromEdge ν e).sample k = edgeLaplaceIntegralFormula ν e k := by
+  exact SpectralRecovery.Sequence.edge_sample_integral_formula ν e hν he k
+
+/-- Theorem 9 finite core: first 8B squared profile samples determine all samples. -/
+theorem finite_profile_laplace_extension (B : ℕ) (ν : ℝ)
+    (es fs : List ExpEdge) (hν : 0 < ν)
+    (he : es.length ≤ B) (hf : fs.length ≤ B)
+    (her : ∀ e ∈ es, 0 < e.rate) (hfr : ∀ f ∈ fs, 0 < f.rate)
+    (hinit : ∀ k < 8*B*B, profileSamples ν es k = profileSamples ν fs k) :
+    profileSamples ν es = profileSamples ν fs := by
+  exact SpectralRecovery.Sequence.finite_profile_laplace_extension B ν es fs hν he hf her hfr hinit
+
+/-- Corollary 10 finite core: one global unknown clock preserves normalized edge samples. -/
+theorem rescaled_edge_sample (ν : ℝ) (e : ExpEdge) (hν : 0 < ν) (k : ℕ) :
+    (pieceFromEdge 1 (rescaledEdge ν e)).sample k =
+      (pieceFromEdge ν e).sample k := by
+  exact SpectralRecovery.Sequence.rescaled_edge_sample ν e hν k
 
 end SpectralRecoveryChallenge
