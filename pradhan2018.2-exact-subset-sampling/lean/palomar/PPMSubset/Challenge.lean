@@ -1,5 +1,6 @@
 import PPMSubset.Defs
 import PPMSubset.CyclicTransportDefs
+import PPMSubset.ProfileDefs
 
 open scoped BigOperators
 open PPMSubset
@@ -161,6 +162,59 @@ theorem cyclic_self_reduction_uniform {n : ℕ}
       1 / (completions (TreeValid a Finset.univ) : ℚ) := by
   sorry
 
+
 end CyclicTargets
+section ProfileTargets
+open PPMSubset.Profile
+local instance (P : Prop) : Decidable P := Classical.propDecidable P
+variable {γ σ : Type*} [Fintype γ] [DecidableEq γ]
+
+theorem two_profile_equivalence (u v : σ → ℚ) (H : TwoProfiles u v) :
+    Nonempty (Trees (α := by
+  sorry
+
+theorem assemble_parts (u v : σ → ℚ) (H : TwoProfiles u v)
+    (p : α ⊕ β → Option (α ⊕ β)) (hp : Feasible (twoFreq u v) p) :
+    assemble (topPart p) (bottomPart p) = p := by
+  sorry
+
+theorem root_capacity_card (u v : σ → ℚ) (g : β → Option β) :
+    RootCapacity u v g ↔ ∀ s, ((Roots g).card : ℚ) * v s ≤ u s := by
+  sorry
+
+theorem two_profile_count (u v : σ → ℚ) (H : TwoProfiles u v) :
+    Fintype.card (Trees (α := by
+  sorry
+
+theorem zero_graft_equivalence (f : Option α → σ → ℚ)
+    (hn : ∀ a s, 0 ≤ f (some a) s) (hpos : ∀ a, ∃ s, 0 < f (some a) s) :
+    Nonempty (Trees (α := by
+  sorry
+
+theorem joinZero_parts (f : Option α → σ → ℚ)
+    (hn : ∀ a s, 0 ≤ f (some a) s) (hpos : ∀ a, ∃ s, 0 < f (some a) s)
+    (p : α ⊕ β → Option (α ⊕ β)) (hp : Feasible (zeroExtension f) p) :
+    joinZero (topPart p) (fun b => p (.inr b)) = p := by
+  sorry
+
+theorem zero_graft_count (f : Option α → σ → ℚ)
+    (hn : ∀ a s, 0 ≤ f (some a) s) (hpos : ∀ a, ∃ s, 0 < f (some a) s) :
+    Fintype.card (Trees (α := by
+  sorry
+
+theorem full_profile_equivalence (u v : σ → ℚ) (H : TwoProfiles u v) :
+    Nonempty (Trees (α := by
+  sorry
+
+theorem full_profile_count (u v : σ → ℚ) (H : TwoProfiles u v) :
+    Fintype.card (Trees (α := by
+  sorry
+
+theorem full_profile_uniform_mass (u v : σ → ℚ) (H : TwoProfiles u v) :
+    ((1 : ℚ) / Fintype.card (Chains α)) *
+      (1 / Fintype.card (Bundles (β := by
+  sorry
+
+end ProfileTargets
 end
 end PPMSubsetChallenge

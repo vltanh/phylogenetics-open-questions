@@ -13,6 +13,11 @@ root-component restriction/gluing bijection. The sampling
 proof was strengthened to define completion counts on actual feasible parent
 maps, prove positivity and terminal count one, and identify each next-prefix
 count with its corresponding choice class. No human referee review is claimed.
+Two independent agents also reviewed the new actual two-profile chain/bundle
+decomposition, zero-graft bijection, both inverse laws, and product cardinalities.
+The production sampler's Lah weights, permutation/cut multiplicities, and weighted
+Prüfer cancellation were separately reviewed. A source transport orientation was
+corrected during review. No compilation was used for this review.
 
 The formal development does not assume the main coefficient identity, parent/tree
 bridge, sampling probabilities, or separation counts as hypotheses. These are
@@ -52,6 +57,16 @@ combined required-edge, forbidden-edge, and exact-child-set test with a nonzero
 original root checks four exact restricted probabilities and ten generated
 trees. See `checks/cyclic-verification-results.json`.
 
+`python3 checks/verify_two_profiles.py` independently enumerates all parent maps
+on 52 frequency instances and checks 5,637 exact per-tree probabilities, along
+with 260 generated samples validated by a separate bounded-walk/child-sum
+routine. Twelve weighted-Prüfer cases enumerate every code and every positive
+endpoint choice, checking 1,792 exact forest probabilities. There are also 210
+Lah-recurrence cases and three unsupported-input rejections. A table-free
+30,000-mutation instance counted, sampled, and passed the linear validator;
+its exact count has 385,653 bits. No timing claim is attached to this example.
+See `checks/two-profile-verification-results.json`.
+
 `python3 checks/static_audit.py` verifies exact Challenge/Solution target
 signatures, the definition-only Challenge imports, target/configuration
 agreement, absent proof holes outside Challenge, metadata against the bundled
@@ -75,3 +90,10 @@ Arithmetic-operation bounds and bit-size accounting are mathematical analysis
 in the paper. Python control-flow refinement, the matrix-factorization theorem
 from the published sources, and the geometric expected-waiting-time formula
 are outside the Lean target set, as stated in the paper's correspondence section.
+For the structural extension, the actual finite PPM/tree/chain/bundle/zero-forest
+bijections and count products are Lean targets. Classical Lah numbers, Cayley
+and rooted-forest closed counts, list/Prüfer coding, and the stochastic-program
+refinement are not. `full_profile_uniform_mass` is a reciprocal-cardinality
+identity, not a formal probability-distribution theorem. The fixed-profile-count
+generating-function checkpoint is retained separately and has no claimed Lean
+formalization.

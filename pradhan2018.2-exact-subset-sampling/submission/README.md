@@ -18,11 +18,17 @@ After extraction, use `lean` as the project path, or use
 | Lean/Mathlib version | `v4.37.0-rc1` |
 | Allowed standard axioms | `propext`, `Quot.sound`, `Classical.choice` |
 
-Challenge imports `PPMSubset.Defs` and `PPMSubset.CyclicTransportDefs`, both
-definition modules. Solution imports the substantive
+Challenge imports `PPMSubset.Defs`, `PPMSubset.CyclicTransportDefs`, and
+`PPMSubset.ProfileDefs`, all definition modules. Solution imports the substantive
 development and restates the Challenge targets with identical signatures.
 Definitions are shared directly, so no copied-definition exceptions are needed.
 `lean/scripts/Audit.lean` is provided for a later axiom audit.
+
+The structural continuation adds actual two-profile tree/chain/bundle and
+zero-graft equivalences, inverse laws, and their count products. The classical
+Lah/Prüfer closed formulas and stochastic-program refinement are clearly outside
+the formal targets. A larger fixed-profile-count generating-function route is
+included only as a labelled checkpoint, not a claimed theorem or formalization.
 
 Run `python3 checks/package.py` from the question directory to regenerate
 `submission.zip`, `submission.sha256`, and `manifest.json`. The archive excludes

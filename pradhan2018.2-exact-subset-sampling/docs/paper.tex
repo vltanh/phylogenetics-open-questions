@@ -26,9 +26,13 @@ a root-component convolution removes cyclic components and gives
 $O(n^3 3^n)$ counting and $O(n^5 3^n)$ sampling bounds.
 A single-sample family forces the published rejection sampler to use $n!$
 proposals in expectation despite having exactly one feasible tree.
+For any number of samples but at most two distinct nonzero frequency profiles,
+we also obtain a polynomial-time exact sampler retaining every mutation label.
+An actual tree--chain--bundle bijection reduces the positive core to bounded
+Lah numbers; an independent zero-graft forest handles arbitrarily many zeros.
 The method applies classical ranked subset convolution, not a new transform.
-The catalogue question remains \textbf{Partial}: the algorithms are exponential,
-and practical scaling beyond modest mutation counts is not established.
+The catalogue question remains \textbf{Partial}: the unrestricted algorithms
+are exponential, and scalable sampling for general profiles is not established.
 \end{abstract}
 
 \section{Question, previous work, and precise scope}
@@ -52,6 +56,19 @@ trees and evaluates noisy-data likelihoods \cite{R19}; it does not supply the
 subset-counting bound proved here. Recent ensemble analyses study how extra
 constraints change degeneracy \cite{MSB26}. Our local-filter theorem is narrower
 than arbitrary constraints coupling different parts of a tree.
+
+The structural specialization in Section~\ref{s:profiles} retains all labelled
+mutations with repeated profiles. Earlier PPM work permits identical columns
+to be collapsed for reconstruction \cite{EK15}. That preprocessing alone is not
+a uniform labelled sampler: frequencies $(1,1/2,1/2)$ have three feasible trees,
+including a two-child star, so expanding the repeated profile into one chain
+omits a solution. We credit the classical Lah enumeration and rooted-forest
+formula \cite{MRW19,G21}; the new structural statement identifies their exact
+role in the PPM solution set. A focused search for repeated-profile PPM counting,
+Lah formulas, and generating-function samplers found no earlier instance of this
+specialization. Two \emph{profiles} can occur across any number of samples;
+the two-\emph{sample} hardness in \cite{QPE19} does not constrain the number of
+distinct profiles and is consistent with this result.
 
 We first develop the faster ancestry-DAG algorithm; Section~\ref{s:cyclic}
 removes its acyclicity assumption. Let $V=\{0,1,\ldots,n\}$ consist of
@@ -309,6 +326,176 @@ recurrence, transports both active-subset counts to the generic M\"obius identit
 and specializes the sampling theorem to the actual root-reaching tree predicate. Loop refinement and the arithmetic-operation analysis remain
 mathematical/executable validation rather than additional Lean targets.
 
+\section{A polynomial class: two positive profiles and arbitrary zeros}\label{s:profiles}
+This section concerns the original sum-condition model, with no additional
+label-dependent edge or child-set restrictions. Profiles are exact vectors;
+no numerical tolerance or clustering is applied. Let $u,v$ be distinct nonzero
+nonnegative profiles with $v_s\leq u_s$ for every sample $s$. Let $A$ contain
+$a\geq1$ vertices with profile $u$, including the specified root $r$, and let
+$B$ contain $b\geq1$ vertices with profile $v$. Define
+\[
+ d=\min_{s:v_s>0}\left\lfloor\frac{u_s}{v_s}\right\rfloor\geq1.
+\]
+The coordinatewise sum condition permits exactly $\ell\leq d$ simultaneous
+lower-profile children of a top-profile parent.
+
+\begin{theorem}[Two-profile structural bijection]\label{t:profiles}
+Feasible rooted PPM trees on $A\cup B$ are in bijection with pairs consisting of
+a directed chain through all of $A$, starting at $r$, and an unordered bundle
+of $\ell$ nonempty directed chains partitioning $B$, where
+$1\leq\ell\leq\min(b,d)$. The first vertex of every lower chain has the terminal
+top vertex as its parent. In particular, if $\mathcal C(A,r)$ is the set of
+such top chains and $\mathcal L_{\leq d}(B)$ the set of bounded lower bundles,
+\[
+ |\mathcal T_{u,v}|=|\mathcal C(A,r)|\,|\mathcal L_{\leq d}(B)|.
+\]
+\end{theorem}
+\begin{proof}
+The sum condition implies the individual edge inequality: a child's profile is
+at most its parent's, since all other contributions are nonnegative. A lower
+vertex therefore cannot parent a top vertex, because some coordinate of $u$
+strictly exceeds the corresponding coordinate of $v$. All ancestors of a top
+vertex are top vertices. Also, no parent can have two top children: a coordinate
+with $u_s>0$ would require $2u_s\leq u_s$. Thus the root-connected top subgraph
+is one chain through all of $A$, with a unique terminal vertex.
+
+A lower vertex has at most one lower child, by the same argument at a coordinate
+with $v_s>0$. Deleting the top vertices leaves a disjoint bundle of paths,
+because parent paths in the original tree reach the root and cannot cycle.
+Each path's first vertex must have a top parent. A nonterminal top parent already
+has a top child, and adding a lower child would require
+$u_s+v_s\leq u_s$ at a coordinate with $v_s>0$. Consequently every lower path
+attaches to the terminal top vertex. Its sum condition is precisely
+$\ell v_s\leq u_s$ for every $s$, equivalent to $\ell\leq d$.
+Conversely, assembling any such chain and bundle produces a rooted tree.
+Every nonterminal vertex has one child of its own profile, lower leaves have
+none, and the terminal top vertex meets the stated capacity bound. Hence all
+sum conditions hold. Extraction and assembly are inverse on actual parent maps.
+\end{proof}
+
+\begin{theorem}[Zero-graft product]\label{t:zeros}
+Let $P$ be any set of $q\geq1$ positive-profile vertices containing the root,
+and let $Z$ be a set of $z$ zero-profile vertices. Let $\mathcal T(P)$ be the
+feasible rooted trees on the positive core. Let $\mathcal G(P,Z)$ consist of
+parent maps on $Z$ with parents in $P\cup Z$ such that every zero vertex's
+parent path reaches $P$. These maps retain the identity of every endpoint in
+$P$. Then deletion and grafting give a bijection
+\[
+ \mathcal T(P\cup Z)\simeq\mathcal T(P)\times\mathcal G(P,Z).
+\]
+The forest factor depends only on the labelled sets $P,Z$, not on the chosen
+positive tree or its profile values.
+\end{theorem}
+\begin{proof}
+A zero vertex cannot parent a positive vertex: at some coordinate the child's
+frequency is positive but its parent's frequency is zero. Thus restricting a
+feasible tree to $P$ preserves the positive vertices' root paths. Removing zero
+children changes no sum condition. The remaining parent choices on $Z$ form
+exactly a forest reaching $P$; a zero component cannot contain a cycle.
+Conversely, join any feasible positive tree to any such forest. Zero paths first
+reach $P$ and then follow the positive tree to the root, so the result is a tree.
+Zero children contribute nothing and zero parents have only zero children,
+which verifies every sum condition. The two restrictions recover the original
+pair, proving both inverse identities rather than merely equating counts.
+\end{proof}
+
+\begin{corollary}[Full structural product]\label{t:fullprofiles}
+For the two positive profiles above and any labelled zero set $Z$, there is an
+actual bijection
+\[
+ \mathcal T(A\cup B\cup Z)\simeq
+   (\mathcal C(A,r)\times\mathcal L_{\leq d}(B))\times\mathcal G(A\cup B,Z).
+\]
+The cardinality is the product of these three finite cardinalities. Taking the
+product of their reciprocal cardinalities gives the reciprocal tree cardinality.
+\end{corollary}
+\begin{proof}
+Compose the preceding two bijections. Cardinality preserves products and
+bijections; the reciprocal identity follows by multiplication.
+\end{proof}
+
+\paragraph{Classical enumeration and the closed count.}
+There are $(a-1)!$ root-fixed top chains. The classical unsigned Lah number
+counts partitions of $b$ labels into $\ell$ nonempty ordered lists
+\cite[Section 5.2]{MRW19}:
+\[
+ L(b,\ell)=\frac{b!}{\ell!}\binom{b-1}{\ell-1}.
+\]
+Indeed, permute the $b$ labels, select $\ell-1$ of the $b-1$ gaps as cuts, then
+forget the order of the resulting lists. Each unordered bundle has exactly
+$\ell!$ such representations. The classical rooted-forest count is
+\cite[Section 3.1, equation (3.21)]{G21}
+\[
+ G(q,z)=\begin{cases}1,&z=0,\\q(q+z)^{z-1},&z>0.\end{cases}
+\]
+For completeness, contract the positive set to one sink in a zero forest.
+The result is a tree on the sink and $z$ zero labels. If its sink degree is $k$,
+there are $q^k$ choices of positive endpoints. In its Pr\"ufer code, the sink
+occurs $k-1$ times. Weighting each occurrence by $q$, every zero occurrence by
+one, and the tree by one further factor $q$, the sum of all length-$(z-1)$
+codes is $q(q+z)^{z-1}$. This also handles $z=1$ via the empty code.
+Combining these classical evaluations with the structural product yields
+\begin{equation}\label{two-count}
+ K=(a-1)!\left(\sum_{\ell=1}^{\min(b,d)}
+       \frac{b!}{\ell!}\binom{b-1}{\ell-1}\right)G(a+b,z).
+\end{equation}
+For a single nonzero profile, replace the parenthesized sum by one. For an
+all-zero instance with $N\geq2$ observed vertices, every labelled tree is
+feasible, and the specified-root count is the classical Cayley number
+$N^{N-2}$; a one-vertex instance has count one. A dominating observed root is
+necessary; the executable rejects an invalid root or more than two nonzero
+profiles. These classical closed enumerations and their Pr\"ufer/list-code
+proofs are not additional Lean targets. The new formal targets establish the
+actual PPM structural equivalences and finite-cardinality products they evaluate.
+
+\paragraph{An exact sampler without subset tables.}
+Permute the nonroot top labels uniformly. Choose $\ell$ with integer weight
+$L(b,\ell)$, permute the lower labels uniformly, and choose $\ell-1$ gaps
+uniformly. Ignore the order of the resulting paths and attach their first
+vertices to the top chain's end. The $\ell!$ representations above show that
+each positive tree has probability
+\[
+ \frac1{(a-1)!}\,
+ \frac{L(b,\ell)}{\sum_j L(b,j)}\,
+ \frac{\ell!}{b!\binom{b-1}{\ell-1}}
+ =\frac1{(a-1)!\sum_j L(b,j)}.
+\]
+Independently, generate a Pr\"ufer code of length $z-1$ in which the contracted
+sink is drawn with probability $q/(q+z)$ and each zero label with probability
+$1/(q+z)$. Decode the tree and replace each edge to the sink by an independently
+uniform positive endpoint. A given forest whose contracted sink degree is $k$
+then has probability
+$q^{k-1}(q+z)^{-(z-1)}q^{-k}=1/G(q,z)$.
+The structural bijection therefore gives exactly $1/K$ probability to every
+feasible labelled PPM tree. One-profile and all-zero cases use the corresponding
+chain or ordinary Pr\"ufer sampler. These are algorithmic probability arguments,
+not a claimed Lean formalization of Python randomness.
+
+The Lah weights can be built with $O(b)$ exact integer operations using
+$L(b,1)=b!$ and
+\[
+ L(b,\ell+1)=L(b,\ell)\frac{b-\ell}{\ell(\ell+1)}.
+\]
+For $N=a+b+z$ and $m$ samples, frequency preprocessing costs $O(mN)$ rational
+operations, and weight/count preparation uses $O(N)$ integer operations.
+A draw uses $O(N+z\log(z+1))$ elementary operations and exact-random-integer
+calls with the heap-based Pr\"ufer decoder. Auxiliary storage is $O(N)$ integers
+in addition to the frequency matrix; counts have $O(N\log N)$ bits.
+Thus the complete specialization has polynomial bit complexity with standard
+exact arithmetic and random-bit primitives. No proposed PPM tree is rejected.
+Additional label-dependent restrictions can destroy the product and are handled
+by the earlier general algorithms, not silently by this specialization.
+
+The executable was compared with exhaustive parent-map enumeration on 52
+frequency instances, including several samples, zero coordinates, nonzero
+root indices, and empty profile classes. All 5,637 exact per-tree probabilities
+agreed with the uniform law. A separate enumeration of weighted Pr\"ufer codes
+and endpoint choices checked 1,792 exact forest probabilities. The table-free
+implementation also counted, sampled, and validated an instance with 10,000
+mutations of each profile $1$, $1/3$, and $0$; its count has 385,653 bits.
+This is a reproducible structural regression, not a broad empirical scaling
+comparison with other inference tools.
+
 \section{Formal correspondence and verification}
 Lean and Mathlib are pinned to \texttt{v4.37.0-rc1}. The files, including the separate cyclic root-component module, contain complete
 proof-script drafts with no admitted proofs in the mathematical library or
@@ -340,6 +527,15 @@ Active-subset count transport & \texttt{Cyclic.ACount\_parentCount},
 \texttt{Cyclic.BCount\_parentCount}, \texttt{Cyclic.ACount\_mobius},
 \texttt{Cyclic.BCount\_mobius} \\
 General-graph uniformity & \texttt{Cyclic.cyclic\_self\_reduction\_uniform} \\
+Theorem~\ref{t:profiles} & \texttt{Profile.twoProfileEquiv},
+\texttt{Profile.two\_profile\_equivalence}, \texttt{Profile.assemble\_parts},
+\texttt{Profile.root\_capacity\_card}, \texttt{Profile.two\_profile\_count} \\
+Theorem~\ref{t:zeros} & \texttt{Profile.zeroGraftEquiv},
+\texttt{Profile.zero\_graft\_equivalence}, \texttt{Profile.joinZero\_parts},
+\texttt{Profile.zero\_graft\_count} \\
+Corollary~\ref{t:fullprofiles} & \texttt{Profile.fullProfileEquiv},
+\texttt{Profile.full\_profile\_equivalence}, \texttt{Profile.full\_profile\_count},
+\texttt{Profile.full\_profile\_uniform\_mass} \\
 Local abundance and marginals & \texttt{abundance\_nonnegative\_iff},
 \texttt{completion\_partition}, \texttt{edge\_marginal} \\
 \bottomrule
@@ -353,13 +549,25 @@ program refinement are not additional Lean targets. The independent tests compar
 against all increasing parent maps, evaluate the exact rational probability of
 every generated tree in small instances, test nonmonotone local constraints,
 and reproduce the factorial example.
+For the new structural specialization, the Lean types are actual root-reaching
+parent maps with the original rational sum conditions. Chains and bundles are
+root-reaching maps with singleton child fibers, not assumed counting kernels.
+The zero-graft maps preserve every positive attachment label. Both extraction
+and reconstruction inverse laws are proved. The final uniform-mass target is
+the reciprocal-cardinality identity; classical Lah/Pr\"ufer evaluations, the
+list coding, and the stochastic program are explicitly outside the formal targets.
 
 \section{What remains open}
 The DAG implementation rejects repeated profiles and the separate general-graph
-implementation handles them using Theorem~\ref{t:cyclic}. The broader practical
+implementation handles them using Theorem~\ref{t:cyclic}. Section~\ref{s:profiles}
+settles exact polynomial-time counting and sampling for the unrestricted
+two-nonzero-profile class, with arbitrarily many labels and zeros. The broader practical
 sampling problem, noisy-frequency sampling, and global biological side
 constraints remain open within this package. Exponential storage limits these
-methods to modest numbers of mutations or mutation clusters. No empirical
+general methods to modest numbers of mutations or mutation clusters. A retained
+research checkpoint derives multivariate generating functions for a fixed number
+of positive profiles, but that extension is not a theorem or formal target of
+this manuscript. No empirical
 advantage over every existing exact method is claimed. These boundaries are why
 the result is marked \textbf{Partial} for the original catalogue question.
 
@@ -386,5 +594,17 @@ Constraints on the perfect phylogeny mixture model and their effect on reducing
 degeneracy. \href{https://arxiv.org/abs/2512.24930}{arXiv:2512.24930} (2025);
 IEEE Transactions on Computational Biology and Bioinformatics (2026),
 \href{https://doi.org/10.1109/TCBBIO.2026.3726506}{doi:10.1109/TCBBIO.2026.3726506}.
+\bibitem{EK15} M. El-Kebir, L. Oesper, H. Acheson-Field, and B. J. Raphael.
+Reconstruction of clonal trees and tumor composition from multi-sample sequencing data.
+Bioinformatics 31 (2015), i62--i70.
+\href{https://doi.org/10.1093/bioinformatics/btv261}{doi:10.1093/bioinformatics/btv261}.
+\bibitem{MRW19} I. Mez\H{o}, J. L. Ram\'irez, and C.-Y. Wang.
+On generalized derangements and some orthogonal polynomials.
+Integers 19 (2019), A6, Section 5.2.
+\href{https://math.colgate.edu/~integers/t6/t6.pdf}{Author/journal PDF}.
+\bibitem{G21} T. Gilmore.
+Trees, forests, and total positivity: I. $q$-trees and $q$-forests matrices.
+Electronic Journal of Combinatorics 28(3) (2021), P3.54, Section 3.1.
+\href{https://doi.org/10.37236/10465}{doi:10.37236/10465}.
 \end{thebibliography}
 \end{document}

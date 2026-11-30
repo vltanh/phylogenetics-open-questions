@@ -48,7 +48,7 @@ def main():
     assert config['definition_names'] == []
     assert config['enable_nanoda'] is True
     assert set(config['permitted_axioms']) == {'propext', 'Quot.sound', 'Classical.choice'}
-    assert re.findall(r'^import\s+(.+)$', challenge, re.M) == ['PPMSubset.Defs', 'PPMSubset.CyclicTransportDefs']
+    assert re.findall(r'^import\s+(.+)$', challenge, re.M) == ['PPMSubset.Defs', 'PPMSubset.CyclicTransportDefs', 'PPMSubset.ProfileDefs']
     assert re.findall(r'^import\s+(.+)$', (LEAN / 'PPMSubset/Defs.lean').read_text(), re.M) == ['Mathlib']
     assert 'import PPMSubset.Challenge' not in solution
     assert (LEAN / 'lean-toolchain').read_text().strip() == 'leanprover/lean4:v4.37.0-rc1'
@@ -66,7 +66,7 @@ def main():
         source_sigs.update(signatures(p.read_text()))
     assert all(source_sigs[n] == sig for n, sig in cs.items())
     for n in cs:
-        assert re.search(r'exact PPMSubset\.(?:Cyclic\.)?' + n + r'\b', solution)
+        assert re.search(r'exact PPMSubset\.(?:(?:Cyclic|Profile)\.)?' + n + r'\b', solution)
     try:
         import yaml
         import jsonschema
@@ -92,7 +92,7 @@ def main():
         'kernel_axiom_audit': 'not_run',
         'comparator': 'not_run',
         'nanoda': 'not_run',
-        'scope': 'DAG and general-graph development, all local modules, matching Solution',
+        'scope': 'DAG, general graphs, actual two-profile and zero-graft equivalences; all local modules and matching Solution',
     }
     (BASE / 'checks/static-audit-results.json').write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result, indent=2))

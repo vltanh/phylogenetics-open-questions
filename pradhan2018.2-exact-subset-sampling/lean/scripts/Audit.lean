@@ -29,3 +29,13 @@ import PPMSubset.Solution
 #print axioms PPMSubsetChallenge.BCount_mobius
 #print axioms PPMSubsetChallenge.ACount_mobius
 #print axioms PPMSubsetChallenge.cyclic_self_reduction_uniform
+#print axioms PPMSubsetChallenge.two_profile_equivalence
+#print axioms PPMSubsetChallenge.assemble_parts
+#print axioms PPMSubsetChallenge.root_capacity_card
+#print axioms PPMSubsetChallenge.two_profile_count
+#print axioms PPMSubsetChallenge.zero_graft_equivalence
+#print axioms PPMSubsetChallenge.joinZero_parts
+#print axioms PPMSubsetChallenge.zero_graft_count
+#print axioms PPMSubsetChallenge.full_profile_equivalence
+#print axioms PPMSubsetChallenge.full_profile_count
+#print axioms PPMSubsetChallenge.full_profile_uniform_mass

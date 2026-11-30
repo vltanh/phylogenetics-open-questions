@@ -41,6 +41,18 @@ CYCLIC = [
     ('CyclicTransport', 'ACount_mobius', '(a := a) (S := S)'),
     ('CyclicTransport', 'cyclic_self_reduction_uniform', 'a p hp'),
 ]
+PROFILE = [
+    ('ProfileTwo', 'two_profile_equivalence', 'u v H'),
+    ('ProfileTwo', 'assemble_parts', 'u v H p hp'),
+    ('ProfileTwo', 'root_capacity_card', 'u v g'),
+    ('ProfileTwo', 'two_profile_count', 'u v H'),
+    ('ProfileZero', 'zero_graft_equivalence', 'f hn hpos'),
+    ('ProfileZero', 'joinZero_parts', 'f hn hpos p hp'),
+    ('ProfileZero', 'zero_graft_count', 'f hn hpos'),
+    ('ProfileZero', 'full_profile_equivalence', 'u v H'),
+    ('ProfileZero', 'full_profile_count', 'u v H'),
+    ('ProfileZero', 'full_profile_uniform_mass', 'u v H'),
+]
 
 
 def main():
@@ -52,15 +64,27 @@ noncomputable section
 variable {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
 
 '''
-    challenge = 'import PPMSubset.Defs\nimport PPMSubset.CyclicTransportDefs\n' + header
-    solution = 'import PPMSubset.Separation\nimport PPMSubset.CyclicTransport\n' + header
-    for targets, namespace in ((DAG, 'PPMSubset'), (CYCLIC, 'PPMSubset.Cyclic')):
+    challenge = 'import PPMSubset.Defs\nimport PPMSubset.CyclicTransportDefs\nimport PPMSubset.ProfileDefs\n' + header
+    solution = 'import PPMSubset.Separation\nimport PPMSubset.CyclicTransport\nimport PPMSubset.ProfileZero\n' + header
+    for targets, namespace in ((DAG, 'PPMSubset'), (CYCLIC, 'PPMSubset.Cyclic'),
+                               (PROFILE, 'PPMSubset.Profile')):
         if targets is CYCLIC:
             extra = '''
 section CyclicTargets
 open PPMSubset.Cyclic
 local instance (P : Prop) : Decidable P := Classical.propDecidable P
 variable {a : Option α → Finset α → Prop} {S : Finset α}
+
+'''
+            challenge += extra
+            solution += extra
+        if targets is PROFILE:
+            extra = '''
+end CyclicTargets
+section ProfileTargets
+open PPMSubset.Profile
+local instance (P : Prop) : Decidable P := Classical.propDecidable P
+variable {γ σ : Type*} [Fintype γ] [DecidableEq γ]
 
 '''
             challenge += extra
@@ -72,11 +96,11 @@ variable {a : Option α → Finset α → Prop} {S : Finset α}
             sig = 'theorem ' + name + m[1].rstrip()
             challenge += sig + ' := by\n  sorry\n\n'
             solution += sig + ' := by\n  exact ' + namespace + '.' + name + ' ' + args + '\n\n'
-    challenge += 'end CyclicTargets\nend\nend PPMSubsetChallenge\n'
-    solution += 'end CyclicTargets\nend\nend PPMSubsetChallenge\n'
+    challenge += 'end ProfileTargets\nend\nend PPMSubsetChallenge\n'
+    solution += 'end ProfileTargets\nend\nend PPMSubsetChallenge\n'
     (PALOMAR / 'Challenge.lean').write_text(challenge)
     (PALOMAR / 'Solution.lean').write_text(solution)
-    names = ['PPMSubsetChallenge.' + t[1] for t in DAG + CYCLIC]
+    names = ['PPMSubsetChallenge.' + t[1] for t in DAG + CYCLIC + PROFILE]
     config = {'challenge_module': 'PPMSubset.Challenge',
               'solution_module': 'PPMSubset.Solution',
               'theorem_names': names, 'definition_names': [],
@@ -85,7 +109,7 @@ variable {a : Option α → Finset α → Prop} {S : Finset α}
     (PALOMAR / 'comparator.json').write_text(json.dumps(config, indent=2) + '\n')
     (LEAN / 'scripts/Audit.lean').write_text('import PPMSubset.Solution\n\n' +
                                           '\n'.join('#print axioms ' + n for n in names) + '\n')
-    (LEAN / 'PPMSubset.lean').write_text('import PPMSubset.Separation\nimport PPMSubset.CyclicTransport\n')
+    (LEAN / 'PPMSubset.lean').write_text('import PPMSubset.Separation\nimport PPMSubset.CyclicTransport\nimport PPMSubset.ProfileZero\n')
     print('Generated', len(names), 'identical target signatures')
 
 
