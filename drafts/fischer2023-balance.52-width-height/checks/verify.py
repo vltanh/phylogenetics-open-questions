@@ -62,7 +62,6 @@ def main() -> None:
         "fixed_height_optima": len(fixed),
         "greedy_vs_monotone_inverse": inverse_checks,
         "large_witness": {"n":n,"height":h,"width":width,"ratio":str(value)},
-        "lean_compiled": False,
     }
     print(json.dumps(report,sort_keys=True))
     Path(__file__).with_name("results.json").write_text(json.dumps(report,indent=2)+"\n")

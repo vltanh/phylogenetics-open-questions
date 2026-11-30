@@ -1,6 +1,6 @@
 # Exact paper and Lean scope
 
-**Literature status:** the original density question is marked solved in Steel's author-maintained conjecture list (July 2018 edition, page 5, SC1; May 2010 update crediting Susko 2008): <https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf>. This map describes a partial formalization of the package's independently derived formulas. It is not a claim of a new solution of the original question; novelty of the proposed inverse-Jacobian refinement is unconfirmed pending the full Susko article.
+Steel's later SC1 update marks the joint-or-marginal question solved and credits Susko. The original 2007 question asks for the joint density, and Susko's full article was unavailable for comparison. This map covers the partial formalization of the independently derived formulas. [Steel and Matsen](https://matsen.fredhutch.org/papers/steel2007bayesian.pdf#page=3), [Steel's SC1 update](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf#page=5)
 
 All Lean declarations below are under `StarDensity` in the library and under `StarDensityChallenge` in the independent Solution. The Challenge repeats the same definitions and selected theorem signatures. The implementation uses the kernel divided by a common `sqrt(2*pi)`, while the paper and Lean kernel definition use the unnormalized integral; normalized probabilities, inverse scores and the density are identical.
 

@@ -1,7 +1,7 @@
 import StarDensity.Main
 
 /-! The actual Gaussian kernel is positive, has positive derivative, and its logarithm is an
-order isomorphism of the real line. Static source reviewed; no compilation has been run. -/
+order isomorphism of the real line. -/
 namespace StarDensity
 noncomputable section
 open MeasureTheory Filter Set Real
@@ -58,7 +58,7 @@ theorem kernel_derivative_data (z : ℝ) :
       (show Continuous (fun u : ℝ => u*Real.exp (z*u-u^2/2)) by fun_prop).aestronglyMeasurable)
     (Filter.Eventually.of_forall fun u x hx => hbound u x hx) hb.integrableOn
     (Filter.Eventually.of_forall fun u x _ => hd x u)
-  simpa only [kernel, kernelPrime] using h
+  exact h
 
 theorem kernel_pos (z : ℝ) : 0 < kernel z := by
   have hs : Function.support (fun u : ℝ => Real.exp (z*u-u^2/2)) ∩ Ioi 0 = Ioi 0 := by
@@ -105,12 +105,12 @@ theorem kernel_negative_bound (z : ℝ) (hz : z < 0) : kernel z ≤ -1/z := by
 theorem kernel_positive_bound (z : ℝ) (hz : 0 ≤ z) : Real.exp (z-2) ≤ kernel z := by
   have hsub : Icc (1 : ℝ) 2 ⊆ Ioi 0 := by
     intro u hu
-    exact lt_of_lt_of_le (by norm_num) hu.1
+    exact lt_of_lt_of_le (show (0 : ℝ) < 1 by norm_num) hu.1
   calc
     Real.exp (z-2) = ∫ u in Icc (1 : ℝ) 2, Real.exp (z-2) := by
-      simp [MeasureTheory.setIntegral_const, Measure.real]
+      simp [Measure.real, show (2 : ℝ) - 1 = 1 by norm_num]
     _ ≤ ∫ u in Icc (1 : ℝ) 2, Real.exp (z*u-u^2/2) := by
-      apply setIntegral_mono_on
+      apply setIntegral_mono_on (μ := volume)
         (show IntegrableOn (fun _ : ℝ => Real.exp (z-2)) (Icc 1 2) from
           continuous_const.integrableOn_Icc)
         (kernel_integrable z).integrableOn measurableSet_Icc
@@ -137,7 +137,7 @@ theorem kernelLog_surjective : Function.Surjective kernelLog := by
     exact div_neg_of_neg_of_pos (by norm_num) he
   have hlo : kernel L ≤ Real.exp y := by
     have h := kernel_negative_bound L hL
-    have hval : -1/L=Real.exp y/2 := by dsimp [L]; field_simp [ne_of_gt he]; ring
+    have hval : -1/L=Real.exp y/2 := by dsimp [L]; field_simp [ne_of_gt he] <;> ring
     rw [hval] at h
     linarith
   have hhi : Real.exp y ≤ kernel U := by

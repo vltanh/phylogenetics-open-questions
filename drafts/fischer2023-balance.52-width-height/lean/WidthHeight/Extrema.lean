@@ -2,7 +2,7 @@ module
 
 public import WidthHeight.Capacity
 import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic.Nlinarith
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 @[expose] public section
@@ -28,17 +28,7 @@ theorem linear_le_pow (k : ℕ) : k+1≤2^k := by
   | succ k ih => rw [pow_succ,Nat.mul_two]; omega
 
 theorem two_pow_strict (a b : ℕ) (lt : a<b) : 2^a<2^b := by
-  induction b generalizing a with
-  | zero => omega
-  | succ b ih =>
-    by_cases eq : a=b
-    · subst a
-      have p := Nat.two_pow_pos b
-      rw [pow_succ,Nat.mul_two]
-      omega
-    · have smaller := ih a (by omega)
-      rw [pow_succ,Nat.mul_two]
-      omega
+  exact Nat.pow_lt_pow_right (by decide : 1 < (2 : ℕ)) lt
 
 theorem width_le_level_capacity (t : Binary) (d : ℕ) : width t d≤2^d := by
   cases d with
@@ -201,15 +191,15 @@ theorem ratio_maximizers_last_levels (k n : ℕ) (lo : 2^k<n) (hi : n≤2^(k+1))
     refine ⟨ht,?_⟩
     have two : d=k+1 ∨ d=k := by omega
     rcases two with rfl | rfl <;> simp_all
-  · rintro ⟨ht,at⟩
+  · rintro ⟨ht,atDepth⟩
     have upper := (simultaneous_extrema k n lo hi).2 t nt
     refine ⟨ht,?_⟩
-    rcases at with last | penultimate
+    rcases atDepth with last | penultimate
     · have lower := width_le_peak t (k+1); omega
     · have lower := width_le_peak t k; omega
 
 theorem penultimate_peak (k n : ℕ) (lo : 2^k<n) (t : Binary)
-    (at : width t k=2*top k n) : 2*top k n=2^k := by
+    (atDepth : width t k=2*top k n) : 2*top k n=2^k := by
   have lower := top_large k n lo
   have upper := width_le_level_capacity t k
   omega

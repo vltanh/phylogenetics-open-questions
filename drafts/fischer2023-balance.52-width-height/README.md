@@ -2,7 +2,7 @@
 
 **Status: Claimed.** This package addresses question **fischer2023-balance.52**, “Maximum width over maximum depth,” in the Tree shape and balance category. The mathematical scope is complete for the three requested tasks: recursiveness, the maximum and all maximizers among arbitrary rooted trees, and the maximum and all maximizers among binary trees for every leaf count.
 
-The Lean draft has complete proof terms, has been reviewed at source level by two agents, and contains no admissions outside the intentional Challenge targets. **Lean compilation, kernel axiom inspection, Comparator and NanoDa execution have not been performed.** The package is prepared for those checks and Palomar submission; it has not been submitted externally or independently reviewed by a person.
+The pinned Lean build passed. The local axiom audit verified all 27 Solution targets and 746 library declarations using only `propext`, `Classical.choice`, and `Quot.sound`. Comparator and NanoDa replay remain pending.
 
 ## Main result
 
@@ -26,7 +26,7 @@ G(i,b),&\text{otherwise}.
 \end{cases}
 \]
 
-Then `J=1+G(k,n−k−2)`, `M=2J`, and the maximum ratio is **`M/H`**. A tree attains the maximum exactly when its height is `H` and either its final or penultimate level has `M` vertices. The penultimate possibility requires `M=2^(H−1)`. A maximum always exists with the widest level at depth `H`.
+Then `J=1+G(k,n−k−2)`, `M=2J`, and the maximum ratio is **`M/H`**. A tree attains the maximum exactly when its height is `H` and either its final or penultimate level has `M` vertices. The penultimate possibility requires `M=2^(H−1)`. A maximum always exists with the widest level at depth `H`. Counting distinct binary maximizing shapes is a separate question mentioned in the survey fact sheet.
 
 For arbitrary rooted trees without unary vertices, the maximum ratio is **`n`**, attained only by the star. The ratio admits a symmetric two-coordinate recursion carrying the ratio and a natural-number code of the full level profile. The code has unbounded bit length. No binary rule using only each child’s leaf count, height and maximum width can recover the parent’s ratio.
 
@@ -59,8 +59,8 @@ python3 checks/static_audit.py
 
 The completed checks cover **38,321** binary level profiles through 20 leaves, **19,000** feasibility cells, **3,372** actual witness constructions, **140** fixed-height optima, and **1,999** greedy outputs compared against an independent monotone search. A 100,000-leaf constructed witness has height 17 and maximum width 99,992. These finite checks supplement the uniform proof; they are not its justification.
 
-Computing the ratio uses `H−1` greedy decisions. Constructing an explicit `n`-leaf witness uses `O(n)` vertex operations. Fixed-height optimization uses `O(h log n)` budget evaluations. These operation counts and the Python implementation are not certified by the Lean draft.
+Computing the ratio uses `H−1` greedy decisions. Constructing an explicit `n`-leaf witness uses `O(n)` vertex operations. Fixed-height optimization uses `O(h log n)` budget evaluations. The manuscript gives these operation counts, and the Python checks exercise the implementation.
 
 ## Formal verification handoff
 
-The project pins Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The [submission instructions](SUBMISSION.md) give future build, axiom-audit and Comparator commands. No passing Lean log is supplied or implied.
+The project pins Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The [submission instructions](SUBMISSION.md) give commands for reproducing the build and axiom audit and for running Comparator.

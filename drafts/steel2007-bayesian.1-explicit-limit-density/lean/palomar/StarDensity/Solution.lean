@@ -44,11 +44,10 @@ def kernelSlope (z : ℝ) : ℝ := kernelPrime z / kernel z
 theorem scalarSum_strictMono (g : ℝ ≃o ℝ) (a b c : ℝ) :
     StrictMono (scalarSum g a b c) := by
   intro x y hxy
-  have h₁ := g.symm.strictMono (add_lt_add_right hxy a)
-  have h₂ := g.symm.strictMono (add_lt_add_right hxy b)
-  have h₃ := g.symm.strictMono (add_lt_add_right hxy c)
-  dsimp [scalarSum]
-  linarith
+  have h₁ := g.symm.strictMono (add_lt_add_left hxy a)
+  have h₂ := g.symm.strictMono (add_lt_add_left hxy b)
+  have h₃ := g.symm.strictMono (add_lt_add_left hxy c)
+  exact add_lt_add (add_lt_add h₁ h₂) h₃
 
 theorem scalarSum_continuous (g : ℝ ≃o ℝ) (a b c : ℝ) :
     Continuous (scalarSum g a b c) := by
@@ -171,8 +170,8 @@ theorem prob1_partial_x (f₁ f₂ f₃ : ℝ → ℝ) (x y a c : ℝ)
   have hn : HasDerivAt (fun t : ℝ => -t-y) (-1) x := by
     simpa using (hasDerivAt_id' x).neg.sub_const y
   have hc : HasDerivAt (fun t => f₃ (-t-y)) (-(f₃ (-x-y)*c)) x := by
-    simpa using h₃.comp x hn
-  have hd := (h₁.add (hasDerivAt_const x (f₂ y))).add hc
+    simpa only [Function.comp_def, mul_neg_one] using h₃.comp x hn
+  have hd := (h₁.fun_add (hasDerivAt_const x (f₂ y))).fun_add hc
   simpa only [prob1, j11, add_zero, sub_eq_add_neg] using h₁.fun_div hd hs
 
 theorem prob1_partial_y (f₁ f₂ f₃ : ℝ → ℝ) (x y b c : ℝ)
@@ -184,10 +183,10 @@ theorem prob1_partial_y (f₁ f₂ f₃ : ℝ → ℝ) (x y b c : ℝ)
   have hn : HasDerivAt (fun t : ℝ => -x-t) (-1) y := by
     simpa using (hasDerivAt_id' y).const_sub (-x)
   have hc : HasDerivAt (fun t => f₃ (-x-t)) (-(f₃ (-x-y)*c)) y := by
-    simpa using h₃.comp y hn
-  have hd := ((hasDerivAt_const y (f₁ x)).add h₂).add hc
-  convert (hasDerivAt_const y (f₁ x)).fun_div hd hs using 1 <;>
-    simp only [prob1, j12, zero_add, zero_mul, zero_sub, sub_eq_add_neg, neg_mul]
+    simpa only [Function.comp_def, mul_neg_one] using h₃.comp y hn
+  have hd := ((hasDerivAt_const y (f₁ x)).fun_add h₂).fun_add hc
+  simpa only [prob1, j12, zero_add, zero_mul, sub_eq_add_neg, neg_mul] using
+    (hasDerivAt_const y (f₁ x)).fun_div hd hs
 
 theorem prob2_partial_x (f₁ f₂ f₃ : ℝ → ℝ) (x y a c : ℝ)
     (h₁ : HasDerivAt f₁ (f₁ x*a) x)
@@ -198,10 +197,10 @@ theorem prob2_partial_x (f₁ f₂ f₃ : ℝ → ℝ) (x y a c : ℝ)
   have hn : HasDerivAt (fun t : ℝ => -t-y) (-1) x := by
     simpa using (hasDerivAt_id' x).neg.sub_const y
   have hc : HasDerivAt (fun t => f₃ (-t-y)) (-(f₃ (-x-y)*c)) x := by
-    simpa using h₃.comp x hn
-  have hd := (h₁.add (hasDerivAt_const x (f₂ y))).add hc
-  convert (hasDerivAt_const x (f₂ y)).fun_div hd hs using 1 <;>
-    simp only [prob2, j21, add_zero, zero_mul, zero_sub, sub_eq_add_neg, neg_mul]
+    simpa only [Function.comp_def, mul_neg_one] using h₃.comp x hn
+  have hd := (h₁.fun_add (hasDerivAt_const x (f₂ y))).fun_add hc
+  simpa only [prob2, j21, add_zero, zero_add, zero_mul, sub_eq_add_neg, neg_mul] using
+    (hasDerivAt_const x (f₂ y)).fun_div hd hs
 
 theorem prob2_partial_y (f₁ f₂ f₃ : ℝ → ℝ) (x y b c : ℝ)
     (h₂ : HasDerivAt f₂ (f₂ y*b) y)
@@ -212,8 +211,8 @@ theorem prob2_partial_y (f₁ f₂ f₃ : ℝ → ℝ) (x y b c : ℝ)
   have hn : HasDerivAt (fun t : ℝ => -x-t) (-1) y := by
     simpa using (hasDerivAt_id' y).const_sub (-x)
   have hc : HasDerivAt (fun t => f₃ (-x-t)) (-(f₃ (-x-y)*c)) y := by
-    simpa using h₃.comp y hn
-  have hd := ((hasDerivAt_const y (f₁ x)).add h₂).add hc
+    simpa only [Function.comp_def, mul_neg_one] using h₃.comp y hn
+  have hd := ((hasDerivAt_const y (f₁ x)).fun_add h₂).fun_add hc
   simpa only [prob2, j22, zero_add, sub_eq_add_neg] using h₂.fun_div hd hs
 
 theorem jacobian_identity (A B C a b c : ℝ) (hs : A+B+C ≠ 0) :
@@ -245,7 +244,9 @@ theorem jacobian_positive (A B C a b c : ℝ)
 theorem inverse_matrix_identity (a b c : ℝ) (hd : a*b+a*c+b*c ≠ 0) :
     ((a+c)*((b+c)/(a*b+a*c+b*c)) + c*(-c/(a*b+a*c+b*c))=1) ∧
     ((a+c)*(-c/(a*b+a*c+b*c)) + c*((a+c)/(a*b+a*c+b*c))=0) := by
-  constructor <;> field_simp [hd] <;> ring
+  constructor <;> rw [← mul_div_assoc, ← mul_div_assoc, ← add_div]
+  · convert div_self hd using 1 <;> ring
+  · rw [show (a+c)*(-c)+c*(a+c) = 0 by ring, zero_div]
 
 theorem density_positive (p q r a b c gaussian : ℝ)
     (hp : 0<p) (hq : 0<q) (hr : 0<r)
@@ -318,7 +319,7 @@ theorem kernel_derivative_data (z : ℝ) :
       (show Continuous (fun u : ℝ => u*Real.exp (z*u-u^2/2)) by fun_prop).aestronglyMeasurable)
     (Filter.Eventually.of_forall fun u x hx => hbound u x hx) hb.integrableOn
     (Filter.Eventually.of_forall fun u x _ => hd x u)
-  simpa only [kernel, kernelPrime] using h
+  exact h
 
 theorem kernel_pos (z : ℝ) : 0 < kernel z := by
   have hs : Function.support (fun u : ℝ => Real.exp (z*u-u^2/2)) ∩ Ioi 0 = Ioi 0 := by
@@ -365,12 +366,12 @@ theorem kernel_negative_bound (z : ℝ) (hz : z < 0) : kernel z ≤ -1/z := by
 theorem kernel_positive_bound (z : ℝ) (hz : 0 ≤ z) : Real.exp (z-2) ≤ kernel z := by
   have hsub : Icc (1 : ℝ) 2 ⊆ Ioi 0 := by
     intro u hu
-    exact lt_of_lt_of_le (by norm_num) hu.1
+    exact lt_of_lt_of_le (show (0 : ℝ) < 1 by norm_num) hu.1
   calc
     Real.exp (z-2) = ∫ u in Icc (1 : ℝ) 2, Real.exp (z-2) := by
-      simp [MeasureTheory.setIntegral_const, Measure.real]
+      simp [Measure.real, show (2 : ℝ) - 1 = 1 by norm_num]
     _ ≤ ∫ u in Icc (1 : ℝ) 2, Real.exp (z*u-u^2/2) := by
-      apply setIntegral_mono_on
+      apply setIntegral_mono_on (μ := volume)
         (show IntegrableOn (fun _ : ℝ => Real.exp (z-2)) (Icc 1 2) from
           continuous_const.integrableOn_Icc)
         (kernel_integrable z).integrableOn measurableSet_Icc
@@ -397,7 +398,7 @@ theorem kernelLog_surjective : Function.Surjective kernelLog := by
     exact div_neg_of_neg_of_pos (by norm_num) he
   have hlo : kernel L ≤ Real.exp y := by
     have h := kernel_negative_bound L hL
-    have hval : -1/L=Real.exp y/2 := by dsimp [L]; field_simp [ne_of_gt he]; ring
+    have hval : -1/L=Real.exp y/2 := by dsimp [L]; field_simp [ne_of_gt he] <;> ring
     rw [hval] at h
     linarith
   have hhi : Real.exp y ≤ kernel U := by

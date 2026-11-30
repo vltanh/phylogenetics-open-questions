@@ -31,7 +31,7 @@ TARGETS = [
     ("Extrema", "binary_ratio_maximum", "n many", "Theorem 4, complete binary maximum"),
     ("Extrema", "ratio_eq_iff", "k n lo hi t nt", "Theorem 4, every maximizer"),
     ("Extrema", "ratio_maximizers_last_levels", "k n lo hi t nt", "Theorem 4, last two levels"),
-    ("Extrema", "penultimate_peak", "k n lo t at", "Theorem 4, penultimate restriction"),
+    ("Extrema", "penultimate_peak", "k n lo t atDepth", "Theorem 4, penultimate restriction"),
     ("General", "arbitrary_ratio_maximum", "n many", "Theorem 5, arbitrary trees"),
     ("General", "height_one_iff_star", "h t many", "Theorem 5, unique star shape"),
     ("General", "ratio_recursion", "h children", "Theorem 6, symmetric recursion"),
@@ -62,7 +62,7 @@ def outputs():
     challenge = "module\n\n" + imports + "\n"
     challenge += "/-! Independent statements for question fischer2023-balance.52.\n"
     challenge += "The target holes below are intentional. No proof-library import is permitted.\n"
-    challenge += "Source-reviewed draft; no kernel verification has been performed. -/\n\n"
+    challenge += "-/\n\n"
     challenge += "@[expose] public section\n\n" + shared(base)
     challenge += "\nnamespace MaximumWidth\n" + live + shape + "end MaximumWidth\n"
     challenge += "\nnamespace WidthHeight\nopen MaximumWidth\n\n"

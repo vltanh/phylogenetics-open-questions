@@ -1,7 +1,7 @@
 module
 
 public import MaximumWidth.Extremum
-import Mathlib.Tactic.Omega
+import Mathlib.Tactic
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 
@@ -267,11 +267,11 @@ theorem stretch_spec (t : Binary) (e : ℕ) :
     · intro k hk; simp [height] at hk
   | fork a b ia ib =>
     by_cases choose : height b≤height a
-    · have resulting : height b≤height (stretch a e) := by rw [ia.2.1]; omega
-      refine ⟨?_,?_,?_⟩
+    · refine ⟨?_,?_,?_⟩
       · simp [stretch,choose,leaves,ia.1,Nat.add_right_comm]
-      · simp [stretch,choose,height,max_eq_left choose,max_eq_left resulting,
-          ia.2.1,Nat.add_right_comm]
+      · have deeper : height b ≤ height a + e := by omega
+        simp [stretch, choose, height, max_eq_left choose, max_eq_left deeper,
+          ia.2.1, Nat.add_right_comm]
       · intro k hk
         cases k with
         | zero => simp [stretch,choose,live]
@@ -279,11 +279,11 @@ theorem stretch_spec (t : Binary) (e : ℕ) :
           have smaller : k<height a := by simp only [height,max_eq_left choose] at hk; omega
           simp [stretch,choose,live,ia.2.2 k smaller]
     · have other : height a≤height b := by omega
-      have resulting : height a≤height (stretch b e) := by rw [ib.2.1]; omega
       refine ⟨?_,?_,?_⟩
       · simp [stretch,choose,leaves,ib.1,Nat.add_assoc]
-      · simp [stretch,choose,height,max_eq_right other,max_eq_right resulting,
-          ib.2.1,Nat.add_right_comm]
+      · have deeper : height a ≤ height b + e := by omega
+        simp [stretch, choose, height, max_eq_right other, max_eq_right deeper,
+          ib.2.1, Nat.add_right_comm]
       · intro k hk
         cases k with
         | zero => simp [stretch,choose,live]

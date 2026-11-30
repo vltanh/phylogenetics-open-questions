@@ -2,11 +2,11 @@
 
 Initial audit: 29 November 2026; decisive priority update: 30 November 2026. Catalogue base: `0960bcc7ac47dc7e28b8be676aaefecac5665507`.
 
-## Decisive finding: the original question is literature-resolved
+## Original joint-density question and Steel's SC1 update
 
-Mike Steel's author-maintained [*Phylogenetics: Challenges and Conjectures*](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf), July 2018 edition, **page 5, SC1**, marks the explicit star-tree density question **SOLVED**. It states precisely the three-taxon, two-state symmetric, clocklike experiment, with equal topology probabilities and exponential node-height priors, and asks for the limiting joint or marginal posterior density. Its **May 2010 update credits Susko (2008)**. The PDF text and page image were inspected. This source changes the initial selection assessment: the package must not be presented as a new resolution of a still-open question.
+Steel and Matsen's 2007 conclusion asks for the limiting **joint** posterior density of the three resolution probabilities. Steel's later conjecture list, July 2018 edition, page 5, gives the same three-taxon symmetric clocklike experiment with equal topology probabilities and exponential node-height priors. Its SC1 entry asks for a joint **or** marginal density, is marked **SOLVED**, and credits Susko (2008) in its May 2010 update. [Steel and Matsen](https://matsen.fredhutch.org/papers/steel2007bayesian.pdf#page=3), [Steel's SC1 update](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf#page=5)
 
-Steel's earlier [Budapest slides](https://www.renyi.hu/conferences/bp2008/Slides/Steel.pdf), dated **28 June 2008**, PDF page 16 (slide 32), also credit Susko's forthcoming work with a description of the marginal density and extensions to larger trees with unequal branch lengths. The later solved-status update is decisive for classifying the original question; neither source establishes whether the exact inverse-Jacobian formula below already appears in Susko's article. Novelty of that proposed refinement is unconfirmed.
+Steel's Budapest slides, dated 28 June 2008, credit Susko's forthcoming work with a description of the marginal density and extensions to larger trees with unequal branch lengths. Susko's accessible abstract describes four taxa. The exact three-taxon joint result and its overlap with the inverse-Jacobian expression here await comparison with the full article. [Steel's Budapest slides, slide 32](https://www.renyi.hu/conferences/bp2008/Slides/Steel.pdf#page=16), [Susko's abstract](https://academic.oup.com/sysbio/article-abstract/57/4/602/1631919)
 
 ## Repository screen
 

@@ -58,7 +58,7 @@ changed, so the PR diff is confined to the question being reviewed.
   density question. Yang (2007), DOI `10.1093/molbev/msm081`, already develops
   the Laplace/Gaussian posterior characterization and numerical distribution
   summaries; Susko (2008), DOI `10.1080/10635150802302468`, gives further star-tree
-  limiting-distribution theory. Steel’s author-maintained [conjecture list](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf), July 2018 version, page 5, marks SC1 solved; its May 2010 update credits Susko. That author formulation permits a joint **or** marginal density. The narrower joint-form novelty cannot be certified without the full Susko paper, which was not accessible in this audit. The package therefore records a literature-resolved original problem and offers only a proposed inverse-and-Jacobian refinement, not a new resolution claim.
+  limiting-distribution theory. Steel’s author-maintained [conjecture list](https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/conjectures_updated.pdf), July 2018 version, page 5, marks SC1 solved and credits Susko in its May 2010 update. That formulation permits a joint **or** marginal density. The exact joint result and novelty of the proposed inverse-Jacobian expression await comparison with the full Susko paper.
 - Yang and Zhu (2018), DOI `10.1073/pnas.1712673115`, already explain polarized
   posterior behavior under equally wrong models. This general mechanism is not
   a new result for the deferred non-clocklike question.

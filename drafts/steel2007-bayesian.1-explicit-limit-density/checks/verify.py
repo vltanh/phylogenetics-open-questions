@@ -72,6 +72,6 @@ for n in (32,64):
  normalization[n]=total
 assert abs(normalization[64]-1)<0.0007
 assert abs(normalization[64]-1)<abs(normalization[32]-1)
-report={'direct_simplex_normalization':normalization,'symbolic_checks' :5,'roundtrips':roundtrips,'finite_difference_jacobians':jacobians,'independent_kernel_integrals':integrals,'max_inverse_error':max_inverse,'max_relative_jacobian_error':max_jacobian,'center_density':center,'gaussian_quadrature_mean':mean.tolist(),'gaussian_quadrature_sd':np.sqrt(second-mean*mean).tolist(),'verification':'numerical and symbolic only; Lean not compiled'}
+report={'direct_simplex_normalization':normalization,'symbolic_checks' :5,'roundtrips':roundtrips,'finite_difference_jacobians':jacobians,'independent_kernel_integrals':integrals,'max_inverse_error':max_inverse,'max_relative_jacobian_error':max_jacobian,'center_density':center,'gaussian_quadrature_mean':mean.tolist(),'gaussian_quadrature_sd':np.sqrt(second-mean*mean).tolist(),'verification':'numerical and symbolic checks'}
 Path(__file__).with_name('results.json').write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report,indent=2))

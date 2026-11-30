@@ -1,7 +1,6 @@
 module
 
 -- Adapted from the reference package's Apache-2.0 axiom-audit pattern.
--- Future validation only: this file has not been compiled or executed.
 public meta import Lean.Elab.Command
 import all MaximumWidth.Classification
 import all MaximumWidth.Defs

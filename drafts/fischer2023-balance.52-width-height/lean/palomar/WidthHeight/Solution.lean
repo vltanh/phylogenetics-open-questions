@@ -109,8 +109,8 @@ theorem ratio_maximizers_last_levels (k n : ℕ) (lo : 2^k<n) (hi : n≤2^(k+1))
 
 /-- Theorem 4, penultimate restriction. -/
 theorem penultimate_peak (k n : ℕ) (lo : 2^k<n) (t : Binary)
-    (at : width t k=2*top k n) : 2*top k n=2^k := by
-  exact WidthHeight.penultimate_peak k n lo t at
+    (atDepth : width t k=2*top k n) : 2*top k n=2^k := by
+  exact WidthHeight.penultimate_peak k n lo t atDepth
 
 /-- Theorem 5, arbitrary trees. -/
 theorem arbitrary_ratio_maximum (n : ℕ) (many : 2≤n) :

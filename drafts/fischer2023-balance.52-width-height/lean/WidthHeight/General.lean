@@ -37,16 +37,22 @@ theorem occupied_le_generalHeight (h : ℕ) (t : Rooted h) (d : ℕ)
     by_contra! above
     rw [general_width_above h t d above] at occupied
     omega
-  have at := Finset.le_sup
+  have levelBound := Finset.le_sup
     (f:=fun i => if 0<generalWidth h t i then i else 0)
     (Finset.mem_range.mpr (by omega : d<h+1))
-  simpa only [if_pos occupied] using at
+  simpa only [generalHeight, if_pos occupied] using levelBound
 
 theorem above_generalHeight (h : ℕ) (t : Rooted h) (d : ℕ)
     (above : generalHeight h t<d) : generalWidth h t d=0 := by
   by_contra! pos
   have bound := occupied_le_generalHeight h t d (by omega)
   omega
+
+private theorem generalWidth_first_level (h : ℕ)
+    (c : {ms : Multiset (Rooted h) // 2 ≤ ms.card}) :
+    generalWidth (h + 1) (.inr c) 1 = c.val.card := by
+  change (c.val.map (fun x => generalWidth h x 0)).sum = c.val.card
+  simp only [generalWidth, sum_constants, Nat.mul_one]
 
 theorem generalHeight_pos (h : ℕ) (t : Rooted h) (many : 2≤leafCount h t) :
     0<generalHeight h t := by
@@ -56,9 +62,7 @@ theorem generalHeight_pos (h : ℕ) (t : Rooted h) (many : 2≤leafCount h t) :
     cases t with
     | inl u => simp [leafCount] at many
     | inr c =>
-      have level : generalWidth (h+1) (.inr c) 1=c.val.card := by
-        change (c.val.map fun _ => 1).sum=c.val.card
-        rw [sum_constants,Nat.mul_one]
+      have level := generalWidth_first_level h c
       have occupied : 0<generalWidth (h+1) (.inr c) 1 := by
         rw [level]
         have := c.property
@@ -118,13 +122,9 @@ theorem level_one_zero_iff_leaf (h : ℕ) (t : Rooted h) :
     cases t with
     | inl u => simp [generalWidth,EqualDepth]
     | inr c =>
-      have two := c.property
-      have level : generalWidth (h+1) (.inr c) 1=c.val.card := by
-        change (c.val.map fun _ => 1).sum=c.val.card
-        rw [sum_constants,Nat.mul_one]
-      rw [level]
-      change c.val.card=0 ↔ False
-      omega
+      rw [generalWidth_first_level h c]
+      change c.val.card = 0 ↔ False
+      exact iff_false_intro (ne_of_gt (lt_of_lt_of_le (by decide : 0 < 2) c.property))
 
 /-- An actual height of one means a single root with only leaf children:
 precisely the star shape, independent of the ambient type bound. -/
@@ -181,13 +181,16 @@ theorem arbitrary_ratio_maximum (n : ℕ) (many : 2≤n) :
     ∀ (h : ℕ) (t : Rooted h), leafCount h t=n →
       generalRatio h t≤(n : ℚ) ∧
       (generalRatio h t=(n : ℚ) ↔ EqualDepth h t 1) := by
-  let star : Rooted 1 := .inr ⟨Multiset.replicate n (),by simpa using many⟩
+  let star : Rooted 1 := .inr ⟨Multiset.replicate n (), by
+    change 2 ≤ (Multiset.replicate n (() : Unit)).card
+    rw [Multiset.card_replicate]
+    exact many⟩
   have sn : leafCount 1 star=n := by
     change ((Multiset.replicate n ()).map (fun _ => 1)).sum=n
     rw [sum_constants,Multiset.card_replicate,Nat.mul_one]
-  have at : EqualDepth 1 star 1 := fun _ _ => rfl
+  have oneLevel : EqualDepth 1 star 1 := fun _ _ => rfl
   refine ⟨⟨star,sn,?_⟩,?_⟩
-  · have r := (general_ratio_bound 1 star (by omega)).2.mpr at
+  · have r := (general_ratio_bound 1 star (by omega)).2.mpr oneLevel
     simpa [sn] using r
   · intro h t nt
     simpa [nt] using general_ratio_bound h t (by omega)
@@ -221,10 +224,10 @@ theorem profile_reports_height (h : ℕ) (t : Rooted h) :
         by_contra! past
         rw [list_getD_past _ _ past] at p
         omega
-      have at := Finset.le_sup
+      have levelBound := Finset.le_sup
         (f:=fun i => if 0<(profile h t).getD i 0 then i else 0)
         (Finset.mem_range.mpr fits)
-      simpa only [if_pos p] using at
+      simpa only [profileHeight, if_pos p] using levelBound
     · rw [if_neg pos]
       exact Nat.zero_le _
 
@@ -248,7 +251,7 @@ theorem ratio_recursion (h : ℕ)
   rw [same]
   change (generalRatio (h+1) (.inr children),encodeProfile (profile (h+1) (.inr children)))=
     (profileRatio (profile (h+1) (.inr children)),encodeProfile (profile (h+1) (.inr children)))
-  rw [profile_reports_ratio]
+  exact Prod.ext (profile_reports_ratio (h+1) (.inr children)).symm rfl
 
 theorem ratio_leaf_state (h : ℕ) :
     ratioState (h+1) (.inl ())=(0,encodeProfile [1]) := by

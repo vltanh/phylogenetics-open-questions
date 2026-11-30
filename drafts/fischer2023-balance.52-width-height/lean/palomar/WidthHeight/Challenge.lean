@@ -12,7 +12,7 @@ public import Mathlib.Data.Rat.Cast.Order
 
 /-! Independent statements for question fischer2023-balance.52.
 The target holes below are intentional. No proof-library import is permitted.
-Source-reviewed draft; no kernel verification has been performed. -/
+-/
 
 @[expose] public section
 
@@ -361,7 +361,7 @@ theorem ratio_maximizers_last_levels (k n : ℕ) (lo : 2^k<n) (hi : n≤2^(k+1))
 
 /-- Theorem 4, penultimate restriction. -/
 theorem penultimate_peak (k n : ℕ) (lo : 2^k<n) (t : Binary)
-    (at : width t k=2*top k n) : 2*top k n=2^k := by
+    (atDepth : width t k=2*top k n) : 2*top k n=2^k := by
   sorry
 
 /-- Theorem 5, arbitrary trees. -/

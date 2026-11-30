@@ -2,7 +2,7 @@
 
 **Result status: Claimed. Package status: prepared, not submitted.**
 
-The archive contains the complete source, manuscript PDF, computations and pinned Lean project. It follows `fischer2025-perfect.3-fixing-taxon-extremum`. It is ready to hand off for Palomar validation, with the explicit limitation that Lean compilation and external proof checking have not yet been run.
+The archive contains the complete source, manuscript PDF, computations and pinned Lean project. It follows `fischer2025-perfect.3-fixing-taxon-extremum`. The pinned build and local axiom audit passed. Comparator and NanoDa replay remain pending.
 
 ## Files and targets
 
@@ -26,9 +26,9 @@ python3 checks/static_audit.py
 python3 lean/scripts/sync_challenge_defs.py --check
 ```
 
-Metadata validates against formalization.yaml schema v0.4. The PDF was built twice and all five pages were visually inspected. The finite numerical checks are recorded in `checks/results.json`.
+Metadata validates against formalization.yaml schema v0.4. The manuscript PDF was rebuilt after the Lean audit. The finite numerical checks are recorded in `checks/results.json`.
 
-## Future Lean checks
+## Lean build and axiom audit
 
 Run from `lean/` with the pinned toolchain available:
 
@@ -45,7 +45,7 @@ lake comparator --config=palomar/WidthHeight/comparator.json
 
 This uses the standard sandbox. The pinned Lean toolchain includes Comparator. Its external NanoDa step requires `nanoda_bin` on `PATH`, and the default Linux sandbox requires `bubblewrap`. Consult the [official Lake documentation](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/) for the checker environment. A missing checker is an incomplete validation, not a passing result.
 
-No actual kernel axiom list is recorded yet. The metadata intentionally omits an `axioms` result field until the audit is run. Any compilation or comparator failure must be corrected before advertising a verified formalization.
+The local audit checked all 27 Solution targets and 746 library declarations and found only `propext`, `Classical.choice`, and `Quot.sound`. Both copies of `formalization.yaml` record the result.
 
 ## Archive integrity and regeneration
 
@@ -60,4 +60,4 @@ python3 checks/package.py
 
 Title: **[Claimed] fischer2023-balance.52: exact width–height feasibility and all ratio maximizers**
 
-Requested label, if available: **Claimed**. The PR should state that no published resolution was identified in the bounded search, that .48 is credited background, and that the Lean proof draft remains uncompiled.
+Requested label, if available: **Claimed**. The prior-work screen and the credited .48 background are documented in `docs/RESEARCH.md`.
