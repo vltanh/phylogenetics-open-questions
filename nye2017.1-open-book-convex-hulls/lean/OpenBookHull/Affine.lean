@@ -1,0 +1,141 @@
+import OpenBookHull.Hull
+
+namespace OpenBookHull
+
+variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
+
+theorem cross_mem_affine (Q : AffineSubspace ℝ (Vec d)) (p q : Chart d)
+    (hp : p.1 ∈ Q) (hq : q.1 ∈ Q) (hr : p.2 + q.2 ≠ 0) : cross p q ∈ Q := by
+  have h := Q.smul_vsub_vadd_mem (p.2 / (p.2 + q.2)) hq hp hp
+  change p.2 / (p.2 + q.2) • (q.1 - p.1) + p.1 ∈ Q at h
+  have heq : cross p q = p.2 / (p.2 + q.2) • (q.1 - p.1) + p.1 := by
+    ext i
+    change (q.2 * p.1 i + p.2 * q.1 i) / (p.2 + q.2) =
+      p.2 / (p.2 + q.2) * (q.1 i - p.1 i) + p.1 i
+    field_simp [hr]
+    ring
+  simpa only [heq] using h
+
+/-- The three-crossing recovery identity, expressed in an arbitrary affine
+subspace. It is valid in every spine dimension and for arbitrary positive radii. -/
+theorem recover_projection (Q : AffineSubspace ℝ (Vec d)) (p q r : Chart d)
+    (hp : 0 < p.2) (hq : 0 < q.2) (hr : 0 < r.2)
+    (hpq : cross p q ∈ Q) (hpr : cross p r ∈ Q) (hqr : cross q r ∈ Q) :
+    p.1 ∈ Q := by
+  let a := (p.2 + q.2) / (2 * q.2)
+  let b := (p.2 + r.2) / (2 * r.2)
+  have h1 := Q.smul_vsub_vadd_mem a hpq hqr hqr
+  have h2 := Q.smul_vsub_vadd_mem b hpr hqr h1
+  change b • (cross p r - cross q r) +
+    (a • (cross p q - cross q r) + cross q r) ∈ Q at h2
+  have heq : b • (cross p r - cross q r) +
+      (a • (cross p q - cross q r) + cross q r) = p.1 := by
+    ext i
+    change b * (cross p r i - cross q r i) +
+      (a * (cross p q i - cross q r i) + cross q r i) = p.1 i
+    dsimp [a, b, cross]
+    field_simp [ne_of_gt hp, ne_of_gt hq, ne_of_gt hr,
+      ne_of_gt (add_pos hp hq), ne_of_gt (add_pos hp hr), ne_of_gt (add_pos hq hr)]
+    ring
+  simpa only [heq] using h2
+
+theorem spine_affineSpan_le :
+    affineSpan ℝ (spineHull A) ≤ affineSpan ℝ (projections A) := by
+  apply affineSpan_le.2
+  intro x hx
+  apply hull_min ?_ (affineSpan ℝ (projections A)).convex hx
+  intro z hz
+  rcases hz with ⟨j, hj⟩ | ⟨i, j, p, q, hij, hp, hq, hpr, hqr, rfl⟩
+  · exact subset_affineSpan ℝ _ ⟨j, lift z, hj, rfl⟩
+  · exact cross_mem_affine _ p q
+      (subset_affineSpan ℝ _ ⟨i, p, hp, rfl⟩)
+      (subset_affineSpan ℝ _ ⟨j, q, hq, rfl⟩)
+      (ne_of_gt (add_pos hpr hqr))
+
+theorem projection_mem_affine_spine (i j k : K) (p q r : Chart d)
+    (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
+    (hp : p ∈ A i) (hq : q ∈ A j) (hr : r ∈ A k)
+    (hpr : 0 < p.2) (hqr : 0 < q.2) (hrr : 0 < r.2) :
+    p.1 ∈ affineSpan ℝ (spineHull A) := by
+  apply recover_projection _ p q r hpr hqr hrr
+  · exact subset_affineSpan ℝ _ (original_cross_mem i j p q hij hp hq hpr hqr)
+  · exact subset_affineSpan ℝ _ (original_cross_mem i k p r hik hp hr hpr hrr)
+  · exact subset_affineSpan ℝ _ (original_cross_mem j k q r hjk hq hr hqr hrr)
+
+/-- Three occupied pages saturate the affine span of all input projections. -/
+theorem spine_affineSpan_eq (hA : Nonnegative A) (T : ThreePages A) :
+    affineSpan ℝ (spineHull A) = affineSpan ℝ (projections A) := by
+  apply le_antisymm spine_affineSpan_le
+  apply affineSpan_le.2
+  rintro x ⟨j, p, hp, rfl⟩
+  by_cases hz : p.2 = 0
+  · exact subset_affineSpan ℝ _ (original_spine_mem j p.1
+      (by simpa [lift, hz] using hp))
+  have hpos : 0 < p.2 := by
+    rcases lt_or_eq_of_le (hA j p hp) with h | h
+    · exact h
+    · exact False.elim (hz h.symm)
+  by_cases hji : j = T.i
+  · subst j
+    exact projection_mem_affine_spine T.i T.j T.k p T.q T.r
+      T.pq T.pr T.qr hp T.hq T.hr hpos T.pos_q T.pos_r
+  by_cases hjj : j = T.j
+  · subst j
+    exact projection_mem_affine_spine T.j T.i T.k p T.p T.r
+      (Ne.symm T.pq) T.qr T.pr hp T.hp T.hr hpos T.pos_p T.pos_r
+  · exact projection_mem_affine_spine j T.i T.j p T.p T.q
+      hji hjj T.pq hp T.hp T.hq hpos T.pos_p T.pos_q
+
+theorem affine_lift_into_page (j : K) {x : Vec d}
+    (hx : x ∈ affineSpan ℝ (spineHull A)) :
+    lift x ∈ affineSpan ℝ (pageHull A j) := by
+  apply affineSpan_induction hx
+  · intro x hx
+    exact subset_affineSpan ℝ _ (spine_mem_page j hx)
+  · intro c u v w hu hv hw
+    have h := (affineSpan ℝ (pageHull A j)).smul_vsub_vadd_mem c hu hv hw
+    simpa [lift] using h
+
+theorem page_projection_mem_affine (j : K) {p : Chart d} (hp : p ∈ pageHull A j) :
+    p.1 ∈ affineSpan ℝ (projections A) := by
+  induction hp with
+  | point hp =>
+      rcases hp with hp | ⟨x, hx, rfl⟩
+      · exact subset_affineSpan ℝ _ ⟨j, p, hp, rfl⟩
+      · exact spine_affineSpan_le (subset_affineSpan ℝ _ hx)
+  | @mix p q hp hq a b ha hb hab ihp ihq =>
+      exact (affineSpan ℝ (projections A)).convex ihp ihq ha hb hab
+
+/-- The entire affine hull of each occupied page is a cylinder, giving the
+dimension formula `affdim(projections)+1` by ordinary product linear algebra. -/
+theorem page_affineSpan_iff (hA : Nonnegative A) (T : ThreePages A)
+    (j : K) (a : Chart d) (ha : a ∈ A j) (har : 0 < a.2) (p : Chart d) :
+    p ∈ affineSpan ℝ (pageHull A j) ↔ p.1 ∈ affineSpan ℝ (projections A) := by
+  constructor
+  · intro hp
+    apply affineSpan_induction hp
+    · intro p hp
+      exact page_projection_mem_affine j hp
+    · intro c u v w hu hv hw
+      exact (affineSpan ℝ (projections A)).smul_vsub_vadd_mem c hu hv hw
+  · intro hp
+    have hpa : lift p.1 ∈ affineSpan ℝ (pageHull A j) :=
+      affine_lift_into_page j (by simpa [spine_affineSpan_eq hA T] using hp)
+    have haa : lift a.1 ∈ affineSpan ℝ (pageHull A j) :=
+      affine_lift_into_page j (by rw [spine_affineSpan_eq hA T];
+        exact subset_affineSpan ℝ _ ⟨j, a, ha, rfl⟩)
+    have ha' : a ∈ affineSpan ℝ (pageHull A j) :=
+      subset_affineSpan ℝ _ (Hull.point (Or.inl ha))
+    have h := (affineSpan ℝ (pageHull A j)).smul_vsub_vadd_mem
+      (p.2 / a.2) ha' haa hpa
+    change p.2 / a.2 • (a - lift a.1) + lift p.1 ∈ affineSpan ℝ (pageHull A j) at h
+    have heq : p.2 / a.2 • (a - lift a.1) + lift p.1 = p := by
+      apply Prod.ext
+      · ext i
+        change p.2 / a.2 * (a.1 i - a.1 i) + p.1 i = p.1 i
+        ring
+      · change p.2 / a.2 * (a.2 - 0) + 0 = p.2
+        field_simp [ne_of_gt har]
+    simpa only [heq] using h
+
+end OpenBookHull
