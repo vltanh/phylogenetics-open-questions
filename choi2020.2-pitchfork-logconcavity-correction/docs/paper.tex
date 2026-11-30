@@ -1,0 +1,139 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Pp}{\mathbb P}
+\title{A six-leaf correction to the pitchfork log-concavity conjecture}
+\author{The-Anh Vu-Le\\\small Draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The literal conjecture in the conclusion of Choi, Thompson and Wu (2020), that pitchfork counts are log-concave for rooted and unrooted trees under both YHK and PDA, fails for unrooted trees with six leaves. The counterexample follows immediately from equation (2) of that same paper: the probabilities at counts zero, one, and two are respectively $(1/5,0,4/5)$ under YHK and $(1/7,0,6/7)$ under PDA. This note records a source-answered correction, not a new probability law. We reproduce both laws from seven literal edge subdivisions, give matching Lean source drafts, and retain the rooted cases and the modified unrooted question for $n\geq7$ as unresolved. Every convex mixture of the two six-leaf laws retains the obstruction.
+\end{abstract}
+
+\paragraph{Status.} \textbf{Claimed: the literal universal statement is false, already implied by the source.} The claim is a source-reviewed mathematical correction. Lean elaboration, kernel checking and Palomar execution have not been performed. No novelty claim is made.
+
+\section{The source statement and the missing middle cell}
+For a binary unrooted phylogenetic tree, deleting an edge produces two components. A component with three labelled leaves is a \emph{pitchfork}; both components count when both have three leaves. Let $A_n$ be the number of pitchforks. Choi et al.~\cite{choi} define $A_n$ for $n\geq6$ in Section 2.2, and use the usual lattice definition of log-concavity in Section 2.4:
+\[
+ p_kp_{k+2}\leq p_{k+1}^2\qquad(k\geq0).
+\]
+Their concluding conjecture has no $n\geq7$ exception. Equation (2) already displays the six-leaf laws used below. One cannot remove the zero at count one and test a reindexed two-element sequence: that changes the stated property of the integer-valued random variable.
+
+\section{A literal seven-edge calculation}
+Take leaf labels $0,1,2,3,4$ and internal vertices $6,7,8$. The five-leaf tree has edge list
+\[
+ e_0=(2,7),\ e_1=(0,6),\ e_2=(1,6),\ e_3=(3,8),\ e_4=(4,8),\ e_5=(6,7),\ e_6=(7,8).
+\]
+To attach leaf $5$ on $e_i=(u,v)$, remove $e_i$ and insert $(u,9),(v,9),(5,9)$. Denote the resulting six-leaf tree by $G_i$. The first five choices are pendant edges. YHK chooses uniformly among these five; PDA chooses uniformly among all seven. Every unrooted binary five-leaf tree has this shape, so the shape-count calculation does not depend on its labels. This is the last step of the source's generation scheme in Section 2.2.
+
+For direct evaluation, a pitchfork is equivalently an ordered adjacent pair $(u,v)$ of internal vertices in which $u$ has two leaf neighbours and $v$ has one leaf neighbour. The pair specifies the three-leaf component consisting of that cherry and the additional leaf. This local description is used in Lean. Independent checks instead delete each edge and count leaves in both connected components.
+
+\begin{lemma}[Seven subdivisions]\label{lem:seven}
+For the displayed graphs, $A(G_0)=0$ and $A(G_i)=2$ for $1\leq i\leq6$.
+\end{lemma}
+\begin{proof}
+Subdividing $e_0$ produces the tree with three cherries joined to a central vertex. No three-leaf component occurs. For every other subdivision, the internal vertices form a path whose two ends carry cherries. At each end, that cherry together with the neighbouring pendant leaf forms a pitchfork, giving two. The following table is also a complete finite check of the seven graphs.
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Attachment location & Number of edges & Permitted by YHK & Pitchforks\\
+\midrule
+Middle pendant edge & 1 & yes & 0\\
+Leaf edge in an end cherry & 4 & yes & 2\\
+Internal edge & 2 & no & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{proof}
+
+\begin{proposition}[Published laws, recovered]\label{prop:laws}
+Let $p^{Y}$ and $p^{P}$ be the laws from uniform attachment to the five pendant edges and all seven edges, respectively. For every $k\geq0$,
+\[
+ p^Y_k=\begin{cases}1/5&k=0,\\4/5&k=2,\\0&\text{otherwise},\end{cases}
+ \qquad
+ p^P_k=\begin{cases}1/7&k=0,\\6/7&k=2,\\0&\text{otherwise}.\end{cases}
+\]
+These agree with the marginals of Choi et al., equation (2).
+\end{proposition}
+\begin{proof}
+Count the one edge giving zero pitchforks and the four or six edges giving two in Lemma~\ref{lem:seven}, and divide by five or seven.
+\end{proof}
+
+\begin{lemma}[A gap at one]\label{lem:gap}
+For $0<r<1$, the mass function $p_0=r$, $p_2=1-r$, with all other masses zero, is not log-concave.
+\end{lemma}
+\begin{proof}
+The inequality at $k=0$ would require $r(1-r)\leq0$, whereas both factors are positive.
+\end{proof}
+
+\begin{theorem}[The universal conjecture as written is false]\label{thm:false}
+The six-leaf unrooted YHK and PDA pitchfork laws are both not log-concave.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:gap} with $r=1/5$ and $r=1/7$ to Proposition~\ref{prop:laws}.
+\end{proof}
+
+\begin{proposition}[Exact defects]\label{prop:defects}
+The amounts by which the required inequality fails are
+\[
+ p^Y_0p^Y_2-(p^Y_1)^2=\frac4{25},\qquad
+ p^P_0p^P_2-(p^P_1)^2=\frac6{49}.
+\]
+\end{proposition}
+\begin{proof}
+Substitute the three masses from Proposition~\ref{prop:laws}.
+\end{proof}
+
+\begin{corollary}[Mixtures do not repair the exception]\label{cor:mix}
+For every $0\leq\lambda\leq1$, the law $\lambda p^Y+(1-\lambda)p^P$ is not log-concave.
+\end{corollary}
+\begin{proof}
+Its zero mass is $r=1/7+2\lambda/35$, its two mass is $1-r$, and its one mass is zero. Since $1/7\leq r\leq1/5$, Lemma~\ref{lem:gap} applies.
+\end{proof}
+
+\section{Formal correspondence and verification}
+The Lean definitions contain the actual edge lists, edge subdivision operation, finite local pitchfork count, uniform choice laws, and lattice log-concavity. Lemma~\ref{lem:seven} is a finite decidable calculation. The subsequent proofs count permitted choices and apply the positive-product argument on paper. The same definitions and theorem headers are copied into an independent Challenge; the Solution imports the implementation, never the Challenge.
+
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Paper result & Lean declaration in \texttt{PitchforkCorrection}\\
+\midrule
+Lemma 1 & \texttt{seven\_edge\_counts}\\
+Proposition 2 & \texttt{yhk\_six\_law}, \texttt{pda\_six\_law}\\
+Lemma 3 & \texttt{two\_point\_not\_logconcave}\\
+Theorem 4 & \texttt{yhk\_not\_logconcave}, \texttt{pda\_not\_logconcave}\\
+Proposition 5 & \texttt{exact\_defects}\\
+Corollary 6 & \texttt{mixture\_not\_logconcave}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The general graph-theoretic equivalence of the two pitchfork descriptions and the general construction of YHK/PDA distributions are background interpretation, not new Lean theorems. The literal displayed graphs and all their counts are formal targets. The source's equation (2) independently identifies the finite law with the random-tree law at issue, so the correction does not rely on a new probabilistic model claim.
+
+Independent enumeration starts from a three-leaf star and performs all edge choices up to six leaves. It obtains 60 YHK growth histories, of which 12 have zero pitchforks, and 105 PDA histories, of which 15 have zero pitchforks. Every other history has two pitchforks. The checker also verifies connectivity, binary degrees, and agreement of the edge-cut and local-neighbour counts. These computations confirm the source values; they are not new theorems about large trees.
+
+\section{What remains open}
+This correction settles the literal conjunction by refuting its unrooted six-leaf part. It does not settle pitchfork log-concavity for rooted trees, or the modified unrooted conjecture restricted to $n\geq7$. Exact recurrence calculations for $6\leq n\leq100$ find only the $n=6$ failures under both models. This finite check is consistent with an $n\geq7$ repair but does not prove it. No asymptotic normality result alone establishes exact finite-size log-concavity.
+
+\paragraph{Provenance.} The-Anh Vu-Le requested an audit and research packages for untouched questions. OpenAI Codex prepared this note, its proof sources, and the independent enumeration. No human review or kernel verification is claimed. The two probabilities were already published in 2020; this note is a catalogue correction and formalization draft, not a claim of a newly discovered probability law.
+
+\begin{thebibliography}{9}
+\bibitem{choi} K. P. Choi, A. Thompson and T. Wu.
+\emph{On cherry and pitchfork distributions of random rooted and unrooted phylogenetic trees.}
+Theoretical Population Biology 132 (2020), 92--104.
+\href{https://doi.org/10.1016/j.tpb.2020.02.001}{doi:10.1016/j.tpb.2020.02.001}.
+The accepted manuscript, pp. 4--6 and 24, contains equation (2), the definition of log-concavity, and the concluding conjecture.
+\bibitem{wu} T. Wu and K. P. Choi.
+\emph{On joint subtree distributions under two evolutionary models.}
+Theoretical Population Biology 108 (2016), 13--23.
+\href{https://doi.org/10.1016/j.tpb.2015.11.004}{doi:10.1016/j.tpb.2015.11.004}.
+\end{thebibliography}
+\end{document}
