@@ -1,0 +1,185 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\D}{\Delta_2}
+\newcommand{\e}{\varepsilon}
+\newcommand{\T}{\mathcal T}
+\newcommand{\C}{\mathcal C}
+\title{Sharp error budgets for quartet reticulation signals}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gene-tree estimation error can be confused with reticulation in methods based on quartet concordance factors. We give an exact sensitivity analysis for a single quartet when its unknown confusion matrix has conditional misclassification probability at most $\e$ in every true topology. For an observed probability vector with ordered entries $q_{(1)}\le q_{(2)}\le q_{(3)}$, the least such error budget permitting a true tree is $q_{(2)}-q_{(1)}$; for the cut-CF equality locus it is the smaller adjacent gap. We characterize every attainable observation from a specified interval of true minor-quartet probabilities and construct attaining stochastic channels. Coordinate uncertainty of radius $\eta$ reduces either sharp margin exactly to its positive part after subtracting $2\eta$. Every positive vector with distinct entries also has an explicit positive 4-cycle realization, so the tree/error ambiguity is attained inside the standard phylogenetic models. The result is a complete local error-region calculation, not an estimator of the error rate or a whole-network consistency theorem. The accompanying Lean proof scripts are reviewed drafts; they have not been compiled.
+\end{abstract}
+
+\section{Question, model and scope}
+Allman, Ba\~nos, Rhodes and Wicke identify formal models and objective quantification of gene-tree error as missing ingredients for NANUQ$^+$ \cite[Discussion]{nanuqplus}. This is catalogue question \texttt{nanuq-plus.3}. NANUQ and TINNiK use the three-spoke tree-CF locus and the larger union of pair-equality lines \cite{nanuq,nanuqplus}. We analyze a conditional error bound without imposing symmetric errors.
+
+Write $\D=\{p\in\mathbb R_{\ge0}^3:p_0+p_1+p_2=1\}$. A row-stochastic matrix $M$ represents the conditional probability of reporting topology $j$ when the true topology is $i$; thus
+\[
+ q_j=\sum_{i=0}^2p_iM_{ij},\qquad M_{ii}\ge1-\e,\quad 0\le\e\le1.
+\]
+The cap is conditional on each true state. It is not the overall fraction of erroneous loci, and is not automatically estimated by a bootstrap support value. We write $p\rightsquigarrow_\e q$ when some such $M$ exists.
+
+Set $s(t)=(1-2t,t,t)$. The tree locus with topology 0 is $s([0,1/3])$, and the equality line $p_1=p_2$ in the simplex is $s([0,1/2])$. Relabeling gives $\T$ and $\C$, respectively. The standard tree coalescent formula has $t=e^{-\ell}/3$ \cite[Eq.~(1)]{banos}; hence $0<t<1/3$ corresponds to a positive finite internal length. The closed interval includes its star and infinite-length limits.
+
+All new statements concern these explicit finite probability models. The derivation of the tree and 4-cycle CF laws from the network coalescent is established background \cite{banos,snaq}. The formalization does not reconstruct that stochastic graph process. No compatibility of independently specified error channels across overlapping quartets is asserted. No particular sequence-estimation pipeline is assumed to satisfy a proposed numerical cap.
+
+\section{The exact attainable region}
+\begin{lemma}[Surviving mass]\label{lem:survive}
+For $p,q\in\D$ and $0\le\e\le1$,
+\[
+ p\rightsquigarrow_\e q\quad\Longleftrightarrow\quad
+ q_j\ge(1-\e)p_j\quad(j=0,1,2).
+\]
+For $\e>0$, an explicit witness is
+\[
+ r_j=\frac{q_j-(1-\e)p_j}{\e},\qquad
+ M_{ij}=(1-\e)\mathbf1_{i=j}+\e r_j.
+\]
+\end{lemma}
+\begin{proof}
+The diagonal term in the nonnegative sum defining $q_j$ proves necessity. Conversely the stated residual is a probability vector, since its nonnegative coordinates sum to one. Each row of $M$ is a probability vector, its diagonal is at least $1-\e$, and $pM=(1-\e)p+\e r=q$. When $\e=0$, the three inequalities and equal totals force $p=q$, and the identity channel suffices.
+\end{proof}
+
+\begin{theorem}[Every truncated spoke]\label{thm:interval}
+Fix $q\in\D$, $0\le\e\le1$, and $0\le L\le U\le1/2$. Put $k=1-\e$. There exists $t\in[L,U]$ with $s(t)\rightsquigarrow_\e q$ if and only if
+\begin{equation}\label{eq:region}
+ kL\le q_1,\qquad kL\le q_2,\qquad
+ |q_1-q_2|\le\e,\qquad k(1-2U)\le q_0.
+\end{equation}
+For $k>0$, a witnessing parameter is
+\[
+ t=\frac{\min\{q_1,q_2,kU\}}{k}.
+\]
+For $k=0$, take $t=L$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:survive} gives $kt\le q_1,q_2$ and $k(1-2t)\le q_0$. These imply the first, second and fourth inequalities. Adding the major inequality to twice either minor inequality and using $q_0+q_1+q_2=1$ proves the two signs of $|q_1-q_2|\le\e$.
+
+Conversely suppose \eqref{eq:region} holds and $k>0$. Let $w=\min\{q_1,q_2,kU\}$. Then $kL\le w\le kU$. Normalization and the gap inequality give $q_0+2q_1\ge k$ and $q_0+2q_2\ge k$, while the fourth inequality gives $q_0+2kU\ge k$. Thus $q_0+2w\ge k$. Taking $t=w/k$ satisfies all three surviving-mass inequalities. If $k=0$, every observation is reachable from every true probability vector by Lemma~\ref{lem:survive}.
+\end{proof}
+The interval permits prior branch-length bounds through $t=e^{-\ell}/3$. All four constraints are necessary; for example, fixing $L=U$ recovers the exact image of one prescribed true CF vector. Evaluation and witness construction require a constant number of rational operations.
+
+\begin{corollary}[A specified topology or equality line]\label{cor:fixed}
+The least error budget for a true tree of topology $i$, with $\{i,j,h\}=\{0,1,2\}$, is
+\[
+ E_i(q)=\max\{|q_j-q_h|,\,1-3q_i\}.
+\]
+The least budget for a true CF vector on the line $p_j=p_h$ is $|q_j-q_h|$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:interval} with $L=0$, taking $U=1/3$ or $U=1/2$. Nonnegativity makes the remaining inequalities automatic.
+\end{proof}
+
+\begin{theorem}[Sharp tree and cut thresholds]\label{thm:margins}
+Let $q\in\D$ with coordinates relabeled so that $q_0\ge q_1\ge q_2$, and let $0\le\e\le1$. Define
+\[
+ E_{\T}(q)=q_1-q_2,\qquad
+ E_{\C}(q)=\min\{q_0-q_1,q_1-q_2\}.
+\]
+There is $p\in\T$ with $p\rightsquigarrow_\e q$ exactly when $\e\ge E_{\T}(q)$; there is $p\in\C$ exactly when $\e\ge E_{\C}(q)$.
+\end{theorem}
+\begin{proof}
+For the cut locus, minimize the three pair gaps. For the tree locus, label $q_0\ge q_1\ge q_2$. Since $q_0\ge1/3$, $E_0(q)=q_1-q_2$. Next $E_1(q)\ge q_0-q_2\ge q_1-q_2$, while $E_2(q)\ge1-3q_2=q_0+q_1-2q_2\ge q_1-q_2$. Apply Corollary~\ref{cor:fixed}.
+\end{proof}
+Relabeling the three coordinates first gives the same formulas in terms of the ordered coordinates of any input; the Lean statements use the displayed order hypotheses explicitly. This gives three separate topology-compatibility decisions and two distinct reticulation-sensitivity margins. In particular, rejecting a treelike CF does not automatically reject the larger cut-CF null.
+
+\section{Coordinate uncertainty and boundary parameters}
+For $q\in\D$ and $\eta\ge0$, let $B_\eta(q)=\{z\in\D:|z_i-q_i|\le\eta\text{ for every }i\}$.
+\begin{theorem}[Exact uncertainty correction]\label{thm:box}
+Let $q\in\D$ satisfy $q_0\ge q_1\ge q_2$, and let $\eta\ge0$. For $H\in\{\T,\C\}$,
+\[
+ \min_{z\in B_\eta(q)} E_H(z)=\max\{0,E_H(q)-2\eta\}.
+\]
+Consequently an error cap $\e$ excludes every true CF in $H$ for every population vector in the coordinate box exactly when $E_H(q)>\e+2\eta$.
+\end{theorem}
+\begin{proof}
+Every pair gap can decrease by at most $2\eta$. This proves the cut lower bound. For the tree bound, relabel $q_0\ge q_1\ge q_2$. If $q_1-q_2\le2\eta$, nonnegativity suffices. Otherwise both $z_0$ and $z_1$ are at least $q_1-\eta>q_2+\eta\ge z_2$. Thus $z_2$ remains the smallest coordinate and $E_{\T}(z)=\min(z_0,z_1)-z_2\ge q_1-q_2-2\eta$.
+
+For attainment of the tree bound, transfer $d=\min\{\eta,(q_1-q_2)/2\}$ from $q_1$ to $q_2$, leaving $q_0$ unchanged. The vector remains sorted and normalized and has the desired minor gap. For the cut bound, select a pair attaining the smaller adjacent gap and transfer the analogous $d$ from its larger to its smaller entry. That pair's new gap attains the lower bound, so the minimum of all pair gaps does as well. The exclusion statement follows from Theorem~\ref{thm:margins}.
+\end{proof}
+The box is a deterministic input. A separately justified simultaneous confidence box can be used here, but we prove no new sampling or multiple-testing calibration. Dependence between quartets has no role in this local deterministic calculation.
+
+\begin{proposition}[Finite positive tree parameters]\label{prop:positive}
+If $q_0\ge q_1\ge q_2>0$ and $q_0>q_2$, then at the sharp budget $\e=q_1-q_2$ the choice
+\[
+ t=\frac{q_2}{1-\e}
+\]
+has $0<t<1/3$ and $s(t)\rightsquigarrow_\e q$. Conversely, if $p_j>0$, $\e<1$ and $p\rightsquigarrow_\e q$, then $q_j>0$.
+\end{proposition}
+\begin{proof}
+Normalization gives $1-\e=q_0+2q_2>0$. The strict upper bound on $t$ is equivalent to $q_2<q_0$. The surviving masses are $(q_0,q_2,q_2)$, bounded coordinatewise by $q$. The converse follows from $q_j\ge(1-\e)p_j>0$.
+\end{proof}
+At the uniform vector the zero-budget tree is the star boundary; Proposition~\ref{prop:positive} deliberately excludes it. A vector with a zero coordinate cannot arise from a positive finite-branch tree under a cap below one, even though closed-locus feasibility still has the threshold in Theorem~\ref{thm:margins}.
+
+\section{An attained tree--cycle ambiguity}
+The standard 4-cycle CF formula, after relabeling coordinates, is
+\begin{align*}
+ F_0(\gamma,a,b)&=(1-\gamma)(1-2a/3)+\gamma b/3,\\
+ F_1(\gamma,a,b)&=(1-\gamma)a/3+\gamma(1-2b/3),\\
+ F_2(\gamma,a,b)&=(1-\gamma)a/3+\gamma b/3.
+\end{align*}
+This is Ba\~nos's Example~4, Eq.~(8), obtained from Lemma~10 \cite{banos}, with its second and third quartet coordinates exchanged. Here $a,b$ are the survival factors of the two non-hybrid internal edges. The parameters $0<a,b<1$ represent positive finite coalescent lengths. This displayed formula is the formal definition used below; its coalescent derivation is credited background.
+
+\begin{theorem}[An interior 4-cycle inverse]\label{thm:cycle}
+For every $q\in\D$ with $0<q_2<\min(q_0,q_1)$, set
+\[
+ \gamma=\frac{1+q_1-q_0}{2},\qquad
+ a=\frac{3q_2}{1+q_0-q_1},\qquad
+ b=\frac{3q_2}{1+q_1-q_0}.
+\]
+Then $\gamma,a,b\in(0,1)$ and $F(\gamma,a,b)=q$.
+\end{theorem}
+\begin{proof}
+The denominators equal $2q_0+q_2$ and $2q_1+q_2$. Positivity and $a,b<1$ follow immediately from the strict minimum assumption; $0<\gamma<1$ follows from normalization. The identities $(1-\gamma)a=\gamma b=3q_2/2$ reduce the three displayed coordinates of $F$ to $q$.
+\end{proof}
+The triangular image of the 4-cycle map is already part of the published geometric analysis \cite[Section~7]{banos}. We use an explicit rational section of that known image to make the error ambiguity fully constructive.
+
+\begin{corollary}[Exact local ambiguity]\label{cor:ambiguity}
+For every $q\in\D$ with $q_0>q_1>q_2>0$, the same observed CF vector arises from both a positive finite-branch tree with conditional error cap $q_1-q_2$ and a positive 4-cycle under the identity error channel. No smaller conditional error cap permits any tree explanation.
+\end{corollary}
+\begin{proof}
+Combine Proposition~\ref{prop:positive}, Theorem~\ref{thm:cycle} and the sharp lower bound in Theorem~\ref{thm:margins}.
+\end{proof}
+For example $q=(1/2,3/10,1/5)$ has tree threshold $1/10$. An attaining true tree vector is $(5/9,2/9,2/9)$; use the reset channel of Lemma~\ref{lem:survive} with $r=(0,1,0)$. The same $q$ is $F(2/5,1/2,3/4)$. Thus the obstruction is not produced by zero branch lengths or degenerate inheritance.
+
+\section{Implementation, verification and remaining work}
+The exact-rational program \texttt{checks/error\_regions.py} returns the three fixed-topology thresholds, both overall margins, interval-feasibility witnesses including their full confusion matrices, box corrections and a 4-cycle witness when applicable. It takes a constant number of arithmetic operations per quartet. It expects population probabilities or a separately supplied coordinate uncertainty bound; its output is not a $p$-value.
+
+Independent checks compare 7,644 interval instances with direct elimination of the one-variable survival inequalities, replay 3,681 explicit stochastic channels, verify 17,290 box relations, and replay 45 positive 4-cycle inverses. These are error-detection checks, not replacements for the universal proof. Every numbered statement above has the following matching Lean declaration. The only trusted model input is the explicitly stated local CF law.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.13\linewidth}p{0.80\linewidth}@{}}
+\toprule
+Paper & Lean declarations in namespace \texttt{QuartetErrors}\\\midrule
+Lemma 1 & \texttt{reachable\_iff}\\
+Theorem 2 & \texttt{interval\_feasible\_iff}\\
+Corollary 3 & \texttt{tree\_feasible\_iff}, \texttt{cut\_feasible\_iff}\\
+Theorem 4 & \texttt{any\_tree\_feasible\_iff}, \texttt{any\_cut\_feasible\_iff}, \texttt{tree\_margin\_sorted}, \texttt{cut\_margin\_sorted}\\
+Theorem 5 & \texttt{tree\_box\_lower}, \texttt{tree\_box\_attainment}, \texttt{cut\_box\_lower}, \texttt{cut\_box\_attainment}\\
+Proposition 6 & \texttt{positive\_survives}, \texttt{positive\_tree\_attainer}\\
+Theorem 7 & \texttt{four\_cycle\_inverse}\\
+Corollary 8 & \texttt{tree\_cycle\_ambiguity}\\\bottomrule
+\end{tabular}
+\end{center}
+The Lean sources contain complete proof-script drafts and no proof admissions outside the separate Challenge statements. They are mathematically and statically reviewed, but Lean elaboration, kernel checking, Comparator and NanoDa have not been run. The paper's proofs are the intended formal proofs, including the explicit stochastic channel; no result is obtained by assuming its desired conclusion.
+
+This is a partial answer to \texttt{nanuq-plus.3}: it solves the local conditional-error-budget problem exactly. Estimating defensible error budgets from sequences, allowing unresolved gene trees as a fourth output state, modeling missingness, enforcing a common whole-tree estimation mechanism, and propagating local sensitivity through full network reconstruction remain open. Classification of every confusion matrix that preserves the tree or cut locus was considered but is not a result of this draft. The original general question is not marked solved.
+
+\paragraph{Acknowledgments and disclosure.} The user directed the question selection and requested parallel research and formal drafts. OpenAI Codex developed the arguments, implementation and manuscript; a separate coordinating agent reviewed the mathematics and source correspondence. No original-author endorsement or independent human review is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{nanuqplus} E.~S.~Allman, H.~Ba\~nos, J.~A.~Rhodes and K.~Wicke. NANUQ$^+$: A divide-and-conquer approach to network estimation. \emph{Algorithms for Molecular Biology} 20, 14 (2025). \href{https://doi.org/10.1186/s13015-025-00274-w}{doi:10.1186/s13015-025-00274-w}.
+\bibitem{nanuq} E.~S.~Allman, H.~Ba\~nos and J.~A.~Rhodes. NANUQ: a method for inferring species networks from gene trees under the coalescent model. \emph{Algorithms for Molecular Biology} 14, 24 (2019). \href{https://doi.org/10.1186/s13015-019-0159-2}{doi:10.1186/s13015-019-0159-2}.
+\bibitem{banos} H.~Ba\~nos. Identifying species network features from gene tree quartets under the coalescent model. \emph{Bulletin of Mathematical Biology} 81, 494--534 (2019). \href{https://doi.org/10.1007/s11538-018-0485-4}{doi:10.1007/s11538-018-0485-4}. Accessible manuscript: \href{https://arxiv.org/abs/1711.10545}{arXiv:1711.10545}; Lemma~10 and Example~4, Eq.~(8).
+\bibitem{snaq} C.~Sol\'is-Lemus and C.~An\'e. Inferring phylogenetic networks with maximum pseudolikelihood under incomplete lineage sorting. \emph{PLoS Genetics} 12, e1005896 (2016). \href{https://doi.org/10.1371/journal.pgen.1005896}{doi:10.1371/journal.pgen.1005896}.
+\end{thebibliography}
+\end{document}
