@@ -6,6 +6,17 @@ Research drafts on the questions that the papers of the [Formal Phylogenetics ca
 
 The [question list](questions.tsv) gives every question the catalogue's papers pose, as their authors state them: the open problems a paper leaves and the further work it proposes, each read from the paper. A question is named by its paper's catalogue id and its place among that paper's questions, so `fischer2025-perfect.3` is the third question of Fischer et al. (2025). Each row gives the paper (hub, family, title, authors, year and link), whether the question is an open problem or further work, whether it is theoretical or experimental, the question and where the paper poses it, and what has become of it. A question is solved when a later published work settles it, claimed when a preprint or a draft here settles it, and partial when a case, a bound or a weaker form is settled; the row then says what is known and names the works that show it.
 
+The [question directory index](questions/directories.tsv) gives the repository
+path for each open or partially answered question. A question with a dedicated
+research package uses its directory under [drafts/](drafts/). Other questions
+have a catalogue page under [questions/](questions/) with the question, its source
+and any related drafts. See [paralign.1](questions/paralign.1/) for an example.
+Refresh these pages and the index after editing the lists.
+
+```sh
+python3 tools/scripts/sync_question_directories.py
+```
+
 ## The drafts
 
 Draft packages are under [drafts/](drafts/), with one directory for each question that has research in the repository. Alternative approaches and revisions live under that question. The [pull request map](research/pull-requests/question-paths.tsv) links the original PR paths to their current package paths. Repository-wide research notes are under [research/notes](research/notes/) and shared reproduction tools are under [tools/](tools/). A package keeps the notes and scripts used to reproduce its results.
