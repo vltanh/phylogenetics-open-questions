@@ -1,6 +1,7 @@
 # Source and novelty audit
 
 Audit date: November 29, 2026 (America/Chicago).
+Continuation: November 30, 2026 UTC (November 29 in America/Chicago).
 
 ## Repository exclusion
 
@@ -10,6 +11,13 @@ commit subjects, main content, and all-state PRs for the RAPPAS/EPIK family.
 No earlier attempt on `rappas.3` was found. The worker's independent content search
 found no RAPPAS or phylo-k-mer result files outside `questions.tsv` in the initial
 checkout. Absence in a bounded search is not a guarantee of novelty.
+
+The continuation refreshed this search to 440 remote heads and 13,060 distinct
+historical text blobs, together with all-state PR searches. It found the three
+packages created in the first pass and the previously recorded App-SpaM
+background citations; no additional earlier attempt on the selected targets
+was found. The machine-readable refreshed record is
+`checks/repository_audit.json`.
 
 ## Selection among the oldest questions
 
@@ -26,8 +34,10 @@ checkout. Absence in a bounded search is not a guarantee of novelty.
    [Rapid alignment-free phylogenetic identification of metagenomic sequences](https://doi.org/10.1093/bioinformatics/btz068).
    Section 4.2 requests reference-coordinate consistency. The core source model
    multiplies independent-column probabilities and retains a maximum over
-   positions/ghosts. The new obstruction uses one profile, so it already applies
-   before loss from ghost aggregation.
+   positions/ghosts. The initial obstruction concerns one profile. The
+   continuation separately derives two candidates' midpoint and pendant-ghost
+   profiles on one finite tree and proves equality after the complete source
+   maximum over both ghosts and all positions.
 2. **Romashchenko et al. (2023), EPIK.**
    [Primary article](https://doi.org/10.1093/bioinformatics/btad692),
    [full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC10701097/).
@@ -61,6 +71,38 @@ checkout. Absence in a bounded search is not a guarantee of novelty.
    [Revisiting O(n log log n) chaining for anchored edit distance](https://doi.org/10.4230/LIPIcs.WABI.2026.13).
    Further improved chaining algorithms; inspected to avoid presenting a
    longstanding sparse-DP technique as a new general result.
+9. **Chernoff (1952).**
+   [A measure of asymptotic efficiency for tests of a hypothesis based on the sum of observations](https://doi.org/10.1214/aoms/1177729330),
+   [original journal record](https://www.jstor.org/stable/2236576).
+   Likelihood-ratio decisions and multiplicative error estimates are classical.
+   The continuation gives its finite minimum-risk and rational-envelope proofs
+   directly; it does not claim Bayes optimality or the affinity argument as new.
+
+## Continuation: finite-tree and accuracy audit
+
+The continuation re-read RAPPAS's long-read discussion and EPIK Section 2.1,
+including midpoint placement, the prescribed pendant length, both ghost states,
+and the maximum over positions/ghosts. The literal construction uses three
+reference tips with equal centre-to-tip lengths `2t`, JC correlation `1/2` over
+length `t`, and midpoint-to-ghost length `t`. Thus both candidate branches and
+both ghost types are realized simultaneously under the source construction.
+
+Additional searches included `RAPPAS EPIK phylogenetic placement positional
+kmer Bayes consistency long reads` and `RAPPAS EPIK position consistency long
+reads`, using both search engines and primary publication records. No earlier
+source-specific finite-tree example or theorem resolving this positional-accuracy
+direction was located. This bounded negative finding does not prove novelty.
+The root refreshed the repository-wide history/PR audit for this continuation;
+it is recorded separately from the original audit.
+
+The new mathematical result is an explicit source-specific separation: identical
+complete two-ghost databases coexist with a full-profile conditional Bayes error
+of `1401/3872` for one marker pair and at most `(1024/1089)^m/2` for `m` pairs.
+The chance comparison is for a fixed or read-independent randomized tie rule.
+It is not an impossibility claim for every classifier given the common scalar
+score or the raw read. The square-root affinity method and its product
+factorization are standard; the rational envelope is an exact convenient
+certificate, not a new general bound technique.
 
 ## Search record and novelty boundary
 
@@ -78,6 +120,8 @@ Similarly the exact chaining objective is an application and formalization of
 standard dynamic-programming ideas, with a concrete overlap accounting proof.
 
 No empirical long-read accuracy result is asserted. The original request is
-not marked solved. The proof targets concern independent-column profile inputs,
-not their simultaneous realization on an evolutionary tree. Stronger placement
-guarantees remain open.
+not marked solved. The continuation closes simultaneous finite-tree realization
+for a concrete family and proves strict conditional full-profile accuracy gains.
+It leaves unknown offsets, indels, a broad class of random reference profiles,
+unconditional consistency, and the anchor optimizer's empirical/statistical
+accuracy open. The conditioning alignment may be rare as its length grows.

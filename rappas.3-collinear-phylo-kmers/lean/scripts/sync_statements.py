@@ -28,6 +28,56 @@ TARGETS = [
     ("Counterexample", "full_collinear_self", "center n"),
     ("Counterexample", "no_full_collinear_shift", "k hk"),
     ("Counterexample", "no_database_decoder", "k hk"),
+    ("TreeModel", "kernel_positive", "a b"),
+    ("TreeModel", "kernel_stochastic", "a"),
+    ("TreeModel", "kernel_composition", "a b"),
+    ("TreeModel", "reference_mass_positive", "a b c"),
+    ("TreeModel", "reference_mass_stochastic", ""),
+    ("TreeModel", "midpoint_marginal", "a b c"),
+    ("TreeModel", "leaf_marginal", "a b c"),
+    ("TreeModel", "joint_other_ghosts_marginal", "a b c z u x"),
+    ("TreeModel", "joint_leaf_marginal", "a b c x"),
+    ("TreeModel", "joint_midpoint_marginal", "a b c u"),
+    ("TreeModel", "joint_stochastic", ""),
+    ("TreeModel", "joint_swap", "a b c z u v x y"),
+    ("TreeModel", "reference_mass_swap", "a b c"),
+    ("TreeModel", "posterior_stochastic", "leaf a b c"),
+    ("TreeModel", "posterior_background", "leaf x"),
+    ("TreeModel", "posterior_X", "leaf x"),
+    ("TreeModel", "posterior_Y", "leaf x"),
+    ("TreeModel", "rows_positive", "leaf x"),
+    ("TreeModel", "rows_stochastic", "leaf"),
+    ("TreeModel", "window_coordinates", "k b r t"),
+    ("TreeModel", "window_column_shape", "leaf branch k b r t x"),
+    ("TreeModel", "paired_swap_parity", "m b"),
+    ("TreeModel", "paired_swap_involution", "m b"),
+    ("TreeModel", "marker_swap", "leaf m b x"),
+    ("TreeModel", "block_window_swap", "leaf m k b r word"),
+    ("TreeModel", "both_ghost_databases_equal", "m k word"),
+    ("TreeModel", "any_vote_aggregation_ties", "m k words aggregate"),
+    ("StatisticalRisk", "bayes_le_decision", "p q decision"),
+    ("StatisticalRisk", "bayes_decision_attains", "p q"),
+    ("StatisticalRisk", "constant_decision_risk", "p q hp hq b"),
+    ("StatisticalRisk", "independent_tie_risk", "p q hp hq α hα"),
+    ("StatisticalRisk", "common_factor_risk", "p q s hs"),
+    ("StatisticalRisk", "pair_masses", ""),
+    ("StatisticalRisk", "pair_bayes_risk", ""),
+    ("StatisticalRisk", "pair_strict_gain", ""),
+    ("StatisticalRisk", "repeated_masses", "m"),
+    ("StatisticalRisk", "background_likelihood_mass", "n"),
+    ("StatisticalRisk", "full_read_masses", "m n"),
+    ("StatisticalRisk", "full_read_risk", "m n"),
+    ("StatisticalRisk", "repeated_one_risk", ""),
+    ("StatisticalRisk", "full_read_one_pair_risk", "n"),
+    ("StatisticalRisk", "budget_certificate", "a"),
+    ("StatisticalRisk", "pair_envelope_certificate", "x"),
+    ("StatisticalRisk", "repeated_envelope_certificate", "m word"),
+    ("StatisticalRisk", "min_le_envelope", "p q c h"),
+    ("StatisticalRisk", "repeated_envelope_mass", "m"),
+    ("StatisticalRisk", "repeated_risk_bound", "m"),
+    ("StatisticalRisk", "full_read_risk_bound", "m n"),
+    ("StatisticalRisk", "full_read_strict_gain", "m n hm"),
+    ("StatisticalRisk", "tied_vote_risk", "m n b"),
 ]
 # Correct the first target's explicit proof arguments (the site is implicit).
 TARGETS[0] = ("Main", "fresh_after", "hab hp")
@@ -35,7 +85,8 @@ TARGETS[0] = ("Main", "fresh_after", "hab hp")
 
 def definitions():
     blocks = []
-    for file, marker in [("Defs", "SHARED"), ("Counterexample", "COUNTEREXAMPLE")]:
+    for file, marker in [("Defs", "SHARED"), ("Counterexample", "COUNTEREXAMPLE"),
+                         ("TreeModel", "TREE"), ("StatisticalRisk", "RISK")]:
         text = (ROOT / "Collinear" / f"{file}.lean").read_text()
         start, end = f"-- BEGIN {marker} DEFINITIONS", f"-- END {marker} DEFINITIONS"
         assert text.count(start) == text.count(end) == 1
@@ -52,13 +103,14 @@ def header(module, name):
 
 
 def render():
-    common = "\nnoncomputable section\nnamespace CollinearChallenge\nopen Collinear\n\n"
+    common = "\nnoncomputable section\nnamespace CollinearChallenge\nopen Collinear Collinear.JC\n\n"
     challenge = "import Mathlib\n\n" + definitions() + common
-    solution = "import Collinear.Main\nimport Collinear.Counterexample\n" + common
+    solution = "import Collinear.Main\nimport Collinear.StatisticalRisk\n" + common
     for module, name, args in TARGETS:
         declaration = header(module, name)
         challenge += declaration + " := by\n  sorry\n\n"
-        solution += declaration + f" := by\n  exact Collinear.{name} {args}\n\n"
+        namespace = "Collinear.JC" if module in ("TreeModel", "StatisticalRisk") else "Collinear"
+        solution += declaration + f" := by\n  exact {namespace}.{name} {args}".rstrip() + "\n\n"
     challenge += "end CollinearChallenge\n"
     solution += "end CollinearChallenge\n"
     comparator = {
@@ -86,7 +138,7 @@ def main():
         code = re.sub(r"/\-.*?\-/", "", file.read_text(), flags=re.S)
         code = re.sub(r"--[^\n]*", "", code)
         assert not re.search(r"\b(sorry|admit|axiom|unsafe|native_decide)\b", code), str(file)
-    print(f"{len(TARGETS)} target signatures and two definition blocks synchronized; proof sources have no admissions.")
+    print(f"{len(TARGETS)} target signatures and four definition blocks synchronized; proof sources have no admissions.")
     print("Static source audit only: Lean, Comparator, NanoDa and axiom dependencies not run.")
 
 

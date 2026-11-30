@@ -18,19 +18,21 @@
 \maketitle
 \begin{abstract}
 The RAPPAS research question asks whether reference positions of phylo-$k$-mers can
-improve placement of long reads. We specify a position-retaining, fixed-profile
-anchor objective, allowing overlapping anchors on one diagonal and charging each
-mapped site once. A finite recurrence and independently checkable table certificate
-give its exact optimum. A reference implementation uses a sweep and diagonal
-potentials. We also give, for every $k\geq1$, strictly positive normalized DNA
-profiles with identical complete max-over-position phylo-$k$-mer databases but
-different full-collinearity predicates. Thus the existing summary alone cannot
-recover all positional information. Chaining and fast overlap handling have
-substantial prior literature; our contribution is the explicit phylo-$k$-mer
-formulation, source-compatible information-loss example and matched proof draft.
-The formal sources have been reviewed but not compiled. Improved biological
-placement accuracy, statistical calibration and integration into RAPPAS/IPK remain
-unproved.
+improve placement of long reads. We construct, on one finite Jukes--Cantor tree,
+two candidate branches whose complete databases agree after maximizing over all
+positions and both prescribed ghost types. For a conditional full-length ungapped
+read model, their vote scores always tie, whereas positional Bayes error is
+$1401/3872<1/2$ for one informative pair and at most
+$\tfrac12(1024/1089)^m$ for $m$ pairs. A fixed tie rule has error $1/2$.
+Separately, we specify a position-retaining anchor objective with same-diagonal
+overlaps and no double counting. A finite recurrence and independently checkable
+certificate give its exact optimum; a reference implementation uses a sweep and
+diagonal potentials. Chaining, spectrum ambiguity and finite Bayes bounds are
+classical. Our contribution is their explicit connection to the RAPPAS source
+model, including simultaneous tree realization and a matched proof draft.
+The Lean sources are reviewed but uncompiled. General biological accuracy,
+unknown-offset or indel robustness, and accuracy of the anchor optimizer remain
+unproved; the original question is Partial.
 \end{abstract}
 
 \section{Question, literature, and scope}
@@ -56,6 +58,13 @@ profile. Different profiles are solved separately. This avoids combining two
 inconsistent probability assignments at a shared site. A branch can subsequently
 be assigned the maximum score among its ghost profiles, as a specified heuristic.
 That aggregation is not a calibrated placement probability.
+
+The new finite-tree comparison below uses the exact ghost construction and both
+ghost types in the source database. Its Bayes classifier uses the full positional
+profile under an explicitly specified read model. It is distinct from the anchor
+optimizer. The finite minimum-risk rule and multiplicative error bounds are
+standard Bayes/Bhattacharyya--Chernoff arguments \cite{chernoff}; neither is claimed
+as a new general statistical method.
 
 \section{A literal position-retaining objective}
 Use zero-based coordinates. Fix $k\in\N$ and a finite list $A$ of anchors
@@ -262,11 +271,216 @@ A proposed database-only decoder would receive the same input for both profiles
 by Theorem~\ref{thm:database}, yet would need to return different answers.
 \end{proof}
 
+\section{Simultaneous realization on one finite tree}
+The preceding profile obstruction does not itself require a tree realization.
+We now give a separate construction that does. Take a symmetric three-tip
+reference tree, with all centre-to-tip lengths $2t$. Choose a Jukes--Cantor
+transition whose correlation over length $t$ is $1/2$, so
+\[
+ K(a,b)=\begin{cases}5/8&a=b,\\1/8&a\ne b,\end{cases}
+ \qquad D(a,b)=K^2(a,b)=\begin{cases}7/16&a=b,\\3/16&a\ne b.\end{cases}       \tag{6}
+\]
+The centre has the stationary uniform distribution. Edge lengths are supplied
+model parameters; no assertion about their maximum-likelihood estimates is
+needed. On each of the first two pendant reference edges insert a midpoint
+and attach a ghost leaf by an edge of length $t$. This agrees with the source
+rule: the new ghost edge has the mean distance from that midpoint to its
+descendant reference leaves, here exactly $t$ \cite{rappas,epik}. The remaining
+unobserved ghosts can be marginalized out. The tree can be rooted on the third
+pendant edge without changing these distributions or the two candidate ghosts.
+
+For observed reference bases $(a,b,c)$, centre $z$, midpoints $u,v$, and ghost
+leaves $x,y$, the literal joint term is
+\[
+ J(a,b,c,z,u,v,x,y)=\tfrac14 K(z,u)K(u,a)K(u,x)
+ K(z,v)K(v,b)K(v,y)D(z,c).                              \tag{7}
+\]
+Define the reference mass and the first branch's midpoint/leaf numerators by
+\begin{align*}
+ L(a,b,c)&=\sum_z\tfrac14D(z,a)D(z,b)D(z,c),\\
+ N_U(x;a,b,c)&=\sum_z\tfrac14K(z,x)K(x,a)D(z,b)D(z,c),\\
+ N_G(x;a,b,c)&=\sum_u N_U(u;a,b,c)K(u,x).
+\end{align*}
+The posterior rows are $N_U/L$ and $N_G/L$. The second branch swaps $a,b$.
+Use three reference-column patterns $B=(A,A,A)$, $X=(A,C,A)$ and $Y=(C,A,A)$.
+Vectors below are ordered $A,C,G,T$; write $B_g,X_g,Y_g$ for the displayed rows.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Ghost $g$ & $B_g$ & $X_g$ & $Y_g$\\
+\midrule
+Midpoint & $(85,7,7,7)/106$ & $(45,9,6,6)/66$ & $(17,35,7,7)/66$\\
+Leaf & $(223,67,67,67)/424$ & $(123,51,45,45)/264$ & $(67,103,47,47)/264$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem}[Finite-tree posterior certificate]\label{thm:tree}
+$K$ is strictly positive and stochastic, and its composition is $D$ in (6).
+The joint terms (7) sum to one; their reference marginal is the positive,
+normalized mass $L$. Marginalizing the other midpoint and ghost states gives
+$N_U$ and $N_G$ above, whose sums over their displayed state are $L$.
+Consequently their posterior rows are normalized. For $B,X,Y$ they are exactly
+the table above, and every entry in the table is positive. Swapping the two
+candidate branches swaps $X_g,Y_g$ and leaves $B_g$ fixed.
+\end{theorem}
+\begin{proof}
+Each row of $K$ sums to $(5+3)/8=1$. Composing two rows gives diagonal
+$(25+3)/64=7/16$ and off-diagonal $(5+5+1+1)/64=3/16$.
+In (7), first summing over $y$ removes $K(v,y)$, and then summing over $v$
+replaces $K(z,v)K(v,b)$ by $D(z,b)$. The remaining term is
+$\tfrac14K(z,u)K(u,a)K(u,x)D(z,b)D(z,c)$.
+Summing over $z,u$ gives $N_G(x)$; summing over $x,z$ gives $N_U(u)$.
+Their sums over the remaining state equal $L$, by the same stochastic and
+composition identities. Summing $L$ over $a,b,c$ gives one. All its terms are
+positive. Exchanging $(a,u,x)$ with $(b,v,y)$ in (7) preserves the product, and
+$L(a,b,c)=L(b,a,c)$. Substituting the three observed patterns gives the table by
+rational arithmetic. Its positivity and row sums can also be checked directly.
+\end{proof}
+
+Fix $k,m\geq1$ and use the following observed reference alignment:
+\[
+ \mathcal A_{k,m}=(B^{k-1}X B^{k-1}Y)^m B^{k-1},
+ \qquad |\mathcal A_{k,m}|=(2m+1)k-1.                     \tag{8}
+\]
+There are $2m$ complete length-$k$ blocks, each ending in one alternating marker,
+and a final background prefix. Each valid length-$k$ window starts at
+$bk+r$, with $0\leq b<2m$ and $0\leq r<k$. Its offset $s$ is the position
+$(b,r+s)$ if $r+s<k$ and $(b+1,r+s-k)$ otherwise. Both coordinate expressions
+flatten to $bk+r+s$; the second offset is strictly below $k-1$. The unique
+marker in this window is at offset $k-r-1$ and belongs to block $b$.
+
+\begin{theorem}[Complete two-ghost databases agree]\label{thm:tree-db}
+Pair adjacent blocks by the involution $b\mapsto b+1$ for even $b$ and
+$b\mapsto b-1$ for odd $b$. For either ghost type and each offset $r$, a window
+on the first branch has exactly the same probability rows as the window on the
+second branch at the paired block and the same offset. Thus for every word $w$,
+the maximum of its window probability over all positions and both ghost types
+is identical on the two branches. Any common aggregation of these word scores,
+for any list of query words, gives identical branch votes.
+The database identity also holds for the formal degenerate cases $k=0$ or $m=0$,
+where the finite maximum over no windows is defined as zero.
+\end{theorem}
+\begin{proof}
+The paired-block map preserves the block range, reverses parity and is its own
+inverse. All nonmarker rows in either window equal $B_g$. The marker type is
+reversed once by the block parity change and once by the branch swap, leaving
+the same row at offset $k-r-1$. Products of corresponding rows are equal for
+every word. The pairing is a bijection of the candidate windows, separately
+for each ghost type, so their maxima and the maximum over ghosts agree.
+Lists of these equal scores agree before any common aggregation is applied.
+In particular, common thresholding, floors and logarithmic vote aggregation
+cannot remove the equality. Empty candidate sets give the same zero score.
+\end{proof}
+
+\section{A strict positional accuracy separation}
+Consider a two-candidate placement experiment with prior $1/2$ on each of the
+first two branches. Conditional on the observed alignment (8) and the chosen
+candidate, draw a \emph{full-length, ungapped} read from that candidate's ghost
+leaf. Sites are conditionally independent under the stipulated substitution
+model. The full-length assumption fixes the offset; insertions, deletions,
+sequencing errors and unknown read boundaries are outside this experiment.
+The conditioning alignment has positive probability by
+Theorem~\ref{thm:tree}, but we make no uniform lower bound on its probability as
+$m$ grows.
+
+Let $X,Y$ now denote the ghost-leaf rows in the table. For a marker pair
+$x=(a,b)\in\{A,C,G,T\}^2$ put
+\[
+ p(x)=X_aY_b,\qquad q(x)=Y_aX_b.
+\]
+Reindex each full read into its ordered $m$ marker pairs $z_1,\ldots,z_m$ and
+its $n=(2m+1)(k-1)$ background bases $v_1,\ldots,v_n$. This is a permutation of
+known coordinates and retains every observed base. Define
+\[
+ p_m(z)=\prod_{i=1}^m p(z_i),\quad q_m(z)=\prod_{i=1}^m q(z_i),\quad
+ s_n(v)=\prod_{j=1}^n (B_G)_{v_j}.
+\]
+The two full-read likelihoods are $p_m(z)s_n(v)$ and $q_m(z)s_n(v)$.
+All three factors are normalized, including the empty-product cases.
+
+\begin{proposition}[Finite Bayes rule and common factors]\label{prop:bayes}
+For finite nonnegative rational likelihood functions $p,q$, equal-prior minimum error is
+\[
+ R(p,q)=\tfrac12\sum_x\min\{p(x),q(x)\}.
+\]
+Every deterministic decision rule has error at least $R$, and choosing the
+larger likelihood attains $R$. If $p,q$ are normalized, either constant decision
+has error $1/2$. A normalized common factor cancels:
+$R(p\otimes s,q\otimes s)=R(p,q)$ whenever $\sum_v s(v)=1$.
+In particular the full-read minimum error equals $R(p_m,q_m)$.
+\end{proposition}
+\begin{proof}
+At each outcome the error term is either $p(x)$ or $q(x)$, whose minimum is
+attained by choosing the larger likelihood. Sum this pointwise statement and
+divide by two. For a constant decision, one normalized likelihood is summed in
+full. Finally $\min\{p(x)s(v),q(x)s(v)\}=s(v)\min\{p(x),q(x)\}$; summing over
+$v$ removes the common factor. Normalization of all product likelihoods follows
+by distributing their finite sums over independent coordinates.
+\end{proof}
+
+\begin{theorem}[Exact one-pair gain]\label{thm:pair-risk}
+For one marker pair and any number of common background sites, full positional
+Bayes error is $1401/3872<1/2$. The branch votes in
+Theorem~\ref{thm:tree-db} are tied for every read. A fixed, read-independent
+choice between those tied candidates has error exactly $1/2$.
+The same holds for a read-independent random mixture with rational mixing
+probability $\alpha\in[0,1]$.
+\end{theorem}
+\begin{proof}
+Direct summation of the sixteen terms gives
+$\sum_{a,b}\min\{X_aY_b,Y_aX_b\}=1401/1936$.
+Proposition~\ref{prop:bayes} gives the error and removes every background site.
+The same proposition gives the error of either fixed tie decision. A
+read-independent random mixture of the two fixed decisions also has error
+$1/2$, by averaging their equal risks.
+\end{proof}
+
+\begin{theorem}[Finite repeated-block bound]\label{thm:repeat-risk}
+For every $m,n\geq0$, the full-read Bayes error obeys
+\[
+ R(p_m\otimes s_n,q_m\otimes s_n)
+ \leq \frac12\left(\frac{1024}{1089}\right)^m.             \tag{9}
+\]
+It is strictly below $1/2$ for every $m>0$, while either fixed tie decision still
+has error $1/2$. These statements apply to (8) for every $k,m\geq1$ with
+$n=(2m+1)(k-1)$, hence to arbitrarily long reads.
+\end{theorem}
+\begin{proof}
+Use the rational majorant
+\[
+ h=(91,73,46,46)/264,\qquad
+ X_aY_a\leq h_a^2,\qquad \sum_a h_a=32/33.
+\]
+The four coordinate inequalities are exact integer comparisons. For a marker
+pair let $c(a,b)=h_ah_b$. Then $p(a,b)q(a,b)\leq c(a,b)^2$, and multiplying
+over $m$ pairs gives $p_m(z)q_m(z)\leq c_m(z)^2$.
+For nonnegative numbers, $\min(p,q)^2\leq pq\leq c^2$ implies
+$\min(p,q)\leq c$. Therefore
+\[
+ R(p_m,q_m)\leq\tfrac12\sum_z c_m(z)
+ =\tfrac12\left(\sum_{a,b}h_ah_b\right)^m
+ =\tfrac12(1024/1089)^m.
+\]
+Cancel the common factor using Proposition~\ref{prop:bayes}. Since
+$0<1024/1089<1$, every positive power is below one. The fixed-decision error
+follows from normalization, independently of $m,n$.
+\end{proof}
+
+The bound is a rational certificate for the classical square-root affinity
+argument, chosen to avoid irrational numerical comparisons. Its geometric decay
+also gives the elementary limit zero; the Lean targets certify (9) and strict
+finite improvement, not a separate analytic limit theorem. Equal candidate
+scores alone do \emph{not} prove that every classifier inspecting the common
+score or the raw read must fail. The chance-risk comparison here is explicitly
+for a fixed or read-independent tie rule. The positional rule is the full-profile
+Bayes rule, not the anchor objective from Sections 2--3.
+
 \section{Formal correspondence and limitations}
 Every numbered result has the same hypotheses, conclusion and proof in the
 source-reviewed Lean draft. No compilation, kernel axiom audit, Comparator run
-or NanoDa run was performed. The independent Challenge copies the two definition
-blocks and imports only Mathlib; its 18 proof holes are intentional. The Solution
+or NanoDa run was performed. The independent Challenge copies the four definition
+blocks and imports only Mathlib; its 68 proof holes are intentional. The Solution
 imports the proof library and restates exactly those signatures without holes.
 
 \begin{center}\small
@@ -282,6 +496,11 @@ Proposition~\ref{prop:profiles} & \texttt{emit\_pos}, \texttt{emit\_sum}, \textt
 Lemma~\ref{lem:windows} & \texttt{shifted\_window}, \texttt{boundary\_window}\\
 Theorem~\ref{thm:database} & \texttt{same\_database}, \texttt{same\_database\_vector}\\
 Theorem~\ref{thm:decoder} & \texttt{full\_collinear\_self}, \texttt{no\_full\_collinear\_shift}, \texttt{no\_database\_decoder}\\
+Theorem~\ref{thm:tree} & \texttt{JC.kernel\_composition}, \texttt{JC.joint\_stochastic}, \texttt{JC.joint\_leaf\_marginal}, \texttt{JC.joint\_midpoint\_marginal}, \texttt{JC.posterior\_background}, \texttt{JC.posterior\_X}, \texttt{JC.posterior\_Y}, and normalization/positivity helpers\\
+Theorem~\ref{thm:tree-db} & \texttt{JC.window\_coordinates}, \texttt{JC.block\_window\_swap}, \texttt{JC.both\_ghost\_databases\_equal}, \texttt{JC.any\_vote\_aggregation\_ties}, and involution helpers\\
+Proposition~\ref{prop:bayes} & \texttt{JC.bayes\_le\_decision}, \texttt{JC.bayes\_decision\_attains}, \texttt{JC.constant\_decision\_risk}, \texttt{JC.common\_factor\_risk}, \texttt{JC.full\_read\_risk}, and mass identities\\
+Theorem~\ref{thm:pair-risk} & \texttt{JC.pair\_bayes\_risk}, \texttt{JC.pair\_strict\_gain}, \texttt{JC.full\_read\_one\_pair\_risk}, \texttt{JC.tied\_vote\_risk}, \texttt{JC.independent\_tie\_risk}\\
+Theorem~\ref{thm:repeat-risk} & \texttt{JC.budget\_certificate}, \texttt{JC.repeated\_risk\_bound}, \texttt{JC.full\_read\_risk\_bound}, \texttt{JC.full\_read\_strict\_gain}, \texttt{JC.tied\_vote\_risk}, and envelope helpers\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -291,19 +510,26 @@ The finite checks include signed rational gains, repeated anchors, equal query
 starts, overlap boundaries, empty and negative-score instances, and large
 coordinate gaps. Complete word databases were compared for (4) through $k=5$;
 the all-$k$ argument is Theorem~\ref{thm:database}, not an inference from tests.
+The tree continuation independently sums all 65,536 literal joint terms for the
+64 observed columns, checks both candidates' four ghost rows, compares 680
+complete word scores, and enumerates all 1,024 five-base reads in the $k=2,m=1$
+case. It checks finite repeated risks through $m=3$. These computations validate
+the construction and executable; the uniform bounds come from the proofs.
 
 The original question remains \emph{Partial}. The positive results establish a
 precise position-aware objective and an implementable certifying optimizer.
-They do not establish that this objective improves placement accuracy on long
-reads, choose biologically justified gap penalties, prove statistical consistency,
-or produce calibrated uncertainty. The numerical core is exact for supplied
-rational gains; approximating logarithms changes those supplied gains.
-Realizing arbitrary posterior profile matrices from one particular evolutionary
-tree is not claimed by the counterexample: it concerns the independent-column
-profile input model used by the phylo-$k$-mer construction step. A production
-index must preserve positions and ghost identities and may require more memory.
-The next practical step is a position-retaining IPK adapter and a preregistered
-long-read comparison against the existing RAPPAS/EPIK score.
+They do not establish that this anchor objective improves placement accuracy,
+choose biologically justified gap penalties, or produce calibrated uncertainty.
+The new tree construction closes the simultaneous-realization gap for a concrete
+family and proves strict conditional placement gains for full positional
+likelihoods. It does not establish unconditional statistical consistency on
+random reference alignments, a uniform advantage over broad profile classes,
+unknown-offset or indel robustness, or real-data long-read accuracy. The
+conditioning family may become rare as it lengthens. The numerical chaining
+core is exact for supplied rational gains; approximating logarithms changes those
+gains. A production index must preserve positions and ghost identities and may
+require more memory. An IPK adapter and long-read evaluation remain substantive
+next steps.
 
 \paragraph{Authorship and review.}
 The-Anh Vu-Le directed this work. OpenAI Codex agents drafted the mathematics,
@@ -338,5 +564,9 @@ Algorithms for colinear chaining with overlaps and gap costs.
 Revisiting $O(n\log\log n)$ chaining for anchored edit distance.
 \emph{WABI 2026}, LIPIcs 390, 13:1--13:20.
 \href{https://doi.org/10.4230/LIPIcs.WABI.2026.13}{doi:10.4230/LIPIcs.WABI.2026.13}.
+\bibitem{chernoff} H. Chernoff.
+A measure of asymptotic efficiency for tests of a hypothesis based on the sum
+of observations. \emph{Annals of Mathematical Statistics} 23 (1952), 493--507.
+\href{https://doi.org/10.1214/aoms/1177729330}{doi:10.1214/aoms/1177729330}.
 \end{thebibliography}
 \end{document}

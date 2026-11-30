@@ -1,40 +1,56 @@
-# Selection and repository audit
+# Selection and continuation audit
 
-Audit date: November 29, 2026 (America/Chicago). Base commit:
+Audit date: November 29, 2026 (America/Chicago). Main/base commit:
 `0960bcc7ac47dc7e28b8be676aaefecac5665507`.
 
-The catalogue contains 34 theoretical questions in the exact family
-`Alignment-free placement`. Selection began with the 2019 questions, then
-considered newer questions with precise, reusable computational targets.
-Three agents researched distinct tracks in parallel. These packages each
-add one directory on a separate branch; no catalogue row is silently marked solved.
+The user requested further work toward closure, or a switch to other untouched
+questions. Three agents pursued distinct tracks in parallel. The first pass's
+three PRs are preserved; this pass strengthens the existing RAPPAS result and
+opens separate packages for two new questions.
 
-## Priority and decisions
+## Decisions
 
-| Track | Decision and reason |
+| Question | Decision |
 | --- | --- |
-| `rappas.3` (2019) | First research priority: retain reference positions and define exact, overlap-aware collinear evidence. Status is **Partial**: an exact optimization/certificate and a positive-profile information-loss obstruction, without a biological accuracy guarantee. Classical chaining algorithms are credited. |
-| `balaban2022.6` (2022) | **Claimed** computational answer: all four literal NSB quotient Jaccards from unchanged input streams, including the source's strand convention. General alphabet hashing and radix codes are established tools. |
-| `romashchenko2023.1` (2023) | **Claimed** algorithmic answer: share every reachable midpoint subproblem at its minimum context threshold. The original computational objective is preserved exactly; implementation integration and performance benchmarking remain future work. |
-| `rappas.1`, `rappas.5` | Later IPK/EPIK addresses parallel placement, informative phylo-k-mer filtering, and efficient database construction. These are literature outcomes, not new results in this work. See [EPIK (2023)](https://doi.org/10.1093/bioinformatics/btad692), methods and discussion. |
-| `skmer.1` | Answered by [APPLES (2020)](https://doi.org/10.1093/sysbio/syz063), which explicitly uses Skmer distances for placement of unassembled genome skims. |
-| `skmer.5` | Partially addressed by [MISA (2020)](https://doi.org/10.1093/bioinformatics/btaa489). Related repository [PR #165](https://github.com/vltanh/phylogenetics-open-questions/pull/165) already investigates mixture identifiability; this overlapping route was excluded. |
-| `skmer.3`, `skmer.4`, `skmer.8` | No source-faithful new result established in this pass. Coverage bounds need a literal observation model; completely source-free contamination separation needs identifiable assumptions; large structural events need a specified distance target. Generic lower bounds or an assumed mixture decomposition would not settle those questions. |
-| Other 2021-2026 entries | Deferred to prioritize older, well-specified targets. No claim that these questions were solved or exhaustively surveyed is made. |
+| `rappas.3` (2019), PR #363 | Strengthen the existing Partial result: test the independent-profile obstruction inside a finite Jukes–Cantor tree using the source ghost construction, and quantify the benefit of positional evidence on arbitrarily long reads. Full-profile Bayes placement must be distinguished from the existing anchor optimizer; gapped-read and empirical performance remain separate. |
+| `balaban2022.2` (2022) | Pursue rate variation in TK4. General known-rate-law spectral correction is established prior art, not a new contribution. The additional target is exact reconstruction from NSB population summaries and the distinction between unknown Gamma-shape identification at unequal composition and ambiguity at balanced composition. See the package paper for the proved scope. |
+| `romashchenko2023.2` (2023) | Pursue an exact nearby-matrix update algorithm, retaining occurrence-level rejected-prefix information. Explicitly account for anchor-index construction, zero probabilities, repeated updates, and worst-case output changes. |
+| `balaban2022.6`, PR #367 | Already completed in the first pass: exact streaming quotient statistics. No duplicate question package. |
+| `romashchenko2023.1`, PR #369 | Already completed in the first pass: exact all-level chained windows. No duplicate question package. |
+| `balaban2022.5` | Standard MinHash is prior art. Deferred in favor of the stronger rate-variation and identifiability question; no new sketch guarantee is claimed here. |
+| `rachtman2022.1` | Deferred. A full convergence rate requires a specified joint regime for read count, genome size and sketch size, and control of Skmer's coverage estimator. A fixed sketch creates a noise floor; a generic delta-method observation would not close the original question. |
+| `app-spam.1` | Blanke's dissertation, *Alignment-free Phylogenetic Placement and its Applications* (title page: 2022), explicitly discusses additional placement heuristics and uncertainty measures. This must be checked before claiming a new solution. The complete thesis was not retrieved in this pass, so no full literature-closure claim is made. |
 
-## Avoiding prior repository work
+The older literature outcomes from the first pass remain relevant:
+`skmer.1` is answered by APPLES (2020); `rappas.1` and `rappas.5` are
+substantially addressed by IPK/EPIK (2023). MISA partly addresses `skmer.5`,
+and repository PR #165 already studies related mixture identifiability, so
+that overlapping route was excluded. These are published or existing results,
+not new claims of these packages.
 
-The audit fetched 311 remote heads and scanned all-history filenames, commit
-subjects, and 10,482 distinct historical `.md`, `.tex`, `.lean`, `.py`, and
-`.yaml` blobs. The scan excluded the question catalogue itself. The family
-search found only four background App-SpaM citations in the separate
-`multi-spam.1-branch-lengths` package, with no attempt on the selected questions.
-All-state PR searches for the family identifiers likewise returned no direct
-matches. A broader placement PR search found the MISA overlap noted above.
-The exact scope and hits are recorded in `checks/repository_audit.json`.
+## Repository search
 
-Each package's source audit records its primary papers and implementation
-snapshots. Searches establish the scope actually checked; they do not certify
-universal novelty. Existing general algorithmic ideas are credited. The
-mathematical statements, formal review status, and open parts are stated in
-the individual paper and README.
+The refreshed audit fetched **440 remote heads**, checked all-history filenames
+and commit subjects, and scanned **13,060 distinct historical text blobs**
+(`.md`, `.tex`, `.lean`, `.py`, `.yaml`, `.yml`). The exact search expressions,
+scope and matching excerpts are recorded in `checks/repository_audit.json`.
+
+The only family matches were the three first-pass packages and four older
+App-SpaM background citations in `multi-spam.1-branch-lengths`. Exact all-state
+PR searches for `app-spam.1`, `app-spam.2`, `romashchenko2023.2`,
+`balaban2022.2`, `balaban2022.5` and `rachtman2022.1` returned no previous
+attempts at the time of screening. This bounded audit does not certify universal
+novelty. Each package separately credits the relevant prior algorithms and theory.
+
+## Primary sources for screening
+
+- APPLES: https://doi.org/10.1093/sysbio/syz063
+- IPK/EPIK: https://doi.org/10.1093/bioinformatics/btad692
+- MISA: https://doi.org/10.1093/bioinformatics/btaa489
+- NSB: https://doi.org/10.1093/bioadv/vbac055
+- Waddell–Steel (1997), general reversible rate-variation correction:
+  https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/ws97.pdf
+- Rachtman et al. (2022), subsampling:
+  https://doi.org/10.1016/j.cels.2022.06.007
+- Blanke dissertation:
+  https://ediss.uni-goettingen.de/bitstream/11858/14554/1/PhDThesis_MBlanke.pdf

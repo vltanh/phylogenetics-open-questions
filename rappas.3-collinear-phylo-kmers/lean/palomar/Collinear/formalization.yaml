@@ -2,9 +2,10 @@
 version: v0.4
 project:
   name: Positional information and overlap-aware phylo-k-mer chaining
-  description: Partial result for rappas.3. Exact overlap-aware anchor semantics, finite optimum recurrence,
-    independent table certificate, and an arbitrary-k positive-profile obstruction to decoding full collinearity
-    from max-over-position phylo-k-mer summaries. Source-reviewed, uncompiled proof draft.
+  description: Partial result for rappas.3. Exact overlap-aware chain optimization and certificates; arbitrary-k
+    summary obstruction; simultaneous finite-JC-tree realization for both candidate branches and both
+    ghost types; exact conditional Bayes accuracy separation and finite repeated-block risk bound. Source-reviewed,
+    uncompiled proof draft.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -25,7 +26,8 @@ sources:
   location: docs/paper.pdf
   relationship: formalizes
   note: AI-assisted manuscript in this package; every numbered result is mapped to matching source proofs.
-    Standard chaining and k-spectrum ambiguity are credited. No peer-reviewed novelty claim.
+    Classical chaining, spectrum ambiguity, Bayes decision rules and affinity bounds are credited. No
+    peer-reviewed novelty claim.
   author_endorsement: n/a
 - title: Rapid alignment-free phylogenetic identification of metagenomic sequences
   authors:
@@ -55,14 +57,24 @@ sources:
   note: Includes O(H log H) for uniform-length overlapping anchors. No new generic asymptotic claim is
     made here.
   author_endorsement: not-contacted
+- title: A measure of asymptotic efficiency for tests of a hypothesis based on the sum of observations
+  authors:
+  - Herman Chernoff
+  id: doi:10.1214/aoms/1177729330
+  type: article
+  relationship: background
+  note: Classical likelihood-ratio and multiplicative error-bound background. The finite rational risk
+    proof is given directly.
+  author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: All eight numbered paper results, with 18 independent targets. Literal finite site unions, real
-    gains, recurrence/certificate correctness, normalized positive independent-column profiles, all-k
-    database equality and impossibility of a database-only preferred-base full-collinearity decoder. Lean
-    source reviewed but uncompiled; kernel/axiom/Comparator/NanoDa audits not run. Python refinement,
-    operation counts, tree realization of profiles, biological accuracy and statistical calibration are
-    outside the formal target scope.
+  scope: All thirteen numbered paper results, with 68 independent targets. Includes literal site-union
+    score semantics, finite DP optimality and certificates, positive normalized profile obstruction, exact
+    finite-tree joint marginals and posterior rows, complete maximum-over-position-and-both-ghosts database
+    equality, finite Bayes optimality, common-factor cancellation, exact one-pair error and rational repeated-block
+    bound. Lean source reviewed but uncompiled; kernel/axiom/Comparator/NanoDa audits not run. Python
+    refinement, operation counts, analytic limit theorem, broad biological accuracy and unknown-offset/indel
+    models are outside the formal target scope.
   sorry_count: 0
   sorry_in_definitions: 0
 automation:
@@ -84,18 +96,21 @@ automation:
   notes: The user directed the work. AI systems drafted the mathematics, code and manuscript. No human
     line-by-line review, external submission or acceptance is claimed.
 fidelity:
-  divergences: The numbered mathematical results match the source-reviewed Lean statements and proofs.
-    The original biological-accuracy question remains Partial. Runtime accounting and Python-to-Lean refinement
-    are explicitly excluded. The probability example is for valid independent-column input matrices, without
-    a claim of simultaneous realization as posterior profiles on one evolutionary tree.
+  divergences: The thirteen numbered mathematical results match the source-reviewed Lean statements and
+    proofs. The original question remains Partial. The finite-tree conditional accuracy theorem concerns
+    the full-profile Bayes rule, separately from the anchor optimizer. The chance-risk comparison requires
+    a fixed or read-independent tie rule. Unknown read offsets, indels, unconditional consistency on random
+    references, empirical long-read gains, Python-to-Lean refinement and analytic convergence are not
+    claimed as formalized.
 review:
   status: agent-reviewed, uncompiled
   reviewers:
   - OpenAI Codex research agent
   - OpenAI Codex independent root review
-  notes: Source statements and mathematical proofs reviewed, with source lookups for relevant Mathlib
-    APIs. Elaboration errors may remain. Actual axiom dependencies have not been computed; expected permitted
-    standard axioms are configured in comparator.json.
+  notes: Independent root source review checked the new finite-tree and risk statements and relevant pinned
+    Mathlib APIs. Exact rational Python checks independently summed all joint-tree terms and full short-read
+    risks. Lean elaboration, kernel checking and actual axiom dependency inspection were not performed;
+    elaboration errors may remain.
 alignment:
   namespace: CollinearChallenge
   statements:
@@ -189,4 +204,255 @@ alignment:
     module: Collinear.Solution
     status: source-reviewed-uncompiled
     note: No proof holes in canonical or Solution sources; no kernel verification claimed.
-acknowledgements: Lean 4 and Mathlib; classical sparse-DP/chaining and sequence-spectrum literature.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (kernel_positive)'
+    lean: CollinearChallenge.kernel_positive
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (kernel_stochastic)'
+    lean: CollinearChallenge.kernel_stochastic
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (kernel_composition)'
+    lean: CollinearChallenge.kernel_composition
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (reference_mass_positive)'
+    lean: CollinearChallenge.reference_mass_positive
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (reference_mass_stochastic)'
+    lean: CollinearChallenge.reference_mass_stochastic
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (midpoint_marginal)'
+    lean: CollinearChallenge.midpoint_marginal
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (leaf_marginal)'
+    lean: CollinearChallenge.leaf_marginal
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (joint_other_ghosts_marginal)'
+    lean: CollinearChallenge.joint_other_ghosts_marginal
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (joint_leaf_marginal)'
+    lean: CollinearChallenge.joint_leaf_marginal
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (joint_midpoint_marginal)'
+    lean: CollinearChallenge.joint_midpoint_marginal
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (joint_stochastic)'
+    lean: CollinearChallenge.joint_stochastic
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (joint_swap)'
+    lean: CollinearChallenge.joint_swap
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (reference_mass_swap)'
+    lean: CollinearChallenge.reference_mass_swap
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (posterior_stochastic)'
+    lean: CollinearChallenge.posterior_stochastic
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (posterior_background)'
+    lean: CollinearChallenge.posterior_background
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (posterior_X)'
+    lean: CollinearChallenge.posterior_X
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (posterior_Y)'
+    lean: CollinearChallenge.posterior_Y
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (rows_positive)'
+    lean: CollinearChallenge.rows_positive
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (rows_stochastic)'
+    lean: CollinearChallenge.rows_stochastic
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 10: complete two-ghost database equality and window bijection (window_coordinates)'
+    lean: CollinearChallenge.window_coordinates
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 10: complete two-ghost database equality and window bijection (window_column_shape)'
+    lean: CollinearChallenge.window_column_shape
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 10: complete two-ghost database equality and window bijection (paired_swap_parity)'
+    lean: CollinearChallenge.paired_swap_parity
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 10: complete two-ghost database equality and window bijection (paired_swap_involution)'
+    lean: CollinearChallenge.paired_swap_involution
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 10: complete two-ghost database equality and window bijection (marker_swap)'
+    lean: CollinearChallenge.marker_swap
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 10: complete two-ghost database equality and window bijection (block_window_swap)'
+    lean: CollinearChallenge.block_window_swap
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 10: complete two-ghost database equality and window bijection (both_ghost_databases_equal)'
+    lean: CollinearChallenge.both_ghost_databases_equal
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 10: complete two-ghost database equality and window bijection (any_vote_aggregation_ties)'
+    lean: CollinearChallenge.any_vote_aggregation_ties
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (bayes_le_decision)'
+    lean: CollinearChallenge.bayes_le_decision
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (bayes_decision_attains)'
+    lean: CollinearChallenge.bayes_decision_attains
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (constant_decision_risk)'
+    lean: CollinearChallenge.constant_decision_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorems 12–13: exact one-pair improvement and tied-vote risk (independent_tie_risk)'
+    lean: CollinearChallenge.independent_tie_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (common_factor_risk)'
+    lean: CollinearChallenge.common_factor_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (pair_masses)'
+    lean: CollinearChallenge.pair_masses
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorems 12–13: exact one-pair improvement and tied-vote risk (pair_bayes_risk)'
+    lean: CollinearChallenge.pair_bayes_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorems 12–13: exact one-pair improvement and tied-vote risk (pair_strict_gain)'
+    lean: CollinearChallenge.pair_strict_gain
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (repeated_masses)'
+    lean: CollinearChallenge.repeated_masses
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (background_likelihood_mass)'
+    lean: CollinearChallenge.background_likelihood_mass
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (full_read_masses)'
+    lean: CollinearChallenge.full_read_masses
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (full_read_risk)'
+    lean: CollinearChallenge.full_read_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorems 12–13: exact one-pair improvement and tied-vote risk (repeated_one_risk)'
+    lean: CollinearChallenge.repeated_one_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorems 12–13: exact one-pair improvement and tied-vote risk (full_read_one_pair_risk)'
+    lean: CollinearChallenge.full_read_one_pair_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 13: finite rational repeated-block risk bound (budget_certificate)'
+    lean: CollinearChallenge.budget_certificate
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 13: finite rational repeated-block risk bound (pair_envelope_certificate)'
+    lean: CollinearChallenge.pair_envelope_certificate
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 13: finite rational repeated-block risk bound (repeated_envelope_certificate)'
+    lean: CollinearChallenge.repeated_envelope_certificate
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 13: finite rational repeated-block risk bound (min_le_envelope)'
+    lean: CollinearChallenge.min_le_envelope
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 13: finite rational repeated-block risk bound (repeated_envelope_mass)'
+    lean: CollinearChallenge.repeated_envelope_mass
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 13: finite rational repeated-block risk bound (repeated_risk_bound)'
+    lean: CollinearChallenge.repeated_risk_bound
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 13: finite rational repeated-block risk bound (full_read_risk_bound)'
+    lean: CollinearChallenge.full_read_risk_bound
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 13: finite rational repeated-block risk bound (full_read_strict_gain)'
+    lean: CollinearChallenge.full_read_strict_gain
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorems 12–13: exact one-pair improvement and tied-vote risk (tied_vote_risk)'
+    lean: CollinearChallenge.tied_vote_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+acknowledgements: Lean 4 and Mathlib; classical sparse-DP/chaining, sequence-spectrum, Bayes decision
+  and Bhattacharyya--Chernoff literature.

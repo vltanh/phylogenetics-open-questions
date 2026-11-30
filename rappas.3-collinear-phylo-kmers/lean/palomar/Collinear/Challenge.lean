@@ -111,10 +111,137 @@ end
 end Collinear
 -- END COUNTEREXAMPLE DEFINITIONS
 
+-- BEGIN TREE DEFINITIONS
+namespace Collinear.JC
+noncomputable section
+
+def kernel (a b : DNA) : ℚ≥0 := if a = b then 5 / 8 else 1 / 8
+def doubleKernel (a b : DNA) : ℚ≥0 := if a = b then 7 / 16 else 3 / 16
+
+def referenceMass (a b c : DNA) : ℚ≥0 :=
+  ∑ z : DNA, (1 / 4) * doubleKernel z a * doubleKernel z b * doubleKernel z c
+
+def midpointMass (a b c x : DNA) : ℚ≥0 :=
+  ∑ z : DNA, (1 / 4) * kernel z x * kernel x a * doubleKernel z b * doubleKernel z c
+
+def leafMass (a b c x : DNA) : ℚ≥0 :=
+  ∑ u : DNA, midpointMass a b c u * kernel u x
+
+def posterior (leaf : Bool) (a b c x : DNA) : ℚ≥0 :=
+  (if leaf then leafMass a b c x else midpointMass a b c x) / referenceMass a b c
+
+/- A literal joint term on centre z, two midpoints u,v, two ghost leaves x,y,
+   and observed tips a,b,c. The third pendant edge is already composed. -/
+def joint (a b c z u v x y : DNA) : ℚ≥0 :=
+  (1 / 4) * kernel z u * kernel u a * kernel u x *
+    kernel z v * kernel v b * kernel v y * doubleKernel z c
+
+def background (leaf : Bool) (x : DNA) : ℚ≥0 :=
+  if leaf then (if x = 0 then 223 / 424 else 67 / 424)
+  else (if x = 0 then 85 / 106 else 7 / 106)
+
+def rowX (leaf : Bool) (x : DNA) : ℚ≥0 :=
+  if leaf then
+    if x = 0 then 123 / 264 else if x = 1 then 51 / 264 else 45 / 264
+  else if x = 0 then 45 / 66 else if x = 1 then 9 / 66 else 6 / 66
+
+def rowY (leaf : Bool) (x : DNA) : ℚ≥0 :=
+  if leaf then
+    if x = 0 then 67 / 264 else if x = 1 then 103 / 264 else 47 / 264
+  else if x = 0 then 17 / 66 else if x = 1 then 35 / 66 else 7 / 66
+
+/- Branch false is the first reference pendant edge; true is the second.
+   Reference column X=(A,C,A), Y=(C,A,A), B=(A,A,A). -/
+def markerRow (leaf branch : Bool) (b : ℕ) (x : DNA) : ℚ≥0 :=
+  if b % 2 = 0 then (if branch then rowY leaf x else rowX leaf x)
+  else (if branch then rowX leaf x else rowY leaf x)
+
+/- Columns are indexed by (block, offset), with k positions per complete block.
+   A block ends with X or Y; its first k-1 positions are B. The final block
+   contains only its first k-1 B positions. -/
+def blockColumn (leaf branch : Bool) (k b r : ℕ) (x : DNA) : ℚ≥0 :=
+  if r + 1 = k then markerRow leaf branch b x else background leaf x
+
+def windowColumn (leaf branch : Bool) (k b r t : ℕ) (x : DNA) : ℚ≥0 :=
+  if r + t < k then blockColumn leaf branch k b (r + t) x
+  else blockColumn leaf branch k (b + 1) (r + t - k) x
+
+def blockWindowScore (leaf branch : Bool) (k b : ℕ) (r : Fin k)
+    (word : Fin k → DNA) : ℚ≥0 :=
+  ∏ t : Fin k, windowColumn leaf branch k b r.val t.val (word t)
+
+def pairedSwap (m : ℕ) (b : Fin (2 * m)) : Fin (2 * m) :=
+  if h : b.val % 2 = 0 then
+    ⟨b.val + 1, by have := b.isLt; omega⟩
+  else ⟨b.val - 1, by have := b.isLt; omega⟩
+
+/- This is the complete maximum over the two ghost types and every valid
+   length-k window in (B^(k-1) X B^(k-1) Y)^m B^(k-1). -/
+def branchDatabase (branch : Bool) (m k : ℕ) (word : Fin k → DNA) : ℚ≥0 :=
+  Finset.univ.sup fun leaf : Bool =>
+    Finset.univ.sup fun b : Fin (2 * m) =>
+      Finset.univ.sup fun r : Fin k => blockWindowScore leaf branch k b.val r word
+
+end
+end Collinear.JC
+-- END TREE DEFINITIONS
+
+-- BEGIN RISK DEFINITIONS
+namespace Collinear.JC
+noncomputable section
+
+abbrev MarkerPair := DNA × DNA
+
+def pairP (x : MarkerPair) : ℚ≥0 := rowX true x.1 * rowY true x.2
+def pairQ (x : MarkerPair) : ℚ≥0 := rowY true x.1 * rowX true x.2
+
+def budget (a : DNA) : ℚ≥0 :=
+  if a = 0 then 91 / 264 else if a = 1 then 73 / 264 else 46 / 264
+
+def pairEnvelope (x : MarkerPair) : ℚ≥0 := budget x.1 * budget x.2
+
+def repeatedP (m : ℕ) (word : Fin m → MarkerPair) : ℚ≥0 :=
+  ∏ i : Fin m, pairP (word i)
+
+def repeatedQ (m : ℕ) (word : Fin m → MarkerPair) : ℚ≥0 :=
+  ∏ i : Fin m, pairQ (word i)
+
+def repeatedEnvelope (m : ℕ) (word : Fin m → MarkerPair) : ℚ≥0 :=
+  ∏ i : Fin m, pairEnvelope (word i)
+
+def backgroundLikelihood (n : ℕ) (word : Fin n → DNA) : ℚ≥0 :=
+  ∏ i : Fin n, background true (word i)
+
+/- A full read is reindexed into its ordered marker pairs and its B sites.
+   These coordinates retain every observed base; n=(2m+1)(k-1) in the alignment. -/
+def fullReadP (m n : ℕ) (word : (Fin m → MarkerPair) × (Fin n → DNA)) : ℚ≥0 :=
+  repeatedP m word.1 * backgroundLikelihood n word.2
+
+def fullReadQ (m n : ℕ) (word : (Fin m → MarkerPair) × (Fin n → DNA)) : ℚ≥0 :=
+  repeatedQ m word.1 * backgroundLikelihood n word.2
+
+def bayesRisk {Ω : Type*} [Fintype Ω] (p q : Ω → ℚ≥0) : ℚ≥0 :=
+  (∑ x : Ω, min (p x) (q x)) / 2
+
+/- true predicts P, so its conditional error mass is q; false predicts Q. -/
+def decisionRisk {Ω : Type*} [Fintype Ω] (p q : Ω → ℚ≥0)
+    (decision : Ω → Bool) : ℚ≥0 :=
+  (∑ x : Ω, if decision x then q x else p x) / 2
+
+def bayesDecision {Ω : Type*} (p q : Ω → ℚ≥0) (x : Ω) : Bool :=
+  decide (q x ≤ p x)
+
+def independentTieRisk {Ω : Type*} [Fintype Ω] (p q : Ω → ℚ≥0) (α : ℚ≥0) : ℚ≥0 :=
+  α * decisionRisk p q (fun _ => true) + (1 - α) * decisionRisk p q (fun _ => false)
+
+end
+end Collinear.JC
+-- END RISK DEFINITIONS
+
 
 noncomputable section
 namespace CollinearChallenge
-open Collinear
+open Collinear Collinear.JC
 
 theorem fresh_after {k : ℕ} {a b : Anchor} (hab : follows k a b)
     {p : ℕ × ℕ} (hp : p ∈ fresh k a b) :
@@ -199,6 +326,219 @@ theorem no_database_decoder (k : ℕ) (hk : 0 < k) :
     ¬ ∃ decoder : ((Fin k → DNA) → ℝ≥0) → Prop,
       ∀ center : ℕ → DNA,
         decoder (dbVector center k) ↔ FullCollinear (centerS k) center (2 * k) := by
+  sorry
+
+theorem kernel_positive (a b : DNA) : 0 < kernel a b := by
+  sorry
+
+theorem kernel_stochastic (a : DNA) : (∑ b : DNA, kernel a b) = 1 := by
+  sorry
+
+theorem kernel_composition (a b : DNA) :
+    (∑ x : DNA, kernel a x * kernel x b) = doubleKernel a b := by
+  sorry
+
+theorem reference_mass_positive (a b c : DNA) : 0 < referenceMass a b c := by
+  sorry
+
+theorem reference_mass_stochastic :
+    (∑ a : DNA, ∑ b : DNA, ∑ c : DNA, referenceMass a b c) = 1 := by
+  sorry
+
+theorem midpoint_marginal (a b c : DNA) :
+    (∑ x : DNA, midpointMass a b c x) = referenceMass a b c := by
+  sorry
+
+theorem leaf_marginal (a b c : DNA) :
+    (∑ x : DNA, leafMass a b c x) = referenceMass a b c := by
+  sorry
+
+theorem joint_other_ghosts_marginal (a b c z u x : DNA) :
+    (∑ v : DNA, ∑ y : DNA, joint a b c z u v x y) =
+      (1 / 4) * kernel z u * kernel u a * kernel u x *
+        doubleKernel z b * doubleKernel z c := by
+  sorry
+
+theorem joint_leaf_marginal (a b c x : DNA) :
+    (∑ z : DNA, ∑ u : DNA, ∑ v : DNA, ∑ y : DNA, joint a b c z u v x y) =
+      leafMass a b c x := by
+  sorry
+
+theorem joint_midpoint_marginal (a b c u : DNA) :
+    (∑ z : DNA, ∑ x : DNA, ∑ v : DNA, ∑ y : DNA, joint a b c z u v x y) =
+      midpointMass a b c u := by
+  sorry
+
+theorem joint_stochastic :
+    (∑ a : DNA, ∑ b : DNA, ∑ c : DNA, ∑ x : DNA,
+      ∑ z : DNA, ∑ u : DNA, ∑ v : DNA, ∑ y : DNA, joint a b c z u v x y) = 1 := by
+  sorry
+
+theorem joint_swap (a b c z u v x y : DNA) :
+    joint a b c z u v x y = joint b a c z v u y x := by
+  sorry
+
+theorem reference_mass_swap (a b c : DNA) :
+    referenceMass a b c = referenceMass b a c := by
+  sorry
+
+theorem posterior_stochastic (leaf : Bool) (a b c : DNA) :
+    (∑ x : DNA, posterior leaf a b c x) = 1 := by
+  sorry
+
+theorem posterior_background (leaf : Bool) (x : DNA) :
+    posterior leaf 0 0 0 x = background leaf x := by
+  sorry
+
+theorem posterior_X (leaf : Bool) (x : DNA) :
+    posterior leaf 0 1 0 x = rowX leaf x := by
+  sorry
+
+theorem posterior_Y (leaf : Bool) (x : DNA) :
+    posterior leaf 1 0 0 x = rowY leaf x := by
+  sorry
+
+theorem rows_positive (leaf : Bool) (x : DNA) :
+    0 < background leaf x ∧ 0 < rowX leaf x ∧ 0 < rowY leaf x := by
+  sorry
+
+theorem rows_stochastic (leaf : Bool) :
+    (∑ x : DNA, background leaf x) = 1 ∧ (∑ x : DNA, rowX leaf x) = 1 ∧
+      (∑ x : DNA, rowY leaf x) = 1 := by
+  sorry
+
+theorem window_coordinates (k b : ℕ) (r t : Fin k) :
+    (r.val + t.val < k → b * k + (r.val + t.val) = b * k + r.val + t.val) ∧
+    (¬ r.val + t.val < k →
+      (b + 1) * k + (r.val + t.val - k) = b * k + r.val + t.val ∧
+      r.val + t.val - k + 1 < k) := by
+  sorry
+
+theorem window_column_shape (leaf branch : Bool) (k b : ℕ) (r t : Fin k) (x : DNA) :
+    windowColumn leaf branch k b r.val t.val x =
+      if r.val + t.val + 1 = k then markerRow leaf branch b x else background leaf x := by
+  sorry
+
+theorem paired_swap_parity (m : ℕ) (b : Fin (2 * m)) :
+    ((pairedSwap m b).val % 2 = 0) ↔ ¬ (b.val % 2 = 0) := by
+  sorry
+
+theorem paired_swap_involution (m : ℕ) (b : Fin (2 * m)) :
+    pairedSwap m (pairedSwap m b) = b := by
+  sorry
+
+theorem marker_swap (leaf : Bool) (m : ℕ) (b : Fin (2 * m)) (x : DNA) :
+    markerRow leaf false b.val x = markerRow leaf true (pairedSwap m b).val x := by
+  sorry
+
+theorem block_window_swap (leaf : Bool) (m k : ℕ) (b : Fin (2 * m))
+    (r : Fin k) (word : Fin k → DNA) :
+    blockWindowScore leaf false k b.val r word =
+      blockWindowScore leaf true k (pairedSwap m b).val r word := by
+  sorry
+
+theorem both_ghost_databases_equal (m k : ℕ) (word : Fin k → DNA) :
+    branchDatabase false m k word = branchDatabase true m k word := by
+  sorry
+
+theorem any_vote_aggregation_ties (m k : ℕ) (words : List (Fin k → DNA))
+    (aggregate : List ℚ≥0 → ℝ) :
+    aggregate (words.map (branchDatabase false m k)) =
+      aggregate (words.map (branchDatabase true m k)) := by
+  sorry
+
+theorem bayes_le_decision {Ω : Type*} [Fintype Ω] (p q : Ω → ℚ≥0)
+    (decision : Ω → Bool) : bayesRisk p q ≤ decisionRisk p q decision := by
+  sorry
+
+theorem bayes_decision_attains {Ω : Type*} [Fintype Ω] (p q : Ω → ℚ≥0) :
+    decisionRisk p q (bayesDecision p q) = bayesRisk p q := by
+  sorry
+
+theorem constant_decision_risk {Ω : Type*} [Fintype Ω] (p q : Ω → ℚ≥0)
+    (hp : (∑ x : Ω, p x) = 1) (hq : (∑ x : Ω, q x) = 1) (b : Bool) :
+    decisionRisk p q (fun _ => b) = 1 / 2 := by
+  sorry
+
+theorem independent_tie_risk {Ω : Type*} [Fintype Ω] (p q : Ω → ℚ≥0)
+    (hp : (∑ x : Ω, p x) = 1) (hq : (∑ x : Ω, q x) = 1)
+    (α : ℚ≥0) (hα : α ≤ 1) : independentTieRisk p q α = 1 / 2 := by
+  sorry
+
+theorem common_factor_risk {Ω Λ : Type*} [Fintype Ω] [Fintype Λ]
+    (p q : Ω → ℚ≥0) (s : Λ → ℚ≥0) (hs : (∑ y : Λ, s y) = 1) :
+    bayesRisk (fun z : Ω × Λ => p z.1 * s z.2)
+      (fun z : Ω × Λ => q z.1 * s z.2) = bayesRisk p q := by
+  sorry
+
+theorem pair_masses :
+    (∑ x : MarkerPair, pairP x) = 1 ∧
+    (∑ x : MarkerPair, pairQ x) = 1 ∧
+    (∑ x : MarkerPair, pairEnvelope x) = 1024 / 1089 := by
+  sorry
+
+theorem pair_bayes_risk : bayesRisk pairP pairQ = 1401 / 3872 := by
+  sorry
+
+theorem pair_strict_gain : bayesRisk pairP pairQ < 1 / 2 := by
+  sorry
+
+theorem repeated_masses (m : ℕ) :
+    (∑ word : Fin m → MarkerPair, repeatedP m word) = 1 ∧
+    (∑ word : Fin m → MarkerPair, repeatedQ m word) = 1 := by
+  sorry
+
+theorem background_likelihood_mass (n : ℕ) :
+    (∑ word : Fin n → DNA, backgroundLikelihood n word) = 1 := by
+  sorry
+
+theorem full_read_masses (m n : ℕ) :
+    (∑ word : (Fin m → MarkerPair) × (Fin n → DNA), fullReadP m n word) = 1 ∧
+    (∑ word : (Fin m → MarkerPair) × (Fin n → DNA), fullReadQ m n word) = 1 := by
+  sorry
+
+theorem full_read_risk (m n : ℕ) :
+    bayesRisk (fullReadP m n) (fullReadQ m n) = bayesRisk (repeatedP m) (repeatedQ m) := by
+  sorry
+
+theorem repeated_one_risk : bayesRisk (repeatedP 1) (repeatedQ 1) = bayesRisk pairP pairQ := by
+  sorry
+
+theorem full_read_one_pair_risk (n : ℕ) :
+    bayesRisk (fullReadP 1 n) (fullReadQ 1 n) = 1401 / 3872 := by
+  sorry
+
+theorem budget_certificate (a : DNA) : rowX true a * rowY true a ≤ (budget a) ^ 2 := by
+  sorry
+
+theorem pair_envelope_certificate (x : MarkerPair) : pairP x * pairQ x ≤ pairEnvelope x ^ 2 := by
+  sorry
+
+theorem repeated_envelope_certificate (m : ℕ) (word : Fin m → MarkerPair) :
+    repeatedP m word * repeatedQ m word ≤ repeatedEnvelope m word ^ 2 := by
+  sorry
+
+theorem min_le_envelope (p q c : ℚ≥0) (h : p * q ≤ c ^ 2) : min p q ≤ c := by
+  sorry
+
+theorem repeated_envelope_mass (m : ℕ) :
+    (∑ word : Fin m → MarkerPair, repeatedEnvelope m word) = (1024 / 1089 : ℚ≥0) ^ m := by
+  sorry
+
+theorem repeated_risk_bound (m : ℕ) :
+    bayesRisk (repeatedP m) (repeatedQ m) ≤ (1024 / 1089 : ℚ≥0) ^ m / 2 := by
+  sorry
+
+theorem full_read_risk_bound (m n : ℕ) :
+    bayesRisk (fullReadP m n) (fullReadQ m n) ≤ (1024 / 1089 : ℚ≥0) ^ m / 2 := by
+  sorry
+
+theorem full_read_strict_gain (m n : ℕ) (hm : m ≠ 0) :
+    bayesRisk (fullReadP m n) (fullReadQ m n) < 1 / 2 := by
+  sorry
+
+theorem tied_vote_risk (m n : ℕ) (b : Bool) :
+    decisionRisk (fullReadP m n) (fullReadQ m n) (fun _ => b) = 1 / 2 := by
   sorry
 
 end CollinearChallenge
