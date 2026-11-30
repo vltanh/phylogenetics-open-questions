@@ -19,7 +19,7 @@ lemma edge_representative_shift (c a : E → E → ℝ) (r s : E → ℝ)
         a e f*(r e-s e)+a f e*(r f-s f) := by ring
     rw [heq]
     calc
-      _ ≤ |a e f*(r e-s e)|+|a f e*(r f-s f)| := abs_add _ _
+      _ ≤ |a e f*(r e-s e)|+|a f e*(r f-s f)| := abs_add_le _ _
       _ ≤ |r e-s e|+|r f-s f| := by
         rw [abs_mul,abs_mul]
         exact add_le_add

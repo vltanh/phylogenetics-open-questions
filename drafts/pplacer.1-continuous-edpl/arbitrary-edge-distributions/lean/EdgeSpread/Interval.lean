@@ -59,10 +59,20 @@ theorem gini_upper (μ : Measure ℝ) [IsProbabilityMeasure μ]
   have heval :
       (∫ z : ℝ × ℝ, L*(z.1+z.2)-2*(z.1*z.2) ∂μ.prod μ) =
         2*mean μ*(L-mean μ) := by
-    rw [integral_sub ((hfst.add hsnd).const_mul L) (hprod.const_mul 2)]
-    rw [integral_const_mul, integral_const_mul, integral_add hfst hsnd]
-    simp only [integral_fun_fst, integral_fun_snd, probReal_univ, one_smul,
-      integral_prod_mul]
+    have hsplit := integral_sub ((hfst.add hsnd).const_mul L) (hprod.const_mul 2)
+    change (∫ z : ℝ × ℝ, L*(z.1+z.2)-2*(z.1*z.2) ∂μ.prod μ) = _ at hsplit
+    rw [hsplit]
+    rw [integral_const_mul, integral_const_mul]
+    simp only [Pi.add_apply, integral_add hfst hsnd]
+    have hfirst : (∫ z : ℝ × ℝ, z.1 ∂μ.prod μ) = ∫ x, x ∂μ := by
+      simpa only [probReal_univ, one_smul] using
+        (integral_fun_fst (μ := μ) (ν := μ) (fun x : ℝ => x))
+    have hsecond : (∫ z : ℝ × ℝ, z.2 ∂μ.prod μ) = ∫ x, x ∂μ := by
+      simpa only [probReal_univ, one_smul] using
+        (integral_fun_snd (μ := μ) (ν := μ) (fun x : ℝ => x))
+    have hpair : (∫ z : ℝ × ℝ, z.1*z.2 ∂μ.prod μ) = (∫ x, x ∂μ) * (∫ x, x ∂μ) := by
+      simpa only using (integral_prod_mul (μ := μ) (ν := μ) (fun x : ℝ => x) (fun x : ℝ => x))
+    rw [hfirst, hsecond, hpair]
     unfold mean
     ring
   have hscaled : L*gini μ ≤ 2*mean μ*(L-mean μ) := by
@@ -110,7 +120,9 @@ theorem endpoint_exact (L q : ℝ) (hL : 0 ≤ L) (hq : q ∈ Set.Icc 0 1) :
   constructor
   · simp [mean, integral_endpointLaw L q hq]
   · unfold gini
-    rw [integral_prod _ (((hi.comp_fst _).sub (hi.comp_snd _)).abs)]
+    have habs : Integrable (fun z : ℝ × ℝ => |z.1-z.2|)
+        ((endpointLaw L q).prod (endpointLaw L q)) := ((hi.comp_fst _).sub (hi.comp_snd _)).abs
+    rw [integral_prod _ habs]
     simp_rw [integral_endpointLaw L q hq]
     simp only [sub_self, abs_zero, zero_sub, abs_neg, sub_zero, abs_of_nonneg hL]
     ring

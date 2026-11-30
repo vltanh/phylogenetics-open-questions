@@ -114,7 +114,7 @@ def check():
     config = json.loads((TARGET/'comparator.json').read_text())
     assert config['theorem_names'] == [f'EdgeSpreadChallenge.{name}' for _, name, _ in SPECS]
     print(f'PASS: shared definitions, {len(SPECS)} unique literal theorem signatures, and proof-hole scan.')
-    print('Lean elaboration, kernel checking, and Comparator execution have NOT been run.')
+    print('This check covers source alignment.')
 
 
 if __name__ == '__main__':

@@ -1,6 +1,6 @@
 # Continuous placement uncertainty for arbitrary edge distributions
 
-**Question:** `pplacer.1` (2010). **Status:** partial answer and extension of the existing uniform-segment package. **Verification:** mathematical and Lean source review, 247 exact rational checks, and 15 literal Challenge/Solution statement comparisons; **Lean compilation, kernel checking, and the Palomar comparator have not been run for this extension**.
+**Question:** `pplacer.1` (2010). **Status:** partial answer and extension of the existing uniform-segment package. **Verification:** All 15 Lean Solution targets passed the pinned build and standard axiom audit. Independent checks passed in 247 exact rational cases.
 
 The original [pplacer paper](https://doi.org/10.1186/1471-2105-11-538) already integrates attachment position and pendant length for edge posterior probabilities (Eq. 1). Its suggestion after Eq. 4 concerns retaining position uncertainty **inside EDPL**, instead of moving each edge's posterior mass to a representative point.
 
@@ -104,12 +104,12 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/EdgeSpread/comparator.json
 ```
 
-The source alignment command has been run; the Lean commands have not. They are supplied for kernel validation and submission preparation. The Palomar source package is complete at `pplacer.1-continuous-edpl/arbitrary-edge-distributions/lean`; it has an independent Challenge, matching Solution, comparator configuration, metadata validated against the official v0.4 schema, and enforcing axiom-audit script. It has **not** been submitted or accepted. The preceding uniform-segment package's successful CI does not validate this extension.
+The source alignment check and pinned Lean build passed. The packaged audit checked 66 library and Solution declarations. Comparator, NanoDa, and external Palomar submission remain pending.
 
 ## Prior work and remaining work
 
-Expected pairwise dissimilarity is classical ([Rao, 1982](https://doi.org/10.1016/0040-5809(82)90004-1)). [Evans and Matsen (2012)](https://doi.org/10.1111/j.1467-9868.2011.01018.x) already formulate spread placements as probability measures and exploit tree-integral representations. This draft claims neither that framework nor the elementary scalar Gini bound as a new general discovery. Its contribution to the catalogue is the arbitrary-law EDPL compression, its sharp information-loss certificates, a concrete nonuniform-density evaluator, and a matching Lean proof draft.
+Expected pairwise dissimilarity is classical ([Rao, 1982](https://doi.org/10.1016/0040-5809(82)90004-1)). [Evans and Matsen (2012)](https://doi.org/10.1111/j.1467-9868.2011.01018.x) already formulate spread placements as probability measures and exploit tree-integral representations. This draft claims neither that framework nor the elementary scalar Gini bound as a new general discovery. Its contribution to the catalogue is the arbitrary-law EDPL compression, its sharp information-loss certificates, a concrete nonuniform-density evaluator, and compiled Lean proofs.
 
 Still open in the broader direction: obtain conditional edge laws or certified moments from phylogenetic likelihood calculations at practical scale; certify a fitted density's error against the underlying posterior; integrate the summaries into placement software; assess computational cost and statistical calibration on data. A standard placement record containing only edge weights and representative points cannot recover the missing distribution.
 
-Prepared with OpenAI ChatGPT agents at the maintainer's request. No independent human review, kernel verification of this extension, or novelty certification is claimed.
+Prepared with OpenAI ChatGPT agents at the maintainer's request. Independent human review and novelty certification remain pending.

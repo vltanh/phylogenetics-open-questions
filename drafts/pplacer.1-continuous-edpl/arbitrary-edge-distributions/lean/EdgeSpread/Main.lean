@@ -8,10 +8,22 @@ lemma affine_integral (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabi
     (hμ : Integrable (fun x : ℝ => x) μ) (hν : Integrable (fun x : ℝ => x) ν)
     (c a b : ℝ) :
     (∫ z : ℝ × ℝ, c+a*z.1+b*z.2 ∂μ.prod ν) = c+a*mean μ+b*mean ν := by
-  rw [integral_add ((integrable_const c).add ((hμ.comp_fst ν).const_mul a))
-      ((hν.comp_snd μ).const_mul b)]
-  rw [integral_add (integrable_const c) ((hμ.comp_fst ν).const_mul a)]
-  simp [mean, integral_const_mul, integral_fun_fst, integral_fun_snd]
+  have hconst : Integrable (fun _ : ℝ × ℝ => c) (μ.prod ν) := integrable_const c
+  have hfirst : Integrable (fun z : ℝ × ℝ => a*z.1) (μ.prod ν) :=
+    (hμ.comp_fst ν).const_mul a
+  have hsecond : Integrable (fun z : ℝ × ℝ => b*z.2) (μ.prod ν) :=
+    (hν.comp_snd μ).const_mul b
+  have hfirstSum : Integrable (fun z : ℝ × ℝ => c+a*z.1) (μ.prod ν) := hconst.add hfirst
+  rw [integral_add hfirstSum hsecond, integral_add hconst hfirst,
+    integral_const_mul, integral_const_mul]
+  have hmeanFirst : (∫ z : ℝ × ℝ, z.1 ∂μ.prod ν) = mean μ := by
+    simpa only [mean, probReal_univ, one_smul] using
+      (integral_fun_fst (μ := μ) (ν := ν) (fun x : ℝ => x))
+  have hmeanSecond : (∫ z : ℝ × ℝ, z.2 ∂μ.prod ν) = mean ν := by
+    simpa only [mean, probReal_univ, one_smul] using
+      (integral_fun_snd (μ := μ) (ν := ν) (fun x : ℝ => x))
+  rw [hmeanFirst, hmeanSecond]
+  simp
 
 variable {E : Type*} [Fintype E] [DecidableEq E]
 
