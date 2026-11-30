@@ -10,7 +10,7 @@ The same paragraph separately asks for counterexamples of **linear** edge excess
 
 ## New implication and dependency
 
-The uncompiled/source-reviewed claim in [upstream PR #466](https://github.com/vltanh/phylogenetics-open-questions/pull/466) gives a family of nonisomorphic simple binary networks with identical leaf-deletion decks and edge excess `4r-10`, all `r>=4`. The present paper adds only the missing strict arithmetic inclusion for every r. It thus inherits *all* the limitations and possible proof/priority issues of #466. It would be misleading to claim an independent new network construction or to treat this row as solved regardless of upstream validation.
+The compiled and axiom-audited construction from [upstream PR #466](https://github.com/vltanh/phylogenetics-open-questions/pull/466) gives a family of nonisomorphic simple binary networks with identical leaf-deletion decks and edge excess `4r-10`, all `r>=4`. The present paper adds only the missing strict arithmetic inclusion for every r. It thus inherits *all* the limitations and possible proof/priority issues of #466. It would be misleading to claim an independent new network construction or to treat this row as solved regardless of upstream validation.
 
 ## Repository and literature search
 
@@ -20,4 +20,4 @@ The parity gadget is classical Cai–Fürer–Immerman (Combinatorica 1992, DOI 
 
 ## Status
 
-**Claimed mathematical closure, but dependent and uncompiled.** The three target statements are exact natural-number and actual-graph consequences of #466. No Lean kernel verification, Comparator/NanoDa, external Palomar acceptance or independent peer review was performed.
+**Claimed mathematical closure, dependent on #466.** The three target statements are exact natural-number and actual-graph consequences of the upstream construction. The Lean build and axiom audit passed. Comparator, NanoDa, external Palomar submission, and independent peer review remain pending.

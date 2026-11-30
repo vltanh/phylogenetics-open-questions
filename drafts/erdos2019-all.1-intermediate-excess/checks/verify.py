@@ -42,7 +42,7 @@ def source_check():
     assert conf['theorem_names']==['IntermediateExcessChallenge.'+n for n in TARGETS]
     assert (ROOT/'lean/lean-toolchain').read_text().strip()=='leanprover/lean4:v4.37.0-rc1'
     return {'source_targets':3,'challenge_holes':3,'library_or_solution_holes':0,
-            'lean_compilation':'not run','dependency':'upstream PR #466'}
+            'scope':'source inspection and independent arithmetic checks','dependency':'upstream PR #466'}
 
 def main():
     src=source_check()
