@@ -46,3 +46,10 @@ public import EQSCherry.Solution
 #print axioms EQSCherryChallenge.fourTaxon_equal_margin
 #print axioms EQSCherryChallenge.fourTaxon_false_minimum
 #print axioms EQSCherryChallenge.fourTaxon_wrong_run
+
+-- Guarded QMC closure of the EQS alternative.
+#print axioms EQSCherryChallenge.qmc_pair_projection
+#print axioms EQSCherryChallenge.qmc_pair_left_empty
+#print axioms EQSCherryChallenge.qmc_pair_graft
+#print axioms EQSCherryChallenge.guarded_qmc_correct
+#print axioms EQSCherryChallenge.guarded_qmc_exists

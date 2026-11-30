@@ -263,4 +263,30 @@ theorem fourTaxon_wrong_run (t : ℝ) (ht : 0 ≤ t) :
       (univ : Finset (Fin 2)) fourTaxonRecords R ∧ R ≠ fourTaxonSides := by
   exact EQSCherry.fourTaxon_wrong_run t ht
 
+theorem qmc_pair_projection {U : Finset α} {x y : α} {Q : List (Quartet α)}
+    (valid : ∀ q ∈ Q, q.In U) :
+    qmcSideRecords (U \ {x,y}) x Q = quotientRecords (collapse x y) Q := by
+  exact EQSCherry.qmc_pair_projection valid
+
+theorem qmc_pair_left_empty (x y : α) (Q : List (Quartet α)) :
+    quotientRecords (qmcPairLeftMap x y) Q = [] := by
+  exact EQSCherry.qmc_pair_left_empty x y Q
+
+theorem qmc_pair_graft {U : Finset α} {x y : α} {R : Finset (Finset α)}
+    (hx : x ∈ U) (hy : y ∈ U) (ne : x ≠ y)
+    (hR : BinarySystem (U.erase y) R) :
+    qmcPairGraft U x y R = expandSides U x y R := by
+  exact EQSCherry.qmc_pair_graft hx hy ne hR
+
+theorem guarded_qmc_correct {U : Finset α} {S R : Finset (Finset α)}
+    {Q : List (Quartet α)} {calls : ℕ}
+    (hS : BinarySystem U S) (hQ : PathCover U S Q)
+    (run : GuardedQMC U Q R calls) : R = S ∧ calls = 0 := by
+  exact EQSCherry.guarded_qmc_correct hS hQ run
+
+theorem guarded_qmc_exists {U : Finset α} {S : Finset (Finset α)}
+    {Q : List (Quartet α)} (hS : BinarySystem U S) (hn : 3 ≤ U.card)
+    (hQ : PathCover U S Q) : GuardedQMC U Q S 0 := by
+  exact EQSCherry.guarded_qmc_exists hS hn hQ
+
 end EQSCherryChallenge

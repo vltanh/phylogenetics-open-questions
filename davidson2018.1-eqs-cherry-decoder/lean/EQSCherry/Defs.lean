@@ -116,6 +116,43 @@ inductive Decodes : Finset α → List (Quartet α) → Finset (Finset α) → P
       (tail : Decodes (U.erase y) (quotientRecords (collapse x y) Q) R) :
       Decodes U Q (expandSides U x y R)
 
+/-- QMC's records in one child: retain the child taxa, replace every outside
+label by that child's artificial taxon, and keep four-distinct-label images.
+The artificial label is assumed outside the retained set when interpreted as a
+QMC child. The guarded right child uses `dummy = x`, `A = U \ {x,y}`. -/
+def qmcSideRecords (A : Finset α) (dummy : α) (Q : List (Quartet α)) :
+    List (Quartet α) :=
+  quotientRecords (fun z => if z ∈ A then z else dummy) Q
+
+/-- The literal artificial-taxon map for the two-leaf child. `none` is its
+fresh attachment taxon, while original labels are tagged by `some`. -/
+def qmcPairLeftMap (x y z : α) : Option α :=
+  if z = x ∨ z = y then some z else none
+
+/-- Graft the three-leaf child `{x,y,attachment}` to the right child whose
+attachment label is `x`. Both child side families are lifted to the original
+taxa before taking their union, so the graft is expressed on actual splits. -/
+def qmcPairGraft (U : Finset α) (x y : α) (R : Finset (Finset α)) :
+    Finset (Finset α) :=
+  ((trivialSides ({some x, some y, none} : Finset (Option α))).image
+    (pull U (qmcPairLeftMap x y))) ∪
+  (R.image (pull U (collapse x y)))
+
+/-- The guarded QMC recursion with the two-leaf child eliminated only after its
+literal three-leaf graft has been formed. At an unguarded node we allow ANY
+fallback output and any positive number of cut-oracle calls. This overapproximates
+all ordinary QMC cut oracles; the target tree is not in the definition. -/
+inductive GuardedQMC :
+    Finset α → List (Quartet α) → Finset (Finset α) → ℕ → Prop
+  | stop (U Q) (h : U.card = 3) : GuardedQMC U Q (trivialSides U) 0
+  | guard {U Q R x y calls} (large : 4 ≤ U.card) (hx : x ∈ U) (hy : y ∈ U)
+      (ne : x ≠ y) (zero : ZeroGood Q x y)
+      (right : GuardedQMC (U.erase y) (qmcSideRecords (U \ {x,y}) x Q) R calls) :
+      GuardedQMC U Q (qmcPairGraft U x y R) calls
+  | fallback {U Q R} (large : 4 ≤ U.card)
+      (unguarded : ∀ x ∈ U, ∀ y ∈ U, x ≠ y → ¬ZeroGood Q x y)
+      (furtherCalls : ℕ) : GuardedQMC U Q R (furtherCalls + 1)
+
 def crossPairs (q : Quartet α) : Finset (Finset α) :=
   {{q.a,q.c},{q.a,q.d},{q.b,q.c},{q.b,q.d}}
 

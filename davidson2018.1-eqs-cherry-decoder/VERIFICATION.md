@@ -69,4 +69,18 @@ The global cases enumerate all labelled binary trees through seven taxa and samp
 
 The author independently reviewed the indexed heap, pair updates/removals, incidence movements, original-cluster-size accounting, rational parser, and honest disagreement reporting. The coordinating agent independently reviewed `WeightedGeometry.lean` and `WeightedRecovery.lean`, including actual vertex memberships, all eight separation orientations, quotient witness survival and pollution pullback, finite minimum selection, induction and deletion/insertion arithmetic. The four-taxon boundary adds finite decidable source proofs; these have not been executed by Lean.
 
-The independent Challenge now has **40 targets**, **459 lines**, and **20,710 bytes**. Source checks find identical shared definitions and exact target headers, `module` first in every Lean file, no proof-library/Solution admissions or custom axioms, and only Mathlib imports in Challenge. The original uncompiled status remains unchanged; there is no new compiler, kernel, Comparator or NanoDa receipt.
+At the weighted-extension checkpoint, the independent Challenge had **40 targets**, **459 lines**, and **20,710 bytes**. The QMC closure below supersedes that count. Source checks find identical shared definitions and exact target headers, `module` first in every Lean file, no proof-library/Solution admissions or custom axioms, and only Mathlib imports in Challenge. The original uncompiled status remains unchanged; there is no new compiler, kernel, Comparator or NanoDa receipt.
+
+## QMC closure: Claimed, source-reviewed and uncompiled
+
+The original disjunctive question is marked **Claimed** through its EQS arm. This is a mathematical result classification, independent of Lean execution status.
+
+`python checks/verify_qmc_guard.py` passes 5,400 pair-cut projection cases, 54 complete reconstructions on 27 path-covering systems through 80 taxa, and 978 guarded cuts. Output splits are compared with independently traversed literal tree edges and the efficient decoder. A conflicting six-taxon data set executes an exact small-instance oracle for the original QMC score three times; its root input is unchanged. The callback's star/no-cut outcome, missing callback, and invalid-cut errors are checked. The receipt is `checks/qmc-verification.json`. These tests target the newly added routing, graph grafting and integration behavior without repeating the earlier exhaustive tree campaign.
+
+Five targets in `QMCGuard.lean` prove the ordinary QMC pair-child projection equality, empty three-leaf child, literal two-child split-family graft equality, correctness with zero ordinary-oracle calls, and complete execution existence. The formal fallback allows any output and any positive call count, so the exactness theorem assumes no optimizer guarantee. Python operational semantics and the unrestricted ordinary optimizer are outside the formalization.
+
+The independent Challenge now has 45 synchronized targets (522 lines, 23,804 bytes). The coordinating agent independently reviewed the new QMC definitions, proof module and literal Python routing/graft implementation against the paper. No Lean compiler or kernel was run. PDF and final archive integration are handled separately after source freeze.
+
+## Final integration of the QMC closure
+
+The coordinating agent reran the new QMC checks and the 45-target static package check. The revised paper was built twice with pdfLaTeX and all 11 rendered pages were inspected. No undefined references, overfull boxes, clipping, overlap or missing glyphs were found; underfull table warnings are visually acceptable. The PDF hash and precise review scope are recorded in `checks/integration-verification.json`. No Lean compilation, kernel replay, Comparator or external submission was performed.

@@ -14,8 +14,9 @@
 \date{29 November 2026}
 \begin{document}
 \maketitle
+\noindent\textbf{Result status: Claimed.} The original disjunctive Question 1 is answered through its EQS alternative. The separate linear-size encoding alternative and unmodified QMC are not claimed.
 \begin{abstract}
-Davidson, Lawhorn, Rusinko, and Weber asked whether Quartet MaxCut could be modified to reconstruct a binary tree exactly from its efficient quartet system (EQS). We give a deterministic preprocessing algorithm that does so without knowing the generating tree. Repeatedly merge any pair with zero weight in the good-edge quartet graph, quotient the quartet records, and discard records with repeated labels. The guarantee holds for the larger class of compatible quartet systems containing a quartet distinguishing every path between two internal vertices. We prove that zero-good pairs are precisely cherries and that this path-coverage property survives arbitrary pendant-subtree quotients. A queue and union by original cluster size give $O(n^2+m\log n)$ operations and $O(n^2+m)$ words for $m$ records on $n$ taxa. Independent validation permits a QMC fallback on unrestricted inputs. We also prove a quadratic record lower bound for the initial zero-good criterion to certify every noncherry, explaining why this particular guarantee does not extend to linear-size encodings. A weighted extension exactly recovers the tree when correct mass on every internal path exceeds the pollution at every vertex; this invariant survives contraction and permits arbitrary distributed errors. The package contains runnable exact and robust decoders and source-reviewed, uncompiled Lean proof drafts.
+Davidson, Lawhorn, Rusinko, and Weber asked whether Quartet MaxCut could be modified to reconstruct a binary tree exactly from its efficient quartet system (EQS). We specify a local modification of QMC's recursive cut choice: whenever two current taxa have zero good-edge weight, cut off that pair before calling the ordinary MaxCut routine. The usual two-child artificial-taxon routing and grafting are retained. On every EQS the guard is always available, no MaxCut call occurs, and every choice order returns the generating tree. The guarantee holds for the larger class of compatible systems with a quartet distinguishing every internal-vertex path. We prove zero-good pairs are precisely cherries, path coverage survives pendant-subtree quotients, and the guarded QMC projection and literal graft coincide with cherry reduction and expansion. An efficient implementation takes $O(n^2+m\log n)$ operations and $O(n^2+m)$ words for $m$ records. A quadratic record lower bound limits this arbitrary-choice certificate. A weighted extension recovers the tree whenever correct mass on every internal path exceeds local vertex pollution, with a sharp strict margin. Runnable recursive QMC and efficient contraction implementations accompany source-reviewed, uncompiled Lean proof drafts.
 \end{abstract}
 
 \section{Problem and result}
@@ -40,7 +41,7 @@ The implementation may exchange $x,y$ to retain the larger cluster. This changes
 For every binary phylogenetic tree $T$ on $n\ge3$ taxa and every path-covering list $\Q$, the procedure succeeds and returns exactly $T$, for every order of zero-good choices. In particular, it returns $T$ from every EQS $E(T)$.
 \end{theorem}
 
-This answers the EQS alternative in Question 1 of \cite{davidson}. It supplies an exact front end to QMC, with a QMC fallback after failure or failed final validation. It does not assert that the existing MaxCut heuristic is exact. The alternative involving some linear-size definitive encoding remains separate; Section~\ref{sec:barrier} gives a limitation of our criterion.
+Section~\ref{sec:qmc} realizes this reduction as a local guard inside QMC's original split--project--recurse--graft framework and proves the correspondence, including zero calls to the ordinary cut oracle on EQS input. That explicit modification answers the EQS arm of the original disjunctive Question 1. The result is marked \emph{Claimed} on that precise basis. The existing MaxCut heuristic and the separate linear-size encoding alternative are not asserted exact; Section~\ref{sec:barrier} gives a limitation of our certificate.
 
 Cherry reconstruction and quartet counts are established techniques; in particular, Cho, Joe, and Kim study cherry selection from quartet-consistent dissimilarities \cite{cho}. Davidson et al. also explicitly observe that linked-system reconstruction can be fast. The contribution here is the path-coverage guarantee for the zero-good criterion, closure under quotients, and the efficient update scheme. We found no prior statement of this particular EQS guarantee in the primary sources checked; historical priority remains subject to expert review.
 
@@ -111,7 +112,7 @@ By Lemma~\ref{lem:zero}, every permitted merge is a genuine cherry. A cherry exi
 \end{proof}
 
 \section{Implementation and operation count}
-For unrestricted input, the program attempts this decoder and validates its candidate against every original record. If the candidate is absent or fails validation, the caller runs ordinary QMC on the original input. Thus inconsistent data retain the chosen QMC fallback. On compatible data a returned candidate satisfies all records, and hence has the largest possible score for every assignment of positive record weights. No statistical consistency assertion for heterogeneous gene-tree collections follows from this noiseless reconstruction theorem.
+The separate efficient contraction routine validates its candidate against every original record. In a whole-input wrapper, if the candidate is absent or fails validation, the caller can run ordinary QMC on the original input. On compatible data an accepted candidate satisfies all records, and hence has the largest possible score for every assignment of positive record weights. Section~\ref{sec:qmc} gives the node-level QMC modification, whose fallback instead operates at the current recursive node. No statistical consistency assertion for heterogeneous gene-tree collections follows from this noiseless reconstruction theorem.
 
 Store the good counts in a matrix, active labels in a Boolean array, each record in four fields, and incident record identifiers for each active label. Maintain a queue of zero-count pairs and one queued flag per pair. The flag prevents duplicate pending entries. Stale entries are ignored when popped. Updates subtract the four old cross-pair contributions, relabel an affected record, and, if it survives, add its four new contributions. Newly zero pairs are enqueued. Only records incident to the discarded representative are touched.
 
@@ -212,6 +213,35 @@ The robust mode returns its candidate and the total observed weight it fails to 
 
 Quartet error correction is established: local vertex cleaning methods reconstruct from a complete set of quartet topologies under error bounds \cite{cleaning}. Our result concerns arbitrary sparse weighted observations satisfying the stated path-mass and vertex-pollution conditions, with preservation proved for this contraction algorithm. Recent linear-sample results give approximate recovery in quartet distance under random classification noise \cite{sampled}; they address a different guarantee. Known linked-system and $n-3$ definitive-set constructions \cite{linked} are not claimed as new solutions of the separate linear-encoding alternative.
 
+\section{A guard inside QMC's original recursion}\label{sec:qmc}
+QMC's high-level recursion chooses a cut $A\mid B$ of the current taxa, adds one artificial attachment taxon to each child, recursively solves both children, then removes the attachment leaves and joins their incident edges. Records lying entirely on one side remain there; a record with three taxa on a side is routed there with its fourth label replaced by the attachment taxon. Records split two--two enter neither child. These are the original routing and grafting rules, not a new reconstruction convention \cite[Section 2.1.1, p. 3]{snir}.
+
+Modify only the cut-selection step as follows. Before calling the ordinary QMC cut routine, look for a pair $x,y$ with zero observed good support. If one exists, use the cut $\{x,y\}\mid(U\setminus\{x,y\})$; otherwise call the ordinary routine on the unchanged current records and use its cut. Both sides must have at least two taxa; the three-leaf base is returned directly. A no-cut/star outcome from the ordinary routine is also retained. Continue with the same guarded rule in each child. No hidden tree or path-coverage certificate is used.
+
+\begin{lemma}[The guarded QMC step]\label{lem:qmcstep}
+For a cut with two-leaf side $\{x,y\}$, the left child has three leaves and no quartet records. Naming the right attachment taxon $x$, the right child has taxa $U\setminus\{y\}$ and exactly the records $f\Q$ of the cherry quotient $f(y)=x$, $f(z)=z$ otherwise. If its binary side family is $R$, grafting the terminal left child produces $\operatorname{expandSides}(U,x,y,R)$.
+\end{lemma}
+\begin{proof}
+A four-distinct-label record cannot be contained in the three-leaf left child. On the right, a record containing neither $x$ nor $y$ is unchanged; a record containing exactly one gets the attachment label $x$; a record containing both maps to repeated labels and is discarded. These are exactly the original QMC routing cases.
+
+For the literal graft, tag the left child labels by $\{\mathrm{some}(x),\mathrm{some}(y),\mathrm{none}\}$, where $\mathrm{none}$ is its attachment. The original-to-left map sends $x,y$ to their tagged labels and all other taxa to $\mathrm{none}$. Pulling back its six singleton/complement sides gives
+\[
+ \{x\},\ \{y\},\ U\setminus\{x,y\},\ U\setminus\{x\},\ U\setminus\{y\},\ \{x,y\}.
+\]
+Pull back every right-child side along $f$ and take the union. The last and third displayed sides are already the inverse images of the right attachment singleton and its complement. The remaining four are exactly the extra sides in cherry expansion. Thus the actual two-child graft agrees with expansion. The Lean proof carries out this split-family equality, rather than assuming a correct merge.
+\end{proof}
+
+\begin{theorem}[Guarded QMC reconstructs every EQS]\label{thm:qmc}
+For every binary tree $T$ on $n\ge3$ taxa and every path-covering list $\Q$, guarded QMC has a complete execution and every execution returns exactly $T$. Its ordinary QMC cut routine is called zero times. This holds for every choice among available zero-good pairs and for any behavior of the ordinary cut routine on inputs where it is called. In particular, this modified QMC returns $T$ from every EQS $E(T)$.
+\end{theorem}
+\begin{proof}
+With more than three taxa, a cherry exists and Lemma~\ref{lem:zero} makes the guard available. Every guarded pair is a true cherry. Lemma~\ref{lem:qmcstep} identifies the only nonterminal child with the exact pendant quotient, and Theorem~\ref{thm:quotient} preserves path coverage there. Induction reaches the three-leaf base without an ordinary cut call. The graft identity in Lemma~\ref{lem:qmcstep} and Lemma~\ref{lem:expand} recover every original side on return. The same reasoning gives both existence and correctness for all guard choices.
+\end{proof}
+
+The module \texttt{qmc\_guard.py} implements both children with distinct fresh artificial labels, routes actual records, and grafts their literal adjacency graphs. Its \texttt{cut\_oracle(taxa, quartets)} callback receives the unchanged local input at unguarded nodes; no surrogate optimizer silently replaces the caller's ordinary QMC routine. The no-oracle command-line mode requests a fallback when needed. On path-covering inputs no callback is required. The reference implementation rebuilds local good graphs and takes $O(n^3+nm)$ operations on its all-guarded execution; \texttt{decoder.py} is the equivalent efficient specialization with the earlier $O(n^2+m\log n)$ bound. A reference algorithm is kept here to make the original two-child semantics independently inspectable.
+
+The formal execution relation contains the literal pair-child graft and right-child routing. At an unguarded node it permits any output and any positive number of cut calls, overapproximating all fallback implementations. The theorem proves such a node is unreachable on path-covering input. Python operational semantics and the ordinary QMC optimizer remain outside the formalization. The package claims the original question through its EQS alternative; it supplies no new linear-size encoding and no guarantee for unmodified QMC.
+
 \section{Formal coverage and verification}
 The proof project is pinned to Lean/Mathlib v4.37.0-rc1. The independent Challenge imports only Mathlib and copies the pure definitions, including the weighted record and vertex-pollution predicates. Solution targets have exactly the same headers and refer to the complete proof library. Intentional statement holes occur only in Challenge. The definitions model actual quartet display, compatible binary edge-side systems, vertex tripods, side-fiber quotients, and the decoder's reduction relation. No field assumes the zero-good criterion, minimum-pair correctness, or a quotient-preservation theorem.
 
@@ -225,6 +255,8 @@ Lemma~\ref{lem:zero} & \texttt{displayed\_not\_separated}, \texttt{zeroGood\_iff
 Theorem~\ref{thm:quotient} & \texttt{quotient\_system}, \texttt{quotient\_displayed}, \texttt{lift\_tripod}, \texttt{quotient\_pathCover}\\
 Lemma~\ref{lem:expand} & \texttt{expand\_quotient}, \texttt{three\_taxon\_sides}\\
 Theorem~\ref{thm:main} & \texttt{decoder\_correct}, \texttt{decoder\_exists}, \texttt{reconstruct\_pathCover}\\
+Lemma~\ref{lem:qmcstep} & \texttt{qmc\_pair\_projection}, \texttt{qmc\_pair\_left\_empty}, \texttt{qmc\_pair\_graft}\\
+Theorem~\ref{thm:qmc} & \texttt{guarded\_qmc\_correct}, \texttt{guarded\_qmc\_exists}\\
 Proposition~\ref{prop:cost}, charging bound & \texttt{doubling\_charge\_bound}, \texttt{amortized\_move\_bound}\\
 Theorem~\ref{thm:barrier} & \texttt{zero\_certificate\_pair\_bound}, \texttt{cherry\_count\_bound}, \texttt{quadratic\_record\_bound}\\
 Lemma~\ref{lem:weightedmargin} & \texttt{weightedGood\_cherry\_le}, \texttt{weightedGood\_noncherry\_ge}, \texttt{weightedMargin\_quotient}\\
@@ -236,6 +268,8 @@ Proposition~\ref{prop:sharpweighted} & \texttt{fourTaxon\_equal\_margin}, \textt
 \end{center}
 
 An independent literal-graph checker tested 3,212 systems, 6,424 decoder runs under two queue policies, 12,384 intermediate quotient invariants, and 625,104 complete quartet-resolution comparisons, with additional sampled trees through 100 taxa. It includes arbitrary representatives chosen independently for different internal paths, duplicate records, extra displayed quartets, and input/fallback cases. The robust checker additionally verifies 1,073 globally contaminated systems under both tie orders (2,146 recoveries), 145 systems meeting the local bound while exceeding the total-weight bound (290 recoveries), and 216 heap runs against independent full score recomputation. It checks actual three-branch memberships for the local pollution predicate and the equality failure. These checks support the implementation and catch finite mistakes; they do not replace the all-size proof.
+
+The QMC continuation checks 5,400 pair-cut projection cases and 54 complete reconstructions on 27 path-covering systems through 80 taxa against both literal edge splits and the efficient decoder. All 978 guarded cuts avoid the ordinary oracle. A conflicting six-taxon input invokes an exact small-instance oracle for the original QMC score three times; the oracle receives unchanged local inputs, and its no-cut/star return is also tested. These are targeted checks of the new projection, grafting and integration code.
 
 \textbf{Verification status.} The mathematics and Lean sources have internal AI review. Lean elaboration, compilation, kernel replay, runtime axiom audit, Palomar Comparator, and NanoDa were not run. Consequently these are reviewed proof-script drafts, not kernel-verified theorems. Palomar files are prepared for subsequent checking and submission; no submission or acceptance is claimed.
 
