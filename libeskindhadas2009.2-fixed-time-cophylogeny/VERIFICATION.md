@@ -1,6 +1,6 @@
 # Verification record
 
-Date: 2026-11-29.
+Date: 2026-11-30.
 
 ## Performed
 
@@ -16,7 +16,10 @@ Date: 2026-11-29.
   enumeration on **264** simple minimum-degree-two graphs through five
   vertices, totalling **2,886** association maps, and eight cycle/wheel cases
   on six through nine vertices. See `checks/results.json`.
-- Canonical independent definition copies and **18** Challenge/Solution
+- Source-reviewed the explicit cardinality theorem for actual vertices with
+  exactly two `PArc` predecessors: there are precisely `3*n`. It uses
+  `parents_spec` and `parents_nodup` to relate graph indegree to parent-list length.
+- Canonical independent definition copies and **19** Challenge/Solution
   theorem headers match; no proof-bearing source contains `sorry`, `admit`,
   extra `axiom` declarations or `native_decide`.
 - Five manuscript pages rendered and visually inspected; no clipped text,

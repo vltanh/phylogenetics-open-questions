@@ -15,6 +15,7 @@ import FixedTimeCophylogeny.Semantics
 #print axioms FixedTimeCophylogeny.parents_nodup
 #print axioms FixedTimeCophylogeny.children_nodup
 #print axioms FixedTimeCophylogeny.parasite_binary_degrees
+#print axioms FixedTimeCophylogeny.parasite_reticulation_count
 #print axioms FixedTimeCophylogeny.event_semantics_specialization
 #print axioms FixedTimeCophylogeny.source_feasibility_iff_coloring
 #print axioms FixedTimeCophylogeny.source_association_map_bijection

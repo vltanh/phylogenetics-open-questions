@@ -8,7 +8,7 @@ when the host has a fixed planted binary topology with **12 vertices, 16 arcs, f
 reticulations and one tip**, the parasite is binary, every event in both
 networks has a singleton time window, and all parasite tips map to the single
 host tip. The reduction gives an exact bijection between proper
-three-colourings of a four-regular graph and feasible association maps. Every
+three-colourings of a nonempty loopless four-regular graph and feasible association maps. Every
 feasible map in the constructed family uses **no host switch**.
 
 The result answers the source's proposed stronger-hardness direction. It is a
@@ -43,7 +43,7 @@ result on a promise of feasible inputs.
   adjacency and incidence wiring, singleton times, source local rules, and
   the encode/decode proofs.
 - `lean/palomar/FixedTimeCophylogeny/Challenge.lean`: independent definitions,
-  importing only Mathlib, and 18 deliberately unproved challenge targets.
+  importing only Mathlib, and 19 deliberately unproved challenge targets.
 - `lean/palomar/FixedTimeCophylogeny/Solution.lean`: identical target statements
   proved from the library; no proof placeholders.
 - `formalization.yaml`, Comparator configuration, pinned Lean/Mathlib project,
@@ -61,7 +61,7 @@ result on a promise of feasible inputs.
 |---|---|
 | Literal host and colour-test table | `reachability_is_closure`, `host_binary`, `host_reticulation_count`, `fork_table`, `timed_iff_allowed` |
 | Literal parasite is binary and rooted | `parents_spec`, `children_spec`, `parents_nodup`, `children_nodup`, `parasite_binary_degrees`, `root_reaches_every_node`, `parasite_arcs_increase` |
-| Size and admissible event-time range | `incidence_size`, `parasite_node_count`, `admissible_time_bound` |
+| Size, actual reticulation count and admissible event-time range | `incidence_size`, `parasite_node_count`, `parasite_reticulation_count`, `admissible_time_bound` |
 | Source local rules equal the working predicate | `event_semantics_specialization` |
 | Exact encoding and inverse | `encode_feasible`, `decode_proper`, `encode_decode`, `decode_encode`, `reconstructionEquiv` |
 | Every feasible actual arc stays | `feasible_all_arcs_stay` |

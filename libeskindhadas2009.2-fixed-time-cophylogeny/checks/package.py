@@ -22,6 +22,7 @@ TARGETS={
  'parents_nodup':('Graph.lean','I hm v'),
  'children_nodup':('Graph.lean','I hm v'),
  'parasite_binary_degrees':('Graph.lean','I hm v'),
+ 'parasite_reticulation_count':('Graph.lean','I hm'),
  'event_semantics_specialization':('Semantics.lean','I hm A'),
  'source_feasibility_iff_coloring':('Semantics.lean','I hm'),
  'source_association_map_bijection':('Semantics.lean','I hm'),

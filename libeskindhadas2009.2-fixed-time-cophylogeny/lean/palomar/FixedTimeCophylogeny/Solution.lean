@@ -75,6 +75,11 @@ theorem parasite_binary_degrees {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
     ((pParents I hm v).length = 1 ∧ (pChildren I hm v).length = 0) := by
   exact FixedTimeCophylogeny.parasite_binary_degrees I hm v
 
+theorem parasite_reticulation_count {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m) :
+    Nat.card {v : ParasiteNode n m //
+      Nat.card {u : ParasiteNode n m // PArc I hm u v} = 2} = 3*n := by
+  exact FixedTimeCophylogeny.parasite_reticulation_count I hm
+
 theorem event_semantics_specialization {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
     (A : Assignment n m) : generalFeasible I hm A ↔ feasible I hm A := by
   exact FixedTimeCophylogeny.event_semantics_specialization I hm A

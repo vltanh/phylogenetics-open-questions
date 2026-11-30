@@ -320,4 +320,58 @@ theorem parasite_binary_degrees {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m)
   · fin_cases j <;> simp [pParents,pChildren]
   · simp [pParents,pChildren]
 
+/-- Cardinality of the actual predecessor subtype, obtained from the exact
+    adjacency enumeration and its no-duplicate proof. -/
+theorem parasite_indegree_eq_parent_length {n m : ℕ} (I : Incidence n m)
+    (hm : 2 ≤ m) (v : ParasiteNode n m) :
+    Nat.card {u : ParasiteNode n m // PArc I hm u v} = (pParents I hm v).length := by
+  classical
+  calc
+    Nat.card {u : ParasiteNode n m // PArc I hm u v} =
+        Fintype.card {u : ParasiteNode n m // PArc I hm u v} :=
+      Nat.card_eq_fintype_card
+    _ = (pParents I hm v).toFinset.card :=
+      Fintype.card_of_subtype _ (fun u => by
+        simpa only [List.mem_toFinset] using (parents_spec I hm u v).symm)
+    _ = (pParents I hm v).length :=
+      List.toFinset_card_of_nodup (parents_nodup I hm v)
+
+/-- There are exactly 3n actual vertices of indegree two. The predicate is
+    stated using PArc itself, rather than the constructor tags of the node type. -/
+theorem parasite_reticulation_count {n m : ℕ} (I : Incidence n m) (hm : 2 ≤ m) :
+    Nat.card {v : ParasiteNode n m //
+      Nat.card {u : ParasiteNode n m // PArc I hm u v} = 2} = 3*n := by
+  classical
+  have hmrg (v : Fin n) (j : Fin 3) :
+      Nat.card {u : ParasiteNode n m // PArc I hm u (mergeNode v j)} = 2 := by
+    rw [parasite_indegree_eq_parent_length]
+    fin_cases j <;> rfl
+  let f : (Fin n × Fin 3) → {v : ParasiteNode n m //
+      Nat.card {u : ParasiteNode n m // PArc I hm u v} = 2} :=
+    fun p => ⟨mergeNode p.1 p.2, hmrg p.1 p.2⟩
+  have hf : Function.Bijective f := by
+    constructor
+    · intro a b hab
+      have h := congrArg Subtype.val hab
+      change mergeNode a.1 a.2 = mergeNode b.1 b.2 at h
+      simpa only [mergeNode, Sum.inr.injEq, Sum.inl.injEq, Prod.eta] using h
+    · rintro ⟨v,hv⟩
+      rw [parasite_indegree_eq_parent_length] at hv
+      rcases v with i | e | ⟨v,j⟩ | v
+      · dsimp [pParents] at hv
+        split_ifs at hv <;> simp at hv
+      · dsimp [pParents] at hv
+        split_ifs at hv <;> simp at hv
+      · refine ⟨(v,j), ?_⟩
+        apply Subtype.ext
+        rfl
+      · simp [pParents] at hv
+  calc
+    Nat.card {v : ParasiteNode n m //
+        Nat.card {u : ParasiteNode n m // PArc I hm u v} = 2} =
+        Nat.card (Fin n × Fin 3) := (Nat.card_congr (Equiv.ofBijective f hf)).symm
+    _ = 3*n := by
+      rw [Nat.card_eq_fintype_card, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
+      omega
+
 end FixedTimeCophylogeny
