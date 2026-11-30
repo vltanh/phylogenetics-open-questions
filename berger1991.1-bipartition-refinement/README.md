@@ -1,5 +1,7 @@
 # Exact four-sequence obstructions to bipartition refinement
 
+**Result status: Partial.** See [STATUS.md](STATUS.md) for the established result, unresolved part of the original question, and decision to move on.
+
 **Question:** `berger1991.1` (Berger–Munson, 1991). **Status:** partial mathematical answer for an explicitly stated refinement model; manually reviewed, uncompiled Lean proof draft.
 
 A split-and-realign iteration can remain trapped even when it considers **all seven bipartitions**, performs exact profile realignment, and allows arbitrary tied updates. For four distinct singleton strings, the two alignments `ab|cd` and `cd|ab` form a closed basin precisely when twelve explicit inequalities hold. The paper classifies this entire six-dimensional scoring cone, rather than checking one random schedule.
