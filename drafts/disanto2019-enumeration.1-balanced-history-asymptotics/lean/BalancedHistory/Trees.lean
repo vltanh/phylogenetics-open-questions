@@ -15,13 +15,13 @@ theorem leaves_pos (t : Tree) : 0 < leaves t := by
 
 theorem card_node (t : Tree) : Fintype.card (Node t) = nodes t := by
   induction t with
-  | leaf => simp [Node, nodes]
+  | leaf => exact Fintype.card_pempty
   | fork l r ihl ihr =>
       change Fintype.card (Option (Node l ⊕ Node r)) = _
       simp only [Fintype.card_option, Fintype.card_sum, ihl, ihr, nodes]
 
 theorem above_refl (t : Tree) (u : Node t) : Above t u u := by
-  induction t generalizing u with
+  induction t with
   | leaf => exact PEmpty.elim u
   | fork l r ihl ihr =>
       rcases u with _ | (u | u)

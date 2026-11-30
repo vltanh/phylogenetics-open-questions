@@ -52,7 +52,8 @@ def History (t : Tree) := {f : Node t → Node t // IsHistory t f}
 
 noncomputable instance historyFintype (t : Tree) : Fintype (History t) := by
   classical
-  exact Fintype.ofFinite _
+  unfold History
+  infer_instance
 
 noncomputable def historyCount (t : Tree) : ℕ := Fintype.card (History t)
 

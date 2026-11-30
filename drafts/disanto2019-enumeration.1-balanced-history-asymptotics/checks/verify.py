@@ -174,7 +174,7 @@ def run_checks():
             "small_counts_by_height": exact_small,
             "kappa_approx": kappa, "C_approx": math.exp(-kappa),
             "benchmarks": benchmarks,
-            "note": "Core checks use exact integers and literal maps. Large-height benchmark logarithms are illustrative floating calculations, not interval certificates. Lean was not compiled."}
+            "note": "Core checks use exact integers and literal maps. Large-height benchmark logarithms are illustrative floating calculations, not interval certificates."}
 
 
 def main():

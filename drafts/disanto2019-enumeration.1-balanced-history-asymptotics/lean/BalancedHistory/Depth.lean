@@ -51,8 +51,8 @@ theorem atDepth_self (t : Tree) (u : Node t) :
   | fork l r ihl ihr =>
       rcases u with _ | (u | u)
       · rfl
-      · simpa [atDepth, depth] using congrArg (fun x => some (.inl x)) (ihl u)
-      · simpa [atDepth, depth] using congrArg (fun x => some (.inr x)) (ihr u)
+      · exact congrArg (fun x : Node l => (some (Sum.inl x) : Node (.fork l r))) (ihl u)
+      · exact congrArg (fun x : Node r => (some (Sum.inr x) : Node (.fork l r))) (ihr u)
 
 theorem atDepth_of_above (t : Tree) (u v : Node t) (huv : Above t u v)
     (d : ℕ) (hd : d ≤ depth t u) :
@@ -67,13 +67,13 @@ theorem atDepth_of_above (t : Tree) (u v : Node t) (huv : Above t u v)
           · simp [depth] at hd
           · rcases v with _ | (v | v)
             · exact False.elim huv
-            · simpa [atDepth] using congrArg (fun x => some (.inl x))
+            · exact congrArg (fun x : Node l => (some (Sum.inl x) : Node (.fork l r)))
                 (ihl u v huv d (by simpa [depth] using hd))
             · exact False.elim huv
           · rcases v with _ | (v | v)
             · exact False.elim huv
             · exact False.elim huv
-            · simpa [atDepth] using congrArg (fun x => some (.inr x))
+            · exact congrArg (fun x : Node r => (some (Sum.inr x) : Node (.fork l r)))
                 (ihr u v huv d (by simpa [depth] using hd))
 
 /-- Ancestor depth determines the actual edge, because both candidates lie
@@ -101,6 +101,7 @@ def historyOfDepth (t : Tree) (f : Node t → ℕ)
   refine ⟨fun u => atDepth t u (f u) (hbound u), ?_, ?_⟩
   · exact fun u => above_atDepth t u (f u) (hbound u)
   · intro u v huv
+    change Above t (atDepth t u (f u) (hbound u)) (atDepth t v (f v) (hbound v))
     rw [atDepth_of_above t u v huv]
     exact atDepth_mono t v (f u) (f v) _ (hbound v) (hmono u v huv)
 
@@ -125,7 +126,7 @@ theorem perfect_depth_lt (h : ℕ) (u : Node (perfect h)) : depth (perfect h) u 
   | zero => exact PEmpty.elim u
   | succ h ih =>
       rcases u with _ | (u | u)
-      · simp [depth]
+      · exact Nat.zero_lt_succ h
       · exact Nat.add_lt_add_right (ih u) 1
       · exact Nat.add_lt_add_right (ih u) 1
 

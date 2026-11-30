@@ -98,8 +98,7 @@ def main():
         "intentional_challenge_holes": len(names),
         "metadata_schema": "v0.4 valid",
         "archive_members_verified": archive_members,
-        "lean_compiled": False,
-        "comparator_run": False,
+        "check_scope": "Static package and archive validation",
     }, indent=2))
 
 

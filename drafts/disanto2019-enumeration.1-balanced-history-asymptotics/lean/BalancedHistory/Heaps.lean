@@ -7,14 +7,14 @@ namespace BalancedHistory
 open Finset
 
 theorem heapCount_leaf (k : ℕ) : heapCount .leaf k = 1 := by
-  simp [heapCount, Heap]
+  exact Fintype.card_punit
 
 theorem heapCount_fork (l r : Tree) (k : ℕ) :
     heapCount (.fork l r) k =
       ∑ j ∈ range k, heapCount l (j + 1) * heapCount r (j + 1) := by
   change Fintype.card (Σ j : Fin k, Heap l (j.val + 1) × Heap r (j.val + 1)) = _
-  simp only [Fintype.card_sigma, Fintype.card_prod, ← heapCount,
-    Fin.sum_univ_eq_sum_range]
+  simp only [Fintype.card_sigma, Fintype.card_prod, heapCount]
+  exact Fin.sum_univ_eq_sum_range (fun j => Fintype.card (Heap l (j + 1)) * Fintype.card (Heap r (j + 1))) k
 
 theorem heapLabel_lt (t : Tree) {k : ℕ} (h : Heap t k) (u : Node t) :
     heapLabel t h u < k := by
@@ -48,7 +48,10 @@ theorem heapLabel_antitone (t : Tree) {k : ℕ} (h : Heap t k) (u v : Node t)
 theorem heapLabel_injective (t : Tree) (k : ℕ) :
     Function.Injective (fun h : Heap t k => heapLabel t h) := by
   induction t generalizing k with
-  | leaf => intro _ _ _; exact Subsingleton.elim _ _
+  | leaf =>
+      intro a b _
+      change PUnit at a b
+      exact Subsingleton.elim a b
   | fork l r ihl ihr =>
       rintro ⟨a, al, ar⟩ ⟨b, bl, br⟩ hab
       have hroot : a = b := Fin.ext (congrFun hab none)

@@ -1,6 +1,6 @@
 # Coalescent histories of completely balanced trees: the asymptotic constant
 
-**Status: Claimed.** This addresses `disanto2019-enumeration.1`, the ordinary coalescent-history growth question for completely balanced trees. The mathematical proof is complete at the normalized-logarithm and nth-root scales. The Lean proof draft is source-reviewed and **uncompiled**.
+**Status: Claimed.** This addresses `disanto2019-enumeration.1`, the ordinary coalescent-history growth question for completely balanced trees. The mathematical proof is complete at the normalized-logarithm and nth-root scales. All 13 finite Lean targets passed the pinned build, local axiom audit, and default-kernel Comparator.
 
 Let `B_h` be the completely balanced tree on `n = 2^h` leaves, and let `H_h` count its ordinary matching coalescent histories. The claimed result is
 
@@ -60,10 +60,10 @@ python checks/package.py
 python checks/check_package.py
 ```
 
-The exact checks use the Python standard library. Package validation additionally uses `PyYAML` and `jsonschema`. The project pins Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Future formal checking can run `lake build` and `lake env lean scripts/Audit.lean` from `lean/`; neither has been run here.
+The exact checks use the Python standard library. Package validation additionally uses `PyYAML` and `jsonschema`. The project pins Lean `v4.37.0-rc1` and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Run `lake build` and `lake env lean scripts/Audit.lean` from `lean/` to reproduce the proof checks.
 
 ## Verification and remaining scope
 
-The authoring and coordinating AI agents reviewed the mathematical proof and Lean source. Exact checks passed for both injections and the full finite sandwich. The implementation and Solution contain no intentional admissions or new axioms; Challenge has its 13 intended holes. **No Lean elaboration/kernel check, executed axiom audit, Comparator/Nanoda run, human proof review, or external Palomar submission is claimed.**
+The authoring and coordinating AI agents reviewed the mathematical proof and Lean source. Exact checks passed for both injections and the full finite sandwich. The implementation and Solution contain no intentional admissions or new axioms; Challenge has its 13 intended holes. The default Lean kernel accepted the 13 configured targets in Comparator. NanoDa replay is pending.
 
 The finite statements match the paper's numbered theorems and lemmas. The logarithmic expansion, series tail and generating-function radius are explicit analytic consequences in the paper, not separate Lean analysis declarations. A multiplicative equivalent for `H_h`, finer error terms and an alternative useful generating-function normalization remain open here.

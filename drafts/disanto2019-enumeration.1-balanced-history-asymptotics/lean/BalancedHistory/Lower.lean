@@ -13,9 +13,11 @@ theorem patchDepth_bound (q t c d : ℕ) (hqd : q ≤ d + c)
       rcases u with _ | (u | u)
       · exact Nat.zero_le _
       · have hh := ih (d + 1) (by omega) F.1 u
-        simpa only [patchDepth, depth, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hh
+        change patchDepth q t c F.1 u ≤ d + (depth (perfect (t + c)) u + 1)
+        omega
       · have hh := ih (d + 1) (by omega) F.2 u
-        simpa only [patchDepth, depth, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hh
+        change patchDepth q t c F.2 u ≤ d + (depth (perfect (t + c)) u + 1)
+        omega
 
 theorem patchDepth_mono (q t c : ℕ) (F : ForestHeap c t (q + 1))
     (u v : Node (perfect (t + c))) (huv : Above (perfect (t + c)) u v) :
@@ -47,6 +49,7 @@ theorem patchDepth_injective (q t c : ℕ) : Function.Injective (patchDepth q t 
       have hf := heapLabel_lt (perfect t) F u
       have hg := heapLabel_lt (perfect t) G u
       simp only [patchDepth] at hh
+      change heapLabel (perfect t) F u = heapLabel (perfect t) G u
       omega
   | succ c ih =>
       intro F G hFG
@@ -89,6 +92,6 @@ theorem card_forestHeap (c t K : ℕ) :
 theorem forest_heap_le_history (c t : ℕ) :
     heapCount (perfect t) (c + 1) ^ (2 ^ c) ≤ historyCount (perfect (t + c)) := by
   obtain ⟨e⟩ := forest_history_embedding c t
-  simpa only [card_forestHeap] using Fintype.card_le_of_injective e e.injective
+  simpa only [card_forestHeap, historyCount] using Fintype.card_le_of_injective e e.injective
 
 end BalancedHistory
