@@ -9,6 +9,7 @@ This directory follows `fischer2025-perfect.3-fixing-taxon-extremum`. The archiv
 | Project path in repository or extracted archive | `page2020.5-tropical-clade-closure/lean` |
 | Challenge module | `CladeClosure.Challenge` |
 | Solution module | `CladeClosure.Solution` |
+| Independent targets | 49 |
 | Comparator configuration, relative to project | `palomar/CladeClosure/comparator.json` |
 | Registry metadata, relative to project | `palomar/CladeClosure/formalization.yaml` |
 | Lean and Mathlib release | `v4.37.0-rc1` |
@@ -17,9 +18,25 @@ This directory follows `fischer2025-perfect.3-fixing-taxon-extremum`. The archiv
 
 ## Review status
 
-The mathematical arguments and Lean source were reviewed by the research agent, the coordinating agent, and an agent assigned to a different question. Exact computational checks passed. Static checks confirmed the independent target signatures, permitted source declarations, and v0.4 metadata schema. The paper was built and every page visually inspected.
+**Overall catalogue status: Partial.** The individual-clade component received authoring, coordinating, and cross-agent review. The joint extension received authoring-agent and coordinating-agent mathematical/source review. The claimed results characterize joint clade feasibility and optimal common margins, provide exact complete-topology queries, and encode general finite-coordinate max-plus feasibility using positive fully binary inputs. Exact computational checks and the self-contained static audit passed. The coordinating agent built and reviewed the expanded paper.
 
 The proof draft is **uncompiled**. Lean elaboration, kernel verification, executable axiom auditing, Comparator/NanoDa verification, and independent human review are pending. The intended `sorry` placeholders are confined to Challenge; the library and Solution have no source proof holes or added axioms. The manuscript and README identify every classical-background interface and the exact formal coverage. This is a prepared submission draft; nothing has been submitted to Palomar.
+
+The Challenge imports only Mathlib and copies both shared definition files verbatim. All 49 target signatures match the library. Graph-potential sufficiency, integer strictness, the bounded sparse witness, finite-entry padding, and the actual positive binary encoding are proved in source. Classical rooted-tree/topology-cell and game correspondences, NextClosure, Python execution, and bit/runtime accounting are explicitly identified as background or outside Lean. The exact policy-enumeration reference solver has an explicit size limit and makes no polynomial worst-case running-time claim.
+
+## Local checks
+
+Run from this question directory:
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 checks/source_audit.py
+python3 checks/verify.py
+python3 checks/verify_joint.py
+python3 checks/joint.py checks/joint-example.json --output checks/joint-example-result.json
+```
+
+The first audit is self-contained, invokes the independent target synchronization check, verifies both literal definition blocks and 49 statements, strips nested Lean comments before checking the library and Solution, and validates the metadata against the bundled v0.4 schema. It never invokes Lean. The exact mathematical checks use only the Python standard library.
 
 ## Archive integrity
 

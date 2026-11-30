@@ -1,4 +1,4 @@
-import CladeClosure.Costs
+import CladeClosure
 
 -- Run after a successful build; not executed for this draft.
 #print axioms CladeClosure.tropical_ultrametric
@@ -21,3 +21,32 @@ import CladeClosure.Costs
 #print axioms CladeClosure.universal_family
 #print axioms CladeClosure.disjoint_clade_obstruction
 #print axioms CladeClosure.canonical_scan_bound
+#print axioms CladeClosure.cycle_criterion
+#print axioms CladeClosure.path_potential_bounds
+#print axioms CladeClosure.integer_relaxation
+#print axioms CladeClosure.integer_strict_uniform
+#print axioms CladeClosure.matrix_cycle_characterization
+#print axioms CladeClosure.exact_matrix_optimum
+#print axioms CladeClosure.matrix_optimum_attained
+#print axioms CladeClosure.strict_iff_positive_optimum
+#print axioms CladeClosure.tropical_height
+#print axioms CladeClosure.joint_margin_equivalence
+#print axioms CladeClosure.exact_joint_optimum
+#print axioms CladeClosure.joint_realizability
+#print axioms CladeClosure.mixed_cycle_characterization
+#print axioms CladeClosure.coordinate_conditions_bridge
+#print axioms CladeClosure.weak_integer_iff_strict
+#print axioms CladeClosure.strictness_epsilon_valid
+#print axioms CladeClosure.integer_shift_no_ties
+#print axioms CladeClosure.strict_integer_iff_margin
+#print axioms CladeClosure.sparse_bounded_witness
+#print axioms CladeClosure.padded_forces_span
+#print axioms CladeClosure.finite_padding_equivalence
+#print axioms CladeClosure.block_ultrametric
+#print axioms CladeClosure.block_no_equilateral
+#print axioms CladeClosure.block_positive
+#print axioms CladeClosure.comb_skeleton_no_equilateral
+#print axioms CladeClosure.encoded_margin
+#print axioms CladeClosure.encoded_joint_iff
+#print axioms CladeClosure.encoded_topology_iff
+#print axioms CladeClosure.integer_binary_encoding
