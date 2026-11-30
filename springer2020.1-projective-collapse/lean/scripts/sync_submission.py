@@ -22,7 +22,7 @@ def arguments(sig):
 
 def generate():
     decl=[]
-    for fn in ['Main.lean','Bounds.lean']:
+    for fn in ['Main.lean','Bounds.lean','Carriers.lean']:
         txt=(ROOT/'ProjectiveCollapse'/fn).read_text()
         for match in re.finditer(r'^theorem (\w+)\b',txt,re.M):
             end=txt.index(':=',match.start())
@@ -31,7 +31,7 @@ def generate():
     defs=(ROOT/'ProjectiveCollapse'/'Defs.lean').read_text()
     head='\nopen ProjectiveCollapse MeasureTheory Set\nopen scoped ENNReal\nnamespace ProjectiveCollapseChallenge\n\n'
     challenge=defs+'\n/- Independent targets: intentional proof holes only below. -/\n'+head
-    solution='import ProjectiveCollapse.Bounds\nnoncomputable section\n'+head
+    solution='import ProjectiveCollapse.Carriers\nnoncomputable section\n'+head
     for name,sig,fn in decl:
         challenge+=sig+' := by\n  sorry\n\n'
         solution+=sig+' := by\n  exact ProjectiveCollapse.'+name+' '+ ' '.join(arguments(sig))+'\n\n'

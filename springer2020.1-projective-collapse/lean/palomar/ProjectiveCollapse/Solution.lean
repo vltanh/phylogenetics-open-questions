@@ -1,4 +1,4 @@
-import ProjectiveCollapse.Bounds
+import ProjectiveCollapse.Carriers
 noncomputable section
 
 open ProjectiveCollapse MeasureTheory Set
@@ -190,5 +190,80 @@ theorem poisson_signal (s t λ : ℝ) (hs : 0 < s) (ht : 0 ≤ t) (hλ : 0 < λ)
     balancedScore s t q (poissonWeight λ) < balancedScore s t 0 (poissonWeight λ) ∧
     caterpillarScore s t q (poissonWeight λ) < caterpillarScore s t 0 (poissonWeight λ) := by
   exact ProjectiveCollapse.poisson_signal s t λ hs ht hλ q hq
+
+theorem carrier_count_rename (p : Equiv.Perm (Fin 4)) (t : CarrierTree) :
+    (t.rename p).focalCount = t.focalCount := by
+  exact ProjectiveCollapse.carrier_count_rename p t
+
+theorem carrier_set_rename (p : Equiv.Perm (Fin 4)) (t : CarrierTree) :
+    (t.rename p).focalSet = t.focalSet.image p := by
+  exact ProjectiveCollapse.carrier_set_rename p t
+
+theorem carrier_cluster_rename (p : Equiv.Perm (Fin 4))
+    (t : CarrierTree) (s : Finset (Fin 4)) :
+    (t.rename p).cluster (s.image p) ↔ t.cluster s := by
+  exact ProjectiveCollapse.carrier_cluster_rename p t s
+
+theorem carrier_displays_rename (p : Equiv.Perm (Fin 4)) (t : CarrierTree)
+    (a b c d : Fin 4) :
+    (t.rename p).displays (p a) (p b) (p c) (p d) ↔ t.displays a b c d := by
+  exact ProjectiveCollapse.carrier_displays_rename p t a b c d
+
+theorem carrier_inner_rename (p : Equiv.Perm (Fin 4)) (t : CarrierTree) :
+    (t.rename p).innerEdges = t.innerEdges := by
+  exact ProjectiveCollapse.carrier_inner_rename p t
+
+theorem carrier_path_rename (p : Equiv.Perm (Fin 4)) (t : CarrierTree) :
+    (t.rename p).pathEdges = t.pathEdges := by
+  exact ProjectiveCollapse.carrier_path_rename p t
+
+theorem carrier_swap_bc (t : CarrierTree) :
+    (t.rename carrierSwapBC).displays 0 2 1 3 ↔ t.displays 0 1 2 3 := by
+  exact ProjectiveCollapse.carrier_swap_bc t
+
+theorem carrier_swap_ac (t : CarrierTree) :
+    (t.rename carrierSwapAC).displays 2 1 0 3 ↔ t.displays 0 1 2 3 := by
+  exact ProjectiveCollapse.carrier_swap_ac t
+
+theorem carrier_singleton_no_inner (t : CarrierTree) (h : t.focalCount ≤ 1) :
+    t.innerEdges = [] := by
+  exact ProjectiveCollapse.carrier_singleton_no_inner t h
+
+theorem carrier_count_inflate (decoration : Fin 4 → CarrierTree)
+    (hd : ∀ a, (decoration a).focalCount = 1) (t : CarrierTree) :
+    (t.inflate decoration).focalCount = t.focalCount := by
+  exact ProjectiveCollapse.carrier_count_inflate decoration hd t
+
+theorem carrier_inner_inflate (decoration : Fin 4 → CarrierTree)
+    (hd : ∀ a, (decoration a).focalCount = 1) (t : CarrierTree) :
+    (t.inflate decoration).innerEdges = t.innerEdges := by
+  exact ProjectiveCollapse.carrier_inner_inflate decoration hd t
+
+theorem carrier_path_inflate (decoration : Fin 4 → CarrierTree)
+    (hd : ∀ a, (decoration a).focalCount = 1)
+    (t : CarrierTree) (ht : t.focalCount = 4) :
+    (t.inflate decoration).pathEdges = t.pathEdges := by
+  exact ProjectiveCollapse.carrier_path_inflate decoration hd t ht
+
+theorem carrier_count_change_outer (f : List Bool → ℝ → ℝ) (t : CarrierTree) :
+    (t.changeOuter f).focalCount = t.focalCount := by
+  exact ProjectiveCollapse.carrier_count_change_outer f t
+
+theorem carrier_inner_change_outer (f : List Bool → ℝ → ℝ) (t : CarrierTree) :
+    (t.changeOuter f).innerEdges = t.innerEdges := by
+  exact ProjectiveCollapse.carrier_inner_change_outer f t
+
+theorem carrier_path_change_outer (f : List Bool → ℝ → ℝ) (t : CarrierTree) :
+    (t.changeOuter f).pathEdges = t.pathEdges := by
+  exact ProjectiveCollapse.carrier_path_change_outer f t
+
+theorem full_threshold_carrier_invariant (τ : ℝ)
+    (p : Equiv.Perm (Fin 4)) (t : CarrierTree) :
+    fullThresholdWeight τ (t.rename p).pathEdges = fullThresholdWeight τ t.pathEdges := by
+  exact ProjectiveCollapse.full_threshold_carrier_invariant τ p t
+
+theorem full_threshold_of_long_edge (τ l : ℝ) (ls : List ℝ)
+    (hl : l ∈ ls) (hτ : τ ≤ l) : fullThresholdWeight τ ls = 1 := by
+  exact ProjectiveCollapse.full_threshold_of_long_edge τ l ls hl hτ
 
 end ProjectiveCollapseChallenge

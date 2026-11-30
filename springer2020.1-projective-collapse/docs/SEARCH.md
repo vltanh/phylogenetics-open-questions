@@ -26,3 +26,21 @@ Audit endpoints: `https://api.github.com/repos/vltanh/phylogenetics-open-questio
 Search queries included: `Springer 2020 ASTRAL retroelement collapsed gene trees consistency anomaly zone`; `weighted ASTRAL internal branch length consistency quartet coalescent branch collapse`; `ASTRAL Poisson collapse`; `quartet branch censoring coalescent`; `gene trees collapsing exponential consistent`; and the weighted-ASTRAL paper title plus `Proof`, `Theorem 2`, and `Appendix`.
 
 No retrieved primary source stated the full joint internal-length measure dominance theorem or the per-locus exponential-collapse consequence in this form. This is a bounded search, not a guarantee of novelty. The authors of the cited papers have not reviewed the draft.
+
+## Follow-up: full-tree hard thresholds (30 November 2026)
+
+Before strengthening the same question/PR, re-searched all-ref commit messages for `collapse`, `censor`, and `Springer`. The new `helmkamp2012.3-mutation-collapse-design` commit `dde3af26` concerns pairwise zero-mismatch distance collapse and allocation, not gene-edge contraction. The Springer commits are this package's existing work. No additional repository full-edge threshold consistency proof was found.
+
+New primary-source queries included `ASTRAL consistency collapsing gene tree branches threshold internal branch length multispecies coalescent`, `ASTRAL statistical consistency support threshold collapse counterexample gene trees`, `multispecies coalescent quartet internal branch lengths collapse exchangeability arbitrary taxa consistency`, and exact variants of `gene tree collapse length threshold consistency`.
+
+Rechecked the indexed full-text statements of Zhang--Mirarab (2022), especially its MSC+Error+Support assumptions and Limits and Future Work. Its support model permits an adversarial estimation bias subject to specified bounds; it explicitly warns that empirical support estimators need not satisfy its assumptions. Its branch-length weighting uses terminal quartet lengths. We found no statement of arbitrary-n joint full-internal-path multiset dominance or consistency of every fixed finite full-edge length threshold. The wASTRAL supplementary appendix remains unretrieved.
+
+Further primary sources checked:
+
+- Simmons--Gatesy (2021), above: documents both very short inferred-edge thresholds and bootstrap/aLRT collapsing, with empirical rather than a general MSC consistency analysis.
+- Allman, Degnan and Rhodes, *Determining species tree topologies from clade probabilities under the coalescent*, [publisher record](https://www.sciencedirect.com/science/article/abs/pii/S0022519311003924): same-population lineage exchangeability is established background, not a novelty claim here.
+- *Identifiability of Level-1 Species Networks from Gene Tree Quartets*, [10.1007/s11538-024-01339-4](https://doi.org/10.1007/s11538-024-01339-4): records the standard exchangeability argument for three/four focal lineages reaching a common population without an earlier focal coalescence. Our extension tracks the individual full-tree internal-path edge lengths, including auxiliary subdivisions and full-root suppression.
+
+The strengthened contribution remains bounded by the true-genealogy observation model. Neither a finite-sequence bootstrap/aLRT theorem nor a new general exchangeability theorem is claimed.
+
+The final coupling proof permits finite positive pairwise coalescent rates and additive metric rates fixed separately for each species population, provided all lineages occupying the same population share those rates. This uses the established same-population exchangeability principle above; the original homogeneous four-taxon formulas are not asserted under heterogeneous rates. Inherited lineage-specific rate multipliers remain excluded.

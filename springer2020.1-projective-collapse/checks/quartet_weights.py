@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reference quartet-first and expected Poisson-collapse weights on a weighted tree.
+"""Reference full-edge, quartet-first, and expected Poisson-collapse weights.
 Input JSON: {"edges": [["u","v",length], ...], "taxa": ["a","b",...]}
 No sequence inference, confidence calibration, or species-tree optimizer is supplied.
 """
@@ -51,16 +51,19 @@ def quartet_path(tree,quartet):
 
 def weights(tree,kind='poisson',parameter=1.0):
     if not math.isfinite(parameter) or parameter<0:raise ValueError('parameter must be finite and nonnegative')
+    if kind=='full-threshold' and any(len(ns)==2 for ns in validate(tree).values()):
+        raise ValueError('full-threshold requires the full unrooted tree with its degree-two root already suppressed')
     for q in itertools.combinations(sorted(tree['taxa']),4):
         split,path=quartet_path(tree,q)
         total=math.fsum(path)
-        w=0.0 if split is None else (-math.expm1(-parameter*total) if kind=='poisson' else float(total>=parameter))
+        w=0.0 if split is None else (-math.expm1(-parameter*total) if kind=='poisson' else
+            float(max(path)>=parameter) if kind=='full-threshold' else float(total>=parameter))
         yield {'quartet':q,'split':split,'internal_path':path,'internal_length':total,'weight':w}
 
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('input');ap.add_argument('--mode',choices=['poisson','threshold'],default='poisson')
+    ap.add_argument('input');ap.add_argument('--mode',choices=['poisson','threshold','full-threshold'],default='poisson')
     ap.add_argument('--parameter',type=float,default=1.0)
     ns=ap.parse_args()
     with open(ns.input) as f:tree=json.load(f)

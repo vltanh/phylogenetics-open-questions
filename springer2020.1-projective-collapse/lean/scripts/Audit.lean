@@ -15,6 +15,7 @@ public meta import Lean.DocString
 import all ProjectiveCollapse.Defs
 import all ProjectiveCollapse.Main
 import all ProjectiveCollapse.Bounds
+import all ProjectiveCollapse.Carriers
 import all ProjectiveCollapse.Solution
 
 /-!
@@ -103,7 +104,24 @@ meta def paperResults : List (String × Name) :=
    ("poisson_bounded", ``ProjectiveCollapse.poisson_bounded),
    ("strict_quartet_signal", ``ProjectiveCollapse.strict_quartet_signal),
    ("threshold_signal", ``ProjectiveCollapse.threshold_signal),
-   ("poisson_signal", ``ProjectiveCollapse.poisson_signal)]
+   ("poisson_signal", ``ProjectiveCollapse.poisson_signal),
+   ("carrier_count_rename", ``ProjectiveCollapse.carrier_count_rename),
+   ("carrier_set_rename", ``ProjectiveCollapse.carrier_set_rename),
+   ("carrier_cluster_rename", ``ProjectiveCollapse.carrier_cluster_rename),
+   ("carrier_displays_rename", ``ProjectiveCollapse.carrier_displays_rename),
+   ("carrier_inner_rename", ``ProjectiveCollapse.carrier_inner_rename),
+   ("carrier_path_rename", ``ProjectiveCollapse.carrier_path_rename),
+   ("carrier_swap_bc", ``ProjectiveCollapse.carrier_swap_bc),
+   ("carrier_swap_ac", ``ProjectiveCollapse.carrier_swap_ac),
+   ("carrier_singleton_no_inner", ``ProjectiveCollapse.carrier_singleton_no_inner),
+   ("carrier_count_inflate", ``ProjectiveCollapse.carrier_count_inflate),
+   ("carrier_inner_inflate", ``ProjectiveCollapse.carrier_inner_inflate),
+   ("carrier_path_inflate", ``ProjectiveCollapse.carrier_path_inflate),
+   ("carrier_count_change_outer", ``ProjectiveCollapse.carrier_count_change_outer),
+   ("carrier_inner_change_outer", ``ProjectiveCollapse.carrier_inner_change_outer),
+   ("carrier_path_change_outer", ``ProjectiveCollapse.carrier_path_change_outer),
+   ("full_threshold_carrier_invariant", ``ProjectiveCollapse.full_threshold_carrier_invariant),
+   ("full_threshold_of_long_edge", ``ProjectiveCollapse.full_threshold_of_long_edge)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/PaperName/comparator.json`), as the Solution restates them. -/
@@ -151,7 +169,24 @@ meta def solutionResults : List Name :=
    ``ProjectiveCollapseChallenge.poisson_bounded,
    ``ProjectiveCollapseChallenge.strict_quartet_signal,
    ``ProjectiveCollapseChallenge.threshold_signal,
-   ``ProjectiveCollapseChallenge.poisson_signal]
+   ``ProjectiveCollapseChallenge.poisson_signal,
+   ``ProjectiveCollapseChallenge.carrier_count_rename,
+   ``ProjectiveCollapseChallenge.carrier_set_rename,
+   ``ProjectiveCollapseChallenge.carrier_cluster_rename,
+   ``ProjectiveCollapseChallenge.carrier_displays_rename,
+   ``ProjectiveCollapseChallenge.carrier_inner_rename,
+   ``ProjectiveCollapseChallenge.carrier_path_rename,
+   ``ProjectiveCollapseChallenge.carrier_swap_bc,
+   ``ProjectiveCollapseChallenge.carrier_swap_ac,
+   ``ProjectiveCollapseChallenge.carrier_singleton_no_inner,
+   ``ProjectiveCollapseChallenge.carrier_count_inflate,
+   ``ProjectiveCollapseChallenge.carrier_inner_inflate,
+   ``ProjectiveCollapseChallenge.carrier_path_inflate,
+   ``ProjectiveCollapseChallenge.carrier_count_change_outer,
+   ``ProjectiveCollapseChallenge.carrier_inner_change_outer,
+   ``ProjectiveCollapseChallenge.carrier_path_change_outer,
+   ``ProjectiveCollapseChallenge.full_threshold_carrier_invariant,
+   ``ProjectiveCollapseChallenge.full_threshold_of_long_edge]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

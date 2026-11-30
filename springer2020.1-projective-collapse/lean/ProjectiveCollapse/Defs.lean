@@ -115,4 +115,71 @@ def pathUnresolved (c : ℝ → ℝ) (ls : List ℝ) : ℝ := (ls.map c).prod
 def subdivisionCompatible (c : ℝ → ℝ) : Prop :=
   ∀ ls : List ℝ, (∀ l ∈ ls, 0 ≤ l) → pathUnresolved c ls = c ls.sum
 
+/-! A finite full-genealogy skeleton. `none` is an auxiliary-only carrier;
+`some i` is the carrier of focal taxon i. Edge lengths are full edges, not
+the total length of the induced quartet path. -/
+inductive CarrierTree where
+  | tip : Option (Fin 4) → CarrierTree
+  | join : ℝ → CarrierTree → ℝ → CarrierTree → CarrierTree
+
+def CarrierTree.focalCount : CarrierTree → Nat
+  | .tip none => 0
+  | .tip (some _) => 1
+  | .join _ l _ r => l.focalCount + r.focalCount
+
+def CarrierTree.focalSet : CarrierTree → Finset (Fin 4)
+  | .tip none => ∅
+  | .tip (some a) => {a}
+  | .join _ l _ r => l.focalSet ∪ r.focalSet
+
+def CarrierTree.rename (p : Equiv.Perm (Fin 4)) : CarrierTree → CarrierTree
+  | .tip a => .tip (a.map p)
+  | .join x l y r => .join x (l.rename p) y (r.rename p)
+
+def CarrierTree.cluster (s : Finset (Fin 4)) : CarrierTree → Prop
+  | .tip a => (CarrierTree.tip a).focalSet = s
+  | .join x l y r => (CarrierTree.join x l y r).focalSet = s ∨ l.cluster s ∨ r.cluster s
+
+def CarrierTree.displays (t : CarrierTree) (a b c d : Fin 4) : Prop :=
+  t.cluster {a,b} ∨ t.cluster {c,d}
+
+/-- All rooted edges carrying exactly two focal descendants. -/
+def CarrierTree.innerEdges : CarrierTree → List ℝ
+  | .tip _ => []
+  | .join x l y r =>
+      (if l.focalCount = 2 then [x] else []) ++ l.innerEdges ++
+      (if r.focalCount = 2 then [y] else []) ++ r.innerEdges
+
+/-- Suppress the actual full-genealogy root: when it splits 2+2, its two
+incident edges become one full unrooted edge of summed length. -/
+def CarrierTree.pathEdges : CarrierTree → List ℝ
+  | .tip _ => []
+  | .join x l y r =>
+      if l.focalCount = 2 ∧ r.focalCount = 2 then
+        l.innerEdges ++ r.innerEdges ++ [x+y]
+      else (CarrierTree.join x l y r).innerEdges
+
+/-- Replace a focal singleton carrier by its earlier descendant genealogy. -/
+def CarrierTree.inflate (decoration : Fin 4 → CarrierTree) : CarrierTree → CarrierTree
+  | .tip none => .tip none
+  | .tip (some a) => decoration a
+  | .join x l y r => .join x (l.inflate decoration) y (r.inflate decoration)
+
+/-- Change only edge lengths whose descendant side contains at most one
+focal taxon. Such edges can cross the carrier-exchange boundary. -/
+def CarrierTree.changeOuter (f : List Bool → ℝ → ℝ) : CarrierTree → CarrierTree
+  | .tip a => .tip a
+  | .join x l y r =>
+      .join (if l.focalCount ≤ 1 then f [false] x else x)
+        (l.changeOuter (fun address z => f (false :: address) z))
+        (if r.focalCount ≤ 1 then f [true] y else y)
+        (r.changeOuter (fun address z => f (true :: address) z))
+
+def fullThresholdWeight (τ : ℝ) (ls : List ℝ) : ℝ≥0∞ := by
+  classical
+  exact if ∃ l ∈ ls, τ ≤ l then 1 else 0
+
+def carrierSwapBC : Equiv.Perm (Fin 4) := Equiv.swap 1 2
+def carrierSwapAC : Equiv.Perm (Fin 4) := Equiv.swap 0 2
+
 end ProjectiveCollapse

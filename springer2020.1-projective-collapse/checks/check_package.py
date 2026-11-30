@@ -18,4 +18,6 @@ manifest=json.loads((ROOT/'lean/lake-manifest.json').read_text())
 assert next(p for p in manifest['packages'] if p['name']=='mathlib')['rev']=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
 assert (ROOT/'docs/paper.pdf').is_file()
 assert json.loads((ROOT/'checks/results.json').read_text())['finite_ranked_histories']==18
+carrier=json.loads((ROOT/'checks/carrier_results.json').read_text())
+assert sum(x['histories'] for x in carrier['background_cases'])==4860
 print(json.dumps({'targets':len(comp['theorem_names']),'metadata':'valid v0.4','solution_admissions':0,'kernel_checks':'not run'}))

@@ -115,6 +115,73 @@ def pathUnresolved (c : ℝ → ℝ) (ls : List ℝ) : ℝ := (ls.map c).prod
 def subdivisionCompatible (c : ℝ → ℝ) : Prop :=
   ∀ ls : List ℝ, (∀ l ∈ ls, 0 ≤ l) → pathUnresolved c ls = c ls.sum
 
+/-! A finite full-genealogy skeleton. `none` is an auxiliary-only carrier;
+`some i` is the carrier of focal taxon i. Edge lengths are full edges, not
+the total length of the induced quartet path. -/
+inductive CarrierTree where
+  | tip : Option (Fin 4) → CarrierTree
+  | join : ℝ → CarrierTree → ℝ → CarrierTree → CarrierTree
+
+def CarrierTree.focalCount : CarrierTree → Nat
+  | .tip none => 0
+  | .tip (some _) => 1
+  | .join _ l _ r => l.focalCount + r.focalCount
+
+def CarrierTree.focalSet : CarrierTree → Finset (Fin 4)
+  | .tip none => ∅
+  | .tip (some a) => {a}
+  | .join _ l _ r => l.focalSet ∪ r.focalSet
+
+def CarrierTree.rename (p : Equiv.Perm (Fin 4)) : CarrierTree → CarrierTree
+  | .tip a => .tip (a.map p)
+  | .join x l y r => .join x (l.rename p) y (r.rename p)
+
+def CarrierTree.cluster (s : Finset (Fin 4)) : CarrierTree → Prop
+  | .tip a => (CarrierTree.tip a).focalSet = s
+  | .join x l y r => (CarrierTree.join x l y r).focalSet = s ∨ l.cluster s ∨ r.cluster s
+
+def CarrierTree.displays (t : CarrierTree) (a b c d : Fin 4) : Prop :=
+  t.cluster {a,b} ∨ t.cluster {c,d}
+
+/-- All rooted edges carrying exactly two focal descendants. -/
+def CarrierTree.innerEdges : CarrierTree → List ℝ
+  | .tip _ => []
+  | .join x l y r =>
+      (if l.focalCount = 2 then [x] else []) ++ l.innerEdges ++
+      (if r.focalCount = 2 then [y] else []) ++ r.innerEdges
+
+/-- Suppress the actual full-genealogy root: when it splits 2+2, its two
+incident edges become one full unrooted edge of summed length. -/
+def CarrierTree.pathEdges : CarrierTree → List ℝ
+  | .tip _ => []
+  | .join x l y r =>
+      if l.focalCount = 2 ∧ r.focalCount = 2 then
+        l.innerEdges ++ r.innerEdges ++ [x+y]
+      else (CarrierTree.join x l y r).innerEdges
+
+/-- Replace a focal singleton carrier by its earlier descendant genealogy. -/
+def CarrierTree.inflate (decoration : Fin 4 → CarrierTree) : CarrierTree → CarrierTree
+  | .tip none => .tip none
+  | .tip (some a) => decoration a
+  | .join x l y r => .join x (l.inflate decoration) y (r.inflate decoration)
+
+/-- Change only edge lengths whose descendant side contains at most one
+focal taxon. Such edges can cross the carrier-exchange boundary. -/
+def CarrierTree.changeOuter (f : List Bool → ℝ → ℝ) : CarrierTree → CarrierTree
+  | .tip a => .tip a
+  | .join x l y r =>
+      .join (if l.focalCount ≤ 1 then f [false] x else x)
+        (l.changeOuter (fun address z => f (false :: address) z))
+        (if r.focalCount ≤ 1 then f [true] y else y)
+        (r.changeOuter (fun address z => f (true :: address) z))
+
+def fullThresholdWeight (τ : ℝ) (ls : List ℝ) : ℝ≥0∞ := by
+  classical
+  exact if ∃ l ∈ ls, τ ≤ l then 1 else 0
+
+def carrierSwapBC : Equiv.Perm (Fin 4) := Equiv.swap 1 2
+def carrierSwapAC : Equiv.Perm (Fin 4) := Equiv.swap 0 2
+
 end ProjectiveCollapse
 
 /- Independent targets: intentional proof holes only below. -/
@@ -307,6 +374,81 @@ theorem poisson_signal (s t λ : ℝ) (hs : 0 < s) (ht : 0 ≤ t) (hλ : 0 < λ)
     (q : Fin 3) (hq : q ≠ 0) :
     balancedScore s t q (poissonWeight λ) < balancedScore s t 0 (poissonWeight λ) ∧
     caterpillarScore s t q (poissonWeight λ) < caterpillarScore s t 0 (poissonWeight λ) := by
+  sorry
+
+theorem carrier_count_rename (p : Equiv.Perm (Fin 4)) (t : CarrierTree) :
+    (t.rename p).focalCount = t.focalCount := by
+  sorry
+
+theorem carrier_set_rename (p : Equiv.Perm (Fin 4)) (t : CarrierTree) :
+    (t.rename p).focalSet = t.focalSet.image p := by
+  sorry
+
+theorem carrier_cluster_rename (p : Equiv.Perm (Fin 4))
+    (t : CarrierTree) (s : Finset (Fin 4)) :
+    (t.rename p).cluster (s.image p) ↔ t.cluster s := by
+  sorry
+
+theorem carrier_displays_rename (p : Equiv.Perm (Fin 4)) (t : CarrierTree)
+    (a b c d : Fin 4) :
+    (t.rename p).displays (p a) (p b) (p c) (p d) ↔ t.displays a b c d := by
+  sorry
+
+theorem carrier_inner_rename (p : Equiv.Perm (Fin 4)) (t : CarrierTree) :
+    (t.rename p).innerEdges = t.innerEdges := by
+  sorry
+
+theorem carrier_path_rename (p : Equiv.Perm (Fin 4)) (t : CarrierTree) :
+    (t.rename p).pathEdges = t.pathEdges := by
+  sorry
+
+theorem carrier_swap_bc (t : CarrierTree) :
+    (t.rename carrierSwapBC).displays 0 2 1 3 ↔ t.displays 0 1 2 3 := by
+  sorry
+
+theorem carrier_swap_ac (t : CarrierTree) :
+    (t.rename carrierSwapAC).displays 2 1 0 3 ↔ t.displays 0 1 2 3 := by
+  sorry
+
+theorem carrier_singleton_no_inner (t : CarrierTree) (h : t.focalCount ≤ 1) :
+    t.innerEdges = [] := by
+  sorry
+
+theorem carrier_count_inflate (decoration : Fin 4 → CarrierTree)
+    (hd : ∀ a, (decoration a).focalCount = 1) (t : CarrierTree) :
+    (t.inflate decoration).focalCount = t.focalCount := by
+  sorry
+
+theorem carrier_inner_inflate (decoration : Fin 4 → CarrierTree)
+    (hd : ∀ a, (decoration a).focalCount = 1) (t : CarrierTree) :
+    (t.inflate decoration).innerEdges = t.innerEdges := by
+  sorry
+
+theorem carrier_path_inflate (decoration : Fin 4 → CarrierTree)
+    (hd : ∀ a, (decoration a).focalCount = 1)
+    (t : CarrierTree) (ht : t.focalCount = 4) :
+    (t.inflate decoration).pathEdges = t.pathEdges := by
+  sorry
+
+theorem carrier_count_change_outer (f : List Bool → ℝ → ℝ) (t : CarrierTree) :
+    (t.changeOuter f).focalCount = t.focalCount := by
+  sorry
+
+theorem carrier_inner_change_outer (f : List Bool → ℝ → ℝ) (t : CarrierTree) :
+    (t.changeOuter f).innerEdges = t.innerEdges := by
+  sorry
+
+theorem carrier_path_change_outer (f : List Bool → ℝ → ℝ) (t : CarrierTree) :
+    (t.changeOuter f).pathEdges = t.pathEdges := by
+  sorry
+
+theorem full_threshold_carrier_invariant (τ : ℝ)
+    (p : Equiv.Perm (Fin 4)) (t : CarrierTree) :
+    fullThresholdWeight τ (t.rename p).pathEdges = fullThresholdWeight τ t.pathEdges := by
+  sorry
+
+theorem full_threshold_of_long_edge (τ l : ℝ) (ls : List ℝ)
+    (hl : l ∈ ls) (hτ : τ ≤ l) : fullThresholdWeight τ ls = 1 := by
   sorry
 
 end ProjectiveCollapseChallenge

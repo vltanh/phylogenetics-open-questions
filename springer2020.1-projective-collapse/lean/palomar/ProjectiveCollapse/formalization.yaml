@@ -1,15 +1,17 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: "v0.4"
 project:
-  name: "Quartet signal under length censoring and projective gene-tree collapse"
+  name: "Quartet signal after full gene-tree length thresholding"
   description: >-
-    Partial answer to springer2020.1. Explicit four-lineage coalescent history
-    integrals establish joint internal-length/topology measure dominance and
-    strict signal for finite quartet-first thresholds and Poisson retention.
-    Independent exponential edge collapse commutes with path suppression.
-    Proof-complete source drafts are uncompiled; the n-lineage MSC construction,
-    restriction consistency, limit theorem and candidate membership bridges are
-    expressly outside the formal library.
+    Partial answer to springer2020.1. The paper proves joint full-path/topology
+    measure dominance and consistency of finite full-gene-tree edge thresholds
+    for arbitrary finite taxon counts, with finite positive population-specific
+    coalescent and additive metric rates shared by every lineage there. Lean proves finite carrier-tree
+    equivariance and decoration/attachment-length invariance, the explicit
+    four-lineage integral results, projectivity and finite-score comparison.
+    Sources are uncompiled. The general conditional MSC measure coupling,
+    positive-history event, limit theorem and candidate membership bridges
+    are expressly paper-level results outside the formal library.
   authors: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
   responsible_maintainers: ["The-Anh Vu-Le"]
@@ -17,7 +19,7 @@ classification:
   arxiv: ["q-bio.PE", "math.PR"]
   msc2020: ["60J28", "92D15"]
 sources:
-  - title: "Quartet signal under length censoring and projective gene-tree collapse"
+  - title: "Quartet signal after full gene-tree length thresholding"
     authors: ["The-Anh Vu-Le"]
     type: original-proof
     location: "docs/paper.pdf"
@@ -53,10 +55,14 @@ status:
     Complete proof scripts for finite genealogy enumeration, exact history-score
     decomposition, nonnegative-weight dominance, an explicit positive integral
     witness, boundedness, strict threshold/Poisson signal, finite-path projectivity,
-    exponential retention and the strict finite-profile maximizer. The formal
-    model is the manuscript's explicit four-lineage exponential-history integrals.
+    exponential retention and the strict finite-profile maximizer. Added finite
+    full-genealogy carrier relabeling, selected-clade equivariance, full-root
+    suppression, singleton-decoration invariance and independently address-based
+    singleton attachment-length invariance. The formal model comprises the
+    manuscript's common-rate four-lineage integrals and finite weighted carrier trees.
     No compiler, kernel, runtime axiom audit, Comparator or NanoDa run occurred.
-    The full n-lineage sampling/limit/candidate bridges are paper-level background.
+    The full n-lineage conditional measure coupling and positive-history event,
+    sampling/limit/candidate bridges are paper-level proofs/background.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -75,10 +81,14 @@ automation:
   notes: "AI-assisted mathematical and source review only. No human line-by-line review, compiler/kernel acceptance, or submission claimed. Intentional Challenge holes are not included in the implementation sorry count."
 fidelity:
   divergences: >-
-    New quartet/path/profile statements follow the same explicit model and proofs
-    as the manuscript. The n-lineage MSC process and sampling consistency, binary
-    tree reconstruction from quartets, the law of large numbers, and eventual
-    candidate membership are identified external bridges, not formalized targets.
+    New quartet/carrier/path/profile statements follow the same explicit model
+    and proofs as the manuscript. The arbitrary-n joint-measure theorem is not
+    fully formalized: its conditional MSC measure-preserving carrier coupling
+    and positive-history strictness event remain paper-level proofs. The n-lineage
+    MSC process, sampling consistency, binary tree reconstruction, law of large
+    numbers and eventual candidate membership are identified external bridges.
+    Population-specific rate variation in the full-n paper theorem uses the
+    same finite metric invariances; its probability-law argument is not formalized.
     The strict balanced result orients the positive exclusive-pair branch as s;
     swapping the two species cherries covers s+t>0.
 review:
@@ -118,17 +128,37 @@ alignment:
       module: "ProjectiveCollapse.Solution"
       status: proved
       note: "Uncompiled draft."
-    - source: "Theorem 4: exact projectivity criterion"
+    - source: "Theorem 7: exact projectivity criterion"
       lean: "ProjectiveCollapseChallenge.subdivision_iff"
       module: "ProjectiveCollapse.Solution"
       status: proved
       note: "Finite nonnegative length lists; uncompiled."
-    - source: "Theorem 4: exponential path retention"
+    - source: "Theorem 7: exponential path retention"
       lean: "ProjectiveCollapseChallenge.poisson_path_retention"
       module: "ProjectiveCollapse.Solution"
       status: proved
       note: "Probability-product identity; graph/probability construction is stated background; uncompiled."
-    - source: "Proposition 5: unique finite-profile maximizer"
+    - source: "Lemma 4: full-genealogy carrier path invariance"
+      lean: "ProjectiveCollapseChallenge.carrier_path_rename"
+      module: "ProjectiveCollapse.Solution"
+      status: proved
+      note: "Actual finite weighted tree recursion with full-root suppression; uncompiled."
+    - source: "Lemma 4: displayed split equivariance"
+      lean: "ProjectiveCollapseChallenge.carrier_displays_rename"
+      module: "ProjectiveCollapse.Solution"
+      status: proved
+      note: "Clade sets transform under a focal-label permutation; uncompiled."
+    - source: "Lemma 4: earlier singleton decorations"
+      lean: "ProjectiveCollapseChallenge.carrier_path_inflate"
+      module: "ProjectiveCollapse.Solution"
+      status: proved
+      note: "Arbitrary earlier subtrees with exactly one focal leaf; uncompiled."
+    - source: "Lemma 4: independent attachment-length changes"
+      lean: "ProjectiveCollapseChallenge.carrier_path_change_outer"
+      module: "ProjectiveCollapse.Solution"
+      status: proved
+      note: "Each edge address has its own arbitrary transform, applied only to at-most-one-focal edges; uncompiled."
+    - source: "Proposition 8: unique finite-profile maximizer"
       lean: "ProjectiveCollapseChallenge.profile_maximum"
       module: "ProjectiveCollapse.Solution"
       status: proved
