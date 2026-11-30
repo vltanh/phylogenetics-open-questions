@@ -7,6 +7,29 @@ The submission project root is `lean/`. The question directory follows
 independent finite checks in `checks/`, and Challenge/Solution files in
 `lean/palomar/TopologicalKelly/`.
 
+## Download and extract
+
+Download [submission.zip](submission.zip) and its
+[archive checksum](submission.zip.sha256). The archive contains this question
+directory, including the paper, checks, metadata, and the project in `lean/`.
+[SHA256SUMS](SHA256SUMS) lists every payload file except the manifest itself;
+the archive checksum also covers that manifest.
+
+```sh
+sha256sum -c submission.zip.sha256
+python3 -m zipfile -e submission.zip extracted
+cd extracted/vaniersel2018-leafreconstructibility.9-topological-kelly
+sha256sum -c SHA256SUMS
+cd lean
+```
+
+From the original or extracted question directory,
+`python3 checks/build_submission.py` regenerates the archive and both manifests.
+`python3 checks/build_submission.py --check` verifies existing archive artifacts
+without writing. The standard-library builder uses fixed timestamps,
+permissions, and uncompressed ZIP entries; it checks exact payload bytes,
+SHA-256 hashes, and CRCs. Packaging does not execute the pending formal checks.
+
 ## Submission inputs
 
 | Input | Relative to `lean/` |
