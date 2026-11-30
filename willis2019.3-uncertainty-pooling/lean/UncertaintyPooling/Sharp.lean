@@ -330,4 +330,6 @@ theorem origin_is_identified {I R : Type*} [Fintype I] [Fintype R] [DecidableEq 
   · intro h
     linarith
 
+end
+
 end UncertaintyPooling

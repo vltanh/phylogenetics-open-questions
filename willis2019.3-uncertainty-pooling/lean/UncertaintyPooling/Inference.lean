@@ -143,4 +143,6 @@ theorem confidence_transfer {Ω R : Type*} [MeasurableSpace Ω] [DecidableEq R]
   intro ω hω
   exact score_lipschitz hf (hg ω) hη hm (hn ω) hω
 
+end
+
 end UncertaintyPooling

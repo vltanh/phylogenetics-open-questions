@@ -80,4 +80,6 @@ theorem sharp_three_atom_identification {I R : Type*}
       exact (atomic_summary_iff_compatible (s i) (p i) (m i) (heq1 i) (heq2 i)).mpr (hm i)
     · exact (atomic_pool_mean_iff_score hw hnorm p m heq1 heq2 j t).mpr hmean
 
+end
+
 end UncertaintyPooling

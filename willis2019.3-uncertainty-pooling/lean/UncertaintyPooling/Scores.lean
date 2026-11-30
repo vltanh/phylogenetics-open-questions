@@ -166,4 +166,6 @@ theorem pooled_score_bounds {I R : Type*} [Fintype I] [Fintype R] [DecidableEq R
     intro i hi
     exact mul_le_mul_of_nonneg_left (one_study_score_bounds (hc i) j).2 (hw i)
 
+end
+
 end UncertaintyPooling

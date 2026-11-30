@@ -93,4 +93,6 @@ theorem product_score_bound {F : Type*} {R : F → Type*}
     · exact add_nonneg (hm a).1 (hn a).1
   nlinarith
 
+end
+
 end UncertaintyPooling

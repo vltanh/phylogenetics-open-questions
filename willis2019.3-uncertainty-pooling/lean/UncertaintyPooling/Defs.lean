@@ -116,4 +116,6 @@ def TwoSupported {R : Type*} [Fintype R] [DecidableEq R] (m : Moments R) : Prop 
 def ThreeAtomic {R : Type*} [Fintype R] (p : AtomicLaw (Option R) R) : Prop :=
   ∃ a b : R, ∀ k, k ≠ a → k ≠ b → p.weight (some k) = 0
 
+end
+
 end UncertaintyPooling

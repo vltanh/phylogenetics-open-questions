@@ -171,4 +171,6 @@ theorem realize_moments {R : Type*} [Fintype R] [DecidableEq R]
   rcases realize_moments_with_support anchor m with ⟨p, hp, hq, _⟩
   exact ⟨p, hp, hq⟩
 
+end
+
 end UncertaintyPooling

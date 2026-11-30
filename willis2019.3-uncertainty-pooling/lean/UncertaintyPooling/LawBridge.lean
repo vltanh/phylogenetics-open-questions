@@ -162,4 +162,6 @@ theorem atomic_origin_identified {I A R : Type*}
     have hflat := flat k
     linarith
 
+end
+
 end UncertaintyPooling

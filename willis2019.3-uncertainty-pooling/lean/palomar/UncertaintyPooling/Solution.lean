@@ -116,6 +116,8 @@ def TwoSupported {R : Type*} [Fintype R] [DecidableEq R] (m : Moments R) : Prop 
 def ThreeAtomic {R : Type*} [Fintype R] (p : AtomicLaw (Option R) R) : Prop :=
   ∃ a b : R, ∀ k, k ≠ a → k ≠ b → p.weight (some k) = 0
 
+end
+
 end UncertaintyPoolingChallenge
 
 namespace UncertaintyPoolingChallenge
@@ -283,6 +285,8 @@ theorem pooled_score_bounds {I R : Type*} [Fintype I] [Fintype R] [DecidableEq R
   · apply Finset.sum_le_sum
     intro i hi
     exact mul_le_mul_of_nonneg_left (one_study_score_bounds (hc i) j).2 (hw i)
+
+end
 
 end UncertaintyPoolingChallenge
 
@@ -456,6 +460,8 @@ theorem realize_moments {R : Type*} [Fintype R] [DecidableEq R]
       atomicFirst p = m.first ∧ atomicSecond p = m.second := by
   rcases realize_moments_with_support anchor m with ⟨p, hp, hq, _⟩
   exact ⟨p, hp, hq⟩
+
+end
 
 end UncertaintyPoolingChallenge
 
@@ -789,6 +795,8 @@ theorem origin_is_identified {I R : Type*} [Fintype I] [Fintype R] [DecidableEq 
   · intro h
     linarith
 
+end
+
 end UncertaintyPoolingChallenge
 
 namespace UncertaintyPoolingChallenge
@@ -953,6 +961,8 @@ theorem atomic_origin_identified {I A R : Type*}
     have hflat := flat k
     linarith
 
+end
+
 end UncertaintyPoolingChallenge
 
 namespace UncertaintyPoolingChallenge
@@ -1034,6 +1044,8 @@ theorem sharp_three_atom_identification {I R : Type*}
     · intro i
       exact (atomic_summary_iff_compatible (s i) (p i) (m i) (heq1 i) (heq2 i)).mpr (hm i)
     · exact (atomic_pool_mean_iff_score hw hnorm p m heq1 heq2 j t).mpr hmean
+
+end
 
 end UncertaintyPoolingChallenge
 
@@ -1180,6 +1192,8 @@ theorem confidence_transfer {Ω R : Type*} [MeasurableSpace Ω] [DecidableEq R]
   intro ω hω
   exact score_lipschitz hf (hg ω) hη hm (hn ω) hω
 
+end
+
 end UncertaintyPoolingChallenge
 
 namespace UncertaintyPoolingChallenge
@@ -1274,5 +1288,7 @@ theorem product_score_bound {F : Type*} {R : F → Type*}
     · exact abs_nonneg _
     · exact add_nonneg (hm a).1 (hn a).1
   nlinarith
+
+end
 
 end UncertaintyPoolingChallenge
