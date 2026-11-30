@@ -1,5 +1,9 @@
 # Split separation does not determine the recovery radius of circular systems
 
+**Result status: Claimed.** The five-taxon counterexample is a claimed refutation of Conjecture 3.6.9. The canonical criterion attains radius1/3 and no exact-support method can do better on that family.
+
+This label records coverage of the catalogue question. The Lean source is reviewed and uncompiled; kernel acceptance, external expert review and Palomar submission remain pending.
+
 This directory addresses `kleinman2012.3`, Conjecture 3.6.9 of
 [Kleinman's 2012 thesis](https://escholarship.org/uc/item/6cp9n3nj).
 The conjecture predicts that the infinity-norm recovery radius of a
