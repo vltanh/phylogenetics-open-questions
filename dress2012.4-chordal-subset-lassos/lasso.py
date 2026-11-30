@@ -125,8 +125,10 @@ def recognize(n, tree_edges, cords):
         # This is also checked explicitly rather than merely trusting MCS.
         assert z in graph[y]
         selected.update((pair(x, y), pair(x, z)))
+        # A bounded-label scan costs O(n) per deletion, with no sorting factor.
         steps.append({"x": x, "y": y, "z": z,
-                      "side_y": sorted(left), "side_z": sorted(right)})
+                      "side_y": [w for w in range(n) if w in left],
+                      "side_z": [w for w in range(n) if w in right]})
         supports.append({"interior": v, "triple": [x, y, z]})
         active.remove(x)
         adj[a].remove(v); adj[b].remove(v)
