@@ -80,9 +80,9 @@ theorem gen_succ (h : ℕ) (x : P) :
     (fun p => x ^ leaves p.1 * x ^ leaves p.2)).sum =
       gen h x ^ 2 + gen h (x^2) at hp
   unfold gen at ⊢
-  simp only [shapes, List.map_cons, List.sum_cons, leaves, pow_one,
-    List.map_map, Function.comp_def]
+  simp only [shapes, List.map_cons, List.sum_cons, List.map_map, Function.comp_def]
   rw [hm]
+  simp only [leaves, pow_one]
   -- Rewrite the right side as the abstract polynomial, then use the pair sum.
   change x + ((pairs (shapes h)).map
     (fun p => x ^ leaves p.1 * x ^ leaves p.2)).sum =
