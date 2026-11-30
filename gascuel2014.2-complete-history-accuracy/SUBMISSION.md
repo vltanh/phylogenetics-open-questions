@@ -44,3 +44,7 @@ lake env lean scripts/Audit.lean
 After a successful build, run the installed Comparator on `palomar/CompleteHistory/comparator.json` and perform NanoDa verification using that installation's documented command. `enable_nanoda: true` requests a future check; it is not an executed verification. The permitted axiom list contains only `propext`, `Quot.sound`, and `Classical.choice`; transitive axiom dependencies have not been measured.
 
 This package is ready for a reviewer to build and assess. It has not been submitted to or accepted by an external service. Source-reviewed drafts can still contain elaboration errors.
+
+### Root-prior addendum outside the frozen baseline archive
+
+The post-baseline `docs/prior-extension.md`, `src/prior_accuracy.py`, `checks/prior_verify.py`, and `lean/CompleteHistory/Prior.lean` are a separate research continuation in this same question directory. The prior `submission.zip` remains byte-for-byte the 43-target uniform-root package. **Do not describe it as an archive of the new addendum** until the additional formal targets, new paper and manifest are integrated. This scope boundary is intentional and transparent.

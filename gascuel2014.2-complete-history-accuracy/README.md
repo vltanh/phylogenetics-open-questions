@@ -65,3 +65,7 @@ The exact first example is `2187/2500`. The second reports a high-precision nume
 The independent checker enumerates 857,898 complete assignments on all 48 unordered rooted shapes through eight leaves. It compares 336 exact rational Bayes successes, including 25,690 tied positive-mass observations. Separate implementation checks compare 1,280 matrix evaluations against the recurrence and verify four exact polynomial certificates.
 
 Lean compilation is intentionally omitted as requested. `sync_targets.py --check` only checks source synchronization and admissions; it does not elaborate or verify Lean proofs. The complete package contains commands for later kernel/Comparator checks, without claiming they have run.
+
+## Continuation: all root priors
+
+[Nonuniform-root addendum](docs/prior-extension.md) proves an exact five-state O(n)-arithmetic expected-complete-history MAP evaluator on every rooted binary shape, plus the same sharp `exp(-5 lambda)` threshold **uniformly over arbitrary root priors**. Its root-prior-specific finite accuracy can depend on tree shape. Run `python3 checks/prior_verify.py` to reproduce the independent exact checks. The original 43-target Palomar archive remains the uniform-prior baseline and does not yet include the addendum targets.
