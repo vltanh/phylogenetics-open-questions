@@ -1,19 +1,71 @@
-# Open questions in phylogenetics
+# Sharp dependence of taxon-disjoint quartet scores
 
-Research drafts on the questions that the papers of the [Formal Phylogenetics catalogue](https://formal-phylogenetics.vltanh.me/#questions) pose. Each draft has a manuscript, a Lean formalization of its main results and independent computational checks. [Questions](questions.tsv) · [Drafts](drafts.tsv)
+**Status: Partial.** This advances `snaq.7` (Solís-Lemus–Ané, 2016) by determining
+the sharp worst-case variance inflation among taxon-disjoint quartet scores.
+Choosing the number of hybridizations remains open here.
 
-## The questions
+For any number `m ≥ 2` of pairwise taxon-disjoint quartets, any nondegenerate
+tree-quartet law, and any nonconstant score on the three topologies, finite positive
+binary MSC species trees can make the scores almost identical. For nonnegative
+weights, writing `W = sum w_i` and `S = sum w_i²`, the inflation relative to
+independent quartet scores has supremum **W²/S**. No finite positive tree attains
+the supremum when at least two weights are positive. With equal weights it is
+**m**, and the effective number of quartet observations has infimum **one**.
 
-The [question list](questions.tsv) gives every question the catalogue's papers pose, as their authors state them: the open problems a paper leaves and the further work it proposes, each read from the paper. A question is named by its paper's catalogue id and its place among that paper's questions, so `fischer2025-perfect.3` is the third question of Fischer et al. (2025). Each row gives the paper (hub, family, title, authors, year and link), whether the question is an open problem or further work, whether it is theoretical or experimental, the question and where the paper poses it, and what has become of it. A question is solved when a later published work settles it, claimed when a preprint or a draft here settles it, and partial when a case, a bound or a weaker form is settled; the row then says what is known and names the works that show it.
+Four isolation stems of length `T` attain at least `1 − 12 exp(−T)` times the
+supremum, uniformly in `m`. In particular, `T = log(12/ε)` achieves a factor at
+least `1 − ε`, without increasing the stem length as more taxa are added.
 
-## The drafts
+The [paper](docs/paper.pdf) proves the actual MSC construction and explains why
+taxon-disjointness alone cannot calibrate pseudolikelihood contrasts. SNaQ's
+published independence statement also requires **no shared internal edges**;
+our example has shared internal edges and does not contradict that statement.
+Classical Cauchy–Schwarz and coalescent holding-time facts are credited.
 
-Each directory is named after the question it was written for, then its topic. [fischer2025-perfect.3-fixing-taxon-extremum](fischer2025-perfect.3-fixing-taxon-extremum/) proves the conjecture that question records. A draft that answers a question another draft leaves open is an extension of that draft and lives in its directory: [steel1995.1-fitch-minimum-support](steel1995.1-fitch-minimum-support/) holds the worst topologies and the dyadic constants that its paper leaves open.
+## Formal coverage
 
-Each draft's README links its manuscript, Lean sources and reproduction commands. The paper identifies the parts of the result proved in Lean, the arguments supplied in the text and any independent computational evidence. Where the literature answered a question before the draft, the paper credits the published answer and describes the extension examined here.
+The [Lean project](lean/) contains complete source proof drafts for every
+numbered finite theorem in the paper: weighted energy bounds and strictness,
+common-core mixtures, four-stem reduction, the exact Kingman moment product,
+disjoint taxon sets, graft pruning, and finite calibration identities.
+The [Challenge](lean/palomar/QuartetReplication/Challenge.lean) and
+[Solution](lean/palomar/QuartetReplication/Solution.lean) have 34 independent,
+literally synchronized targets and copied definitions, importing only Mathlib.
 
-The [draft list](drafts.tsv) gives each draft's directory and title, the question it was written for, the questions it settles and those it advances, and its review. A draft is Verified when it answers its question in the scope recorded in the last column, and Partial when a case, range, bound or model is established and part of the question remains open. The list also names the Lean modules and representative declarations of each draft.
+**Lean is source-reviewed and uncompiled. Formal coverage is partial.** The
+continuous-time MSC process, integration of exponential holding times, MSC
+sampling consistency and strong-Markov interpretation, full-support argument,
+and passage to the actual-MSC supremum are explicit paper proofs/background.
+They are not Lean theorems about an implemented coalescent process. No kernel,
+Comparator, NanoDa, runtime axiom-audit, or Palomar acceptance is claimed.
 
-## License
+## Independent checks
 
-[Apache License 2.0](LICENSE).
+`python checks/verify.py` uses only the Python standard library and exact rational
+arithmetic. It checks 201 moment products, 52 Kingman transition rows, 432 mixture
+score cases, and six full eight-taxon MSC joint laws with 54 score/weight cases.
+The actual-MSC calculation runs directly over labelled lineage partitions and
+finite-population transitions; it does not assume the mixture representation.
+Results are recorded in [checks/results.json](checks/results.json).
+
+```sh
+python checks/verify.py
+python lean/scripts/sync_targets.py --check
+cd docs
+pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+pdflatex -interaction=nonstopmode -halt-on-error paper.tex
+```
+
+Prospective kernel and submission checks, not run in this work:
+
+```sh
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/Audit.lean
+lake env lake comparator --config=palomar/QuartetReplication/comparator.json
+```
+
+See [RESEARCH.md](RESEARCH.md), [VERIFICATION.md](VERIFICATION.md), and
+[SUBMISSION.md](SUBMISSION.md). This is an AI-assisted research draft, with no
+human expert endorsement. License: Apache-2.0.
