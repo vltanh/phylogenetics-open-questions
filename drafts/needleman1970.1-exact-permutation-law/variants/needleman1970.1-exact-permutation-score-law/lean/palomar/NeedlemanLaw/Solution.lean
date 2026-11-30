@@ -89,7 +89,7 @@ theorem memo_exact {α σ : Type} [DecidableEq α]
     (n : ℕ) (c : α → ℕ) (s : σ) :
     memoCount alphabet step accept n c s = rawCount alphabet step accept n c s := by
   induction n generalizing c s with
-  | zero => simp [memoCount, rawCount, words, wsum, run]
+  | zero => cases h : accept s <;> simp [memoCount, rawCount, words, wsum, run, h]
   | succ n ih =>
     unfold rawCount
     simp only [memoCount, words, wsum_flatMap, wsum_map, run]
