@@ -133,11 +133,11 @@ private theorem aux_lit_bounds (cl : C → Fin 3 → V × Bool) (f : V → Bool)
   classical
   by_cases hk : k = p c
   · by_cases hc : covered cl c k i b <;> by_cases hb : b = f i <;>
-      norm_num [wdist, lower, depth, branch, hk, hc, hb]
+      norm_num [wdist, lower, depth, branch, hk, hc, hb] <;> simp_all <;> norm_num
   · by_cases hr : cl c (third k (p c)) = (i,b)
     · have hc : covered cl c k i b := ⟨third k (p c), third_ne_left k (p c) hk, hr⟩
       by_cases hb : b = f i <;>
-        norm_num [wdist, lower, depth, branch, hk, hr, hc, hb]
+        norm_num [wdist, lower, depth, branch, hk, hr, hc, hb] <;> simp_all <;> norm_num
     · by_cases hc : covered cl c k i b
       · obtain ⟨l, hl, heq⟩ := hc
         have hlt : l ≠ third k (p c) := by
@@ -153,7 +153,7 @@ private theorem aux_lit_bounds (cl : C → Fin 3 → V × Bool) (f : V → Bool)
         have hc' : covered cl c k i b := ⟨l,hl,heq⟩
         norm_num [wdist, lower, depth, branch, hk, hr, hc', hb]
       · by_cases hb : b = f i <;>
-          norm_num [wdist, lower, depth, branch, hk, hr, hc, hb]
+          norm_num [wdist, lower, depth, branch, hk, hr, hc, hb] <;> simp_all <;> norm_num
 
 private theorem aux_aux_bounds (cl : C → Fin 3 → V × Bool) (f : V → Bool)
     (p : C → Fin 3) (distinct : ∀ c k l, k ≠ l → (cl c k).1 ≠ (cl c l).1)
@@ -168,7 +168,7 @@ private theorem aux_aux_bounds (cl : C → Fin 3 → V × Bool) (f : V → Bool)
       norm_num [lower, Geometry.d_self]
     · by_cases hk : k = p c
       · have hl : l ≠ p c := by intro e; exact hkl (hk.trans e.symm)
-        norm_num [wdist, lower, depth, branch, hkl, hk, hl]
+        norm_num [wdist, lower, depth, branch, hkl, hk, hl, Ne.symm hl]
       · by_cases hl : l = p c
         · norm_num [wdist, lower, depth, branch, hkl, hk, hl]
         · have ht := third_injective k l (p c) hk hl hkl
@@ -177,7 +177,7 @@ private theorem aux_aux_bounds (cl : C → Fin 3 → V × Bool) (f : V → Bool)
           norm_num [wdist, lower, depth, branch, hkl, hk, hl, hr]
   · by_cases hk : k = p c <;> by_cases hl : l = p c' <;>
       simp [wdist, lower, depth, branch, hc, hk, hl] <;>
-      split_ifs <;> norm_num
+      (try split_ifs) <;> norm_num
 
 /-- All pair classes of the explicit star satisfy the exact input intervals. -/
 theorem witness_complete (cl : C → Fin 3 → V × Bool) (f : V → Bool)

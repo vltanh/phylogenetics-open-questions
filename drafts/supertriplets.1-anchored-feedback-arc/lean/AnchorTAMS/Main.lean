@@ -41,21 +41,17 @@ private theorem two_ties {n : ℕ} {ι : Type*} [Fintype ι]
     have ht := (t i).isLt
     by_cases hl : (t i).val < (s i).val
     · have h1 : key d (fun x => x.val) (t i) < key d (fun x => x.val) (s i) := by
-        unfold key
-        rw [h]
+        simp only [key, h]
         omega
       have h2 : ¬ key d (fun x => n - x.val) (t i) < key d (fun x => n - x.val) (s i) := by
-        unfold key
-        rw [h]
+        simp only [key, h]
         omega
       simpa [bad, h1, h2] using hc
     · have h1 : ¬ key d (fun x => x.val) (t i) < key d (fun x => x.val) (s i) := by
-        unfold key
-        rw [h]
+        simp only [key, h]
         omega
       have h2 : key d (fun x => n - x.val) (t i) < key d (fun x => n - x.val) (s i) := by
-        unfold key
-        rw [h]
+        simp only [key, h]
         omega
       simpa [bad, h1, h2] using hc
   · have h1 := not_lt_of_gt (key_lt hp h)
@@ -82,6 +78,7 @@ theorem rounding {n : ℕ} {ι : Type*} [Fintype ι]
     · intro x
       exact Nat.sub_le _ _
     · intro x y h
+      change n - x.val = n - y.val at h
       apply Fin.ext
       have hx := x.isLt
       have hy := y.isLt

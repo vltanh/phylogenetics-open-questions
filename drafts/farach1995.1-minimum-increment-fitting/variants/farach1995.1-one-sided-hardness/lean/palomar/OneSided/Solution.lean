@@ -171,7 +171,8 @@ theorem starDist_self {V : Type*} (p : Point V) : starDist p p = 0 := by
 theorem starDist_comm {V : Type*} (p q : Point V) : starDist p q = starDist q p := by
   classical
   by_cases hp : p.1 = q.1
-  · simp [starDist, hp, hp.symm, abs_sub_comm]
+  · simp only [starDist, if_pos hp, if_pos hp.symm]
+    exact abs_sub_comm _ _
   · have hq : q.1 ≠ p.1 := Ne.symm hp
     simp [starDist, hp, hq, add_comm]
 

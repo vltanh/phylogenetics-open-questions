@@ -139,7 +139,8 @@ theorem fit_constraints {V C : Type*} [DecidableEq V] [DecidableEq C]
   constructor
   · intro i
     have h := (H (.lit i false) (.lit i true)).1
-    simpa [lower] using h
+    simp [lower] at h
+    linarith
   · intro i b
     have h := (H (.lit i b) (.hub i)).2
     simp [lower] at h

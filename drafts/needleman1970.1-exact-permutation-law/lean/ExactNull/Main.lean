@@ -83,7 +83,7 @@ theorem count_exact {A C S R : Type*} (next : C → List (A × C))
       sumBy (fun w => if event (finish (w.foldl step s)) then 1 else 0)
         (words next n c) := by
   induction n generalizing c s with
-  | zero => simp [count, words, sumBy]
+  | zero => cases h : event (finish s) <;> simp [count, words, sumBy, h]
   | succ n ih =>
       simp only [count, words, sumBy_flatMap, sumBy_map, List.foldl_cons]
       apply sumBy_congr
@@ -153,6 +153,6 @@ theorem oracle_exact {A B R : Type*} (score : List A → List B → R) (event : 
   intro x
   apply sumBy_congr
   intro y
-  simp [fold_append]
+  rw [fold_append, List.nil_append]
 
 end ExactNull

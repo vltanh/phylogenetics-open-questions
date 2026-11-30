@@ -11,7 +11,7 @@ noncomputable def rayD {R : Type*} [DecidableEq R] (p q : R × ℝ) : ℝ :=
 theorem ray_symm {R : Type*} [DecidableEq R] (p q : R × ℝ) :
     rayD p q = rayD q p := by
   unfold rayD
-  split_ifs <;> simp_all <;> linarith
+  split_ifs <;> (try simp_all) <;> linarith
 
 theorem ray_bounds {R : Type*} [DecidableEq R] (p q : R × ℝ)
     (hp : 0 ≤ p.2) (hq : 0 ≤ q.2) :
@@ -32,7 +32,7 @@ theorem ray_triangle {R : Type*} [DecidableEq R] (p q s : R × ℝ)
   obtain ⟨rq, dq⟩ := q
   obtain ⟨rs, ds⟩ := s
   simp only [rayD, Prod.fst, Prod.snd] at *
-  split_ifs <;> simp_all <;> linarith
+  split_ifs <;> (try simp_all) <;> linarith
 
 set_option maxHeartbeats 0 in
 theorem ray_four {R : Type*} [DecidableEq R] (w x y z : R × ℝ)
@@ -46,7 +46,7 @@ theorem ray_four {R : Type*} [DecidableEq R] (w x y z : R × ℝ)
   by_contra! hn
   rcases hn with ⟨h1, h2⟩
   simp only [rayD, Prod.fst, Prod.snd] at *
-  split_ifs at h1 h2 <;> simp_all <;> linarith
+  split_ifs at h1 h2 <;> (try simp_all) <;> linarith
 
 theorem ray_tree {X R : Type*} [DecidableEq R] (P : X → R × ℝ)
     (h : ∀ x, 0 ≤ (P x).2) : TreeLike (fun x y => rayD (P x) (P y)) where
@@ -66,7 +66,7 @@ theorem pad_tree {X : Type*} [DecidableEq X] (d : X → X → ℝ)
   have ps (x y : X) : pad d x y = pad d y x := by
     by_cases h : x = y
     · subst y; rfl
-    · simp [pad, h, h.symm, T.symm x y]
+    · simp [pad, h, Ne.symm h, T.symm x y]
   have pn (x y : X) : 0 ≤ pad d x y := by
     unfold pad
     split_ifs

@@ -1,9 +1,8 @@
-# Claimed — fixed-gap minimum-increment additive tree fitting (farach1995.1)
+# Fixed-gap minimum-increment additive tree fitting
 
-**Mathematical status: Claimed (original question fully answered; published resolution credited).**
-**Formalization status: uncompiled, manually reviewed Lean draft.** No kernel/comparator result is claimed.
+The pinned Lean build and local axiom audit passed for `OneSided.gap`. This formal variant verifies the scaled and padded witness matrix obtained from the direct reduction in #500 and #519. [Earlier direct reduction](../farach1995.1-one-sided-hardness-pr-500/README.md), [midpoint proof](../farach1995.1-min-increment-hardness/README.md).
 
-The 1995 question of Farach, Kannan and Warnow asks whether one-sided minimum-increment additive fitting in the infinity norm admits a polynomial-time exact algorithm. Ma, Wang and Zhang (1999) report NP-completeness and prove a quadratic-time 3-approximation. Prior repository notes (PR #26) did not close the exact one-sided reduction from the better-known two-sided hardness. We use the variable–clause geometry of Agarwala et al. (1998) to give a direct, bounded-integer one-sided gap construction instead of subtracting pendant lengths.
+The 1995 question of Farach, Kannan and Warnow asks whether one-sided minimum-increment additive fitting in the infinity norm admits a polynomial-time exact algorithm. Ma, Wang and Zhang (1999) report NP-completeness and prove a quadratic-time 3-approximation. Prior repository notes (PR #26) did not close the exact one-sided reduction from the better-known two-sided hardness. We use the variable–clause geometry of Agarwala et al. (1999) to give a direct, bounded-integer one-sided gap construction instead of subtracting pendant lengths.
 
 For every separated 3-CNF, the constructed matrix has entries 1–2001 off diagonal, a satisfying formula admits budget 400, and an unsatisfiable formula admits no fit at budget 402. NP-completeness and NP-hardness of approximation at ratio 201/200 follow. The original model permits nonnegative dissimilarities; hardness for triangle-inequality input is not claimed. No first-resolution or priority claim is made.
 
@@ -14,7 +13,7 @@ For every separated 3-CNF, the constructed matrix has entries 1–2001 off diago
 * [Palomar Challenge](lean/palomar/OneSided/Challenge.lean), [Solution](lean/palomar/OneSided/Solution.lean), [Comparator](lean/palomar/OneSided/comparator.json), [metadata](lean/palomar/OneSided/formalization.yaml).
 * [Independent checks](checks/verify.py) — small exhaustive placement bounds, not a substitute for proof.
 
-The Palomar target is `OneSided.gap`; the Challenge imports Mathlib only and repeats the definitions verbatim. The theorem encodes the full gap equivalence using the standard metric/four-point characterization. Standard complexity-theory consequences and the classical tree-metric characterization are not mechanized. The solution source contains no intentional sorry or extra axioms. The source was reviewed against the paper, but elaboration, the Lean axiom audit, metadata schema validation and the comparator have not been run.
+The Palomar target is `OneSided.gap`; the Challenge imports Mathlib only and repeats the definitions verbatim. The theorem encodes the full gap equivalence using the standard metric/four-point characterization. Standard complexity-theory consequences and the classical tree-metric characterization are not mechanized. Lean verifies the construction as a triangle- and four-point-satisfying distance, the explicit witness bounds and the two fixed-budget equivalences. The metadata validates against schema v0.4. Comparator and NanoDa validation remain pending.
 
 ## Reproduce / validate
 
@@ -24,7 +23,6 @@ cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/OneSided/comparator.json
 ```
 
 Lean/mathlib pin follows the reference package, v4.37.0-rc1. Comparator may need bubblewrap and an installed comparator tool. The proposed Palomar project path is this directory's `lean/`.
@@ -37,4 +35,4 @@ Lean/mathlib pin follows the reference package, v4.37.0-rc1. Comparator may need
 * One-sided NP-completeness reported and 3-approximation proved: DOI 10.1023/A:1009837726913.
 * The cited Wu–Chao–Tang conference paper's exact hardness argument was not independently recovered. This direct proof does not depend on that attribution.
 
-The user directed the research and packaging; GPT-6.2 drafted the proof, paper, Lean source and metadata. No independent human or kernel review has occurred.
+The user directed the research and packaging; GPT-6.2 drafted the proof, paper, Lean source and metadata. Independent human review remains pending.
