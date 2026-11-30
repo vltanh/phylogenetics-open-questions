@@ -1,47 +1,63 @@
-# Weighted level-one triplet estimation encodes maximum acyclic subgraph
+# APX-completeness of level-one triplet consistency
 
-**Question:** [`vaniersel2009-uniqueness.6`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), the 2009 request to extend APX-completeness of MaxCL-0 to positive levels.
+**Question:** `vaniersel2009-uniqueness.6`, the 2009 request to extend APX-completeness of MaxCL-0 to positive levels.
 
-**Result:** an explicit L-reduction from maximum acyclic subgraph to **weighted MaxCL-1**, with constants `(17,1)`. For a loopless nonnegative weighted digraph of total arc weight `M`, the triplet instance has
+**Primary result:** the original **distinct, unweighted triplet-set** problem MaxCL-1 is APX-complete. A loopless digraph with `m` arcs gives exactly `9m` distinct triplets and
 
-`OPT_network = 8 M + OPT_MAS`.
+`OPT_network = 8 m + OPT_MAS`.
 
-Every competitor, including networks with many galls, can be decoded to a strict ordering without increasing additive loss. An optimum is attained by a simple one-gall network. On the constructed family, `17/18` approximation is attainable in polynomial time, and improving this constant is Unique Games-hard. With degree-three unweighted source instances, only four anchor observations have weight greater than three. The weighted problem is also in APX by a standard caterpillar averaging argument.
+Every competing level-one network can be decoded to a strict source ordering without increasing additive loss. The L-reduction constants are **(17,1)**. An optimum uses one gall, with the private bottom taxa in a shared binary subtree. On the image family, **17/18** approximation is attainable and improving it is Unique Games-hard. From maximum-total-degree-three MAS instances, **all but two taxa occur in at most nine observations**.
 
-**Scope:** this is a weighted extension. Polynomially many repeated observations give a unary multiset, not a set of distinct unweighted triplets. The original distinct-set question remains open, as does the extension of this reduction to higher fixed levels.
+This strengthens the earlier weighted-only draft in PR203. The directory keeps its existing name and old weighted modules for continuity; the primary paper and Palomar targets now establish distinct-unweighted hardness. Weighted hardness follows because unit-weight inputs are a special case.
 
 ## Files
 
-- [Draft paper](docs/paper.pdf), with [LaTeX source](docs/paper.tex).
-- [Lean proof library](lean/TripletHardness/Main.lean): concrete port semantics, forcing lemmas, repair, exact optimum, tie refinement, and approximation arithmetic.
-- [Standalone Challenge](lean/palomar/TripletHardness/Challenge.lean) and [Solution](lean/palomar/TripletHardness/Solution.lean), [Comparator configuration](lean/palomar/TripletHardness/comparator.json), and [formalization metadata](lean/palomar/TripletHardness/formalization.yaml).
-- [Executable reduction](checks/reduction.py), [rational arithmetic checks](checks/verify.py), and [independent graph-switching audit](checks/dag_audit.py).
-- [Fidelity and review record](docs/review.md), [source and novelty notes](docs/sources.md), and [submission archive](palomar-submission.zip).
+- [Draft paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
+- [Unweighted definitions](lean/TripletHardness/UnweightedDefs.lean), [set and synchronization proof](lean/TripletHardness/UnweightedBridge.lean), [occurrence formulas](lean/TripletHardness/UnweightedOccurrences.lean), and [main theorems](lean/TripletHardness/UnweightedMain.lean).
+- [Standalone Challenge](lean/palomar/TripletHardness/Challenge.lean), [Solution](lean/palomar/TripletHardness/Solution.lean), [Comparator configuration](lean/palomar/TripletHardness/comparator.json), and [formalization metadata](lean/palomar/TripletHardness/formalization.yaml).
+- [Independent unweighted DAG checks](checks/unweighted_dag_audit.py), with [saved results](checks/unweighted_dag_audit.json).
+- [Runnable unweighted construction](checks/unweighted_reduction.py), with [example input](checks/example-unweighted-input.json) and [checked output](checks/example-unweighted-output.json).
+- [Review record](docs/review.md), [source notes](docs/sources.md), and [submission archive](palomar-submission.zip).
 
-## Proof idea
+## Nine triplets per source arc
 
-Four anchors `ab|z, az|c, bz|a, cz|b` force `a,b` in order on one side of a gall, `c` on its opposite side, and `z` below the reticulation. The two guards `vb|a` and `bz|v` force a variable `v` into the open `a–b` interval. Among guarded variables, displaying `zv|u` then forces `u` to precede `v`.
+Use two global anchors `a,c`. For each arc `e:u→v`, create two private taxa `b_e,z_e` and include:
 
-Each anchor gets weight `M`. Each of a vertex's two guards gets its incident arc weight, and a source arc `u→v` gives `zv|u` of that arc's weight. A missing anchor loses at least all potentially useful data weight. A failed variable guard pays for any incident data triplet that no longer follows the decoded order. The exact baseline is four anchor weights plus four guard weights, hence `8 M`.
+| Purpose | Triplets |
+| --- | --- |
+| Scaffold | `a b_e|z_e`, `a z_e|c`, `b_e z_e|a`, `c z_e|b_e` |
+| Tail guards | `u b_e|a`, `b_e z_e|u` |
+| Head guards | `v b_e|a`, `b_e z_e|v` |
+| Data | `z_e v|u` |
 
-The Lean definition of a gall code contains only a height and finite port addresses. It has no assumed extraction or repair property. All real binary level-one networks have such codes by the standard tree-of-galls decomposition; canonical codes expand explicitly to actual networks. Arbitrary nonrealizable codes are allowed for the upper bound. The graph encoding and external complexity results are clearly distinguished from the formal core.
+All nine are distinct, and every triplet contains an arc-private taxon, so blocks cannot overlap. Lean represents the cherry as an unordered finite set, proves the observation map injective, proves every triplet proper, and identifies the block sum with the actual set objective.
 
-## Verification status
+If all eight structural triplets hold, the supporting gall is the first separator of the global pair `a,c`. Thus all fully satisfied blocks use the same coordinate, and their data triplets force one common source order. A block missing a structural observation scores at most eight, paying for any possible data gain. Summation gives repair; a canonical one-gall realization gives equality. No agreement of arbitrary private-leaf placements is assumed.
 
-This is a **manually audited Lean draft**, not a kernel-verified development. No Lean compilation, Comparator execution, or NanoDa execution was performed. The library and Solution contain no `sorry`, `admit`, or introduced `axiom`; the Challenge's placeholders are intentional submission targets. Independent agents reviewed the mathematics and the draft source. No human line-by-line review is asserted.
+## Scope and verification
 
-Textual checks establish that definitions in Challenge and library match exactly, and that all target signatures agree across Challenge, Solution, and the library. They do not establish Lean elaboration.
+This settles the level-one case of the original distinct-unweighted question. Hardness for every fixed level `k≥2` remains open. No dense-input promise is claimed. The attaining network generally has several private leaves below its reticulation and need not be simple. The `17/18` algorithm is for the reduction family, not arbitrary MaxCL-1 inputs.
 
-The independent graph audit expanded actual DAGs, enumerated reticulation switchings, and computed triplets from lowest common ancestors. It checked **21,043** graph representatives with at most five taxa, covering **205,728** three-taxon restrictions. The decomposition grammar permits redundant three-cycles; these are representative counts under that grammar. Its results are in [dag_audit.json](checks/dag_audit.json).
+This is a **manually audited Lean draft**, not a kernel-verified development. No Lean compilation, Comparator execution, or NanoDa execution was performed. The library and Solution contain no proof placeholders or introduced axioms; intentional Challenge placeholders are submission targets. The graph-to-code representation, canonical graph expansion, runtime analysis, and cited complexity results have an explicit boundary in the paper and review record.
 
-Additional exact-rational checks passed for **6,561** local port quadruples, **108** guard equivalences, **560** canonical/weight instances, **2,800** arbitrary-code repairs, **48** exhaustive small MAS optima, and **105** actual-DAG score/repair examples. Results are in [verification.json](checks/verification.json). Finite tests support the uniform proof; they do not prove it.
+Independent source review covered actual-set scoring, shared-pair synchronization, tie refinement, and all constants. Independent actual-DAG checks passed for **48 source instances**, **672 canonical equalities**, **3,504 competitor DAGs**, **9,636 block inequalities**, and **86,724 queried triplets**, including **705 good-block data implications** and **364 graphs with multiple good blocks**. Sources include parallel arcs. The inherited port-semantics audit covers **21,043** graph representatives and **205,728** triplet restrictions. Finite checks corroborate the proof; they do not establish its unrestricted claims.
 
 ## Reproduce
 
 From this directory:
 
 ```sh
-python checks/verify.py
+python checks/unweighted_reduction.py checks/example-unweighted-input.json --check -o /tmp/unweighted-example.json
+```
+
+The JSON input supplies `n`, an `arcs` list of `[tail, head]` pairs, and an optional `order` permutation of `0..n-1` (default: increasing order). Parallel arcs are allowed; loops are rejected. Isolated vertices are removed and recorded. Output contains the actual distinct triplet set, a canonical network as a directed edge list with leaf labels, and its predicted score. Triplets use an unordered `cherry` pair plus an `outgroup`; taxa `b0,z0` are private to source arc zero, and similarly for later arcs. A zero-arc instance returns an empty set and `network: null` for the trivial case.
+
+The saved example contains a directed three-cycle, a parallel arc, and an isolated vertex. It produces **36 distinct triplets on 13 taxa**, a one-reticulation network, and **35 displayed input triplets**: `8×4+3`. The optional `--check` verifies the emitted DAG and its score by the separate switching/LCA implementation; use it only for small examples because it enumerates all taxon triples. Construction itself uses no display predicate. For library use, import `construct` from `checks.unweighted_reduction` and pass the same dictionary.
+
+The broader saved audits and source/package checks can be reproduced with:
+
+```sh
+python checks/unweighted_dag_audit.py
 python checks/dag_audit.py
 python lean/scripts/sync_challenge_defs.py --check
 pdflatex -interaction=nonstopmode -halt-on-error -output-directory=docs docs/paper.tex
@@ -49,17 +65,17 @@ pdflatex -interaction=nonstopmode -halt-on-error -output-directory=docs docs/pap
 python checks/package.py
 ```
 
-The Python scripts use only the standard library. The manuscript uses standard LaTeX packages and TikZ. The Lean toolchain and Mathlib revision are pinned to the reference layout. When compilation is desired, run these from `lean/`:
+Python checks use the standard library. Toolchain and Mathlib revisions match the reference layout. When compilation is desired, from `lean/` run:
 
 ```sh
 lake build
 lake env lean scripts/Audit.lean
 ```
 
-Then run Palomar's Comparator using `palomar/TripletHardness/comparator.json`. The configuration requests NanoDa, but this archive contains **no successful build or verification receipt**. It contains the files required to submit the draft for that checking; it has not been submitted externally.
+Then run Palomar's Comparator with `palomar/TripletHardness/comparator.json`. The configuration requests NanoDa, but the archive contains **no successful build or verification receipt** and has not been submitted externally.
 
-## Provenance and limitations
+## Research history
 
-The paper and code were prepared by collaborating AI agents for the repository maintainer. The original authors were not contacted. A targeted primary-literature search did not find a previous resolution of this weighted variant; that is a search finding, not a guarantee of novelty.
+The initial attempt to improve the 2009 exact algorithm's exponential base was stopped: its cross-partition term did not separate into the required subset convolution, and no improved exponent was established. The first successful result proved weighted hardness. The continuation removes weights by making two scaffold leaves private to each arc and synchronizing only through two global anchors. Old weighted modules and checks remain supplementary.
 
-The initial attempt to improve the exponential base of the 2009 exact algorithm was stopped after its cross-partition interaction prevented a justified subset-convolution speedup. No improvement to that algorithm is claimed. The completed result concerns the separate approximability question identified above.
+AI agents prepared the manuscript and proof draft for the repository maintainer. No human specialist review or author endorsement is claimed. Updated primary-literature searches did not find an earlier resolution of this level-one APX-hardness question; novelty remains subject to expert review.

@@ -1,62 +1,55 @@
 #!/usr/bin/env python3
-"""Keep Challenge definitions and all three copies of target signatures aligned.
+"""Verify/rewrite two verbatim definition blocks and check exact target signatures.
 
-Run from any directory. Default copies definitions; --check only verifies.
-This is a textual alignment check, not Lean compilation or kernel verification.
+This is textual checking, not Lean compilation, Comparator, or kernel verification.
 """
 from pathlib import Path
 import json
 import re
 import sys
-
 ROOT = Path(__file__).resolve().parent.parent
-DEFS = ROOT / 'TripletHardness/Defs.lean'
-CHALLENGE = ROOT / 'palomar/TripletHardness/Challenge.lean'
-SOLUTION = ROOT / 'palomar/TripletHardness/Solution.lean'
-CONFIG = ROOT / 'palomar/TripletHardness/comparator.json'
-BEGIN = '-- BEGIN SHARED DEFINITIONS\n'
-END = '-- END SHARED DEFINITIONS\n'
+CHALLENGE = ROOT/'palomar/TripletHardness/Challenge.lean'
+SOLUTION = ROOT/'palomar/TripletHardness/Solution.lean'
+PAIRS = [('Defs','SHARED'),('UnweightedDefs','UNWEIGHTED')]
 
-
-def shared(text):
-    assert text.count(BEGIN) == text.count(END) == 1
-    start = text.index(BEGIN)
-    stop = text.index(END)+len(END)
+def block(text,tag):
+    begin = '-- BEGIN '+tag+' DEFINITIONS\n'
+    end = '-- END '+tag+' DEFINITIONS\n'
+    assert text.count(begin) == text.count(end) == 1
+    start,stop = text.index(begin),text.index(end)+len(end)
     return start,stop,text[start:stop]
-
 
 def signature(text,name):
     match = re.search(r'(?m)^(?:theorem|lemma) '+re.escape(name)+r'\b',text)
-    assert match, name
-    text = text[match.start():]
-    return ' '.join(text[:text.index(':= by')].split())
-
+    assert match,name
+    rest=text[match.start():]
+    return ' '.join(rest[:rest.index(':= by')].split())
 
 def main():
-    assert all(arg == '--check' for arg in sys.argv[1:]), 'only --check is supported'
-    _,_,definition_block = shared(DEFS.read_text())
-    challenge = CHALLENGE.read_text()
-    start,stop,challenge_block = shared(challenge)
-    if '--check' in sys.argv:
-        assert definition_block == challenge_block, 'Challenge definitions drifted'
-    else:
-        challenge = challenge[:start]+definition_block+challenge[stop:]
-        CHALLENGE.write_text(challenge)
-    solution = SOLUTION.read_text()
-    library = '\n'.join(p.read_text() for p in sorted((ROOT/'TripletHardness').glob('*.lean')))
-    targets = json.loads(CONFIG.read_text())['theorem_names']
-    for qualified in targets:
-        name = qualified.rsplit('.',1)[1]
-        assert signature(challenge,name) == signature(solution,name), name
-        assert signature(challenge,name) == signature(library,name), name
+    assert all(arg=='--check' for arg in sys.argv[1:])
+    challenge=CHALLENGE.read_text()
+    for module,tag in PAIRS:
+        _,_,source=block((ROOT/f'TripletHardness/{module}.lean').read_text(),tag)
+        start,stop,current=block(challenge,tag)
+        if '--check' in sys.argv:
+            assert source==current,module+' definitions drifted'
+        else:
+            challenge=challenge[:start]+source+challenge[stop:]
+    if '--check' not in sys.argv:CHALLENGE.write_text(challenge)
+    solution=SOLUTION.read_text()
+    records=json.loads((ROOT/'scripts/targets.json').read_text())
+    cfg=json.loads((ROOT/'palomar/TripletHardness/comparator.json').read_text())
+    assert cfg['theorem_names']==['TripletHardnessChallenge.'+r['name'] for r in records]
+    for record in records:
+        name=record['name']
+        source=(ROOT/f"TripletHardness/{record['module']}.lean").read_text()
+        assert signature(challenge,name)==signature(solution,name)==signature(source,name),name
     assert not re.search(r'(?m)^import TripletHardness\.',challenge)
-    for name,text in [('library',library),('Solution',solution)]:
-        uncommented = re.sub(r'/\-.*?\-/','',text,flags=re.S)
-        uncommented = re.sub(r'--[^\n]*','',uncommented)
-        assert not re.search(r'\b(sorry|admit|axiom)\b',uncommented), name
-    print(f'PASS: exact shared definitions, {len(targets)} matching target signatures, '
-          'no proof placeholders or introduced axioms in library/Solution. Lean was not run.')
+    for path in list((ROOT/'TripletHardness').glob('*.lean'))+[SOLUTION]:
+        text=re.sub(r'/\-.*?\-/','',path.read_text(),flags=re.S)
+        text=re.sub(r'--[^\n]*','',text)
+        assert not re.search(r'\b(sorry|admit|axiom)\b',text),str(path)
+    print(f'PASS: two verbatim definition blocks, {len(records)} exact target signatures, '
+          'no library/Solution proof placeholders or introduced axioms. Lean was not run.')
 
-
-if __name__ == '__main__':
-    main()
+if __name__=='__main__':main()

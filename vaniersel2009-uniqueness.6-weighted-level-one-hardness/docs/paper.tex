@@ -15,88 +15,93 @@
 \newcommand{\ind}[1]{\mathbf{1}[#1]}
 \newcommand{\botp}{\perp}
 \newcommand{\code}[1]{\texttt{#1}}
-\title{Four anchor triplets encode maximum acyclic subgraph\newline
-in weighted level-one network estimation}
+\title{APX-completeness of level-one triplet consistency\\
+\large A loss-preserving reduction with distinct unweighted triplets}
 \author{The-Anh Vu-Le}
 \date{29 November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-We give an explicit reduction from maximum acyclic subgraph to weighted
-maximum triplet consistency over binary level-one phylogenetic networks.
-Four weighted anchor triplets force a supporting gall, and two guards per
-variable force all correctly guarded variables onto one ordered side.
-For a loopless nonnegative weighted digraph of total arc weight $M$, the
-constructed instance has optimum exactly $8M+\OPT_{\MAS}$, even when
-competitors may contain arbitrarily many galls. Any competitor can be decoded
-in polynomial time to an ordering whose additive loss is no greater than the
-competitor's loss. This gives an L-reduction with constants $(17,1)$ and
-APX-hardness for weighted MaxCL-1. On the image of the reduction, a
-$17/18$ approximation is immediate and improving that constant is Unique
-Games-hard. Hardness persists with only four large-weight triplets, all
-remaining weights at most three, using a bounded-degree source.
-The result addresses the weighted extension of a 2009 approximability question;
-the original question for a set of distinct unweighted triplets remains open.
-The accompanying Lean draft proves the concrete gall-address and reduction
-theorems without proof placeholders; it has been reviewed but not compiled.
+We give a reduction from maximum acyclic subgraph to maximum triplet
+consistency over binary level-one phylogenetic networks using an actual
+set of distinct unweighted triplets. Each source arc receives two private
+taxa and nine observations. Any fully satisfied structural block has its
+supporting gall at the first separation of the same two global anchors;
+a block that fails a structural observation pays for its possible data
+gain. For a loopless digraph with $m$ arcs, the resulting instance has
+optimum exactly $8m+\OPT_{\MAS}$, and every competitor can be decoded
+without increasing additive loss. The L-reduction constants are $(17,1)$.
+This proves APX-completeness of MaxCL-1 and settles the level-one case of
+a 2009 approximability question. Hardness persists when all but two taxa
+occur in at most nine input triplets, and an optimum uses just one gall.
+On the image of the reduction, ratio $17/18$ is attainable and improving
+it is Unique Games-hard. The accompanying Lean draft proves the concrete
+gall-code reduction, including distinctness and the exact set objective,
+without proof placeholders in the solution. It has been source-reviewed
+but has not been compiled or kernel-checked.
 \end{abstract}
 
 \section{Question, scope, and main result}
 Van Iersel, Kelk, and Mnich asked whether the APX-completeness known for
 MaxCL-0 extends to MaxCL-$k$ for $k>0$ \cite[Section 7]{ikm}.
-Their exact-algorithm discussion also explicitly permits weighted triplets
-\cite[Section 6]{ikm}. Here a rooted triplet $xy\mid z$ is an observation
-that $x$ and $y$ share a more recent ancestor than either shares with $z$.
-A network may display several resolutions of the same three-taxon set.
-An input is a finite collection of distinct triplets with nonnegative rational
-weights, and its score is the sum of the weights of displayed observations.
-Repeated observations are equivalent to integer weights after aggregation.
+Here a rooted triplet $xy\mid z$ is an observation that $x$ and $y$ share
+a more recent ancestor than either shares with $z$; its cherry $\{x,y\}$
+is unordered. A network may display more than one resolution of the same
+three-taxon set. In MaxCL-1 the input is a set $T$ of distinct triplets,
+and the objective is to maximize the number displayed by a binary
+level-one network on the input taxa. All input weights in this paper are one.
 
 A binary rooted level-one network is a rooted directed acyclic graph with
 distinctly labelled leaves, tree vertices of indegree one and outdegree two,
 and reticulations of indegree two and outdegree one, whose nontrivial
 biconnected components contain at most one reticulation. The root has
 indegree zero and outdegree two. We allow any number of such components.
-As usual, suppressed unary vertices do not affect display. The result is
-unchanged if redundant small galls are excluded: all attaining networks
-below have one nonredundant gall. The tree-of-galls decomposition and
-triplet display convention are the standard ones in \cite{ikm,ghk}.
+Suppressed unary vertices do not affect display. The tree-of-galls
+decomposition and triplet convention are standard \cite{ikm,ghk}.
 
-Let $D$ be a loopless directed graph on $V=\{0,\ldots,n-1\}$ with
-weights $w_{uv}\geq0$. Put
+Let $D$ be a loopless directed graph on $V=\{0,\ldots,n-1\}$ with arc set
+$E$, $m=|E|$, and
 \[
- M=\sum_{u,v}w_{uv},\qquad
- F(r)=\sum_{u,v}w_{uv}\ind{r(u)<r(v)},\qquad
- A=\max_r F(r),
+ F(r)=\sum_{(u,v)\in E}\ind{r(u)<r(v)},\qquad A=\max_r F(r),
 \]
-where $r:V\to\mathbb N$ is a rank map. Breaking ties in $r$ preserves every
-strict comparison, so $A$ is the usual maximum acyclic subgraph optimum.
+where $r:V\to\mathbb N$. Breaking ties preserves every strict comparison,
+so $A$ is the maximum acyclic subgraph optimum. Arc identities can also
+distinguish parallel arcs. For the graph reduction we discard isolated
+vertices and assume $m>0$; the zero-arc case is trivial. This ensures
+that every declared taxon below occurs in the triplet input.
 
-\begin{theorem}[Exact reduction]\label{thm:main}
-In polynomial time one can construct a weighted triplet instance $T(D)$ on
-$V\cup\{a,b,c,z\}$, of total triplet weight $9M$, such that:
+\begin{theorem}[Exact distinct-triplet reduction]\label{thm:main}
+In polynomial time one can construct a set $T(D)$ of exactly $9m$
+distinct unweighted triplets on $n+2m+2$ taxa such that:
 \begin{enumerate}[label=(\roman*),nosep]
 \item every rank map $r$ has a canonical level-one network $N_r$ with
-      $\scor_{T(D)}(N_r)=8M+F(r)$;
+      $\scor_{T(D)}(N_r)=8m+F(r)$;
 \item from every level-one network $N$ on these taxa one can compute an
       injective rank map $r_N$ with
-      $\scor_{T(D)}(N)\leq8M+F(r_N)$;
-\item $\OPT_{T(D)}=8M+A$. An optimum is attained by a simple network
-      consisting of one gall, with each taxon attached directly to it.
+      $\scor_{T(D)}(N)\leq8m+F(r_N)$;
+\item $\OPT_{T(D)}=8m+A$. An optimum has one gall, with a binary subtree
+      below its reticulation.
 \end{enumerate}
+Consequently MaxCL-1 is APX-complete, via an L-reduction with constants
+$\alpha=17$, $\beta=1$.
 \end{theorem}
 
-The conclusion is stronger than hardness for a prescribed ordering-shaped
-network. Nested galls, tree branches, and placements that fail some guards
-cannot improve the optimum. The reduction also preserves additive error:
+The upper bound covers competitors with nested galls and arbitrary
+placements of the auxiliary taxa. The private taxa are not assumed to
+move together. The repaired ordering satisfies
 \[
- A-F(r_N)\ \leq\ (8M+A)-\scor_{T(D)}(N).
+ A-F(r_N)\ \leq\ (8m+A)-\scor_{T(D)}(N).
  \tag{1}\label{eq:loss}
 \]
-The proof will first establish these statements for a larger class of finite
-gall-address codes. Every actual level-one network has such a code, and the
-canonical codes expand to valid networks. No hypothesis asserting a decoding
-or a repair inequality is built into the code definition.
+The attaining network is generally not simple in the sense that every
+cut arc ends at a leaf: the private bottom taxa share a subtree. The
+level-one case is settled here; extending hardness to fixed $k\geq2$
+remains open. No density promise on $T(D)$ is claimed.
+
+We prove the upper bound on the larger class of finite gall-address codes.
+Every actual level-one network has such a code, and canonical codes
+expand to valid networks. The formal code contains only a height and
+addresses; it does not assume a decoding or repair inequality.
 
 \section{Concrete triplet semantics in a tree of galls}
 \subsection{Ports and addresses}
@@ -263,233 +268,278 @@ branch, only $uv\mid z$ can separate this triple at the supporting gall.
 Their internal subtree cannot restore $zv\mid u$.
 \end{proof}
 
-\section{Construction, repair, and attainment}
-Let $d(v)=\sum_u(w_{uv}+w_{vu})$ be the total incident weight of $v$.
-Construct $T(D)$ as follows:
+\section{Private leaves synchronize without weights}
+Use global anchors $a,c$. For every source arc $e=(u,v)$ introduce fresh
+taxa $b_e,z_e$, distinct from all global and variable taxa and from all
+other private taxa. The block for $e$ consists of the following nine triplets:
 \begin{center}
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}ll@{}}
 \toprule
-Type & Triplets & Weight of each \\
+Type & Observations \\
 \midrule
-Anchors & $ab\mid z,\ az\mid c,\ bz\mid a,\ cz\mid b$ & $M$ \\
-Guards of $v$ & $vb\mid a,\ bz\mid v$ & $d(v)$ \\
-Data for arc $u\to v$ & $zv\mid u$ & $w_{uv}$ \\
+Four-anchor scaffold & $ab_e\mid z_e,\ az_e\mid c,\ b_ez_e\mid a,\ cz_e\mid b_e$ \\
+Guards of $u$ & $ub_e\mid a,\ b_ez_e\mid u$ \\
+Guards of $v$ & $vb_e\mid a,\ b_ez_e\mid v$ \\
+Data & $z_ev\mid u$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-Omit zero-weight entries. The total is $4M+4M+M=9M$; there are at most
-$4+2n+|E(D)|$ nonzero observations. Rational bit lengths remain polynomial.
-For a code $N$, let $a(N)$ count its displayed anchors, let $g_N(v)\in\{0,1,2\}$
-count its two displayed guards, and write $q_N(u,v)=\ind{zv\mid u\text{ displayed}}$.
-The objective is exactly
-\[
- S(N)=M a(N)+\sum_{u,v}w_{uv}\bigl(g_N(u)+g_N(v)+q_N(u,v)\bigr).
- \tag{5}\label{eq:score}
-\]
-This expression is just the aggregated weighted triplet objective; it counts
-each guard with weight $d(v)$.
+Call the first eight observations structural. Each block is a relabelling
+of the scaffold and guards in Section~2. The two-anchor sharing is the
+reason independent private leaves cause no loss of control.
 
-\begin{lemma}[Loss-preserving repair]\label{lem:repair}
+\begin{lemma}[A genuine set of triplets]\label{lem:set}
+The construction gives exactly $9m$ distinct triplets, each with three
+distinct taxa. The sum of their display indicators equals the sum of the
+nine indicators over arc blocks.
+\end{lemma}
+\begin{proof}
+Within a block, the nine unordered-cherry/outgroup pairs differ because
+$u\ne v$ and variable, global, and private labels are disjoint. Every
+observation contains $b_e$ or $z_e$, and no other block contains either
+private taxon. Hence blocks are disjoint. This proves the count and the
+scoring identity. In Lean, triplets are pairs of a two-element finite set
+and an outgroup; the observation map from $E\times\{0,\ldots,8\}$ is
+proved injective before its image is scored. Thus there is no implicit
+multiset interpretation.
+\end{proof}
+
+\begin{lemma}[Shared-pair synchronization]\label{lem:sync}
+If any arc blocks display all their structural observations, their
+scaffold-supporting coordinate is the same coordinate $d$: the first
+coordinate where the two global addresses $a,c$ differ. For each such
+block $e=(u,v)$, displayed data $z_ev\mid u$ implies
+$r(u)<r(v)$ for the single rank map $r$ given by port indices at $d$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:scaffold} puts $a,c$ on opposite sides at the supporting
+coordinate and gives them equal prefixes before it. For a fixed pair of
+addresses, two first separating coordinates $d,e$ must coincide: if
+$d<e$, prefix agreement before $e$ contradicts separation at $d$, and
+the reverse inequality is symmetric. This argument does not require
+any agreement between the private $b_e,z_e$ taxa of different blocks.
+
+At the common coordinate, Lemma~\ref{lem:guards} puts both endpoints of
+each structurally good block in its own open $a$--$b_e$ interval. Its
+private $z_e$ is at the bottom port. The bottom-order test gives
+$r(u)<r(v)$ whenever its data triplet is displayed. Define a rank to be
+zero for a bottom port; such a port cannot belong to a good endpoint.
+\end{proof}
+
+\begin{lemma}[Unweighted loss-preserving repair]\label{lem:repair}
 For every finite gall code $N$ there is a rank map $r$ with
-$S(N)\leq8M+F(r)$. Such a rank can be found in polynomial time from the code.
+$\scor_{T(D)}(N)\leq8m+F(r)$. The rank can be found in polynomial time
+and can be refined to be injective without reducing $F$.
 \end{lemma}
 \begin{proof}
-If an anchor is missing, $a(N)\leq3$ and each edge summand in parentheses
-is at most $2+2+1=5$. Thus $S(N)\leq8M$, and the constant rank suffices.
-
-Otherwise use the supporting coordinate $d$ from Lemma~\ref{lem:scaffold}.
-Set $r(v)$ to the index of its port there, or zero if its port is bottom.
-By Lemma~\ref{lem:guards}, good endpoints satisfy
-$q_N(u,v)\leq\ind{r(u)<r(v)}$. For every arc, including those with bad
-endpoints, we have the stronger usable estimate
+Let $h_e\in\{0,\ldots,8\}$ count displayed structural observations in
+block $e$, and let $q_e$ indicate its displayed data observation. If no
+block is structurally good, every block scores at most $7+1=8$, and any
+rank works. Otherwise choose a good block and use its supporting
+coordinate to define the common rank in Lemma~\ref{lem:sync}.
+For each $e=(u,v)$,
 \[
- g_N(u)+g_N(v)+q_N(u,v)\ \leq\ 4+\ind{r(u)<r(v)}.
- \tag{6}\label{eq:edge}
+ h_e+q_e\ \leq\ 8+\ind{r(u)<r(v)}.
+ \tag{5}\label{eq:block}
 \]
-If both endpoints are good, this follows from (4) and $g_N(u)=g_N(v)=2$.
-If an endpoint is bad, its guard count is at most one, so the left side is
-at most $1+2+1=4$. Multiply (6) by $w_{uv}\geq0$, sum, and add the four
-anchors to obtain $S(N)\leq4M+4M+F(r)$.
+For a good block this follows from synchronization and the order test.
+For a bad block it follows from $h_e\leq7$ and $q_e\leq1$.
+Sum (5), using Lemma~\ref{lem:set}'s set-scoring identity.
 
-The procedure reads finite addresses and their first differing coordinate.
-Triplet display in a graph can instead be read from its decomposition in
-polynomial time. The case distinction, extraction of indices, and final
-sorting are all polynomial in the represented input and network sizes.
+The decomposition, first-separation test, and reading of finite port
+indices are polynomial in the input and network sizes. Finally replace
+$r(v)$ by $(n+1)r(v)+v$. This map is injective and preserves every strict
+comparison, so it cannot decrease the source score.
 \end{proof}
 
-\begin{lemma}[Tie refinement and canonical realization]\label{lem:canonical}
-Ranks can be made injective without reducing $F$. For every rank map $r$
-there is a canonical network $N_r$ satisfying $S(N_r)=8M+F(r)$.
+\begin{lemma}[Canonical realization]\label{lem:canonical}
+For every rank map $r$, a canonical network $N_r$ displays all $8m$
+structural observations and displays $z_ev\mid u$ exactly when
+$r(u)<r(v)$. Its score is $8m+F(r)$.
 \end{lemma}
 \begin{proof}
-Define $r'(v)=(n+1)r(v)+v$. This is injective and preserves every strict
-comparison of $r$, so nonnegative arc weights give $F(r')\geq F(r)$.
+Construct a gall with $a$, the variable rank classes in increasing order,
+and all private $b_e$ on one side; put $c$ on the other side. Attach all
+$z_e$ in a binary tree below the reticulation. Attach each tied variable
+class as a binary tree. Every variable is strictly between $a$ and each
+$b_e$, so every scaffold and guard holds. The bottom-order test gives
+the asserted data score; tied variables share a cut subtree and do not
+satisfy a data comparison in either direction.
 
-For the realization, put $a$, the variable rank classes in increasing order,
-and $b$ on one side of a gall; put $c$ on the other side and $z$ below its
-reticulation. Attach each tied class as an arbitrary rooted binary tree.
-All anchors and guards hold. For any $u,v$, the data triplet $zv\mid u$
-holds exactly when $r(u)<r(v)$, including the case of a tied class, which
-displays only $uv\mid z$. Hence (5) gives the desired equality.
-
-For exact agreement with the formal draft, use the height-two code with
-first ports $a=(0,0)$, $b=(0,\max r+2)$, $c=(1,0)$, $z=\botp$, and
-$v=(0,r(v)+1)$, using zero for an empty maximum. In the second coordinate
-give variable $v$ port $(0,v+1)$
-and all anchors port $(0,0)$. Within a tied class these ports describe a
-caterpillar after suppressing unused branches and the empty bottom.
-Addresses are distinct. With injective ranks there are no nonsingleton
-classes, so every leaf attaches directly to the one gall.
+The formal height-two code gives first ports
+\[
+ a=(0,0),\quad c=(1,0),\quad
+ v=(0,r(v)+1),\quad b_e=(0,\max r+2+e),\quad z_e=\botp.
+\]
+Use zero for an empty maximum. At the second coordinate assign variable
+$v$ port $(0,v+1)$ and bottom taxon $z_e$ port $(0,e+1)$; other leaves
+may receive $(0,0)$. Distinct second coordinates separate every tied
+class. The addresses are injective and expand using binary caterpillars
+within these classes. For $m>0$ the bottom class is nonempty and the
+construction has exactly one gall. If $m=0$, the target has no
+observations and an arbitrary tree attains zero.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-Lemma~\ref{lem:repair} applies to every graph network via its code;
-Lemma~\ref{lem:canonical} refines the decoded rank and constructs attaining
-networks. The maximum over ranks exists because only finitely many strict
-comparison patterns on $V$ are possible. Taking a maximizing rank proves
-$\OPT_{T(D)}=8M+A$, and rearranging the repair inequality proves (1).
-In fact the same optimum holds over all codes, including nonrealizable ones.
+\begin{proof}[Proof of Theorem~\ref{thm:main}'s exactness assertions]
+The repair lemma bounds every graph network via its gall code. Only
+finitely many strict comparison patterns on the source vertices are
+possible, so a maximizing rank exists. Its canonical network attains
+$8m+A$, proving the exact optimum. Rearranging the repair inequality
+gives (1). In fact the same optimum holds over all finite codes,
+including nonrealizable ones.
 \end{proof}
 
-\section{Approximation consequences}
-\begin{theorem}[L-reduction]\label{thm:lreduction}
-The construction and decoding form an L-reduction from maximum acyclic
-subgraph to weighted MaxCL-1 with constants $\alpha=17$, $\beta=1$.
-Consequently weighted MaxCL-1 is APX-hard. For every $\varepsilon\geq0$,
-a network of score at least $(1-\varepsilon)(8M+A)$ yields an ordering of
-score at least $(1-17\varepsilon)A$.
+\section{Approximation and occurrence bounds}
+\begin{theorem}[L-reduction and APX-completeness]\label{thm:lreduction}
+The construction is an L-reduction with constants $(17,1)$ from maximum
+acyclic subgraph to distinct-unweighted MaxCL-1. A network of score at
+least $(1-\varepsilon)(8m+A)$, with $\varepsilon\geq0$, yields an
+ordering of score at least $(1-17\varepsilon)A$. MaxCL-1 is APX-complete.
 \end{theorem}
 \begin{proof}
-An arbitrary strict ordering and its reversal partition all loopless arcs,
-so one has weight at least $M/2$ and $M\leq2A$. Thus
-$\OPT_{T(D)}=8M+A\leq17A$. Equation (1) is the second L-reduction
-condition with constant one. Substituting the assumed approximation into
-(1) gives $A-F(r_N)\leq\varepsilon(8M+A)\leq17\varepsilon A$.
-The hardness conclusion uses the established APX-hardness of maximum
-acyclic subgraph \cite{py,newman}.
+An arbitrary strict ordering and its reversal partition all loopless
+arcs, so one has score at least $m/2$ and $m\leq2A$. Therefore
+$\OPT_{T(D)}=8m+A\leq17A$. Equation (1) is the second L-reduction
+condition with constant one. It also gives
+$A-F(r_N)\leq\varepsilon(8m+A)\leq17\varepsilon A$.
+MAS is APX-hard \cite{py,newman}, so the target is APX-hard.
+
+For membership in APX, a uniformly random taxon ordering gives a rooted
+caterpillar displaying each fixed triplet with probability $1/3$.
+The expected score is one third of total input size, at least one third
+of optimum. This can be derandomized: when placing the next taxon $x$
+first, its change to conditional expectation is the number of unresolved
+triplets having $x$ as outgroup minus one third of the unresolved
+triplets containing $x$. Summing these changes over $x$ is zero, so a
+nonnegative choice exists. The algorithm is polynomial. This standard
+membership argument and the source hardness theorem are external to
+the formal optimization core.
 \end{proof}
 
-The weighted target also belongs to APX by the familiar tree baseline:
-a uniformly random ordering of the taxa gives a rooted caterpillar that
-displays any fixed triplet with probability $1/3$. The expected score is
-one third of total input weight, at least one third of optimum, and the
-method of conditional expectations derandomizes it. More concretely, if
-$R$ is the total weight of still unresolved triplets, placing taxon $x$
-first changes the conditional expectation by
-$w_{\mathrm{out}}(x)-w_{\mathrm{inc}}(x)/3$; summing over $x$ gives zero.
-Choose a nonnegative change and continue. Thus the complexity corollary is
-APX-completeness for the weighted problem. This standard membership argument,
-and the cited hardness of the source problem, are outside the Lean core.
-
-\begin{corollary}[Only four large weights]\label{cor:weights}
-The target remains APX-hard when the input weights are polynomially bounded
-nonnegative integers, only its four anchor weights may exceed three, and
-an optimum is promised to be attained by a simple one-gall network.
-It is also hard for unary triplet multisets.
-\end{corollary}
+\begin{theorem}[Bounded occurrence outside two taxa]\label{thm:occ}
+The numbers of input observations containing the specified taxa are
+\[
+ \operatorname{occ}(a)=5m,\qquad \operatorname{occ}(c)=2m,\qquad
+ \operatorname{occ}(b_e)=\operatorname{occ}(z_e)=7,\qquad
+ \operatorname{occ}(v)=3\deg_D(v).
+\]
+Thus MaxCL-1 remains APX-hard when all but two taxa occur in at most
+nine observations, and an optimum is promised to use at most one gall.
+\end{theorem}
 \begin{proof}
-Use unweighted MAS instances of maximum total degree three, whose
-approximation hardness is established by Newman \cite{newman}. The guard
-weights are at most three and each data weight is one; anchor weights are
-the number of arcs. The total multiplicity is $9|E|$, so explicitly repeating
-weighted observations gives a polynomial-size multiset. Theorem~\ref{thm:main}
-already supplies the promised optimum.
+Read the nine observations in a block. Its two global taxa occur five
+and two times; each private taxon occurs seven times. Each of its two
+distinct variable endpoints occurs in its own two guards and in the
+data triplet, hence three times. Blocks are disjoint as sets of triplets.
+The formulas follow by summing these incidences. Use the APX-hard MAS
+restriction to maximum total degree three \cite{newman}. Preprocessing
+isolated vertices does not change its optimum. The canonical realization
+already supplies the one-gall optimum promise.
 \end{proof}
 
 \begin{theorem}[Sharp threshold on the reduction family]\label{thm:threshold}
 On instances $T(D)$, a polynomial-time $17/18$ approximation is available.
-Assuming the Unique Games conjecture, no polynomial-time algorithm achieves
-ratio $17/18+\delta$ for any fixed $\delta>0$ on this family.
+Assuming the Unique Games conjecture, no polynomial-time algorithm
+achieves ratio $17/18+\delta$ for any fixed $\delta>0$ on this family.
 \end{theorem}
 \begin{proof}
-Choose the better of an arbitrary ordering and its reversal. Its canonical
-network scores at least $8M+M/2$, whereas the optimum is at most $9M$.
-This proves ratio $17/18$, also for rational source weights.
+Choose the better of an arbitrary source ordering and its reversal.
+Its canonical network scores at least $8m+m/2$, while optimum is at
+most $9m$. This proves ratio $17/18$ on the image family, not on arbitrary
+MaxCL-1 inputs.
 
-The MAS hardness theorem of Guruswami et al. \cite{ghmrc} states, for every
-small $\eta>0$, Unique Games-hardness of distinguishing $A\geq(1-\eta)M$
-from $A\leq(1/2+\eta)M$. By exactness the target optima are respectively at
-least $(9-\eta)M$ and at most $(17/2+\eta)M$. Their ratio tends to
-$17/18$ as $\eta\downarrow0$. An algorithm exceeding that ratio by a fixed
-amount would distinguish the promises for sufficiently small $\eta$.
-The exact optimum and the constructive $17/18$ guarantee are formalized;
-the external Unique Games hardness theorem is not formalized.
+Guruswami et al.\ \cite{ghmrc} prove Unique Games-hardness, for every
+small $\eta>0$, of distinguishing MAS optimum at least $(1-\eta)m$
+from at most $(1/2+\eta)m$. Exactness transforms these bounds to
+$(9-\eta)m$ and $(17/2+\eta)m$. Their ratio approaches $17/18$.
+An approximation exceeding that ratio by a fixed amount would distinguish
+the promises for sufficiently small $\eta$. The exact optimum and the
+constructive guarantee are formalized; the external Unique Games
+hardness theorem is cited background.
 \end{proof}
 
-\section{Formal scope, checks, and remaining questions}
-The proof library has five modules: \code{Defs}, \code{Ports},
-\code{Decode}, \code{Score}, and \code{Main}. Definitions in the standalone
-Palomar Challenge are copied verbatim from \code{Defs}; a synchronization
-script checks this. The Solution imports the proof library and closes the
-same target statements. Table~\ref{tab:alignment} records the central links.
-\begin{table}[ht]
+\section{Formalization, checks, and boundaries}
+The formal primary result is an exact optimization theorem on concrete
+gall codes for an actual finite set of proper triplets. An observation
+is represented by an unordered two-element cherry and an outgroup;
+injectivity of the observation map and the scoring identity are proved.
+The finite maximum over source comparison masks is attained at an
+injective rank. No structure field assumes scaffold forcing, common
+support, repair, optimality, or agreement of private taxa.
+
+\begin{table}[H]
 \centering\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.37\linewidth}>{\raggedright\arraybackslash}p{.57\linewidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.37\linewidth}>{\raggedright\arraybackslash}p{.59\linewidth}@{}}
 \toprule
-Paper statement & Lean declaration in \code{TripletHardness} \\
+Paper statement & Lean declaration \\
 \midrule
-Local scaffold implication & \code{four\_scaffold\_completion} \\
-Lemma~\ref{lem:scaffold} & \code{scaffold\_gall} \\
-Lemma~\ref{lem:guards} & \code{guarded\_position}, \code{guarded\_data\_order} \\
-Lemma~\ref{lem:repair} & \code{repair}, \code{repair\_injective} \\
-Lemma~\ref{lem:canonical} & \code{canonical\_score}, \code{canonical\_injective},
- \code{orderOpt\_attained\_injective} \\
-Exact optimum in Theorem~\ref{thm:main} & \code{exact\_optimum} \\
+Scaffold and guard lemmas & \code{scaffold\_gall}, \code{two\_guard\_interval} \\
+Lemma~\ref{lem:set} & \code{input\_size\_and\_proper}, \code{inputScore\_eq} \\
+Lemma~\ref{lem:sync} & \code{first\_split\_unique}, \code{common\_rank} \\
+Lemma~\ref{lem:repair} & \code{input\_repair} \\
+Lemma~\ref{lem:canonical} & \code{canonical\_score}, \code{canonical\_injective} \\
+Exact optimum & \code{exact\_optimum}, \code{sourceOpt\_attained\_injective} \\
 Theorem~\ref{thm:lreduction}, inequalities & \code{reduction\_bounds}, \code{approximation\_transfer} \\
+Theorem~\ref{thm:occ}, incidence formulas & \code{occurrence\_formulas}, \code{bounded\_occurrences} \\
 Constructive part of Theorem~\ref{thm:threshold} & \code{reduction\_family\_approximation} \\
 \bottomrule
 \end{tabular}
-\caption{Statement alignment. Complexity-class statements use the specified
-graph encoding and cited external hardness results.}\label{tab:alignment}
+\caption{New declarations are in \code{TripletHardness.Unweighted};
+the scaffold and guard lemmas are in \code{TripletHardness}.}
 \end{table}
 
-The formal optimum is a maximum over all finite codes, and the ordering
-optimum is a finite maximum over realizable comparison masks. The exactness
-and repair lemmas require nonnegative rational weights; the half-of-total
-bound additionally requires zero diagonal. The formal exactness statement
-even permits nonzero diagonal in its algebraic objective, although only the
-loopless case encodes ordinary distinct-taxon triplets. No field of a code
-asserts scaffold forcing, order extraction, optimality, or repair.
+The graph-to-gall-code representation and explicit canonical graph
+expansion are explained in the manuscript and independently tested on
+concrete DAGs; they are not formal graph theorems in the Lean library.
+Polynomial runtimes, APX membership, and cited MAS/Unique Games hardness
+are also outside the formal complexity scope. The Lean optimum theorem
+allows all declared labels, even isolated source labels; the physical
+reduction deletes isolated vertices so its declared labels equal the
+input leaf set. The formal occurrence formulas certify this support
+condition for $m>0$.
 
-The Lean proof files and Solution contain no \code{sorry}, admitted axiom,
-or imported problem-specific theorem masquerading as a representation
-assumption. They have undergone independent source review, including checks
-of the finite-max API and the mathematics of decoding and tie refinement.
-\emph{They have not been compiled or checked by Lean's kernel, Comparator,
-or NanoDa.} This is a manually audited formalization draft; successful
-elaboration and the configured checks remain required before calling it a
-machine-verified proof. Challenge placeholders are intentional submission
-targets and are not included in the proof-placeholder count.
+The proof source and Solution contain no \code{sorry}, \code{admit}, or
+introduced axiom. Definitions in the standalone Challenge are copied
+verbatim from the two definition modules, and target signatures are
+checked against the library and Solution. \emph{No Lean compilation,
+kernel check, Comparator run, or NanoDa run has been performed.}
+This is a manually audited formalization draft. Elaboration and the
+configured verification remain necessary before claiming machine
+verification; intentional Challenge placeholders are excluded from
+the solution's placeholder count.
 
-An independent executable audit expands decomposition terms into actual
-directed graphs, enumerates all reticulation switchings, obtains tree
-triplets from lowest common ancestors, and compares them to the address
-predicate. It checked 21,043 graph representatives with at most five taxa,
-covering 205,728 three-taxon restrictions. The scaffold has a unique witness
-among the 723 four-taxon representatives; the scaffold plus two guards has
-a unique witness among the 20,280 five-taxon representatives. The grammar
-also permits redundant three-cycles, so these are counts of its
-representatives, not an asserted enumeration of a different convention's
-isomorphism classes. A separate reduction check exercises canonical scores,
-rank refinement, repair, and the approximation bounds using exact rational
-arithmetic. Such finite tests support, and do not replace, the uniform proofs.
+An independent checker constructs actual directed graphs, enumerates
+reticulation switchings, and reads triplets from tree lowest common
+ancestors. The inherited port-semantics audit covers 21,043 graph
+representatives with at most five taxa and 205,728 three-taxon
+restrictions. For the new construction, a separate actual-DAG audit
+checked 48 source instances, including parallel arcs; 672 canonical
+score equalities; 3,504 competitor DAGs with up to four reticulations;
+9,636 block inequalities; and 86,724 queried triplets. It examined 705
+good-block data implications and 364 graphs with at least two good
+blocks. These finite checks corroborate the unrestricted proof and
+do not replace it.
 
-\paragraph{What remains open.}
-The catalogue question concerns a set of distinct unweighted triplets.
-Replacing weight $M$ by $M$ copies does not solve that problem. A taxon-cloning
-simulation would need to prevent clones from taking independent placements
-without diluting the approximation gap; no such lemma is claimed here.
-Nor does the proof establish hardness for every fixed $k\geq2$: a higher-level
-competitor may display more data triplets than the level-one port table
-permits. The weighted level-one result, the simple-optimum promise, the
-bounded nonanchor weights, and the sharp promise-family threshold are the
-completed claims. A targeted literature search found no prior resolution of
-this weighted variant, but novelty remains subject to expert review.
+\paragraph{Remaining questions.}
+The result settles the original question for $k=1$, including its
+distinct-unweighted convention. It does not establish APX-hardness for
+each fixed $k\geq2$: a higher-level competitor can violate the local
+level-one order argument. It does not provide a density promise or a
+simple-network optimum promise. The best approximation ratio for
+arbitrary MaxCL-1 instances is not determined by the sharp threshold
+on our reduction family. The weighted problem contains the present
+unit-weight inputs and is therefore APX-hard as an immediate corollary;
+the earlier weighted reduction is retained in the source as supplementary
+history, not needed for the new unweighted hardness claim.
 
-\paragraph{Provenance.}
-The arguments, formal draft, and manuscript were prepared by collaborating
-AI agents for the repository maintainer. No external author was contacted,
-and no human endorsement or line-by-line human review is asserted.
+\paragraph{Provenance and novelty.}
+The-Anh Vu-Le directed the research; collaborating AI agents prepared
+the arguments, source, and manuscript. Independent agents reviewed
+the scaffold synchronization and objective arithmetic. No human
+specialist review, external author endorsement, or external submission
+is claimed. Updated primary-literature searches found the 2009 question
+and the known tree results, but no prior resolution of the level-one
+APX-hardness question; novelty remains subject to expert review.
 
 \begin{thebibliography}{9}
 \bibitem{ikm}

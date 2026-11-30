@@ -1,34 +1,40 @@
 # Fidelity and review record
 
-## Mathematical core
+## Primary scope after continuation
 
-- `Defs.lean` defines ports, the exact local triplet table, finite addresses, first-separation display, four anchors, two guards, actual weighted score, rank masks, and canonical codes. No field assumes a graph-extraction theorem or an objective inequality.
-- `Ports.lean` proves local symmetry, repeated-port exclusions, four-to-seven scaffold completion, scaffold recognition, two-guard interval forcing, and the bottom-triplet order test. Option/Boolean case splits leave all side indices arbitrary natural numbers; they are not finite-size tests.
-- `Decode.lean` derives the first supporting coordinate, proves that guarded variables cannot separate earlier, places them in the open anchor interval, and extracts a single rank respected by every good-endpoint data triplet.
-- `Score.lean` proves the per-edge payment inequality, handles missing anchors, proves repair uniformly over all codes, and proves the exact score and distinct addresses of canonical codes.
-- `Main.lean` supplies a finite maximum, explicit injective tie refinement, strict-order attainment, exact optimum, the `(17,1)` reduction bounds, the approximation transfer, and the constructive `17/18` guarantee.
+The primary result now addresses an actual set of distinct unweighted triplets. The previous weighted-only limitation is removed by private arc taxa, not observation duplication or assumed clone agreement.
 
-The source graph is loopless and its weights are nonnegative. General formal exactness does not need the zero-diagonal hypothesis, but the graph-input interpretation does. The reversal/half-total bound does require zero diagonal. Weight arithmetic is rational throughout.
+`UnweightedDefs.lean` defines distinct global, variable, and private taxon constructors. A triplet is an unordered cherry finite set and an outgroup. `observation` lists nine observations per arc; `inputTriplets` is their finite image, and `inputScore` sums ordinary display indicators over that set.
 
-## Manual reviews
+`UnweightedBridge.lean` proves properness, observation injectivity modulo cherry order, cardinality `9m`, and equality between set scoring and block arithmetic. First-separation uniqueness for a fixed pair synchronizes every fully satisfied block through global anchors `a,c`. A failed block scores at most eight. No private-placement agreement is assumed.
 
-The originating agent checked all declarations and the paper's derivation. A separate agent reviewed the port/address argument and the objective arithmetic, and found no mathematical flaw in the initial seven-anchor version. That review requested an explicit tie-refinement bridge, which is now present. The supervising agent independently constructed and checked real DAG semantics, and suggested the four-anchor reduction subsequently proved in `four_scaffold_completion`. The separate reviewer then rechecked the four-anchor completion, its use in `Decode`, and all changed constants, finding no mathematical issue. The four-anchor version was also independently tested by graph enumeration.
+`UnweightedMain.lean` proves strict-order refinement, canonical score and distinct addresses, exact optimum `8m+MAS`, constants `(17,1)`, relative approximation transfer, and the constructive `17/18` guarantee. `UnweightedOccurrences.lean` counts incidence in the actual set and proves occurrence at most nine outside two global anchors for degree-three sources.
 
-These are source and mathematical reviews by AI agents. No human review is claimed. No Lean process, kernel check, Comparator, or NanoDa execution was run. Elaborator and tactic issues may remain until the first build; the absence of proof placeholders is not a successful compilation claim.
+The earlier five weighted proof modules are retained. Their concrete port semantics, four-anchor recognition, guards and rank-refinement lemmas are reused. The weighted exact optimum is supplementary; it does not substitute for the actual-set proof.
 
-## Exact statement boundary
+## Reviews
 
-All Palomar target definitions are verbatim copies from the library. Target signatures are checked against both Solution and library. The standalone Challenge imports only Mathlib and contains intentional `sorry` targets. The submitted Solution and five proof modules contain no proof placeholders or introduced axioms.
+The originating agent reviewed the definitions and proofs. The supervising agent independently checked the private-leaf construction, shared first separation, all score inequalities, occurrence counts and canonical realization. Its source review specifically covered observation injectivity/properness, the sum-image/product-index bridge and definitional relabelling in `common_rank`. No mathematical flaw was found. A routine equality/inequality case-split issue in the occurrence proof was caught and corrected before packaging.
 
-The paper's **formal core** is the concrete GallCode theorem and its arithmetic corollaries, exactly as listed in its alignment table. The following external bridges are stated explicitly rather than being silently assumed in the Lean types:
+The inherited scaffold and guard proofs also received a separate agent review, including four-anchor completion and tie refinement. Independent concrete-DAG tests use reticulation switchings and lowest common ancestors rather than the formal port predicate.
 
-1. The standard tree-of-galls decomposition encodes each binary level-one graph, preserving triplets by its local switching table. The manuscript spells out the encoding and independently checks small actual DAGs. The graph-to-code theorem is not formalized.
-2. Canonical codes have an explicit graph expansion, given in the manuscript. Lean proves their addresses are distinct, their scaffold/guards hold, and their score is exact; the DAG datatype and expansion proof are not formalized.
-3. APX-hardness of MAS, its bounded-degree variant, the Unique Games promise gap, and complexity-class definitions are external cited results. The source-target optimization identities and error inequalities are formalized; no Lean theorem claims an APX or UGC statement.
-4. Polynomial runtimes and the standard global one-third approximation showing APX membership are proved or explained in prose, not encoded in a formal complexity framework.
+These are AI-agent mathematical/source reviews. **No Lean compilation, elaboration, kernel check, Comparator run, NanoDa run, or human line-by-line review occurred.** Tactic or elaboration adjustments may remain. Absence of placeholders is not successful compilation.
 
-Thus this is a complete mathematical draft with a precisely delimited Lean core, not a claim that every graph-theoretic background fact or cited complexity theorem has been formalized.
+## Exact formalization boundary
 
-## Tests
+Challenge definitions are copied verbatim from `Defs.lean` and `UnweightedDefs.lean`. Target signatures are checked against explicit source modules, avoiding ambiguity between old weighted and new unweighted names. Challenge imports only Mathlib and has intentional target placeholders. Library and Solution contain no `sorry`, `admit` or introduced `axiom`.
 
-`checks/dag_audit.py` uses concrete arcs, all reticulation switchings, and LCA-derived triplets independently of the formal predicate. The saved report records all graph representatives of the enumerated grammar with at most five taxa. `checks/verify.py` additionally tests the weighted construction, exact canonical score, repair, rank refinement, finite MAS optima, and approximation arithmetic using exact fractions. Its fixed seed is recorded in the JSON output. Finite checks cannot replace the unrestricted proofs.
+The following bridges are explicit background, not hidden source assumptions:
+
+1. Standard graph-to-gall-code decomposition preserving triplets by the local switching table. The paper specifies it; independent actual-DAG tests corroborate it finitely.
+2. Expansion of the canonical injective code to a valid one-gall graph. Private bottom taxa share a binary subtree, so simplicity is not claimed. For the physical nonempty source, isolated vertices are removed so declared labels equal the input leaf set; the occurrence formulas certify support.
+3. Polynomial runtimes and complexity-class definitions. Optimization identities and approximation-loss inequalities are formalized.
+4. APX-hardness of MAS, its maximum-total-degree-three restriction and the Unique Games gap are cited external results. The standard one-third caterpillar APX membership argument is explained in prose.
+
+The paper does not claim dense-input hardness, higher-level hardness, a simple-network optimum, or a `17/18` approximation on arbitrary inputs.
+
+## Checks
+
+`unweighted_dag_audit.py` checks distinct unordered-cherry inputs, canonical equality, common first-separation decoding and block/total inequalities on actual DAGs, including parallel source arcs. Its JSON records coverage. `dag_audit.py` checks inherited port semantics and local gadgets. Earlier rational weighted checks remain supplementary. Finite tests do not replace uniform proofs.
+
+`unweighted_reduction.py` exposes the distinct-set construction and an explicit canonical DAG through a JSON CLI and the `construct` library function. Its saved four-arc example removes one isolated vertex and retains a parallel arc, producing 36 distinct triplets on 13 taxa. The independent switching/LCA scorer verifies the emitted DAG displays 35 input triplets, matching `8×4+3`. This example check is separate from the broad saved audits and does not use port semantics.
