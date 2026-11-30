@@ -1,0 +1,151 @@
+import NNIParsimony.Cumulative
+
+set_option autoImplicit false
+
+namespace NNIParsimonyChallenge
+open NNIParsimony Polynomial
+
+/-- Lemma 2.1: actual rooted tree profiles. -/
+theorem tree_profile (t : BTree) : profile (outcomes t) =
+    ⟨fibPoly t.leaves, fibPoly t.leaves, 2 * X * fibPoly (t.leaves - 1)⟩ := by
+  exact NNIParsimony.tree_profile t
+
+/-- Lemma 2.1: singleton polynomial is a path polynomial. -/
+theorem fib_as_path (n : ℕ) (hn : 0 < n) : fibPoly n = pathPoly (n - 2) := by
+  exact NNIParsimony.fib_as_path n hn
+
+/-- Equation (3): explicit path coefficients. -/
+theorem path_coeff (n j : ℕ) : (pathPoly n).coeff j = pathCoeff n j := by
+  exact NNIParsimony.path_coeff n j
+
+/-- Equation (6): consecutive path coefficients. -/
+theorem path_ratio (n j : ℕ) (h : 2 * j ≤ n) :
+    ((j + 1 : ℕ) : ℤ) * ((n - j + 1 : ℕ) : ℤ) * pathCoeff n (j + 1) =
+      2 * ((n - 2*j + 1 : ℕ) : ℤ) * ((n - 2*j : ℕ) : ℤ) * pathCoeff n j := by
+  exact NNIParsimony.path_ratio n j h
+
+/-- Lemma 3.1: strict path growth. -/
+theorem path_coeff_increasing (n j : ℕ) (h : 3*j + 1 ≤ n) :
+    (pathPoly n).coeff j < (pathPoly n).coeff (j + 1) := by
+  exact NNIParsimony.path_coeff_increasing n j h
+
+/-- Lemma 3.1: negative boundary. -/
+theorem path_coeff_boundary_decreasing (j : ℕ) :
+    (pathPoly (3*j)).coeff (j + 1) < (pathPoly (3*j)).coeff j := by
+  exact NNIParsimony.path_coeff_boundary_decreasing j
+
+/-- Lemma 3.2: path joining identity. -/
+theorem path_join (a b : ℕ) (ha : 0 < a) (hb : 0 < b) :
+    pathPoly a * pathPoly b = pathPoly (a + b) +
+      4 * X ^ 2 * pathPoly (a - 2) * pathPoly (b - 2) := by
+  exact NNIParsimony.path_join a b ha hb
+
+/-- Theorem 3.3: general path-forest lower bound. -/
+theorem forest_gap_lower (ns : List ℕ) (j : ℕ) (hn : 3 * j + 1 ≤ ns.sum) :
+    coeffGap (pathPoly ns.sum) j ≤ coeffGap (forestPoly ns) j := by
+  exact NNIParsimony.forest_gap_lower ns j hn
+
+/-- Theorem 3.3: strict coefficient growth. -/
+theorem forest_coeff_increasing (ns : List ℕ) (j : ℕ) (hn : 3 * j + 1 ≤ ns.sum) :
+    (forestPoly ns).coeff j < (forestPoly ns).coeff (j + 1) := by
+  exact NNIParsimony.forest_coeff_increasing ns j hn
+
+/-- Lemma 2.2: actual NNI generating identity. -/
+theorem nni_gap_paths (a b c d : BTree) :
+    nniGap a b c d = 2 * (X - X ^ 2) * forestPoly (pathSizes a b c d) := by
+  exact NNIParsimony.nni_gap_paths a b c d
+
+/-- Equation (5): exact-score coefficient difference. -/
+theorem nni_gap_coefficient (a b c d : BTree) (j : ℕ) :
+    (nniGap a b c d).coeff (j + 2) =
+      2 * coeffGap (forestPoly (pathSizes a b c d)) j := by
+  exact NNIParsimony.nni_gap_coefficient a b c d j
+
+/-- Theorem 1.1: unrestricted k=1 case. -/
+theorem nni_gap_one (a b c d : BTree) : (nniGap a b c d).coeff 1 = 2 := by
+  exact NNIParsimony.nni_gap_one a b c d
+
+/-- Theorem 1.1: sharp uniform sufficient threshold. -/
+theorem nni_positive (a b c d : BTree) (k : ℕ) (hk : 2 ≤ k)
+    (hn : 3 * k + 3 ≤ a.leaves + b.leaves + c.leaves + d.leaves) :
+    0 < (nniGap a b c d).coeff k := by
+  exact NNIParsimony.nni_positive a b c d k hk hn
+
+/-- Theorem 1.1: edge-specific singleton improvement. -/
+theorem nni_positive_with_singletons (a b c d : BTree) (k : ℕ) (hk : 2 ≤ k)
+    (hn : 3 * k + 3 ≤ a.leaves + b.leaves + c.leaves + d.leaves +
+      singletonBranches a b c d) :
+    0 < (nniGap a b c d).coeff k := by
+  exact NNIParsimony.nni_positive_with_singletons a b c d k hk hn
+
+/-- Theorem 1.1: counterexample has n=3k+2 leaves. -/
+theorem sharp_family_size (j : ℕ) :
+    cherry.leaves + cherry.leaves + cherry.leaves + (caterpillar (3 * j + 1)).leaves =
+      3 * (j + 2) + 2 := by
+  exact NNIParsimony.sharp_family_size j
+
+/-- Theorem 1.1: explicit family has a better neighbor. -/
+theorem sharp_family_negative (j : ℕ) :
+    (nniGap cherry cherry cherry (caterpillar (3 * j + 1))).coeff (j + 2) < 0 := by
+  exact NNIParsimony.sharp_family_negative j
+
+/-- Lemma 4.1: support of one path. -/
+theorem path_support (n j : ℕ) :
+    0 < (pathPoly n).coeff j ↔ j ≤ (n + 1) / 2 := by
+  exact NNIParsimony.path_support n j
+
+/-- Lemma 4.1: exact support of any path forest. -/
+theorem forest_support (ns : List ℕ) (j : ℕ) :
+    0 < (forestPoly ns).coeff j ↔
+      j ≤ (ns.map (fun n => (n + 1) / 2)).sum := by
+  exact NNIParsimony.forest_support ns j
+
+/-- Equation (9): cumulative telescoping identity. -/
+theorem nni_cumulative_gap (a b c d : BTree) (j : ℕ) :
+    (∑ k ∈ Finset.range (j + 2), (nniGap a b c d).coeff k) =
+      2 * (forestPoly (pathSizes a b c d)).coeff j := by
+  exact NNIParsimony.nni_cumulative_gap a b c d j
+
+/-- Theorem 1.2: every cumulative gap is nonnegative. -/
+theorem nni_cumulative_nonnegative (a b c d : BTree) (j : ℕ) :
+    0 ≤ ∑ k ∈ Finset.range (j + 2), (nniGap a b c d).coeff k := by
+  exact NNIParsimony.nni_cumulative_nonnegative a b c d j
+
+/-- Theorem 1.2: complete strictness criterion. -/
+theorem nni_cumulative_criterion (a b c d : BTree) (j : ℕ) :
+    0 < (∑ k ∈ Finset.range (j + 2), (nniGap a b c d).coeff k) ↔
+      j ≤ (a.leaves - 1) / 2 + (b.leaves - 1) / 2 +
+        (c.leaves - 1) / 2 + (d.leaves - 1) / 2 := by
+  exact NNIParsimony.nni_cumulative_criterion a b c d j
+
+/-- Theorem 1.2: complete tie criterion. -/
+theorem nni_cumulative_tie_iff (a b c d : BTree) (j : ℕ) :
+    (∑ k ∈ Finset.range (j + 2), (nniGap a b c d).coeff k) = 0 ↔
+      (a.leaves - 1) / 2 + (b.leaves - 1) / 2 +
+        (c.leaves - 1) / 2 + (d.leaves - 1) / 2 < j := by
+  exact NNIParsimony.nni_cumulative_tie_iff a b c d j
+
+/-- Theorem 1.2: sharp uniform cumulative cutoff. -/
+theorem nni_cumulative_positive (a b c d : BTree) (k : ℕ) (hk : 1 ≤ k)
+    (hn : 2 * k + 5 ≤ a.leaves + b.leaves + c.leaves + d.leaves) :
+    0 < ∑ j ∈ Finset.range (k + 1), (nniGap a b c d).coeff j := by
+  exact NNIParsimony.nni_cumulative_positive a b c d k hk hn
+
+/-- Theorem 1.2: unrestricted k=1 cumulative gap. -/
+theorem nni_cumulative_one (a b c d : BTree) :
+    (∑ k ∈ Finset.range 2, (nniGap a b c d).coeff k) = 2 := by
+  exact NNIParsimony.nni_cumulative_one a b c d
+
+/-- Theorem 1.2: tie example has n=2k+4 leaves. -/
+theorem cumulative_sharp_family_size (j : ℕ) :
+    cherry.leaves + cherry.leaves + cherry.leaves +
+      (caterpillar (2 * j + 1)).leaves = 2 * (j + 2) + 4 := by
+  exact NNIParsimony.cumulative_sharp_family_size j
+
+/-- Theorem 1.2: explicit cumulative tie family. -/
+theorem cumulative_sharp_family_tie (j : ℕ) :
+    (∑ k ∈ Finset.range (j + 3),
+      (nniGap cherry cherry cherry (caterpillar (2 * j + 1))).coeff k) = 0 := by
+  exact NNIParsimony.cumulative_sharp_family_tie j
+
+end NNIParsimonyChallenge

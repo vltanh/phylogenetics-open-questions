@@ -1,0 +1,387 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\coeff}[2]{[x^{#1}]\,#2}
+\newcommand{\NNI}{\mathrm{NNI}}
+\newcommand{\gap}{\Delta}
+\title{Sharp local parsimony thresholds from path independence polynomials}
+\author{The-Anh Vu-Le\\\small Draft prepared with AI assistance}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a binary phylogenetic tree $T$, let $A_k(T)$ contain every binary character
+with parsimony score $k$ on $T$, once each. We prove that $T$ has strictly smaller
+parsimony score than every nearest-neighbor interchange neighbor on $A_k(T)$
+whenever $n\geq 3k+3$, for $k\geq2$. For every such $k$, an $n=3k+2$ tree
+has a strictly better neighbor. Thus the uniform local threshold is sharp.
+For the cumulative alignment $A_{\leq k}(T)$, we obtain an exact criterion:
+the difference is positive precisely when
+$k-1\leq\sum_{i=1}^4\lfloor(n_i-1)/2\rfloor$, where the $n_i$ are the
+four incident subtree sizes, and otherwise it is zero. Consequently $T$ is
+always a weak local optimum, and the sharp uniform strict threshold is
+$n\geq2k+5$ for $k\geq2$. The proof derives the actual score difference from
+the Fitch recursion, then compares adjacent coefficients of weighted
+independence polynomials of path forests. The accompanying Lean development
+is a source-reviewed, uncompiled draft; no kernel-checking claim is made.
+\end{abstract}
+
+\section{The local reconstruction question}
+An unrooted binary phylogenetic tree has distinctly labeled leaves and
+degree-three internal vertices. A binary character assigns either $0$ or $1$
+to every leaf. Its parsimony score $\ell(f,T)$ is the minimum number of state
+changes among extensions to the internal vertices. An alignment score is
+the sum of its character scores. We include both complementary characters;
+restricting a designated leaf to state $0$ divides every difference below
+by two without changing its sign.
+
+For $k\geq0$, write
+\[
+ A_k(T)=\{f:\ell(f,T)=k\},\qquad
+ A_{\leq k}(T)=\bigcup_{r=0}^k A_r(T),
+\]
+with each character occurring once. An NNI move replaces the resolution
+$ab\mid cd$ of four rooted incident subtrees by $ac\mid bd$ or $ad\mid bc$.
+The leaf positions in the subtrees remain fixed. Let $n_i\geq1$ be their
+leaf counts and $n=\sum_i n_i$.
+
+Fischer~\cite{Fischer2025} proved strict NNI optimality under
+$n>9k-11+\sqrt{9k^2-22k+17}$, in particular when $n\geq12k$, and asked
+whether comparing whole character counts could improve the bound. Conjecture~2
+in the same paper proposes the global threshold $n\geq3k+3$.
+We prove its NNI case and show that this local threshold is sharp. We do not establish
+optimality against trees outside that neighborhood.
+
+\begin{theorem}[Sharp exact-score threshold]\label{thm:main}
+Let $T$ have $n$ leaves and let $k\geq2$. If $n\geq3k+3$, then
+\[
+ \ell(A_k(T),T')-\ell(A_k(T),T)>0
+\]
+for every NNI neighbor $T'$. For an individual edge the sufficient condition
+improves to $n+s\geq3k+3$, where $s$ counts the incident subtrees with one leaf.
+For every $k\geq2$, there are $n=3k+2$ NNI neighbors with the displayed
+difference strictly negative. For $k=1$, the difference is always $2$.
+\end{theorem}
+
+\begin{theorem}[Exact cumulative criterion]\label{thm:cumulative}
+For any NNI pair as above and $k\geq1$, the difference on $A_{\leq k}(T)$
+is nonnegative, and is positive
+if and only if
+\begin{equation}\label{eq:supportcriterion}
+ k-1\leq\sum_{i=1}^4\left\lfloor\frac{n_i-1}{2}\right\rfloor.
+\end{equation}
+If this inequality fails, the two scores are equal. For $k\geq2$,
+$n\geq2k+5$ guarantees strict preference at every edge, and this uniform
+threshold is sharp: a tie occurs at $n=2k+4$ for every $k\geq2$.
+For $k=1$, the difference is always $2$.
+\end{theorem}
+
+The two neighbors at a fixed edge have the same aggregate score difference.
+The criterion depends only on the four subtree sizes, although individual
+character scores depend on the shapes and leaf states. Constants contribute
+zero, so their inclusion in the cumulative alignment has no effect.
+
+\section{The exact Fitch generating function}
+For a rooted binary tree, the Fitch recursion stores a nonempty set of
+states at the root and a score. To combine two children, use the intersection
+if it is nonempty; otherwise use the union and add one to their scores.
+This computes the parsimony score~\cite{Fitch1971}. Subdividing an edge to
+root an unrooted tree does not change that score.
+
+Set $P_0=1$, $P_1=1+2x$, and
+\begin{equation}\label{eq:pathrec}
+ P_{m+2}=P_{m+1}+2xP_m.
+\end{equation}
+Thus $P_m$ is the independence polynomial of a path on $m$ vertices, with
+weight $2x$ per selected vertex. Empty paths are allowed. Its coefficients are
+\begin{equation}\label{eq:pathcoeff}
+ p_{m,j}:=\coeff{j}{P_m}=2^j\binom{m+1-j}{j},
+\end{equation}
+where the coefficient is zero outside the possible range. In the Lean
+encoding subtraction is truncated in $\mathbb N$; the same formula holds
+for every $m,j\geq0$ because a binomial coefficient with lower argument
+greater than its upper argument vanishes.
+
+Define $F_0=0$, $F_1=1$, and $F_{m+2}=P_m$. These satisfy
+$F_{m+2}=F_{m+1}+2xF_m$.
+
+\begin{lemma}[Root profiles]\label{lem:profiles}
+For every rooted binary tree with $r\geq1$ leaves, the polynomials counting
+leaf characters by their Fitch score and root set are
+\[
+ (\{0\},\{1\},\{0,1\})\quad\longmapsto\quad
+ (F_r,F_r,2xF_{r-1}).
+\]
+In particular, the two singleton-root polynomials are
+$F_r=P_{\max(r-2,0)}$ and are independent of tree shape.
+\end{lemma}
+\begin{proof}
+For one leaf the profile is $(1,1,0)$. If the two child singleton
+polynomials are $A,B$ and their ambiguous polynomials are $C,D$, respectively,
+the combined singleton polynomial is $AB+AD+CB$, and the combined ambiguous
+polynomial is $2xAB+CD$. Induction on tree construction now applies the
+Fibonacci addition identity
+\[
+ F_{u+v+1}=F_{u+1}F_{v+1}+2xF_uF_v,
+\]
+which itself follows by induction from the recurrence. Equivalently, for
+$u,v\geq1$ its two required forms are
+\begin{align*}
+ F_{u+v}&=F_uF_v+F_u(2xF_{v-1})+(2xF_{u-1})F_v,\\
+ 2xF_{u+v-1}&=2xF_uF_v+(2xF_{u-1})(2xF_{v-1}).
+\end{align*}
+These are exactly the two Fitch combinations above.
+\end{proof}
+
+This rederives the relevant rooted character counts used in
+\cite{SteelCharleston1995,Fischer2025}; no shape-invariance hypothesis is
+assumed in the formalization.
+
+Let $m_i=\max(n_i-2,0)$ and
+\[
+ P=\prod_{i=1}^4P_{m_i}=\sum_{j\geq0}c_jx^j,
+ \qquad N=\sum_{i=1}^4m_i=n-8+s.
+\]
+Coefficients with negative indices are zero.
+
+\begin{lemma}[Actual NNI score difference]\label{lem:gap}
+For the NNI replacement $ab\mid cd\longmapsto ac\mid bd$,
+\begin{equation}\label{eq:gap}
+ G(x):=\sum_f\bigl(\ell(f,T')-\ell(f,T)\bigr)x^{\ell(f,T)}
+       =2(x-x^2)P(x).
+\end{equation}
+Consequently
+\begin{equation}\label{eq:coefficientgap}
+ \gap_k:=\ell(A_k(T),T')-\ell(A_k(T),T)
+      =2(c_{k-1}-c_{k-2}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+There are three possible root sets in each branch. Exhausting these $3^4$
+possibilities, only four give a nonzero central-score difference:
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+Root states of $(a,b,c,d)$ & Old central score & New minus old\\
+\midrule
+$(0,0,1,1)$ and $(1,1,0,0)$ & $1$ & $+1$\\
+$(0,1,0,1)$ and $(1,0,1,0)$ & $2$ & $-1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $0$ and $1$ denote singleton sets. Every case involving an ambiguous
+set, and every other singleton pattern, has difference zero. The four
+branch scores add equally to the old and new scores. By
+Lemma~\ref{lem:profiles}, each displayed root pattern has branch-score
+polynomial $P$. The two positive patterns contribute $2xP$; the two
+negative patterns contribute $-2x^2P$. Taking coefficients proves the claim.
+The other NNI resolution follows by permuting branches.
+\end{proof}
+
+\section{Adjacent coefficients of path forests}
+For a polynomial $Q$, put $D_j(Q)=\coeff{j+1}{Q}-\coeff{j}{Q}$.
+
+\begin{lemma}[A single path]\label{lem:path}
+If $m\geq3j+1$, then $D_j(P_m)>0$. For every $j\geq0$,
+$D_j(P_{3j})<0$.
+\end{lemma}
+\begin{proof}
+Formula~\eqref{eq:pathcoeff} follows either by choosing nonconsecutive
+positions on a path or by Pascal's identity and~\eqref{eq:pathrec}.
+For $2j\leq m$, consecutive coefficients satisfy
+\begin{equation}\label{eq:ratio}
+ (j+1)(m-j+1)p_{m,j+1}
+       =2(m-2j+1)(m-2j)p_{m,j}.
+\end{equation}
+The coefficient $p_{m,j}$ is positive in the ranges being considered.
+Write $m=3j+1+t$, $t\geq0$. The right multiplier minus the left multiplier
+in~\eqref{eq:ratio} is
+\[
+ 2(m-2j+1)(m-2j)-(j+1)(m-j+1)
+     =2j+2+(3j+5)t+2t^2>0.
+\]
+Hence the next coefficient is larger. At $m=3j$ the same difference is
+$-j-1<0$, proving the boundary assertion, including $j=0$.
+\end{proof}
+
+\begin{lemma}[Joining two paths]\label{lem:join}
+For positive $a,b$,
+\begin{equation}\label{eq:join}
+ P_aP_b=P_{a+b}+4x^2P_{\max(a-2,0)}P_{\max(b-2,0)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Join endpoints of two disjoint paths by an edge. Independent sets of the
+disjoint union are either independent in the joined path, or contain both
+endpoints of the new edge. In the latter case these endpoints contribute
+$(2x)^2$, their neighbors are forbidden, and the remaining paths have the
+stated lengths. This also covers singleton paths. Algebraically the same
+identity follows directly from the Fibonacci addition identity; that is
+the proof used in Lean.
+\end{proof}
+
+\begin{theorem}[A path minimizes the early coefficient difference]\label{thm:forest}
+Let $m_1,\ldots,m_r$ be arbitrary nonnegative integers, let
+$N=\sum_i m_i$, and put $Q=\prod_iP_{m_i}$. If $N\geq3j+1$, then
+\begin{equation}\label{eq:forest}
+ D_j(Q)\geq D_j(P_N)>0.
+\end{equation}
+There is no restriction on the number of path components.
+\end{theorem}
+\begin{proof}
+Induct lexicographically on $(N,r)$. Zero-length components may be deleted.
+With one positive component the result is equality followed by
+Lemma~\ref{lem:path}. Otherwise select two positive component sizes $a,b$.
+By Lemma~\ref{lem:join},
+\[
+ Q=J+4x^2R,
+\]
+where $J$ joins those two paths and $R$ replaces their lengths by
+$\max(a-2,0)$ and $\max(b-2,0)$. The joined forest has the same $N$ and
+fewer components, so induction gives $D_j(J)\geq D_j(P_N)$.
+The correction contributes zero to $D_0$, and $4$ to $D_1$, because every
+path forest has constant coefficient one. For $j\geq2$, the correction
+contributes $4D_{j-2}(R)$. The number $M$ of vertices in $R$ satisfies
+\[
+ N-4\leq M<N,\qquad M\geq3j-3\geq3(j-2)+1.
+\]
+The induction hypothesis therefore gives $D_{j-2}(R)>0$. In every case
+the correction is nonnegative, proving the lower bound. The final strict
+inequality is Lemma~\ref{lem:path}.
+\end{proof}
+
+\section{Sharp thresholds and complete cumulative comparison}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $k\geq2$, set $j=k-2$. Since $N=n-8+s$, the condition
+$n+s\geq3k+3$ gives $N\geq3j+1$. Equations~\eqref{eq:coefficientgap}
+and~\eqref{eq:forest} imply $\gap_k=2D_j(P)>0$.
+The uniform condition follows from $s\geq0$. Also $c_0=1$, so
+$\gap_1=2$.
+
+For sharpness, take the four incident sizes to be
+\[
+ (n_1,n_2,n_3,n_4)=(2,2,2,3k-4).
+\]
+The first three branches are cherries; the last may be any rooted binary
+tree of the specified size. Then $n=3k+2$ and $P=P_{3k-6}=P_{3j}$, so
+Lemma~\ref{lem:path} yields $\gap_k<0$. In the formal witnesses the last
+branch is a caterpillar, ensuring a concrete tree for every parameter.
+\end{proof}
+
+\begin{lemma}[No holes in the coefficient support]\label{lem:support}
+For any path forest $Q=\prod_i P_{m_i}$, every coefficient is nonnegative and
+\[
+ \coeff{j}{Q}>0
+ \quad\Longleftrightarrow\quad
+ j\leq\sum_i\left\lfloor\frac{m_i+1}{2}\right\rfloor.
+\]
+\end{lemma}
+\begin{proof}
+Formula~\eqref{eq:pathcoeff} is positive exactly when
+$2j\leq m+1$. A product of two polynomials with nonnegative coefficients
+and supports $\{0,\ldots,u\}$ and $\{0,\ldots,v\}$ has positive coefficient
+at $j$ exactly when $j\leq u+v$. Indeed, a positive convolution summand
+requires indices at most $u,v$; conversely choose the first index
+$\min(j,u)$ and the second $j-\min(j,u)$. Induct over the components.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cumulative}]
+Summing~\eqref{eq:coefficientgap} telescopes:
+\begin{equation}\label{eq:cumulative}
+ \ell(A_{\leq k}(T),T')-\ell(A_{\leq k}(T),T)=2c_{k-1}.
+\end{equation}
+This is nonnegative. For $n_i\geq1$ and $m_i=\max(n_i-2,0)$,
+$\lfloor(m_i+1)/2\rfloor=\lfloor(n_i-1)/2\rfloor$, so
+Lemma~\ref{lem:support} gives the exact criterion and tie characterization.
+Writing $d=\sum_i\lfloor(n_i-1)/2\rfloor$, each branch satisfies
+$n_i\leq2\lfloor(n_i-1)/2\rfloor+2$, hence $n\leq2d+8$.
+If $n\geq2k+5$, then $d\geq k-1$, giving strictness.
+
+For sharpness at $n=2k+4$, choose the branch sizes
+$(2,2,2,2k-2)$. Then $P=P_{2k-4}$ has degree $k-2$, so
+$c_{k-1}=0$ and the neighbor ties. For $k=1$ the constant coefficient gives
+the unrestricted gap $2$.
+\end{proof}
+
+\section{Computation, formal correspondence, and scope}
+The generating function supplies an exact comparison using only four
+positive integers. The accompanying \texttt{checks/gap.py} computes
+the four path polynomials by~\eqref{eq:pathcoeff}, multiplies them, and
+reports both~\eqref{eq:coefficientgap} and~\eqref{eq:cumulative}. It does
+not enumerate leaf characters. For example, sizes $(2,2,2,5)$ and $k=3$
+give exact-score difference $-4$ and cumulative difference $8$.
+This illustrates that the two alignments have different sharp thresholds.
+
+The Lean definitions encode a rooted binary tree inductively, enumerate
+every binary leaf assignment with its multiplicity, and evaluate the Fitch
+score. The polynomial \texttt{nniGap} is defined from the old and new
+scores of these actual assignments. Its equality with the path-polynomial
+expression is a proved target, not an assumption about a compressed model.
+The identification of recursive Fitch scores with the minimum-over-
+extensions graph definition is the classical background theorem cited
+above; the draft does not formalize that graph theorem separately.
+
+\begin{center}\small
+\begin{tabular}{p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}}
+\toprule
+Paper result & Lean declaration(s) in \texttt{NNIParsimony}\\
+\midrule
+Lemma~\ref{lem:profiles} & \texttt{tree\_profile}, \texttt{fib\_as\_path}\\
+Lemma~\ref{lem:gap} & \texttt{nni\_gap\_paths}, \texttt{nni\_gap\_coefficient}\\
+Lemma~\ref{lem:path} & \texttt{path\_coeff}, \texttt{path\_ratio}, \texttt{path\_coeff\_increasing}, \texttt{path\_coeff\_boundary\_decreasing}\\
+Lemma~\ref{lem:join} & \texttt{path\_join}\\
+Theorem~\ref{thm:forest} & \texttt{forest\_gap\_lower}, \texttt{forest\_coeff\_increasing}\\
+Theorem~\ref{thm:main} & \texttt{nni\_positive}, \texttt{nni\_positive\_with\_singletons}, \texttt{nni\_gap\_one}, \texttt{sharp\_family\_size}, \texttt{sharp\_family\_negative}\\
+Lemma~\ref{lem:support} & \texttt{path\_support}, \texttt{forest\_support}\\
+Theorem~\ref{thm:cumulative} & \texttt{nni\_cumulative\_gap}, \texttt{nni\_cumulative\_nonnegative}, \texttt{nni\_cumulative\_criterion}, \texttt{nni\_cumulative\_tie\_iff}, \texttt{nni\_cumulative\_positive}, \texttt{nni\_cumulative\_one}, \texttt{cumulative\_sharp\_family\_size}, \texttt{cumulative\_sharp\_family\_tie}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Independent exact checks cover all $81$ root-set configurations,
+$1{,}120$ four-branch shape combinations with at most eleven total leaves
+($1{,}644{,}048$ leaf assignments), $511$ small path-deletion graphs,
+$7{,}337$ forest partitions, $10{,}358$ four-branch size patterns, and
+both boundary constructions for $2\leq k\leq200$. These finite checks
+supplement the uniform proofs. They are not a substitute for them.
+
+The draft Lean sources contain no proof holes outside the deliberate
+Palomar Challenge placeholders and use no added axioms. Agents reviewed
+the mathematics, definitions, and relevant Mathlib interfaces. Lean
+compilation, the Comparator, NanoDa, and a kernel axiom audit have not been
+run; elaboration issues can therefore remain. The submission package records
+this status. No human line-by-line review is claimed.
+
+The main open direction remains global maximum-parsimony reconstruction
+from $A_k(T)$ or $A_{\leq k}(T)$. Strictness against all one-move neighbors
+does not establish comparison with a distant topology. The present exact
+criterion concerns these complete character alignments; arbitrary empirical
+alignments and unequal character multiplicities need not obey it.
+
+\begin{thebibliography}{9}
+\bibitem{Fischer2025}
+M.~Fischer.
+On the correctness of Maximum Parsimony for data with few substitutions in
+the NNI neighborhood of phylogenetic trees.
+\emph{Annals of Combinatorics} 29 (2025), 615--635.
+\href{https://doi.org/10.1007/s00026-024-00725-y}{doi:10.1007/s00026-024-00725-y}.
+\href{https://arxiv.org/abs/2403.01282}{arXiv:2403.01282}.
+
+\bibitem{Fitch1971}
+W.~M.~Fitch.
+Toward defining the course of evolution: minimum change for a specific tree
+topology. \emph{Systematic Zoology} 20 (1971), 406--416.
+
+\bibitem{SteelCharleston1995}
+M.~Steel and M.~Charleston.
+Five surprising properties of parsimoniously colored trees.
+\emph{Bulletin of Mathematical Biology} 57 (1995), 367--375.
+\end{thebibliography}
+\end{document}

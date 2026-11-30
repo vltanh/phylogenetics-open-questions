@@ -1,0 +1,249 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Sharp local parsimony thresholds from path independence polynomials
+  description: Sharp NNI threshold n >= 3k+3 for the complete exact-score binary alignment, with a strictly
+    improving neighbor at n=3k+2. Exact nonnegative cumulative score criterion, sharp strict threshold
+    n >= 2k+5, and boundary ties. The proof derives the generating identity from actual Fitch scores on
+    binary trees, then proves an adjacent-coefficient comparison for arbitrary path forests. This is a
+    source-reviewed, uncompiled draft.
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+repository:
+  role: substantive-development
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 05A15
+  - 92D15
+sources:
+- title: Sharp local parsimony thresholds from path independence polynomials
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex in fischer2025-correctness.4-nni-parsimony-bound
+  relationship: other
+  note: Draft manuscript accompanied by source-reviewed, uncompiled Lean proofs. No kernel-verification
+    or human-review claim.
+- title: On the correctness of Maximum Parsimony for data with few substitutions in the NNI neighborhood
+    of phylogenetic trees
+  authors:
+  - Mareike Fischer
+  id: doi:10.1007/s00026-024-00725-y
+  type: article
+  location: Annals of Combinatorics 29 (2025), 615-635; Section 4; arXiv:2403.01282v5
+  relationship: background
+  note: Asks for an improved NNI cutoff. Its Conjecture 2 proposes the 3k+3 threshold globally; this draft
+    proves and sharpens the local NNI statement only.
+  author_endorsement: not-contacted
+- title: 'Toward defining the course of evolution: minimum change for a specific tree topology'
+  authors:
+  - Walter M. Fitch
+  id: doi:10.1093/sysbio/20.4.406
+  type: article
+  location: Systematic Zoology 20 (1971), 406-416
+  relationship: background
+  note: Classical correctness of the Fitch recursion supplies the paper interpretation as graph-theoretic
+    minimum changes. The formal target uses actual recursive Fitch scores; that separate graph theorem
+    is not re-formalized.
+  author_endorsement: not-contacted
+- title: Five surprising properties of parsimoniously colored trees
+  authors:
+  - Mike Steel
+  - Mike Charleston
+  type: article
+  location: Bulletin of Mathematical Biology 57 (1995), 367-375; author PDF https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/five_surprising.pdf
+  relationship: background
+  note: Classical root-state counts; the tree-profile formula is rederived from the Fitch recursion in
+    this development.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: 'All numbered results of the draft have matching Lean statement/proof drafts, from enumerated
+    tree characters through sharp exact and cumulative NNI comparisons. The Challenge repeats the substantive
+    definitions verbatim. Classical Fitch optimality is cited background, not a new Lean axiom. Source-only
+    status: no Lean build, kernel audit, Comparator, or NanoDa run.'
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Quot.sound
+  - Classical.choice
+  axiom_audit: Not run. The list is the conservative set of permitted standard axioms, not a measured
+    transitive dependency list. There are no added axiom declarations.
+  lean_build: not-run; source-reviewed uncompiled draft
+  comparator: not-run
+  nanoda: not-run
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI ChatGPT
+    tool_setup: Cooperating agents investigated separate catalogue questions, checked repository history
+      and primary sources, developed the path-forest proof, wrote matching Lean source, independently
+      enumerated finite Fitch cases, and prepared a Palomar-layout package. Source review used pinned
+      Mathlib files; Lean compilation was not performed.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace and API tools
+    prompting_notes: Select previously untouched theoretical parsimony questions, strengthen results in
+      the original authors direction, and prepare one question directory with a paper, matching uncompiled
+      Lean proof draft, and Palomar submission files.
+  spend_usd: not tracked
+  notes: The maintainer directed the task. AI agents wrote and reviewed the draft. No human line-by-line
+    review is claimed. The six-page PDF was rendered and visually reviewed by the parent agent.
+fidelity:
+  divergences: 'No divergence in the stated new results: the same recursive Fitch model and coefficient
+    proofs are used in the paper and Lean draft. The paper additionally explains the classical Fitch identification
+    with graph-minimum parsimony; that background theorem is explicitly outside the formalized scope.
+    Source review has not established successful elaboration.'
+review:
+  status: agent-reviewed; source-only; uncompiled
+  reviewers:
+  - OpenAI ChatGPT cooperating agents (GPT-6 Astra Pro)
+  notes: Mathematical proof, target signatures, tree-to-polynomial bridge, relevant pinned Mathlib APIs,
+    and independent exact checks were reviewed. All six PDF pages were rendered and visually inspected.
+    No Lean build, Comparator, NanoDa, kernel audit, peer review, or source-author endorsement is claimed.
+alignment:
+  namespace: NNIParsimonyChallenge
+  statements:
+  - source: 'Lemma 2.1: actual rooted tree profiles'
+    lean: NNIParsimonyChallenge.tree_profile
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Fitch; no proof holes in Solution.
+  - source: 'Lemma 2.1: singleton polynomial is a path polynomial'
+    lean: NNIParsimonyChallenge.fib_as_path
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Algebra; no proof holes in Solution.
+  - source: 'Equation (3): explicit path coefficients'
+    lean: NNIParsimonyChallenge.path_coeff
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Path; no proof holes in Solution.
+  - source: 'Equation (6): consecutive path coefficients'
+    lean: NNIParsimonyChallenge.path_ratio
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Path; no proof holes in Solution.
+  - source: 'Lemma 3.1: strict path growth'
+    lean: NNIParsimonyChallenge.path_coeff_increasing
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Path; no proof holes in Solution.
+  - source: 'Lemma 3.1: negative boundary'
+    lean: NNIParsimonyChallenge.path_coeff_boundary_decreasing
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Path; no proof holes in Solution.
+  - source: 'Lemma 3.2: path joining identity'
+    lean: NNIParsimonyChallenge.path_join
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Algebra; no proof holes in Solution.
+  - source: 'Theorem 3.3: general path-forest lower bound'
+    lean: NNIParsimonyChallenge.forest_gap_lower
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Forests; no proof holes in Solution.
+  - source: 'Theorem 3.3: strict coefficient growth'
+    lean: NNIParsimonyChallenge.forest_coeff_increasing
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Forests; no proof holes in Solution.
+  - source: 'Lemma 2.2: actual NNI generating identity'
+    lean: NNIParsimonyChallenge.nni_gap_paths
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Fitch; no proof holes in Solution.
+  - source: 'Equation (5): exact-score coefficient difference'
+    lean: NNIParsimonyChallenge.nni_gap_coefficient
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Main; no proof holes in Solution.
+  - source: 'Theorem 1.1: unrestricted k=1 case'
+    lean: NNIParsimonyChallenge.nni_gap_one
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Main; no proof holes in Solution.
+  - source: 'Theorem 1.1: sharp uniform sufficient threshold'
+    lean: NNIParsimonyChallenge.nni_positive
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Main; no proof holes in Solution.
+  - source: 'Theorem 1.1: edge-specific singleton improvement'
+    lean: NNIParsimonyChallenge.nni_positive_with_singletons
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Main; no proof holes in Solution.
+  - source: 'Theorem 1.1: counterexample has n=3k+2 leaves'
+    lean: NNIParsimonyChallenge.sharp_family_size
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Main; no proof holes in Solution.
+  - source: 'Theorem 1.1: explicit family has a better neighbor'
+    lean: NNIParsimonyChallenge.sharp_family_negative
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Main; no proof holes in Solution.
+  - source: 'Lemma 4.1: support of one path'
+    lean: NNIParsimonyChallenge.path_support
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Support; no proof holes in Solution.
+  - source: 'Lemma 4.1: exact support of any path forest'
+    lean: NNIParsimonyChallenge.forest_support
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Support; no proof holes in Solution.
+  - source: 'Equation (9): cumulative telescoping identity'
+    lean: NNIParsimonyChallenge.nni_cumulative_gap
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Cumulative; no proof holes in Solution.
+  - source: 'Theorem 1.2: every cumulative gap is nonnegative'
+    lean: NNIParsimonyChallenge.nni_cumulative_nonnegative
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Cumulative; no proof holes in Solution.
+  - source: 'Theorem 1.2: complete strictness criterion'
+    lean: NNIParsimonyChallenge.nni_cumulative_criterion
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Cumulative; no proof holes in Solution.
+  - source: 'Theorem 1.2: complete tie criterion'
+    lean: NNIParsimonyChallenge.nni_cumulative_tie_iff
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Cumulative; no proof holes in Solution.
+  - source: 'Theorem 1.2: sharp uniform cumulative cutoff'
+    lean: NNIParsimonyChallenge.nni_cumulative_positive
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Cumulative; no proof holes in Solution.
+  - source: 'Theorem 1.2: unrestricted k=1 cumulative gap'
+    lean: NNIParsimonyChallenge.nni_cumulative_one
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Cumulative; no proof holes in Solution.
+  - source: 'Theorem 1.2: tie example has n=2k+4 leaves'
+    lean: NNIParsimonyChallenge.cumulative_sharp_family_size
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Cumulative; no proof holes in Solution.
+  - source: 'Theorem 1.2: explicit cumulative tie family'
+    lean: NNIParsimonyChallenge.cumulative_sharp_family_tie
+    module: NNIParsimony.Solution
+    status: proof-draft-uncompiled
+    note: Matching source theorem in NNIParsimony.Cumulative; no proof holes in Solution.
+acknowledgements: Lean 4, Mathlib, and the authors of the original phylogenetic question and background
+  theorems.
