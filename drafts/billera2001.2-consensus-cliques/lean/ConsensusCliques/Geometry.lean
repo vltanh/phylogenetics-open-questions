@@ -21,7 +21,7 @@ theorem retraction_improves (d : ι → X) (w : ι → ℝ)
   apply mul_le_mul_of_nonneg_left _ (hw i)
   have hd : dist (P z) (d i) ≤ dist z (d i) := by
     simpa only [hfix i] using hP z (d i)
-  nlinarith [dist_nonneg (P z) (d i), dist_nonneg z (d i)]
+  exact pow_le_pow_left₀ dist_nonneg hd 2
 
 /-- Uniqueness of a global minimizer forces it to be fixed by the retraction. -/
 theorem minimizer_fixed_by_retraction (d : ι → X) (w : ι → ℝ)

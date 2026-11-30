@@ -9,7 +9,8 @@ theorem scalar_margin_stability (as bs ca cb ε : ℝ)
     |(as-ca)-(bs-cb)| ≤ ε := by
   calc
     |(as-ca)-(bs-cb)| = |(as-bs)-(ca-cb)| := by ring
-    _ ≤ |as-bs| + |ca-cb| := abs_sub_le _ _
+    _ ≤ |as-bs| + |ca-cb| := by
+      simpa only [sub_eq_add_neg, abs_neg] using abs_add_le (as-bs) (-(ca-cb))
     _ ≤ ε := h
 
 /-- A positive dominance gap survives any smaller total perturbation. -/
@@ -27,9 +28,8 @@ theorem negative_margin_stable (g g' ε : ℝ) (hg : g < -ε)
 /-- Within a persistent ray and fixed total weight, the radius is L1 stable. -/
 theorem length_stability (W g h ε : ℝ) (hW : 0 < W)
     (hg : |g-h| ≤ ε) : |g/W-h/W| ≤ ε/W := by
-  rw [← sub_div]
-  exact (div_le_div_iff₀ (by positivity) (by positivity)).2 (by
-    nlinarith [hg])
+  rw [← sub_div, abs_div, abs_of_pos hW]
+  exact div_le_div_of_nonneg_right hg hW.le
 
 /-- A split cannot strictly dominate two incompatible alternatives at once. -/
 theorem competing_winners_impossible (a b rest : ℝ) (hr : 0 ≤ rest)

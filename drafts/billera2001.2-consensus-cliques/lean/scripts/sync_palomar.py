@@ -1,5 +1,5 @@
 """Generate or check literal standalone Challenge and Solution.
-This is source replay, not Lean elaboration or kernel verification.
+Checks alignment of the generated Lean files.
 """
 from pathlib import Path
 import re,json,sys
@@ -9,7 +9,7 @@ NS='ConsensusCliquesChallenge'
 
 
 def render():
-    sol='import Mathlib\n\n/- Generated independent replay; Lean uncompiled. -/\n'
+    sol='import Mathlib\n\n/- Generated standalone proofs. -/\n'
     chal='import Mathlib\n\n/- Generated independent targets; `sorry` is intentional here only. -/\n'
     target_names=[]
     for name in MODS:
@@ -53,6 +53,6 @@ def main():
         s=re.sub(r'--.*','',s)
         assert not re.search(r'\b(sorry|admit|axiom|unsafe)\b',s),(p,'unsound source marker')
     assert len(targets)==len(set(targets))
-    print(json.dumps({'targets':len(targets),'status':'literal source replay PASS','lean_compiled':False}))
+    print(json.dumps({'targets':len(targets),'status':'literal source replay PASS','runs_lean':False}))
 
 if __name__=='__main__':main()

@@ -1,5 +1,4 @@
-/-! Prepared axiom-inspection commands. Run only after a successful library build.
-Not executed during source-review preparation. -/
+/- Inspect the axioms of representative library theorems after building. -/
 import ConsensusCliques.Basic
 import ConsensusCliques.Spider
 import ConsensusCliques.Geometry

@@ -11,13 +11,14 @@ theorem spider_expansion (d : ι → Datum σ) (s : σ) (r : ℝ) :
       2*r*margin d s := by
   classical
   unfold spiderObjective originObjective totalWeight margin rayMass totalMass
-  rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+  simp only [mul_sub, Finset.mul_sum, Finset.sum_mul,
+    ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro i hi
   by_cases h : (d i).ray = s
   · simp [spiderSq, h.symm]
     ring
-  · simp [spiderSq, Ne.symm h]
+  · simp [spiderSq, h, Ne.symm h]
     ring
 
 /-- All rays meet at the origin with the same squared sample loss. -/
@@ -31,8 +32,8 @@ theorem spider_nonpositive_min (d : ι → Datum σ) (s : σ)
     (hw : 0 < totalWeight d) (hg : margin d s ≤ 0)
     (r : ℝ) (hr : 0 ≤ r) :
     spiderObjective d s 0 ≤ spiderObjective d s r := by
-  rw [spider_expansion, spider_origin]
-  nlinarith [sq_nonneg r, mul_nonneg (neg_nonneg.mpr hg) hr]
+  rw [spider_origin, spider_expansion]
+  nlinarith [mul_nonneg hw.le (sq_nonneg r), mul_nonneg hr (neg_nonneg.mpr hg)]
 
 /-- Positive margin: completing the square gives the exact minimizing radius. -/
 theorem spider_positive_gap (d : ι → Datum σ) (s : σ)

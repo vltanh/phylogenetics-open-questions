@@ -21,6 +21,6 @@ Under a positive population center-regime margin and bounded radii, a simultaneo
 
 The reference checker passed 1,059 exact exhaustive rank-comparisons, critical-witness perturbation tests, and diagonal examples. Source and signature replay checks were completed. Manuscript rendered and visually reviewed.
 
-**Lean is source-reviewed and uncompiled.** The draft does not assert Lean kernel verification, a full quotient-metric instance for the product spider, formal Hoeffding/CLT integration, or external Palomar submission. These boundaries are recorded in `docs/FORMAL_SCOPE.md`.
+**All 24 Lean targets passed the pinned build, local axiom audit and default-kernel Comparator.** The manuscript supplies the product-spider geometry and statistical limit arguments. NanoDa replay is pending. [Formalization scope](docs/FORMAL_SCOPE.md).
 
 Run `python3 checks/verify.py` and `python3 checks/package.py --check` from the root. Use `python3 checks/package.py --bundle` to refresh the deterministic submission archive.

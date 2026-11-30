@@ -64,12 +64,12 @@ theorem flat_optimal_from_gain_order {m : ℕ} (F G : Fin m → ℝ)
     (hI : ∀ J : Finset (Fin m), J.card = I.card →
       (∑ h ∈ J, G h) ≤ (∑ h ∈ I, G h)) :
     ∀ J : Finset (Fin m), J.card = I.card →
-      flatLoss F I G ≤ flatLoss F J G := by
+      flatLoss F G I ≤ flatLoss F G J := by
   sorry
 
 theorem scree_increment {m : ℕ} (F G : Fin m → ℝ)
     (I : Finset (Fin m)) (h : Fin m) (hh : h ∉ I) :
-    flatLoss F I G - flatLoss F (insert h I) G = G h := by
+    flatLoss F G I - flatLoss F G (insert h I) = G h := by
   sorry
 
 theorem nested_selected_factors {m : ℕ} (I : Finset (Fin m))

@@ -3,7 +3,7 @@ import Mathlib
 /-!
 Algebraic definitions for the exact Fréchet spider formula.
 The BHV metric/product realization is proved in the paper, not constructed here.
-All code is a source-reviewed draft; no Lean compiler was invoked.
+The definitions below support the finite algebraic proofs.
 -/
 
 open scoped BigOperators

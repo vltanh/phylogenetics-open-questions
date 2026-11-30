@@ -1,4 +1,4 @@
-"""Reproduce a standalone, uncompiled Lean/Palomar package and an integrity-checked ZIP."""
+"""Reproduce the standalone Lean package and its source archive."""
 from pathlib import Path
 import argparse, hashlib, json, re, zipfile
 
@@ -57,7 +57,8 @@ def verify():
 
 def bundle():
     paths=sorted(p for p in ROOT.rglob('*') if p.is_file() and p.suffix not in {'.aux','.log','.out','.toc','.pyc'}
-                 and '__pycache__' not in p.parts and p.name not in {'submission.zip','SHA256SUMS','ARCHIVE_SHA256'})
+                 and not {'.lake', '__pycache__'}.intersection(p.relative_to(ROOT).parts)
+                 and p.name not in {'submission.zip','SHA256SUMS','ARCHIVE_SHA256'})
     (ROOT/'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(ROOT).as_posix()+'\n' for p in paths))
     paths.append(ROOT/'SHA256SUMS')
     with zipfile.ZipFile(ROOT/'submission.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:

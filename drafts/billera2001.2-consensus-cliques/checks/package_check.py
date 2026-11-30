@@ -1,4 +1,4 @@
-"""Source-only alignment and deterministic archive/metadata validation; no Lean compiler."""
+"""Check source alignment, metadata and deterministic archive contents."""
 from pathlib import Path
 from hashlib import sha256
 import re,json,zipfile,subprocess,sys
@@ -39,6 +39,6 @@ def main():
         for name,blob in records.items():assert z.read(name)==blob,name
     digest,name=(ROOT/'submission.zip.sha256').read_text().strip().split('  ')
     assert name=='submission.zip' and sha256((ROOT/'submission.zip').read_bytes()).hexdigest()==digest
-    print(json.dumps({'status':'PASS','lean_compiled':False,'targets':28,'archive_members':len(records),'sha256':digest}))
+    print(json.dumps({'status':'PASS','runs_lean':False,'targets':28,'archive_members':len(records),'sha256':digest}))
 
 if __name__=='__main__':main()

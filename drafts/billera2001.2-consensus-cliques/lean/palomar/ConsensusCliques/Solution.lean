@@ -1,6 +1,6 @@
 import Mathlib
 
-/- Generated independent replay; Lean uncompiled. -/
+/- Generated standalone proofs. -/
 
 
 /- Module Basic. -/
@@ -9,7 +9,7 @@ import Mathlib
 /-!
 Algebraic definitions for the exact Fréchet spider formula.
 The BHV metric/product realization is proved in the paper, not constructed here.
-All code is a source-reviewed draft; no Lean compiler was invoked.
+The definitions below support the finite algebraic proofs.
 -/
 
 open scoped BigOperators
@@ -72,13 +72,14 @@ theorem spider_expansion (d : ι → Datum σ) (s : σ) (r : ℝ) :
       2*r*margin d s := by
   classical
   unfold spiderObjective originObjective totalWeight margin rayMass totalMass
-  rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+  simp only [mul_sub, Finset.mul_sum, Finset.sum_mul,
+    ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro i hi
   by_cases h : (d i).ray = s
   · simp [spiderSq, h.symm]
     ring
-  · simp [spiderSq, Ne.symm h]
+  · simp [spiderSq, h, Ne.symm h]
     ring
 
 /-- All rays meet at the origin with the same squared sample loss. -/
@@ -92,8 +93,8 @@ theorem spider_nonpositive_min (d : ι → Datum σ) (s : σ)
     (hw : 0 < totalWeight d) (hg : margin d s ≤ 0)
     (r : ℝ) (hr : 0 ≤ r) :
     spiderObjective d s 0 ≤ spiderObjective d s r := by
-  rw [spider_expansion, spider_origin]
-  nlinarith [sq_nonneg r, mul_nonneg (neg_nonneg.mpr hg) hr]
+  rw [spider_origin, spider_expansion]
+  nlinarith [mul_nonneg hw.le (sq_nonneg r), mul_nonneg hr (neg_nonneg.mpr hg)]
 
 /-- Positive margin: completing the square gives the exact minimizing radius. -/
 theorem spider_positive_gap (d : ι → Datum σ) (s : σ)
@@ -163,7 +164,7 @@ theorem retraction_improves (d : ι → X) (w : ι → ℝ)
   apply mul_le_mul_of_nonneg_left _ (hw i)
   have hd : dist (P z) (d i) ≤ dist z (d i) := by
     simpa only [hfix i] using hP z (d i)
-  nlinarith [dist_nonneg (P z) (d i), dist_nonneg z (d i)]
+  exact pow_le_pow_left₀ dist_nonneg hd 2
 
 /-- Uniqueness of a global minimizer forces it to be fixed by the retraction. -/
 theorem minimizer_fixed_by_retraction (d : ι → X) (w : ι → ℝ)
@@ -198,7 +199,8 @@ theorem scalar_margin_stability (as bs ca cb ε : ℝ)
     |(as-ca)-(bs-cb)| ≤ ε := by
   calc
     |(as-ca)-(bs-cb)| = |(as-bs)-(ca-cb)| := by ring
-    _ ≤ |as-bs| + |ca-cb| := abs_sub_le _ _
+    _ ≤ |as-bs| + |ca-cb| := by
+      simpa only [sub_eq_add_neg, abs_neg] using abs_add_le (as-bs) (-(ca-cb))
     _ ≤ ε := h
 
 /-- A positive dominance gap survives any smaller total perturbation. -/
@@ -216,9 +218,8 @@ theorem negative_margin_stable (g g' ε : ℝ) (hg : g < -ε)
 /-- Within a persistent ray and fixed total weight, the radius is L1 stable. -/
 theorem length_stability (W g h ε : ℝ) (hW : 0 < W)
     (hg : |g-h| ≤ ε) : |g/W-h/W| ≤ ε/W := by
-  rw [← sub_div]
-  exact (div_le_div_iff₀ (by positivity) (by positivity)).2 (by
-    nlinarith [hg])
+  rw [← sub_div, abs_div, abs_of_pos hW]
+  exact div_le_div_of_nonneg_right hg hW.le
 
 /-- A split cannot strictly dominate two incompatible alternatives at once. -/
 theorem competing_winners_impossible (a b rest : ℝ) (hr : 0 ≤ rest)

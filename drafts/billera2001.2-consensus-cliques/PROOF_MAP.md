@@ -1,6 +1,6 @@
 # Paper-to-Lean correspondence and formal boundary
 
-**Result status:** Partial (`billera2001.2`), mathematical research claim; Lean **source-reviewed, uncompiled**. **28** independent statement targets in `lean/palomar/ConsensusCliques`.
+**Result status:** Partial (`billera2001.2`). All 28 standalone targets passed the pinned Lean build and local axiom audit.
 
 | Paper statement | Lean sources | Exact formal scope |
 |---|---|---|
@@ -14,4 +14,4 @@
 
 **No hidden formal assumption of the target result:** The `Pages.lean` radial bound explicitly assumes `dot ≤ r*a`; it does not assume an already-optimized mean. Global BHV CAT(0), coordinate deletion across glued faces, complete-multipartite orthant wedge isometry, root-clade correspondence and the assembled mean theorem are mathematical manuscript steps, **not** a complete Lean implementation. A future end-to-end formalization must supply those geometric structures and link the paper page-norm terms to the formal statements.
 
-**Checks actually completed:** literal source/Challenge/Solution synchronization; absence of `sorry`, `admit` and new `axiom` declarations in canonical and standalone Solution source; exact rational and algebraic Python checks; official v0.4 metadata validation; archive file/hash replay and PDF inspection. **Not run:** Lean compilation, parsing/elaboration, kernel verification, executable axiom audit, Comparator/NanoDa, human line-by-line review, external Palomar submission.
+The pinned build, local axiom audit, exact rational and algebraic checks, source synchronization, v0.4 metadata validation, archive hashes and PDF inspection passed. The only reported axioms were `propext`, `Classical.choice` and `Quot.sound`. Comparator and NanoDa validation remain pending.
