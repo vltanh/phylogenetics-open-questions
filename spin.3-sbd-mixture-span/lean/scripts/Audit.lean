@@ -1,0 +1,47 @@
+import SBDSpan.Solution
+import ATRSpan.Solution
+
+/-! Future axiom report; not executed for this source-reviewed draft. -/
+#print axioms SBDSpanChallenge.mem_starSpan_iff
+#print axioms SBDSpanChallenge.signedStarMixture_iff
+#print axioms SBDSpanChallenge.largeAlphabet_signedStarMixture_iff
+#print axioms SBDSpanChallenge.linear_rule_complete
+#print axioms SBDSpanChallenge.binary_nonuniform_signedStarMixture_iff
+#print axioms SBDSpanChallenge.tensor_centered_expansion
+#print axioms SBDSpanChallenge.centeredInteraction_empty
+#print axioms SBDSpanChallenge.centeredInteraction_singleton
+#print axioms SBDSpanChallenge.commonMarginals_decomposition
+#print axioms SBDSpanChallenge.perturb_good
+#print axioms SBDSpanChallenge.finite_difference
+#print axioms SBDSpanChallenge.monomial_mem_of_moment
+#print axioms SBDSpanChallenge.rootContrast_mean
+#print axioms SBDSpanChallenge.rootContrast_abs
+#print axioms SBDSpanChallenge.rootContrast_moment
+#print axioms SBDSpanChallenge.rootContrast_moment_pos
+#print axioms SBDSpanChallenge.binary_mem_starSpan_iff
+#print axioms SBDSpanChallenge.binary_signedStarMixture_iff
+#print axioms SBDSpanChallenge.mem_variableSpan_iff
+#print axioms SBDSpanChallenge.signedVariableMixture_iff
+#print axioms SBDSpanChallenge.nonsingularStarSpan_eq
+#print axioms SBDSpanChallenge.signedNonsingularStarMixture_iff
+#print axioms SBDSpanChallenge.binary_signedNonsingularStarMixture_iff
+#print axioms SBDSpanChallenge.nonsingularVariableStarSpan_eq
+#print axioms SBDSpanChallenge.signedNonsingularVariableMixture_iff
+#print axioms ATRSpanChallenge.mem_nonsingularPhyloSpan_iff
+#print axioms ATRSpanChallenge.signedATRMixture_iff
+#print axioms ATRSpanChallenge.linear_rule_complete
+#print axioms ATRSpanChallenge.treeLaw_linearConstraints
+#print axioms ATRSpanChallenge.explicitBasis_mean
+#print axioms ATRSpanChallenge.explicitBasis_orthogonal
+#print axioms ATRSpanChallenge.explicitBasis_complete
+#print axioms ATRSpanChallenge.explicitBasis_third_ne_zero
+#print axioms ATRSpanChallenge.exists_explicit_good_basis
+#print axioms ATRSpanChallenge.modeChoice_good
+#print axioms ATRSpanChallenge.tree_mode_expansion
+#print axioms ATRSpanChallenge.comb_law
+#print axioms ATRSpanChallenge.highInteraction_mem
+#print axioms ATRSpanChallenge.pair_square_mem
+#print axioms ATRSpanChallenge.nonsingularPhyloSpan_eq
+#print axioms ATRSpanChallenge.mem_variableATRSpan_iff
+#print axioms ATRSpanChallenge.signedVariableATRMixture_iff
+#print axioms ATRSpanChallenge.variable_linear_rule_complete
