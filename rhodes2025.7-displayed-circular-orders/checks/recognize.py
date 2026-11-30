@@ -8,7 +8,6 @@ compatible rotations. This is an exact prototype, not a genome-data estimator.
 """
 import argparse,json
 from collections import deque
-from functools import lru_cache
 from itertools import combinations
 
 def topology(n,edges):
@@ -41,23 +40,46 @@ def validate(n,edges,leaves):
  return order,ch,pa
 
 def quartet_oracle(order,parents):
+ """One shared, query-independent O(V^4) state table for every quartet.
+
+ A state retains both ordered pairs and the meeting root of each closed pair.
+ Original taxa never enter the transition function. An explicit DFS stack avoids
+ Python recursion limits. The second return value counts newly evaluated states.
+ """
  rank={v:i for i,v in enumerate(order)}
+ memo={}
+ def active_tokens(state):
+  return [i for i in range(4) if state[i]>=0 and state[2*(i//2)+1]!=-1]
+ def steps(state,active):
+  i=max(active,key=lambda j:rank[state[j]])
+  for v in parents[state[i]]:
+   own=2*(i//2);other=2-own
+   if v in state[other:other+2]:continue
+   new=list(state)
+   if v==state[own+1-i%2]:new[own]=v;new[own+1]=-1
+   else:new[i]=v
+   yield tuple(new)
  def query(a,b,c,d):
-  @lru_cache(None)
-  def run(state):
-   active=[i for i in range(4) if state[i]>=0 and state[2*(i//2)+1]!=-1]
-   if not active:return True
-   i=max(active,key=lambda j:rank[state[j]])
-   for v in parents[state[i]]:
-    own=2*(i//2);other=2-own
-    if v in state[other:other+2]:continue
-    new=list(state)
-    if v==state[own+1-i%2]:new[own]=v;new[own+1]=-1
-    else:new[i]=v
-    if run(tuple(new)):return True
-   return False
-  ans=run((a,b,c,d))
-  return ans,run.cache_info().currsize
+  initial=(a,b,c,d);before=len(memo)
+  # Frame: current state, successor iterator, pending child to read on return.
+  stack=[] if initial in memo else [[initial,None,None]]
+  while stack:
+   frame=stack[-1];state=frame[0]
+   if frame[1] is None:
+    active=active_tokens(state)
+    if not active:memo[state]=True;stack.pop();continue
+    frame[1]=iter(steps(state,active))
+   if frame[2] is not None:
+    child=frame[2];frame[2]=None
+    if memo[child]:memo[state]=True;stack.pop();continue
+   try:child=next(frame[1])
+   except StopIteration:memo[state]=False;stack.pop();continue
+   if child in memo:
+    if memo[child]:memo[state]=True;stack.pop()
+   else:
+    frame[2]=child;stack.append([child,None,None])
+  return memo[initial],len(memo)-before
+ query.cache_size=lambda:len(memo)
  return query
 
 def one_tree(order,children,parents,leaves):
@@ -90,21 +112,25 @@ def path(adj,a,b):
 
 def circle(adj,leaves,bits=None):
  bits={} if bits is None else bits
- anchor=min(leaves)
- def descend(v,p):
-  if v in leaves:return [v]
+ anchor=min(leaves);out=[anchor];stack=[(next(iter(adj[anchor])),anchor)]
+ while stack:
+  v,p=stack.pop()
+  if v in leaves:out.append(v);continue
   cs=sorted(adj[v]-{p})
   if bits.get(v,0):cs.reverse()
-  return sum((descend(w,v) for w in cs),[])
- return [anchor]+descend(next(iter(adj[anchor])),anchor)
+  stack.extend((w,v) for w in reversed(cs))
+ return out
 
 def pairing(a,b,c,d):return tuple(sorted((tuple(sorted((a,b))),tuple(sorted((c,d))))))
 
-def crossing(order,four):
- s=set(four);a,b,c,d=[x for x in order if x in s]
+def crossing(order,four,positions=None):
+ if positions is None:
+  s=set(four);a,b,c,d=[x for x in order if x in s]
+ else:a,b,c,d=sorted(four,key=positions.__getitem__)
  return pairing(a,c,b,d)
 
 def base_quartet(adj,four):
+ """Slow path-based reference used by the independent verification."""
  a,b,c,d=four
  ps=[pairing(a,b,c,d),pairing(a,c,b,d),pairing(a,d,b,c)]
  def dist(x,y):return len(path(adj,x,y))-1
@@ -116,6 +142,34 @@ def base_quartet(adj,four):
  branch=[v for v in used if sum(v in e for e in edges)==3]
  assert len(branch)==2
  return q,tuple(sorted(branch))
+
+def indexed_base_quartets(adj,anchor):
+ """O(n^2) LCA preprocessing and O(1) quartet/branch-vertex queries.
+
+ Root at the distinguished leaf. Among the six pairwise LCAs of four leaves,
+ the two deepest distinct vertices are the unrooted quartet's branch vertices.
+ The third possible LCA is suppressed, or is the selected root/anchor itself.
+ """
+ parent={anchor:None};depth={anchor:0};order=[anchor]
+ for u in order:
+  for v in adj[u]:
+   if v not in parent:parent[v]=u;depth[v]=depth[u]+1;order.append(v)
+ lca={}
+ for u in order:
+  for v in order:
+   if u==v:w=u
+   elif depth[u]>=depth[v]:w=lca[parent[u],v]
+   else:w=lca[u,parent[v]]
+   lca[u,v]=w
+ def dist(u,v):return depth[u]+depth[v]-2*depth[lca[u,v]]
+ def query(four):
+  a,b,c,d=four
+  ps=[pairing(a,b,c,d),pairing(a,c,b,d),pairing(a,d,b,c)]
+  q=min(ps,key=lambda p:dist(*p[0])+dist(*p[1]))
+  candidates={lca[u,v] for u,v in combinations(four,2)}
+  branches=sorted(sorted(candidates,key=depth.__getitem__)[-2:])
+  return q,tuple(branches)
+ return query
 
 def solve_signed(vertices,edges):
  """BFS potentials and a contradictory closed walk, if one exists."""
@@ -147,9 +201,10 @@ def solve_signed(vertices,edges):
 def recognize(data):
  n=int(data['vertices']);edges=[tuple(e) for e in data['edges']];leaves={int(v):str(s) for v,s in data['leaves'].items()}
  order,ch,pa=validate(n,edges,leaves);tree=one_tree(order,ch,pa,leaves);baseline=circle(tree,leaves)
+ base_query=indexed_base_quartets(tree,min(leaves));positions={v:i for i,v in enumerate(baseline)}
  query=quartet_oracle(order,pa);constraints=[];states=0;profile={};queries=0
  for four in combinations(sorted(leaves),4):
-  a,b,c,d=four;q0,vs=base_quartet(tree,four);cross=crossing(baseline,four);supported=[]
+  a,b,c,d=four;q0,vs=base_query(four);cross=crossing(baseline,four,positions);supported=[]
   for q in [pairing(a,b,c,d),pairing(a,c,b,d),pairing(a,d,b,c)]:
    if q==q0:got=True
    else:got,size=query(*q[0],*q[1]);states+=size;queries+=1

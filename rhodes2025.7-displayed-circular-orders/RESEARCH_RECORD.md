@@ -2,6 +2,8 @@
 
 Question: **rhodes2025.7**, the authors' proposed extension of circular blob order beyond outer-labeled planar networks. Source: John A. Rhodes, Hector Baños, Jingcheng Xu and Cécile Ané, *Identifying circular orders for blobs in phylogenetic networks*, DOI [10.1016/j.aam.2024.102804](https://doi.org/10.1016/j.aam.2024.102804), especially Sections 4–7. Local source checked against arXiv:2402.11693v2.
 
+**Question status: Claimed. Formalization status: Partial.** The original request is existential. The proposed extension, original-class agreement, algorithm, positive-data characterization and non-outer-labeled planar family together constitute the claimed mathematical answer. The uncompiled Lean project covers its stated finite core; the graph interfaces remain to be formalized.
+
 ## Why this question
 
 The question had no existing question directory in the root's repository/PR audit. Already worked tree-of-blobs items, the LogDet-anomaly question and the rare-route estimation-barrier question were excluded. This 2025 question was selected after that exclusion pass; it is not represented as a long-standing unsolved problem.
@@ -10,7 +12,7 @@ Its requested direction is precise: some non-outer-labeled planar blobs share a 
 
 ## What is proposed as new
 
-The network-level combination of an O(v⁴) implicit displayed-quartet oracle and an O(n⁴)-size signed system on a single displayed tree yields O(n⁴v⁴) recognition and exact enumeration of all common displayed-tree circles. This avoids listing exponentially many switchings. The literal quartet-to-two-rotation reduction also connects the graph computation to the precise finite model in Lean.
+The network-level combination of a **single shared O(v⁴) state table for all displayed-quartet queries** and an O(n⁴)-size signed system yields O(v⁴) total recognition and exact enumeration of all common displayed-tree circles. An O(n²) LCA table provides constant-time base quartet and branch-vertex extraction. This avoids listing exponentially many switchings. The literal quartet-to-two-rotation reduction also connects the graph computation to the precise finite model in Lean.
 
 The positive DT mean-distance theorem identifies the *entire* common-order set at every interior parameter point whenever that set is nonempty. The fixed-order converse characterizes exactly which graph orders work uniformly for all positive DT parameter choices, with a constructive open-set violation otherwise.
 
@@ -36,3 +38,9 @@ Primary-source searches covered the exact phrases “all displayed trees” with
 ## Remaining work
 
 Compile and repair the source-reviewed Lean draft; formalize the graph oracle and graph/model interfaces; seek human mathematical and novelty review; assess practical scaling and noise models. The current exact Python recognizer is a prototype, not a benchmarked genome-data pipeline.
+
+## Bounded continuation checkpoint
+
+A second review of the original question and all three critical bridges found no mathematical gap in the frontier invariant, extension of disjoint forks to a switching, or the fixed-order positive-parameter characterization. It found a substantive algorithmic strengthening: the transition rule contains no original-taxon data, so all quartet queries share one table and the complete recognition bound is O(v⁴). The implementation now uses an explicit stack and an O(n²) LCA index. The revised exact checks also verify cache reuse, indexed branch extraction and a long-path example.
+
+The question is recorded as **Claimed**, rather than continuing indefinitely to seek an unspecified stronger extension. Formal graph verification is recorded separately as **Partial** and remains a concrete future task. The local-two-topology conjecture and unrestricted biological models remain parked; they are not prerequisites for the stated existential result.

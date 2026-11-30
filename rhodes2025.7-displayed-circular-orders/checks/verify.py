@@ -93,6 +93,10 @@ def main():
      a,b,c,d=q
      for p in [R.pairing(a,b,c,d),R.pairing(a,c,b,d),R.pairing(a,d,b,c)]:
       yes,states=oracle(*p[0],*p[1]);assert yes==(p in qs);counts['oracle_queries']+=1;counts['oracle_states']+=states
+    assert oracle.cache_size()<=(n+1)**4
+    first=next(iter(pp));a,b,c,d=first
+    again,new_states=oracle(a,b,c,d)
+    assert new_states==0 and again==(R.pairing(a,b,c,d) in pp[first])
     assert got['circular']==bool(expected)
     if expected:
      assert got['distinct_orders_up_to_reversal']==len(expected)
@@ -113,6 +117,10 @@ def main():
     classes[(r,got['circular'])]+=1;counts['networks']+=1
     # Every rotation on the literal base tree is checked against every quartet.
     tree=R.one_tree(order,ch,pa,leaves);baseline=R.circle(tree,leaves);ivs=sorted(set(tree)-set(leaves))
+    indexed=R.indexed_base_quartets(tree,min(leaves))
+    for q in pp:
+     assert indexed(q)==R.base_quartet(tree,q)
+     counts['indexed_quartets']+=1
     for bb in product((0,1),repeat=len(ivs)):
      b=dict(zip(ivs,bb));circ=R.circle(tree,leaves,b)
      for q in pp:
@@ -135,6 +143,12 @@ def main():
     i=xs.index('h');o=tuple(xs[i:]+xs[:i]);return min(o,(o[0],)+o[:0:-1])
    assert namedcanon(named)==namedcanon(expected)
    counts['nonouter_butterfly_families']+=1
+ # A positive query with a path longer than Python's ordinary recursion limit.
+ long=butterfly(3,600);order,ch,pa=R.validate(long['vertices'],long['edges'],long['leaves'])
+ oracle=R.quartet_oracle(order,pa);h=max(long['leaves'])
+ yes,states=oracle(h,0,1,2);assert yes and states>1000
+ assert oracle(h,0,1,2)==(True,0)
+ counts['long_path_vertices']=long['vertices'];counts['long_path_oracle_states']=states
  example=butterfly(5,2)
  Path('checks/example.json').write_text(json.dumps(example,indent=2)+'\n')
  Path('checks/example-output.json').write_text(json.dumps(R.recognize(example),indent=2)+'\n')

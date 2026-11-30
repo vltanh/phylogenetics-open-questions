@@ -2,6 +2,8 @@
 
 November 29, 2026. AI-assisted draft; no human line-by-line review is claimed.
 
+**Question status: Claimed. Formalization status: Partial.** This is a proposed mathematical answer to the original existential question, with the formal boundary recorded explicitly.
+
 ## Independent root review
 
 The parent agent reviewed the finite rotation and component arguments, the anchored-word quotient, the distance identity and the complete manuscript. It independently reran `checks/verify.py` with matching totals.
@@ -23,3 +25,15 @@ The root review found no substantive mathematical blocker after these repairs. A
 No Lean compilation, executable axiom audit, Comparator/NanoDa run, Palomar submission, or proof-assistant acceptance is claimed. Ordinary `decide` in the finite rotation table is intended to produce an ordinary kernel proof term; its actual elaboration and resource use remain untested.
 
 A source review cannot establish that every tactic elaborates against the pinned Mathlib release. The proposed network theorem also has remaining Lean graph interfaces, listed exactly in `COVERAGE.md`. The submission bundle is prepared for review, not represented as an already accepted formalization.
+
+## Continuation: shared oracle and stronger bound
+
+The transition rule was audited for all possible hidden query dependence. Its key includes the two ordered pairs, each pair's open/closed status via a sentinel, and every completed fork's frozen root. It contains no initial taxon labels, start-dependent forbidden set or witness history. All forgotten vertices have greater rank than every remaining active token, so they cannot constrain a future continuation. Thus the same memoized value is valid for every query reaching that state.
+
+This gives **O(v⁴) total recognition**, with O(n²) LCA preprocessing and O(n⁴) constraint construction. The prototype uses a shared dictionary and explicit stack, and the revised exact checks pass. A full graph-to-Lean bridge remains a separate partial formalization task; no finite-model theorem was relabeled as that graph theorem.
+
+## Completed independent review of the strengthened algorithm
+
+The root agent independently reviewed the shared-state sufficiency and forgotten-rank invariant, explicit-stack transitions, O(n²) LCA recurrence in nested depth order, and deepest-two-LCAs branch extraction. It found no blocker and reran the complete revised suite with matching totals: 336 networks, 14,112 quartet queries, 86,579 shared states, 4,704 LCA-versus-path comparisons, 353,808 rotations, 801 orders, 140 obstructions and 48 family members. The additional 2,409-vertex example visited 1,207 states and passed.
+
+No new Lean interfaces were closed during this continuation. The 22 targets and the Partial formalization status are unchanged; the strengthened O(v⁴) algorithm has the manuscript proof, executable checks and this completed independent review.

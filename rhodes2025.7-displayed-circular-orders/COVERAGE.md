@@ -2,10 +2,12 @@
 
 All listed Lean proofs are complete **source drafts, uncompiled**. This document separates the exact finite-model targets from the remaining graph interfaces. The paper makes the same distinction in Section 7.
 
+**Question status: Claimed. Formalization status: Partial.** The stronger O(v⁴) total recognition bound uses a shared, query-independent state table; its amortized proof and indexed tree lookup are currently handwritten and implemented.
+
 | Paper statement | Exact source declarations | Boundary |
 |---|---|---|
 | Lemma 2.1, switching iff disjoint forks | None | Handwritten proof from literal DAG parent choices; independent switching checks. |
-| Proposition 2.2, O(v⁴) four-token oracle | None | Handwritten rank invariant and completeness proof; implemented directly. |
+| Proposition 2.2, O(v⁴) total oracle for every quartet | None | Handwritten rank invariant, completeness and query-independence proof; one shared memo table with explicit stack. |
 | Lemma 3.1, split circularity iff quartet compatibility | None | Handwritten standard tree argument. |
 | Lemma 3.2, literal restriction commutes with rotation | `Tree.prune_word` | Actual recursive binary-tree pruning, including suppression of unary survivors. |
 | Theorem 3.3, rotation-to-XOR reduction | `Tree.four_shape`, `finite_rotation_table`, `four_rotation`, `rotation_reduction`, `anchored_rotation_reduction` | Valid checks mean actual pruning to four distinct labeled leaves; they do not assume the output equations are correct. |
@@ -18,7 +20,7 @@ All listed Lean proofs are complete **source drafts, uncompiled**. This document
 | Proposition 5.3, parameter-uniform converse | `bernoulli_survival`, `concentrated_violation`, `explicit_violation` | Exact algebraic bound, including the −3/2 margin. Network length and parameter specialization and continuity are handwritten. |
 | Proposition 5.4, deterministic error decoding | `four_sum_error`, `robust_absence_test` | Exact inequalities with the same hypotheses and constants as the paper. |
 | Proposition 6.1, literal unbounded-level family | None | Handwritten construction, switching reduction, unique order, and K₃,₃ cofacial obstruction. Finite degree/count/deletion-connectivity/order checks. |
-| Theorem 1.2, full graph recognition/count theorem | Combination of the above | Its finite rotation/count core is in Lean. The whole theorem is **not** represented as a Lean DAG theorem, and is not advertised as one. |
+| Theorem 1.2, O(v⁴) full graph recognition/count theorem | Combination of the above | Its finite rotation/count core is in Lean. Shared-state accounting and the O(n²) LCA table are handwritten. The whole theorem is **not** represented as a Lean DAG theorem. |
 
 The manuscript numbers the displayed-tree order-set definition as Definition 1.1; the main theorem is Theorem 1.2. The Palomar metadata targets the 22 exact finite statements, rather than assigning a graph theorem name to an abstract Boolean model.
 

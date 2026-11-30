@@ -27,7 +27,7 @@ displayed-tree recognition, exact ambiguity, and positive mixtures}
 \begin{abstract}
 A binary phylogenetic network may have exponentially many displayed trees.
 We compute all circular orders common to those trees directly from its directed acyclic graph.
-For a network with $n$ taxa and $v$ vertices, a four-token quartet oracle and a signed graph on $n-2$ tree vertices give an $O(n^4v^4)$ recognition algorithm, an obstruction when no order exists, and exactly $2^{c-1}$ orders when the signed graph has $c$ components.
+For a network with $n$ taxa and $v$ vertices, a shared four-token quartet oracle and a signed graph on $n-2$ tree vertices give an $O(v^4)$ recognition algorithm, an obstruction when no order exists, and exactly $2^{c-1}$ orders when the signed graph has $c$ components.
 This supplies an explicit, parameter-independent extension of blob order to networks without outer-labeled planar embeddings.
 On its domain, the complete order set equals the Kalmanson order set of every strictly positive displayed-tree mean distance.
 Conversely, a fixed order works for every positive displayed-tree parameter choice precisely when it is common to the displayed trees.
@@ -35,6 +35,12 @@ We give finite-error support recovery and a literal family of non-outer-labeled-
 The algorithm combines classical circular-split and tree-layout ideas with an implicit network quartet representation; these ingredients are credited separately.
 An uncompiled Lean draft covers the literal tree restriction and rotation reduction, component ambiguity, reflection quotient, and four-point mixture algebra. The graph oracle and graph-to-model bridge have handwritten proofs and independent finite checks.
 \end{abstract}
+
+\paragraph{Status.}
+\textbf{Question status: Claimed. Formalization status: Partial.}
+The manuscript proposes a complete mathematical answer to the existential request for a meaningful extension beyond outer-labeled planarity: it gives an extension, proves agreement on the original class, recognizes its full domain, and establishes its parameter-uniform data meaning.
+The graph arguments remain handwritten; only the stated finite tree and algebraic targets have complete, uncompiled Lean source proofs.
+No kernel verification or independent human acceptance is claimed.
 
 \section{The extension and the recognition theorem}
 
@@ -65,7 +71,7 @@ For a blob, use one representative taxon from each of its taxon blocks and apply
 Different representatives of a block change only the paths and attached subnetworks outside the blob, which reduce to pendant paths on these representatives. Thus the blob definition is independent of the representatives. It addresses the circular order of blocks; it does not infer an explicit embedding of the blob.
 
 \begin{theorem}[Recognition and complete ambiguity]\label{thm:main}
-Let $N$ have $n\ge4$ taxa and $v$ vertices. One can compute, in $O(n^4v^4)$ time and $O(v^4+n^4)$ space, a signed multigraph $G_N$ on the $n-2$ internal vertices of one displayed unrooted tree such that:
+Let $N$ have $n\ge4$ taxa and $v$ vertices. One can compute, in $O(v^4)$ time and space, a signed multigraph $G_N$ on the $n-2$ internal vertices of one displayed unrooted tree such that:
 \begin{enumerate}
 \item $\CC(N)$ is nonempty exactly when the edge equations of $G_N$ are consistent over $\F$.
 \item If inconsistent, an odd-parity closed walk certifies failure. Each edge is labeled by a displayed quartet; its display can be checked by the quartet oracle, or certified by two directed forks.
@@ -98,8 +104,8 @@ In a switching tree displaying $ab\mid cd$, the undirected paths $a$--$b$ and $c
 Conversely, within one fork no hybrid needs two incoming arcs, because the paths are internally disjoint and diverge at a tree vertex. The two forks are disjoint, so their parent requirements are compatible. Select those parents and any parent at every other hybrid. The result is a spanning rooted arborescence before pruning: following parents reaches the unique root because the graph is acyclic. Both forks survive pruning. Their disjoint undirected leaf-to-leaf paths imply the quartet $ab\mid cd$. The paths connecting the fork roots to the root need not be disjoint.
 \end{proof}
 
-\begin{proposition}[Four-token oracle]\label{prop:oracle}
-Disjoint forks for four specified distinct leaves can be recognized in $O(v^4)$ time and space in a binary rooted DAG. A witness can be recovered within the same bound.
+\begin{proposition}[Shared four-token oracle]\label{prop:oracle}
+The disjoint-fork answers for \emph{all} four-leaf queries in a binary rooted DAG can be computed in $O(v^4)$ total time and space. A witness for an affirmative query can be recovered in $O(v)$ further time.
 \end{proposition}
 \begin{proof}
 Choose a strictly increasing topological rank along arcs.
@@ -115,10 +121,12 @@ This proves soundness, including collisions with previously traversed paths.
 
 For completeness, follow any disjoint witness forks backwards. Until a pair meets, an active token at its prescribed fork root cannot be the greatest-rank active token: its unfinished mate is strictly below that root in the directed fork and therefore has greater rank. Consequently the search can follow the witnesses until both pairs close. No prescribed step encounters a forbidden collision.
 
-There are at most $(v+1)^4$ states, including the two closed-pair sentinels. Each has at most two transitions, since indegree is at most two. Every transition decreases the sum of active ranks or closes a pair, so there is no state cycle. Memoization gives the stated bounds. Store one successful next state to recover the four paths. This is the usual DAG frontier principle specialized to two forks with initially unspecified meeting roots.
+There are at most $(v+1)^4$ states, including the two closed-pair sentinels. Each has at most two transitions, since indegree is at most two. Every transition decreases the sum of active ranks or closes a pair, so there is no state cycle.
+Crucially, the recurrence uses only the four stored positions: the indices retain pair identity, a sentinel records a closed pair, and its first position retains the frozen root. It does not refer to the initial taxa or to any query-specific forbidden set. The invariant shows why different past paths reaching the same state do not affect any continuation: every forgotten vertex has rank greater than every remaining active position.
+Consequently a \emph{single} memo table serves all queries. Each state is evaluated at most once in total, and there are only $3\binom n4=O(v^4)$ query initializations. This proves the total bound. An explicit stack evaluates the acyclic recurrence. Store one successful next state to recover the four paths; each of four tokens makes at most $v-1$ moves, giving $O(v)$ witness time. This is the usual DAG frontier principle specialized to two forks with initially unspecified meeting roots.
 \end{proof}
 
-The prototype uses this search verbatim. Its returned negative certificate is a signed closed walk with quartet labels; rerunning the oracle verifies those labels. Recovering explicit path witnesses is optional and is not currently exported by the command-line interface.
+The prototype uses one shared table and an explicit search stack. Its returned negative certificate is a signed closed walk with quartet labels; rerunning the oracle verifies those labels. Recovering explicit path witnesses is optional and is not currently exported by the command-line interface.
 
 \section{Literal tree rotations and quartet equations}\label{sec:rotations}
 
@@ -189,9 +197,11 @@ Summing edge equations around a closed walk gives zero on the left, so an odd pa
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-Choose one switching and its tree in $O(v)$ time. For each four-set compute $q_0,u_A,v_A,m_0$, and use Proposition~\ref{prop:oracle} for the two possible nonbase topologies.
+Choose one switching, prune its tree, and root it at the distinguished leaf. Precompute the depth and least common ancestor (LCA) of every pair of tree vertices in $O(n^2)$ time: in increasing-depth row and column order, the LCA of unequal $u,w$ is the previously computed LCA of the deeper vertex's parent and the other vertex. Equal vertices have themselves as LCA. The prototype's elementary pruning step takes at most $O(v^2)$ time.
+For a four-set, the unweighted distances from this table determine $q_0$ by the four-point rule in constant time. Among its six pairwise LCAs, the two deepest distinct vertices are $u_A,v_A$: the third possible LCA is the root of the induced rooted four-leaf tree, which is suppressed on unrooting, or is the distinguished leaf itself if it belongs to the four-set. The other two are the retained branch vertices. Thus their lookup also takes constant time. Reference positions of the four leaves determine $m_0$ in constant time.
+Use the single shared oracle table of Proposition~\ref{prop:oracle} for the two possible nonbase topologies on each four-set.
 By Lemma~\ref{lem:quartets}, being compatible with all the trees is exactly satisfying all the displayed-quartet tests. Theorem~\ref{thm:rotation} turns those literal tests into the signed graph equations. Lemma~\ref{lem:anchor} supplies every candidate order, while Theorem~\ref{thm:affine} and the same lemma identify its exact reflection quotient. This proves existence, the obstruction, and the count.
-There are at most $2\binom n4$ signed edges. Each quartet search takes $O(v^4)$ time; its workspace can be reused. All remaining work fits within the stated bounds. Enumerate component bits with one fixed and traverse the tree to output the corresponding word in $O(n)$ time.
+There are at most $2\binom n4$ signed edges. The entire collection of quartet searches takes $O(v^4)$ time and space, and the signed graph construction and solution take $O(n^4)$ more. Since $n\le v$, the total is $O(v^4)$. Enumerate component bits with one fixed and traverse the tree with an explicit stack, appending each leaf once, to output the corresponding word in $O(n)$ time.
 \end{proof}
 
 \begin{corollary}[Agreement with outer-labeled planar blob order]\label{cor:extension}
@@ -329,11 +339,12 @@ Lemma~\ref{lem:fork}; Proposition~\ref{prop:oracle}; graph theorem and family & 
 \end{tabular}
 \end{center}
 
-The standard-library Python implementation was compared with independent switching enumeration on 336 fixed-seed networks: 14,112 oracle queries, 353,808 literal rotation assignments, and the complete circular-order sets. It also checked 48 members of $B_{m,L}$, for $3\le m\le8$, $1\le L\le8$, including single-block connectivity, counts and order uniqueness. These finite checks support the implementations, rather than replacing the proofs.
+The standard-library Python implementation was compared with independent switching enumeration on 336 fixed-seed networks: 14,112 oracle queries, 353,808 literal rotation assignments, and the complete circular-order sets. Its 4,704 indexed quartet/branch queries were compared with independent path extraction. Shared memoization evaluated 86,579 states in total across that test collection; repeated queries evaluated no new states. A 2,409-vertex example required a 1,207-state search and checked the explicit-stack implementation beyond ordinary recursion depth. The suite also checked 48 members of $B_{m,L}$, for $3\le m\le8$, $1\le L\le8$, including single-block connectivity, counts and order uniqueness. These finite checks support the implementations, rather than replacing the proofs.
 
 Remaining tasks before a fully formal or journal-reviewed result are compilation and repair of any elaboration issues, formal graph/DAG interfaces for the oracle and its runtime, and independent mathematical and novelty review.
 The wider problem of classifying all nonplanar networks from the full range of genomic models remains open. We do not infer that a local bound of two displayed quartets on each four-set is sufficient for a common circle; the algorithm checks the full signed system.
 
+\clearpage
 \begin{thebibliography}{9}
 \bibitem{rhodes} J.~A. Rhodes, H.~Ba\~nos, J.~Xu and C.~An\'e.
 Identifying circular orders for blobs in phylogenetic networks.

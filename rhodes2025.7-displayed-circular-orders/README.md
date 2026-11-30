@@ -2,9 +2,17 @@
 
 Research draft for **rhodes2025.7**, extending blob circular order beyond the outer-labeled planar case. Reference layout: `fischer2025-perfect.3-fixing-taxon-extremum`.
 
+## Status: Claimed mathematics; Partial formalization
+
+**Claimed** is the status of the original question. It asks whether a meaningful extension exists; the manuscript supplies one, proves agreement with the authors' order on the original class, gives a recognizer for its domain, and identifies its positive-distance meaning. This is a proposed mathematical resolution supported by the stated proofs and reviews, awaiting independent human and novelty review.
+
+**Partial** is the status of the Lean formalization. Its 22 finite tree and algebraic targets have complete source proofs; the graph oracle, graph/model interfaces and explicit family remain handwritten. The source has not been compiled. The distinction is also recorded in the manuscript and Palomar metadata.
+
 ## Result
 
-Given an arbitrary rooted binary phylogenetic DAG with **n taxa and v vertices**, the algorithm recognizes whether **all displayed trees have a common circular order** in **O(n⁴v⁴) time**, without enumerating switchings. A signed graph on the **n − 2 internal vertices** of one displayed tree describes every order. If it is consistent and has **c components**, there are exactly **2^(c − 1)** orders modulo reflection. If it is inconsistent, the implementation returns an odd-parity closed-walk obstruction with displayed-quartet labels.
+Given an arbitrary rooted binary phylogenetic DAG with **n taxa and v vertices**, the algorithm recognizes whether **all displayed trees have a common circular order** in **O(v⁴) total time and space**, without enumerating switchings. A signed graph on the **n − 2 internal vertices** of one displayed tree describes every order. If it is consistent and has **c components**, there are exactly **2^(c − 1)** orders modulo reflection. If it is inconsistent, the implementation returns an odd-parity closed-walk obstruction with displayed-quartet labels.
+
+The quartet recurrence depends only on its four current/frozen token positions, including pair identities and completion sentinels. **One memo table serves all quartet queries.** An O(n²) LCA table supplies each base-tree quartet and its two branch vertices in constant time; the resulting O(n⁴) signed constraints fit within the O(v⁴) total bound.
 
 The order set agrees with the original authors' order for outer-labeled planar blobs. When nonempty, it equals the Kalmanson order set of **every strictly positive displayed-tree mean distance**. Conversely, a fixed order works for every positive displayed-tree parameter choice exactly when every displayed tree admits it. The paper gives a finite-error support-recovery bound and explicit blobs of arbitrarily large level, without outer-labeled planar embeddings, with a unique order.
 
@@ -34,9 +42,9 @@ python3 checks/audit_sources.py
 
 An input JSON object has `vertices` (numbered 0 through v − 1), `edges` (directed pairs), and `leaves` (vertex-to-distinct-label map). The example has six taxa and five hybrids in one blob. Successful output gives one order, its exact ambiguity count, and the component-flip rule for all orders. Unsuccessful output gives the signed obstruction. The program accepts a supplied graph; it does not estimate one from sequences.
 
-The prototype uses recursive memoization, so unusually long DAG paths can reach Python's recursion limit even when the number of visited states is small. An explicit-stack implementation removes that implementation limit without changing the algorithm or its bound. No large-network performance claim is made.
+The prototype uses an explicit search stack and a shared memo table. Its tree-word traversal is also iterative and appends each leaf once. It was checked on a 2,409-vertex example requiring 1,207 search states, beyond ordinary Python recursion depth. No large-network performance benchmark is claimed.
 
-The exhaustive verification uses seed 9041 and checks 336 networks, 14,112 quartet-oracle answers, 353,808 literal rotation cases, complete order sets totaling 801 orders, 140 odd certificates and 48 explicit non-outer-labeled planar family members. The parent agent independently reran these checks.
+The exhaustive verification uses seed 9041 and checks 336 networks, 14,112 quartet-oracle answers, 4,704 LCA-indexed quartet extractions, 353,808 literal rotation cases, complete order sets totaling 801 orders, 140 odd certificates and 48 explicit non-outer-labeled planar family members. Shared memoization evaluates 86,579 states across this collection; repeat queries evaluate no additional states. The parent agent independently reran the complete revised suite, including the additional lookup/cache/long-path checks, and reproduced every total.
 
 ## Palomar preparation
 
