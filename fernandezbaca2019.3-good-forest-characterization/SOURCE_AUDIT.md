@@ -30,3 +30,13 @@ Queries included the exact original title; `semi-universal spanning forest`; `sp
 - The binary MST construction is a snapshot algorithm. Rebuilding it at every iteration can be expensive.
 - Counting marked internal vertices and counting marked leaves have additive complementary objectives; approximation ratios do not automatically transfer.
 - The Lean draft proves the finite graph equivalences, not a machine model of NP-completeness or the actual BuildNT implementation.
+
+## 2026-11-30 full-run extension
+
+Re-read the original Sections 3.3, 4.1, 4.2, 7 and 8. Two-taxon inputs are valid for BuildNT, but the strengthened obstruction now uses rooted triples `(x_i y_i)|z` and nontrivial IDPP columns with two ones and a zero. It survives the stated preprocessing and forces zero good vertices at every nonterminal batch. This is a negative existence answer under every positive-fraction interpretation of “good”.
+
+The new binary online reduction uses the **published** decremental minimum-spanning-forest theorem, not a new dynamic graph data structure: Holm, de Lichtenberg, and Thorup, JACM 48 (2001), 723–760, Theorem 6, DOI https://doi.org/10.1145/502090.502095, primary PDF https://u.cs.biu.ac.il/~rodittl/p723-holm.pdf. That theorem includes initialization and all deletions in `O(m log² n)`. The new application identifies the exact marked-leaf objective with edge costs, shows each parent edge has lifecycle `0 -> w(parent) -> deleted`, and uses only deletions in a constant-size copy gadget. The binary full-run bound is therefore `O(M log² M)`.
+
+Also re-read Bernardini–Bonizzoni–Gawrychowski's primary PDF https://ir.cwi.nl/pub/31064/31064.pdf. Its component forests need not be subgraphs of the original graph (Section 2), and it does not optimize the marked-leaf objective. General MSF and offline reverse-time connectivity are established background, not novelty claims. Search terms included exact original title, “BuildNT HDT(0) spanning forest”, “good spanning forests phylogenetic”, and “dynamic maximum leaf degree two”.
+
+Status is now **Claimed** for the precise negative-existence / binary-maintenance / general-hardness results. The previous static-only maintenance limitation is superseded. The HDT(0) scan bound and empirical explanation remain separate questions `.1` and `.2`. The final package identifies all formalization boundaries explicitly.

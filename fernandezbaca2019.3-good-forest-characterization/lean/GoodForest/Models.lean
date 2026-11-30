@@ -65,4 +65,46 @@ def linkGraph (H : SimpleGraph V) (a b : I → V) (B : Finset I) : SimpleGraph V
 
 
 end BinaryModel
+
+inductive TripleVertex (I : Type*)
+  | anchor
+  | root (i : I)
+  | cherry (i : I)
+  | left (i : I)
+  | right (i : I)
+  deriving DecidableEq
+
+/-- The display graph of the compatible rooted triples `(x_i y_i)|z`. -/
+def tripleProfile (I : Type*) : SimpleGraph (TripleVertex I) where
+  Adj u v := match u, v with
+    | .anchor, .root _ => True
+    | .root _, .anchor => True
+    | .root i, .cherry j => i = j
+    | .cherry i, .root j => i = j
+    | .cherry i, .left j => i = j
+    | .left i, .cherry j => i = j
+    | .cherry i, .right j => i = j
+    | .right i, .cherry j => i = j
+    | _, _ => False
+  symm := by intro u v; cases u <;> cases v <;> simp_all [eq_comm]
+  loopless := by intro u; cases u <;> simp
+
+/-- The graph after deleting all triple roots, retaining isolated vertices. -/
+def tripleAfter (I : Type*) : SimpleGraph (TripleVertex I) where
+  Adj u v := match u, v with
+    | .cherry i, .left j => i = j
+    | .left i, .cherry j => i = j
+    | .cherry i, .right j => i = j
+    | .right i, .cherry j => i = j
+    | _, _ => False
+  symm := by intro u v; cases u <;> cases v <;> simp_all [eq_comm]
+  loopless := by intro u; cases u <;> simp
+
+def tripleBranch (i : I) (v : TripleVertex I) : Prop :=
+  match v with
+  | .cherry j => j = i
+  | .left j => j = i
+  | .right j => j = i
+  | _ => False
+
 end GoodForest

@@ -3,9 +3,9 @@
 Project path: `fernandezbaca2019.3-good-forest-characterization/lean`.
 
 The independent Challenge and Solution use namespace `GoodForestChallenge`.
-There are **12 targets**, listed in the Comparator configuration and v0.4
+There are **26 targets**, listed in the Comparator configuration and v0.4
 metadata. `checks/theorem-map.json` maps every target to one of the manuscript's
-six numbered results.
+eight numbered finite results and the explicit parent-edge bridge.
 
 This package is prepared for submission. No external submission or acceptance
 has occurred. The proofs were reviewed as source drafts; they have not been
@@ -15,6 +15,7 @@ compiled or kernel-verified.
 
 ```sh
 python3 checks/verify.py
+python3 checks/verify_dynamic.py
 python3 checks/static_audit.py
 cd docs
 pdflatex -interaction=nonstopmode -halt-on-error paper.tex
@@ -47,10 +48,4 @@ separate from the supplied proof library and Solution.
 
 ## Scope and attribution
 
-**Partial** for `fernandezbaca2019.3`. The numbered graph results include actual
-component contraction, the exact binary connector count, weighted pruning and
-the star-profile Set Cover equivalence. The full BuildNT program, its dynamic
-maintenance bound, machine-based complexity classes and greedy MST program
-refinement are outside formal scope. The general leaf characterization and
-common-anchor reduction are established results of Rahman–Kaykobad and
-Li–Toulouse, explicitly credited in the manuscript and source audit.
+**Claimed** for the precise positive-fraction obstruction, binary optimum-maintenance reduction, and general hardness answer to `fernandezbaca2019.3`. The mathematical proof draft includes actual graph costs and forest minimizers, rooted-triple obstructions, and exact finite copy optimization and monotonicity. Simple-gadget cut/contraction, BuildNT lifecycle, and the published HDT decremental MSF runtime are paper arguments rather than program-refinement theorems. The general leaf characterization and common-anchor reduction are established results of Rahman–Kaykobad and Li–Toulouse, explicitly credited. Questions `.1` and `.2` are not claimed solved.

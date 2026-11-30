@@ -29,7 +29,7 @@ for path in (root / "lean/GoodForest").glob("*.lean"):
 for name, signature in challenge.items():
     assert library[name] == signature, name
 assert set(re.findall(r"^import (.+)$", (pal / "Challenge.lean").read_text(), re.M)) == {
-    "GoodForest.Defs", "GoodForest.Models"}
+    "GoodForest.Defs", "GoodForest.Models", "GoodForest.DynamicDefs"}
 report = {
     "status": "passed", "matched_targets": len(challenge),
     "proof_placeholders": 0, "lean_compilation": "not run",

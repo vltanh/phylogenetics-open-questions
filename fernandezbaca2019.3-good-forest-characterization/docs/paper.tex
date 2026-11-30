@@ -4,7 +4,7 @@
 \newtheorem{theorem}{Theorem}
 \newcommand{\cost}{\operatorname{cost}}
 \newcommand{\cc}{\operatorname{cc}}
-\title{Good spanning forests in phylogenetic compatibility:\\a static characterization and its limits}
+\title{Good spanning forests in phylogenetic compatibility:\\exact binary maintenance and its limits}
 \author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
 \date{29 November 2026}
 \usepackage{lmodern}
@@ -20,10 +20,16 @@ $B$ for which deleting $S\setminus B$ leaves a connected graph. For marked
 degree at most two this gives a minimum-spanning-tree algorithm, with optimum
 number of marked leaves $|S|-\cc(G-S)+1$. The established Set Cover reduction
 is realized by compatible rooted-star profiles: exact static optimization is
-already NP-hard for input stars of outdegree at most four. Compatible binary
-profiles can force every marked root to be internal. The original question is
-\textbf{Partial}: the empirical phenomenon and the total cost of maintaining
-good forests over a full execution remain unresolved. Generic graph
+already NP-hard for input stars of outdegree at most four. For binary profiles,
+exact online maintenance throughout BuildNT takes
+$O(M_{\mathcal P}\log^2 M_{\mathcal P})$ total time: a monotone edge-cost
+encoding reduces the problem to a published decremental minimum-spanning-forest
+algorithm. Compatible rooted triples force zero marked leaves at every
+nonterminal batch, including after PPSS preprocessing. The original question is
+\textbf{Claimed}, with a precise interpretation: its informal positive-fraction
+objective has no universal
+guarantee, and this optimized algorithm does not analyze the original
+HDT(0) replacement-search behavior. Generic graph
 characterizations and hardness reductions are explicitly attributed to prior
 work. Complete Lean proof-script drafts establish the graph equivalences and
 finite reduction, without assuming these bridges as hypotheses.
@@ -51,7 +57,7 @@ Li and Toulouse \cite[Theorem~1.3]{LT} restate the exact connector
 characterization and \cite[Theorem~2.1]{LT} give the common-anchor Set Cover
 reduction used below. We claim neither as a new graph theorem. Our use is
 their explicit translation to valid compatible phylogenetic profiles, an
-exact binary snapshot algorithm, and a precise boundary on the 2019 question.
+exact binary maintenance reduction, and a precise boundary on the 2019 question.
 Bernardini, Bonizzoni and Gawrychowski \cite{BBG} subsequently give an optimal
 $O(nm)$ algorithm for IDPP; that different algorithm does not supply an
 analysis of the particular HDT(0) forests in \cite{FL}.
@@ -226,6 +232,9 @@ formalized; a machine-based theory of NP-completeness is not.
 For every positive integer $m$ there is a compatible profile of $m$ binary
 two-taxon trees for which every semi-universal root is internal in every
 spanning tree of the initial display graph.
+Moreover a compatible profile of $m$ rooted triples forces every semi-universal
+internal vertex to be internal in every spanning forest at every nonterminal
+BuildNT batch. Its nontrivial IDPP columns have the same obstruction under PPSS.
 \end{theorem}
 \begin{proof}
 Take $A_i=\{x_i\}$ for $m$ distinct taxa. A cover must contain every set.
@@ -233,17 +242,139 @@ By Theorem~\ref{thm:cover}, every root is internal. Equivalently, the
 display graph itself is a tree consisting of the $m$ paths $z,r_i,x_i$.
 Each input tree has exactly two children at its root and is binary in the
 source's definition.
+For the stronger assertion take distinct taxa $z,x_i,y_i$ and triples
+$(x_i y_i)\mid z$. Their display graph has edges
+$zr_i,r_iq_i,q_ix_i,q_iy_i$. It is connected with $4m+1$ vertices and $4m$
+edges and is a tree. Every initial root $r_i$ is semi-universal and has
+degree two. After their deletion, the nontrivial components are cherries
+on $q_i,x_i,y_i$; each $q_i$ is semi-universal with forest degree two.
+Subsequent components are taxa. For PPSS use column $i$ with ones at $x_i,y_i$,
+a zero at $z$, and unknown states elsewhere. Each column has two ones and
+a zero, so survives the source's trivial-column rule. Its ones graph is the
+union of these cherries. Disjoint two-taxon clusters give a compatible
+completion. The Lean draft proves the actual triple roots and post-root
+cherry parents cannot be leaves of any witnessing spanning forest.
 \end{proof}
 
+\section{Exact online maintenance for binary profiles}
+A spanning forest is an acyclic subgraph with the same connected components
+as its ambient graph. All costs below are nonnegative integers; rational
+costs can be scaled. Define
+\[
+ c_S(xy)={\bf1}_{x\in S}w(x)+{\bf1}_{y\in S}w(y),\qquad
+ W_S(F)=\sum_{xy\in E(F)}c_S(xy).
+\]
+
+\begin{theorem}[Weighted forest identity]\label{thm:dynamic}
+Let $S$ consist of vertices of graph degree two in a finite graph $G$.
+For every spanning forest $F$ of $G$,
+\[
+ W_S(F)=\sum_{s\in S}w(s)+\sum_{s\in I_S(F)}w(s).
+\]
+Consequently the minimum-cost spanning forests for edge costs $c_S$ are
+exactly the forests minimizing the weighted internal marked set. With unit
+weights they maximize the number of marked leaves.
+\end{theorem}
+\begin{proof}
+Count each edge's marked endpoint incidences to obtain
+$W_S(F)=\sum_{s\in S}w(s)\deg_F(s)$. A marked vertex has a neighbor in
+$G$, and preserved connectivity gives it a neighbor in $F$. Since $F\subseteq G$,
+its forest degree is one or two. Splitting these cases proves the identity.
+Adding the common constant preserves every comparison between forests.
+Independence is not needed for this identity; it applies to BuildNT's
+semi-universal set in particular.
+\end{proof}
+
+\paragraph{Finite copy model.}
+For a current graph $G$, let $B$ be a set of edges whose costs have already
+been activated and let $w_e\ge0$ be a fixed eventual cost for each edge.
+A copy choice on a spanning forest $F$ chooses cheap or expensive for each
+of its actual edges. Cheap costs zero and is allowed only outside $B$;
+expensive costs $w_e$ and is always allowed. The projected forest is $F$.
+
+\begin{theorem}[Exact copy optimization and monotonicity]\label{thm:copies}
+For each actual spanning forest $F$, the minimum allowed copy cost is
+$\sum_{e\in F\cap B}w_e$, attained by choosing expensive exactly on $B$.
+A forest minimizes this expression over all spanning forests exactly when
+its cheapest copy choice minimizes cost over all allowed forest/copy pairs.
+If the surviving edge set $A$ decreases and the historical activated edge
+set $B$ increases, the available labeled copies
+\[
+ (A\times\{\mathrm{expensive}\})\ \cup\
+ ((A\setminus B)\times\{\mathrm{cheap}\})
+\]
+only decrease. Adding one to every selected edge cost increases the cost
+by the number of selected edges.
+\end{theorem}
+\begin{proof}
+Every activated edge must pay its eventual cost. Every other contribution
+is nonnegative; choosing its cheap copy attains zero. Sum these inequalities
+and compare forests in both directions using their cheapest copy choices.
+The inclusion between available-copy sets follows from $A'\subseteq A$ and
+$B\subseteq B'$. The final assertion follows by summing $1+c(e)$.
+\end{proof}
+
+\paragraph{Actual graph implementation of the copies.}
+Two parallel copies give exactly this model: a forest cannot contain both
+parallel edges, and forgetting copy labels preserves acyclicity and spanning
+components. Conversely any forest/copy choice lifts to such a forest.
+If a simple graph interface is required, replace each original edge $uv$
+by a cheap direct edge of cost $1$, together with the path
+$u,a_e,v$ of costs $1+w_e,0$, with a private vertex $a_e$.
+The zero edge is the unique cheapest edge across the cut $\{a_e\}$ and is
+therefore in every minimum spanning forest. Contracting all these forced
+edges gives the parallel-copy model with one added to each selectable cost.
+Every projected spanning forest has $|V(G)|-\cc(G)$ edges, so this addition
+is a constant and does not change the optimum. To activate a cost, delete
+its cheap direct edge. To delete an original edge, remove its remaining
+gadget edges and ignore the isolated auxiliary vertex. The gadget argument
+uses the standard MSF cut property; its graph contraction is a paper proof,
+while the exact copy-cost and monotonicity algebra is in the Lean draft.
+
+\paragraph{BuildNT lifecycle and total bound.}
+Every display edge has a unique parent in an input tree. While that edge
+survives, its child cannot be semi-universal: an ancestor remains in that
+input tree's position. A semi-universal internal vertex remains eligible
+until processed, since components split and never merge. Thus each live edge
+has cost zero until its parent becomes semi-universal, then cost $w$ of that
+parent until deletion. At a nonterminal binary batch these are precisely
+the edge costs of Theorem~\ref{thm:dynamic}. The historical activation set
+only grows, including edges whose parents have since been deleted.
+
+The expanded graph has at most $|V|+|E|$ vertices and $3|E|$ edges. Its entire
+update sequence consists of at most $3|E|$ deletions. Holm, de Lichtenberg,
+and Thorup's \emph{decremental} MSF theorem \cite[Theorem~6]{HDT} includes
+initialization and every deletion in $O(m\log^2 n)$ total time. It therefore
+maintains exactly optimal marked-leaf forests throughout binary BuildNT in
+$O(M_{\mathcal P}\log^2 M_{\mathcal P})$ total time, with no knowledge of
+future deletions. This invokes their published data structure, not their
+more expensive fully dynamic MSF theorem.
+
+Maintain the projected forest in Euler-tour trees using the constant number
+of edge changes from each MSF update. Weight activation does not change
+original connectivity. Expose a logical original-edge deletion to BuildNT
+only after its gadget updates finish; update semi-universal metadata only
+when an original component actually splits. The source's smaller-component
+bookkeeping still totals $O(M_{\mathcal P}\log M_{\mathcal P})$.
+The same reasoning applies before an incompatible profile terminates.
+The result assumes ordinary weight comparisons; large exact weights have
+their usual bit costs. Our checker rebuilds static MSFs to verify the
+reduction; it does not implement the published decremental data structure.
+
 \section{What remains open}
-Static optimization does not settle the cost of maintaining an optimal or
-approximately good forest over a whole BuildNT or PPSS execution. Computing
-core components anew at every position can repeatedly scan surviving
-vertices. Neither the snapshot formula nor an optimal IDPP algorithm from
-the literature implies a near-linear bound for this particular dynamic
-strategy. We also do not explain the observed distribution of forests
-produced by the source implementation. These are the outstanding parts of
-\texttt{fernandezbaca2019.3}; questions .1 and .2 are not claimed solved.
+Exact optimal binary forest maintenance is settled by the reduction above;
+unrestricted exact snapshot optimization remains NP-hard on compatible stars.
+The original word ``good'' has no numerical threshold, and the rooted-triple
+family excludes any unconditional positive-fraction guarantee.
+Our maintenance algorithm uses decremental MSF, not the particular HDT(0)
+strategy tested in the source. We do not bound that strategy's total scanned
+component sizes or explain its empirical distribution. Those are the distinct
+questions \texttt{fernandezbaca2019.1} and \texttt{.2}, neither claimed solved.
+We mark this answer \textbf{Claimed} for those precise negative-existence,
+binary-maintenance, and general-hardness results. ``Good'' was informal in
+the source; our counterexample rules out every positive marked-leaf fraction.
+No practical speed improvement is claimed from replacing the
+connectivity structure by this optimum-maintenance structure.
 
 \section{Lean correspondence and checks}
 The draft uses actual Mathlib \texttt{SimpleGraph} connectivity, spanning
@@ -269,15 +400,30 @@ Theorem~\ref{thm:count} & \texttt{core\_contraction\_iff},
 Theorem~\ref{thm:cover} & \texttt{star\_core\_iff\_cover},
 \texttt{star\_leaf\_budget\_iff\_cover}, \texttt{star\_cardinality\_reduction} \\
 Theorem~\ref{thm:zero} & \texttt{singleton\_profiles\_no\_good\_roots} \\
+ & \texttt{triple\_roots\_no\_good}, \texttt{triple\_cherries\_no\_good} \\
+Theorem~\ref{thm:dynamic} & \texttt{forest\_cost\_degree},
+\texttt{binary\_forest\_cost}, \texttt{binary\_forest\_minimizers} \\
+Theorem~\ref{thm:copies} & \texttt{copy\_cost\_lower\_bound},
+\texttt{cheapest\_copy\_cost}, \texttt{copy\_forest\_minimizers},
+\texttt{live\_copies\_antitone}, \texttt{shifted\_copy\_cost} \\
+Parent bridge & \texttt{parent\_edge\_cost}, \texttt{parent\_forest\_cost},\newline
+\texttt{parent\_copy\_binary\_minimizers} \\
 \bottomrule
 \end{tabular}
 \end{center}
 The phylogenetic identification of a root with its star-incidence vertex is
 explicit above; the Lean model is that actual graph, not a formal BuildNT
 program. The claimed mathematical scope is the finite graph equivalences
-in the table. The familiar greedy MST implementation,
-complexity terminology and whole-program running times are paper arguments
-with the stated boundaries.
+in the table. The greedy implementation, simple-gadget cut/contraction,
+BuildNT lifecycle, and invocation of the published decremental MSF runtime
+are paper arguments with the stated boundaries. New Lean results use actual
+graph forests and edge incidence sums; the copy model stores a choice on an
+actual original forest. The parent bridge encodes a live-edge frontier in
+which only the parent endpoint can be marked and proves its fixed eventual
+edge cost equals the marked-vertex edge cost. The top-down justification of
+that invariant is the paper's BuildNT semantics argument. No optimization
+equivalence is assumed as a theorem hypothesis. BuildNT and HDT are not
+formalized programs here.
 
 The independent checker enumerates all spanning trees of every connected
 simple graph on two through five vertices, for every eligible independent
@@ -287,6 +433,9 @@ These finite checks exercise the actual tree outputs; they do not replace
 the general proofs. The exact-rational solver accepts JSON and implements
 the quotient algorithm when marked degree is at most two, with an explicitly
 exponential connector-enumeration fallback otherwise.
+The extension compares 700 monotone weighted snapshots against exhaustive
+original spanning-forest optima, checking mandatory gadget edges, projection,
+cost offsets and optimum values. It also checks 100 rooted-triple families.
 
 \begin{thebibliography}{9}
 \bibitem{FL} D. Fern\'andez-Baca and L. Liu.
@@ -306,5 +455,10 @@ Incomplete Directed Perfect Phylogeny in Linear Time.
 \href{https://doi.org/10.1007/978-3-030-83508-8_13}{doi:10.1007/978-3-030-83508-8\_13}.
 \bibitem{GJ} M. R. Garey and D. S. Johnson.
 \emph{Computers and Intractability}. W. H. Freeman, 1979.
+\bibitem{HDT} J. Holm, K. de Lichtenberg and M. Thorup.
+Poly-logarithmic deterministic fully-dynamic algorithms for connectivity,
+minimum spanning tree, 2-edge, and biconnectivity.
+\emph{Journal of the ACM} 48 (2001), 723--760.
+\href{https://doi.org/10.1145/502090.502095}{doi:10.1145/502090.502095}.
 \end{thebibliography}
 \end{document}

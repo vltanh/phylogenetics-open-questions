@@ -43,7 +43,7 @@ def audit():
         assert challenge_signatures[name] == library[name], name
     assert set(config["theorem_names"]) == {
         x["lean"] for x in meta["alignment"]["statements"]}
-    assert re.findall(r"^import (.+)$", challenge, re.M) == ["GoodForest.Defs", "GoodForest.Models"]
+    assert re.findall(r"^import (.+)$", challenge, re.M) == ["GoodForest.Defs", "GoodForest.Models", "GoodForest.DynamicDefs"]
     assert re.findall(r"^import (.+)$", (ROOT / "lean/GoodForest/Defs.lean").read_text(), re.M) == ["Mathlib"]
     assert re.findall(r"^import (.+)$", (ROOT / "lean/GoodForest/Models.lean").read_text(), re.M) == ["GoodForest.Defs"]
     assert len(re.findall(r"\bsorry\b", strip_comments(challenge))) == len(expected)
@@ -51,15 +51,18 @@ def audit():
     assert (ROOT / "docs/paper.pdf").is_file(), "Final archive requires the rendered paper"
     checks = json.loads((ROOT / "checks/verification.json").read_text())
     assert checks["status"] == "passed"
+    dynamic_checks = json.loads((ROOT / "checks/dynamic-verification.json").read_text())
+    assert dynamic_checks["status"] == "passed"
     report = {
         "status": "pass", "targets": len(expected),
         "signature_alignment": "Library = Challenge = Solution",
         "independent_challenge": "canonical pure definitions only",
         "proved_source_holes_or_new_axioms": 0,
         "metadata_schema": "official v0.4: pass",
-        "paper_alignment": "all six numbered finite graph results; 12 statement entries",
+        "paper_alignment": "eight numbered finite graph/copy results; 26 statement entries",
         "pdf_present": True,
         "independent_checks": checks,
+        "dynamic_checks": dynamic_checks,
         "lean_compiled": False, "runtime_axiom_audit": False,
         "comparator_run": False, "nanoda_run": False,
     }

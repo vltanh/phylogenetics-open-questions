@@ -1,4 +1,5 @@
 import GoodForest.Contraction
+import GoodForest.Triples
 
 namespace GoodForestChallenge
 open GoodForest SimpleGraph
@@ -144,4 +145,104 @@ theorem binary_cost_pruning [Fintype V]
 
 end
 
+
+
+section
+noncomputable section
+local instance (P : Prop) : Decidable P := Classical.propDecidable P
+open scoped BigOperators
+variable {V : Type*} [Fintype V] [DecidableEq V]
+variable {G F : SimpleGraph V} {S : Finset V}
+
+theorem forest_cost_degree (S : Finset V) (w : V → ℕ) (F : SimpleGraph V) :
+    forestCost S w F = ∑ v ∈ S, w v * F.degree v := by
+  exact GoodForest.forest_cost_degree S w F
+
+theorem binary_forest_cost (hF : SpanningForest G F)
+    (hd : ∀ v ∈ S, G.degree v = 2) (w : V → ℕ) :
+    forestCost S w F = (∑ v ∈ S, w v) + internalCost S w F := by
+  exact GoodForest.binary_forest_cost hF hd w
+
+theorem binary_forest_minimizers (hF : SpanningForest G F)
+    (hd : ∀ v ∈ S, G.degree v = 2) (w : V → ℕ) :
+    (∀ T, SpanningForest G T → forestCost S w F ≤ forestCost S w T) ↔
+      (∀ T, SpanningForest G T → internalCost S w F ≤ internalCost S w T) := by
+  exact GoodForest.binary_forest_minimizers hF hd w
+
+theorem cheapest_copy_allowed (marked : Sym2 V → Prop) (F : SimpleGraph V) :
+    CopyAllowed marked (cheapestCopy marked) F := by
+  exact GoodForest.cheapest_copy_allowed marked F
+
+theorem cheapest_copy_cost (marked : Sym2 V → Prop) (w : Sym2 V → ℕ)
+    (F : SimpleGraph V) :
+    copyCost w (cheapestCopy marked) F = currentCost marked w F := by
+  exact GoodForest.cheapest_copy_cost marked w F
+
+theorem copy_cost_lower_bound (marked : Sym2 V → Prop) (w : Sym2 V → ℕ)
+    (q : Sym2 V → Bool) (F : SimpleGraph V) (hq : CopyAllowed marked q F) :
+    currentCost marked w F ≤ copyCost w q F := by
+  exact GoodForest.copy_cost_lower_bound marked w q F hq
+
+theorem copy_forest_minimizers (marked : Sym2 V → Prop) (w : Sym2 V → ℕ)
+    (hF : SpanningForest G F) :
+    (∀ T, SpanningForest G T → currentCost marked w F ≤ currentCost marked w T) ↔
+      (∀ T, SpanningForest G T → ∀ q, CopyAllowed marked q T →
+        copyCost w (cheapestCopy marked) F ≤ copyCost w q T) := by
+  exact GoodForest.copy_forest_minimizers marked w hF
+
+theorem live_copies_antitone {A A' S S' : Finset (Sym2 V)}
+    (ha : A' ⊆ A) (hs : S ⊆ S') : liveCopies A' S' ⊆ liveCopies A S := by
+  exact GoodForest.live_copies_antitone ha hs
+
+theorem shifted_copy_cost (B : Finset (Sym2 V)) (c : Sym2 V → ℕ) :
+    (∑ e ∈ B, (1 + c e)) = B.card + ∑ e ∈ B, c e := by
+  exact GoodForest.shifted_copy_cost B c
+
+end
+end
+section
+variable {I : Type*}
+
+theorem triple_roots_no_good {T : SimpleGraph (TripleVertex I)}
+    (hT : SpanningTree (tripleProfile I) T) (i : I) :
+    ¬ Leaf T (.root i) := by
+  exact GoodForest.triple_roots_no_good hT i
+
+theorem triple_cherries_no_good {F : SimpleGraph (TripleVertex I)}
+    (hF : SpanningForest (tripleAfter I) F) (i : I) :
+    ¬ Leaf F (.cherry i) := by
+  exact GoodForest.triple_cherries_no_good hF i
+
+end
+
+
+section
+noncomputable section
+local instance (P : Prop) : Decidable P := Classical.propDecidable P
+open scoped BigOperators
+variable {V : Type*} [Fintype V] [DecidableEq V]
+variable {G F : SimpleGraph V} {S : Finset V}
+
+theorem parent_edge_cost (parent : Sym2 V → V) (w : V → ℕ)
+    (hf : ParentFrontier G S parent) (e : Sym2 V) (he : e ∈ G.edgeFinset) :
+    markedEdgeCost S w e = if parent e ∈ S then w (parent e) else 0 := by
+  exact GoodForest.parent_edge_cost parent w hf e he
+
+theorem parent_forest_cost (parent : Sym2 V → V) (w : V → ℕ)
+    (hf : ParentFrontier G S parent) (hFG : F ≤ G) :
+    currentCost (fun e => parent e ∈ S) (fun e => w (parent e)) F =
+      forestCost S w F := by
+  exact GoodForest.parent_forest_cost parent w hf hFG
+
+theorem parent_copy_binary_minimizers (parent : Sym2 V → V) (w : V → ℕ)
+    (hf : ParentFrontier G S parent) (hF : SpanningForest G F)
+    (hd : ∀ v ∈ S, G.degree v = 2) :
+    (∀ T, SpanningForest G T → internalCost S w F ≤ internalCost S w T) ↔
+      (∀ T, SpanningForest G T → ∀ q, CopyAllowed (fun e => parent e ∈ S) q T →
+        copyCost (fun e => w (parent e)) (cheapestCopy (fun e => parent e ∈ S)) F ≤
+          copyCost (fun e => w (parent e)) q T) := by
+  exact GoodForest.parent_copy_binary_minimizers parent w hf hF hd
+
+end
+end
 end GoodForestChallenge

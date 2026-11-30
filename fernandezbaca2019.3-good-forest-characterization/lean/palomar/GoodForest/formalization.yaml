@@ -1,11 +1,9 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
   name: Good spanning forests in phylogenetic compatibility
-  description: Literature-informed static characterization for fernandezbaca2019.3. Actual graph leaf/connectivity
-    equivalence, exact connector budgets, binary component contraction and c-minus-one cardinality/cost
-    reduction, and the established Set Cover reduction realized by compatible star profiles. Dynamic maintenance
-    over the complete phylogenetic algorithm remains open.
+  description: 'Claimed precise answer to fernandezbaca2019.3: exact graph characterizations, static hardness,
+    rooted-triple obstruction, and online binary optimum maintenance via an explicit monotone-cost reduction
+    to the published decremental MSF theorem.'
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -21,7 +19,7 @@ classification:
   - 05C85
   - 92D15
 sources:
-- title: 'Good spanning forests in phylogenetic compatibility: a static characterization and its limits'
+- title: 'Good spanning forests in phylogenetic compatibility: exact binary maintenance and its limits'
   authors:
   - The-Anh Vu-Le
   type: original-proof
@@ -68,14 +66,30 @@ sources:
   location: WADS 2021, LNCS 12808, 172–185
   relationship: background
   author_endorsement: not-contacted
+- title: Poly-logarithmic deterministic fully-dynamic algorithms for connectivity, minimum spanning tree,
+    2-edge, and biconnectivity
+  authors:
+  - Jacob Holm
+  - Kristian de Lichtenberg
+  - Mikkel Thorup
+  id: doi:10.1145/502090.502095
+  type: article
+  location: Journal of the ACM 48 (2001), 723–760, Theorem 6
+  relationship: background
+  note: Published decremental MSF initialization and deletion bound. External algorithmic theorem, not
+    formalized here.
+  author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: 'Complete source drafts for the paper''s six numbered finite graph results: prescribed leaves;
-    connector and natural-weight budgets; binary path reduction; component contraction with exact c-minus-one
-    connector count and cost pruning; explicit star-profile Set Cover equivalence; singleton-profile zero-good-root
-    family. Theorems use actual Mathlib SimpleGraph definitions. Lean compilation and Comparator were
-    not run; these are not kernel-verified proofs. Greedy MST implementation, whole-program runtime and
-    machine-based NP-completeness are outside formal scope.'
+  scope: 'Complete source proof drafts for eight numbered finite graph/copy results: original leaf/connectivity,
+    budgets, binary quotient and set-cover reduction; actual rooted-triple root and cherry obstructions;
+    actual SimpleGraph weighted edge-incidence/forest-minimizer equivalence; copy-selector lower bound,
+    attainment, minimizers, monotone live-copy sets and cost shift. No Lean compilation or kernel checking.
+    Simple-gadget cut/contraction, BuildNT lifecycle, published HDT runtime, and complexity classifications
+    are paper arguments outside the formal implementation scope. The actual parent-frontier edge-cost
+    bridge and its composite binary/copy minimizer equivalence are also formalized. Overall status: Claimed
+    for the positive-fraction obstruction and exact binary maintenance, not the separate scan-bound or
+    empirical questions.'
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -98,10 +112,10 @@ automation:
   notes: Source-level review and independent finite checks only. No compilation or external submission.
   spend_usd: not tracked
 fidelity:
-  divergences: The formalized objects are the actual display graphs, without a formal implementation of
-    BuildNT or a machine complexity model. Natural weights are used in formal budget statements; exact
-    rational costs follow by common-denominator scaling. The greedy MST implementation and runtime discussion
-    are not implementation-refinement theorems.
+  divergences: Actual graphs and actual forest edge sums are formalized. Copy choices are represented
+    on actual original forests. The elementary multigraph/simple-gadget contraction and the BuildNT lifecycle
+    are proved in paper prose; the full program and HDT data structure are not formalized. Natural weights;
+    rational costs follow by scaling. No kernel verification was run.
 review:
   status: self-assessed
   reviewers:
@@ -168,6 +182,76 @@ alignment:
     note: Complete source-reviewed proof draft; not compiled or kernel-verified.
   - source: 'Theorem 4: nonincreasing-cost connector pruning'
     lean: GoodForestChallenge.binary_cost_pruning
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 7: actual weighted edge-incidence identity'
+    lean: GoodForestChallenge.forest_cost_degree
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 7: constant plus internal penalty'
+    lean: GoodForestChallenge.binary_forest_cost
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 7: exact forest minimizer equivalence'
+    lean: GoodForestChallenge.binary_forest_minimizers
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 8: cheapest copy is admissible'
+    lean: GoodForestChallenge.cheapest_copy_allowed
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 8: minimum copy cost attained'
+    lean: GoodForestChallenge.cheapest_copy_cost
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 8: every copy choice has the lower bound'
+    lean: GoodForestChallenge.copy_cost_lower_bound
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 8: copy-forest optimum correspondence'
+    lean: GoodForestChallenge.copy_forest_minimizers
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 8: historical activation gives only deletions'
+    lean: GoodForestChallenge.live_copies_antitone
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 8: fixed-size cost shift'
+    lean: GoodForestChallenge.shifted_copy_cost
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 6: rooted-triple root obstruction'
+    lean: GoodForestChallenge.triple_roots_no_good
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Theorem 6: after-root cherry obstruction'
+    lean: GoodForestChallenge.triple_cherries_no_good
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Parent bridge: actual marked endpoint cost'
+    lean: GoodForestChallenge.parent_edge_cost
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Parent bridge: actual forest costs coincide'
+    lean: GoodForestChallenge.parent_forest_cost
+    module: GoodForest.Solution
+    status: proved
+    note: Complete source-reviewed proof draft; not compiled or kernel-verified.
+  - source: 'Parent bridge: binary internal optimum equals copy optimum'
+    lean: GoodForestChallenge.parent_copy_binary_minimizers
     module: GoodForest.Solution
     status: proved
     note: Complete source-reviewed proof draft; not compiled or kernel-verified.
