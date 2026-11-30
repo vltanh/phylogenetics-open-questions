@@ -133,7 +133,7 @@ theorem relaxed_sound (T : Rooted α) (hub : ι → α) (lit : ι → Bool → �
     have hk : (F c k).2 ≠ !(f (F c k).1) := by
       intro he
       exact hn ⟨k, he⟩
-    cases hb : (F c k).2 <;> cases hf' : f (F c k).1 <;> simp_all
+    cases hb : (F c k).2 <;> cases hf' : f (F c k).1 <;> simp [hb, hf'] at hk ⊢
   have hval (j k : Fin 3) (hne : j ≠ k) :
       T.p (value F lit c j) (value F lit c k) ≤ 2 * η ∧
       11 - 3 * η ≤ T.rad (value F lit c j) ∧
@@ -164,28 +164,28 @@ theorem clipped_sound (D : α → α → ℝ) (T : Rooted α) (v : α)
   constructor
   · intro i
     have hd := E.opposite i
-    have hh := (guarded_interval D T η h _ _ (by rw [hd]; norm_num)).1
+    have hh := (guarded_interval D T η h (lit i false) (lit i true) (by rw [hd]; norm_num)).1
     linarith
   · intro i b
     have hd := E.nearHub i b
-    have hh := (guarded_interval D T η h _ _ (by rw [hd]; norm_num)).2
+    have hh := (guarded_interval D T η h (hub i) (lit i b) (by rw [hd]; norm_num)).2
     linarith
   · intro i b
     have hd := E.nearRoot i b
-    have hh := (guarded_interval D T η h _ _ (by rw [hd]; norm_num)).2
+    have hh := (guarded_interval D T η h v (lit i b) (by rw [hd]; norm_num)).2
     rw [T.root_dist v (lit i b) hroot] at hh
     linarith
   · intro i j hij
     have hd := E.hubs i j hij
-    have hh := (guarded_interval D T η h _ _ (by rw [hd]; norm_num)).1
+    have hh := (guarded_interval D T η h (hub i) (hub j) (by rw [hd]; norm_num)).1
     linarith
   · intro c j k hjk
     have hd := E.clUpper c j k hjk
-    have hh := (guarded_interval D T η h _ _ (by rw [hd]; norm_num)).2
+    have hh := (guarded_interval D T η h (cl c j) (value F lit c k) (by rw [hd]; norm_num)).2
     linarith
   · intro c j k hjk
     have hd := E.clLower c j k hjk
-    have hh := (guarded_interval D T η h _ _ (by rw [hd]; norm_num)).1
+    have hh := (guarded_interval D T η h (cl c j) (cl c k) (by rw [hd]; norm_num)).1
     linarith
 
 -- The completeness input is the published 3SAT witness layout, not an axiom.
