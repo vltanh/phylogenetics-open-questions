@@ -12,6 +12,8 @@ public meta import Lean.DocString
 -- With several papers (references/multi-paper.md), `find ProjectName` in place of `find PaperName`
 -- lists every paper's modules and `Common/`, and the second `find` every paper's Solution.
 import all OpenBookHull.Defs
+import all OpenBookHull.OrthantDefs
+import all OpenBookHull.Orthant
 import all OpenBookHull.Hull
 import all OpenBookHull.Affine
 import all OpenBookHull.Projection
@@ -56,27 +58,40 @@ namespace Audit
 general, in `Basic/`, and, in a conditional formalization, the propositions assumed as hypotheses.
 The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
-  []
+  [("Local two-step geometric seed condition", ``OpenBookHull.TwoStepSeedAbsorption),
+   ("Local two-ray fixed-seed condition", ``OpenBookHull.TwoStepReturnSeeds)]
 
 /-- The numbered results of the paper, in the order of the paper. -/
 meta def paperResults : List (String × Name) :=
-  [("Lemma 2", ``OpenBookHull.cross_mix),
-   ("Theorem 1", ``OpenBookHull.spine_slice_iff),
-   ("Theorem 3", ``OpenBookHull.unoccupied_page_eq),
-   ("Theorem 1", ``OpenBookHull.bookHull_eq_pageHull),
-   ("Theorem 1", ``OpenBookHull.bookHull_polytope),
-   ("Theorem 1", ``OpenBookHull.data_nonnegative),
-   ("Theorem 1", ``OpenBookHull.data_spineSeeds_finite),
-   ("Theorem 1", ``OpenBookHull.data_pageSeeds_finite),
-   ("Theorem 1", ``OpenBookHull.finite_data_compact),
-   ("Theorem 1", ``OpenBookHull.finite_data_closed),
-   ("Theorem 3", ``OpenBookHull.recover_projection),
-   ("Theorem 3", ``OpenBookHull.spine_affineSpan_eq),
-   ("Theorem 3", ``OpenBookHull.page_affineSpan_iff),
-   ("Theorem 3", ``OpenBookHull.page_affineSpan_product),
-   ("Theorem 3", ``OpenBookHull.page_dimension_eq),
-   ("Lemma 4", ``OpenBookHull.projection_certificate_sound),
-   ("Corollary 5", ``OpenBookHull.global_certificate_sound)]
+  [("Lemma 6", ``OpenBookHull.cross_mix),
+   ("Theorem 5", ``OpenBookHull.spine_slice_iff),
+   ("Theorem 7", ``OpenBookHull.unoccupied_page_eq),
+   ("Theorem 5", ``OpenBookHull.bookHull_eq_pageHull),
+   ("Theorem 5", ``OpenBookHull.bookHull_polytope),
+   ("Theorem 5", ``OpenBookHull.data_nonnegative),
+   ("Theorem 5", ``OpenBookHull.data_spineSeeds_finite),
+   ("Theorem 5", ``OpenBookHull.data_pageSeeds_finite),
+   ("Theorem 5", ``OpenBookHull.finite_data_compact),
+   ("Theorem 5", ``OpenBookHull.finite_data_closed),
+   ("Theorem 7", ``OpenBookHull.recover_projection),
+   ("Theorem 7", ``OpenBookHull.spine_affineSpan_eq),
+   ("Theorem 7", ``OpenBookHull.page_affineSpan_iff),
+   ("Theorem 7", ``OpenBookHull.page_affineSpan_product),
+   ("Theorem 7", ``OpenBookHull.page_dimension_eq),
+   ("Lemma 8", ``OpenBookHull.projection_certificate_sound),
+   ("Corollary 9", ``OpenBookHull.global_certificate_sound),
+   ("Lemma 2 interface", ``OpenBookHull.reciprocal_boundary_update),
+   ("Lemma 2", ``OpenBookHull.two_step_affine_formula),
+   ("Lemma 2 proof", ``OpenBookHull.affine_fixed_le_of_nonincrease),
+   ("Lemma 2", ``OpenBookHull.two_step_crossing_dominates),
+   ("Lemma 4 interface", ``OpenBookHull.affine_return_between_seed),
+   ("Lemma 4", ``OpenBookHull.affine_two_ray_extreme_domination),
+   ("Section 2.4", ``OpenBookHull.affine_attained_certificate_sound),
+   ("Theorem 3", ``OpenBookHull.affine_bellman_minimum),
+   ("Theorem 3", ``OpenBookHull.affine_two_step_rank_descent),
+   ("Theorem 3", ``OpenBookHull.affine_minimum_attained_rank),
+   ("Theorem 3", ``OpenBookHull.affine_finite_stabilization),
+   ("Theorem 3", ``OpenBookHull.affine_round_minimum_stable)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/PaperName/comparator.json`), as the Solution restates them. -/
@@ -97,7 +112,19 @@ meta def solutionResults : List Name :=
    ``OpenBookHullChallenge.page_affineSpan_product,
    ``OpenBookHullChallenge.page_dimension_eq,
    ``OpenBookHullChallenge.projection_certificate_sound,
-   ``OpenBookHullChallenge.global_certificate_sound]
+   ``OpenBookHullChallenge.global_certificate_sound,
+   ``OpenBookHullChallenge.reciprocal_boundary_update,
+   ``OpenBookHullChallenge.two_step_affine_formula,
+   ``OpenBookHullChallenge.affine_fixed_le_of_nonincrease,
+   ``OpenBookHullChallenge.two_step_crossing_dominates,
+   ``OpenBookHullChallenge.affine_return_between_seed,
+   ``OpenBookHullChallenge.affine_two_ray_extreme_domination,
+   ``OpenBookHullChallenge.affine_attained_certificate_sound,
+   ``OpenBookHullChallenge.affine_bellman_minimum,
+   ``OpenBookHullChallenge.affine_two_step_rank_descent,
+   ``OpenBookHullChallenge.affine_minimum_attained_rank,
+   ``OpenBookHullChallenge.affine_finite_stabilization,
+   ``OpenBookHullChallenge.affine_round_minimum_stable]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

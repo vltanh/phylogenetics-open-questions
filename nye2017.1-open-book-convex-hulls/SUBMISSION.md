@@ -1,4 +1,4 @@
-# Palomar handoff: Partial open-book hull result
+# Palomar handoff: Partial orthant-space and open-book hull result
 
 The complete package follows `fischer2025-perfect.3-fixing-taxon-extremum`: manuscript in `docs/`, pinned Lean project in `lean/`, independent Challenge/Solution and v0.4 metadata in `lean/palomar/OpenBookHull/`, and exact checks in `checks/`.
 
@@ -8,20 +8,21 @@ The complete package follows `fischer2025-perfect.3-fixing-taxon-extremum`: manu
 
 - `docs/paper.pdf` and `docs/paper.tex`
 - `lean/lean-toolchain`, `lean/lakefile.toml`, `lean/lake-manifest.json`
-- `lean/OpenBookHull/{Defs,Hull,Affine,Projection}.lean`
+- `lean/OpenBookHull/{Defs,OrthantDefs,Hull,Affine,Projection,Orthant}.lean`
 - `lean/palomar/OpenBookHull/{Challenge,Solution}.lean`
 - `lean/palomar/OpenBookHull/comparator.json`
 - `lean/palomar/OpenBookHull/formalization.yaml`
 - `lean/scripts/Audit.lean`, `lean/scripts/sync_palomar.py`
 - `docs/PROOF_MAP.md`, `docs/SOURCE_AUDIT.md`, and the exact rational checks
 
-The manuscript and metadata disclose the metric/BHV interfaces and all validation limits. The two-dimensional antecedents are explicitly credited. Do not describe this as a solution of the full BHV convex-hull question.
+The manuscript and metadata disclose the metric/BHV interfaces, the local geometric seed conditions for the formal affine-network theorem, and all validation limits. The two-dimensional antecedents are explicitly credited. Do not describe this as a solution of the full BHV convex-hull question.
 
 ## Completed reproducibility checks
 
 Run from the question directory:
 
 ```sh
+python3 checks/verify_orthants.py
 python3 checks/verify.py
 python3 checks/check_sources.py
 python3 lean/scripts/sync_palomar.py --check
@@ -39,7 +40,7 @@ lake env lean scripts/Audit.lean
 
 The toolchain is `leanprover/lean4:v4.37.0-rc1`; Mathlib is pinned to `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. Run the separately installed [Lean Comparator](https://github.com/leanprover/comparator) with `palomar/OpenBookHull/comparator.json` in the project environment, according to that tool's installed version. No unverified command-line flags are prescribed here. Its configuration requests NanoDa checking and permits only Lean's three standard axioms.
 
-Expected result: 17 independent target comparisons, no custom axioms or proof holes in the Solution, and no mismatch between Challenge and Solution definitions. Any elaboration or comparison failure must be repaired and reported before describing the draft as kernel verified.
+Expected result: 29 independent target comparisons, no custom axioms or proof holes in the Solution, and no mismatch between Challenge and Solution definitions. Any elaboration or comparison failure must be repaired and reported before describing the draft as kernel verified.
 
 ## Archive
 

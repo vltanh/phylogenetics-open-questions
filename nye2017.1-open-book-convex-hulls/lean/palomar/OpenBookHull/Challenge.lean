@@ -93,9 +93,72 @@ def foldedTarget {d : ℕ} {K : Type*} [DecidableEq K]
 def bookSqDist {d : ℕ} {K : Type*} [DecidableEq K]
     (targetPage : K) (z : Chart d) (page : K) (p : Chart d) : ℝ :=
   sqDist (foldedTarget targetPage page z) p
+
+/-- A finite network of positive affine updates and positive original seeds.
+Types of vertices, labelled edges, and seeds are kept separate; parallel edges
+are permitted. Finiteness assumptions are imposed by individual theorems. -/
+structure AffineNetwork (V E I : Type*) where
+  src : E → V
+  dst : E → V
+  slope : E → ℝ
+  offset : E → ℝ
+  seedVertex : I → V
+  seedValue : I → ℝ
+  slope_pos : ∀ e, 0 < slope e
+  offset_pos : ∀ e, 0 < offset e
+  seed_pos : ∀ i, 0 < seedValue i
+
+def affineEval {V E I : Type*} (G : AffineNetwork V E I) (e : E) (x : ℝ) : ℝ :=
+  G.slope e * x + G.offset e
+
+/-- Exact number of edge updates; a seed has length zero. -/
+inductive AffineWalk {V E I : Type*} (G : AffineNetwork V E I) : ℕ → V → ℝ → Prop
+  | seed (i : I) : AffineWalk G 0 (G.seedVertex i) (G.seedValue i)
+  | step (e : E) {n : ℕ} {x : ℝ}
+      (h : AffineWalk G n (G.src e) x) :
+      AffineWalk G (n + 1) (G.dst e) (affineEval G e x)
+
+def affineValues {V E I : Type*} (G : AffineNetwork V E I) (v : V) : Set ℝ :=
+  {x | ∃ n, AffineWalk G n v x}
+
+def affineInf {V E I : Type*} (G : AffineNetwork V E I) (v : V) : ℝ :=
+  sInf (affineValues G v)
+
+def affineCandidates {V E I : Type*} (G : AffineNetwork V E I) (v : V) : Set ℝ :=
+  {x | ∃ i, G.seedVertex i = v ∧ x = G.seedValue i} ∪
+  {x | ∃ e, G.dst e = v ∧ x = affineEval G e (affineInf G (G.src e))}
+
+def affineSeedTight {V E I : Type*} (G : AffineNetwork V E I) (v : V) : Prop :=
+  ∃ i, G.seedVertex i = v ∧ G.seedValue i = affineInf G v
+
+/-- Local geometric input: a nonincreasing two-step reciprocal update is
+already dominated by an original-pair crossing seed at its target. -/
+def TwoStepSeedAbsorption {V E I : Type*} (G : AffineNetwork V E I) : Prop :=
+  ∀ e f, G.dst e = G.src f → ∀ x, 0 < x →
+    affineEval G f (affineEval G e x) ≤ x →
+    ∃ i, G.seedVertex i = G.dst f ∧
+      G.seedValue i ≤ affineEval G f (affineEval G e x)
+
+/-- On at most two active rays, every two-edge return has an original-pair
+fixed seed, and its value is between the entry value and that seed. -/
+def TwoStepReturnSeeds {V E I : Type*} (G : AffineNetwork V E I) : Prop :=
+  ∀ e f, G.dst e = G.src f → ∃ i,
+    G.seedVertex i = G.dst f ∧ G.dst f = G.src e ∧
+    ∀ x, min x (G.seedValue i) ≤ affineEval G f (affineEval G e x) ∧
+      affineEval G f (affineEval G e x) ≤ max x (G.seedValue i)
+
+def affineRank {V : Type*} [Fintype V] (x : V → ℝ) (v : V) : ℕ := by
+  classical
+  exact (Finset.univ.filter (fun w => x w < x v)).card
+
+def affineBoundedValues {V E I : Type*} (G : AffineNetwork V E I)
+    (rounds : ℕ) (v : V) : Set ℝ :=
+  {x | ∃ n, n ≤ rounds ∧ AffineWalk G n v x}
 -- END SHARED DEFINITIONS
 
 variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}
+
+variable {V E I : Type*} (G : AffineNetwork V E I)
 
 theorem cross_mix (p q w : Chart d) (a b : ℝ)
     (hp : 0 ≤ p.2) (hq : 0 ≤ q.2) (hw : 0 < w.2)
@@ -187,6 +250,82 @@ theorem global_certificate_sound {K : Type*} [DecidableEq K]
       bookSqDist targetPage z best (y best) ≤ bookSqDist targetPage z j (y j)) :
     y best ∈ bookHull A best ∧ ∀ j p, p ∈ bookHull A j →
       bookSqDist targetPage z best (y best) ≤ bookSqDist targetPage z j p := by
+  sorry
+
+theorem reciprocal_boundary_update (c d r : ℝ) (hc : 0 < c) (hd : 0 < d)
+    (hr : 0 < r) :
+    (d * r / (c + r))⁻¹ = (c / d) * r⁻¹ + 1 / d := by
+  sorry
+
+theorem two_step_affine_formula (c d c' d' x : ℝ) (hd : 0 < d) (hc' : 0 < c') :
+    (d' / c') * ((c / d) * x + 1 / d) + 1 / c' =
+      (c * d' / (d * c')) * x + (d + d') / (d * c') := by
+  sorry
+
+theorem affine_fixed_le_of_nonincrease (a b x : ℝ) (ha : 0 < a) (hb : 0 < b)
+    (hx : 0 < x) (h : a * x + b ≤ x) :
+    a < 1 ∧ b / (1 - a) ≤ a * x + b := by
+  sorry
+
+theorem two_step_crossing_dominates (c d c' d' x : ℝ)
+    (hc : 0 < c) (hd : 0 < d) (hc' : 0 < c') (hd' : 0 < d') (hx : 0 < x)
+    (h : (c * d' / (d * c')) * x + (d + d') / (d * c') ≤ x) :
+    c * d' < d * c' ∧
+    (d + d') / (d * c' - c * d') ≤
+      (c * d' / (d * c')) * x + (d + d') / (d * c') ∧
+    (d + d') / (c * d' + d * c') ≤
+      (c * d' / (d * c')) * x + (d + d') / (d * c') := by
+  sorry
+
+theorem affine_return_between_seed (a b x : ℝ) (ha : 0 < a) (ha1 : a < 1) :
+    min x (b / (1 - a)) ≤ a * x + b ∧
+      a * x + b ≤ max x (b / (1 - a)) := by
+  sorry
+
+theorem affine_two_ray_extreme_domination (hreturn : TwoStepReturnSeeds G)
+    {n : ℕ} {v : V} {x : ℝ} (hwalk : AffineWalk G n v x) :
+    (∃ k y, k ≤ 1 ∧ AffineWalk G k v y ∧ y ≤ x) ∧
+    (∃ k y, k ≤ 1 ∧ AffineWalk G k v y ∧ x ≤ y) := by
+  sorry
+
+theorem affine_attained_certificate_sound (z : V → ℝ)
+    (hseed : ∀ i, z (G.seedVertex i) ≤ G.seedValue i)
+    (hedge : ∀ e, z (G.dst e) ≤ affineEval G e (z (G.src e)))
+    (hwitness : ∀ v, ∃ n, AffineWalk G n v (z v)) (v : V) :
+    affineInf G v = z v := by
+  sorry
+
+theorem affine_bellman_minimum [Fintype E] [Fintype I]
+    (hne : ∀ v, (affineValues G v).Nonempty) (v : V) :
+    affineInf G v ∈ affineCandidates G v ∧
+      ∀ y ∈ affineCandidates G v, affineInf G v ≤ y := by
+  sorry
+
+theorem affine_two_step_rank_descent [Fintype E] [Fintype I]
+    (hne : ∀ v, (affineValues G v).Nonempty) (habs : TwoStepSeedAbsorption G)
+    (v : V) (hnot : ¬ affineSeedTight G v) (e f : E)
+    (he : G.dst e = v) (hf : G.dst f = G.src e)
+    (heq : affineEval G e (affineInf G (G.src e)) = affineInf G v)
+    (hfq : affineEval G f (affineInf G (G.src f)) = affineInf G (G.src e)) :
+    affineInf G (G.src f) < affineInf G v := by
+  sorry
+
+theorem affine_minimum_attained_rank [Fintype V] [Fintype E] [Fintype I]
+    (hne : ∀ v, (affineValues G v).Nonempty) (habs : TwoStepSeedAbsorption G) (v : V) :
+    ∃ n, n ≤ 2 * affineRank (affineInf G) v + 1 ∧
+      AffineWalk G n v (affineInf G v) := by
+  sorry
+
+theorem affine_finite_stabilization [Fintype V] [Fintype E] [Fintype I]
+    (hne : ∀ v, (affineValues G v).Nonempty) (habs : TwoStepSeedAbsorption G) (v : V) :
+    ∃ n, n < 2 * Fintype.card V ∧ AffineWalk G n v (affineInf G v) ∧
+      ∀ m y, AffineWalk G m v y → affineInf G v ≤ y := by
+  sorry
+
+theorem affine_round_minimum_stable [Fintype V] [Fintype E] [Fintype I]
+    (hne : ∀ v, (affineValues G v).Nonempty) (habs : TwoStepSeedAbsorption G)
+    (rounds : ℕ) (hrounds : 2 * Fintype.card V ≤ rounds) (v : V) :
+    sInf (affineBoundedValues G rounds v) = affineInf G v := by
   sorry
 
 end OpenBookHullChallenge

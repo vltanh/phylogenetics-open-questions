@@ -10,24 +10,27 @@
 \newcommand{\aff}{\operatorname{aff}}
 \newcommand{\gconv}{\operatorname{gconv}}
 \newcommand{\dimaff}{\operatorname{affdim}}
-\title{Exact convex hulls and dimension saturation in open books}
+\title{Finite convex hulls in two-dimensional orthant spaces and open books}
 \author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
 \date{November 29, 2026\quad---\quad\textbf{Partial: catalogue question nye2017.1}}
 \begin{document}
 \maketitle
 \begin{abstract}
-We characterize the geodesic convex hull of every finite sample in
-$\R^d\times\mathrm{Spider}_k$, with no bound on the spine dimension, number of
-pages, or sample size. The only new generators required are the intersections
-of original cross-page geodesics with the spine. Ordinary convexification in
-each page then gives the exact hull, without a limiting closure operation.
-If at least three pages contain a positive-radius observation, the spine hull
-has the affine span of all projected observations and every occupied page
-has affine dimension one larger. This gives a sharp dimension criterion and
-an exact reduction of projection to finitely many Euclidean quadratic programs.
-The results apply to appropriate common-split product regions of BHV tree space;
-they do not characterize unrestricted BHV convex hulls. The accompanying Lean
-proofs are source-reviewed drafts and have not been compiled or kernel checked.
+We prove finite stabilization of the convex-hull skeleton algorithm in every
+finite two-dimensional CAT(0) orthant space. After deciding origin membership
+and generating the original pairwise ray crossings, at most twice the number
+of rays boundary-update rounds suffice. The hull is therefore a finite union
+of compact polygons and is computable by rational arithmetic in polynomial
+time. The result covers products of two arbitrary finite spiders and reduced
+five-leaf BHV tree space, and settles the right-angle orthant case of the
+finite-stabilization conjecture of Lubiw, Maftuleac, and Owen. The key argument
+turns boundary radii into positive affine reciprocal updates, proves that a
+two-step decrease is absorbed by an original crossing seed, and obtains finite
+attainment by a rank induction on Bellman infima. Separately, we give an exact
+finite generator formula, affine-span saturation criterion, and projection
+certificates for arbitrary-dimensional open books. General higher-dimensional
+BHV hulls remain open here. The accompanying Lean proofs are source-reviewed,
+uncompiled drafts; their geometric interfaces are stated explicitly.
 \end{abstract}
 
 \section{Question, prior work, and scope}
@@ -42,19 +45,285 @@ Thus neither high dimension itself nor its relevance to PCA is a new claim here.
 Open books are standard statistical models for branching singularities~\cite{hotz}.
 Lin et al., Example~9 and Figure~3, explicitly describe a three-point hull in
 a two-dimensional open book~\cite{lin}. Lubiw, Maftuleac, and Owen develop
-linear-programming methods for convex hulls in two-dimensional CAT(0)
-complexes~\cite{lubiw}. Takazawa and Sei, Section~4.1, use a spine-crossing
+a linear-programming algorithm for the \emph{closure} of a hull in a
+single-vertex two-dimensional CAT(0) complex, but leave finite stabilization
+and closedness open~\cite{lubiw}. Takazawa and Sei, Section~4.1, use a spine-crossing
 construction for hulls associated with log-concave estimation on
 $\mathrm{Spider}_3\times\R$~\cite{takazawa}. These are direct antecedents;
 we do not claim a new two-dimensional open-book hull algorithm.
 
-The contribution developed here is the arbitrary-dimensional, arbitrary-page
-finite generator formula, together with a complete affine-span saturation
-criterion and exact projection certificates. Targeted repository and literature
-searches are recorded in \texttt{SOURCE\_AUDIT.md}. No prior repository attempt
-at this question was found in the inspected branches and PRs. The result is
-\emph{Partial}: several interacting branching factors and general BHV hulls
-remain outside its scope. Broader publication-priority review is still needed.
+The principal new claim is a finite, polynomial boundary algorithm for
+\emph{every finite two-dimensional orthant space}, not merely an open book.
+Takazawa and Sei explicitly still report two-dimensional closedness as open
+in Section~4.2 of their 2024 paper~\cite{takazawa}. Targeted 2019--2026 searches,
+including follow-ups to the stabilization conjecture, found no later primary
+resolution; the queries and scope are recorded in \texttt{SOURCE\_AUDIT.md}.
+An old online appendix to the Lin et al. project contains a purported broader
+claim whose proof is explicitly left unwritten; it is not a resolution.
+No prior repository attempt at this catalogue question was found in the
+inspected branches and PRs before this submission.
+
+We also retain the arbitrary-dimensional open-book finite generator formula,
+complete affine-span saturation criterion, and exact projection certificates.
+The catalogue status remains \emph{Partial}: unrestricted higher-dimensional
+BHV hulls and Euclidean products of general two-dimensional orthant spaces
+remain outside the theorem. Broader publication-priority and human proof review
+are still needed.
+
+\section{Finite hulls in all two-dimensional orthant spaces}
+Let $G$ be a finite simple triangle-free graph with $N$ vertices. Associate a
+nonnegative ray with each vertex and a Euclidean quadrant with each edge,
+gluing common rays isometrically. The resulting orthant space $K_G$ is the
+Euclidean cone over the link graph whose edges have length $\pi/2$; triangle
+freeness is exactly the CAT(0) condition in dimension at most two. Isolated
+rays, disconnected links, and degenerate samples are allowed. Let $A$ be a
+finite sample of $m$ observations. Throughout, the hull means the algebraic
+geodesic convex hull, with no closure built into its definition.
+
+We use the following established geometric input from Lubiw, Maftuleac,
+and Owen (LMO)~\cite{lubiw}. Their skeleton $S_0$ consists of $A$ and the
+origin $O$ when $O\in\gconv(A)$. Each subsequent skeleton adds the ray
+intersections of geodesics between skeleton points and retains only the two
+extreme points on each ray. In each quadrant, let $H_i$ be the ordinary convex
+hull of its skeleton points. Their Theorem~5 proves that every geodesic between
+points of $H_{i-1}$ lies in $H_i$, including arbitrary mixtures of polygon
+vertices and changes of geodesic route; Corollary~6 gives
+$\gconv(A)=\bigcup_i H_i$. Their Lemmas~9--11 give a finite link algorithm for
+origin membership and the rays containing positive hull points. Thus this
+geometric reduction does not assume closedness. Their Proposition~8 equates
+finite stabilization with closedness, and their Conjecture~1 asks for a
+polynomial bound on the stabilization index.
+
+\begin{theorem}[Two-dimensional orthant hulls]\label{thm:orthant}
+For every finite sample in $K_G$, perform the exact origin-membership
+preprocessing above and generate all positive original-pair ray crossings.
+After at most $2N$ further synchronous boundary-update rounds, every ray
+extremum is attained and unchanged by further updates. Equivalently, for the
+LMO skeleton with the origin flag included in $S_0$,
+\[
+ S_{2N+1}=S_{2N+2}.
+\]
+The geodesic hull is the union of the resulting ordinary quadrant polygons
+and any isolated-ray intervals. It is compact and closed. For rational input
+coordinates this gives an exact polynomial-time algorithm using rational
+arithmetic. Consequently LMO Conjecture~1 holds for all right-angle orthant
+spaces of dimension at most two.
+\end{theorem}
+The round count refers to the stated preprocessing and original-pair seed
+initialization; it is not a bound for an algorithm that discovers the origin
+later by a different convention. We now prove the new finite-attainment part.
+
+\subsection{Boundary updates and original-pair absorption}
+Let $B$ consist of all original ray points and positive original-pair ray
+crossings. Original--original geodesics only supply these fixed seeds.
+A geodesic between two ray points either remains in one quadrant or passes
+through $O$, so creates no other positive ray point. The only remaining update
+joins a ray point of radius $r>0$ on $h$ to an original interior observation
+$p=(v:c,u:d)$, with $c,d>0$. A new crossing on $u$ occurs precisely when
+$h$ is adjacent to $u$ and $h\ne v$. Triangle freeness prevents adjacency to
+both $u$ and $v$. Unfolding the two quadrants gives
+\begin{equation}\label{eq:boundary}
+ r\longmapsto F_p(r)=\frac{dr}{c+r},\qquad
+ x=\frac1r\longmapsto f_p(x)=\frac cd x+\frac1d.
+\end{equation}
+If no such short route exists, the geodesic passes through $O$.
+The same reciprocal linearization already appears in LMO Section~4.3.2,
+Figure~12; it is background for the new absorption and finite-attainment proof.
+All update maps are increasing. Retaining ray extrema therefore loses no
+possible future extremum. Together with the cited skeleton theorem, this
+classifies \emph{all} updates, not only geodesics between the observations.
+
+Make a directed multigraph on the occupied rays, with one labelled edge
+$h\to u$ for each allowed observation update. Parallel edges are allowed.
+There are at most $2mN$ such edges. Every generated positive ray extremum is
+an extremum of values obtained by finite seed-started walks in this network,
+and every walk is an actual finite geodesic construction.
+
+\begin{lemma}[Two-step seed absorption]\label{lem:absorb}
+For two consecutive update edges, write the observations as
+$p=(v:c,u:d)$ and $q=(w:c',t:d')$, so the edges are $h\to u\to w$.
+The composed reciprocal update is
+\[
+ T(x)=ax+b,\qquad
+ a=\frac{cd'}{dc'},\quad b=\frac{d+d'}{dc'}.
+\]
+If $x>0$ and $T(x)\le x$, an original-pair seed on $w$ has reciprocal value
+at most $T(x)$.
+\end{lemma}
+\begin{proof}
+The inequality and $a,b>0$ imply $a<1$. Its fixed point
+$s=b/(1-a)$ satisfies $s\le T(x)$: subtracting $b$ from
+$(1-a)T(x)$ gives $a(x-T(x))\ge0$.
+
+If $v=w$, the two observations lie in distinct quadrants sharing $w$;
+their geodesic crosses $w$ at radius
+\[
+ R_+=\frac{cd'+dc'}{d+d'}\ge\frac{dc'-cd'}{d+d'}=\frac1s.
+\]
+If $v\ne w$, the four link vertices $v,u,w,t$ are distinct. The only possible
+additional identification $v=t$ would create a triangle. The link route
+through $u,w$ has length
+$\arctan(c/d)+\pi/2+\arctan(d'/c')<\pi$, because $a<1$.
+The CAT(1) link has a unique such short geodesic. Unfolding its three quadrants
+puts the observations at $(-c,d)$ and $(c',-d')$, and their crossing on $w$ has
+radius
+\[
+ R_- =\frac{dc'-cd'}{d+d'}>0.
+\]
+Its reciprocal is exactly $s$. In both cases the original-pair seed has
+reciprocal at most $s\le T(x)$, as required.
+\end{proof}
+
+\subsection{Finite attainment by a rank argument}
+The next theorem is stated for a general finite affine network so that the
+new finite-stabilization argument is separate from the cited geometric
+skeleton interface.
+
+\begin{theorem}[Finite affine relaxation]\label{thm:affinefinite}
+Consider a finite directed multigraph on $n$ vertices with finitely many
+positive seeds and edge maps $f_e(x)=a_ex+b_e$, where $a_e,b_e>0$.
+Assume every vertex is reachable from a seed. Suppose every consecutive
+two-edge update with output at most its positive input is dominated at its
+target by an original seed, as in Lemma~\ref{lem:absorb}.
+Then the infimum of all seed-started walk values at any vertex is attained
+by a walk of fewer than $2n$ edges. Finite-horizon minima therefore equal the
+unrestricted minima at every horizon at least $2n$.
+\end{theorem}
+\begin{proof}
+Let $W_v$ be all walk values at $v$ and $x_v=\inf W_v$. These sets are nonempty
+and bounded below by zero. Consider the finite Bellman candidate set at $v$:
+its original seeds and $f_e(x_u)$ for incoming edges $e:u\to v$.
+The number $x_v$ is below every seed and every incoming candidate. For the
+latter claim, approximate $x_u$ by walk values from above and use continuity
+and monotonicity of $f_e$. Conversely, the least candidate is below every
+walk value: the last step is either a seed or an incoming map applied to a
+value at least $x_u$. Thus $x_v$ equals the minimum of this finite candidate
+set. Every candidate is positive, so $x_v>0$.
+
+Call $v$ seeded-tight if an original seed equals $x_v$. Otherwise select a
+tight predecessor $u\to v$, so $x_v=f_e(x_u)$. If $u$ is seeded-tight,
+$x_v$ is attained in one step. If not, select its tight predecessor $w\to u$.
+If $x_v\le x_w$, the two-step seed condition supplies a seed at $v$ at most
+$x_v$. The infimum property forces equality, contradicting that $v$ is not
+seeded-tight. Therefore $x_w<x_v$.
+
+Define $\rho(v)=|\{w:x_w<x_v\}|$. Strong induction on $\rho(v)$ constructs
+an attaining walk with at most $2\rho(v)+1$ edges. A seeded-tight vertex uses
+zero edges; a vertex with a seeded-tight predecessor uses one. Otherwise the
+smaller-rank vertex $w$ has such a walk, and appending its two tight edges
+uses at most $2\rho(v)+1$ edges. Since $\rho(v)\le n-1$, the bound is strictly
+less than $2n$. This proves attainment directly from the walk definition,
+without presupposing a closed hull or an optimizer.
+\end{proof}
+
+Apply Theorem~\ref{thm:affinefinite} to the reachable-ray network and
+Lemma~\ref{lem:absorb}. Reciprocal minima are exactly outer radial maxima,
+so every outer endpoint is attained within $2N$ updates.
+
+\subsection{Inner endpoints and completion of the geometric theorem}
+If $O\in\gconv(A)$, the inner endpoint on every occupied ray is $O$.
+Suppose instead that $O$ is absent. Any two occupied rays must be adjacent,
+since otherwise their geodesic passes through $O$. A triangle-free graph
+has no clique of size three, so at most two rays are occupied.
+
+With fewer than two occupied rays there is no nontrivial update return.
+With two rays, each two-edge return has the form $h\to u\to h$.
+The plus case in Lemma~\ref{lem:absorb} is impossible: the first observation's
+other ray cannot be its entry ray $h$. Every such return has $a<1$. Indeed,
+if $a\ge1$, the route between its two source observations through $u,h$ has
+length at least $\pi$. Their true geodesic either passes through $O$, or takes
+a different short route and crosses a positive ray outside $\{u,h\}$.
+Both alternatives contradict the assumptions. For $a<1$, the original-pair
+crossing on the return ray is exactly the fixed reciprocal seed $s=b/(1-a)$.
+For every $x$,
+\begin{equation}\label{eq:return}
+ \min(x,s)\le ax+b\le\max(x,s).
+\end{equation}
+
+\begin{lemma}[Two-ray endpoint attainment]\label{lem:tworay}
+In a network where every consecutive pair of edges returns to its starting
+vertex and has a fixed original seed satisfying \eqref{eq:return}, every
+walk value is bounded below and above by attained seed-or-one-edge values
+at the same terminal vertex.
+\end{lemma}
+\begin{proof}
+Induct on walk length. Lengths zero and one are immediate. For a longer walk,
+remove its final two-edge return. Its output lies between the prefix value
+and the return's fixed seed. Apply the induction hypothesis to the prefix
+when that endpoint supplies the desired bound, and use the fixed seed
+otherwise. The return has the same initial and final vertex, so both witnesses
+have the required terminal vertex.
+\end{proof}
+Both inner and outer extrema are consequently attained after one update
+when the origin is absent. Combined with the outer bound in the origin-present
+case, this proves finite stabilization in Theorem~\ref{thm:orthant}.
+The cited LMO skeleton identity now identifies the finite polygon union with
+the actual hull. A finite union of finite Euclidean hulls is compact, hence
+closed in the metric space.
+
+\subsection{Algorithm, certificates, and BHV consequences}
+The algorithm computes the original-pair seeds, uses them to obtain the
+link closure and exact origin flag, and initializes the ray extrema.
+It maintains a largest radius on every reached
+ray and, when the origin is absent, also a smallest radius. Apply all maps
+\eqref{eq:boundary} synchronously $2N$ times and convexify inside each cell.
+This requires $O(mN^2)$ boundary-update operations after seeding; original
+pair processing takes $O(m^2)$ operations for a supplied link. Graph validation
+and final planar convexification are polynomial as well. Every selected
+endpoint has a witness with fewer than $2N$ maps after a rational original
+seed, so numerator and denominator bit lengths remain polynomial in the input
+bit length. This establishes polynomial bit complexity, not only termination
+in a real-arithmetic model.
+
+The implementation uses exact fractions and handles arbitrary triangle-free
+links, repeated observations, axis observations, empty samples, and isolated
+rays. It decides positive reachable rays by finite graph reachability from the
+original-pair seeds. This is exactly the vertex part of LMO's link hull:
+original--original short routes give the seeds, original--ray routes give the
+listed directed updates, and ray--ray short routes join adjacent vertices
+without adding a new ray vertex. These exhaust its defining generator pairs.
+Every reached ray consequently has a finite geodesic witness.
+
+The exact origin flag checks original cone pairs, nonadjacent reached-ray
+pairs, and cone pairs consisting of an observation and a reached ray. Whether
+the latter geodesic is a cone path is independent of the positive ray radius.
+Every positive answer therefore has actual hull witnesses. For completeness,
+LMO Lemmas~9--11 say that, absent an original cone pair or origin observation,
+origin membership requires a cycle in the link hull. Such a cycle has at least
+four ray vertices, all reached by the described closure, and contains two
+nonadjacent reached vertices. The test therefore cannot miss the origin.
+This argument precedes the skeleton theorem and does not assume its origin
+flag or a closed hull. No numerical angle comparisons
+are needed: the three-quadrant short-route test is the strict positivity of
+$dc'-cd'$.
+
+For an independent outer-endpoint certificate, report a reciprocal value
+$z_v$ at every occupied ray, seed inequalities $z_v\le s$,
+edge inequalities $z_v\le f_e(z_u)$, and a seed-started walk attaining $z_v$.
+Induction along a walk shows every feasible potential is below its value;
+the attaining witnesses therefore prove exact componentwise maximality.
+The implementation checks these inequalities and witnesses independently of
+its relaxation loop. This certificate is also proved sound in Lean.
+
+For example, $\mathrm{Spider}_k\times\mathrm{Spider}_\ell$ has link
+$K_{k,\ell}$, so the theorem gives exact closed hulls for all finite samples
+and arbitrary $k,\ell$. A direct extension of the one-pass open-book formula
+fails: in $\mathrm{Spider}_3\times\mathrm{Spider}_3$, take $(1,1)$ in cell
+$(0,0)$, $(1,2)$ in $(1,1)$, and $(2,1)$ in $(2,2)$. No original-pair crossing
+lies on the second factor's ray~2. The first two observations have a crossing
+$D=(1/3,0)$ on the first factor's ray~0, and the geodesic from $D$ to the third
+observation crosses the missing ray at radius $1/7$. Thus iteration is essential.
+A further five-observation exact example in the checks requires four update
+rounds after original-pair seeding.
+
+Reduced unrooted five-leaf BHV space has ten rays indexed by two-element
+subsets of the five taxa, with two rays adjacent exactly when their subsets
+are disjoint. Its link is the triangle-free Petersen graph, so the theorem
+covers the entire reduced space, not a selected common-split region. Pendant
+edge lengths are omitted or fixed across the sample. Varying Euclidean
+pendant factors are not covered by this two-dimensional result. In the
+rooted convention used by Takazawa and Sei, this is the two-dimensional
+space $\mathcal T_4$~\cite{takazawa}.
 
 \section{Coordinate model and exact hull}
 Let $B_{d,k}=\R^d\times\mathrm{Spider}_k$, where $\mathrm{Spider}_k$ is the
@@ -276,8 +545,10 @@ translations of the spine sample keep common edges strictly positive.
 This bridge uses the cited BHV geodesic theorem and a split-family argument;
 there is no Lean datatype for phylogenetic graphs or formal common-split
 theorem in this package. The coordinate theorems apply after that identification.
-Several simultaneous branching factors, unrestricted orthant-space closedness,
-and globally optimal PCA vertex selection remain open here. Computing a hull
+Products of two spiders and every two-dimensional orthant space are now
+covered by Theorem~\ref{thm:orthant}. General higher-dimensional orthant-space
+closedness, Euclidean products of those two-dimensional spaces, and globally
+optimal PCA vertex selection remain open here. Computing a hull
 and projecting onto a fixed hull does not optimize the sample of PCA vertices.
 
 \section{Formalization and reproducibility}
@@ -289,6 +560,14 @@ rules. It does not assume the answer as a property of an oracle.
 \begin{tabular}{>{\raggedright\arraybackslash}p{.27\linewidth}>{\raggedright\arraybackslash}p{.65\linewidth}}
 \toprule
 Manuscript & Main Lean declarations\\\midrule
+Lemma~\ref{lem:absorb} algebra & \texttt{reciprocal\_boundary\_update},
+\texttt{two\_step\_affine\_formula}, \texttt{two\_step\_crossing\_dominates}\\
+Theorem~\ref{thm:affinefinite} & \texttt{affine\_bellman\_minimum},
+\texttt{affine\_two\_step\_rank\_descent}, \texttt{affine\_minimum\_attained\_rank},
+\texttt{affine\_finite\_stabilization}, \texttt{affine\_round\_minimum\_stable}\\
+Lemma~\ref{lem:tworay} & \texttt{affine\_return\_between\_seed},
+\texttt{affine\_two\_ray\_extreme\_domination}\\
+Outer endpoint certificate & \texttt{affine\_attained\_certificate\_sound}\\
 Theorem~\ref{thm:hull} & \texttt{bookHull\_eq\_pageHull}, \texttt{bookHull\_polytope},
 \texttt{spine\_slice\_iff},
 \texttt{data\_spineSeeds\_finite}, \texttt{data\_pageSeeds\_finite},
@@ -301,6 +580,15 @@ Lemma~\ref{lem:cert} & \texttt{projection\_certificate\_sound}\\
 Corollary~\ref{cor:global} & \texttt{global\_certificate\_sound}\\\bottomrule
 \end{tabular}
 \end{center}
+For Theorem~\ref{thm:orthant}, the full finite affine-network argument and
+the two-ray return argument are formalized. Their local seed conditions are
+explicit definitions, not assumed finite-stabilization or hull-closure oracles.
+The cited LMO skeleton theorem, the triangle-free link verification of these
+local conditions, origin preprocessing, polygon compactness, and the metric/BHV
+interpretation remain paper-level geometric interfaces. The scalar crossing,
+fixed-point, and absorption inequalities used at those interfaces are Lean
+theorems. No Lean datatype for metric orthant complexes is claimed.
+
 The sharp finite-sample bound and its examples use ordinary finite-dimensional
 affine geometry; the occupied-page dimension identity is itself formalized.
 The explicit metric-to-coordinate equivalence, whole-book topology, BHV model
@@ -311,7 +599,12 @@ definitions and all target statements are copied literally; Solution replays
 the complete proof source under the Challenge namespace. The package pins
 Lean/Mathlib and includes a future axiom audit and Comparator configuration.
 
-Exact checks cover 280 full mixture-crossing expansions, 100 three-crossing
+New exact checks cover 704 rational samples over 44 triangle-free links,
+including odd cycles and the Petersen link, 2,085 original-pair seed absorption
+conditions, 20 origin-absent fixed-seed returns, and 704 independent outer
+certificates; 525 corrupted certificates are rejected. Explicit examples check
+one-pass failure and four successive necessary update rounds.
+The open-book checks cover 280 full mixture-crossing expansions, 100 three-crossing
 recovery identities, 180 independent affine-rank configurations, and 33
 projection instances. All 100 returned page certificates pass exact checks,
 and 200 deliberately corrupted certificates are rejected. These checks do

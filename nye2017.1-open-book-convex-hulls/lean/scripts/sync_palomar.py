@@ -11,7 +11,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ["Defs", "Hull", "Affine", "Projection"]
+MODULES = ["Defs", "OrthantDefs", "Hull", "Affine", "Projection", "Orthant"]
+DEFINITION_MODULES = ["Defs", "OrthantDefs"]
 TARGETS = [
     "cross_mix", "spine_slice_iff", "unoccupied_page_eq",
     "bookHull_eq_pageHull", "bookHull_polytope", "data_nonnegative",
@@ -19,6 +20,12 @@ TARGETS = [
     "finite_data_compact", "finite_data_closed", "recover_projection",
     "spine_affineSpan_eq", "page_affineSpan_iff", "page_affineSpan_product",
     "page_dimension_eq", "projection_certificate_sound", "global_certificate_sound",
+    "reciprocal_boundary_update", "two_step_affine_formula",
+    "affine_fixed_le_of_nonincrease", "two_step_crossing_dominates",
+    "affine_return_between_seed", "affine_two_ray_extreme_domination",
+    "affine_attained_certificate_sound", "affine_bellman_minimum",
+    "affine_two_step_rank_descent", "affine_minimum_attained_rank",
+    "affine_finite_stabilization", "affine_round_minimum_stable",
 ]
 
 
@@ -40,14 +47,16 @@ def outputs():
         statements.append(match.group(0) + " by\n  sorry\n")
     preamble = "import Mathlib\n\nnoncomputable section\n\nnamespace OpenBookHullChallenge\n\n"
     postamble = "\nend OpenBookHullChallenge\nend\n"
-    challenge = preamble + "-- BEGIN SHARED DEFINITIONS\n" + bodies["Defs"]
+    shared = "\n".join(bodies[name] for name in DEFINITION_MODULES)
+    challenge = preamble + "-- BEGIN SHARED DEFINITIONS\n" + shared
     challenge += "-- END SHARED DEFINITIONS\n\n"
     challenge += "variable {d : ℕ} {K : Type*} {A : K → Set (Chart d)}\n\n"
+    challenge += "variable {V E I : Type*} (G : AffineNetwork V E I)\n\n"
     challenge += "\n".join(statements) + postamble
     # Sections prevent module-level variable declarations accumulating in replay.
-    solution = preamble + "-- BEGIN SHARED DEFINITIONS\n" + bodies["Defs"]
+    solution = preamble + "-- BEGIN SHARED DEFINITIONS\n" + shared
     solution += "-- END SHARED DEFINITIONS\n\n"
-    for name in MODULES[1:]:
+    for name in [name for name in MODULES if name not in DEFINITION_MODULES]:
         solution += f"section Replay{name}\n\n{bodies[name]}\nend Replay{name}\n\n"
     solution += postamble
     comparator = {
