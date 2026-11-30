@@ -1,0 +1,369 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\BS}{\mathrm{BS}}
+\newcommand{\RP}{\mathrm{RP}}
+\newcommand{\CFN}{\mathrm{CFN}}
+\title{Exact bootstrap calibration for a constrained CFN quartet model}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Britton, Svennblad, Erixon and Oxelman (2007) proposed approximating the
+nonparametric bootstrap support of a maximum-likelihood topology by its
+normalized profile likelihood. We study a concrete submodel: a binary symmetric
+quartet with a known common pendant fidelity, while profiling the internal edge
+over a compact interval. For every alignment we obtain a closed profile
+optimizer and an exact topology selector. These give an exact rational bootstrap
+algorithm using $O(N^3)$ count states. On informative-only alignments the
+bootstrap is an ordinary multinomial plurality probability, independent of a
+model contrast that controls the normalized profile likelihood. At every
+alignment length the supremum of bootstrap minus normalized profile support is
+$2/3$. A second, fixed-parameter family has exponentially separated support
+deficits, with an explicit finite-length bound. The findings rule out a uniform
+calibration interpretation in this constrained model. They do not determine
+typical-data asymptotics for unrestricted branch-length estimation, or compare
+bootstrap support with Bayesian posterior probabilities. The accompanying Lean
+proofs are source-reviewed drafts; compilation and kernel checking have not been
+performed.
+\end{abstract}
+
+\section{Question and scope}
+
+Question \texttt{britton2007.2} asks whether approximation (A) in
+Britton et al.~\cite{britton} can be justified. Their theoretical bootstrap
+support is the probability that a nonparametrically resampled alignment yields
+the original maximum-likelihood topology. Their alternative quantity is the
+largest profiled likelihood divided by the sum of the profiled likelihoods over
+topologies. The source explicitly treats (A) as a weak heuristic. The earlier
+paper of Svennblad et al.~\cite{svennblad} already explains why Bayesian and
+bootstrap support need not agree; we do not claim that general observation as a
+new result. Our comparison is specifically with \emph{normalized profile
+likelihood}, before any prior or marginal likelihood is introduced.
+
+Our fitting family has three quartet topologies. All four pendant fidelities
+are the same known $x\in(0,1)$. The internal fidelity $y$ is fitted over
+$[y_0,1]$, where $0<y_0<1$ is specified in advance. In the usual continuous-time
+CFN parametrization a fidelity is $e^{-2t}$, so all pendant lengths and the
+largest allowed internal length are finite and positive. The endpoint $y=1$
+is the unresolved star. All ties between maximized topology likelihoods are
+split uniformly. This is an explicit tie convention, including the case where
+all three fitted internal lengths are zero.
+
+The parameter restriction matters. The results are partial progress on the
+source's broad question, not a theorem about unrestricted maximum likelihood
+with all five branch lengths estimated. Our witness alignments have positive
+probability under every strictly positive parameter point in the fitting model;
+they need not be typical under one fixed generating distribution as $N$ grows.
+
+\section{An exact model and its full profile solution}
+
+Let
+\[
+ K_x(u,v)=\begin{cases}(1+x)/2,&u=v,\\(1-x)/2,&u\ne v.\end{cases}
+\]
+For topology $12\mid34$, the probability of an ordered binary pattern
+$(a,b,c,d)$ is
+\[
+ \frac12\sum_{u,v\in\{0,1\}}
+ K_x(u,a)K_x(u,b)K_y(u,v)K_x(v,c)K_x(v,d).
+\]
+Complementary patterns have equal probabilities. Combining each pattern with
+its complement gives eight classes: the constant class, the three split
+classes, and four singleton classes. Put
+\[
+ A=\frac{1+6x^2+x^4}{8},\quad B=\frac{(1-x^2)^2}{8},\quad
+ S=\frac{1-x^4}{8},\quad z=\frac{x^2(1-y)}2,\quad
+ H=\frac{x^2(1-y_0)}2.
+\]
+
+\begin{proposition}[Class law]\label{prop:model}
+The eight class probabilities are $A-z$, $B+z$ for the split displayed by the
+tree, $B$ for each other split, and $S$ for each singleton class. They sum to
+one. Every ordered pattern has positive probability when $0<x,y<1$.
+\end{proposition}
+\begin{proof}
+Substitute the two transition values into the four-term pruning expression.
+For example, the split class $0011/1100$ has probability
+$(1+2x^2-4x^2y+x^4)/8=B+z$, whereas the other two split classes have probability
+$(1-2x^2+x^4)/8=B$. The constant probability is $A-z$. The singleton probability
+does not depend on $y$. The normalization is
+$A+3B+4S=1$. Every transition entry is positive under the stated strict
+conditions, so the pruning sum is positive. No identifiability assumption or
+abstract model oracle is used here.
+\end{proof}
+
+Write an alignment's counts as $(c,k_0,k_1,k_2,s)$, where $c$ counts the
+constant class and $s$ is the total over the four singleton classes. Although
+singleton identities are discarded in this summary, their probabilities are
+equal and they do not influence the topology selector. For topology $i$, all
+internal-edge dependence lies in
+\[
+ (A-z)^c(B+z)^{k_i},\qquad 0\le z\le H.
+\]
+All omitted factors are constant in $z$. Notice that $A>H$ and $B>0$.
+
+\begin{theorem}[Full profile optimizer]\label{thm:profile}
+For any real $a>h\ge0$, $b>0$, and real $c,k\ge0$, define
+$D=ak-bc$ and $T=c+k$. The function
+$f(z)=c\log(a-z)+k\log(b+z)$ on $[0,h]$ is maximized at
+\[
+ z_* =
+ \begin{cases}
+  0,&D\le0,\\
+  h,&D>0\text{ and }hT\le D,\\
+  D/T,&0<D<hT.
+ \end{cases}
+\]
+The last case has $T>0$. This includes empty count categories and both endpoint
+optima. With $a=A,b=B,h=H$, this solves the internal-edge profile for every
+alignment and every topology.
+\end{theorem}
+\begin{proof}
+For positive $u,v$, $\log u\le\log v+(u-v)/v$. Applying this twice gives
+\[
+ f(z)\le f(w)+(z-w)
+ \left(\frac{k}{b+w}-\frac{c}{a-w}\right).
+\]
+The quantity in parentheses is
+\[
+ \frac{D-Tw}{(b+w)(a-w)}.
+\]
+If $D\le0$, take $w=0$; the correction is nonpositive. If $D\ge hT$, take
+$w=h$; the correction is again nonpositive. Otherwise $w=D/T\in(0,h)$ makes
+the correction zero. This support-line proof proves global optimality directly
+and avoids a stationarity-only conclusion.
+\end{proof}
+
+\begin{theorem}[Exact full-alignment selector]\label{thm:selector}
+Let $M=\max(k_0,k_1,k_2)$ and $H>0$. If $AM\le Bc$, all three profile
+likelihoods tie at the star. If $AM>Bc$, the maximizing topologies are exactly
+those with $k_i=M$. Thus the singleton counts affect the resampling law but do
+not directly affect the topology decision.
+\end{theorem}
+\begin{proof}
+After deleting factors common to all topologies, the profile log score at count
+$k$ is
+\[
+ F(k)=\max_{0\le z\le H}
+ \{c\log(A-z)+k[\log(B+z)-\log B]\}.
+\]
+If $Ak\le Bc$, Theorem~\ref{thm:profile} gives $F(k)=c\log A$. If
+$Ak>Bc$, its selected optimizer is positive. The strict logarithmic tangent
+inequality in the second term shows $F(k)>c\log A$. Finally, if $l<k$ and
+$Ak>Bc$, either $l$ is inactive and the preceding strict inequality applies,
+or its positive optimizer $w$ gives
+\[
+ F(k)\ge F(l)+(k-l)\log((B+w)/B)>F(l).
+\]
+These alternatives identify every maximizer, including all ties.
+\end{proof}
+
+\section{Exact bootstrap calculation}
+
+Theoretical nonparametric bootstrap support is a finite probability. For
+informative-only data $(i,j,k)$ with $N=i+j+k>0$, let
+$(p,q,t)=(i/N,j/N,k/N)$, and let $v(a,b,d)$ be $1/r$ if topology zero is among
+the $r$ largest-count ties, and zero otherwise. The exact recursion is
+\[
+ \begin{split}
+ U_0(a,b,d)&=v(a,b,d),\\
+ U_{n+1}(a,b,d)&=pU_n(a+1,b,d)+qU_n(a,b+1,d)+tU_n(a,b,d+1).
+ \end{split}
+\]
+Then $\BS_0=U_N(0,0,0)$. This is conditioning on the next independent draw
+from the empirical distribution, not an asymptotic approximation or a
+Monte Carlo estimate. The formal source proves $0\le U_n\le1$ and derives the
+binomial formula when $t=0$ from the same recursion by Pascal's identity.
+
+\begin{theorem}[Informative-only calibration]\label{thm:informative}
+Let $R=1+H/B>1$. For an informative-only alignment with split counts $(i,j,k)$,
+the three profiled likelihoods, after a common factor, are
+$R^i,R^j,R^k$. The exact maximizing topologies are the largest-count ties, and
+\[
+ \RP_0(R;i,j,k)=\frac{R^i}{R^i+R^j+R^k}.
+\]
+The corresponding bootstrap support is the recursion above, independent of
+$R$. In particular $\BS_0(N,0,0)=1$ for every $N\ge1$.
+\end{theorem}
+\begin{proof}
+When $c=0$, each nonempty favored split count maximizes at $z=H$.
+The likelihood for topology zero is
+$(B+H)^iB^{j+k}=B^N R^i$, and similarly for the other two topologies.
+Powers of $R>1$ preserve strict count order. Every bootstrap replicate of an
+informative-only alignment remains informative-only, so its ML selector is
+exactly $v$. If all observations belong to one split class, every resample is
+identical at the class level and selects that topology.
+\end{proof}
+
+\subsection*{Full-alignment algorithm}
+For rational input fidelities, the supplied program also computes exact bootstrap support for arbitrary
+$(c,k_0,k_1,k_2,s)$. Combine constants and singletons into one temporary
+uninformative class. Enumerate its size $L$ and the three informative counts
+$(i,j,k)$ with $i+j+k+L=N$. The four-category multinomial weight is explicit.
+Conditional on these counts,
+\[
+ C\sim\operatorname{Bin}\left(L,\frac{c}{c+s}\right).
+\]
+For $M=\max(i,j,k)$, Theorem~\ref{thm:selector} says the three-way star tie
+occurs exactly when $C\ge\lceil AM/B\rceil$. Thus the conditional support is
+\[
+ \frac{\Pr(C\ge\lceil AM/B\rceil)}3+
+ [1-\Pr(C\ge\lceil AM/B\rceil)]\,v(i,j,k).
+\]
+If $c+s=0$, all positive-weight terms have $L=0$, so the conditional parameter
+can be assigned any value. Precomputing the binomial tail table uses $O(N^2)$
+entries. The remaining sum has $\binom{N+3}{3}=O(N^3)$ count states. This is a
+state count, not a bit-complexity claim: exact fractions and powers can have
+large numerators. The program directly computes rational profile values and
+offers a slower independent five-category enumeration for checking. Its code
+is not extracted from Lean; the profile solver and selector, rather than the
+optimized program loop, are the formalized mathematical components.
+
+\section{Sharp uniform discrepancy at every length}
+
+\begin{theorem}[One-sided sharp discrepancy]\label{thm:sharp}
+For a selected largest-count topology in the informative-only model,
+\[
+ \BS-\RP\le\frac23.
+\]
+At every fixed alignment length $N\ge1$, this bound is sharp as a supremum
+over admissible model parameters and alignments. More explicitly, for every
+real $K>1$, take unanimous counts $(N,0,0)$ and
+$R=1+1/(KN)$. Then
+\[
+ \BS-\RP=\frac{2}{R^N+2}
+ \ \ge\ \frac{2(K-1)}{3K-2}.
+\]
+For every $\varepsilon>0$ this exceeds $2/3-\varepsilon$ for a sufficiently
+large $K$. These contrasts are realized by finite CFN parameters: take
+$x=1/2$ and $y_0=1-9/(16KN)$.
+\end{theorem}
+\begin{proof}
+A largest profile among three nonnegative profiles has normalized value at
+least $1/3$, while bootstrap support is at most one. On unanimous data
+Theorem~\ref{thm:informative} gives the displayed exact difference.
+For $u\ge0$ and $Nu<1$,
+\[
+ (1+u)^N(1-Nu)\le1.
+\]
+One proves this by induction using
+$(1+u)(1-(n+1)u)\le1-nu$. Substituting $u=1/(KN)$ gives
+$R^N\le K/(K-1)$ and the bound. The finite choice $K=2+1/\varepsilon$
+already gives strict excess over $2/3-\varepsilon$. Finally,
+$B(1/2)=9/128$ and $H=(1-y_0)/8$, whence $1+H/B=1+1/(KN)$.
+Since $N\ge1$ and $K>1$, $0<y_0<1$. These are genuine positive-parameter
+models; the small contrast is not obtained by replacing the leaf data law
+with an arbitrary categorical oracle.
+\end{proof}
+
+This theorem concerns the one-sided difference $\BS-\RP$. It makes no claim
+that $2/3$ is the supremum of the absolute difference. It also concerns
+uniform approximation over data and models. It does not contradict an
+absolute-error statement restricted to typical samples from one identifiable
+fixed tree, where both quantities could converge to one.
+
+\section{Exponential separation with fixed parameters}
+
+\begin{theorem}[An explicit deficit bound]\label{thm:exponential}
+Take counts $(4m,2m,0)$ for $m\ge1$, and let $R>1$ be fixed. Then
+\[
+ \frac{1-\BS_0}{1-\RP_0}
+ \ \ge\
+ \frac{\bigl[R^2(8/9)^3\bigr]^m}{4(6m+1)}.
+\]
+In particular the finite-length lower bound has an exponential numerator
+whenever $R>(9/8)^{3/2}$. One completely rational positive-parameter example
+is $x=9/10$, $y_0=1/2$, for which $R=16561/361$.
+\end{theorem}
+\begin{proof}
+The bootstrap number of split-zero observations is
+$J\sim\operatorname{Bin}(6m,2/3)$. The event $J=3m$ is a two-way tie and
+therefore contributes one half of its mass to failure. Consequently
+\[
+ 1-\BS_0\ge\frac12\binom{6m}{3m}(2/9)^{3m}
+ \ge\frac{(8/9)^{3m}}{2(6m+1)}.
+\]
+The second inequality follows because the central binomial coefficient is
+the largest in its row and the row sums to $2^{6m}$.
+On the other hand, with $X=R^{2m}>0$,
+\[
+ 1-\RP_0=\frac{X+1}{X^2+X+1}\le\frac2X.
+\]
+Combining the inequalities proves the result. The denominator
+$1-\RP_0$ is strictly positive. The Lean statement uses the equivalent
+division-free inequality, together with a separate proof of this positivity.
+Direct substitution into $1+H/B$ gives the rational parameter example.
+\end{proof}
+
+The result concerns the rate of the two \emph{conditional support deficits}
+along a specified family of observed alignments. It is not a claim about the
+probability, under a fixed generating tree, of observing that family. It shows
+why convergence of both supports to one, by itself, would not calibrate their
+small failure probabilities.
+
+\section{Formal correspondence and remaining work}
+
+The proof libraries, independent Challenge and matching Solution use Lean
+\texttt{v4.37.0-rc1} and a pinned Mathlib revision. The source is reviewed and
+contains no proof holes in the implementation or Solution. Intentional
+Challenge placeholders specify the submission obligations. No Lean compilation,
+kernel axiom audit, Comparator run or NanoDa check has been performed. This is
+a prepared submission draft, not a claim of machine verification or Palomar
+acceptance.
+
+\begin{center}\small
+\begin{tabular}{p{0.21\textwidth}p{0.70\textwidth}}
+\toprule
+Paper result & Principal Lean declarations \\
+\midrule
+Proposition~\ref{prop:model} & \texttt{quartet\_classes}, \texttt{class\_normalization}, \texttt{rawPattern\_pos} \\
+Theorem~\ref{thm:profile} & \texttt{profile\_solver}; support-line proof in \texttt{Profile.lean} \\
+Theorem~\ref{thm:selector} & \texttt{inactive\_profile}, \texttt{active\_profile}, \texttt{active\_profile\_order} \\
+Theorem~\ref{thm:informative} & \texttt{likelihood\_factorization}, \texttt{profile\_informative}, \texttt{normalized\_likelihood}, \texttt{power\_strict}, \texttt{unanimous\_bootstrap} \\
+Theorem~\ref{thm:sharp} & \texttt{one\_sided\_gap\_upper}, \texttt{long\_unanimous\_gap}, \texttt{sharp\_gap\_arbitrary\_length}, \texttt{small\_contrast\_realization} \\
+Theorem~\ref{thm:exponential} & \texttt{bootstrap\_binary\_formula}, \texttt{binary\_empirical\_failure}, \texttt{tie\_polynomial\_lower}, \texttt{sharp\_exponential\_bootstrap} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The optimized all-pattern bootstrap loop is an independently checked exact
+implementation, with its correctness reduced on paper to the formalized
+selector and the elementary conditional multinomial law. A formal verification
+of that loop and its complexity is not claimed. The informative-only probability
+recursion and its binomial specialization are formalized directly.
+
+The principal unresolved extensions are unequal or estimated pendant lengths,
+unrestricted branch-length fitting, more than four taxa, and typical-data
+asymptotics near or away from unresolved trees. A general positive or negative
+answer to Britton et al.'s Bayesian-versus-bootstrap comparison is not supplied.
+The targeted literature search found the original heuristic and its earlier
+Bayesian distinction, but does not establish exhaustive priority for the exact
+constrained-model formulas given here.
+
+\begin{thebibliography}{9}
+\bibitem{britton}
+T. Britton, B. Svennblad, P. Erixon, and B. Oxelman.
+Bayesian support is larger than bootstrap support in phylogenetic inference:
+a mathematical argument.
+\emph{Mathematical Medicine and Biology} 24 (2007), 401--411.
+\href{https://doi.org/10.1093/imammb/dqm008}{doi:10.1093/imammb/dqm008}.
+
+\bibitem{svennblad}
+B. Svennblad, P. Erixon, B. Oxelman, and T. Britton.
+Fundamental differences between the methods of maximum likelihood and maximum
+posterior probability in phylogenetics.
+\emph{Systematic Biology} 55 (2006), 116--121.
+\href{https://doi.org/10.1080/10635150500481648}{doi:10.1080/10635150500481648}.
+
+\bibitem{felsenstein}
+J. Felsenstein. Confidence limits on phylogenies: an approach using the bootstrap.
+\emph{Evolution} 39 (1985), 783--791.
+\href{https://doi.org/10.1111/j.1558-5646.1985.tb00420.x}{doi:10.1111/j.1558-5646.1985.tb00420.x}.
+\end{thebibliography}
+\end{document}
