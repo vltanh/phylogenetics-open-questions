@@ -1,6 +1,6 @@
 # STRIDE consistency with lossless histories and sufficiently small positive loss
 
-**Question:** `qr-star.5`. **Status:** partial resolution: the STRIDE maximum-parsimony root is strongly consistent in an explicit nonempty region of a standard, branch-dependent gene duplication–loss model. Arbitrary loss rates, DISCO+QR and STRIDE's separate probability assignments remain open here.
+**Question:** `qr-star.5`. **Status:** **Partial**: the STRIDE maximum-parsimony root is strongly consistent in an explicit nonempty region of a standard, branch-dependent gene duplication–loss model. Arbitrary loss rates, DISCO+QR and STRIDE's separate probability assignments remain open here.
 
 The [paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex) prove two structural results and a quantitative statistical consequence:
 

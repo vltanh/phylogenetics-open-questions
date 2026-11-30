@@ -1,5 +1,7 @@
 # Selection and research record
 
+**Status:** **Partial** for `qr-star.5`. Arbitrary loss rates, DISCO+QR and STRIDE's separate probability assignments remain open here.
+
 ## Chosen question
 
 `qr-star.5` asks whether STRIDE or DISCO+QR is statistically consistent under any duplication–loss model. STRIDE dates to 2017; the explicit consistency question is repeated in QR-STAR (2023), §6. This is one question directory. Original QR's MSC consistency question is handled separately, not duplicated here.
