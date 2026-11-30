@@ -12,10 +12,14 @@ Mathlib source. The general contraction/bond correspondence is elementary graph 
 the research contribution proposed here is the exact independent multiplicity choices,
 recognition, unique reconstruction and fixed-support fibre geometry.
 
-The paper's four numbered statements have matching Lean proof scripts. The source support
-reconstruction and the structural cactus application remain outside the formalization,
+The paper's six numbered statements have matching Lean proof scripts. The source support
+reconstruction and the canonical cactus data-extraction/class application remain outside the formalization,
 as detailed in [SCOPE.md](SCOPE.md). No hidden hypothesis is used to assume the graph
 multiplicity formula: the graph interface derives it by counting actual finite minimal cuts.
+The additional `CyclePort`, `LeafSeparation` and `Structural` modules were independently
+reviewed. They derive split-label injectivity and redundant cuts from actual endpoint
+incidences, degrees, induced-edge counts and avoiding walks, then prove support
+preservation and exact contraction recovery without assuming either conclusion.
 
 This was AI review, not human peer review. Source inspection does not establish Lean kernel
 acceptance or the absence of every possible error.
@@ -47,6 +51,30 @@ The eight smallest profiles additionally enumerate every edge subset, independen
 the cactus cut description. They supplement the general proof rather than prove it by
 extrapolation. The Python implementation is not extracted from Lean.
 
+The added structural check `python checks/structural.py` reports:
+
+```json
+{
+  "canonical_templates": 1021,
+  "distinct_bridge_shores": 7675,
+  "literal_cycle_port_witnesses": 918,
+  "non_cactus_examples": 1,
+  "small_boundaries_with_labels": 245,
+  "vertex_sets_checked": 1255
+}
+```
+
+It directly checks endpoint incidence sums and all nonempty vertex subsets on the
+smallest examples, all bridge shores on the canonical template sweep, and literal
+cycle-port edge deletions/avoiding walks. A theta graph with a pendant label at each
+middle vertex verifies that the structural hypotheses can hold beyond cacti.
+
+The separate `triangle_obstruction.py` exhausts connected bipartitions of the two
+explicit six-taxon triangle-allowed cacti. Both have 18 bonds and the same nine
+split multiplicities (all two), while their cycle ranks are three and four.
+The full graph/bond record is shipped. This is a checked scope observation in
+the research notes, not a numbered manuscript statement or Lean theorem.
+
 ## Static formal package checks
 
 ```sh
@@ -57,8 +85,8 @@ Observed output:
 
 ```json
 {
-  "matching_targets": 17,
-  "matching_declaration_headers": 37,
+  "matching_targets": 29,
+  "matching_declaration_headers": 74,
   "library_admissions": 0,
   "lean_compilation_run": false
 }
@@ -71,7 +99,7 @@ and rejects admissions or added axioms outside the intentional Challenge placeho
 It is a textual check, not elaboration or proof checking.
 
 The v0.4 metadata validates against the official `formalization.yaml` v0.4 JSON schema.
-The manuscript was built with pdfLaTeX and its five rendered pages were visually inspected;
+The manuscript was built with pdfLaTeX and its six rendered pages were visually inspected;
 there were no undefined references or overfull boxes.
 
 ## Deferred checks

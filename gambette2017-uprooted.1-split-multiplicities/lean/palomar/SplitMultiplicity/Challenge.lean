@@ -279,6 +279,174 @@ end EdgeGraph
 end SplitMultiplicityChallenge.BridgeCuts
 
 
+/-!
+# Redundant bridge cuts at an actual cycle port
+
+The hypotheses describe endpoints, the complete incident-edge list at one
+unlabelled degree-three vertex, and a walk between the two cycle neighbours
+avoiding its three incident edges. No cut multiplicity, equality of leaf
+shores, or assertion that the alternative pair is a bond is assumed.
+
+Source-reviewed proof draft. Compilation and kernel checking have not run.
+-/
+
+namespace SplitMultiplicityChallenge.BridgeCuts.EdgeGraph
+
+universe u v w
+
+variable {V : Type u} {E : Type v} {X : Type w}
+variable [DecidableEq E]
+
+/-- Endpoints of an undirected edge, without choosing its stored orientation. -/
+def Joins (G : EdgeGraph V E) (e : E) (x y : V) : Prop :=
+  (G.left e = x ∧ G.right e = y) ∨ (G.left e = y ∧ G.right e = x)
+
+theorem joins_symm (G : EdgeGraph V E) {e : E} {x y : V}
+    (h : G.Joins e x y) : G.Joins e y x := by
+  sorry
+
+theorem reach_edge (G : EdgeGraph V E) (active : E → Prop) (e : E)
+    (he : active e) : G.Reach active (G.left e) (G.right e) := by
+  sorry
+
+theorem reach_of_joins (G : EdgeGraph V E) (active : E → Prop)
+    {e : E} {x y : V} (h : G.Joins e x y) (he : active e) :
+    G.Reach active x y := by
+  sorry
+
+/-- An undirected endpoint description may be used with any vertex map. -/
+theorem mapped_endpoints_reach_of_joins (G : EdgeGraph V E)
+    (active : E → Prop) (f : V → V) {e : E} {x y : V}
+    (h : G.Joins e x y) (hxy : G.Reach active (f x) (f y)) :
+    G.Reach active (f (G.left e)) (f (G.right e)) := by
+  sorry
+
+/-- Map a literal walk by replacing every traversed edge by a literal walk. -/
+theorem reach_map_vertices (G : EdgeGraph V E) (active active' : E → Prop)
+    (f : V → V)
+    (hedge : ∀ e, active e → G.Reach active' (f (G.left e)) (f (G.right e)))
+    {x y : V} (hxy : G.Reach active x y) : G.Reach active' (f x) (f y) := by
+  sorry
+
+/-- In a connected graph, bypasses for the deleted edges preserve connectivity. -/
+theorem connectedAfter_of_edge_reachable (G : EdgeGraph V E) (F : Finset E)
+    (hconnected : G.ConnectedAfter ∅)
+    (hedge : ∀ e, G.ReachAfter F (G.left e) (G.right e)) :
+    G.ConnectedAfter F := by
+  sorry
+
+/-- The two endpoints of a bridge are separated when that bridge is deleted. -/
+theorem bridge_endpoints_not_reachable (G : EdgeGraph V E) (e : E)
+    (hconnected : G.ConnectedAfter ∅) (hbridge : G.IsCut {e}) :
+    ¬ G.ReachAfter {e} (G.left e) (G.right e) := by
+  sorry
+
+/-- Connectivity is preserved when fewer edges are deleted. -/
+theorem connectedAfter_of_subset (G : EdgeGraph V E) {D F : Finset E}
+    (hsub : D ⊆ F) (hF : G.ConnectedAfter F) : G.ConnectedAfter D := by
+  sorry
+
+/-- The literal local data at a cycle vertex whose third incident edge is `e`.
+The walk `around` is the rest of the cycle; its length is not prescribed, so
+the theorem also applies to more general graphs having this local structure. -/
+structure CyclePort (G : EdgeGraph V E) (port outer first second : V)
+    (e a b : E) : Prop where
+  outer_edge : G.Joins e port outer
+  first_edge : G.Joins a port first
+  second_edge : G.Joins b port second
+  outer_ne : outer ≠ port
+  first_ne : first ≠ port
+  second_ne : second ≠ port
+  outer_first : e ≠ a
+  outer_second : e ≠ b
+  first_second : a ≠ b
+  incident : ∀ f, G.left f = port ∨ G.right f = port → f = e ∨ f = a ∨ f = b
+  around : G.ReachAfter {e, a, b} first second
+
+namespace CyclePort
+
+variable {G : EdgeGraph V E} {port outer first second : V} {e a b : E}
+
+private noncomputable def movePort (port target x : V) : V := by
+  classical
+  exact if x = port then target else x
+
+@[simp] private theorem movePort_self (port target : V) :
+    movePort port target port = target := by
+  sorry
+
+@[simp] private theorem movePort_of_ne (port target x : V) (hx : x ≠ port) :
+    movePort port target x = x := by
+  sorry
+
+private theorem other_edge_endpoints (h : G.CyclePort port outer first second e a b)
+    {f : E} (he : f ≠ e) (ha : f ≠ a) (hb : f ≠ b) :
+    G.left f ≠ port ∧ G.right f ≠ port := by
+  sorry
+
+private theorem around_without_pair (h : G.CyclePort port outer first second e a b) :
+    G.ReachAfter {a, b} first second := by
+  sorry
+
+/-- Moving the unlabelled port into the cycle side transports every walk
+that avoids the external bridge to a walk avoiding the two cycle edges. -/
+theorem reach_delete_bridge_to_pair (h : G.CyclePort port outer first second e a b)
+    {x y : V} (hxy : G.ReachAfter {e} x y) :
+    G.ReachAfter {a, b} (movePort port first x) (movePort port first y) := by
+  sorry
+
+/-- Moving the port into the external side transports every walk avoiding
+the two cycle edges to a walk avoiding the external bridge. -/
+theorem reach_delete_pair_to_bridge (h : G.CyclePort port outer first second e a b)
+    {x y : V} (hxy : G.ReachAfter {a, b} x y) :
+    G.ReachAfter {e} (movePort port outer x) (movePort port outer y) := by
+  sorry
+
+/-- The two deletions induce exactly the same connectivity away from the port.
+This conclusion is proved from actual endpoints and an actual cycle walk. -/
+theorem reach_away_iff (h : G.CyclePort port outer first second e a b)
+    {x y : V} (hx : x ≠ port) (hy : y ≠ port) :
+    G.ReachAfter {e} x y ↔ G.ReachAfter {a, b} x y := by
+  sorry
+
+/-- Deleting the first cycle edge leaves the whole graph connected: the other
+cycle edge and the rest-of-cycle walk explicitly bypass it. -/
+theorem connectedAfter_first (h : G.CyclePort port outer first second e a b)
+    (hconnected : G.ConnectedAfter ∅) : G.ConnectedAfter {a} := by
+  sorry
+
+/-- The same explicit bypass argument for the second cycle edge. -/
+theorem connectedAfter_second (h : G.CyclePort port outer first second e a b)
+    (hconnected : G.ConnectedAfter ∅) : G.ConnectedAfter {b} := by
+  sorry
+
+/-- If the third edge is a bridge, the two cycle edges form a genuine bond. -/
+theorem pair_isBond (h : G.CyclePort port outer first second e a b)
+    (hconnected : G.ConnectedAfter ∅) (hbridge : G.IsCut {e}) :
+    G.IsBond {a, b} := by
+  sorry
+
+/-- Labels outside the port have the same shore for the bridge singleton and
+the alternative cycle pair. The port itself is permitted to change sides. -/
+theorem leafComponent_pair_eq (h : G.CyclePort port outer first second e a b)
+    (leaf : X → V) (anchor : X) (hleaf : ∀ x, leaf x ≠ port) :
+    G.leafComponent {a, b} leaf anchor = G.leafComponent {e} leaf anchor := by
+  sorry
+
+/-- A cycle-incident bridge at an unlabelled degree-three port has at least
+two actual minimal cuts with its leaf split. This discharges redundancy from
+concrete local graph data, rather than assuming a split-count formula. -/
+theorem multiplicity_ge_two [Fintype E]
+    (h : G.CyclePort port outer first second e a b)
+    (leaf : X → V) (anchor : X) (hleaf : ∀ x, leaf x ≠ port)
+    (hconnected : G.ConnectedAfter ∅) (hbridge : G.IsCut {e}) :
+    2 ≤ G.multiplicity leaf anchor (G.leafComponent {e} leaf anchor) := by
+  sorry
+
+end CyclePort
+end SplitMultiplicityChallenge.BridgeCuts.EdgeGraph
+
+
 namespace SplitMultiplicityChallenge
 
 variable {α : Type*} [DecidableEq α]
@@ -403,6 +571,237 @@ theorem recover_contracted_edges (G : EdgeGraph V E) (B C : Finset E)
         ((G.contract B).multiplicity (fun x => G.quotientMap B (leaf x)) anchor)
         (B.image (fun e => G.leafComponent {e} leaf anchor))
         ((G.contract C).multiplicity (fun x => G.quotientMap C (leaf x)) anchor)) = C := by
+  sorry
+
+end SplitMultiplicityChallenge.BridgeCuts.EdgeGraph
+
+
+/-!
+# Leaf separation from literal graph degrees and sparsity
+
+No injectivity of bridge split labels is assumed in this module. We derive it
+from minimum degree three at every unlabelled vertex and the concrete hereditary
+edge bound `2 * |E(U)| + 3 ≤ 3 * |U|` for every nonempty vertex set U.
+
+The proof counts endpoint incidences. A nonempty label-free set would have at
+least three incidences per vertex, so it cannot have only two boundary edges.
+The symmetric difference of two distinct bridge shores has at most two boundary
+edges; if the labelled shores agreed, that difference would be label-free.
+
+Source-reviewed proof draft. Compilation and kernel checking have not run.
+-/
+
+open scoped BigOperators
+
+namespace SplitMultiplicityChallenge.BridgeCuts.EdgeGraph
+
+universe u v w
+
+variable {V : Type u} {E : Type v} {X : Type w}
+variable [DecidableEq E] [Fintype V] [Fintype E]
+
+/-- Literal degree, counting a loop twice. The sparsity hypothesis itself
+excludes loops, but the incidence identity does not need that restriction. -/
+noncomputable def degree (G : EdgeGraph V E) (x : V) : ℕ := by
+  classical
+  exact ∑ e : E, ((if G.left e = x then 1 else 0) +
+    (if G.right e = x then 1 else 0))
+
+noncomputable def internalEdges (G : EdgeGraph V E) (U : Finset V) : Finset E := by
+  classical
+  exact Finset.univ.filter (fun e => G.left e ∈ U ∧ G.right e ∈ U)
+
+noncomputable def boundaryEdges (G : EdgeGraph V E) (U : Finset V) : Finset E := by
+  classical
+  exact Finset.univ.filter (fun e =>
+    (G.left e ∈ U ∧ G.right e ∉ U) ∨ (G.right e ∈ U ∧ G.left e ∉ U))
+
+@[simp] theorem mem_boundaryEdges (G : EdgeGraph V E) (U : Finset V) (e : E) :
+    e ∈ G.boundaryEdges U ↔
+      (G.left e ∈ U ∧ G.right e ∉ U) ∨ (G.right e ∈ U ∧ G.left e ∉ U) := by
+  sorry
+
+/-- The hereditary edge-count condition, independent of labels and cuts. -/
+def ThreeSparse (G : EdgeGraph V E) : Prop :=
+  ∀ U : Finset V, U.Nonempty → 2 * (G.internalEdges U).card + 3 ≤ 3 * U.card
+
+/-- The exact handshake identity for any vertex set and actual edge tokens. -/
+theorem degree_sum_eq (G : EdgeGraph V E) (U : Finset V) :
+    (∑ x ∈ U, G.degree x) =
+      2 * (G.internalEdges U).card + (G.boundaryEdges U).card := by
+  sorry
+
+/-- A small boundary cannot hide a nonempty set of unlabelled vertices. -/
+theorem exists_label_of_boundary_le_two (G : EdgeGraph V E) (leaf : X → V)
+    (hdegree : ∀ x, x ∉ Set.range leaf → 3 ≤ G.degree x)
+    (hsparse : G.ThreeSparse) (U : Finset V) (hU : U.Nonempty)
+    (hboundary : (G.boundaryEdges U).card ≤ 2) :
+    ∃ x : X, leaf x ∈ U := by
+  sorry
+
+/-- The actual vertex component of an anchor after deleting F. -/
+noncomputable def componentVertices (G : EdgeGraph V E) (F : Finset E)
+    (anchor : V) : Finset V := by
+  classical
+  exact Finset.univ.filter (fun x => G.ReachAfter F anchor x)
+
+@[simp] theorem mem_componentVertices (G : EdgeGraph V E) (F : Finset E)
+    (anchor x : V) : x ∈ G.componentVertices F anchor ↔ G.ReachAfter F anchor x := by
+  sorry
+
+private theorem reach_predicate_iff (G : EdgeGraph V E) (active : E → Prop)
+    (P : V → Prop) (hedge : ∀ e, active e → (P (G.left e) ↔ P (G.right e)))
+    {a b : V} (hab : G.Reach active a b) : P a ↔ P b := by
+  sorry
+
+theorem component_edge_iff (G : EdgeGraph V E) (F : Finset E)
+    (anchor : V) (e : E) (he : e ∉ F) :
+    G.left e ∈ G.componentVertices F anchor ↔
+      G.right e ∈ G.componentVertices F anchor := by
+  sorry
+
+/-- No surviving edge crosses an actual connected component. -/
+theorem boundary_component_subset (G : EdgeGraph V E) (F : Finset E)
+    (anchor : V) : G.boundaryEdges (G.componentVertices F anchor) ⊆ F := by
+  sorry
+
+/-- A bridge crosses the actual anchor component of its own deletion. -/
+theorem bridge_mem_boundary_component (G : EdgeGraph V E) (anchor : V) (e : E)
+    (hconnected : G.ConnectedAfter ∅) (hbridge : G.IsCut {e}) :
+    e ∈ G.boundaryEdges (G.componentVertices {e} anchor) := by
+  sorry
+
+private noncomputable def vertexDifference (A B : Finset V) : Finset V := by
+  classical
+  exact (A \ B) ∪ (B \ A)
+
+private theorem mem_vertexDifference (A B : Finset V) (x : V) :
+    x ∈ vertexDifference A B ↔ ¬ (x ∈ A ↔ x ∈ B) := by
+  sorry
+
+/-- Two actual bridge shores can differ only across their two deleted edges. -/
+private theorem boundary_vertexDifference_subset (G : EdgeGraph V E)
+    (anchor : V) (e f : E) :
+    G.boundaryEdges (vertexDifference
+      (G.componentVertices {e} anchor) (G.componentVertices {f} anchor)) ⊆ {e, f} := by
+  sorry
+
+/-- Distinct bridges have distinct labelled shores under explicit degree and
+edge-count hypotheses. Injectivity is the conclusion, not an input. -/
+theorem bridge_leafComponent_injective (G : EdgeGraph V E) (leaf : X → V)
+    (anchor : X) (hconnected : G.ConnectedAfter ∅)
+    (hdegree : ∀ x, x ∉ Set.range leaf → 3 ≤ G.degree x)
+    (hsparse : G.ThreeSparse) {e f : E}
+    (he : G.IsCut {e}) (hf : G.IsCut {f})
+    (hshore : G.leafComponent {e} leaf anchor = G.leafComponent {f} leaf anchor) :
+    e = f := by
+  sorry
+
+/-- The actual graph decoder now needs only explicit local degree and
+hereditary edge-count hypotheses, rather than an assumed split injection. -/
+theorem recover_contracted_edges_of_sparse [DecidableEq (Set X)]
+    (G : EdgeGraph V E) (B C : Finset E)
+    (hsub : C ⊆ B) (leaf : X → V) (anchor : X)
+    (hconnected : G.ConnectedAfter ∅) (hbridges : ∀ e ∈ B, G.IsCut {e})
+    (hdegree : ∀ x, x ∉ Set.range leaf → 3 ≤ G.degree x)
+    (hsparse : G.ThreeSparse) :
+    B.filter (fun e => G.leafComponent {e} leaf anchor ∉
+      SplitMultiplicityChallenge.decode
+        ((G.contract B).multiplicity (fun x => G.quotientMap B (leaf x)) anchor)
+        (B.image (fun e => G.leafComponent {e} leaf anchor))
+        ((G.contract C).multiplicity (fun x => G.quotientMap C (leaf x)) anchor)) = C := by
+  sorry
+
+end SplitMultiplicityChallenge.BridgeCuts.EdgeGraph
+
+
+/-!
+# Structural hypotheses imply support preservation and exact decoding
+
+The assumptions are literal degrees, induced edge counts, bridge deletions,
+and the local endpoint/walk data of `CyclePort`. Neither split-label
+injectivity nor split redundancy is assumed.
+
+Source-reviewed proof draft. Compilation and kernel checking have not run.
+-/
+
+namespace SplitMultiplicityChallenge.BridgeCuts.EdgeGraph
+
+universe u v w
+
+variable {V : Type u} {E : Type v} {X : Type w}
+variable [DecidableEq E] [Fintype V] [Fintype E]
+
+/-- Checkable local graph data for a bridge incident with an unlabelled port. -/
+def HasUnlabelledCyclePort (G : EdgeGraph V E) (leaf : X → V) (e : E) : Prop :=
+  ∃ (port outer first second : V) (a b : E),
+    G.CyclePort port outer first second e a b ∧ ∀ x, leaf x ≠ port
+
+/-- Actual bond multiplicities after vertex contraction, with labels mapped
+to the actual quotient vertices. -/
+noncomputable def contractionMultiplicity (G : EdgeGraph V E) (leaf : X → V)
+    (anchor : X) (C : Finset E) : Set X → ℕ :=
+  (G.contract C).multiplicity (fun x => G.quotientMap C (leaf x)) anchor
+
+/-- The existing finite decoder, applied to actual graph data and then pulled
+back along the actual singleton-cut shore labels. -/
+noncomputable def decodeContractions (G : EdgeGraph V E) (B : Finset E)
+    (leaf : X → V) (anchor : X) (m : Set X → ℕ) : Finset E := by
+  classical
+  exact B.filter (fun e => G.leafComponent {e} leaf anchor ∉
+    SplitMultiplicityChallenge.decode (G.contractionMultiplicity leaf anchor B)
+      (B.image (fun e => G.leafComponent {e} leaf anchor)) m)
+
+/-- Concrete local cycle data force redundancy of an actual bridge split. -/
+theorem port_redundancy (G : EdgeGraph V E) (leaf : X → V) (anchor : X) (e : E)
+    (hconnected : G.ConnectedAfter ∅) (hbridge : G.IsCut {e})
+    (hport : G.HasUnlabelledCyclePort leaf e) :
+    2 ≤ G.multiplicity leaf anchor (G.leafComponent {e} leaf anchor) := by
+  sorry
+
+/-- Every selected subset preserves the actual positive split support, from
+structural graph hypotheses alone. -/
+theorem structural_support_preserved (G : EdgeGraph V E) (B C : Finset E)
+    (hsub : C ⊆ B) (leaf : X → V) (anchor : X)
+    (hconnected : G.ConnectedAfter ∅) (hbridges : ∀ e ∈ B, G.IsCut {e})
+    (hdegree : ∀ x, x ∉ Set.range leaf → 3 ≤ G.degree x)
+    (hsparse : G.ThreeSparse)
+    (hports : ∀ e ∈ B, G.HasUnlabelledCyclePort leaf e) :
+    ∀ shore : Set X, 0 < G.contractionMultiplicity leaf anchor C shore ↔
+      0 < G.multiplicity leaf anchor shore := by
+  sorry
+
+/-- Exact recovery needs the structural split-separation condition; the port
+condition is used only for support preservation, not for this stronger inverse. -/
+theorem structural_decoder (G : EdgeGraph V E) (B C : Finset E)
+    (hsub : C ⊆ B) (leaf : X → V) (anchor : X)
+    (hconnected : G.ConnectedAfter ∅) (hbridges : ∀ e ∈ B, G.IsCut {e})
+    (hdegree : ∀ x, x ∉ Set.range leaf → 3 ≤ G.degree x)
+    (hsparse : G.ThreeSparse) :
+    G.decodeContractions B leaf anchor (G.contractionMultiplicity leaf anchor C) = C := by
+  sorry
+
+/-- Distinct contraction subsets have distinct actual multiplicity functions.
+Injectivity follows from the graph decoder; it is not a representation input. -/
+theorem structural_contraction_injective (G : EdgeGraph V E) (B : Finset E)
+    (leaf : X → V) (anchor : X)
+    (hconnected : G.ConnectedAfter ∅) (hbridges : ∀ e ∈ B, G.IsCut {e})
+    (hdegree : ∀ x, x ∉ Set.range leaf → 3 ≤ G.degree x)
+    (hsparse : G.ThreeSparse) :
+    Set.InjOn (G.contractionMultiplicity leaf anchor) {C : Finset E | C ⊆ B} := by
+  sorry
+
+/-- Combined structural conclusion for every chosen subset. All assumptions
+are graph incidence, graph reachability, labels, degrees, and edge counts. -/
+theorem structural_support_and_recovery (G : EdgeGraph V E) (B C : Finset E)
+    (hsub : C ⊆ B) (leaf : X → V) (anchor : X)
+    (hconnected : G.ConnectedAfter ∅) (hbridges : ∀ e ∈ B, G.IsCut {e})
+    (hdegree : ∀ x, x ∉ Set.range leaf → 3 ≤ G.degree x)
+    (hsparse : G.ThreeSparse)
+    (hports : ∀ e ∈ B, G.HasUnlabelledCyclePort leaf e) :
+    (∀ shore : Set X, 0 < G.contractionMultiplicity leaf anchor C shore ↔
+      0 < G.multiplicity leaf anchor shore) ∧
+    G.decodeContractions B leaf anchor (G.contractionMultiplicity leaf anchor C) = C := by
   sorry
 
 end SplitMultiplicityChallenge.BridgeCuts.EdgeGraph

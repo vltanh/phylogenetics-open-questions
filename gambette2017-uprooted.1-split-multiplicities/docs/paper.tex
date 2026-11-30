@@ -26,7 +26,9 @@ networks over a fixed support form a Boolean cube. The proof includes an
 exact bond-contraction identity valid for arbitrary connected graphs.
 Source-reviewed, uncompiled Lean drafts cover that actual graph identity,
 the support criterion, and the finite inverse, counting and distance
-statements. The published cactus normal form and its elementary structural
+statements. Additional structural drafts derive distinct bridge shores from
+degrees and sparse induced-edge counts, and redundant cuts from literal
+cycle-port data. The published cactus normal form and its elementary structural
 interpretation are explicit background inputs, not new Lean axioms.
 \end{abstract}
 
@@ -231,6 +233,99 @@ statement about the source partial-resolution moves, not about LST,
 NNI, SPR or other rearrangement metrics. Uniform independent choices
 of the optional bridges sample the fixed-support fibre uniformly.
 
+\section{A structural graph criterion for the formal inverse}
+\label{sec:structural}
+
+The split-label injectivity and redundancy used above can themselves be
+derived from explicit graph conditions. This gives a general graph theorem
+whose hypotheses do not contain the desired multiplicity characterization.
+Fix a finite connected edge-indexed undirected graph $G$, a label map
+$\lambda:X\to V(G)$, and an anchor label. Degrees count endpoint incidences;
+write $E(U)$ for the edges having both endpoints in a vertex set $U$.
+Assume that every unlabelled vertex has degree at least three and that
+\begin{equation}\label{eq:three-sparse}
+ 2|E(U)|+3\le 3|U|\qquad(\varnothing\ne U\subseteq V(G)).
+\end{equation}
+
+\paragraph{Literal cycle-port data.}
+A bridge $e$ has an unlabelled cycle port if there are vertices $v,z,u,w$
+and distinct edges $e,a,b$ such that $v$ is unlabelled, $e$ joins $v$ to
+$z$, $a$ joins $v$ to $u$, and $b$ joins $v$ to $w$. The three neighbours
+differ from $v$, these are all the edges incident with $v$, and there is
+a walk from $u$ to $w$ in $G-\{e,a,b\}$. Stored edge orientations play
+no role. The walk is concrete graph data, not a stipulated alternative cut.
+
+\begin{lemma}[Structural separation and redundancy]\label{lem:structural}
+Under the degree and edge-count conditions above, distinct bridges have
+distinct anchor-oriented labelled shores. If a bridge $e$ has the stated
+cycle-port data, then $\{a,b\}$ is a bond and has exactly the same labelled
+shore as $\{e\}$. Consequently $\mu_G(S_e)\ge2$.
+\end{lemma}
+\begin{proof}
+For every vertex set $U$, the literal incidence count gives
+$\sum_{v\in U}\deg(v)=2|E(U)|+|\partial U|$.
+If a nonempty $U$ were unlabelled and had at most two boundary edges,
+minimum degree and~\eqref{eq:three-sparse} would give
+$3|U|\le2|E(U)|+2<3|U|$, a contradiction.
+Let $A_e$ be the actual anchor component after deleting a bridge $e$.
+Its boundary contains $e$ and is contained in $\{e\}$.
+Thus $A_e\ne A_f$ for distinct bridges. The nonempty symmetric difference
+$A_e\triangle A_f$ has boundary contained in $\{e,f\}$, so contains a
+label. The labelled shores therefore differ.
+
+For the port statement, replace $v$ by $u$ in walks avoiding $e$.
+The edge $a$ becomes a trivial walk, $b$ is replaced by the given walk
+from $u$ to $w$, and every other surviving edge retains its endpoints.
+Conversely, replace $v$ by $z$ in walks avoiding $a,b$; $e$ becomes
+trivial and every other edge retains its endpoints. Hence the two
+deletions have identical connectivity between vertices other than $v$.
+They have the same labelled shores because $v$ is unlabelled.
+The bridge separates $z$ from $u$, so the pair $\{a,b\}$ disconnects.
+Deleting only $a$, or only $b$, preserves connectivity using the other
+edge and the rest-of-cycle walk as a bypass. The pair is therefore a
+bond. It differs from the singleton bridge bond, proving the count.
+\end{proof}
+
+\begin{theorem}[Structural support preservation and recovery]\label{thm:structural}
+Suppose $G$ satisfies the connectedness, degree, and hereditary edge-count
+conditions above. Let $B$ be a set of bridges, each with literal unlabelled
+cycle-port data. For every $C\subseteq B$, the actual quotient $G/C$ has
+the same positive labelled-shore support as $G$.
+Set $b=\mu_{G/B}$ and $O=\{S_e:e\in B\}$. The decoder
+\[
+ \mathcal D(m)=
+ \{e\in B:S_e\notin\{S\in O:m(S)=b(S)+1\}\}
+\]
+satisfies $\mathcal D(\mu_{G/C})=C$. In particular the map
+$C\mapsto\mu_{G/C}$ is injective on the subsets of $B$.
+The recovery and injectivity conclusions require no cycle-port condition;
+that condition is needed only for support preservation.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:structural} supplies distinct bridge shores and, when port
+data are present, multiplicity at least two at each selected shore.
+The actual bond-contraction identity therefore proves support preservation.
+It also gives
+$\mu_{G/C}(S)=b(S)+\mathbf1\{S=S_e\text{ for some }e\in B\setminus C\}$.
+The finite decoder selects precisely the retained bridge labels, and
+pulling back their complement recovers $C$. Applying the same decoder
+to two equal quotient multiplicity functions proves injectivity.
+\end{proof}
+
+\paragraph{Cactus specialization and remaining boundary.}
+A simple cactus satisfies~\eqref{eq:three-sparse}, even when triangles
+are permitted. Indeed, each connected component of an induced subgraph
+is again a cactus. A bridge block contributes one edge and one new vertex;
+a cycle block of length $k\ge3$ contributes $k$ edges and $k-1$ new
+vertices, and $2k\le3(k-1)$. Summing over blocks gives
+$2|E(U)|\le3(|U|-c)$, where $c\ge1$ is the number of components.
+Canonical degree-three cycle vertices give the stated port data by
+following the remainder of their cycle. These block and data-extraction
+arguments remain hand-proved applications; the Lean modules prove the
+general structural statements from their explicit hypotheses. They do
+not claim formalized canonical cactus construction or closure of the
+cactus class under all simultaneous contractions.
+
 \section{Verification, implementation and scope}
 The accompanying Lean files contain complete proof scripts without
 admissions outside the independent Challenge specification. They are
@@ -252,6 +347,10 @@ Theorem~\ref{thm:inverse} & \texttt{unique\_reconstruction},
 \texttt{decode\_profile}, \texttt{profile\_decode},
 \texttt{realizations\_count}, \texttt{support\_preserved} \\
 Theorem~\ref{thm:distance} & \texttt{profile\_distance} \\
+Lemma~\ref{lem:structural} & \texttt{bridge\_leafComponent\_injective},
+\texttt{CyclePort.pair\_isBond}, \texttt{CyclePort.multiplicity\_ge\_two} \\
+Theorem~\ref{thm:structural} & \texttt{structural\_support\_preserved},
+\texttt{structural\_decoder}, \texttt{structural\_contraction\_injective} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -260,6 +359,8 @@ reachability. Its cut counts are over all finite edge subsets, not over
 an assumed list of cactus cuts. The finite inverse uses the same
 definitions and proofs as the paper. The source support reconstruction,
 the cactus normal-form/class-preservation discussion in Section 3,
+the block-sparsity and cycle-port extraction application in
+Section~\ref{sec:structural},
 the interpretation of cube edges as partial-resolution moves, and the
 RAM complexity model are not formalized. No custom axiom is used to
 conceal these structural inputs. In particular, the package does not
@@ -272,7 +373,10 @@ order. Larger examples join up to six four-cycles at a common hub.
 Across 1,021 templates, all 2,082 contraction/reconstruction instances
 pass, and 10,384 excessive-multiplicity perturbations are rejected.
 Eight small profiles are additionally checked by exhaustive enumeration
-of \emph{all} edge subsets. These tests supplement the unbounded proof;
+of \emph{all} edge subsets. The structural checks additionally verify
+7,675 bridge shores, 918 literal cycle-port witnesses, and 1,255 vertex
+sets for the incidence/sparsity argument, including a non-cactus example.
+These tests supplement the unbounded proof;
 they do not establish it by finite extrapolation.
 
 This draft addresses the multiset question

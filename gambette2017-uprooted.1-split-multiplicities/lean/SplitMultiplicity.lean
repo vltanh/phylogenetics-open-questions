@@ -1,1 +1,1 @@
-import SplitMultiplicity.GraphInterface
+import SplitMultiplicity.Structural

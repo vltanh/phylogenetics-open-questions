@@ -5,7 +5,8 @@ import json
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ['Defs', 'BridgeCuts', 'Profile', 'GraphInterface']
+MODULES = ['Defs', 'BridgeCuts', 'CyclePort', 'Profile', 'GraphInterface',
+           'LeafSeparation', 'Structural']
 TARGETS = [
     'BridgeCuts.EdgeGraph.reachAfter_contract_iff',
     'BridgeCuts.EdgeGraph.isBond_contract_iff',
@@ -16,6 +17,18 @@ TARGETS = [
     'BridgeCuts.EdgeGraph.multiplicity_eq_profile',
     'BridgeCuts.EdgeGraph.decode_actual_multiplicity',
     'BridgeCuts.EdgeGraph.recover_contracted_edges',
+    'BridgeCuts.EdgeGraph.CyclePort.reach_away_iff',
+    'BridgeCuts.EdgeGraph.CyclePort.pair_isBond',
+    'BridgeCuts.EdgeGraph.CyclePort.leafComponent_pair_eq',
+    'BridgeCuts.EdgeGraph.CyclePort.multiplicity_ge_two',
+    'BridgeCuts.EdgeGraph.degree_sum_eq',
+    'BridgeCuts.EdgeGraph.exists_label_of_boundary_le_two',
+    'BridgeCuts.EdgeGraph.bridge_leafComponent_injective',
+    'BridgeCuts.EdgeGraph.recover_contracted_edges_of_sparse',
+    'BridgeCuts.EdgeGraph.structural_support_preserved',
+    'BridgeCuts.EdgeGraph.structural_decoder',
+    'BridgeCuts.EdgeGraph.structural_contraction_injective',
+    'BridgeCuts.EdgeGraph.structural_support_and_recovery',
     'profile_injective', 'decode_profile', 'profile_decode',
     'unique_reconstruction', 'realizations_count', 'support_preserved',
     'profile_distance', 'support_preserved_iff',
@@ -71,8 +84,11 @@ def content():
 public meta import Lean.Elab.Command
 import all SplitMultiplicity.Defs
 import all SplitMultiplicity.BridgeCuts
+import all SplitMultiplicity.CyclePort
 import all SplitMultiplicity.Profile
 import all SplitMultiplicity.GraphInterface
+import all SplitMultiplicity.LeafSeparation
+import all SplitMultiplicity.Structural
 import all SplitMultiplicity.Solution
 
 open Lean Elab Command

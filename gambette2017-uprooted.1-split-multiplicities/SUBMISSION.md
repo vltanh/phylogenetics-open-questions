@@ -18,7 +18,7 @@ but has not been compiled or kernel checked.
 | Metadata | `lean/palomar/SplitMultiplicity/formalization.yaml` | same |
 | Paper | `docs/paper.pdf` | same |
 
-The Comparator configuration lists 17 targets. Challenge and Solution use the same
+The Comparator configuration lists 29 targets. Challenge and Solution use the same
 namespace, `SplitMultiplicityChallenge`, in separate modules; the Solution does not
 import the Challenge. Only the Challenge contains intentional proof placeholders.
 The only permitted axioms are Lean's standard `propext`, `Quot.sound` and
@@ -32,6 +32,7 @@ Lean and Mathlib are pinned to `v4.37.0-rc1`, with the dependency revisions reco
 
 ```sh
 python checks/verify.py
+python checks/structural.py
 python lean/scripts/prepare.py --check
 python checks/package.py
 ```
@@ -59,12 +60,13 @@ before treating this draft as kernel verified or reporting a successful Comparat
 
 ## Exact scope
 
-The formal draft proves the paper's numbered quotient-graph, actual minimal-cut count,
-finite inverse and distance statements. It also connects actual graph counts to the
-decoder and recovers the contracted edge tokens. The published support reconstruction,
-structural cactus normalization and graph isomorphism interpretation remain cited or
-hand-proved inputs, not formal theorems. See [SCOPE.md](docs/SCOPE.md) before reviewing
-the stronger mathematical cactus reconstruction claim.
+The formal draft proves the paper's six numbered quotient-graph, actual minimal-cut
+count, inverse, distance and structural statements. It derives bridge-shore injectivity
+from concrete degree and edge-count conditions, redundancy from literal cycle-port data,
+and actual support preservation and contraction recovery from those graph hypotheses.
+The published support reconstruction, extraction of sparsity/port data from canonical
+cacti, cactus normalization/class closure and graph isomorphism interpretation remain
+cited or hand-proved inputs. See [SCOPE.md](docs/SCOPE.md).
 
 The proposed novelty is the multiset characterization and its consequences. Specialist
 review is still needed, particularly because the source authors announced a later

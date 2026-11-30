@@ -3,8 +3,11 @@ module
 public meta import Lean.Elab.Command
 import all SplitMultiplicity.Defs
 import all SplitMultiplicity.BridgeCuts
+import all SplitMultiplicity.CyclePort
 import all SplitMultiplicity.Profile
 import all SplitMultiplicity.GraphInterface
+import all SplitMultiplicity.LeafSeparation
+import all SplitMultiplicity.Structural
 import all SplitMultiplicity.Solution
 
 open Lean Elab Command

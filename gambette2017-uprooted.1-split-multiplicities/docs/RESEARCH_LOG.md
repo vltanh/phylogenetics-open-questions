@@ -30,3 +30,43 @@ Old untouched candidates were considered first. Nodal diameters (2009), Asano's 
 - Recomputing eligible edges after each contraction is unsafe: an originally tree-to-tree bridge may acquire a cycle endpoint while still carrying a unique split cut.
 - Assuming the desired graph profile inside a representation certificate would not prove the graph-to-coordinate bridge. The Lean library instead constructs quotient vertices, proves walk/cut preservation, counts actual bonds, and derives the decoder input.
 - Treating four-taxon or other bounded enumerations as the proof of the unrestricted result is not justified. The tests are supplementary.
+
+## Continuation: structural hypotheses
+
+The graph proof was strengthened with three source-reviewed modules. `CyclePort`
+constructs a second genuine bond from an unlabelled degree-three port and an actual
+walk around the cycle. `LeafSeparation` proves that a nonempty vertex set with at
+most two boundary edges contains a label, using minimum degree and hereditary
+edge sparsity; it then derives distinct bridge shores. `Structural` combines
+these into support preservation and exact contraction recovery. No split injection,
+redundant multiplicity or graph-to-profile formula is assumed in that combined result.
+
+The remaining structural work is canonical support construction, extraction of the
+sparsity/port data, simultaneous-contraction class closure and the global isomorphism
+correspondence. These are explicit hand applications. The formalization was not
+compiled.
+
+## A checked obstruction to allowing triangles
+
+Trying to remove the source's girth-at-least-four restriction gives a six-taxon
+counterexample. For `i=1,2,3`, both graphs contain a triangle on `a_i,b_i,c_i`,
+with leaves `x_i` at `b_i` and `y_i` at `c_i`.
+
+- Graph A joins `a_1,a_2,a_3` by three bridges to one new central vertex.
+- Graph B joins `a_1,a_2,a_3` by a central triangle.
+
+Both are simple cacti and every internal degree is at least three. Their six
+pendant splits and three cherry-complement splits all have multiplicity two.
+For a cherry split, A contributes its bridge and an outer-triangle pair; B
+contributes an outer-triangle pair and a central-triangle pair. The graphs have
+different vertex counts (16 versus 15) and cycle ranks (3 versus 4), so they are
+nonisomorphic despite identical complete split multisets.
+
+`checks/triangle_obstruction.py` exhausts every connected bipartition, without
+assuming the cactus bond classification, and verifies exactly 18 bonds in each
+graph. The literal graphs and all bonds are in `checks/triangle-counterexample.json`.
+This is a hand-reviewed and exhaustively checked scope obstruction, not a
+numbered paper theorem or a Lean claim; no historical-priority claim is made.
+It does not contradict the structural theorem for contractions of one fixed graph,
+and it explains why its wider graph applicability does not imply unrestricted
+network reconstruction.

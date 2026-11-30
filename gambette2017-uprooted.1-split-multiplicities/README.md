@@ -18,13 +18,17 @@ The source announced a future treatment of its multiset question. Targeted prima
 
 The general contraction/bond correspondence is elementary graph background. The proposed contribution is the complete independent multiplicity choices and their recognition, reconstruction and fibre geometry consequences.
 
+The strengthened graph proof now derives its two structural inputs. A concrete induced-edge sparsity bound and minimum degree three at unlabelled vertices force distinct bridge split labels. Literal degree-three cycle-port data produce a second minimal cut with the bridge's split. Together these give support preservation and exact contraction recovery without assuming either split injectivity or redundancy. The criterion is stated for general finite graphs and does not require the graph to be a cactus.
+
+A separate checked scope obstruction shows why global reconstruction cannot simply be extended to triangle-allowed cacti: two nonisomorphic six-taxon graphs have the same nine splits, each with multiplicity two. The construction, hand argument and exhaustive bond check are recorded in [the research log](docs/RESEARCH_LOG.md); this observation is not claimed as a Lean theorem.
+
 ## Formal status
 
 **Source-reviewed, uncompiled Lean drafts.** No compilation, kernel check, runtime axiom audit, Comparator run or NanoDa run has taken place. The proof library and independent Solution contain no admissions or added axioms. The Challenge contains intentional theorem placeholders.
 
-The four numbered mathematical statements of the paper have matching Lean statements and proof scripts. The actual graph-to-count bridge is proved in `BridgeCuts.lean`; it is not a stipulated profile formula. `GraphInterface.lean` connects those graph counts to the finite decoder.
+The six numbered mathematical statements of the paper have matching Lean statements and proof scripts. The actual graph-to-count bridge is proved in `BridgeCuts.lean`; it is not a stipulated profile formula. `GraphInterface.lean` connects those graph counts to the finite decoder. `CyclePort.lean`, `LeafSeparation.lean` and `Structural.lean` derive the graph hypotheses and combined support/recovery theorem.
 
-The published support normal form, the elementary cactus validity/normalization discussion, the identification of partial-resolution moves with cube edges, and the RAM runtime model are explicit interpretation boundaries. They are explained in the paper and [scope record](docs/SCOPE.md). This is not an end-to-end kernel-certified cactus recognizer.
+The published support normal form, extraction of the explicit sparsity/port data from a canonical cactus, cactus validity/normalization, the identification of partial-resolution moves with cube edges, and the RAM runtime model remain explicit interpretation boundaries. They are explained in the paper and [scope record](docs/SCOPE.md). This is not an end-to-end kernel-certified cactus recognizer.
 
 ## Files
 
@@ -32,6 +36,7 @@ The published support normal form, the elementary cactus validity/normalization 
 - [Lean library](lean/SplitMultiplicity/): definitions, actual graph quotients and cuts, profile inverse, and graph interface.
 - [Independent Challenge](lean/palomar/SplitMultiplicity/Challenge.lean), [Solution](lean/palomar/SplitMultiplicity/Solution.lean), Comparator configuration and v0.4 metadata.
 - [Executable reconstruction](checks/network.py) and [independent checks](checks/verify.py).
+- [Structural graph checks](checks/structural.py): degree counts, distinct bridge shores, literal cycle-port witnesses and a non-cactus example.
 - [Selection and stopped routes](docs/RESEARCH_LOG.md), [verification record](docs/VERIFICATION.md), and [submission instructions](SUBMISSION.md).
 - [Submission archive](submission.zip), [payload manifest](MANIFEST.sha256), and [archive hash](submission.zip.sha256).
 
@@ -39,12 +44,16 @@ The published support normal form, the elementary cactus validity/normalization 
 
 ```sh
 python checks/verify.py
+python checks/structural.py
+python checks/triangle_obstruction.py
 python lean/scripts/prepare.py --check
 cd docs
 latexmk -pdf paper.tex
 ```
 
 The literal graph checks cover **1,021 canonical templates**, **2,082 contractions and reconstructions**, and **10,384 rejected multiplicity perturbations**. All edge subsets are checked on eight small profiles. These checks support the general proof and are not a proof by extrapolation.
+
+The added structural checks cover **7,675 bridge shores**, **918 actual cycle-port witnesses**, and **1,255 vertex subsets**, including a theta graph with labelled pendant leaves. All 29 selected formal targets and 74 theorem headers are synchronized.
 
 The JSON program reads `{"n": n, "multiplicities": {"mask": count, ...}}` from standard input. Taxa are `0,...,n-1`; a split is a nonempty bit mask of the side omitting taxon 0. It returns literal network edges, the canonical template, and the contracted bridges, or a rejection reason. See [example input](checks/example.json).
 
