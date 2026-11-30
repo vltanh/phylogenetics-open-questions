@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\pr}{\mathbb P}
+\title{Exact calibration of a pendant-normalized quartet split filter}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI ChatGPT}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Yang, Gr\"unewald, Xu and Wan proposed removing nontrivial reconstructed splits whose weights are below a percentage of the mean reconstructed pendant weight. Their 2014 paper left the relationship between this percentage, mutation rates and branch lengths for future analysis. We give an exact population analysis on four taxa, where QuartetS, QuartetA and QuartetM share the same filter. For every five-parameter Jukes--Cantor quartet, we characterize whether any percentage succeeds, give the entire feasible interval with its correct endpoint conventions, and compute the pendant normalization from the actual site law. The feasibility boundary has a compact polynomial form. A second result, valid for arbitrary score tables, gives every robust cutoff under independent bounded score errors and a closed-form cutoff attaining the optimal supremal error radius. An exact-rational calculator accepts model parameters, finite rate-class mixtures or observed site counts. This is a partial advance on the original question: it does not analyze the recursive split reconstruction on more than four taxa or identify an unknown network topology. The Lean proof sources have been reviewed but not compiled.
+\end{abstract}
+
+\section{Question, contribution and prior work}
+The question studied here is \texttt{yang2014-quartetbased.3} in the accompanying catalogue. Yang et al.~\cite{yang} estimate a quartet weight from the frequency of its two-pair site pattern. After reconstructing full splits they apply the following filter: a nontrivial split of weight $w$ is retained precisely when
+\begin{equation}\label{eq:filter}
+ w\geq\frac{c}{100}m,
+ \qquad m=\text{mean reconstructed trivial-split weight}.
+\end{equation}
+The paper uses $c=10$ in its examples and asks how $c$ depends on mutation rate and branch length. The strictness in this rule matters: equality is retained.
+
+The problem is more specific than comparing informative-pattern frequencies. Felsenstein~\cite{felsenstein} established that parsimony may be positively misleading. Su and Townsend~\cite{su} analyzed quartet pattern probabilities under unequal branch lengths and general reversible substitution models. We do not claim a new discovery of long-branch attraction, nor novelty for the finite-state probability calculation itself. Our contribution is the source-specific normalization and complete cutoff interval, its explicit JC specialization, and the optimal deterministic calibration under simultaneous numerator and normalization errors.
+
+Four taxa form a useful exact subproblem. The three methods' different recursion rules for larger splits are not invoked, so their nontrivial full-split weights are exactly the three input quartet weights. All five edge lengths vary independently. Finite mixtures can be processed by pooling the site laws, although the compact single-class JC boundary then need not hold. The resulting calculator is conditional on a chosen target split; it does not certify that this target is biologically correct.
+
+\section{The actual pendant normalization}
+Let $D(a,b,c,d)$ be a site law on four states. The arguments in this section also hold for an empirical probability table. Write
+\begin{align*}
+ p_{12}&=\sum_{a\ne b}D(a,a,b,b),&
+ p_{13}&=\sum_{a\ne b}D(a,b,a,b),&
+ p_{14}&=\sum_{a\ne b}D(a,b,b,a).
+\end{align*}
+For distinct taxa $i,j,k,l$, put
+\[
+ T_{i\mid jk}=\pr(X_j=X_k\ne X_i),\qquad
+ R_{i;jk;l}=\pr(X_j=X_k\ne X_i,\ X_l\ne X_i).
+\]
+The notation $p_{il\mid jk}$ refers to the relevant one of the three quartet weights. Under the source algorithm, the pendant weight at taxon $i$ is
+\begin{equation}\label{eq:pendant}
+ w_i=\min_{\{j,k\}\subseteq [4]\setminus\{i\}}
+       \bigl(T_{i\mid jk}-p_{il\mid jk}\bigr),\qquad
+ m=\frac14\sum_{i=1}^4w_i.
+\end{equation}
+In particular, the normalizer is not an average of the input quartet weights, a raw pendant branch length, or the frequency of singleton patterns for four-state data.
+
+\begin{proposition}[Event decomposition]\label{prop:event}
+For every four-state site law and every ordering of the four taxa,
+\[
+ T_{i\mid jk}-p_{il\mid jk}=R_{i;jk;l}.
+\]
+Consequently all reconstructed pendant weights are nonnegative. If every site pattern has positive probability, then every $w_i$ and $m$ are positive.
+\end{proposition}
+\begin{proof}
+Partition the event $X_j=X_k\ne X_i$ according to whether $X_l=X_i$. The first part is the quartet event and the second is exactly the residual event. The residual event contains, for example, the pattern with a state at $i$ and a different common state at the other three leaves. It therefore has positive probability under full support. There are only three residual candidates for each pendant, so their minimum is positive.
+\end{proof}
+
+For a target split $12\mid34$, let $T=p_{12}$, $F=\max(p_{13},p_{14})$. We now use only these numbers and $m$; this separation makes the same calibration applicable to an arbitrary site-law mixture.
+
+\begin{theorem}[Complete population cutoff interval]\label{thm:interval}
+Assume $m>0$ and $F\geq0$. The filter retains $12\mid34$ and rejects the other two nontrivial splits exactly for
+\begin{equation}\label{eq:interval}
+ \frac{100F}{m}<c\leq\frac{100T}{m}.
+\end{equation}
+There is a nonnegative successful $c$ if and only if $F<T$. If $c$ is restricted to $[0,100]$, intersect this interval with $[0,100]$; the paper's formula itself imposes no such upper bound.
+\end{theorem}
+\begin{proof}
+Retention of the true split says $cm/100\leq T$. Rejection of both false splits says $F<cm/100$. Division by the positive $m$ gives the interval. It is nonempty precisely when $F<T$. In that case any raw threshold strictly between $F$ and $T$ is positive, and rescaling it by $100/m$ supplies $c\geq0$.
+\end{proof}
+
+\section{A complete five-parameter JC boundary}
+The transition matrix with fidelity $x\in[0,1)$ is
+\[
+ K_x(u,v)=\begin{cases}(1+3x)/4,&u=v,\\(1-x)/4,&u\ne v.\end{cases}
+\]
+For a finite edge length $\ell>0$ and expected substitution rate $\mu>0$, the usual JC parameter is $x=\exp(-4\mu\ell/3)$. Rate and time therefore enter only through their product; this is the conventional JC parameterization. The formal statements below use fidelities directly.
+
+Let the pendant fidelities be $a,b,c,d$, in leaf order, and let $t$ be the internal fidelity of the tree $12\mid34$. With a uniform root at the endpoint adjacent to leaves 1 and 2, the full site law is
+\begin{equation}\label{eq:law}
+ D(i,j,k,l)=\frac14\sum_{u,v=1}^4
+ K_t(u,v)K_a(u,i)K_b(u,j)K_c(v,k)K_d(v,l).
+\end{equation}
+This is the finite-state law used in the Lean definitions and in the independent computational checker.
+
+Put
+\begin{align*}
+ P&=abcd,& S&=abc+abd+acd+bcd,\\
+ A_0&=ab+cd,&B_0&=ac+bd,&C_0&=ad+bc,
+\end{align*}
+and define $H(x,y,z)=\frac3{16}(1+3yz-xy-xz-2xyz)$.
+
+\begin{proposition}[Explicit scores and normalization]\label{prop:formulas}
+For the JC law in \eqref{eq:law},
+\begin{align}
+ p_{12}&=\frac3{64}\{1+3A_0+9P-t(4P+2S+B_0+C_0)\},\label{eq:p12}\\
+ p_{13}&=\frac3{64}\{1-A_0+P+t(4P-2S+3B_0-C_0)\},\label{eq:p13}\\
+ p_{14}&=\frac3{64}\{1-A_0+P+t(4P-2S+3C_0-B_0)\}.\label{eq:p14}
+\end{align}
+The first pendant weight is
+\begin{equation}\label{eq:w1}
+ w_1=\min\{H(a,b,ct)-p_{14},\ H(a,b,dt)-p_{13},\ H(at,c,d)-p_{12}\}.
+\end{equation}
+The other pendant weights follow by relabeling in \eqref{eq:law} and \eqref{eq:pendant}. Thus \eqref{eq:interval} gives all working percentages from explicit polynomial expressions and four minima. If all five fidelities lie in $[0,1)$, then $m>0$.
+\end{proposition}
+\begin{proof}
+In \eqref{eq:law}, sum over the two unequal observed states defining each quartet event. Expanding the resulting $12\times16$ terms gives \eqref{eq:p12}--\eqref{eq:p14}. Marginalizing leaf 4, the triplet $1\mid23$ has pendant fidelities $a,b,ct$, and summing its unequal-state patterns gives $H(a,b,ct)$. The other two triplets give $H(a,b,dt)$ and $H(at,c,d)$. Proposition~\ref{prop:event} now yields \eqref{eq:w1}. These finite-sum identities are implemented directly in Lean rather than assumed as a probability-to-polynomial bridge. Every transition entry is positive in the stated parameter range, so every pattern in \eqref{eq:law} is positive; Proposition~\ref{prop:event} gives $m>0$.
+\end{proof}
+
+\begin{theorem}[Exact JC feasibility boundary]\label{thm:boundary}
+Let $a,b,c,d,t\in[0,1)$. Set
+\[
+ A=ab+cd+2abcd,\quad B=ac+bd+2abcd,\quad C=ad+bc+2abcd.
+\]
+There exists a nonnegative cutoff $c_{\rm filter}$ that retains exactly the true nontrivial split if and only if
+\begin{equation}\label{eq:boundary}
+ t\max(B,C)<A.
+\end{equation}
+Equality does not permit a successful cutoff. For strictly positive pendant fidelities, the equivalent internal-edge condition is
+$t<A/\max(B,C)$.
+\end{theorem}
+\begin{proof}
+Subtract the expressions in Proposition~\ref{prop:formulas}:
+\[
+ p_{12}-p_{13}=\frac3{16}(A-tB),\qquad
+ p_{12}-p_{14}=\frac3{16}(A-tC).
+\]
+Since $t\geq0$, both are strictly positive exactly when \eqref{eq:boundary} holds. Apply Theorem~\ref{thm:interval}, with the positive normalizer supplied by Proposition~\ref{prop:formulas}. The strict endpoint rules out equality. Positive pendant fidelities imply $\max(B,C)>0$, which permits the final division.
+\end{proof}
+
+This is an exact boundary for the filter, not a new consistency theorem for parsimony. No choice of the normalizing denominator can correct the ordering when a false weight is at least the true weight. The normalization nevertheless controls the actual numerical range of $c$ on the feasible side.
+
+Two exact-rational examples make the distinction concrete. At
+\[ (a,b,c,d,t)=(1/10,9/10,1/10,9/10,9/10), \]
+the three weights and pendant mean are
+\[\begin{gathered}
+ (p_{12},p_{13},p_{14})=\frac1{3200000}(53961,387789,42189),\\
+ m=\frac{375291}{3200000}.
+\end{gathered}\]
+The lower endpoint is approximately $103.3302$ and the upper endpoint approximately $14.3784$, so the interval is empty. This is a familiar long-branch-type obstruction, expressed in the source's normalization.
+
+For balanced pendant fidelities $(1/10,1/10,1/10,1/10)$ and $t=1/2$, the exact working interval is
+\[
+ \left(\frac{36900}{1111},\frac{1036700}{29997}\right]
+ \approx(33.2133,34.5601].
+\]
+Here the informative patterns have the correct ordering, but the suggested value $c=10$ retains all three nontrivial splits. This is a population effect, not a finite-sample fluctuation. The exact values are independently checked from the full site law; the examples are computational illustrations rather than additional claimed theorems.
+
+\section{Sharp deterministic error calibration}
+Let $s=c/100$. Suppose $T,F,m$ are reference scores, and allow an independent error box
+\[
+ |T'-T|\leq\delta,\quad |F'-F|\leq\delta,\quad |m'-m|\leq\delta.
+\]
+We call $s$ robust when $F'<sm'\leq T'$ for every point in this box. If both false quartet weights change by at most $\delta$, their maximum also changes by at most $\delta$, so this definition covers separate bounded errors on all three weights. The box is deliberately larger than the set of joint scores realizable by site laws. Sharpness below is for this box, not a claim of sharp stochastic minimax performance.
+
+\begin{theorem}[All robust cutoffs]\label{thm:robust}
+For $s\geq0$ and $\delta\geq0$, robustness is equivalent to
+\begin{equation}\label{eq:corners}
+ F+\delta<s(m-\delta),\qquad s(m+\delta)\leq T-\delta.
+\end{equation}
+If additionally $\delta<m$, all robust scales are given exactly by
+\[
+ \frac{F+\delta}{m-\delta}<s\leq\frac{T-\delta}{m+\delta}.
+\]
+Multiply both endpoints by 100 to obtain the interval of percentages.
+\end{theorem}
+\begin{proof}
+The largest possible false score and smallest possible normalization occur at $F'=F+\delta$, $m'=m-\delta$, yielding the first necessary inequality. The smallest true score and largest normalization give the second. Conversely $s\geq0$ makes $sm'$ monotone in $m'$, and every other point of the box lies between these extremes. Positive denominators then give the interval.
+\end{proof}
+
+\begin{theorem}[Optimal supremal radius]\label{thm:optimal}
+Assume $m>0$ and $0\leq F<T$. Define
+\begin{equation}\label{eq:optimal}
+ s_* =\frac{T+F}{2m},\qquad
+ \rho=\frac{m(T-F)}{2m+T+F}.
+\end{equation}
+For every $\delta\geq0$, a nonnegative robust scale exists if and only if $\delta<\rho$. The single scale $s_*$ is robust for every such $\delta$. Thus
+$c_*=50(T+F)/m$ attains the optimal supremal radius. The radius itself is excluded because rejection of a false split is strict.
+\end{theorem}
+\begin{proof}
+If a robust scale exists, the first inequality in \eqref{eq:corners} forces $m-\delta>0$: its left side is nonnegative. Multiply the first inequality by $m+\delta>0$ and the second by $m-\delta>0$. Eliminating $s$ gives
+\[
+ \delta(2m+T+F)<m(T-F),
+\]
+which is exactly $\delta<\rho$.
+Conversely both endpoint margins at $s_*$ have the same numerator:
+\begin{align*}
+ 2m\{s_*(m-\delta)-(F+\delta)\}
+    &=m(T-F)-\delta(2m+T+F),\\
+ 2m\{T-\delta-s_*(m+\delta)\}
+    &=m(T-F)-\delta(2m+T+F).
+\end{align*}
+Both are strictly positive when $\delta<\rho$, so Theorem~\ref{thm:robust} applies. At $\delta=\rho$ the necessary inequality is an equality, and no scale is robust.
+\end{proof}
+
+The deterministic statement can be combined with externally justified bounds on estimated event probabilities. The present package does not prove an independent-locus or linkage-aware concentration theorem, and no numerical $\delta$ is represented as an automatic statistical confidence level.
+
+\section{Computation, formal coverage and remaining scope}
+The exact-rational calculator \texttt{checks/calibrate.py} accepts five JC fidelities, a finite mixture of such classes, or a JSON table of observed four-state site counts. It reports the complete feasible percentage interval, the optimal percentage and the supremal score-box radius. With a supplied $\delta$, it reports the complete robust interval or infeasibility. For a mixture it pools the 12 residual-event probabilities before taking the four minima. Averaging separately calibrated percentages or separately minimized pendant weights is not the source filter.
+
+The checker independently enumerates all 256 site patterns and 16 ancestral-state pairs for 48 rational models (42 feasible, 6 infeasible). It checks the score formulas, pendant minima, interval endpoints, error-box corners and a finite mixture. These finite checks support the implementation; the general results rest on the proofs above.
+
+Lean/Mathlib are pinned to \texttt{v4.37.0-rc1}. Compilation, kernel checks, Comparator and NanoDa have not been run. Only the independent Challenge has intentional proof holes. The source correspondence is:
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.65\textwidth}@{}}
+\toprule
+Paper result & Lean declarations in \texttt{ThresholdCalibration}\\
+\midrule
+Proposition~\ref{prop:event} & \texttt{source\_residual}, \texttt{pendant\_nonneg}, \texttt{mean\_pos}\\
+Theorem~\ref{thm:interval} & \texttt{cutoff\_interval}, \texttt{cutoff\_exists}\\
+Proposition~\ref{prop:formulas} & \texttt{jc\_quartets}, \texttt{jc\_triplet}, \texttt{jc\_pendant}, \texttt{jc\_positive}\\
+Theorem~\ref{thm:boundary} & \texttt{jc\_filter\_exists}, \texttt{jc\_boundary\_ratio}\\
+Theorem~\ref{thm:robust} & \texttt{robust\_corners}, \texttt{robust\_interval}\\
+Theorem~\ref{thm:optimal} & \texttt{midpoint\_gaps}, \texttt{optimal\_radius}, \texttt{midpoint\_robust}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The exponential interpretation of fidelities is cited background, not a formal CTMC construction. The numerical examples, CLI and finite checks are ordinary Python and are not extracted verified programs. The output is a submission-shaped Palomar draft, not a statement of submission or acceptance.
+
+The broad original question remains open. In particular, we have not determined how the recursive reconstruction errors accumulate for arbitrary taxon counts, how to choose a target network without assuming its features, or how to calibrate percentages under a general reticulation/ILS observation model. These limitations are why the catalogue contribution should be marked partial. The present result supplies a complete local calibration and a general score-error certificate that a broader analysis can use.
+
+\paragraph{Authorship and review.} The-Anh Vu-Le directed this work; OpenAI ChatGPT developed the draft, proofs and computations. Source review is not human peer review or kernel verification.
+
+\begin{thebibliography}{9}\small
+\setlength{\itemsep}{0pt}
+\bibitem{yang} J.~Yang, S.~Gr\"unewald, Y.~Xu and X.-F.~Wan.
+Quartet-based methods to reconstruct phylogenetic networks.
+\emph{BMC Systems Biology} 8 (2014), 21.
+\href{https://doi.org/10.1186/1752-0509-8-21}{doi:10.1186/1752-0509-8-21}.
+\bibitem{felsenstein} J.~Felsenstein.
+Cases in which parsimony or compatibility methods will be positively misleading.
+\emph{Systematic Zoology} 27 (1978), 401--410.
+\href{https://doi.org/10.1093/sysbio/27.4.401}{doi:10.1093/sysbio/27.4.401}.
+\bibitem{su} Z.~Su and J.~P.~Townsend.
+Utility of characters evolving at diverse rates of evolution to resolve quartet trees with unequal branch lengths: analytical predictions of long-branch effects.
+\emph{BMC Evolutionary Biology} 15 (2015), 86.
+\href{https://doi.org/10.1186/s12862-015-0364-7}{doi:10.1186/s12862-015-0364-7}.
+\end{thebibliography}
+\end{document}
