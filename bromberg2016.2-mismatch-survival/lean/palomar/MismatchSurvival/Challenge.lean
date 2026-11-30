@@ -263,6 +263,48 @@ noncomputable def rawCandidateTransform {α ι τ : Type*} [Fintype α] [Fintype
     q * (rawCandidateExit U M (tailWeight n) (suffix n) r n / normalizer r n)
 -- END ASSEMBLY DEFINITIONS
 
+-- BEGIN COUNTING DEFINITIONS
+def wordMismatch {α : Type*} [DecidableEq α] {k : ℕ}
+    (x y : Fin k → α) : Finset (Fin k) :=
+  Finset.univ.filter fun i => x i ≠ y i
+
+def erasedWord {α : Type*} {k : ℕ} (E : Finset (Fin k))
+    (x : Fin k → α) : Fin k → Option α :=
+  fun i => if i ∈ E then none else some (x i)
+
+noncomputable def projectionStatistic {α ι : Type*} [DecidableEq α]
+    {k : ℕ} (U : Finset ι) (x y : ι → Fin k → α) (j : ℕ) : ℕ := by
+  classical
+  exact ∑ E ∈ (Finset.univ : Finset (Fin k)).powersetCard j,
+    ∑ u ∈ U, if erasedWord E (x u) = erasedWord E (y u) then 1 else 0
+
+def distanceHistogram {α ι : Type*} [DecidableEq α] {k : ℕ}
+    (U : Finset ι) (x y : ι → Fin k → α) (d : ℕ) : ℕ :=
+  ∑ u ∈ U, if (wordMismatch (x u) (y u)).card = d then 1 else 0
+
+def finiteWordSurvival {α ι : Type*} [DecidableEq α] {k : ℕ}
+    (U : Finset ι) (x y : ι → Fin k → α) (r : ℕ) : ℕ :=
+  ∑ u ∈ U, if (wordMismatch (x u) (y u)).card ≤ r then 1 else 0
+
+def recoverProfile (k : ℕ) (A : ℕ → ℕ) (d : ℕ) : ℕ :=
+  A d - ∑ h : Fin d, (k - h.val).choose (d - h.val) * recoverProfile k A h.val
+termination_by d
+decreasing_by omega
+
+noncomputable def recoveredSurvival {α ι : Type*} [DecidableEq α]
+    {k : ℕ} (U : Finset ι) (x y : ι → Fin k → α) (r : ℕ) : ℕ :=
+  ∑ d ∈ Finset.range (r + 1), recoverProfile k (projectionStatistic U x y) d
+
+noncomputable def bucketCount {ι β : Type*} (U : Finset ι) (key : ι → β) (b : β) : ℕ := by
+  classical
+  exact ∑ i ∈ U, if key i = b then 1 else 0
+
+noncomputable def bucketDot {ι κ β : Type*}
+    (U : Finset ι) (V : Finset κ) (f : ι → β) (g : κ → β) : ℕ := by
+  classical
+  exact ∑ b ∈ U.image f ∪ V.image g, bucketCount U f b * bucketCount V g b
+-- END COUNTING DEFINITIONS
+
 end MismatchSurvival
 
 namespace MismatchSurvivalChallenge
@@ -538,6 +580,94 @@ theorem actual_candidates_transform {α ι τ : Type*} [Fintype α] [Fintype τ]
     rawCandidateTransform U M tailWeight suffix r q n =
       moment (U.image p)
         (filteredWeight r q (fun x => ((U.filter (fun i => p i = x)).card : ℝ))) n := by
+  sorry
+
+theorem erased_word_eq_iff {α : Type*} [DecidableEq α] {k : ℕ}
+    (E : Finset (Fin k)) (x y : Fin k → α) :
+    erasedWord E x = erasedWord E y ↔ wordMismatch x y ⊆ E := by
+  sorry
+
+theorem projection_multiplicity {α : Type*} [DecidableEq α] {k : ℕ}
+    (x y : Fin k → α) (j : ℕ) :
+    (∑ E ∈ (Finset.univ : Finset (Fin k)).powersetCard j,
+      if erasedWord E x = erasedWord E y then 1 else 0) =
+    if (wordMismatch x y).card ≤ j then
+      (k - (wordMismatch x y).card).choose (j - (wordMismatch x y).card) else 0 := by
+  sorry
+
+theorem projection_statistics {α ι : Type*} [DecidableEq α] {k : ℕ}
+    (U : Finset ι) (x y : ι → Fin k → α) (j : ℕ) :
+    projectionStatistic U x y j =
+      ∑ d ∈ Finset.range (j + 1), (k - d).choose (j - d) * distanceHistogram U x y d := by
+  sorry
+
+theorem projection_last {α ι : Type*} [DecidableEq α] {k : ℕ}
+    (U : Finset ι) (x y : ι → Fin k → α) (j : ℕ) :
+    projectionStatistic U x y j =
+      (∑ d ∈ Finset.range j, (k - d).choose (j - d) * distanceHistogram U x y d) +
+        distanceHistogram U x y j := by
+  sorry
+
+theorem triangular_profile_recovery {α ι : Type*} [DecidableEq α] {k : ℕ}
+    (U : Finset ι) (x y : ι → Fin k → α) (d : ℕ) :
+    recoverProfile k (projectionStatistic U x y) d = distanceHistogram U x y d := by
+  sorry
+
+theorem survival_histogram_sum {α ι : Type*} [DecidableEq α] {k : ℕ}
+    (U : Finset ι) (x y : ι → Fin k → α) (r : ℕ) :
+    finiteWordSurvival U x y r =
+      ∑ d ∈ Finset.range (r + 1), distanceHistogram U x y d := by
+  sorry
+
+theorem counted_survival_correct {α ι : Type*} [DecidableEq α] {k : ℕ}
+    (U : Finset ι) (x y : ι → Fin k → α) (r : ℕ) :
+    recoveredSurvival U x y r = finiteWordSurvival U x y r := by
+  sorry
+
+theorem bucket_dot_correct {ι κ β : Type*}
+    (U : Finset ι) (V : Finset κ) (f : ι → β) (g : κ → β) :
+    bucketDot U V f g = ∑ i ∈ U, ∑ j ∈ V, if f i = g j then 1 else 0 := by
+  sorry
+
+theorem projection_buckets {α ι κ : Type*} [DecidableEq α] {k : ℕ}
+    (U : Finset ι) (V : Finset κ) (x : ι → Fin k → α) (y : κ → Fin k → α)
+    (j : ℕ) :
+    projectionStatistic (U ×ˢ V) (fun u => x u.1) (fun u => y u.2) j =
+      ∑ E ∈ (Finset.univ : Finset (Fin k)).powersetCard j,
+        bucketDot U V (fun i => erasedWord E (x i)) (fun i => erasedWord E (y i)) := by
+  sorry
+
+theorem word_mismatch_coordinates {α : Type*} [DecidableEq α] {k : ℕ}
+    (x y : Fin k → α) (matches : ℕ → Bool)
+    (hmatch : ∀ i : Fin k, matches i.val = decide (x i = y i)) :
+    (wordMismatch x y).map ⟨Fin.val, Fin.val_injective⟩ = mismatchSet matches k := by
+  sorry
+
+theorem counted_survival_matches {α ι : Type*} [DecidableEq α] {k : ℕ}
+    (U : Finset ι) (x y : ι → Fin k → α) (matches : ι → ℕ → Bool) (r : ℕ)
+    (hmatch : ∀ u ∈ U, ∀ i : Fin k, matches u i.val = decide (x u i = y u i)) :
+    (recoveredSurvival U x y r : ℝ) = ∑ u ∈ U, wordSurvives r k (matches u) := by
+  sorry
+
+theorem counted_expected_survival {α Ω ι : Type*} [DecidableEq α] {k : ℕ}
+    (outcomes : Finset Ω) (U : Finset ι) (prob : Ω → ℝ)
+    (x y : Ω → ι → Fin k → α) (matches : Ω → ι → ℕ → Bool) (r : ℕ)
+    (hmatch : ∀ ω ∈ outcomes, ∀ u ∈ U, ∀ i : Fin k,
+      matches ω u i.val = decide (x ω u i = y ω u i)) :
+    (∑ ω ∈ outcomes, prob ω * (recoveredSurvival U (x ω) (y ω) r : ℝ)) =
+      ∑ ω ∈ outcomes, prob ω * ∑ u ∈ U, wordSurvives r k (matches ω u) := by
+  sorry
+
+theorem counted_transform_matches {α Ω ι : Type*} [DecidableEq α]
+    (outcomes : Finset Ω) (U : Finset ι) (prob : Ω → ℝ)
+    (x y : (k : ℕ) → Ω → ι → Fin k → α)
+    (matches : Ω → ι → ℕ → Bool) (r n K : ℕ) (q : ℝ) (hK : n + r + 2 ≤ K)
+    (hmatch : ∀ k, k ≤ K → ∀ ω ∈ outcomes, ∀ u ∈ U, ∀ i : Fin k,
+      matches ω u i.val = decide (x k ω u i = y k ω u i)) :
+    transformedBins r q
+      (fun k => ∑ ω ∈ outcomes, prob ω * (recoveredSurvival U (x k ω) (y k ω) r : ℝ)) n =
+    transformedBins r q
+      (fun k => ∑ ω ∈ outcomes, prob ω * ∑ u ∈ U, wordSurvives r k (matches ω u)) n := by
   sorry
 
 end MismatchSurvivalChallenge

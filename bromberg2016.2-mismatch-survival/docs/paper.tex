@@ -29,7 +29,8 @@ it identifies the actual offset-coordinate mismatch set, evaluates prefix and fu
 survival on the same sampled string, averages over the remaining suffix, and groups
 the candidate expectations.  Cross-candidate consistency with one common data
 distribution is an explicit model assumption; no independence between candidates is
-required.  These are
+required. Established masked-word statistics compute the exact curve without enumerating
+candidate pairs; we prove its equality to the calibrated observable. These are
 exact expectation and identifiability results; they do not establish consistency of the
 single-sequence estimator or empirical improvement of the full SlopeTree pipeline.
 \end{abstract}
@@ -354,15 +355,18 @@ not a confidence interval.  A separate dependence analysis is needed to assign
 probabilistic error bars to overlapping all-pairs counts.
 \end{proof}
 
+\input{counting-section}
+
 \section{Implementation and scope}
 
-The accompanying prototype counts the fixed-universe survival curve exactly.  For
+The original quadratic reference remains for verification alongside the counting
+engine of Section~\ref{sec:counting}. For
 each diagonal of a pair of strings, scan backwards while retaining the next $r+1$
 mismatch positions.  At a valid full-$K$ start the first forbidden mismatch determines
 $L_r$, capped at $K$.  A histogram followed by a suffix sum returns all counts.
 This scans each symbol-pair once and stores a histogram and a bounded mismatch queue;
-it is a quadratic reference implementation, not a claimed scalable replacement for
-SlopeTree's indexed matching.  A brute-force counter is included only for verification.
+it provides an independent comparison for the masked-word engine. A brute-force
+counter supplies another implementation check.
 The Python program also applies the moment transform and performs exact rational
 Prony calculations on generated population curves.
 
@@ -404,7 +408,13 @@ Corollary~\ref{cor:endpoints} & \texttt{filtered\_endpoints}, \texttt{endpoint\_
 Theorem~\ref{thm:heterogeneity} & \texttt{dispersion\_identity}, \texttt{dispersion\_zero\_iff} \\
 Proposition~\ref{prop:ratios} & \texttt{moment\_logconvex}, \texttt{ratio\_increasing} \\
 Corollary~\ref{cor:one} & \texttt{single\_rate\_recovery}, \texttt{single\_amplitude\_recovery} \\
-Proposition~\ref{prop:error} & \texttt{ratio\_error\_bound} \\\bottomrule
+Proposition~\ref{prop:error} & \texttt{ratio\_error\_bound} \\
+Theorem~\ref{thm:counting} & \texttt{projection\_multiplicity}, \texttt{projection\_statistics},
+ \texttt{triangular\_profile\_recovery}, \texttt{counted\_survival\_correct},
+ \texttt{bucket\_dot\_correct}, \texttt{projection\_buckets} \\
+Theorem~\ref{thm:counting}: observable composition & \texttt{word\_mismatch\_image},
+ \texttt{counted\_survival\_matches}, \texttt{counted\_expected\_survival},
+ \texttt{counted\_transform\_matches} \\\bottomrule
 \end{longtable}
 
 The result leaves the original practical question partial.  Nonuniform composition,
@@ -447,5 +457,13 @@ applications to estimate phylogenetic distances.
 D. Potts and M. Tasche. Parameter estimation for nonincreasing exponential sums by
 Prony-like methods. \emph{Linear Algebra and its Applications} 439, 1024--1039 (2013).
 \href{https://doi.org/10.1016/j.laa.2012.10.036}{doi:10.1016/j.laa.2012.10.036}.
+
+\bibitem{kuksa} P. P. Kuksa, P.-H. Huang and V. Pavlovic.
+Scalable algorithms for string kernels with inexact matching.
+\emph{Advances in Neural Information Processing Systems} 21 (NIPS 2008).
+\href{https://proceedings.neurips.cc/paper/2008/hash/ffd52f3c7e12435a724a8f30fddadd9c-Abstract.html}{Proceedings article}.
+\bibitem{gakco} R. Singh, A. Sekhon, K. Kowsari, J. Lanchantin,
+B. Wang and Y. Qi. GaKCo: a fast gapped k-mer string kernel using counting.
+\emph{ECML PKDD} (2017). \url{https://arxiv.org/abs/1704.07468}.
 \end{thebibliography}
 \end{document}

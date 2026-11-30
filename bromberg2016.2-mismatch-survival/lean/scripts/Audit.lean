@@ -47,3 +47,16 @@ import MismatchSurvival.Solution
 #print axioms MismatchSurvivalChallenge.averaged_actual_exit
 #print axioms MismatchSurvivalChallenge.actual_candidates_exit
 #print axioms MismatchSurvivalChallenge.actual_candidates_transform
+#print axioms MismatchSurvivalChallenge.erased_word_eq_iff
+#print axioms MismatchSurvivalChallenge.projection_multiplicity
+#print axioms MismatchSurvivalChallenge.projection_statistics
+#print axioms MismatchSurvivalChallenge.projection_last
+#print axioms MismatchSurvivalChallenge.triangular_profile_recovery
+#print axioms MismatchSurvivalChallenge.survival_histogram_sum
+#print axioms MismatchSurvivalChallenge.counted_survival_correct
+#print axioms MismatchSurvivalChallenge.bucket_dot_correct
+#print axioms MismatchSurvivalChallenge.projection_buckets
+#print axioms MismatchSurvivalChallenge.word_mismatch_coordinates
+#print axioms MismatchSurvivalChallenge.counted_survival_matches
+#print axioms MismatchSurvivalChallenge.counted_expected_survival
+#print axioms MismatchSurvivalChallenge.counted_transform_matches

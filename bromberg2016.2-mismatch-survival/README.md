@@ -79,6 +79,7 @@ From this directory:
 ```bash
 python checks/verify.py
 python checks/check_assembly.py
+python checks/check_counting.py
 python lean/scripts/sync_challenge.py
 python lean/scripts/static_audit.py
 ```
@@ -87,19 +88,32 @@ The counter and transform use Python's standard library.  Exact rational Prony c
 also require SymPy.  A reference command on two FASTA collections is:
 
 ```bash
-python checks/mismatch_survival.py left.fasta right.fasta --maximum 12 --budget 2 --alphabet-size 4
+python checks/count_survival.py left.fasta right.fasta --maximum 12 --budget 2 --alphabet-size 4 --engine sort
 ```
 
 The CLI reports empirical counts and candidate ratios.  It does not label an empirical
-zero determinant a proof of homogeneity or report confidence intervals.  It scans all
-symbol pairs and is intended as a transparent quadratic reference implementation.
+zero determinant a proof of homogeneity or report confidence intervals.  The new exact masked-word engine sorts and aggregates projected prefixes. For fixed
+maximum window length and mismatch budget it is near linear in input size, without
+enumerating candidate pairs. An optional `--engine hash` uses expected-time dictionaries.
+Keys and counts are exact integers; cost grows with their bit widths and combinatorially
+with the mismatch budget. The original quadratic counter remains an independent reference.
+
+This counting strategy and triangular recurrence are established work by
+[Kuksa–Huang–Pavlovic (2008)](https://proceedings.neurips.cc/paper/2008/hash/ffd52f3c7e12435a724a8f30fddadd9c-Abstract.html)
+and [GaKCo (2017)](https://arxiv.org/abs/1704.07468). Their integration preserves the same
+maximum-window candidate starts at every shorter length. `Counting.lean` proves the
+mask identity, inversion, frequency-table equality, literal-coordinate bridge, and equality
+of the computed expectation transform.
 
 Verification passed with exact arithmetic: 6,648 counter comparisons, 381 complete
 sequence assignments checking 158 pattern probabilities, 12 directly enumerated
 survival-expectation bins, 200 terminating-prefix identities, 360 finite-mixture cases,
 30 rational Prony recoveries, and 216 error-bound cases.  The static audit checks all
-47 independent challenge signatures, copied definitions, and admission-free library
-and solution sources.  Logs are in `checks/verification.json` and
+60 independent challenge signatures, copied definitions, and admission-free library
+and solution sources.  The new counting engines also pass 23,064 exhaustive binary comparisons and 324
+collection/Unicode/large-word comparisons against independent enumeration. See
+`checks/counting-verification.json`; its timing illustration is not a phylogenetic benchmark.
+Logs are in `checks/verification.json` and
 `checks/static-audit.json`.
 The direct assembly also passes 34,100 complete raw-assignment checks across 125
 suffix-conditioned models, including 1,550 mismatch-pattern probabilities and 375
@@ -109,7 +123,7 @@ same-world survival exits. See `checks/assembly-verification.json` and the
 ## Formalization and submission status
 
 The Lean and Mathlib versions are pinned to `v4.37.0-rc1`.  `Challenge.lean` copies the
-definitions and contains the 47 intentional theorem placeholders; it imports neither
+definitions and contains the 60 intentional theorem placeholders; it imports neither
 the proof library nor the solution.  `Solution.lean` supplies the corresponding library
 proofs.  The v0.4 `formalization.yaml` passes the official schema, and `comparator.json`
 lists all targets.  `lean/scripts/Audit.lean` is supplied for a later kernel axiom audit.
@@ -140,8 +154,7 @@ claims.
 
 The finite population result does not prove consistency from one growing dependent
 sequence, nor does it implement SlopeTree's nit scores or filtering.  Extending to
-nonuniform composition, within-block indels, arbitrary site-rate variation, indexed
-large-scale matching, and demonstrating better phylogenetic accuracy remain open.
+nonuniform composition, within-block indels, arbitrary site-rate variation, integration with SlopeTree filtering, and demonstrating better phylogenetic accuracy remain open.
 The exact finite-mixture inversion can also be poorly conditioned when components
 are close or near the excluded endpoints.  No broad novelty certification is claimed.
 

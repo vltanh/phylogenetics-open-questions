@@ -21,9 +21,9 @@ same-world survival-exit expectations. They compare the recursive mismatch set w
 ordinary sequence-coordinate comparisons, check original site-product normalization,
 and enumerate the exact expected exit. See `checks/assembly-verification.json`.
 
-Static review checks all 47 Challenge/Solution signatures, byte-identical copied
+Static review checks all 60 Challenge/Solution signatures, byte-identical copied
 definitions, Mathlib-only Challenge imports, and the absence of proof admissions or
-new axioms in Defs, Main, Assembly, and Solution. Metadata uses the official v0.4 schema.
+new axioms in Defs, Main, Assembly, Counting, and Solution. Metadata uses the official v0.4 schema.
 
 ## Closing the earlier assembly gap
 
@@ -56,3 +56,17 @@ Lean compilation, kernel axiom auditing, Comparator, and NanoDa were not run.
 These are source-reviewed drafts; elaboration errors may remain. No Palomar
 submission, acceptance, human peer review, or exhaustive novelty certification
 is claimed. The broader practical SlopeTree question remains partial.
+
+## Exact counting extension
+
+The credited masked-word engine computes the same fixed-start survival curve with no
+candidate-pair enumeration. The Lean draft proves exact mask multiplicity, triangular
+profile recovery, bucket grouping, the actual coordinate mismatch-set bridge, and
+equality of the finite expected transform. Independent code comparisons pass 23,064
+exhaustive binary cases and 324 collection/Unicode/large-word cases.
+
+Kuksa–Huang–Pavlovic (2008) and GaKCo (2017) are explicitly credited for the counting
+strategy and recurrence. The contribution is its exact integration with the calibrated
+fixed-universe observable. Runtime accounting specifies integer widths and the
+combinatorial dependence on the mismatch budget. No new string-search principle or
+phylogenetic accuracy gain is claimed.

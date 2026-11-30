@@ -1,6 +1,6 @@
 module
 
-public import MismatchSurvival.Assembly
+public import MismatchSurvival.Counting
 
 @[expose] public section
 
@@ -280,5 +280,93 @@ theorem actual_candidates_transform {α ι τ : Type*} [Fintype α] [Fintype τ]
       moment (U.image p)
         (filteredWeight r q (fun x => ((U.filter (fun i => p i = x)).card : ℝ))) n := by
   exact MismatchSurvival.actual_candidates_transform U M p hrows tailWeight hweight suffix r n q
+
+theorem erased_word_eq_iff {α : Type*} [DecidableEq α] {k : ℕ}
+    (E : Finset (Fin k)) (x y : Fin k → α) :
+    erasedWord E x = erasedWord E y ↔ wordMismatch x y ⊆ E := by
+  exact MismatchSurvival.erased_word_eq_iff E x y
+
+theorem projection_multiplicity {α : Type*} [DecidableEq α] {k : ℕ}
+    (x y : Fin k → α) (j : ℕ) :
+    (∑ E ∈ (Finset.univ : Finset (Fin k)).powersetCard j,
+      if erasedWord E x = erasedWord E y then 1 else 0) =
+    if (wordMismatch x y).card ≤ j then
+      (k - (wordMismatch x y).card).choose (j - (wordMismatch x y).card) else 0 := by
+  exact MismatchSurvival.projection_multiplicity x y j
+
+theorem projection_statistics {α ι : Type*} [DecidableEq α] {k : ℕ}
+    (U : Finset ι) (x y : ι → Fin k → α) (j : ℕ) :
+    projectionStatistic U x y j =
+      ∑ d ∈ Finset.range (j + 1), (k - d).choose (j - d) * distanceHistogram U x y d := by
+  exact MismatchSurvival.projection_statistics U x y j
+
+theorem projection_last {α ι : Type*} [DecidableEq α] {k : ℕ}
+    (U : Finset ι) (x y : ι → Fin k → α) (j : ℕ) :
+    projectionStatistic U x y j =
+      (∑ d ∈ Finset.range j, (k - d).choose (j - d) * distanceHistogram U x y d) +
+        distanceHistogram U x y j := by
+  exact MismatchSurvival.projection_last U x y j
+
+theorem triangular_profile_recovery {α ι : Type*} [DecidableEq α] {k : ℕ}
+    (U : Finset ι) (x y : ι → Fin k → α) (d : ℕ) :
+    recoverProfile k (projectionStatistic U x y) d = distanceHistogram U x y d := by
+  exact MismatchSurvival.triangular_profile_recovery U x y d
+
+theorem survival_histogram_sum {α ι : Type*} [DecidableEq α] {k : ℕ}
+    (U : Finset ι) (x y : ι → Fin k → α) (r : ℕ) :
+    finiteWordSurvival U x y r =
+      ∑ d ∈ Finset.range (r + 1), distanceHistogram U x y d := by
+  exact MismatchSurvival.survival_histogram_sum U x y r
+
+theorem counted_survival_correct {α ι : Type*} [DecidableEq α] {k : ℕ}
+    (U : Finset ι) (x y : ι → Fin k → α) (r : ℕ) :
+    recoveredSurvival U x y r = finiteWordSurvival U x y r := by
+  exact MismatchSurvival.counted_survival_correct U x y r
+
+theorem bucket_dot_correct {ι κ β : Type*}
+    (U : Finset ι) (V : Finset κ) (f : ι → β) (g : κ → β) :
+    bucketDot U V f g = ∑ i ∈ U, ∑ j ∈ V, if f i = g j then 1 else 0 := by
+  exact MismatchSurvival.bucket_dot_correct U V f g
+
+theorem projection_buckets {α ι κ : Type*} [DecidableEq α] {k : ℕ}
+    (U : Finset ι) (V : Finset κ) (x : ι → Fin k → α) (y : κ → Fin k → α)
+    (j : ℕ) :
+    projectionStatistic (U ×ˢ V) (fun u => x u.1) (fun u => y u.2) j =
+      ∑ E ∈ (Finset.univ : Finset (Fin k)).powersetCard j,
+        bucketDot U V (fun i => erasedWord E (x i)) (fun i => erasedWord E (y i)) := by
+  exact MismatchSurvival.projection_buckets U V x y j
+
+theorem word_mismatch_coordinates {α : Type*} [DecidableEq α] {k : ℕ}
+    (x y : Fin k → α) (matches : ℕ → Bool)
+    (hmatch : ∀ i : Fin k, matches i.val = decide (x i = y i)) :
+    (wordMismatch x y).map ⟨Fin.val, Fin.val_injective⟩ = mismatchSet matches k := by
+  exact MismatchSurvival.word_mismatch_coordinates x y matches hmatch
+
+theorem counted_survival_matches {α ι : Type*} [DecidableEq α] {k : ℕ}
+    (U : Finset ι) (x y : ι → Fin k → α) (matches : ι → ℕ → Bool) (r : ℕ)
+    (hmatch : ∀ u ∈ U, ∀ i : Fin k, matches u i.val = decide (x u i = y u i)) :
+    (recoveredSurvival U x y r : ℝ) = ∑ u ∈ U, wordSurvives r k (matches u) := by
+  exact MismatchSurvival.counted_survival_matches U x y matches r hmatch
+
+theorem counted_expected_survival {α Ω ι : Type*} [DecidableEq α] {k : ℕ}
+    (outcomes : Finset Ω) (U : Finset ι) (prob : Ω → ℝ)
+    (x y : Ω → ι → Fin k → α) (matches : Ω → ι → ℕ → Bool) (r : ℕ)
+    (hmatch : ∀ ω ∈ outcomes, ∀ u ∈ U, ∀ i : Fin k,
+      matches ω u i.val = decide (x ω u i = y ω u i)) :
+    (∑ ω ∈ outcomes, prob ω * (recoveredSurvival U (x ω) (y ω) r : ℝ)) =
+      ∑ ω ∈ outcomes, prob ω * ∑ u ∈ U, wordSurvives r k (matches ω u) := by
+  exact MismatchSurvival.counted_expected_survival outcomes U prob x y matches r hmatch
+
+theorem counted_transform_matches {α Ω ι : Type*} [DecidableEq α]
+    (outcomes : Finset Ω) (U : Finset ι) (prob : Ω → ℝ)
+    (x y : (k : ℕ) → Ω → ι → Fin k → α)
+    (matches : Ω → ι → ℕ → Bool) (r n K : ℕ) (q : ℝ) (hK : n + r + 2 ≤ K)
+    (hmatch : ∀ k, k ≤ K → ∀ ω ∈ outcomes, ∀ u ∈ U, ∀ i : Fin k,
+      matches ω u i.val = decide (x k ω u i = y k ω u i)) :
+    transformedBins r q
+      (fun k => ∑ ω ∈ outcomes, prob ω * (recoveredSurvival U (x k ω) (y k ω) r : ℝ)) n =
+    transformedBins r q
+      (fun k => ∑ ω ∈ outcomes, prob ω * ∑ u ∈ U, wordSurvives r k (matches ω u)) n := by
+  exact MismatchSurvival.counted_transform_matches outcomes U prob x y matches r n K q hK hmatch
 
 end MismatchSurvivalChallenge
