@@ -1,6 +1,6 @@
 # The leading factorial exponent of matching coalescent histories
 
-**Status: Claimed.** Question [`disanto2015-coalescent.2`](../../questions.tsv), in *Gene-tree discordance and limits of species-tree inference*. The strengthened finite theorem is proved in the paper and has a complete, independently source-reviewed Lean proof draft. **Lean was not compiled or kernel checked.**
+**Status: Claimed.** Question [`disanto2015-coalescent.2`](../../questions.tsv), in *Gene-tree discordance and limits of species-tree inference*. The pinned Lean build, local axiom audit and sandboxed default-kernel Comparator passed all 11 finite targets.
 
 The original question asks for a matching species-tree family with faster history growth than lodgepoles. **Its yes/no answer already follows from Disanto–Munarini (2019), §4.1, Figure 11**, as the catalogue itself records. We explicitly credit that prior answer. Our new claim is the optimal leading exponent for the maximum over all matching trees:
 
@@ -36,7 +36,7 @@ The balanced-core/caterpillar-stem idea is known from Rosenberg (2013). Fixed-co
 | [RESEARCH.md](RESEARCH.md) | Repository and primary-literature audit; novelty boundary |
 | [VERIFICATION.md](VERIFICATION.md) | What was checked and what was not |
 | [THEOREM_MAP.md](THEOREM_MAP.md) | Exact paper-to-Lean correspondence |
-| [lean/HistoryGrowth](lean/HistoryGrowth) | Concrete definitions and complete proof draft |
+| [lean/HistoryGrowth](lean/HistoryGrowth) | Concrete definitions and kernel-checked finite proofs |
 | [lean/palomar/HistoryGrowth](lean/palomar/HistoryGrowth) | Definitions-only Challenge, supplied Solution, Comparator and v0.4 metadata |
 | [checks/verify.py](checks/verify.py), [checks/results.json](checks/results.json) | Independent exact checks and reproducible counts |
 | [question.json](question.json) | Unmodified catalogue row at the audited base commit |
@@ -64,11 +64,11 @@ The package check uses `PyYAML` and `jsonschema`; the mathematical verifier uses
 Python's standard library. After an intentional source change, rebuild the archive
 with `python checks/package.py`, then rerun `python checks/check_package.py`.
 
-For future Lean verification, after installing the pinned toolchain/dependencies, run `lake build` in `lean/`, then run `lake env lean scripts/Audit.lean`. Neither command was run for this draft. The Challenge intentionally contains 11 proof holes; the library and Solution contain none. Comparator and Nanoda remain unrun.
+Run `lake build` in `lean/`, followed by `lake env lean scripts/Audit.lean`, to reproduce the pinned build and local audit. The independent Challenge contains the 11 intended theorem placeholders. The sandboxed Comparator accepted the locally generated Challenge and Solution exports using Lean’s default kernel. NanoDa replay remains pending.
 
 ## Review and authorship
 
-The mathematical argument, manuscript, code and checks were drafted by AI agents under the repository maintainer's research request. Separate agents reviewed the concrete model, injection, arithmetic transfer and pinned Mathlib APIs. No person has reviewed the proof line by line, and no kernel verification is claimed. See [VERIFICATION.md](VERIFICATION.md) for the precise boundary.
+The mathematical argument, manuscript, code and checks were drafted by AI agents under the repository maintainer's research request. The integration review repaired the dependent stem proofs and finite arithmetic on pinned Mathlib. The named Lean theorems cover the finite bounds and construction. The manuscript derives the logarithmic limit. See [VERIFICATION.md](VERIFICATION.md).
 
 ## Principal sources
 

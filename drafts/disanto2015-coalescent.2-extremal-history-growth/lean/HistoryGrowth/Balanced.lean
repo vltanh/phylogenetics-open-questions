@@ -6,7 +6,7 @@ theorem exists_balanced (n : ℕ) (hn : 1 ≤ n) :
     ∃ t : Tree, leaves t = n ∧ Balanced t := by
   revert hn
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       intro hn
       by_cases h1 : n = 1
       · exact ⟨.leaf, h1.symm, trivial⟩

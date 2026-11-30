@@ -57,7 +57,8 @@ theorem heapToHistory_injective (t : Tree) (root : Node t)
   have hv := congrArg Fin.val ((spine_injective t root k) hm)
   have hh := heapLabel_lt t h u
   have hg := heapLabel_lt t g u
-  simp only [Fin.val_mk] at hv
+  change k - heapLabel t h u = k - heapLabel t g u at hv
+  change heapLabel t h u = heapLabel t g u
   omega
 
 /-- This is an injection into the original ancestry-map definition, rather
@@ -68,8 +69,9 @@ theorem heap_history_embedding (t : Tree) (k : ℕ) :
   | leaf =>
       refine ⟨⟨fun _ => ⟨id, ?_⟩, ?_⟩⟩
       · exact ⟨above_refl _, fun _ _ huv => huv⟩
-      · intro _ _ _
-        exact Subsingleton.elim _ _
+      · intro a b _
+        change PUnit at a b
+        exact Subsingleton.elim a b
   | fork l r =>
       exact ⟨⟨heapToHistory (.fork l r) none (fun _ => trivial) k,
         heapToHistory_injective (.fork l r) none (fun _ => trivial) k⟩⟩

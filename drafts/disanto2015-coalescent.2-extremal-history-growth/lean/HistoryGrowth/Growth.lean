@@ -40,7 +40,7 @@ theorem uniform_large_exponent (r n : ℕ) (hr : 3 ≤ r) (hn : (4 * r) ^ r ≤ 
   have hnr : r ≤ n := hbase.trans hn
   let k := n / r
   let b := n - k
-  have hk : 1 ≤ k := by dsimp [k]; omega
+  have hk : 1 ≤ k := Nat.div_pos hnr (by omega)
   have hkr : k * r ≤ n := Nat.div_mul_le_self n r
   have hklt : k < n := by
     dsimp [k]
@@ -62,7 +62,10 @@ theorem uniform_large_exponent (r n : ℕ) (hr : 3 ≤ r) (hn : (4 * r) ^ r ≤ 
     have hr1 : r - 1 + 1 = r := by omega
     have hr2 : r - 1 = r - 2 + 1 := by omega
     have hbk : b - 1 + k = n - 1 := by omega
-    have hprod : k * r = (r - 1) * k + k := by rw [← hr1]; ring
+    have hprod : k * r = (r - 1) * k + k := by
+      calc
+        k * r = k * ((r - 1) + 1) := congrArg (k * ·) hr1.symm
+        _ = (r - 1) * k + k := by ring
     have hslack : (r - 1) * k + 1 ≤ n := by omega
     have heq : (r - 1) * (b - 1) + (r - 1) * k + 1 =
         (r - 2) * (n - 1) + n := by
