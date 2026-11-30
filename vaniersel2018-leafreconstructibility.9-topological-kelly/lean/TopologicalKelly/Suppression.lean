@@ -195,7 +195,7 @@ noncomputable def plainEquiv (g : PlainGeometry X ends p x) :
     {s : CardSupport E // plainGood X ends p x s} ≃
       {s : E → Bool // Supported (X.erase x) (degree ends s)} where
   toFun s := ⟨s.1.1, (plain_supported_iff g s.1.1).mp (by
-    simpa [s.2.2] using s.2.1)⟩
+    simpa [plainDegree, bit, s.2.2] using s.2.1)⟩
   invFun s := ⟨(s.1, false), (plain_supported_iff g s.1).mpr s.2, rfl⟩
   left_inv s := by
     apply Subtype.ext
