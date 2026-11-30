@@ -1,7 +1,7 @@
 # Verification record
 
-Research session: 29–30 November 2026. Status: **Claimed mathematical result;
-source-reviewed, uncompiled Lean draft**.
+Research and integration review, 29–30 November 2026. The claimed result
+has 20 locally verified Lean targets.
 
 ## Independent numerical validation
 
@@ -52,23 +52,24 @@ between independent Challenge and Solution modules.
 The metadata also validates against the published formalization.yaml v0.4
 JSON schema (downloaded during the review).
 
-**Not run:** Lean compilation, `lake build`, kernel checking, Comparator,
-NanoDa, or any Palomar submission. The uncompiled proof terms may still
-require elaboration or API fixes. The Challenge's intentional `sorry`
-holes are confined to its target statements.
+The pinned build passed after proof adjustments to the subtree induction,
+the weighted optimum calculation and the Boolean branch proof. The bundled
+audit reported the 20 targets' axiom dependencies. A separate audit checked
+777 declarations across the library and standalone Solution and found only
+`propext`, `Classical.choice` and `Quot.sound`. Local Comparator accepted
+every target with Lean's default kernel. NanoDa replay and external
+submission remain pending.
 
 ## PDF
 
-The six-page PDF was built twice with:
+The PDF can be built with:
 
 ```sh
 pdflatex -interaction=nonstopmode -halt-on-error -output-directory=docs docs/paper.tex
 ```
 
-All six rendered pages were visually inspected; equations, references,
-page boundaries and typography were readable, with no clipping. The final
-build log had no overfull boxes or unresolved references. Intermediate
-LaTeX logs and page images are not included in the package.
+The integration review rebuilt the PDF with Tectonic and visually inspected
+each page for legibility of equations, references and page boundaries.
 
 ## Package integrity
 

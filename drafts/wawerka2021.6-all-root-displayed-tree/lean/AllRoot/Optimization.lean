@@ -82,6 +82,7 @@ theorem joint_optimality {I S : Type*} [Fintype I]
     IsMinimum admissible (fun y => ∑ i, w i * cost i y) x := by
   refine ⟨hx, ?_⟩
   intro y hy
+  change (∑ i, w i * cost i x) ≤ ∑ i, w i * cost i y
   rw [zero_weight_attainment w d (fun i => cost i x) attains]
   exact weighted_lower w d (fun i => cost i y) hw (lower y hy)
 
@@ -133,9 +134,9 @@ theorem bool_branch_cover {r : ℕ} (allowed : (Fin r → Bool) → Prop)
     allowed s ↔ (allowed s ∧ s j = false) ∨ (allowed s ∧ s j = true) := by
   constructor
   · intro h
-    cases hs : s j
-    · exact Or.inl ⟨h,hs⟩
-    · exact Or.inr ⟨h,hs⟩
+    cases s j
+    · exact Or.inl ⟨h, rfl⟩
+    · exact Or.inr ⟨h, rfl⟩
   · rintro (h | h) <;> exact h.1
 
 theorem negative_weight_invalid :

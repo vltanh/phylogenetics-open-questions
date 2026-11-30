@@ -6,7 +6,10 @@ namespace AllRoot
     (annotate A t).value = evaluate A t := by
   induction t with
   | leaf x => rfl
-  | fork a b ia ib => simp [annotate, Ann.value, evaluate, ia, ib]
+  | fork a b ia ib =>
+      change A.join (annotate A a).value (annotate A b).value =
+        A.join (evaluate A a) (evaluate A b)
+      rw [ia, ib]
 
 @[simp] theorem annotate_erase {L R : Type*} (A : Algebra L R) (t : Tree L) :
     (annotate A t).erase = t := by

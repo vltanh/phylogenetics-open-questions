@@ -71,6 +71,7 @@ claim, while the cited established components remain explicitly credited.
 - Arbitrary networks, species-network inference itself, statistical
   consistency, negative-weight certificate bounds, and general cost
   functions are separate questions.
-- Lean graph/LCA semantics inherited from the source remain unformalized.
-  The new recurrence identity and certificate-transfer proof are complete
-  source drafts, with no compilation or kernel validation performed.
+- The 2022 article also treats duplication cost. This package formalizes
+  the shared-row identity and the certificate transfer for deep coalescence.
+  Its graph/LCA semantic prerequisites come from the published rooted
+  results.

@@ -1,8 +1,8 @@
 # Shared all-root conflict resolution for displayed-tree deep coalescence
 
 **Status: Claimed**, for the binary tree-child setting of **wawerka2021.6**.
-The duplicate catalogue entry **wawerka2022.6** refers to the same extension;
-it is not a separate result or submission.
+The journal version records the same deep-coalescence direction as
+**wawerka2022.6**. Both entries refer to this package for deep coalescence.
 
 The question asks to extend Wawerka et al.'s dynamic program to unrooted gene
 trees. This package computes one row for each directed gene-edge component,
@@ -42,12 +42,10 @@ extension to arbitrary networks. See [RESEARCH_LOG.md](RESEARCH_LOG.md).
 - [Verification record](VERIFICATION.md).
 - [Palomar submission instructions](PALOMAR.md).
 
-The Lean solution has complete proof terms and **no admissions or custom
-axioms in the source**. It has been reviewed for correspondence with the
-paper, but **has not been compiled or kernel-checked**. The intentionally
-incomplete Challenge file contains the evaluation holes. No Comparator,
-NanoDa, Palomar submission, acceptance, or human line-by-line review is
-claimed.
+The pinned Lean build and local Comparator check passed for all **20
+formal targets**. The library and standalone Solution use only standard
+axioms. The local Comparator run used Lean's default kernel. NanoDa replay
+remains pending.
 
 The new rerooting identity is proved on actual finite rooted components,
 and instantiated with the literal finite-network row algebra. The common

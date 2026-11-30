@@ -1,6 +1,6 @@
 import AllRoot.Solution
 
--- Intended axiom audit; not executed in this source-only task.
+-- Axiom dependencies of the standalone Solution targets.
 #print axioms AllRootChallenge.all_root_profile
 #print axioms AllRootChallenge.allowed_root_profile
 #print axioms AllRootChallenge.literal_network_profile

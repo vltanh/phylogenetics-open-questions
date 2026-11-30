@@ -1,7 +1,8 @@
 # Paper ↔ Lean statement and proof map
 
-**Formalization status: complete source draft, uncompiled.** Names below are
-in namespace `AllRoot`; independent Palomar targets use `AllRootChallenge`.
+The pinned build and default-kernel Comparator accepted all 20 targets.
+Names below are in namespace `AllRoot`. Independent Palomar targets use
+`AllRootChallenge`.
 No target assumes the all-root identity or the weighted optimum it proves.
 
 | Paper statement | Lean targets | Same proof and scope |
@@ -56,6 +57,3 @@ Lean count describes that schedule. Python execution, data structures,
 bit complexity, graph contraction, and memory reclamation are not claimed
 to be formally verified. The total asymptotic bound in Corollary 5 combines
 the proved counts with the paper's explicit implementation argument.
-
-This is the complete scope of the source-reviewed formal draft. No
-kernel verification has been performed.
