@@ -29,6 +29,7 @@ TARGETS = {
     'penalty_localization': 'Proposition 5: concentration-based penalty localization',
     'observed_localization': 'Proposition 5: localization from the observed objective',
     'observed_radius': 'Proposition 5: observable bounded-search radius',
+    'observed_coordinate_cap': 'Proposition 5: observable cap on every branch coordinate',
     'squared_distance_compact': 'Proposition 5: squared guide distance in a proper space',
     'compact_separation': 'Theorem 6: loss separation on compact sublevels',
     'regularized_consistency': 'Theorem 6: pathwise consistency of approximate minima',

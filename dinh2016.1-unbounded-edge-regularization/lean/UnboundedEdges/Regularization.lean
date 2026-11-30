@@ -74,6 +74,24 @@ theorem observed_radius {Θ : Type*} [MetricSpace Θ] (Lhat : Θ → ℝ) (guide
   simp only [dist_self, zero_pow (by decide : 2 ≠ 0), zero_add] at h
   exact Real.le_sqrt_of_sq_le h
 
+/-- Observable coordinate caps for a squared radial penalty. The penalty centre
+need not be feasible: comparison uses any feasible reference parameter. -/
+theorem observed_coordinate_cap {Θ I : Type*}
+    (Lhat radius : Θ → ℝ) (coordinate : I → Θ → ℝ) (centre : I → ℝ)
+    (reference fit : Θ) {λ η : ℝ} (hλ : 0 < λ) (hL : ∀ θ, 0 ≤ Lhat θ)
+    (hcoordinate : ∀ i θ, |coordinate i θ - centre i| ≤ radius θ)
+    (hfit : approximateMinimizer Lhat (fun θ => radius θ ^ 2) λ η fit) :
+    ∀ i, coordinate i fit ≤ centre i +
+      Real.sqrt (radius reference ^ 2 + (Lhat reference + η) / λ) := by
+  have h := observed_localization Lhat (fun θ => radius θ ^ 2)
+    reference fit hλ hL hfit
+  have hr : radius fit ≤
+      Real.sqrt (radius reference ^ 2 + (Lhat reference + η) / λ) :=
+    Real.le_sqrt_of_sq_le h
+  intro i
+  have hc := (le_abs_self (coordinate i fit - centre i)).trans (hcoordinate i fit)
+  linarith
+
 /-- A continuous uniquely minimized loss is separated from its minimum on each
 compact penalty sublevel outside every metric ball. -/
 theorem compact_separation {Θ : Type*} [MetricSpace Θ] (L R : Θ → ℝ)

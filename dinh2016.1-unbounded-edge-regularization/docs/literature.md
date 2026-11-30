@@ -2,9 +2,20 @@
 
 Question: **dinh2016.1**. Source review date: 29 November 2026.
 
+**Question status: Claimed.** The specific upper-cap-removal request is covered
+in the original fixed-model setting. The classification is separate from the
+uncompiled proof status and does not extend to the original paper's entire
+adaptive-rate programme.
+
 ## Original question
 
 Dinh, Ho, Suchard and Matsen, *Consistency and convergence rate of phylogenetic inference via regularization*, Annals of Statistics 46 (2018), 1481–1512, DOI [10.1214/17-AOS1592](https://doi.org/10.1214/17-AOS1592), [primary full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC6191858/).
+
+The continuation review also used the [author-hosted final paper](https://matsen.fredhutch.org/papers/Dinh2018-xe.pdf),
+checking Section 2.2 for the branch-score/BHV coordinate inequality, Section
+5.1 for the original regularization schedule, and Section 8 for the exact
+upper-cap question. The added observable coordinate cap permits an arbitrary
+guide and compares with any feasible reference tree.
 
 Section 8 asks to remove the known upper branch bound by extending Lemma 4.3 and using the regularizer's implicit constraints. Assumption 2.2 retains a known positive pendant lower bound. Lemmas 4.2–4.3 use a bounded length cube. Theorem 5.1 then localizes through regularization. The discussion of the phylogenetic orange correctly excludes a uniform inverse likelihood-to-BHV bound when true and candidate diameters both diverge.
 
@@ -20,7 +31,7 @@ Targeted primary-source searches for the original title, unbounded edges, upper 
 1. Every fixed finite-state stochastic semigroup with positive transition entries at the known pendant minimum admits a global pendant-entry floor, independent of all upper edge lengths.
 2. Literal Markov pruning gives bounded log scores and a matrix-coordinate Lipschitz estimate.
 3. Selecting actual parameters in occupied matrix-grid cells gives a finite net and an explicit global concentration bound. The likelihood entropy remains polynomial in taxa for fixed state count and pendant floor.
-4. Compact penalty sublevels imply existence, observed-objective localization, a bounded-search certificate, and consistency for approximate minima. Convexity is unnecessary for these conclusions.
+4. Compact penalty sublevels imply existence, observed-objective localization, a bounded-search certificate, an explicit cap on each branch coordinate, and consistency for approximate minima. Convexity is unnecessary for these conclusions. The guide need not itself be feasible.
 5. The equal-input subclass admits a sharper fidelity-coordinate net.
 
 ## What remains open here

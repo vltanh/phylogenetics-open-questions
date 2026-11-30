@@ -149,6 +149,15 @@ theorem observed_radius {Θ : Type*} [MetricSpace Θ] (Lhat : Θ → ℝ) (guide
     dist fit guide ≤ Real.sqrt ((Lhat guide + η) / λ) := by
   exact UnboundedEdges.observed_radius Lhat guide fit hλ hL hfit
 
+theorem observed_coordinate_cap {Θ I : Type*}
+    (Lhat radius : Θ → ℝ) (coordinate : I → Θ → ℝ) (centre : I → ℝ)
+    (reference fit : Θ) {λ η : ℝ} (hλ : 0 < λ) (hL : ∀ θ, 0 ≤ Lhat θ)
+    (hcoordinate : ∀ i θ, |coordinate i θ - centre i| ≤ radius θ)
+    (hfit : approximateMinimizer Lhat (fun θ => radius θ ^ 2) λ η fit) :
+    ∀ i, coordinate i fit ≤ centre i +
+      Real.sqrt (radius reference ^ 2 + (Lhat reference + η) / λ) := by
+  exact UnboundedEdges.observed_coordinate_cap Lhat radius coordinate centre reference fit hλ hL hcoordinate hfit
+
 theorem squared_distance_compact {Θ : Type*} [MetricSpace Θ] [ProperSpace Θ]
     (guide : Θ) (b : ℝ) : IsCompact {θ | dist θ guide ^ 2 ≤ b} := by
   exact UnboundedEdges.squared_distance_compact guide b

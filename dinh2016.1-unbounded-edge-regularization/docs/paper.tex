@@ -22,6 +22,14 @@ Dinh, Ho, Suchard and Matsen asked whether their upper bound on candidate branch
 \section{Question and scope}
 Dinh et al.\ \cite{dinh} impose a known upper edge bound in their uniform likelihood estimates and explicitly ask in Section~8 to remove it using regularization. Their known positive pendant lower bound is retained here. Internal edges may be zero. The new step is a global concentration estimate on an unbounded parameter space; the subsequent compactness argument follows the usual regularization principle.
 
+\paragraph{Question status: Claimed.}
+Theorem~\ref{thm:uniform} extends the uniform estimate to all finite candidate
+edge lengths, Proposition~\ref{prop:local} supplies the regularizer's implicit
+branch bounds, and Theorem~\ref{thm:consistent} gives consistency. These settle
+the specific request recorded as \texttt{dinh2016.1}, retaining the original
+fixed-model and pendant-floor assumptions. The classification does not claim
+kernel verification or all the original paper's adaptive convergence rates.
+
 The closest recent comparison is Kirichenko, Kelly and Koskela\ \cite{kkk}, who prove Bayesian posterior consistency without branch bounds using sieves. That is a different estimator and also removes lower bounds. Zhang, Dinh and Matsen\ \cite{lasso} retain an upper bound in their adaptive-LASSO analysis. We do not claim that unbounded-branch consistency itself was previously unknown, nor that all quantitative BHV bounds in \cite{dinh} transfer automatically.
 
 The probability theorem is stronger than its phylogenetic application: independent observations need not have the same distribution, and candidate kernels may be arbitrary stochastic matrices satisfying a pendant-entry floor. The consistency application uses iid sites from an identifiable finite true tree. All assertions about computation below concern evaluating the likelihood or bounding its fluctuations; no polynomial-time algorithm for globally optimizing phylogenetic likelihood is claimed.
@@ -144,13 +152,34 @@ Independently of any probability bound, an approximate minimum for nonnegative $
 \]
 For squared guide distance this gives the observable radius
 $d(\widehat\theta,g)\le\sqrt{(\widehat L(g)+\eta)/\lambda}$.
+More generally, suppose a radial penalty $R(\theta)=\rho(\theta)^2$ and
+coordinates $w_i$ satisfy $|w_i(\theta)-v_i|\le\rho(\theta)$.
+For any feasible reference $\theta_0$,
+\[
+ w_i(\widehat\theta)\le v_i+
+ \sqrt{\rho(\theta_0)^2+
+       \frac{\widehat L(\theta_0)+\eta}{\lambda}}\qquad\text{for every }i.
+\]
 \end{proposition}
 \begin{proof}
 Compare with any fixed $\theta_0$. A point improving its objective must lie in the compact sublevel
 $R\le[\widehat L(\theta_0)+\lambda R(\theta_0)]/\lambda$.
 Minimize the continuous objective there; outside it the nonnegative loss precludes improvement. For the inequalities compare the fitted objective with $\theta_*$ and use the two uniform errors. Drop the nonnegative population loss gap to obtain localization. A squared-distance sublevel is either empty or a closed ball of radius $\sqrt b$, hence compact in a proper space.
 The observable bound follows directly by comparing with $g$ and dropping $\widehat L(\widehat\theta)\ge0$. It provides a data-dependent certificate for restricting global search to a bounded region, not an efficient global optimization algorithm.
+For the coordinate version, compare instead with $\theta_0$ to bound
+$\rho(\widehat\theta)^2$, take a square root, and use
+$w_i(\widehat\theta)-v_i\le|w_i(\widehat\theta)-v_i|\le\rho(\widehat\theta)$.
 \end{proof}
+
+For BHV trees, index branch lengths $w_s$ by splits, assigning zero to a
+missing split. The branch-score inequality
+$|w_s(x)-w_s(g)|\le d_{\rm BS}(x,g)\le d_{\rm BHV}(x,g)$ is standard
+\cite[Section~2.2]{dinh}. Taking $\rho(x)=d_{\rm BHV}(x,g)$ and $v_s=w_s(g)$
+in Proposition~\ref{prop:local} yields an observable cap on \emph{every}
+fitted branch. The guide $g$ need not obey the pendant constraint: comparison
+uses any feasible $\theta_0$. When the guide is feasible one may take
+$\theta_0=g$. Thus the estimator needs no unknown bound on the true branches
+to obtain a finite search region.
 
 \begin{theorem}[Pathwise and almost-sure consistency]\label{thm:consistent}
 Suppose $\lambda_N>0$, $\lambda_N\to0$, $b_N\to0$, $\eta_N\to0$, and, eventually,
@@ -164,7 +193,7 @@ If instead the uniform error event has probability at most $\delta_N\ge0$ with $
 Proposition~\ref{prop:local} places the estimates eventually in the compact set $R\le R(\theta_*)+B$, and their population loss gap is at most $2b_N+\eta_N+\lambda_NR(\theta_*)\to0$. For every $\rho>0$, the intersection of this compact set with $\{d(\theta,\theta_*)\ge\rho\}$ is compact. Continuity and uniqueness give a strictly positive loss gap on it (or it is empty). Eventually the estimates cannot lie there, proving metric convergence. The almost-sure version follows from the first Borel--Cantelli lemma. Outer-measure bounds suffice for this argument.
 \end{proof}
 
-For the original phylogenetic application, use the closed BHV subspace with pendant lengths at least $e$. It is proper; the standard BHV and orthant identifications are background\ \cite{bhv,dinh}. The fixed reversible model is identifiable on finite trees after contracting zero internal edges\ \cite{semple,dinh}. One way to see the length identification is that the determinant of the pair distribution is $\det(\operatorname{diag}\pi)\exp(\operatorname{tr}(Q)d_{ij})$, so the pair distributions determine the additive tree metric. Thus the population loss has the required unique minimum. The usual pruning probability is continuous across the glued orthants. These cited structural inputs instantiate Theorem~\ref{thm:consistent}; they are not assumed consequences of the concentration inequality.
+For the original phylogenetic application, use the closed BHV subspace with pendant lengths at least $e$. It is proper; the standard BHV and orthant identifications are background\ \cite{bhv,dinh}. Squared distance to any fixed ambient guide, even one outside this subspace, has compact sublevels by intersection with ambient closed balls. The fixed reversible model is identifiable on finite trees after contracting zero internal edges\ \cite{semple,dinh}. One way to see the length identification is that the determinant of the pair distribution is $\det(\operatorname{diag}\pi)\exp(\operatorname{tr}(Q)d_{ij})$, so the pair distributions determine the additive tree metric. Thus the population loss has the required unique minimum. The usual pruning probability is continuous across the glued orthants. These cited structural inputs instantiate Theorem~\ref{thm:consistent}; they are not assumed consequences of the concentration inequality.
 
 With the preceding explicit $b_N((N+1)^{-2})$, any vanishing positive schedule that dominates it by a constant factor works, and optimization error $\eta_N=O(\lambda_N)$ is allowed. In particular the original $\lambda_N=\Omega(\log N/\sqrt N)$ schedule works. No upper branch cap is supplied to the estimator. The compactness argument also allows other continuous nonnegative penalties with compact sublevels, even if they are nonconvex. A penalty controlling only internal edges would not have this property on unbounded pendant lengths.
 

@@ -20,6 +20,7 @@ import UnboundedEdges.Main
 #print axioms UnboundedEdges.penalty_localization
 #print axioms UnboundedEdges.observed_localization
 #print axioms UnboundedEdges.observed_radius
+#print axioms UnboundedEdges.observed_coordinate_cap
 #print axioms UnboundedEdges.squared_distance_compact
 #print axioms UnboundedEdges.compact_separation
 #print axioms UnboundedEdges.regularized_consistency

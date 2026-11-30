@@ -2,6 +2,12 @@
 
 This directory addresses **`dinh2016.1`**, the request in Section 8 of [Dinh, Ho, Suchard and Matsen (2018)](https://doi.org/10.1214/17-AOS1592) to remove the known upper branch-length bound from their regularized likelihood analysis.
 
+**Question status: Claimed.** The draft supplies both requested ingredients:
+uniform likelihood convergence on the entire unbounded-edge domain and
+regularizer-imposed bounds on the fitted branches. Together they give
+consistency under the original retained model hypotheses. This is a claim to
+answer the catalogue question, not a claim of Lean kernel verification.
+
 The [paper](docs/paper.pdf) proves a uniform concentration bound over **all finite candidate branch lengths**, for any fixed irreducible reversible finite-state substitution model. The known positive lower bound on pendant lengths is retained. The proof covers transition matrices, chooses actual finite-length representatives, and keeps polynomial taxon dependence in the likelihood bound. It then supplies existence, localization and consistency for approximate regularized minima.
 
 ## Main bound
@@ -21,6 +27,7 @@ The equal-input refinement, covering F81 and all-state symmetric models, uses `E
 
 - A continuous nonnegative empirical loss plus a continuous penalty with compact sublevels has a global regularized minimum, even on an unbounded parameter space.
 - An `η`-approximate minimum with squared guide-distance penalty lies in the **observable radius** `sqrt((empirical loss at guide + η)/λ)`. This is a certificate for restricting global search, not a polynomial-time global optimizer.
+- Every fitted split length has an explicit observable cap. For any feasible reference tree `x0` and any guide `g`, including an infeasible guide, the cap is `w_s(g) + sqrt(d(x0,g)^2 + (empirical loss at x0 + η)/λ)`. A missing guide split has length zero. The simpler radius above takes a feasible guide as the reference.
 - Uniform error `bN`, optimization error `ηN`, and vanishing positive regularization `λN` give almost-sure consistency when `2bN+ηN = O(λN)` and the error probabilities are summable. The original regularization schedule works without a prescribed upper cap.
 - Consistency permits continuous nonnegative **nonconvex** penalties with compact sublevels.
 - Parameter-rate transfer is stated with its required inverse inequality. Optimized BHV constants and the full adaptive-fast-convergence conclusions of the original paper remain outside this package's claims. A uniform inverse bound over arbitrarily long true trees would be false.
@@ -29,13 +36,13 @@ The underlying Markov pruning, semigroup lower bound and finite-net probability 
 
 ## Verification status
 
-**This is a source-reviewed, uncompiled Lean draft.** No Lean elaboration, kernel verification, axiom audit execution, Comparator run or NanoDa run has occurred. No human has reviewed the proof line by line. There are no proof holes or custom axioms in the proof library or Solution. The independent Challenge contains one intentional `sorry` for each of its 32 targets.
+**This is a source-reviewed, uncompiled Lean draft.** No Lean elaboration, kernel verification, axiom audit execution, Comparator run or NanoDa run has occurred. No human has reviewed the proof line by line. There are no proof holes or custom axioms in the proof library or Solution. The independent Challenge contains one intentional `sorry` for each of its 33 targets.
 
 Executed checks:
 
 | Check | Result |
 | --- | ---: |
-| Exact shared definitions and matching library/Challenge/Solution headers | 32 targets |
+| Exact shared definitions and matching library/Challenge/Solution headers | 33 targets |
 | Rational pruning versus full hidden-state graph enumeration | 1,056 patterns |
 | Whole pattern-law normalization | 32 models |
 | Matrix-coordinate Lipschitz comparisons | 924 patterns |
@@ -55,6 +62,7 @@ docs/paper.tex, paper.pdf       manuscript
 docs/theorem-map.md             complete paper/formal interface
 docs/literature.md              novelty and scope review
 docs/verification.md            executed checks and remaining gates
+docs/submission.md              package status and submission instructions
 lean/UnboundedEdges/            definitions and proof library
 lean/palomar/UnboundedEdges/    independent Challenge, Solution, comparator, metadata
 lean/scripts/                  definition/signature synchronization and axiom audit
@@ -64,7 +72,7 @@ checks/verify.py                independent exact rational computations
 [Complete submission archive](submission.zip), containing this question directory except the archive itself.
 
 Palomar project path: `dinh2016.1-unbounded-edge-regularization/lean`.
-Lean is pinned to `v4.37.0-rc1`; Mathlib to commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, with a committed dependency manifest. The metadata enumerates all 32 targets.
+Lean is pinned to `v4.37.0-rc1`; Mathlib to commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, with a committed dependency manifest. The metadata enumerates all 33 targets. See the [submission guide](docs/submission.md).
 
 To repeat the executed checks:
 
