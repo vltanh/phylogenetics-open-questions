@@ -1,0 +1,52 @@
+import RateCurvature.Solution
+
+/-! Run only after successful compilation; not executed for this draft. -/
+
+#print axioms RateCurvature.two_rate_curvature
+#print axioms RateCurvatureChallenge.two_rate_curvature
+#print axioms RateCurvature.mass_ratio_eq_odds
+#print axioms RateCurvatureChallenge.mass_ratio_eq_odds
+#print axioms RateCurvature.curvature_nonneg_of_threshold
+#print axioms RateCurvatureChallenge.curvature_nonneg_of_threshold
+#print axioms RateCurvature.curvature_positive_of_strict_threshold
+#print axioms RateCurvatureChallenge.curvature_positive_of_strict_threshold
+#print axioms RateCurvature.curvature_zero_at_threshold
+#print axioms RateCurvatureChallenge.curvature_zero_at_threshold
+#print axioms RateCurvature.discriminant_pos_of_threshold
+#print axioms RateCurvatureChallenge.discriminant_pos_of_threshold
+#print axioms RateCurvature.roots_ordered
+#print axioms RateCurvatureChallenge.roots_ordered
+#print axioms RateCurvature.curvature_negative_iff_between
+#print axioms RateCurvatureChallenge.curvature_negative_iff_between
+#print axioms RateCurvature.curvature_zero_iff_roots
+#print axioms RateCurvatureChallenge.curvature_zero_iff_roots
+#print axioms RateCurvature.curvature_positive_iff_outside
+#print axioms RateCurvatureChallenge.curvature_positive_iff_outside
+#print axioms RateCurvature.zero_rate_curvature
+#print axioms RateCurvatureChallenge.zero_rate_curvature
+#print axioms RateCurvature.zero_rate_negative_iff
+#print axioms RateCurvatureChallenge.zero_rate_negative_iff
+#print axioms RateCurvature.zero_rate_zero_iff
+#print axioms RateCurvatureChallenge.zero_rate_zero_iff
+#print axioms RateCurvature.zero_rate_positive_iff
+#print axioms RateCurvatureChallenge.zero_rate_positive_iff
+#print axioms RateCurvature.odds_strictAnti
+#print axioms RateCurvatureChallenge.odds_strictAnti
+#print axioms RateCurvature.odds_at_crossing
+#print axioms RateCurvatureChallenge.odds_at_crossing
+#print axioms RateCurvature.odds_crossing_iff
+#print axioms RateCurvatureChallenge.odds_crossing_iff
+#print axioms RateCurvature.crossing_positive
+#print axioms RateCurvatureChallenge.crossing_positive
+#print axioms RateCurvature.rational_witness
+#print axioms RateCurvatureChallenge.rational_witness
+#print axioms RateCurvature.rational_witness_values
+#print axioms RateCurvatureChallenge.rational_witness_values
+#print axioms RateCurvature.finite_variance_bound
+#print axioms RateCurvatureChallenge.finite_variance_bound
+#print axioms RateCurvature.finite_tilted_tail_bound
+#print axioms RateCurvatureChallenge.finite_tilted_tail_bound
+#print axioms RateCurvature.finite_exponential_tail_certificate
+#print axioms RateCurvatureChallenge.finite_exponential_tail_certificate
+#print axioms RateCurvature.finite_eventual_convexity
+#print axioms RateCurvatureChallenge.finite_eventual_convexity
