@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 namespace YuleRecovery
 
 /-- Geometric pgf on positive integers, indexed by mean minus one. -/

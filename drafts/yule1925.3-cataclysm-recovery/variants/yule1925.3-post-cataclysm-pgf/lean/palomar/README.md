@@ -1,6 +1,6 @@
-# Palomar package (draft)
+# Palomar-format proof files
 
-Submit YuleRecovery/Challenge.lean as the standalone statement and YuleRecovery/Solution.lean as the standalone proposed proof. Both import only Mathlib, have the same definitions and theorem statements, and use the same namespace. Challenge holes are intentional. Solution contains no sorry/admit. This follows the Fischer–Pott reference layout, except that this is an uncompiled draft and contains no generated PDF.
+Submit YuleRecovery/Challenge.lean as the standalone statement and YuleRecovery/Solution.lean as the standalone proposed proof. Both import only Mathlib, have the same definitions and theorem statements, and use the same namespace. Challenge holes are intentional. Solution contains no sorry/admit. The files follow the Fischer–Pott reference layout.
 
 Toolchain: leanprover/lean4:v4.37.0-rc1; Mathlib tag v4.37.0-rc1 (as in reference).
 From lean/ after installing dependencies:
@@ -11,4 +11,4 @@ From the question directory:
     python checks/verify.py
 Paper: pdflatex -output-directory=docs docs/paper.tex (twice for references).
 
-Verification: source review only for Lean; no claim of kernel verification or successful build. Main stochastic derivation is in the paper; this package formalizes the resulting count/PGF identities and eventwise bound, not a standalone branching-process library. Do not submit as a kernel-verified result without running Lean. No actual Palomar submission has been made.
+The pinned build passes and all nine Solution theorems depend only on `propext`, `Classical.choice`, and `Quot.sound`. The paper supplies the stochastic derivation. The proof files contain the count and PGF identities and the event bound. The source package includes Challenge and Solution. Comparator configuration and external replay remain pending.

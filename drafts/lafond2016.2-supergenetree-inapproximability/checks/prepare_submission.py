@@ -18,7 +18,8 @@ def signature(t):
     src = (ROOT / 'lean' / NS / (t['module'] + '.lean')).read_text()
     match = re.search(r'^theorem\s+' + re.escape(t['name']) + r'\b[\s\S]*?:= by', src, re.M)
     assert match, t['name']
-    return match.group(0).removesuffix(':= by').rstrip()
+    header = match.group(0).removesuffix(':= by').rstrip()
+    return re.sub(r'\bTree\b', f'{NS}.Tree', header)
 
 
 def target_file(solution):
@@ -39,7 +40,7 @@ def metadata():
     result = json.loads((ROOT / 'checks/metadata-base.json').read_text())
     result["alignment"] = {"namespace": NS + "Challenge", "statements": [
         dict(source=t["source"], lean=NS+"Challenge."+t["name"], module=NS+".Solution",
-             status="source-reviewed draft; uncompiled") for t in TARGETS]}
+             status="proved") for t in TARGETS]}
     return result
 
 

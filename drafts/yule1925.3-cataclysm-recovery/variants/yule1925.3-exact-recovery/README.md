@@ -1,7 +1,7 @@
 # Exact recovery of genus-size distributions after Yule's cataclysm
 
 **Question:** `yule1925.3` (1925, Section IV, p. 60).
-**Status: Claimed (mathematical answer); draft Lean, not kernel checked.**
+**Status.** The pinned Lean build and six Solution axiom checks passed.
 The original finite-age per-genus model and arbitrary initial positive size distribution are covered; this is not a claim of publication priority. The adjacent `yule1925.2` goodness-of-fit question is not claimed.
 
 - [Manuscript](docs/paper.tex): exact normalized expected frequency after a pulse, explicit mixture, repeated pulses, exponential forgetting.
@@ -9,7 +9,7 @@ The original finite-age per-genus model and arbitrary initial positive size dist
 - [Palomar challenge](lean/palomar/YuleRecovery/Challenge.lean), [solution](lean/palomar/YuleRecovery/Solution.lean), [comparator](lean/palomar/YuleRecovery/comparator.json), [metadata](lean/palomar/YuleRecovery/formalization.yaml).
 - [Independent exact-rational checks](checks/verify.py).
 
-The proof is complete at the mathematical PGF/cohort-frequency level. The Lean source has been manually reviewed for the algebraic identities, equality of the two PGF representations and event bound, but has not been elaborated. The biological stochastic setup and passage from event-wise bound to TV are text, not formalized. The challenge intentionally has placeholders; the solution/library do not. No claim of kernel verification, successful comparator, or accepted submission.
+The recovery law and forgetting bound agree with the [arbitrary-input recovery package](../yule1925.3-post-cataclysm-law/README.md). This variant also presents the geometric-mixture coefficient formula. Lean checks the kernel identities, mixture PGF equality, and event bound using only `propext`, `Classical.choice`, and `Quot.sound`. The manuscript supplies the stochastic interpretation and the passage from event bounds to total variation. The Challenge contains the intended theorem placeholders.
 
 ## Literature and repository audit
 
@@ -25,4 +25,4 @@ lake update
 lake build
 ```
 
-For Palomar use the challenge/solution pair and comparator.json with the pinned toolchain. Build, comparator replay and metadata validation remain to be performed. This is submission-layout source, not a verified submission archive.
+For Palomar use the challenge/solution pair and comparator.json with the pinned toolchain. The integration replay passed all 1,750 rational checks. Comparator and NanoDa replay remain pending.

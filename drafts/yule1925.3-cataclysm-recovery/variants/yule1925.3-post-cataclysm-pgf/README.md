@@ -1,6 +1,6 @@
 # Exact post-cataclysm genus-size recovery
 
-**Status: Claimed (mathematical solution; Lean draft not compiled).**
+**Status.** The pinned Lean build and nine Solution axiom checks passed.
 
 Question [yule1925.3](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), Yule (1925), Section IV p. 60. Find the distribution of genus sizes after an independent species-survival catastrophe and subsequent evolution. The original Section III convention is normalized expected genus counts.
 
@@ -25,6 +25,6 @@ This holds for arbitrary positive-integer pre-shock laws, not just the Yule curv
 | Lemma 1, geometric kernel | geomDen_pos, geom_range, geom_sub, kernel_identity |
 | Theorem 2, eventwise stability | event_contraction, event_bound |
 
-The Lean scope is exactly the algebraic PGF/count and event identities, not a formal construction of the continuous-time branching process. The stochastic identities and integral derivations are in the paper. No Lean compilation was requested or performed; the solution is not kernel certified. A challenge with intentional holes and matching standalone solution are provided. The proof and exact rational formulas were inspected; the central rational identities were also checked by symbolic cancellation. No PDF rendering or external submission was performed.
+The main formula is the [arbitrary-input recovery package](../yule1925.3-post-cataclysm-law/README.md) written relative to the unshocked finite-age law. The paper also gives an explicit time sufficient to achieve a prescribed total-variation error. The nine Lean theorems cover the algebraic PGF, count and event identities using only `propext`, `Classical.choice`, and `Quot.sound`. The manuscript supplies the stochastic and cohort integral derivations. The integration replay passed 1,512 geometric checks, 1,512 count and normalization checks, and 2,401 event stability checks.
 
 The result addresses the original mathematical question in its frequency convention. It does not claim finite-population uniform sampling equivalence, resolution of yule1925.2's unspecified refitting criterion, or priority over all literature.

@@ -35,7 +35,7 @@ def Witness {ι : Type*} [DecidableEq ι] (g : ℝ) : Prop :=
 def tripleLoss (a b c : ℝ) : ℝ :=
   (1-a-b)^2 + (1-a-c)^2 + (3-b-c)^2
 
-def quartetLoss (a b c d e f : ℝ) : ℝ :=
+noncomputable def quartetLoss (a b c d e f : ℝ) : ℝ :=
   (2-a)^2 + (2-b)^2 + (3/2-c)^2 + (3/2-d)^2 + (3/2-e)^2 + (3/2-f)^2
 
 end NonnegativeOLS

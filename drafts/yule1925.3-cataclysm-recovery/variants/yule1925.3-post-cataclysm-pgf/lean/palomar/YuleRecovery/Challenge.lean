@@ -1,8 +1,10 @@
 import Mathlib
 
+noncomputable section
+
 /-! Yule recovery at the probability generating function / expected count level.
 The stochastic derivation of the count inputs is in docs/paper.tex.
-This is a draft, not a kernel-checked build. -/
+-/
 
 namespace YuleRecovery
 

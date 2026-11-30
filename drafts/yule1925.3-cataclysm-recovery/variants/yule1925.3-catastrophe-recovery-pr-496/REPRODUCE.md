@@ -8,4 +8,4 @@ Run from this directory:
     lake build
     lake env lean palomar/YuleRecovery/Solution.lean
 
-Compile the paper using `pdflatex docs/paper.tex` twice (or latexmk). The proof package follows the Fischer-Pott reference structure. The source-only Palomar bundle includes theorem statements and comparison metadata; validate the comparator after the Lean build. The Lean draft was reviewed algebraically, not compiled. The paper's stochastic derivation and probability-theory consequences are not mechanized; do not report them as kernel-verified. No compiled paper PDF or Palomar archive is included in this source-only PR.
+Compile the paper using `pdflatex docs/paper.tex` twice (or latexmk). The proof package follows the Fischer-Pott reference structure. The pinned build passes. All four Solution theorems depend only on `propext`, `Classical.choice`, and `Quot.sound`. The manuscript gives the stochastic derivation and probability consequences. Comparator and NanoDa replay remain pending.

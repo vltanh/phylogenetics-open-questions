@@ -2,7 +2,7 @@
 
 ## Primary-source grounding
 
-The paper and QUESTION.md distinguish the original duplication-only graph gadget, the 2016/2018 reconciliation-cost question, later segmental hardness, and Zuckerman's external coloring lower bound. Newness is claimed for the almost-linear gene-count approximation barrier with full sampling.
+The paper and QUESTION.md distinguish the original duplication-only graph gadget, the 2016/2018 reconciliation-cost question, later segmental hardness, and Zuckerman's external coloring lower bound. The proof establishes the almost-linear barrier in the number of genes with full sampling. The exact decision and optimum-recovery results derived separately from this construction are in PR #522.
 
 ## Mathematical review
 
@@ -27,13 +27,11 @@ These finite checks are supporting evidence. They do not prove asymptotic hardne
 
 There are 116 library theorems in thirteen modules and eleven exact standalone targets. The Challenge imports only definitions. The library and Solution contain no proof admissions or custom axioms. Official v0.4 metadata and statement synchronization are checked by checks/audit.py.
 
-The actual input-forest semantics, cost formula, construction and extraction are developed in source. Standard binary-tree triplet determination, balanced-tree asymptotics, polynomial-time accounting and Zuckerman's hardness theorem remain explicitly external to the formal draft. Lean elaboration, compilation, kernel checking, Comparator and NanoDa have not been performed.
+The actual input-forest semantics, cost formula, construction and extraction are developed in source. Standard binary-tree triplet determination, balanced-tree asymptotics, polynomial-time accounting and Zuckerman's hardness theorem remain explicitly external to the formal draft. The pinned build and axiom audit passed all 152 declared library definitions and theorems, including 116 theorems. The default Lean kernel accepted all eleven Palomar Comparator targets. The shipped configuration enables NanoDa.
 
-The six-page PDF was built with pdfLaTeX and every page was visually inspected. The final build has no overfull boxes or undefined references. The deterministic archive is checked byte for byte against the source and includes integrity manifests. No external submission or acceptance is claimed. Human review and final specialist priority confirmation remain pending.
+The PDF was rebuilt from the current source. The deterministic archive is checked byte for byte against the source and includes integrity manifests. No external submission or acceptance is claimed. Human review and final specialist priority confirmation remain pending.
 
 
 ## Explicit result status
 
-The result is marked **Claimed** in the README, question record and paper. This denotes a proposed resolution of the stated catalogue question, with the existing source-review and formalization boundaries unchanged. No compilation or external acceptance is claimed.
-
-Status-label update: the rebuilt six-page PDF was compared page by page with the preceding reviewed PDF. Only page 1 changed; its explicit Claimed label was visually checked. No mathematical statement or Lean source changed.
+The result is marked **Claimed** in the README, question record and paper. The finite engine received proof-body repairs in six modules for the pinned toolchain, with its definitions and theorem signatures preserved. Generated Challenge and Solution statements qualify the intended tree type. An additional exhaustive computation checked the transfer factor on 233,976 compatible tree/graph cases across all 135,135 old-gene trees and all 64 labelled graphs on four vertices.

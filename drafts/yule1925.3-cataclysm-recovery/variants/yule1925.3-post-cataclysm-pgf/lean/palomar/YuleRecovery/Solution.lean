@@ -1,8 +1,10 @@
 import Mathlib
 
+noncomputable section
+
 /-! Yule recovery at the probability generating function / expected count level.
 The stochastic derivation of the count inputs is in docs/paper.tex.
-This is a draft, not a kernel-checked build. -/
+-/
 
 namespace YuleRecovery
 
@@ -43,7 +45,11 @@ theorem geom_sub (u x y : ℝ) (hx : 1-(1-u)*x ≠ 0)
     geom u x - geom u y =
       u*(x-y)/((1-(1-u)*x)*(1-(1-u)*y)) := by
   unfold geom
-  field_simp [hx, hy] <;> ring
+  generalize ha : 1 - (1 - u) * x = a at hx ⊢
+  generalize hb : 1 - (1 - u) * y = b at hy ⊢
+  field_simp [hx, hy]
+  rw [← ha, ← hb]
+  ring
 
 theorem kernel_identity (u p v z : ℝ)
     (hu : 0 < u) (hu1 : u ≤ 1) (hp : 0 < p) (hp1 : p ≤ 1)
@@ -83,10 +89,13 @@ theorem kernel_identity (u p v z : ℝ)
     dsimp [X, B, geom]
     ring
   have hAB : A*B = D*C := by
-    have hb : 1-(1-v)*z ≠ 0 := ne_of_gt hB
-    have hd : p+(1-p)*u ≠ 0 := ne_of_gt hD
-    dsimp [A, X, B, D, C, E, geom, effective, den]
-    field_simp [hb, hd] <;> ring
+    change (1-(1-u)*(1-p+p*(v*z/B)))*B = D*(1-(1-u*v/D)*z)
+    generalize hb : B = b at hB ⊢
+    generalize hd : D = d at hD ⊢
+    field_simp [hB.ne', hD.ne']
+    rw [← hb, ← hd]
+    dsimp [B, D, den]
+    ring
   change geom u X - geom u (1-p) = (p/D)*(E*z/C)
   calc
     geom u X - geom u (1-p) =

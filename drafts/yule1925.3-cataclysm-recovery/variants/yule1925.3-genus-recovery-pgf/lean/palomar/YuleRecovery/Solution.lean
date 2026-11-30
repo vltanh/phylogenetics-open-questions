@@ -110,6 +110,7 @@ private theorem ageAvg_congr (g T : ℝ) (hT : 0 ≤ T)
       (∫ a in (0 : ℝ)..T, g * Real.exp (-g * a) * k a) := by
     apply intervalIntegral.integral_congr
     intro a ha
+    change g * Real.exp (-g * a) * f a = g * Real.exp (-g * a) * k a
     rw [h a (by simpa only [Set.uIcc_of_le hT] using ha)]
   rw [h T ⟨hT, le_rfl⟩, hI]
 

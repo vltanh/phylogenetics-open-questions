@@ -116,7 +116,8 @@ theorem side_frontier_colorable (H : SimpleGraph V) (t : Tree (V × Bool))
     have hh : (lca address u).head? = some b :=
       (lca_head_of_leaf address hvu hn).trans (hhead v b)
     have hside := (sideFrontier_mem address b t u).mpr ⟨hu,hh⟩
-    exact List.exists_mem_iff_get.mp ⟨u,hside,hvu⟩
+    obtain ⟨i, hi⟩ := List.get_of_mem hside
+    exact ⟨i, hi ▸ hvu⟩
   choose color hcolor using hcover
   refine ⟨color,?_⟩
   intro v w hedge heq

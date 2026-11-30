@@ -149,7 +149,7 @@ theorem orthogonal_min {κ ε : Type*} [Fintype κ] [Fintype ε]
   have hexp : loss d (predict c v) =
       loss d (predict c w) - 2*(∑ k, r k*δ k) + ∑ k, (δ k)^2 := by
     unfold loss
-    rw [← Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+    rw [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro k _
     dsimp [r, δ]

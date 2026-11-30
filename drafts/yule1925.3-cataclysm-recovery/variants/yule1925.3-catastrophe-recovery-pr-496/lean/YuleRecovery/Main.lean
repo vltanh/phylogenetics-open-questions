@@ -50,6 +50,7 @@ private theorem mix_congr (r u : ℝ) (hu : u ≤ 1) (f g : ℝ → ℝ)
   apply intervalIntegral.integral_congr
   intro x hx
   rw [Set.uIcc_of_le hu] at hx
+  change r * x ^ (r - 1) * f x = r * x ^ (r - 1) * g x
   rw [h x hx]
 
 theorem thin_identity {p x z : ℝ}
@@ -59,21 +60,42 @@ theorem thin_identity {p x z : ℝ}
       survive p x * geom (thinParam p x) z := by
   have hD := thin_den_pos hp hx
   have h1 := geom_den_pos hx (affine_mem hp hz)
-  have h0 := geom_den_pos hx (show 1-p ∈ Set.Icc (0:ℝ) 1 from
-    ⟨sub_nonneg.mpr hp.2, by linarith [hp.1]⟩)
-  have hn := geom_den_pos (thin_param_mem hp hx) hz
-  unfold geom thinParam survive thinDen at *
-  field_simp [ne_of_gt hD, ne_of_gt h1, ne_of_gt h0, ne_of_gt hn] <;> ring
+  have hzero : 1 - (1 - x) * (1 - p) = thinDen p x := by
+    unfold thinDen
+    ring
+  have hnext : 1 - (1 - thinParam p x) * z =
+      (1 - (1 - x) * (1 - p + p * z)) / thinDen p x := by
+    unfold thinParam
+    field_simp [hD.ne']
+    unfold thinDen
+    ring
+  unfold geom
+  rw [hzero, hnext]
+  unfold survive thinParam
+  rw [div_mul_eq_mul_div₀ x z (thinDen p x), div_div_div_cancel_right₀ hD.ne']
+  generalize hq : 1 - (1 - x) * (1 - p + p * z) = q at h1 ⊢
+  field_simp [hD.ne', h1.ne']
+  rw [← hq]
+  unfold thinDen
+  ring
 
 theorem geom_comp {x a z : ℝ}
     (hx : x ∈ Set.Ioc (0:ℝ) 1) (ha : a ∈ Set.Ioc (0:ℝ) 1)
     (hz : z ∈ Set.Icc (0:ℝ) 1) :
     geom x (geom a z) = geom (x*a) z := by
   have h1 := geom_den_pos ha hz
-  have h2 := geom_den_pos hx (geom_mem ha hz)
-  have h3 := geom_den_pos (product_mem hx ha) hz
-  unfold geom at *
-  field_simp [ne_of_gt h1, ne_of_gt h2, ne_of_gt h3] <;> ring
+  have hden : 1 - (1 - x) * geom a z =
+      (1 - (1 - x * a) * z) / (1 - (1 - a) * z) := by
+    unfold geom
+    generalize hb : 1 - (1 - a) * z = b at h1 ⊢
+    field_simp [h1.ne']
+    rw [← hb]
+    ring
+  change x * geom a z / (1 - (1 - x) * geom a z) = geom (x * a) z
+  rw [hden]
+  unfold geom
+  rw [← mul_div_assoc x (a * z) (1 - (1 - a) * z), div_div_div_cancel_right₀ h1.ne']
+  ring
 
 theorem recovery_pgf {r u p a z : ℝ}
     (hu : u ∈ Set.Ioc (0:ℝ) 1) (hp : p ∈ Set.Ioc (0:ℝ) 1)
