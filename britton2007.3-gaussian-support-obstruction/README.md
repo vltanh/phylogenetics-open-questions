@@ -77,3 +77,7 @@ The paper, proof draft and checks were produced with AI assistance and reviewed 
 ## Submission handoff
 
 [SUBMISSION.md](SUBMISSION.md) lists the entry points, remaining formal checks, and archive contents. [submission.zip](submission.zip) is the complete handoff package; `MANIFEST.sha256` and `submission.sha256` record its integrity.
+
+## Continuation checkpoint
+
+[docs/NEXT_WORK.md](docs/NEXT_WORK.md) records the stronger unknown-pendant iid boundary route, exact Fisher calculations, and the missing joint asymptotic proof. This is explicitly unproved follow-up work, outside the paper and Palomar targets. The current result remains Partial.
