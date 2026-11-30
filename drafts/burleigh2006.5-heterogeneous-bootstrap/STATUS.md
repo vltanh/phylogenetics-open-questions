@@ -27,6 +27,4 @@ profile-error radii, and the correctness of an upstream ML or supertree solver.
 The arbitrary finite-state formalization does not contain a continuous-time
 substitution process or a graph-theoretic phylogeny representation.
 
-Lean is an **uncompiled source-reviewed draft**. No kernel replay, executed axiom
-audit, Comparator/NanoDa run, external submission, author endorsement, or human
-peer review is asserted.
+The pinned Lean build and axiom audit passed for all thirteen Solution targets.

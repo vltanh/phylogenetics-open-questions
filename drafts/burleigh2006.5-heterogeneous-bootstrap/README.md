@@ -4,7 +4,7 @@
 
 **Result status:** **Claimed (answered in literature)**.
 
-**Formal status:** source-reviewed, uncompiled Lean proof draft.
+**Formal status:** The pinned Lean build and axiom audit passed for all thirteen Solution targets.
 
 The requested use of gene-specific models in supertree bootstrapping was already
 implemented by [McCann et al. (2008)](https://doi.org/10.1186/1471-2148-8-312)
@@ -61,10 +61,7 @@ The illustrative input has supports `4/9`, `11/24`, `7/72` and sensitivity radiu
 - `submission.zip`, `MANIFEST.sha256`, `submission.zip.sha256`: reproducible
   submission package. Project path is `burleigh2006.5-heterogeneous-bootstrap/lean`.
 
-Lean, its kernel, the prospective axiom audit, Comparator, and NanoDa were **not
-executed**. No external Palomar submission or acceptance is claimed. The supplied
-code establishes finite mass identities, not formal correctness of upstream
-phylogenetic software or the Python program.
+The Lean proofs establish finite mass identities. The independent exact tests exercise the reference calculator.
 
 Only this question directory is proposed. Its status is a literature resolution,
 not an original biological or statistical discovery. See [STATUS.md](STATUS.md).

@@ -1,20 +1,7 @@
-module
+import Lean.Elab.Command
+import HeterogeneousBootstrap.Solution
 
-public meta import Lean.Elab.Command
-import all HeterogeneousBootstrap.Defs
-import all HeterogeneousBootstrap.Laws
-import all HeterogeneousBootstrap.Sensitivity
-import all HeterogeneousBootstrap.Sharpness
-import all HeterogeneousBootstrap.Main
-import all HeterogeneousBootstrap.Solution
-
-/-!
-Prospective axiom audit, adapted from the reference layout.
-Run only after compiling: `lake env lean scripts/Audit.lean`.
-This script has not been executed for this draft.
-All local library modules and Solution are imported with proof bodies visible.
-The independent Challenge (which intentionally has holes) is not imported.
--/
+/-! Verify standard axiom use in the compiled library and Solution. -/
 
 open Lean Elab Command
 

@@ -56,11 +56,7 @@ finite-sum APIs used by the proofs, including `Fintype.prod_sum` and
 definition and theorem-type elaboration so finite dependent product spaces have
 the required decidable index equality. The source review found no mathematical gap.
 
-**No Lean compilation or kernel checking was performed.** No executed axiom
-audit, Comparator run, NanoDa run, human peer review, or Palomar submission is
-claimed. The complete source proofs may still require elaboration fixes when
-compiled. The Challenge's thirteen proof holes are intentional submission
-targets; they are not imported by the Solution or the prospective axiom audit.
+The pinned Lean build and axiom audit passed for all thirteen Solution targets. The audit allows only `propext`, `Classical.choice` and `Quot.sound`. The Challenge contains thirteen intentional submission goals.
 
 The formalized objects are arbitrary finite laws and kernels. The draft does not
 formalize upstream phylogenetic software, continuous substitution processes,

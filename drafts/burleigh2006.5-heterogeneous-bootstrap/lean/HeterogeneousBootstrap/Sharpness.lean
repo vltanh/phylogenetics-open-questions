@@ -13,14 +13,14 @@ theorem bernoulli_isLaw (d : ℝ) (h0 : 0 ≤ d) (h1 : d ≤ 1) :
     cases b <;> simp only [bernoulli, Bool.false_eq_true, ↓reduceIte]
     · linarith
     · exact h0
-  · simp only [Fintype.sum_bool, bernoulli, ↓reduceIte]
+  · simp only [Fintype.sum_bool, bernoulli, Bool.false_eq_true, ↓reduceIte]
     ring
 
 theorem bernoulli_tv (d : ℝ) (h0 : 0 ≤ d) (h1 : d ≤ 1) :
     tv (bernoulli 0) (bernoulli d) = d := by
   have hz : 0 ≤ 1 - d := by linarith
   have ho : 1 - d ≤ 1 := by linarith
-  simp only [tv, overlap, Fintype.sum_bool, bernoulli, ↓reduceIte, sub_zero,
+  simp only [tv, overlap, Fintype.sum_bool, bernoulli, Bool.false_eq_true, ↓reduceIte, sub_zero,
     min_eq_left h0, min_eq_right ho]
   ring
 

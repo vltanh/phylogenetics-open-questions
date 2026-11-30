@@ -108,7 +108,7 @@ theorem radius_sensitivity {ι : Type*} [Fintype ι] {α : ι → Type*}
     (hδ : ∀ i, tv (p i) (q i) ≤ ε i) :
     |expectation (tensor p) h - expectation (tensor q) h| ≤ radius ε := by
   have hb := product_sensitivity p q h hp hq hh
-  have hm : (∏ i, 1 - ε i) ≤ ∏ i, 1 - tv (p i) (q i) := by
+  have hm : (∏ i, (1 - ε i)) ≤ (∏ i, (1 - tv (p i) (q i))) := by
     exact Finset.prod_le_prod₀ (fun i _ => sub_nonneg.mpr (hε1 i))
       (fun i _ => sub_le_sub_left (hδ i) 1)
   unfold radius at hb ⊢

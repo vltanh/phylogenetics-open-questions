@@ -61,7 +61,7 @@ theorem direct_eq_assembled {ι : Type*} [Fintype ι] {α τ : ι → Type*}
       rw [Finset.prod_mul_distrib]
       ring
     _ = (∏ i, ∑ a, p i a * K i a (t i)) * S t b := by
-      rw [← Fintype.prod_sum]
+      exact congrArg (fun v => v * S t b) (Fintype.prod_sum (fun i a => p i a * K i a (t i))).symm
 
 theorem expectation_bounds {α : Type*} [Fintype α]
     (p h : α → ℝ) (hp : IsLaw p) (hh : BoundedTest h) :
