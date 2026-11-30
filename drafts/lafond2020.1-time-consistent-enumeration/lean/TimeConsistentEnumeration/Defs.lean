@@ -27,9 +27,9 @@ def Consistent (requirements : Set A) (display : A → Prop) (R : V → V → Pr
   (∀ q ∈ requirements, display q) ∧ Acyclic R
 
 def HasCompletion [DecidableEq A] (alphabet : Finset A)
-    (accept : List A → Prop) (prefix : List A) (remaining : ℕ) : Prop :=
+    (accept : List A → Prop) (initial : List A) (remaining : ℕ) : Prop :=
   ∃ suffix : List A, suffix.length = remaining ∧
-    (∀ a ∈ suffix, a ∈ alphabet) ∧ accept (prefix ++ suffix)
+    (∀ a ∈ suffix, a ∈ alphabet) ∧ accept (initial ++ suffix)
 
 /-- The finite-set semantics of a streaming depth-first traversal. Branch
     disjointness is proved separately, so no global deduplication is required. -/

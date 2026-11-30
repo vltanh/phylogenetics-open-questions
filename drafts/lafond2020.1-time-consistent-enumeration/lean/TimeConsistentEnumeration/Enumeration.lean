@@ -34,7 +34,7 @@ theorem pruned_correct (alphabet : Finset A) (accept : List A → Prop)
         exact ⟨rfl, by simp, by simpa using ha⟩
       · rintro ⟨hs,_,_⟩
         exact List.length_eq_zero_iff.mp hs
-    · simp only [pruned, hp, ↓reduceIte, Finset.not_mem_empty, false_iff]
+    · simp only [pruned, hp, Bool.false_eq_true, ↓reduceIte, Finset.notMem_empty, false_iff]
       rintro ⟨hs,hw,ha⟩
       exact hp ((horacle p 0).mpr ⟨s,hs,hw,ha⟩)
   | succ n ih =>
@@ -57,7 +57,7 @@ theorem pruned_correct (alphabet : Finset A) (accept : List A → Prop)
           refine ⟨a, hw a (by simp), t, ?_, rfl⟩
           apply (ih (p ++ [a]) t).mpr
           exact ⟨htlen, fun b hb => hw b (by simp [hb]), by simpa [List.append_assoc] using hacc⟩
-    · simp only [pruned, hp, ↓reduceIte, Finset.not_mem_empty, false_iff]
+    · simp only [pruned, hp, Bool.false_eq_true, ↓reduceIte, Finset.notMem_empty, false_iff]
       rintro ⟨hlen,hw,hacc⟩
       exact hp ((horacle p (n+1)).mpr ⟨s,hlen,hw,hacc⟩)
 

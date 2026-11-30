@@ -33,8 +33,8 @@ def triple_coordinates(labels):
 def enumerate_binary_codes(g, stats=None):
     """Enumerate every time-consistent binary species tree exactly once.
 
-    Every recursive call is a feasible prefix. At most three oracle queries
-    are made per prefix; incompatible complete codes are never decoded.
+    Feasible prefixes are extended depth first. At most three child prefixes
+    are tested per retained prefix, and every decoded complete code is feasible.
     """
     stats = stats if stats is not None else defaultdict(int)
     labels = tuple(sorted(solver.validate_gene(g)))
@@ -44,10 +44,13 @@ def enumerate_binary_codes(g, stats=None):
         stats['code_oracle_calls'] = stats.get('code_oracle_calls', 0) + 1
         return solver.completion(solver.attach(g, prefix)) is not None
 
-    if not feasible(()):
-        return
-
-    def visit(prefix):
+    pending = [()]
+    while pending:
+        prefix = pending.pop()
+        if not feasible(prefix):
+            if prefix:
+                stats['rejected_code_prefixes'] = stats.get('rejected_code_prefixes', 0) + 1
+            continue
         depth = len(prefix)
         stats['feasible_code_prefixes'] = stats.get('feasible_code_prefixes', 0) + 1
         stats['max_code_depth'] = max(stats.get('max_code_depth', 0), depth)
@@ -59,15 +62,8 @@ def enumerate_binary_codes(g, stats=None):
             assert solver.time_consistent(g, result)
             stats['code_binary_outputs'] = stats.get('code_binary_outputs', 0) + 1
             yield result
-            return
-        for choice in coordinates[depth]:
-            child = prefix + (choice,)
-            if feasible(child):
-                yield from visit(child)
-            else:
-                stats['rejected_code_prefixes'] = stats.get('rejected_code_prefixes', 0) + 1
-
-    yield from visit(())
+            continue
+        pending.extend(prefix + (choice,) for choice in reversed(coordinates[depth]))
 
 
 def enumerate_all_codes(g, stats=None):

@@ -20,4 +20,4 @@ The source contracts credited in Section 2 are the published time-consistency ch
 
 The concrete new conditioning reduction is expanded in the proof library; it is not assumed as an oracle axiom. Source-model observability preservation, polynomial construction of canonical binary refinements, RAM delay/space accounting and implementation refinement are mathematical arguments in the manuscript, not Lean-certified complexity or executable-extraction claims. The Python implementations provide independently checked reference algorithms.
 
-The draft contains 43 source theorems across eight modules. The proof library and Solution contain no admissions or custom axioms; the Challenge has eight intentional holes. Source and mathematical review are complete for this draft, but elaboration, compilation, kernel checking, Comparator and NanoDa execution have not been performed.
+The pinned Lean build, axiom audit and default-kernel Comparator passed. The Challenge has eight intentional holes, and the audit checked the library and Solution for nonstandard axioms. NanoDa replay remains pending.

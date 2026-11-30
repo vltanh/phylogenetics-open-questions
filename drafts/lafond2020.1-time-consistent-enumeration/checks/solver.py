@@ -207,20 +207,20 @@ def speciation(t):
 
 
 def records(g):
-    nodes, edges, descendant = [], [], {}
-    def visit(node):
-        i = len(nodes)
+    nodes, edges, descendant = [], [], []
+    pending = [(g, None, False)]
+    while pending:
+        node, parent, transfer = pending.pop()
+        index = len(nodes)
         nodes.append(node)
-        acc = set([node.species]) if node.kind == 'L' else set()
-        for child, hgt in node.children:
-            j = visit(child)
-            edges.append((i, j, hgt))
-            if not hgt:
-                acc.update(descendant[j])
-        descendant[i] = frozenset(acc)
-        return i
-    visit(g)
-    return nodes, edges, descendant
+        descendant.append({node.species} if node.kind == 'L' else set())
+        if parent is not None:
+            edges.append((parent, index, transfer))
+        pending.extend((child, index, hgt) for child, hgt in reversed(node.children))
+    for parent, child, transfer in reversed(edges):
+        if not transfer:
+            descendant[parent].update(descendant[child])
+    return nodes, edges, {i: frozenset(labels) for i, labels in enumerate(descendant)}
 
 
 def validate_gene(g):

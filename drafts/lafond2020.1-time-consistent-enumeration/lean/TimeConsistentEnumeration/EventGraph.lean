@@ -1,6 +1,9 @@
 import TimeConsistentEnumeration.Gadget
 import TimeConsistentEnumeration.EventDefs
 
+set_option maxRecDepth 2048
+set_option maxHeartbeats 1800000
+
 namespace TimeConsistentEnumeration
 namespace EventGraph
 
@@ -10,8 +13,10 @@ theorem informative_attach (g : Gene V L) {a b c : L}
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (q : Triple L) :
     informative (attach g a b c) q ↔ informative g q ∨ q = ({a,b},c) := by
   classical
+  have hpair : ({b, a} : Finset L) = {a, b} := Finset.pair_comm _ _
   simp [informative, attach, across, hab, hac, hbc, Ne.symm hab,
-    Ne.symm hac, Ne.symm hbc, Finset.pair_comm, or_assoc, or_left_comm, or_comm]
+    Ne.symm hac, Ne.symm hbc, hpair]
+  exact or_right_comm
 
 theorem actualEmbedding_injective :
     Function.Injective (actualEmbedding : Option (V ⊕ S) → _) := by
@@ -39,8 +44,8 @@ theorem old_localArcs (g : Gene V L) (lca : Finset L → S)
       (localArcs g lca Sum.inl Sum.inr u).map
         (fun e => (some e.1, some e.2)) := by
   by_cases h : timed (g.kind u) = true <;>
-    simp [localArcs, attach, old_location, attachedGene, attachedSpecies,
-      location, h, Function.comp_def, List.map_append]
+    simp [localArcs, attach, attachedGene, attachedSpecies,
+      location, h, Function.comp_def, List.map_append, apply_ite]
 
 theorem attachGraph_iff {W : Type*} (R H : W → W → Prop) (J : W → Prop)
     (x y : Option W) :
@@ -59,63 +64,132 @@ theorem attachGraph_iff {W : Type*} (R H : W → W → Prop) (J : W → Prop)
       · exact .shortcut h
     · exact .source h
 
+
+omit [DecidableEq L] in
+private theorem map_location {W : Type*} (g : Gene V L) (lca : Finset L → S)
+    (gene : V → P) (species : S → P) (f : P → W) (u : V) :
+    location g lca (f ∘ gene) (f ∘ species) u = f (location g lca gene species u) := by
+  unfold location
+  split <;> rfl
+
+omit [DecidableEq L] in
+private theorem map_localArcs {W : Type*} (g : Gene V L) (lca : Finset L → S)
+    (gene : V → P) (species : S → P) (f : P → W) (u : V) :
+    localArcs g lca (f ∘ gene) (f ∘ species) u =
+      (localArcs g lca gene species u).map (Prod.map f f) := by
+  by_cases h : timed (g.kind u) = true <;>
+    simp [localArcs, h, map_location, List.map_append, List.map_map,
+      Prod.map_apply, Function.comp_apply]
+
+private theorem map_transferArcs {W : Type*} (g : Gene V L) (lca : Finset L → S)
+    (gene : V → P) (species : S → P) (f : P → W) :
+    transferArcs g lca (f ∘ gene) (f ∘ species) =
+      (transferArcs g lca gene species).map (Prod.map f f) := by
+  simp [transferArcs, List.map_map, Function.comp_def, Prod.map_apply]
+
+private theorem mem_map_pair {W : Type*} (f : P → W) (es : List (P × P))
+    (x y : W) : (x,y) ∈ es.map (Prod.map f f) ↔
+      ∃ u v, x = f u ∧ y = f v ∧ (u,v) ∈ es := by
+  rw [List.mem_map]
+  constructor
+  · rintro ⟨⟨u,v⟩, h, heq⟩
+    exact ⟨u,v,(congrArg Prod.fst heq).symm,(congrArg Prod.snd heq).symm,h⟩
+  · rintro ⟨u,v,rfl,rfl,h⟩
+    exact ⟨(u,v),h,rfl⟩
+
+private theorem auxiliary_map_copy {W : Type*} (g : Gene V L) (lca : Finset L → S)
+    (ancestor : S → S → Prop) (gene : V → P) (species : S → P) (f : P → W) :
+    auxiliary g lca ancestor (f ∘ gene) (f ∘ species) =
+      GraphCopy f (auxiliary g lca ancestor gene species) := by
+  funext x y
+  apply propext
+  have hlist : g.vertices.flatMap (localArcs g lca (f ∘ gene) (f ∘ species)) =
+      (g.vertices.flatMap (localArcs g lca gene species)).map (Prod.map f f) := by
+    rw [List.map_flatMap]
+    exact congrArg (fun arcs => g.vertices.flatMap arcs) (funext (map_localArcs g lca gene species f))
+  simp only [GraphCopy, auxiliary, hlist, map_transferArcs, mem_map_pair, Function.comp_apply]
+  constructor
+  · rintro (⟨u,v,hx,hy,h⟩ | ⟨u,v,hx,hy,h⟩ | ⟨u,v,h,hx,hy⟩)
+    · exact ⟨u,v,hx,hy,Or.inl h⟩
+    · exact ⟨u,v,hx,hy,Or.inr (Or.inl h)⟩
+    · exact ⟨species u,species v,hx,hy,Or.inr (Or.inr ⟨u,v,h,rfl,rfl⟩)⟩
+  · rintro ⟨u,v,rfl,rfl,h | h | ⟨a,b,h,rfl,rfl⟩⟩
+    · exact Or.inl ⟨u,v,rfl,rfl,h⟩
+    · exact Or.inr (Or.inl ⟨u,v,rfl,rfl,h⟩)
+    · exact Or.inr (Or.inr ⟨a,b,h,rfl,rfl⟩)
+
+private theorem attached_local_list (g : Gene V L) (lca : Finset L → S) (a b c : L) :
+    (attach g a b c).vertices.flatMap
+      (localArcs (attach g a b c) lca attachedGene attachedSpecies) =
+      (g.vertices.flatMap (localArcs g lca Sum.inl Sum.inr)).map (Prod.map some some) ++
+      [(none, some (location g lca Sum.inl Sum.inr g.root)),
+       (none, some (.inr (lca {a,b,c}))),
+       (none, some (.inr (lca (g.below g.root ∪ {a,b,c})))),
+       (some (.inr (lca {a,b,c})), some (.inr (lca {a,b}))),
+       (some (.inr (lca {a,b,c})), some (.inr (lca {c}))),
+       (some (.inr (lca {a,b})), some (.inr (lca {a}))),
+       (some (.inr (lca {a,b})), some (.inr (lca {b})))] := by
+  change (g.vertices.map Sum.inl ++ _).flatMap _ = _
+  rw [List.flatMap_append, List.flatMap_map, List.map_flatMap]
+  have hmap : (Prod.map some some : (V ⊕ S) × (V ⊕ S) → _) =
+      (fun e => (some e.1, some e.2)) := by
+    funext e
+    cases e
+    rfl
+  simp only [old_localArcs, hmap]
+  rw [← old_location g lca a b c g.root]
+  rfl
+
+private theorem attached_transfer_list (g : Gene V L) (lca : Finset L → S) (a b c : L) :
+    transferArcs (attach g a b c) lca attachedGene attachedSpecies =
+      (transferArcs g lca Sum.inl Sum.inr).map (Prod.map some some) := by
+  simp [transferArcs, attach, List.map_map, Function.comp_def, attachedGene, attachedSpecies,
+    Prod.map_apply]
+
 /-- Exact A1--A4 calculation, including the new duplication's A3 arc. -/
 theorem auxiliary_attach (g : Gene V L) (lca : Finset L → S)
     (ancestor : S → S → Prop) (a b c : L) (x y : Option (V ⊕ S)) :
     auxiliary (attach g a b c) lca ancestor attachedGene attachedSpecies x y ↔
       AttachGraph (auxiliary g lca ancestor Sum.inl Sum.inr)
         (extraArcs lca a b c) (rootTargets g lca a b c) x y := by
-  classical
   rw [attachGraph_iff]
+  simp only [auxiliary, attached_local_list, attached_transfer_list, List.mem_append, mem_map_pair]
   cases x <;> cases y <;>
-    simp [auxiliary, attach, localArcs, transferArcs, location, timed,
-      attachedGene, attachedSpecies, extraArcs, TripleArcs, rootTargets,
-      List.mem_flatMap, List.mem_map, or_assoc, or_left_comm, or_comm,
-      and_assoc, and_left_comm, and_comm, apply_ite]
+    simp [attachedSpecies, extraArcs, TripleArcs, rootTargets, eq_comm]
+  exact or_right_comm
 
-/-- The reduced auxiliary graph is the original A1--A4 graph with exactly
-five isolated gene vertices omitted. No quotient of active nodes is taken. -/
+/-- The full auxiliary graph adds only the five isolated gadget vertices. -/
 theorem auxiliary_actual_copy (g : Gene V L) (lca : Finset L → S)
     (ancestor : S → S → Prop) (a b c : L) :
     auxiliary (attach g a b c) lca ancestor Sum.inl Sum.inr =
       GraphCopy actualEmbedding
         (auxiliary (attach g a b c) lca ancestor attachedGene attachedSpecies) := by
-  classical
+  rw [← auxiliary_map_copy]
+  let g' := attach g a b c
+  change auxiliary g' lca ancestor Sum.inl Sum.inr =
+    auxiliary g' lca ancestor (actualEmbedding ∘ attachedGene) Sum.inr
+  have hloc (u : V ⊕ GadgetVertex) : location g' lca Sum.inl Sum.inr u =
+      location g' lca (actualEmbedding ∘ attachedGene) Sum.inr u := by
+    unfold location
+    split
+    · cases u with
+      | inl u => rfl
+      | inr u => cases u <;> first | rfl | contradiction
+    · rfl
+  have hlocal (u : V ⊕ GadgetVertex) : localArcs g' lca Sum.inl Sum.inr u =
+      localArcs g' lca (actualEmbedding ∘ attachedGene) Sum.inr u := by
+    unfold localArcs
+    simp only [hloc]
+    split
+    · cases u with
+      | inl u => rfl
+      | inr u => cases u <;> first | rfl | contradiction
+    · rfl
+  have htransfer : transferArcs g' lca Sum.inl Sum.inr =
+      transferArcs g' lca (actualEmbedding ∘ attachedGene) Sum.inr := by
+    simp [g', transferArcs, attach, List.map_map, Function.comp_def, attachedGene, actualEmbedding]
   funext x y
-  apply propext
-  cases x with
-  | inl x =>
-    cases x with
-    | inl u =>
-      cases y with
-      | inl y => cases y with
-        | inl v =>
-          simp [auxiliary, GraphCopy, attach, localArcs, transferArcs,
-            location, timed, actualEmbedding, attachedGene, attachedSpecies,
-            List.mem_flatMap, List.mem_map, Option.exists, Sum.exists, apply_ite]
-        | inr v =>
-          cases v <;> simp [auxiliary, GraphCopy, attach, localArcs,
-            transferArcs, location, timed, actualEmbedding, attachedGene,
-            attachedSpecies, List.mem_flatMap, List.mem_map, Option.exists, Sum.exists, apply_ite]
-      | inr v =>
-        simp [auxiliary, GraphCopy, attach, localArcs, transferArcs,
-          location, timed, actualEmbedding, attachedGene, attachedSpecies,
-          List.mem_flatMap, List.mem_map, Option.exists, Sum.exists, apply_ite]
-    | inr u =>
-      cases u <;> cases y <;>
-        simp [auxiliary, GraphCopy, attach, localArcs, transferArcs,
-          location, timed, actualEmbedding, attachedGene, attachedSpecies,
-          List.mem_flatMap, List.mem_map, Option.exists, Sum.exists, apply_ite]
-  | inr u =>
-    cases y with
-    | inl y => cases y <;>
-      simp [auxiliary, GraphCopy, attach, localArcs, transferArcs,
-        location, timed, actualEmbedding, attachedGene, attachedSpecies,
-        List.mem_flatMap, List.mem_map, Option.exists, Sum.exists, apply_ite]
-    | inr v =>
-      simp [auxiliary, GraphCopy, attach, localArcs, transferArcs,
-        location, timed, actualEmbedding, attachedGene, attachedSpecies,
-        List.mem_flatMap, List.mem_map, Option.exists, Sum.exists, apply_ite]
+  simp only [auxiliary, funext hlocal, htransfer]
 
 /-- For the actual event-graph calculation, attaching the gadget preserves
 acyclicity whenever its four LCA arcs are species-ancestral. -/

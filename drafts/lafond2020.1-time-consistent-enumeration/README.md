@@ -1,6 +1,6 @@
 # Enumerating time-consistent species trees
 
-**Status: Claimed.** Proposed resolution of the stated topology-enumeration question. Source-reviewed, uncompiled research draft; independent human review is pending.
+**Status: Claimed.** The proposed topology-enumeration result has eight locally verified Lean targets.
 
 **Question:** `lafond2020.1`, Lafond–Hellmuth (2020): efficiently list all species trees admitting a time-consistent reconciliation with a given event-labelled gene tree.
 
@@ -8,7 +8,7 @@
 
 The manuscript gives a polynomial-delay, polynomial-space enumeration algorithm for **all rooted species-tree topologies**, including unresolved trees, without duplicates. It uses the original model of speciation, duplication and horizontal transfer, and the published polynomial-time GTC decision algorithm.
 
-The new reduction attaches an all-speciation three-leaf gene gadget under a fresh duplication root for each required rooted triple. This conditions the original problem on displaying those triples. A depth-first search over complete rooted-triple codes therefore enumerates all feasible binary species trees. Every unresolved tree is assigned to its lexicographically first binary refinement; a hereditary contraction search enumerates each owner's trees exactly once.
+The reduction attaches an all-speciation three-leaf gene gadget under a fresh duplication root for each required rooted triple. The attachment preserves the original event tree's time-consistency condition and adds the requirement to display that triple. A depth-first search over complete rooted-triple codes enumerates all feasible binary species trees. Every unresolved tree is assigned to its lexicographically first binary refinement, and a hereditary contraction search enumerates each owner's trees exactly once.
 
 The result concerns topologies. It does not enumerate all reconciliation maps, time assignments or branch lengths, and does not claim polynomial total time when the output itself is exponential.
 
@@ -31,7 +31,7 @@ The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`. The paper and 
 
 ## Verification status
 
-**Source-reviewed, uncompiled Lean draft.** No Lean elaboration, kernel axiom audit, Comparator, NanoDa, Palomar submission or acceptance is claimed. The Challenge contains intentional theorem holes; the proof library and Solution do not.
+The pinned Lean build and default-kernel Comparator accepted all eight targets. An axiom audit checked 339 declarations and found only `propext`, `Classical.choice` and `Quot.sound`. NanoDa replay remains pending.
 
 Independent finite checks cover 143 event-labelled inputs and 2,518 comparisons with literal reconciliation maps, including 9,456 gadget comparisons. The direct full-code implementation agrees with the separately implemented leaf-insertion search on 79 test instances, with 330 binary and 543 total outputs and no duplicates. These are finite corroborations, not replacements for the general mathematical proof.
 

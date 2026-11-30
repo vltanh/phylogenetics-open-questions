@@ -12,6 +12,8 @@ Lafond and Hellmuth (2020), [publisher full text](https://link.springer.com/arti
 
 Classical rooted-triple representation and BUILD are background. The original source is Aho, Sagiv, Szymanski and Ullman (1981), [DOI 10.1137/0210030](https://doi.org/10.1137/0210030). Complete compatible rooted-triple codes identify binary trees; a rooted tree's complete triple set determines its topology. The new work does not claim to reprove the published GTC or BUILD algorithms in Lean.
 
+Hernández-Rosales et al. (2012), Theorem 9, realize a prescribed triple set using speciation gadgets and a duplication root in their model without transfer. Ng and Wormald (1996) give an enumeration algorithm for display constraints. The new conditioning calculation tracks the existing gene tree's timing graph, including transfer arcs. [Triple realization](https://doi.org/10.1186/1471-2105-13-S19-S6) · [Rooted subtree enumeration](https://doi.org/10.1016/0166-218X(95)00074-2)
+
 The paper states these contracts before using them. The new conditioning lemma is proved from explicit event-graph fields; it is not assumed as an extension-oracle hypothesis.
 
 ## New arguments reviewed
@@ -30,23 +32,23 @@ The primary checker uses a separate set-partition enumeration of all rooted phyl
 
 A separate agent implemented the full rooted-triple-code search. It agrees exactly with the leaf-insertion implementation on 79 test instances: 330 binary and 543 total topologies, without duplicates, including an infeasible contradictory-triple instance. These comparisons corroborate, but do not replace, the mathematical argument.
 
+The integration review reproduced both recorded reports after making the full-code traversal and attached-gene traversal iterative. The GTC prototype solved a 20-taxon complete code with 1,140 attached gadgets, and a separate traversal check reached the same depth with a fixed feasible oracle.
+
 Two other agents independently reviewed the biological reduction and enumeration reasoning. Additional temporary stress checks covered repeated species, incompatible multiple gadgets and refinement closure, with no discrepancy found. Those temporary checks are not used as a substitute for the supplied reproducible reports.
 
 ## Formal status
 
-The Lean files are **source-reviewed and uncompiled**. No elaboration, kernel axiom extraction, Comparator, NanoDa, external submission or human certification has been performed. Only the standalone Challenge contains intentional theorem holes. The metadata distinguishes model calculations and logical enumeration statements from cited background algorithms and unformalized runtime accounting.
+The pinned Lean build and default-kernel Comparator accepted all eight targets. The broader axiom audit checked 339 library and Solution declarations and allowed only `propext`, `Classical.choice` and `Quot.sound`. The metadata records the boundary between the verified formal statements and the paper's algorithmic analysis. NanoDa replay and external submission remain pending.
 
 The submission archive contains exact Challenge/Solution signatures, pinned dependency metadata, the official v0.4 schema, source-audit scripts, independent check reports and the paper. Its SHA-256 manifest verifies the bytes packaged for review.
 
 ## Manuscript and release checks
 
-The final ten-page PDF was built twice with pdfLaTeX and every page was rendered and visually inspected. The final build has no undefined references or overfull boxes. The manuscript is dated November 29, 2026. All seven numbered statements have the target correspondence recorded in `PROOF_CORRESPONDENCE.md`; the eighth submission target is a supporting code-to-oracle bridge.
+The integration review rebuilt the PDF with Tectonic and visually inspected every page. All seven numbered statements have the target correspondence recorded in `PROOF_CORRESPONDENCE.md`. The eighth submission target is a supporting code-to-oracle bridge.
 
 `checks/static-report.json` records the final source and metadata audit. `checks/results.json` and `checks/triple-code-report.json` record the independent computational checks. Archive integrity is checked against the actual packaged bytes by `checks/package.py`.
 
 
 ## Explicit result status
 
-The result is marked **Claimed** in the README, question record and paper. This denotes a proposed resolution of the stated catalogue question, with the existing source-review and formalization boundaries unchanged. No compilation or external acceptance is claimed.
-
-Status-label update: the rebuilt ten-page PDF was compared page by page with the preceding reviewed PDF. Only page 1 changed; its explicit Claimed label was visually checked. No mathematical statement or Lean source changed.
+The result is marked **Claimed** in the README, question record and paper. The original question asks for listing, and the result gives polynomial delay for every valid topology. Counting and uniform sampling are outside the result.

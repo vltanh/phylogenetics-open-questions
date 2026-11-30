@@ -6,7 +6,7 @@
 
 `lafond2020.1` asks whether the 2020 reconstruction approach can efficiently list all, possibly exponentially many, time-consistent species trees. The source is Manuel Lafond and Marc Hellmuth, *Reconstruction of time-consistent species trees*, Algorithms for Molecular Biology 15, 16 (2020), DOI [10.1186/s13015-020-00175-0](https://doi.org/10.1186/s13015-020-00175-0).
 
-The initial repository and prior-work audit found no earlier attempt at this question. Searches of the exact title, enumeration terms and authors' publication lists found the original request and no later primary solution. This bounded search is not a certification of priority.
+The repository and literature searches found the original request and no earlier solution for the full time-consistent enumeration problem. Hernández-Rosales et al. use all-speciation triples under a duplication root to realize a triple set without transfer events. Ng and Wormald enumerate rooted trees that display prescribed rooted subtrees. The conditioning theorem here applies to an existing event-labelled gene tree and preserves its auxiliary timing constraints. [Triple realization, Theorem 9](https://doi.org/10.1186/1471-2105-13-S19-S6) · [Rooted subtree enumeration](https://doi.org/10.1016/0166-218X(95)00074-2)
 
 ## Why this problem was chosen
 
@@ -25,4 +25,4 @@ The mathematical contribution is a positive-triple conditioning reduction, compl
 
 The faster leaf-insertion prototype uses only a linear number of defining triples per prefix. Its finite tests and structural reasoning are included, but it is outside the main formal targets. Improving the conservative full-code delay bound, formalizing that acceleration, and enumerating reconciliation maps rather than just topologies are further directions.
 
-Lean kernel checking and service submission remain pending by design. The supplied source is a reviewed proof draft, not a machine-checked certificate.
+The eight formal targets passed the pinned Lean build and default-kernel Comparator. NanoDa replay, human review and service submission remain pending.

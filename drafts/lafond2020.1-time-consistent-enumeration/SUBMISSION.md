@@ -23,18 +23,22 @@ python3 checks/audit.py
 python3 checks/package.py
 ```
 
-## Pending kernel and Comparator preflight
-
-Compilation was not required and has not been performed. Before describing the draft as kernel-verified, or submitting to a service that requires a successful build, run:
+## Reproduce verification
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/TimeConsistentEnumeration/comparator.json
 ```
 
-Comparator permits only `propext`, `Quot.sound` and `Classical.choice`; NanoDa is enabled in the configuration. These settings have not been executed. The Challenge imports model definitions rather than the research-result proofs. Only the Challenge contains intentional proof holes.
+The pinned build and bundled audit passed. To reproduce the local Comparator run that checked all eight targets with Lean's default kernel, use the installed Comparator command and `jq`:
 
-No submission, acceptance, independent human review or executed axiom report is claimed. The metadata and paper state the formal scope and all cited background contracts explicitly.
+```sh
+local_config=$(mktemp --suffix=.json)
+jq '.enable_nanoda = false' palomar/TimeConsistentEnumeration/comparator.json > "$local_config"
+lake comparator --config="$local_config"
+rm "$local_config"
+```
+
+The shipped configuration enables NanoDa replay, which remains pending. The metadata and manuscript record the formal scope and the credited background contracts.
