@@ -1,6 +1,7 @@
 import LinearCFI.Connectivity
 
 namespace LinearCFI
+open scoped BigOperators
 variable {m : ℕ}
 set_option maxRecDepth 10000
 set_option maxHeartbeats 0
