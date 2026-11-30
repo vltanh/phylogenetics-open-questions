@@ -170,7 +170,7 @@ theorem nonmetric_three (x y z : ℝ) (h : ∀ a b c : ℝ, loss3 x y z ≤ loss
     exact (ne_of_gt (sq_pos_of_ne_zero hne)) h3
   linarith
 
-theorem quartet_obstruction (3/4+3/4 : ℝ) = 3/2 ∧ (3/4+3/4-1/2 : ℝ) = 1 ∧
+theorem quartet_obstruction : (3/4+3/4 : ℝ) = 3/2 ∧ (3/4+3/4-1/2 : ℝ) = 1 ∧
     ¬ FourPoint (3 : ℝ) 2 2 := by
   norm_num [FourPoint]
 

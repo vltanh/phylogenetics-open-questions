@@ -10,7 +10,7 @@ def fitted {α E : Type*} [DecidableEq α] [Fintype E]
     (s : E → α → Bool) (p : α → ℝ) (w : E → ℝ) (i j : α) : ℝ :=
   if i = j then 0 else p i + p j + ∑ e, w e * cut (s e) i j
 
-def starWeight {α : Type*} [DecidableEq α] (o i : α) : ℝ :=
+noncomputable def starWeight {α : Type*} [DecidableEq α] (o i : α) : ℝ :=
   if i = o then -1 / 2 else 3 / 2
 
 def badData {α : Type*} [DecidableEq α] (o i j : α) : ℝ :=

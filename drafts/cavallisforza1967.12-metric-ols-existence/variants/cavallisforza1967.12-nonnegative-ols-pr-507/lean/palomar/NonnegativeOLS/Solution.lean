@@ -46,7 +46,7 @@ theorem nonmetric_three (x y z : ℝ) (h : ∀ a b c : ℝ, loss3 x y z ≤ loss
     x = -1/2 := by
   exact NonnegativeOLS.nonmetric_three x y z h
 
-theorem quartet_obstruction (3/4+3/4 : ℝ) = 3/2 ∧ (3/4+3/4-1/2 : ℝ) = 1 ∧
+theorem quartet_obstruction : (3/4+3/4 : ℝ) = 3/2 ∧ (3/4+3/4-1/2 : ℝ) = 1 ∧
     ¬ FourPoint (3 : ℝ) 2 2 := by
   exact NonnegativeOLS.quartet_obstruction 
 
