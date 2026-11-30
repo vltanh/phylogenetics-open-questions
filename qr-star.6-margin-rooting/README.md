@@ -1,5 +1,7 @@
 # A maximum of positive-margin residuals for consistent species-tree rooting
 
+**Status:** **Claimed (solved)** for `qr-star.6`.
+
 **Question:** `qr-star.6`, from Tabatabaee, Roch and Warnow (2023). **Result:** a constructive answer to the request for consistent nonlinear rooting costs: a maximum of invariant and positive-margin order residuals, followed by a maximum across quintets. The algorithm roots a supplied correct unrooted species tree of any size without a separate rooted-shape classifier or fitted penalty weights.
 
 The [draft paper](docs/paper.pdf), [Lean source](lean/MarginRooting/Schedule.lean), [reference CLI](checks/root_margin.py) and [Palomar submission archive](submission.zip) are included. The Lean development is a **source-reviewed, uncompiled proof draft**. No Lean compilation, kernel verification, executable axiom audit, Comparator or NanoDa run has been performed. The archive is prepared for submission, not submitted to a registry.

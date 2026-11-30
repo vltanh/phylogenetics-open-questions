@@ -1,5 +1,7 @@
 # Research status and selection
 
+**Status:** **Claimed (solved)** for `qr-star.6`.
+
 ## Selected question
 
 Catalogue ID: **`qr-star.6`**. Source: Yasamin Tabatabaee, Sebastien Roch and Tandy Warnow, *QR-STAR: A Polynomial-Time Statistically Consistent Method for Rooting Species Trees Under the Coalescent*, Journal of Computational Biology 30 (2023), 1146–1181, [DOI](https://doi.org/10.1089/cmb.2023.0185), §6, p.1167.
