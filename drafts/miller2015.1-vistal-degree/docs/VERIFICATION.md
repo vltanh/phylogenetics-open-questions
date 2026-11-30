@@ -20,7 +20,7 @@ Review caught and corrected two geometric details: the forward radial fold must 
 
 ## Compiled proof checks
 
-`lake build VistalDegree Palomar` passed with Lean 4.37.0-rc1 and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` recorded in the lockfile. The axiom audit of all 71 replay theorems found only `propext`, `Quot.sound`, and `Classical.choice`. Sandboxed Lean Comparator replayed all 71 targets successfully using exported Challenge and Solution modules and the default Lean kernel. The temporary local replay configuration selected that kernel. The bundled configuration also enables NanoDa.
+`lake build VistalDegree Palomar` passed with Lean 4.37.0-rc1 and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` recorded in the lockfile. The axiom audit of all 71 theorems in both the canonical library and the independent replay found only `propext`, `Quot.sound`, and `Classical.choice`. Sandboxed Lean Comparator replayed all 71 targets successfully using exported Challenge and Solution modules and the default Lean kernel. The temporary local replay configuration selected that kernel. The bundled configuration also enables NanoDa.
 
 ## Exact executable checks
 
