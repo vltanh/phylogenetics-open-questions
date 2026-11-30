@@ -104,4 +104,22 @@ theorem completeness_table {V C : Type*} (L : C → Fin 3 → V × Bool)
     ∃ (v : Point V) (h : V → Point V) (x : V → Bool → Point V)
       (c : C → Fin 3 → Point V), WitnessTable L v h x c := by sorry
 
+
+theorem centered_interval_shift (m t K e : ℝ)
+    (hK : 0 ≤ K) (he : 0 ≤ e)
+    (hl : m + K/2 - e ≤ t) (hu : t ≤ m + K/2 + e)
+    (h3 : e ≤ 3*K/2) :
+    m ≤ t + max 0 (e-K/2) ∧ t + max 0 (e-K/2) ≤ m+3*K := by sorry
+
+theorem triangle_violation_lower (a b c x y z K : ℝ)
+    (ha : a ≤ x) (hb : y ≤ b+K) (hc : z ≤ c+K)
+    (ht : x ≤ y+z) : (a-b-c)/2 ≤ K := by sorry
+
+theorem fourpoint_violation_lower (a b c d e f p q r s t u K : ℝ)
+    (ha : a ≤ p) (hb : b ≤ q)
+    (hc : r ≤ c+K) (hd : s ≤ d+K)
+    (he : t ≤ e+K) (hf : u ≤ f+K)
+    (hfour : p+q ≤ max (r+s) (t+u)) :
+    (a+b-max (c+d) (e+f))/2 ≤ K := by sorry
+
 end OneSidedChallenge
