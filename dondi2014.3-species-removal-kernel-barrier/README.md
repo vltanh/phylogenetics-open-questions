@@ -2,6 +2,8 @@
 
 **Question:** `dondi2014.3` (2014), polynomial kernels for Minimum Leaf Removal and Minimum Species Removal.
 
+**Status: Partial.** The species-removal kernel barrier is established in this draft; the individual-leaf-removal part remains open here.
+
 ## Result
 
 **Minimum Species Removal has no polynomial compression, hence no polynomial kernel, unless NP is contained in coNP/poly.** This remains true for the stronger parameter consisting of the deletion budget plus the number of species.

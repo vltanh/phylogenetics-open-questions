@@ -1,5 +1,7 @@
 # Selection, outcome and remaining work
 
+**Status: Partial.** Only the Minimum Species Removal part is settled by the current result.
+
 ## Original question
 
 `dondi2014.3`, Dondi, El-Mabrouk and Swenson, *Gene tree correction for reconciliation and species tree inference: Complexity and algorithms*, Journal of Discrete Algorithms 25 (2014), 51–65, Section 6: kernelization of MinLeafRem and MinSpecRem.
