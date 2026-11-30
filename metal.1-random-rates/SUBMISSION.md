@@ -1,5 +1,7 @@
 # Submission package
 
+**Research status: Partial.** An explicit data-requirement guarantee for identical finite population-specific rate laws drawn independently across populations and loci; arbitrary within-locus site dependence is allowed. The claim status is separate from the uncompiled formal-verification status. See [STATUS.md](STATUS.md).
+
 This directory follows the `fischer2025-perfect.3-fixing-taxon-extremum` layout. It is prepared for Palomar review, with complete source proof drafts and explicit uncompiled status. No external submission has been made.
 
 ## Entry points

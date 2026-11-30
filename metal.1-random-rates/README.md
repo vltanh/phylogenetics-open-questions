@@ -1,5 +1,7 @@
 # Independent population-rate mixtures preserve the METAL tree metric
 
+**Research status: Partial.** An explicit data-requirement guarantee for identical finite population-specific rate laws drawn independently across populations and loci; arbitrary within-locus site dependence is allowed. See [STATUS.md](STATUS.md) for the exact catalogue question and remaining scope.
+
 This directory gives a partial answer to catalogue question **`metal.1`**: extend the data-requirement analysis of direct sequence species-tree inference to mutation rates that vary across loci. The result covers arbitrary finite rate distributions that vary by population, with independent draws across populations and loci. Population sizes may differ and no molecular clock is imposed.
 
 The population-specific rate laws must be the same across loci. A rate is drawn once per population per locus, independently of the genealogy, and shared by every lineage in that population. Arbitrarily correlated population rates are outside the result; published nonclock counterexamples already rule out that unrestricted extension.
