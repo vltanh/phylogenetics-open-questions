@@ -2,7 +2,7 @@
 
 **Question:** `bordewich2016-reconstructing.3` — largest taxon subset whose exact distance sets are realized by an ultrametric tree-child network.
 
-**Result: Claimed.** The minimum number of deleted taxa is exactly the minimum vertex-cover size on an explicit family of instances. This is a hardness answer to the original computational question. Lean is a source-reviewed draft; it has not been compiled or kernel checked.
+**Result: Claimed.** The minimum number of deleted taxa is exactly the minimum vertex-cover size on an explicit family of instances. This is a hardness answer to the original computational question. The pinned Lean build, local axiom audit, and default-kernel Comparator check passed for all 39 Solution targets.
 
 ## Result
 
@@ -26,7 +26,7 @@ Chan–Jansson–Lam–Yiu (2006) also proved largest-submatrix hardness for gal
 ## Contents
 
 - `docs/paper.tex`, `docs/paper.pdf`: mathematical draft and complete proofs.
-- `lean/BinaryUltrametricDeletion/`: explicit definitions and proof draft.
+- `lean/BinaryUltrametricDeletion/`: explicit definitions and proofs.
 - `lean/palomar/BinaryUltrametricDeletion/`: independent Challenge, Solution, Comparator configuration and metadata.
 - `docs/PAPER_LEAN_MAP.md`: exact mathematical/formal scope correspondence.
 - `research/AUDIT.md`: source-model and repository-prior-work audit.

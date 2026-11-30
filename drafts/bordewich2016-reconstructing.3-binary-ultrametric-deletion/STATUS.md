@@ -6,6 +6,6 @@ The exact Vertex Cover reduction applies to the original ultrametric tree-child 
 
 **Already answered in literature:** the unrestricted ultrametric-outlier deletion problem is NP-hard by Sidiropoulos and Wang (2015), and Sidiropoulos, Wang and Wang (2017). Their paired-point proof is explicitly credited and adapted. The positive binary witness and exact network-distance-set transfer are the refinement claimed here. The 2006 galled-network submatrix theorem uses existential path matching rather than equality of entire distance sets.
 
-**Formal status:** source-reviewed Lean draft, uncompiled. Executable finite Python checks and package integrity checks are separate from Lean kernel verification. No external Palomar submission has occurred.
+**Formal status:** The pinned Lean build and local axiom audit passed for 39 Solution targets and 697 declarations. See [the verification record](VERIFICATION.md) for the independent checks and formal scope.
 
 **Scope left open:** arbitrary multi-valued distance-set characterization, general exact algorithms beyond exponential search, and optimal approximation/parameterized algorithms. No assertion of NP membership for arbitrary real-valued set input is made.

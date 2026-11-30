@@ -6,7 +6,6 @@ A topological numbering presents acyclicity. Paths are actual directed
 paths; an up-down path has simple branches meeting only at its peak.
 No ultrametric inequality or displayed-tree conclusion is a model field.
 
-Source-reviewed proof draft. No Lean compilation has been performed.
 -/
 noncomputable section
 open scoped BigOperators
@@ -275,7 +274,7 @@ theorem exists_selected_path {u v : V} (h : N.Ancestor u v) :
     by_cases hr : v = N.root
     · subst v
       have hu : N.root = u := (N.parent_iterate_root (k+1)).symm.trans hk
-      subst u
+      rw [← hu]
       exact ⟨.nil⟩
     · have hp : (N.parent^[k]) (N.parent v) = u := by
         simpa only [Function.iterate_succ_apply] using hk
@@ -285,7 +284,7 @@ theorem exists_selected_path {u v : V} (h : N.Ancestor u v) :
 /-- The selected arcs are an actual rooted arborescence. -/
 theorem selected_path_unique {v : V}
     (p q : DirectedPath N.selectedEdge N.root v) : p = q := by
-  induction p generalizing q with
+  induction p with
   | nil =>
     cases q with
     | nil => rfl

@@ -66,7 +66,7 @@ theorem canonicalDistance_symm (x y : Label n) :
   · subst y
     rfl
   by_cases hij : x.1 = y.1
-  · simp [canonicalDistance, hxy, Ne.symm hxy, hij, hij.symm]
+  · simp only [canonicalDistance, if_neg hxy, if_neg (Ne.symm hxy), if_pos hij, if_pos hij.symm]
   · simp [canonicalDistance, hxy, Ne.symm hxy, hij, Ne.symm hij,
       crossHeight, max_comm]
 
@@ -75,7 +75,7 @@ theorem canonicalDistance_bounds {x y : Label n} (hxy : x ≠ y) :
   have hx := x.1.isLt
   have hy := y.1.isLt
   simp only [canonicalDistance, if_neg hxy]
-  split_ifs <;> simp only [crossHeight] <;> omega
+  split_ifs <;> simp [crossHeight] <;> omega
 
 /-- The increasing group heights define an ultrametric before any deletions. -/
 theorem canonicalDistance_ultra (x y z : Label n) :
@@ -190,7 +190,9 @@ theorem reductionDistance_symm (x y : Label n) :
       exact ⟨hx, hy, G.adj_symm he⟩
   unfold reductionDistance
   rw [canonicalDistance_symm y x]
-  rw [propext hb]
+  by_cases h : x.2 = true ∧ y.2 = true ∧ G.Adj x.1 y.1
+  · simp only [if_pos h, if_pos (hb.mp h)]
+  · simp only [if_neg h, if_neg (mt hb.mpr h)]
 
 theorem reductionDistance_bounds {x y : Label n} (hxy : x ≠ y) :
     4 * n ≤ reductionDistance G x y ∧ reductionDistance G x y ≤ 5 * n := by

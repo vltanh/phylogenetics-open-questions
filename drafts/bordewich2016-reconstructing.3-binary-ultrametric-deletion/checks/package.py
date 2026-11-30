@@ -29,7 +29,7 @@ def manifest_data():
         "format": 1,
         "question": "bordewich2016-reconstructing.3",
         "directory": ROOT.name,
-        "formal_verification": "source-reviewed; Lean compilation and kernel checking not run",
+        "formal_verification": "pinned Lean build and local axiom audit passed",
         "files": [
             {"path": str(p.relative_to(ROOT)), "bytes": p.stat().st_size,
              "sha256": sha256(p.read_bytes()).hexdigest()}

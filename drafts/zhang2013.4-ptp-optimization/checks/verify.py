@@ -115,7 +115,7 @@ def main():
             'ordered profile optimum','every feasible species-count restriction','quadratic pair budget'],
         'greedy_counterexample':{'newick':'(((a:5,b:3):5,(c:1,d:1):2):1,(e:20,f:2):1);',
             'exact':[6,11], 'greedy':[8,19], 'profile_ratio':str(ratio)},
-        'lean_compiled':False}
+        'runs_lean':False}
     print(json.dumps(result,indent=2))
 
 

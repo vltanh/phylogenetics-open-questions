@@ -12,7 +12,7 @@ The rational path functions below verify the interpretation of those labels.
 The caterpillar `coverTree` has exactly the retained labels and realizes the
 unperturbed distance matrix.  No vertex-cover assumption is needed here; that
 assumption is used separately to show the perturbed matrix is unperturbed on
-these labels.  Source-reviewed draft; not compiled.
+these labels.
 -/
 
 namespace BinaryUltrametricDeletion
@@ -50,13 +50,13 @@ def pairDistance : HeightTree α → α → α → ℕ
 
 theorem pair_fork_left (h : ℕ) (l r : HeightTree α) {x y : α}
     (hx : x ∈ l.leaves) (hy : y ∈ l.leaves) :
-    (.fork h l r).pairDistance x y = l.pairDistance x y := by
+    (HeightTree.fork h l r).pairDistance x y = l.pairDistance x y := by
   rw [pairDistance, if_pos ⟨hx, hy⟩]
 
 theorem pair_fork_right (h : ℕ) (l r : HeightTree α)
     (hd : Disjoint l.leaves r.leaves) {x y : α}
     (hx : x ∈ r.leaves) (hy : y ∈ r.leaves) :
-    (.fork h l r).pairDistance x y = r.pairDistance x y := by
+    (HeightTree.fork h l r).pairDistance x y = r.pairDistance x y := by
   have hnot : ¬ (x ∈ l.leaves ∧ y ∈ l.leaves) := by
     intro hh
     exact Finset.disjoint_left.mp hd hh.1 hx
@@ -65,7 +65,7 @@ theorem pair_fork_right (h : ℕ) (l r : HeightTree α)
 theorem pair_fork_left_right (h : ℕ) (l r : HeightTree α)
     (hd : Disjoint l.leaves r.leaves) {x y : α}
     (hx : x ∈ l.leaves) (hy : y ∈ r.leaves) :
-    (.fork h l r).pairDistance x y = h := by
+    (HeightTree.fork h l r).pairDistance x y = h := by
   have hnotl : ¬ (x ∈ l.leaves ∧ y ∈ l.leaves) := by
     intro hh
     exact Finset.disjoint_left.mp hd hh.2 hy
@@ -77,7 +77,7 @@ theorem pair_fork_left_right (h : ℕ) (l r : HeightTree α)
 theorem pair_fork_right_left (h : ℕ) (l r : HeightTree α)
     (hd : Disjoint l.leaves r.leaves) {x y : α}
     (hx : x ∈ r.leaves) (hy : y ∈ l.leaves) :
-    (.fork h l r).pairDistance x y = h := by
+    (HeightTree.fork h l r).pairDistance x y = h := by
   have hnotl : ¬ (x ∈ l.leaves ∧ y ∈ l.leaves) := by
     intro hh
     exact Finset.disjoint_left.mp hd hh.1 hx
@@ -138,7 +138,7 @@ def pairPathLength : HeightTree α → α → α → ℚ
   | .fork h l r, x, y =>
       if x ∈ l.leaves ∧ y ∈ l.leaves then l.pairPathLength x y
       else if x ∈ r.leaves ∧ y ∈ r.leaves then r.pairPathLength x y
-      else (.fork h l r).rootPathLength x + (.fork h l r).rootPathLength y
+      else (HeightTree.fork h l r).rootPathLength x + (HeightTree.fork h l r).rootPathLength y
 
 theorem pairPathLength_eq (t : HeightTree α) (ht : t.WellFormed)
     {x y : α} (hx : x ∈ t.leaves) (hy : y ∈ t.leaves) :
@@ -230,7 +230,7 @@ theorem prefixTree_height_le {n : ℕ} (C : Finset (Fin n)) (k : ℕ) (hk : k < 
 theorem mem_prefixTree {n : ℕ} (C : Finset (Fin n)) (k : ℕ)
     (hk : k < n) (x : Label n) :
     x ∈ (prefixTree C k hk).leaves ↔ x.1.val ≤ k ∧ kept C x := by
-  induction k generalizing hk with
+  induction k with
   | zero =>
       rw [prefixTree, mem_groupTree]
       constructor
@@ -238,7 +238,9 @@ theorem mem_prefixTree {n : ℕ} (C : Finset (Fin n)) (k : ℕ)
         have hv := congrArg Fin.val hi
         exact ⟨by simpa using hv.le, hkeep⟩
       · rintro ⟨hv, hkeep⟩
-        exact ⟨Fin.ext (by omega), hkeep⟩
+        refine ⟨Fin.ext ?_, hkeep⟩
+        change x.1.val = 0
+        omega
   | succ k ih =>
       change x ∈ (prefixTree C k (by omega)).leaves ∪
         (groupTree C ⟨k + 1, hk⟩).leaves ↔ _
@@ -251,11 +253,13 @@ theorem mem_prefixTree {n : ℕ} (C : Finset (Fin n)) (k : ℕ)
       · rintro ⟨hv, hkeep⟩
         by_cases hprev : x.1.val ≤ k
         · exact Or.inl ⟨hprev, hkeep⟩
-        · exact Or.inr ⟨Fin.ext (by omega), hkeep⟩
+        · refine Or.inr ⟨Fin.ext ?_, hkeep⟩
+          change x.1.val = k + 1
+          omega
 
 theorem prefixTree_wellFormed {n : ℕ} (C : Finset (Fin n)) (k : ℕ) (hk : k < n) :
     (prefixTree C k hk).WellFormed := by
-  induction k generalizing hk with
+  induction k with
   | zero => exact groupTree_wellFormed C ⟨0, hk⟩
   | succ k ih =>
       refine ⟨ih (by omega), groupTree_wellFormed C ⟨k + 1, hk⟩, ?_, ?_, ?_⟩
@@ -267,14 +271,14 @@ theorem prefixTree_wellFormed {n : ℕ} (C : Finset (Fin n)) (k : ℕ) (hk : k <
         intro x hx hy
         have hxv := ((mem_prefixTree C k (by omega) x).mp hx).1
         have hyi := ((mem_groupTree C ⟨k + 1, hk⟩ x).mp hy).1
-        have hyv := congrArg Fin.val hyi
+        have hyv : x.1.val = k + 1 := congrArg Fin.val hyi
         omega
 
 theorem prefixTree_pair {n : ℕ} (C : Finset (Fin n)) (k : ℕ) (hk : k < n)
     {x y : Label n} (hx : x ∈ (prefixTree C k hk).leaves)
     (hy : y ∈ (prefixTree C k hk).leaves) :
     (prefixTree C k hk).pairDistance x y = canonicalDistance n x y := by
-  induction k generalizing hk x y with
+  induction k generalizing x y with
   | zero => exact groupTree_pair C ⟨0, hk⟩ hx hy
   | succ k ih =>
       have hd : Disjoint (prefixTree C k (by omega)).leaves
@@ -284,7 +288,7 @@ theorem prefixTree_pair {n : ℕ} (C : Finset (Fin n)) (k : ℕ) (hk : k < n)
         (groupTree C ⟨k + 1, hk⟩).leaves at hx
       change y ∈ (prefixTree C k (by omega)).leaves ∪
         (groupTree C ⟨k + 1, hk⟩).leaves at hy
-      change (.fork (4 * n + (k + 1) + 1) (prefixTree C k (by omega))
+      change (HeightTree.fork (4 * n + (k + 1) + 1) (prefixTree C k (by omega))
         (groupTree C ⟨k + 1, hk⟩)).pairDistance x y = _
       rcases Finset.mem_union.mp hx with hx | hx <;>
         rcases Finset.mem_union.mp hy with hy | hy

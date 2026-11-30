@@ -24,4 +24,4 @@ if zip_path.exists():
     with zipfile.ZipFile(zip_path) as z:
         assert z.testzip() is None
         assert 'singleton-extension/lean/palomar/Challenge.lean' in z.namelist()
-print('Source signatures and admission scan passed; Lean NOT compiled.')
+print('Static source signatures and admission scan passed.')

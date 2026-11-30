@@ -381,7 +381,7 @@ theorem ordered_pooled_bound (a b A B rs rc : ℝ)
 /-- The pooled bound is attained when both rates equal the pooled estimate. -/
 theorem ordered_pooled_attained (a b A B : ℝ) (h : 0 < A + B) :
     a * Real.log ((a + b) / (A + B)) - ((a + b) / (A + B)) * A +
-      (b * Real.log ((a + b) / (A + B)) - ((a + b) / (A + B)) * B =
+      (b * Real.log ((a + b) / (A + B)) - ((a + b) / (A + B)) * B) =
       (a + b) * Real.log ((a + b) / (A + B)) - (a + b) := by
   have hc : ((a + b) / (A + B)) * (A + B) = a + b :=
     div_mul_cancel₀ (a + b) (ne_of_gt h)

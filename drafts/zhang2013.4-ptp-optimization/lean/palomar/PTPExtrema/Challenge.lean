@@ -61,7 +61,7 @@ def Envelope (A B : Finset Summary) : Prop :=
     lo.1 = x.1 ∧ hi.1 = x.1 ∧ lo.2 ≤ x.2 ∧ x.2 ≤ hi.2
 
 /-- Actual two-rate exponential log likelihood, with any count-only penalty. -/
-def logScore (t : Tree) (penalty : ℕ → ℝ) (rs rc : ℝ) (x : Summary) : ℝ :=
+noncomputable def logScore (t : Tree) (penalty : ℕ → ℝ) (rs rc : ℝ) (x : Summary) : ℝ :=
   (2 * x.1 : ℕ) * Real.log rs - rs * x.2 +
   (2 * internal t - 2 * x.1 : ℕ) * Real.log rc - rc * (totalLength t - x.2) -
   penalty x.1
@@ -170,7 +170,7 @@ theorem ordered_pooled_bound (a b A B rs rc : ℝ)
 
 theorem ordered_pooled_attained (a b A B : ℝ) (h : 0 < A + B) :
     a * Real.log ((a + b) / (A + B)) - ((a + b) / (A + B)) * A +
-      (b * Real.log ((a + b) / (A + B)) - ((a + b) / (A + B)) * B =
+      (b * Real.log ((a + b) / (A + B)) - ((a + b) / (A + B)) * B) =
       (a + b) * Real.log ((a + b) / (A + B)) - (a + b) := by
   sorry
 

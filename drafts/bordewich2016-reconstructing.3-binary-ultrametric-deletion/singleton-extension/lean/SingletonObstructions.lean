@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Finite strict-singleton obstructions. Source-reviewed draft, uncompiled.
+/-! Finite strict-singleton obstructions.
 The support-tree network bridge is a paper proof, not a Lean target here. -/
 namespace SingletonObstructions
 

@@ -91,7 +91,7 @@ theorem ordered_pooled_bound (a b A B rs rc : ℝ)
 
 theorem ordered_pooled_attained (a b A B : ℝ) (h : 0 < A + B) :
     a * Real.log ((a + b) / (A + B)) - ((a + b) / (A + B)) * A +
-      (b * Real.log ((a + b) / (A + B)) - ((a + b) / (A + B)) * B =
+      (b * Real.log ((a + b) / (A + B)) - ((a + b) / (A + B)) * B) =
       (a + b) * Real.log ((a + b) / (A + B)) - (a + b) := by
   exact PTPExtrema.ordered_pooled_attained a b A B h
 

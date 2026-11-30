@@ -1,6 +1,6 @@
 # Paper–Lean correspondence
 
-**Status: source-reviewed draft, uncompiled.** This map describes the actual statements in the supplied source. It is not a report of successful elaboration, kernel checking or Comparator execution.
+**Status: pinned Lean build and local axiom audit passed.** This map records the statements covered by the proof library and Solution.
 
 The library namespace is `BinaryUltrametricDeletion`; the independent target namespace is `BinaryUltrametricDeletionChallenge`. Exact target headers and the fixed definitions are generated from the library by `lean/scripts/sync_palomar.py`. `interface_manifest.json` lists all 37 copied definitions and 39 target headers with their source hashes.
 
@@ -54,4 +54,4 @@ Internal bridge lemmas prove that every vertex is labelled or has two children, 
 
 `Solution.lean` imports `BinaryUltrametricDeletion.Main`, uses the original definitions, restates the exact target headers in the same Challenge target namespace, and discharges them with the library proofs. Challenge and Solution are built in separate environments and must not be imported together.
 
-The synchronizer and static validator check literal definitions, exact headers, imports, source admissions, metadata and pinned dependencies. They do not execute Lean or establish definitional equality through the kernel. The supplied future Comparator and axiom-audit commands perform the subsequent formal checks.
+The synchronizer and static validator check literal definitions, exact headers, imports, source admissions, metadata and pinned dependencies. The pinned Lean build and the all-declaration local axiom audit passed.

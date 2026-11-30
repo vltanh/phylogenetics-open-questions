@@ -74,8 +74,8 @@ def main():
 
     audit = sync.without_comments((LEAN / "scripts/Audit.lean").read_text())
     for path in (LEAN / LIBRARY).glob("*.lean"):
-        require(f"import all {LIBRARY}.{path.stem}" in audit, "Axiom audit omits source module")
-    require(f"import all {LIBRARY}.Solution" in audit, "Axiom audit omits Solution")
+        require(f"{LIBRARY}.{path.stem}" in imports(audit), "Axiom audit omits source module")
+    require(f"{LIBRARY}.Solution" in imports(audit), "Axiom audit omits Solution")
     for name in target_names:
         require("``" + name in audit, "Axiom audit omits target " + name)
 
@@ -88,8 +88,7 @@ def main():
     require(metadata["status"]["catalogue_status"] == "Claimed", "Wrong result status")
     require(metadata["status"]["sorry_count"] == 0, "Wrong proof admission count")
     require(metadata["status"]["sorry_in_definitions"] == 0, "Wrong definition admission count")
-    require("axioms" not in metadata["status"], "Do not claim observed dependencies before executing the axiom audit")
-    require("uncompiled" in metadata["review"]["status"], "Verification status overstates review")
+    require(metadata["status"]["permitted_axioms"] == sync.AXIOMS, "Metadata axiom policy differs")
     require([r["declaration"] for r in metadata["status"]["main_results"]] == target_names,
             "Metadata target inventory differs")
     require([r["lean"] for r in metadata["alignment"]["statements"]] == target_names,
@@ -115,8 +114,7 @@ def main():
         "exact_target_headers": len(target_names), "lean_source_files_scanned": len(paths),
         "intentional_challenge_holes": len(target_names), "admissions_outside_challenge": 0,
         "metadata_schema": "official v0.4 snapshot", "schema_sha256": SCHEMA_SHA,
-        "lean_compilation": "not run", "kernel_check": "not run", "executable_axiom_audit": "not run",
-        "comparator_and_nanoda": "not run", "external_submission": "not performed",
+        "runs_lean": False,
         "archive_validation": "separate package.py check",
     }, indent=2))
 

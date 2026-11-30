@@ -6,7 +6,7 @@ import Mathlib
 The two labels over vertex `i` are `u i = (i, true)` and `w i = (i, false)`.
 All distances are natural numbers.  Dividing node labels by two gives the
 usual real-valued height above the leaves; no edge of the witness tree has
-zero length.  These are source-reviewed draft proofs, not compiled proofs.
+zero length.
 -/
 
 namespace BinaryUltrametricDeletion

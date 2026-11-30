@@ -1,6 +1,6 @@
 # Exact singleton distance sets: characterization and algorithms
 
-**Status: Claimed mathematical supplement, Lean draft uncompiled.**
+**Status: Claimed mathematical supplement. All three Lean targets build and pass the local axiom audit.**
 
 This is a continuation of PR #460 for question bordewich2016-reconstructing.3, not another question.
 
@@ -36,4 +36,4 @@ Novelty claimed here is limited to the exact singleton/strict-positive binary ne
 
 Independent exact tests passed on 1,479 rational matrices, 23,533 retained subsets, 14,990 binary witnesses, 9,961 budget decisions, 1,479 greedy outputs, and all 1,098 small hardness-reduction graphs.
 
-The included Lean source proves the finite hypergraph equivalence and a disjoint-packing lower certificate. The support-tree, dendrogram, exact algorithm complexity and full tree-child bridge remain detailed mathematical proofs, NOT Lean-kernel-verified declarations. The Lean supplement is uncompiled; no kernel/Comparator/NanoDa run, no external Palomar submission.
+The Lean proofs cover the finite hypergraph equivalence and a disjoint-packing lower bound. The paper gives the support-tree, dendrogram, and algorithm proofs. Comparator and NanoDa validation are pending.

@@ -7,7 +7,7 @@ positive branch lengths. Multi-rate PTP and GMYC remain open here.
 
 The [draft paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex) give the proof.
 The [exact Python solver](checks/ptp_exact.py) reads Newick and reconstructs the
-optimal species partition. The [Lean proof draft](lean/PTPExtrema/Main.lean)
+optimal species partition. The [Lean proofs](lean/PTPExtrema/Main.lean)
 contains proof terms for the paper's mathematical claims.
 
 ## Result
@@ -89,7 +89,7 @@ benchmark of the upstream executable's rounding, branch cutoff or LRT behavior.
 
 ## Lean and Palomar
 
-**Source-reviewed, uncompiled draft. No kernel-verification claim.** An independent agent also checked the actual-cut bridge, extrema proofs,
+The pinned Lean build and local axiom audits passed for all 21 targets. An independent agent also checked the actual-cut bridge, extrema proofs,
 rate-fitting inequalities and pinned Mathlib API signatures without finding a
 concrete flaw. The proof library and Solution contain no `sorry`, `admit`, custom axioms or unsafe code.
 The twenty-one intentional Challenge placeholders are independent proof tasks.
@@ -106,20 +106,19 @@ states this boundary.
 
 The Palomar submission directory is `lean/palomar/PTPExtrema/`; its metadata,
 Challenge, Solution, Comparator config, pinned manifest and audit are present.
-The project path is `zhang2013.4-ptp-optimization/lean`. Lean and Mathlib are pinned
+The project path is `drafts/zhang2013.4-ptp-optimization/lean`. Lean and Mathlib are pinned
 to `v4.37.0-rc1` (Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`).
 
-Commands for a later kernel-validation pass, **not run in this task**:
+Reproduce the pinned build and local axiom audit:
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/PTPExtrema/comparator.json
 ```
 
-Source/package checks are available separately and do not invoke Lean:
+Comparator and NanoDa validation are pending. Run the separate source checks from this directory:
 
 ```sh
 python3 lean/scripts/check_package.py

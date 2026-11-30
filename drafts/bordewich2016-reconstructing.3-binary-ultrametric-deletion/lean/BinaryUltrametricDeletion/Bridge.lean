@@ -10,7 +10,6 @@ Their weights are differences of half-heights.  The final theorem proves
 equality of the entire up-down distance set with the prescribed singleton.
 No distance condition is assumed as part of the graph construction.
 
-Source-reviewed draft; no Lean compilation has been performed.
 -/
 
 noncomputable section
@@ -32,7 +31,7 @@ namespace HeightTree
 variable {α : Type*} [DecidableEq α]
 
 /-- Every constructor contributes one actual vertex. -/
-def TreeVertex : HeightTree α → Type
+abbrev TreeVertex : HeightTree α → Type
   | .leaf _ => Unit
   | .fork _ l r => Unit ⊕ (TreeVertex l ⊕ TreeVertex r)
 
@@ -50,6 +49,9 @@ instance treeVertexDecidableEq (t : HeightTree α) : DecidableEq (TreeVertex t) 
 def treeRoot : (t : HeightTree α) → TreeVertex t
   | .leaf _ => ()
   | .fork _ _ _ => .inl ()
+
+@[simp] theorem treeRoot_fork (h : ℕ) (l r : HeightTree α) :
+    treeRoot (.fork h l r) = Sum.inl () := rfl
 
 def vertexHeight : (t : HeightTree α) → TreeVertex t → ℕ
   | .leaf _, _ => 0
@@ -138,31 +140,31 @@ theorem treeEdge_height (t : HeightTree α) (ht : t.WellFormed)
 
 @[simp] theorem edge_root_left (h : ℕ) (l r : HeightTree α) (v : TreeVertex l) :
     treeEdge (.fork h l r) (.inl ()) (.inr (.inl v)) ↔ v = treeRoot l := by
-  by_cases hv : v = treeRoot l <;> simp [treeEdge, treeParent, treeRoot, hv]
+  by_cases hv : v = treeRoot l <;> simp [treeEdge, treeParent, hv]
 
 @[simp] theorem edge_root_right (h : ℕ) (l r : HeightTree α) (v : TreeVertex r) :
     treeEdge (.fork h l r) (.inl ()) (.inr (.inr v)) ↔ v = treeRoot r := by
-  by_cases hv : v = treeRoot r <;> simp [treeEdge, treeParent, treeRoot, hv]
+  by_cases hv : v = treeRoot r <;> simp [treeEdge, treeParent, hv]
 
 @[simp] theorem edge_left_left (h : ℕ) (l r : HeightTree α)
     (u v : TreeVertex l) :
     treeEdge (.fork h l r) (.inr (.inl u)) (.inr (.inl v)) ↔ treeEdge l u v := by
-  by_cases hv : v = treeRoot l <;> simp [treeEdge, treeParent, treeRoot, hv]
+  by_cases hv : v = treeRoot l <;> simp [treeEdge, treeParent, hv]
 
 @[simp] theorem edge_right_right (h : ℕ) (l r : HeightTree α)
     (u v : TreeVertex r) :
     treeEdge (.fork h l r) (.inr (.inr u)) (.inr (.inr v)) ↔ treeEdge r u v := by
-  by_cases hv : v = treeRoot r <;> simp [treeEdge, treeParent, treeRoot, hv]
+  by_cases hv : v = treeRoot r <;> simp [treeEdge, treeParent, hv]
 
 @[simp] theorem edge_left_right (h : ℕ) (l r : HeightTree α)
     (u : TreeVertex l) (v : TreeVertex r) :
     ¬ treeEdge (.fork h l r) (.inr (.inl u)) (.inr (.inr v)) := by
-  by_cases hv : v = treeRoot r <;> simp [treeEdge, treeParent, treeRoot, hv]
+  by_cases hv : v = treeRoot r <;> simp [treeEdge, treeParent, hv]
 
 @[simp] theorem edge_right_left (h : ℕ) (l r : HeightTree α)
     (u : TreeVertex r) (v : TreeVertex l) :
     ¬ treeEdge (.fork h l r) (.inr (.inr u)) (.inr (.inl v)) := by
-  by_cases hv : v = treeRoot l <;> simp [treeEdge, treeParent, treeRoot, hv]
+  by_cases hv : v = treeRoot l <;> simp [treeEdge, treeParent, hv]
 
 def vertexLabel : (t : HeightTree α) → TreeVertex t → Option α
   | .leaf a, _ => some a
@@ -374,9 +376,11 @@ theorem treeDAG_ancestor_iff (t : HeightTree α) (ht : t.WellFormed)
 
 def treeLCA : (t : HeightTree α) → TreeVertex t → TreeVertex t → TreeVertex t
   | .leaf _, _, _ => ()
-  | .fork _ l _, .inr (.inl u), .inr (.inl v) => .inr (.inl (treeLCA l u v))
-  | .fork _ _ r, .inr (.inr u), .inr (.inr v) => .inr (.inr (treeLCA r u v))
-  | .fork _ _ _, _, _ => .inl ()
+  | .fork _ l r, u, v =>
+    match u, v with
+    | .inr (.inl u), .inr (.inl v) => .inr (.inl (treeLCA l u v))
+    | .inr (.inr u), .inr (.inr v) => .inr (.inr (treeLCA r u v))
+    | _, _ => .inl ()
 
 theorem treeLCA_left (t : HeightTree α) (u v : TreeVertex t) :
     treeAncestor t (treeLCA t u v) u := by
@@ -433,10 +437,14 @@ theorem treeDAG_depth (t : HeightTree α) (ht : t.WellFormed) (v : TreeVertex t)
     (treeDAG t ht).depth v =
       ((t.rootHeight : ℝ) - (vertexHeight t v : ℝ)) / 2 := by
   let N := treeDAG t ht
-  have hp := treePath_weight t
-    ((N.rootPath v).map (fun a b e => N.selectedEdge_edge e))
-  simpa only [DirectedPath.weight_map, WeightedRootedDAG.depth, treeDAG,
-    vertexHeight_root] using hp
+  let path := N.rootPath v
+  let includeEdge := fun (a b : TreeVertex t) (e : N.selectedEdge a b) =>
+    N.selectedEdge_edge e
+  have hp := treePath_weight t (path.map includeEdge)
+  change (path.map includeEdge).weight N.length =
+    ((vertexHeight t (treeRoot t) : ℝ) - (vertexHeight t v : ℝ)) / 2 at hp
+  change path.weight N.length = _
+  simpa only [DirectedPath.weight_map, vertexHeight_root] using hp
 
 theorem treeLCA_leaf_height (t : HeightTree α) (ht : t.WellFormed)
     (x y : {x // x ∈ t.leaves}) :
@@ -488,8 +496,9 @@ theorem treeVertex_binary (t : HeightTree α) (ht : t.WellFormed) (v : TreeVerte
       exact Or.inl ⟨⟨a, by simp [leaves]⟩, rfl⟩
   | fork h l r ihl ihr =>
       intro ht v
-      rcases v with ⟨⟩ | (v | v)
-      · refine Or.inr ⟨.inr (.inl (treeRoot l)), .inr (.inr (treeRoot r)),
+      rcases v with root | (v | v)
+      · cases root
+        refine Or.inr ⟨.inr (.inl (treeRoot l)), .inr (.inr (treeRoot r)),
           by simp, ?_⟩
         intro w
         rcases w with ⟨⟩ | (w | w)

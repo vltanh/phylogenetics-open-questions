@@ -60,9 +60,9 @@ problem is Bordewich--Tokac (2016), DOI:10.1016/j.dam.2016.05.011.
 
 This is a sound but elementary consequence, not claimed to settle the
 multivalued question or to be the first local obstruction of its kind.
-Its all-order proof is mathematical; this multivalued extension has
-**no new Lean theorem declaration**. The existing finite singleton
-hitting-set Lean source remains uncompiled.
+The argument above proves necessity for arbitrary finite inputs.
+All three singleton hitting-set Solution targets passed the Lean build
+and local axiom audit.
 
 The independent Python checker tested 3,375 nonempty set-valued triples
 exhaustively over subsets of {1,2,3,4}, 64 singleton triples,

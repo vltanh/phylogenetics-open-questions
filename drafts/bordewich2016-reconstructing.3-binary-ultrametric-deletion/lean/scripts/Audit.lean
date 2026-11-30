@@ -1,18 +1,17 @@
-module
-public meta import Lean.Elab.Command
-import all BinaryUltrametricDeletion.Bridge
-import all BinaryUltrametricDeletion.Defs
-import all BinaryUltrametricDeletion.Main
-import all BinaryUltrametricDeletion.Network
-import all BinaryUltrametricDeletion.Reduction
-import all BinaryUltrametricDeletion.Tree
-import all BinaryUltrametricDeletion.Solution
+import Lean.Elab.Command
+import BinaryUltrametricDeletion.Bridge
+import BinaryUltrametricDeletion.Defs
+import BinaryUltrametricDeletion.Main
+import BinaryUltrametricDeletion.Network
+import BinaryUltrametricDeletion.Reduction
+import BinaryUltrametricDeletion.Tree
+import BinaryUltrametricDeletion.Solution
 
-/-! Future enforcing axiom audit; not executed. Challenge is not imported. -/
+/-! Enforce the proof library and Solution axiom policy. -/
 open Lean Elab Command
 namespace BinaryUltrametricDeletionAudit
-meta def permitted : List Name := [``propext, ``Quot.sound, ``Classical.choice]
-meta def targets : List Name :=
+private def permitted : List Name := [``propext, ``Quot.sound, ``Classical.choice]
+private def targets : List Name :=
   [``BinaryUltrametricDeletionChallenge.reductionDistance_self,
     ``BinaryUltrametricDeletionChallenge.reductionDistance_symm,
     ``BinaryUltrametricDeletionChallenge.reductionDistance_bounds,
@@ -63,7 +62,7 @@ elab "#audit_binary_ultrametric_deletion" : command => do
   for t in targets do
     all := all.insert t
   for declaration in all do
-    let axioms ← liftCoreM <| collectAxioms declaration
+    let axioms ← liftCoreM <| Lean.collectAxioms declaration
     if axioms.any (!permitted.contains ·) then
       throwError m!"Non-permitted dependencies for {declaration}: {axioms}"
   logInfo m!"Executed axiom audit for {targets.length} targets and {all.size} declarations."

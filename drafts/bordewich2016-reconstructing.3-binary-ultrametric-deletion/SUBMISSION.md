@@ -1,6 +1,6 @@
 # Palomar submission handoff
 
-**Result status: Claimed. Formal status: source-reviewed Lean draft, uncompiled.** This is a complete review package. No external Palomar submission has occurred.
+**Result status: Claimed.** The pinned Lean build and local axiom audit passed for all 39 Solution targets.
 
 ## Package entry points
 
@@ -29,9 +29,18 @@ python3 checks/package.py --check
 
 `verify.py` uses the Python standard library. Interface/schema checks require Python 3.11+, PyYAML and jsonschema. The exact finite checks cover all simple graphs on two through five vertices and every associated taxon deletion. Archive rebuilding after intentional changes uses `python3 checks/package.py`; it produces a deterministic ZIP with a source manifest and checksum.
 
-## Subsequent formal verification
+## Formal verification
 
-The pinned Lean release provides the built-in `lake comparator` command. Its configuration and CLI were checked against the [pinned Lake help source](https://github.com/leanprover/lean4/blob/v4.37.0-rc1/src/lake/Lake/CLI/Help.lean). In a fresh verifier environment with that toolchain, the required dependencies, Linux `bwrap`, and `nanoda_bin` available, run:
+From the Lean project directory, reproduce the build and local audit.
+
+```sh
+lake build
+lake env lean scripts/Audit.lean
+```
+
+The default Lean kernel accepted all 39 targets in local Comparator. The local run used a temporary configuration with NanoDa disabled because `nanoda_bin` was unavailable. The distributed configuration enables NanoDa.
+
+The configuration and CLI follow the [pinned Lake help source](https://github.com/leanprover/lean4/blob/v4.37.0-rc1/src/lake/Lake/CLI/Help.lean). In a fresh verifier environment with that toolchain, the required dependencies, Linux `bwrap`, and `nanoda_bin` available, run:
 
 ```sh
 cd lean
@@ -41,7 +50,7 @@ lake env lean scripts/Audit.lean
 
 Comparator builds the independent environments and checks the statement, dependency and kernel conditions. `enable_nanoda: true` in the supplied configuration requests the additional NanoDa check. The enforcing `Audit.lean` separately examines all proof-library and Solution declarations and rejects dependencies beyond `propext`, `Quot.sound`, and `Classical.choice`.
 
-For development after that independent verification attempt, ordinary project compilation is `lake build`. None of these Lean/Lake/Comparator/NanoDa commands was run during preparation; any elaboration problem must be repaired before reporting a kernel-verified formal result.
+
 
 ## Mathematical review priorities
 
