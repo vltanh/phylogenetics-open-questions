@@ -47,7 +47,6 @@ theorem eligible_endpoint_extends {U P : Finset α} {i : α}
   · exact Or.inr ⟨P, x, y, hxy, hxf, hyf, rfl, ha, hb⟩
   · have hxf' : x ∉ insert y P := by simp [hxy, hxf]
     rw [card_insert_of_notMem hxf', card_insert_of_notMem hyf]
-    omega
 
 theorem agreement_has_endpoint {U A : Finset α} (hAU : A ⊆ U)
     (hA : Agreement p q A) (hsize : 2 < A.card) :
@@ -58,7 +57,6 @@ theorem agreement_has_endpoint {U A : Finset α} (hAU : A ⊆ U)
   · have hx' : x ∉ insert y P := by simp [hxy, hx]
     have hcard : A.card = P.card + 2 := by
       rw [hset, card_insert_of_notMem hx', card_insert_of_notMem hy]
-      omega
     have hP : P.Nonempty := card_pos.mp (by omega)
     obtain ⟨i, hi, hmax⟩ := exists_mem_eq_sup P hP p
     have hend : Endpoint p q P i := by

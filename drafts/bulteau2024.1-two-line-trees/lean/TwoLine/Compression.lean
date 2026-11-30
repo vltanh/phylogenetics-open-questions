@@ -37,7 +37,6 @@ theorem Component.card_identity (B : Component p q) :
     exact ⟨B.tips_ne, B.low_fresh⟩
   simp only [Component.leaves, Component.kept, card_insert_of_notMem h,
     card_insert_of_notMem B.low_fresh, card_insert_of_notMem B.high_fresh]
-  omega
 
 theorem unclipped_before {a b c d cap : ℕ}
     (hac : a < c) (hcd : c ≤ d) (hcap : c ≤ cap)
@@ -135,7 +134,8 @@ theorem SpineForest.card_identity (F : SpineForest p q U cap k) :
     apply card_biUnion
     intro i hi j hj hij
     exact F.block_disjoint i j hij
-  rw [F.cover, card_union_of_disjoint hd, hb]
+  conv_lhs => rw [F.cover]
+  rw [card_union_of_disjoint hd, hb]
   simp_rw [Component.card_identity]
   rw [sum_add_distrib, ← F.kept_card]
   simp only [sum_const, card_univ, Fintype.card_fin, smul_eq_mul, mul_one,

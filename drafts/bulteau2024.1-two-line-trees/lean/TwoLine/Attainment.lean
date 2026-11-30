@@ -45,17 +45,19 @@ noncomputable def Component.adjoinRoot (B : Component p q) (rho : α)
   · simp [B.low_fresh, Ne.symm hrl]
   · simp [B.high_fresh, Ne.symm hrh]
   · intro x hx y hy
-    rcases mem_insert.mp hx with rfl | hx <;> rcases mem_insert.mp hy with rfl | hy
-    · simp
-    · have hne : y ≠ rho := by intro he; subst y; exact hrs hy
-      have hl := positive_rank hp hrp hne
-      have hq' := positive_rank hq hrq hne
-      simpa [hrp, hrq] using (iff_of_true hl hq')
-    · have hne : x ≠ rho := by intro he; subst x; exact hrs hx
-      have hl := positive_rank hp hrp hne
-      have hq' := positive_rank hq hrq hne
-      simp [hrp, hrq]
-    · exact B.stem_aligned x hx y hy
+    rcases mem_insert.mp hx with hx | hx
+    · subst x
+      rcases mem_insert.mp hy with hy | hy
+      · subst y
+        simp
+      · have hne : y ≠ rho := by intro he; subst y; exact hrs hy
+        have hl := positive_rank hp hrp hne
+        have hq' := positive_rank hq hrq hne
+        simpa [hrp, hrq] using (iff_of_true hl hq')
+    · rcases mem_insert.mp hy with hy | hy
+      · subst y
+        simp [hrp, hrq]
+      · exact B.stem_aligned x hx y hy
   · intro z hz
     rcases mem_insert.mp hz with rfl | hz
     · have hpl := positive_rank hp hrp (Ne.symm hrl)

@@ -41,7 +41,7 @@ def main():
     assert (ROOT / "docs/paper.pdf").read_bytes().startswith(b"%PDF")
     print(json.dumps({"matched_targets": len(ss), "challenge_holes": len(ss),
                       "solution_admissions": 0, "metadata_schema": "v0.4 valid",
-                      "lean_compilation": "not run"}, indent=2))
+                      "check_scope": "Static package validation"}, indent=2))
 
 
 if __name__ == "__main__":

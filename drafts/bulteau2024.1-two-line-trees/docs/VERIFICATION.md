@@ -1,6 +1,6 @@
 # Verification record
 
-**Claimed result; source-reviewed and uncompiled Lean draft.**
+**Claimed result.** All 33 finite Lean targets passed the pinned build, local axiom audit and default-kernel Comparator.
 
 ## Mathematical checks
 
@@ -24,7 +24,7 @@ The code contains explicit finite-component and interval definitions, source pro
 
 The parent reviewed the finite interval/attainment structure. The authoring agent checked the theorem interfaces and inspected Mathlib source for the finite-supremum, disjoint-union, erase-cardinality, and set operations used. The nonexistent `Finset.biUnion_const` shortcut was removed during that review and replaced by a direct membership proof. All final source targets are synchronized with the standalone Palomar modules.
 
-A separate research agent also reviewed the four source modules and checked the pinned Mathlib signatures for the finite supremum and cardinality lemmas. That review identified the single-real-taxon boundary: `two_line_optimum` starts at two real taxa. The explicit `mast_singleton` and `singleton_two_line_optimum` proofs now cover the remaining case, matching the paper's nonempty-input theorem. They construct the one-block forest on the root marker and the single real taxon, and prove its cost is zero. No compilation was performed during this review.
+A separate research agent also reviewed the four source modules and checked the pinned Mathlib signatures for the finite supremum and cardinality lemmas. That review identified the single-real-taxon boundary: `two_line_optimum` starts at two real taxa. The explicit `mast_singleton` and `singleton_two_line_optimum` proofs now cover the remaining case, matching the paper's nonempty-input theorem. They construct the one-block forest on the root marker and the single real taxon, and prove its cost is zero. The subsequent pinned build verified both boundary-case statements.
 
 The paper-to-Lean scope is exact for the finite spine theorems and eligible-prefix score formula. The explicit graphical interpretation of a spine interval and the two previously published general network theorems remain paper-level inputs. Python/patience-sorting operational semantics and word-RAM cost are not formalized.
 
@@ -32,6 +32,4 @@ The paper-to-Lean scope is exact for the finite spine theorems and eligible-pref
 
 `checks/audit_package.py` verifies exact theorem-signature correspondence, all Palomar target names, no source/Solution admissions, intentional Challenge holes, current official v0.4 metadata schema, and generated-module freshness. The manuscript is built by LaTeX and visually inspected after rendering. `checks/build_submission.py` verifies byte-for-byte equality of archived and local files and records deterministic hashes.
 
-## Not performed
-
-Lean compilation, kernel replay, runtime axiom dependency inspection, Comparator, NanoDa, human peer review, external Palomar submission, and author endorsement have not been performed. This document reports source and mathematical review only.
+The local audit reported only standard Lean axioms. NanoDa replay is pending.

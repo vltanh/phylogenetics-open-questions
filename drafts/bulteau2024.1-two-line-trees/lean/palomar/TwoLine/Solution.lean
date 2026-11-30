@@ -125,7 +125,6 @@ theorem Component.card_identity (B : Component p q) :
     exact ⟨B.tips_ne, B.low_fresh⟩
   simp only [Component.leaves, Component.kept, card_insert_of_notMem h,
     card_insert_of_notMem B.low_fresh, card_insert_of_notMem B.high_fresh]
-  omega
 
 theorem unclipped_before {a b c d cap : ℕ}
     (hac : a < c) (hcd : c ≤ d) (hcap : c ≤ cap)
@@ -223,7 +222,8 @@ theorem SpineForest.card_identity (F : SpineForest p q U cap k) :
     apply card_biUnion
     intro i hi j hj hij
     exact F.block_disjoint i j hij
-  rw [F.cover, card_union_of_disjoint hd, hb]
+  conv_lhs => rw [F.cover]
+  rw [card_union_of_disjoint hd, hb]
   simp_rw [Component.card_identity]
   rw [sum_add_distrib, ← F.kept_card]
   simp only [sum_const, card_univ, Fintype.card_fin, smul_eq_mul, mul_one,
@@ -405,17 +405,19 @@ noncomputable def Component.adjoinRoot (B : Component p q) (rho : α)
   · simp [B.low_fresh, Ne.symm hrl]
   · simp [B.high_fresh, Ne.symm hrh]
   · intro x hx y hy
-    rcases mem_insert.mp hx with rfl | hx <;> rcases mem_insert.mp hy with rfl | hy
-    · simp
-    · have hne : y ≠ rho := by intro he; subst y; exact hrs hy
-      have hl := positive_rank hp hrp hne
-      have hq' := positive_rank hq hrq hne
-      simpa [hrp, hrq] using (iff_of_true hl hq')
-    · have hne : x ≠ rho := by intro he; subst x; exact hrs hx
-      have hl := positive_rank hp hrp hne
-      have hq' := positive_rank hq hrq hne
-      simp [hrp, hrq]
-    · exact B.stem_aligned x hx y hy
+    rcases mem_insert.mp hx with hx | hx
+    · subst x
+      rcases mem_insert.mp hy with hy | hy
+      · subst y
+        simp
+      · have hne : y ≠ rho := by intro he; subst y; exact hrs hy
+        have hl := positive_rank hp hrp hne
+        have hq' := positive_rank hq hrq hne
+        simpa [hrp, hrq] using (iff_of_true hl hq')
+    · rcases mem_insert.mp hy with hy | hy
+      · subst y
+        simp [hrp, hrq]
+      · exact B.stem_aligned x hx y hy
   · intro z hz
     rcases mem_insert.mp hz with rfl | hz
     · have hpl := positive_rank hp hrp (Ne.symm hrl)
@@ -644,7 +646,6 @@ theorem eligible_endpoint_extends {U P : Finset α} {i : α}
   · exact Or.inr ⟨P, x, y, hxy, hxf, hyf, rfl, ha, hb⟩
   · have hxf' : x ∉ insert y P := by simp [hxy, hxf]
     rw [card_insert_of_notMem hxf', card_insert_of_notMem hyf]
-    omega
 
 theorem agreement_has_endpoint {U A : Finset α} (hAU : A ⊆ U)
     (hA : Agreement p q A) (hsize : 2 < A.card) :
@@ -655,7 +656,6 @@ theorem agreement_has_endpoint {U A : Finset α} (hAU : A ⊆ U)
   · have hx' : x ∉ insert y P := by simp [hxy, hx]
     have hcard : A.card = P.card + 2 := by
       rw [hset, card_insert_of_notMem hx', card_insert_of_notMem hy]
-      omega
     have hP : P.Nonempty := card_pos.mp (by omega)
     obtain ⟨i, hi, hmax⟩ := exists_mem_eq_sup P hP p
     have hend : Endpoint p q P i := by

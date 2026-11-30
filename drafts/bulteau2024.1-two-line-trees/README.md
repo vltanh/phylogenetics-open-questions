@@ -1,6 +1,6 @@
 # Exact inference from two rooted line trees
 
-**Status: Claimed.** Proposed complete solution of [`bulteau2024.1`](https://doi.org/10.1016/j.jcss.2024.103546), subject to independent mathematical and formal review.
+**Status: Claimed.** The verified package answers [`bulteau2024.1`](https://doi.org/10.1016/j.jcss.2024.103546).
 
 For two rooted binary caterpillar trees on the same `n` taxa,
 
@@ -36,7 +36,7 @@ Input lists run from the root towards the terminal cherry; the final two entries
 
 The Lean statements use finite caterpillar spine coordinates, including the actual clipped parent coordinate of a terminal leaf. The finite minimum theorem has both a lower bound for every forest and an explicitly constructed attaining forest. The translation from graph AAFs to these coordinates is explained in the paper. The established general network–AAF identity and two-tree equality `h_tc = h` are cited inputs; no custom axiom asserts them in Lean. General graph construction, Python execution, and machine-cost semantics are outside the formal development.
 
-**Lean source was reviewed but not compiled**, as requested. This is a complete proof draft, not a kernel-verified formalization. Implementation and Solution contain no `sorry`, `admit`, custom axioms, or native evaluation shortcuts. Intentional holes occur in the independent Challenge. Comparator and NanoDa are configured but have not been run.
+**All 33 Lean targets passed the pinned build, local axiom audit and default-kernel Comparator.** The separate Challenge has intentional placeholders. NanoDa replay is pending.
 
 ## Deliverables
 
@@ -48,4 +48,4 @@ The Lean statements use finite caterpillar spine coordinates, including the actu
 - `docs/VERIFICATION.md`, `docs/SOURCES.md`: precise review scope, provenance, and prior-work exclusions.
 - `submission.zip`, `MANIFEST.sha256`: deterministic Palomar handoff package.
 
-The package is prepared for the requested subsequent formal-checking/submission stage. It has not been submitted to Palomar, accepted, endorsed by the source authors, or reviewed by a human.
+The source archive and SHA-256 manifests were rebuilt and checked against the verified sources.
