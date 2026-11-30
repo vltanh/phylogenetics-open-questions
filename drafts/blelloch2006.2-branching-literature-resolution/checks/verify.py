@@ -66,7 +66,7 @@ def main():
     assert Fraction(18) * Fraction(18, 17) == Fraction(324, 17)
     report = {"status": "pass", "arithmetic": "exact integers and fractions",
               "checks": stats,
-              "scope": "finite independent checks; no Lean compilation or BNPP solver validation"}
+              "scope": "finite independent recurrence and certificate checks"}
     Path(__file__).with_name("verification-results.json").write_text(
         json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))

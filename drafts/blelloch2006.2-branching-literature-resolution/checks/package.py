@@ -57,8 +57,7 @@ def audit(allow_missing_pdf=False):
               'signature_alignment':'Main = Challenge = Solution',
               'independent_challenge':'definition-only import',
               'proved_source_holes_or_new_axioms':0,
-              'metadata_schema':schema_status, 'pdf_present':pdf_present,
-              'lean_compiled':False, 'comparator_run':False, 'nanoda_run':False}
+              'metadata_schema':schema_status, 'pdf_present':pdf_present}
     (ROOT/'checks/source-audit.json').write_text(json.dumps(report,indent=2)+'\n')
     return report
 

@@ -36,7 +36,7 @@ lemma pow_mono_exponent {x : ℚ} (hx : 1 ≤ x) {m n : ℕ} (hmn : m ≤ n) :
 @[simp] theorem shiftedCost_zero_right (b : ℕ) :
     shiftedCost b 0 = (18 : ℚ) ^ b + 1 := by
   cases b with
-  | zero => simp
+  | zero => norm_num
   | succ b =>
     rw [shiftedCost]
     simp
@@ -50,7 +50,7 @@ theorem shiftedCost_succ (b c : ℕ) :
 theorem shiftedCost_leaf_lower (b c : ℕ) :
     (18 : ℚ) ^ b + 1 ≤ shiftedCost b c := by
   induction b generalizing c with
-  | zero => simp
+  | zero => norm_num
   | succ b ih =>
     induction c with
     | zero => simp
@@ -75,7 +75,7 @@ theorem cost_succ (b c : ℕ) :
 theorem cost_admissible : Admissible cost := by
   refine ⟨?_, ?_, ?_⟩
   · intro c
-    simp [cost]
+    norm_num [cost]
   · intro b
     simp [cost]
   · intro b c
@@ -87,7 +87,7 @@ theorem admissible_le_cost (F : ℕ → ℕ → ℚ) (hF : Admissible F) (b c : 
     F b c ≤ cost b c := by
   rcases hF with ⟨hleft, hbottom, hstep⟩
   induction b generalizing c with
-  | zero => simpa [cost] using hleft c
+  | zero => simpa only [cost, shiftedCost_zero_left, show (2 : ℚ) - 1 = 1 by norm_num] using hleft c
   | succ b ih =>
     induction c with
     | zero => simpa [cost] using hbottom (b + 1)
@@ -247,7 +247,7 @@ theorem product_base_optimal (a d : ℚ) (ha : 18 ≤ a) (hd : 0 ≤ d)
   have h2 : (324 / 17 : ℚ) * (a - 1) ≤ a * a := by nlinarith [hpoly]
   have h3 : (a - 1) * (324 / 17 : ℚ) ≤ (a - 1) * (a * d) := by
     nlinarith [h1, h2]
-  exact (mul_le_mul_left ha1).mp h3
+  exact (mul_le_mul_iff_right₀ ha1).mp h3
 
 theorem product_base_attained :
     (18 : ℚ) + 18 / 17 = 18 * (18 / 17) ∧

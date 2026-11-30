@@ -49,7 +49,7 @@ that every worst-case recurrence tree is realized by phylogenetic input.
 
 - `docs/paper.tex` and `docs/paper.pdf`: manuscript and rendered paper.
 - `lean/BranchingTradeoff/Defs.lean`: canonical pure definitions.
-- `lean/BranchingTradeoff/Main.lean`: complete source-reviewed proof drafts.
+- `lean/BranchingTradeoff/Main.lean`: compiled recurrence proofs.
 - `lean/palomar/BranchingTradeoff/`: independent Challenge, Solution, Comparator
   configuration and v0.4 metadata.
 - `checks/evaluate.py`: exact rational recurrence table and diagonal certificates.
@@ -59,11 +59,9 @@ that every worst-case recurrence tree is realized by phylogenetic input.
 
 ## Verification status
 
-These are **reviewed, uncompiled Lean proof drafts**. Lean compilation, kernel
-replay, runtime axiom auditing, Comparator and NanoDa have not been run. The
-proved library and Solution have no admitted proofs or added axioms; only the
-independent Challenge has intentional statement placeholders. Static checks and
-exact rational computations are recorded in `VERIFICATION.md`.
+All 11 Lean targets passed the pinned build and standard axiom audit. The
+Challenge contains the intended placeholders. Comparator and NanoDa remain
+pending. `VERIFICATION.md` records the exact rational checks.
 
 No Palomar submission, acceptance, original-author endorsement, or independent
 human review is claimed. The literature audit found no earlier report of the

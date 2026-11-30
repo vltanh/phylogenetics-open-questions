@@ -2,15 +2,14 @@
 
 Project path:
 
-`blelloch2006.2-branching-literature-resolution/lean`
+`drafts/blelloch2006.2-branching-literature-resolution/lean`
 
 Challenge and Solution namespace: `BranchingTradeoffChallenge`.
 There are **11 targets**, all listed in
 `lean/palomar/BranchingTradeoff/comparator.json` and the v0.4 metadata beside it.
 `checks/theorem-map.json` supplies their paper correspondence.
 
-This is a prepared submission package, not an externally submitted or accepted
-one. Complete proof scripts have been source-reviewed but not compiled.
+All 11 Solution targets passed the pinned build and standard axiom audit.
 
 ## Local preparation
 
@@ -28,7 +27,7 @@ The flag permits an explicitly incomplete source checkpoint before rendering;
 the final archive is built without it. Archive timestamps are fixed, and the
 SHA-256 file and per-file manifest are generated alongside the archive.
 
-## Later kernel and comparator verification
+## Reproduce the Lean build
 
 ```sh
 cd lean
@@ -39,9 +38,9 @@ lake env lake comparator --config=palomar/BranchingTradeoff/comparator.json
 ```
 
 The comparator permits only `propext`, `Quot.sound`, and `Classical.choice`.
-No additional mathematical axiom is introduced. Runtime axiom output is not
-yet available. The Challenge imports only canonical pure definitions; its
-intentional statement holes are separate from the proved library and Solution.
+All 11 Solution targets depend only on that standard set. The Challenge
+imports the canonical definitions and contains the intended placeholders.
+Comparator and NanoDa remain pending.
 
 ## Attribution and scope
 

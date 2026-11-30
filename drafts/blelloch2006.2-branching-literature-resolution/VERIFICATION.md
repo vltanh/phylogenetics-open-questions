@@ -43,12 +43,11 @@ The pure definitions are shared canonically. Challenge statements contain
 intentional holes; Main and Solution contain complete proof scripts. The
 dependency pins are copied from the requested reference project.
 
-## Not executed
+## Lean build and axiom audit
 
-Lean compilation, elaboration, runtime axiom auditing, Comparator, and NanoDa
-have **not** been run. No kernel-verified status is claimed. A source review
-cannot exclude all elaboration errors. Commands for these later checks are
-provided in `SUBMISSION.md`.
+The pinned build passed. All 11 Solution targets use only standard axioms.
+Commands for the build and axiom printout are in `SUBMISSION.md`.
+Comparator and NanoDa remain pending.
 
 ## Manuscript rendering
 
