@@ -1,5 +1,7 @@
 # Palomar submission package: lin2017.5
 
+**Result status: Partial.** General arbitrary-data hardness is established; fixed-rank and ultrametric-only regression remain open.
+
 This directory follows `fischer2025-perfect.3-fixing-taxon-extremum`. The archive contains the complete question directory, including the paper, pinned Lean project, independent Challenge, Solution, metadata, checks, and license.
 
 | Field | Value |

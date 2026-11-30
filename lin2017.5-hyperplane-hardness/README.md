@@ -1,5 +1,7 @@
 # Hitting Set inside sum-distance tropical hyperplane regression
 
+**Result status: Partial.** General arbitrary-data hardness is established; fixed-rank and ultrametric-only regression remain open.
+
 **Question:** `lin2017.5`, Lin–Sturmfels–Tang–Yoshida (2017), *Convexity in Tree Spaces*, Section 6. [Original paper](https://doi.org/10.1137/16M1079841).
 
 **Result:** an explicit approximation-preserving Hitting Set reduction to the original **sum of tropical distances** objective. The minimum fitting loss is exactly the minimum hitting-set size. This establishes a complexity barrier for general Dressian/Grassmannian regression, already for finite tropical hyperplanes, which also admit an explicit Stiefel realization.
