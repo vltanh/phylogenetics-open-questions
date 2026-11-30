@@ -36,11 +36,11 @@ one-hole five-table assignments, 1,575 six-tree/deletion cases, 3,150 corrupted
 six-table cases checked against all 105 trees, all 286 counterexample triples,
 and 60 reconstructed larger trees on 7–12 taxa.
 
-The source audit checks the independent shared definitions and all twelve
+The source audit checks the independent shared definitions and all twenty
 Challenge/Solution theorem targets, module headers, file limits and absence of
 proof admissions/custom axioms in the library and Solution. Metadata is checked
 against the included official v0.4 schema and the additional Palomar provenance
-rules. The five-page PDF is rendered and visually reviewed before publication.
+rules. The seven-page PDF is rendered and visually reviewed before publication.
 
 ## Remaining validation
 
@@ -51,3 +51,27 @@ acceptance. The graph/table characterization, implementation extraction and
 machine-cost analysis have the boundaries stated in the paper and metadata.
 Historical priority remains unestablished; broader missing-pattern classification
 is still open. The new positive class is recorded as a partial advance.
+
+## Local-witness strengthening review
+
+The coordinator independently traced `WitnessMain`, `WitnessEmbeddings`,
+`WitnessAlgorithm` and `AnchorModels` against the revised paper. In particular:
+
+- Free charts agree with arbitrary clean charts by a genuine single-hole
+  six-set argument; their compatibility is derived from the local hypothesis.
+- Anchored-six completion handles extra observed nonanchor quartets using
+  two-anchor forcing witnesses, not just a complete anchored star.
+- The fill on an arbitrary five-set is compared to one actual six-completion.
+- The two-stage negative-certificate argument uses only observed quartets.
+- Pair-indexed unions recognize the support condition within O(n⁵), retaining
+  the reconstruction bound even with Θ(n⁴) holes.
+
+The new receipt records six exact anchor certificates, 3,150 forcing cases,
+630 valid and 1,260 corrupted anchored-six cases, 72 larger reconstructions,
+11 verified seven-taxon negative cases and an explicit second-stage rejection.
+The latter uses a connected hole-overlap graph spanning all eight taxa.
+All seven revised PDF pages were rendered and visually inspected by the
+authoring agent. The source audit reports 47 Lean files and 20 matching targets,
+with 428 Challenge lines, 16,916 bytes and no library/Solution proof holes.
+The official-schema and additional policy checks passed after metadata updates.
+These are source/finite checks; no Lean compiler or trusted comparator ran.

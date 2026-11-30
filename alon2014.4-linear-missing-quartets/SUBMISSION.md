@@ -18,7 +18,7 @@ and its catalogue entries.
 | Metadata | `lean/palomar/LinearQuartets/formalization.yaml` |
 | Challenge module | `LinearQuartets.Challenge` |
 | Solution module | `LinearQuartets.Solution` |
-| Targets | 12 |
+| Targets | 20 |
 | Manuscript | `docs/paper.pdf` |
 | License | `LICENSE` (Apache-2.0) |
 | Toolchain | `leanprover/lean4:v4.37.0-rc1` |
@@ -36,6 +36,7 @@ Run from the question directory (or the root of an extracted source archive):
 
 ```sh
 python checks/verify.py
+python checks/verify_witness.py
 python lean/scripts/source_audit.py
 python checks/check_submission.py
 python checks/package_submission.py --check
@@ -59,7 +60,7 @@ or checksum. A source change requires a new scoped commit and updated coordinate
 
 ## Formal boundary and remaining validation
 
-The new general completion argument, local finite certificates and their soundness, forced-fill correctness, counterexample and quadratic design are formal targets. The classical equivalence between complete quartet tables with valid five-restrictions and binary graph trees is an explicit literature dependency. Newick reconstruction, Python extraction and machine-operation counting are implementation/prose consequences, not a formal machine-cost model.
+The new general free-witness completion argument, clean-chart coherence, anchored-six and single-hole finite certificates, forced-fill correctness, strict class inclusion, counterexample and quadratic design are formal targets. There are 20 matching targets across 47 Lean files. The classical equivalence between complete quartet tables with valid five-restrictions and binary graph trees is an explicit literature dependency. Newick reconstruction, Python extraction and machine-operation counting are implementation/prose consequences, not a formal machine-cost model.
 
 Proof admissions occur only in the intentionally incomplete Challenge. The
 Solution imports the proof library, not the Challenge. The permitted standard

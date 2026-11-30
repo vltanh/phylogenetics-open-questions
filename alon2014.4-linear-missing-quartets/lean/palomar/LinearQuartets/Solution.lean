@@ -2,6 +2,8 @@ module
 public import LinearQuartets.Algorithm
 public import LinearQuartets.Counterexample
 public import LinearQuartets.Design
+public import LinearQuartets.WitnessAlgorithm
+public import LinearQuartets.WitnessExamples
 
 @[expose] public section
 namespace LinearQuartetsChallenge
@@ -72,12 +74,55 @@ theorem overlap_two_counterexample :
     (¬ ∃ Q : System 6, TreeLike Q ∧ Extends Q counterPartial) ∧
     (∀ c, counterPartial c = none ↔ c = cell6 0 ∨ c = cell6 5) ∧
     (taxa (cell6 0) ∩ taxa (cell6 5)).card = 2 := by
-  exact LinearQuartets.overlap_two_counterexample 
+  exact LinearQuartets.overlap_two_counterexample
 
 theorem quadratic_linear_design (m : ℕ) :
     (affineGround m).card = 7*m ∧ (affineHoles m).card = m*m ∧
     (∀ H ∈ affineHoles m, H.card = 4 ∧ H ⊆ affineGround m) ∧
     (∀ A ∈ affineHoles m, ∀ B ∈ affineHoles m, A ≠ B → (A ∩ B).card ≤ 1) := by
   exact LinearQuartets.quadratic_linear_design m
+
+theorem local_six_anchor_exists (P : PartialSystem 6) (hP : ThreeCompatible P)
+    (a : Fin 6) (ha : ∀ c, P c = none → a ∉ taxa c) :
+    ∃ Q : System 6, TreeLike Q ∧ Extends Q P := by
+  exact LinearQuartets.local_six_anchor_exists P hP a ha
+
+theorem witness_chart_coherent {n : ℕ} (P : PartialSystem n) (hl : LocalThree P)
+    (c : Cell n) (hp : P c = none) (x : Fin n) (hw : FreeWitness P c x)
+    (e : Scope 5 n) (he : taxa e = insert x (taxa c))
+    (f : Scope 5 n) (hf : CleanScope P f) (hcf : taxa c ⊆ taxa f)
+    (A B : System 5) (hA : TreeLike A ∧ Extends A (partialPull P e))
+    (hB : TreeLike B ∧ Extends B (partialPull P f))
+    (ca cb : Cell 5) (hca : ca.trans e = c) (hcb : cb.trans f = c) :
+    A ca = B cb := by
+  exact LinearQuartets.witness_chart_coherent P hl c hp x hw e he f hf hcf A B hA hB ca cb hca hcb
+
+theorem witness_completion_iff_local_three {n : ℕ} (hn : 5 ≤ n) (P : PartialSystem n)
+    (hP : WitnessHoles P) :
+    (∃! Q : System n, TreeLike Q ∧ Extends Q P) ↔ LocalThree P := by
+  exact LinearQuartets.witness_completion_iff_local_three hn P hP
+
+theorem witness_completion_iff_three {n : ℕ} (hn : 5 ≤ n) (P : PartialSystem n)
+    (hP : WitnessHoles P) :
+    (∃! Q : System n, TreeLike Q ∧ Extends Q P) ↔ ThreeCompatible P := by
+  exact LinearQuartets.witness_completion_iff_three hn P hP
+
+theorem clean_forced_fill_correct {n : ℕ} (P : PartialSystem n) (Q : System n)
+    (hf : CleanForcedFill P Q) :
+    (∃ R : System n, TreeLike R ∧ Extends R P) ↔ TreeLike Q := by
+  exact LinearQuartets.clean_forced_fill_correct P Q hf
+
+theorem linear_implies_witness {n : ℕ} (hn : 5 ≤ n) (P : PartialSystem n)
+    (hP : LinearHoles P) : WitnessHoles P := by
+  exact LinearQuartets.linear_implies_witness hn P hP
+
+theorem common_anchor_implies_witness {n : ℕ} (P : PartialSystem n)
+    (x : Fin n) (hx : ∀ c, P c = none → x ∉ taxa c) : WitnessHoles P := by
+  exact LinearQuartets.common_anchor_implies_witness P x hx
+
+theorem witness_class_strict :
+    WitnessHoles doubleBlockPartial ∧ ¬ LinearHoles doubleBlockPartial ∧
+    (∀ x : Fin 10, ∃ c : Cell 10, doubleBlockPartial c = none ∧ x ∈ taxa c) := by
+  exact LinearQuartets.witness_class_strict
 
 end LinearQuartetsChallenge
