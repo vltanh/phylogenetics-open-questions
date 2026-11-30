@@ -181,7 +181,9 @@ def graph_checks():
     spare = next(e for e in sorted(core.edges) if e not in marks)
     for x in labels:
         card = delete_leaf(host, x)
-        alternative = insert(card, spare, 999, x)
+        original_parent = next(iter(host.neighbours(x)))
+        alternative = insert(card, spare, original_parent, x)
+        assert alternative.vertices == host.vertices
         assert delete_leaf(alternative, x) == card
         assert not isomorphic(host, alternative, labels)
 

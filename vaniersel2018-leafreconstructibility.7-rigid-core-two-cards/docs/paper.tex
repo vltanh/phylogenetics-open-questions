@@ -10,7 +10,7 @@
 \newcommand{\fall}[2]{(#1)_{#2}}
 \title{A rigid-core test for reconstruction\\from two leaf cards}
 \author{The-Anh Vu-Le\thanks{Research and manuscript prepared with OpenAI Codex agents. Independent mathematical review is pending.}}
-\date{November 30, 2026\quad\textbf{Partial result; uncompiled Lean draft}}
+\date{November 29, 2026\quad\textbf{Partial result; uncompiled Lean draft}}
 \begin{document}\maketitle
 \begin{abstract}
 Van Iersel and Moulton asked whether almost all binary phylogenetic networks
@@ -56,7 +56,7 @@ not admit a parent of degree one or two.
 The formal coordinates are a finite set of natural-number vertex names
 and an integer arc-multiplicity function. An ordinary edge contributes one
 in each direction; a loop contributes two to the diagonal. Simplicity
-asserts symmetry, support on the vertex set, off-diagonal multiplicity at
+asserts symmetry, support on the vertex set, nonnegative multiplicities, off-diagonal multiplicity at
 most one, and zero diagonal. Intermediate subtraction is ordinary integer
 subtraction. Suppression adds an edge without merging parallel copies.
 
@@ -256,9 +256,31 @@ The usual substitution \(|\mathcal P_{3m}|=(3m-1)!!\), and the associated
 fixed-\(\ell\) limit \(\Pr(E)=1-O_\ell(q^{-1})\), are discussed in the
 research note. The submitted count keeps the pairing cardinality explicit;
 it does not assume or claim a separately proved double-factorial theorem.
-The graph-surgery source also relates the grouped stub incidences to the
-literal edge-decoration formula; it does not define an abstract
-reconstruction-preserving map as a premise.
+\begin{lemma}[Actual incidence surgery and defect inclusion]\label{lem:graph}
+For a pairing in \(E\), assign injective vertex names to the internal
+vertices and the prescribed names to its leaves. The multigraph obtained
+by grouping stubs at their named owners is literally the simultaneous
+decoration of its extracted reduced pairing. If the original graph is
+simple and the reduced graph is not, at least one marked edge is a loop
+or belongs to a parallel-edge family in the reduced graph.
+\end{lemma}
+\begin{proof}
+A paired stub contributes one to the directed incidence from its owner to
+the owner of its mate. Sum these contributions over core stubs and the
+four ports associated with each leaf and parent. Splicing replaces the
+two directed contributions of its marked edge by those of the three
+inserted edges, giving exactly the decoration formula. The vertex sets
+are also equal, including under coincident endpoint names; loops retain
+their two diagonal contributions.
+
+Injective internal names place every inserted parent outside the reduced
+core. On old core vertices the only change is removal of the marked
+edges. If every marked edge is a nonloop with multiplicity one, no loop
+or parallel defect can disappear. A nonsimple reduced graph would
+therefore leave a nonsimple original graph, a contradiction. The marked
+pairing in this argument is extracted from the original involution by
+the proved bijection, not assumed as a representation hypothesis.
+\end{proof}
 
 \begin{lemma}[Uniform marking bound]\label{lem:marking}
 Fix a pairing \(Q\) on \(2M\) stubs and a set \(D_Q\) of its unoriented
@@ -324,7 +346,7 @@ endpoints. Shared definitions and submitted statements are copied exactly
 into an independent Challenge file by the source-synchronization script.
 
 \begin{center}\small
-\begin{tabular}{p{0.36\linewidth}p{0.56\linewidth}}
+\begin{tabular}{p{0.24\linewidth}p{0.68\linewidth}}
 \toprule
 Paper result & Lean endpoint(s) in namespace \texttt{TwoCard}\\
 \midrule
@@ -334,6 +356,7 @@ Lemma~\ref{lem:decorated} & \texttt{decoration\_simple}, \texttt{decoration\_rig
 Theorem~\ref{thm:generator} & \texttt{asymmetric\_generator\_two\_cards}\\
 Theorem~\ref{thm:single} & \texttt{asymmetric\_generator\_no\_single\_card}\\
 Theorem~\ref{thm:pairing} & \texttt{original\_pairing\_bijection}, \texttt{canonical\_reduction\_fibre\_count}, \texttt{original\_event\_count}\\
+Lemma~\ref{lem:graph} & \texttt{primitive\_configuration\_graph}, \texttt{original\_graph\_eq\_decorate}, \texttt{original\_nonsimple\_core\_has\_marked\_defect}\\
 Lemma~\ref{lem:marking} & \texttt{fixed\_mark\_hit\_probability\_le}, \texttt{joint\_mark\_probability\_eq}, \texttt{joint\_mark\_probability\_le}\\
 Lemma~\ref{lem:orbit} & \texttt{orbit\_bad\_probability\_identity}, \texttt{orbit\_bad\_probability\_le}, \texttt{orbit\_probability\_tendsto\_zero}\\
 \bottomrule

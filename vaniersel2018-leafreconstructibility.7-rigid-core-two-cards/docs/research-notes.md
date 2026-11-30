@@ -1,8 +1,8 @@
 # Two-card reconstruction: mathematical checkpoint
 
-This is a research checkpoint, not a completed formalization or submission.
+**Superseded exploratory checkpoint. Question-level status: Partial.** The completed finite claims and their exact scope are in `paper.tex`; the candidate asymptotic route and remaining gaps are in `asymptotic-research-note.md`. No almost-all theorem is claimed by this package.
 
-## Proposed result
+## Candidate statement, not established by this package
 
 Fix a leaf set X with l >= 3. Among the isomorphism classes of binary
 phylogenetic networks on X with reticulation number r, choose uniformly.
@@ -56,7 +56,7 @@ exactly the four classes above. This is a diagnostic check, not the proof.
 
 Simplicity is included to avoid silently treating parallel-edge permutations
 as trivial automorphisms. A broader incidence-rigidity version should also
-hold, but it is not needed for the asymptotic theorem.
+hold, but it is not needed for the proposed asymptotic application.
 
 A useful sufficient condition is an asymmetric simple cubic generator G
 with distinct generator edges carrying all leaves. Removing two leaves

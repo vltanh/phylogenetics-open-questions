@@ -26,6 +26,11 @@ noncomputable def markedName {Core : Type*} (S : Finset ℕ)
   classical
   exact if h : x∈S then owner (M.ends (⟨x,h⟩,b)) else 0
 
+noncomputable def parentName {Internal : Type*} (S : Finset ℕ)
+    (p : S↪Internal) (internalName : Internal→ℕ) (x : ℕ) : ℕ := by
+  classical
+  exact if h : x∈S then internalName (p ⟨x,h⟩) else 0
+
 def originalOwner {Internal Label : Type*}
     (internalName : Internal→ℕ) (leafName : Label→ℕ) :
     OriginalStubs Internal Label → ℕ
@@ -288,7 +293,7 @@ theorem original_owner_chart {Internal Label : Type*}
 /-- Original pairing transport respects the actual grouping into graph
 vertices, rather than only its abstract set of stubs. -/
 theorem original_graph_transport {Internal Label : Type*}
-    [Fintype Internal] [Fintype Label]
+    [Fintype Internal] [Fintype Label] [DecidableEq Internal]
     {p : Label↪Internal} {κ : Label→Fin 3} (A : OriginalAt p κ)
     (internalName : Internal→ℕ) (leafName : Label→ℕ) :
     pairingGraph A.pairing (originalOwner internalName leafName) =
@@ -305,5 +310,167 @@ theorem original_graph_transport {Internal Label : Type*}
     funext s
     exact original_owner_chart p κ internalName leafName s
   rw [howner]
+
+@[simp] theorem parentName_at {Internal : Type*} (S : Finset ℕ)
+    (p : S↪Internal) (internalName : Internal→ℕ) (i : S) :
+    parentName S p internalName i.1=internalName (p i) := by
+  simp [parentName,i.2]
+
+/-- The full original-stub graph identity.  The reduced pairing and
+endpoints are extracted from the original pairing, not supplied as a
+geometric reconstruction premise. -/
+theorem original_graph_eq_decorate {Internal : Type*} [Fintype Internal]
+    [DecidableEq Internal] (S : Finset ℕ)
+    {p : S↪Internal} {κ : S→Fin 3} (A : OriginalAt p κ)
+    (internalName : Internal→ℕ) :
+    pairingGraph A.pairing (originalOwner internalName (fun i : S => i.1)) =
+      decorate
+        (pairingGraph A.toRegular.reduce.pairing
+          (fun c : StubCore p => internalName c.1.1)) S
+        (markedName S A.toRegular.reduce (fun c : StubCore p => internalName c.1.1) false)
+        (markedName S A.toRegular.reduce (fun c : StubCore p => internalName c.1.1) true)
+        (parentName S p internalName) := by
+  classical
+  let owner := fun c : StubCore p => internalName c.1.1
+  let parent := fun i : S => internalName (p i)
+  let leaf := fun i : S => i.1
+  calc
+    _ = pairingGraph A.toRegular.pairing (spliceOwner owner parent leaf) :=
+      original_graph_transport A internalName leaf
+    _ = pairingGraph A.toRegular.reduce.splice.pairing (spliceOwner owner parent leaf) :=
+      congrArg (fun R : RegularSplice (StubCore p) S =>
+        pairingGraph R.pairing (spliceOwner owner parent leaf)) A.toRegular.splice_reduce.symm
+    _ = _ := by
+      have hparent : (fun i : S => parentName S p internalName i.1)=parent := by
+        funext i
+        exact parentName_at S p internalName i
+      have h := splice_graph_eq_decorate S A.toRegular.reduce owner (parentName S p internalName)
+      rw [hparent] at h
+      exact h
+
+/-- On old vertices all added incidences vanish; only the selected core
+edges are removed. Parallel multiplicity is retained in the equation. -/
+theorem splice_arc_on_core {Core Label : Type*} [Fintype Core] [Fintype Label]
+    (M : MarkedPairing Core Label) (owner : Core→ℕ) (parent leaf : Label→ℕ)
+    (hf : ∀ i, parent i∉(pairingGraph M.pairing owner).vertices)
+    (u v : ℕ) (hu : u∈(pairingGraph M.pairing owner).vertices)
+    (hv : v∈(pairingGraph M.pairing owner).vertices) :
+    (pairingGraph M.splice.pairing (spliceOwner owner parent leaf)).arc u v =
+      (pairingGraph M.pairing owner).arc u v-
+        ∑ i : Label, edge (owner (M.ends (i,false))) (owner (M.ends (i,true))) u v := by
+  have hup : ∀ i, u≠parent i := fun i h => hf i (h ▸ hu)
+  have hvp : ∀ i, v≠parent i := fun i h => hf i (h ▸ hv)
+  rw [splice_arc_identity]
+  have hterm : ∀ i,
+      (-edge (owner (M.ends (i,false))) (owner (M.ends (i,true))) u v+
+        edge (owner (M.ends (i,false))) (parent i) u v+
+        edge (parent i) (owner (M.ends (i,true))) u v+
+        edge (parent i) (leaf i) u v) =
+      -edge (owner (M.ends (i,false))) (owner (M.ends (i,true))) u v := by
+    intro i
+    simp [edge,delta,hup i,hvp i]
+  simp_rw [hterm]
+  rw [Finset.sum_neg_distrib]
+  ring
+
+private theorem nonloop_edge_diagonal (a b u : ℕ) (hab : a≠b) : edge a b u u=0 := by
+  by_cases ha : u=a <;> by_cases hb : u=b <;> simp_all [edge,delta]
+
+private theorem safe_edge_off_bad_pair {C : Graph} (hs : Symmetric C)
+    (a b u v : ℕ) (hab : a≠b) (hsafe : C.arc a b≤1) (hbad : 2≤C.arc u v) :
+    edge a b u v=0 := by
+  by_cases hua : u=a <;> by_cases hub : u=b <;>
+    by_cases hva : v=a <;> by_cases hvb : v=b
+  all_goals
+    simp_all [edge,delta]
+    <;> linarith [hs a b]
+
+/-- Any defect removed by a simple splice must have been among the marked
+core edges: a loop, or an edge in a parallel family. -/
+theorem nonsimple_core_has_marked_defect {Core Label : Type*}
+    [Fintype Core] [Fintype Label]
+    (M : MarkedPairing Core Label) (owner : Core→ℕ) (parent leaf : Label→ℕ)
+    (hf : ∀ i, parent i∉(pairingGraph M.pairing owner).vertices)
+    (hs : Simple (pairingGraph M.splice.pairing (spliceOwner owner parent leaf)))
+    (hn : ¬Simple (pairingGraph M.pairing owner)) : ∃ i, MarkedDefect M owner i := by
+  classical
+  by_contra hnone
+  have hsafe : ∀ i, owner (M.ends (i,false))≠owner (M.ends (i,true)) ∧
+      (pairingGraph M.pairing owner).arc
+        (owner (M.ends (i,false))) (owner (M.ends (i,true)))≤1 := by
+    intro i
+    have hi : ¬MarkedDefect M owner i := fun h => hnone ⟨i,h⟩
+    unfold MarkedDefect at hi
+    push_neg at hi
+    exact ⟨hi.1,by omega⟩
+  have hcS := pairingGraph_supported M.pairing owner
+  have hcY := pairingGraph_symmetric M.pairing owner
+  have hcN := pairingGraph_nonnegative M.pairing owner
+  apply hn
+  refine ⟨hcS,hcY,?_,?_⟩
+  · intro u v
+    refine ⟨hcN u v,?_⟩
+    by_cases hu : u∈(pairingGraph M.pairing owner).vertices
+    · by_cases hv : v∈(pairingGraph M.pairing owner).vertices
+      · by_contra hb
+        have hbad : 2≤(pairingGraph M.pairing owner).arc u v := by omega
+        have hz : (∑ i : Label,
+            edge (owner (M.ends (i,false))) (owner (M.ends (i,true))) u v)=0 := by
+          apply Finset.sum_eq_zero
+          intro i _
+          exact safe_edge_off_bad_pair hcY _ _ _ _ (hsafe i).1 (hsafe i).2 hbad
+        have h := splice_arc_on_core M owner parent leaf hf u v hu hv
+        rw [hz,sub_zero] at h
+        have hbnd := (hs.2.2.1 u v).2
+        linarith
+      · rw [hcS u v (Or.inr hv)]
+        norm_num
+    · rw [hcS u v (Or.inl hu)]
+      norm_num
+  · intro u
+    by_cases hu : u∈(pairingGraph M.pairing owner).vertices
+    · have hz : (∑ i : Label,
+          edge (owner (M.ends (i,false))) (owner (M.ends (i,true))) u u)=0 := by
+        apply Finset.sum_eq_zero
+        intro i _
+        exact nonloop_edge_diagonal _ _ _ (hsafe i).1
+      have h := splice_arc_on_core M owner parent leaf hf u u hu hu
+      rw [hz,sub_zero,hs.2.2.2] at h
+      exact h.symm
+    · exact hcS u u (Or.inl hu)
+
+theorem parent_name_fresh {Internal Label : Type*}
+    [Fintype Internal] [Fintype Label] [DecidableEq Internal]
+    (p : Label↪Internal) (Q : Pairing (StubCore p))
+    (internalName : Internal↪ℕ) (i : Label) :
+    internalName (p i)∉
+      (pairingGraph Q (fun c : StubCore p => internalName c.1.1)).vertices := by
+  classical
+  intro h
+  obtain ⟨c,_,hc⟩ := Finset.mem_image.mp h
+  have he : c.1.1=p i := internalName.injective hc
+  exact c.1.2 ⟨i,he.symm⟩
+
+/-- The finite simplicity defect statement for literal original stubs. -/
+theorem original_nonsimple_core_has_marked_defect {Internal Label : Type*}
+    [Fintype Internal] [Fintype Label] [DecidableEq Internal]
+    {p : Label↪Internal} {κ : Label→Fin 3} (A : OriginalAt p κ)
+    (internalName : Internal↪ℕ) (leafName : Label→ℕ)
+    (hs : Simple (pairingGraph A.pairing (originalOwner internalName leafName)))
+    (hn : ¬Simple (pairingGraph A.toRegular.reduce.pairing
+      (fun c : StubCore p => internalName c.1.1))) :
+    ∃ i, MarkedDefect A.toRegular.reduce
+      (fun c : StubCore p => internalName c.1.1) i := by
+  classical
+  let owner := fun c : StubCore p => internalName c.1.1
+  let parent := fun i => internalName (p i)
+  have he := original_graph_transport A internalName leafName
+  rw [he] at hs
+  have hs' : Simple (pairingGraph A.toRegular.reduce.splice.pairing
+      (spliceOwner owner parent leafName)) := by
+    rw [A.toRegular.splice_reduce]
+    exact hs
+  exact nonsimple_core_has_marked_defect A.toRegular.reduce owner parent leafName
+    (fun i => parent_name_fresh p A.toRegular.reduce.pairing internalName i) hs' hn
 
 end TwoCard
