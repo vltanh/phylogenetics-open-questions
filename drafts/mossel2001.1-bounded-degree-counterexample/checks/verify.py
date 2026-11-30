@@ -125,9 +125,7 @@ def main():
         "palomar_statements_match": len(cfg["theorem_names"]),
         "shared_definitions_match": True,
         "library_or_solution_holes": 0,
-        "lean_compiled": False,
-        "kernel_axiom_audit_run": False,
-        "comparator_run": False
+        "lean_check": "run separately with lake build"
     }, indent=2))
 
 

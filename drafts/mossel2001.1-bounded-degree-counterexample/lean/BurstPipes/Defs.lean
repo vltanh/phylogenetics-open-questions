@@ -67,10 +67,10 @@ noncomputable def reset (π : Law A) (α : ℝ) (hα : 0 ≤ α) (hα' : α ≤ 
     simp only [resetMass, Finset.sum_add_distrib, ← Finset.mul_sum, π.total]
     simp
 
-noncomputable def chain (π : Law A) (λ : ℝ) (hλ : 0 ≤ λ) (hλ' : λ ≤ 1) :
+noncomputable def chain (π : Law A) (retention : ℝ) (hRetention : 0 ≤ retention) (hRetention' : retention ≤ 1) :
     ℕ → A → Law A
   | 0, x => point x
-  | n + 1, x => mix (chain π λ hλ hλ' n x) (reset π λ hλ hλ')
+  | n + 1, x => mix (chain π retention hRetention hRetention' n x) (reset π retention hRetention hRetention')
 
 end Channels
 
@@ -108,9 +108,9 @@ noncomputable def productRows (K : A → Law A) : (n : ℕ) → Word A n → Law
 
 /-- The leaf law after `n` independent pipes of length `ell`, with an arbitrary joint
 law for their heads. The heads need not be independent. -/
-noncomputable def pipeObservation (π : Law A) (λ : ℝ) (hλ : 0 ≤ λ) (hλ' : λ ≤ 1)
+noncomputable def pipeObservation (π : Law A) (retention : ℝ) (hRetention : 0 ≤ retention) (hRetention' : retention ≤ 1)
     (n ell : ℕ) (w : Law (Word A n)) : Law (Word A n) :=
-  mix w (productRows (chain π λ hλ hλ' ell) n)
+  mix w (productRows (chain π retention hRetention hRetention' ell) n)
 
 end Products
 

@@ -30,18 +30,12 @@ The following checks were completed in the preparation environment:
    SHA-256, with an archive checksum and contents manifest. These checks do not
    execute Lean or establish Palomar acceptance.
 
-## Explicitly not run
+## Lean build and axiom audit
 
-No Lean compilation, axiom-dependency audit, Palomar comparator or NanoDa check
-was run. The user requested a verified draft without compilation, so this
-package reports source review and exact checks rather than kernel verification.
-Absence of textual proof holes is not proof of successful elaboration.
-
-The comparator configuration permits only `propext`, `Quot.sound` and
-`Classical.choice`, and `scripts/Audit.lean` names every submitted declaration.
-These are verification inputs awaiting execution, not evidence that an audit
-has passed. The pinned toolchain/dependency files are copied from the requested
-reference project, with only project naming changed.
+The pinned build and axiom audit passed for all six Solution targets.
+`scripts/Audit.lean` prints dependencies for both the library lemmas and
+their Solution counterparts. The audit found only `propext`, `Quot.sound`
+and `Classical.choice`. Comparator and NanoDa remain pending.
 
 ## Formal correspondence and boundary
 
@@ -73,7 +67,7 @@ python3 checks/verify.py
 python3 lean/scripts/sync_challenge_defs.py --check
 ```
 
-Future kernel checks, from `lean/`:
+Reproduce the build and axiom audit from `lean/`
 
 ```sh
 lake exe cache get
@@ -91,7 +85,7 @@ registration was incomplete. The source is ordinary portable LaTeX.
 
 - Exact/check-package output: `checks/results.json`.
 - Mathematical status: **Claimed**; external independent review pending.
-- Formal verification status: **source-reviewed draft, uncompiled**.
+- Formal verification status: **pinned build and six-target axiom audit passed**.
 - PDF visual review: all six pages inspected after rendering with Poppler;
   equations, theorem statements, the correspondence table and references are
   legible and unclipped.

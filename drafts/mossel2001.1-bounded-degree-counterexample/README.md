@@ -13,10 +13,8 @@ reconstruction on the regular binary tree for sufficiently asymmetric binary
 channels and for sufficiently large symmetric alphabets. Thus both proposed
 extensions fail, even with parameter cutoffs allowed to depend on the whole tree.
 
-The mathematical result is **Claimed**, pending external review. The Lean files
-are a source-reviewed draft with proof bodies and no library/Solution holes;
-**Lean has not been compiled**, and neither the kernel axiom audit nor Palomar's
-comparator has been run. Do not describe these files as kernel verified.
+The mathematical result is **Claimed**. All six Lean targets passed the pinned
+build and standard axiom audit. Comparator and NanoDa remain pending.
 
 ## The construction and proof
 

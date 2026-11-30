@@ -65,10 +65,10 @@ noncomputable def reset (π : Law A) (α : ℝ) (hα : 0 ≤ α) (hα' : α ≤ 
     simp only [resetMass, Finset.sum_add_distrib, ← Finset.mul_sum, π.total]
     simp
 
-noncomputable def chain (π : Law A) (λ : ℝ) (hλ : 0 ≤ λ) (hλ' : λ ≤ 1) :
+noncomputable def chain (π : Law A) (retention : ℝ) (hRetention : 0 ≤ retention) (hRetention' : retention ≤ 1) :
     ℕ → A → Law A
   | 0, x => point x
-  | n + 1, x => mix (chain π λ hλ hλ' n x) (reset π λ hλ hλ')
+  | n + 1, x => mix (chain π retention hRetention hRetention' n x) (reset π retention hRetention hRetention')
 
 end Channels
 
@@ -106,9 +106,9 @@ noncomputable def productRows (K : A → Law A) : (n : ℕ) → Word A n → Law
 
 /-- The leaf law after `n` independent pipes of length `ell`, with an arbitrary joint
 law for their heads. The heads need not be independent. -/
-noncomputable def pipeObservation (π : Law A) (λ : ℝ) (hλ : 0 ≤ λ) (hλ' : λ ≤ 1)
+noncomputable def pipeObservation (π : Law A) (retention : ℝ) (hRetention : 0 ≤ retention) (hRetention' : retention ≤ 1)
     (n ell : ℕ) (w : Law (Word A n)) : Law (Word A n) :=
-  mix w (productRows (chain π λ hλ hλ' ell) n)
+  mix w (productRows (chain π retention hRetention hRetention' ell) n)
 
 end Products
 
@@ -135,10 +135,10 @@ open BurstPipes Filter
 variable {A : Type*} [Fintype A] [DecidableEq A]
 
 theorem pipe_observations_tv_sq (π : Law A) (hπ : ∀ x, 0 < π.mass x)
-    {λ : ℝ} (hλ : 0 ≤ λ) (hλ' : λ ≤ 1) (n ell : ℕ)
+    {retention : ℝ} (hRetention : 0 ≤ retention) (hRetention' : retention ≤ 1) (n ell : ℕ)
     (u v : Law (Word A n)) :
-    tv (pipeObservation π λ hλ hλ' n ell u) (pipeObservation π λ hλ hλ' n ell v) ^ 2 ≤
-      4 * n * stationaryCost π * λ ^ (2 * ell) := by
+    tv (pipeObservation π retention hRetention hRetention' n ell u) (pipeObservation π retention hRetention hRetention' n ell v) ^ 2 ≤
+      4 * n * stationaryCost π * retention ^ (2 * ell) := by
   sorry
 
 theorem phase_level_bound (s h t : ℕ) (ht : t ≤ 4 * h) :
@@ -152,19 +152,19 @@ theorem budget_step (j : ℕ) : budget (j + 1) = budget j * ratio ^ burst j := b
   sorry
 
 theorem stage_tv_bound (π : Law A) (hπ : ∀ x, 0 < π.mass x)
-    {λ : ℝ} (hλ : 0 ≤ λ) (hλ' : λ ≤ 1) (hλθ : λ ≤ theta) (j : ℕ)
+    {retention : ℝ} (hRetention : 0 ≤ retention) (hRetention' : retention ≤ 1) (hRetentionθ : retention ≤ theta) (j : ℕ)
     (u v : Law (Word A (pipeCount j))) :
-    tv (pipeObservation π λ hλ hλ' (pipeCount j) (pipeLength j) u)
-      (pipeObservation π λ hλ hλ' (pipeCount j) (pipeLength j) v) ^ 2 ≤
+    tv (pipeObservation π retention hRetention hRetention' (pipeCount j) (pipeLength j) u)
+      (pipeObservation π retention hRetention hRetention' (pipeCount j) (pipeLength j) v) ^ 2 ≤
         4 * stationaryCost π * budget j := by
   sorry
 
 theorem stage_tv_tendsto_zero (π : Law A) (hπ : ∀ x, 0 < π.mass x)
-    {λ : ℝ} (hλ : 0 ≤ λ) (hλ' : λ ≤ 1) (hλθ : λ ≤ theta)
+    {retention : ℝ} (hRetention : 0 ≤ retention) (hRetention' : retention ≤ 1) (hRetentionθ : retention ≤ theta)
     (u v : (j : ℕ) → Law (Word A (pipeCount j))) :
     Tendsto (fun j =>
-      tv (pipeObservation π λ hλ hλ' (pipeCount j) (pipeLength j) (u j))
-        (pipeObservation π λ hλ hλ' (pipeCount j) (pipeLength j) (v j)))
+      tv (pipeObservation π retention hRetention hRetention' (pipeCount j) (pipeLength j) (u j))
+        (pipeObservation π retention hRetention hRetention' (pipeCount j) (pipeLength j) (v j)))
       atTop (nhds 0) := by
   sorry
 

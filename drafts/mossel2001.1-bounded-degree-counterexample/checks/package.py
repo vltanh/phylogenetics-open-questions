@@ -38,7 +38,7 @@ digest = hashlib.sha256(ARCHIVE.read_bytes()).hexdigest()
 (OUT / "SHA256SUMS").write_text(f"{digest}  {ARCHIVE.name}\n")
 (OUT / "CONTENTS.json").write_text(json.dumps({
     "archive": ARCHIVE.name, "sha256": digest, "file_count": len(files),
-    "files": manifest, "lean_compiled": False, "comparator_run": False,
+    "files": manifest,
 }, indent=2) + "\n")
 with zipfile.ZipFile(ARCHIVE) as archive:
     assert archive.testzip() is None

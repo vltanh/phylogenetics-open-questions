@@ -22,7 +22,6 @@ result = {
     "schema_git_blob": "19f4a46a1bc0e4798dca7bcb7ed57281b1c8c996",
     "schema_sha256": hashlib.sha256(SCHEMA.read_bytes()).hexdigest(),
     "errors": [{"path": list(error.path), "message": error.message} for error in errors],
-    "compilation_or_comparator_performed": False,
 }
 print(json.dumps(result, indent=2))
 raise SystemExit(bool(errors))

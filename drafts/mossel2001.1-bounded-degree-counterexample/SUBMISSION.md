@@ -36,15 +36,9 @@ per-file manifest `submission/CONTENTS.json`. Rebuild it with
 content hash. The archive contains the Lean project, dependency pins, manuscript,
 checks, metadata, schema and license, under this question directory's name.
 
-The source files contain complete draft proof
-bodies, but no Lean compilation, axiom audit, or comparator check has been run.
-Do not represent this package as accepted by Palomar or kernel verified.
-
-Completed checks are recorded in `../checks/results.json` and
-`../VERIFICATION.md`. Before a submission that requires verified artifacts,
-run the build, audit and comparator commands in the README and review the
-formal-scope boundary. The `proved` entries in the registry metadata mean that
-proof bodies have been supplied, not that a successful build has been observed.
+The pinned Lean build and standard axiom audit passed for all six Solution
+targets. Comparator and NanoDa remain pending. `checks/results.json` and
+`VERIFICATION.md` record the checks and formal scope.
 
 The official v0.4 metadata schema validation passes with zero errors. See
 `checks/metadata-results.json` and `checks/ALIGNMENT.md` for the schema pin,

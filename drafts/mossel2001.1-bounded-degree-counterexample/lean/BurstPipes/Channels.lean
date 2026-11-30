@@ -34,10 +34,10 @@ theorem reset_comp (π : Law A) {α β : ℝ} (hα : 0 ≤ α) (hα' : α ≤ 1)
   unfold resetMass
   ring
 
-theorem chain_eq_reset (π : Law A) {λ : ℝ} (hλ : 0 ≤ λ) (hλ' : λ ≤ 1)
+theorem chain_eq_reset (π : Law A) {retention : ℝ} (hRetention : 0 ≤ retention) (hRetention' : retention ≤ 1)
     (n : ℕ) (x : A) :
-    chain π λ hλ hλ' n x =
-      reset π (λ ^ n) (pow_nonneg hλ n) (pow_le_one₀ hλ hλ') x := by
+    chain π retention hRetention hRetention' n x =
+      reset π (retention ^ n) (pow_nonneg hRetention n) (pow_le_one₀ hRetention hRetention') x := by
   induction n with
   | zero => simpa only [chain, pow_zero] using (reset_one π x).symm
   | succ n ih =>
@@ -87,7 +87,7 @@ theorem reset_hsq_le (π : Law A) (hπ : ∀ x, 0 < π.mass x)
 theorem productRows_hsq_le (π : Law A) (K : A → Law A) (D : ℝ)
     (hK : ∀ x, hsq (K x) π ≤ D) (n : ℕ) (x : Word A n) :
     hsq (productRows K n x) (productLaw π n) ≤ n * D := by
-  induction n generalizing x with
+  induction n with
   | zero => simp [productRows, productLaw, hsq]
   | succ n ih =>
     calc
@@ -98,33 +98,33 @@ theorem productRows_hsq_le (π : Law A) (K : A → Law A) (D : ℝ)
 
 /-- Lemma 2.3: a uniform bound for one arbitrary, possibly correlated head law. -/
 theorem pipe_observation_l1_sq (π : Law A) (hπ : ∀ x, 0 < π.mass x)
-    {λ : ℝ} (hλ : 0 ≤ λ) (hλ' : λ ≤ 1) (n ell : ℕ)
+    {retention : ℝ} (hRetention : 0 ≤ retention) (hRetention' : retention ≤ 1) (n ell : ℕ)
     (w : Law (Word A n)) :
-    l1 (pipeObservation π λ hλ hλ' n ell w) (productLaw π n) ^ 2 ≤
-      4 * n * stationaryCost π * λ ^ (2 * ell) := by
+    l1 (pipeObservation π retention hRetention hRetention' n ell w) (productLaw π n) ^ 2 ≤
+      4 * n * stationaryCost π * retention ^ (2 * ell) := by
   apply l1_sq_mix_le
   intro x
-  have hK : ∀ a, hsq (chain π λ hλ hλ' ell a) π ≤ stationaryCost π * (λ ^ ell) ^ 2 := by
+  have hK : ∀ a, hsq (chain π retention hRetention hRetention' ell a) π ≤ stationaryCost π * (retention ^ ell) ^ 2 := by
     intro a
     rw [chain_eq_reset]
     exact reset_hsq_le π hπ _ _ a
   have hp := productRows_hsq_le π _ _ hK n x
-  have hl := l1_sq_le_four_hsq (productRows (chain π λ hλ hλ' ell) n x) (productLaw π n)
-  have he : (λ ^ ell) ^ 2 = λ ^ (2 * ell) := by rw [← pow_mul, Nat.mul_comm]
+  have hl := l1_sq_le_four_hsq (productRows (chain π retention hRetention hRetention' ell) n x) (productLaw π n)
+  have he : (retention ^ ell) ^ 2 = retention ^ (2 * ell) := by rw [← pow_mul, Nat.mul_comm]
   rw [he] at hp
   nlinarith
 
 /-- Theorem 2.4: terminal pipes erase arbitrary correlations among their heads. -/
 theorem pipe_observations_tv_sq (π : Law A) (hπ : ∀ x, 0 < π.mass x)
-    {λ : ℝ} (hλ : 0 ≤ λ) (hλ' : λ ≤ 1) (n ell : ℕ)
+    {retention : ℝ} (hRetention : 0 ≤ retention) (hRetention' : retention ≤ 1) (n ell : ℕ)
     (u v : Law (Word A n)) :
-    tv (pipeObservation π λ hλ hλ' n ell u) (pipeObservation π λ hλ hλ' n ell v) ^ 2 ≤
-      4 * n * stationaryCost π * λ ^ (2 * ell) := by
-  let P := pipeObservation π λ hλ hλ' n ell u
-  let Q := pipeObservation π λ hλ hλ' n ell v
+    tv (pipeObservation π retention hRetention hRetention' n ell u) (pipeObservation π retention hRetention hRetention' n ell v) ^ 2 ≤
+      4 * n * stationaryCost π * retention ^ (2 * ell) := by
+  let P := pipeObservation π retention hRetention hRetention' n ell u
+  let Q := pipeObservation π retention hRetention hRetention' n ell v
   let R := productLaw π n
-  have hu := pipe_observation_l1_sq π hπ hλ hλ' n ell u
-  have hv := pipe_observation_l1_sq π hπ hλ hλ' n ell v
+  have hu := pipe_observation_l1_sq π hπ hRetention hRetention' n ell u
+  have hv := pipe_observation_l1_sq π hπ hRetention hRetention' n ell v
   change l1 P R ^ 2 ≤ _ at hu
   change l1 Q R ^ 2 ≤ _ at hv
   have ht : l1 P Q ≤ l1 P R + l1 Q R := by

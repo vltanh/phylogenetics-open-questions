@@ -84,9 +84,10 @@ theorem budget_geometric (j : ℕ) : budget j ≤ budget 0 * ratio ^ j := by
         mul_le_mul_of_nonneg_right ih ratio_nonneg
       _ = budget 0 * ratio ^ (j + 1) := by rw [pow_succ]; ring
 
+set_option maxRecDepth 2048 in
 theorem budget_tendsto_zero : Tendsto budget atTop (nhds 0) := by
   have hpow : Tendsto (fun j : ℕ => ratio ^ j) atTop (nhds 0) :=
-    tendsto_pow_atTop_nhds_zero_of_lt_one ratio_nonneg ratio_lt_one
+    tendsto_pow_atTop_nhds_zero_of_lt_one (𝕜 := ℝ) ratio_nonneg ratio_lt_one
   have hupper : Tendsto (fun j : ℕ => budget 0 * ratio ^ j) atTop (nhds 0) := by
     simpa using tendsto_const_nhds.mul hpow
   exact squeeze_zero budget_nonneg budget_geometric hupper

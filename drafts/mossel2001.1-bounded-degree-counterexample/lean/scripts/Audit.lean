@@ -1,9 +1,4 @@
-import all BurstPipes.Defs
-import all BurstPipes.Finite
-import all BurstPipes.Channels
-import all BurstPipes.Geometry
-import all BurstPipes.Main
-import all BurstPipes.Solution
+import BurstPipes.Solution
 
 #print axioms BurstPipes.pipe_observations_tv_sq
 #print axioms BurstPipes.phase_level_bound
