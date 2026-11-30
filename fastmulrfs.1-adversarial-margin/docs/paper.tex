@@ -1,0 +1,185 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,longtable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\C}{\mathcal C}
+\newcommand{\sco}{\operatorname{sc}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\title{Adversarial stability of FastMulRFS\\and a missing information condition}
+\author{The-Anh Vu-Le}
+\date{Research draft, November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Molloy and Warnow conjectured that FastMulRFS remains statistically consistent when adversarial gene duplication and loss has sufficiently low probability. We prove an explicit answer for independent identically distributed families: if a complete compressed true tree has probability $p$ and an adversarial family has probability $q<p$, the probability of an incorrect output is at most $(1-p-q+2\sqrt{pq})^m$ for $q>0$, and at most $(1-p)^m$ for $q=0$. There is no factor for the number of candidate topologies or species. A weighted deterministic strengthening permits the true splits to be witnessed by different complete families. A product bound handles independent nonidentical genes. We also give a duplication-only counterexample to the unrestricted no-common-mechanism consistency claim: every gene has positive no-event probability, yet the chance that all compressed inputs are stars remains at least $1/2$. Thus an accumulating-information condition is necessary. The Lean development is a source-reviewed, uncompiled proof draft; its finite-law model and theorem scope are stated explicitly.
+\end{abstract}
+
+\section{Question, model, and scope}
+Question \texttt{fastmulrfs.1} records Conjecture 7 of Molloy and Warnow \cite{MW}. The intended target is the actual FastMulRFS objective, including missing species and its constrained search space. The source's generic model permits a different duplication and loss probability for each gene and species edge, with each such probability strictly below one. Theorem 6 of that paper infers consistency in the absence of adversarial events from positive no-event probabilities. For a nonidentical sequence, positivity alone does not justify that inference. Our positive result specifies sufficient signal and independence assumptions, and our final example addresses that distinction directly.
+
+Fix a binary unrooted species tree $T_*$ on $n\ge4$ taxa. Write $A=\C(T_*)$ for its internal splits. A candidate binary species tree $T$ has split set $B$ of the same cardinality $n-3$. A compressed family $H_i$ can be unresolved and can have a proper subset $R_i$ of the species. Let $\rho_i$ restrict both blocks of a split to $R_i$. Its score is
+\[
+ s_i(B)=|\rho_i(B)\cap H_i|,\qquad Q(B)=\sum_i w_i s_i(B),\quad w_i\ge0.
+\]
+Restriction may create trivial or empty-block splits; these are absent from $H_i$ and contribute zero. Internal splits of a restricted tree are exactly the nontrivial images. Trivial splits contribute the same constant to every binary candidate and can be discarded. Thus this is the score of the published multree-to-single-copy reduction (\cite{MW}, Theorem 2), rather than a new weighted-copy objective. The weights are an optional deterministic extension; the statistical results use $w_i=1$.
+
+A family is \emph{compatible} when $H_i\subseteq\rho_i(A)$ and \emph{adversarial} otherwise. A \emph{full witness} has all taxa and $H_i=A$. A \emph{split witness} for $s\in A$ is a complete compatible family containing $s$. Let $C$, $D$, and $W_s$ be, respectively, the total full-witness weight, adversarial weight, and split-witness weight. FastMulRFS maximizes $Q$ over a split-constrained set of binary trees. Its prescribed search space includes every split of every complete compressed family \cite{MW,VW}; it may include additional splits. We use this inclusion, not convergence of the allowed splits to $A$.
+
+All new arguments are about the exact finite split representation. They hold for arbitrary equal-cardinality split systems and arbitrary restriction maps, hence in particular for tree splits and taxon restriction. The tree-to-split representation and the published optimization/reduction guarantees are cited background. We do not reimplement the FastRFS dynamic program or claim a new running-time result.
+
+\section{A dimension-free deterministic certificate}
+\begin{lemma}[Restriction and influence]\label{lem:influence}
+For finite sets $A,B,H$ and any map $\rho$,
+\[
+ |\rho(B)\setminus\rho(A)|\le |B\setminus A|,\qquad
+ |\rho(B)\cap H|-|\rho(A)\cap H|\le |B\setminus A|.
+\]
+A compatible family has $s_i(A)\ge s_i(B)$. A full witness has $s_i(A)-s_i(B)=|A\setminus B|$.
+\end{lemma}
+\begin{proof}
+Every element of $\rho(B)\setminus\rho(A)$ has a preimage in $B\setminus A$, so the image of the latter set covers the former. Any split contributing to the score of $B$ but not that of $A$ lies in this image difference. If $H\subseteq\rho(A)$, $A$ receives every available unit of score. For a full witness, the gap is $|A|-|A\cap B|=|A\setminus B|$.
+\end{proof}
+
+\begin{theorem}[Weighted profile margin]\label{thm:full}
+Let $d=|A\setminus B|=|B\setminus A|$. Every profile satisfies
+\[
+ Q(A)-Q(B)\ \ge\ d(C-D).
+\]
+If $C>D$, $A$ is the unique optimum over all equal-cardinality candidates. For the published FastMulRFS search-space rule, $A$ is available, so the returned tree is $T_*$.
+\end{theorem}
+\begin{proof}
+A full witness contributes $d$, a compatible non-witness contributes at least zero, and any adversarial family contributes at least $-d$, by Lemma~\ref{lem:influence}. Multiply by the nonnegative weights and sum. A distinct equal-cardinality set has $d>0$. Moreover $C>D\ge0$ supplies at least one positive-weight full witness, whose splits place $A$ in the allowed set. An exact constrained optimizer therefore cannot select a different tree.
+\end{proof}
+
+The bound depends on the number of differing splits, rather than the total number of species. In particular one adversarial family cannot outweigh a full witness against any single rival, even when that family has missing taxa or arbitrarily many original gene copies.
+
+\begin{theorem}[Splitwise certificate]\label{thm:split}
+For every candidate $B$,
+\[
+ Q(A)-Q(B)\ \ge\ \sum_{s\in A\setminus B}W_s-dD.
+\]
+If $W_s>D$ for every $s\in A$, then $A$ is the unique optimum and every split of $A$ belongs to the allowed search space. No individual full witness is required.
+\end{theorem}
+\begin{proof}
+For a complete compatible family, $H_i\subseteq A$ and its exact gap is $|(A\setminus B)\cap H_i|$. Sum these contributions by true split. Other compatible families contribute nonnegatively, and adversarial families contribute at least $-d$ each. If $B\ne A$, every summand in the displayed sum is larger than $D$, so its total is larger than $dD$. Since $D\ge0$, positive $W_s$ implies that some complete family contains $s$; the search-space rule includes it. Finally, $W_s\ge C$ for every true split, so this theorem strengthens Theorem~\ref{thm:full}.
+\end{proof}
+
+\section{Independent families: exact finite-law bounds}
+The compressed observation alphabet is finite for fixed taxa: a family is specified by its taxon subset and its unresolved split set. This remains true when the original multrees have arbitrarily many copies. Let independent observation $i$ have full-witness probability $p_i$ and adversarial probability $q_i$. These two events are disjoint; the residual probability is $1-p_i-q_i$. Define $X_i=1$ for a full witness, $X_i=-1$ for an adversarial family, and $X_i=0$ otherwise. The categories are functions of the observations, not independently assigned labels.
+
+\begin{theorem}[Independent, nonidentical bound]\label{thm:product}
+For every $z\in(0,1]$ and $m$ independent families,
+\[
+ \Prb\{\widehat T_m\ne T_*\}
+ \ \le\ \Prb\Bigl\{\sum_{i=1}^mX_i\le0\Bigr\}
+ \ \le\ \prod_{i=1}^m\left(1-p_i-q_i+p_i z+\frac{q_i}{z}\right).
+\]
+Here $\widehat T_m$ is any binary selector satisfying the published exact constrained-optimization guarantee and complete-family split inclusion. If every $q_i=0$, the certificate-failure probability is exactly $\prod_i(1-p_i)$.
+\end{theorem}
+\begin{proof}
+If the sum is positive, then $C>D$; Theorem~\ref{thm:full} proves correctness, including search-space availability. Pointwise,
+$\ind\{x\le0\}\le z^x$ for every integer $x$. Independence gives
+\[
+ \E z^{\sum_iX_i}=\prod_i\E z^{X_i}
+ =\prod_i(1-p_i-q_i+p_i z+q_i/z).
+\]
+For completeness, this equality can be obtained without measure-theoretic machinery: sum the nonnegative weights of all finite observation words, group each coordinate into its three derived categories, and apply the recursion for the resulting product law. When all $q_i=0$, the sum is nonpositive exactly when no full witness occurs, giving the exact product.
+\end{proof}
+
+\begin{theorem}[IID guarantee and geometric consistency]\label{thm:iid}
+Suppose $p_i=p$, $q_i=q$, and $0\le q<p$ with $p+q\le1$. Then FastMulRFS is statistically consistent. More precisely, for $q>0$,
+\[
+ \Prb\{\widehat T_m\ne T_*\}\le
+ \bigl(1-p-q+2\sqrt{pq}\bigr)^m
+ =\bigl(1-(\sqrt p-\sqrt q)^2\bigr)^m.
+\]
+For $q=0$ the bound is $(1-p)^m$. A formula covering both cases without square roots is
+\[
+ \Prb\{\widehat T_m\ne T_*\}\le
+ \left(1-\frac{(p-q)^2}{2(p+q)}\right)^m.
+\]
+For $p=u^2$, $q=v^2$, $0<v<u$, the optimal exponential tilt is $z=v/u$ and its factor is $1-(u-v)^2$.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:product} with $z=\sqrt{q/p}$ when $q>0$. To verify optimality without calculus, put $p=u^2$, $q=v^2$ and note that
+\[
+ 1-p-q+pz+q/z
+ =1-(u-v)^2+\frac{(uz-v)^2}{z}.
+\]
+For the uniform formula choose $z=(p+q)/(2p)$, which lies in $(0,1]$. Substitution gives the stated factor; it is nonnegative and strictly below one because $p>q\ge0$ and $p+q\le1$. Its powers tend to zero. The zero-adversary formula follows from the exact product in Theorem~\ref{thm:product}. No union bound over trees is involved: the same positive surplus excludes every competing tree simultaneously.
+\end{proof}
+
+This is a sufficient, model-checkable condition for Conjecture 7 under IID observations. It allows both duplication and loss, wrong splits, missing taxa, unresolved compressed trees, and unbounded original copy numbers. It does not assert consistency for every homogeneous birth--death parameter choice, nor does it replace $p>q$ by an absolute bound on $q$ independent of the amount of informative signal.
+
+\section{Sharpness and the nonidentical obstruction}
+Use taxa $a,b,c,d$. Let
+\[
+ T_0=(((a,b),c),d),\qquad T_1=(((a,c),b),d),
+\]
+whose unrooted internal splits are $ab\mid cd$ and $ac\mid bd$. Within $T_j$, duplicating the lineage ancestral to $a,b,c$ once and retaining both copies gives
+\[
+ M_0=((((a,b),c),((a,b),c)),d),\qquad
+ M_1=((((a,c),b),((a,c),b)),d).
+\]
+Every internal edge of $M_j$ either has a repeated species on both sides or induces only the trivial $abc\mid d$ split. Its compressed internal-split set is therefore empty. These are literal duplication-only histories; neither rooting error nor gene-tree estimation error is used.
+
+\begin{proposition}[Sharpness for mixtures of valid histories]\label{prop:sharp}
+The complete quartet distribution assigning probabilities $p$ to $T_0$, $q$ to $T_1$, and $1-p-q$ to a compressed star has expected score advantage exactly $p-q$ for $T_0$ over $T_1$. Thus the threshold $p>q$ cannot be relaxed using only these two probabilities over arbitrary mixtures of valid DL histories.
+\end{proposition}
+\begin{proof}
+The informative split occurs once in the corresponding quartet and zero times in the other quartet or the star. The score gap is $p-q$. To obtain the alternative history within $T_0$, duplicate the ancestral $abc$ lineage; retain $a,c$ from one copy and $b$ from the other, by complementary losses. The observed genealogy is $T_1$. The star comes from $M_0$. A positive probability of the no-event history ensures that no duplication or loss event is forced. This is sharpness over history mixtures, not a claim that every such mixture is realized by a fixed homogeneous birth--death process.
+\end{proof}
+
+\begin{theorem}[Positive per-gene information is insufficient]\label{thm:ncm}
+There are two independent, nonidentically distributed, duplication-only sequences of gene families, one on $T_0$ and one on $T_1$, with positive no-event probability for every gene and zero adversarial probability, such that no estimator using only the compressed inputs can be statistically consistent under both sequences.
+
+Specifically, at index $i=0,1,\ldots$, take the no-event history with probability $p_i=(i+2)^{-2}$ and the single-duplication history $M_j$ otherwise. For $m$ genes, the probability of the common all-star compressed input is
+\[
+ a_m=\prod_{i=0}^{m-1}\left(1-\frac1{(i+2)^2}\right)
+ =\frac{m+2}{2(m+1)}\ge\frac12.
+\]
+If $e_0(m),e_1(m)$ are the two error probabilities, then $e_0(m)+e_1(m)\ge a_m$; they cannot both tend to zero.
+\end{theorem}
+\begin{proof}
+At each gene only the ancestral $abc$ edge can duplicate; its duplication probability is $1-p_i<1$, and all loss probabilities are zero. Thus this Bernoulli duplication-only process obeys the stated generic edge-probability assumptions. The explicit split computations above show that the non-no-event output compresses to a star under either tree. Independence gives the product, and
+$1-j^{-2}=(j-1)(j+1)/j^2$ makes it telescope. On the common all-star input the estimator has the same output distribution under both worlds. Its probabilities of returning the two distinct correct trees sum to at most one. Consequently the two conditional error probabilities sum to at least one, and the unconditional errors sum to at least $a_m$. A sum bounded below by $1/2$ cannot have both summands tending to zero. This also covers randomized tie rules.
+\end{proof}
+
+The obstruction concerns the literal unrestricted nonidentical model, not a fixed IID law. It isolates the invalid inference in the proof of \cite{MW}, Theorem 6: a positive probability for each gene need not produce a witness with probability approaching one. The product criterion in Theorem~\ref{thm:product} is the appropriate finite-sample replacement. It can be applied directly to any specified sequence of gene-specific parameters.
+
+\section{Formal correspondence and reproducibility}
+The formalization uses finite split systems, arbitrary restriction maps, the literal score intersection, and exact finite probability sums. \texttt{FamilyLaw} contains nonnegative observation masses summing to one; \texttt{familyExpectation} is their product law. \texttt{category\_pushforward} derives the categorical law from those actual observations. \texttt{estimator\_iid\_consistent} proves convergence of the selected split system's error probability, using the exact optimization and search-space implication stated in Section 1. The ordinary tree/split correspondence and the already published FastRFS algorithm are background, not custom axioms.
+
+\begin{center}\small
+\begin{tabular}{p{0.20\linewidth}p{0.73\linewidth}}
+\toprule
+Paper result & Lean declarations (namespace \texttt{FastMulRFS})\\
+\midrule
+Lemma \ref{lem:influence} & \texttt{image\_sdiff\_card\_le}, \texttt{score\_gain\_le}, \texttt{compatible\_gap\_nonneg}, \texttt{full\_witness\_gap}\\
+Theorem \ref{thm:full} & \texttt{full\_profile\_margin}, \texttt{full\_profile\_unique}, \texttt{estimator\_correct}\\
+Theorem \ref{thm:split} & \texttt{split\_profile\_margin}, \texttt{split\_profile\_unique}, \texttt{truth\_in\_search\_space}, \texttt{fullMass\_le\_splitMass}\\
+Theorem \ref{thm:product} & \texttt{tail\_le\_moment}, \texttt{category\_pushforward}, \texttt{estimator\_error\_bound}, \texttt{tail\_zeroq}\\
+Theorem \ref{thm:iid} & \texttt{optimal\_factor}, \texttt{iid\_optimal\_bound}, \texttt{iid\_geometric\_bound}, \texttt{estimator\_iid\_consistent}\\
+Proposition \ref{prop:sharp} & \texttt{species0\_splits}, \texttt{species1\_splits}, \texttt{hidden0\_splits}, \texttt{complementary\_losses\_realize\_alternative}, \texttt{quartet\_mixture\_gap}\\
+Theorem \ref{thm:ncm} & \texttt{hidden1\_splits}, \texttt{cleanProbability\_bounds}, \texttt{noWitness\_exact}, \texttt{noWitness\_half}, \texttt{nonidentical\_selector\_obstruction}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The finite genealogies are explicit rooted binary multrees; their split computations use edge-descendant multisets and delete split edges with overlapping species sets. The misleading example is obtained by pruning a copy-indexed duplicated tree and erasing copy labels. The nonidentical model is a normalized product law on complete compressed-data sequences; its common all-star atom yields the two-model risk bound for any randomized selector.
+
+The independent Python checker constructs graph cuts and pruned trees separately. It verifies 450 restrictions, 6,750 influence comparisons, 27,000 profile comparisons, 727 rational probability bounds, the literal multree examples, and 101 telescoping products. These checks support the source review and do not substitute for proofs. Lean compilation, kernel axiom checks, Comparator, and NanoDa have not been run. The standalone Challenge/Solution and metadata are prepared for those checks and for Palomar submission; no submission or acceptance is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{MW} E. K. Molloy and T. Warnow. FastMulRFS: fast and accurate species tree estimation under generic gene duplication and loss models. \emph{Bioinformatics} 36(Suppl. 1), i57--i65, 2020. \href{https://doi.org/10.1093/bioinformatics/btaa444}{doi:10.1093/bioinformatics/btaa444}.
+\bibitem{VW} P. Vachaspati and T. Warnow. FastRFS: fast and accurate Robinson-Foulds Supertrees using constrained exact optimization. \emph{Bioinformatics} 33(5), 631--639, 2017. \href{https://doi.org/10.1093/bioinformatics/btw600}{doi:10.1093/bioinformatics/btw600}.
+\bibitem{DISCO} J. Willson et al. DISCO: Species Tree Inference using Multicopy Gene Family Tree Decomposition. \emph{Systematic Biology} 71(3), 610--629, 2022. \href{https://doi.org/10.1093/sysbio/syab070}{doi:10.1093/sysbio/syab070}.
+\end{thebibliography}
+\end{document}

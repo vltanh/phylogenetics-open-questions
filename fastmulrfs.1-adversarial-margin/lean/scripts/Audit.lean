@@ -1,0 +1,33 @@
+import FastMulRFS.Main
+
+#print axioms FastMulRFS.image_sdiff_card_le
+#print axioms FastMulRFS.score_gain_le
+#print axioms FastMulRFS.full_profile_margin
+#print axioms FastMulRFS.full_profile_unique
+#print axioms FastMulRFS.split_profile_margin
+#print axioms FastMulRFS.split_profile_unique
+#print axioms FastMulRFS.truth_in_search_space
+#print axioms FastMulRFS.fullMass_le_splitMass
+#print axioms FastMulRFS.estimator_correct
+#print axioms FastMulRFS.tail_le_moment
+#print axioms FastMulRFS.category_pushforward
+#print axioms FastMulRFS.estimator_error_bound
+#print axioms FastMulRFS.tail_zeroq
+#print axioms FastMulRFS.optimal_factor
+#print axioms FastMulRFS.iid_optimal_bound
+#print axioms FastMulRFS.iid_geometric_bound
+#print axioms FastMulRFS.estimator_iid_consistent
+#print axioms FastMulRFS.species0_splits
+#print axioms FastMulRFS.species1_splits
+#print axioms FastMulRFS.hidden0_splits
+#print axioms FastMulRFS.hidden1_splits
+#print axioms FastMulRFS.complementary_losses_realize_alternative
+#print axioms FastMulRFS.tagged_duplication_erases
+#print axioms FastMulRFS.quartet_mixture_gap
+#print axioms FastMulRFS.cleanProbability_bounds
+#print axioms FastMulRFS.noWitness_exact
+#print axioms FastMulRFS.noWitness_half
+#print axioms FastMulRFS.worldLaw_star_mass
+#print axioms FastMulRFS.common_atom_error_bound
+#print axioms FastMulRFS.selector_error_sum
+#print axioms FastMulRFS.nonidentical_selector_obstruction
