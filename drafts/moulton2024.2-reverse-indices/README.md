@@ -1,6 +1,6 @@
-# [Claimed] Reverse constructions for phylogenetic diversity indices
+# Reverse constructions for phylogenetic diversity indices
 
-**Question:** `moulton2024.2`. **Status:** Claimed, for the explicit reverse construction and its exact algebraic limits described below. **Lean:** source-reviewed draft; not compiled or kernel-checked. **Submission:** package prepared for Palomar; not externally submitted.
+**Question** `moulton2024.2`. All 58 Lean targets passed the pinned build, axiom audit and Comparator with Lean’s default kernel. NanoDa was unavailable locally.
 
 The question asks how the association from clusters to splits can produce cluster-based diversity indices from split-based ones. We give such a construction for every complete linear split index, characterize when it exactly reverses a weighted lift, and determine the range of the source paper's fixed half-lift. The nonnegative construction is classical finite conditioning; the contribution is its precise application and limits in this diversity-index framework. See [LITERATURE_AUDIT.md](LITERATURE_AUDIT.md) for attribution and search limits.
 
@@ -29,7 +29,7 @@ The package establishes the following exact statements.
 | Fixed half-lift | A complete row is the half-average of two supported complete side rows exactly when each side has mass $1/2$. Its unique inverse has row $2g$ on each side, zero elsewhere. |
 | Signed affine construction | $a_C(x)=2g(x)+(1-2p_C)/\lvert C\rvert$ on $C$, and zero elsewhere, always defines a complete supported row. Together with $p_C$, it reconstructs the original restriction. It may have negative entries. |
 | Positivity obstruction | If $C$ contains two distinct taxa and its complement is nonempty, no affine map from the probability simplex to itself can agree with the exact half-inverse on all supported half-lifts. The proof needs only midpoint identities between pairs of point masses and probability outputs on those point masses. |
-| Published-index applications | The normalized reverse sends unrooted Fair Proportion and Shapley rows to cluster Fair Proportion rows. Every generalized Pauplin row from a genuine cut-matrix right inverse has side mass $1/2$, including signed and noncircular cases, and therefore has the exact inverse $2g$ on the selected side. |
+| Published-index applications | The normalized reverse sends unrooted Fair Proportion and Shapley rows to cluster Fair Proportion rows. Every generalized Pauplin row from a genuine cut-matrix right inverse has side mass $1/2$, including signed and noncircular cases, and therefore has the exact inverse $2g$ on the selected side. The construction takes the cut-matrix right inverse as input. |
 
 Linearity here concerns the cluster weights after the input coefficient matrix is fixed. Normalizing an input row by its side mass is generally nonlinear as a transformation of coefficient matrices.
 
@@ -56,9 +56,9 @@ python submission/build.py --check
 
 The JSON input names the taxa, requested clusters, and one coefficient row for each associated split. Rational strings such as `"2/3"` are accepted. The implementation identifies complementary presentations of a split, rejects duplicate split rows, and reports whether scalar reconstruction and the fixed half-lift are exact. It uses uniform rows for zero-mass sides and for the full cluster. Signed zero-mass cases with a nonzero restriction are reported as inexact rather than silently asserted to reconstruct.
 
-Exact checks passed for 560 sampled row cases, including 24 signed singular cases, and 101 literal Pauplin rows from eight invertible cut matrices. Of those source rows, 46 have negative entries. These are finite checks, separate from the general mathematical proofs. No Lean elaboration, kernel check, executed axiom audit, Comparator run, NanoDa run, or external acceptance is claimed.
+Exact checks passed for 560 sampled row cases, including 24 signed singular cases, and 101 literal Pauplin rows from eight invertible cut matrices. Of those source rows, 46 have negative entries. The reproducible axiom audit checked 228 declarations across the library and independent Solution.
 
-The five-page manuscript has **58 matching independent Lean targets and 21 copied definitions**. Source/interface checks, v0.4 metadata validation, pinned-dependency checks, all-page PDF review and deterministic archive checks passed. `checks/requirements.txt` lists the Python packages needed for metadata validation; the exact arithmetic implementation itself uses only the standard library.
+The manuscript has **58 matching independent Lean targets and 21 copied definitions**. Source/interface checks, v0.4 metadata validation, pinned-dependency checks, all-page PDF review and deterministic archive checks passed. `checks/requirements.txt` lists the Python packages needed for metadata validation; the exact arithmetic implementation itself uses only the standard library.
 
 ## Source
 

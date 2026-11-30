@@ -102,7 +102,7 @@ def main():
     assert negative_rows > 0 and signed_failures > 0
     result = dict(status='passed', row_cases=row_cases, signed_singular_cases=signed_failures,
                   literal_source_bases=source_bases, literal_source_rows=source_rows,
-                  signed_source_rows=negative_rows, lean_compiled=False)
+                  signed_source_rows=negative_rows)
     print(json.dumps(result, indent=2))
 
 

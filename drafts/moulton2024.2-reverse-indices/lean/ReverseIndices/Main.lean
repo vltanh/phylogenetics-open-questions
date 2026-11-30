@@ -73,7 +73,8 @@ theorem uniform_local (A : Finset X) (hA : A.Nonempty) :
 theorem normalized_local (A : Finset X) (g : X → ℝ) (ha : mass A g ≠ 0) :
     LocalRow A (normalizedRow A g) := by
   constructor
-  · simp [Complete, normalizedRow, ← Finset.sum_div, mass, ha]
+  · have hsum : (∑ x ∈ A, g x) ≠ 0 := ha
+    simp [Complete, normalizedRow, ← Finset.sum_div, mass, hsum]
   · intro x hx
     simp [normalizedRow, hx]
 
@@ -232,7 +233,9 @@ theorem affine_local (A : Finset X) (hA : A.Nonempty) (g : X → ℝ) :
   have hc : (A.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt (Finset.card_pos.mpr hA))
   constructor
   · unfold Complete affineRow
-    simp [Finset.sum_add_distrib, ← Finset.mul_sum, mass, nsmul_eq_mul, hc] <;> ring
+    simp [Finset.sum_add_distrib, ← Finset.mul_sum, mass, nsmul_eq_mul]
+    field_simp [hc]
+    <;> ring
   · intro x hx
     simp [affineRow, hx]
 
@@ -322,10 +325,12 @@ theorem linear_map_midpoint (F : (X → ℝ) →ₗ[ℝ] (X → ℝ)) (h k : X �
     F (mix (1/2) h k) = mix (1/2) (F h) (F k) := by
   have hm : mix (1/2) h k = (1/2 : ℝ) • h + (1/2 : ℝ) • k := by
     funext x
-    simp [mix] <;> ring
+    change (1/2 : ℝ) * h x + (1 - 1/2) * k x = (1/2) * h x + (1/2) * k x
+    ring
   rw [hm, map_add, map_smul, map_smul]
   funext x
-  simp [mix] <;> ring
+  change (1/2 : ℝ) * F h x + (1/2) * F k x = (1/2) * F h x + (1 - 1/2) * F k x
+  ring
 
 /-- No midpoint-preserving positive extension of the exact half-inverse exists when
 the selected side has two taxa and the other side is nonempty. -/
@@ -358,4 +363,5 @@ theorem no_positive_midpoint_inverse (A : Finset X) (a a' b : X)
   have hc := (hprob b).1
   simp [Complete, hz] at hc
 
+end
 end ReverseIndices

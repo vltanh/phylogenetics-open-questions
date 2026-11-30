@@ -1,8 +1,8 @@
 # Source review and verification boundary
 
-**Reviewed:** 29 November 2026 (America/Chicago). **Method:** manual mathematical and Lean-source review, plus exact Python checks. **Lean compilation:** not performed.
+**Reviewed:** 29 November 2026 (America/Chicago). **Method:** manual mathematical and Lean-source review, plus exact Python checks. **Lean verification** Pinned build, axiom audit and Comparator default kernel passed.
 
-The review covered `lean/ReverseIndices/Defs.lean`, `Main.lean`, and `Applications.lean`. A separate agent read the definitions and proof arguments independently. No mathematical blocker was found. This record does not certify elaboration, tactic success, or kernel acceptance.
+The review covered `lean/ReverseIndices/Defs.lean`, `Main.lean`, and `Applications.lean`. A separate agent read the definitions and proof arguments independently. No mathematical blocker was found. The independent Lean Solution and library passed the pinned build. All 58 targets and their library counterparts passed the axiom audit. The shipped audit checked 228 declarations across the library and Solution.
 
 ## Statement-to-proof review
 
@@ -48,4 +48,4 @@ Observed verification counts:
 
 The source matrices include full circular systems on 3–7 taxa and the triangle-with-attached-leaves omitted-pair family on 5–7 taxa. The check constructs the cut matrices, computes inverses by rational elimination, verifies the right-inverse identity, evaluates the literal nested source sum, and tests completeness, side masses, and exact local inversion. The example also exercises complementary clusters and the full-cluster convention.
 
-These bounded checks support implementation and source correspondence. They are not proofs of all finite cases and are not Lean execution. The Palomar challenge/solution interfaces, target declarations, manifests, and archive are prepared separately by the coordinating agent; their packaging checks must be reported from the actual final package, not inferred from this source review.
+The exact Python checks were rerun separately from Lean. The refreshed metadata, target inventory, and deterministic source archive passed validation. Comparator used a local configuration copy with NanoDa disabled because its executable was unavailable.

@@ -115,7 +115,7 @@ theorem right_inverse_cut_constraint {S E : Type*} [Fintype S] [Fintype E] [Deci
     (hR : cutMatrix u v A * R = 1) (s : S) :
     cutValue u v (A s) (fun e => ∑ j, R e j) = 1 := by
   have h := congrArg (fun N : Matrix S S ℝ => N *ᵥ (fun _ => (1 : ℝ))) hR
-  rw [← Matrix.mulVec_mulVec] at h
+  rw [← Matrix.mulVec_mulVec, Matrix.one_mulVec] at h
   have hs := congrFun h s
   simpa [Matrix.mulVec, dotProduct, cutValue, cutMatrix] using hs
 
@@ -136,4 +136,5 @@ theorem source_reverse_formula {S E : Type*} [Fintype S] [Fintype E] [DecidableE
       if x ∈ A s then 2 * sourcePauplin u v A R s x else 0 := by
   exact half_inverse_formula (A s) _ (source_half_mass u v hne A R hR s).2 x
 
+end
 end ReverseIndices

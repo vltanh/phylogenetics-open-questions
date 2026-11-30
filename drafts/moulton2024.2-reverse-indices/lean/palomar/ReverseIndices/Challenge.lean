@@ -72,6 +72,7 @@ def sourcePauplin {S E : Type*} [Fintype S] [Fintype E]
     (u v : E → X) (A : S → Finset X) (R : Matrix E S ℝ) (s : S) (x : X) : ℝ :=
   (∑ e, if u e = x ∨ v e = x then ∑ j, cutMatrix u v A s e * R e j else 0) / 2
 
+end
 end ReverseIndicesChallenge
 
 namespace ReverseIndicesChallenge
@@ -290,6 +291,7 @@ theorem no_positive_midpoint_inverse (A : Finset X) (a a' b : X)
       F (mix (1/2) h k) = h) : False := by
   sorry
 
+end
 end ReverseIndicesChallenge
 
 namespace ReverseIndicesChallenge
@@ -380,4 +382,5 @@ theorem source_reverse_formula {S E : Type*} [Fintype S] [Fintype E] [DecidableE
       if x ∈ A s then 2 * sourcePauplin u v A R s x else 0 := by
   sorry
 
+end
 end ReverseIndicesChallenge

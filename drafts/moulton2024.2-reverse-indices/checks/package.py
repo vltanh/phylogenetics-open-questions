@@ -19,5 +19,6 @@ assert toolchain == 'leanprover/lean4:v4.37.0-rc1', toolchain
 manifest = json.loads((ROOT/'lean/lake-manifest.json').read_text())
 mathlib = next(p for p in manifest['packages'] if p['name'] == 'mathlib')
 assert mathlib['inputRev'] == 'v4.37.0-rc1', mathlib
+assert mathlib['rev'] == '31ce06eaadf4a200c0e1407c5f10953cf606b8f8', mathlib
 subprocess.run([sys.executable, str(ROOT/'lean/scripts/sync_interfaces.py'), '--check'], check=True)
-print('v0.4 schema, target inventory and pinned dependencies: PASS; Lean uncompiled')
+print('v0.4 schema, target inventory and pinned dependencies: PASS')

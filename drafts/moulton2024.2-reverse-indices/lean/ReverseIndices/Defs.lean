@@ -72,4 +72,5 @@ def sourcePauplin {S E : Type*} [Fintype S] [Fintype E]
     (u v : E → X) (A : S → Finset X) (R : Matrix E S ℝ) (s : S) (x : X) : ℝ :=
   (∑ e, if u e = x ∨ v e = x then ∑ j, cutMatrix u v A s e * R e j else 0) / 2
 
+end
 end ReverseIndices

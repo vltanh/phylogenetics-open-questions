@@ -18,7 +18,7 @@ python submission/build.py
 python submission/build.py --check
 ```
 
-Downstream verification, **not performed during preparation**:
+Replay the pinned build and axiom audit:
 
 ```sh
 cd lean
@@ -26,7 +26,6 @@ lake build
 lake env lean scripts/Audit.lean
 ```
 
-Then run the configured Comparator/NanoDa workflow in the submission environment.
-The audit rejects any transitive axiom beyond `propext`, `Quot.sound`, and
-`Classical.choice`. The complete source package is prepared for submission;
-no external submission or acceptance is asserted.
+The audit permits only `propext`, `Quot.sound` and `Classical.choice`. Local
+Comparator passed with Lean’s default kernel. The shipped configuration enables
+NanoDa, which was unavailable locally.

@@ -23,6 +23,8 @@ The exact catalogue family contains theoretical questions from 2024; older rows 
 
 This question was selected during continuation after work on distinct Moulton questions `.5`, `.7`, and `.8`. Those contributions concern equality of indices, circular Pauplin parameterization, and positivity obstructions respectively; none supplied the reverse construction, signed fiber characterization, or positive affine obstruction developed here. The current directory does not relabel those earlier results as a solution of `.2`.
 
+An all-state GitHub search for the exact catalogue ID found only [#447](https://github.com/vltanh/phylogenetics-open-questions/pull/447). Adjacent results concern [nonnegative circular Pauplin rows](https://github.com/vltanh/phylogenetics-open-questions/pull/292), [positivity for specific split bases](https://github.com/vltanh/phylogenetics-open-questions/pull/321), [FP–ES coincidence](https://github.com/vltanh/phylogenetics-open-questions/pull/297) and [unrooted Pauplin–FP bounds](https://github.com/vltanh/phylogenetics-open-questions/pull/446). The inverse construction follows directly from a supplied cut-matrix right inverse.
+
 ## Change boundary
 
 This contribution adds one directory for one question. It follows `fischer2025-perfect.3-fixing-taxon-extremum` for the paper, Lean draft, checks, and Palomar package. It does not change the catalogue or another question's files. The bounded negative searches above provide selection evidence, not a guarantee against unpublished, unindexed, or differently named prior work. Literature attribution is in [LITERATURE_AUDIT.md](LITERATURE_AUDIT.md).
