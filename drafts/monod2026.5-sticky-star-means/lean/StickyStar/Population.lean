@@ -59,17 +59,27 @@ theorem distance_star_input (v u : Array X) (hu : oscillation u = 0) :
 theorem oscillation_measurable : Measurable (fun u : Array X => oscillation u) := by
   have hcoord : ∀ e : Edge X, Measurable (fun u : Array X => u e.1.1 e.1.2) :=
     fun e => (measurable_pi_apply e.1.2).comp (measurable_pi_apply e.1.1)
-  have hmax : Measurable (fun u : Array X =>
-      fmax (fun e : Edge X => u e.1.1 e.1.2)) := by
-    simpa only [fmax,Finset.sup'_apply] using
-      (Finset.measurable_sup' Finset.univ_nonempty (fun e _ => hcoord e))
+  have measurable_fmax (f : Edge X → Array X → ℝ) (hf : ∀ e, Measurable (f e)) :
+      Measurable (fun u => fmax (fun e => f e u)) := by
+    convert Finset.measurable_sup' Finset.univ_nonempty (fun e _ => hf e) using 1
+    funext u
+    simp only [fmax, Finset.sup'_apply]
+  have hmax := measurable_fmax _ hcoord
   have hmin : Measurable (fun u : Array X =>
       fmin (fun e : Edge X => u e.1.1 e.1.2)) := by
-    have hh : Measurable ((Finset.univ : Finset (Edge X)).sup'
-        Finset.univ_nonempty (fun e (u : Array X) =>
-          (show OrderDual ℝ from u e.1.1 e.1.2))) :=
-      Finset.measurable_sup' Finset.univ_nonempty (fun e _ => hcoord e)
-    simpa only [Finset.sup'_apply] using hh
+    have hneg := (measurable_fmax (fun e u => -u e.1.1 e.1.2) (fun e => (hcoord e).neg)).neg
+    convert hneg using 1
+    funext u
+    let coord (e : Edge X) : ℝ := u e.1.1 e.1.2
+    change fmin coord = -fmax (fun e => -coord e)
+    obtain ⟨i, hi⟩ := fmin_attained coord
+    obtain ⟨j, hj⟩ := fmax_attained (fun e => -coord e)
+    have h₁ := fmin_le coord j
+    have h₂ := le_fmax (fun e => -coord e) i
+    rw [hi] at h₁
+    rw [hj] at h₂
+    rw [hi, hj]
+    linarith only [h₁, h₂]
   exact hmax.sub hmin
 
 theorem distance_measurable (v : Array X) :
@@ -105,8 +115,9 @@ theorem range_integrable (μ : Measure (Array X)) [IsFiniteMeasure μ]
   apply ((integrable_const (1 : ℝ)).add hsecond).mono'
     oscillation_measurable.aestronglyMeasurable
   filter_upwards [] with u
-  rw [Real.norm_eq_abs,abs_of_nonneg (oscillation_nonneg u)]
-  nlinarith [sq_nonneg (oscillation u-1/2)]
+  rw [Real.norm_eq_abs, abs_of_nonneg (oscillation_nonneg u)]
+  change oscillation u ≤ 1 + (oscillation u)^2
+  nlinarith [sq_nonneg (oscillation u - 1 / 2)]
 
 theorem squared_distance_integrable (μ : Measure (Array X)) [IsFiniteMeasure μ]
     (hsecond : Integrable (fun u : Array X => (oscillation u)^2) μ)
@@ -121,7 +132,8 @@ theorem squared_distance_integrable (μ : Measure (Array X)) [IsFiniteMeasure μ
   have hbound := distance_le_ranges v u
   change 0 ≤ distance v u at hd
   have hsquare := mul_le_mul hbound hbound hd (add_nonneg hv hu)
-  nlinarith [sq_nonneg (oscillation v-oscillation u)]
+  change (distance v u)^2 ≤ 2 * (oscillation v)^2 + 2 * (oscillation u)^2
+  nlinarith [sq_nonneg (oscillation v - oscillation u)]
 
 theorem orbit_integrable (μ : Measure (Array X)) (hex : Exchangeable μ)
     (v : Array X) (hv : Integrable (fun u : Array X => (distance v u)^2) μ) :
@@ -136,7 +148,8 @@ theorem population_orbit_average (μ : Measure (Array X)) (hex : Exchangeable μ
     (∫ u, orbitObjective u v ∂μ) = populationObjective μ v := by
   classical
   unfold orbitObjective
-  rw [integral_div,integral_finsetSum _
+  rw [integral_div, integral_finsetSum
+    (f := fun σ u => (distance v (relabel σ u))^2) Finset.univ
     (fun σ _ => (hex σ).integrable_comp_of_integrable hv)]
   have hcomp : ∀ σ : Equiv.Perm X,
       (∫ u, (distance v (relabel σ u))^2 ∂μ) = populationObjective μ v := by
@@ -197,7 +210,8 @@ theorem population_star_law (μ : Measure (Array X)) [IsProbabilityMeasure μ]
   unfold populationObjective
   calc
     (∫ u, (distance v u)^2 ∂μ) = ∫ _ : Array X, (oscillation v)^2 ∂μ :=
-      integral_congr_ae (hstar.mono (fun u huu => by rw [distance_star_input v u huu]))
+      integral_congr_ae (hstar.mono fun u huu =>
+        congrArg (fun x : ℝ => x^2) (distance_star_input v u huu))
     _ = _ := by simp
 
 theorem population_unique_star [Nonempty (Frame X)]

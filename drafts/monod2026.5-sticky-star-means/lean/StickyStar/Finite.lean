@@ -62,7 +62,7 @@ theorem oscillation_zero_iff (v : Array X) :
     rw [he, hf, hc _ _ e.2, hc _ _ f.2, sub_self]
 
 theorem rootMin_le (v : Array X) {r x : X} (hx : x ≠ r) : rootMin v r ≤ v r x :=
-  fmin_le _ ⟨x,hx⟩
+  fmin_le (fun y : {y : X // y ≠ r} => v r y.1) ⟨x, hx⟩
 
 theorem rootMin_attained (v : Array X) (r : X) :
     ∃ x, x ≠ r ∧ rootMin v r = v r x := by

@@ -72,8 +72,9 @@ theorem frame_orbit_sum_eq (f : Frame X → ℝ) (s t : Frame X) :
   obtain ⟨τ, hτ⟩ := frame_action_transitive s t
   calc
     (∑ σ : Equiv.Perm X, f (frameAction σ s)) =
-        ∑ σ : Equiv.Perm X, f (frameAction (σ * τ) s) :=
-      ((Equiv.mulRight τ).sum_comp (fun σ => f (frameAction σ s))).symm
+        ∑ σ : Equiv.Perm X, f (frameAction (σ * τ) s) := by
+      let permute : Equiv.Perm X ≃ Equiv.Perm X := Equiv.mulRight τ
+      exact (permute.sum_comp (fun σ => f (frameAction σ s))).symm
     _ = ∑ σ : Equiv.Perm X, f (frameAction σ t) := by
       apply Finset.sum_congr rfl
       intro σ hσ
@@ -104,7 +105,6 @@ theorem local_support_cyclic (v : Array X) (hs : Symmetric v) (r a b : X) :
   rw [triOsc_exact]
   simp only [localSupport]
   rw [hs b r, hs a r, hs b a]
-  ring
 
 theorem local_support_sum (v : Array X) (hs : Symmetric v) :
     3 * tripleSum (localSupport v) = triangleSum v := by
@@ -234,6 +234,7 @@ theorem relabeled_extreme_square (u v : Array X) (t : Frame X)
         ((frameAction σ t) 2) ≤ distance v (relabel σ u) := by
     change _ ≤ distance v (relabel σ u) at h₁ h₂
     unfold oscillation localSupport
+    simp only [frameAction, Function.Embedding.trans_apply, Equiv.coe_toEmbedding]
     rw [min_def]
     split_ifs <;> linarith
   exact square_support _ _ _ (oscillation_nonneg _) (oscillation_nonneg u) hbound
@@ -271,9 +272,12 @@ theorem orbit_gap [Nonempty (Frame X)] (u v : Array X)
         (3 * (Fintype.card (Frame X) : ℝ)) * oscillation v ≤
         2 * oscillation u * (L / (Fintype.card (Equiv.Perm X) : ℝ)) := by
       rw [havg]
-      have hm := mul_le_mul_of_nonneg_left htri
-        (div_nonneg hR (show (0 : ℝ) ≤ 3 * Fintype.card (Frame X) by positivity))
-      nlinarith
+      have hscale : 0 ≤ oscillation u / (3 * (Fintype.card (Frame X) : ℝ)) :=
+        div_nonneg hR (by positivity)
+      calc
+        _ ≤ (oscillation u / (3 * (Fintype.card (Frame X) : ℝ))) * (2 * triangleSum v) :=
+          mul_le_mul_of_nonneg_left htri hscale
+        _ = _ := by ring
     unfold orbitObjective
     apply (le_div_iff₀ hP).mpr
     have hm := mul_le_mul_of_nonneg_right hgap hP.le

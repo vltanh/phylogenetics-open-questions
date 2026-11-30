@@ -2,7 +2,7 @@
 
 This package addresses **monod2026.5**: the extent of stickiness of squared tropical Fréchet means. For every `n ≥ 3`, **every label-exchangeable ultrametric probability law with a finite tropical second moment has a unique global star mean**. A positive probability of nonstar trees gives an explicit linear objective gap. The package also gives an open family of fully binary clock-tree samples with a practical certificate for a unique star mean.
 
-**Result status: Partial.** The exchangeable population class and an open class of finite clock-tree samples are settled by the draft; general nonexchangeable laws, nonclock perturbations, and partially resolved mean strata remain open. The mathematical and Lean-source arguments have agent review and exact computational checks. The Lean draft is **uncompiled**. No kernel verification, Comparator/NanoDa execution, human review, or Palomar submission is claimed.
+**Result status: Partial.** The exchangeable population class and an open class of finite clock-tree samples are covered. General nonexchangeable laws, nonclock perturbations, and partially resolved mean strata remain open. The mathematical and Lean-source arguments have agent review and exact computational checks. The pinned Lean build and local axiom audit passed for all 38 library theorems and their 38 Solution counterparts. Comparator and NanoDa validation are pending.
 
 ## Exchangeable population theorem
 
@@ -14,7 +14,7 @@ F_\mu(v)=\mathbb E_\mu[d_{\rm tr}(v,U)^2],\qquad
 T=n(n-1)(n-2).
 \]
 
-Assume `E[R²] < ∞`. For every symmetric candidate array `v`, the paper and Lean draft prove
+Assume `E[R²] < ∞`. For every symmetric candidate array `v`, the paper and Lean formalization prove
 
 \[
 F_\mu(v)\ge F_\mu(0)+\frac{\mathbb E[R]}{3T}\operatorname{osc}(v),
@@ -23,7 +23,7 @@ F_\mu(v)\ge F_\mu(0)+\frac{\mathbb E[R]}{3T}\operatorname{osc}(v),
 
 Here `T` counts **ordered** triples. The coefficient is deliberately conservative. If the law has positive nonstar mass, `E[R]>0`, so the gap is linear, the star is the unique global mean, and an objective error at most `ε` gives distance to the star at most `ε/(E[R]/(3T))`. If every input is projectively a star, the exact objective is `osc(v)²`: uniqueness still holds, with a quadratic gap.
 
-The proof identifies a global-minimum pair `ab` and two global-maximum pairs `ra,rb` in **every** nonstar ultrametric. This yields an actual squared-distance support involving `v_ab−min(v_ra,v_rb)`. Permutation transitivity and a finite double sum average this support over all ordered triples. Integrating the orbit inequality proves the population result. Measurability and all needed integrability are derived in the Lean draft from finite second moment; no objective-average identity or coercivity conclusion is assumed.
+The proof identifies a global-minimum pair `ab` and two global-maximum pairs `ra,rb` in **every** nonstar ultrametric. This yields an actual squared-distance support involving `v_ab−min(v_ra,v_rb)`. Permutation transitivity and a finite double sum average this support over all ordered triples. Integrating the orbit inequality proves the population result. Measurability and all needed integrability are derived in Lean from finite second moment; no objective-average identity or coercivity conclusion is assumed.
 
 The result covers arbitrary mixtures, continuous exchangeable height distributions with the stated moment, balanced root splits, and unresolved trees. A fixed topology or complete root outgroup is unnecessary. A finite sample drawn from such a law need not have an exchangeable **empirical** measure, so this theorem concerns the population or an exactly symmetrized sample. It does not assert a finite-sample stickiness rate. Biological applications must establish label exchangeability separately; no star conclusion is inferred for a multispecies coalescent on a specified nonstar species tree.
 
@@ -66,7 +66,7 @@ The proposed contributions are the explicit all-`n` extremum-pattern certificate
 - The population theorem assumes actual label-exchangeability of the law, and does not require a fixed shape or a prescribed height distribution. Its linear margin requires positive nonstar mass.
 - The results give robust finite-sample existence and a complete exchangeable population class, not a classification of all sticky distributions or optimal sample sizes.
 
-## Paper and matching formal draft
+## Paper and Lean formalization
 
 `docs/paper.tex` and `docs/paper.pdf` contain the complete proof and source discussion. The Lean modules are:
 
@@ -82,7 +82,7 @@ The proposed contributions are the explicit all-`n` extremum-pattern certificate
 
 The **38-target** independent Challenge and Solution repeat the definitions and use identical theorem signatures. No desired subgradient condition, invariant objective average, or coercivity conclusion is assumed. The paper's finite robustness condition is exactly the formal condition `coefficientError < 1/3`; the population margin is exactly `meanRange/(3*card Frame)` with ordered frames. `Exchangeable` means that each concrete relabeling is measure-preserving.
 
-Classical graph realization from strict ultrametric heights, projective normalization of a probability law, elementary openness of strict continuous inequalities, and operation counts remain explained background interpretations. The count of ordered triples, orbit averaging, finite-moment integrability, and the population bridge are now actual proof scripts. The draft uses Lean/Mathlib `v4.37.0-rc1`.
+Classical graph realization from strict ultrametric heights, projective normalization of a probability law, elementary openness of strict continuous inequalities, and operation counts remain explained background interpretations. The count of ordered triples, orbit averaging, finite-moment integrability, and the population bridge are now actual proof scripts. The formalization uses Lean/Mathlib `v4.37.0-rc1`.
 
 ## Reproduction and evidence
 
@@ -98,7 +98,7 @@ The exact-rational checker passed on **420 constructed trees**, **756 exhaustive
 
 The added checker passed on **90 arbitrary ultrametrics**, including **24 with no complete root outgroup**; **1,159 orbit objectives**; **62,616 actual relabeled distances**; **55,680 individual squared supports**; and **56 exchangeable mixtures plus 56 all-star objectives**. Negative controls show that a nonexchangeable point mass has a nonstar mean, and that an exchangeable nonultrametric orbit can violate the linear margin. See `checks/exchangeable-results.json`. These finite checks complement the universal proofs and do not establish novelty.
 
-The submission archive, metadata, and future verification commands are described in `SUBMISSION.md`. Static checks are distinct from Lean elaboration and kernel checking. No compilation is needed for this draft stage and none was performed.
+See [the package guide](SUBMISSION.md) for the archive, metadata, and commands to reproduce the pinned build and axiom audit.
 
 ## Remaining questions
 

@@ -80,7 +80,7 @@ def main():
         'extremes_hypothesis_conversions': 6,
         'extremes_conclusion_conversions': 1,
         'library_solution_holes': 0,
-        'lean_compiled': False,
+        'runs_lean': False,
         'comparator_run': False,
     }, indent=2))
 

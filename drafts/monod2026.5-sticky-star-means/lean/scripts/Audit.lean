@@ -1,6 +1,6 @@
 import StickyStar.Solution
 
--- Run only in a subsequent compiled review; no execution is claimed.
+-- Audit the proof library and its independent Solution targets.
 #print axioms StickyStar.oscillation_zero_iff
 #print axioms StickyStarChallenge.oscillation_zero_iff
 #print axioms StickyStar.triangles_le_support

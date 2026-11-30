@@ -103,11 +103,11 @@ noncomputable def meanRange {X : Type*} [Fintype X] [DecidableEq X] [Nontrivial 
     (μ : MeasureTheory.Measure (Array X)) : ℝ := ∫ u, oscillation u ∂μ
 
 
-def combHeight {n : ℕ} (r a b x : Fin n) : ℝ :=
+noncomputable def combHeight {n : ℕ} (r a b x : Fin n) : ℝ :=
   if x = r then 2 else if x = a ∨ x = b then 1
   else 1 + ((x.val : ℝ)+1)/((n : ℝ)+1)
 
-def combFamily (n : ℕ) : Family (Fin n) :=
+noncomputable def combFamily (n : ℕ) : Family (Fin n) :=
   fun r a b x y => max (combHeight r a b x) (combHeight r a b y)
 
 

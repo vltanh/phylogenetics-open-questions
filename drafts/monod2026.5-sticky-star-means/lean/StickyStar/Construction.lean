@@ -2,11 +2,11 @@ import StickyStar.Gap
 
 namespace StickyStar
 
-def combHeight {n : ℕ} (r a b x : Fin n) : ℝ :=
+noncomputable def combHeight {n : ℕ} (r a b x : Fin n) : ℝ :=
   if x = r then 2 else if x = a ∨ x = b then 1
   else 1 + ((x.val : ℝ)+1)/((n : ℝ)+1)
 
-def combFamily (n : ℕ) : Family (Fin n) :=
+noncomputable def combFamily (n : ℕ) : Family (Fin n) :=
   fun r a b x y => max (combHeight r a b x) (combHeight r a b y)
 
 theorem interior_height {n : ℕ} (x : Fin n) :
@@ -86,7 +86,8 @@ theorem comb_extremes (n : ℕ) :
 
 theorem unit_error_zero {X : Type*} [Fintype X] :
     coefficientError (fun _ _ _ : X => 1) (fun _ _ _ => 1) (fun _ _ _ => 2) = 0 := by
-  simp [coefficientError, tripleSum]
+  have hz : |2 * (1 : ℝ) * (2 - 1) - 2| = 0 := by norm_num
+  simp only [coefficientError, hz, tripleSum, ite_self, Finset.sum_const_zero]
 
 theorem explicit_gap (n : ℕ) [Nontrivial (Fin n)] (v : Array (Fin n))
     (hs : Symmetric v) :

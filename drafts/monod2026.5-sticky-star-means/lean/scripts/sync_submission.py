@@ -60,7 +60,7 @@ def independent_prefix():
     text = text.rsplit('end StickyStar', 1)[0]
     text = text.replace('namespace StickyStar', 'namespace '+NAMESPACE)
     construction = (ROOT/'StickyStar/Construction.lean').read_text()
-    start = construction.index('def combHeight ')
+    start = construction.index('noncomputable def combHeight ')
     end = construction.index('theorem interior_height ')
     return text + '\n' + construction[start:end] + VARIABLES
 
@@ -97,7 +97,7 @@ def main():
     }
     (folder/'comparator.json').write_text(json.dumps(config, indent=2)+'\n')
     audit = 'import StickyStar.Solution\n\n'
-    audit += '-- Run only in a subsequent compiled review; no execution is claimed.\n'
+    audit += '-- Audit the proof library and its independent Solution targets.\n'
     for _, name, _, _ in TARGETS:
         audit += '#print axioms StickyStar.'+name+'\n'
         audit += '#print axioms '+NAMESPACE+'.'+name+'\n'
