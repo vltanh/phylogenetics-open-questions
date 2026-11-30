@@ -2,7 +2,7 @@
 
 **Question:** `gambette2017-challenge.2` in the *Combinatorial reconstruction* catalogue.
 
-**Status:** **Claimed** mathematical answer to necessity of saturation; **Partial** formalization (five finite Lean certificate targets, source-reviewed and uncompiled). Not merged, not externally peer reviewed, and not Palomar-submitted.
+**Status:** The counterexample and minimum defining-set proof were reviewed against the source paper and checked by exhaustive enumeration. Lean builds five finite certificates. The full graph proof is in the manuscript.
 
 ## Main result
 
@@ -12,13 +12,13 @@ A concrete rooted binary level-1 network on five labeled leaves is **4-outwards 
 
 **Five is optimal** for this network: five explicit nonisomorphic competitor networks have pairwise-disjoint sets of triplets missing from the 15 displayed by the target. Any defining set must exclude all five competitors, hence requires at least one missing triplet from each of five disjoint sets. The target is also uniquely determined by its **softwired cluster** system, through the original authors' cluster-to-triplet implication. This negates the proposed converse to their saturated-and-4-outwards sufficiency theorem.
 
-The paper proves uniqueness by a **24+10** finite reduction: the four core triplets force one of 24 labeled simple four-leaf galls, and the fifth triplet selects exactly one of ten legal leaf-attachment positions. A separate, undeduplicated enumeration corroborated the result across 105 rooted trees, 3,300 one-reticulation constructions and 4,320 two-reticulation constructions (7,725 candidates).
+The paper proves uniqueness by a **24+10** finite reduction: the four core triplets rule out a cherry, an outgroup above a gall and a gall with all side leaves on one arm, then select one of 24 remaining labeled four-leaf galls, and the fifth triplet selects exactly one of ten legal leaf-attachment positions. A separate, undeduplicated enumeration corroborated the result across 105 rooted trees, 3,300 one-reticulation constructions and 4,320 two-reticulation constructions (7,725 candidates). Direct gall decomposition independently confirmed uniqueness among 153 four-taxon and 2,880 five-taxon networks up to leaf-label-preserving isomorphism.
 
 This is **not** a characterization of all uniquely defined level-1 networks and does not improve general triplet reconstruction complexity. The old question's proposed equivalence receives a negative answer; a positive replacement characterization remains open.
 
 ## Contents
 
-- [`docs/paper.pdf`](docs/paper.pdf), [`docs/paper.tex`](docs/paper.tex) — five-page manuscript and its LaTeX source, figure, complete mathematical proof and prior-work section.
+- [`docs/paper.pdf`](docs/paper.pdf), [`docs/paper.tex`](docs/paper.tex) — six-page manuscript and its LaTeX source, figure, complete mathematical proof and prior-work section.
 - [`lean/GambetteSaturation/`](lean/GambetteSaturation/) — five finite certificates (4-leaf labeled patterns, 10 leaf attachments, 5 competitor omissions).
 - [`lean/palomar/GambetteSaturation/`](lean/palomar/GambetteSaturation/) — independent Challenge/Solution, Comparator config and v0.4 metadata.
 - [`docs/PAPER_LEAN_MAP.md`](docs/PAPER_LEAN_MAP.md) — honest correspondence: network classification and minimum-set theorem remain paper-level, NOT kernel-verified.
@@ -32,15 +32,20 @@ This is **not** a characterization of all uniquely defined level-1 networks and 
 ```sh
 python3 -m pip install networkx pyyaml
 python3 checks/verify.py
+python3 checks/verify_decomposition.py
 # Split the longer complete network search if desired:
 python3 checks/verify.py --full 0 35
 python3 checks/verify.py --full 35 70
 python3 checks/verify.py --full 70 105
 python3 checks/validate_package.py
 python3 checks/build_package.py --check
+cd lean
+lake exe cache get
+lake build
+lake env lean scripts/Audit.lean
 ```
 
-The finite checks **do not constitute Lean verification**. No Lean kernel compilation, executable axiom audit, comparator/NanoDa, human specialist review or Palomar submission occurred. The Challenge's five holes are intentional; Solution/library contain no admission tokens.
+The pinned Lean build and axiom audit passed for all five targets. The Challenge contains five intentional proof holes. Comparator and NanoDa replay, external peer review and Palomar submission remain pending.
 
 ## Literature and novelty
 

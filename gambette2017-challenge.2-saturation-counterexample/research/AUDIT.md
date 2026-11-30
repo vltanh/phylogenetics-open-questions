@@ -29,7 +29,7 @@ Web searches included the literal `saturated 4-outwards`, `saturation necessary 
 - The unique undirected gall has length five and four outgoing cut arcs; the example is 4-outwards.
 - The five defining triplets are a **subset of the 15 displayed triplets**.
 - `S ⊆ R(M)` is tested for all competing 5-leaf rooted binary level-1 networks, not only one-gall competitors, and comparison is label-preserving isomorphism.
-- The proof reduces to **24 simple 4-leaf gall patterns and 10 possible taxon-1 attachments** using published gall count and elementary deletion properties.
+- The proof reduces to **24 four-leaf gall patterns with side leaves on both arms and 10 possible taxon-1 attachments** using published gall count and elementary deletion properties.
 - Five explicit opponent networks establish minimality by pairwise-disjoint omitted triplet sets. Their union has 11 of the target's 15 triplets, **not 15**; 11 is sufficient because disjointness is the needed property.
 - Cluster corollary uses source's established implication from softwired cluster inclusion to displayed-triplet inclusion. No claim about arbitrary rooted networks with triangles is made.
 
@@ -39,4 +39,4 @@ Undeduplicated initial network enumeration: 105 rooted trees; 3,300 one-reticula
 
 ## Publication/review caveat
 
-The paper offers a mathematical proof, backed by exact finite certificates; no human expert review, external formal verification or author endorsement has occurred. The Lean source formalizes only five *fixed finite certificate* statements, not the generic graph-classification implications. Any claim that the entire open question is now Lean-verified would be incorrect.
+The paper offers a mathematical proof, backed by exact finite certificates; the five finite Lean targets have been built and axiom-audited. Specialist review and author endorsement remain pending. The Lean source formalizes only five *fixed finite certificate* statements, not the generic graph-classification implications. Any claim that the entire open question is now Lean-verified would be incorrect.

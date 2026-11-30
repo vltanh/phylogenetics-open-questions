@@ -39,4 +39,3 @@ with zipfile.ZipFile(ROOT/'palomar-submission.zip') as z:
            'lean/palomar/GambetteSaturation/Challenge.lean',
            'lean/palomar/GambetteSaturation/Solution.lean'} <= names
 print('PASS: source matching, no proof admissions, metadata and archive integrity.')
-print('Important: Lean not compiled; no axiom execution, Comparator, NanoDa or Palomar submission.')

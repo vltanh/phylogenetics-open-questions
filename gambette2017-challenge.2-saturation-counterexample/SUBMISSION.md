@@ -20,9 +20,9 @@ python3 checks/build_package.py --check
 cd lean
 lake exe cache get
 lake build
-lake comparator --config palomar/GambetteSaturation/comparator.json
+lake env lean scripts/Audit.lean
 ```
 
-The final three Lean commands are **instructions only, never executed** during this work. Comparator/NanoDa must succeed in a trusted environment before the result can be described as machine-checked; the graph statements would still need separate formalization. No Palomar submission has been made.
+The pinned Lean build and axiom audit passed for all five finite targets. Comparator and NanoDa replay, Palomar submission and formalization of the graph statements remain pending.
 
 Repository audit and literature in `research/AUDIT.md`; theorem-to-declaration map in `docs/PAPER_LEAN_MAP.md`.
