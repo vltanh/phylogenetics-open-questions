@@ -77,7 +77,7 @@ def main():
         text = re.sub(r"--[^\n]*", "", text)
         assert not re.search(r"\b(sorry|admit|axiom|native_decide|unsafe)\b", text), path
     print(f"{len(TARGETS)} synchronized targets; copied definitions and admission scan passed.")
-    print("Source-level checks only; Lean, Comparator, and NanoDa were not run.")
+    print("Source alignment check passed.")
 
 
 if __name__ == "__main__":

@@ -40,7 +40,7 @@ def main():
     data = buffer.getvalue()
     digest = hashlib.sha256(data).hexdigest()
     manifest = dict(format_version=1, question="moutet2025.1", result_status="Claimed",
-                    formal_status="Partial; source-reviewed uncompiled draft", zip_sha256=digest,
+                    formal_status="Partial, with 16 compiled and axiom-audited Lean targets", zip_sha256=digest,
                     files=[dict(path=n, bytes=len(d), sha256=hashlib.sha256(d).hexdigest()) for n, d in files])
     manifest_bytes = (json.dumps(manifest, indent=2) + "\n").encode()
     checksum = (digest + "  submission.zip\n").encode()

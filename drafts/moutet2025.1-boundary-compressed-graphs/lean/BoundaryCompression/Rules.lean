@@ -113,7 +113,7 @@ theorem generated_fiberConstant {N A B G : Type*} (O : NodeOrder N)
   have aux : ∀ k, ∀ v, O.rank v = k → FiberConstant π (H v) := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro v hv
       by_cases hr : v = O.root
       · subst v

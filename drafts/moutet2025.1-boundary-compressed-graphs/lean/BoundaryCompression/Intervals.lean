@@ -10,7 +10,8 @@ theorem lift_le_iff (f : ℕ → ℕ) (hf : StrictMono f) (a b : ℕ) :
     have hba : b < a := by omega
     have := hf hba
     omega
-  · exact hf.monotone
+  · intro h
+    exact hf.monotone h
 
 theorem lift_lt_iff (f : ℕ → ℕ) (hf : StrictMono f) (a b : ℕ) :
     f a < f b ↔ a < b := by
@@ -20,7 +21,8 @@ theorem lift_lt_iff (f : ℕ → ℕ) (hf : StrictMono f) (a b : ℕ) :
     have hba : b ≤ a := by omega
     have := hf.monotone hba
     omega
-  · exact hf
+  · intro h
+    exact hf h
 
 theorem lift_max (f : ℕ → ℕ) (hf : StrictMono f) (a b : ℕ) :
     f (max a b) = max (f a) (f b) := by
@@ -63,8 +65,20 @@ theorem span_nonempty_lift_iff (f : ℕ → ℕ) (hf : StrictMono f) (s : Span) 
 
 theorem combineKind_lift (f : ℕ → ℕ) (hf : StrictMono f) (g h : Gap) :
     combineKind (g.lift f) (h.lift f) = combineKind g h := by
-  simp only [combineKind, Gap.lift, span_lift_eq_iff f hf,
-    span_subset_lift_iff f hf]
+  have he := span_lift_eq_iff f hf g.span h.span
+  have hgh := span_subset_lift_iff f hf g.span h.span
+  have hhg := span_subset_lift_iff f hf h.span g.span
+  by_cases eq : g.span = h.span
+  · cases gk : g.kind <;> cases hk : h.kind <;>
+      simp [combineKind, Gap.lift, eq, he.mpr eq, gk, hk]
+  · have ne : g.span.lift f ≠ h.span.lift f := fun h' => eq (he.mp h')
+    by_cases gh : g.span.subset h.span
+    · simp [combineKind, Gap.lift, eq, ne, gh, hgh.mpr gh] <;> split <;> simp_all
+    · have ng : ¬(g.span.lift f).subset (h.span.lift f) := fun h' => gh (hgh.mp h')
+      by_cases hg : h.span.subset g.span
+      · simp [combineKind, Gap.lift, eq, ne, gh, ng, hg, hhg.mpr hg] <;> split <;> simp_all
+      · have nh : ¬(h.span.lift f).subset (g.span.lift f) := fun h' => hg (hhg.mp h')
+        simp [combineKind, Gap.lift, eq, ne, gh, ng, hg, nh]
 
 theorem mergeGap_lift (f : ℕ → ℕ) (hf : StrictMono f) (g h : Gap) :
     mergeGap (g.lift f) (h.lift f) = (mergeGap g h).map (Gap.lift f) := by
@@ -75,14 +89,15 @@ theorem mergeGap_lift (f : ℕ → ℕ) (hf : StrictMono f) (g h : Gap) :
     exact span_nonempty_lift_iff f hf (g.span.inter h.span)
   by_cases hg : (g.span.inter h.span).nonempty
   · have hg' := hn.mpr hg
-    simp only [mergeGap, hg, hg', if_pos, List.map_cons, List.map_nil]
-    change [⟨(g.span.lift f).inter (h.span.lift f),
-      combineKind (g.lift f) (h.lift f)⟩] =
-      [⟨(g.span.inter h.span).lift f, combineKind g h⟩]
+    rw [mergeGap, if_pos hg', mergeGap, if_pos hg]
+    change [Gap.mk ((g.span.lift f).inter (h.span.lift f))
+      (combineKind (g.lift f) (h.lift f))] =
+      [Gap.mk ((g.span.inter h.span).lift f) (combineKind g h)]
     rw [combineKind_lift f hf, ← span_inter_lift f hf]
   · have hg' : ¬((g.lift f).span.inter (h.lift f).span).nonempty :=
       fun hh => hg (hn.mp hh)
-    simp only [mergeGap, hg, hg', if_neg, List.map_nil]
+    rw [mergeGap, if_neg hg', mergeGap, if_neg hg]
+    rfl
 
 theorem mergeOne_lift (f : ℕ → ℕ) (hf : StrictMono f) (g : Gap) (hs : List Gap) :
     mergeOne (g.lift f) (hs.map (Gap.lift f)) = (mergeOne g hs).map (Gap.lift f) := by

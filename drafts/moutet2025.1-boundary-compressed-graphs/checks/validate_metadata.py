@@ -15,4 +15,4 @@ metadata = json.loads((ROOT / "lean/palomar/BoundaryCompression/formalization.ya
 jsonschema.Draft202012Validator(schema).validate(metadata)
 assert metadata["version"] == "v0.4"
 assert len(metadata["alignment"]["statements"]) == 16
-print("Official v0.4 schema passed; 16 source-reviewed uncompiled draft targets.")
+print("Official v0.4 schema and the 16-target count passed.")

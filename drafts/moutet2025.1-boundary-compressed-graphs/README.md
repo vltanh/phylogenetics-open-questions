@@ -1,7 +1,7 @@
 # Boundary compression of optimal deletion-only reconstructions
 
 **Question:** `moutet2025.1`. **Result status: Claimed.**
-**Formalization status: Partial; source-reviewed, uncompiled Lean drafts.**
+**Formalization status: Partial.** All 16 Lean targets passed the pinned build and axiom audit.
 
 This completes the boundary-based graph optimization proposed in Section 6 of
 [Moutet, Rivals and Pardi (2025)](https://doi.org/10.1371/journal.pcbi.1012585).
@@ -85,10 +85,9 @@ correctness theorem, Python refinement, planarity/runtime analysis, and optional
 path-query proofs are not newly formalized. These limits are the same in the
 paper, coverage map, and metadata.
 
-No Lean compilation, kernel verification, executed axiom audit, Comparator,
-NanoDa, human peer review, or Palomar submission has occurred. No implementation
-or Solution proof contains `sorry`, `admit`, an added axiom, or native-evaluation
-proof; the standalone Challenge has intentional placeholders.
+The compiled Solution targets depend only on standard axioms. The standalone
+Challenge contains the intended placeholders. Comparator, NanoDa, and external
+review remain pending.
 
 The result concerns rooted binary trees and unit-cost deletion-only parsimony.
 It does not settle the separate affine-cost or general insertion/deletion

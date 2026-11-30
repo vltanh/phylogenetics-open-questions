@@ -41,9 +41,9 @@ standard library. The metadata file is JSON-form YAML, valid under YAML 1.2 and
 also directly readable as JSON. The official v0.4 JSON schema is included with
 its upstream URL in the checker.
 
-## Formal validation still to run
+## Reproduce the Lean build
 
-These commands are provided for the recipient; they were **not run** here:
+The pinned build and axiom audit passed:
 
 ```sh
 cd lean
@@ -53,12 +53,10 @@ lake env lean scripts/Audit.lean
 
 After a successful build, run the installed Comparator against
 `palomar/BoundaryCompression/comparator.json` and perform NanoDa verification
-using that installation's documented command. `enable_nanoda: true` is a
-configuration request, not an executed check. The permitted axiom list names
-only `propext`, `Quot.sound`, and `Classical.choice`; actual transitive axiom
-dependencies have not been measured.
+using that installation's documented command. Comparator and NanoDa remain
+pending. The local axiom audit found only `propext`, `Quot.sound`, and
+`Classical.choice` among the transitive dependencies of the Solution targets.
 
-The Lean version is `v4.37.0-rc1`, matching the reference package. The new proofs
-are reviewed drafts and may still contain elaboration errors. Concrete DPP
-datatype/algorithm refinement, published MRP theorem proofs, and runtime/query
-formalization remain outside this package's formal scope.
+The project pins Lean `v4.37.0-rc1`. Concrete DPP datatype and algorithm
+refinement, the published MRP theorems, and runtime and query analysis remain
+outside the formal scope.

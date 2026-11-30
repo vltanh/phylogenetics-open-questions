@@ -1,8 +1,8 @@
 # Paper-to-Lean correspondence and boundaries
 
-Question resolution: **Claimed**. Formalization: **Partial**, source-reviewed and
-uncompiled. The 16 targets are independently stated in the Challenge using only
-Mathlib and copied canonical definitions. The Solution uses identical headers.
+The mathematical result is claimed and the formalization is partial. The
+16 compiled Solution targets match the independent Challenge, which imports
+Mathlib and copies the canonical definitions.
 
 | Paper statement | Lean targets | Exact scope |
 | --- | --- | --- |
@@ -40,6 +40,5 @@ The proof does not assume the new all-optima block-constancy conclusion.
   algorithm proofs. These are implemented and exactly checked, not claimed as
   new formal theorems.
 
-Lean was not run. Static synchronization and mathematical source review cannot
-exclude elaboration errors. Comparator and NanoDa configuration is prepared;
-neither tool nor the supplied `#print axioms` entry point has been executed.
+The pinned build, target synchronization, and axiom audit passed for all 16
+Solution targets. Comparator and NanoDa remain pending.

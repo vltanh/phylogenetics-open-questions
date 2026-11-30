@@ -1,7 +1,7 @@
 # Verification record
 
-**Status: source-reviewed, uncompiled draft.** No Lean compiler or kernel,
-Comparator, NanoDa, or executed axiom-dependency audit was used.
+The pinned build and standard axiom audit passed for all 16 Solution targets.
+Comparator and NanoDa remain pending.
 
 ## Mathematical and implementation checks
 
@@ -40,8 +40,8 @@ Challenge's deliberate proof placeholders are excluded from that count.
 Dependency pins are inherited from the requested reference package:
 Lean/Mathlib `v4.37.0-rc1`, Mathlib commit
 `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The root Lake package name is updated;
-dependency versions are preserved. The supplied axiom audit is an entry point
-for later execution, not an executed certificate.
+dependency versions are preserved. Run `lake env lean scripts/Audit.lean` from
+the Lean root to reproduce the transitive axiom printout.
 
 Metadata is validated against the included official v0.4 JSON schema. Validation
 of descriptive metadata does not validate the mathematical proof. Exact archive
@@ -49,13 +49,11 @@ member bytes and SHA-256 hashes are checked by the reproducible package builder.
 
 ## Visual review
 
-The final five-page PDF was compiled from TeX, rendered with Poppler, and reviewed
-page by page. No clipped text, overfull lines, missing references, or broken
-equations remained. An orphan bibliography entry was removed before final render.
+The integration rebuilt the PDF from TeX. The six-page version includes the
+updated Lean verification status and the two primary references.
 
 ## Limits
 
-Finite checks and source review do not rule out Lean elaboration errors or
-replace the universal mathematical argument. Published MRP optimality and graph
+The independent finite checks exercise the implementation. Published MRP optimality and graph
 theorems, concrete datatype instantiation, full runtime/planarity proofs, and
 ordinary DAG query refinement are not newly formalized. See `COVERAGE.md`.

@@ -16,6 +16,12 @@ structure Span where
 def Span.inter (s t : Span) : Span := ⟨max s.lo t.lo, min s.hi t.hi⟩
 def Span.nonempty (s : Span) : Prop := s.lo < s.hi
 def Span.subset (s t : Span) : Prop := t.lo ≤ s.lo ∧ s.hi ≤ t.hi
+instance (s : Span) : Decidable s.nonempty :=
+  inferInstanceAs (Decidable (s.lo < s.hi))
+
+instance (s t : Span) : Decidable (s.subset t) :=
+  inferInstanceAs (Decidable (t.lo ≤ s.lo ∧ s.hi ≤ t.hi))
+
 def Span.lift (f : ℕ → ℕ) (s : Span) : Span := ⟨f s.lo, f s.hi⟩
 
 structure Gap where
