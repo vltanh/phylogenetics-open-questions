@@ -17,7 +17,7 @@
 
 Executed checks are recorded in `docs/verification.md` and `docs/independent-review.md`: direct rational Markov-law computations, statement/definition correspondence, static Lean source review, metadata schema checks, PDF build and page inspection, and archive byte/hash validation.
 
-**Not executed:** Lean elaboration/compilation, kernel axiom audit, Palomar Comparator/NanoDa, or external submission. The supplied proof is a source-reviewed draft. Only the separate Challenge intentionally contains proof holes. Successful execution of the recipient commands below is not assumed.
+The pinned Lean build and axiom audit passed for all 33 Solution targets. The separate Challenge contains the intended proof placeholders. Comparator and NanoDa remain pending.
 
 ## Recipient commands
 

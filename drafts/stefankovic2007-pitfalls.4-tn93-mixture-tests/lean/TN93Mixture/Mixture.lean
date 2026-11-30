@@ -123,6 +123,7 @@ theorem mixture_stationary_identifiable {m n : ℕ} {π ρ : State → ℝ}
   have hm := congrArg (fun P : Law => marginal P 0 s) heq
   simpa only [mixture_leaf_marginal hπ w hw, mixture_leaf_marginal hρ z hz] using hm
 
+set_option maxRecDepth 2048 in
 theorem mixture_topology_identifiable {m n : ℕ} {π ρ : State → ℝ}
     (hπ : stationary π) (hρ : stationary ρ)
     (w : Fin m → ℝ) (hw : mixingWeights w) (z : Fin n → ℝ) (hz : mixingWeights z)
@@ -141,6 +142,7 @@ theorem mixture_topology_identifiable {m n : ℕ} {π ρ : State → ℝ}
   rw [heq, hzero] at hpos
   exact (lt_irrefl 0) hpos
 
+set_option maxRecDepth 2048 in
 theorem mixture_topology_identifiable_of_conditions {m n : ℕ} {π ρ : State → ℝ}
     (hπ : stationary π) (hρ : stationary ρ)
     (w : Fin m → ℝ) (hw : mixingWeights w) (z : Fin n → ℝ) (hz : mixingWeights z)

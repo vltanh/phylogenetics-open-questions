@@ -79,7 +79,10 @@ theorem smoothed_stationary_tendsto {Pn : ℕ → Law} {P : Law} {εn : ℕ → 
   have hd : Tendsto (fun n => (1 : ℝ) + 4 * εn n) atTop (𝓝 1) := by
     simpa using (tendsto_const_nhds.add
       ((tendsto_const_nhds : Tendsto (fun _ : ℕ => (4 : ℝ)) atTop (𝓝 4)).mul hε))
-  simpa [smoothedStationary] using hn.div hd (by norm_num : (1 : ℝ) ≠ 0)
+  have hdiv := hn.div hd (by norm_num : (1 : ℝ) ≠ 0)
+  change Tendsto (fun n => smoothedStationary (Pn n) (εn n) s) atTop
+    (𝓝 ((pooledStationary P s + 0) / 1)) at hdiv
+  simpa only [add_zero, div_one] using hdiv
 
 theorem plugin_score_tendsto {Pn : ℕ → Law} {P : Law}
     (hP : ∀ p, Tendsto (fun n => Pn n p) atTop (𝓝 (P p)))
@@ -104,6 +107,7 @@ theorem score_eventual_argmax {Sn : ℕ → Quartet → ℝ} {S : Quartet → �
   intro t ht
   exact (ho t ht).trans hn
 
+set_option maxRecDepth 2048 in
 /-- A deterministic pathwise statement. No probabilistic law of large numbers is assumed or proved. -/
 theorem mixture_empirical_eventually {m : ℕ} {π : State → ℝ} (hπ : stationary π)
     (w : Fin m → ℝ) (hw : mixingWeights w)

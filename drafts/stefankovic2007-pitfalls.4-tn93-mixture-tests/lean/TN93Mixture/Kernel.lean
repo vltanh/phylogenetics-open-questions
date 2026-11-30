@@ -53,13 +53,13 @@ theorem kernel_nonnegative {π : State → ℝ} (hπ : stationary π) {e : Edge}
   have hcross (j : State) : 0 ≤ (1 - e.h) * π j :=
     mul_nonneg (by linarith) (hπ.1 j).le
   fin_cases i <;> fin_cases j <;> norm_num [kernel]
-  all_goals nlinarith [hRoff 0, hRoff 1, hYoff 2, hYoff 3,
-    hcross 0, hcross 1, hcross 2, hcross 3]
+  all_goals
+    nlinarith [hRoff 0, hRoff 1, hYoff 2, hYoff 3, hcross 0, hcross 1, hcross 2, hcross 3]
 
 theorem weighted_exp_bound (R Y a b t : ℝ) (hR : 0 ≤ R) (hY : 0 ≤ Y)
     (hs : R + Y = 1) (ha : 0 ≤ a) (ht : 0 ≤ t) :
     Real.exp (-(a * R + b * Y) * t) ≤ R + Y * Real.exp (-b * t) := by
-  have hj := Real.convexOn_exp.2 (Set.mem_univ (0 : ℝ))
+  have hj := convexOn_exp.2 (Set.mem_univ (0 : ℝ))
     (Set.mem_univ (-b * t)) hR hY hs
   have hm : Real.exp (-(a * R + b * Y) * t) ≤ Real.exp (R * 0 + Y * (-b * t)) := by
     apply Real.exp_le_exp.mpr
@@ -120,6 +120,5 @@ theorem internal_moment {π : State → ℝ} (hπ : stationary π) (b : Edge) :
   have hT := ne_of_gt (hπ.1 3)
   norm_num [kernel, u, v, normU, normV, Fin.sum_univ_succ]
   field_simp [hA, hG, hC, hT]
-  ring
 
 end TN93Mixture

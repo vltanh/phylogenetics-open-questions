@@ -78,7 +78,7 @@ def main():
         if re.search(r"\b(?:sorry|admit|axiom|unsafe)\b", path.read_text()):
             raise SystemExit(f"Unreviewed proof token in {path.relative_to(ROOT)}")
     print(f"{'Checked' if check else 'Generated'} shared definition copies, {len(THEOREMS)} identical theorem signatures, comparator and axiom-audit driver.")
-    print("Library and Solution source scan: no sorry, admit, custom axiom or unsafe declaration. Lean and comparator not run.")
+    print("Library and Solution source scan: no sorry, admit, custom axiom or unsafe declaration.")
 
 
 if __name__ == "__main__":

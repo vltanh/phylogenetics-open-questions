@@ -9,8 +9,7 @@ theorem sum_product (w : Leaf → State → ℝ) :
     (∑ p : Pattern, product w p) =
       (∑ s : State, w 0 s) * (∑ s : State, w 1 s) *
       (∑ s : State, w 2 s) * (∑ s : State, w 3 s) := by
-  simp only [product, Fintype.sum_prod_type]
-  simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
+  simp only [product, Fintype.sum_prod_type, mul_assoc, ← Finset.mul_sum, ← Finset.sum_mul]
 
 theorem expectation_factor (π : State → ℝ) (e : Leaf → Edge) (b : Edge)
     (q : Quartet) (w : Leaf → State → ℝ) :
@@ -51,7 +50,7 @@ theorem acted_contrasts {π : State → ℝ} (hπ : stationary π)
   fin_cases q <;> fin_cases t <;>
     norm_num [parent, contrasts, pendantFactor, eigen_u hπ, eigen_v hπ]
   all_goals first
-    | ring
+    | (ring; done)
     | (rcases mul_eq_zero.mp (disjoint_uv π i) with h | h <;> simp [h])
 
 theorem quartet_score_exact {π : State → ℝ} (hπ : stationary π)
@@ -134,7 +133,7 @@ def indicatorWeights (l : Leaf) (s : State) : Leaf → State → ℝ :=
 
 theorem product_indicator (l : Leaf) (s : State) (p : Pattern) :
     product (indicatorWeights l s) p = if entry p l = s then 1 else 0 := by
-  fin_cases l <;> simp [product, indicatorWeights, entry]
+  by_cases h : entry p l = s <;> fin_cases l <;> simp_all [product, indicatorWeights, entry]
 
 theorem marginal_expectation (P : Law) (l : Leaf) (s : State) :
     marginal P l s = expectation P (indicatorWeights l s) := by
@@ -158,9 +157,15 @@ theorem hidden_right {π : State → ℝ} (hπ : stationary π) (b : Edge) (f : 
 theorem quartet_leaf_marginal {π : State → ℝ} (hπ : stationary π)
     (e : Leaf → Edge) (b : Edge) (q : Quartet) (l : Leaf) (s : State) :
     marginal (quartetProbability π e b q) l s = π s := by
+  have diagonal (l : Leaf) : indicatorWeights l s l = (fun x => if x = s then 1 else 0) := by
+    funext x
+    simp [indicatorWeights]
+  have offDiagonal (k l : Leaf) (h : k ≠ l) : indicatorWeights l s k = fun _ => 1 := by
+    funext x
+    simp [indicatorWeights, h]
   rw [marginal_expectation, expectation_factor]
   fin_cases q <;> fin_cases l <;>
-    simp [indicatorWeights, parent, act_one hπ, act_indicator,
+    norm_num [diagonal, offDiagonal, parent, act_one hπ, act_indicator,
       hidden_left hπ, hidden_right hπ, stationary_kernel hπ]
 
 end TN93Mixture

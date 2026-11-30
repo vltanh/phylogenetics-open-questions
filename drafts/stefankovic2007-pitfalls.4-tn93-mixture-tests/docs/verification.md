@@ -2,7 +2,7 @@
 
 ## Status
 
-**Claimed, literature-derived resolution** in the original common-composition TN93/HKY setting. The mathematical argument and Lean source were reviewed by independent agents. **The Lean project is an uncompiled proof draft.** Its compiler, kernel axiom audit and Palomar comparator have not been run.
+**Claimed, literature-derived resolution** in the original common-composition TN93/HKY setting. The mathematical argument and Lean source were reviewed by independent agents. All 33 Solution targets passed the pinned build and standard axiom audit. Comparator and NanoDa remain pending.
 
 All numbered paper results have matching proof scripts. Every score identity starts from the explicit transition kernel and the actual sum over the two hidden quartet states. A positive-score signature is a conclusion, not an assumption defining the model.
 
@@ -48,7 +48,7 @@ python3 lean/scripts/sync_challenge_defs.py --check
 
 The arithmetic checker constructs genuine rational TN93 kernels and complete 256-pattern laws. Its finite examples supplement the universal proofs. The second script checks copied definitions and every Challenge/Solution theorem signature against the library; it also scans the library and Solution for proof placeholders and custom axioms.
 
-The project pins Lean `v4.37.0-rc1` and mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, following the requested reference layout. A later reviewer can compile and inspect kernel dependencies with:
+The project pins Lean `v4.37.0-rc1` and mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, following the requested reference layout. Reproduce the build and the library axiom printout with
 
 ```sh
 cd lean
@@ -60,4 +60,4 @@ lake env lean scripts/Audit.lean
 
 The package has **33 target declarations**. `Challenge.lean` imports only Mathlib, then duplicates `Defs.lean` verbatim with its import removed. Its deliberate proof holes are confined to the challenge environment. `Solution.lean` imports the complete library and has identical theorem signatures with proof terms forwarding to the corresponding library declarations. The generator checks this exact correspondence.
 
-`comparator.json` permits only the standard axioms `propext`, `Quot.sound` and `Classical.choice`. This permission list is not a reported kernel dependency list. `formalization.yaml` follows schema v0.4 and records the prior published invariants, agent review, scope and uncompiled status. No external submission or acceptance is claimed.
+`comparator.json` permits only the standard axioms `propext`, `Quot.sound` and `Classical.choice`. The transitive dependencies of all 33 Solution targets are within that set. `formalization.yaml` records the published invariants, scope, and verification.

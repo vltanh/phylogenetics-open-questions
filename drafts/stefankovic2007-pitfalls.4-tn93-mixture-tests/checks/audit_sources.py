@@ -45,7 +45,6 @@ def main():
             assert text.count(left) == text.count(right), (path, left)
     print(f"PASS: {len(sync.THEOREMS)} identical declaration signatures; independent copied definitions;")
     print("pins, comparator targets, metadata entries, and source proof-token scan.")
-    print("No Lean compilation, elaboration, kernel audit, Comparator, or NanoDa was run.")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # stefankovic2007-pitfalls.4 — TN93/HKY mixture topology is identifiable
 
-**Status: Claimed**, as a literature-derived resolution in the original fixed-composition model. The Lean proof is a reviewed draft, **not compiled or kernel checked**. No new linear invariant or historical-priority claim is made.
+**Status: Claimed**, as a literature-derived resolution in the original fixed-composition model. All 33 Lean targets passed the pinned build and standard axiom audit. The topology invariants are credited to Casanellas, Homs and Torres.
 
 For every positive stationary composition shared across components, arbitrary finite mixtures on one quartet topology under positive finite-time Tamura–Nei or HKY evolution have an explicit signature: one of three linear scores is strictly positive, and the other two are zero. Two different topologies therefore cannot generate the same distribution. The number of mixture components is unrestricted. The shared composition can be recovered from a leaf marginal.
 
@@ -8,7 +8,7 @@ For every positive stationary composition shared across components, arbitrary fi
 
 The detailed 2007 framework fixes one stationary distribution π for its entire transition-matrix set M, then chooses all component edge matrices from M. Shared π is therefore part of the original model. Edge rates and lengths can vary within and between components.
 
-Casanellas, Homs and Torres (2024), Proposition 5.11 and equation (5.4), already provide the relevant TN93 linear topology invariants. Their explicit formula, restricted to positive continuous-time parameters, yields the strict sign used here. This package makes the resulting mixture resolution explicit, supplies an elementary proof and an estimator, and records a formalization draft. See [literature.md](docs/literature.md) for precise source locations and the prior-work audit.
+Casanellas, Homs and Torres (2024), Proposition 5.11 and equation (5.4), already provide the relevant TN93 linear topology invariants. Their explicit formula, restricted to positive continuous-time parameters, yields the strict sign used here. This package makes the resulting mixture resolution explicit, supplies an elementary proof and an estimator, and formalizes the explicit quartet argument. See [literature.md](docs/literature.md) for precise source locations and the prior-work audit.
 
 ## The separating statistics
 
@@ -50,12 +50,13 @@ Run from this directory:
 python3 checks/verify.py
 python3 checks/audit_sources.py
 python3 checks/package_submission.py
+(cd lean && lake build && lake env lean scripts/Audit.lean)
 ```
 
-The arithmetic audit checks ten genuine TN93 stochastic kernels, six direct quartet laws, every leaf marginal, three finite mixtures, the unknown-composition estimator, and exact star-boundary degeneracy. Source review and metadata checks are separate from Lean elaboration. Only the independent Challenge contains intentional proof holes.
+The arithmetic audit checks ten genuine TN93 stochastic kernels, six direct quartet laws, every leaf marginal, three finite mixtures, the unknown-composition estimator, and exact star-boundary degeneracy. The pinned build, source checks, and Solution axiom audit passed. The independent Challenge contains the intended placeholders.
 
 ## Scope
 
 This answers same-topology mixture **topology identification** for the original common-composition model, including all positive finite-time TN93/HKY parameters. It does not identify mixture components, weights or branch lengths; assert homogeneous maximum-likelihood consistency; cover component-specific stationary distributions; or distinguish collapsed internal branches. At a star boundary all three scores vanish, as they must.
 
-Dependency pins and the Palomar layout follow `fischer2025-perfect.3-fixing-taxon-extremum`. No Lean compilation, kernel audit, Comparator run or external submission was performed. This is an AI-assisted research and formalization draft; no human endorsement or peer review is represented.
+Dependency pins and the Palomar layout follow `fischer2025-perfect.3-fixing-taxon-extremum`. Comparator, NanoDa, and external review remain pending.

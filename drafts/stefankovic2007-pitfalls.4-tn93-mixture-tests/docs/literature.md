@@ -4,7 +4,7 @@
 
 Catalogue question `stefankovic2007-pitfalls.4` asks whether nonidentifiable mixture distributions occur under Tamura–Nei or HKY. The original question is in Štefankovič and Vigoda, *Pitfalls of Heterogeneous Processes for Phylogenetic Reconstruction*, Systematic Biology 56(1), 113–124 (2007), p. 119. [DOI](https://doi.org/10.1080/10635150701245388) · [author PDF, including supplement](https://www.cs.rochester.edu/~stefanko/Publications-new/J11.pdf).
 
-**Claimed — literature-derived resolution in the authors' fixed-stationary-distribution framework.** Positive finite-length TN93 mixtures on one binary topology have a recoverable common topology; HKY inherits the conclusion as a submodel. The operative linear topology invariants were already published by Casanellas, Homs and Torres (2024). This package gives the positive-parameter implication, explicit tests, and a matching source-reviewed Lean draft. It does **not** claim to discover a new invariant.
+**Claimed — literature-derived resolution in the authors' fixed-stationary-distribution framework.** Positive finite-length TN93 mixtures on one binary topology have a recoverable common topology; HKY inherits the conclusion as a submodel. The operative linear topology invariants were already published by Casanellas, Homs and Torres (2024). This package gives the positive-parameter implication, explicit tests, and matching Lean proofs. It does **not** claim to discover a new invariant.
 
 ## Why common stationary frequencies are the intended domain
 
