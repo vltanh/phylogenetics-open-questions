@@ -73,3 +73,8 @@ dependencies and valid v0.4 metadata. The Challenge's 36 intentional target
 placeholders are not proof admissions. The full source of the related 2024
 *Probabilistic groupoids* paper remained unavailable; publication-priority review
 is incomplete and is not claimed otherwise.
+
+
+## New joint-stability addendum (November 30, 2026)
+
+A persistent, uniformly random priority order over **input occurrence identifiers** provides pathwise associative grouping and exact taxon-restriction equality simultaneously with probability-one rooted-triple Pareto, anonymity in law and neutrality. It retains the winning occurrence ID/priority and is not repetition invariant. Sampling itself is classical; the result is a precise axiomatic coupling, not a new sampling algorithm. See [the paper addendum](docs/occurrence_priority_addendum.md), [Lean proof draft](lean/StochasticConsensus/OccurrencePriority.lean), and the seven-target [Palomar supplement](lean/palomar/OccurrencePriority/). The original question remains **Partial** and Lean is uncompiled.
