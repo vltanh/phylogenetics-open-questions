@@ -1,0 +1,38 @@
+module
+
+public import HybridConsistency.Main
+
+#print axioms HybridConsistency.three_lineage_laplace
+#print axioms HybridConsistency.four_lineage_laplace
+#print axioms HybridConsistency.balanced_history_formula
+#print axioms HybridConsistency.caterpillar_history_formula
+#print axioms HybridConsistency.mass_positive
+#print axioms HybridConsistency.normalized_mass_formula
+#print axioms HybridConsistency.exponential_power_bound
+#print axioms HybridConsistency.tilt_odds_dominates
+#print axioms HybridConsistency.tilt_contrast_dominates
+#print axioms HybridConsistency.tilt_contrast_strict
+#print axioms HybridConsistency.contrast_from_mass
+#print axioms HybridConsistency.channel_is_probability
+#print axioms HybridConsistency.calibrated_gap_formula
+#print axioms HybridConsistency.channel_slope_nonnegative
+#print axioms HybridConsistency.gap_mono
+#print axioms HybridConsistency.hybrid_preserves_support
+#print axioms HybridConsistency.mixture_preserves_support
+#print axioms HybridConsistency.rate_mixture_preserves_support
+#print axioms HybridConsistency.score_scaling
+#print axioms HybridConsistency.mixture_gap_linear
+#print axioms HybridConsistency.hybrid_gap_formula
+#print axioms HybridConsistency.hybrid_gap_formula_second
+#print axioms HybridConsistency.actual_hybrid_preserves_support
+#print axioms HybridConsistency.affine_threshold
+#print axioms HybridConsistency.affine_zero_slope
+#print axioms HybridConsistency.exact_threshold
+#print axioms HybridConsistency.zero_slope_threshold
+#print axioms HybridConsistency.exp_neg_nat_log_two
+#print axioms HybridConsistency.exact_example_parameters
+#print axioms HybridConsistency.strict_rescue_example
+#print axioms HybridConsistency.correlated_rate_reversal
+#print axioms HybridConsistency.finite_assignment_optimal
+#print axioms HybridConsistency.finite_tree_family_optimal
+#print axioms HybridConsistency.margin_stability
