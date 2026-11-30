@@ -1,0 +1,233 @@
+version: v0.4
+project:
+  name: Local compatibility with a linear family of missing quartets
+  description: For every n >= 5, a thin partial quartet system with pairwise intersection at most one
+    between distinct missing supports has a unique compatible completion exactly when every three observed
+    quartets are compatible. Includes finite certificate soundness, five/six representation bridges, forced-fill
+    correctness, a sharp overlap-two counterexample, and a quadratic missing-support construction.
+  authors:
+  - The-Anh Vu-Le
+  responsible_maintainers:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+repository:
+  role: substantive-development
+sources:
+- title: Local compatibility with a linear family of missing quartets
+  authors:
+  - The-Anh Vu-Le
+  id: docs/paper.pdf
+  type: original-proof
+  location: This question directory, docs/paper.pdf and docs/paper.tex
+  relationship: other
+  author_endorsement: other
+  note: AI-drafted original research under the repository maintainer direction. Maintainer identity follows
+    the reference layout; no human endorsement or line-by-line human review is claimed. Source-reviewed
+    Lean draft, not compiled.
+- title: On the compatibility of quartet trees
+  authors:
+  - Noga Alon
+  - Sagi Snir
+  - Raphael Yuster
+  id: doi:10.1137/130941043
+  type: paper
+  location: SIAM Journal on Discrete Mathematics 28 (2014), 1493-1507; Section 6, p. 1506
+  relationship: background
+  author_endorsement: not-contacted
+  note: States the missing-quartet extension question, catalogue alon2014.4. Its earlier dense negative
+    results are not claimed here.
+- title: Tree structures for proximity data
+  authors:
+  - Hans Colonius
+  - Hans-Henning Schulze
+  id: https://uol.de/f/6/dept/psycho/ag/kogn/colonius/Tree_structures_for_proximity_data_complete.pdf
+  type: paper
+  location: British Journal of Mathematical and Statistical Psychology 34 (1981), 167-180
+  relationship: background
+  author_endorsement: not-contacted
+  note: Classical full-quartet compatibility characterization. The paper uses its graph/table equivalence
+    as cited background; Lean uses exact full-table semantics.
+- title: Quarnet inference rules for level-1 networks
+  authors:
+  - Katharina T. Huber
+  - Vincent Moulton
+  - Charles Semple
+  - Taoyang Wu
+  id: doi:10.1007/s11538-018-0450-2
+  type: paper
+  location: Bulletin of Mathematical Biology 80 (2018), 2137-2153, Theorem 1
+  relationship: background
+  author_endorsement: not-contacted
+  note: Recalls the classical quartet characterization of trees.
+- title: Incompatible quartets, triplets, and characters
+  authors:
+  - Brad Shutters
+  - Sudheer Vakati
+  - David Fernández-Baca
+  id: doi:10.1186/1748-7188-8-11
+  type: paper
+  location: Algorithms for Molecular Biology 8 (2013), 11, Theorem 3
+  relationship: background
+  author_endorsement: not-contacted
+  note: Known five-taxon incompatibility bound; five-taxon existence is background, also checked directly
+    in this package.
+related_formalizations:
+- id: https://github.com/vltanh/phylogenetics-open-questions/tree/main/lin2026-strong.3-quartet-test-soundness
+  relationship: other
+  note: Existing increasing-embedding and finite-profile proof patterns informed the representation. No
+    imports or reuse of its target theorem; this is a separate missing-support completion result.
+classification:
+  arxiv:
+  - math.CO
+  - q-bio.PE
+  msc2020:
+  - 05C05
+  - 05C65
+  - 92D15
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI ChatGPT multi-agent workspace
+    tool_setup: Parallel research agents; primary-source search; Python exact finite certificate generation
+      and checking; independent unrooted graph/four-point oracle; Lean source review without compilation;
+      LaTeX PDF build and visual inspection.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: workspace CPU
+    prompting_notes: Solve long-standing quartet amalgamation questions with general results and algorithmic
+      impact; avoid previously worked questions; create paper and matching uncompiled Lean/Palomar package.
+  spend_usd: not tracked
+  notes: AI agents drafted mathematics, manuscript, implementation and proof scripts. Independent agents
+    reviewed the patching and finite bridge and tested row sets with literal graphs. No human mathematical
+    endorsement is claimed. No Lean or Comparator execution and no external submission occurred.
+status:
+  scope: All numbered mathematical statements in the paper have matching substantive declarations and
+    independent Challenge targets. Exact table representation; standard graph/full-table equivalence is
+    cited background. O(n^5) runtime, tree-output extraction and rejection-certificate extraction are
+    prose/implementation consequences, not formal machine-cost claims.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: &id001
+  - propext
+  - Quot.sound
+  - Classical.choice
+  main_results:
+  - declaration: LinearQuartets.linear_completion_iff_local_three
+    file: LinearQuartets/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/LinearQuartets/comparator.json
+    literature_dependencies:
+    - statement: A full binary quartet table is realized by a unique binary phylogenetic tree iff each
+        five-taxon restriction is a binary five-tree table. This is the semantic bridge from the formally
+        proved table result to graph trees; it is not a Lean axiom.
+      source: Tree structures for proximity data; also Quarnet inference rules for level-1 networks, Theorem
+        1
+  - declaration: LinearQuartets.linear_completion_iff_three
+    file: LinearQuartets/Main.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/LinearQuartets/comparator.json
+    literature_dependencies:
+    - statement: A full binary quartet table is realized by a unique binary phylogenetic tree iff each
+        five-taxon restriction is a binary five-tree table. This is the semantic bridge from the formally
+        proved table result to graph trees; it is not a Lean axiom.
+      source: Tree structures for proximity data; also Quarnet inference rules for level-1 networks, Theorem
+        1
+  - declaration: LinearQuartets.overlap_two_counterexample
+    file: LinearQuartets/Counterexample.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/LinearQuartets/comparator.json
+    literature_dependencies:
+    - statement: A full binary quartet table is realized by a unique binary phylogenetic tree iff each
+        five-taxon restriction is a binary five-tree table. This is the semantic bridge from the formally
+        proved table result to graph trees; it is not a Lean axiom.
+      source: Tree structures for proximity data; also Quarnet inference rules for level-1 networks, Theorem
+        1
+  - declaration: LinearQuartets.forced_fill_correct
+    file: LinearQuartets/Algorithm.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/LinearQuartets/comparator.json
+    literature_dependencies:
+    - statement: A full binary quartet table is realized by a unique binary phylogenetic tree iff each
+        five-taxon restriction is a binary five-tree table. This is the semantic bridge from the formally
+        proved table result to graph trees; it is not a Lean axiom.
+      source: Tree structures for proximity data; also Quarnet inference rules for level-1 networks, Theorem
+        1
+  - declaration: LinearQuartets.quadratic_linear_design
+    file: LinearQuartets/Design.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: palomar/LinearQuartets/comparator.json
+fidelity:
+  divergences: Original proof rather than a formalization of a prior source theorem. The full-table representation
+    is explicit and tied to the cited classical characterization. All numbered claims match the declarations
+    through that representation. Library/Solution proof scripts are complete but uncompiled. Expected
+    standard axioms are listed; dependency audit has not been executed. Python extraction, Newick syntax
+    and operation counting lie outside Lean.
+review:
+  status: agent-reviewed; uncompiled
+  reviewers:
+  - OpenAI drafting agent
+  - Independent OpenAI source-review agent
+  - Independent OpenAI graph-audit agent
+  notes: 'Mathematical/source review and exact Python receipts passed. No human review, Lean elaboration/kernel
+    replay, executed #print axioms, Comparator/NanoDa acceptance, or Palomar acceptance is claimed.'
+alignment:
+  namespace: LinearQuartetsChallenge
+  statements:
+  - source: Lemma 2.2, finite-certificate soundness
+    lean: LinearQuartetsChallenge.certificate_sound
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: Lemma 2.1, existence
+    lean: LinearQuartetsChallenge.local_five_exists
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: Lemma 2.1, uniqueness
+    lean: LinearQuartetsChallenge.local_five_unique
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: Lemma 2.2
+    lean: LinearQuartetsChallenge.local_six_exists
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: Lemma 3.1
+    lean: LinearQuartetsChallenge.holes_unique_in_scope
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: Lemma 3.2
+    lean: LinearQuartetsChallenge.five_patches_coherent
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: Theorem 1.1, local condition
+    lean: LinearQuartetsChallenge.linear_completion_iff_local_three
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: Theorem 1.1, triplewise condition
+    lean: LinearQuartetsChallenge.linear_completion_iff_three
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: Proposition 4.1, forced-fill correctness
+    lean: LinearQuartetsChallenge.forced_fill_correct
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: Proposition 4.1, valid local rejection
+    lean: LinearQuartetsChallenge.no_local_extension
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: Theorem 5.1
+    lean: LinearQuartetsChallenge.overlap_two_counterexample
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+  - source: Proposition 5.2
+    lean: LinearQuartetsChallenge.quadratic_linear_design
+    module: LinearQuartets.Solution
+    status: complete source proof; uncompiled
+acknowledgements: Lean 4 and Mathlib; the cited quartet compatibility literature; repository reference
+  packaging.

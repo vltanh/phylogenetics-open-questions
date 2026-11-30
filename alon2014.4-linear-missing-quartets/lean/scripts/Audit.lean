@@ -1,0 +1,17 @@
+module
+import LinearQuartets.Algorithm
+import LinearQuartets.Counterexample
+import LinearQuartets.Design
+
+#print axioms LinearQuartets.certificate_sound
+#print axioms LinearQuartets.local_five_exists
+#print axioms LinearQuartets.local_five_unique
+#print axioms LinearQuartets.local_six_exists
+#print axioms LinearQuartets.holes_unique_in_scope
+#print axioms LinearQuartets.five_patches_coherent
+#print axioms LinearQuartets.linear_completion_iff_local_three
+#print axioms LinearQuartets.linear_completion_iff_three
+#print axioms LinearQuartets.forced_fill_correct
+#print axioms LinearQuartets.no_local_extension
+#print axioms LinearQuartets.overlap_two_counterexample
+#print axioms LinearQuartets.quadratic_linear_design
