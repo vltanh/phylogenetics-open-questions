@@ -1,0 +1,193 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,tabularx,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue,
+pdftitle={A kernelization barrier for species-removal gene-tree correction},pdfauthor={The-Anh Vu-Le}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\MD}{\operatorname{MD}}
+\newcommand{\sat}{\operatorname{Sat}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\coNP}{\mathrm{coNP}}
+\title{A kernelization barrier for species-removal gene-tree correction}
+\author{The-Anh Vu-Le}
+\address{Siebel School of Computing and Data Science, University of Illinois Urbana-Champaign, Urbana, IL 61801, USA}
+\email{vltanh@illinois.edu}
+\date{November 29, 2026. Research draft; Lean source reviewed, not compiled.}
+\subjclass[2020]{Primary 68Q27; Secondary 92D15, 05C05}
+\keywords{gene-tree correction, species removal, kernelization, parameterized complexity, reconciliation}
+\begin{document}
+\begin{abstract}
+Dondi, El-Mabrouk and Swenson asked whether Minimum Species Removal and Minimum Leaf Removal admit polynomial kernels. We give a negative answer for Minimum Species Removal unless $\NP\subseteq\coNP/\poly$. The lower bound holds even for the combined parameter consisting of the deletion budget and the number of species. Our reduction from an arbitrary CNF formula with $n$ variables has budget $n$ and exactly $3n+6$ species, uses one rooted binary gene tree and one rooted binary species tree, and samples every species. Satisfying assignments are in bijection with all feasible repairs within the budget. This also gives a parsimonious counting reduction. The attached Lean draft proves the concrete tree gadgets, the exact solution correspondence, removal of pruning markers, the parameter identity, and compression transfer under the explicitly stated classical complexity hypotheses. It does not reprove the external SAT compression lower bound or certify execution time in a machine model.
+\end{abstract}
+\maketitle
+
+\section{Question and result}
+
+For a gene tree $G$ and a species tree $S$, map each gene vertex to the lowest common ancestor in $S$ of its descendant species. A gene vertex is a duplication when its image equals the image of a child. A duplication is \emph{apparent} when the two child subtrees share a species label; otherwise it is \emph{non-apparent}. The gene tree is MD-consistent when it has no non-apparent duplication.
+
+Minimum Species Removal, denoted MinSpecRem, deletes species labels, including all their gene copies, until the resulting tree is MD-consistent. Its decision parameter $k$ is the deletion budget. Dondi, El-Mabrouk and Swenson established fixed-parameter tractability and left kernelization open \cite{dondi}; this is catalog question \texttt{dondi2014.3}. The companion Minimum Leaf Removal problem deletes individual copies and is a different problem.
+
+We construct, from CNF satisfiability on $n$ variables, a MinSpecRem instance with
+\[
+ k=n,\qquad s=3n+6,\qquad k+s=4n+6,
+\]
+where $s$ is the number of species. The construction preserves every satisfying assignment, not merely the existence of one. The classical incompressibility of CNF satisfiability parameterized by its number of variables \cite{fortnow} therefore excludes polynomial compression, and hence polynomial kernels, for MinSpecRem under any of the parameters $k$, $s$, and $k+s$, unless $\NP\subseteq\coNP/\poly$.
+
+The lower bound concerns unrestricted copy multiplicities, as permitted in the original model. It does not settle polynomial kernelization for individual-leaf removal or for a promised constant bound on the number of copies per species.
+
+\section{Trees and the construction}
+
+All biological input trees below are rooted and binary. Gene leaves are distinct occurrences carrying species labels. For a tree $T$, let $\supp(T)$ be its set of labels, and let $T|X$ retain all occurrences whose labels belong to $X$, suppressing unary vertices. A node with disjoint, nonempty child label sets $A,B$ is a speciation exactly when a branching in $S$ separates $A$ and $B$: one child species clade contains $A$, and the other contains $B$. This is equivalent to the two child LCA images being incomparable. We use this equivalent cut formulation in Lean.
+
+Let $F$ be a CNF formula on variables $x_1,\ldots,x_n$, with no restriction on clause width. Clauses are sets of literals; repeated clauses are allowed. Empty and tautological clauses need no preprocessing. Identify the positive and negative literals with distinct species $p_i$ and $q_i$. Set
+\[
+ P=\{p_i:1\le i\le n\},\quad Q=\{q_i:1\le i\le n\},\quad
+ Z=\{z_0,\ldots,z_n\}.
+\]
+Add five further species $a,b,c,d,h$. All these sets and labels are disjoint. Choose any binary trees $T_P,T_Q,T_Z$ on the indicated sets. The argument is independent of their shapes. Define
+\[
+ L=(T_P,(T_Z,(a,c))),\qquad R=(T_Q,(b,d)),\qquad B=(L,R),\qquad S=(h,B).
+\]
+Here $(U,V)$ denotes a new root with children $U,V$. Empty components, relevant only for $n=0$, are suppressed; alternatively the hardness argument can restrict to $n\ge1$.
+
+The \emph{blocks} of the gene tree are:
+\begin{itemize}
+\item one background block equal to $B$;
+\item for each variable, the block $V_i=((p_i,q_i),T_Z)$;
+\item for each clause $C$, the block
+\[
+ H_C=\bigl(B|(C\cup\{a,b\}),\ B|(C\cup\{c,d\})\bigr).
+\]
+\end{itemize}
+Wrap every block $U$ as $(h,U)$ and join all wrapped blocks by any rooted binary tree. Call the result $G_F$. The background block guarantees that every species occurs. Each joining vertex is an apparent duplication whenever $h$ is retained. The wrapper itself is a speciation because $h$ is the sibling of the whole base tree $B$.
+
+For a truth assignment $\sigma$, define $D_\sigma$ to delete exactly the false literal of each variable:
+\[
+ D_\sigma=\{q_i:\sigma(x_i)=1\}\cup\{p_i:\sigma(x_i)=0\}.
+\]
+Thus $|D_\sigma|=n$. All guards, anchors, and $h$ are retained.
+
+\section{Exact behavior of the blocks}
+
+\begin{lemma}[Variable forcing]\label{lem:variable}
+Let $D$ be a set of at most $n$ species. If $V_i$ after deletion of $D$ is MD-consistent with $S$, then $p_i\in D$ or $q_i\in D$.
+\end{lemma}
+\begin{proof}
+At least one member of $Z$ survives because $|Z|=n+1$. Suppose that both $p_i$ and $q_i$ survive. The inner pair $(p_i,q_i)$ has LCA equal to the root of $B$, since its labels lie on opposite sides. The root of $V_i$ maps to the same vertex and is therefore a duplication. Its two children have disjoint label sets, so it is non-apparent. Neither child is removed by pruning. This contradicts MD-consistency. The argument permits arbitrary deletions elsewhere. Its Lean target is \texttt{variable\_forces}.
+\end{proof}
+
+Conversely, after deleting exactly one of $p_i,q_i$ and retaining $Z$, the variable block is consistent. The surviving positive literal is separated from $Z$ at $L$; a surviving negative literal is separated from $Z$ at $B$. The guard subtree is a species-tree restriction. The source lemma \texttt{variable\_assignment} proves both cases.
+
+\begin{lemma}[Clause test]\label{lem:clause}
+Let $K$ be any retained set containing $a,b,c,d$. Then $H_C|K$ is MD-consistent with $S$ if and only if $C\cap K\ne\varnothing$.
+\end{lemma}
+\begin{proof}
+Each child of $H_C|K$ is a restriction of $B$ and is therefore consistent. Its child label sets are
+\[
+ (C\cap K)\cup\{a,b\},\qquad (C\cap K)\cup\{c,d\}.
+\]
+Both span the two sides of $B$, so their root is always a duplication. Their intersection is exactly $C\cap K$. The root is apparent precisely when this intersection is nonempty. If the intersection is empty, the root is a non-apparent duplication. This proves both directions, including the empty clause. The target is \texttt{clause\_test}.
+\end{proof}
+
+\begin{theorem}[Assignment test]\label{thm:assignment}
+For every formula $F$ and assignment $\sigma$,
+\[
+ \MD(G_F|\overline{D_\sigma},S)\quad\Longleftrightarrow\quad\sigma\models F.
+\]
+\end{theorem}
+\begin{proof}
+The background and variable blocks are consistent. The wrappers are speciations; every connector is apparent through the shared label $h$. Thus consistency is equivalent to consistency of every clause block. By Lemma~\ref{lem:clause}, this holds exactly when every clause retains a literal, which means that every clause is satisfied by $\sigma$. The reverse implication also follows by restricting the consistent tree to its actual block subtrees. The target is \texttt{gene\_assignment\_iff}.
+\end{proof}
+
+\section{All repairs, and no additional repairs}
+
+Call $D$ \emph{feasible} if $|D|\le n$ and $G_F|\overline D$ is MD-consistent with $S$. Define $\sigma_D(x_i)=1$ when $p_i\notin D$ and $0$ otherwise.
+
+\begin{theorem}[Canonical repairs]\label{thm:canonical}
+For every set $D$ of species,
+\[
+ D\text{ is feasible}\quad\Longleftrightarrow\quad
+ D=D_{\sigma_D}\ \text{ and }\ \sigma_D\models F.
+\]
+\end{theorem}
+\begin{proof}
+Every consistent gene tree has consistent block subtrees. Lemma~\ref{lem:variable} therefore forces at least one deletion in each of the $n$ disjoint literal pairs. A budget of $n$ forces exactly one deletion per pair and no other deletion. In particular, deleting a guard, an anchor, or $h$ cannot create an alternative feasible repair. The retained literal determines $\sigma_D$, and $D=D_{\sigma_D}$. Theorem~\ref{thm:assignment} gives satisfaction. Conversely, a satisfying assignment produces a consistent tree with exactly $n$ deletions. The target is \texttt{feasible\_iff}.
+\end{proof}
+
+\begin{corollary}[Bijection]\label{cor:bijection}
+The map $\sigma\mapsto D_\sigma$ is a bijection from satisfying assignments of $F$ to feasible species-deletion sets for $(G_F,S,n)$; its inverse is $D\mapsto\sigma_D$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:canonical} gives surjectivity and the inverse on repairs. Exactly one literal is deleted in every pair, so decoding $D_\sigma$ recovers $\sigma$, proving injectivity. The target \texttt{exact\_bijection} constructs the equivalence between the two solution subtypes.
+\end{proof}
+
+\begin{corollary}[Counting identity]\label{cor:count}
+The number of satisfying assignments of $F$ equals the number of species-deletion sets of size at most $n$ making $G_F$ MD-consistent with $S$.
+\end{corollary}
+\begin{proof}
+Take cardinalities in Corollary~\ref{cor:bijection}; this is \texttt{exact\_repair\_count}. Every counted repair has size exactly $n$. Consequently the construction is also a parsimonious reduction from counting satisfying assignments. Counting repairs within a budget is in $\#\mathrm P$, since a specified deletion set can be checked by an LCA reconciliation in polynomial time. Together with the standard $\#\mathrm P$-completeness of counting CNF assignments \cite{valiant}, this gives $\#\mathrm P$-completeness for the repair-counting problem.
+\end{proof}
+
+The source uses empty markers during pruning, rather than repeatedly changing the underlying vertex type. The operation \texttt{tidy} removes empty children and suppresses unary vertices. The consistency predicate accepts an empty child as a suppressed branch. Species cuts separating two nonempty sets are unchanged by this operation. These facts are proved for arbitrary trees in \texttt{Trees.lean}.
+
+\begin{corollary}[Ordinary binary-tree reduction]\label{cor:ordinary}
+$F$ is satisfiable if and only if there is a set $D$ of at most $n$ taxa for which the ordinary, tidied gene tree obtained from $G_F$ by deleting $D$ is MD-consistent with the ordinary species tree $S$.
+\end{corollary}
+\begin{proof}
+The target \texttt{ordinary\_tree\_reduction} follows from Theorem~\ref{thm:canonical} and the two tidy-invariance identities. The species construction has unique labels and full support; tidying leaves no unary vertex. These properties are proved in \texttt{ordinary\_species\_valid}, while the background block gives full support for the gene tree. Keeping $S$ fixed or restricting it to the retained taxa gives the same LCA comparabilities for retained genes.
+\end{proof}
+
+\section{Compression and kernel lower bounds}
+
+A polynomial compression of a parameterized decision problem is a polynomial-time map to an arbitrary target language whose output has at most $C(k+1)^d$ bits, for fixed constants $C,d$, and preserves the yes/no answer. A polynomial kernel is a compression whose output is another instance of the same problem.
+
+The species count is $2n+(n+1)+5=3n+6$, proved by \texttt{taxon\_count}. The combined parameter is $4n+6$, proved by \texttt{reduction\_parameter}. With $m$ clauses and $\ell$ literal incidences, the construction has $O(n^2+\ell+m)$ gene leaves after suppression. A simple implementation using explicit restrictions is polynomial in $n+m+\ell$, even without optimizing the restrictions. The reduction uses a single gene tree and no unavailable taxa or weighted deletions.
+
+\begin{theorem}[Compression transfer and barrier]\label{thm:kernel}
+Suppose CNF satisfiability has no polynomial compression in its number of variables, and composition with the explicit reduction above preserves polynomial running time. Then MinSpecRem has no polynomial compression in $k+s$, and therefore none in $k$ or $s$ alone.
+\end{theorem}
+\begin{proof}
+Suppose a compression for MinSpecRem exists. Apply the reduction to $F$, then the proposed compression. Corollary~\ref{cor:ordinary} preserves the answer. The composition is polynomial time. Its output length is bounded by
+\[
+ C(4n+7)^d\le C7^d(n+1)^d,
+\]
+which is a polynomial compression of CNF satisfiability in $n$, a contradiction. A compression bounded in $k$ or in $s$ is also bounded in $k+s$. The supplied target \texttt{no\_polynomial\_compression} states the contradiction with the two hypotheses explicit; \texttt{compression\_pullback} proves the answer preservation and displayed length bound. Malformed species inputs are rejected in the formal target language, while the construction is proved valid.
+\end{proof}
+
+Fortnow and Santhanam's compression lower bound \cite{fortnow} supplies the first hypothesis unless $\NP\subseteq\coNP/\poly$. The explicit polynomial construction and ordinary closure of polynomial-time computation under composition supply the second. Hence MinSpecRem has no polynomial kernel under these parameters unless that complexity containment holds. The external lower bound and a machine-level execution-time development are not silently installed as Lean axioms.
+
+\section{Verification, scope, and remaining questions}
+
+The Lean library expands the actual species and gene constructors, pruning, branching cuts, apparent-duplication test, literal assignment, and inverse repair map. It does not assume that the gadgets implement clauses. The standalone Challenge imports only definitions. The Solution refers to completed proof scripts, with no proof admissions or custom axioms. Exact Challenge/Solution signatures are regenerated from source and checked for drift. \emph{The source is an uncompiled draft}: elaboration, kernel checking, Comparator and NanoDa execution have not been performed.
+
+The reference checker builds conventional binary trees, computes literal LCA clusters, and exhaustively compares deletion sets with independently enumerated truth assignments. It also compares keeping the species tree fixed with restricting it after deletion. Tests include unused variables, empty formulas, empty clauses, tautological clauses and repeated clauses. The committed report gives the exact finite coverage; finite checks support the construction but do not replace the proof.
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule Result & Lean target, namespace \texttt{SpeciesRemovalKernel}\\\midrule
+Lemma~\ref{lem:variable} & \texttt{variable\_forces}\\
+Lemma~\ref{lem:clause} & \texttt{clause\_test}\\
+Theorem~\ref{thm:assignment} & \texttt{gene\_assignment\_iff}\\
+Theorem~\ref{thm:canonical} & \texttt{feasible\_iff}\\
+Corollary~\ref{cor:bijection} & \texttt{exact\_bijection}\\
+Corollary~\ref{cor:count} & \texttt{exact\_repair\_count}\\
+Corollary~\ref{cor:ordinary} & \texttt{ordinary\_tree\_reduction}\\
+Theorem~\ref{thm:kernel} & \texttt{no\_polynomial\_compression}\\\bottomrule
+\end{tabular}
+\end{center}
+
+The result answers the species-removal part of the original kernelization question in the negative, even with the stronger combined parameter. It leaves the individual-leaf-removal part open. Copy multiplicity is unbounded in the reduction; whether additional structural restrictions admit useful kernels is a separate question. The existing fixed-parameter algorithm remains applicable, and the lower bound does not preclude substantial practical preprocessing.
+
+This draft was developed under the author's direction using OpenAI Codex agents, with separate mathematical and source reviews. Specialist human review, kernel execution and a final bibliographic priority check remain pending.
+
+\begin{thebibliography}{9}
+\bibitem{dondi} R. Dondi, N. El-Mabrouk and K. M. Swenson, \emph{Gene tree correction for reconciliation and species tree inference: Complexity and algorithms}, Journal of Discrete Algorithms \textbf{25} (2014), 51--65. \href{https://doi.org/10.1016/j.jda.2013.06.001}{doi:10.1016/j.jda.2013.06.001}.
+\bibitem{fortnow} L. Fortnow and R. Santhanam, \emph{Infeasibility of instance compression and succinct PCPs for NP}, Journal of Computer and System Sciences \textbf{77}(1) (2011), 91--106. \href{https://doi.org/10.1016/j.jcss.2010.06.007}{doi:10.1016/j.jcss.2010.06.007}.
+\bibitem{valiant} L. G. Valiant, \emph{The complexity of computing the permanent}, Theoretical Computer Science \textbf{8}(2) (1979), 189--201, especially Lemma 3.2. \href{https://doi.org/10.1016/0304-3975(79)90044-6}{doi:10.1016/0304-3975(79)90044-6}.
+\end{thebibliography}
+\end{document}
