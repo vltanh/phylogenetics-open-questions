@@ -1,0 +1,203 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xurl}
+\setlength{\emergencystretch}{1em}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[expansion=false]{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\D}{\overline D}
+\title{Exact nonlinear phylogenetic Hill rarefaction from count convolutions}
+\author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI GPT-6 Astra Pro}
+\date{November 29, 2026\\\small Source-reviewed Lean draft; compilation and kernel checking not performed}
+\begin{document}
+\maketitle
+\begin{abstract}
+The expectation of a nonlinear diversity statistic is generally different from the same transformation of expected entropy. We give a tree dynamic program for the former quantity. On a rooted ultrametric tree, every real raw moment of phylogenetic Hill diversity of order one is computed in $O(Vm^2)$ scalar operations, for a rarefaction depth $m$ and $V$ nodes. A generating-function version gives the exact collision-score distribution, and hence the exact mean and variance of order-two diversity for rational branch lengths. Packing two additive scores extends the latter computation to arbitrary rooted trees with the sample-dependent mean-depth normalization. The algorithms sum over all uniformly sampled labelled subsets without explicitly enumerating them. The generating-function and sum-product principles are classical; the contribution is their use for the nonlinear quantities singled out by Nipperess and Matsen (2013), with explicit algorithms and a matching formal proof draft.
+\end{abstract}
+
+\section{Question, scope, and definitions}
+Nipperess and Matsen \cite{NM2013} ask for the mean and variance under rarefaction of the abundance-sensitive phylogenetic Hill numbers of Chao, Chiu and Jost \cite{CCJ2010}, specifically the nonlinear orders one and two. This is question \texttt{nipperess2013.1} in the accompanying catalogue. Hsieh and Chao \cite{HC2017} develop rarefaction/extrapolation curves and bootstrap uncertainty. The catalogue distinguishes those curves, formed by transforming expected entropy quantities, from expectations of the transformed sample statistic. Our results concern the latter, conditional on a fixed observed population and tree. They do not estimate unseen diversity, extrapolate beyond the observed population, or infer the tree.
+
+Let $T$ be a finite rooted tree. Leaf $v$ has $n_v\geq0$ distinct labelled observations, and $N=\sum_vn_v$. An incoming edge at the root is allowed; length zero omits this stem. A uniform subset $S$ of exactly $m$ observations is chosen, where $1\leq m\leq N$. At edge $e$, let $K_e(S)$ be the number of selected descendants. Polytomies can be joined by zero-length edges without changing any statistic below. Let $\ell_e\geq0$ be edge lengths. In the ultrametric case, every root-to-tip path has the same length $H>0$.
+
+Write $h(p)=-p\log p$, with $h(0)=0$. The sample Hill statistics on the ultrametric tree are
+\begin{equation}\label{eq:hill}
+ \D_1(S)=\exp\left(\sum_e\frac{\ell_e}{H}h\left(\frac{K_e(S)}m\right)\right),
+ \qquad
+ \D_2(S)=\frac{Hm^2}{\sum_e\ell_eK_e(S)^2}.
+\end{equation}
+These are the mean diversities, not branch diversities multiplied by $H$. For a non-ultrametric tree, the original definition replaces $H$ by the sample abundance-weighted mean root distance \cite[\S4, eqs.~(4.5), (4.9)]{CCJ2010}. Section~\ref{sec:nonclock} respects that replacement.
+
+All exact formulas use real arithmetic. The order-one prototype evaluates exponentials in ordinary floating point; it is not an interval certificate. The order-two prototype uses integer and rational arithmetic. Finite arithmetic-operation counts do not assert unit bit costs for large integers or exact evaluation of transcendental functions.
+
+\section{A transform over actual subsets}
+At every node $v$ choose a potential $f_v(k)$ in an arbitrary commutative semiring. Define $F_v(k)$ by
+\begin{align}\label{eq:rec}
+ F_v(k)&={n_v\choose k}f_v(k)&&\text{at a leaf},\\
+ F_v(k)&=f_v(k)\sum_{i=0}^kF_a(i)F_b(k-i)&&\text{at a fork with children }a,b.\nonumber
+\end{align}
+Only rows $0,\ldots,m$ are needed, and infeasible rows are zero. The binomial coefficient counts distinct labelled observations, not different species-count vectors with equal weight.
+
+\begin{theorem}[Subset transform]\label{thm:transform}
+For every node $v$ and $k\geq0$,
+\[
+ F_v(k)=\sum_{\substack{S\subseteq\text{observations below }v\\|S|=k}}
+                 \prod_{e\text{ at or below }v}f_e(K_e(S)).
+\]
+In particular, the uniform-sample transform is $F_{\rm root}(m)/{N\choose m}$. Computing all rows through $m$ uses $O(Vm^2)$ semiring operations and $O(Vm)$ stored coefficients, after leaf coefficients and potentials have been prepared.
+\end{theorem}
+\begin{proof}
+At a leaf all size-$k$ subsets have the same potential and there are ${n_v\choose k}$ of them. At a fork, restriction to the left and right descendant observation sets is a bijection between a size-$k$ subset and a pair of subsets of sizes $i$ and $k-i$, for exactly one $i$. Potentials multiply across the fork, so distributivity gives \eqref{eq:rec}. Induction proves the identity. There are at most $(m+1)^2$ count pairs per fork; applying potentials and additions costs only a constant factor. The explicit conservative recursive budget in the formalization is at most $3V(m+1)^2$. No independence between descendant counts is asserted.
+\end{proof}
+
+\section{All real moments of order-one diversity}
+\begin{theorem}[Exact nonlinear order-one moments]\label{thm:shannon}
+For any real $r$, use
+\[
+ f_e^{(r)}(k)=\exp\left(r\frac{\ell_e}{H}h(k/m)\right)
+\]
+in \eqref{eq:rec}. Then
+\[
+ M_r=\frac{F_{\rm root}^{(r)}(m)}{{N\choose m}}
+      =\E[\D_1(S)^r].
+\]
+Thus $M_1$ is the exact mean and $M_2-M_1^2$ is the exact variance. Each chosen moment requires $O(Vm^2)$ scalar operations and $O(Vm)$ stored scalars. The same statement holds for the exponential of any real additive edge-count statistic.
+\end{theorem}
+\begin{proof}
+For every actual subset, the product of the potentials equals the exponential of the sum of their exponents. This is $\D_1(S)^r$, including negative and noninteger $r$, since $\D_1(S)>0$. Apply Theorem~\ref{thm:transform}. The usual raw-moment definition of variance gives the second claim.
+\end{proof}
+
+The implementation avoids overflow from unnormalized binomial coefficients. It stores $F_v(k)/{N_v\choose k}$ for feasible rows. At a merge, the weight of a child split is
+\[
+ \frac{{N_a\choose i}{N_b\choose k-i}}{{N_a+N_b\choose k}}.
+\]
+These hypergeometric weights are formed as exact rational numbers before conversion to floats. They are bounded, so binomial coefficients exceeding the largest floating-point number are not converted to floats. This normalization is algebraically the same recurrence. Rounding and extremely large requested moments can still limit floating-point accuracy.
+
+\section{Exact reciprocal moments from a score distribution}
+For rational lengths, multiply by a common positive denominator to obtain integer lengths $L_e$. Let $H$ now denote the correspondingly scaled common height. Put
+\[
+ A(S)=\sum_e L_eK_e(S),\qquad Q(S)=\sum_e L_eK_e(S)^2.
+\]
+The letter $Q$ here denotes an integer collision score, not Rao's quadratic entropy.
+
+\begin{theorem}[Collision histogram and nonlinear moments]\label{thm:collision}
+Run \eqref{eq:rec} in the polynomial semiring $\mathbb N[y]$ with $f_e(k)=y^{L_ek^2}$. If $P_m(y)$ is the root row, then
+\[
+ P_m(y)=\sum_{|S|=m}y^{Q(S)},\qquad
+ [y^z]P_m=\#\{S:|S|=m,\ Q(S)=z\}.
+\]
+For any response $g$ on the scores,
+\[
+ \E[g(Q(S))]=\frac{1}{{N\choose m}}
+       \sum_z [y^z]P_m\,g(z).
+\]
+In particular, $g(z)=(Hm^2/z)^r$ gives every nonnegative integer raw moment of $\D_2$, and its exact variance is the second moment minus the square of the first.
+\end{theorem}
+\begin{proof}
+Products of monomials add their exponents. Theorem~\ref{thm:transform} therefore gives the polynomial identity. Taking coefficients counts precisely the subsets of each score. Applying the additive map $\sum_zc_zy^z\mapsto\sum_zc_zg(z)$ gives the response identity. Positivity of denominators follows below.
+\end{proof}
+
+\begin{lemma}[Support and positivity]\label{lem:support}
+On a clock tree, for every subset $S$,
+\[
+ A(S)=H|S|,\qquad A(S)\leq Q(S)\leq |S|A(S).
+\]
+Consequently, for $|S|=m>0$, $Hm\leq Q(S)\leq Hm^2$ and $Q(S)>0$.
+\end{lemma}
+\begin{proof}
+Sum the length of the root path once for each selected observation to obtain the first identity. The lower bound uses $k\leq k^2$ for nonnegative integer $k$. Every descendant count is at most $|S|$, so $K_e^2\leq |S|K_e$ at each edge. Multiplication by $L_e\geq0$ and summation give the upper bound. Since $H,m>0$, the score is positive.
+\end{proof}
+
+Sparse dictionaries store only attained exponents and immediately merge equal scores. If the two child rows at counts $i,j$ have $s_a(i)$ and $s_b(j)$ states, that merge evaluates $s_a(i)s_b(j)$ coefficient products. This is an exact, output-sensitive algorithm; the state count can be large. A conservative dense bound uses $0\leq z\leq Hm^2$ and hence $O(V(m+1)(Hm^2+1))$ stored coefficients and $O(V(m+1)^2(Hm^2+1)^2)$ elementary coefficient operations. This is pseudopolynomial in integer-scaled height and sample depth. Exact rational output and large coefficient bit costs are additional costs, not hidden in a claim of strong polynomiality.
+
+\section{Order two without the clock assumption}\label{sec:nonclock}
+On a general tree the sample mean root distance is $A(S)/m$. The original order-two definition is therefore
+\begin{equation}\label{eq:general}
+ \D_2(S)=\frac{mA(S)}{Q(S)}.
+\end{equation}
+Integer scaling of rational lengths cancels from this ratio. Assume every tip with observations has positive root distance; zero-length edges and zero-count tips are allowed.
+
+\begin{theorem}[Packed nonclock computation]\label{thm:packed}
+Let $L=\sum_e L_e$, $B=Lm^2+1$, and $J(S)=BA(S)+Q(S)$. Run \eqref{eq:rec} with
+\[
+ f_e(k)=y^{L_e(Bk+k^2)}.
+\]
+The root polynomial counts actual size-$m$ subsets by $J$. For every such subset,
+\[
+ Q(S)<B,\qquad A(S)=\lfloor J(S)/B\rfloor,\qquad Q(S)=J(S)\bmod B>0.
+\]
+Consequently, for each nonnegative integer $r$, the response
+\[
+ g_r(j)=\left(\frac{m\lfloor j/B\rfloor}{j\bmod B}\right)^r
+\]
+computes exact raw moments of \eqref{eq:general}; its first two moments give the exact mean and variance on arbitrary rational-length rooted trees satisfying the positive-path condition. Also $1\leq\D_2(S)\leq m$.
+\end{theorem}
+\begin{proof}
+Every descendant count is at most $m$, so $Q(S)\leq Lm^2<B$. The packed exponent is additive over edges, hence the generic subset transform gives its histogram. Euclidean division extracts $A$ and $Q$. A nonempty subset contains an observed tip whose root path has a positive edge; that edge has a positive descendant count, so $A>0$ and $Q\geq A>0$. The histogram response identity yields the moments. The general inequalities $A\leq Q\leq mA$ also give $1\leq mA/Q\leq m$.
+\end{proof}
+
+This sparse computation retains one integer key per attainable pair $(A,Q)$. It does not claim a bound independent of lengths. The order-one quadratic algorithm in Theorem~\ref{thm:shannon} retains the fixed-height assumption: for nonclock samples the normalization varies with $S$ and cannot simply be replaced by the full population's mean depth.
+
+\section{Why the order of expectation matters}
+Take two tips, both at depth one, with observation counts two and one; rarefy to $m=2$. Of the three labelled subsets, one selects only the first species and two select one individual from each. For both orders one and two, the statistic is respectively $1$ or $2$. Thus
+\[
+ \E\D_1=\E\D_2=5/3,\qquad
+ \Var(\D_1)=\Var(\D_2)=2/9.
+\]
+The collision-score polynomial is $y^4+2y^2$. In contrast, the reciprocal of the expected normalized collision score is $3/2$. Exponentiating the expected entropy gives $2^{2/3}$, also different from $5/3$. The computations above evaluate the expectation and variance of the actual sample statistic. They do not reinterpret an entropy-transformed rarefaction curve as an arithmetic expectation.
+
+\section{Verification, prior art, and remaining work}
+The standard-library Python prototype contains both tree dynamic programs and independent verification by uniformly enumerating labelled subsets on small trees. The ultrametric suite has 216 sample-depth cases, with six comparisons per case, including a negative noninteger order-one moment and every coefficient of the order-two histogram. An additional suite of 341 sample-depth cases checks packed nonclock distributions against independent enumeration. An overflow regression at $N=1200,m=600$ succeeds even though ${1200\choose600}$ exceeds the floating-point range.
+
+A balanced 32-tip tree with four observations per tip, rarefied from 128 to 16 observations, has $93{,}343{,}021{,}201{,}262{,}177{,}400$ possible labelled subsets. The order-one implementation evaluates 2,390 count-pair products per moment. The order-two clock histogram has 302 final score states and uses 233,230 sparse coefficient products. These are counts for this reproducible input, not universal runtime guarantees or biological validation.
+
+The finite convolution, product-of-exponentials identity, and generating-function principle are standard. They are closely related to sum-product computation on trees \cite{KFL2001}. We claim the explicit exact algorithms for the nonlinear rarefaction statistics, rather than novelty of those general algebraic tools. Our source audit read the full Nipperess--Matsen and Chao--Chiu--Jost papers. The Hsieh--Chao abstract and author-linked materials were located, but the complete 2017 PDF was inaccessible in this session; the narrower comparison above follows the catalogue's stated distinction. An exhaustive literature review and independent mathematical review remain appropriate before a publication claim.
+
+The accompanying Lean development independently defines labelled observations, subsets, statistics, the recurrence, and histogram responses. It supplies a draft proof of the bridge from the recurrence to actual subsets. Its source has been reviewed without compilation; elaboration, kernel checking, axiom-audit execution, and the Palomar Comparator remain to be run. No proof holes or custom axioms occur in the proof library or Solution; Challenge holes are intentional. The declaration correspondence is:
+
+\begin{center}\small
+\begin{tabular}{p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.68\linewidth}}
+\toprule
+Paper result & Lean declarations \\
+\midrule
+Theorem 1 & \texttt{table\_correct}, \texttt{subset\_count}, \texttt{work\_bound} \\
+Theorem 2 & \texttt{hill\_one\_moment\_exact}, \texttt{hill\_one\_variance\_exact} \\
+Theorem 3 & \texttt{score\_table\_exact}, \texttt{score\_coefficient\_exact}, \texttt{histogram\_response\_exact}, \texttt{hill\_two\_moment\_exact}, \texttt{hill\_two\_variance\_exact} \\
+Lemma 4 & \texttt{clock\_mass}, \texttt{clock\_score\_bounds}, \texttt{clock\_score\_pos} \\
+Theorem 5 & \texttt{packed\_digits}, \texttt{score\_lt\_packed\_base}, \texttt{hill\_two\_general\_moment\_exact}, \texttt{hill\_two\_general\_variance\_exact}, \texttt{nonclock\_hill\_two\_formula}, \texttt{hill\_two\_general\_bounds} \\
+Two-tip computation & \texttt{two\_tip\_distribution}, \texttt{two\_tip\_shannon\_values}, \texttt{two\_tip\_shannon\_gap}, \texttt{two\_tip\_gap} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{samepage}
+Remaining tasks include validated numerical error bounds for the order-one implementation; sharper polynomial or approximation guarantees for arbitrary real-length nonclock trees; extrapolation and coverage-based sampling; and benchmarking on microbial reference trees. The results answer conditional mean/variance computation in the stated model, not all the broader variants of PD mentioned by the original authors.
+\par
+\end{samepage}
+
+\begin{thebibliography}{9}
+\bibitem{NM2013} D.~A. Nipperess and F.~A. Matsen IV.
+The mean and variance of phylogenetic diversity under rarefaction.
+\emph{Methods in Ecology and Evolution} 4 (2013), 566--572.
+\href{https://doi.org/10.1111/2041-210X.12042}{doi:10.1111/2041-210X.12042}.
+\bibitem{CCJ2010} A. Chao, C.-H. Chiu and L. Jost.
+Phylogenetic diversity measures based on Hill numbers.
+\emph{Philosophical Transactions of the Royal Society B} 365 (2010), 3599--3609.
+\href{https://doi.org/10.1098/rstb.2010.0272}{doi:10.1098/rstb.2010.0272}.
+\bibitem{HC2017} T.~C. Hsieh and A. Chao.
+Rarefaction and extrapolation: making fair comparison of abundance-sensitive phylogenetic diversity among multiple assemblages.
+\emph{Systematic Biology} 66 (2017), 100--111.
+\href{https://doi.org/10.1093/sysbio/syw073}{doi:10.1093/sysbio/syw073}.
+\bibitem{KFL2001} F.~R. Kschischang, B.~J. Frey and H.-A. Loeliger.
+Factor graphs and the sum-product algorithm.
+\emph{IEEE Transactions on Information Theory} 47 (2001), 498--519.
+\href{https://doi.org/10.1109/18.910572}{doi:10.1109/18.910572}.
+\end{thebibliography}
+\end{document}
