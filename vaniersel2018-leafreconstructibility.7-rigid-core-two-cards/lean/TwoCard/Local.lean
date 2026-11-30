@@ -123,10 +123,10 @@ theorem inserted_neighbourhoods {C : Graph} {a b p x : ℕ}
     (hc : Supported C) (g : EdgeInsertion C a b p x) :
     Leaf (insertEdge C a b p x) x p ∧
       Triple (insertEdge C a b p x) p x a b := by
-  have hpa : p ≠ a := by intro h; exact g.p_fresh (h ▸ g.a_mem)
-  have hpb : p ≠ b := by intro h; exact g.p_fresh (h ▸ g.b_mem)
-  have hxa : x ≠ a := by intro h; exact g.x_fresh (h ▸ g.a_mem)
-  have hxb : x ≠ b := by intro h; exact g.x_fresh (h ▸ g.b_mem)
+  have hpa : p ≠ a := by intro h; exact g.p_fresh (h.symm ▸ g.a_mem)
+  have hpb : p ≠ b := by intro h; exact g.p_fresh (h.symm ▸ g.b_mem)
+  have hxa : x ≠ a := by intro h; exact g.x_fresh (h.symm ▸ g.a_mem)
+  have hxb : x ≠ b := by intro h; exact g.x_fresh (h.symm ▸ g.b_mem)
   constructor
   · refine ⟨by simp [insertEdge], by simp [insertEdge], Ne.symm g.px_ne, ?_⟩
     intro v
@@ -148,10 +148,10 @@ theorem inserted_neighbourhoods {C : Graph} {a b p x : ℕ}
 theorem inserted_card {C : Graph} {a b p x : ℕ}
     (hc : Supported C) (g : EdgeInsertion C a b p x) :
     rawCard (insertEdge C a b p x) x p a b = C := by
-  have hpa : p ≠ a := by intro h; exact g.p_fresh (h ▸ g.a_mem)
-  have hpb : p ≠ b := by intro h; exact g.p_fresh (h ▸ g.b_mem)
-  have hxa : x ≠ a := by intro h; exact g.x_fresh (h ▸ g.a_mem)
-  have hxb : x ≠ b := by intro h; exact g.x_fresh (h ▸ g.b_mem)
+  have hpa : p ≠ a := by intro h; exact g.p_fresh (h.symm ▸ g.a_mem)
+  have hpb : p ≠ b := by intro h; exact g.p_fresh (h.symm ▸ g.b_mem)
+  have hxa : x ≠ a := by intro h; exact g.x_fresh (h.symm ▸ g.a_mem)
+  have hxb : x ≠ b := by intro h; exact g.x_fresh (h.symm ▸ g.b_mem)
   apply Graph.ext
   · ext v
     simp [rawCard, insertEdge, g.p_fresh, g.x_fresh]
