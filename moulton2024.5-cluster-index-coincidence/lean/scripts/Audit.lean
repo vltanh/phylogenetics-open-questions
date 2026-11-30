@@ -3,6 +3,10 @@ public meta import Lean.Elab.Command
 import all ClusterCoincidence.Defs
 import all ClusterCoincidence.Main
 import all ClusterCoincidence.Examples
+import all ClusterCoincidence.Markov
+import all ClusterCoincidence.Flow
+import all ClusterCoincidence.Transport
+import all ClusterCoincidence.RankThree
 import all ClusterCoincidence.Solution
 
 open Lean Elab Command
@@ -36,7 +40,33 @@ meta def targets : List Name :=
    ``ClusterCoincidenceChallenge.cancellation_recurrence,
    ``ClusterCoincidenceChallenge.cancellation_coefficients,
    ``ClusterCoincidenceChallenge.cancellation_scores,
-   ``ClusterCoincidenceChallenge.cancellation_not_balanced]
+   ``ClusterCoincidenceChallenge.cancellation_not_balanced,
+   ``ClusterCoincidenceChallenge.stochastic_nonnegative_stationary,
+   ``ClusterCoincidenceChallenge.stationary_on_closed_set,
+   ``ClusterCoincidenceChallenge.stochastic_positive_stationary,
+   ``ClusterCoincidenceChallenge.stationary_gives_flow,
+   ``ClusterCoincidenceChallenge.flow_cut_sum,
+   ``ClusterCoincidenceChallenge.no_return_cut,
+   ``ClusterCoincidenceChallenge.positive_flow_iff_return,
+   ``ClusterCoincidenceChallenge.discrepancy_probability,
+   ``ClusterCoincidenceChallenge.one_source_cancellation_iff,
+   ``ClusterCoincidenceChallenge.cluster_difference_complete,
+   ``ClusterCoincidenceChallenge.score_difference_subtype,
+   ``ClusterCoincidenceChallenge.cluster_one_source_iff,
+   ``ClusterCoincidenceChallenge.esCoeff_map,
+   ``ClusterCoincidenceChallenge.esCoeff_congr_below,
+   ``ClusterCoincidenceChallenge.small_recurrenceQ,
+   ``ClusterCoincidenceChallenge.small_coefficients,
+   ``ClusterCoincidenceChallenge.small_sign_pattern,
+   ``ClusterCoincidenceChallenge.small_center_exists,
+   ``ClusterCoincidenceChallenge.three_taxon_model,
+   ``ClusterCoincidenceChallenge.rank_three_coefficients,
+   ``ClusterCoincidenceChallenge.rank_three_one_source,
+   ``ClusterCoincidenceChallenge.rank_three_center_exists,
+   ``ClusterCoincidenceChallenge.rank_three_weighted_discrepancy,
+   ``ClusterCoincidenceChallenge.rank_three_source_center,
+   ``ClusterCoincidenceChallenge.rank_three_sources,
+   ``ClusterCoincidenceChallenge.rank_three_positive_coincidence]
 
 meta def isLibraryModule (m : Name) : Bool :=
   (`ClusterCoincidence).isPrefixOf m && m != `ClusterCoincidence.Challenge

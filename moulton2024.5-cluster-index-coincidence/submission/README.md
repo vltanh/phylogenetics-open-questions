@@ -69,7 +69,7 @@ installation:
 | Comparator configuration | `palomar/ClusterCoincidence/comparator.json` |
 | Submission metadata | `palomar/ClusterCoincidence/formalization.yaml` |
 
-The configuration names all **26 theorem targets** and **21 copied definitions**
+The configuration names all **52 theorem targets** and **35 copied definitions**
 and enables NanoDa. Challenge imports only Mathlib and contains a literal copy
 of the mathematical definitions. Solution imports the proof library and does
 not import Challenge. The modules deliberately declare corresponding names in
@@ -78,6 +78,6 @@ Run Comparator and NanoDa before treating the package as formally verified.
 
 Metadata conforms to formalization.yaml v0.4 and records AI assistance,
 agent review, source alignment, the uncompiled status, and credited prior
-binary-tree results. Submission should preserve the Partial label: the full
-fixed-weight classification for overlapping systems and other index pairs
-remains open.
+binary-tree and finite Markov-chain results. Submission should preserve the
+Partial label: the rank-three fixed-weight subproblem is characterized, while
+higher-rank systems outside the one-source class and further index pairs remain open.

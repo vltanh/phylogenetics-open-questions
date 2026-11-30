@@ -11,6 +11,7 @@ import argparse
 from fractions import Fraction as Q
 import json
 from pathlib import Path
+from positive_flow import positive_coincidence, rank_three_balance
 
 
 class Model:
@@ -129,6 +130,8 @@ def analyze(data):
            "input_weight_scores_equal": p == e,
            "FP": {x: str(p[x]) for x in model.taxa},
            "ES": {x: str(e[x]) for x in model.taxa}}
+    out["positive_coincidence"] = positive_coincidence(model)
+    out["rank_three_balance"] = rank_three_balance(model, w)
     if failed:
         c, residual = failed
         out["minimal_local_failure"] = {

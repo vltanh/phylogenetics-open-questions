@@ -74,3 +74,47 @@ Repository coverage and exclusions are separately preserved in
 `REPOSITORY_AUDIT.md`. The chosen ID had no prior work in the audited main tree,
 all-state PR search, or screened remote branches. The package changes only this
 question directory.
+
+## Continuation on 2026-11-30: fixed positive weights
+
+The continuation strengthens the same question and PR rather than opening a
+second PR for the same ID. New searches used both engines, including:
+
+- `"fair proportion" "equal splits" "cluster" coincidence positive weights`
+- `"phylogenetic diversity" "Equal Splits" "three" clusters`
+- `"cluster systems" "Equal Splits" weights`
+- `"fair proportion" "equal splits" ("stationary" OR "circulation" OR "triple" OR "triples")`
+- `"Equal Splits" ("cancellation" OR "circulation" OR "stationary")`
+- `"Fair Proportion" "cluster" ("triples" OR "rank-three" OR "rank three")`
+- the exact 2024 title and coincidence terms with 2025/2026 filters.
+
+The retrieved phylogenetic sources were the 2024 definitions, the previously
+credited tree results, and papers comparing tree indices with phylogenetic
+diversity or studying extinction robustness. No retrieved primary source gave
+the rank-three center-balance formula, its positive-feasibility graph criterion,
+or the unrestricted-rank one-source application to these cluster indices.
+This remains a bounded search rather than a certified priority claim.
+
+The graph criterion uses standard finite Markov-chain and circulation ideas.
+Those ideas are explicitly credited, with no novelty claim, to the established
+theory documented in Levin, Peres and Wilmer, *Markov Chains and Mixing Times*
+(2009), Sections 1.5–1.7, particularly Proposition 1.14 and Corollary 1.17:
+<https://www.stat.berkeley.edu/~aldous/260-FMIE/Levin-Peres-Wilmer.pdf>.
+The primary text's existence, uniqueness, and communication-class discussion
+was checked. The package gives its own finite singular-matrix/absolute-value
+proof so that a stationary-distribution theorem is neither a custom axiom nor
+an unproved hypothesis.
+
+The added application is source-faithful: completeness supplies zero-sum
+discrepancies; literal FP/ES weighted scores are connected to the flow equations;
+and the rank-three coefficient table is transported from an exhaustive rational
+recurrence certificate through proved cluster restriction and injective
+relabelling. No matrix-kernel identity alone is presented as closure. The graph
+condition decides positive feasibility and returns a constructive weighting or
+a taxon-cut certificate that excludes every strictly positive weighting.
+
+The rank-three fixed-weight subproblem is characterized on arbitrarily many
+taxa. The catalogue status stays Partial because higher-rank discrepancies with
+several positive coordinates and further index/split pairs remain outside the
+structural characterization. The candidate graph-family continuation in
+`NEXT_STEPS.md` is not an additional claimed theorem.

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import random
 from recognize import Model, analyze
+from positive_flow import positive_coincidence, rank_three_balance
 
 
 def source_rows(taxa, family):
@@ -34,7 +35,9 @@ def all_nonempty_subsets(taxa):
 
 counts = {"exhaustive_families": 0, "random_families": 0, "cluster_rows": 0,
           "positive_ranking_witnesses": 0, "cancellation_examples": 0,
-          "input_regressions": 0}
+          "input_regressions": 0, "one_source_families": 0,
+          "positive_coincidence_witnesses": 0, "positive_coincidence_obstructions": 0,
+          "rank_three_weighted_formulas": 0}
 
 
 def check(taxa, family, do_witness=False):
@@ -49,6 +52,34 @@ def check(taxa, family, do_witness=False):
                   for c in family for x in taxa)
     assert uniform == (m.first_failure() is None)
     counts["cluster_rows"] += len(family)
+    flow = positive_coincidence(m)
+    if flow["covered"]:
+        counts["one_source_families"] += 1
+        ordered = [frozenset(c) for c in flow["clusters"]]
+        if flow["exists_positive_coincidence"]:
+            weights = dict(zip(ordered, map(Q, flow["positive_weights"])))
+            assert all(weights[c] > 0 for c in family)
+            assert all(sum((weights[c] * r[c][x] for c in family), Q(0)) ==
+                       sum((weights[c] / len(c) for c in family if x in c), Q(0)) for x in taxa)
+            counts["positive_coincidence_witnesses"] += 1
+        else:
+            cut = set(flow["separating_taxa"])
+            coefficients = {c: flow["orientation"] * sum(
+                (r[c][x] - (Q(1, len(c)) if x in c else 0) for x in cut), Q(0)) for c in family}
+            assert all(v <= 0 for v in coefficients.values())
+            assert coefficients[frozenset(flow["strict_cluster"])] < 0
+            assert [str(coefficients[c]) for c in ordered] == flow["cut_discrepancies"]
+            counts["positive_coincidence_obstructions"] += 1
+    if all(len(c) <= 3 for c in family):
+        assert flow["covered"]
+        weights = {c: Q(i + 1, i + 2) for i, c in enumerate(m.clusters)}
+        formula = rank_three_balance(m, weights)
+        for x in taxa:
+            actual = sum((weights[c] * (r[c][x] - (Q(1, len(c)) if x in c else 0))
+                          for c in family), Q(0))
+            assert Q(formula["ES_minus_FP"][x]) == actual
+        assert formula["scores_equal"] == all(Q(v) == 0 for v in formula["ES_minus_FP"].values())
+        counts["rank_three_weighted_formulas"] += 1
     if do_witness and not uniform and all(frozenset([x]) in family for x in taxa):
         w, x, y, p, e = m.positive_ranking_witness()
         # Independently evaluate the witness using the original source recurrence.

@@ -27,12 +27,13 @@ def signature(name, module):
 def build():
     OUT.mkdir(parents=True, exist_ok=True)
     common = "\nnamespace ClusterCoincidenceChallenge\nopen ClusterCoincidence\n" + \
-             "variable {α : Type*} [DecidableEq α]\n\n"
-    challenge = "import Mathlib\nnoncomputable section\nopen scoped BigOperators\n\n" + \
+             "variable {α β V ι : Type*} [DecidableEq α] [DecidableEq β]\n" + \
+             "variable [Fintype V] [DecidableEq V] [Fintype ι]\n\n"
+    challenge = "import Mathlib\nnoncomputable section\nopen scoped BigOperators Matrix\n\n" + \
                 "-- BEGIN SHARED DEFINITIONS\n" + shared_definitions() + \
                 "\n-- END SHARED DEFINITIONS\n" + common
-    solution = "import ClusterCoincidence.Examples\nnoncomputable section\n" + \
-               "open scoped BigOperators\n" + common
+    solution = "import ClusterCoincidence.Examples\nimport ClusterCoincidence.RankThree\nnoncomputable section\n" + \
+               "open scoped BigOperators Matrix\n" + common
     finite_added = False
     for name, module, finite, proof, source in TARGETS:
         if finite and not finite_added:

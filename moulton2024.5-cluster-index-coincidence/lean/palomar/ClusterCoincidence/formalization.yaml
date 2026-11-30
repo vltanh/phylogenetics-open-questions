@@ -2,11 +2,12 @@
 version: v0.4
 project:
   name: When Fair Proportion and Equal Splits Agree on Overlapping Cluster Systems
-  description: Partial answer to moulton2024.5. A local maximal-child incidence criterion characterizes
-    equality of generalized Equal Splits and Fair Proportion for every strictly positive cluster weighting.
-    With singleton clusters it also characterizes universal ranking equality and gives a constructive
-    positive strict reversal. A four-taxon fixed-positive cancellation is established. Every numbered
-    mathematical claim has a matching Lean proof draft. Source-reviewed, uncompiled.
+  description: 'Partial answer to moulton2024.5. A local maximal-child criterion characterizes universal
+    FP/ES score and ranking coincidence. A directed return-path criterion characterizes positive cancellation
+    for zero-sum discrepancy columns with one positive coordinate, including the actual FP/ES indices
+    at arbitrary cluster rank. Every rank-at-most-three cluster system is covered: explicit pair-incidence
+    formulas decide every fixed weighting, and the support graph decides positive feasibility. Exact algorithms
+    return positive rational weights or separating taxon cuts. Source-reviewed Lean draft, uncompiled.'
   authors:
   - The-Anh Vu-Le
   responsible_maintainers:
@@ -61,13 +62,26 @@ sources:
   note: Proposition 8 and Corollary 9 give related tree-based results. The text discusses nonbinary extension;
     arbitrary overlaps are the present focus.
   author_endorsement: not-contacted
+- title: Markov Chains and Mixing Times
+  authors:
+  - David A. Levin
+  - Yuval Peres
+  - Elizabeth L. Wilmer
+  type: book
+  location: https://www.stat.berkeley.edu/~aldous/260-FMIE/Levin-Peres-Wilmer.pdf
+  relationship: background
+  note: 2009 edition, Sections 1.5–1.7, Proposition 1.14 and Corollary 1.17. Finite stationary distributions
+    and communication classes are standard background, reproved rather than assumed; no novelty is claimed
+    for those principles.
+  author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: All numbered mathematical statements of docs/paper.tex, including the source-definition bridge,
-    coefficient criterion, positive-weight equivalence, finite probes, singleton calibration, strict reversal,
-    and actual four-taxon cancellation. No Python refinement or operational complexity formalization.
-    Lean proof text is source-reviewed, but elaboration, kernel checking, axiom audit execution and Comparator
-    have not run. Counts below describe intentional source holes, not successful elaboration.
+  scope: 'All numbered mathematical statements of docs/paper.tex: original recurrence and completeness,
+    local/universal characterization, calibration and reversal, four-taxon example, finite stationary
+    existence, directed-flow iff and separating cuts, literal FP/ES bridge, injective/restriction transport,
+    and rank-three fixed-weight classification. 52 matched proof targets. Implementation, rational arithmetic
+    algorithms, operational complexity, and supplementary rank-five exploration are outside executable
+    refinement. No Lean elaboration, kernel check, audit execution, Comparator or NanoDa run.'
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -94,19 +108,25 @@ automation:
   notes: AI-assisted research at the maintainer direction. Human line-by-line review is not claimed. Only
     standard Lean axioms are permitted by the supplied audit; actual dependency computation remains unexecuted.
 fidelity:
-  divergences: 'The new manuscript and proof targets use the same finite-cluster definitions and statements.
-    Source equation (19) is expressed as a single recursion, and equivalence with its three cases is proved.
-    Results allow arbitrary overlapping finite cluster systems. The catalogue question is only partially
-    answered: arbitrary single-weight cancellations and other index pairs remain open. Implementation
-    and operation-count discussion are explicitly outside Lean refinement.'
+  divergences: The manuscript and proof targets use literal finite cluster definitions. Equal Splits is
+    constructed by cardinality recursion and matched to the source three-case definition. The fixed-weight
+    theorem uses actual coefficient discrepancies and zero sums from proved completeness. A finite rational
+    recurrence certificate on Fin3 is transported to arbitrary ambient taxa through proved restriction
+    and injective-relabelling lemmas; no rank-three coefficient formula is assumed. Generic flow normalization
+    retains zero columns as self-loops. Partial catalogue scope remains for higher-rank systems outside
+    the one-source sign class and further index/split pairs. Python and rational-solver refinement is
+    excluded.
 review:
   status: agent-reviewed
   reviewers:
   - GPT-6 Astra Pro authoring agent
   - GPT-6 Astra Pro coordinating agent
-  notes: Mathematical arguments and source scope independently reviewed by the coordinator. Literal Challenge/Solution
-    signatures and copied definitions checked. Source-reviewed does not mean Lean kernel verified; no
-    human review, Comparator execution or external submission.
+  - GPT-6 Astra Pro independent cross-review agent
+  notes: Authoring, coordinating, and independent cross-review agents examined the mathematical arguments
+    and source bridges. Independent review checked Markov singularity/absolute values, closed-set extension,
+    lazy flow normalization, weighted-score rescaling, and rank-three restriction/transport. Key pinned
+    Mathlib APIs were inspected. Literal Challenge/Solution signatures and copied definitions are checked.
+    No Lean elaboration, kernel checking, human review or external submission is claimed.
 alignment:
   namespace: ClusterCoincidenceChallenge
   statements:
@@ -240,4 +260,134 @@ alignment:
     module: ClusterCoincidence.Solution
     status: proof-written-uncompiled
     note: Matching theorem source in ClusterCoincidence/Examples.lean; source-reviewed, not elaborated.
+  - source: 'Lemma 5.1: nonnegative stationary vector'
+    lean: ClusterCoincidenceChallenge.stochastic_nonnegative_stationary
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/Markov.lean; source-reviewed, not elaborated.
+  - source: 'Lemma 5.1: restriction and zero extension'
+    lean: ClusterCoincidenceChallenge.stationary_on_closed_set
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/Markov.lean; source-reviewed, not elaborated.
+  - source: 'Lemma 5.1: positive stationary vector'
+    lean: ClusterCoincidenceChallenge.stochastic_positive_stationary
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/Markov.lean; source-reviewed, not elaborated.
+  - source: 'Theorem 5.2: positive weight construction'
+    lean: ClusterCoincidenceChallenge.stationary_gives_flow
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/Flow.lean; source-reviewed, not elaborated.
+  - source: 'Theorem 5.2: separating-cut identity'
+    lean: ClusterCoincidenceChallenge.flow_cut_sum
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/Flow.lean; source-reviewed, not elaborated.
+  - source: 'Theorem 5.2: separating-cut certificate'
+    lean: ClusterCoincidenceChallenge.no_return_cut
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/Flow.lean; source-reviewed, not elaborated.
+  - source: 'Theorem 5.2: graph characterization'
+    lean: ClusterCoincidenceChallenge.positive_flow_iff_return
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/Flow.lean; source-reviewed, not elaborated.
+  - source: 'Corollary 5.3: probability normalization'
+    lean: ClusterCoincidenceChallenge.discrepancy_probability
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/Flow.lean; source-reviewed, not elaborated.
+  - source: 'Corollary 5.3: generic zero-sum discrepancy columns'
+    lean: ClusterCoincidenceChallenge.one_source_cancellation_iff
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/Flow.lean; source-reviewed, not elaborated.
+  - source: 'Corollary 5.3: literal FP/ES zero sums'
+    lean: ClusterCoincidenceChallenge.cluster_difference_complete
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/Flow.lean; source-reviewed, not elaborated.
+  - source: 'Corollary 5.3: literal weighted-score bridge'
+    lean: ClusterCoincidenceChallenge.score_difference_subtype
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/Flow.lean; source-reviewed, not elaborated.
+  - source: 'Corollary 5.3: original FP/ES indices'
+    lean: ClusterCoincidenceChallenge.cluster_one_source_iff
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/Flow.lean; source-reviewed, not elaborated.
+  - source: 'Theorem 6.1: injective transport of the actual recursion'
+    lean: ClusterCoincidenceChallenge.esCoeff_map
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/Transport.lean; source-reviewed, not elaborated.
+  - source: 'Theorem 6.1: restriction of the actual recursion'
+    lean: ClusterCoincidenceChallenge.esCoeff_congr_below
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/Transport.lean; source-reviewed, not elaborated.
+  - source: 'Theorem 6.1: finite rational recurrence certificate'
+    lean: ClusterCoincidenceChallenge.small_recurrenceQ
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/RankThree.lean; source-reviewed, not elaborated.
+  - source: 'Theorem 6.1: finite-model coefficients'
+    lean: ClusterCoincidenceChallenge.small_coefficients
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/RankThree.lean; source-reviewed, not elaborated.
+  - source: 'Corollary 6.2: finite sign certificate'
+    lean: ClusterCoincidenceChallenge.small_sign_pattern
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/RankThree.lean; source-reviewed, not elaborated.
+  - source: 'Theorem 6.1: finite center certificate'
+    lean: ClusterCoincidenceChallenge.small_center_exists
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/RankThree.lean; source-reviewed, not elaborated.
+  - source: 'Theorem 6.1: arbitrary ambient taxon sets'
+    lean: ClusterCoincidenceChallenge.three_taxon_model
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/RankThree.lean; source-reviewed, not elaborated.
+  - source: 'Theorem 6.1: literal rank-three coefficient formula'
+    lean: ClusterCoincidenceChallenge.rank_three_coefficients
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/RankThree.lean; source-reviewed, not elaborated.
+  - source: 'Corollary 6.2: one-source class inclusion'
+    lean: ClusterCoincidenceChallenge.rank_three_one_source
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/RankThree.lean; source-reviewed, not elaborated.
+  - source: 'Theorem 6.1: actual structural center'
+    lean: ClusterCoincidenceChallenge.rank_three_center_exists
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/RankThree.lean; source-reviewed, not elaborated.
+  - source: 'Theorem 6.1: all fixed real weights'
+    lean: ClusterCoincidenceChallenge.rank_three_weighted_discrepancy
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/RankThree.lean; source-reviewed, not elaborated.
+  - source: 'Corollary 6.2: source is the actual triple center'
+    lean: ClusterCoincidenceChallenge.rank_three_source_center
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/RankThree.lean; source-reviewed, not elaborated.
+  - source: 'Corollary 6.2: simultaneous source choices'
+    lean: ClusterCoincidenceChallenge.rank_three_sources
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/RankThree.lean; source-reviewed, not elaborated.
+  - source: 'Corollary 6.2: positive fixed-weight characterization'
+    lean: ClusterCoincidenceChallenge.rank_three_positive_coincidence
+    module: ClusterCoincidence.Solution
+    status: proof-written-uncompiled
+    note: Matching theorem source in ClusterCoincidence/RankThree.lean; source-reviewed, not elaborated.
 acknowledgements: Lean 4 and Mathlib; cited authors. Research priority is provisional.
