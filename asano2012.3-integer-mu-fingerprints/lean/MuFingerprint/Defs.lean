@@ -147,4 +147,56 @@ noncomputable def failureSamples [DecidableEq α] [Fintype α]
     Finset (Fin t → Sample α Q) :=
   Finset.univ.filter (fun W => estimatedDistance N N' W ≠ muDistance N N')
 
+/-- A finite pool of distinct odd primes. The pool is shared by both graphs. -/
+structure PrimePool where
+  primes : Finset ℕ
+  prime : ∀ p ∈ primes, Nat.Prime p
+  three_le : ∀ p ∈ primes, 3 ≤ p
+
+abbrev PrimeIndex (P : PrimePool) := {p // p ∈ P.primes}
+abbrev PoolWeights (α : Type*) (P : PrimePool) := (q : PrimeIndex P) → α → Fin q.val
+/-- Equal-size fibers encode uniform prime choice, followed by uniform weights.
+Only the chosen prime's component is read. Unused components are a coupling,
+not work performed by the implementation. -/
+abbrev PrimeSample (α : Type*) (P : PrimePool) := PrimeIndex P × PoolWeights α P
+
+def modularHash [Fintype α] (p : ℕ) (v : Vector α) (w : α → Fin p) : ZMod p :=
+  ∑ a, (v a : ZMod p) * (w a).val
+
+def primeHash [Fintype α] (P : PrimePool) (v : Vector α) (s : PrimeSample α P) : ℕ :=
+  (modularHash s.1.val v (s.2 s.1)).val
+
+def primeFingerprint [Fintype α] (P : PrimePool) {t : ℕ} (v : Vector α)
+    (W : Fin t → PrimeSample α P) : Fin t → ℕ := fun j => primeHash P v (W j)
+
+def modularComputedSketches (P : PrimePool) {n t : ℕ} (N : Network α n)
+    (W : Fin t → PrimeSample α P) : Multiset (Fin t → ℕ) :=
+  (Finset.univ : Finset (Fin n)).val.map (fun i j =>
+    (eval N (fun a => (((W j).2 (W j).1 a).val : ZMod (W j).1.val)) i).val)
+
+def modularComputedDistance (P : PrimePool) {m n t : ℕ}
+    (N : Network α m) (N' : Network α n) (W : Fin t → PrimeSample α P) : ℕ :=
+  distance (modularComputedSketches P N W) (modularComputedSketches P N' W)
+
+noncomputable def fixedPrimeCollisions [DecidableEq α] [Fintype α] (P : PrimePool)
+    (q : PrimeIndex P) (v u : Vector α) : Finset (PoolWeights α P) :=
+  Finset.univ.filter (fun w => modularHash q.val v (w q) = modularHash q.val u (w q))
+
+noncomputable def primeScalarCollisions [DecidableEq α] [Fintype α] (P : PrimePool)
+    (v u : Vector α) : Finset (PrimeSample α P) :=
+  Finset.univ.filter (fun s => modularHash s.1.val v (s.2 s.1) = modularHash s.1.val u (s.2 s.1))
+
+noncomputable def primePairCollisions [DecidableEq α] [Fintype α] (P : PrimePool)
+    (t : ℕ) (v u : Vector α) : Finset (Fin t → PrimeSample α P) :=
+  if v = u then ∅ else Fintype.piFinset (fun _ => primeScalarCollisions P v u)
+
+noncomputable def primeBadSamples [DecidableEq α] [Fintype α] (P : PrimePool) {M : ℕ}
+    (t : ℕ) (v : Fin M → Vector α) : Finset (Fin t → PrimeSample α P) :=
+  (orderedPairs M).biUnion (fun p => primePairCollisions P t (v p.1) (v p.2))
+
+noncomputable def modularFailureSamples [DecidableEq α] [Fintype α]
+    (P : PrimePool) {m n : ℕ} (N : Network α m) (N' : Network α n) (t : ℕ) :
+    Finset (Fin t → PrimeSample α P) :=
+  Finset.univ.filter (fun W => modularComputedDistance P N N' W ≠ muDistance N N')
+
 end MuFingerprint

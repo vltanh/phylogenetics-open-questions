@@ -40,3 +40,9 @@ These statements strengthen a simple fingerprint heuristic into a precise graph 
 ## Remaining directions
 
 The strongest next step is an inexpensive exact verifier for matched fingerprint classes. That would support Las Vegas comparison without building every full μ-vector. A deterministic exact algorithm with the same practical costs, an equally efficient tripartition algorithm, and parameterized bit costs tailored to reticulation structure remain separate questions. They are not hidden hypotheses of the current results.
+
+## Strengthening in the existing PR
+
+The original integer algorithm is retained. A second method now chooses fresh small primes, proves the bad-prime contribution from actual path-count bounds, and obtains logarithmic-size scalars with failure at most `binomial(M,2)/2^t`. It uses a fully specified equal-fiber finite probability space, rather than assuming a collision oracle. A first quadratic prime supply was strengthened to `64(M+1)bit_length(M+1)` using Mathlib's elementary Chebyshev inequality; actual finite pool existence and binary-length instantiation are included. This makes uncached sieve preprocessing quasilinear under the stated indexed model.
+
+Primary formal source: [pinned Mathlib Chebyshev module](https://github.com/leanprover-community/mathlib4/blob/31ce06eaadf4a200c0e1407c5f10953cf606b8f8/Mathlib/NumberTheory/Chebyshev.lean), theorem `Chebyshev.pi_ge_of_four_le`. Random-prime fingerprinting and standard sieving are established techniques; their use is credited, not claimed as a newly invented general hashing method. The contribution sought here remains the rigorously specified network-distance algorithm. Deterministic verification, the tripartition half and historical-priority review remain open.

@@ -145,6 +145,58 @@ noncomputable def failureSamples [DecidableEq α] [Fintype α]
     Finset (Fin t → Sample α Q) :=
   Finset.univ.filter (fun W => estimatedDistance N N' W ≠ muDistance N N')
 
+/-- A finite pool of distinct odd primes. The pool is shared by both graphs. -/
+structure PrimePool where
+  primes : Finset ℕ
+  prime : ∀ p ∈ primes, Nat.Prime p
+  three_le : ∀ p ∈ primes, 3 ≤ p
+
+abbrev PrimeIndex (P : PrimePool) := {p // p ∈ P.primes}
+abbrev PoolWeights (α : Type*) (P : PrimePool) := (q : PrimeIndex P) → α → Fin q.val
+/-- Equal-size fibers encode uniform prime choice, followed by uniform weights.
+Only the chosen prime's component is read. Unused components are a coupling,
+not work performed by the implementation. -/
+abbrev PrimeSample (α : Type*) (P : PrimePool) := PrimeIndex P × PoolWeights α P
+
+def modularHash [Fintype α] (p : ℕ) (v : Vector α) (w : α → Fin p) : ZMod p :=
+  ∑ a, (v a : ZMod p) * (w a).val
+
+def primeHash [Fintype α] (P : PrimePool) (v : Vector α) (s : PrimeSample α P) : ℕ :=
+  (modularHash s.1.val v (s.2 s.1)).val
+
+def primeFingerprint [Fintype α] (P : PrimePool) {t : ℕ} (v : Vector α)
+    (W : Fin t → PrimeSample α P) : Fin t → ℕ := fun j => primeHash P v (W j)
+
+def modularComputedSketches (P : PrimePool) {n t : ℕ} (N : Network α n)
+    (W : Fin t → PrimeSample α P) : Multiset (Fin t → ℕ) :=
+  (Finset.univ : Finset (Fin n)).val.map (fun i j =>
+    (eval N (fun a => (((W j).2 (W j).1 a).val : ZMod (W j).1.val)) i).val)
+
+def modularComputedDistance (P : PrimePool) {m n t : ℕ}
+    (N : Network α m) (N' : Network α n) (W : Fin t → PrimeSample α P) : ℕ :=
+  distance (modularComputedSketches P N W) (modularComputedSketches P N' W)
+
+noncomputable def fixedPrimeCollisions [DecidableEq α] [Fintype α] (P : PrimePool)
+    (q : PrimeIndex P) (v u : Vector α) : Finset (PoolWeights α P) :=
+  Finset.univ.filter (fun w => modularHash q.val v (w q) = modularHash q.val u (w q))
+
+noncomputable def primeScalarCollisions [DecidableEq α] [Fintype α] (P : PrimePool)
+    (v u : Vector α) : Finset (PrimeSample α P) :=
+  Finset.univ.filter (fun s => modularHash s.1.val v (s.2 s.1) = modularHash s.1.val u (s.2 s.1))
+
+noncomputable def primePairCollisions [DecidableEq α] [Fintype α] (P : PrimePool)
+    (t : ℕ) (v u : Vector α) : Finset (Fin t → PrimeSample α P) :=
+  if v = u then ∅ else Fintype.piFinset (fun _ => primeScalarCollisions P v u)
+
+noncomputable def primeBadSamples [DecidableEq α] [Fintype α] (P : PrimePool) {M : ℕ}
+    (t : ℕ) (v : Fin M → Vector α) : Finset (Fin t → PrimeSample α P) :=
+  (orderedPairs M).biUnion (fun p => primePairCollisions P t (v p.1) (v p.2))
+
+noncomputable def modularFailureSamples [DecidableEq α] [Fintype α]
+    (P : PrimePool) {m n : ℕ} (N : Network α m) (N' : Network α n) (t : ℕ) :
+    Finset (Fin t → PrimeSample α P) :=
+  Finset.univ.filter (fun W => modularComputedDistance P N N' W ≠ muDistance N N')
+
 end MuFingerprint
 -- END SHARED DEFINITIONS
 
@@ -286,6 +338,106 @@ theorem network_failure_probability {m n : ℕ} (N : Network α m) (N' : Network
 theorem computed_refines {m n Q s t : ℕ} (N : Network α m) (N' : Network α n)
     (W : Fin t → Sample α Q) (ρ : Fin s → Fin t) :
     computedDistance N N' (fun j => W (ρ j)) ≤ computedDistance N N' W := by
+  sorry
+
+/-- Lemma 6.1; statement copied from MuFingerprint.Modular. -/
+theorem modular_eval_eq {n p : ℕ} (N : Network α n) (w : α → Fin p) (i : Fin n) :
+    eval N (fun a => ((w a).val : ZMod p)) i = modularHash p (pathCount N i) w := by
+  sorry
+
+/-- Lemma 6.1; statement copied from MuFingerprint.Modular. -/
+theorem pathCount_le_power {n M : ℕ} (N : Network α n) (hn : n ≤ M)
+    (i : Fin n) (a : α) : pathCount N i a ≤ 2 ^ M := by
+  sorry
+
+/-- Lemma 6.2; statement copied from MuFingerprint.Modular. -/
+theorem prime_divisor_count {D M : ℕ} (hD : 0 < D) (hbound : D ≤ 2 ^ M) :
+    D.primeFactors.card ≤ M := by
+  sorry
+
+/-- Lemma 6.3; statement copied from MuFingerprint.Modular. -/
+theorem fixed_prime_collision_count (P : PrimePool) (q : PrimeIndex P)
+    (v u : Vector α) (a : α) (ha : (v a : ZMod q.val) - (u a : ZMod q.val) ≠ 0) :
+    (fixedPrimeCollisions P q v u).card * q.val ≤ Fintype.card (PoolWeights α P) := by
+  sorry
+
+/-- Lemma 6.4; statement copied from MuFingerprint.Modular. -/
+theorem prime_scalar_collision_count (P : PrimePool) {M : ℕ}
+    (hsize : 4 * M ≤ P.primes.card) (v u : Vector α) (hne : v ≠ u)
+    (hv : ∀ a, v a ≤ 2 ^ M) (hu : ∀ a, u a ≤ 2 ^ M) :
+    (primeScalarCollisions P v u).card * 2 ≤ Fintype.card (PrimeSample α P) := by
+  sorry
+
+/-- Theorem 6.5(a); statement copied from MuFingerprint.Modular. -/
+theorem modular_computed_eq (P : PrimePool) {n t : ℕ} (N : Network α n)
+    (W : Fin t → PrimeSample α P) :
+    modularComputedSketches P N W = (vectors N).map (fun v => primeFingerprint P v W) := by
+  sorry
+
+/-- Theorem 6.5(b); statement copied from MuFingerprint.Modular. -/
+theorem modular_computed_le (P : PrimePool) {m n t : ℕ} (N : Network α m) (N' : Network α n)
+    (W : Fin t → PrimeSample α P) : modularComputedDistance P N N' W ≤ muDistance N N' := by
+  sorry
+
+/-- Theorem 6.5(c); statement copied from MuFingerprint.Modular. -/
+theorem modular_exact_of_not_bad (P : PrimePool) {m n t : ℕ} (N : Network α m) (N' : Network α n)
+    (W : Fin t → PrimeSample α P) (hW : W ∉ primeBadSamples P t (jointFamily N N')) :
+    modularComputedDistance P N N' W = muDistance N N' := by
+  sorry
+
+/-- Theorem 6.5(d); statement copied from MuFingerprint.Modular. -/
+theorem modular_network_failure_count (P : PrimePool) {m n : ℕ}
+    (N : Network α m) (N' : Network α n) (hsize : 4 * (m + n) ≤ P.primes.card) (t : ℕ) :
+    (modularFailureSamples P N N' t).card * 2 ^ t ≤
+      (m + n).choose 2 * Fintype.card (PrimeSample α P) ^ t := by
+  sorry
+
+/-- Theorem 6.5(d); statement copied from MuFingerprint.Modular. -/
+theorem modular_network_failure_probability (P : PrimePool) {m n : ℕ}
+    (N : Network α m) (N' : Network α n) (hsize : 4 * (m + n) ≤ P.primes.card)
+    (hP : 0 < P.primes.card) (t : ℕ) :
+    ((modularFailureSamples P N N' t).card : ℚ) /
+      (Fintype.card (PrimeSample α P) ^ t : ℕ) ≤ ((m + n).choose 2 : ℚ) / (2 ^ t : ℕ) := by
+  sorry
+
+/-- Theorem 6.5(e); statement copied from MuFingerprint.Modular. -/
+theorem modular_computed_refines (P : PrimePool) {m n s t : ℕ}
+    (N : Network α m) (N' : Network α n) (W : Fin t → PrimeSample α P) (ρ : Fin s → Fin t) :
+    modularComputedDistance P N N' (fun j => W (ρ j)) ≤ modularComputedDistance P N N' W := by
+  sorry
+
+/-- Lemma 6.6; statement copied from MuFingerprint.Modular. -/
+theorem modular_scalar_bound (P : PrimePool) {n : ℕ} (N : Network α n)
+    (s : PrimeSample α P) (i : Fin n) :
+    (eval N (fun a => ((s.2 s.1 a).val : ZMod s.1.val)) i).val < s.1.val := by
+  sorry
+
+/-- Corollary 6.7; statement copied from MuFingerprint.PrimeSupply. -/
+theorem prime_supply_quadratic (M : ℕ) :
+    4 * (M + 1) ≤ Nat.primeCounting (256 * (M + 1) ^ 2) := by
+  sorry
+
+/-- Corollary 6.7; statement copied from MuFingerprint.PrimeSupply. -/
+theorem exists_small_prime_pool (M : ℕ) :
+    ∃ P : PrimePool, P.primes.card = 4 * M + 3 ∧
+      ∀ p ∈ P.primes, p ≤ 256 * (M + 1) ^ 2 := by
+  sorry
+
+/-- Corollary 6.8; statement copied from MuFingerprint.PrimeSupply. -/
+theorem prime_supply_quasilinear (M k : ℕ) (hk : 1 ≤ k)
+    (hM : M + 1 ≤ 2 ^ k) (hkPow : k ≤ 2 ^ k) :
+    8 * (M + 1) ≤ Nat.primeCounting (64 * (M + 1) * k) := by
+  sorry
+
+/-- Corollary 6.8; statement copied from MuFingerprint.PrimeSupply. -/
+theorem prime_supply_bitlength (M : ℕ) :
+    8 * (M + 1) ≤ Nat.primeCounting (64 * (M + 1) * Nat.size (M + 1)) := by
+  sorry
+
+/-- Corollary 6.8; statement copied from MuFingerprint.PrimeSupply. -/
+theorem exists_fast_prime_pool (M : ℕ) :
+    ∃ P : PrimePool, P.primes.card = 4 * M + 3 ∧
+      ∀ p ∈ P.primes, p ≤ 64 * (M + 1) * Nat.size (M + 1) := by
   sorry
 
 end MuFingerprintChallenge

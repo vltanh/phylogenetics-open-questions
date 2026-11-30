@@ -37,6 +37,23 @@ TARGETS = [
     ("Main", "network_failure_count", "N N' Q t", "Theorem 5.1(d)"),
     ("Main", "network_failure_probability", "N N' Q t hQ", "Theorem 5.1(d)"),
     ("Main", "computed_refines", "N N' W ρ", "Theorem 5.1(e)"),
+    ("Modular", "modular_eval_eq", "N w i", "Lemma 6.1"),
+    ("Modular", "pathCount_le_power", "N hn i a", "Lemma 6.1"),
+    ("Modular", "prime_divisor_count", "hD hbound", "Lemma 6.2"),
+    ("Modular", "fixed_prime_collision_count", "P q v u a ha", "Lemma 6.3"),
+    ("Modular", "prime_scalar_collision_count", "P hsize v u hne hv hu", "Lemma 6.4"),
+    ("Modular", "modular_computed_eq", "P N W", "Theorem 6.5(a)"),
+    ("Modular", "modular_computed_le", "P N N' W", "Theorem 6.5(b)"),
+    ("Modular", "modular_exact_of_not_bad", "P N N' W hW", "Theorem 6.5(c)"),
+    ("Modular", "modular_network_failure_count", "P N N' hsize t", "Theorem 6.5(d)"),
+    ("Modular", "modular_network_failure_probability", "P N N' hsize hP t", "Theorem 6.5(d)"),
+    ("Modular", "modular_computed_refines", "P N N' W ρ", "Theorem 6.5(e)"),
+    ("Modular", "modular_scalar_bound", "P N s i", "Lemma 6.6"),
+    ("PrimeSupply", "prime_supply_quadratic", "M", "Corollary 6.7"),
+    ("PrimeSupply", "exists_small_prime_pool", "M", "Corollary 6.7"),
+    ("PrimeSupply", "prime_supply_quasilinear", "M k hk hM hkPow", "Corollary 6.8"),
+    ("PrimeSupply", "prime_supply_bitlength", "M", "Corollary 6.8"),
+    ("PrimeSupply", "exists_fast_prime_pool", "M", "Corollary 6.8"),
 ]
 
 
@@ -58,7 +75,7 @@ def products():
         + shared + "-- END SHARED DEFINITIONS\n\n" + preamble
     )
     solution = (
-        "module\n\npublic import MuFingerprint.Main\n\n"
+        "module\n\npublic import MuFingerprint.Modular\n\n"
         "/-! Exact restatements of the independent Challenge, proved by the\n"
         "substantive path, collision and multiset development. Uncompiled draft. -/\n\n"
         + preamble

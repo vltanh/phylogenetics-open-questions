@@ -16,6 +16,8 @@ import all MuFingerprint.Paths
 import all MuFingerprint.Collision
 import all MuFingerprint.Distance
 import all MuFingerprint.Main
+import all MuFingerprint.Modular
+import all MuFingerprint.PrimeSupply
 import all MuFingerprint.Solution
 
 /-!
@@ -83,7 +85,24 @@ meta def paperResults : List (String × Name) :=
    ("Theorem 5.1(c)", ``MuFingerprint.exact_of_not_bad),
    ("Theorem 5.1(d)", ``MuFingerprint.network_failure_count),
    ("Theorem 5.1(d)", ``MuFingerprint.network_failure_probability),
-   ("Theorem 5.1(e)", ``MuFingerprint.computed_refines)]
+   ("Theorem 5.1(e)", ``MuFingerprint.computed_refines),
+   ("Lemma 6.1", ``MuFingerprint.modular_eval_eq),
+   ("Lemma 6.1", ``MuFingerprint.pathCount_le_power),
+   ("Lemma 6.2", ``MuFingerprint.prime_divisor_count),
+   ("Lemma 6.3", ``MuFingerprint.fixed_prime_collision_count),
+   ("Lemma 6.4", ``MuFingerprint.prime_scalar_collision_count),
+   ("Theorem 6.5(a)", ``MuFingerprint.modular_computed_eq),
+   ("Theorem 6.5(b)", ``MuFingerprint.modular_computed_le),
+   ("Theorem 6.5(c)", ``MuFingerprint.modular_exact_of_not_bad),
+   ("Theorem 6.5(d)", ``MuFingerprint.modular_network_failure_count),
+   ("Theorem 6.5(d)", ``MuFingerprint.modular_network_failure_probability),
+   ("Theorem 6.5(e)", ``MuFingerprint.modular_computed_refines),
+   ("Lemma 6.6", ``MuFingerprint.modular_scalar_bound),
+   ("Corollary 6.7", ``MuFingerprint.prime_supply_quadratic),
+   ("Corollary 6.7", ``MuFingerprint.exists_small_prime_pool),
+   ("Corollary 6.8", ``MuFingerprint.prime_supply_quasilinear),
+   ("Corollary 6.8", ``MuFingerprint.prime_supply_bitlength),
+   ("Corollary 6.8", ``MuFingerprint.exists_fast_prime_pool)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/PaperName/comparator.json`), as the Solution restates them. -/
@@ -110,7 +129,24 @@ meta def solutionResults : List Name :=
    ``MuFingerprintChallenge.exact_of_not_bad,
    ``MuFingerprintChallenge.network_failure_count,
    ``MuFingerprintChallenge.network_failure_probability,
-   ``MuFingerprintChallenge.computed_refines]
+   ``MuFingerprintChallenge.computed_refines,
+   ``MuFingerprintChallenge.modular_eval_eq,
+   ``MuFingerprintChallenge.pathCount_le_power,
+   ``MuFingerprintChallenge.prime_divisor_count,
+   ``MuFingerprintChallenge.fixed_prime_collision_count,
+   ``MuFingerprintChallenge.prime_scalar_collision_count,
+   ``MuFingerprintChallenge.modular_computed_eq,
+   ``MuFingerprintChallenge.modular_computed_le,
+   ``MuFingerprintChallenge.modular_exact_of_not_bad,
+   ``MuFingerprintChallenge.modular_network_failure_count,
+   ``MuFingerprintChallenge.modular_network_failure_probability,
+   ``MuFingerprintChallenge.modular_computed_refines,
+   ``MuFingerprintChallenge.modular_scalar_bound,
+   ``MuFingerprintChallenge.prime_supply_quadratic,
+   ``MuFingerprintChallenge.exists_small_prime_pool,
+   ``MuFingerprintChallenge.prime_supply_quasilinear,
+   ``MuFingerprintChallenge.prime_supply_bitlength,
+   ``MuFingerprintChallenge.exists_fast_prime_pool]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

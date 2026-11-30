@@ -58,6 +58,10 @@ def lean_without_comments(text):
 
 def checks(schema):
     subprocess.run([sys.executable, str(ROOT / "lean/scripts/sync_palomar.py")], check=True)
+    spec = importlib.util.spec_from_file_location("sync_targets", ROOT / "lean/scripts/sync_palomar.py")
+    sync = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sync)
+    target_count = len(sync.TARGETS)
     paths = list((ROOT / "lean/MuFingerprint").glob("*.lean"))
     paths.append(ROOT / "lean/palomar/MuFingerprint/Solution.lean")
     for path in paths:
@@ -65,11 +69,11 @@ def checks(schema):
         assert not re.search(r"\b(sorry|admit|axiom)\b", source), path
         assert "MuFingerprint.Challenge" not in source, path
     challenge = (ROOT / "lean/palomar/MuFingerprint/Challenge.lean").read_text()
-    assert len(re.findall(r"\bsorry\b", lean_without_comments(challenge))) == 23
+    assert len(re.findall(r"\bsorry\b", lean_without_comments(challenge))) == target_count
     assert re.findall(r"(?m)^public import (.+)$", challenge) == ["Mathlib"]
     comparator = json.loads(COMPARATOR.read_text())
-    assert len(comparator["theorem_names"]) == 23
-    assert len(set(comparator["theorem_names"])) == 23
+    assert len(comparator["theorem_names"]) == target_count
+    assert len(set(comparator["theorem_names"])) == target_count
     assert comparator["enable_nanoda"] is True
     # JSON is valid YAML; retaining this subset permits standard-library checks.
     metadata = json.loads(META.read_text())
@@ -78,12 +82,12 @@ def checks(schema):
     assert metadata["review"]["kernel_checked"] is False
     assert metadata["review"]["comparator_run"] is False
     assert metadata["review"]["nanoda_run"] is False
-    assert len(metadata["alignment"]["statements"]) == 23
+    assert len(metadata["alignment"]["statements"]) == target_count
     if schema:
         import jsonschema
         jsonschema.validate(metadata, json.loads(schema.read_text()))
     assert (ROOT / "docs/paper.pdf").read_bytes().startswith(b"%PDF-")
-    print("Static admissions, independent challenge, 23 targets and draft-status metadata: passed.")
+    print(f"Static admissions, independent challenge, {target_count} targets and draft-status metadata: passed.")
     if schema:
         print("Official v0.4 metadata schema: passed.")
 

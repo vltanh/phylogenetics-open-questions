@@ -11,7 +11,9 @@ The directory follows the requested reference layout and contains the complete m
 | Manuscript | `docs/paper.pdf` |
 | Lean project root | `lean/` |
 | Concrete definitions | `lean/MuFingerprint/Defs.lean` |
-| Main proof module | `lean/MuFingerprint/Main.lean` |
+| Integer main proof | `lean/MuFingerprint/Main.lean` |
+| Modular main proof | `lean/MuFingerprint/Modular.lean` |
+| Explicit prime supply | `lean/MuFingerprint/PrimeSupply.lean` |
 | Independent Challenge | `lean/palomar/MuFingerprint/Challenge.lean` |
 | Solution | `lean/palomar/MuFingerprint/Solution.lean` |
 | Comparator configuration | `lean/palomar/MuFingerprint/comparator.json` |
@@ -19,7 +21,7 @@ The directory follows the requested reference layout and contains the complete m
 | Pending axiom/dependency audit | `lean/scripts/Audit.lean` |
 | Review and theorem correspondence | `docs/VERIFICATION.md` |
 
-The Comparator is configured for 23 theorem targets and permits only `propext`, `Quot.sound` and `Classical.choice`. Its `enable_nanoda` field is true. This is the intended audit policy, not a report that those tools have accepted the proofs. The Challenge's deliberate statement holes are excluded from the proof-development admission count.
+The Comparator is configured for 40 theorem targets and permits only `propext`, `Quot.sound` and `Classical.choice`. Its `enable_nanoda` field is true. This is the intended audit policy, not a report that those tools have accepted the proofs. The Challenge's deliberate statement holes are excluded from the proof-development admission count.
 
 ## Checks that do not compile Lean
 
@@ -27,6 +29,7 @@ From the extracted package root:
 
 ```sh
 python checks/verify.py
+python checks/modular_verify.py
 python lean/scripts/sync_palomar.py
 python checks/package_check.py
 sha256sum -c SHA256SUMS
