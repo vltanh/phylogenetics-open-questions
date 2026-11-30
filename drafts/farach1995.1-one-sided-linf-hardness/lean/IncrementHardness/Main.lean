@@ -116,7 +116,7 @@ theorem soundness (C : Formula I J) (hC : DistinctVars C)
       22-2*δ ≤ D (f i) (f j) := by
     have h := h4 (f i) (hub j) (f j) (hub i)
       (by simp [Distinct4, f, hij, Ne.symm hij])
-    rw [hs (hub j) (hub i), hs (f i) (hub i), hs (hub j) (f j)] at h
+    rw [hs (hub j) (hub i), hs (f i) (hub i)] at h
     have h₁ := cross i j hij
     have h₂ := cross j i (Ne.symm hij)
     rw [hs (hub j) (hub i)] at h₂
