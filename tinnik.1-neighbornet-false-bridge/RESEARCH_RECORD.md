@@ -68,3 +68,29 @@ Each screen retained at least one apparently successful admissible ordering. No 
 ### Decision and reopening condition
 
 Park further work on this question and move to new untouched questions. Retain the scoped claimed counterexample, clearly labeled as partial progress. Reopen this route only for a substantive new bridge-preservation theorem, a certified example that loses a true bridge or fails for all admissible orderings, or a correction with a guarantee not already supplied by TINNiK, ECToBlob or the known quarnet split tests.
+
+## Subsequent question screening: ECToBlob .3 and .7
+
+A bounded screening of `ectoblob.3` (test-level optimization) and `ectoblob.7`
+(inference after selecting the initial tree) established **no new result**.
+The catalogue statements and official MSCquartets documentation were read,
+but the complete [source manuscript](https://doi.org/10.64898/2026.05.28.728501)
+could not be obtained. The authors' publication pages point to bioRxiv; its
+full HTML and announced JATS source returned access errors, while a direct
+PDF request returned HTTP 429 and was not retried. The public bioRxiv metadata
+API confirmed version 1 and the JATS location. Europe PMC record `PPR1242643`
+reported no hosted full text or PDF. The authors'
+[simulation repository](https://github.com/eallman/2026_ECToBlob_Sims), inspected
+at `e53d947a6e62df7f32f10b5e385c0c2392332850`, contains no manuscript.
+
+[PR #59](https://github.com/vltanh/phylogenetics-open-questions/pull/59),
+`nanuq.3-dependent-quartet-evidence`, already develops dependence-safe quartet
+evidence, e-BH, false-seed control, and a selection-bias example. Generic
+multiplicity correction or sample splitting would not constitute a new answer.
+A topology-specific conditional procedure would need the exact initial-tree
+selector and a justified joint null law for overlapping quartets; neither was
+established here. Test-level optimality likewise needs a specified loss,
+separation regime, and the source theorem's admissible levels. Both routes are
+**parked**, pending full source access and a substantive advance beyond that
+prior work. No new paper, Lean target, Palomar package, or solution claim was
+created for these questions.
