@@ -1,0 +1,21 @@
+import SpectralRecovery.Main
+
+#print axioms SpectralRecovery.Kernel.evolved_invariants
+#print axioms SpectralRecovery.Kernel.split_kernel_total
+#print axioms SpectralRecovery.Kernel.merge_kernel_total
+#print axioms SpectralRecovery.Kernel.split_mask_is_identity
+#print axioms SpectralRecovery.Kernel.merge_mask_is_identity
+#print axioms SpectralRecovery.Kernel.evolved_hybrid_diagonals
+#print axioms SpectralRecovery.History.persistent_diagonal
+#print axioms SpectralRecovery.History.records_from_reachable_births_valid
+#print axioms SpectralRecovery.History.density_from_actual_histories
+#print axioms SpectralRecovery.History.model_derived_profiles_identifiable
+#print axioms SpectralRecovery.finite_power_coefficients_unique
+#print axioms SpectralRecovery.finite_exp_coefficients_unique_fintype
+#print axioms SpectralRecovery.separated_profiles_identifiable
+#print axioms SpectralRecovery.recovered_incidence
+#print axioms SpectralRecovery.Hybrid.boundary_mass_from_amplitude
+#print axioms SpectralRecovery.Hybrid.diagonal_ratio_inverse
+#print axioms SpectralRecovery.Hybrid.pair_inheritance_injective
+#print axioms SpectralRecovery.leafwise_geometry_assembly
+#print axioms SpectralRecovery.at_most_three_rate_jump_detected
