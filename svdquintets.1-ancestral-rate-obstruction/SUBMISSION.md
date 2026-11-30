@@ -1,5 +1,7 @@
 # Palomar submission package
 
+**Research status: Claimed.** Negative answer to the five-taxon rank characterization under the MSC, stationary JC69 and freely varying positive population-specific rates, including internal populations. The claim status is separate from the uncompiled formal-verification status. See [STATUS.md](STATUS.md).
+
 The package follows the reference `fischer2025-perfect.3-fixing-taxon-extremum` layout and is prepared as an uncompiled proof draft. It has not been externally submitted.
 
 | Entry | Value |

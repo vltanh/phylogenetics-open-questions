@@ -1,5 +1,7 @@
 # An ancestral-rate obstruction to quintet rank tests
 
+**Research status: Claimed.** Negative answer to the five-taxon rank characterization under the MSC, stationary JC69 and freely varying positive population-specific rates, including internal populations. See [STATUS.md](STATUS.md) for the exact catalogue question and remaining scope.
+
 This directory addresses **`svdquintets.1`** with an exact counterexample and a broader rank classification. Under the multispecies coalescent and stationary JC69, a genuine five-taxon species-tree split can have **full flattening rank 16**, even though the quartet criterion would require rank at most 10.
 
 Only **one ancestral population's mutation rate changes**. All branch durations, mutation rates and coalescence rates are positive. The obstruction persists on an open parameter region and is generic when population-specific rates vary freely.
