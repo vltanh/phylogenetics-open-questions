@@ -7,6 +7,7 @@ public import HybridConsistency.Main
 namespace HybridConsistencyChallenge
 
 open HybridConsistency
+open MeasureTheory
 open scoped BigOperators
 
 theorem three_lineage_laplace (k : ℝ) (hk : 0 < k) :
@@ -214,5 +215,126 @@ theorem margin_stability (s0 s1 e0 e1 margin eps : ℝ)
     (hmargin : margin ≤ s0 - s1) (he0 : |e0 - s0| ≤ eps)
     (he1 : |e1 - s1| ≤ eps) (hsmall : 2 * eps < margin) : e1 < e0 := by
   exact HybridConsistency.margin_stability (s0 := s0) (s1 := s1) (e0 := e0) (e1 := e1) (margin := margin) (eps := eps) (hmargin := hmargin) (he0 := he0) (he1 := he1) (hsmall := hsmall)
+
+theorem conditional_contrast_bounds (f t : ℝ) (hf : 0 < f) :
+    0 < conditionalContrast f t ∧ conditionalContrast f t ≤ 1 ∧
+      f / (f + 3 / 2) ≤ conditionalContrast f t := by
+  exact HybridConsistency.conditional_contrast_bounds (f := f) (t := t) (hf := hf)
+
+theorem conditional_contrast_antitone (f : ℝ) (hf : 0 < f) :
+    Antitone (conditionalContrast f) := by
+  exact HybridConsistency.conditional_contrast_antitone (f := f) (hf := hf)
+
+theorem short_length_contrast (f t : ℝ) (hf : 0 < f) (ht : t ≤ f) :
+    conditionalContrast f t = 1 := by
+  exact HybridConsistency.short_length_contrast (f := f) (t := t) (hf := hf) (ht := ht)
+
+theorem density_positive (f t : ℝ) (hf : 0 < f) (ht : 0 < t) :
+    0 < densitySignal f t ∧ 0 ≤ densityDiscordant f t ∧ 0 < densityTotal f t := by
+  exact HybridConsistency.density_positive (f := f) (t := t) (hf := hf) (ht := ht)
+
+theorem density_normalization (f t : ℝ) (hf : 0 < f) :
+    densityMasses f t = fun i => densityTotal f t * mscMasses (conditionalContrast f t) i := by
+  exact HybridConsistency.density_normalization (f := f) (t := t) (hf := hf)
+
+theorem density_calibrated_gap (f t a : ℝ) (p : Fin 3 → ℝ) (hf : 0 < f) :
+    (calibratedScore (densityMasses f t) a p 0 - calibratedScore (densityMasses f t) a p 1 =
+      densityTotal f t * channelGap a (p 0) (p 1) (conditionalContrast f t)) ∧
+    (calibratedScore (densityMasses f t) a p 0 - calibratedScore (densityMasses f t) a p 2 =
+      densityTotal f t * channelGap a (p 0) (p 2) (conditionalContrast f t)) := by
+  exact HybridConsistency.density_calibrated_gap (f := f) (t := t) (a := a) (p := p) (hf := hf)
+
+theorem associated_integral_bound (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (w d : ℝ → ℝ) (hw : Integrable w μ) (hd : Integrable d μ)
+    (hwd : Integrable (fun t => w t * d t) μ)
+    (horder : ∀ s t, 0 ≤ (w s - w t) * (d s - d t)) :
+    (∫ t, w t ∂μ) * (∫ t, d t ∂μ) ≤ ∫ t, w t * d t ∂μ := by
+  exact HybridConsistency.associated_integral_bound (μ := μ) (w := w) (d := d) (hw := hw) (hd := hd) (hwd := hwd) (horder := horder)
+
+theorem antitone_integral_bound (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (w d : ℝ → ℝ) (hw : Integrable w μ) (hd : Integrable d μ)
+    (hwd : Integrable (fun t => w t * d t) μ)
+    (hwmono : Antitone w) (hdmono : Antitone d) :
+    (∫ t, w t ∂μ) * (∫ t, d t ∂μ) ≤ ∫ t, w t * d t ∂μ := by
+  exact HybridConsistency.antitone_integral_bound (μ := μ) (w := w) (d := d) (hw := hw) (hd := hd) (hwd := hwd) (hwmono := hwmono) (hdmono := hdmono)
+
+theorem antitone_margin_preservation (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (w d : ℝ → ℝ) (hw : Integrable w μ) (hd : Integrable d μ)
+    (hwd : Integrable (fun t => w t * d t) μ)
+    (hwmono : Antitone w) (hdmono : Antitone d)
+    (hZ : 0 < ∫ t, w t ∂μ) (hgood : 0 < ∫ t, d t ∂μ) :
+    0 < ∫ t, w t * d t ∂μ := by
+  exact HybridConsistency.antitone_margin_preservation (μ := μ) (w := w) (d := d) (hw := hw) (hd := hd) (hwd := hwd) (hwmono := hwmono) (hdmono := hdmono) (hZ := hZ) (hgood := hgood)
+
+theorem monotone_weight_contrast (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (f : ℝ) (hf : 0 < f) (w : ℝ → ℝ) (hw : Integrable w μ)
+    (hh : Integrable (conditionalContrast f) μ)
+    (hwh : Integrable (fun t => w t * conditionalContrast f t) μ)
+    (hwmono : Antitone w) (hZ : 0 < ∫ t, w t ∂μ) :
+    (∫ t, conditionalContrast f t ∂μ) ≤ weightedContrast μ w (conditionalContrast f) := by
+  exact HybridConsistency.monotone_weight_contrast (μ := μ) (f := f) (hf := hf) (w := w) (hw := hw) (hh := hh) (hwh := hwh) (hwmono := hwmono) (hZ := hZ)
+
+theorem arbitrary_weight_contrast_floor (μ : Measure ℝ)
+    (f : ℝ) (hf : 0 < f) (w : ℝ → ℝ) (hw : Integrable w μ)
+    (hwh : Integrable (fun t => w t * conditionalContrast f t) μ)
+    (hw0 : ∀ t, 0 ≤ w t) (hZ : 0 < ∫ t, w t ∂μ) :
+    f / (f + 3 / 2) ≤ weightedContrast μ w (conditionalContrast f) := by
+  exact HybridConsistency.arbitrary_weight_contrast_floor (μ := μ) (f := f) (hf := hf) (w := w) (hw := hw) (hwh := hwh) (hw0 := hw0) (hZ := hZ)
+
+theorem short_cutoff_contrast_one (μ : Measure ℝ) (f : ℝ) (hf : 0 < f)
+    (w : ℝ → ℝ) (hZ : (∫ t, w t ∂μ) ≠ 0)
+    (hsupport : ∀ t, w t ≠ 0 → t ≤ f) :
+    weightedContrast μ w (conditionalContrast f) = 1 := by
+  exact HybridConsistency.short_cutoff_contrast_one (μ := μ) (f := f) (hf := hf) (w := w) (hZ := hZ) (hsupport := hsupport)
+
+theorem affine_weighted_integral (μ : Measure ℝ) (w h : ℝ → ℝ)
+    (hw : Integrable w μ) (hwh : Integrable (fun t => w t * h t) μ)
+    (C D : ℝ) (hZ : (∫ t, w t ∂μ) ≠ 0) :
+    (∫ t, w t * (C * h t + D) ∂μ) =
+      (∫ t, w t ∂μ) * (C * weightedContrast μ w h + D) := by
+  exact HybridConsistency.affine_weighted_integral (μ := μ) (w := w) (h := h) (hw := hw) (hwh := hwh) (C := C) (D := D) (hZ := hZ)
+
+theorem monotone_length_preserves_support (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (f a p q : ℝ) (hf : 0 < f) (ha : 0 ≤ a) (ha1 : a ≤ 1)
+    (hp : 0 ≤ p) (hq : 0 ≤ q) (w : ℝ → ℝ)
+    (hw : Integrable w μ) (hh : Integrable (conditionalContrast f) μ)
+    (hwh : Integrable (fun t => w t * conditionalContrast f t) μ)
+    (hwmono : Antitone w) (hZ : 0 < ∫ t, w t ∂μ)
+    (hmean : (∫ t, conditionalContrast f t ∂μ) = mscContrast f)
+    (hgood : 0 < channelGap a p q (mscContrast f)) :
+    0 < ∫ t, w t * channelGap a p q (conditionalContrast f t) ∂μ := by
+  exact HybridConsistency.monotone_length_preserves_support (μ := μ) (f := f) (a := a) (p := p) (q := q) (hf := hf) (ha := ha) (ha1 := ha1) (hp := hp) (hq := hq) (w := w) (hw := hw) (hh := hh) (hwh := hwh) (hwmono := hwmono) (hZ := hZ) (hmean := hmean) (hgood := hgood)
+
+theorem estimated_length_kernel_antitone {Ω : Type*} [MeasurableSpace Ω]
+    (ν : Measure Ω) (length : ℝ → Ω → ℝ)
+    (hmono : ∀ z, Monotone (fun t => length t z))
+    (hint : ∀ t, Integrable (fun z => Real.exp (-length t z)) ν) :
+    Antitone (fun t => ∫ z, Real.exp (-length t z) ∂ν) := by
+  exact HybridConsistency.estimated_length_kernel_antitone (Ω := Ω) (ν := ν) (length := length) (hmono := hmono) (hint := hint)
+
+theorem threshold_quality_realizes (tau : ℝ) (ht0 : 0 < tau) (ht1 : tau < 1) :
+    1 / 2 < thresholdQuality tau ∧ thresholdQuality tau < 1 ∧
+    0 < channelSlope (thresholdQuality tau) 0 1 ∧
+    channelGap (thresholdQuality tau) 0 1 tau = 0 := by
+  exact HybridConsistency.threshold_quality_realizes (tau := tau) (ht0 := ht0) (ht1 := ht1)
+
+theorem lower_contrast_reset_reversal (theta eta : ℝ)
+    (he0 : 0 ≤ eta) (het : eta < theta) (ht1 : theta < 1) :
+    ∃ a : ℝ, 0 ≤ a ∧ a ≤ 1 ∧ 0 < channelGap a 0 1 theta ∧
+      0 < channelGap a 0 0 theta ∧ channelGap a 0 1 eta < 0 := by
+  exact HybridConsistency.lower_contrast_reset_reversal (theta := theta) (eta := eta) (he0 := he0) (het := het) (ht1 := ht1)
+
+theorem reset_preservation_iff (theta eta : ℝ) (ht0 : 0 < theta)
+    (ht1 : theta < 1) (he0 : 0 ≤ eta) :
+    ResetPreservation theta eta ↔ theta ≤ eta := by
+  exact HybridConsistency.reset_preservation_iff (theta := theta) (eta := eta) (ht0 := ht0) (ht1 := ht1) (he0 := he0)
+
+theorem general_contrast_mixture_preservation {ι : Type*} [Fintype ι]
+    (w a p q : ι → ℝ) (theta eta : ℝ) (ht : theta ≤ eta)
+    (hw : ∀ i, 0 ≤ w i) (ha : ∀ i, 0 ≤ a i) (ha1 : ∀ i, a i ≤ 1)
+    (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 ≤ q i)
+    (hgood : 0 < mixtureGap w a p q theta) :
+    0 < mixtureGap w a p q eta := by
+  exact HybridConsistency.general_contrast_mixture_preservation (ι := ι) (w := w) (a := a) (p := p) (q := q) (theta := theta) (eta := eta) (ht := ht) (hw := hw) (ha := ha) (ha1 := ha1) (hp := hp) (hq := hq) (hgood := hgood)
 
 end HybridConsistencyChallenge
