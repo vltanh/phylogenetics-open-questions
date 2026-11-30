@@ -3,7 +3,7 @@ import OneSided.Defs
 namespace OneSided
 
 -- Distance along rays of a star, including the origin on any ray.
-def rayD {R : Type*} [DecidableEq R] (p q : R × ℝ) : ℝ :=
+noncomputable def rayD {R : Type*} [DecidableEq R] (p q : R × ℝ) : ℝ :=
   if p.1 = q.1 then
     if p.2 ≤ q.2 then q.2 - p.2 else p.2 - q.2
   else p.2 + q.2
@@ -18,7 +18,7 @@ theorem ray_bounds {R : Type*} [DecidableEq R] (p q : R × ℝ)
     0 ≤ rayD p q ∧ rayD p q ≤ p.2 + q.2 ∧
       p.2 - q.2 ≤ rayD p q ∧ q.2 - p.2 ≤ rayD p q := by
   unfold rayD
-  split_ifs <;> constructor <;> try constructor <;> try constructor <;> linarith
+  split_ifs <;> refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
 
 theorem ray_origin {R : Type*} [DecidableEq R] (r : R) (p : R × ℝ)
     (hp : 0 ≤ p.2) : rayD (r, 0) p = p.2 := by
@@ -57,7 +57,7 @@ theorem ray_tree {X R : Type*} [DecidableEq R] (P : X → R × ℝ)
   four w x y z := ray_four (P w) (P x) (P y) (P z) (h w) (h x) (h y) (h z)
 
 -- Adding a pendant of length 1/2 at every label adds exactly 1 off diagonal.
-def pad {X : Type*} [DecidableEq X] (d : X → X → ℝ) (x y : X) : ℝ :=
+noncomputable def pad {X : Type*} [DecidableEq X] (d : X → X → ℝ) (x y : X) : ℝ :=
   if x = y then 0 else d x y + 1
 
 theorem pad_tree {X : Type*} [DecidableEq X] (d : X → X → ℝ)
@@ -102,7 +102,7 @@ theorem pad_tree {X : Type*} [DecidableEq X] (d : X → X → ℝ)
   by_cases hbc : b = c
   · subst c
     left
-    rfl
+    exact le_rfl
   by_cases hbe : b = e
   · subst e
     right
