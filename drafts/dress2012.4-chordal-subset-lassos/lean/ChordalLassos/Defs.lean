@@ -15,7 +15,7 @@ variable {X : Type u} {I : Type v} [DecidableEq X]
 structure CordGraph (X : Type u) where
   edge : X → X → Prop
   symm : Symmetric edge
-  loopless : Irreflexive edge
+  loopless : ∀ x, ¬ edge x x
 
 def Active (branch : I → X → Fin 3) (S : Finset X) (v : I) : Prop :=
   ∀ i : Fin 3, ∃ a ∈ S, branch v a = i

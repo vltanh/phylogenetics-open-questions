@@ -1,15 +1,13 @@
-module
-
-public meta import Lean.Elab.Command
-import all RootBlobImage.Main
-import all RootBlobImage.Solution
+import Lean.Elab.Command
+import RootBlobImage.Main
+import RootBlobImage.Solution
 
 open Lean Elab Command
 
 namespace RootBlobImageAudit
 
-meta def permitted : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-meta def targets : List Name := [
+private def permitted : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+private def targets : List Name := [
   ``RootBlobImage.root_reachability_iff,
   ``RootBlobImage.kernel_sum,
   ``RootBlobImage.mul_strict,

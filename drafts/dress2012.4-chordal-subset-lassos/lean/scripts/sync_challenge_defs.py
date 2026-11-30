@@ -38,26 +38,17 @@ universe u v
 variable {X : Type u} {I : Type v} [DecidableEq X]
 
 """
-challenge = """module
-
-public import Mathlib
+challenge = """import Mathlib
 
 /-! Independent challenge. Only Mathlib is imported.
 The ten holes are deliberate submission targets, not library proof holes.
 The graph-independent binary-tree branch interface is explicit. -/
 
-@[expose] public section
-
 -- BEGIN SHARED DEFINITIONS
 """ + defs + "-- END SHARED DEFINITIONS\n\n" + preamble
-solution = """module
+solution = """import ChordalLassos.Main
 
-public import ChordalLassos.Main
-
-/-! Exact Challenge statements proved by the source-reviewed library.
-No Lean compilation or kernel verification has been performed. -/
-
-@[expose] public section
+/-! The Solution forwards the exact Challenge statements to the proof library. -/
 
 """ + preamble
 for name, module, args in TARGETS:

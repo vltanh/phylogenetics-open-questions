@@ -180,7 +180,7 @@ theorem chordal_cover_triplet (B : BinaryBranchSystem X I) (G : CordGraph X)
       ChordalOn G S → Covers B G S → TripletCover B G S := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro S hn hch hc u hu
       have hsize := active_three_le hu
       obtain ⟨a, ha, _⟩ := hu 0

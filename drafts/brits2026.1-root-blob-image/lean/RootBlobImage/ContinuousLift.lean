@@ -30,7 +30,7 @@ theorem rateMargin_pos {a : Channel} (ha : Admissible a)
   have hs := continuous_is_strict ha hf (le_of_lt hr)
   have hr1 : a.x^2/a.y < 1 := by
     apply (div_lt_iff₀ ha.y_pos).2
-    simpa using hr
+    simpa [RateInterior] using hr
   exact lt_min (margin_pos hs) (sub_pos.mpr hr1)
 
 theorem rateTime_bounds {a : Channel} (ha : Admissible a)
@@ -57,7 +57,8 @@ theorem rate_contraction_gap {a : Channel} (ha : Admissible a)
     dsimp [rateTime] at hlow ⊢
     linarith
   refine ⟨?_,?_,?_⟩
-  · dsimp [contraction]
+  · have ht0 := ht.1
+    dsimp [contraction]
     positivity
   · linarith
   · linarith

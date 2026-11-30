@@ -51,7 +51,8 @@ theorem contraction_gap {a : Channel} (h : Strict a) :
   have hm := margin_pos h
   have hl := contraction_lower ht.1.le
   constructor
-  · dsimp [contraction]
+  · have ht0 := ht.1
+    dsimp [contraction]
     positivity
   · dsimp [liftTime] at hl ⊢
     linarith

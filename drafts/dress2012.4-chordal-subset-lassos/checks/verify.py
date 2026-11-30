@@ -204,7 +204,7 @@ def main():
         blowup_cases.append({"macro_taxa": m, "taxa": 2 * m, "quartets": m,
                              "observed_cords": len(cords), "different_metrics": True})
     result = {"exhaustive": counts, "quartet_chains": chain_cases,
-              "nonchordal_quartet_blowups": blowup_cases, "lean_compiled": False}
+              "nonchordal_quartet_blowups": blowup_cases, "runs_lean": False}
     (ROOT / "checks" / "verification.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
 

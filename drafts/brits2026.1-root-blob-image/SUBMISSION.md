@@ -1,9 +1,9 @@
 # Palomar handoff
 
-**Catalogue status: Partial. Formal status: complete source-reviewed, uncompiled drafts.**
+**Catalogue status: Partial. The pinned Lean build and local target axiom audit passed.**
 
 - Repository: `vltanh/phylogenetics-open-questions`.
-- Project: `brits2026.1-root-blob-image/lean`.
+- Project: `drafts/brits2026.1-root-blob-image/lean`.
 - Challenge: `palomar/RootBlobImage/Challenge.lean`.
 - Supplied Solution: `palomar/RootBlobImage/Solution.lean`.
 - Comparator: `palomar/RootBlobImage/comparator.json`.
@@ -16,8 +16,7 @@
 The Challenge imports only Mathlib and contains independent canonical definitions
 and intentional target holes. The Solution supplies complete matching source
 proofs. The comparator permits only `propext`, `Classical.choice`, and `Quot.sound`.
-`lean/scripts/Audit.lean` enforces that transitive allowlist when eventually run;
-the source scan does not claim to perform a transitive axiom audit.
+`lean/scripts/Audit.lean` checks that transitive allowlist for 30 library theorems and 30 matching Solution targets.
 
 `checks/package.py` checks the canonical definitions and headers, scans proof
 sources, runs the exact computations, validates metadata against the bundled
@@ -30,6 +29,5 @@ Standard Fourier inversion and the cited exponential-rate dictionary are model
 background, not claimed formal proofs of matrix exponentials. See
 `docs/COVERAGE.md` and `VERIFICATION.md`.
 
-Use the immutable head commit from the PR and the archive checksum when submitting.
-Lean elaboration, kernel replay, the transitive axiom audit, Comparator and NanoDa
-remain to be run. This task prepared the package; it did not submit it to Palomar.
+The pinned build and transitive target audit passed. Comparator and NanoDa
+validation are pending.

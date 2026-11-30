@@ -1,6 +1,6 @@
 # Verification record
 
-Date: 29 November 2026, user timezone. Catalogue status: **Partial**.
+Verification updated 30 November 2026. Catalogue status: **Partial**.
 
 ## Mathematical and source review
 
@@ -11,10 +11,10 @@ The finite-path construction received a separate source and mathematical review.
 The generic graph application was checked against Sullivant's attachment-marginal
 argument and restricted to actual root two-blobs with two boundary edges.
 
-No Lean process was run. There has been no elaboration, kernel replay, runtime
-axiom inspection, Comparator/NanoDa execution, or external Palomar submission.
-These are complete, source-reviewed proof drafts. The finite tests below are
-independent supporting evidence, not a substitute for the symbolic arguments.
+The pinned Lean build passed. All 60 public library and Solution declarations in
+the bundled target audit depend only on the permitted foundational axioms.
+Comparator and NanoDa validation are pending. The finite tests independently
+check the concrete model and constructive lifts.
 
 ## Reproducible exact checks
 
@@ -56,9 +56,9 @@ semi-directed checker.
 - Lean and Mathlib are pinned to `v4.37.0-rc1`; Mathlib's exact commit is
   `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. The Lake project name matches the directory.
 - The final eight-page PDF was rendered and visually inspected page by page.
-  Its final LaTeX build has no overfull, underfull or unresolved-reference warnings.
+  The Tectonic build reported three underfull bibliography lines and no overfull boxes or unresolved references.
 - `checks/package.py` writes a deterministic archive, a per-file SHA-256 manifest,
   and an archive checksum, and verifies every archived byte against the directory.
 
-The PR records the immutable head, final archive digest and remote tree check.
+The refreshed archive checksum accompanies the local submission bundle.
 `docs/COVERAGE.md` records exactly which model interpretations are cited background.

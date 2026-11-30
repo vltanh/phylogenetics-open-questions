@@ -2,7 +2,7 @@
 
 **Question:** `dress2012.4`
 
-**Status:** **Partial** answer to the original question; claimed all-size characterization of chordal observation graphs. Lean is a source-reviewed, uncompiled draft.
+**Status:** **Partial** answer to the original question; claimed all-size characterization of chordal observation graphs. All ten formal targets passed the pinned Lean build and local axiom audit.
 
 For a fixed binary phylogenetic tree and a chordal graph of observed leaf pairs, the usual local branch-pair coverage condition is equivalent to a triplet cover, an edge-weight lasso, and a strong lasso. Every such cover contains a shellable strong lasso of the minimum size `2n−3`.
 
@@ -51,4 +51,4 @@ Coverage necessity, shelling-to-lasso, the minimum dimension bound, chordal reco
 
 The Lean interface contains only two graph-independent binary-tree branch properties. The new coverage transport, triangle existence, tight shelling closure, and four-point distance uniqueness are proved from them. The graph-tree interpretation, standard chordal characterization, and final full-metric tree reconstruction are explicit external bridges. The uniform quartet obstruction is hand-proved; its perturbation identity is formalized.
 
-**No Lean elaboration, kernel/axiom verification, Comparator, or NanoDa run has been performed.** The library and Solution contain no proof holes or custom axioms; Challenge holes are intentional submission targets. The package is ready for review and submission, but has not been submitted to Palomar. Prepared with OpenAI Codex assistance; no cited author endorsement or human peer review is implied.
+The ten Challenge placeholders are intentional. The local axiom audit checks the library and Solution with only `propext`, `Classical.choice` and `Quot.sound` permitted. Comparator and NanoDa validation are pending.

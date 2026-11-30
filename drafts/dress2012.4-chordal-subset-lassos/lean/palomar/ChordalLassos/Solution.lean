@@ -1,11 +1,6 @@
-module
+import ChordalLassos.Main
 
-public import ChordalLassos.Main
-
-/-! Exact Challenge statements proved by the source-reviewed library.
-No Lean compilation or kernel verification has been performed. -/
-
-@[expose] public section
+/-! The Solution forwards the exact Challenge statements to the proof library. -/
 
 namespace ChordalLassosChallenge
 

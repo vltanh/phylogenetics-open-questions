@@ -377,7 +377,7 @@ def verify():
     assert kernel((F(3, 5), F(1, 5), F(3, 5)))[2] == 0
     assert F(1, 4) == F(1, 2)**2
     report["witnesses"] = witnesses
-    report["lean_compilation"] = "not run"
+    report["runs_lean"] = False
     return report
 
 

@@ -51,7 +51,7 @@ def main():
         for p in files:
             assert z.read(ROOT.name + "/" + p.relative_to(ROOT).as_posix()) == p.read_bytes()
     print(json.dumps({"archive": target.name, "sha256": digest, "files": len(files),
-                      "schema": "official v0.4 passed", "lean_compiled": False}, indent=2))
+                      "schema": "official v0.4 passed", "runs_lean": False}, indent=2))
 
 
 if __name__ == "__main__":

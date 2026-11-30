@@ -1,9 +1,8 @@
 # Paper–Lean correspondence
 
 The proof language is the paper's explicit finite Fourier-polynomial model.
-`Main.lean` imports every module below. Complete proof scripts are supplied, but
-Lean elaboration and kernel checking were not run. “Source-reviewed” is not a
-claim of kernel verification.
+`Main.lean` imports every module below. The pinned build and local axiom audit pass for all 30 library theorems and
+matching Solution targets.
 
 ## Definitions and model correspondence
 

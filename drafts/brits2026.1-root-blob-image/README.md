@@ -7,8 +7,7 @@ The broader JC question for arbitrary two-sub-blobs remains open in this package
 
 This follows the layout of `fischer2025-perfect.3-fixing-taxon-extremum`.
 The paper is [`docs/paper.pdf`](docs/paper.pdf), with editable source
-[`docs/paper.tex`](docs/paper.tex). The Lean proofs are complete, source-reviewed
-drafts; they have not been compiled or kernel checked.
+[`docs/paper.tex`](docs/paper.tex). The pinned Lean build and local axiom checks pass for all 30 formal targets.
 
 ## Result
 
@@ -110,18 +109,17 @@ definitions. The supplied Solution imports the proof library and provides the
 same theorem headers. The library and Solution have no proof admissions or
 custom axioms. Intentional holes occur only in the independent Challenge.
 
-Future kernel and Comparator replay, **not performed here**:
+Reproduce the pinned build and target axiom audit:
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/RootBlobImage/comparator.json
 ```
 
 [`SUBMISSION.md`](SUBMISSION.md) records the Palomar project paths, dependency pins,
-archive and checksums. No Palomar submission or acceptance is claimed.
+archive and checksums. Comparator and NanoDa validation are pending.
 
 ## Prior work
 

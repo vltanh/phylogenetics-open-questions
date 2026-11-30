@@ -20,7 +20,7 @@ The `BinaryBranchSystem` interface is graph-independent and contains only the tw
 
 The archive is `submission/dress2012.4-chordal-subset-lassos-palomar.zip`; its SHA-256 is stored alongside it. The archive builder records hashes of every included source and uses fixed timestamps for reproducibility.
 
-## Performed without compilation
+## Reproduce the exact checks and package
 
 ```sh
 python3 checks/verify.py
@@ -31,16 +31,14 @@ python3 checks/build_submission.py
 
 The library and Solution have no source proof holes or custom axioms. Challenge intentionally has one `sorry` for each submission target. Exact definition/header checks do not establish Lean elaboration or kernel acceptance.
 
-## Optional verification still required
+## Reproduce the pinned Lean build and audit
 
-No Lean command has been run. A reviewer may run these from `lean/`:
+Run from `lean/`:
 
 ```sh
-lake update
+lake exe cache get
 lake build ChordalLassos Palomar
 lake env lean scripts/Audit.lean
 ```
 
-Then run the installed Palomar Comparator/NanoDa workflow against the provided comparator configuration. The permitted baseline axioms are `propext`, `Quot.sound`, and `Classical.choice`; an axiom audit has not yet been executed. Toolchain/dependency downloads may be needed.
-
-**Prepared for submission, not submitted.** No Palomar account action or claim of acceptance is included. Original-question status is **Partial**; the class theorem is claimed and source-reviewed, with uncompiled Lean drafts.
+The pinned build and target axiom audit passed. The original-question status is **Partial**. Comparator and NanoDa validation are pending.

@@ -81,13 +81,15 @@ theorem closure_extension {Q : X → X → X → X → Prop}
     · exact Derivable.quartet hq hxz (old w hw y hy hwy) hxy
         (old z hz w hw (Ne.symm hwz)) (old z hz y hy (Ne.symm hyz))
   intro a ha b hb hab
-  rcases Finset.mem_insert.mp ha with rfl | ha
-  · rcases Finset.mem_insert.mp hb with rfl | hb
-    · exact False.elim (hab rfl)
-    · exact xw b hb
-  · rcases Finset.mem_insert.mp hb with rfl | hb
-    · exact Derivable.flip (xw a ha)
-    · exact old a ha b hb hab
+  rcases Finset.mem_insert.mp ha with haEq | haS
+  · subst a
+    rcases Finset.mem_insert.mp hb with hbEq | hbS
+    · exact False.elim (hab hbEq.symm)
+    · exact xw b hbS
+  · rcases Finset.mem_insert.mp hb with hbEq | hbS
+    · subst b
+      exact Derivable.flip (xw a haS)
+    · exact old a haS b hbS hab
 
 theorem fresh_card {H : Finset (X × X)} {S : Finset X} {x y z : X}
     (hOn : EdgesOn H S) (hx : x ∉ S) (hyz : y ≠ z) :
@@ -103,10 +105,14 @@ lemma fresh_edgesOn {H : Finset (X × X)} {S : Finset X} {x y z : X}
   intro p hp
   simp only [FreshExtension, Finset.mem_insert] at hp
   rcases hp with rfl | rfl | hp
-  · exact ⟨Finset.mem_insert_self _ _, Finset.mem_insert_of_mem hy,
-      fun h => hx (h.symm ▸ hy)⟩
-  · exact ⟨Finset.mem_insert_self _ _, Finset.mem_insert_of_mem hz,
-      fun h => hx (h.symm ▸ hz)⟩
+  · refine ⟨Finset.mem_insert_self _ _, Finset.mem_insert_of_mem hy, ?_⟩
+    intro h
+    change x = y at h
+    exact hx (h.symm ▸ hy)
+  · refine ⟨Finset.mem_insert_self _ _, Finset.mem_insert_of_mem hz, ?_⟩
+    intro h
+    change x = z at h
+    exact hx (h.symm ▸ hz)
   · obtain ⟨ha, hb, hab⟩ := hOn p hp
     exact ⟨Finset.mem_insert_of_mem ha, Finset.mem_insert_of_mem hb, hab⟩
 
@@ -127,12 +133,16 @@ lemma fresh_noReverse {H : Finset (X × X)} {S : Finset X} {x y z : X}
   have hxy : x ≠ y := fun h => hx (h.symm ▸ hy)
   have hxz : x ≠ z := fun h => hx (h.symm ▸ hz)
   simp only [FreshExtension, Finset.mem_insert, Prod.mk.injEq] at hab hba
-  rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | hab
-  · rcases hba with ⟨h, _⟩ | ⟨h, _⟩ | hba
+  rcases hab with ⟨ha, hb⟩ | ⟨ha, hb⟩ | hab
+  · subst a
+    subst b
+    rcases hba with ⟨h, _⟩ | ⟨h, _⟩ | hba
     · exact hxy h.symm
     · exact hxy h.symm
     · exact hx ((hOn (y, x) hba).2.1)
-  · rcases hba with ⟨h, _⟩ | ⟨h, _⟩ | hba
+  · subst a
+    subst b
+    rcases hba with ⟨h, _⟩ | ⟨h, _⟩ | hba
     · exact hxz h.symm
     · exact hxz h.symm
     · exact hx ((hOn (z, x) hba).2.1)
@@ -165,7 +175,7 @@ theorem tight_shelling (B : BinaryBranchSystem X I) (G : CordGraph X)
         H.card = 2 * S.card - 3 ∧ CompleteClosure (Quartet B) (CordRel H) S := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro S hn hsize hch hc
       have hne : S.Nonempty := Finset.card_pos.mp (by omega)
       obtain ⟨x, hx, hsi⟩ := hch S (by intro q hq; exact hq) hne
@@ -215,7 +225,7 @@ theorem tight_shelling (B : BinaryBranchSystem X I) (G : CordGraph X)
             (cover_erase B G hx hc hv hs hsi)
         have hy' : y ∈ S.erase x := Finset.mem_erase.mpr ⟨Ne.symm hxy, hy⟩
         have hz' : z ∈ S.erase x := Finset.mem_erase.mpr ⟨Ne.symm hxz, hz⟩
-        have hx' : x ∉ S.erase x := Finset.not_mem_erase x S
+        have hx' : x ∉ S.erase x := by simp
         refine ⟨FreshExtension H x y z, ?_, fresh_edgesIn hIn exy exz,
           fresh_noReverse hOn hNo hx' hy' hz', ?_, ?_⟩
         · simpa [Finset.insert_erase hx] using fresh_edgesOn hOn hx' hy' hz'

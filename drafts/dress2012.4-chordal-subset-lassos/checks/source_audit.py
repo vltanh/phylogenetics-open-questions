@@ -45,8 +45,7 @@ def main():
         "literal_definition_and_statement_match": True,
         "metadata_schema": "v0.4",
         "python_syntax": "passed",
-        "lean_compiled": False,
-        "kernel_axiom_comparator_nanoda_runs": False,
+        "runs_lean": False,
     }
     (ROOT / "checks/source_audit.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
