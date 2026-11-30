@@ -1,10 +1,12 @@
 # Weighted medians in orthant books
 
+**Result classification: Partial.** The original general question `kupczok2008.2` is not solved. See [STATUS.md](STATUS.md) for the exact question, established scope and remaining gap.
+
 **Question:** `kupczok2008.2` — find a closed formula, or a method avoiding a search over the whole BHV tree space, for a geodesic median.
 
 **Result:** an exact reduction to **one spine SOCP and at most one page SOCP**, for a Euclidean common face with any number of pairwise incompatible normal orthants. Normal dimensions may exceed one. The proof includes arbitrary positive weights, zero weights, observations on the common face, atoms at the spine optimizer, exact conic dual witnesses, and a strict-gap uniqueness certificate.
 
-**Status:** a partial answer for a broad, explicitly described BHV class. The general median problem remains open. The Lean draft has been source-reviewed but **not compiled, elaborated, kernel-checked, or run through the comparator**, as requested. “Exact” describes the mathematical conic reduction and symbolic certificates, not floating-point solver output. The archive is prepared for submission as an uncompiled draft; it is not a claim of completed Palomar verification.
+**Formal verification:** the Lean draft has been source-reviewed but **not compiled, elaborated, kernel-checked, or run through the comparator**, as requested. “Exact” describes the mathematical conic reduction and symbolic certificates, not floating-point solver output. The archive is prepared for submission as an uncompiled draft; it is not a claim of completed Palomar verification.
 
 ## Main theorem
 

@@ -1,5 +1,7 @@
 # Palomar submission package
 
+**Result classification: Partial.** This package does not solve the original general question `kupczok2008.2`; see [STATUS.md](STATUS.md).
+
 The package follows `fischer2025-perfect.3-fixing-taxon-extremum` and contains:
 
 - The paper in `docs/paper.tex` and `docs/paper.pdf`.
