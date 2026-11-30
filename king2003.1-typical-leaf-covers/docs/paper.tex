@@ -1,0 +1,389 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.93in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\kap}{\kappa}
+\title{Exact leaf covers on weighted phylogenetic trees:\\
+a two-boundary dynamic program and typical cherry-scale laws}
+\author{Research draft for \texttt{king2003.1} \\
+{\small AI-assisted research manuscript; not peer reviewed}}
+\date{November 30, 2026}
+\begin{document}
+\maketitle
+\begin{center}
+\textbf{Catalogue: Partial. New algorithm and reduction statements: Claimed.}\\
+\small Lean source reviewed but not compiled or kernel-verified.
+\end{center}
+\begin{abstract}
+King, Zhang and Zhou ask for the cover size of a typical evolutionary tree.
+We give two complementary results. For an arbitrary positive weighted tree
+and an arbitrary radius, an exact polynomial dynamic program computes the
+minimum-cost leaf-only cover, counts its optimal solutions, and returns a
+witness, using the nearest chosen center and farthest still-uncovered leaf
+as sufficient boundary statistics. For a binary $n$-leaf tree with edge
+lengths in $[a,b]$ and $2b<3a$, every radius $2b\leq\tau<3a$ admits
+a closed formula for the optimal number and number of partial covers.
+If $c$ is the number of cherries and $m$ leaves must be covered, the
+optimum is $\max(\lceil m/2\rceil,m-c)$. Thus the full cover size is
+$n-c$, and the published cherry laws imply explicit finite distributions,
+means and asymptotic cover fractions under the unrooted PDA and
+root-suppressed Yule models. The original question at unrestricted radii
+and in broader evolutionary models remains open. Our use of cherry
+distributions, min-cost domination, and standard dynamic programming
+is explicitly distinguished from new formal statements.
+\end{abstract}
+
+\section{Problem, conventions and prior results}
+Let $T=(V,E)$ be a tree with labeled leaf set $X$, positive edge lengths
+$\ell_e$, and intrinsic additive leaf distance $d_T$. For $\tau\ge0$ and
+integer $0\le m\le n=|X|$, set
+\[
+\kap_T(\tau,m)=\min\{|S|: S\subseteq X,\
+|\{x\in X:\min_{s\in S}d_T(x,s)\le\tau\}|\ge m\}.
+\]
+The minimum over the empty center set is infinite. Write
+$\kap_T(\tau,\delta)=\kap_T(\tau,\lceil\delta n\rceil)$, matching
+the $(\tau,\delta)$-cover and cover number of King--Zhang--Zhou
+\cite[Section 2]{King}. Their oracle bounds involve
+$\kap_T(2\tau,1/8)$ and their paper explicitly asks for cover
+sizes on typical evolutionary trees. We work with centers constrained
+to \emph{leaves}; allowing internal centers is a different problem.
+
+For algorithmic purposes let $q_x\ge0$ be an arbitrary exact center
+cost and minimize $\sum_{x\in S}q_x$ under full coverage.
+We assume zero-length degree-two vertices have been suppressed, or
+write $N=|V|$ for the exact complexity statement.
+Results on leaf powers and strongly chordal graphs
+\cite{Leaf} and general optimization on tree metrics are prior art.
+We do not claim the first polynomial algorithm for tree domination;
+we provide a direct, finite-state and independently executable
+formulation adapted to leaf-only centers and nonintegral radii.
+The cherry distributions used below are known
+\cite{McKenzie,Hendy,Choi}. Our derivation transfers them to the
+cover parameter and gives a joint finite certificate.
+
+\section{Arbitrary weighted trees: two-boundary exact dynamic programming}
+Choose an arbitrary root. At each vertex $v$ let $T_v$ be the
+descendant subtree and $X_v$ its leaves. For a set of selected leaves
+$S_v\subseteq X_v$ define
+\[
+s_v(S_v)=\min_{z\in S_v}d_T(v,z),\qquad
+f_v(S_v)=\max_{\substack{x\in X_v\\d_T(x,S_v)>\tau}}
+d_T(v,x).
+\]
+An empty minimum is $+\infty$ and an empty maximum is $-\infty$.
+A boundary state $(s,f)$ records the nearest selected center
+and farthest leaf uncovered by centers \emph{within} $T_v$.
+Store only the minimum total cost, the number of minimum-cost
+center sets, and one witness for each state.
+
+\begin{lemma}[Exact merge]\label{lem:merge}
+Suppose two disjoint child subtrees have been shifted to a common
+junction by their respective incident edge lengths. Let their
+states be $(s_1,f_1)$ and $(s_2,f_2)$. Define
+\[
+ u_1=\begin{cases}
+ -\infty & f_1=-\infty\text{ or }(s_2<\infty,\ f_1+s_2\le\tau),\\
+ f_1 &\text{otherwise,}
+ \end{cases}\quad
+ u_2=\begin{cases}
+ -\infty & f_2=-\infty\text{ or }(s_1<\infty,\ f_2+s_1\le\tau),\\
+ f_2 &\text{otherwise.}
+ \end{cases}
+\]
+The union state is $(\min(s_1,s_2),\max(u_1,u_2))$.
+\end{lemma}
+\begin{proof}
+Every path from a leaf in the first child subtree to a center in
+the second passes through the junction. For an as-yet-uncovered
+leaf at junction distance $r$, the shortest cross-subtree distance
+is $r+s_2$. If $f_1+s_2\le\tau$, \emph{all} such leaves become
+covered. Otherwise a leaf attaining the maximum $f_1$ remains
+uncovered and is still farthest. The symmetric argument applies
+to the other child. Selected-center minima simply combine by
+taking the smaller value. Infinite sentinel cases express the
+absence of centers or uncovered leaves. No other information
+from either subtree is needed.
+\end{proof}
+
+\begin{theorem}[Exact arbitrary-radius cover algorithm]\label{thm:dp}
+For a weighted tree with $N$ vertices, $n$ leaves and nonnegative
+rational center costs, one can compute an exact minimum-cost full
+leaf cover, its number of optimal selected subsets, and an optimal
+witness in $O(Nn^4)$ arithmetic operations and polynomial space.
+In a phylogenetic tree with degree-two vertices suppressed,
+$N=O(n)$, giving $O(n^5)$ operations. Rational lengths/radii
+give fully exact comparison and certificate algorithms.
+\end{theorem}
+\begin{proof}
+A leaf has precisely two choices: select it, with boundary
+$(0,-\infty)$ and cost $q_x$, or omit it, with boundary
+$(+\infty,0)$ and cost $0$. Shift finite boundary coordinates by
+edge lengths, combine children using Lemma~\ref{lem:merge},
+and retain the least cost for each boundary pair. With tied costs
+sum the numbers of selected subsets. This is valid because the
+boundary summary determines every interaction with other
+subtrees: more costly partial solutions with the same boundary
+cannot improve any completion. Conversely, disjoint choices in
+the two children determine a unique union center set, so
+multiplication and summation count minimum-cost sets exactly.
+At the root take the minimum over entries with $f=-\infty$.
+Backtracking an optimal entry returns a witness.
+
+Each finite $s$ or $f$ is the distance from the current vertex
+to one of its descendant leaves; adjoining the two sentinels,
+there are $O(n^2)$ possible states. Merging two tables takes
+$O(n^4)$ comparisons and arithmetic operations. There are
+$O(N)$ child merges. Tables and backpointers consume polynomial
+space. Arithmetic bit complexity and reconstruction of the
+unknown tree are not claimed.
+\end{proof}
+
+\section{The cherry-only interval: all partial targets}
+An \emph{unrooted cherry} is a pair of leaves adjacent to the
+same interior vertex. On a binary unrooted tree with $n\ge4$,
+cherries are disjoint. Write $c$ for their number and $u=n-2c$
+for the number of leaves in no cherry.
+
+\begin{theorem}[Sharp fractional cover formula]\label{thm:cherry}
+Suppose $n\ge4$, every edge length is between $a$ and $b$,
+and $2b<3a$. For any $2b\le\tau<3a$ and $0\le m\le n$,
+\[
+\boxed{\kap_T(\tau,m)=\max\{\lceil m/2\rceil,m-c\}.}
+\]
+There is an optimal cover selecting at most one leaf per cherry;
+the number $N_{n,c,m}$ of minimum-cardinality center subsets
+that cover at least $m$ leaves is
+\[
+ N_{n,c,0}=1,
+\]
+\[
+ N_{n,c,2r}=\binom cr2^r
+ \quad(2r\le2c,\ r\ge1),
+\]
+\[
+ N_{n,c,2r+1}=
+ \binom c{r+1}2^{r+1}+
+ u\binom cr2^r\quad(2r+1\le2c),
+\]
+and
+\[
+N_{n,c,m}=2^c\binom u{m-2c}\quad(m>2c).
+\]
+In particular $\kap_T(\tau,1)=n-c$ and it has $2^c$
+minimum-cardinality solutions (one chosen leaf in each cherry,
+plus all $u$ isolated leaves).
+\end{theorem}
+\begin{proof}
+Two cherry leaves have distance at most $2b$. Distinct
+non-cherry leaves have parents at distinct internal vertices,
+hence their path contains at least three edges and has length
+at least $3a>\tau$. Thus the radius-neighborhood graph on the
+leaves is a disjoint union of $c$ isolated edges and $u$
+isolated vertices.
+
+For a center set $S$ of size $k$, each selected leaf covers
+itself and at most one other leaf; moreover, each additional
+covered leaf requires a distinct selected cherry. Hence the
+number covered is at most
+$k+\min(k,c)$, giving
+$k\ge\lceil m/2\rceil$ and $k\ge m-c$.
+Conversely choose
+$t=\min(c,\lceil m/2\rceil)$ different cherries,
+one of their two leaves per cherry, and, only if $m>2c$,
+a further $m-2c$ isolated leaves. This uses exactly the
+claimed number of centers and covers at least $m$ leaves.
+
+For the counts, let $t$ be the number of cherries with
+exactly one selected endpoint; choosing both endpoints of
+one cherry wastes a center and cannot occur in a minimum
+solution. A selected cherry covers two leaves and a selected
+isolated leaf covers one. If $m=2r\le2c$, all $r$ centers
+must belong to different cherries. If $m=2r+1\le2c$,
+the $r+1$ centers consist either of $r+1$ cherry choices,
+or $r$ cherry choices and one isolated leaf. Beyond $2c$,
+every cherry contributes one center and every remaining
+center is isolated. Multiplying the binomial and two-endpoint
+choices gives the stated exact counts. The empty target
+has the unique empty center set.
+\end{proof}
+
+\begin{corollary}[Minimum weighted cost in the cherry interval]
+If each leaf $x$ has cost $q_x\ge0$ and every leaf must be covered,
+the exact optimum is
+\[
+ \sum_{\{x,y\}\text{ cherry}}\min(q_x,q_y)
+ +\sum_{x\text{ isolated}}q_x .
+\]
+It is computed in linear time from the tree; each equal-cost
+cherry contributes an independent factor of two to the
+number of optimum solutions.
+\end{corollary}
+
+\section{Typical covers under the uniform and Yule models}
+The randomness here is \emph{tree shape}; once a topology is
+sampled, all its unrooted edges are assigned lengths in $[a,b]$
+satisfying $2b<3a$. The formula does not require those
+lengths to be independently sampled.
+
+\begin{theorem}[Uniform unrooted PDA model]\label{thm:pda}
+Let $T_n$ be uniformly distributed over binary unrooted
+leaf-labeled trees on $n\ge4$ taxa. On the cherry interval,
+$\kap_{T_n}(\tau,n)=n-C_n$, with the already known
+cherry probability mass function \cite{McKenzie,Hendy,Choi}
+\[
+\Pr(C_n=c)=
+\frac{n!(n-2)!(n-4)!\,2^{n-2c}}
+ {(n-2c)!(2n-4)!\,c!(c-2)!},
+\quad 2\le c\le\lfloor n/2\rfloor.
+\]
+Hence its exact cover distribution is the reflected
+distribution, and
+\[
+ \mathbf E\kap_{T_n}(\tau,n)
+ = n-\frac{n(n-1)}{2(2n-5)},\qquad
+ \operatorname{Var}(\kap_{T_n}(\tau,n))
+ =\frac{n(n-1)(n-4)(n-5)}
+ {2(2n-5)^2(2n-7)}.
+\]
+For a general target $m$, substitute the above mass function
+into Theorem~\ref{thm:cherry}; this gives an explicit finite
+distribution and exact moments by a single sum.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:cherry} gives the deterministic relation
+between the cherry count and the cover number. Substitute
+the published exact cherry mass function and its published
+moments. No new cherry-distribution theorem is claimed.
+\end{proof}
+
+\begin{theorem}[Root-suppressed Yule distribution]\label{thm:yule}
+Generate a rooted $n$-taxon Yule--Harding tree, suppress its
+root to obtain an unrooted binary tree, then assign
+cherry-regime edge lengths as above.
+Let $F_n(z)$ be the probability generating function of the
+\emph{rooted} number of cherries, with
+$F_1(z)=1,\ F_2(z)=z$ and, for $n\ge3$,
+\[
+ F_n(z)=\frac1{n-1}\sum_{k=1}^{n-1}
+               F_k(z)F_{n-k}(z).
+\]
+The unrooted cherry probability generating function is
+\[
+ \boxed{G_n(z)=F_n(z)+\frac4{(n-1)(n-2)}
+                       (z-1)F_{n-2}(z)},\quad n\ge4.
+\]
+Thus the full-cover probability generating function is
+$z^nG_n(z^{-1})$. In particular,
+\[
+ \mathbf E\kap_{T_n}(\tau,n)
+ =\frac{2n}{3}-\frac4{(n-1)(n-2)},\quad n\ge4.
+\]
+The full distribution is computable recursively using
+exact rational arithmetic, without enumerating tree shapes.
+\end{theorem}
+\begin{proof}
+In the Yule branching distribution the size of either
+specified root child is uniform over $1,\ldots,n-1$,
+and conditional subtrees are independent Yule trees.
+This gives the recurrence for $F_n$ (with the stated
+exception at $n=2$). Suppressing the root ordinarily
+preserves every cherry. It creates exactly one extra
+cherry precisely when a root child is a singleton and
+the other child's root also has a singleton child.
+For $n\ge4$ this event has probability
+$[2/(n-1)][2/(n-2)]=4/((n-1)(n-2))$.
+Conditional on that event, the remaining deepest
+subtree is a Yule tree on $n-2$ leaves, so its rooted
+cherry generating function is $F_{n-2}$.
+Adding one cherry precisely on this event changes the
+unconditional generating function by the stated
+probability times $(z-1)F_{n-2}$. The known rooted
+Yule mean $\mathbf E C_n=n/3$ for $n\ge3$
+\cite{McKenzie} gives the displayed cover mean.
+\end{proof}
+
+\begin{corollary}[Asymptotic partial-cover fractions]\label{cor:limit}
+For every fixed $0\le\delta\le1$, and any sequence of
+cherry-regime radii, the normalized partial-cover numbers
+converge in probability:
+\[
+\frac{\kap_{T_n}(\tau,\delta)}n
+ \ \xrightarrow{\mathsf P}\
+ \begin{cases}
+ \max(\delta/2,\delta-1/4)&\text{PDA},\\
+ \max(\delta/2,\delta-1/3)&\text{Yule}.
+ \end{cases}
+\]
+Thus the full-cover fractions tend to $3/4$ and $2/3$
+respectively, whereas at $\delta=1/8$ both tend to
+$1/16$. In this regime King's oracle-cover parameter
+retains linear growth for fixed positive $\delta$.
+\end{corollary}
+\begin{proof}
+The published uniform-model variance is $O(n)$,
+while the rooted Yule cherry variance is $2n/45$
+for $n\ge5$ \cite{McKenzie}. Root suppression
+alters the cherry count by at most one.
+Chebyshev's inequality gives $C_n/n\to 1/4$
+or $1/3$ in probability. Since
+$m/n\to\delta$ and max is continuous,
+Theorem~\ref{thm:cherry} yields the limits.
+\end{proof}
+
+\section{Proof boundaries, formalization, verification}
+The formal core uses five explicit arithmetic and extremum
+statements. Lean proves a sharp algebraic lower bound for
+$c$ disjoint cherry pairs and a certificate attaining the
+bound for every $m,n,c$ satisfying $2c\le n$ and $m\le n$.
+It also proves that the farthest internally-uncovered leaf
+remains the farthest after cross-subtree covering if and
+only if its distance plus the nearest external-center
+distance exceeds $\tau$. In the paper these are the
+combinatorial core of Theorem~\ref{thm:cherry} and
+Lemma~\ref{lem:merge}.
+
+The interpretation of those arithmetic variables as actual
+leaf pairs in a binary tree, the tree-path decomposition,
+the dynamic-program state enumeration, the finite probability
+models, and the published cherry distributions are
+\emph{paper-level}, not hidden Lean assumptions.
+The independently executable exact-rational reference
+algorithm checks center costs, optimum counts, witnesses
+and the formula against brute force, with seed-pinned
+instances at $4$--$10$ leaves. The Yule and PDA
+distribution identities are checked as rational equations.
+
+The original unrestricted probabilistic typical-cover
+question is not closed here: larger radii, unequal wide
+edge-length ranges, varying branch-length distributions,
+$\delta$-partial covers beyond the cherry interval and
+statistical dependence of costs on topology remain.
+No Lean compilation, kernel audit, Comparator, NanoDa,
+or external Palomar submission was performed.
+\begin{thebibliography}{9}
+\bibitem{King} V. King, L. Zhang, Y. Zhou,
+On the Complexity of Distance-based Evolutionary Tree
+Reconstruction, SODA (2003), DOI:10.1145/644108.644179.
+\bibitem{McKenzie} A. McKenzie, M. Steel,
+Distributions of cherries for two models of trees,
+Math. Biosci. 164 (2000), 81--92,
+DOI:10.1016/S0025-5564(99)00060-7.
+\bibitem{Hendy} M. Hendy, D. Penny,
+Branch and bound algorithms to determine minimal evolutionary
+trees, Math. Biosci. (1982); cherry laws as cited in
+McKenzie--Steel and Choi et al.
+\bibitem{Choi} K. P. Choi and collaborators,
+Rooted and unrooted cherry distributions under the PDA
+model; exact moment formulas, 2020.
+\bibitem{Leaf} A. Brandstaedt and collaborators,
+On graph powers for leaf-labeled trees,
+J. Algorithms 42 (2002), 69--108,
+DOI:10.1006/jagm.2001.1195.
+\end{thebibliography}
+\end{document}
