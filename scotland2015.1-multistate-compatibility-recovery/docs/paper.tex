@@ -1,0 +1,425 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\N}{\mathbb N}
+\newcommand{\sig}{\mathcal S}
+\newcommand{\noise}{\mathcal N}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\title{Recovering multistate compatible characters\\by state-pair counts}
+\author{The-Anh Vu-Le}
+\date{29 November 2026\\\small Research draft; source-reviewed Lean proof draft, uncompiled}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Scotland and Steel asked how their separation between compatible signal and random
+characters extends from binary to unordered multistate data. We establish a
+recovery theorem for every alphabet size $r\ge2$. The signal characters may be
+any jointly compatible family containing two columns in which every state occurs
+at least $m$ times. Add $M$ uniform random characters on $n$ taxa; pairwise
+independence of these random columns suffices. An algorithm that counts observed
+state pairs, forms a graph, and examines vertex degrees recovers the entire signal
+family and its unknown size except on an event of probability at most
+\[
+2M\binom{r^2}{2r-1}
+ \left(\frac{2^{r-1}}{r^r}\right)^m
++\binom M2\binom{r^2}{2r-1}
+ \left(\frac{2r-1}{r^2}\right)^n.
+\]
+On the same high-probability event the signal is the unique largest jointly compatible family.
+The algorithm takes $O(L^2(n+1)+r^2)$ operations for $L$ columns using the direct
+degree rule, and needs neither the signal size nor the identities of the two
+signal columns. A finite occupancy argument shows that the exponential base of
+the noise-pair bound is sharp for the pair-count test. The proof uses only a
+necessary condition for compatibility and therefore does not assume that
+pairwise multistate compatibility implies joint compatibility. This resolves a
+uniform class on the compatibility side of the question; the corresponding
+general multistate maximum-parsimony comparison remains open.
+\end{abstract}
+
+\section{The recovery result}
+
+Let $X$ be a set of $n$ taxa. An unordered $r$-state character is a function
+$f:X\to[r]$, where unused states are permitted. A family is \emph{jointly
+compatible} if some phylogenetic tree makes every character convex: the minimal
+subtrees connecting different state classes of each character are vertex
+disjoint. Columns are indexed; repeated character patterns are allowed and are
+counted separately.
+
+For two characters define their observed state-pair set by
+\[
+ E(f,g)=\{(f(x),g(x)):x\in X\}\subseteq[r]\times[r].
+\]
+Call the pair \emph{sparse} when $\card{E(f,g)}\le2r-1$. The observed
+\emph{sparse-pair graph} $G$ has one vertex for each column and an edge between
+distinct columns exactly when they are sparse. A sparse pair need not be
+compatible. This is an observable supergraph of the compatibility graph.
+
+\begin{lemma}[Necessary pair test]\label{lem:necessary}
+Every compatible pair of $r$-state characters is sparse.
+\end{lemma}
+\begin{proof}
+The partition intersection graph of two characters has a left vertex for each
+state of the first character, a right vertex for each state of the second, and
+one edge for each observed state pair. Two characters are compatible exactly
+when this bipartite graph is a forest; this is the standard two-character
+specialization of the intersection-graph characterization, stated explicitly
+in \cite[Corollary 1]{SVF2013}. Including unused states as isolated vertices gives
+$2r$ vertices. A forest on $2r$ vertices has at most $2r-1$ edges.
+\end{proof}
+
+For a graph with $L$ vertices write $d(v)$ for its ordinary degree. Define
+\begin{equation}\label{eq:algorithm}
+ h=\max\left\{0\le k\le L:
+       \card{\{v:k\le d(v)+1\}}\ge k\right\},
+ \qquad
+ \widehat\sig=\{v:h\le d(v)+1\}.
+\end{equation}
+This definition makes sense also for an empty graph. In the recovery setting
+$\sig$ contains at least two columns. Computing every threshold in
+\eqref{eq:algorithm} takes $O(L^2)$ operations. Equivalently, sorting degrees
+$d_1\ge\cdots\ge d_L$ gives the largest $h$ with $d_h\ge h-1$, which takes
+$O(L\log L)$ operations after the degrees are available. The supplied executable
+uses this equivalent sorted implementation.
+
+Set
+\begin{equation}\label{eq:constants}
+ B_r=\binom{r^2}{2r-1},\qquad
+ a_r=\frac{2^{r-1}}{r^r},\qquad b_r=\frac{2r-1}{r^2}.
+\end{equation}
+Both $a_r$ and $b_r$ lie strictly between zero and one for $r\ge2$.
+
+\begin{theorem}[Uniform multistate recovery]\label{thm:main}
+Fix $r\ge2$. Let $\sig$ be any indexed jointly compatible family of $K$ characters
+on $X$. Suppose that two distinct column indices $a,b\in\sig$ have every state
+class of size at least $m$. Add $M$ random columns, each uniformly distributed
+over $[r]^X$, with every pair of random columns independent. No independence
+among the fixed signal columns is required. Then, with probability at least
+\begin{equation}\label{eq:success}
+ 1-2MB_ra_r^m-\binom M2 B_rb_r^n,
+\end{equation}
+all of the following hold:
+\begin{enumerate}
+\item the observed rule \eqref{eq:algorithm} gives $h=K$ and $\widehat\sig=\sig$;
+\item $\sig$ is the unique maximum clique of the sparse-pair graph;
+\item $\sig$ is the unique largest jointly compatible subfamily of all columns.
+\end{enumerate}
+The algorithm is supplied only the alignment and $r$. It is not supplied
+$K$, $M$, $m$, $a$, $b$, or a tree. Its direct implementation uses
+$O(L^2(n+1)+r^2)$ operations and $O(L^2+r^2)$ working space, where $L=K+M$.
+The supplied hash-set implementation instead takes expected $O(L^2(n+1))$ time.
+The probability bound remains valid if the signal is merely pairwise sparse,
+with conclusion (3) interpreted for any feasible-family notion for which the
+signal is feasible and feasibility implies a clique of the sparse-pair graph.
+\end{theorem}
+
+The theorem is useful when the displayed lower bound is positive. A bound below
+zero is simply vacuous. The two anchor indices can have identical patterns;
+their distinctness ensures that a noise vertex misses two signal vertices.
+Allowing duplicate columns agrees with the sequence-of-characters model in
+\cite{SS2015}.
+
+The constants are deliberately elementary. We cover a sparse observed support
+by all $(2r-1)$-subsets of the $r^2$ state pairs. No enumeration of spanning trees
+or algorithm for multistate perfect phylogeny is required.
+
+\section{Finite occupancy and anchor bounds}
+
+We first prove a statement for arbitrary finite alphabets. It also explains the
+sharp exponential base of the pair test.
+
+\begin{lemma}[Occupancy bounds]\label{lem:occupancy}
+Let $A$ have $q$ elements and let $W_{n,k}$ be the set of words $w:X\to A$ whose
+image has at most $k$ elements, where $0\le k\le q$. For $F\subseteq A$ let
+$u_X(F)$ be the number of words whose image is exactly $F$. Then
+\begin{align}
+ \card{W_{n,k}}&=\sum_{\substack{F\subseteq A\\\card F\le k}}u_X(F),
+       \label{eq:occupancyexact}\\
+ k^n&\le\card{W_{n,k}}\le\binom qk k^n.\label{eq:occupancybounds}
+\end{align}
+The convention $0^0=1$ includes the empty word.
+\end{lemma}
+\begin{proof}
+Every word has exactly one image, proving \eqref{eq:occupancyexact} by disjoint
+partition. Fix any $k$-subset $F$ of $A$. Its $k^n$ words all lie in $W_{n,k}$,
+which proves the lower bound. Conversely, every image of size at most $k$ extends
+to a $k$-subset of $A$. Union-bound the sets of words taking their values in each
+of the $\binom qk$ possible supersets. Each such set has $k^n$ words.
+\end{proof}
+
+As the usual occupancy notation, $u_X(F)=\card F!\,S(n,\card F)$, where $S$ is
+a Stirling number of the second kind: partition the taxa into nonempty fibers
+and label those fibers with the elements of $F$. Thus
+\eqref{eq:occupancyexact} can also be evaluated as
+$\sum_{j=0}^k\binom qj j!S(n,j)$. This is a reformulation of the elementary
+support partition, not a new identity about Stirling numbers. The executable
+uses an equivalent integer recurrence: when a new taxon is added to a word with
+$j$ used states, there are $j$ choices that keep the support size and $q-j$
+choices that increase it.
+
+\begin{corollary}[Two random columns]\label{cor:pair}
+For two independent uniform $r$-state characters $U,V$,
+\[
+ b_r^n\ \le\ \Prb(\card{E(U,V)}\le2r-1)\ \le\ B_rb_r^n.
+\]
+\end{corollary}
+\begin{proof}
+The ordered pairs $(U(x),V(x))$ form a uniform word on $r^2$ letters. Apply
+Lemma~\ref{lem:occupancy} with $q=r^2$ and $k=2r-1$, then divide by $r^{2n}$.
+\end{proof}
+For fixed $r$, the two finite bounds differ only by the constant $B_r$.
+Consequently the base $b_r$ cannot be replaced by a smaller base with a constant
+prefactor independent of $n$. This sharpness claim concerns the sparse-pair
+test, not the global recovery threshold.
+
+\begin{lemma}[Integer row budget]\label{lem:product}
+If $d_1,\ldots,d_r$ are nonnegative integers with
+$\sum_i d_i\le2r-1$, then $\prod_i d_i\le2^{r-1}$.
+\end{lemma}
+\begin{proof}
+If a $d_i$ is zero the claim is immediate. Otherwise $d_i\ge1$ and
+$d_i\le2^{d_i-1}$, the latter inequality following by induction. Multiplying gives
+$\prod_i d_i\le2^{\sum_i(d_i-1)}\le2^{r-1}$. This also handles $r=0$ with the
+usual empty product conventions; in the application $r\ge2$.
+\end{proof}
+
+\begin{lemma}[A fixed anchor]\label{lem:anchor}
+Let $f:X\to[r]$ have state-class sizes $n_i\ge m$. For a set
+$F\subseteq[r]\times[r]$ let $d_i=\card{\{j:(i,j)\in F\}}$. Then the number
+of characters $g$ satisfying $E(f,g)\subseteq F$ is exactly
+\begin{equation}\label{eq:anchorexact}
+ \prod_{i=1}^r d_i^{n_i}.
+\end{equation}
+The total number of $g$ for which $\card{E(f,g)}\le2r-1$ is at most
+\begin{equation}\label{eq:anchorcount}
+ B_r\,2^{(r-1)m}r^{n-rm}.
+\end{equation}
+In particular, for a uniform random character $U$,
+\begin{equation}\label{eq:anchorprob}
+ \Prb(\card{E(f,U)}\le2r-1)\le B_ra_r^m.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For each taxon in state class $i$, its second state can be any of the $d_i$
+neighbors of row $i$ in $F$. The choices are independent, proving
+\eqref{eq:anchorexact}. If $\card F=2r-1$, the row degrees have sum $2r-1$.
+By Lemma~\ref{lem:product} and $d_i\le r$,
+\[
+ \prod_i d_i^{n_i}
+  =\left(\prod_i d_i\right)^m\prod_i d_i^{n_i-m}
+  \le2^{(r-1)m}r^{\sum_i(n_i-m)}
+  =2^{(r-1)m}r^{n-rm}.
+\]
+These inequalities remain valid for zero row degrees, including the case
+$m=0$. Every sparse support is contained in some $(2r-1)$-set, so summing over
+the $B_r$ possible supersets proves \eqref{eq:anchorcount}. Finally divide by
+$r^n$ and use $rm\le n$ to obtain \eqref{eq:anchorprob}.
+\end{proof}
+
+\section{Why observed degrees identify the entire family}
+
+The next statement is purely a graph theorem. Its assumptions can be checked
+directly once a candidate family has been proposed.
+
+\begin{theorem}[Degree separation]\label{thm:degrees}
+Let $S$ be a clique of a finite simple graph $G$. Suppose every vertex outside
+$S$ has degree at most $\card S-2$, meaning $d(v)+2\le\card S$. Then the rule
+\eqref{eq:algorithm} gives $h=\card S$ and $\widehat\sig=S$, and $S$ is the
+unique maximum clique. More generally, let $\mathcal F$ be any class of feasible
+vertex sets such that $S\in\mathcal F$ and every member of $\mathcal F$ is a
+clique. Then $S$ is the unique largest member of $\mathcal F$.
+\end{theorem}
+\begin{proof}
+Every vertex of $S$ has degree at least $\card S-1$. Every outside vertex has
+degree at most $\card S-2$. Therefore
+$\{v:\card S\le d(v)+1\}=S$. The threshold $k=\card S$ qualifies in
+\eqref{eq:algorithm}. If $k>\card S$, any vertex with $d(v)+1\ge k$ must be in
+$S$, so fewer than $k$ vertices qualify. Thus $h=\card S$ and the recovered
+set is exactly $S$.
+
+If a clique $C$ contains an outside vertex $v$, then
+$\card C\le d(v)+1\le\card S-1$. Every clique of size at least $\card S$
+is consequently contained in $S$ and must equal $S$. This proves both the
+unique maximum-clique statement and its feasible-family consequence.
+\end{proof}
+
+\begin{lemma}[Two missed anchors suffice]\label{lem:anchors}
+Suppose $S$ is a clique, the vertices outside $S$ form an independent set,
+and every outside vertex misses two fixed distinct vertices $a,b\in S$.
+Then $d(v)+2\le\card S$ for every outside vertex $v$.
+\end{lemma}
+\begin{proof}
+Every neighbor of $v$ lies in $S\setminus\{a,b\}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Call a sample bad if either (i) some noise column is sparse with anchor $a$ or
+anchor $b$, or (ii) some pair of noise columns is sparse. Lemma~\ref{lem:anchor}
+bounds each anchor/noise event by $B_ra_r^m$. Corollary~\ref{cor:pair} bounds
+each noise/noise event by $B_rb_r^n$. Boole's inequality therefore gives
+\[
+ \Prb(\text{bad})\le2MB_ra_r^m+\binom M2B_rb_r^n.
+\]
+Only one-column and two-column marginal laws have been used. On the complement,
+the signal is a clique by Lemma~\ref{lem:necessary}, the noise is independent,
+and every noise vertex misses both anchors. Apply Lemma~\ref{lem:anchors} and
+Theorem~\ref{thm:degrees}. For the final conclusion take $\mathcal F$ to be the
+jointly compatible subfamilies. The fixed signal is in $\mathcal F$ by the
+model assumption, and Lemma~\ref{lem:necessary} makes every member a clique.
+No converse implication from pairwise tests to joint compatibility is used.
+
+For each of $\binom L2$ column pairs, scan the $n$ taxa and stop after the
+$2r$-th distinct pair. A timestamped array indexed by the $r^2$ possible state
+pairs gives constant-time insertions, so the graph requires $O(L^2n+r^2)$
+initialization and scan operations. A sparse hash-set implementation, as in the
+provided Python program, uses expected constant-time operations and avoids the
+$r^2$ initialization. The direct degree rule then takes $O(L^2)$ operations;
+sorting can reduce this final step to $O(L\log L)$. The graph occupies $O(L^2)$
+space. These are ordinary unit-cost bounds; interpreter and bit-level costs are
+not formalized.
+\end{proof}
+
+\section{Range, comparison, and limitations}
+
+For fixed $r$, if the two anchors have every state class at least $\delta n$,
+the bound allows $M$ to grow exponentially with $n$. Substituting
+$M\le e^{cn}$ shows that it tends to zero whenever
+\begin{equation}\label{eq:exponential}
+ c<\min\left\{\delta\log(1/a_r),\ \tfrac12\log(1/b_r)\right\}.
+\end{equation}
+This is a sufficient range obtained by reading the exponents in the finite
+bound. It is not asserted to be the exact recovery threshold. For example, with
+$r=4$, $n=60$, $m=10$, and $M=1000$, the failure bound is less than
+$2.033\times10^{-8}$. The two four-state anchors need not have equal class
+sizes. Additional signal columns can have arbitrary class sizes and need not
+use all four states.
+
+The algorithm can also return a useful deterministic certificate. After forming
+$\widehat\sig$, check that it is a clique and that every outside degree is at
+most $\card{\widehat\sig}-2$. These checks prove that it is the unique maximum
+clique of the sparse-pair graph. They do not, by themselves, prove joint
+compatibility of the selected multistate characters. The executable explicitly
+distinguishes these two claims. Joint compatibility in Theorem~\ref{thm:main}
+comes from exact recovery of the planted family.
+
+Scotland and Steel's binary analysis already treats compatible signal mixed with
+uniform random characters, allows repetitions, uses compatibility graphs, and
+observes that pairwise independence is enough for their probability bounds
+\cite{SS2015}. These ideas are credited background. Meacham's earlier probability
+model fixes the ordering of multistate character-state trees and observed
+frequencies \cite{Meacham1981}. Hoyal Cuthill analyzes unordered multistate
+occupancy probabilities relative to a specified grouping of two taxa
+\cite{HC2015}. Neither source is being claimed as new here. The contribution is
+the uniform unordered-$r$ recovery theorem with two balanced anchors, the
+observable state-pair-count procedure, its unknown-size degree guarantee, and
+the explicit finite bounds that overcome the pairwise-versus-joint obstacle in
+this promised mixture class.
+
+The result addresses the compatibility side of catalogue question
+\texttt{scotland2015.1}. It does not establish an analogous multistate
+maximum-parsimony failure theorem, nor recover every compatible signal family
+without a balance or separation condition. It does not identify a unique tree
+when the compatible signal family leaves tree structure unresolved. Character
+recovery is the output; constructing a tree displaying that family is a
+separate perfect-phylogeny task. The nearby repository work on
+\texttt{scotland2015.2} concerns a binary parsimony obstruction and is not
+reproduced here.
+
+\section{Proof-source correspondence and verification}
+
+The Lean project pins Lean and Mathlib to \texttt{v4.37.0-rc1}. It has 16
+independent Palomar target statements. Definitions are copied verbatim into the
+Challenge and Solution; the latter contains the complete proofs rather than
+importing the Challenge. The source contains no proof placeholders or additional
+axioms outside the intentional Challenge holes. No Lean compilation,
+elaboration, kernel checking, Comparator run, NanoDa run, or human review is
+claimed. ``Source-reviewed'' records mathematical review and checks against the
+pinned Mathlib declarations, not a successful build.
+
+The new results are statements about literal finite words, their observed
+supports, actual finite graph degrees, and explicit finite probability laws.
+\texttt{PairCompatible} uses the standard acyclic partition-intersection-graph
+representation from \cite{SVF2013}; the prior equivalence with convexity on a
+tree is cited rather than re-formalized. The main probability target assumes
+only pairwise sparsity of the signal, so its combinatorial conclusion is stronger
+than the compatible-signal instance. The fully quantified feasible-family
+target transfers that conclusion using only the stated necessary pair condition
+and feasibility of the signal. It does not assume optimality or recovery as an
+interface field.
+
+\small
+\begin{longtable}{p{0.30\linewidth}p{0.63\linewidth}}
+\toprule
+Paper result & Lean target, in namespace \texttt{MultistateRecoveryChallenge}\\
+\midrule\endhead
+Lemma~\ref{lem:necessary} & \texttt{paper\_compatibility\_filter}\\
+Lemma~\ref{lem:occupancy} & \texttt{paper\_occupancy\_exact}, \texttt{paper\_occupancy\_upper},
+ \texttt{paper\_occupancy\_lower}\\
+Corollary~\ref{cor:pair}, upper probability & \texttt{paper\_pair\_probability}; the lower bound is
+ the occupancy lower target specialized to $q=r^2$\\
+Lemma~\ref{lem:product} & \texttt{paper\_degree\_product}\\
+Lemma~\ref{lem:anchor} & \texttt{paper\_anchor\_exact}, \texttt{paper\_anchor\_count},
+ \texttt{paper\_anchor\_probability}\\
+Theorem~\ref{thm:degrees} & \texttt{paper\_signal\_size}, \texttt{paper\_recovery},
+ \texttt{paper\_unique\_clique}, \texttt{paper\_unique\_feasible}\\
+Lemma~\ref{lem:anchors} & \texttt{paper\_anchor\_separation}\\
+Theorem~\ref{thm:main}, finite bound & \texttt{paper\_bad\_probability},
+ \texttt{paper\_recovery\_probability}; size and uniqueness use the graph targets\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+The support-count occupancy formula is the formal target; its Stirling notation,
+the elementary asymptotic reading \eqref{eq:exponential}, and standard operation
+counts are explanatory consequences. Python execution, sorting internals,
+hash-table costs and the external tree-convexity characterization are not
+represented as newly proved Lean theorems. Independent exact checks enumerate
+26,219 words, all 66,064 state-pair boards for $2\le r\le4$, 31 anchor-class-size
+vectors, and 34,730 separated graphs. The tests verify support counts, row
+budgets, exact finite inequalities, the degree procedure, and uniqueness by
+independent clique enumeration on the smaller graphs. Finite tests support but
+do not replace the universal source proofs.
+
+\paragraph{Credits.}
+The-Anh Vu-Le directed the work. OpenAI ChatGPT (GPT-6 Astra Pro), operating as
+parallel research agents, developed the argument, executable, manuscript and
+Lean draft. No author of the cited papers has endorsed this draft.
+
+\begin{thebibliography}{9}
+\bibitem{SS2015}
+R. W. Scotland and M. Steel.
+Circumstances in Which Parsimony but not Compatibility will be Provably Misleading.
+\emph{Systematic Biology} 64(3), 492--504, 2015.
+\href{https://doi.org/10.1093/sysbio/syv008}{doi:10.1093/sysbio/syv008}.
+
+\bibitem{SVF2013}
+B. Shutters, S. Vakati and D. Fern\'andez-Baca.
+Incompatible quartets, triplets, and characters.
+\emph{Algorithms for Molecular Biology} 8, article 11, 2013.
+\href{https://doi.org/10.1186/1748-7188-8-11}{doi:10.1186/1748-7188-8-11}.
+
+\bibitem{Meacham1981}
+C. A. Meacham.
+A probability measure for character compatibility.
+\emph{Mathematical Biosciences} 57, 1--18, 1981.
+\href{https://doi.org/10.1016/0025-5564(81)90002-X}{doi:10.1016/0025-5564(81)90002-X}.
+
+\bibitem{HC2015}
+J. Hoyal Cuthill.
+The size of the character state space affects the occurrence and detection of
+homoplasy: Modelling the probability of incompatibility for unordered phylogenetic
+characters. \emph{Journal of Theoretical Biology} 366, 24--32, 2015.
+\href{https://doi.org/10.1016/j.jtbi.2014.10.033}{doi:10.1016/j.jtbi.2014.10.033}.
+\end{thebibliography}
+\end{document}
