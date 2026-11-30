@@ -1,5 +1,7 @@
 # Quadratic reconstruction and consensus for compressed 1-nested networks
 
+**Result status: Claimed.** The requested quadratic reconstruction and O(tn²) consensus improvement are claimed for the complete source-compatible input class. This is a source-reviewed research draft; Lean remains uncompiled.
+
 **Question:** `huber2023-computing.3`, DOI [10.7155/jgaa.00633](https://doi.org/10.7155/jgaa.00633), Discussion, p. 560.
 
 **Result.** Reconstruct the authors' exact canonical network from an NC1–NC5-compatible set-pair system of `M` pairs on `n` taxa in deterministic `O(Mn+M+n)` time. Their bound `M ≤ 3n−2` gives `O(n²)`. Replacing the cubic reconstruction stage improves their complete consensus algorithm from `O(tn²+n³)` to **`O(tn²)`**, with the original thresholds `(1/2, 2/3)` and the same output.
