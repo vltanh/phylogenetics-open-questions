@@ -11,7 +11,8 @@ theorem signed_coordinate_difference {k : ℕ} (j h i : Fin k) (hjk : j ≠ h) (
   · subst i
     simp [signedCoordinate, hjk]
   · by_cases hh : i = h
-    · simp [signedCoordinate, hj, hh]
+    · subst i
+      simp [signedCoordinate, hjk.symm]
     · simp [signedCoordinate, hj, hh]
 
 theorem signed_coordinate_square {k : ℕ} (j h i : Fin k) (hjk : j ≠ h) (r : ℝ) :
@@ -21,7 +22,8 @@ theorem signed_coordinate_square {k : ℕ} (j h i : Fin k) (hjk : j ≠ h) (r : 
   · subst i
     simp [signedCoordinate, hjk]
   · by_cases hh : i = h
-    · simp [signedCoordinate, hj, hh]
+    · subst i
+      simp [signedCoordinate, hjk.symm]
     · simp [signedCoordinate, hj, hh]
 
 theorem residual_pythagorean {k : ℕ} (j h i : Fin k) (hjk : j ≠ h) (r : ℝ) :

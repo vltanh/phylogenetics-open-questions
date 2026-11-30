@@ -11,7 +11,7 @@ theorem partition_factor (A B t : ℝ) :
     simp
   calc
     _ = A * (Real.exp (-t) * Real.exp t) + B * Real.exp (-t) := by
-  ring
+      ring
     _ = _ := by rw [he]; ring
 
 theorem weight_positive (A B gam a : ℝ) (hA : 0 < A) (hB : 0 < B) :
@@ -40,16 +40,8 @@ theorem information_variance_identity (w gam a : ℝ) (hgam : gam ≠ 0) :
 theorem information_strictly_positive (w gam a : ℝ) (hw0 : 0 < w)
     (hw1 : w < 1) (hgam : 0 < gam) : 0 < locationInformation w gam a := by
   unfold locationInformation
-  have hp : 0 ≤ a ^ 2 := sq_nonneg a
-  have hg : 0 ≤ gam ^ 2 := sq_nonneg gam
   have ht : 0 ≤ 4 * gam ^ 2 * a ^ 2 * w * (1 - w) := by
-    apply mul_nonneg
-    · apply mul_nonneg
-      · apply mul_nonneg
-        · norm_num
-        · exact hg
-      · exact hp
-    · exact mul_nonneg hw0.le (sub_nonneg.mpr hw1.le)
+    exact mul_nonneg (by positivity) (sub_nonneg.mpr hw1.le)
   have hfirst : 0 < 2 * gam * w := by positivity
   linarith
 

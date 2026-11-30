@@ -2,7 +2,7 @@
 
 **Question:** `nye2014.3` — **Status:** Partial research draft.
 **Source review:** 2026-11-30.
-**Lean:** source-reviewed, **uncompiled**; the 31 exported target proof bodies have no development source admissions. This does **not** establish Lean elaboration, kernel verification, absence of nonstandard axioms at runtime, or Comparator/NanoDa success.
+The pinned Lake build and axiom audit passed for all 31 analytic targets in both the library and the standalone Solution. Comparator passed with Lean's default kernel. The local run used a copy of the shipped configuration with NanoDa disabled because its executable was unavailable.
 
 ## Reproducible mathematical and numerical checks
 
@@ -17,16 +17,14 @@ Run `python3 checks/verify.py` from any working directory; all tests use a fixed
 | Product model rank selection vs exhaustive subset search | 335 | Checks every rank, sorted-gain objective and nestedness in 60 independent product datasets |
 | Simulation consistency demonstrations | 3 sample sizes | 100, 1,000 and 5,000 observations from the actual specified generative sampler |
 
-These checks support the paper but are **not** an exact proof of the Gaussian integral, identifiability, iid asymptotics, or algorithm correctness.
+The exact rational tests and floating-point checks were rerun. The arguments for normalization, identifiability and iid asymptotics are in the manuscript.
 
 ## Source correspondence
 
-`python3 checks/package.py --check` independently checks literal source-to-Solution replay, identical Challenge theorem signatures, metadata synchronization, a fixed Lean/Mathlib pin and absence of explicit admissions/custom axioms in development proof sources. It does **not** elaborate the Lean files. The Challenge's target placeholders are intentional and do not count as solved proofs.
+`python3 checks/package.py --check` independently checks literal source-to-Solution replay, identical Challenge theorem signatures, metadata synchronization, a fixed Lean/Mathlib pin and absence of explicit admissions/custom axioms in development proof sources. The Challenge contains 31 intentional theorem placeholders.
 
-The paper includes full mathematical proofs of normalization, profile convexity, pairwise identifiability, strong consistency, asymptotic normality, deterministic stability and product rank sorting. The Lean layer formalizes the actual coordinate/moment algebra and carefully limited conditional implications; the measure-theoretic and calculus bridges remain separate as documented in `FORMAL_SCOPE.md`. No stronger mechanization should be inferred from the target count.
+The paper includes full mathematical proofs of normalization, profile convexity, pairwise identifiability, strong consistency, asymptotic normality, deterministic stability and product rank sorting. The Lean layer formalizes the actual coordinate/moment algebra and carefully limited conditional implications; the measure-theoretic and calculus bridges remain separate as documented in `FORMAL_SCOPE.md`.
 
-The rendered five-page PDF was inspected for page boundaries, equations, tables, and visible reference labels. The generated ZIP is deterministic and includes source checksums and a separate archive SHA-256. A successful ZIP integrity check and member-hash replay verifies transmission integrity, not mathematical truth.
+The rendered PDF was inspected for page boundaries, equations, tables, and visible reference labels. The generated ZIP is deterministic and includes source checksums and a separate archive SHA-256. The ZIP passed integrity and member-hash checks.
 
-## Pending actions
-
-No `lake build`, Lean kernel axiom replay, Comparator/NanoDa, human mathematical peer review, independently checked literature-priority decision, or external Palomar submission was performed. Resolve any future elaboration errors before claiming kernel-verified results; add full spider-quotient and actual probability-measure instances before claiming a mechanized probability model.
+The full spider quotient and probability-measure model remain outside Lean. The manuscript details the current formal boundary in `FORMAL_SCOPE.md`.

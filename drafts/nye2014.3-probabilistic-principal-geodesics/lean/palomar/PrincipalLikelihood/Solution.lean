@@ -65,7 +65,8 @@ theorem signed_coordinate_difference {k : ℕ} (j h i : Fin k) (hjk : j ≠ h) (
   · subst i
     simp [signedCoordinate, hjk]
   · by_cases hh : i = h
-    · simp [signedCoordinate, hj, hh]
+    · subst i
+      simp [signedCoordinate, hjk.symm]
     · simp [signedCoordinate, hj, hh]
 
 theorem signed_coordinate_square {k : ℕ} (j h i : Fin k) (hjk : j ≠ h) (r : ℝ) :
@@ -75,7 +76,8 @@ theorem signed_coordinate_square {k : ℕ} (j h i : Fin k) (hjk : j ≠ h) (r : 
   · subst i
     simp [signedCoordinate, hjk]
   · by_cases hh : i = h
-    · simp [signedCoordinate, hj, hh]
+    · subst i
+      simp [signedCoordinate, hjk.symm]
     · simp [signedCoordinate, hj, hh]
 
 theorem residual_pythagorean {k : ℕ} (j h i : Fin k) (hjk : j ≠ h) (r : ℝ) :
@@ -173,7 +175,7 @@ theorem partition_factor (A B t : ℝ) :
     simp
   calc
     _ = A * (Real.exp (-t) * Real.exp t) + B * Real.exp (-t) := by
-  ring
+      ring
     _ = _ := by rw [he]; ring
 
 theorem weight_positive (A B gam a : ℝ) (hA : 0 < A) (hB : 0 < B) :
@@ -202,16 +204,8 @@ theorem information_variance_identity (w gam a : ℝ) (hgam : gam ≠ 0) :
 theorem information_strictly_positive (w gam a : ℝ) (hw0 : 0 < w)
     (hw1 : w < 1) (hgam : 0 < gam) : 0 < locationInformation w gam a := by
   unfold locationInformation
-  have hp : 0 ≤ a ^ 2 := sq_nonneg a
-  have hg : 0 ≤ gam ^ 2 := sq_nonneg gam
   have ht : 0 ≤ 4 * gam ^ 2 * a ^ 2 * w * (1 - w) := by
-    apply mul_nonneg
-    · apply mul_nonneg
-      · apply mul_nonneg
-        · norm_num
-        · exact hg
-      · exact hp
-    · exact mul_nonneg hw0.le (sub_nonneg.mpr hw1.le)
+    exact mul_nonneg (by positivity) (sub_nonneg.mpr hw1.le)
   have hfirst : 0 < 2 * gam * w := by positivity
   linarith
 
@@ -247,18 +241,22 @@ theorem product_likelihood_gain_identity {m : ℕ}
     (base active : Fin m → ℝ) (S : Finset (Fin m)) :
     (∑ h, if h ∈ S then active h else base h) =
       (∑ h, base h) + ∑ h ∈ S, factorGain (active h) (base h) := by
-  classical
-  simp_rw [factorGain]
-  rw [← Finset.sum_filter]
-  -- Finitely many factor choices; both sides are the same additively separable objective.
-  simp only [Finset.sum_ite, Finset.sum_sub_distrib]
-  abel
+  have hfilter : Finset.univ.filter (fun h : Fin m => h ∈ S) = S := by
+    ext h
+    simp
+  calc
+    (∑ h, if h ∈ S then active h else base h) =
+        ∑ h, (base h + if h ∈ S then factorGain (active h) (base h) else 0) := by
+      apply Finset.sum_congr rfl
+      intro h _
+      split_ifs <;> simp [factorGain]
+    _ = _ := by rw [Finset.sum_add_distrib, ← Finset.sum_filter, hfilter]
 
 /-- Replacing a selected factor by a weaker one cannot improve the likelihood. -/
 theorem gain_exchange_order (gselected gnew remaining : ℝ)
     (h : gnew ≤ gselected) :
     remaining + gnew ≤ remaining + gselected := by
-  exact add_le_add_left h remaining
+  exact add_le_add_right h remaining
 
 /-- The exact gain increment between consecutive nested ranks is the next gain. -/
 theorem rank_gain_increment (prior next : ℝ) :

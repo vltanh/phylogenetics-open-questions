@@ -8,18 +8,22 @@ theorem product_likelihood_gain_identity {m : ℕ}
     (base active : Fin m → ℝ) (S : Finset (Fin m)) :
     (∑ h, if h ∈ S then active h else base h) =
       (∑ h, base h) + ∑ h ∈ S, factorGain (active h) (base h) := by
-  classical
-  simp_rw [factorGain]
-  rw [← Finset.sum_filter]
-  -- Finitely many factor choices; both sides are the same additively separable objective.
-  simp only [Finset.sum_ite, Finset.sum_sub_distrib]
-  abel
+  have hfilter : Finset.univ.filter (fun h : Fin m => h ∈ S) = S := by
+    ext h
+    simp
+  calc
+    (∑ h, if h ∈ S then active h else base h) =
+        ∑ h, (base h + if h ∈ S then factorGain (active h) (base h) else 0) := by
+      apply Finset.sum_congr rfl
+      intro h _
+      split_ifs <;> simp [factorGain]
+    _ = _ := by rw [Finset.sum_add_distrib, ← Finset.sum_filter, hfilter]
 
 /-- Replacing a selected factor by a weaker one cannot improve the likelihood. -/
 theorem gain_exchange_order (gselected gnew remaining : ℝ)
     (h : gnew ≤ gselected) :
     remaining + gnew ≤ remaining + gselected := by
-  exact add_le_add_left h remaining
+  exact add_le_add_right h remaining
 
 /-- The exact gain increment between consecutive nested ranks is the next gain. -/
 theorem rank_gain_increment (prior next : ℝ) :

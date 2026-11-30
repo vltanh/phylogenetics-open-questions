@@ -1,6 +1,6 @@
 # Formalization boundary and correspondence
 
-**Status:** AI source-reviewed proof draft; not compiled, elaborated, kernel checked, axiom audited, or accepted by Comparator/NanoDa. Challenge has deliberate placeholders; library and standalone Solution contain complete drafted proof bodies.
+The pinned build verifies the library and standalone Solution. Their 31 theorem targets use only the standard core axioms. The Challenge has deliberate theorem placeholders.
 
 ## Actual Lean definitions and theorems
 
@@ -17,7 +17,7 @@ Independent Challenge/Solution files are generated from the source modules with 
 
 ## Paper results not mechanized in Lean
 
-The following have substantive paper proofs but are not proved as theorems about the actual spider quotient measure in this draft:
+The following arguments remain at the mathematical manuscript level:
 
 - Existence and uniqueness of CAT(0) geodesics on the quotient spider and the metric-projection interpretation of the coordinate formulas.
 - Gaussian and half-Gaussian integral evaluation establishing the measure-theoretic normalizer and the exact latent mixture sampler.
@@ -27,4 +27,4 @@ The following have substantive paper proofs but are not proved as theorems about
 - Full arbitrary-cardinality top-gain selection, whose paper proof is an exchange argument; Lean proves the gain identities and elementary exchange/decision implications.
 - Executable refinement from the Python bisection program to the continuous optimizer.
 
-These are explicit dependencies, not custom axioms in the submitted Lean. Therefore the Lean draft **does not directly formalize the entire probabilistic or general product-space theorem**. The text of each Lean theorem matches the corresponding **algebraic/conditional** statement in the paper; do not advertise the complete paper as kernel formalized.
+The checked Lean theorems concern the stated algebraic and conditional parts. Their hypotheses expose the assumptions used by each theorem.

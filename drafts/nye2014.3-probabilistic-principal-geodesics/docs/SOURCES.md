@@ -4,9 +4,9 @@ Audit date: 2026-11-30. Status: **Partial**; bounded literature review, not cert
 
 ## The exact question
 
-From Nye (2014), *An algorithm for constructing principal geodesics in phylogenetic treespace*, Section 4.2, p. 314: "Develop a probabilistic model and a fuller theory of distributions on treespace to replace the least squares formulation of principal geodesic analysis." Source DOI: https://doi.org/10.1109/TCBB.2014.2309599; preprint https://arxiv.org/abs/1409.0761.
+Nye (2014), §4.2, asks for a probabilistic model and a fuller theory of distributions in treespace after explaining the analogy between least-squares principal geodesics and Gaussian likelihood. The catalogue entry paraphrases that discussion. [Author postprint, §4.2](https://arxiv.org/pdf/1409.0761#page=24)
 
-A full answer would involve general phylogenetic BHV space, possibly unknown noise rates, phylogeny estimation error, and topology-changing, interacting splits. Our exact model solves the finite-spider and product-spider cases, not the full problem.
+A full answer would involve general phylogenetic BHV space, possibly unknown noise rates, phylogeny estimation error, and topology-changing, interacting splits. The contribution covers complete lines in finite spiders and coordinate flats in independent products.
 
 ## Repository audit
 

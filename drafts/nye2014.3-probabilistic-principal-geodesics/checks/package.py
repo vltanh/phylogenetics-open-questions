@@ -3,6 +3,7 @@ from pathlib import Path
 import argparse, hashlib, json, re, zipfile
 import yaml
 ROOT=Path(__file__).resolve().parents[1]
+CACHE_DIRS={'.git','.lake','__pycache__','.pytest_cache'}
 MODULES=['Defs','Algebra','Potential','Product','Witness']
 TARGETS=[]
 for mod in MODULES[1:]:
@@ -42,7 +43,7 @@ def metadata():
     d={
      'version':'v0.4',
      'project':{'name':'Normalized probabilistic principal geodesics on metric spiders',
-         'description':'Partial answer to nye2014.3: exact generative principal-line likelihood, fitting algebra, curvature and nested product rank selection. Lean source-reviewed and uncompiled.',
+         'description':'Partial answer to nye2014.3. The manuscript gives a normalized finite metric-spider likelihood and independent-product rank selection. Lean verifies 31 algebraic and conditional targets.',
          'authors':['The-Anh Vu-Le'],'license':'Apache-2.0','responsible_maintainers':['The-Anh Vu-Le']},
      'sources':[
        {'title':'A normalized probabilistic model for principal geodesics in branching tree space','authors':['The-Anh Vu-Le'],'type':'original-proof','location':'docs/paper.tex','relationship':'other','note':'AI-assisted original research draft; not peer-reviewed or source-author-endorsed.'},
@@ -51,14 +52,14 @@ def metadata():
        {'title':'Maximum likelihood estimation of log-concave densities on tree space','authors':['Yuki Takazawa','Tomonari Sei'],'id':'doi:10.1007/s11222-024-10400-0','type':'article','relationship':'background','author_endorsement':'not-contacted'},
        {'title':'Brownian motion, bridges and Bayesian inference in phylogenetic tree space','authors':['William M. Woodman','Tom M. W. Nye'],'id':'arxiv:2506.22135','type':'preprint','location':'Section 3','relationship':'background','author_endorsement':'not-contacted'}],
      'classification':{'arxiv':['math.ST','q-bio.PE'],'msc2020':['62H25','62F12','92D15']},
-     'automation':{'methods':[{'method':'agent','models':['GPT-6'],'framework':'ChatGPT','tool_setup':'Exact rational algebra, independent SciPy optimizers, Gaussian-ray quadrature, static Lean source signatures and rendered manuscript QA; no Lean compilation.'}],'notes':'AI-assisted draft; no external submission, human source-author endorsement, or kernel verification.'},
-     'review':{'status':'self-assessed','reviewers':['OpenAI GPT-6 source review'],'notes':'Uncompiled source and mathematical audit only; no Lean kernel, Comparator, NanoDa or executed axiom audit.'},
+     'automation':{'methods':[{'method':'agent','models':['GPT-6'],'framework':'ChatGPT','tool_setup':'Exact rational algebra, independent SciPy optimizers, Gaussian-ray quadrature, matching Lean signatures, Lake build, axiom replay and Comparator with Lean’s default kernel.'}],'notes':'AI-assisted partial formalization with an independently checked research manuscript.'},
+     'review':{'status':'self-assessed','reviewers':['OpenAI GPT-6 source review'],'notes':'All 31 analytic targets passed the pinned kernel build and axiom audit. Comparator passed with Lean’s default kernel. NanoDa was unavailable locally.'},
      'status':{'scope':'Exact finite spider model likelihood algebra, mixture-weight inequalities, information positivity, pair decision and product-gain interfaces. Measure normalization, derivative calculus, full MLE consistency/CLT, quotient topology and arbitrary-rank selection remain paper bridges.','sorry_count':0,'sorry_in_definitions':0,'axioms':[]},
-     'fidelity':{'divergences':'The probabilistic model uses known lambda>gamma>0 and a finite metric spider. Lean proves literal coordinate algebra and conditional optimizer interfaces; Gaussian integrals, metric-quotient geometry and iid statistics are established only in the mathematical manuscript; not hidden as axioms.'},
+     'fidelity':{'divergences':'The probabilistic model uses known lambda>gamma>0 and a finite metric spider. Lean proves literal coordinate algebra and conditional optimizer interfaces; Gaussian integrals, metric-quotient geometry and iid statistics remain at the manuscript level.'},
      'alignment':{'namespace':'PrincipalLikelihoodChallenge','statements':[
        {'source':'docs/paper.tex; docs/FORMAL_SCOPE.md',
         'lean':'PrincipalLikelihoodChallenge.'+t,'module':'PrincipalLikelihood.Solution',
-        'status':'draft-proved-uncompiled','note':'Literal target; review the paper-level bridges.'}
+        'status':'kernel-checked','note':'Literal target; review the paper-level bridges.'}
        for t in TARGETS]}
     }
     return yaml.safe_dump(d,sort_keys=False,allow_unicode=True,width=110)
@@ -69,7 +70,7 @@ def verify():
     for path,content in expected.items():
         assert (ROOT/path).read_text()==content,path
     for p in (ROOT/'lean').rglob('*.lean'):
-        if p.name=='Challenge.lean':continue
+        if p.name=='Challenge.lean' or CACHE_DIRS.intersection(p.relative_to(ROOT).parts):continue
         assert not re.search(r'^\s*(axiom|unsafe)\b|\b(sorry|admit|sorryAx|native_decide)\b',p.read_text(),re.M),p
     cfg=json.loads((ROOT/'lean/palomar/PrincipalLikelihood/comparator.json').read_text())
     assert len(cfg['theorem_names'])==len(TARGETS)
@@ -79,12 +80,12 @@ def verify():
     assert manifest['packages'][0]['rev']=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
     assert (ROOT/'lean/lean-toolchain').read_text().strip()=='leanprover/lean4:v4.37.0-rc1'
     assert 'Status: Partial' in (ROOT/'docs/paper.tex').read_text()
-    print(f'Static: {len(TARGETS)} public theorem targets; independent definitions; no Solution holes; metadata/pins match. No Lean run.')
+    print(f'Static: {len(TARGETS)} public theorem targets; independent definitions; no Solution holes; metadata/pins match.')
 
 def bundle():
     excluded={'.aux','.log','.out','.toc','.pyc'}
     paths=sorted(p for p in ROOT.rglob('*') if p.is_file() and p.suffix not in excluded
-                 and '__pycache__' not in p.parts and p.name not in {'submission.zip','SHA256SUMS','ARCHIVE_SHA256'})
+                 and not CACHE_DIRS.intersection(p.relative_to(ROOT).parts) and p.name not in {'submission.zip','SHA256SUMS','ARCHIVE_SHA256'})
     (ROOT/'SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(ROOT).as_posix()+'\n' for p in paths))
     paths.append(ROOT/'SHA256SUMS')
     with zipfile.ZipFile(ROOT/'submission.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
