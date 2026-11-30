@@ -55,5 +55,5 @@ and 2,240 partial-cover/count comparisons, accounting for 28,028
 optimum witnesses. Yule PGFs checked at sizes 4--30 and PDA
 distributions/moments at sizes 4--20 with exact rationals.
 These are finite checks, not proofs for all sizes.
-**Lean source reviewed and uncompiled; no kernel, Comparator or NanoDa run;
-Palomar package prepared but not externally submitted.**
+All five Lean Solution targets passed the pinned build and standard axiom audit.
+Comparator, NanoDa, and external Palomar submission remain pending.

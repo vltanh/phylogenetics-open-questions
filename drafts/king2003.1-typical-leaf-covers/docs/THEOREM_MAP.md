@@ -2,11 +2,11 @@
 
 | Paper statement | Lean target / source | Status |
 |---|---|---|
-| Theorem 3.1 lower bound from covered = centers + singly selected cherries | `TreeCover.budget_lower` | Draft, uncompiled |
-| Theorem 3.1 constructive optimal budget | `TreeCover.budget_feasible` | Draft, uncompiled |
-| Theorem 3.1 exact optimal cardinality | `TreeCover.budget_sharp` | Draft, uncompiled |
-| Lemma 2.1 cross-subtree farthest uncovered test | `TreeCover.cross_remains_iff` | Draft, uncompiled |
-| Lemma 2.1 maximal unresolved leaf stays maximal | `TreeCover.cross_farthest_witness` | Draft, uncompiled |
+| Theorem 3.1 lower bound from covered = centers + singly selected cherries | `TreeCover.budget_lower` | Compiled and axiom-audited |
+| Theorem 3.1 constructive optimal budget | `TreeCover.budget_feasible` | Compiled and axiom-audited |
+| Theorem 3.1 exact optimal cardinality | `TreeCover.budget_sharp` | Compiled and axiom-audited |
+| Lemma 2.1 cross-subtree farthest uncovered test | `TreeCover.cross_remains_iff` | Compiled and axiom-audited |
+| Lemma 2.1 maximal unresolved leaf stays maximal | `TreeCover.cross_farthest_witness` | Compiled and axiom-audited |
 
 **Paper-only boundaries:** (i) deriving the arithmetic matching variables
 from actual binary phylogenetic trees and cherry sets; (ii) proving
@@ -24,4 +24,4 @@ real weighted trees and partial unresolved sets.
 
 `Challenge.lean` contains five intentional holes; the independent
 `Solution.lean` copies actual supporting definitions and proofs and
-imports only Mathlib. Neither file has been compiled or kernel checked.
+imports only Mathlib. The pinned Lean build and standard axiom audit passed for the Solution.
