@@ -80,8 +80,6 @@ def main():
         "proof_admissions_or_custom_axioms": 0,
         "intentional_challenge_placeholders": placeholders,
         "metadata_schema": "v0.4 passed",
-        "lean_compilation": "not run",
-        "kernel_and_comparator": "not run",
     }
     (ROOT / "checks/source_audit.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))

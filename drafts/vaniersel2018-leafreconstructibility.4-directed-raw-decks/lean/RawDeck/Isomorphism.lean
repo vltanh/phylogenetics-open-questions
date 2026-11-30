@@ -19,16 +19,17 @@ theorem IsIso.total {e : Equiv.Perm ℕ} {G H : Diagram} (he : IsIso e G H) :
     rw [map_sum]
     apply Finset.sum_congr he.labels
     intro x hx
-    simpa using congrArg (fun v => ({v} : Multiset ℕ)) (he.leafParent x hx)
+    have hp := he.leafParent x (he.labels.symm ▸ hx)
+    simpa only [Multiset.map_singleton] using congrArg (fun v => ({v} : Multiset ℕ)) hp
   simpa [allParents,Multiset.map_add,hc,hl]
 
 theorem IsIso.indegree {e : Equiv.Perm ℕ} {G H : Diagram} (he : IsIso e G H)
     {v : ℕ} (hv : v ∈ G.vertices) : indegree G v = indegree H (e v) := by
-  simpa [indegree] using congrArg Multiset.card (he.parents v hv)
+  simpa only [RawDeck.indegree, Multiset.card_map] using congrArg Multiset.card (he.parents v hv)
 
 theorem IsIso.outdegree {e : Equiv.Perm ℕ} {G H : Diagram} (he : IsIso e G H)
     (v : ℕ) : outdegree G v = outdegree H (e v) := by
-  unfold outdegree
+  unfold RawDeck.outdegree
   rw [← he.total,count_map_perm]
 
 theorem IsIso.siblings {e : Equiv.Perm ℕ} {G H : Diagram} (he : IsIso e G H)
@@ -104,6 +105,7 @@ theorem two_children_shape (G : Diagram) {x y : ℕ}
     (∀ v ∈ G.vertices, G.leafParent x ∉ G.parents v) ∧
     (∀ z ∈ G.labels, G.leafParent z = G.leafParent x ↔ z = x ∨ z = y) := by
   let p := G.leafParent x
+  change outdegree G p = 2 at ho
   have hsub : ({x,y} : Finset ℕ) ⊆ children G p := by
     intro z hz
     rcases Finset.mem_insert.mp hz with rfl | hz
@@ -126,7 +128,9 @@ theorem two_children_shape (G : Diagram) {x y : ℕ}
   · intro v hv
     have hle : (G.parents v).count p ≤ (coreParents G).count p := by
       rw [coreParents,count_sum]
-      exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) hv
+      exact Finset.single_le_sum (f := fun u => (G.parents u).count p)
+        (fun _ _ => Nat.zero_le _) hv
+    change p ∉ G.parents v
     exact Multiset.count_eq_zero.mp (by omega)
   · intro z hz
     have hc : z ∈ children G p ↔ G.leafParent z = p := by simp [child_mem,hz]

@@ -38,7 +38,7 @@ theorem lift_suppressed {G H : Diagram} {e : Equiv.Perm ℕ} {x y : ℕ}
     by_cases hvp : v = p
     · subst v
       rw [predecessor_parents G hsg.1,hfp,predecessor_parents H hsh.1]
-      simp [hfq]
+      simpa [p, r] using hfq
     · have hvc : v ∈ (card G x).vertices := by simp [card,hsg,hv,hvp,p]
       have hfv : f v = e v := hagree v hvc
       have hevc : e v ∈ (card H x).vertices := (he.vertices v).mp hvc
@@ -116,8 +116,9 @@ theorem one_card_determines (G : Diagram) (hG : Valid G) {x : ℕ}
   have hpc : G.leafParent x ∈ (card G x).vertices := by
     simpa [card,hsg] using hG.parent_mem x hx
   have hzc : outdegree (card G x) (G.leafParent x) = 0 := by
-    have hh := outdegree_nonsuppress G hx hsg (G.leafParent x)
-    simp only [if_pos rfl] at hh
+    have hh : outdegree (card G x) (G.leafParent x) + 1 =
+        outdegree G (G.leafParent x) := by
+      simpa using outdegree_nonsuppress G hx hsg (G.leafParent x)
     omega
   have hzH : outdegree (card H x) (e (G.leafParent x)) = 0 :=
     (he.outdegree _).symm.trans hzc

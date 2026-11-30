@@ -18,10 +18,8 @@ theorem count_sum (s : Finset ℕ) (f : ℕ → Multiset ℕ) (v : ℕ) :
   | @insert a s ha ih => simp [Finset.sum_insert, ha, ih]
 
 theorem count_map_perm (e : Equiv.Perm ℕ) (s : Multiset ℕ) (v : ℕ) :
-    (s.map e).count (e v) = s.count v := by
-  induction s using Multiset.induction_on with
-  | empty => simp
-  | @cons a s ih => simp [ih, e.injective.eq_iff]
+    (s.map e).count (e v) = s.count v :=
+  Multiset.count_map_eq_count' e s e.injective v
 
 theorem count_redirect (s : Multiset ℕ) (p q v : ℕ) (hpq : p ≠ q) (hvp : v ≠ p) :
     (s.map (redirect p q)).count v =
@@ -29,16 +27,11 @@ theorem count_redirect (s : Multiset ℕ) (p q v : ℕ) (hpq : p ≠ q) (hvp : v
   induction s using Multiset.induction_on with
   | empty => simp
   | @cons a s ih =>
+    simp only [Multiset.map_cons, Multiset.count_cons, ih]
     by_cases hap : a = p
     · subst a
-      by_cases hvq : v = q
-      · subst v; simp [redirect, hpq, Ne.symm hpq, ih]
-      · simp [redirect, ih, hvq, Ne.symm hvq, hvp, Ne.symm hvp]
-    · by_cases hav : a = v
-      · subst a; simp [redirect, hap, ih]; omega
-      · by_cases hvq : v = q
-        · subst v; simp [redirect, hap, hav, Ne.symm hav, ih, hpq, Ne.symm hpq]
-        · simp [redirect, hap, hav, Ne.symm hav, ih, hvq]
+      by_cases hvq : v = q <;> simp [redirect, hvq, hvp, Ne.symm hpq] <;> omega
+    · by_cases hvq : v = q <;> simp [redirect, hap, Ne.symm hap, hvq] <;> omega
 
 theorem leaf_count (G : Diagram) (v : ℕ) :
     (leafParents G).count v = (children G v).card := by
@@ -46,9 +39,12 @@ theorem leaf_count (G : Diagram) (v : ℕ) :
   induction G.labels using Finset.induction_on with
   | empty => simp
   | @insert a s ha ih =>
+    have hfiltered : a ∉ s.filter (fun x => G.leafParent x = v) := by simp [ha]
+    simp only [Finset.sum_insert ha, Finset.filter_insert, Multiset.count_add,
+      Multiset.count_singleton, ih]
     by_cases h : G.leafParent a = v
-    · simp [Finset.sum_insert, ha, h, ih]
-    · simp [Finset.sum_insert, ha, h, Ne.symm h, ih]
+    · simp [h, Finset.card_insert_of_notMem hfiltered, Nat.add_comm]
+    · simp [h, Ne.symm h]
 
 theorem children_le (G : Diagram) (v : ℕ) :
     (children G v).card ≤ outdegree G v := by
@@ -160,7 +156,8 @@ theorem outdegree_nonsuppress (G : Diagram) (hx : x ∈ G.labels)
     (hs : ¬ suppresses G x) (v : ℕ) :
     outdegree (card G x) v + (if G.leafParent x = v then 1 else 0) = outdegree G v := by
   have hh := congrArg (fun s : Multiset ℕ => s.count v) (nonsuppress_total G hx hs)
-  simpa [outdegree, Multiset.count_add, eq_comm, Nat.add_comm] using hh.symm
+  simp only [Multiset.count_add, Multiset.count_singleton] at hh
+  simpa only [outdegree, eq_comm, Nat.add_comm] using hh.symm
 
 theorem outdegree_suppress (G : Diagram) (hG : Valid G) (hx : x ∈ G.labels)
     (hs : suppresses G x) {v : ℕ} (hvp : v ≠ G.leafParent x) :
@@ -174,14 +171,17 @@ theorem outdegree_suppress (G : Diagram) (hG : Valid G) (hx : x ∈ G.labels)
   have hc : (remainder G x).count p = 1 := by
     have ht := congrArg (fun s : Multiset ℕ => s.count p) hh
     have ho := hs.2
-    simp only [outdegree] at ho
-    simp [hpq, Ne.symm hpq] at ht
+    change (allParents G).count p = 2 at ho
+    simp only [Multiset.count_add, Multiset.count_singleton] at ht
+    simp [hpq] at ht
     omega
   unfold outdegree
   rw [suppress_total G hs, count_redirect _ p q v hpq hvp, hc, hh]
+  change v ≠ p at hvp
+  simp only [Multiset.count_add, Multiset.count_singleton]
   by_cases hvq : v = q
-  · subst v; simp [hpq, Ne.symm hpq, Nat.add_comm]
-  · simp [hvq, Ne.symm hvq, hvp, Ne.symm hvp]
+  · simp [hvq, Ne.symm hpq, Nat.add_comm]
+  · simp [hvq, hvp]
 
 /-- `lem:degrees`: raw deletion has no further directed (1,1) vertex to suppress. -/
 theorem card_no_unary (G : Diagram) (hG : Valid G) {x v : ℕ}

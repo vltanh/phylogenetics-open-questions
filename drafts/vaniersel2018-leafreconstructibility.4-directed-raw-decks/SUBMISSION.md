@@ -1,6 +1,6 @@
 # Palomar submission package
 
-**Status: Claimed mathematical result; source-reviewed, uncompiled Lean draft.**
+**Status: Partial. All 13 Lean targets for the raw-deletion theorem are verified.**
 
 This directory follows fischer2025-perfect.3-fixing-taxon-extremum. It contains
 the manuscript, independent Challenge, matching Solution, pinned Lean project,
@@ -28,7 +28,7 @@ From the original or extracted question directory,
 `python3 checks/build_submission.py --check` verifies existing archive artifacts
 without writing. The standard-library builder uses fixed timestamps,
 permissions, and uncompressed ZIP entries; it checks exact payload bytes,
-SHA-256 hashes, and CRCs. Packaging does not execute the pending formal checks.
+SHA-256 hashes, and CRCs. The packaging check validates the source artifacts and their hashes.
 
 ## Entry points
 
@@ -58,24 +58,19 @@ python3 lean/scripts/sync_challenge_defs.py --check
 Metadata passed the official v0.4 schema. The PDF was rendered and inspected.
 See docs/VERIFICATION.md and the saved JSON check results.
 
-## Remaining formal checks
-
-The user requested a verified draft without compilation. Source review has
-been performed; these commands are supplied for reviewers and were **not run**:
+## Compiled Lean checks
 
 ~~~sh
 cd lean
 lake exe cache get
-lake build
+lake build RawDeck Palomar
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/RawDeck/comparator.json
 ~~~
 
-The audit prints kernel-side axiom dependencies for each target. The permitted
-set is propext, Classical.choice and Quot.sound. Extra dependencies, especially
-sorryAx, must be resolved before claiming kernel verification. Comparator
-checks the independent statements and its configuration enables NanoDa.
-No success claim should be attached to these pending checks.
+The pinned build passed, and the axiom audit of the library and Solution found
+only `propext`, `Classical.choice` and `Quot.sound`. Sandboxed Comparator also
+replayed all 13 targets with the default Lean kernel. The bundled Comparator
+configuration enables NanoDa in environments that provide it.
 
 ## Scope to retain in submission text
 
@@ -94,6 +89,6 @@ presented as invalidating those published counterexamples.
 ## Credits
 
 The-Anh Vu-Le directed the work; OpenAI Codex generated the proof and artifacts
-with parallel source review. Metadata records this and the uncompiled status.
+with parallel source review. The metadata records the compiled checks.
 No independent human review or Palomar acceptance is claimed.
 

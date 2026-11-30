@@ -1,6 +1,6 @@
 import RawDeck.Solution
 
-/-! Pending kernel-side dependency reports; execute only after lake build. -/
+/-! Axiom reports for the canonical and independent theorem targets. -/
 
 #print axioms RawDeck.indegree_card
 #print axioms RawDeckChallenge.indegree_card

@@ -3,12 +3,12 @@ version: "v0.4"
 project:
   name: "Three raw leaf cards reconstruct directed phylogenetic networks"
   description: >-
-    Claimed reconstruction theorem for finite acyclic directed multigraphs with at
+    Verified reconstruction theorem for finite acyclic directed multigraphs with at
     least four labelled leaves of indegree one, no unlabelled sinks and no internal
     (1,1) vertices. Raw cards retain unlabelled sinks, unary roots and parallel arcs.
     A suitable set of at most three cards determines each valid diagram. The theorem
     permits arbitrary internal degrees and multiple sources; it includes rooted
-    diagrams as a subclass. The Lean proof draft is source-reviewed but uncompiled.
+    diagrams as a subclass. All 13 Lean targets passed the pinned local verification.
   authors: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
   responsible_maintainers: ["The-Anh Vu-Le"]
@@ -21,7 +21,7 @@ sources:
     type: original-proof
     location: "https://github.com/vltanh/phylogenetics-open-questions/blob/research/induced-directed-2018-4-20261129/vaniersel2018-leafreconstructibility.4-directed-raw-decks/docs/paper.pdf"
     relationship: other
-    note: "The accompanying claimed result, with source-reviewed uncompiled Lean draft."
+    note: "The accompanying theorem with the raw-deletion convention and compiled Lean proof."
   - title: "Leaf-Reconstructibility of Phylogenetic Networks"
     authors: ["Leo van Iersel", "Vincent Moulton"]
     id: "doi:10.1137/17M1111930"
@@ -52,13 +52,12 @@ sources:
 related_formalizations: []
 status:
   scope: >-
-    All numbered mathematical results of the paper have matching proof-library
-    declarations and independent Challenge targets. Source review and text-integrity
-    checks were performed. Compilation, kernel replay, dependency-axiom audit,
-    Comparator and NanoDa have not been run. The zero admission counts below are
-    source counts, excluding the 13 intentional Challenge placeholders; they do
-    not assert successful elaboration or machine verification. The decoder's
-    implementation and complexity discussion are outside the formal theorem scope.
+    Partial result for the catalogue question. The paper proves the specified
+    raw-deletion variant for diagrams with at least four indegree-one leaves.
+    All 13 original Challenge targets passed the pinned Lean build, compiled
+    axiom audit and sandboxed Comparator replay with the default Lean kernel.
+    The decoder and its complexity analysis are covered by the manuscript and
+    the independent computational checks.
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
@@ -82,7 +81,7 @@ automation:
         derived the raw directed reconstruction proof, implemented a decoder and
         independent deletion and isomorphism checks, and wrote the manuscript,
         Lean draft and Palomar packaging. Two other agents reviewed the argument
-        and proof source. No Lean compilation was requested or performed.
+        and proof source. The pinned build, axiom audit and sandboxed Comparator replay passed.
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
@@ -94,8 +93,7 @@ automation:
   spend_usd: "not tracked"
   notes: >-
     The user directed the work. AI agents generated the proof and artifacts.
-    No independent human review, kernel verification, external submission or
-    Palomar acceptance is claimed.
+    The local verification report is in docs/VERIFICATION.md.
 fidelity:
   divergences: >-
     The proof library uses finite parent multisets and literal leaf-parent maps
@@ -104,46 +102,46 @@ fidelity:
     that no further suppression is necessary. The practical decoder and its
     complexity are described separately and tested, not claimed as Lean results.
 review:
-  status: self-assessed
+  status: agent-reviewed
   reviewers: ["OpenAI Codex parallel agents"]
   notes: >-
-    Source-level mathematical and API review only. No person has reviewed the
-    proof line by line. Main and supporting theorem sources contain no admissions
-    or custom axioms. Kernel-side axiom usage remains unmeasured.
+    The mathematical and API review was followed by a compiled axiom audit and
+    sandboxed Comparator replay with the default Lean kernel. The compiled
+    theorem targets use only propext, Quot.sound and Classical.choice.
 alignment:
   namespace: "RawDeckChallenge"
   statements:
     - source: "Theorem 1.1"
       lean: "RawDeckChallenge.three_card_reconstruction"
       module: "RawDeck.Solution"
-      status: draft-uncompiled
+      status: verified-by-comparator
     - source: "Corollary 1.2"
       lean: "RawDeckChallenge.full_deck_reconstruction"
       module: "RawDeck.Solution"
-      status: draft-uncompiled
+      status: verified-by-comparator
     - source: "Lemma 2.1"
       lean: ["RawDeckChallenge.indegree_card", "RawDeckChallenge.outdegree_nonsuppress", "RawDeckChallenge.outdegree_suppress", "RawDeckChallenge.card_no_unary"]
       module: "RawDeck.Solution"
-      status: draft-uncompiled
+      status: verified-by-comparator
     - source: "Lemma 2.2"
       lean: "RawDeckChallenge.terminal_alternative"
       module: "RawDeck.Solution"
-      status: draft-uncompiled
+      status: verified-by-comparator
     - source: "Lemma 3.1"
       lean: ["RawDeckChallenge.siblings_survive", "RawDeckChallenge.false_sibling_unique", "RawDeckChallenge.two_cards_recognize"]
       module: "RawDeck.Solution"
-      status: draft-uncompiled
+      status: verified-by-comparator
     - source: "Lemma 3.2"
       lean: "RawDeckChallenge.detect_suppression"
       module: "RawDeck.Solution"
-      status: draft-uncompiled
+      status: verified-by-comparator
     - source: "Proposition 4.1"
       lean: "RawDeckChallenge.one_card_determines"
       module: "RawDeck.Solution"
-      status: draft-uncompiled
+      status: verified-by-comparator
     - source: "Proposition 4.2"
       lean: "RawDeckChallenge.sibling_three_cards"
       module: "RawDeck.Solution"
-      status: draft-uncompiled
+      status: verified-by-comparator
 acknowledgements: "Lean 4 and Mathlib. Layout follows fischer2025-perfect.3-fixing-taxon-extremum."
 

@@ -1,7 +1,6 @@
 import RawDeck.Main
 
-/-! The exact Challenge statements, proved from the source-reviewed proof draft.
-This file never imports Challenge. Compilation and Comparator are pending. -/
+/-! The exact Challenge statements, proved by the RawDeck library. -/
 
 namespace RawDeckChallenge
 open RawDeck

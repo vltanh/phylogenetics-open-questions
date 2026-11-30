@@ -1,6 +1,6 @@
 # Three cards reconstruct directed networks under raw leaf deletion
 
-**Status: Claimed for the explicitly defined raw directed deck.**
+**Status: Partial. The raw directed deletion theorem is verified in Lean.**
 
 Question: `vaniersel2018-leafreconstructibility.4`.
 
@@ -30,12 +30,12 @@ on a third card.
 
 - `docs/paper.tex` and `docs/paper.pdf`: mathematical manuscript.
 - `checks/raw_decks.py`: constructive decoder and independent graph checks.
-- `lean/RawDeck/`: formal proof draft from literal finite graph definitions.
+- `lean/RawDeck/`: formal proof from finite directed graph definitions.
 - `lean/palomar/RawDeck/`: independent Challenge, matching Solution, Comparator
   configuration and Palomar metadata.
 - `docs/SOURCES.md`: primary-source and repository audit.
 - `docs/VERIFICATION.md`: exact checks performed and paper-to-Lean map.
-- `SUBMISSION.md`: project entry points and the remaining formal verification commands.
+- `SUBMISSION.md`: project entry points and verification commands.
 
 The independent decoder checks passed 6,542 round trips and 27,878 literal
 deletion/suppression comparisons, including parallel arcs and independently
@@ -47,13 +47,13 @@ The theorem gives a **suitable** determining set of at most three cards. The
 decoder scans the full deck to select its witnesses; this is not a claim that
 any three cards or three arbitrary queries suffice.
 
-The Lean sources are **source-reviewed, uncompiled drafts**. Compilation,
-kernel replay, the axiom-dependency audit and Comparator/NanoDa execution have
-not been run. No external Palomar submission or acceptance is claimed.
+All 13 configured targets passed the pinned Lean build, axiom audit and
+sandboxed Comparator replay with the default Lean kernel. The mathematical
+conclusion applies to the stated raw-deletion model with at least four
+indegree-one leaves.
 
 ## Credits and license
 
 The-Anh Vu-Le directed the research. OpenAI Codex developed the argument,
-implementation, manuscript and formal draft. Research priority and the
-uncompiled formalization remain subject to independent review. Apache-2.0;
-see the repository license.
+implementation, manuscript and Lean formalization. Apache-2.0. See the
+repository license.

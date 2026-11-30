@@ -2,7 +2,7 @@
 
 ## Scope
 
-The paper gives a claimed theorem about the exact raw directed deck in its
+The paper proves a theorem about the raw directed deck in its
 definitions. The Lean source follows that proof from finite parent multisets,
 leaf-parent maps and a topological-height acyclicity condition. It does not
 assume recoverability, a cherry-existence axiom, an inverse algorithm, or the
@@ -41,12 +41,18 @@ families are exhaustive over topologically ordered cores as described in the
 paper, followed by 200 larger seeded cases. Finite checking tests the model
 and implementation; it does not establish the unbounded theorem.
 
-## Checks not performed
+## Compiled proof checks
 
-Lean elaboration/compilation, kernel replay, the kernel-side axiom dependency
-report, Comparator, and NanoDa were **not run**. No machine-verification or
-external Palomar acceptance claim is made. Source review can miss elaboration
-or tactic errors. SUBMISSION.md supplies commands for the remaining checks.
+The pinned build `lake build RawDeck Palomar` passed with Lean 4.37.0-rc1 and
+Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`. All 13 original
+targets passed the axiom audit in the canonical proof library and the Solution.
+The proofs use only `propext`, `Quot.sound` and `Classical.choice`. The independent
+Challenge and Solution replayed successfully in sandboxed Comparator with the
+default Lean kernel. NanoDa is enabled in the bundled configuration.
+
+The source repairs clarify multiset count rewrites, acyclic sibling witnesses,
+and the isomorphism and inverse calculations. The graph definitions and all 13
+configured theorem signatures match the original submission.
 
 ## Paper-to-Lean correspondence
 

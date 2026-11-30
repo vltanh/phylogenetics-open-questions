@@ -48,7 +48,8 @@ theorem false_sibling_shape (G : Diagram) {x y z : ℕ}
     · by_cases hyp : G.leafParent y = G.leafParent z
       · right
         refine ⟨hs,hyp.symm,?_⟩
-        exact (by simpa [Siblings, card, hs, redirect, hxp, hyp] using hcard).symm
+        symm
+        simpa [Siblings, card, hs, redirect, hxp, hyp] using hcard
       · exact False.elim (hfalse (by
           simpa [Siblings, card, hs, redirect, hxp, hyp] using hcard))
   · exact False.elim (hfalse (by simpa [Siblings, card, hs] using hcard))
