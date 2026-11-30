@@ -12,7 +12,7 @@ namespace EQSCherryChallenge
 
 open EQSCherry Finset
 open scoped BigOperators
-variable {α β : Type*} [DecidableEq α] [DecidableEq β]
+variable {α β ι : Type*} [DecidableEq α] [DecidableEq β] [DecidableEq ι]
 
 theorem goodCount_zero (Q : List (Quartet α)) (x y : α) :
     goodCount Q x y = 0 ↔ ZeroGood Q x y := by
@@ -135,5 +135,132 @@ theorem amortized_move_bound (m n moves : ℕ) (hn : 0<n)
     (charges : Fin (4*m) → ℕ) (paid : moves ≤ ∑ i,charges i)
     (powers : ∀ i,2^(charges i) ≤ n) : moves ≤ 4*m*Nat.log2 n := by
   exact EQSCherry.amortized_move_bound m n moves hn charges paid powers
+
+theorem weightedCover_quotient {U : Finset α} {S : Finset (Finset α)}
+    (f : α → β) {I : Finset ι} {w : ι → ℝ} {q : ι → Quartet α} {coverage : ℝ}
+    (hw : ∀ i ∈ I, 0 ≤ w i) (cover : WeightedCover U S I w q coverage) :
+    WeightedCover (U.image f) (quotientSides U f S) (weightedLive I f q) w
+      (fun i => (q i).map f) coverage := by
+  exact EQSCherry.weightedCover_quotient f hw cover
+
+theorem weightedPollution_quotient {U : Finset α} {S : Finset (Finset α)}
+    (f : α → β) {I : Finset ι} {w : ι → ℝ} {q : ι → Quartet α}
+    (hw : ∀ i ∈ I, 0 ≤ w i) (valid : WeightedValid U I q)
+    {V : Finset (Finset β)} (hV : Tripod (U.image f) (quotientSides U f S) V) :
+    weightedMass (weightedLive I f q) w (fun i => BadAt V ((q i).map f)) ≤
+      weightedMass I w (fun i => BadAt (V.image (pull U f)) (q i)) := by
+  exact EQSCherry.weightedPollution_quotient f hw valid hV
+
+theorem weightedMargin_quotient {U : Finset α} {S : Finset (Finset α)}
+    (f : α → β) {I : Finset ι} {w : ι → ℝ} {q : ι → Quartet α}
+    {coverage pollution : ℝ} (h : WeightedMargin U S I w q coverage pollution) :
+    WeightedMargin (U.image f) (quotientSides U f S) (weightedLive I f q) w
+      (fun i => (q i).map f) coverage pollution := by
+  exact EQSCherry.weightedMargin_quotient f h
+
+theorem weightedGood_cherry_le {U : Finset α} {S : Finset (Finset α)}
+    {I : Finset ι} {w : ι → ℝ} {q : ι → Quartet α} {coverage pollution : ℝ}
+    (hS : BinarySystem U S) (h : WeightedMargin U S I w q coverage pollution)
+    {x y : α} (hx : x ∈ U) (hy : y ∈ U) (ch : Cherry S x y) :
+    weightedGood I w q x y ≤ pollution := by
+  exact EQSCherry.weightedGood_cherry_le hS h hx hy ch
+
+theorem weightedGood_noncherry_ge {U : Finset α} {S : Finset (Finset α)}
+    {I : Finset ι} {w : ι → ℝ} {q : ι → Quartet α} {coverage pollution : ℝ}
+    (hS : BinarySystem U S) (hn : 3 ≤ U.card)
+    (h : WeightedMargin U S I w q coverage pollution)
+    {x y : α} (hx : x ∈ U) (hy : y ∈ U) (ne : x ≠ y) (notch : ¬Cherry S x y) :
+    coverage ≤ weightedGood I w q x y := by
+  exact EQSCherry.weightedGood_noncherry_ge hS hn h hx hy ne notch
+
+theorem minimumGood_cherry {U : Finset α} {S : Finset (Finset α)}
+    {I : Finset ι} {w : ι → ℝ} {q : ι → Quartet α} {coverage pollution : ℝ}
+    (hS : BinarySystem U S) (hn : 3 ≤ U.card)
+    (h : WeightedMargin U S I w q coverage pollution) (gap : pollution < coverage)
+    {x y : α} (hx : x ∈ U) (hy : y ∈ U) (ne : x ≠ y)
+    (minimum : MinimumGood U I w q x y) : Cherry S x y := by
+  exact EQSCherry.minimumGood_cherry hS hn h gap hx hy ne minimum
+
+theorem weighted_decoder_correct {U : Finset α} {S R : Finset (Finset α)}
+    {I : Finset ι} {w : ι → ℝ} {q : ι → Quartet α} {coverage pollution : ℝ}
+    (hS : BinarySystem U S) (h : WeightedMargin U S I w q coverage pollution)
+    (gap : pollution < coverage) (run : WeightedDecodes w U I q R) : R=S := by
+  exact EQSCherry.weighted_decoder_correct hS h gap run
+
+theorem weighted_decoder_exists {U : Finset α} {S : Finset (Finset α)}
+    {I : Finset ι} {w : ι → ℝ} {q : ι → Quartet α} {coverage pollution : ℝ}
+    (hS : BinarySystem U S) (hn : 3 ≤ U.card)
+    (h : WeightedMargin U S I w q coverage pollution) (gap : pollution < coverage) :
+    ∃ R, WeightedDecodes w U I q R := by
+  exact EQSCherry.weighted_decoder_exists hS hn h gap
+
+theorem weighted_reconstruct {U : Finset α} {S : Finset (Finset α)}
+    {I : Finset ι} {w : ι → ℝ} {q : ι → Quartet α} {coverage pollution : ℝ}
+    (hS : BinarySystem U S) (hn : 3 ≤ U.card)
+    (h : WeightedMargin U S I w q coverage pollution) (gap : pollution < coverage) :
+    WeightedDecodes w U I q S ∧ ∀ R, WeightedDecodes w U I q R → R=S := by
+  exact EQSCherry.weighted_reconstruct hS hn h gap
+
+theorem contamination_margin {U : Finset α} {S : Finset (Finset α)}
+    {I C : Finset ι} {w : ι → ℝ} {q : ι → Quartet α} {coverage pollution : ℝ}
+    (hS : BinarySystem U S) (hw : ∀ i ∈ I, 0 ≤ w i)
+    (valid : WeightedValid U I q) (sub : C ⊆ I)
+    (clean : ∀ i ∈ C, Displayed U S (q i))
+    (cover : WeightedCover U S C w q coverage)
+    (budget : weightedMass (I \ C) w (fun _ => True) ≤ pollution) :
+    WeightedMargin U S I w q coverage pollution := by
+  exact EQSCherry.contamination_margin hS hw valid sub clean cover budget
+
+theorem weighted_reconstruct_contaminated {U : Finset α} {S : Finset (Finset α)}
+    {I C : Finset ι} {w : ι → ℝ} {q : ι → Quartet α} {coverage pollution : ℝ}
+    (hS : BinarySystem U S) (hn : 3 ≤ U.card) (hw : ∀ i ∈ I, 0 ≤ w i)
+    (valid : WeightedValid U I q) (sub : C ⊆ I)
+    (clean : ∀ i ∈ C, Displayed U S (q i))
+    (cover : WeightedCover U S C w q coverage)
+    (budget : weightedMass (I \ C) w (fun _ => True) ≤ pollution)
+    (gap : pollution < coverage) :
+    WeightedDecodes w U I q S ∧ ∀ R, WeightedDecodes w U I q R → R=S := by
+  exact EQSCherry.weighted_reconstruct_contaminated hS hn hw valid sub clean cover budget gap
+
+theorem weightedCover_delete {U : Finset α} {S : Finset (Finset α)}
+    {P C : Finset ι} {w : ι → ℝ} {q : ι → Quartet α} {coverage deleted : ℝ}
+    (hw : ∀ i ∈ P, 0 ≤ w i) (sub : C ⊆ P)
+    (cover : WeightedCover U S P w q coverage)
+    (budget : weightedMass (P \ C) w (fun _ => True) ≤ deleted) :
+    WeightedCover U S C w q (coverage-deleted) := by
+  exact EQSCherry.weightedCover_delete hw sub cover budget
+
+theorem weighted_reconstruct_corrupted {U : Finset α} {S : Finset (Finset α)}
+    {P I C : Finset ι} {w : ι → ℝ} {q : ι → Quartet α} {coverage deleted inserted : ℝ}
+    (hS : BinarySystem U S) (hn : 3 ≤ U.card)
+    (hwP : ∀ i ∈ P, 0 ≤ w i) (hwI : ∀ i ∈ I, 0 ≤ w i)
+    (valid : WeightedValid U I q) (subP : C ⊆ P) (subI : C ⊆ I)
+    (clean : ∀ i ∈ P, Displayed U S (q i))
+    (cover : WeightedCover U S P w q coverage)
+    (deletions : weightedMass (P \ C) w (fun _ => True) ≤ deleted)
+    (insertions : weightedMass (I \ C) w (fun _ => True) ≤ inserted)
+    (gap : deleted+inserted < coverage) :
+    WeightedDecodes w U I q S ∧ ∀ R, WeightedDecodes w U I q R → R=S := by
+  exact EQSCherry.weighted_reconstruct_corrupted hS hn hwP hwI valid subP subI clean cover deletions insertions gap
+
+theorem fourTaxon_binary : BinarySystem (univ : Finset (Fin 4)) fourTaxonSides := by
+  exact EQSCherry.fourTaxon_binary
+
+theorem fourTaxon_equal_margin (t : ℝ) :
+    WeightedMargin (univ : Finset (Fin 4)) fourTaxonSides (univ : Finset (Fin 2))
+      (fun _ => t) fourTaxonRecords t t ↔ 0 ≤ t := by
+  exact EQSCherry.fourTaxon_equal_margin t
+
+theorem fourTaxon_false_minimum (t : ℝ) (ht : 0 ≤ t) :
+    MinimumGood (univ : Finset (Fin 4)) (univ : Finset (Fin 2))
+      (fun _ => t) fourTaxonRecords 0 2 ∧ ¬Cherry fourTaxonSides 0 2 ∧
+      weightedGood (univ : Finset (Fin 2)) (fun _ => t) fourTaxonRecords 0 1 = t ∧
+      weightedGood (univ : Finset (Fin 2)) (fun _ => t) fourTaxonRecords 0 2 = t := by
+  exact EQSCherry.fourTaxon_false_minimum t ht
+
+theorem fourTaxon_wrong_run (t : ℝ) (ht : 0 ≤ t) :
+    ∃ R, WeightedDecodes (fun _ : Fin 2 => t) (univ : Finset (Fin 4))
+      (univ : Finset (Fin 2)) fourTaxonRecords R ∧ R ≠ fourTaxonSides := by
+  exact EQSCherry.fourTaxon_wrong_run t ht
 
 end EQSCherryChallenge

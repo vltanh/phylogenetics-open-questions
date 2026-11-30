@@ -87,7 +87,7 @@ theorem common_tripod_cherry {U : Finset α} {S V : Finset (Finset α)}
   have ys := hS.bounded _ (hV.sides _ hy) (mem_singleton_self y)
   simpa [ceq,sdiff_sdiff_eq_self (show ({x,y} : Finset α) ⊆ U by simp [xs,ys])] using this
 
-private theorem no_four_quadrants {U A B : Finset α}
+theorem no_four_quadrants {U A B : Finset α}
     (h : Disjoint A B ∨ A ⊆ B ∨ B ⊆ A ∨ A ∪ B = U)
     {a b c d : α} (aU : a ∈ U) (bU : b ∈ U) (cU : c ∈ U) (dU : d ∈ U)
     (aA : a ∈ A) (bA : b ∈ A) (cA : c ∉ A) (dA : d ∉ A)

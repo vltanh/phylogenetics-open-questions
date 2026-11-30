@@ -126,5 +126,71 @@ def allCross : List (Quartet α) → Finset (Finset α)
 def cherryPairs (U : Finset α) (S : Finset (Finset α)) : Finset (Finset α) :=
   U.powersetCard 2 ∩ S
 
+/-! Weighted observations retain record identifiers under quotients. Weights are
+nonnegative real numbers in the theorems; exact rational implementations are a
+special case. `I` is the active record set and repeated quartet values are allowed. -/
+variable {ι : Type*} [DecidableEq ι]
+
+noncomputable def weightedMass (I : Finset ι) (w : ι → ℝ) (P : ι → Prop) : ℝ := by
+  classical
+  exact ∑ i ∈ I, if P i then w i else 0
+
+noncomputable def weightedGood (I : Finset ι) (w : ι → ℝ)
+    (q : ι → Quartet α) (x y : α) : ℝ :=
+  weightedMass I w (fun i => Separated (q i) x y)
+
+/-- A wrong quartet resolution across a vertex: the branches occupied by one
+quartet leaf each are placed on opposite sides, while the other two taxa share
+the third branch. The branches themselves need not be singleton sets. -/
+def BadAt (V : Finset (Finset α)) (q : Quartet α) : Prop :=
+  At V q.a q.c q.b q.d ∨ At V q.a q.d q.b q.c ∨
+  At V q.b q.c q.a q.d ∨ At V q.b q.d q.a q.c
+
+def WeightedValid (U : Finset α) (I : Finset ι) (q : ι → Quartet α) : Prop :=
+  ∀ i ∈ I, (q i).Distinct ∧ (q i).In U
+
+noncomputable def WeightedCover (U : Finset α) (S : Finset (Finset α))
+    (I : Finset ι) (w : ι → ℝ) (q : ι → Quartet α) (coverage : ℝ) : Prop :=
+  ∀ V, Tripod U S V → ∀ W, Tripod U S W → V ≠ W →
+    coverage ≤ weightedMass I w (fun i => Connects V W (q i))
+
+/-- A geometric margin on the observed records: correct path-witness mass and
+local vertex pollution. No reconstruction or minimum-selection claim is assumed. -/
+structure WeightedMargin (U : Finset α) (S : Finset (Finset α))
+    (I : Finset ι) (w : ι → ℝ) (q : ι → Quartet α)
+    (coverage pollution : ℝ) : Prop where
+  nonnegative : ∀ i ∈ I, 0 ≤ w i
+  valid : WeightedValid U I q
+  paths : WeightedCover U S I w q coverage
+  noise : ∀ V, Tripod U S V → weightedMass I w (fun i => BadAt V (q i)) ≤ pollution
+
+def weightedLive (I : Finset ι) (f : α → β) (q : ι → Quartet α) : Finset ι :=
+  I.filter fun i => ((q i).map f).Distinct
+
+noncomputable def MinimumGood (U : Finset α) (I : Finset ι) (w : ι → ℝ)
+    (q : ι → Quartet α) (x y : α) : Prop :=
+  ∀ a ∈ U, ∀ b ∈ U, a ≠ b → weightedGood I w q x y ≤ weightedGood I w q a b
+
+/-- The observed minimum-support contraction relation. It has no target tree,
+clean-record labels, coverage parameter or pollution parameter in its definition. -/
+inductive WeightedDecodes (w : ι → ℝ) :
+    Finset α → Finset ι → (ι → Quartet α) → Finset (Finset α) → Prop
+  | stop (U I q) (h : U.card = 3) : WeightedDecodes w U I q (trivialSides U)
+  | step {U I q R x y} (large : 4 ≤ U.card) (hx : x ∈ U) (hy : y ∈ U)
+      (ne : x ≠ y) (minimum : MinimumGood U I w q x y)
+      (tail : WeightedDecodes w (U.erase y) (weightedLive I (collapse x y) q)
+        (fun i => (q i).map (collapse x y)) R) :
+      WeightedDecodes w U I q (expandSides U x y R)
+
+/-- The two conflicting quartet observations at the strict-margin boundary. -/
+def fourTaxonRecords (i : Fin 2) : Quartet (Fin 4) :=
+  if i=0 then ⟨0,1,2,3⟩ else ⟨0,2,1,3⟩
+
+def fourTaxonSides : Finset (Finset (Fin 4)) :=
+  trivialSides Finset.univ ∪ {{0,1},{2,3}}
+
+def fourTaxonVertexLeft : Finset (Finset (Fin 4)) := {{0},{1},{2,3}}
+def fourTaxonVertexRight : Finset (Finset (Fin 4)) := {{2},{3},{0,1}}
+
 end EQSCherry
 -- END SHARED DEFINITIONS
