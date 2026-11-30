@@ -1,6 +1,6 @@
 # Palomar submission handoff
 
-**Status: Claimed mathematical result; source-reviewed, uncompiled Lean draft.**
+**Status: Claimed mathematical result with 14 locally verified Lean targets.**
 No external submission has been made.
 
 The directory follows the `fischer2025-perfect.3-fixing-taxon-extremum` layout. The
@@ -17,20 +17,27 @@ python3 lean/scripts/sync_targets.py --check
 python3 checks/package.py --check
 ```
 
-Follow-up kernel verification, supplied but not performed in this research draft:
+Reproduce the build and the bundled axiom audit:
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/ClosedSets/comparator.json
 ```
 
-The comparator requires the separately installed `leanprover/comparator` tooling. The
-Challenge has intentional proof placeholders. The canonical library and independent Solution
-have no admissions. `Audit.lean` rejects nonstandard axioms if executed successfully; its
-presence is not a claim that the audit has already run.
+The bundled audit accepted 100 declarations in the canonical library and standalone Solution.
+The local Comparator run used Lean's default kernel and accepted all 14 targets. To reproduce
+that run with the separately installed `leanprover/comparator` tooling and `jq`, use:
+
+```sh
+local_config=$(mktemp --suffix=.json)
+jq '.enable_nanoda = false' palomar/ClosedSets/comparator.json > "$local_config"
+lake comparator --config="$local_config"
+rm "$local_config"
+```
+
+The shipped configuration enables NanoDa replay. That replay remains pending.
 
 Read `PROOF_SCOPE.md` before external submission. The finite reduction and query lower bound
 are fully scripted. The credited binary SN-tree theorem is an explicit premise of the adapter,

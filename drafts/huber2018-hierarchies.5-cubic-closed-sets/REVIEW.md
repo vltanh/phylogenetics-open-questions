@@ -24,7 +24,8 @@ The recorded exhaustive oracle checks cover 51,092 dense inputs, 781,434 closure
 65,536 possibly nondense expansion checks and 924 adversary perturbations. The independent
 Challenge/Solution definitions and fourteen target statements are synchronized by source.
 
-**This is source review, not kernel verification.** Lean elaboration, compilation, the executable
-axiom audit, Comparator and NanoDa have not run. The source contains complete proof scripts
-for the finite targets, but elaboration fixes may still be needed. The paper's published and
-algorithmic foundations are mapped precisely in `PROOF_SCOPE.md`.
+The integration review on 30 November 2026 confirmed the published scope and reproduced
+the Python counts. Lean accepted the finite proofs after adjustments to rewriting, pair
+projections and finite-product cardinality. The bundled audit accepted 100 declarations using
+only standard axioms. The local Comparator run accepted all 14 standalone Solution targets
+using Lean's default kernel. NanoDa replay remains pending.

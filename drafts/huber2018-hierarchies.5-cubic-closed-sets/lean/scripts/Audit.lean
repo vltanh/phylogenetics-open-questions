@@ -1,12 +1,8 @@
-module
-public meta import Lean.Elab.Command
-import all ClosedSets.Defs
-import all ClosedSets.Reduction
-import all ClosedSets.Adversary
-import all ClosedSets.Main
-import all ClosedSets.Solution
+import Lean.Elab.Command
+import ClosedSets.Main
+import ClosedSets.Solution
 
-/-! Optional enforcing audit, supplied but not executed in this draft. -/
+/-! Check the named library and Solution declarations for nonstandard axioms. -/
 open Lean Elab Command
 
 elab "#auditClosedSets" : command => do

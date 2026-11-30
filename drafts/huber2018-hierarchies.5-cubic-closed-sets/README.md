@@ -64,11 +64,11 @@ seed-closure queries**, including every dense table through four taxa. Expansion
 checked on all **65,536 possibly nondense four-taxon tables**; **924** one-cell adversary
 perturbations pass. These are reproducibility checks, not finite replacements for the proofs.
 
-**Lean is source-reviewed and uncompiled.** The finite reduction and adversary proofs have
-complete scripts, with no library/Solution admissions. The binary SN-tree theorem is a cited
-premise of the adapter theorem. SCC implementation correctness, complexity accounting and
-Python-to-Lean refinement are outside the formal targets. No kernel check, Comparator/NanoDa
-run, or external Palomar submission is claimed.
+The pinned Lean build and the local Comparator check passed for all **14 finite targets**.
+The bundled axiom audit accepted **100 library and Solution declarations** using only standard
+axioms. The binary SN-tree theorem is a cited premise of the adapter. The paper analyzes the
+algorithm and its running time, and the Python oracle checks the implementation.
+The local Comparator run used Lean's default kernel. NanoDa replay remains pending.
 
 The lower bound applies to arbitrary dense table input. It does not claim that every perturbed
 table is network-realizable, or bound algorithms that receive a compressed network directly.

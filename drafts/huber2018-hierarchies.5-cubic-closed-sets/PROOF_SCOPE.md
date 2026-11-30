@@ -56,7 +56,7 @@ is cited background, not a newly formalized graph theorem.
 
 ## Verification status
 
-All review here is mathematical/source-level. Lean compilation, executable axiom audit, Comparator
-and NanoDa were not run. `Audit.lean` is supplied as an enforcing follow-up check and is not evidence
-that kernel replay already occurred. The principal finite statements and their premises match the
-paper; the surrounding published/algorithmic foundations are precisely the boundary described above.
+The pinned Lean build passed. The bundled audit accepted 100 declarations in the canonical
+library and standalone Solution using only `propext`, `Classical.choice` and `Quot.sound`.
+Comparator accepted all 14 principal targets with Lean's default kernel. NanoDa replay remains
+pending.

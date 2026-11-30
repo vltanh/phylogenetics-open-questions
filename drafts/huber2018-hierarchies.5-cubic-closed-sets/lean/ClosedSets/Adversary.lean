@@ -77,6 +77,7 @@ theorem crossings_card (A B : Finset α) (hd : Disjoint A B) :
     obtain ⟨hqA, hqB⟩ := Finset.mem_product.mp hq
     have hpSub := (Finset.mem_powersetCard.mp hpA).1
     have hqSub := (Finset.mem_powersetCard.mp hqA).1
+    change insert p.2 p.1 = insert q.2 q.1 at heq
     have hlast : p.2 = q.2 := by
       have hm : p.2 ∈ insert q.2 q.1 := by
         rw [← heq]
@@ -97,8 +98,8 @@ theorem crossings_card (A B : Finset α) (hd : Disjoint A B) :
   calc
     (crossings A B).card = ((A.powersetCard 2).product B).card :=
       Finset.card_image_iff.mpr hinj
-    _ = A.card.choose 2 * B.card := by
-      rw [Finset.card_product, Finset.card_powersetCard]
+    _ = (A.powersetCard 2).card * B.card := Finset.card_product _ _
+    _ = A.card.choose 2 * B.card := by rw [Finset.card_powersetCard]
 
 /-- Paper Theorem 4.4: exact finite query lower bound, with arbitrary side sizes. -/
 theorem crossing_probe_lower_bound (U A B : Finset α)
@@ -113,6 +114,7 @@ theorem crossing_probe_lower_bound (U A B : Finset α)
     obtain ⟨hp, hcB⟩ := Finset.mem_product.mp hpc
     obtain ⟨hpA, hp2⟩ := Finset.mem_powersetCard.mp hp
     obtain ⟨a, b, hab, hpEq⟩ := Finset.card_eq_two.mp hp2
+    change p = {a, b} at hpEq
     subst p
     have ha : a ∈ A := hpA (by simp)
     have hb : b ∈ A := hpA (by simp)
@@ -125,6 +127,7 @@ theorem crossing_probe_lower_bound (U A B : Finset α)
       ext x
       simp only [Finset.mem_insert, Finset.mem_singleton]
       tauto
+    change insert c ({a, b} : Finset α) ∈ Q
     rw [heq]
     exact hprobe
   calc

@@ -9,11 +9,11 @@ Established in the draft:
 3. Any exact deterministic procedure, on any dense table with `A` closed, must inspect every crossing support with two taxa in `A` and one outside. The exact bound `choose(|A|,2)|B|` gives a matching cubic worst-case lower bound.
 4. A standalone iterative implementation and independent finite checks are provided.
 
-Lean proof scripts are mathematically and source reviewed, **not compiled or kernel verified**.
-Only the independent Challenge has intentional `sorry` placeholders. The published binary engine
-is an explicit premise of the formal adapter; no new axiom asserts the desired nonbinary theorem.
+The pinned Lean build and default-kernel Comparator replay passed for all 14 finite targets.
+The bundled axiom audit accepted 100 declarations. The independent Challenge supplies the
+intentional proof placeholders. The formal adapter takes correctness of the published engine
+as an explicit premise.
 
 The original algorithm question has no remaining mathematical subcase in the stated dense-table
-model. Human mathematical review, publication-priority confirmation, Lean elaboration and kernel
-replay, Comparator/NanoDa, and external submission remain outstanding. Other catalogue questions
-about 2-terminal networks and trinet reconstruction are outside this result.
+model. Human mathematical review, publication-priority confirmation, NanoDa replay and external
+submission remain outstanding.
