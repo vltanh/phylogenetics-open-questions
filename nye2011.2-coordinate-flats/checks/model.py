@@ -18,10 +18,19 @@ def analyze(data, ray_counts):
         raise ValueError('positive total weight required')
     if any(Q(w) < 0 or len(xs) != m or any(not 0 <= j < ray_counts[h] or Q(r) < 0 for h,(j,r) in enumerate(xs)) for w,xs in data):
         raise ValueError('invalid data')
+    # One pass over observations and factors: O(n*m + sum(ray_counts)).
+    first=[[Q(0)]*k for k in ray_counts]
+    second=[[Q(0)]*k for k in ray_counts]
+    for weight, xs in data:
+        w=Q(weight)
+        for h,(j,radius) in enumerate(xs):
+            r=Q(radius)
+            first[h][j]+=w*r
+            second[h][j]+=w*r*r
     factors=[]
     for h,k in enumerate(ray_counts):
-        A=[sum((Q(w)*Q(xs[h][1]) for w,xs in data if xs[h][0]==j), Q(0)) for j in range(k)]
-        S=[sum((Q(w)*Q(xs[h][1])**2 for w,xs in data if xs[h][0]==j), Q(0)) for j in range(k)]
+        A=first[h]
+        S=second[h]
         total=sum(S, Q(0))
         b=[2*x-sum(A,Q(0)) for x in A]
         d=max([Q(0)]+b)
