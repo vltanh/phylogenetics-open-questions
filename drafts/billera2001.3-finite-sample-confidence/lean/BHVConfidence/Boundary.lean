@@ -15,7 +15,6 @@ theorem unbounded_contamination (p R : ℝ) (hp : 0 < p) :
   have h : p*L = |R|+1 := by
     dsimp [L]
     field_simp [ne_of_gt hp]
-    ring
   rw [h]
   linarith [le_abs_self R]
 

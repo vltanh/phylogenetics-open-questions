@@ -1,9 +1,10 @@
-/-! Prepared axiom inspection commands. NOT executed: Lean not compiled. -/
 import BHVConfidence.Basic
 import BHVConfidence.Risk
 import BHVConfidence.Certificate
 import BHVConfidence.Concentration
 import BHVConfidence.Boundary
+
+/-! Transitive axiom dependencies of the compiled library lemmas. -/
 
 #print axioms BHVConfidence.page_risk_expansion
 #print axioms BHVConfidence.page_nonpositive_min

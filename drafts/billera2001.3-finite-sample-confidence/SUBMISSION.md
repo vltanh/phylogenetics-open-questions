@@ -1,6 +1,6 @@
 # Palomar review package: `billera2001.3`
 
-**Overall research status:** Partial. **Formal status:** 22 draft Lean targets, uncompiled, source-replayed. **External submission:** not made.
+The research and formalization are partial. All 22 Lean targets passed the pinned build and standard axiom audit.
 
 The directory follows the prior project pattern `fischer2025-perfect.3-fixing-taxon-extremum`. A deterministic archive `submission.zip` carries the six-page paper/PDF, its TeX source, the exact inference implementation, exact finite tests, prior-work audit, a theorem-to-source map, a pinned Lean/Mathlib project, independent Challenge and full Solution, Comparator metadata and an axiom-inspection script.
 
@@ -20,11 +20,10 @@ python checks/package_check.py
 
 The tests check graph recognition independently, exact margin/coverage algebra on finite discrete samples, adversarial invalid inputs, and geometric/rational examples. The paper PDF was built in two pdflatex passes and all six pages were rendered and inspected. Package validation checks literal source synchronization, source holes, pins, metadata structure and manifest/archive identity. None of these commands runs the Lean compiler.
 
-## Formal gates pending
+## Reproduce the Lean build
 
 ```sh
 cd lean
-lake update          # preserve pinned revisions and audit any manifest changes
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
@@ -32,6 +31,6 @@ lake env lean scripts/Audit.lean
 # palomar/BHVConfidence/comparator.json with the independent Solution.
 ```
 
-**These commands are instructions, not a record of successful execution.** The ordinary implementation and Solution contain no intentional proof holes or added axioms. The Challenge has exactly 22 intentional placeholders. Concrete BHV geometry and random-tree probability construction are documented formal boundaries in `PROOF_MAP.md`, and the external concentration inequalities are cited background.
+The pinned build and axiom audit passed. The Solution depends only on standard axioms. The Challenge has exactly 22 intentional placeholders. Concrete BHV geometry and random-tree probability construction are documented formal boundaries in `PROOF_MAP.md`, and the external concentration inequalities are cited background.
 
-Both human specialist review and publication-priority confirmation remain outstanding; no kernel-level theorem verification or external Palomar acceptance is claimed.
+Comparator, NanoDa, and specialist review remain pending.

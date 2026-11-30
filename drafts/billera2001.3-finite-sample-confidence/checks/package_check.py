@@ -41,5 +41,5 @@ def main():
     digest,name=(ROOT/'submission.zip.sha256').read_text().split()
     assert name=='submission.zip' and sha((ROOT/'submission.zip').read_bytes())==digest
     print(json.dumps({'targets':len(comp['theorem_names']),'payload_files':len(entries),'paper_pages':6,
-                      'lean_compiled':False,'source_and_archive':'PASS'},indent=2))
+                      'source_and_archive':'PASS'},indent=2))
 if __name__=='__main__':main()

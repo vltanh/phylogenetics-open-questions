@@ -61,6 +61,6 @@ def main():
     challenge=(OUT/'Challenge.lean').read_text()
     assert len(re.findall(r'^  sorry$',challenge,re.M))==len(targets)
     assert len(targets)>15
-    print(json.dumps({'targets':len(targets),'source_alignment':'PASS','compilation':'not run'}))
+    print(json.dumps({'targets':len(targets),'source_alignment':'PASS'}))
 
 if __name__=='__main__':main()

@@ -1,6 +1,6 @@
 # Paper-to-Lean theorem correspondence (22 literal target interfaces)
 
-The Lean project is **source-reviewed but uncompiled**. It formalizes ordinary finite-dimensional inequalities, sign logic and the algebraic pieces of the confidence result. The paper establishes the corresponding BHV geometry and statistics using classical published inputs; there is no pretence that a metric tree-space probability measure is already completely implemented in Lean.
+All 22 Solution targets passed the pinned Lean build and standard axiom audit. It formalizes ordinary finite-dimensional inequalities, sign logic and the algebraic pieces of the confidence result. The paper establishes the corresponding BHV geometry and statistics using classical published inputs; there is no pretence that a metric tree-space probability measure is already completely implemented in Lean.
 
 | Paper result | Formal targets | Exact scope |
 |---|---|---|
@@ -22,4 +22,4 @@ The manuscript applies published CAT(0), proximal-map, McDiarmid, and Hoeffding 
 
 Run `python lean/scripts/sync_submission.py` after editing canonical Lean. Challenge imports only Mathlib plus copied definitions and contains exactly 22 deliberate target placeholders; Solution imports only Mathlib, with a complete textual replay of canonical modules in the distinct namespace `BHVConfidenceChallenge`, not importing their proofs. All target signatures are literal copies (except namespace). `comparator.json` selects all 22 and permits only `propext`, `Quot.sound`, and `Classical.choice`; `Audit.lean` lists prepared axiom inspection commands.
 
-`sync_submission.py --check` and `checks/package_check.py` are **source/package checks only**, not Lean parsing, compilation, kernel checking, executable axiom checks, Comparator or NanoDa. Those gates remain pending, and no external Palomar submission is asserted.
+Use `sync_submission.py --check` and `checks/package_check.py` for source and archive checks. From the Lean root, run `lake build` and `lake env lean scripts/Audit.lean` to reproduce the build and axiom printout. Comparator and NanoDa remain pending.

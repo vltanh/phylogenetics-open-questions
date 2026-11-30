@@ -3,7 +3,7 @@
 **Catalogue:** `billera2001.3` (Billera–Holmes–Vogtmann, 2001).  
 **Status:** **Partial**.  
 **Research claim:** exact nonasymptotic confidence regions and topology certificates on a prescribed complete-multipartite conflict class.  
-**Formal status:** source-reviewed, uncompiled Lean draft; no kernel check or Palomar submission.
+**Formal status:** Partial. All 22 Lean targets passed the pinned build and standard axiom audit.
 
 For an *a priori* known universe of possible rooted clades, whose incompatibility graph is a disjoint union of complete multipartite components, the empirical Fréchet mean can be computed algebraically, and its population counterpart has an explicit distribution-free confidence region, even at sticky topology boundaries.
 
@@ -51,4 +51,4 @@ Existing work in Willis (2019), Brunel–Serres (2024), Anaya et al. (2020), Lam
 
 ## Verification boundary
 
-The code tests and source alignment pass; the PDF was rendered and visually checked. Canonical Lean modules and the independent Solution contain no intentional `sorry`, `admit` or new axioms; the Challenge has exactly its 22 intentional targets. **No Lean compilation, elaboration, kernel checking, executable axiom audit, Comparator/NanoDa, or external Palomar submission occurred.** The paper's geodesic gluing/product geometry, proximal map argument, stochastic construction, and cited concentration inequalities are mathematical inputs, not an end-to-end Lean tree-space formalization. This is a research draft pending human specialist and priority review.
+The code tests and source alignment pass; the PDF was rendered and visually checked. Canonical Lean modules and the independent Solution contain no intentional `sorry`, `admit` or new axioms; the Challenge has exactly its 22 intentional targets. The pinned build and axiom audit passed for all 22 Solution targets. Comparator and NanoDa remain pending. The paper's geodesic gluing/product geometry, proximal map argument, stochastic construction, and cited concentration inequalities are mathematical inputs, not an end-to-end Lean tree-space formalization. This is a research draft pending human specialist and priority review.

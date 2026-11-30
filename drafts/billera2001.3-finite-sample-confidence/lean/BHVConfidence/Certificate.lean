@@ -35,12 +35,12 @@ theorem rayRadius_lipschitz (a b : ℝ) :
   have h₁ : rayRadius a ≤ rayRadius b + |a-b| := by
     unfold rayRadius
     apply max_le
-    · exact hab.trans (add_le_add_right (le_max_left b 0) _)
+    · exact hab.trans (add_le_add_left (le_max_left b 0) _)
     · exact add_nonneg (le_max_right b 0) (abs_nonneg _)
   have h₂ : rayRadius b ≤ rayRadius a + |a-b| := by
     unfold rayRadius
     apply max_le
-    · exact hba.trans (add_le_add_right (le_max_left a 0) _)
+    · exact hba.trans (add_le_add_left (le_max_left a 0) _)
     · exact add_nonneg (le_max_right a 0) (abs_nonneg _)
   apply abs_le.mpr
   constructor <;> linarith
