@@ -141,7 +141,8 @@ theorem complete {n m : ℕ} (hn : 2 ≤ n) (C : Clauses n m)
       by_cases he : C j t = l
       · have hi : Involved C j k l := ⟨t, ht, he⟩
         change base C (clause j k) (lit l) ≤
-          rayD (P (clause j k)) (P (lit l)) ∧ _
+          rayD (P (clause j k)) (P (lit l)) ∧
+            rayD (P (clause j k)) (P (lit l)) ≤ base C (clause j k) (lit l) + 400
         rw [hp, hpos]
         simp only [base, if_pos hi, rayD, Prod.fst, Prod.snd, if_pos he]
         split_ifs <;> norm_num
@@ -151,13 +152,15 @@ theorem complete {n m : ℕ} (hn : 2 ≤ n) (C : Clauses n m)
           · have htrue : l.2 = a l.1 := by rw [← hql, hqs]; exact hs j
             have hinv : Involved C j k l := ⟨q, hq, hql⟩
             change base C (clause j k) (lit l) ≤
-              rayD (P (clause j k)) (P (lit l)) ∧ _
+              rayD (P (clause j k)) (P (lit l)) ∧
+            rayD (P (clause j k)) (P (lit l)) ≤ base C (clause j k) (lit l) + 400
             rw [hp, hpos]
             norm_num [base, hinv, rayD, he, htrue]
           · exfalso
             exact he (hqt ▸ hql)
         · change base C (clause j k) (lit l) ≤
-            rayD (P (clause j k)) (P (lit l)) ∧ _
+            rayD (P (clause j k)) (P (lit l)) ∧
+            rayD (P (clause j k)) (P (lit l)) ≤ base C (clause j k) (lit l) + 400
           rw [hp, hpos]
           simp only [base, if_neg hi, rayD, Prod.fst, Prod.snd, if_neg he]
           split_ifs <;> norm_num
@@ -171,16 +174,16 @@ theorem complete {n m : ℕ} (hn : 2 ≤ n) (C : Clauses n m)
       by_cases hk : k = s j
       · have hk' : k' ≠ s j := fun e => hkk (hk.trans e.symm)
         change base C (clause j k) (clause j k') ≤
-          rayD (P (clause j k)) (P (clause j k')) ∧ _
+          rayD (P (clause j k)) (P (clause j k')) ∧
+            rayD (P (clause j k)) (P (clause j k')) ≤ base C (clause j k) (clause j k') + 400
         simp only [base, if_pos rfl, P, position, if_pos hk, if_neg hk']
-        norm_num [rayD]
-        split_ifs <;> norm_num
+        norm_num [rayD] <;> split_ifs <;> norm_num
       · by_cases hk' : k' = s j
         · change base C (clause j k) (clause j k') ≤
-            rayD (P (clause j k)) (P (clause j k')) ∧ _
+            rayD (P (clause j k)) (P (clause j k')) ∧
+            rayD (P (clause j k)) (P (clause j k')) ≤ base C (clause j k) (clause j k') + 400
           simp only [base, if_pos rfl, P, position, if_pos hk', if_neg hk]
-          norm_num [rayD]
-          split_ifs <;> norm_num
+          norm_num [rayD] <;> split_ifs <;> norm_num
         · have ht := third_distinct hk.symm hk'.symm hkk
           have hr : C j (third (s j) k) ≠ C j (third (s j) k') :=
             fun e => ht (hc j (congrArg Prod.fst e))
