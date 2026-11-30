@@ -106,8 +106,9 @@ theorem target_metric {α : Type} [DecidableEq α] (D : α → α → ℝ) (M e 
     by_cases h : a = b
     · subst b; rfl
     by_cases h' : a.1 = b.1
-    · simp [target, h, Ne.symm h, h', h'.symm]
-    · simp [target, h, Ne.symm h, h', Ne.symm h', hs a.1 b.1]
+    · simp only [target, if_neg h, if_neg (Ne.symm h), if_pos h', if_pos h'.symm]
+    · simp only [target, if_neg h, if_neg (Ne.symm h), if_neg h', if_neg (Ne.symm h')]
+      rw [hs a.1 b.1]
   have hp : ∀ a b, a ≠ b → 0 < target D M e a b := by
     intro a b hab
     have hh := (target_bounds D M e hb he hm hab).1
@@ -135,7 +136,8 @@ theorem forward {α : Type} [DecidableEq α] (D : α → α → ℝ) (M e : ℝ)
   refine ⟨lift d M, lift_tree hd hM, ?_⟩
   intro a b hab
   by_cases h : a.1 = b.1
-  · simp only [target, lift, if_neg hab, if_pos h, h, hd.diag, zero_add]
+  · simp only [target, lift, if_neg hab, if_pos h]
+    rw [h, hd.diag, zero_add]
     constructor <;> linarith
   · simp only [target, lift, if_neg hab, if_neg h]
     have hh := hf a.1 b.1 h

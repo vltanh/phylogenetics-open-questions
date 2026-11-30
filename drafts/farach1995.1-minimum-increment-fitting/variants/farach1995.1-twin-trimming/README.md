@@ -2,7 +2,7 @@
 
 Question [`farach1995.1`](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv): Is the minimum-increment additive tree problem under the uniform norm polynomial-time solvable?
 
-**Claimed (mathematical result; Lean draft not kernel-checked).** NP-complete even at fixed budget 4 with metric inputs; NP-hard to approximate below 17/16. A six-approximation follows from the published two-sided three-approximation. The hardness basis is the published two-sided gap, not claimed as new. The new bridge is the twin-trimming reduction preserving nonnegative tree lengths.
+The twin-trimming reduction transforms arbitrary two-sided fitting instances into metric inputs for the one-sided problem. It preserves threshold feasibility and transfers a two-sided gap. Applied to Agarwala et al.’s two-sided hardness, it gives NP-completeness at metric-input budget 4 and hardness of approximation below 17/16. Ma, Wang and Zhang (1999) reported one-sided NP-completeness and gave a factor-three approximation. [Published resolution and centering identities](../../README.md), [Ma, Wang and Zhang (1999)](https://doi.org/10.1023/A:1009837726913).
 
 ## Main idea
 
@@ -12,7 +12,7 @@ For each taxon i use two labels i0,i1 with one-sided lower bound 2M between them
 
 - [Draft paper](docs/paper.tex) — complete mathematical argument and complexity corollaries.
 - [Source audit](docs/SOURCE_AUDIT.md) — catalogue, existing work, literature, scope.
-- `lean/TwinTrimming/Defs.lean`, `Main.lean` — corresponding draft Lean proofs.
+- `lean/TwinTrimming/Defs.lean`, `Main.lean` — definitions and proofs.
 - `lean/palomar/TwinTrimming/{Challenge,Solution}.lean`, comparator.json, formalization.yaml — Palomar-style submission sources.
 
 ```sh
@@ -20,12 +20,11 @@ cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/TwinTrimming/comparator.json
 cd ../docs
 latexmk -pdf paper.tex
 ```
 
-The version is pinned to v4.37.0-rc1 as in the reference package. These commands were not run in this session. The Solution has no intentional holes; Challenge stubs are expected. The representation theorem for finite four-point metrics is an explicit premise of the reverse and gap statements, and computational complexity arguments are in the paper. No kernel/comparator verification, independent human review, PDF compilation or Palomar submission has been performed. Review before submitting. No other branch or shared catalogue file is changed.
+The Lean v4.37.0-rc1 build and local axiom audits passed for all five formal targets. The reverse and gap statements take finite tree realization as a premise. The manuscript renders from TeX and gives the representation and complexity arguments. Independent rational checks passed for the metric construction, forward lift and reverse slack. The metadata validates against schema v0.4. Comparator and NanoDa validation remain pending.
 
 ## Credits
 
