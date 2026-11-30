@@ -1,0 +1,295 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\title{A sharp envelope for the near-perfect phylogeny branching recurrence}
+\author{The-Anh Vu-Le\thanks{Research directed by the author. Mathematical analysis,
+manuscript, and Lean drafts prepared with OpenAI Codex. No independent human
+review or kernel verification is claimed.}}
+\date{November 29, 2026\quad---\quad Claimed draft; literature resolution}
+\begin{document}
+\maketitle
+\begin{abstract}
+The Step 2a trade-off requested in Blelloch et al.\ (2006) was supplied in the
+expanded paper of Sridhar et al.\ (2007). We record that published resolution
+and refine its two-budget recurrence. An additive shift yields the product
+potential $18^b(18/17)^c$. For the maximal normalized recurrence $T$, we prove
+$T(b,c)+1\leq2\cdot18^b(18/17)^c$, and give an exponentially accurate finite
+diagonal certificate. In particular, $T(q,q)+1$ lies between one third and twice
+$(324/17)^q$. The base $324/17$ is therefore sharp for this abstract recurrence.
+The application to the published algorithm retains its externally supplied
+recurrence and machine-cost analysis. These results do not establish a lower
+bound for binary near-perfect phylogeny itself. Eleven independent Lean
+challenge statements accompany the paper; their proofs are reviewed drafts
+and have not been compiled.
+\end{abstract}
+
+\section{The catalogue question and its published answer}
+Question \texttt{blelloch2006.2} asks for a branching trade-off that improves
+the $O(72^q+8^qnm^2)$ bound of \cite{blelloch2006}. Here $n$ is the number of
+input taxa, $m$ is the number of binary characters, and $q$ is the excess
+parsimony cost above perfection. Section 4 of that paper identifies the
+Step 2a analysis as work for its expanded version.
+
+Section 4.4, Lemma 4.10 of \cite{sridhar2007} supplies precisely that analysis.
+Its two coordinates count residual penalty and as-yet unidentified
+multiple-mutating characters. It obtains $O(21^q+8^qnm^2)$; the proof gives
+the more precise rounded base $20.12$. Thus the historical question has a
+published answer. We do not claim to have solved an unanswered 2006 problem.
+
+The recurrence below is extracted from that analysis. The paper's recurrence
+bound uses $18^{b+1}(19/17)^{c+1}$. The additive shift used here gives a smaller
+base and allows an exact extremal analysis. A later quantum treatment
+\cite{meng2025} uses a different computational model; its improved bound does
+not supply a classical lower bound or change the attribution of the 2007 result.
+
+\paragraph{Formal boundary.}
+The new numbered statements concern rational-valued recurrences with explicit
+axis conditions. The interpretation of those recurrences as algorithmic work,
+the phylogeny decomposition, the Steiner routine, and the input-size overhead
+are cited background. We do not formalize the original algorithm or silently
+assume that its actual execution attains every abstract recurrence state.
+
+\section{An exact envelope and its upper bound}
+Let $\mathcal A$ be the set of functions $F:\N^2\to\Q$ satisfying
+\begin{align}
+F(0,c)&\leq1,&F(b,0)&\leq18^b,\label{eq:axes}\\
+F(b+1,c+1)&\leq\max\{18^{b+1},
+ F(b,c+1)+F(b+1,c)+1\}.\label{eq:rec}
+\end{align}
+The axis conditions are part of the statement, including at $(0,0)$.
+No lower bound on $F$ is required. Define $U$ by
+\begin{align}
+U(0,c)&=2,&U(b,0)&=18^b+1,\label{eq:ubound}\\
+U(b+1,c+1)&=U(b,c+1)+U(b+1,c),\label{eq:pascal}
+\end{align}
+and put $T=U-1$. The two definitions of $U(0,0)$ both give $2$.
+These equations give an exact finite evaluator: store one row and form each
+successive row by prefix addition.
+
+\begin{proposition}\label{prop:maximal}
+$T\in\mathcal A$, and every $F\in\mathcal A$ satisfies $F(b,c)\leq T(b,c)$
+for all $b,c\in\N$. Thus $T$ is the pointwise greatest admissible recurrence.
+\end{proposition}
+\begin{proof}
+Induction first on $b$ and then on $c$ gives $U(b,c)\geq18^b+1$.
+For an interior state the second summand in \eqref{eq:pascal} already has this
+lower bound, and the first summand is nonnegative. Consequently $T(b,c)\geq18^b$.
+The axes are exact, and \eqref{eq:pascal} implies
+\[
+T(b+1,c+1)=T(b,c+1)+T(b+1,c)+1.
+\]
+This establishes admissibility. For maximality use the same double induction.
+The axis cases follow from \eqref{eq:axes}. At an interior state the stopping
+term in \eqref{eq:rec} is at most $T(b+1,c+1)$, and the branching term is at
+most that value by the two inductive inequalities.
+\end{proof}
+
+Write
+\[
+P(b,c)=18^b r^c,\qquad r=\frac{18}{17}.
+\]
+The key identity is
+\begin{equation}\label{eq:harmonic}
+P(b,c+1)+P(b+1,c)=P(b+1,c+1),
+\end{equation}
+because $r+18=18r$.
+
+\begin{theorem}\label{thm:upper}
+For all $b,c\in\N$,
+\[
+U(b,c)\leq2P(b,c).
+\]
+For every $F\in\mathcal A$, $F(b,c)+1\leq2P(b,c)$.
+\end{theorem}
+\begin{proof}
+On the left axis, $U(0,c)=2\leq2r^c$. On the bottom axis,
+$18^b+1\leq2\cdot18^b$. At an interior state add the two inductive bounds
+and apply \eqref{eq:harmonic}. The second conclusion follows from
+Proposition~\ref{prop:maximal}.
+\end{proof}
+
+\begin{corollary}\label{cor:rectangle}
+If $F\in\mathcal A$ and $b,c\leq q$, then
+\[
+F(b,c)+1\leq2\left(\frac{324}{17}\right)^q.
+\]
+\end{corollary}
+\begin{proof}
+Both bases defining $P$ are at least one, so $P(b,c)\leq P(q,q)$.
+The latter equals $(324/17)^q$. Apply Theorem~\ref{thm:upper}.
+\end{proof}
+
+\begin{lemma}\label{lem:guesses}
+For all $g,b,c\in\N$,
+\[
+2^gP(b,c)\leq P(g+b,c).
+\]
+\end{lemma}
+\begin{proof}
+$2^g\leq18^g$ and $P(b,c)\geq0$. Multiply and use the addition law for powers.
+\end{proof}
+This is the numerical budget trade-off for state guesses. It does not, by
+itself, prove that an algorithm charges its guesses to that budget.
+
+\section{A finite certificate of sharpness}
+Set
+\[
+E(b,c)=3\cdot2^b\left(\frac{36}{17}\right)^c.
+\]
+Its two predecessor values satisfy
+\begin{equation}\label{eq:error}
+E(b,c+1)+E(b+1,c)\leq E(b+1,c+1),
+\end{equation}
+since $36/17+2\leq2(36/17)$.
+
+\begin{theorem}\label{thm:enclosure}
+For every $b,c\in\N$,
+\[
+\left|U(b,c)-P(b,c)\right|\leq E(b,c).
+\]
+\end{theorem}
+\begin{proof}
+We prove the equivalent pair of interval inequalities by double induction.
+On the bottom axis the difference is exactly one, and $E(b,0)=3\cdot2^b\geq3$.
+On the left axis, $r^c\geq1$ and $(36/17)^c\geq r^c$, giving
+$|2-r^c|\leq2+r^c\leq3r^c\leq E(0,c)$.
+At an interior state the difference is the sum of the two predecessor
+differences by \eqref{eq:pascal} and \eqref{eq:harmonic}.
+Add their interval bounds and apply \eqref{eq:error}.
+\end{proof}
+
+\begin{corollary}\label{cor:diagonal}
+For all $q\in\N$,
+\[
+\left|U(q,q)-\left(\frac{324}{17}\right)^q\right|
+ \leq3\left(\frac{72}{17}\right)^q.
+\]
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{thm:enclosure} and combine the two equal-exponent factors.
+\end{proof}
+
+\begin{theorem}\label{thm:rate}
+For all $q\in\N$,
+\[
+\frac13\left(\frac{324}{17}\right)^q
+ \leq U(q,q)\leq2\left(\frac{324}{17}\right)^q.
+\]
+\end{theorem}
+\begin{proof}
+The upper bound is Theorem~\ref{thm:upper}. At $q=0$, the lower bound is
+$1/3\leq2$. Write $q=t+1$ otherwise. Since $72/17\leq324/17$,
+\[
+3(72/17)^{t+1}\leq\frac23(324/17)^{t+1}.
+\]
+Subtract this error allowance in Corollary~\ref{cor:diagonal}.
+\end{proof}
+The two constants are uniform. Thus the maximal recurrence has diagonal order
+$\Theta((324/17)^q)$; reducing its exponential base requires information beyond
+\eqref{eq:axes}--\eqref{eq:rec}. This is not a complexity lower bound for BNPP.
+
+\begin{proposition}\label{prop:product}
+If $a,d\in\Q$, $a\geq18$, $d\geq0$, and $a+d\leq ad$, then
+$ad\geq324/17$. Equality is attained at $(a,d)=(18,18/17)$, where
+$a+d=ad$.
+\end{proposition}
+\begin{proof}
+Multiplying $a+d\leq ad$ by $a$ gives $a^2\leq(a-1)ad$.
+Also
+\[
+0\leq(a-18)(a-18/17)=a^2-\frac{324}{17}(a-1).
+\]
+Combine the inequalities and divide by $a-1>0$. The equality case is rational
+arithmetic.
+\end{proof}
+This gives a separate optimality certificate within the product-potential
+family whose leaf-coordinate base is at least $18$ and whose split inequality
+is harmonic or superharmonic.
+
+\section{Algorithmic interpretation and remaining boundaries}
+The historical result is settled by \cite{sridhar2007}. Its recurrence argument
+can use Theorem~\ref{thm:upper} instead of the larger product potential in
+Lemma 4.10. Conditional on that paper's reduction of actual work to the stated
+normalized recurrence and its unchanged overhead accounting, the resulting
+classical bound is
+\[
+O\left((324/17)^q+8^qnm^2\right).
+\]
+Uniform multiplicative constants in terminal and node costs can be absorbed by
+normalizing those costs. The axis bounds must hold after that normalization;
+they are not omitted assumptions of our theorems. Deterministic processing
+and input scanning belong to the published overhead analysis.
+
+No claim is made that our envelope is the actual worst-case runtime of the
+phylogeny algorithm, that an input realizes every branching choice, or that
+other algorithms cannot beat the base. We provide an evaluator for recurrence
+certificates, not an implementation of the original tree algorithm. The
+strengthening is a refinement of its displayed work bound, with the algorithmic
+bridges explicitly external.
+
+\section{Paper--Lean correspondence and verification}
+The model uses $\Q$ throughout, matching the Lean statements exactly. The
+Challenge imports only the canonical definitions; it does not import result
+proofs. The Solution imports the proof library and restates each target with
+the same signature. The following eleven targets cover every numbered result.
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Paper result & Lean declarations in \texttt{BranchingTradeoff} \\
+\midrule
+Proposition~\ref{prop:maximal} & \texttt{cost\_admissible}, \texttt{admissible\_le\_cost} \\
+Theorem~\ref{thm:upper} & \texttt{shiftedCost\_upper}, \texttt{recurrence\_upper} \\
+Corollary~\ref{cor:rectangle} & \texttt{rectangle\_bound} \\
+Lemma~\ref{lem:guesses} & \texttt{state\_guess\_tradeoff} \\
+Theorem~\ref{thm:enclosure} & \texttt{exact\_enclosure} \\
+Corollary~\ref{cor:diagonal} & \texttt{diagonal\_enclosure} \\
+Theorem~\ref{thm:rate} & \texttt{diagonal\_rate} \\
+Proposition~\ref{prop:product} & \texttt{product\_base\_optimal}, \texttt{product\_base\_attained} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Independent exact checks compare the recurrence table with a binomial
+convolution formula, enumerate stopping/branching possibilities at small
+budgets, and verify all rational certificates on a larger grid.
+Static package checks compare Challenge and Solution signatures and scan
+proved sources for admitted proofs. These checks supplement the general
+mathematical proofs; they are not kernel verification.
+
+\paragraph{Status.}
+All Lean scripts are source-reviewed drafts. Compilation, axiom auditing,
+Comparator, and NanoDa have not been executed. No Palomar submission or
+acceptance is claimed. The 2007 literature attribution is definite; the
+historical novelty of the additional recurrence refinement remains subject to
+specialist review.
+
+\begin{thebibliography}{9}
+\bibitem{blelloch2006}
+G. E. Blelloch, K. Dhamdhere, E. Halperin, R. Ravi, R. Schwartz and S. Sridhar.
+Fixed Parameter Tractability of Binary Near-Perfect Phylogenetic Tree Reconstruction.
+\emph{ICALP 2006}, LNCS 4051, 667--678.
+\href{https://doi.org/10.1007/11786986_58}{doi:10.1007/11786986\_58}.
+
+\bibitem{sridhar2007}
+S. Sridhar, K. Dhamdhere, G. E. Blelloch, E. Halperin, R. Ravi and R. Schwartz.
+Algorithms for Efficient Near-Perfect Phylogenetic Tree Reconstruction in Theory and Practice.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics}
+4(4), 561--571, 2007.
+\href{https://doi.org/10.1109/TCBB.2007.1070}{doi:10.1109/TCBB.2007.1070}.
+
+\bibitem{meng2025}
+L. Meng, D. Salvador Novo, A. H. Werner and S. Bhatt.
+Quantum Algorithms for the Minimum Steiner Tree problem with application to
+Binary Near-Perfect Phylogenies.
+\href{https://arxiv.org/abs/2510.09911}{arXiv:2510.09911}, 2025.
+\end{thebibliography}
+\end{document}
