@@ -328,3 +328,368 @@ theorem signature_test_correct {N M : Network α} (hN : N.Good) (hM : M.Good) :
 
 end Network
 end HeadComponentsChallenge
+
+
+/-!
+Literal directed-edge operations for the hand graph bridge.  The graph is an
+actual edge relation on a finite vertex type, not a record containing an assumed
+normal-form correspondence.  Fresh subdivision vertices have type `Option V`.
+The old reticulation vertex is removed, then the fresh vertex is renamed back.
+-/
+
+namespace HeadComponentsChallenge.Literal
+
+variable {V I : Type*}
+
+abbrev Digraph (V : Type*) := V → V → Prop
+
+def deleteArc (E : Digraph V) (a b : V) : Digraph V :=
+  fun x y => E x y ∧ ¬ (x = a ∧ y = b)
+
+/-- `none` is a genuinely fresh subdivision vertex. -/
+def subdivide (E : Digraph V) (a b : V) : Digraph (Option V)
+  | some x, some y => deleteArc E a b x y
+  | some x, none => x = a
+  | none, some y => y = b
+  | none, none => False
+
+def adjacent (E : Digraph V) (x y : V) : Prop := E x y ∨ E y x
+
+def withinTwo (E : Digraph V) (x y : V) : Prop :=
+  x = y ∨ adjacent E x y ∨ ∃ z, adjacent E x z ∧ adjacent E z y
+
+@[simp] theorem adjacent_fresh (E : Digraph V) (a b x : V) :
+    adjacent (subdivide E a b) (some x) none ↔ x = a ∨ x = b := by
+  sorry
+
+theorem adjacent_old (E : Digraph V) (a b x y : V)
+    (hxa : x ≠ a) (hxb : x ≠ b) :
+    adjacent (subdivide E a b) (some x) (some y) ↔ adjacent E x y := by
+  sorry
+
+/-- Exact radius criterion in a literal subdivided graph; no coordinate model is
+    used in its hypotheses. -/
+theorem radius_iff (E : Digraph V) (v p h a b : V)
+    (hn : ∀ x, adjacent E v x ↔ x = p ∨ x = h) :
+    withinTwo (subdivide E a b) (some v) none ↔
+      v = a ∨ v = b ∨ p = a ∨ p = b ∨ h = a ∨ h = b := by
+  sorry
+
+theorem deleted_neighbors (E : Digraph V) (u v p h : V)
+    (huv : u ≠ v) (hpu : p ≠ u)
+    (hin : ∀ x, E x v ↔ x = u ∨ x = p)
+    (hout : ∀ y, E v y ↔ y = h) :
+    ∀ x, adjacent (deleteArc E u v) v x ↔ x = p ∨ x = h := by
+  sorry
+
+/-- Definition 7's local-radius condition forces the target arc to meet the old
+    head, its other parent, or its child.  The reticulation degrees imply this. -/
+theorem head_target_exhaustion (E : Digraph V) (u v p h a b : V)
+    (huv : u ≠ v) (hpu : p ≠ u)
+    (hin : ∀ x, E x v ↔ x = u ∨ x = p)
+    (hout : ∀ y, E v y ↔ y = h) :
+    withinTwo (subdivide (deleteArc E u v) a b) (some v) none ↔
+      v = a ∨ v = b ∨ p = a ∨ p = b ∨ h = a ∨ h = b := by
+  sorry
+
+/-- Removing a degree-(1,1) vertex, including the vertex itself. -/
+def suppress (E : Digraph V) (v p h : V) : Digraph V :=
+  fun x y => x ≠ v ∧ y ≠ v ∧ (E x y ∨ (x = p ∧ y = h))
+
+/-- The literal delete, subdivide, suppress, reattach sequence, with fresh head. -/
+def finished (E : Digraph V) (u v p h a b : V) : Digraph (Option V) :=
+  fun x y => suppress (subdivide (deleteArc E u v) a b) (some v) (some p) (some h) x y ∨
+    (x = some u ∧ y = none)
+
+def reuse [DecidableEq V] (v x : V) : Option V := if x = v then none else some x
+
+/-- The usual three-arc head rewiring, keeping the old name for the fresh head. -/
+def headRewire (E : Digraph V) (u v p h a b : V) : Digraph V :=
+  fun x y => deleteArc (deleteArc (deleteArc (deleteArc E u v) p v) v h) a b x y ∨
+    (x = p ∧ y = h) ∨ (x = u ∧ y = v) ∨
+    (x = a ∧ y = v) ∨ (x = v ∧ y = b)
+
+theorem reuse_injective [DecidableEq V] (v : V) : Function.Injective (reuse v) := by
+  sorry
+
+theorem reuse_avoids_old [DecidableEq V] (v x : V) : reuse v x ≠ some v := by
+  sorry
+
+/-- Reuse covers exactly the vertices remaining after the old head is removed. -/
+theorem reuse_range [DecidableEq V] (v : V) (z : Option V) :
+    (∃ x, reuse v x = z) ↔ z ≠ some v := by
+  sorry
+
+/-- This is an identity of actual edge relations, proved from the local degrees;
+    it is not a definition asserting that coordinates represent head moves. -/
+theorem literal_rewire_eq [DecidableEq V] (E : Digraph V) (u v p h a b : V)
+    (huv : u ≠ v) (hpv : p ≠ v) (hhv : h ≠ v) (hav : a ≠ v) (hbv : b ≠ v)
+    (hin : ∀ x, E x v ↔ x = u ∨ x = p)
+    (hout : ∀ y, E v y ↔ y = h) :
+    (fun x y => finished E u v p h a b (reuse v x) (reuse v y)) =
+      headRewire E u v p h a b := by
+  sorry
+
+/-- Every edge whose source lies outside the edited source set is unchanged. -/
+theorem exterior_unchanged (E : Digraph V) (u v p h a b x y : V)
+    (hxu : x ≠ u) (hxp : x ≠ p) (hxv : x ≠ v) (hxa : x ≠ a) :
+    headRewire E u v p h a b x y ↔ E x y := by
+  sorry
+
+/-- Cardinalities of the actual finite incoming and outgoing neighbor sets. -/
+noncomputable def inDegree (E : Digraph V) (x : V) : ℕ := Nat.card {y // E y x}
+noncomputable def outDegree (E : Digraph V) (x : V) : ℕ := Nat.card {y // E x y}
+
+theorem outDegree_transport (E F : Digraph V) (x : V) (e : V ≃ V)
+    (he : ∀ y, F x y ↔ E x (e y)) : outDegree F x = outDegree E x := by
+  sorry
+
+theorem inDegree_transport (E F : Digraph V) (x : V) (e : V ≃ V)
+    (he : ∀ y, F y x ↔ E (e y) x) : inDegree F x = inDegree E x := by
+  sorry
+
+/-- An increasing natural-number ranking is a concrete acyclicity witness. -/
+def Ranked (E : Digraph V) : Prop := ∃ r : V → ℕ, ∀ x y, E x y → r x < r y
+
+/-- The ranking excludes every nonempty directed closed walk. -/
+theorem ranked_no_cycle (E : Digraph V) (hr : Ranked E) (x : V) :
+    ¬ Relation.TransGen E x x := by
+  sorry
+
+/-- Literal rooted graph data; our network statements use finite vertex types. -/
+structure Rooted (V A : Type*) where
+  edge : Digraph V
+  root : V
+  taxon : V → Option A
+
+namespace Rooted
+
+variable {A : Type*}
+
+def withEdges (G : Rooted V A) (E : Digraph V) : Rooted V A :=
+  ⟨E, G.root, G.taxon⟩
+
+/-- Binary degrees and distinct leaf labels, with exactly the designated
+    reticulation. No component or move correspondence is included here. -/
+def Shape (G : Rooted V A) (v : V) : Prop :=
+  G.root ≠ v ∧ G.taxon G.root = none ∧ G.taxon v = none ∧
+  inDegree G.edge G.root = 0 ∧ outDegree G.edge G.root = 1 ∧
+  inDegree G.edge v = 2 ∧ outDegree G.edge v = 1 ∧
+  (∀ x, x ≠ G.root → x ≠ v → inDegree G.edge x = 1 ∧
+    ((G.taxon x = none ∧ outDegree G.edge x = 2) ∨
+      (G.taxon x ≠ none ∧ outDegree G.edge x = 0))) ∧
+  (∀ x y a, G.taxon x = some a → G.taxon y = some a → x = y)
+
+def IsTierOne (G : Rooted V A) (v : V) : Prop := Ranked G.edge ∧ G.Shape v
+
+/-- The intrinsic ranking and binary degrees imply that every vertex is
+    reached from the designated root; reachability is not an assumed field. -/
+theorem root_reaches (G : Rooted V A) (v : V) (hG : G.IsTierOne v) (x : V) :
+    Relation.ReflTransGen G.edge G.root x := by
+  sorry
+
+theorem shape_withEdges (G : Rooted V A) (F : Digraph V) (v : V)
+    (hd : ∀ x, inDegree F x = inDegree G.edge x ∧ outDegree F x = outDegree G.edge x) :
+    (G.withEdges F).Shape v ↔ G.Shape v := by
+  sorry
+
+/-- A literal nontrivial distance-1 head operation between valid tier-one graphs.
+    The output is defined by the fresh-vertex procedure, not by coordinate rules. -/
+def HeadMove [DecidableEq V] (G H : Rooted V A) : Prop :=
+  G.root = H.root ∧ G.taxon = H.taxon ∧
+  ∃ u v p h a b,
+    G.IsTierOne v ∧ H.IsTierOne v ∧ u ≠ p ∧ u ≠ v ∧ p ≠ v ∧ h ≠ v ∧
+    a ≠ v ∧ b ≠ v ∧ deleteArc G.edge u v a b ∧
+    (∀ x, G.edge x v ↔ x = u ∨ x = p) ∧
+    (∀ y, G.edge v y ↔ y = h) ∧
+    H.edge = (fun x y => finished G.edge u v p h a b (reuse v x) (reuse v y)) ∧
+    withinTwo (subdivide (deleteArc G.edge u v) a b) (some v) none
+
+end Rooted
+
+/-- Concrete port vertices. `outside` can contain any finite remaining graph. -/
+inductive Port (I : Type*) where
+  | outside : I → Port I
+  | u | p | v | h | a | b
+  deriving DecidableEq, Fintype
+
+namespace Port
+
+variable (K : Digraph (Port I))
+
+/-- The background contains neither of the two internal patch vertices. -/
+def splitContext : Digraph (Port I) :=
+  fun x y => K x y ∧ x ≠ v ∧ x ≠ h ∧ y ≠ v ∧ y ≠ h
+
+def splitBefore : Digraph (Port I) := fun x y =>
+  splitContext K x y ∨ (x = u ∧ y = v) ∨ (x = p ∧ y = v) ∨
+    (x = v ∧ y = h) ∨ (x = h ∧ y = a) ∨ (x = h ∧ y = b)
+
+def splitAfter : Digraph (Port I) := fun x y =>
+  splitContext K x y ∨ (x = u ∧ y = v) ∨ (x = p ∧ y = h) ∨
+    (x = h ∧ y = v) ∨ (x = h ∧ y = a) ∨ (x = v ∧ y = b)
+
+/-- The side/focus interchange has no background edges out of p or at v. -/
+def swapContext : Digraph (Port I) :=
+  fun x y => K x y ∧ x ≠ p ∧ x ≠ v ∧ y ≠ v
+
+def swapBefore : Digraph (Port I) := fun x y =>
+  swapContext K x y ∨ (x = u ∧ y = v) ∨ (x = p ∧ y = v) ∨
+    (x = p ∧ y = a) ∨ (x = v ∧ y = h)
+
+def swapAfter : Digraph (Port I) := fun x y =>
+  swapContext K x y ∨ (x = u ∧ y = v) ∨ (x = p ∧ y = v) ∨
+    (x = p ∧ y = h) ∨ (x = v ∧ y = a)
+
+/-- The split patch is extracted from four ordinary raw neighbor equations.
+    No hypothesis equates the graph with a coordinate realization. -/
+theorem split_extract (E : Digraph (Port I))
+    (hinv : ∀ x, E x v ↔ x = u ∨ x = p)
+    (houtv : ∀ y, E v y ↔ y = h)
+    (hinh : ∀ x, E x h ↔ x = v)
+    (houth : ∀ y, E h y ↔ y = a ∨ y = b) :
+    E = splitBefore E := by
+  sorry
+
+/-- The swap patch is likewise extracted from the raw local neighborhoods. -/
+theorem swap_extract (E : Digraph (Port I))
+    (hinv : ∀ x, E x v ↔ x = u ∨ x = p)
+    (houtv : ∀ y, E v y ↔ y = h)
+    (houtp : ∀ y, E p y ↔ y = v ∨ y = a) :
+    E = swapBefore E := by
+  sorry
+
+/-- A focus split is exactly one literal head rewiring in arbitrary background. -/
+theorem split_rewire :
+    headRewire (splitBefore K) u v p h h b = splitAfter K := by
+  sorry
+
+/-- Interchanging the adjacent pendant and focus is exactly one head rewiring. -/
+theorem swap_rewire :
+    headRewire (swapBefore K) u v p h p a = swapAfter K := by
+  sorry
+
+theorem split_literal [DecidableEq I] :
+    (fun x y => finished (splitBefore K) u v p h h b (reuse v x) (reuse v y)) =
+      splitAfter K := by
+  sorry
+
+theorem swap_literal [DecidableEq I] :
+    (fun x y => finished (swapBefore K) u v p h p a (reuse v x) (reuse v y)) =
+      swapAfter K := by
+  sorry
+
+theorem split_radius :
+    withinTwo (subdivide (deleteArc (splitBefore K) u v) h b) (some v) none := by
+  sorry
+
+theorem swap_radius :
+    withinTwo (subdivide (deleteArc (swapBefore K) u v) p a) (some v) none := by
+  sorry
+
+theorem split_ranked [DecidableEq I] (hr : Ranked (splitBefore K)) :
+    Ranked (splitAfter K) := by
+  sorry
+
+/-- The swap is acyclic under the natural pendant-frontier ranking condition.
+    The condition is explicit; general DAG extraction is not silently assumed. -/
+theorem swap_ranked (r : Port I → ℕ)
+    (hr : ∀ x y, swapBefore K x y → r x < r y) (hva : r v < r a) :
+    Ranked (swapAfter K) := by
+  sorry
+
+def splitOutPerm [DecidableEq I] : Port I → Equiv.Perm (Port I)
+  | p => Equiv.swap v h
+  | v => Equiv.swap h b
+  | h => Equiv.swap v b
+  | _ => Equiv.refl _
+
+def splitInPerm [DecidableEq I] : Port I → Equiv.Perm (Port I)
+  | v => Equiv.swap p h
+  | h => Equiv.swap v p
+  | b => Equiv.swap h v
+  | _ => Equiv.refl _
+
+def swapOutPerm [DecidableEq I] : Port I → Equiv.Perm (Port I)
+  | p => Equiv.swap a h
+  | v => Equiv.swap a h
+  | _ => Equiv.refl _
+
+def swapInPerm [DecidableEq I] : Port I → Equiv.Perm (Port I)
+  | a => Equiv.swap p v
+  | h => Equiv.swap p v
+  | _ => Equiv.refl _
+
+theorem split_out_transport [DecidableEq I] (x y : Port I) :
+    splitAfter K x y ↔ splitBefore K x (splitOutPerm x y) := by
+  sorry
+
+theorem split_in_transport [DecidableEq I] (x y : Port I) :
+    splitAfter K y x ↔ splitBefore K (splitInPerm x y) x := by
+  sorry
+
+theorem swap_out_transport [DecidableEq I] (x y : Port I) :
+    swapAfter K x y ↔ swapBefore K x (swapOutPerm x y) := by
+  sorry
+
+theorem swap_in_transport [DecidableEq I] (x y : Port I) :
+    swapAfter K y x ↔ swapBefore K (swapInPerm x y) x := by
+  sorry
+
+/-- The realization preserves every vertex's incoming and outgoing degrees. -/
+theorem split_degrees [DecidableEq I] (x : Port I) :
+    inDegree (splitAfter K) x = inDegree (splitBefore K) x ∧
+      outDegree (splitAfter K) x = outDegree (splitBefore K) x := by
+  sorry
+
+theorem swap_degrees [DecidableEq I] (x : Port I) :
+    inDegree (swapAfter K) x = inDegree (swapBefore K) x ∧
+      outDegree (swapAfter K) x = outDegree (swapBefore K) x := by
+  sorry
+
+theorem split_exterior (x y : Port I) (hxp : x ≠ p) (hxv : x ≠ v) (hxh : x ≠ h) :
+    splitAfter K x y ↔ splitBefore K x y := by
+  sorry
+
+theorem swap_exterior (x y : Port I) (hxp : x ≠ p) (hxv : x ≠ v) :
+    swapAfter K x y ↔ swapBefore K x y := by
+  sorry
+
+/-- A split realizes a legal literal distance-1 head move of actual finite
+    binary rooted graphs, preserving the fixed root and every leaf label. -/
+theorem split_headMove {A : Type*} [Fintype I] [DecidableEq I]
+    (G : Rooted (Port I) A) (hE : G.edge = splitBefore K) (hG : G.IsTierOne v) :
+    Rooted.HeadMove G (G.withEdges (splitAfter K)) := by
+  sorry
+
+/-- The adjacent-side swap realizes a legal move under an explicit increasing
+    ranking that places both pendant roots below the reticulation. -/
+theorem swap_headMove {A : Type*} [Fintype I] [DecidableEq I]
+    (G : Rooted (Port I) A) (hE : G.edge = swapBefore K) (hG : G.IsTierOne v)
+    (r : Port I → ℕ) (hr : ∀ x y, G.edge x y → r x < r y) (hva : r v < r a) :
+    Rooted.HeadMove G (G.withEdges (swapAfter K)) := by
+  sorry
+
+/-- Raw-graph split soundness with neighborhood hypotheses, rather than an
+    assumed normal-form/graph correspondence. -/
+theorem split_from_neighborhood {A : Type*} [Fintype I] [DecidableEq I]
+    (G : Rooted (Port I) A) (hG : G.IsTierOne v)
+    (hinv : ∀ x, G.edge x v ↔ x = u ∨ x = p)
+    (houtv : ∀ y, G.edge v y ↔ y = h)
+    (hinh : ∀ x, G.edge x h ↔ x = v)
+    (houth : ∀ y, G.edge h y ↔ y = a ∨ y = b) :
+    Rooted.HeadMove G (G.withEdges (splitAfter G.edge)) := by
+  sorry
+
+/-- Raw-graph swap soundness with the explicit pendant-frontier ranking. -/
+theorem swap_from_neighborhood {A : Type*} [Fintype I] [DecidableEq I]
+    (G : Rooted (Port I) A) (hG : G.IsTierOne v)
+    (hinv : ∀ x, G.edge x v ↔ x = u ∨ x = p)
+    (houtv : ∀ y, G.edge v y ↔ y = h)
+    (houtp : ∀ y, G.edge p y ↔ y = v ∨ y = a)
+    (r : Port I → ℕ) (hr : ∀ x y, G.edge x y → r x < r y) (hva : r v < r a) :
+    Rooted.HeadMove G (G.withEdges (swapAfter G.edge)) := by
+  sorry
+
+end Port
+end HeadComponentsChallenge.Literal

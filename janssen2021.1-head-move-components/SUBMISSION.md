@@ -12,7 +12,7 @@ All compiler, kernel and runtime verification steps below remain to be run.
 | Comparator | `lean/palomar/HeadComponents/comparator.json` |
 | Metadata | `lean/palomar/HeadComponents/formalization.yaml` |
 | Paper | `docs/paper.pdf` |
-| Selected statement targets | 12 |
+| Selected statement targets | 23 |
 | Lean / Mathlib input tag | `v4.37.0-rc1` |
 | Mathlib commit | `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` |
 
@@ -45,12 +45,19 @@ task and has not run.
 
 ## Mathematical scope to retain at submission
 
-The 12 targets prove the explicit one-cycle-coordinate theorem. They do not
-formalize extraction from arbitrary DAGs, the graph-isomorphism correspondence,
-the raw target-arc exhaustion, Python implementations, quantitative path bounds,
-or higher-tier components. The paper and metadata disclose this boundary. The
-hand graph proof may support the mathematical network claim, but is not a
-kernel-checked raw-graph theorem.
+The 23 targets cover both the exact one-cycle-coordinate theorem and the stated
+literal-graph results: local-radius exhaustion, fresh-vertex surgery, and
+contextual split/swap realizations. The rooted graph model derives root
+reachability from degrees and its increasing ranking. The swap theorem retains
+its explicit frontier inequality. No target assumes a normal-form/move
+correspondence as a certificate field.
+
+Global arbitrary-DAG extraction, full graph-isomorphism correspondence, and
+derivation of the swap frontier condition from cycle coordinates remain outside
+the formalization. Python implementations, quantitative path bounds, counting
+formulas, and higher-tier components are also outside the targets. The paper and
+metadata retain these boundaries. The hand graph proof may support the complete
+mathematical first-tier claim, but is not a kernel-checked raw-graph classification.
 
 Rebuild the archive after any source or manuscript change:
 

@@ -22,18 +22,28 @@ The general question with two or more reticulations remains open.
 
 ## Paper and exact proof scope
 
-- [Five-page manuscript](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
+- [Draft manuscript](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
 - [Lean definitions](lean/HeadComponents/Defs.lean), [connectivity proof](lean/HeadComponents/Connectivity.lean),
-  and [non-plane exterior/signature theorem](lean/HeadComponents/Exterior.lean).
+  [non-plane exterior/signature theorem](lean/HeadComponents/Exterior.lean), and
+  [literal finite-graph operations](lean/HeadComponents/Literal.lean).
 - [Graph correspondence and precise boundary](docs/GraphBridge.md).
 - [Verification record](VERIFICATION.md) and [selection/literature notes](RESEARCH.md).
 
-**Lean is source-reviewed and uncompiled.** The numbered paper statements and the
-Lean targets concern the explicit cycle-coordinate model. The raw-DAG decomposition,
-its isomorphism correspondence, and the complete literal head-move case analysis
-have independent hand review and exhaustive finite checks, but are not formalized
-as Lean graph theorems. No kernel verification, runtime axiom audit, Comparator,
-NanoDa, independent human review, or Palomar acceptance is claimed.
+**Lean is source-reviewed and uncompiled.** The first six numbered paper results
+prove the explicit cycle-coordinate classification. Three additional results use
+literal graph edges: exact local-radius exhaustion, fresh-vertex subdivision and
+suppression, and legal contextual split/swap realizations. Actual neighbor
+conditions imply the patch representation; no certificate field assumes a desired
+move correspondence. The finite rooted-graph model proves root reachability and
+excludes directed cycles. Splits preserve all degrees and acyclicity; swaps retain
+an explicit pendant-frontier ranking hypothesis.
+
+Global extraction of the cycle decomposition, its full graph-isomorphism
+correspondence, and the swap ranking derived from that decomposition remain
+hand proofs, independently reviewed and checked through five taxa. The package
+is therefore **not a complete raw-graph Lean classification**. No kernel
+verification, runtime axiom audit, Comparator, NanoDa, independent human review,
+or Palomar acceptance is claimed.
 
 Exterior trees are quotiented by actual rooted-tree isomorphism. Their topology is
 retained; equal leaf sets alone do not make two exterior trees equivalent. The
@@ -56,8 +66,14 @@ replays every normalization trace.
 
 ```sh
 python3 checks/verify.py 2 3 4 5
+python3 checks/literal.py
 python3 lean/scripts/sync_sources.py --check
 ```
+
+The separate literal-surgery checker also passed 8,192 split contexts, 8,192
+swap contexts, all 144 acyclic six-vertex split backgrounds, 9,216 raw-radius
+checks, and 6,400 fresh-vertex surgery identities. It includes a valid first-tier
+counterexample showing why the unguarded swap statement would be false.
 
 These finite checks support the literal graph bridge. The induction in the proof
 draft is unrestricted in the number of leaves.
@@ -83,7 +99,7 @@ The [submission instructions](SUBMISSION.md) name the project, independent Chall
 matching Solution, comparator, metadata, and pending commands. The [standalone
 archive](submission.zip) has the complete project, manuscript, code, and license.
 
-The package has 12 selected targets. All source theorem headers and all definitions
+The package has 23 selected targets and 82 source theorem headers. All source theorem headers and all definitions
 match between the standalone Challenge and Solution. Intentional proof holes occur
 only in the Challenge. Lean/Mathlib are pinned to `v4.37.0-rc1`; the manifest pins
 Mathlib to an exact commit. The package follows the reference

@@ -51,12 +51,30 @@ Sources:
 Established in the source-reviewed Lean draft: guarded transfers, permutation
 simulation, terminating flattening, exact core connectivity for every label
 multiset, rooted-tree isomorphism of exterior subtrees, and the signature theorem.
-Hand-proved and independently reviewed: the literal one-reticulation graph
-decomposition and complete distance-1 target-arc case split. Exact finite checking
-of this bridge passed for all 3,056 networks through five taxa.
+The extension adds literal directed-edge operations with a genuinely fresh
+vertex, its removal/reuse bijection, exact local-radius exhaustion from raw
+reticulation neighborhoods, and concrete split/swap realizations. Every vertex's
+in/out degrees are preserved, root reachability follows from degrees and an
+increasing rank, and the resulting split and guarded swap are legal head moves.
+The graph patch is extracted from actual neighbor equations; no field assumes
+the desired coordinate correspondence.
+
+Hand-proved and independently reviewed: the global one-reticulation graph
+decomposition, uniqueness up to graph isomorphism, and extraction of the swap
+frontier ranking from the cycle decomposition. Exact finite checking of the
+complete bridge passed for all 3,056 networks through five taxa.
+
+The arbitrary-DAG extraction route was timeboxed after the literal local bridge.
+A complete proof would additionally construct the unique cycle and its disjoint
+pendant trees, prove an isomorphism with the full coordinate realization, and lift
+all coordinate paths with their label and exterior identifications. Merely putting
+that correspondence into a certificate field would not close the gap, so no such
+substitute was introduced. The swap frontier condition cannot simply be dropped:
+a valid first-tier graph whose other parent is the cycle top yields a directed
+cycle after the proposed swap; the independent checker includes this counterexample.
 
 Still open in this package: arbitrary reticulation number; exact shortest paths
-and component diameters; a kernel-checked raw-DAG bridge; compilation and all
+and component diameters; the remaining global raw-DAG bridge; compilation and all
 Palomar runtime checks. The catalogue question must remain **partial**.
 
 ## Further derivations, deliberately outside the numbered paper/Lean targets

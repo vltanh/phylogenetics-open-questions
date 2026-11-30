@@ -26,10 +26,11 @@ and a focus tree below the reticulation. Explicit local moves transfer trees
 between the lists, permute the pendant forest, and split every pendant tree
 into leaves. This proves connectivity of every fibre of the signature.
 The accompanying uncompiled Lean draft proves the classification in these
-precise cycle coordinates. The extraction of coordinates from raw directed
-graphs and the identification of all literal head moves are given as
-hand proofs and independently checked exhaustively through five taxa; they
-are not claimed to be kernel-verified.
+precise cycle coordinates. Additional raw-graph proofs establish exact local
+radius exhaustion, fresh-vertex surgery, and contextual split/swap
+realizations with explicit hypotheses. Global graph-to-coordinate extraction
+and its isomorphism correspondence remain hand proofs, independently checked
+through five taxa. No kernel verification is claimed.
 \end{abstract}
 
 \section{Question and statement}
@@ -234,6 +235,138 @@ This is exactly the two coordinates of the equality in
 Theorem~\ref{thm:main}.
 \end{proof}
 
+\section{Literal graph operations in the proof draft}\label{sec:literal}
+
+The additional module \texttt{Literal.lean} works with actual edge relations
+on finite vertex types. It does not include a field asserting that a graph
+has the desired coordinates or component invariant. A rooted graph records
+its edge relation, root, and optional vertex labels. Its tier-one predicate
+requires the binary degrees from Section~1, exactly one designated
+reticulation, distinct leaf labels, and a natural-number ranking strictly
+increasing along every arc. The labels used by the graph form its taxon
+set; the ambient label type need not be exhausted. The draft proves that
+every vertex is reachable from the root, by induction on this ranking:
+a non-root vertex has positive indegree and hence a predecessor of smaller
+rank. It also proves that a ranking excludes every nonempty directed
+closed walk.
+
+For an edge relation $F$, write $N_F^-(x)$ and $N_F^+(x)$ for its incoming
+and outgoing neighbor sets. Subdivision below means deleting the chosen
+ordered pair $(a,b)$ and inserting $(a,z),(z,b)$ at a fresh vertex $z$.
+This edge-set operation is defined for any pair; a legal head move also
+requires the target arc to be present.
+
+\begin{theorem}[Exact local-radius criterion]\label{thm:radius}
+Let $F$ be a directed edge relation with
+$N_F^-(v)=\{u,p\}$ and $N_F^+(v)=\{h\}$, where $u\ne v$ and $p\ne u$.
+Delete $(u,v)$ and subdivide $(a,b)$ by a fresh $z$, obtaining $F'$.
+Then the undirected distance from $v$ to $z$ in $F'$ is at most two if
+and only if
+\[
+ v=a\ \lor\ v=b\ \lor\ p=a\ \lor\ p=b\ \lor\ h=a\ \lor\ h=b.
+\]
+\end{theorem}
+\begin{proof}
+After deletion, the old head has exactly the undirected neighbors $p,h$.
+If $v$ is an endpoint of the target, it is adjacent to $z$. Otherwise,
+subdivision does not change the neighbors of $v$, and the neighbors of
+$z$ are precisely $a,b$. A path of length two therefore exists exactly
+when those two neighbor sets intersect. The source proof performs this
+case split on an actual fresh-vertex type.
+\end{proof}
+
+Define the reused-head edge operation
+\begin{align*}
+\mathcal H(F;u,v,p,h,a,b)
+={}&\bigl(F\setminus\{(u,v),(p,v),(v,h),(a,b)\}\bigr)\\
+ &\quad\cup\{(p,h),(u,v),(a,v),(v,b)\}.
+\end{align*}
+
+\begin{theorem}[Fresh-vertex surgery identity]\label{thm:surgery}
+Suppose $N_F^-(v)=\{u,p\}$, $N_F^+(v)=\{h\}$, and
+$u,p,h,a,b$ are all different from $v$.
+Perform the literal deletion, subdivision by $z$, suppression of $v$,
+and attachment of $(u,z)$. The map taking the old name $v$ to $z$ and
+fixing every other vertex is a bijection onto the resulting vertex set.
+Pulling back its edge relation along this bijection gives exactly
+$\mathcal H(F;u,v,p,h,a,b)$.
+\end{theorem}
+\begin{proof}
+The reused-vertex map is injective and its image is precisely the vertices
+other than the removed old head. Evaluate the resulting edge relation
+according as each endpoint is or is not $v$. When neither is $v$, the
+only changes are deletion of the target and the suppression shortcut
+$(p,h)$. Incoming arcs at the reused head are $(u,v),(a,v)$; its outgoing
+arc is $(v,b)$. The assumed old neighborhoods account for all removed
+arcs. These are equalities of edge relations, not assumptions about
+coordinate moves.
+\end{proof}
+
+For the following realization statement, use six distinct named vertices
+$u,p,v,h,a,b$ and an arbitrary finite set of other vertices. The named
+vertices are constructors of the Lean vertex type, so their distinctness
+is built into the representation. The background edge relation is arbitrary.
+The transformations are:
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+Operation & Old local arcs & New local arcs\\
+\midrule
+Split & $uv,pv,vh,ha,hb$ & $uv,ph,hv,ha,vb$\\
+Swap & $uv,pv,pa,vh$ & $uv,pv,ph,va$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $xy$ abbreviates $(x,y)$. For a split the background excludes arcs
+incident with $v,h$; for a swap it excludes arcs out of $p,v$ and arcs
+into $v$. These backgrounds are \emph{extracted} from the source graph
+by restriction, not supplied as an assumed correspondence.
+
+\begin{theorem}[Realization of local generators]\label{thm:realization}
+Let $G$ be a valid finite rooted binary graph with unique reticulation $v$,
+on the named vertex type just described.
+\begin{enumerate}
+\item If $N_G^-(v)=\{u,p\}$, $N_G^+(v)=\{h\}$,
+$N_G^-(h)=\{v\}$ and $N_G^+(h)=\{a,b\}$, the split row of the table is a
+legal literal distance-1 head move targeting $(h,b)$.
+\item If $N_G^-(v)=\{u,p\}$, $N_G^+(v)=\{h\}$ and
+$N_G^+(p)=\{v,a\}$, and there is a strictly increasing arc ranking $r$
+with $r(v)<r(a)$, the swap row is a legal literal distance-1 head move
+targeting $(p,a)$.
+\end{enumerate}
+Both operations preserve every vertex's indegree and outdegree, the
+root, and all labels. The split changes no arc whose source is outside
+$\{p,v,h\}$; the swap changes no arc whose source is outside $\{p,v\}$.
+\end{theorem}
+\begin{proof}
+Case analysis on the endpoints extracts the displayed patch from the
+stated raw neighborhoods. Theorem~\ref{thm:surgery} then proves equality
+with the literal head operation. The local-radius witnesses are
+$v,h,z$ and $v,p,z$, respectively. Incoming and outgoing neighbor sets
+before and after each edit have explicit permutation bijections, so
+all degrees are unchanged. For a split, exchange the old ranking values
+at $v,h$; all new arcs increase in this ranking. For a swap, retain $r$:
+the new arc $(v,a)$ uses the displayed extra inequality and $(p,h)$ uses
+$r(p)<r(v)<r(h)$. The degree and ranking conditions, together with the
+unchanged root and labels, prove validity of the result. The assertions
+about exterior edges follow directly from the changed source sets.
+\end{proof}
+
+The ranking hypothesis in the swap statement is substantive. For example,
+let a root lead to $p$, with arcs $p\to v$, $p\to a$, $a\to u$ and
+$u\to v$; give $a,u$ distinct pendant leaves and let $v$ lead to a third
+leaf. This is a valid first-tier network. Swapping toward $(p,a)$ creates
+the cycle $v\to a\to u\to v$. In the coordinate argument, this is the
+excluded case where $p$ is the cycle top. The new formal theorem therefore
+does not infer the frontier inequality from arbitrary tier-one degrees.
+
+These results close literal radius exhaustion, the fresh-vertex operation,
+and the displayed contextual realizations. They do not yet formalize
+extraction of the global cycle decomposition, the graph-isomorphism
+correspondence of full coordinates, or derivation of the swap ranking
+from that decomposition. The complete network interpretation of
+Theorem~\ref{thm:main} still uses those stated hand-proof steps.
+
 \section{Implementation, verification, and boundaries}
 
 The reference program \texttt{checks/classify.py} accepts literal edge
@@ -269,7 +402,7 @@ Taxa & Networks & Directed adjacencies & Components & Largest component\\
 \end{center}
 
 \paragraph{Exact formal scope.}
-The three Lean modules define actual binary-tree terms, the two side
+The coordinate Lean modules define actual binary-tree terms, the two side
 lists and focus, the guarded local rules, and finite undirected
 reachability. Non-plane exterior trees are quotients by recursively
 defined rooted-tree isomorphism; their topology is not replaced by their
@@ -277,11 +410,13 @@ leaf sets. The proof establishes permutation simulation, termination,
 core connectivity, and the exterior signature theorem without a
 connectivity hypothesis or a bound on the number of taxa.
 
-The numbered statements in this paper are these coordinate statements.
-The raw-graph extraction, uniqueness of the decomposition, complete
-head-move case split in Section 2, implementation complexity, and graph
-isomorphism canonicalization are hand arguments outside the Lean
-targets. The seven-move count is the displayed construction, not a
+The first six numbered statements use the coordinate model. Theorems
+\ref{thm:radius}--\ref{thm:realization} use the literal graph definitions
+of Section~\ref{sec:literal}; the proof of root reachability is also included.
+The global raw-graph extraction, uniqueness of the decomposition, derivation
+of the swap frontier condition, implementation complexity, and graph
+isomorphism canonicalization remain hand arguments outside the Lean targets.
+The seven-move count is the displayed construction, not a
 formal shortest-distance or path-length theorem. No exact diameter or
 general-tier characterization is claimed. The source files were reviewed
 independently by another agent but \emph{not compiled}; kernel checking,
@@ -298,6 +433,11 @@ Lemma~\ref{lem:flatten} & \texttt{flatten\_core}\\
 Theorem~\ref{thm:core} & \texttt{core\_connected\_iff}\\
 Theorem~\ref{thm:main} & \texttt{Network.connected\_iff}\\
 Corollary~\ref{cor:test} & \texttt{Network.signature\_test\_correct}\\
+Theorem~\ref{thm:radius} & \texttt{Literal.head\_target\_exhaustion}\\
+Theorem~\ref{thm:surgery} & \texttt{Literal.literal\_rewire\_eq}\\
+ & \texttt{Literal.reuse\_injective}, \texttt{Literal.reuse\_range}\\
+Theorem~\ref{thm:realization} & \texttt{Literal.Port.split\_from\_neighborhood}\\
+ & \texttt{Literal.Port.swap\_from\_neighborhood}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -307,9 +447,9 @@ The primary open extension is a component invariant for two or more
 reticulations. The one-reticulation proof relies on unique parent paths
 above the reticulation and ordinary trees at every side port. Neither
 fact remains true generally. Within the first tier, exact distances and
-optimal move sequences also remain open here. The graph-to-coordinate
-proof should be formalized before the package is described as a
-complete raw-graph Lean formalization.
+optimal move sequences also remain open here. The global graph-to-coordinate
+proof and its connection to the local realization theorems should be formalized
+before the package is described as a complete raw-graph Lean formalization.
 
 \begin{thebibliography}{9}
 \bibitem{Janssen}

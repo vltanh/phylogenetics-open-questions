@@ -15,6 +15,7 @@ public meta import Lean.DocString
 import all HeadComponents.Defs
 import all HeadComponents.Connectivity
 import all HeadComponents.Exterior
+import all HeadComponents.Literal
 import all HeadComponents.Solution
 
 /-!
@@ -71,7 +72,18 @@ meta def paperResults : List (String × Name) :=
    ("Target 9", ``HeadComponents.Tree.iso_taxa),
    ("Target 10", ``HeadComponents.Network.connected_iff),
    ("Target 11", ``HeadComponents.Network.connected_preserves_taxa),
-   ("Target 12", ``HeadComponents.Network.signature_test_correct)]
+   ("Target 12", ``HeadComponents.Network.signature_test_correct),
+   ("Target 13", ``HeadComponents.Literal.head_target_exhaustion),
+   ("Target 14", ``HeadComponents.Literal.reuse_injective),
+   ("Target 15", ``HeadComponents.Literal.reuse_range),
+   ("Target 16", ``HeadComponents.Literal.literal_rewire_eq),
+   ("Target 17", ``HeadComponents.Literal.Rooted.root_reaches),
+   ("Target 18", ``HeadComponents.Literal.Port.split_from_neighborhood),
+   ("Target 19", ``HeadComponents.Literal.Port.swap_from_neighborhood),
+   ("Target 20", ``HeadComponents.Literal.Port.split_degrees),
+   ("Target 21", ``HeadComponents.Literal.Port.swap_degrees),
+   ("Target 22", ``HeadComponents.Literal.Port.split_exterior),
+   ("Target 23", ``HeadComponents.Literal.Port.swap_exterior)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/PaperName/comparator.json`), as the Solution restates them. -/
@@ -87,7 +99,18 @@ meta def solutionResults : List Name :=
    ``HeadComponentsChallenge.Tree.iso_taxa,
    ``HeadComponentsChallenge.Network.connected_iff,
    ``HeadComponentsChallenge.Network.connected_preserves_taxa,
-   ``HeadComponentsChallenge.Network.signature_test_correct]
+   ``HeadComponentsChallenge.Network.signature_test_correct,
+   ``HeadComponentsChallenge.Literal.head_target_exhaustion,
+   ``HeadComponentsChallenge.Literal.reuse_injective,
+   ``HeadComponentsChallenge.Literal.reuse_range,
+   ``HeadComponentsChallenge.Literal.literal_rewire_eq,
+   ``HeadComponentsChallenge.Literal.Rooted.root_reaches,
+   ``HeadComponentsChallenge.Literal.Port.split_from_neighborhood,
+   ``HeadComponentsChallenge.Literal.Port.swap_from_neighborhood,
+   ``HeadComponentsChallenge.Literal.Port.split_degrees,
+   ``HeadComponentsChallenge.Literal.Port.swap_degrees,
+   ``HeadComponentsChallenge.Literal.Port.split_exterior,
+   ``HeadComponentsChallenge.Literal.Port.swap_exterior]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]

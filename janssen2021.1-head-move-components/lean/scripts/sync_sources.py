@@ -10,15 +10,21 @@ import json
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ['Defs', 'Connectivity', 'Exterior']
+MODULES = ['Defs', 'Connectivity', 'Exterior', 'Literal']
 TARGETS = [
     'local_taxa', 'reach_valid_iff', 'transfer_left', 'swap_top_left',
     'side_perm', 'packed_perm', 'flatten_core', 'core_connected_iff',
     'Tree.iso_taxa', 'Network.connected_iff',
     'Network.connected_preserves_taxa', 'Network.signature_test_correct',
+    'Literal.head_target_exhaustion', 'Literal.reuse_injective',
+    'Literal.reuse_range', 'Literal.literal_rewire_eq',
+    'Literal.Rooted.root_reaches',
+    'Literal.Port.split_from_neighborhood', 'Literal.Port.swap_from_neighborhood',
+    'Literal.Port.split_degrees', 'Literal.Port.swap_degrees',
+    'Literal.Port.split_exterior', 'Literal.Port.swap_exterior',
 ]
 DECL = re.compile(r'^(?:@\[[^\n]*\]\s*)?(?:private\s+)?theorem\s+(\w+)', re.M)
-NEXT = re.compile(r'^(?:/--|/-!|@\[|(?:private\s+)?(?:theorem|lemma|def|abbrev|inductive|structure|namespace|end)\b)', re.M)
+NEXT = re.compile(r'^(?:/--|/-!|@\[|(?:(?:private|noncomputable)\s+)?(?:theorem|lemma|def|abbrev|inductive|structure|namespace|end|instance)\b)', re.M)
 
 
 def proof_ranges(source):

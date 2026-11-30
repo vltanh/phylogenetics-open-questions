@@ -46,21 +46,47 @@ legal literal head move.
 
 ## What Lean proves
 
-The guarded local rewrite system, binary pendant trees, forest permutation
-simulation, flattening termination, full core-fibre connectivity, and equality
-of signatures as the complete component invariant. The exterior uses a quotient
-by recursively defined rooted-tree isomorphism, with preservation of its actual
-taxon multiset proved.
+The original coordinate library proves the guarded local rewrite system, binary
+pendant trees, forest permutations, flattening termination, full core-fibre
+connectivity, and equality of signatures as the complete component invariant.
+Exterior trees are quotiented by actual rooted-tree isomorphism.
+
+`Literal.lean` additionally defines actual edge relations, a fresh subdivision
+vertex, deletion of the old head, and a bijection reusing its name. It proves:
+
+1. The radius condition is equivalent to the target meeting `v`, its other
+   parent `p`, or child `h`, from the actual incoming/outgoing neighbor equations.
+2. The fresh-vertex procedure equals the stated delete/insert arc formula.
+3. Raw local neighbor equations imply the displayed split/swap patch; the patch
+   correspondence is derived, not assumed in a certificate field.
+4. Both patches preserve every in/out degree by explicit neighbor bijections.
+5. Splits preserve an increasing rank by exchanging the ranks at `v,h`. Swaps
+   preserve a rank when the explicit frontier inequality `r(v)<r(a)` holds.
+6. These operations are legal literal distance-1 head moves on finite rooted
+   binary tier-one graphs, with the root and labels unchanged. Edges sourced
+   outside the stated patch vertices are unchanged.
+7. The intrinsic degree and rank conditions imply root-to-every-vertex
+   reachability and exclude directed closed walks. Leaf labels are injective;
+   their actual image is the taxon set, with no ambient-label surjectivity claim.
 
 ## What is not yet a Lean theorem
 
-The arbitrary-DAG decomposition, its inverse up to graph isomorphism, and the
-raw local-target exhaustion above. They are hand proofs, independently reviewed
-and tested on all networks through five taxa. The source theorem named
-`Network.connected_iff` has the explicit cycle-normal-form type; it does not
-silently quantify over an undefined raw graph type. A full raw-graph Lean claim
-requires formalizing this bridge. The Python classifier and its runtime also
-remain outside Lean. No path-length theorem is claimed merely from `Reach`.
+The arbitrary-DAG cycle decomposition, its inverse up to full graph isomorphism,
+and the swap frontier rank extracted from this decomposition remain hand proofs.
+In particular, no Lean theorem yet lifts the whole coordinate reachability proof
+to arbitrary raw network graphs. These are independently reviewed and tested on
+all networks through five taxa. `Network.connected_iff` still has the explicit
+cycle-normal-form type. The additional graph theorems have their own concrete
+raw edge types and stated hypotheses; they do not silently enlarge its scope.
+
+The swap rank hypothesis is necessary at this level of generality. When the
+other parent `p` is the cycle top, the apparent side target can lie on the other
+arm and produce a directed cycle. `checks/literal.py` includes a valid first-tier
+counterexample. Deriving the appropriate frontier from the global cycle
+structure is part of the remaining bridge.
+
+The Python classifier and its runtime also remain outside Lean. No general
+path-length theorem or counting theorem is claimed merely from `Reach`.
 
 ## Independent finite validation
 
