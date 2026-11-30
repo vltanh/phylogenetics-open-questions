@@ -61,7 +61,7 @@ theorem geom_comp (r u z : ℝ) (hr : 0 ≤ r) (hu : 0 ≤ u) (hz : z ≤ 1) :
         (z / (1 + u * (1 - z))) / (1 + r * (1 - geom u z)) := rfl
     _ = z / ((1 + r * (1 - geom u z)) * (1 + u * (1 - z))) := by
       field_simp [ne_of_gt h1, ne_of_gt h2] <;> ring
-    _ = geom (r + u + r * u) z := by rw [hprod]; rfl
+    _ = geom (r + u + r * u) z := by rw [hprod] <;> rfl
 
 theorem thin_geom (r p y : ℝ) (hr : 0 ≤ r) (hp : 0 ≤ p) (hy : y ≤ 1) :
     geom r (1 - p + p * y) - geom r (1 - p) =
