@@ -41,6 +41,8 @@ is made.
   and [verification record](VERIFICATION.md).
 - [Prior-work and selection audit](research/selection.md), [status](STATUS.md),
   and [submission instructions](SUBMISSION.md).
+- [Stopped sparse-dual optimizer route](research/neighbor-dual-stopping.md), with
+  exact finite checks, benchmark source and preserved unsuccessful cases.
 - [Palomar archive](palomar-submission.zip), [source manifest](SOURCE_MANIFEST.json),
   and [archive checksum](palomar-submission.sha256).
 

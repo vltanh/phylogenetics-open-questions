@@ -4,6 +4,11 @@ Date: November 29, 2026 (America/Chicago). This is an audit and stopping record,
 resolved a listed question. No new question directory or PR was created for
 these routes.
 
+The subsequent sparse-dual optimization attempt for NeighborNet is recorded
+separately in [neighbor-dual-stopping.md](neighbor-dual-stopping.md). It establishes
+constant-size coordinate updates and preserves diagnostic benchmark failures,
+but does not claim a generally faster optimizer.
+
 ## Repository exclusion check
 
 The parent audit covered current directories, all fetched remote branches,
