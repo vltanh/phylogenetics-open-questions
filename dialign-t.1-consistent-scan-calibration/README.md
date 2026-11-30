@@ -1,5 +1,7 @@
 # DIALIGN-T: a calibrated scan objective for consistent fragments
 
+**Result status: Partial.** See [STATUS.md](STATUS.md) for the established result, unresolved part of the original question, and decision to move on.
+
 Question **`dialign-t.1` (Subramanian et al., 2005)** asks for a segment-alignment objective that accounts for consistency when estimating random occurrence. This package gives a constructive, certified answer under an explicit iid null model, together with an exact algorithm and an unrestricted exact-tail hardness boundary.
 
 The source's fragment probability scans entire random sequences. The result therefore handles both the number of compatible placements and the dependence of comparisons that reuse residue letters. It proposes a primitive-comparison statistic and calibrates its full tail; it does not silently retain the original sum of nonlinear fragment weights.
