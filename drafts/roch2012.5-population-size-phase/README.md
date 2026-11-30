@@ -22,11 +22,11 @@ The [paper](docs/paper.pdf) contains the model, exact MGF derivation, complete f
 
 ## Proof and verification boundary
 
-Every numbered **deterministic** theorem in the manuscript has a complete Lean proof draft using exactly the displayed MGF, its removable value, its infimum, and the known plurality coefficient. No optimizer, derivative sign, asymptotic expansion, or desired comparison is assumed in the phase proofs. Definitions import only Mathlib.
+Every numbered **deterministic** theorem in the manuscript has a Lean proof using exactly the displayed MGF, its removable value, its infimum, and the known plurality coefficient. No optimizer, derivative sign, asymptotic expansion, or desired comparison is assumed in the phase proofs. Definitions import only Mathlib.
 
 The actual MSC conditioning calculation, elementary integration, and standard Cramér theorem translating the coefficients into probabilistic error exponents are explicit paper-level foundations. There is no Lean construction of the continuous-time probability space. The rational interval program is independently checked but is not formally refined to Lean.
 
-**Lean sources are source-reviewed and uncompiled.** No elaboration, kernel verification, runtime axiom audit, Comparator, or NanoDa result is claimed. The proof library and Solution contain no admissions or added axioms; Challenge has exactly its 11 intentional theorem holes. This is prepared for Palomar checking, not submitted or accepted.
+The pinned Lean build passed. All 11 library theorems and their 11 Solution counterparts passed the local axiom audit using only the permitted axioms. The independent Challenge has 11 intentional target holes. Comparator and NanoDa validation are pending.
 
 ## Reproduce
 
@@ -40,14 +40,13 @@ python checks/certified.py 3 4 --steps 48 --bits 256
 
 The independent mathematical checks cover 84 MGF/derivative interval pairs, 24 direct integrals of the conditional genealogy law, 18 minimizer enclosures, 17 phase settings, four exact boundary-polynomial inequalities and 11 exact checks of the finite reversal witness. These finite checks support the implementation; the unbounded phase theorem follows from the mathematical proofs. See [VERIFICATION.md](VERIFICATION.md) for completed checks and the remaining formal verification boundary.
 
-Future formal checks, deliberately not run in this task:
+To reproduce the local formal checks, run the following commands.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/PopulationPhase/comparator.json
 ```
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`, with the exact dependency manifest. Compile the manuscript with a standard LaTeX distribution:
@@ -78,9 +77,9 @@ The earlier GLASS multiple-allele sampling package in PR #47 is distinct and was
 ## Package
 
 - `docs/`: draft paper and source.
-- `lean/PopulationPhase/`: canonical definitions and complete proof drafts.
+- `lean/PopulationPhase/`: canonical definitions and proofs.
 - `lean/palomar/PopulationPhase/`: 11 independent Challenge/Solution targets, Comparator configuration, official v0.4 metadata.
-- `lean/scripts/Audit.lean`: future axiom-audit commands.
+- `lean/scripts/Audit.lean`: library axiom-audit commands.
 - `checks/`: mathematical checks, exact-rational evaluator, package validation and deterministic packaging.
 - `submission.zip`: self-contained project source archive; the project path inside it is `roch2012.5-population-size-phase/lean`.
 - `MANIFEST.sha256` and `submission.sha256`: source and archive hashes.

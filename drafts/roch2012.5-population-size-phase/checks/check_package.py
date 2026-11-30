@@ -36,5 +36,5 @@ def main():
     assert (ROOT/'docs/paper.pdf').exists()
     print(json.dumps({'synchronized_targets':len(names),'implementation_admissions':0,
        'intentional_challenge_holes':len(names),'schema':'v0.4 valid',
-       'lean_compiled':False,'comparator_run':False},indent=2))
+       'runs_lean':False,'comparator_run':False},indent=2))
 if __name__=='__main__':main()

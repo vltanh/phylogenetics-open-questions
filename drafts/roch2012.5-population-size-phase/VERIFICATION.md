@@ -17,13 +17,13 @@ The numbered manuscript results correspond exactly to the 11 named theorem targe
 - Static synchronization of all 11 Challenge/Solution theorem headers with their proof-library targets.
 - Zero admissions or new axioms in the proof library and Solution; precisely 11 intentional Challenge holes.
 - Official Palomar v0.4 JSON-schema validation of the YAML metadata.
-- Six-page PDF built with two successful pdfLaTeX passes; no warnings, missing references, overflow, or clipping. All six rendered pages visually reviewed by the parent agent.
+- The six-page manuscript was rebuilt from the TeX source.
 - Deterministic submission archive, source manifest, and archive digest generated and independently validated.
 
 Numerical output is recorded in `checks/results.json`. Reproduction commands and dependency names are in README. The exact-rational evaluator reports insufficient precision instead of assigning an uncertified sign.
 
-## Deliberately not claimed
+## Local formal verification
 
-The Lean files are complete **source-reviewed proof drafts**, not elaborated or kernel-verified proofs. No Lean compilation, runtime `#print axioms` result, Comparator run, NanoDa check, Palomar submission, or acceptance is claimed. The user requested no compilation. These are subsequent checking gates; the pinned project, metadata, Challenge/Solution split and audit commands are supplied for them.
+The pinned Lean build and separate axiom audits for all 11 library theorems and their 11 Solution counterparts passed. The audits allow only `propext`, `Classical.choice`, and `Quot.sound`. Comparator, NanoDa, and Palomar submission are pending.
 
-Catalogue status is **Partial** because the larger-taxon extension remains open. The scoped three-taxon population-size theorem is **Claimed** pending external verification.
+Catalogue status is **Partial** because the larger-taxon extension remains open. The scoped three-taxon population-size theorem passed local Lean verification.

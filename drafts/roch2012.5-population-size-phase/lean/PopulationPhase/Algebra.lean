@@ -135,13 +135,12 @@ lemma exp_decay_bound {c d x : ℝ} (hc : 0 < c)
     apply Real.exp_le_exp.mpr
     linarith
   have hv : Real.exp (-Real.log (6 * c)) = 1 / (6 * c) := by
-    rw [Real.exp_neg, Real.exp_log (by positivity)]
-    rfl
+    rw [Real.exp_neg, Real.exp_log (by positivity), one_div]
   rw [hv] at he
   calc
     c * Real.exp (-d * x) ≤ c * (1 / (6 * c)) :=
       mul_le_mul_of_nonneg_left he hc.le
-    _ = 1 / 6 := by field_simp [hc.ne']; ring
+    _ = 1 / 6 := by field_simp [hc.ne']
 
 lemma coefficient_order_exponent {θ x : ℝ} (hθ : 0 ≤ θ) (hx : 0 ≤ x)
     (h : steacCoefficient θ x < plurality (survival θ x)) :

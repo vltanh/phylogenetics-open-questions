@@ -4,17 +4,10 @@ noncomputable section
 
 namespace PopulationPhase
 
-lemma exp_small_bound : Real.exp (1 / 64 : ℝ) < 17 / 16 := by
-  by_contra h
-  have hp := pow_le_pow_left₀ (show (0 : ℝ) ≤ 17 / 16 by norm_num)
-    (le_of_not_gt h) 64
-  have he : Real.exp (1 / 64 : ℝ) ^ 64 = Real.exp 1 := by
-    rw [← Real.exp_natCast_mul]
-    congr 1
-    norm_num
-  rw [he] at hp
-  have hn : (3 : ℝ) < (17 / 16 : ℝ) ^ 64 := by norm_num
-  linarith [Real.exp_one_lt_three]
+lemma exp_small_bound : Real.exp (1 / 64 : ℝ) < 17 / 16 := calc
+  Real.exp (1 / 64 : ℝ) < 1 / (1 - (1 / 64 : ℝ)) :=
+    Real.exp_bound_div_one_sub_of_interval' (by norm_num) (by norm_num)
+  _ < (17 / 16 : ℝ) := by norm_num
 
 lemma exp_polynomial_lower {x : ℝ} (hx : 0 ≤ x) : x ^ 4 / 256 ≤ Real.exp x := by
   have hb : x / 4 ≤ Real.exp (x / 4) := by linarith [Real.add_one_le_exp (x / 4)]
