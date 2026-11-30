@@ -13,8 +13,11 @@ def Optimal {X : Type*} (f : X → ℕ) (n : ℕ) : Prop :=
 
 structure Ladder (r : ℕ) where
   root : Bool
-  p q : Fin (r+1) → Bool
-  u v h : Fin r → Bool
+  p : Fin (r + 1) → Bool
+  q : Fin (r + 1) → Bool
+  u : Fin r → Bool
+  v : Fin r → Bool
+  h : Fin r → Bool
 
 def rootCost {r : ℕ} (x : Ladder r) :=
   d false (x.p 0) + d (x.p 0) x.root +

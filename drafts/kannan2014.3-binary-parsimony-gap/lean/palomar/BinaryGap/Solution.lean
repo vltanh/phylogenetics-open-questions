@@ -13,16 +13,17 @@ theorem pointwise_gap {r : ℕ} (c : ℕ) (a b : Fin r → ℕ)
     apply Finset.sum_le_sum
     intro i _
     exact (min_le_left _ _).trans (Nat.le_add_right _ _)
-  have h₂ : (∑ i, (a i + b i)) ≤ ∑ i, (min (a i) (b i) + 1) := by
-    apply Finset.sum_le_sum
-    intro i _
-    have h := ha i
-    have h' := hb i
-    by_cases hh : a i ≤ b i
-    · rw [min_eq_left hh]; omega
-    · rw [min_eq_right (by omega : b i ≤ a i)]; omega
-  rw [Finset.sum_add_distrib] at h₂
-  simp at h₂
+  have h₂ : (∑ i, (a i + b i)) ≤ (∑ i, min (a i) (b i)) + r := by
+    calc
+      _ ≤ ∑ i, (min (a i) (b i) + 1) := by
+        apply Finset.sum_le_sum
+        intro i _
+        have h := ha i
+        have h' := hb i
+        by_cases hh : a i ≤ b i
+        · rw [min_eq_left hh]; omega
+        · rw [min_eq_right (by omega : b i ≤ a i)]; omega
+      _ = _ := by simp [Finset.sum_add_distrib]
   omega
 
 theorem optimal_gap {r : ℕ} {X : Type*} (c : X → ℕ) (a b : X → Fin r → ℕ)
@@ -35,9 +36,9 @@ theorem optimal_gap {r : ℕ} {X : Type*} (c : X → ℕ) (a b : X → Fin r →
   obtain ⟨⟨y, hy⟩, hymin⟩ := hS
   have h₁ := (pointwise_gap (c x) (a x) (b x) (ha x) (hb x)).1
   have h₂ := (pointwise_gap (c y) (a y) (b y) (ha y) (hb y)).2
-  have h₃ := hymin x
-  have h₄ := hxmin y
-  omega
+  change soft (c y) (a y) (b y) = S at hy
+  refine ⟨((hymin x).trans h₁).trans_eq hx, ?_⟩
+  simpa only [hy] using (hxmin y).trans h₂
 
 theorem root_path (p z q : Bool) :
     1 ≤ d false p + d p z + d z q + d q true := by
@@ -74,7 +75,7 @@ theorem sharp_ladder (r : ℕ) :
         omega
       rw [Finset.sum_add_distrib] at hsum
       simp at hsum
-      unfold ladderHard hard fixedCost
+      simp only [ladderHard, hard, fixedCost]
       omega
 
 theorem small_certificate : ∀ (z p q u1 u2 v1 v2 h1 h2 : Bool),
