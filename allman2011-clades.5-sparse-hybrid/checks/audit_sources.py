@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Static checks only. Never claims Lean compilation or kernel acceptance."""
+import json, re, subprocess, sys
+from pathlib import Path
+R = Path(__file__).resolve().parents[1]
+subprocess.run([sys.executable, str(R / 'lean/scripts/sync_package.py'), '--check'], check=True)
+source = list((R / 'lean/SparseClades').glob('*.lean')) + [R / 'lean/palomar/SparseClades/Solution.lean']
+for p in source:
+    s = p.read_text()
+    # Strip comments so documentation can state verification limits normally.
+    s = re.sub(r'/\-.*?\-/', '', s, flags=re.S)
+    s = re.sub(r'--[^\n]*', '', s)
+    assert not re.search(r'\b(sorry|admit|axiom|unsafe|native_decide)\b', s), p
+challenge = (R / 'lean/palomar/SparseClades/Challenge.lean').read_text()
+assert challenge.splitlines()[0] == 'import Mathlib'
+assert len(re.findall(r'\bsorry\b', challenge)) == 33
+defs = (R / 'lean/SparseClades/Defs.lean').read_text()
+explicit = re.findall(r'(?m)^(?:noncomputable\s+)?def\s+(\w+)\b', defs)
+assert len(explicit) == 22
+# Every actual field of the sole shared structure is included as a projection.
+assert re.findall(r'(?m)^structure\s+(\w+)', defs) == ['CladeTree']
+structure_block = defs.split('structure CladeTree', 1)[1].split('\ndef universeClades', 1)[0]
+fields = re.findall(r'(?m)^  (\w+)\s*:', structure_block)
+assert fields == ['clades', 'nontrivial', 'compatible']
+projections = ['CladeTree.' + name for name in fields]
+expected_definitions = ['SparseCladesChallenge.' + name for name in explicit + projections]
+comparator = json.loads((R / 'lean/palomar/SparseClades/comparator.json').read_text())
+assert comparator['definition_names'] == expected_definitions
+assert len(set(expected_definitions)) == 25
+manifest = json.loads((R / 'lean/lake-manifest.json').read_text())
+assert manifest['name'] == 'SparseClades'
+assert all(re.fullmatch(r'[0-9a-f]{40}', p['rev']) for p in manifest['packages'])
+assert (R / 'lean/lean-toolchain').read_text().strip() == 'leanprover/lean4:v4.37.0-rc1'
+receipt = {'status': 'source-reviewed, uncompiled', 'targets': 33,
+           'literal_definition_and_header_sync': True,
+           'comparator_explicit_definitions': len(explicit),
+           'comparator_structure_projections': len(projections),
+           'comparator_definition_inventory': expected_definitions,
+           'proof_source_admissions': 0, 'custom_axioms': 0,
+           'intentional_challenge_holes': 33, 'pins': 'checked',
+           'lean_compiled': False, 'kernel_checked': False,
+           'comparator_run': False, 'nanoda_run': False,
+           'external_submission': False}
+(R / 'checks/source-audit.json').write_text(json.dumps(receipt, indent=2) + '\n')
+print(json.dumps(receipt, indent=2))
