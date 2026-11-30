@@ -1,5 +1,7 @@
 # Three random characters can defeat a complete homoplasy-free signal
 
+**Status: Partial.** The high-probability obstruction is proved for trees built from balanced pendant quartets. The original arbitrary-tree statement remains open.
+
 Partial progress on **`scotland2015.2`**, Scotland and Steel's 2015 request for a
 high-probability result about maximum parsimony under homoplasy-free signal plus
 saturated noise.

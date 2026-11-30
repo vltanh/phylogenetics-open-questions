@@ -1,5 +1,7 @@
 # Verification record
 
+**Status: Partial.** The high-probability obstruction is proved for trees built from balanced pendant quartets. The original arbitrary-tree statement remains open.
+
 Status: source-reviewed uncompiled research draft, 29 November 2026.
 
 ## Completed
@@ -56,3 +58,10 @@ and the explicit canonical characters. Arbitrary macro characters are allowed;
 choosing all backbone-edge split characters supplies the homoplasy-free
 specialization. The target question remains **partial**, because arbitrary
 original shapes and the disappearance of every original split are not proved.
+
+## Explicit status revision
+
+The continuation marks this question **Partial** in the README, manuscript and PR.
+The mathematical statements and Lean source are unchanged. The PDF was rebuilt
+and all rendered pages were inspected after adding the visible status label.
+The archive was regenerated and checked byte-for-byte before publication.
