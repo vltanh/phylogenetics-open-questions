@@ -5,8 +5,8 @@ tree of height `n`, identical channel retention `theta` on every edge, exact
 leaf states, literal Fitch intersections/unions, and uniform root tie breaking.
 The final theorem quantifies over every natural height, including zero.
 
-There are eight numbered theorem/proposition/lemma statements in the manuscript.
-The independent Palomar interface exposes 21 targets covering them and their
+There are twelve numbered theorem/proposition/lemma/corollary statements in the manuscript.
+The independent Palomar interface exposes 26 targets covering them and their
 probability-model prerequisites.
 
 | Paper statement | Lean declarations | Correspondence |
@@ -19,6 +19,10 @@ probability-model prerequisites.
 | Lemma 6: finite perturbation bound | `next_close`, `iterate_close`, `blind_close` | Supremum coordinate distance grows by at most `32^K`; removing the signal initially changes the message by at most `L`. |
 | Lemma 7: local signal growth | `local_signal_growth`, `local_signal_nondecrease` | Quantified lower bound `(theta*kappa - 20*epsilon)L`, with the stated neighborhood and small-signal hypotheses. |
 | Lemma 8: elementary persistence | `scalar_persistence_explicit` | The explicit positive bound `min(M^K L_0, M delta)` under the paper's multiplicative and small-signal conditions. |
+| Proposition 9: exact finite certificate | `Tube.certificate_valid` | Checks all 117 rational frames, transitions and accuracy bounds; generic `PolynomialBox.normalized_certificate` proves the coefficient test sound for every real box input. |
+| Theorem 10: interval accuracy | `parameter_interval_accuracy` | Only interval membership and natural height are hypotheses. The literal actual trajectory is proved to stay in the certified successive frames. |
+| Corollary 11: rational sufficient condition | `rational_reconstruction` | For every `19/25 <=theta <=1`, proves a positive advantage at every height by combining the interval theorem and the algebraic theorem. |
+| Corollary 12: below-boundary and critical reconstruction | `linear_boundary_not_necessary`, `critical_accuracy` | Exact algebraic isolation gives `80/61 <kappa <25/19`; the left endpoint is below linear criticality and the old critical point is in the certified interval. |
 
 ## The bridge to exact observations
 
@@ -48,5 +52,23 @@ Implementation and Solution source must contain no admitted proofs or added
 axioms; the independent Challenge intentionally contains proof placeholders.
 Statement synchronization and source scans do not replace kernel verification.
 
-No converse, critical-case theorem, arbitrary-weight theorem, irregular-cutset
-theorem, or convergence theorem is represented as established by this package.
+The critical equality case at the linear boundary is now covered. No true
+sharp global threshold, below-transition nonreconstruction theorem,
+arbitrary-weight theorem, irregular-cutset theorem or convergence theorem
+is represented as established.
+
+## Continuation certificate correspondence
+
+`TubeDefs` translates the same four normalized coordinates into executable
+rational list polynomials. `eval_nextPolys` and `eval_transformedPolys` prove
+their real evaluations agree exactly with the stochastic recurrence.
+`PolynomialBox` proves normalization preserves evaluation and that the sum of
+absolute weighted coefficients bounds every real point in the box.
+
+`TubeData` contains exactly the rational data in `checks/tube_certificate.json`;
+`sync_tube_data.py --check` compares them byte-for-byte after deterministic
+serialization. `certificate_valid` is a finite decidable arithmetic proof
+script, not a new axiom or an external-oracle assumption. The generic
+soundness proof and induction in `certified_trajectory` connect its result to
+the actual all-height orbit. The Lean proof script remains unexecuted; the
+independent Python fraction checker has executed all certificate checks.

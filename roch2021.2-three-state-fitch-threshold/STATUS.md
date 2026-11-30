@@ -1,34 +1,35 @@
 # Status
 
 - **Original question `roch2021.2`: Partial.**
-- **Uniform three-state, equal-edge reconstruction theorem: Claimed.**
-- **Formal proof status: source-reviewed, uncompiled draft.**
+- **Restricted all-height reconstruction theorems: Claimed.**
+- **Lean: mathematically and source-reviewed, uncompiled proof drafts.**
 
-## Established in the draft
+## Established
 
-For the complete binary tree at every height, the same symmetric three-state
-channel on each edge, exact leaf observations, and ordinary Fitch merging with
-uniform final ties, the draft proves
+For exact observations on complete binary trees, identical three-state
+symmetric edge channels and ordinary Fitch merging with uniform root ties:
 
-```
-theta * kappa > 1  ==>  exists eta > 0, forall n, RA_n(theta) >= 1/3 + eta.
-```
+1. Every `theta` in `[19/25,61/80]` has accuracy at least `9/20` at every height.
+2. Every `theta >=19/25` up to 1 has a positive accuracy advantage bounded away
+   from chance over all heights. Equivalently, conservation `q >=21/25` suffices.
+3. Linear instability is not necessary: at `theta=19/25`, `theta*kappa<1`
+   but the explicit advantage holds.
+4. At the old linear critical point `theta=1/kappa`, accuracy is also at least
+   `9/20` at every height.
 
-The constant `kappa` is algebraically specified and approximately
-`1.3116469401706352`. The proof includes the literal seven-set probability
-recurrence, an invariant region, uniform blind attraction, and the finite-time
-persistence argument needed to reach the all-height conclusion.
+The explicit 45% lower bound is restricted to the certified interval. The
+result for larger theta uses the prior algebraic sufficient theorem and gives
+an existential positive advantage. No monotonicity claim is assumed.
 
-## Remaining questions
+## Remaining
 
-1. Nonreconstruction at or below `theta_star = 1/kappa`, including equality.
-2. Convergence or full classification of the informative orbit.
-3. Other alphabet sizes, unequal edge channels, and arbitrary cutsets or trees.
-4. Lean elaboration and kernel replay, the executed axiom audit, Comparator,
-   NanoDa, and specialist review.
+- The true sharp global boundary and nonreconstruction below it.
+- Convergence or full classification of informative orbits.
+- Other alphabet sizes, unequal edges and arbitrary cutsets or tree shapes.
+- Lean elaboration/kernel replay, executed axiom checks, Comparator, NanoDa
+  and specialist review.
 
-Accordingly, `theta_star` is a sufficient boundary and the linear instability
-value in this model. The draft does not claim an exact global phase transition.
-Prior multistate recurrences and numerical thresholds are credited to Yang et
-al.; the repository's previous two-state and other multistate questions are
-separate work.
+The continuation closes the equality case at the *linear* boundary and proves
+that boundary is not the global transition. The original wider question
+remains Partial. Prior recurrences and numerical observations are credited
+to Yang et al.; no external submission or acceptance is claimed.

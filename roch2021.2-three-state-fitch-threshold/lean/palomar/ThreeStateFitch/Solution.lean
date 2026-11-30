@@ -1,8 +1,8 @@
-import ThreeStateFitch.Main
+import ThreeStateFitch.Strengthened
 
 
 namespace ThreeStateFitchChallenge
-open ThreeStateFitch
+open ThreeStateFitch ThreeStateFitch.Tube
 noncomputable section
 
 /-- Proposition 2: literal set operation. -/
@@ -132,6 +132,33 @@ theorem three_state_reconstruction {r w θ : ℝ} (hs : equilibriumData r w)
     (hθ : 0 < θ) (hθ' : θ ≤ 1) (hcritical : 1 < θ*multiplier r w) :
     ∃ η > 0, ∀ n, 1/3+η ≤ accuracy (treeLaw θ n) := by
   exact ThreeStateFitch.three_state_reconstruction hs hθ hθ' hcritical
+
+/-- Proposition 9: finite exact parameter-tube certificate. -/
+theorem certificate_valid : Certificate basis inverseBasis frames := by
+  exact ThreeStateFitch.Tube.certificate_valid
+
+/-- Theorem 10: explicit accuracy below and across linear criticality. -/
+theorem parameter_interval_accuracy {θ : ℝ}
+    (hlo : 19/25 ≤ θ) (hhi : θ ≤ 61/80) (n : ℕ) :
+    (9/20:ℝ) ≤ accuracy (treeLaw θ n) := by
+  exact ThreeStateFitch.parameter_interval_accuracy hlo hhi n
+
+/-- Corollary 11: rational sufficient condition. -/
+theorem rational_reconstruction {θ : ℝ}
+    (hlo : 19/25 ≤ θ) (hhi : θ ≤ 1) :
+    ∃ η > 0, ∀ n, 1/3+η ≤ accuracy (treeLaw θ n) := by
+  exact ThreeStateFitch.rational_reconstruction hlo hhi
+
+/-- Corollary 12: linear instability is not necessary. -/
+theorem linear_boundary_not_necessary {r w : ℝ} (hs : equilibriumData r w) :
+    (19/25:ℝ)*multiplier r w < 1 ∧
+      ∀ n, (9/20:ℝ) ≤ accuracy (treeLaw (19/25) n) := by
+  exact ThreeStateFitch.linear_boundary_not_necessary hs
+
+/-- Corollary 12: reconstruction at linear criticality. -/
+theorem critical_accuracy {r w : ℝ} (hs : equilibriumData r w) (n : ℕ) :
+    (9/20:ℝ) ≤ accuracy (treeLaw (1/multiplier r w) n) := by
+  exact ThreeStateFitch.critical_accuracy hs n
 
 end
 end ThreeStateFitchChallenge

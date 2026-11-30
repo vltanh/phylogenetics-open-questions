@@ -36,8 +36,9 @@ contraction, the `32` perturbation constant, local signal growth, and the scalar
 barrier. It found no mathematical or scope blocker in the claimed theorem.
 This is internal source review, not external human peer review.
 
-The seven-page manuscript PDF was rendered and visually reviewed by the
-coordinating agent. Paper and Lean statement scopes were compared directly.
+The initial seven-page manuscript and the updated nine-page manuscript were
+rendered and visually reviewed by the coordinating agent. Paper and Lean
+statement scopes were compared directly.
 
 ## Reproduction
 
@@ -46,13 +47,15 @@ From the question directory:
 ```bash
 python3 -m pip install -r checks/requirements.txt
 python3 checks/verify.py
+python3 checks/check_tube.py
+python3 lean/scripts/sync_tube_data.py --check
 python3 lean/scripts/sync_submission.py --check
 python3 checks/make_submission.py
 python3 checks/check_package.py
 ```
 
 The source-sync command compares the independent Challenge definitions and
-21 paired target statements with implementation source and scans for admission
+26 paired target statements with implementation source and scans for admission
 tokens. The package commands construct the deterministic archive and check the
 metadata schema, source synchronization, and manifest/archive consistency.
 See `SUBMISSION.md` for the separate Lean/Palomar workflow. Lean and Mathlib are
@@ -64,3 +67,19 @@ Lean compilation, kernel replay, execution of `#print axioms`, Comparator,
 NanoDa, external Palomar submission, acceptance, and human peer review were
 not performed. Admission-free source is not a claim of successful elaboration
 or of an executed axiom audit.
+
+## Strengthening: exact parameter tube
+
+`checks/check_tube.py` uses only Python's standard library and exact fractions.
+It checked 117 frames, 468 coordinate transition inequalities, 32 inverse-matrix
+identities and 117 accuracy inequalities. The actual leaf orbit is certified
+to enter the invariant parameter tube at height 116. Its minimum frame accuracy
+bound is greater than 0.45636748, proving the clean bound 9/20 for every height
+and every theta in [19/25,61/80]. The largest invariant coefficient-bound ratio
+is below 0.997719. Exact fractions, not these displayed decimals, determine
+acceptance. The checked output is `checks/tube_results.json`.
+
+The generic polynomial soundness module, exact algebraic isolation and model
+bridge have source proof drafts. The parent reviewed the continuation.
+The additional finite `decide` proof has not been executed by Lean; the Python
+certificate check is not described as kernel certification.

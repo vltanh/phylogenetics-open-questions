@@ -38,8 +38,15 @@ three-state sufficient boundary together with the full route from its unstable
 signal direction to an accuracy advantage bounded away from zero at every
 height for actual exact-leaf observations.
 
-The original broad question is **Partial**. There is no claimed sharp global
-threshold, below-boundary impossibility theorem, equality-case resolution,
-unequal-edge theorem, arbitrary-cutset extension, or larger-alphabet theorem.
-The restricted all-height reconstruction theorem is **Claimed**, with a
-mathematically and source-reviewed but uncompiled Lean proof draft.
+The continuation rechecked the Roch/Wang discussion and the Yang et al.
+complete-tree section. Searches for three-state Fitch/parsimony thresholds
+again found no exact proof of the specific interval theorem supplied here.
+Results about optimal reconstruction from all observations do not by
+themselves settle the accuracy of the fixed Fitch estimator.
+
+The original broad question is **Partial**. The strengthened draft now proves
+an explicit all-height advantage throughout `[19/25,61/80]`, including the
+linear critical point, and shows linear instability is not necessary.
+It does not identify the true global phase boundary or prove unequal-edge,
+arbitrary-cutset or larger-alphabet results. The restricted theorems are
+**Claimed**, with mathematically and source-reviewed but uncompiled Lean drafts.

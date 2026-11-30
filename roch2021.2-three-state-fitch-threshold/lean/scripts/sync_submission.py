@@ -28,6 +28,11 @@ TARGETS=[
  ('scalar_persistence_explicit','Persistence','L K m δ hm hm1 hδ hzero hstep hsmall','Lemma 8: scalar persistence'),
  ('uniform_signal','Main','hs hθ hθ\' hcritical','Theorem 1 proof: uniform signal'),
  ('three_state_reconstruction','Main','hs hθ hθ\' hcritical','Theorem 1: actual exact-leaf reconstruction'),
+ ('certificate_valid','Tube','','Proposition 9: finite exact parameter-tube certificate'),
+ ('parameter_interval_accuracy','Tube','hlo hhi n','Theorem 10: explicit accuracy below and across linear criticality'),
+ ('rational_reconstruction','Strengthened','hlo hhi','Corollary 11: rational sufficient condition'),
+ ('linear_boundary_not_necessary','Strengthened','hs','Corollary 12: linear instability is not necessary'),
+ ('critical_accuracy','Strengthened','hs n','Corollary 12: reconstruction at linear criticality'),
 ]
 
 
@@ -40,14 +45,22 @@ def header(name,module):
 
 def outputs():
     defs=(ROOT/'ThreeStateFitch/Defs.lean').read_text().rstrip()
-    block='\n\nnamespace ThreeStateFitchChallenge\nopen ThreeStateFitch\nnoncomputable section\n\n'
+    # The challenge contains all definitions and exact data independently.
+    # Generic polynomial soundness is included in full; no question-specific
+    # reconstruction proof is imported into the challenge environment.
+    for module in ['PolynomialBox','TubeDefs','TubeData']:
+        src=(ROOT/f'ThreeStateFitch/{module}.lean').read_text()
+        src=re.sub(r'^import[^\n]*\n','',src,flags=re.M).strip()
+        defs+='\n\n'+src
+    block='\n\nnamespace ThreeStateFitchChallenge\nopen ThreeStateFitch ThreeStateFitch.Tube\nnoncomputable section\n\n'
     challenge=defs+block
-    solution='import ThreeStateFitch.Main\n'+block
+    solution='import ThreeStateFitch.Strengthened\n'+block
     align=[]
     for name,module,args,paper in TARGETS:
         h=header(name,module)
         challenge+=f'/-- {paper}. Intentional standalone challenge placeholder. -/\n{h} := by\n  sorry\n\n'
-        solution+=f'/-- {paper}. -/\n{h} := by\n  exact ThreeStateFitch.{name}'+(' '+args if args else '')+'\n\n'
+        qualified='ThreeStateFitch.'+('Tube.' if name=='certificate_valid' else '')+name
+        solution+=f'/-- {paper}. -/\n{h} := by\n  exact {qualified}'+(' '+args if args else '')+'\n\n'
         align.append({'paper':paper,'target':name,'module':module})
     challenge+='end\nend ThreeStateFitchChallenge\n'
     solution+='end\nend ThreeStateFitchChallenge\n'
@@ -55,7 +68,7 @@ def outputs():
             'theorem_names':['ThreeStateFitchChallenge.'+x[0] for x in TARGETS],
             'definition_names':[],'permitted_axioms':['propext','Quot.sound','Classical.choice'],
             'enable_nanoda':True}
-    audit='import ThreeStateFitch.Main\n\n'+''.join('#print axioms ThreeStateFitch.'+x[0]+'\n' for x in TARGETS)
+    audit='import ThreeStateFitch.Strengthened\n\n'+''.join('#print axioms ThreeStateFitch.'+('Tube.' if x[0]=='certificate_valid' else '')+x[0]+'\n' for x in TARGETS)
     return {'palomar/ThreeStateFitch/Challenge.lean':challenge,
             'palomar/ThreeStateFitch/Solution.lean':solution,
             'palomar/ThreeStateFitch/comparator.json':json.dumps(config,indent=2)+'\n',

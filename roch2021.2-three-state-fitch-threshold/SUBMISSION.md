@@ -12,7 +12,7 @@ submission; no external submission or acceptance has occurred.
 - `docs/paper.pdf` and `docs/paper.tex`: complete manuscript.
 - `lean/ThreeStateFitch/`: finite-law definitions and complete source proof drafts.
 - `lean/palomar/ThreeStateFitch/Challenge.lean`: independent copied definitions
-  and 21 target statements with intentional proof placeholders.
+  and 26 target statements with intentional proof placeholders.
 - `lean/palomar/ThreeStateFitch/Solution.lean`: the corresponding proof wrappers.
 - `lean/palomar/ThreeStateFitch/comparator.json`: paired target configuration and
   axiom policy.
@@ -32,6 +32,8 @@ From the question directory:
 
 ```bash
 python3 checks/verify.py
+python3 checks/check_tube.py
+python3 lean/scripts/sync_tube_data.py --check
 python3 lean/scripts/sync_submission.py --check
 python3 checks/make_submission.py
 python3 checks/check_package.py

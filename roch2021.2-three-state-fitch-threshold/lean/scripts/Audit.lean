@@ -1,4 +1,4 @@
-import ThreeStateFitch.Main
+import ThreeStateFitch.Strengthened
 
 #print axioms ThreeStateFitch.fitch_is_literal
 #print axioms ThreeStateFitch.merge_reduction
@@ -21,3 +21,8 @@ import ThreeStateFitch.Main
 #print axioms ThreeStateFitch.scalar_persistence_explicit
 #print axioms ThreeStateFitch.uniform_signal
 #print axioms ThreeStateFitch.three_state_reconstruction
+#print axioms ThreeStateFitch.Tube.certificate_valid
+#print axioms ThreeStateFitch.parameter_interval_accuracy
+#print axioms ThreeStateFitch.rational_reconstruction
+#print axioms ThreeStateFitch.linear_boundary_not_necessary
+#print axioms ThreeStateFitch.critical_accuracy
