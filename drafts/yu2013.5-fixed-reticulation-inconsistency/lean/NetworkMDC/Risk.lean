@@ -197,8 +197,11 @@ theorem sample_tilted_total (m : ℕ) :
       intro z _
       exact (Finset.prod_mul_distrib).symm
     _ = (∑ i : Fin 15, geneProbability (9/10) (9/10) (1/2) i * tilt i)^m := by
-      rw [← Fintype.prod_sum]
-      simp
+      calc
+        _ = ∏ _ : Fin m, ∑ i : Fin 15, geneProbability (9/10) (9/10) (1/2) i * tilt i :=
+          (Fintype.prod_sum (fun (_ : Fin m) (i : Fin 15) =>
+            geneProbability (9/10) (9/10) (1/2) i * tilt i)).symm
+        _ = _ := by simp
     _ = _ := by rw [witness_tilted_moment]
 
 /-- Exact probability that the true topology is at least as good as this

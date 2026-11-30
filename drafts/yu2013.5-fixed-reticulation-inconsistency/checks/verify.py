@@ -95,7 +95,7 @@ def run():
  out=dict(cost_entries=30,valid_history_counts=counts,valid_histories=sum(counts),
           polynomial_grid_points=len(grids),tail_lengths=40,
           witness_gap='3187/10000',uniform_box_gap='(19+16*gamma)/256',
-          witness_tilt='9021/10000',lean_compilation='not run')
+          witness_tilt='9021/10000')
  print(json.dumps(out,indent=2))
  if '--write' in __import__('sys').argv:
   Path(__file__).with_name('verification.json').write_text(json.dumps(out,indent=2)+'\n')

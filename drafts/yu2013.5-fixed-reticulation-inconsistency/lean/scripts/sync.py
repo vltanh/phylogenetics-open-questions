@@ -10,14 +10,6 @@ TARGETS=['network_properties','true_paths_complete','rival_paths_complete','hist
  'witness_all_inheritance','size_penalty_cancels','witness_difference_law',
  'graph_recovery_bound','graph_recovery_tends_to_zero','exact_selector_bound']
 
-ARGS={'true_paths_complete':'u v p','rival_paths_complete':'u v p',
- 'histories_iff':'E hE i H','graph_scores_are_minima':'i',
- 'geneProbability_nonnegative':'x y gamma hx0 hx1 hy0 hy1 hg0 hg1 i',
- 'geneProbability_total':'x y gamma','graph_expected_gap':'x y gamma',
- 'graph_uniform_gap':'x y gamma hx hy hg0 hg1','witness_all_inheritance':'gamma',
- 'size_penalty_cancels':'x y gamma penalty','witness_difference_law':'j',
- 'graph_recovery_bound':'m','exact_selector_bound':'m selected hselect'}
-
 def declarations(text):
  lines=text.splitlines(keepends=True)
  starts=[i for i,l in enumerate(lines) if re.match(r'^(?:def|abbrev|structure|inductive|theorem|lemma)\s+',l)]
@@ -37,7 +29,7 @@ def render():
    else:th[name]=chunk
  defs='\n\n'.join(ds)+'\n\n'
  challenge='import Mathlib\n\nopen scoped BigOperators\nnoncomputable section\nnamespace NetworkMDCChallenge\n\n'+defs
- solution='import NetworkMDC.Main\n\nopen scoped BigOperators\nnoncomputable section\nnamespace NetworkMDCChallenge\n\n'+defs
+ solution=challenge+'\n\n'.join(th.values())+'\n\n'
  headers={}
  for name in TARGETS:
   block=th[name]
@@ -45,7 +37,6 @@ def render():
   header=block.split(':= by',1)[0].rstrip()
   headers[name]=header
   challenge+=header+' := by\n  sorry\n\n'
-  solution+=header+' := by\n  exact NetworkMDC.'+name+(' '+ARGS[name] if name in ARGS else '')+'\n\n'
  challenge+='end NetworkMDCChallenge\n';solution+='end NetworkMDCChallenge\n'
  return challenge,solution,defs,headers
 

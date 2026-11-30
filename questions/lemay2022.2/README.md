@@ -6,4 +6,8 @@ Is species network inference under the minimize-deep-coalescence (MDC) criterion
 
 LeMay, Libeskind-Hadas, Wu (2022). [A Polynomial-Time Algorithm for Minimizing the Deep Coalescence Cost for Level-1 Species Networks](<https://doi.org/10.1109/tcbb.2021.3105922>). Section 4 (Discussion), p. 2652.
 
+## Related drafts
+
+- [Fixed-reticulation inconsistency of network MDC](<../../drafts/yu2013.5-fixed-reticulation-inconsistency/>)
+
 [Question catalogue](../../questions.tsv)

@@ -18,13 +18,13 @@ We give an exact four-taxon inconsistency certificate for the network MDC criter
 \[
 D(x,y,\gamma)=\gamma(1-x)(1-y)+\frac{xy^3}{3}-\frac{xy}{2}+\frac{2x}{3}+y-1.
 \]
-For $3/4\le x,y\le1$ and $0\le\gamma\le1$, it is at least $(19+16\gamma)/256$. Thus failure occurs throughout a positive-length parameter region for every nondegenerate inheritance probability. At $x=y=9/10$, $\gamma=1/2$, the exact gap is $3187/10000$, and the probability that the generating network even ties or beats this one rival after $m$ independent loci is at most $(9021/10000)^m$. A penalty depending only on network size cancels between the two candidates. We supply literal graph-history enumeration, an independent cluster-count audit, and source-reviewed Lean proof drafts. Compilation and kernel checking have not been performed.
+For $3/4\le x,y\le1$ and $0\le\gamma\le1$, it is at least $(19+16\gamma)/256$. Thus failure occurs throughout a positive-length parameter region for every nondegenerate inheritance probability. At $x=y=9/10$, $\gamma=1/2$, the exact gap is $3187/10000$, and the probability that the generating network even ties or beats this one rival after $m$ independent loci is at most $(9021/10000)^m$. A penalty depending only on network size cancels between the two candidates. Lean verifies the original-arc score computations and the finite genealogy-law comparison. An independent exact cluster-count audit agrees with all score entries.
 \end{abstract}
 
 \section{Question and contribution}
-Yu, Barnett and Nakhleh introduced network minimum deep coalescence (MDC), including a method for scoring gene trees and a search over network topologies \cite{yu2013}. They observed empirical failures attributable to the criterion itself, and noted the consistency issues already known for species-tree MDC \cite{than2011}. The catalogue question \texttt{yu2013.5} asks about network consistency; a related question appears in the later work of LeMay, Libeskind-Hadas and Wu \cite{lemay2022}.
+Yu, Barnett and Nakhleh studied network minimum deep coalescence (MDC) and gave a search over network topologies \cite{yu2013}. In their simulations, some wrong networks had a lower score than the true network. They also noted the consistency issues already known for species-tree MDC \cite{than2011}. The catalogue records the corresponding existential network question as \texttt{yu2013.5} and again for level-1 networks as \texttt{lemay2022.2} \cite{lemay2022}.
 
-Our contribution is an analytic certificate with literal networks, exact probabilities, a parameter region, and a finite-sample bound. It strengthens the earlier empirical observation. The reticulation count is fixed at its true value throughout. The rival need not be the global optimum: its strictly smaller cost already excludes the generating network from every set of global minimizers containing both candidates. We do not claim a classification of every inconsistent network or a new consistent estimator.
+Our contribution is an analytic certificate with literal networks, exact probabilities, a parameter region, and a finite-sample bound. It strengthens the earlier empirical observation. The reticulation count is fixed at its true value throughout. Whenever the rival has strictly smaller sample cost, every exact optimizer over a candidate class containing both networks excludes the generating network. We do not claim a classification of every inconsistent network or a new consistent estimator.
 
 \section{The two networks and the scoring convention}
 The taxon set is $\{A,B,C,D\}=\{0,1,2,3\}$. Both networks have vertex set $\{0,\ldots,8\}$, root $6$, and reticulation $8$. Their arcs are
@@ -67,7 +67,7 @@ For a rooted binary gene tree $g$ with one sampled allele per taxon, a discrete 
 \[
 \XL(L,g)=\min_H\sum_{e\in E_L}(\ell_e(H)-1)_+ .
 \]
-This is the network-branch scoring convention of \cite{yu2013}; lineages above the root can coalesce without further counted branches. In particular, suppressing unary vertices after selecting a reticulation parent would change the score and is not part of this definition.
+Lineages above the root can coalesce without further counted branches. This is the original-arc score used by LeMay, Wu and Libeskind-Hadas \cite[Sec.~2.1]{lemay2021}. For our two networks it agrees with Yu, Barnett and Nakhleh's reconciliation through a multi-labeled tree \cite{yu2013}. To lift a history to the unfolding, choose a root path to the image of the gene root and then follow the history paths toward the leaves. Conversely, projecting an unfolded history returns a network history. The only duplicated subtree contains the single sampled hybrid allele, so the two unfolded copies cannot both carry lineages on any original arc. The score counts arcs before suppressing vertices of indegree and outdegree one.
 
 \begin{lemma}[Literal network and history certificates]\label{lem:graphs}
 The networks $N,M$ are distinct binary normal networks on four taxa, each with one reticulation and hence level at most one. Their scores on all fifteen rooted binary gene trees are the two score columns in Table~\ref{tab:table}.
@@ -79,7 +79,7 @@ Each root has indegree zero and outdegree two; each leaf has indegree one; verte
 \]
 strictly decrease along the respective arc sets. Direct inspection of directed paths shows that no arc is a shortcut, proving normality. The root of $N$ has a leaf child and the root of $M$ has none, so the labeled networks are distinct.
 
-For the scores there is a small exhaustive certificate. Label the three gene internal vertices $4,5,6$ in postorder. Enumerate their $9^3$ possible network-vertex assignments and every compatible arc path. Strict ranks bound a path by eight arcs, so a depth-nine path enumeration is complete. Count arc multiplicities and minimize. There are only 115 valid histories over the thirty graph/gene-tree pairs in the table. The supplied Lean draft carries out this literal finite computation and proves completeness of the path and assignment enumerations.
+For the scores there is a small exhaustive certificate. Label the three gene internal vertices $4,5,6$ in postorder. Enumerate their $9^3$ possible network-vertex assignments and every compatible arc path. Strict ranks bound a path by eight arcs, so a depth-nine path enumeration is complete. Count arc multiplicities and minimize. There are only 115 valid histories over the thirty graph/gene-tree pairs in the table. Lean carries out this literal finite computation and proves completeness of the path and assignment enumerations.
 
 An independent check chooses the parent of the hybrid leaf and, on each retained original network arc, lets $S$ be its descendant taxon set. The minimum exiting-lineage count is
 \[
@@ -102,7 +102,7 @@ q_{3,2}=\frac13-\frac y2+\frac{y^3}{6}.
 \]
 There are three choices for its first merging pair. Above the root every unordered pair is equally likely to merge next. Three incoming lineages therefore have three equally likely rooted outcomes; four incoming lineages have eighteen equally likely ranked histories, giving mass $1/9$ to each balanced topology and $1/18$ to each caterpillar. These transition weights are the standard coalescent model, not an inference approximation.
 
-Let $p_i(x,y,\gamma)$ be the resulting probability of gene tree $g_i$. In the Lean draft this probability is obtained by summing the weights of explicitly enumerated merging histories and matching their two nontrivial clades to $g_i$. The code also verifies nonnegativity and normalization on $[0,1]^3$ and checks that these clades agree with the literal gene graphs used in the history scores.
+Let $p_i(x,y,\gamma)$ be the resulting probability of gene tree $g_i$. In Lean this probability is obtained by summing the weights of explicitly enumerated merging histories and matching their two nontrivial clades to $g_i$. The code also verifies nonnegativity and normalization on $[0,1]^3$ and checks that these clades agree with the literal gene graphs used in the history scores.
 
 \begin{table}[ht]
 \centering\small
@@ -163,7 +163,7 @@ $D_0\ge-1/4+(3/4)(83/192)=19/256$ and
 $D_1\ge(3/4)(35/192)=35/256$. Mixing proves the bound. The exact specializations are substitutions.
 \end{proof}
 
-The interior $3/4<x,y<1$, $0<\gamma<1$ consists of positive finite internal lengths and nondegenerate inheritance. All other arc lengths can be positive: they do not affect the law because they carry at most one sampled lineage. If chronological node times are desired, choose any strictly ordered times and choose edge population sizes to obtain the specified coalescent lengths.
+The interior $3/4<x,y<1$, $0<\gamma<1$ consists of positive finite internal lengths and nondegenerate inheritance. All other arc lengths can be positive: they do not affect the law because they carry at most one sampled lineage. One can assign chronologically ordered node times and choose edge population sizes to obtain the specified coalescent lengths. At each interior parameter point, the strong law sends the empirical mean score difference to $D(x,y,\gamma)>0$ almost surely. The rival therefore beats the true network eventually almost surely.
 
 \section{Finite samples and complexity penalties}
 \begin{theorem}[Exponential rejection of the true candidate]\label{thm:tail}
@@ -188,7 +188,7 @@ Because $9021/10000<1$, the probability of selecting the generating topology ten
 \section{Proof correspondence and reproducibility}
 The directory follows the catalogue reference layout. The module \texttt{Networks.lean} defines the two literal graphs, all fifteen gene graphs, bounded directed paths, arbitrary internal-vertex assignments, complete path products, and the extra-lineage objective. It proves the finite path bound, enumeration completeness, attained-minimum semantics, graph properties, and all thirty scores. \texttt{Probabilities.lean} constructs the finite merging-history law. \texttt{Risk.lean} proves the polynomial identity, uniform lower bound, exact witness and finite-product comparison. \texttt{Main.lean} links the independently encoded genealogies and scores.
 
-The supplied Palomar Challenge imports only Mathlib and independently states the same definitions and targets; the Solution imports the proof library. The submission archive contains pinned Lean/Mathlib dependencies, the source manuscript, and reproduction instructions. The proof-bearing sources contain no admitted proofs or added axioms. Challenge placeholders are intentional. The drafts have been reviewed at the source level; successful elaboration, kernel checking, comparator replay, and Palomar submission are not claimed.
+The Palomar Challenge and Solution each import Mathlib and supply matching definitions and target signatures. The Solution replays the library proof bodies in that independent environment. The submission archive contains pinned Lean/Mathlib dependencies, the source manuscript, and reproduction instructions. All 17 targets passed the pinned Lean build, axiom audit and Comparator with Lean’s default kernel. The Challenge contains the intentional placeholders. The unfolding correspondence and the continuous-time interpretation of the finite genealogy law are mathematical arguments.
 
 The standard-library Python checker uses three score calculations: literal history enumeration matching the mathematical definition, a bottom-up ancestral-configuration recursion, and a cluster formula after a hybrid-leaf choice with original arcs retained. All thirty scores agree. An independent analytic enumeration of the coalescent histories agrees with the probability table. Exact finite-sample convolution checks the tail bound through forty loci. These finite checks accompany, and do not replace, the parameter-uniform arguments.
 
@@ -201,6 +201,10 @@ Parsimonious inference of hybridization in the presence of incomplete lineage so
 Consistency properties of species tree inference by minimizing deep coalescences.
 \emph{Journal of Computational Biology} 18 (2011), 1--15.
 \href{https://doi.org/10.1089/cmb.2010.0102}{doi:10.1089/cmb.2010.0102}.
+\bibitem{lemay2021} M. LeMay, Y.-C. Wu and R. Libeskind-Hadas.
+The most parsimonious reconciliation problem in the presence of incomplete lineage sorting and hybridization is NP-hard.
+\emph{WABI} (2021), 1:1--1:10.
+\href{https://doi.org/10.4230/LIPIcs.WABI.2021.1}{doi:10.4230/LIPIcs.WABI.2021.1}.
 \bibitem{lemay2022} M. LeMay, R. Libeskind-Hadas and Y.-C. Wu.
 A polynomial-time algorithm for minimizing the deep coalescence cost for level-1 species networks.
 \emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 19 (2022).

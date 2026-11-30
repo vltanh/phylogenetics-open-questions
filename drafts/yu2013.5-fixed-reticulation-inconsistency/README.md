@@ -1,8 +1,8 @@
 # Fixed-reticulation inconsistency of network MDC
 
-**Question:** `yu2013.5` (2013), also advancing the duplicate consistency question `lemay2022.2`.
+**Catalogue questions** `yu2013.5` and `lemay2022.2`. The same counterexample answers the existential inconsistency question for original-arc network MDC.
 
-The draft proves that network minimum deep coalescence can reject the generating topology even when its true reticulation count is supplied. Both the true network and the rival are actual four-taxon **binary normal level-1 networks with one reticulation**.
+The certificate proves that network minimum deep coalescence can reject the generating topology even when its true reticulation count is supplied. Both the true network and the rival are actual four-taxon **binary normal level-1 networks with one reticulation**.
 
 For cherry-population survival `x`, ancestral-population survival `y`, and inheritance probability `gamma`, the expected advantage of the rival is
 
@@ -24,7 +24,7 @@ The 2013 authors already observed empirical inconsistency. This contribution sup
 
 ## Verification status
 
-**Source-reviewed Lean draft; uncompiled.** Mathematical review, three independent exact score calculations, polynomial/probability checks, source-level theorem alignment and PDF inspection are performed. No Lean build, kernel axiom audit, Comparator, NanoDa or external Palomar submission is claimed. The only intentional proof placeholders are the Challenge targets. Proof libraries and Solution contain no `sorry`, added axioms or native-evaluation proof shortcuts.
+All 17 theorem targets passed the pinned Lean build and axiom audit. The kernel checked the 30 literal graph costs; three independent exact score calculations agree. Comparator passed with Lean’s default kernel. NanoDa was unavailable locally. The Challenge contains the intentional theorem placeholders.
 
 The formal probability model is the explicitly enumerated finite Kingman transition law. Its standard interpretation as the continuous-time coalescent is stated as model background. The graph score is computed from all directed coalescent histories on the original arcs; unary suppression is not used to alter that objective.
 
@@ -38,8 +38,8 @@ python lean/scripts/sync.py --check
 python checks/package.py --check
 ```
 
-To perform the compilation and proof replay omitted in this session, install the pinned Lean toolchain, then from `lean/` run `lake build`, `lake env lean scripts/Audit.lean`, and run the standard Palomar Comparator against `palomar/NetworkMDC/comparator.json` in its supported sandbox. The package requests only `propext`, `Quot.sound`, and `Classical.choice` as permitted axioms; that allowlist has not been executed here.
+With the pinned dependencies available, run `lake build` and `lake env lean scripts/Audit.lean` from `lean/`. Comparator uses `palomar/NetworkMDC/comparator.json`. The local run used a copy of the configuration with NanoDa disabled.
 
 ## Scope
 
-This is a draft resolution of the existential inconsistency question. It does not classify all generating networks or global minimizers, establish the smallest possible number of taxa, estimate inheritance probabilities consistently, or provide a replacement estimator. One question directory and one PR are used. Specialist novelty review and Lean elaboration remain pending.
+The inconsistency result is existential. It concerns exact MDC optimization over candidate classes containing both one-reticulation networks. The prior literature includes empirical failures of the criterion.

@@ -87,7 +87,7 @@ def BinaryNetwork (E : List Edge) : Prop :=
   (∀ v : Vertex, 4 ≤ v.val → v ≠ 6 →
     (indegree E v = 1 ∧ outdegree E v = 2) ∨
     (indegree E v = 2 ∧ outdegree E v = 1)) ∧
-  (∀ v : Vertex, (paths E 9 6 v).Nonempty)
+  (∀ v : Vertex, paths E 9 6 v ≠ [])
 
 def TreeChild (E : List Edge) : Prop :=
   ∀ v : Vertex, 0 < outdegree E v → ∃ w : Vertex, (v,w) ∈ E ∧ indegree E w = 1

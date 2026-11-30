@@ -1,6 +1,6 @@
 # Paper–Lean correspondence
 
-All listed proofs are source-reviewed drafts, uncompiled.
+The pinned build verifies the finite graph and probability results below. The 17 exported targets passed the runtime axiom audit.
 
 | Paper claim | Lean declarations | Model/interpretation |
 |---|---|---|
@@ -14,4 +14,4 @@ All listed proofs are source-reviewed drafts, uncompiled.
 | Theorem 3: arbitrary exact optimizer and count penalty | `exact_selector_bound`, `size_penalty_cancels` | A selected global minimum must beat each rival; no claim that the displayed rival is itself globally optimal. |
 | Statistical inconsistency | `graph_recovery_tends_to_zero` | Geometric upper bound and nonnegative recovery probability. |
 
-The 17 independent Palomar target statements are generated with exact source headers. Definitions are copied independently into Challenge and Solution namespaces. Supporting lemmas remain in the proof library.
+The 17 Palomar target statements are generated with exact source headers. Definitions are copied independently into Challenge and Solution namespaces. Supporting lemmas remain in the proof library.

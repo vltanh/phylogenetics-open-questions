@@ -56,8 +56,14 @@ theorem paths_iff (E : List Edge) (fuel : ℕ) (u v : Vertex) (p : List Edge) :
     | nil => by_cases h : u = v <;> simp [paths, IsWalk, h]
     | cons e p =>
       simp only [paths, List.mem_append, List.mem_flatMap]
-      simp [List.mem_map, IsWalk, ih, Nat.succ_le_succ_iff, and_assoc,
-        and_left_comm, and_comm]
+      simp [List.mem_map, IsWalk, ih, and_assoc, and_left_comm, and_comm]
+      constructor
+      · rintro ⟨w, hw, hlen, he, hmem⟩
+        subst e
+        exact ⟨hw, rfl, hlen, hmem⟩
+      · rintro ⟨hp, hu, hlen, hmem⟩
+        have he : (u, e.2) = e := Prod.ext hu.symm rfl
+        exact ⟨e.2, hp, hlen, he, he.symm ▸ hmem⟩
 
 /-- Strict topological ranks bound every directed path length. -/
 theorem walk_rank_bound (E : List Edge) (rank : Vertex → ℕ)
@@ -209,12 +215,19 @@ theorem mdc_is_minimum (E : List Edge)
     · obtain ⟨H, hH, hc⟩ := List.mem_map.mp hm
       exact ⟨H, (histories_iff E hE i H).mp hH, hc⟩
 
-/-- The literal graph computation for all fifteen rooted gene topologies. -/
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 0 in
+/-- The literal graph computation for all fifteen rooted gene topologies. -/
 theorem literal_cost_table :
     List.ofFn (mdc trueNetwork) = [0,0,1,1,2,1,1,3,3,2,3,3,1,3,3] ∧
     List.ofFn (mdc rivalNetwork) = [0,1,1,1,2,0,1,2,2,2,2,1,1,2,1] := by
+  have htrue : mdc trueNetwork = ![0,0,1,1,2,1,1,3,3,2,3,3,1,3,3] := by
+    funext i
+    fin_cases i <;> decide +kernel
+  have hrival : mdc rivalNetwork = ![0,1,1,1,2,0,1,2,2,2,2,1,1,2,1] := by
+    funext i
+    fin_cases i <;> decide +kernel
+  rw [htrue, hrival]
   decide
 
 def indegree (E : List Edge) (v : Vertex) : ℕ := (E.filter (fun e => e.2 = v)).length
@@ -226,7 +239,7 @@ def BinaryNetwork (E : List Edge) : Prop :=
   (∀ v : Vertex, 4 ≤ v.val → v ≠ 6 →
     (indegree E v = 1 ∧ outdegree E v = 2) ∨
     (indegree E v = 2 ∧ outdegree E v = 1)) ∧
-  (∀ v : Vertex, (paths E 9 6 v).Nonempty)
+  (∀ v : Vertex, paths E 9 6 v ≠ [])
 
 def TreeChild (E : List Edge) : Prop :=
   ∀ v : Vertex, 0 < outdegree E v → ∃ w : Vertex, (v,w) ∈ E ∧ indegree E w = 1
@@ -245,6 +258,23 @@ theorem network_properties :
     NoShortcut trueNetwork ∧ NoShortcut rivalNetwork ∧
     ReticulationCount trueNetwork = 1 ∧ ReticulationCount rivalNetwork = 1 ∧
     (∃ v : Vertex, v.val < 4 ∧ (6,v) ∈ trueNetwork) ∧
-    (¬ ∃ v : Vertex, v.val < 4 ∧ (6,v) ∈ rivalNetwork) := by decide
+    (¬ ∃ v : Vertex, v.val < 4 ∧ (6,v) ∈ rivalNetwork) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · unfold BinaryNetwork
+    decide +kernel
+  · unfold BinaryNetwork
+    decide +kernel
+  · unfold TreeChild
+    decide +kernel
+  · unfold TreeChild
+    decide +kernel
+  · unfold NoShortcut
+    decide +kernel
+  · unfold NoShortcut
+    decide +kernel
+  · decide
+  · decide
+  · decide
+  · decide
 
 end NetworkMDC
