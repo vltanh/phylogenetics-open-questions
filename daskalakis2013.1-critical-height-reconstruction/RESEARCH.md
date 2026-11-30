@@ -36,3 +36,55 @@ The targeted later-source search found no statement of the present unconditioned
 ## Next concrete gate
 
 Construct the countably supported descriptor law as a pushforward of the critical sequence-valued CTMC, instantiate its convergent prefix/survival moment bounds, and prove the explicit global observed-state projection equality. The finite conditional mean and cross-moment calculation is now complete at source level. Missing prefixes may be padded by their deterministic centers; existing unbounded counts must not be clipped. The finite state-projection route was time-boxed and left at this precise structural interface. Compilation and the published graph bridge remain separate gates.
+
+## Reassessment: quantitative extinction obstruction, then switch
+
+The unrestricted question was reassessed on November 29, 2026. The negative route below is complete mathematically, but its underlying obstruction is already explicit in the literature. Ganesh–Zhang, Section 2.1, p. 4, state that excess deletion creates nearly empty strings and makes reconstruction impossible, crediting Andoni–Braverman–Hassidim. Their final section, p. 18, proposes infinite input strings precisely to remove the depth and length-collapse restrictions. Andoni–Braverman–Hassidim, pp. 4–5, discuss empty leaves and condition their general-tree model on length preservation. The present route is therefore recorded as a quantitative sharpening of a known obstruction, not advertised as a new negative solution.
+
+### Explicit two-tree construction
+
+Fix positive constants `0 < λ < μ`, edge duration `τ`, and any fixed substitution process. For `n ≥ 5`, take a binary comb with `h = n−4` spine edges, each of duration `τ`, and one side leaf at each of its first `h` vertices. Attach one of the two rooted balanced four-leaf trees `((a,b),(c,d))` and `((a,c),(b,d))` at the final spine vertex. All edges, including the six quartet edges, have duration `τ`. The two trees have `n` leaves, different unrooted labelled topologies, bounded edge lengths and height `H+2τ`, where `H = (n−4)τ`.
+
+Let the common root contain `K` sites and put `a = μ−λ`. A single birth family is extinct by time `H` with probability
+
+```
+ζ(H) = μ (1 − exp(−aH)) / (μ − λ exp(−aH)).
+```
+
+This is the standard birth–death generating function evaluated at zero; it follows directly from Daskalakis–Roch's Equation (2). Couple every root and common-comb event, including the side-leaf branches, identically. If the stem population is empty, all four terminal sequences are empty in the model without an immortal insertion source. Hence the laws `P₀,P₁` of **all observed leaf sequences** obey
+
+```
+TV(P₀,P₁) ≤ 1 − ζ(H)^K,
+inf_estimator max_i P_i(topology error) ≥ ζ(H)^K / 2.
+```
+
+This is a bound against every estimator, including randomized procedures that know all rate parameters and use complete sequences or any statistic of them. For target error `δ < 1/2`, it implies the exact necessary condition
+
+```
+K ≥ log(1/(2δ)) / (−log ζ(H)).
+```
+
+Since `−log ζ(H) ~ ((μ−λ)/μ) exp(−(μ−λ)H)`, the required root length is at least of order `exp((μ−λ)H) log(1/δ)`. In particular, no polynomial root length gives uniform high-probability reconstruction on these bounded-edge families. The elementary inequality `ζ(H)^K ≥ 1 − K exp(−aH)` also recovers the earlier weaker first-moment bound.
+
+### Robustness to an immortal insertion source
+
+The same obstruction survives immigration, so it does not hinge on the convention for the initial insertion gap. Let `ι ∈ {0,1}` indicate an immortal source inserting at rate `λ`. Independent source immigration contributes the zero-population factor
+
+```
+ψ(H)^ι,     ψ(H) = (μ−λ)/(μ−λ exp(−aH)).
+```
+
+Indeed its probability of no surviving immigrant family is `exp(−ιλ ∫₀ᴴ(1−ζ(t))dt) = ψ(H)^ι`. Thus the stem is empty with probability `ψ(H)^ι ζ(H)^K`. Conditional on that event, suppressing all source births on the six quartet edges has probability `exp(−6ιλτ)` and makes the two observations identical. Consequently
+
+```
+inf_estimator max_i P_i(topology error)
+  ≥ (1/2) exp(−6ιλτ) ψ(H)^ι ζ(H)^K
+  ≥ c₀ ζ(H)^K,
+c₀ = (1/2) exp(−6ιλτ) ((μ−λ)/μ)^ι > 0.
+```
+
+For `δ < c₀`, this again requires `K ≥ log(c₀/δ)/(−log ζ(H))`. An immortal source therefore does not restore polynomial-length, uniformly high-probability reconstruction for net-deletion combs.
+
+### Decision
+
+The critical positive theorem remains a useful partial result, with the disclosed formalization gaps above. Adding this already-known extinction mechanism would not settle the remaining noncollapsing regimes or create a novel complete classification. Work on this question is parked; the next investigation is the previously untouched `redelings2005.4` question about probability-preserving TKF2 alignment reversal. No additional conditional certificate is being substituted for a complete solution.
