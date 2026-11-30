@@ -7,7 +7,7 @@ from pathlib import Path
 import argparse, json, re
 ROOT=Path(__file__).resolve().parents[1]
 DEFS=ROOT/'DSelection/Defs.lean'
-MAIN=ROOT/'DSelection/Main.lean'
+MAINS=[ROOT/'DSelection/Main.lean', ROOT/'DSelection/FiniteLoci.lean']
 PAL=ROOT/'palomar/DSelection'
 BEGIN='-- BEGIN SHARED DEFINITIONS'
 END='-- END SHARED DEFINITIONS'
@@ -15,10 +15,12 @@ END='-- END SHARED DEFINITIONS'
 
 def artifacts():
     definitions=DEFS.read_text().split(BEGIN,1)[1].split(END,1)[0]
-    targets=re.findall(r'^theorem\s+(\w+)([\s\S]*?) := by\n',MAIN.read_text(),re.M)
+    targets=[]
+    for implementation in MAINS:
+        targets+=re.findall(r'^theorem\s+(\w+)([\s\S]*?) := by\n',implementation.read_text(),re.M)
     prefix='open scoped BigOperators\nopen DSelection\nnamespace DSelectionChallenge\n\n'
     challenge='import Mathlib\n\n'+BEGIN+definitions+END+'\n\n'+prefix
-    solution='import DSelection.Main\n\n'+prefix
+    solution='import DSelection.FiniteLoci\n\n'+prefix
     for name,tail in targets:
         statement='theorem '+name+tail
         challenge+=statement+' := by\n  sorry\n\n'
@@ -29,7 +31,7 @@ def artifacts():
         'theorem_names':['DSelectionChallenge.'+name for name,_ in targets],
         'definition_names':[], 'permitted_axioms':['propext','Quot.sound','Classical.choice'],
         'enable_nanoda':True}
-    audit='import DSelection.Main\n\n'+''.join('#print axioms DSelection.'+n+'\n' for n,_ in targets)
+    audit='import DSelection.FiniteLoci\n\n'+''.join('#print axioms DSelection.'+n+'\n' for n,_ in targets)
     return {PAL/'Challenge.lean':challenge,PAL/'Solution.lean':solution,
         PAL/'comparator.json':json.dumps(comparator,indent=2)+'\n',ROOT/'scripts/Audit.lean':audit},targets
 
@@ -40,7 +42,7 @@ def main():
     for path,content in outputs.items():
         if args.write:path.write_text(content)
         assert path.read_text()==content, f'Interface out of sync: {path}'
-    for path in (DEFS,MAIN,PAL/'Solution.lean'):
+    for path in (DEFS,*MAINS,PAL/'Solution.lean'):
         text=re.sub(r'/\-[\s\S]*?\-/','',path.read_text())
         text=re.sub(r'--[^\n]*','',text)
         assert not re.search(r'\b(sorry|admit|axiom|unsafe)\b',text),path
@@ -51,7 +53,9 @@ def main():
         assert data['version']=='v0.4'
         assert data['status']['sorry_count']==0
         names=set(n for n,_ in targets)
-        assert all(row['lean'].split('.')[-1] in names for row in data['alignment']['statements'])
+        metadata_names=[row['lean'].split('.')[-1] for row in data['alignment']['statements']]
+        assert len(metadata_names)==len(set(metadata_names)), 'Duplicate metadata target'
+        assert set(metadata_names)==names, 'Metadata and target inventories differ'
     print(json.dumps({'status':'PASS','targets':len(targets),'definitions':'byte-identical',
         'interfaces':'same signatures','proof_admissions':0,'Lean_compiled':False},indent=2))
 

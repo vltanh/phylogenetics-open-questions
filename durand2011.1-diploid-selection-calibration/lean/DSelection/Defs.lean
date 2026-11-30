@@ -4,6 +4,7 @@ import Mathlib
 This is a source-reviewed, uncompiled proof draft. -/
 
 -- BEGIN SHARED DEFINITIONS
+noncomputable section
 namespace DSelection
 
 def ancestral (a h x : ℝ) : ℝ := a * (1 - x) + h * x
@@ -48,6 +49,63 @@ def wordMass (p : ℝ) : List Bool → ℝ
   | [] => 1
   | true :: xs => p * wordMass p xs
   | false :: xs => (1 - p) * wordMass p xs
+
+/-- A locus is specified by its ABBA and BABA probabilities. -/
+abbrev Trial := ℝ × ℝ
+def trialInfo (p : Trial) : ℝ := p.1 + p.2
+def trialDelta (p : Trial) : ℝ := p.1 - p.2
+def trialNull (p : Trial) : ℝ := 1 - p.1 - p.2
+def validTrial (p : Trial) : Prop := 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ≤ 1
+abbrev PatternCounts := ℕ × ℕ
+def countA (c : PatternCounts) : PatternCounts := (c.1 + 1, c.2)
+def countB (c : PatternCounts) : PatternCounts := (c.1, c.2 + 1)
+
+/-- Sum of payoff times probability over the complete independent ternary experiment.
+The third outcome is uninformative; it leaves both counts unchanged. -/
+def countEval : List Trial → (PatternCounts → ℝ) → ℝ
+  | [], f => f (0, 0)
+  | p :: ps, f => trialNull p * countEval ps f +
+      p.1 * countEval ps (fun c => f (countA c)) +
+      p.2 * countEval ps (fun c => f (countB c))
+
+/-- The corresponding finite count table, with equal count states merged. -/
+noncomputable def countPMF : List Trial → PatternCounts →₀ ℝ
+  | [] => Finsupp.single (0, 0) 1
+  | p :: ps => trialNull p • countPMF ps +
+      p.1 • (countPMF ps).mapDomain countA +
+      p.2 • (countPMF ps).mapDomain countB
+
+/-- Independent Bernoulli count expectation, including the empty outcome. -/
+def bernEval : List ℝ → (ℕ → ℝ) → ℝ
+  | [], f => f 0
+  | p :: ps, f => (1 - p) * bernEval ps f +
+      p * bernEval ps (fun m => f (m + 1))
+def reciprocalCount (ps : List ℝ) (k : ℕ) : ℝ :=
+  bernEval ps (fun m => 1 / ((k : ℝ) + (m : ℝ)))
+def reciprocalGap (ps : List ℝ) : ℝ :=
+  bernEval ps (fun m => 1 / (((m : ℝ) + 1) * ((m : ℝ) + 2)))
+
+/-- Every positional deletion, including repeated loci as distinct occurrences. -/
+def leaveOne {α : Type} : List α → List (α × List α)
+  | [] => []
+  | p :: ps => (p, ps) :: (leaveOne ps).map (fun q => (q.1, p :: q.2))
+def influenceSum (ps : List Trial) (r s : ℝ) (f : ℕ → ℝ) : ℝ :=
+  ((leaveOne ps).map (fun q => (r * q.1.1 + s * q.1.2) *
+    bernEval (q.2.map trialInfo) (fun m => f (m + 1)))).sum
+def noData (ps : List Trial) : ℝ := (ps.map trialNull).prod
+def ratioPayoff (c : PatternCounts) : ℝ :=
+  ((c.1 : ℝ) - (c.2 : ℝ)) / ((c.1 : ℝ) + (c.2 : ℝ))
+/-- The ratio is assigned zero only to define an unconditional sum at (0,0).
+The reported mean divides by P(M>0), so it excludes that outcome. -/
+def sampledMean (ps : List Trial) : ℝ := countEval ps ratioPayoff / (1 - noData ps)
+def expectedCountContrast (ps : List Trial) : ℝ :=
+  contrast ((ps.map Prod.fst).sum) ((ps.map Prod.snd).sum)
+def conditionalTail (ps : List Trial) (d : ℝ) : ℝ :=
+  countEval ps (fun c => if c.1 + c.2 = 0 then 0
+    else if d ≤ ratioPayoff c then 1 else 0) / (1 - noData ps)
+def overdominantPair (x z : ℝ) : List Trial :=
+  [(abba 1 2 1 (1/10) z, baba 1 2 1 (1/10) z),
+   (abba 1 2 1 x z, baba 1 2 1 x z)]
 
 end DSelection
 -- END SHARED DEFINITIONS

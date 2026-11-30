@@ -1,4 +1,4 @@
-import DSelection.Main
+import DSelection.FiniteLoci
 
 #print axioms DSelection.pattern_factorization
 #print axioms DSelection.local_contrast
@@ -33,3 +33,27 @@ import DSelection.Main
 #print axioms DSelection.two_sister_interior_iff
 #print axioms DSelection.pair_pattern_ratio_iff
 #print axioms DSelection.two_sister_universal_iff
+#print axioms DSelection.selection_trial_valid
+#print axioms DSelection.count_table_exact
+#print axioms DSelection.count_experiment_normalized
+#print axioms DSelection.count_experiment_nonnegative
+#print axioms DSelection.count_total_bernoulli
+#print axioms DSelection.all_uninformative_probability
+#print axioms DSelection.nonempty_conditioning_positive
+#print axioms DSelection.conditional_tail_table
+#print axioms DSelection.count_generating_function
+#print axioms DSelection.finite_score_identity
+#print axioms DSelection.signed_count_step
+#print axioms DSelection.sampled_mean_formula
+#print axioms DSelection.informative_weight_sum
+#print axioms DSelection.reciprocal_weights_positive
+#print axioms DSelection.leave_one_out_difference
+#print axioms DSelection.bernoulli_order_invariant
+#print axioms DSelection.pairwise_bias_identity
+#print axioms DSelection.concordant_bias_nonnegative
+#print axioms DSelection.local_contrast_difference
+#print axioms DSelection.common_contrast_sample_mean
+#print axioms DSelection.two_locus_sample_mean
+#print axioms DSelection.biological_two_locus_formulas
+#print axioms DSelection.biological_sign_reversal_iff
+#print axioms DSelection.interior_biological_sign_reversal

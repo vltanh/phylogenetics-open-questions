@@ -11,7 +11,7 @@ Status: **Partial result; proof draft prepared for verification.** No Palomar su
 | Solution module | `DSelection.Solution` |
 | Comparator config | `palomar/DSelection/comparator.json` |
 | Metadata | `palomar/DSelection/formalization.yaml` |
-| Targets | 33 |
+| Targets | 57 |
 | Lean toolchain | `leanprover/lean4:v4.37.0-rc1` |
 | Mathlib commit | `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` |
 
@@ -19,13 +19,14 @@ Use the immutable commit identified by the pull request when submitting. The bra
 
 ## Prepared and checked
 
-The Challenge imports only Mathlib and reproduces the statement definitions byte for byte. The Solution imports the implementation and restates the exact Challenge signatures. The source contains no proof admissions or custom axioms outside the deliberately incomplete Challenge. Static checks cover all 33 targets; metadata validates against the official v0.4 schema. Independent exact rational checks cover 7,311 cases, including genotype sampling, arbitrary spectra, cumulative selection, both-sister classification, and finite word probabilities.
+The Challenge imports only Mathlib and reproduces the statement definitions byte for byte. The Solution imports the implementation and restates the exact Challenge signatures. The source contains no proof admissions or custom axioms outside the deliberately incomplete Challenge. Static checks cover all 57 targets; metadata validates against the official v0.4 schema. Independent exact rational checks cover 7,311 cases, including genotype sampling, arbitrary spectra, cumulative selection, both-sister classification, and finite word probabilities. The extension additionally checks 9,658 ternary words, 286 nondegenerate experiments plus four undefined cases, 1,430 exact tails, 890 leave-two-out identities, and 203 biological sign-family/frequency-interval cases.
 
 ## Required execution before a verified submission
 
 ```sh
 cd durand2011.1-diploid-selection-calibration
 python3 checks/verify.py
+python3 checks/verify_finite_loci.py
 python3 lean/scripts/check_package.py
 cd lean
 lake exe cache get

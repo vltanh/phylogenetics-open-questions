@@ -1,6 +1,7 @@
 import Mathlib
 
 -- BEGIN SHARED DEFINITIONS
+noncomputable section
 namespace DSelection
 
 def ancestral (a h x : ℝ) : ℝ := a * (1 - x) + h * x
@@ -45,6 +46,63 @@ def wordMass (p : ℝ) : List Bool → ℝ
   | [] => 1
   | true :: xs => p * wordMass p xs
   | false :: xs => (1 - p) * wordMass p xs
+
+/-- A locus is specified by its ABBA and BABA probabilities. -/
+abbrev Trial := ℝ × ℝ
+def trialInfo (p : Trial) : ℝ := p.1 + p.2
+def trialDelta (p : Trial) : ℝ := p.1 - p.2
+def trialNull (p : Trial) : ℝ := 1 - p.1 - p.2
+def validTrial (p : Trial) : Prop := 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ≤ 1
+abbrev PatternCounts := ℕ × ℕ
+def countA (c : PatternCounts) : PatternCounts := (c.1 + 1, c.2)
+def countB (c : PatternCounts) : PatternCounts := (c.1, c.2 + 1)
+
+/-- Sum of payoff times probability over the complete independent ternary experiment.
+The third outcome is uninformative; it leaves both counts unchanged. -/
+def countEval : List Trial → (PatternCounts → ℝ) → ℝ
+  | [], f => f (0, 0)
+  | p :: ps, f => trialNull p * countEval ps f +
+      p.1 * countEval ps (fun c => f (countA c)) +
+      p.2 * countEval ps (fun c => f (countB c))
+
+/-- The corresponding finite count table, with equal count states merged. -/
+noncomputable def countPMF : List Trial → PatternCounts →₀ ℝ
+  | [] => Finsupp.single (0, 0) 1
+  | p :: ps => trialNull p • countPMF ps +
+      p.1 • (countPMF ps).mapDomain countA +
+      p.2 • (countPMF ps).mapDomain countB
+
+/-- Independent Bernoulli count expectation, including the empty outcome. -/
+def bernEval : List ℝ → (ℕ → ℝ) → ℝ
+  | [], f => f 0
+  | p :: ps, f => (1 - p) * bernEval ps f +
+      p * bernEval ps (fun m => f (m + 1))
+def reciprocalCount (ps : List ℝ) (k : ℕ) : ℝ :=
+  bernEval ps (fun m => 1 / ((k : ℝ) + (m : ℝ)))
+def reciprocalGap (ps : List ℝ) : ℝ :=
+  bernEval ps (fun m => 1 / (((m : ℝ) + 1) * ((m : ℝ) + 2)))
+
+/-- Every positional deletion, including repeated loci as distinct occurrences. -/
+def leaveOne {α : Type} : List α → List (α × List α)
+  | [] => []
+  | p :: ps => (p, ps) :: (leaveOne ps).map (fun q => (q.1, p :: q.2))
+def influenceSum (ps : List Trial) (r s : ℝ) (f : ℕ → ℝ) : ℝ :=
+  ((leaveOne ps).map (fun q => (r * q.1.1 + s * q.1.2) *
+    bernEval (q.2.map trialInfo) (fun m => f (m + 1)))).sum
+def noData (ps : List Trial) : ℝ := (ps.map trialNull).prod
+def ratioPayoff (c : PatternCounts) : ℝ :=
+  ((c.1 : ℝ) - (c.2 : ℝ)) / ((c.1 : ℝ) + (c.2 : ℝ))
+/-- The ratio is assigned zero only to define an unconditional sum at (0,0).
+The reported mean divides by P(M>0), so it excludes that outcome. -/
+def sampledMean (ps : List Trial) : ℝ := countEval ps ratioPayoff / (1 - noData ps)
+def expectedCountContrast (ps : List Trial) : ℝ :=
+  contrast ((ps.map Prod.fst).sum) ((ps.map Prod.snd).sum)
+def conditionalTail (ps : List Trial) (d : ℝ) : ℝ :=
+  countEval ps (fun c => if c.1 + c.2 = 0 then 0
+    else if d ≤ ratioPayoff c then 1 else 0) / (1 - noData ps)
+def overdominantPair (x z : ℝ) : List Trial :=
+  [(abba 1 2 1 (1/10) z, baba 1 2 1 (1/10) z),
+   (abba 1 2 1 x z, baba 1 2 1 x z)]
 
 end DSelection
 -- END SHARED DEFINITIONS
@@ -224,6 +282,139 @@ theorem two_sister_universal_iff {a b c d K : ℝ}
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) :
     (∀ x : ℝ, 0 < x → x < 1 → pairAbba a b c d x 1 = K * pairBaba a b c d x 1) ↔
     ((K = 1 ∧ a = c ∧ b = d) ∨ (a*b = 1 ∧ c*d = 1 ∧ a = K*c)) := by
+  sorry
+
+theorem selection_trial_valid {a h b x z : ℝ} (ha : 0 < a) (hh : 0 < h)
+    (hb : 0 < b) (hx : 0 < x) (hx1 : x < 1) (hz : 0 ≤ z) (hz1 : z ≤ 1) :
+    validTrial (abba a h b x z, baba a h b x z) := by
+  sorry
+
+theorem count_table_exact (ps : List Trial) (f : PatternCounts → ℝ) :
+    (countPMF ps).sum (fun c p => p * f c) = countEval ps f := by
+  sorry
+
+theorem count_experiment_normalized (ps : List Trial) (r : ℝ) :
+    countEval ps (fun _ => r) = r := by
+  sorry
+
+theorem count_experiment_nonnegative (ps : List Trial)
+    (hp : ∀ p ∈ ps, validTrial p) (f : PatternCounts → ℝ) (hf : ∀ c, 0 ≤ f c) :
+    0 ≤ countEval ps f := by
+  sorry
+
+theorem count_total_bernoulli (ps : List Trial) (f : ℕ → ℝ) :
+    countEval ps (fun c => f (c.1 + c.2)) = bernEval (ps.map trialInfo) f := by
+  sorry
+
+theorem all_uninformative_probability (ps : List Trial) :
+    countEval ps (fun c => if c.1 + c.2 = 0 then 1 else 0) = noData ps := by
+  sorry
+
+theorem nonempty_conditioning_positive (ps : List Trial)
+    (hp : ∀ p ∈ ps, validTrial p) (hi : ∃ p ∈ ps, 0 < trialInfo p) :
+    0 < 1 - noData ps := by
+  sorry
+
+theorem conditional_tail_table (ps : List Trial) (d : ℝ) :
+    conditionalTail ps d =
+      (countPMF ps).sum (fun c p => p *
+        (if c.1 + c.2 = 0 then 0 else if d ≤ ratioPayoff c then 1 else 0)) /
+      (1 - noData ps) := by
+  sorry
+
+theorem count_generating_function (ps : List Trial) (u v : ℝ) :
+    countEval ps (fun c => u ^ c.1 * v ^ c.2) =
+      (ps.map (fun p => trialNull p + p.1 * u + p.2 * v)).prod := by
+  sorry
+
+theorem finite_score_identity (ps : List Trial) (r s : ℝ) (f : ℕ → ℝ) :
+    countEval ps (fun c => (r * (c.1 : ℝ) + s * (c.2 : ℝ)) * f (c.1 + c.2)) =
+      influenceSum ps r s f := by
+  sorry
+
+theorem signed_count_step (p : Trial) (ps : List Trial) (f : ℕ → ℝ) :
+    countEval (p :: ps) (fun c => ((c.1 : ℝ) - (c.2 : ℝ)) * f (c.1 + c.2)) =
+      trialNull p * countEval ps
+        (fun c => ((c.1 : ℝ) - (c.2 : ℝ)) * f (c.1 + c.2)) +
+      trialInfo p * countEval ps
+        (fun c => ((c.1 : ℝ) - (c.2 : ℝ)) * f (c.1 + c.2 + 1)) +
+      trialDelta p * bernEval (ps.map trialInfo) (fun m => f (m + 1)) := by
+  sorry
+
+theorem sampled_mean_formula (ps : List Trial) :
+    sampledMean ps =
+      ((leaveOne ps).map (fun q => trialDelta q.1 *
+        reciprocalCount (q.2.map trialInfo) 1)).sum / (1 - noData ps) := by
+  sorry
+
+theorem informative_weight_sum (ps : List Trial) :
+    ((leaveOne ps).map (fun q => trialInfo q.1 *
+      reciprocalCount (q.2.map trialInfo) 1)).sum = 1 - noData ps := by
+  sorry
+
+theorem reciprocal_weights_positive (ps : List ℝ)
+    (hp : ∀ p ∈ ps, 0 ≤ p ∧ p ≤ 1) :
+    0 < reciprocalCount ps 1 ∧ 0 < reciprocalGap ps := by
+  sorry
+
+theorem leave_one_out_difference (p q : ℝ) (ps : List ℝ) :
+    reciprocalCount (q :: ps) 1 - reciprocalCount (p :: ps) 1 =
+      (p - q) * reciprocalGap ps := by
+  sorry
+
+theorem bernoulli_order_invariant (ps qs : List ℝ) (h : ps.Perm qs) (f : ℕ → ℝ) :
+    bernEval ps f = bernEval qs f := by
+  sorry
+
+theorem pairwise_bias_identity {ι : Type} [Fintype ι] (t d e : ι → ℝ)
+    (hT : (∑ i, t i) ≠ 0) (hZ : (∑ i, t i * e i) ≠ 0) :
+    (∑ i, t i * d i * e i) / (∑ i, t i * e i) -
+      (∑ i, t i * d i) / (∑ i, t i) =
+    (∑ i, ∑ j, t i * t j * (d i - d j) * (e i - e j)) /
+      (2 * (∑ i, t i) * (∑ i, t i * e i)) := by
+  sorry
+
+theorem concordant_bias_nonnegative {ι : Type} [Fintype ι] (t d e : ι → ℝ)
+    (ht : ∀ i, 0 ≤ t i) (hT : 0 < ∑ i, t i) (hZ : 0 < ∑ i, t i * e i)
+    (horder : ∀ i j, 0 ≤ (d i - d j) * (e i - e j)) :
+    (∑ i, t i * d i) / (∑ i, t i) ≤
+      (∑ i, t i * d i * e i) / (∑ i, t i * e i) := by
+  sorry
+
+theorem local_contrast_difference {a h b x y : ℝ}
+    (hx : derived h b x + ancestral a h x ≠ 0)
+    (hy : derived h b y + ancestral a h y ≠ 0) :
+    localD a h b x - localD a h b y =
+      2 * (a * b - h^2) * (x - y) /
+        ((derived h b x + ancestral a h x) * (derived h b y + ancestral a h y)) := by
+  sorry
+
+theorem common_contrast_sample_mean (ps : List Trial) (d : ℝ)
+    (hd : ∀ p ∈ ps, trialDelta p = d * trialInfo p) (hZ : 1 - noData ps ≠ 0) :
+    sampledMean ps = d := by
+  sorry
+
+theorem two_locus_sample_mean (A B C D : ℝ) :
+    sampledMean [(A, B), (C, D)] =
+      ((A - B) * (1 - (C + D) / 2) + (C - D) * (1 - (A + B) / 2)) /
+        ((A + B) + (C + D) - (A + B) * (C + D)) := by
+  sorry
+
+theorem biological_two_locus_formulas {z : ℝ} (hz : 0 < z) (hz1 : z ≤ 1) :
+    expectedCountContrast (overdominantPair (7/10) z) = 13/4695 ∧
+    1 - noData (overdominantPair (7/10) z) = z * (11268 - 1701 * z) / 16756 ∧
+    sampledMean (overdominantPair (7/10) z) = (52 - 189 * z) / (18780 - 2835 * z) := by
+  sorry
+
+theorem biological_sign_reversal_iff {z : ℝ} (hz : 0 < z) (hz1 : z ≤ 1) :
+    0 < expectedCountContrast (overdominantPair (7/10) z) ∧
+    (sampledMean (overdominantPair (7/10) z) < 0 ↔ 52/189 < z) := by
+  sorry
+
+theorem interior_biological_sign_reversal :
+    expectedCountContrast (overdominantPair (7/10) (9/10)) = 13/4695 ∧
+    sampledMean (overdominantPair (7/10) (9/10)) = -1181/162285 ∧
+    1 - noData (overdominantPair (7/10) (9/10)) = 876339/1675600 := by
   sorry
 
 end DSelectionChallenge
