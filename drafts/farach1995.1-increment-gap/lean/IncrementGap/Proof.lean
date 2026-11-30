@@ -10,8 +10,7 @@ theorem Geometry.d_symm (G : Geometry A) (x y : A) : G.d x y = G.d y x := by
   ring
 
 theorem Geometry.d_self (G : Geometry A) (x : A) : G.d x x = 0 := by
-  simp [Geometry.d, G.g_diag]
-  ring
+  simp [Geometry.d, G.g_diag] <;> ring
 
 theorem Geometry.chain (G : Geometry A) (x y z : A) (b : ℝ)
     (hxy : b < G.g x y) (hyz : b < G.g y z) : b < G.g x z := by
@@ -170,46 +169,6 @@ theorem gap_soundness {V C : Type*} [DecidableEq V] [DecidableEq C]
     (H : Fits (lower cl) G (4+δ)) : ∃ f, Satisfies cl f :=
   soundness G Label.lit Label.hub cl Label.aux 10 δ hδ gap other distinct
     (fit_constraints G cl rooted δ H)
-
-noncomputable def star {B : Type*} [DecidableEq B] (h : A → ℝ)
-    (ray : A → B) (hn : ∀ a, 0 ≤ h a) : Geometry A where
-  h := h
-  g := fun x y => if ray x = ray y then min (h x) (h y) else 0
-  h_nonneg := hn
-  g_nonneg := by
-    intro x y
-    split_ifs
-    · exact le_min (hn x) (hn y)
-    · exact le_rfl
-  g_symm := by
-    intro x y
-    by_cases e : ray x = ray y
-    · simp [e, min_comm]
-    · simp [e, Ne.symm e]
-  g_le := by
-    intro x y
-    split_ifs
-    · exact min_le_left _ _
-    · exact hn x
-  g_diag := by intro x; simp
-  g_trans := by
-    intro x y z
-    by_cases hxy : ray x = ray y
-    · by_cases hyz : ray y = ray z
-      · simp only [hxy, hyz, if_true]
-        exact le_min (le_trans (min_le_left _ _) (min_le_left _ _))
-          (le_trans (min_le_right _ _) (min_le_right _ _))
-      · have hxz : ray x ≠ ray z := fun h => hyz (hxy.symm.trans h)
-        simp only [hxy, hyz, hxz, if_true, if_false]
-        exact min_le_right _ _
-    · by_cases hyz : ray y = ray z
-      · have hxz : ray x ≠ ray z := fun h => hxy (h.trans hyz.symm)
-        simp only [hxy, hyz, hxz, if_true, if_false]
-        exact min_le_left _ _
-      · by_cases hxz : ray x = ray z
-        · simp only [hxy, hyz, hxz, if_true, if_false, min_self]
-          exact le_min (hn x) (hn z)
-        · simp [hxy, hyz, hxz]
 
 theorem star_same {B : Type*} [DecidableEq B] (h : A → ℝ) (ray : A → B)
     (hn : ∀ a, 0 ≤ h a) (x y : A) (e : ray x = ray y) :

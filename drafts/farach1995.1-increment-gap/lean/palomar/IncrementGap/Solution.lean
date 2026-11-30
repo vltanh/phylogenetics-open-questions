@@ -28,4 +28,20 @@ theorem centered_interval {a t d : ℝ} :
 theorem shift_gap {d a s t : ℝ} (hs : 0 ≤ s)
     (h : d+s ≤ a ∧ a ≤ d+s+t) : d ≤ a ∧ a ≤ d+(t+s) := IncrementGap.shift_gap hs h
 
+theorem witness_complete {V C : Type*} [DecidableEq V] [DecidableEq C]
+    (cl : C → Fin 3 → V × Bool) (f : V → Bool)
+    (p : C → Fin 3) (pivot : ∀ c, (cl c (p c)).2 ≠ f (cl c (p c)).1)
+    (distinct : ∀ c k l, k ≠ l → (cl c k).1 ≠ (cl c l).1) :
+    Fits (lower cl) (witness cl f p) 4 :=
+  IncrementGap.witness_complete cl f p pivot distinct
+
+theorem gap_characterization {V C : Type*} [DecidableEq V] [DecidableEq C]
+    (cl : C → Fin 3 → V × Bool)
+    (other : ∀ i : V, ∃ j : V, i ≠ j)
+    (distinct : ∀ c k l, k ≠ l → (cl c k).1 ≠ (cl c l).1)
+    (δ : ℝ) (hδ : 0 ≤ δ) (gap : δ < 1/8) :
+    (∃ f, Satisfies cl f) ↔
+      ∃ G : Geometry (Label V C), G.h .root = 0 ∧ Fits (lower cl) G (4+δ) :=
+  IncrementGap.gap_characterization cl other distinct δ hδ gap
+
 end IncrementGapChallenge

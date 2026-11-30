@@ -74,4 +74,63 @@ def branch {V C : Type*} (cl : C → Fin 3 → V × Bool) (f : V → Bool)
   | .lit i b => some (i,b)
   | .aux c k => if k = p c then none else some (cl c (third k (p c)))
 
+section Star
+variable {A : Type*}
+
+noncomputable def star {B : Type*} [DecidableEq B] (h : A → ℝ)
+    (ray : A → B) (hn : ∀ a, 0 ≤ h a) : Geometry A where
+  h := h
+  g := fun x y => if ray x = ray y then min (h x) (h y) else 0
+  h_nonneg := hn
+  g_nonneg := by
+    intro x y
+    split_ifs
+    · exact le_min (hn x) (hn y)
+    · exact le_rfl
+  g_symm := by
+    intro x y
+    by_cases e : ray x = ray y
+    · simp [e, min_comm]
+    · simp [e, Ne.symm e]
+  g_le := by
+    intro x y
+    split_ifs
+    · exact min_le_left _ _
+    · exact hn x
+  g_diag := by intro x; simp
+  g_trans := by
+    intro x y z
+    by_cases hxy : ray x = ray y
+    · by_cases hyz : ray y = ray z
+      · have hxz := hxy.trans hyz
+        simp only [hxy, hyz, hxz, if_true]
+        exact le_min (le_trans (min_le_left _ _) (min_le_left _ _))
+          (le_trans (min_le_right _ _) (min_le_right _ _))
+      · have hxz : ray x ≠ ray z := fun h => hyz (hxy.symm.trans h)
+        simp only [hxy, hyz, hxz, if_true, if_false]
+        exact min_le_right _ _
+    · by_cases hyz : ray y = ray z
+      · have hxz : ray x ≠ ray z := fun h => hxy (h.trans hyz.symm)
+        simp only [hxy, hyz, hxz, if_true, if_false]
+        exact min_le_left _ _
+      · by_cases hxz : ray x = ray z
+        · simp only [hxy, hyz, hxz, if_true, if_false, min_self]
+          exact le_min (hn x) (hn z)
+        · simp [hxy, hyz, hxz]
+
+end Star
+
+section Witness
+variable {V C : Type*} [DecidableEq V] [DecidableEq C]
+
+theorem depth_nonneg (f : V → Bool) (p : C → Fin 3) (x : Label V C) :
+    0 ≤ depth f p x := by
+  cases x <;> simp [depth] <;> split_ifs <;> norm_num
+
+noncomputable def witness (cl : C → Fin 3 → V × Bool) (f : V → Bool)
+    (p : C → Fin 3) : Geometry (Label V C) :=
+  star (depth f p) (branch cl f p) (depth_nonneg f p)
+
+end Witness
+
 end IncrementGap
