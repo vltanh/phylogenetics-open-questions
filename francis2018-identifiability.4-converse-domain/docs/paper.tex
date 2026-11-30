@@ -1,0 +1,200 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newcommand{\Prb}{\mathbb P}
+\title{The converse on the original recombination--mutation model domain}
+\author{Research draft directed by The-Anh Vu-Le\\\small Prepared with OpenAI Codex (GPT-6 Astra Pro)}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Francis and Moulton ask whether equality of embedded spanning-tree sets implies equality
+of their recombination--mutation alignment laws. We clarify that on the exact domain of
+their Corollary 6.2 the answer follows from their published tree-child reconstruction theorem.
+The domain condition that every unpruned embedded spanning tree is an $X$-tree forces the
+network to be tree-child, with no root--reticulation arc. We give the local parent-choice
+criterion, explicit failing switchings, and a linear-time domain test. We also prove
+finite-word invariance under hidden-state reindexing. The literal converse holds for every
+finite alignment length and every common admissible parameter value. This is a credited
+deduction from published work. The accompanying source-reviewed Lean drafts cover the local
+criterion and word-law invariance; the published graph-reconstruction theorem is background.
+\end{abstract}
+
+\section{The source question and its precise domain}
+
+We consider finite rooted binary phylogenetic networks with at least two labelled leaves.
+The root has indegree zero and outdegree two. Every other vertex is a leaf with indegree one,
+a tree vertex with indegree one and outdegree two, or a reticulation with indegree two and
+outdegree one. A switching chooses one parent at each reticulation and retains all other arcs.
+Ignoring directions gives an embedded spanning tree. Every original vertex is retained;
+degree-two vertices are not suppressed and unlabelled dangling leaves are not pruned.
+An $X$-tree has leaf set exactly $X$ and all other degrees two or three \cite{FM}.
+
+Let $\mathcal S(N)$ be the set of isomorphism classes of these trees, with isomorphisms
+fixing the leaf labels. Corollary 6.2 of \cite{FM} assumes every member of $\mathcal S(N)$ is
+an $X$-tree and $|\mathcal S(N)|=2^{r(N)}$. It supplies a probability $p$ and a finite length
+$L$ for which equality of alignment laws implies equality of the spanning-tree sets.
+Section 7 asks for a converse.
+
+The crucial point is that the stated domain already forces the combinatorial class to which
+their Theorem 3.5 applies. That theorem says that tree-child networks are isomorphic exactly
+when their embedded spanning-tree sets agree. Below we prove the missing local domain step.
+The singleton-leaf convention is trivial and is excluded only to avoid a root with degree zero.
+
+\section{A local test instead of switching enumeration}
+
+Write $P(v)$ for the parent set of a vertex $v$, and let $\rho$ be the root. For this section,
+the argument needs only $P(\rho)=\varnothing$ and $P(v)\ne\varnothing$ for $v\ne\rho$.
+A valid choice is a function $c$ satisfying $c(v)\in P(v)$ for every nonroot $v$.
+The value $c(\rho)$ is immaterial. An arc $u\to v$ is retained exactly when
+$v\ne\rho$ and $c(v)=u$.
+
+\begin{lemma}[Forced arc]\label{forced}
+If $u\in P(v)$, then every valid choice has $c(v)=u$ if and only if $P(v)=\{u\}$.
+\end{lemma}
+\begin{proof}
+A singleton parent set forces the choice. Conversely, any $w\in P(v)$ can be prescribed as
+$c(v)$ while making arbitrary valid choices elsewhere. If every choice selects $u$, then
+$w=u$, so the nonempty parent set is the singleton $\{u\}$.
+\end{proof}
+
+\begin{lemma}[Protected vertex]\label{protected}
+Every valid choice retains an outgoing arc from $u$ if and only if some vertex $v$ has
+$P(v)=\{u\}$. If no such child exists, there is a valid choice avoiding $u$ at every
+nonroot vertex.
+\end{lemma}
+\begin{proof}
+A singleton-parent child retains its arc by Lemma~\ref{forced}. Otherwise every nonempty
+parent set contains an element different from $u$: a set containing only $u$ would be the
+excluded singleton. Choose such an element independently at each nonroot vertex. The
+resulting switching retains no arc out of $u$.
+\end{proof}
+
+For a parent system define $D(P,\rho)$ to mean that every valid choice retains every
+original root arc and retains at least one outgoing arc from each nonroot vertex that
+originally has a child. Define $C(P,\rho)$ by the two local requirements
+\begin{align*}
+ \rho\in P(v)&\ \Longrightarrow\ P(v)=\{\rho\},\\
+ u\ne\rho\text{ and }u\in P(v)\text{ for some }v
+ &\ \Longrightarrow\ P(w)=\{u\}\text{ for some }w.
+\end{align*}
+
+\begin{theorem}[Exact local criterion]\label{domain}
+For every parent system as above, $D(P,\rho)$ holds if and only if $C(P,\rho)$ holds.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{forced} to each root arc and Lemma~\ref{protected} to each nonroot
+vertex having a child. Both implications follow, with the explicit avoiding choices
+providing certificates whenever a local condition fails.
+\end{proof}
+
+\paragraph{Interpretation on the source's binary networks.}
+A switching of a finite rooted acyclic network is a spanning tree: each nonroot vertex
+has exactly one parent, and repeatedly following parents reaches the unique root.
+For a nonroot vertex its undirected degree is one plus its retained outdegree. Original
+labelled leaves have degree one. An original internal nonroot vertex has degree two or three
+exactly when it retains a child. The root's degree is at most two, and it must be two in an
+$X$-tree, since it is not a labelled leaf. It therefore must retain both its arcs.
+Thus the source's requirement that every embedded tree is an $X$-tree is exactly $D$.
+Condition $C$ says that every nonroot internal vertex has a tree or leaf child and that
+both root children are nonreticulate. In particular the network is tree-child.
+The convention that a degree-one root is not called a leaf in a \emph{rooted} tree does
+not change this argument: $\mathcal S(N)$ consists of \emph{unrooted} trees.
+
+\paragraph{Algorithm.}
+Build the child lists in one pass through the parent lists. Reject if a root child has
+more than one parent. Otherwise reject if a nonroot internal vertex has no singleton-parent
+child. Accept otherwise. A rejection returns the prescribed alternate parent in the root
+case or the avoiding choice of Lemma~\ref{protected} in the other case.
+This uses $O(|V|+|E|)$ time and space. The accompanying Python code is a reference
+implementation; no software refinement or machine-runtime theorem is claimed in Lean.
+
+\section{The converse as a published consequence}
+
+Suppose $N$ and $N'$ are in the literal source domain and
+$\mathcal S(N)=\mathcal S(N')$. By Theorem~\ref{domain} and the degree interpretation,
+both are tree-child. Theorem 3.5 of Francis and Moulton \cite{FM} then gives a rooted
+directed isomorphism fixing $X$. That published reconstruction theorem is used here,
+rather than proved again.
+
+The isomorphism maps reticulations and parent choices bijectively. It preserves the
+number of changed parent choices between two switchings, hence the transition probability
+$p^d(1-p)^{r-d}$. It also preserves the uniform initial law on switchings. For each
+switching, the induced vertex-state correspondence preserves the root law and every
+mutation factor, hence the emission probability of every observed character. Finite
+alignment laws therefore agree. For completeness, the exact algebraic reindexing fact
+used in the final step is proved next.
+
+For finite state set $S$, initial weights $\pi$, transition weights $T$, and emission
+weights $E$, define recursively
+\[
+ F_{\varnothing}(s)=1,\qquad
+ F_{aw}(s)=\sum_{t\in S}T(s,t)E(t,a)F_w(t),
+\]
+and $W(\varnothing)=1$, $W(aw)=\sum_s\pi(s)E(s,a)F_w(s)$.
+For stochastic arrays these are the usual finite-word probabilities; the algebraic
+identity below needs no positivity or normalization assumptions.
+
+\begin{theorem}[Finite-word reindexing]\label{words}
+Let $e:S\to S'$ be a bijection satisfying
+$\pi'(e(s))=\pi(s)$, $T'(e(s),e(t))=T(s,t)$ and $E'(e(s),a)=E(s,a)$.
+Then $F'_w(e(s))=F_w(s)$ for every word and state, and $W'(w)=W(w)$ for every finite word.
+\end{theorem}
+\begin{proof}
+Induct on the length of the word. The empty tail has value one. In the induction step,
+reindex the sum over $S'$ by $e$, replace the transition and emission terms by their
+equal counterparts, and use the induction hypothesis for the tail. Reindexing the
+outer initial-state sum proves the word-law identity.
+\end{proof}
+
+Consequently the literal answer to \texttt{francis2018-identifiability.4} is affirmative:
+equality of embedded spanning-tree sets implies equality of every finite alignment law
+at every common admissible mutation and switching value. The fixed-reticulation-count
+assumption is unnecessary for this direction, since isomorphism implies equal counts.
+This does not strengthen the forward direction of Corollary 6.2 to every prescribed
+$p$: that direction chooses a separating $p$ and length. Nor does this answer a
+different converse for a model that prunes unobserved vertices or changes the network class.
+
+\section{Formal scope and verification}
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Statement & Lean declaration\\
+\midrule
+Lemma 1 & \texttt{all\_choices\_keep\_iff}\\
+Lemma 2 & \texttt{all\_choices\_have\_child\_iff}, \texttt{avoiding\_choice\_exists}\\
+Theorem 3 & \texttt{all\_switchings\_domain\_iff}\\
+Theorem 4 & \texttt{tail\_law\_equiv}, \texttt{word\_law\_equiv}\\
+Auxiliary choices & \texttt{valid\_choice\_exists}, \texttt{choice\_with\_value}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The formal model is the explicit parent system and finite-word recurrence above.
+The graph-degree interpretation, the original reconstruction theorem, and the induced
+network-to-emission correspondence are transparent background steps outside these
+Lean targets. In particular no custom axiom or assumed identifiability theorem is
+introduced into the Lean library. All numbered new statements follow the proofs written
+here. The graph-level source-question closure is a paper-level deduction using the
+published theorem, not a claimed complete Lean formalization of that theorem.
+
+Independent exact checks enumerate binary rooted DAGs, form every switching and check its
+undirected degrees. Further checks sum actual binary vertex assignments to compute
+site laws and compare finite-word probabilities under graph relabeling with direct
+hidden-path enumeration. Lean sources and Challenge/Solution statements are reviewed
+and synchronized. Lean elaboration, compilation, kernel checking, Comparator and NanoDa
+were not run. This is a \textbf{Claimed} literal question closure by credited deduction,
+with uncompiled proof drafts; no new reconstruction theorem or publication priority is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{FM} A. Francis and V. Moulton.
+Identifiability of tree-child phylogenetic networks under a probabilistic
+recombination-mutation model of evolution.
+\emph{Journal of Theoretical Biology} 446 (2018), 160--167.
+\href{https://doi.org/10.1016/j.jtbi.2018.03.011}{doi:10.1016/j.jtbi.2018.03.011}.
+Author preprint: \href{https://arxiv.org/abs/1712.04223}{arXiv:1712.04223}.
+\end{thebibliography}
+\end{document}
