@@ -8,9 +8,8 @@ package now supplies the all-individual composite objective, an actual
 global clock-CFN likelihood fit, and a species-tree consistency theorem
 for arbitrary positive, observation-independent counts and locus lengths.
 The claim uses the original paper's theoretical clock-CFN and constant
-coalescence-rate setting. It is a research claim, with source-reviewed,
-uncompiled Lean drafts; external verification and specialist review remain
-pending.
+coalescence-rate setting. All 42 Lean Solution targets build under the pinned
+toolchain and pass the standard axiom audit. Specialist review remains pending.
 
 Raw pooling of every individual pair can make different species pairs use
 different mixtures of loci. This package characterizes exactly when that
@@ -174,9 +173,9 @@ further extensions.
 | Population and positive-neighborhood ML recovery | 237 exact cases |
 | Lean proof library | Source reviewed, no admissions or custom axioms in library source |
 | Independent Palomar specifications | 42 targets, definitions and headers synchronized |
-| Lean compilation, kernel acceptance, runtime axiom audit, Comparator, NanoDa | **Not run** |
+| Pinned Lean build and runtime axiom audit | Passed for all 42 Solution targets |
+| Comparator and NanoDa | Unrun |
 
 The Challenge's 42 intentional proof holes specify the tasks independently;
-the proof library and Solution contain none. Source-level checking and
-finite examples do not establish Lean kernel acceptance or specialist
-review. [SUBMISSION.md](SUBMISSION.md) provides the handoff instructions.
+the proof library and Solution contain none. The source synchronizer and finite examples provide additional checks.
+Specialist review is pending. [SUBMISSION.md](SUBMISSION.md) provides the handoff instructions.

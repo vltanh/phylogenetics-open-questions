@@ -20,8 +20,7 @@ theorem coalescent_correlation_integral (h t : ℝ) (hh : 0 ≤ h) :
     ring
   rw [hf, MeasureTheory.integral_const_mul,
     integral_exp_mul_Ioi (by linarith : -(1 + h) < 0) 0]
-  simp
-  <;> ring
+  simp only [mul_zero, Real.exp_zero, div_eq_mul_inv, inv_neg, mul_neg, neg_mul, one_mul, neg_neg]
 
 theorem terminal_age_positive : 0 < Real.log 2 := Real.log_pos (by norm_num)
 
@@ -30,8 +29,8 @@ theorem base_physical (b : Bool) :
   have he : Real.exp (-Real.log 2) = (1 / 2 : ℝ) := by
     rw [Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
     norm_num
-  have he2 : Real.exp (-2 * Real.log 2) = (1 / 4 : ℝ) := by
-    rw [show -2 * Real.log 2 = -Real.log 2 + -Real.log 2 by ring, Real.exp_add, he]
+  have he2 : Real.exp (-(2 * Real.log 2)) = (1 / 4 : ℝ) := by
+    rw [show -(2 * Real.log 2) = -Real.log 2 + -Real.log 2 by ring, Real.exp_add, he]
     norm_num
   cases b <;> norm_num [mscMismatch, rate, baseMismatch, he, he2]
 

@@ -51,11 +51,11 @@ The implementation and Solution files contain no proof holes or custom axiom dec
 The standalone Challenge has 22 deliberate statement placeholders. Copied definitions and
 all 22 Challenge/Solution signatures are checked for exact source agreement.
 
-**This is an uncompiled Lean draft.** No successful Lean build, compiled axiom audit,
-Comparator run, or NanoDa replay is claimed. Those commands are supplied below. The
-formalization proves correctness and query counts relative to an existence oracle; the
-polynomial cograph feasibility theorem is cited background. The Python code is a checked
-prototype, not code extracted from Lean.
+The pinned Lean build and axiom audit passed for all 22 Solution targets. The packaged
+axiom audit also checked 125 library and Solution declarations. The formalization proves
+correctness and query counts relative to an existence oracle. The polynomial cograph
+feasibility theorem is cited background, and the Python prototype has independent tests.
+Comparator and NanoDa remain unrun.
 
 Independent enumeration checks every labelled sandwich through five vertices: **59,810
 instances**, including **10,140** with multiple minimal completions. It verifies the cograph
@@ -77,7 +77,7 @@ Vertices are the integers `0,...,n-1`. JSON inputs contain `n`, `required`, and 
 `allowed`; omitting `allowed` permits every edge. The `--no-witnesses` option requests only
 classification and the forced core.
 
-For the next formal verification stage:
+To reproduce the Lean checks and run Comparator:
 
 ```sh
 cd lean

@@ -92,7 +92,7 @@ theorem bias_bound (p q : Weights L) (u : L → ℝ) (lo hi : ℝ)
         (le_of_lt (lt_of_not_ge hd)) (sub_nonneg.mpr (hu l).1)]
   have hs := Finset.sum_le_sum (fun l (_ : l ∈ Finset.univ) => hpoint l)
   simpa [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul,
-    difference_sum, ← Finset.mul_sum, ← mean_difference] using hs
+    p.total, q.total, ← Finset.mul_sum, ← mean_difference, imbalance] using hs
 
 /-- Exact worst-case certificate when every locus has sister/cross gap at least gamma. -/
 theorem pooled_margin_bound (p q : Weights L) (u g : L → ℝ)

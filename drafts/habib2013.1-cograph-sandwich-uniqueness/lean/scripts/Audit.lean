@@ -9,8 +9,8 @@ import all SandwichUniqueness.Main
 import all SandwichUniqueness.Solution
 
 /-!
-Future compiled axiom audit. Run after `lake build`; it has NOT been run for this
-source-reviewed draft. Challenge is intentionally excluded.
+Audit the compiled library and Solution after `lake build`. The Challenge
+contains intentional placeholders and is excluded.
 -/
 
 open Lean Elab Command
@@ -21,7 +21,7 @@ meta def permitted : List Name := [``propext, ``Quot.sound, ``Classical.choice]
 
 meta def libraryConstants (env : Environment) : NameSet := Id.run do
   let mut answer : NameSet := {}
-  for moduleName, moduleData in env.header.moduleNames, env.header.moduleData do
+  for (moduleName, moduleData) in env.header.moduleNames.zip env.header.moduleData do
     if (`SandwichUniqueness).isPrefixOf moduleName &&
         moduleName != `SandwichUniqueness.Challenge then
       for name in moduleData.constNames do

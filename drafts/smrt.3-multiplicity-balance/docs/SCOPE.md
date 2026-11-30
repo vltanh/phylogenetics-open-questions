@@ -123,8 +123,7 @@ the new 5-tests union bound is an actual probability-measure statement.
 
 The pinned Mathlib API and binder use were independently reviewed by the
 coordinating agent. The deterministic source synchronizer verifies 42
-targets. Independent exact and numerical checks run successfully. No Lean
-compiler, kernel check, runtime axiom printout, Comparator or NanoDa was
-run. Standard permitted axioms are configured as `propext`, `Quot.sound`,
-and `Classical.choice`; a transitive runtime dependency audit is pending.
+targets. Independent exact and numerical checks passed. The pinned Lean build
+and runtime axiom audit passed for all 42 Solution targets. The audit permits
+`propext`, `Quot.sound`, and `Classical.choice`. Comparator and NanoDa remain unrun.
 No human specialist or original-author endorsement is claimed.

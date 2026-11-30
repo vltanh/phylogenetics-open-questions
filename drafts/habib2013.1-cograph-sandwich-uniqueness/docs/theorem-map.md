@@ -34,5 +34,5 @@ or a machine cost model.
 - The independent Challenge imports only Mathlib, with copied definitions in the same
   namespace; the Solution imports the library.
 - The exact Python checks are separate from the Lean draft.
-- **No Lean compilation, compiled axiom audit, Comparator run, or NanoDa replay has been
-  performed.** The commands are supplied for the next verification stage.
+- The pinned Lean build and axiom audit passed for all 22 Solution targets. The bundled
+  audit checked 125 declarations. Comparator and NanoDa remain unrun.

@@ -56,7 +56,7 @@ theorem tensor_count_total
     (∑ a, ∑ b, ∑ c, tensorCount x y z a b c) =
       (Fintype.card I : ℝ) * Fintype.card J * Fintype.card K := by
   have h := all_individual_score_contraction x y z (fun _ _ _ => 1)
-  simpa [contractedScore, literalScore, nsmul_eq_mul] using h
+  simpa [contractedScore, literalScore, nsmul_eq_mul, mul_assoc] using h
 
 theorem weighted_locus_contraction {L A : Type*} [Fintype L] [Fintype A] [DecidableEq A]
     {I J K : L → Type*} [∀ l, Fintype (I l)] [∀ l, Fintype (J l)] [∀ l, Fintype (K l)]

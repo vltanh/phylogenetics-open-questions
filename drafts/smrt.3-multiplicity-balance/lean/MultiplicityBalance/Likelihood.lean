@@ -118,7 +118,7 @@ lemma log_tangent (u v : ℝ) (hu : 0 < u) (hv : 0 < v) :
   have h := Real.log_le_sub_one_of_pos (div_pos hv hu)
   rw [Real.log_div hv.ne' hu.ne'] at h
   have hm := mul_le_mul_of_nonneg_left h hu.le
-  have he : u * (v / u - 1) = v - u := by field_simp [hu.ne']; ring
+  have he : u * (v / u - 1) = v - u := by field_simp [hu.ne'] <;> ring
   simpa only [he] using hm
 
 lemma log_tangent_strict (u v : ℝ) (hu : 0 < u) (hv : 0 < v) (hne : u ≠ v) :
@@ -129,7 +129,7 @@ lemma log_tangent_strict (u v : ℝ) (hu : 0 < u) (hv : 0 < v) (hne : u ≠ v) :
   have h := Real.log_lt_sub_one_of_pos (div_pos hv hu) hn
   rw [Real.log_div hv.ne' hu.ne'] at h
   have hm := mul_lt_mul_of_pos_left h hu
-  have he : u * (v / u - 1) = v - u := by field_simp [hu.ne']; ring
+  have he : u * (v / u - 1) = v - u := by field_simp [hu.ne'] <;> ring
   simpa only [he] using hm
 
 /-- Finite Gibbs inequality, with an exact equality characterization. -/
@@ -139,7 +139,7 @@ theorem finite_gibbs {I : Type*} [Fintype I] (p q : I → ℝ)
     finiteLogScore p q ≤ finiteLogScore p p := by
   have hs := Finset.sum_le_sum (fun i (_ : i ∈ Finset.univ) => log_tangent (p i) (q i) (hp i) (hq i))
   simpa only [mul_sub, Finset.sum_sub_distrib, hpt, hqt, sub_self,
-    ← finiteLogScore, sub_nonpos] using hs
+    finiteLogScore, sub_nonpos] using hs
 
 theorem finite_gibbs_strict {I : Type*} [Fintype I] (p q : I → ℝ)
     (hp : ∀ i, 0 < p i) (hq : ∀ i, 0 < q i)
@@ -153,7 +153,7 @@ theorem finite_gibbs_strict {I : Type*} [Fintype I] (p q : I → ℝ)
     (fun i (_ : i ∈ Finset.univ) => log_tangent (p i) (q i) (hp i) (hq i))
     ⟨j, Finset.mem_univ j, log_tangent_strict (p j) (q j) (hp j) (hq j) hj⟩
   simpa only [mul_sub, Finset.sum_sub_distrib, hpt, hqt, sub_self,
-    ← finiteLogScore, sub_lt_zero] using hs
+    finiteLogScore, sub_lt_zero] using hs
 
 theorem finite_gibbs_equality {I : Type*} [Fintype I] (p q : I → ℝ)
     (hp : ∀ i, 0 < p i) (hq : ∀ i, 0 < q i)
@@ -232,7 +232,7 @@ lemma weighted_log_tangent (n u v : ℝ) (hn : 0 ≤ n) (hu : 0 < u) (hv : 0 < v
   calc
     _ = n * (Real.log v - Real.log u) := by ring
     _ ≤ n * (v / u - 1) := hm
-    _ = _ := by field_simp [hu.ne']; ring
+    _ = _ := by field_simp [hu.ne'] <;> ring
 
 lemma orbit_score_tangent {a b c d A B C U V W : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hcd : 0 ≤ c + d)

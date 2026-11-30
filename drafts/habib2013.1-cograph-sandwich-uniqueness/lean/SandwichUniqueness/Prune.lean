@@ -65,7 +65,7 @@ theorem prune_blocks_processed (P : Finset α → Prop)
           have hsub := prune_subset oracle L (pruneStep oracle L U e) rest
           have hmem : e ∈ pruneStep oracle L U e := hsub he
           rw [hstep] at hmem
-          exact False.elim (Finset.not_mem_erase e U hmem)
+          exact False.elim (Finset.notMem_erase e U hmem)
         · have hblocked : ¬ HasSolution P L (U.erase e) := by
             intro hs
             exact htest ((ho L (U.erase e)).mpr hs)
@@ -107,7 +107,7 @@ theorem prune_minimal (P : Finset α → Prop)
   intro e he
   by_cases hel : e ∈ L
   · rintro ⟨H, hLH, hHU, _⟩
-    exact Finset.not_mem_erase e _ (hHU (hLH hel))
+    exact Finset.notMem_erase e _ (hHU (hLH hel))
   · exact prune_blocks_processed P oracle ho L U xs e (hcover e (hsub he) hel) he
 
 theorem minimalOutput_correct (P : Finset α → Prop)
@@ -160,7 +160,7 @@ theorem second_minimal_output (P : Finset α → Prop)
   have hN := minimalOutput_correct P oracle ho L (U.erase e) hs'
   have hne : e ∉ minimalOutput oracle L (U.erase e) := by
     intro heN
-    exact Finset.not_mem_erase e U (hN.1.2.1 heN)
+    exact Finset.notMem_erase e U (hN.1.2.1 heN)
   refine ⟨e, heM, hec,
     minimal_lift_upper P L (U.erase e) U _ (Finset.erase_subset e U) hN, hne, ?_⟩
   intro hEq

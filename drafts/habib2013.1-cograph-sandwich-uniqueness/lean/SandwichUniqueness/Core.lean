@@ -115,7 +115,7 @@ theorem omission_iff (P : Finset α → Prop) (L U : Finset α) (e : α) :
   · rintro ⟨H, hLH, hHU, hP⟩
     refine ⟨H, ⟨hLH, hHU.trans (Finset.erase_subset e U), hP⟩, ?_⟩
     intro he
-    exact Finset.not_mem_erase e U (hHU he)
+    exact Finset.notMem_erase e U (hHU he)
   · rintro ⟨H, hH, he⟩
     refine ⟨H, hH.1, ?_, hH.2.2⟩
     intro x hx

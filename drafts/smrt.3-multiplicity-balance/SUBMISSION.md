@@ -6,8 +6,8 @@ The completed fitted composite-ML algorithm and consistency theorem answer
 `smrt.3` under the original clock-CFN theoretical setting, for arbitrary
 positive observation-independent counts with equal-locus normalization.
 The suggested specialized conflicting-triplet method is optional.
-This is an **uncompiled research submission package**. It has not been submitted
-to Palomar or accepted by any review process.
+The research package builds under its pinned toolchain. Palomar submission
+and external review remain pending.
 
 - Project: `smrt.3-multiplicity-balance/lean`
 - Challenge: `palomar/MultiplicityBalance/Challenge.lean`
@@ -32,12 +32,10 @@ python3 lean/scripts/sync_targets.py --check
 ```
 
 The metadata was also validated against the official v0.4 schema.
-The manuscript was compiled and its pages inspected. These are source,
-metadata, arithmetic and document checks; they do not establish Lean
-kernel acceptance.
+The manuscript was compiled. The pinned Lean build and runtime axiom audit passed
+for all 42 Solution targets.
 
-Remaining verification commands, from `lean/`, in the intended verifier
-environment:
+Build and verification commands from `lean/`:
 
 ```sh
 lake exe cache get
@@ -48,10 +46,7 @@ lake comparator --config=palomar/MultiplicityBalance/comparator.json
 
 Follow the trusted verification environment's isolation requirements for
 Comparator. The configuration requests NanoDa and allows only `propext`,
-`Quot.sound`, and `Classical.choice`. Lean compilation, the runtime axiom
-audit, Comparator and NanoDa have **not run** in this preparation. External
-verifier dependencies and their runtime installation belong to that
-environment; no compilation is needed to inspect this draft package.
+`Quot.sound`, and `Classical.choice`. Comparator and NanoDa remain unrun.
 
 The substantive results include the positive-count balance
 characterization, constructive MSC counterexamples, sharp TV threshold,

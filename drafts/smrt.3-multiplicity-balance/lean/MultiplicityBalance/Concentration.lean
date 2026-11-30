@@ -8,7 +8,7 @@ noncomputable section
 namespace MultiplicityBalance
 
 open MeasureTheory ProbabilityTheory
-open scoped BigOperators
+open scoped BigOperators NNReal
 
 variable {Ω L : Type*} [MeasurableSpace Ω] [Fintype L]
     {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -27,13 +27,25 @@ theorem locus_contrast_subgaussian (X : L → Ω → ℝ) (w : L → ℝ)
     have h := hasSubgaussianMGF_of_mem_Icc (a := (-1 : ℝ)) (b := 1) (hm l) (hb l)
     have hc : ((‖(1 : ℝ) - -1‖₊ / 2)^2 : ℝ≥0) = 1 := by norm_num
     rw [hc] at h
-    simpa only [Pi.neg_apply, neg_sub] using h.neg
+    have heq : -(fun ω => X l ω - ∫ x, X l x ∂μ) =
+        (fun ω => (∫ x, X l x ∂μ) - X l ω) := by
+      funext ω
+      change -(X l ω - ∫ x, X l x ∂μ) = (∫ x, X l x ∂μ) - X l ω
+      ring
+    rw [← heq]
+    exact h.neg
   have hind : iIndepFun
       (fun l ω => w l * ((∫ x, X l x ∂μ) - X l ω)) μ := by
     simpa only [Function.comp_def] using
       hi.comp (fun l y => w l * ((∫ x, X l x ∂μ) - y)) (fun _ => by fun_prop)
-  simpa only [mul_one] using HasSubgaussianMGF.sum_of_iIndepFun hind
-    (s := Finset.univ) (fun l _ => (hunit l).const_mul (w l))
+  apply HasSubgaussianMGF.sum_of_iIndepFun hind
+  intro l _
+  have hl := (hunit l).const_mul (w l)
+  let c : ℝ≥0 := NNReal.mk (w l ^ 2) (sq_nonneg (w l))
+  change HasSubgaussianMGF _ c μ
+  change HasSubgaussianMGF _ (c * (1 : ℝ≥0)) μ at hl
+  rw [mul_one] at hl
+  exact hl
 
 theorem repaired_triple_error_bound (X : L → Ω → ℝ) (w : L → ℝ)
     (hi : iIndepFun X μ) (hm : ∀ l, AEMeasurable (X l) μ)
@@ -46,9 +58,18 @@ theorem repaired_triple_error_bound (X : L → Ω → ℝ) (w : L → ℝ)
   have hcover : {ω | (∑ l, w l * X l ω) ≤ 0} ⊆
       {ω | G ≤ ∑ l, w l * ((∫ x, X l x ∂μ) - X l ω)} := by
     intro ω hω
-    simp only [Set.mem_setOf_eq, mul_sub, Finset.sum_sub_distrib]
+    change ∑ l, w l * X l ω ≤ 0 at hω
+    change G ≤ ∑ l, w l * ((∫ x, X l x ∂μ) - X l ω)
+    simp only [mul_sub, Finset.sum_sub_distrib]
     linarith
-  exact (measureReal_mono hcover).trans (by simpa using h)
+  have hparam :
+      (((∑ l, NNReal.mk (w l ^ 2) (sq_nonneg (w l))) : ℝ≥0) : ℝ) =
+        ∑ l, w l ^ 2 := by
+    exact NNReal.coe_sum _ _
+  change _ ≤ Real.exp (-G ^ 2 /
+    (2 * (((∑ l, NNReal.mk (w l ^ 2) (sq_nonneg (w l))) : ℝ≥0) : ℝ))) at h
+  rw [hparam] at h
+  exact (measureReal_mono hcover).trans h
 
 theorem simultaneous_repaired_error_bound {J : Type*} [Fintype J]
     (X : J → L → Ω → ℝ) (w : J → L → ℝ) (G : J → ℝ)
