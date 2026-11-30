@@ -2,6 +2,8 @@
 """Static source/package checks. This script does not run or simulate Lean."""
 from pathlib import Path
 import json
+import hashlib
+import zipfile
 import re
 import subprocess
 import sys
@@ -22,6 +24,7 @@ assert {n.split(".")[-1] for n in config["theorem_names"]} == set(statements(sol
 
 files = sorted((lean / "RootedArcAddition").glob("*.lean")) + [lean / "palomar/RootedArcAddition/Solution.lean"]
 for path in files:
+    assert not re.search(r"/--(?:(?!-/).)*-/\s*/--", path.read_text(), re.DOTALL), path
     text = re.sub(r"/\-[\s\S]*?\-/", "", path.read_text())
     text = re.sub(r"--[^\n]*", "", text)
     assert not re.search(r"\b(sorry|admit|native_decide)\b", text), path
@@ -37,5 +40,13 @@ assert (lean / "lean-toolchain").read_text().strip() == "leanprover/lean4:v4.37.
 for name in ["paper", "extensions"]:
     assert (root / "docs" / (name + ".pdf")).read_bytes().startswith(b"%PDF-")
     assert (root / "docs" / (name + ".tex")).exists()
+manifest = json.loads((root / "submission/bundle-manifest.json").read_text())
+with zipfile.ZipFile(root / "submission/palomar-source.zip") as archive:
+    for rel, expected in manifest.items():
+        content = (root / rel).read_bytes()
+        assert hashlib.sha256(content).hexdigest() == expected["sha256"], rel
+        assert archive.read(root.name + "/" + rel) == content, rel
+    assert archive.read(root.name + "/submission/bundle-manifest.json") == (root / "submission/bundle-manifest.json").read_bytes()
+print("PASS: submission ZIP and manifest match all packaged files")
 print(f"PASS: 3 identical Challenge/Solution statements; {len(files)} library/Solution files without proof holes or added axioms")
 print("NOT RUN: Lean compilation, kernel verification, axiom report, Comparator, Nanoda")

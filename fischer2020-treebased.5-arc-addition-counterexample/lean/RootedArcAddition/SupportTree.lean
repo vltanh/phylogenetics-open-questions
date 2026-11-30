@@ -17,7 +17,7 @@ theorem comparable_of_common_descendant {V : Type*} (T : V → V → Prop)
       subst d
       exact ih hprefix
 
-/-- Data of a finite spanning support arborescence, with a topological ranking.
+/- Data of a finite spanning support arborescence, with a topological ranking.
 For the antichain obstruction, uniqueness of parent and absence of extra leaves
 suffice; connectivity to the original root is deliberately not needed. -/
 /-- Every active vertex of a finite acyclic support forest reaches a labelled leaf. -/

@@ -2,7 +2,7 @@ import RootedArcAddition.OrderedAntichains
 
 namespace RootedArcAddition
 
-/-- Replace the directed edge a→b by a→s→b. -/
+/-- Map a path when each edge maps to a directed path. -/
 theorem reach_map {V W : Type*} {E : V → V → Prop} {F : W → W → Prop}
     (f : V → W) (hmap : ∀ {u v}, E u v → Reach F (f u) (f v))
     {u v : V} (p : Reach E u v) : Reach F (f u) (f v) := by
@@ -45,7 +45,7 @@ theorem reach_subdivide_iff {V : Type*} [DecidableEq V]
     simpa [collapse, hus, hvs] using hp
   · exact reach_subdivide_lift E a b s
 
-/-- A raw legal arc addition on a graph with vertices numbered below `count`.
+/- A raw legal arc addition on a graph with vertices numbered below `count`.
 No phylogenetic restriction is required for the obstruction, so this includes
 all legal additions to rooted phylogenetic networks. -/
 /-- The abstract one-insertion certificate follows from the actual graph operation. -/

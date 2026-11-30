@@ -110,7 +110,7 @@ theorem event_count_le_steps {I : Type*} [DecidableEq I]
         _ ≤ j+1 := Nat.add_le_add_right (ih (by omega)) 1
   exact bound k le_rfl
 
-/-- A certificate for a legal step after subdivision. `before` and `after`
+/- A certificate for a legal step after subdivision. `before` and `after`
 are the original-vertex reachability relations. `middle` is reachability
 after the subdivision and before the new linking arc. -/
 /-- The concrete subdivision-plus-insertion certificate gives the same
