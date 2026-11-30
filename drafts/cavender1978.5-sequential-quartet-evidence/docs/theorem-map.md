@@ -1,6 +1,6 @@
 # Manuscript to Lean statement map
 
-The Lean files are **source-reviewed drafts, not compiled proofs**. All target statements occur verbatim in both standalone Palomar files. `Challenge.lean` independently copies the canonical definitions and imports no project proof module. `Solution.lean` proves those targets from the library.
+All 30 formal targets passed the pinned Lean build and local axiom audit. All target statements occur verbatim in both standalone Palomar files. `Challenge.lean` independently copies the canonical definitions and imports no project proof module. `Solution.lean` proves those targets from the library.
 
 | Manuscript result | Principal Lean declarations | Scope |
 |---|---|---|

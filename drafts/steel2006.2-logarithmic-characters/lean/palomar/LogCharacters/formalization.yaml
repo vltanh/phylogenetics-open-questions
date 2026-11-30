@@ -1,14 +1,19 @@
-# Draft metadata; not validated against schema.
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: "v0.4"
 project:
   name: "A literature resolution of the logarithmic binary-character conjecture"
-  description: "Literature resolution of steel2006.2; abstract finite counting lemmas only in Lean."
-  authors: ["Research draft (AI-assisted)"]
+  description: "Published resolution of steel2006.2 and abstract finite counting lemmas in Lean."
+  authors: ["The-Anh Vu-Le"]
   license: "Apache-2.0"
 classification:
   arxiv: ["q-bio.PE", "math.CO"]
   msc2020: ["92D15", "05C05"]
 sources:
+  - title: "Maximum parsimony and the phylogenetic information in multistate characters"
+    authors: ["Mike Steel", "David Penny"]
+    id: "doi:10.1093/acprof:oso/9780199297306.003.0009"
+    relationship: background
+    location: "https://doi.org/10.1093/acprof:oso/9780199297306.003.0009"
   - title: "On the number of binary characters needed to recover a phylogeny using maximum parsimony"
     authors: ["Juanjuan Chai", "Elizabeth Ann Housworth"]
     id: "doi:10.1007/s11538-010-9579-3"
@@ -16,24 +21,29 @@ sources:
     relationship: background
     location: "https://doi.org/10.1007/s11538-010-9579-3"
 status:
-  scope: "Uncompiled draft of abstract finite lemmas; concrete tree model and published upper constructions are outside Lean scope."
+  scope: "Both abstract counting lemmas passed the pinned build and axiom audit. The manuscript develops the concrete tree hypotheses and cites the published upper construction."
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: []
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+    - method: agent
+      tool_setup: "Pinned Lean build, axiom audit and default-kernel Comparator."
+  notes: "The default Lean kernel accepted both targets. The distributed Comparator configuration also enables NanoDa."
 fidelity:
-  divergences: "Abstract hypotheses replace concrete tree lemmas; upper construction cited and not formalized; compilation pending."
+  divergences: "The formalization assumes the score and tree hypotheses of the abstract counting lemmas. The concrete tree argument and the cited upper construction remain outside Lean."
 review:
   status: self-assessed
-  reviewers: ["none"]
-  notes: "Manual source comparison only; no kernel or comparator result."
+  reviewers: []
+  notes: "Compared the statements against the manuscript and ran the pinned build, axiom audit and default-kernel Comparator."
 alignment:
   namespace: "LogCharacters"
   statements:
-    - source: "row_bound (abstract lemma or conditional finite inequality)"
+    - source: "Lemma 1, abstract row bound"
       lean: "LogCharacters.row_bound"
       module: "LogCharacters.Solution"
-      status: draft
-    - source: "cherry_row_bound (abstract lemma or conditional finite inequality)"
+      status: proved
+    - source: "Theorem 1, finite cherry inequality under representative hypotheses"
       lean: "LogCharacters.cherry_row_bound"
       module: "LogCharacters.Solution"
-      status: draft
+      status: proved

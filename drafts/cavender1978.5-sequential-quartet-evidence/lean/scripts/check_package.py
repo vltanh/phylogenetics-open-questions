@@ -113,7 +113,7 @@ def main():
     report={'status':'passed','theorem_targets':len(TARGETS),
             'challenge_holes':len(TARGETS),'proof_holes':0,
             'definition_sha256':hashlib.sha256(shared.encode()).hexdigest(),
-            'lean_compilation':'not run','comparator_execution':'not run'}
+            'runs_lean':False}
     print(json.dumps(report,indent=2))
 
 

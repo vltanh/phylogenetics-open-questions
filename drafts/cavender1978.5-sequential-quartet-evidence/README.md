@@ -25,7 +25,7 @@ The package derives this from the actual independent-edge experiment. It proves 
 ## Contents
 
 - `docs/paper.tex`, `docs/paper.pdf`: research manuscript.
-- `lean/QuartetEvidence/`: definitions and proof drafts.
+- `lean/QuartetEvidence/`: definitions and formal proofs.
 - `lean/palomar/QuartetEvidence/`: standalone Challenge/Solution, comparator, and v0.4 metadata.
 - `checks/verify.py`: independent symbolic and exact finite-state checks.
 - `checks/sequential.py`: exact rational streaming implementation.
@@ -33,7 +33,7 @@ The package derives this from the actual independent-edge experiment. It proves 
 
 ## Verification status
 
-Mathematical proofs were reviewed and independently checked using exact arithmetic. **Lean compilation and elaboration have not been run**, as permitted by the request. The code is a reviewed proof draft, not kernel certification. Palomar has not been run or submitted.
+The pinned Lean build and local axiom audit passed for all 30 formal targets. Independent exact checks passed. Comparator and NanoDa validation are pending.
 
 The numbered new results of the manuscript correspond to the Lean targets in `docs/theorem-map.md`. The statistical foundations used by the finite-path recursion are explicit. The executable is independently tested; no end-to-end program-refinement claim is made. Generic sequential-testing machinery, phylogenetic invariants, and basic quartet identities are credited as background. Novelty remains subject to external literature and scientific review.
 
@@ -45,10 +45,10 @@ python lean/scripts/check_package.py
 cd docs && pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 ```
 
-An independent reviewer can later run `lake build` in `lean/` and the supplied strict Palomar comparator. No permissive comparator settings or problem-specific axioms are used.
+Reproduce the pinned Lean build and local target audit with `lake build` and `lake env lean scripts/Audit.lean` in `lean/`.
 
 ## Archive and submission entry point
 
-See [SUBMISSION.md](SUBMISSION.md) for project paths, reproducible checks and optional kernel-validation commands.
+See [SUBMISSION.md](SUBMISSION.md) for project paths, reproducible checks and Lean commands.
 The complete source package is [submission.zip](submission.zip), with SHA-256 manifests.
 The additional review record is [docs/review.md](docs/review.md).

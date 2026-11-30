@@ -155,4 +155,4 @@ for law in vertices+[null_law(F(1,3),F(2,3),F(1,2))]:
 
 if __name__=='__main__':
     print(json.dumps({'status':'passed','checks':checks,'total':sum(checks.values()),
-                      'lean_compilation':'not run'},indent=2))
+                      'runs_lean':False},indent=2))

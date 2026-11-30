@@ -78,13 +78,10 @@ theorem high_certificate (p e : Triple) (hp : Positive p) (hl : Law p) :
   simp only [highOracle]
   have h1 : p.plus*(e.plus/(8*p.plus)-1) = e.plus/8-p.plus := by
     field_simp [hp0]
-    ring
   have h2 : p.minus*(e.minus/(8*p.minus)-1) = e.minus/8-p.minus := by
     field_simp [hm0]
-    ring
   have h3 : p.zero*(e.zero/(4*p.zero/3)-1) = 3*e.zero/4-p.zero := by
     field_simp [hz0]
-    ring
   rw [h1, h2, h3]
   linarith only [hl.2.2.2]
 
@@ -116,6 +113,7 @@ theorem null_growth_nonpositive (p e : Triple) (hp : Null p)
   simp only [identity, logGrowth, Real.log_one, mul_zero, add_zero, sub_zero,
     div_one] at ht
   simp only [expectation] at hm
+  simp only [logGrowth]
   nlinarith only [ht, hm, hp.1.2.2.2]
 
 /-- Scaling an empirical alternative into the feasible triangle is always safe. -/
@@ -125,7 +123,7 @@ theorem scaled_alternative (p m r : ℝ) (hp : 0 ≤ p) (hm : 0 ≤ m)
   have hpr := mul_nonneg hr hp
   have hmr := mul_nonneg hr hm
   have hord := mul_le_mul_of_nonneg_left horder hr
-  refine ⟨⟨hpr, hmr, by nlinarith, by simp; ring⟩, hord, ?_⟩
+  refine ⟨⟨hpr, hmr, by nlinarith, by ring⟩, hord, ?_⟩
   nlinarith only [hface]
 
 theorem boundary_gain :

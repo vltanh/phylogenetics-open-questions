@@ -23,11 +23,9 @@ Definitions use the actual finite models and do not assume a desired conclusion 
 The independent challenge copies the definitions, and its solution has identical target signatures.
 The static synchronization script enforces these copies; it does not establish type correctness.
 
-The exact computational checks are corroborating finite evidence. Lean elaboration, kernel proof
-checking, the axiom audit, Comparator, and NanoDa have not been run. The pinned Mathlib source was
-consulted for API names and signatures. Only the independent Challenge contains intended `sorry`
-placeholders; proof modules and Solution contain no `sorry`, `admit`, or custom `axiom` declarations.
-The allowed-axiom configuration is a future verification constraint, not a completed dependency audit.
+The exact computational checks are corroborating finite evidence. The pinned Lean build and local axiom audit passed for all 30 formal targets. The audit
+permits `propext`, `Quot.sound`, and `Classical.choice`. The independent Challenge has
+30 intentional placeholders. Comparator and NanoDa validation are pending.
 
 All PDF pages were rendered and inspected for clipping, overflow, missing glyphs and layout issues.
 The metadata validates against the included official `formalization.yaml` v0.4 schema. The archive

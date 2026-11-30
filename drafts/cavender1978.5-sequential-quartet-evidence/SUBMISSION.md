@@ -1,13 +1,13 @@
 # Submission entry point
 
 This archive follows the repository's `fischer2025-perfect.3-fixing-taxon-extremum` layout.
-It contains the manuscript, proof draft, independent challenge and solution, pinned dependency
+It contains the manuscript, Lean proofs, independent Challenge and Solution, pinned dependency
 manifest, strict comparator configuration, metadata, and reproducible checks.
 
 | Field | Value |
 |---|---|
 | Catalogue question | `cavender1978.5` |
-| Repository project path | `cavender1978.5-sequential-quartet-evidence/lean` |
+| Repository project path | `drafts/cavender1978.5-sequential-quartet-evidence/lean` |
 | Project path after extracting `submission.zip` | `lean` |
 | Challenge | `QuartetEvidence.Challenge` |
 | Solution | `QuartetEvidence.Solution` |
@@ -21,8 +21,7 @@ manifest, strict comparator configuration, metadata, and reproducible checks.
 
 Mathematical and Lean source review, exact arithmetic checks, copied-definition and theorem-signature
 synchronization, official v0.4 metadata validation, and visual inspection of all 7 PDF pages.
-`docs/review.md` records the scope. No Lean compilation, kernel audit, Comparator/NanoDa run,
-human review, or external Palomar submission is claimed.
+`docs/review.md` records the scope. The pinned Lean build and local axiom audit passed for all 30 targets. Comparator and NanoDa validation are pending.
 
 From this question directory:
 
@@ -39,16 +38,13 @@ sha256sum -c submission.zip.sha256
 The two SHA-256 files authenticate the payload and the archive. The deterministic archive excludes
 LaTeX auxiliary files, caches and itself. Its payload paths are relative to this question directory.
 
-## Optional elaboration and submission validation
-
-These commands follow the reference project and have **not** been run in this work:
+## Reproduce the pinned Lean build and local axiom audit
 
 ```sh
 cd lean
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
-lake env lake comparator --config=palomar/QuartetEvidence/comparator.json
 ```
 
 Comparator requires the supported sandbox environment (including `bubblewrap`). Its configuration

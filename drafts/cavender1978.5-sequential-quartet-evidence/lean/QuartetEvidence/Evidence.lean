@@ -9,7 +9,9 @@ namespace QuartetEvidence
 theorem unit_mul {s t : ℝ} (hs : InUnit s) (ht : InUnit t) : InUnit (s*t) := by
   constructor
   · exact mul_nonneg hs.1 ht.1
-  · nlinarith [mul_nonneg (sub_nonneg.mpr hs.2) ht.1]
+  · calc
+      s * t ≤ 1 * t := mul_le_mul_of_nonneg_right hs.2 ht.1
+      _ ≤ 1 := by simpa using ht.2
 
 theorem unit_square {s : ℝ} (hs : InUnit s) : InUnit (s^2) := by
   simpa [pow_two] using unit_mul hs hs

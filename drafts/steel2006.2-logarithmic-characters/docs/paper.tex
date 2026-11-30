@@ -10,7 +10,7 @@
 \date{November 30, 2026}
 \maketitle
 
-\section{Setting and a symmetry bound}
+\section{Setting and a symmetry bound}\label{sec:symmetry}
 Let $T$ be an unrooted leaf-labelled binary tree on $n\geq4$ taxa, taken up to label-preserving isomorphism. An alignment of $k$ unordered unit-cost characters with at most $r\geq2$ states determines a row $a(x)\in[r]^k$ at each leaf $x$. Parsimony is the sum, over columns, of the minimum number of changed edges among extensions to internal vertices. Write $c(T)$ for the number of cherries (pairs of leaves adjacent to the same internal vertex). Cherries are disjoint for $n\geq4$.
 
 \begin{lemma}[Abstract row bound]\label{lem:row}
@@ -21,7 +21,7 @@ Equal rows of distinct objects would give a different candidate of equal score, 
 \end{proof}
 
 \begin{theorem}[Cherry-sensitive necessary condition]\label{thm:cherry}
-If an alignment uniquely identifies $T$ by maximum parsimony, then
+If $T$ uniquely minimizes the parsimony score, then
 \[
  n-c(T)\leq r^k,\qquad k\geq\lceil\log_r(n-c(T))\rceil.
 \]
@@ -32,14 +32,13 @@ A transposition of leaf labels with identical rows preserves the minimum parsimo
 Since $c(T)\leq\lfloor n/2\rfloor$, the bound is uniform over tree shapes, and for fixed $r$ is $\Omega(\log n)$. The finite inequality avoids rounding ambiguities and is stronger for trees with fewer cherries. We make no priority claim for this elementary refinement.
 
 \section{Resolution of the conjecture}
-Steel and Penny \cite{SP}, Conjecture 9.4.3, asked for a constant $C>0$ such that each binary phylogeny is uniquely recovered by maximum parsimony from at most $\lfloor C\log n\rfloor$ binary columns. Chai and Housworth \cite{CH} explicitly construct such columns and resolve this conjecture. Their construction is a published theorem, not a new result here. Since the number of columns is integral the floor causes no change in their uniform logarithmic bound (enlarging the constant for finitely many small sizes, if needed). The unique three-leaf unrooted binary topology needs no columns. Combined with Theorem~\ref{thm:cherry}, this establishes the uniform $\Theta(\log n)$ order and the tree-specific necessary bound.
+Steel and Penny \cite{SP}, Conjecture 9.4.3, asked for a constant $C>0$ such that each binary phylogeny is uniquely recovered by maximum parsimony from at most $\lfloor C\log n\rfloor$ binary columns. Chai and Housworth \cite{CH} explicitly construct such columns with a uniform logarithmic upper bound. The bound can be rounded down because the number of columns is integral. The unique three-leaf unrooted binary topology needs no columns. Combined with Theorem~\ref{thm:cherry}, the published result establishes uniform $\Theta(\log n)$ order for the number of binary characters needed, with the displayed tree-specific necessary bound for every $n\geq4$.
 
 \section{Formalization scope and literature audit}
-The accompanying Lean Challenge and Solution use the abstract candidate/score and finite-set formulations of the displayed lemmas. In \texttt{row\_bound} the hypotheses are the two swap properties, and \texttt{cherry\_row\_bound} assumes the representative-set cardinality. The concrete tree arguments establishing these hypotheses appear above; the Lean draft does not yet formalize the graph representation, quartet argument or relabelling of parsimony extensions. The published upper construction is cited, not formalized, and the eventual sharp convex-character upper bound, when used, is likewise cited. The Chai--Housworth abstract was verified via the publisher/indexed record, but its full article could not be retrieved in this session. No new priority is claimed. The Lean source was manually compared with the abstract statements and proof steps; compilation, kernel verification and comparator execution remain outstanding. The catalogue question is mathematically closed by published work, not by a fully formalized new proof.
+The accompanying Lean Challenge and Solution use abstract candidate, score and finite-set formulations. In \texttt{row\_bound} the hypotheses are the two swap properties, and \texttt{cherry\_row\_bound} also assumes the representative-set cardinality. Both theorems passed the pinned Lean build and axiom audit. The graph representation, quartet argument and relabelling of parsimony extensions are proved in Section~\ref{sec:symmetry}. The upper construction is the published result of Chai and Housworth \cite{CH}, whose publisher abstract explicitly records the resolution.
 
 \begin{thebibliography}{9}
 \bibitem{SP} M. Steel and D. Penny. Maximum parsimony and the phylogenetic information in multistate characters. 2006. \url{https://doi.org/10.1093/acprof:oso/9780199297306.003.0009}.
 \bibitem{CH} J. Chai and E. A. Housworth. On the number of binary characters needed to recover a phylogeny using maximum parsimony. Bull. Math. Biol. 73 (2011), 1398--1411. \url{https://doi.org/10.1007/s11538-010-9579-3}.
-\bibitem{BS} M. Bordewich and C. Semple. Defining a phylogenetic tree with the minimum number of $r$-state characters. SIAM J. Discrete Math. 29 (2015), 835--853. \url{https://doi.org/10.1137/130924469}.
 \end{thebibliography}
 \end{document}
