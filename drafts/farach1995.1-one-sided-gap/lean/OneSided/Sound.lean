@@ -14,10 +14,12 @@ theorem sound {n m : ℕ} (hn : 2 ≤ n) (C : Clauses n m)
     linarith
   have H (i : Fin n) (b : Bool) : d (hub i) (lit (i, b)) ≤ 1003 := by
     have h := (hf (hub i) (lit (i, b))).2
-    simpa [data, base] using h
+    norm_num [data, base] at h
+    exact h
   have V (i : Fin n) (b : Bool) : d center (lit (i, b)) ≤ 1103 := by
     have h := (hf center (lit (i, b))).2
-    simpa [data, base] using h
+    norm_num [data, base] at h
+    exact h
   have HH (i j : Fin n) (hij : i ≠ j) : 200 ≤ d (hub i) (hub j) := by
     have h := (hf (hub i) (hub j)).1
     simp [data, base, hij] at h
@@ -25,7 +27,8 @@ theorem sound {n m : ℕ} (hn : 2 ≤ n) (C : Clauses n m)
   have CL (j : Fin m) (k : Fin 3) (l : Lit n) (h : Involved C j k l) :
       d (clause j k) (lit l) ≤ 1103 := by
     have he := (hf (clause j k) (lit l)).2
-    simpa [data, base, h] using he
+    norm_num [data, base, h] at he
+    exact he
   have CC (j : Fin m) (k t : Fin 3) (hkt : k ≠ t) :
       200 ≤ d (clause j k) (clause j t) := by
     have h := (hf (clause j k) (clause j t)).1
@@ -42,7 +45,8 @@ theorem sound {n m : ℕ} (hn : 2 ≤ n) (C : Clauses n m)
       have hval := congrArg Fin.val he
       norm_num [z, o] at hval
     by_cases he : i = z
-    · exact ⟨o, he.symm ▸ hzo⟩
+    · refine ⟨o, ?_⟩
+      simpa [he] using hzo
     · exact ⟨z, he⟩
   have vl (i : Fin n) : 94 ≤ d center (hub i) := by
     obtain ⟨j, hij⟩ := other i
