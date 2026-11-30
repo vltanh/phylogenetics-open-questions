@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: A sharp rate-uniform threshold for QuartetSuite
+  description: 'Source-reviewed uncompiled Lean draft: the actual four-taxon QuartetSuite threshold succeeds
+    at every positive JC rate exactly for percentage 100/3 and internal length at least one third of the
+    equal pendant length. Literal site-law weights, finite mixtures, robustness, and an asymmetric boundary
+    example are included.'
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - q-bio.PE
+  - math.ST
+  msc2020:
+  - 92D15
+  - 62F12
+sources:
+- title: A sharp rate-uniform threshold for QuartetSuite
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.tex in this directory
+  relationship: other
+  note: AI-developed draft manuscript, not independently human-reviewed.
+- title: Quartet-based methods to reconstruct phylogenetic networks
+  authors:
+  - Jialiang Yang
+  - Stefan Grünewald
+  - Yifei Xu
+  - Xiu-Feng Wan
+  id: doi:10.1186/1752-0509-8-21
+  type: article
+  location: BMC Systems Biology 8:21 (2014)
+  relationship: background
+  note: Algorithm QuartetA p.9 defines the exact percentage rule; p.10 poses the rate/length calibration
+    question.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: All six numbered manuscript results have explicit statement targets. The finite four-state law
+    and all four actual trivial weights are modeled. The sharp all-rate necessity uses real exponential
+    limits and derivatives. Mixtures are finite. Robustness assumes the three summary-error bounds; the
+    Python calculator and its operation count are outside the formal target. Lean compilation and kernel
+    verification have not run.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    framework: OpenAI Codex
+    tool_setup: Parallel question research with coordinating-agent independent algebraic and source review.
+      Exact finite-state rational checks and static statement synchronization. No Lean build.
+    prompting_notes: Find untouched theoretical quartet/quintet network inference questions; prioritize
+      older useful results; package one question per PR.
+  notes: Proof scripts are reviewed drafts. Standard axioms are permitted, not established by a runtime
+    audit. No Palomar submission or acceptance.
+fidelity:
+  divergences: The main mathematical statements match the manuscript. The robustness theorem is the explicit
+    summary-error implication; the input-to-summary triangle inequality and calculator runtime are explanatory
+    steps, not extra formal targets. Finite mixtures only. All declarations remain uncompiled drafts.
+review:
+  status: self-assessed
+  reviewers:
+  - OpenAI Codex coordinating agent
+  notes: No human expert review or original-author endorsement. Independent literal JC sums confirmed
+    P, F, D; the false-gap sign-changing derivative was checked and the proof uses two endpoint interpolation.
+alignment:
+  namespace: RateThresholdChallenge
+  verification_status: uncompiled draft
+  statements:
+  - source: 'Lemma 1: literal quartet and actual trivial weights'
+    lean:
+    - raw_true_formula
+    - raw_false_formula
+    - raw_other_false_formula
+    - actual_pendant_formula
+    - actual_mean_pendant_formula
+    - quartet_gap
+    - pendant_positive
+  - source: 'Proposition 2: exact successful interval'
+    lean:
+    - exact_threshold_interval
+  - source: 'Theorem 3: sharp all-rate classification'
+    lean:
+    - separation
+    - rate_uniform_iff
+    - no_other_percentage
+    - saturation_limits
+    - true_derivative
+    - pendant_derivative
+  - source: 'Theorem 4: finite mixtures'
+    lean:
+    - finite_mixture_separation
+    - finite_mixture_pendant
+  - source: 'Proposition 5: deterministic robustness'
+    lean:
+    - robust_threshold
+  - source: 'Proposition 6: unequal-pendant boundary'
+    lean:
+    - unequal_pendant_obstruction
+    - unequal_geometry_certificate
+    - unequal_length_certificate
+acknowledgements: Lean 4, Mathlib and the authors of QuartetSuite.

@@ -1,0 +1,175 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\title{A sharp rate-uniform threshold for QuartetSuite}
+\author{Research draft directed by The-Anh Vu-Le\\Prepared with OpenAI Codex}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Yang et al. (2014) proposed filtering nontrivial split weights below a chosen percentage of the mean trivial full-split weight, and asked how that percentage depends on mutation rate and branch lengths. We answer the rate-uniform question completely for a Jukes--Cantor quartet with equal pendant lengths. Let every pendant have length $t>0$ and the internal edge have length $s>0$. A single percentage succeeds at every positive mutation rate if and only if $s\ge t/3$; the percentage is necessarily $100/3$. The sufficiency includes finite mixtures of rates and, more generally, mixtures of equal-pendant quartet laws satisfying the same geometric inequality. We derive the actual quartet and trivial weights from the four-state site law, give the exact feasible percentage interval at every parameter point, and provide a rational calculator. An asymmetric positive-edge example shows that the analogous mean-pendant inequality does not suffice without equal pendants. This is a partial answer to catalogue question \texttt{yang2014-quartetbased.3}; larger networks, unequal-pendant classification and other substitution models remain open. The accompanying Lean proofs are source-reviewed drafts; they have not been compiled or kernel checked.
+\end{abstract}
+
+\section{The source question and the precise experiment}
+Yang et al.\ \cite{yang} define $w(ab\mid cd)$ as the frequency of sites with the first pair equal, the second pair equal, and their two states different. A triplet weight $w(a\mid bc)$ is the frequency of $X_a\ne X_b=X_c$. Their last filtering step removes a nontrivial full split when its weight is smaller than $c/100$ times the average weight of the trivial full splits. Equality is retained. The parameter is a percentage, not an absolute site frequency. Their discussion on p.~10 asks for theory relating $c$ to mutation rate and branch length.
+
+We study the literal four-taxon instance of that rule. No split-extension step or zero-pruning step occurs on four taxa, and QuartetS, QuartetA and QuartetM have the same nontrivial input weights. The three candidates are $01\mid23$, $02\mid13$ and $03\mid12$. The source's trivial rule specializes to
+\begin{equation}\label{eq:pendant}
+ d_a=\min_{\{b,c\}\subseteq X\setminus\{a\}}
+ \{w(a\mid bc)-w(ad\mid bc)\},\qquad \{d\}=X\setminus\{a,b,c\}.
+\end{equation}
+There is exactly one nontrivial full split separating $a$ from both $b,c$, which explains the single subtraction. Put $D=(d_0+d_1+d_2+d_3)/4$ and $\theta=c/100$. Correct output means retaining the true nontrivial split and rejecting both false ones. We analyze population weights, and later give a deterministic stability condition for empirical weights.
+
+Fix the true unrooted tree $01\mid23$. Every pendant has length $t>0$, and the central edge has length $s>0$. Let $\rho>0$ be a common rate, absorbing the usual JC factor $4/3$, and set
+\[
+ x=e^{-\rho t},\qquad y=e^{-\rho s}.
+\]
+The JC transition kernel on four states is
+\[
+ K_x(a,b)=\begin{cases}(1+3x)/4,&a=b,\\(1-x)/4,&a\ne b.\end{cases}
+\]
+With uniform root state at the left internal vertex, the literal site law is
+\begin{equation}\label{eq:law}
+ L(a,b,c,d)=\frac14\sum_{u,v=0}^3 K_x(u,a)K_x(u,b)K_y(u,v)K_x(v,c)K_x(v,d).
+\end{equation}
+This fixes the probabilistic model completely. The length ratio is unaffected by absorbing $4/3$ into the rate.
+
+\section{Exact source-rule weights}
+\begin{lemma}\label{lem:weights}
+For $0<x<1$ and $0<y<1$, the true quartet weight is $P$, both false quartet weights are $F$, and all four trivial full-split weights in \eqref{eq:pendant} equal $D$, where
+\begin{align*}
+ P(x,y)&=\frac3{64}\{1+6x^2+9x^4-4x^2y-8x^3y-4x^4y\},\\
+ F(x,y)&=\frac3{64}(1-x)^2\{4x^2y+(x+1)^2\},\\
+ D(x,y)&=\frac3{64}(1-x^2)\{(4y+1)x^2+3\}.
+\end{align*}
+In particular $D>0$ and
+\[P-F=\frac38x^2(1+x^2)(1-y)>0.\]
+\end{lemma}
+\begin{proof}
+Sum \eqref{eq:law} on the events $(a,a,b,b)$ and $(a,b,a,b)$ with $a\ne b$. This gives $P,F$; the event $(a,b,b,a)$ has the same sum as the latter. Marginalizing the unused leaf uses $\sum_bK_x(a,b)=1$. For leaf $0$, the two cross-pair candidates in \eqref{eq:pendant} both equal $D$. The same-cherry candidate equals
+\[D+\frac38x^2(1-x^2)(1-y),\]
+so the minimum is $D$. The law is unchanged by swapping either cherry or exchanging the two cherries, proving the same calculation for each of the four leaves. All identities are direct finite sums, and the final displayed identity follows by subtraction. The Lean draft defines all three candidate sums for every leaf, not just an abstract normalizing constant.
+\end{proof}
+
+\begin{proposition}\label{prop:interval}
+At a fixed parameter point, the complete set of successful percentages is
+\begin{equation}\label{eq:interval}
+ \boxed{\quad 100F(x,y)/D(x,y)<c\le100P(x,y)/D(x,y).\quad}
+\end{equation}
+The interval is nonempty for every $0<x,y<1$.
+\end{proposition}
+\begin{proof}
+The false weights must be strictly smaller than $\theta D$ and the true weight must be at least $\theta D$. Divide by $D>0$ and use $P>F$. This also specifies exactly what happens at a tie.
+\end{proof}
+
+\section{The sharp rate-uniform classification}
+\begin{theorem}\label{thm:uniform}
+For fixed $t,s>0$ and real percentage $c$, the source's four-taxon filter has correct population output for every $\rho>0$ if and only if
+\begin{equation}\label{eq:main}
+ \boxed{\quad c=100/3\quad\hbox{and}\quad s\ge t/3.\quad}
+\end{equation}
+On this parameter class both separating inequalities are strict at every finite positive rate, including $s=t/3$.
+\end{theorem}
+\begin{proof}
+For necessity, as $\rho\to\infty$ we have $x,y\to0$ and
+\[P,F\longrightarrow3/64,\qquad D\longrightarrow9/64.\]
+The inequalities $F<\theta D\le P$ at every rate therefore imply $\theta=1/3$. At rate zero the three weights vanish. Direct differentiation gives
+\[
+ \left.\frac{dP}{d\rho}\right|_{0}=3s/4,
+ \qquad \left.\frac{dD}{d\rho}\right|_{0}=3t/4.
+\]
+If $P-D/3\ge0$ for all positive rates, its right derivative at zero must be nonnegative. Hence $(3s-t)/4\ge0$. This argument uses actual differentiability of the exponential site-law formulas, not an assumed asymptotic expansion.
+
+For sufficiency, put $z=e^{-\rho t/3}$, so $x=z^3$, $0<z<1$, and $0<y\le z$ whenever $s\ge t/3$. We prove the stronger algebraic statement
+\begin{equation}\label{eq:cubic}
+ F(z^3,y)<D(z^3,y)/3<P(z^3,y)\qquad(0<z<1,\ 0\le y\le z).
+\end{equation}
+At the endpoint $y=z$,
+\begin{align*}
+16(P-D/3)&=z^6(1-z)^2\{5+6z+7z^2+8z^3+z^4+2z^4(1-z)\},\\
+16(D/3-F)&=z^6(1-z^3)\{4z^4+z^3-2z+1\}.
+\end{align*}
+The first expression is positive. The last bracket is positive for $0<z\le1/2$, since $1-2z\ge0$ and $z^3>0$. For $z\ge1/2$, writing $h=z-1/2$ gives
+\[4z^4+z^3-2z+1=4h^4+9h^3+\tfrac{15}{2}h^2+\tfrac34h+\tfrac38>0.\]
+The true-split gap only increases when $y$ decreases:
+\[
+ (P-D/3)(x,y)=(P-D/3)(x,z)+(z-y)x^2(x+1)(x+2)/8.
+\]
+For the false-split gap, a monotonicity assertion would be incorrect: its slope changes sign with $x$. Instead use its affine dependence on $y$ and its other endpoint
+\[(D/3-F)(x,0)=x^2(1-x)(1+x)/16>0.\]
+Every value between $y=0$ and $y=z$ is a convex combination of positive endpoint values. This proves \eqref{eq:cubic} and the theorem.
+\end{proof}
+
+The fixed percentage is unique because both ends of the admissible interval approach $100/3$ at high rates. For shorter internal edges, low rates and high rates require incompatible percentages. Thus the source's empirical choice $c=10$ is not rate-uniform even on this symmetric tree family. This does not contradict its reported performance at particular simulation parameters.
+
+\section{Mixtures, robustness, and the unequal-pendant boundary}
+\begin{theorem}\label{thm:mixture}
+Take any nonzero finite nonnegative mixture of JC quartet laws on the same true split. In component $i$, the four pendant fidelities are equal to $x_i=z_i^3$ with $0<z_i<1$, and $0\le y_i\le z_i$. Then the actual source-rule weights of the mixture satisfy
+\[F_{\rm mix}<D_{\rm mix}/3<P_{\rm mix}.\]
+In particular, every finite mixture of positive rates on a fixed equal-pendant quartet with $s\ge t/3$ is correctly filtered at $c=100/3$.
+\end{theorem}
+\begin{proof}
+Quartet and triplet event probabilities are linear in the mixing weights. In every component, each cross-pair candidate for the trivial weight is minimizing; its same-cherry competitor is larger by the nonnegative quantity in Lemma~\ref{lem:weights}. Therefore the minimum defining each trivial weight also equals the mixture of the individual $D_i$. Apply \eqref{eq:cubic} componentwise and sum. At least one coefficient is positive, so both inequalities remain strict. Normalized coefficients give a probability law; normalization is not needed for the separating inequalities.
+\end{proof}
+This theorem is stated for finite mixtures, which is also the scope of the formal draft. The components may have different pendant lengths and different internal lengths, provided each component satisfies the displayed fidelity inequality.
+
+\begin{proposition}\label{prop:robust}
+Let $\delta\le\min\{D/3-F,P-D/3\}$ and suppose empirical or approximate summaries obey
+\[|\widehat P-P|\le\varepsilon,\quad
+ |\widehat F-F|\le\varepsilon,\quad
+ |\widehat D-D|\le2\varepsilon,\qquad 5\varepsilon/3<\delta.
+\]
+Then $\widehat F<\widehat D/3<\widehat P$, so the one-third threshold still separates the true weight from the false weight. The same conclusion applies to both empirical false weights when both obey the bound.
+\end{proposition}
+\begin{proof}
+Each comparison changes by at most $\varepsilon+2\varepsilon/3$. Subtract this from the population margins. In the source rule, if every raw triplet and quartet input has error at most $\varepsilon$, each triplet-minus-quartet candidate has error at most $2\varepsilon$; a minimum and then an average preserve that bound. The formal target is the stated deterministic summary-error implication.
+\end{proof}
+
+\begin{proposition}\label{prop:asymmetric}
+The mean-pendant analogue of $s\ge t/3$ does not suffice when the pendant lengths differ. In the positive JC quartet with pendant fidelities $(1/10,9/10,1/10,9/10)$ and internal fidelity $1/2$,
+\[
+ w(01\mid23)=\frac{27501}{640000},\qquad
+ w(02\mid13)=\frac{54129}{640000}.
+\]
+No common scalar threshold, with any normalizer, can retain the true split while rejecting the heavier false split. Nevertheless, its internal length exceeds one third of the mean pendant length.
+\end{proposition}
+\begin{proof}
+Use \eqref{eq:law} with the four different pendant kernels; the two finite event sums give the displayed rational values. If the true weight is retained, every larger weight is retained as well. At a common rate $\rho$, write $t_i=-\log(x_i)/\rho$ and $s=-\log(y)/\rho$. The asserted length inequality is equivalent, by strict monotonicity of the exponential, to
+\[ y^{12}<x_0x_1x_2x_3,\]
+which here is $2^{-12}<81/10000$. This is the familiar possibility of parsimony signal reversal with unequal pendant lengths, used here only to locate the boundary of the new filtering criterion; no novelty is asserted for the general phenomenon.
+\end{proof}
+
+\section{Implementation, scope, and formal correspondence}
+\texttt{checks/calculator.py} computes the actual quartet counts, all twelve trivial-weight candidates, their four minima, and the successful percentage interval for each quartet. It accepts four fully observed aligned DNA sequences, or exact rational JC fidelities. Reading an alignment takes linear time in its length; the probability-law evaluator is a fixed finite sum. These operational cost observations and the Python implementation are not Lean theorem targets.
+
+The result answers the source question for an infinite parameter family and all positive mutation rates. It does not establish a universal network-wide threshold. For unequal pendants, the exact site-law evaluator still gives each pointwise interval, but a complete length-space classification remains open. Arbitrary reticulate mixtures, other substitution models, statistical calibration without a model margin, and the behavior of larger-taxon split-extension algorithms also remain open.
+
+The manuscript and draft proofs were generated and reviewed by AI agents. No original-author endorsement or exhaustive novelty certification is claimed. The original paper was checked directly, along with repository PRs and public literature searches for QuartetSuite threshold analysis; a prior solution of the stated rate-uniform classification was not located. The generic ancestral-state block-DP route in the neighboring question \texttt{yang2014-quartetbased.2} was parked because published network-parsimony algorithms already cover that approach.
+
+\begin{center}\small
+\begin{tabular}{p{.23\linewidth}p{.67\linewidth}}
+\toprule
+Paper statement & Lean declarations in \texttt{RateThreshold}\\
+\midrule
+Lemma~\ref{lem:weights} & \texttt{raw\_true\_formula}, \texttt{raw\_false\_formula}, \texttt{raw\_other\_false\_formula}, \texttt{actual\_pendant\_formula}, \texttt{actual\_mean\_pendant\_formula}, \texttt{quartet\_gap}, \texttt{pendant\_positive}\\
+Proposition~\ref{prop:interval} & \texttt{exact\_threshold\_interval}; positivity and the strict gap are in Lemma~\ref{lem:weights}\\
+Theorem~\ref{thm:uniform} & \texttt{separation}, \texttt{rate\_uniform\_iff}, \texttt{no\_other\_percentage}; \texttt{saturation\_limits}, \texttt{true\_derivative}, \texttt{pendant\_derivative} supply its analytic steps\\
+Theorem~\ref{thm:mixture} & \texttt{finite\_mixture\_separation}, \texttt{finite\_mixture\_pendant}\\
+Proposition~\ref{prop:robust} & \texttt{robust\_threshold} (the three stated summary-error hypotheses)\\
+Proposition~\ref{prop:asymmetric} & \texttt{unequal\_pendant\_obstruction}, \texttt{unequal\_geometry\_certificate}, \texttt{unequal\_length\_certificate}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The proof library and Palomar Solution contain no admitted proofs or custom axioms. Challenge holes intentionally state the verification targets. All source claims remain provisional until elaboration and kernel checking; no Lean build, Comparator, NanoDa or Palomar acceptance is reported.
+
+\begin{thebibliography}{9}
+\bibitem{yang} J.~Yang, S.~Gr\"unewald, Y.~Xu and X.-F.~Wan.
+Quartet-based methods to reconstruct phylogenetic networks.
+\emph{BMC Systems Biology} 8:21, 2014.
+\href{https://doi.org/10.1186/1752-0509-8-21}{doi:10.1186/1752-0509-8-21}.
+\end{thebibliography}
+\end{document}
