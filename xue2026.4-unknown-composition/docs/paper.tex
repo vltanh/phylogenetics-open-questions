@@ -1,0 +1,373 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\one}{\mathbf 1}
+\title{Unknown composition is identifiable from second count moments\newline in a reset-substitution indel model}
+\author{The-Anh Vu-Le}
+\date{Research draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Xue, Legried and Fan ask whether the equilibrium composition, ancestral
+one-mer count and substitution rate can be jointly identified when the
+composition is unknown. We give an explicit inverse using only first and
+second count moments, conditional on the ancestral length and indel
+parameters specified in their question. The inverse applies to every
+finite alphabet under their reset-substitution model, with positive insertion
+and a nonempty fixed ancestor. Each reset probability is obtained by a
+linear formula involving covariance with the total length. One positive
+quadratic root then determines the substitution attenuation, and the
+ancestral counts follow linearly. We classify all exceptional fibres:
+only a reset distribution concentrated on one symbol, with an ancestor
+consisting entirely of that symbol, makes the substitution rate invisible.
+The result includes the critical birth--death case. First moments alone
+do not suffice, and zero insertion admits full-law collisions. The package
+contains a concrete jet derivation, an inverse implementation, and an
+uncompiled Lean proof draft of the stated algebraic results.
+\end{abstract}
+
+\section{Question, model and scope}
+
+Question \texttt{xue2026.4} in the catalogue refers to the unknown-composition
+problem of Xue--Legried--Fan~\cite{XLF}. Their Section~4.2 and
+Appendix~7.2.1 consider the joint determination of
+$(\pi_0,a,\nu t)$ from the law of the binary count vector, when the ancestral
+length $M$ and scaled indel rates are known. In the source, $a$ counts ones;
+below $p=\pi_1$, so the requested $\pi_0$ is $1-p$.
+The distinction matters: this is identification from a distribution, or
+estimation from repeated independent descendants. It is not a consistency
+claim from one sequence whose length tends to infinity.
+
+Let the alphabet $\mathcal A$ be finite and nonempty. Each existing site is
+deleted at rate $\mu$, gives birth at rate $\lambda$, and is reset at rate
+$\nu$ to a new symbol drawn from a probability vector
+$\pi=(\pi_i)_{i\in\mathcal A}$. A newborn symbol is independently drawn
+from the same $\pi$. There is no immortal link. The fixed ancestral word
+has length $M\geq1$ and count vector $m=(m_i)$, with $\sum_i m_i=M$.
+We assume $t>0$, $\lambda>0$, $\mu>0$ and finite $\nu\geq0$.
+Thus the result includes the source's strictly positive substitution rates
+and their zero-rate boundary. It concerns reset substitutions (the
+equal-input model), not arbitrary substitution matrices or long indels.
+
+Put
+\begin{equation}\label{eq:scale}
+ \beta=e^{(\lambda-\mu)t},\qquad
+ c=\begin{cases}
+ \lambda\dfrac{e^{(\lambda-\mu)t}-1}{\lambda-\mu},&\lambda\ne\mu,\\[4pt]
+ \lambda t,&\lambda=\mu,
+ \end{cases}
+ \qquad h=\beta-c,\qquad d=e^{-(\mu+\nu)t}.
+\end{equation}
+In every case $\beta,c,d>0$. The mathematical inverse below only requires
+these inequalities; it is valid on a larger algebraic domain than the
+probabilistically admissible parameters. In particular the formulas are
+regular at $\lambda=\mu$. We take $M,\beta,c$ as known, exactly as permitted
+by the question's known ancestral length and indel parameters.
+Learning those quantities from length moments is the separate task already
+treated in~\cite{XLF}.
+
+Write $C_i$ for the descendant count of symbol $i$ and
+$N=\sum_i C_i$. Define the observable factorial cumulants
+\begin{align*}
+ u_i&=\E C_i,&
+ K_{ii}&=\Var(C_i)-u_i,\\
+ K_{Ni}&=\Cov(N,C_i)-u_i,&
+ K_{NN}&=\Var(N)-\E N.
+\end{align*}
+Only the three summaries $(u_i,K_{Ni},K_{ii})$ for each symbol are needed.
+In particular a full $|\mathcal A|$-by-$|\mathcal A|$ covariance matrix
+need not be stored.
+
+\section{The concrete moment map}
+
+The single-ancestor generating function has a particularly useful
+linear-fractional form. For test variables $z=(z_i)$, let
+$r=\sum_i\pi_i z_i$. An ancestor of symbol $j$ has family PGF
+\begin{equation}\label{eq:pgf}
+ f_j(z)=\frac{1+h(r-1)+d(z_j-r)}{1-c(r-1)}.
+\end{equation}
+For a fixed root the families are independent, so its count PGF is
+$G(z)=\prod_j f_j(z)^{m_j}$. For two symbols,
+\eqref{eq:pgf} is a normalization of Proposition~2 of~\cite{XLF}.
+For any alphabet, the usual first-event argument gives
+\begin{equation}\label{eq:backward}
+ f_j'=\mu(1-f_j)+\nu(\bar f-f_j)+\lambda f_j(\bar f-1),
+ \qquad \bar f=\sum_j\pi_j f_j.
+\end{equation}
+The process is a nonexplosive linear branching process. The backward
+equations have a unique bounded solution with initial values $z_j$;
+this is the standard generating-function characterization used here.
+
+\begin{lemma}[PGF and second-jet certificate]\label{lem:jet}
+The expression \eqref{eq:pgf} has initial value $z_j$ at
+$(\beta,c,d)=(1,0,1)$, has weighted mean
+$\bar f=(1+h(r-1))/(1-c(r-1))$, and satisfies
+\eqref{eq:backward} when
+$\beta'=(\lambda-\mu)\beta$, $c'=\lambda\beta$ and
+$d'=-(\mu+\nu)d$.
+
+For one distinguished symbol, let $a$ be its ancestral count and $p$ its
+reset probability. Write
+\[
+ v_1=hp+d(1-p),\qquad v_0=hp-dp.
+\]
+The product of the $M$ family second jets has
+\begin{align}
+ u&=av_1+(M-a)v_0+Mcp,
+ & K_{NN}&=M(c^2-h^2),\label{eq:map1}\\
+ K_{N}&=Mc^2p-h\{av_1+(M-a)v_0\},
+ & K_{2}&=Mc^2p^2-av_1^2-(M-a)v_0^2.\label{eq:map2}
+\end{align}
+Here $(u,K_N,K_2)=(\E C_i,K_{Ni},K_{ii})$, and $\E N=M\beta$.
+\end{lemma}
+
+\begin{proof}
+Set $w=r-1$ and $D=1-cw$. The numerator derivative in
+\eqref{eq:pgf} is $-\mu\beta w-(\mu+\nu)d(z_j-r)$ and
+$D'=-\lambda\beta w$. Substitution in the quotient rule gives
+\eqref{eq:backward} directly; also $\bar f-1=\beta w/D$.
+The weighted contrast sums to zero, which proves the mean formula.
+
+For the jets, substitute $z_i=1+s+x$ and $z_k=1+s$ for $k\ne i$.
+Every numerator is $1+hs+v_bx$ and the denominator is $1-cs-cpx$.
+The latter's inverse jet is
+\[
+ (\partial_s,\partial_x,\partial_{ss},\partial_{sx},\partial_{xx})
+ =(c,cp,2c^2,2c^2p,2c^2p^2).
+\]
+Multiplying by the affine numerator and subtracting products of the first
+derivatives gives logarithmic second derivatives
+$(c^2-h^2,c^2p-hv_b,c^2p^2-v_b^2)$.
+Logarithmic derivatives add across independent ancestor factors, yielding
+\eqref{eq:map1}--\eqref{eq:map2}. The Lean jet product is the ordinary
+second derivative product rule, and induction runs over the actual
+ancestral word, not an assumed moment identity.
+\end{proof}
+
+The subsequent algebra holds even for real $a\in[0,M]$, although actual
+ancestral counts are integers. This relaxation makes the uniqueness
+statement stronger without changing the model interpretation.
+
+\begin{theorem}[Explicit inverse]\label{thm:inverse}
+Fix $M,\beta,c>0$, $0\leq a\leq M$, $0\leq p\leq1$ and $d>0$.
+For the concrete map \eqref{eq:map1}--\eqref{eq:map2},
+\begin{equation}\label{eq:p}
+ p=\frac{K_N+hu}{M\beta c}.
+\end{equation}
+After recovering $p$, set
+\begin{equation}\label{eq:contrast}
+ \Delta=u-M\beta p,\qquad
+ S=-K_2+2pK_N-p^2K_{NN},\qquad
+ A=Mp(1-p),\qquad B=(1-2p)\Delta.
+\end{equation}
+If $0<p<1$, then $S>0$ and
+\begin{equation}\label{eq:recover}
+ d=\frac{\sqrt{B^2+4AS}-B}{2A},\qquad
+ a=Mp+\frac{\Delta}{d}.
+\end{equation}
+If $p=0<a$, then $d=S/\Delta$. If $p=1$ and $a<M$, then
+$d=-S/\Delta$. In all these cases the count formula in
+\eqref{eq:recover} remains valid. Finally
+$\nu t=-\log d-\mu t$.
+\end{theorem}
+
+\begin{proof}
+Expanding the linear numerator factors gives
+\begin{equation}\label{eq:key}
+ u=M\beta p+d(a-Mp),\qquad K_N+hu=M\beta cp.
+\end{equation}
+The second identity proves \eqref{eq:p}. A second expansion gives
+\begin{align}
+ S&=d^2\{a(1-p)^2+(M-a)p^2\}\label{eq:S}\\
+  &=Mp(1-p)d^2+(1-2p)\Delta d=Ad^2+Bd.\label{eq:quadratic}
+\end{align}
+For $0<p<1$, the expression in braces is positive: its nonnegative
+weights sum to $M>0$ and both squared factors are positive. Thus $A,S>0$.
+The quadratic $Ax^2+Bx-S$ has exactly one positive root, namely
+\eqref{eq:recover}. At $p=0$, one has
+$(\Delta,S)=(da,d^2a)$; at $p=1$ they are
+$(-d(M-a),d^2(M-a))$. The remaining formulas follow immediately.
+\end{proof}
+
+\section{Complete fibres, including every boundary}
+
+Call $(a,p)$ \emph{silent} if $(a,p)=(0,0)$ or $(M,1)$.
+These are exactly the cases in which every initial and reset symbol is
+the same after projection to the distinguished symbol.
+
+\begin{theorem}[Scalar and alphabet fibres]\label{thm:fibres}
+For fixed $M,\beta,c>0$, two admissible triples $(a,p,d)$ and
+$(a',p',d')$ give the same observable triple $(u,K_N,K_2)$ if and only if
+\[
+ p=p',\qquad a=a',\qquad
+ \bigl[d=d'\ \text{or}\ (a,p)\text{ is silent}\bigr].
+\]
+For any finite alphabet, two admissible parameter vectors give the same
+triples $(u_i,K_{Ni},K_{ii})$ for every symbol if and only if
+\[
+ \pi=\pi',\qquad m=m',\qquad
+ \bigl[d=d'\ \text{or}\ \exists j:
+       \pi_j=1,\ m_j=M\bigr].
+\]
+The other coordinates in the exceptional case are all zero. This statement
+also includes a one-symbol alphabet, for which every model is exceptional.
+\end{theorem}
+
+\begin{proof}
+Equation~\eqref{eq:p} first forces $p=p'$. Thus the two triples have the
+same $\Delta$ and $S$. By~\eqref{eq:S}, $S=0$ precisely in the two silent
+cases. The common mean then forces $a=a'$ even when the attenuations differ.
+
+Otherwise $S>0$. Both positive numbers $d,d'$ solve
+$Ax^2+Bx=S$ with $A\geq0$. Eliminating $B$ gives
+\[
+ (Add'+S)(d-d')=0.
+\]
+The first factor is positive, so $d=d'$ and then
+\eqref{eq:key} forces $a=a'$. Conversely the displayed conditions make
+the three moments equal, and in a silent case the entire projected PGF
+is independent of $d$.
+
+Apply the scalar result to every symbol. If $d\ne d'$, every coordinate
+is silent. Since the reset probabilities sum to one, some coordinate has
+probability one, and all remaining probabilities are zero. Its ancestor
+count is $M$ and every other count is zero. This proves the asserted sole
+exception. Its full PGF is independent of $d$, because $z_j=r$ in
+\eqref{eq:pgf}; it is an actual failure of distributional identification,
+not merely a limitation of second moments.
+\end{proof}
+
+\begin{corollary}[Arbitrary ancestral words]\label{cor:word}
+For fixed positive $M,\beta,c$, the product of the family jets of an
+arbitrary length-$M$ ancestral word identifies its reset distribution
+and its entire count vector. It also identifies $d$ outside the sole
+exception in Theorem~\ref{thm:fibres}. Words with the same counts have
+the same count law; their order is not recovered from one-mer counts.
+For the binary model with $0<\pi_0<1$, the original triple
+$(\pi_0,a,\nu t)$ is therefore globally identifiable from first and
+second moments alone.
+\end{corollary}
+
+\begin{proof}
+Lemma~\ref{lem:jet} gives the concrete moment map for the actual list
+of root symbols, with $a$ equal to the count of the chosen symbol.
+Theorem~\ref{thm:fibres} applies coordinate by coordinate. The product
+PGF depends only on the counts. The logarithm identity in
+Theorem~\ref{thm:inverse} recovers the scaled substitution rate.
+\end{proof}
+
+\section{Computation, sharp assumptions and stability}
+
+The inverse uses $O(q)$ arithmetic operations and one square root for
+$q=|\mathcal A|$, once the $O(q)$ summaries are available. Compute every
+$\pi_i$ by~\eqref{eq:p}. If one lies strictly between zero and one, use
+that coordinate in~\eqref{eq:recover}. Otherwise $\pi$ is a point mass;
+use any outside coordinate with positive mean to recover $d=S/\Delta$.
+If there is no such coordinate, report the silent fibre. Finally recover
+all counts. This is an arithmetic-operation statement, not a bit-complexity
+claim. A numerically preferable positive-root formula for $B\geq0$ is
+$2S/(\sqrt{B^2+4AS}+B)$; the implementation uses it to avoid subtraction.
+
+\begin{proposition}[Sharpness and composition sensitivity]\label{prop:sharp}
+First moments alone do not jointly identify $p$ and $d$, even with
+positive insertion. For a monochromatic zero ancestor,
+\[
+ u(M,0,\beta,c,1/2,\beta/4)
+ =u(M,0,\beta,c,3/7,\beta/8).
+\]
+These parameters are physically realized, for example, by
+$\lambda=1$, $\mu=2$, $t=\log2$ and substitution rates $1$ and $2$.
+
+Zero insertion admits full-law collisions: for every $M$, the PGFs
+of a zero ancestor coincide at
+$(p,d)=(1/2,\beta/2)$ and $(1/3,\beta/4)$ when $c=0$.
+The empty ancestor has PGF one for every parameter vector.
+
+For fixed $M,\beta,c>0$, perturbing $(u,K_N)$ to
+$(\widetilde u,\widetilde K_N)$ changes the recovered composition by at most
+\[
+ |\widetilde p-p|\leq
+ \frac{|\widetilde K_N-K_N|+|h|\,|\widetilde u-u|}{M\beta c}.
+\]
+\end{proposition}
+
+\begin{proof}
+The first equality follows from~\eqref{eq:key}; at the given physical
+parameters $\beta=c=1/2$, while $d$ is respectively $1/8$ and $1/16$.
+If $c=0$, a zero ancestor has numerator slope
+$\beta p-dp=\beta/4$ at both displayed choices, and the denominator
+is one. Hence the entire rational PGFs agree at every argument, for
+arbitrary $M$. With $M=0$ the product is empty. Finally subtract
+\eqref{eq:p} at the two observations and apply the triangle inequality.
+\end{proof}
+
+Positive insertion supplies the extra composition information through
+covariance with length. The explicit factor $c$ in the denominator also
+shows why conditioning deteriorates as insertion tends to zero.
+The theorem does not assert a uniform finite-sample guarantee near that
+boundary or near a silent model.
+
+\section{Formal correspondence and research status}
+
+The Lean draft proves the concrete map, its inverse, complete scalar and
+finite-alphabet fibres, the root-list jet bridge, the PGF backward-equation
+residual, and the sharpness and perturbation identities. It contains no
+proof admissions or additional axioms. The independently stated Palomar
+Challenge has intentional theorem placeholders; the Solution supplies
+the matching proof terms. No Lean elaboration, kernel check or Palomar
+Comparator run was performed for this draft.
+
+The probability construction, the standard correspondence between PGFs
+and the backward equations, and the interpretation of derivatives as
+factorial cumulants are mathematical background. The Lean code checks
+the explicit residual and ordinary second-jet algebra; it does not
+construct the continuous-time process. The reference Python inverse is
+not extracted from Lean. The all-alphabet statement is specific to reset
+substitution and single-site indels. These limits do not affect the
+literal unknown-composition question, but they prevent interpreting the
+result as a long-indel or general-rate-matrix theorem.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Paper & Main Lean declarations\\
+\midrule
+Lemma~\ref{lem:jet} & \texttt{family\_backward\_identity}, \texttt{root\_jet\_moments}\\
+Theorem~\ref{thm:inverse} & \texttt{composition\_inverse}, \texttt{rate\_inverse\_*}, \texttt{count\_inverse}\\
+Theorem~\ref{thm:fibres} & \texttt{scalar\_fibres}, \texttt{alphabet\_point\_fibres}\\
+Corollary~\ref{cor:word} & \texttt{root\_fibres}, \texttt{root\_composition\_inverse}\\
+Proposition~\ref{prop:sharp} & \texttt{first\_moment\_collision}, \texttt{no\_insertion\_collision},\\
+ & \texttt{empty\_pgf}, \texttt{composition\_error\_bound}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Attribution and review.}
+The author directed this investigation. OpenAI Codex agents derived the
+inverse, drafted the paper and Lean sources, and independently checked
+the moments from the count-process generator. Novelty has received a
+targeted source check, not exhaustive certification or human peer review.
+This is a draft resolution of \texttt{xue2026.4}, prepared for review.
+
+\begin{thebibliography}{9}
+\bibitem{XLF}
+A.~Xue, B.~Legried and L.~W.-T.~Fan.
+\emph{Joint Identifiability of Ancestral Sequence, Phylogeny, and Mutation
+Rates Under an Indel Model}.
+Journal of Computational Biology, online 17 November 2026.
+\href{https://doi.org/10.1177/15578666261504447}{doi:10.1177/15578666261504447}.
+Accessible author manuscript:
+\href{https://arxiv.org/abs/2410.09620}{arXiv:2410.09620},
+especially Definition~1, Proposition~2, Section~4.2 and Appendix~7.2.1.
+\end{thebibliography}
+\end{document}
