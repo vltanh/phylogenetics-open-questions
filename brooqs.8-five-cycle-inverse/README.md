@@ -1,0 +1,74 @@
+# `brooqs.8`: exact five-component F inversion
+
+**Status: Partial for the catalogue question. Claimed complete for every positive five-component cycle.**
+
+The BROOQS paper asks for inheritance and branch-length recovery from its compressed F-matrix.
+This package gives an exact inverse for all four numerical parameters visible to its distinct-component
+quartet law: inheritance probability and the three nonhybrid cycle-edge survivals. It also gives the
+complete stochastic image and recovers the circular order and hybrid component without a spectral
+conjecture. Components can contain arbitrarily many taxa.
+
+## Main result
+
+For order `0,1,2,3,4`, hybrid component `0`, nonhybrid path survivals `x,y,z` and inheritance `g` toward
+parent `1`, let `Δij = F[i,j+1]+F[i+1,j]-F[i,j]-F[i+1,j+1]` (indices modulo five). Put
+`A=Δ02, B=Δ03, C=Δ14, D=Δ24, E=Δ13`, and `S=A+D, T=B+C`.
+
+- The four informative contrasts are positive and `E=0`.
+- `y` is the unique positive root of `4y²+(8+S-T)y+3S+T-12=0`.
+- `g=(D/(1-y)+C/(y+3))/4`, `x=1-C/(g(y+3))`, and `z=1-B/((1-g)(y+3))`.
+- Exact stochastic membership is equivalent to symmetry, diagonal zero, row sums four, `E=0`,
+  `A,B,C,D>0`, `3S+T<12`, `D(y+3)>3C(1-y)`, and `A(y+3)>3B(1-y)`.
+- Of the twelve cyclic orders modulo reversal/rotation, exactly one has all five contrasts
+  nonnegative. Eleven explicit negative certificates exclude the others; the unique zero identifies
+  the hybrid component.
+- The inverse for `y` and `w=gx+(1-g)z` is globally one-half Lipschitz in the maximum error of `(S,T)`.
+
+This is a quadratic-algebraic inverse, with no exceptional locus inside `0<g,x,y,z<1`.
+Hybrid incoming lengths and component attachments are absent from this data summary and are not inferred.
+
+## Prior work and scope
+
+Full-CF numerical identifiability is already known from Allman–Baños–Garrote-Lopez–Rhodes (2024),
+Propositions 22 and24, DOI [10.1007/s11538-024-01339-4](https://doi.org/10.1007/s11538-024-01339-4).
+This package addresses the compressed F statistic and explicitly credits that prior result.
+The source BROOQS paper leaves parameter recovery from F open:
+[10.64898/2026.08.31.748319](https://doi.org/10.64898/2026.08.31.748319).
+The audit of 402 remote refs found no previous original BROOQS attempt. See [RESEARCH.md](RESEARCH.md).
+
+Larger cycles and statistical fitting to noisy matrices remain open here. Selecting a five-row
+submatrix from a larger F matrix does not remove its extra quartet contributions. The exact calculator
+rejects noisy data outside the exact image; it is not presented as a production statistical estimator.
+This does not settle BROOQS-Spectral consistency.
+
+## Run the exact calculator and checks
+
+```bash
+python -m pip install -r checks/requirements.txt
+python checks/five_cycle.py examples/five_cycle.json
+python checks/verify.py
+python lean/scripts/sync_palomar.py --check
+python checks/check_package.py
+```
+
+The CLI uses exact rational and quadratic-algebraic arithmetic; decimal output is only a display.
+The fixture recovers `(g,x,y,z)=(2/5,1/3,2/3,3/4)` up to the deterministic parental convention.
+Checks cover the symbolic CF bridge, 625 rational round trips, 7,500 order comparisons, 625 stability
+comparisons, 81 radical image inversions, twelve fully relabelled recoveries, and all eleven certificates.
+
+## Deliverables and proof status
+
+- [Draft paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
+- `lean/FiveCycle`: explicit definitions and complete source proof drafts for all six numbered results.
+- `lean/palomar/FiveCycle`: independent Challenge, Solution, comparator configuration and official v0.4 metadata.
+- [SUBMISSION.md](SUBMISSION.md): pinned reproducibility and Palomar handoff instructions.
+
+The 25 targets and copied definitions are literally synchronized. Implementation/Solution files contain
+no intentional admissions or custom axioms. Independent agents reviewed the mathematics and proof source.
+**Lean compilation, kernel verification, Comparator, NanoDa, human expert review, and external Palomar
+submission have not been performed.** The package is ready for that validation/submission workflow;
+source review is not represented as successful formal checking.
+
+BROOQS already establishes order and hybrid-component recovery from F in its stated regime.
+The finite order/zero certificates here are credited specializations supporting the numerical inverse,
+not a claim of new general topological identifiability.
