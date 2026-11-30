@@ -31,6 +31,20 @@ TARGETS = [
     ("finite_tilted_tail_bound", "w r j hw hsum hj hgap ht", "Theorem 4: concrete tilted tail"),
     ("finite_exponential_tail_certificate", "ha hβ w r j hw hsum hr hj hgap ht hsmall", "Theorem 4: finite-distance certificate"),
     ("finite_eventual_convexity", "ha hβ hδ w r j hw hsum hr hj hgap t ht", "Theorem 4: explicit eventual convexity"),
+    ("lattice_finiteMoment", "w a δ k j t", "Theorem 5: actual finite-moment polynomial bridge"),
+    ("lattice_curvature_numerator", "w a δ β k t", "Theorem 5: polynomial numerator identity"),
+    ("lattice_curvature", "hβ w a δ k j hw t", "Theorem 5: actual second derivative"),
+    ("lattice_curvature_signs", "hβ w a δ k j hw t", "Theorem 5: all three signs"),
+    ("lattice_zero_polynomial", "hβ w a δ k j hw hzero t", "Theorem 5: zero-polynomial branch"),
+    ("latticeCoordinate_injective", "hδ", "Theorem 5: coordinate injectivity"),
+    ("lattice_coordinate_at_time", "hδ hx", "Theorem 5: root-to-time inverse"),
+    ("lattice_time_at_coordinate", "hδ t", "Theorem 5: time-to-root inverse"),
+    ("lattice_positive_time_domain", "hδ", "Theorem 5: positive-time domain"),
+    ("lattice_root_time_iff", "hβ hδ hx w a k j hw", "Theorem 5: exact root-time correspondence"),
+    ("lattice_curvature_zero_set_finite", "hβ hδ w a k j hw hB", "Theorem 5: finite curvature zero set"),
+    ("latticeMomentPolynomial_degree", "w a δ k j M hk", "Theorem 5: moment polynomial degree"),
+    ("latticeCurvaturePolynomial_degree", "w a δ β k M hk", "Theorem 5: curvature polynomial degree"),
+    ("lattice_curvature_zero_count", "hβ hδ w a k j hw hB T hT", "Theorem 5: distinct curvature zero count"),
 ]
 
 def definitions():

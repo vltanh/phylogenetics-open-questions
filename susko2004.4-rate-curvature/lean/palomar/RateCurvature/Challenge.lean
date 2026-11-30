@@ -49,6 +49,22 @@ def finiteMoment {ι : Type*} [Fintype ι] (w r : ι → ℝ) (k : ℕ) (t : ℝ
 def tiltedWeight {ι : Type*} [Fintype ι] (w r : ι → ℝ) (t : ℝ) (i : ι) : ℝ :=
   (w i * Real.exp (-r i * t)) / finiteMoment w r 0 t
 
+def latticeRate {ι : Type*} (a δ : ℝ) (k : ι → ℕ) (i : ι) : ℝ :=
+  a + δ * (k i : ℝ)
+
+def latticeCoordinate (δ t : ℝ) : ℝ := Real.exp (-δ * t)
+def latticeTime (δ x : ℝ) : ℝ := -Real.log x / δ
+
+def latticeMomentPolynomial {ι : Type*} [Fintype ι]
+    (w : ι → ℝ) (a δ : ℝ) (k : ι → ℕ) (j : ℕ) : Polynomial ℝ :=
+  ∑ i, Polynomial.monomial (k i) (w i * latticeRate a δ k i ^ j)
+
+def latticeCurvaturePolynomial {ι : Type*} [Fintype ι]
+    (w : ι → ℝ) (a δ β : ℝ) (k : ι → ℕ) : Polynomial ℝ :=
+  Polynomial.C (β + 1) * latticeMomentPolynomial w a δ k 1 ^ 2 -
+    Polynomial.C β * latticeMomentPolynomial w a δ k 0 *
+      latticeMomentPolynomial w a δ k 2
+
 
 variable {ι : Type*} [Fintype ι]
 
@@ -206,6 +222,109 @@ theorem finite_eventual_convexity {a b β δ : ℝ}
     (hgap : ∀ i, i ≠ j → a + δ ≤ r i) (t : ℝ)
     (ht : tailTime a δ (β * (b - a) ^ 2 * ((1 - w j) / w j)) < t) :
     0 < deriv (deriv (gammaDistance β (finiteMoment w r 0))) t := by
+  sorry
+
+/-- Theorem 5: actual finite-moment polynomial bridge. -/
+theorem lattice_finiteMoment (w : ι → ℝ) (a δ : ℝ)
+    (k : ι → ℕ) (j : ℕ) (t : ℝ) :
+    finiteMoment w (latticeRate a δ k) j t =
+      Real.exp (-a * t) * (latticeMomentPolynomial w a δ k j).eval
+        (latticeCoordinate δ t) := by
+  sorry
+
+/-- Theorem 5: polynomial numerator identity. -/
+theorem lattice_curvature_numerator (w : ι → ℝ) (a δ β : ℝ)
+    (k : ι → ℕ) (t : ℝ) :
+    (β + 1) * finiteMoment w (latticeRate a δ k) 1 t ^ 2 -
+        β * finiteMoment w (latticeRate a δ k) 0 t *
+          finiteMoment w (latticeRate a δ k) 2 t =
+      Real.exp (-a * t) ^ 2 *
+        (latticeCurvaturePolynomial w a δ β k).eval (latticeCoordinate δ t) := by
+  sorry
+
+/-- Theorem 5: actual second derivative. -/
+theorem lattice_curvature {β : ℝ} (hβ : 0 < β) (w : ι → ℝ)
+    (a δ : ℝ) (k : ι → ℕ) (j : ι) (hw : ∀ i, 0 < w i) (t : ℝ) :
+    deriv (deriv (gammaDistance β (finiteMoment w (latticeRate a δ k) 0))) t =
+      (Real.exp (-(Real.log (finiteMoment w (latticeRate a δ k) 0 t)) / β) /
+        (β * finiteMoment w (latticeRate a δ k) 0 t ^ 2) *
+        Real.exp (-a * t) ^ 2) *
+          (latticeCurvaturePolynomial w a δ β k).eval (latticeCoordinate δ t) := by
+  sorry
+
+/-- Theorem 5: all three signs. -/
+theorem lattice_curvature_signs {β : ℝ} (hβ : 0 < β) (w : ι → ℝ)
+    (a δ : ℝ) (k : ι → ℕ) (j : ι) (hw : ∀ i, 0 < w i) (t : ℝ) :
+    (deriv (deriv (gammaDistance β (finiteMoment w (latticeRate a δ k) 0))) t < 0 ↔
+      (latticeCurvaturePolynomial w a δ β k).eval (latticeCoordinate δ t) < 0) ∧
+    (deriv (deriv (gammaDistance β (finiteMoment w (latticeRate a δ k) 0))) t = 0 ↔
+      (latticeCurvaturePolynomial w a δ β k).eval (latticeCoordinate δ t) = 0) ∧
+    (0 < deriv (deriv (gammaDistance β (finiteMoment w (latticeRate a δ k) 0))) t ↔
+      0 < (latticeCurvaturePolynomial w a δ β k).eval (latticeCoordinate δ t)) := by
+  sorry
+
+/-- Theorem 5: zero-polynomial branch. -/
+theorem lattice_zero_polynomial {β : ℝ} (hβ : 0 < β) (w : ι → ℝ)
+    (a δ : ℝ) (k : ι → ℕ) (j : ι) (hw : ∀ i, 0 < w i)
+    (hzero : latticeCurvaturePolynomial w a δ β k = 0) (t : ℝ) :
+    deriv (deriv (gammaDistance β (finiteMoment w (latticeRate a δ k) 0))) t = 0 := by
+  sorry
+
+/-- Theorem 5: coordinate injectivity. -/
+theorem latticeCoordinate_injective {δ : ℝ} (hδ : δ ≠ 0) :
+    Function.Injective (latticeCoordinate δ) := by
+  sorry
+
+/-- Theorem 5: root-to-time inverse. -/
+theorem lattice_coordinate_at_time {δ x : ℝ} (hδ : δ ≠ 0) (hx : 0 < x) :
+    latticeCoordinate δ (latticeTime δ x) = x := by
+  sorry
+
+/-- Theorem 5: time-to-root inverse. -/
+theorem lattice_time_at_coordinate {δ : ℝ} (hδ : δ ≠ 0) (t : ℝ) :
+    latticeTime δ (latticeCoordinate δ t) = t := by
+  sorry
+
+/-- Theorem 5: positive-time domain. -/
+theorem lattice_positive_time_domain {δ t : ℝ} (hδ : 0 < δ) :
+    0 < latticeCoordinate δ t ∧ (latticeCoordinate δ t < 1 ↔ 0 < t) := by
+  sorry
+
+/-- Theorem 5: exact root-time correspondence. -/
+theorem lattice_root_time_iff {β δ x : ℝ} (hβ : 0 < β) (hδ : δ ≠ 0)
+    (hx : 0 < x) (w : ι → ℝ) (a : ℝ) (k : ι → ℕ)
+    (j : ι) (hw : ∀ i, 0 < w i) :
+    deriv (deriv (gammaDistance β (finiteMoment w (latticeRate a δ k) 0)))
+      (latticeTime δ x) = 0 ↔ (latticeCurvaturePolynomial w a δ β k).eval x = 0 := by
+  sorry
+
+/-- Theorem 5: finite curvature zero set. -/
+theorem lattice_curvature_zero_set_finite {β δ : ℝ} (hβ : 0 < β) (hδ : δ ≠ 0)
+    (w : ι → ℝ) (a : ℝ) (k : ι → ℕ) (j : ι) (hw : ∀ i, 0 < w i)
+    (hB : latticeCurvaturePolynomial w a δ β k ≠ 0) :
+    Set.Finite {t : ℝ |
+      deriv (deriv (gammaDistance β (finiteMoment w (latticeRate a δ k) 0))) t = 0} := by
+  sorry
+
+/-- Theorem 5: moment polynomial degree. -/
+theorem latticeMomentPolynomial_degree (w : ι → ℝ) (a δ : ℝ) (k : ι → ℕ)
+    (j M : ℕ) (hk : ∀ i, k i ≤ M) :
+    (latticeMomentPolynomial w a δ k j).natDegree ≤ M := by
+  sorry
+
+/-- Theorem 5: curvature polynomial degree. -/
+theorem latticeCurvaturePolynomial_degree (w : ι → ℝ) (a δ β : ℝ) (k : ι → ℕ)
+    (M : ℕ) (hk : ∀ i, k i ≤ M) :
+    (latticeCurvaturePolynomial w a δ β k).natDegree ≤ 2 * M := by
+  sorry
+
+/-- Theorem 5: distinct curvature zero count. -/
+theorem lattice_curvature_zero_count {β δ : ℝ} (hβ : 0 < β) (hδ : δ ≠ 0)
+    (w : ι → ℝ) (a : ℝ) (k : ι → ℕ) (j : ι) (hw : ∀ i, 0 < w i)
+    (hB : latticeCurvaturePolynomial w a δ β k ≠ 0) (T : Finset ℝ)
+    (hT : ∀ t ∈ T,
+      deriv (deriv (gammaDistance β (finiteMoment w (latticeRate a δ k) 0))) t = 0) :
+    T.card ≤ (latticeCurvaturePolynomial w a δ β k).natDegree := by
   sorry
 
 

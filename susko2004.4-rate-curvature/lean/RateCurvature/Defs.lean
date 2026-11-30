@@ -47,5 +47,21 @@ def finiteMoment {ι : Type*} [Fintype ι] (w r : ι → ℝ) (k : ℕ) (t : ℝ
 def tiltedWeight {ι : Type*} [Fintype ι] (w r : ι → ℝ) (t : ℝ) (i : ι) : ℝ :=
   (w i * Real.exp (-r i * t)) / finiteMoment w r 0 t
 
+def latticeRate {ι : Type*} (a δ : ℝ) (k : ι → ℕ) (i : ι) : ℝ :=
+  a + δ * (k i : ℝ)
+
+def latticeCoordinate (δ t : ℝ) : ℝ := Real.exp (-δ * t)
+def latticeTime (δ x : ℝ) : ℝ := -Real.log x / δ
+
+def latticeMomentPolynomial {ι : Type*} [Fintype ι]
+    (w : ι → ℝ) (a δ : ℝ) (k : ι → ℕ) (j : ℕ) : Polynomial ℝ :=
+  ∑ i, Polynomial.monomial (k i) (w i * latticeRate a δ k i ^ j)
+
+def latticeCurvaturePolynomial {ι : Type*} [Fintype ι]
+    (w : ι → ℝ) (a δ β : ℝ) (k : ι → ℕ) : Polynomial ℝ :=
+  Polynomial.C (β + 1) * latticeMomentPolynomial w a δ k 1 ^ 2 -
+    Polynomial.C β * latticeMomentPolynomial w a δ k 0 *
+      latticeMomentPolynomial w a δ k 2
+
 end
 end RateCurvature

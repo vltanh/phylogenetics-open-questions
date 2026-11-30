@@ -1,1 +1,1 @@
-import RateCurvature.FiniteRates
+import RateCurvature.Polynomial

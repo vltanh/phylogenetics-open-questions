@@ -17,7 +17,10 @@ distribution has two atoms and the fitted correction uses a continuous gamma
 distribution with a fixed shape. The sign of the actual second derivative reduces to
 one quadratic, giving an exact constant-size classification with zero, one or two
 positive-distance curvature changes. A mean-one rational example has two changes
-despite initially positive curvature. We also give an explicit distance beyond which
+despite initially positive curvature. For an arbitrary finite rational true rate law,
+we reduce the entire curvature problem to a rational polynomial and give an exact
+root-and-sign certificate algorithm using classical Sturm isolation. Zero-rate atoms
+and repeated rates are included. We also give an explicit distance beyond which
 every finite positive true rate distribution has strictly positive curvature.
 The broad catalogue question remains \textbf{Partial}; the stated restricted results
 are \textbf{Claimed}. The associated Lean sources are a source-reviewed draft with
@@ -43,8 +46,9 @@ that the inferred-to-true distance ratio diverges for finite true rate support
 bounded away from zero. Thus the model, its correction formula, local curvature
 diagnosis, overestimation and underestimation, and the divergent relative-distance
 tail are prior results. Our proposed addition is the exact global two-atom
-curvature phase diagram, including all equality cases, and a quantitative
-finite-support bound for the sign of the \emph{second derivative}.
+curvature phase diagram, including all equality cases, its extension to a complete
+polynomial decision procedure for arbitrary finite rational true rate support,
+and a quantitative finite-support bound for the sign of the \emph{second derivative}.
 We found no statement of this classification in the retrievable sources screened;
 this is not a certification of exhaustive novelty.
 
@@ -281,6 +285,122 @@ bound the number of earlier curvature changes for three or more distinct
 rates. Nor does the known divergence of $g(t)/t$ alone logically imply
 eventual positivity of $g''$; the derivative calculation supplies that step.
 
+\section{Exact classification for arbitrary finite rational rate laws}
+
+The two-atom restriction can be removed algorithmically. Suppose the true rates
+are $r_i=a+\delta k_i$, where $a\geq0$, $\delta>0$, and the $k_i$ are nonnegative
+integers. The weights remain positive and sum to one. Repeated $k_i$ are allowed,
+and $a=0$ permits an invariant-site class. Let $M$ be an integer with $k_i\leq M$
+for all $i$. Define
+\begin{align}
+ P_j(X)&=\sum_iw_i r_i^j X^{k_i}\quad (j=0,1,2),\\
+ B(X)&=(\beta+1)P_1(X)^2-\beta P_0(X)P_2(X),\label{eq:polyB}\\
+ x(t)&=e^{-\delta t},\qquad \tau(x)=-\log(x)/\delta .
+\end{align}
+Here $B$ is a polynomial, not an approximation to the curvature.
+
+\begin{theorem}[Finite-support polynomial reduction]\label{thm:polynomial}
+Fix $\beta>0$ and the finite rate law just described. For every real $t$,
+\[
+ M_j(t):=\sum_iw_ie^{-r_it}r_i^j
+      =e^{-at}P_j(x(t)),
+\]
+and the actual distance correction satisfies
+\begin{equation}\label{eq:polycurv}
+ g''(t)=
+ \left(\frac{L(t)^{-1/\beta}}{\beta L(t)^2}
+            (e^{-at})^2\right)B(x(t)).
+\end{equation}
+Consequently, the negative, zero and positive signs of $g''(t)$ agree exactly
+with those of $B(x(t))$.
+
+The map $t\mapsto x(t)$ is injective, and restricts to a bijection from
+$t>0$ onto $0<x<1$, with inverse $\tau$. Thus the positive-time curvature zeros
+are exactly the times $\tau(\alpha)$ for roots $\alpha\in(0,1)$ of $B$.
+If $B=0$, then $g''$ vanishes everywhere. If $B\ne0$, its curvature zero set
+is finite and has at most $\deg B\leq2M$ distinct elements.
+\end{theorem}
+\begin{proof}
+For each $i$,
+\[
+ e^{-r_it}=e^{-at}(e^{-\delta t})^{k_i}.
+\]
+Multiplying by $w_ir_i^j$ and summing proves the moment identity.
+Substitution in the actual finite-sum second derivative proved in
+Theorem~\ref{thm:tail} gives \eqref{eq:polycurv}; its prefactor is strictly
+positive because $\beta>0$ and $L(t)>0$.
+
+The exponential is injective, $\delta\ne0$, and direct substitution using
+$\exp(\log x)=x$ for $x>0$ gives both inverse identities.
+Also $x(t)>0$ and $x(t)<1$ exactly when $t>0$.
+The zero correspondence follows from \eqref{eq:polycurv}.
+Each $P_j$ has degree at most $M$, hence $B$ has degree at most $2M$.
+A nonzero real polynomial has finitely many real roots, at most its degree;
+injectivity transfers both properties to the curvature zero set.
+\end{proof}
+
+\subsection*{Algorithm and its existing algebraic primitive}
+
+For rational rates and weights and rational fixed $\beta>0$, every coefficient
+of $B$ is rational. Every finite rational support has the required grid
+representation: subtract its minimum $a$, clear the denominators of the
+differences, divide the resulting nonnegative integers by their greatest common
+divisor, and let $\delta$ be that divisor divided by the common denominator.
+For a single distinct rate choose $\delta=1$ and $k_i=0$. The implementation
+checks every equality $r_i=a+\delta k_i$ exactly.
+
+The complete decision procedure is as follows.
+\begin{enumerate}
+\item Merge repeated rates, discard zero-weight entries, construct $P_0,P_1,P_2$
+and $B$ with rational arithmetic, and handle $B=0$ separately.
+\item Remove factors at $x=0$ and $x=1$. The former corresponds only to
+$t=\infty$; the latter is reported as a zero at $t=0$.
+\item Isolate every remaining real root in $(0,1)$, including its multiplicity,
+using the classical rational-polynomial root-isolation machinery based on
+Sturm's theorem~\cite{BPR}. Store rational isolating intervals.
+\item Evaluate $B$ at one rational point in every complementary root interval.
+These exact signs, the complete root list, and the inverse $\tau$ give the
+entire curvature diagram in increasing distance.
+\end{enumerate}
+Sturm's theorem and polynomial root isolation are existing mathematical and
+software primitives, not new results of this paper. The supplied implementation
+uses SymPy~\cite{SymPy}; a separate checker rebuilds the numerator with rational
+arithmetic and recomputes signed remainder sequences, global and local root
+counts, multiplicities via repeated polynomial gcds, and all sign samples.
+The certificate includes the sparse polynomial and the root counts at all
+isolating endpoints, so it does not depend on floating-point root finding.
+Optional numerical times are only display aids and can be unavailable.
+
+This terminates for every finite rational input. The degree can be large after
+denominators are cleared, so no polynomial complexity in the binary input length
+is asserted. The exact analytic and polynomial reduction, inverse correspondence,
+and finite degree bound are represented in Lean. The general Sturm theorem,
+SymPy root-isolation implementation, and certificate-checking program
+are \textbf{not formalized in this Lean project}.
+
+\subsection*{A computational four-change example}
+
+Take rates $(1,10,100)$, weights
+$(10^{-6},10^{-3},998999/10^6)$ and $\beta=1$.
+The greatest rational spacing gives $a=1$, $\delta=9$, and exponents $(0,1,11)$.
+Multiplying $B$ by $10^{12}$ gives the sparse integer polynomial
+\[
+\begin{split}
+ 9979990020010000X^{22}
+ -6093893900000X^{12}
+ -9591389399X^{11}\\
+ {}+100000000X^2-61000X+1.
+\end{split}
+\]
+The exact certificate in \texttt{checks/finite\_example.json} has Sturm
+variations $6$ at zero and $2$ at one: it isolates four simple roots in $(0,1)$.
+The complementary signs in increasing distance are $+,-,+,-,+$.
+The crossing distances are approximately $0.08251$, $0.12218$, $0.82556$ and
+$1.22118$. This is an independently checked computational illustration of the
+algorithm, \emph{not an additional Lean-formalized example theorem}.
+Its mean rate is $\mu=99909901/10^6$; dividing all rates by $\mu$ gives a
+mean-one law and multiplies all crossing distances by $\mu$.
+
 \section{Formal correspondence and reproducibility}
 
 The Lean draft is pinned to Lean \texttt{v4.37.0-rc1} and the Mathlib commit
@@ -290,6 +410,8 @@ their first derivatives and the second derivative of $g$ are proved from
 Mathlib's calculus lemmas; no analytic bridge is assumed as an axiom.
 The finite-support theorem proves its exponentially tilted tail bound
 from the concrete rates and weights.
+The polynomial extension proves the finite-moment factorization and links the
+polynomial to the same actual second derivative.
 
 \begin{center}
 \small
@@ -318,6 +440,17 @@ Theorem~\ref{thm:tail} &
 \path{finite_tilted_tail_bound},
 \path{finite_exponential_tail_certificate},
 \path{finite_eventual_convexity}\\
+Theorem~\ref{thm:polynomial}, reduction &
+\path{lattice_finiteMoment}, \path{lattice_curvature_numerator},
+\path{lattice_curvature}, \path{lattice_curvature_signs}\\
+Theorem~\ref{thm:polynomial}, zeros &
+\path{lattice_zero_polynomial}, \path{latticeCoordinate_injective},
+\path{lattice_coordinate_at_time}, \path{lattice_time_at_coordinate},
+\path{lattice_positive_time_domain}, \path{lattice_root_time_iff},
+\path{lattice_curvature_zero_set_finite}\\
+Theorem~\ref{thm:polynomial}, bounds &
+\path{latticeCurvaturePolynomial_degree},
+\path{lattice_curvature_zero_count}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -334,17 +467,21 @@ No Lean compilation, kernel verification or Comparator run is claimed.
 Exact rational checks, phase-boundary examples, and high-precision
 finite-difference checks of the actual correction are separate executable
 sanity checks; they are not substitutes for kernel checking.
+The arbitrary-finite certificate checks additionally use classical exact
+polynomial root-counting outside Lean, as stated above.
 
 \section{What remains open}
 
 This is a partial answer to the authors' broad question. Remaining directions
-include a global classification for larger finite mixtures or continuous true
+include a global classification for incommensurable finite or continuous true
 rate laws; misestimated or jointly estimated gamma shape; finite-category
 gamma fits; models with several interacting nonzero eigenvalues; and a
 characterization sufficient to choose statistically consistent practical
 tree-building corrections across those settings. The classifier here is
-an exact diagnostic for a prescribed two-atom population model, not an
-estimator of that model from an alignment.
+an exact diagnostic for prescribed two-atom models and arbitrary finite
+rational true rate laws, not an estimator of those models from an alignment.
+A proposed induction producing arbitrarily many curvature changes is recorded
+separately as unproved future work; no sharp support-size bound is claimed here.
 
 \begin{thebibliography}{9}
 \bibitem{Susko}
@@ -381,5 +518,17 @@ Biased estimates of phylogenetic branch lengths resulting from the discretised
 gamma model of site rate heterogeneity.
 \emph{Systematic Biology}, published 20 May 2026.
 \href{https://doi.org/10.1093/sysbio/syag037}{doi:10.1093/sysbio/syag037}.
+
+\bibitem{BPR}
+S.~Basu, R.~Pollack and M.-F.~Roy.
+\emph{Algorithms in Real Algebraic Geometry}, second edition.
+Springer, 2006, Section 2.2.2 and the real-root-isolation algorithms.
+\href{https://www.math.purdue.edu/~sbasu/}{Author's book page}.
+
+\bibitem{SymPy}
+SymPy developers.
+Polynomials manipulation module reference, version 1.14.
+\href{https://docs.sympy.org/latest/modules/polys/reference.html}
+{Official documentation: Sturm sequences, root isolation and root counts}.
 \end{thebibliography}
 \end{document}
