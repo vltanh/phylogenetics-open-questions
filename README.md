@@ -1,19 +1,53 @@
-# Open questions in phylogenetics
+# Local compatibility with a linear family of missing quartets
 
-Research drafts on the questions that the papers of the [Formal Phylogenetics catalogue](https://formal-phylogenetics.vltanh.me/#questions) pose. Each draft has a manuscript, a Lean formalization of its main results and independent computational checks. [Questions](questions.tsv) · [Drafts](drafts.tsv)
+Research draft for catalogue question **alon2014.4**, from Alon, Snir and Yuster, *On the compatibility of quartet trees* (2014), Section 6, p. 1506, [DOI](https://doi.org/10.1137/130941043).
 
-## The questions
+## Result
 
-The [question list](questions.tsv) gives every question the catalogue's papers pose, as their authors state them: the open problems a paper leaves and the further work it proposes, each read from the paper. A question is named by its paper's catalogue id and its place among that paper's questions, so `fischer2025-perfect.3` is the third question of Fischer et al. (2025). Each row gives the paper (hub, family, title, authors, year and link), whether the question is an open problem or further work, whether it is theoretical or experimental, the question and where the paper poses it, and what has become of it. A question is solved when a later published work settles it, claimed when a preprint or a draft here settles it, and partial when a case, a bound or a weaker form is settled; the row then says what is known and names the works that show it.
+For a thin partial quartet system on at least five taxa, suppose distinct missing four-sets share at most one taxon. Then the system is compatible exactly when every three specified quartets are compatible; its compatible binary tree is unique. It suffices to check triples on at most six taxa. This gives an exact O(n^5) recognition and reconstruction algorithm, returning either the unique tree or an incompatible set of at most three observed quartets. Two missing four-sets sharing two taxa already permit a thirteen-quartet counterexample. An explicit construction permits m² missing four-sets on 7m taxa.
 
-## The drafts
+This is a positive-class answer, not a classification of arbitrary missing patterns. The original paper already treats dense negative examples. Prior-art screening did not locate this linear-hole result; historical priority and human expert review remain pending.
 
-Each directory is named after the question it was written for, then its topic. [fischer2025-perfect.3-fixing-taxon-extremum](fischer2025-perfect.3-fixing-taxon-extremum/) proves the conjecture that question records. A draft that answers a question another draft leaves open is an extension of that draft and lives in its directory: [steel1995.1-fitch-minimum-support](steel1995.1-fitch-minimum-support/) holds the worst topologies and the dyadic constants that its paper leaves open.
+## Deliverables
 
-Each draft's README links its manuscript, Lean sources and reproduction commands. The paper identifies the parts of the result proved in Lean, the arguments supplied in the text and any independent computational evidence. Where the literature answered a question before the draft, the paper credits the published answer and describes the extension examined here.
+- [Paper PDF](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
+- [Lean development](lean/LinearQuartets), with explicit finite certificates and a general soundness proof.
+- [Independent Palomar Challenge](lean/palomar/LinearQuartets/Challenge.lean), [Solution](lean/palomar/LinearQuartets/Solution.lean), [Comparator configuration](lean/palomar/LinearQuartets/comparator.json), and [v0.4 metadata](lean/palomar/LinearQuartets/formalization.yaml).
+- [Research and proof mapping](RESEARCH.md), [submission instructions](SUBMISSION.md), and [verification receipt](checks/verification.json).
+- [Executable recognition/reconstruction prototype](checks/solve.py).
 
-The [draft list](drafts.tsv) gives each draft's directory and title, the question it was written for, the questions it settles and those it advances, and its review. A draft is Verified when it answers its question in the scope recorded in the last column, and Partial when a case, range, bound or model is established and part of the question remains open. The list also names the Lean modules and representative declarations of each draft.
+## Verification status
 
-## License
+**Source-reviewed, uncompiled Lean draft.** No Lean compilation, kernel replay, executed axiom audit, Comparator/NanoDa run, or Palomar submission is claimed. Library and Solution contain complete proof scripts without admitted proofs or custom axioms. The twelve `sorry` placeholders occur only in the independent Challenge.
 
-[Apache License 2.0](LICENSE).
+Exact Python checks passed for 22 finite pruning certificates; all 405 one-hole five-table assignments; 1,575 valid six-tree/deletion cases; 3,150 corrupted six-table cases; all 286 triples in the counterexample; and 60 reconstructed trees on 7–12 taxa. A separate implementation using literal unrooted trees and shortest-path four-point tests independently verified the five/six profile lists, the full-minus-one local theorem, and the counterexample. These finite checks support the unrestricted-n patching proof; they do not replace it.
+
+The formal representation uses a complete quartet table whose every five-restriction is one of the fifteen binary tree tables. The classical equivalence with actual binary trees is an explicit literature dependency. Python extraction, Newick generation, and machine-operation accounting are outside the Lean proof. All numbered paper results have matching formal statements; algorithmic consequences are explained separately.
+
+## Run exact checks and the prototype
+
+Python 3.11 or later, standard library only:
+
+```bash
+python checks/verify.py
+python lean/scripts/source_audit.py
+python checks/solve.py examples/compatible-five.json
+```
+
+Input taxa are integers 0 through n−1. A quartet is a sorted four-element list and a digit: 0 means ab|cd, 1 means ac|bd, and 2 means ad|bc for a<b<c<d. Omitted supports are missing. The solver reports whether the missing pattern is in the class, then returns a completion and Newick tree or an explicit incompatible observed triple. Inputs outside the class are reported without a compatibility verdict.
+
+`checks/generate.py` regenerates the literal five/six profiles and all certificates. The checked-in certificates are sufficient for verification; regeneration is not required. Lean and Mathlib versions are pinned in `lean/lean-toolchain`, `lean/lakefile.toml`, and `lean/lake-manifest.json`.
+
+## Credit
+
+The-Anh Vu-Le is the repository maintainer, following the reference layout. OpenAI agents drafted the mathematics, proofs, program, and manuscript and performed source review. No human endorsement or line-by-line human review is claimed. See the metadata for provenance and the paper for mathematical dependencies.
+
+## Reproducible handoff
+
+`PALOMAR.json` records the immutable scoped source revision and exact submission
+paths. `palomar-submission.zip` and `PAYLOAD.sha256` contain the source package;
+`palomar-submission.zip.sha256` records its hash. Run
+`python checks/check_submission.py` and
+`python checks/package_submission.py --check` for static/package checks.
+The metadata check requires PyYAML and jsonschema. See `REVIEW.md` for independent
+checks and explicit verification limits.
