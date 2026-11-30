@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 /-!
 The leaf order is represented by natural numbers.  A laminar family admits a
 decreasing parent map that keeps every clade, and every initial segment, connected.
@@ -239,3 +241,5 @@ theorem caterpillar_common_tree (family : Finset (Finset ℕ))
     exact ⟨Finset.mem_filter.mpr ⟨hmem v hvU, by omega⟩, hpv⟩
 
 end ApartmentGeodesics
+
+end

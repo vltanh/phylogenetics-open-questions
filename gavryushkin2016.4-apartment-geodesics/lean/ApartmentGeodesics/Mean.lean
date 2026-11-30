@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 /-!
 Weighted Hilbert variance and the global transfer from the spectral map.
 All hypotheses on the geometric realization are explicit. No existence of
@@ -117,3 +119,5 @@ theorem retraction_loss_bound {ι X : Type*} [Fintype ι] [PseudoMetricSpace X]
   simpa only [hfix i] using hr z (p i)
 
 end ApartmentGeodesics
+
+end

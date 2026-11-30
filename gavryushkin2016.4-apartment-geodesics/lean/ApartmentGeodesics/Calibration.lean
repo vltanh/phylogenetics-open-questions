@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 /-!
 Polygonal calibration, exact affine lifts and finite collision bounds.
 The actual chart relation and chart cost occur as explicit parameters.
@@ -100,3 +102,5 @@ theorem collision_count_bound (d : ℕ)
     _ = d.choose 2 := by simp
 
 end ApartmentGeodesics
+
+end

@@ -10,7 +10,7 @@ import json
 import re
 
 ROOT=Path(__file__).resolve().parents[1]
-MODULES=["Feature","Calibration","Recognition","Caterpillar","Mean"]
+MODULES=["Feature","Calibration","Recognition","Caterpillar","Mean","FlagChord"]
 NS="ApartmentGeodesicsChallenge"
 
 
@@ -57,7 +57,7 @@ def prepare():
         "permitted_axioms":["propext","Quot.sound","Classical.choice"],
         "enable_nanoda":True},indent=2)+"\n",
       ROOT/"palomar/ApartmentGeodesics/targets.json":json.dumps(manifest,indent=2)+"\n",
-      ROOT/"scripts/Audit.lean":"import ApartmentGeodesics.Feature\nimport ApartmentGeodesics.Calibration\nimport ApartmentGeodesics.Recognition\nimport ApartmentGeodesics.Caterpillar\nimport ApartmentGeodesics.Mean\n\n"+"\n".join(
+      ROOT/"scripts/Audit.lean":"".join("import ApartmentGeodesics."+m+"\n" for m in MODULES)+"\n"+"\n".join(
         "#print axioms ApartmentGeodesics."+x["name"] for x in manifest)+"\n"
     }
     return out,targets

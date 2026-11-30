@@ -28,9 +28,32 @@ No retrieved source was found stating the complete algorithm assembled here: pol
 
 The general metric problem is still open in this package. The explicit balanced-quartet obstruction shows that common-support recognition does not cover every pair.
 
-## Final recent-literature check (November 30, 2026)
+## Final recent-literature check (November 29, 2026)
 
 - Grindstaff and Hoekzema, *Nested tree space: a geometric framework for co-phylogeny*, [arXiv:2604.05056v2, full text](https://arxiv.org/html/2604.05056v2). The introduction distinguishes absolute-node-time `t` coordinates from inter-event `tau` coordinates. Section 2.2 uses `tau_i = t_i - t_{i-1}`; the new `sigma` space uses inter-event gaps of combined host/parasite events. Section 4.3 maps it to products of `tau` spaces. Its CAT(0), geodesic and mean statements therefore concern that different metric. Inspection found no common-spanning-tree apartment formula or caterpillar-to-arbitrary-endpoint theorem for the original Euclidean `t` metric. This paper does not settle the question addressed here.
 - Berling, Collienne and Gavryushkin, *Estimating the mean in the space of ranked phylogenetic trees* (2024), [publisher article](https://academic.oup.com/bioinformatics/article/40/8/btae514/7739701), [DOI](https://doi.org/10.1093/bioinformatics/btae514). Sections 2.1–2.3 define and optimize the discrete RNNI metric. Section 2.5 averages node times by rank as a branch-length annotation heuristic. It does not establish exact Euclidean `t`-space geodesics or the common-support global mean theorem in this package.
 
 The final search repeated `"t-space" "geodesic" "caterpillar"`, `"t-space" "apartment" phylogenetic`, and `"time trees" "Euclidean" "geodesic" "spanning"`, including a recent-results search. These additional sources do not change the scope or novelty assessment above; absence of a retrieved duplicate remains a search finding, not a proof of publication priority.
+
+## Extension beyond common tree support (November 29, 2026)
+
+The extended manuscript gives a canonical spectral lower bound for every pair, and a complete polynomial test for attainment by the associated affine chord. The test uses simultaneous flag bases, exact partition-flat recognition, and an intrinsic downset formula for the threshold subspaces. These ingredients extend the recognized class: crossing balanced quartets with both time vectors `(1,8,9)` have no common spanning tree but the test gives exact distance `sqrt(128)`.
+
+Additional searches included `"orthoscheme" "geodesic" "algorithm" lattice`, `"partition lattice" "geodesic" "algorithm"`, `"ultrametric" "t-space" "building" geodesic`, and `"building" "geodesic" "common apartment" flags algorithm`. The common-basis/apartment facts and the principle of using an ambient geodesic to certify a subcomplex path are classical building geometry; see the previously cited Haettel–Kielak–Schwer paper, especially its subcomplex discussion around Lemma 3.13. Those general principles are not claimed as new. No retrieved primary source stated the particular absolute-node-time rank-table bound, its complete partition-prefix attainment algorithm, or the strict quartet extension supplied here. This remains a bounded novelty search, not a certification of priority.
+
+### Investigated route that failed
+
+A tempting further step was to project the spectral matrix of an arbitrary tree to its diagonal in any simultaneous adapted basis, hoping that the result always remained a valid tree. This is false, so neither the retraction nor the mean theorem for graph apartments is asserted for arbitrary flag certificates.
+
+In coordinates obtained by omitting the fifth coordinate of the zero-sum space, take the basis matrix
+
+```text
+ 0 -1  0  0
+-1  0 -1  0
+ 0  1 -1 -1
+ 0  0  1  0
+```
+
+It is adapted to the endpoint trees `((1,4)_1,((0,2)_2,3)_3)_4` and `(((2,4)_1,0)_2,(1,3)_3)_4`, whose feature vectors are `(1,2,3,4)` and `(4,2,3,1)`. For the third tree `((((0,3)_0,1)_2,2)_7,4)_8`, the spectral matrix diagonal is `(14/3,13/3,11/3,13/3)`. Its first prefix is the third basis line; this line contains no nonzero taxon-pair difference, giving five equivalence classes instead of the required four. The independent projector calculation and rejection are reproduced in `checks/verify_flags.py`.
+
+Remaining open: a general exact algorithm, a hardness theorem, or a further useful class covering inputs that fail this complete spectral-chord attainment test. The general diagonal-retraction route was stopped after the counterexample.

@@ -8,7 +8,7 @@ Project path:
 gavryushkin2016.4-apartment-geodesics/lean
 ```
 
-The package follows the Fischer reference layout. `palomar/ApartmentGeodesics/Challenge.lean` imports only Mathlib and exposes 51 theorem targets. `Solution.lean` independently replays the canonical definitions and proofs in the same namespace. It imports no implementation module. `comparator.json` permits only `propext`, `Quot.sound` and `Classical.choice`; that permission list has not yet been verified by execution.
+The package follows the Fischer reference layout. `palomar/ApartmentGeodesics/Challenge.lean` imports only Mathlib and exposes 66 theorem targets. `Solution.lean` independently replays the canonical definitions and proofs in the same namespace. It imports no implementation module. `comparator.json` permits only `propext`, `Quot.sound` and `Classical.choice`; that permission list has not yet been verified by execution.
 
 `formalization.yaml` records the official v0.4 metadata format, result scope, source-only review and the geometric foundation boundary. `targets.json` records every canonical signature. `PROOF_MAP.md` must accompany any submission or review so that the abstract calibration statements are not mistaken for a completed concrete Lean model of all time-tree space.
 

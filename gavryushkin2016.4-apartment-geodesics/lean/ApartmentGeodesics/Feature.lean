@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 /-!
 Finite matrix algebra for the spectral calibration.
 Source-reviewed draft; deliberately not compiled in this task.
@@ -173,3 +175,5 @@ theorem spectral_diagonal_bounds {d k : ℕ} (a : Fin k → ℝ)
       _ = H := by rw [hrow]; ring
 
 end ApartmentGeodesics
+
+end

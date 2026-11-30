@@ -1,5 +1,7 @@
 import Mathlib
 
+noncomputable section
+
 /-!
 Finite recognition certificates for common tree apartments.  The geometric use of
 these certificates is in the paper.  All graph terms below are ordinary Mathlib
@@ -181,3 +183,5 @@ theorem indexed_maximum_tree_recognizes {V ι : Type*}
       (indexed_apartment_score_iff G hG.isAcyclic indices clade hne).mp he⟩
 
 end ApartmentGeodesics
+
+end

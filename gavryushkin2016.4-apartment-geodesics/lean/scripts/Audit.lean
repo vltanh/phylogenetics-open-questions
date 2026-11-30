@@ -3,6 +3,7 @@ import ApartmentGeodesics.Calibration
 import ApartmentGeodesics.Recognition
 import ApartmentGeodesics.Caterpillar
 import ApartmentGeodesics.Mean
+import ApartmentGeodesics.FlagChord
 
 #print axioms ApartmentGeodesics.frob_comm
 #print axioms ApartmentGeodesics.frob_add_left
@@ -55,3 +56,18 @@ import ApartmentGeodesics.Mean
 #print axioms ApartmentGeodesics.global_mean_gap
 #print axioms ApartmentGeodesics.global_mean_unique
 #print axioms ApartmentGeodesics.retraction_loss_bound
+#print axioms ApartmentGeodesics.basisSubsetSpan_mem_iff
+#print axioms ApartmentGeodesics.difference_mem_basisSubsetSpan
+#print axioms ApartmentGeodesics.basisSubsetSpan_inter
+#print axioms ApartmentGeodesics.affine_threshold_downset
+#print axioms ApartmentGeodesics.downset_span_rectangles
+#print axioms ApartmentGeodesics.downset_span_intersections
+#print axioms ApartmentGeodesics.common_flag_downset_independent
+#print axioms ApartmentGeodesics.partitionCollapse_basis
+#print axioms ApartmentGeodesics.partitionDifferenceSpan_le_ker
+#print axioms ApartmentGeodesics.partitionCollapse_section
+#print axioms ApartmentGeodesics.partitionDifferenceSpan_eq_ker
+#print axioms ApartmentGeodesics.partitionDifferenceSpan_dimension
+#print axioms ApartmentGeodesics.partition_flat_rank_test
+#print axioms ApartmentGeodesics.crossing_quartet_no_bad_prefix
+#print axioms ApartmentGeodesics.crossing_quartet_squared_distance

@@ -2,6 +2,8 @@ import Mathlib
 
 /- Generated independent source replay. Lean has not been compiled. -/
 
+noncomputable section
+
 /-!
 Finite matrix algebra for the spectral calibration.
 Source-reviewed draft; deliberately not compiled in this task.
@@ -112,6 +114,10 @@ theorem spectral_diagonal_bounds {d k : ℕ} (a : Fin k → ℝ)
 
 end ApartmentGeodesicsChallenge
 
+end
+
+
+noncomputable section
 
 /-!
 Polygonal calibration, exact affine lifts and finite collision bounds.
@@ -186,6 +192,10 @@ theorem collision_count_bound (d : ℕ)
 
 end ApartmentGeodesicsChallenge
 
+end
+
+
+noncomputable section
 
 /-!
 Finite recognition certificates for common tree apartments.  The geometric use of
@@ -289,6 +299,10 @@ theorem indexed_maximum_tree_recognizes {V ι : Type*}
 
 end ApartmentGeodesicsChallenge
 
+end
+
+
+noncomputable section
 
 /-!
 The leaf order is represented by natural numbers.  A laminar family admits a
@@ -373,6 +387,10 @@ theorem caterpillar_common_tree (family : Finset (Finset ℕ))
 
 end ApartmentGeodesicsChallenge
 
+end
+
+
+noncomputable section
 
 /-!
 Weighted Hilbert variance and the global transfer from the spectral map.
@@ -443,3 +461,157 @@ theorem retraction_loss_bound {ι X : Type*} [Fintype ι] [PseudoMetricSpace X]
   sorry
 
 end ApartmentGeodesicsChallenge
+
+end
+
+
+noncomputable section
+
+/-!
+Actual linear-algebra core of the generalized flag-chord certificate.
+Coordinate-span membership, intersections and downset canonicality are proved
+for a genuine basis.  The partition-flat test is proved by identifying a
+partition-difference span with the kernel of its class-collapse map and using
+rank-nullity.  Simultaneous-basis existence and the concrete tree-space
+spectral/quotient construction remain the paper's explicit foundations.
+-/
+
+open scoped BigOperators
+
+namespace ApartmentGeodesicsChallenge
+
+def basisSubsetSpan {ι V : Type*} [AddCommGroup V] [Module ℝ V]
+    (b : Module.Basis ι ℝ V) (S : Set ι) : Submodule ℝ V :=
+  Submodule.span ℝ (b '' S)
+
+theorem basisSubsetSpan_mem_iff {ι V : Type*} [AddCommGroup V] [Module ℝ V]
+    (b : Module.Basis ι ℝ V) (S : Set ι) (x : V) :
+    x ∈ basisSubsetSpan b S ↔ ∀ i, i ∉ S → b.repr x i = 0 := by
+  sorry
+
+theorem difference_mem_basisSubsetSpan {ι V : Type*}
+    [AddCommGroup V] [Module ℝ V] (b : Module.Basis ι ℝ V)
+    (S : Set ι) (x y : V) :
+    x-y ∈ basisSubsetSpan b S ↔
+      ∀ i, i ∉ S → b.repr x i = b.repr y i := by
+  sorry
+
+theorem basisSubsetSpan_inter {ι V : Type*} [AddCommGroup V] [Module ℝ V]
+    (b : Module.Basis ι ℝ V) (S T : Set ι) :
+    basisSubsetSpan b (S ∩ T) = basisSubsetSpan b S ⊓ basisSubsetSpan b T := by
+  sorry
+
+theorem affine_threshold_downset {ι : Type*} (a c : ι → ℝ)
+    (s r : ℝ) (hs0 : 0 ≤ s) (hs1 : s ≤ 1) (i j : ι)
+    (ha : a i ≤ a j) (hc : c i ≤ c j)
+    (hj : (1-s)*a j+s*c j ≤ r) :
+    (1-s)*a i+s*c i ≤ r := by
+  sorry
+
+theorem downset_span_rectangles {ι V : Type*} [AddCommGroup V] [Module ℝ V]
+    (b : Module.Basis ι ℝ V) (ρ σ : ι → ℕ) (D : Set ι)
+    (hD : ∀ i ∈ D, ∀ k, ρ k ≤ ρ i → σ k ≤ σ i → k ∈ D) :
+    basisSubsetSpan b D =
+      ⨆ i, ⨆ (_ : i ∈ D),
+        basisSubsetSpan b {k | ρ k ≤ ρ i ∧ σ k ≤ σ i} := by
+  sorry
+
+theorem downset_span_intersections {ι V : Type*} [AddCommGroup V] [Module ℝ V]
+    (b : Module.Basis ι ℝ V) (ρ σ : ι → ℕ) (D : Set ι)
+    (hD : ∀ i ∈ D, ∀ k, ρ k ≤ ρ i → σ k ≤ σ i → k ∈ D) :
+    basisSubsetSpan b D =
+      ⨆ i, ⨆ (_ : i ∈ D),
+        (basisSubsetSpan b {k | ρ k ≤ ρ i} ⊓
+         basisSubsetSpan b {k | σ k ≤ σ i}) := by
+  sorry
+
+theorem common_flag_downset_independent {ι V : Type*}
+    [AddCommGroup V] [Module ℝ V] (b c : Module.Basis ι ℝ V)
+    (ρ σ : ι → ℕ) (D : Set ι)
+    (hD : ∀ i ∈ D, ∀ k, ρ k ≤ ρ i → σ k ≤ σ i → k ∈ D)
+    (hρ : ∀ j, basisSubsetSpan b {k | ρ k ≤ j} =
+                 basisSubsetSpan c {k | ρ k ≤ j})
+    (hσ : ∀ j, basisSubsetSpan b {k | σ k ≤ j} =
+                 basisSubsetSpan c {k | σ k ≤ j}) :
+    basisSubsetSpan b D = basisSubsetSpan c D := by
+  sorry
+
+def partitionDifferenceSpan {X Y V : Type*} [AddCommGroup V] [Module ℝ V]
+    (b : Module.Basis X ℝ V) (p : X → Y) : Submodule ℝ V :=
+  Submodule.span ℝ {v | ∃ i j, p i = p j ∧ v = b i-b j}
+
+noncomputable def partitionCollapse {X Y V W : Type*}
+    [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
+    (b : Module.Basis X ℝ V) (c : Module.Basis Y ℝ W) (p : X → Y) : V →ₗ[ℝ] W :=
+  b.constr ℝ (fun i => c (p i))
+
+theorem partitionCollapse_basis {X Y V W : Type*}
+    [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
+    (b : Module.Basis X ℝ V) (c : Module.Basis Y ℝ W) (p : X → Y) (i : X) :
+    partitionCollapse b c p (b i) = c (p i) := by
+  sorry
+
+theorem partitionDifferenceSpan_le_ker {X Y V W : Type*}
+    [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
+    (b : Module.Basis X ℝ V) (c : Module.Basis Y ℝ W) (p : X → Y) :
+    partitionDifferenceSpan b p ≤ LinearMap.ker (partitionCollapse b c p) := by
+  sorry
+
+theorem partitionCollapse_section {X Y V W : Type*}
+    [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
+    (b : Module.Basis X ℝ V) (c : Module.Basis Y ℝ W)
+    (p : X → Y) (s : Y → X) (hs : ∀ y, p (s y) = y) :
+    (partitionCollapse b c p).comp (c.constr ℝ (fun y => b (s y))) =
+      LinearMap.id := by
+  sorry
+
+theorem partitionDifferenceSpan_eq_ker {X Y V W : Type*} [Fintype X]
+    [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
+    (b : Module.Basis X ℝ V) (c : Module.Basis Y ℝ W)
+    (p : X → Y) (s : Y → X) (hs : ∀ y, p (s y) = y) :
+    partitionDifferenceSpan b p = LinearMap.ker (partitionCollapse b c p) := by
+  sorry
+
+theorem partitionDifferenceSpan_dimension {X Y V : Type*} [Fintype X] [Fintype Y]
+    [AddCommGroup V] [Module ℝ V]
+    (b : Module.Basis X ℝ V) (p : X → Y) (hp : Function.Surjective p) :
+    Module.finrank ℝ (partitionDifferenceSpan b p) + Fintype.card Y =
+      Fintype.card X := by
+  sorry
+
+def differenceSetoid {X V : Type*} [AddCommGroup V] [Module ℝ V]
+    (b : Module.Basis X ℝ V) (U : Submodule ℝ V) : Setoid X where
+  r i j := b i-b j ∈ U
+  iseqv := by
+    refine ⟨?_, ?_, ?_⟩
+    · intro i
+      simp
+    · intro i j hij
+      have h := U.neg_mem hij
+      simpa only [neg_sub] using h
+    · intro i j k hij hjk
+      have h := U.add_mem hij hjk
+      simpa only [sub_add_sub_cancel] using h
+
+/-- Complete partition-flat recognition with genuine linear subspaces.
+`p` labels precisely the classes of differences lying in `U`. -/
+theorem partition_flat_rank_test {X Y V : Type*} [Fintype X] [Fintype Y]
+    [AddCommGroup V] [Module ℝ V]
+    (b : Module.Basis X ℝ V) (U : Submodule ℝ V)
+    (p : X → Y) (hp : Function.Surjective p)
+    (hlabel : ∀ i j, p i = p j ↔ b i-b j ∈ U) :
+    U = partitionDifferenceSpan b p ↔
+      Module.finrank ℝ U + Fintype.card Y = Fintype.card X := by
+  sorry
+
+theorem crossing_quartet_no_bad_prefix (s : ℝ) :
+    min (1+8*s) (9-8*s) ≤ 5 := by
+  sorry
+
+theorem crossing_quartet_squared_distance :
+    (1-9 : ℝ)^2+(8-8 : ℝ)^2+(9-1 : ℝ)^2 = 128 := by
+  sorry
+
+end ApartmentGeodesicsChallenge
+
+end
