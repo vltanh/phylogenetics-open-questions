@@ -1,0 +1,216 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "An exponential information barrier for rooting species trees from unrooted gene topologies"
+  description: >-
+    A source-reviewed, uncompiled Lean draft of matching sample-complexity orders on a
+    positive-length three-parameter family of rooted species-tree quintets. The explicit
+    complete fifteen-category laws have affinity deficit comparable uniformly to
+    exp(-(x+5y)) (1-exp(-6z))^2. Finite product proofs bound every randomized test and
+    show that the symmetric likelihood-ratio test is minimax. This is a partial answer
+    to catalogue question allman2011.2, not a solution of its unrestricted general-tree version.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+repository:
+  role: substantive-development
+
+classification:
+  arxiv: ["q-bio.PE", "math.ST"]
+  msc2020: ["92D15", "62C20", "62G10"]
+
+sources:
+  - title: "An exponential information barrier for rooting species trees from unrooted gene topologies"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "docs/paper.pdf; Theorem 1.1, Lemma 2.1, Theorem 3.1, Lemma 4.1, equations (4)-(5)"
+    relationship: formalizes
+    note: >-
+      The accompanying research draft. The formalization is a complete source-level draft,
+      not compiled or kernel-verified. All numbered new mathematical statements have exact
+      target declarations; the finite program and arithmetic-operation count are explanatory
+      consequences rather than a program-refinement theorem.
+  - title: "Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent"
+    authors: ["Elizabeth S. Allman", "James H. Degnan", "John A. Rhodes"]
+    id: "doi:10.1007/s00285-010-0355-7"
+    type: article
+    location: "Journal of Mathematical Biology 62 (2011), 833-862; Section 6, Appendix B.2, Table 5"
+    relationship: background
+    author_endorsement: not-contacted
+    note: >-
+      Supplies the question, the fifteen unrooted quintet topology ordering and the exact
+      multispecies-coalescent law. The categorical formula is defined and analyzed in Lean;
+      the continuous-time MSC-to-table correspondence is not re-formalized or assumed as a
+      Lean axiom. The paper explicitly cites this external stochastic-model input.
+  - title: "QR-STAR: A polynomial-time statistically consistent method for rooting species trees under the coalescent"
+    authors: ["Yasamin Tabatabaee", "Sebastien Roch", "Tandy Warnow"]
+    id: "doi:10.1089/cmb.2023.0185"
+    type: article
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Prior sufficient sample bound for a general rooting algorithm; not claimed as new."
+  - title: "Phylogenomic Models from Tree Symmetries"
+    authors: ["Elizabeth S. Allman", "Colby Long", "John A. Rhodes"]
+    id: "doi:10.1137/23M1558872"
+    type: article
+    location: "SIAM Journal on Applied Algebra and Geometry 8 (2024), 114-137; Theorem 7.2"
+    relationship: background
+    author_endorsement: not-contacted
+    note: "Published generic clock-free identifiability result that led us to exclude the initially considered Tian 2017 direction."
+
+related_formalizations:
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-10-04-000005&version=1"
+    relationship: other
+    note: "Formalization of the published ADR identifiability theorem; does not supply the present finite-sample barrier. No code is imported from that project."
+
+status:
+  scope: >-
+    Source-reviewed uncompiled draft. Covers the explicit full categorical laws, cell
+    inequalities, exact affinity, uniform information scale, arbitrary randomized tests on
+    complete finite products, minimax likelihood symmetry, positive branch substitutions,
+    and logarithmic necessary/sufficient sample thresholds. The stochastic MSC-to-table
+    correspondence is a cited external mathematical result. No compilation, kernel check,
+    axiom audit, Comparator, NanoDa or registry submission has been run. The listed standard
+    axioms are the permitted/expected dependency set, not a computed axiom report.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+  main_results:
+    - declaration: "RootingSamples.positive_branch_lower"
+      file: "RootingSamples/Main.lean"
+      sorry_count: 0
+      comparator_config: "palomar/RootingSamples/comparator.json"
+      literature_dependencies:
+        - statement: "The explicit fifteen-cell caterpillar law is the full unrooted gene-topology distribution under the MSC."
+          source: "Allman, Degnan and Rhodes (2011), Appendix B.2 and Table 5; needed for biological interpretation, not a Lean axiom."
+    - declaration: "RootingSamples.positive_branch_upper"
+      file: "RootingSamples/Main.lean"
+      sorry_count: 0
+      comparator_config: "palomar/RootingSamples/comparator.json"
+    - declaration: "RootingSamples.root_likelihood_minimax"
+      file: "RootingSamples/Main.lean"
+      sorry_count: 0
+      comparator_config: "palomar/RootingSamples/comparator.json"
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6 Astra Pro"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Parallel research agents in isolated repository worktrees. One agent selected and
+        developed this sample-complexity result after excluding previously studied clock-free
+        identifiability. It wrote the mathematical argument, Lean draft, independent exact
+        Kingman-history enumerator, executable test and paper. A separate parent agent
+        reviewed the core mathematical argument and Lean source against Mathlib API signatures.
+        LaTeX was compiled and all PDF pages visually reviewed. Lean compilation was explicitly
+        omitted under the user's requested draft workflow.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "shared Linux workspace"
+      prompting_notes: >-
+        Choose long-standing reachable open problems about rooting species-tree estimation,
+        avoid prior repository work, strengthen results in the authors' intended direction,
+        and prepare one question directory with a paper, matching draft Lean proofs and
+        Palomar files using the Fischer fixing-taxon-extremum reference layout.
+  spend_usd: "not tracked"
+  notes: >-
+    The-Anh Vu-Le directed the work. AI agents wrote and source-reviewed the proof and paper.
+    No person has checked the proof line by line. Source review is not kernel verification;
+    the draft remains uncompiled and the package has not been submitted externally.
+
+fidelity:
+  divergences: >-
+    The numbered new paper statements match the declared finite-law theorems. The source
+    proves both logarithmic sample thresholds and the elementary logarithm inequalities
+    used for the displayed uniform order. The continuous-time MSC law is credited background,
+    exactly as in the paper. The executable rational implementation and operation count are
+    separately checked explanatory consequences, not additional Lean program-refinement claims.
+
+review:
+  status: "agent-reviewed source draft; uncompiled"
+  reviewers: ["writing agent", "independent parent agent"]
+  notes: >-
+    Mathematical and source-level cross-review only. Definitions and 23 Challenge/Solution
+    types are compared by a deterministic source checker. Independent rational enumeration
+    checks 54 coalescent laws and 3616 complete ordered samples. No human review, Lean
+    elaboration, kernel verification or registry verification is asserted. See VERIFICATION.md.
+
+alignment:
+  namespace: "RootingSamplesChallenge"
+  status: "All entries are source-reviewed uncompiled drafts."
+  statements:
+    - source: "Lemma 2.1: cell bounds"
+      lean: "RootingSamplesChallenge.cell_bounds"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 2.1: left probability law"
+      lean: "RootingSamplesChallenge.left_distribution"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 2.1: right probability law"
+      lean: "RootingSamplesChallenge.right_distribution"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 2.1: signal in (0,1]"
+      lean: "RootingSamplesChallenge.signal_bounds"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 2.1: exact gap-signal identity"
+      lean: "RootingSamplesChallenge.gap_signal_identity"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 3.1: exact affinity"
+      lean: "RootingSamplesChallenge.exact_affinity"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 3.1: uniform deficit bounds"
+      lean: "RootingSamplesChallenge.deficit_bounds"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 3.1: equivalent affinity bounds"
+      lean: "RootingSamplesChallenge.affinity_bounds"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 4.1: full finite product distribution"
+      lean: "RootingSamplesChallenge.sample_distribution"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 4.1: product affinity"
+      lean: "RootingSamplesChallenge.sample_affinity"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 4.1: every randomized test lower bound"
+      lean: "RootingSamplesChallenge.sample_all_tests_lower"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 4.1: symmetric likelihood upper and lower bounds"
+      lean: "RootingSamplesChallenge.sample_likelihood_bounds"
+      module: "RootingSamples.Solution"
+    - source: "Lemma 4.1: minimax symmetry equality"
+      lean: "RootingSamplesChallenge.symmetric_likelihood_minimax"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 1.1: arbitrary-test lower bound"
+      lean: "RootingSamplesChallenge.root_sample_lower"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 1.1: likelihood upper bound"
+      lean: "RootingSamplesChallenge.root_sample_upper"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 1.1: likelihood minimax property"
+      lean: "RootingSamplesChallenge.root_likelihood_minimax"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 1.1: validity of positive-length substitution"
+      lean: "RootingSamplesChallenge.branch_parameters_valid"
+      module: "RootingSamples.Solution"
+    - source: "Equation (2): signal in branch lengths"
+      lean: "RootingSamplesChallenge.signal_in_branch_lengths"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 1.1: lower bound directly in positive branch lengths"
+      lean: "RootingSamplesChallenge.positive_branch_lower"
+      module: "RootingSamples.Solution"
+    - source: "Theorem 1.1: upper bound directly in positive branch lengths"
+      lean: "RootingSamplesChallenge.positive_branch_upper"
+      module: "RootingSamples.Solution"
+    - source: "Section 1: logarithm inequalities for the uniform order"
+      lean: "RootingSamplesChallenge.negative_log_bounds"
+      module: "RootingSamples.Solution"
+    - source: "Equation (4): necessary sample threshold"
+      lean: "RootingSamplesChallenge.necessary_sample_count"
+      module: "RootingSamples.Solution"
+    - source: "Equation (5): sufficient sample threshold"
+      lean: "RootingSamplesChallenge.sufficient_sample_count"
+      module: "RootingSamples.Solution"
+
+acknowledgements: "Lean 4, Mathlib, and the cited coalescent-law authors."
