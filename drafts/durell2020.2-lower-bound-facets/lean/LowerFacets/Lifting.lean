@@ -78,8 +78,7 @@ theorem local_flat {α : Type} [DecidableEq α] (a b p q r s : α) (g : Coeff α
   have Rrs := Hr r s hrs
   simp [star, special, hp.1, hp.2, hq.1, hq.2, hr.1, hr.2,
     hpq, hpr, hps, hqr, hqs, hrs, Ne.symm hpq, Ne.symm hpr,
-    Ne.symm hps, Ne.symm hqr, Ne.symm hqs, Ne.symm hrs] at
-    Ppq Ppr Pps Pqr Pqs Prs Qpq Qpr Qps Qqr Qqs Qrs Rpq Rpr Rps Rqr Rqs Rrs
+    Ne.symm hps, Ne.symm hqr, Ne.symm hqs, Ne.symm hrs] at Ppq Ppr Pps Pqr Pqs Prs Qpq Qpr Qps Qqr Qqs Qrs Rpq Rpr Rps Rqr Rqs Rrs
   apply four_label_flat (g p q) (g p r) (g q r) (g p s) (g q s) (g r s) <;>
     linarith
 

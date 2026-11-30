@@ -9,8 +9,9 @@ This is a prepared **draft submission package**, not a record of a completed sub
    `lean/palomar/UpperFacets/comparator.json` and the corresponding metadata file.
 5. Confirm every target compares successfully and its only permitted foundational
    axioms are `propext`, `Quot.sound`, and `Classical.choice`.
-6. Submit the paper, pinned project, comparator and metadata together only after that
-   gate. Compilation and the comparator were not run in this session.
+
+The pinned project builds and its six Solution targets pass the local axiom audit.
+Comparator and NanoDa validation are pending.
 
 The six targets independently state the real upper-face weighted-point affine certificate,
 normal-parameter independence, common normal value, actual objective pullback,

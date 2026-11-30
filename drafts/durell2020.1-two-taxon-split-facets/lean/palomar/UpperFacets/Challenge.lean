@@ -8,7 +8,7 @@ namespace UpperFacetsChallenge
 open scoped BigOperators
 
 /-- Five persistent labels and one new label at each cherry extension. -/
-def Labels : ℕ → Type
+abbrev Labels : ℕ → Type
   | 0 => Fin 5
   | n + 1 => Option (Labels n)
 

@@ -38,10 +38,9 @@ the facet from `k=N−4` to every smaller bridge count.
 
 ## Verification status and exact scope
 
-**Hand proof and source-reviewed Lean draft; Lean compilation has not been run.**
-There is no claim of kernel verification, Palomar acceptance, or independent human review.
-The solution/proof files contain no `sorry`, `admit`, custom axioms, or unsafe shortcuts.
-Only the six independent Challenge targets contain intentional proof placeholders.
+The pinned Lean build and local axiom audits passed for all six formal targets.
+The independent Challenge has six intentional proof placeholders.
+Palomar Comparator and NanoDa validation are pending.
 
 The principal theorem is proved on explicitly defined real weighted points. It
 includes the nine five-leaf base vectors, the actual pendant-cherry expansion and
@@ -96,8 +95,7 @@ lake env lean scripts/Audit.lean
 ```
 
 Lean and Mathlib are pinned to `v4.37.0-rc1`. See [SUBMISSION.md](SUBMISSION.md)
-for the remaining compilation, axiom-audit and comparator gate. The paper PDF was
-rendered and visually inspected; the package has not been submitted to Palomar.
+for the Comparator configuration.
 
 ## Source and novelty audit
 
@@ -121,6 +119,6 @@ rendered and visually inspected; the package has not been submitted to Palomar.
 ## Remaining work
 
 No mathematical case is left unresolved in the stated classification for `N≥4`.
-The remaining verification work is Lean compilation and the actual Palomar run.
+Comparator and NanoDa validation are pending.
 The formal boundaries above apply to the graph consequence and endpoint cases.
 The lower-coordinate question is not a result of this directory.

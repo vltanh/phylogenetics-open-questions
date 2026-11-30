@@ -157,7 +157,7 @@ def verify():
     assert parsed==ROWS
     result={'base_networks':9,'base_affine_dimension':4,'local_lifting_rank':5,
             'expansion_affine_dimensions':ranks,'independent_graph_expansion_checks':graph_checks,
-            'arithmetic':'exact fractions','lean_compilation':'not run'}
+            'arithmetic':'exact fractions','runs_lean':False}
     print(json.dumps(result,indent=2))
     return result
 

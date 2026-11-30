@@ -30,4 +30,4 @@ assert manifest['name']=='UpperFacets'
 assert next(p for p in manifest['packages'] if p['name']=='mathlib')['inputRev']=='v4.37.0-rc1'
 print(json.dumps({'aligned_targets':len(cs),'independent_challenge':True,
  'definition_blocks_identical':True,'solution_placeholders':0,
- 'challenge_placeholders':6,'lean_compilation':'not run'},indent=2))
+ 'challenge_placeholders':6,'runs_lean':False},indent=2))

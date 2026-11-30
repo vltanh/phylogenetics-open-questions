@@ -23,8 +23,14 @@ theorem expand_symmetric {α : Type} [DecidableEq α] (p : α) (y : Coeff α)
     (hs : Symmetric y) : Symmetric (expand p y) := by
   intro i j
   cases i with
-  | none => cases j <;> simp [expand, hs]
-  | some i => cases j <;> simp [expand, hs, or_comm]
+  | none =>
+    cases j with
+    | none => rfl
+    | some j => simp [expand, hs j p]
+  | some i =>
+    cases j with
+    | none => simp [expand, hs i p]
+    | some j => simp [expand, or_comm, hs j i]
 
 theorem expand_diag {α : Type} [DecidableEq α] (p : α) (y : Coeff α)
     (hd : ∀ i, y i i = 0) : ∀ i, expand p y i i = 0 := by
@@ -40,6 +46,7 @@ theorem point_symmetric {n : ℕ} (w : Witness n) : Symmetric (point w) := by
   induction w with
   | base r =>
     intro i j
+    simp only [point, basePoint]
     apply Finset.sum_congr rfl
     intro e _
     congr 1
@@ -72,16 +79,19 @@ theorem objective_expand {α : Type} [Fintype α] [DecidableEq α]
     · subst j; simp [pull, expand, hip]; ring
     · simp [pull, expand, hip, hjp]
   have hP : (∑ i, ∑ j, pull p A i j * y i j) = O + S := by
-    simp_rw [hpair, Finset.sum_add_distrib]
-    dsimp [O, S]
-    simp only [Finset.sum_ite_irrel]
-    simp [Finset.sum_div, hy]
+    have hy' (i : α) : y i p = y p i := hy i p
+    simp_rw [hpair, Finset.sum_add_distrib, hy']
+    simp only [Finset.sum_ite_irrel, Finset.sum_ite_eq, Finset.sum_ite_eq',
+      Finset.mem_univ, Finset.sum_const_zero, if_true]
+    simp_rw [← Finset.sum_div]
+    change O + S / 2 + S / 2 = O + S
     ring
   have hcross (j : α) : A none (some j) * expand p y none (some j) =
       A none (some j) * y p j / 2 + if j = p then A none (some p) else 0 := by
     by_cases hjp : j = p
     · subst j; simp [expand, hd]
     · simp [expand, hjp]
+      ring
   have hC : C = A none (some p) + S / 2 := by
     dsimp [C, S]
     simp_rw [hcross]
@@ -123,11 +133,12 @@ theorem base_objective (r : Fin 9) (A : Coeff (Fin 5)) (hs : Symmetric A) :
 /-- `eval` is exactly the dot product with the explicitly defined weighted point. -/
 theorem objective_eq_eval {n : ℕ} (w : Witness n) (A : Coeff (Labels n))
     (hs : Symmetric A) : objective A (point w) = eval w A := by
-  induction w generalizing A with
+  induction w with
   | base r => exact base_objective r A hs
   | @grow n p hp w ih =>
     rw [point, objective_expand p A (point w) hs (point_symmetric w) (point_diag w),
       ih (pull p A) (pull_symmetric p A hs)]
+    rfl
 
 /-- Coordinate version of the uniform complete affine-normal certificate. -/
 theorem point_affine_normal_certificate (n : ℕ) (A : Coeff (Labels n))

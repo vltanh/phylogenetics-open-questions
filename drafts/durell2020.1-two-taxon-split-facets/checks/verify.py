@@ -174,7 +174,7 @@ def verify():
             'displayed_elimination_identities':4,'four_label_boundary_face_dimensions':{'k0':1,'k1':0},
             'local_lifting_rank':5,
             'expansion_affine_dimensions':ranks,'independent_graph_expansion_checks':graph_checks,
-            'arithmetic':'exact fractions','lean_compilation':'not run'}
+            'arithmetic':'exact fractions','runs_lean':False}
     print(json.dumps(result,indent=2))
     return result
 

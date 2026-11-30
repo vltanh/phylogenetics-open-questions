@@ -20,15 +20,18 @@ theorem pull_symmetric {α : Type} [DecidableEq α] (p : α)
   intro i j
   by_cases hip : i = p <;> by_cases hjp : j = p
   · subst i; subst j; rfl
-  · simp [pull, hip, hjp, hs (some i) (some j)]
-  · simp [pull, hip, hjp, hs (some i) (some j)]
+  · subst i
+    simp [pull, hjp, hs (some p) (some j)]
+  · subst j
+    simp [pull, hip, hs (some i) (some p)]
   · simp [pull, hip, hjp, hs (some i) (some j)]
 
 /-- All diagonal changes are invisible to the actual witness objectives. -/
 theorem eval_congr {n : ℕ} (w : Witness n) (A B : Coeff (Labels n))
     (h : ∀ i j, i ≠ j → A i j = B i j) : eval w A = eval w B := by
-  induction w generalizing A B with
+  induction w with
   | base r =>
+    simp only [eval, baseEval]
     apply Finset.sum_congr rfl
     intro e _
     have he : (edgePairs e).1 ≠ (edgePairs e).2 := by fin_cases e <;> decide
@@ -47,7 +50,7 @@ theorem eval_congr {n : ℕ} (w : Witness n) (A B : Coeff (Labels n))
 
 theorem eval_add {n : ℕ} (w : Witness n) (A B : Coeff (Labels n)) :
     eval w (fun i j => A i j + B i j) = eval w A + eval w B := by
-  induction w generalizing A B with
+  induction w with
   | base r => simp [eval, baseEval, mul_add, Finset.sum_add_distrib]
   | @grow n p hp w ih =>
     have hP : pull p (fun i j => A i j + B i j) =
@@ -58,7 +61,7 @@ theorem eval_add {n : ℕ} (w : Witness n) (A B : Coeff (Labels n)) :
 
 theorem eval_smul {n : ℕ} (w : Witness n) (t : ℝ) (A : Coeff (Labels n)) :
     eval w (fun i j => t * A i j) = t * eval w A := by
-  induction w generalizing A with
+  induction w with
   | base r =>
     simp only [eval, baseEval]
     rw [Finset.mul_sum]
@@ -82,7 +85,7 @@ theorem eval_zero {n : ℕ} (w : Witness n) : eval w (fun _ _ => 0) = 0 := by
 /-- Row sums of every concrete weighted point are exactly two. -/
 theorem eval_rows {n : ℕ} (w : Witness n) (f : Labels n → ℝ) :
     eval w (fun i j => f i + f j) = 2 * ∑ i, f i := by
-  induction w generalizing f with
+  induction w with
   | base r =>
     fin_cases r <;> norm_num [eval, baseEval, baseRows, edgePairs,
       Fin.sum_univ_succ] <;> ring
@@ -140,8 +143,7 @@ theorem base_normal (A : Coeff (Fin 5)) (hs : Symmetric A)
   have h6 := h 6
   have h7 := h 7
   have h8 := h 8
-  norm_num [baseEval, baseRows, edgePairs, Fin.sum_univ_succ] at
-    h0 h1 h2 h3 h4 h5 h6 h7 h8
+  norm_num [baseEval, baseRows, edgePairs, Fin.sum_univ_succ] at h0 h1 h2 h3 h4 h5 h6 h7 h8
   let f : Fin 5 → ℝ := ![
     A 0 2 - (A 2 3 + A 2 4 - A 3 4) / 2,
     A 1 2 - (A 2 3 + A 2 4 - A 3 4) / 2,
@@ -160,12 +162,13 @@ theorem base_normal (A : Coeff (Fin 5)) (hs : Symmetric A)
   have s32 := hs 3 2
   have s42 := hs 4 2
   have s43 := hs 4 3
-  fin_cases i <;> fin_cases j <;> norm_num [f, special] at hij ⊢ <;> linarith
+  fin_cases i <;> fin_cases j <;> try contradiction
+  all_goals norm_num [f, special] <;> linarith
 
 /-- The main inductive affine-rank certificate for the actual expanded points. -/
 theorem constant_implies_normal (n : ℕ) (A : Coeff (Labels n))
     (hs : Symmetric A) (h : Constant n A) : NormalForm n A := by
-  induction n generalizing A with
+  induction n with
   | zero =>
     obtain ⟨c, hc⟩ := h
     exact base_normal A hs c (fun r => hc (.base r))
@@ -177,7 +180,7 @@ theorem constant_implies_normal (n : ℕ) (A : Coeff (Labels n))
     refine ⟨c - A none (some p), ?_⟩
     intro w
     have H := hc (.grow p hp w)
-    dsimp [eval] at H
+    change A none (some p) + eval w (pull p A) = c at H
     linarith
 
 /-- Every listed normal is constant, with its exact common value. -/

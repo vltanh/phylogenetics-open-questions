@@ -26,10 +26,9 @@ of the normalized BME polytopes then transfers the facet to every smaller bridge
 
 ## Verification status and exact scope
 
-**Hand proof and source-reviewed Lean draft; Lean compilation has not been run.**
-There is no claim of kernel verification, Palomar acceptance, or independent human review.
-The solution/proof files contain no `sorry`, `admit`, custom axioms, or unsafe shortcuts.
-Only the six independent Challenge targets contain intentional proof placeholders.
+The pinned Lean build and local axiom audits passed for all six formal targets.
+The independent Challenge has six intentional proof placeholders.
+Palomar Comparator and NanoDa validation are pending.
 
 The principal theorem is proved on explicitly defined real weighted points, not on
 an abstract family assumed to have the desired facet rank. It includes the nine
@@ -49,7 +48,7 @@ The paper's graph-facet corollary also uses two clearly identified bridges:
    or assumed as a new Lean axiom.
 
 The five-page PDF was rendered and visually checked. See [SUBMISSION.md](SUBMISSION.md)
-for validation commands and the remaining compilation/comparator gate.
+for reproduction and Comparator commands.
 
 ## Reproduction
 
@@ -75,9 +74,7 @@ lake build
 lake env lean scripts/Audit.lean
 ```
 
-The project pins Lean and Mathlib to `v4.37.0-rc1`, following the requested reference
-layout. The provided axiom audit and Palomar comparator must still be run before
-calling the formalization kernel checked.
+The project pins Lean and Mathlib to `v4.37.0-rc1`.
 
 ## Source and novelty audit
 
@@ -108,7 +105,7 @@ finite starting certificate and therefore took priority for this package.
 ## Remaining work
 
 The lower-facet proof has no unresolved mathematical case for `N≥5, k≤N−4`.
-The remaining verification work is Lean compilation and the actual Palomar run.
+Comparator and NanoDa validation are pending.
 General graph embeddings and the published BME nesting theorem are outside the Lean
 model and disclosed above. The related upper two-split facet question `durell2020.1`
 is not claimed as a result of this directory.
