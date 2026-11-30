@@ -190,4 +190,33 @@ theorem pointwise_certificate {Q T : Type*} [Fintype Q]
   obtain ⟨q, hq⟩ := hstrict
   exact Finset.sum_lt_sum (fun i _ => hweak i) ⟨q, Finset.mem_univ q, hq⟩
 
+/-- Lemma 4.3: positive, strictly decreasing row transforms preserve the correct optimizer.
+This is the deterministic implication used by the cited consistency corollary;
+it does not formalize a probability model or a new SVD consistency theorem. -/
+theorem transformed_scores_prefer {Q T : Type*} [Fintype Q]
+    (view : T → Q → Fin 3) (s : Q → Row) (f : Q → ℝ → ℝ) (target t : T)
+    (hpos : ∀ q j, 0 < f q (s q j))
+    (hanti : ∀ q, StrictAntiOn (f q) (Set.range (s q)))
+    (hmin : ∀ q j, j ≠ view target q → s q (view target q) < s q j)
+    (hdiff : ∃ q, view t q ≠ view target q) :
+    score view (fun q j => f q (s q j)) t <
+      score view (fun q j => f q (s q j)) target := by
+  have hrow : ∀ q j, j ≠ view target q →
+      weight (fun i => f q (s q i)) j <
+        weight (fun i => f q (s q i)) (view target q) := by
+    intro q j hj
+    have hnum := hanti q ⟨view target q, rfl⟩ ⟨j, rfl⟩ (hmin q j hj)
+    have hden : 0 < f q (s q 0) + f q (s q 1) + f q (s q 2) := by
+      linarith [hpos q 0, hpos q 1, hpos q 2]
+    exact div_lt_div_of_pos_right hnum hden
+  change linearScore view (fun q j => weight (fun i => f q (s q i)) j) t <
+    linearScore view (fun q j => weight (fun i => f q (s q i)) j) target
+  apply pointwise_certificate
+  · intro q
+    by_cases h : view t q = view target q
+    · rw [h]
+    · exact le_of_lt (hrow q (view t q) h)
+  · obtain ⟨q, hq⟩ := hdiff
+    exact ⟨q, hrow q (view t q) hq⟩
+
 end WeightCertificates

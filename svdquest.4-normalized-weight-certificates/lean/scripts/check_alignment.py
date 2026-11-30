@@ -10,7 +10,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 PALOMAR = ROOT / "palomar" / "WeightCertificates"
 NAMES = ["rowBound_formula", "normalized_row_sharp", "advantage_le", "advantage_attained",
-         "robust_unique_iff", "robust_optimal_iff", "row_shift", "pointwise_certificate"]
+         "robust_unique_iff", "robust_optimal_iff", "row_shift", "pointwise_certificate", "transformed_scores_prefer"]
 
 
 def definitions(text):
@@ -37,7 +37,7 @@ def main():
         code = re.sub(r"--[^\n]*", "", code)
         assert not re.search(r"\b(sorry|admit|axiom|unsafe)\b", code), path
     assert len(re.findall(r"(?m)^  sorry$", challenge)) == len(NAMES)
-    print("PASS: identical definitions; eight exact Challenge/Solution/library statements; "
+    print("PASS: identical definitions; nine exact Challenge/Solution/library statements; "
           "no proof placeholders or extra axiom declarations outside Challenge. Lean not run.")
 
 

@@ -9,3 +9,4 @@ import WeightCertificates.Solution
 #print axioms WeightCertificatesChallenge.robust_optimal_iff
 #print axioms WeightCertificatesChallenge.row_shift
 #print axioms WeightCertificatesChallenge.pointwise_certificate
+#print axioms WeightCertificatesChallenge.transformed_scores_prefer

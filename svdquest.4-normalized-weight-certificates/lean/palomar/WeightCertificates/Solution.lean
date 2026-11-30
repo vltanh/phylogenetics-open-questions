@@ -58,4 +58,14 @@ theorem pointwise_certificate {Q T : Type*} [Fintype Q]
     linearScore view w t < linearScore view w target := by
   exact WeightCertificates.pointwise_certificate view w target t hweak hstrict
 
+theorem transformed_scores_prefer {Q T : Type*} [Fintype Q]
+    (view : T → Q → Fin 3) (s : Q → Row) (f : Q → ℝ → ℝ) (target t : T)
+    (hpos : ∀ q j, 0 < f q (s q j))
+    (hanti : ∀ q, StrictAntiOn (f q) (Set.range (s q)))
+    (hmin : ∀ q j, j ≠ view target q → s q (view target q) < s q j)
+    (hdiff : ∃ q, view t q ≠ view target q) :
+    score view (fun q j => f q (s q j)) t <
+      score view (fun q j => f q (s q j)) target := by
+  exact WeightCertificates.transformed_scores_prefer view s f target t hpos hanti hmin hdiff
+
 end WeightCertificatesChallenge

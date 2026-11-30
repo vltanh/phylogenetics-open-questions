@@ -52,13 +52,41 @@ reference implementation.
 ## Decision and scope
 
 The literature gate changes the nature of this deliverable: it records an answer
-already in the literature and provides a useful additional certificate. **Partial**
-is the conservative package status. It should not be presented as a new solution
-of the original proposal, a new scalable optimizer, or a new statistical-consistency
-theorem.
+already in the literature and provides a useful additional certificate. The catalog
+question is **resolved in the literature** by Hasan et al. (2025). The separate
+normalized-interval certificate is **Claimed**, complete within its deterministic
+scope, with a source-reviewed, uncompiled Lean draft. It should not be presented as
+a new solution of the original proposal, a new scalable optimizer, or a new
+statistical-consistency theorem.
 
 The exact additional theorem covers independent positive evidence intervals, after
 normalization, for any finite candidate family. It returns both a robust-uniqueness
 criterion and an attaining adverse scenario. Its missing practical steps are
 simultaneous statistical interval calibration, treatment of cross-quartet dependence,
 and integration with a large-scale exact constrained optimizer.
+
+## Follow-up consistency check (30 November 2026)
+
+The original proposal to study weighted SVD quartet amalgamation is **resolved in
+the literature**. The separate robustness certificate is **Claimed** within its
+stated deterministic scope. Further primary-source searches for
+SVD score transforms, weighted consistency, linked sites, and rate mixtures found:
+
+- [Wascher and Kubatko (2021)](https://doi.org/10.1093/sysbio/syaa039) already prove
+  quartet consistency for CIS and multilocus sampling.
+- [Allman, Long, and Rhodes (2024)](https://doi.org/10.1137/23M1558872), Theorem 3.5,
+  extends consistency to generic parameters of the ultrametric exchangeable model
+  and analytically parameterized submodels with the required JC limit. The 2023
+  preprint is now published in SIAM Journal on Applied Algebra and Geometry 8, 114–137.
+- [Mahbub et al. (2021)](https://academic.oup.com/bioinformatics/article/37/21/3734/6292084),
+  Theorem 2, gives the familiar quartet-dominance argument for the weighted objective
+  using gene-tree-frequency weights. It does not prove every heuristic correct.
+
+Consequently, strictly decreasing positive score transforms, followed by exact
+optimization over a family containing the truth, inherit existing quartet guarantees
+for a fixed decisive quartet collection. This remains true when the transforms are
+data-dependent. The paper records this as a credited consequence, with only its
+deterministic order-preservation step added to the Lean draft. A fixed-temperature
+version would be an unnecessarily narrow restatement, not a novel research result.
+No new claim is made about nonidentifiable exceptional parameters, arbitrary estimated
+support weights, or the published heuristic implementations.

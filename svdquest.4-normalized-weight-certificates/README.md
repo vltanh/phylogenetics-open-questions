@@ -2,7 +2,9 @@
 
 **Question:** `svdquest.4` — weight all three resolutions of a quartet using SVD scores or statistical support.
 
-**Status: Partial.** The original proposal has already been studied in the literature. This directory contributes a modest deterministic certificate and a reviewed Lean draft; it does not claim a new weighted species-tree estimator or a new coalescent consistency theorem.
+**Catalog question: resolved in the literature.** Hasan et al. (2025) answer the original weighted-methods proposal.
+
+**Separate normalized-interval certificate: Claimed; source-reviewed, uncompiled Lean draft.** The certificate is complete within its advertised deterministic scope. This directory does not claim a new weighted species-tree estimator or a new coalescent consistency theorem.
 
 Hasan et al. explicitly evaluated reciprocal and exponential SVDquartets weights with wQFM and wQMC, and also examined support-derived weights ([2025](https://doi.org/10.1093/gbe/evaf159)). Weighted constrained quartet optimization was already available from [Bryant and Steel (2001)](https://doi.org/10.1006/jagm.2000.1133). [SELECTION.md](SELECTION.md) records the repository exclusion audit, literature searches, and remaining scope.
 
@@ -15,6 +17,12 @@ Summing these row bounds gives a new weighted-quartet table. The target is optim
 The certificate allows some quartets to favor a rival. It is exact for the independent interval model and the specified candidate family. Correlations imposed by one real sequence alignment can make this model conservative.
 
 The proof and limits are in [docs/paper.pdf](docs/paper.pdf), with [LaTeX source](docs/paper.tex). The generic robust-optimization principle is established background; the manuscript credits it and spells out the normalized-row calculation.
+
+## Known consistency consequence
+
+For a fixed decisive quartet set, any positive strictly decreasing transform of the three estimated SVD scores preserves their ordering after normalization. When all true quartet resolutions have uniquely lowest scores and the candidate family contains the true tree, exact weighted MQSST uniquely returns it. This remains true for data-dependent positive temperatures or reciprocal offsets; no fixed-temperature restriction is needed. The deterministic implication is Lemma 4.3 and is included in the Lean draft.
+
+The probabilistic premise comes from existing results: [Wascher and Kubatko (2021)](https://doi.org/10.1093/sysbio/syaa039) cover CIS and multilocus SVDQuartets, and [Allman, Long, and Rhodes (2024), Theorem 3.5](https://doi.org/10.1137/23M1558872) covers generic parameters of the ultrametric exchangeable model and suitable submodels, including broader mixtures. A finite union bound transfers those quartet guarantees. This is a credited corollary, not a new consistency theorem, and does not establish consistency of arbitrary quartet heuristics, uncalibrated support weights, or exceptional nonidentifiable parameters.
 
 ## Exact reference implementation
 
@@ -47,8 +55,9 @@ The project is under [lean/](lean/), pinned to Lean/Mathlib `v4.37.0-rc1`. The s
 | Exact weak and strict robustness | `robust_optimal_iff`, `robust_unique_iff` |
 | Row shifts preserve rankings | `row_shift` |
 | Pointwise preferences imply an aggregate preference | `pointwise_certificate` |
+| Decreasing score transforms preserve the unique optimizer | `transformed_scores_prefer` |
 
-The Challenge has standalone copies of the definitions and intentional `sorry` placeholders. The Solution repeats its eight statements exactly. Implementation modules and Solution have no `sorry`, `admit`, or added axiom declarations.
+The Challenge has standalone copies of the definitions and intentional `sorry` placeholders. The Solution repeats its nine statements exactly. Implementation modules and Solution have no `sorry`, `admit`, or added axiom declarations.
 
 **Verification performed:** source review against the pinned Mathlib APIs; exact statement/definition alignment checks; rational computational checks of row extrema, global bounds, witnesses, ties, and the reciprocal adapter. **Lean compilation, kernel checking, and Comparator were not run.** The Python tree-to-signature adapter and external optimizer are outside the Lean theorem, which takes the signatures as input.
 

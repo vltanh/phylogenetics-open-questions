@@ -12,7 +12,7 @@
 \newcommand{\adv}{\operatorname{Adv}}
 \title{Exact robustness certificates for normalized quartet weights}
 \author{The-Anh Vu-Le\\\small AI-assisted research draft}
-\date{29 November 2026}
+\date{30 November 2026}
 
 \begin{document}
 \maketitle
@@ -32,10 +32,12 @@ exact rational reference implementation, and accompanying Lean draft. No new
 species-tree estimator or coalescent consistency theorem is claimed.
 \end{abstract}
 
-\noindent\textbf{Status: Partial.} The weighted-SVD research proposal has been addressed
-in the literature. The additional result is exact for the stated deterministic
-uncertainty model. The Lean sources have been reviewed and checked for statement
-alignment; they have not been compiled or kernel-verified.
+\noindent\textbf{Catalog question: resolved in the literature} by Hasan et al.\ (2025).
+
+\noindent\textbf{Separate normalized-interval certificate: Claimed.}
+The certificate is complete for the stated deterministic uncertainty model.
+The Lean sources have been source-reviewed and checked for statement alignment;
+they have not been compiled or kernel-verified.
 
 \section{Question and prior work}
 
@@ -43,7 +45,8 @@ Question \texttt{svdquest.4} asks about using SVD scores or statistical support 
 weights on all three resolutions of each four-taxon set \cite{svdquest}.
 Hasan et al.\ explicitly compared reciprocal and exponential SVDquartets weights,
 amalgamated by wQFM and wQMC, and also studied support-derived weights
-\cite{hasan}. The broad proposal is therefore not an untouched open problem.
+\cite{hasan}. The original proposal to study weighted SVD quartet amalgamation is therefore
+resolved in the literature.
 Weighted quartet optimization under split constraints predates SVDquest
 \cite{bryant}; wQFM and weighted ASTRAL supply further algorithmic and empirical
 context \cite{wqfm,wastral}. We claim none of those developments as new.
@@ -197,13 +200,40 @@ least one $q$, then the weighted score of $T$ is strictly below that of $T_0$.
 Sum the weak inequalities, retaining the one strict inequality.
 \end{proof}
 
-This lemma explains a familiar population argument: if all observed quartets
-strictly prefer the true resolution and every rival differs on some observed
-quartet, the true tree uniquely maximizes the aggregate objective. Establishing
-the rank, convergence, and coverage hypotheses for a biological model is a separate
-task \cite{wascher}. Theorem~\ref{thm:robust} is stronger as a deterministic
-certificate because it allows positive and negative row advantages to offset each
-other; no pointwise dominance hypothesis is imposed.
+\begin{lemma}[Decreasing score transforms]\label{lem:transform}
+For every quartet $q$, let the true resolution $p_{T_0}(q)$ uniquely minimize its
+three real scores $s_{qj}$. Let $f_q$ be positive on those three scores and strictly
+decreasing on their attained values. Set $x_{qj}=f_q(s_{qj})$ and normalize as
+before. Every candidate $T$ differing from $T_0$ on at least one observed quartet
+has $\score_x(T)<\score_x(T_0)$.
+\end{lemma}
+\begin{proof}
+Strict decrease reverses each strict score comparison. Division by a common
+positive row sum preserves the resulting evidence comparison. Equal resolutions
+have equal weights, and every differing resolution has strictly smaller weight.
+Apply Lemma~\ref{lem:pointwise}.
+\end{proof}
+
+\paragraph{Known consistency consequence.}
+For a fixed finite quartet collection that distinguishes the true tree from every
+competitor, Lemma~\ref{lem:transform} transfers existing quartet consistency results
+to exact weighted optimization, provided the candidate family contains the truth
+with probability tending to one. Indeed, the probability that some true quartet
+fails to be the unique score minimizer is at most the sum of the individual error
+probabilities. On the complementary event the deterministic lemma applies.
+The positive transforms may depend on the data: no fixed temperature or offset
+is required for this exact-optimization implication.
+
+The required SVD guarantees are prior work: Wascher and Kubatko prove consistency
+for CIS and multilocus data \cite{wascher}; Allman, Long, and Rhodes establish it
+for generic parameters of the ultrametric exchangeable model and suitable analytic
+submodels, including broader mixtures \cite[Theorem 3.5]{symmetries}.
+This is a credited corollary, not a new coalescent theorem. It does not cover an
+arbitrary heuristic optimizer, arbitrary support weights, or exceptional parameters
+where the required rank separation fails. The weighted-objective dominance argument
+itself also has precedent \cite[Theorem 2]{wqfm}.
+Theorem~\ref{thm:robust} is stronger as a deterministic certificate because it allows
+positive and negative row advantages to offset each other.
 
 \paragraph{Why normalization matters.}
 Consider a row with target evidence in $[4,6]$, rival evidence in $[1,2]$, and the
@@ -235,7 +265,7 @@ trees on five labeled taxa. Its positive intervals certify one unique target.
 The Lean project states candidate signatures abstractly, exactly as in this paper.
 It proves the normalized row inequalities and explicit witnesses, the finite-sum
 bound and attainment, both robustness equivalences, row-shift invariance, and the
-pointwise certificate. The tree-to-signature adapter is executable Python, not
+pointwise certificate and decreasing-transform implication. The tree-to-signature adapter is executable Python, not
 part of the formal theorem. The coalescent, SVD computations, statistical calibration
 of intervals, and the external optimization algorithms are not formalized here.
 
@@ -250,6 +280,7 @@ Theorem 3.1 & \texttt{advantage\_le}, \texttt{advantage\_attained}\\
 Theorem 3.2 & \texttt{robust\_unique\_iff}, \texttt{robust\_optimal\_iff}\\
 Lemma 4.1 & \texttt{row\_shift}\\
 Lemma 4.2 & \texttt{pointwise\_certificate}\\
+Lemma 4.3 & \texttt{transformed\_scores\_prefer}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -318,6 +349,11 @@ M. Wascher and L. Kubatko.
 Consistency of SVDQuartets and maximum likelihood for coalescent-based species tree estimation.
 \emph{Systematic Biology} 70(1) (2021), 33--48.
 \href{https://doi.org/10.1093/sysbio/syaa039}{doi:10.1093/sysbio/syaa039}.
+\bibitem{symmetries}
+E. S. Allman, C. Long, and J. A. Rhodes.
+Phylogenomic models from tree symmetries.
+\emph{SIAM Journal on Applied Algebra and Geometry} 8(1) (2024), 114--137.
+\href{https://doi.org/10.1137/23M1558872}{doi:10.1137/23M1558872}.
 \end{thebibliography}
 }
 \end{document}
