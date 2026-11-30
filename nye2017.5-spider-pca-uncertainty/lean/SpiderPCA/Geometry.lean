@@ -102,7 +102,8 @@ lemma penalty_zero_iff (D : List (Datum α)) (hD : Valid D) (i : α) (a : ℝ) :
         constructor
         · intro h hw
           have hh : (max (x.point.radius-a) 0)^2 = 0 := (mul_eq_zero.mp h).resolve_left (ne_of_gt hw)
-          have hm : max (x.point.radius-a) 0 = 0 := by nlinarith [sq_nonneg (max (x.point.radius-a) 0)]
+          have hm : max (x.point.radius-a) 0 = 0 :=
+            (pow_eq_zero_iff (by decide : (2:ℕ) ≠ 0)).mp hh
           have := le_max_left (x.point.radius-a) 0
           linarith
         · intro h
@@ -114,7 +115,10 @@ lemma penalty_zero_iff (D : List (Datum α)) (hD : Valid D) (i : α) (a : ℝ) :
       change x.weight * (max (x.point.radius-a) 0)^2 + penalty D i a = 0 ↔ _
       rw [add_eq_zero_iff_of_nonneg ht0 hp, hterm, ih']
       simp [Capped, hr]
-    · simp [penalty, Capped, hr, ih']
+    · change (if x.point.ray = i then x.weight * (max (x.point.radius-a) 0)^2 else 0) +
+        penalty D i a = 0 ↔ Capped (x::D) i a
+      rw [if_neg hr, zero_add, ih']
+      simp [Capped, hr]
 
 /-- The root-free, same-ray alternative cannot use a second ray's score. -/
 theorem within_lower_bound (D : List (Datum α)) (hD : Valid D) (i : α)

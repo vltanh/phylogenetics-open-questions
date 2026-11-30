@@ -109,7 +109,7 @@ theorem calibrated_maximum_bound {Ω : Type*} [MeasurableSpace Ω] (μ : Measure
     ext ω
     exact div_lt_iff₀ hq
   rw [he, hCDF (R*q) ht htR]
-  have hdiv : R*q / R = q := by field_simp
+  have hdiv : R*q / R = q := by field_simp [ne_of_gt hR]
   rw [hdiv]
 
 end SpiderPCA

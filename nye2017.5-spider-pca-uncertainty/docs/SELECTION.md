@@ -56,4 +56,3 @@ The last two belong to related tropical questions, rather than this exact catalo
 8. Woodman and Nye (2025), *Brownian motion, bridges and Bayesian inference in phylogenetic tree space*, [author preprint](https://arxiv.org/abs/2506.22135).
 
 Each question package contains its own more specific source review and proof-scope record. No external submission or source-author endorsement is implied.
-
