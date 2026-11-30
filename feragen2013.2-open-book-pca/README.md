@@ -1,5 +1,7 @@
 # Exact free-endpoint PCA in two-dimensional open books
 
+**Result classification: Partial.** The original general question `feragen2013.2` is not solved. See [STATUS.md](STATUS.md) for the exact question, established scope and remaining gap.
+
 **Question:** `feragen2013.2` — find a geodesic segment minimizing the sum of squared projection distances, with both endpoints free (Feragen et al., 2013, §3.2, equation (2)).
 
 **Result:** a complete finite algebraic algorithm for every finite weighted sample in `R × Spider_k`, for any finite `k ≥ 2`. This is a partial answer for a broad branching model, not a solution in arbitrary BHV tree space.

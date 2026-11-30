@@ -1,5 +1,7 @@
 # Palomar submission package
 
+**Result classification: Partial.** This package does not solve the original general question `feragen2013.2`; see [STATUS.md](STATUS.md).
+
 The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`:
 
 - Eight-page manuscript in `docs/paper.tex` and `docs/paper.pdf`.
