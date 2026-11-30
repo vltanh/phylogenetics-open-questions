@@ -25,20 +25,19 @@ Use the circular splits `A=bcd|aef`, `B=cde|abf`, `C=def|abc` plus six singleton
 
 ## Full reproducibility package
 
-The committed `source_only.tar.gz` contains the complete *text* project, including:
-- `docs/paper.tex`: visually inspected six-page research manuscript (compile with `pdflatex`);
+The committed and SHA-verified `core_sources.tar.xz` contains the complete exact checkers and Lean/Palomar source project, including:
+- [`docs/paper.md`](docs/paper.md): readable mathematical manuscript with full explicit counterexamples and arguments; the independently rendered six-page LaTeX/PDF manuscript is supplied in the separate complete-package download accompanying the research response;
 - `checks/verify_five.py` and `checks/verify.py`: exact Python graph-cut, face, planarity and split-system audits;
 - `lean/SplitHexagon/{Defs,Main}.lean`: **27 uncompiled proof-draft targets**, 11 five-taxon and 16 six-taxon;
 - `lean/palomar/SplitHexagon/{Challenge,Solution}.lean`, Comparator JSON and official-form YAML v0.4;
 - pinned Lean/Mathlib version, axiom-audit script, paper bibliography, and detailed submission instructions.
 
-After cloning, run `python unpack_sources.py` in this question directory, then:
+After cloning, run `python3 unpack_sources.py` in this question directory, then:
 ```sh
-python checks/verify_five.py
-python checks/verify.py
-python checks/generate_palomar.py --check
-python checks/check_package.py
-(cd docs && pdflatex -interaction=nonstopmode -halt-on-error paper.tex)
+python3 checks/verify_five.py
+python3 checks/verify.py
+python3 checks/generate_palomar.py --check
+python3 checks/check_package.py
 ```
 
 The exact checks and static interfaces passed. **Lean was not compiled, kernel checked or submitted to Palomar; Comparator/NanoDa and human expert review remain pending.** The draft uses a cited general Euler lower bound and the published NANUQ frontier lower bound at the paper level, not as kernel-checked Lean theorems. The user-facing conversation also supplies the already-rendered complete manuscript PDF and a directly downloadable ZIP.
@@ -47,3 +46,5 @@ The exact checks and static interfaces passed. **Lean was not compiled, kernel c
 
 ## Prior literature
 Allman, Baños & Rhodes (2019), doi:10.1186/s13015-019-0159-2; Dress & Huson (2004), *Constructing splits graphs*, doi:10.1109/TCBB.2004.27. Hexagon-rhombus flips are classical and not claimed new.
+
+**GitHub artifact format:** The 13-file Lean/checker archive is committed in XZ form with verified Git SHA `a75d876b4f383b6ac9bf0ea59fb29083c1545cba`. The extended manuscript is readable directly as `docs/paper.md`. The final rendered six-page PDF and its full LaTeX source are distributed in a separate downloadable complete-package ZIP, not falsely represented as included in the GitHub archive.

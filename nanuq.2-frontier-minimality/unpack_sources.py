@@ -3,10 +3,10 @@
 from pathlib import Path
 import tarfile
 root=Path(__file__).resolve().parent
-with tarfile.open(root/"source_only.tar.gz","r:gz") as archive:
+with tarfile.open(root/"core_sources.tar.xz","r:xz") as archive:
     for member in archive:
         dest=(root/member.name).resolve()
         if root.resolve() not in dest.parents:
             raise ValueError("Archive escapes target question directory")
     archive.extractall(root,filter="data")
-print("Unpacked paper LaTeX, exact checkers, Lean/Palomar draft, and metadata.")
+print("Unpacked exact checkers, Lean/Palomar draft, and metadata. Read docs/paper.md; full PDF/TeX delivered separately.")
