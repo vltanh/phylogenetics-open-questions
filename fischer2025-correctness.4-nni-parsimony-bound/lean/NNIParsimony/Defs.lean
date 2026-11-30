@@ -124,5 +124,29 @@ def caterpillar : ℕ → BTree
 
 def cherry : BTree := .fork .leaf .leaf
 
+/-- Literal positions in the complete list of binary leaf assignments. -/
+abbrev CharacterIndex (t : BTree) := Fin (outcomes t).length
+
+/-- Actual recursively evaluated Fitch score of the indexed leaf assignment. -/
+def characterScore (t : BTree) (i : CharacterIndex t) : ℕ :=
+  ((outcomes t).get i).score
+
+/-- The complete score generating polynomial; equal outcomes keep multiplicity. -/
+def scoreGenerating (t : BTree) : Poly :=
+  ∑ i : CharacterIndex t, Polynomial.X ^ characterScore t i
+
+/-- Functional form of equality of the two finite score histograms. -/
+def ScoreEquidistributed {α : Type*} [Fintype α] (f g : α → ℕ) : Prop :=
+  ∀ h : ℕ → ℝ, (∑ i, h (f i)) = ∑ i, h (g i)
+
+noncomputable def cumulativeGap {α : Type*} [Fintype α] (f g : α → ℕ) (k : ℕ) : ℝ :=
+  ∑ i, if f i ≤ k then (g i : ℝ) - (f i : ℝ) else 0
+
+def thresholdCrossings {α : Type*} [Fintype α] (f g : α → ℕ) (k : ℕ) : Finset α :=
+  Finset.univ.filter (fun i => f i ≤ k ∧ k < g i)
+
+noncomputable def weightedGap {α : Type*} [Fintype α] (f g : α → ℕ) (w : ℕ → ℝ) : ℝ :=
+  ∑ i, w (f i) * ((g i : ℝ) - (f i : ℝ))
+
 end NNIParsimony
 -- END SHARED DEFINITIONS

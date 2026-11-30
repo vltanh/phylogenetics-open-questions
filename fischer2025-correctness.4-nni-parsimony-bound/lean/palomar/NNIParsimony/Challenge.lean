@@ -124,6 +124,30 @@ def caterpillar : ℕ → BTree
 
 def cherry : BTree := .fork .leaf .leaf
 
+/-- Literal positions in the complete list of binary leaf assignments. -/
+abbrev CharacterIndex (t : BTree) := Fin (outcomes t).length
+
+/-- Actual recursively evaluated Fitch score of the indexed leaf assignment. -/
+def characterScore (t : BTree) (i : CharacterIndex t) : ℕ :=
+  ((outcomes t).get i).score
+
+/-- The complete score generating polynomial; equal outcomes keep multiplicity. -/
+def scoreGenerating (t : BTree) : Poly :=
+  ∑ i : CharacterIndex t, Polynomial.X ^ characterScore t i
+
+/-- Functional form of equality of the two finite score histograms. -/
+def ScoreEquidistributed {α : Type*} [Fintype α] (f g : α → ℕ) : Prop :=
+  ∀ h : ℕ → ℝ, (∑ i, h (f i)) = ∑ i, h (g i)
+
+noncomputable def cumulativeGap {α : Type*} [Fintype α] (f g : α → ℕ) (k : ℕ) : ℝ :=
+  ∑ i, if f i ≤ k then (g i : ℝ) - (f i : ℝ) else 0
+
+def thresholdCrossings {α : Type*} [Fintype α] (f g : α → ℕ) (k : ℕ) : Finset α :=
+  Finset.univ.filter (fun i => f i ≤ k ∧ k < g i)
+
+noncomputable def weightedGap {α : Type*} [Fintype α] (f g : α → ℕ) (w : ℕ → ℝ) : ℝ :=
+  ∑ i, w (f i) * ((g i : ℝ) - (f i : ℝ))
+
 end NNIParsimony
 -- END SHARED DEFINITIONS
 
@@ -139,11 +163,11 @@ theorem tree_profile (t : BTree) : profile (outcomes t) =
 theorem fib_as_path (n : ℕ) (hn : 0 < n) : fibPoly n = pathPoly (n - 2) := by
   sorry
 
-/-- Equation (3): explicit path coefficients. Deliberate Challenge placeholder. -/
+/-- Path coefficient formula (eq:pathcoeff). Deliberate Challenge placeholder. -/
 theorem path_coeff (n j : ℕ) : (pathPoly n).coeff j = pathCoeff n j := by
   sorry
 
-/-- Equation (6): consecutive path coefficients. Deliberate Challenge placeholder. -/
+/-- Consecutive path coefficients (eq:ratio). Deliberate Challenge placeholder. -/
 theorem path_ratio (n j : ℕ) (h : 2 * j ≤ n) :
     ((j + 1 : ℕ) : ℤ) * ((n - j + 1 : ℕ) : ℤ) * pathCoeff n (j + 1) =
       2 * ((n - 2*j + 1 : ℕ) : ℤ) * ((n - 2*j : ℕ) : ℤ) * pathCoeff n j := by
@@ -180,7 +204,7 @@ theorem nni_gap_paths (a b c d : BTree) :
     nniGap a b c d = 2 * (X - X ^ 2) * forestPoly (pathSizes a b c d) := by
   sorry
 
-/-- Equation (5): exact-score coefficient difference. Deliberate Challenge placeholder. -/
+/-- Exact-score coefficient difference (eq:coefficientgap). Deliberate Challenge placeholder. -/
 theorem nni_gap_coefficient (a b c d : BTree) (j : ℕ) :
     (nniGap a b c d).coeff (j + 2) =
       2 * coeffGap (forestPoly (pathSizes a b c d)) j := by
@@ -225,7 +249,7 @@ theorem forest_support (ns : List ℕ) (j : ℕ) :
       j ≤ (ns.map (fun n => (n + 1) / 2)).sum := by
   sorry
 
-/-- Equation (9): cumulative telescoping identity. Deliberate Challenge placeholder. -/
+/-- Cumulative telescoping identity (eq:cumulative). Deliberate Challenge placeholder. -/
 theorem nni_cumulative_gap (a b c d : BTree) (j : ℕ) :
     (∑ k ∈ Finset.range (j + 2), (nniGap a b c d).coeff k) =
       2 * (forestPoly (pathSizes a b c d)).coeff j := by
@@ -271,6 +295,75 @@ theorem cumulative_sharp_family_size (j : ℕ) :
 theorem cumulative_sharp_family_tie (j : ℕ) :
     (∑ k ∈ Finset.range (j + 3),
       (nniGap cherry cherry cherry (caterpillar (2 * j + 1))).coeff k) = 0 := by
+  sorry
+
+/-- Lemma 5.1: actual complete score distribution. Deliberate Challenge placeholder. -/
+theorem tree_score_generating (t : BTree) :
+    scoreGenerating t = 2 * fibPoly t.leaves + 2 * X * fibPoly (t.leaves - 1) := by
+  sorry
+
+/-- Lemma 5.1: every score statistic is shape independent. Deliberate Challenge placeholder. -/
+theorem tree_score_equidistributed (t u : BTree) (hn : t.leaves = u.leaves)
+    (e : CharacterIndex t ≃ CharacterIndex u) :
+    ScoreEquidistributed (characterScore t) (fun i => characterScore u (e i)) := by
+  sorry
+
+/-- Lemma 5.2: quantitative finite cutoff rearrangement. Deliberate Challenge placeholder. -/
+theorem finite_cumulative_gap_bound {α : Type*} [Fintype α] (f g : α → ℕ)
+    (h : ScoreEquidistributed f g) (k : ℕ) :
+    ((thresholdCrossings f g k).card : ℝ) ≤ cumulativeGap f g k := by
+  sorry
+
+/-- Lemma 5.2: finite cutoff equality characterization. Deliberate Challenge placeholder. -/
+theorem finite_cumulative_eq_zero_iff {α : Type*} [Fintype α] (f g : α → ℕ)
+    (h : ScoreEquidistributed f g) (k : ℕ) :
+    cumulativeGap f g k = 0 ↔ ∀ i, f i ≤ k ↔ g i ≤ k := by
+  sorry
+
+/-- Theorem 1.3: quantitative global cumulative bound. Deliberate Challenge placeholder. -/
+theorem global_cumulative_gap_bound (t u : BTree) (hn : t.leaves = u.leaves)
+    (e : CharacterIndex t ≃ CharacterIndex u) (k : ℕ) :
+    ((thresholdCrossings (characterScore t) (fun i => characterScore u (e i)) k).card : ℝ) ≤
+      cumulativeGap (characterScore t) (fun i => characterScore u (e i)) k := by
+  sorry
+
+/-- Theorem 1.3: global weak cumulative correctness. Deliberate Challenge placeholder. -/
+theorem global_cumulative_nonnegative (t u : BTree) (hn : t.leaves = u.leaves)
+    (e : CharacterIndex t ≃ CharacterIndex u) (k : ℕ) :
+    0 ≤ cumulativeGap (characterScore t) (fun i => characterScore u (e i)) k := by
+  sorry
+
+/-- Theorem 1.3: exact global cumulative equality criterion. Deliberate Challenge placeholder. -/
+theorem global_cumulative_eq_zero_iff (t u : BTree) (hn : t.leaves = u.leaves)
+    (e : CharacterIndex t ≃ CharacterIndex u) (k : ℕ) :
+    cumulativeGap (characterScore t) (fun i => characterScore u (e i)) k = 0 ↔
+      ∀ i, characterScore t i ≤ k ↔ characterScore u (e i) ≤ k := by
+  sorry
+
+/-- Theorem 1.4 proof: decomposition into cutoff weights. Deliberate Challenge placeholder. -/
+theorem weight_layer_decomposition (w : ℕ → ℝ) (m a : ℕ) (ha : a ≤ m) :
+    w a = w m + ∑ k ∈ Finset.range m, if a ≤ k then w k - w (k + 1) else 0 := by
+  sorry
+
+/-- Weighted gap decomposition (eq:weighted). Deliberate Challenge placeholder. -/
+theorem finite_weighted_decomposition {α : Type*} [Fintype α] (f g : α → ℕ)
+    (h : ScoreEquidistributed f g) (w : ℕ → ℝ) (m : ℕ) (hf : ∀ i, f i ≤ m) :
+    weightedGap f g w =
+      ∑ k ∈ Finset.range m, (w k - w (k + 1)) * cumulativeGap f g k := by
+  sorry
+
+/-- Theorem 1.4: global nonincreasing-weight correctness. Deliberate Challenge placeholder. -/
+theorem global_weighted_nonnegative (t u : BTree) (hn : t.leaves = u.leaves)
+    (e : CharacterIndex t ≃ CharacterIndex u) (w : ℕ → ℝ) (hw : Antitone w) :
+    0 ≤ weightedGap (characterScore t) (fun i => characterScore u (e i)) w := by
+  sorry
+
+/-- Theorem 1.4: equality at all positive weight drops. Deliberate Challenge placeholder. -/
+theorem global_weighted_eq_zero_iff (t u : BTree) (hn : t.leaves = u.leaves)
+    (e : CharacterIndex t ≃ CharacterIndex u) (w : ℕ → ℝ) (hw : Antitone w) :
+    weightedGap (characterScore t) (fun i => characterScore u (e i)) w = 0 ↔
+      ∀ k < t.leaves, w (k + 1) < w k →
+        ∀ i, characterScore t i ≤ k ↔ characterScore u (e i) ≤ k := by
   sorry
 
 end NNIParsimonyChallenge

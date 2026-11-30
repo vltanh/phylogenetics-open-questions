@@ -11,7 +11,7 @@
 \newcommand{\coeff}[2]{[x^{#1}]\,#2}
 \newcommand{\NNI}{\mathrm{NNI}}
 \newcommand{\gap}{\Delta}
-\title{Sharp local parsimony thresholds from path independence polynomials}
+\title{Sharp parsimony thresholds and global cumulative correctness}
 \author{The-Anh Vu-Le\\\small Draft prepared with AI assistance}
 \date{29 November 2026}
 \begin{document}
@@ -25,9 +25,15 @@ has a strictly better neighbor. Thus the uniform local threshold is sharp.
 For the cumulative alignment $A_{\leq k}(T)$, we obtain an exact criterion:
 the difference is positive precisely when
 $k-1\leq\sum_{i=1}^4\lfloor(n_i-1)/2\rfloor$, where the $n_i$ are the
-four incident subtree sizes, and otherwise it is zero. Consequently $T$ is
-always a weak local optimum, and the sharp uniform strict threshold is
-$n\geq2k+5$ for $k\geq2$. The proof derives the actual score difference from
+four incident subtree sizes, and otherwise it is zero. A separate argument
+using shape-independent score distributions proves that $T$ is a global weak
+optimum against every binary competitor, with equality exactly
+when the two cumulative alignments coincide. More quantitatively, the global
+score gap is at least the number of characters crossing the cutoff. The sharp
+uniform strict NNI threshold is $n\geq2k+5$ for $k\geq2$. All nonincreasing
+source-score weights also give global weak optimality, with a complete equality
+criterion at their positive weight drops. The proof derives score distributions
+and local differences from
 the Fitch recursion, then compares adjacent coefficients of weighted
 independence polynomials of path forests. The accompanying Lean development
 is a source-reviewed, uncompiled draft; no kernel-checking claim is made.
@@ -56,8 +62,9 @@ Fischer~\cite{Fischer2025} proved strict NNI optimality under
 $n>9k-11+\sqrt{9k^2-22k+17}$, in particular when $n\geq12k$, and asked
 whether comparing whole character counts could improve the bound. Conjecture~2
 in the same paper proposes the global threshold $n\geq3k+3$.
-We prove its NNI case and show that this local threshold is sharp. We do not establish
-optimality against trees outside that neighborhood.
+We prove its NNI case and show that this local threshold is sharp. For cumulative
+alignments we additionally prove global weak optimality, without a size bound.
+The global conjecture for a single exact-score layer remains open.
 
 \begin{theorem}[Sharp exact-score threshold]\label{thm:main}
 Let $T$ have $n$ leaves and let $k\geq2$. If $n\geq3k+3$, then
@@ -81,6 +88,30 @@ If this inequality fails, the two scores are equal. For $k\geq2$,
 $n\geq2k+5$ guarantees strict preference at every edge, and this uniform
 threshold is sharp: a tie occurs at $n=2k+4$ for every $k\geq2$.
 For $k=1$, the difference is always $2$.
+\end{theorem}
+
+\begin{theorem}[Global cumulative correctness and equality]\label{thm:global}
+For any two binary phylogenetic trees $T,U$ on the same leaf set and every
+$k\geq0$, put $L_T=A_{\leq k}(T)$ and $L_U=A_{\leq k}(U)$. Then
+\begin{equation}\label{eq:globalbound}
+ \ell(L_T,U)-\ell(L_T,T)\geq |L_T\setminus L_U|\geq0.
+\end{equation}
+Moreover, $\ell(L_T,U)=\ell(L_T,T)$ if and only if $L_T=L_U$.
+Thus the maximum-parsimony optimizers of the cumulative alignment are
+precisely the trees generating that same cumulative alignment.
+\end{theorem}
+
+\begin{theorem}[Nonincreasing score weights]\label{thm:weighted}
+Let $w:\mathbb N\to\mathbb R$ be nonincreasing. For binary trees $T,U$
+on the same $n$ leaves, define
+\[
+ \gap_w(T,U)=\sum_f w(\ell(f,T))\bigl(\ell(f,U)-\ell(f,T)\bigr).
+\]
+Then $\gap_w(T,U)\geq0$. Equality holds precisely when, for every integer
+$0\leq k<n$ with $w(k)>w(k+1)$, the cumulative alignments
+$A_{\leq k}(T)$ and $A_{\leq k}(U)$ are equal.
+Nonnegative $w$ give ordinary weighted alignments; allowing a common
+negative baseline does not affect the conclusion.
 \end{theorem}
 
 The two neighbors at a fixed edge have the same aggregate score difference.
@@ -310,6 +341,95 @@ $c_{k-1}=0$ and the neighbor ties. For $k=1$ the constant coefficient gives
 the unrestricted gap $2$.
 \end{proof}
 
+\section{Global cumulative and weighted comparisons}
+The score-distribution symmetry needed below is classical: it appears
+explicitly in Fischer, Galla, Herbst, and Steel~\cite{FischerEtAl2014},
+based on earlier counting results. We rederive it from the actual Fitch
+recursion to keep the formal dependency complete. The global conclusion
+is a finite rearrangement consequence of that known symmetry; the
+underlying shape-independent counts are not a new claim.
+
+\begin{lemma}[Complete score distribution]\label{lem:distribution}
+For any rooted binary tree $T$ on $n$ leaves,
+\begin{equation}\label{eq:distribution}
+ \sum_f x^{\ell(f,T)}=2F_n+2xF_{n-1}.
+\end{equation}
+Consequently any two such trees have equal sums
+$\sum_f h(\ell(f,T))$ for every function $h:\mathbb N\to\mathbb R$.
+\end{lemma}
+\begin{proof}
+Sum the three components in Lemma~\ref{lem:profiles}. Each actual leaf
+assignment contributes one monomial, even when several assignments have
+identical Fitch outcomes. Equal polynomial coefficients give equal
+multiplicities of every score. Applying the linear functional
+$\sum_j c_jx^j\mapsto\sum_j c_jh(j)$ proves the second assertion.
+\end{proof}
+
+\begin{lemma}[Finite cutoff rearrangement]\label{lem:rearrangement}
+Let $f,g:I\to\mathbb N$ have the same score multiplicities on a finite set
+$I$. For $k\geq0$, put $A=\{i:f(i)\leq k\}$ and
+$B=\{i:g(i)\leq k\}$. Then
+\[
+ \sum_{i\in A}(g(i)-f(i))\geq |A\setminus B|,
+\]
+with equality to zero if and only if $A=B$.
+\end{lemma}
+\begin{proof}
+Write $\tau_k(s)=\min(s,k)$ and
+\[
+ d_i=\mathbf 1_{f(i)\leq k}(g(i)-f(i))
+       -\bigl(\tau_k(g(i))-\tau_k(f(i))\bigr).
+\]
+If both scores lie at most $k$, or both exceed $k$, then $d_i=0$.
+If $f(i)\leq k<g(i)$, then $d_i=g(i)-k\geq1$.
+If $g(i)\leq k<f(i)$, then $d_i=k-g(i)\geq0$.
+Equal score multiplicities imply equal sums of $\tau_k$, so summing these
+pointwise inequalities gives the asserted bound.
+
+If the gap is zero, the bound gives $A\setminus B=\varnothing$.
+The same score multiplicities give $|A|=|B|$, hence $A=B$.
+Conversely, if $A=B$, apply equality of score statistics to
+$h(s)=s\mathbf 1_{s\leq k}$ to obtain gap zero.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:global}]
+Apply Lemma~\ref{lem:rearrangement} to the common finite set of leaf
+characters, with $f(\chi)=\ell(\chi,T)$ and $g(\chi)=\ell(\chi,U)$.
+Lemma~\ref{lem:distribution} supplies the required equidistribution.
+Rooting by subdividing an edge preserves the parsimony score. No path in
+tree space, and no assumption about connectedness of the optimizer set,
+is used.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:weighted}]
+For integers $0\leq a\leq n$, telescoping gives
+\[
+ w(a)=w(n)+\sum_{k=0}^{n-1}\bigl(w(k)-w(k+1)\bigr)\mathbf 1_{a\leq k}.
+\]
+Every Fitch score is less than the number of leaves: one leaf has score
+zero, and joining children adds at most one to their scores. Thus the
+identity applies to all scores in $T$. Multiply by the score difference
+and sum over all characters. The constant part vanishes by
+Lemma~\ref{lem:distribution}, leaving
+\begin{equation}\label{eq:weighted}
+ \gap_w(T,U)=\sum_{k=0}^{n-1}\bigl(w(k)-w(k+1)\bigr)
+   \bigl(\ell(A_{\leq k}(T),U)-\ell(A_{\leq k}(T),T)\bigr).
+\end{equation}
+Every term is nonnegative by monotonicity and Theorem~\ref{thm:global}.
+The sum vanishes exactly when every term with positive first factor has
+zero second factor. The equality criterion in Theorem~\ref{thm:global}
+then gives the stated characterization.
+\end{proof}
+
+These results separate two issues in reconstruction from cumulative
+alignments: global optimization is automatic, whereas uniqueness is
+exactly injectivity of $T\mapsto A_{\leq k}(T)$. The recent exact-layer
+injectivity theorem of Wilde and Fischer~\cite{WildeFischer2026}, valid
+for $n\geq2k+3$, concerns $A_k$ itself; it does not by itself imply the
+corresponding assertion for a union of score layers. In particular,
+strict NNI comparison cannot be substituted for this missing global
+injectivity step.
+
 \section{Computation, formal correspondence, and scope}
 The generating function supplies an exact comparison using only four
 positive integers. The accompanying \texttt{checks/gap.py} computes
@@ -324,6 +444,12 @@ every binary leaf assignment with its multiplicity, and evaluate the Fitch
 score. The polynomial \texttt{nniGap} is defined from the old and new
 scores of these actual assignments. Its equality with the path-polynomial
 expression is a proved target, not an assumption about a compressed model.
+The global module indexes the literal list of leaf assignments and allows any
+bijection between two complete character lists. In particular this covers
+the bijection induced by a common taxon labeling. It derives the complete
+score polynomial from the proved root profile, then applies the finite
+rearrangement argument; equidistribution is not assumed at the tree-level
+targets.
 The identification of recursive Fitch scores with the minimum-over-
 extensions graph definition is the classical background theorem cited
 above; the draft does not formalize that graph theorem separately.
@@ -341,6 +467,10 @@ Theorem~\ref{thm:forest} & \texttt{forest\_gap\_lower}, \texttt{forest\_coeff\_i
 Theorem~\ref{thm:main} & \texttt{nni\_positive}, \texttt{nni\_positive\_with\_singletons}, \texttt{nni\_gap\_one}, \texttt{sharp\_family\_size}, \texttt{sharp\_family\_negative}\\
 Lemma~\ref{lem:support} & \texttt{path\_support}, \texttt{forest\_support}\\
 Theorem~\ref{thm:cumulative} & \texttt{nni\_cumulative\_gap}, \texttt{nni\_cumulative\_nonnegative}, \texttt{nni\_cumulative\_criterion}, \texttt{nni\_cumulative\_tie\_iff}, \texttt{nni\_cumulative\_positive}, \texttt{nni\_cumulative\_one}, \texttt{cumulative\_sharp\_family\_size}, \texttt{cumulative\_sharp\_family\_tie}\\
+Lemma~\ref{lem:distribution} & \texttt{tree\_score\_generating}, \texttt{tree\_score\_equidistributed}\\
+Lemma~\ref{lem:rearrangement} & \texttt{finite\_cumulative\_gap\_bound}, \texttt{finite\_cumulative\_eq\_zero\_iff}\\
+Theorem~\ref{thm:global} & \texttt{global\_cumulative\_gap\_bound}, \texttt{global\_cumulative\_nonnegative}, \texttt{global\_cumulative\_eq\_zero\_iff}\\
+Theorem~\ref{thm:weighted} & \texttt{weight\_layer\_decomposition}, \texttt{finite\_weighted\_decomposition}, \texttt{global\_weighted\_nonnegative}, \texttt{global\_weighted\_eq\_zero\_iff}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -351,6 +481,10 @@ $1{,}120$ four-branch shape combinations with at most eleven total leaves
 $7{,}337$ forest partitions, $10{,}358$ four-branch size patterns, and
 both boundary constructions for $2\leq k\leq200$. These finite checks
 supplement the uniform proofs. They are not a substitute for them.
+A separate global checker enumerates all $124$ labeled unrooted binary
+trees for $3\leq n\leq6$, checking all $11{,}260$ ordered tree pairs,
+$56{,}064$ cumulative comparisons, and $89{,}138$ monotone-weight comparisons,
+including their quantitative bounds and exact equality criteria.
 
 The draft Lean sources contain no proof holes outside the deliberate
 Palomar Challenge placeholders and use no added axioms. Agents reviewed
@@ -360,10 +494,11 @@ run; elaboration issues can therefore remain. The submission package records
 this status. No human line-by-line review is claimed.
 
 The main open direction remains global maximum-parsimony reconstruction
-from $A_k(T)$ or $A_{\leq k}(T)$. Strictness against all one-move neighbors
-does not establish comparison with a distant topology. The present exact
-criterion concerns these complete character alignments; arbitrary empirical
-alignments and unequal character multiplicities need not obey it.
+from the exact-score alignment $A_k(T)$. For cumulative alignments, global
+weak optimality is settled here and global uniqueness reduces to cumulative
+injectivity. Arbitrary empirical alignments need not obey these criteria;
+the weighted extension requires weights determined by the source score
+and nonincreasing in that score.
 
 \begin{thebibliography}{9}
 \bibitem{Fischer2025}
@@ -383,5 +518,17 @@ topology. \emph{Systematic Zoology} 20 (1971), 406--416.
 M.~Steel and M.~Charleston.
 Five surprising properties of parsimoniously colored trees.
 \emph{Bulletin of Mathematical Biology} 57 (1995), 367--375.
+\bibitem{FischerEtAl2014}
+M.~Fischer, M.~Galla, L.~Herbst, and M.~Steel.
+The most parsimonious tree for random data.
+\emph{Molecular Phylogenetics and Evolution} 80 (2014), 165--168.
+\href{https://doi.org/10.1016/j.ympev.2014.07.010}{doi:10.1016/j.ympev.2014.07.010}.
+
+\bibitem{WildeFischer2026}
+M.~Wilde and M.~Fischer.
+A Complete Characterization of Pairs of Binary Phylogenetic Trees with
+Identical $A_k$-Alignments.
+\emph{Annals of Combinatorics} (2026).
+\href{https://doi.org/10.1007/s00026-026-00848-4}{doi:10.1007/s00026-026-00848-4}.
 \end{thebibliography}
 \end{document}

@@ -28,3 +28,14 @@ import NNIParsimony.Solution
 #print axioms NNIParsimonyChallenge.nni_cumulative_one
 #print axioms NNIParsimonyChallenge.cumulative_sharp_family_size
 #print axioms NNIParsimonyChallenge.cumulative_sharp_family_tie
+#print axioms NNIParsimonyChallenge.tree_score_generating
+#print axioms NNIParsimonyChallenge.tree_score_equidistributed
+#print axioms NNIParsimonyChallenge.finite_cumulative_gap_bound
+#print axioms NNIParsimonyChallenge.finite_cumulative_eq_zero_iff
+#print axioms NNIParsimonyChallenge.global_cumulative_gap_bound
+#print axioms NNIParsimonyChallenge.global_cumulative_nonnegative
+#print axioms NNIParsimonyChallenge.global_cumulative_eq_zero_iff
+#print axioms NNIParsimonyChallenge.weight_layer_decomposition
+#print axioms NNIParsimonyChallenge.finite_weighted_decomposition
+#print axioms NNIParsimonyChallenge.global_weighted_nonnegative
+#print axioms NNIParsimonyChallenge.global_weighted_eq_zero_iff

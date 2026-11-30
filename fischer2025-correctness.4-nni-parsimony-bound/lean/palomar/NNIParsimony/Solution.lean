@@ -1,4 +1,4 @@
-import NNIParsimony.Cumulative
+import NNIParsimony.Global
 
 set_option autoImplicit false
 
@@ -14,11 +14,11 @@ theorem tree_profile (t : BTree) : profile (outcomes t) =
 theorem fib_as_path (n : ℕ) (hn : 0 < n) : fibPoly n = pathPoly (n - 2) := by
   exact NNIParsimony.fib_as_path n hn
 
-/-- Equation (3): explicit path coefficients. -/
+/-- Path coefficient formula (eq:pathcoeff). -/
 theorem path_coeff (n j : ℕ) : (pathPoly n).coeff j = pathCoeff n j := by
   exact NNIParsimony.path_coeff n j
 
-/-- Equation (6): consecutive path coefficients. -/
+/-- Consecutive path coefficients (eq:ratio). -/
 theorem path_ratio (n j : ℕ) (h : 2 * j ≤ n) :
     ((j + 1 : ℕ) : ℤ) * ((n - j + 1 : ℕ) : ℤ) * pathCoeff n (j + 1) =
       2 * ((n - 2*j + 1 : ℕ) : ℤ) * ((n - 2*j : ℕ) : ℤ) * pathCoeff n j := by
@@ -55,7 +55,7 @@ theorem nni_gap_paths (a b c d : BTree) :
     nniGap a b c d = 2 * (X - X ^ 2) * forestPoly (pathSizes a b c d) := by
   exact NNIParsimony.nni_gap_paths a b c d
 
-/-- Equation (5): exact-score coefficient difference. -/
+/-- Exact-score coefficient difference (eq:coefficientgap). -/
 theorem nni_gap_coefficient (a b c d : BTree) (j : ℕ) :
     (nniGap a b c d).coeff (j + 2) =
       2 * coeffGap (forestPoly (pathSizes a b c d)) j := by
@@ -100,7 +100,7 @@ theorem forest_support (ns : List ℕ) (j : ℕ) :
       j ≤ (ns.map (fun n => (n + 1) / 2)).sum := by
   exact NNIParsimony.forest_support ns j
 
-/-- Equation (9): cumulative telescoping identity. -/
+/-- Cumulative telescoping identity (eq:cumulative). -/
 theorem nni_cumulative_gap (a b c d : BTree) (j : ℕ) :
     (∑ k ∈ Finset.range (j + 2), (nniGap a b c d).coeff k) =
       2 * (forestPoly (pathSizes a b c d)).coeff j := by
@@ -147,5 +147,74 @@ theorem cumulative_sharp_family_tie (j : ℕ) :
     (∑ k ∈ Finset.range (j + 3),
       (nniGap cherry cherry cherry (caterpillar (2 * j + 1))).coeff k) = 0 := by
   exact NNIParsimony.cumulative_sharp_family_tie j
+
+/-- Lemma 5.1: actual complete score distribution. -/
+theorem tree_score_generating (t : BTree) :
+    scoreGenerating t = 2 * fibPoly t.leaves + 2 * X * fibPoly (t.leaves - 1) := by
+  exact NNIParsimony.tree_score_generating t
+
+/-- Lemma 5.1: every score statistic is shape independent. -/
+theorem tree_score_equidistributed (t u : BTree) (hn : t.leaves = u.leaves)
+    (e : CharacterIndex t ≃ CharacterIndex u) :
+    ScoreEquidistributed (characterScore t) (fun i => characterScore u (e i)) := by
+  exact NNIParsimony.tree_score_equidistributed t u hn e
+
+/-- Lemma 5.2: quantitative finite cutoff rearrangement. -/
+theorem finite_cumulative_gap_bound {α : Type*} [Fintype α] (f g : α → ℕ)
+    (h : ScoreEquidistributed f g) (k : ℕ) :
+    ((thresholdCrossings f g k).card : ℝ) ≤ cumulativeGap f g k := by
+  exact NNIParsimony.finite_cumulative_gap_bound f g h k
+
+/-- Lemma 5.2: finite cutoff equality characterization. -/
+theorem finite_cumulative_eq_zero_iff {α : Type*} [Fintype α] (f g : α → ℕ)
+    (h : ScoreEquidistributed f g) (k : ℕ) :
+    cumulativeGap f g k = 0 ↔ ∀ i, f i ≤ k ↔ g i ≤ k := by
+  exact NNIParsimony.finite_cumulative_eq_zero_iff f g h k
+
+/-- Theorem 1.3: quantitative global cumulative bound. -/
+theorem global_cumulative_gap_bound (t u : BTree) (hn : t.leaves = u.leaves)
+    (e : CharacterIndex t ≃ CharacterIndex u) (k : ℕ) :
+    ((thresholdCrossings (characterScore t) (fun i => characterScore u (e i)) k).card : ℝ) ≤
+      cumulativeGap (characterScore t) (fun i => characterScore u (e i)) k := by
+  exact NNIParsimony.global_cumulative_gap_bound t u hn e k
+
+/-- Theorem 1.3: global weak cumulative correctness. -/
+theorem global_cumulative_nonnegative (t u : BTree) (hn : t.leaves = u.leaves)
+    (e : CharacterIndex t ≃ CharacterIndex u) (k : ℕ) :
+    0 ≤ cumulativeGap (characterScore t) (fun i => characterScore u (e i)) k := by
+  exact NNIParsimony.global_cumulative_nonnegative t u hn e k
+
+/-- Theorem 1.3: exact global cumulative equality criterion. -/
+theorem global_cumulative_eq_zero_iff (t u : BTree) (hn : t.leaves = u.leaves)
+    (e : CharacterIndex t ≃ CharacterIndex u) (k : ℕ) :
+    cumulativeGap (characterScore t) (fun i => characterScore u (e i)) k = 0 ↔
+      ∀ i, characterScore t i ≤ k ↔ characterScore u (e i) ≤ k := by
+  exact NNIParsimony.global_cumulative_eq_zero_iff t u hn e k
+
+/-- Theorem 1.4 proof: decomposition into cutoff weights. -/
+theorem weight_layer_decomposition (w : ℕ → ℝ) (m a : ℕ) (ha : a ≤ m) :
+    w a = w m + ∑ k ∈ Finset.range m, if a ≤ k then w k - w (k + 1) else 0 := by
+  exact NNIParsimony.weight_layer_decomposition w m a ha
+
+/-- Weighted gap decomposition (eq:weighted). -/
+theorem finite_weighted_decomposition {α : Type*} [Fintype α] (f g : α → ℕ)
+    (h : ScoreEquidistributed f g) (w : ℕ → ℝ) (m : ℕ) (hf : ∀ i, f i ≤ m) :
+    weightedGap f g w =
+      ∑ k ∈ Finset.range m, (w k - w (k + 1)) * cumulativeGap f g k := by
+  exact NNIParsimony.finite_weighted_decomposition f g h w m hf
+
+/-- Theorem 1.4: global nonincreasing-weight correctness. -/
+theorem global_weighted_nonnegative (t u : BTree) (hn : t.leaves = u.leaves)
+    (e : CharacterIndex t ≃ CharacterIndex u) (w : ℕ → ℝ) (hw : Antitone w) :
+    0 ≤ weightedGap (characterScore t) (fun i => characterScore u (e i)) w := by
+  exact NNIParsimony.global_weighted_nonnegative t u hn e w hw
+
+/-- Theorem 1.4: equality at all positive weight drops. -/
+theorem global_weighted_eq_zero_iff (t u : BTree) (hn : t.leaves = u.leaves)
+    (e : CharacterIndex t ≃ CharacterIndex u) (w : ℕ → ℝ) (hw : Antitone w) :
+    weightedGap (characterScore t) (fun i => characterScore u (e i)) w = 0 ↔
+      ∀ k < t.leaves, w (k + 1) < w k →
+        ∀ i, characterScore t i ≤ k ↔ characterScore u (e i) ≤ k := by
+  exact NNIParsimony.global_weighted_eq_zero_iff t u hn e w hw
 
 end NNIParsimonyChallenge

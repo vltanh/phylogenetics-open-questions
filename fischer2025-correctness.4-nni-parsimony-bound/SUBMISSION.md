@@ -30,6 +30,7 @@ From the question directory:
 
 ```bash
 python checks/verify.py
+python checks/global_verify.py
 python checks/source_audit.py
 ```
 
@@ -48,8 +49,8 @@ lake env lean scripts/Audit.lean
 
 Then run the Palomar Comparator against `palomar/NNIParsimony/comparator.json` with the environment's supported invocation. The configuration enables NanoDa for that future run. No undocumented CLI command or service acceptance is assumed here.
 
-The submission's mathematical scope is recursive Fitch scores on actual rooted binary subtrees and their NNI reconnections. Classical Fitch optimality supplies the link to the graph-minimum definition in the paper; it is disclosed as background rather than inserted as an axiom.
+The submission's mathematical scope is recursive Fitch scores on actual rooted binary subtrees and their NNI reconnections, plus global comparisons between actual complete character lists. The 37 targets include the derived full score histogram, global cumulative bound/equality, and nonincreasing-weight bound/equality. Character-list matching is an arbitrary bijection, so common taxon labelings are included. Classical Fitch optimality supplies the link to the graph-minimum definition in the paper; it is disclosed as background rather than inserted as an axiom.
 
 ## Review notes
 
-The manuscript, proof drafts, and independent checker were reviewed by cooperating agents. Source review included the pinned Mathlib APIs used for binomial coefficients, polynomial coefficients, convolution support, and recursion. The lexicographic recursive proof in `Forests.lean` and arithmetic elaboration in `Path.lean` are natural first places to inspect if the first build requests adjustments. No human review is claimed.
+The manuscript, proof drafts, and independent checker were reviewed by cooperating agents. Source review included the pinned Mathlib APIs used for binomial coefficients, polynomial coefficients, convolution support, recursion, polynomial additive functionals, finite sums, and cutoff rearrangement. The lexicographic recursive proof in `Forests.lean` and arithmetic elaboration in `Path.lean` are natural first places to inspect if the first build requests adjustments. No human review is claimed.

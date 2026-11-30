@@ -76,6 +76,12 @@ def main():
         jsonschema.validate(metadata, json.loads(args.schema.read_text()))
         assert len(metadata["alignment"]["statements"]) == len(targets)
         schema_status = "passed"
+    audit_path = ROOT / "checks" / "source-audit.json"
+    prior = json.loads(audit_path.read_text()) if audit_path.exists() else {}
+    pdf_digest = hashlib.sha256((ROOT / "docs" / "paper.pdf").read_bytes()).hexdigest()
+    pdf_review = prior.get("pdf_review", {})
+    if pdf_review.get("sha256") != pdf_digest:
+        pdf_review = {"sha256": pdf_digest, "review": "visual review required for this PDF"}
     receipt = {
         "status": "passed",
         "kind": "static source and package correspondence; not Lean elaboration",
@@ -87,11 +93,14 @@ def main():
         "lean_source_files": len(files),
         "local_imports_resolved": imports,
         "metadata_schema": schema_status,
-        "pdf_review": {"pages": 6, "review": "all pages rendered and visually reviewed by parent agent"},
+        "pdf_review": pdf_review,
         "lean_compiled": False,
         "comparator_run": False,
         "nanoda_run": False,
         "kernel_axiom_audit_run": False,
+        "research_checkpoint": {"file": "RESEARCH_CHECKPOINT.md",
+                                "included_in_paper_or_palomar_claims": False,
+                                "concrete_structural_lean_proof": False},
         "source_sha256": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                           for p in files},
     }
