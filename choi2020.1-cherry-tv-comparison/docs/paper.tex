@@ -1,0 +1,239 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\title{Rooted and unrooted cherry counts:\\a strict Yule--PDA total-variation comparison}
+\author{Research draft directed by The-Anh Vu-Le\
+\small Prepared with OpenAI ChatGPT and parallel research agents}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Choi, Thompson and Wu asked whether removing the root changes the cherry-count
+distribution less under the Yule--Harding--Kingman model than under the uniform
+PDA model. We prove a strict comparison at every order $n\ge4$. An exact
+signed-distribution identity gives the Yule upper bound $4/((n-1)(n-2))$;
+a mean-separation argument gives a larger lower bound for the PDA distance.
+Thus the Yule distance tends to zero, with an explicit quadratic upper bound.
+The proof uses elementary finite recurrences, and is accompanied by matching
+Lean source drafts and independent exact tree-shape calculations.
+\end{abstract}
+
+\paragraph{Status and scope.}
+\textbf{Claimed.} This is a proposed complete answer to catalogue question
+\texttt{choi2020.1}, pending expert review and Lean elaboration/kernel checking.
+The Lean files were reviewed as source; compilation, Comparator, and NanoDa
+were not run. No result about the separate pitchfork log-concavity question is
+claimed here. The growth recurrences and previously known means are credited
+to the original papers; the claimed contribution is the exact signed identity
+and its comparison consequences.
+
+\section{Problem and main result}
+A cherry is a pendant subtree containing exactly two leaves. Let $R_n$ and
+$U_n$ be the rooted and unrooted cherry-count laws under the
+Yule--Harding--Kingman (YHK) model, and let $P_n$ and $Q_n$ be the corresponding
+PDA laws. The PDA model is uniform on labelled binary trees of its respective
+rooted or unrooted kind. The YHK model attaches each successive leaf to a
+uniformly selected pendant edge. For probabilities $p,q$ on the integers,
+\[
+ \TV(p,q)=\frac12\sum_k|p(k)-q(k)|.
+\]
+Write $d_Y(n)=\TV(R_n,U_n)$ and $d_P(n)=\TV(P_n,Q_n)$.
+Choi, Thompson and Wu~\cite{ctw} established convergence of $d_Y(n)$ without
+identifying its limit, and an exact expression for $d_P(n)$, which tends to
+zero. Their concluding discussion asks whether $d_Y(n)\le d_P(n)$.
+
+\begin{theorem}\label{thm:main}
+For every integer $n\ge4$,
+\[
+ d_Y(n)\ \le\ \frac{4}{(n-1)(n-2)}
+ \ <\ \frac{2n(n-1)}{(2n-5)(2n-3)(n-2)}
+ \ \le\ d_P(n).
+\]
+In particular $d_Y(n)<d_P(n)$ for every $n\ge4$, and $d_Y(n)\to0$.
+\end{theorem}
+
+The bounds are both exact at $n=4$: the two distances are $2/3$ and $4/5$.
+The upper bound is not asserted to be asymptotically sharp. The result compares
+the effect of root removal \emph{within} each model; it does not compare the
+YHK law directly with the PDA law.
+
+\section{The finite growth laws}
+All four laws have support in $\{1,\ldots,\lfloor n/2\rfloor\}$.
+If a tree with $n$ leaves has $k$ cherries, exactly $n-2k$ pendant edges lie
+outside cherries. Attaching a new leaf on one of those edges increases the
+cherry count by one; every other attachment preserves it. The denominator
+for the attachment choice is $n$ for YHK, $2n-1$ for rooted PDA, and $2n-3$
+for unrooted PDA. Consequently the transition with denominator $d$ is
+\begin{equation}\label{eq:step}
+ (A_{n,d}p)(k)=\left(1-\frac{n-2k}{d}\right)p(k)
+              +\frac{n-2k+2}{d}p(k-1).
+\end{equation}
+These are the published recurrences of~\cite{wc,ctw}. At the initial orders,
+$R_2=P_2=\delta_1$ and $U_4=Q_4=\delta_2$.
+They uniquely determine the laws of interest. In particular,
+$R_4=(2/3)\delta_1+(1/3)\delta_2$.
+
+\begin{lemma}\label{lem:laws}
+The four recurrences give nonnegative normalized laws with the stated support.
+For any one of the laws $p$ at order $n$ with mean $\mu$, its updated mean is
+\[
+ \mu+\frac{n-2\mu}{d}.
+\]
+In particular
+\begin{equation}\label{eq:means}
+ \mathbb E P_n=\frac{n(n-1)}{2(2n-3)},\qquad
+ \mathbb E Q_n=\frac{n(n-1)}{2(2n-5)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+On the support, the two transition probabilities are nonnegative and sum to
+one. A transition beyond $\lfloor(n+1)/2\rfloor$ has zero coefficient.
+Summing~\eqref{eq:step} gives mass one. The expected increment is
+$\sum_k (n-2k)p(k)/d=(n-2\mu)/d$, giving the mean recurrence.
+The displayed PDA formulas follow by induction from $\mu(P_2)=1$ and
+$\mu(Q_4)=2$. These mean formulas are known results~\cite{wc,ctw}; their
+elementary derivations are included in the formal source.
+\end{proof}
+
+\section{An exact signed identity for YHK}
+For a finitely supported sequence put $(Dp)(k)=p(k-1)-p(k)$, with zero
+outside the support, and abbreviate $L_n=A_{n,n}$.
+
+\begin{lemma}\label{lem:gradient}
+For $n\ge4$ and every integer $k$,
+\begin{equation}\label{eq:gradient}
+ U_n(k)-R_n(k)=\frac{4}{(n-1)(n-2)}
+       \bigl(R_{n-2}(k-1)-R_{n-2}(k)\bigr).
+\end{equation}
+Consequently
+\begin{equation}\label{eq:exact}
+ d_Y(n)=\frac{2}{(n-1)(n-2)}\sum_k|R_{n-2}(k-1)-R_{n-2}(k)|.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expanding coefficients in~\eqref{eq:step} gives the operator identity
+\[
+ L_nDp=\frac{n-2}{n}\,D L_{n-2}p.
+\]
+At $n=4$, the left side of~\eqref{eq:gradient} is
+$(2/3)(\delta_2-\delta_1)$, as required. Both $U_n$ and $R_n$ evolve by $L_n$.
+If~\eqref{eq:gradient} holds at $n$, applying the operator identity and using
+\[
+ \frac4{(n-1)(n-2)}\frac{n-2}{n}=\frac4{n(n-1)}
+\]
+proves it at $n+1$. Taking absolute values, summing, and dividing by two gives
+\eqref{eq:exact}.
+\end{proof}
+
+Since the two nonnegative sequences $R_{n-2}(k-1)$ and $R_{n-2}(k)$ each sum
+to one, the sum in~\eqref{eq:exact} is at most two. This proves the first
+inequality in Theorem~\ref{thm:main}. It also gives an explicit convergence
+certificate: for any $\varepsilon>0$,
+\[
+ (n-1)(n-2)>4/\varepsilon\quad\Longrightarrow\quad d_Y(n)<\varepsilon.
+\]
+
+\paragraph{Interpretation.}
+The signed identity isolates the local effect of suppressing the root.
+Under the usual YHK coupling, forgetting the root can create one new cherry
+only when the root has a singleton child and the other child has a singleton
+child. The surviving subtree has $n-2$ leaves. The recurrence proof above
+makes this observation precise without requiring a separate random-tree
+coupling construction in Lean.
+
+\section{Separating the two distances}
+\begin{lemma}\label{lem:span}
+If two probability distributions $p,q$ are supported in $[a,b]$ with $a<b$,
+then
+\[
+ |\mathbb E q-\mathbb E p|\le(b-a)\TV(p,q).
+\]
+\end{lemma}
+\begin{proof}
+The signed mass $q-p$ sums to zero. Centering at $c=(a+b)/2$ therefore gives
+\[
+ |\mathbb E q-\mathbb E p|
+ =\left|\sum_k(k-c)(q(k)-p(k))\right|
+ \le\frac{b-a}{2}\sum_k|q(k)-p(k)|.
+\]
+The Lean target is the one-sided inequality needed below, with $a=1$ and
+$b=n/2$; swapping $p,q$ supplies the other side.
+\end{proof}
+
+Subtracting~\eqref{eq:means} and applying Lemma~\ref{lem:span} with
+$a=1$, $b=n/2$ gives
+\[
+ \frac{n(n-1)}{(2n-5)(2n-3)}\le\left(\frac n2-1\right)d_P(n),
+\]
+which proves the PDA lower bound. To compare the explicit bounds, clear their
+positive denominators. The desired strict inequality is equivalent to
+\[
+ n^3-10n^2+33n-30>0.
+\]
+Writing $t=n-4\ge0$ turns its left side into
+$t^3+2t^2+t+6$, which is positive. This completes the proof of
+Theorem~\ref{thm:main}.
+
+\section{Formal correspondence and reproduction}
+The formal definitions use the index $k$ for $k+1$ cherries, avoiding
+negative-index boundary conventions. The variable $t$ indexes $t+2$ leaves
+in \texttt{rootY}/\texttt{rootP}, and $t+4$ leaves in
+\texttt{unrootY}/\texttt{unrootP}. All definitions are the concrete recurrences
+above, with no comparison, moment formula, or distributional identity assumed.
+The cited identification of the recurrences with graph-based phylogenetic
+models is background; raw labelled graphs are not formalized here.
+
+\begin{center}\small
+\begin{tabular}{p{0.33\linewidth}p{0.58\linewidth}}
+\toprule
+Mathematical statement & Lean declaration(s)\\
+\midrule
+Lemma~\ref{lem:laws}: normalized laws & \texttt{rootY\_law}, \texttt{unrootY\_law}, \texttt{rootP\_law}, \texttt{unrootP\_law}\\
+Mean recurrence and PDA means & \texttt{advance\_mean}, \texttt{rootP\_mean}, \texttt{unrootP\_mean}, \texttt{pda\_mean\_gap}\\
+Lemma~\ref{lem:gradient} & \texttt{gradient\_identity}, \texttt{exact\_distance}\\
+Yule bound & \texttt{yule\_upper\_bound}\\
+Lemma~\ref{lem:span}, required support & \texttt{mean\_gap\_le\_width\_tv}\\
+PDA bound and strict separation & \texttt{pda\_lower\_bound}, \texttt{bounds\_strictly\_separated}\\
+Theorem~\ref{thm:main} & \texttt{cherry\_tv\_comparison}, \texttt{yule\_strictly\_below\_pda}\\
+Quantitative convergence and limit & \texttt{yule\_epsilon\_bound}, \texttt{yule\_distance\_tends\_to\_zero}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\texttt{python checks/verify.py} independently compares the four recurrences
+with weighted enumeration of all 847 rooted nonplane shapes on 4--12 leaves,
+including literal root suppression. It also checks 13,188 instances of the
+signed identity through order 160 and the exact positive-polynomial certificate.
+These calculations check implementations and boundary conventions; the
+unbounded theorem is the preceding induction and inequality proof.
+\texttt{python checks/cherry\_tv.py 20} prints exact rational distances and
+bounds. Its recurrence implementation is not claimed to be extracted verified code.
+
+\paragraph{Literature and repository audit.}
+The search considered the original articles, the 2021 asymptotic
+joint-distribution follow-up~\cite{ckw}, two search engines, all-state GitHub PR
+searches, and the contents/history of 308 remote branches at base
+\texttt{0960bcc7}. No prior repository work on \texttt{choi2020.1} or published
+resolution of its comparison was found. The audit is recorded in
+\texttt{SOURCES.md}; absence from these searches is not a guarantee of novelty.
+
+\begin{thebibliography}{9}
+\bibitem{ctw} K. P. Choi, A. Thompson and T. Wu.
+On cherry and pitchfork distributions of random rooted and unrooted
+phylogenetic trees. \emph{Theoretical Population Biology} 132 (2020), 92--104.
+\href{https://doi.org/10.1016/j.tpb.2020.02.001}{doi:10.1016/j.tpb.2020.02.001}.
+\bibitem{wc} T. Wu and K. P. Choi.
+On joint subtree distributions under two evolutionary models.
+\emph{Theoretical Population Biology} 108 (2016), 13--23.
+\href{https://arxiv.org/abs/1508.03139}{arXiv:1508.03139}.
+\bibitem{ckw} K. P. Choi, G. Kaur and T. Wu.
+On asymptotic joint distributions of cherries and pitchforks for random
+phylogenetic trees. \emph{Journal of Mathematical Biology} 83 (2021), 40.
+\href{https://doi.org/10.1007/s00285-021-01667-2}{doi:10.1007/s00285-021-01667-2}.
+\end{thebibliography}
+\end{document}
