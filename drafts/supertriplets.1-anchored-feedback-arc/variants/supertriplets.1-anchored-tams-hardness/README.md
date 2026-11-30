@@ -1,6 +1,6 @@
 # Exact hardness of asymmetric triplet median supertrees with a common taxon
 
-**Claimed — complete mathematical answer to supertriplets.1; uncompiled Lean draft.**
+**Claimed — complete mathematical answer to supertriplets.1 with four locally verified Lean targets.**
 
 The conjecture in §2.1 of [SuperTriplets (2010)](https://doi.org/10.1093/bioinformatics/btq196) is answered affirmatively. Its decision problem is NP-complete even with one resolved three-taxon source per pair of nonanchor taxa. Arbitrary polytomies in the output are permitted. For an arbitrary directed arc multiset, the optimum equals twice minimum feedback arc set size. Two opposite tie-breaks give a polynomial-time loss-nonincreasing caterpillar conversion.
 

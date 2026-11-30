@@ -1,29 +1,24 @@
 # Logarithmic parsimony versus linear convex character requirements
 
-**Status: Claimed (literature resolution; formalization draft, not kernel verified).** Catalogue row `steel2006.3`, Steel and Penny (2006), §9.4, p.168.
+For each fixed alphabet size $r\ge2$, every unrooted binary phylogenetic tree on $n$ leaves requires $\Theta(\log n)$ characters to be the unique maximum-parsimony tree and $\Theta(n)$ characters to be the unique tree on which they are homoplasy-free. The constants are uniform over tree shapes. This answers the growth-rate question in Steel and Penny, §9.4, p. 168, catalogued as `steel2006.3`. [Original question](https://doi.org/10.1093/acprof:oso/9780199297306.003.0009)
 
-For each fixed r≥2, the minimum number of r-state characters uniquely selecting a binary tree by unordered parsimony is Θ(log n), while the minimum number jointly defining it without homoplasy is Θ(n), uniformly in tree shape. The latter equals ceil((n−3)/(r−1)) for sufficiently large n (Bordewich–Semple 2015), and exactly n−3 for binary characters.
+The published binary maximum-parsimony construction supplies the logarithmic upper bound. The companion manuscript proves a uniform lower bound from the number of cherries. The exact homoplasy-free minimum is $\lceil(n-3)/(r-1)\rceil$ for sufficiently large $n$ at every fixed $r$, with the threshold uniform over tree shapes. For binary characters the minimum is $n-3$. [Chai and Housworth](https://doi.org/10.1007/s11538-010-9579-3) · [Bordewich and Semple, Theorems 1.1–1.2](https://www.math.canterbury.ac.nz/~c.semple/papers/BS15a.pdf#page=2)
 
-## Literature and duplicate audit
+## Lean verification
 
-- Original: https://doi.org/10.1093/acprof:oso/9780199297306.003.0009
-- Chai–Housworth (2011): https://doi.org/10.1007/s11538-010-9579-3 ; indexed abstract https://pubmed.ncbi.nlm.nih.gov/20827512/ explicitly records the solution. Full text unavailable in this session.
-- Semple–Steel (2002), lower bound credited in Bordewich–Semple (2015); sharp large-n result: https://doi.org/10.1137/130924469 .
-- Checked catalogue row, draft-directory names and open/closed PR search for the exact ID; no directly matching draft/PR located. No novelty claim for the elementary finite inequalities.
+| Target | What it proves |
+| --- | --- |
+| `row_bound` | Abstract counting bound assuming the two swap properties. |
+| `cherry_row_bound` | Finite cherry bound assuming the size of the representative set. |
+| `convex_budget` | Aggregate coverage under explicit budget and alternative-candidate hypotheses. |
+| `uniform_convex_budget` | Uniform internal-edge inequality under coverage and edge-count hypotheses. |
+| `split_defines` | Equality of candidates from split containment, equal cardinality, and injectivity. |
 
-## Package and exact scope
+All five targets passed the pinned Lean build, axiom audit, and Comparator with the default Lean kernel. The [manuscript](docs/paper.tex) gives the concrete tree arguments and cites the upper constructions. The shipped Comparator configuration also enables NanoDa.
 
-- `docs/paper.tex`: draft manuscript with proofs, published dependencies and limitations.
-- `lean/palomar/CharacterGrowth/Challenge.lean` and `Solution.lean`: matching abstract statements; solution contains no explicit sorry or axiom declarations. Concrete phylogenetic hypotheses are justified in prose; their graph-level formalization and cited upper constructions are not included. This is a manually reviewed draft, NOT a kernel-verified proof of the entire paper.
-- `comparator.json`, `formalization.yaml`, `lakefile.toml`, `lean-toolchain`: Palomar-style packaging based on fischer2025-perfect.3. Schema/comparator execution and Lean compilation have not been performed. Do not submit as fully verified before these checks and the missing concrete formalizations.
-- Run `python checks/verify.py` from this directory for a textual statement comparison; run `cd lean && lake update && lake build` for compiler verification. No PDF built.
-
-| Lean declaration | Paper |
-|---|---|
-| row_bound | Lemma 1, abstract row bound |
-| cherry_row_bound | Theorem 1, finite cherry inequality under explicit representative hypotheses |
-| convex_budget | Lemma 2, abstract coverage budget |
-| uniform_convex_budget | Theorem 2, uniform finite edge inequality under explicit coverage hypotheses |
-| split_defines | Lemma 3, split containment |
-
-The original catalogue question is closed in the literature. The PR is a literature-resolution record and companion draft, not a claimed new solution.
+```sh
+python3 checks/verify.py
+cd lean
+lake build
+lake comparator --config=palomar/CharacterGrowth/comparator.json
+```

@@ -21,7 +21,7 @@ Equal rows of distinct objects would give a different candidate of equal score, 
 \end{proof}
 
 \begin{theorem}[Cherry-sensitive necessary condition]\label{thm:cherry}
-If an alignment uniquely identifies $T$ by maximum parsimony, then
+If $T$ uniquely minimizes the parsimony score, then
 \[
  n-c(T)\leq r^k,\qquad k\geq\lceil\log_r(n-c(T))\rceil.
 \]
@@ -57,16 +57,16 @@ If a candidate is determined by its finite split set, all candidate split sets h
 \begin{proof}
 Containment plus equal cardinality gives equality of split sets; injectivity gives equality of candidates.
 \end{proof}
-The upper bound also excludes nonbinary competitors because they cannot have more than $n-3$ internal splits. The lower bound was established by Semple and Steel (2002), as reported in \cite{BS}; the proof here is a direct edge-budget argument. Bordewich and Semple \cite{BS} prove that the lower bound is attained for all sufficiently large $n$ for fixed $r$, and for $r=4$ already for $n\geq13$. We rely on their result for sharpness, not on a new construction.
+The upper bound also excludes nonbinary competitors because they cannot have more than $n-3$ internal splits. The lower bound was established by Semple and Steel (2002), as reported in \cite{BS}; the proof here is a direct edge-budget argument. Bordewich and Semple \cite{BS} prove that the lower bound is attained for all sufficiently large $n$ for fixed $r$, and for $r=4$ already for $n\geq13$ (Theorems 1.1 and 1.2).
 \section{Resolution of the growth question}
-Chai and Housworth \cite{CH} proved a uniform $O(\log n)$ upper bound for $n_1(T;2)$, solving Steel--Penny's conjecture. Binary columns are allowed at every $r\geq2$, so for fixed $r$ Theorem~\ref{thm:cherry} gives
+Chai and Housworth \cite{CH} proved a uniform $O(\log n)$ upper bound for $n_1(T;2)$, solving Steel--Penny's conjecture. Binary columns are allowed at every $r\geq2$. Allowing extra states at internal vertices cannot improve a binary-column score: mapping all unused states to one observed state cannot increase the number of changes. Thus, for each fixed $r$, Theorems~\ref{thm:cherry} and~\ref{thm:convex} give
 \[
 n_1(T;r)=\Theta(\log n),\qquad n_2(T;r)=\Theta(n)
 \]
-uniformly over binary shapes. For fixed $r$ and sufficiently large $n$, the second quantity is exactly $\lceil(n-3)/(r-1)\rceil$ by \cite{BS}. For $r=2$ it is $n-3$ at every $n\geq4$. The distinction is between worst-case designed alignments and statistical sample complexity under an evolutionary model; these statements do not address the latter.
+uniformly over binary shapes. For fixed $r$ and sufficiently large $n$, the second quantity is exactly $\lceil(n-3)/(r-1)\rceil$ by \cite{BS}. For $r=2$ it is $n-3$ at every $n\geq4$. These rates concern the smallest identifying sequence for each target tree, with constants independent of the target. The exact value of $n_1(T;r)$ can depend on the tree.
 
 \section{Formalization scope and literature audit}
-The accompanying Lean Challenge and Solution use the abstract candidate/score and finite-set formulations of the displayed lemmas. In \texttt{row\_bound} the hypotheses are the two swap properties, and \texttt{cherry\_row\_bound} assumes the representative-set cardinality. The concrete tree arguments establishing these hypotheses appear above; the Lean draft does not yet formalize the graph representation, quartet argument or relabelling of parsimony extensions. The theorems \texttt{convex\_budget}, \texttt{uniform\_convex\_budget}, and \texttt{split\_defines} formalize the abstract coverage proof, its uniform internal-edge arithmetic, and equal-cardinality split containment, respectively. Their hypotheses explicitly include the alternate-tree and edge-budget properties, and split-set injectivity; the concrete NNI and tree-split facts are proved or explained in the manuscript, not in Lean. The published upper construction is cited, not formalized, and the eventual sharp convex-character upper bound, when used, is likewise cited. The Chai--Housworth abstract was verified via the publisher/indexed record, but its full article could not be retrieved in this session. No new priority is claimed. The Lean source was manually compared with the abstract statements and proof steps; compilation, kernel verification and comparator execution remain outstanding. The catalogue question is mathematically closed by published work, not by a fully formalized new proof.
+The five Lean theorems passed the pinned build and axiom audit. The statements use finite sets, candidate scores, and abstract hypotheses. Theorems \texttt{row\_bound} and \texttt{cherry\_row\_bound} assume the swap properties, with a representative-set cardinality in the latter. Theorems \texttt{convex\_budget} and \texttt{uniform\_convex\_budget} assume the alternative-tree and edge-budget properties. The theorem \texttt{split\_defines} assumes injectivity and equal cardinality of split sets. The preceding sections give the concrete tree arguments. The logarithmic construction is due to Chai and Housworth \cite{CH}, and eventual sharpness of the convex bound is due to Bordewich and Semple \cite{BS}.
 
 \begin{thebibliography}{9}
 \bibitem{SP} M. Steel and D. Penny. Maximum parsimony and the phylogenetic information in multistate characters. 2006. \url{https://doi.org/10.1093/acprof:oso/9780199297306.003.0009}.
