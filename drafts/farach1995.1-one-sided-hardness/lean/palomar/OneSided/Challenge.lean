@@ -37,4 +37,71 @@ theorem interval_shift (m t e : ℝ) (he : 0 ≤ e)
     (hl : m - e ≤ t) (hu : t ≤ m + e) :
     m ≤ t + e ∧ t + e ≤ m + 2*e := by sorry
 
+
+abbrev Point (V : Type*) := Option (V × Bool) × ℝ
+
+def center {V : Type*} : Point V := (none, 0)
+def ray {V : Type*} (r : V × Bool) (a : ℝ) : Point V := (some r, a)
+
+noncomputable def starDist {V : Type*} (p q : Point V) : ℝ := by
+  classical
+  exact if p.1 = q.1 then |p.2 - q.2| else p.2 + q.2
+
+def Ivl (m d : ℝ) : Prop := m ≤ d ∧ d ≤ m + 4
+
+def depth {V : Type*} (f : V → Bool) (i : V) (b : Bool) : ℝ :=
+  if b = f i then 11 else 9
+
+def hubP {V : Type*} (f : V → Bool) (i : V) : Point V :=
+  ray (i, f i) 1
+
+def litP {V : Type*} (f : V → Bool) (i : V) (b : Bool) : Point V :=
+  ray (i,b) (depth f i b)
+
+def third (k s : Fin 3) : Fin 3 :=
+  if k ≠ 0 ∧ s ≠ 0 then 0 else if k ≠ 1 ∧ s ≠ 1 then 1 else 2
+
+def clauseP {V C : Type*} (L : C → Fin 3 → V × Bool)
+    (s : C → Fin 3) (j : C) (k : Fin 3) : Point V :=
+  if k = s j then center else ray (L j (third k (s j))) 2
+
+def Included {V C : Type*} (L : C → Fin 3 → V × Bool)
+    (j : C) (k : Fin 3) (i : V) (b : Bool) : Prop :=
+  ∃ l : Fin 3, l ≠ k ∧ L j l = (i,b)
+
+/-- All distinct-pair categories of the complete matrix, Section 2.
+    Diagonal entries are zero by starDist p p = 0. -/
+structure WitnessTable {V C : Type*} (L : C → Fin 3 → V × Bool)
+    (v : Point V) (h : V → Point V) (x : V → Bool → Point V)
+    (c : C → Fin 3 → Point V) : Prop where
+  rootDepth : 0 ≤ v.2
+  hubDepth : ∀ i, 0 ≤ (h i).2
+  literalDepth : ∀ i b, 0 ≤ (x i b).2
+  clauseDepth : ∀ j k, 0 ≤ (c j k).2
+  root_hub : ∀ i, Ivl 0 (starDist v (h i))
+  root_clause : ∀ j k, Ivl 0 (starDist v (c j k))
+  root_literal : ∀ i b, Ivl 7 (starDist v (x i b))
+  hub_hub : ∀ i j, i ≠ j → Ivl 2 (starDist (h i) (h j))
+  hub_own : ∀ i b, Ivl 6 (starDist (h i) (x i b))
+  hub_other : ∀ i j b, i ≠ j → Ivl 10 (starDist (h i) (x j b))
+  hub_clause : ∀ i j k, Ivl 0 (starDist (h i) (c j k))
+  literal_opposite : ∀ i, Ivl 20 (starDist (x i false) (x i true))
+  literal_other : ∀ i j b e, i ≠ j → Ivl 18 (starDist (x i b) (x j e))
+  clause_included : ∀ j k i b, Included L j k i b →
+    Ivl 7 (starDist (c j k) (x i b))
+  clause_excluded : ∀ j k i b, ¬ Included L j k i b →
+    Ivl 9 (starDist (c j k) (x i b))
+  clause_same : ∀ j k l, k ≠ l → Ivl 2 (starDist (c j k) (c j l))
+  clause_other : ∀ j j' k l, j ≠ j' → Ivl 0 (starDist (c j k) (c j' l))
+
+theorem starDist_self {V : Type*} (p : Point V) : starDist p p = 0 := by sorry
+
+theorem starDist_comm {V : Type*} (p q : Point V) : starDist p q = starDist q p := by sorry
+
+theorem completeness_table {V C : Type*} (L : C → Fin 3 → V × Bool)
+    (distinct : ∀ j k l, k ≠ l → (L j k).1 ≠ (L j l).1)
+    (f : V → Bool) (sat : Satisfies L f) :
+    ∃ (v : Point V) (h : V → Point V) (x : V → Bool → Point V)
+      (c : C → Fin 3 → Point V), WitnessTable L v h x c := by sorry
+
 end OneSidedChallenge
