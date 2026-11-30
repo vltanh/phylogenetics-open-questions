@@ -1,6 +1,6 @@
 # An exact genus-size law after independent extinction and recovery
 
-**Draft — mathematical claim; not peer reviewed or Lean-kernel checked.**  
+**Research draft.** The pinned Lean build and local axiom audit passed for the seven algebraic targets.
 Catalogue question: yule1925.3, Yule (1925), Section IV, p. 60.
 
 ## Abstract
@@ -80,7 +80,7 @@ Proof: substitute f=1 into (4) and factor R. In the original model this is R exp
     M(H_x(z))/M(1) =
       [F(1-p+pH_y(z))-F(1-p)+R B_u(H_x(z))]/[R exp(gu)].       (6)
 
-Proof: divide the identity of Theorem 2 by the identity of Theorem 3. If R=0 there is no population and no normalized distribution; the unnormalized law is identically zero. In particular the endpoint p=0 is not assigned a spurious positive-genus law.
+Proof: divide the identity of Theorem 2 by the identity of Theorem 3. If R=0 the unnormalized law is identically zero, so there is no normalized distribution. In particular the endpoint p=0 is not assigned a spurious positive-genus law.
 
 To evaluate each individual probability rather than extract coefficients numerically, take the test function f(x)=P_x(n) in (4). Explicitly, for n ≥ 1,
 
@@ -107,4 +107,4 @@ Searches for Yule 1925 catastrophe, post-cataclysmic genus-size distribution, in
 
 ## 6. Formalization and verification boundary
 
-The named algebraic lemmas and theorems above correspond directly to the seven statements in lean/YuleRecovery/Main.lean and the Palomar Challenge/Solution. The proof uses denominator clearing, composition, pointwise equality, the stated local linearity rule, and factoring. In Lean the integrals are abstract functionals, not a constructed stochastic process or measure theory; the application to Yule, the initial and newborn cohort integrals, probability coefficient extraction, and iteration are justified in the manuscript. The normalized algebraic identity is total in Lean even at a zero denominator; the probabilistic interpretation explicitly requires positive mass. No compilation, kernel, axiom-audit or Comparator run is claimed. The exact rational checks are independent sanity tests, not proofs. All solution/library statements are written without sorry; the intentional Challenge holes are not solution holes.
+The named algebraic lemmas and theorems above correspond directly to the seven statements in lean/YuleRecovery/Main.lean and the Palomar Challenge/Solution. The proof uses denominator clearing, composition, pointwise equality, the stated local linearity rule, and factoring. In Lean the integrals are abstract functionals, not a constructed stochastic process or measure theory; the application to Yule, the initial and newborn cohort integrals, probability coefficient extraction, and iteration are justified in the manuscript. The normalized algebraic identity is total in Lean even at a zero denominator; the probabilistic interpretation explicitly requires positive mass. All seven library theorems and their seven Solution counterparts passed the local axiom audit. The exact rational checker reproduced 576 kernel and 96 mixture cases. The independent Challenge contains seven intentional target holes. Comparator and NanoDa validation are pending.

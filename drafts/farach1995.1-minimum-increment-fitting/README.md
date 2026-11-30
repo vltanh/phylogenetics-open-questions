@@ -1,6 +1,6 @@
 # Minimum-increment additive tree fitting: exact centering and sharp transfer bounds
 
-**Status: Claimed — full original question resolved in prior literature; no new complexity claim.** Recommended catalogue status: solved (published). Lean/Palomar status: manually inspected draft; no kernel build, Comparator or external proof review performed.
+**Status: Claimed — full original question resolved in prior literature; no new complexity claim.** Recommended catalogue status: solved (published). The pinned Lean build and local axiom audit passed for all nine Solution targets.
 
 Question [farach1995.1](https://github.com/vltanh/phylogenetics-open-questions/blob/main/questions.tsv), Farach–Kannan–Warnow (1995), Section 10, p.178, asks whether minimum-increment additive fitting under L-infinity admits a polynomial algorithm. Ma–Wang–Zhang (1999), Section 3, reports NP-completeness (attributed to Wu–Chao–Tang, COCOON 1998) and gives a quadratic-time factor-three algorithm. The full Wu proof was unavailable; see the manuscript for precise provenance. This package records the published resolution and gives exact threshold and approximation-certificate relationships. No claim of original hardness or improved approximation ratio.
 
@@ -15,7 +15,7 @@ The catalogue row was open with no draft. Searches of all-state PR titles for fa
 
 ## Layout / reproduction
 - docs/paper.tex: complete source manuscript (compile with latexmk -pdf paper.tex in docs).
-- lean/IncrementFit/Defs.lean and Main.lean: definitions and nine theorem drafts.
+- lean/IncrementFit/Defs.lean and Main.lean: definitions and nine proved targets.
 - lean/palomar/IncrementFit/: standalone Challenge (intentional placeholders), Solution, Comparator configuration and formalization metadata.
 - lean/scripts/Audit.lean: axiom inspection commands.
 - checks/verify.py: independent exact rational smoke check.
@@ -24,11 +24,10 @@ Run:
 ```sh
 python3 checks/verify.py
 cd lean
-lake update
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/IncrementFit/comparator.json
 ```
 
-Lean and Mathlib are pinned to the reference layout v4.37.0-rc1. Comparator may need separate installation, following the reference project's configuration. The Palomar project path is drafts/farach1995.1-minimum-increment-fitting/lean. Challenge placeholders are deliberate; library and Solution have no intentional placeholders. The published NP-completeness theorem, complexity model, tree-metric four-point characterization and general optimization attainment are not mechanized. All numbered manuscript results have corresponding draft statements; the paper explains the tree interpretation. No compiled PDF is included. AI-generated research draft; no human review.
+Lean and Mathlib are pinned to the reference layout v4.37.0-rc1. Comparator may need separate installation, following the reference project's configuration. The Palomar project path is drafts/farach1995.1-minimum-increment-fitting/lean. Challenge placeholders are deliberate; library and Solution have no intentional placeholders. The published NP-completeness theorem, complexity model, tree-metric four-point characterization and general optimization attainment are not mechanized. The Lean statements check the threshold and certificate calculations. The paper explains the tree interpretation. Comparator and NanoDa validation are pending. No compiled PDF is included. AI-generated research draft; no human review.
