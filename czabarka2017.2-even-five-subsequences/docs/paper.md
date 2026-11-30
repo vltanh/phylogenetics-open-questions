@@ -1,10 +1,10 @@
-# An exact balance certificate for five-leaf even-tree counts and two infinite families of finite extremizers
+# An exact balance certificate for five-leaf even-tree counts and optimality at every finite host size
 
 *Research draft — November 30, 2026. Status: Partial. Lean source is uncompiled.*
 
 ## Abstract
 
-The finite even-tree conjecture (Czabarka, Székely and Wagner, 2017) asks whether the most balanced rooted binary tree \(E_n\) maximizes the number of leaf-induced copies of \(E_k\) at every finite host size \(n\ge k\). We prove the five-leaf case for \(n=2^h\) and \(n=3\cdot2^h\), with sharp finite bounds and equality classifications. The general conjecture remains open.
+The finite even-tree conjecture (Czabarka, Székely and Wagner, 2017) asks whether the most balanced rooted binary tree \(E_n\) maximizes the number of leaf-induced copies of \(E_k\) at every finite host size \(n\ge k\). We prove the complete five-leaf case for every finite host size, including equality classifications, using sharp finite bounds first obtained on two infinite subsequences. The all-k conjecture remains open.
 
 ## 1. Statements
 
@@ -72,7 +72,7 @@ The universal correction is necessary: \(q_5(E_6)=6\), whereas \(P(6)=124/21\).
 
 ## 4. Scope and checks
 
-The full all-\(n,k\) conjecture is not proved. The induced four-leaf instance follows earlier rooted-quartet index work (2019). The asymptotic limit inducibility \(I(E_5)=2/3\) was known in 2017 and is distinct from these finite host-size statements.
+The full all-\(k\) conjecture is not proved. The all-\(n\) result for the fixed pattern \(E_5\) is proved in [the new section](all-size-e5-theorem.md). The induced four-leaf instance follows earlier rooted-quartet index work (2019). The asymptotic limit inducibility \(I(E_5)=2/3\) was known in 2017 and is distinct from these finite host-size statements.
 
 Independent exact dynamic programming confirms the extremal values for 1–500 leaves, and an independent shape enumerator checks all shapes through 18 leaves. These support but do not prove the infinite claims. The associated Lean source is not compiled or kernel-checked; ordered-tree equality predicates are not automatically quotient objects for unordered child swaps.
 
@@ -81,3 +81,10 @@ Independent exact dynamic programming confirms the extremal values for 1–500 l
 - Éva Czabarka, László A. Székely, Stephan Wagner (2017), *Inducibility in Binary Trees and Crossings in Random Tanglegrams*, SIAM J. Discrete Math. 31(3), 1732–1750, [DOI 10.1137/16M1060741](https://doi.org/10.1137/16M1060741).
 - Tomás M. Coronado, Arnau Mir, Francesc Rosselló, Gabriel Valiente (2019), *A balance index for phylogenetic trees based on rooted quartets*, J. Math. Biol. 79, 1105–1148, [DOI 10.1007/s00285-019-01377-w](https://doi.org/10.1007/s00285-019-01377-w).
 - *Getting to the root of the problem: sums of squares for limits of trees* (2025), Math. Programming, [DOI 10.1007/s10107-025-02305-1](https://doi.org/10.1007/s10107-025-02305-1).
+
+
+---
+
+## 5. All host sizes (full k=5 case)
+
+The finite optimality theorem for **every n** is proved in [the companion proof](all-size-e5-theorem.md). The argument uses the same exact split energy identity, proves \(\mathcal E(E_n)\le n^3/108\), and shows that a nonbalanced root split at n≥7 has strictly greater energy than \(E_n\). The cases n≤6 are computed exactly. Equality holds precisely when every subtree of size at least five splits in child leaf counts differing by at most one. The full conjecture for other patterns \(E_k\) remains open.

@@ -1,4 +1,4 @@
-# Finite even-tree conjecture: five-leaf pattern on two infinite size families
+# Finite even-tree conjecture: full five-leaf special case for all sizes
 
 **Question:** \`czabarka2017.2\` from Czabarka–Székely–Wagner (2017). **Status: Partial.**
 
@@ -23,11 +23,11 @@ where \(a_v,b_v\) are the leaf counts of the two children of \(v\).
 - When \(n=2^h\), \(h\ge2\), every tree has \(q_5(T)\le P(n)=q_5(E_n)\). Equality holds precisely when each node having at least 8 descendant leaves splits equally. Four-leaf terminal shapes need not be balanced (2 extremizers at \(n=4\), 3 at \(n=8\), 6 at \(n=16\)).
 - When \(n=3\cdot2^h\), \(q_5(T)\le q_5(E_n)=P(n)+n/63\), with unique unlabelled maximizing shape.
 
-These results settle the **five-leaf special case at two unbounded host-size sequences**, not the conjecture for all \(n,k\).
+**New stronger theorem: (q_5(T)le q_5(E_n)) for every finite (n)**, with equality exactly for trees whose nodes of size at least five split as evenly as possible. See [the full proof](docs/all-size-e5-theorem.md). This settles k=5 for *every host size*; the all-k question remains open.
 
-The [mathematical proof](docs/paper.md) shows the exact polynomial identity, the three-leaf exceptional negative gap, the inductive inequality, and the equality classification. [Finite checker](checks/verify.py) independently enumerates 56,011 rooted binary shapes at 18 leaves and computes optimal counts through 500 leaves.
+The [mathematical proof](docs/paper.md) shows the exact polynomial identity, the three-leaf exceptional negative gap, the inductive inequality, and the equality classification. [Finite checker](checks/verify.py) independently enumerates 56,011 rooted binary shapes at 18 leaves and computes optimal counts through 2000 leaves.
 
-The Lean proofs are **source-reviewed, uncompiled drafts**; no elaboration, kernel checking, executed axiom audit, Comparator, NanoDa or Palomar acceptance is claimed. See [submission notes](SUBMISSION.md). This PR's text checkpoint is independently readable; a complete 4-page LaTeX/PDF manuscript and zipped source package were also assembled as conversation artifacts.
+The Lean proofs are **source-reviewed, uncompiled drafts**; no elaboration, kernel checking, executed axiom audit, Comparator, NanoDa or Palomar acceptance is claimed. See [submission notes](SUBMISSION.md). This PR's text checkpoint is independently readable; an updated 5-page LaTeX/PDF manuscript and zipped source package were also assembled as conversation artifacts.
 
 The \(k=4\) finite case is known from the rooted quartet index work of Coronado et al. (2019) and is not claimed as new. The earlier asymptotic \(I(E_5)=2/3\) is known and different from our finite subsequence statements.
 
