@@ -77,12 +77,15 @@ def main():
                         assert restrict(rooted, S & 7) == restrict(r, S & 7)
                         restrictions += 1
 
-    # Independent complete certificate and a corruption rejection.
+    # Independent complete certificate and corruption rejection.
     cert = solve(padded, 7, 4)
     assert cert is not None and cert['loss'] == 2
     assert validate_certificate(padded, 7, 4, cert['tree'], cert['masks'])
     bad = list(cert['masks']); bad[0] = 0
     assert not validate_certificate(padded, 7, 4, cert['tree'], bad)
+    bad_tree = {u: neighbors.copy() for u, neighbors in cert['tree'].items()}
+    bad_tree[0].add(min(bad_tree) - 1)
+    assert not validate_certificate(padded, 7, 4, bad_tree, cert['masks'])
 
     # Test the new common-outgroup decision equivalence without a planted anchor.
     five = binary_trees(5)
@@ -116,7 +119,7 @@ def main():
               "optimal_common_trees": optimal_profiles, "optimal_retained_masks": optimal_masks,
               "literal_anchor_rootings": rootings, "matching_restriction_implications": restrictions,
               "reference_fixture_loss": cert['loss'],
-              "common_outgroup_budget_checks": outgroup_checks, "lean_compiled": False}
+              "common_outgroup_budget_checks": outgroup_checks}
     (ROOT / 'checks' / 'verification.json').write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result, indent=2))
 

@@ -104,7 +104,7 @@ def agreement_masks(a, b, n):
 def validate_tree(tree, n):
     if set(range(n)) - tree.keys():
         return False
-    if any(u not in tree[v] for u, adj in tree.items() for v in adj):
+    if any(v not in tree or u not in tree[v] for u, adj in tree.items() for v in adj):
         return False
     if any(len(tree[u]) != (1 if 0 <= u < n else 3) for u in tree):
         return False

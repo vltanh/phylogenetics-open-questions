@@ -329,8 +329,8 @@ theorem cutTrace_eq_iff_trace_rootOn {U S : Finset α} {H K : Family α} {a : α
     cutTrace U H S = cutTrace U K S ↔
       trace (rootOn U H a (U \ {a})) (S \ {a}) =
         trace (rootOn U K a (U \ {a})) (S \ {a}) := by
-  rw [trace_rootOn U (U \ {a}) H a (Finset.sdiff_subset_sdiff_left hS),
-    trace_rootOn U (U \ {a}) K a (Finset.sdiff_subset_sdiff_left hS)]
+  rw [trace_rootOn U (U \ {a}) H a (Finset.sdiff_subset_sdiff_left {a} hS),
+    trace_rootOn U (U \ {a}) K a (Finset.sdiff_subset_sdiff_left {a} hS)]
   exact cutTrace_eq_iff_rootOn hH hK hS ha
 
 /-- Rooting at an outgroup and reattaching its singleton clade is a literal
@@ -365,9 +365,9 @@ theorem outgroup_roundtrip {U S : Finset α} {H : Family α} {a : α}
   have hJ : Hierarchy U (join U (rootOn U H a (U \ {a})) (trace H {a})) := by
     simpa only [hU] using hierarchy_join hR hA hd
   apply cutTrace_of_rootOn hJ.supported hH.supported hS
-  have hr := rootOn_join hR hA hd (Finset.sdiff_subset_sdiff_left hS)
+  have hr := rootOn_join hR hA hd (Finset.sdiff_subset_sdiff_left {a} hS)
     (a := a) (by simp : a ∈ ({a} : Finset α))
   rw [hU] at hr
-  exact hr.trans (trace_rootOn U (U \ {a}) H a (Finset.sdiff_subset_sdiff_left hS))
+  exact hr.trans (trace_rootOn U (U \ {a}) H a (Finset.sdiff_subset_sdiff_left {a} hS))
 
 end MaximumKernel

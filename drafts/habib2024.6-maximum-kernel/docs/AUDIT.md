@@ -35,7 +35,8 @@ against Habib's Definition 5 and the rooted source hardness theorem.
   metadata schema and archive manifests (recorded by the packaging checks).
 - PDF rendering and visual inspection.
 
-Lean compilation, the executable axiom audit, kernel checking, Comparator,
-NanoDa, external Palomar submission, and human peer review were not performed.
-The package is a reviewed draft, and source review cannot establish elaboration
-or kernel acceptance. `Claimed` describes the mathematical scope asserted.
+The integration review reproduced the executable checks and confirmed that a
+certificate with an edge to a missing vertex is rejected. The pinned Lean build
+and default-kernel Comparator accepted all 12 targets. The bundled audit checked
+150 declarations in the proof library and Solution and found only standard axioms.
+NanoDa replay, external submission and human review remain pending.

@@ -213,7 +213,9 @@ theorem common_root_budget [Nonempty I] {U : Finset α} {P : I → Family α}
     refine ⟨D, ⟨hDU, ?_, J, hJ, ?_⟩, hDb⟩
     · intro i
       have hle : (D i).card ≤ loss D := by
-        exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
+        unfold loss
+        exact Finset.single_le_sum (f := fun j => (D j).card)
+          (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
       have hc := Finset.card_sdiff_add_card_eq_card (hDU i)
       omega
     · intro i

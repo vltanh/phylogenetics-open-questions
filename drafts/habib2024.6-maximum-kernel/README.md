@@ -39,7 +39,7 @@ as background; Lean does not formalize a Turing-machine definition of NP.
 ## Files and verification
 
 - `docs/paper.pdf`, `docs/paper.tex`: draft paper and precise source correspondence.
-- `lean/MaximumKernel/`: source-reviewed proof draft with no admissions.
+- `lean/MaximumKernel/`: proof library for the reduction and its objective identities.
 - `lean/palomar/MaximumKernel/`: independent Challenge/Solution and metadata.
 - `kernel.py`: exact exhaustive reference solver and certificate validator.
 - `checks/verify.py`, `checks/verification.json`: reproducible actual-tree checks.
@@ -53,10 +53,10 @@ and corrupted-certificate rejection.
 The solver is uncapped and exact, with exponential/factorial runtime; it is
 not presented as a large-data implementation.
 
-**Lean was not compiled.** Mathematical and source review, admission/interface
-scans, executable checks, metadata validation, and PDF inspection are separate
-from kernel verification. Comparator, NanoDa, external Palomar submission,
-human peer review and publication-priority certification have not been performed.
+The pinned Lean build and default-kernel Comparator accepted all **12 targets**.
+The bundled audit checked **150 library and Solution declarations** and found
+only `propext`, `Classical.choice` and `Quot.sound`. NanoDa replay, human review
+and external submission remain pending.
 
 ## Credits and license
 

@@ -1,12 +1,8 @@
-module
+import Lean.Elab.Command
+import MaximumKernel.Reduction
+import MaximumKernel.Solution
 
-public meta import Lean.Elab.Command
-import all MaximumKernel.Defs
-import all MaximumKernel.Trees
-import all MaximumKernel.Reduction
-import all MaximumKernel.Solution
-
-/-! Standard-axiom audit, prepared but not executed.
+/-! Standard-axiom audit for the library and independent Solution.
 
 After a successful build, run `lake env lean scripts/Audit.lean`.
 The independent Challenge is deliberately excluded: its theorem placeholders
@@ -18,12 +14,12 @@ open Lean Elab Command
 
 namespace Audit
 
-meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
-meta def isLibraryModule (m : Name) : Bool :=
+def isLibraryModule (m : Name) : Bool :=
   (`MaximumKernel).isPrefixOf m && m != `MaximumKernel.Challenge
 
-meta def libraryConstants (env : Environment) : NameSet := Id.run do
+def libraryConstants (env : Environment) : NameSet := Id.run do
   let mut s : NameSet := {}
   for m in env.header.moduleNames, d in env.header.moduleData do
     if isLibraryModule m then
@@ -31,7 +27,7 @@ meta def libraryConstants (env : Environment) : NameSet := Id.run do
         s := s.insert c
   return s
 
-meta def targets : List Name :=
+def targets : List Name :=
   [``MaximumKernelChallenge.hierarchy_rootOn,
    ``MaximumKernelChallenge.cutTrace_eq_iff_trace_rootOn,
    ``MaximumKernelChallenge.outgroup_roundtrip,
