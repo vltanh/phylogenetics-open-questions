@@ -2,6 +2,7 @@ import Mathlib
 
 noncomputable section
 namespace CertifiedInformationChallenge
+open Finset Filter Topology
 
 /- Canonical module: Defs.lean -/
 /-!

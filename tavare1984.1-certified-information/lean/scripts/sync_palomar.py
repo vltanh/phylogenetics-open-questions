@@ -24,7 +24,8 @@ NS = "CertifiedInformationChallenge"
 
 
 def flattened():
-    parts = ["import Mathlib\n\nnoncomputable section\nnamespace " + NS + "\n"]
+    parts = ["import Mathlib\n\nnoncomputable section\nnamespace " + NS +
+             "\nopen Finset Filter Topology\n"]
     for name in MODULES:
         text = (LEAN / "CertifiedInformation" / (name + ".lean")).read_text()
         text = re.sub(r"(?m)^import .*\n", "", text)

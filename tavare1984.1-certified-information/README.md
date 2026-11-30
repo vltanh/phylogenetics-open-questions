@@ -4,7 +4,7 @@
 
 **Result status: Partial.** This package gives a finite, exact-rational algorithm with a proved truncation certificate for expected Fisher information, for every finite sample size and positive rational mutation parameter in the constant-size Kingman model without recombination. It also gives a strictly positive explicit lower bound for the extra information over sites alone when the sample size is three. The broader question, including all-sample-size strictness and variable population size, is not declared solved.
 
-**Proof status:** complete, agent-reviewed Lean proof-source drafts, **uncompiled** as requested. No kernel, axiom, Comparator, or NanoDa success is claimed. The Python checks below were executed. The Palomar archive is a submission handoff, not a completed external submission.
+**Proof status:** complete, agent-reviewed Lean proof-source drafts, **uncompiled**. No kernel, axiom, Comparator, or NanoDa success is claimed. The Python checks below were executed. The Palomar archive is a submission handoff, not a completed external submission.
 
 ## What was already known
 
@@ -39,7 +39,7 @@ Comparison against allele count alone subtracts the known Ewens-law information 
 
 ## Run the calculation
 
-Python 3.10 or later; standard library only:
+The calculator and mathematical checks use Python 3.10 or later and its standard library. The package audit additionally requires PyYAML and jsonschema:
 
 ```sh
 python3 checks/information.py 5 1 --tolerance 1/100000000

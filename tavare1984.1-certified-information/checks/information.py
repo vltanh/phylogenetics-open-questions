@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
+from decimal import Decimal, localcontext, MAX_EMAX, MIN_EMIN
 from fractions import Fraction as F
 from typing import Iterator
 
@@ -103,9 +105,9 @@ def allele_information(n: int, theta: F) -> F:
 def certified_information(n: int, theta: F, cap: int) -> dict:
     if cap < 0:
         raise ValueError("cap must be nonnegative")
+    theta = F(theta)
     rows = joint_rows(n, theta)
     joint, sites, mass = F(0), F(0), F(0)
-    row_records = []
     for s in range(cap + 1):
         row = next(rows)
         marginal = (sum((p for p, _ in row), F(0)),
@@ -117,7 +119,6 @@ def certified_information(n: int, theta: F, cap: int) -> dict:
         joint += j_info
         sites += s_info
         mass += marginal[0]
-        row_records.append((s, j_info - s_info))
     error = tail_certificate(n, theta, cap)
     alleles = allele_information(n, theta)
     return {
@@ -128,13 +129,21 @@ def certified_information(n: int, theta: F, cap: int) -> dict:
         "alleles": (alleles, alleles),
         "gain_over_sites": (joint - sites, joint - sites + error),
         "gain_over_alleles": (joint - alleles, joint + error - alleles),
-        "row_gains": row_records,
     }
+
+
+def decimal_preview(value: F) -> str:
+    """A compact preview that does not overflow binary64 for valid inputs."""
+    with localcontext() as context:
+        context.prec = 17
+        context.Emax = MAX_EMAX
+        context.Emin = MIN_EMIN
+        return format(Decimal(value.numerator) / Decimal(value.denominator), ".16g")
 
 
 def display(value):
     if isinstance(value, F):
-        return {"rational": str(value), "decimal": format(float(value), ".16g")}
+        return {"rational": str(value), "decimal": decimal_preview(value)}
     if isinstance(value, dict):
         return {k: display(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
@@ -143,6 +152,8 @@ def display(value):
 
 
 def main() -> None:
+    if hasattr(sys, "set_int_max_str_digits"):
+        sys.set_int_max_str_digits(0)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("n", type=int)
     parser.add_argument("theta", type=F)
@@ -154,14 +165,16 @@ def main() -> None:
     if args.tolerance is not None:
         if args.tolerance <= 0:
             parser.error("tolerance must be positive")
-        while tail_certificate(args.n, args.theta, cap) > args.tolerance:
+        error = tail_certificate(args.n, args.theta, cap)
+        z = 1 + 1 / (2 * args.theta)
+        while error > args.tolerance:
             cap += 1
+            error /= z
     result = certified_information(args.n, args.theta, cap)
-    result.pop("row_gains")
     if args.full_rationals:
         print(json.dumps(display(result), indent=2))
     else:
-        print(json.dumps(result, default=lambda x: float(x), indent=2))
+        print(json.dumps(result, default=decimal_preview, indent=2))
 
 
 if __name__ == "__main__":

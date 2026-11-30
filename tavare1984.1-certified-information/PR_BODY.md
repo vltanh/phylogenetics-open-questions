@@ -16,7 +16,7 @@ The same explicit error bound certifies joint information, sites-only informatio
 
 ### Verification and limits
 
-Executed Python checks: 60 labelled-history rows, 285 geometric-convolution rows, 1,368 score brackets, 90 finite-tail checks, and seven exact three-sample identities; source synchronization, metadata validation, archive audit, and PDF review are recorded. Lean compilation was intentionally not performed as requested; no kernel, Comparator, NanoDa, Palomar-submission, or acceptance claim is made.
+Executed Python checks: 60 labelled-history rows, 285 geometric-convolution rows, 1,368 score brackets, 90 finite-tail checks, and seven exact three-sample identities; source synchronization, metadata validation, archive audit, and PDF review are recorded. Compilation was skipped, as permitted by the requested workflow; no kernel, Comparator, NanoDa, Palomar-submission, or acceptance claim is made.
 
 Repository main/history/branches and all-state PR searches found no previous attempt for `tavare1984.1` before this work. Full literature/search notes are in `SOURCES.md`.
 

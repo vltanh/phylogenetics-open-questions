@@ -2,6 +2,7 @@ import Mathlib
 
 noncomputable section
 namespace CertifiedInformationChallenge
+open Finset Filter Topology
 
 /- Canonical module: Defs.lean -/
 /-!
@@ -289,14 +290,28 @@ theorem jmix_one (x y : Jet) : jmix 1 x y = x := by
 theorem jointF_support (θ : ℝ) (f d r s k : ℕ) (hk : r < k) :
     jointF θ f d r s k = jzero := by
   cases d with
-  | zero => simp only [jointF]; split_ifs with h <;> simp_all [jzero, jone]; omega
-  | succ d => cases f <;> simp only [jointF]; split_ifs with h <;> simp_all; omega
+  | zero =>
+      have h : ¬ (r ≤ 1 ∧ s = 0 ∧ k = r) := by omega
+      simp only [jointF, if_neg h]
+  | succ d =>
+      cases f with
+      | zero => rfl
+      | succ f =>
+          have h : ¬ (r ≤ d+2 ∧ k ≤ r) := by omega
+          simp only [jointF, if_neg h]
 
 theorem jointF_invalid (θ : ℝ) (f d r s k : ℕ) (hr : d+1 < r) :
     jointF θ f d r s k = jzero := by
   cases d with
-  | zero => simp only [jointF]; split_ifs with h <;> simp_all; omega
-  | succ d => cases f <;> simp only [jointF]; split_ifs with h <;> simp_all; omega
+  | zero =>
+      have h : ¬ (r ≤ 1 ∧ s = 0 ∧ k = r) := by omega
+      simp only [jointF, if_neg h]
+  | succ d =>
+      cases f with
+      | zero => rfl
+      | succ f =>
+          have h : ¬ (r ≤ d+2 ∧ k ≤ r) := by omega
+          simp only [jointF, if_neg h]
 
 theorem jetSum_extend (x : ℕ → Jet) (r R : ℕ) (hr : r ≤ R)
     (hx : ∀ k, r < k → x k = jzero) : jetSum (R+1) x = jetSum (r+1) x := by

@@ -39,11 +39,10 @@ Metadata validation additionally requires PyYAML and jsonschema. The executable 
 
 ## Deferred formal checks
 
-The user requested no compilation. An eventual submitter should run the following with the pinned toolchain:
+Compilation was skipped, as permitted by the requested workflow. An eventual submitter should run the following with the pinned toolchain:
 
 ```sh
 cd lean
-lake update
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
