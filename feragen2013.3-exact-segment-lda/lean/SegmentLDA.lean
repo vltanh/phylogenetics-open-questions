@@ -5,3 +5,5 @@ import SegmentLDA.Degeneracy
 import SegmentLDA.Reduction
 import SegmentLDA.Fixture
 import SegmentLDA.GlobalCertificate
+import SegmentLDA.PolyhedralSemantics
+import SegmentLDA.Nonattainment

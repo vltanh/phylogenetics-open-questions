@@ -102,6 +102,38 @@ def Compatible (a b t : ℝ) : Role → Prop
 def starDistance (ray ray' : ℕ) (r r' : ℝ) : ℝ :=
   if ray = ray' then |r - r'| else r + r'
 
+/-- The polynomial path formula is minimized over all its chain witnesses. -/
+def DistanceGraph {X : Type*} (path : X → X → ℝ → Prop)
+    (a b : X) (r : ℝ) : Prop :=
+  path a b r ∧ ∀ s, path a b s → r ≤ s
+
+def OnMetricSegment {X : Type*} (d : X → X → ℝ) (a b z : X) : Prop :=
+  d a z + d z b = d a b
+
+def MetricProjection {X : Type*} (d : X → X → ℝ) (a b x z : X) : Prop :=
+  OnMetricSegment d a b z ∧
+    ∀ w, OnMetricSegment d a b w → d x z ≤ d x w
+
+/-- The actual distance/minimum formula used by the global compiler. -/
+def ProjectionGraph {X : Type*} (path : X → X → ℝ → Prop)
+    (a b x z : X) : Prop :=
+  ∃ L t u r : ℝ,
+    DistanceGraph path a b L ∧ DistanceGraph path a z t ∧
+    DistanceGraph path z b u ∧ DistanceGraph path x z r ∧ t + u = L ∧
+    ¬ ∃ (w : X) (e f h : ℝ), DistanceGraph path a w e ∧
+      DistanceGraph path w b f ∧ DistanceGraph path x w h ∧
+      e + f = L ∧ h < r
+
+/-- First-order characterization of a finite supremum, including nonattainment. -/
+def SupremumFormula (S : ℝ → Prop) (u : ℝ) : Prop :=
+  (∀ r, S r → r ≤ u) ∧
+    ∀ ε, 0 < ε → ∃ r, S r ∧ u - ε < r
+
+def EmptyScore (S : ℝ → Prop) : Prop := ∀ r, ¬ S r
+def UnboundedScore (S : ℝ → Prop) : Prop := ∀ b, ∃ r, S r ∧ b < r
+def AttainedScore (S : ℝ → Prop) : Prop := ∃ u, SupremumFormula S u ∧ S u
+def UnattainedScore (S : ℝ → Prop) : Prop := ∃ u, SupremumFormula S u ∧ ¬ S u
+
 open scoped BigOperators
 
  theorem clip_left (a b t : ℝ) (hab : a ≤ b) (ht : t ≤ a) :
@@ -687,5 +719,388 @@ soundness of a global certificate; it does not assume global optimality. -/
     have hlocal := clipped_sample_certificate x y a b hab (rolesA r) (rolesB r)
       hx hy (guards r) t s opt mu nu ht hfeas hn hs hcert hq hD
     exact hlocal.trans hbound
+
+open scoped BigOperators
+
+/-- Binary cell selectors really select zero or one. -/
+ theorem selector_binary (s : ℝ) : s * (s - 1) = 0 ↔ s = 0 ∨ s = 1 := by
+  constructor
+  · intro h
+    rcases mul_eq_zero.mp h with h0 | h1
+    · exact Or.inl h0
+    · exact Or.inr (by linarith)
+  · rintro (h | h) <;> simp [h]
+
+/-- A normalized family of binary selectors selects an actual listed cell. -/
+ theorem selector_exists {ι : Type*} [Fintype ι] (s : ι → ℝ)
+    (hb : ∀ i, s i * (s i - 1) = 0) (hs : ∑ i, s i = 1) :
+    ∃ i, s i = 1 := by
+  by_contra h
+  push_neg at h
+  have hz : ∀ i, s i = 0 := fun i => ((selector_binary (s i)).mp (hb i)).resolve_right (h i)
+  have he : ∑ i, s i = 0 := Finset.sum_eq_zero (fun i _ => hz i)
+  linarith
+
+/-- Square-root length constraints and the polygon inequality give path soundness.
+The source-space cell isometry substitutes its Euclidean squared norm here. -/
+ theorem chain_length_lower_bound {X : Type*} [PseudoMetricSpace X]
+    (p : ℕ → X) (n : ℕ) (lengths : ℕ → ℝ)
+    (hnonneg : ∀ i < n, 0 ≤ lengths i)
+    (hsquare : ∀ i < n, lengths i ^ 2 = dist (p i) (p (i+1)) ^ 2) :
+    dist (p 0) (p n) ≤ ∑ i ∈ Finset.range n, lengths i := by
+  apply dist_le_range_sum_of_dist_le n
+  intro k hk
+  have hp := hnonneg k hk
+  have hq := hsquare k hk
+  have hd := dist_nonneg (x := p k) (y := p (k+1))
+  exact (sq_le_sq₀ hd hp).mp hq.symm.le
+
+/-- This is the exact interface supplied by finite geodesic itineraries:
+all chains are no shorter than the metric and one chain realizes it. -/
+ theorem distance_graph_iff {X : Type*} (path : X → X → ℝ → Prop)
+    (d : X → X → ℝ)
+    (lower : ∀ a b r, path a b r → d a b ≤ r)
+    (realized : ∀ a b, path a b (d a b)) (a b : X) (r : ℝ) :
+    DistanceGraph path a b r ↔ r = d a b := by
+  constructor
+  · rintro ⟨hp,hm⟩
+    exact le_antisymm (hm _ (realized a b)) (lower a b r hp)
+  · rintro rfl
+    exact ⟨realized a b, fun s hs => lower a b s hs⟩
+
+/-- No local stationarity condition is substituted for the actual global
+projection in the polynomial reduction. -/
+ theorem projection_graph_iff {X : Type*} (path : X → X → ℝ → Prop)
+    (d : X → X → ℝ)
+    (lower : ∀ a b r, path a b r → d a b ≤ r)
+    (realized : ∀ a b, path a b (d a b)) (a b x z : X) :
+    ProjectionGraph path a b x z ↔ MetricProjection d a b x z := by
+  have hd := distance_graph_iff path d lower realized
+  constructor
+  · rintro ⟨L,t,u,r,hL,ht,hu,hr,hs,hmin⟩
+    have eL := (hd a b L).mp hL
+    have et := (hd a z t).mp ht
+    have eu := (hd z b u).mp hu
+    have er := (hd x z r).mp hr
+    subst L t u r
+    refine ⟨hs, ?_⟩
+    intro w hw
+    by_contra h
+    apply hmin
+    exact ⟨w, d a w, d w b, d x w, (hd a w _).mpr rfl,
+      (hd w b _).mpr rfl, (hd x w _).mpr rfl, hw, lt_of_not_ge h⟩
+  · rintro ⟨hs,hmin⟩
+    refine ⟨d a b, d a z, d z b, d x z, (hd a b _).mpr rfl,
+      (hd a z _).mpr rfl, (hd z b _).mpr rfl, (hd x z _).mpr rfl, hs, ?_⟩
+    rintro ⟨w,e,f,h,he,hf,hh,hw,hlen⟩
+    have ee := (hd a w e).mp he
+    have ef := (hd w b f).mp hf
+    have eh := (hd x w h).mp hh
+    subst e f h
+    exact (not_lt_of_ge (hmin w hw)) hlen
+
+/-- The degree-three score equation preserves the strict denominator convention. -/
+ theorem strict_ratio_equation (N D r : ℝ) (hD : 0 < D) :
+    r * D = N ↔ r = N / D := by
+  exact (eq_div_iff (ne_of_gt hD)).symm
+
+/-- Trimming to a smaller set containing the old projection preserves it. -/
+ theorem projection_restriction {X : Type*} (d : X → X → ℝ)
+    (S T : Set X) (x z : X) (hST : S ⊆ T) (hz : z ∈ S)
+    (hmin : ∀ w ∈ T, d x z ≤ d x w) :
+    z ∈ S ∧ ∀ w ∈ S, d x z ≤ d x w := by
+  exact ⟨hz, fun w hw => hmin w (hST hw)⟩
+
+/-- The compact PCA reduction uses an explicit residual bound; it does not
+assume that projected observations remain inside the original data ball. -/
+ theorem projected_sample_radius {X ι : Type*} [PseudoMetricSpace X] [Fintype ι]
+    (o : X) (sample projected : ι → X) (R C : ℝ) (hC : 0 ≤ C)
+    (hR : ∀ i, dist o (sample i) ≤ R)
+    (hloss : (∑ i, dist (sample i) (projected i) ^ 2) ≤ C ^ 2) :
+    ∀ i, dist o (projected i) ≤ R + C := by
+  intro i
+  have hs : dist (sample i) (projected i) ^ 2 ≤
+      ∑ j, dist (sample j) (projected j) ^ 2 :=
+    Finset.single_le_sum (fun j _ => sq_nonneg _) (Finset.mem_univ i)
+  have hn := dist_nonneg (x := sample i) (y := projected i)
+  have hr : dist (sample i) (projected i) ≤ C :=
+    (sq_le_sq₀ hn hC).mp (hs.trans hloss)
+  exact (dist_triangle o (sample i) (projected i)).trans (add_le_add (hR i) hr)
+
+/-- Compact minimization becomes global once low-loss candidates have
+score-preserving representatives in the compact set. -/
+ theorem compact_reduction_minimizer {X : Type*} [TopologicalSpace X]
+    (f : X → ℝ) (K : Set X) (hK : IsCompact K) (hf : ContinuousOn f K)
+    (baseline : X) (hbase : baseline ∈ K)
+    (trim : ∀ x, f x ≤ f baseline → ∃ y ∈ K, f y = f x) :
+    ∃ z ∈ K, ∀ x, f z ≤ f x := by
+  obtain ⟨z,hz,hm⟩ := hK.exists_isMinOn ⟨baseline,hbase⟩ hf
+  have hmin : ∀ y ∈ K, f z ≤ f y := hm
+  refine ⟨z,hz,?_⟩
+  intro x
+  by_cases hx : f x ≤ f baseline
+  · obtain ⟨y,hy,he⟩ := trim x hx
+    rw [← he]
+    exact hmin y hy
+  · exact (hmin baseline hbase).trans (le_of_lt (lt_of_not_ge hx))
+
+/-- The first-order supremum query is exactly the usual least-upper-bound notion. -/
+ theorem supremum_formula_iff (S : ℝ → Prop) (u : ℝ) :
+    SupremumFormula S u ↔ IsLUB {r | S r} u := by
+  constructor
+  · rintro ⟨hupper,hnear⟩
+    refine ⟨hupper,?_⟩
+    intro b hb
+    by_contra h
+    have hbu : b < u := lt_of_not_ge h
+    obtain ⟨r,hr,hrb⟩ := hnear (u-b) (sub_pos.mpr hbu)
+    have hh := hb hr
+    linarith
+  · intro h
+    refine ⟨h.1,?_⟩
+    intro ε hε
+    by_contra hnone
+    push_neg at hnone
+    have hu : u ≤ u-ε := h.2 hnone
+    linarith
+
+/-- These are the four exhaustive outputs used by the exact global algorithm.
+Quantifier elimination decides their polynomial instances; it is not assumed here. -/
+ theorem score_outcomes_exhaustive (S : ℝ → Prop) :
+    EmptyScore S ∨ UnboundedScore S ∨ AttainedScore S ∨ UnattainedScore S := by
+  classical
+  by_cases hne : Set.Nonempty {r | S r}
+  · by_cases hb : BddAbove {r | S r}
+    · have hlu := isLUB_csSup hne hb
+      have hsup := (supremum_formula_iff S (sSup {r | S r})).mpr hlu
+      by_cases ha : S (sSup {r | S r})
+      · exact Or.inr (Or.inr (Or.inl ⟨_,hsup,ha⟩))
+      · exact Or.inr (Or.inr (Or.inr ⟨_,hsup,ha⟩))
+    · right; left
+      intro b
+      by_contra h
+      push_neg at h
+      exact hb ⟨b,h⟩
+  · left
+    intro r hr
+    exact hne ⟨r,hr⟩
+
+ theorem supremum_unique (S : ℝ → Prop) (u v : ℝ)
+    (hu : SupremumFormula S u) (hv : SupremumFormula S v) : u = v := by
+  exact ((supremum_formula_iff S u).mp hu).unique ((supremum_formula_iff S v).mp hv)
+
+ theorem attained_unattained_disjoint (S : ℝ → Prop)
+    (ha : AttainedScore S) : ¬ UnattainedScore S := by
+  rintro ⟨v,hv,hn⟩
+  obtain ⟨u,hu,hs⟩ := ha
+  have he := supremum_unique S u v hu hv
+  exact hn (he ▸ hs)
+
+ theorem finite_unbounded_disjoint (S : ℝ → Prop) (u : ℝ)
+    (h : SupremumFormula S u) : ¬ UnboundedScore S := by
+  intro hb
+  obtain ⟨r,hr,hgt⟩ := hb u
+  exact (not_lt_of_ge (h.1 r hr)) hgt
+
+ theorem finite_nonempty (S : ℝ → Prop) (u : ℝ)
+    (h : SupremumFormula S u) : ¬ EmptyScore S := by
+  intro he
+  obtain ⟨r,hr,_⟩ := h.2 1 (by norm_num)
+  exact he r hr
+
+open scoped BigOperators
+
+theorem weighted_scatter_expansion {ι : Type*} [Fintype ι]
+    (w f : ι → ℝ) (m : ℝ) :
+    (∑ i, w i * (f i - m)^2) =
+      (∑ i, w i * f i^2) - 2*m*(∑ i, w i*f i) + m^2*(∑ i, w i) := by
+  calc
+    _ = ∑ i, (w i*f i^2 - (2*m)*(w i*f i) + m^2*w i) := by
+      apply Finset.sum_congr rfl
+      intro i hi
+      ring
+    _ = _ := by
+      simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.mul_sum]
+
+theorem balanced_scatter_decomposition {ι : Type*} [Fintype ι]
+    (a b f : ι → ℝ) (N mA mB : ℝ)
+    (ha : ∑ i, a i = N) (hb : ∑ i, b i = N)
+    (haF : ∑ i, a i*f i = N*mA) (hbF : ∑ i, b i*f i = N*mB) :
+    (∑ i, (a i+b i)*(f i-(mA+mB)/2)^2) =
+      (∑ i, a i*(f i-mA)^2) + (∑ i, b i*(f i-mB)^2) +
+        (N/2)*(mA-mB)^2 := by
+  rw [weighted_scatter_expansion, weighted_scatter_expansion,
+    weighted_scatter_expansion]
+  simp only [add_mul, Finset.sum_add_distrib, ha, hb, haF, hbF]
+  ring
+
+theorem regression_energy_identity {ι : Type*} [Fintype ι]
+    (s g : ι → ℝ) (t : ℝ) :
+    (∑ i, (g i-t*s i)^2) =
+      (∑ i, g i^2) - 2*t*(∑ i, s i*g i) + t^2*(∑ i, s i^2) := by
+  calc
+    _ = ∑ i, (g i^2 - (2*t)*(s i*g i) + t^2*s i^2) := by
+      apply Finset.sum_congr rfl
+      intro i hi
+      ring
+    _ = _ := by
+      simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.mul_sum]
+
+/-- Equality in the exact Cauchy bound forces an affine-radius statistic. -/
+theorem regression_equality_rigid {ι : Type*} [Fintype ι]
+    (s g : ι → ℝ) (R : ℝ) (hR : 0 < R)
+    (hs : ∑ i, s i^2 = R)
+    (heq : (∑ i, s i*g i)^2 = R*(∑ i, g i^2)) :
+    ∀ i, g i = ((∑ j, s j*g j)/R)*s i := by
+  let S := ∑ i, s i*g i
+  let t := S/R
+  have henergy := regression_energy_identity s g t
+  rw [hs] at henergy
+  have hscaled : R*(∑ i, (g i-t*s i)^2) =
+      R*(∑ i, g i^2)-S^2 := by
+    rw [henergy]
+    dsimp [t, S]
+    field_simp [ne_of_gt hR]
+    ring
+  have hzero : (∑ i, (g i-t*s i)^2) = 0 := by
+    have hh : S^2 = R*(∑ i, g i^2) := heq
+    rw [hh] at hscaled
+    exact (mul_eq_zero.mp (by simpa using hscaled)).resolve_left (ne_of_gt hR)
+  have hz := (Finset.sum_eq_zero_iff_of_nonneg
+    (fun i (_ : i ∈ (Finset.univ : Finset ι)) => sq_nonneg (g i-t*s i))).mp hzero
+  intro i
+  have hi := hz i (Finset.mem_univ i)
+  have hlin : g i-t*s i = 0 := (pow_eq_zero_iff (by decide : (2:ℕ) ≠ 0)).mp hi
+  dsimp [t, S] at hlin
+  linarith
+
+/-- This algebraic implication is used with the actual pooled-scatter identity. -/
+theorem pooled_fisher_bound (d C T D : ℝ) (hd : 0 < d) (hD : 0 < D)
+    (hcs : 135*d*C^2 ≤ T) (hpool : T = D+30*d*C^2) :
+    C^2/D ≤ 1/(105*d) := by
+  have hden : 0 < 105*d := by positivity
+  apply (div_le_div_iff₀ hD hden).2
+  nlinarith
+
+theorem pooled_fisher_equality (d C T D : ℝ) (hd : 0 < d) (hD : 0 < D)
+    (hpool : T = D+30*d*C^2) (heq : C^2/D = 1/(105*d)) :
+    T = 135*d*C^2 ∧ C ≠ 0 := by
+  have hden : 0 < 105*d := by positivity
+  have hc : C^2*(105*d) = D := by
+    have h := (div_eq_div_iff (ne_of_gt hD) (ne_of_gt hden)).mp heq
+    simpa only [one_mul] using h
+  constructor
+  · nlinarith
+  · intro hz
+    rw [hz] at hc
+    norm_num at hc
+    linarith
+
+/-- Universal bound for the actual two weighted class scatters. The moment
+conditions are verified for every dimension by fixture_radius_moments below. -/
+theorem radius_fisher_bound {ι : Type*} [Fintype ι]
+    (r f : ι → ℝ) (d mA mB : ℝ) (hd : 0 < d)
+    (ha : ∑ i, r i = 60*d) (hb : ∑ i, (6-r i) = 60*d)
+    (hcenter : ∑ i, (r i-3) = 0) (hsquare : ∑ i, (r i-3)^2 = 40*d)
+    (haF : ∑ i, r i*f i = (60*d)*mA)
+    (hbF : ∑ i, (6-r i)*f i = (60*d)*mB)
+    (hD : 0 < (∑ i, r i*(f i-mA)^2) + (∑ i, (6-r i)*(f i-mB)^2)) :
+    (mA-mB)^2 / ((∑ i, r i*(f i-mA)^2) +
+      (∑ i, (6-r i)*(f i-mB)^2)) ≤ 1/(105*d) := by
+  let μ := (mA+mB)/2
+  let S := ∑ i, (r i-3)*(f i-μ)
+  let Q := ∑ i, (f i-μ)^2
+  have hS : S = (30*d)*(mA-mB) := by
+    have hi : ∀ i, (r i-3)*(f i-μ) =
+        (r i*f i - (6-r i)*f i)/2 - μ*(r i-3) := by
+      intro i
+      ring
+    calc
+      S = ∑ i, ((r i*f i - (6-r i)*f i)/2 - μ*(r i-3)) := by
+        exact Finset.sum_congr rfl (fun i _ => hi i)
+      _ = ((∑ i, r i*f i)-(∑ i, (6-r i)*f i))/2 - μ*(∑ i, (r i-3)) := by
+        simp only [div_eq_mul_inv, Finset.sum_sub_distrib, Finset.mul_sum,
+          Finset.sum_mul, sub_mul]
+      _ = (30*d)*(mA-mB) := by rw [haF, hbF, hcenter]; ring
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
+    (fun i => r i-3) (fun i => f i-μ)
+  change S^2 ≤ (∑ i, (r i-3)^2)*Q at hcs
+  rw [hsquare, hS] at hcs
+  have hcs' : 135*d*(mA-mB)^2 ≤ 6*Q := by
+    have hp : 0 < (20*d/3) := by positivity
+    have hm : (20*d/3)*(135*d*(mA-mB)^2) ≤ (20*d/3)*(6*Q) := by
+      nlinarith
+    exact (mul_le_mul_left hp).mp hm
+  have hpool := balanced_scatter_decomposition r (fun i => 6-r i) f
+    (60*d) mA mB ha hb haF hbF
+  have hleft : (∑ i, (r i+(6-r i))*(f i-(mA+mB)/2)^2) = 6*Q := by
+    dsimp [Q, μ]
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i hi
+    ring
+  rw [hleft] at hpool
+  apply pooled_fisher_bound d (mA-mB) (6*Q) _ hd hD hcs'
+  convert hpool using 1 <;> ring
+
+/-- The actual finite support has four d locations at each of five radii. -/
+theorem fixture_radius_moments (d : ℕ) :
+    (∑ i : Fin 5 × Fin (4*d), ((i.1.val : ℝ)+1)) = 60*(d:ℝ) ∧
+    (∑ i : Fin 5 × Fin (4*d), (6-((i.1.val : ℝ)+1))) = 60*(d:ℝ) ∧
+    (∑ i : Fin 5 × Fin (4*d), (((i.1.val : ℝ)+1)-3)) = 0 ∧
+    (∑ i : Fin 5 × Fin (4*d), (((i.1.val : ℝ)+1)-3)^2) = 40*(d:ℝ) := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    simp only [Fintype.sum_prod_type] <;>
+    norm_num [Fin.sum_univ_succ, Finset.sum_const, nsmul_eq_mul, Nat.cast_mul] <;> ring
+
+/-- Explicit interior-projection certificate on the unused page. -/
+theorem escaping_projection_parameter (r z ε : ℝ)
+    (hr : 1 ≤ r) (hr5 : r ≤ 5) (hz : -1 ≤ z) (hz1 : z ≤ 1)
+    (hε : 0 < ε) (hε1 : ε < 1) :
+    0 < (r+ε*z)/(1+ε^2) ∧ (r+ε*z)/(1+ε^2) < 6/(1+ε^2) ∧
+      4 < 10-6/(1+ε^2) := by
+  have hden : 0 < 1+ε^2 := by nlinarith [sq_nonneg ε]
+  have hlo : -ε ≤ ε*z := by
+    simpa only [mul_neg, mul_one] using mul_le_mul_of_nonneg_left hz hε.le
+  have hhi : ε*z ≤ ε := by
+    simpa only [mul_one] using mul_le_mul_of_nonneg_left hz1 hε.le
+  refine ⟨div_pos (by linarith) hden, ?_, ?_⟩
+  · exact (div_lt_div_iff_of_pos_right hden).2 (by linarith)
+  · have hfrac : 6/(1+ε^2) < 6 := by
+      apply (div_lt_iff₀ hden).2
+      nlinarith [pow_pos hε 2]
+    linarith
+
+theorem escaping_score_identity (d ε : ℝ) (hd : 0 < d) :
+    ((4/3:ℝ)^2) / (560*d/3+120*ε^2) = 16/(1680*d+1080*ε^2) := by
+  have h1 : 0 < 560*d/3+120*ε^2 := by positivity
+  have h2 : 0 < 1680*d+1080*ε^2 := by positivity
+  field_simp [ne_of_gt h1, ne_of_gt h2]
+  ring
+
+theorem escaping_score_gap (d ε : ℝ) (hd : 0 < d) :
+    1/(105*d)-16/(1680*d+1080*ε^2) =
+      (1080*ε^2)/((105*d)*(1680*d+1080*ε^2)) := by
+  have h1 : 0 < 105*d := by positivity
+  have h2 : 0 < 1680*d+1080*ε^2 := by positivity
+  field_simp [ne_of_gt h1, ne_of_gt h2]
+  ring
+
+theorem escaping_score_tendsto (d : ℝ) (hd : 0 < d) :
+    Filter.Tendsto (fun ε : ℝ => 16/(1680*d+1080*ε^2))
+      (nhds 0) (nhds (1/(105*d))) := by
+  have hc : ContinuousAt (fun ε : ℝ => 16/(1680*d+1080*ε^2)) 0 := by
+    apply ContinuousAt.div continuousAt_const
+    · exact continuousAt_const.add (continuousAt_const.mul (continuousAt_id.pow 2))
+    · norm_num [ne_of_gt hd]
+  have hlim : (16:ℝ)/(1680*d+1080*(0:ℝ)^2) = 1/(105*d) := by
+    field_simp [ne_of_gt hd]
+    ring
+  simpa only [hlim] using hc.tendsto
+
+/-- Subtracting the two interior first-order equations kills each spine velocity. -/
+theorem opposite_noise_forces_zero_velocity (v a c : ℝ)
+    (hplus : 2*(a-v)+c = 0) (hminus : 2*(a+v)+c = 0) : v = 0 := by
+  linarith
 
 end SegmentLDAChallenge

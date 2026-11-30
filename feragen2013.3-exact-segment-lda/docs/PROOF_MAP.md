@@ -1,50 +1,82 @@
 # Paper–Lean correspondence
 
-All listed signatures are identical in the independent Challenge and standalone Solution. Proof sources are uncompiled. The package does not equate the full mathematical algorithm with its partially formalized certificate core.
+All target signatures and shared definitions are identical in the independent Challenge and standalone Solution. The development is source-reviewed and uncompiled. The full mathematical algorithms and geometric counterexample are not claimed completely mechanized.
 
 | Declaration | Module | Exact scope |
 | --- | --- | --- |
-| `clip_left` | `Algebra` | Scalar clipping/moments, equation (3); gate coordinate identity (7). The abstract metric-space projection theorem is separate. |
-| `clip_middle` | `Algebra` | Scalar clipping/moments, equation (3); gate coordinate identity (7). The abstract metric-space projection theorem is separate. |
-| `clip_right` | `Algebra` | Scalar clipping/moments, equation (3); gate coordinate identity (7). The abstract metric-space projection theorem is separate. |
-| `clip_degenerate` | `Algebra` | Scalar clipping/moments, equation (3); gate coordinate identity (7). The abstract metric-space projection theorem is separate. |
-| `quadratic_nonneg` | `Algebra` | Scalar clipping/moments, equation (3); gate coordinate identity (7). The abstract metric-space projection theorem is separate. |
-| `quadratic_scaled` | `Algebra` | Scalar clipping/moments, equation (3); gate coordinate identity (7). The abstract metric-space projection theorem is separate. |
-| `cone_scaled` | `Algebra` | Scalar clipping/moments, equation (3); gate coordinate identity (7). The abstract metric-space projection theorem is separate. |
-| `quadratic_expansion` | `Algebra` | Scalar clipping/moments, equation (3); gate coordinate identity (7). The abstract metric-space projection theorem is separate. |
-| `scatter_nonneg` | `Algebra` | Scalar clipping/moments, equation (3); gate coordinate identity (7). The abstract metric-space projection theorem is separate. |
-| `mean_rows` | `Algebra` | Scalar clipping/moments, equation (3); gate coordinate identity (7). The abstract metric-space projection theorem is separate. |
-| `scatter_rows` | `Algebra` | Scalar clipping/moments, equation (3); gate coordinate identity (7). The abstract metric-space projection theorem is separate. |
-| `contrast_rows` | `Algebra` | Scalar clipping/moments, equation (3); gate coordinate identity (7). The abstract metric-space projection theorem is separate. |
-| `left_row_exact` | `Algebra` | Scalar clipping/moments, equation (3); gate coordinate identity (7). The abstract metric-space projection theorem is separate. |
-| `middle_row_exact` | `Algebra` | Scalar clipping/moments, equation (3); gate coordinate identity (7). The abstract metric-space projection theorem is separate. |
-| `right_row_exact` | `Algebra` | Scalar clipping/moments, equation (3); gate coordinate identity (7). The abstract metric-space projection theorem is separate. |
-| `gate_coordinate` | `Algebra` | Scalar clipping/moments, equation (3); gate coordinate identity (7). The abstract metric-space projection theorem is separate. |
-| `stationarity_of_coordinates` | `Certificates` | Propositions 3–4: normalization, recovery and KKT certificate soundness. Attainment/necessity are classical paper dependencies. |
-| `certificate_minimizes` | `Certificates` | Propositions 3–4: normalization, recovery and KKT certificate soundness. Attainment/necessity are classical paper dependencies. |
-| `cell_scale_positive` | `Certificates` | Propositions 3–4: normalization, recovery and KKT certificate soundness. Attainment/necessity are classical paper dependencies. |
-| `recover_cell` | `Certificates` | Propositions 3–4: normalization, recovery and KKT certificate soundness. Attainment/necessity are classical paper dependencies. |
-| `normalized_ratio_bound` | `Certificates` | Propositions 3–4: normalization, recovery and KKT certificate soundness. Attainment/necessity are classical paper dependencies. |
-| `perfect_separation_of_normalized_zero` | `Certificates` | Propositions 3–4: normalization, recovery and KKT certificate soundness. Attainment/necessity are classical paper dependencies. |
-| `residual_bound` | `Bounds` | Lemma 5 and Theorem 6: sharp finite-sample residual and overlap inequalities; repeated-point moment identity. |
-| `centered_sum` | `Bounds` | Lemma 5 and Theorem 6: sharp finite-sample residual and overlap inequalities; repeated-point moment identity. |
-| `witness_scatter_bound` | `Bounds` | Lemma 5 and Theorem 6: sharp finite-sample residual and overlap inequalities; repeated-point moment identity. |
-| `combine_scatter_bounds` | `Bounds` | Lemma 5 and Theorem 6: sharp finite-sample residual and overlap inequalities; repeated-point moment identity. |
-| `overlap_bound` | `Bounds` | Lemma 5 and Theorem 6: sharp finite-sample residual and overlap inequalities; repeated-point moment identity. |
-| `overlap_bound_lt_two` | `Bounds` | Lemma 5 and Theorem 6: sharp finite-sample residual and overlap inequalities; repeated-point moment identity. |
-| `sharp_moment_identity` | `Bounds` | Lemma 5 and Theorem 6: sharp finite-sample residual and overlap inequalities; repeated-point moment identity. |
-| `scatter_zero_iff` | `Degeneracy` | Section 4 scalar zero-scatter, separating-cut and overlap obstructions. Real-tree hull equivalence remains a geometric argument. |
-| `perfect_iff_constants` | `Degeneracy` | Section 4 scalar zero-scatter, separating-cut and overlap obstructions. Real-tree hull equivalence remains a geometric argument. |
-| `separating_cut` | `Degeneracy` | Section 4 scalar zero-scatter, separating-cut and overlap obstructions. Real-tree hull equivalence remains a geometric argument. |
-| `overlap_forbids_perfect` | `Degeneracy` | Section 4 scalar zero-scatter, separating-cut and overlap obstructions. Real-tree hull equivalence remains a geometric argument. |
-| `regime_coverage` | `Reduction` | Actual regime coverage and sample-to-quadratic/certificate correspondence in Section 2. |
-| `regime_exact` | `Reduction` | Actual regime coverage and sample-to-quadratic/certificate correspondence in Section 2. |
-| `combined_quadratic` | `Reduction` | Actual regime coverage and sample-to-quadratic/certificate correspondence in Section 2. |
-| `clipped_sample_certificate` | `Reduction` | Actual regime coverage and sample-to-quadratic/certificate correspondence in Section 2. |
-| `fixture_moments` | `Fixture` | Section 5 exact fixture moments and all observed-coordinate endpoint comparisons. |
-| `fixture_observed_endpoints` | `Fixture` | Section 5 exact fixture moments and all observed-coordinate endpoint comparisons. |
-| `finite_cover_certificate` | `GlobalCertificate` | Section 6 finite-family certificate transfer. The explicit covering contract is constructed in the paper, not yet by Lean. |
+| `clip_left` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
+| `clip_middle` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
+| `clip_right` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
+| `clip_degenerate` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
+| `quadratic_nonneg` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
+| `quadratic_scaled` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
+| `cone_scaled` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
+| `quadratic_expansion` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
+| `scatter_nonneg` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
+| `mean_rows` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
+| `scatter_rows` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
+| `contrast_rows` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
+| `left_row_exact` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
+| `middle_row_exact` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
+| `right_row_exact` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
+| `gate_coordinate` | `Algebra` | Scalar clipping/moment identities and the real-tree tripod coordinate identity; abstract metric projection is a paper dependency. |
+| `stationarity_of_coordinates` | `Certificates` | Normalized three-variable QP and KKT certificate soundness; polyhedral attainment/necessity remain classical dependencies. |
+| `certificate_minimizes` | `Certificates` | Normalized three-variable QP and KKT certificate soundness; polyhedral attainment/necessity remain classical dependencies. |
+| `cell_scale_positive` | `Certificates` | Normalized three-variable QP and KKT certificate soundness; polyhedral attainment/necessity remain classical dependencies. |
+| `recover_cell` | `Certificates` | Normalized three-variable QP and KKT certificate soundness; polyhedral attainment/necessity remain classical dependencies. |
+| `normalized_ratio_bound` | `Certificates` | Normalized three-variable QP and KKT certificate soundness; polyhedral attainment/necessity remain classical dependencies. |
+| `perfect_separation_of_normalized_zero` | `Certificates` | Normalized three-variable QP and KKT certificate soundness; polyhedral attainment/necessity remain classical dependencies. |
+| `residual_bound` | `Bounds` | Sharp empirical residual and overlapping-interval Fisher bounds, with scalar sharpness identity. |
+| `centered_sum` | `Bounds` | Sharp empirical residual and overlapping-interval Fisher bounds, with scalar sharpness identity. |
+| `witness_scatter_bound` | `Bounds` | Sharp empirical residual and overlapping-interval Fisher bounds, with scalar sharpness identity. |
+| `combine_scatter_bounds` | `Bounds` | Sharp empirical residual and overlapping-interval Fisher bounds, with scalar sharpness identity. |
+| `overlap_bound` | `Bounds` | Sharp empirical residual and overlapping-interval Fisher bounds, with scalar sharpness identity. |
+| `overlap_bound_lt_two` | `Bounds` | Sharp empirical residual and overlapping-interval Fisher bounds, with scalar sharpness identity. |
+| `sharp_moment_identity` | `Bounds` | Sharp empirical residual and overlapping-interval Fisher bounds, with scalar sharpness identity. |
+| `scatter_zero_iff` | `Degeneracy` | Actual finite-sample zero-scatter and separation identities; real-tree hull geometry is a paper argument. |
+| `perfect_iff_constants` | `Degeneracy` | Actual finite-sample zero-scatter and separation identities; real-tree hull geometry is a paper argument. |
+| `separating_cut` | `Degeneracy` | Actual finite-sample zero-scatter and separation identities; real-tree hull geometry is a paper argument. |
+| `overlap_forbids_perfect` | `Degeneracy` | Actual finite-sample zero-scatter and separation identities; real-tree hull geometry is a paper argument. |
+| `regime_coverage` | `Reduction` | Actual clipping regimes, centered row quadratics, and sample-to-KKT certificate correspondence. |
+| `regime_exact` | `Reduction` | Actual clipping regimes, centered row quadratics, and sample-to-KKT certificate correspondence. |
+| `combined_quadratic` | `Reduction` | Actual clipping regimes, centered row quadratics, and sample-to-KKT certificate correspondence. |
+| `clipped_sample_certificate` | `Reduction` | Actual clipping regimes, centered row quadratics, and sample-to-KKT certificate correspondence. |
+| `fixture_moments` | `Fixture` | Actual six-observation fixture moments and all observed-coordinate endpoint comparisons. |
+| `fixture_observed_endpoints` | `Fixture` | Actual six-observation fixture moments and all observed-coordinate endpoint comparisons. |
+| `finite_cover_certificate` | `GlobalCertificate` | Finite covering contracts and genuine KKT certificates imply the global scalar score bound; constructing the cover is a paper argument. |
+| `selector_binary` | `PolyhedralSemantics` | Finite-chain length soundness; exact distance/projection formula semantics under geometric chain realization; strict ratio equation; PCA radius/compact-reduction semantics; exhaustive and disjoint score outcomes. Finite-cell geometry and QE are not asserted formalized. |
+| `selector_exists` | `PolyhedralSemantics` | Finite-chain length soundness; exact distance/projection formula semantics under geometric chain realization; strict ratio equation; PCA radius/compact-reduction semantics; exhaustive and disjoint score outcomes. Finite-cell geometry and QE are not asserted formalized. |
+| `chain_length_lower_bound` | `PolyhedralSemantics` | Finite-chain length soundness; exact distance/projection formula semantics under geometric chain realization; strict ratio equation; PCA radius/compact-reduction semantics; exhaustive and disjoint score outcomes. Finite-cell geometry and QE are not asserted formalized. |
+| `distance_graph_iff` | `PolyhedralSemantics` | Finite-chain length soundness; exact distance/projection formula semantics under geometric chain realization; strict ratio equation; PCA radius/compact-reduction semantics; exhaustive and disjoint score outcomes. Finite-cell geometry and QE are not asserted formalized. |
+| `projection_graph_iff` | `PolyhedralSemantics` | Finite-chain length soundness; exact distance/projection formula semantics under geometric chain realization; strict ratio equation; PCA radius/compact-reduction semantics; exhaustive and disjoint score outcomes. Finite-cell geometry and QE are not asserted formalized. |
+| `strict_ratio_equation` | `PolyhedralSemantics` | Finite-chain length soundness; exact distance/projection formula semantics under geometric chain realization; strict ratio equation; PCA radius/compact-reduction semantics; exhaustive and disjoint score outcomes. Finite-cell geometry and QE are not asserted formalized. |
+| `projection_restriction` | `PolyhedralSemantics` | Finite-chain length soundness; exact distance/projection formula semantics under geometric chain realization; strict ratio equation; PCA radius/compact-reduction semantics; exhaustive and disjoint score outcomes. Finite-cell geometry and QE are not asserted formalized. |
+| `projected_sample_radius` | `PolyhedralSemantics` | Finite-chain length soundness; exact distance/projection formula semantics under geometric chain realization; strict ratio equation; PCA radius/compact-reduction semantics; exhaustive and disjoint score outcomes. Finite-cell geometry and QE are not asserted formalized. |
+| `compact_reduction_minimizer` | `PolyhedralSemantics` | Finite-chain length soundness; exact distance/projection formula semantics under geometric chain realization; strict ratio equation; PCA radius/compact-reduction semantics; exhaustive and disjoint score outcomes. Finite-cell geometry and QE are not asserted formalized. |
+| `supremum_formula_iff` | `PolyhedralSemantics` | Finite-chain length soundness; exact distance/projection formula semantics under geometric chain realization; strict ratio equation; PCA radius/compact-reduction semantics; exhaustive and disjoint score outcomes. Finite-cell geometry and QE are not asserted formalized. |
+| `score_outcomes_exhaustive` | `PolyhedralSemantics` | Finite-chain length soundness; exact distance/projection formula semantics under geometric chain realization; strict ratio equation; PCA radius/compact-reduction semantics; exhaustive and disjoint score outcomes. Finite-cell geometry and QE are not asserted formalized. |
+| `supremum_unique` | `PolyhedralSemantics` | Finite-chain length soundness; exact distance/projection formula semantics under geometric chain realization; strict ratio equation; PCA radius/compact-reduction semantics; exhaustive and disjoint score outcomes. Finite-cell geometry and QE are not asserted formalized. |
+| `attained_unattained_disjoint` | `PolyhedralSemantics` | Finite-chain length soundness; exact distance/projection formula semantics under geometric chain realization; strict ratio equation; PCA radius/compact-reduction semantics; exhaustive and disjoint score outcomes. Finite-cell geometry and QE are not asserted formalized. |
+| `finite_unbounded_disjoint` | `PolyhedralSemantics` | Finite-chain length soundness; exact distance/projection formula semantics under geometric chain realization; strict ratio equation; PCA radius/compact-reduction semantics; exhaustive and disjoint score outcomes. Finite-cell geometry and QE are not asserted formalized. |
+| `finite_nonempty` | `PolyhedralSemantics` | Finite-chain length soundness; exact distance/projection formula semantics under geometric chain realization; strict ratio equation; PCA radius/compact-reduction semantics; exhaustive and disjoint score outcomes. Finite-cell geometry and QE are not asserted formalized. |
+| `weighted_scatter_expansion` | `Nonattainment` | Actual weighted-class scatter decomposition and bound, Cauchy equality rigidity, all-dimension support moments, explicit approaching projection parameters and score limit, and noise derivative algebra. Full product-geodesic exclusion remains the paper proof. |
+| `balanced_scatter_decomposition` | `Nonattainment` | Actual weighted-class scatter decomposition and bound, Cauchy equality rigidity, all-dimension support moments, explicit approaching projection parameters and score limit, and noise derivative algebra. Full product-geodesic exclusion remains the paper proof. |
+| `regression_energy_identity` | `Nonattainment` | Actual weighted-class scatter decomposition and bound, Cauchy equality rigidity, all-dimension support moments, explicit approaching projection parameters and score limit, and noise derivative algebra. Full product-geodesic exclusion remains the paper proof. |
+| `regression_equality_rigid` | `Nonattainment` | Actual weighted-class scatter decomposition and bound, Cauchy equality rigidity, all-dimension support moments, explicit approaching projection parameters and score limit, and noise derivative algebra. Full product-geodesic exclusion remains the paper proof. |
+| `pooled_fisher_bound` | `Nonattainment` | Actual weighted-class scatter decomposition and bound, Cauchy equality rigidity, all-dimension support moments, explicit approaching projection parameters and score limit, and noise derivative algebra. Full product-geodesic exclusion remains the paper proof. |
+| `pooled_fisher_equality` | `Nonattainment` | Actual weighted-class scatter decomposition and bound, Cauchy equality rigidity, all-dimension support moments, explicit approaching projection parameters and score limit, and noise derivative algebra. Full product-geodesic exclusion remains the paper proof. |
+| `radius_fisher_bound` | `Nonattainment` | Actual weighted-class scatter decomposition and bound, Cauchy equality rigidity, all-dimension support moments, explicit approaching projection parameters and score limit, and noise derivative algebra. Full product-geodesic exclusion remains the paper proof. |
+| `fixture_radius_moments` | `Nonattainment` | Actual weighted-class scatter decomposition and bound, Cauchy equality rigidity, all-dimension support moments, explicit approaching projection parameters and score limit, and noise derivative algebra. Full product-geodesic exclusion remains the paper proof. |
+| `escaping_projection_parameter` | `Nonattainment` | Actual weighted-class scatter decomposition and bound, Cauchy equality rigidity, all-dimension support moments, explicit approaching projection parameters and score limit, and noise derivative algebra. Full product-geodesic exclusion remains the paper proof. |
+| `escaping_score_identity` | `Nonattainment` | Actual weighted-class scatter decomposition and bound, Cauchy equality rigidity, all-dimension support moments, explicit approaching projection parameters and score limit, and noise derivative algebra. Full product-geodesic exclusion remains the paper proof. |
+| `escaping_score_gap` | `Nonattainment` | Actual weighted-class scatter decomposition and bound, Cauchy equality rigidity, all-dimension support moments, explicit approaching projection parameters and score limit, and noise derivative algebra. Full product-geodesic exclusion remains the paper proof. |
+| `escaping_score_tendsto` | `Nonattainment` | Actual weighted-class scatter decomposition and bound, Cauchy equality rigidity, all-dimension support moments, explicit approaching projection parameters and score limit, and noise derivative algebra. Full product-geodesic exclusion remains the paper proof. |
+| `opposite_noise_forces_zero_velocity` | `Nonattainment` | Actual weighted-class scatter decomposition and bound, Cauchy equality rigidity, all-dimension support moments, explicit approaching projection parameters and score limit, and noise derivative algebra. Full product-geodesic exclusion remains the paper proof. |
 
 ## Explicit boundaries
 
-The scalar and certificate statements use actual finite observations. The full real-tree carrier-cover theorem, CAT(0) nested-projection argument, QP attainment and KKT necessity, rational-solution existence, bit-complexity analysis, divergent-score limit, sorted cell-cover construction and Python refinement are mathematical arguments or cited dependencies in the paper; they are not hidden Lean axioms and are not claimed formalized. `finite_cover_certificate` takes a finite covering contract and genuine local certificates, then proves the global score bound. It does not assume a global minimizing conclusion.
+The new global theorem applies to the original finite vector-attribute source model for algebraic inputs. Its Lean development proves the actual distance/minimum and projection formulas correct once finite geodesic-chain realization is supplied, along with the chain lower bound. The paper proves that realization by convex cell intersections. It also proves properness, PCA trimming and continuity, and uses classical effective real quantifier elimination and algebraic sampling. No custom QE oracle axiom is introduced. Compiler syntax, prefix transformation, bit complexity and backend correctness are not Lean claims.
+
+The nonattainment targets use the actual weighted within-class scatters and verify the radius moments for every dimension; they are not merely a numerical upper bound. Cauchy equality rigidity, explicit projection parameters, score gap/limit and the paired derivative algebra are included. The passage from projection equality to first derivatives on product-geodesic legs, and the global geometric impossibility of the equality statistic, remain the manuscript proof.
+
+The earlier real-tree result retains its stated geometric carrier-cover, sorted-cell-cover, QP existence/necessity, rationality and executable-refinement boundaries. `finite_cover_certificate` requires genuine local certificates and an explicit finite covering contract, rather than assuming a global optimizing conclusion.

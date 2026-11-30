@@ -22,6 +22,8 @@ Lean is pinned at `v4.37.0-rc1`; Mathlib revision is `31ce06eaadf4a200c0e1407c5f
 
 Exact reference-code checks; independent mathematical/source review; deterministic definition/signature/standalone-proof synchronization; no-hole/custom-axiom source scan; official metadata schema validation. The paper's formal-scope table and metadata identify every remaining geometric, optimization-existence and code-refinement dependency.
 
+The revised package includes global polyhedral PCA/LDA formulas and a finite-unattained BHV LDA example. The global exact algorithm uses classical real quantifier elimination and algebraic sampling. The shipped compiler exports Redlog/Wolfram inputs; no external QE backend execution or practical global runtime is claimed. Its geometric realization and classical elimination bridges are mathematical paper dependencies, not hidden Lean axioms.
+
 ## Required before claiming formal acceptance
 
 Run `lake build`; the executable axiom audit; and the default sandboxed Comparator with NanoDa. Inspect actual axiom dependencies against the allowlist in the comparator. No result here has yet been elaborated or kernel checked. Challenge placeholders are deliberate and excluded from development proof-hole counts.

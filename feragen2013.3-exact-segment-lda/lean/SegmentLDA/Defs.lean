@@ -106,4 +106,36 @@ def Compatible (a b t : ℝ) : Role → Prop
 def starDistance (ray ray' : ℕ) (r r' : ℝ) : ℝ :=
   if ray = ray' then |r - r'| else r + r'
 
+/-- The polynomial path formula is minimized over all its chain witnesses. -/
+def DistanceGraph {X : Type*} (path : X → X → ℝ → Prop)
+    (a b : X) (r : ℝ) : Prop :=
+  path a b r ∧ ∀ s, path a b s → r ≤ s
+
+def OnMetricSegment {X : Type*} (d : X → X → ℝ) (a b z : X) : Prop :=
+  d a z + d z b = d a b
+
+def MetricProjection {X : Type*} (d : X → X → ℝ) (a b x z : X) : Prop :=
+  OnMetricSegment d a b z ∧
+    ∀ w, OnMetricSegment d a b w → d x z ≤ d x w
+
+/-- The actual distance/minimum formula used by the global compiler. -/
+def ProjectionGraph {X : Type*} (path : X → X → ℝ → Prop)
+    (a b x z : X) : Prop :=
+  ∃ L t u r : ℝ,
+    DistanceGraph path a b L ∧ DistanceGraph path a z t ∧
+    DistanceGraph path z b u ∧ DistanceGraph path x z r ∧ t + u = L ∧
+    ¬ ∃ (w : X) (e f h : ℝ), DistanceGraph path a w e ∧
+      DistanceGraph path w b f ∧ DistanceGraph path x w h ∧
+      e + f = L ∧ h < r
+
+/-- First-order characterization of a finite supremum, including nonattainment. -/
+def SupremumFormula (S : ℝ → Prop) (u : ℝ) : Prop :=
+  (∀ r, S r → r ≤ u) ∧
+    ∀ ε, 0 < ε → ∃ r, S r ∧ u - ε < r
+
+def EmptyScore (S : ℝ → Prop) : Prop := ∀ r, ¬ S r
+def UnboundedScore (S : ℝ → Prop) : Prop := ∀ b, ∃ r, S r ∧ b < r
+def AttainedScore (S : ℝ → Prop) : Prop := ∃ u, SupremumFormula S u ∧ S u
+def UnattainedScore (S : ℝ → Prop) : Prop := ∃ u, SupremumFormula S u ∧ ¬ S u
+
 end SegmentLDA

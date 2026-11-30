@@ -9,14 +9,14 @@
 \newcommand{\Q}{\mathbb Q}
 \newcommand{\clamp}{\operatorname{clip}}
 \newcommand{\hull}{\operatorname{hull}}
-\title{Exact continuous-endpoint discriminant segments:\\ rational optimization and a sharp overlap bound}
+\title{Exact PCA and discriminant segments in polyhedral tree spaces:\\ global algorithms, nonattainment, and rational special cases}
 \author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex (GPT-6 Astra Pro)}
 \emergencystretch=2em
 \date{29 November 2026\quad---\quad Status: Partial}
 \begin{document}
 \maketitle
 \begin{abstract}
-Feragen et al. define a discriminant geodesic by maximizing squared separation of projected class means divided by the sum of their unnormalized scatters. Their implementation samples endpoints. We give an exact rational endpoint optimizer on any prescribed geodesic when its projection coordinates are supplied as rationals, and a finite global algorithm when the ambient metric space is a real tree. Clipping regions reduce to convex quadratic programs in three variables; singular programs and zero scatters are included. For intersecting class hulls, every defined score is at most $2-1/m-1/n$, sharply for class sizes $m,n$. Disjoint hulls are exactly the cases admitting distinct zero-scatter projections. These results are a partial answer to catalogue question \texttt{feragen2013.3}: unrestricted optimization in the original, higher-dimensional anatomical tree-space remains open. The accompanying Lean draft proves the scalar bounds and algebraic certificate mechanism. Geometric reduction and classical quadratic-program attainment are explicitly identified mathematical dependencies, not claimed kernel-verified results.
+Feragen et al. ask for exact algorithms for segment PCA and LDA in anatomical tree-space. We give a finite polynomial-formula reduction for every explicitly listed finite polyhedral CAT(0) space, including their vector-attribute model. Classical real quantifier elimination returns global PCA minimizers and distinguishes empty, unbounded, attained finite and unattained finite LDA score sets. Endpoints are unrestricted. The reduction has three quantifier blocks and degree at most three for rational inputs, yielding a singly exponential bound in the explicit input description, with no practical global runtime claim. We also construct rational data in the full four-taxon BHV space with pendant coordinates whose LDA supremum is finite, positive and unattained. For real trees, a faster exact rational algorithm uses three-variable convex quadratic programs and a sharp class-hull overlap bound. The original algorithm-existence objectives are addressed under algebraic input; practical scaling and the broader choice of statistical definitions remain open. Lean supplies source-reviewed uncompiled drafts for the algebraic, formula-semantic and certificate claims. Geometric and classical elimination dependencies are stated explicitly; no kernel verification is claimed.
 \end{abstract}
 
 \section{Question, objective, and exact scope}
@@ -28,7 +28,11 @@ Feragen et al.~\cite{feragen} use a CAT(0) generalization of BHV tree-space with
 \]
 where the scalar coordinates parameterize metric projections onto $\Gamma$ by arc length. We keep this unnormalized scatter convention. Write the numerator as $N$ and the denominator as $D$. The original real-valued objective is defined only for $D>0$. We report $D=0<N$ as a \emph{perfect-separation certificate}, not as a value of real division by zero. The case $D=N=0$ carries no discriminant information. The source already discusses maximal data piling; we do not claim this degeneracy is new~\cite{ahn}.
 
-There are two distinct applications. First, in the source CAT(0) space, choose any finite collection of carrier geodesics, compute the data projections once, and optimize over all their subsegments exactly. Second, if the ambient space is any real tree, finitely many observed-point carriers cover every informative segment. The latter is a global result for arbitrary sample size and arbitrary finite hull shape. It is not a global higher-dimensional BHV or anatomical-tree-space algorithm.
+We first remove the carrier restriction entirely by reducing the full source problem to exact real algebraic computation. A counterexample then shows why the LDA output must distinguish a supremum from a maximizing segment. The later rational quadratic-program algorithm is a substantially cheaper special case for real trees; it also refines any prescribed geodesic when rational projection coordinates are supplied. The catalogue question additionally asks how these statistics should ideally be defined. We retain \emph{Partial} status for that broader modelling request and practical implementation, while stating precisely the global algorithmic result.
+
+\input{docs/global_theory.tex}
+
+\section{A tractable exact algorithm on real trees}
 
 \begin{theorem}[Exact metric-tree optimization]\label{thm:main}
 Let two nonempty finite labelled samples, of total size $M=m+n$, lie in a real tree, and suppose their pairwise distances are rational. There is a finite exact algorithm which returns one of the following:
@@ -40,7 +44,7 @@ Let two nonempty finite labelled samples, of total size $M=m+n$, lie in a real t
 The algorithm uses $O(M^4)$ convex quadratic programs in three variables with at most six inequalities and one equality. With prefix moments, the supplied implementation uses $O(M^4\log M)$ scalar operations outside these constant-size programs. Exact rational active-set solving also has polynomial bit complexity, since its systems have bounded dimension. The corresponding carrier algorithm uses $O(M^2)$ programs per prescribed carrier, after its projection coordinates are supplied as rational numbers. Exact projection in the original higher-dimensional source space is a separate obligation.
 \end{theorem}
 
-The remainder proves the reductions and supplies a complete finite active-set procedure. The implementation is reference code; its refinement to the Lean definitions is not a formal claim.
+The following sections prove this specialized reduction and supply a complete finite active-set procedure. The implementation is reference code; its refinement to the Lean definitions is not a formal claim.
 
 \section{From continuous endpoints to rational quadratic programs}
 Fix one carrier, with projected coordinates $t_1,\ldots,t_M$. For a subsegment $[a,b]$, $a\le b$, put
@@ -165,6 +169,8 @@ For $A=(4,8,9)$ and $B=(2,5,8)$, the best score over all pairs of observed coord
 \]
 Here $\ell^Tw_*=1$, $Qw_*=(21/4)\ell$, and all multipliers $\mu$ vanish, so $q=21/4$. For the recovered unscaled coordinates, $N=16/81$ and $D=28/27$. The complete cell enumeration certifies that no other cell is better; the displayed certificate alone certifies only its own cell.
 
+\input{docs/nonattainment_theory.tex}
+
 \section{Formal correspondence and validation}
 The Lean development is an \emph{uncompiled, source-reviewed draft}. There are no admitted proofs or new axioms in the library or Solution; the independent Challenge intentionally replaces target proofs by placeholders. No kernel, Comparator, NanoDa, executable axiom audit or Palomar submission has been run. Definitions, target signatures and proof replay are synchronized by scripts.
 
@@ -173,6 +179,9 @@ The Lean development is an \emph{uncompiled, source-reviewed draft}. There are n
 \toprule
 Paper component & Lean coverage and precise boundary \\
 \midrule
+Global formulas & \texttt{selector\_binary}, \texttt{selector\_exists}, \texttt{chain\_length\_lower\_bound}, \texttt{distance\_graph\_iff}, \texttt{projection\_graph\_iff}, \texttt{strict\_ratio\_equation}. Chain realization is an explicit geometric interface, proved by finite-cell geometry in the paper. No QE oracle is introduced as a Lean axiom. \\
+Global output and PCA existence & \texttt{supremum\_formula\_iff}, \texttt{score\_outcomes\_exhaustive} and disjointness results; \texttt{projection\_restriction}, \texttt{projected\_sample\_radius}, \texttt{compact\_reduction\_minimizer}. Properness, geodesic segment geometry, continuity, effective QE/sampling, complexity and compiler refinement are paper or cited arguments. \\
+Theorem~\ref{thm:nonattainment} & \texttt{radius\_fisher\_bound} uses actual class multiplicities and within-class scatters; \texttt{fixture\_radius\_moments} checks their moments for every $d$. \texttt{regression\_equality\_rigid}, exact projection-parameter, score, gap and limit lemmas, and \texttt{opposite\_noise\_forces\_zero\_velocity} cover the algebra. Product-geodesic geometry and its first-derivative exclusion remain the paper proof. \\
 Scalar clipping, (3) & \texttt{regime\_coverage}, \texttt{regime\_exact}, \texttt{mean\_rows}, \texttt{scatter\_rows}, \texttt{contrast\_rows}, \texttt{combined\_quadratic}. Actual sample definitions are used. \\
 Proposition~\ref{prop:qp} algebra & \texttt{cell\_scale\_positive}, \texttt{recover\_cell}, scaling and normalization lemmas. Classical QP attainment and rational optimizer existence remain cited mathematical dependencies. \\
 Proposition~\ref{prop:cert} soundness & \texttt{stationarity\_of\_coordinates}, \texttt{certificate\_minimizes}, \texttt{normalized\_ratio\_bound}, \texttt{clipped\_sample\_certificate}. \texttt{finite\_cover\_certificate} transfers these checks through an explicit finite covering contract. KKT necessity, constructing the sorted covering contract and active-set completeness are paper arguments; no minimizing conclusion is assumed in certificate soundness. \\
@@ -184,16 +193,18 @@ Theorem~\ref{thm:main} & Algebraic certificate and projection-coordinate identit
 \end{tabularx}
 \end{center}
 
-The exact Python regressions pass 2,454 checks: cell moments versus direct centering; the interior-endpoint fixture; sharpness including singleton classes; graph-derived tree metrics and independent path gates; endpoint grids as implementation regressions; deliberately corrupted KKT certificates; duplicate observations; finite, unbounded and empty-domain cases. Finite grids support implementation review and are not the proof of global optimality.
+The specialized exact Python regressions pass 2,454 checks: cell moments versus direct centering; the interior-endpoint fixture; sharpness including singleton classes; graph-derived tree metrics and independent path gates; endpoint grids as implementation regressions; deliberately corrupted KKT certificates; duplicate observations; finite, unbounded and empty-domain cases. The global compiler has 132 additional exact structural and chain checks. The independent nonattainment script checks 56 arbitrary scalar statistics, 20 escaping segments and 1,400 exact projection certificates in dimensions $1,2,4,7$. Finite grids and finite-domain logical regressions support implementation review and are not proofs of real quantifier elimination or global optimality. The product-geodesic exclusion is a paper argument.
 
 \section{Prior work and remaining work}
-The source objective and data-piling caveat are due to Feragen et al.; the relevant high-dimensional discriminant phenomenon is studied by Ahn--Marron~\cite{ahn}. Polyhedral quadratic attainment, rational QP solving, KKT conditions, Gaussian and Fourier--Motzkin elimination, and Cauchy--Schwarz are classical. This draft combines them into a concrete continuous-endpoint reduction, with metric-tree global coverage and a sharp overlap characterization. Targeted searches found no earlier treatment of this exact metric-tree optimization; this is not an exhaustive novelty certification.
+The source objectives and data-piling caveat are due to Feragen et al.; the relevant high-dimensional discriminant phenomenon is studied by Ahn--Marron~\cite{ahn}. Polyhedral quadratic attainment, rational QP solving, KKT conditions, Gaussian and Fourier--Motzkin elimination, Cauchy--Schwarz, effective real quantifier elimination and algebraic sampling are classical. Owen--Provan already compute BHV geodesics in polynomial time~\cite{owen}. Lin et al.~\cite{lin} already use quantifier elimination in tree-space convexity, so applying that technology in this field is not itself new. Sommer--Lauze--Nielsen's ``exact PGA'' concerns numerical nonlinear manifold optimization~\cite{sommer}; the word ``exact'' there does not establish the global algebraic decision result proved here. Feragen--Nye's survey describes the dataset-restricted and later stochastic endpoint searches~\cite{strat}.
+
+The new work claimed here is the explicit uniform global PCA/LDA reduction, including strict-domain output classification and its finite polynomial encoding; the concrete finite-unattained Fisher example in a full BHV space; and the tractable metric-tree specialization with its sharp overlap structure. Targeted primary-source searches through 29 November 2026 found no earlier treatment supplying those results. This is not an exhaustive novelty certification, and the general exact algorithm is an application of established elimination machinery rather than a new elimination method.
 
 Repository searches exclude the existing PC1/open-book work in PR \#246 and geometric-projection counterexample in PR \#77. No previous question directory or PR for \texttt{feragen2013.3} was found in the reviewed repository snapshot. The shared selection log records other exclusions and literature-resolved directions.
 
-Remaining tasks are exact optimization over unrestricted geodesic carriers in the original higher-dimensional source space; practical large-sample acceleration; a complete formalization of the geometric and QP existence dependencies; Lean elaboration and kernel checking; and independent human mathematical and novelty review. This Partial package does not settle general anatomical-tree-space PCA or LDA.
+The global algorithm-existence task for the stated PCA and strict LDA objectives is resolved by Theorem~\ref{thm:global} for finite algebraic source inputs. What remains is practical scaling in the number of taxa and observations, sharper complexity or hardness bounds, broader principles for choosing statistical objectives and regularization, a complete formalization of geometry/QP/QE dependencies, Lean elaboration and kernel checking, and independent human mathematical and priority review. The finite-unattained example shows that existence of an LDA argmax must not be built into the desired output specification.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \bibitem{feragen} A.~Feragen, M.~Owen, J.~Petersen, M.~M.~W.~Wille, L.~H.~Thomsen, A.~Dirksen and M.~de Bruijne.
 Tree-space statistics and approximations for large-scale analysis of anatomical trees.
 \emph{IPMI 2013}, LNCS 7917, 74--85.
@@ -210,5 +221,24 @@ Minimization of quadratic functions on convex sets without asymptotes.
 \bibitem{cgal} K.~Fischer, B.~G\"artner, S.~Sch\"onherr and F.~Wessendorp.
 \emph{CGAL Linear and Quadratic Programming Solver}, user manual.
 \url{https://doc.cgal.org/latest/QP_solver/index.html}. Exact rational solutions and independently checkable certificates.
+\bibitem{bhv} L.~J.~Billera, S.~P.~Holmes and K.~Vogtmann. Geometry of the space of phylogenetic trees.
+\emph{Advances in Applied Mathematics} 27 (2001), 733--767.
+\href{https://doi.org/10.1006/aama.2001.0759}{doi:10.1006/aama.2001.0759}.
+\bibitem{owen} M.~Owen and J.~S.~Provan. A fast algorithm for computing geodesic distances in tree space.
+\emph{IEEE/ACM Transactions on Computational Biology and Bioinformatics} 8 (2011), 2--13.
+\url{https://arxiv.org/abs/0907.3942}.
+\bibitem{lin} B.~Lin, B.~Sturmfels, X.~Tang and R.~Yoshida. Convexity in tree spaces.
+\emph{SIAM Journal on Discrete Mathematics} 31 (2017), 2015--2038, especially Example 12.
+\url{https://arxiv.org/abs/1510.08797}.
+\bibitem{basu} S.~Basu. Algorithms in real algebraic geometry: a survey. Theorem 2.27 and Sections 2.2, 2.5.
+\url{https://www.math.purdue.edu/~sbasu/raag_survey2011_final-sep4-2014.pdf}.
+\bibitem{bpr} S.~Basu, R.~Pollack and M.-F.~Roy. \emph{Algorithms in Real Algebraic Geometry}, second edition. Springer, 2006.
+\href{https://doi.org/10.1007/3-540-33099-2}{doi:10.1007/3-540-33099-2}.
+\bibitem{redlog} Redlog. \emph{Real quantifier elimination, rlqe service documentation}.
+\url{https://www.redlog.eu/documentation/service.php?key=rlqe}. CAD fallback must remain enabled.
+\bibitem{sommer} S.~Sommer, F.~Lauze and M.~Nielsen. Optimization over geodesics for exact principal geodesic analysis.
+\url{https://arxiv.org/abs/1008.1902}.
+\bibitem{strat} A.~Feragen and T.~Nye. Statistics on stratified spaces. Author manuscript, 2019, Section 1.3.2.
+\url{https://www2.compute.dtu.dk/~afhar/papers/strat_stat.pdf}.
 \end{thebibliography}
 \end{document}

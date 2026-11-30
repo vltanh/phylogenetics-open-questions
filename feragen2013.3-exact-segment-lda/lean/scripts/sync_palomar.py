@@ -3,7 +3,7 @@
 from pathlib import Path
 import json,re,sys
 ROOT=Path(__file__).resolve().parents[1]
-MODULES=['Algebra','Certificates','Bounds','Degeneracy','Reduction','Fixture','GlobalCertificate']
+MODULES=['Algebra','Certificates','Bounds','Degeneracy','Reduction','Fixture','GlobalCertificate','PolyhedralSemantics','Nonattainment']
 EXCLUDE={'linear_split','positive_normalization','negative_normalization','mean_const','scatter_const','dot3_scaled','dot3_sub','mean_scaled','scatter_scaled','exists_normalization','interior_endpoint_improvement'}
 
 def body(s):
@@ -14,7 +14,7 @@ def collect():
     for name in MODULES:
         s=(ROOT/'SegmentLDA'/f'{name}.lean').read_text()
         b=body(s); proofs.append(b)
-        for match in re.finditer(r'(?m)^ theorem (\w+)',b):
+        for match in re.finditer(r'(?m)^[ \t]*theorem (\w+)',b):
             target=match.group(1)
             start=match.start(); end=b.index(':= by',start)
             if target not in EXCLUDE:
