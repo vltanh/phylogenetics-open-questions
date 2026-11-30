@@ -1,0 +1,181 @@
+import CertifiedInformation.Moments
+
+namespace CertifiedInformation
+open Finset Filter Topology
+
+theorem row_information_bounds {θ : ℝ} (hθ : 0 < θ) (d s : ℕ) :
+    0 ≤ siteRow θ d s ∧ siteRow θ d s ≤ jointRow θ d s ∧
+      jointRow θ d s ≤ envelope θ d s := by
+  have hc := C_nonneg hθ d
+  have hu : 0 ≤ (s : ℝ)/θ := by positivity
+  have hm := joint_marginal θ d s
+  refine ⟨fisher_nonneg (sites_bracket hθ d s).1, ?_, ?_⟩
+  · have hcon := fisher_coarsening (range (d+2)) (joint θ d s)
+      (fun k hk => (joint_bracket hθ d s k).1)
+      (fun k hk hp => slope_zero (joint_bracket hθ d s k) hp)
+    simpa only [← hm, jetSum, jointRow, siteRow] using hcon
+  · have hsum := sum_le_sum (fun k (hk : k ∈ range (d+2)) =>
+      bracket_fisher hc hu (joint_bracket hθ d s k))
+    have hp := congrArg Prod.fst hm
+    dsimp [jetSum] at hp
+    simpa only [jointRow, ← sum_mul, hp, envelope, div_pow] using hsum
+
+theorem gain_row_bounds {θ : ℝ} (hθ : 0 < θ) (d s : ℕ) :
+    0 ≤ gainRow θ d s ∧ gainRow θ d s ≤ envelope θ d s := by
+  rcases row_information_bounds hθ d s with ⟨h0,h1,h2⟩
+  dsimp [gainRow]
+  constructor <;> linarith
+
+theorem error_nonneg {θ z : ℝ} (h : admissible θ z) (d M : ℕ) :
+    0 ≤ errorBound θ z d M := by
+  have hG := (budget_nonneg h d).1
+  have hV := (budget_nonneg h d).2.2.1
+  have hz : 0 < z := by linarith [h.2.1]
+  dsimp [errorBound, tailConstant]
+  positivity
+
+theorem partialInfo_mono {a : ℕ → ℝ} (ha : ∀ s, 0 ≤ a s) :
+    Monotone (partialInfo a) := by
+  intro M N hMN
+  apply sum_le_sum_of_subset_of_nonneg (range_mono (by omega))
+  intro s hs hnot
+  exact ha s
+
+theorem finite_certificate {θ z : ℝ} (h : admissible θ z) (d M N : ℕ)
+    (a : ℕ → ℝ) (ha : ∀ s, 0 ≤ a s) (hb : ∀ s, a s ≤ envelope θ d s) :
+    partialInfo a N ≤ partialInfo a M + errorBound θ z d M := by
+  by_cases hNM : N ≤ M
+  · have hm := partialInfo_mono ha hNM
+    linarith [error_nonneg h d M]
+  have hMN : M+1 ≤ N+1 := by omega
+  have heq : (range (N+1)).filter (fun s => M < s) = Ico (M+1) (N+1) := by
+    ext s
+    simp only [mem_filter, mem_range, mem_Ico]
+    omega
+  have ht := tail_envelope_bound h d M N
+  rw [heq] at ht
+  have hsum : (∑ s ∈ Ico (M+1) (N+1), a s) ≤
+      ∑ s ∈ Ico (M+1) (N+1), envelope θ d s :=
+    sum_le_sum (fun s hs => hb s)
+  have hid := sum_range_add_sum_Ico a hMN
+  dsimp [partialInfo]
+  linarith
+
+/-- Main finite-to-infinite certificate. The envelope was proved from the
+actual count recurrence in `Recurrence` and `Moments`, not assumed. -/
+theorem information_interval {θ z : ℝ} (h : admissible θ z) (d M : ℕ)
+    (a : ℕ → ℝ) (ha : ∀ s, 0 ≤ a s) (hb : ∀ s, a s ≤ envelope θ d s) :
+    partialInfo a M ≤ fullInfo a ∧
+      fullInfo a ≤ partialInfo a M + errorBound θ z d M := by
+  have hne : (Set.range (partialInfo a)).Nonempty := ⟨_, ⟨0,rfl⟩⟩
+  have hbounded : BddAbove (Set.range (partialInfo a)) := by
+    refine ⟨partialInfo a 0 + errorBound θ z d 0, ?_⟩
+    rintro x ⟨N,rfl⟩
+    exact finite_certificate h d 0 N a ha hb
+  constructor
+  · exact le_csSup hbounded ⟨M,rfl⟩
+  · apply csSup_le hne
+    rintro x ⟨N,rfl⟩
+    exact finite_certificate h d M N a ha hb
+
+theorem error_tends_to_zero {θ z : ℝ} (h : admissible θ z) (d : ℕ) :
+    Tendsto (fun M => errorBound θ z d M) atTop (𝓝 0) := by
+  have hz : 0 < z := by linarith [h.2.1]
+  have hr0 : 0 ≤ 1/z := by positivity
+  have hr1 : 1/z < 1 := (div_lt_one hz).2 h.2.1
+  have ht := (tendsto_pow_atTop_nhds_zero_of_lt_one hr0 hr1).const_mul
+    (tailConstant θ z d / z)
+  simpa only [errorBound, pow_succ, div_eq_mul_inv, inv_mul, inv_pow,
+    one_mul, mul_assoc, mul_comm, mul_left_comm, mul_zero] using ht
+
+theorem partialInfo_tendsto {θ z : ℝ} (h : admissible θ z) (d : ℕ)
+    (a : ℕ → ℝ) (ha : ∀ s, 0 ≤ a s) (hb : ∀ s, a s ≤ envelope θ d s) :
+    Tendsto (partialInfo a) atTop (𝓝 (fullInfo a)) := by
+  have hlo : Tendsto (fun M => fullInfo a - errorBound θ z d M) atTop (𝓝 (fullInfo a)) := by
+    simpa using tendsto_const_nhds.sub (error_tends_to_zero h d)
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le hlo tendsto_const_nhds
+  · intro M; linarith [(information_interval h d M a ha hb).2]
+  · intro M; exact (information_interval h d M a ha hb).1
+
+theorem joint_information_interval {θ z : ℝ} (h : admissible θ z) (d M : ℕ) :
+    partialInfo (jointRow θ d) M ≤ fullInfo (jointRow θ d) ∧
+    fullInfo (jointRow θ d) ≤ partialInfo (jointRow θ d) M + errorBound θ z d M := by
+  apply information_interval h d M
+  · intro s
+    have hr := row_information_bounds h.1 d s
+    linarith [hr.1,hr.2.1]
+  · intro s; exact (row_information_bounds h.1 d s).2.2
+
+theorem site_information_interval {θ z : ℝ} (h : admissible θ z) (d M : ℕ) :
+    partialInfo (siteRow θ d) M ≤ fullInfo (siteRow θ d) ∧
+    fullInfo (siteRow θ d) ≤ partialInfo (siteRow θ d) M + errorBound θ z d M := by
+  apply information_interval h d M
+  · intro s; exact (row_information_bounds h.1 d s).1
+  · intro s
+    exact (row_information_bounds h.1 d s).2.1.trans (row_information_bounds h.1 d s).2.2
+
+theorem gain_identity {θ z : ℝ} (h : admissible θ z) (d : ℕ) :
+    fullInfo (gainRow θ d) = fullInfo (jointRow θ d) - fullInfo (siteRow θ d) := by
+  have hj0 : ∀ s, 0 ≤ jointRow θ d s := fun s =>
+    (row_information_bounds h.1 d s).1.trans (row_information_bounds h.1 d s).2.1
+  have hjb : ∀ s, jointRow θ d s ≤ envelope θ d s := fun s =>
+    (row_information_bounds h.1 d s).2.2
+  have hs0 : ∀ s, 0 ≤ siteRow θ d s := fun s => (row_information_bounds h.1 d s).1
+  have hsb : ∀ s, siteRow θ d s ≤ envelope θ d s := fun s =>
+    (row_information_bounds h.1 d s).2.1.trans (hjb s)
+  have hj := partialInfo_tendsto h d (jointRow θ d) hj0 hjb
+  have hs := partialInfo_tendsto h d (siteRow θ d) hs0 hsb
+  have hg := partialInfo_tendsto h d (gainRow θ d)
+    (fun s => (gain_row_bounds h.1 d s).1) (fun s => (gain_row_bounds h.1 d s).2)
+  have heq : partialInfo (gainRow θ d) =
+      fun M => partialInfo (jointRow θ d) M - partialInfo (siteRow θ d) M := by
+    funext M
+    simp only [partialInfo, gainRow, sum_sub_distrib]
+  rw [heq] at hg
+  exact tendsto_nhds_unique hg (hj.sub hs)
+
+/-- Certified extra expected Fisher information from retaining allele count. -/
+theorem certified_gain {θ z : ℝ} (h : admissible θ z) (d M : ℕ) :
+    partialInfo (gainRow θ d) M ≤ fullInfo (jointRow θ d) - fullInfo (siteRow θ d) ∧
+    fullInfo (jointRow θ d) - fullInfo (siteRow θ d) ≤
+      partialInfo (gainRow θ d) M + errorBound θ z d M := by
+  rw [← gain_identity h d]
+  exact information_interval h d M (gainRow θ d)
+    (fun s => (gain_row_bounds h.1 d s).1) (fun s => (gain_row_bounds h.1 d s).2)
+
+theorem baseline_interval {θ z : ℝ} (h : admissible θ z) (d M : ℕ) (b : ℝ) :
+    partialInfo (jointRow θ d) M - b ≤ fullInfo (jointRow θ d) - b ∧
+    fullInfo (jointRow θ d) - b ≤
+      partialInfo (jointRow θ d) M + errorBound θ z d M - b := by
+  have hi := joint_information_interval h d M
+  constructor <;> linarith [hi.1,hi.2]
+
+def threeLower (θ : ℝ) : ℝ :=
+  4*θ^2*(3*θ+4)^2 /
+    ((θ+1)^4*(θ+2)*(3*θ^2+9*θ+7)*(5*θ^2+17*θ+15)*(2*θ+3))
+
+theorem three_row_formula {θ : ℝ} (hθ : 0 < θ) :
+    gainRow θ 2 2 = threeLower θ := by
+  have h1 : θ+1 ≠ 0 := ne_of_gt (by positivity)
+  have h2 : θ+2 ≠ 0 := ne_of_gt (by positivity)
+  have h3 : 3*θ^2+9*θ+7 ≠ 0 := ne_of_gt (by positivity)
+  have h4 : 5*θ^2+17*θ+15 ≠ 0 := ne_of_gt (by positivity)
+  have h5 : 2*θ+3 ≠ 0 := ne_of_gt (by positivity)
+  norm_num [gainRow, jointRow, siteRow, joint, sites, jointF, siteF, fisher,
+    mutation, coalescence, active, both, jadd, jmul, jmix, jscale, jone, jzero,
+    threeLower, sum_range_succ]
+  field_simp [ne_of_gt hθ, h1, h2, h3, h4, h5]
+  ring
+
+theorem three_strict_gain {θ z : ℝ} (h : admissible θ z) :
+    0 < threeLower θ ∧ threeLower θ ≤
+      fullInfo (jointRow θ 2) - fullInfo (siteRow θ 2) := by
+  have hθ := h.1
+  constructor
+  · unfold threeLower; positivity
+  · have hsum : gainRow θ 2 2 ≤ partialInfo (gainRow θ 2) 2 := by
+      exact single_le_sum (fun s hs => (gain_row_bounds h.1 2 s).1) (by simp)
+    rw [three_row_formula h.1] at hsum
+    exact hsum.trans (certified_gain h 2 2).1
+
+end CertifiedInformation
