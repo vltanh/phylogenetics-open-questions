@@ -1,5 +1,7 @@
 # Symmetry forces refinement of gene-tree means
 
+**Result status: Partial.** This package does not settle the full original question. The unrestricted population refinement conjecture remains open. See [STATUS.md](STATUS.md).
+
 A partial answer to **`miller2015.6`**, Miller–Owen–Provan's 2015 question about whether the species tree refines the BHV Fréchet mean of its gene trees.
 
 ## Result
