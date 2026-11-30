@@ -38,6 +38,13 @@ Checked on 2026-11-29 for catalogue question `allman2017-statistically.1`.
   693–721. The first-order centered correlation is not a proposed new result;
   this draft focuses on exact overlapping two-mer cancellation and its joint inverse.
 
+- Xue–Legried–Fan, arXiv:2410.09620v2 (2024),
+  https://arxiv.org/abs/2410.09620, already establish joint TKF91 identifiability.
+  Theorems 2–3 use length and one-mer moments. This precludes a general novelty
+  claim for joint indel-rate identification. Our bounded channel, randomized
+  ancestor, independent branch parameters and particular shared-gap statistic
+  are distinct; no direct subsumption was found.
+
 ## Routes considered and scope decisions
 
 1. Start from centered tensor products of the full k-mer vector. These cancel
@@ -48,18 +55,21 @@ Checked on 2026-11-29 for catalogue question `allman2017-statistically.1`.
    supports the same local mechanism, but a complete countable-probability Lean
    bridge would exceed the first package. The main theorem was narrowed to an
    exact finite Bernoulli channel instead of assuming the desired expectation.
-3. Consider two leaves below a hidden ancestor. Their homologous windows can
-   skip ancestral sites deleted in both lineages; that changes the formula.
-   An ancestor–descendant formula must not be used for that setting without a
-   new proof. No such extension is claimed here.
+3. The initial package stopped at an observed ancestor. The extension now proves
+   the full two-leaf finite law, including arbitrary shared deletion gaps, and
+   characterizes all selected-moment indel labelings. Adding observed length
+   variances identifies the shared-gap factor. Three independent leaves resolve
+   the two-leaf ambiguity and identify all nine branch parameters when the
+   insertion-free probabilities and substitution correlations are positive.
+   The ancestral sequence is hidden; its length is prescribed.
 4. Avoid direct claim of long-sequence consistency. Replicated independent
    fixed-length loci are a different observation regime. The package supplies
    an estimator prototype but no concentration or efficiency theorem.
 
 ## Remaining mathematical questions
 
-- Derive and formalize the exact two-leaf finite-length law, including shared
-  deletions and the hidden ancestral length.
+- Infer an unknown ancestral length. The exact two-leaf finite-length law and
+  three-leaf parameter-identification theorem now cover a prescribed length.
 - Obtain an additive tree distance, or a precise identifiability obstruction,
   for a stationary reversible indel model such as TKF91.
 - Extend the full probability proof to geometric/other insertion counts and
@@ -78,7 +88,8 @@ submission, or acceptance is claimed.
 
 Independent review confirmed that the general-history conditional lemma must
 retain independence of the history from all letters and mutation multipliers;
-the paper states this explicitly. The formal descendant is its ordered set of
+the paper states this explicitly. Two independent leaf channels share only
+the ancestral letters, and all inserted signs are independent. The formal descendant is its ordered set of
 active slots, with adjacency excluding every intervening active slot. A separate
 Lean list/string refinement is outside this draft. The exact Python enumeration
 checks this representation against ordinary counts in emitted strings.

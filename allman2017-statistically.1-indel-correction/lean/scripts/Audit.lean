@@ -1,4 +1,4 @@
-import IndelMoments.Recovery
+import IndelMoments.Main
 
 #print axioms IndelMoments.walsh_orthogonality
 #print axioms IndelMoments.window_cross_moment
@@ -18,3 +18,24 @@ import IndelMoments.Recovery
 #print axioms IndelMoments.moments_feasible
 #print axioms IndelMoments.feasible_recovery
 #print axioms IndelMoments.feasible_iff_exists
+#print axioms IndelMoments.two_leaf_window_moment
+#print axioms IndelMoments.two_leaf_conditional_cross_moment
+#print axioms IndelMoments.two_leaf_conditional_two
+#print axioms IndelMoments.adjacent_originals_gap_iff
+#print axioms IndelMoments.history_adjacent_gap
+#print axioms IndelMoments.two_leaf_exact_one
+#print axioms IndelMoments.two_leaf_exact_two
+#print axioms IndelMoments.gap_polynomial_positive
+#print axioms IndelMoments.positive_triple_products_injective
+#print axioms IndelMoments.exact_length_second_moment
+#print axioms IndelMoments.exact_length_variance
+#print axioms IndelMoments.length_moments_unordered_iff
+#print axioms IndelMoments.length_observations_unordered_iff
+#print axioms IndelMoments.shared_gap_determined
+#print axioms IndelMoments.leaf_observation_invariants
+#print axioms IndelMoments.leaf_observation_equivalence
+#print axioms IndelMoments.nonboundary_label_classification
+#print axioms IndelMoments.correlation_product_recovered
+#print axioms IndelMoments.positive_correlation_factorization
+#print axioms IndelMoments.two_leaf_observational_collision
+#print axioms IndelMoments.three_leaf_star_identifiable

@@ -1,268 +1,369 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,hyperref,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,hyperref,microtype,longtable}
+\hypersetup{hidelinks}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\E}{\mathbb E}
-\newcommand{\F}{\mathcal F}
-\newcommand{\1}{\mathbf 1}
-\title{Exact count contrasts for a finite insertion--deletion channel}
+\newcommand{\Var}{\operatorname{Var}}
+\title{Hidden-ancestor indel parameters from overlapping count contrasts}
 \author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
 \date{November 29, 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-We give an exact correction based only on overlapping one- and two-mer counts
-for a Bernoulli insertion--deletion channel with symmetric substitutions.
-The ancestral sequence is observed and has independent uniform letters; each
-ancestral site is retained with probability $p$, substituted with correlation
-$\rho$, and preceded by one independent uniform inserted letter with probability
-$u$. A centered scalar contrast of the observed $k$-mer counts cancels every
-nonhomologous contribution after averaging over ancestral letters. In particular,
-three normalized observable moments are $a=p\rho$, $b=(p\rho)^2(1-u)$, and
-$r=p+u$. We characterize the full image of this moment map and invert it exactly
-for $p\rho>0$, including $u=1$. The proof is a finite sum argument and is accompanied
-by a reviewed, uncompiled Lean draft with an independent Palomar challenge.
-These are moment-identifiability and exact-expectation results for an observed
-ancestor--descendant channel. They do not establish consistency from a single
-increasing-length sequence or a complete estimator between two unobserved-ancestor
-leaves of a phylogenetic tree.
+For a finite Bernoulli insertion--deletion channel with symmetric substitutions,
+we prove that overlapping one- and two-mer count contrasts and sequence-length
+moments identify all nine branch parameters of a three-leaf star whose uniform
+ancestral sequence is hidden. The common ancestral length is prescribed. The
+proof derives exact finite two-leaf moments, including the contribution of
+ancestral sites deleted in both lineages. Length means and variances identify
+unordered survival/insertion pairs; second count moments label those roots.
+For two leaves we characterize the entire ambiguity: at most four indel
+labelings, each with a determined substitution-correlation product. A positive
+example shows that this ambiguity can change that product. Three leaves remove
+it whenever insertion-free probabilities and substitution correlations are
+positive. An observed-ancestor inverse is retained as a supporting result.
+All numbered statements have matching source-reviewed Lean proof drafts and
+independent Palomar targets. These are exact population-moment and parameter
+identifiability results. They do not establish general-tree reconstruction or
+consistency from a single increasing-length sequence.
 \end{abstract}
 
-\section{Question and relation to previous work}
+\section{Question and previous work}
 
-Allman, Rhodes, and Sullivant~\cite{ARS} derived corrections to Euclidean distances
-between $k$-mer count vectors for substitution-only evolution. Their discussion
-asks for rigorous corrections using an explicit indel model. This is catalogue
-question \texttt{allman2017-statistically.1}. Our statistic is a centered scalar
-contrast of the count vector, rather than their squared Euclidean distance.
-
-Hera, Medvedev, Koslicki, and Blanca~\cite{Hera25,Hera26} provide mutation-rate
-estimators for a different channel with geometric insertions. Their theoretical
-observables include numbers of ancestral spans with prescribed mutation histories;
-their implementation estimates those quantities from sequence data. Their
-2026 inversion also uses a nonuniform ancestral base composition. We use directly
-observable count contrasts and average over a uniform random ancestor. We restrict
-the primary inverse theorem to at most one inserted letter per ancestral site.
-The two results therefore have different models and observation regimes.
+Allman, Rhodes, and Sullivant~\cite{ARS} ask for theoretically justified
+alignment-free corrections under explicit insertion/deletion models, catalogue
+question \texttt{allman2017-statistically.1}. We use a scalar sign contrast of
+an overlapping $k$-mer count vector. The observation is directly computable
+from counts; it differs from the squared Euclidean count distance of~\cite{ARS}.
+Our main result addresses a hidden ancestral sequence and independent terminal
+channels on a three-leaf star. It remains a partial answer to the broader
+phylogenetic question.
 
 Daskalakis and Roch~\cite{DR} already use centered block correlations for
-alignment-free reconstruction under an indel model. Thus the first-order
-centered correlation principle is established. The proposed addition here is
-the exact overlapping two-mer cancellation and simultaneous parameter inverse
-for the stated finite channel.
+alignment-free reconstruction with indels. First-order centered correlations and
+Walsh orthogonality are established tools. Hera, Medvedev, Koslicki, and
+Blanca~\cite{Hera25,Hera26} already give mutation-rate estimators in a geometric
+insertion model. Their analysis starts with a known input sequence and counts
+ancestral spans with specified mutation histories; their 2026 inversion also uses
+nonuniform ancestral composition. Our finite Bernoulli insertion model,
+uniform random hidden ancestor, directly observed count contrasts, and
+replicated-locus population regime differ from those settings.
 
-Centered products and their cancellation are classical Walsh orthogonality.
-We claim no novelty for this elementary identity. The proposed contribution is its
-explicit use to obtain an exact count-only indel correction, with its entire feasible
-moment region and an exact finite-channel proof. The targeted source search did not
-find this particular correction. An exhaustive novelty assessment and human peer
-review have not occurred.
+Xue, Legried, and Fan~\cite{XLF} already prove joint identifiability of root
+sequence, phylogeny and mutation rates in a binary TKF91 model. Their construction
+uses three length moments for indel rates and ancestral length, then second-order
+one-mer moments for substitution. Thus neither joint identifiability nor finite
+moment inversion under indels is new in general. Their fixed unknown ancestor
+and continuous-time rate model differ from our uniformly random ancestor and
+independently parameterized finite Bernoulli branches. Their theorem does not
+directly imply the particular two-mer formula or ambiguity characterized here.
 
-\section{Channel and observables}
+The proposed addition is the exact overlapping two-mer shared-deletion formula,
+its complete two-leaf label ambiguity, and its resolution with three leaves.
+Targeted primary-source and repository searches did not identify the same result.
+No exhaustive priority certification or human peer review has occurred.
 
-The alphabet in the proof is $\{-1,+1\}$. Let $X_1,\ldots,X_m$ be independent
-uniform signs. Independently draw multipliers $E_i$ with
-$\Pr(E_i=+1)=(1+\rho)/2$, survival indicators $D_i$ with
-$\Pr(D_i=1)=p$, insertion indicators $B_i$ with $\Pr(B_i=1)=u$, and uniform signs
-$Z_i$. Assume $0\leq p,u\leq1$ and $0\leq\rho\leq1$.
-At site $i$, emit $Z_i$ if $B_i=1$, followed by $X_iE_i$ if $D_i=1$.
-Concatenating these outputs gives the descendant $Y$. Thus insertions survive
-regardless of whether the adjacent original is deleted. All elementary draws are
-independent except that a retained descendant letter uses its own ancestral $X_i$.
+\section{Model and the principal result}
 
-This binary model also describes a balanced two-class contrast of uniform DNA
-under the four-state symmetric substitution model. With $A,C$ assigned $+1$ and
-$G,T$ assigned $-1$, the induced multiplier has mean $\rho$ when the nucleotide
-transition is $\rho I+(1-\rho)\1\1^\mathsf T/4$. The formal project works directly
-with the binary signs; the four-state relabelling is explanatory background.
-
-For a finite sign sequence $S$ define
+Let $X_0,\ldots,X_{m-1}$ be independent uniform signs. The ancestor $X$ is
+\emph{not observed}; its length $m\geq2$ is known. Branch $j$ has survival
+probability $p_j$, insertion probability $u_j$, and substitution correlation
+$\rho_j$. Independently at every ancestral position $i$, draw
 \[
- F_k(S)=\sum_{j=1}^{(|S|-k+1)_+}\prod_{t=0}^{k-1}S_{j+t}
-       =\sum_{w\in\{-1,+1\}^k}N_S(w)\prod_{t=1}^k w_t,
+ D_{ji}\sim\operatorname{Bern}(p_j),\quad
+ B_{ji}\sim\operatorname{Bern}(u_j),\quad
+ \Pr(E_{ji}=1)=(1+\rho_j)/2,
 \]
-where $N_S(w)$ counts every overlapping occurrence. Empty sums are zero.
-The second expression proves that no alignment, mutation history, position list,
-or homology label is used to compute the statistic. In particular,
-$F_1=N_+-N_-$ and $F_2=N_{++}+N_{--}-N_{+-}-N_{-+}$.
-Neither statistic is divided by the random length of $Y$.
+and a uniform sign $Z_{ji}$. All draws are independent between branches and
+positions and independent of $X$. At position $i$ branch $j$ emits $Z_{ji}$ if
+$B_{ji}=1$, followed by $X_iE_{ji}$ if $D_{ji}=1$. Concatenation gives leaf $Y_j$.
+A potential insertion is present independently of whether the associated
+original survives. There is at most one insertion per ancestral position.
 
-For $m\geq2$, use population moments
+For a sign sequence $S$, let
 \[
- a=\frac{\E[F_1(X)F_1(Y)]}{m},\qquad
- b=\frac{\E[F_2(X)F_2(Y)]}{m-1},\qquad
- r=\frac{\E|Y|}{m}.
+ F_k(S)=\sum_{t=0}^{(|S|-k+1)_+-1}\prod_{r=0}^{k-1}S_{t+r}
+       =\sum_{w\in\{-1,1\}^k}N_S(w)\prod_{r=1}^k w_r.
 \]
-The ancestor's length $m$ is known because the ancestor is observed. Expectations
-are over the ancestor as well as the channel. They are not conditional expectations
-for an arbitrary fixed input string.
+Empty sums are zero, and $N_S(w)$ counts all overlapping occurrences. In
+particular, $F_1=N_+-N_-$ and
+$F_2=N_{++}+N_{--}-N_{+-}-N_{-+}$. No alignment or positional homology is needed.
+The statistics are not divided by random observed sequence lengths.
+The binary model also describes the balanced DNA contrast $A,C\mapsto1$,
+$G,T\mapsto-1$ under a uniform four-state symmetric channel with transition
+$\rho I+(1-\rho)\mathbf1\mathbf1^{\mathsf T}/4$; the formal model is binary.
 
-\section{A conditional theorem for arbitrary indel histories}
-
-Let $I$ index original positions and $J$ distinct inserted positions. Fix a
-deletion/insertion history independent of the ancestral letters, mutation
-multipliers, and inserted letters. Conditioning on this history therefore
-preserves their product law. Every target window can be represented by a pair
-$(T,U)$ of subsets of $I$ and $J$: the original positions and inserted positions it
-contains. Its sign product is
+Write $L_j=|Y_j|$ and, for each distinct leaf pair,
 \[
- \chi_T(X)\chi_T(E)\chi_U(Z),\qquad
- \chi_S(x)=\prod_{i\in S}x_i.
+ C_{1,ij}=\E[F_1(Y_i)F_1(Y_j)],\qquad
+ C_{2,ij}=\E[F_2(Y_i)F_2(Y_j)].
 \]
-This description permits arbitrary finite insertions. The original order is used
-only to determine which sets are consecutive target windows.
+Expectations include the random hidden ancestor and all channels. They are
+population quantities that can be sampled using independent loci with common
+ancestral length and common branch parameters.
 
-\begin{lemma}[Exact orthogonality bridge]\label{lem:bridge}
-For any original window $S$ and target window $(T,U)$,
-\[
- \E\big[\chi_S(X)\chi_T(X)\chi_T(E)\chi_U(Z)\mid\text{history}\big]
- =\begin{cases}\rho^{|S|},&S=T\text{ and }U=\varnothing,\\0,&\text{otherwise}.
- \end{cases}
-\]
-For arbitrary finite indexed collections of original and target windows, and
-arbitrary deterministic target weights, the cross-moment of their summed signals
-is the corresponding weighted sum of these terms.
-\end{lemma}
-\begin{proof}
-Independence factors the expectation into
-$\E[\chi_S(X)\chi_T(X)]\E[\chi_T(E)]\E[\chi_U(Z)]$.
-In the first factor, a sign occurring in exactly one of $S,T$ has mean zero; if
-$S=T$, every sign is squared and the factor is one. The second factor is
-$\rho^{|T|}$. The third is one for $U=\varnothing$ and zero otherwise.
-Finite distributivity gives the assertion for sums. These are explicit finite
-product probabilities, so no covariance or homology formula is a premise.
-\end{proof}
-
-For the Bernoulli channel, give each original position two ordered slots:
-its possible insertion and its possible survivor. Their integer locations are
-$2i$ and $2i+1$. A target bigram consists of two active slots with no active slot
-between them.
-
-\begin{lemma}[The exact adjacency condition]\label{lem:adjacency}
-The survivors of original sites $i,i+1$ form a consecutive target pair exactly when
-$D_i=D_{i+1}=1$ and $B_{i+1}=0$.
-\end{lemma}
-\begin{proof}
-The only slot strictly between the two survivor slots is the possible insertion
-at $i+1$. The two survivor slots must themselves be active.
-\end{proof}
-
-\begin{theorem}[Exact finite-channel moments]\label{thm:moments}
-For every source length $m$,
-\[
- \E[F_1(X)F_1(Y)]=mp\rho,\qquad \E|Y|=m(p+u).
-\]
-For every $m\geq1$,
-\[
- \E[F_2(X)F_2(Y)]=(m-1)(p\rho)^2(1-u).
-\]
-Consequently the three normalized moments for $m\geq2$ are
-$a=p\rho$, $b=(p\rho)^2(1-u)$, and $r=p+u$.
+\begin{theorem}[Three-leaf parameter identifiability]\label{thm:star}
+Fix $m\geq2$. On a three-leaf star suppose
+$0<p_j\leq1$, $0<\rho_j\leq1$, and $0\leq u_j<1$ for each branch.
+The three length means, three length variances, and the first and second
+count-contrast cross moments of each of the three leaf pairs uniquely determine
+all nine parameters $(p_j,\rho_j,u_j)_{j=1}^3$.
 \end{theorem}
 \begin{proof}
-Condition on all indicators. By Lemma~\ref{lem:bridge}, the one-mer cross-moment
-is $\rho\sum_iD_i$. For two-mers only the original pair $\{i,i+1\}$ paired with
-those same survivors can contribute; all pairs involving an insertion, a shifted
-origin, or a newly created deletion adjacency cancel. By
-Lemma~\ref{lem:adjacency}, the conditional value is
-$\rho^2\sum_{i=1}^{m-1}D_iD_{i+1}(1-B_{i+1})$.
-Average the independent indicators. Finally $|Y|=\sum_i(D_i+B_i)$.
+The exact identities proved below give
+$s_j=\E L_j/m=p_j+u_j$ and
+$v_j=\Var(L_j)/m=p_j(1-p_j)+u_j(1-u_j)$.
+Consequently $t_j=(s_j^2-s_j+v_j)/2=p_ju_j$ and
+$e_j=1-s_j+t_j=(1-p_j)(1-u_j)$ are determined.
+For each pair define $d_{ij}=e_i e_j$ and $A_{ij}=C_{1,ij}/m$.
+Theorem~\ref{thm:leafmoments} and positivity of its gap polynomial yield
+\[
+ H_{ij}=\frac{C_{2,ij}}{A_{ij}^2D_m(d_{ij})}=(1-u_i)(1-u_j).
+\]
+Three positive factors are uniquely determined by their pair products: for
+$h_j=1-u_j>0$, one has $h_1^2=H_{12}H_{13}/H_{23}$, then
+$h_2=H_{12}/h_1$ and $h_3=H_{13}/h_1$. Thus the $u_j$ and then
+$p_j=s_j-u_j$ are determined. Finally
+$R_{ij}=A_{ij}/(p_ip_j)=\rho_i\rho_j$. Apply the same positive-product
+argument to the three $\rho_j$. The Lean proof directly compares two parameter
+sets with equal actual observable moments; it does not assume these moment
+identities as premises.
 \end{proof}
 
-\section{Exact inversion and the complete feasible region}
+\section{The finite probability bridge}
 
-Define from candidate moments
-\[
- h_*=\frac{b}{a^2},\quad u_*=1-h_*,\quad
- p_*=r-1+h_*,\quad \rho_*=\frac{a}{p_*}.
-\]
+For a finite subset $S$ of ancestral positions write
+$\chi_S(x)=\prod_{i\in S}x_i$. Condition on fixed insertion/deletion histories
+independent of all letters and multipliers. A target window is represented by
+$(T,U)$, its original and inserted position sets, and has sign product
+$\chi_T(X)\chi_T(E_j)\chi_U(Z_j)$. Different inserted positions, including
+positions in different leaves, carry independent fresh signs.
 
-\begin{theorem}[Inverse and image]\label{thm:inverse}
-For $0<p\leq1$, $0<\rho\leq1$, and $0\leq u\leq1$, the three moments identify
-the three parameters uniquely, with inverse $(p_*,\rho_*,u_*)$ above.
-A triple $(a,b,r)$ occurs in this parameter domain if and only if
+\begin{lemma}[Two-leaf orthogonality]\label{lem:bridge}
+For arbitrary windows $(T_1,U_1)$ and $(T_2,U_2)$ in the two leaves, their
+conditional product expectation is zero unless $T_1=T_2$ and
+$U_1=U_2=\varnothing$. In that case it equals
+$(\rho_1\rho_2)^{|T_1|}$. The corresponding identity holds for finite weighted
+sums of windows, including all overlapping observed windows.
+\end{lemma}
+\begin{proof}
+The ancestral factor is
+$\E[\chi_{T_1}(X)\chi_{T_2}(X)]$, equal to one when the sets agree and zero
+otherwise. Each inserted-letter factor has mean zero unless its set is empty.
+The two independent multiplier factors are
+$\rho_1^{|T_1|}$ and $\rho_2^{|T_2|}$. Finite distributivity gives the weighted
+sum identity. The Lean proof obtains these statements by summing the explicitly
+defined finite product masses, rather than assuming a homology covariance.
+\end{proof}
+
+Give each ancestral site ordered insertion and survivor slots, at integer
+positions $2i$ and $2i+1$. A pair of active slots is a target bigram precisely
+when no active slot lies strictly between them. The formal count identities
+show that summing these active adjacent pairs equals the observed two-mer
+contrast.
+
+\begin{lemma}[Adjacency across a deletion gap]\label{lem:gap}
+For original positions $i<j$, their survivors are consecutive in one leaf if
+and only if both survive, all originals strictly between them are deleted, and
+all insertions at positions $i+1,\ldots,j$ are absent. Writing $g=j-i-1$, the
+probability of this event is
 \[
- a>0,\qquad 0\leq b\leq a^2,\qquad a\leq r-1+\frac{b}{a^2}\leq1.
+ p^2(1-p)^g(1-u)^{g+1}.
 \]
-Probability-one insertion is included: then $b=0$, $u_*=1$, and $p_*=r-1$.
+\end{lemma}
+\begin{proof}
+The two endpoints must be active. The intervening survivor slots are exactly
+the original positions strictly between them; the intervening insertion slots
+are exactly $i+1,\ldots,j$. These are disjoint Bernoulli coordinates. Their finite
+product probabilities give the displayed expression.
+\end{proof}
+
+Unlike the observed-ancestor comparison, a pair made adjacent by deletions
+\emph{does} contribute between two leaves if those same originals are
+consecutive in both. Ignoring these shared deletion gaps gives the wrong formula.
+
+\section{Exact pairwise moments and their ambiguity}
+
+For two branches put
+\[
+ A=p_1p_2\rho_1\rho_2,\quad H=(1-u_1)(1-u_2),\quad
+ K=(1-p_1)(1-p_2),\quad d=HK,
+\]
+and define the finite polynomial
+\[
+ D_m(d)=\sum_{0\leq i<j<m}d^{j-i-1}.
+\]
+There is one contribution for each increasing ancestral endpoint pair. Its
+coefficient at degree $g$ is $m-1-g$, for $0\leq g\leq m-2$.
+
+\begin{theorem}[Exact two-leaf and length moments]\label{thm:leafmoments}
+For the stated channel and every $m\geq0$,
+\[
+ C_1=mA,\qquad C_2=A^2H D_m(d),\qquad
+ \E L_j=m(p_j+u_j),\qquad
+ \Var(L_j)=m\{p_j(1-p_j)+u_j(1-u_j)\}.
+\]
+For $m\geq2$ and $d\geq0$, $D_m(d)>0$.
 \end{theorem}
 \begin{proof}
-Substituting the exact moments gives $h_*=1-u$, then $p_*=p$ and
-$\rho_*=\rho$. This proves recovery and injectivity. Conversely, under the stated
-inequalities $h_*\in[0,1]$, $p_*\in[a,1]$, and
-$\rho_*\in(0,1]$. Substitution into the moment map returns $(a,b,r)$.
-These arguments do not divide by $b$ or $1-u$, so the boundary $u=1$ is retained.
+Lemma~\ref{lem:bridge} leaves only shared originals for one-mers, giving $mA$.
+For two-mers it leaves exactly endpoint pairs consecutive in both outputs.
+For $i<j$, multiply the two independent probabilities in Lemma~\ref{lem:gap}
+and the letter factor $(\rho_1\rho_2)^2$. The result is
+$A^2H d^{j-i-1}$. Sum over all endpoint pairs. This includes all overlaps and
+all shared deletion gaps. Length is the sum of $m$ survival and $m$ insertion
+indicators. Their independent first and second moments give the mean and
+variance. Every term of $D_m(d)$ is nonnegative for $d\geq0$, and the endpoint
+pair $0,1$ contributes one when $m\geq2$.
 \end{proof}
 
-\section{Interpretation and limits}
+The two normalized length moments identify the unordered pair $\{p_j,u_j\}$:
+these are the roots of $z^2-s_jz+t_j=0$. This statement remains true for equal
+roots and boundary probabilities. In particular $d=e_1e_2$ is known before the
+roots are labeled. When $A>0$, the two cross moments identify $A$ and $H$.
 
-The correction can be computed in linear sequence time with constant count-vector
-storage. With independent replicated ancestor--descendant loci of the same fixed
-length and common parameters, sample averages estimate the three population
-moments. The explicit rational inverse is continuous wherever $a,p_*>0$.
-This provides a possible replicated-locus estimator; finite-sample error bounds
-and its statistical efficiency are not results of this paper.
+\begin{theorem}[Complete two-leaf label characterization]\label{thm:fiber}
+Fix $m\geq2$ and a valid parameter set with $p_1,p_2,\rho_1,\rho_2>0$.
+A second valid parameter set $(q_1,\sigma_1,v_1,q_2,\sigma_2,v_2)$ has the
+same two length means, two length variances, and two count cross moments if and
+only if, for each $j$, $(q_j,v_j)$ is either $(p_j,u_j)$ or $(u_j,p_j)$, and
+\[
+ (1-v_1)(1-v_2)=H,\qquad q_1q_2\sigma_1\sigma_2=A.
+\]
+There are therefore at most four distinct indel labelings. For any retained
+labeling, the substitution product is uniquely $A/(q_1q_2)$; it is feasible
+exactly when $q_1q_2>0$ and $0<A/(q_1q_2)\leq1$.
+Individual branch correlations are in general not identified from this pair alone.
+If $u_1,u_2<1$, every different indel labeling must simultaneously swap both
+branches and satisfy $H=K$. Such a labeling still must pass the correlation
+feasibility test. The four-label criterion also covers $u_j=1$.
+\end{theorem}
+\begin{proof}
+Equality of the length mean and variance is equivalent to equality of the
+unordered pair of roots. It preserves $d$. The first cross moment identifies
+$A$, and the second identifies $H$ because $A^2D_m(d)>0$.
+Conversely those identities return every observable in
+Theorem~\ref{thm:leafmoments}. A positive correlation product at most one has
+valid factors, for example one and that product. Under $u_1,u_2<1$, a swap on
+only branch 1 preserves $H$ only when $p_1=u_1$, since the other positive
+complement cancels; similarly on branch 2. A simultaneous swap changes $H$
+to $K$. These arguments also account for repeated roots without treating them
+as distinct labelings.
+\end{proof}
 
-A single fixed-$k$ count vector does not become an effectively infinite set of
-independent observations as sequence length increases. The impossibility theorem
-of Fan, Legried, and Roch~\cite{Fan} makes that distinction essential. We do not
-claim single-sequence consistency, a two-leaf indel metric, additivity along a
-multi-edge phylogeny, or an implementation for an unknown common ancestor.
+\begin{proposition}[A substitution-product ambiguity]\label{prop:collision}
+At every $m$, the two parameter sets
+\[
+ (p_1,\rho_1,u_1;p_2,\rho_2,u_2)
+ =(4/5,1,3/5;1/5,1,3/5)
+\]
+and
+\[
+ (3/5,1,4/5;3/5,4/9,1/5)
+\]
+have equal two length means, two length variances, and both count cross moments,
+but substitution products $1$ and $4/9$, respectively.
+\end{proposition}
+\begin{proof}
+Both have $H=K=4/25$, $d=16/625$, and $A=4/25$; the two survival/insertion
+pairs are swapped. Apply Theorem~\ref{thm:leafmoments}. This is equality of the
+selected population statistics, not a claim of equality of complete sequence laws.
+\end{proof}
 
-The Bernoulli insertion assumption supplies the equation
-$\E G=1-\Pr(G=0)$. Without a specified insertion-count family the same argument
-suggests the moment relations $a=p\rho$, $b=a^2\Pr(G=0)$ and
-$r=p+\E G$. Their inversion is not unique when the zero probability does not
-determine the mean. For example the parameter pairs
-$(p,\rho)=(3/4,1/3)$ and $(1/2,1/2)$ have the same product $1/4$.
-Insertion laws with probabilities $(1/2,1/2)$ on $\{0,1\}$ and
-$(1/2,1/4,1/4)$ on $\{0,1,2\}$ have zero probability $1/2$ and means $1/2,3/4$,
-giving the same length ratio $5/4$. This explains why a general-law correction
-requires additional information. The current formalized channel permits only
-zero or one inserted letter; a general-law or geometric-channel inference theorem
-is left for subsequent work. The conditional history theorem itself already
-permits arbitrarily many distinct inserted positions.
+\section{Supporting observed-ancestor inverse}
 
-\section{Formal correspondence and verification}
+When the random uniform ancestor $X$ is also observed, define
+\[
+ a=\E[F_1(X)F_1(Y)]/m,\quad
+ b=\E[F_2(X)F_2(Y)]/(m-1),\quad r=\E|Y|/m.
+\]
+The same orthogonality proof forces identical original sets between the source
+window and target window. For a source bigram these are originally consecutive
+sites; only the insertion before the second endpoint must be absent.
 
-The Lean definitions use signs encoded by Booleans and explicitly sum their
-product probability masses. Slots and their active adjacency define the actual
-post-deletion sequence windows. Ordered active slots are the formal representation
-of the descendant sequence; a separate refinement to an emitted Lean
-\texttt{List} or \texttt{String} is not formalized. The executable checks compare
-the slot representation with ordinary overlapping counts in emitted strings.
-The paper's only numbered statements correspond
-to the following declarations.
+\begin{theorem}[Observed-ancestor correction and image]\label{thm:ancestor}
+For $m\geq2$, $0<p\leq1$, $0<\rho\leq1$, and $0\leq u\leq1$,
+\[
+ a=p\rho,\qquad b=(p\rho)^2(1-u),\qquad r=p+u.
+\]
+These moments identify the parameters by
+\[
+ u=1-b/a^2,\qquad p=r-1+b/a^2,\qquad \rho=a/p.
+\]
+Their exact image is
+$a>0$, $0\leq b\leq a^2$, and $a\leq r-1+b/a^2\leq1$.
+\end{theorem}
+\begin{proof}
+Conditional one- and two-mer moments are
+$\rho\sum_iD_i$ and
+$\rho^2\sum_{i=0}^{m-2}D_iD_{i+1}(1-B_{i+1})$.
+Averaging gives the formulas. Substitution proves recovery and injectivity.
+Conversely the displayed inequalities give valid recovered parameters and
+substitution returns the input moments. The proof includes $u=1$ and $b=0$.
+\end{proof}
+
+\section{Scope, computation, and formal correspondence}
+
+Count contrasts require linear time in the observed strings and constant
+storage for the chosen one- and two-mer statistics. The population two-leaf
+inverse enumerates four label candidates after solving two quadratics; three
+leaves use positive square roots to resolve all parameters. The executable
+checks implement both reconstructions. A prototype reads independent replicated
+leaf pairs and reports candidate moment residuals; it does not claim confidence
+bounds or repair infeasible empirical moments by statistical projection.
+
+The ancestral length is a prescribed model parameter. Estimation of an unknown
+ancestral length is outside these statements. A star is a restricted tree shape;
+the terminal Bernoulli channel is not asserted to be closed under composition
+along multiple edges. No additive general-tree metric, TKF91 result,
+single-sequence consistency, or statistical efficiency theorem is claimed.
+The distinction between population moments and a growing single fixed-$k$ count
+vector is essential in view of Fan, Legried, and Roch~\cite{Fan}.
+
+The Lean model explicitly sums finite product masses and represents each output
+by its ordered active slots. Its weighted count identities establish the
+observable one- and two-mer contrasts. A further refinement to an emitted Lean
+\texttt{List} or \texttt{String} is not formalized. Independent rational checks
+construct literal emitted strings before counting their overlapping words.
+The three-leaf theorem uses the three pairwise marginal observations; the
+independent star channels have exactly these two-leaf marginals.
+
 \begin{center}\small
-\begin{tabular}{p{.24\linewidth}p{.68\linewidth}}\toprule
-Paper result & Lean declaration(s)\\\midrule
-Lemma~\ref{lem:bridge} & \texttt{window\_cross\_moment}, \texttt{conditional\_cross\_moment}\\
-Lemma~\ref{lem:adjacency} & \texttt{adjacent\_originals\_iff}\\
-Theorem~\ref{thm:moments} & \texttt{exact\_one\_moment}, \texttt{exact\_two\_moment}, \texttt{exact\_length\_moment}\\
-Theorem~\ref{thm:inverse} & \texttt{recovered\_parameters}, \texttt{moment\_map\_injective}, \texttt{feasible\_iff\_exists}\\\bottomrule
+\begin{tabular}{p{.27\linewidth}p{.64\linewidth}}\toprule
+Numbered result & Principal Lean declarations\\\midrule
+Theorem~\ref{thm:star} & \texttt{three\_leaf\_star\_identifiable}\\
+Lemma~\ref{lem:bridge} & \texttt{two\_leaf\_window\_moment},\\
+ & \texttt{two\_leaf\_conditional\_cross\_moment}\\
+Lemma~\ref{lem:gap} & \texttt{adjacent\_originals\_gap\_iff},\\
+ & \texttt{history\_adjacent\_gap}\\
+Theorem~\ref{thm:leafmoments} & \texttt{two\_leaf\_exact\_one}, \texttt{two\_leaf\_exact\_two},\\
+ & \texttt{exact\_length\_moment}, \texttt{exact\_length\_variance},\\
+ & \texttt{gap\_polynomial\_positive}\\
+Theorem~\ref{thm:fiber} & \texttt{leaf\_observation\_equivalence},\\
+ & \texttt{nonboundary\_label\_classification},\\
+ & \texttt{correlation\_product\_recovered},\\
+ & \texttt{positive\_correlation\_factorization}\\
+Proposition~\ref{prop:collision} & \texttt{two\_leaf\_observational\_collision}\\
+Theorem~\ref{thm:ancestor} & \texttt{exact\_one\_moment}, \texttt{exact\_two\_moment},\\
+ & \texttt{recovered\_parameters}, \texttt{feasible\_iff\_exists}\\\bottomrule
 \end{tabular}
 \end{center}
-The count-vector identities are also checked in Lean:
-\begin{center}\small
-\begin{tabular}{l}
-\texttt{count\_contrast\_eq}\\
-\texttt{one\_profile\_count\_identity}\\
-\texttt{two\_profile\_count\_identity}
-\end{tabular}
-\end{center}
-No additional axiom or
-admitted proof is introduced in the proof library or Solution. The Challenge
-contains intentional proof placeholders. Lean compilation, kernel axiom audit,
-Comparator, and NanoDa have not been run. The code is a source-reviewed proof
-draft, and elaboration errors may remain. The independent Python check enumerates
-actual emitted strings with exact rational probabilities and verifies count
-statistics, overlap, boundaries, the inverse and feasible region.
+The source contains no added assumption standing in for the probability bridge
+and no proof admissions outside the independent Challenge placeholders. Lean
+compilation, kernel dependency auditing, Comparator, and NanoDa have not run.
+The proof source has been reviewed as a draft; elaboration errors may remain.
+The exact checks include 66 two-leaf channel cases, 169,752 conditional emitted
+string records, 768 label cases, and nine three-leaf star reconstructions from
+74,556 additional conditional emitted string records. All nine branch parameters
+are recovered in every star case, including the repeated-root and selected
+boundary regimes covered by Theorem~\ref{thm:star}.
 
 \paragraph{Attribution.} The-Anh Vu-Le directed the project. OpenAI Codex developed
-the proposed result, manuscript, proof draft and verification code. No human
-verification or endorsement by the authors of the source question is claimed.
+the proposed results, manuscript, Lean draft and checks. No human verification,
+Palomar submission or acceptance, or source-author endorsement is claimed.
 
 \begin{thebibliography}{9}
 \bibitem{ARS} E. S. Allman, J. A. Rhodes, and S. Sullivant.
@@ -285,5 +386,9 @@ An impossibility result for phylogeny reconstruction from $k$-mer counts.
 Alignment-free phylogenetic reconstruction: Sample complexity via a branching
 process analysis. \emph{Annals of Applied Probability} 23 (2013), 693--721.
 \href{https://doi.org/10.1214/12-AAP852}{doi:10.1214/12-AAP852}.
+\bibitem{XLF} A. Xue, B. Legried, and W.-T. L. Fan.
+Joint identifiability of ancestral sequence, phylogeny and mutation rates under
+the TKF91 model. arXiv:2410.09620v2 (2024).
+\href{https://arxiv.org/abs/2410.09620}{arXiv:2410.09620}.
 \end{thebibliography}
 \end{document}

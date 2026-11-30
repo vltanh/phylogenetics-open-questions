@@ -1,11 +1,11 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: Exact count contrasts for a finite insertion-deletion channel
-  description: Exact observed one- and two-mer contrast moments, finite-history cancellation,
-    and complete parameter-image/inverse characterization in a Bernoulli insertion/deletion
-    and symmetric-substitution channel. This is a partial answer to allman2017-statistically.1,
-    with an observed uniform random ancestor.
+  name: Hidden-ancestor indel parameters from overlapping count contrasts
+  description: Exact finite two-leaf one/two-mer count moments including shared deletion
+    gaps, complete two-leaf indel-label ambiguity, and identification of all nine
+    branch parameters on a three-leaf star with a hidden uniform ancestor of prescribed
+    length. Supporting observed-ancestor inverse retained. Partial answer to allman2017-statistically.1.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -19,7 +19,7 @@ classification:
   - 92D15
   - 60C05
 sources:
-- title: Exact count contrasts for a finite insertion-deletion channel
+- title: Hidden-ancestor indel parameters from overlapping count contrasts
   authors:
   - The-Anh Vu-Le
   type: original-proof
@@ -76,14 +76,27 @@ sources:
   note: Explains why moment identifiability does not imply single-sequence fixed-k
     consistency.
   author_endorsement: not-contacted
+- title: Joint identifiability of ancestral sequence, phylogeny and mutation rates
+    under the TKF91 model
+  authors:
+  - Alex Xue
+  - Brandon Legried
+  - Wai-Tong Louis Fan
+  id: arxiv:2410.09620
+  type: article
+  location: arXiv:2410.09620v2 (2024)
+  relationship: background
+  note: Prior joint TKF91 identifiability using length and one-mer moments.
+  author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Source-reviewed draft only, not compiled. Complete finite probability and
-    observed-count bridges and all four numbered paper results are represented by
-    proof bodies. No kernel, axiom-dependency, Comparator, or NanoDa run. Standard
-    axioms listed are the permitted/expected basis; their actual declaration dependencies
-    remain to be audited. Single-sequence consistency, hidden-ancestor leaf pairs,
-    tree additivity and infinite-support insertion laws are not formalized or claimed.
+  scope: Source-reviewed proof draft, not compiled. Explicit finite probability laws,
+    actual active-slot count bridges, exact two-leaf moments, length variance, complete
+    two-leaf label equivalence, and full three-leaf star parameter injectivity match
+    all seven numbered paper results. Known ancestral length and independent replicated-locus
+    population observation regime. No general-tree metric, single-sequence consistency,
+    unknown-length recovery, or infinite-support insertion-law claim. No kernel, Comparator,
+    or NanoDa run; actual axiom dependencies remain to be audited.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -104,11 +117,13 @@ automation:
   notes: No human review, submission, or acceptance is claimed. Source reasoning and
     rational verification do not substitute for Lean elaboration or kernel checking.
 fidelity:
-  divergences: The formal model is exactly the finite binary sign channel and active-slot
-    windows used by the numbered paper results. The four-state DNA projection and
-    practical replicated-locus estimator are explanatory/implementation material,
-    not additional formal theorem claims. The arbitrary-insertion discussion records
-    only moment-equation ambiguity and a future extension.
+  divergences: The formal output is its ordered active slots; a separate emitted Lean
+    List/String refinement is not formalized. Literal-string rational enumeration
+    independently checks this representation. The three-leaf theorem uses the three
+    actual pairwise marginal moment maps, which are the two-leaf marginals of independent
+    star channels. Binary signs are formalized; the DNA projection and diagnostic
+    sample estimator are explanatory implementation material. Polynomial coefficient
+    grouping is an elementary evaluation description, not an additional numbered theorem.
 review:
   status: agent-reviewed
   reviewers:
@@ -119,95 +134,200 @@ review:
 alignment:
   namespace: IndelMomentsChallenge
   statements:
-  - source: 'Lemma 1 proof: finite uniform orthogonality'
+  - source: 'Sections 2, 3 and 6: supporting finite-law/count bridge'
     lean: IndelMomentsChallenge.walsh_orthogonality
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
-  - source: 'Lemma 1: local conditional sequence/statistic bridge'
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Sections 2, 3 and 6: supporting finite-law/count bridge'
     lean: IndelMomentsChallenge.window_cross_moment
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
-  - source: 'Lemma 1: arbitrary finite collections of windows'
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Sections 2, 3 and 6: supporting finite-law/count bridge'
     lean: IndelMomentsChallenge.conditional_cross_moment
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
-  - source: 'Section 2: observable k-mer count identity'
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Sections 2, 3 and 6: supporting finite-law/count bridge'
     lean: IndelMomentsChallenge.count_contrast_eq
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
-  - source: 'Section 2: weighted observed-window count identity'
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Sections 2, 3 and 6: supporting finite-law/count bridge'
     lean: IndelMomentsChallenge.weighted_count_contrast_eq
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
-  - source: 'Section 2: actual one-mer count bridge'
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorems 4 and 7: actual count/length bridge and observed-ancestor moments'
     lean: IndelMomentsChallenge.one_profile_count_identity
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
-  - source: 'Section 2: actual overlapping two-mer count bridge'
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorems 4 and 7: actual count/length bridge and observed-ancestor moments'
     lean: IndelMomentsChallenge.two_profile_count_identity
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
-  - source: 'Lemma 2: exact post-indel adjacency'
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorems 4 and 7: actual count/length bridge and observed-ancestor moments'
     lean: IndelMomentsChallenge.adjacent_originals_iff
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
-  - source: 'Theorem 3 proof: conditional first moment'
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorems 4 and 7: actual count/length bridge and observed-ancestor moments'
     lean: IndelMomentsChallenge.conditional_one_moment
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
-  - source: 'Theorem 3 proof: conditional second moment'
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorems 4 and 7: actual count/length bridge and observed-ancestor moments'
     lean: IndelMomentsChallenge.conditional_two_moment
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
-  - source: 'Theorem 3: exact first observable moment'
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorems 4 and 7: actual count/length bridge and observed-ancestor moments'
     lean: IndelMomentsChallenge.exact_one_moment
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
-  - source: 'Theorem 3: exact second observable moment'
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorems 4 and 7: actual count/length bridge and observed-ancestor moments'
     lean: IndelMomentsChallenge.exact_two_moment
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
-  - source: 'Theorem 3: exact length moment'
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorems 4 and 7: actual count/length bridge and observed-ancestor moments'
     lean: IndelMomentsChallenge.exact_length_moment
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
-  - source: 'Theorem 4: explicit inverse'
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 7: observed-ancestor inverse and complete image'
     lean: IndelMomentsChallenge.recovered_parameters
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
-  - source: 'Theorem 4: parameter identifiability'
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 7: observed-ancestor inverse and complete image'
     lean: IndelMomentsChallenge.moment_map_injective
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
-  - source: 'Theorem 4: necessary moment inequalities'
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 7: observed-ancestor inverse and complete image'
     lean: IndelMomentsChallenge.moments_feasible
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
-  - source: 'Theorem 4: sufficient moment inequalities'
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 7: observed-ancestor inverse and complete image'
     lean: IndelMomentsChallenge.feasible_recovery
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
-  - source: 'Theorem 4: complete image characterization'
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 7: observed-ancestor inverse and complete image'
     lean: IndelMomentsChallenge.feasible_iff_exists
     module: IndelMoments.Solution
     status: proof-draft-uncompiled
-    note: Signature matched statically to the library and Challenge.
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Lemma 2: exact two-leaf finite probability bridge'
+    lean: IndelMomentsChallenge.two_leaf_window_moment
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Lemma 2: arbitrary finite weighted window collections'
+    lean: IndelMomentsChallenge.two_leaf_conditional_cross_moment
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 4 proof: all actual overlapping two-mer windows'
+    lean: IndelMomentsChallenge.two_leaf_conditional_two
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Lemma 3: exact adjacency across arbitrary shared deletion gaps'
+    lean: IndelMomentsChallenge.adjacent_originals_gap_iff
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Lemma 3: finite Bernoulli probability of actual adjacency'
+    lean: IndelMomentsChallenge.history_adjacent_gap
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 4: exact hidden-ancestor first cross moment'
+    lean: IndelMomentsChallenge.two_leaf_exact_one
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 4: exact hidden-ancestor second cross moment'
+    lean: IndelMomentsChallenge.two_leaf_exact_two
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 4: positive finite gap polynomial for m at least two'
+    lean: IndelMomentsChallenge.gap_polynomial_positive
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 1 proof: three positive factors from pair products'
+    lean: IndelMomentsChallenge.positive_triple_products_injective
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 4 proof: actual emitted-length second moment'
+    lean: IndelMomentsChallenge.exact_length_second_moment
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 4: actual emitted-length variance'
+    lean: IndelMomentsChallenge.exact_length_variance
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 5: complete unordered length-root characterization'
+    lean: IndelMomentsChallenge.length_moments_unordered_iff
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 5: actual length observations identify unordered roots'
+    lean: IndelMomentsChallenge.length_observations_unordered_iff
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorems 1 and 5 proof: shared gap is determined by lengths'
+    lean: IndelMomentsChallenge.shared_gap_determined
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 5: actual moments identify insertion and amplitude products'
+    lean: IndelMomentsChallenge.leaf_observation_invariants
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 5: complete two-leaf observation equivalence'
+    lean: IndelMomentsChallenge.leaf_observation_equivalence
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 5: nontrivial nonboundary ambiguity requires both swaps'
+    lean: IndelMomentsChallenge.nonboundary_label_classification
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 5: substitution product for each retained labeling'
+    lean: IndelMomentsChallenge.correlation_product_recovered
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 5: exact positive correlation-product feasibility'
+    lean: IndelMomentsChallenge.positive_correlation_factorization
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Proposition 6: equal observables with unequal substitution products'
+    lean: IndelMomentsChallenge.two_leaf_observational_collision
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
+  - source: 'Theorem 1: all nine hidden-ancestor star parameters identified'
+    lean: IndelMomentsChallenge.three_leaf_star_identifiable
+    module: IndelMoments.Solution
+    status: proof-draft-uncompiled
+    note: Signature matched statically to the library and independent Challenge.
 acknowledgements: Lean 4 and Mathlib. Classical finite Walsh orthogonality is credited;
   no novelty claim for that identity.

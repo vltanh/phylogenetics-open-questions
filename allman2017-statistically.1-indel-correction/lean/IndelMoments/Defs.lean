@@ -154,6 +154,52 @@ noncomputable def fullTwoMoment (n : ℕ) (p rho u : ℝ) : ℝ :=
 def fullLengthMoment (m : ℕ) (p u : ℝ) : ℝ :=
   historyAverage p u (@outputLength m)
 
+/-- Two independent branches share only the uniform ancestral signs. -/
+def twoLeafLetterAverage {I J : Type*} [Fintype I] [Fintype J]
+    [DecidableEq I] [DecidableEq J] (rho₁ rho₂ : ℝ)
+    (f : (I → Bool) → (I → Bool) → (J → Bool) →
+      (I → Bool) → (J → Bool) → ℝ) : ℝ :=
+  average (fun _ : I => 1 / 2) fun x =>
+    average (fun _ : I => (1 + rho₁) / 2) fun e₁ =>
+      average (fun _ : J => 1 / 2) fun z₁ =>
+        average (fun _ : I => (1 + rho₂) / 2) fun e₂ =>
+          average (fun _ : J => 1 / 2) fun z₂ => f x e₁ z₁ e₂ z₂
+
+def twoLeafHistoryAverage {m : ℕ} (p₁ u₁ p₂ u₂ : ℝ)
+    (f : (Fin m → Bool) → (Fin m → Bool) →
+      (Fin m → Bool) → (Fin m → Bool) → ℝ) : ℝ :=
+  historyAverage p₁ u₁ fun d₁ b₁ =>
+    historyAverage p₂ u₂ fun d₂ b₂ => f d₁ b₁ d₂ b₂
+
+def leafOneMoment (m : ℕ) (p₁ rho₁ u₁ p₂ rho₂ u₂ : ℝ) : ℝ :=
+  twoLeafHistoryAverage (m := m) p₁ u₁ p₂ u₂ fun d₁ b₁ d₂ b₂ =>
+    twoLeafLetterAverage rho₁ rho₂ fun x e₁ z₁ e₂ z₂ =>
+      oneProfile d₁ b₁ x e₁ z₁ * oneProfile d₂ b₂ x e₂ z₂
+
+def leafTwoMoment (m : ℕ) (p₁ rho₁ u₁ p₂ rho₂ u₂ : ℝ) : ℝ :=
+  twoLeafHistoryAverage (m := m) p₁ u₁ p₂ u₂ fun d₁ b₁ d₂ b₂ =>
+    twoLeafLetterAverage rho₁ rho₂ fun x e₁ z₁ e₂ z₂ =>
+      twoProfile d₁ b₁ x e₁ z₁ * twoProfile d₂ b₂ x e₂ z₂
+
+/-- A finite polynomial: each ordered ancestral endpoint pair contributes once.
+The exponent counts ancestral positions strictly between the endpoints. -/
+def gapPolynomial (m : ℕ) (d : ℝ) : ℝ :=
+  ∑ i : Fin m, ∑ j : Fin m,
+    if i < j then d ^ (j.val - i.val - 1) else 0
+
+def leafAmplitude (p₁ rho₁ p₂ rho₂ : ℝ) : ℝ := p₁ * p₂ * (rho₁ * rho₂)
+def leafNoInsertion (u₁ u₂ : ℝ) : ℝ := (1 - u₁) * (1 - u₂)
+def leafSharedGap (p₁ u₁ p₂ u₂ : ℝ) : ℝ :=
+  ((1 - p₁) * (1 - p₂)) * leafNoInsertion u₁ u₂
+
+def fullLengthSecondMoment (m : ℕ) (p u : ℝ) : ℝ :=
+  historyAverage p u fun d b : Fin m → Bool => outputLength d b ^ 2
+
+def fullLengthVariance (m : ℕ) (p u : ℝ) : ℝ :=
+  fullLengthSecondMoment m p u - fullLengthMoment m p u ^ 2
+
+def lengthVarianceRatio (p u : ℝ) : ℝ := p * (1 - p) + u * (1 - u)
+
 end
 
 end IndelMoments

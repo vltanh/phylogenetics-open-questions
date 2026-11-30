@@ -1,119 +1,159 @@
-# Exact count contrasts for a finite insertion–deletion channel
+# Hidden-ancestor indel parameters from overlapping count contrasts
 
-Question **`allman2017-statistically.1`**, from Allman, Rhodes and Sullivant
-([2017](https://doi.org/10.1089/cmb.2015.0216)): derive rigorous model-based k-mer
-corrections using an explicit indel process.
+Question **`allman2017-statistically.1`**, from [Allman, Rhodes and Sullivant
+(2017)](https://doi.org/10.1089/cmb.2015.0216): derive rigorous model-based k-mer
+corrections under an explicit insertion/deletion process.
 
-**Result: a partial answer for an observed ancestor–descendant channel.** For an
-independent uniform ancestral sequence, independent symmetric substitutions,
-Bernoulli deletions and at most one uniform insertion per ancestral position,
-overlapping one- and two-mer count contrasts give exact observable moments and
-an explicit, unique inverse for all nonsaturated parameters. Insertions and
-deletions may have arbitrary probabilities; no small-rate approximation is used.
+**Main result: all nine branch parameters of a three-leaf star are identifiable
+from leaf-only population count and length moments.** The common ancestral
+sequence is hidden and uniform; its length is prescribed. Each independent
+terminal channel has Bernoulli survival, at most one fresh uniform insertion
+per ancestral position, and symmetric substitution. Survival and substitution
+correlations are positive, and insertion probabilities are less than one.
 
-The proposed result is in [the paper](docs/paper.pdf), with [LaTeX](docs/paper.tex),
-a source-reviewed Lean draft and an independent Palomar Challenge/Solution.
-**Lean has not been compiled.** Kernel verification, Comparator, NanoDa and human
-peer review remain pending. No Palomar submission or acceptance is claimed.
+The result follows from exact finite two-leaf moment formulas that retain all
+shared deletion gaps. For two leaves, we characterize every possible indel
+labeling and its substitution-correlation product; an explicit ambiguity shows
+why a pair alone can be insufficient. Three leaves remove that ambiguity.
+The earlier observed-ancestor inverse remains as a supporting theorem.
 
-## Formula and observation regime
+Read [the paper](docs/paper.pdf), [LaTeX source](docs/paper.tex), and
+[verification record](docs/VERIFICATION.md). The package contains a source-reviewed
+Lean proof draft and **39 independent Palomar targets**. **Lean has not been
+compiled.** Kernel checks, Comparator, NanoDa, human review, and submission remain
+pending. This is a partial answer for a restricted channel and tree shape.
 
-Map uniform DNA to signs by `A,C → +1`, `G,T → −1`, or work directly in the
-two-state symmetric model. Let `F_k(S)` be the sum of products of the signs in
-every overlapping k-mer; this is a fixed linear contrast of its count vector.
-Let `p` be survival, `ρ` substitution correlation, `u` the probability of one
-inserted letter, and `m ≥ 2` the observed ancestor's length. Then
+## Exact hidden-ancestor formulas
 
+For signs, let `F_k(S)` sum the products in all overlapping k-mers. It is a fixed
+linear contrast of the observed k-mer count vector. Uniform DNA can be projected
+by `A,C → +1`, `G,T → −1` under the four-state symmetric model.
+
+For two branches with survival `p_j`, insertion probability `u_j`, and
+substitution correlation `ρ_j`, define:
+
+```text
+A = p₁ p₂ ρ₁ ρ₂
+H = (1 − u₁)(1 − u₂)
+K = (1 − p₁)(1 − p₂)
+d = H K
+D_m(d) = sum over 0 ≤ i < j < m of d^(j − i − 1)
+
+E[F₁(Y₁) F₁(Y₂)] = m A
+E[F₂(Y₁) F₂(Y₂)] = A² H D_m(d)
+E[length(Y_j)] = m (p_j + u_j)
+Var[length(Y_j)] = m [p_j(1 − p_j) + u_j(1 − u_j)]
 ```
-a = E[F_1(X) F_1(Y)] / m       = pρ
-b = E[F_2(X) F_2(Y)] / (m − 1) = (pρ)²(1 − u)
-r = E[length(Y)] / m           = p + u
 
-h = b / a²
-u = 1 − h
-p = r − 1 + h
-ρ = a / p
+A pair of common surviving originals becomes consecutive in both outputs when
+both branches delete every intervening original and suppress every intervening
+insertion. Each skipped site contributes `d`. Such created adjacencies survive
+the expectation and must be counted. The finite proof integrates independent
+inserted letters and unmatched ancestral signs to zero, then averages the actual
+adjacency indicators.
+
+## What two leaves and three leaves identify
+
+The normalized length mean `s_j` and variance `v_j` give
+`t_j = (s_j² − s_j + v_j)/2 = p_j u_j`. The roots of
+`z² − s_j z + t_j` are the unordered pair `{p_j,u_j}`. Therefore
+`d = (1 − s₁ + t₁)(1 − s₂ + t₂)` is known before choosing labels.
+The first cross moment identifies `A`; the second identifies `H`, since
+`D_m(d) > 0` for known `m ≥ 2`.
+
+The full two-leaf ambiguity consists of at most four **indel labelings**:
+choose which root is survival on each branch, retain those with the correct
+`H`, and require `0 < A/(p₁p₂) ≤ 1`. That quotient is the substitution-correlation
+product for the retained labeling. The individual branch correlations generally
+remain unidentifiable; the full six-parameter set is not a four-point fiber.
+Boundary and repeated-root cases are covered.
+
+If both insertion probabilities are less than one, a genuinely different
+labeling must swap both branches and satisfy `H = K`. For example the branch
+triples `(p,ρ,u)`
+
+```text
+(4/5, 1, 3/5) ; (1/5, 1, 3/5)
+(3/5, 1, 4/5) ; (3/5, 4/9, 1/5)
 ```
 
-The exact feasible region is `a > 0`, `0 ≤ b ≤ a²` and
-`a ≤ r − 1 + b/a² ≤ 1`. It includes `u = 1`, where `b = 0`.
-The expected values average over the random ancestor and the mutation channel.
-They are **not conditional formulas for an arbitrary fixed input sequence**.
+have the same selected moments at every ancestral length but substitution
+products `1` and `4/9`. Equality of complete sequence distributions is not claimed.
 
-Population moments can be estimated from independent replicated, observed
-ancestor–descendant loci. This package does not prove single-sequence consistency,
-unknown-ancestor leaf-to-leaf distance estimation, tree-metric additivity, or a
-general indel-model solution. A bounded Bernoulli insertion channel is not TKF91.
+For three leaves, each pair gives `H_ij = h_i h_j`, where `h_j = 1 − u_j > 0`.
+The three positive factors are unique: `h₁² = H₁₂ H₁₃/H₂₃`, then the other
+factors follow by division. This recovers all insertions and survivals. The
+three recovered products `ρ_i ρ_j` then recover all three positive correlations
+by the same argument. This is the main formal theorem
+`three_leaf_star_identifiable`.
 
-## Why created adjacencies do not bias the formula
+## Observation regime and limits
 
-The proof uses the actual finite product probability distribution. After
-conditioning on an indel history, an original sign that occurs in exactly one
-window has mean zero; an inserted sign without an original partner does too.
-Thus only exactly homologous windows survive the expectation. The formal generic
-window theorem permits any fixed finite indel history independent of the letters
-and substitution multipliers. For two-mers in the stated
-channel, consecutive original sites form a descendant bigram exactly when both
-survive and the possible insertion between them is absent. All other observed
-adjacencies cancel exactly in the cross-moment.
+These are population moments over independent random ancestors and channels.
+Independent replicated loci must share the prescribed ancestral length and
+branch parameters. No ancestral letters or ancestral k-mer counts are observed
+for the main result. The proof does not establish recovery of an unknown
+ancestral length, single-sequence consistency, a general-tree additive metric,
+TKF91, or closure of this terminal Bernoulli channel under edge composition.
 
-The Lean proof includes the raw count-vector identity, weighted active-slot
-count identity, finite-distribution orthogonality, adjacency characterization,
-history averaging, inverse and complete feasible-region characterization.
-The formal output sequence is represented by ordered active slots. Refinement
-to an emitted Lean `List`/`String` is not formalized; the independent checks
-compare this representation with ordinary overlapping counts in emitted strings.
+The formal output is represented by ordered active slots. Count identities
+connect those slots with actual overlapping windows. A separate emitted Lean
+`List`/`String` refinement is not included; exact executable checks independently
+construct literal strings and count their overlapping words.
 
-## Prior work and selection
+For an **observed** uniform random ancestor, the supporting inverse is
+`a = pρ`, `b = (pρ)²(1−u)`, `r = p+u`, so
+`u = 1−b/a²`, `p = r−1+b/a²`, `ρ = a/p`. Its complete image is
+`a>0`, `0≤b≤a²`, `a≤r−1+b/a²≤1`, including insertion probability one.
 
-[Daskalakis and Roch (2013)](https://doi.org/10.1214/12-AAP852) already use centered
-block correlations for reconstruction with indels. The first-order centered
-correlation is established; the proposed contribution here is the exact
-overlapping two-mer cancellation and simultaneous inverse for this finite channel.
+## Prior work
 
-[Hera et al., WABI 2025](https://doi.org/10.4230/LIPIcs.WABI.2025.16) and its
-[2026 journal version](https://doi.org/10.1186/s13015-026-00299-9) already give
-indel-rate estimators in a different model. Their theoretical counts refer to
-ancestral spans with prescribed mutation histories; their 2026 inversion uses
-nonuniform base composition. We do not claim to be the first indel-rate
-estimators. Our exact observables, uniform-random-ancestor expectation, and
-bounded insertion model distinguish the present result. The conditional
-orthogonality argument is classical; its application and inversion require
-further novelty and human review.
+[Daskalakis and Roch (2013)](https://doi.org/10.1214/12-AAP852) already use
+centered block correlations for indel reconstruction. First-order correlation
+and Walsh cancellation are established. [Hera et al. (2025)](https://doi.org/10.4230/LIPIcs.WABI.2025.16)
+and [their 2026 journal article](https://doi.org/10.1186/s13015-026-00299-9)
+already give mutation-rate estimators for a different geometric insertion
+channel with known input sequences and different theoretical observables.
+[Xue, Legried and Fan (2024)](https://arxiv.org/abs/2410.09620) already prove
+joint root/tree/rate identifiability under binary TKF91 using length and one-mer
+moments. Their fixed ancestor and continuous-time channel differ from this model.
+The candidate addition here is the exact two-leaf shared-gap correction,
+complete label ambiguity, and hidden-ancestor three-leaf identification.
+Targeted searches found no duplicate of this scoped result; exhaustive novelty
+review remains pending. [Fan, Legried and Roch (2022)](https://doi.org/10.1214/22-AAP1805)
+explain why fixed-k moment identification is distinct from single-sequence
+consistency. See [the source audit](docs/source-audit.md).
 
-[Fan, Legried and Roch (2022)](https://doi.org/10.1214/22-AAP1805) explain why
-fixed-k count data require care: a correct population expectation does not imply
-consistent reconstruction from one arbitrarily long sequence.
-
-The question had no draft directory or matching PR in the checked repository
-snapshot. See [source audit and remaining work](docs/source-audit.md).
-
-## Reproduce
+## Reproduce and use
 
 ```sh
 python3 checks/verify.py
+python3 checks/verify_two_leaf.py
 python3 lean/scripts/audit.py
-cd docs
-pdflatex -interaction=nonstopmode paper.tex
-pdflatex -interaction=nonstopmode paper.tex
 ```
 
-The exact enumeration passed **82 channel parameter cases**, **56,914 weighted
-emitted-string outcomes**, **33,825 slot/string identities**, **1,872 inverse
-parameter triples**, and **2,312 feasible/infeasible moment triples**. It counts
-the actual overlapping words in emitted strings before comparing with formulas.
-All arithmetic is rational. Results are in [checks/results.json](checks/results.json).
-See the [verification record](docs/VERIFICATION.md) for the completed checks and
-the precise boundary of formal coverage.
+The original checks pass 82 channel cases, 56,914 weighted emitted-string
+outcomes, 33,825 slot/string identities, and 1,872 inverse triples. The extension
+passes **66 two-leaf cases**, **169,752 conditional emitted-string records**,
+**768 label cases**, and **nine three-leaf star inversions** from **74,556** further
+conditional string records. Each star check recovers all nine branch parameters.
+All enumeration and inverse comparisons use exact rational arithmetic.
 
-`python3 checks/estimate.py pairs.tsv` is a small streaming moment-estimator
-prototype for independent replicated observed ancestor–descendant DNA pairs.
-The TSV requires `ancestor` and `descendant` columns and a common ancestor length
-of at least two. It reports infeasible empirical moments explicitly and does not
-silently truncate them to the parameter space. Finite-sample accuracy and
-practical phylogenetic performance are not established.
+```sh
+python3 checks/estimate_two_leaf.py --ancestor-length 200 leaf_pairs.tsv
+python3 checks/estimate_two_leaf.py --moments population.json
+python3 checks/estimate.py observed_ancestor_pairs.tsv
+```
 
-For later kernel verification, with Lean and Mathlib pinned to `v4.37.0-rc1`:
+The leaf-only TSV uses `leaf1` and `leaf2` columns. The population JSON interface
+is documented in the script. Finite samples need not satisfy the population
+moment equations; the prototype reports all physically feasible root labelings
+ranked by second-moment residual, rather than assigning a confidence claim.
+The older observed-ancestor prototype uses `ancestor` and `descendant` columns.
+Neither prototype has an accuracy or efficiency theorem.
+
+For future kernel verification, the project pins Lean and Mathlib
+`v4.37.0-rc1`:
 
 ```sh
 cd lean
@@ -123,25 +163,28 @@ lake env lean scripts/Audit.lean
 lake env lake comparator --config=palomar/IndelMoments/comparator.json
 ```
 
-Those Lean commands are provided for the next verification stage and have not
-been executed in this work. `lean/scripts/build_submission.py` produces a
-deterministic source archive after the static audit passes. The project path for
-Palomar is `allman2017-statistically.1-indel-correction/lean`.
-The prepared [submission archive](submission/indel-moments-palomar.zip) includes
-the paper and complete project, with its checksum in `submission/SHA256SUMS`.
+These Lean commands have not been run. The independent Challenge imports only
+Mathlib and contains copied definitions. Solution wrappers import the proof
+library through `Main.lean`; all target signatures match exactly. The source
+archive is [submission/indel-moments-palomar.zip](submission/indel-moments-palomar.zip),
+with checksum in `submission/SHA256SUMS`. Palomar project path:
+`allman2017-statistically.1-indel-correction/lean`.
 
 ## Layout
 
 | Path | Contents |
 | --- | --- |
-| `docs/` | Paper, source audit and scope record |
-| `lean/IndelMoments/Defs.lean` | Actual finite distributions, windows and observed counts |
-| `lean/IndelMoments/Fourier.lean` | Finite independence and the conditional sequence/statistic bridge |
-| `lean/IndelMoments/Channel.lean` | Active-slot count bridge and exact indel moments |
-| `lean/IndelMoments/Recovery.lean` | Exact inverse and feasible moment region |
-| `lean/palomar/IndelMoments/` | Independent Challenge, Solution, Comparator and v0.4 metadata |
-| `checks/` | Exact emitted-string enumeration and estimator prototype |
+| `docs/` | Paper, source audit, verification boundary |
+| `lean/IndelMoments/Defs.lean` | Explicit product laws and observable count moments |
+| `Fourier.lean`, `Channel.lean` | Count identities, finite orthogonality, original channel |
+| `TwoLeaf.lean` | Hidden-ancestor window bridge, arbitrary deletion gaps, exact moments |
+| `LengthVariance.lean` | Actual emitted-length mean/variance bridge |
+| `LeafRecovery.lean` | Complete two-leaf label equivalence and collision |
+| `StarRecovery.lean` | Identification of all nine star branch parameters |
+| `Recovery.lean` | Supporting observed-ancestor inverse and feasible image |
+| `lean/palomar/IndelMoments/` | Independent Challenge/Solution, v0.4 metadata |
+| `checks/` | Exact literal-string enumeration and diagnostic prototypes |
 
-The-Anh Vu-Le directed the work. OpenAI Codex wrote the proposed proof, manuscript,
-Lean draft and checks. Source review by a separate agent does not constitute Lean
-kernel verification. Apache-2.0, following the repository license.
+The-Anh Vu-Le directed the work. OpenAI Codex developed the proposed mathematics,
+manuscript, proof draft and checks. Agent source review is not Lean kernel
+verification. Apache-2.0, following the repository license.
