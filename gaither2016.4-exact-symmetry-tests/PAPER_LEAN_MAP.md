@@ -1,0 +1,24 @@
+# Paper–Lean correspondence
+
+All names below are in namespace `LocusSymmetry`. The proof source is **source-reviewed and uncompiled**. No kernel-verified correspondence is claimed. Primitive definitions are actual `Fin k` four-taxon sites, sequences indexed by `Fin m`, and finite products of locus laws, rather than an assumed valid sign distribution.
+
+| Numbered paper statement | Lean statements and route | Scope |
+|---|---|---|
+| Lemma 2.1: actual-data action | `swapSite_swap`, `siteContrast_swap`, `locusContrast_flip`, `locusContrast_action`, `rawScore_action` | Computes the involution and actual contrast, with one representative per pair. |
+| Lemma 2.2: finite ranks | `rank_count_bound`, `rankP_count_bound` | General finite ordered scores. Chooses a minimum-scoring rejecting element, retaining ties. |
+| Theorem 2.3: finite-sample size | `tailCount_equiv`, `orbitP_after_flip`, `orbit_rejection_count`, `invariant_law_size` | Exact finite sums over actual datasets; product reindexing by actual whole-locus swaps. |
+| Theorem 2.3: independent heterogeneous locus bridge | `productLaw_invariant`, `productLaw_normalized`, `independent_locus_size` | Nonnegative normalized locus laws, each invariant under its actual full-sequence swap, imply the stated size bound. Site independence is not assumed. |
+| Theorem 3.1: independent-site histogram | `sum_subsets_by_card`, `foldedPolynomial_subsets`, `site_factorization`, `site_histogram_coefficient`, `grouped_orientation_count` | Complete integer polynomial and coefficient counts, including empty groups. |
+| Theorem 3.1: actual grouped site bridge | `signed_membership_sum`, `groupedData_contrast`, `groupedData_score`, `groupSignsEquiv`, `groupedData_flip` | Subsets are explicitly actual pattern orientations; the Boolean sign/subset equivalence is part of shared definitions. Fixed sites contribute zero and double the DP count. |
+| Theorem 4.1: exact vector recurrence | `signedSums_length`, `signedSums_count_step`, `signedSums_count_signs`, `signedSums_ofFn` | List multiset retaining collisions; exact bijection between all indexed signs and its multiplicities. `rawScore_action` supplies the actual data bridge. |
+| Theorem 4.1; Proposition 5.1: zero loci | `zero_row_doubles`, `zero_row_tail_probability` | Every tail numerator and the total number of signs double, and the exact quotient is unchanged. Repeating this identity removes all zero rows. |
+| Theorem 4.2: graph alignment | `graph_site_contrast`, `graph_contrast_action`, `l1_injective_embedding`, `graph_score_cut`, `graph_threshold_iff` | Actual padded alignments on `m+2` states, not arbitrary real matrices. Proves `S=2cut` and the same sign witness in both directions. |
+| Proposition 5.1: floor and endpoint ranks | `rawScore_flip_all`, `tailCount_at_least_two`, `orbitP_floor`, `single_locus_pvalue`, `subsetScore_top_iff`, `subset_top_tail_count`, `independent_repetitions_pvalue`, `repeated_endpoint_pvalues_equal`, `linked_repetition_rejects` | Two attaining global orientations; exact subset endpoint counts; explicit two-point half-mass rejection computation. The adjacent actual linked-alignment example is derived using the grouped-data score and the whole-locus involution, not stated as an additional independent Lean target. |
+
+## Exact formal boundary
+
+The 24 Palomar targets select the main results and bridges; helpers are present in the proof library and included in the prospective all-declaration axiom audit. The Challenge imports Mathlib alone and has a literal copy of the shared definitions. The Solution uses the same target signatures and imports the substantive library. `sync_targets.py --check` checks both literal properties.
+
+The following prose consequences are outside the formal development: deriving the full locus-law null from a particular continuous-time MSC/substitution parameterization; algorithmic time/bit-complexity bounds; the external NP-completeness theorem for Simple MAX-CUT and the formal definition of polynomial-time reductions; and refinement of the Python CLI to Lean code. These are not encoded as unproved axioms or concealed hypotheses. The exact finite reduction and all finite probability statements are supplied as proof source. The Python tests independently check actual alignments and do not prove general correctness.
+
+The initial draft of the paper's zero-locus deletion observation was justified only by its two multiplicity identities. Review strengthened the library with the explicit ratio identity `zero_row_tail_probability` before packaging. Proposition 5.1 now states exactly the formal floor, single-locus identity, leading-zero ratio identity, endpoint ranks and two-point rejection experiment. Informative-locus deletion after reordering, the all-zero case, sharpness and the actual two-alignment linkage interpretation are presented immediately afterward as explicitly derived consequences, with their mathematical arguments preserved.
