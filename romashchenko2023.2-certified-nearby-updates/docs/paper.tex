@@ -1,0 +1,164 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\hypersetup{colorlinks=true,urlcolor=blue,citecolor=blue,linkcolor=blue}
+\newtheorem{theorem}{Theorem}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Lold}{L_P}
+\newcommand{\Lnew}{L_Q}
+\title{Certified nearby-matrix updates for phylo-$k$-mer enumeration}
+\author{The-Anh Vu-Le\\\small Research direction; AI-generated research and formalization draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Romashchenko, Linard, Rivals and Pardi asked how to update a tree node's phylo-$k$-mer list from that of a nearby node. We give an exact algorithm using a reusable anchor index. Besides positive window occurrences, the index retains a disjoint prefix partition of the rejected words, ordered by their old maximum completion scores. A product of columnwise likelihood-ratio bounds identifies the only old positive-support blocks that can contain entrants. A separate two-state suffix calculation handles newly positive support without dividing by zero. Existing words are rescored using only changed columns. The algorithm preserves strict thresholds, arbitrary positive $k$, and maximum-over-windows scores. Its enumeration work is bounded by the risky frontier size and the number of actual entrants, and a checkable certificate eliminates entrant enumeration entirely on stable targets. A one-column perturbation of arbitrarily small size can nevertheless produce $2^{k-1}$ entrants. Exact code, independent checks and a matching Lean proof draft are supplied. Research status: \textbf{Claimed}. Formal status: \textbf{Partial}, source-reviewed and uncompiled.
+\end{abstract}
+
+\section{The original question and the retained state}
+Let $P,Q\in\Q_{\geq0}^{m\times\sigma}$ have probability columns: $\sum_{a=0}^{\sigma-1}P_i(a)=\sum_a Q_i(a)=1$, with $\sigma\geq1$. Positions are zero-based. Fix $k\geq1$ and $\epsilon\in\Q_{\geq0}$. For $w\in\Sigma^k$, where $\Sigma=\{0,\ldots,\sigma-1\}$, write
+\[
+ p_j(w)=\prod_{i=0}^{k-1}P_{j+i}(w_i),\quad
+ q_j(w)=\prod_{i=0}^{k-1}Q_{j+i}(w_i),\quad
+ S_Q(w)=\max_{0\leq j\leq m-k}q_j(w).
+\]
+The required target database consists exactly of $(w,S_Q(w))$ with $S_Q(w)>\epsilon$. For $k>m$ it is empty. The strict inequality is the original algorithm's convention.
+
+The source's conclusion proposes exploiting proximity between the probability matrices of nearby tree nodes~\cite{rom}. Our index is attached to a fixed \emph{anchor} matrix $P$ and can service multiple target matrices $Q$. It retains positive occurrences separately for each window, their exact scores, and the negative-prefix frontier described below. The bare database containing only the maximum score of each word does not contain this state. In particular, a window that was not the maximizing occurrence at $P$ can become the maximizing occurrence at $Q$.
+
+The index can be retained during an ordinary prefix enumeration of $P$. Alternatively, the complement frontier can be obtained from the trie of an already complete per-window positive list: each missing child prefix is a negative block. Its maximum completion score is available from prefix scores and suffix maxima. Preparing and sorting this index is a one-time cost. A target update leaves the anchor unchanged. Choosing a new anchor requires preparing its new frontier and sorting its bounds; that work is not included in the update bound.
+
+We located no prior solution of this nearby-matrix task in the examined successor paper EPIK~\cite{epik} or the inspected IPK implementation~\cite{ipk}. Static weighted-sequence indexing~\cite{weighted} and property indexing with changing marked intervals~\cite{dynamic} address related but different operations. Prefix branch-and-bound, likelihood-ratio inequalities, and maximum dynamic programming are established techniques. The contribution here is their explicit assembly into an exact nearby-node update algorithm, including zero support, occurrence aggregation and a quantified retained certificate. Detailed source and repository searches appear in \texttt{SOURCES.md}.
+
+\section{An exact frontier and a small suffix computation}
+We first consider one length-$k$ window and omit $j$. Put $p(w)=\prod_iP_i(w_i)$ and $q(w)=\prod_iQ_i(w_i)$. For a prefix $x$ of length $d$, its cylinder is $[x]=\{xy:y\in\Sigma^{k-d}\}$. Its exact old maximum completion score is
+\[
+ B_P(x)=p(x)\prod_{i=d}^{k-1}\max_a P_i(a).
+\]
+An ordinary prefix search rejects $[x]$ as soon as $B_P(x)\leq\epsilon$; otherwise it branches, or outputs $x$ at depth $k$. Retain every rejected prefix as a frontier $F_P$. The positive leaves are $\Lold=\{w:p(w)>\epsilon\}$.
+
+To enumerate target words with different support requirements, use three suffix states: $A$ accepts any suffix, $C$ accepts only suffixes using letters with positive old probabilities, and $N$ requires at least one old-zero letter. At suffix start $i$, let their maximum target scores be $U_i^A,U_i^C,U_i^N$. Set
+\[
+ U_k^A=U_k^C=1,\qquad U_k^N=0.
+\]
+Working backward, calculate
+\begin{align*}
+ U_i^A&=\max_a Q_i(a)U_{i+1}^A,\\
+ U_i^C&=\max_{a:P_i(a)>0}Q_i(a)U_{i+1}^C,\\
+ U_i^N&=\max_a Q_i(a)
+ \begin{cases}U_{i+1}^A,&P_i(a)=0,\\U_{i+1}^N,&P_i(a)>0.\end{cases}
+\end{align*}
+An empty maximum is zero. All three arrays need $O(k\sigma)$ arithmetic operations. A prefix with target score $c$ and state $s$ is rejected when $cU_i^s\leq\epsilon$. In state $N$, seeing an old-zero letter changes the state to $A$. State $C$ disallows such letters. The terminal condition accepts $A,C$ and rejects $N$.
+
+\begin{theorem}[Exact suffix search and frontier]\label{thm:frontier}
+The suffix quantities are exact maximum completion scores for their stated requirements, with zero used for an empty completion set. The resulting pruned search outputs exactly the admissible words whose target scores exceed $\epsilon$. The cylinders of $F_P$ are pairwise disjoint and partition $\Sigma^k\setminus\Lold$. Every frontier block satisfies $B_P(x)\leq\epsilon$.
+\end{theorem}
+\begin{proof}
+Induct backward over suffix length. Every completion chooses its next letter and an admissible completion of the successor state; maximizing the product gives the displayed recurrences. A positive bound above the threshold therefore has a qualifying witness. A bound at or below the threshold certifies that the whole subtree is rejected. Induction over the explicit search gives its exact output. In the old search, every full word follows a unique prefix path. It either reaches a positive leaf or has a unique first rejected prefix. This proves the complement partition and disjointness; the rejection test gives the frontier bound.
+\end{proof}
+
+\section{Screening and updating only possible entrants}
+Define
+\[
+ r_i=\max_{a:P_i(a)>0}\frac{Q_i(a)}{P_i(a)},\qquad R=\prod_{i=0}^{k-1}r_i.
+\]
+If the indexed set is empty its maximum is zero; stochastic input columns always have at least one positive old entry. Every word with $p(w)>0$ satisfies $q(w)\leq Rp(w)$. Thus a frontier block can contain a target-positive word of positive old support only if
+\begin{equation}\label{eq:risk}
+ R B_P(x)>\epsilon.
+\end{equation}
+Sort $F_P$ by decreasing $B_P(x)$ during index construction. Condition~\eqref{eq:risk} selects a prefix of this list, found by binary search. Equality is safe and is excluded. No division by $R$ is needed, including when $R=0$.
+
+The update has three disjoint parts. First, rescore the old positives and retain those with $q(w)>\epsilon$. Second, for each risky frontier prefix, run the target search in state $C$, starting with its exact target prefix score. Third, run one search from the empty prefix in state $N$. The second part returns only previously absent words with positive old probability; the third returns only words with old probability zero. Write $E_C,E_N$ for these two entrant sets.
+
+\begin{theorem}[Exact incremental update]\label{thm:update}
+For arbitrary nonnegative rational input probabilities and $\epsilon\geq0$, the update returns
+\[
+ \{w\in\Lold:q(w)>\epsilon\}\;\dot\cup\;E_C\;\dot\cup\;E_N
+ =\{w\in\Sigma^k:q(w)>\epsilon\}.
+\]
+Its new words are precisely the target-positive words absent from $\Lold$. If $D$ is the set of changed columns, every old positive word and every risky frontier prefix $x$ can be rescored by
+\[
+ q(x)=p(x)\prod_{i\in D,\ i<|x|}\frac{Q_i(x_i)}{P_i(x_i)}.
+\]
+All denominators used in this formula are positive.
+\end{theorem}
+\begin{proof}
+For $p(w)>0$, multiplying the defining inequalities for $r_i$ gives $q(w)\leq Rp(w)$. A missing word of positive old probability lies in exactly one frontier cylinder by Theorem~\ref{thm:frontier}. If it qualifies at $Q$, then $\epsilon<q(w)\leq Rp(w)\leq RB_P(x)$, so its block is selected. State $C$ returns it. All remaining missing qualifying words have $p(w)=0$ and are returned by state $N$. The three parts are disjoint by old membership and support, and each returned word passes its exact target threshold.
+
+An old positive has positive product because $p(w)>\epsilon\geq0$. A risky block has $RB_P(x)>\epsilon\geq0$, hence $B_P(x)>0$ and $p(x)>0$. Each used old letter probability is therefore positive. Cancel unchanged factors in the literal product to obtain the rescore identity.
+\end{proof}
+
+\section{Certificates, work and retained storage}
+Let $Z=|\Lold|$, $A=|\{x\in F_P:RB_P(x)>\epsilon\}|$, $E=|E_C|+|E_N|$, and $d=|D|$. A \emph{probe} is a prefix search call that checks a completion bound, including a rejected call and the initial call. Set $\beta=\max_{x\in F_P}B_P(x)$, with $\beta=0$ if the frontier is empty.
+
+\begin{theorem}[Finite work bounds and no-entrant certificate]\label{thm:cost}
+A suffix search of height $h$ with $z$ outputs uses at most $1+\sigma hz$ probes. The initial frontier has at most $1+\sigma kZ$ blocks. The combined searches for entrants use at most $A+1+\sigma kE$ probes. If
+\[
+ R\beta\leq\epsilon\quad\hbox{and}\quad U_0^N\leq\epsilon,
+\]
+there are no entrants: the target list is obtained solely by filtering the rescored old list.
+\end{theorem}
+\begin{proof}
+Each expanded prefix has a qualifying completion by Theorem~\ref{thm:frontier}. Charge it to any output descendant. There are at most $h$ proper prefixes per output, and each expanded prefix generates at most $\sigma$ child probes. This gives $1+\sigma hz$. Every frontier block is one of the old search's probes, giving the storage bound. Apply the same argument separately to each risky block and to the new-support search. Their outputs are disjoint, and their heights are at most $k$, giving $A+1+\sigma kE$. Finally $R\beta\leq\epsilon$ rules out all risky blocks, while $U_0^N\leq\epsilon$ rejects the new-support root.
+\end{proof}
+
+The executable uses exact fractions and integer word codes. Under a unit arithmetic and packed-word model, one changed window takes
+\[
+ O\!\left(k\sigma+(d+1)(Z+A)+\log(|F_P|+1)+\sigma kE\right)
+\]
+operations after index preparation. This includes rescoring retained positives, updating each risky prefix score, searching the sorted frontier boundary, and enumerating entrants. Actual bounds can reject risky blocks before any children are generated. A large $A$ with few entrants is possible; no bound depending only on $E$ is asserted.
+
+The source index stores the input matrix, old positive occurrences and frontier records. Prefix-search preparation and storage are charged separately, and frontier sorting costs $O(|F_P|\log(|F_P|+1))$ comparisons per window. An existing complete positive list can be indexed through its trie, with $O(\sigma kZ+1)$ records and traversal work before sorting. Keeping those records can use more memory than keeping the positive list alone.
+
+These operation counts are not bit-complexity bounds. Accessing a symbol in a packed machine word is constant-time only when the word fits that model. Python integers have $O(k\log\sigma)$ bits for a length-$k$ word. Fraction numerators and denominators also grow with the input and product length; multiplication, comparison and division depend on their bit lengths. An explicit string prefix costs its length in storage. The implementation builds powers iteratively and computes suffix arrays only within a window; no global long-prefix probability-product table is required.
+
+\subsection*{A stable family with a useful update}
+Take $P_i=(3/4,1/4)$ at every position and $\epsilon=(3/4)^k/6$. The old positives have at most one occurrence of symbol $1$, so $Z=k+1$. Its frontier contains the prefixes ending at their second $1$: $|F_P|=k(k-1)/2$. Cold prefix enumeration makes $1+k(k+1)$ probes. Change only the first column to $(3/4+\delta,1/4-\delta)$, with $\delta=10^{-6}$. Every old positive remains positive, $R\beta<\epsilon$, and support does not expand. The update rescales $k+1$ scores, selects no frontier blocks, and makes just the rejected new-support root probe.
+
+Thus the prepared update uses $O(k)$ arithmetic operations, while this explicit cold prefix baseline uses $\Theta(k^2)$ probes. The one-time frontier has $\Theta(k^2)$ records and must be built and sorted first. This comparison concerns a reusable anchor and this stated baseline; it does not establish superiority over all divide-and-conquer methods or optimized IPK wall time. The family counts and operation accounting in this paragraph are transparent on-paper derivations checked by the executable; they are outside the formal cost model.
+
+\section{Restoring the full phylo-k-mer database}
+Maintain the index for every anchor window. A target changes only windows that intersect a changed column. All other occurrence lists are reused. For an affected window, compute the exact update above. For each word, combine its new scores in changed windows with the largest baseline occurrence in an unchanged window. The index stores baseline occurrences in decreasing score order, so finding that unchanged maximum skips only occurrences from changed windows.
+
+\begin{theorem}[Exact maximum-over-windows output]\label{thm:max}
+For every word $w\in\Sigma^k$, the union of the updated positive window occurrences contains $w$ exactly when $S_Q(w)>\epsilon$. Taking the maximum of their exact target scores gives $S_Q(w)$. Thus aggregation returns exactly the original phylo-$k$-mer database specification, including repeated words and changes of maximizing window.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:update}, each window returns exactly its occurrences with score above $\epsilon$. A finite maximum exceeds $\epsilon\geq0$ exactly when at least one member does. If any score exceeds the threshold, the maximum itself is among the retained scores; discarding scores at or below the threshold cannot change it. The changed/unchanged split partitions the windows, so taking the two maxima and then their maximum gives the same result.
+\end{proof}
+
+Let $J$ be the set of affected windows and $G$ the number of distinct words in the anchor database. The executable compares all $m\sigma$ input entries and copies the anchor database, costing $O(m\sigma+G)$ before per-window update work. Aggregation additionally scans changed occurrences and touched words; every skipped baseline occurrence lies in an affected window. Add the preceding per-window bound over $j\in J$ and the cost of materializing requested output. Even an unchanged target currently copies the global database. Per-window output is optional. Repeated calls use the same anchor; they do not accumulate hidden re-anchoring work.
+
+\section{Small matrix changes can require exponential output}
+\begin{theorem}[Arbitrarily small one-column perturbations]\label{thm:lower}
+For every $k\geq1$ and every rational $0<\delta<1/2$, there are strictly positive binary probability matrices of length $k$ that differ in only one column, with every entry changing by at most $\delta$, such that the old list is empty and the new list has exactly $2^{k-1}$ words.
+\end{theorem}
+\begin{proof}
+Let all old columns equal $(1/2,1/2)$ and set $\epsilon=2^{-k}$. Every old word has score exactly $\epsilon$ and is excluded by the strict threshold. Change the first column to $(1/2+\delta,1/2-\delta)$ and leave the others unchanged. Each word starting with $0$ now has score $(1/2+\delta)2^{-(k-1)}>\epsilon$. Each word starting with $1$ has smaller score. There are exactly $2^{k-1}$ words starting with $0$. Both entries remain positive and the changed column still sums to one.
+\end{proof}
+Any algorithm explicitly writing the entrants must pay for this many outputs, regardless of how small the perturbation is. A proximity guarantee therefore needs a margin, a retained certificate, or an output term. The example uses one window, so maximum aggregation cannot remove this obstruction.
+
+\section{Verification and limits}
+The exact Python checks cover 11,425 updates, 3,390 full frontier partitions, 18,079 retained-score checks, 2,560 support-expansion cases and 1,571 changes of maximizing window. They compare with direct enumeration of all raw products and verify the finite probe inequalities. Unary, binary and larger alphabets, zeros, strict ties, empty output, $k>m$, and repeated independent queries from one anchor are included. Stable-family counts for $k=16,32,64,128$ and the perturbation family through $k=16$ are recorded in \texttt{checks/results.json}. These are synthetic correctness and counting checks, not biological performance measurements.
+
+The Lean draft uses nonnegative rationals and actual finite words, not an assumed-correct enumerator. It defines the suffix dynamic program, pruned search, rejected frontier and update composition explicitly. The numbered statements correspond as follows.
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.17\textwidth}>{\raggedright\arraybackslash}p{.74\textwidth}}
+\toprule Paper result & Principal Lean declarations\\\midrule
+Theorem~\ref{thm:frontier} & \texttt{bound\_exact}, \texttt{enumerate\_probability}, \texttt{frontier\_partition}, \texttt{frontier\_disjoint}, \texttt{frontier\_bound}\\
+Theorem~\ref{thm:update} & \texttt{ratio\_domination}, \texttt{risky\_prefix\_nonzero}, \texttt{common\_entries\_exact}, \texttt{update\_exact}, \texttt{new\_entries\_exact}, \texttt{update\_parts\_disjoint}, \texttt{changed\_column\_rescore}\\
+Theorem~\ref{thm:cost} & \texttt{search\_probe\_bound}, \texttt{frontier\_storage\_bound}, \texttt{total\_entrant\_probe\_bound}, \texttt{no\_entrant\_certificate}\\
+Theorem~\ref{thm:max} & \texttt{maximum\_over\_windows}, \texttt{updated\_maximum\_score}\\
+Theorem~\ref{thm:lower} & \texttt{uniform\_columns}, \texttt{perturbed\_columns}, \texttt{perturbed\_positive}, \texttt{perturbation\_distance}, \texttt{uniform\_list\_empty}, \texttt{perturbed\_list}, \texttt{exponential\_changes}\\\bottomrule
+\end{tabular}
+\end{center}
+The independent Challenge imports only Mathlib and repeats the exact definitions and target signatures. The Solution repeats complete proofs under the Challenge namespace. A static synchronization audit and official v0.4 metadata accompany the pinned Lean/Mathlib \texttt{v4.37.0-rc1} project. This is a source-reviewed, uncompiled draft. Kernel checking, Comparator, NanoDa and runtime axiom inspection were not run. Python refinement, binary-search implementation, sorted occurrence bookkeeping and bit-cost semantics are outside formal scope. Integration with IPK, empirical tree-wide anchor selection and independent human review remain future work.
+
+\begin{thebibliography}{9}
+\bibitem{rom} N. Romashchenko, B. Linard, E. Rivals and F. Pardi. Computing phylo-$k$-mers. \emph{IEEE/ACM TCBB} 20(5):2889--2897, 2023. \href{https://doi.org/10.1109/TCBB.2023.3278049}{doi:10.1109/TCBB.2023.3278049}. Open author preprint: \url{https://arxiv.org/abs/2209.09242}.
+\bibitem{epik} N. Romashchenko, B. Linard, F. Pardi and E. Rivals. EPIK: precise and scalable evolutionary placement with informative $k$-mers. \emph{Bioinformatics} 39(12):btad692, 2023. \href{https://doi.org/10.1093/bioinformatics/btad692}{doi:10.1093/bioinformatics/btad692}.
+\bibitem{ipk} The IPK authors. \texttt{pk\_compute.cpp}, \texttt{db\_builder.cpp} and \texttt{CHANGELOG.txt}, commit \texttt{84b65e92abe67b3bbaf04cca32af41d29f25e224}; inspected 29 November 2026. \url{https://github.com/phylo42/IPK}.
+\bibitem{weighted} C. Barton, T. Kociumaka, C. Liu, S. P. Pissis and J. Radoszewski. Indexing weighted sequences: neat and efficient. \emph{Information and Computation} 270:104462, 2020. \href{https://doi.org/10.1016/j.ic.2019.104462}{doi:10.1016/j.ic.2019.104462}.
+\bibitem{dynamic} T. Kopelowitz. The property suffix tree with dynamic properties. \emph{Theoretical Computer Science} 638:44--51, 2016. \url{https://doi.org/10.1016/j.tcs.2016.02.033}.
+\end{thebibliography}
+\end{document}
