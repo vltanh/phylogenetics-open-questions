@@ -1,0 +1,169 @@
+\pdfoutput=1
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,array,xcolor}
+\usepackage{tikz}
+\usepackage[hyphens]{url}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathcal R}
+\newcommand{\Lone}{\mathcal L_1}
+\newcommand{\trip}[3]{#1#2\mid #3}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+\title[Non-saturation and defining triplets]{Saturation is not necessary for a level-1 phylogenetic network to be defined by triplets}
+\author{The-Anh Vu-Le}
+\date{November 30, 2026\quad---\quad Claimed; source-reviewed Lean draft, uncompiled}
+\subjclass[2020]{05C85, 92D15, 68R10}
+\keywords{level-1 phylogenetic networks, triplets, uniquely defining sets, saturation, minimal lasso}
+\begin{document}
+\begin{abstract}
+Gambette, Huber and Kelk (2017) proved that every saturated, 4-outwards binary level-1 phylogenetic network is uniquely determined, among all binary level-1 networks, by its induced rooted triplets and softwired clusters. They asked whether this condition also characterizes networks so determined. We give a five-taxon counterexample: a 4-outwards single-gall network with a pendant cherry incident to three cut arcs, hence non-saturated, yet uniquely defined by five explicit rooted triplets under the strong inclusion-based definition. This five-triplet lasso is minimum, as certified by five genuine competitor networks with pairwise disjoint sets of omitted target triplets. A proof reduces the uniqueness calculation to 24 labeled simple four-leaf galls and ten attachment positions; an independent exhaustive generation of all 7,725 five-leaf tree/one-/two-gall candidates corroborates it. The negative answer also applies to softwired cluster systems via the authors' triplet implication. The accompanied Lean draft formalizes finite certificate components, not the full network classification, and remains uncompiled.
+\end{abstract}
+\maketitle
+\section{Original question and prior work}
+Gambette, Huber and Kelk~\cite{GHK17}, Section~8, asked whether \emph{4-outwards and saturated} binary level-1 networks can be characterized as exactly the networks uniquely determined by their own displayed triplet or softwired cluster systems. Their Theorem~6.3 proves the sufficient direction; in the same paper, 4-outwards is shown necessary for a triplet-defining network. The necessity of saturation is the remaining issue. We answer it negatively in the exact class \(\Lone(X)\) used in~\cite{GHK17}: rooted binary networks, no directed cycles, at most one reticulation in every biconnected block, and all undirected cycles of length at least four (no directed triangle/three-cycle). We use the paper's \emph{strong} notion of defining: a triplet system \(S\subseteq\R(N)\) defines \(N\) when \(S\subseteq\R(N')\) for \(N'\in\Lone(X)\) implies that \(N'\) is leaf-label-preservingly isomorphic to \(N\). Equality-only comparison would be weaker and is not used.
+
+A cut arc is an arc whose deletion disconnects the underlying undirected graph. A binary level-1 network is \emph{saturated} if no vertex is incident to three cut arcs. A network is \emph{4-outwards} if every gall has at least four outgoing cut arcs. These are structural properties of the \emph{network}, not saturation of a triplet system in other conventions. Existing reconstruction and encoding results~\cite{GHK17} are fully credited; this paper supplies a small counterexample to a necessity conjecture, not a new general reconstruction theorem.
+
+\section{Five-taxon network and five-triplet lasso}
+Let \(X=\{0,1,2,3,4\}\). Define a binary network \(N\) with root \(r\), tree nodes \(u,v,w,q\), reticulation \(h\), and the following directed arcs:
+\begin{equation}\label{eq:arcs}
+\begin{gathered}
+ r\to u,\quad r\to v,\quad u\to w,\quad u\to q,\quad
+ w\to h,\quad w\to 2,\\
+ v\to h,\quad v\to 3,\quad h\to 4,\quad q\to0,\quad q\to1.
+\end{gathered}
+\end{equation}
+Here \(r=5,u=6,v=7,w=8,h=9,q=10\) in the machine-readable certificate. The sole cycle is \(r-u-w-h-v-r\), with five vertices and four exits, so \(N\) is 4-outwards. The three arcs \(u\to q\), \(q\to 0\), \(q\to1\) are cut arcs incident to \(q\), so \(N\) is \emph{not saturated}.
+
+\begin{center}
+\begin{tikzpicture}[>=stealth,scale=.88,every node/.style={font=\small}, a/.style={circle,draw,fill=white,inner sep=1.4pt}, leaf/.style={circle,draw,fill=white,inner sep=1.4pt},retic/.style={circle,draw,fill=black!18,inner sep=1.4pt}]
+\node[a] (r) at (0,4) {$r$};
+\node[a] (u) at (-2,2.8) {$u$}; \node[a] (v) at (2,2.8) {$v$};
+\node[a] (w) at (-1.5,1.5) {$w$}; \node[retic] (h) at (0,0.1) {$h$};
+\node[a] (q) at (-4,1.2) {$q$};
+\node[leaf] (a) at (-4.8,-.3) {0}; \node[leaf] (b) at (-3.3,-.3) {1};
+\node[leaf] (c) at (-2,0) {2}; \node[leaf] (d) at (2,.7) {3};
+\node[leaf] (e) at (0,-1.1) {4};
+\foreach \x/\y in {r/u,r/v,u/w,u/q,w/h,w/c,v/h,v/d,h/e,q/a,q/b}{\draw[->] (\x)--(\y);}
+\end{tikzpicture}
+\end{center}
+
+Write \(ab\mid c\) for the rooted triplet whose cherry is \(\{a,b\}\) and whose outgroup is \(c\). Let
+\begin{equation}\label{eq:lasso}
+ S=\{01\mid2,\;02\mid4,\;04\mid3,\;24\mid0,\;34\mid2\}.
+\end{equation}
+
+\begin{theorem}[Non-saturation is not necessary]\label{thm:main}
+The network \(N\) in~\eqref{eq:arcs} is a non-saturated 4-outwards binary level-1 network and is \(\Lone(X)\)-defined by the five triplets \(S\) in~\eqref{eq:lasso}. Thus the saturation hypothesis in the published sufficient condition is not necessary, answering the corresponding characterization question of~\cite{GHK17} in the negative.
+\end{theorem}
+
+\section{A compact defining proof}
+The displayed triplet system of \(N\) has precisely 15 triplets, listed in Appendix~\ref{sec:appendix}. Pruning taxon~1 and suppressing its cherry-parent \(q\) gives the \emph{simple four-leaf gall} \(G\), with long-arm leaves 0 then 2, short-arm leaf 3, and reticulation leaf 4. The four triplets
+\[
+ S_4=S\setminus\{01\mid2\}=\{02\mid4,04\mid3,24\mid0,34\mid2\}
+\]
+contain no taxon~1.
+
+\begin{lemma}[The four-leaf restriction]\label{lem:four}
+If \(M\in\Lone(\{0,2,3,4\})\) displays \(S_4\), then \(M\) is leaf-label-preservingly isomorphic to \(G\).
+\end{lemma}
+\begin{proof}
+For each possible cherry pair \(ab\) on the four taxa, one of \(S_4\) contradicts the obligatory resolved triplet \(ab\mid c\). In the order \(02,03,04,23,24,34\), the contradicting constraints may be chosen as \(24\mid0,04\mid3,02\mid4,34\mid2,02\mid4,04\mid3\). Thus \(M\) has no cherry. A rooted binary tree has a cherry, and a nonsimple binary level-1 gall with four leaves has a nontrivial pendant subtree, hence a cherry. A four-leaf network cannot have two galls: the elementary gall/count bound of~\cite[Theorem~3.2]{GHK17} implies \(g\le n-c-2\), and two galls require \(c\ge1\), giving \(2\le 4-1-2=1\), a contradiction. Hence \(M\) is a simple gall with one leaf per outgoing arc. Such galls are parameterized by a permutation \((a,b,c,h)\) of the four taxa: \(a,b\) lie on the long arm (in this order), \(c\) is on the short arm, and \(h\) is the reticulation child. Its full triplet set is
+\begin{equation}\label{eq:seven}
+ \{ab\mid c,ab\mid h,bh\mid a,ah\mid c,ch\mid a,bh\mid c,ch\mid b\}.
+\end{equation}
+Checking the 24 permutations in~\eqref{eq:seven} against the four specified constraints leaves exactly \((a,b,c,h)=(0,2,3,4)\). The complete finite table is reproduced by \texttt{checks/verify.py}, with a separate small Lean arithmetic certificate.
+\end{proof}
+
+\begin{lemma}[Five-leaf extension]\label{lem:five}
+If \(M\in\Lone(X)\) displays \(S\), then \(M\cong N\).
+\end{lemma}
+\begin{proof}
+Delete taxon~1 from \(M\) and suppress degree-two vertices and degeneracies. Displayed triplets on the other four leaves survive restriction; hence the restricted network equals \(G\) by Lemma~\ref{lem:four}. If \(M\) had two galls, the count bound at \(n=5\) and \(c\ge g-1\) would force exactly five leaves in a chain of two three-exit galls, the upper having two direct leaf outlets and one child-gall outlet, the lower having three direct leaf outlets. Deleting one leaf in such a five-leaf network cannot produce a simple four-outlet gall: deleting an upper direct leaf collapses the upper gall and leaves an outgroup above the lower three-outlet gall, while deleting a lower leaf collapses the lower gall and leaves a nontrivial pendant cherry below the upper three-outlet gall. Thus \(M\) has exactly one gall.
+
+The fifth leaf must then have been attached to the unique gall \(G\) by subdividing one of its nine directed arcs with a new tree vertex and adding pendant leaf~1, or by creating a new binary root with one child~1 and the other the old root. These are the ten reversible leaf-insertion positions. For the core arcs, in the order
+\[
+ (r,u),(r,v),(u,0),(u,w),(v,3),(v,h),(w,2),(w,h),(h,4),
+\]
+only the attachment to \((u,0)\) displays \(01\mid2\). The new-root attachment does not display it either. This follows by a direct three-leaf restriction (the machine-readable table includes each complete triplet signature). The accepted attachment is exactly the cherry vertex \(q\) of~\eqref{eq:arcs}. Therefore \(M\cong N\).
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The structural properties follow from~\eqref{eq:arcs}. Its 15 displayed triplets contain \(S\), as may be computed from the two reticulation switchings (or by following the directed paths). Every level-1 competitor displaying \(S\) is isomorphic to \(N\) by Lemma~\ref{lem:five}.
+\end{proof}
+
+\section{An exact minimum defining-set size}
+\begin{theorem}[Sharp triplet defining number]\label{thm:five}
+The minimum size of a triplet subset of \(\R(N)\) that \(\Lone(X)\)-defines \(N\) is exactly five.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:main} gives the upper bound. For the lower bound, Appendix~\ref{sec:appendix} provides five explicit binary level-1 competitor networks \(M_1,\dots,M_5\), none isomorphic to \(N\), with \(D_i=\R(N)\setminus\R(M_i)\) all nonempty and pairwise disjoint. If \(S'\subseteq\R(N)\) defines \(N\), then for each competitor \(M_i\) one must have \(S'\not\subseteq\R(M_i)\), so \(S'\cap D_i\ne\varnothing\). The disjointness of the five \(D_i\) forces \(|S'|\ge5\). No claim of minimum total display-system cardinality for other networks is made.
+\end{proof}
+
+\begin{corollary}[Softwired cluster version]\label{cor:clusters}
+The original proposed characterization by unique determination from the full softwired cluster system also fails without saturation.
+\end{corollary}
+\begin{proof}
+The implication from inclusion of the displayed softwired cluster system to inclusion of the induced rooted triplet system in this class is the standard observation used by~\cite{GHK17} in their Section~7. If a competitor displayed all softwired clusters of \(N\), it would display all triplets in \(S\). Theorem~\ref{thm:main} then forces the competitor to be isomorphic to \(N\).
+\end{proof}
+
+\section{Validation and proof-assistant boundary}
+The independent full-network enumeration starts from each of the 105 rooted binary five-leaf trees and inserts a reticulation by subdividing two distinct arcs and adding a directed link. Every candidate is checked for acyclicity, root/outdegree pattern, level-1 blocks and cycle length at least four. Performing zero, one or two insertions is complete: the published bound \(g\le n-c-2\), together with \(c\ge g-1\), gives \(g\le2\) for \(n=5\); deleting a suitable incoming reticulation arc and suppressing the resulting degree-two vertices reverses an insertion. The original undeduplicated enumeration checked 105 trees, 3,300 one-reticulation constructions, and 4,320 two-reticulation constructions. None other than two isomorphic one-gall copies of \(N\) displayed all five selected triplets. Direct embedded-triplet path checks independently agreed with switching-tree computations on 92 sampled networks. These checks are corroboration of Lemmas~\ref{lem:four}--\ref{lem:five}, not a replacement for their structural reasoning.
+
+A Lean4 draft fixes explicit 24-case and 10-case signature tables and the five-competitor disjoint-omission inequality. These are \emph{finite certificate components}; the unrestricted classification, graph reconstruction and isomorphism steps are proved in the paper and are \emph{not} claimed as kernel-checked Lean theorems. The Lean source is source reviewed and \emph{uncompiled}; no Comparator/NanoDa or external Palomar submission was run.
+
+\appendix
+\section{Machine-readable data and finite tables}\label{sec:appendix}
+The full triplet set of \(N\), writing each triplet as an ordered pair and outgroup, is
+\begin{align*}
+\R(N)=\{&01\mid2,01\mid3,01\mid4,02\mid3,02\mid4,04\mid3,\\
+&12\mid3,12\mid4,14\mid3,24\mid0,24\mid1,24\mid3,\\
+&34\mid0,34\mid1,34\mid2\}.
+\end{align*}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Five-leaf attachment to core gall & Displays $01\mid2$? & Full triplet mask\\ \midrule
+$(r,u)$ & no & 1058040382\\
+$(r,v)$ & no & 1057983032\\
+$(u,0)$ & yes & 1058039863\\
+$(u,w)$ & no & 1058306102\\
+$(v,3)$ & no & 789547576\\
+$(v,h)$ & no & 790596152\\
+$(w,2)$ & no & 1024751670\\
+$(w,h)$ & no & 1025275958\\
+$(h,4)$ & no & 756922426\\
+new root & no & 1061161592\\ \bottomrule
+\end{tabular}
+\caption{Ten possible extensions. Masks encode all 30 labeled rooted triplets, in lexicographic $(\min(a,b),\max(a,b),c)$ order.}
+\end{table}
+
+The five lower-bound witness networks are represented by complete lists of vertices and arcs in \texttt{research/five\_competitors.json}. Their triplet-mask integers and omitted-target sets are as follows:
+\begin{center}\small
+\begin{tabular}{@{}rl@{}}
+\toprule
+Mask & $\R(N)\setminus\R(M_i)$\\ \midrule
+527460407 & $\{34\mid2\}$\\
+1058040382 & $\{01\mid2\}$\\
+1063280695 & $\{04\mid3,14\mid3\}$\\
+1007708215 & $\{24\mid0,24\mid1\}$\\
+1006112263 & $\{02\mid3,02\mid4,12\mid3,12\mid4,24\mid3\}$\\ \bottomrule
+\end{tabular}
+\end{center}
+The five omitted sets are pairwise disjoint (their union has 11 triplets, not all 15); this is the only set-theoretic property used for Theorem~\ref{thm:five}. The finite scripts \texttt{checks/verify.py} reconstruct each network and recompute its triplets without trusting the recorded masks.
+
+\begin{thebibliography}{9}
+\bibitem{GHK17} P.~Gambette, K.~T. Huber and S.~Kelk, On the challenge of reconstructing level-1 phylogenetic networks from triplets and clusters. \emph{J. Math. Biol.} \textbf{74} (2017), 1729--1751. \doi{10.1007/s00285-016-1068-3}.
+\end{thebibliography}
+\end{document}
