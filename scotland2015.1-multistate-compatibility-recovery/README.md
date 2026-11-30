@@ -1,5 +1,7 @@
 # Recovering multistate compatible characters by state-pair counts
 
+**Result: Partial.** The compatibility recovery theorem is proved under explicit balance conditions; the general multistate parsimony comparison remains open.
+
 This directory addresses the **compatibility side of `scotland2015.1`**, the 2015
 request to extend Scotland and Steel's binary signal/noise analysis to unordered
 multistate characters. It proves a uniform recovery theorem for every alphabet
