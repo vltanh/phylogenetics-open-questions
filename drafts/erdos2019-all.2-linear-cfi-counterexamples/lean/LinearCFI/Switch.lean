@@ -59,7 +59,7 @@ theorem valid_switch (x : Label m) (v : Block m) :
 
 theorem matching_flips (x : Label m) (v w : Block m) (hvw : v.val+1=w.val) :
     rightFlip x v = leftFlip x w := by
-  have hv : v.val<m+1 := by have := w.isLt; omega
+  have hv : v.val < m + 1 := by have := w.isLt; omega
   have hd := (before_last hv).2
   cases x with
   | inl u =>
@@ -76,15 +76,15 @@ theorem matching_flips (x : Label m) (v w : Block m) (hvw : v.val+1=w.val) :
   | inr b => cases b <;> simp [rightFlip,leftFlip,pendantFlip,bxor,hd]
 
 def switch (x : Label m) : Equiv.Perm (Vertex m) where
-  toFun u := at u.1 (permSlot (leftFlip x u.1) (rightFlip x u.1) (pendantFlip x u.1) u.2)
-  invFun u := at u.1 (permSlot (leftFlip x u.1) (rightFlip x u.1) (pendantFlip x u.1) u.2)
-  left_inv u := by rcases u with ⟨v,s⟩; simp [at,permSlot_involutive]
-  right_inv u := by rcases u with ⟨v,s⟩; simp [at,permSlot_involutive]
+  toFun u := vertexAt u.1 (permSlot (leftFlip x u.1) (rightFlip x u.1) (pendantFlip x u.1) u.2)
+  invFun u := vertexAt u.1 (permSlot (leftFlip x u.1) (rightFlip x u.1) (pendantFlip x u.1) u.2)
+  left_inv u := by rcases u with ⟨v,s⟩; simp [vertexAt,permSlot_involutive]
+  right_inv u := by rcases u with ⟨v,s⟩; simp [vertexAt,permSlot_involutive]
 
 theorem switch_survives (x : Label m) (u : Vertex m) :
     Survives x (switch x u) ↔ Survives x u := by
   rcases u with ⟨v,s⟩
-  change Survives x (at v (permSlot (leftFlip x v) (rightFlip x v) (pendantFlip x v) s)) ↔ _
+  change Survives x (vertexAt v (permSlot (leftFlip x v) (rightFlip x v) (pendantFlip x v) s)) ↔ Survives x (vertexAt v s)
   rw [survives_iff,survives_iff]
   exact not_congr (perm_preserves_erasure _ _ _ _ _ _ _ _ (valid_switch x v) s)
 
@@ -97,7 +97,7 @@ theorem connector_switch (x : Label m) (u v : Vertex m) :
   · change (_ ∧ _) ↔ (_ ∧ _)
     simp only [show (switch x u).1=u.1 from rfl, show (switch x v).1=v.1 from rfl, h, true_and]
     exact connector_slots_switch _ _ _ _ _ _ (matching_flips x u.1 v.1 h) u.2 v.2
-  · simp [Connector,switch,at,h]
+  · simp [Connector,switch,vertexAt,h]
 
 theorem switch_card_adjacency (x : Label m) (u v : CardVertex m x) :
     CardAdj (evenCharge m) x u v ↔
@@ -106,13 +106,13 @@ theorem switch_card_adjacency (x : Label m) (u v : CardVertex m x) :
   rcases v with ⟨⟨b,t⟩,ht⟩
   by_cases hab : a=b
   · subst b
-    rw [card_same_block]
-    change LocalCardAdj (isLeft a) (isRight a) false (kind x a) s t ↔
-      CardAdj (oddCharge m) x
-        ⟨at a (permSlot (leftFlip x a) (rightFlip x a) (pendantFlip x a) s),_⟩
-        ⟨at a (permSlot (leftFlip x a) (rightFlip x a) (pendantFlip x a) t),_⟩
-    rw [card_same_block]
-    exact local_card_switch _ _ _ _ _ _ _ _ (valid_switch x a) s t
+    let s' := permSlot (leftFlip x a) (rightFlip x a) (pendantFlip x a) s
+    let t' := permSlot (leftFlip x a) (rightFlip x a) (pendantFlip x a) t
+    have hs' : Survives x (vertexAt a s') := (cardSwitch x ⟨(a, s), hs⟩).2
+    have ht' : Survives x (vertexAt a t') := (cardSwitch x ⟨(a, t), ht⟩).2
+    exact (card_same_block (evenCharge m) x a s t hs ht).trans
+      ((local_card_switch _ _ _ _ _ _ _ _ (valid_switch x a) s t).trans
+        (card_same_block (oddCharge m) x a s' t' hs' ht').symm)
   · rw [card_different_blocks _ _ _ _ hab,
       card_different_blocks _ _ _ _ (show (cardSwitch x ⟨(a,s),hs⟩).1.1 ≠
         (cardSwitch x ⟨(b,t),ht⟩).1.1 from hab)]
@@ -122,9 +122,9 @@ theorem switch_label_fixed (x y : Label m) (hy : Survives x (labelVertex y)) :
     switch x (labelVertex y)=labelVertex y := by
   have apply_slot : ∀v s,
       (s=9 ∨ (isLeft v=true ∧ s=5) ∨ (isRight v=true ∧ s=7)) →
-      Survives x (at v s) → switch x (at v s)=at v s := by
+      Survives x (vertexAt v s) → switch x (vertexAt v s)=vertexAt v s := by
     intro v s hleaf hs
-    apply congrArg (at v)
+    apply congrArg (vertexAt v)
     exact surviving_leaf_slot_fixed _ _ _ _ _ _ _ _ (valid_switch x v) s hleaf
       ((survives_iff x v s).mp hs)
   cases y with

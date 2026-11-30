@@ -18,24 +18,24 @@ abbrev Label (m : ℕ) := Block m ⊕ Bool
 
 def first (m : ℕ) : Block m := ⟨0, by omega⟩
 def last (m : ℕ) : Block m := ⟨m + 1, by omega⟩
-def at {m : ℕ} (v : Block m) (s : Fin 10) : Vertex m := (v, s)
+def vertexAt {m : ℕ} (v : Block m) (s : Fin 10) : Vertex m := (v, s)
 def isLeft {m : ℕ} (v : Block m) : Bool := decide (v.val = 0)
 def isRight {m : ℕ} (v : Block m) : Bool := decide (v.val = m + 1)
 
 def labelVertex {m : ℕ} : Label m → Vertex m
-  | .inl v => at v 9
-  | .inr false => at (first m) 5
-  | .inr true => at (last m) 7
+  | .inl v => vertexAt v 9
+  | .inr false => vertexAt (first m) 5
+  | .inr true => vertexAt (last m) 7
 
 def leafParent {m : ℕ} : Label m → Vertex m
-  | .inl v => at v 8
-  | .inr false => at (first m) 4
-  | .inr true => at (last m) 6
+  | .inl v => vertexAt v 8
+  | .inr false => vertexAt (first m) 4
+  | .inr true => vertexAt (last m) 6
 
 def IsLabel {m : ℕ} (u : Vertex m) : Prop := ∃ x : Label m, labelVertex x=u
 
 instance {m : ℕ} (u : Vertex m) : Decidable (IsLabel u) :=
-  inferInstanceAs (Decidable (∃ x : Label m, _))
+  by unfold IsLabel; infer_instance
 
 def SameEdge (e f : Fin 10 × Fin 10) : Prop :=
   e = f ∨ e = (f.2, f.1)
@@ -51,11 +51,15 @@ def localEdge (left right charge : Bool) : Fin 12 → Fin 10 × Fin 10 :=
     (if right then (6,7) else (if charge then (3,7) else (2,7))),
     (0,8), (2,8), (1,3), (8,9)]
 
+instance (e f : Fin 10 × Fin 10) : Decidable (SameEdge e f) := by
+  unfold SameEdge
+  infer_instance
+
 def LocalAdj (left right charge : Bool) (a b : Fin 10) : Prop :=
   ∃ e : Fin 12, SameEdge (a,b) (localEdge left right charge e)
 
 instance localAdjDecidable (l r c : Bool) : DecidableRel (LocalAdj l r c) :=
-  fun _ _ => inferInstanceAs (Decidable (∃ e : Fin 12, _))
+  fun a b => by unfold LocalAdj; infer_instance
 
 theorem local_symm : ∀ l r c a b, LocalAdj l r c a b → LocalAdj l r c b a := by
   decide
@@ -68,16 +72,23 @@ def localGraph (l r c : Bool) : SimpleGraph (Fin 10) where
   symm := ⟨local_symm l r c⟩
   loopless := ⟨local_irrefl l r c⟩
 
+instance (l r c : Bool) : DecidableRel (localGraph l r c).Adj :=
+  localAdjDecidable l r c
+
 def Connector {m : ℕ} (u v : Vertex m) : Prop :=
   u.1.val + 1 = v.1.val ∧
     ((u.2 = 6 ∧ v.2 = 4) ∨ (u.2 = 7 ∧ v.2 = 5))
+
+instance {m : ℕ} (u v : Vertex m) : Decidable (Connector u v) := by
+  unfold Connector
+  infer_instance
 
 def Adj {m : ℕ} (charge : Block m → Bool) (u v : Vertex m) : Prop :=
   (u.1 = v.1 ∧ LocalAdj (isLeft u.1) (isRight u.1) (charge u.1) u.2 v.2) ∨
     Connector u v ∨ Connector v u
 
 instance adjDecidable {m : ℕ} (charge : Block m → Bool) : DecidableRel (Adj charge) :=
-  fun _ _ => inferInstanceAs (Decidable (_ ∨ _ ∨ _))
+  fun u v => by unfold Adj; infer_instance
 
 theorem adj_symm {m : ℕ} (c : Block m → Bool) {u v : Vertex m}
     (h : Adj c u v) : Adj c v u := by
@@ -96,7 +107,7 @@ theorem adj_irrefl {m : ℕ} (c : Block m → Bool) (u : Vertex m) : ¬ Adj c u 
 
 def graph {m : ℕ} (charge : Block m → Bool) : SimpleGraph (Vertex m) where
   Adj := Adj charge
-  symm := ⟨adj_symm charge⟩
+  symm := ⟨fun _ _ h => adj_symm charge h⟩
   loopless := ⟨adj_irrefl charge⟩
 
 instance graphDecidable {m : ℕ} (charge : Block m → Bool) :
@@ -157,10 +168,18 @@ def LocalCardAdj (l r c : Bool) (k : Kind) (u v : Fin 10) : Prop :=
     (LocalAdj l r c u v ∨
       (k ≠ 0 ∧ LocalAdj l r c u (parentSlot k) ∧ LocalAdj l r c (parentSlot k) v))
 
+instance (l r c : Bool) (k : Kind) (u v : Fin 10) : Decidable (LocalCardAdj l r c k u v) := by
+  unfold LocalCardAdj
+  infer_instance
+
 def ValidFlips (l r c d : Bool) (k : Kind) (a b z : Bool) : Prop :=
   d = bxor c (bxor a (bxor b z)) ∧
     (k = 1 → l = true) ∧ (k = 2 → r = true) ∧
     (l = true → k ≠ 1 → a = false) ∧
     (r = true → k ≠ 2 → b = false) ∧ (k ≠ 3 → z = false)
+
+instance (l r c d : Bool) (k : Kind) (a b z : Bool) : Decidable (ValidFlips l r c d k a b z) := by
+  unfold ValidFlips
+  infer_instance
 
 end LinearCFI

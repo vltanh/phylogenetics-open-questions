@@ -10,7 +10,7 @@ def LeafSlot (l r : Bool) (s : Fin 10) : Prop :=
   s=9 ∨ (l=true ∧ s=5) ∨ (r=true ∧ s=7)
 
 instance (l r : Bool) (s : Fin 10) : Decidable (LeafSlot l r s) :=
-  inferInstanceAs (Decidable (_ ∨ _ ∨ _))
+  by unfold LeafSlot; infer_instance
 
 def anchorTail : Bool → Bool → Bool → Fin 10 → List (Fin 10)
   | false, false, false => ![[], [4], [8], [6], [], [2,8], [], [1,4], [], [8]]
@@ -55,7 +55,7 @@ theorem local_reachable (l r c : Bool) (a b : Fin 10) :
     intro s
     rcases anchor_certificate l r c s with hs | hs
     · subst s
-      exact .refl
+      exact .refl _
     · exact reachable_of_chain _ s 0 (anchorTail l r c s) hs
   exact (h0 a).trans (h0 b).symm
 

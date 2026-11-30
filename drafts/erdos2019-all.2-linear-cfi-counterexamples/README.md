@@ -1,7 +1,7 @@
 # Linear-size counterexamples to leaf reconstructibility
 
 **Question:** `erdos2019-all.2` — **Mathematical status: Claimed.**  
-**Formal status:** source-reviewed, uncompiled Lean proof draft. No kernel verification is claimed.
+**Formal status:** all 15 Lean Solution targets passed the pinned build and standard axiom audit.
 
 For every number of leaves **r ≥ 4**, the proposed construction gives two nonisomorphic, simple binary phylogenetic networks with the same labelled leaf-deletion deck and
 
@@ -69,12 +69,12 @@ The exact standard-library Python checks passed for r = 4, 5, 6, 7, 8:
 
 For all ten hosts the literal table was compared with an independently constructed parity-state/port gadget graph. The checker verified degrees, connectedness, exact sizes and the absence of internal bridges. An exact individualization/refinement search, with full adjacency verification at each completed bijection, confirmed the five host pairs nonisomorphic and all **30 paired cards isomorphic**. The explicit card involutions were independently checked on every surviving vertex and edge; identical-host positive controls also passed.
 
-The finite certificates were checked separately: **78 valid local switch cases**, **72 anchor paths**, **80 local edge bypasses**, and **80 local degree tables**. The path lists were read from the actual Lean source. These computations support the draft and catch representation errors; they do not prove the infinite family or establish Lean elaboration.
+The finite certificates were checked separately: **78 valid local switch cases**, **72 anchor paths**, **80 local edge bypasses**, and **80 local degree tables**. The path lists were read from the actual Lean source. These computations independently check the finite examples and local certificates. The Lean proofs establish the infinite family.
 
 ## Prior-work search
 
 The [dated audit](docs/repository-audit.md) records main-tree, branch, PR, historical-work and literature searches. No earlier repository attempt at this question or a literature answer with linear excess was located. The original article explicitly asks this question. The known CFI background is acknowledged. Priority and the mathematics still require external review; a negative search result is not a proof of novelty.
 
-## Pending formal and submission steps
+## Lean verification
 
-Lean is pinned to `v4.37.0-rc1` and Mathlib to commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, with its dependency manifest included. **No Lean compilation, elaboration, kernel check, executed axiom audit, Comparator, NanoDa run, external Palomar submission or acceptance is claimed.** Instructions and reproducible configurations are in [SUBMISSION.md](SUBMISSION.md).
+Lean is pinned to `v4.37.0-rc1` and Mathlib to commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`, with its dependency manifest included. The pinned build and runtime axiom audit passed, using only `propext`, `Classical.choice`, and `Quot.sound`. Comparator, NanoDa, and external Palomar submission remain pending. Instructions and reproducible configurations are in [SUBMISSION.md](SUBMISSION.md).

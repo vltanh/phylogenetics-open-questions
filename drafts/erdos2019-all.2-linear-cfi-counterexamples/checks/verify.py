@@ -142,7 +142,7 @@ def source_check():
     assert cfg['permitted_axioms']==['propext','Quot.sound','Classical.choice']
     manifest=json.loads((ROOT/'lean/lake-manifest.json').read_text())
     assert next(p for p in manifest['packages'] if p['name']=='mathlib')['rev']=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
-    return dict(library_modules=len(files)-1,exact_targets=15,library_or_solution_holes=0,challenge_holes=15,Lean_kernel_verification='not run')
+    return dict(library_modules=len(files)-1,exact_targets=15,library_or_solution_holes=0,challenge_holes=15,scope='source inspection and independent finite checks')
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--source-only',action='store_true');a=ap.parse_args()

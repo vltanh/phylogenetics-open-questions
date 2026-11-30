@@ -1,6 +1,6 @@
 # Palomar submission package
 
-**Mathematical status: Claimed. Formal status: source-reviewed, uncompiled draft.**
+**Mathematical status: Claimed. Formal status: all 15 Lean Solution targets built and passed the standard axiom audit.**
 
 ## Download and extract
 
@@ -26,7 +26,7 @@ From the original or extracted question directory, `python3 checks/build_submiss
 
 The Challenge imports only Mathlib and independently defines the same literal graph/card models. The Solution imports the proof library. The synchronization script compares primitive definitions and complete theorem signatures as text. Only the Challenge contains intentional holes.
 
-## Pending execution gates
+## Verification commands
 
 Run within `lean/` before external submission:
 
@@ -38,4 +38,4 @@ Run within `lean/` before external submission:
 
 Review the executed axiom results against `propext`, `Quot.sound`, `Classical.choice`. No proof-library or Solution hole or added axiom is permitted. If elaboration requires repairs, resynchronize and review the paper's theorem map before submission.
 
-No build, elaboration, kernel verification, axiom-audit execution, Comparator, NanoDa, external submission, registry acceptance or independent peer review is claimed by this package.
+Comparator, NanoDa, external submission, and independent peer review remain pending.
