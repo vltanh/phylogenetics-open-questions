@@ -1,0 +1,45 @@
+import YoungMixtures.Affine
+import YoungMixtures.Solution
+
+/-! Prepared transitive axiom audit. Not executed. -/
+
+#print axioms YoungMixtures.pattern_eq_iff_young_orbit
+#print axioms YoungMixturesChallenge.pattern_eq_iff_young_orbit
+#print axioms YoungMixtures.invariant_iff_pattern_constant
+#print axioms YoungMixturesChallenge.invariant_iff_pattern_constant
+#print axioms YoungMixtures.flag_atom_expansion
+#print axioms YoungMixturesChallenge.flag_atom_expansion
+#print axioms YoungMixtures.atom_from_flag
+#print axioms YoungMixturesChallenge.atom_from_flag
+#print axioms YoungMixtures.atoms_linearIndependent
+#print axioms YoungMixturesChallenge.atoms_linearIndependent
+#print axioms YoungMixtures.invariant_atom_expansion
+#print axioms YoungMixturesChallenge.invariant_atom_expansion
+#print axioms YoungMixtures.Tree.distribution_invariant
+#print axioms YoungMixturesChallenge.distribution_invariant
+#print axioms YoungMixtures.Tree.proper_edge_bound
+#print axioms YoungMixturesChallenge.proper_edge_bound
+#print axioms YoungMixtures.flag_realized
+#print axioms YoungMixturesChallenge.flag_realized
+#print axioms YoungMixtures.flag_realized_nonnegative
+#print axioms YoungMixturesChallenge.flag_realized_nonnegative
+#print axioms YoungMixtures.young_mixtureSpan_eq_fixedSpace
+#print axioms YoungMixturesChallenge.young_mixtureSpan_eq_fixedSpace
+#print axioms YoungMixtures.mixtureSpan_membership
+#print axioms YoungMixturesChallenge.mixtureSpan_membership
+#print axioms YoungMixtures.young_mixture_dimension
+#print axioms YoungMixturesChallenge.young_mixture_dimension
+#print axioms YoungMixtures.positive_model_representation
+#print axioms YoungMixturesChallenge.positive_model_representation
+#print axioms YoungMixtures.young_positiveSpan_eq_fixedSpace
+#print axioms YoungMixturesChallenge.young_positiveSpan_eq_fixedSpace
+#print axioms YoungMixtures.young_positive_dimension
+#print axioms YoungMixturesChallenge.young_positive_dimension
+#print axioms YoungMixtures.Tree.distribution_total
+#print axioms YoungMixturesChallenge.distribution_total
+#print axioms YoungMixtures.young_positive_affine
+#print axioms YoungMixturesChallenge.young_positive_affine
+#print axioms YoungMixtures.threeOne_mixtureSpan
+#print axioms YoungMixturesChallenge.threeOne_mixtureSpan
+#print axioms YoungMixtures.twoTwo_mixtureSpan
+#print axioms YoungMixturesChallenge.twoTwo_mixtureSpan

@@ -1,0 +1,329 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\G}{G_c}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Patt}{\mathcal P_c(I)}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\title{Phylogenetic mixture spans for Young subgroups\\
+\large Colored partition bases and strictly positive tree realizations}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let a finite state set be partitioned into nonempty blocks, and let its Young
+subgroup permute the states independently inside each block. For every nonempty
+finite taxon set, we prove that the linear span of the corresponding equivariant
+phylogenetic models is the entire invariant tensor space. The proof constructs
+proper tree distributions for colored equality flags and recovers the disjoint
+orbit indicators by triangular inversion. It supplies an exact dimension and a
+complete coordinate characterization, including blocks smaller than the taxon
+set. Over the reals, strictly positive stochastic root and edge parameters have
+the same span. More generally, any nonnegative stochastic model on a proper tree
+with $n$ leaves is an explicit signed combination of at most $2n$ strictly positive
+models on that same tree. The signed affine hull is exactly the normalized
+invariant space. These results settle the three-plus-one and two-plus-two
+four-state actions within the question of Casanellas, Fern\'andez-S\'anchez and
+Kedzierska. Complete matching Lean proof sources and an independent Palomar
+challenge are supplied; the sources have been reviewed but not compiled.
+\end{abstract}
+
+\section{Question, scope, and prior work}
+Casanellas, Fern\'andez-S\'anchez and Kedzierska ask when the space $\D_{\mathcal M}$
+of equivariant phylogenetic mixtures equals the corresponding fixed tensor space
+$L_G$ \cite{CFK12}. Their Theorem 17 establishes this for five standard nucleotide
+models. Their Proposition 13 supplies a sufficient free-point condition for other
+actions. The catalogue question \texttt{casanellas2012.1} specifically lists the
+action of $S_3$ on three of four states as an unresolved case.
+
+Here a mixture means a finite \emph{linear} combination. This is exactly
+Definition 8 of \cite{CFK12}, where coefficients may be complex. Its stochastic
+version requires the coefficients to sum to one; it does not require them to be
+nonnegative. Our positive-parameter theorem concerns signed linear or affine
+combinations of genuine strictly positive probability models. It makes no claim
+that every nonnegative invariant tensor is a convex mixture of those models.
+
+The one-block case is already known: the equal-input partition method of
+Casanellas and Steel includes the arbitrary-state Jukes--Cantor case
+\cite[Theorem 1 and Lemma 7]{CS17}. Our argument extends that triangular partition
+construction to independently permuted state blocks, with color-specific resets,
+realizable-pattern truncation, and a finite positive-parameter interpolation.
+The $A_4$ obstruction is also not new: the $A_4$ and $S_4$ actions give the same
+Jukes--Cantor parameter model \cite[Example 3.4]{CFM17}. We do not claim a new
+negative result for $A_4$ or a classification of all permutation groups. A source
+and repository audit is recorded in \texttt{RESEARCH.md}.
+
+\section{The model and its orbit coordinates}
+Let $B$ and $I$ be nonempty finite sets, with $k=|B|$ and $n=|I|$. Let
+$c:B\to C$ assign a color to each state. Empty color fibers may be omitted.
+Write $B_a=c^{-1}(a)$ and
+\[
+ \G=\{g\in\operatorname{Sym}(B):c(gb)=c(b)\text{ for all }b\}
+     \cong\prod_{a\in c(B)}\operatorname{Sym}(B_a).
+\]
+Over a characteristic-zero field $K$, a tensor is a function $f:B^I\to K$.
+The fixed space is
+\[
+ L_{\G}(K)=\{f:f(g\circ x)=f(x)\text{ for every }g\in\G,\ x\in B^I\}.
+\]
+A rooted tree is \emph{proper} if every internal vertex has at least two children.
+A single labeled vertex is allowed when $n=1$. These are actual phylogenetic
+trees under the convention of \cite{CFK12}, which allows arbitrary internal
+degrees. No unlabeled pendant vertex is introduced.
+
+An algebraic equivariant parameter choice consists of an invariant root vector
+$\pi$ and edge matrices satisfying
+\[
+ \pi(gb)=\pi(b),\qquad M_e(ga,gb)=M_e(a,b).
+\]
+Its leaf tensor is the usual finite hidden-state sum
+\begin{equation}\label{eq:model}
+ p(x)=\sum_{y\text{ extending }x}\pi(y_r)
+                  \prod_{e=(u,v)}M_e(y_u,y_v).
+\end{equation}
+Let $\D_{\G}(K)$ be the span of these tensors over all proper rooted trees labeled
+by $I$. For stochastic parameters, $\sum_b\pi(b)=1$ and every matrix row sums to
+one. Nonnegative and strictly positive refer to \emph{all} root and edge entries.
+The Lean model evaluates \eqref{eq:model} recursively, summing over a child's
+state and multiplying the independent child subtrees.
+
+For a word $x\in B^I$, its \emph{colored equality pattern} records the color
+$c(x_i)$ at every position and the relation $i\sim_x j$ iff $x_i=x_j$.
+Let $P(x)$ denote this pattern and let $\Patt$ contain only patterns realized by
+some word. Equivalently, these are colored set partitions having at most $|B_a|$
+blocks of each color $a$. Using only realizable patterns handles every relation
+between state-block sizes and the number of taxa.
+
+\begin{lemma}[Orbit coordinates]\label{lem:orbits}
+For $x,y\in B^I$, $P(x)=P(y)$ if and only if $y=g\circ x$ for some $g\in\G$.
+Consequently, $f\in L_{\G}(K)$ exactly when it is constant on each pattern class.
+\end{lemma}
+\begin{proof}
+A color-preserving permutation preserves both colors and equality. Conversely,
+pattern equality defines a bijection from the states used by $x$ to the states
+used by $y$, sending $x_i$ to $y_i$ and preserving every color. Extend it to a
+permutation in each finite color fiber. The Lean proof realizes the extension
+incrementally: after matching a finite set of positions, swap the current image
+of the next state with its desired image inside their common color fiber.
+Equality-pattern compatibility ensures that no previously matched value changes.
+The fixed-space characterization follows immediately.
+\end{proof}
+
+Order patterns by $p\preceq q$ when their position colors agree and every equality
+required by $p$ is required by $q$. Thus $q$ may merge blocks of $p$. Define
+\[
+ F_p(x)=\one\{p\preceq P(x)\},\qquad
+ A_p(x)=\one\{P(x)=p\}.
+\]
+The atoms $A_p$ have disjoint nonempty supports. The flags satisfy
+\begin{equation}\label{eq:triangular}
+ F_p=\sum_{q\succeq p}A_q,\qquad
+ A_p=F_p-\sum_{q\succ p}A_q.
+\end{equation}
+These are finite identities over any field. Induction from coarser to finer
+patterns recovers every atom from the flags. The atoms are linearly independent:
+evaluate any proposed dependence at a representative of each pattern.
+
+\section{Actual tree realizations and the main equality}
+\begin{lemma}[Colored flag realization]\label{lem:flag}
+For every $p\in\Patt$, there is a normalized equivariant model on a proper tree
+with spectrum $a_pF_p$, where $a_p\ne0$. Over $\R$ the model has nonnegative
+parameters and $a_p>0$.
+\end{lemma}
+\begin{proof}
+Choose a representative $w$ of $p$ and partition $I$ into the nonempty fibers
+$J_b=\{i:w_i=b\}$ for the distinct used states $b$. For each $J_b$, use a copy
+tree: a single labeled vertex if $|J_b|=1$, otherwise a rooted star with identity
+matrices on its edges. Give its root the uniform distribution on $B_{c(b)}$.
+This distribution is invariant and normalized; its spectrum is
+\[
+ |B_{c(b)}|^{-1}\one\{\text{all leaves of }J_b\text{ agree in }B_{c(b)}\}.
+\]
+If there are at least two fibers, join their copy roots to a new root. Put the
+global uniform distribution on that root, and on each new edge use the constant-row
+reset to the appropriate $B_{c(b)}$-uniform distribution. Its row does not depend
+on the parent state, so the child spectra multiply. If there is only one fiber,
+reuse its copy tree directly. This avoids a unary root. Singleton fibers already
+have no unnecessary hub. The result is a proper tree, with
+\begin{equation}\label{eq:scale}
+ p_w=\left(\prod_{b\in w(I)}|B_{c(b)}|^{-1}\right)F_{P(w)}.
+\end{equation}
+Identity matrices and color resets are equivariant and stochastic. In
+characteristic zero the displayed scalar is nonzero, and over the reals it is
+positive. This proves every assertion directly in the original tree model.
+\end{proof}
+
+\begin{theorem}[Young mixture equality and exact coordinates]\label{thm:main}
+For every finite nonempty $B,I$, every coloring $c$, and every characteristic-zero
+field $K$,
+\begin{equation}\label{eq:main}
+ \D_{\G}(K)=L_{\G}(K),\qquad
+ \dim_K\D_{\G}(K)=|\Patt|.
+\end{equation}
+Membership is characterized exactly by the equations
+\[
+ f(x)=f(y)\quad\text{whenever }P(x)=P(y).
+\]
+The orbit indicators $\{A_p:p\in\Patt\}$ are a basis, and the flags span the same
+space. In particular, the equality holds for the four-state partitions
+$3+1$ and $2+2$, giving the actions $S_3\times S_1$ and $S_2\times S_2$.
+\end{theorem}
+\begin{proof}
+Reindex every hidden state in \eqref{eq:model} by $g\in\G$. Equivariance of the
+root and matrices gives $p(g\circ x)=p(x)$, so every model tensor lies in the
+fixed space. Conversely, Lemma~\ref{lem:flag} and nonzero scalar multiplication
+put every $F_p$ in the mixture span. Equation~\eqref{eq:triangular} then puts every
+$A_p$ there. By Lemma~\ref{lem:orbits}, any invariant tensor expands as
+\[
+ f=\sum_{p\in\Patt} f(x_p)A_p,
+\]
+where $P(x_p)=p$. This proves equality. Evaluation at the $x_p$ gives a linear
+isomorphism $L_{\G}(K)\cong K^{\Patt}$, proving the dimension assertion and the
+coordinate characterization. The two four-state cases are direct choices of
+color-fiber sizes; their tree realizations do not require a state with trivial
+stabilizer.
+\end{proof}
+
+The proof is an explicit decomposition algorithm. Enumerate realized patterns,
+order them by increasing number of equality blocks, and use
+\eqref{eq:triangular} to express each atom in flags. Expand the input invariant
+tensor in atoms, combine the flag coefficients, and substitute the tree models
+\eqref{eq:scale}. The enumeration is finite; this paper makes no polynomial-time
+claim in the number of taxa, since even the full tensor has $k^n$ coordinates.
+
+\section{Strictly positive parameters and signed affine mixtures}
+The next result applies to \emph{any} permutation group, not just a Young subgroup.
+It also ensures that boundary copy/reset parameters do not limit the preceding
+span statement.
+
+\begin{theorem}[Finite positive replacement]\label{thm:positive-replacement}
+Let $G\le\operatorname{Sym}(B)$ and let $M$ be a nonnegative stochastic equivariant
+model on a proper rooted tree $T$ with $n$ labeled leaves and $e$ edges. There are
+$e+2\le2n$ strictly positive stochastic equivariant models $M_i$ on the same
+labeled tree and explicit real coefficients $\lambda_i$ such that
+\begin{equation}\label{eq:positive-interpolation}
+ p_M=\sum_{i=1}^{e+2}\lambda_i p_{M_i}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Let $u$ be the uniform state vector and let $U$ have every row equal to $u$.
+For $0<\varepsilon<1$, simultaneously replace
+\[
+ \pi\mapsto(1-\varepsilon)\pi+\varepsilon u,\qquad
+ M_a\mapsto(1-\varepsilon)M_a+\varepsilon U
+ \quad(a\in E(T)).
+\]
+All entries become strictly positive, while normalization and equivariance are
+preserved. The root is smoothed too. Every coordinate $q_x(\varepsilon)$ of the
+resulting spectrum is a polynomial of degree at most $e+1$: every term of the
+hidden-state sum contains one root factor and one factor per edge. The Lean
+proof establishes this bound recursively, using polynomial product and sum
+degree bounds.
+
+Set $N=e+2$, choose $\varepsilon_i=i/(N+1)$ for $1\le i\le N$, and take
+\begin{equation}\label{eq:weights}
+ \lambda_i=\prod_{\substack{1\le j\le N\\j\ne i}}
+                   \frac{-\varepsilon_j}{\varepsilon_i-\varepsilon_j}.
+\end{equation}
+Lagrange interpolation gives $q_x(0)=\sum_i\lambda_iq_x(\varepsilon_i)$
+for every word $x$, with the same coefficients for all words. Thus
+\eqref{eq:positive-interpolation} holds as a tensor identity, with
+$M_i=M(\varepsilon_i)$. The coefficients are signed. Finally, a proper rooted
+tree has $e\le2n-2$: if it has $v$ internal vertices, then $e=n+v-1$ and
+$e\ge2v$, so $v\le n-1$. The Lean proof derives the same bound by induction over
+the child subtrees. The one-leaf case has no edges and is included.
+\end{proof}
+
+\begin{theorem}[Positive span and affine characterization]\label{thm:affine}
+For $\G$, the real linear span of all strictly positive stochastic model tensors
+on proper trees equals $L_{\G}(\R)$. Their signed affine hull equals
+\begin{equation}\label{eq:affine}
+ \left\{f\in L_{\G}(\R):\sum_{x\in B^I}f(x)=1\right\}.
+\end{equation}
+The dimension of the real linear span is $|\Patt|$.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:positive-replacement} to each nonnegative flag model of
+Lemma~\ref{lem:flag}. Every flag, and hence every invariant tensor, lies in the
+positive-model span. The opposite inclusion follows from equivariance, as
+before. Stochastic spectra have total mass one: sum the conditional distribution
+at each subtree over all assignments to its leaves, use the edge row sums, and
+induct to the root. Consequently, in any linear representation
+$f=\sum_i a_ip_i$ by normalized positive spectra,
+$\sum_x f(x)=\sum_i a_i$. Such a representation is affine exactly when $f$ has
+mass one. This proves \eqref{eq:affine} and the dimension follows from the same
+pattern-coordinate isomorphism.
+\end{proof}
+
+\section{Proof alignment and verification status}
+The eight substantive Lean modules use the literal model, group action,
+patterns and normalization defined above. They contain complete source proofs,
+with no project axioms or proof admissions. The following map identifies the
+principal declarations; the full target map is in the package metadata.
+\begin{center}\small
+\begin{tabular}{p{0.32\linewidth}p{0.61\linewidth}}
+\toprule
+Manuscript claim & Lean declaration in namespace \texttt{YoungMixtures}\\
+\midrule
+Lemma~\ref{lem:orbits} & \texttt{pattern\_eq\_iff\_young\_orbit}\\
+Equation~\eqref{eq:triangular} & \texttt{atom\_from\_flag}\\
+Lemma~\ref{lem:flag} & \texttt{flag\_realized\_nonnegative}\\
+Theorem~\ref{thm:main} & \texttt{young\_mixtureSpan\_eq\_fixedSpace}\newline \texttt{young\_mixture\_dimension}\\
+Theorem~\ref{thm:positive-replacement} & \texttt{positive\_model\_representation}\\
+Theorem~\ref{thm:affine} & \texttt{young\_positive\_affine}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Independent exact rational checks enumerate 24 combinations of state-block sizes
+and leaf counts: block sizes $3+1$, $2+2$, $2+1$, $1+1$, $3$, and $1+1+1$, with
+one through four leaves. They evaluate the original hidden-state formula on 407
+explicit tree graphs, checking 46,680 spectrum coordinates and 46,680 triangular
+inversion coordinates. Permutation enumeration checks 1,070 word orbits.
+For one through three leaves, 650 strictly positive parameter models verify
+3,920 interpolation coordinates exactly. Rational row reduction of actual model
+spectra agrees with the pattern counts in every case. These finite checks support
+the construction; they are not substitutes for the general proofs.
+
+\paragraph{Status.}
+This is an AI-assisted research draft, prepared with GPT-6 Astra Pro in OpenAI
+ChatGPT/Codex. A coordinating agent reviewed the mathematics, model correspondence,
+and used Mathlib APIs. Lean 4.37.0-rc1 and Mathlib commit
+\texttt{31ce06eaadf4a200c0e1407c5f10953cf606b8f8} are pinned. No Lean compilation,
+kernel verification, transitive axiom audit, Comparator execution, or NanoDa
+execution has been performed. Intentional challenge placeholders are isolated
+from the substantive proofs. No independent human review or exhaustive novelty
+certification is claimed. General permutation groups outside the Young class
+remain outside the result.
+
+\begin{thebibliography}{9}
+\bibitem{CFK12}
+M. Casanellas, J. Fern\'andez-S\'anchez and A. M. Kedzierska,
+\emph{The space of phylogenetic mixtures for equivariant models},
+Algorithms for Molecular Biology \textbf{7} (2012), article 33.
+\href{https://doi.org/10.1186/1748-7188-7-33}{doi:10.1186/1748-7188-7-33}.
+
+\bibitem{CS17}
+M. Casanellas and M. Steel,
+\emph{Phylogenetic mixtures and linear invariants for equal input models},
+Journal of Mathematical Biology \textbf{74} (2017), 1107--1138.
+\href{https://doi.org/10.1007/s00285-016-1055-8}{doi:10.1007/s00285-016-1055-8}.
+
+\bibitem{CFM17}
+M. Casanellas, J. Fern\'andez-S\'anchez and M. Micha\l ek,
+\emph{Local equations for equivariant evolutionary models},
+Advances in Mathematics \textbf{315} (2017), 285--323.
+\href{https://arxiv.org/abs/1512.07174}{arXiv:1512.07174}, Example 3.4.
+\end{thebibliography}
+\end{document}
