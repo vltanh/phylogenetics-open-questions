@@ -99,18 +99,25 @@ def main():
             it,_=integer_tree(t)
             n,edges=individual_edges(it)
             hist,radix,_=general_collision_distribution(t,m)
-            brutehist=defaultdict(int); values=[]
+            brutehist=defaultdict(int); values=[]; shannon=[]
             for sam in combinations(range(n),m):
                 S=set(sam)
                 mass=sum(int(l)*len(S&A) for l,A in edges)
                 collision=sum(int(l)*len(S&A)**2 for l,A in edges)
                 brutehist[radix*mass+collision]+=1
                 values.append(Fraction(m*mass,collision))
+                H=sum(-int(l)*len(S&A)/mass*log(len(S&A)/m)
+                      for l,A in edges if len(S&A)>0)
+                shannon.append(exp(H))
             first=sum(values)/len(values); second=sum(v*v for v in values)/len(values)
             assert result['mean']==first and result['second_moment']==second
             assert hist==dict(sorted(brutehist.items()))
+            for r in (1,2,-0.5):
+                got,_=general_shannon_moment(t,m,r)
+                expected=sum(x**r for x in shannon)/len(shannon)
+                assert isclose(got,expected,rel_tol=3e-12,abs_tol=3e-12)
             general_cases+=1
-    print(f'{general_cases} additional exact nonclock/clock packed-distribution cases passed.')
+    print(f'{general_cases} additional nonclock/clock cases passed: exact packed distributions and 3 conditioned q1 moments.')
     witness = inverse_simpson_moments(trees[0],2)
     assert witness['mean']==Fraction(5,3) and witness['variance']==Fraction(2,9)
     assert Fraction(5,3)>1/Fraction(2,3) # Transform-of-mean collision is 3/2.

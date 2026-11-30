@@ -5,6 +5,8 @@ import all HillRarefaction.Defs
 import all HillRarefaction.Main
 import all HillRarefaction.PackedDefs
 import all HillRarefaction.Packed
+import all HillRarefaction.ConditionedDefs
+import all HillRarefaction.Conditioned
 import all HillRarefaction.Solution
 
 open Lean Elab Command

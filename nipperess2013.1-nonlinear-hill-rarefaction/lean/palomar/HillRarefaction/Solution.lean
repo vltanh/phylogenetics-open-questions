@@ -1,6 +1,6 @@
 module
 
-public import HillRarefaction.Packed
+public import HillRarefaction.Conditioned
 
 @[expose] public section
 
@@ -168,5 +168,36 @@ theorem general_eq_clock (t : Tree ℕ) (H m : ℕ) (hc : Clock t H)
     (s : Finset (Obs t)) (hs : s.card = m) :
     hillTwoGeneral t m s = hillTwo t H m s := by
   exact HillRarefaction.general_eq_clock t H m hc s hs
+
+theorem mass_le_total_length (t : Tree ℕ) :
+    ∀ s : Finset (Obs t), mass t s ≤ totalLength t * s.card := by
+  exact HillRarefaction.mass_le_total_length t
+
+theorem weight_mass_monomial (f : ℕ → ℕ → ℝ) (t : Tree ℕ)
+    (s : Finset (Obs t)) :
+    weight (fun l k => Polynomial.monomial (l * k) (f l k)) t s =
+      Polynomial.monomial (mass t s) (weight f t s) := by
+  exact HillRarefaction.weight_mass_monomial f t s
+
+theorem mass_marked_coefficient (f : ℕ → ℕ → ℝ) (t : Tree ℕ) (m a : ℕ) :
+    (massMarkedTable f t m).coeff a =
+      ∑ s : Finset (Obs t), if s.card = m ∧ mass t s = a then weight f t s else 0 := by
+  exact HillRarefaction.mass_marked_coefficient f t m a
+
+theorem conditioned_weight_exact (f : ℕ → ℕ → ℕ → ℝ) (t : Tree ℕ) (m : ℕ) :
+    (∑ a ∈ Finset.range (totalLength t * m + 1),
+      (massMarkedTable (f a) t m).coeff a) / (population t).choose m =
+      expectation t m (fun s => weight (f (mass t s)) t s) := by
+  exact HillRarefaction.conditioned_weight_exact f t m
+
+theorem hill_one_general_moment_exact (t : Tree ℕ) (m : ℕ) (r : ℝ) :
+    hillOneGeneralMoment t m r =
+      expectation t m (fun s => (hillOneGeneral t m s) ^ r) := by
+  exact HillRarefaction.hill_one_general_moment_exact t m r
+
+theorem hill_one_general_variance_exact (t : Tree ℕ) (m : ℕ) :
+    variance t m (hillOneGeneral t m) =
+      hillOneGeneralMoment t m 2 - (hillOneGeneralMoment t m 1) ^ 2 := by
+  exact HillRarefaction.hill_one_general_variance_exact t m
 
 end HillRarefactionChallenge

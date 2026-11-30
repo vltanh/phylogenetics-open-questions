@@ -15,7 +15,7 @@ assert cs==ss and list(cs)==list(t)
 assert cfg['theorem_names']==['HillRarefactionChallenge.'+x for x in t]
 for name,item in t.items():
  assert cs[name]==signatures((r/f'HillRarefaction/{item["module"]}.lean').read_text())[name]
-for fname,tag in [('Defs.lean','SHARED DEFINITIONS'),('PackedDefs.lean','SHARED PACKED DEFINITIONS')]:
+for fname,tag in [('Defs.lean','SHARED DEFINITIONS'),('PackedDefs.lean','SHARED PACKED DEFINITIONS'),('ConditionedDefs.lean','SHARED CONDITIONED DEFINITIONS')]:
  original=(r/'HillRarefaction'/fname).read_text()
  def block(text):
   return text[text.index('-- BEGIN '+tag):text.index('-- END '+tag)+len('-- END '+tag)]
@@ -27,6 +27,6 @@ for f in list((r/'HillRarefaction').glob('*.lean'))+[p/'Solution.lean']:
 assert len(re.findall(r'^\s*sorry\s*$',c,re.M))==len(cs)
 x=json.loads((r/'lake-manifest.json').read_text());assert x['name']=='HillRarefaction'
 assert next(q['rev'] for q in x['packages'] if q['name']=='mathlib')=='31ce06eaadf4a200c0e1407c5f10953cf606b8f8'
-print(f'{len(cs)} unique literal target signatures match; both definition blocks match.')
+print(f'{len(cs)} unique literal target signatures match; all three definition blocks match.')
 print('No library/Solution proof holes or custom axioms; dependency pins match.')
 print('Lean compilation, kernel validation, enforcing audit and Comparator NOT run.')

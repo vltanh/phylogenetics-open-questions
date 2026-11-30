@@ -187,6 +187,29 @@ noncomputable def hillTwoGeneralMoment (t : Tree ℕ) (m r : ℕ) : ℝ :=
 end HillRarefaction
 -- END SHARED PACKED DEFINITIONS
 
+-- BEGIN SHARED CONDITIONED DEFINITIONS
+namespace HillRarefaction
+
+open scoped BigOperators
+
+/-- Mark total sampled path length while retaining arbitrary real edge weights. -/
+noncomputable def massMarkedTable (f : ℕ → ℕ → ℝ) (t : Tree ℕ) (m : ℕ) : Polynomial ℝ :=
+  table (fun l k => Polynomial.monomial (l * k) (f l k)) t m
+
+/-- Order one normalized by the actual sample mean root distance mass/m. -/
+noncomputable def hillOneGeneral (t : Tree ℕ) (m : ℕ) (s : Finset (Obs t)) : ℝ :=
+  Real.exp (energy (fun l k => (l : ℝ) * m / mass t s * entropyTerm m k) t s)
+
+/-- Condition on each attainable integer total path length, then sum its coefficient. -/
+noncomputable def hillOneGeneralMoment (t : Tree ℕ) (m : ℕ) (r : ℝ) : ℝ :=
+  (∑ a ∈ Finset.range (totalLength t * m + 1),
+    (massMarkedTable
+      (fun l k => Real.exp (r * ((l : ℝ) * m / a * entropyTerm m k))) t m).coeff a) /
+    (population t).choose m
+
+end HillRarefaction
+-- END SHARED CONDITIONED DEFINITIONS
+
 namespace HillRarefactionChallenge
 
 open HillRarefaction
@@ -350,6 +373,37 @@ theorem hill_two_general_bounds (t : Tree ℕ) (hp : PositivePaths t)
 theorem general_eq_clock (t : Tree ℕ) (H m : ℕ) (hc : Clock t H)
     (s : Finset (Obs t)) (hs : s.card = m) :
     hillTwoGeneral t m s = hillTwo t H m s := by
+  sorry
+
+theorem mass_le_total_length (t : Tree ℕ) :
+    ∀ s : Finset (Obs t), mass t s ≤ totalLength t * s.card := by
+  sorry
+
+theorem weight_mass_monomial (f : ℕ → ℕ → ℝ) (t : Tree ℕ)
+    (s : Finset (Obs t)) :
+    weight (fun l k => Polynomial.monomial (l * k) (f l k)) t s =
+      Polynomial.monomial (mass t s) (weight f t s) := by
+  sorry
+
+theorem mass_marked_coefficient (f : ℕ → ℕ → ℝ) (t : Tree ℕ) (m a : ℕ) :
+    (massMarkedTable f t m).coeff a =
+      ∑ s : Finset (Obs t), if s.card = m ∧ mass t s = a then weight f t s else 0 := by
+  sorry
+
+theorem conditioned_weight_exact (f : ℕ → ℕ → ℕ → ℝ) (t : Tree ℕ) (m : ℕ) :
+    (∑ a ∈ Finset.range (totalLength t * m + 1),
+      (massMarkedTable (f a) t m).coeff a) / (population t).choose m =
+      expectation t m (fun s => weight (f (mass t s)) t s) := by
+  sorry
+
+theorem hill_one_general_moment_exact (t : Tree ℕ) (m : ℕ) (r : ℝ) :
+    hillOneGeneralMoment t m r =
+      expectation t m (fun s => (hillOneGeneral t m s) ^ r) := by
+  sorry
+
+theorem hill_one_general_variance_exact (t : Tree ℕ) (m : ℕ) :
+    variance t m (hillOneGeneral t m) =
+      hillOneGeneralMoment t m 2 - (hillOneGeneralMoment t m 1) ^ 2 := by
   sorry
 
 end HillRarefactionChallenge

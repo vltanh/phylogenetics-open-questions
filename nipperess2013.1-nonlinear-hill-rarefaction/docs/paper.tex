@@ -15,11 +15,11 @@
 \newcommand{\D}{\overline D}
 \title{Exact nonlinear phylogenetic Hill rarefaction from count convolutions}
 \author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI GPT-6 Astra Pro}
-\date{November 29, 2026\\\small Source-reviewed Lean draft; compilation and kernel checking not performed}
+\date{November 30, 2026\\\small Source-reviewed Lean draft; compilation and kernel checking not performed}
 \begin{document}
 \maketitle
 \begin{abstract}
-The expectation of a nonlinear diversity statistic is generally different from the same transformation of expected entropy. We give a tree dynamic program for the former quantity. On a rooted ultrametric tree, every real raw moment of phylogenetic Hill diversity of order one is computed in $O(Vm^2)$ scalar operations, for a rarefaction depth $m$ and $V$ nodes. A generating-function version gives the exact collision-score distribution, and hence the exact mean and variance of order-two diversity for rational branch lengths. Packing two additive scores extends the latter computation to arbitrary rooted trees with the sample-dependent mean-depth normalization. The algorithms sum over all uniformly sampled labelled subsets without explicitly enumerating them. The generating-function and sum-product principles are classical; the contribution is their use for the nonlinear quantities singled out by Nipperess and Matsen (2013), with explicit algorithms and a matching formal proof draft.
+The expectation of a nonlinear diversity statistic is generally different from the same transformation of expected entropy. We give a tree dynamic program for the former quantity. On a rooted ultrametric tree, every real raw moment of phylogenetic Hill diversity of order one is computed in $O(Vm^2)$ scalar operations, for a rarefaction depth $m$ and $V$ nodes. A generating-function version gives the exact collision-score distribution, and hence the exact mean and variance of order-two diversity for rational branch lengths. Packing two additive scores extends the latter computation to arbitrary rooted trees with the sample-dependent mean-depth normalization. Conditioning on total sampled path length also gives every real order-one moment on arbitrary rational-length trees, with pseudopolynomial real-arithmetic cost. The algorithms sum over all uniformly sampled labelled subsets without explicitly enumerating them. The generating-function and sum-product principles are classical; the contribution is their use for the nonlinear quantities singled out by Nipperess and Matsen (2013), with explicit algorithms and a matching formal proof draft.
 \end{abstract}
 
 \section{Question, scope, and definitions}
@@ -143,7 +143,35 @@ computes exact raw moments of \eqref{eq:general}; its first two moments give the
 Every descendant count is at most $m$, so $Q(S)\leq Lm^2<B$. The packed exponent is additive over edges, hence the generic subset transform gives its histogram. Euclidean division extracts $A$ and $Q$. A nonempty subset contains an observed tip whose root path has a positive edge; that edge has a positive descendant count, so $A>0$ and $Q\geq A>0$. The histogram response identity yields the moments. The general inequalities $A\leq Q\leq mA$ also give $1\leq mA/Q\leq m$.
 \end{proof}
 
-This sparse computation retains one integer key per attainable pair $(A,Q)$. It does not claim a bound independent of lengths. The order-one quadratic algorithm in Theorem~\ref{thm:shannon} retains the fixed-height assumption: for nonclock samples the normalization varies with $S$ and cannot simply be replaced by the full population's mean depth.
+This sparse computation retains one integer key per attainable pair $(A,Q)$. It does not claim a bound independent of lengths. The following construction also handles the varying normalization for order one.
+
+
+\section{Order one without the clock assumption}\label{sec:conditioned}
+Retain the integer-scaled lengths and positive-path assumption. Put $U=m\sum_e L_e$. Every nonempty size-$m$ sample has $1\leq A(S)\leq U$, and the original sample-normalized order-one diversity is
+\[
+ \D_1(S)=\exp\left(\sum_e\frac{mL_e}{A(S)}h(K_e(S)/m)\right).
+\]
+Common scaling of all rational lengths cancels in this expression.
+
+\begin{theorem}[Conditioned nonclock order-one moments]\label{thm:conditioned}
+For each integer $1\leq a\leq U$ and real $r$, run \eqref{eq:rec} over real-coefficient polynomials using
+\[
+ f^{(a,r)}_e(k)=z^{L_e k}\exp\left(\frac{rmL_e}{a}h(k/m)\right).
+\]
+Then
+\[
+ M_r=\frac{1}{{N\choose m}}\sum_{a=1}^{U}[z^a]F^{(a,r)}_{\rm root}(m)
+     =\E[\D_1(S)^r].
+\]
+In particular, the mean is $M_1$ and the variance is $M_2-M_1^2$ on every rational-length rooted tree satisfying the positive-path condition.
+\end{theorem}
+\begin{proof}
+The subset transform gives a monomial of degree $A(S)$ and coefficient
+\[\exp\left(\frac{rm}{a}\sum_e L_e h(K_e(S)/m)\right)\]
+for each size-$m$ subset. Extracting degree $a$ retains exactly the subsets for which $A(S)=a$, where the coefficient is $\D_1(S)^r$. Each subset appears once in the sum because $1\leq A(S)\leq U$. The upper bound follows from $K_e\leq m$, and positivity was proved above. Thus summation and division by the number of subsets give the claimed moment. The Lean definition sums from zero through $U$; its zero term vanishes under the positive-path and nonempty-sample assumptions.
+\end{proof}
+
+Degrees greater than $a$ can be discarded during run $a$ because all increments are nonnegative. A conservative dense implementation uses $O(V(m+1)^2(U+1)^3)$ real-arithmetic operations and $O(V(m+1)(U+1))$ memory when the runs are sequential. Sparse dictionaries can reduce this cost. This is a pseudopolynomial extension; the faster quadratic guarantee of Theorem~\ref{thm:shannon} remains specific to a fixed clock height. The prototype normalizes each subtree row by its binomial coefficient before floating conversion, and checks three real moments against independent subset enumeration on all 341 additional cases.
 
 \section{Why the order of expectation matters}
 Take two tips, both at depth one, with observation counts two and one; rarefy to $m=2$. Of the three labelled subsets, one selects only the first species and two select one individual from each. For both orders one and two, the statistic is respectively $1$ or $2$. Thus
@@ -154,7 +182,7 @@ Take two tips, both at depth one, with observation counts two and one; rarefy to
 The collision-score polynomial is $y^4+2y^2$. In contrast, the reciprocal of the expected normalized collision score is $3/2$. Exponentiating the expected entropy gives $2^{2/3}$, also different from $5/3$. The computations above evaluate the expectation and variance of the actual sample statistic. They do not reinterpret an entropy-transformed rarefaction curve as an arithmetic expectation.
 
 \section{Verification, prior art, and remaining work}
-The standard-library Python prototype contains both tree dynamic programs and independent verification by uniformly enumerating labelled subsets on small trees. The ultrametric suite has 216 sample-depth cases, with six comparisons per case, including a negative noninteger order-one moment and every coefficient of the order-two histogram. An additional suite of 341 sample-depth cases checks packed nonclock distributions against independent enumeration. An overflow regression at $N=1200,m=600$ succeeds even though ${1200\choose600}$ exceeds the floating-point range.
+The standard-library Python prototype contains both tree dynamic programs and independent verification by uniformly enumerating labelled subsets on small trees. The ultrametric suite has 216 sample-depth cases, with six comparisons per case, including a negative noninteger order-one moment and every coefficient of the order-two histogram. An additional suite of 341 sample-depth cases checks packed nonclock distributions and three conditioned order-one moments against independent enumeration. An overflow regression at $N=1200,m=600$ succeeds even though ${1200\choose600}$ exceeds the floating-point range.
 
 A balanced 32-tip tree with four observations per tip, rarefied from 128 to 16 observations, has $93{,}343{,}021{,}201{,}262{,}177{,}400$ possible labelled subsets. The order-one implementation evaluates 2,390 count-pair products per moment. The order-two clock histogram has 302 final score states and uses 233,230 sparse coefficient products. These are counts for this reproducible input, not universal runtime guarantees or biological validation.
 
@@ -172,6 +200,7 @@ Theorem 2 & \texttt{hill\_one\_moment\_exact}, \texttt{hill\_one\_variance\_exac
 Theorem 3 & \texttt{score\_table\_exact}, \texttt{score\_coefficient\_exact}, \texttt{histogram\_response\_exact}, \texttt{hill\_two\_moment\_exact}, \texttt{hill\_two\_variance\_exact} \\
 Lemma 4 & \texttt{clock\_mass}, \texttt{clock\_score\_bounds}, \texttt{clock\_score\_pos} \\
 Theorem 5 & \texttt{packed\_digits}, \texttt{score\_lt\_packed\_base}, \texttt{hill\_two\_general\_moment\_exact}, \texttt{hill\_two\_general\_variance\_exact}, \texttt{nonclock\_hill\_two\_formula}, \texttt{hill\_two\_general\_bounds} \\
+Theorem 6 & \texttt{mass\_le\_total\_length}, \texttt{mass\_marked\_coefficient}, \texttt{conditioned\_weight\_exact}, \texttt{hill\_one\_general\_moment\_exact}, \texttt{hill\_one\_general\_variance\_exact} \\
 Two-tip computation & \texttt{two\_tip\_distribution}, \texttt{two\_tip\_shannon\_values}, \texttt{two\_tip\_shannon\_gap}, \texttt{two\_tip\_gap} \\
 \bottomrule
 \end{tabular}
@@ -182,6 +211,7 @@ Remaining tasks include validated numerical error bounds for the order-one imple
 \par
 \end{samepage}
 
+\clearpage
 \begin{thebibliography}{9}
 \bibitem{NM2013} D.~A. Nipperess and F.~A. Matsen IV.
 The mean and variance of phylogenetic diversity under rarefaction.
