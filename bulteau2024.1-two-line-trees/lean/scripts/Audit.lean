@@ -1,0 +1,35 @@
+import TwoLine
+
+#print axioms TwoLine.aligned_mono
+#print axioms TwoLine.Component.kept_subset
+#print axioms TwoLine.Component.high_not_kept
+#print axioms TwoLine.Component.kept_aligned
+#print axioms TwoLine.Component.card_identity
+#print axioms TwoLine.unclipped_before
+#print axioms TwoLine.SpineForest.left_separation
+#print axioms TwoLine.SpineForest.right_separation
+#print axioms TwoLine.SpineForest.leaf_separation
+#print axioms TwoLine.SpineForest.kept_aligned
+#print axioms TwoLine.SpineForest.block_subset
+#print axioms TwoLine.SpineForest.kept_subset
+#print axioms TwoLine.SpineForest.high_not_kept
+#print axioms TwoLine.SpineForest.kept_card
+#print axioms TwoLine.SpineForest.card_identity
+#print axioms TwoLine.SpineForest.kept_before_last
+#print axioms TwoLine.SpineForest.extract
+#print axioms TwoLine.agreement_erase_root
+#print axioms TwoLine.forest_compression
+#print axioms TwoLine.agreement_card_le_mast
+#print axioms TwoLine.forest_cost_lower_bound
+#print axioms TwoLine.exists_component
+#print axioms TwoLine.positive_rank
+#print axioms TwoLine.Component.adjoinRoot_leaves
+#print axioms TwoLine.singletonForest_cost
+#print axioms TwoLine.mast_attained
+#print axioms TwoLine.two_le_mast
+#print axioms TwoLine.two_line_optimum
+#print axioms TwoLine.mast_singleton
+#print axioms TwoLine.singleton_two_line_optimum
+#print axioms TwoLine.eligible_endpoint_extends
+#print axioms TwoLine.agreement_has_endpoint
+#print axioms TwoLine.mast_prefix_formula
