@@ -12,6 +12,10 @@ draft targets for Palomar.
 is **uncompiled**. No kernel, Comparator, NanoDa, human peer review or external
 acceptance is claimed. The broader multistate parsimony comparison remains open.
 
+A [parked noise-comparison calculation](docs/NOISE_COMPARISON_CHECKPOINT.md)
+records the exact six-taxon multistate bias and explains why it does not yet
+extend the simultaneous compatibility/parsimony comparison.
+
 ## Result
 
 Suppose an alignment contains an unknown indexed family of `K` jointly compatible

@@ -114,3 +114,10 @@ perfect-phylogeny oracle is needed to identify the signal columns.
 These are scope boundaries, not placeholders in claimed proofs. No further
 problem was opened after the completed recovery result; packaging and source
 review took priority over optional extensions.
+
+## Continuation: parked parsimony route
+
+The [noise-comparison checkpoint](NOISE_COMPARISON_CHECKPOINT.md) records an
+exact six-taxon, all-alphabet calculation and the missing growing-taxon step.
+The route was timeboxed and parked; it adds no main-paper or Palomar claim.
+The original question remains **Partial**.
