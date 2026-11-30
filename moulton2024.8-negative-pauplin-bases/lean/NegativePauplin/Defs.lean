@@ -152,5 +152,48 @@ def finiteGamma {V E : Type*} [Fintype E] [DecidableEq V]
   (∑ e, if (u e = x ∨ v e = x) ∧
     ((u e ∈ A ∧ v e ∉ A) ∨ (v e ∈ A ∧ u e ∉ A)) then w e else 0) / 2
 
+/-- Number of selected two-taxon splits containing a given taxon. -/
+def selectedDegree {V E : Type*} [DecidableEq V]
+    (u v : E → V) (selected : Finset E) (x : V) : ℕ :=
+  (selected.filter (fun e => u e = x ∨ v e = x)).card
+
+/-- The half-cycle candidate: one half on selected pairs, zero on all other pairs. -/
+def selectedHalf {E : Type*} [DecidableEq E] (selected : Finset E) (e : E) : ℝ :=
+  if e ∈ selected then 1 / 2 else 0
+
+/-- Actual singleton-and-selected-pair cut data; injectivity means independence at full size. -/
+def selectedCutValues {V E : Type*} [Fintype E] [DecidableEq V]
+    (u v : E → V) (selected : Finset E) (w : E → ℝ) :
+    (V → ℝ) × ({e : E // e ∈ selected} → ℝ) :=
+  (fun x => finiteCutValue u v w {x},
+   fun e => finiteCutValue u v w {u e.1, v e.1})
+
+/-- Nonnegativity of every coefficient of the actual chosen singleton and pair rows. -/
+def selectedGammaNonnegative {V E : Type*} [Fintype E] [DecidableEq V]
+    (u v : E → V) (selected : Finset E) (w : E → ℝ) : Prop :=
+  (∀ x y, 0 ≤ finiteGamma u v w {x} y) ∧
+  (∀ e ∈ selected, ∀ y, 0 ≤ finiteGamma u v w {u e, v e} y)
+
+/-- Literal rows of a system containing all singleton splits and the selected pair splits. -/
+abbrev SelectedRow (V : Type*) {E : Type*} (selected : Finset E) :=
+  V ⊕ {e : E // e ∈ selected}
+
+def selectedSide {V E : Type*} [DecidableEq V] (u v : E → V) (selected : Finset E) :
+    SelectedRow V selected → Finset V
+  | Sum.inl x => {x}
+  | Sum.inr e => {u e.1, v e.1}
+
+def selectedMatrix {V E : Type*} [DecidableEq V] (u v : E → V) (selected : Finset E) :
+    Matrix (SelectedRow V selected) E ℝ := fun r e =>
+  if (u e ∈ selectedSide u v selected r ∧ v e ∉ selectedSide u v selected r) ∨
+     (v e ∈ selectedSide u v selected r ∧ u e ∉ selectedSide u v selected r) then 1 else 0
+
+/-- The source double-sum formula for an arbitrary singleton-and-pair system. -/
+def selectedSourceGamma {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
+    (u v : E → V) (selected : Finset E) (R : Matrix E (SelectedRow V selected) ℝ)
+    (r : SelectedRow V selected) (x : V) : ℝ :=
+  (∑ e, if u e = x ∨ v e = x then
+    ∑ s, selectedMatrix u v selected r e * R e s else 0) / 2
+
 end
 end NegativePauplin

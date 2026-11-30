@@ -152,6 +152,49 @@ def finiteGamma {V E : Type*} [Fintype E] [DecidableEq V]
   (∑ e, if (u e = x ∨ v e = x) ∧
     ((u e ∈ A ∧ v e ∉ A) ∨ (v e ∈ A ∧ u e ∉ A)) then w e else 0) / 2
 
+/-- Number of selected two-taxon splits containing a given taxon. -/
+def selectedDegree {V E : Type*} [DecidableEq V]
+    (u v : E → V) (selected : Finset E) (x : V) : ℕ :=
+  (selected.filter (fun e => u e = x ∨ v e = x)).card
+
+/-- The half-cycle candidate: one half on selected pairs, zero on all other pairs. -/
+def selectedHalf {E : Type*} [DecidableEq E] (selected : Finset E) (e : E) : ℝ :=
+  if e ∈ selected then 1 / 2 else 0
+
+/-- Actual singleton-and-selected-pair cut data; injectivity means independence at full size. -/
+def selectedCutValues {V E : Type*} [Fintype E] [DecidableEq V]
+    (u v : E → V) (selected : Finset E) (w : E → ℝ) :
+    (V → ℝ) × ({e : E // e ∈ selected} → ℝ) :=
+  (fun x => finiteCutValue u v w {x},
+   fun e => finiteCutValue u v w {u e.1, v e.1})
+
+/-- Nonnegativity of every coefficient of the actual chosen singleton and pair rows. -/
+def selectedGammaNonnegative {V E : Type*} [Fintype E] [DecidableEq V]
+    (u v : E → V) (selected : Finset E) (w : E → ℝ) : Prop :=
+  (∀ x y, 0 ≤ finiteGamma u v w {x} y) ∧
+  (∀ e ∈ selected, ∀ y, 0 ≤ finiteGamma u v w {u e, v e} y)
+
+/-- Literal rows of a system containing all singleton splits and the selected pair splits. -/
+abbrev SelectedRow (V : Type*) {E : Type*} (selected : Finset E) :=
+  V ⊕ {e : E // e ∈ selected}
+
+def selectedSide {V E : Type*} [DecidableEq V] (u v : E → V) (selected : Finset E) :
+    SelectedRow V selected → Finset V
+  | Sum.inl x => {x}
+  | Sum.inr e => {u e.1, v e.1}
+
+def selectedMatrix {V E : Type*} [DecidableEq V] (u v : E → V) (selected : Finset E) :
+    Matrix (SelectedRow V selected) E ℝ := fun r e =>
+  if (u e ∈ selectedSide u v selected r ∧ v e ∉ selectedSide u v selected r) ∨
+     (v e ∈ selectedSide u v selected r ∧ u e ∉ selectedSide u v selected r) then 1 else 0
+
+/-- The source double-sum formula for an arbitrary singleton-and-pair system. -/
+def selectedSourceGamma {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
+    (u v : E → V) (selected : Finset E) (R : Matrix E (SelectedRow V selected) ℝ)
+    (r : SelectedRow V selected) (x : V) : ℝ :=
+  (∑ e, if u e = x ∨ v e = x then
+    ∑ s, selectedMatrix u v selected r e * R e s else 0) / 2
+
 end
 end NegativePauplin
 
@@ -361,6 +404,162 @@ theorem literal_pair_density_obstruction {V E : Type*} [Fintype V] [Fintype E]
     (hp : ∀ e ∈ selected, finiteCutValue u v w {u e,v e} = 1)
     (hq : Fintype.card V < selected.card) :
     ∃ e, finiteGamma u v w {u e} (v e) < 0 := by
+  sorry
+
+-- Theorem 5.2, literal source matrix and coefficients
+theorem finite_gamma_nonnegative {V E : Type*} [Fintype E] [DecidableEq V]
+    (u v : E → V) (w : E → ℝ) (hw : ∀ e, 0 ≤ w e) (A : Finset V) (x : V) :
+    0 ≤ finiteGamma u v w A x := by
+  sorry
+
+-- Theorem 5.2, literal source matrix and coefficients
+theorem selected_nonnegative_iff {V E : Type*} [Fintype E] [DecidableEq V] [DecidableEq E]
+    (u v : E → V) (w : E → ℝ) (selected : Finset E)
+    (hne : ∀ e, u e ≠ v e)
+    (hunique : ∀ e f, ((u e = u f ∧ v e = v f) ∨
+      (u e = v f ∧ v e = u f)) → e = f) :
+    selectedGammaNonnegative u v selected w ↔ ∀ e, 0 ≤ w e := by
+  sorry
+
+-- Lemma 5.1 / Theorem 5.2
+theorem selectedHalf_degree {V E : Type*} [Fintype E] [DecidableEq V] [DecidableEq E]
+    (u v : E → V) (selected : Finset E) (x : V) :
+    edgeDegree u v (selectedHalf selected) x = (selectedDegree u v selected x : ℝ) / 2 := by
+  sorry
+
+-- Lemma 5.1 / Theorem 5.2
+theorem selectedDegree_sum {V E : Type*} [Fintype V] [Fintype E]
+    [DecidableEq V] [DecidableEq E] (u v : E → V) (selected : Finset E)
+    (hne : ∀ e, u e ≠ v e) :
+    (∑ x, (selectedDegree u v selected x : ℝ)) = 2 * (selected.card : ℝ) := by
+  sorry
+
+-- Lemma 5.1 / Theorem 5.2
+theorem selectedDegree_le_two {V E : Type*} [Fintype E]
+    [DecidableEq V] [DecidableEq E] (u v : E → V) (w : E → ℝ) (selected : Finset E)
+    (hd : ∀ x, edgeDegree u v w x = 1)
+    (hp : ∀ e ∈ selected, pairCutValue u v w e = 1)
+    (hw : ∀ e, 0 ≤ w e) (x : V) :
+    selectedDegree u v selected x ≤ 2 := by
+  sorry
+
+-- Lemma 5.1 / Theorem 5.2
+theorem local_pair_obstruction {V E : Type*} [Fintype E]
+    [DecidableEq V] [DecidableEq E] (u v : E → V) (w : E → ℝ) (selected : Finset E)
+    (hne : ∀ e, u e ≠ v e)
+    (hunique : ∀ e f, ((u e = u f ∧ v e = v f) ∨
+      (u e = v f ∧ v e = u f)) → e = f)
+    (hs : ∀ x, finiteCutValue u v w {x} = 1)
+    (hp : ∀ e ∈ selected, finiteCutValue u v w {u e, v e} = 1)
+    (x : V) (hx : 3 ≤ selectedDegree u v selected x) :
+    ∃ e, finiteGamma u v w {u e} (v e) < 0 := by
+  sorry
+
+-- Lemma 5.1 / Theorem 5.2
+theorem five_selected_degrees {V E : Type*} [Fintype V] [Fintype E]
+    [DecidableEq V] [DecidableEq E] (u v : E → V) (selected : Finset E)
+    (hne : ∀ e, u e ≠ v e) (hn : Fintype.card V = 5) (hq : selected.card = 5)
+    (hd : ∀ x, selectedDegree u v selected x ≤ 2) :
+    ∀ x, selectedDegree u v selected x = 2 := by
+  sorry
+
+-- Lemma 5.1 / Theorem 5.2
+theorem selectedHalf_unit_cuts {V E : Type*} [Fintype E]
+    [DecidableEq V] [DecidableEq E] (u v : E → V) (selected : Finset E)
+    (hne : ∀ e, u e ≠ v e)
+    (hunique : ∀ e f, ((u e = u f ∧ v e = v f) ∨
+      (u e = v f ∧ v e = u f)) → e = f)
+    (hd : ∀ x, selectedDegree u v selected x = 2) :
+    (∀ x, finiteCutValue u v (selectedHalf selected) {x} = 1) ∧
+    (∀ e ∈ selected, finiteCutValue u v (selectedHalf selected) {u e, v e} = 1) := by
+  sorry
+
+-- Lemma 5.1 / Theorem 5.2
+theorem selectedHalf_unique {V E : Type*} [Fintype E]
+    [DecidableEq V] [DecidableEq E] (u v : E → V) (w : E → ℝ) (selected : Finset E)
+    (hne : ∀ e, u e ≠ v e)
+    (hunique : ∀ e f, ((u e = u f ∧ v e = v f) ∨
+      (u e = v f ∧ v e = u f)) → e = f)
+    (hinj : Function.Injective (selectedCutValues u v selected))
+    (hs : ∀ x, finiteCutValue u v w {x} = 1)
+    (hp : ∀ e ∈ selected, finiteCutValue u v w {u e, v e} = 1)
+    (hd : ∀ x, selectedDegree u v selected x = 2) :
+    w = selectedHalf selected := by
+  sorry
+
+-- Lemma 5.1 / Theorem 5.2
+theorem maximum_pair_positivity_iff {V E : Type*} [Fintype V] [Fintype E]
+    [DecidableEq V] [DecidableEq E] (u v : E → V) (w : E → ℝ) (selected : Finset E)
+    (hne : ∀ e, u e ≠ v e)
+    (hunique : ∀ e f, ((u e = u f ∧ v e = v f) ∨
+      (u e = v f ∧ v e = u f)) → e = f)
+    (hinj : Function.Injective (selectedCutValues u v selected))
+    (hs : ∀ x, finiteCutValue u v w {x} = 1)
+    (hp : ∀ e ∈ selected, finiteCutValue u v w {u e, v e} = 1)
+    (hn : 5 ≤ Fintype.card V)
+    (hq : selected.card = (Fintype.card V).choose 2 - Fintype.card V) :
+    selectedGammaNonnegative u v selected w ↔
+      Fintype.card V = 5 ∧ (∀ x, selectedDegree u v selected x = 2) := by
+  sorry
+
+-- Theorem 5.2, literal source matrix and coefficients
+theorem selectedMatrix_values {V E : Type*} [Fintype E] [DecidableEq V]
+    (u v : E → V) (selected : Finset E) (w : E → ℝ) (r : SelectedRow V selected) :
+    (selectedMatrix u v selected *ᵥ w) r =
+      finiteCutValue u v w (selectedSide u v selected r) := by
+  sorry
+
+-- Theorem 5.2, literal source matrix and coefficients
+theorem selected_independent_injective {V E : Type*} [Fintype V] [Fintype E]
+    [DecidableEq V] [DecidableEq E] (u v : E → V) (selected : Finset E)
+    (hcard : Fintype.card (SelectedRow V selected) = Fintype.card E)
+    (hlin : LinearIndependent ℝ (selectedMatrix u v selected).row) :
+    Function.Injective (selectedCutValues u v selected) := by
+  sorry
+
+-- Theorem 5.2, literal source matrix and coefficients
+theorem selected_right_inverse_exists {V E : Type*} [Fintype V] [Fintype E]
+    [DecidableEq V] [DecidableEq E] (u v : E → V) (selected : Finset E)
+    (hlin : LinearIndependent ℝ (selectedMatrix u v selected).row) :
+    ∃ R : Matrix E (SelectedRow V selected) ℝ, selectedMatrix u v selected * R = 1 := by
+  sorry
+
+-- Theorem 5.2, literal source matrix and coefficients
+theorem selected_right_inverse_units {V E : Type*} [Fintype V] [Fintype E]
+    [DecidableEq V] [DecidableEq E] (u v : E → V) (selected : Finset E)
+    (R : Matrix E (SelectedRow V selected) ℝ) (hR : selectedMatrix u v selected * R = 1) :
+    (∀ x, finiteCutValue u v (R *ᵥ (fun _ => (1 : ℝ))) {x} = 1) ∧
+    (∀ e ∈ selected, finiteCutValue u v (R *ᵥ (fun _ => (1 : ℝ))) {u e, v e} = 1) := by
+  sorry
+
+-- Theorem 5.2, literal source matrix and coefficients
+theorem selected_source_factor {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
+    (u v : E → V) (selected : Finset E) (R : Matrix E (SelectedRow V selected) ℝ)
+    (r : SelectedRow V selected) (x : V) :
+    selectedSourceGamma u v selected R r x =
+      finiteGamma u v (R *ᵥ (fun _ => (1 : ℝ))) (selectedSide u v selected r) x := by
+  sorry
+
+-- Theorem 5.2, literal source matrix and coefficients
+theorem selected_source_nonnegative_iff {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
+    (u v : E → V) (selected : Finset E) (R : Matrix E (SelectedRow V selected) ℝ) :
+    (∀ r x, 0 ≤ selectedSourceGamma u v selected R r x) ↔
+      selectedGammaNonnegative u v selected (R *ᵥ (fun _ => (1 : ℝ))) := by
+  sorry
+
+-- Theorem 5.2, literal source matrix and coefficients
+theorem source_maximum_pair_positivity_iff {V E : Type*} [Fintype V] [Fintype E]
+    [DecidableEq V] [DecidableEq E] (u v : E → V) (selected : Finset E)
+    (hne : ∀ e, u e ≠ v e)
+    (hunique : ∀ e f, ((u e = u f ∧ v e = v f) ∨
+      (u e = v f ∧ v e = u f)) → e = f)
+    (hlin : LinearIndependent ℝ (selectedMatrix u v selected).row)
+    (hn : 5 ≤ Fintype.card V)
+    (hE : Fintype.card E = (Fintype.card V).choose 2)
+    (hq : selected.card = (Fintype.card V).choose 2 - Fintype.card V)
+    (R : Matrix E (SelectedRow V selected) ℝ) (hR : selectedMatrix u v selected * R = 1) :
+    (∀ r x, 0 ≤ selectedSourceGamma u v selected R r x) ↔
+      Fintype.card V = 5 ∧ (∀ x, selectedDegree u v selected x = 2) := by
   sorry
 
 end NegativePauplinChallenge

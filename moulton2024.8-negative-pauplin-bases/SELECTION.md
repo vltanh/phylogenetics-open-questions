@@ -24,6 +24,16 @@ For every n ≥ 5, omit the n edges of a triangle with all remaining vertices at
 
 The broader question of other generalizations of Theorem 7.2 is open. No minimal-order classification is claimed as a formal theorem: the included exact enumerations at n = 4 and n = 5 are supplementary computational evidence. Lean proofs have been reviewed as source, with an independent agent checking the literal matrix and source coefficient bridge; they have not been elaborated or kernel-checked.
 
+## Continuation: complete subclass and remaining gap
+
+The continuation closes nonnegativity for the entire maximum independent class containing every singleton and otherwise only two-taxon splits. The exact criterion is **n = 5 and every selected-pair degree equals two**. The proof uses only literal cut equations, the local degree bound and matrix injectivity. A local obstruction now also excludes any all-singleton system with a taxon in three selected pair splits, even if larger splits are present. No signless-incidence rank theorem is assumed by these proofs.
+
+The broader statement “a full independent all-singleton basis has nonnegative generalized Pauplin coefficients only if it is circular” remains **unproved**. The promising minimum-cut argument requires proving that every unselected cut has weight at least one; selected unit-cut equations and pair nonnegativity have not been shown to imply that condition. No count of sampled instances substitutes for that missing implication.
+
+Bounded exploratory searches checked 100,000 randomly selected all-singleton full-row systems at each of n = 6, 7 and 8 using floating-point nullspace solves. No positive noncircular candidate was detected. Further diagnostic enumerations used degree-D nonnegative integer edge weights, normalized by D: (n,D) = (6,4), (6,8), (7,4), (8,3), (8,4), respectively covering 3,355; 245,870; 93,708; 190,050; and 3,535,448 weighted graphs. Unit-cut matrices were screened for rank modulo 101; no noncircular full-rank candidate was detected. **These are exploratory screens, not exhaustive rational-rank certificates:** rank can decrease modulo a prime, and floating-point solves can misclassify singular systems. They support no theorem or negative existence claim and are outside the formal verification boundary. The proof package instead records the exact class characterization established above.
+
+A possible further extension uses the graph H of omitted pairs: the cut map reduces to its unsigned vertex-edge incidence matrix after selected coordinates are recovered. The classical nonsingularity criterion for square incidence matrices involves odd unicyclic components (Bapat, *Graphs and Matrices*, Chapter 2, Lemma 2.18; [primary text](https://archive.math.arizona.edu/kglasner/math443/Graphs_and_Matrices_text.pdf)). That graph-rank result was found in literature, and is not claimed as new, assumed as a Lean hypothesis, or included as an additional unformalized theorem here.
+
 ## Deferred Coronado investigation
 
 The following records the earlier route and why no separate result PR was made.

@@ -7,7 +7,7 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \newcommand{\R}{\mathbb R}
 \newcommand{\calS}{\mathcal S}
-\title{Negative generalized Pauplin coefficients on maximum independent split systems}
+\title{Positivity and negative coefficients of generalized Pauplin indices}
 \author{Research draft prepared at the direction of The-Anh Vu-Le\\
 \small AI-assisted mathematics and formalization; no human review claimed}
 \date{29 November 2026}
@@ -24,7 +24,10 @@ certificate is needed. Negative taxon scores remain unbounded when every split w
 positive and their sum is one. More generally, any split system containing all singleton splits
 and more than $n$ distinct two-taxon splits has no nonnegative generalized Pauplin index.
 Consequently every maximum independent system containing every singleton split and otherwise
-only two-taxon splits fails nonnegativity for $n\ge6$. This is a \textbf{Partial} answer to catalogue question
+only two-taxon splits fails nonnegativity for $n\ge6$. We close positivity on this entire class:
+for $n\ge5$, it holds exactly when $n=5$ and every taxon occurs in exactly two of the selected
+two-taxon splits. A local obstruction also follows whenever one taxon occurs in at least three
+such splits. This is a \textbf{Partial} answer to catalogue question
 \texttt{moulton2024.8}: it rules out a natural positivity-preserving extension, while the broader
 request for other generalizations remains open.
 \end{abstract}
@@ -196,6 +199,53 @@ The first statement does not require independence: whenever a right inverse exis
 vector is subject to this obstruction. The examples of Section 3 strengthen the existence of a
 negative coordinate to an explicit coefficient of quadratic magnitude.
 
+\section{Complete positivity criterion for singleton-and-pair bases}
+Let $Q\subseteq\binom X2$ index the selected two-taxon splits, and let
+$d_Q(x)=|\{e\in Q:x\in e\}|$. The following local obstruction applies even when larger
+splits are also present.
+
+\begin{lemma}[Local pair obstruction]\label{lem:local}
+Suppose all singleton splits are present and $Mt=\mathbf1$. If $t\ge0$, then
+$d_Q(x)\le2$ for every taxon $x$. If some $d_Q(x)\ge3$, a singleton-row generalized Pauplin
+coefficient is negative.
+\end{lemma}
+\begin{proof}
+Every selected pair has weight $1/2$ by Lemma~\ref{lem:mass}, while the total incident weight
+at each taxon is one. Nonnegativity therefore gives $d_Q(x)/2\le1$.
+If $d_Q(x)\ge3$, some pair coordinate must be negative, and its corresponding singleton-row
+coefficient is half that coordinate.
+\end{proof}
+
+\begin{theorem}[Complete criterion in the singleton-and-pair class]\label{thm:classification}
+Let $n\ge5$, and let $\calS$ be a maximum independent split system containing every singleton
+split and otherwise only two-taxon splits, indexed by $Q$.
+Its unique generalized Pauplin matrix is nonnegative if and only if
+\[
+ n=5\qquad\text{and}\qquad d_Q(x)=2\text{ for every }x\in X.
+\]
+In that case its pair vector is exactly $t_e=1/2$ for $e\in Q$ and $t_e=0$ otherwise.
+\end{theorem}
+\begin{proof}
+By the singleton rows, nonnegativity of the entire coefficient matrix is equivalent to $t\ge0$:
+one direction is Lemma~\ref{lem:mass}, and the other follows directly from the nonnegative
+sums in \eqref{eq:gamma}. The row count gives $|Q|=\binom n2-n$.
+If $n\ge6$, Theorem~\ref{thm:density} excludes nonnegativity. Thus $n=5$ and $|Q|=5$.
+Lemma~\ref{lem:local} gives $d_Q(x)\le2$ for all five taxa. But
+$\sum_xd_Q(x)=2|Q|=10$, so every degree is exactly two.
+
+Conversely, suppose $n=5$ and all selected degrees equal two. Put $u_e=1/2$ on selected pairs
+and zero elsewhere. Each singleton cut has value one. Each selected two-taxon cut has value
+$1+1-2(1/2)=1$, by Lemma~\ref{lem:cut}. Hence $Mu=\mathbf1$. Independence and maximum size
+make $M$ invertible, so $u=M^{-1}\mathbf1=t$. Its coordinates are nonnegative, which proves
+the coefficient assertion and the displayed pair-vector formula.
+\end{proof}
+The criterion is combinatorial and requires only counting the selected pairs incident with each
+taxon once the maximum-independence promise has been established. Five selected pairs forming
+a cycle on five taxa give a positive example. On five taxa every non-singleton split is a
+two-taxon split, so this criterion covers every full independent split system containing the
+singletons at that order. At larger orders, positivity of a full all-singleton system must use
+splits with at least three taxa on each side. No converse for those broader systems is proved here.
+
 \section{Verification, scope and prior work}
 The construction is elementary and the general cut-map and right-inverse framework are credited
 to \cite{MSW}; linearly independent split systems themselves were studied by Bryant and Dress
@@ -214,7 +264,10 @@ complementation, and the algebraic cut map is multiplication by the literal $0$-
 It transfers invertibility and independence to that matrix, then factors the published double
 sum through the right-inverse row sums. Thus the negative coefficient and positive-weight
 claims concern the source construction itself. The density result is also connected to literal
-cuts and coefficients on any simple endpoint representation.
+cuts and coefficients on any simple endpoint representation. The classification module proves
+that full literal row independence implies injectivity of the singleton-and-pair cut data,
+derives unit-cut equations from an actual right inverse, and factors its source coefficients
+before applying the degree criterion.
 
 \begin{center}\small
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.66\linewidth}}
@@ -225,7 +278,8 @@ Split representation & \texttt{every\_distinct\_pair}, \texttt{coordinate\_count
 Theorem~\ref{thm:inverse} & \texttt{reconstruct\_cutMap}, \texttt{cutMap\_reconstruct}, \texttt{actualMatrix\_mulVec}, \texttt{actualMatrix\_isUnit}, \texttt{actual\_rows\_independent}\\[3pt]
 Theorem~\ref{thm:family} & \texttt{witness\_cutMap}, \texttt{unique\_unit\_solution}, \texttt{actual\_right\_inverse\_rows}, \texttt{actualGamma\_factor}, \texttt{literal\_gamma\_at\_c}, \texttt{actual\_negative\_coefficient}, \texttt{witness\_unbounded}\\[3pt]
 Corollary~\ref{cor:positive} & \texttt{positive\_normalized\_below}, \texttt{actual\_positive\_weights\_unbounded}\\[3pt]
-Lemma~\ref{lem:mass}, Theorem~\ref{thm:density} & \texttt{unit\_degrees\_total}, \texttt{finite\_pair\_cut}, \texttt{finite\_gamma\_singleton\_pair}, \texttt{literal\_pair\_density\_obstruction}, \texttt{pair\_only\_dense}\\\bottomrule
+Lemma~\ref{lem:mass}, Theorem~\ref{thm:density} & \texttt{unit\_degrees\_total}, \texttt{finite\_pair\_cut}, \texttt{finite\_gamma\_singleton\_pair}, \texttt{literal\_pair\_density\_obstruction}, \texttt{pair\_only\_dense}\\[3pt]
+Lemma~\ref{lem:local}, Theorem~\ref{thm:classification} & \texttt{selectedDegree\_le\_two}, \texttt{local\_pair\_obstruction}, \texttt{selectedHalf\_unique}, \texttt{source\_maximum\_pair\_positivity\_iff}\\\bottomrule
 \end{tabular}
 \end{center}
 
@@ -242,8 +296,12 @@ not the proof of the unrestricted theorems and not separately formalized enumera
 
 \textbf{Remaining question.} The complete linear construction already extends algebraically to
 any independent split system. What fails here is retaining its automatic nonnegativity.
-Characterizing broader positive noncircular classes, finding other useful combinatorial formulas,
-and determining what further generalizations the authors intended remain open. Accordingly the
+The singleton-and-pair class is now characterized completely. For full independent systems
+containing all singletons and allowing larger splits, we have neither proved nor disproved that
+nonnegative generalized Pauplin coefficients force circularity. In particular, one cannot assume
+that every unselected cut has weight at least one merely because the selected cuts do. A proposed
+minimum-cut argument needs precisely that missing implication. Finding other useful formulas and
+determining broader generalizations remain open. Accordingly the
 catalogue status is \textbf{Partial}, while the stated obstruction is a mathematical claim for
 review.
 

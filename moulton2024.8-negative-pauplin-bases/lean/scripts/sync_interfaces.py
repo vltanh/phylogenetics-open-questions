@@ -37,7 +37,7 @@ def explicit_arguments(header):
 prefix='namespace NegativePauplinChallenge\nopen NegativePauplin\nopen scoped BigOperators Matrix\n\n'
 defs=(ROOT/'NegativePauplin/Defs.lean').read_text()
 challenge=defs+'\n'+prefix
-solution='import NegativePauplin.Fidelity\n\n'+prefix
+solution='import NegativePauplin.Classification\n\n'+prefix
 for t in targets:
     head=declaration(t)
     challenge+='-- '+t['paper']+'\n'+head+' := by\n  sorry\n\n'

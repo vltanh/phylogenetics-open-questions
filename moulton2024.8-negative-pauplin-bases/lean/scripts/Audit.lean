@@ -15,6 +15,7 @@ public meta import Lean.DocString
 import all NegativePauplin.Defs
 import all NegativePauplin.Main
 import all NegativePauplin.Fidelity
+import all NegativePauplin.Classification
 import all NegativePauplin.Solution
 
 /-!
@@ -95,7 +96,24 @@ meta def paperResults : List (String × Name) :=
    ("Lemma 4.1 / Theorem 4.2, literal cuts", ``NegativePauplin.finite_singleton_degree),
    ("Lemma 4.1 / Theorem 4.2, literal cuts", ``NegativePauplin.finite_pair_cut),
    ("Lemma 4.1 / Theorem 4.2, literal cuts", ``NegativePauplin.finite_gamma_singleton_pair),
-   ("Lemma 4.1 / Theorem 4.2, literal cuts", ``NegativePauplin.literal_pair_density_obstruction)]
+   ("Lemma 4.1 / Theorem 4.2, literal cuts", ``NegativePauplin.literal_pair_density_obstruction),
+   ("Theorem 5.2, literal source matrix and coefficients", ``NegativePauplin.finite_gamma_nonnegative),
+   ("Theorem 5.2, literal source matrix and coefficients", ``NegativePauplin.selected_nonnegative_iff),
+   ("Lemma 5.1 / Theorem 5.2", ``NegativePauplin.selectedHalf_degree),
+   ("Lemma 5.1 / Theorem 5.2", ``NegativePauplin.selectedDegree_sum),
+   ("Lemma 5.1 / Theorem 5.2", ``NegativePauplin.selectedDegree_le_two),
+   ("Lemma 5.1 / Theorem 5.2", ``NegativePauplin.local_pair_obstruction),
+   ("Lemma 5.1 / Theorem 5.2", ``NegativePauplin.five_selected_degrees),
+   ("Lemma 5.1 / Theorem 5.2", ``NegativePauplin.selectedHalf_unit_cuts),
+   ("Lemma 5.1 / Theorem 5.2", ``NegativePauplin.selectedHalf_unique),
+   ("Lemma 5.1 / Theorem 5.2", ``NegativePauplin.maximum_pair_positivity_iff),
+   ("Theorem 5.2, literal source matrix and coefficients", ``NegativePauplin.selectedMatrix_values),
+   ("Theorem 5.2, literal source matrix and coefficients", ``NegativePauplin.selected_independent_injective),
+   ("Theorem 5.2, literal source matrix and coefficients", ``NegativePauplin.selected_right_inverse_exists),
+   ("Theorem 5.2, literal source matrix and coefficients", ``NegativePauplin.selected_right_inverse_units),
+   ("Theorem 5.2, literal source matrix and coefficients", ``NegativePauplin.selected_source_factor),
+   ("Theorem 5.2, literal source matrix and coefficients", ``NegativePauplin.selected_source_nonnegative_iff),
+   ("Theorem 5.2, literal source matrix and coefficients", ``NegativePauplin.source_maximum_pair_positivity_iff)]
 
 /-- The theorems that Palomar's comparator checks (`theorem_names` of
 `palomar/PaperName/comparator.json`), as the Solution restates them. -/
@@ -135,7 +153,24 @@ meta def solutionResults : List Name :=
    ``NegativePauplinChallenge.finite_singleton_degree,
    ``NegativePauplinChallenge.finite_pair_cut,
    ``NegativePauplinChallenge.finite_gamma_singleton_pair,
-   ``NegativePauplinChallenge.literal_pair_density_obstruction]
+   ``NegativePauplinChallenge.literal_pair_density_obstruction,
+   ``NegativePauplinChallenge.finite_gamma_nonnegative,
+   ``NegativePauplinChallenge.selected_nonnegative_iff,
+   ``NegativePauplinChallenge.selectedHalf_degree,
+   ``NegativePauplinChallenge.selectedDegree_sum,
+   ``NegativePauplinChallenge.selectedDegree_le_two,
+   ``NegativePauplinChallenge.local_pair_obstruction,
+   ``NegativePauplinChallenge.five_selected_degrees,
+   ``NegativePauplinChallenge.selectedHalf_unit_cuts,
+   ``NegativePauplinChallenge.selectedHalf_unique,
+   ``NegativePauplinChallenge.maximum_pair_positivity_iff,
+   ``NegativePauplinChallenge.selectedMatrix_values,
+   ``NegativePauplinChallenge.selected_independent_injective,
+   ``NegativePauplinChallenge.selected_right_inverse_exists,
+   ``NegativePauplinChallenge.selected_right_inverse_units,
+   ``NegativePauplinChallenge.selected_source_factor,
+   ``NegativePauplinChallenge.selected_source_nonnegative_iff,
+   ``NegativePauplinChallenge.source_maximum_pair_positivity_iff]
 
 /-- Lean's standard axioms. -/
 meta def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
