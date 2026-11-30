@@ -20,23 +20,32 @@ Each pair is placed between two fixed marker emissions. Switching the middle wor
 
 This proof uses no central limit theorem and needs no unverified parameter-uniform limiting approximation. It credits the earlier length obstruction and CFN word-count obstruction to Fan, Legried and Roch.
 
+## Continuation: closed formal bridges
+
+The central-binomial estimate is now assembled for **every admissible size**, with the manuscript's explicit constants. The proof derives a mode lower bound from the exact even-binomial recurrence, handles odd sizes and reflection, and controls successive ratios. `finite_smoothing` no longer assumes the local point-probability estimate it needs.
+
+The observation law is also concrete: a finite product of actual binomial outcomes is mapped to `baseline + counts`. Its pushforward masses and finite mixtures are proved normalized. The countable extension uses nonnegative history weights with `HasSum p 1`, proves summability and normalization on the integer observation space, and derives a shared-box overlap lower bound. There is no finite-history cutoff or divergent-`tsum` loophole. The two good-event probabilities and explicit central-region arithmetic remain visible hypotheses; deriving them from the full TKF91 construction is still outside current formal coverage.
+
+Appendix A.1–A.3 states these exact bridges. A separate auxiliary coordinate-function inequality is explicitly distinguished from the normalized experiment theorem.
+
 ## Files and status
 
-- `docs/paper.pdf`, `docs/paper.tex`: complete seven-page mathematical draft.
-- `lean/IndelSpectra/`: source-reviewed, uncompiled finite proof components, including actual word-reader and template identities.
-- `lean/palomar/IndelSpectra/`: standalone Challenge, Solution, comparator, and v0.4 metadata for **44 finite targets**.
+- `docs/paper.pdf`, `docs/paper.tex`: complete nine-page mathematical draft with the exact mixture bridge in Appendix A.
+- `lean/IndelSpectra/`: source-reviewed, uncompiled proof components, including the complete all-size central-binomial estimate, actual finite/countable observation laws, and word-reader/template identities.
+- `lean/palomar/IndelSpectra/`: standalone Challenge, Solution, comparator, and v0.4 metadata for **89 targets**.
 - `COVERAGE.md`: exact theorem correspondence and missing formal steps.
 - `checks/verify.py`: independent integer, rational, and literal-string checks.
 - `RESEARCH_NOTE.md`: preserved earlier regeneration/LLT derivation, superseded by the shorter current proof.
-- `submission.zip`: reproducible standalone source package for the declared finite targets. `PACKAGE_MANIFEST.json` records per-file hashes and the incomplete formal scope; `submission.sha256` checks the archive.
+- `submission.zip`: reproducible standalone source package for the declared targets. `PACKAGE_MANIFEST.json` records per-file hashes and the incomplete formal scope; `submission.sha256` checks the archive.
 
-**The Lean draft does not yet cover the whole TKF91 manuscript.** In particular, the continuous-time family construction, complete probability/moment bridges, all-size circulation realization, and final asymptotic assembly remain paper-level arguments. The package must not be reported as a kernel-verified or full formal proof of the main theorem. The finite-component Palomar package is prepared for review, but the full requested paper–Lean correspondence remains unfinished.
+**The Lean draft does not yet cover the whole TKF91 manuscript.** In particular, the continuous-time family construction, complete probability/moment bridges, all-size circulation realization, and final asymptotic assembly remain paper-level arguments. The package must not be reported as a kernel-verified or full formal proof of the main theorem. The declared-component Palomar package is prepared for review, but the full requested paper–Lean correspondence remains unfinished.
 
 ## Reproduction
 
 ```sh
 python -m pip install -r checks/requirements.txt
 python checks/verify.py
+python checks/binomial_bridge.py
 python checks/check_sources.py
 python checks/package.py
 cd docs
@@ -61,7 +70,9 @@ Lean is pinned to `v4.37.0-rc1`; the manifest pins Mathlib commit `31ce06eaadf4a
 
 Exact checks passed for 8 de Bruijn graphs, 65 integral basis/Euler witnesses, 520 arbitrary-context replacements, 240 closed-word reconstructions, 153 shorter-spectrum recoveries, 8,384 binomial coordinates, 1,104 binomial ratio products, and 320 finite mass/extraction examples. These are finite checks of constructions and formulas, not numerical evidence substituted for the theorem.
 
-The source audit matches all 44 Challenge/Solution target signatures and detects admissions in solution files. The metadata validates against the official v0.4 schema. No external Palomar submission or acceptance is claimed.
+New exact checks pass for 257 even-mode invariants, 4,256 ratio products, 33,152 reflections, 155 finite pushforward experiments with 3,615 outcome masses, two actual mixtures on a shared nine-point box, and 64 geometric-history tail identities. Separately labelled floating-point sanity checks cover 8,128 all-size bounds and 22,572 central-window cases.
+
+The source audit matches all 89 Challenge/Solution target signatures and all copied definitions and detects admissions in solution files. The metadata validates against the official v0.4 schema. No external Palomar submission or acceptance is claimed.
 
 ## Sources and attribution
 
@@ -69,6 +80,6 @@ The source audit matches all 44 Challenge/Solution target signatures and detects
 - Fan, Legried and Roch (2022), [doi:10.1214/22-AAP1805](https://doi.org/10.1214/22-AAP1805), [arXiv:2010.14460](https://arxiv.org/abs/2010.14460).
 - Xue, Legried and Fan (2026), [doi:10.1177/15578666261504447](https://doi.org/10.1177/15578666261504447), [arXiv:2410.09620](https://arxiv.org/abs/2410.09620).
 
-The-Anh Vu-Le directed the work. OpenAI Codex agents derived the independent-family/circulation argument, found the buffered-triple simplification and elementary smoothing proof, prepared the manuscript and finite Lean drafts, and performed the documented checks. Human specialist review remains pending.
+The-Anh Vu-Le directed the work. OpenAI Codex agents derived the independent-family/circulation argument, found the buffered-triple simplification and elementary smoothing proof, prepared the manuscript and Lean drafts, and performed the documented checks. Human specialist review remains pending.
 
 License: Apache-2.0, as in the repository root.

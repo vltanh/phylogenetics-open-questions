@@ -2,6 +2,8 @@ import Mathlib
 
 namespace IndelSpectraChallenge
 
+
+/- Source module: Defs. -/
 noncomputable section
 open scoped BigOperators
 
@@ -15,9 +17,54 @@ def mixtureMass {Ω : Type*} (s : Finset Ω) (p k : Ω → ℝ) : ℝ :=
 /-- The exact fair-binomial point probability. -/
 def fairBinomial (n k : ℕ) : ℝ := (n.choose k : ℝ) / (2 : ℝ)^n
 
+/-- Distance from the lower mode after reflecting a binomial coordinate upward. -/
+def binomialRadius (n r : ℕ) : ℕ := max r (n-r) - n/2
+
+/-- Explicit loss in the central-binomial exponential lower bound. -/
+def binomialPenalty (n r : ℕ) : ℝ :=
+  4*(binomialRadius n r : ℝ)*((binomialRadius n r : ℝ)+1)/(n : ℝ)
+
+/-- Common point-mass bound when trials are at most `M` and the penalty at most `A`. -/
+def binomialLower (M : ℕ) (A : ℝ) : ℝ :=
+  Real.exp (-A)/(2*Real.sqrt ((M : ℝ)+1))
+
 /-- Product of the independent coordinate-binomial point probabilities. -/
 def coinKernel {ι : Type*} [Fintype ι] (n r : ι → ℕ) : ℝ :=
   ∏ j, fairBinomial (n j) (r j)
+
+/-- The genuine finite outcome space of independent binomial coordinates. -/
+abbrev BinomialOutcome {ι : Type*} (n : ι → ℕ) := ∀ j, Fin (n j + 1)
+
+def binomialOutcomeWeight {ι : Type*} [Fintype ι] (n : ι → ℕ)
+    (z : BinomialOutcome n) : ℝ := ∏ j, fairBinomial (n j) (z j).val
+
+def shiftedBinomialPoint {ι : Type*} (n : ι → ℕ) (b : ι → ℤ)
+    (z : BinomialOutcome n) : ι → ℤ := fun j => b j + ((z j).val : ℤ)
+
+/-- Literal pushforward mass of independent binomial counts plus an integer baseline. -/
+def shiftedBinomialMass {ι : Type*} [Fintype ι] (n : ι → ℕ) (b y : ι → ℤ) : ℝ := by
+  classical
+  exact ∑ z : BinomialOutcome n,
+    if shiftedBinomialPoint n b z = y then binomialOutcomeWeight n z else 0
+
+def shiftedBinomialSupport {ι : Type*} [Fintype ι] (n : ι → ℕ)
+    (b : ι → ℤ) : Finset (ι → ℤ) := by
+  classical
+  exact Finset.univ.image (shiftedBinomialPoint n b)
+
+def shiftedBinomialMixtureSupport {Ω ι : Type*} [Fintype ι]
+    (s : Finset Ω) (n : Ω → ι → ℕ) (b : Ω → ι → ℤ) : Finset (ι → ℤ) := by
+  classical
+  exact s.biUnion (fun x => shiftedBinomialSupport (n x) (b x))
+
+/-- Event mass for a summable, possibly unbounded revealed-history law. -/
+def countableMass {Ω : Type*} (p : Ω → ℝ) (A : Ω → Prop) : ℝ := by
+  classical
+  exact ∑' x, if A x then p x else 0
+
+def countableShiftedMass {Ω ι : Type*} [Fintype ι] (p : Ω → ℝ)
+    (n : Ω → ι → ℕ) (b : Ω → ι → ℤ) (y : ι → ℤ) : ℝ :=
+  ∑' x, p x * shiftedBinomialMass (n x) (b x) y
 
 /-- Common mass on a finite set. The full countable overlap is its supremum. -/
 def overlapOn {Ω : Type*} (s : Finset Ω) (p q : Ω → ℝ) : ℝ :=
@@ -32,6 +79,11 @@ def extracted {Ω J : Type*} [DecidableEq Ω] [Fintype J]
     (atom : J → Ω) (α : ℝ) (x : Ω) : ℝ :=
   ∑ j, if atom j = x then α else 0
 
+end
+
+/- Source module: Probability. -/
+noncomputable section
+open scoped BigOperators
 
 variable {Ω : Type*} [DecidableEq Ω]
 
@@ -101,6 +153,12 @@ theorem residual_nonneg {J : Type*} [Fintype J] (atom : J → Ω)
     (x : Ω) : 0 ≤ p x - extracted atom α x := by
   sorry
 
+end
+
+/- Source module: Binomial. -/
+noncomputable section
+open scoped BigOperators
+
 theorem fairBinomial_nonneg (n k : ℕ) : 0 ≤ fairBinomial n k := by
   sorry
 
@@ -134,49 +192,174 @@ theorem coinKernel_lower {ι : Type*} [Fintype ι] (n r : ι → ℕ) (c : ℝ)
     c^(Fintype.card ι) ≤ coinKernel n r := by
   sorry
 
-theorem finite_smoothing {ι : Type*} [Fintype ι]
-    (s u v : Finset Ω) (p : Ω → ℝ) (n r : Ω → ι → ℕ) (c : ℝ)
-    (hu : u ⊆ s) (hv : v ⊆ s) (hp : ∀ x ∈ s, 0 ≤ p x)
-    (hs : mass s p = 1) (hU : (3 : ℝ)/4 ≤ mass u p)
-    (hV : (3 : ℝ)/4 ≤ mass v p) (hc : 0 ≤ c)
-    (hlocal : ∀ x ∈ u ∩ v, ∀ j, c ≤ fairBinomial (n x j) (r x j)) :
-    (1 : ℝ)/2*c^(Fintype.card ι) ≤
-      mixtureMass s p (fun x => coinKernel (n x) (r x)) := by
+end
+
+/- Source module: CentralBinomial. -/
+noncomputable section
+open scoped BigOperators
+
+theorem fairBinomial_even_recurrence (m : ℕ) :
+    (2 * (m : ℝ) + 2) * fairBinomial (2 * (m + 1)) (m + 1) =
+      (2 * (m : ℝ) + 1) * fairBinomial (2 * m) m := by
   sorry
 
-theorem box_overlap (s : Finset Ω) (p q : Ω → ℝ) (a : ℝ)
-    (hp : ∀ x ∈ s, a ≤ p x) (hq : ∀ x ∈ s, a ≤ q x) :
-    (s.card : ℝ)*a ≤ overlapOn s p q := by
+theorem central_square_step (m p q : ℝ) (hm : 0 ≤ m)
+    (hrec : (2*m+2)*q = (2*m+1)*p)
+    (hbound : 1 ≤ (4*m+1)*p^2) : 1 ≤ (4*m+5)*q^2 := by
   sorry
 
-theorem test_pointwise {p q t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
-    min p q ≤ p*t + q*(1-t) := by
+theorem fairBinomial_even_square (m : ℕ) :
+    1 ≤ (4 * (m : ℝ) + 1) * (fairBinomial (2*m) m)^2 := by
   sorry
 
-theorem testing_error_sum (s : Finset Ω) (p q t : Ω → ℝ)
-    (ht0 : ∀ x ∈ s, 0 ≤ t x) (ht1 : ∀ x ∈ s, t x ≤ 1) :
-    overlapOn s p q ≤ testErrorOn s p q t := by
+theorem fairBinomial_odd_even (m : ℕ) :
+    fairBinomial (2*m+1) m = fairBinomial (2*(m+1)) (m+1) := by
   sorry
 
-theorem mixture_overlap_lower {J : Type*} (t : Finset J) (w : J → ℝ)
-    (a b : J → ℝ) (δ : ℝ) (hw : ∀ j ∈ t, 0 ≤ w j)
-    (ha : ∀ j ∈ t, δ ≤ a j) (hb : ∀ j ∈ t, δ ≤ b j) :
-    (∑ j ∈ t, w j)*δ ≤ ∑ j ∈ t, min (w j*a j) (w j*b j) := by
+theorem fairBinomial_mode_square (n : ℕ) :
+    1 ≤ 4 * ((n : ℝ)+1) * (fairBinomial n (n/2))^2 := by
   sorry
 
-theorem common_product {J : Type*} (t : Finset J) (p q r : J → ℝ)
-    (hr0 : ∀ j ∈ t, 0 ≤ r j) (hrp : ∀ j ∈ t, r j ≤ p j)
-    (hrq : ∀ j ∈ t, r j ≤ q j) :
-    (∏ j ∈ t, r j) ≤ min (∏ j ∈ t, p j) (∏ j ∈ t, q j) := by
+theorem fairBinomial_mode_lower (n : ℕ) :
+    1 / (2 * Real.sqrt ((n : ℝ)+1)) ≤ fairBinomial n (n/2) := by
   sorry
 
-theorem scale_cancellation {N b c : ℝ} (hN : 0 < N) :
-    (N*b)*(c/N) = b*c := by
+theorem central_ratio_factor (N M J : ℝ) (hN : 0 < N) (hM : 0 ≤ M) (hJ : 0 ≤ J)
+    (hlo : 2*M ≤ N) (hhi : N ≤ 2*M+2) :
+    (1-4*(J+1)/N)*(M+J+1) ≤ N-M-J := by
   sorry
 
+theorem fairBinomial_upper_step (n j : ℕ) (hn : 0 < n) (hj : 8*(j+1) ≤ n) :
+    (1-4*((j : ℝ)+1)/(n : ℝ))*fairBinomial n (n/2+j) ≤
+      fairBinomial n (n/2+(j+1)) := by
+  sorry
 
+theorem fairBinomial_upper_product (n s : ℕ) (hn : 0 < n) (hs : 8*s ≤ n) :
+    fairBinomial n (n/2) *
+      (∏ j ∈ Finset.range s, (1-4*((j : ℝ)+1)/(n : ℝ))) ≤
+        fairBinomial n (n/2+s) := by
+  sorry
 
+theorem sum_range_cast_add_one (s : ℕ) :
+    (∑ j ∈ Finset.range s, ((j : ℝ)+1)) = (s : ℝ)*((s : ℝ)+1)/2 := by
+  sorry
 
+theorem central_ratio_product_lower (n s : ℕ) (hn : 0 < n) (hs : 8*s ≤ n) :
+    Real.exp (-4*(s : ℝ)*((s : ℝ)+1)/(n : ℝ)) ≤
+      ∏ j ∈ Finset.range s, (1-4*((j : ℝ)+1)/(n : ℝ)) := by
+  sorry
+
+theorem fairBinomial_upper_lower (n s : ℕ) (hn : 0 < n) (hs : 8*s ≤ n) :
+    Real.exp (-4*(s : ℝ)*((s : ℝ)+1)/(n : ℝ)) /
+      (2*Real.sqrt ((n : ℝ)+1)) ≤ fairBinomial n (n/2+s) := by
+  sorry
+
+theorem fairBinomial_reflect (n r : ℕ) (hr : r ≤ n) :
+    fairBinomial n (n-r) = fairBinomial n r := by
+  sorry
+
+theorem fairBinomial_local_lower (n r : ℕ) (hn : 0 < n) (hr : r ≤ n)
+    (hrad : 8*(max r (n-r)-n/2) ≤ n) :
+    Real.exp (-4*((max r (n-r)-n/2 : ℕ) : ℝ)*
+        (((max r (n-r)-n/2 : ℕ) : ℝ)+1)/(n : ℝ)) /
+      (2*Real.sqrt ((n : ℝ)+1)) ≤ fairBinomial n r := by
+  sorry
+
+theorem binomialLower_pos (M : ℕ) (A : ℝ) : 0 < binomialLower M A := by
+  sorry
+
+theorem fairBinomial_uniform_lower (n r M : ℕ) (A : ℝ)
+    (hn : 0 < n) (hr : r ≤ n) (hrad : 8*binomialRadius n r ≤ n)
+    (hM : n ≤ M) (hA : binomialPenalty n r ≤ A) :
+    binomialLower M A ≤ fairBinomial n r := by
+  sorry
+
+theorem binomialRadius_le (n r : ℕ) (hr : r ≤ n) :
+    (binomialRadius n r : ℝ) ≤ |(r : ℝ)-(n : ℝ)/2|+1 := by
+  sorry
+
+theorem fairBinomial_sqrt_lower (n r : ℕ) (C : ℝ) (hC : 0 ≤ C)
+    (hsize : 64*(C+1)^2 ≤ (n : ℝ))
+    (hcenter : |(r : ℝ)-(n : ℝ)/2| ≤ C*Real.sqrt (n : ℝ)) :
+    Real.exp (-16*(C+1)^2)/(2*Real.sqrt ((n : ℝ)+1)) ≤ fairBinomial n r := by
+  sorry
+
+theorem fairBinomial_paper_lower (n r : ℕ) (C : ℝ) (hC : 0 ≤ C)
+    (hsize : 64*(C+1)^2 ≤ (n : ℝ))
+    (hcenter : |(r : ℝ)-(n : ℝ)/2| ≤ C*Real.sqrt (n : ℝ)) :
+    Real.exp (-16*(C+1)^2)/(6*Real.sqrt (n : ℝ)) ≤ fairBinomial n r := by
+  sorry
+
+end
+
+/- Source module: ShiftedBinomial. -/
+noncomputable section
+open scoped BigOperators Classical
+
+theorem binomialOutcomeWeight_nonneg {ι : Type*} [Fintype ι]
+    (n : ι → ℕ) (z : BinomialOutcome n) : 0 ≤ binomialOutcomeWeight n z := by
+  sorry
+
+theorem binomialOutcomeWeight_normalized {ι : Type*} [Fintype ι]
+    (n : ι → ℕ) : (∑ z : BinomialOutcome n, binomialOutcomeWeight n z) = 1 := by
+  sorry
+
+theorem shiftedBinomialPoint_injective {ι : Type*} (n : ι → ℕ) (b : ι → ℤ) :
+    Function.Injective (shiftedBinomialPoint n b) := by
+  sorry
+
+theorem shiftedBinomialMass_nonneg {ι : Type*} [Fintype ι]
+    (n : ι → ℕ) (b y : ι → ℤ) : 0 ≤ shiftedBinomialMass n b y := by
+  sorry
+
+theorem shiftedBinomialMass_le_one {ι : Type*} [Fintype ι]
+    (n : ι → ℕ) (b y : ι → ℤ) : shiftedBinomialMass n b y ≤ 1 := by
+  sorry
+
+theorem shiftedBinomialMass_at_outcome {ι : Type*} [Fintype ι]
+    (n : ι → ℕ) (b : ι → ℤ) (z : BinomialOutcome n) :
+    shiftedBinomialMass n b (shiftedBinomialPoint n b z) = binomialOutcomeWeight n z := by
+  sorry
+
+theorem shiftedBinomialMass_normalized {ι : Type*} [Fintype ι]
+    (n : ι → ℕ) (b : ι → ℤ) :
+    (∑ y ∈ shiftedBinomialSupport n b, shiftedBinomialMass n b y) = 1 := by
+  sorry
+
+theorem finite_binomial_experiment_normalized {Ω ι : Type*} [Fintype ι]
+    (s : Finset Ω) (p : Ω → ℝ) (n : Ω → ι → ℕ) (hp : mass s p = 1) :
+    (∑ x ∈ s, ∑ z : BinomialOutcome (n x), p x * binomialOutcomeWeight (n x) z) = 1 := by
+  sorry
+
+theorem shiftedBinomialMass_zero_outside {ι : Type*} [Fintype ι]
+    (n : ι → ℕ) (b y : ι → ℤ) (hy : y ∉ shiftedBinomialSupport n b) :
+    shiftedBinomialMass n b y = 0 := by
+  sorry
+
+theorem shiftedBinomialMass_normalized_on {ι : Type*} [Fintype ι]
+    (n : ι → ℕ) (b : ι → ℤ) (t : Finset (ι → ℤ))
+    (ht : shiftedBinomialSupport n b ⊆ t) :
+    (∑ y ∈ t, shiftedBinomialMass n b y) = 1 := by
+  sorry
+
+theorem shiftedBinomialMixture_normalized {Ω ι : Type*} [Fintype ι]
+    (s : Finset Ω) (p : Ω → ℝ) (n : Ω → ι → ℕ) (b : Ω → ι → ℤ)
+    (hp : mass s p = 1) :
+    (∑ y ∈ shiftedBinomialMixtureSupport s n b,
+      mixtureMass s p (fun x => shiftedBinomialMass (n x) (b x) y)) = 1 := by
+  sorry
+
+theorem shiftedBinomialMass_lower {ι : Type*} [Fintype ι]
+    (n : ι → ℕ) (b y : ι → ℤ) (M : ℕ) (A : ℝ)
+    (hcenter : ∀ j, 0 < n j ∧ 0 ≤ y j-b j ∧ y j-b j ≤ (n j : ℤ) ∧
+      8*binomialRadius (n j) (y j-b j).toNat ≤ n j ∧ n j ≤ M ∧
+        binomialPenalty (n j) (y j-b j).toNat ≤ A) :
+    (binomialLower M A)^(Fintype.card ι) ≤ shiftedBinomialMass n b y := by
+  sorry
+
+end
+
+/- Source module: WordWalk. -/
 def wordEnd {A S : Type*} (step : S → A → S) (s : S) : List A → S
   | [] => s
   | a :: w => wordEnd step (step s a) w
@@ -356,5 +539,207 @@ theorem kmer_template_difference {A G : Type*} [AddCommGroup G]
         (pre ++ List.replicate length a ++ u ++ List.replicate length a ++ post) = delta := by
   sorry
 
+
+/- Source module: Main. -/
+noncomputable section
+open scoped BigOperators
+variable {Ω : Type*} [DecidableEq Ω]
+
+/-- The finite conditional-binomial smoothing conclusion, from its two actual good events. -/
+theorem finite_smoothing_from_local_bound {ι : Type*} [Fintype ι]
+    (s u v : Finset Ω) (p : Ω → ℝ) (n r : Ω → ι → ℕ) (c : ℝ)
+    (hu : u ⊆ s) (hv : v ⊆ s) (hp : ∀ x ∈ s, 0 ≤ p x)
+    (hs : mass s p = 1) (hU : (3 : ℝ)/4 ≤ mass u p)
+    (hV : (3 : ℝ)/4 ≤ mass v p) (hc : 0 ≤ c)
+    (hlocal : ∀ x ∈ u ∩ v, ∀ j, c ≤ fairBinomial (n x j) (r x j)) :
+    (1 : ℝ)/2*c^(Fintype.card ι) ≤
+      mixtureMass s p (fun x => coinKernel (n x) (r x)) := by
+  sorry
+
+theorem finite_smoothing_coordinates {ι : Type*} [Fintype ι]
+    (s u v : Finset Ω) (p : Ω → ℝ) (n r : Ω → ι → ℕ) (M : ℕ) (A : ℝ)
+    (hu : u ⊆ s) (hv : v ⊆ s) (hp : ∀ x ∈ s, 0 ≤ p x)
+    (hs : mass s p = 1) (hU : (3 : ℝ)/4 ≤ mass u p)
+    (hV : (3 : ℝ)/4 ≤ mass v p)
+    (hcenter : ∀ x ∈ u ∩ v, ∀ j,
+      0 < n x j ∧ r x j ≤ n x j ∧ 8*binomialRadius (n x j) (r x j) ≤ n x j ∧
+        n x j ≤ M ∧ binomialPenalty (n x j) (r x j) ≤ A) :
+    (1 : ℝ)/2*(binomialLower M A)^(Fintype.card ι) ≤
+      mixtureMass s p (fun x => coinKernel (n x) (r x)) := by
+  sorry
+
+theorem finite_smoothing {ι : Type*} [Fintype ι]
+    (s u v : Finset Ω) (p : Ω → ℝ) (n : Ω → ι → ℕ) (b : Ω → ι → ℤ)
+    (y : ι → ℤ) (M : ℕ) (A : ℝ)
+    (hu : u ⊆ s) (hv : v ⊆ s) (hp : ∀ x ∈ s, 0 ≤ p x)
+    (hs : mass s p = 1) (hU : (3 : ℝ)/4 ≤ mass u p)
+    (hV : (3 : ℝ)/4 ≤ mass v p)
+    (hcenter : ∀ x ∈ u ∩ v, ∀ j,
+      0 < n x j ∧ 0 ≤ y j-b x j ∧ y j-b x j ≤ (n x j : ℤ) ∧
+        8*binomialRadius (n x j) (y j-b x j).toNat ≤ n x j ∧
+        n x j ≤ M ∧ binomialPenalty (n x j) (y j-b x j).toNat ≤ A) :
+    (1 : ℝ)/2*(binomialLower M A)^(Fintype.card ι) ≤
+      mixtureMass s p (fun x => shiftedBinomialMass (n x) (b x) y) := by
+  sorry
+
+theorem box_overlap (s : Finset Ω) (p q : Ω → ℝ) (a : ℝ)
+    (hp : ∀ x ∈ s, a ≤ p x) (hq : ∀ x ∈ s, a ≤ q x) :
+    (s.card : ℝ)*a ≤ overlapOn s p q := by
+  sorry
+
+theorem finite_binomial_box_overlap {ι Y : Type*} [Fintype ι]
+    (s u₁ v₁ u₂ v₂ : Finset Ω) (box : Finset Y) (p q : Ω → ℝ)
+    (n₁ n₂ : Ω → ι → ℕ) (r₁ r₂ : Y → Ω → ι → ℕ) (M : ℕ) (A : ℝ)
+    (hu₁ : u₁ ⊆ s) (hv₁ : v₁ ⊆ s) (hu₂ : u₂ ⊆ s) (hv₂ : v₂ ⊆ s)
+    (hp : ∀ x ∈ s, 0 ≤ p x) (hq : ∀ x ∈ s, 0 ≤ q x)
+    (hp1 : mass s p = 1) (hq1 : mass s q = 1)
+    (hU₁ : (3 : ℝ)/4 ≤ mass u₁ p) (hV₁ : (3 : ℝ)/4 ≤ mass v₁ p)
+    (hU₂ : (3 : ℝ)/4 ≤ mass u₂ q) (hV₂ : (3 : ℝ)/4 ≤ mass v₂ q)
+    (hcenter₁ : ∀ y ∈ box, ∀ x ∈ u₁ ∩ v₁, ∀ j,
+      0 < n₁ x j ∧ r₁ y x j ≤ n₁ x j ∧
+        8*binomialRadius (n₁ x j) (r₁ y x j) ≤ n₁ x j ∧
+        n₁ x j ≤ M ∧ binomialPenalty (n₁ x j) (r₁ y x j) ≤ A)
+    (hcenter₂ : ∀ y ∈ box, ∀ x ∈ u₂ ∩ v₂, ∀ j,
+      0 < n₂ x j ∧ r₂ y x j ≤ n₂ x j ∧
+        8*binomialRadius (n₂ x j) (r₂ y x j) ≤ n₂ x j ∧
+        n₂ x j ≤ M ∧ binomialPenalty (n₂ x j) (r₂ y x j) ≤ A) :
+    (box.card : ℝ)*((1 : ℝ)/2*(binomialLower M A)^(Fintype.card ι)) ≤
+      overlapOn box
+        (fun y => mixtureMass s p (fun x => coinKernel (n₁ x) (r₁ y x)))
+        (fun y => mixtureMass s q (fun x => coinKernel (n₂ x) (r₂ y x))) := by
+  sorry
+
+theorem shifted_binomial_box_overlap {ι : Type*} [Fintype ι]
+    (s u₁ v₁ u₂ v₂ : Finset Ω) (box : Finset (ι → ℤ)) (p q : Ω → ℝ)
+    (n₁ n₂ : Ω → ι → ℕ) (b₁ b₂ : Ω → ι → ℤ) (M : ℕ) (A : ℝ)
+    (hu₁ : u₁ ⊆ s) (hv₁ : v₁ ⊆ s) (hu₂ : u₂ ⊆ s) (hv₂ : v₂ ⊆ s)
+    (hp : ∀ x ∈ s, 0 ≤ p x) (hq : ∀ x ∈ s, 0 ≤ q x)
+    (hp1 : mass s p = 1) (hq1 : mass s q = 1)
+    (hU₁ : (3 : ℝ)/4 ≤ mass u₁ p) (hV₁ : (3 : ℝ)/4 ≤ mass v₁ p)
+    (hU₂ : (3 : ℝ)/4 ≤ mass u₂ q) (hV₂ : (3 : ℝ)/4 ≤ mass v₂ q)
+    (hcenter₁ : ∀ y ∈ box, ∀ x ∈ u₁ ∩ v₁, ∀ j,
+      0 < n₁ x j ∧ 0 ≤ y j-b₁ x j ∧ y j-b₁ x j ≤ (n₁ x j : ℤ) ∧
+        8*binomialRadius (n₁ x j) (y j-b₁ x j).toNat ≤ n₁ x j ∧
+        n₁ x j ≤ M ∧ binomialPenalty (n₁ x j) (y j-b₁ x j).toNat ≤ A)
+    (hcenter₂ : ∀ y ∈ box, ∀ x ∈ u₂ ∩ v₂, ∀ j,
+      0 < n₂ x j ∧ 0 ≤ y j-b₂ x j ∧ y j-b₂ x j ≤ (n₂ x j : ℤ) ∧
+        8*binomialRadius (n₂ x j) (y j-b₂ x j).toNat ≤ n₂ x j ∧
+        n₂ x j ≤ M ∧ binomialPenalty (n₂ x j) (y j-b₂ x j).toNat ≤ A) :
+    (box.card : ℝ)*((1 : ℝ)/2*(binomialLower M A)^(Fintype.card ι)) ≤
+      overlapOn box
+        (fun y => mixtureMass s p (fun x => shiftedBinomialMass (n₁ x) (b₁ x) y))
+        (fun y => mixtureMass s q (fun x => shiftedBinomialMass (n₂ x) (b₂ x) y)) := by
+  sorry
+
+theorem test_pointwise {p q t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    min p q ≤ p*t + q*(1-t) := by
+  sorry
+
+theorem testing_error_sum (s : Finset Ω) (p q t : Ω → ℝ)
+    (ht0 : ∀ x ∈ s, 0 ≤ t x) (ht1 : ∀ x ∈ s, t x ≤ 1) :
+    overlapOn s p q ≤ testErrorOn s p q t := by
+  sorry
+
+theorem mixture_overlap_lower {J : Type*} (t : Finset J) (w : J → ℝ)
+    (a b : J → ℝ) (δ : ℝ) (hw : ∀ j ∈ t, 0 ≤ w j)
+    (ha : ∀ j ∈ t, δ ≤ a j) (hb : ∀ j ∈ t, δ ≤ b j) :
+    (∑ j ∈ t, w j)*δ ≤ ∑ j ∈ t, min (w j*a j) (w j*b j) := by
+  sorry
+
+theorem common_product {J : Type*} (t : Finset J) (p q r : J → ℝ)
+    (hr0 : ∀ j ∈ t, 0 ≤ r j) (hrp : ∀ j ∈ t, r j ≤ p j)
+    (hrq : ∀ j ∈ t, r j ≤ q j) :
+    (∏ j ∈ t, r j) ≤ min (∏ j ∈ t, p j) (∏ j ∈ t, q j) := by
+  sorry
+
+theorem scale_cancellation {N b c : ℝ} (hN : 0 < N) :
+    (N*b)*(c/N) = b*c := by
+  sorry
+
 end
+
+/- Source module: CountableSmoothing. -/
+noncomputable section
+open scoped BigOperators Classical
+
+theorem countable_indicator_summable {Ω : Type*} (p : Ω → ℝ)
+    (hp : ∀ x, 0 ≤ p x) (hs : HasSum p 1) (A : Ω → Prop) :
+    Summable (fun x => if A x then p x else 0) := by
+  sorry
+
+theorem countable_mass_le_one {Ω : Type*} (p : Ω → ℝ)
+    (hp : ∀ x, 0 ≤ p x) (hs : HasSum p 1) (A : Ω → Prop) :
+    countableMass p A ≤ 1 := by
+  sorry
+
+theorem countable_good_intersection {Ω : Type*} (p : Ω → ℝ)
+    (hp : ∀ x, 0 ≤ p x) (hs : HasSum p 1) (U V : Ω → Prop)
+    (hU : (3 : ℝ)/4 ≤ countableMass p U)
+    (hV : (3 : ℝ)/4 ≤ countableMass p V) :
+    (1 : ℝ)/2 ≤ countableMass p (fun x => U x ∧ V x) := by
+  sorry
+
+theorem countable_shifted_summable {Ω ι : Type*} [Fintype ι]
+    (p : Ω → ℝ) (hp : ∀ x, 0 ≤ p x) (hs : HasSum p 1)
+    (n : Ω → ι → ℕ) (b : Ω → ι → ℤ) (y : ι → ℤ) :
+    Summable (fun x => p x * shiftedBinomialMass (n x) (b x) y) := by
+  sorry
+
+theorem countable_shifted_nonneg {Ω ι : Type*} [Fintype ι]
+    (p : Ω → ℝ) (hp : ∀ x, 0 ≤ p x)
+    (n : Ω → ι → ℕ) (b : Ω → ι → ℤ) (y : ι → ℤ) :
+    0 ≤ countableShiftedMass p n b y := by
+  sorry
+
+theorem countable_binomial_latent_normalized {Ω ι : Type*} [Fintype ι]
+    (p : Ω → ℝ) (hs : HasSum p 1) (n : Ω → ι → ℕ) :
+    (∑' x, ∑ z : BinomialOutcome (n x), p x * binomialOutcomeWeight (n x) z) = 1 := by
+  sorry
+
+theorem shiftedBinomialMass_hasSum {ι : Type*} [Fintype ι]
+    (n : ι → ℕ) (b : ι → ℤ) : HasSum (shiftedBinomialMass n b) 1 := by
+  sorry
+
+theorem countable_shifted_normalized {Ω ι : Type*} [Fintype ι]
+    (p : Ω → ℝ) (hp : ∀ x, 0 ≤ p x) (hs : HasSum p 1)
+    (n : Ω → ι → ℕ) (b : Ω → ι → ℤ) :
+    HasSum (countableShiftedMass p n b) 1 := by
+  sorry
+
+theorem countable_smoothing {Ω ι : Type*} [Fintype ι]
+    (p : Ω → ℝ) (hp : ∀ x, 0 ≤ p x) (hs : HasSum p 1)
+    (n : Ω → ι → ℕ) (b : Ω → ι → ℤ) (y : ι → ℤ)
+    (U V : Ω → Prop) (M : ℕ) (A : ℝ)
+    (hU : (3 : ℝ)/4 ≤ countableMass p U)
+    (hV : (3 : ℝ)/4 ≤ countableMass p V)
+    (hcenter : ∀ x, U x ∧ V x → ∀ j,
+      0 < n x j ∧ 0 ≤ y j-b x j ∧ y j-b x j ≤ (n x j : ℤ) ∧
+        8*binomialRadius (n x j) (y j-b x j).toNat ≤ n x j ∧
+        n x j ≤ M ∧ binomialPenalty (n x j) (y j-b x j).toNat ≤ A) :
+    (1 : ℝ)/2*(binomialLower M A)^(Fintype.card ι) ≤
+      countableShiftedMass p n b y := by
+  sorry
+
+theorem countable_shifted_box_overlap {Ω Ξ ι : Type*} [Fintype ι]
+    (p : Ω → ℝ) (q : Ξ → ℝ) (hp : ∀ x, 0 ≤ p x) (hq : ∀ x, 0 ≤ q x)
+    (hp1 : HasSum p 1) (hq1 : HasSum q 1)
+    (n₁ : Ω → ι → ℕ) (n₂ : Ξ → ι → ℕ)
+    (b₁ : Ω → ι → ℤ) (b₂ : Ξ → ι → ℤ)
+    (U₁ V₁ : Ω → Prop) (U₂ V₂ : Ξ → Prop) (box : Finset (ι → ℤ)) (M : ℕ) (A : ℝ)
+    (hU₁ : (3 : ℝ)/4 ≤ countableMass p U₁) (hV₁ : (3 : ℝ)/4 ≤ countableMass p V₁)
+    (hU₂ : (3 : ℝ)/4 ≤ countableMass q U₂) (hV₂ : (3 : ℝ)/4 ≤ countableMass q V₂)
+    (hcenter₁ : ∀ y ∈ box, ∀ x, U₁ x ∧ V₁ x → ∀ j,
+      0 < n₁ x j ∧ 0 ≤ y j-b₁ x j ∧ y j-b₁ x j ≤ (n₁ x j : ℤ) ∧
+        8*binomialRadius (n₁ x j) (y j-b₁ x j).toNat ≤ n₁ x j ∧
+        n₁ x j ≤ M ∧ binomialPenalty (n₁ x j) (y j-b₁ x j).toNat ≤ A)
+    (hcenter₂ : ∀ y ∈ box, ∀ x, U₂ x ∧ V₂ x → ∀ j,
+      0 < n₂ x j ∧ 0 ≤ y j-b₂ x j ∧ y j-b₂ x j ≤ (n₂ x j : ℤ) ∧
+        8*binomialRadius (n₂ x j) (y j-b₂ x j).toNat ≤ n₂ x j ∧
+        n₂ x j ≤ M ∧ binomialPenalty (n₂ x j) (y j-b₂ x j).toNat ≤ A) :
+    (box.card : ℝ)*((1 : ℝ)/2*(binomialLower M A)^(Fintype.card ι)) ≤
+      overlapOn box (countableShiftedMass p n₁ b₁) (countableShiftedMass q n₂ b₂) := by
+  sorry
+
+end
+
 end IndelSpectraChallenge

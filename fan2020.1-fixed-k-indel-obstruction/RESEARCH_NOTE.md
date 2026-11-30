@@ -115,3 +115,14 @@ Finally, the two models have the identical root-length weights (1-rho)rho^m. The
 2. Verify the uniform local-limit statement against the full classical theorem or include its short Fourier proof.
 3. Decide the precise Lean scope. A finite overlap lemma alone would not be a Lean formalization of the TKF91 theorem. The CTMC/family construction, circulation realization, regeneration probabilities and local-limit bridge must be distinguished explicitly from any formal core.
 4. Check source/later literature for priority before marking the catalogue claimed.
+
+
+## November 30 continuation: exact binomial and countable bridges
+
+The initial mode-by-Chebyshev route was replaced by the recurrence invariant `(4m+1) p(2m,m)^2 ≥ 1`. Its induction is the exact polynomial identity `(2m+1)^2(4m+5) − (2m+2)^2(4m+1) = 1`; odd modes equal the next even mode. This closes the all-size central estimate without needing a separate binomial moment/cardinality formalization. Exact ratios, reflection and explicit window arithmetic yield precisely the paper constants.
+
+The finite smoothing target now uses a literal finite outcome space and an injective baseline-plus-count map. The new countable layer retains histories of unbounded size and assumes a genuine normalized `HasSum` law. It proves all necessary summability, the observed-law normalization and the shared-box overlap. Thus a conditional coordinate-function inequality is no longer presented as a normalized experiment.
+
+The declared scope increased from 44 to 89 source-reviewed, uncompiled targets. Appendix A.1–A.3 states the precise new bridges. Independent exact checks verify recurrence invariants, ratio products, reflections, concrete pushforwards and a geometric unbounded-history example with exact tail bounds. Separate floating-point sanity checks exercise the explicit exponential estimates.
+
+Remaining work is concentrated in the actual TKF91-to-tagged-mixture construction, all-size Euler/circulation realization, model-specific moment/good-event estimates, and final equilibrium asymptotics. These are still paper-level and are not replaced by hidden axioms or unproved local-probability hypotheses. No Lean, kernel, Comparator or NanoDa run was performed.

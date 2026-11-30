@@ -19,6 +19,20 @@ for p in list((ROOT/'lean/IndelSpectra').glob('*.lean'))+[D/'Solution.lean']:
  s=re.sub(r'--[^\n]*','',s)
  assert not re.search(r'\b(sorry|admit|axiom|native_decide|unsafe)\b',s),p
 assert ch.count('\n  sorry\n')==len(a)
-def block(s): return s[s.index('noncomputable section'):s.index('variable {Ω : Type*}')]
-assert block(ch)==block(sol)
+def erase_proofs(s):
+ declarations=list(re.finditer(r'^(?:theorem|lemma|def|abbrev|structure|namespace|end|noncomputable section|variable|open|section)\b',s,re.M))
+ pieces=[]; cursor=0
+ for i,d in enumerate(declarations):
+  if not re.match(r'(?:theorem|lemma)\b',s[d.start():]): continue
+  end=declarations[i+1].start() if i+1<len(declarations) else len(s)
+  statement=s[d.start():end]
+  pieces.extend([s[cursor:d.start()],statement[:statement.index(':= by')]+':= PROOF\n'])
+  cursor=end
+ pieces.append(s[cursor:])
+ result=''.join(pieces)
+ result=re.sub(r'/\-[\s\S]*?\-/','',result)
+ result=re.sub(r'--[^\n]*','',result)
+ return re.sub(r'\s+',' ',result).strip()
+assert erase_proofs(ch)==erase_proofs(sol), 'Definitions or declaration order differ'
+assert 'import IndelSpectra.' not in ch and 'import IndelSpectra.' not in sol
 print(json.dumps({'status':'PASS','matched_targets':len(a),'solution_holes':0,'challenge_holes':len(a),'lean_compiled':False},indent=2))

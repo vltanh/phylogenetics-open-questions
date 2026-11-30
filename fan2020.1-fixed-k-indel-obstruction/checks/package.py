@@ -28,8 +28,9 @@ def main() -> None:
     metadata = yaml.safe_load(metadata_path.read_text())
     jsonschema.Draft7Validator(schema).validate(metadata)
     targets = metadata["alignment"]["statements"]
-    if len(targets) != 44:
-        raise ValueError("Expected exactly the 44 declared finite proof components")
+    comparator = json.loads((ROOT / "lean/palomar/IndelSpectra/comparator.json").read_text())
+    if {target["lean"] for target in targets} != set(comparator["theorem_names"]):
+        raise ValueError("Metadata and Comparator targets differ")
 
     files = {}
     for path in sorted(ROOT.rglob("*")):
@@ -45,7 +46,7 @@ def main() -> None:
         "question": "fan2020.1",
         "related_question": "xue2026.5",
         "format": "research-draft-with-partial-formal-components",
-        "formal_targets": 44,
+        "formal_targets": len(targets),
         "paper_fully_formalized": False,
         "lean_compiled": False,
         "comparator_run": False,

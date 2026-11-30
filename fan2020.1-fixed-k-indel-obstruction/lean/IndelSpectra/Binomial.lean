@@ -60,7 +60,7 @@ theorem product_one_sub_lower {ι : Type*} (t : Finset ι) (x : ι → ℝ)
     _ = ∏ i ∈ t, Real.exp (-2*x i) := by
       rw [Finset.mul_sum, Real.exp_sum]
     _ ≤ ∏ i ∈ t, (1-x i) := by
-      apply Finset.prod_le_prod
+      apply Finset.prod_le_prod₀
       · intro i hi; exact (Real.exp_pos _).le
       · intro i hi
         have h := Real.exp_le_exp.mpr (log_one_sub_lower (hx0 i hi) (hxhalf i hi))
@@ -74,7 +74,7 @@ theorem coinKernel_lower {ι : Type*} [Fintype ι] (n r : ι → ℕ) (c : ℝ)
   calc
     _ = ∏ _j : ι, c := by simp
     _ ≤ _ := by
-      exact Finset.prod_le_prod (fun _ _ => hc) (fun j _ => hlocal j)
+      exact Finset.prod_le_prod₀ (fun _ _ => hc) (fun j _ => hlocal j)
 
 end
 end IndelSpectra
