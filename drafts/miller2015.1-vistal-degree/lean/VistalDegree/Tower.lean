@@ -45,7 +45,8 @@ def initial : RadicalStage := by
   letI : Fact (Irreducible (freshPolynomial a)) :=
     ⟨freshPolynomial_irreducible RatFunc.X_ne_zero⟩
   let N := AdjoinRoot (freshPolynomial a)
-  letI : CharZero N := Algebra.charZero_of_charZero (RatFunc A) N
+  letI : Field N := AdjoinRoot.instField
+  letI : CharZero N := charZero_of_injective_ringHom (algebraMap (RatFunc A) N).injective
   letI : FiniteDimensional (RatFunc A) N := (freshPolynomial_monic a).finite_adjoinRoot
   exact
     { K := RatFunc A
@@ -67,7 +68,10 @@ def advance (S : RadicalStage) : RadicalStage := by
   letI : FiniteDimensional (RatFunc S.K) (RatFunc S.L) := ratFunc_finite
   letI : FiniteDimensional (RatFunc S.L) N :=
     (freshPolynomial_monic (1 + S.generator)).finite_adjoinRoot
-  letI : CharZero N := Algebra.charZero_of_charZero (RatFunc S.L) N
+  letI : Field N := AdjoinRoot.instField
+  letI : CharZero N := charZero_of_injective_ringHom (algebraMap (RatFunc S.L) N).injective
+  letI : FiniteDimensional (RatFunc S.K) N :=
+    FiniteDimensional.trans (RatFunc S.K) (RatFunc S.L) N
   exact
     { K := RatFunc S.K
       L := N
@@ -100,7 +104,7 @@ def radicalTower : ℕ → RadicalStage
 theorem radicalTower_finrank (n : ℕ) :
     Module.finrank (radicalTower n).K (radicalTower n).L = 2 ^ (n + 1) := by
   induction n with
-  | zero => simpa only [radicalTower, Nat.zero_add, pow_one] using RadicalStage.initial_finrank
+  | zero => exact RadicalStage.initial_finrank
   | succ n ih =>
       change Module.finrank (radicalTower n).advance.K (radicalTower n).advance.L = _
       calc

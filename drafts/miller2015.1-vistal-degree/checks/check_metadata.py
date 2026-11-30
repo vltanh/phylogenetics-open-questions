@@ -13,14 +13,14 @@ jsonschema.validate(data, schema)
 targets = json.loads((ROOT/'checks/targets.json').read_text())
 names = [t['name'] for t in targets]
 assert [s['lean'] for s in data['alignment']['statements']] == names
-assert all(s['status'] == 'proof-draft-uncompiled' for s in data['alignment']['statements'])
+assert all(s['status'] == 'verified-by-comparator' for s in data['alignment']['statements'])
 comp = json.loads((dest/'comparator.json').read_text())
 assert comp['theorem_names'] == names
 assert comp['challenge_module'] == 'VistalDegree.Challenge'
 assert comp['solution_module'] == 'VistalDegree.Solution'
 assert comp['permitted_axioms'] == ['propext', 'Quot.sound', 'Classical.choice']
 assert data['status']['sorry_count'] == data['status']['sorry_in_definitions'] == 0
-assert 'Claimed' in data['status']['scope'] and 'uncompiled' in data['review']['status']
+assert 'Claimed' in data['status']['scope'] and data['review']['status'] == 'agent-reviewed'
 assert data['alignment']['namespace'] == 'VistalDegreeChallenge'
 question = json.loads((ROOT/'docs/question.json').read_text())
 assert question['id'] == 'miller2015.1'

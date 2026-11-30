@@ -68,7 +68,7 @@ theorem capped_radial_fold_nonexpanding (a b c d r w : ℝ) :
       (norm2 a b - norm2 c d) ^ 2 := by
     simpa only [sq_abs] using
       (sq_le_sq₀ (abs_nonneg _) (abs_nonneg _)).2 hc
-  exact (Real.sqrt_le_sqrt (add_le_add_right hsq w)).trans
+  exact (Real.sqrt_le_sqrt (add_le_add_left hsq w)).trans
     (radial_fold_nonexpanding a b c d w)
 
 theorem capped_radial_fold_range {r : ℝ} (hr : 0 ≤ r) (a b : ℝ) :
@@ -196,8 +196,8 @@ theorem unfoldedPosition_one {x y : ℝ} (hx : 0 < x) (ys : List ℝ) :
   induction ys with
   | nil => simp [unfoldedPosition]
   | cons a as ih =>
-      have hr := radius_pos_of_x_pos hx as
-      have hcut : ¬ (1 : ℝ) * (1 + radius x y as) ≤ 1 := by linarith
+      have hr := radius_pos_of_x_pos (y := y) hx as
+      have hcut : ¬ (1 : ℝ) + radius x y as ≤ 1 := by linarith
       have hs : reverseFoldScale (radius x y as) 1 = 1 := by
         unfold reverseFoldScale
         field_simp [ne_of_gt hr]
@@ -213,13 +213,13 @@ theorem unfoldedPosition_valid {x y : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1)
   | nil =>
       have hx := retained_coordinate_bounds hx0.le hx1 ht0 ht1
       have hy := retained_coordinate_bounds hy0 hy1 ht0 ht1
-      exact ⟨by simp, hx.1, hx.2, hy.1, hy.2⟩
+      exact ⟨fun _ ha => False.elim (List.not_mem_nil ha), hx.1, hx.2, hy.1, hy.2⟩
   | cons a as ih =>
       have ha := hys a (by simp)
       have has : ∀ a ∈ as, 0 ≤ a ∧ a ≤ 1 := by
         intro b hb
         exact hys b (by simp [hb])
-      have hr := radius_pos_of_x_pos hx0 as
+      have hr := radius_pos_of_x_pos (y := y) hx0 as
       have hta := retained_coordinate_bounds ha.1 ha.2 ht0 ht1
       by_cases hcut : t * (1 + radius x y as) ≤ 1
       · simp only [unfoldedPosition, if_pos hcut, CorridorPosition.Valid]
@@ -312,7 +312,6 @@ theorem edgeCost_at_crossing {b c r z : ℝ} (hb : 0 < b) (hr : 0 ≤ r) :
     rw [hrscale]
   rw [norm2_scale (div_nonneg hb.le hbr.le), norm2_scale (div_nonneg hr hbr.le)]
   field_simp [hbr0]
-  ring
 
 /-- When the unconstrained crossing lies below the shared edge, its lower endpoint minimizes. -/
 theorem edgeCost_min_at_zero {b c r z : ℝ}

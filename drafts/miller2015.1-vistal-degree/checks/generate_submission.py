@@ -14,7 +14,7 @@ def body(name):
     return re.sub(r'^import [^\n]+\n','',s,flags=re.M).lstrip().replace('VistalDegree','VistalDegreeChallenge')
 
 def generated():
-    sol='import Mathlib\n\n/-! Independent replay. Source-reviewed draft; Lean not compiled. -/\n\n'
+    sol='import Mathlib\n\n/-! Independent replay of the canonical proof modules. -/\n\n'
     chal='import Mathlib\n\n/-! Independent challenge. All theorem/lemma proof obligations must be filled.\nDefinitions are copied exactly from the source; no solution import is used. -/\n\n'
     targets=[]
     for name in MODULES:

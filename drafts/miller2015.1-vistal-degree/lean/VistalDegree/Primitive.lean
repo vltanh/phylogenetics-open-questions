@@ -3,7 +3,6 @@ import Mathlib
 /-!
 A trace-zero element is recovered from the square of its translate by one.
 This is the primitive-element step in the radial-fold degree induction.
-Source-reviewed draft against the pinned Mathlib source; not compiled.
 -/
 
 noncomputable section
@@ -34,7 +33,8 @@ theorem mem_of_trace_zero_of_translate_sq_mem (b : L)
   have hpmonic : p.Monic := by
     change p.coeff p.natDegree = 1
     rw [hpdeg, hpexpand]
-    simp
+    simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C]
+    norm_num
   have hroot : aeval b p = 0 := by
     dsimp [p]
     simp only [map_sub, map_pow, map_add, aeval_X, aeval_C, map_one]
@@ -51,14 +51,14 @@ theorem mem_of_trace_zero_of_translate_sq_mem (b : L)
       (minpoly.dvd F b hroot) (by simpa only [hpdeg] using hmin2)
   have hpnext : p.nextCoeff = (2 : F) := by
     rw [nextCoeff_of_natDegree_pos (by omega), hpdeg, hpexpand]
-    simp
+    simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C]
+    norm_num
   have hrel : Algebra.trace F L b =
       (finrank F⟮b⟯ L : F) * (-2) := by
-    rw [Algebra.trace_eq_finrank_mul_minpoly_nextCoeff, ← hpmin, hpnext]
+    rw [trace_eq_finrank_mul_minpoly_nextCoeff, ← hpmin, hpnext]
   have hrelmap : Algebra.trace F L b =
       algebraMap K F ((finrank F⟮b⟯ L : K) * (-2)) := by
-    rw [hrel]
-    simp
+    rw [hrel, map_mul, map_natCast, map_neg, map_ofNat]
   have ht : Algebra.trace K L b =
       (finrank K F : K) * ((finrank F⟮b⟯ L : K) * (-2)) := by
     rw [← Algebra.trace_trace (S := F), hrelmap, Algebra.trace_algebraMap]

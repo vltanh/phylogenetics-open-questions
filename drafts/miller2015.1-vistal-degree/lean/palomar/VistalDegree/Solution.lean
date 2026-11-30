@@ -1,11 +1,10 @@
 import Mathlib
 
-/-! Independent replay. Source-reviewed draft; Lean not compiled. -/
+/-! Independent replay of the canonical proof modules. -/
 
 /- SOURCE MODULE: Nonsquare -/
 /-!
 The fresh-variable quadratic step used in the degree induction.
-Source-reviewed draft; Lean has not been compiled.
 -/
 
 noncomputable section
@@ -31,11 +30,17 @@ theorem polynomial_sq_ne_X_sq_add {a : K} (ha : a ≠ 0) (p : K[X]) :
     ring
   rw [hexpand] at h
   have h2 : u ^ 2 = 1 := by
-    simpa using congrArg (fun q : K[X] => q.coeff 2) h
+    have hc := congrArg (fun q : K[X] => q.coeff 2) h
+    simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at hc
+    simpa using hc
   have h1 : 2 * u * v = 0 := by
-    simpa using congrArg (fun q : K[X] => q.coeff 1) h
+    have hc := congrArg (fun q : K[X] => q.coeff 1) h
+    simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at hc
+    simpa using hc
   have h0 : v ^ 2 = a ^ 2 := by
-    simpa using congrArg (fun q : K[X] => q.coeff 0) h
+    have hc := congrArg (fun q : K[X] => q.coeff 0) h
+    simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at hc
+    simpa using hc
   have hu : u ≠ 0 := by
     intro hu0
     simp [hu0] at h2
@@ -95,7 +100,9 @@ lemma ratFunc_map_X :
       (algebraMap K[X] (RatFunc K) X) = algebraMap L[X] (RatFunc L) X
   rw [← IsScalarTower.algebraMap_apply K[X] (RatFunc K) (RatFunc L)]
   rw [IsScalarTower.algebraMap_apply K[X] L[X] (RatFunc L)]
-  rfl
+  change algebraMap L[X] (RatFunc L) (Polynomial.map (algebraMap K L) X) =
+    algebraMap L[X] (RatFunc L) X
+  rw [Polynomial.map_X]
 
 /-- Adjoining a fresh variable preserves a concrete primitive generator. -/
 theorem ratFunc_generator {β : L} (hgen : adjoin K {β} = ⊤) :
@@ -187,7 +194,6 @@ end
 /-!
 A trace-zero element is recovered from the square of its translate by one.
 This is the primitive-element step in the radial-fold degree induction.
-Source-reviewed draft against the pinned Mathlib source; not compiled.
 -/
 
 noncomputable section
@@ -218,7 +224,8 @@ theorem mem_of_trace_zero_of_translate_sq_mem (b : L)
   have hpmonic : p.Monic := by
     change p.coeff p.natDegree = 1
     rw [hpdeg, hpexpand]
-    simp
+    simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C]
+    norm_num
   have hroot : aeval b p = 0 := by
     dsimp [p]
     simp only [map_sub, map_pow, map_add, aeval_X, aeval_C, map_one]
@@ -235,14 +242,14 @@ theorem mem_of_trace_zero_of_translate_sq_mem (b : L)
       (minpoly.dvd F b hroot) (by simpa only [hpdeg] using hmin2)
   have hpnext : p.nextCoeff = (2 : F) := by
     rw [nextCoeff_of_natDegree_pos (by omega), hpdeg, hpexpand]
-    simp
+    simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C]
+    norm_num
   have hrel : Algebra.trace F L b =
       (finrank F⟮b⟯ L : F) * (-2) := by
-    rw [Algebra.trace_eq_finrank_mul_minpoly_nextCoeff, ← hpmin, hpnext]
+    rw [trace_eq_finrank_mul_minpoly_nextCoeff, ← hpmin, hpnext]
   have hrelmap : Algebra.trace F L b =
       algebraMap K F ((finrank F⟮b⟯ L : K) * (-2)) := by
-    rw [hrel]
-    simp
+    rw [hrel, map_mul, map_natCast, map_neg, map_ofNat]
   have ht : Algebra.trace K L b =
       (finrank K F : K) * ((finrank F⟮b⟯ L : K) * (-2)) := by
     rw [← Algebra.trace_trace (S := F), hrelmap, Algebra.trace_algebraMap]
@@ -293,7 +300,9 @@ lemma freshPolynomial_monic {L : Type*} [Field L] (a : L) :
     (freshPolynomial a).Monic := monic_X_pow_sub_C _ (by norm_num)
 
 lemma freshPolynomial_natDegree {L : Type*} [Field L] (a : L) :
-    (freshPolynomial a).natDegree = 2 := by simp [freshPolynomial]
+    (freshPolynomial a).natDegree = 2 := by
+  unfold freshPolynomial
+  exact natDegree_X_pow_sub_C _
 
 lemma freshPolynomial_irreducible {L : Type*} [Field L] [CharZero L]
     {a : L} (ha : a ≠ 0) : Irreducible (freshPolynomial a) :=
@@ -303,9 +312,11 @@ lemma fresh_root_sq {L : Type*} [Field L] (a : L) :
     (AdjoinRoot.root (freshPolynomial a)) ^ 2 =
       algebraMap (RatFunc L) (AdjoinRoot (freshPolynomial a))
         (algebraMap L[X] (RatFunc L) (X ^ 2 + C (a ^ 2))) := by
-  have h := AdjoinRoot.eval₂_root (freshPolynomial a)
-  simpa only [freshPolynomial, eval₂_sub, eval₂_pow, eval₂_X, eval₂_C,
-    sub_eq_zero] using h
+  let p := freshPolynomial a
+  let α := AdjoinRoot.root p
+  have h : aeval α p = 0 := by rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]
+  change aeval α (X ^ 2 - C (algebraMap L[X] (RatFunc L) (X ^ 2 + C (a ^ 2)))) = 0 at h
+  simpa only [map_sub, map_pow, aeval_X, aeval_C, sub_eq_zero] using h
 
 lemma fresh_root_finrank {L : Type*} [Field L] (a : L) :
     Module.finrank (RatFunc L) (AdjoinRoot (freshPolynomial a)) = 2 := by
@@ -316,14 +327,18 @@ lemma fresh_root_trace {L : Type*} [Field L] (a : L) :
     Algebra.trace (RatFunc L) (AdjoinRoot (freshPolynomial a))
       (AdjoinRoot.root (freshPolynomial a)) = 0 := by
   letI : Nontrivial (AdjoinRoot (freshPolynomial a)) :=
-    AdjoinRoot.nontrivial _ (by simp [freshPolynomial])
+    AdjoinRoot.nontrivial _ (by
+      rw [degree_eq_natDegree (freshPolynomial_monic a).ne_zero, freshPolynomial_natDegree]
+      norm_num)
   let pb := AdjoinRoot.powerBasis (freshPolynomial_monic a).ne_zero
   have h := pb.trace_gen_eq_nextCoeff_minpoly
   rw [AdjoinRoot.minpoly_powerBasis_gen_of_monic (freshPolynomial_monic a)] at h
   have hnext : (freshPolynomial a).nextCoeff = 0 := by
     rw [nextCoeff_of_natDegree_pos (by rw [freshPolynomial_natDegree]; norm_num),
       freshPolynomial_natDegree]
-    simp [freshPolynomial]
+    change (X ^ 2 - C (algebraMap L[X] (RatFunc L) (X ^ 2 + C (a ^ 2)))).coeff (2 - 1) = 0
+    simp only [coeff_sub, coeff_X_pow, coeff_C]
+    norm_num
   simpa only [pb, AdjoinRoot.powerBasis_gen, hnext, neg_zero] using h
 
 /-- Membership in a generated field transports through a tower homomorphism. -/
@@ -361,7 +376,8 @@ lemma radical_step_generator (hgen : adjoin K {β} = ⊤)
       rw [IsScalarTower.algebraMap_apply B M N, ratFunc_map_X]
     have hc : algebraMap L[X] M (X ^ 2 + C ((1 + β) ^ 2)) =
         (RatFunc.X : M) ^ 2 + (1 + η) ^ 2 := by
-      simp [RatFunc.C, map_add, map_pow, map_one]
+      simp only [map_add, map_pow, RatFunc.algebraMap_X, RatFunc.algebraMap_C,
+        ← RatFunc.algebraMap_eq_C, map_one]
     rw [hc, map_add, map_pow, hX] at hsq
     have heq : algebraMap M N ((1 + η) ^ 2) =
         α ^ 2 - (algebraMap B N (RatFunc.X : B)) ^ 2 := by
@@ -379,7 +395,7 @@ lemma radical_step_generator (hgen : adjoin K {β} = ⊤)
     | add p q hp hq => simpa only [map_add] using A.add_mem hp hq
     | monomial n a =>
         rw [← C_mul_X_pow_eq_monomial, map_mul, map_pow, aeval_C, aeval_X]
-        exact A.mul_mem (hcoeff a) (A.pow_mem hα n)
+        exact A.mul_mem (hcoeff a) (A.toSubalgebra.pow_mem hα n)
   apply top_unique
   intro x _
   induction x using AdjoinRoot.induction_on with
@@ -388,6 +404,8 @@ lemma radical_step_generator (hgen : adjoin K {β} = ⊤)
 lemma radical_step_finrank : Module.finrank B N = 2 * Module.finrank K L := by
   letI := ratFunc_finite (K := K) (L := L)
   letI : FiniteDimensional M N := (freshPolynomial_monic (1 + β)).finite_adjoinRoot
+  letI : Module.Free M N := Module.Free.of_divisionRing M N
+  letI : Module.Free B M := Module.Free.of_divisionRing B M
   rw [← Module.finrank_mul_finrank B M N, RatFunc.finrank_ratFunc_ratFunc,
     fresh_root_finrank, mul_comm]
 
@@ -401,6 +419,7 @@ theorem radical_step_degree (hgen : adjoin K {β} = ⊤)
     (minpoly B α).natDegree = 2 * Module.finrank K L := by
   letI := ratFunc_finite (K := K) (L := L)
   letI : FiniteDimensional M N := (freshPolynomial_monic (1 + β)).finite_adjoinRoot
+  letI : FiniteDimensional B N := FiniteDimensional.trans B M N
   rw [primitive_natDegree (radical_step_generator β hgen htrace), radical_step_finrank]
 
 end Step
@@ -453,7 +472,8 @@ def initial : RadicalStage := by
   letI : Fact (Irreducible (freshPolynomial a)) :=
     ⟨freshPolynomial_irreducible RatFunc.X_ne_zero⟩
   let N := AdjoinRoot (freshPolynomial a)
-  letI : CharZero N := Algebra.charZero_of_charZero (RatFunc A) N
+  letI : Field N := AdjoinRoot.instField
+  letI : CharZero N := charZero_of_injective_ringHom (algebraMap (RatFunc A) N).injective
   letI : FiniteDimensional (RatFunc A) N := (freshPolynomial_monic a).finite_adjoinRoot
   exact
     { K := RatFunc A
@@ -475,7 +495,10 @@ def advance (S : RadicalStage) : RadicalStage := by
   letI : FiniteDimensional (RatFunc S.K) (RatFunc S.L) := ratFunc_finite
   letI : FiniteDimensional (RatFunc S.L) N :=
     (freshPolynomial_monic (1 + S.generator)).finite_adjoinRoot
-  letI : CharZero N := Algebra.charZero_of_charZero (RatFunc S.L) N
+  letI : Field N := AdjoinRoot.instField
+  letI : CharZero N := charZero_of_injective_ringHom (algebraMap (RatFunc S.L) N).injective
+  letI : FiniteDimensional (RatFunc S.K) N :=
+    FiniteDimensional.trans (RatFunc S.K) (RatFunc S.L) N
   exact
     { K := RatFunc S.K
       L := N
@@ -508,7 +531,7 @@ def radicalTower : ℕ → RadicalStage
 theorem radicalTower_finrank (n : ℕ) :
     Module.finrank (radicalTower n).K (radicalTower n).L = 2 ^ (n + 1) := by
   induction n with
-  | zero => simpa only [radicalTower, Nat.zero_add, pow_one] using RadicalStage.initial_finrank
+  | zero => exact RadicalStage.initial_finrank
   | succ n ih =>
       change Module.finrank (radicalTower n).advance.K (radicalTower n).advance.L = _
       calc
@@ -602,7 +625,7 @@ theorem capped_radial_fold_nonexpanding (a b c d r w : ℝ) :
       (norm2 a b - norm2 c d) ^ 2 := by
     simpa only [sq_abs] using
       (sq_le_sq₀ (abs_nonneg _) (abs_nonneg _)).2 hc
-  exact (Real.sqrt_le_sqrt (add_le_add_right hsq w)).trans
+  exact (Real.sqrt_le_sqrt (add_le_add_left hsq w)).trans
     (radial_fold_nonexpanding a b c d w)
 
 theorem capped_radial_fold_range {r : ℝ} (hr : 0 ≤ r) (a b : ℝ) :
@@ -730,8 +753,8 @@ theorem unfoldedPosition_one {x y : ℝ} (hx : 0 < x) (ys : List ℝ) :
   induction ys with
   | nil => simp [unfoldedPosition]
   | cons a as ih =>
-      have hr := radius_pos_of_x_pos hx as
-      have hcut : ¬ (1 : ℝ) * (1 + radius x y as) ≤ 1 := by linarith
+      have hr := radius_pos_of_x_pos (y := y) hx as
+      have hcut : ¬ (1 : ℝ) + radius x y as ≤ 1 := by linarith
       have hs : reverseFoldScale (radius x y as) 1 = 1 := by
         unfold reverseFoldScale
         field_simp [ne_of_gt hr]
@@ -747,13 +770,13 @@ theorem unfoldedPosition_valid {x y : ℝ} (hx0 : 0 < x) (hx1 : x ≤ 1)
   | nil =>
       have hx := retained_coordinate_bounds hx0.le hx1 ht0 ht1
       have hy := retained_coordinate_bounds hy0 hy1 ht0 ht1
-      exact ⟨by simp, hx.1, hx.2, hy.1, hy.2⟩
+      exact ⟨fun _ ha => False.elim (List.not_mem_nil ha), hx.1, hx.2, hy.1, hy.2⟩
   | cons a as ih =>
       have ha := hys a (by simp)
       have has : ∀ a ∈ as, 0 ≤ a ∧ a ≤ 1 := by
         intro b hb
         exact hys b (by simp [hb])
-      have hr := radius_pos_of_x_pos hx0 as
+      have hr := radius_pos_of_x_pos (y := y) hx0 as
       have hta := retained_coordinate_bounds ha.1 ha.2 ht0 ht1
       by_cases hcut : t * (1 + radius x y as) ≤ 1
       · simp only [unfoldedPosition, if_pos hcut, CorridorPosition.Valid]
@@ -846,7 +869,6 @@ theorem edgeCost_at_crossing {b c r z : ℝ} (hb : 0 < b) (hr : 0 ≤ r) :
     rw [hrscale]
   rw [norm2_scale (div_nonneg hb.le hbr.le), norm2_scale (div_nonneg hr hbr.le)]
   field_simp [hbr0]
-  ring
 
 /-- When the unconstrained crossing lies below the shared edge, its lower endpoint minimizes. -/
 theorem edgeCost_min_at_zero {b c r z : ℝ}
@@ -934,8 +956,8 @@ theorem attachment_in_cubes {i : ℕ} {z : ℝ} {ys : Fin (i + 1) → ℝ}
     (hz0 : 0 ≤ z) (hz1 : z ≤ 1) (hys : ∀ j, 0 ≤ ys j ∧ ys j ≤ 1) :
     inCube (outgoingFace z ys) ∧ inCube (incomingFace z ys) := by
   constructor
-  · exact ⟨hz0, hz1, hys, by norm_num, by norm_num⟩
-  · refine ⟨hz0, hz1, ?_, by norm_num, by norm_num⟩
+  · exact ⟨hz0, hz1, hys, by norm_num [outgoingFace], by norm_num [outgoingFace]⟩
+  · refine ⟨hz0, hz1, ?_, by norm_num [incomingFace], by norm_num [incomingFace]⟩
     intro j
     refine Fin.lastCases ?_ (fun j => ?_) j
     · simp [incomingFace]
@@ -945,14 +967,13 @@ def cubeDimensions (k : ℕ) : List ℕ := [3, 3] ++ (List.range (k + 1)).map (�
 
 theorem cube_count (k : ℕ) : (cubeDimensions k).length = k + 3 := by
   simp [cubeDimensions]
-  omega
 
 theorem cube_max_dimension (k : ℕ) :
     k + 3 ∈ cubeDimensions k ∧ ∀ d ∈ cubeDimensions k, d ≤ k + 3 := by
   constructor
   · simp [cubeDimensions]
   · intro d hd
-    simp only [cubeDimensions, List.mem_append, List.mem_cons, List.mem_singleton,
+    simp only [cubeDimensions, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
       List.mem_map, List.mem_range] at hd
     rcases hd with (rfl | rfl) | ⟨i, hi, rfl⟩ <;> omega
 
@@ -1010,7 +1031,7 @@ theorem above_boundary_crossing {x y z : ℝ} (hx : 0 < x) (ys : List ℝ)
     (hz0 : 0 ≤ z) (hz1 : z < 1) (habove : boundaryHeight x y ys < z) :
     0 < crossing (1 / 2) (sourceOffset ys.length) (radius x y ys) z ∧
       crossing (1 / 2) (sourceOffset ys.length) (radius x y ys) z < 1 := by
-  have hr := radius_positive hx ys
+  have hr := radius_positive (y := y) hx ys
   have hc := source_offset_positive ys.length
   have heq := boundary_source_equation x y ys
   constructor
@@ -1026,7 +1047,7 @@ theorem below_boundary_minimizer {x y z : ℝ} (hx : 0 < x) (ys : List ℝ)
     edgeCost (1 / 2) (sourceOffset ys.length) (radius x y ys) z 0 ≤
       edgeCost (1 / 2) (sourceOffset ys.length) (radius x y ys) z t := by
   apply edgeCost_min_at_zero (by norm_num) (source_offset_positive _).le
-    (radius_positive hx ys) hz0 ?_ t ht
+    (radius_positive (y := y) hx ys) hz0 ?_ t ht
   have heq := boundary_source_equation x y ys
   nlinarith
 

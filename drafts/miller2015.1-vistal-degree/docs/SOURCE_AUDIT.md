@@ -32,4 +32,4 @@ Searches combined `vistal`, `hypersurface`, `degree`, `CAT(0) cubical complex`, 
 - Exact height degree, exponential total-degree lower bound; no unproved exact total-degree assertion.
 - General finite CAT(0) cube complexes; no claim that BHV squared-coordinate polyhedrality fails.
 - No hardness conclusion, no nonsolvable-Galois conclusion, and no fixed-dimension degree-growth conclusion.
-- Source-reviewed Lean draft; no Lean compilation or kernel validation performed.
+- All 71 Lean certificates compiled on the pinned stack and passed the axiom audit.

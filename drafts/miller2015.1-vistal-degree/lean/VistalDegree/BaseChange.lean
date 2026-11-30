@@ -19,7 +19,9 @@ lemma ratFunc_map_X :
       (algebraMap K[X] (RatFunc K) X) = algebraMap L[X] (RatFunc L) X
   rw [← IsScalarTower.algebraMap_apply K[X] (RatFunc K) (RatFunc L)]
   rw [IsScalarTower.algebraMap_apply K[X] L[X] (RatFunc L)]
-  rfl
+  change algebraMap L[X] (RatFunc L) (Polynomial.map (algebraMap K L) X) =
+    algebraMap L[X] (RatFunc L) X
+  rw [Polynomial.map_X]
 
 /-- Adjoining a fresh variable preserves a concrete primitive generator. -/
 theorem ratFunc_generator {β : L} (hgen : adjoin K {β} = ⊤) :

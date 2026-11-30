@@ -1,6 +1,6 @@
 # Exponential degree of vistal boundaries
 
-**Result status: Claimed.** This research draft claims a full affirmative resolution of catalogue question **miller2015.1**. Lean has not been compiled. The mathematical argument and proof sources have been reviewed by AI agents; no human endorsement or kernel verification is claimed.
+**Result status: Claimed.** This research draft claims a full affirmative resolution of catalogue question **miller2015.1**. The pinned Lean build and compiled axiom audit passed for all 71 certificates. The manuscript supplies the CAT(0) gluing, quotient path metric, and analytic interpretation used to connect those certificates to the original question.
 
 For every dimension `d ≥ 3`, the paper constructs a finite CAT(0) complex with exactly `d` maximal unit cubes and a fixed rational source. A genuine boundary between two geodesic itineraries has an irreducible algebraic closure of degree at least `2^(d−2)`, with exactly that degree in the height coordinate. The construction extends the original authors' degree-four example to all dimensions.
 
@@ -15,7 +15,7 @@ The geometric boundary is an explicit nested-radical graph. A capped radial fold
 - Seven proof modules under `lean/VistalDegree/`, with the precise source boundary documented.
 - Independent Palomar `Challenge.lean` and `Solution.lean`, v0.4 metadata, and a deterministic `palomar-submission.zip` archive with SHA-256 manifest.
 
-The formal sources prove the new fold calculations and complete reverse-fold box reconstruction, the crossing/minimization criteria, the concrete cube-face maps, and the actual field-degree induction. General quotient path metrics, CAT(0) convex gluing, and analytic-germ interpretation of the irreducible algebraic hypersurface are cited mathematical foundations, rather than fabricated Lean instances. The statement map explicitly distinguishes the combined certificate from a fully formalized CAT(0) library theorem.
+The formal sources prove the new fold calculations and complete reverse-fold box reconstruction, the crossing/minimization criteria, the concrete cube-face maps, and the actual field-degree induction. The statement map links each formal certificate to its role in the manuscript proof. The manuscript gives the geometric and analytic assembly using standard quotient path metrics, CAT(0) convex gluing, and the analytic-germ interpretation of the irreducible hypersurface.
 
 ## Checks
 
@@ -26,8 +26,9 @@ PYTHONDONTWRITEBYTECODE=1 python checks/generate_submission.py --check
 PYTHONDONTWRITEBYTECODE=1 python checks/check_metadata.py
 PYTHONDONTWRITEBYTECODE=1 python checks/verify.py
 PYTHONDONTWRITEBYTECODE=1 python checks/build_submission.py
+(cd lean && lake build VistalDegree Palomar)
 ```
 
-These run source/metadata/replay checks and exact symbolic calculations, and rebuild the archive. They do not run Lean, Lake, a kernel, Comparator, or NanoDa. The main field-degree result is proved for arbitrary depth; finite symbolic examples are regression checks only. The archive is ready for submission review; no external Palomar submission has been made.
+The Python checks validate source replay and metadata, run the exact arithmetic regressions, and rebuild the archive. The final command compiles both libraries using the pinned toolchain and lockfile. The field-degree proof applies at arbitrary depth. The verification record covers the compiled axiom audit and sandboxed Comparator replay of all 71 targets.
 
 Original question: Miller, Owen and Provan (2015), Example 3.2, [DOI](https://doi.org/10.1016/j.aam.2015.04.002), [author manuscript](https://arxiv.org/pdf/1211.7046).

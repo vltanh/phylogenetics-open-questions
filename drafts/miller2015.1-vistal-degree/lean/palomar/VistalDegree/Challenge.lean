@@ -6,7 +6,6 @@ Definitions are copied exactly from the source; no solution import is used. -/
 /- SOURCE MODULE: Nonsquare -/
 /-!
 The fresh-variable quadratic step used in the degree induction.
-Source-reviewed draft; Lean has not been compiled.
 -/
 
 noncomputable section
@@ -87,7 +86,6 @@ end
 /-!
 A trace-zero element is recovered from the square of its translate by one.
 This is the primitive-element step in the radial-fold degree induction.
-Source-reviewed draft against the pinned Mathlib source; not compiled.
 -/
 
 noncomputable section
@@ -238,7 +236,8 @@ def initial : RadicalStage := by
   letI : Fact (Irreducible (freshPolynomial a)) :=
     ⟨freshPolynomial_irreducible RatFunc.X_ne_zero⟩
   let N := AdjoinRoot (freshPolynomial a)
-  letI : CharZero N := Algebra.charZero_of_charZero (RatFunc A) N
+  letI : Field N := AdjoinRoot.instField
+  letI : CharZero N := charZero_of_injective_ringHom (algebraMap (RatFunc A) N).injective
   letI : FiniteDimensional (RatFunc A) N := (freshPolynomial_monic a).finite_adjoinRoot
   exact
     { K := RatFunc A
@@ -260,7 +259,10 @@ def advance (S : RadicalStage) : RadicalStage := by
   letI : FiniteDimensional (RatFunc S.K) (RatFunc S.L) := ratFunc_finite
   letI : FiniteDimensional (RatFunc S.L) N :=
     (freshPolynomial_monic (1 + S.generator)).finite_adjoinRoot
-  letI : CharZero N := Algebra.charZero_of_charZero (RatFunc S.L) N
+  letI : Field N := AdjoinRoot.instField
+  letI : CharZero N := charZero_of_injective_ringHom (algebraMap (RatFunc S.L) N).injective
+  letI : FiniteDimensional (RatFunc S.K) N :=
+    FiniteDimensional.trans (RatFunc S.K) (RatFunc S.L) N
   exact
     { K := RatFunc S.K
       L := N

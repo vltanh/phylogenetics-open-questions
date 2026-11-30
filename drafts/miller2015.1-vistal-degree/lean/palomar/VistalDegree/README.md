@@ -6,4 +6,4 @@ Result classification: **Claimed**. The draft claims a complete affirmative answ
 
 `formalization.yaml` follows schema v0.4. `comparator.json` lists every target and the standard allowed Lean axioms. `checks/generate_submission.py --check` compares exact source replay, every exported signature, independent imports, and namespace/anonymous-section nesting. `checks/check_metadata.py` validates the schema and exact target list.
 
-Lean, Lake, Comparator, NanoDa and a compiled axiom audit have **not** been run. All proof-status metadata says `proof-draft-uncompiled`; a configured future verification step is not a reported result. No external Palomar submission or author endorsement is claimed.
+Both libraries compile with the pinned toolchain. All 71 targets passed a compiled axiom audit and sandboxed Comparator replay with the default Lean kernel. The checked-in Comparator configuration also enables NanoDa for submission environments that provide it.

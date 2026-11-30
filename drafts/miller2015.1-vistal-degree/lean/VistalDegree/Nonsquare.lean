@@ -2,7 +2,6 @@ import Mathlib
 
 /-!
 The fresh-variable quadratic step used in the degree induction.
-Source-reviewed draft; Lean has not been compiled.
 -/
 
 noncomputable section
@@ -28,11 +27,17 @@ theorem polynomial_sq_ne_X_sq_add {a : K} (ha : a ≠ 0) (p : K[X]) :
     ring
   rw [hexpand] at h
   have h2 : u ^ 2 = 1 := by
-    simpa using congrArg (fun q : K[X] => q.coeff 2) h
+    have hc := congrArg (fun q : K[X] => q.coeff 2) h
+    simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at hc
+    simpa using hc
   have h1 : 2 * u * v = 0 := by
-    simpa using congrArg (fun q : K[X] => q.coeff 1) h
+    have hc := congrArg (fun q : K[X] => q.coeff 1) h
+    simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at hc
+    simpa using hc
   have h0 : v ^ 2 = a ^ 2 := by
-    simpa using congrArg (fun q : K[X] => q.coeff 0) h
+    have hc := congrArg (fun q : K[X] => q.coeff 0) h
+    simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at hc
+    simpa using hc
   have hu : u ≠ 0 := by
     intro hu0
     simp [hu0] at h2

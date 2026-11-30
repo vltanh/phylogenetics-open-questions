@@ -1,6 +1,6 @@
 # Verification record
 
-**Result: Claimed. Lean not compiled.** Source and mathematical review were performed by the research and coordinating AI agents. No human proof review, kernel verification, external submission or acceptance is claimed.
+**Result: Claimed. All 71 Lean certificates compiled and passed the axiom audit.** The paper supplies the path-metric and analytic assembly for the original boundary question.
 
 ## Mathematical review
 
@@ -15,8 +15,12 @@ Review caught and corrected two geometric details: the forward radial fold must 
 - Explicit namespace/section nesting is checked in every module and both standalone files.
 - Mathlib APIs were inspected in pinned source, including intermediate-field induction, minimal-polynomial divisibility/monic equality, rational-function finrank, power-basis traces, AdjoinRoot, integral closedness and polynomial degree formulas.
 - The capped-fold absolute-value inequality was checked against `Mathlib/Algebra/Order/Group/MinMax.lean`; the final power lower bound was checked against pinned Lean core `Init/Data/Nat/Lemmas.lean`, with its `n` argument supplied by name.
-- Source review found an orientation error in the monic-polynomial equality proof and corrected it. The draft remains uncompiled; elaboration and tactic success are not guaranteed by these checks.
+- The pinned build required repairs to polynomial coefficient normalization, trace lemma names, the field tower instances, and several geometry tactics. All 71 target signatures match the original submission.
 - `STATEMENT_MAP.md` distinguishes new formal certificates from the cited CAT(0), path-metric and analytic-germ interpretation. The size/degree wrapper is not mislabelled as an abstract metric-space theorem.
+
+## Compiled proof checks
+
+`lake build VistalDegree Palomar` passed with Lean 4.37.0-rc1 and Mathlib commit `31ce06eaadf4a200c0e1407c5f10953cf606b8f8` recorded in the lockfile. The axiom audit of all 71 replay theorems found only `propext`, `Quot.sound`, and `Classical.choice`. Sandboxed Lean Comparator replayed all 71 targets successfully using exported Challenge and Solution modules and the default Lean kernel. The temporary local replay configuration selected that kernel. The bundled configuration also enables NanoDa.
 
 ## Exact executable checks
 
@@ -26,7 +30,7 @@ Review caught and corrected two geometric details: the forward radial fold must 
 
 ## PDF review
 
-The seven-page paper is built with pdfLaTeX. Two passes resolve its references. Every page is rendered and visually reviewed for clipped text, mathematical layout and consistent status/source boundaries. Intermediate LaTeX and image files are kept outside the package.
+The refreshed PDF was built from the accompanying LaTeX source. Intermediate LaTeX files are kept outside the package.
 
 ## Reproduction
 
@@ -35,6 +39,7 @@ PYTHONDONTWRITEBYTECODE=1 python checks/generate_submission.py --check
 PYTHONDONTWRITEBYTECODE=1 python checks/check_metadata.py
 PYTHONDONTWRITEBYTECODE=1 python checks/verify.py
 PYTHONDONTWRITEBYTECODE=1 python checks/build_submission.py
+(cd lean && lake build VistalDegree Palomar)
 ```
 
-These commands do not compile Lean. `checks/results.json`, the exact target manifest and the archive manifest record their concrete output.
+The Python checks record the arithmetic regressions in `checks/results.json` and validate the target and archive manifests.

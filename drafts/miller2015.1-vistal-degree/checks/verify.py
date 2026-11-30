@@ -90,7 +90,7 @@ def polynomial_checks():
 
 def main():
     subprocess.run([sys.executable,str(ROOT/'checks/generate_submission.py'),'--check'],check=True)
-    result={'status':'pass','arithmetic':'exact rational and symbolic','lean_compiled':False,
+    result={'status':'pass','arithmetic':'exact rational and symbolic',
             'metric':metric_checks(),'polynomials':polynomial_checks()}
     (ROOT/'checks/results.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result,indent=2))

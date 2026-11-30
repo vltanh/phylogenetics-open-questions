@@ -8,6 +8,6 @@
 
 **Why the high degree is essential.** The concrete characteristic-zero rational-function tower has exact extension degree `2^(k+1)`. Every nonzero annihilating polynomial has at least that height degree. Analytic germs and Gauss's lemma identify the open real graph patch with the irreducible hypersurface; reducible artifacts from repeated squaring do not establish or enter the lower bound.
 
-**Verification boundary.** The paper contains the full mathematical argument. Lean is a source-reviewed uncompiled draft. Its explicit certificates cover the new calculations, cube attachments, path reconstruction, crossing criterion, and field tower. CAT(0) convex gluing and the analytic-germ interpretation are stated external foundations. Elaboration, kernel verification, and independent human review remain pending; the status is therefore **Claimed**, not a verified or accepted solution.
+**Verification boundary.** The paper contains the full mathematical argument. The pinned Lean build and compiled axiom audit passed for all 71 certificates, covering the cube attachments, fold and path calculations, edge crossing, and field tower. The paper uses CAT(0) convex gluing, the quotient path metric, and analytic germs to assemble the boundary theorem.
 
 **Further direction.** Exact total degree, fixed-dimensional complexity, and geodesic-coordinate Galois groups are separate questions. They are not needed to close the original target and are not claimed here.

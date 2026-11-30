@@ -44,8 +44,8 @@ theorem attachment_in_cubes {i : ℕ} {z : ℝ} {ys : Fin (i + 1) → ℝ}
     (hz0 : 0 ≤ z) (hz1 : z ≤ 1) (hys : ∀ j, 0 ≤ ys j ∧ ys j ≤ 1) :
     inCube (outgoingFace z ys) ∧ inCube (incomingFace z ys) := by
   constructor
-  · exact ⟨hz0, hz1, hys, by norm_num, by norm_num⟩
-  · refine ⟨hz0, hz1, ?_, by norm_num, by norm_num⟩
+  · exact ⟨hz0, hz1, hys, by norm_num [outgoingFace], by norm_num [outgoingFace]⟩
+  · refine ⟨hz0, hz1, ?_, by norm_num [incomingFace], by norm_num [incomingFace]⟩
     intro j
     refine Fin.lastCases ?_ (fun j => ?_) j
     · simp [incomingFace]
@@ -55,14 +55,13 @@ def cubeDimensions (k : ℕ) : List ℕ := [3, 3] ++ (List.range (k + 1)).map (�
 
 theorem cube_count (k : ℕ) : (cubeDimensions k).length = k + 3 := by
   simp [cubeDimensions]
-  omega
 
 theorem cube_max_dimension (k : ℕ) :
     k + 3 ∈ cubeDimensions k ∧ ∀ d ∈ cubeDimensions k, d ≤ k + 3 := by
   constructor
   · simp [cubeDimensions]
   · intro d hd
-    simp only [cubeDimensions, List.mem_append, List.mem_cons, List.mem_singleton,
+    simp only [cubeDimensions, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
       List.mem_map, List.mem_range] at hd
     rcases hd with (rfl | rfl) | ⟨i, hi, rfl⟩ <;> omega
 
@@ -120,7 +119,7 @@ theorem above_boundary_crossing {x y z : ℝ} (hx : 0 < x) (ys : List ℝ)
     (hz0 : 0 ≤ z) (hz1 : z < 1) (habove : boundaryHeight x y ys < z) :
     0 < crossing (1 / 2) (sourceOffset ys.length) (radius x y ys) z ∧
       crossing (1 / 2) (sourceOffset ys.length) (radius x y ys) z < 1 := by
-  have hr := radius_positive hx ys
+  have hr := radius_positive (y := y) hx ys
   have hc := source_offset_positive ys.length
   have heq := boundary_source_equation x y ys
   constructor
@@ -136,7 +135,7 @@ theorem below_boundary_minimizer {x y z : ℝ} (hx : 0 < x) (ys : List ℝ)
     edgeCost (1 / 2) (sourceOffset ys.length) (radius x y ys) z 0 ≤
       edgeCost (1 / 2) (sourceOffset ys.length) (radius x y ys) z t := by
   apply edgeCost_min_at_zero (by norm_num) (source_offset_positive _).le
-    (radius_positive hx ys) hz0 ?_ t ht
+    (radius_positive (y := y) hx ys) hz0 ?_ t ht
   have heq := boundary_source_equation x y ys
   nlinarith
 
