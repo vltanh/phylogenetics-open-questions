@@ -1,0 +1,679 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Positional information and overlap-aware phylo-k-mer chaining
+  description: 'Partial result for rappas.3: exact overlap-aware chain optimization; positive-profile
+    and simultaneous finite-JC-tree database obstructions; conditional Bayes gains; unconditional fixed-k
+    iid saturation and finite Bayes bounds; information lower bound for every deterministic classifier
+    of the two complete candidate databases and raw query. Source-reviewed, uncompiled proof draft.'
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.PE
+  msc2020:
+  - 68W32
+  - 92D15
+sources:
+- title: Positional information and overlap-aware phylo-k-mer chaining
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: docs/paper.pdf
+  relationship: formalizes
+  note: AI-assisted manuscript in this package; every numbered result is mapped to matching source proofs.
+    Classical chaining, spectrum ambiguity, Bayes decision rules and affinity bounds are credited. No
+    peer-reviewed novelty claim.
+  author_endorsement: n/a
+- title: Rapid alignment-free phylogenetic identification of metagenomic sequences
+  authors:
+  - Benjamin Linard
+  - Krister Swenson
+  - Fabio Pardi
+  id: doi:10.1093/bioinformatics/btz068
+  type: article
+  location: Section 4.2
+  relationship: background
+  note: Source of the positional-consistency question and phylo-k-mer profile/database model.
+  author_endorsement: not-contacted
+- title: 'EPIK: precise and scalable evolutionary placement with informative k-mers'
+  id: doi:10.1093/bioinformatics/btad692
+  type: article
+  location: Equations (1),(3); Sections 2.3,3.2
+  relationship: background
+  note: Published filtering and parallel placement improvements; the max-over-position summary persists.
+  author_endorsement: not-contacted
+- title: Chaining with overlaps revisited
+  authors:
+  - Veli Mäkinen
+  - Kristoffer Sahlin
+  id: doi:10.4230/LIPIcs.CPM.2020.25
+  type: article
+  relationship: background
+  note: Includes O(H log H) for uniform-length overlapping anchors. No new generic asymptotic claim is
+    made here.
+  author_endorsement: not-contacted
+- title: A measure of asymptotic efficiency for tests of a hypothesis based on the sum of observations
+  authors:
+  - Herman Chernoff
+  id: doi:10.1214/aoms/1177729330
+  type: article
+  relationship: background
+  note: Classical likelihood-ratio and multiplicative error-bound background. The finite rational risk
+    proof is given directly.
+  author_endorsement: not-contacted
+- title: An impossibility result for phylogeny reconstruction from k-mer counts
+  authors:
+  - Wai-Tong Louis Fan
+  - Brandon Legried
+  - Sébastien Roch
+  id: doi:10.1214/22-AAP1805
+  type: article
+  relationship: background
+  note: Prior fixed-k count-based phylogeny inconsistency under a two-state model. This package claims
+    only the distinct source-specific four-state max-database placement saturation mechanism.
+  author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: All eighteen numbered paper results, with 109 independent targets and six copied definition blocks.
+    Includes literal chain semantics/optimality, positive profiles, both-ghost tree posteriors, conditional
+    finite Bayes risks, actual all-sliding-window database saturation, finite iid coupon/event/union bounds,
+    common-reference marginals, unconditional joint Bayes bounds, and a literal reference-tip symmetry
+    proving a database-pair-plus-raw-query information lower bound. Lean source reviewed but uncompiled;
+    kernel/axiom/Comparator/NanoDa audits not run. Analytic limit theorems, Python refinement, runtime/bit
+    costs, estimated-parameter robustness, unknown offsets/indels and general empirical accuracy are outside
+    formal scope.
+  sorry_count: 0
+  sorry_in_definitions: 0
+automation:
+  methods:
+  - method: agent
+    models:
+    - GPT-6 Astra Pro
+    framework: OpenAI Codex
+    tool_setup: Parallel research agents; primary-literature and repository audit; mathematical proof
+      drafting; exact-rational implementation and independent finite checks; source review of Lean and
+      Mathlib APIs; no Lean compilation.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared Linux workspace
+    prompting_notes: Choose previously unworked alignment-free placement questions; strengthen results,
+      prepare one directory per question with matched paper, Lean draft and Palomar files.
+  spend_usd: not tracked
+  notes: The user directed the work. AI systems drafted the mathematics, code and manuscript. No human
+    line-by-line review, external submission or acceptance is claimed.
+fidelity:
+  divergences: The eighteen numbered mathematical results match the source-reviewed Lean statements and
+    proofs. Overall status remains Partial. The unconditional model fixes k and supplied true JC parameters,
+    draws independent reference/query sites, and uses full-length known-coordinate queries. The information
+    lower bound permits every deterministic function of the two complete candidate databases and raw query,
+    but excludes the raw reference alignment and other reference-derived inputs. The positional Bayes
+    rule is separate from the anchor optimizer. No analytic convergence, parameter re-estimation, arbitrary-tree
+    consistency or biological performance claim is formalized.
+review:
+  status: agent-reviewed, uncompiled
+  reviewers:
+  - OpenAI Codex research agent
+  - OpenAI Codex independent root review
+  - OpenAI Codex independent algorithm review
+  - OpenAI Codex independent statistical review
+  notes: Root and two independent agents source-reviewed the finite iid/event, tree posterior, joint-risk
+    and reference-tip symmetry proofs and relevant pinned Mathlib APIs. Exact rational checks verify all
+    source posterior/envelope/swap states, full short-read risks, actual complete sliding-window saturation
+    examples and a query-dependent symmetry-event cancellation. Lean elaboration, kernel checking and
+    actual axiom inspection were not performed; elaboration errors may remain.
+alignment:
+  namespace: CollinearChallenge
+  statements:
+  - source: 'Lemma 1: fresh sites lie after both predecessor endpoints'
+    lean: CollinearChallenge.fresh_after
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Lemma 1: literal disjoint union of old sites and fresh suffix'
+    lean: CollinearChallenge.fresh_union
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Lemma 1: ordered site union'
+    lean: CollinearChallenge.chain_ordered
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 2: exact no-double-count score semantics'
+    lean: CollinearChallenge.chain_score_is_union
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 3: recurrence bounds every chain'
+    lean: CollinearChallenge.chain_le_dp
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 3: each recurrence value is attained'
+    lean: CollinearChallenge.dp_attained
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 3: greatest feasible score'
+    lean: CollinearChallenge.optimum_exact
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 4: independently checkable upper-bound and attaining-path certificate'
+    lean: CollinearChallenge.certified_table_exact
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 5: strictly positive profile entries'
+    lean: CollinearChallenge.emit_pos
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 5: normalized DNA profile rows'
+    lean: CollinearChallenge.emit_sum
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 5: all source-window indices are in bounds'
+    lean: CollinearChallenge.window_in_bounds
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Lemma 6: shifted internal windows'
+    lean: CollinearChallenge.shifted_window
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Lemma 6: equal boundary windows'
+    lean: CollinearChallenge.boundary_window
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 7: every max-over-position word score agrees'
+    lean: CollinearChallenge.same_database
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 7: complete database vectors agree'
+    lean: CollinearChallenge.same_database_vector
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 8: self-collinearity'
+    lean: CollinearChallenge.full_collinear_self
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 8: shifted profile cannot fully match the query'
+    lean: CollinearChallenge.no_full_collinear_shift
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 8: no database-only full-collinearity decoder'
+    lean: CollinearChallenge.no_database_decoder
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (kernel_positive)'
+    lean: CollinearChallenge.kernel_positive
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (kernel_stochastic)'
+    lean: CollinearChallenge.kernel_stochastic
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (kernel_composition)'
+    lean: CollinearChallenge.kernel_composition
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (reference_mass_positive)'
+    lean: CollinearChallenge.reference_mass_positive
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (reference_mass_stochastic)'
+    lean: CollinearChallenge.reference_mass_stochastic
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (midpoint_marginal)'
+    lean: CollinearChallenge.midpoint_marginal
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (leaf_marginal)'
+    lean: CollinearChallenge.leaf_marginal
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (joint_other_ghosts_marginal)'
+    lean: CollinearChallenge.joint_other_ghosts_marginal
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (joint_leaf_marginal)'
+    lean: CollinearChallenge.joint_leaf_marginal
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (joint_midpoint_marginal)'
+    lean: CollinearChallenge.joint_midpoint_marginal
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (joint_stochastic)'
+    lean: CollinearChallenge.joint_stochastic
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (joint_swap)'
+    lean: CollinearChallenge.joint_swap
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (reference_mass_swap)'
+    lean: CollinearChallenge.reference_mass_swap
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (posterior_stochastic)'
+    lean: CollinearChallenge.posterior_stochastic
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (posterior_background)'
+    lean: CollinearChallenge.posterior_background
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (posterior_X)'
+    lean: CollinearChallenge.posterior_X
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (posterior_Y)'
+    lean: CollinearChallenge.posterior_Y
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (rows_positive)'
+    lean: CollinearChallenge.rows_positive
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 9: literal finite-tree posterior certificate (rows_stochastic)'
+    lean: CollinearChallenge.rows_stochastic
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 10: complete two-ghost database equality and window bijection (window_coordinates)'
+    lean: CollinearChallenge.window_coordinates
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 10: complete two-ghost database equality and window bijection (window_column_shape)'
+    lean: CollinearChallenge.window_column_shape
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 10: complete two-ghost database equality and window bijection (paired_swap_parity)'
+    lean: CollinearChallenge.paired_swap_parity
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 10: complete two-ghost database equality and window bijection (paired_swap_involution)'
+    lean: CollinearChallenge.paired_swap_involution
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 10: complete two-ghost database equality and window bijection (marker_swap)'
+    lean: CollinearChallenge.marker_swap
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 10: complete two-ghost database equality and window bijection (block_window_swap)'
+    lean: CollinearChallenge.block_window_swap
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 10: complete two-ghost database equality and window bijection (both_ghost_databases_equal)'
+    lean: CollinearChallenge.both_ghost_databases_equal
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 10: complete two-ghost database equality and window bijection (any_vote_aggregation_ties)'
+    lean: CollinearChallenge.any_vote_aggregation_ties
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (bayes_le_decision)'
+    lean: CollinearChallenge.bayes_le_decision
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (bayes_decision_attains)'
+    lean: CollinearChallenge.bayes_decision_attains
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (constant_decision_risk)'
+    lean: CollinearChallenge.constant_decision_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorems 12–13: exact one-pair improvement and tied-vote risk (independent_tie_risk)'
+    lean: CollinearChallenge.independent_tie_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (common_factor_risk)'
+    lean: CollinearChallenge.common_factor_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (pair_masses)'
+    lean: CollinearChallenge.pair_masses
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorems 12–13: exact one-pair improvement and tied-vote risk (pair_bayes_risk)'
+    lean: CollinearChallenge.pair_bayes_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorems 12–13: exact one-pair improvement and tied-vote risk (pair_strict_gain)'
+    lean: CollinearChallenge.pair_strict_gain
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (repeated_masses)'
+    lean: CollinearChallenge.repeated_masses
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (background_likelihood_mass)'
+    lean: CollinearChallenge.background_likelihood_mass
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (full_read_masses)'
+    lean: CollinearChallenge.full_read_masses
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Proposition 11: finite Bayes risk, normalization and common-factor cancellation (full_read_risk)'
+    lean: CollinearChallenge.full_read_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorems 12–13: exact one-pair improvement and tied-vote risk (repeated_one_risk)'
+    lean: CollinearChallenge.repeated_one_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorems 12–13: exact one-pair improvement and tied-vote risk (full_read_one_pair_risk)'
+    lean: CollinearChallenge.full_read_one_pair_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 13: finite rational repeated-block risk bound (budget_certificate)'
+    lean: CollinearChallenge.budget_certificate
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 13: finite rational repeated-block risk bound (pair_envelope_certificate)'
+    lean: CollinearChallenge.pair_envelope_certificate
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 13: finite rational repeated-block risk bound (repeated_envelope_certificate)'
+    lean: CollinearChallenge.repeated_envelope_certificate
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 13: finite rational repeated-block risk bound (min_le_envelope)'
+    lean: CollinearChallenge.min_le_envelope
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 13: finite rational repeated-block risk bound (repeated_envelope_mass)'
+    lean: CollinearChallenge.repeated_envelope_mass
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 13: finite rational repeated-block risk bound (repeated_risk_bound)'
+    lean: CollinearChallenge.repeated_risk_bound
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 13: finite rational repeated-block risk bound (full_read_risk_bound)'
+    lean: CollinearChallenge.full_read_risk_bound
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 13: finite rational repeated-block risk bound (full_read_strict_gain)'
+    lean: CollinearChallenge.full_read_strict_gain
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorems 12–13: exact one-pair improvement and tied-vote risk (tied_vote_risk)'
+    lean: CollinearChallenge.tied_vote_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 15: finite iid product, event and coupon probability bound (iid_total)'
+    lean: CollinearChallenge.iid_total
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 15: finite iid product, event and coupon probability bound (event_complement)'
+    lean: CollinearChallenge.event_complement
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 15: finite iid product, event and coupon probability bound (event_mono)'
+    lean: CollinearChallenge.event_mono
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 15: finite iid product, event and coupon probability bound (event_union_bound)'
+    lean: CollinearChallenge.event_union_bound
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 15: finite iid product, event and coupon probability bound (iid_restrict)'
+    lean: CollinearChallenge.iid_restrict
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 15: finite iid product, event and coupon probability bound (iid_event_all)'
+    lean: CollinearChallenge.iid_event_all
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 15: finite iid product, event and coupon probability bound (iid_misses)'
+    lean: CollinearChallenge.iid_misses
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 15: finite iid product, event and coupon probability bound (coupon_failure)'
+    lean: CollinearChallenge.coupon_failure
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 15: finite iid product, event and coupon probability bound (ref_prob_total)'
+    lean: CollinearChallenge.ref_prob_total
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 14: literal saturation certificate (ref_prob_unanimous)'
+    lean: CollinearChallenge.ref_prob_unanimous
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 14: literal saturation certificate (posterior_cap)'
+    lean: CollinearChallenge.posterior_cap
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 14: literal saturation certificate (posterior_unanimous)'
+    lean: CollinearChallenge.posterior_unanimous
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 14: literal saturation certificate (col_posterior_total)'
+    lean: CollinearChallenge.col_posterior_total
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 14: literal saturation certificate (flat_column_at)'
+    lean: CollinearChallenge.flat_column_at
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 14: literal saturation certificate (full_database_cap)'
+    lean: CollinearChallenge.full_database_cap
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 14: literal saturation certificate (covered_saturates)'
+    lean: CollinearChallenge.covered_saturates
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 15: finite iid product, event and coupon probability bound (unanimous_block_mass)'
+    lean: CollinearChallenge.unanimous_block_mass
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 15: finite iid product, event and coupon probability bound (reference_sample_total)'
+    lean: CollinearChallenge.reference_sample_total
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 15: finite iid product, event and coupon probability bound (uncovered_probability)'
+    lean: CollinearChallenge.uncovered_probability
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 15: finite iid product, event and coupon probability bound (saturation_probability)'
+    lean: CollinearChallenge.saturation_probability
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 16: unconditional event-risk lower bound (conditional_read_total)'
+    lean: CollinearChallenge.conditional_read_total
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 16: unconditional event-risk lower bound (joint_reference_marginal)'
+    lean: CollinearChallenge.joint_reference_marginal
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 17: unconditional positional joint Bayes bound (joint_read_total)'
+    lean: CollinearChallenge.joint_read_total
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 16: unconditional event-risk lower bound (decision_event_lower)'
+    lean: CollinearChallenge.decision_event_lower
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 16: unconditional event-risk lower bound (tied_saturation_risk)'
+    lean: CollinearChallenge.tied_saturation_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 17: unconditional positional joint Bayes bound (joint_read_product)'
+    lean: CollinearChallenge.joint_read_product
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 17: unconditional positional joint Bayes bound (site_envelope_certificate)'
+    lean: CollinearChallenge.site_envelope_certificate
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 17: unconditional positional joint Bayes bound (site_envelope_total)'
+    lean: CollinearChallenge.site_envelope_total
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 17: unconditional positional joint Bayes bound (product_envelope)'
+    lean: CollinearChallenge.product_envelope
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 17: unconditional positional joint Bayes bound (sample_envelope_certificate)'
+    lean: CollinearChallenge.sample_envelope_certificate
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 17: unconditional positional joint Bayes bound (sample_envelope_total)'
+    lean: CollinearChallenge.sample_envelope_total
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 17: unconditional positional joint Bayes bound (unconditional_bayes_bound)'
+    lean: CollinearChallenge.unconditional_bayes_bound
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 18: reference-tip symmetry and database/raw-query information bound (column_swap_identities)'
+    lean: CollinearChallenge.column_swap_identities
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 18: reference-tip symmetry and database/raw-query information bound (alignment_swap_identities)'
+    lean: CollinearChallenge.alignment_swap_identities
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 18: reference-tip symmetry and database/raw-query information bound (flat_column_swap)'
+    lean: CollinearChallenge.flat_column_swap
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 18: reference-tip symmetry and database/raw-query information bound (database_swap)'
+    lean: CollinearChallenge.database_swap
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 18: reference-tip symmetry and database/raw-query information bound (saturation_swap)'
+    lean: CollinearChallenge.saturation_swap
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 18: reference-tip symmetry and database/raw-query information bound (joint_read_swap)'
+    lean: CollinearChallenge.joint_read_swap
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 18: reference-tip symmetry and database/raw-query information bound (invariant_event_risk)'
+    lean: CollinearChallenge.invariant_event_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 18: reference-tip symmetry and database/raw-query information bound (swap_invariant_saturation_risk)'
+    lean: CollinearChallenge.swap_invariant_saturation_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+  - source: 'Theorem 18: reference-tip symmetry and database/raw-query information bound (database_query_risk)'
+    lean: CollinearChallenge.database_query_risk
+    module: Collinear.Solution
+    status: source-reviewed-uncompiled
+    note: No proof holes in canonical or Solution sources; no kernel verification claimed.
+acknowledgements: Lean 4 and Mathlib; classical sparse-DP/chaining, sequence-spectrum, Bayes decision
+  and Bhattacharyya--Chernoff literature.
