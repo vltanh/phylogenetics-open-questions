@@ -31,10 +31,11 @@ From the question directory:
 ```bash
 python checks/verify.py
 python checks/global_verify.py
+python checks/correlation_verify.py
 python checks/source_audit.py
 ```
 
-The second command checks shared definitions, theorem-signature correspondence, proof-hole isolation, local import coverage, and all declared submission targets. It writes `checks/source-audit.json`; it does not invoke Lean.
+The `source_audit.py` command checks shared definitions, theorem-signature correspondence, proof-hole isolation, local import coverage, and all declared submission targets. It writes `checks/source-audit.json`; it does not invoke Lean.
 
 ## Optional downstream compilation and audit
 
@@ -49,7 +50,9 @@ lake env lean scripts/Audit.lean
 
 Then run the Palomar Comparator against `palomar/NNIParsimony/comparator.json` with the environment's supported invocation. The configuration enables NanoDa for that future run. No undocumented CLI command or service acceptance is assumed here.
 
-The submission's mathematical scope is recursive Fitch scores on actual rooted binary subtrees and their NNI reconnections, plus global comparisons between actual complete character lists. The 37 targets include the derived full score histogram, global cumulative bound/equality, and nonincreasing-weight bound/equality. Character-list matching is an arbitrary bijection, so common taxon labelings are included. Classical Fitch optimality supplies the link to the graph-minimum definition in the paper; it is disclosed as background rather than inserted as an axiom.
+The submission's mathematical scope is recursive Fitch scores on actual rooted binary subtrees and their NNI reconnections, global comparisons between actual complete character lists, and literal endpoint-conditioned trees described by a path with hanging rooted subtrees. The 48 targets include the full score histogram, global cumulative bound/equality, nonincreasing-weight bound/equality, and a concrete sharp cherry-recognition statistic. Character-list matching is an arbitrary bijection, so common taxon labelings are included. Classical Fitch optimality supplies the link to the graph-minimum definition in the paper; it is disclosed as background rather than inserted as an axiom.
+
+Qian–Wu–Xie's prior cumulative injectivity and cherry-minor reconstruction are cited background, not newly claimed results. Combining their injectivity with the global equality criterion gives a sharp global uniqueness corollary outside this standalone target list. The structural Lean development is Partial. The new endpoint targets do not assume their theorem: they give an alternative quantitative count-only derivation of cherry recognition, already known from their paired-VC-dimension criterion.
 
 ## Review notes
 

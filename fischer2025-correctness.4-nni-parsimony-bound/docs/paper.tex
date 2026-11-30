@@ -16,6 +16,8 @@
 \date{29 November 2026}
 \begin{document}
 \maketitle
+\noindent\textbf{Catalogue result: Claimed.} The original NNI-bound question is settled by a sharp threshold. The broader global exact-score question remains open.
+
 \begin{abstract}
 For a binary phylogenetic tree $T$, let $A_k(T)$ contain every binary character
 with parsimony score $k$ on $T$, once each. We prove that $T$ has strictly smaller
@@ -35,7 +37,9 @@ source-score weights also give global weak optimality, with a complete equality
 criterion at their positive weight drops. The proof derives score distributions
 and local differences from
 the Fitch recursion, then compares adjacent coefficients of weighted
-independence polynomials of path forests. The accompanying Lean development
+independence polynomials of path forests. A two-leaf signed generating function
+also identifies every cherry from cumulative data when $n\geq2k+3$; this cutoff
+is sharp for that statistic. The accompanying Lean development
 is a source-reviewed, uncompiled draft; no kernel-checking claim is made.
 \end{abstract}
 
@@ -422,13 +426,143 @@ then gives the stated characterization.
 \end{proof}
 
 These results separate two issues in reconstruction from cumulative
-alignments: global optimization is automatic, whereas uniqueness is
-exactly injectivity of $T\mapsto A_{\leq k}(T)$. The recent exact-layer
-injectivity theorem of Wilde and Fischer~\cite{WildeFischer2026}, valid
-for $n\geq2k+3$, concerns $A_k$ itself; it does not by itself imply the
-corresponding assertion for a union of score layers. In particular,
-strict NNI comparison cannot be substituted for this missing global
-injectivity step.
+alignments: global optimization follows from score symmetry, whereas
+uniqueness is exactly injectivity of $T\mapsto A_{\leq k}(T)$.
+Qian, Wu, and Xie~\cite[Theorem~1.2]{QianWuXie} have proved this
+injectivity for $n\geq2k+5$, even for phylogenetic trees that need not be
+binary. Combining their result with Theorem~\ref{thm:global} gives unique
+global maximum-parsimony recovery among binary competitors at that bound;
+the tie family in Theorem~\ref{thm:cumulative} makes it sharp for $k\geq2$.
+This is a cited mathematical consequence: the Qian--Wu--Xie structural
+theorem is not re-formalized or assumed in the standalone Lean targets.
+Its cumulative conclusion is distinct from the exact-layer injectivity
+theorem of Wilde and Fischer~\cite{WildeFischer2026}.
+
+\section{A sharp cumulative statistic for recognizing cherries}
+Qian, Wu, and Xie~\cite[Theorem~3.12]{QianWuXie} already recognize
+cherries from cumulative split systems at $n\geq2k+3$, using paired VC
+dimension, and discuss efficient implementation in their Section~7.
+Here we give an explicit pairwise count and its exact generating function
+for binary trees. The general cherry-recognition conclusion and its
+leaf-number regime are therefore not claimed as new.
+
+Fix two distinct leaves $a,b$ in a binary tree. The internal vertices on
+their path each have one rooted subtree hanging off the path. Write these
+subtrees as $B_1,\ldots,B_r$, with leaf counts $n_1,\ldots,n_r\geq1$.
+Thus $r\geq1$, $n=2+\sum_i n_i$, and $r=1$ exactly when $a,b$ form a
+cherry. This is a concrete description of the tree rooted at an endpoint
+edge: successive Fitch joins attach the $B_i$ between the two distinguished
+leaf states. Put
+\[
+ S_{ab}(x)=\sum_f(-1)^{f(a)+f(b)}x^{\ell(f,T)},\qquad
+ C_k(a,b)=\sum_{f\in A_{\leq k}(T)}(-1)^{f(a)+f(b)}.
+\]
+The latter statistic is the number of matching entries minus the number
+of differing entries in the two alignment rows. It is determined by the
+given cumulative alignment without access to $T$.
+
+\begin{lemma}[Literal endpoint generating function]\label{lem:correlation}
+For the concrete two-endpoint tree described above,
+\begin{equation}\label{eq:correlation}
+ S_{ab}(x)=2(1-x)\prod_{i=1}^r P_{n_i-1}(x),\qquad
+ C_k(a,b)=2\coeff{k}{\prod_{i=1}^r P_{n_i-1}(x)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Condition the state of the endpoint $b$ to be $0$ or $1$, while enumerating
+every other leaf assignment. Subtract the two corresponding root-profile
+vectors. Initially their difference is $(1,-1,0)$. Suppose it is
+$(H,-H,0)$ before a hanging subtree is attached. By
+Lemma~\ref{lem:profiles}, that subtree has profile
+$(F_{n_i},F_{n_i},2xF_{n_i-1})$. The Fitch mixing rule sends the difference
+to
+\[
+ (F_{n_i}+2xF_{n_i-1})(H,-H,0)
+   =P_{n_i-1}(H,-H,0).
+\]
+After all attachments it is therefore $(H,-H,0)$ with
+$H=\prod_iP_{n_i-1}$. Attaching endpoint $a$ and taking the signed sum
+over its two states gives $2(1-x)H$. Summing coefficients through $k$
+telescopes to $2[x^k]H$. These calculations concern the actual conditioned
+Fitch lists, so no distribution identity is assumed.
+\end{proof}
+
+\begin{lemma}[Inserting separator vertices]\label{lem:separator}
+Let $m_1,\ldots,m_r\geq0$, $r\geq1$, and
+$N=\sum_i m_i+r-1$. Then, coefficientwise,
+\[
+ \prod_iP_{m_i}\ \leq\ P_N.
+\]
+If $r\geq2$, $k\geq1$, and $2k\leq N$, the inequality between their
+coefficients of $x^k$ is strict.
+\end{lemma}
+\begin{proof}
+The identity
+\begin{equation}\label{eq:separator}
+ P_{a+b+1}=P_aP_b+2xP_{\max(a-1,0)}P_{\max(b-1,0)}
+\end{equation}
+holds for every $a,b\geq0$, including empty end paths. It follows from the
+Fibonacci addition identity, or by conditioning on the new separator
+vertex. Repeated insertion of separator vertices proves the coefficientwise
+bound, since all coefficients are nonnegative.
+
+For strictness, separate the first component from the remaining ones and
+write $a=m_1$ and $b=\sum_{i\geq2}m_i+r-2$, so $N=a+b+1$.
+The remaining product is coefficientwise at most $P_b$. The coefficient
+of $x^k$ in the correction term of~\eqref{eq:separator} is positive
+precisely when
+\[
+ k-1\leq\lfloor a/2\rfloor+\lfloor b/2\rfloor,
+\]
+by Lemma~\ref{lem:support}. The assumption $2k\leq a+b+1$ implies this
+inequality, including the cases $a=0$ or $b=0$.
+\end{proof}
+
+\begin{theorem}[Sharp cherry recognition by cumulative correlation]
+\label{thm:cherry}
+Every pair of distinct leaves satisfies
+\[
+ C_k(a,b)\leq2\coeff{k}{P_{n-3}}
+   =2^{k+1}\binom{n-2-k}{k}.
+\]
+For $k\geq1$ and $n\geq2k+3$, equality holds exactly for the cherries
+of $T$. This uniform cutoff for the statistic is sharp for $k\geq2$:
+at $n=2k+2$, a noncherry pair can attain the same value as a cherry.
+\end{theorem}
+\begin{proof}
+Set $m_i=n_i-1$. Then
+\[
+ N=\sum_i(n_i-1)+r-1=\sum_i n_i-1=n-3.
+\]
+Apply Lemmas~\ref{lem:correlation} and~\ref{lem:separator}. For a cherry
+there is a single component, so equality holds. For a noncherry $r\geq2$;
+the condition $n\geq2k+3$ is exactly $N\geq2k$, giving strict inequality.
+
+For sharpness, use two hanging subtrees with $2$ and $2k-2$ leaves,
+respectively. Their endpoints form a noncherry pair and the whole tree has
+$2k+2$ leaves. Its product is $P_1P_{2k-3}$. The separator identity gives
+\[
+ P_{2k-1}-P_1P_{2k-3}=2xP_{2k-4}.
+\]
+The right-hand side has degree $k-1$, so its $x^k$ coefficient is zero.
+The two subtree shapes can be chosen as a cherry and a caterpillar for
+every $k\geq2$.
+\end{proof}
+
+Given the explicit complete cumulative alignment, compute all pairwise
+matching-minus-differing counts and retain the pairs attaining
+$2^{k+1}\binom{n-2-k}{k}$. Theorem~\ref{thm:cherry} proves that this finds
+exactly the cherries when $n\geq2k+3$. It requires
+$O(n^2|A_{\leq k}(T)|)$ elementary additions and $O(n^2)$ counters.
+The accompanying \texttt{checks/cherries.py} implements this operation.
+The running time is measured in the size of the supplied alignment;
+the complete alignment itself can be large.
+
+This supplies a concrete counting step for reconstruction. The separate
+research checkpoint records an independently rediscovered structural route
+and its subsequent retirement after locating the prior Qian--Wu--Xie
+theorems. Their cherry-minor reconstruction is not assumed by
+Theorem~\ref{thm:cherry} or by the submitted Lean targets.
 
 \section{Computation, formal correspondence, and scope}
 The generating function supplies an exact comparison using only four
@@ -450,15 +584,22 @@ the bijection induced by a common taxon labeling. It derives the complete
 score polynomial from the proved root profile, then applies the finite
 rearrangement argument; equidistribution is not assumed at the tree-level
 targets.
+The correlation module conditions two literal endpoint states in a concrete
+list of rooted subtrees along their path. It proves the signed profile
+recursion, the separator comparison, and the exact equality
+between the path span and $n-3$. Its cherry target is the equivalent
+statement that equality holds exactly when this branch list has length one.
+It uses no unproved cherry-recognition or reconstruction interface.
 The identification of recursive Fitch scores with the minimum-over-
 extensions graph definition is the classical background theorem cited
 above; the draft does not formalize that graph theorem separately.
 
-\begin{center}\small
-\begin{tabular}{p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}}
+{\small
+\begin{longtable}{p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}}
 \toprule
 Paper result & Lean declaration(s) in \texttt{NNIParsimony}\\
 \midrule
+\endhead
 Lemma~\ref{lem:profiles} & \texttt{tree\_profile}, \texttt{fib\_as\_path}\\
 Lemma~\ref{lem:gap} & \texttt{nni\_gap\_paths}, \texttt{nni\_gap\_coefficient}\\
 Lemma~\ref{lem:path} & \texttt{path\_coeff}, \texttt{path\_ratio}, \texttt{path\_coeff\_increasing}, \texttt{path\_coeff\_boundary\_decreasing}\\
@@ -471,20 +612,25 @@ Lemma~\ref{lem:distribution} & \texttt{tree\_score\_generating}, \texttt{tree\_s
 Lemma~\ref{lem:rearrangement} & \texttt{finite\_cumulative\_gap\_bound}, \texttt{finite\_cumulative\_eq\_zero\_iff}\\
 Theorem~\ref{thm:global} & \texttt{global\_cumulative\_gap\_bound}, \texttt{global\_cumulative\_nonnegative}, \texttt{global\_cumulative\_eq\_zero\_iff}\\
 Theorem~\ref{thm:weighted} & \texttt{weight\_layer\_decomposition}, \texttt{finite\_weighted\_decomposition}, \texttt{global\_weighted\_nonnegative}, \texttt{global\_weighted\_eq\_zero\_iff}\\
+Lemma~\ref{lem:correlation} & \texttt{spine\_profile\_difference}, \texttt{endpoint\_correlation\_formula}, \texttt{endpoint\_cumulative\_formula}\\
+Lemma~\ref{lem:separator} & \texttt{path\_separator}, \texttt{forest\_separated\_upper}, \texttt{forest\_separated\_strict}\\
+Theorem~\ref{thm:cherry} & \texttt{endpoint\_cumulative\_upper}, \texttt{correlation\_span\_leaves}, \texttt{endpoint\_cherry\_leaf\_threshold}, \texttt{endpoint\_sharp\_family\_size}, \texttt{endpoint\_sharp\_family\_tie}\\
 \bottomrule
-\end{tabular}
-\end{center}
+\end{longtable}
+}
 
-Independent exact checks cover all $81$ root-set configurations,
-$1{,}120$ four-branch shape combinations with at most eleven total leaves
-($1{,}644{,}048$ leaf assignments), $511$ small path-deletion graphs,
-$7{,}337$ forest partitions, $10{,}358$ four-branch size patterns, and
-both boundary constructions for $2\leq k\leq200$. These finite checks
-supplement the uniform proofs. They are not a substitute for them.
-A separate global checker enumerates all $124$ labeled unrooted binary
-trees for $3\leq n\leq6$, checking all $11{,}260$ ordered tree pairs,
-$56{,}064$ cumulative comparisons, and $89{,}138$ monotone-weight comparisons,
-including their quantitative bounds and exact equality criteria.
+Independent local checks cover all $81$ root-set configurations and
+$1{,}120$ four-branch shape combinations through eleven leaves
+($1{,}644{,}048$ assignments), $511$ path-deletion graphs, $7{,}337$ forests,
+$10{,}358$ size patterns, and both boundary families for $2\leq k\leq200$.
+Global checks cover all $124$ labeled trees with three through six leaves,
+$11{,}260$ ordered pairs, $56{,}064$ cumulative comparisons, and $89{,}138$
+weighted comparisons. The correlation checker covers all $1{,}069$ trees
+with three through seven leaves: $21{,}591$ endpoint polynomials,
+$41{,}415$ cherry tests, and $2{,}010$ complete-alignment recoveries. It also
+checks $18{,}459$ size partitions through 28 branch leaves
+($257{,}330$ coefficient comparisons) and its boundary family for
+$2\leq k\leq200$. These finite checks supplement the uniform proofs.
 
 The draft Lean sources contain no proof holes outside the deliberate
 Palomar Challenge placeholders and use no added axioms. Agents reviewed
@@ -495,8 +641,9 @@ this status. No human line-by-line review is claimed.
 
 The main open direction remains global maximum-parsimony reconstruction
 from the exact-score alignment $A_k(T)$. For cumulative alignments, global
-weak optimality is settled here and global uniqueness reduces to cumulative
-injectivity. Arbitrary empirical alignments need not obey these criteria;
+weak optimality is proved here, while sharp global uniqueness follows by
+combining it with the cited cumulative injectivity theorem. The standalone
+structural Lean formalization remains incomplete. Arbitrary empirical alignments need not obey these criteria;
 the weighted extension requires weights determined by the source score
 and nonincreasing in that score.
 
@@ -530,5 +677,10 @@ A Complete Characterization of Pairs of Binary Phylogenetic Trees with
 Identical $A_k$-Alignments.
 \emph{Annals of Combinatorics} (2026).
 \href{https://doi.org/10.1007/s00026-026-00848-4}{doi:10.1007/s00026-026-00848-4}.
+\bibitem{QianWuXie}
+C.~Qian, Y.~Wu, and M.~Xie.
+Phylogenetic tree reconstruction from split systems of bounded parsimony scores.
+Author manuscript, accessed 29 November 2026.
+\href{https://math.sjtu.edu.cn/faculty/ykwu/data/Paper/split202507.pdf}{Primary author PDF}.
 \end{thebibliography}
 \end{document}

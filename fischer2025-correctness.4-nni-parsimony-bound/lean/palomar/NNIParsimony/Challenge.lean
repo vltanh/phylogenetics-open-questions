@@ -148,6 +148,26 @@ def thresholdCrossings {α : Type*} [Fintype α] (f g : α → ℕ) (k : ℕ) : 
 noncomputable def weightedGap {α : Type*} [Fintype α] (f g : α → ℕ) (w : ℕ → ℝ) : ℝ :=
   ∑ i, w (f i) * ((g i : ℝ) - (f i : ℝ))
 
+def spineOutcomes : List BTree → Shade → List Outcome
+  | [], s => [⟨s, 0⟩]
+  | b :: bs, s => (outcomes b).flatMap fun a =>
+      (spineOutcomes bs s).map (joinOutcome a)
+
+def endpointGenerating (bs : List BTree) (s t : Shade) : Poly :=
+  ((spineOutcomes bs t).map fun o =>
+    Polynomial.X ^ (joinOutcome ⟨s, 0⟩ o).score).sum
+
+/-- Each literal assignment contributes +1 for equal endpoint states and -1
+for different endpoint states, at its actual Fitch-score exponent. -/
+def endpointCorrelation (bs : List BTree) : Poly :=
+  endpointGenerating bs .zero .zero + endpointGenerating bs .one .one -
+  endpointGenerating bs .zero .one - endpointGenerating bs .one .zero
+
+def correlationSizes (bs : List BTree) : List ℕ :=
+  bs.map (fun b => b.leaves - 1)
+
+def separatedSpan (ns : List ℕ) : ℕ := ns.sum + ns.length - 1
+
 end NNIParsimony
 -- END SHARED DEFINITIONS
 
@@ -364,6 +384,77 @@ theorem global_weighted_eq_zero_iff (t u : BTree) (hn : t.leaves = u.leaves)
     weightedGap (characterScore t) (fun i => characterScore u (e i)) w = 0 ↔
       ∀ k < t.leaves, w (k + 1) < w k →
         ∀ i, characterScore t i ≤ k ↔ characterScore u (e i) ≤ k := by
+  sorry
+
+/-- Lemma 6.1: actual endpoint-conditioned Fitch profiles. Deliberate Challenge placeholder. -/
+theorem spine_profile_difference (bs : List BTree) :
+    (profile (spineOutcomes bs .zero)).zero -
+        (profile (spineOutcomes bs .one)).zero = forestPoly (correlationSizes bs) ∧
+    (profile (spineOutcomes bs .zero)).one -
+        (profile (spineOutcomes bs .one)).one = -forestPoly (correlationSizes bs) ∧
+    (profile (spineOutcomes bs .zero)).both -
+        (profile (spineOutcomes bs .one)).both = 0 := by
+  sorry
+
+/-- Lemma 6.1: signed endpoint generating function. Deliberate Challenge placeholder. -/
+theorem endpoint_correlation_formula (bs : List BTree) :
+    endpointCorrelation bs = 2 * (1 - X) * forestPoly (correlationSizes bs) := by
+  sorry
+
+/-- Lemma 6.1: exact cumulative two-leaf statistic. Deliberate Challenge placeholder. -/
+theorem endpoint_cumulative_formula (bs : List BTree) (k : ℕ) :
+    (∑ j ∈ Finset.range (k + 1), (endpointCorrelation bs).coeff j) =
+      2 * (forestPoly (correlationSizes bs)).coeff k := by
+  sorry
+
+/-- Lemma 6.2: path separator identity. Deliberate Challenge placeholder. -/
+theorem path_separator (a b : ℕ) :
+    pathPoly (a + b + 1) = pathPoly a * pathPoly b +
+      2 * X * (pathPoly (a - 1) * pathPoly (b - 1)) := by
+  sorry
+
+/-- Lemma 6.2: coefficientwise domination by one path. Deliberate Challenge placeholder. -/
+theorem forest_separated_upper (ns : List ℕ) (k : ℕ) :
+    (forestPoly ns).coeff k ≤ (pathPoly (separatedSpan ns)).coeff k := by
+  sorry
+
+/-- Lemma 6.2: strict coefficient domination at the cutoff. Deliberate Challenge placeholder. -/
+theorem forest_separated_strict (a b : ℕ) (ns : List ℕ) (k : ℕ)
+    (hk : 1 ≤ k) (hn : 2 * k ≤ separatedSpan (a :: b :: ns)) :
+    (forestPoly (a :: b :: ns)).coeff k <
+      (pathPoly (separatedSpan (a :: b :: ns))).coeff k := by
+  sorry
+
+/-- Theorem 6.3: universal upper bound for the two-leaf statistic. Deliberate Challenge placeholder. -/
+theorem endpoint_cumulative_upper (bs : List BTree) (k : ℕ) :
+    (∑ j ∈ Finset.range (k + 1), (endpointCorrelation bs).coeff j) ≤
+      2 * (pathPoly (separatedSpan (correlationSizes bs))).coeff k := by
+  sorry
+
+/-- Theorem 6.3: exact leaf-count correspondence. Deliberate Challenge placeholder. -/
+theorem correlation_span_leaves (bs : List BTree) (hbs : bs ≠ []) :
+    separatedSpan (correlationSizes bs) + 3 = 2 + (bs.map BTree.leaves).sum := by
+  sorry
+
+/-- Theorem 6.3: cherry recognition at n >= 2k+3. Deliberate Challenge placeholder. -/
+theorem endpoint_cherry_leaf_threshold (bs : List BTree) (hbs : bs ≠ [])
+    (k : ℕ) (hk : 1 ≤ k) (hn : 2 * k + 3 ≤ 2 + (bs.map BTree.leaves).sum) :
+    (∑ j ∈ Finset.range (k + 1), (endpointCorrelation bs).coeff j) =
+        2 * (pathPoly ((bs.map BTree.leaves).sum - 1)).coeff k ↔
+      bs.length = 1 := by
+  sorry
+
+/-- Theorem 6.3: noncherry tie family has n=2k+2 leaves. Deliberate Challenge placeholder. -/
+theorem endpoint_sharp_family_size (j : ℕ) :
+    2 + ([cherry, caterpillar (2 * j + 1)].map BTree.leaves).sum =
+      2 * (j + 2) + 2 := by
+  sorry
+
+/-- Theorem 6.3: explicit noncherry ties at the boundary. Deliberate Challenge placeholder. -/
+theorem endpoint_sharp_family_tie (j : ℕ) :
+    (∑ k ∈ Finset.range (j + 3),
+      (endpointCorrelation [cherry, caterpillar (2 * j + 1)]).coeff k) =
+      2 * (pathPoly (2 * j + 3)).coeff (j + 2) := by
   sorry
 
 end NNIParsimonyChallenge

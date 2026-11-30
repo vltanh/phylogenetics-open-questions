@@ -148,5 +148,25 @@ def thresholdCrossings {α : Type*} [Fintype α] (f g : α → ℕ) (k : ℕ) : 
 noncomputable def weightedGap {α : Type*} [Fintype α] (f g : α → ℕ) (w : ℕ → ℝ) : ℝ :=
   ∑ i, w (f i) * ((g i : ℝ) - (f i : ℝ))
 
+def spineOutcomes : List BTree → Shade → List Outcome
+  | [], s => [⟨s, 0⟩]
+  | b :: bs, s => (outcomes b).flatMap fun a =>
+      (spineOutcomes bs s).map (joinOutcome a)
+
+def endpointGenerating (bs : List BTree) (s t : Shade) : Poly :=
+  ((spineOutcomes bs t).map fun o =>
+    Polynomial.X ^ (joinOutcome ⟨s, 0⟩ o).score).sum
+
+/-- Each literal assignment contributes +1 for equal endpoint states and -1
+for different endpoint states, at its actual Fitch-score exponent. -/
+def endpointCorrelation (bs : List BTree) : Poly :=
+  endpointGenerating bs .zero .zero + endpointGenerating bs .one .one -
+  endpointGenerating bs .zero .one - endpointGenerating bs .one .zero
+
+def correlationSizes (bs : List BTree) : List ℕ :=
+  bs.map (fun b => b.leaves - 1)
+
+def separatedSpan (ns : List ℕ) : ℕ := ns.sum + ns.length - 1
+
 end NNIParsimony
 -- END SHARED DEFINITIONS

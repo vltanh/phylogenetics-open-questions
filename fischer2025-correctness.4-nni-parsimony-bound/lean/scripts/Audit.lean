@@ -39,3 +39,14 @@ import NNIParsimony.Solution
 #print axioms NNIParsimonyChallenge.finite_weighted_decomposition
 #print axioms NNIParsimonyChallenge.global_weighted_nonnegative
 #print axioms NNIParsimonyChallenge.global_weighted_eq_zero_iff
+#print axioms NNIParsimonyChallenge.spine_profile_difference
+#print axioms NNIParsimonyChallenge.endpoint_correlation_formula
+#print axioms NNIParsimonyChallenge.endpoint_cumulative_formula
+#print axioms NNIParsimonyChallenge.path_separator
+#print axioms NNIParsimonyChallenge.forest_separated_upper
+#print axioms NNIParsimonyChallenge.forest_separated_strict
+#print axioms NNIParsimonyChallenge.endpoint_cumulative_upper
+#print axioms NNIParsimonyChallenge.correlation_span_leaves
+#print axioms NNIParsimonyChallenge.endpoint_cherry_leaf_threshold
+#print axioms NNIParsimonyChallenge.endpoint_sharp_family_size
+#print axioms NNIParsimonyChallenge.endpoint_sharp_family_tie

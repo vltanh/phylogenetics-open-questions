@@ -1,16 +1,25 @@
-# Candidate route to sharp global cumulative uniqueness
+# Retired structural checkpoint: cumulative injectivity is prior work
 
-**Status:** a proposed mathematical proof, kept outside the paper's claimed
-formal results and outside the Palomar target list. The concrete graph lemmas
-below have not been formalized in Lean. The independent checks are finite
-evidence, not a proof for arbitrary trees. This checkpoint records the route so
-that further work can resume without repeating the search.
+**Status: retired as prior work.** On 29 November 2026, a deeper primary-source
+check located Qian, Wu, and Xie, [*Phylogenetic tree reconstruction from split
+systems of bounded parsimony scores*](https://math.sjtu.edu.cn/faculty/ykwu/data/Paper/split202507.pdf).
+Their Theorem 1.2 already proves cumulative `2k+5` injectivity; Theorem 1.3
+proves the `n>=9` cherry-minor reconstruction below, and Theorem 3.12
+recognizes cherries at `n>=2k+3`. Their results also cover nonbinary trees.
+The independent route below is archived and must not be presented as new.
 
-## Candidate statement
+**Standalone structural Lean formalization: Partial.** The graph lemmas
+below remain outside the Palomar target list and are not encoded as
+assumptions. The global weak theorem combined with the cited prior
+injectivity yields sharp global cumulative uniqueness mathematically;
+the current standalone Lean bundle does not prove that structural corollary.
+The finite checks are supporting evidence, not proofs for arbitrary trees.
+
+## Archived statement, now attributed to Qian–Wu–Xie
 
 For binary phylogenetic trees on the same `n` labelled taxa and `k ≥ 1`, the
 complete cumulative alignment `A≤k(T)` determines `T` whenever `n ≥ 2k+5`.
-Combined with the paper's global gap and tie theorem, this would imply unique
+Combined with the paper's global gap and tie theorem, this implies unique
 global maximum-parsimony recovery at that bound. The NNI tie family in the
 paper, with incident sizes `(2,2,2,2k−2)`, makes the uniform threshold sharp for
 `k ≥ 2`: it has `n=2k+4` and, by the proved equality criterion, identical
@@ -97,7 +106,7 @@ leaves contains an unmarked cherry. After expanding marked leaves back into
 two-leaf cherries, each of the four blocks has at most two original leaves.
 Thus distinct original trees would have `n ≤ 8`, proving the proposed lemma.
 
-## 4. Induction and the remaining work
+## 4. Archived induction and the formalization boundary
 
 Induct on `k`. For `k=1`, the cumulative alignment contains exactly the two
 constant characters and the displayed split characters, so Buneman's split
@@ -106,14 +115,16 @@ the common cherry set. Section 2 reduces each common-cherry deletion to
 `n−2≥2(k−1)+5`, so induction gives identical restrictions for all those
 deletions. Since `n≥9`, Section 3 reconstructs the full tree.
 
-The outstanding work is to encode labelled unrooted binary trees, their
+The outstanding standalone formalization work would encode labelled unrooted binary trees, their
 restrictions, edge attachments and parity paths, and prove these structural
 lemmas in the same concrete representation as the Fitch scores. The current
 Lean project contains actual rooted Fitch recursion and an arbitrary common
 character-position bijection, but none of those graph operations. Adding them
 as unproved interface fields would not close the gap. The current paper and
-Palomar bundle therefore claim the global weak theorem and its exact tie
-criterion, not this proposed uniform strictness theorem.
+Palomar bundle therefore claims the global weak theorem and its exact tie
+criterion, not a new structural uniform strictness theorem. Since the latter
+is already established in the literature, this route is not an active search
+for a new mathematical solution.
 
 ## Finite checks
 
@@ -137,12 +148,14 @@ seven and eight leaves, and none among the 135,135 labelled nine-leaf trees.
   techniques. A claim about cumulative alignment injectivity needs its own
   argument; exact-layer injectivity alone does not supply it.
 
-The current source search did not locate the proposed cumulative statement.
-This is a bounded literature screen, not an assurance of priority.
+The initial keyword search did not locate the cumulative statement. That
+negative result was superseded by the Qian–Wu–Xie manuscript found through
+Wilde–Fischer reference 20. This correction prevents reuse of the earlier
+novelty assessment.
 
 ## Independent mathematical review
 
-A second research agent independently checked the argument on 30 November 2026
+A second research agent independently checked the argument on 29 November 2026
 and found no mathematical counterexample or missing case in the stated route.
 The parity adjustment preserves both designated leaves: each odd side of an
 internal separating edge has at least three leaves, so the discarded leaf can
@@ -163,8 +176,32 @@ would have only four leaves, contradicting the lower bound. This also checks
 the two-marked-leaf case: both remaining blocks would be unmarked singletons.
 
 This review is mathematical source review, not kernel verification or a
-substitute for the missing concrete Lean structural development. Additional
-primary-source searches for cumulative/at-most-k/up-to-k global reconstruction,
-`2k+5`, and cherry-deletion reconstruction found no prior source stating the
-proposed cutoff; the established parity-path, cherry-reduction, and attachment
-techniques in Wilde–Fischer (2026) should continue to be credited.
+substitute for the missing concrete Lean structural development. The
+initial primary-source screen was superseded as explained above. The
+parity-path, cherry-reduction, and attachment techniques in Wilde–Fischer
+(2026), and the complete Qian–Wu–Xie theorems, must be credited.
+
+## Bounded continuation and concrete replacement
+
+The feasibility pass examined a labelled-tree restriction route. The existing
+model has rooted shapes and literal Fitch lists, but no labelled restriction,
+quartet, split, or attachment operations. Closing the entire structural proof
+would require those developments; interface fields would only assume them.
+
+The pass instead completed `lean/NNIParsimony/Correlation.lean`. For a path
+with hanging rooted branches of sizes `n_i`, it derives the exact signed
+polynomial `2(1-x) product_i P_(n_i-1)` from endpoint-conditioned Fitch
+enumeration. Summing through score `k` gives
+`2[x^k] product_i P_(n_i-1)`. Inserting separator vertices proves that exactly
+one hanging branch attains the cherry value when `n>=2k+3`; a two-branch
+family ties at `n=2k+2`. The exact total-leaf-count identity is a formal target.
+This is a quantitative count-only algorithm for the known cherry-recognition
+conclusion, without an assumed graph lemma.
+
+`checks/cherries.py` implements the recovery step on a supplied complete
+cumulative alignment. The checker verifies 21,591 endpoint polynomials and
+41,415 cherry-statistic cases on all 1,069 labelled trees through seven
+leaves, and performs 2,010 complete-alignment recoveries. It also checks
+18,459 branch-size partitions and 199 sharp boundary cases. This concrete
+extension is included in the paper and Palomar targets; the archived global
+structural proof is not.

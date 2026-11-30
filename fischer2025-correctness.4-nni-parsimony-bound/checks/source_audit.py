@@ -99,8 +99,14 @@ def main():
         "nanoda_run": False,
         "kernel_axiom_audit_run": False,
         "research_checkpoint": {"file": "RESEARCH_CHECKPOINT.md",
+                                "status": "retired mathematical rediscovery; Qian-Wu-Xie prior art",
                                 "included_in_paper_or_palomar_claims": False,
                                 "concrete_structural_lean_proof": False},
+        "correlation_extension": {"module": "NNIParsimony.Correlation",
+                                  "literal_endpoint_fitch_enumeration": True,
+                                  "new_unproved_structural_interface": False,
+                                  "targets": 11,
+                                  "recognition_conclusion_attributed_to_prior_work": True},
         "source_sha256": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                           for p in files},
     }

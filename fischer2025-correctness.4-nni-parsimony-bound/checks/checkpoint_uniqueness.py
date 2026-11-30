@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Finite checks for RESEARCH_CHECKPOINT.md, not a Lean verification.
 
-The uniform candidate proof is separate from the submitted paper targets.
-These computations exercise its two graph lemmas and its score reduction.
+The archived proof is a rediscovery of Qian-Wu-Xie prior work, separate from
+the submitted targets. These computations exercise its graph lemmas and
+score reduction without claiming them as new results.
 """
 from collections import Counter, defaultdict
 from itertools import combinations
