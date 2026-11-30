@@ -10,6 +10,12 @@ def EqualPair (r : Root) (i j : Outcome) : Prop := rootClass r i = rootClass r j
 def GreaterPair (r : Root) (i j : Outcome) : Prop :=
   classArrow (rootShape r) (rootClass r i) (rootClass r j) = true
 
+instance (r : Root) (i j : Outcome) : Decidable (EqualPair r i j) :=
+  inferInstanceAs (Decidable (rootClass r i = rootClass r j))
+
+instance (r : Root) (i j : Outcome) : Decidable (GreaterPair r i j) :=
+  inferInstanceAs (Decidable (classArrow (rootShape r) (rootClass r i) (rootClass r j) = true))
+
 /-- The three direct reasons a false signature contradicts the true signature. -/
 def Contradiction (r s : Root) : Prop := ∃ i j : Outcome,
   (EqualPair s i j ∧ GreaterPair r i j) ∨

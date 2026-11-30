@@ -1,11 +1,16 @@
 import MarginRooting.Deterministic
 
-open scoped BigOperators
+open scoped BigOperators NNReal
 open MeasureTheory ProbabilityTheory
 
 namespace MarginRooting
 
 variable {Γ : Type*} [MeasurableSpace Γ]
+
+instance (ν : Measure Γ) [IsProbabilityMeasure ν] (m : ℕ) :
+    IsProbabilityMeasure (iidMeasure ν m) := by
+  unfold iidMeasure
+  infer_instance
 
 /-- Hoeffding concentration proved for the actual product measure, using Mathlib's
 bounded-variable lemma and independent-sum theorem. -/
@@ -15,6 +20,9 @@ theorem iid_coordinate_deviation (ν : Measure Γ) [IsProbabilityMeasure ν]
     (iidMeasure ν m).real {w | e ≤ |empiricalMean F m w - populationMean ν F|} ≤
       2 * Real.exp (-2 * (m : ℝ) * e ^ 2) := by
   let μ : Measure (Fin m → Γ) := iidMeasure ν m
+  letI : IsProbabilityMeasure μ := by
+    dsimp [μ]
+    infer_instance
   let a : ℝ := populationMean ν F
   let Y : Fin m → (Fin m → Γ) → ℝ := fun j w => F (w j) - a
   let S : (Fin m → Γ) → ℝ := fun w => ∑ j : Fin m, Y j w
@@ -53,6 +61,8 @@ theorem iid_coordinate_deviation (ν : Measure Γ) [IsProbabilityMeasure ν]
   have hsubset : {w : Fin m → Γ | e ≤ |empiricalMean F m w - a|} ⊆
       {w | (m : ℝ) * e ≤ S w} ∪ {w | (m : ℝ) * e ≤ -S w} := by
     intro w hw
+    change e ≤ |empiricalMean F m w - a| at hw
+    change ((m : ℝ) * e ≤ S w) ∨ ((m : ℝ) * e ≤ -S w)
     rcases le_total 0 (empiricalMean F m w - a) with hpos | hneg
     · rw [abs_of_nonneg hpos] at hw
       left
@@ -115,10 +125,12 @@ theorem iid_root_failure_bound (ν : Measure Γ) [IsProbabilityMeasure ν]
       {w | ∃ z : Q × Outcome,
         e ≤ |empiricalMean (F z.1 z.2) m w - populationMean ν (F z.1 z.2)|} := by
     intro w hw
-    by_contra! hsmall
+    by_contra hsmall
+    change ¬ (∃ z : Q × Outcome,
+      e ≤ |empiricalMean (F z.1 z.2) m w - populationMean ν (F z.1 z.2)|) at hsmall
     have hclose : ∀ q, Close e (populationFrequencies ν F q) (empiricalFrequencies F m w q) := by
       intro q i
-      exact (hsmall (q, i)).le
+      exact (lt_of_not_ge (fun h => hsmall ⟨(q, i), h⟩)).le
     obtain ⟨s, hne, hscore⟩ := hw
     have hstrict := global_unique_minimum hid hne hp hclose he hτ₀ hτg
     exact (not_lt_of_ge hscore) hstrict

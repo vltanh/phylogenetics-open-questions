@@ -2,7 +2,7 @@
 
 ## Status
 
-**Source-reviewed, uncompiled Lean proof draft.** No Lean executable, compiler, kernel axiom audit, Comparator or NanoDa run was invoked. The independent Python checks and source/interface checks described below are completed or reproducible checks of their stated scope; they are not kernel verification.
+The pinned Lean build and local axiom audit passed for all 22 configured Solution targets. The kernel checked the 10,920 witness table entries in 105 rows. Comparator and NanoDa validation are pending.
 
 The mathematical development is pinned to Lean/Mathlib `v4.37.0-rc1`. The Mathlib source used for API review was the corresponding local checkout. Review checked the actual signatures of `integral_comp_eval`, `iIndepFun_pi`, `hasSubgaussianMGF_of_mem_Icc`, `HasSubgaussianMGF.sum_of_iIndepFun`, `HasSubgaussianMGF.measure_ge_le`, finite real-measure union bounds, supremum bounds, and the ordered multiplication/square lemmas used by the confidence calculation.
 

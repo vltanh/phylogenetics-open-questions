@@ -100,7 +100,7 @@ theorem local_unique_minimum {r s : Root} {p f : Outcome → ℝ} {g e τ : ℝ}
     localScore r τ f < localScore s τ f := by
   have hg : 0 ≤ g := by linarith
   have htrue := true_score_le hp hf he hτg
-  have hfalse := false_score_ge hne hp hf hg
+  have hfalse := false_score_ge (τ := τ) hne hp hf hg
   rw [min_eq_right hτg] at hfalse
   linarith
 
@@ -109,7 +109,7 @@ variable {E Q : Type*} [Fintype Q] [Nonempty Q]
 theorem local_le_global (view : E → Q → Root) (τ : ℝ)
     (f : Q → Outcome → ℝ) (r : E) (q : Q) :
     localScore (view r q) τ (f q) ≤ globalScore view τ f r :=
-  Finset.le_sup' _ (Finset.mem_univ q)
+  Finset.le_sup' (fun q => localScore (view r q) τ (f q)) (Finset.mem_univ q)
 
 theorem true_global_score_le {view : E → Q → Root} {r : E}
     {p f : Q → Outcome → ℝ} {g e τ : ℝ}
@@ -143,7 +143,7 @@ theorem global_unique_minimum {view : E → Q → Root} {r s : E}
     globalScore view τ f r < globalScore view τ f s := by
   have hg : 0 ≤ g := by linarith
   have htrue := true_global_score_le hp hf he hτg
-  have hfalse := false_global_score_ge hid hne hp hf hg
+  have hfalse := false_global_score_ge (τ := τ) hid hne hp hf hg
   rw [min_eq_right hτg] at hfalse
   linarith
 

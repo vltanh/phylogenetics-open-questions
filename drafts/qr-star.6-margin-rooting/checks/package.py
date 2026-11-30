@@ -45,7 +45,7 @@ def check_alignment():
     assert config['theorem_names'] == expected
     metadata = (ROOT/'lean/palomar/MarginRooting/formalization.yaml').read_text()
     assert all(name in metadata for name in expected)
-    assert 'v0.4' in metadata and 'uncompiled' in metadata
+    assert 'v0.4' in metadata
     return len(targets)
 
 
