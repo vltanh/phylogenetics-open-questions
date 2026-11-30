@@ -1,5 +1,7 @@
 # Palomar preparation
 
+**Status: Partial.** The exact size is proved for the stated stationary, ascertained binary quartet model. The inaccessible original full text and the unproved strictly finite-edge supremum prevent a claim that the historical question is fully settled.
+
 The project path is `cavender1981.4-filtered-parsimony-calibration/lean`.
 
 Submission components are in `lean/palomar/CavenderCalibration/`:

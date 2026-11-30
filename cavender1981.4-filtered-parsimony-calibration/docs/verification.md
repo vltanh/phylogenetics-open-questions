@@ -1,5 +1,7 @@
 # Verification record
 
+**Status: Partial.** The exact size is proved for the stated stationary, ascertained binary quartet model. The inaccessible original full text and the unproved strictly finite-edge supremum prevent a claim that the historical question is fully settled.
+
 Status: **source-reviewed, uncompiled research draft**.
 
 ## Completed
@@ -42,3 +44,10 @@ validated the metadata against the official v0.4 JSON schema, and built and
 visually inspected all six PDF pages. The final LaTeX log contains no overfull
 boxes or unresolved references. These checks leave the uncompiled status above
 unchanged.
+
+## Explicit status revision
+
+The continuation marks this question **Partial** in the README, manuscript and PR.
+The mathematical statements and Lean source are unchanged. The PDF was rebuilt
+and all rendered pages were inspected after adding the visible status label.
+The archive was regenerated and checked byte-for-byte before publication.

@@ -1,5 +1,7 @@
 # Exact parsimony calibration for heterogeneous binary quartets
 
+**Status: Partial.** The exact size is proved for the stated stationary, ascertained binary quartet model. The inaccessible original full text and the unproved strictly finite-edge supremum prevent a claim that the historical question is fully settled.
+
 **A precise partial answer to `cavender1981.4` (1981).** On a stationary asymmetric
 binary quartet, let every character have its own equilibrium frequency and five
 edge parameters. After removing only constant patterns, the probability that one
