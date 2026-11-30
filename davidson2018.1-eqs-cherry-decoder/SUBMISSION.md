@@ -10,7 +10,7 @@ The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`.
 - Target namespace: `EQSCherryChallenge`
 - Comparator configuration: `palomar/EQSCherry/comparator.json`
 - Metadata: `palomar/EQSCherry/formalization.yaml`
-- Targets: 40; the independent Challenge imports only Mathlib.
+- Targets: 45; the independent Challenge imports only Mathlib.
 - Lean toolchain: `leanprover/lean4:v4.37.0-rc1`
 - Mathlib revision: `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`
 
@@ -20,6 +20,7 @@ The publication integration records immutable repository/archive coordinates sep
 
 ```sh
 python checks/verify.py
+python checks/verify_qmc_guard.py
 python checks/verify_robust.py
 python checks/deep_output.py
 python lean/scripts/sync_challenge_defs.py --check
@@ -51,3 +52,5 @@ Run `python3 checks/build_submission.py` to reproduce the deterministic `submiss
 
 
 The weighted continuation adds 17 targets to the original 23: local margin preservation and minimum-support recovery, global contamination and deletion/insertion consequences, and the explicit equality-margin failure. It also adds `robust_decoder.py` and its exact rational tests. The submission receipt and archive checksums identify the revised source snapshot; the proof status remains source-reviewed and uncompiled.
+
+The QMC closure adds five targets for the actual pair-child projection, literal split-family graft, and complete guarded executions with zero ordinary-oracle calls. The mathematical result is **Claimed** for `davidson2018.1` through its EQS arm. This classification is independent of the unchanged source-reviewed, uncompiled Lean verification status. The separate linear-size encoding arm and unmodified QMC are not claimed.
