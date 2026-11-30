@@ -1,0 +1,380 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,geometry,hyperref}
+\geometry{margin=1in}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}[lemma]{Theorem}
+\newtheorem{corollary}[lemma]{Corollary}
+\newcommand{\NJ}{\operatorname{NJ}}
+\title{Two-source central-leaf stability for neighbor joining\newline
+and a three-source obstruction}
+\author{The-Anh Vu-Le\thanks{Research draft prepared with OpenAI Codex,
+GPT-6 Astra Pro. Mathematical and source-code review by agents; independent
+human review and kernel verification are pending.}}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Kim et al. asked whether two five-taxon topologies forbidden under balanced
+minimum evolution are also excluded by neighbor joining when the added taxon
+is a linear mixture of two original taxa. We prove a stronger set-valued
+statement: whenever the added taxon is the central leaf of a five-taxon NJ
+tree, deleting it gives a minimizing quartet of the original four-taxon
+matrix. The theorem permits all ties in the five-taxon run, arbitrary
+nonadditive source distances, and a common added pendant length. For a unique
+source quartet, it proves the proposed forbidden-topology rule. Four short
+polynomial certificates give the proof. An explicit strict metric shows that
+the conclusion fails for uniform three-source admixture; positive rescaling
+and arbitrary nonnegative pendant extension give an infinite family of such
+examples. The accompanying Lean proof draft states the actual NJ selection
+and reduction rules and matches every numbered result. It has not been
+compiled.
+\end{abstract}
+
+\section{Question and scope}
+
+Neighbor joining (NJ) builds a tree by repeatedly selecting a pair with
+minimum $Q$ value and reducing the distance matrix
+\cite{saitou,studier}. Adding one taxon can change the tree inferred on the
+original taxa, the \emph{rogue taxon} effect. Cueto and Matsen
+\cite{cueto}, Theorem~3.5, obtained restrictions for balanced minimum
+evolution (BME). Kim et al. \cite{kim}, Section~4.1, p.~479, observed the
+corresponding exclusions in simulations of five-taxon NJ under linear
+two-source admixture and asked whether the same rule holds. This is catalogue
+question \texttt{kim2019.1}.
+
+If the original quartet is $12\mid34$, the proposed exclusions are
+$((1,3),5,(2,4))$ and $((1,4),5,(2,3))$. The displayed notation means that
+taxon~5 is the central leaf: it is the only leaf that is not in a cherry.
+Our theorem concerns this position. Rogue behavior with taxon~5 in a cherry
+can still occur.
+
+Zhang et al. \cite{zhang} developed an exact polyhedral analysis of
+five-taxon two-way admixture, proving antecedence of clustering and
+identifying several infeasible cherry orders. Their final discussion leaves
+analysis of source-tree stability as a further direction. We credit that
+work and the earlier clustering-order observations; our central result is
+the source-quartet comparison and its three-parent boundary. The theorem
+is for five taxa. It does not assert stability under arbitrary additional
+taxa or nonlinear admixture models.
+
+\section{Matrices and the actual NJ rule}
+
+Write the six original distances as
+\[
+ S=\begin{pmatrix}
+ 0&a&b&c\\ a&0&d&e\\ b&d&0&f\\ c&e&f&0
+ \end{pmatrix},\qquad
+ A=a+f,\quad B=b+e,\quad C=c+d.
+\]
+The source quartet scores are respectively $A$ for $12\mid34$, $B$ for
+$13\mid24$, and $C$ for $14\mid23$.
+Name the two parents $1,2$, and let $0<t<1$. For a common pendant offset
+$h$, extend $S$ by
+\begin{equation}\label{eq:mix}
+ D_{5i}=D_{i5}=h+tS_{1i}+(1-t)S_{2i}\quad(1\le i\le4),\qquad D_{55}=0.
+\end{equation}
+Thus the new row off the diagonal is
+$(h+(1-t)a,\ h+ta,\ h+tb+(1-t)d,\ h+tc+(1-t)e)$.
+
+The proof assumes only $a>0$: the remaining five entries and $h$ may be
+arbitrary real numbers. In the usual dissimilarity model all original
+off-diagonal entries are positive and $h\ge0$. Neither additivity nor the
+triangle inequalities are needed for the preservation theorem.
+
+For an $m$-taxon symmetric zero-diagonal matrix $M$, define
+\[
+ Q^M_{ij}=(m-2)M_{ij}-\sum_kM_{ik}-\sum_kM_{jk}.
+\]
+Any unordered minimizing pair is an admissible NJ choice; no special
+tie-breaking rule is imposed. Joining $i,j$ creates $u$, with
+\begin{equation}\label{eq:reduce}
+ M_{uk}=\frac{M_{ik}+M_{jk}-M_{ij}}2
+\end{equation}
+for each remaining taxon $k$. The old distances among remaining taxa stay
+unchanged. NJ stops at three active nodes.
+
+\begin{lemma}\label{lem:four}
+On $S$, pair $12$ is a minimizing NJ pair if and only if
+$A\le B$ and $A\le C$. Pair $34$ is a minimizing pair under exactly the
+same conditions. The two other quartet splits obey the corresponding
+relabelings.
+\end{lemma}
+\begin{proof}
+Direct expansion gives $Q^S_{12}=Q^S_{34}=-(b+c+d+e)$,
+$Q^S_{12}-Q^S_{13}=A-B$, and
+$Q^S_{12}-Q^S_{14}=A-C$. The remaining $Q$ values occur in their
+complementary pairs. Comparing the three values proves the assertion.
+\end{proof}
+
+There are exactly six central-leaf cherry orders. One first joins one of
+$12,34,13,24,14,23$, and the reduced quartet must separate its two remaining
+original leaves from $u,5$. Either complementary pair in this reduced
+quartet gives the same final tree, by Lemma~\ref{lem:four}.
+This six-order description is the definition \texttt{CentralOutput} in
+Lean; it uses actual $Q$ minima at both stages.
+
+\section{Four comparison certificates}
+
+In this section $Q_{ij}$ denotes the five-taxon value $Q^D_{ij}$.
+
+\begin{lemma}\label{lem:cert}
+Suppose $0\le t\le1$ and the first NJ pair is the pair in the first column
+of the following table. With the indicated $w,X,Y$, one has
+\begin{equation}\label{eq:bounds}
+ w(X-A)\le-2t(1-t)a,\qquad X\le Y.
+\end{equation}
+\begin{center}
+\begin{tabular}{ccccccc}
+\toprule
+First pair $ij$ & $w$ & $X$ & $Y$ & $u$ & $v5$ & $kl$\\
+\midrule
+$13$ & $2-t$ & $B$ & $C$ & $t$ & $25$ & $14$\\
+$24$ & $1+t$ & $B$ & $C$ & $1-t$ & $15$ & $23$\\
+$14$ & $2-t$ & $C$ & $B$ & $t$ & $25$ & $13$\\
+$23$ & $1+t$ & $C$ & $B$ & $1-t$ & $15$ & $24$\\
+\bottomrule
+\end{tabular}
+\end{center}
+If $a>0$ and $0<t<1$, the selected pair's source quartet is minimizing,
+and its score $X$ is strictly smaller than $A$.
+\end{lemma}
+\begin{proof}
+The following are identities in the seven variables $a,b,c,d,e,f,t$;
+the common offset $h$ cancels:
+\begin{align}
+ w(X-A)&=u(Q_{ij}-Q_{v5})+(1-u)(Q_{ij}-Q_{34})
+                      -2t(1-t)a,\label{eq:cert1}\\
+ Q_{ij}-Q_{kl}&=w(X-Y).\label{eq:cert2}
+\end{align}
+For example, the first row is
+\[
+ (2-t)(B-A)=t(Q_{13}-Q_{25})+(1-t)(Q_{13}-Q_{34})-2t(1-t)a,
+\]
+and $Q_{13}-Q_{14}=(2-t)(B-C)$. Expanding the definitions proves
+these identities; the other rows follow by interchanging the two parents
+and/or the two other taxa.
+
+First-step minimality makes every $Q$ difference on the right nonpositive.
+Both convex weights are nonnegative, and $w\ge1$. This proves
+\eqref{eq:bounds}. In the interior case the subtracted term is strictly
+positive, giving $X<A$, while $X\le Y$ proves source optimality.
+\end{proof}
+
+\begin{lemma}\label{lem:parents}
+Assume $a>0$ and $0<t<1$.
+\begin{enumerate}
+\item Pair $12$ cannot be a first NJ choice.
+\item After first joining $34$ into $u$, the reduced quartet cannot be
+      $12\mid u5$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For the first assertion, expansion gives
+\[
+ (1-t)(Q_{12}-Q_{15})+t(Q_{12}-Q_{25})=4t(1-t)a>0.
+\]
+If $12$ minimized $Q$, the left side would be nonpositive, a contradiction.
+
+For the second, put $r_1=D_{u1}$ and $r_2=D_{u2}$. Equation
+\eqref{eq:reduce} preserves the mixture relation:
+$D_{u5}=h+tr_1+(1-t)r_2$.
+The candidate quartet sums for $12\mid u5$ and its two alternatives are
+\[
+ L=a+h+tr_1+(1-t)r_2,\quad
+ U=h+(1-t)a+r_2,\quad V=h+ta+r_1.
+\]
+But $(1-t)(L-U)+t(L-V)=2t(1-t)a>0$. Hence $L$ cannot be at most
+both $U$ and $V$, which Lemma~\ref{lem:four} requires.
+\end{proof}
+
+\section{Central-leaf preservation}
+
+\begin{theorem}\label{thm:main}
+Let $D$ be given by \eqref{eq:mix}, with $a>0$ and $0<t<1$.
+\begin{enumerate}
+\item No NJ output with central leaf $5$ has source cherries $12,34$.
+\item If an NJ output has central leaf $5$, then its restriction to
+      $\{1,2,3,4\}$ is a minimizing quartet of $S$.
+\end{enumerate}
+Both assertions hold for every way of resolving five-taxon $Q$ ties.
+\end{theorem}
+\begin{proof}
+A central output with cherries $12,34$ must first join $12$ or $34$;
+the two cases contradict the respective parts of Lemma~\ref{lem:parents}.
+In every remaining central output the first join is one of the four
+crossing pairs in Lemma~\ref{lem:cert}. That lemma makes the matching
+source quartet minimizing. These are all six possible orders.
+\end{proof}
+
+\begin{corollary}\label{cor:unique}
+If $S$ has a unique minimizing quartet, every central-leaf NJ output for
+$D$ restricts to that quartet. In particular, the two alternate central
+topologies proposed as forbidden by Kim et al. are excluded.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:main} gives a minimizing source quartet, which must be
+the unique one.
+\end{proof}
+
+\begin{corollary}\label{cor:sibling}
+If $12\mid34$ is the unique minimizing source quartet, the admixed fifth
+taxon belongs to a cherry in every NJ output.
+\end{corollary}
+\begin{proof}
+A central output would restrict to $12\mid34$ by
+Corollary~\ref{cor:unique}, contradicting Theorem~\ref{thm:main}(1).
+\end{proof}
+
+The set-valued formulation in Theorem~\ref{thm:main} is deliberate.
+If original quartet scores tie, preservation means membership in their
+minimizer set, not agreement with an arbitrary source-run tie breaker.
+The assumptions exclude a zero distance between the parents and the
+one-parent endpoints $t=0,1$; these degenerate cases are outside this result.
+
+\section{Failure with three parents}
+
+\begin{theorem}\label{thm:three}
+Let
+\[
+ S_*=\begin{pmatrix}
+ 0&23&28&37\\23&0&50&24\\28&50&0&28\\37&24&28&0
+ \end{pmatrix},\quad
+ D_{5i}=\frac{(S_*)_{1i}+(S_*)_{2i}+(S_*)_{3i}}3.
+\]
+Then:
+\begin{enumerate}
+\item The resulting five-taxon matrix is a strict metric: every
+      off-diagonal distance is positive and every triangle on distinct
+      taxa satisfies a strict triangle inequality.
+\item The unique source quartet is $12\mid34$.
+\item The first NJ cherry is uniquely $24$.
+\item After joining $24$ to $u$, the unique reduced quartet is $13\mid u5$.
+\item NJ therefore returns $((1,3),5,(2,4))$, a central-leaf output whose
+      restriction is not a minimizing source quartet.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The new row is $(17,73/3,26,89/3)$. Substitution checks positivity,
+symmetry and every strict triangle inequality. The three source scores
+are $51,52,87$. All first-stage values are
+\begin{center}
+\begin{tabular}{c@{\quad}r|c@{\quad}r|c@{\quad}r|c@{\quad}r|c@{\quad}r}
+\toprule
+$ij$ & $Q_{ij}$ & $ij$ & $Q_{ij}$ & $ij$ & $Q_{ij}$ & $ij$ & $Q_{ij}$ & $ij$ & $Q_{ij}$\\
+\midrule
+$12$ & $-472/3$ & $13$ & $-153$ & $14$ & $-338/3$ & $15$ & $-151$ & $23$ & $-310/3$\\
+$24$ & $-168$ & $25$ & $-436/3$ & $34$ & $-500/3$ & $35$ & $-151$ & $45$ & $-380/3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus $24$ is the unique minimum. The new distances are
+$D_{u1}=18$, $D_{u3}=27$, $D_{u5}=15$.
+The reduced quartet sums for $13\mid u5$, $15\mid u3$, $1u\mid35$
+are respectively $43,44,44$. Lemma~\ref{lem:four} completes the trace.
+The complementary-pair tie at four active nodes gives the same unique
+quartet topology.
+\end{proof}
+
+\begin{theorem}\label{thm:family}
+For every $c>0$ and $h\ge0$, replace the source matrix in
+Theorem~\ref{thm:three} by $cS_*$ and set
+\[
+ D_{5i}=h+\frac{c(S_*)_{1i}+c(S_*)_{2i}+c(S_*)_{3i}}3.
+\]
+The resulting matrix is a strict metric, its unique source quartet is
+$12\mid34$, its first NJ cherry is uniquely $24$, and it has the same
+central-leaf rogue output $((1,3),5,(2,4))$.
+\end{theorem}
+\begin{proof}
+Positive rescaling preserves every strict metric inequality. Adding $h$
+to distances incident to leaf~5 leaves each triangle difference unchanged
+or increases it by $2h$, preserving strictness.
+Every first-stage $Q$ value becomes $cQ_{ij}-2h$, so the unique first
+pair is unchanged. The three reduced quartet sums become
+$43c+h,44c+h,44c+h$. The source sums become $51c,52c,87c$.
+Their strict comparisons are unchanged.
+\end{proof}
+
+Thus the two-parent hypothesis is substantive even among strict metrics.
+The obstruction uses three genuinely contributing parents, all with
+positive weights, and does not rely on an arbitrary tie resolution.
+
+\section{Formalization and reproducibility}
+
+\texttt{lean/CentralAdmixture/Defs.lean} defines the matrices, the
+$Q$ criterion, the NJ reduction, source quartet scores and the six central
+traces. \texttt{Main.lean} gives proof terms for all numbered statements.
+The only background about NJ used to interpret the code is the algorithm's
+definition and the elementary five-leaf topology description above; no
+NJ consistency theorem or BME theorem is assumed in the formal proof.
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.76\linewidth}}
+\toprule
+Paper & Lean declarations in \texttt{CentralAdmixture}\\
+\midrule
+Lemma 1 & \texttt{four\_pair\_iff}, \texttt{four\_complement\_iff}\\
+Lemma 2 & \texttt{first13\_certificate}, \texttt{first24\_certificate},
+\texttt{first14\_certificate}, \texttt{first23\_certificate};
+the four corresponding \texttt{firstXY\_optimal} declarations\\
+Lemma 3 & \texttt{sources\_not\_first}, \texttt{sources\_not\_second}\\
+Theorem 4 & \texttt{sources\_not\_central}, \texttt{central\_preserves\_quartet}\\
+Corollary 5 & \texttt{unique\_quartet\_preserved}\\
+Corollary 6 & \texttt{source\_cherry\_forces\_noncentral}\\
+Theorem 7 & \texttt{three\_parent\_metric}, \texttt{three\_parent\_source\_unique},
+\texttt{three\_parent\_first\_unique}, \texttt{three\_parent\_second\_strict},
+\texttt{three\_parent\_rogue}\\
+Theorem 8 & \texttt{three\_parent\_family}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Palomar directory includes an independent Challenge importing only
+Mathlib, a matching Solution, a Comparator configuration, and v0.4 registry
+metadata. The Challenge's definitions are copied exactly from the
+definitions module. A static script checks all 22 statement signatures,
+definition equality, and absence of admissions in the library and Solution.
+The Challenge has 22 intentional holes.
+
+The Lean files are \emph{reviewed proof drafts, not kernel-verified results}:
+no Lean compilation, axiom elaboration, Comparator or NanoDa run was made
+for this draft. Compilation was not required for this delivery. The project pins Lean
+and Mathlib at \texttt{v4.37.0-rc1}; the supplied audit and comparison
+commands are the remaining mechanical verification steps.
+
+The independent standard-library Python program
+\texttt{checks/verify.py} implements both actual NJ stages using exact
+rationals. It checks 1,000 two-source cases, the four comparison identities,
+the explicit three-parent matrix and nine rescaled/pendant examples. These
+finite checks are supplementary to the algebraic proof, not its basis.
+Historical priority and independent human review remain pending; no
+Palomar submission or acceptance is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{saitou} N.~Saitou and M.~Nei.
+The neighbor-joining method: a new method for reconstructing phylogenetic trees.
+\emph{Molecular Biology and Evolution} 4 (1987), 406--425.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040454}{doi:10.1093/oxfordjournals.molbev.a040454}.
+\bibitem{studier} J.~A.~Studier and K.~J.~Keppler.
+A note on the neighbor-joining algorithm of Saitou and Nei.
+\emph{Molecular Biology and Evolution} 5 (1988), 729--731.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a040527}{doi:10.1093/oxfordjournals.molbev.a040527}.
+\bibitem{cueto} M.~A.~Cueto and F.~A.~Matsen.
+Polyhedral geometry of phylogenetic rogue taxa.
+\emph{Bulletin of Mathematical Biology} 73 (2011), 1202--1226.
+\href{https://doi.org/10.1007/s11538-010-9556-x}{doi:10.1007/s11538-010-9556-x}.
+\bibitem{kim} J.~Kim, F.~Disanto, N.~M.~Kopelman and N.~A.~Rosenberg.
+Mathematical and simulation-based analysis of the behavior of admixed taxa
+in the neighbor-joining algorithm.
+\emph{Bulletin of Mathematical Biology} 81 (2019), 452--493.
+\href{https://doi.org/10.1007/s11538-018-0444-0}{doi:10.1007/s11538-018-0444-0}.
+\bibitem{zhang} J.~Z.~Zhang, W.~T.~Lo, M.~Stillman and J.~Kim.
+Admixed populations in the neighbor-joining algorithm: a geometric analysis
+with five taxa. bioRxiv (2024).
+\href{https://doi.org/10.1101/2024.10.18.619141}{doi:10.1101/2024.10.18.619141}.
+\end{thebibliography}
+\end{document}

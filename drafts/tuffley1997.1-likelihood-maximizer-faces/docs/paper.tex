@@ -1,0 +1,192 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Compat}{\operatorname{Comp}}
+\newcommand{\Lik}{\mathcal L}
+\newcommand{\Opt}{\mathcal M}
+\title{Two endpoint tests for all single-character likelihood maximizers}
+\author{The-Anh Vu-Le}
+\date{November 29, 2026\\\small Research draft; AI-assisted, not peer reviewed}
+\begin{document}
+\maketitle
+\begin{abstract}
+Tuffley and Steel asked for a complete classification of the edge parameters maximizing the likelihood of one character under the symmetric substitution model with any finite number of states. Their two-state classification does not extend directly to larger alphabets, where continua of maximizers occur. We give an exact criterion involving two deletion sets: the edges cut with certainty and the edges cut with positive probability. The first resulting forest must be compatible with the observed states, and the second must have the minimum possible number of observed components. This characterizes every maximizer, including every boundary case and continuum, and describes the maximizing set as a finite union of closed coordinate faces. The proof works for uniform random-cluster models on arbitrary finite graphs. All new mathematical statements are formalized in Lean; the established equivalence to the classical tree substitution model is cited separately.
+\end{abstract}
+
+\section{Problem, motivation, and previous work}
+For a phylogenetic tree $T$, a character $\chi$ assigns one of $r\ge2$ states to each observed leaf. The symmetric $N_r$ model assigns to each edge $e$ the probability $p_e\in[0,1/r]$ of changing to any specified different state. Its diagonal transition probability is $1-(r-1)p_e$. We use a per-target-state parameter: Tuffley and Steel's original total-change parameter is $p^{\rm TS}_e=(r-1)p_e\in[0,(r-1)/r]$. The likelihood of a single character is a function of all edge parameters. Finding one maximizing point does not identify the full maximizing set: different edge parameters can give exactly the same maximal likelihood.
+
+Tuffley and Steel~\cite{TS97} proved that the maximum equals
+\begin{equation}\label{eq:TS}
+ \max_p P(\chi\mid T,p)=r^{-\ell_T(\chi)-1},
+\end{equation}
+where $\ell_T(\chi)$ is the parsimony score. Their Theorem~3 classifies maximizers for two states on phylogenetic trees without degree-two vertices. At the end of Section~5 they exhibit a three-state star with a continuum of maximizers. Their Section~7 explicitly requests a complete classification for general $r$, allowing these continua. This is catalogue question \texttt{tuffley1997.1}.
+
+The purpose of this paper is to classify all maximizing edge parameters. The result is uniform in the number of taxa, the topology, and the alphabet size. It requires only two component computations once the minimum compatible component count is known. On a tree with at least one observed vertex, that minimum is the classical parsimony score plus one. With no observations the minimum is zero and every parameter vector has likelihood one. Thus the result supplies a practical exact certificate for a proposed optimizer and a finite description of all free edge parameters.
+
+The random-cluster representation is established background. Casanellas and Steel~\cite{CS17}, Section~2.3 and Proposition~2, prove that an equal-input Markov model on a tree is equivalent to independently cutting edges and assigning one independent state to each resulting component. For uniform state probabilities this is precisely the symmetric $N_r$ model, with cut probability
+\begin{equation}\label{eq:normalization}
+ q_e=rp_e=\frac{r}{r-1}p^{\rm TS}_e,\qquad P_e=(1-q_e)I+q_eJ/r.
+\end{equation}
+Their work concerns mixtures and linear invariants; the present argument uses the same representation to characterize maximizers. The general observation that a multilinear objective reaches its maximum at a cube corner is not new and does not by itself classify all noncorner maximizers. The additional reduction here is from every corner of the supporting face to just its two extreme deletion sets, using compatibility and component monotonicity.
+
+The model assumptions matter. Fischer and Thatte~\cite{FT10} show that changes such as bounded substitution probabilities or a molecular-clock constraint can destroy the Tuffley--Steel equivalence. Our parameter domain is the entire independent-edge cube $[0,1]^E$ after normalization. The result concerns a single character, or the individual factors of a no-common-mechanism likelihood. It is not a theorem about a common-mechanism multisite likelihood, constrained branch lengths, or GTR.
+
+\section{A concrete graph model}
+Let $G=(V,E)$ be a finite undirected graph and let $X$ be a set of distinct observed vertices. Parallel edges are harmless. A character is a function $\chi:X\to\{0,\ldots,r-1\}$. For $C\subseteq E$, delete the edges in $C$. Let $\Pi_C$ be the partition of $X$ induced by connectedness in the remaining graph, and write
+\[
+ b(C)=|\Pi_C|.
+\]
+Only components containing an observation are counted. In particular, a component with no observed vertex contributes no factor to the character probability.
+
+Call $C$ \emph{compatible} if $\chi$ is constant on every block of $\Pi_C$. Define
+\begin{equation}\label{eq:m}
+ m=\min\{b(C): C\subseteq E\text{ is compatible}\}.
+\end{equation}
+The minimum exists: deleting every edge isolates each observed vertex and is compatible. The empty observation set is allowed, with $m=0$.
+
+In the uniform random-cluster model, cut edge $e$ independently with probability $q_e\in[0,1]$, then assign each retained component an independent uniform state. Conditional on the cut set $C$, the observed probability is
+\begin{equation}\label{eq:v}
+ v(C)=\begin{cases}r^{-b(C)},&C\text{ compatible},\\0,&C\text{ incompatible}.
+ \end{cases}
+\end{equation}
+Consequently the likelihood, taken as the model definition throughout the formalization, is
+\begin{equation}\label{eq:L}
+ \Lik(q)=\sum_{C\subseteq E}w_q(C)v(C),\qquad
+ w_q(C)=\prod_{e\in C}q_e\prod_{e\notin C}(1-q_e).
+\end{equation}
+There are no assumed graph monotonicity properties in the formal development: connectedness is the equivalence closure of retained-edge adjacency, and $b(C)$ is the cardinality of its quotient on the observed vertices.
+
+\section{The two endpoint criterion}
+For $q\in[0,1]^E$, put
+\[
+ D(q)=\{e:q_e=1\},\qquad A(q)=\{e:q_e>0\}.
+\]
+These are respectively the certain cuts and the possible cuts.
+
+\begin{lemma}[Monotonicity]\label{lem:monotone}
+If $C\subseteq C'$, then $b(C)\le b(C')$. If $C$ is compatible, then $C'$ is compatible.
+\end{lemma}
+\begin{proof}
+Any retained path after deleting $C'$ is also retained after deleting $C$. Therefore $\Pi_{C'}$ refines $\Pi_C$. The quotient map from blocks of $\Pi_{C'}$ to blocks of $\Pi_C$ is surjective, giving the cardinality inequality. Every subset of a monochromatic block is monochromatic.
+\end{proof}
+
+\begin{lemma}[Support and equality]\label{lem:support}
+The weights in \eqref{eq:L} are nonnegative and sum to one. Moreover,
+\[
+ w_q(C)>0\quad\Longleftrightarrow\quad D(q)\subseteq C\subseteq A(q).
+\]
+With $\Opt=r^{-m}$, one has $v(C)\le\Opt$, with equality exactly when $C$ is compatible and $b(C)=m$. Thus
+\[
+ \Lik(q)=\Opt\quad\Longleftrightarrow\quad
+ \text{every }C\text{ with }D(q)\subseteq C\subseteq A(q)
+ \text{ is compatible and has }b(C)=m.
+\]
+\end{lemma}
+\begin{proof}
+The weight sum is $\prod_e(q_e+(1-q_e))=1$. A product is positive exactly when each selected $q_e$ and each unselected $1-q_e$ is positive, giving the interval of supported cuts. For compatible cuts, the definition of $m$ gives $b(C)\ge m$; since $r>1$, the function $k\mapsto r^{-k}$ is strictly decreasing. For incompatible cuts the value is zero, strictly below $\Opt>0$. Finally,
+\begin{equation}\label{eq:deficit}
+ \Opt-\Lik(q)=\sum_C w_q(C)(\Opt-v(C)).
+\end{equation}
+Every summand is nonnegative, so the sum vanishes exactly when every positive-weight corner is optimal.
+\end{proof}
+
+\begin{theorem}[Complete maximizer criterion]\label{thm:main}
+For every finite graph, every $r\ge2$, every character, and every $q\in[0,1]^E$,
+\begin{equation}\label{eq:criterion}
+ q\text{ is a global maximizer}\quad\Longleftrightarrow\quad
+ D(q)\text{ is compatible and }b(A(q))=m.
+\end{equation}
+The maximum value is $r^{-m}$ and is attained at a corner of the cube.
+\end{theorem}
+\begin{proof}
+Choose a compatible $C_0$ with $b(C_0)=m$ and let $q_e$ be the indicator of $C_0$. The random cut set is then exactly $C_0$, so its likelihood is $r^{-m}$. Lemma~\ref{lem:support} bounds every likelihood by that value.
+
+If $q$ attains the bound, both $D(q)$ and $A(q)$ have positive weight and hence are compatible optimal cuts. This proves necessity. Conversely, suppose the two conditions on the right of \eqref{eq:criterion} hold. Every supported $C$ lies between $D(q)$ and $A(q)$. Lemma~\ref{lem:monotone} gives compatibility of $C$ and
+\[
+ m\le b(C)\le b(A(q))=m.
+\]
+Every supported cut is therefore optimal, and Lemma~\ref{lem:support} proves sufficiency.
+\end{proof}
+
+\paragraph{Classical tree interpretation (cited background).}
+On a phylogenetic tree with a nonempty observed leaf set, Proposition~2 of Casanellas and Steel~\cite{CS17} identifies \eqref{eq:L} with the standard symmetric substitution likelihood after \eqref{eq:normalization}. Combining the known maximum \eqref{eq:TS} with Theorem~\ref{thm:main} yields $m=\ell_T(\chi)+1$. Consequently \eqref{eq:criterion} answers the all-state classification requested by Tuffley and Steel: delete the edges with $p_e=1/r$ and test compatibility; delete the edges with $p_e>0$ and count exactly $\ell_T(\chi)+1$ observed components. The two cited background identifications are not separately re-proved in Lean.
+
+\section{All continua and exact loss certificates}
+For $D\subseteq A\subseteq E$, let
+\[
+ F(D,A)=\{q\in[0,1]^E:q_e=1\ (e\in D),\ q_e=0\ (e\notin A)\}.
+\]
+This is a closed coordinate face; the edges of $A\setminus D$ vary independently.
+
+\begin{theorem}[The maximizing faces]\label{thm:faces}
+The set of all maximizers is precisely
+\begin{equation}\label{eq:faces}
+ \bigcup_{\substack{D\subseteq A\subseteq E\\D\text{ compatible},\ b(A)=m}}F(D,A).
+\end{equation}
+In particular, any two parameter vectors with the same certain-cut set and possible-cut set have the same optimality status.
+\end{theorem}
+\begin{proof}
+If $q\in F(D,A)$, then $D\subseteq D(q)\subseteq A(q)\subseteq A$. Compatibility propagates from $D$ to $D(q)$ and $A(q)$. Also $m\le b(A(q))\le b(A)=m$. Theorem~\ref{thm:main} shows that every point in every displayed face is optimal.
+
+Conversely, every maximizer belongs to its own face $F(D(q),A(q))$, whose endpoints satisfy the two tests. This proves equality of the sets. The final assertion follows directly from \eqref{eq:criterion}.
+\end{proof}
+
+This describes all continua without listing individual real parameter values. Faces in \eqref{eq:faces} can overlap or contain one another. The statement makes no claim that the union is convex, or that enumerating its maximal faces is polynomial-time.
+
+\begin{theorem}[Exact deficit certificate]\label{thm:deficit}
+For every cut set $C$ and every $q\in[0,1]^E$,
+\[
+ \Opt-\Lik(q)=\sum_{B\subseteq E}w_q(B)(\Opt-v(B))
+ \ \ge\ w_q(C)(\Opt-v(C))\ \ge0.
+\]
+\end{theorem}
+\begin{proof}
+The equality is \eqref{eq:deficit}; the inequalities retain one term of a finite sum of nonnegative terms.
+\end{proof}
+
+A failed endpoint test therefore has a concrete explanation. If $D(q)$ is incompatible, its positive weight is assigned value zero. If $D(q)$ is compatible but $b(A(q))>m$, the positive-weight cut $A(q)$ has a strictly smaller value than the optimum. The certificate uses exactly the event responsible for a definite loss of likelihood.
+
+\section{Algorithm and example}
+For a tree with at least one observation, a proposed vector can be certified without evaluating a likelihood polynomial. Normalize $q_e=rp_e$. Compute the unit-cost parsimony score, form $D(q)$ and $A(q)$, and traverse the two retained forests. Accept precisely when the first is compatible and the second contains $\ell_T(\chi)+1$ observed components. If the observation set is empty, use $m=0$: every vector is accepted and the maximum likelihood is one. For a fixed alphabet, the supplied Sankoff recurrence and the two component traversals are linear in the tree size. With a variable alphabet, the recurrence uses $O(|V|r)$ arithmetic operations by computing the minimum child-state cost once per child. This runtime observation concerns the Python implementation and the classical parsimony recurrence, not a formal Lean cost semantics.
+
+The implementation accepts exact rational cut probabilities. Exact endpoint tests are essential: a small positive probability and zero can have different optimality status. Approximate numerical optimizers should retain exact boundary information or use a stated tolerance only as a diagnostic, not as an exact certificate.
+
+Consider a three-leaf star whose observed states are all distinct, with $r=3$. Its minimum observed-component count is $m=3$. Taking $q_1=q_2=1$ and arbitrary $q_3\in[0,1]$, deletion of the certain cuts leaves only monochromatic observed components, while deletion of all possible cuts always gives three observed components. Every point on this entire edge of the parameter cube is a maximizer with likelihood $1/27$. This recovers the continuum in Tuffley and Steel's example and explains it through the general criterion. It also shows why unobserved components must not be counted: at $q_3=1$ the isolated central vertex contributes no additional factor.
+
+\section{Formal verification and scope}
+The Lean project uses Lean and Mathlib \texttt{v4.37.0-rc1}. Its mathematical model is exactly \eqref{eq:L}: concrete endpoints of edges, distinct observed vertices, retained-edge connectedness, quotient component counts, and independent uniform component states. The proofs do not assume component monotonicity, the minimum value, or the endpoint criterion.
+
+\begin{center}\small
+\begin{tabular}{p{0.37\linewidth}p{0.55\linewidth}}
+\toprule
+Paper statement & Lean declaration(s) in namespace \texttt{LikelihoodFaces}\\
+\midrule
+Lemma~\ref{lem:monotone} & \texttt{blocks\_mono}, \texttt{compatible\_mono}\\
+Lemma~\ref{lem:support} & \texttt{weights\_sum}, \texttt{weight\_pos\_iff}, \texttt{vertexValue\_eq\_iff}, \texttt{likelihood\_eq\_iff\_support}\\
+Theorem~\ref{thm:main} & \texttt{maximizer\_iff}, \texttt{optimum\_attained}, \texttt{global\_maximizer\_iff}\\
+Theorem~\ref{thm:faces} & \texttt{face\_all\_maximizers}, \texttt{maximizer\_faces\_iff}, \texttt{same\_boundary\_pattern}\\
+Theorem~\ref{thm:deficit} & \texttt{deficit\_identity}, \texttt{deficit\_ge\_cut}\\
+Normalization \eqref{eq:normalization} & \texttt{symmetric\_transition} (entrywise algebra)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The classical equality of the random-cluster and Markov likelihoods is an external background theorem from~\cite{CS17}. The interpretation $m=\ell_T(\chi)+1$ uses that equivalence and~\cite{TS97}. Neither is represented as an unproved Lean axiom, and neither is advertised as a newly formalized statement. The formal statements are stronger in graph generality but specifically about the model defined in Section~2. Python code and its runtime are outside the formal proof boundary.
+
+Independent exact-rational checks cover 1,138 instances: 729 exhaustive combinations of three-state star characters and ternary boundary patterns, 405 comparisons with an independently implemented Markov likelihood and exhaustive minimum component count, and four points of the original continuum example. These checks exercise the implementation and model interpretation; they do not replace the general Lean proof.
+
+The package includes a standalone Palomar Challenge, a Solution exporting the same theorem statements, a comparator configuration, and an axiom-audit script. Challenge proof holes are deliberate submission targets. The solution and proof library contain no proof holes. This draft and the formalization were produced with AI assistance. The literature search and statement alignment are self-assessed and have not received independent expert review.
+
+\begin{thebibliography}{9}
+\bibitem{TS97} C.~Tuffley and M.~Steel. Links between maximum likelihood and maximum parsimony under a simple model of site substitution. \emph{Bulletin of Mathematical Biology} 59(3), 581--607, 1997. \href{https://doi.org/10.1007/BF02459467}{doi:10.1007/BF02459467}. Open question: Section~7, p.~606; two-state classification: Theorem~3.
+\bibitem{CS17} M.~Casanellas and M.~Steel. Phylogenetic mixtures and linear invariants for equal input models. \emph{Journal of Mathematical Biology} 74, 1107--1138, 2017. \href{https://doi.org/10.1007/s00285-016-1055-8}{doi:10.1007/s00285-016-1055-8}. Model equivalence: Proposition~2 in the published version (Proposition~5 in an earlier preprint).
+\bibitem{FT10} M.~Fischer and B.~Thatte. Revisiting an equivalence between maximum parsimony and maximum likelihood methods in phylogenetics. \emph{Bulletin of Mathematical Biology} 72, 208--220, 2010. \href{https://doi.org/10.1007/s11538-009-9446-2}{doi:10.1007/s11538-009-9446-2}.
+\end{thebibliography}
+\end{document}

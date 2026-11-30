@@ -1,0 +1,112 @@
+name: ILS proofs
+
+on:
+  pull_request:
+    paths:
+      - 'drafts/than2013.4-normalized-mdc/**'
+      - 'drafts/allman2011-clades.8-caterpillar-ideal/**'
+      - '.github/workflows/ils-proofs.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ils-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: drafts/than2013.4-normalized-mdc
+            artifact_name: than2013.4-normalized-mdc
+          - project: drafts/allman2011-clades.8-caterpillar-ideal
+            artifact_name: allman2011-clades.8-caterpillar-ideal
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          lake-package-directory: ${{ matrix.project }}/lean
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'true'
+          use-github-cache: 'true'
+      - name: Verify Lean proofs
+        working-directory: ${{ matrix.project }}/lean
+        run: lake build
+      - name: Axiom audit
+        working-directory: ${{ matrix.project }}/lean
+        run: |
+          set -o pipefail
+          lake env lean scripts/Audit.lean | tee /tmp/ils-axioms.txt
+          python3 - <<'PY'
+          import pathlib, re
+          expected = set(re.findall(r'#print axioms\s+(\S+)', pathlib.Path('scripts/Audit.lean').read_text()))
+          report = pathlib.Path('/tmp/ils-axioms.txt').read_text()
+          checked = {}
+          for name, axioms in re.findall(r"'([^']+)' depends on axioms:\s*\[([^\]]*)\]", report):
+              checked[name] = {x.strip() for x in axioms.split(',') if x.strip()}
+          for name in re.findall(r"'([^']+)' does not depend on any axioms", report):
+              checked[name] = set()
+          assert expected and expected <= checked.keys(), (expected, checked)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          for name in expected:
+              assert checked[name] <= allowed, (name, checked[name] - allowed)
+          print(f'PASS: {len(expected)} declarations use only the permitted standard axioms')
+          PY
+      - name: Challenge definition fidelity
+        working-directory: ${{ matrix.project }}/lean
+        run: python3 scripts/sync_challenge_defs.py --check
+      - name: Exact independent checks
+        working-directory: ${{ matrix.project }}
+        run: |
+          python3 -m pip install 'sympy==1.14.0'
+          python3 checks/verify.py
+      - name: Palomar statement and kernel comparison
+        working-directory: ${{ matrix.project }}/lean
+        run: |
+          set -o pipefail
+          if ! command -v bwrap; then
+            sudo apt-get update
+            sudo apt-get install --no-install-recommends -y bubblewrap
+          fi
+          ILS_COMPARE_DIR=$(mktemp -d "$RUNNER_TEMP/ils-comparator.XXXXXX")
+          tar --exclude='./.lake' -cf - . | tar -xf - -C "$ILS_COMPARE_DIR"
+          mkdir "$ILS_COMPARE_DIR/.lake"
+          # Only pinned, trusted dependency packages are reused. Project modules
+          # and Lake configuration artifacts are rebuilt in the sandbox.
+          cp -al .lake/packages "$ILS_COMPARE_DIR/.lake/packages"
+          cd "$ILS_COMPARE_DIR"
+          ILS_LAKE=$(elan which lake)
+          ILS_LEAN_BIN=$(dirname "$ILS_LAKE")
+          for config in palomar/*/comparator.json; do
+            env PATH="$ILS_LEAN_BIN:$PATH" "$ILS_LAKE" comparator --config="$config" --json | tee comparator-report.json
+            python3 - <<'PY'
+          import json
+          with open('comparator-report.json') as f:
+              report = json.load(f)
+          assert report['sandboxed'] is True, report
+          assert report['judgement'] == 'accepted', report
+          steps = report['report']
+          assert steps['compare_statements']['judgement'] == 'success', steps
+          assert steps['check_axioms']['judgement'] == 'success', steps
+          assert len(steps['kernel_reports']) >= 2, steps
+          assert all(x['judgement'] == 'success' for x in steps['kernel_reports'].values()), steps
+          print('PASS: sandboxed comparison; trusted dependency cache; fresh project builds')
+          PY
+          done
+      - name: Preserve comparator report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ matrix.artifact_name }}-palomar
+          path: ${{ runner.temp }}/ils-comparator.*/comparator-report.json
+          if-no-files-found: ignore

@@ -1,0 +1,128 @@
+name: Identifiability proofs
+
+on:
+  push:
+    branches: [research/identifiability-parallel-20261129]
+    paths:
+      - 'drafts/allman2010.3-filtered-binary-identifiability/lean/**'
+      - 'drafts/allman2010.3-filtered-binary-identifiability/checks/**'
+      - 'drafts/allman2010.3-filtered-binary-identifiability/*.py'
+      - 'drafts/allman2018-splits.3-six-taxon-root/lean/**'
+      - 'drafts/allman2018-splits.3-six-taxon-root/checks/**'
+      - 'drafts/willson2012.1-hybrid-indegree/lean/**'
+      - 'drafts/willson2012.1-hybrid-indegree/checks/**'
+      - 'drafts/willson2012.1-hybrid-indegree/*.py'
+      - '.github/workflows/identifiability.yml'
+      - '!**/formalization.yaml'
+      - '!**/*.md'
+      - '!**/checks/lean-axioms.txt'
+  pull_request:
+    paths:
+      - 'drafts/allman2010.3-filtered-binary-identifiability/**'
+      - 'drafts/allman2018-splits.3-six-taxon-root/**'
+      - 'drafts/willson2012.1-hybrid-indegree/**'
+      - '.github/workflows/identifiability.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: identifiability-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: github.event_name != 'pull_request' || github.head_ref != 'research/identifiability-parallel-20261129'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: drafts/allman2010.3-filtered-binary-identifiability
+            namespace: FilteredBinary
+            audit_root: FilteredBinary
+          - project: drafts/allman2018-splits.3-six-taxon-root
+            namespace: SixTaxonRoot
+            audit_root: SixTaxonRoot.Main
+          - project: drafts/willson2012.1-hybrid-indegree
+            namespace: HybridIndegree
+            audit_root: HybridIndegree
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Select changed project
+        id: changes
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: |
+          python - <<'PYCODE'
+          import json, os, subprocess
+          event = json.load(open(os.environ['GITHUB_EVENT_PATH']))
+          base = event.get('before') or event.get('pull_request', {}).get('base', {}).get('sha')
+          files = [] if not base or set(base) == {'0'} else subprocess.check_output(
+              ['git', 'diff', '--name-only', base, os.environ['GITHUB_SHA']], text=True).splitlines()
+          prefix = os.environ['PROJECT'] + '/'
+          def relevant(path):
+              if not path.startswith(prefix):
+                  return False
+              tail = path[len(prefix):]
+              if tail.endswith('.md') or tail.endswith('formalization.yaml') or tail == 'checks/lean-axioms.txt':
+                  return False
+              return tail.startswith(('lean/', 'checks/')) or ('/' not in tail and tail.endswith('.py'))
+          selected = not base or set(base) == {'0'} or '.github/workflows/identifiability.yml' in files or any(map(relevant, files))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('run=' + str(selected).lower() + '\n')
+          print('Project verification selected:', selected)
+          PYCODE
+      - uses: leanprover/lean-action@v1
+        if: steps.changes.outputs.run == 'true'
+        with:
+          lake-package-directory: ${{ matrix.project }}/lean
+          auto-config: false
+          build: true
+          test: false
+          lint: false
+          use-mathlib-cache: true
+          use-github-cache: false
+          axiom-audit: true
+          axiom-audit-root: ${{ matrix.audit_root }}
+      - name: Check independent statements and definitions
+        if: steps.changes.outputs.run == 'true'
+        working-directory: ${{ matrix.project }}/lean
+        shell: bash
+        run: |
+          if [ -f scripts/package.py ]; then
+            python scripts/package.py --check
+          elif [ -f scripts/sync_challenge_defs.py ]; then
+            python scripts/sync_challenge_defs.py --check
+          else
+            echo "Missing statement synchronization check" >&2
+            exit 1
+          fi
+      - name: Record theorem axiom dependencies
+        if: steps.changes.outputs.run == 'true'
+        working-directory: ${{ matrix.project }}/lean
+        run: lake env lean scripts/Audit.lean
+      - name: Run independent exact checks
+        if: steps.changes.outputs.run == 'true'
+        working-directory: ${{ matrix.project }}
+        run: |
+          python -m pip install sympy==1.14.0
+          python checks/verify.py
+          if [ -f checks/test_inference.py ]; then
+            python checks/test_inference.py
+          fi
+      - name: Install comparator sandbox
+        if: steps.changes.outputs.run == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap
+      - name: Compare from a fresh project copy
+        if: steps.changes.outputs.run == 'true'
+        working-directory: ${{ matrix.project }}/lean
+        run: bash scripts/compare_clean.sh

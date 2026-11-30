@@ -1,0 +1,292 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,hyperref}
+\usepackage[margin=1in]{geometry}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\ALG}{\operatorname{ALG}}
+\newcommand{\cut}{\operatorname{cut}}
+\title{A three-sequence obstruction to least-cut trace heuristics}
+\author{The-Anh Vu-Le\thanks{Research directed by the author; mathematics, code and draft
+prepared with OpenAI Codex (GPT-6 Astra Pro). No independent human review is claimed.}}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We analyze a precise source-selection policy for the minimum-cut-column heuristic
+in maximum weight trace. There are three input sequences, every pair of rows gives
+a valid pairwise trace, the matching graph is a forest of maximum degree two, and
+all weights belong to $\{1,2\}$. The policy returns weight $4$ while the optimum is
+$\max\{4,n+2\}$. The same bound holds after reversal, so choosing the better of the
+two directions does not give a constant approximation. More generally, the family
+has optimum $\max\{a+b,\sum_i p_i+\max(a,b)\}$ and greedy value $a+b$ whenever
+$p_i<\min(a,b)$ for every $i$. We distinguish immediate-successor and full-row-order
+source graphs explicitly. The package contains matching, manually reviewed Lean
+proof drafts and independent exact computations; Lean compilation has not been run.
+\end{abstract}
+
+\section{Question and precise scope}
+
+Kececioglu's maximum weight trace model chooses matched character pairs that can
+coexist in an order-preserving multiple alignment \cite{kececioglu}. His Section~4.2
+uses a minimum-cut-column heuristic, and Section~6 asks whether it or a simple
+variant has a constant approximation factor. This is catalogue question
+\texttt{kececioglu1993.5}; the broader existence question is
+\texttt{kececioglu1993.4}.
+
+We study the following explicit policy, denoted $G_{\min}$. Form the connected
+components of currently exposed characters and their precedence graph. Among all
+source strongly connected components, choose a component and a nonempty column
+with least immediate destroyed edge weight. This specifies the source choice left
+open in the original description. Within a selected component the column is a
+minimum cut. Our result concerns $G_{\min}$, not all conceivable source policies.
+
+There are two precedence conventions. In the literal immediate-successor
+convention of \cite[pp.~108,113]{kececioglu}, an arc from $X$ to $Y$ exists when an
+element of $X^*$ immediately precedes one of $Y^*$; here $X^*$ includes $X$ and its
+still-future matched neighbors. A full-row-order convention uses strict precedence
+instead. Fauster's implementation description uses a vertex anywhere to the right
+\cite[Section~4.1, p.~36]{fauster}. We cover both. Under full row order the bad
+frontiers have a single strongly connected component; arbitrary source selection
+then gives the same bad decisions. Under immediate successors, our statement fixes
+the $G_{\min}$ source policy.
+
+\section{The input family}
+
+Let $n\geq 1$, let $p_0,\ldots,p_{n-1}$ be nonnegative integer weights, and let
+$a,b$ be nonnegative integer anchor weights. The rows are
+\[
+ S_A=(a_0,\ldots,a_{n-1},x,A),\qquad
+ S_B=(B,y,b_0,\ldots,b_{n-1}),\qquad S_C=(C).
+\]
+The vertices $x,y$ are isolated spacers. The only edges are
+\[
+ \{a_i,b_i\}\text{ of weight }p_i,\qquad
+ \{A,C\}\text{ of weight }a,\qquad
+ \{B,C\}\text{ of weight }b.
+\]
+Thus there are $2n+5$ characters and $n+2$ matching edges. Indices start at zero.
+
+An alignment assigns a natural-number column rank to each character, strictly
+increasing along every row. Two characters are matched when their column ranks
+are equal. This is a concrete description of a multiple alignment: all characters
+appear once, and unused columns can be removed. Its score is the sum of weights
+of input edges whose endpoints have equal rank. The Lean type
+\texttt{Alignment} contains the two increasing rank maps and the four strict
+inequalities involving the spacers and anchors.
+
+\begin{proposition}\label{prop:structure}
+For every $n$, the edges between any fixed pair of rows form an increasing
+matching. Every vertex has degree at most two, and every edge has an endpoint of
+degree one.
+\end{proposition}
+\begin{proof}
+The $S_A$--$S_B$ matching pairs index $i$ with index $i$, in the same order.
+The two other row pairs have one edge each. The neighbors of $a_i,b_i$ are
+$\{b_i\},\{a_i\}$, respectively; the neighbors of $A,B$ are $\{C\}$; those of $C$
+are $\{A,B\}$; and the spacers have no neighbors.
+\end{proof}
+
+In particular, the graph consists of $n$ disjoint edges, one three-vertex path,
+and the two isolated spacers. It is a forest. Pairwise compatibility is essential:
+the construction does not use crossing matches within a pair of rows.
+
+\section{The exact optimum}
+
+Put $P=\sum_i p_i$.
+\begin{theorem}\label{thm:opt}
+Over all complete alignments of this family,
+\[
+ \OPT=\max\{a+b,\ P+\max(a,b)\}.
+\]
+Both alternatives are attained by explicit alignments.
+\end{theorem}
+\begin{proof}
+If both anchor edges are retained, then $A,B,C$ occupy one column. Every $a_i$
+precedes $A$, while every $b_i$ follows $B$. Hence no good edge can be retained,
+and the score is $a+b$. If at most one anchor edge is retained, the good edges
+contribute at most $P$, and the anchors contribute at most $\max(a,b)$.
+
+For the first alternative, use ranks
+\[
+ a_i\mapsto i,\quad x\mapsto n,\quad A,B,C\mapsto n+1,\quad
+ y\mapsto n+2,\quad b_i\mapsto n+3+i.
+\]
+For $P+a$, put $B$ at rank $0$, $y$ at rank $1$, $a_i,b_i$ together at rank $i+2$,
+$x$ at rank $n+2$, and $A,C$ together at rank $n+3$.
+For $P+b$, use the same ranks except that $C$ joins $B$ at rank $0$.
+All displayed ranks respect their rows. Taking the better of these three
+alignments proves attainment.
+\end{proof}
+
+This theorem needs no small-weight assumption and includes zero weights and
+$n=0$; the adverse regime below uses $n\geq1$ and positive anchor weights.
+
+\section{Forced local decisions}
+
+Consider a frontier after precisely $a_0,\ldots,a_{i-1}$ have been output, where
+$0\leq i<n$. Its exposed vertices are $a_i,B,C$, and its two components are
+$X=\{a_i\}$ and $Y=\{B,C\}$. Their extensions are
+\[
+ X^*=\{a_i,b_i\},\qquad Y^*=\{B,C,A\}.
+\]
+
+\begin{lemma}\label{lem:cuts}
+At every such frontier:
+\begin{enumerate}
+\item The immediate-successor component graph has no arcs. Under full row order
+there are arcs in both directions between $X$ and $Y$.
+\item The nonempty connected columns and their immediate losses are
+\[
+\begin{array}{c|cccc}
+\text{column}&\{a_i\}&\{B\}&\{C\}&\{B,C\}\\ \hline
+\text{loss}&p_i&b&a+b&a.
+\end{array}
+\]
+Consequently, if $p_i<a$ and $p_i<b$, the unique least-loss column is $\{a_i\}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The spacer $x$ separates $a_{n-1}$ from $A$, and the spacer $y$ separates $B$
+from $b_0$. No element of either extended component immediately precedes an
+element of the other, or of itself, in the same row. For full row order,
+$a_i<A$ witnesses $X\to Y$ and $B<b_i$ witnesses $Y\to X$.
+
+Outputting $a_i$ destroys precisely its own good edge. Outputting $B$ alone
+destroys its anchor edge. Outputting $C$ alone destroys both anchors. Outputting
+$B,C$ together retains their edge but destroys $A,C$. These are the four table
+entries, and the strict inequalities give the unique minimum.
+For a disconnected exposed column, the losses of its connected pieces add:
+there is no matching edge between distinct exposed components. Thus a global
+nonempty minimum is attained by a connected column; here adjoining any anchor
+piece strictly increases the loss of the singleton $\{a_i\}$.
+\end{proof}
+
+\begin{theorem}\label{thm:policy}
+Suppose $a,b>0$ and $p_i<\min(a,b)$ for every $i$.
+The least-cut policy has a forced prefix consisting of the singleton columns
+$\{a_0\},\ldots,\{a_{n-1}\}$. It then outputs $\{x\}$, $\{A,B,C\}$,
+$\{y\}$ and the remaining singleton $b_i$ columns. The resulting alignment has
+score $a+b$.
+\end{theorem}
+\begin{proof}
+Under immediate successors, both frontier components are source components;
+under full order, their common strongly connected component is the only source.
+Lemma~\ref{lem:cuts} therefore applies to $G_{\min}$ under either convention.
+The chosen column is unique and advances the first row by one. Induction on the
+remaining list of good weights gives the stated prefix. This induction is the
+recursive function \texttt{burnPrefix} and its \texttt{burn\_prefix\_all\_left}
+theorem in Lean.
+
+Next, $x$ is the sole source component: it immediately precedes $A$, a future
+neighbor of the anchor component. Its cut is zero. The three anchors are then
+exposed. Among their seven nonempty subsets, the full set is the unique zero-cut
+choice since $a,b>0$. All remaining vertices lie in the second row and have no
+unprocessed incident edges. Their singleton columns are forced by row order.
+The ranks are those of the first witness of Theorem~\ref{thm:opt}, whose score
+is $a+b$.
+\end{proof}
+
+\begin{corollary}\label{cor:no-factor}
+With $p_i=1$ and $a=b=2$, the policy returns $4$ and the optimum is
+$\max\{4,n+2\}$. It has no constant approximation factor, even for three
+sequences, weights in $\{1,2\}$, a forest matching graph of maximum degree two,
+and pairwise-compatible input. All greedy decisions under the specified policy
+are independent of tie breaking.
+\end{corollary}
+\begin{proof}
+Apply Theorems~\ref{thm:opt} and~\ref{thm:policy}. For any nonnegative integer
+$K$, the choice $n=4K+1$ gives $K\ALG<\OPT$. Integer factors suffice to exclude
+all finite real factors.
+\end{proof}
+
+\begin{corollary}\label{cor:reverse}
+The conclusion of Corollary~\ref{cor:no-factor} still holds if the policy is run
+in both directions and the better score is returned.
+\end{corollary}
+\begin{proof}
+Reverse each row and exchange the names of the two long rows. The family is
+unchanged except that the good-weight list is reversed and $a,b$ are exchanged.
+The small-weight hypothesis is preserved, and both policy scores equal $a+b$.
+In the unit-weight family both equal $4$.
+\end{proof}
+
+\section{Formal correspondence and checks}
+
+Every numbered mathematical statement above has the following matching draft
+Lean declarations. The code uses actual increasing column ranks, concrete
+vertices and edges, literal cut weights, and the two explicit precedence
+relations. The recursive prefix and the final anchor cut are proved separately.
+The extension from these finite frontier certificates to the complete policy
+run is the explicit phase induction in Theorem~\ref{thm:policy}; a general graph
+implementation and a generic loop-refinement theorem are not claimed to be
+formalized.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.71\textwidth}@{}}
+\toprule
+Paper & Lean declarations in namespace \texttt{TraceCut}\\
+\midrule
+Proposition~\ref{prop:structure} & \texttt{pairwise\_compatible}, \texttt{max\_degree\_two}, \texttt{every\_edge\_has\_leaf}\\
+Theorem~\ref{thm:opt} & \texttt{optimum\_exact}, including the three witness-score lemmas\\
+Lemma~\ref{lem:cuts} & \texttt{immediate\_component\_graph\_empty}, the two \texttt{full\_order} lemmas, the four \texttt{cut} lemmas, \texttt{minimum\_column\_unique}\\
+Theorem~\ref{thm:policy} & \texttt{greedy\_certificate}, \texttt{burn\_prefix\_all\_left}, \texttt{anchor\_minimum\_unique}, \texttt{greedy\_score}\\
+Corollary~\ref{cor:no-factor} & \texttt{unit\_optimum}, \texttt{no\_constant\_factor}\\
+Corollary~\ref{cor:reverse} & \texttt{reversed\_weights\_small}, \texttt{forward\_reverse\_scores}, \texttt{no\_constant\_factor\_bidirectional}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The independent Python checker constructs the actual alignment graph and runs
+the full three-row dynamic program. It also constructs frontier components,
+source SCCs, and cut-minimizing columns directly from graph edges. It checked
+$1{,}936$ weighted instances against the exact optimum and $956$ heuristic
+direction/convention cases, plus larger examples through $n=100$.
+These computations support the proof and are not a proof for arbitrary $n$.
+
+The implementation and Palomar Solution contain no omitted proof bodies. The
+Challenge deliberately states the submitted goals with placeholders. No Lean
+compiler, kernel audit, Comparator, or independent kernel checker was run for
+this draft. The metadata records proof-written, uncompiled status. The mathematical
+argument and statement correspondence were reviewed within the agent team.
+
+\section{Remaining question and research status}
+
+The construction rules out the specified least-cut source policy. Under the
+full-order convention it also rules out arbitrary source choice, because there
+is only one source SCC at each burn frontier. Under the literal immediate-successor
+convention, a policy that deliberately selects the anchor source component first
+can attain an optimum on this family. Therefore the catalogue entry remains
+\emph{partial}: arbitrary alternative source policies, unspecified simple
+variants, and a general constant approximation algorithm for maximum weight
+trace are not resolved here.
+
+The original source and Fauster's implementation were inspected, and a targeted
+literature search did not locate this obstruction. This is a research claim
+pending a broader novelty audit and independent review. The metric unweighted
+sum-of-pairs hardness questions were not pursued further: hardness of a weighted
+objective does not by itself settle those questions.
+
+\begin{thebibliography}{9}
+\bibitem{kececioglu}
+J. Kececioglu.
+The maximum weight trace problem in multiple sequence alignment.
+In \emph{Combinatorial Pattern Matching}, LNCS 684, 106--119, 1993.
+\href{https://doi.org/10.1007/BFb0029800}{doi:10.1007/BFb0029800}.
+Author copy: \url{https://www2.cs.arizona.edu/~kece/Research/papers/K93a.pdf}.
+
+\bibitem{fauster}
+J. Fauster.
+\emph{Ein metaheuristischer L\"osungsansatz f\"ur das Multiple Sequence Alignment Problem}.
+Diploma thesis, Technische Universit\"at Wien, 24 February 2004.
+\url{https://www.ac.tuwien.ac.at/files/pub/fauster_03.pdf}.
+The filename contains 2003; the title page is dated 2004.
+\end{thebibliography}
+\end{document}

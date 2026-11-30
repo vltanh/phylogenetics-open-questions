@@ -1,0 +1,181 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Exact candidate growth for concave-gap alignment of identical sequences
+  description: Exact worst-case historical candidate sets for identical sequence alignment under real-valued
+    nondecreasing subadditive gap costs; strict-admission and permanent-domination theorems; an exact
+    cubic historical-scan identity; and a fixed unbounded strictly concave example. A potential-shift theorem proves the
+    same growth for completely mismatching homopolymers with mismatch cost in [0,2].
+  authors:
+  - The-Anh Vu-Le
+  license: Apache-2.0
+  responsible_maintainers:
+  - The-Anh Vu-Le
+classification:
+  arxiv:
+  - cs.DS
+  - q-bio.QM
+  msc2020:
+  - 68R15
+  - 68Q25
+  - 92D20
+sources:
+- title: Exact candidate growth for concave-gap alignment of identical sequences
+  authors:
+  - The-Anh Vu-Le
+  type: original-proof
+  location: https://github.com/vltanh/phylogenetics-open-questions/tree/research/alignment-estimation-20261129/waterman1984.1-candidate-growth
+  relationship: other
+  note: Accompanying research draft with kernel-verified proofs of all numbered results.
+- title: Efficient sequence alignment algorithms
+  authors:
+  - Michael S. Waterman
+  id: doi:10.1016/S0022-5193(84)80037-5
+  type: article
+  location: Journal of Theoretical Biology 108 (1984), 333-337
+  relationship: background
+  author_endorsement: not-contacted
+  note: Page 336 defines the historical admission set, suggests logarithmic growth, and then separately
+    describes candidate suspension/removal.
+- title: Sequence comparison with concave weighting functions
+  authors:
+  - Webb Miller
+  - Eugene W. Myers
+  id: doi:10.1016/S0092-8240(88)80016-8
+  type: article
+  location: Bulletin of Mathematical Biology 50 (1988), 97-120
+  relationship: background
+  author_endorsement: not-contacted
+  note: Page 98 reports frequent cubic behavior empirically, especially for similar sequences, and gives
+    improved algorithms. Credited as prior negative evidence; this draft makes no claim to first discovery
+    of cubic behavior.
+related_formalizations: []
+status:
+  scope: All numbered results passed the pinned Lean build, axiom audit, and Comparator replay in Lean
+    and Nanoda. The proofs cover deterministic worst-case growth of the historical candidate set.
+    Random-input average growth and the refined pruning algorithm remain open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+  - method: agent
+    models:
+    - OpenAI Codex (model identifier not recorded)
+    framework: OpenAI Codex
+    tool_setup: A research agent developed the exact alignment/candidate formulas and proof scripts; the
+      coordinating agent independently reviewed the mathematical scope, indexing and formalization. Python
+      exact-rational DP checks and static package checks ran. An independent verification pass repaired
+      Lean elaboration and ran the build, declaration audit, and Comparator replay.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: shared workspace
+    prompting_notes: Select long-standing sequence-alignment questions, strengthen defensible results,
+      supply reviewed Lean drafts without compilation, and package a research PR.
+  notes: The-Anh Vu-Le directed the work. AI agents drafted the mathematics, Lean sources, exact checks
+    and paper. No human peer review or exhaustive novelty audit is claimed.
+fidelity:
+  divergences: None intended between the numbered paper statements and the formal targets. Costs are real-valued
+    throughout. Prefix-optimum claims quantify all actual alignment traces. The raw scan identity explicitly
+    counts retrospective historical-set enumeration, not complete runtime.
+review:
+  status: agent-reviewed and kernel-verified
+  reviewers:
+  - OpenAI Codex research agent
+  - OpenAI Codex coordinating agent
+  notes: Source definitions, all-length mathematics, scan indexing and cost-domain correspondence received
+    agent review. All 22 targets passed Comparator replay in Lean and Nanoda.
+alignment:
+  namespace: WatermanCandidatesChallenge
+  verification_state: verified by Comparator in Lean and Nanoda
+  statements:
+  - source: Theorem 1
+    lean: WatermanCandidatesChallenge.identical_optimum
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 2
+    lean: WatermanCandidatesChallenge.horizontal_minimum
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 3, characterization
+    lean: WatermanCandidatesChallenge.new_candidate_iff
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 3, exact set
+    lean: WatermanCandidatesChallenge.candidate_set_exact
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 3, cardinality
+    lean: WatermanCandidatesChallenge.candidate_count
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 4, strict admission
+    lean: WatermanCandidatesChallenge.strict_newborn
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 4, permanent domination
+    lean: WatermanCandidatesChallenge.newer_dominates
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 5, exact enumeration count
+    lean: WatermanCandidatesChallenge.raw_scan_formula
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 5, cubic bounds
+    lean: WatermanCandidatesChallenge.raw_scan_cubic_bounds
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 6, gap-law hypotheses
+    lean: WatermanCandidatesChallenge.example_gap_law
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 6, strict increase
+    lean: WatermanCandidatesChallenge.example_gap_strict_mono
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 6, strict subadditivity
+    lean: WatermanCandidatesChallenge.example_gap_strict_subadditive
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 6, strict concavity
+    lean: WatermanCandidatesChallenge.example_gap_strict_concavity
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 6, unboundedness witness
+    lean: WatermanCandidatesChallenge.example_gap_unbounded_lower
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 6, maximal candidate count
+    lean: WatermanCandidatesChallenge.example_maximal_candidate_count
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 6, enumeration identity
+    lean: WatermanCandidatesChallenge.example_scan_formula
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 7, actual optimum
+    lean: WatermanCandidatesChallenge.uniform_optimum
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 7, horizontal minimum
+    lean: WatermanCandidatesChallenge.uniform_horizontal_minimum
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 7, historical set
+    lean: WatermanCandidatesChallenge.uniform_candidate_set_exact
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 7, historical-set size
+    lean: WatermanCandidatesChallenge.uniform_candidate_count
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 7, strict admissions
+    lean: WatermanCandidatesChallenge.uniform_strict_newborn
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+  - source: Theorem 7, permanent domination
+    lean: WatermanCandidatesChallenge.uniform_newer_dominates
+    module: WatermanCandidates.Solution
+    status: verified by Comparator in Lean and Nanoda
+acknowledgements: Lean 4 and Mathlib.

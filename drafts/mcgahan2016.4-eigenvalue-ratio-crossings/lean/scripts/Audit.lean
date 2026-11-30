@@ -1,0 +1,16 @@
+import RatioCrossings.Solution
+
+#print axioms RatioCrossingsChallenge.single_crossing
+#print axioms RatioCrossingsChallenge.exactly_one_crossing
+#print axioms RatioCrossingsChallenge.rhs_exactly_one_crossing
+#print axioms RatioCrossingsChallenge.ratio_valley
+#print axioms RatioCrossingsChallenge.ratio_no_three_equal_levels
+#print axioms RatioCrossingsChallenge.lhs_rhs_limit
+#print axioms RatioCrossingsChallenge.ratio_below_endpoint
+#print axioms RatioCrossingsChallenge.ratio_endpoint_limits
+#print axioms RatioCrossingsChallenge.curvature_log_strict
+#print axioms RatioCrossingsChallenge.unique_inflection
+#print axioms RatioCrossingsChallenge.elasticity_unimodal
+#print axioms RatioCrossingsChallenge.elasticity_gt_one
+#print axioms RatioCrossingsChallenge.transport_moment
+#print axioms RatioCrossingsChallenge.ratio_level_fibres

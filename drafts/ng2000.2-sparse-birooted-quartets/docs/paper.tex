@@ -1,0 +1,309 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A rare reference taxon does not make quartet compatibility tractable},pdfauthor={The-Anh Vu-Le},pdfsubject={Research draft: a verified padding reduction}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\occ}{\operatorname{occ}}
+\newcommand{\Cons}{\operatorname{Cons}}
+\title{A rare reference taxon does not make\\quartet compatibility tractable}
+\author{Research draft for The-Anh Vu-Le}
+\date{November 29, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A bi-rooted quartet instance has two reference taxa $x,y$, and every input
+quartet contains at least one of them. Ng, Steel, and Wormald (2000) observed
+that both references occur linearly often in their hardness construction and
+suggested that restrictions avoiding this might be tractable. We give a
+precise limitation on this suggestion. For every fixed integer $d\geq1$,
+compatibility remains NP-complete when $y$ occurs in at most $n^{1/d}$ input
+quartets, where $n$ is the number of active taxa. The reduction adds fresh
+cherries through quartets $xa\mid b_i c_i$, preserving the number of
+occurrences of $y$ exactly. Every new taxon occurs in an input quartet; the
+new ordinary taxa attach to an existing ordinary taxon in the incidence
+graph. This is an elementary padding consequence of published hardness,
+not a new source reduction. Lean 4 verifies the exact binary-tree reduction,
+its polynomial size, its incidence properties, and its preservation of
+compatibility. The external NP-completeness theorem and standard complexity
+class arguments are explicitly separated from this formalized result.
+\end{abstract}
+
+\section{The question and the scope of the answer}
+A quartet $ab\mid cd$ prescribes a resolved split on four distinct taxa.
+A collection is compatible if an unrooted binary phylogenetic tree displays
+every prescribed quartet. When all quartets contain a common taxon $x$,
+rooting at the edge incident with $x$ gives rooted triple constraints, whose
+compatibility is polynomial-time decidable by the classical algorithm of
+Aho, Sagiv, Szymanski, and Ullman~\cite{Aho}.
+
+Ng, Steel, and Wormald~\cite{NSW} proved that allowing a two-taxon cover
+$\{x,y\}$ already makes compatibility NP-complete. Their discussion in
+Section~2 observes that the two reference labels each occur at least a
+constant times the number of taxa in their reduction and asks about
+restrictions that avoid this behavior. In their notation the reference
+set is $L_0=\{x,y\}$. The catalogue entry \texttt{ng2000.2} records this
+question; its reference to $L'$ should be read as the distinguished
+reference set, not the ordinary taxa.
+
+The present result rules out a polynomial algorithm based solely on a bound
+$\occ_y\leq n^\varepsilon$ for any fixed $\varepsilon>0$, unless P$=$NP.
+It does not classify every low-frequency promise. The original paper
+already gives a $5^k\operatorname{poly}(n+m)$ algorithm when at most $k$
+quartets fail to contain a common reference, where $m$ is the number of
+input quartets. In a bi-rooted instance, $k\leq\occ_y$; therefore
+$\occ_y=O(\log(n+m))$ is a polynomial-time regime. The interval between
+logarithmic and fixed positive-power bounds is not settled here.
+
+\paragraph{Contribution and priority.}
+The new deliverable is a fully checked padding lemma with exact tree
+semantics and quantitative bounds. The NP-hardness implication is a short
+consequence of the 2000 theorem. We do not claim a new foundational
+hardness construction, an optimal frequency threshold, or a tractability
+dichotomy. A search for later work did not establish a separate published
+statement of this padding observation; absence from that search is not a
+claim of priority.
+
+\section{Binary trees, quartet display, and restriction}
+Our finite representation is a full rooted binary tree: a leaf carrying a
+label, or a fork of two such trees. No label appears twice. Suppressing
+the degree-two root produces an ordinary unrooted binary phylogenetic
+tree whenever there are at least three leaves. Conversely, subdividing
+an edge of an unrooted binary tree and using that new vertex as root gives
+this representation. Child order is immaterial to the predicates below.
+
+A clade is the leaf set below a vertex. The tree displays $ab\mid cd$ if
+all four labels are present and some clade contains $a,b$ and excludes
+$c,d$, or contains $c,d$ and excludes $a,b$. This is the standard
+edge-separation definition of quartet display. Including the full leaf
+set among clades does not change display: a full-tree clade cannot exclude
+two leaves that are required to be present. Thus this definition does not
+replace tree compatibility by an assumed abstract relation.
+
+For the implementation, old labels are tagged $\mathrm{old}(v)$ and
+fresh labels are tagged $\mathrm{new}(i,b)$, with $b\in\{0,1\}$.
+The tags ensure disjointness without assumptions about names.
+
+\begin{lemma}[Restriction]\label{lem:restrict}
+Delete every fresh leaf from a binary tree and suppress each vertex with
+only one surviving child. Every old label survives exactly when it was
+present before deletion. For any four old labels, the old-pair separating
+clade predicate is preserved. If at least one old label was present, the
+result is a binary tree; it has no repeated label if the original tree
+had none. In particular, every displayed quartet on old labels remains
+displayed.
+\end{lemma}
+\begin{proof}
+Use structural induction. An old leaf becomes the same leaf; a fresh leaf
+becomes empty. At a fork, join the two recursively restricted children,
+discarding an empty child and returning empty if both are empty.
+Membership in the result is the disjunction of membership in the two
+restricted children, hence agrees with membership of the old label in the
+original tree. A separating clade is either the whole fork's leaf set or
+a separating clade of one child. The whole-fork membership tests are
+unchanged for old labels. When one child is deleted, the whole surviving
+child already supplies the former whole-fork clade. When both children
+are deleted, no pair can lie in a surviving clade. This proves preservation
+of the clade predicate. Uniqueness follows from uniqueness inside each
+child and disjointness of their old leaf sets. An old label prevents an
+empty final result. Applying the membership and clade equivalences gives
+the quartet assertion.
+\end{proof}
+
+\section{An exact padding reduction}
+Let $L$ be a list of distinct old taxa, let $Q$ be a list of quartet
+records, and choose $x,a\in L$. For the bi-rooted application, $x,y,a$
+are pairwise distinct, and $a$ is an ordinary taxon. For an integer $p\geq0$
+introduce $2p$ fresh taxa $b_i,c_i$, $0\leq i<p$, and set
+\[
+ L_p=L\mathbin{\dot\cup}\{b_i,c_i:0\leq i<p\},\qquad
+ Q_p=Q\cup\{xa\mid b_i c_i:0\leq i<p\}.
+\]
+The union is implemented by concatenation, with old records renamed by
+the old-label tag. Fresh labels make every added record distinct from
+all old records and from every other added record.
+
+\begin{theorem}[Padding]\label{thm:padding}
+For every $p\geq0$, $Q_p$ is compatible on $L_p$ if and only if $Q$ is
+compatible on $L$. Moreover:
+\begin{enumerate}
+\item $|L_p|=|L|+2p$ and $|Q_p|=|Q|+p$.
+\item If $y\notin\{x,a\}$, then $\occ_y(Q_p)=\occ_y(Q)$;
+      $\occ_x(Q_p)=\occ_x(Q)+p$.
+\item Distinct taxon lists and distinct quartet records remain distinct;
+      valid quartet records remain valid if $x\ne a$.
+\item A two-reference cover remains a two-reference cover. If each old
+      quartet contains exactly one of $x,y$, the same is true after padding.
+\item If every old taxon occurs in an old input quartet, then every taxon
+      of $L_p$ occurs in an input quartet of $Q_p$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Given a displaying binary tree $T$ on $L$, rename its leaves with old tags.
+For $i=0,\ldots,p-1$, replace the current tree $T_i$ by the fork of $T_i$
+and the two-leaf cherry $(b_i,c_i)$. Old separating clades persist inside
+$T_i$. The new cherry is a clade containing $b_i,c_i$ and excluding $x,a$,
+so the new quartet is displayed. Earlier added quartets persist for the
+same reason. The construction has exactly the old leaves and the fresh
+pairs, each once. This proves forward compatibility.
+
+Conversely, apply Lemma~\ref{lem:restrict} to a displaying tree on $L_p$.
+The taxon $x$ ensures the restricted tree is nonempty. Its leaf set is
+exactly $L$, and it displays every old quartet. This proves the reverse
+implication without assuming that a compatible tree has the particular
+shape used in the forward construction.
+
+Each iteration adds two labels and one record. Its new record contains
+$x,a,b_i,c_i$, proving the occurrence formulas and the two-reference
+properties. The tags, distinct pair indices, and distinct bits give the
+validity and distinctness assertions. Old activity persists, and each
+fresh label belongs to its added quartet.
+\end{proof}
+
+\paragraph{Ordinary-label incidence.}
+Remove $x,y$ from the taxon set and join two remaining taxa when some
+quartet contains both. Every old incidence edge persists. If $a\ne x,y$,
+each new $b_i$ and $c_i$ is adjacent to $a$ through its added quartet.
+Consequently, if the old ordinary-label incidence graph is connected,
+the padded graph is connected. This conditional preservation is formally
+proved. We do not infer a separate connected-input NP-completeness theorem
+without a corresponding restriction on the published hardness source.
+The padding therefore does not exploit unused taxa or a newly detached
+ordinary-label component.
+
+\section{Polynomial-root frequency bounds}
+Write $n=|L|$, $m=|Q|$, and $r=\occ_y(Q)$.
+
+\begin{theorem}[Quantified sparse reduction]\label{thm:power}
+For every integer $d\geq0$, choose $p=r^d$. Then
+\[
+ \Cons(L_p,Q_p)\ \Longleftrightarrow\ \Cons(L,Q),\quad
+ \occ_y(Q_p)=r,\quad
+ r^d\leq |L_p|,
+\]
+and the exact output sizes and polynomial upper bounds are
+\[
+ |L_p|=n+2r^d\leq n+2m^d,\qquad
+ |Q_p|=m+r^d\leq m+m^d.
+\]
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:padding} gives the equivalence, occurrence count, and
+exact sizes. Since $r^d\leq n+2r^d$, it gives the frequency inequality.
+Each occurrence counts a record, so $r\leq m$. Induction on $d$, using
+monotonicity of multiplication on natural numbers, proves $r^d\leq m^d$;
+substitution gives the size bounds.
+\end{proof}
+
+\paragraph{Complexity consequence from the published source.}
+Fix $d\geq1$. The construction is an explicit polynomial-time many-one
+reduction from bi-rooted quartet compatibility to the same problem with
+$\occ_y^d\leq n$. The output list can be emitted in time linear in its
+number of records, apart from label bit operations; fresh labels use
+$O(\log(p+1))$ bits. The input has $r\leq m$, and $d$ is fixed, so the
+stated size bounds are polynomial. Ng, Steel, and Wormald's Theorem~1
+supplies NP-hardness~\cite{NSW}; their observation following that theorem
+also allows the source instances to have exactly one reference per
+quartet. The reduction preserves that property. Source instances can
+use their active taxon set, and activity is preserved by Theorem~\ref{thm:padding}.
+Membership in NP follows from the ordinary binary-tree certificate and
+polynomial checking of its leaf labels and displayed quartets. Thus the
+promised problem is NP-complete. For every fixed $\varepsilon>0$, choose
+a fixed integer $d$ with $1/d\leq\varepsilon$; the same reduction satisfies
+$\occ_y\leq n^\varepsilon$.
+
+This implication invokes the established source theorem; the Lean package
+does not formalize complexity classes, Cook--Levin, or the original
+Betweenness reduction. It verifies the concrete map, its semantic
+correctness on all finite binary trees, and the exact polynomial size
+bounds used in the implication. In particular, it does not assume the
+compatibility equivalence as a hypothesis.
+
+\section{Relation to the known algorithm and remaining questions}
+At the end of their Section~3, Ng, Steel, and Wormald give the following
+algorithm~\cite{NSW}. If $k$ quartets miss a common reference $x$, attach
+$x$ to one of the five edges of each exceptional quartet and enumerate
+the $5^k$ choices. Each chosen set of five-leaf trees can be rooted at
+$x$ and checked by rooted-tree compatibility~\cite{Aho}. Their algorithm
+is thus fixed-parameter tractable in $k$, and polynomial for
+$k=O(\log(n+m))$. This is prior work, not a new algorithm of this note.
+
+A frequency bound concerns the whole instance; polynomial padding can
+make the denominator much larger while retaining an unchanged hard
+core. A useful next question should therefore control the size or
+structure of this core. Examples include the precise growth between
+logarithmic and polynomial-root frequency bounds, and promises that
+forbid padding via private cherries. We neither claim those promises
+are tractable nor impose them silently on the original question.
+
+\section{Formal verification and reproduction}
+The project uses Lean \texttt{v4.37.0-rc1} and the Lean standard
+distribution. It has no Mathlib dependency. All new mathematical
+results in Sections~2--4, including connectedness preservation, have
+matching Lean proofs. The correspondence is as follows.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.65\textwidth}@{}}
+\toprule
+Paper statement & Lean declarations (namespace \texttt{SparseBirooted})\\
+\midrule
+Lemma~\ref{lem:restrict} & \texttt{mem\_erase}, \texttt{clade\_erase}, \texttt{unique\_erase}, \texttt{displays\_erase}\\[3pt]
+Theorem~\ref{thm:padding}, equivalence & \texttt{padding\_iff}, with \texttt{display\_old}, \texttt{display\_new}, \texttt{unique\_padTree}\\[3pt]
+Sizes and occurrences & \texttt{padTaxa\_length}, \texttt{padInput\_length}, \texttt{rare\_occurrences}, \texttt{common\_occurrences}\\[3pt]
+Validity and activity & \texttt{nodup\_padTaxa}, \texttt{nodup\_padInput}, \texttt{all\_valid}, \texttt{preserves\_exactly\_one\_root}, \texttt{active\_padding}\\[3pt]
+Incidence paragraph & \texttt{fresh\_adjacent}, \texttt{old\_adjacency}, \texttt{connected\_padding}\\[3pt]
+Theorem~\ref{thm:power} & \texttt{polynomial\_padding}, \texttt{polynomial\_size}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The independent Palomar Challenge copies the definitions verbatim and
+states the main results. The Solution imports the proved library.
+The comparator is configured to check that the supplied proof establishes
+the Challenge's statements. In this workspace, its sandboxed clean-copy
+run was blocked before challenge compilation by a host restriction on
+network-namespace socket creation; comparator and external-kernel acceptance
+are therefore not claimed. Ordinary Lake compilation, the audit of all
+294 library/Solution declarations, definition synchronization, and the
+independent graph checks passed.
+The Challenge has intentional theorem holes; the Solution and proof
+library have none. Independent Python checks use ordinary adjacency-list
+trees and path separation, not the Lean clade predicate.
+
+From the project directory, the reproduction commands are:
+{\small
+\begin{verbatim}
+cd lean
+lake build
+lake env lean scripts/Audit.lean
+python3 scripts/sync_challenge_defs.py --check
+lake env lake comparator \
+  --config=palomar/SparseBirooted/comparator.json
+cd ..
+python3 checks/verify.py
+\end{verbatim}
+}
+
+\paragraph{Credits.}
+The-Anh Vu-Le directed the project. OpenAI ChatGPT selected this
+question, developed the padding formalization, wrote the proofs and checks,
+and drafted this manuscript. Independent human review and confirmation
+of publication priority remain pending.
+
+\begin{thebibliography}{9}
+\bibitem{Aho}
+A.~V.~Aho, Y.~Sagiv, T.~G.~Szymanski, and J.~D.~Ullman.
+Inferring a tree from lowest common ancestors with an application to the
+optimization of relational expressions.
+\emph{SIAM Journal on Computing} 10(3):405--421, 1981.
+\href{https://doi.org/10.1137/0210030}{doi:10.1137/0210030}.
+\bibitem{NSW}
+M.~P.~Ng, M.~Steel, and N.~C.~Wormald.
+The difficulty of constructing a leaf-labelled tree including or avoiding
+given subtrees.
+\emph{Discrete Applied Mathematics} 98:227--235, 2000.
+\href{https://doi.org/10.1016/S0166-218X(99)00160-2}{doi:10.1016/S0166-218X(99)00160-2}.
+\end{thebibliography}
+\end{document}

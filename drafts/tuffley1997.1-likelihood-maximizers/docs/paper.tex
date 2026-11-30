@@ -1,0 +1,364 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Valid}{\operatorname{Valid}}
+\newcommand{\obs}{\mathrm{obs}}
+\title{All maximum-likelihood edge parameters\newline for one multistate character}
+\author{The-Anh Vu-Le\thanks{Research and formalization assisted by OpenAI Codex. See the accompanying metadata for the scope of automated verification and authorship.}}
+\date{November 29, 2026\quad Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a fixed phylogenetic tree and one character, Tuffley and Steel determined the
+maximum likelihood under the fully symmetric substitution model. Their catalogue
+question asks for a description of every maximizing edge-parameter vector for
+arbitrarily many character states, including continua of solutions. We give such a
+description in the equivalent uniform random-cluster formulation. Write $q_e=rp_e$
+for the reset probability, let $S$ be the edges with $q_e=1$, and let $D$ be those
+with $q_e>0$. A vector maximizes likelihood exactly when deleting $S$ separates
+all differently coloured observed vertices and deleting $D$ leaves the minimum
+possible number of observed components. Once that minimum is known, two graph
+computations replace an exponential test over the vertices of a parameter face. The proof works for every
+finite undirected graph, with observations on any subset of its vertices, in the
+uniform component-colouring model. Lean verifies this graph theorem, including
+the graph definitions and component monotonicity. The established equivalence
+with the tree Markov model and the established parsimony interpretation are cited
+background results, outside the formalization boundary.
+\end{abstract}
+
+\section{The question and its significance}
+
+Likelihood calculations on a tree sum over unobserved ancestral states; they do
+not select one ancestral assignment. This distinction is central to the
+likelihood approach developed by Felsenstein~\cite{Felsenstein}. Under the fully
+symmetric model with $r\ge2$ states, an edge has probability $p_e$ of changing
+to each particular different state, where $0\le p_e\le1/r$, and probability
+$1-(r-1)p_e$ of retaining its state. The root state is uniform. For one observed
+character $\chi$, Tuffley and Steel~\cite{TS} established
+\begin{equation}\label{eq:known}
+ \max_p P(\chi\mid T,p)=r^{-\ell_T(\chi)-1},
+\end{equation}
+where $\ell_T(\chi)$ is the parsimony score. Their Section~7 asks for a complete
+classification of maximizing edge parameters for $r$ states, extending the
+two-state analysis. This is question \texttt{tuffley1997.1} in the accompanying
+catalogue.\footnote{The exact question wording and Section~7 attribution follow
+the catalogue. The original full text was unavailable through the retrieval
+route used for this draft; the model and endpoint formula were checked against
+the accessible primary follow-up works cited below.}
+
+The value in~\eqref{eq:known} alone does not identify the full optimizer set.
+An optimization program may return a point inside a positive-dimensional set
+of equally good solutions. One most parsimonious reconstruction supplies some
+maximizing boundary parameters, but that construction alone does not enumerate
+every maximum or explain which parameters can vary freely. Our result gives a
+complete membership test for the optimizer set. There is no restriction on the
+number of taxa, states, or fractional edge parameters.
+
+The interpretation is specific: the topology is fixed, the data are one
+character, and its edges have independent parameters. For several characters,
+this is the per-character calculation used by the no-common-mechanism model.
+It is not a solution of maximum likelihood for an alignment whose sites share
+one branch-length vector. It makes no claim of improved statistical accuracy.
+Its practical use is exact certification and description of all optimizers in
+the model for which the original question was posed.
+
+\subsection{Prior work and the formalization boundary}
+
+Tuffley and Steel~\cite{TS} connect parsimony and likelihood under a fully
+symmetric substitution model. Steel and Penny~\cite{SP} distinguish the
+different likelihood objectives and explain the scope of the no-common-mechanism
+correspondence. Fischer and Thatte~\cite{FT} show that upper bounds below the
+saturation boundary or a molecular clock can destroy this correspondence.
+Their result is a reason to retain the full parameter interval in the present
+question. Fischer's thesis~\cite{FischerThesis}, Section~5.1, gives a particularly
+useful endpoint proof of~\eqref{eq:known}: components with observed leaves have
+fixed colours, whereas components without observed leaves have colours that
+must be summed out.
+
+Casanellas and Steel~\cite{CS}, Proposition~5, prove the equivalence of the
+equal-input Markov model and a random-cluster process. At uniform frequencies
+the transition matrix is
+\[
+ P_e(i,j)=(1-q_e)\mathbf1_{i=j}+q_e/r,
+ \qquad q_e=rp_e.
+\]
+Their representation and the elementary multilinear expansion are established
+tools. We use them to obtain the two-cut classification, rather than assert a
+new random-cluster representation or a new value for~\eqref{eq:known}.
+
+We define and verify the random-cluster likelihood directly. Every numbered
+result below is proved in Lean using these same definitions and the displayed
+arguments. The Markov/random-cluster equivalence~\cite[Proposition~5]{CS}, the
+parsimony identity~\eqref{eq:known}, and the standard parsimony dynamic program
+are external background results and are not presented as Lean theorems of this
+package. Consequently, the exact formal conclusion is the complete
+classification in the explicit graph model below. Applying that established
+equivalent model on a tree gives the answer to the phylogenetic question.
+
+\section{Model and main result}
+
+Let $V$ be a vertex set, $E$ a finite set of undirected edge labels, and
+$X\subseteq V$ a finite set of observed vertices. Each observed vertex has a
+specified state $\chi(x)\in\{0,\ldots,r-1\}$. In particular, this includes
+every finite undirected graph.
+Parallel labelled edges are allowed; loops can be discarded. The Lean model
+uses a finite type of edge labels and an endpoint map into $V\times V$.
+It does not require acyclicity, connectedness, binary branching, or observations
+only at leaves.
+
+For a set $C\subseteq E$, delete its edges. Write $k(C)$ for the number of
+remaining connected components that meet $X$. Call $C$ \emph{valid} if the
+observed vertices in every remaining component all have the same state.
+Components with no observed vertices do not contribute to $k(C)$ or validity.
+Set
+\begin{equation}\label{eq:M}
+ M=\min\{k(C):C\subseteq E,\ \Valid(C)\}.
+\end{equation}
+This minimum exists: deleting all edges is valid. If $X=\varnothing$, then
+$M=0$ and every parameter vector has likelihood one.
+
+Given $q\in[0,1]^E$, independently delete edge $e$ with probability $q_e$.
+Assign a uniform state independently to each resulting component, and observe
+only $X$. The likelihood is therefore defined by
+\begin{align}
+ w_q(C)&=\prod_{e\in C}q_e\prod_{e\notin C}(1-q_e),\label{eq:w}\\
+ v_a(C)&=\begin{cases}a^{k(C)}&\Valid(C),\\0&\text{otherwise},\end{cases}\label{eq:v}\\
+ L_a(q)&=\sum_{C\subseteq E}w_q(C)v_a(C),\label{eq:L}
+\end{align}
+with $a=1/r$ for the statistical model. We prove the result for any real
+$0<a<1$. When $C$ is valid, the factor $r^{-k(C)}$ is the product of one
+factor $1/r$ for each \emph{observed} component. Summing the state of an
+unobserved component gives one, not $1/r$.
+
+\begin{theorem}[Value and attainment]\label{thm:value}
+For $0<a<1$ and every $q\in[0,1]^E$, $L_a(q)\le a^M$.
+There is a vector with every coordinate zero or one that attains $a^M$.
+\end{theorem}
+
+Define the two extreme cuts determined by $q$:
+\begin{equation}\label{eq:SD}
+ S(q)=\{e:q_e=1\},\qquad D(q)=\{e:q_e>0\}.
+\end{equation}
+
+\begin{theorem}[Complete optimizer classification]\label{thm:main}
+For $0<a<1$ and $q\in[0,1]^E$, the following are equivalent:
+\begin{enumerate}
+\item $q$ maximizes $L_a$ on $[0,1]^E$;
+\item $L_a(q)=a^M$;
+\item $\Valid(S(q))$ and $k(D(q))=M$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Uniform multistate model]\label{cor:r}
+For every integer $r\ge2$, a parameter vector of the uniform
+component-colouring model maximizes likelihood if and only if
+$\Valid(S(q))$ and $k(D(q))=M$.
+\end{corollary}
+
+On a phylogenetic tree whose nonempty leaf set is observed, the established
+parsimony correspondence gives $M=\ell_T(\chi)+1$. Hence, in the original
+parameters, the criterion is: delete the edges with $p_e=1/r$ and check
+monochromatic observed components; then delete every edge with $p_e>0$ and
+check that exactly $\ell_T(\chi)+1$ observed components remain. The criterion
+includes every possible value in the open interval $0<p_e<1/r$.
+
+\section{Proof}
+
+\begin{lemma}[Monotonicity]\label{lem:mono}
+If $C\subseteq D$, then $k(C)\le k(D)$ and validity of $C$ implies
+validity of $D$.
+\end{lemma}
+\begin{proof}
+Any path surviving deletion of $D$ also survives deletion of $C$.
+Thus every component after deleting $D$ is contained in a component after
+deleting $C$. A finer observed component inherits the colour of its containing
+component when $C$ is valid. Mapping each finer observed component to its
+containing component is surjective onto the coarser observed components:
+an observed vertex in a coarser component belongs to a finer one. The
+cardinality inequality follows. Lean implements precisely this map using the
+homomorphism of the two cut graphs.
+\end{proof}
+
+\begin{lemma}[Weights and support]\label{lem:weights}
+For $q\in[0,1]^E$, the weights in~\eqref{eq:w} are nonnegative and sum to one.
+Moreover,
+\[
+ w_q(C)>0\quad\Longleftrightarrow\quad S(q)\subseteq C\subseteq D(q).
+\]
+In particular $w_q(S(q))>0$ and $w_q(D(q))>0$.
+\end{lemma}
+\begin{proof}
+Every factor is nonnegative. Expanding
+$\prod_e(q_e+(1-q_e))$ gives the sum of weights, equal to one.
+The product is positive exactly when every cut edge has $q_e>0$ and
+every uncut edge has $q_e<1$. These are the two stated inclusions.
+Since $S(q)\subseteq D(q)$, both extreme cuts have positive weights.
+\end{proof}
+
+\begin{lemma}[Equality in a weighted average]\label{lem:average}
+For $q\in[0,1]^E$, if $f(C)\le B$ for every cut, then
+\[
+ \sum_Cw_q(C)f(C)\le B,
+\]
+with equality exactly when $f(C)=B$ for every $C$ with $w_q(C)>0$.
+\end{lemma}
+\begin{proof}
+The deficit is $\sum_Cw_q(C)(B-f(C))$, a sum of nonnegative terms.
+It vanishes exactly when each term vanishes. A term with positive weight
+vanishes exactly when its coefficient equals $B$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:value}]
+For valid $C$, definition~\eqref{eq:M} gives $M\le k(C)$, so
+$a^{k(C)}\le a^M$. An invalid cut has coefficient zero, also at most
+$a^M$. Lemma~\ref{lem:average} yields the bound.
+Choose a valid cut $C_*$ with $k(C_*)=M$ and put $q_e=1$ on $C_*$ and
+$q_e=0$ elsewhere. Its only nonzero weight is $w_q(C_*)=1$;
+therefore $L_a(q)=a^M$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Theorem~\ref{thm:value} identifies the maximum with $a^M$, proving
+the equivalence of (1) and (2). Because $0<a<1$, a coefficient
+$v_a(C)$ equals $a^M$ exactly when $C$ is valid and $k(C)=M$.
+If (2) holds, Lemma~\ref{lem:average} makes every positive-weight cut
+optimal. Apply this to $S(q)$ and $D(q)$ using Lemma~\ref{lem:weights}.
+It gives validity of $S(q)$ and $k(D(q))=M$.
+
+Conversely suppose (3). If $w_q(C)>0$, then
+$S(q)\subseteq C\subseteq D(q)$. Lemma~\ref{lem:mono} implies
+$\Valid(C)$, and
+\[
+ M\le k(C)\le k(D(q))=M.
+\]
+Consequently every positive-weight cut has coefficient $a^M$.
+Lemma~\ref{lem:average} now gives $L_a(q)=a^M$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:r}]
+For $r\ge2$, $0<1/r<1$. Apply Theorem~\ref{thm:main} with $a=1/r$.
+\end{proof}
+
+\section{Consequences and implementation}
+
+\begin{proposition}[Fractional parameters are free within a fixed support type]
+\label{prop:support}
+For $0<a<1$, if $q,q'\in[0,1]^E$ have $S(q)=S(q')$ and $D(q)=D(q')$,
+then $q$ maximizes $L_a$ exactly when $q'$ does.
+\end{proposition}
+\begin{proof}
+The right side of Theorem~\ref{thm:main}(3) is identical for the two vectors.
+\end{proof}
+
+The complete answer is therefore a finite collection of parameter cells:
+every edge is zero, one, or strictly between them, and the two-cut condition
+decides whether the whole corresponding cell is optimal. This also gives a
+direct way to describe all continua of solutions without solving polynomial
+stationarity equations. It does not assert that listing all cells takes
+polynomial time: there are $3^{|E|}$ possible support types before filtering.
+
+For a phylogenetic tree with its leaves observed, a single membership test can use the standard parsimony dynamic
+program~\cite{Sankoff}, followed by two component traversals. The usual unit-cost
+recurrence for a vertex with children $u$ is
+\[
+ F_v(s)=I_v(s)+\sum_u\min\{F_u(s),\ 1+\min_tF_u(t)\},
+\]
+where $I_v(s)$ is zero for an allowed observed state and infinity otherwise.
+Computing the minimum of each child vector once gives $O(r|V|)$ arithmetic
+operations. This is an application of the standard dynamic program, not an
+additional verified complexity theorem of this package. The reference program
+\texttt{checks/classify.py} uses exact rational parameters and reports the two
+conditions separately. Its documented phylogenetic application uses observed
+leaves; the extra partial and internal-observation examples below are
+implementation checks beyond that cited application.
+
+As an implementation check, the supplied tests compare the cut expansion with
+an independent direct sum over Markov state assignments. They include an
+unobserved component, partial observation, internal observation, no observation,
+$r=2,3,4$, and a fractional likelihood plateau. All 136 specified parameter
+cases agree exactly. These finite checks test the implementation; they do not
+replace the unrestricted Lean proof.
+
+\section{Lean correspondence and review status}
+
+The project is pinned to Lean and Mathlib \texttt{v4.37.0-rc1}.
+The data structure gives an edge-endpoint map, a finite observed-vertex set,
+and a state map to \texttt{Fin r}. Connected components are Mathlib graph
+components, not an assumed oracle. The minimum is defined by minimizing the
+actual component counts over valid cuts. No hypothesis assumes the
+characterization, the likelihood bound, or graph monotonicity.
+
+\begin{center}
+\small
+\begin{tabular}{p{0.29\textwidth}p{0.64\textwidth}}
+\toprule
+Paper result & Lean declaration(s)\\
+\midrule
+Theorem~\ref{thm:value} & \texttt{likelihood\_le}, \texttt{maximum\_endpoint\_attained}\\
+Theorem~\ref{thm:main} & \texttt{likelihood\_eq\_iff}, \texttt{maximizes\_iff}\\
+Corollary~\ref{cor:r} & \texttt{symmetric\_maximizers}\\
+Lemma~\ref{lem:mono} & \texttt{valid\_mono}, \texttt{componentCount\_mono}\\
+Lemma~\ref{lem:weights} & \texttt{weight\_nonneg}, \texttt{weight\_sum}, \texttt{weight\_pos\_iff}\\
+Lemma~\ref{lem:average} & \texttt{weighted\_average\_le}, \texttt{weighted\_average\_eq\_iff}\\
+Proposition~\ref{prop:support} & \texttt{same\_support\_same\_optimality}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Palomar challenge states the public results with the same definitions,
+and the solution proves those statements from the library. Challenge proof
+holes are intentional; no proof hole is used by the solution. The axiom audit
+checks that the proved statements use only Lean's standard logical axioms.
+The accompanying README records the actual build and comparison results.
+Automated proof checking does not certify historical priority or the fit of
+a mathematical model to biological data. The literature search found the
+endpoint value and random-cluster representation in prior work; it did not
+locate this complete two-cut classification. Historical novelty remains
+subject to specialist review.
+
+\begin{thebibliography}{9}
+\bibitem{TS} C.~Tuffley and M.~Steel.
+Links between maximum likelihood and maximum parsimony under a simple model
+of site substitution. \emph{Bulletin of Mathematical Biology} 59 (1997), 581--607.
+\href{https://doi.org/10.1007/BF02459467}{doi:10.1007/BF02459467}.
+
+\bibitem{Felsenstein} J.~Felsenstein.
+Evolutionary trees from DNA sequences: a maximum likelihood approach.
+\emph{Journal of Molecular Evolution} 17 (1981), 368--376.
+\href{https://doi.org/10.1007/BF01734359}{doi:10.1007/BF01734359}.
+
+\bibitem{SP} M.~Steel and D.~Penny.
+Parsimony, likelihood, and the role of models in molecular phylogenetics.
+\emph{Molecular Biology and Evolution} 17 (2000), 839--850.
+\href{https://doi.org/10.1093/oxfordjournals.molbev.a026364}{doi:10.1093/oxfordjournals.molbev.a026364}.
+
+\bibitem{FT} M.~Fischer and B.~Thatte.
+Revisiting an equivalence between maximum parsimony and maximum likelihood
+methods in phylogenetics. \emph{Bulletin of Mathematical Biology} 72 (2010), 208--220.
+\href{https://doi.org/10.1007/s11538-009-9446-2}{doi:10.1007/s11538-009-9446-2}.
+
+\bibitem{FischerThesis} M.~Fischer.
+\emph{Novel Mathematical Aspects of Phylogenetic Estimation}.
+PhD thesis, University of Canterbury, Section~5.1.
+\href{https://ir.canterbury.ac.nz/server/api/core/bitstreams/09622962-7308-415a-a5f8-dd54b2a84748/content}{University repository, full text}.
+
+\bibitem{CS} M.~Casanellas and M.~Steel.
+Phylogenetic mixtures and linear invariants for equal input models.
+\emph{Journal of Mathematical Biology} 74 (2017), 1107--1138.
+\href{https://doi.org/10.1007/s00285-016-1055-8}{doi:10.1007/s00285-016-1055-8}.
+
+\bibitem{Sankoff} D.~Sankoff.
+Minimal mutation trees of sequences.
+\emph{SIAM Journal on Applied Mathematics} 28 (1975), 35--42.
+\href{https://doi.org/10.1137/0128004}{doi:10.1137/0128004}.
+\end{thebibliography}
+\end{document}

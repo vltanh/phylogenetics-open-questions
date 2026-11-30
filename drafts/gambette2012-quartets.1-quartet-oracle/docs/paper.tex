@@ -1,0 +1,501 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,longtable,enumitem,needspace}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Reach}{\operatorname{Reach}}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\title{An elementary quartet oracle for networks of bounded level:\\
+graph reductions, finite kernels, and explicit preprocessing}
+\author{Research draft for the Formal Phylogenetics project}
+\date{29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Gambette, Berry and Paul ask whether preprocessing can reduce the time for
+listing all quartets consistent with an unrooted level-$k$ network to a fourth
+power bound. We give an explicit algorithm with preprocessing
+$O(N+n^2+f(k)n)$, constant time per quartet query, and total enumeration time
+$O(N+n^2+f(k)n+n^4)$, where $N$ is the number of input vertices, $n$ the number
+of leaves, and $f(k)=O((1+k)^5 4^k)$. A query is forced by a bridge or reduces
+to four ports of one blob. Generator-side identities and the relative order
+of four marks determine a kernel on at most $2k+2$ vertices. All such kernels
+are tabulated before queries begin. We prove adjacency-level bridge and
+suppression rules, their composition into certificates, and exact finite
+subset enumeration. Complete Lean proof drafts accompany these numbered
+results; they have been source reviewed but not compiled or kernel checked.
+The graph preprocessing implementation and its RAM complexity are outside
+the formalization. General MSO enumeration already implies fixed-level
+asymptotic bounds, so we claim an explicit elementary specialization, not
+the first existential fixed-level bound. No bound uniform in growing $k$
+is obtained.
+\end{abstract}
+
+\section{Question, model, and status}
+
+The source paper defines an unrooted binary network as a connected simple
+graph with degrees one and three, with the leaves labeled by taxa. Its blobs
+are maximal bridgeless components, and its level bounds the number of edges
+that must be removed from each blob to obtain a tree. For four distinct
+leaves, the source's quartet $ab\mid cd$ is consistent exactly when the graph
+contains vertex-disjoint $a$--$b$ and $c$--$d$ paths
+\cite[Definitions 2--4]{gambette}. We use this undirected consistency notion.
+We do not infer a root, constrain paths by reticulation directions, or compute
+the probabilities of quartets under a stochastic model.
+
+Theorem 3 and Section 8 of \cite{gambette} give the prior fifth-power
+enumeration bound and ask for a fourth-power bound. We distinguish $N$,
+the literal input vertex count, from $n$, the number of taxa. The source's
+degree conditions allow chains of two-port blobs, so $N$ need not be bounded
+by a function of $n$ even for fixed level. The algorithm reads the full graph
+and removes this irrelevant inflation in linear time. Its fourth-power
+output bound is consequently stated with the unavoidable input term.
+It accepts triangles as well; the source excludes them, and this extension
+does not change the reduction proofs.
+
+There is an established general route to the fixed-level asymptotic bound.
+Graphs of bounded level have bounded treewidth, and two disjoint paths with
+four named endpoints are expressible in monadic second-order logic. Fixed
+arity MSO enumeration on bounded-treewidth structures admits linear
+preprocessing and constant delay \cite{bagan,amarilli}. Applying that theorem
+is an inference from established results, not a new theorem of this paper.
+The present contribution is an explicit generator table, a runnable
+implementation, and literal graph reduction certificates with complete
+source-reviewed Lean drafts. We have not established historical novelty for
+this particular elementary construction.
+
+\paragraph{Formalization convention.}
+For an adjacency relation $E$ on a type $V$ and a predicate $P$ on $V$,
+$\Reach_E(P;x,y)$ means that a finite walk joins $x$ to $y$ and every vertex
+of the walk satisfies $P$. Length-zero walks are allowed and require $P(x)$.
+Define
+\[
+ \Q_E(a,b;c,d)\ \Longleftrightarrow\
+ \exists P\subseteq V:\ \Reach_E(P;a,b)\ \land\
+                       \Reach_E(V\setminus P;c,d).
+\]
+Deleting repeated portions of a finite walk gives a path, so on undirected
+graphs this is exactly the source's two-disjoint-path criterion. The Lean
+definition uses the walk formulation directly. Most local results hold for
+arbitrary relations, including infinite types and repeated terminals; any
+extra symmetry or finiteness hypotheses are stated explicitly.
+
+Every numbered result below has the same statement and proof structure as
+the Lean target listed in Section~\ref{sec:alignment}. Sections~\ref{sec:algorithm}
+and~\ref{sec:boundary} describe the unformalized preprocessing and complexity
+boundary. No Lean build, axiom command, NanoDa run, or Comparator run was
+performed. ``Proof draft'' does not mean kernel verification.
+
+\section{Bridge rules and the central blob}
+
+Let $E$ and $F$ be relations on disjoint sets $V$ and $W$. Their bridge gluing
+$G=E\mathbin{\oplus_{pq}}F$ has vertex set $V\sqcup W$, the two original
+relations, and the two directed incidences of one undirected bridge $pq$,
+where $p\in V$ and $q\in W$. Write $P_V=P\cap V$ and $P_W=P\cap W$.
+
+\begin{lemma}[Exact bridge normal form]\label{lem:normal}
+For every predicate $P$ and endpoints $x,y$, colored reachability in $G$ is
+given by the following four cases:
+\[
+\begin{array}{c|c}
+(x,y) & \Reach_G(P;x,y)\\\hline
+V\times V & \Reach_E(P_V;x,y)\\
+W\times W & \Reach_F(P_W;x,y)\\
+V\times W & \Reach_E(P_V;x,p)\land\Reach_F(P_W;q,y)\\
+W\times V & \Reach_F(P_W;x,q)\land\Reach_E(P_V;p,y).
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+The relation in the right column contains every colored edge and every
+colored length-zero walk. It is transitive: compose within-side walks;
+when two crossings return to the same side, discard the excursion and
+compose the two walks meeting at that side's bridge endpoint. Induction on
+walk length proves the forward implication. Conversely, embed same-side
+walks into $G$; in either crossing case concatenate the two indicated walks
+with the bridge. This is exactly the proof of \code{reach_glue_iff}.
+\end{proof}
+
+\Needspace{11\baselineskip}
+\begin{theorem}[Quartet bridge rules]\label{thm:bridge}
+The following hold for the same gluing.
+\begin{enumerate}[label=(\alph*)]
+\item For $a,b,c,d\in V$, $\Q_G(a,b;c,d)\iff\Q_E(a,b;c,d)$.
+\item If $F$ is connected in the sense that every ordered pair has a walk,
+then, for $a,b,c\in V$ and $d\in W$,
+$\Q_G(a,b;c,d)\iff\Q_E(a,b;c,p)$.
+\item For $a,b\in V$ and $c,d\in W$,
+\[
+\Q_G(a,b;c,d)\iff
+\Reach_E(V;a,b)\land\Reach_F(W;c,d).
+\]
+\item For $a,c\in V$ and $b,d\in W$, $\Q_G(a,b;c,d)$ is false.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:normal} separately to the two complementary colors.
+For (a), restrict the coloring to $V$, or extend it arbitrarily to $W$.
+For (b), restriction gives the second path from $c$ to $p$; in the converse
+color all of $W$ with the second color and use its connectedness. For (c),
+forget colors in the forward direction, and color $V$ and $W$ oppositely
+in the converse. For (d), both paths would visit $p$, which cannot have
+both colors. No simplicity, degree, or distinct-terminal assumption is used.
+\end{proof}
+
+For the next statement, attach four disjoint symmetric connected graphs
+$F_A,F_B,F_C,F_D$ to a symmetric core $E$ at its ports
+$p_a,p_b,p_c,p_d$. The attachments are single bridges from each $p_i$ to a
+specified vertex $q_i$ of its attached graph. Denote the resulting literal
+graph by $\operatorname{StarFour}$, and choose one terminal $a,b,c,d$ in
+the respective attachments. The attachments can contain arbitrarily many
+blobs; the ports need not be distinct in this statement.
+
+\begin{theorem}[Four attached components]\label{thm:star}
+For these graphs and vertices,
+\[
+\Q_{\operatorname{StarFour}}(a,b;c,d)
+ \iff \Q_E(p_a,p_b;p_c,p_d).
+\]
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:bridge}(b) four times, starting with the last attached
+component. Reversal within either pair follows by reversing a walk in a
+symmetric graph. Swapping the pairs follows by complementing the coloring.
+These operations put the terminal being moved in the last position before
+each application and restore its original position afterwards. The Lean
+proof performs these four moves on the nested disjoint-union graph, so it
+does not assume a central-blob oracle.
+\end{proof}
+
+\section{Suppressing unmarked degree-two vertices}
+
+Let $E$ be any relation on $V$ and let $p,q\in V$. Write $E^+$ for the relation
+on $V\sqcup\{v\}$ that retains $E$ and adds exactly the incidences
+$pv,vp,qv,vq$. Write $E^-$ for $E$ with $pq$ and $qp$ added. An old $pq$ edge
+is allowed; this explicitly covers the merging of parallel edges after
+suppression.
+
+\begin{theorem}[Suppression]\label{thm:suppress}
+For all $a,b,c,d\in V$,
+\[
+\Q_{E^+}(a,b;c,d)\iff\Q_{E^-}(a,b;c,d).
+\]
+There is no symmetry, finiteness, terminal-distinctness, or $p\ne q$
+assumption.
+\end{theorem}
+\begin{proof}
+First fix a color predicate on $V\sqcup\{v\}$. Every colored walk with
+endpoints in $V$ reduces to a walk in $E^-$ with the restricted coloring.
+One precise inductive invariant is this: between old vertices use colored
+reachability in $E^-$; between an old vertex and $v$ use reachability to
+one of $p,q$; between $v$ and an old vertex use reachability from one of
+$p,q$; between $v$ and itself use the true proposition. This relation
+contains colored edges and is transitive, since two colored neighbors of
+$v$ are equal or joined by the new $pq$ edge. This proves the forward
+implication for both colors.
+
+Conversely, start with a coloring of $V$ and give $v$ the color of $p$.
+A monochromatic new $pq$ edge has both endpoints in that same color, so
+replace it by $p,v,q$; do the analogous replacement in the reverse
+direction. Old edges remain unchanged. This one extension of the coloring
+simultaneously lifts both complementary-color walks. It therefore proves
+the reverse implication for quartets, including cases where an old $pq$
+edge was already present.
+\end{proof}
+
+\section{Certificates and a finite kernel solver}
+
+A query consists of a vertex type, a literal adjacency relation, and four
+ordered terminals. Its validity is $\Q$. A \emph{reduction} is one of the
+following adjacency-level operations: Theorem~\ref{thm:suppress}; pruning
+an unmarked bridge side; moving the sole terminal of a connected bridge
+side to its attachment; an adjacency-preserving bijection carrying the
+terminals to their new names; reversal within a pair in a symmetric graph;
+or exchange of the two pairs. A trace is any finite sequence of such
+reductions. In particular a trace does not contain a hypothesis saying
+that the original and final answers agree.
+
+\begin{theorem}[Reduction and trace transport]\label{thm:trace}
+\begin{enumerate}[label=(\alph*)]
+\item Every reduction preserves query validity in both directions.
+\item Every finite reduction trace preserves query validity in both directions.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For (a), use the corresponding graph rule above. Transport walks and their
+colors through a bijection for renaming. Reverse walks for pair reversal,
+and complement the coloring for pair exchange. For (b), induct on the
+trace and compose the equivalences.
+\end{proof}
+
+For a finite vertex set $V$, the exhaustive solver enumerates every
+$S\subseteq V$ and accepts if both $a,b$ are joined in $E[S]$ and $c,d$
+are joined in $E[V\setminus S]$. The endpoints are required to belong to
+their respective sets, including for a walk of length zero.
+
+\begin{theorem}[Exact finite subset solver]\label{thm:subset}
+For every relation on a finite decidable vertex type and every four
+terminals, the exhaustive solver accepts exactly when $\Q_E(a,b;c,d)$.
+\end{theorem}
+\begin{proof}
+A successful subset is a color predicate witnessing $\Q$. Conversely,
+represent the predicate witnessing $\Q$ by the finite subset obtained by
+filtering the finite universe. The same walks then witness success of that
+subset. This is \code{exhaustive_iff}; it is a semantic correctness theorem,
+not a proof of the Python BFS implementation.
+\end{proof}
+
+\begin{theorem}[Certified finite kernel]\label{thm:kernel}
+Let a trace carry any original query to a query on a finite decidable
+vertex type. The original query is valid exactly when the exhaustive
+solver accepts the final query.
+\end{theorem}
+\begin{proof}
+Compose Theorem~\ref{thm:trace}(b) with Theorem~\ref{thm:subset}.
+\end{proof}
+
+\section{Kernel and table sizes}
+
+The count assumptions in the following lemma are explicit. The Lean
+object \code{BlobCounts} contains natural numbers $n_2,n_3,v,e,\mu$ and
+the identities
+\[
+v=n_2+n_3,\qquad 2e=2n_2+3n_3,\qquad e+1=v+\mu.
+\]
+For a connected blob of internal degrees two and three, these are vertex
+counting, handshaking, and its cycle-rank formula. Their extraction from a
+literal graph is not formalized here; the integer consequences are.
+
+\begin{lemma}[Count certificate]\label{lem:count}
+\begin{enumerate}[label=(\alph*)]
+\item Every such count certificate satisfies $n_3+2=2\mu$.
+\item If $\mu\le k$, $m\le4$, and a kernel has $h\le n_3+m$ vertices,
+then $h\le2k+2$.
+\item A cycle kernel with at most four vertices has at most $2\cdot1+2$
+vertices.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Substitute the vertex and Euler identities into handshaking to obtain
+$n_3+2=2\mu$. The second claim follows from
+$h\le n_3+4=2\mu+2\le2k+2$; the third is the stated integer inequality.
+All three Lean proofs are natural-number arithmetic.
+\end{proof}
+
+In a noncycle blob of rank $\mu$, suppressing all degree-two vertices
+gives a cubic multigraph with $2\mu-2$ branch vertices and $3\mu-3$ sides,
+the usual generator described in \cite[Section 8]{gambette}. A boundary
+port has internal degree two, since it also has an incident bridge in the
+binary input. Consequently every query port has a generator-side identity
+and a position along that oriented side. Preserve the four marked ports
+and suppress all other degree-two vertices. The resulting graph has at
+most the branch vertices and those four marks. Its adjacency depends only
+on their side identities and relative order within each side, and every
+suppression is justified by Theorem~\ref{thm:suppress}. For a cycle, retain
+the four marks in cyclic order. Parallel edges can be merged.
+
+\begin{lemma}[Signature bound]\label{lem:signatures}
+For $s\in\N$, the set of a function from four labeled marks to $s$ sides,
+together with a permutation of the four marks, has cardinality $24s^4$.
+\end{lemma}
+\begin{proof}
+There are $s^4$ functions and $4!=24$ permutations. Multiply these finite
+cardinalities. The code implements the canonical subset in which the
+permutation's side identities are nondecreasing; unused entries in the
+bounding array are harmless.
+\end{proof}
+
+\section{The full algorithm and its cost}\label{sec:algorithm}
+
+This section is an explicit implementation argument, outside the Lean
+targets. It uses standard bridge decomposition, elementary tree facts,
+and the graph rules already proved. The reference program performs every
+step, starting from an adjacency list of the original graph.
+
+\paragraph{Preprocessing the tree.}
+Find all bridges by a depth-first search. Delete them to identify blobs,
+and contract each blob to a node, retaining the original endpoint of every
+incident bridge as a port. This produces a tree. Repeatedly remove its
+unmarked leaves, and then suppress its unmarked degree-two nodes, retaining
+the endpoint port at each surviving end. The resulting tree has exactly
+the $n$ taxon leaves and all internal degrees at least three, so has at
+most $2n-2$ nodes. The removed portions consist of connected branches or
+chains through which any surviving traversal is alone; they introduce no
+new simultaneous route constraint. A two-port blob on such a chain is
+used only to connect its two ports. All nontrivial quartet interactions
+are at surviving branching nodes.
+
+Store every pair distance and first hop by running a breadth-first search
+from each node of this reduced tree. Root it arbitrarily and fill a table
+of all pairwise lowest common ancestors in parent-before-child order.
+For distinct nodes, replace the deeper endpoint by its parent; the table
+entry needed has already been computed. These tables cost $O(n^2)$ time
+and space. No sophisticated constant-time LCA theorem is needed.
+
+\paragraph{Local tables.}
+Only reduced-tree nodes of degree at least four can be the center of a
+four-way star. For each corresponding blob, build its oriented generator
+and map all ports to side and position. For every canonical four-mark
+signature, insert the four marks into the generator's sides and compute
+the three quartet answers on the resulting kernel. Store their three-bit
+mask in a direct-address array. A cycle uses a table on the 24 orders of
+four marks. This tabulation is eager; a later query never invokes a graph
+search. It also handles a side with no original ports, whose table entries
+will simply never be queried.
+
+For a noncycle rank-$\mu$ blob, each kernel has $2\mu+2$ vertices and
+$O(\mu)$ edges. With four distinct terminals the subset solver fixes the
+two positive and two negative colors and enumerates at most
+$2^{2\mu-2}$ choices for the remaining branch vertices. Each choice uses
+two linear-time connectivity searches. There are at most
+$24(3\mu-3)^4$ signatures. Thus a blob table takes
+$O((1+k)^5 4^k)$ operations and $O((1+k)^4)$ stored masks. There are
+$O(n)$ retained branching blobs, and constructing their generators takes
+$O(N)$ total work. The table bound is deliberately simple, not a claim
+that exponential preprocessing is necessary.
+
+\paragraph{One quartet query.}
+Let $a,b,c,d$ be its reduced-tree leaves and compute the three sums
+\[
+d(a,b)+d(c,d),\quad d(a,c)+d(b,d),\quad d(a,d)+d(b,c).
+\]
+If one is strictly smaller, the minimal four-leaf subtree has that
+two--two split. An original bridge on its middle chain separates the
+pairs. Connectedness and Theorem~\ref{thm:bridge}(c,d) give exactly the
+corresponding quartet resolution, irrespective of all other blob routes.
+This explains why a different path through another blob cannot defeat
+the forced split.
+
+If all three sums are equal, the minimal subtree has a single four-way
+center. It is the median of any three leaves, computed as the deepest of
+their three pairwise LCAs. Its four first-hop entries identify four
+distinct incident ports. Prune the other branches by
+Theorem~\ref{thm:bridge}(a) and apply Theorem~\ref{thm:star} to these four
+connected attached components. Their interiors can have arbitrary
+topology. The core query is then reduced to its signature kernel by
+Theorem~\ref{thm:suppress}. Four side lookups and a sort of four ranks
+select the already stored mask. All operations per query are bounded
+independently of $n$, $N$, and $k$ on a word RAM.
+
+\paragraph{Enumeration and limits.}
+Iterate over the $\binom n4$ four-element taxon sets and output each
+resolution whose mask bit is set. The resulting costs are
+\[
+\begin{split}
+T_{\rm preprocess}&=O(N+n^2+(1+k)^5 4^k n),\\
+T_{\rm query}&=O(1),\\
+T_{\rm enumerate}&=O(N+n^2+(1+k)^5 4^k n+n^4),\\
+S_{\rm working}&=O(N+n^2+(1+k)^4 n).
+\end{split}
+\]
+These counts exclude storing the output. The Python library streams it;
+the convenience JSON command materializes it, using up to $O(n^4)$
+additional output space. Python sets and dictionaries implement indexing
+with their usual expected-cost convention; the stated worst-case RAM
+bound uses arrays of dense vertex and signature indices.
+
+For fixed $k$, this is $O(N+n^4)$. Every connected binary network has a
+spanning tree whose restriction to any four distinct leaves yields a
+binary quartet; its two paths occur in the original graph. Thus there is
+at least one output per four-taxon set, and explicit enumeration needs
+$\Omega(\binom n4)$ output operations. This is an output-optimal fixed-level
+specialization. It does not give a fourth-power bound with a constant
+independent of growing $k$, and it does not solve reconstruction from an
+incomplete input quartet set.
+
+\section{Package, checks, and formal boundary}\label{sec:boundary}
+
+The implementation in \path{checks/oracle.py} performs the entire preprocessing
+and query algorithm. The independent checker \path{checks/certificates.py} constructs and checks
+optional literal-graph reduction traces. Each step records a bridge side
+and its terminal count, or a nonterminal degree-two vertex and its
+neighbors. The checker verifies these adjacency facts before applying the
+corresponding rule. It finishes at a forced bridge split or an exhaustively
+checked kernel. These optional certificates can be linear in input size;
+their construction and validation are not part of the constant-time query
+bound. The Python checker is not extracted from Lean.
+
+The deterministic test suite compares the fast oracle with independent
+simple-path enumeration on 86 networks of levels zero through three:
+10,101 decisions on taxon sets and 6,192 decisions with permuted query
+orders. It checks 474 reduction certificates and rejects 474 deliberately
+flipped claimed answers. It also checks all 3,264 quartet decisions on
+every simple graph with four or five vertices and 1,152 suppression cases,
+including existing shortcut edges. A separate 15-decision transport check
+inserts twenty diamond blobs into a five-taxon tree: the input has 88
+vertices but only eight reduced-tree nodes. The long-chain comparison uses
+the underlying tree; it is not reported as a brute-force path search of
+that exponentially branching chain. A leafless pendant blob is also
+tested. These checks are evidence about the implementation, not substitutes
+for kernel checking or a complexity proof.
+
+\paragraph{Exact scope.}
+The numbered statements are all proved by complete Lean source drafts.
+They cover literal relations, not a synthetic oracle postulate. However,
+the library does not formalize the DFS bridge finder, the theorem that its
+contraction is a tree, the four-point/LCA dispatcher, the extraction of a
+generator and its count certificate from adjacency, the BFS implementation,
+or runtime analysis. The code and this paper give explicit arguments for
+these steps, but there is no verified extraction or end-to-end Lean theorem
+about the Python executable. Palomar's independent Challenge imports only
+the definitions module; its intentional holes are absent from the library
+and Solution. The permitted standard axioms in the comparator configuration
+are a policy, not the output of an axiom audit. No external submission has
+been made.
+
+\Needspace{24\baselineskip}
+\section{Paper--Lean alignment}\label{sec:alignment}
+
+All targets are under \code{QuartetOracleChallenge} in the Palomar package;
+their proofs call the matching declarations under \code{QuartetOracle}.
+\begin{longtable}{@{}p{0.30\textwidth}p{0.65\textwidth}@{}}
+\toprule
+Paper statement & Lean target\\\midrule
+Lemma 2.1 & \code{reach_glue_iff}\\
+Theorem 2.2(a) & \code{quartet_prune_bridge}\\
+Theorem 2.2(b) & \code{quartet_move_bridge}\\
+Theorem 2.2(c) & \code{quartet_bridge_split}\\
+Theorem 2.2(d) & \code{quartet_bridge_crossing}\\
+Theorem 2.3 & \code{quartet_star_four}\\
+Theorem 3.1 & \code{quartet_suppress}\\
+Theorem 4.1(a), (b) & \code{reduction_correct}, \code{trace_correct}\\
+Theorem 4.2 & \code{exhaustive_iff}\\
+Theorem 4.3 & \code{certified_kernel}\\
+Lemma 5.1(a) & \code{blob_branch_count}\\
+Lemma 5.1(b) & \code{four_port_kernel_bound}\\
+Lemma 5.1(c) & \code{cycle_four_port_bound}\\
+Lemma 5.2 & \code{signature_count}\\\bottomrule
+\end{longtable}
+
+\paragraph{What remains.}
+The catalogue question is kept partial: an explicit fixed-level oracle is
+provided, while dependence on unrestricted level remains exponential.
+Full formal verification would additionally prove the preprocessing
+invariants and extract a parser, graph algorithms, and finite decision
+procedure. Establishing whether this elementary signature table already
+appears elsewhere also requires a wider literature review. The contribution
+should therefore be assessed as a precise constructive specialization and
+an auditable proof draft, not as a certified new resolution of every reading
+of the original question.
+
+\begin{thebibliography}{9}
+\bibitem{gambette}
+P. Gambette, V. Berry and C. Paul.
+Quartets and unrooted phylogenetic networks.
+\emph{Journal of Bioinformatics and Computational Biology} 10(4), 1250004 (2012).
+\href{https://doi.org/10.1142/S0219720012500047}{doi:10.1142/S0219720012500047}.
+Author manuscript: \url{https://igm.univ-mlv.fr/~gambette/2010GambetteBerryPaul.pdf}.
+\bibitem{bagan}
+G. Bagan. MSO queries on tree decomposable structures are computable with
+linear delay. In \emph{CSL 2006}, LNCS 4207, pp. 167--181.
+\href{https://doi.org/10.1007/11874683_11}{doi:10.1007/11874683\_11}.
+\bibitem{amarilli}
+A. Amarilli, P. Bourhis, L. Jachiet and S. Mengel.
+A circuit-based approach to efficient enumeration.
+\emph{ICALP 2017}, LIPIcs 80, 111:1--111:15.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2017.111}{doi:10.4230/LIPIcs.ICALP.2017.111}.
+\end{thebibliography}
+\end{document}

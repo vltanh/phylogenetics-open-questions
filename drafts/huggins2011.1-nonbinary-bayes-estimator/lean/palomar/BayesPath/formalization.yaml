@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "A binary-tree posterior with a uniquely unresolved squared path-distance Bayes estimator"
+  description: >-
+    A six-tree posterior on binary six-taxon phylogenies has a unique unresolved
+    global Bayes action under squared path difference for every parameter
+    7/26 < q < 1/3. The formalization gives the complete Bayes-action phase
+    diagram for 0 <= q <= 1 and a strict risk gap of 1/7 at q = 2/7.
+    This negatively answers the distributional question in Huggins et al. (2011).
+  authors: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["The-Anh Vu-Le"]
+classification:
+  arxiv: ["q-bio.PE", "math.ST"]
+  msc2020: ["92D15", "62C10", "05C05"]
+sources:
+  - title: "A binary-tree posterior with a uniquely unresolved squared path-distance Bayes estimator"
+    authors: ["The-Anh Vu-Le"]
+    type: original-proof
+    location: "https://github.com/vltanh/phylogenetics-open-questions/tree/9c9bf8252d30978a4153171f11f34fdee4cbd1ce/huggins2011.1-nonbinary-bayes-estimator"
+    relationship: other
+    note: "Manuscript docs/paper.tex of this directory; all new results use the same split-system definitions and finite certificate as Lean."
+  - title: "Bayes estimators for phylogenetic reconstruction"
+    authors: ["P. M. Huggins", "W. Li", "D. Haws", "T. Friedrich", "J. Liu", "R. Yoshida"]
+    id: "doi:10.1093/sysbio/syr021"
+    type: article
+    location: "Systematic Biology 60(4) (2011), 528-540"
+    relationship: background
+    note: "The Discussion asks whether binary-tree posterior support guarantees a binary squared path-distance Bayes estimator."
+    author_endorsement: not-contacted
+  - title: "Phylogenetics"
+    authors: ["Charles Semple", "Mike Steel"]
+    type: book
+    location: "Oxford University Press (2003), Theorem 3.1.4"
+    relationship: background
+    note: "Buneman's splits-equivalence theorem justifies the split-system representation. The graph-to-split equivalence itself is not formalized here."
+    author_endorsement: not-contacted
+related_formalizations: []
+status:
+  scope: >-
+    The six binary support trees and their distinctness; the actual split-separated
+    path-distance loss calculations; the exhaustive loss frontier over all valid
+    six-taxon split systems; the complete parameter phase diagram; the unique
+    unresolved optimum interval; the quantitative risk gap and counterexample.
+    Classical split-system/graph-tree equivalence is cited background.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "A delegated research agent selected the question, found an LP witness, simplified it to six trees, and wrote the exact certificate, Lean proof and manuscript. The final proof does not use the LP output as an assumption."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: "Solve theoretical open questions about gene tree estimation; prioritize older, reachable, impactful questions and match the paper exactly in Lean."
+  spend_usd: "not tracked"
+  notes: "Kernel evaluation only; no native_decide. No person has checked the proof line by line."
+fidelity:
+  divergences: >-
+    The paper and Lean use compatible split systems. The standard interpretation
+    as graph trees is cited and explicitly outside the formalization. There are
+    no divergences in the new loss or optimization statements.
+review:
+  status: self-assessed
+  reviewers: ["none"]
+  notes: "Self-audited statement alignment and independent exact Python enumeration. No original-author endorsement or human mathematical review."
+alignment:
+  namespace: "BayesPathChallenge"
+  statements:
+    - source: "Support description in Section 2"
+      lean: "BayesPathChallenge.support_binary"
+      module: "BayesPath.Solution"
+      status: proved
+    - source: "Support distinctness in Section 2"
+      lean: "BayesPathChallenge.support_distinct"
+      module: "BayesPath.Solution"
+      status: proved
+    - source: "Lemma 2, target loss vector"
+      lean: "BayesPathChallenge.target_costs"
+      module: "BayesPath.Solution"
+      status: proved
+    - source: "Lemma 2, support loss vectors"
+      lean: "BayesPathChallenge.support_costs"
+      module: "BayesPath.Solution"
+      status: proved
+    - source: "Lemma 2, exhaustive frontier"
+      lean: "BayesPathChallenge.frontier_certificate"
+      module: "BayesPath.Solution"
+      status: proved
+    - source: "Theorem 1, unique optimum interval"
+      lean: "BayesPathChallenge.unique_iff"
+      module: "BayesPath.Solution"
+      status: proved
+    - source: "Corollary 3, quantitative separation"
+      lean: "BayesPathChallenge.risk_gap"
+      module: "BayesPath.Solution"
+      status: proved
+    - source: "Negative answer to huggins2011.1"
+      lean: "BayesPathChallenge.nonbinary_counterexample"
+      module: "BayesPath.Solution"
+      status: proved
+    - source: "Theorem 1, complete phase diagram"
+      lean: "BayesPathChallenge.phase_diagram"
+      module: "BayesPath.Solution"
+      status: proved
+acknowledgements: "Lean 4 and Mathlib."

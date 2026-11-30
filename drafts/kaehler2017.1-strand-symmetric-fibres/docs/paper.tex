@@ -1,0 +1,308 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref,microtype}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newtheorem{theorem}{Theorem}
+\newtheorem*{lemma}{Lemma}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\R}{\mathbb R}
+\title{Constructive local ambiguity at every exceptional root\newline
+in the two-taxon strand-symmetric model}
+\author{The-Anh Vu-Le\\\small AI-assisted research draft}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Kaehler's two-taxon strand-symmetric identifiability theorem assumes four
+compositional asymmetry constraints at the root. We construct an explicit
+interval of indistinguishable models whenever any constraint fails, throughout
+the strictly positive, nonsingular discrete-time model. Every alternative remains
+stochastic, strand-symmetric and nonsingular. Different parameters are inequivalent
+under every hidden-state permutation, and the alternatives converge to the
+original model. The construction preserves the actual joint probability table,
+so it also preserves observations after arbitrary fixed descendant emission
+channels. The main algebra works over every finite state set with a suitable
+involution. Together with Kaehler's published sufficiency result, this supplies
+a sharp local threshold for the interior two-taxon model. Source-reviewed Lean
+drafts match the new statements; compilation and kernel replay have not been run.
+\end{abstract}
+
+\section{Question, prior result and scope}
+
+Kaehler \cite{kaehler} establishes identifiability of a non-stationary
+strand-symmetric two-taxon model when its root distribution is compositionally
+asymmetric and both transition matrices are invertible. The discussion asks how
+the asymmetry hypothesis limits inference and whether the sufficient conditions
+can be broadened. These are catalogue questions \texttt{kaehler2017.1} and
+\texttt{kaehler2017.6}. We address the first and the two-taxon obstruction within
+the second. The positive-identifiability direction is Kaehler's result, not a
+new result of this note.
+
+Our model is discrete-time. All root and transition probabilities are strictly
+positive. We do not impose embeddability in a continuous-time process, a common
+rate matrix, or equal branch parameters. Boundary probabilities and singular
+transition matrices are outside the theorem. We do not classify the entire
+fibre, compute its dimension, or give a general rooted-topology recovery algorithm.
+The results below establish constructive local nonidentifiability throughout
+the exceptional root locus, rather than isolated examples.
+
+\section{Model and perturbation}
+
+Let $I$ be a finite state set. Write a two-child Markov model as $M=(p,A,B)$,
+where $p$ is its root distribution and $A,B$ are row-stochastic square matrices.
+Its observable distribution is
+\begin{equation}\label{eq:observed}
+ J_M(j,k)=\sum_{i\in I}p_i A_{ij}B_{ik}.
+\end{equation}
+Fix a permutation $c$ of $I$. A matrix is $c$-symmetric when
+$A_{c(i),c(j)}=A_{ij}$. Call $M$ \emph{interior} when $p_i>0$, $\sum_i p_i=1$,
+the matrices are strictly positive and row-stochastic, both are $c$-symmetric,
+and both have linearly independent rows. This last condition is ordinary
+nonsingularity for a finite square matrix and is the condition used in Lean.
+
+Let $\sigma$ be an involution of $I$. For a real parameter $t$, put
+\begin{align}
+ d(t)&=1-2t, & n_i(t)&=(1-t)p_i-tp_{\sigma(i)},\\
+ p_i(t)&=\frac{n_i(t)}{d(t)}, &
+ A_{ij}(t)&=(1-t)A_{ij}+tA_{\sigma(i),j},\\
+ B_{ij}(t)&=\frac{(1-t)p_iB_{ij}-tp_{\sigma(i)}B_{\sigma(i),j}}{n_i(t)}.
+ \label{eq:perturb}
+\end{align}
+The probabilistic use of these expressions below always has nonzero denominators.
+The Lean definitions use ordinary total real division, with nonzero hypotheses
+at the places where the rational identities require them.
+
+\begin{theorem}[Exact distribution identity]\label{thm:identity}
+For any real $p,A,B$, any involution $\sigma$, and any $t$ with
+$d(t)\ne0$ and $n_i(t)\ne0$ for every $i$, the model in
+\eqref{eq:perturb} satisfies $J_{M(t)}=J_M$.
+\end{theorem}
+\begin{proof}
+For functions $f,g:I\to\R$, define
+\[
+ U_tg(i)=(1-t)g(i)+tg(\sigma(i)),\qquad
+ V_tf(i)=\frac{(1-t)f(i)-tf(\sigma(i))}{1-2t}.
+\]
+The involution reindexes finite sums bijectively. Expanding and reindexing gives
+\begin{equation}\label{eq:adjoint}
+ \sum_i V_tf(i)U_tg(i)=\sum_i f(i)g(i).
+\end{equation}
+Indeed, the cross terms cancel and the remaining coefficient is
+$((1-t)^2-t^2)/(1-2t)=1$. In \eqref{eq:perturb},
+$p_i(t)B_{ik}(t)=V_t(p_\bullet B_{\bullet k})(i)$ and
+$A_{ij}(t)=U_t(A_{\bullet j})(i)$. Applying \eqref{eq:adjoint}
+proves \eqref{eq:observed} unchanged.
+\end{proof}
+
+\section{A certified interval inside the model}
+
+The required compatibility with the root distribution is
+\begin{equation}\label{eq:compatible}
+ p_i p_{c(\sigma(i))}=p_{\sigma(i)}p_{c(i)}\qquad(i\in I).
+\end{equation}
+For positive $p$, this says that $\sigma$ preserves the ratios $p_i/p_{c(i)}$.
+An \emph{interior budget} is any $m>0$ satisfying
+\begin{equation}\label{eq:budget}
+ m\le p_i,\qquad m\le p_iB_{ij}\quad(i,j\in I).
+\end{equation}
+Such an $m$ always exists for an interior model: take a positive lower bound
+of the finitely many displayed quantities.
+
+\begin{theorem}[Admissibility with an explicit interval]\label{thm:interior}
+Suppose $M$ is interior, $\sigma^2=\mathrm{id}$, $\sigma c=c\sigma$, and
+\eqref{eq:compatible} holds. Let $m$ satisfy \eqref{eq:budget}. For every
+\begin{equation}\label{eq:interval}
+ 0<t<\min\{1/4,m/4\},
+\end{equation}
+the perturbed model is interior and has the same joint distribution as $M$.
+\end{theorem}
+\begin{proof}
+Every probability $p_i$ and $B_{ij}$ is at most one. Thus both $p_i$ and
+$p_iB_{ij}$ are between $m$ and one. If $m\le f_i\le1$, then
+\[
+ (1-t)f_i-tf_{\sigma(i)}
+ =f_i-t(f_i+f_{\sigma(i)})\ge m-2t>0.
+\]
+Also $1-2t>0$. These inequalities prove positivity of every root and right
+transition entry. Left entries are positive convex combinations.
+Reindexing shows $\sum_i n_i=1-2t$, so the root is normalized.
+The sum of the numerators in each row of $B(t)$ is $n_i$, proving its row sums
+are one; the same assertion for $A(t)$ is immediate.
+
+The commutation $\sigma c=c\sigma$ proves symmetry of $A(t)$. For $B(t)$,
+its complemented entry has the same fraction after replacing
+$(p_i,p_{\sigma(i)})$ by $(p_{c(i)},p_{c(\sigma(i))})$. The cross products
+of these pairs agree by \eqref{eq:compatible}, so cross multiplication proves
+the fractions equal.
+
+Let $P$ be the permutation matrix for $\sigma$. The matrices
+$(1-t)\mathrm{Id}+tP$ and $(1-t)\mathrm{Id}-tP$ multiply to
+$(1-2t)\mathrm{Id}$. Both are therefore invertible. Left multiplication by
+the first preserves row independence of $A$. The right transition matrix is
+\[
+ B(t)=\diag(n(t))^{-1}\big((1-t)\mathrm{Id}-tP\big)\diag(p)B,
+\]
+whose three additional factors are invertible. The Lean proof uses the
+equivalent coefficient argument for independent rows, rather than a determinant.
+Finally, Theorem~\ref{thm:identity} applies.
+\end{proof}
+
+\section{Inequivalence under relabelling}
+
+Relabelling a hidden state simultaneously permutes $p$ and the rows of $A,B$.
+We allow every permutation of $I$ in the following test, a larger class than
+the eight permutations that preserve the DNA complement convention.
+
+\begin{theorem}[Pairwise inequivalence]\label{thm:distinct}
+Suppose $\sigma$ is a nonidentity involution and the rows of $A$ are independent.
+For distinct real $s,t<1/4$, the perturbed models $M(s)$ and $M(t)$ are not
+hidden-state relabellings of one another. The conclusion is certified by their
+left matrices alone, so no positivity or denominator hypothesis on their right
+matrices is required in the total-division formulation.
+\end{theorem}
+\begin{proof}
+The rows of $A(s)$ are independent because $1-2s\ne0$. Put
+$u=(t-s)/(1-2s)$. Direct expansion gives
+\[
+ A_i(t)=(1-u)A_i(s)+uA_{\sigma(i)}(s).
+\]
+Here $u\ne0$. Also $u=1$ would imply $s+t=1$, which is impossible for
+$s,t<1/4$. Choose $i$ moved by $\sigma$. Independence implies that a linear
+combination of these two different rows with both coefficients nonzero cannot
+equal any single row of $A(s)$. Thus row $i$ rules out every permutation.
+\end{proof}
+
+\section{Every exceptional DNA root has a certificate}
+
+Use state order $(A,C,G,T)=(0,1,2,3)$ and complement $c=(0\ 3)(1\ 2)$.
+For positive $p$, Kaehler's compositional asymmetry is exactly
+\[
+ p_0\ne p_3,\quad p_1\ne p_2,\quad
+ p_0/p_3\ne p_1/p_2,\quad p_0/p_3\ne p_2/p_1.
+\]
+Negating this conjunction and multiplying by positive denominators gives the
+four polynomial collisions in the table.
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Collision & Compatible nonidentity involution $\sigma$\\
+\midrule
+$p_0=p_3$ & $(0\ 3)$\\
+$p_1=p_2$ & $(1\ 2)$\\
+$p_0p_2=p_1p_3$ & $(0\ 1)(2\ 3)$\\
+$p_0p_1=p_2p_3$ & $(0\ 2)(1\ 3)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem}[Complete exceptional-locus obstruction]\label{thm:exception}
+Let $M$ be an interior DNA strand-symmetric two-taxon model, and suppose at least
+one collision in the table holds. There exist an involution $\sigma$ and
+an interior budget $m>0$ such that every $t$ in \eqref{eq:interval} gives an
+interior model with observation $J_M$. Any two distinct parameters in that
+interval give inequivalent models, and each is inequivalent to $M$ itself.
+For every $\eta>0$, the interval contains some $t<\eta$.
+\end{theorem}
+\begin{proof}
+Each listed permutation is an involution commuting with $c$. Checking the four
+states proves \eqref{eq:compatible} using the corresponding collision.
+Choose an interior budget and apply Theorems~\ref{thm:interior}
+and~\ref{thm:distinct}. To compare to the original left matrix, use the same
+independent-row argument with $s=0$. Finally
+$\min\{1/8,m/8,\eta/2\}$ is an admissible positive parameter less than $\eta$.
+\end{proof}
+
+\begin{theorem}[Approach to the original model]\label{thm:limit}
+For any finite state set, permutation $\sigma$, and model with $p_i\ne0$ for all
+$i$, every coordinate of $p(t),A(t),B(t)$ converges to its original value as
+$t\to0$.
+\end{theorem}
+\begin{proof}
+Every numerator is a polynomial in $t$. The denominators at zero are one
+for $p(t)$ and $p_i\ne0$ for $B(t)$. Continuity of a quotient with nonzero
+denominator therefore applies. Substitution at zero gives $p_i,A_{ij},B_{ij}$.
+\end{proof}
+
+Theorems~\ref{thm:exception} and~\ref{thm:limit} give local nonidentifiability
+at every such exceptional interior point, even modulo hidden-state permutations.
+\emph{Contextual consequence using prior work:} Kaehler's Lemma~3.1 supplies
+identifiability on the complementary compositionally asymmetric locus.
+Together, his sufficiency theorem and the new obstruction give a sharp threshold
+for this interior two-taxon model. The published sufficiency proof is not included
+in the accompanying Lean project, and this paragraph is not an additional new
+formal theorem.
+
+\section{Arbitrary descendant observations}
+
+\begin{theorem}[Preservation after two descendant channels]\label{thm:channels}
+Under the hypotheses of Theorem~\ref{thm:identity}, let $K:I\times X\to\R$ and
+$L:I\times Y\to\R$ be arbitrary fixed functions. For all $x\in X,y\in Y$,
+\[
+ \sum_{j,k}J_{M(t)}(j,k)K(j,x)L(k,y)
+ =\sum_{j,k}J_M(j,k)K(j,x)L(k,y).
+\]
+No stochastic or rank assumption on $K,L$ is needed for this identity.
+\end{theorem}
+\begin{proof}
+Substitute Theorem~\ref{thm:identity} into each summand.
+\end{proof}
+
+When $K$ and $L$ are the conditional distributions of descendant observations,
+the displayed expression is their joint distribution under conditional
+independence given the two child states. In a rooted Markov tree, the two root
+subtrees provide such channels. Thus adding observations below these children
+does not remove this obstruction. Lean formalizes the arbitrary-channel
+contraction exactly; a graph-level construction and disintegration of every
+finite phylogenetic tree are not part of the project.
+
+\section{Reproduction and formal scope}
+
+The reference program \texttt{checks/fibres.py} reads exact rational $p,A,B$,
+checks strict positivity, stochasticity, strand symmetry and nonsingularity,
+selects a collision, computes the interval and returns an exact alternative.
+It checks the entire joint table and all 24 hidden-state permutations.
+This Python implementation is independently checked reference code, not a
+formally extracted program. \texttt{checks/verify.py} tests 256 normalized
+integer-root vectors, 576 admissible alternatives and two symbolic identities.
+The tests support the implementation; the universal argument is the proof above.
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Paper statement & Lean declaration in \texttt{StrandFibres}\\
+\midrule
+Theorem~\ref{thm:identity} & \texttt{observation\_invariant}\\
+Theorem~\ref{thm:interior} & \texttt{perturb\_interior}\\
+Theorem~\ref{thm:distinct} & \texttt{perturb\_not\_relabelled}\\
+Theorem~\ref{thm:exception} & \texttt{exceptional\_family}\\
+Theorem~\ref{thm:limit} & \texttt{perturb\_tendsto}\\
+Theorem~\ref{thm:channels} & \texttt{extended\_observation\_invariant}\\
+Asymmetry/collision conversion & \texttt{collision\_iff\_not\_asymmetric}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The source drafts contain complete proof scripts written in tactic form, with no
+proof placeholders or custom axioms in the library or supplied Solution.
+The independent Challenge imports only the canonical definitions and has deliberate
+target placeholders. Source inspection and exact computational checks have been
+performed. Lean compilation and Palomar kernel comparison have not been run.
+Elaboration and kernel acceptance remain unverified.
+The package is prepared for subsequent replay and submission; no external
+submission, external mathematical review or exhaustive priority claim is made.
+
+\begin{thebibliography}{9}
+\bibitem{kaehler}
+B.~D. Kaehler.
+Full reconstruction of non-stationary strand-symmetric models on rooted phylogenies.
+\emph{Journal of Theoretical Biology} 420 (2017), 144--151.
+\href{https://doi.org/10.1016/j.jtbi.2017.03.007}{doi:10.1016/j.jtbi.2017.03.007}.
+Author preprint \href{https://arxiv.org/abs/1610.05057}{arXiv:1610.05057v2};
+Definition 3.2, Lemma 3.1 and Section 5.
+\end{thebibliography}
+
+\end{document}

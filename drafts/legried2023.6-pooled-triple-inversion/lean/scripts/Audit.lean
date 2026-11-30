@@ -1,0 +1,20 @@
+module
+
+public import GDLPooled.Solution
+
+#print axioms GDLPooledChallenge.summarize_GDL_stem
+#print axioms GDLPooledChallenge.total_closed
+#print axioms GDLPooledChallenge.total_pos
+#print axioms GDLPooledChallenge.discordance_closed
+#print axioms GDLPooledChallenge.concordance_closed
+#print axioms GDLPooledChallenge.root_moment_degeneracy
+#print axioms GDLPooledChallenge.recover_dispersion_from_counts
+#print axioms GDLPooledChallenge.signal_eq_one_iff
+#print axioms GDLPooledChallenge.geometricWeight_normalized
+#print axioms GDLPooledChallenge.geometric_moment_one
+#print axioms GDLPooledChallenge.geometric_moment_two
+#print axioms GDLPooledChallenge.birth_death_count_dispersion
+#print axioms GDLPooledChallenge.recover_birth_death_time
+#print axioms GDLPooledChallenge.birth_death_time_identifiable
+#print axioms GDLPooledChallenge.birth_death_zero_rates
+#print axioms GDLPooledChallenge.pooled_time_signal_range

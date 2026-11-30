@@ -1,0 +1,106 @@
+name: Combinatorics proofs
+
+on:
+  pull_request:
+    paths:
+      - 'drafts/vaniersel2008.10-haplotype-cut-certificates/**'
+      - 'drafts/fischer2023-balance.11-rogers-symmetry-spectrum/standard-library-proof/**'
+      - 'drafts/cardona2020.3-one-component-normal/**'
+      - 'drafts/gramm2003-consensus.33-entry-repair-equivalence/**'
+      - '.github/scripts/render_combinatorics_papers.py'
+      - '.github/workflows/combinatorics.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: combinatorics-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: drafts/vaniersel2008.10-haplotype-cut-certificates
+            package_check: python3 scripts/check_package.py
+            comparator_config: palomar/HaplotypeCuts/comparator.json
+          - project: drafts/fischer2023-balance.11-rogers-symmetry-spectrum/standard-library-proof
+            package_check: python3 scripts/sync_challenge_defs.py --check
+            comparator_config: palomar/IndexSpectra/comparator.json
+          - project: drafts/cardona2020.3-one-component-normal
+            package_check: python3 scripts/sync_challenge.py --check
+            comparator_config: palomar/OneComponentNormal/comparator.json
+          - project: drafts/gramm2003-consensus.33-entry-repair-equivalence
+            package_check: python3 scripts/sync_challenge.py --check
+            comparator_config: palomar/EntryRepair/comparator.json
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: ${{ matrix.project }}/lean
+          auto-config: false
+          build: true
+          test: false
+          lint: false
+          use-mathlib-cache: auto
+      - name: Audit all proof dependencies
+        working-directory: ${{ matrix.project }}/lean
+        run: lake env lean scripts/Audit.lean
+      - name: Check Palomar statement alignment
+        working-directory: ${{ matrix.project }}/lean
+        run: ${{ matrix.package_check }}
+      - name: Independent combinatorial checks
+        working-directory: ${{ matrix.project }}
+        run: python3 checks/verify.py
+      - name: Execute the verified greedy constructor
+        if: matrix.project == 'drafts/vaniersel2008.10-haplotype-cut-certificates'
+        working-directory: ${{ matrix.project }}/lean
+        run: lake env lean scripts/RunGreedy.lean
+      - name: Execute the verified scalar recurrence
+        if: matrix.project == 'drafts/cardona2020.3-one-component-normal'
+        working-directory: ${{ matrix.project }}/lean
+        run: lake env lean scripts/RunScalar.lean
+      - name: Install comparator sandbox
+        run: |
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y bubblewrap
+          fi
+      - name: Compare Palomar statements and check with NanoDa
+        working-directory: ${{ matrix.project }}/lean
+        run: |
+          comparator_dir="$(mktemp -d "${RUNNER_TEMP}/palomar.XXXXXX")"
+          tar --exclude='./.lake' -cf - . | tar -xf - -C "${comparator_dir}"
+          cd "${comparator_dir}"
+          export PATH="$(dirname "$(elan which lean)"):${PATH}"
+          # Reuse only official pinned dependencies; rebuild project proofs freshly.
+          if python3 -c 'import json, sys; sys.exit(not any(p["name"] == "mathlib" for p in json.load(open("lake-manifest.json"))["packages"]))'; then
+            lake exe cache get
+            rm -rf .lake/build
+          fi
+          lake comparator --config="${{ matrix.comparator_config }}" --json
+
+  papers:
+    name: Render and inspect research papers
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install document tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended poppler-utils
+      - name: Rebuild PDFs and emit review artifacts
+        run: python3 .github/scripts/render_combinatorics_papers.py
