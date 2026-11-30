@@ -15,13 +15,14 @@ has score smaller by `r(r−1)`. Adding constant or source-score-one columns wit
 arbitrary nonnegative weights preserves recovery for `n ≥ 5`; the complete
 at-most-two alignment ties all three quartet topologies when `n = 4`.
 
-**Verification status:** this is a mathematical research draft with a
-source-reviewed, uncompiled Lean draft. The new finite split counting and the
-conditional score-representation theorem have complete Lean proof text with no
-proof holes. The graph-to-split and low-score parsimony representation bridges
-are proved or explained in the paper and remain explicit hypotheses in Lean.
-The package does **not** claim that the full graph theorem is formalized or
-kernel checked. No Palomar submission or accepted receipt is claimed.
+**Verification status:** a mathematical research draft with a source-reviewed,
+uncompiled Lean draft. The formal result now evaluates the **unrestricted
+minimum number of separating displayed cuts**. It derives all local score
+facts and the five-taxon case from structural split conditions. There are no
+library or Solution proof holes. Primitive graph representation/ranks, the
+graph-to-cut identification, full-alignment reindexing, and unresolved
+refinement remain disclosed bridges. No kernel verification, external Palomar
+submission, or accepted receipt is claimed.
 
 ## What is new
 
@@ -49,33 +50,34 @@ three leaves, and each erased side has at most two original preimages.
 
 ## Exact formal scope
 
-[Theorem 5.1 in the paper](docs/paper.pdf) matches
-[`multistate_recovery_local`](lean/MultistateParsimony/Recovery.lean). Its input
-consists of literal finite split systems and natural-valued source/competitor
-score tables. The source score-two columns are finite filters of those tables;
-the witness map is the literal three-block singleton partition.
+The paper's **Theorem 5.1** matches
+[`multicut_recovery_binary_rank`](lean/MultistateParsimony/FiveClassification.lean).
+For two different finite split systems on `n ≥ 5` taxa, it assumes only:
 
-Its hypotheses are all explicit:
+- both are terminal-complete, complement-closed, proper, and pairwise compatible;
+- each has the binary full-split rank `4n−6`;
+- their labelled leaf-deletion decks have equal cardinality.
 
-- source split compatibility, internality of missing sides, a nonempty split
-  difference, equal deck cardinalities, and `n ≥ 5`;
-- the stronger five-taxon deck bound when `n = 5`;
-- binary score one exactly for a displayed split, and nonconstant binary
-  columns having competitor score at least one;
-- source score-two ternary columns having competitor score at least two;
-- source-only deck entries having two nonsingleton remaining sides;
-- a singleton ternary partition having score two exactly when its binary
-  remainder is displayed in the leaf-erasure deck.
+It proves strict positivity of the exact minimum-cut score difference for
+`r ≥ 3`. The source columns are literal score-two filters of that minimum.
+No supplied score table, local score axiom, missing-side or witness-validity
+assumption, or five-taxon bound remains in this theorem.
 
-The singleton fiber bound is proved directly from partitions. It is not an
-additional hypothesis in the main local-score theorem. The five-taxon bound is
-also a concrete `Fin 5` theorem; transporting it along an arbitrary relabelling
-is part of the stated representation boundary.
+The continuation closes the following former formal boundaries:
 
-The remaining bridges to the graph theorem are listed individually in
-[VERIFICATION.md](VERIFICATION.md). They include the full split/deletion ranks,
-the elementary low-score characterizations, alphabet multiplicities, and
-unresolved-tree refinement. No surrogate or capped parsimony score is used.
+- minimum-cut attainment; binary score one exactly for displayed splits;
+- nonconstant binary and three-state lower bounds;
+- singleton three-state score two exactly for a displayed deletion key;
+- missing-side internality, valid missing keys, and a nonempty split difference;
+- classification of every rank-14 compatible full five-taxon split system
+  into one of the fifteen two-cherry systems, with arbitrary taxon relabelling;
+- score-two partitions using exactly two or three blocks, and the injective
+  alphabet-labelling counts `r(r−1)` and `r(r−1)(r−2)`.
+
+[VERIFICATION.md](VERIFICATION.md) states the remaining primitive graph and
+alignment-sum bridges individually. The earlier interface theorems remain
+intermediate lemmas; the final theorem constructs their fields from the
+minimum-cut definition.
 
 ## Independent checks
 
@@ -94,6 +96,13 @@ The recorded run in [checks/results.json](checks/results.json) passed:
 | Literal five-taxon ordered-pair certificates | 225 |
 | Additional deterministic split pairs through 40 taxa | 60 |
 
+The new independent [`checks/verify_multicut.py`](checks/verify_multicut.py)
+compares exhaustive edge-subset minima with Fitch for **every observed-state
+partition** on those 123 trees. All **22,140** comparisons agree, using **55,776**
+edge subsets. All **5,199** score-two partitions have two or three blocks.
+It also checks the Boolean-cell and five-taxon classification certificates;
+results are in [checks/multicut_results.json](checks/multicut_results.json).
+
 The smallest competitor-source score differences were:
 
 | Taxa | Three states | Four states |
@@ -111,7 +120,8 @@ The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`:
 
 - `docs/paper.tex`, `docs/paper.pdf`: manuscript and rendered draft.
 - `lean/MultistateParsimony/`: definitions, repairs, incidence counting,
-  literal singleton partitions, score bounds, finite endpoints, and recovery.
+  literal singleton partitions, exact minimum cuts, finite endpoints, relabelling,
+  structural five-taxon classification, and recovery.
 - `lean/palomar/MultistateParsimony/`: standalone Challenge, standalone Solution,
   Comparator configuration, and v0.4 metadata.
 - `lean/scripts/`: exact-source synchronization and a prepared axiom audit.
@@ -121,7 +131,7 @@ The Palomar project path is
 `fischer2018.4-multistate-parsimony-uniqueness/lean`. Both standalone files import
 only Mathlib and contain the same definitions. The Solution contains all the
 library proof bodies, rather than importing an independently defined copy of
-the score structures. Comparator is configured for 24 target declarations.
+the score structures. Comparator is configured for 46 target declarations.
 
 Lean and Mathlib are pinned at `v4.37.0-rc1`, with immutable dependency revisions
 recorded in the manifest. [SUBMISSION.md](SUBMISSION.md) lists the files, completed
@@ -131,6 +141,7 @@ not been run.
 
 ```sh
 python3 checks/verify.py
+python3 checks/verify_multicut.py
 python3 lean/scripts/sync_submission.py
 ```
 

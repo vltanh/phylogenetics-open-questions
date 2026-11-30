@@ -112,6 +112,19 @@ theorem low_score_additions_nonnegative {β : Type*} [DecidableEq β]
       omega
   exact sub_nonneg.mpr (by exact_mod_cast hle)
 
+/-- Any positive integer score gap survives the stated weighted low-score
+additions. This is the exact abstract statement of the paper's Corollary 5.2. -/
+theorem positive_gap_with_additions {β : Type*} [DecidableEq β]
+    (D : ℤ) (hD : 0 < D)
+    (L : Finset β) (weight : β → ℝ) (source target : β → ℕ)
+    (hw : ∀ i ∈ L, 0 ≤ weight i)
+    (hs : ∀ i ∈ L, source i ≤ 1)
+    (ht : ∀ i ∈ L, source i = 1 → 1 ≤ target i) :
+    0 < (D : ℝ) + weightedExtensionDifference L weight source target := by
+  have hp : (0 : ℝ) < (D : ℝ) := by exact_mod_cast hD
+  have ha := low_score_additions_nonnegative L weight source target hw hs ht
+  linarith
+
 /-- The unified recovery theorem survives any weighted low-score additions.
 The assumptions on the added columns are exactly their elementary score facts. -/
 theorem multistate_unique_with_additions {S U : SplitSystem α} {γ β : Type*}

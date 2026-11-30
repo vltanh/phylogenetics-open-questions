@@ -29,10 +29,11 @@ reconstruction theorem. Instead, singleton-containing three-state characters
 outweigh every possible score saving on binary characters. A general finite
 split-system theorem bounds the number of distinguishing leaf-deletion witnesses;
 a complete fifteen-tree certificate supplies the five-taxon ternary endpoint.
-The package includes a source-reviewed Lean draft of the new split counting,
-its explicit score-representation consequence, and the finite endpoint certificates.
-The classical interpretation from graph parsimony to that interface is proved
-in the text and is an explicit formalization boundary.
+The package includes a source-reviewed Lean draft using the unrestricted
+minimum number of separating displayed cuts. It derives the required local
+score facts, the five-taxon structural classification, and transport under
+arbitrary taxon relabelling. The remaining primitive-graph interpretation and
+alignment reindexing are explicit formalization boundaries.
 \end{abstract}
 
 \section{Question and result}
@@ -174,8 +175,30 @@ appears on both sides of (1) and cancels. In particular $W>d$ when $n\ge6$
 and $T\ne R$.
 
 \section{From distinguishing partitions to parsimony}
-Write $T,U$ for the source and competitor trees. The following classical local
-score facts are hypotheses of the Lean representation theorem below.
+Write $T,U$ for the source and competitor trees. We first make the score model
+concrete at the split-system level. For a finite collection $P$ of subsets and
+a split system $S$, a set $C\subseteq S$ separates $P$ if every two taxa belonging to
+different blocks of $P$ lie on different sides of some member of $C$. Define
+\[
+ q_S(P)=\min\{|C|:C\subseteq S\text{ separates }P\}.       \tag{3a}
+\]
+Set $q_S(P)=0$ if the collection is infeasible. Terminal completeness ensures
+feasibility for every valid state partition, and for the possibly degenerate
+binary collections below. This is an unrestricted minimum: no score is capped,
+and no local score property is supplied as an assumption. The Lean definition
+uses exactly this minimum and the stated infeasible-input default.
+
+For a tree's full split system and a valid state partition $P$, $q_S(P)$ equals
+ordinary parsimony. Changing
+edges in any extension separate all different-state leaf pairs, giving one
+inequality. Conversely, delete the edges represented by a separating family.
+Every resulting component containing leaves has leaves of just one state.
+Give it that state, and give a leafless component any state. All changes are
+among the deleted edges, giving the reverse inequality. Counting both
+orientations in $S$ causes no difficulty: a separating family can represent
+the same edge twice, but the number of distinct deleted edges is at most its
+cardinality. This elementary graph-to-cut equality is proved here and remains
+outside the primitive graph formalization.
 
 Deleting the changing edges of an extension leaves monochromatic connected
 components. A character using $s$ states therefore has score at least $s-1$.
@@ -192,6 +215,18 @@ connecting subtrees, which are separated by an edge after deleting $x$.
 For the converse, extend the split assignment on $T-x$ across the suppressed
 vertex if necessary, using one of the two incident states, and give $x$ a fresh
 third state. This uses one binary split change and one pendant change.
+
+The Lean draft proves the low-score facts needed below directly from (3a). One cut
+separates a nonconstant binary partition precisely when its side, or its
+complement, is displayed. One cut cannot separate three nonempty blocks.
+For two compatible cuts, at least one of their four Boolean membership cells
+is empty, so there are at most three occupied cells. If the cuts separate
+three nonempty state blocks, each block must have a constant, distinct
+membership pattern. For a singleton partition (3), one of the two cuts
+therefore separates the nonsingleton blocks after deleting $x$; complement
+closure gives the required oriented deck entry. Conversely, that deck entry
+and the singleton cut separate the three blocks. The same cell count proves
+that every score-two state partition has exactly two or three blocks.
 
 Let $B$ be the set of oriented two-state sides with source score two, and let
 $C$ be the set of unordered three-block partitions with source score two. Put
@@ -246,6 +281,15 @@ used by the Lean declaration \texttt{five\_witness\_certificate}.
 In every case $W\ge2d$, so (5) is positive for all distinct five-taxon trees
 and all $r\ge3$. This closes the remaining case.
 
+The finite certificate no longer requires an unproved five-taxon identification
+in the formal draft. A proper complement-closed system on five taxa containing
+all terminal sides consists of those ten terminal sides, its two-element
+sides, and their three-element complements. If its rank is fourteen, it has
+exactly two two-element sides. Compatibility forces these to be disjoint,
+so the system is one of the fifteen systems in the certificate. Relabelling
+commutes with erasure and preserves the cardinalities of split and deck
+differences. Thus the same bound holds on any five-element taxon type.
+
 On four taxa, let $T=01\mid23$. Up to state relabelling, its binary score-two
 characters are $0101$ and $0110$. On either other topology their total score
 falls from four to three. All six three-block partitions, determined by which
@@ -267,45 +311,38 @@ elaborated, checked by either kernel, or submitted to Palomar. No accepted
 verification receipt is supplied. The only proof placeholders are the intended
 Challenge statements; the library and independent Solution have explicit proofs.
 
-\begin{theorem}[Exact finite representation theorem]\label{thm:formal}
-Let $X$ be finite with $n\ge5$, let $S,U$ be split systems, and put
-$M=U\setminus S$, $V=\D(S)\setminus\D(U)$. Assume that $S$ is pairwise
-compatible, every member of $M$ is internal, $|M|>0$,
-$|\D(S)|=|\D(U)|$, and $n=5$ implies $2|M|\le |V|$.
-Let $b_S,b_U$ be natural-valued functions on subsets of $X$, and let
-$t_S,t_U$ be natural-valued functions on finite collections of subsets of $X$.
-For invalid character partitions, actual parsimony tables may be extended by zero.
-Assume the following local properties:
-\begin{enumerate}
-\item $b_S(A)=1\iff A\in S$ and $b_U(A)=1\iff A\in U$;
-      $b_S(A)=2$ implies $b_U(A)\ge1$.
-\item $t_S(P)=2$ implies $t_U(P)\ge2$.
-\item Every $(x,A)\in V$ satisfies $x\notin A$, $|A|\ge2$, and
-      $|X\setminus(A\cup\{x\})|\ge2$.
-\item For every pair $w=(x,A)$ with those three properties, write
-      $P_w=\{\{x\},A,X\setminus(A\cup\{x\})\}$.
-      Then $t_S(P_w)=2\iff w\in\D(S)$ and
-      $t_U(P_w)=2\iff w\in\D(U)$.
-\end{enumerate}
-Define $B=\{A:b_S(A)=2\}$ and $C=\{P:t_S(P)=2\}$. For every $r\ge3$,
+\begin{theorem}[Exact minimum-cut representation theorem]\label{thm:formal}
+Let $X$ be finite with $n\ge5$. Let $S,U$ be different, pairwise compatible,
+complement-closed systems of proper nonempty subsets of $X$, containing every
+singleton and its complement. Assume
+\[
+ |S|=|U|=4n-6,\qquad |\D(S)|=|\D(U)|.
+\]
+For $V\in\{S,U\}$ define $b_V(A)=q_V(\{A,X\setminus A\})$. Define
+$t_V(P)=q_V(P)$ when $P$ is a partition into exactly three nonempty blocks,
+and $t_V(P)=0$ otherwise. Put $B=\{A:b_S(A)=2\}$ and
+$C=\{P:t_S(P)=2\}$. For every $r\ge3$,
 \[
  \binom r2\left(\sum_{A\in B}(b_U(A)-2)
    +2(r-2)\sum_{P\in C}(t_U(P)-2)\right)>0.               \tag{7}
 \]
-The source-only witness map is the literal map $w\mapsto P_w$; its two-to-one
-fiber bound follows from the unique singleton, rather than being an additional
-hypothesis of this theorem.
+Here $q$ is the unrestricted minimum (3a). No supplied score table,
+local score property, valid-witness premise, missing-side premise, or
+five-taxon inequality is an assumption of this theorem.
 \end{theorem}
 \begin{proof}
-The score tables and their score-two filters give \texttt{LocalScores}.
-The binary conditions give the binary loss bound. For $w\in V$, the source
-singleton equivalence gives $P_w\in C$ and the target equivalence rules out
-$t_U(P_w)=2$; the lower bound therefore gives $t_U(P_w)\ge3$.
-The literal singleton fiber lemma supplies \texttt{ScoreInterface}, as proved
-by \texttt{canonical\_interface\_exists}. The oriented form of (5) gives positivity for
-$n\ge6$. For $n=5$, the assumed $2|M|\le |V|$, $|M|>0$, and $r-2\ge1$
-give positivity directly. This is \texttt{multistate\_recovery\_local};
-\texttt{multistate\_unique\_all} gives the same conclusion at the interface level.
+Terminal completeness guarantees feasible cuts and attainment of each minimum.
+The cut arguments in Section 3 prove binary score one exactly for displayed
+sides, the nonconstant binary and ternary lower bounds, and singleton score
+two exactly for a displayed deletion key. Terminal completeness also implies
+that every missing side is internal and every missing deck key has two
+nonsingleton remaining sides. Equal split ranks and $S\ne U$ imply a positive
+missing-side count. These facts construct all fields of the earlier
+\texttt{LocalScores} and \texttt{ScoreInterface} structures, rather than
+assuming them. The split-deck and score-gap bounds prove (7) when $n\ge6$.
+For $n=5$, the rank-fourteen classification and relabelling argument in Section 4
+supply the finite endpoint automatically. This is exactly
+\texttt{multicut\_recovery\_binary\_rank}.
 \end{proof}
 
 \begin{corollary}[Weighted additions at the representation level]\label{cor:formal-add}
@@ -319,29 +356,28 @@ Each $c_i-a_i$ is nonnegative, so their weighted sum is nonnegative.
 Adding this sum to the positive number $D$ preserves strict positivity.
 \end{proof}
 
-The primitive new combinatorial theorem is stated for actual finite collections
-of subsets. Its hypotheses are pairwise compatibility, internality of missing
-sides, and a lower bound on the number of taxa. It assumes no tree reconstruction
-or score inequality. The score corollaries use \texttt{ScoreInterface}, whose
-fields explicitly state the classical local facts used above: binary scores are
-at least one and a score-one source-score-two character is a new split; ternary
-scores are at least two; singleton witnesses give score at least three; and each
-unordered ternary partition has at most two oriented witnesses. The last fiber
-bound is also proved directly from literal partitions in
-\texttt{singleton\_partition\_fiber\_le\_two}.
+The primitive split-deck theorem still applies to arbitrary compatible finite
+subset systems under its stated internality hypotheses. The earlier score
+interface theorems remain useful intermediate results, but they are no longer
+the final formal boundary. The final theorem evaluates the same explicit
+minimum-cut definition for both systems. In addition, the draft proves that
+a score-two partition has two or three blocks and that assigning distinct
+alphabet labels to a partition with $s$ blocks gives $r^{\underline{s}}$
+realizations. For $s=2,3$ these are $r(r-1)$ and $r(r-1)(r-2)$.
 
-The graph-to-split representation, the binary deletion count (2), the
-convexity/score interpretation, the labelled-alphabet multiplicities, five-taxon
-relabelling, the fact that distinct binary trees have a nonempty split difference,
-and the refinement extension to unresolved trees
-are standard or elementary bridges proved or explained in this manuscript;
-they are not a formal primitive-graph theorem in this package. The Lean main
-score theorem has those interface/rank hypotheses explicitly. It must not be
-presented as a kernel-checked unconditional graph theorem. The finite
-five-taxon and quartet certificates are concrete finite representations.
-Thus Theorem~\ref{thm:formal} and Corollary~\ref{cor:formal-add} exactly state the
-formal draft's representation-level scope. Theorem~\ref{thm:main} and
-Corollary~\ref{cor:up-to} additionally use the stated mathematical bridges.
+The remaining bridges are the primitive graph-to-full-split representation
+and its binary rank, the deletion/suppression rank (2), equality of graph
+vertex-extension scores with (3a), reindexing literal functions $X\to[r]$
+into labelled partitions and accounting for both binary orientations in the
+full sum, refinement to unresolved competitors, and identification of the
+quartet low-score sum with the complete alignment. The mathematical arguments
+are supplied above or are classical representation facts. They are not
+formalized from primitive graphs in this package. In particular, equal deck
+rank remains explicit in Theorem~\ref{thm:formal}; no claim of an unconditional
+primitive-graph Lean theorem is made.
+Theorem~\ref{thm:formal} and Corollary~\ref{cor:formal-add} exactly state the
+main representation-level formal scope. Theorem~\ref{thm:main} and
+Corollary~\ref{cor:up-to} additionally use these disclosed bridges.
 
 \begin{center}\small
 \begin{tabular}{p{.38\textwidth}>{\raggedright\arraybackslash}p{.54\textwidth}}
@@ -355,8 +391,10 @@ Inequality (5), explicit interface&\texttt{binary\_loss\_bound}, \texttt{ternary
 Six or more taxa&\texttt{multistate\_unique\_six}\\
 DNA and larger alphabets, $n\ge5$&\texttt{multistate\_unique\_four\_states}\\
 Five-taxon endpoint&\texttt{five\_witness\_certificate}, \texttt{multistate\_unique\_five}\\
-Theorem~\ref{thm:formal}&\texttt{canonical\_interface\_exists}, \texttt{multistate\_recovery\_local}\\
-Corollary~\ref{cor:formal-add}&\texttt{low\_score\_additions\_nonnegative}, \texttt{multistate\_unique\_with\_additions}\\
+Actual cut minima and local score facts&\texttt{multicut\_minimizer},\newline \texttt{binary\_multicut\_one\_iff},\newline \texttt{singleton\_ternary\_multicut\_two\_iff}\\
+Five-taxon classification and transport&\texttt{five\_system\_classification},\newline \texttt{five\_witness\_structural}\\
+Theorem~\ref{thm:formal}&\texttt{multicut\_recovery\_binary\_rank}\\
+Corollary~\ref{cor:formal-add}&\texttt{low\_score\_additions\_nonnegative}, \texttt{positive\_gap\_with\_additions}\\
 Sharp quartet failure&\texttt{quartet\_pattern\_certificate}, \texttt{quartet\_exact\_gap}, \texttt{quartet\_strict\_failure}\\
 Quartet at-most-two tie&\texttt{quartet\_at\_most\_two\_tie}\\
 \bottomrule
@@ -371,6 +409,13 @@ papers. No multistate theorem with the stated sharp threshold was located;
 priority remains subject to specialist literature review. The general
 multistate $k\ge3$ problem and arbitrary sampling/weighting of characters remain
 open in this work.
+
+A further independent checker enumerates all 55,776 edge subsets over the
+123 labelled binary trees on four through six taxa. Its exact minimum cuts
+agree with Fitch on all 22,140 observed-state partitions; all 5,199 score-two
+partitions use two or three states. The Boolean-cell and five-taxon
+classification certificates are also checked independently. These finite
+checks supplement the uniform arguments without replacing them.
 
 \begin{thebibliography}{9}
 \bibitem{Buneman} P. Buneman. The recovery of trees from measures of dissimilarity.

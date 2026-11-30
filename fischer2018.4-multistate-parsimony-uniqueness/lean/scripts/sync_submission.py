@@ -8,7 +8,8 @@ No library import is used by either standalone file.
 from pathlib import Path
 import argparse,json,re
 ROOT=Path(__file__).resolve().parents[1]
-MODULES=['Defs','Repair','Incidence','Partition','Score','Small','Recovery']
+MODULES=['Defs','Repair','Incidence','Partition','Score','Small','Recovery',
+ 'TreeSplits','Relabel','Multicut','MulticutSingleton','MulticutRecovery','FiveClassification']
 TARGETS=[
  ('Repair','repaired_iff'),('Repair','at_most_three_repairs'),
  ('Partition','singleton_partition_fiber_le_two'),
@@ -21,7 +22,24 @@ TARGETS=[
  ('Small','quartet_low_score_certificate'),('Small','quartet_at_most_two_tie'),
  ('Recovery','canonical_interface_exists'),('Recovery','multistate_unique_all'),
  ('Recovery','multistate_recovery_local'),
- ('Recovery','low_score_additions_nonnegative'),('Recovery','multistate_unique_with_additions')]
+ ('Recovery','low_score_additions_nonnegative'),('Recovery','positive_gap_with_additions'),
+ ('Recovery','multistate_unique_with_additions'),
+ ('TreeSplits','missing_deck_valid'),('TreeSplits','missing_internal_of_terminals'),
+ ('TreeSplits','missing_positive_of_equal_rank'),
+ ('Relabel','relabel_deck'),('Relabel','relabel_missing_card'),
+ ('Relabel','relabel_witness_card'),('Relabel','five_witness_certificate_relabel'),
+ ('Multicut','multicut_minimizer'),('Multicut','binary_multicut_one_iff'),
+ ('Multicut','ternary_multicut_lower_transfer'),
+ ('MulticutSingleton','multicut_two_partition_size'),
+ ('MulticutSingleton','singleton_ternary_multicut_two_iff'),
+ ('MulticutSingleton','multicut_local_scores'),
+ ('MulticutRecovery','partition_labelling_count'),
+ ('MulticutRecovery','binary_partition_labelling_count'),
+ ('MulticutRecovery','ternary_partition_labelling_count'),
+ ('MulticutRecovery','multicut_recovery'),('MulticutRecovery','multicut_recovery_six'),
+ ('FiveClassification','five_system_classification'),
+ ('FiveClassification','five_witness_structural'),
+ ('FiveClassification','multicut_recovery_binary_rank')]
 
 def body(name):
     s=(ROOT/'MultistateParsimony'/f'{name}.lean').read_text()
