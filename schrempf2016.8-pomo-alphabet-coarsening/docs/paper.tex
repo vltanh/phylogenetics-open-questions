@@ -5,6 +5,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\setlength{\emergencystretch}{1em}
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -13,14 +14,19 @@
 \newcommand{\e}{\mathbf e}
 \title{When allele coarsening preserves boundary-mutation PoMo}
 \author{The-Anh Vu-Le\\\small Research draft prepared with OpenAI Codex}
-\date{November 29, 2026}
+\date{November 30, 2026}
 \begin{document}
 \maketitle
-\begin{center}\textbf{Status: Partial. Source-reviewed Lean draft; not compiled.}\end{center}
+\begin{center}
+\textbf{Catalog question: resolved in the literature.}\\
+\textbf{Separate coarsening theorem: Claimed.}\\
+Source-reviewed Lean draft; not compiled.
+\end{center}
 \begin{abstract}
 Schrempf et al. (2016) proposed extending reversible polymorphism-aware
-phylogenetic models to amino-acid and codon alphabets. Later work already
-formulates these models for an arbitrary number of alleles. We study a separate
+phylogenetic models to amino-acid and codon alphabets. Later work resolves this
+theoretical construction request for an arbitrary number of alleles; a generic
+implementation is also documented in a RevBayes development branch. We study a separate
 obstruction relevant to these extensions: whether merging alleles before or
 after constructing a boundary-mutation PoMo yields an exact Markov reduction.
 For every virtual population size $N\ge2$, we characterize natural allele
@@ -32,21 +38,35 @@ A reversible three-allele example shows that lumpability of the mutation chain
 alone does not suffice. We provide an exact sparse generator and decision
 prototype, a Lean draft for the projected-generator criterion and counterexample,
 and independently check the criterion against 4,065 finite generator cases.
-The general-alphabet construction is credited to prior work; this draft does
-not claim a complete amino-acid or codon inference implementation.
+The literature resolution and the new coarsening characterization are distinct:
+this draft claims no new general-alphabet construction or validated biological workflow.
 \end{abstract}
 
 \section{Question, prior work, and scope}
 Question \texttt{schrempf2016.8} in the source catalogue asks for the application
 of the revPoMo construction to other substitution alphabets. The original paper
 explicitly identifies amino acids and codons as possible applications
-\cite{schrempf}. This part of the mathematical construction is already present
-in later work: Borges, Sz\H{o}ll\H{o}si and Kosiol formulate a population with
-$K$ alleles \cite{borges2019}, and the RevBayes work uses the same general
-state-space notation \cite{borges2022}. A CNV-specific PoMo was published in
-2025 \cite{cnv}; a PoMo-cod research programme and a 2025 conference abstract
-also exist \cite{pomocod}. These facts rule out presenting arbitrary alphabet
-size, by itself, as a new result.
+\cite{schrempf}. The theoretical construction request is resolved by later
+work: Borges, Sz\H{o}ll\H{o}si and Kosiol formulate a population with $K$ alleles
+\cite{borges2019}, and the RevBayes work uses the same general construction
+\cite{borges2022}. Set $K=20$ for amino acids or $K=61$ for the standard-code
+sense codons, choose reversible allele mutation rates
+$q_{ab}=\rho_{ab}\pi_b$, and take unit fitnesses for the neutral model.
+The complete-pair state counts are $20+190(N-1)$ and $61+1830(N-1)$;
+zero exchangeabilities can be handled on the supported state space below.
+These are instances of published mathematics, not new results here.
+
+Generic implementation also exists. The official RevBayes tutorial documents
+\texttt{fnPoMoKN} and likelihood integration on development branch
+\texttt{dev\_PoMo\_SNP} \cite{revbayes}. Source inspection confirms arbitrary-$K$
+pair loops, transition-matrix computation, and a separate reversible generator
+with explicit normalized stationary weights \cite{revbayescode}.
+We did not compile or benchmark that code, and do not infer stable-release
+support or a validated amino-acid/codon workflow from its generic interface.
+A CNV-specific PoMo was published in 2025 \cite{cnv}; the PoMo-cod conference
+abstract addresses specialized mutation, gene-conversion and selection effects
+\cite{pomocod}. Those modelling and validation tasks are broader than the
+catalog's theoretical alphabet-extension request.
 
 Alphabet coarsening is useful for relating codon and amino-acid models and
 for reducing computation. Its exactness is a separate issue. Codon-chain
@@ -270,10 +290,13 @@ they are not separately formalized. In particular, the formalization does
 not replace the physical generator by an assumption that its boundary rows
 already agree. Their agreement is the conclusion characterized by the theorem.
 
-For the source question, the arbitrary-$K$ construction is credited to the
-literature. Remaining work includes a mature amino-acid/codon inference
-implementation, model selection and empirical validation, and controlled
-approximate reductions when the exact criterion fails. A further theoretical
+For the source question, the arbitrary-$K$ construction is resolved in the
+literature and has a documented generic implementation. Our claimed contribution
+is the separate exact coarsening theorem, not a new construction. Production
+workflows, model selection and empirical validation are outside this package's
+scope; their absence here does not reopen the source question. Controlled
+approximate reductions when the exact criterion fails remain of interest.
+A further theoretical
 direction is to characterize coarsening under allele-dependent selection:
 then proper polymorphic drift need not have a common observed action, creating
 additional obstructions beyond the boundary effect identified here.
@@ -296,12 +319,21 @@ polymorphism-aware models. \emph{Genetics} 212, 1321--1336.
 (2022). Polymorphism-aware estimation of species trees and evolutionary forces
 from genomic sequences with RevBayes. \emph{Methods Ecol. Evol.} 13, 2339--2346.
 \url{https://doi.org/10.1111/2041-210X.13980}.
+\bibitem{revbayes} R. Borges, S. H\"ohna, B. Boussau and C. Kosiol (2024).
+Polymorphism-aware phylogenetic models. Official RevBayes tutorial,
+modified October 12, 2024; accessed November 30, 2026.
+\url{https://revbayes.github.io/tutorials/pomos/}.
+\bibitem{revbayescode} RevBayes developers (2025).
+Arbitrary-alphabet PoMo rate-matrix sources, development branch
+\texttt{dev\_PoMo\_SNP}, commit \texttt{6a4f9f75c262} (December 12, 2025).
+\url{https://github.com/revbayes/revbayes/tree/6a4f9f75c2625d19ff0b659d96568455814062f6}.
 \bibitem{cnv} S. A. Malekpour, A. Kalirad and S. Majidian (2025).
 Inferring the selective history of CNVs using a maximum likelihood model. \emph{Genome Biol. Evol.} 17, evaf050.
 \url{https://doi.org/10.1093/gbe/evaf050}.
-\bibitem{pomocod} ESEB 2025, Abstract Book, session ``Merging evolutionary
-timescales to quantify adaptation,'' PoMo-cod abstract.
-\url{https://eseb2025.com/docs/eseb2025-abstract-book.pdf}.
+\bibitem{pomocod} I. Kotari, C. Kosiol and R. Borges (2025).
+Merging evolutionary timescales to quantify adaptation.
+\emph{ESEB 2025 Abstract Book}, p.~1066, conference abstract.
+\url{https://eseb.org/wp-content/uploads/2025/09/eseb2025-abstract-book.pdf}.
 \bibitem{gornerup} O. G\"ornerup and M. Nilsson Jacobi (2010).
 A model-independent approach to infer hierarchical codon substitution dynamics.
 \emph{BMC Bioinformatics} 11, 201.

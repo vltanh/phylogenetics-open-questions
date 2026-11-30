@@ -1,8 +1,12 @@
 # When allele coarsening preserves boundary-mutation PoMo
 
-**Status: Partial.** Question [`schrempf2016.8`](../questions.tsv), Direct sequence-based inference, Schrempf et al. (2016).
+**Catalog question: resolved in the literature. Separate coarsening result: Claimed.** Question [`schrempf2016.8`](../questions.tsv), Direct sequence-based inference, Schrempf et al. (2016). The new result has a source-reviewed, uncompiled Lean draft; it is not the resolution of the original construction request.
 
-The arbitrary-alphabet PoMo construction is already present in the literature: [Borges et al. 2019](https://doi.org/10.1534/genetics.119.302074) formulate `K` alleles, and [Borges et al. 2022](https://doi.org/10.1111/2041-210X.13980) use the same general construction. This directory credits that answer and develops a distinct extension: **an exact characterization of when merging alleles preserves a boundary-mutation PoMo in ordinary time**.
+The arbitrary-alphabet PoMo construction is already present in the literature: [Borges et al. 2019](https://doi.org/10.1534/genetics.119.302074) formulate `K` alleles, and [Borges et al. 2022](https://doi.org/10.1111/2041-210X.13980) use the same general construction. Taking `K = 20` amino acids or `K = 61` standard-code sense codons and supplying a reversible mutation matrix gives the requested alphabet extensions. These are instances of an existing construction, not new results here.
+
+There is also documented generic software: the [official RevBayes tutorial](https://revbayes.github.io/tutorials/pomos/) describes `fnPoMoKN` for any number of alleles, reversible mutation, selection, and phylogenetic likelihood. The tutorial specifies the **development branch `dev_PoMo_SNP`**. We inspected its arbitrary-`K` generator and reversible stationary-distribution code at commit `6a4f9f75c2625d19ff0b659d96568455814062f6`; we did not compile or benchmark that software or verify a stable-release amino-acid/codon workflow. Specialized codon selection and biological validation are further modelling tasks, not evidence that the general-alphabet theoretical construction remains open.
+
+This directory credits that literature resolution and develops a distinct extension: **an exact characterization of when merging alleles preserves a boundary-mutation PoMo in ordinary time**.
 
 ## Result
 
@@ -60,6 +64,6 @@ pdflatex -interaction=nonstopmode -halt-on-error paper.tex
 
 ## Scope and remaining work
 
-The original arbitrary-alphabet construction is credited to prior publications. This result supplies a sharp reduction criterion and a sparse generator/decision prototype. A complete codon or amino-acid likelihood package, biological validation, selection-dependent coarsening, weak lumpability, and controlled approximation error remain outside its scope. Strong lumpability is tested on accessible supported-edge states; adding unreachable polymorphic states can change the answer.
+The original theoretical construction request is resolved by prior publications and has a documented generic implementation. Our separate result supplies a sharp reduction criterion and a sparse generator/decision prototype. Production amino-acid/codon workflows, biological validation, selection-dependent coarsening, weak lumpability, and controlled approximation error remain outside this package's scope; this list does not reopen the catalog's construction question. Strong lumpability is tested on accessible supported-edge states; adding unreachable polymorphic states can change the answer.
 
 The-Anh Vu-Le directed the work. OpenAI Codex prepared the mathematics, code and draft. No human line-by-line review or kernel verification is claimed. Apache-2.0, under the repository [license](../LICENSE).

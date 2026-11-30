@@ -30,4 +30,8 @@ python3 checks/verify.py
 python3 lean/scripts/check_package.py
 ```
 
-Both pass. The manuscript was compiled to a five-page PDF and visually inspected. The remaining gate for a kernel-verified result is elaboration under the pinned toolchain followed by the supplied axiom audit and comparator command.
+Both pass. The revised manuscript was compiled to a six-page PDF and visually inspected. The remaining gate for a kernel-verified result is elaboration under the pinned toolchain followed by the supplied axiom audit and comparator command.
+
+## Literature-resolution amendment (2026-11-30)
+
+The README, manuscript, search record, and metadata now distinguish the catalog question, resolved by the published arbitrary-alphabet construction, from the separate **Claimed** coarsening theorem. The audit additionally inspected the official RevBayes generic tutorial and three source files at commit `6a4f9f75c2625d19ff0b659d96568455814062f6`. The documented development-branch implementation is credited without claiming execution, stable-release support, or biological validation. No Lean theorem, model definition, or verification code changed in this amendment; the source-package checker was rerun successfully.
