@@ -9,8 +9,8 @@ open scoped BigOperators
       (∑ i, coeff i * rows i 0) * w 0 +
       (∑ i, coeff i * rows i 1) * w 1 +
       (∑ i, coeff i * rows i 2) * w 2 := by
-  simp only [dot3, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul]
-  ring
+  simp only [dot3, mul_add, ← mul_assoc, Finset.sum_add_distrib,
+    ← Finset.sum_mul] <;> ring
 
  theorem stationarity_of_coordinates {ι κ : Type*} [Fintype ι] [Fintype κ]
     (rows : ι → V3) (guards : κ → V3) (ell x : V3)
@@ -20,8 +20,11 @@ open scoped BigOperators
     derivative rows x h = (∑ k, mu k * dot3 (guards k) h) + nu * dot3 ell h := by
   unfold derivative
   rw [linear_split rows (fun i => dot3 (rows i) x) h, linear_split guards mu h]
-  unfold dot3
-  linear_combination h 0 * hs 0 + h 1 * hs 1 + h 2 * hs 2
+  have hs0 := hs 0
+  have hs1 := hs 1
+  have hs2 := hs 2
+  simp only [dot3] at hs0 hs1 hs2 ⊢
+  linear_combination h 0 * hs0 + h 1 * hs1 + h 2 * hs2
 
  theorem certificate_minimizes {ι κ : Type*} [Fintype ι] [Fintype κ]
     (rows : ι → V3) (guards : κ → V3) (ell : V3) (s : ℝ)
@@ -80,7 +83,11 @@ The statement uses the original positive-scatter ratio domain. -/
     C ^ 2 / D ≤ 1 / q := by
   have hc : C ^ 2 * t ^ 2 = 1 := by nlinarith [hnorm]
   have hmul := mul_le_mul_of_nonneg_right hmin (sq_nonneg C)
-  have hbound : q * C ^ 2 ≤ D := by nlinarith
+  have hbound : q * C ^ 2 ≤ D := by
+    calc
+      q * C ^ 2 ≤ (t ^ 2 * D) * C ^ 2 := hmul
+      _ = (C ^ 2 * t ^ 2) * D := by ring
+      _ = D := by rw [hc, one_mul]
   apply (div_le_div_iff₀ hD hq).2
   nlinarith
 

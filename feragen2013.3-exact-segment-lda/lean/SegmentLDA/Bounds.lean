@@ -26,7 +26,7 @@ open scoped BigOperators
   have hn : (Fintype.card ι : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   simp only [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
   unfold mean
-  field_simp
+  field_simp [hn]
 
  theorem witness_scatter_bound {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
     (x : ι → ℝ) (k : ι) (c : ℝ) (hc : mean x ≤ c) (hk : c ≤ x k) :
@@ -37,6 +37,7 @@ open scoped BigOperators
   have hs : (c - mean x) ^ 2 ≤ (x k - mean x) ^ 2 := by nlinarith
   have hb : (Fintype.card ι : ℝ) * (c - mean x) ^ 2 ≤
       ((Fintype.card ι : ℝ) - 1) * scatter x := by
+    have hscaled := mul_le_mul_of_nonneg_left hs hn.le
     dsimp [scatter] at *
     nlinarith
   rw [div_mul_eq_mul_div]
@@ -51,11 +52,11 @@ open scoped BigOperators
   rcases eq_or_lt_of_le hr with hr0 | hrp
   · have hu0 : u = 0 := by nlinarith [sq_nonneg u]
     subst u
-    nlinarith
+    nlinarith [mul_nonneg hs hA]
   rcases eq_or_lt_of_le hs with hs0 | hsp
   · have hv0 : v = 0 := by nlinarith [sq_nonneg v]
     subst v
-    nlinarith
+    nlinarith [mul_nonneg hr hB]
   have h1 := mul_le_mul_of_nonneg_left hu (show 0 ≤ s * (r + s) by positivity)
   have h2 := mul_le_mul_of_nonneg_left hv (show 0 ≤ r * (r + s) by positivity)
   have hsq := sq_nonneg (s * u - r * v)
@@ -76,10 +77,12 @@ A real-tree hull intersection supplies such a witness after any projection. -/
   let r : ℝ := ((Fintype.card ι : ℝ) - 1) / Fintype.card ι
   let s : ℝ := ((Fintype.card κ : ℝ) - 1) / Fintype.card κ
   have hr : 0 ≤ r := by
-    have h : (1 : ℝ) ≤ Fintype.card ι := by exact_mod_cast Fintype.card_pos
+    have h : (1 : ℝ) ≤ Fintype.card ι := by
+      exact_mod_cast (Nat.succ_le_of_lt (Fintype.card_pos : 0 < Fintype.card ι))
     exact div_nonneg (sub_nonneg.mpr h) hn.le
   have hs : 0 ≤ s := by
-    have h : (1 : ℝ) ≤ Fintype.card κ := by exact_mod_cast Fintype.card_pos
+    have h : (1 : ℝ) ≤ Fintype.card κ := by
+      exact_mod_cast (Nat.succ_le_of_lt (Fintype.card_pos : 0 < Fintype.card κ))
     exact div_nonneg (sub_nonneg.mpr h) hm.le
   have hleft : (c - mean x) ^ 2 ≤ r * scatter x :=
     witness_scatter_bound x i c hx hi
@@ -88,6 +91,7 @@ A real-tree hull intersection supplies such a witness after any projection. -/
     have hsq : (mean y - c) ^ 2 ≤ (y j - mean y) ^ 2 := by nlinarith
     have hbound : (Fintype.card κ : ℝ) * (mean y - c) ^ 2 ≤
         ((Fintype.card κ : ℝ) - 1) * scatter y := by
+      have hscaled := mul_le_mul_of_nonneg_left hsq hm.le
       dsimp [scatter] at *; nlinarith
     dsimp [s]
     rw [div_mul_eq_mul_div]
@@ -97,7 +101,7 @@ A real-tree hull intersection supplies such a witness after any projection. -/
     (scatter x) (scatter y) hr hs (scatter_nonneg x) (scatter_nonneg y) hleft hright
   have hconst : r + s = 2 - 1 / Fintype.card ι - 1 / Fintype.card κ := by
     dsimp [r, s]
-    field_simp
+    field_simp [ne_of_gt hn, ne_of_gt hm]
     ring
   unfold fisher contrast
   apply (div_le_iff₀ hD).2

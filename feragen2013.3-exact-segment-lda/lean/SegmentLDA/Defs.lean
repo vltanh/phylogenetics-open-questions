@@ -4,6 +4,7 @@ import Mathlib
 The input to the exact endpoint optimizer is a finite list of scalar projection
 coordinates. The geometry supplying those coordinates is explicitly outside
 these definitions. -/
+noncomputable section
 namespace SegmentLDA
 open scoped BigOperators
 
@@ -76,6 +77,31 @@ def rowMean {ι : Type*} [Fintype ι] (rows : ι → V3) : V3 :=
 
 def residualRows {ι : Type*} [Fintype ι] (rows : ι → V3) : ι → V3 :=
   fun i j => rows i j - rowMean rows j
+
+def combinedRows {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (a : ι → V3) (b : κ → V3) : Sum ι κ → V3 :=
+  Sum.elim (residualRows a) (residualRows b)
+
+def differenceRow {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (a : ι → V3) (b : κ → V3) : V3 :=
+  fun k => rowMean a k - rowMean b k
+
+inductive Role where
+  | left | middle | right
+  deriving DecidableEq, Fintype
+
+def roleOf (a b t : ℝ) : Role :=
+  if t ≤ a then .left else if b ≤ t then .right else .middle
+
+def roleRow (t : ℝ) : Role → V3
+  | .left => leftRow
+  | .middle => middleRow t
+  | .right => rightRow
+
+def Compatible (a b t : ℝ) : Role → Prop
+  | .left => t ≤ a
+  | .middle => a ≤ t ∧ t ≤ b
+  | .right => b ≤ t
 
 def starDistance (ray ray' : ℕ) (r r' : ℝ) : ℝ :=
   if ray = ray' then |r - r'| else r + r'
