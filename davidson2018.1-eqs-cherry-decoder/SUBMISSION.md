@@ -10,7 +10,7 @@ The layout follows `fischer2025-perfect.3-fixing-taxon-extremum`.
 - Target namespace: `EQSCherryChallenge`
 - Comparator configuration: `palomar/EQSCherry/comparator.json`
 - Metadata: `palomar/EQSCherry/formalization.yaml`
-- Targets: 23; the independent Challenge imports only Mathlib.
+- Targets: 40; the independent Challenge imports only Mathlib.
 - Lean toolchain: `leanprover/lean4:v4.37.0-rc1`
 - Mathlib revision: `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`
 
@@ -20,6 +20,7 @@ The publication integration records immutable repository/archive coordinates sep
 
 ```sh
 python checks/verify.py
+python checks/verify_robust.py
 python checks/deep_output.py
 python lean/scripts/sync_challenge_defs.py --check
 python lean/scripts/check_package.py
@@ -47,3 +48,6 @@ The final submission should record any successful compiler/kernel/Comparator rec
 `PALOMAR_SUBMISSION.json` in the review branch records the exact repository commit and repository-relative project, comparator, and metadata paths. The isolated source snapshot contains only this question directory and the repository root `LICENSE`, excluding unrelated historical Lean sources. Its reviewed sources are identical to those in the review branch; generated handoff receipts and archives are added afterward.
 
 Run `python3 checks/build_submission.py` to reproduce the deterministic `submission.zip`. `MANIFEST.sha256` lists the archived source hashes and root license; `submission.zip.sha256` records the archive hash. The ZIP includes the immutable source coordinates and is prepared for subsequent checking and submission.
+
+
+The weighted continuation adds 17 targets to the original 23: local margin preservation and minimum-support recovery, global contamination and deletion/insertion consequences, and the explicit equality-margin failure. It also adds `robust_decoder.py` and its exact rational tests. The submission receipt and archive checksums identify the revised source snapshot; the proof status remains source-reviewed and uncompiled.

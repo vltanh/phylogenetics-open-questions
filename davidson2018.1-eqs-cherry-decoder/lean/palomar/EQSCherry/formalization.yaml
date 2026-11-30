@@ -6,7 +6,10 @@ project:
     quartet lists. Zero-good pairs are exactly cherries, pendant subtree quotients preserve coverage,
     and every contraction order recovers the original binary tree. The package also gives a union-by-size
     charging bound and a quadratic record barrier for arbitrary safe zero-pair choice. Complete Lean proof
-    scripts are source-reviewed and uncompiled.
+    scripts are source-reviewed and uncompiled. A weighted minimum-support extension now proves exact
+    recovery when every correct internal-path mass exceeds every local vertex pollution budget. The local
+    condition survives pendant quotients and includes bounded total contamination, deletions and substitutions.
+    A four-taxon counterexample proves strictness of the uniform gap.
   authors:
   - The-Anh Vu-Le
   license: Apache-2.0
@@ -73,15 +76,53 @@ sources:
   relationship: background
   note: Standard compatible split-family representation used in both manuscript and formal definitions.
   author_endorsement: not-contacted
+- title: Combinatorics of Linked Systems of Quartet Trees
+  authors:
+  - Emili Moan
+  - Joseph Rusinko
+  id: arxiv:1405.2464
+  type: article
+  location: https://arxiv.org/abs/1405.2464
+  relationship: background
+  note: Known linked and n-3 definitive quartet constructions were checked and not relabeled as new work.
+  author_endorsement: not-contacted
+- title: Optimal algorithms for local vertex quartet cleaning
+  authors:
+  - Gianluca Della Vedova
+  - H. Todd Wareham
+  id: doi:10.1093/bioinformatics/18.10.1297
+  type: article
+  location: Bioinformatics 18 (2002), 1297-1304
+  relationship: background
+  note: Established error correction from complete quartet topology sets; the new theorem concerns sparse
+    weighted path mass and local pollution under contraction.
+  author_endorsement: not-contacted
+- title: Optimal Phylogenetic Reconstruction from Sampled Quartets
+  authors:
+  - Dionysis Arvanitakis
+  - Vaggos Chatziafratis
+  - Yiyuan Luo
+  - Konstantin Makarychev
+  id: arxiv:2604.17461
+  type: article
+  location: https://arxiv.org/abs/2604.17461
+  relationship: background
+  note: Approximate quartet-distance recovery under random classification noise; distinct from the present
+    deterministic exact guarantee.
+  author_endorsement: not-contacted
 related_formalizations: []
 status:
-  scope: Complete proof scripts for the zero-good/cherry characterization, side-fiber quotient invariants,
+  scope: 'Complete proof scripts for the zero-good/cherry characterization, side-fiber quotient invariants,
     cherry expansion, existence and arbitrary-order exact recovery, pair-counting and direct quadratic
     bounds, and the numerical doubling/charge inequalities. The paper and Lean use identical finite side-family
     definitions. The EQS special case is an instance of path coverage by its original definition. Python
     operational semantics and data-structure costs are not formalized; the corresponding charging argument
     is stated explicitly in the paper. Lean elaboration, kernel replay, runtime axiom audit, Comparator
-    and NanoDa have not been run.
+    and NanoDa have not been run. Extension: all-size recovery under a weighted local vertex-pollution
+    margin, exact preservation of path mass and pollution under quotients, global contamination and deletion/insertion
+    corollaries, and explicit equality-margin failure. Nonnegative real weights are formalized; exact
+    rational implementation is a special case. Indexed-heap operational semantics and rational bit complexity
+    are not formalized.'
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -107,12 +148,16 @@ automation:
   spend_usd: not tracked
   notes: AI-assisted drafts under maintainer direction; no human expert review. Axioms listed above are
     the prospective standard permitted set, not runtime-audited dependencies. Challenge holes are intentional
-    tasks and are excluded from the proof-script admission count.
+    tasks and are excluded from the proof-script admission count. On continuation, the same agent team
+    added the local weighted robustness theorem, an exact Fraction indexed-heap decoder, direct vertex-color
+    tests of the pollution predicate, and independent source review. No Lean compilation was run.
 fidelity:
   divergences: The mathematical definitions and principal statements match. The standard graph/split representation
     is shared background. As explicitly stated in the paper, Lean formalizes the exact reduction relation
     and numerical charging inequalities; it does not give Python an operational semantics or formalize
-    the word-RAM implementation. No compilation is claimed.
+    the word-RAM implementation. No compilation is claimed. The weighted margin is defined by actual quartet
+    branch memberships, with quotient preservation proved. The paper explicitly separates the heap/data-structure
+    implementation argument from the formal numerical bounds.
 review:
   status: agent-reviewed, uncompiled
   reviewers:
@@ -122,7 +167,10 @@ review:
   - independent counting/runtime-source reviewer
   notes: Source and mathematical reviews repaired concrete proof-script issues. Independent literal-graph
     checks passed with 3212 systems and 6424 decodings. No human review, Lean elaboration or kernel replay
-    occurred.
+    occurred. The coordinating agent independently reviewed WeightedGeometry and WeightedRecovery and
+    their Mathlib APIs; the theorem author independently reviewed robust_decoder.py. Robust checks cover
+    1073 global-contamination systems and 145 further local-pollution systems under both tie orders, plus
+    216 full-recomputation comparisons.
 alignment:
   namespace: EQSCherryChallenge
   statements:
@@ -241,4 +289,94 @@ alignment:
     module: EQSCherry.Solution
     status: proof-draft-uncompiled
     note: Complete proof script; source-reviewed against the corresponding paper argument, not compiler-checked.
+  - source: 'Lemma 6.1: correct path mass survives pendant quotients'
+    lean: EQSCherryChallenge.weightedCover_quotient
+    module: EQSCherry.Solution
+    status: proof-draft-uncompiled
+    note: Complete proof script; source-reviewed against the paper, not compiler-checked.
+  - source: 'Lemma 6.1: vertex pollution does not increase under quotient pullback'
+    lean: EQSCherryChallenge.weightedPollution_quotient
+    module: EQSCherry.Solution
+    status: proof-draft-uncompiled
+    note: Complete proof script; source-reviewed against the paper, not compiler-checked.
+  - source: 'Lemma 6.1: preservation of the full local geometric margin'
+    lean: EQSCherryChallenge.weightedMargin_quotient
+    module: EQSCherry.Solution
+    status: proof-draft-uncompiled
+    note: Complete proof script; source-reviewed against the paper, not compiler-checked.
+  - source: 'Lemma 6.1: true cherry support is bounded by local pollution'
+    lean: EQSCherryChallenge.weightedGood_cherry_le
+    module: EQSCherry.Solution
+    status: proof-draft-uncompiled
+    note: Complete proof script; source-reviewed against the paper, not compiler-checked.
+  - source: 'Lemma 6.1: noncherry support is bounded below by correct path mass'
+    lean: EQSCherryChallenge.weightedGood_noncherry_ge
+    module: EQSCherry.Solution
+    status: proof-draft-uncompiled
+    note: Complete proof script; source-reviewed against the paper, not compiler-checked.
+  - source: 'Theorem 6.2: every minimum-support pair is a true cherry'
+    lean: EQSCherryChallenge.minimumGood_cherry
+    module: EQSCherry.Solution
+    status: proof-draft-uncompiled
+    note: Complete proof script; source-reviewed against the paper, not compiler-checked.
+  - source: 'Theorem 6.2: correctness for every minimum-support contraction order'
+    lean: EQSCherryChallenge.weighted_decoder_correct
+    module: EQSCherry.Solution
+    status: proof-draft-uncompiled
+    note: Complete proof script; source-reviewed against the paper, not compiler-checked.
+  - source: 'Theorem 6.2: existence of a complete minimum-support decoding run'
+    lean: EQSCherryChallenge.weighted_decoder_exists
+    module: EQSCherry.Solution
+    status: proof-draft-uncompiled
+    note: Complete proof script; source-reviewed against the paper, not compiler-checked.
+  - source: 'Theorem 6.2: exact all-size recovery under the local margin'
+    lean: EQSCherryChallenge.weighted_reconstruct
+    module: EQSCherry.Solution
+    status: proof-draft-uncompiled
+    note: Complete proof script; source-reviewed against the paper, not compiler-checked.
+  - source: 'Proposition 6.3: global contamination implies the local margin'
+    lean: EQSCherryChallenge.contamination_margin
+    module: EQSCherry.Solution
+    status: proof-draft-uncompiled
+    note: Complete proof script; source-reviewed against the paper, not compiler-checked.
+  - source: 'Proposition 6.3: recovery with total contamination below clean coverage'
+    lean: EQSCherryChallenge.weighted_reconstruct_contaminated
+    module: EQSCherry.Solution
+    status: proof-draft-uncompiled
+    note: Complete proof script; source-reviewed against the paper, not compiler-checked.
+  - source: 'Proposition 6.3: total deletion weight bounds loss of correct path mass'
+    lean: EQSCherryChallenge.weightedCover_delete
+    module: EQSCherry.Solution
+    status: proof-draft-uncompiled
+    note: Complete proof script; source-reviewed against the paper, not compiler-checked.
+  - source: 'Proposition 6.3: exact recovery with deletions and insertions; substitutions as a special
+      case'
+    lean: EQSCherryChallenge.weighted_reconstruct_corrupted
+    module: EQSCherry.Solution
+    status: proof-draft-uncompiled
+    note: Complete proof script; source-reviewed against the paper, not compiler-checked.
+  - source: 'Proposition 6.4: the explicit boundary side family is a binary tree'
+    lean: EQSCherryChallenge.fourTaxon_binary
+    module: EQSCherry.Solution
+    status: proof-draft-uncompiled
+    note: Complete proof script; source-reviewed, not compiler-checked. The finite equality certificate
+      uses ordinary decidable reduction.
+  - source: 'Proposition 6.4: the explicit boundary observations have equal signal and pollution'
+    lean: EQSCherryChallenge.fourTaxon_equal_margin
+    module: EQSCherry.Solution
+    status: proof-draft-uncompiled
+    note: Complete proof script; source-reviewed, not compiler-checked. The finite equality certificate
+      uses ordinary decidable reduction.
+  - source: 'Proposition 6.4: a false cherry is a minimum at the margin boundary'
+    lean: EQSCherryChallenge.fourTaxon_false_minimum
+    module: EQSCherry.Solution
+    status: proof-draft-uncompiled
+    note: Complete proof script; source-reviewed, not compiler-checked. The finite equality certificate
+      uses ordinary decidable reduction.
+  - source: 'Proposition 6.4: a complete minimum-support run can return the wrong tree at equality'
+    lean: EQSCherryChallenge.fourTaxon_wrong_run
+    module: EQSCherry.Solution
+    status: proof-draft-uncompiled
+    note: Complete proof script; source-reviewed, not compiler-checked. The finite equality certificate
+      uses ordinary decidable reduction.
 acknowledgements: Lean 4, Mathlib, and the original authors. No endorsement is implied.

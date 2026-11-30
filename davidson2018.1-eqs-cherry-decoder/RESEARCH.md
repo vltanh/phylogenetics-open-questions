@@ -31,10 +31,24 @@ The hypotheses and proof are expressed directly in finite compatible side famili
 
 An initial exact-ratio MaxCut route searched for small EQS cut obstructions and examined the representative-taxon-set lemma. Exhaustive small-tree and sampled larger-tree experiments found no counterexample. These finite searches neither prove the existing heuristic exact nor disprove the lemma. That route was parked when the stronger constructive cherry invariant became available; no alleged flaw in the source paper is asserted.
 
-The separate linear-size definitive-encoding alternative remains open here. The two-record five-leaf example in the paper is definitive but has a false zero-good pair, showing why arbitrary zero choices can fail outside path coverage. The quadratic barrier applies only to this certificate, not to other reconstruction strategies. Noise tolerance, statistical behavior on gene-tree mixtures, and empirical speed relative to current QMC implementations also remain outside this theorem.
+The separate linear-size definitive-encoding alternative remains open here. The two-record five-leaf example in the paper is definitive but has a false zero-good pair, showing why arbitrary zero choices can fail outside path coverage. The quadratic barrier applies only to this certificate, not to other reconstruction strategies. The continuation adds the deterministic weighted noise theorem below. Statistical behavior on gene-tree mixtures and empirical speed relative to current QMC implementations remain outside the results.
 
 ## Review and scope
 
 Independent agents reviewed the quotient/zero-good model, the reconstruction proof and source scripts, and the counting/runtime arithmetic. Concrete source issues found during review were repaired. The executable checks use a separate literal graph model and both queue orders. Details and reproducible counts are in `VERIFICATION.md`.
 
 Lean compilation was deliberately omitted as requested. All statements about formal verification are source-review statements; the package is prepared for the next checking stage and has not been submitted to Palomar.
+
+## Continuation: weighted exact recovery
+
+The linear-size alternative was re-examined first. Moan and Rusinko's [primary linked-system paper](https://arxiv.org/abs/1405.2464) explicitly uses established Böcker definitive-set criteria and constructs `n−3` quartet systems. A wrapper around that reconstruction would repeat known work, so this route was parked without a new claim.
+
+The selected advance is minimum weighted good support with a quotient-preserved local vertex-pollution margin. Correct observed mass between every pair of internal vertices is at least `λ`; wrong observed mass across every vertex is at most `ε < λ`. True cherries have support at most `ε`, while every noncherry has support at least `λ`. Under a pendant quotient, every path witness survives and every newly measured pollution pattern pulls back to the same original vertex pattern. Therefore the margins hold after every correct contraction, and induction proves recovery under arbitrary minimum ties.
+
+This permits many errors spread across vertices. The concrete six-taxon example has local pollution `3/4` and total error weight `3/2` despite clean coverage `1`. Global contamination below coverage and deletion-plus-insertion budgets below original coverage follow as corollaries. The strict boundary is witnessed and formally stated on four taxa, including a complete wrong run at equality. The principal theorem is for arbitrary numbers of taxa and nonnegative real weights; the runnable mode uses exact rationals.
+
+Additional primary literature was checked: Della Vedova and Wareham, [Optimal algorithms for local vertex quartet cleaning](https://doi.org/10.1093/bioinformatics/18.10.1297), studies complete quartet topology sets and error-correction bounds; Arvanitakis et al., [Optimal Phylogenetic Reconstruction from Sampled Quartets](https://arxiv.org/abs/2604.17461), proves approximate quartet-distance recovery from random samples under classification noise. These established topics are credited. The present claim is the stated sparse weighted path-mass/local-pollution guarantee for this contraction algorithm and its quotient proof, not priority for quartet cleaning or general robustness.
+
+The global certificate by itself does not correct one full unit-weight error in a single unit-weight EQS. That limitation is explicit in the manuscript and README. No optimal decoding radius, full statistical species-tree consistency theorem, or new linear-size encoding is claimed.
+
+The coordinating agent implemented the indexed-heap weighted decoder and independent tests. The theorem author reviewed the implementation; the coordinating agent independently reviewed the new geometry, quotient and reconstruction Lean sources against the paper and pinned Mathlib APIs. No Lean compilation was performed.

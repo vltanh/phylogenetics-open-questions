@@ -15,7 +15,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Davidson, Lawhorn, Rusinko, and Weber asked whether Quartet MaxCut could be modified to reconstruct a binary tree exactly from its efficient quartet system (EQS). We give a deterministic preprocessing algorithm that does so without knowing the generating tree. Repeatedly merge any pair with zero weight in the good-edge quartet graph, quotient the quartet records, and discard records with repeated labels. The guarantee holds for the larger class of compatible quartet systems containing a quartet distinguishing every path between two internal vertices. We prove that zero-good pairs are precisely cherries and that this path-coverage property survives arbitrary pendant-subtree quotients. A queue and union by original cluster size give $O(n^2+m\log n)$ operations and $O(n^2+m)$ words for $m$ records on $n$ taxa. Independent validation permits a QMC fallback on unrestricted inputs. We also prove a quadratic record lower bound for the initial zero-good criterion to certify every noncherry, explaining why this particular guarantee does not extend to linear-size encodings. The package contains a runnable decoder and source-reviewed, uncompiled Lean proof drafts.
+Davidson, Lawhorn, Rusinko, and Weber asked whether Quartet MaxCut could be modified to reconstruct a binary tree exactly from its efficient quartet system (EQS). We give a deterministic preprocessing algorithm that does so without knowing the generating tree. Repeatedly merge any pair with zero weight in the good-edge quartet graph, quotient the quartet records, and discard records with repeated labels. The guarantee holds for the larger class of compatible quartet systems containing a quartet distinguishing every path between two internal vertices. We prove that zero-good pairs are precisely cherries and that this path-coverage property survives arbitrary pendant-subtree quotients. A queue and union by original cluster size give $O(n^2+m\log n)$ operations and $O(n^2+m)$ words for $m$ records on $n$ taxa. Independent validation permits a QMC fallback on unrestricted inputs. We also prove a quadratic record lower bound for the initial zero-good criterion to certify every noncherry, explaining why this particular guarantee does not extend to linear-size encodings. A weighted extension exactly recovers the tree when correct mass on every internal path exceeds the pollution at every vertex; this invariant survives contraction and permits arbitrary distributed errors. The package contains runnable exact and robust decoders and source-reviewed, uncompiled Lean proof drafts.
 \end{abstract}
 
 \section{Problem and result}
@@ -140,8 +140,80 @@ Every noncherry pair must be separated by a record, and one quartet separates ex
 
 The bound concerns the unconditional local certificate and arbitrary choice among zero pairs. It does not rule out linear-size definitive encodings decoded with additional global information or a more selective rule. For example, the two records $01\mid23$ and $02\mid34$ uniquely determine the five-leaf tree with cherries $01$ and $34$, yet the noncherry pair $14$ has zero good support. Merging that pair makes the quotient records conflict. This finite boundary case is checked independently; it is not used in any general proof.
 
+\section{Exact recovery with weighted contamination}\label{sec:weighted}
+The zero test is deliberately conservative on inconsistent records. We now replace it by minimum weighted good support and obtain a deterministic error guarantee. Record identifiers are retained, even when several records have the same quartet value. Let $I$ be the active identifiers, $q_i$ their four-distinct-label quartets, and $w_i\ge0$ their weights. All record labels belong to $U$. Write
+\[
+ M_I(P)=\sum_{i\in I}w_i\mathbf1\{P(i)\},\qquad
+ G_I(x,y)=M_I(\text{$q_i$ separates $x,y$}).
+\]
+Weights may be arbitrary nonnegative real numbers in the theorem. The implementation uses exact nonnegative rational numbers.
+
+For a true vertex tripod $V$, a record is \emph{wrong across $V$} if its leaves occupy the three branches with multiplicities $1,1,2$, and the two leaves occurring alone in their branches lie on opposite sides of the observed quartet. The branches need not themselves contain only one taxon. For $q=ab\mid cd$, this is exactly the disjunction
+\[
+ \operatorname{At}(V;a,c;b,d)\ \vee\ \operatorname{At}(V;a,d;b,c)\ \vee\
+ \operatorname{At}(V;b,c;a,d)\ \vee\ \operatorname{At}(V;b,d;a,c),
+\]
+where $\operatorname{At}(V;r,s;t,u)$ means that $r,s$ occupy different branches and $t,u$ share the third, as in Section 2. Define the vertex pollution
+$E_I(V)=M_I(\text{$q_i$ is wrong across $V$})$.
+A displayed quartet contributes to no $E_I(V)$: its separating side and the branch containing the other two leaves would otherwise have all four compatibility quadrants nonempty.
+
+Assume there are numbers $\lambda,\varepsilon$ with $\varepsilon<\lambda$ such that
+\begin{align}
+ M_I(\text{$q_i$ distinguishes $V,W$})&\ge\lambda
+ &&\text{for every pair of distinct true internal vertices},\label{eq:weightedcover}\\
+ E_I(V)&\le\varepsilon
+ &&\text{for every true internal vertex}.\label{eq:pollution}
+\end{align}
+The first inequality measures correct observed signal. Other records may be arbitrary, so the entire input need not be compatible. The second is a local condition; it may hold even when total erroneous weight exceeds $\lambda$.
+
+\begin{lemma}\label{lem:weightedmargin}
+Under \eqref{eq:weightedcover}--\eqref{eq:pollution}, every true cherry has $G_I(x,y)\le\varepsilon$, and every noncherry has $G_I(x,y)\ge\lambda$. Under a pendant-subtree quotient, the lower bound \eqref{eq:weightedcover} and upper bound \eqref{eq:pollution} hold with the same constants at the surviving vertices.
+\end{lemma}
+\begin{proof}
+For a cherry $x,y$, use its vertex with singleton branches $\{x\},\{y\}$. A record separating them has its other two distinct leaves in the third branch, and hence is wrong across this vertex. Its good support is therefore at most that vertex's pollution. For a noncherry, use the distinct incident tripods of $x,y$. Every record distinguishing their path separates the two taxa by Lemma~\ref{lem:ports}, proving the lower bound.
+
+For preservation, lift the blocks of a quotient tripod by inverse image. Every original record distinguishing two lifted tripods has four distinct image labels and still distinguishes their quotient tripods, exactly as in Theorem~\ref{thm:quotient}; its weight is retained. Conversely, a surviving record wrong across a quotient tripod has precisely the same branch memberships at its lifted original tripod. Consequently quotient pollution is at most original pollution. Discarding records cannot increase it, because weights are nonnegative. These arguments concern the original observed records and prove the invariant, rather than assuming a margin at every later step.
+\end{proof}
+
+The \emph{weighted decoder} selects any pair minimizing $G_I(x,y)$ among distinct active taxa, contracts it, and discards repeated-label images, until three taxa remain. It does not need the hidden tree, the correct/error labels, or the constants $\lambda,\varepsilon$.
+
+\begin{theorem}\label{thm:weighted}
+For every binary tree on $n\ge3$ taxa and every weighted observed system satisfying \eqref{eq:weightedcover}--\eqref{eq:pollution} with $\varepsilon<\lambda$, the weighted decoder returns exactly the tree, for every minimum-support tie order.
+\end{theorem}
+\begin{proof}
+A true cherry exists and has support at most $\varepsilon$, while every noncherry has support at least $\lambda>\varepsilon$. Every minimum pair is therefore a true cherry. Lemma~\ref{lem:weightedmargin} and the quotient tree theorem preserve the assumptions. Induct on the number of active taxa and use the same three-leaf base and exact expansion as in Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{proposition}\label{prop:corruption}
+Suppose a clean displayed subsystem supplies weight at least $\lambda$ for every internal path. Adding arbitrary records of total weight at most $\varepsilon<\lambda$ permits exact recovery by the weighted decoder. More generally, start with a displayed system having path coverage at least $\lambda_0$, delete records of total weight at most $d$, and insert arbitrary records of total weight at most $e$. The condition $d+e<\lambda_0$ suffices. In particular, substitutions of total weight at most $e$ are corrected whenever $2e<\lambda_0$.
+\end{proposition}
+\begin{proof}
+Displayed records cause no vertex pollution. Thus contamination of total weight at most $\varepsilon$ bounds every vertex's pollution by $\varepsilon$, while the clean witnesses retain coverage $\lambda$. For deletions, each path loses at most total deleted weight $d$; its retained correct mass is at least $\lambda_0-d$. Added pollution is at most $e<\lambda_0-d$. Apply Theorem~\ref{thm:weighted}. Treat a substitution as deletion of its original occurrence and insertion of its replacement, with a fresh record identifier.
+\end{proof}
+
+The local theorem is strictly more permissive than this total-weight corollary. For the six-leaf caterpillar with cherries $01$ and $45$, take the six clean unit-weight records
+\[
+ 01\mid23,\ 01\mid34,\ 01\mid45,\ 02\mid34,\ 02\mid45,\ 03\mid45.
+\]
+Add $02\mid13$ and $04\mid35$, each of weight $3/4$. Every original internal path still has correct weight at least $1$. Each erroneous record pollutes its two true quartet endpoints, and the two endpoint pairs here are disjoint. Every vertex therefore has pollution $3/4$, whereas total erroneous weight is $3/2>1$. The weighted decoder recovers the caterpillar and reports disagreement weight $3/2$. The example and its actual branch-membership pollution are independently checked in the package.
+
+These sufficient conditions do not give an integer-error guarantee for a single unit-weight EQS: its minimum path mass is $1$, so the total-contamination bound does not tolerate an entire adversarial unit-weight record. Redundant observations or confidence weights can create a positive error budget; the local condition also permits errors distributed across different vertices. No stochastic guarantee for estimated gene trees is inferred.
+
+\begin{proposition}\label{prop:sharpweighted}
+The strict uniform inequality $\varepsilon<\lambda$ in Theorem~\ref{thm:weighted} cannot be replaced by $\varepsilon\le\lambda$.
+\end{proposition}
+\begin{proof}
+On four taxa, let the true tree be $01\mid23$ and give records $01\mid23$ and $02\mid13$ equal weight $t>0$. The unique true internal path has correct mass $t$, and both true vertices have pollution $t$. The pairs $01,23,02,13$ all have good support $t$, while $03,12$ have support $2t$. Thus a permitted minimum choice is the false cherry $02$. After that contraction three taxa remain, and expansion returns a different tree. The finite side-family axioms, exact equal-margin condition, false minimum and complete wrong run are all included in the Lean draft.
+\end{proof}
+
+The robust implementation uses an indexed heap with one entry for every active unordered pair. Updates change the existing entry rather than accumulating stale copies; deleting a representative removes all its pair entries. The same union-by-original-size argument bounds record moves by $4m\lfloor\log_2 n\rfloor$. There are $O(n^2)$ pair removals and $O(m\log n)$ count updates, each costing $O(\log n)$ heap operations. Consequently the robust version takes $O((n^2+m\log n)\log n)$ unit arithmetic operations and $O(n^2+m)$ words. As before, the Python incidence sets have their usual expected operation bounds; direct-address incidence lists give the corresponding deterministic data-structure bound in the unit-arithmetic model. Exact rational arithmetic has additional numerator and denominator bit costs. The Lean numerical charging lemmas are reused; heap operational semantics are not formalized.
+
+The robust mode returns its candidate and the total observed weight it fails to display. It does not reject a correct tree merely because contaminated records disagree with it, and its disagreement report is not a certificate that the hidden-tree assumptions hold. The original exact mode and its all-record validation remain available separately.
+
+Quartet error correction is established: local vertex cleaning methods reconstruct from a complete set of quartet topologies under error bounds \cite{cleaning}. Our result concerns arbitrary sparse weighted observations satisfying the stated path-mass and vertex-pollution conditions, with preservation proved for this contraction algorithm. Recent linear-sample results give approximate recovery in quartet distance under random classification noise \cite{sampled}; they address a different guarantee. Known linked-system and $n-3$ definitive-set constructions \cite{linked} are not claimed as new solutions of the separate linear-encoding alternative.
+
 \section{Formal coverage and verification}
-The proof project is pinned to Lean/Mathlib v4.37.0-rc1. The independent Challenge imports only Mathlib and copies the pure definitions. Solution targets have exactly the same headers and refer to the complete proof library. Intentional statement holes occur only in Challenge. The definitions model actual quartet display, compatible binary edge-side systems, vertex tripods, side-fiber quotients, and the decoder's reduction relation. No field assumes the zero-good criterion or quotient-coverage theorem.
+The proof project is pinned to Lean/Mathlib v4.37.0-rc1. The independent Challenge imports only Mathlib and copies the pure definitions, including the weighted record and vertex-pollution predicates. Solution targets have exactly the same headers and refer to the complete proof library. Intentional statement holes occur only in Challenge. The definitions model actual quartet display, compatible binary edge-side systems, vertex tripods, side-fiber quotients, and the decoder's reduction relation. No field assumes the zero-good criterion, minimum-pair correctness, or a quotient-preservation theorem.
 
 \begin{center}\small
 \begin{tabular}{p{0.27\textwidth}p{0.66\textwidth}}
@@ -155,11 +227,15 @@ Lemma~\ref{lem:expand} & \texttt{expand\_quotient}, \texttt{three\_taxon\_sides}
 Theorem~\ref{thm:main} & \texttt{decoder\_correct}, \texttt{decoder\_exists}, \texttt{reconstruct\_pathCover}\\
 Proposition~\ref{prop:cost}, charging bound & \texttt{doubling\_charge\_bound}, \texttt{amortized\_move\_bound}\\
 Theorem~\ref{thm:barrier} & \texttt{zero\_certificate\_pair\_bound}, \texttt{cherry\_count\_bound}, \texttt{quadratic\_record\_bound}\\
+Lemma~\ref{lem:weightedmargin} & \texttt{weightedGood\_cherry\_le}, \texttt{weightedGood\_noncherry\_ge}, \texttt{weightedMargin\_quotient}\\
+Theorem~\ref{thm:weighted} & \texttt{minimumGood\_cherry}, \texttt{weighted\_reconstruct}\\
+Proposition~\ref{prop:corruption} & \texttt{contamination\_margin}, \texttt{weightedCover\_delete}, \texttt{weighted\_reconstruct\_corrupted}\\
+Proposition~\ref{prop:sharpweighted} & \texttt{fourTaxon\_equal\_margin}, \texttt{fourTaxon\_false\_minimum}, \texttt{fourTaxon\_wrong\_run}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-An independent literal-graph checker tested 3,212 systems, 6,424 decoder runs under two queue policies, 12,384 intermediate quotient invariants, and 625,104 complete quartet-resolution comparisons, with additional sampled trees through 100 taxa. It includes arbitrary representatives chosen independently for different internal paths, duplicate records, extra displayed quartets, and input/fallback cases. These checks support the implementation and catch finite mistakes; they do not replace the all-size proof.
+An independent literal-graph checker tested 3,212 systems, 6,424 decoder runs under two queue policies, 12,384 intermediate quotient invariants, and 625,104 complete quartet-resolution comparisons, with additional sampled trees through 100 taxa. It includes arbitrary representatives chosen independently for different internal paths, duplicate records, extra displayed quartets, and input/fallback cases. The robust checker additionally verifies 1,073 globally contaminated systems under both tie orders (2,146 recoveries), 145 systems meeting the local bound while exceeding the total-weight bound (290 recoveries), and 216 heap runs against independent full score recomputation. It checks actual three-branch memberships for the local pollution predicate and the equality failure. These checks support the implementation and catch finite mistakes; they do not replace the all-size proof.
 
 \textbf{Verification status.} The mathematics and Lean sources have internal AI review. Lean elaboration, compilation, kernel replay, runtime axiom audit, Palomar Comparator, and NanoDa were not run. Consequently these are reviewed proof-script drafts, not kernel-verified theorems. Palomar files are prepared for subsequent checking and submission; no submission or acceptance is claimed.
 
@@ -179,5 +255,15 @@ Quartet consistency count method for reconstructing phylogenetic trees.
 \href{https://doi.org/10.4134/CKMS.2010.25.1.149}{doi:10.4134/CKMS.2010.25.1.149}.
 \bibitem{semple} C. Semple and M. Steel.
 \emph{Phylogenetics}. Oxford University Press, 2003.
+\bibitem{linked} E. Moan and J. Rusinko.
+Combinatorics of linked systems of quartet trees.
+Author version: \href{https://arxiv.org/abs/1405.2464}{arXiv:1405.2464v2} (2015).
+\bibitem{cleaning} G. Della Vedova and H. T. Wareham.
+Optimal algorithms for local vertex quartet cleaning.
+\emph{Bioinformatics} 18 (2002), 1297--1304.
+\href{https://doi.org/10.1093/bioinformatics/18.10.1297}{doi:10.1093/bioinformatics/18.10.1297}.
+\bibitem{sampled} D. Arvanitakis, V. Chatziafratis, Y. Luo, and K. Makarychev.
+Optimal phylogenetic reconstruction from sampled quartets.
+\href{https://arxiv.org/abs/2604.17461}{arXiv:2604.17461} (2026).
 \end{thebibliography}
 \end{document}

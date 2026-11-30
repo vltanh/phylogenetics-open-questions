@@ -207,7 +207,7 @@ theorem lift_tripod {U : Finset α} {S : Finset (Finset α)}
       obtain ⟨B,hB,xb⟩ := mem_biUnion.mp fx
       exact mem_biUnion.mpr ⟨pull U f B,mem_image_of_mem _ hB,mem_pull.mpr ⟨xu,xb⟩⟩
 
-private theorem lifted_vertices_distinct {U : Finset α} {S : Finset (Finset α)}
+theorem lifted_vertices_distinct {U : Finset α} {S : Finset (Finset α)}
     (f : α → β) {V W : Finset (Finset β)}
     (hv : Tripod (U.image f) (quotientSides U f S) V)
     (hw : Tripod (U.image f) (quotientSides U f S) W) (ne : V≠W) :
@@ -232,7 +232,7 @@ private theorem lifted_vertices_distinct {U : Finset α} {S : Finset (Finset α)
     exact BC ▸ hC
   exact Subset.antisymm one two
 
-private theorem map_at {U : Finset α} (f : α → β)
+theorem map_at {U : Finset α} (f : α → β)
     {V : Finset (Finset β)} {a b c d : α}
     (h : At (V.image (pull U f)) a b c d) : At V (f a) (f b) (f c) (f d) := by
   obtain ⟨A,hA,B,hB,C,hC,ab,ac,bc,ha,hb,hc,hd⟩ := h
