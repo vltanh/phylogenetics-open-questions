@@ -1,0 +1,365 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Cl}{\mathcal C}
+\newcommand{\Part}{\mathcal P}
+\newcommand{\hull}[1]{\langle #1\rangle}
+\newcommand{\set}[1]{\{#1\}}
+\title{Degree-five quartet optimization from\texorpdfstring{\\}{ }weak hierarchies}
+\author{The-Anh Vu-Le\thanks{Research direction and packaging requested by the maintainer.
+The mathematical draft, Lean sources and software were produced with OpenAI ChatGPT agents.
+No human expert endorsement or external peer review is claimed.}}
+\date{Draft, 29 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Bryant and Steel asked whether their $O(n^{d+2})$ algorithm for split-constrained
+quartet optimization, proved for maximum degree $d=3,4$, extends to larger fixed
+degrees. We obtain the next case, $d=5$, in $O(n^7)$ arithmetic operations. The
+result permits arbitrary signed quartet weights and applies whenever the
+clusters obtained by orienting the allowed splits away from one taxon form a
+weak hierarchy, a strictly broader class than weakly compatible split systems.
+The new ingredient is a linear bound on complementary pairs of clusters inside
+an arbitrary residual taxon set. Combined with four-taxon signatures, it gives
+at most $2(n-1)^5\binom{k}{r-4}$ partitions into $r\ge4$ allowed child clusters,
+where $k$ is the number of allowed splits. For every fixed $d\ge5$ the same
+enumerator yields $O_d(n^7\sum_{j=0}^{d-5}\binom{k}{j})$, hence
+$O_d(n^{2d-3})$. The conjectured $O(n^{d+2})$ bound for all $d\ge6$ remains open
+here. An exact reference optimizer and matching, uncompiled Lean proof drafts
+for the new finite mathematics accompany the paper.
+\end{abstract}
+
+\section{Problem and result}
+Let $L$ be an $n$-element taxon set, $x\in L$, and $U=L\setminus\{x\}$.
+A phylogenetic tree is an unrooted leaf-labelled tree with no degree-two
+vertices. A split is the bipartition induced by deleting an edge. Given an
+allowed split family $S$ containing the trivial splits, put
+\[
+ \Cl=\{A\subseteq U:A\mid(L\setminus A)\in S\},\qquad k=|\Cl|.
+\]
+Each resolved quartet $ab\mid cd$ has a rational weight $w(ab\mid cd)$, which
+may be negative. We seek a tree of maximum vertex degree at most $d$, using
+only splits in $S$, that maximizes the sum of its displayed quartet weights.
+Infeasible instances must be identified.
+
+A family $\Cl$ of nonempty subsets of $U$ is a \emph{weak hierarchy} if, for
+every $A,B,D\in\Cl$, at least one of
+\begin{equation}\label{eq:weak}
+ (A\cap B)\setminus D,\qquad (A\cap D)\setminus B,\qquad
+ (B\cap D)\setminus A
+\end{equation}
+is empty. A weakly compatible split system induces such a family after an
+outgroup is chosen \cite[Section 3.1]{bs}. We require this rooted condition
+alone. The input contains all singleton clusters and $U$.
+
+Bryant and Steel's decomposition-table method already optimizes and represents
+all optimal trees; this is not a new dynamic program. Their general bound is
+$O(n^4k+n^2 d k^{d-1})$. For weakly compatible splits they improve it to
+$O(n^{d+2})$ for $d=3,4$, and explicitly ask for larger $d$
+\cite[Theorems 2.2 and 3.1]{bs}. Our contribution is a smaller complete
+decomposition table, including the first missing degree.
+
+\begin{theorem}[Algorithmic consequence]\label{thm:algorithm}
+For every fixed $d\ge5$, split-constrained quartet optimization on a rooted
+weak hierarchy can be solved in
+\begin{equation}\label{eq:running}
+ O_d\!\left(n^4k+n k^2+n^7\sum_{j=0}^{d-5}\binom{k}{j}\right)
+ = O_d\!\left(n^7\sum_{j=0}^{d-5}\binom{k}{j}\right)
+ \subseteq O_d(n^{2d-3})
+\end{equation}
+arithmetic operations. In particular, degree five admits $O(n^7)$ operations.
+The algorithm handles signed weights, returns an attaining tree, and detects
+infeasibility.
+\end{theorem}
+
+The proof combines the finite enumeration results below with the published
+dynamic program. All arithmetic bounds count exact rational operations;
+they do not assert constant bit cost for rational addition. The result is
+uniform over the number of taxa; $d$ is the fixed parameter in the exponent.
+The degree-five result establishes the $d=5$ instance of the original question,
+not its universal quantifier over all fixed degrees.
+
+\section{Generating pairs and signatures}
+Define the closure of $X\subseteq U$ by
+\[
+ \hull{X}=\bigcap_{A\in\Cl:X\subseteq A} A,
+\]
+with the empty intersection interpreted as $U$. A cluster $A\in\Cl$ is closed.
+Pair generation for weak hierarchies is established background, recalled in
+\cite[Section 3.1]{bs}; the following short argument is included and formalized
+to make the new enumeration independent of that background.
+
+\begin{lemma}[Pair generation]\label{lem:pair}
+Every nonempty $X\subseteq U$ contains $a,b$ (possibly equal) such that
+$\hull{X}=\hull{\{a,b\}}$. Consequently $k\le |U|^2$.
+\end{lemma}
+\begin{proof}
+For three points $a,b,c$, one of $c\in\hull{a,b}$,
+$b\in\hull{a,c}$ or $a\in\hull{b,c}$ must hold. Otherwise there are
+clusters containing each pair and excluding the third point; the three points
+make all three sets in \eqref{eq:weak} nonempty. Thus a three-point generator
+can be reduced to two points. Induct on $|X|$, replacing the previous
+generating pair together with the newly added point by a pair. Singletons
+use a repeated point. Every nonempty cluster is therefore among the $|U|^2$
+ordered pair closures, which proves the cardinality bound.
+\end{proof}
+
+A \emph{decomposition} of a cluster $V$ is an unordered family $\Part$ of
+nonempty, pairwise disjoint clusters whose union is $V$. It is the set of
+children of a vertex after rooting the tree next to $x$; hence a degree bound
+$d$ allows at most $d-1$ children.
+
+\begin{lemma}[Two children from four taxa]\label{lem:signature}
+For every decomposition $\Part$ of $V\in\Cl$ with at least two parts, there
+are four taxa $a,a',b,b'\in U$ such that
+\[
+ V=\hull{a,b},\qquad A=\hull{a,a'}\in\Part,\qquad
+ B=\hull{b,b'}\in\Part,\qquad A\ne B.
+\]
+\end{lemma}
+\begin{proof}
+Choose a generating pair in every child cluster, and let $G$ be the union of
+these pairs. Each child lies in $\hull G$, while $G\subseteq V$ and $V$ is
+closed. Thus $\hull G=V$. Lemma~\ref{lem:pair} supplies $a,b\in G$ with
+$\hull{a,b}=V$. They belong to different children: if both belonged to $A$,
+closedness would imply $V\subseteq A$, impossible for a nontrivial partition.
+Since $a$ and $b$ were selected among the chosen generator endpoints, their
+partners $a'$ and $b'$ generate their respective children.
+\end{proof}
+
+Repeated coordinates are allowed, so singleton children cause no exception.
+The four-taxon observation underlies the original three-child argument
+\cite[Lemma 3.3]{bs}; the issue for four or more children is how to recover
+what remains after those two children are fixed.
+
+\section{Residual complementary pairs}
+For any $R\subseteq U$, not necessarily an input cluster, define
+\[
+ \mathcal B(R)=\bigl\{\{A,B\}: A,B\in\Cl,
+                 \ A\cap B=\varnothing,\ A\cup B=R\bigr\}.
+\]
+Both sides are nonempty because input clusters are nonempty. Two splits of
+$R$ \emph{cross} if all four intersections of their two sides are nonempty.
+
+\begin{lemma}[Crossing rigidity]\label{lem:crossing}
+If $\mathcal B(R)$ contains two crossing splits, it contains exactly those
+two splits.
+\end{lemma}
+\begin{proof}
+Write the crossing splits as $A\mid(R\setminus A)$ and
+$B\mid(R\setminus B)$, and let $D\mid(R\setminus D)$ be any other member.
+Encode a taxon in $R$ by its three membership bits in $A,B,D$.
+All four pairs of first-two-coordinate bits occur.
+
+Three distinct occupied corners of the Boolean cube cannot have the same
+parity. After independently complementing the three coordinates, their
+patterns would be $110,101,011$ in some order. The selected coordinate
+halves are input clusters, and these three taxa make all three regions in
+\eqref{eq:weak} nonempty. Therefore there are at most two occupied even
+corners and at most two occupied odd corners.
+
+The four nonempty first-two-coordinate cells already require at least four
+corners. Each cell therefore has exactly one third bit. Among the sixteen
+Boolean functions on two bits, exactly six have two even and two odd graph
+corners: the two constant functions, either input coordinate, and their
+complements. One can see this by choosing which two of the four cells have
+even parity; there are six choices. Thus $D$ is empty, $R$, $A$, $R\setminus A$,
+$B$, or $R\setminus B$. The first two are excluded by nonemptiness of both
+sides. The others are the two original unordered splits.
+\end{proof}
+
+\begin{theorem}[Linear residual lists]\label{thm:residual}
+For every $R\subseteq U$, $|\mathcal B(R)|\le 2|R|$.
+\end{theorem}
+\begin{proof}
+The empty case is immediate. Fix $z\in R$ and represent each residual split
+by its side avoiding $z$. If there is a crossing pair, Lemma~\ref{lem:crossing}
+gives at most two entries. Otherwise these oriented sides form a laminar
+family: two noncrossing sides that both avoid $z$ are either disjoint or
+nested.
+
+Three distinct sides of the same cardinality must consequently be disjoint.
+Choose one taxon from each. Their three complementary sides, all input
+clusters, contain respectively two of these taxa and exclude the third,
+contradicting \eqref{eq:weak}. At most two sides have any fixed cardinality.
+Their sizes lie between $1$ and $|R|-1$, so the noncrossing case in fact has
+at most $2(|R|-1)$ entries. The weaker displayed bound covers every case
+uniformly and is sufficient below.
+\end{proof}
+
+The constant two is not asserted to be sharp. Crucially, no assumption that
+$R\in\Cl$ was used. All residual lists can be built at once by examining
+the $\binom{k}{2}$ unordered cluster pairs, retaining the disjoint pairs,
+and storing each under its union. With explicit length-$n$ set encodings this
+takes $O(nk^2)$ time and $O(nk^2)$ bits for the set keys, in addition to the
+pair indices. A binary trie supplies deterministic lookup in $O(n)$ time;
+no expected hash-table bound is needed for the theorem.
+
+\section{Complete enumeration and optimization}
+Let $\mathcal D_r$ be the set of all decompositions into exactly $r$ child
+clusters, over all parents in $\Cl$.
+
+\begin{theorem}[Candidate bound and completeness]\label{thm:enumeration}
+For every $r\ge4$,
+\begin{equation}\label{eq:count}
+ |\mathcal D_r|\le 2|U|^5\binom{k}{r-4}.
+\end{equation}
+The following procedure enumerates a candidate family containing
+$\mathcal D_r$, and filtering it for literal cluster partitions returns
+exactly $\mathcal D_r$:
+\begin{enumerate}
+\item Choose four ordered taxa $a,a',b,b'$ and form
+$V=\hull{a,b}$, $A=\hull{a,a'}$, $B=\hull{b,b'}$.
+\item Choose an $(r-4)$-element subfamily $E\subseteq\Cl$.
+\item Set $R=V\setminus(A\cup B\cup\bigcup E)$.
+\item For every $\{D,F\}\in\mathcal B(R)$ output the candidate
+$\{A,B,D,F\}\cup E$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+There are $|U|^4$ choices in the first step, $\binom{k}{r-4}$ in the second,
+and at most $2|R|\le2|U|$ in the fourth. Counting repetitions gives the bound
+on candidates and hence on distinct accepted partitions.
+
+For completeness, take $\Part\in\mathcal D_r$. Lemma~\ref{lem:signature}
+selects $V,A,B$ from one four-taxon signature. From the remaining $r-2$
+children reserve any two, called $D,F$, and let $E$ consist of the other
+$r-4$. Pairwise disjointness gives
+$R=V\setminus(A\cup B\cup\bigcup E)=D\cup F$. Both $D,F$ are input
+clusters, so their pair appears in the stored list. The output is exactly
+$\Part$. Conversely, the explicit partition filter accepts precisely
+nonempty, distinct, disjoint input clusters with the required cardinality
+and an input-cluster union.
+\end{proof}
+
+The zero choice $r-4=0$ is the decisive case: four-child decompositions have
+at most $2|U|^5$ candidates. This is the missing $d=5$ table bound.
+Constructing the removed union and checking a fixed-size tuple takes
+$O_r(n)$ time. A trie lookup takes $O(n)$, and each retrieved pair costs
+$O_r(n)$ to validate. Repetitions can be retained in an optimization scan:
+they cannot change a maximum or an attaining choice. If a distinct table is
+required, cluster-index tuples can be canonically sorted and radix-sorted.
+
+\begin{proof}[Proof of Theorem~\ref{thm:algorithm}]
+Compute all pair closures in $O(n^3k)\subseteq O(n^5)$ operations and all
+residual lists in $O(nk^2)$. Two-child decompositions have three-taxon
+signatures: choose $V=\hull{a,b}$ and $A=\hull{a,a'}$, then use $V\setminus A$.
+Three-child decompositions use Lemma~\ref{lem:signature} and their residual
+as the final child. Their candidate counts are $O(n^3)$ and $O(n^4)$,
+respectively. For four through $d-1$ children, Theorem~\ref{thm:enumeration}
+gives a total of
+\[
+ O_d\!\left(n^5\sum_{j=0}^{d-5}\binom{k}{j}\right)
+\]
+candidates. Their validation cost is dominated by their $O_d(n^2)$
+per-tuple cost in the published quartet dynamic program
+\cite[Theorem 2.1 and Algorithm 1]{bs}. That program precomputes its
+cluster/pair weight table in $O(n^4k)$, and then takes $O(n^2\|\mathcal D\|)$,
+where $\|\mathcal D\|$ sums tuple lengths. It works for signed weights,
+since it uses exact maxima and an infeasibility sentinel rather than a
+nonnegative-score convention. This establishes \eqref{eq:running}.
+
+By Lemma~\ref{lem:pair}, $1\le k\le(n-1)^2$. For fixed $d\ge5$,
+$\sum_{j=0}^{d-5}\binom{k}{j}\le(d-4)k^{d-5}$, and therefore
+$n^7 k^{d-5}\le n^{2d-3}$. At $d=5$ the sum is one.
+An attaining tree is recovered from the selected child tuples using the
+original recurrence. If the final state is infeasible, no admissible tree
+exists, because the table contains every legal child decomposition.
+\end{proof}
+
+The weak-hierarchy promise itself is testable. First reject $k>|U|^2$;
+otherwise check \eqref{eq:weak} for every cluster triple in
+$O(nk^3)\subseteq O(n^7)$ set work. This optional recognition cost does not change
+the stated degree-five bound.
+
+\begin{proposition}[Strictly wider input class]\label{prop:strict}
+The rooted weak-hierarchy hypothesis is strictly weaker than weak
+compatibility of the original split system.
+\end{proposition}
+\begin{proof}
+Take outgroup $0$ and $U=\{1,2,3,4\}$. Let $\Cl$ contain $U$, all singleton
+subsets, and the three pairs $\{1,i\}$ for $i\in\{2,3,4\}$. It satisfies
+\eqref{eq:weak}: singleton or nested choices are immediate, and the three
+listed pairs have identical pairwise intersection $\{1\}$. However their
+splits display $12\mid34$, $13\mid24$, and $14\mid23$, respectively.
+A weakly compatible split system cannot display all three quartets on the
+same four labels. The example therefore lies strictly outside that class.
+\end{proof}
+
+\section{Implementation, formal correspondence, and limits}
+The reference program uses integer bitsets, exact rational weights, the new
+enumerator, and the original quartet recurrence. It returns one optimum
+tree. Its local score counts a quartet with two taxa in each of two child
+clusters only once. Singleton states score zero; other states with no
+feasible tuple remain infeasible, including when all available scores are
+negative. A JSON example deliberately uses the non-weakly-compatible
+family of Proposition~\ref{prop:strict}.
+
+The independent checker compares signatures against literal set partitions
+and the optimizer against direct quartet scores of literal rooted trees.
+It checks 302 weak-hierarchy families, 4,997 decompositions, 2,823 generating
+clusters and 4,555 residual lists. All 256 Boolean-cube subsets and all
+32,906 residual split subfamilies on two through five taxa are checked.
+The optimizer comparisons use 27,188 candidate rooted trees and 48 signed
+rational profiles through seven total taxa. These finite checks support the
+implementation; the preceding proofs quantify arbitrary finite sets.
+
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.64\textwidth}}
+\toprule
+Paper statement & Lean source declaration(s) \\
+\midrule
+Lemma~\ref{lem:pair} & \texttt{pair\_generated}, \texttt{cluster\_count} \\
+Lemma~\ref{lem:signature} & \texttt{two\_child\_signature} \\
+Lemma~\ref{lem:crossing} & \texttt{cube\_classification}, \texttt{crossing\_residual\_classification} \\
+Theorem~\ref{thm:residual} & \texttt{residual\_entries\_count} \\
+Theorem~\ref{thm:enumeration} & \texttt{decomposition\_signature}, \texttt{enumeration\_exact}, \texttt{decomposition\_count} \\
+Theorem~\ref{thm:algorithm}, new finite inputs & \texttt{degree\_five\_decompositions}, \texttt{degree\_five\_budget}, \texttt{degree\_exponent} \\
+Proposition~\ref{prop:strict} & \texttt{strict\_scope\_example} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Lean development proves the new closure, residual-list, signature and
+enumeration mathematics from explicit finite-set definitions. Theorem
+\ref{thm:algorithm}'s use of the published tree/decomposition-table
+correspondence and quartet dynamic program is a cited background dependency,
+not a new Lean tree library. RAM operation accounting, rational bit
+complexity, and correspondence between the Python code and Lean are not
+claimed to be extracted or kernel verified. The table states this boundary
+instead of replacing the original tree problem by an assumed optimality
+predicate.
+
+All Lean proofs are complete \emph{source drafts}, reviewed without
+compilation at the user's request. Intentional proof holes occur only in the
+independent Palomar Challenge; none occurs in the proof library or Solution.
+Lean elaboration, kernel checking, axiom extraction, Comparator and NanoDa
+execution remain pending. No Palomar submission or acceptance is claimed.
+
+The all-degrees conjecture remains unsettled here. At degree six the bound
+is $O(n^9)$, compared with the requested $O(n^8)$; at larger fixed degrees
+the remaining gap grows. A bound of order $n^{r+1}$ on all $r$-child
+decompositions, or a method bypassing their explicit enumeration, would
+close that gap. The unbounded-degree problem is already hard even in
+restricted settings \cite[Section 3.3]{bs}; our result does not remove the
+fixed-degree condition.
+
+\begin{thebibliography}{9}
+\bibitem{bs}
+D. Bryant and M. Steel.
+\newblock Constructing optimal trees from quartets.
+\newblock \emph{Journal of Algorithms} 38 (2001), 237--259.
+\newblock \href{https://doi.org/10.1006/jagm.2000.1133}{doi:10.1006/jagm.2000.1133}.
+\newblock Author manuscript:
+\url{https://www.math.canterbury.ac.nz/~m.steel/Non_UC/files/research/j_alg2.pdf}.
+\end{thebibliography}
+\end{document}
