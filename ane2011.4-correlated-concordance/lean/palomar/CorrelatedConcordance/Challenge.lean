@@ -257,6 +257,20 @@ theorem refresh_semigroup {ι : Type*} [Fintype ι] (π : ι → ℝ)
     refreshAction π r (refreshAction π s f) = refreshAction π (r * s) f := by
   sorry
 
+theorem average_refresh {ι : Type*} [Fintype ι] (π : ι → ℝ)
+    (hπ : ∑ i, π i = 1) (r : ℝ) (f : ι → ℝ) :
+    average π (refreshAction π r f) = average π f := by
+  sorry
+
+theorem refresh_clade_covariance (q r : ℝ) :
+    q * (r + (1 - r) * q) - q ^ 2 = r * q * (1 - q) := by
+  sorry
+
+theorem integrated_clade_covariance (q A r : ℝ) (hA : A + 1 ≠ 0) :
+    r * q + (1 - r) * (q ^ 2 + q * (1 - q) / (A + 1)) - q ^ 2 =
+      q * (1 - q) * (1 + A * r) / (A + 1) := by
+  sorry
+
 theorem choicePoly_length (fs : List Factor) :
     (choicePoly fs).length = fs.length + 1 := by
   sorry

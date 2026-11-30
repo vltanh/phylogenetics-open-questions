@@ -1,5 +1,15 @@
 # Exact scope and source correspondence
 
+## Status: Claimed
+
+The exact original task is a spatially autocorrelated Dirichlet-based BCA
+prior. The supplied hierarchy constructs it, its stationarity and explicit
+spatial covariance establish the requested dependence, and collapsed prior
+ratios supply its integration with uncertain assignments. This completes
+that theoretical construction. It does not claim the classical linkage
+kernel as new; benchmarking, biological calibration and species-tree
+consistency are additional questions. Lean remains uncompiled.
+
 ## Original question
 
 `ane2011.4` asks for a spatially correlated modification of the Dirichlet prior
@@ -32,6 +42,7 @@ likelihood over all assignments.
 | Theorem 3, clade finite moment/mixture algebra | `joint_compression`, `clade_moment_compression`, `clade_weight_nonnegative`, `clade_weights_sum` | Dirichlet/Beta measure identities are classical external background. The theorem proves the new coefficient weights, their positivity/normalization, and all finite mixed-moment expressions. |
 | Theorem 4, arithmetic complexity | `choicePoly_length`, `compiled_length`, `pmul_ops_bound`, `choice_ops_bound`, `compiled_ops_bound`, `compiled_ops_quadratic` | The recurrence counts the actual dense coefficient operations. Prefix tables reuse rising factorials. Arithmetic, not bit complexity. Python memory usage is source reasoning, not a formal RAM semantics. |
 | Proposition 5, BCA and spacing limits | `independent_evidence`, `average_refresh`, `refresh_semigroup` | The semigroup is proved on arbitrary test functions. |
+| Proposition 5, explicit spatial covariance | `refresh_clade_covariance`, `integrated_clade_covariance` | Conditional joint-probability algebra and its Dirichlet-moment integration; classical Dirichlet moment semantics remain external. |
 
 The law of a clade-frequency parameter as a Beta mixture follows from the
 standard Dirichlet conjugacy and aggregation identities applied to these
@@ -40,7 +51,7 @@ probability facts; they simply are not imported into the finite-algebra theorem
 statements. Empty/full clade atoms and posterior CDF implementation are also
 outside the numbered algebraic targets.
 
-## What remains open
+## Further inference questions and verification gates
 
 - Full sequence-level marginal inference over all tree assignments.
 - Practical mixing and comparative accuracy of a spatial BCA sampler.

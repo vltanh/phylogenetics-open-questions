@@ -86,6 +86,20 @@ theorem refresh_semigroup {ι : Type*} [Fintype ι] (π : ι → ℝ)
     refreshAction π r (refreshAction π s f) = refreshAction π (r * s) f := by
   exact CorrelatedConcordance.refresh_semigroup π hπ r s f
 
+theorem average_refresh {ι : Type*} [Fintype ι] (π : ι → ℝ)
+    (hπ : ∑ i, π i = 1) (r : ℝ) (f : ι → ℝ) :
+    average π (refreshAction π r f) = average π f := by
+  exact CorrelatedConcordance.average_refresh π hπ r f
+
+theorem refresh_clade_covariance (q r : ℝ) :
+    q * (r + (1 - r) * q) - q ^ 2 = r * q * (1 - q) := by
+  exact CorrelatedConcordance.refresh_clade_covariance q r
+
+theorem integrated_clade_covariance (q A r : ℝ) (hA : A + 1 ≠ 0) :
+    r * q + (1 - r) * (q ^ 2 + q * (1 - q) / (A + 1)) - q ^ 2 =
+      q * (1 - q) * (1 + A * r) / (A + 1) := by
+  exact CorrelatedConcordance.integrated_clade_covariance q A r hA
+
 theorem choicePoly_length (fs : List Factor) :
     (choicePoly fs).length = fs.length + 1 := by
   exact CorrelatedConcordance.choicePoly_length fs

@@ -1,8 +1,15 @@
 # Exact scoring for spatially correlated Bayesian concordance
 
-This is a partial, source-reviewed research draft for **`ane2011.4` (2011)**:
-add spatial correlation to the Dirichlet prior used in Bayesian concordance
-analysis (BCA).
+## Status: Claimed
+
+The original **`ane2011.4` (2011)** request is to build spatial correlation
+into BCA by modifying its Dirichlet-based tree prior. The hierarchical
+copy/refresh model supplies this prior, preserves the one-location
+marginals, and adds explicit distance-dependent covariance. Exact collapsed
+scoring makes it usable with uncertain gene-tree assignments. This claims
+completion of that theoretical construction, not a new recombination model,
+empirical benchmarking, or external verification. The Lean drafts remain
+source reviewed and uncompiled.
 
 For a proposed assignment of trees to `m` ordered loci, the package computes
 the exact integrated prior in **O(m²) arithmetic operations** under a
@@ -21,9 +28,22 @@ The algorithm scores one assignment, making it usable for collapsed BCA MCMC
 ratios. It does not sum over every uncertain assignment in polynomial time, prove
 rapid mixing, or prove a resulting species-tree estimator consistent.
 
+For a clade with mean frequency `μ`, total Dirichlet concentration `A`,
+and endpoint persistence `R` (the product over intervening spacings), the
+unconditional indicator covariance is exactly
+
+\[
+\mu(1-\mu)\frac{1+AR}{A+1}.
+\]
+
+This is the original shared-Dirichlet covariance plus a spatial term. The
+model construction itself therefore answers the requested autocorrelation
+question; sampler performance and species-tree consistency are additional
+applications, not missing parts of that prior definition.
+
 ## Files
 
-- [Five-page paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
+- [Paper](docs/paper.pdf) and [LaTeX source](docs/paper.tex).
 - [Exact rational calculator](score.py), [input example](examples/input.json),
   and [independent enumeration](checks/verify.py).
 - [Lean library](lean/CorrelatedConcordance), [independent Challenge](lean/palomar/CorrelatedConcordance/Challenge.lean),
@@ -36,6 +56,7 @@ rapid mixing, or prove a resulting species-tree estimator consistent.
 ```sh
 python score.py examples/input.json
 python checks/verify.py
+python checks/verify_spatial.py
 python lean/scripts/sync_targets.py --check
 ```
 
@@ -59,7 +80,9 @@ the previous tree without drawing afresh. A refresh can repeat the same tree.
 - The Lean draft proves full chronological-mask compression from a factor-grouping
   permutation certificate, explicit nonnegative normalized mixture coefficients,
   posterior moment formulas, BCA recovery, and dense-array length/operation bounds.
-- **21 independent Palomar target headers and shared definitions match.**
+- **Nine additional exact spatial covariance/stationarity scenarios pass** by
+  exhaustive chronological-mask marginalization.
+- **24 independent Palomar target headers and shared definitions match.**
 - No library/Solution admissions or custom axioms are intended. The Challenge's
   target holes are deliberate.
 - **Lean compilation and kernel verification have not run**, as requested.

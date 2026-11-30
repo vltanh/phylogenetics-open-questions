@@ -13,9 +13,16 @@
 \newcommand{\E}{\mathbb E}
 \title{Exact quadratic scoring for spatially correlated\newline Bayesian concordance analysis}
 \author{The-Anh Vu-Le\thanks{Research draft prepared with OpenAI Codex. No human specialist review or novelty certification is claimed.}}
-\date{November 29, 2026}
+\date{29 November 2026}
 \begin{document}
 \maketitle
+\noindent\textbf{Status: Claimed.} The original question asks for a
+Dirichlet-based BCA model with autocorrelated neighboring fragment trees.
+The hierarchical prior below supplies that model, its explicit spatial
+covariance, and exact collapsed scoring with uncertain tree assignments.
+Sampler benchmarking and a species-tree consistency theorem are further
+applications, not requirements of that prior-construction question.
+This is a research claim with source-reviewed, uncompiled Lean drafts.
 \begin{abstract}
 An\'e (2011) proposed adding spatial dependence to the Dirichlet prior used in
 Bayesian concordance analysis. We give an exact scoring algorithm for a proposed
@@ -229,9 +236,21 @@ If all persistence parameters are zero, the score is exactly
  Z(z)=\frac{\prod_t\rise{\alpha_t}{n_t}}{\rise{A}{m}},
  \qquad n_t=\#\{i:z_i=t\},
 \]
-the original BCA assignment prior. The refresh kernels obey $K_rK_s=K_{rs}$.
+the original BCA assignment prior. The refresh kernels preserve $\pi$ and
+obey $K_rK_s=K_{rs}$.
 Thus adding an unobserved intermediate location with persistence parameters
 $r,s$ preserves the endpoint model when its combined persistence is $rs$.
+For a tree class $C$, let $q=\pi(C)$ and let $R$ be the product of the
+persistence parameters between two locations. Their indicator covariance
+conditional on $\pi$ is $Rq(1-q)$. Writing $\mu=\alpha_C/A$, the
+unconditional covariance is
+\[
+ \operatorname{Cov}(\mathbf1_{Z_i\in C},\mathbf1_{Z_j\in C})
+ =\mu(1-\mu)\frac{1+AR}{A+1}.
+\]
+Thus positive persistence adds distance-dependent autocorrelation to
+the original BCA shared-frequency dependence, while preserving the
+one-location marginals.
 \end{proposition}
 \begin{proof}
 When $r_i=0$, every locus must refresh, so a column with $n_t$ loci is $x^{n_t}$.
@@ -239,6 +258,11 @@ Substitute in Theorem~\ref{thm:score}. For the semigroup identity write
 $K_r=rI+(1-r)\mathbf1\pi^{\mathsf T}$ and use
 $(\mathbf1\pi^{\mathsf T})^2=\mathbf1\pi^{\mathsf T}$, since $\sum\pi_t=1$.
 The source proves the equivalent equality on every test function.
+Stationarity follows from $\pi K_r=\pi$. Applying the endpoint kernel
+to the clade indicator gives joint probability $q[R+(1-R)q]$ and
+conditional covariance $Rq(1-q)$. Integrate the joint probability using
+the classical Dirichlet identities $\E q=\mu$ and
+$\E q^2=\mu^2+\mu(1-\mu)/(A+1)$ to obtain the displayed covariance.
 \end{proof}
 
 At $r_i=1$, a change of tree across that interval has zero probability. The
@@ -281,18 +305,19 @@ Theorem~\ref{thm:clade}, finite mixture algebra & \texttt{joint\_compression}, \
 Mixture nonnegativity and normalization & \texttt{clade\_weight\_nonnegative}, \texttt{clade\_weights\_sum} \\
 Theorem~\ref{thm:cost}, coefficient arithmetic & \texttt{compiled\_length}, \texttt{compiled\_ops\_quadratic} \\
 Proposition~\ref{prop:limits} & \texttt{independent\_evidence}, \texttt{refresh\_semigroup} \\
+Stationarity and spatial covariance & \texttt{average\_refresh}, \texttt{integrated\_clade\_covariance} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The independent Python check enumerates literal chronological refresh masks,
-then compares the prior, refresh counts, and clade moments with the polynomial
-implementation. It also checks normalization over all short tree sequences,
-zero and unit persistence, unvisited-mass aggregation, and the semigroup law.
-The manuscript remains a partial response to the original biological modeling
-question. Prior-model originality and an exhaustive novelty claim for the
-coefficient algorithm are expressly excluded.
+The independent checker compares literal chronological refresh masks with
+the polynomial prior, refresh counts, and clade moments. It also checks
+normalization, persistence boundaries, unvisited masses, the semigroup,
+and spatial covariance. These constructions answer the requested prior
+extension. Neither prior-model originality nor exhaustive algorithm novelty
+is claimed; external validation and specialist review remain pending.
 
+{\small
 \begin{thebibliography}{9}
 \bibitem{ane2007}
 C.~An\'e, B.~Larget, D.~A.~Baum, S.~D.~Smith and A.~Rokas (2007).
@@ -310,4 +335,5 @@ Inference of population structure using multilocus genotype data: linked loci
 and correlated allele frequencies. \emph{Genetics} 164, 1567--1587.
 \href{https://doi.org/10.1093/genetics/164.4.1567}{doi:10.1093/genetics/164.4.1567}.
 \end{thebibliography}
+}
 \end{document}

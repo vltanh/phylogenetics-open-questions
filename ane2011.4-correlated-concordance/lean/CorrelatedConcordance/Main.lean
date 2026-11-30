@@ -198,6 +198,19 @@ theorem refresh_semigroup {ι : Type*} [Fintype ι] (π : ι → ℝ)
   rw [average_refresh π hπ s f]
   ring
 
+/-- Conditional covariance of a clade indicator after persistence r. -/
+theorem refresh_clade_covariance (q r : ℝ) :
+    q * (r + (1 - r) * q) - q ^ 2 = r * q * (1 - q) := by
+  ring
+
+/-- Integrating the conditional joint probability with the classical Dirichlet
+first and second moments gives the spatial covariance and its BCA baseline. -/
+theorem integrated_clade_covariance (q A r : ℝ) (hA : A + 1 ≠ 0) :
+    r * q + (1 - r) * (q ^ 2 + q * (1 - q) / (A + 1)) - q ^ 2 =
+      q * (1 - q) * (1 + A * r) / (A + 1) := by
+  field_simp [hA]
+  <;> ring
+
 theorem budget_bound (ds : List ℕ) : budget ds ≤ ((ds.map (· + 1)).sum)^2 := by
   induction ds with
   | nil => simp [budget]

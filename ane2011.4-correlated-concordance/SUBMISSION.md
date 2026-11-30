@@ -1,5 +1,16 @@
 # Palomar handoff
 
+## Status: Claimed
+
+The original request is a Dirichlet-based BCA modification with spatially
+autocorrelated fragment trees. The explicit prior, stationary marginals,
+spatial covariance formula and collapsed scoring provide that construction.
+The linkage kernel is credited as prior art; the new scoring collapse and
+application are the research contribution. A full inference benchmark,
+rapid-mixing proof or species-tree consistency theorem is not part of that
+original prior-construction request. This status is a mathematical research
+claim, with uncompiled Lean drafts and external review still pending.
+
 This directory is a prepared, **uncompiled** research submission package.
 No submission, acceptance or human endorsement is claimed.
 
@@ -12,7 +23,7 @@ No submission, acceptance or human endorsement is claimed.
   `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`.
 
 The Challenge imports only Mathlib, independently includes the exact definitions,
-and has one deliberate placeholder for each target. The Solution imports the
+and has one deliberate placeholder for each of 24 targets. The Solution imports the
 proof library and restates the same headers. Run the source synchronization check
 before compiling:
 

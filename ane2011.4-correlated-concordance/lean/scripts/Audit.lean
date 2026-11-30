@@ -16,6 +16,9 @@ import CorrelatedConcordance.Cost
 #print axioms CorrelatedConcordance.clade_weights_sum
 #print axioms CorrelatedConcordance.independent_evidence
 #print axioms CorrelatedConcordance.refresh_semigroup
+#print axioms CorrelatedConcordance.average_refresh
+#print axioms CorrelatedConcordance.refresh_clade_covariance
+#print axioms CorrelatedConcordance.integrated_clade_covariance
 #print axioms CorrelatedConcordance.choicePoly_length
 #print axioms CorrelatedConcordance.compiled_length
 #print axioms CorrelatedConcordance.pmul_ops_bound

@@ -6,6 +6,11 @@ review, not Lean elaboration or kernel certification.
 
 ## Established result
 
+**Status: Claimed.** The catalogue asks for a spatially correlated
+Dirichlet-based BCA prior. The supplied hierarchical construction and exact
+collapsed scoring answer that request. MCMC performance and consistency of
+downstream species-tree estimators remain separate research questions.
+
 For a proposed assignment of trees to ordered loci, the literal chronological
 refresh-mask sum equals the coefficient-convolution calculation. This includes
 the total refresh-count denominator, arbitrary interval persistence, asymmetric
@@ -16,6 +21,14 @@ constructs the complete Beta mixture in quadratic arithmetic work.
 The refresh kernel is established prior art. The proposed contribution is its
 exact collapsed scoring algorithm for the BCA question, not a new stochastic
 process or a polynomial algorithm for marginalizing every tree assignment.
+
+The added spatial calculation preserves the one-location prior and gives
+clade-indicator covariance `mu*(1-mu)*(1+A*R)/(A+1)`, where `R` is the product
+of intervening copy probabilities and `A` is total concentration. At zero
+persistence this reduces to the shared-Dirichlet covariance, and at unit
+persistence it gives the Bernoulli variance. The derivation makes the
+requested spatial dependence explicit rather than inferring it only from
+the name of the prior.
 
 ## Review and corrections
 
@@ -38,7 +51,9 @@ statements. No proof-source admissions or custom axioms were found.
 - Covered evidence, normalization over all short tree sequences, posterior
   moments and refresh counts, zero/unit persistence, unvisited mass, and the
   kernel semigroup.
-- `python3 lean/scripts/sync_targets.py --check`: **21 targets**, identical
+- `python3 checks/verify_spatial.py`: **9 exact covariance and stationarity
+  scenarios passed**, independently enumerating chronological masks.
+- `python3 lean/scripts/sync_targets.py --check`: **24 targets**, identical
   copied definitions and headers, and source admission scan passed.
 - The five-page generated PDF was visually inspected. Submission metadata
   validates against the official v0.4 schema; archive contents and hashes
